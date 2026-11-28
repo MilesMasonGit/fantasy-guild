@@ -1,61 +1,58 @@
 # HANDOFF: what a fresh director resumes from
 
-*Replaced whole each time. Written Fri 27 Nov 2026, 06:30, during the owner's mechanics week. Read `CLAUDE.md`, this file and `STATUS.md`, then verify with `git worktree list` and `git log --oneline -5`.*
+*Replaced whole each time. Written Sat 28 Nov 2026, evening, at the end of mechanics week. Read `CLAUDE.md`, this file and `STATUS.md`, then verify with `git worktree list` and `git log --oneline -5`.*
 
-## The week's plan (owner, 25 Nov)
+## Where the owner is taking the game (owner, 28 Nov)
 
-Build the briefs queue empty this week; next week is content and balancing. Look and play changes merge on the gate plus the work check, with **one eye-check build at the week's end** covering everything. The engine work check (`npm run bench -- --compare`) runs anytime; timing benches only in the windows. Memory: `project_mechanics_week.md`.
+1. **Feature review: the review itself is finished** (d0b4a900a). Every system has a card in `docs/active/feature_review.md` (what the player can do, what the plans promise, what is missing, the owner's rulings); the endgame is parked. Building what it found is the next work.
+2. Then an **auditor pass** for consistency, then a **UI pass**, then **supply chains and gameplay content**, then **balancing**.
 
-## On `main` (e7851c2d, pushed)
+## On `main` (a01dcfa65, pushed)
 
-Gate green **except 16 CMS round-trip guards, red on purpose** (CMSCatchPools, CMSEnemyHostile, CMSForestry, CMSGearAndKinds x2, CMSGearDefence, CMSLifecycleBlocks, CMSRareTable, CMSStandsOn, CMSStaysPutAndWear, CMSTokenArtSize, CMSTokenCardArt x3, CMSWorkConsumables, CMSXpPin). They compare a Recalculate and Sync against today's `data/`, synced with the rulebook off; they go green after the owner's next Sync. Treat any other red as real.
+Gate green at 16f33e1f9: 868 files, 10,990 tests, cycles 0, depcruise clean, eslint 4 known warnings, game and CMS build; the work check is the same. The owner's last Sync a01dcfa65 (Hall stars and effects only, 51 lines) was checked by a full suite run at handoff; see STATUS's last summary for the result.
 
-Since the last handoff (26 Nov 23:40), all merged on the gate and the work check:
-- **The CMS always runs the balance rules** (`workspaceDials` forces `rulebook: true`) and **the rules XP table, 25-cycle drinks and work potions (880 L4)**. Hero XP work accepted under T-337.
-- **Fights:** a stepping enemy keeps the 128 u spacing and is never pushed (T-726, C256 accepted); a step let go part-way finishes at its held spot (T-745, same work).
-- **Using items from the Bank (400 B4):** an item's Use (CMS Use block, `use.drops`), drawer control beside Sell, a full Bank sends drops to the mat as loot; ledger, pace, checks, economy, encyclopedia read it. Same work (no shipped item has a Use yet).
-- **QA:** Give the old starting kit (T-744).
-- **Hall:** the built-in star stand-ins retired; a missing required star is an error in the boot audit and the CMS audit (T-740, T-746).
-- **Ledger:** the batch-payback row reads Typical's own gate judgement (T-739) and shows the finished-setup number beside it (T-749); the ledger and rate calculator skip a pool that never bites (T-676).
-- **Bench:** quiet baseline retake 01:05 (engine and draw); every scenario now builds without the shipped perks (T-735, T-750; work accepted). **The timing baselines are stale since T-750: retake in the next window.**
-- **Clean-up:** T-677, T-114, T-103 (part), T-141, T-481, T-108.
+Merged this stretch (all closed in `docs/archive/tickets_done.md`):
+- **Chests are gone from the game** (T-760, plus the content packs; old saves still load). The Goblin drops Oak Wood and Coal, so Oak Wood no longer needs a tool.
+- **Coins:** a reset pack, shop and Hall coin rows, coins on no pace curve for Hall rows.
+- **Ring place prices grow by ring** (T-761, `placePriceGrowth` 1.25), the ledger capped at the ring's last cell.
+- **The ledger:** Typical keeps a drink that repays its making twice (T-764, bound 1.5); chain XP judged in a ±10-level window (T-762); a stage's way out timed by the direct route, the open-everything time beside it (T-765). T-734B, T-748, T-763, T-484.
 
 ## Branches and worktrees
 
-All of tonight's worktrees are merged and removed. `b16` is the scratch join worktree (on `merge/cycle-counts`, merged; switch it before reuse). About 240 older worktrees remain for a cleanup pass (procedure in the director skill). `feat/hall-payback-curve` c44c6feaf (T-734 part B) is still held for the balancer.
+- `b16`: scratch join worktree, detached at a01dcfa65. Switch it before reuse.
+- `pp` (planning), `pco` (planning-content), `pba` (planning-balance), `psk`, `pcm`, `au` (audit), `rw` (review): the long-lived agents' worktrees. Leave them alone.
+- **About 230 older worktrees** from earlier waves are still listed by `git worktree list`. They are all merged or abandoned, except `feat/hall-payback-curve` (held for the balancer, may now be dead after T-734B; ask the balancer) and the unmerged `eye/mat-look`, `feat/badge-look`, `fix/catchup-spawner-fidelity`, `eyecheck/fights-rivers`, `scratch/r2-rename-check` (old; check `git log main..<branch>` before deleting any). Clean them with the **PowerShell** junction procedure in the director skill, a batch at a time, when the PC is quiet.
 
-## The balance sequence (owner-ruled; where it stands)
+## Eye-check waiting
 
-1. Number pack and boosts pack: accepted by the owner (no Sync yet).
-2. **Owner: press Recalculate in the CMS (no Sync).** Then tell the balancer (session "Balancer - 261125"), who builds round 2 (`balance --levers=xp`; rehearsed: 66 entries).
-3. Owner accepts round 2, then **Syncs**. Then: id-diff every data file, full suite all green (the 16 guards turn green), work check (accept WORK CHANGED under T-337), push.
-4. **T-751** (engineer): Recalculate prices an item's Use (drops share the used item's worth, no labour term). After round 2, before the coin reset.
-5. The coin reset; Ring 1 settle levels to 10.
+**Mechanics week** tab on the Guild Eye-checks page (batch `mechanics-week`, checks 01 to 19). Build: `_builds/2026-11-28-mechanics-week/Tabletop Guild.exe`. When the owner says they looked: read `verdicts/mechanics-week-NN`, fix any "Change it" on a branch, delete the QA scenes built only for it (with their tests), set the batch to done, archive to `docs/archive/eyecheck/2026-11-28_mechanics-week.md`.
 
-**Content agent** ("Content: plan into the CMS as Planned entries") has the Bird Nest pack spec: Use = today's Search drops, **keep the Search recipe** until T-751 is on main; a follow-up pack retires it.
+## The queue (briefs README order table)
 
-## Queue
+- **Row 101, brief 920 Science mastery**: M1 → M2 → M3. The owner picks the dial first, then one look.
+- **Row 102, brief 930 stations, boost buildings, new gear slots**: N1, N2, N3 in any order. N1 is WORK CHANGED (expected). One look after the first content pack (T-776).
+- **Row 103, brief 940 Foundation prices by copies, coins away, thefts and coins in the Encyclopedia**: P1, P2, P3 in any order, no look.
+- **Row 104, brief 950 Combat leftovers** and **row 105, brief 960 The new opening** (no free tools, a starting collection): read each brief for its phases and look.
+- Tickets **T-766 to T-788** from the feature review (For: lines say who takes each), among them T-767 Crime at the camp, T-768 a summon drawn as its enemy with a tint, T-769 a fixed Token says it can't be moved.
+- **T-759**: the ledger's ring-arrival read-out (balancer's call on timing).
+- Propose each batch as multiple choice; the auditor pass follows once these are built.
 
-- **13:00 window:** `npm run bench -- --save-baseline` and `npm run bench:draw -- --save-baseline` on main, quiet machine; commit with the date.
-- **T-741** (the Hall star plan) after the boosts pack; **T-743** content (empty opening Bank, Bunk Beds).
-- **T-734 part B** held for the balancer.
-- **Calibration** (`bench:calibrate -- --hours=24`) needs a long quiet window.
-- **The week-end eye-check build and tab:** collect from STATUS (Starter Camp, one Token size and 128 u spacing, one drink at a time, the level-up flash, coins and prices, QA give coins and the old kit, fight stepping, using a Bird Nest once its pack is synced, fishing, Forests, Crime, Faith, Science, combat). Build: `npm run tauri:build`, exe to `_builds/`.
+**Suggested first batch:** 940 P1 beside 930 N1 (different files; N1 is the bigger engine change, engineer or builder), then 920 M1 once the owner has picked the dial.
 
-## Questions for the owner (in TICKETS section 1)
+## Balancer loose ends (session "Balancer - 261125")
 
-- **T-747:** can a fight already under way be pushed by a spawn? (a, recommended) leave it and fix the GDD wording; (b) make it unpushable.
-- **T-752:** the CMS Gemini Generate button (import removed, preview only): (a, recommended) remove it; (b) keep the preview; (c) rebuild it as a brief.
-- **T-748** (balancer's, after the coin reset): Typical re-judges a drink as its setup grows.
+- Farming got slower after T-764; the balancer is testing a cheaper Banana Smoothie.
+- Ring-opening Hall stars and Bunk Beds have no coin check yet; T-759 judges them.
 
-## Lessons this session
+## Bench
 
-- **Unlink junctions with the PowerShell tool, never from bash** (27 Nov): a bash `cmd //c rmdir` with doubled backslashes failed and the bash-quoted PowerShell reparse scan reported 0 with the junctions still there; `git worktree remove --force` then deleted about 35 packages through `cms/node_modules` (restored with `npm install` in `cms`, lock file unchanged). In PowerShell: `Get-Item` each `node_modules` path, check `LinkType` is Junction, `cmd /c rmdir`, check it is gone, scan with `Where-Object { $_.LinkType }`, then remove.
-- **Never put `git merge --ff-only` behind a pipe**; run it bare.
-- **Other sessions push docs to main between gates**: merge `--no-ff` after checking the new commits are docs only.
-- **After an owner Sync, build the branch from main and merge the feature into it** (the data/code hook).
-- **Give every builder its own scratch subfolder.**
-- **A Sync can land while a gate runs**: check `git log main -- data/` before trusting a green gate.
-- **Hold a builder's full suite while a bench runs**: a flag file the builder waits on worked (`retake-done.flag`).
-- **Timing verdicts while another agent runs a suite are noise** (every scenario about 2x slower, S4 included): the work check decides.
-- **A builder's "no heroes" claim was wrong** (FS has heroes): read the fingerprint diffs before accepting.
+Baselines retaken 27 Nov 13:00 (engine and draw, after the perks-free scenarios). The work check (`npm run bench -- --compare`) runs on every merge, anytime; timing benches only in the windows.
+
+## Lessons this stretch
+
+- **After an owner Sync, run the full suite before trusting main.** Content-checking tests (CombatChain, FarmingChain, EncyclopediaWorld, NewGameOpening's NOT_YET_PLACED lists) pin authored numbers and need a test-only follow-up commit.
+- **Editing a list by script: edit each list separately**; a combined removal once deleted gold and adamantium from the wrong list.
+- **The id-diff loader must key by id**: items and tokens files are objects, `hallStars.json` is `.stars`.
+- **When main has moved, merge main into the join branch** and check the commits in between are docs only, then fast-forward bare.
+- **Content packs the owner can't see** may already be applied and Synced; check `git log main -- data/` before re-sending.
+- Older lessons still hold: PowerShell for junctions, never `--ff-only` behind a pipe, own scratch folder per builder.
