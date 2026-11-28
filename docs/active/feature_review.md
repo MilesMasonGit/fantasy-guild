@@ -19,7 +19,7 @@ rulings are recorded under each system.*
 | Science | 2026-11-28, explored | approved, brief 920 (queue row 101), T-770, T-766 |
 | Faith, Crime, Summoning | 2026-11-28, explored | T-767, T-768; moving Tokens T-769 |
 | Gathering (Mining, Forests, Fishing, Farming, events) | 2026-11-28, explored | T-771, T-772, T-773 |
-| Making (stations, the seven making skills, buildings) | | |
+| Making (stations, the seven making skills, buildings) | 2026-11-28, explored | [concept_stations_and_boosts.md](concept_stations_and_boosts.md), draft |
 | The Shop, coins, items and the Bank | | |
 | Combat (styles, perks, the hit, enemies, loot, screen, health) | | |
 | The Guild Hall and stars | | |
@@ -76,6 +76,14 @@ four biomes) and a short list of real code gaps, collected here:
 - **The Geode, Fossil Bed and Giant Mushroom become rich event nodes**, as ruled 24 Nov (T-773).
 - **One Orchard per fruit tree kind** (T-773).
 - **Prospecting Maps** may come from enemies, thefts and events, never the Shop; the starting map always has Copper and Oak (T-773).
+
+### Making (2026-11-28)
+- **Smithing splits into Smelter and Blacksmith, Cooking into Kitchen and Brewery**; every other making skill keeps one station. Each recipe names its station in the CMS.
+- **Building tier is no longer a skill gate**: stations make, and today's variants become boost buildings that make nothing and boost the stations in their reach; a boost building carries its own effect only.
+- **Gloves, boots and cape** as new gear kinds; metal is Smithing, cloth and leather are Tailor. Tailor makes protective gear for Magic and Stealth.
+- **A fight potion is spent when it fires** (T-407).
+- Smithing and Crafting stay makers.
+- Written up in [concept_stations_and_boosts.md](concept_stations_and_boosts.md) (draft).
 
 ## The four newer skills (brief 810)
 
