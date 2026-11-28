@@ -34,6 +34,7 @@ Merged this stretch (all closed in `docs/archive/tickets_done.md`):
 - **Row 103, brief 940 Foundation prices by copies, coins away, thefts and coins in the Encyclopedia**: P1, P2, P3 in any order, no look.
 - **Row 104, brief 950 Combat leftovers** and **row 105, brief 960 The new opening** (no free tools, a starting collection): read each brief for its phases and look.
 - Tickets **T-766 to T-788** from the feature review (For: lines say who takes each), among them T-767 Crime at the camp, T-768 a summon drawn as its enemy with a tint, T-769 a fixed Token says it can't be moved.
+- **The balancer's read-out tickets T-792 to T-797, then T-791** (owner, 28 Nov; rules in BALANCE_RULES.md section 8, "The baseline is a possible player"; record in concept_balance_method.md). Balancer's order: T-792 coins timed with the share sold, T-793 Typical is the curve's hero, T-794 pace when fed plus a supply check, T-795 boosts and drinks never free or early (first check what the read-out does today), T-796 three setups by share of reach, T-797 pace to a skill's last new item. **The balancer holds all number packs until these land**, so weigh them early in the batch proposal beside rows 101 to 105.
 - **T-759**: the ledger's ring-arrival read-out (balancer's call on timing).
 - Propose each batch as multiple choice; the auditor pass follows once these are built.
 
