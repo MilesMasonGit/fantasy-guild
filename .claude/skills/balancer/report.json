@@ -1,8 +1,13 @@
 {
-  "title": "Guild Hall ranks are small, cheap steps",
+  "title": "A typical player keeps a drink from 2 times; places cost a quarter more each",
   "date": "2026-11-28",
-  "summary": "Guild Hall ranks are repriced by what they save: a first rank costs about 37 items and 27 coins and earns itself back in about an hour, where it cost 1,500 coins and took about 47 hours. A typical hero now holds most ranks and is back inside the bound in Smithing and Construction. Crafting, Cooking and Alchemy are still over it, after the change to how a typical player judges drinks landed the same day. The rings arrive at about level 10, 30 and 50 and the crops are spread by level.",
+  "summary": "A typical hero is now inside the new bound of 1.5 times a maxed one in every skill: Crafting 1.30, Smithing and Fishing 1.28, Cooking 1.43, Construction 1.46, Alchemy 1.49. That came from letting a typical player keep a drink that saves twice its making. Places in a ring cost a quarter more each, and a stage's way out is timed by the direct route: Starter Camp 41 minutes, Plane 1 2 h 25 (40 % over its budget, the one stage warning left), Plane 2 4 h 16. Every Guild Hall rank can now be bought; a pack that sizes the last 16 placeholder prices is ready for the owner's yes.",
   "checked": [
+    "After the Prospector's Draught pack and the Hall price items, 2026-11-28 (workspace revision 123). Days to 99 for a maxed hero: Smithing 12.4, Cooking 12.9, Mining 14.2, Alchemy 14.4, Farming 15.2, Construction 15.8, Crafting 16.1, Forestry 21.2, Fishing 23.8, Faith 37.3. A typical hero against a maxed one: Alchemy 1.49, Construction 1.46, Cooking 1.43, Crafting 1.30, Smithing 1.28, Fishing 1.28, Mining 1.07, Faith 1.06, Forestry 1.01, Farming 1.00. 682 warnings.",
+    "Way outs for a maxed hero, by the direct route: Starter Camp 41 minutes (19 % over, inside tolerance), Plane 1 2 h 25 (40 % over: the iron place asks level 20, 1 h 46 alone, then about 39 minutes of selling), Plane 2 4 h 16 (11 % over). Opening every place first is shown beside them as information.",
+    "Drinks: two pay back under 4 times their making, Banana Smoothie (3.2) and Hot Milk (3.9); a typical player keeps both, being over 2. Prospector's Draught now pays back 5.5 times.",
+    "Guild Hall: every rank is reachable. In a sandbox with the sizing pack, all 16 placeholder ranks sit within a quarter of the payback curve and no skill's pace moves. Eleven first ranks still read 1.3 to 3.9 times slower than the curve; they cost 2 to 7 minutes (Strong Brews and Wild Herbs about 45), and the read-out's cost for them hardly follows the price, so a lower price does not help.",
+    "Chain XP, compared with chains of about the same level: 54 of 128 chains are more than 2 times off. Late Farming is half a day slower for a maxed hero than before the drinks change (15.2 days, was 14.7); the cause is not proven.",
     "After the Guild Hall price pack and the drinks change, 2026-11-28 (workspace revision 120). A typical hero against a maxed one, days to 99: Smithing 1.30 (was 1.44), Construction 1.45 (1.54), Fishing 1.30 (1.34), Mining 1.06, Farming 1.00, Forestry 1.01; still over the 1.45 bound: Crafting 1.53, Cooking 1.52, Alchemy 1.50. A maxed hero's pace is unchanged. 708 warnings (746 before).",
     "In the sandbox with the Hall pack alone, Crafting read 1.33 and Cooking 1.49; with the drinks change on top Crafting reads 1.53 and Alchemy 20 for a typical player moved from 2 h 53 to 4 h 46. So the drinks change, not the Hall prices, is what holds those three skills over the bound; three drinks now pay back under 4 times their making (Banana Smoothie, Hot Milk, Prospector's Draught).",
     "Guild Hall ranks against the payback curve: 13 still pay back slower and 11 quicker, of 72. The slow ones ask items the guild cannot make yet at that point, so a lower quantity does not help.",
@@ -30,6 +35,12 @@
     "The method itself, with two read-only readings of the CMS's simulator and ledger: docs/active/balance_method_review.md. The page is on the curve by construction (XP is worked back from the curve), so it cannot test whether a guild's set-up is realistic; only the ledger or play can."
   ],
   "moved": [
+    "Synced by the owner, 2026-11-28: Prospector's Draught finds gems three times as often (topaz 3 %, ruby 1.5 %, sapphire 0.75 %).",
+    "Synced by the owner, 2026-11-28: the content session's Hall price items, 16 ranks on 15 stars now ask things a guild can make at that point, at a placeholder 10 items and 100 coins.",
+    "Ruled by the owner, 2026-11-28: a typical player keeps a drink that saves at least 2 times its making (4 times stays the design aim), and the read-out warns when a typical hero is more than 1.5 times behind a maxed one. Built by the director the same day.",
+    "Ruled by the owner, 2026-11-28: places keep costing a quarter more each; opening every place is meant to be costly, so a stage's way out is judged by the direct route. Built by the director the same day.",
+    "Built by the director, 2026-11-28: the chain XP check compares chains of about the same level; the coin checks judge a Hall rank by its payback.",
+    "Ruled by the owner, 2026-11-27: chains of one tier pay within 2 times of each other in XP an hour, pace first; a summoned worker lasts about 100 cycles and costs a quarter of what it brings in.",
     "Synced by the owner, 2026-11-28: the Guild Hall price pack, 50 ranks on 29 stars. A first rank about 37 items and 27 coins (was hundreds to thousands of items and 1,500 coins); an iron rank about 35 items and 400 coins (was 9,100). Bunk Beds unchanged.",
     "Ruled by the owner, 2026-11-28: a Guild Hall rank is a small, cheap step, priced by what it saves over the payback time, not a big purchase.",
     "Synced by the owner, 2026-11-27: the seed chance fix, 7 crops. All 16 crops now hold their intended seed chance as the stored base. The CMS's Recalculate may still tune a seed chance up or down from that base, as it does for any chance drop: it has set Mint's to 60 % from a base of 43 %.",
@@ -80,6 +91,8 @@
     "Fixed earlier today: food costed like armour, Water counts, unlocks moving below an ingredient, and action lengths trimmed so whole XP pays exactly."
   ],
   "proposals": [
+    "Waiting for the owner's yes: the Hall sizing pack, 14 stars. Second ranks from 3 Leather and 25 coins (Thrifty Cuts) to 54 Clay and 540 coins (Rubble Heap); Iron Spring 13 Trout and 100 coins; Swift Laps rank 3 213 Trout and 64 coins; Fir Woodpile draws 5 Fir Wood a lap for 9 Fir Seedlings and 46 coins.",
+    "To bring to the owner: options for Plane 1's way out, 40 % over its budget.",
     "To correct in a later pack if needed: ring 3's 150,000 coins, once the read-out can time late coins.",
     "Later: whether a Composter should add a share of the harvests and not 1 flat, now that crops hold from 4 to 20."
   ],
@@ -91,8 +104,8 @@
     "Cooking, Smithing and Enchanting: none."
   ],
   "waiting": [
-    "On the balancer: why a typical hero stays behind in Crafting, Cooking and Alchemy after the drinks change, and the three drinks that pay back too little; Fishing and Forestry pace; the Goblin's new Oak Wood and Coal drops; the clear chain XP outliers once the check is fixed.",
-    "On the director: coin checks judge a Hall rank by its payback; the read-out judges rings by their target level and times late coins; the chain XP check compares chains of about the same level; places priced in the order a guild reaches them.",
-    "On the content session: Hall ranks whose price asks items the guild cannot make yet, and Fir Woodpile's first rank, which gives 0.5 %; the fifteen long stretches; 76 live entries that got no numbers."
+    "On the balancer: chain XP corrections for the clear outliers (cooked fish, gem jewellery, swordfish dishes, Cherry Cordial); why late Farming slowed; Fishing and Forestry pace; the Goblin's Oak Wood and Coal drops.",
+    "On the director: the read-out judges rings by their target level and times late coins; a first Hall rank's cost in the read-out hardly follows its price.",
+    "On the content session: the fifteen long stretches; 76 live entries that got no numbers."
   ]
 }
