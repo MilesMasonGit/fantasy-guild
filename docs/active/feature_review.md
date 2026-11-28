@@ -16,8 +16,8 @@ rulings are recorded under each system.*
 
 | System | Looked at | Outcome |
 |---|---|---|
-| Science | 2026-11-28, explored | [concept_science_mastery.md](concept_science_mastery.md), draft |
-| Faith, Crime, Summoning | | |
+| Science | 2026-11-28, explored | approved, brief 920 (queue row 101), T-765, T-766 |
+| Faith, Crime, Summoning | 2026-11-28, explored | T-767, T-768; moving Tokens T-769 |
 | Gathering (Mining, Forests, Fishing, Farming, events) | | |
 | Making (stations, the seven making skills, buildings) | | |
 | The Shop, coins, items and the Bank | | |
@@ -59,6 +59,15 @@ four biomes) and a short list of real code gaps, collected here:
 - **Only studies give mastery XP.**
 - Written up in [concept_science_mastery.md](concept_science_mastery.md) (draft); it replaces content_science.md's five ranks.
 
+
+### Faith, Crime, Summoning (2026-11-28)
+- **Faith**: complete. Whether a built shrine may be moved is asked again (the owner first said shrines are static, then that moving stays free).
+- **Crime works at the camp**: the thief walks to the camp and steals there; a catch puts the guard on top of the camp and the thief fights it on the spot (T-767).
+- **A summon is drawn as its enemy, tinted with a faint glow**, until the owner draws its own sprite (T-768).
+
+### Moving Tokens (2026-11-28, cross-system)
+- **Moving stays free** for everything the player places or builds (fun, though powerful).
+- **A fixed Token says so**: the drag sprite shows an X and a bubble 'This can't be moved' (T-769).
 
 ## The four newer skills (brief 810)
 

@@ -1,4 +1,4 @@
-Status: draft
+Status: briefed (approved 2026-11-28; brief 920)
 
 # Science: mastery levels for every node and enemy
 
