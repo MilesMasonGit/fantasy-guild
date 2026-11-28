@@ -1,4 +1,4 @@
-Status: approved 2026-11-25 (a CMS pack of Planned entries still to come, T-663)
+Status: superseded 2026-11-28 by concept_science_mastery.md (levels 1 to 99, one ladder for nodes and enemies); was approved 2026-11-25
 
 # Science: mastery tracks
 

@@ -16,7 +16,7 @@ rulings are recorded under each system.*
 
 | System | Looked at | Outcome |
 |---|---|---|
-| Science | 2026-11-28 | rulings below; concept to write |
+| Science | 2026-11-28, explored | [concept_science_mastery.md](concept_science_mastery.md), draft |
 | Faith, Crime, Summoning | | |
 | Gathering (Mining, Forests, Fishing, Farming, events) | | |
 | Making (stations, the seven making skills, buildings) | | |
@@ -52,6 +52,12 @@ four biomes) and a short list of real code gaps, collected here:
 - **Mastery is listed on an Encyclopedia page** (every node kind, its rank, progress and next buff) **and shown as a dial on the node's Token card.**
 - **Science XP by the node's level**, about what gathering that node gives, so harder nodes teach more.
 - **Studying never wears the node** (an Oak is never stumped by a study).
+- **Lab variants** reach higher Tokens (Science 20/40/60/80), as planned.
+- **Mastery becomes levels 1 to 99 per Token kind**, like a skill: Science is a free way to invest in small gains with a hero who might otherwise be idle. Studying a Copper Ore Vein improves Copper Ore Veins only.
+- **Every gathering node kind and every enemy kind** has the same track; the scientist studies the enemy, not its camp; the Laboratory picks a kind in reach.
+- **The ladder:** small Skill XP and Lucky steps every 5 levels; majors at 25, 50, 75 (Speed: work time, or swing time against that enemy) and 99 (a mastery-only rare find).
+- **Only studies give mastery XP.**
+- Written up in [concept_science_mastery.md](concept_science_mastery.md) (draft); it replaces content_science.md's five ranks.
 
 
 ## The four newer skills (brief 810)
