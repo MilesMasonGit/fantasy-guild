@@ -94,7 +94,7 @@ Status: approved 2026-11-04 (Planned entries staged 2026-11-26 in the `2026-11-2
 - **Variants** may use a double output chance; the Yield rules may cover it, to check when designed.
 - **Foundation tiers** (Oak to Ebony, Stone to Basalt): the older ruling says a better building needs a better Foundation. Whether that still holds, with costs now tiered, is the balance's to say.
 - **Clay and Quartz** still have no user.
-- **Guard Tower's** rules: combat. **Town Square's** bonus: the ledger.
+- **Guard Tower's** rules: combat. **Owner 2026-11-28: a combat buff building** (no longer a spawn blocker, since enemies never attack); the effect is still open (T-790). **Town Square's** bonus: the ledger.
 
 ## Building it (2026-11-21, content agent)
 

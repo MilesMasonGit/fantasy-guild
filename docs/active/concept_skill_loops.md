@@ -179,7 +179,7 @@ sketches only. Builds on [concept_progression.md](concept_progression.md)
   today: buy a Foundation, choose what to build; Foundation tiers gate higher
   buildings), and demolishes (Atlas).
 - **Also builds temporary Tokens** meant to be used up: e.g. a **Guard Tower**
-  that prevents enemy spawns nearby until it's exhausted.
+  that prevents enemy spawns nearby until it's exhausted. *(Amended 2026-11-28, owner: the Guard Tower becomes a combat buff building, effect open, T-790.)*
 
 ### Alchemy
 
