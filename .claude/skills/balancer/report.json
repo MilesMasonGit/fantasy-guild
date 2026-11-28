@@ -1,8 +1,10 @@
 {
-  "title": "A typical player keeps a drink from 2 times; places cost a quarter more each",
+  "title": "The baseline becomes a possible player",
   "date": "2026-11-28",
-  "summary": "A typical hero is now inside the new bound of 1.5 times a maxed one in every skill: Crafting 1.30, Smithing and Fishing 1.28, Cooking 1.43, Construction 1.46, Alchemy 1.49. That came from letting a typical player keep a drink that saves twice its making. Places in a ring cost a quarter more each, and a stage's way out is timed by the direct route: Starter Camp 41 minutes, Plane 1 2 h 25 (40 % over its budget, the one stage warning left), Plane 2 4 h 16. Every Guild Hall rank can now be bought; a pack that sizes the last 16 placeholder prices is ready for the owner's yes.",
+  "summary": "The owner reviewed how the numbers are worked out, so that no sum rests on an impossible or unlikely player. The pace curve will describe the typical hero, a place's coins count what a hero sells on the way (a third of what they gather), a skill is timed as one hero with ingredients on hand beside a supply check, and boosts and drinks are never free or early. The read-out does not do this yet: six tickets are with the director. Until they land, the numbers below are a best case and no further number pack is built on them. The Guild Hall sizing pack is Synced.",
   "checked": [
+    "After the Guild Hall sizing pack, 2026-11-28 (workspace revision 125): all 16 placeholder ranks sit within a quarter of the payback curve, Fir Woodpile draws 5 Fir Wood a lap, and no skill's pace moved.",
+    "Plane 1's way out reads 40 % over its budget, but the read-out adds the 39 minutes of earning coins on top of the 1 h 46 to Mining 20, as if the hero sold nothing on the way. The reading is not trusted.",
     "After the Prospector's Draught pack and the Hall price items, 2026-11-28 (workspace revision 123). Days to 99 for a maxed hero: Smithing 12.4, Cooking 12.9, Mining 14.2, Alchemy 14.4, Farming 15.2, Construction 15.8, Crafting 16.1, Forestry 21.2, Fishing 23.8, Faith 37.3. A typical hero against a maxed one: Alchemy 1.49, Construction 1.46, Cooking 1.43, Crafting 1.30, Smithing 1.28, Fishing 1.28, Mining 1.07, Faith 1.06, Forestry 1.01, Farming 1.00. 682 warnings.",
     "Way outs for a maxed hero, by the direct route: Starter Camp 41 minutes (19 % over, inside tolerance), Plane 1 2 h 25 (40 % over: the iron place asks level 20, 1 h 46 alone, then about 39 minutes of selling), Plane 2 4 h 16 (11 % over). Opening every place first is shown beside them as information.",
     "Drinks: two pay back under 4 times their making, Banana Smoothie (3.2) and Hot Milk (3.9); a typical player keeps both, being over 2. Prospector's Draught now pays back 5.5 times.",
@@ -35,6 +37,9 @@
     "The method itself, with two read-only readings of the CMS's simulator and ledger: docs/active/balance_method_review.md. The page is on the curve by construction (XP is worked back from the curve), so it cannot test whether a guild's set-up is realistic; only the ledger or play can."
   ],
   "moved": [
+    "Ruled by the owner, 2026-11-28, the baseline is a possible player: the curve's hero is the typical player (the approved days stand, XP numbers move); time is hero-work time; a hero is focused with the needed detours; a third of what is gathered is sold; a place's goods are counted at the worlds' average; a skill's pace is one hero with ingredients on hand, with a supply check of up to 2 gatherers for one maker; boosts and drinks are never free or early; setups are good, average and poor by share of a camp's reach, average the baseline; pace is judged to a skill's last new item.",
+    "Synced by the owner, 2026-11-28: the Guild Hall sizing pack, 14 stars.",
+    "Withdrawn, 2026-11-28: a pack cutting ring 1's first place to 1,200 coins, built on the untrusted Plane 1 reading. Ring 1 stays at 2,100.",
     "Synced by the owner, 2026-11-28: Prospector's Draught finds gems three times as often (topaz 3 %, ruby 1.5 %, sapphire 0.75 %).",
     "Synced by the owner, 2026-11-28: the content session's Hall price items, 16 ranks on 15 stars now ask things a guild can make at that point, at a placeholder 10 items and 100 coins.",
     "Ruled by the owner, 2026-11-28: a typical player keeps a drink that saves at least 2 times its making (4 times stays the design aim), and the read-out warns when a typical hero is more than 1.5 times behind a maxed one. Built by the director the same day.",
@@ -91,10 +96,9 @@
     "Fixed earlier today: food costed like armour, Water counts, unlocks moving below an ingredient, and action lengths trimmed so whole XP pays exactly."
   ],
   "proposals": [
-    "Waiting for the owner's yes: the Hall sizing pack, 14 stars. Second ranks from 3 Leather and 25 coins (Thrifty Cuts) to 54 Clay and 540 coins (Rubble Heap); Iron Spring 13 Trout and 100 coins; Swift Laps rank 3 213 Trout and 64 coins; Fir Woodpile draws 5 Fir Wood a lap for 9 Fir Seedlings and 46 coins.",
-    "To bring to the owner: options for Plane 1's way out, 40 % over its budget.",
+    "Held until the read-out follows the new baseline: ring 1's price and Plane 1's way out, the chain XP outliers, and the re-tuning of XP so a typical hero meets the approved days (one pack per skill group).",
     "To correct in a later pack if needed: ring 3's 150,000 coins, once the read-out can time late coins.",
-    "Later: whether a Composter should add a share of the harvests and not 1 flat, now that crops hold from 4 to 20."
+    "Later: whether a Composter should add a share of the harvests and not 1 flat."
   ],
   "gaps": [
     "Done, 2026-11-27: the places were re-placed between the three rings by the content session.",
@@ -104,8 +108,8 @@
     "Cooking, Smithing and Enchanting: none."
   ],
   "waiting": [
-    "On the balancer: chain XP corrections for the clear outliers (cooked fish, gem jewellery, swordfish dishes, Cherry Cordial); why late Farming slowed; Fishing and Forestry pace; the Goblin's Oak Wood and Coal drops.",
-    "On the director: the read-out judges rings by their target level and times late coins; a first Hall rank's cost in the read-out hardly follows its price.",
+    "On the director, in this order: a place's coins timed with the share sold and its goods counted; the typical player as the curve's hero; pace when fed and the supply check; boosts and drinks never free or early; the three setups by share of reach; pace judged to the last new item. Also: why a first Hall rank's cost hardly follows its price; late coin timing for ring 3.",
+    "On the balancer, once those land: re-read every skill and bring the number packs.",
     "On the content session: the fifteen long stretches; 76 live entries that got no numbers."
   ]
 }

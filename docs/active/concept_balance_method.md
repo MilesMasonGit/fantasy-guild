@@ -1,12 +1,11 @@
-Status: draft
+Status: approved 2026-11-28
 
 # How the balance numbers are worked out: a review
 
 The owner's concern (2026-11-28): **bad data coming in**. The read-out and the rules must not use
 an impossible or unlikely scenario as the baseline. This doc collects the owner's answers from the
-interview, topic by topic. Nothing here is built yet; once the interview is done the rulings move
-into [`BALANCE_RULES.md`](../reference/BALANCE_RULES.md) and the read-out changes become tickets
-for the director.
+interview, topic by topic. Nothing here is built yet. The rulings are in [`BALANCE_RULES.md`](../reference/BALANCE_RULES.md)
+and the read-out changes are tickets T-792 to T-797 for the director.
 
 ## What started it
 
@@ -40,8 +39,8 @@ the owner accepted it.
 
 ## What comes of it
 
-1. The balancer writes the rulings into `BALANCE_RULES.md` (section 8 and the places row).
-2. Tickets for the director, in this order: a place's coins timed with the share sold and its goods
+1. Done, 2026-11-28: the rulings are in `BALANCE_RULES.md`, section 8, The baseline is a possible player.
+2. Filed, 2026-11-28, T-792 to T-797, for the director in this order: a place's coins timed with the share sold and its goods
    counted; the typical player as the curve's hero; pace when fed and the supply check in place of
    the guild on one chain; boosts and drinks never free or early; the three setups by share of
    reach; pace judged to the last new item.
