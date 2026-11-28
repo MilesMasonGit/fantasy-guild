@@ -472,7 +472,7 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
     profiles = buildProfiles(rates, {
         tierOf: tierOfKey, unitHours, costHours, hallUnitHours, horizonHours: () => settings.paybackHours, hallHorizonHours: (cap, tier) => paybackHoursAt(tierLevelAt(settings.tierLevels, tier ?? cap)),
         hallCoinHours: (coins, cap) => coinCostHours(coins, BEFORE_HALL, cap),
-        batchPayback: settings.batchPayback,
+        batchPayback: settings.typicalBatchPayback,
         campNodes: settings.layouts[settings.layout],
         campSpawners: settings.layoutSpawners[settings.layout],
         sitePlaces: settings.sitePlaces,
@@ -2727,8 +2727,9 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
      * own gate judged it (`batchPaybackOf` in `profiles.js`, kept on each profile as `batches`): on each work it is
      * offered at, at that work's Typical setup at the stage both are had, against the setup Typical holds
      * there once its choices are made (a dose holding its place judged without itself, one kept out by
-     * another judged in that one's place). Each row is the work it pays back best on, so a row short of the
-     * factor is a dose Typical takes on no work. `gain` is the work it saves an hour (as a boost's
+     * another judged in that one's place). Each row is the work it pays back best on. Typical's own gate is a lower
+     * factor (`settings.typicalBatchPayback`), so a row short of `batchPayback` may still be a dose Typical
+     * keeps; one short of the gate's it takes on no work. `gain` is the work it saves an hour (as a boost's
      * strength is read: the larger of its items' worth and its XP), `doses` what it spends of it an hour
      * at the game's dose length (the rate calculator reads it from `consumableRule.js`), `doseCycles`
      * the cycles one lasts, `unitHours` the hero-hours one takes to make with its ingredients, `spends`

@@ -36,17 +36,17 @@ const dosesOf = (pick) => (pick.setup.consumables || []).filter(id => DOSES.has(
 
 describe('one drink-type consumable at a time', () => {
     it('⭐ Typical takes the best one whose batch pays back, and only one', () => {
-        const pace = paceOf(doseContent(), { batchPayback: 1e-6 });
+        const pace = paceOf(doseContent(), { typicalBatchPayback: 1e-6 });
         const typical = pace.rateAt(VEIN, PROFILE.TYPICAL);
         expect(dosesOf(typical)).toEqual(['item_big_draught']);
         expect(typical.chosen.filter(c => DOSES.has(c.id)).map(c => c.id)).toEqual(['item_big_draught']);
     });
 
     it('⭐ Maxed holds the best one whatever its batch, never a drink beside a potion', () => {
-        const pace = paceOf(doseContent(), { batchPayback: 1e-6 });
+        const pace = paceOf(doseContent(), { typicalBatchPayback: 1e-6 });
         expect(dosesOf(pace.rateAt(VEIN, PROFILE.MAXED))).toEqual(['item_big_draught']);
         // No batch pays back: Typical holds none, Maxed still the best.
-        const strict = paceOf(doseContent(), { batchPayback: 1e9 });
+        const strict = paceOf(doseContent(), { typicalBatchPayback: 1e9 });
         expect(dosesOf(strict.rateAt(VEIN, PROFILE.TYPICAL))).toEqual([]);
         expect(dosesOf(strict.rateAt(VEIN, PROFILE.MAXED))).toEqual(['item_big_draught']);
     });
@@ -57,7 +57,7 @@ describe('one drink-type consumable at a time', () => {
         // the two that pass (the Small Draught lifts the camp more), and Maxed the Big Draught in its place.
         const c = doseContent();
         c.recipes.find(r => r.id === 'recipe_big_draught').durationMs = 300000;
-        const pace = paceOf(c, { batchPayback: 1 });
+        const pace = paceOf(c, { typicalBatchPayback: 1 });
         const typical = pace.rateAt(VEIN, PROFILE.TYPICAL);
         expect(typical.batches.get('item_big_draught').ratio).toBeLessThan(1);
         expect(dosesOf(typical)).toEqual(['item_small_draught']);

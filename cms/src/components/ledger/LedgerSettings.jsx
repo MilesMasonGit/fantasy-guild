@@ -163,9 +163,14 @@ export default function LedgerSettings() {
             hours of work, and a Guild Hall rank that pays for itself on the payback curve (1 hour × 24^(L / 80) at the level its tier opens at).
           </div>
           <div className="flex items-center gap-2">
-            Typical drinks a drink or work potion only where its batch pays back
+            A drink or work potion is flagged unless its batch, on the work it suits best, pays back
             <NumberInput value={settings.batchPayback} min={0.1} onCommit={(v) => save({ batchPayback: v })} label="Batch payback" width={60} />
-            times the hero time it took to make, ingredients included (the owner's rule, BALANCE_RULES section 5: four times).
+            times the hero time it took to make, ingredients included (the design aim, the owner's rule in BALANCE_RULES section 5: four times).
+          </div>
+          <div className="flex items-center gap-2">
+            Typical keeps a drink or work potion on a work while its batch pays back at least
+            <NumberInput value={settings.typicalBatchPayback} min={0.1} onCommit={(v) => save({ typicalBatchPayback: v })} label="Typical batch payback" width={60} />
+            times its making there, judged again as its setup grows (a typical player, the owner's rule in BALANCE_RULES section 8: two times).
           </div>
           <div className="flex items-center gap-2">
             A chain's XP an hour of the gathering behind it warns beyond

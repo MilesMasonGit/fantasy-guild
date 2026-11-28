@@ -21,7 +21,7 @@ import { WORLD_FIXTURE_TABLES, worldWorkspace, contentOf as worldContentOf } fro
 
 const paceOf = (content = paceContent(), settings = null) => buildPace(content, buildLedger(content), settings);
 /** A batch factor every drink meets: Typical drinks what its own weighing takes, as these tests were written for. */
-const ANY_BATCH = { batchPayback: 1e-6 };
+const ANY_BATCH = { typicalBatchPayback: 1e-6 };
 
 describe('the pace curve is one rule', () => {
     it('⭐ is 3 minutes at level 1, each level 6.25 % longer: BALANCE_RULES section 1\'s points', () => {
@@ -76,8 +76,8 @@ describe('the curve\'s player is Maxed', () => {
         }
         const wall = pace.findings().find(f => f.check === 'wall' && f.key === 'skill:construction');
         expect(wall.message).toMatch(/at Maxed/);
-        expect(settingsOf(null).profileBounds).toEqual({ typical: 1.45, bare: 3, maxed: 3 });
-        expect(settingsOf({ profileBounds: 4 }).profileBounds).toEqual({ typical: 1.45, bare: 4, maxed: 4 });
+        expect(settingsOf(null).profileBounds).toEqual({ typical: 1.5, bare: 3, maxed: 3 });
+        expect(settingsOf({ profileBounds: 4 }).profileBounds).toEqual({ typical: 1.5, bare: 4, maxed: 4 });
     });
 
     it('⭐ Typical over its bound is found, against the curve, where it was not before', () => {
@@ -274,7 +274,7 @@ describe('the boost budget', () => {
 
     it('defaults hold three quarters of each speed and XP boost at Typical', () => {
         const s = settingsOf(null);
-        expect(s.profileBounds.typical).toBe(1.45);
+        expect(s.profileBounds.typical).toBe(1.5);
         const rows = { 0: [15, 7.5], 2: [22.5, 7.5], 3: [26.25, 11.25], 4: [30, 11.25], 5: [33.75, 15], 6: [37.5, 15], 7: [45, 15] };
         for (const r of s.boostBudget) {
             expect(r.speed.typical).toBe(rows[r.tier][0]);

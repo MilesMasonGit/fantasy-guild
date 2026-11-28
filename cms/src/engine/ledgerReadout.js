@@ -280,6 +280,7 @@ function ruleChecksOf(pace) {
         })),
         batches: {
             factor,
+            typicalFactor: pace.settings.typicalBatchPayback,
             rows: pace.batchPaybackRows().map((b) => ({
                 item: b.item, name: b.name, tier: b.tier, work: pace.workName(b.work), doseCycles: round(b.doseCycles, 2), gain: round(b.gain, 4),
                 dosesPerHour: round(b.doses, 3), unitMinutes: minutes(b.unitHours), ratio: Number.isFinite(b.ratio) ? round(b.ratio, 2) : null, short: b.ratio < factor - 1e-9,
@@ -460,7 +461,7 @@ export function readoutText(out) {
         const short = rc.batches.rows.filter((b) => b.short).length;
         const slow = rc.hallGuild.filter((h) => h.off && !(h.offPct < 0)).length;
         const quick = rc.hallGuild.filter((h) => h.off && h.offPct < 0).length;
-        lines.push('', `Rule checks (±${rc.tolerancePct} %): ${rc.chainXp.length} chains, ${chainsOff} off the median XP an hour of gathering of the chains at about their level (${chainsWarn} beyond ${rc.chainXpWarnFactor}x); ${rc.batches.rows.length} drink and potion batches, ${short} under ${rc.batches.factor}x their making; ${rc.hallGuild.length} Guild Hall ranks over all their work, ${slow} slower and ${quick} quicker than the payback curve.`);
+        lines.push('', `Rule checks (±${rc.tolerancePct} %): ${rc.chainXp.length} chains, ${chainsOff} off the median XP an hour of gathering of the chains at about their level (${chainsWarn} beyond ${rc.chainXpWarnFactor}x); ${rc.batches.rows.length} drink and potion batches, ${short} under ${rc.batches.factor}x their making (Typical keeps one from ${rc.batches.typicalFactor}x); ${rc.hallGuild.length} Guild Hall ranks over all their work, ${slow} slower and ${quick} quicker than the payback curve.`);
     }
     const sev = Object.entries(out.counts.bySeverity).map(([k, n]) => `${n} ${k}`).join(', ') || 'none';
     lines.push('', `${out.counts.rows} entries (${out.counts.planned} Planned, marked), ${out.counts.checks} checks: ${sev}.`);

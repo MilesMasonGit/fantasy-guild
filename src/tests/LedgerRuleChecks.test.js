@@ -234,7 +234,7 @@ describe('Typical takes a drink or work potion only where its batch pays back, j
         const pace = paceOf(ruleContent({ sky: false }));
         const beer = pace.batchPaybackRows().find(r => r.item === 'item_beer');
         expect(beer.ratio).toBeGreaterThan(1);
-        expect(beer.ratio).toBeLessThan(settingsOf().batchPayback);
+        expect(beer.ratio).toBeLessThan(settingsOf().typicalBatchPayback);
         expect(takes(pace, beer, 'typical')).toBe(false);
         expect(takes(pace, beer, 'maxed')).toBe(true);
         expect(takes(pace, beer, 'bare')).toBe(false);
@@ -246,7 +246,7 @@ describe('Typical takes a drink or work potion only where its batch pays back, j
         const vein = veinOf(pace);
         // On the bare vein (240 cycles an hour, a refill a minute) a dose of a 7 s brew pays back 5.4x: past 4x.
         expect(bareRatio(c, pace, vein, 'item_beer')).toBeCloseTo(0.1 / (240 / DOSE_LENGTH[DOSE.DRINK] * (7 / 3600)), 6);
-        expect(bareRatio(c, pace, vein, 'item_beer')).toBeGreaterThanOrEqual(settingsOf().batchPayback);
+        expect(bareRatio(c, pace, vein, 'item_beer')).toBeGreaterThanOrEqual(settingsOf().typicalBatchPayback);
         const typical = pace.profiles.profileOf(vein.target, 'typical', vein.tier);
         expect(typical.chosen.map(x => x.id)).toContain('token_mining_camp');
         // On the camp's 1200 cycles an hour it is 1.07x: dropped, and the gate's ratio is that one.
@@ -262,17 +262,17 @@ describe('Typical takes a drink or work potion only where its batch pays back, j
         const pace = paceOf(c);
         const vein = veinOf(pace);
         // On the bare vein Coffee pays back 6.4x and lifts more than Beer, so it took the one place; on the camp it is 1.3x.
-        expect(bareRatio(c, pace, vein, 'item_coffee')).toBeGreaterThanOrEqual(settingsOf().batchPayback);
+        expect(bareRatio(c, pace, vein, 'item_coffee')).toBeGreaterThanOrEqual(settingsOf().typicalBatchPayback);
         const typical = pace.profiles.profileOf(vein.target, 'typical', vein.tier);
-        expect(typical.batches.get('item_coffee').ratio).toBeLessThan(settingsOf().batchPayback);
+        expect(typical.batches.get('item_coffee').ratio).toBeLessThan(settingsOf().typicalBatchPayback);
         expect(doseOn(pace, vein, 'item_coffee')).toBe(false);
         // Beer, eight a brew: 0.1 / (48 × 1.75 s) is 4.3x on the camp, so it takes the place.
         expect(typical.batches.get('item_beer').ratio).toBeCloseTo(0.1 / (1200 / DOSE_LENGTH[DOSE.DRINK] * (1.75 / 3600)), 6);
         expect(doseOn(pace, vein, 'item_beer')).toBe(true);
     });
 
-    it('the check reads the ratio Typical judged the dose by on the same work, so it never calls short a dose Typical buys', () => {
-        const pace = paceOf(beers(4));
+    it('the check reads the ratio Typical judged the dose by on the same work: at one factor it never calls short a dose Typical buys', () => {
+        const pace = paceOf(beers(4), { typicalBatchPayback: 4 });
         const beer = pace.batchPaybackRows().find(r => r.item === 'item_beer');
         expect(beer.ratio).toBe(judged(pace, beer).ratio);
         // Bought at the Still (360 cycles an hour, nothing else to buy): 0.1 / (14.4 × 3.5 s) is 7.1x.
@@ -288,7 +288,7 @@ describe('Typical takes a drink or work potion only where its batch pays back, j
         const pace = paceOf(ruleContent({ sky: false }));
         const beer = pace.batchPaybackRows().find(r => r.item === 'item_beer');
         expect(beer.ratio).toBe(judged(pace, beer).ratio);
-        expect(beer.ratio).toBeLessThan(settingsOf().batchPayback);
+        expect(beer.ratio).toBeLessThan(settingsOf().typicalBatchPayback);
         const held = pace.works.filter(w => w.tier !== null && ['gather', 'station'].includes(pace.profiles.contextOf(w.target).kind));
         expect(held.length).toBeGreaterThan(3);
         for (const w of held) expect(pace.profiles.profileOf(w.target, 'typical', w.tier).setup.consumables || []).not.toContain('item_beer');
@@ -296,11 +296,28 @@ describe('Typical takes a drink or work potion only where its batch pays back, j
 
     it('a factor its batch meets lets Typical take it, by the same measure as the batch-payback check', () => {
         const ratio = paceOf(twoBeers()).batchPaybackRows().find(r => r.item === 'item_beer').ratio;
-        const low = paceOf(twoBeers(), { batchPayback: ratio * 0.99 });
+        const low = paceOf(twoBeers(), { typicalBatchPayback: ratio * 0.99 });
         const beer = low.batchPaybackRows().find(r => r.item === 'item_beer');
         expect(beer.ratio).toBeCloseTo(ratio);
         expect(takes(low, beer, 'typical')).toBe(true);
-        expect(takes(paceOf(twoBeers(), { batchPayback: ratio * 1.01 }), beer, 'typical')).toBe(false);
+        expect(takes(paceOf(twoBeers(), { typicalBatchPayback: ratio * 1.01 }), beer, 'typical')).toBe(false);
+    });
+
+    it("⭐ Typical keeps a dose whose batch pays back between its own factor and the check's, and the check still flags it", () => {
+        const { typicalBatchPayback, batchPayback } = settingsOf();
+        expect([typicalBatchPayback, batchPayback]).toEqual([2, 4]);
+        const pace = paceOf(twoBeers());
+        const beer = pace.batchPaybackRows().find(r => r.item === 'item_beer');
+        // Two a 14 s brew at the Still (360 cycles an hour): 0.1 / (14.4 × 7 s) is 3.6x, between 2x and 4x.
+        expect(pace.workName(beer.work)).toBe('Beer at Still');
+        expect(beer.ratio).toBeGreaterThan(typicalBatchPayback);
+        expect(beer.ratio).toBeLessThan(batchPayback);
+        expect(takes(pace, beer, 'typical')).toBe(true);
+        expect(pace.findings().filter(f => f.check === 'batch-payback').map(f => f.key)).toEqual(['item:item_beer']);
+        // Held to the check's 4x, Typical drops it there; the check reads the same ratio either way.
+        const strict = paceOf(twoBeers(), { typicalBatchPayback: 4 });
+        expect(takes(strict, beer, 'typical')).toBe(false);
+        expect(strict.batchPaybackRows().find(r => r.item === 'item_beer').ratio).toBeCloseTo(beer.ratio, 9);
     });
 });
 
@@ -417,7 +434,7 @@ describe('the read-out and the Ledger page carry them', () => {
         expect(rc.batches.rows.find(b => b.item === 'item_beer')).toMatchObject({ doseCycles: DOSE_LENGTH[DOSE.DRINK], short: true });
         expect(rc.hallGuild.find(h => h.id === 'ph_gold' && h.rank === 1)).toMatchObject({ off: true });
         for (const check of ['chain-xp', 'batch-payback', 'hall-guild-payback']) expect(out.checks.some(x => x.check === check), check).toBe(true);
-        expect(readoutText(out).join('\n')).toMatch(/Rule checks \(±25 %\): 3 chains, 1 off the median XP an hour of gathering of the chains at about their level \(0 beyond 2x\); 1 drink and potion batches, 1 under 4x their making; \d+ Guild Hall ranks over all their work, \d+ slower and \d+ quicker than the payback curve\./);
+        expect(readoutText(out).join('\n')).toMatch(/Rule checks \(±25 %\): 3 chains, 1 off the median XP an hour of gathering of the chains at about their level \(0 beyond 2x\); 1 drink and potion batches, 1 under 4x their making \(Typical keeps one from 2x\); \d+ Guild Hall ranks over all their work, \d+ slower and \d+ quicker than the payback curve\./);
     });
 
     it('the Hall paybacks table has the payback over all the work beside the one-work payback', () => {
