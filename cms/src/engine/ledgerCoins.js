@@ -51,7 +51,7 @@ export function workspaceCoins(state = {}) {
     const places = {};
     for (const p of prices) {
         if (p.kind !== 'ring' || !(p.coins > 0)) continue;
-        places[p.ring] = pace.placeOrder(p.ring, PROFILE.TYPICAL).map((x) => ({ key: x.key, name: x.name, order: x.order, coins: x.coins, hours: x.hours }));
+        places[p.ring] = pace.placeOrder(p.ring, PROFILE.TYPICAL).map((x) => ({ key: x.key, name: x.name, order: x.order, pricedAs: x.pricedAs ?? x.order, coins: x.coins, hours: x.hours }));
     }
     return { supply, prices, drops: pace.coinDrops(), thefts: pace.coinThefts(), worth: { priced, pinned, inPlay }, placePriceGrowth, places, ms: Date.now() - started };
 }
@@ -91,7 +91,7 @@ export function coinsText(result, { rows = 40 } = {}) {
         const settled = p.kind === 'ring' ? result.places?.[p.ring] || [] : [];
         const further = p.kind !== 'ring' || !(p.coins > 0) ? ''
             : settled.length
-                ? ` for its first place, each further place ${growth} times the one before; Typical settles its ${settled.length} place${settled.length === 1 ? '' : 's'} in this order (coins asked, had at): ${settled.map((s) => `${PACE_TEXT.ordinal(s.order)} ${s.name} ${s.coins} at ${PACE_TEXT.hours(s.hours)}`).join(', ')}`
+                ? ` for its first place, each further place ${growth} times the one before; Typical settles its ${settled.length} place${settled.length === 1 ? '' : 's'} in this order (coins asked, had at): ${settled.map((s) => `${PACE_TEXT.ordinal(s.order)}${s.pricedAs < s.order ? ` (as the ${PACE_TEXT.ordinal(s.pricedAs)}, its last cell)` : ''} ${s.name} ${s.coins} at ${PACE_TEXT.hours(s.hours)}`).join(', ')}`
                 : ` for its first place, each further place ${growth} times the one before (${furtherPlaces(p.coins, p.ring, result.placePriceGrowth).map((f) => `${PACE_TEXT.ordinal(f.place)} ${f.coins}`).join(', ')})`;
         lines.push(`- ${p.name} (${p.kind}${at(p)}): ${now(p)}${further}; ${p.proposed !== null ? `proposed ${p.proposed} (${p.minutes} min on the ${p.curve} curve of ${round(p.perHour)} an hour)` : `no proposal: ${p.why}`}`);
     }

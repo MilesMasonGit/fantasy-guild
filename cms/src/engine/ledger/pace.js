@@ -130,6 +130,8 @@ export const PACE_TEXT = Object.freeze({
     pieces: (n) => (n === 1 ? 'one piece of work' : `${n} pieces of work`),
     /** A place's order in its ring: "1st", "2nd", "3rd", "11th". */
     ordinal: (n) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'}`,
+    /** A place's order in its ring, and the cell it is priced as past the ring's last: "9th place, priced as its last cell, the 6th". */
+    placeOrder: (order, pricedAs = order) => `${PACE_TEXT.ordinal(order)} place${pricedAs < order ? `, priced as its last cell, the ${PACE_TEXT.ordinal(pricedAs)}` : ''}`,
     earning: (n) => `earning ${n} ${n === 1 ? 'coin' : 'coins'}`,
     noCoins: 'nothing earns its coins by then',
     coinSupply: (name, coins, stage) => `${name} asks ${coins} ${coins === 1 ? 'coin' : 'coins'}, but nothing the guild has by ${stage} earns coins: give what its work makes a coin worth (a value), an enemy a Coin drop or a steal table coins.`,
@@ -171,6 +173,9 @@ export function ringBudgetTier(ring, ringRungs = null) {
     const before = ringRungs?.get(ring - 1);
     return before ? before.last : ring - 1;
 }
+
+/** The cells of the world map's ring `ring`, as the game's hex grid lays them (`src/systems/world/hex.js`): six to a step out. */
+export const ringCellsOf = (ring) => 6 * ring;
 const list = (v) => (Array.isArray(v) ? v.filter(Boolean) : []);
 const sum = (xs) => xs.reduce((a, b) => a + b, 0);
 
@@ -903,7 +908,9 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
     // keeps no order for them, so the reference guild settles each as soon as it can: a ring's places
     // are ordered by when they are first had with every place at its ring's price (a first pass, its
     // times kept apart in the path memos under `FIRST_PRICE`), and every time is then worked out with
-    // each place at its order's price. Each profile's guild keeps its own order.
+    // each place at its order's price. Each profile's guild keeps its own order. The ledger counts more
+    // places in a ring than it has cells, and the game's dearest is the ring's last cell, so a place past
+    // it is priced as that cell (`pricedAs`) while keeping its true order.
     const placeTables = ledger.world.worldTables;
     /** Whether a further place asks more than the first: at a growth of 1 no time waits on a first pass. */
     const placesGrow = placePriceFactor(placeTables, 1) !== 1;
@@ -919,9 +926,9 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
     let atFirstPrice = false;
     const orderMemo = new Map();
     /**
-     * A ring's places at a profile, soonest first: `Map<key, { order, before, firstHours, complete }>`,
-     * `order` from 1, `before` the places settled before it, `firstHours` when it is first had at its
-     * ring's price. A place whose time is a floor (a level fights train) comes after every timed one,
+     * A ring's places at a profile, soonest first: `Map<key, { order, pricedAs, before, firstHours, complete }>`,
+     * `order` from 1, `pricedAs` the order its price is read at (at most the ring's cells, {@link ringCellsOf}),
+     * `before` the places settled before it, `firstHours` when it is first had at its ring's price. A place whose time is a floor (a level fights train) comes after every timed one,
      * as a way out does ({@link gateOf}); ties keep the engine's order.
      */
     function ringOrder(ring, profile) {
@@ -939,16 +946,17 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
             atFirstPrice = was;
         }
         timed.sort((a, b) => b.complete - a.complete || (a.hours === b.hours ? 0 : a.hours - b.hours) || a.i - b.i);
-        const out = new Map(timed.map((t, n) => [t.key, { order: n + 1, before: n, firstHours: t.hours, complete: t.complete }]));
+        const cells = ringCellsOf(ring);
+        const out = new Map(timed.map((t, n) => [t.key, { order: n + 1, pricedAs: Math.min(n + 1, cells), before: n, firstHours: t.hours, complete: t.complete }]));
         orderMemo.set(memoKey, out);
         return out;
     }
-    /** The coins a place asks at a profile: its rule's (the ring's price) grown by the places of its ring settled before it. */
+    /** The coins a place asks at a profile: its rule's (the ring's price) grown by the places of its ring settled before it, up to its ring's last cell. */
     function placeCoins(key, rule, profile) {
         const coins = rule.coins || 0;
         if (!(coins > 0) || !placesGrow || atFirstPrice || !Number.isInteger(rule.ring)) return coins;
         const at = ringOrder(rule.ring, profile).get(key);
-        return at ? grownPrice(coins, placeTables, at.before) : coins;
+        return at ? grownPrice(coins, placeTables, at.pricedAs - 1) : coins;
     }
     /** A ring's places at a profile in the order its guild settles them, each with its price and times ({@link ringOrder}). */
     function placeRows(ring, profile) {
@@ -956,7 +964,7 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
             const rule = reach.get(key).rule;
             const r = arrivalOf(key, profile);
             return {
-                key, name: nameOf(key), ring, rung: rule.floor, order: o.order, ringCoins: rule.coins || 0, coins: placeCoins(key, rule, profile),
+                key, name: nameOf(key), ring, rung: rule.floor, order: o.order, pricedAs: o.pricedAs, ringCoins: rule.coins || 0, coins: placeCoins(key, rule, profile),
                 firstHours: o.firstHours, hours: r.hours, complete: r.complete
             };
         });
@@ -1470,7 +1478,8 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
      * hero-hours for both (`heroHours`: each level's work and the price once), put in by the guild's
      * heroes ({@link hoursForWork}). What else settling it needs (the place before, the ring's star)
      * is left out: it has its own times. Its `coins` are its ring's price grown by its order in the
-     * ring at the curve's player (`order`, {@link ringOrder}; null at a growth of 1), `ringCoins` the
+     * ring at the curve's player (`order`, {@link ringOrder}; null at a growth of 1; `pricedAs` the order
+     * its price is read at, at most the ring's cells), `ringCoins` the
      * ring's price. `levels` (`{ skill: level }`) and `coins` (the ring's price, grown by the same
      * order) time it as if it asked those instead.
      */
@@ -1511,9 +1520,10 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
         const heroHours = levelHeroHours + priceWork;
         const workHours = Number.isFinite(heroHours) ? hoursForWork(heroHours) : Infinity;
         const hours = Math.max(pathHours, workHours);
-        const order = placesGrow && Number.isInteger(rule.ring) ? ringOrder(rule.ring, TARGET).get(key)?.order ?? null : null;
+        const placed = placesGrow && Number.isInteger(rule.ring) ? ringOrder(rule.ring, TARGET).get(key) : null;
+        const order = placed?.order ?? null;
         return {
-            place: key, name: nameOf(key), ring: rule.ring ?? null, asks, coins: asked, ringCoins: rule.coins || 0, order,
+            place: key, name: nameOf(key), ring: rule.ring ?? null, asks, coins: asked, ringCoins: rule.coins || 0, order, pricedAs: placed?.pricedAs ?? order,
             levelHours: start, priceHours: price.hours, pathHours, levelHeroHours, heroHours, workHours, hours,
             byWork: Number.isFinite(hours) && workHours > pathHours, complete: complete && Number.isFinite(hours),
             floor: Number.isFinite(hours) ? floor : []
@@ -2998,7 +3008,8 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
         /**
          * A strict ring's places in the order a profile's guild settles them (each as soon as it can, by
          * when it is first had at its ring's price), each priced by that order: `[{ key, name, ring, rung,
-         * order, ringCoins, coins, firstHours, hours, complete }]`, `coins` what it asks, `hours` when it
+         * order, pricedAs, ringCoins, coins, firstHours, hours, complete }]`, `coins` what it asks (priced as
+         * the ring's last cell past it, `pricedAs`), `hours` when it
          * is had at that price, `firstHours` at its ring's price. Empty for a ring with no place.
          */
         placeOrder: (ring, profile = TARGET) => placeRows(ring, profile),

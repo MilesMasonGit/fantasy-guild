@@ -110,6 +110,24 @@ describe('the order a ring\'s places are settled in', () => {
         expect(trees.hours).toBeGreaterThan(trees.firstHours);
     });
 
+    it('⭐ a place past its ring\'s last cell asks that cell\'s price, keeping its true order', () => {
+        // Ring 1 has 6 cells; the later-rung place makes it 7 places, so the last settled is the 7th.
+        const pace = paceOf(placeWorld({ mod: laterRung }));
+        const tables = normaliseWorldTables(tablesOf({ mod: laterRung }));
+        const rows = pace.placeOrder(1, PROFILE.MAXED);
+        expect(rows.map(r => r.order)).toEqual([1, 2, 3, 4, 5, 6, 7]);
+        expect(rows.map(r => r.pricedAs)).toEqual([1, 2, 3, 4, 5, 6, 6]);
+        expect(rows[6].coins).toBe(rows[5].coins);
+        expect(rows[6].coins).toBe(grownPrice(RING1, tables, 5));
+        expect(rows[6].coins).toBeLessThan(grownPrice(RING1, tables, 6));
+        // Ring 2 is twelve cells: its six places are each their own.
+        expect(pace.placeOrder(2, PROFILE.MAXED).every(r => r.pricedAs === r.order)).toBe(true);
+
+        const text = readoutText(ledgerReadout(placeWorkspace({ mod: laterRung }), { layouts: false })).join('\n');
+        expect(text).toMatch(new RegExp(`^Ring 1: .*; 7 \\(as 6th\\) [^;]+ ${rows[6].coins} `, 'm'));
+        expect(coinsText(workspaceCoins(placeWorkspace({ mod: laterRung })))).toMatch(new RegExp(`7th \\(as the 6th, its last cell\\) [^,]+ ${rows[6].coins} at `));
+    });
+
     it('⭐ at a growth of 1, every place asks its ring\'s price and is had when it was', () => {
         const pace = paceOf(placeWorld({ growth: 1 }));
         expect(pace.placePriceGrowth).toBe(1);
@@ -174,7 +192,8 @@ describe('what else reads a place\'s price', () => {
         expect(out.places.growth).toBe(1.25);
         const ring1 = out.places.places.filter(p => p.ring === 1);
         expect(ring1.map(p => p.opt.order)).toEqual(ring1.map((p, i) => i + 1));
-        expect(ring1.map(p => p.opt.coins)).toEqual(ring1.map((p, i) => Math.round(RING1 * 1.25 ** i)));
+        // Seven places in a ring of six cells: the 7th asks the 6th's price.
+        expect(ring1.map(p => p.opt.coins)).toEqual(ring1.map((p, i) => Math.round(RING1 * 1.25 ** Math.min(i, 5))));
         const rung = ring1.find(p => p.key === 'wedge:trees:1:2');
         expect(rung).toMatchObject({ name: expect.stringMatching(/^Trees ring 1, /), ring: 1, rung: 2, ringCoins: RING1 });
         expect(rung.typ).toMatchObject({ order: expect.any(Number), coins: expect.any(Number) });
