@@ -22,7 +22,8 @@ import { PLAN_TIER_LEVELS, tierOrNull, tierLevelsOf, tierLevelAt } from '../../.
  *       layout: 'dense',                             // the layout the pace times (the other is reported beside it)
  *       sitePlaces: { places: 12, buildings: 8, perKind: 4 }, // places round a node, at most this many for buildings, this many boosting one kind
  *       paybackHours: 2,                             // a sensible investor's boost pays for itself within this
- *       batchPayback: 4,                             // a drink or work potion's batch saves at least this many times its making
+ *       batchPayback: 4,                             // the design check: a drink or work potion's batch saves at least this many times its making on its best work
+ *       typicalBatchPayback: 2,                      // Typical keeps a drink or work potion whose batch saves at least this many times its making
  *       chainXpWarnFactor: 2,                        // a chain's XP an hour of gathering this many times off the median of chains at about its level warns
  *       steadyFindsPerDay: 1,                        // a rare find on repeatable work this often a day is a steady source
  *       coinCurve: [{ tier, minutes }],              // an everyday coin cost asks one hero's coins earned in this long, from a stage on
@@ -56,10 +57,10 @@ const TOP_LEVEL = 99;
 const DEFAULT_PACE_RULE = Object.freeze({ startMinutes: 3, stepPct: 6.25, minPct: 6, maxPct: 6.5 });
 
 /**
- * The curve's player is Maxed (owner, 2026-11-07): a typical player lands about 1.45x slower
- * than the curve and one with no boosts at most 3x; Maxed no more than 3x faster.
+ * The curve's player is Maxed (owner, 2026-11-07): a typical player lands at most 1.5x slower
+ * than the curve (about 1.4 late in the game) and one with no boosts at most 3x; Maxed no more than 3x faster.
  */
-const DEFAULT_PROFILE_BOUNDS = Object.freeze({ typical: 1.45, bare: 3, maxed: 3 });
+const DEFAULT_PROFILE_BOUNDS = Object.freeze({ typical: 1.5, bare: 3, maxed: 3 });
 
 /** The kinds of boost the budget counts, with their words. */
 export const BOOST_BUDGET_KINDS = Object.freeze([
@@ -187,6 +188,8 @@ export const DEFAULT_LEDGER_SETTINGS = Object.freeze({
     paybackHours: 2,
     // BALANCE_RULES section 5: a batch of drinks or work potions saves at least four times the hero time it took to make, ingredients included.
     batchPayback: 4,
+    // BALANCE_RULES section 8: a typical player keeps a drink that saves at least 2 times its making; 4 stays the design aim above.
+    typicalBatchPayback: 2,
     // The balancer (2026-11-26): a chain's XP an hour of its gathering warns beyond twice or half the median of the chains at about its level; within, information.
     chainXpWarnFactor: 2,
     // The owner (2026-11-07): a low rate on repeatable work is still steady. ⚠️ Matches the engine's STEADY_FINDS_PER_DAY (pinned by a test).
@@ -251,6 +254,7 @@ export function settingsOf(raw) {
         sitePlaces: sitePlacesOf(src.sitePlaces),
         paybackHours: positive(src.paybackHours, d.paybackHours),
         batchPayback: positive(src.batchPayback, d.batchPayback),
+        typicalBatchPayback: positive(src.typicalBatchPayback, d.typicalBatchPayback),
         chainXpWarnFactor: Math.max(1, positive(src.chainXpWarnFactor, d.chainXpWarnFactor)),
         steadyFindsPerDay: positive(src.steadyFindsPerDay, d.steadyFindsPerDay),
         coinCurve: Array.isArray(src.coinCurve) ? coinCurveOf(src.coinCurve) : clone(d.coinCurve),

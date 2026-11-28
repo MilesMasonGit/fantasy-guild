@@ -143,11 +143,19 @@ describe('the Ledger tab', { timeout: 20000 }, () => {
         fireEvent.blur(warn);
         expect(store().planSettings).toMatchObject({ batchPayback: 3, chainXpWarnFactor: 2.5 });
         expect(store().planSettings.paybackHours ?? 2).toBe(2);
+        // Typical's own gate sits beside the check's factor, and edits apart from it.
+        const gate = view.getByLabelText('Typical batch payback');
+        expect(gate.value).toBe('2');
+        expect(gate.closest('div').textContent).toMatch(/Typical keeps a drink or work potion/);
+        expect(batch.closest('div').textContent).toMatch(/is flagged unless/);
+        fireEvent.change(gate, { target: { value: '2.5' } });
+        fireEvent.blur(gate);
+        expect(store().planSettings).toMatchObject({ batchPayback: 3, typicalBatchPayback: 2.5 });
     });
 
     it('the Pace page: Mining\'s breakdown shows the Hall\'s share at Typical and at Maxed', () => {
         // A batch factor every drink meets, so Typical drinks its Beer and Maxed levels at its own setup.
-        store().hydrate({ ...hallWorkspace(), planSettings: { batchPayback: 1e-6 } });
+        store().hydrate({ ...hallWorkspace(), planSettings: { typicalBatchPayback: 1e-6 } });
         const view = mount();
         fireEvent.click(view.getByRole('tab', { name: 'Pace' }));
         const shares = [...view.container.querySelectorAll('[data-breakdown="mining|0"] [data-hall-share]')].map(el => el.textContent);

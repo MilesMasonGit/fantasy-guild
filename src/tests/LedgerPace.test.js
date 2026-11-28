@@ -267,7 +267,7 @@ describe('a loop through the drinks', () => {
     it('a profile weighs what a boost spends against the guild one profile down, so the question asked first changes nothing', () => {
         const c = content(0.2);
         // A batch factor every drink meets, so Typical drinks what its own weighing takes.
-        const anyBatch = { batchPayback: 1e-6 };
+        const anyBatch = { typicalBatchPayback: 1e-6 };
         const teaFirst = paceAsked(c, TEA, anyBatch);
         // The Oak's choices weigh its Tea, so asking the Oak first asks Tea's choices inside the Oak's: a
         // loop. Read at its own profile's supply, the loop stood the Oak in at Bare, Tea was short of wood

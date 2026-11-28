@@ -20,7 +20,7 @@ const SPARSE = { layout: 'sparse' };
 
 const paceOf = (content = paceContent(), settings = null) => buildPace(content, buildLedger(content), { ...SPARSE, ...settings });
 /** A batch factor every drink meets: Typical drinks what its own weighing takes, as these tests were written for. */
-const ANY_BATCH = { batchPayback: 1e-6 };
+const ANY_BATCH = { typicalBatchPayback: 1e-6 };
 
 const provides = (id, type, bucket, value, to, extra = {}) => ({ id: `stm_${id}`, keyword: 'provides', to, reach: 'nearby', payload: { type, bucket, value, ...extra } });
 const building = (id, name, statements) => ({ id, name, tokenType: 'buff', uses: null, requiresHero: false, config: null, statements });

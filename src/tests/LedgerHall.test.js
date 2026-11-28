@@ -36,7 +36,7 @@ const world = (settings = null) => {
 };
 const VEIN = { token: 'token_vein' };
 /** A batch factor every drink meets: Typical drinks what its own weighing takes, as these tests were written for. */
-const ANY_BATCH = { batchPayback: 1e-6 };
+const ANY_BATCH = { typicalBatchPayback: 1e-6 };
 
 describe('the rate calculator reads a star the setup holds', () => {
     const book = () => buildRateBook(content());
