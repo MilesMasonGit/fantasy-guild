@@ -3743,7 +3743,7 @@
           "type": "BONUS_DROP",
           "itemId": "item_uncut_topaz",
           "quantity": 1,
-          "chance": 1
+          "chance": 3
         },
         "chargeDelta": 0,
         "to": {
@@ -3762,7 +3762,7 @@
           "type": "BONUS_DROP",
           "itemId": "item_uncut_ruby",
           "quantity": 1,
-          "chance": 0.5
+          "chance": 1.5
         },
         "chargeDelta": 0,
         "to": {
@@ -3781,7 +3781,7 @@
           "type": "BONUS_DROP",
           "itemId": "item_uncut_sapphire",
           "quantity": 1,
-          "chance": 0.25
+          "chance": 0.75
         },
         "chargeDelta": 0,
         "to": {

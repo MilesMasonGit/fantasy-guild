@@ -948,11 +948,11 @@
           "tier": 1,
           "price": [
             {
-              "itemId": "item_cherry",
-              "quantity": 4000
+              "itemId": "item_wheat",
+              "quantity": 10
             }
           ],
-          "coins": 3000,
+          "coins": 100,
           "rules": [
             {
               "id": "stm_star_farming_speed_2_32",
@@ -1060,11 +1060,11 @@
           "tier": 1,
           "price": [
             {
-              "itemId": "item_cherry",
-              "quantity": 3600
+              "itemId": "item_potato",
+              "quantity": 10
             }
           ],
-          "coins": 3000,
+          "coins": 100,
           "rules": [
             {
               "id": "stm_star_farming_yield_2_35",
@@ -1315,11 +1315,11 @@
           "tier": 1,
           "price": [
             {
-              "itemId": "item_cherry",
-              "quantity": 8900
+              "itemId": "item_apple",
+              "quantity": 10
             }
           ],
-          "coins": 3000,
+          "coins": 100,
           "rules": [
             {
               "id": "stm_star_farming_refill_2_47",
@@ -1713,11 +1713,11 @@
           "tier": 1,
           "price": [
             {
-              "itemId": "item_cherry",
-              "quantity": 4000
+              "itemId": "item_baked_potato",
+              "quantity": 10
             }
           ],
-          "coins": 3000,
+          "coins": 100,
           "rules": [
             {
               "id": "stm_star_cooking_speed_2_69",
@@ -1825,11 +1825,11 @@
           "tier": 1,
           "price": [
             {
-              "itemId": "item_cherry",
-              "quantity": 4100
+              "itemId": "item_dough",
+              "quantity": 10
             }
           ],
-          "coins": 3000,
+          "coins": 100,
           "rules": [
             {
               "id": "stm_star_cooking_yield_2_72",
@@ -1937,11 +1937,11 @@
           "tier": 1,
           "price": [
             {
-              "itemId": "item_cherry",
-              "quantity": 4000
+              "itemId": "item_copper_nails",
+              "quantity": 10
             }
           ],
-          "coins": 3000,
+          "coins": 100,
           "rules": [
             {
               "id": "stm_star_crafting_speed_2_76",
@@ -2049,11 +2049,11 @@
           "tier": 1,
           "price": [
             {
-              "itemId": "item_cherry",
-              "quantity": 4100
+              "itemId": "item_leather",
+              "quantity": 10
             }
           ],
-          "coins": 3000,
+          "coins": 100,
           "rules": [
             {
               "id": "stm_star_crafting_yield_2_79",
@@ -2383,11 +2383,11 @@
           "tier": 1,
           "price": [
             {
-              "itemId": "item_cherry",
-              "quantity": 4000
+              "itemId": "item_redberry_tea",
+              "quantity": 10
             }
           ],
-          "coins": 3000,
+          "coins": 100,
           "rules": [
             {
               "id": "stm_star_infirmary_2_91",
@@ -2461,11 +2461,11 @@
           "tier": 1,
           "price": [
             {
-              "itemId": "item_cherry",
-              "quantity": 4000
+              "itemId": "item_bread",
+              "quantity": 10
             }
           ],
-          "coins": 3000,
+          "coins": 100,
           "rules": [
             {
               "id": "stm_star_larder_1_93",
@@ -2575,11 +2575,11 @@
           "tier": 1,
           "price": [
             {
-              "itemId": "item_cherry",
-              "quantity": 3400
+              "itemId": "item_oak_plank",
+              "quantity": 10
             }
           ],
-          "coins": 3000,
+          "coins": 100,
           "rules": [],
           "lines": [
             {
@@ -2642,11 +2642,11 @@
           "tier": 1,
           "price": [
             {
-              "itemId": "item_cherry",
-              "quantity": 4100
+              "itemId": "item_cut_stone",
+              "quantity": 10
             }
           ],
-          "coins": 3000,
+          "coins": 100,
           "rules": [],
           "lines": [
             {
@@ -2709,11 +2709,11 @@
           "tier": 1,
           "price": [
             {
-              "itemId": "item_cherry",
-              "quantity": 4700
+              "itemId": "item_clay",
+              "quantity": 10
             }
           ],
-          "coins": 3000,
+          "coins": 100,
           "rules": [],
           "lines": [
             {
@@ -2776,11 +2776,11 @@
           "tier": 1,
           "price": [
             {
-              "itemId": "item_cherry",
-              "quantity": 4000
+              "itemId": "item_copper_ingot",
+              "quantity": 10
             }
           ],
-          "coins": 3000,
+          "coins": 100,
           "rules": [],
           "lines": [
             {
@@ -2826,11 +2826,11 @@
           "tier": 0,
           "price": [
             {
-              "itemId": "item_tropical_fish",
-              "quantity": 2200
+              "itemId": "item_bait",
+              "quantity": 10
             }
           ],
-          "coins": 1500,
+          "coins": 100,
           "rules": [],
           "lines": [
             {
@@ -2843,11 +2843,11 @@
           "tier": 1,
           "price": [
             {
-              "itemId": "item_cherry",
-              "quantity": 11000
+              "itemId": "item_trout",
+              "quantity": 10
             }
           ],
-          "coins": 3000,
+          "coins": 100,
           "rules": [],
           "lines": [
             {
@@ -3135,11 +3135,11 @@
           "tier": 1,
           "price": [
             {
-              "itemId": "item_cherry",
-              "quantity": 140000
+              "itemId": "item_charcoal",
+              "quantity": 10
             }
           ],
-          "coins": 3000,
+          "coins": 100,
           "rules": [
             {
               "id": "stm_star_well_lap_2",
