@@ -34,7 +34,6 @@ here.
 
 | ID | What | Origin |
 |---|---|---|
-| T-765 | P3 | open | *For: director.* **A stage's way out is timed by the direct route** (owner 2026-11-28, BALANCE_RULES section 8: opening every place is meant to be costly, and the player chooses what to open first). Since T-761 the ledger prices a way-out place by its true order among everything the guild reached before it, so Plane 1's way out (ring 1's sixth place, 6,409 coins) reads 3 h 22 min, 94 % over budget, and Plane 2's 5 h 13 min. Wanted: the `stage-budget` check and each stage's `minutes` price the way-out place as the next place bought after the earlier stages' way outs in that ring (ring 1: the Starter Camp's is 1st, Plane 1's 2nd, Plane 2's 3rd), and the read-out keeps the open-everything time beside it as information, not held to the budget. Arrivals of the other places keep their true order. | balancer 2026-11-28 |
 | T-007 | **Coal Vein at 4 s**: accept, re-tag its purpose from gold to items (~3 s), or leave for the simulator rework? | FB §5.1 |
 | T-010 | **Speech bubble audit**: add/remove list for `docs/reference/speech_bubble_lines.md`. | FB §5.5 |
 | T-011 | **Watch by eye** (no agent has seen these on screen): Token hit animations + transform glow, loot flight to the Hall, Shop drawer, countdown badge. | FB §5.6 |

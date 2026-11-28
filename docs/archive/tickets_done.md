@@ -617,3 +617,4 @@ T-484 — closed with T-760: no chests remain to lose their Encyclopedia tick �
 T-762 — the chain XP check compares chains whose last link asks within 10 levels (widened to 3 chains); 65 to 54 warnings — 867d72340 — 2026-11-28
 T-761 — a further place in a ring costs a quarter more: the game (9fab50483), the ledger by order (6e537013d), capped at the ring's last cell — a61c9190a — 2026-11-28
 T-764 — Typical keeps a drink at typicalBatchPayback 2 beside the 4x check; the Typical bound is 1.5 — a61c9190a — 2026-11-28
+T-765 — a stage's way out is timed by the direct route (the next place after earlier stages' way outs in its ring), the open-everything time kept beside it — c9a253f8e — 2026-11-28
