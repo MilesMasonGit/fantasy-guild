@@ -164,18 +164,20 @@ describe('what else reads a place\'s price', () => {
         expect(pace.ringOpensAt(2, PROFILE.TYPICAL).key).toBe(pace.placeOrder(2, PROFILE.TYPICAL)[0].key);
     });
 
-    it('⭐ a stage\'s way out asks its place\'s price by its order, and a coin suggestion moves the ring\'s price', () => {
+    it('⭐ a stage\'s way out asks its place\'s price by its order on the direct route, and a coin suggestion moves the ring\'s price', () => {
         const options = { ring1: 400, mod: laterRung };
         const pace = paceOf(placeWorld(options));
         const tables = normaliseWorldTables(tablesOf(options));
         const g = pace.gateOf(1);
         expect(g.place).toBe('wedge:trees:1:2');
         const own = pace.placeOrder(1, PROFILE.MAXED).find(r => r.key === g.place);
-        expect(g.order).toBe(own.order);
-        expect(g.order).toBeGreaterThan(1);
+        // The Starter Camp's way out is ring 1's 1st place, so this one is its 2nd, wherever every place opened first puts it.
+        expect(g.order).toBe(2);
+        expect(g.openOrder).toBe(own.order);
+        expect(own.order).toBeGreaterThan(2);
         expect(g.ringCoins).toBe(400);
-        expect(g.coins).toBe(grownPrice(400, tables, g.order - 1));
-        expect(g.coins).toBe(own.coins);
+        expect(g.coins).toBe(grownPrice(400, tables, 1));
+        expect(g.openAll).toMatchObject({ order: own.order, coins: own.coins });
         // Re-timed at other ring coins, it asks them grown by the same order.
         expect(pace.wayOutWith(1, { coins: 1000 }).coins).toBe(grownPrice(1000, tables, g.order - 1));
         expect(pace.wayOutWith(1, { coins: 1000 }).hours).toBeGreaterThan(g.hours);
@@ -187,7 +189,7 @@ describe('what else reads a place\'s price', () => {
         expect(pace.wayOutWith(1, { coins: s.coins.to }).hours).toBeCloseTo(s.coins.hours, 9);
     });
 
-    it('⭐ the ledger read-out lists each ring\'s places in order, with what each asks and when it is had, and a way out names its order', () => {
+    it('⭐ the ledger read-out lists each ring\'s places in order, with what each asks and when it is had, and a way out names its order on the direct route', () => {
         const out = ledgerReadout(placeWorkspace({ mod: laterRung }), { layouts: false });
         expect(out.places.growth).toBe(1.25);
         const ring1 = out.places.places.filter(p => p.ring === 1);
@@ -201,11 +203,12 @@ describe('what else reads a place\'s price', () => {
         expect(out.places.places.filter(p => p.ring === 2).map(p => p.opt.coins).slice(0, 2)).toEqual([60, 75]);
 
         const plane1 = out.stages[1].gate;
-        expect(plane1).toMatchObject({ place: 'wedge:trees:1:2', order: rung.opt.order, coins: rung.opt.coins, ringCoins: RING1 });
-        expect(out.stages[0].gate).toMatchObject({ order: 1, coins: RING1, ringCoins: RING1 });
+        expect(plane1).toMatchObject({ place: 'wedge:trees:1:2', order: 2, coins: 38, ringCoins: RING1 });
+        expect(plane1.openAll).toMatchObject({ order: rung.opt.order, coins: rung.opt.coins });
+        expect(out.stages[0].gate).toMatchObject({ order: 1, coins: RING1, ringCoins: RING1, openAll: null });
 
         const text = readoutText(out).join('\n');
-        expect(text).toMatch(new RegExp(`^Plane 1 \\| .+: Trees ring 1, .+, forestry \\d+ \\+ ${rung.opt.coins} coins \\(ring 1's ${rung.opt.order}th place, the ring's ${RING1}\\)`, 'm'));
+        expect(text).toMatch(new RegExp(`^Plane 1 \\| .+: Trees ring 1, .+, forestry \\d+ \\+ 38 coins \\(ring 1's 2nd place, the ring's ${RING1}\\).*; [\\d.]+ (min|h) if every place of the ring is opened first \\(its ${rung.opt.order}th place, ${rung.opt.coins} coins\\) \\|`, 'm'));
         expect(text).toMatch(/^Places, ring by ring in the order Maxed settles them, each asking the ring's coins x 1\.25 for each place before it/m);
         expect(text).toMatch(/^Ring 1: 1 Ores ring 1 30 [\d.]+ min \[1, 30, [\d.]+ min\]; 2 Trees ring 1 38 /m);
     });
@@ -216,5 +219,54 @@ describe('what else reads a place\'s price', () => {
         const text = coinsText(result);
         expect(text).toMatch(/^- Ring 1 \(ring at .+\): asks 30 for its first place, each further place 1\.25 times the one before; Typical settles its 6 places in this order \(coins asked, had at\): 1st Ores ring 1 30 at .+, 2nd Trees ring 1 38 at .+, 3rd .+ 47 at .+; proposed \d+/m);
         expect(text).toMatch(/^- Ring 2 \(ring at .+\): asks 60 for its first place, .*1st Ores ring 2 60 at .+, 2nd .+ 75 at /m);
+    });
+});
+
+describe('a stage\'s way out on the direct route', () => {
+    // Ring 3 asks coins too, so Plane 2's way out (a ring 3 place) has a price to read.
+    const withRing3 = (raw) => {
+        laterRung(raw);
+        raw.prices[3] = { ...raw.prices[3], coins: 90 };
+        return raw;
+    };
+
+    it('⭐ is priced as its ring\'s 2nd place when one earlier stage\'s way out sits in the ring, though every place opened first makes it the 6th', () => {
+        const options = { mod: withRing3 };
+        const pace = paceOf(placeWorld(options));
+        const tables = normaliseWorldTables(tablesOf(options));
+        expect(pace.gateOf(0)).toMatchObject({ ring: 1, order: 1, openAll: null });
+        const g = pace.gateOf(1);
+        expect(g).toMatchObject({ place: 'wedge:trees:1:2', ring: 1, order: 2, pricedAs: 2, openOrder: 6 });
+        expect(g.coins).toBe(grownPrice(RING1, tables, 1));
+        // Every place opened first: the 6th place's price and time, beside it as information.
+        expect(g.openAll).toMatchObject({ order: 6, pricedAs: 6, coins: grownPrice(RING1, tables, 5), complete: true });
+        expect(g.openAll.hours).toBeGreaterThan(g.hours);
+        // The stage's minutes are the direct route's.
+        expect(pace.stageOf(1).gate.hours).toBe(g.hours);
+    });
+
+    it('⭐ leaves every other place at its true order and price', () => {
+        const pace = paceOf(placeWorld({ mod: withRing3 }));
+        const rows = pace.placeOrder(1, PROFILE.MAXED);
+        const own = rows.find(r => r.key === 'wedge:trees:1:2');
+        expect(own).toMatchObject({ order: 6, coins: Math.round(RING1 * 1.25 ** 5) });
+        expect(own.hours).toBe(pace.arrivalOf(own.key, PROFILE.MAXED).hours);
+        expect(rows.map(r => r.coins)).toEqual(rows.map((r, i) => Math.round(RING1 * 1.25 ** Math.min(i, 5))));
+    });
+
+    it('⭐ starts again at the 1st in the next ring', () => {
+        const g = paceOf(placeWorld({ mod: withRing3 })).gateOf(2);
+        expect(g.ring).toBe(3);
+        expect(g).toMatchObject({ order: 1, pricedAs: 1, coins: 90, ringCoins: 90, openAll: null });
+    });
+
+    it('⭐ the stage-budget finding names the direct order and keeps the open-everything time beside it', () => {
+        const pace = paceOf(placeWorld({ ring1: 400, mod: withRing3 }));
+        const g = pace.gateOf(1);
+        const f = pace.findings().find(x => x.check === 'stage-budget' && x.key === 'stage:1');
+        expect(f, 'Plane 1 is off its budget in this fixture').toBeTruthy();
+        expect(f.message).toContain(`${g.coins} coins, its ring's 2nd place on the direct route)`);
+        expect(f.message).toMatch(/\. It is \d+ h \d+ min if every place of the ring is opened first /);
+        expect(f.message).toContain(`if every place of the ring is opened first (its 6th place, ${g.openAll.coins} coins), information only.`);
     });
 });

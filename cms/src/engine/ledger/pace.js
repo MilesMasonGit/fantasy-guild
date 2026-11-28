@@ -132,6 +132,11 @@ export const PACE_TEXT = Object.freeze({
     ordinal: (n) => `${n}${n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'}`,
     /** A place's order in its ring, and the cell it is priced as past the ring's last: "9th place, priced as its last cell, the 6th". */
     placeOrder: (order, pricedAs = order) => `${PACE_TEXT.ordinal(order)} place${pricedAs < order ? `, priced as its last cell, the ${PACE_TEXT.ordinal(pricedAs)}` : ''}`,
+    /**
+     * A way out's time with every place of its ring opened as soon as it can be (`gateOf(...).openAll`), naming its place when
+     * that is another: "3 h 22 min if every place of the ring is opened first (its 6th place, 6409 coins)".
+     */
+    openAll: (o, name = null) => `${Number.isFinite(o.hours) ? PACE_TEXT.hours(o.hours) : 'never had'} if every place of the ring is opened first (${o.name !== name ? `${o.name}, ` : ''}its ${PACE_TEXT.placeOrder(o.order, o.pricedAs ?? o.order)}, ${PACE_TEXT.coins(o.coins)})`,
     earning: (n) => `earning ${n} ${n === 1 ? 'coin' : 'coins'}`,
     noCoins: 'nothing earns its coins by then',
     coinSupply: (name, coins, stage) => `${name} asks ${coins} ${coins === 1 ? 'coin' : 'coins'}, but nothing the guild has by ${stage} earns coins: give what its work makes a coin worth (a value), an enemy a Coin drop or a steal table coins.`,
@@ -951,12 +956,16 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
         orderMemo.set(memoKey, out);
         return out;
     }
-    /** The coins a place asks at a profile: its rule's (the ring's price) grown by the places of its ring settled before it, up to its ring's last cell. */
+    /**
+     * The coins a place asks at a profile: its rule's (the ring's price) grown by the places of its ring
+     * settled before it, up to its ring's last cell; a rule carrying `pricedAs` (a way out on the direct
+     * route, {@link placeWayOut}) is priced at that order instead.
+     */
     function placeCoins(key, rule, profile) {
         const coins = rule.coins || 0;
         if (!(coins > 0) || !placesGrow || atFirstPrice || !Number.isInteger(rule.ring)) return coins;
-        const at = ringOrder(rule.ring, profile).get(key);
-        return at ? grownPrice(coins, placeTables, at.pricedAs - 1) : coins;
+        const pricedAs = rule.pricedAs ?? ringOrder(rule.ring, profile).get(key)?.pricedAs;
+        return pricedAs ? grownPrice(coins, placeTables, pricedAs - 1) : coins;
     }
     /** A ring's places at a profile in the order its guild settles them, each with its price and times ({@link ringOrder}). */
     function placeRows(ring, profile) {
@@ -1478,17 +1487,23 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
      * hero-hours for both (`heroHours`: each level's work and the price once), put in by the guild's
      * heroes ({@link hoursForWork}). What else settling it needs (the place before, the ring's star)
      * is left out: it has its own times. Its `coins` are its ring's price grown by its order in the
-     * ring at the curve's player (`order`, {@link ringOrder}; null at a growth of 1; `pricedAs` the order
-     * its price is read at, at most the ring's cells), `ringCoins` the
-     * ring's price. `levels` (`{ skill: level }`) and `coins` (the ring's price, grown by the same
-     * order) time it as if it asked those instead.
+     * ring on the direct route (`order`, {@link directOrderOf}; null at a growth of 1; `pricedAs` the order
+     * its price is read at, at most the ring's cells), `openOrder` its order when every place of the ring
+     * is settled as soon as it can be ({@link ringOrder}), `ringCoins` the ring's price. `openAll` prices
+     * it at `openOrder` instead. `levels` (`{ skill: level }`) and `coins` (the ring's price, grown by the
+     * same order) time it as if it asked those instead.
      */
-    function placeWayOut(key, tier, { levels = null, coins = null } = {}) {
+    function placeWayOut(key, tier, { levels = null, coins = null, openAll = false } = {}) {
         const at = reach.get(key);
         const base = at.rule;
+        const ringed = placesGrow && Number.isInteger(base.ring);
+        const placed = ringed ? ringOrder(base.ring, TARGET).get(key) : null;
+        const order = !ringed ? null : openAll ? placed?.order ?? null : directOrderOf(base.ring, tier);
+        const pricedAs = order === null ? null : Math.min(order, ringCellsOf(base.ring));
+        const repriced = ringed && !openAll && pricedAs !== (placed?.pricedAs ?? null);
         // The same place asking other levels or coins: what a settle level or a ring's coins moved would give.
-        const rule = levels || coins !== null
-            ? { ...base, gates: base.gates.map(g => ({ ...g, level: levels?.[g.skill] ?? g.level })), coins: coins ?? base.coins }
+        const rule = levels || coins !== null || repriced
+            ? { ...base, gates: base.gates.map(g => ({ ...g, level: levels?.[g.skill] ?? g.level })), coins: coins ?? base.coins, ...(repriced ? { pricedAs } : {}) }
             : base;
         let start = 0;
         let complete = true;
@@ -1520,10 +1535,8 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
         const heroHours = levelHeroHours + priceWork;
         const workHours = Number.isFinite(heroHours) ? hoursForWork(heroHours) : Infinity;
         const hours = Math.max(pathHours, workHours);
-        const placed = placesGrow && Number.isInteger(rule.ring) ? ringOrder(rule.ring, TARGET).get(key) : null;
-        const order = placed?.order ?? null;
         return {
-            place: key, name: nameOf(key), ring: rule.ring ?? null, asks, coins: asked, ringCoins: rule.coins || 0, order, pricedAs: placed?.pricedAs ?? order,
+            place: key, name: nameOf(key), ring: rule.ring ?? null, asks, coins: asked, ringCoins: rule.coins || 0, order, pricedAs, openOrder: placed?.order ?? null,
             levelHours: start, priceHours: price.hours, pathHours, levelHeroHours, heroHours, workHours, hours,
             byWork: Number.isFinite(hours) && workHours > pathHours, complete: complete && Number.isFinite(hours),
             floor: Number.isFinite(hours) ? floor : []
@@ -1531,14 +1544,31 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
     }
 
     const stageTiers = [...new Set(settings.stages.map(s => s.tier))].sort((a, b) => a - b);
+    /**
+     * A way out's order in its ring on the direct route (owner, 2026-11-28: opening every place is meant
+     * to be costly, and the player chooses what to open first): the guild settles each stage's way out
+     * and nothing else of the ring before it, so the place is one after the earlier stages' way outs in
+     * its ring.
+     */
+    function directOrderOf(ring, tier) {
+        let n = 1;
+        for (const t of stageTiers) {
+            if (t >= tier) break;
+            const g = gateOf(t);
+            if (g.place && g.ring === ring) n++;
+        }
+        return n;
+    }
     const gateMemo = new Map();
     /**
      * The way out of a stage at the curve's player (BALANCE_RULES section 8, owner 2026-11-26:
      * leaving a stage means settling the next place): the soonest of the next stage's places
-     * ({@link placeWayOut}), with the stage's heroes, a fully timed one before any floor.
+     * ({@link placeWayOut}), each priced on the direct route, with the stage's heroes, a fully timed one before any floor.
      * `{ tier, next, why, heroes, place, name, ring, asks: [{ skill, level, hours }], coins, ringCoins, order,
-     * levelHours, priceHours, pathHours, levelHeroHours, heroHours, workHours, hours, byWork, complete,
-     * floor, needs: [{ key, name, hours }], places }`: `why` is null, `'last'` for the last stage, or
+     * pricedAs, openOrder, levelHours, priceHours, pathHours, levelHeroHours, heroHours, workHours, hours, byWork, complete,
+     * floor, needs: [{ key, name, hours }], places, openAll }`: `openAll` (`{ place, name, order, pricedAs,
+     * coins, hours, complete }`, null when it is the same place at the same order) the way out with every
+     * place of the ring opened as soon as it can be, information only; `why` is null, `'last'` for the last stage, or
      * `'none'` when no place is of the next stage's tier; `floor` why its time is a floor
      * ({@link WAY_OUT_FLOOR}, none when it is never had); `needs` what else settling the place needs,
      * each at its arrival, as information; `places` how many it was the soonest of.
@@ -1553,14 +1583,19 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
         } else {
             const keys = placesByTier.get(next) || [];
             // A place whose time is a floor (a fighting style's level) comes after every timed one.
-            const timed = keys.map(k => placeWayOut(k, tier))
-                .sort((a, b) => b.complete - a.complete || a.hours - b.hours || a.heroHours - b.heroHours || a.place.localeCompare(b.place));
+            const soonest = (a, b) => b.complete - a.complete || a.hours - b.hours || a.heroHours - b.heroHours || a.place.localeCompare(b.place);
+            const timed = keys.map(k => placeWayOut(k, tier)).sort(soonest);
             if (!timed.length) {
                 out = { ...base, why: 'none' };
             } else {
                 const best = timed[0];
                 const needs = reach.get(best.place).rule.needs.map(k => ({ key: k, name: nameOf(k), hours: arrivalOf(k, TARGET).hours }));
-                out = { ...base, ...best, why: null, needs, places: timed.length };
+                // With every place opened first the soonest may be another place: the stage's time then.
+                const every = best.order === null ? null : keys.map(k => placeWayOut(k, tier, { openAll: true })).sort(soonest)[0];
+                const openAll = every && (every.place !== best.place || every.order !== best.order)
+                    ? { place: every.place, name: every.name, order: every.order, pricedAs: every.pricedAs, coins: every.coins, hours: every.hours, complete: every.complete }
+                    : null;
+                out = { ...base, ...best, why: null, needs, places: timed.length, openAll };
             }
         }
         gateMemo.set(tier, out);
@@ -1762,7 +1797,9 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
             }
             const off = g.hours * 60 / stage.budgetMinutes - 1;
             if (Math.abs(off) * 100 <= settings.tolerancePct) continue;
-            const settling = `${label}'s way out, settling ${g.name} (${wayOutAsks(g)})`;
+            const direct = g.order > 1 ? `, its ring's ${PACE_TEXT.placeOrder(g.order, g.pricedAs ?? g.order)} on the direct route` : '';
+            const settling = `${label}'s way out, settling ${g.name} (${wayOutAsks(g)}${direct})`;
+            const openAll = g.openAll ? ` It is ${PACE_TEXT.openAll(g.openAll, g.name)}, information only.` : '';
             const when = Number.isFinite(g.hours)
                 ? `is had ${PACE_TEXT.hours(g.hours)} into a new game at ${AT_TARGET}, ${off > 0 ? `${Math.round(off * 100)} % over` : `${Math.round(-off * 100)} % under`} its budget of ${formatMinutes(stage.budgetMinutes)} (±${settings.tolerancePct} %)`
                 : `is never had at ${AT_TARGET}: ${wayOutNever(g)}`;
@@ -1770,7 +1807,7 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
             const floor = g.floor.length ? ` A floor: ${g.floor.map(f => PACE_TEXT.wayOutFloor[f]).join(', and ')}.` : '';
             const later = g.needs.filter(n => n.hours > g.hours);
             const needs = later.length ? ` Settling it also waits for ${later.map(n => `${n.name} (had ${PACE_TEXT.hours(n.hours)} in)`).join(' and ')}.` : '';
-            add('stage-budget', `stage:${stage.tier}`, `${settling}, ${when}.${heroes}${floor}${needs}${content ? `${content}, not held to the budget.` : ''}`, {
+            add('stage-budget', `stage:${stage.tier}`, `${settling}, ${when}.${openAll}${heroes}${floor}${needs}${content ? `${content}, not held to the budget.` : ''}`, {
                 name: label, related: [g.place]
             });
         }
@@ -2997,7 +3034,7 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
         gateOf,
         /**
          * A stage's way out re-timed as if its place asked other levels (`{ skill: level }`) or its ring
-         * other coins (the ring's price, which the place asks grown by its order): what moving its
+         * other coins (the ring's price, which the place asks grown by its order on the direct route): what moving its
          * settle level or its ring's coins would give. Null when the stage has no way out.
          */
         wayOutWith: (tier, { levels = null, coins = null } = {}) => {

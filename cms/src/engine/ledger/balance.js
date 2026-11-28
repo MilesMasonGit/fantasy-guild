@@ -728,7 +728,7 @@ function wayOutTime(hours, budgetMinutes) {
  * would have to move it: `{ level, coins }`, each null when it cannot. `level`
  * (`{ skill, from, to, hours }`) is the level its slowest timed ask would need, the other asks as
  * they are; `coins` (`{ ring, from, to, hours }`) the coins its ring would need (the ring's price,
- * which a further place asks grown by its order), to two figures, for a place that asks coins (one
+ * which a further place asks grown by its order on the direct route), to two figures, for a place that asks coins (one
  * asking none is never given a coin cost). `hours` is the way out then.
  * Never written: the owner and the balancer decide.
  */

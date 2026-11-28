@@ -86,6 +86,9 @@ export default function LedgerPace({ report, onRefresh, onOpen, focusSkill }) {
                         <div className="text-gray-500" style={{ fontWeight: g.byWork ? 700 : 400 }}>
                           their work {hoursText(g.workHours)}{g.byWork ? ' (sets it)' : ''}; side by side {hoursText(g.pathHours)}
                         </div>
+                        {g.openAll && (
+                          <div className="text-gray-500" data-stage-open-all>{PACE_TEXT.openAll(g.openAll, g.name)}</div>
+                        )}
                         {later.length > 0 && (
                           <div className="text-gray-500" data-stage-gate-needs>also waits for {later.map((n) => `${n.name} (${hoursText(n.hours)})`).join(', ')}</div>
                         )}
@@ -295,7 +298,7 @@ function Layouts({ pace, onOpen }) {
   );
 }
 
-/** What a way out asks, in words: "Mining 10 + 420 coins", a further place of its ring with its order: "+ 656 coins (its ring's 3rd place)". */
+/** What a way out asks, in words: "Mining 10 + 420 coins", a further place of its ring with its order on the direct route: "+ 656 coins (its ring's 3rd place)". */
 function wayOutAsks(g) {
   const further = g.order > 1 ? ` (its ring's ${PACE_TEXT.placeOrder(g.order, g.pricedAs ?? g.order)})` : '';
   const parts = [...g.asks.map((a) => `${PACE_TEXT.skill(a.skill)} ${a.level}`), ...(g.coins > 0 ? [`${PACE_TEXT.coins(g.coins)}${further}`] : [])];

@@ -236,11 +236,13 @@ describe('the way out of a further place', { timeout: 20000 }, () => {
         useEntityStore.setState(empty);
     });
 
-    it('⭐ names its order in its ring beside the coins it asks; the ring\'s first place says nothing more', () => {
+    it('⭐ names its order in its ring on the direct route beside the coins it asks, and its time if every place is opened first; the ring\'s first place says nothing more', () => {
         const view = render(React.createElement(LedgerPanel, { setCurrentView: () => {} }));
         fireEvent.click(view.getByRole('tab', { name: 'Pace' }));
-        // The 6th place: 30 coins x 1.25^5, rounded.
-        expect(view.container.querySelector('[data-stage="1"] [data-stage-gate]').textContent).toMatch(/Trees ring 1, .+: Forestry \d+ \+ 92 coins \(its ring's 6th place\)/);
+        // The ring's 2nd place on the direct route (30 coins x 1.25, rounded); the 6th (x 1.25^5) if every place is opened first.
+        const plane1 = view.container.querySelector('[data-stage="1"] [data-stage-gate]');
+        expect(plane1.textContent).toMatch(/Trees ring 1, .+: Forestry \d+ \+ 38 coins \(its ring's 2nd place\)/);
+        expect(plane1.querySelector('[data-stage-open-all]').textContent).toMatch(/if every place of the ring is opened first \(its 6th place, 92 coins\)/);
         const camp = view.container.querySelector('[data-stage="0"] [data-stage-gate]').textContent;
         expect(camp).toMatch(/Ores ring 1: Mining 3 \+ 30 coins/);
         expect(camp).not.toMatch(/place\)/);
