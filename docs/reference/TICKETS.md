@@ -26,7 +26,7 @@ here.
 - **Before closing a batch**: the merge gate in
   [`docs/reference/TESTING.md`](TESTING.md) (tests, bench, cycles).
 
-**Next free number: T-791**
+**Next free number: T-792**
 
 ---
 
@@ -34,6 +34,7 @@ here.
 
 | ID | What | Origin |
 |---|---|---|
+| T-791 | P3 | open | *For: director.* **A first Guild Hall rank's cost in the read-out hardly follows its price**: eleven first ranks (Rich Seams, Deep Veins, Fine Castings, Full Nets, Bumper Crops, Orchard Care, Generous Portions, Thrifty Cuts, Coal Seam; Strong Brews and Wild Herbs at level 20) read 1.3 to 3.9 times slower than the payback curve at 2 to 7 minutes of cost (about 45 for the two Alchemy ranks). Cutting a price by half or more in a sandbox moved the cost by a minute or not at all, and Rich Seams and Bumper Crops flipped between 0.3 and 2 times between runs. Find what the cost is made of besides the price (a floor, the buying order, the wait for the price item's source) and say so in the check's message, or fix it if it is a mistake. | balancer 2026-11-28 |
 | T-007 | **Coal Vein at 4 s**: accept, re-tag its purpose from gold to items (~3 s), or leave for the simulator rework? | FB §5.1 |
 | T-010 | **Speech bubble audit**: add/remove list for `docs/reference/speech_bubble_lines.md`. | FB §5.5 |
 | T-011 | **Watch by eye** (no agent has seen these on screen): Token hit animations + transform glow, loot flight to the Hall, Shop drawer, countdown badge. | FB §5.6 |
