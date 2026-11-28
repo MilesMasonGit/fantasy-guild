@@ -615,3 +615,5 @@ T-763 — coin checks leave a Guild Hall rank's coins to its payback; the coins 
 T-760 — chests leave the game: content packs (no-chests, retire-chests) and the code (world extras, value budget, Atlas treasure role, Chests panel); old saves load — 8362c6dd5 — 2026-11-28
 T-484 — closed with T-760: no chests remain to lose their Encyclopedia tick — 8362c6dd5 — 2026-11-28
 T-762 — the chain XP check compares chains whose last link asks within 10 levels (widened to 3 chains); 65 to 54 warnings — 867d72340 — 2026-11-28
+T-761 — a further place in a ring costs a quarter more: the game (9fab50483), the ledger by order (6e537013d), capped at the ring's last cell — a61c9190a — 2026-11-28
+T-764 — Typical keeps a drink at typicalBatchPayback 2 beside the 4x check; the Typical bound is 1.5 — a61c9190a — 2026-11-28
