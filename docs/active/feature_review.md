@@ -18,7 +18,7 @@ rulings are recorded under each system.*
 |---|---|---|
 | Science | 2026-11-28, explored | approved, brief 920 (queue row 101), T-770, T-766 |
 | Faith, Crime, Summoning | 2026-11-28, explored | T-767, T-768; moving Tokens T-769 |
-| Gathering (Mining, Forests, Fishing, Farming, events) | | |
+| Gathering (Mining, Forests, Fishing, Farming, events) | 2026-11-28, explored | T-771, T-772, T-773 |
 | Making (stations, the seven making skills, buildings) | | |
 | The Shop, coins, items and the Bank | | |
 | Combat (styles, perks, the hit, enemies, loot, screen, health) | | |
@@ -68,6 +68,14 @@ four biomes) and a short list of real code gaps, collected here:
 ### Moving Tokens (2026-11-28, cross-system)
 - **Moving stays free** for everything the player places or builds (fun, though powerful).
 - **A fixed Token says so**: the drag sprite shows an X and a bubble 'This can't be moved' (T-769).
+
+### Gathering (2026-11-28)
+- **Shrines move like every building**; their light stands still while carried (T-772).
+- **A better rod fishes faster and the hero uses the best rod** (T-771); a rod's Bait saving and a lure's break chance go on the tooltip.
+- **Rare fishing spots stay silent** when they arrive.
+- **The Geode, Fossil Bed and Giant Mushroom become rich event nodes**, as ruled 24 Nov (T-773).
+- **One Orchard per fruit tree kind** (T-773).
+- **Prospecting Maps** may come from enemies, thefts and events, never the Shop; the starting map always has Copper and Oak (T-773).
 
 ## The four newer skills (brief 810)
 
