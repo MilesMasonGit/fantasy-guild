@@ -2,7 +2,7 @@
 
 *Written 2026-11-28 by the planning agent from the feature review's Science
 interview ([concept_science_mastery.md](../concept_science_mastery.md),
-approved the same day). Closes T-765. Content after the build: T-766 (content
+approved the same day). Closes T-770. Content after the build: T-766 (content
 agent), the curve and sizes: the balancer.*
 
 **What the player gets.** A spare hero at a Laboratory studies a kind of node
@@ -50,9 +50,9 @@ guess.**
 
 | Phase | Ticket | What | Tier | Needs |
 |---|---|---|---|---|
-| M1 | T-765 | **Mastery as levels.** Per-kind mastery XP and a level 1 to 99 on a curve (a CMS or BALANCE_RULES dial, placeholder until the balancer's pack); **one shared ladder** read from the CMS (one entry: the step at each level and its effect) in place of a track per Token; the CMS editor for it. Kind-aimed effects work for enemies too: Speed as the hero's swing time against that kind, Skill XP on a kill (the hero's combat style), Lucky on that kind's rare table; the 99 find as a rare-table line that opens at a mastery level. The Oak's five-rank track retires; first report what a save's mastery points become (recommended: old saves are refused anyway since 890 S1, so none) | engineer | — |
-| M2 | T-765 | **The Laboratory by kind.** The card picks a kind in reach (nodes and enemies alike; a kind with no Token in reach is not offered); the scientist studies any Token of that kind in reach and waits with the usual quiet wait when none stands there; **no wear** (no charge, no Stump; an enemy is not fought or harmed and stays one-use for heroes); Science XP by the studied Token's level; mastery XP a study from the CMS. Laboratory variants' reach by Token level (the field exists) | builder | M1 |
-| M3 | T-765 | **Seeing it.** A popup over the Token after each study ("+3 Oak mastery", listening to `STUDIED`, as a theft's callout); a **dial on the Token's card** (level and progress, replacing the pips; look picked from a screenshot page of two or three dials first); an **Encyclopedia mastery page** (every kind with its level, progress and next boost); the gold banner at 25, 50, 75, 99 only | builder | M1, M2 |
+| M1 | T-770 | **Mastery as levels.** Per-kind mastery XP and a level 1 to 99 on a curve (a CMS or BALANCE_RULES dial, placeholder until the balancer's pack); **one shared ladder** read from the CMS (one entry: the step at each level and its effect) in place of a track per Token; the CMS editor for it. Kind-aimed effects work for enemies too: Speed as the hero's swing time against that kind, Skill XP on a kill (the hero's combat style), Lucky on that kind's rare table; the 99 find as a rare-table line that opens at a mastery level. The Oak's five-rank track retires; first report what a save's mastery points become (recommended: old saves are refused anyway since 890 S1, so none) | engineer | — |
+| M2 | T-770 | **The Laboratory by kind.** The card picks a kind in reach (nodes and enemies alike; a kind with no Token in reach is not offered); the scientist studies any Token of that kind in reach and waits with the usual quiet wait when none stands there; **no wear** (no charge, no Stump; an enemy is not fought or harmed and stays one-use for heroes); Science XP by the studied Token's level; mastery XP a study from the CMS. Laboratory variants' reach by Token level (the field exists) | builder | M1 |
+| M3 | T-770 | **Seeing it.** A popup over the Token after each study ("+3 Oak mastery", listening to `STUDIED`, as a theft's callout); a **dial on the Token's card** (level and progress, replacing the pips; look picked from a screenshot page of two or three dials first); an **Encyclopedia mastery page** (every kind with its level, progress and next boost); the gold banner at 25, 50, 75, 99 only | builder | M1, M2 |
 
 ## Done when
 

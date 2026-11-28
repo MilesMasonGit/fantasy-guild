@@ -16,7 +16,7 @@ rulings are recorded under each system.*
 
 | System | Looked at | Outcome |
 |---|---|---|
-| Science | 2026-11-28, explored | approved, brief 920 (queue row 101), T-765, T-766 |
+| Science | 2026-11-28, explored | approved, brief 920 (queue row 101), T-770, T-766 |
 | Faith, Crime, Summoning | 2026-11-28, explored | T-767, T-768; moving Tokens T-769 |
 | Gathering (Mining, Forests, Fishing, Farming, events) | | |
 | Making (stations, the seven making skills, buildings) | | |

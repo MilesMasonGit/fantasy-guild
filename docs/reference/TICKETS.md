@@ -26,7 +26,7 @@ here.
 - **Before closing a batch**: the merge gate in
   [`docs/reference/TESTING.md`](TESTING.md) (tests, bench, cycles).
 
-**Next free number: T-770**
+**Next free number: T-771**
 
 ---
 
@@ -47,7 +47,7 @@ here.
 
 | ID | Pri | Status | Summary | Origin |
 |---|---|---|---|---|
-| T-765 | P2 | open | *For: director.* **Science mastery as levels 1 to 99 for every node and enemy kind**: brief 920 M1 to M3 (one ladder from the CMS, the Laboratory picks a kind, no wear, Science XP by level, the popup, the card dial, the Encyclopedia page). | feature review 2026-11-28 |
+| T-770 | P2 | open | *For: director.* **Science mastery as levels 1 to 99 for every node and enemy kind**: brief 920 M1 to M3 (one ladder from the CMS, the Laboratory picks a kind, no wear, Science XP by level, the popup, the card dial, the Encyclopedia page). | feature review 2026-11-28 |
 | T-767 | P2 | open | *For: director.* **Crime works at the camp** (owner, 2026-11-28): the thief walks to the robbed camp and steals there (the Hideout only sets which camps are in reach and holds the pick); a catch puts the guard **on top of the camp** (not the nearest free spot) and the thief fights it on the spot; win and stealing carries on, lose and the hero is Defeated as in any fight. Today: the thief works at the Hideout and walks to a guard landed beside the camp (`Thefts.setGuard`, `Flags.js` around 930). A Summoned thief still never fights: it waits. Eye-check: one short look. | feature review 2026-11-28 |
 | T-768 | P3 | open | *For: director.* **A summon is drawn as its enemy, tinted with a faint glow** (owner, 2026-11-28): until the owner draws a summon's own sprite, the game draws the sprite of the enemy it copies (`summon.of`, read today only by the audit) with a tint and a soft glow; a summon sprite dropped into `public/assets/` replaces it. Tint and glow picked from a screenshot page first. Waits for the first summon in the data (T-663, Motes) to be seen in play, but can be built on a QA summon. | feature review 2026-11-28 |
 | T-769 | P3 | open | *For: director.* **A fixed Token says it can't be moved** (owner, 2026-11-28; moving stays free for everything the player places or builds): pressing to drag a fixed Token (a vein, a tree, a map's node, a planted Token, a landmark) shows the drag sprite with an X icon in its place and a warning speech bubble 'This can't be moved'. Today nothing happens. Eye-check: one short look. | feature review 2026-11-28 |
