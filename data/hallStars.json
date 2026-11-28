@@ -949,10 +949,10 @@
           "price": [
             {
               "itemId": "item_wheat",
-              "quantity": 10
+              "quantity": 20
             }
           ],
-          "coins": 100,
+          "coins": 200,
           "rules": [
             {
               "id": "stm_star_farming_speed_2_32",
@@ -1061,10 +1061,10 @@
           "price": [
             {
               "itemId": "item_potato",
-              "quantity": 10
+              "quantity": 12
             }
           ],
-          "coins": 100,
+          "coins": 120,
           "rules": [
             {
               "id": "stm_star_farming_yield_2_35",
@@ -1316,10 +1316,10 @@
           "price": [
             {
               "itemId": "item_apple",
-              "quantity": 10
+              "quantity": 13
             }
           ],
-          "coins": 100,
+          "coins": 130,
           "rules": [
             {
               "id": "stm_star_farming_refill_2_47",
@@ -1826,10 +1826,10 @@
           "price": [
             {
               "itemId": "item_dough",
-              "quantity": 10
+              "quantity": 4
             }
           ],
-          "coins": 100,
+          "coins": 37,
           "rules": [
             {
               "id": "stm_star_cooking_yield_2_72",
@@ -1938,10 +1938,10 @@
           "price": [
             {
               "itemId": "item_copper_nails",
-              "quantity": 10
+              "quantity": 27
             }
           ],
-          "coins": 100,
+          "coins": 270,
           "rules": [
             {
               "id": "stm_star_crafting_speed_2_76",
@@ -2050,10 +2050,10 @@
           "price": [
             {
               "itemId": "item_leather",
-              "quantity": 10
+              "quantity": 3
             }
           ],
-          "coins": 100,
+          "coins": 25,
           "rules": [
             {
               "id": "stm_star_crafting_yield_2_79",
@@ -2576,10 +2576,10 @@
           "price": [
             {
               "itemId": "item_oak_plank",
-              "quantity": 10
+              "quantity": 4
             }
           ],
-          "coins": 100,
+          "coins": 45,
           "rules": [],
           "lines": [
             {
@@ -2643,10 +2643,10 @@
           "price": [
             {
               "itemId": "item_cut_stone",
-              "quantity": 10
+              "quantity": 6
             }
           ],
-          "coins": 100,
+          "coins": 58,
           "rules": [],
           "lines": [
             {
@@ -2710,10 +2710,10 @@
           "price": [
             {
               "itemId": "item_clay",
-              "quantity": 10
+              "quantity": 54
             }
           ],
-          "coins": 100,
+          "coins": 540,
           "rules": [],
           "lines": [
             {
@@ -2777,10 +2777,10 @@
           "price": [
             {
               "itemId": "item_copper_ingot",
-              "quantity": 10
+              "quantity": 7
             }
           ],
-          "coins": 100,
+          "coins": 67,
           "rules": [],
           "lines": [
             {
@@ -2844,10 +2844,10 @@
           "price": [
             {
               "itemId": "item_trout",
-              "quantity": 10
+              "quantity": 37
             }
           ],
-          "coins": 100,
+          "coins": 370,
           "rules": [],
           "lines": [
             {
@@ -2894,10 +2894,10 @@
           "price": [
             {
               "itemId": "item_trout",
-              "quantity": 6
+              "quantity": 13
             }
           ],
-          "coins": 45,
+          "coins": 100,
           "rules": [],
           "lines": [
             {
@@ -2912,7 +2912,7 @@
       "id": "star_well_fir_wood",
       "constellation": "well",
       "name": "Fir Woodpile",
-      "description": "The Guild Hall draws Fir Wood every lap, from 1 at the first rank. No hero needed.",
+      "description": "The Guild Hall draws Fir Wood every lap, from 5 at the first rank. No hero needed.",
       "node": {
         "x": -0.25,
         "y": 1.9
@@ -2927,15 +2927,15 @@
           "price": [
             {
               "itemId": "item_fir_seedling",
-              "quantity": 1
+              "quantity": 9
             }
           ],
-          "coins": 5,
+          "coins": 46,
           "rules": [],
           "lines": [
             {
               "itemId": "item_fir_wood",
-              "quantity": 1
+              "quantity": 5
             }
           ]
         }
@@ -3136,10 +3136,10 @@
           "price": [
             {
               "itemId": "item_charcoal",
-              "quantity": 10
+              "quantity": 18
             }
           ],
-          "coins": 100,
+          "coins": 180,
           "rules": [
             {
               "id": "stm_star_well_lap_2",
@@ -3167,10 +3167,10 @@
           "price": [
             {
               "itemId": "item_trout",
-              "quantity": 40
+              "quantity": 213
             }
           ],
-          "coins": 12,
+          "coins": 64,
           "rules": [
             {
               "id": "stm_star_well_lap_3",
