@@ -29,11 +29,21 @@ the owner accepted it.
 | Checking against real play | None | Not by the owner's stopwatch: play varies too much, mostly in travel. The balancer **calculates** good, average and poor Token setups from hero speed, a camp's reach, and how fast Tokens work and respawn. |
 | Which setup is the baseline | Sparse and dense layouts, compared | **Average**, with good and poor shown as a range and a warning where the range is wide. |
 
-## Still to ask
+| The share sold | (new) | **A third** of what a hero gathers is sold, until the supply check measures the real leftover. The balancer shows a quarter and a half beside it. |
+| The supply limit | (new) | **Up to 2 gatherers for one maker** of the same level; past that, a number to fix. |
+| Re-tuning to the typical player | Days to 99 are the maxed hero's | **Keep the days, move the numbers**: the approved days to 99 describe the typical hero; XP numbers rise so they hit them, and a maxed hero ends up to a third faster. One number pack per skill group, each for the owner's yes. |
+| Boosts and drinks | Believed bought the moment they exist, drinks always in stock (the director confirms what the read-out does today) | **Nothing free or early**: a boost counts from when its cost has been earned, and a drink's making time is charged to the hero who drinks it. |
 
-- The starting value of the share sold, and whether the supply check's leftover should set it.
-- The supply ratio's limit.
-- Re-tuning the pace curve round the typical player: what moves, and what the days to 99 become.
-- Other unlikely baselines: boosts bought the moment they exist, drinks always in stock, a skill's
-  last levels on one item, the price of goods a place asks not counted.
-- What a good, an average and a poor setup are, in tiles and Tokens.
+| The goods a place asks | Not counted, so every way out is a floor | **Counted at the average** of what the worlds ask (a sweep of world seeds), the easiest and hardest shown beside it where worlds differ a lot. |
+| A skill's last levels on one item | Inside the days to 99 | **Pace is judged up to a skill's last new item.** The run from there to 99 is shown apart as the last run and goes to the content session as a gap, not fixed with numbers. |
+| What the three setups are | Sparse and dense layouts | **By share of the camp's reach**: good has its Tokens about a fifth of the reach away, average about halfway, poor at the edge. Walking time from hero speed, and the Tokens a camp keeps busy, worked out for each. |
+
+## What comes of it
+
+1. The balancer writes the rulings into `BALANCE_RULES.md` (section 8 and the places row).
+2. Tickets for the director, in this order: a place's coins timed with the share sold and its goods
+   counted; the typical player as the curve's hero; pace when fed and the supply check in place of
+   the guild on one chain; boosts and drinks never free or early; the three setups by share of
+   reach; pace judged to the last new item.
+3. Once the read-out has changed: the balancer re-reads every skill and brings number packs, one
+   skill group at a time. Ring 1's price and Plane 1's way out are looked at again then, not before.
