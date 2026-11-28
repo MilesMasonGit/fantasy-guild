@@ -1,4 +1,4 @@
-Status: draft
+Status: briefed (approved 2026-11-28; brief 930)
 
 # Stations, boost buildings and the new gear slots
 

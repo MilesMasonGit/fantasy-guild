@@ -19,8 +19,8 @@ rulings are recorded under each system.*
 | Science | 2026-11-28, explored | approved, brief 920 (queue row 101), T-770, T-766 |
 | Faith, Crime, Summoning | 2026-11-28, explored | T-767, T-768; moving Tokens T-769 |
 | Gathering (Mining, Forests, Fishing, Farming, events) | 2026-11-28, explored | T-771, T-772, T-773 |
-| Making (stations, the seven making skills, buildings) | 2026-11-28, explored | [concept_stations_and_boosts.md](concept_stations_and_boosts.md), draft |
-| The Shop, coins, items and the Bank | | |
+| Making (stations, the seven making skills, buildings) | 2026-11-28, explored | approved, brief 930 (queue row 102), T-775, T-776, T-781 |
+| The Shop, coins, items and the Bank | 2026-11-28, explored | brief 940 (queue row 103), T-777 to T-780 |
 | Combat (styles, perks, the hit, enemies, loot, screen, health) | | |
 | The Guild Hall and stars | | |
 | Heroes | | |
@@ -83,7 +83,13 @@ four biomes) and a short list of real code gaps, collected here:
 - **Gloves, boots and cape** as new gear kinds; metal is Smithing, cloth and leather are Tailor. Tailor makes protective gear for Magic and Stealth.
 - **A fight potion is spent when it fires** (T-407).
 - Smithing and Crafting stay makers.
-- Written up in [concept_stations_and_boosts.md](concept_stations_and_boosts.md) (draft).
+- Written up in [concept_stations_and_boosts.md](concept_stations_and_boosts.md), approved and briefed (930).
+
+### The Shop, coins, items and the Bank (2026-11-28)
+- **A Foundation's price rises with its copies in the current place**, by CMS bands: more coins, and higher-tier materials past the first few (Oak, then Fir...). **The building's own cost does not rise**; it asks specialised materials. "The true cost of a building is both together."
+- **Coins gained show in the away summary as an item**, always the top line.
+- **Thefts and coins in the Encyclopedia.**
+- Planning agent's call: a copy is a Foundation of that kind in the place, built on or not.
 
 ## The four newer skills (brief 810)
 
