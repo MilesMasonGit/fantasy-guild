@@ -1,4 +1,4 @@
-Status: draft (review in progress, started 2026-11-28)
+Status: done 2026-11-28 (every system looked at with the owner; what needs building is briefed, rows 101 to 105, or ticketed)
 
 # Feature review: is every system finished?
 
@@ -21,14 +21,14 @@ rulings are recorded under each system.*
 | Gathering (Mining, Forests, Fishing, Farming, events) | 2026-11-28, explored | T-771, T-772, T-773 |
 | Making (stations, the seven making skills, buildings) | 2026-11-28, explored | approved, brief 930 (queue row 102), T-775, T-776, T-781 |
 | The Shop, coins, items and the Bank | 2026-11-28, explored | brief 940 (queue row 103), T-777 to T-780 |
-| Combat (styles, perks, the hit, enemies, loot, screen, health) | | |
-| The Guild Hall and stars | | |
-| Heroes | | |
-| The world map, rings and settling | | |
-| Saves and time away | | |
-| Limes, the Encyclopedia, notifications, the opening | | |
-| Settings and the desktop build | | |
-| Dormant and endgame | | |
+| Combat (styles, perks, the hit, enemies, loot, screen, health) | 2026-11-28, explored | brief 950 (queue row 104), T-314, T-782, T-783 |
+| The Guild Hall and stars | 2026-11-28, explored | Giant Harvest Farming only; Wishing Well rank 1 bought at no cost (T-785) |
+| Heroes | 2026-11-28, explored | first hero outside Bunk Beds (T-784) |
+| The world map, rings and settling | 2026-11-28, explored | T-787 (every biome drawn); arrival enemies with no room stay lost |
+| Saves and time away | 2026-11-28, explored | coins in the summary (T-778) |
+| Limes, the Encyclopedia, notifications, the opening | 2026-11-28, explored | brief 960 (queue row 105), T-784 to T-786; thefts and coins T-779 |
+| Settings and the desktop build | 2026-11-28, no questions | existing tickets (T-157, T-100, T-367); crash reports and Credits wait for the release plan |
+| Dormant and endgame | 2026-11-28, explored | endgame parked for its own phase (T-788) |
 
 **The short answer:** the engine is nearly complete. Almost every system's
 mechanic is built, wired, saved and shown. What is left is mostly content
@@ -90,6 +90,31 @@ four biomes) and a short list of real code gaps, collected here:
 - **Coins gained show in the away summary as an item**, always the top line.
 - **Thefts and coins in the Encyclopedia.**
 - Planning agent's call: a copy is a Foundation of that kind in the place, built on or not.
+
+### Combat (2026-11-28)
+- **Bosses stay plain.**
+- **Enemy moves keep their weights and are shown as percentages** everywhere ("75% Strike, 25% Fire Blast"); no basic-versus-special split (T-314).
+- **Defeat takes 25 % of the Drink slot**, elixirs and potions too (T-782).
+- **The fight window shows a poison's attacks left and a trick ready or spent** (T-783).
+
+### The guild, the world and time (2026-11-28)
+- **Giant Harvest stays Farming only.**
+- **The Wishing Well's first rank must be bought, at no cost.**
+- **Arrival enemies with no room are simply lost** (no change).
+- **The new opening**: no free tools, a starting collection of basic items and coins, the Scrap Heap and rusty tools cut, copper tools made from the Bank, a Goblin camp on the Starter Camp, the first hero outside Bunk Beds (brief 960).
+- **Every biome drawn on the world map**, the new ones' look picked from screenshots (T-787).
+- **The endgame is its own phase**, after balancing (T-788).
+
+## What goes to the director, in order
+
+Queue rows 101 to 105 in [briefs/README.md](briefs/README.md): 920 Science
+mastery, 930 stations, boost buildings and gear slots, 940 Foundation prices
+by copies, 950 combat leftovers, 960 the new opening. Loose tickets for the
+director: T-767 (Crime at the camp), T-768 (summon tint), T-769 (the
+cannot-move bubble), T-771 (rods), T-772 (a shrine's light when carried),
+T-781 (making leftovers), T-787 (every biome drawn). For the content agent:
+T-766, T-773, T-776, T-780, T-785. For the planning agent: T-774 (doc drift),
+T-786 (Limes's lines).
 
 ## The four newer skills (brief 810)
 

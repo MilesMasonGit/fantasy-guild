@@ -48,6 +48,8 @@ agent filled in.*
 
 ## The opening
 
+> **Amended 2026-11-28 (owner, feature review; [brief 960](briefs/960_new_opening.md)):** no free tools, a starting collection of basic items and coins in the Bank, **the Scrap Heap and rusty tools are cut**, the first tools are copper made at the Blacksmith from the Bank, a Goblin camp on the Starter Camp drops the same materials, the first hero sits outside Bunk Beds. The text below is the earlier plan.
+
 - **A new game starts with an empty Bank and no free tools.** The first hero comes from the new game screen. The old full kit
   becomes **a QA button**.
 - **The whole Starter Camp is visible from the first second**; the gold outline focuses it.
