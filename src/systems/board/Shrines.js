@@ -16,9 +16,9 @@ import { BOARD_EVENTS, ALERT } from './boardEvents.js';
  * * **Lighting.** Its recipes are offerings: each cycle a Faith hero works there spends the
  *   recipe's inputs as any station does, and when the cycle ends the shrine is lit for the offering's
  *   time more (`offeringTermsOf`: `offering.litMs`), up to the shrine's most (`maxLitMs`).
- * * **Burning down.** Its lit time runs down by every tick's game time, tended or not, in the hand
- *   too ({@link burn}); at nothing the blessing goes out. That is the fade: a timer the card and the
- *   mat's lit bar show, topped up by each offering.
+ * * **Burning down.** Its lit time runs down by every tick's game time, tended or not, but not in the
+ *   hand (the runner skips {@link burn} for a carried shrine); at nothing the blessing goes out.
+ *   That is the fade: a timer the card and the mat's lit bar show, topped up by each offering.
  * * **Full.** A lit shrine with no room left for a whole offering's time is not worked
  *   (`ALERT.SHRINE_FULL`, one of `WorkCheck.AWAY`): its hero lets go and waits by it, and tends it
  *   again once it has burned down that far, so no offering is spent for nothing. A shrine that is
