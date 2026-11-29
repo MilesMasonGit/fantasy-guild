@@ -76,7 +76,7 @@ describe('the routing table', () => {
             [ENGINE_EVENTS.HERO_LEVELED]: 'banner:recipe',
             [ENGINE_EVENTS.HERO_RECRUITED]: 'banner:hero',
             [ENGINE_EVENTS.GUILD_UPGRADES_UPDATED]: 'banner:upgrade',
-            [ENGINE_EVENTS.MASTERY_RANK_UP]: 'banner:mastery',
+            [ENGINE_EVENTS.MASTERY_STEP_REACHED]: 'banner:mastery',
             [BOARD_EVENTS.HERO_DEFEATED]: 'banner:knockout',
             [ENGINE_EVENTS.BANK_FULL]: 'banner:bankFull',
             [ENGINE_EVENTS.ATLAS_CHANGED]: 'banner:settled',
@@ -239,16 +239,16 @@ describe('milestones and problems are banners', () => {
         expect(kinds).toContainEqual(['knockout', 'Bram was carried home, injured. Lost: Iron Sword.']);
     });
 
-    it('time away with no summary: a mastery rank reached is told by its banner, the highest rank of a kind once', () => {
+    it('time away with no summary: a mastery step reached is told by its banner, the highest step of a kind once', () => {
         const collector = startNewsCollector();
-        EventBus.publish(ENGINE_EVENTS.MASTERY_RANK_UP, { kind: 'k_vein', kindName: 'Copper Vein', rank: 1, ranks: 3, effectId: null, scale: 1 });
-        EventBus.publish(ENGINE_EVENTS.MASTERY_RANK_UP, { kind: 'k_vein', kindName: 'Copper Vein', rank: 2, ranks: 3, effectId: null, scale: 1 });
+        EventBus.publish(ENGINE_EVENTS.MASTERY_STEP_REACHED, { kind: 'k_vein', kindName: 'Copper Vein', level: 5, effectId: null, scale: 1 });
+        EventBus.publish(ENGINE_EVENTS.MASTERY_STEP_REACHED, { kind: 'k_vein', kindName: 'Copper Vein', level: 10, effectId: null, scale: 1 });
         const news = collector.stop();
-        expect(news.mastery).toEqual([{ kind: 'k_vein', kindName: 'Copper Vein', rank: 2, ranks: 3, effectId: null, scale: 1 }]);
+        expect(news.mastery).toEqual([{ kind: 'k_vein', kindName: 'Copper Vein', level: 10, effectId: null, scale: 1 }]);
         Banners.reset();
         deliverCatchUpNews(news);
         const all = Banners.getAll().map(b => [b.kind, b.line]);
-        expect(all).toEqual([['mastery', 'Copper Vein mastery II']]);
+        expect(all).toEqual([['mastery', 'Copper Vein mastery 10']]);
     });
 
     it('a banner coming on screen plays a chime, or a warning tone for a problem', () => {
