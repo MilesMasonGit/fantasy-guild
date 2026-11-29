@@ -33,11 +33,13 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 }));
 
 /**
- * One building per skill: a skill's building works as that skill and names no station kind, so it
- * offers every recipe of the skill, the list gated by level. The kinds that used to split a craft
- * skill between stations (a Furnace smelted, a Smithy made tools) narrow nothing any more, so
- * today's stations keep working, each offering its whole skill, until the owner deletes them.
- * Farming still splits its own: a Field and a Herb Garden grow their own crops, a Windmill mills.
+ * One station per skill: a skill's building works as that skill and names no station kind, so it
+ * offers every recipe of the skill that names no station, the list gated by level. The kinds that
+ * once split a craft skill between stations (a Furnace smelted, a Smithy made tools) narrow nothing,
+ * so today's stations and recipes still naming them keep working, each station offering its whole
+ * skill, until the content names the new stations. Farming splits its own (a Field and a Herb Garden
+ * grow their own crops, a Windmill mills), as Smithing and Cooking now do with new kinds
+ * (`RecipesNameTheirStation.test.js`).
  */
 
 const out = (itemId) => [{ itemId, chance: 100, minQty: 1, maxQty: 1 }];
@@ -62,8 +64,8 @@ registerRecipePools({
         recipe('ob_wheat', 1, { stationKinds: ['field'], outputs: out('item_wheat') }),
         recipe('ob_sage', 1, { stationKinds: ['herb_garden'], outputs: out('item_lavender') }),
         recipe('ob_flour', 1, { stationKinds: ['windmill'], outputs: out('item_flour') }),
-        // Still ticked for a Kitchen beside the Field: only the Field counts now.
-        recipe('ob_barley', 1, { stationKinds: ['field', 'kitchen'], outputs: out('item_wheat') })
+        // Still ticked for a retired Smithy beside the Field: only the Field counts now.
+        recipe('ob_barley', 1, { stationKinds: ['field', 'smithy'], outputs: out('item_wheat') })
     ]
 });
 
@@ -171,13 +173,19 @@ describe('today\'s stations keep working until they are deleted', () => {
         expect(StationRecipe.setSelectedRecipe(furnace, 'ob_pickaxe')).toBe(true);
     });
 
-    it('the craft kinds are retired; their names still read, so an old rule says what it named', () => {
-        for (const kind of ['furnace', 'smithy', 'kitchen', 'brewery', 'tannery', 'workbench', 'alchemy_table', 'summoning_circle']) {
+    it('the old craft kinds are retired; their names still read, so an old rule says what it named', () => {
+        for (const kind of ['furnace', 'smithy', 'tannery', 'workbench', 'alchemy_table', 'summoning_circle']) {
             expect(RETIRED_STATION_KINDS).toContain(kind);
             expect(STATION_KINDS).not.toContain(kind);
             expect(stationKindLabel(kind)).toMatch(/\S/);
-            expect(stationKindOffers(kind, { stationKinds: ['field'] })).toBe(true);
+            // A station still naming one is a station with no kind: it offers what names no station.
+            expect(stationKindOffers(kind, {})).toBe(true);
+            expect(stationKindOffers(kind, { stationKinds: [kind] })).toBe(true);
+            expect(stationKindOffers(kind, { stationKinds: ['field'] })).toBe(false);
         }
+        // Kitchen and Brewery are Cooking's again.
+        expect(RETIRED_STATION_KINDS).not.toContain('kitchen');
+        expect(RETIRED_STATION_KINDS).not.toContain('brewery');
         expect(stationKindLabel('furnace')).toBe('Furnace');
         expect(recipeStationKinds({ stationKinds: ['furnace', 'smithy'] })).toEqual([]);
         expect(retiredStationKindsOf({ stationKinds: ['field', 'furnace'] })).toEqual(['furnace']);
@@ -187,12 +195,15 @@ describe('today\'s stations keep working until they are deleted', () => {
 
 describe('Farming and Faith still split their recipes between their stations', () => {
     it('Field, Herb Garden and Windmill are Farming\'s kinds; Altar and Shrine are Faith\'s (brief 810 K3); the Hideout and the Laboratory, which split nothing, are Crime\'s and Science\'s', () => {
-        expect([...STATION_KINDS]).toEqual(['field', 'herb_garden', 'windmill', 'altar', 'shrine', 'hideout', 'laboratory']);
+        expect([...STATION_KINDS]).toEqual([
+            'field', 'herb_garden', 'windmill', 'altar', 'shrine', 'hideout', 'laboratory', 'smelter', 'blacksmith', 'kitchen', 'brewery'
+        ]);
         expect(stationKindsOfSkill('farming')).toEqual(['field', 'herb_garden', 'windmill']);
         expect(stationKindsOfSkill('faith')).toEqual(['altar', 'shrine']);
         expect(stationKindsOfSkill('crime')).toEqual(['hideout']);
         expect(stationKindsOfSkill('science')).toEqual(['laboratory']);
-        expect(stationKindsOfSkill('smithing')).toEqual([]);
+        expect(stationKindsOfSkill('smithing')).toEqual(['smelter', 'blacksmith']);
+        expect(stationKindsOfSkill('crafting')).toEqual([]);
         expect(stationKindsOfSkill(null)).toEqual([]);
     });
 
@@ -200,7 +211,7 @@ describe('Farming and Faith still split their recipes between their stations', (
         expect(ids(recipesForToken(def('ob_field')))).toEqual(['ob_barley', 'ob_wheat']);
         expect(ids(recipesForToken(def('ob_herb_garden')))).toEqual(['ob_sage']);
         expect(ids(recipesForToken(def('ob_windmill')))).toEqual(['ob_flour']);
-        expect(recipeStationKinds({ stationKinds: ['field', 'kitchen'] })).toEqual(['field']);
+        expect(recipeStationKinds({ stationKinds: ['field', 'smithy'] })).toEqual(['field']);
     });
 });
 
@@ -217,12 +228,12 @@ describe('the audit asks for a retired kind to be cleared, and still refuses a m
         return auditLifecycleBlocks(w).filter(f => f.field === 'stationKind' || f.field === 'stationKinds');
     };
 
-    it('a station still naming a retired kind: a warning that it now offers the whole skill', () => {
+    it('a station still naming a retired kind: a warning that it is a station with no kind', () => {
         const found = world((w) => { w.tokens.token_forge.statements = works('furnace'); });
         expect(found).toHaveLength(1);
         expect(found[0]).toMatchObject({ severity: 'warning', entityId: 'token_forge' });
         expect(found[0].message).toContain('Furnace');
-        expect(found[0].message).toContain('every smithing recipe');
+        expect(found[0].message).toContain('Smithing recipes that name no station');
     });
 
     it('a recipe still ticked for retired kinds: one warning naming them', () => {
@@ -233,8 +244,10 @@ describe('the audit asks for a retired kind to be cleared, and still refuses a m
     });
 
     it('a kind that never existed is still an error, on either side', () => {
-        expect(world((w) => { w.tokens.token_forge.statements = works('forge_kind'); })[0]).toMatchObject({ severity: 'error' });
-        expect(world((w) => { w.recipes.recipe_bar.stationKinds = ['forge_kind']; })[0]).toMatchObject({ severity: 'error' });
+        const onStation = world((w) => { w.tokens.token_forge.statements = works('forge_kind'); });
+        expect(onStation.find(f => f.entityId === 'token_forge')).toMatchObject({ severity: 'error' });
+        const onRecipe = world((w) => { w.recipes.recipe_bar.stationKinds = ['forge_kind']; });
+        expect(onRecipe.find(f => f.entityId === 'recipe_bar')).toMatchObject({ severity: 'error' });
     });
 
     it('nothing to say about a building with no kind, or Farming\'s kinds', () => {
@@ -248,9 +261,11 @@ describe('the audit asks for a retired kind to be cleared, and still refuses a m
 });
 
 describe('the ledger reads the new buildings', () => {
-    it('a building with no kind runs every recipe of its skill, a Furnace still naming its retired kind too', () => {
+    it('a building with no kind runs every recipe of its skill still marked for a retired kind, a Furnace still naming its retired kind too', () => {
         const ws = ledgerContent();
         ws.tokens.token_furnace.statements = [{ keyword: 'station', payload: { skill: 'smithing', stationKind: 'furnace' } }];
+        // As the shipped Smithing recipes are until the content names their stations.
+        for (const r of ws.recipePools.smithing) if (r.stationKinds) r.stationKinds = r.id === 'recipe_iron_pickaxe' ? ['smithy'] : ['furnace'];
         ws.tokens.token_blacksmith = {
             id: 'token_blacksmith', name: 'Blacksmith',
             statements: [{ keyword: 'station', payload: { skill: 'smithing' } }],

@@ -463,16 +463,17 @@ function FoundationKindsRow({ recipe, tokens, skillName, onChange }) {
 }
 
 /**
- * Which kinds of station make this recipe, for a skill that splits its recipes between its stations (Farming: a Field's crops, the Windmill's flour). None ticked removes the field: every station of the skill offers it. Every other skill has one building offering all of it, so its recipes show only who offers them. A retired kind still on the recipe narrows nothing and can be cleared.
+ * Which station makes this recipe, for a skill that splits its recipes between its stations (Smithing: the Smelter or the Blacksmith; Cooking: the Kitchen or the Brewery; Farming: a Field's crops, the Windmill's flour). One station per recipe, written as a one-kind `stationKinds`; Any station removes the field, and every station of the skill offers it. Every other skill has one station offering all of it, so its recipes show only who offers them. A retired kind still on the recipe narrows nothing and can be cleared.
  */
 function StationKindsRow({ recipe, stations, skillName, onChange }) {
   const kinds = recipeStationKinds(recipe);
   const retired = retiredStationKindsOf(recipe);
-  // The skill's own kinds, and any other one the recipe already names, so nothing ticked is hidden.
+  // The skill's own kinds, and any other one the recipe already names, so nothing it names is hidden.
   const choices = [...new Set([...stationKindsOfSkill(recipe.skill), ...kinds])];
   const offeredBy = stations.filter((s) => stationKindOffers(s.kind, recipe));
   const withoutStation = kinds.filter((k) => !stations.some((s) => s.kind === k));
   const write = (next) => onChange({ stationKinds: next.length > 0 ? next : undefined });
+  const several = kinds.length > 1;
   return (
     <div data-testid="station-kinds">
       <label className="text-[10px] font-bold uppercase tracking-wider block mb-1 text-gray-500">
@@ -481,21 +482,22 @@ function StationKindsRow({ recipe, stations, skillName, onChange }) {
       {choices.length > 0 ? (
         <>
           <p className="text-[10px] text-gray-600 mb-1.5 leading-relaxed">
-            Tick the kinds of {skillName(recipe.skill)} station that make this (a Field grows its crops, the Windmill mills).
-            None ticked: every {skillName(recipe.skill)} station offers it.
+            The {skillName(recipe.skill)} station that makes this. Any station: every {skillName(recipe.skill)} station offers it.
           </p>
-          <div className="flex flex-wrap gap-3">
-            {choices.map((kind) => (
-              <label key={kind} className="flex items-center gap-1.5 text-[11px] text-gray-300 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={kinds.includes(kind)}
-                  onChange={(e) => write(e.target.checked ? [...kinds, kind] : kinds.filter((k) => k !== kind))}
-                />
-                {stationKindLabel(kind)}
-              </label>
-            ))}
-          </div>
+          <select
+            aria-label="Made at"
+            value={several ? '' : (kinds[0] || '')}
+            onChange={(e) => write(e.target.value ? [e.target.value] : [])}
+            style={{ fontSize: 12 }}
+          >
+            <option value="">{several ? 'Several stations (pick one)' : 'Any station'}</option>
+            {choices.map((kind) => <option key={kind} value={kind}>{stationKindLabel(kind)}</option>)}
+          </select>
+          {several && (
+            <p className="text-[10px] mt-1.5 leading-relaxed" style={{ color: 'var(--color-warning)' }} data-testid="station-kinds-several">
+              ⚠️ Marked for {kinds.map(stationKindLabel).join(', ')}: a recipe is made at one station. Pick it.
+            </p>
+          )}
         </>
       ) : (
         <p className="text-[10px] text-gray-600 mb-1.5 leading-relaxed">

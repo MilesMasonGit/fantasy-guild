@@ -555,14 +555,17 @@ function payloadSlots(statement, ctx) {
                 options: skillOptions(),
                 patch: v => ({ payload: { ...payload, skill: v } })
             }, {
-                // ⚠️ Optional: no kind means the whole skill, a skill's building. Only a skill that splits
-                // its recipes (Farming) has kinds to offer; a retired kind still set is listed so it reads.
+                // ⚠️ Optional: no kind means the skill's recipes that name no station (all of them for a
+                // skill with one station). Only a skill that splits its recipes (Farming, Faith, Smithing,
+                // Cooking) has kinds to offer; a retired kind still set is listed so it reads.
                 id: 'stationKind', kind: SLOT_KIND.VOCABULARY, label: 'which station', optional: true,
                 value: payload.stationKind || '',
-                options: [option('', 'Any station', 'Offers every recipe of the skill.'),
+                options: [option('', 'Any station', stationKindsOfSkill(payload.skill).length
+                        ? 'Offers the recipes of the skill marked for no station.'
+                        : 'Offers every recipe of the skill.'),
                     ...stationKindsOfSkill(payload.skill).map(k => option(k, stationKindLabel(k), `Offers the recipes marked ${stationKindLabel(k)}, and those marked for no station.`)),
                     ...(isRetiredStationKind(payload.stationKind)
-                        ? [option(payload.stationKind, `${stationKindLabel(payload.stationKind)} (retired)`, 'A retired kind: it narrows nothing, so this offers every recipe of the skill. Pick Any station to clear it.')]
+                        ? [option(payload.stationKind, `${stationKindLabel(payload.stationKind)} (retired)`, 'A retired kind: it narrows nothing, so this offers the recipes of the skill marked for no station. Pick a kind, or Any station to clear it.')]
                         : [])],
                 patch: v => {
                     const next = { ...payload };

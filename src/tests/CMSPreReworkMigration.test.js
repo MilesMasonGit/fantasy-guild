@@ -106,13 +106,13 @@ describe('A pre-rework workspace heals on its first Recalculate', () => {
         expect(recipe.levelRequirement).toBe(1);
     });
 
-    it('does not write a stationChargeCost, and leaves one an old recipe carries alone', () => {
+    it('does not write a stationChargeCost, and strips the one an old recipe carries', () => {
         const recipe = recipeOf(useEntityStore.getState().recalculateEconomy());
         expect('stationChargeCost' in recipe).toBe(false);
         const w = preReworkWorkspace();
         w.recipePools.smithing[0].stationChargeCost = 3;
         load(w);
-        expect(recipeOf(useEntityStore.getState().recalculateEconomy()).stationChargeCost).toBe(3);
+        expect('stationChargeCost' in recipeOf(useEntityStore.getState().recalculateEconomy())).toBe(false);
     });
 
     it('writes the derived results a synthetic id used to swallow', () => {

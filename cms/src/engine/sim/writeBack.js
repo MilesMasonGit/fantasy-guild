@@ -10,12 +10,13 @@ import { derivedCoinWorth, isCoinWorthPinned } from '../ledger/coins.js';
 export const RETIRED_ITEM_FIELDS = Object.freeze(['trueCost', 'sellPrice']);
 
 /**
- * The nine EV / auto-balance fields recipes carried for the retired engine.
+ * The nine EV / auto-balance fields recipes carried for the retired engine, and `stationChargeCost`,
+ * a per-recipe station charge the game never spent (a station's own spend is flat, `cycleCharges.js`).
  * Deleted on every run.
  */
 export const RETIRED_RECIPE_FIELDS = Object.freeze([
     'targetEV', 'calculatedEV', 'autoBalance', 'fieldLocks', 'profitSplit',
-    'liquidityEV', 'progressionEV', 'goldPerMinute', 'xpPerMinute',
+    'liquidityEV', 'progressionEV', 'goldPerMinute', 'xpPerMinute', 'stationChargeCost',
 ]);
 
 /** `isPrimarySource` is the old anchor flag. It is migrated to the `anchor` intent flag where true (see `migrateLegacyIntent`) and deleted either way. */

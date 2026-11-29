@@ -105,7 +105,7 @@ export {
 // Token Lifecycle: the kinds of Foundation. Game-defined, so the dropdown, the engine and the content audit cannot disagree about what a kind is.
 export { FOUNDATION_KINDS, foundationTierOf, foundationMinTierOf } from '../../../src/config/registries/tokenConstants.js';
 
-// The kinds of station that split one skill's recipes (Farming's: a Field's crops, the Windmill's flour; Faith's: the Altar's offerings, what a shrine burns), and the retired craft kinds, which narrow nothing. Game-defined, like the Foundation kinds.
+// The kinds of station that split one skill's recipes (Smithing's Smelter and Blacksmith, Cooking's Kitchen and Brewery; Farming's: a Field's crops, the Windmill's flour; Faith's: the Altar's offerings, what a shrine burns), and the retired craft kinds, which narrow nothing. Game-defined, like the Foundation kinds.
 export {
   STATION_KINDS, stationKindLabel, recipeStationKinds, stationKindOffers,
   RETIRED_STATION_KINDS, isRetiredStationKind, retiredStationKindsOf, stationKindsOfSkill,

@@ -652,7 +652,7 @@ export default function TokenEditor() {
             <span className="text-xs text-gray-300">
               Works as a{' '}
               <strong>{stationSkill ? skillName(stationSkill) : (config.skill ? skillName(config.skill) : '…')}</strong>{' '}
-              station, drawing that skill's whole recipe pool
+              station, drawing that skill's recipe pool
               {!config.skill && !stationSkill && (
                 <span className="text-gray-500"> — pick a skill first</span>
               )}
@@ -661,7 +661,7 @@ export default function TokenEditor() {
 
           {isPooled ? (
             <div className="space-y-2">
-              {/* The kind narrows the pool to the recipes that name it (and those naming no station). It is written on the same Works as rule. Only a skill that splits its recipes (Farming) offers kinds; a retired kind still set narrows nothing. */}
+              {/* The kind narrows the pool to the recipes that name it (and those naming no station). It is written on the same Works as rule. Only a skill that splits its recipes (Farming, Faith, Smithing, Cooking) offers kinds; a retired kind still set narrows nothing. */}
               <label className="flex items-center gap-2 text-xs text-gray-300" data-testid="station-kind">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-gray-500">Station kind</span>
                 <select
@@ -670,7 +670,11 @@ export default function TokenEditor() {
                   onChange={(e) => setTokenPooling(activeId, stationSkill, e.target.value || null)}
                   style={{ fontSize: 12 }}
                 >
-                  <option value="">Any station (every {skillName(stationSkill)} recipe)</option>
+                  <option value="">
+                    {stationKindsOfSkill(stationSkill).length > 0
+                      ? `Any station (the ${skillName(stationSkill)} recipes marked for no station)`
+                      : `Any station (every ${skillName(stationSkill)} recipe)`}
+                  </option>
                   {stationKind && !stationKindsOfSkill(stationSkill).includes(stationKind) && (
                     <option value={stationKind}>
                       {isRetiredStationKind(stationKind) ? `${stationKindLabel(stationKind)} (retired)` : STATION_KINDS.includes(stationKind) ? stationKindLabel(stationKind) : `${stationKind} (unknown)`}
@@ -685,10 +689,12 @@ export default function TokenEditor() {
                   : stationKind === LABORATORY_KIND
                   ? <>A Laboratory runs no recipe, of {skillName(stationSkill)} or any skill: it studies the node the player picks on its card, for its kind&apos;s mastery (the Laboratory block).</>
                   : stationKind && isRetiredStationKind(stationKind)
-                  ? <>{stationKindLabel(stationKind)} is a retired station kind, which narrows nothing: this station can run anything in the {skillName(stationSkill)} pool, as the skill&apos;s building does. Pick Any station to clear it.</>
+                  ? <>{stationKindLabel(stationKind)} is a retired station kind, which narrows nothing: this station runs the {skillName(stationSkill)} recipes marked for no station, as one with no kind does. Pick a kind, or Any station to clear it.</>
                   : stationKind
                     ? <>This station runs the {skillName(stationSkill)} recipes marked {stationKindLabel(stationKind)}, and those marked for no station.</>
-                    : <>This station can run anything in the {skillName(stationSkill)} pool.</>}{' '}
+                    : stationKindsOfSkill(stationSkill).length > 0
+                      ? <>This station runs the {skillName(stationSkill)} recipes marked for no station; a recipe marked for a {stationKindsOfSkill(stationSkill).map(stationKindLabel).join(' or ')} is made there alone.</>
+                      : <>This station can run anything in the {skillName(stationSkill)} pool.</>}{' '}
                 {!runsNoRecipe && <>The player picks which one; its neighbours decide whether the pick can run
                 right now. A station has no recipes of its own.</>}
               </p>

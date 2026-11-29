@@ -9,15 +9,15 @@
  * station. So `skill` is a field on the recipe and `id` is required; `getSkillRecipePool` is a
  * filter over one list.
  *
- * ## A recipe belongs to a skill
+ * ## A recipe belongs to a skill, and may name its station
  * `skill` is a real skill id from `skillRegistry.js`. There are no subskills:
  * Smelting, Weaponsmithing, Toolsmithing and Jewelry are all `smithing`,
- * and Baking and Cooking are both `cooking`. A skill's building names no
- * station kind, so it draws every recipe of its skill, the picker gating them
- * by level. Only Farming and Faith still split their recipes by kind (`STATION_KINDS`: a
- * recipe's `stationKinds` names the stations that make it, a Field's crops,
- * the Windmill's flour, the Altar's offerings or what a shrine burns). A recipe with no `stationKinds`, or a station with no
- * kind or a retired one, is unnarrowed.
+ * and Baking and Cooking are both `cooking`. A skill that splits its recipes between its
+ * stations names the station on each recipe (`stationKinds`, one of `STATION_KINDS`): a Smelter
+ * or a Blacksmith, a Kitchen or a Brewery, a Field's crops, the Windmill's flour, the Altar's
+ * offerings or what a shrine burns. A recipe naming a kind is made only at stations of that kind;
+ * a recipe naming none is made at every station of its skill, which for a skill with one station
+ * is that station (`stationKindOffers`). The picker gates the list by level.
  *
  * ## A station's pool comes from its `Works as` statement
  * The skill named in the Token's Station statement is
@@ -52,7 +52,7 @@
  * Token.
  *
  * A recipe carries no charge cost of its own for the Token that runs it: that spend is flat
- * (`DEFAULT_STATION_CHARGE_COST`), and a retired `stationChargeCost` left in old data is ignored.
+ * (`DEFAULT_STATION_CHARGE_COST`).
  *
  * Nine EV fields (`targetEV`, `calculatedEV`, `autoBalance`, `fieldLocks`,
  * `profitSplit`, `liquidityEV`, `progressionEV`, `goldPerMinute`,
@@ -172,12 +172,11 @@ export function runsNoRecipe(kind) {
 
 /**
  * A station's pool: the ordinary recipes of its skill that its kind offers (`stationKindOffers`).
- * A null kind is the whole skill pool; a kind that {@link runsNoRecipe} has none.
+ * A null kind offers the recipes naming no station; a kind that {@link runsNoRecipe} has none.
  */
 export function recipesForStation(skillId, kind = null) {
     if (runsNoRecipe(kind)) return [];
-    const pool = getSkillRecipePool(skillId);
-    return kind ? pool.filter(r => stationKindOffers(kind, r)) : pool;
+    return getSkillRecipePool(skillId).filter(r => stationKindOffers(kind, r));
 }
 
 /**
