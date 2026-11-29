@@ -1,6 +1,7 @@
 // the world map's pictures: the painted world beneath the tiles, the rope along the ring lines and the tiles' stand-ins (pure)
 
 import { HEX_R, TILE_LIFT, TILE_W, TILE_H, TILE_TOP_H, TILE_MID } from './worldMapLayout.js';
+import { BUILT_IN_LOOKS, resolveLook } from '../../../config/biomeLook.js';
 
 /**
  * Everything here is drawn on the map's art grid (`worldMapLayout.js`), into plain RGBA buffers
@@ -25,28 +26,43 @@ export const PICTURE_RINGS_PAST = 2.4;
 const FOG_RAMP = 1.5;
 const FOG_WOBBLE = 0.35;
 
-/** Each land's three tones, light to dark; the Riverside is water. */
-export const PAINT = Object.freeze({
-    highland: { tones: ['#8f8778', '#7a7366', '#655f54'], side: '#4d463d' },
-    woodland: { tones: ['#55803f', '#47703a', '#3a5f31'], side: '#4a3a24' },
-    plains: { tones: ['#aeaa5c', '#9b984f', '#878544'], side: '#6b5a33' },
-    wetland: { tones: ['#5d8264', '#4e7258', '#41624b'], side: '#3f4a36' },
-    riverside: { tones: ['#4a83b0', '#3f76a2', '#356993'], side: '#5d5340', water: true },
-    hall: { tones: ['#a8865a', '#987750', '#876946'], side: '#5a4028' }
-});
-const LANDS = Object.freeze(Object.keys(PAINT));
+/** The built-in lands' three tones, light to dark, and earth; the Riverside is water. */
+export const PAINT = Object.freeze(Object.fromEntries(Object.entries(BUILT_IN_LOOKS).map(([land, l]) => [land, Object.freeze({
+    tones: l.tones, side: l.side, ...(l.water ? { water: true } : {})
+})])));
+/** The built-in looks resolved: what the painter draws when given no looks. */
+export const DEFAULT_LOOKS = Object.freeze(Object.fromEntries(Object.entries(BUILT_IN_LOOKS).map(([land, l]) => [land, resolveLook(null, l)])));
+/** The built-in lands in their first order: a tile stand-in's noise seed is its place here. */
+const BUILT_IN_LANDS = Object.freeze(Object.keys(BUILT_IN_LOOKS));
 const SAND = [200, 178, 124];
 const SHORE_WATER = [143, 192, 220];
 const OUTLINE = [16, 12, 8];
 const LIGHT = [255, 240, 200];
 
 const rgb = (hex) => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
-const TONES = Object.fromEntries(LANDS.map(l => [l, PAINT[l].tones.map(rgb)]));
 
-/** The land a cell is painted as: the Hall's cell is `hall`, an unknown kit plains. */
-export function landOf(cell) {
+/** A look as the painter works with it: tones, side and the symbol's pixels in RGB. */
+function prepared(look) {
+    const l = { ...DEFAULT_LOOKS.plains, ...(look || {}) };
+    return {
+        tones: l.tones.map(rgb),
+        side: rgb(l.side),
+        water: !!l.water,
+        symbol: (l.symbol || []).map(([x, y, c]) => [x, y, rgb(c)]),
+        odds: l.odds
+    };
+}
+
+/**
+ * The land a cell is painted as: the Hall's cell is `hall`, a kit with a look its own, any other
+ * kit plains.
+ *
+ * @param {{ring: number, kit?: string}} cell
+ * @param {Record<string, object>} [looks] the looks by land (`biomeLook.resolveWorldLooks`)
+ */
+export function landOf(cell, looks = DEFAULT_LOOKS) {
     if (cell.ring === 0) return 'hall';
-    return PAINT[cell.kit] ? cell.kit : 'plains';
+    return looks[cell.kit] ? cell.kit : 'plains';
 }
 
 // ------------------------------------------------------------------ noise
@@ -102,12 +118,12 @@ function ringsOut(x, y) {
 const ringOf = (q, r) => Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r));
 
 /** A lookup of each cell's land index by axial coordinates, -1 off the world. */
-function landGrid(cells) {
+function landGrid(cells, looks, lands) {
     let reach = 1;
     for (const c of cells) reach = Math.max(reach, Math.abs(c.q), Math.abs(c.r));
     const size = 2 * reach + 1;
     const grid = new Int8Array(size * size).fill(-1);
-    for (const c of cells) grid[(c.q + reach) * size + (c.r + reach)] = LANDS.indexOf(landOf(c));
+    for (const c of cells) grid[(c.q + reach) * size + (c.r + reach)] = lands.indexOf(landOf(c, looks));
     return (q, r) => (Math.abs(q) > reach || Math.abs(r) > reach ? -1 : grid[(q + reach) * size + (r + reach)]);
 }
 
@@ -147,28 +163,6 @@ function coarseField(width, height, step, fn) {
     };
 }
 
-/** The small symbol each land scatters, as art pixels around a point: `[dx, dy, colour]`. */
-const SYMBOLS = Object.freeze({
-    woodland: [[0, 2, '#4a3220'], [0, 3, '#4a3220'],
-        ...[[-1, -2], [0, -2], [1, -2], [-2, -1], [-1, -1], [0, -1], [1, -1], [2, -1], [-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0], [-1, 1], [0, 1], [1, 1]]
-            .map(([x, y]) => [x, y, '#2b5427']),
-        ...[[-1, -2], [-1, -1], [0, -2], [-2, -1]].map(([x, y]) => [x, y, '#6c9c4c'])],
-    highland: (() => {
-        const out = [];
-        for (let h = 0; h < 6; h++) for (let w = -h; w <= h; w++) out.push([w, h - 5, w < 0 ? '#b3ab9b' : '#4a453c']);
-        out.push([0, -5, '#ecebe6'], [-1, -4, '#ecebe6'], [0, -4, '#d5d3cc']);
-        return out;
-    })(),
-    plains: [...[-3, -2, -1, 0, 1, 2, 3].map(w => [w, 0, '#c6c072']), ...[-3, -2, -1, 0, 1, 2, 3].map(w => [w, 2, '#6f6d38'])],
-    wetland: [[0, 0, '#a7bf6c'], [0, -1, '#a7bf6c'], [2, 0, '#a7bf6c'], [2, -2, '#a7bf6c'], [2, -1, '#a7bf6c'],
-        [-2, 1, '#2f5560'], [-1, 1, '#2f5560'], [3, 1, '#2f5560']],
-    riverside: [[-1, 0, '#9cc8e4'], [0, -1, '#9cc8e4'], [1, 0, '#9cc8e4']],
-    hall: []
-});
-const SYMBOL_RGB = Object.fromEntries(Object.entries(SYMBOLS).map(([k, list]) => [k, list.map(([x, y, c]) => [x, y, rgb(c)])]));
-/** How often each land's jittered grid point holds a symbol. */
-const SYMBOL_ODDS = Object.freeze({ woodland: 0.8, highland: 0.45, plains: 0.35, wetland: 0.4, riverside: 0.35, hall: 0 });
-
 const put = (data, i, c) => {
     const k = i * 4;
     data[k] = c[0];
@@ -185,9 +179,14 @@ const put = (data, i, c) => {
  * @param {number} args.rings the rings shown: their tiles cast shadows, and the fog starts past them
  * @param {Record<string, {width: number, height: number, data: ArrayLike<number>}>} [args.symbols]
  *   the owner's 8 x 8 symbol per land, drawn in place of the code's
+ * @param {Record<string, object>} [args.looks] each land's look (`biomeLook.resolveWorldLooks`); the
+ *   built-in six when left out
  * @returns {{width: number, height: number, originX: number, originY: number, data: Uint8ClampedArray}}
  */
-export function paintWorld({ cells, rings, symbols = {} }) {
+export function paintWorld({ cells, rings, symbols = {}, looks = DEFAULT_LOOKS }) {
+    const all = looks.plains && looks.hall ? looks : { ...DEFAULT_LOOKS, ...looks };
+    const LANDS = Object.keys(all);
+    const LOOK = LANDS.map(l => prepared(all[l]));
     const frame = pictureFrame(rings);
     const { width, height, originX, originY } = frame;
     const n = width * height;
@@ -197,18 +196,18 @@ export function paintWorld({ cells, rings, symbols = {} }) {
     const pack = (c, k = 1) => ((255 << 24) | (Math.round(c[2] * k) << 16) | (Math.round(c[1] * k) << 8) | Math.round(c[0] * k)) >>> 0;
     // Each land's tones, sand and shore, at full light, on an ink line, in shadow and both.
     const DIMS = [1, 0.72, 0.45, 0.72 * 0.45];
-    const toneOf = LANDS.map(l => TONES[l].map(c => DIMS.map(k => pack(c, k))));
+    const toneOf = LOOK.map(l => l.tones.map(c => DIMS.map(k => pack(c, k))));
     const sandOf = DIMS.map(k => pack(SAND, k));
     const shoreOf = DIMS.map(k => pack(SHORE_WATER, k));
 
-    const landAt = landGrid(cells);
+    const landAt = landGrid(cells, all, LANDS);
     const warp = 14;
     const wobble = 34;
     const warpX = coarseField(width, height, 4, (x, y) => (fbm(x / wobble, y / wobble, 1) - 0.5) * 2 * warp);
     const warpY = coarseField(width, height, 4, (x, y) => (fbm(x / wobble, y / wobble, 2) - 0.5) * 2 * warp);
     const fogNoise = coarseField(width, height, 4, (x, y) => (fbm(x / 30, y / 30, 8) - 0.5) * 2 * FOG_WOBBLE);
     const toneNoise = coarseField(width, height, 4, (x, y) => fbm(x / 9, y / 9, 5));
-    const isWater = Uint8Array.from(LANDS, l => (PAINT[l].water ? 1 : 0));
+    const isWater = Uint8Array.from(LOOK, l => (l.water ? 1 : 0));
     const fogFrom = rings + 0.5 - FOG_WOBBLE;
     const fogAll = rings + 0.5 + FOG_RAMP + FOG_WOBBLE;
 
@@ -313,7 +312,7 @@ export function paintWorld({ cells, rings, symbols = {} }) {
             const k = landNear(x, y);
             if (k < 0 || under[y * width + x]) continue;
             const name = LANDS[k];
-            if (hash(gx, gy, 6) > SYMBOL_ODDS[name]) continue;
+            if (hash(gx, gy, 6) > LOOK[k].odds) continue;
             if (!water(k) && (water(landNear(x + 3, y)) || water(landNear(x - 3, y)) || water(landNear(x, y + 3)) || water(landNear(x, y - 3)))) continue;
             const art = symbols[name];
             if (art) {
@@ -325,7 +324,7 @@ export function paintWorld({ cells, rings, symbols = {} }) {
                     }
                 }
             } else {
-                for (const [dx, dy, c] of SYMBOL_RGB[name]) stamp(x + dx, y + dy, c);
+                for (const [dx, dy, c] of LOOK[k].symbol) stamp(x + dx, y + dy, c);
             }
         }
     }
@@ -422,6 +421,15 @@ export function paintRope({ edges, corners }, frame, { skip = [], skipKnots = fa
 
 // ------------------------------------------------------------------ the tile stand-ins
 
+/** A land's tile noise seed: a built-in land's place in the first list, any other land's from its name. */
+function landSeed(name) {
+    const at = BUILT_IN_LANDS.indexOf(name);
+    if (at >= 0) return at * 31 + 7;
+    let h = 0;
+    for (let i = 0; i < name.length; i++) h = (Math.imul(h, 31) + name.charCodeAt(i)) | 0;
+    return (h >>> 0) % 997 + 200;
+}
+
 /** Whether art point `(x, y)` of the tile picture lies on the top face. */
 function onTop(x, y) {
     const dx = Math.abs(x + 0.5 - TILE_MID.x);
@@ -435,17 +443,20 @@ function onTop(x, y) {
  * land's colours with a few of its symbols, lit along its top-left edge, outlined; the side under
  * it in the land's earth, darker to the right.
  *
+ * @param {string} land
+ * @param {Record<string, object>} [looks] the looks by land, as {@link paintWorld} takes them
  * @returns {{width: number, height: number, data: Uint8ClampedArray}}
  */
-export function tileStandIn(land) {
-    const name = PAINT[land] ? land : 'plains';
+export function tileStandIn(land, looks = DEFAULT_LOOKS) {
+    const name = looks[land] ? land : 'plains';
+    const look = prepared(looks[name] || DEFAULT_LOOKS[name]);
     const width = TILE_W;
     const height = TILE_H;
     const data = new Uint8ClampedArray(width * height * 4);
     const top = (x, y) => x >= 0 && y >= 0 && x < width && y < TILE_TOP_H && onTop(x, y);
     const foot = (x, y) => top(x, y - TILE_LIFT);
-    const side = rgb(PAINT[name].side);
-    const seed = LANDS.indexOf(name) * 31 + 7;
+    const side = look.side;
+    const seed = landSeed(name);
     for (let y = 0; y < height; y++) {
         for (let x = 0; x < width; x++) {
             const i = y * width + x;
@@ -456,7 +467,7 @@ export function tileStandIn(land) {
                     continue;
                 }
                 const tone = fbm(x / 6, y / 6, seed) + (hash(x, y, seed) - 0.5) * 0.2;
-                let colour = TONES[name][tone < 0.42 ? 2 : tone < 0.6 ? 1 : 0];
+                let colour = look.tones[tone < 0.42 ? 2 : tone < 0.6 ? 1 : 0];
                 const nearEdge = !top(x + 2, y) || !top(x - 2, y) || !top(x, y + 2) || !top(x, y - 2);
                 const lit = -(x - TILE_MID.x) * 0.6 - (y - TILE_MID.y) > 0;
                 if (nearEdge && lit) colour = colour.map((c, j) => c + (LIGHT[j] - c) * 0.4);
@@ -471,7 +482,7 @@ export function tileStandIn(land) {
     // A few of the land's symbols, clear of the middle (its Token) and the foot (its plate).
     const spots = [[-28, -14], [24, -18], [-14, -26], [30, 2], [-32, 6]];
     for (const [sx, sy] of spots) {
-        for (const [dx, dy, c] of SYMBOL_RGB[name]) {
+        for (const [dx, dy, c] of look.symbol) {
             const x = TILE_MID.x + sx + dx;
             const y = TILE_MID.y + sy + dy;
             if (top(x, y) && top(x + 1, y) && top(x - 1, y) && top(x, y + 1) && top(x, y - 1)) put(data, y * width + x, c);

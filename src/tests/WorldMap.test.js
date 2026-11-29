@@ -19,6 +19,8 @@ import * as World from '../systems/world/World.js';
 import { CELL_STATE } from '../systems/world/frontier.js';
 import { STRICT_RINGS } from '../config/worldTablesShape.js';
 import { resetMatTuning } from '../config/matTuning.js';
+import { setWorldTablesForTests, resetWorldTablesForTests } from '../config/registries/worldTablesRegistry.js';
+import worldJson from '../../data/world.json';
 import { tileArt, ropeArt, symbolArt, expectedArt, DRAWN } from '../config/worldMapArt.js';
 import { formatCompact } from '../utils/Formatters.js';
 import { t } from '../i18n/index.js';
@@ -214,6 +216,21 @@ describe('the world picture (pure)', () => {
 });
 
 describe('⭐ the world map screen', () => {
+    it('paints a kit with its biome\'s look from the world tables in force; any other kit as the Plains', () => {
+        const kits = [...worldJson.kits, { ...worldJson.kits[0], id: 'ashfield', name: 'Ashfield', biome: 'volcano' }];
+        const cells = World.currentWorld().cells.filter(c => c.ring === 2);
+        cells[0].kit = 'ashfield';
+        cells[1].kit = 'nowhere';
+        try {
+            setWorldTablesForTests({ ...worldJson, kits, biomes: { ...worldJson.biomes, volcano: { ...worldJson.biomes.volcano, map: { tones: ['#5a4a46', '#4a3c39', '#3a2f2d'] } } } });
+            const { container } = screen();
+            expect(q(container, `[data-world-tile="${cells[0].id}"]`).getAttribute('data-world-land')).toBe('ashfield');
+            expect(q(container, `[data-world-tile="${cells[1].id}"]`).getAttribute('data-world-land')).toBe('plains');
+        } finally {
+            resetWorldTablesForTests();
+        }
+    });
+
     it('⭐ draws the strict rings as tiles, the Hall settled with the guild\'s flag, ring 1 on the frontier, the rest black and white', () => {
         const { container } = screen();
         expect(container.querySelectorAll('[data-world-cell]')).toHaveLength(1 + 6 + 12 + 18);
