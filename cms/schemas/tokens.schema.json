@@ -46,18 +46,6 @@
         "landmark": { "type": "boolean", "description": "An endgame site (tokenRegistry.js isLandmark): counts toward the Token cap and is never pushed." },
         "autoSyncId": { "type": "boolean", "description": "CMS only: true makes the id follow the name." },
         "effects": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/effectRef" }, "description": "Its rules, as references into data/effects.json (tokenRegistry.js expandBearer)." },
-        "acceptedTokens": {
-          "type": "array",
-          "description": "Retired: nothing reads it (a hero carries the tool a Token needs, needsTool). Shipped Tokens carry an empty list.",
-          "items": {
-            "type": "object",
-            "properties": {
-              "tag": { "type": "string" },
-              "minTier": { "type": "number", "minimum": 1 },
-              "tokenIds": { "type": "array", "items": { "type": "string" } }
-            }
-          }
-        },
         "config": {
           "description": "Its work cycle, or null when it has no production side (src/systems/board/StationRecipe.js workConfigOf, WorkCheck.js, RecipeResolver.js).",
           "type": ["object", "null"],

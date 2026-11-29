@@ -6,8 +6,13 @@ import { slugify } from '../../utils/idGenerator';
 import { hasCatchPools } from '../../../../src/config/registries/catchPools.js';
 import { derivedCoinWorth, isCoinWorthPinned } from '../ledger/coins.js';
 
-/** Item fields the retired balance engine wrote. Deleted on every run. */
-export const RETIRED_ITEM_FIELDS = Object.freeze(['trueCost', 'sellPrice']);
+/**
+ * Item fields nothing in the game reads. Deleted on every run.
+ * * `trueCost`, `sellPrice`: the retired balance engine's.
+ * * `stackable`, `maxStack`: every stack shares the Bank's one ceiling (`InventoryManager.refusalOf`); an item cannot opt out.
+ * * `restoreType`, `regen`: what a food restored and how; a food heals its `restoreAmount` and nothing else (`ConsumptionSystem`).
+ */
+export const RETIRED_ITEM_FIELDS = Object.freeze(['trueCost', 'sellPrice', 'stackable', 'maxStack', 'restoreType', 'regen']);
 
 /**
  * The nine EV / auto-balance fields recipes carried for the retired engine, and `stationChargeCost`,
@@ -28,9 +33,10 @@ export const RETIRED_OUTPUT_FIELDS = Object.freeze(['isPrimarySource']);
  * * `charges`: retired in favour of `uses`; `liveCharges` reads `uses` and nothing reads `charges`.
  * * `recipePool`: retired in favour of the skill named in the Token's `station` statement (`recipePoolRegistry`).
  * * `scrapValue`: what a Map burst charged for a Token; the Map check that derived it is retired.
+ * * `acceptedTokens`: which tools a Token took; a hero carries the tool it needs instead (`needsTool`).
  * ⚠️ `config.xp` is NOT here and must never be: that one is derived and live.
  */
-export const RETIRED_TOKEN_FIELDS = Object.freeze(['xp', 'charges', 'recipePool', 'scrapValue']);
+export const RETIRED_TOKEN_FIELDS = Object.freeze(['xp', 'charges', 'recipePool', 'scrapValue', 'acceptedTokens']);
 
 /** A copy of `record` without `fields`; the original when it had none of them. */
 function without(record, fields) {

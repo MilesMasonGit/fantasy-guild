@@ -1,12 +1,13 @@
 import { STANDARD_REACH_U } from '../../config/registries/reachRegistry.js';
 import { workspaceWorldFrom } from '../../../cms/src/engine/worldTables.js';
-import { RETIRED_RECIPE_FIELDS } from '../../../cms/src/engine/sim/writeBack.js';
+import { RETIRED_RECIPE_FIELDS, RETIRED_ITEM_FIELDS, RETIRED_TOKEN_FIELDS } from '../../../cms/src/engine/sim/writeBack.js';
 
 /**
  * A `data/` file's text as the CMS holds it once loaded and synced, so a sync differs from
  * `data/` by exactly these and nothing else: a camp's description naming the reach its block
  * once carried, as the next Recalculate rewrites it (every camp works the one standard reach);
- * a recipe's retired fields (`stationChargeCost`), which every Recalculate deletes;
+ * a recipe's, an item's and a Token's retired fields (`stationChargeCost`; `stackable`, `maxStack`,
+ * `restoreType`, `regen`; `acceptedTokens`), which every Recalculate deletes;
  * and the world tables with the biome table the CMS seeds a record without one with (today's values),
  * its kits' retired Stone dropped.
  *
@@ -28,16 +29,30 @@ function describeStandardReach(tokens) {
     return changed ? out : tokens;
 }
 
+const carriesAny = (fields) => (r) => !!r && typeof r === 'object' && fields.some(f => f in r);
+const withoutFields = (fields) => (r) => Object.fromEntries(Object.entries(r).filter(([k]) => !fields.includes(k)));
+
 /** Recipes without the fields every Recalculate deletes; the same list when none carries one. */
 function withoutRetiredRecipeFields(recipes) {
-    if (!Array.isArray(recipes) || !recipes.some(r => RETIRED_RECIPE_FIELDS.some(f => r && f in r))) return recipes;
-    return recipes.map(r => (r && RETIRED_RECIPE_FIELDS.some(f => f in r)
-        ? Object.fromEntries(Object.entries(r).filter(([k]) => !RETIRED_RECIPE_FIELDS.includes(k)))
-        : r));
+    const carries = carriesAny(RETIRED_RECIPE_FIELDS);
+    if (!Array.isArray(recipes) || !recipes.some(carries)) return recipes;
+    return recipes.map(r => (carries(r) ? withoutFields(RETIRED_RECIPE_FIELDS)(r) : r));
 }
 
+/** Records keyed by id without `fields`, which every Recalculate deletes; the same object when none carries one. */
+function withoutRetired(fields) {
+    const carries = carriesAny(fields);
+    return (records) => {
+        if (!records || typeof records !== 'object' || !Object.values(records).some(carries)) return records;
+        return Object.fromEntries(Object.entries(records).map(([id, r]) => [id, carries(r) ? withoutFields(fields)(r) : r]));
+    };
+}
+
+const withoutRetiredTokenFields = withoutRetired(RETIRED_TOKEN_FIELDS);
+
 const MIGRATIONS = {
-    'tokens.json': describeStandardReach,
+    'items.json': withoutRetired(RETIRED_ITEM_FIELDS),
+    'tokens.json': (tokens) => describeStandardReach(withoutRetiredTokenFields(tokens)),
     'tokenRecipes.json': withoutRetiredRecipeFields,
     'world.json': workspaceWorldFrom
 };
