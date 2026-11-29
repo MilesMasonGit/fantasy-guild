@@ -79,7 +79,67 @@ twelve candidate looks are in `research/world_map_biomes/`.
 
 ## 2. Rulings
 
-*(filled in as the interview goes)*
+### Round 1 (owner, 2026-11-29)
+
+- **R1. Share size differs per biome.** Each biome gets its own strength of
+  signature terrain (not one share for all).
+- **R2. What makes a biome is its terrain mix.** Of terrain mix, what grows
+  there, enemies and events, the owner picked the terrain mix only. Nodes,
+  camps and events stay where they are decided today (the kit and the world's
+  lines), not a per-biome rule.
+- **R3. About 12 biomes at release**: today's five, the four waiting ones and
+  about three new ones from the twelve looks.
+- **R4. A floor of 10 % of each terrain, everywhere.** Owner: "Every place
+  needs to be at least 10% of each terrain. This is still harsh, but a player
+  can always just go back to an already settled area and build what they need
+  there."
+
+### Round 2 (owner, 2026-11-29)
+
+- **R5. Three terrains mechanically: Grass, Stone, Water.** Owner: "Things
+  like sand snow and mud are purely visual effects, used to give the terrain
+  its character. For example, Sand should be considered Stone. We may need to
+  disentangle the connection between the terrain type and what is shown.
+  Please investigate this. I want to have varied, textured landscapes, with
+  just the three terrain types mechanically."
+- **R6. New grounds are looks only, for now.** A ground may gain a rule later,
+  one at a time.
+- **R7. Shares are a range rolled per place**, within the biome's range; the
+  10 % floor always holds.
+- **R8. One or two terrains stand out, per biome.**
+
+### Investigation: terrain type against what is shown (2026-11-29)
+
+Asked for in R5. Read from `TerrainMap.js`, `Budget.js`, `Layout.js`,
+`terrainRegistry.js` and `regionGround.js`.
+
+- **Today the two are one thing.** A mat cell stores one word out of five:
+  grass, rock, sand, water, stone. That word is both the rule ("Stands on")
+  and the picture: the drawing picks "one look per terrain per Region, from
+  the biome that owns that terrain". Rock and sand exist as rule words only
+  because the mountain's and the coast's base ground needed a different
+  picture; nothing in the game's content asks for rock or sand (only Stone,
+  Grass, Water and Shore are named by any Token).
+- **Texture inside a look already exists.** Each biome's look lays two to four
+  "kinds" over its ground by a noise pattern, drawing only: the mountain's
+  rock, alpine grass and scree; the coast's dune, ripples and shells; the
+  bog's reeds, moss and mud; the volcano's basalt, lava and ash. None of them
+  changes a rule. So mud, ash and dune grass are already "purely visual".
+- **Stone and water have few looks.** Stone is one pale-rock look everywhere;
+  water has three (sea, lake, sulphur spring).
+- **What disentangling means:** a cell stores one of **three** terrains, and
+  the **biome supplies a look for each of the three**: its Grass look (meadow
+  grass, alpine turf, dune grass, reeds and moss), its Stone look (pale rock,
+  sand, basalt and ash, snow) and its Water look (sea, lake, bog water,
+  sulphur pool). The rule words rock and sand retire: the mountain's rocky
+  ground and the coast's sand become Stone drawn in that biome's Stone look.
+  Each look may still mix its two to four textures as today.
+- **What follows in play:** Stone is not a harsh terrain for building. Any
+  Token with no "Stands on" (187 of 198) may stand on Stone; only Farmland
+  needs Grass. Water is the one terrain nothing dry stands on. So a
+  stone-heavy place is short of farms, a grass-heavy place short of mines,
+  and a water-heavy place short of **room**: every tenth of the mat under
+  water removes about a dozen of the roughly 120 Token spots.
 
 ## 3. Open
 
