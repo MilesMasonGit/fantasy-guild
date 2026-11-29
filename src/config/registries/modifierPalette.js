@@ -263,7 +263,7 @@ export const MODIFIER_PALETTE = [
             down: (n, size) => `give ${n} fewer ${size === '1' ? 'harvest' : 'harvests'} on average when ripe`
         },
         label: 'Abundance',
-        explains: 'A Token kind holds more charges before it rests',
+        explains: 'A Field gives more harvests when its crop ripens',
         when: 'never',
         scales: 'value',
         buckets: ['flat', 'percentage'],
