@@ -34,7 +34,7 @@ export function masteryLinesOf(entry, view = (kind) => masteryViewOf(kind)) {
  * @param {{byKind: Record<string, object[]>}} book the Encyclopedia (`encyclopediaModel.encyclopedia`)
  */
 export function masteryPageOf(book, { view = (kind) => masteryViewOf(kind), isKind = Mastery.isMasteryKind } = {}) {
-    const rowOf = (entry) => {
+    const masteryRowOf = (entry) => {
         const mastery = isKind(entry.id) ? view(entry.id) : null;
         if (!mastery) return null;
         const into = Math.max(0, Math.floor(mastery.intoLevel || 0));
@@ -60,7 +60,7 @@ export function masteryPageOf(book, { view = (kind) => masteryViewOf(kind), isKi
                 : mastery.next ? t('encyclopedia.masteryPage.next', { level: mastery.next.level, buff: mastery.next.buff }) : null
         };
     };
-    const rowsOf = (entries) => entries.map(rowOf).filter(Boolean)
+    const rowsOf = (entries) => entries.map(masteryRowOf).filter(Boolean)
         .sort((a, b) => (b.level - a.level) || ((b.xp || 0) - (a.xp || 0)) || a.name.localeCompare(b.name));
     const byKind = book?.byKind || {};
     return {
