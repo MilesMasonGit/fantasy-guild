@@ -13,10 +13,10 @@ build green) · bench-queued · eye-check · merged.*
 
 | Phase | Tier | Branch (worktree) | State | Day planned | Day done |
 |---|---|---|---|---|---|
-| 940 P1: each further Foundation in a place costs more coins and, past a few, a higher-tier material; CMS price bands (T-777) | builder | `feat/prices-by-copies` (`pc1`) | building | Sat 28 | |
+| 940 P1: each further Foundation in a place costs more coins and, past a few, a higher-tier material; CMS price bands (T-777) | builder | `feat/prices-by-copies` (`pc1`) 395b2da1 | **merged** 03f90bba (gate green: 870 files, cycles 0, builds; **same work**; no look). Shape for the band pack (T-780): today's `shop.price`/`coins` are the first band, `shop.coinStep` a copy, `shop.bands: [{from, price, coins, coinStep}]`. A copy is a Token of that type on the place's mat or a building raised on one (new saved `builtOn`). Seen in game by the builder with an in-memory band (4th copy asked Fir and 100 coins, the card says Number N in this place). Calls parked below | Sat 28 | Sat 28 |
 | 930 N1: recipes name their station again (Smelter/Blacksmith, Kitchen/Brewery); `stationChargeCost` dropped (T-775, T-635); WORK CHANGED possible | engineer | `feat/recipes-name-station` (`st1`) | building | Sat 28 | |
-| 920 M1: Science mastery as levels 1 to 99 per kind, one shared ladder (T-770) | per the brief | — | queued, after the first free slot | | |
-| Clean-up: old worktrees whose work is on main, in batches (owner yes; the five old unmerged branches and the agents' worktrees stay) | director | — | in progress | Sat 28 | |
+| 920 M1: Science mastery as levels 1 to 99 per kind, one shared ladder (T-770) | engineer | `feat/mastery-levels` (`sm1`) | building | Sat 28 | |
+| Clean-up: old worktrees whose work is on main, in batches (owner yes; the five old unmerged branches and the agents' worktrees stay) | director | — | **done**: 217 removed, real node_modules intact (327, 120). Left: b1, cf, eye (unmerged); 13 merged with a stray untracked file (b12 b15 b2 b9c d2 fx mz pre6 rt ss sv5 t1 t2): look before removing | Sat 28 | Sat 28 |
 
 ## Director, batch 13: eye-check fixes and the phases batch 12 unblocked (owner, 2026-11-23: eye-checks done, proceed)
 
@@ -619,6 +619,8 @@ None open.
 - Small: two effects named Second Wind (Emerald Amulets and the Melee perk), rename one; the Coral Reef should be warm sea only.
 
 ## Questions for the owner
+
+**Foundation prices by copies (940 P1), Sat 28 Nov, first option of each built, for the next proposal.** PC-1 a copy counts: (a) per Shop Token type (built; bands belong to one Token); (b) every Foundation of the same kind across tiers. PC-2 Foundations laid with the land (a map or the Starter Camp): (a) count as copies (built; none shipped today); (b) only bought ones. PC-3 buildings raised before this change carry no record of their Foundation: (a) they do not count (built; old saves are not protected); (b) a migration that guesses. For the balancer: the ledger costs a Token by its first band only; later bands count as spending.
 
 **The balancer's ledger (880 L2/L3), Thu 26 Nov. ANSWERED (owner, Thu 26 Nov): Q1 (a) re-price the Ring 2 star in a ring-1 material (content agent); Q2 (a) level 10; Q3 the reference guild cap; Q4 (a) the 2x bound only; Q5 (a) the check only, T-720 for per-rung prices.** ~~Recommendation first. Q1 the Ring 2 star costs Cherries (tier 3 fruit grown in ring 1): (a) re-price in a ring-1 material, 570 Clay proposed; (b) re-tier the fruit; (c) move the fruit origins to ring 3. Q2 Starter Camp stage ends at: (a) level 10, 35 min (built); (b) level 9, 30 min; (c) level 5, 13 min. Q3 gatherers: (a) in full and counted, potions one brewer, checked at 2.2 a maker (built); (b) cap at about 2; (c) wait for T-716's eight-hero allocation. Q4 Typical: (a) check only the 2x upper bound (built); (b) also flag within 1.5x. Q5 a cell's price by rung: (a) only the check follows the rung, ticket per-rung prices (built); (b) scale prices now.~~
 
