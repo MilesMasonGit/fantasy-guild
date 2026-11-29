@@ -95,14 +95,6 @@ export const MAT_TUNABLES = Object.freeze([
         format: (v) => `${Math.round(v)}% · two 1×1 ${Math.round(2 * Math.round(ONE_ART_R * matTuning('hitboxPct') / 100) * (1 - v / 100))} u apart`
     },
     {
-        key: 'hoverLift',
-        group: 'Crowding',
-        label: 'Hover lifts a Token',
-        hint: 'Whether the Token under the pointer jumps in front of its neighbours. Off, it stays where it stands and only its name and gear come up over the others. Either way a click goes to the Token whose centre is nearest the pointer. The default here is the switch for the shipped game.',
-        min: 0, max: 1, step: 1, def: 0,
-        format: (v) => (Math.round(v) === 1 ? 'on' : 'off')
-    },
-    {
         key: 'nudgeReach',
         group: 'Crowding',
         label: 'Nudge reach',

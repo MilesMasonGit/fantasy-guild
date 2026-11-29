@@ -235,6 +235,11 @@ function spritePathOf(sprite) {
     return resolved.startsWith('/') ? resolved : `/${resolved}`;
 }
 
+/** The picture `TokenSprite` draws for Token `typeId` (or for its state's `sprite`), or null. */
+export function tokenArtSrc(typeId, sprite = null) {
+    return sprite ? spritePathOf(sprite) : tokenSpritePath(typeId);
+}
+
 /**
  * A Token, drawn for a given surface.
  * @param {string}  typeId    Token type id; art resolves through the registry.
@@ -255,7 +260,7 @@ function spritePathOf(sprite) {
  * @param {number}  bobUnit   See `PixelArt`.
  */
 export const TokenSprite = ({ typeId, sprite = null, surface = TOKEN_SURFACE.BOARD, size, scale, lifted = false, hovering = false, bobUnit, outline, alt, className, style }) => {
-    const src = sprite ? spritePathOf(sprite) : tokenSpritePath(typeId);
+    const src = tokenArtSrc(typeId, sprite);
     if (!src) return null;
 
     return (

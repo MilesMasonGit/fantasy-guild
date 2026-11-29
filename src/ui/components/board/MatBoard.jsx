@@ -3,7 +3,6 @@ import { useMatSize } from '../../hooks/useMatSize.js';
 import { MAT_Z, createMatStack, heroZ, walkerSortY, taskRingZ } from './matLayers.js';
 import { createStackWriter } from './stackWriter.js';
 import { pointerToMat } from './matPoint.js';
-import { matTuning } from '../../../config/matTuning.js';
 import { installPressRouting } from './pressRouting.js';
 import { flagClothOver } from './flagCloth.js';
 import { useHoverRest, RING_REST_MS } from './hoverRest.js';
@@ -103,11 +102,19 @@ export const MatBoard = React.memo(function MatBoard({
 
     const [hoveredId, setHoveredId] = useState(null);
     const [hoverHeroId, setHoverHeroId] = useState(null);
-    // The outline follows the hover at once; the name, the recipe bubble and the HP bar wait for the
-    // pointer to rest (`useHoverRest`), so a Token's own rest redraws that Token alone.
-    const rest = useHoverRest(hoveredId, hoverHeroId);
-    // Reach rings: the longer rest, so a sweep across the mat pops none.
+    // The outline follows the hover at once. A Token's moment waits for the pointer to rest
+    // `RING_REST_MS` (`ringRest`): its lift, its badge frame, its name below, its reach ring, the
+    // recipe bubble and the HP bar all come together, so a sweep across the mat mounts nothing but
+    // outlines and the moment redraws that Token alone. A hero's name keeps the shorter rest
+    // (`rest`), timed on the hero alone.
+    const rest = useHoverRest(null, hoverHeroId);
     const ringRest = useHoverRest(hoveredId, hoverHeroId, RING_REST_MS);
+    const restedId = ringRest.tokenId;
+    // Only a Token the player may move lifts (an enemy in a fight does not), read as the rest lands.
+    const liftedId = useMemo(
+        () => (restedId && Movable.canPlayerMove(BoardState.getTokenById(restedId)) ? restedId : null),
+        [restedId]
+    );
     /** The pointer is on a Token's art circle, so every flag lets it through. */
     const [flagsYield, setFlagsYield] = useState(false);
     /** The fight layer's node the fighters' health bars draw into (`FightBarHost`). */
@@ -366,6 +373,14 @@ export const MatBoard = React.memo(function MatBoard({
         }
         // On a hero's drawn pixel a press is the hero's, so no Token behind them lights as if it
         // would take it. Their own Token stays lit: hero and Token read as one there.
+        // On the gear in a Token's badge frame, that Token keeps the pointer, even where the frame
+        // reaches over a neighbour's circle, so the gear can be clicked.
+        const stripOf = e.target?.closest?.('[data-token-strip]')?.getAttribute('data-token-strip');
+        if (stripOf) {
+            setFlagsYield(prev => (prev === true ? prev : true));
+            setHoveredId(prev => (prev === stripOf ? prev : stripOf));
+            return;
+        }
         const heroId = e.target?.closest?.('[data-board-hero]')?.getAttribute('data-board-hero');
         if (heroId && id && Flags.statusOf(heroId).instanceId !== id) id = null;
         const onToken = !!id;
@@ -452,11 +467,11 @@ export const MatBoard = React.memo(function MatBoard({
             if (!h.tokenId || h.combat || h.tokenId === carriedId || at === carriedId) continue;
             const t = byId.get(at);
             if (!t || t.x == null) continue;
-            out.push({ tokenId: h.tokenId, heroId: h.heroId, typeId: t.typeId, x: t.x, y: t.y });
+            out.push({ tokenId: h.tokenId, atId: at, heroId: h.heroId, typeId: t.typeId, x: t.x, y: t.y });
         }
         for (const t of tokens) {
             if (t.x == null || t.id === carriedId || !isShrineType(t.typeId) || out.some(b => b.tokenId === t.id)) continue;
-            out.push({ tokenId: t.id, heroId: null, typeId: t.typeId, x: t.x, y: t.y });
+            out.push({ tokenId: t.id, atId: t.id, heroId: null, typeId: t.typeId, x: t.x, y: t.y });
         }
         return out;
     }, [heroes, tokens, carriedId]);
@@ -482,6 +497,10 @@ export const MatBoard = React.memo(function MatBoard({
     // Keyed by value, so a walking step redraws no Token or hero for it.
     const platedKey = barsDrawn ? bars.map(p => p.tokenId).sort().join('|') : '';
     const plated = useMemo(() => new Set(platedKey ? platedKey.split('|') : []), [platedKey]);
+    // The Tokens a work bar stands under (a Hideout's thief's: the camp robbed): a rested one's name
+    // goes under the bar.
+    const barredKey = barsDrawn ? [...new Set(bars.map(b => b.atId))].sort().join('|') : '';
+    const barred = useMemo(() => new Set(barredKey ? barredKey.split('|') : []), [barredKey]);
 
     // A camp a thief robs counts as worked too: it stands over the job's area, as a worked Token does.
     const workedBy = useMemo(() => {
@@ -526,15 +545,14 @@ export const MatBoard = React.memo(function MatBoard({
 
     /**
      * Who is in front of whom: Tokens and flags sorted together; a worked Token in front of every
-     * Token and flag at rest; the hovered Token frontmost only with the Mat Tuner's hover lift on,
-     * which is read when the hover changes. Every hero is above all of them. The stack
+     * Token and flag at rest; the lifted Token (the hover moment's) frontmost. Every hero is above
+     * all of them. The stack
      * keeps each one's place between renders, so a Token that moves changes its own z only
      * (`matLayers.js`), and the answer is the same object while no z changes.
      */
     // Keyed by the worked ids, not the heroes: heroes redraw every walking step.
     const workedKey = [...workedBy.keys()].sort().join('|');
     const [matStack] = useState(createMatStack);
-    const liftedId = matTuning('hoverLift') === 1 ? hoveredId : null;
     const order = useMemo(
         () => matStack.order({ tokens, flags: flagPoints, workedIds: workedKey ? workedKey.split('|') : [], hoveredId: liftedId }),
         [matStack, tokens, flagPoints, workedKey, liftedId]
@@ -622,7 +640,9 @@ export const MatBoard = React.memo(function MatBoard({
                     walkFacing={t.walkFacing}
                     stack={stack}
                     isHovered={hoveredId === t.id}
-                    isRested={rest.tokenId === t.id}
+                    isRested={restedId === t.id}
+                    lifted={liftedId === t.id}
+                    barred={restedId === t.id && barred.has(t.id)}
                     selected={inspectedTokenId != null && inspectedTokenId === t.id}
                     hasHero={workedBy.has(t.id)}
                     onInspectToken={onInspectToken}
