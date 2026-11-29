@@ -38,7 +38,8 @@ export const DragGhost = ({ payload, bold }) => {
         case DRAG_KIND.TOKEN:
             return isGuildHallPayload(payload)
                 ? <GuildHallGhost payload={payload} bold={bold} />
-                : <CarriedToken payload={payload} offBoard={false} />;
+                : <CarriedToken payload={payload} refused={false} />;
+        case DRAG_KIND.UNMOVABLE: return <CarriedToken payload={payload} refused />;
         case DRAG_KIND.ITEM: return <div style={NOT_DIMMED} className="transition-opacity duration-150"><ItemGhost payload={payload} /></div>;
         case DRAG_KIND.FLAG: return <FlagGhost payload={payload} />;
         default: return null;
@@ -53,14 +54,15 @@ export const DragGhost = ({ payload, bold }) => {
 const GuildHallGhost = ({ payload, bold }) => {
     const { over } = useDndContext();
     const isOverPlaymat = bold && over && over.data?.current?.surface === 'board';
-    return <CarriedToken payload={payload} offBoard={!isOverPlaymat} />;
+    return <CarriedToken payload={payload} refused={!isOverPlaymat} />;
 };
 
-const CarriedToken = ({ payload, offBoard }) => (
-    <div style={offBoard ? DIMMED : NOT_DIMMED} className="relative transition-opacity duration-150">
+/** A Token in the hand, dimmed under the refusal mark while it may not land: the Guild Hall off the mat, an enemy in a fight. */
+const CarriedToken = ({ payload, refused }) => (
+    <div style={refused ? DIMMED : NOT_DIMMED} className="relative transition-opacity duration-150">
         <TokenGhost payload={payload} />
-        {offBoard && (
-            <div className="absolute top-1.5 left-[2px] z-50 pointer-events-none w-8 h-8 flex items-center justify-center">
+        {refused && (
+            <div data-ghost-refused className="absolute top-1.5 left-[2px] z-50 pointer-events-none w-8 h-8 flex items-center justify-center">
                 <img
                     src="/assets/ui/u_disallow_red.png"
                     alt="Disallow"

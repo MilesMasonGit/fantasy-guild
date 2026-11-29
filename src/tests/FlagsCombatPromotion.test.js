@@ -4,6 +4,7 @@ import { GameState } from '../state/GameState.js';
 import { loadSavedState } from '../systems/core/LoadedState.js';
 import * as BoardState from '../systems/board/BoardState.js';
 import * as Placement from '../systems/board/Placement.js';
+import * as Movable from '../systems/board/Movable.js';
 import * as Orders from '../systems/board/Orders.js';
 import * as BoardRunner from '../systems/board/BoardRunner.js';
 import * as BoardCombat from '../systems/board/BoardCombat.js';
@@ -208,15 +209,17 @@ describe('⭐ a moved enemy keeps its HP (FPP-4)', () => {
         GameState.state.heroes = [fighter('h1', { level: 10 })];
     });
 
-    it('dragged mid-fight, the fight stays with its Token (keyed by instance id) and fightOfHero still finds it', () => {
+    // Since every Token moves (owner, polish pass), only an enemy in a fight refuses: the drag of
+    // one mid-fight that this test once made is refused, and the fight is untouched.
+    it('mid-fight it cannot be dragged: it stays, and its fight and HP stay with it; after the fight it moves, keeping its HP', () => {
         const bear = put(14, 'fixture_enemy');
         fightAt('h1', 14);
         const fight = untilDamaged('h1');
         const hp = fight.combat.enemyHp.current;
 
-        expect(Placement.moveTokenTo(bear.id, C(17)).success).toBe(true);
+        expect(Placement.moveTokenTo(bear.id, C(17))).toEqual({ success: false, reason: Movable.IN_A_FIGHT });
 
-        expect(idAt(17)).toBe(bear.id);
+        expect(idAt(14)).toBe(bear.id);
         expect(BoardCombat.getFight(bear.id)).toBe(fight);
         expect(fight.instanceId).toBe(bear.id);
         expect(fight.combat.enemyHp.current).toBe(hp);
@@ -224,7 +227,15 @@ describe('⭐ a moved enemy keeps its HP (FPP-4)', () => {
 
         run(100);
         expect(BoardCombat.getFight(bear.id)).toBe(fight);
-        expect(workTileOf('h1')).toBe(17);
+        expect(workTileOf('h1')).toBe(14);
+
+        // Called home, the fight ends with the enemy keeping its wounds, and then it moves.
+        const kept = fight.combat.enemyHp.current;
+        Orders.sendHome('h1');
+        expect(BoardCombat.getFight(bear.id)).toBeNull();
+        expect(Placement.moveTokenTo(bear.id, C(17)).success).toBe(true);
+        expect(idAt(17)).toBe(bear.id);
+        expect(BoardCombat.enemyHealthOf(bear).current).toBe(kept);
     });
 
     /**

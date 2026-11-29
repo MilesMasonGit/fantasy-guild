@@ -207,9 +207,9 @@ describe('⭐ grows — a Sapling becomes a Tree after its time', () => {
 
 // --- moving a spawned Token (owner feedback) --------------------------
 
-// A planted Sapling (spawned, growing) is fixed since Atlas D-6 B and refuses to move; a spawned
-// Token outside a growth chain still moves (FB-12), and a hand-placed Sapling carries the
-// moving-while-growing checks below.
+// A planted Sapling (spawned, growing) is fixed since Atlas D-6 B, which no push moves, and the
+// player may still move it (every Token moves); a spawned Token outside a growth chain moves too
+// (FB-12), and a hand-placed Sapling carries the moving-while-growing checks below.
 describe('⭐ a spawned Token moves like any other, and keeps what makes it spawned (FB-12)', () => {
     const spawnedAt = (typeId, x, y) => {
         const inst = BoardState.createTokenInstance(typeId, null, null, BoardState.ORIGIN.SPAWNED);
@@ -229,10 +229,11 @@ describe('⭐ a spawned Token moves like any other, and keeps what makes it spaw
         expect(BoardState.placedTokenIds()).not.toContain(vein.id);
     });
 
-    it('a planted Sapling is fixed: it refuses to move (Atlas D-6 B)', () => {
+    it('a planted Sapling moves when the player drags it, and stays planted', () => {
         const sapling = spawnedAt('fixture_tl_sapling', 400, 400);
-        expect(Placement.moveTokenTo(sapling.id, { x: 900, y: 700 }).success).toBe(false);
-        expect({ x: sapling.x, y: sapling.y }).toEqual({ x: 400, y: 400 });
+        expect(Placement.moveTokenTo(sapling.id, { x: 900, y: 700 }).success).toBe(true);
+        expect({ x: sapling.x, y: sapling.y }).toEqual({ x: 900, y: 700 });
+        expect(BoardState.originOf(sapling)).toBe(BoardState.ORIGIN.SPAWNED);
     });
 
     it('a moved Sapling keeps its grow clock, and grows on schedule where it now stands', () => {

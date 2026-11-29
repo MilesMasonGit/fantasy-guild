@@ -1034,7 +1034,8 @@ export function tick(delta) {
         // (any carried-over leftover included) resumes where it stopped once it is put down.
         // ⚠️ A fought enemy is not paused but let go: a paused fight would leave the hero's statuses
         // (Venom, Burn) ticking on their own clock with no swing to eat or win. Lifting it ends the
-        // fight as walking away does, so the drop starts a fresh one against a whole enemy.
+        // fight as walking away does, so the drop starts a fresh one against a whole enemy. The
+        // player cannot lift one (`Movable`); this holds for anything else that would.
         if (Hand.isInHand(id)) {
             if (BoardCombat.getFight(id)) BoardCombat.endFight(id);
             if (carryIn.has(id)) carryOut.set(id, carryIn.get(id));

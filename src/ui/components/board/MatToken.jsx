@@ -13,8 +13,6 @@ import { EventBus, UI_LISTENER } from '../../../systems/core/EventBus.js';
 import * as BoardState from '../../../systems/board/BoardState.js';
 import * as Placement from '../../../systems/board/Placement.js';
 import * as Hand from '../../../systems/board/Hand.js';
-import * as FixedTokens from '../../../systems/board/FixedTokens.js';
-import * as Landmarks from '../../../systems/board/Landmarks.js';
 import { MAP_MODE, isProtectedFromDemolition } from '../../hooks/useMapMode.js';
 import { useTokenEvent } from './tokenEvents.js';
 import { useTokenDetail } from './useTokenDetail.js';
@@ -187,15 +185,6 @@ export const MatToken = React.memo(function MatToken({
     const label = tokenName(typeId);
     const isGuildHallToken = typeId === 'token_guild_hall';
     const isPermanent = Placement.isPermanentToken(typeId);
-    // Read once per instance: nothing that decides it (the fixture mark, origin, type) changes
-    // while the instance lives, except the dev layout tool, which lifts landmarks and the camp's
-    // fixtures while it is on. A fixed Token is never picked up.
-    // ⚠️ Hovered, a Token only shows its white outline (`tokenOutline`): nothing on it moves.
-    const layoutEditing = React.useSyncExternalStore(Landmarks.onLayoutEditingChange, Landmarks.isLayoutEditing);
-    const fixed = React.useMemo(
-        () => FixedTokens.isFixed(BoardState.getTokenById(id)),
-        [id, layoutEditing]   // eslint-disable-line react-hooks/exhaustive-deps
-    );
     // Demolish mode dims a Token the engine will not let go, read once per mode change.
     const demolishProtected = React.useMemo(
         () => mapMode === MAP_MODE.DEMOLISH && isProtectedFromDemolition(BoardState.getTokenById(id)),
@@ -225,8 +214,8 @@ export const MatToken = React.memo(function MatToken({
     }, [dragging, onClearInspect]);
 
     // While it is in the player's hand, a Token is paused (see `Hand.js`): it does not work,
-    // grow or run out, any of which could take it off the mat mid-drag and lose the move; a fought
-    // enemy's fight ends instead.
+    // grow or run out, any of which could take it off the mat mid-drag and lose the move. An enemy
+    // in a fight never comes into the hand (`MatTokenGrab`).
     // Released after the drop has been handled, which runs before this clean-up, so whatever
     // waited happens where it was put down.
     React.useEffect(() => {
@@ -335,11 +324,12 @@ export const MatToken = React.memo(function MatToken({
         artRef.current = el;
         stack?.attach(id, 'art', el);
     }, [stack, id]);
-    // A press anywhere this Token takes one (its circle, a bubble) picks it up, unless it is
-    // fixed.
+    // A press anywhere this Token takes one (its circle, a bubble) picks it up. Every Token moves; one
+    // the player may not move now is picked up to say so (`MatTokenGrab`).
+    // ⚠️ Hovered, a Token only shows its white outline (`tokenOutline`): nothing on it moves.
     const dragProps = React.useMemo(
-        () => (fixed ? {} : { onPointerDown: (e) => onPress?.(e, { id, typeId, permanent: isPermanent }, artRef.current) }),
-        [fixed, onPress, id, typeId, isPermanent]
+        () => ({ onPointerDown: (e) => onPress?.(e, { id, typeId, permanent: isPermanent }, artRef.current) }),
+        [onPress, id, typeId, isPermanent]
     );
     const setOverlayRef = React.useCallback((el) => {
         overlayRef.current = el;
@@ -490,7 +480,6 @@ export const MatToken = React.memo(function MatToken({
                 data-tile-finite-token={isFiniteToken ? 'true' : undefined}
                 data-token-resting={resting ? 'true' : undefined}
                 data-token-state-sprite={stateSprite || undefined}
-                data-token-fixed={fixed ? 'true' : undefined}
                 data-token-protected={demolishProtected ? 'true' : undefined}
                 data-find={found || undefined}
                 // A plain click acts only in a map mode; orders are given by drag alone.
@@ -509,7 +498,7 @@ export const MatToken = React.memo(function MatToken({
                 }}
                 className={cn(
                     'absolute select-none',
-                    mapMode || fixed ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'
+                    mapMode ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'
                 )}
             >
                 <div
@@ -616,13 +605,17 @@ function guildHallMiss(id) {
  * of it at the drag's start (`DeckDndProvider`).
  * No keyboard sensor exists, so dnd-kit's tabIndex, role and press-space text are not handed
  * to the Tokens: a mat Token is not a Tab stop.
+ * A Token the player may not move now (`refusal`, read as it was pressed) is carried as
+ * `DRAG_KIND.UNMOVABLE`, which nothing takes: it stays on the mat, keeps its fight, and its ghost
+ * springs back.
  */
 export function MatTokenGrab({ pressedRef, grabRef }) {
     const data = React.useMemo(() => ({
-        kind: DRAG_KIND.TOKEN,
+        get kind() { return pressedRef.current?.refusal ? DRAG_KIND.UNMOVABLE : DRAG_KIND.TOKEN; },
         sourceSurface: DND_SURFACE.BOARD,
         get typeId() { return pressedRef.current?.typeId; },
         get from() { return { instanceId: pressedRef.current?.id }; },
+        get refusal() { return pressedRef.current?.refusal ?? null; },
         get onMiss() { return pressedRef.current?.permanent ? guildHallMiss(pressedRef.current.id) : undefined; }
     }), [pressedRef]);
     const { setNodeRef, listeners } = useDraggable({ id: MAT_TOKEN_DRAG_ID, data });

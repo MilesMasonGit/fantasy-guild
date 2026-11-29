@@ -1,16 +1,16 @@
-// Landmarks: the endgame sites, which stand where the Starter Camp put them
+// Landmarks: the endgame sites, which the Starter Camp puts down
 
-import { isLandmarkType, tokenName } from '../../config/registries/tokenRegistry.js';
+import { isLandmarkType } from '../../config/registries/tokenRegistry.js';
 
 /**
  * A landmark is a Token whose type is marked `landmark` in the CMS: one of the endgame sites, one
  * per skill, standing in the Starter Camp from the first minute. It counts toward the Token cap like
- * any placed Token (`MatCap`), is never pushed by an arrival (`MatPlacement`), cannot be moved by the
- * player (`Placement.moveTokenTo`) and cannot be demolished (`Demolition.canDemolish`).
+ * any placed Token (`MatCap`), is never pushed by an arrival (`MatPlacement`) and cannot be
+ * demolished (`Demolition.canDemolish`). The player may move it, as every Token (`Movable`).
  *
  * The one exception is the owner laying out the Starter Camp: the dev layout tool
- * ({@link setLayoutEditing}) lets landmarks, and the Tokens the camp laid (`FixedTokens.isFixed`),
- * be moved and taken off while it is on. Never saved.
+ * ({@link setLayoutEditing}) lets landmarks, and the Tokens the camp laid, be taken off the mat
+ * while it is on (`LeaveMatControl`'s Remove now). Never saved.
  */
 
 let layoutEditing = false;
@@ -21,7 +21,7 @@ export function isLandmark(instance) {
     return isLandmarkType(instance?.typeId);
 }
 
-/** Dev only (the QA panel's Starter Camp tools): let the owner move and remove landmarks. */
+/** Dev only (the QA panel's Starter Camp tools): let the owner remove landmarks and the camp's Tokens. */
 export function setLayoutEditing(on) {
     const next = !!on;
     if (next === layoutEditing) return;
@@ -35,20 +35,10 @@ export function isLayoutEditing() {
 }
 
 /**
- * Be told when the dev layout tool is switched on or off. Returns the unsubscribe. The mat's
- * Tokens read whether they are fixed once (`MatToken`), so they need telling.
+ * Be told when the dev layout tool is switched on or off. Returns the unsubscribe. A Token's card
+ * shows its Remove now button only while it is on (`LeaveMatControl`), so it needs telling.
  */
 export function onLayoutEditingChange(listener) {
     layoutListeners.add(listener);
     return () => layoutListeners.delete(listener);
-}
-
-/** Whether the player may pick `instance` up and put it somewhere else. */
-export function canMove(instance) {
-    return !isLandmark(instance) || layoutEditing;
-}
-
-/** Why a landmark refuses to move, in the player's words. */
-export function cannotMoveReason(instance) {
-    return `${tokenName(instance?.typeId)} cannot be moved`;
 }

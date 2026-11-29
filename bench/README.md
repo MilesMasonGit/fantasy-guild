@@ -958,9 +958,10 @@ page with the bench's own copy of them:
   solid there takes the press, by design, and which pixels are solid changes frame
   by frame). Anything else on the mat drawn on top there, a ring, a callout, a
   bubble, is kept: that is what the bench is looking for. An enemy in a fight is
-  not picked: it can be killed while carried, and then nothing lands. Nor is a
-  fixed Token (`FixedTokens.isFixed`: a fixture, a landmark, a planted Sapling and
-  what it grows into), which refuses every drag by design.
+  not picked: it refuses the drag. Nor is a fixed Token (`FixedTokens.isFixed`: a
+  fixture, a landmark, a planted Sapling and what it grows into, a Stays where it
+  stands type): it moves since every Token does, but builds before that refused it,
+  so leaving it out keeps an A/B's drags the same on both sides.
 - **A flag** shows only while its hero is hovered, on the mat or in the hero bar
   (`FlagLayer.jsx`); every other flag is invisible and takes no press. So the
   bench does what a player does: it rests the pointer on the hero's figure in the

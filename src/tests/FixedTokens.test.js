@@ -28,10 +28,10 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 }));
 
 /**
- * ⭐ **Fixed and movable Tokens** (Atlas D-6 B): map nodes, planted trees and the endgame sites
- * stay where they are. Nothing drags, bins or pushes them. Everything bought or built moves;
- * enemies move as they always have.
- * The Guild Hall is the exception to D-6 (T-148): the player drags it like a bought Token, but nothing else ever pushes it, and it never leaves the mat or is demolished.
+ * ⭐ **Fixed Tokens** (Atlas D-6 B): map nodes, planted trees and the endgame sites hold their
+ * ground against the game: no spawn, growth, build or transform pushes them. The player may move
+ * them, as every Token (owner, polish pass: every Token moves), and they stay fixed where they land.
+ * The Guild Hall (T-148): the player drags it like a bought Token, but nothing else ever pushes it, and it never leaves the mat or is demolished.
  */
 
 const base = { tokenType: 'resource', rarity: 'common', theme: 'fixture', sprite: 's_nature', uses: null };
@@ -99,20 +99,22 @@ describe('⭐ what is fixed (D-6 B)', () => {
     });
 });
 
-describe('⭐ a fixed Token refuses a drag', () => {
+describe('⭐ the player moves a fixed Token, and it stays fixed where it lands', () => {
     it.each([
         ['a map node', () => fixtureAt('fixture_producer', 400, 400)],
         ['a landmark', () => placeAt('fx_landmark', 400, 400)],
         ['a planted Sapling', () => spawnedAt('fx_sapling', 400, 400)]
-    ])('%s does not move, by the engine or by a drop on the mat', (_, make) => {
+    ])('%s moves, by the engine and by a drop on the mat', (_, make) => {
         const t = make();
         const res = Placement.moveTokenTo(t.id, { x: 900, y: 700 });
-        expect(res.success).toBe(false);
-        expect(pointOf(t)).toEqual({ x: 400, y: 400 });
+        expect(res.success).toBe(true);
+        expect(pointOf(t)).toEqual({ x: 900, y: 700 });
 
-        const dropped = dropOnMat({ kind: DRAG_KIND.TOKEN, typeId: t.typeId, from: { instanceId: t.id } }, { x: 900, y: 700 });
-        expect(dropped.success).toBe(false);
-        expect(pointOf(t)).toEqual({ x: 400, y: 400 });
+        const dropped = dropOnMat({ kind: DRAG_KIND.TOKEN, typeId: t.typeId, from: { instanceId: t.id } }, { x: 1300, y: 500 });
+        expect(dropped.success).toBe(true);
+        expect(pointOf(t)).toEqual({ x: 1300, y: 500 });
+        expect(FixedTokens.isFixed(t)).toBe(true);
+        expect(FixedTokens.fixedTokenIds()).toContain(t.id);
     });
 
     it('a map node cannot go in the bin', () => {
@@ -278,11 +280,5 @@ describe('⭐ a fixed Token keeps its mark through a transform', () => {
         const tree = EffectActions.transformInstance(sapling, 'fx_tree', { fixPlaced: true });
         expect(tree.typeId).toBe('fx_tree');
         expect(FixedTokens.isFixed(tree)).toBe(true);
-    });
-});
-
-describe('Placement reads it', () => {
-    it('Placement.isFixed is the same reader', () => {
-        expect(Placement.isFixed).toBe(FixedTokens.isFixed);
     });
 });

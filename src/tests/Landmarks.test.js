@@ -17,7 +17,7 @@ vi.mock('../systems/core/NotificationSystem.js', () => ({
 
 /**
  * ⭐ A landmark (an endgame site, `landmark: true` on its type) counts toward the Token cap like any
- * placed Token, is never pushed, cannot be moved by the player and cannot be demolished.
+ * placed Token, is never pushed and cannot be demolished. The player may move it, as every Token.
  */
 
 registerTokenTypes({
@@ -91,25 +91,20 @@ describe('a landmark is never pushed', () => {
     });
 });
 
-describe('the player cannot move a landmark', () => {
-    it('a drag to another point is refused and it stays put', () => {
+describe('the player moves a landmark like any Token', () => {
+    it('a drag to another point moves it, with the dev layout tool off', () => {
         const site = placeAt('fixture_lm_site', 400, 400);
-        const res = Placement.moveTokenTo(site.id, { x: 900, y: 600 });
-        expect(res.success).toBe(false);
-        expect(res.reason).toMatch(/cannot be moved/);
-        expect(BoardState.getTokenById(site.id)).toMatchObject({ x: 400, y: 400 });
-    });
-
-    it('an ordinary Token still moves', () => {
-        const plain = placeAt('fixture_lm_plain', 400, 400);
-        expect(Placement.moveTokenTo(plain.id, { x: 900, y: 600 }).success).toBe(true);
-    });
-
-    it('the dev layout tool lifts the rule while it is on', () => {
-        const site = placeAt('fixture_lm_site', 400, 400);
-        Landmarks.setLayoutEditing(true);
+        expect(Landmarks.isLayoutEditing()).toBe(false);
         expect(Placement.moveTokenTo(site.id, { x: 900, y: 600 }).success).toBe(true);
         expect(BoardState.getTokenById(site.id)).toMatchObject({ x: 900, y: 600 });
+    });
+
+    it('where it lands it is still a landmark: never pushed, never demolished', () => {
+        const site = placeAt('fixture_lm_site', 400, 400);
+        expect(Placement.moveTokenTo(site.id, { x: 900, y: 600 }).success).toBe(true);
+        const spot = MatPlacement.forceSpot('fixture_lm_plain', { x: 930, y: 600 });
+        expect(spot.pushed.map(p => p.id)).not.toContain(site.id);
+        expect(Demolition.canDemolish(site)).toBe(false);
     });
 });
 

@@ -10,9 +10,8 @@ import * as MatPlacement from './MatPlacement.js';
 import * as SiteRules from './SiteRules.js';
 import * as MatCap from './MatCap.js';
 import * as StationRecipe from './StationRecipe.js';
-import * as Landmarks from './Landmarks.js';
 import * as Demolition from './Demolition.js';
-import { isFixed } from './FixedTokens.js';
+import * as Movable from './Movable.js';
 import { warnMissingContent } from '../../utils/missingContent.js';
 
 /**
@@ -78,14 +77,6 @@ const pointOf = (instance) =>
     (instance && Number.isFinite(instance.x) && Number.isFinite(instance.y))
         ? { x: instance.x, y: instance.y }
         : null;
-
-export { isFixed };
-
-/** Why a fixed Token refuses to move (`FixedTokens.isFixed`). */
-export const FIXED_IN_PLACE = 'That stays where it is';
-
-/** Why a Token the Starter Camp laid refuses to move (`BoardState.isCampFixture`). */
-export const CAMP_FIXED_IN_PLACE = 'This came with the Starter Camp, so it stays where it is';
 
 /** Check if a token cannot be removed from the playmat once placed. */
 export function isPermanentToken(typeId, instance) {
@@ -202,19 +193,19 @@ export function placeArrivalNear(instance, aim) {
 }
 
 /**
- * Move the Token with id `id` to a mat point.
- *
- * A fixed Token (a map's node, a Token the Starter Camp laid, a landmark, a planted tree) refuses.
+ * Move the Token with id `id` to a mat point: any Token, but an enemy in a fight (`Movable`). It
+ * lands by the same rules as any drop (spacing, its ground, what it must stand near, `Cannot`).
  *
  * A moved Token keeps its progress and carries its hero. The hero's claim is keyed by the Token
  * instance, so it follows on its own, even outside their flag's radius; this only has to stop the
- * forfeit and say that the hero moved. A landmark refuses (`Landmarks.canMove`).
+ * forfeit and say that the hero moved. A camp's hero lets go of one moved out of the camp's reach
+ * (`Flags`).
  */
 export function moveTokenTo(id, point) {
     const moving = BoardState.getTokenById(id);
     if (!moving) return refuse('No Token there');
-    if (!Landmarks.canMove(moving)) return refuse(Landmarks.cannotMoveReason(moving));
-    if (isFixed(moving)) return refuse(BoardState.isCampFixture(moving) ? CAMP_FIXED_IN_PLACE : FIXED_IN_PLACE);
+    const refusal = Movable.moveRefusal(moving);
+    if (refusal) return refuse(refusal);
 
     const from = pointOf(moving);
     const heroId = BoardState.workerOf(id);

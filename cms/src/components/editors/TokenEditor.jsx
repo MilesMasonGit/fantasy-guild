@@ -464,7 +464,7 @@ export default function TokenEditor() {
             </label>
             <label
               className="flex items-center gap-2 cursor-pointer select-none"
-              title="An endgame site: it counts toward the Token cap, and the player cannot move or demolish it"
+              title="An endgame site: it counts toward the Token cap, nothing pushes it, and the player cannot demolish it"
             >
               <input
                 type="checkbox"
@@ -476,14 +476,14 @@ export default function TokenEditor() {
             </label>
             {token.landmark === true && (
               <p className="text-[10px] leading-relaxed text-gray-500">
-                Counts toward the Token cap; never moved, pushed or demolished. Its inspection shows
+                Counts toward the Token cap; never pushed or demolished. Its inspection shows
                 the skill, level and items from the Work Cycle.
               </p>
             )}
-            {/* `staysPut: true`, written ONLY when ticked: the game's `FixedTokens.isFixed` reads it, so every copy of this Token is fixed wherever it came from (a map, the Shop, a spawner, an old save). */}
+            {/* `staysPut: true`, written ONLY when ticked: the game's `FixedTokens.isFixed` reads it, so nothing the game does pushes any copy of this Token, wherever it came from (a map, the Shop, a spawner, an old save). */}
             <label
               className="flex items-center gap-2 cursor-pointer select-none"
-              title="Trees, fruit trees and veins: the player can't drag it, wherever it came from. It can still be demolished."
+              title="Trees, fruit trees and veins: nothing the game does pushes it aside, wherever it came from. The player can still drag it, and demolish it."
             >
               <input
                 type="checkbox"
@@ -497,8 +497,8 @@ export default function TokenEditor() {
             </label>
             {token.staysPut === true && (
               <p className="text-[10px] leading-relaxed text-gray-500">
-                The player can&apos;t drag it, wherever it came from (a map, the Shop, a spawner); nothing
-                pushes it. It can still be demolished.
+                Nothing the game does pushes it aside, wherever it came from (a map, the Shop, a
+                spawner). The player can still drag it, and demolish it.
               </p>
             )}
             {/* `clearable: true`, written ONLY when ticked: the game's `Demolition.isClearable` reads it. */}

@@ -325,9 +325,9 @@ export const TestDashboard = /* @__PURE__ */ React.memo(() => {
                                     Save camp to CMS
                                 </button>
                             </div>
-                            <label className="flex items-center gap-2 text-xs text-gi-text cursor-pointer select-none" title="Lets the landmarks and the Tokens the camp laid be dragged and removed">
+                            <label className="flex items-center gap-2 text-xs text-gi-text cursor-pointer select-none" title="Lets the landmarks and the Tokens the camp laid be removed from their card (every Token can be dragged)">
                                 <input type="checkbox" checked={layoutEditing} onChange={(e) => onLayoutEditing(e.target.checked)} />
-                                Move landmarks
+                                Remove landmarks
                             </label>
                         </div>
 
