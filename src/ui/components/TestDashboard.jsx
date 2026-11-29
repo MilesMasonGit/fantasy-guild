@@ -272,7 +272,7 @@ export const TestDashboard = /* @__PURE__ */ React.memo(() => {
                                 className={cn(buttonClass, 'w-full')}
                                 onClick={() => {
                                     const r = setUpCrimeScene();
-                                    say(r.ok ? 'A QA Pasture, two Hideouts, a QA Thief on one and a QA Fighter at home' : r.error);
+                                    say(r.ok ? 'A QA Pasture, two Hideouts, a QA Thief on one, a QA Fighter and a QA Weak Thief at home, a QA Summoned Thief by its Circle' : r.error);
                                 }}
                             >
                                 Set up a Hideout scene

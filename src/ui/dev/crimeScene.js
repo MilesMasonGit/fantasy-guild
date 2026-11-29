@@ -89,8 +89,10 @@ function registerScene() {
             config: { skill: 'summoning', skillRequired: 1, cycleTimeMs: 4000, xp: 0, inputs: [], outputs: [] },
             statements: [{ id: `stm_${CIRCLE}_works`, keyword: KEYWORD.STATION, payload: { skill: 'summoning' } }]
         },
+        // No art of its own: drawn as a summon with none is (the recruit, or its cow where summons
+        // borrow their enemy's look).
         [SUMMON]: {
-            id: SUMMON, name: 'QA Summoned Thief', rarity: 'common', theme: 'qa', sprite: 'hn_recruit_por',
+            id: SUMMON, name: 'QA Summoned Thief', rarity: 'common', theme: 'qa',
             summon: { of: COW, skills: { crime: THIEF_LEVEL } }
         }
     });
