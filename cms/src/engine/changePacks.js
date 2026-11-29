@@ -16,7 +16,7 @@ import { workspaceSkyFrom } from './hallSky.js';
 import { workspaceWorldFrom, usableTables } from './worldTables.js';
 import { workspaceEventsFrom } from './events.js';
 import { workspaceMasteryFrom, MASTERY_LADDER_ID } from './masteryLadder.js';
-import { isMasteryLevel } from '../../../src/config/registries/mastery.js';
+import { isMasteryLevel, isXpPerStudy } from '../../../src/config/registries/mastery.js';
 import { eventProblems } from '../../../src/config/eventTable.js';
 import { FIRST_STAR_RING, opensRingOf } from '../../../src/config/hallStars.js';
 import { getPaletteEntry } from '../../../src/config/registries/modifierPalette.js';
@@ -162,7 +162,7 @@ function planErrors(plan, label, kind) {
     return out;
 }
 
-/** What is wrong with a Mastery Ladder entry's value (`{ curve: { firstLevelXp, stepPct }, ladder: [{ level, effectId, scale }] }`). */
+/** What is wrong with a Mastery Ladder entry's value (`{ curve: { firstLevelXp, stepPct, xpPerStudy }, ladder: [{ level, effectId, scale }] }`). */
 function masteryLadderErrors(value, label) {
     const errors = [];
     if (value.id !== undefined) errors.push(`${label}: the Mastery Ladder carries no "value.id".`);
@@ -176,10 +176,11 @@ function masteryLadderErrors(value, label) {
         if (row.scale !== undefined && !(Number.isInteger(row.scale) && row.scale >= 1 && row.scale <= MAX_SCALE)) errors.push(`${at}: "scale" must be a whole number from 1 to ${MAX_SCALE}.`);
     }
     if (value.curve !== undefined) {
-        if (!isPlainObject(value.curve)) errors.push(`${label}: "value.curve" must be { firstLevelXp, stepPct }.`);
+        if (!isPlainObject(value.curve)) errors.push(`${label}: "value.curve" must be { firstLevelXp, stepPct, xpPerStudy }.`);
         else {
             if (value.curve.firstLevelXp !== undefined && !(Number(value.curve.firstLevelXp) > 0)) errors.push(`${label}: "curve.firstLevelXp" must be a number above 0.`);
             if (value.curve.stepPct !== undefined && !(Number(value.curve.stepPct) >= 0)) errors.push(`${label}: "curve.stepPct" must be a number from 0.`);
+            if (value.curve.xpPerStudy !== undefined && !isXpPerStudy(value.curve.xpPerStudy)) errors.push(`${label}: "curve.xpPerStudy" must be a whole number from 1.`);
         }
     }
     return errors;

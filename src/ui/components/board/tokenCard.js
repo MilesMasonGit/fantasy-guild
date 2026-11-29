@@ -624,7 +624,7 @@ export function tokenCardModel(typeId, instanceId = null, src = liveCardSources(
         if (second) blocks.push(second);
         // A Hideout: the camp it robs, what a theft takes, the odds of a catch (`hideoutCard.js`).
         if (isHideout(def) && src.theft) blocks.push({ id: CARD_BLOCK.THEFT, ...src.theft(instance, def) });
-        // A Laboratory: the node it studies, its kind's mastery, Change node (`laboratoryCard.js`).
+        // A Laboratory: the kind it studies, its mastery, Change kind (`laboratoryCard.js`).
         if (isLaboratory(def) && src.study) blocks.push({ id: CARD_BLOCK.STUDY, ...src.study(instance, def) });
     }
 

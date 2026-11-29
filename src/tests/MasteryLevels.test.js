@@ -177,7 +177,10 @@ describe('the curve: a kind\'s level from its XP', () => {
 
     it('an unusable curve number falls back to the placeholder\'s', () => {
         expect(masteryCurveOf({ firstLevelXp: 0, stepPct: -1 })).toEqual(DEFAULT_MASTERY_CURVE);
-        expect(masteryCurveOf({ firstLevelXp: 4, stepPct: 0 })).toEqual({ firstLevelXp: 4, stepPct: 0 });
+        expect(masteryCurveOf({ firstLevelXp: 4, stepPct: 0 })).toEqual({ firstLevelXp: 4, stepPct: 0, xpPerStudy: 1 });
+        expect(masteryCurveOf({ xpPerStudy: 3 }).xpPerStudy).toBe(3);
+        expect(masteryCurveOf({ xpPerStudy: 0 }).xpPerStudy).toBe(1);
+        expect(masteryCurveOf({ xpPerStudy: 1.5 }).xpPerStudy).toBe(1);
         expect(masteryCurveOf(null)).toEqual(DEFAULT_MASTERY_CURVE);
     });
 });
@@ -206,7 +209,7 @@ describe('the ladder: one entry, the step at each level and its effect', () => {
 
     it('the game reads the registered ladder and its curve', () => {
         expect(masteryLadder().map(s => s.level)).toEqual([5, 10, 15, 25]);
-        expect(masteryCurve()).toEqual({ firstLevelXp: 1, stepPct: 0 });
+        expect(masteryCurve()).toEqual({ firstLevelXp: 1, stepPct: 0, xpPerStudy: 1 });
     });
 });
 
@@ -408,8 +411,8 @@ describe('the audit lines for the ladder and the finds', () => {
 describe('the Laboratory offers every node kind now, not only one with a track', () => {
     it('a vein with no block of its own is a kind it studies', () => {
         const lab = fixtures.placeAt('fixture_ml_lab', 800, 500);
-        const vein = fixtures.placeAt(OTHER_VEIN, 960, 500);
-        expect(Laboratories.nodesInReach(lab).map(n => n.id)).toEqual([vein.id]);
+        fixtures.placeAt(OTHER_VEIN, 960, 500);
+        expect(Laboratories.kindsInReach(lab)).toEqual([OTHER_VEIN]);
     });
 });
 

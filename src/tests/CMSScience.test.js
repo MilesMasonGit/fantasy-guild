@@ -158,6 +158,9 @@ describe('⭐ the Mastery Ladder page', () => {
         fireEvent.change(el.querySelector('[data-mastery-first]'), { target: { value: '12' } });
         fireEvent.change(el.querySelector('[data-mastery-pct]'), { target: { value: '4' } });
         expect(el.querySelector('[data-mastery-readout]').textContent).toMatch(/level 5 at 50 XP/);
+        expect(el.querySelector('[data-mastery-readout]').textContent).toMatch(/\(1 XP a study/);
+        fireEvent.change(el.querySelector('[data-mastery-per-study]'), { target: { value: '2' } });
+        expect(el.querySelector('[data-mastery-readout]').textContent).toMatch(/\(2 XP a study/);
         fireEvent.click(within(el).getByText('Add a step'));
         fireEvent.click(within(el).getByText('Add a step'));
         fireEvent.click(within(el).getByText('Add a step'));
@@ -170,11 +173,11 @@ describe('⭐ the Mastery Ladder page', () => {
         expect(steps()[0].textContent).toMatch(/Yield/);
         const written = syncPayload()[LADDER_FILE];
         expect(written).toEqual({
-            curve: { firstLevelXp: 12, stepPct: 4 },
+            curve: { firstLevelXp: 12, stepPct: 4, xpPerStudy: 2 },
             ladder: [{ level: 5, effectId: YIELD.id, scale: 1 }, { level: 25, effectId: SPEED.id, scale: 1 }]
         });
         // The file the game reads it from: the same steps, the curve as typed.
-        expect(normaliseMasteryLadder(written)).toEqual({ curve: { firstLevelXp: 12, stepPct: 4 }, ladder: written.ladder });
+        expect(normaliseMasteryLadder(written)).toEqual({ curve: { firstLevelXp: 12, stepPct: 4, xpPerStudy: 2 }, ladder: written.ladder });
         fireEvent.click(steps()[0].querySelector('[data-mastery-remove]'));
         expect(syncPayload()[LADDER_FILE].ladder).toEqual([{ level: 25, effectId: SPEED.id, scale: 1 }]);
     });
@@ -198,6 +201,8 @@ describe('⭐ the Mastery Ladder page', () => {
         expect(text).toMatch(/at "0", no mastery level/);
         expect(text).toMatch(/"fx_gone", which does not exist/);
         expect(text).toMatch(/spawns rule, which mastery cannot carry/);
+        useEntityStore.setState((s) => ({ masteryLadder: { ...s.masteryLadder, curve: { xpPerStudy: -2 } } }));
+        expect(page().textContent).toMatch(/mastery XP a study is "-2", which is not a whole number from 1: 1 is read instead/);
     });
 
     it('the Sync guard counts its steps', () => {
@@ -215,12 +220,14 @@ describe('⭐ the Mastery Ladder by change pack', () => {
 
     it('one record, id masteryLadder: a create is taken; a level no kind reaches, another id or a delete is refused', () => {
         expect(validatePack(pack({ op: 'create', kind: 'masteryLadder', id: MASTERY_LADDER_ID, value: good }))).toEqual({ ok: true });
-        const bad = validatePack(pack({ op: 'create', kind: 'masteryLadder', id: 'ladder', value: { ladder: [{ level: 120, effectId: YIELD.id }, { level: 5, effectId: '' }], curve: { firstLevelXp: 0 } } }));
+        const bad = validatePack(pack({ op: 'create', kind: 'masteryLadder', id: 'ladder', value: { ladder: [{ level: 120, effectId: YIELD.id }, { level: 5, effectId: '' }], curve: { firstLevelXp: 0, xpPerStudy: 0.5 } } }));
         expect(bad.ok).toBe(false);
         expect(bad.errors.join(' ')).toMatch(/"id" must be "masteryLadder"/);
         expect(bad.errors.join(' ')).toMatch(/whole mastery level from 1 to 99/);
         expect(bad.errors.join(' ')).toMatch(/"effectId" must name a library effect/);
         expect(bad.errors.join(' ')).toMatch(/firstLevelXp" must be a number above 0/);
+        expect(bad.errors.join(' ')).toMatch(/xpPerStudy" must be a whole number from 1/);
+        expect(validatePack(pack({ op: 'create', kind: 'masteryLadder', id: MASTERY_LADDER_ID, value: { ...good, curve: { ...good.curve, xpPerStudy: 3 } } }))).toEqual({ ok: true });
         expect(validatePack(pack({ op: 'delete', kind: 'masteryLadder', id: MASTERY_LADDER_ID, fingerprint: 'fp:0123456789abcdef' })).errors.join(' ')).toMatch(/cannot be deleted/);
     });
 

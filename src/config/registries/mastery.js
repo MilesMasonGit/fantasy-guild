@@ -7,10 +7,10 @@
 import { normaliseScale } from '../../systems/effects/effectLibrary.js';
 import { fieldOf } from './tokenConstants.js';
 
-/** The station kind a Laboratory works as: Science's building, which studies a node instead of running recipes. */
+/** The station kind a Laboratory works as: Science's building, which studies a kind of node or enemy instead of running recipes. */
 export const LABORATORY_KIND = 'laboratory';
 
-/** Mastery XP one study cycle gives the kind it studies. */
+/** Mastery XP one study cycle gives the kind it studies, until the ladder file's curve writes its own (`xpPerStudy`). */
 export const MASTERY_XP_PER_STUDY = 1;
 
 /** Every kind's mastery runs from level 1 to this. */
@@ -23,8 +23,9 @@ export const MASTERY_LADDER_FILE = 'masteryLadder.json';
  * ⭐ The mastery XP curve until the balancer's pack: level 2 takes `firstLevelXp`, and each level
  * after it `stepPct` % more than the one before, as the pace curve climbs a skill. At one XP a
  * study: level 25 in about 450 studies, 50 in about 2,000, 75 in about 7,200, 99 in about 23,500.
+ * `xpPerStudy`: the mastery XP each study gives.
  */
-export const DEFAULT_MASTERY_CURVE = Object.freeze({ firstLevelXp: 10, stepPct: 5 });
+export const DEFAULT_MASTERY_CURVE = Object.freeze({ firstLevelXp: 10, stepPct: 5, xpPerStudy: MASTERY_XP_PER_STUDY });
 
 const isPlainObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const text = (v) => (typeof v === 'string' && v.trim() ? v.trim() : '');
@@ -33,9 +34,9 @@ const NO_LAB = Object.freeze({ maxLevel: null });
 const labMemo = new WeakMap();
 
 /**
- * A Laboratory Token's terms, `laboratory: { maxLevel }`: the highest gathering level of a node it
- * can study (a variant reaches higher nodes). `maxLevel` null when unwritten: it studies a node of
- * any level, its hero's Science level still deciding.
+ * A Laboratory Token's terms, `laboratory: { maxLevel }`: the highest level of a kind it can study,
+ * a node's gathering level or an enemy's level (a variant reaches higher kinds). `maxLevel` null
+ * when unwritten: it studies a kind of any level, its hero's Science level still deciding.
  */
 export function laboratoryOf(def) {
     const block = isPlainObject(def?.laboratory) ? def.laboratory : null;
@@ -51,16 +52,24 @@ export function laboratoryOf(def) {
 
 // --- The curve --------------------------------------------------------------------------------
 
+/** Whether `raw` is a usable mastery XP a study: a whole number from 1. */
+export function isXpPerStudy(raw) {
+    const n = Number(raw);
+    return raw !== null && raw !== '' && Number.isInteger(n) && n >= 1;
+}
+
 /**
- * A curve as the game reads it, `{ firstLevelXp, stepPct }`: `firstLevelXp` above 0 and `stepPct`
- * from 0, each falling back to {@link DEFAULT_MASTERY_CURVE}'s when unwritten or unusable.
+ * A curve as the game reads it, `{ firstLevelXp, stepPct, xpPerStudy }`: `firstLevelXp` above 0,
+ * `stepPct` from 0 and `xpPerStudy` a whole number from 1, each falling back to
+ * {@link DEFAULT_MASTERY_CURVE}'s when unwritten or unusable.
  */
 export function masteryCurveOf(raw) {
     const first = Number(raw?.firstLevelXp);
     const step = Number(raw?.stepPct);
     return Object.freeze({
         firstLevelXp: Number.isFinite(first) && first > 0 ? first : DEFAULT_MASTERY_CURVE.firstLevelXp,
-        stepPct: Number.isFinite(step) && step >= 0 ? step : DEFAULT_MASTERY_CURVE.stepPct
+        stepPct: Number.isFinite(step) && step >= 0 ? step : DEFAULT_MASTERY_CURVE.stepPct,
+        xpPerStudy: isXpPerStudy(raw?.xpPerStudy) ? Number(raw.xpPerStudy) : DEFAULT_MASTERY_CURVE.xpPerStudy
     });
 }
 

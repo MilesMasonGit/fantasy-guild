@@ -3,7 +3,7 @@ import { normaliseScale } from '../../../src/systems/effects/effectLibrary.js';
 
 /**
  * The Mastery Ladder in the workspace: one record (`masteryLadder`), `{ curve: { firstLevelXp,
- * stepPct }, ladder: [{ level, effectId, scale }] }`, the shape `src/config/registries/mastery.js`
+ * stepPct, xpPerStudy }, ladder: [{ level, effectId, scale }] }`, the shape `src/config/registries/mastery.js`
  * reads, kept as authored (blank rows are the author's work in progress). Sync writes it to
  * `data/masteryLadder.json`, its blank rows left out; every kind of node and enemy climbs it.
  *
@@ -49,6 +49,7 @@ export function masteryFile(workspace) {
   const out = {};
   if (curve.firstLevelXp != null && curve.firstLevelXp !== '') out.firstLevelXp = Number(curve.firstLevelXp);
   if (curve.stepPct != null && curve.stepPct !== '') out.stepPct = Number(curve.stepPct);
+  if (curve.xpPerStudy != null && curve.xpPerStudy !== '') out.xpPerStudy = Number(curve.xpPerStudy);
   return { curve: out, ladder: masteryLadderOf(record).map((step) => ({ ...step })) };
 }
 
@@ -76,7 +77,7 @@ export function withoutMasteryStep(record, index) {
   return { ...base, ladder: base.ladder.filter((_, i) => i !== index) };
 }
 
-/** The record with its curve's numbers patched (`{ firstLevelXp?, stepPct? }`). Starts a ladder when there is none. */
+/** The record with its curve's numbers patched (`{ firstLevelXp?, stepPct?, xpPerStudy? }`). Starts a ladder when there is none. */
 export function withMasteryCurve(record, patch) {
   const base = workspaceMasteryFrom(record) || { curve: {}, ladder: [] };
   return { ...base, curve: { ...base.curve, ...patch } };

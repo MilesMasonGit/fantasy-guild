@@ -311,7 +311,7 @@ function rarestDropAt(id, block, outputs) {
 function landOutputs(made, { doubled, giant }) {
     const { instance, def, io, config, outputs, produced, stolen, failed, building, sure } = made;
     const id = instance.id;
-    // A Laboratory's study makes no goods: its one yield is mastery XP to the node's kind.
+    // A Laboratory's study makes no goods: its one yield is mastery XP to the studied kind.
     if (io.study) {
         if (!failed) Studies.land(instance, io.study, made.heroId);
         return;
@@ -625,9 +625,6 @@ function completeCycle(instance, def, io, heroId, config = def.config, overMs = 
     // A Field spends one harvest of its load; the last sows its crop again, growing from the moment
     // this cycle ended (`overMs` into the tick), or stops it without a seed (`Fields.js`).
     if (isField) Fields.harvested(instance, def, { overMs, refreshed, heroId });
-
-    // A study wears its node as a gathering cycle there would: its chance to end, a harvest, a spot's move on.
-    if (io.study) Studies.wear(io.study, { failed, overMs });
 
     // The board's universal unit of work. One kill counts as one cycle too, so combat feeds this
     // exactly as production does.
