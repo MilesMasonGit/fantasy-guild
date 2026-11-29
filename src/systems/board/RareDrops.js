@@ -31,8 +31,9 @@ export function noteDrop(sprite, chance) {
  * whatever its chance, so it is always marked for the twinkle (which `lootEffects.js` switches).
  * @param {object|null} sprite
  * @param {number} chance the percent this entry drops a cycle, Lucky counted
+ * @param {number|null} [instanceId] the Token whose table it came off: the mat says "Rare!" over it
  */
-export function noteRareFind(sprite, chance) {
+export function noteRareFind(sprite, chance, instanceId = null) {
     if (!sprite?.id) return;
-    EventBus.publish(BOARD_EVENTS.RARE_DROP, { spriteId: sprite.id, itemId: sprite.refId, chance: Number(chance) || 0 });
+    EventBus.publish(BOARD_EVENTS.RARE_DROP, { spriteId: sprite.id, itemId: sprite.refId, chance: Number(chance) || 0, find: true, instanceId });
 }

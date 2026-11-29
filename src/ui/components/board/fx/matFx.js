@@ -520,6 +520,11 @@ export function watchMatFx() {
             const n = Number(p.amount);
             if (n > 0) floatNumber(p.instanceId, `+${n}`, 'gain', { delay: from ? SPARK_MS : 0 });
         }, UI_LISTENER),
+        // A drop off a Token's rare table: "Rare!" in gold over it.
+        EventBus.subscribe(BOARD_EVENTS.RARE_DROP, (p) => {
+            if (!p?.find || !p.instanceId || !isDrawn('matFx') || isDrawingPaused()) return;
+            floatNumber(p.instanceId, i18n('effectBadges.float.rareFind'), 'rare');
+        }, UI_LISTENER),
         EventBus.subscribe(ENGINE_EVENTS.COMBAT_HERO_ATE, (p) => {
             if (p?.heroId && Number(p.healed) > 0 && isDrawn('matFx') && !isDrawingPaused()) heroFlash(p.heroId, 'green');
         }, UI_LISTENER),

@@ -72,7 +72,7 @@ const LootSystem = {
             const line = lines.find(e => e?.itemId === drop.itemId);
             RareDrops.noteDrop(SpriteLayer.addSprite('item', drop.itemId, drop.quantity, instanceId), line?.chance ?? 100);
         }
-        if (rareDrop) RareDrops.noteRareFind(SpriteLayer.addSprite('item', rareDrop.itemId, rareDrop.quantity, instanceId), find.chance);
+        if (rareDrop) RareDrops.noteRareFind(SpriteLayer.addSprite('item', rareDrop.itemId, rareDrop.quantity, instanceId), find.chance, instanceId);
         const bonus = OutputRules.dropBonusGrants(instanceId, doubled ? 2 : 1);
         // Its coins last, a pile of their own: Double Loot and Yield are the items' rules, Coin
         // Find the coins'.

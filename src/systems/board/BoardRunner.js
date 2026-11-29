@@ -363,7 +363,7 @@ function landOutputs(made, { doubled, giant }) {
     if (!failed && !building) {
         const block = io.steal ? io.steal.table.block : def;
         const find = sure?.entry ? RareTables.sureFind(id, block, config.skill) : RareTables.rollRareTable(id, block, config.skill);
-        if (find) landLine(find.entry, (sprite) => RareDrops.noteRareFind(sprite, find.chance));
+        if (find) landLine(find.entry, (sprite) => RareDrops.noteRareFind(sprite, find.chance, id));
     }
     // BONUS_DROP, skipped entirely on a failed cycle: nothing happened, so nothing drops. Double Loot
     // and Giant Harvest multiply it as they do the Token's own drops.

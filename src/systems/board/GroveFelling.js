@@ -71,7 +71,7 @@ function payOneCycle(workedId, felled, def, io, heroId, skill) {
         OutputRules.landItemLine(workedId, skill, output, times, (sprite) => RareDrops.noteDrop(sprite, chance), felled.id);
     }
     const find = RareTables.rollRareTable(workedId, def, skill);
-    if (find) OutputRules.landItemLine(workedId, skill, find.entry, times, (sprite) => RareDrops.noteRareFind(sprite, find.chance), felled.id);
+    if (find) OutputRules.landItemLine(workedId, skill, find.entry, times, (sprite) => RareDrops.noteRareFind(sprite, find.chance, workedId), felled.id);
 
     const baseXp = io?.xp ?? def?.config?.xp ?? 0;
     const xp = SkillSystem.applyXpBonus(baseXp || 0, TileModifiers.resolveAxis(workedId, EFFECT_TYPES.XP_BONUS, baseXp || 0, skill));

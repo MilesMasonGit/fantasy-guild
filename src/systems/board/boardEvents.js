@@ -249,7 +249,9 @@ export const BOARD_EVENTS = {
 
     /**
      * Loot just dropped from a line rolled at a low chance (`RareDrops.RARE_DROP_CHANCE`). Payload:
-     * `{ spriteId, itemId, chance }`. For the eye only: the mat makes the item twinkle.
+     * `{ spriteId, itemId, chance }`, and `find: true, instanceId` too when it came off a rare drop
+     * table (the Token's own). For the eye only: the mat makes the item twinkle, and says "Rare!"
+     * over the Token for a find.
      */
     RARE_DROP: 'board:rare_drop',
 

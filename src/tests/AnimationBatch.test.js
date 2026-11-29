@@ -327,6 +327,19 @@ describe('effects standing on the mat', () => {
         expect(host.children).toHaveLength(0);
     });
 
+    it('a drop off a rare drop table says a gold "Rare!" over its Token, once; a low-chance common line does not', () => {
+        const t = placeAt('fixture_producer', 400, 500);
+        RareDrops.noteDrop({ id: 'c1', refId: 'i' }, 5);
+        RareDrops.noteRareFind({ id: 'c2', refId: 'i' }, 2);
+        expect(host.children).toHaveLength(0);
+        RareDrops.noteRareFind({ id: 'r1', refId: 'i' }, 2, t.id);
+        const floats = host.querySelectorAll('[data-fx-number="rare"]');
+        expect(floats).toHaveLength(1);
+        expect(floats[0].textContent).toBe('Rare!');
+        expect(floats[0].className).toContain('gi-fx-number-rare');
+        expect(rec.calls).toHaveLength(1);
+    });
+
     it('a beaten enemy that leaves blinks, drops and dissolves where it stood (effect 15)', () => {
         const goblin = placeAt('fixture_enemy', 500, 500);
         goblin.usesRemaining = 0;

@@ -964,7 +964,8 @@
         "float": {
             "giantHarvest": "Giant!",
             "echo": "Echo!",
-            "fortune": "Fortune!"
+            "fortune": "Fortune!",
+            "rareFind": "Rare!"
         },
         "source": {
             "star": "Hall star {star} {rank}",

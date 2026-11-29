@@ -634,6 +634,8 @@
 }
 .gi-fx-number-damage { color: #ff5a5a; }
 .gi-fx-number-gain { color: #6ee7b7; }
+/* A rare find's "Rare!" (`matFx`, off a rare drop table): the palette's gold. */
+.gi-fx-number-rare { color: var(--color-ui-gold); }
 /* A Giant Harvest's "Giant!" (`matFx.giantHarvestCelebration`): gold, a step larger. */
 .gi-fx-number-giant { color: var(--color-ui-gold); font-size: var(--font-size-base); }
 
