@@ -162,11 +162,11 @@ export function problemText(problem, instanceId, lane = undefined) {
                 : 'Guarded: beat the guard to rob it again';
         }
         case ALERT.CHOOSE_NODE:
-            return 'Choose a node to study';
+            return 'Choose a kind to study';
         case ALERT.NODE_MASTERED: {
-            const node = instance ? Laboratories.targetOf(instance) : null;
-            const name = node ? Mastery.kindName(Mastery.kindOf(node)) : null;
-            return name ? `${name} is fully mastered: choose another node` : 'Fully mastered: choose another node';
+            const kind = instance ? Laboratories.pickedKindOf(instance) : null;
+            const name = kind ? Mastery.kindName(kind) : null;
+            return name ? `${name} is fully mastered: choose another kind` : 'Fully mastered: choose another kind';
         }
         case ALERT.BUILD_SITE: {
             // The build's own sentence: Needs stone., Needs a Leyline nearby.

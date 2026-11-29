@@ -174,7 +174,7 @@ describe('a hero\'s loadout slot shows a mark of its kind', () => {
             expect(slotIconOf(category)).toBe(SLOT_ICONS[category]);
         }
         expect(new Set(Object.values(SLOT_ICONS)).size).toBe(Object.keys(SLOT_ICONS).length);
-        expect(slotIconOf('boots')).toBe(SLOT_ICON_UNKNOWN);
+        expect(slotIconOf('belt')).toBe(SLOT_ICON_UNKNOWN);
     });
 
     it('a filled slot shows its kind; an empty one shows none', () => {

@@ -24,7 +24,7 @@
         "restoreAmount": { "type": "number", "minimum": 0, "description": "HP a food heals (src/systems/hero/ConsumptionSystem.js). Only food heals; drinks and consumables ignore it." },
         "equipSlot": {
           "type": "string",
-          "enum": ["", "hand", "hat", "chest", "trinket", "food", "drink", "consumable"],
+          "enum": ["", "hand", "hat", "chest", "gloves", "boots", "cape", "trinket", "food", "drink", "consumable"],
           "description": "EQUIPMENT_CATEGORY_DEFS ids (src/config/registries/equipmentCategories.js); empty means it cannot be equipped. Read by EquipmentValidator.js and EquipmentManager.js."
         },
         "value": { "type": ["number", "null"], "description": "Gold value, derived by Recalculate (cms/src/engine/sim/writeBack.js), never typed. Null means not yet derived. Read by the ledger only." },

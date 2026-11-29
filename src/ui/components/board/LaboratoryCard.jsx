@@ -4,10 +4,10 @@ import { Tooltip } from '../base/Tooltip.jsx';
 import { TokenSprite, TOKEN_SURFACE } from '../base/TokenSprite.jsx';
 
 /**
- * A Laboratory's card (`laboratoryCard.js` says what): the node it studies with Change node, its
- * kind's mastery, and the list of nodes in reach the card flips to, as a station's card flips to
- * its recipes; and the mastery section a node's own card shows. The same shape as the Hideout's
- * card (`HideoutCard.jsx`).
+ * A Laboratory's card (`laboratoryCard.js` says what): the kind it studies with Change kind, its
+ * mastery, and the list of kinds in reach the card flips to, as a station's card flips to its
+ * recipes; and the mastery section a node's own card shows. Nearly the Hideout's card
+ * (`HideoutCard.jsx`).
  */
 
 const GOLD = 'var(--color-ui-gold)';
@@ -22,7 +22,7 @@ const Heading = ({ children }) => (
     <span className="ui-text-small font-bold gi-caps tracking-wider text-gi-muted">{children}</span>
 );
 
-/** One node: its art, its kind's name and the gathering level a study of it asks in Science. */
+/** One kind: its art, its name and the level a study of it asks in Science. */
 const NodeName = ({ node, skillName }) => (
     <span className="flex items-center gap-2 min-w-0">
         <span className="w-8 h-8 shrink-0 flex items-center justify-center bg-black border border-white/10">
@@ -68,7 +68,7 @@ export const MasterySection = ({ mastery, title = 'Mastery' }) => {
     );
 };
 
-/** The study: the node it studies, the hero's level against it, Change node. */
+/** The study: the kind it studies, the hero's level against it, Change kind. */
 export const StudySection = ({ block, onChangeNode }) => (
     <Section data-card-block="study">
         <Heading>Studies</Heading>
@@ -76,11 +76,13 @@ export const StudySection = ({ block, onChangeNode }) => (
             ? <span data-card-study-node={block.node.typeId}><NodeName node={block.node} skillName={block.skillName} /></span>
             : (
                 <span data-card-study-none className="ui-text-body" style={{ color: GOLD }}>
-                    {block.lost ? 'Its node is out of reach' : 'No node chosen'}
+                    {block.lost ? 'It cannot study its kind' : 'No kind chosen'}
                 </span>
             )}
         {block.away && (
-            <span data-card-study-away className="ui-text-small text-gi-muted">Its node is resting or growing back: the study waits for it</span>
+            <span data-card-study-away className="ui-text-small text-gi-muted">
+                {block.node?.inReach ? `No ${block.node.name} in reach is ready: the study waits for one` : `No ${block.node?.name || 'Token of its kind'} in reach: the study waits for one`}
+            </span>
         )}
         {block.hero && block.hero.level < block.hero.needs && (
             <span data-card-study-short className="ui-text-small" style={{ color: GOLD }}>
@@ -104,15 +106,15 @@ export const StudySection = ({ block, onChangeNode }) => (
 const REFUSAL_TEXT = Object.freeze({ level: 'Needs a higher Laboratory', mastered: 'Mastered' });
 
 /**
- * The nodes in reach a Laboratory can study, nearest first: one click picks one. A node above the
- * Laboratory's level or of a kind fully mastered is shown, greyed, and cannot be picked.
+ * The kinds in reach a Laboratory can study, nearest first: one click picks one. A kind above the
+ * Laboratory's level or fully mastered is shown, greyed, and cannot be picked.
  */
 export const NodeList = ({ block, onChoose, onBack }) => {
     useEscapeLayer(!!onBack, () => onBack?.());
     return (
         <div data-node-list className="flex flex-col gap-1.5">
             <div className="flex items-center gap-1.5">
-                <span className="flex-1 ui-text-body font-bold text-white">Nodes in reach</span>
+                <span className="flex-1 ui-text-body font-bold text-white">Kinds in reach</span>
                 {onBack && (
                     <button
                         type="button"
@@ -127,7 +129,7 @@ export const NodeList = ({ block, onChoose, onBack }) => {
             <div className="bg-black/65 py-1 flex flex-col">
                 {!block.options.length && (
                     <div data-node-empty className="px-2 py-3 ui-text-body text-gi-muted">
-                        No node in reach to study. Set the Laboratory near a vein, a tree, a bush, a Field or a Fishing Spot.
+                        Nothing in reach to study. Set the Laboratory near a vein, a tree, a bush, a Field, a Fishing Spot or an enemy.
                     </div>
                 )}
                 {block.options.map(o => {

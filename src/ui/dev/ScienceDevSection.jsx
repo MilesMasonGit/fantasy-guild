@@ -25,11 +25,11 @@ export function ScienceDevSection() {
                     const r = setUpScienceScene();
                     setKinds(masteryKindsOnMat());
                     setStatus(r.ok
-                        ? 'A QA Laboratory with a QA Scientist on it and a QA University beside it, two QA Oaks in reach and one far off. Click the Laboratory\'s gear and pick an Oak'
+                        ? 'A QA Laboratory with a QA Scientist on it and a QA University beside it, two QA Oaks and a Wolf in reach, one QA Oak far off. Click the Laboratory\'s gear and pick QA Oak Tree or Wolf'
                         : r.error);
                 }}
             >
-                Laboratory scene: study an Oak
+                Laboratory scene: study an Oak or a Wolf
             </button>
             <div className="flex items-center gap-1 flex-wrap" data-qa-mastery>
                 <select

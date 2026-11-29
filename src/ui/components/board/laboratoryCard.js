@@ -1,4 +1,4 @@
-// a Laboratory's card and a node's mastery: the node it studies, the kind's level, the nodes in reach to pick
+// a Laboratory's card and a kind's mastery: the kind it studies, the kind's level, the kinds in reach to pick
 
 import { getTokenType, tokenName } from '../../../config/registries/tokenRegistry.js';
 import { getSkill } from '../../../config/registries/skillRegistry.js';
@@ -12,8 +12,9 @@ import { perkTitle, perkLines } from '../dock/heroPerks.js';
 
 /**
  * What a Laboratory's card says (`tokenCard.js` calls it for the `study` block), and the mastery a
- * node's card, a Laboratory's and the Encyclopedia show of a kind, as plain data. The same shape as
- * the Hideout's card (`hideoutCard.js`): the Token it picks, Change, and the list in reach.
+ * node's or enemy's card, a Laboratory's and the Encyclopedia show of a kind, as plain data. Nearly
+ * the Hideout's card (`hideoutCard.js`): what it picks, Change, and the list in reach, but a
+ * Laboratory picks a kind, not one Token.
  * Every engine read goes through `src`, so a test can pin it without a mat.
  */
 
@@ -26,6 +27,7 @@ export function liveStudySources() {
         heroName: (id) => (GameState.state?.heroes || []).find(h => h?.id === id)?.name || null,
         heroLevel: (heroId, skill) => Number(SkillSystem.getSkillLevel(heroId, skill)) || 0,
         targetOf: Laboratories.targetOf,
+        pickedKindOf: Laboratories.pickedKindOf,
         candidatesOf: Laboratories.candidatesOf,
         studyOf: Laboratories.studyOf,
         maxLevelOf: Laboratories.maxLevelOf,
@@ -67,24 +69,28 @@ export function masteryViewOf(kind, src = liveStudySources()) {
     };
 }
 
-/** One node as the Laboratory names it: its art, its kind's name, gathering level and mastery level. */
-function nodeRow(node, src, { level, refusal = null } = {}) {
-    const kind = src.kindOf(node);
-    const view = masteryViewOf(kind, src);
+/**
+ * One kind as the Laboratory names it: its art, its name, its level (a node's gathering level, an
+ * enemy's), its mastery level and how many of it stand in reach. `id` is the kind.
+ */
+function kindRow(candidate, src) {
+    const view = masteryViewOf(candidate.kind, src);
     return {
-        id: node.id,
-        typeId: node.typeId,
-        kind,
-        name: view?.name || src.tokenName(node.typeId),
-        level,
+        id: candidate.kind,
+        typeId: candidate.typeId,
+        kind: candidate.kind,
+        name: view?.name || src.tokenName(candidate.typeId),
+        level: candidate.level,
         masteryLevel: view?.level ?? 1,
-        refusal
+        inReach: candidate.tokens.length,
+        refusal: candidate.refusal
     };
 }
 
 /**
  * The `study` block for a Laboratory on the mat (`instance`) or in a catalogue (`instance` null: no
- * node, no hero; its reach alone).
+ * kind, no hero; its reach alone). `node` is the chosen kind's row (with `inReach` 0 while none of it
+ * stands in reach), `away` that the study waits for a Token of it.
  */
 export function studyBlockOf(instance, def, src = liveStudySources()) {
     const skill = def?.config?.skill || 'science';
@@ -92,29 +98,31 @@ export function studyBlockOf(instance, def, src = liveStudySources()) {
     const maxLevel = instance ? src.maxLevelOf(instance) : (def?.laboratory?.maxLevel ?? null);
     if (!instance) return { node: null, lost: false, away: false, mastery: null, hero: null, skillName, maxLevel, options: [], change: null };
 
-    const node = src.targetOf(instance);
-    const study = node ? src.studyOf(instance) : null;
-    const options = src.candidatesOf(instance).map(c => nodeRow(c.node, src, { level: c.level, refusal: c.refusal }));
-    const chosen = node ? options.find(o => o.id === node.id) || nodeRow(node, src, {}) : null;
+    const kind = src.pickedKindOf(instance);
+    const study = kind ? src.studyOf(instance) : null;
+    const options = src.candidatesOf(instance).map(c => kindRow(c, src));
+    const chosen = kind
+        ? options.find(o => o.id === kind) || kindRow({ kind, typeId: kind, level: Mastery.levelOf(kind), refusal: null, tokens: [] }, src)
+        : null;
     const heroId = src.workerOf(instance.id) || null;
     return {
         node: chosen,
-        // A node was picked but is not one it may study now (gone, out of reach, above its level).
-        lost: !node && typeof instance.studies === 'string',
+        // A kind was picked but is not one it may study (above its level, no longer a kind with mastery).
+        lost: !kind && typeof instance.studyKind === 'string',
         away: study?.reason === 'node_away',
-        mastery: node ? masteryViewOf(chosen.kind, src) : null,
+        mastery: kind ? masteryViewOf(kind, src) : null,
         hero: heroId && chosen
             ? { name: src.heroName(heroId) || 'This hero', level: src.heroLevel(heroId, skill), needs: chosen.level }
             : null,
         skillName,
         maxLevel,
         options,
-        change: { label: node ? 'Change node' : 'Choose a node', chosen: !!node }
+        change: { label: kind ? 'Change kind' : 'Choose a kind', chosen: !!kind }
     };
 }
 
 /**
- * The mastery a node's card shows of its kind, or null for a Token of no kind with mastery, and for
+ * The mastery a node's or enemy's card shows of its kind, or null for a Token of no kind with mastery, and for
  * every Token while the ladder has no step: nothing could be gained of it yet.
  */
 export function nodeMasteryOf(instance, def, src = liveStudySources()) {

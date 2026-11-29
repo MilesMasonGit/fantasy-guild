@@ -43,6 +43,11 @@ export function masteryCurve() {
     return current.curve;
 }
 
+/** The mastery XP one study gives its kind: the curve's `xpPerStudy`. */
+export function masteryXpPerStudy() {
+    return current.curve.xpPerStudy;
+}
+
 /** Moves whenever the ladder is replaced, so a reader may keep what it worked out from it. */
 export function masteryLadderVersion() {
     return version;

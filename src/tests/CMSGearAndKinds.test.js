@@ -206,6 +206,26 @@ describe('⭐ the item editor: a weapon has one style, damage and speed', () => 
         expect(store().items[id].skillRequired).toBeUndefined();
     });
 
+    it('gloves, boots and a cape are armour: the category list offers them, and each asks a level and lends defence', () => {
+        const id = store().addItem({ name: 'Cape Fixture' });
+        const { container, rerender } = itemEditor(id);
+        const offered = [...container.querySelector('select').options].map(o => o.value);
+        for (const slot of ['gloves', 'boots', 'cape']) {
+            expect(offered, slot).toContain(slot);
+            fireEvent.change(container.querySelector('select'), { target: { value: slot } });
+            rerender(React.createElement(ItemEditor));
+            expect(store().items[id]).toMatchObject({ equipSlot: slot, type: 'armor' });
+            expect(field(container, 'gear-level-style'), slot).not.toBeNull();
+            expect(field(container, 'gear-defence'), slot).not.toBeNull();
+            expect(field(container, 'weapon-damage'), slot).toBeNull();
+        }
+        fireEvent.change(field(container, 'gear-level-style'), { target: { value: 'magic' } });
+        fireEvent.change(field(container, 'gear-level'), { target: { value: '20' } });
+        const written = expectStableRoundTrip()['items.json'][id];
+        expect(written).toMatchObject({ type: 'armor', equipSlot: 'cape', skillRequired: 'magic', levelRequired: 20 });
+        expect(gearLevelRequirement(written)).toEqual({ skill: 'magic', level: 20 });
+    });
+
     it('making it a tool, or moving it out of the hands, clears the weapon fields and its level', () => {
         const id = store().addItem({ name: 'Sword Fixture', equipSlot: 'hand', styles: ['melee'], damage: 2, speed: 'slow', tier: 1, levelRequired: 15 });
         const { container } = itemEditor(id);

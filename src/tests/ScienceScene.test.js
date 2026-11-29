@@ -41,19 +41,21 @@ afterEach(() => { GameLoop.stop(); resetMatTuning(); });
 afterAll(() => resetMasteryLadder());
 
 describe('the Laboratory scene', () => {
-    it('lays out the Laboratory, its scientist, the University and the QA Oaks, nothing chosen; a pick studies and every Oak climbs', () => {
+    it('lays out the Laboratory, its scientist, the University, the QA Oaks and a Wolf, nothing chosen; a pick studies and every Oak climbs', () => {
         GameState.initNew();
         InventoryManager.init();
         TileModifiers.clearAll();
         const r = setUpScienceScene();
         expect(r.ok).toBe(true);
         const lab = BoardState.getTokenById(r.labId);
-        expect(Laboratories.targetOf(lab)).toBeNull();
-        expect(Laboratories.nodesInReach(lab).map(n => n.id).sort()).toEqual([...r.oakIds].sort());
+        expect(Laboratories.pickedKindOf(lab)).toBeNull();
+        // The QA Oaks are one kind; the Wolf beside them another.
+        expect(r.wolfId).toBeTruthy();
+        expect(Laboratories.kindsInReach(lab).sort()).toEqual([QA_OAK, 'token_wolf'].sort());
         const scientist = GameState.state.heroes.find(h => h.name === 'QA Scientist');
         expect(BoardState.flagOf(scientist.id)?.pinnedTo).toBe(lab.id);
 
-        expect(Laboratories.setTarget(lab, r.oakIds[0])).toBe(true);
+        expect(Laboratories.setStudyKind(lab, QA_OAK)).toBe(true);
         // Four seconds a study, a quarter off with the University: two studies in about seven seconds.
         step(8000);
         expect(Mastery.masteryLevelOf(QA_OAK)).toBeGreaterThanOrEqual(3);

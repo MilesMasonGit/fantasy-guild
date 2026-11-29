@@ -52,9 +52,9 @@ export function tokenDetailOf(id, def) {
         campChosen: Hideouts.isHideout(def) && !!Hideouts.targetOf(instance),
         // A Field picks a crop with the same gear, sown for its seed.
         isField: Fields.isField(def),
-        // A Laboratory picks the node it studies with the same gear.
+        // A Laboratory picks the kind it studies with the same gear.
         isLaboratory: Laboratories.isLaboratory(def),
-        nodeChosen: Laboratories.isLaboratory(def) && !!Laboratories.targetOf(instance),
+        nodeChosen: Laboratories.isLaboratory(def) && !!Laboratories.pickedKindOf(instance),
         isSpawner,
         // The family's live count against its cap, `{ count, cap }`.
         spawnerCounts: isSpawner ? SpawnerSystem.spawnerCounts(id) : null,
