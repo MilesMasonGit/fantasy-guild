@@ -17,3 +17,6 @@ and a seed, in node, importing the game's own noise, seeded generator and river
 maker. How it works, how to rerun it, and the round's pictures:
 [`round1_notes.md`](round1_notes.md). Round 2 (the owner's picks on all fifteen
 biomes) is `round2.mjs` and its neighbours: [`round2_notes.md`](round2_notes.md).
+Round 3 draws those maps with the game's own ground painters (a harness page on
+the game's Vite config): [`round3_notes.md`](round3_notes.md). The settled
+recipe for brief 990: [`recipe_for_990.md`](recipe_for_990.md).

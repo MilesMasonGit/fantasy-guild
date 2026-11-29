@@ -1108,7 +1108,7 @@ const DISK = (() => {
  * Huttenlocher's transform, a column pass then a row pass, + - x / only. Off the lattice is never a source.
  */
 const FAR2 = 1e20;
-function squaredDistance(isSource) {
+export function squaredDistance(isSource) {
     const d = new Float64Array(NS);
     for (let p = 0; p < NS; p++) d[p] = isSource(p) ? 0 : FAR2;
     const n = Math.max(NX, NY);
