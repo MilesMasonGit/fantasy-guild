@@ -25,6 +25,7 @@ import { registerSkillPerks } from '../config/registries/perkRegistry.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import { bandsOfShop, shopPriceAtCopy, shopBandFindings, priceRisesWithCopies } from '../config/shopBands.js';
 import { clearMat } from './fixtures/mat.js';
+import { cardTipLines } from '../ui/components/drawer/ShopPanel.jsx';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
     notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
@@ -307,5 +308,17 @@ describe('Build Discount', () => {
         const coins = getCoins();
         expect(Shop.refund(fourth.id)).toMatchObject({ success: true, coins: 50 });
         expect(getCoins()).toBe(coins + 50);
+    });
+});
+
+describe('the card', () => {
+    it('says on hover which copy here its price is for, only when the price rises by copy', () => {
+        plenty();
+        for (let i = 0; i < 3; i++) buy('sb_foundation', i);
+        const banded = Shop.catalogue().find(e => e.typeId === 'sb_foundation');
+        expect(cardTipLines(banded)).toEqual([expect.stringContaining('Number 4 in this place')]);
+        const flat = Shop.catalogue().find(e => e.typeId === 'sb_flat');
+        expect(flat.rises).toBe(false);
+        expect(cardTipLines(flat, ['Hut'])).toEqual(['Builds: Hut']);
     });
 });
