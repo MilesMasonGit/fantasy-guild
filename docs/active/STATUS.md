@@ -9,6 +9,8 @@ build green) · bench-queued · eye-check · merged.*
 
 ## Director, batch 17: the feature review's first builds (owner, 2026-11-28 evening: game features first; clean the merged old worktrees)
 
+*Sun 29 Nov, evening, later. **The eye-check tab `features-1129` has 27 checks and its build is current**: `_builds/2026-11-29-features/Tabletop Guild.exe` from `eye/features-1128` at eye1129-07 (3c37434f): gate green, 11,307 tests, cycles 0, **same work**; still never started by the director (the owner's mechanics-week build has been open throughout). Seven pieces wait on it: 920 M3, 950 F3, 970 P1, P4, P7, P2 (the hover moment, look B), T-767. Owed in a bench window on this branch: the drag bench (P1), `bench:draw --compare` and `bench:crisp` (P2: the waiting gear now animates at rest on every unset station; the lift must land on whole pixels). 970 P3 (the most-likely-drop in the frame) can be built on this branch next.*
+
 *Sun 29 Nov, evening: **the biomes and terrain planning docs are on main** (7fa5a6fe: `concept_biomes_and_terrain.md` approved, tickets T-807 to T-814, briefs 980 and 990 as queue rows 107 and 108; next free ticket T-815). **The hover moment is joined on `eye/features-1128`** (tag eye1129-07), gate, work check and the test build running; checks 25 to 27 are on the tab. **Building: 980 G1** (round 1 of the ground prototype: sample playmats for five biomes, six seeds, two or three edge styles; research only, PNG pages for the owner's pick) on `research/ground-prototype` (`gp1`). 990 (terrain shares in the game) waits for the prototype rounds.*
 
 *Sun 29 Nov, late afternoon: **the picked biome looks are merged** (gate green 887 files, 11,213 tests, same work; T-787 closed) and **their pack is in `cms/incoming/2026-11-29-biome-map-looks.json`** (one world edit: four `biomes.<biome>.map` fields; pack check OK, gate PASS, world generation identical over 100 seeds in a sandbox). **Owner to-do: accept it in the CMS and Sync on main**; then id-diff and the full suite as usual (that Sync also drops the retired fields from every item and Token). The biomes planning session reported the owner had answered it "Look A for all four"; asked which to build, the owner had no preference, so the director's picks stand (cherry grove B, Yellowstone C) and the planning session is told to record that in its concept doc. **The planning session's docs wait on branch `claude/planning-biomes-a6f4d8`**: `concept_biomes_and_terrain.md` (approved, briefed), tickets T-807 to T-814, briefs 980 (ground prototype screenshot rounds) and 990 (terrain shares), rows 107 and 108: bring them onto main before filing any new ticket (next free T-815). **The hover moment is built** on `feat/hover-moment` (`hv1`, a688a67a; builder's suite 894 files green; vertical badges as the owner asked): joining the eye-check branch next.*
@@ -789,6 +791,8 @@ None open. (Ruled 2026-10-19: Token outlines red for problems, gold for attentio
 T-186; the badges' soft shadows are settled inside T-013.)
 
 ## Bench queue (one at a time, weekdays 13:00–17:00 and 01:00–07:00, or when the owner says the PC is quiet)
+
+**Mon 30 Nov, 01:00 (director), also: `npm run bench:draw -- --compare` and `npm run bench:crisp` on `eye/features-1128`** for the hover moment (970 P2).
 
 **Mon 30 Nov, 01:00 (director): the drag bench on `eye/features-1128`** (970 P1 changed the mat Token press, the grab payload and the drag ghost): `npm run bench:drag` as bench/README says, against a main control if a kind reads below 100 %. The engine work check ran with the join's gate.
 
