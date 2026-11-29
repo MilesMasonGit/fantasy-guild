@@ -10,6 +10,7 @@ import { COMBAT_SKILL_IDS } from '../../../config/registries/skillRegistry.js';
 import { getSkill } from '../../../config/registries/skillRegistry.js';
 import { UNARMED_DAMAGE, ATTACK_SPEED_MS, DEFAULT_ATTACK_SPEED, attackSpeedMs } from '../../../config/FormulaRegistry.js';
 import { breakChanceOf } from '../../../config/registries/itemBreak.js';
+import { baitSavingOf, lureOf } from '../../../config/registries/fishRules.js';
 import { lengthText, chanceFigure } from '../../../utils/Formatters.js';
 import { levelNeeds } from '../../../systems/core/levelNeed.js';
 import { SkillIconText } from '../base/SkillIconText.jsx';
@@ -107,6 +108,18 @@ function breakLine(item, tool) {
     return t(tool ? 'itemTip.breaksWork' : 'itemTip.breaksFight', { n });
 }
 
+/** "Saves 1 Bait each catch" (a fishing tool, `fishRules.baitSavingOf`); null when it saves none. */
+function baitSavingLine(item, tool) {
+    const n = tool ? baitSavingOf(item) : 0;
+    return n > 0 ? t('itemTip.baitSaving', { n }) : null;
+}
+
+/** "10% chance to break each catch it picks" (a lure, `fishRules.lureOf`); null when it never breaks. */
+function lureBreakLine(item) {
+    const chance = lureOf(item)?.breakChance || 0;
+    return chance > 0 ? t('itemTip.lureBreaks', { n: chanceFigure(chance).toLocaleString('en-US') }) : null;
+}
+
 /**
  * "Needs [icon] Melee 15": every level the item asks of its wearer, the engine's own list, as the
  * level writer's `{ text, icons }`; null for none.
@@ -180,7 +193,8 @@ export function itemTipFacts(item) {
         // Said before a drop is refused for it (`EquipmentValidator.canHeroEquip`).
         needs: levelNeedsOf(item),
         // A tool breaks at the end of a work cycle, a weapon at a kill (`Breakage.js`).
-        breaks: breakLine(item, tool),
+        breaks: breakLine(item, tool) || lureBreakLine(item),
+        baitSaving: baitSavingLine(item, tool),
         stats: weaponStats(item, style, hands),
         // What an arrow adds to a bow's shot: the damage and its type.
         arrow: arrow ? t('itemTip.arrow', { damage: arrow.damage, type: t(`fight.types.${arrow.damageType}`) }) : null,
@@ -237,6 +251,7 @@ export const ItemToolLines = ({ facts }) => (
     <>
         {facts.tool && <div data-item-tip-tool className="text-white">{facts.tool}</div>}
         {facts.works && <div data-item-tip-works className="text-white">{facts.works}</div>}
+        {facts.baitSaving && <div data-item-tip-bait-saving className="text-white">{facts.baitSaving}</div>}
         {facts.needs && <div data-item-tip-needs className="text-white"><SkillIconText text={facts.needs.text} icons={facts.needs.icons} /></div>}
         {facts.breaks && <div data-item-tip-breaks className="text-white">{facts.breaks}</div>}
     </>

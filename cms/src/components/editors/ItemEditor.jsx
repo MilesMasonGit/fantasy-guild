@@ -5,7 +5,7 @@ import {
   EQUIP_CATEGORIES, TOOL_KINDS, HAND_CATEGORY, tierValue, SKILLS, COMBAT_SKILL_IDS, weaponStyleOf, authoredWeaponStyles, ATTACK_SPEED_MS, DEFAULT_ATTACK_SPEED, weaponMoteOf,
   expandBearer, statementsOf, doseKindsOf, isDrinkLike, ONE_DRINK_WHY, DOSE_WHY, noDoseWhy, isSpentCategory,
   DAMAGE_TYPES, DAMAGE_GROUPS, DEFAULT_DAMAGE_TYPE_BY_STYLE, DEFAULT_ARROW_DAMAGE_TYPE, damageTypeLabel, isConsumableCategory,
-  isWornGear, BREAK_CHANCE_MAX, catchItemIds, coinWorthOf,
+  isWornGear, BREAK_CHANCE_MAX, catchItemIds, coinWorthOf, isCatchKind,
 } from '../../utils/constants';
 import { Header, Section, Field, Empty, DerivedMark } from '../shared/EditorLayout';
 import SpritePickerModal from './SpritePickerModal';
@@ -563,7 +563,10 @@ export default function ItemEditor() {
                 className="w-full"
               />
               <p className="text-[10px] text-gray-600 mt-1.5 leading-relaxed">
-                Works every Token that needs this tier or lower (a Token's Needs tool). The player never sees the number.
+                {isCatchKind(item.tool?.kind)
+                  ? 'At water the tier never gates. A hero holding two of this kind fishes with the higher tier, and only that one lends its Effects (its Speed), only at the water.'
+                  : 'Works every Token that needs this tier or lower (a Token\'s Needs tool). A hero holding two of this kind works with the higher tier, and only that one lends its Effects (its Speed), only to that work.'}
+                {' '}The player never sees the number.
               </p>
             </Field>
           )}
