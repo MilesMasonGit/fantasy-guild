@@ -126,6 +126,11 @@ export function sureCritWaits(fight, hero) {
     return !!notesFor(hero, fight)?.sureCrit;
 }
 
+/** Whether the hero has held on at 1 health already this fight. Draws nothing. */
+export function lastStandSpent(fight, hero) {
+    return !!notesFor(hero, fight)?.lastStand;
+}
+
 /** The hero's waiting sure crit has landed: it is spent, and said before the hit's own event. */
 export function spendSureCrit(fight, hero) {
     unnote(hero, fight, 'sureCrit');

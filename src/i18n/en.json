@@ -585,7 +585,13 @@
             "on": "On {name}",
             "none": "None",
             "fightsLeft": "fights left",
+            "attacksLeft": "attacks left",
             "noElixirs": "No elixirs",
+            "trick": {
+                "ready": "Ready",
+                "spent": "Spent",
+                "waiting": "No dodge yet"
+            },
             "log": "Log",
             "won": "Won",
             "lost": "Lost",
@@ -622,6 +628,17 @@
             "elixir": {
                 "one": "{item}: {count} fight left",
                 "other": "{item}: {count} fights left"
+            },
+            "poison": {
+                "one": "{item}: {count} attack left, each attack counts, hit or miss",
+                "other": "{item}: {count} attacks left, each attack counts, hit or miss"
+            },
+            "trick": {
+                "once": "Ready: not used yet this fight",
+                "spent": "Spent this fight: ready again next fight",
+                "every": "Ready: it can act on every chance in a fight",
+                "dodge": "Waits for a dodge: then the next hit that lands is a sure crit",
+                "sureCrit": "Ready: the next hit that lands is a sure crit"
             },
             "stacksUpTo": {
                 "one": "Stacks up to {count}",
