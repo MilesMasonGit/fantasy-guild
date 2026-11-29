@@ -98,10 +98,35 @@ function registerScene() {
     });
 }
 
-function place(typeId, near) {
-    const at = MatPlacement.findSpot(typeId, near, { reach: 200 });
+function placeAt(typeId, at) {
     const instance = at ? BoardState.createTokenInstance(typeId, tokenStartingUses(typeId)) : null;
     return instance && Placement.placeTokenAt(instance, at)?.success ? instance : null;
+}
+
+function place(typeId, near) {
+    return placeAt(typeId, MatPlacement.findSpot(typeId, near, { reach: 200 }));
+}
+
+/**
+ * A Hideout in `camp`'s reach: the free spot nearest `near`, or, on a crowded mat where that is out
+ * of reach, the first free spot round the camp from `near`'s side.
+ */
+function placeInReach(typeId, camp, near) {
+    const reach = reachRadius();
+    const inReach = (p) => !!p && Math.hypot(p.x - camp.x, p.y - camp.y) <= reach - 1;
+    let at = MatPlacement.findSpot(typeId, near, { reach: 200 });
+    if (!inReach(at)) {
+        at = null;
+        const from = Math.atan2(near.y - camp.y, near.x - camp.x);
+        for (let d = 150; !at && d < reach; d += 30) {
+            for (let k = 0; k < 24 && !at; k++) {
+                const a = from + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 12);
+                const p = { x: Math.round(camp.x + Math.cos(a) * d), y: Math.round(camp.y + Math.sin(a) * d) };
+                if (MatPlacement.isLegal(typeId, p)) at = p;
+            }
+        }
+    }
+    return placeAt(typeId, at);
 }
 
 function addHero(name, skills) {
@@ -129,8 +154,8 @@ export function setUpCrimeScene() {
     const pasture = place(PASTURE, centre);
     if (!pasture) return { ok: false, error: 'No room on the mat for the QA Pasture' };
     const side = Math.round(reachRadius() * 0.7);
-    const loud = place(HIDEOUT, { x: pasture.x - side, y: pasture.y });
-    const quiet = place(QUIET, { x: pasture.x + side, y: pasture.y });
+    const loud = placeInReach(HIDEOUT, pasture, { x: pasture.x - side, y: pasture.y });
+    const quiet = placeInReach(QUIET, pasture, { x: pasture.x + side, y: pasture.y });
     if (!loud || !quiet) return { ok: false, error: 'No room on the mat for the QA Hideouts' };
     for (let i = 0; i < 3; i++) SpawnerSystem.attemptSpawn(pasture, getTokenType(PASTURE));
     TileModifiers.rebuildAll();
