@@ -1,0 +1,85 @@
+{
+ "W": 1920,
+ "H": 1080,
+ "shots": [
+  "l_foundation_today_rest",
+  "l_foundation_today_hover",
+  "l_foundation_A_hover",
+  "l_foundation_B_hover",
+  "l_foundation_C_hover",
+  "l_foundation_A_rest",
+  "l_foundation_B_rest",
+  "l_foundation_C_rest",
+  "l_vein_today_rest",
+  "l_vein_today_hover",
+  "l_vein_A_hover",
+  "l_vein_B_hover",
+  "l_vein_C_hover",
+  "l_vein_A_rise1",
+  "l_vein_B_rise1",
+  "l_vein_B_rise2",
+  "l_vein_B_rise3",
+  "l_vein_C_rise1",
+  "l_vein_C_rise2",
+  "l_furnace_today_rest",
+  "l_furnace_today_hover",
+  "l_furnace_A_hover",
+  "l_furnace_B_hover",
+  "l_furnace_C_hover",
+  "l_furnace_A_rest",
+  "l_furnace_B_rest",
+  "l_furnace_C_rest",
+  "l_bush_today_rest",
+  "l_bush_today_hover",
+  "l_bush_A_hover",
+  "l_bush_B_hover",
+  "l_bush_C_hover"
+ ],
+ "scene": {
+  "vein": "tok_1795945649600_820um",
+  "oak": "tok_1795945649600_1qn60",
+  "foundationMove": true,
+  "foundation": "tok_1795945654106_8fxll",
+  "bush": "tok_1795945649600_m56uw",
+  "furnace": "tok_1795945654109_568di",
+  "heroId": "hero_ckPoebq6",
+  "order": {
+   "success": true,
+   "pinnedTo": "tok_1795945649600_m56uw"
+  }
+ },
+ "work": {
+  "worker": "hero_ckPoebq6"
+ },
+ "setup": {
+  "fit": 0.9078014184397163,
+  "zTop": 32671432,
+  "hb": 33562652
+ },
+ "bubbleFrom": "tok_1795945654109_568di",
+ "bubble": true,
+ "foundation": {
+  "name": "Wood Foundation",
+  "skillSrc": "/assets/skills/s_industry.png",
+  "dropSrc": null,
+  "main": null
+ },
+ "vein": {
+  "name": "Copper Ore Vein",
+  "skillSrc": "/assets/skills/s_mining.png",
+  "dropSrc": "/assets/items/ore/i_ore_copper.png",
+  "main": "item_copper_ore"
+ },
+ "furnace": {
+  "name": "Blacksmith",
+  "skillSrc": "/assets/skills/s_smithing.png",
+  "dropSrc": null,
+  "main": null
+ },
+ "bush": {
+  "name": "Redberry Bush",
+  "skillSrc": "/assets/skills/s_farming.png",
+  "dropSrc": "/assets/items/food/i_redberry.png",
+  "main": "item_redberry"
+ }
+}
