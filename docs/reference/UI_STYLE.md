@@ -39,7 +39,20 @@ clunky labels like "LVL 03" where "3/99" says it better.
   every band. Each starts from its nav bubble's colour: Bank gold, Shop green, Atlas and world
   blue, Settings red, Hall purple; the Hero drawer teal, fight windows rust, the away summary
   indigo. One shared piece: `PixelFrame`'s `backdrop` (colours in `panelBackdrop.js`).
-  Tooltips, the Token card, the top bar, bubbles and buttons have none.
+  Tooltips, the top bar, bubbles and buttons have none.
+- **The Token card wears its skill's scene instead** (owner, 2026-11-29; brief 970 P6, amending
+  the line above, which listed the Token card among those with no backdrop): one 256 px picture
+  per skill, drawn at a whole multiple behind the whole card, its name band included (the band
+  is a see-through dark strip over it; the words keep their hard outline), a window of it
+  between the band and the see-through panel. An enemy's and an enemy camp's card take their
+  combat style's scene. A Token may name its own picture in the CMS (Card art). Until the owner
+  draws a skill's scene a stand-in from the existing pictures stands in (`CARD_SCENES` in
+  `tokenCard.js`); a drawing saved as `assets/backgrounds/skills/b_<skill>.png` replaces it.
+- **The Token card's middle** (owner, 2026-11-29): the stat line first (never in the name
+  band; no Charges cell, a count of charges reads among the Events), then the choice (recipe,
+  crop, build, call, camp or kind: one face, a heading, the choice's output drawn large as its
+  picture, apart from the Loot below), then the rest, the mastery dial last. Demolish is an icon
+  in the name band. An enemy's card shows no combat stat block: the fight window has it.
 - **Pixel frames: nine-slice pictures** (owner, 2026-10-09; research in
   `docs/active/research/pixel_borders.md`, demo approach B). A tiny 7×7
   picture (3 px corners, 1 px edge, 1 px centre, 1 px = 1 art pixel) drawn

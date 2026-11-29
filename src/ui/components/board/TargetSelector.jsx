@@ -48,7 +48,7 @@ export const TargetName = ({ target, art = true }) => (
 export const ChoiceFace = ({ mark, block, heading, picture, pick, noneText, noneAttr, changeLabel, onChange, children, ...rest }) => (
     <Section data-card-block={block} data-choice-face={mark} {...rest}>
         <Heading>{heading}</Heading>
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="flex items-start gap-2 min-w-0">
             {picture && (
                 <span data-choice-picture className="shrink-0 flex items-center justify-center bg-black/60 border border-white/10" style={{ width: CHOICE_PICTURE_PX + 8, height: CHOICE_PICTURE_PX + 8 }}>
                     {picture}
