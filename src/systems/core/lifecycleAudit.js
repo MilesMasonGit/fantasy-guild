@@ -9,6 +9,7 @@ import { getPaletteEntry } from '../../config/registries/modifierPalette.js';
 import { stationSkillOf, stationKindOf, getProvidedTagsWithTiers, statementsOf, KEYWORD } from '../effects/statements.js';
 import { neverWearsReason, NEVER_WEARS_WHY } from './wearRule.js';
 import { isStandsOnWord, groundsMeet, needsText } from '../atlas/TerrainMap.js';
+import { shopBandFindings } from '../../config/shopBands.js';
 
 /**
  * The one checker for the nine Token Lifecycle blocks (`spawner`, `grows`,
@@ -305,6 +306,16 @@ export function auditLifecycleBlocks({ tokens: tokenInput, items: itemInput, rec
                 checkItemRef(err, `shop.price[${i}].itemId`, 'shop price names', entry?.itemId);
                 checkPositive(err, `shop.price[${i}].quantity`, `shop price quantity of ${show(entry?.itemId ?? '?')}`, entry?.quantity);
             });
+            for (const finding of shopBandFindings(def.shop)) err(`shop.${finding.path}`, `${finding.message}.`);
+            if (Array.isArray(def.shop.bands)) {
+                def.shop.bands.forEach((band, b) => {
+                    if (!Array.isArray(band?.price)) return;
+                    band.price.forEach((entry, i) => {
+                        checkItemRef(err, `shop.bands[${b}].price[${i}].itemId`, `price band ${b + 1} names`, entry?.itemId);
+                        checkPositive(err, `shop.bands[${b}].price[${i}].quantity`, `price band ${b + 1} quantity of ${show(entry?.itemId ?? '?')}`, entry?.quantity);
+                    });
+                });
+            }
             if (def.shop.skills !== undefined) {
                 if (!Array.isArray(def.shop.skills)) {
                     err('shop.skills', 'shop skill icons must be a list of skills.');

@@ -18,7 +18,8 @@ import * as Landmarks from './Landmarks.js';
 import * as BuildPrices from './BuildPrices.js';
 import { InventoryManager } from '../inventory/InventoryManager.js';
 import { getCoins, addCoins, spendCoins } from '../inventory/Coins.js';
-import { shopCoinsOf, COIN_ITEM_ID } from '../../config/registries/coinCosts.js';
+import { COIN_ITEM_ID } from '../../config/registries/coinCosts.js';
+import { bandsOfShop, shopPriceAtCopy, priceRisesWithCopies } from '../../config/shopBands.js';
 import { logger } from '../../utils/Logger.js';
 import { matW, matH } from '../../config/matGeometry.js';
 import { ENGINE_EVENTS } from '../core/engineEvents.js';
@@ -26,7 +27,9 @@ import { BOARD_EVENTS } from './boardEvents.js';
 
 /**
  * Sells every Token type that carries a `shop` block: `shop: { price: [{ itemId, quantity }],
- * section?: '<skill id>' | 'general', group?: '<label>', skills?: ['<skill id>'], order?: n }`.
+ * coins?, coinStep?, bands?, section?: '<skill id>' | 'general', group?: '<label>', skills?: ['<skill id>'], order?: n }`.
+ * The price is by copy: `price`, `coins` and `coinStep` are the first band, `bands` the later ones
+ * (`config/shopBands.js`), and the copy asked is the next one in the current place ({@link copiesHere}).
  * The Shop itself no longer reads `section`; the Token Summary still sorts by it ({@link sectionName}).
  * `skills` are the skill icons the Shop shows on the Token, authored rather than worked out from
  * its recipes (several buildings have no skill of their own); `order` is its place in the list,
@@ -66,27 +69,55 @@ export function shopOrderOf(typeId) {
     return Number.isFinite(order) ? order : Infinity;
 }
 
-/** A Token's price as authored, merged per item: `[{ itemId, quantity }]`. */
-export function listPriceOf(typeId) {
-    return totalPrice(shopBlockOf(typeId)?.price || []);
+/**
+ * How many copies of `typeId` stand in the current place: Tokens of that type on the mat, and
+ * buildings raised on one (`builtOn`, kept by `Foundations.buildInPlace`), whatever their origin.
+ * The active board is the current place's, so a new place starts at none.
+ */
+export function copiesHere(typeId) {
+    if (!typeId) return 0;
+    let n = 0;
+    for (const t of BoardState.tokens()) if (t.typeId === typeId || t.builtOn === typeId) n++;
+    return n;
 }
 
-/** The coins a Token's price asks beside its items as authored (0: none). */
+/** The copy number the next purchase of `typeId` here would be (1 for the first). */
+export function nextCopyOf(typeId) {
+    return copiesHere(typeId) + 1;
+}
+
+/** A Token's price as authored for copy `copy` (the first band's by default): `{ items, coins }`, items merged per item. */
+function listAt(typeId, copy = 1) {
+    const at = shopPriceAtCopy(shopBlockOf(typeId), copy);
+    return at ? { items: totalPrice(at.items), coins: at.coins } : { items: [], coins: 0 };
+}
+
+/** A Token's first band's items as authored, merged per item: `[{ itemId, quantity }]`. */
+export function listPriceOf(typeId) {
+    return listAt(typeId).items;
+}
+
+/** The coins a Token's first band asks beside its items as authored (0: none). */
 export function listCoinsOf(typeId) {
-    return shopBlockOf(typeId) ? shopCoinsOf(getTokenType(typeId)) : 0;
+    return listAt(typeId).coins;
+}
+
+/** A Token's bands as authored (`shopBands.bandsOfShop`), empty when it is not sold. */
+export function bandsOf(typeId) {
+    return bandsOfShop(shopBlockOf(typeId));
 }
 
 /**
- * A Token's price now, merged per item: `[{ itemId, quantity }]`. A Foundation's comes down by the
- * guild's Build Discount (Master Builder, `BuildPrices.shopLines`).
+ * A Token's price now, for the next copy here, merged per item: `[{ itemId, quantity }]`. A
+ * Foundation's comes down by the guild's Build Discount (Master Builder, `BuildPrices.shopLines`).
  */
 export function priceOf(typeId) {
-    return BuildPrices.shopLines(getTokenType(typeId), listPriceOf(typeId));
+    return BuildPrices.shopLines(getTokenType(typeId), listAt(typeId, nextCopyOf(typeId)).items);
 }
 
-/** The coins a Token's price asks beside its items now (0: none), a Foundation's with the Build Discount off. */
+/** The coins the next copy's price asks beside its items now (0: none), a Foundation's with the Build Discount off. */
 export function coinPriceOf(typeId) {
-    return BuildPrices.shopCoins(getTokenType(typeId), listCoinsOf(typeId));
+    return BuildPrices.shopCoins(getTokenType(typeId), listAt(typeId, nextCopyOf(typeId)).coins);
 }
 
 /** The heading a section is shown under: the skill's name, or "General". */
@@ -239,8 +270,8 @@ export function canRefund(instanceId) {
 
 /**
  * Take an unbuilt Foundation off the mat and give back what it was bought for, its coins too ({@link canRefund}
- * says which): the price it paid as kept on it (a Build Discount then counted), or for one bought
- * before that was kept, its price as authored. A build in progress is simply stopped: a cycle takes
+ * says which): the price it paid as kept on it (its copy's band, a Build Discount then counted), or
+ * for one bought before that was kept, its first band as authored. A build in progress is simply stopped: a cycle takes
  * its inputs only when it completes, so nothing of the build was ever paid. The Token leaves the
  * mat by the one removal path (`Placement.removePlacedToken`), so a hero working it lets go as when
  * any Token leaves.
@@ -303,8 +334,10 @@ export function buildsOf(typeId) {
  * The catalogue for the panel: every sold Token, one list in `shop.order`, then name, unordered
  * Tokens last. Each entry carries its `skills` (icons) and `order`.
  *
+ * `copy` is the copy the next purchase would be here and `rises` whether its price changes by copy.
+ *
  * Tokens whose `shop.group` is the same label are one entry: `{ group, name: <label>, options,
- * typeId, price, affordability, skills, order }`, where `options` lists the members lowest
+ * typeId, price, copy, rises, affordability, skills, order }`, where `options` lists the members lowest
  * Foundation tier first, then cheapest first; the top-level `typeId`, `price`, `affordability` and
  * `skills` are the first option's and `order` is the lowest of them. Every option is selectable;
  * each is gated only by its own price.
@@ -318,6 +351,8 @@ export function catalogue() {
         typeId,
         name: tokenName(typeId) || typeId,
         price: priceLines(typeId),
+        copy: nextCopyOf(typeId),
+        rises: priceRisesWithCopies(shopBlockOf(typeId)),
         affordability: canBuy(typeId),
         skills: shopSkillsOf(typeId),
         order: shopOrderOf(typeId)
@@ -344,6 +379,8 @@ export function catalogue() {
         const [first] = entry.options;
         entry.typeId = first.typeId;
         entry.price = first.price;
+        entry.copy = first.copy;
+        entry.rises = first.rises;
         entry.affordability = first.affordability;
         entry.skills = first.skills;
         entry.order = Math.min(...entry.options.map(o => o.order));
