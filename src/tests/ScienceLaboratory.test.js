@@ -336,6 +336,8 @@ describe('a Laboratory picks one kind in its reach', () => {
 
     it('with no kind chosen it waits for the player with a red mark, and no hero takes it', () => {
         const { lab: theLab, heroId } = build({ chosen: false });
+        // Two kinds in reach: one alone would be picked for the player.
+        fixtures.placeAt(PLAIN_VEIN, NEAR_AT.x, NEAR_AT.y);
         step(1000);
         expect(WorkCheck.fixableReason(theLab.id, theLab, heroId).reason).toBe(ALERT.CHOOSE_NODE);
         expect(BoardState.workerOf(theLab.id)).toBeNull();

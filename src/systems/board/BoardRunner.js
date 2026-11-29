@@ -46,6 +46,7 @@ import * as Shrines from './Shrines.js';
 import * as Studies from './Studies.js';
 import * as SupportLinks from './supportLinks.js';
 import * as Thefts from './Thefts.js';
+import * as AutoPicks from './AutoPicks.js';
 import * as CoinDrops from './CoinDrops.js';
 import * as LoadoutMoments from './LoadoutMoments.js';
 import * as HeroEffects from '../hero/HeroEffects.js';
@@ -986,6 +987,10 @@ export function tick(delta) {
     // Fishing spots arrive on the water by themselves: after the timed changes, before Flags, so
     // a Fishing Hut's hero sees a new spot this tick. Nothing on a mat with no water.
     FishingSpots.tick(delta);
+
+    // A Hideout or Laboratory with one option in reach and no pick yet takes it: after every Token
+    // that came this tick has come, before Flags, so a hero claims it this same tick.
+    AutoPicks.tick();
 
     // Flags keep, change or find their work: after the timed changes above, so a hero sees any new
     // Token this tick, and before any Token ticks, so `workerOf` below is already settled.

@@ -42,7 +42,7 @@ import { isHideout } from '../../../systems/board/Hideouts.js';
 import { theftBlockOf } from './hideoutCard.js';
 import { isLaboratory } from '../../../systems/board/Laboratories.js';
 import { problemOf, problemText } from './problemMark.js';
-import { studyBlockOf, nodeMasteryOf } from './laboratoryCard.js';
+import { studyBlockOf, nodeMasteryOf, campMasteryOf } from './laboratoryCard.js';
 import {
     liveTimerSources, demolitionLine, leaveLine, spawnLine, growthLine, fieldTimerLine, respawnLine, produceLine, litLine
 } from './tokenTimers.js';
@@ -183,6 +183,7 @@ export function liveCardSources() {
         theft: (instance, def) => theftBlockOf(instance, def),
         study: (instance, def) => studyBlockOf(instance, def),
         mastery: (instance, def) => nodeMasteryOf(instance, def),
+        campMastery: (def) => campMasteryOf(def),
         workConfig: StationRecipe.workConfigOf,
         takesSecond: StationRecipe.takesSecondRecipe,
         secondOpen: SecondRecipe.isOpenNow,
@@ -639,6 +640,8 @@ export function tokenCardModel(typeId, instanceId = null, src = liveCardSources(
     // A node's kind's mastery dial: its level, progress and the next buff.
     const mastery = src.mastery?.(instance, def);
     if (mastery) blocks.push({ id: CARD_BLOCK.MASTERY, ...mastery });
+    // An enemy camp's card: the mastery of the enemies it sends.
+    for (const kindMastery of src.campMastery?.(def) || []) blocks.push({ id: CARD_BLOCK.MASTERY, ...kindMastery });
 
     const lifecycle = cardLifecycle(instance, def, src);
     if (lifecycle.length) blocks.push({ id: CARD_BLOCK.LIFECYCLE, lines: lifecycle });

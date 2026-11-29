@@ -28,7 +28,8 @@ import { xpForLevel } from '../../utils/XPCurve.js';
  * - QA Pasture: a Cow Pasture of QA Cows (three at most), whose steal table is Wheat (80 %), Milk
  *   (50 %), 6 coins every theft and a rare Wheat Seed (5 %), the camp's Crime level 5;
  * - QA Hideout and QA Quiet Hideout (Quiet 20) in the pasture's reach, a theft every 4 s;
- * - QA Thief (Crime 3, Melee 20) ordered onto the QA Hideout, which has no camp chosen yet; QA
+ * - QA Thief (Crime 3, Melee 20) ordered onto the QA Hideout, which picks the pasture by itself on
+ *   the next tick (its only camp in reach), as the Quiet one does; QA
  *   Fighter (Melee 40) at the Guild Hall, to beat a guard or be a second thief; QA Weak Thief
  *   (Crime 1, Melee 1) at the Guild Hall, who loses to a guard; and QA Summoned Thief (Crime 3), a
  *   Summoned worker idle by the QA Circle, who never fights. At Crime 3 against 5 a thief is caught

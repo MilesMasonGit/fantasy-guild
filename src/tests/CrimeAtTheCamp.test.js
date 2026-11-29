@@ -273,6 +273,8 @@ describe('the thief walks to the camp and steals there', () => {
         freshBoard();
         const hide = fixtures.placeAt(SAFE, HIDEOUT_AT.x, HIDEOUT_AT.y);
         const goblins = fixtures.placeAt(CAMP, CAMP_AT.x, CAMP_AT.y);
+        // Two camps in reach: one alone would be picked for the player.
+        fixtures.placeAt(CAMP, HIDEOUT_AT.x, HIDEOUT_AT.y + 160);
         const heroId = thief();
         expect(fixtures.orderAt(heroId, HIDEOUT_AT).success).toBe(true);
         step(3000);

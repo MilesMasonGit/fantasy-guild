@@ -1,0 +1,271 @@
+{
+ "shots": [
+  "hideout_auto_face",
+  "hideout_auto_list",
+  "hideout_kept_list",
+  "hideout_several_list",
+  "lab_several_list",
+  "lab_auto_face",
+  "lab_auto_list",
+  "camp_dial"
+ ],
+ "science": {
+  "ok": true,
+  "labId": "tok_1795989980138_2i4x8",
+  "oakIds": [
+   "tok_1795989980139_vkmxz",
+   "tok_1795989980140_ci0v2"
+  ],
+  "farOakId": "tok_1795989980140_oyeqw",
+  "wolfId": "tok_1795989980140_fc03n"
+ },
+ "crime": {
+  "ok": true
+ },
+ "before": [
+  {
+   "typeId": "qa_science_lab",
+   "stealFrom": null,
+   "studyKind": null
+  },
+  {
+   "typeId": "qa_crime_hideout",
+   "stealFrom": "tok_1795989980178_l99if",
+   "studyKind": null
+  },
+  {
+   "typeId": "qa_crime_quiet_hideout",
+   "stealFrom": "tok_1795989980178_l99if",
+   "studyKind": null
+  }
+ ],
+ "after": [
+  {
+   "id": "tok_1795989980138_2i4x8",
+   "typeId": "qa_science_lab",
+   "stealFrom": null,
+   "studyKind": null
+  },
+  {
+   "id": "tok_1795989980178_xfaoe",
+   "typeId": "qa_crime_hideout",
+   "stealFrom": "tok_1795989980178_l99if",
+   "studyKind": null
+  },
+  {
+   "id": "tok_1795989980179_z1dko",
+   "typeId": "qa_crime_quiet_hideout",
+   "stealFrom": "tok_1795989980178_l99if",
+   "studyKind": null
+  }
+ ],
+ "hideoutGearAtRest": null,
+ "labGearAtRest": "unset",
+ "hideout_auto_face": {
+  "found": true,
+  "view": "card",
+  "box": {
+   "x": 884,
+   "y": 45,
+   "width": 320,
+   "height": 549
+  },
+  "chosen": "QA PastureCrime 5",
+  "none": null,
+  "change": "Change camp",
+  "rows": [],
+  "dials": []
+ },
+ "hideout_auto_list": {
+  "found": true,
+  "view": "recipes",
+  "box": {
+   "x": 884,
+   "y": 408,
+   "width": 320,
+   "height": 145.5
+  },
+  "chosen": null,
+  "none": null,
+  "change": null,
+  "rows": [
+   {
+    "id": "tok_1795989980178_l99if",
+    "text": "QA PastureCrime 5",
+    "picked": true
+   }
+  ],
+  "dials": []
+ },
+ "second": {
+  "pasture2": "tok_1795989983033_zzce4",
+  "inReachOfFirst": [
+   "tok_1795989980178_l99if",
+   "tok_1795989983033_zzce4"
+  ],
+  "firstStill": true,
+  "between": "tok_1795989983203_a8oxm",
+  "betweenCamps": [
+   "tok_1795989983204_7cgzq",
+   "tok_1795989983204_c3fbx"
+  ],
+  "betweenPick": null
+ },
+ "hideout_kept_list": {
+  "found": true,
+  "view": "recipes",
+  "box": {
+   "x": 856,
+   "y": 363,
+   "width": 375.75,
+   "height": 191
+  },
+  "chosen": null,
+  "none": null,
+  "change": null,
+  "rows": [
+   {
+    "id": "tok_1795989980178_l99if",
+    "text": "QA PastureCrime 5Guarded",
+    "picked": true
+   },
+   {
+    "id": "tok_1795989983033_zzce4",
+    "text": "QA PastureCrime 5",
+    "picked": false
+   }
+  ],
+  "dials": []
+ },
+ "hideout_several_list": {
+  "found": true,
+  "view": "recipes",
+  "box": {
+   "x": 367,
+   "y": 177,
+   "width": 320,
+   "height": 191
+  },
+  "chosen": null,
+  "none": null,
+  "change": null,
+  "rows": [
+   {
+    "id": "tok_1795989983204_7cgzq",
+    "text": "QA PastureCrime 5",
+    "picked": false
+   },
+   {
+    "id": "tok_1795989983204_c3fbx",
+    "text": "QA PastureCrime 5",
+    "picked": false
+   }
+  ],
+  "dials": []
+ },
+ "lab_several_list": {
+  "found": true,
+  "view": "recipes",
+  "box": {
+   "x": 215,
+   "y": 451,
+   "width": 320,
+   "height": 191
+  },
+  "chosen": null,
+  "none": null,
+  "change": null,
+  "rows": [
+   {
+    "id": "qa_science_oak",
+    "text": "QA Oak TreeScience 1Mastery 1",
+    "picked": false
+   },
+   {
+    "id": "token_wolf",
+    "text": "WolfScience 4Mastery 1",
+    "picked": false
+   }
+  ],
+  "dials": []
+ },
+ "wolfMoved": {
+  "wolf": true,
+  "moved": true,
+  "kinds": [
+   "qa_science_oak"
+  ],
+  "kind": "qa_science_oak"
+ },
+ "lab_auto_face": {
+  "found": true,
+  "view": "card",
+  "box": {
+   "x": 215,
+   "y": 202,
+   "width": 320,
+   "height": 440
+  },
+  "chosen": "QA Oak TreeScience 1",
+  "none": null,
+  "change": "Change kind",
+  "rows": [],
+  "dials": [
+   {
+    "kind": "qa_science_oak",
+    "level": "1",
+    "text": "Mastery1QA Oak Tree mastery0/1 XPNext, level 5: QA Skill XP"
+   }
+  ]
+ },
+ "lab_auto_list": {
+  "found": true,
+  "view": "recipes",
+  "box": {
+   "x": 215,
+   "y": 456,
+   "width": 320,
+   "height": 145.5
+  },
+  "chosen": null,
+  "none": null,
+  "change": null,
+  "rows": [
+   {
+    "id": "qa_science_oak",
+    "text": "QA Oak TreeScience 1Mastery 1",
+    "picked": true
+   }
+  ],
+  "dials": []
+ },
+ "camp": {
+  "id": "tok_1795989976783_5p8e3",
+  "typeId": "token_goblin_camp",
+  "enemies": [
+   "token_goblin"
+  ]
+ },
+ "camp_dial": {
+  "found": true,
+  "view": "card",
+  "box": {
+   "x": 579,
+   "y": 530,
+   "width": 320,
+   "height": 266.984375
+  },
+  "chosen": null,
+  "none": null,
+  "change": null,
+  "rows": [],
+  "dials": [
+   {
+    "kind": "token_goblin",
+    "level": "1",
+    "text": "Mastery1Goblin mastery0/1 XPNext, level 5: QA Skill XP"
+   }
+  ]
+ },
+ "errors": []
+}
