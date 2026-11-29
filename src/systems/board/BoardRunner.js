@@ -884,6 +884,13 @@ function tickFirstLane(instance, def, config, heroId, delta, publishProgress) {
         return;
     }
 
+    // A theft is done at its camp: while the player carries the camp, the Hideout is paused with
+    // it, as a carried Token is (its thief stands by, its leftover kept).
+    if (io?.steal && Hand.isInHand(io.steal.campId)) {
+        if (carryIn.has(id)) carryOut.set(id, carryIn.get(id));
+        return;
+    }
+
     setAlert(instance,null);
 
     // Refilled at the very end of this tick, it rested all of it: its cycle begins next tick and

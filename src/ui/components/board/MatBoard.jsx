@@ -230,6 +230,8 @@ export const MatBoard = React.memo(function MatBoard({
                     heroId,
                     state: status.state,
                     tokenId: worked?.id || null,
+                    // The Token they stand beside to work it: a Hideout's thief, the camp robbed.
+                    siteId: worked ? BoardState.workSiteOf(heroId) : null,
                     // No point while moving: the figure follows its steps by itself
                     // (`MatHero`), so a step redraws nothing here. It comes back when they
                     // stop.
@@ -421,15 +423,17 @@ export const MatBoard = React.memo(function MatBoard({
     }, [ringRest.tokenId, tokens]);
 
     /**
-     * A work bar for each hero at work, not in a fight, its Token not in the hand; and every shrine
+     * A work bar for each hero at work, not in a fight, its Token not in the hand, under the Token
+     * they stand beside (a Hideout's thief: the camp); and every shrine
      * not in the hand, worked or not, whose bar is its lit time (`ShrineBar` hides it while out).
      */
     const bars = useMemo(() => {
         const byId = new Map(tokens.map(t => [t.id, t]));
         const out = [];
         for (const h of heroes) {
-            if (!h.tokenId || h.combat || h.tokenId === carriedId) continue;
-            const t = byId.get(h.tokenId);
+            const at = h.siteId ?? h.tokenId;
+            if (!h.tokenId || h.combat || h.tokenId === carriedId || at === carriedId) continue;
+            const t = byId.get(at);
             if (!t || t.x == null) continue;
             out.push({ tokenId: h.tokenId, heroId: h.heroId, typeId: t.typeId, x: t.x, y: t.y });
         }
@@ -462,9 +466,14 @@ export const MatBoard = React.memo(function MatBoard({
     const platedKey = barsDrawn ? bars.map(p => p.tokenId).sort().join('|') : '';
     const plated = useMemo(() => new Set(platedKey ? platedKey.split('|') : []), [platedKey]);
 
+    // A camp a thief robs counts as worked too: it stands over the job's area, as a worked Token does.
     const workedBy = useMemo(() => {
         const out = new Map();
-        for (const h of heroes) if (h.tokenId) out.set(h.tokenId, h.heroId);
+        for (const h of heroes) {
+            if (!h.tokenId) continue;
+            out.set(h.tokenId, h.heroId);
+            if (h.siteId && !out.has(h.siteId)) out.set(h.siteId, h.heroId);
+        }
         return out;
     }, [heroes]);
 

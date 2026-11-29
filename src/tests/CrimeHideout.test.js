@@ -378,15 +378,16 @@ describe('a Hideout picks one camp in its reach', () => {
 });
 
 describe('each cycle its hero steals, and the enemy stays', () => {
-    it('a theft lands the steal table\'s lines and its rare find at the Hideout, and teaches the table\'s Crime XP', () => {
-        const { hide, goblins } = build({ typeId: NEVER_CAUGHT });
+    it('a theft lands the steal table\'s lines and its rare find round the camp robbed, and teaches the table\'s Crime XP', () => {
+        const { goblins } = build({ typeId: NEVER_CAUGHT });
         const before = tethered(goblins).map(t => t.id).sort();
         const xp0 = GameState.state.heroes[0].skills.crime.xp;
         step(THEFT_MS + 100);
         expect(lootOf(INGOT)).toBe(2);
         expect(lootOf(NAILS)).toBe(1);
         expect(lootOf(COIN_PURSE)).toBe(1);
-        for (const id of [INGOT, NAILS, COIN_PURSE]) expect(allFrom(id, hide)).toBe(true);
+        // The thief steals at the camp, so the goods drop there.
+        for (const id of [INGOT, NAILS, COIN_PURSE]) expect(allFrom(id, goblins)).toBe(true);
         // A Token line is no line: nothing grew beside the Hideout.
         expect(BoardState.tokens().some(t => t.typeId === TREE)).toBe(false);
         // The enemies stand where they stood, none beaten, none added.
@@ -555,9 +556,8 @@ describe('a caught thief goes for the guard, then back to stealing (owner 2026-1
 
     it('under Valiant the beaten thief flees, losing nothing, and does not come back either', () => {
         const { goblins, heroId } = build({ typeId: ALWAYS_CAUGHT, campType: BRUTE_CAMP, melee: 1 });
-        // Below the Hideout, in reach of the guard that comes for the thief: a camp's spawns stand
-        // edges touching it, so the guard is a Token's width out from the camp.
-        const shrine = fixtures.placeAt(VALIANT_SHRINE, HIDEOUT_AT.x, HIDEOUT_AT.y + 200);
+        // Below the camp, in reach of the guard a catch sets on top of it.
+        const shrine = fixtures.placeAt(VALIANT_SHRINE, CAMP_AT.x, CAMP_AT.y + 200);
         shrine.shrine = { litMs: 600_000 };
         TileModifiers.rebuildAll();
         const defeats = [];

@@ -771,3 +771,16 @@ export function displayPointOf(heroId) {
     const flag = flagOf(heroId);
     return flag ? { x: flag.x, y: flag.y } : null;
 }
+
+/**
+ * The instance id of the Token `heroId` stands beside while they work, or null when they work
+ * nothing: their work Token's, or where its work is done when that is elsewhere (a Hideout's thief at
+ * the camp it robs: the claim's `siteId`, written by `Flags`). Where their job's area, work bar and
+ * loot are drawn.
+ */
+export function workSiteOf(heroId) {
+    const work = workTokenOf(heroId);
+    if (!work) return null;
+    const site = claimOfHero(heroId)?.siteId;
+    return site && getTokenById(site) ? site : work;
+}

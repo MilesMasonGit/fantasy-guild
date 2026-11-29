@@ -1,11 +1,10 @@
 // a Hideout's finished cycle: the thief's caught roll, the guard a catch sets, and the word of it
 
-import { PLACEMENT } from '../../config/registries/placementRegistry.js';
-import { logger } from '../../utils/Logger.js';
+import { getTokenType, tokenStartingUses } from '../../config/registries/tokenRegistry.js';
 import { EventBus } from '../core/EventBus.js';
 import { BOARD_EVENTS } from './boardEvents.js';
 import * as BoardState from './BoardState.js';
-import * as EffectActions from './EffectActions.js';
+import * as TileModifiers from './TileModifiers.js';
 import * as Hideouts from './Hideouts.js';
 
 /**
@@ -13,8 +12,8 @@ import * as Hideouts from './Hideouts.js';
  * for a Hideout's cycle only.
  *
  * ⚠️ The bench's work check pins the `Math.random` stream: a Hideout's cycle draws once for the
- * caught roll (after Failure, before its drops), and a catch draws whatever the guard's landing
- * takes. No other cycle reaches here, so content without a Hideout draws nothing new.
+ * caught roll (after Failure, before its drops), and a catch's guard draws nothing. No other cycle
+ * reaches here, so content without a Hideout draws nothing new.
  */
 
 /**
@@ -29,25 +28,31 @@ export function rollCaught(hideoutId, heroId, theft, random = Math.random) {
 }
 
 /**
- * Put a guard on `camp`: one of `enemyTypeId`, landed at the free spot nearest the camp (pushing if
- * it must), whatever the camp's cap and the mat's Token cap say. It stands still (no tether, so no
- * camp counts it) and carries `guardOf`, the camp's id, saved. Null when nowhere on the mat holds it.
+ * Put a guard on top of `camp`: one of `enemyTypeId`, standing on the camp's own point, whatever the
+ * camp's cap and the mat's Token cap say. The thief robbing the camp stands beside it, so they stand
+ * beside the guard too and fight it where they are. It stands still (no tether, so no camp counts it)
+ * and carries `guardOf`, the camp's id, saved; it hops up out of the camp as a spawn does. Null with
+ * no camp or no such Token type.
+ *
+ * ⚠️ The one Token that stands on another: nothing searches for room or pushes, so the guard always
+ * lands and nothing round the camp moves. Every robbable camp and its enemy are one size, so the guard
+ * takes no room the camp did not. Pushes and placement leave an overlap they did not make alone
+ * (`MatPlacement`), the hover and the drop take the guard, drawn in front (`Flags.tokenAtPoint`), and a
+ * crowded fight steps it off to open space as any (`FightRoom`).
  */
-export function setGuard(camp, enemyTypeId, random = Math.random) {
-    if (!camp || !enemyTypeId) return null;
-    const landed = EffectActions.spawn(
-        { payload: { typeId: enemyTypeId, placement: PLACEMENT.NEAREST_FREE } },
-        { self: camp.id },
-        random,
-        { fields: { guardOf: camp.id } }
+export function setGuard(camp, enemyTypeId) {
+    if (!camp || !Number.isFinite(camp.x) || !Number.isFinite(camp.y) || !getTokenType(enemyTypeId)) return null;
+    const guard = BoardState.createTokenInstance(
+        enemyTypeId, tokenStartingUses(enemyTypeId), null, BoardState.ORIGIN.SPAWNED
     );
-    if (!landed) {
-        logger.warn('Thefts', `No room on the mat for a guard on ${camp.typeId}`);
-        return null;
-    }
-    const guard = BoardState.getTokenById(landed.instanceId);
+    guard.guardOf = camp.id;
+    BoardState.addToken(guard, camp.x, camp.y);
     // Tethered to nothing, said outright, so no camp ever adopts it (`EnemyMotion.attachUntethered`).
-    if (guard) BoardState.setTether(guard, null);
+    BoardState.setTether(guard, null);
+    EventBus.publish(BOARD_EVENTS.TILE_CHANGED, { instanceId: guard.id, typeId: enemyTypeId });
+    // No name: the catch is said once, over the camp (`THEFT`), not as a spawn too.
+    EventBus.publish(BOARD_EVENTS.TOKEN_SPAWNED, { spawnerId: camp.id, instanceId: guard.id, typeId: enemyTypeId });
+    TileModifiers.rebuildAround([{ x: camp.x, y: camp.y }]);
     return guard;
 }
 

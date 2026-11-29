@@ -26,6 +26,7 @@ import { KEYWORD, statementsWith } from '../effects/statements.js';
 import * as LiveEffects from '../effects/LiveEffects.js';
 import * as Ammo from '../combat/Ammo.js';
 import { isSummoned } from '../hero/summoned.js';
+import * as Hideouts from './Hideouts.js';
 
 /**
  * Orders: the player drags a hero onto a Token and they work only it ({@link orderToken}), onto
@@ -73,10 +74,14 @@ import { isSummoned } from '../hero/summoned.js';
  * published only when a claim actually changes (and once per order, furl or lapsed pin). A stable
  * board publishes none (`Flags.test.js` runs 100 ticks).
  *
+ * A claim also names where its hero stands to work it (`siteId`, {@link siteIdOf}): the Token
+ * itself, but for a Hideout robbing a camp, the camp. Read afresh on every pass, so the hero goes
+ * where the work now is.
+ *
  * A hero fights only an enemy the player sent them at (or one their enemy camp or War Camp hands
  * them): no enemy attacks first, and nothing pulls a hero off their job, but for one thing of their
- * own: a thief caught at a Hideout goes for the guard the catch set, then back to the Hideout
- * ({@link goForGuard}, {@link returnFromGuard}).
+ * own: a thief caught at a camp fights the guard the catch set on top of it, where they stand, then
+ * steals on ({@link goForGuard}, {@link returnFromGuard}).
  */
 
 /** How long a flag with nothing to do waits before looking again, in game ms. */
@@ -217,7 +222,8 @@ export function pointOnToken(instance, point) {
 
 /**
  * The Token under a mat point: of every Token whose art circle holds the point,
- * the one with the **nearest centre** (the earlier-placed on a tie), or null.
+ * the one with the **nearest centre** (the earlier-placed on a tie), or null. Of two standing on the
+ * very same point (a guard on top of its camp, `Thefts.setGuard`), the later-placed, drawn in front.
  */
 export function tokenAtPoint(point) {
     if (!point) return null;
@@ -225,7 +231,9 @@ export function tokenAtPoint(point) {
     for (const instance of BoardState.tokens()) {
         if (!pointOnToken(instance, point)) continue;
         const d = distanceSq(point, centreOf(instance));
-        if (!best || d < best.d) best = { instance, d };
+        if (!best || d < best.d || (d === best.d && instance.x === best.instance.x && instance.y === best.instance.y)) {
+            best = { instance, d };
+        }
     }
     return best ? best.instance : null;
 }
@@ -273,8 +281,20 @@ function release(heroId) {
     return claim;
 }
 
+/**
+ * The instance id of the Token a hero working `instance` stands beside: the Token itself, or for a
+ * Hideout, the camp it robs while it may (`Hideouts.workSiteOf`); with nothing to rob, the Hideout.
+ */
+export function siteIdOf(instance, def = getTokenType(instance?.typeId)) {
+    if (!instance) return null;
+    if (!Hideouts.isHideout(def)) return instance.id;
+    return Hideouts.workSiteOf(instance)?.id ?? instance.id;
+}
+
 function claimToken(heroId, instance) {
-    BoardState.setClaim(heroId, { instanceId: instance.id, typeId: instance.typeId, x: instance.x, y: instance.y });
+    BoardState.setClaim(heroId, {
+        instanceId: instance.id, typeId: instance.typeId, x: instance.x, y: instance.y, siteId: siteIdOf(instance)
+    });
     // ⚠️ A Token a flag skipped carries that skip's red badge. It passed the check to be claimed,
     // so the badge is stale, and phase 1 reads the badge to decide whether a claimed Token is
     // stuck, so a stale one would make the hero leave the Token they just chose.
@@ -536,6 +556,7 @@ function keepOrRelease(r, heroId, dirty) {
         claim.x = instance.x;
         claim.y = instance.y;
         const def = getTokenType(instance.typeId);
+        claim.siteId = siteIdOf(instance, def);
         const kind = kindOf(instance, def);
 
         // A hero holds nothing but their ordered Token, or, sent to a camp, what the camp hands
@@ -622,7 +643,7 @@ function lapsePins(r, order) {
         const flag = BoardState.flagOf(heroId);
         if (!flag || !('pinnedTo' in flag)) continue;
         if (typeof flag.pinnedTo === 'string' && BoardState.getTokenById(flag.pinnedTo)) continue;
-        // A caught thief's guard is gone: back to stealing at the Hideout.
+        // A caught thief's guard is gone: back to stealing for the Hideout.
         if (returnFromGuard(r, heroId, flag)) continue;
         // An arrival enemy beaten while others stand: the hero takes on the nearest free one, so
         // heroes sent at the encounter keep fighting while the player is away. Heroes are re-pinned
@@ -927,12 +948,13 @@ function lapseWhereStanding(heroId, pointFor) {
 }
 
 /**
- * A thief caught at Hideout `instanceId` (a `THEFT` that was `caught`): they go straight for the guard
- * the catch set (`guardId`). Their order becomes a fight order on it that remembers the Hideout
- * (`returnTo`, saved with the order), keeping its place in the planting order; the next pass lets go
- * of the Hideout and takes the guard. The guard never comes for them: they are sent, as any fighter
- * is. Only a thief whose order is the Hideout goes. ⚠️ A Summoned worker never fights: it
- * waits at the Hideout, as a catch always had a thief do.
+ * A thief caught robbing for Hideout `instanceId` (a `THEFT` that was `caught`): they fight the
+ * guard the catch set (`guardId`) on top of the camp. Their order becomes a fight order on it that
+ * remembers the Hideout (`returnTo`, saved with the order), keeping its place in the planting order;
+ * the next pass lets go of the Hideout and takes the guard, and since they stand beside the camp they
+ * already stand beside it: the fight starts where they are. The guard never comes for them: they
+ * are sent, as any fighter is. Only a thief whose order is the Hideout goes. ⚠️ A Summoned worker
+ * never fights: it goes back to wait by the Hideout, as every thief of a guarded camp does.
  */
 function goForGuard({ instanceId, heroId, caught, guardId } = {}) {
     if (!caught || !heroId || !guardId) return;
@@ -952,7 +974,8 @@ function goForGuard({ instanceId, heroId, caught, guardId } = {}) {
 
 /**
  * The guard a caught thief went for is gone (beaten: by them, or by anyone): their order turns back
- * to the Hideout it remembers, which they steal from again. Not when the Hideout is gone or they
+ * to the Hideout it remembers, and they steal at its camp again, from where they stand when the
+ * fight was there. Not when the Hideout is gone or they
  * can no longer work it: then the order lapses as any does. A defeat, a flee and the player's next
  * order all take the order down or replace it, so they never come back.
  * @returns {boolean} whether the hero was sent back
@@ -1147,7 +1170,7 @@ export function restoreWork() {
             BoardState.forgetWorkClaim(heroId);
             continue;
         }
-        HeroMotion.restoreAtWork(heroId, token, note.side === 1 ? 1 : -1);
+        HeroMotion.restoreAtWork(heroId, token, note.side === 1 ? 1 : -1, BoardState.getTokenById(siteIdOf(token)));
         claimToken(heroId, token);
         restored.push(heroId);
     }
