@@ -1,0 +1,135 @@
+import { useState } from 'react';
+import { useEscapeLayer } from '../../utils/escapeLayers.js';
+import { cn } from '../../utils/cn.js';
+import { TokenSprite, TOKEN_SURFACE } from '../base/TokenSprite.jsx';
+
+/**
+ * The target selector: the one card part a station uses to pick a target in its reach (a Hideout
+ * its camp, a Laboratory its kind), a sibling of the recipe selector (`RecipeChoice` and
+ * `RecipeList`): the card face names the pick with a Change button that flips the card to the list,
+ * and the list's rows are picked with one click, the pick outlined gold, the hovered row white.
+ * With one option the engine picks it itself (`AutoPicks.js`); the selector only shows it.
+ *
+ * `mark` names a station's own data attributes (`camp`, `node`), so its tests and the eye-check
+ * read it by name: `data-<mark>-list`, `data-<mark>-option`, `data-<mark>-selected`, `data-<mark>-back`,
+ * `data-<mark>-empty`, and `data-card-change-<mark>` on the face.
+ */
+
+const GOLD = 'var(--color-ui-gold)';
+const WHITE = 'var(--color-ui-white)';
+
+const attr = (name, value = '') => ({ [name]: value });
+
+const Section = ({ children, className, ...rest }) => (
+    <section className={cn('px-2 py-1.5 flex flex-col gap-1 border-t-2 border-white/15 first:border-t-0', className)} {...rest}>
+        {children}
+    </section>
+);
+
+/** A target: its art, its name, and a line under it (the level it is measured at). */
+export const TargetName = ({ target }) => (
+    <span className="flex items-center gap-2 min-w-0">
+        <span className="w-8 h-8 shrink-0 flex items-center justify-center bg-black border border-white/10">
+            <TokenSprite typeId={target.typeId} surface={TOKEN_SURFACE.CATALOGUE} alt="" />
+        </span>
+        <span className="flex flex-col min-w-0 leading-tight">
+            <span className="ui-text-body font-bold text-white truncate">{target.name}</span>
+            {target.sub && <span className="ui-text-small text-gi-muted">{target.sub}</span>}
+        </span>
+    </span>
+);
+
+/**
+ * The selector's card face: the heading, the pick (`chosen`, a {@link TargetName} target, with
+ * `chosenAttr` its data attributes) or the gold `noneText`, the station's own lines (`children`),
+ * then the Change button (`changeLabel`) that flips the card to the list.
+ */
+export const TargetChoice = ({ mark, block, heading, chosen, chosenAttr, noneText, noneAttr, changeLabel, onChange, children }) => (
+    <Section data-card-block={block} data-target-choice={mark}>
+        <span className="ui-text-small font-bold gi-caps tracking-wider text-gi-muted">{heading}</span>
+        {chosen
+            ? <span data-target-chosen={chosen.id} {...chosenAttr}><TargetName target={chosen} /></span>
+            : <span data-target-none {...noneAttr} className="ui-text-body" style={{ color: GOLD }}>{noneText}</span>}
+        {children}
+        {changeLabel && (
+            <button
+                type="button"
+                {...attr(`data-card-change-${mark}`)}
+                onClick={(e) => { e.stopPropagation(); onChange?.(); }}
+                className="ui-frame-chamfer self-start px-3 py-1 ui-text-body font-bold cursor-pointer"
+                style={{ color: GOLD }}
+            >
+                {changeLabel}
+            </button>
+        )}
+    </Section>
+);
+
+/**
+ * One row of the list: the target, the station's words on the right (`aside`), the pick outlined
+ * gold on a gold tint and the hovered row white, as a recipe row is. `refusal`: shown greyed, not
+ * pickable, its words in place of `aside`.
+ */
+const TargetRow = ({ mark, option, selected, onChoose }) => {
+    const pickable = !option.refusal;
+    const [hover, setHover] = useState(false);
+    return (
+        <button
+            type="button"
+            disabled={!pickable}
+            data-target-option={option.id}
+            {...attr(`data-${mark}-option`, option.id)}
+            {...(selected ? attr(`data-${mark}-selected`, 'true') : null)}
+            {...(option.refusal ? attr(`data-${mark}-refusal`, option.refusal) : null)}
+            onClick={(e) => { e.stopPropagation(); if (pickable) onChoose(option.id); }}
+            className={cn(
+                'flex items-center gap-2 px-2 py-1 text-left',
+                pickable ? 'cursor-pointer' : 'opacity-50 cursor-default',
+                selected && 'bg-gi-gold/15'
+            )}
+            style={{ outline: hover && pickable ? `2px solid ${WHITE}` : (selected ? `2px solid ${GOLD}` : 'none'), outlineOffset: -2 }}
+            onPointerEnter={() => setHover(true)}
+            onPointerLeave={() => setHover(false)}
+        >
+            <TargetName target={option} />
+            <span className="flex-1" />
+            {option.refusalText
+                ? <span className="ui-text-small text-gi-muted">{option.refusalText}</span>
+                : option.aside}
+        </button>
+    );
+};
+
+/**
+ * The selector's list face: its title and Back (Escape too), then one row per option in reach,
+ * nearest first (`options`: {@link TargetName} targets with `id`, `aside`, `refusal`,
+ * `refusalText`), the pick (`selectedId`) outlined; `emptyText` with none.
+ */
+export const TargetList = ({ mark, title, options, selectedId, emptyText, onChoose, onBack }) => {
+    useEscapeLayer(!!onBack, () => onBack?.());
+    return (
+        <div data-target-list={mark} {...attr(`data-${mark}-list`)} className="flex flex-col gap-1.5">
+            <div className="flex items-center gap-1.5">
+                <span className="flex-1 ui-text-body font-bold text-white">{title}</span>
+                {onBack && (
+                    <button
+                        type="button"
+                        {...attr(`data-${mark}-back`)}
+                        onClick={(e) => { e.stopPropagation(); onBack(); }}
+                        className="shrink-0 bg-black/65 px-2 py-1 ui-text-body text-gi-muted hover:text-white cursor-pointer"
+                    >
+                        Back
+                    </button>
+                )}
+            </div>
+            <div className="bg-black/65 py-1 flex flex-col">
+                {!options.length && (
+                    <div {...attr(`data-${mark}-empty`)} className="px-2 py-3 ui-text-body text-gi-muted">{emptyText}</div>
+                )}
+                {options.map(o => (
+                    <TargetRow key={o.id} mark={mark} option={o} selected={o.id === selectedId} onChoose={onChoose} />
+                ))}
+            </div>
+        </div>
+    );
+};

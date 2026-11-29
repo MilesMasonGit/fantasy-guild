@@ -111,6 +111,18 @@ export function setTarget(hideout, campId) {
     return writePick(hideout, 'stealFrom', campId);
 }
 
+/** The Hideouts on the mat, remembered while nothing arrives or leaves. */
+let hideoutsKept = { tokens: null, version: -1, list: [] };
+
+/** Every Hideout on the mat. */
+export function hideoutsOnMat() {
+    const { tokens, version } = BoardState.membershipVersion();
+    if (hideoutsKept.tokens !== tokens || hideoutsKept.version !== version) {
+        hideoutsKept = { tokens, version, list: BoardState.tokens().filter(t => isHideout(getTokenType(t.typeId))) };
+    }
+    return hideoutsKept.list;
+}
+
 /** Whether a Token on the mat is a guard a catch set on a camp. */
 export function isGuard(instance) {
     return typeof instance?.guardOf === 'string';

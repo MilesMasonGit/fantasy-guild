@@ -360,6 +360,8 @@ describe('a Hideout picks one camp in its reach', () => {
 
     it('with no camp chosen it waits for the player, and no thief takes it', () => {
         const { hide, heroId } = build({ chosen: false });
+        // Two camps in reach: one alone would be picked for the player.
+        fixtures.placeAt(CAMP, NEAR_AT.x, NEAR_AT.y);
         step(THEFT_MS * 2);
         expect(WorkCheck.fixableReason(hide.id, hide, heroId).reason).toBe(ALERT.CHOOSE_CAMP);
         expect(BoardState.heroOfInstance(hide.id)).toBeFalsy();

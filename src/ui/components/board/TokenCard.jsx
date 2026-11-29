@@ -989,7 +989,7 @@ export const TokenCard = ({ typeId, instanceId = null, onClose = null, onViewCha
                 <StudySection key="study" block={block} onChangeNode={() => setView('recipes')} />,
                 <MasterySection key="study-mastery" mastery={block.mastery} />
             ];
-            case CARD_BLOCK.MASTERY: return [<MasterySection key="mastery" mastery={block} />];
+            case CARD_BLOCK.MASTERY: return [<MasterySection key={`mastery-${block.kind}`} mastery={block} />];
             case CARD_BLOCK.LIFECYCLE: return [<EventsSection key="lifecycle" lines={block.lines} />];
             case CARD_BLOCK.SUPPORT: return [<SupportSection key="support" boosts={block.boosts} />];
             case CARD_BLOCK.FIGHT: return [<FightSection key="fight" block={block} />];

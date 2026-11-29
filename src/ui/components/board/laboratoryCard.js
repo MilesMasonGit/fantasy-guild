@@ -4,6 +4,8 @@ import { getTokenType, tokenName } from '../../../config/registries/tokenRegistr
 import { getSkill } from '../../../config/registries/skillRegistry.js';
 import * as BoardState from '../../../systems/board/BoardState.js';
 import * as Laboratories from '../../../systems/board/Laboratories.js';
+import * as Camps from '../../../systems/board/Camps.js';
+import * as SpawnerSystem from '../../../systems/board/SpawnerSystem.js';
 import * as Mastery from '../../../systems/progression/Mastery.js';
 import * as SkillSystem from '../../../systems/hero/SkillSystem.js';
 import { GameState } from '../../../state/GameState.js';
@@ -33,6 +35,7 @@ export function liveStudySources() {
         maxLevelOf: Laboratories.maxLevelOf,
         kindOf: Mastery.kindOf,
         standingOf: Mastery.standingOf,
+        campEnemiesOf: (typeId) => (SpawnerSystem.isSpawner(getTokenType(typeId)) ? Camps.enemiesOf(typeId) : []),
         ladderHasSteps: () => masteryLadder().length > 0,
         stepTitle: perkTitle,
         stepLines: perkLines
@@ -130,4 +133,16 @@ export function nodeMasteryOf(instance, def, src = liveStudySources()) {
     if (src.ladderHasSteps && !src.ladderHasSteps()) return null;
     const kind = instance ? src.kindOf(instance) : Mastery.kindOfTypeId(def.id);
     return masteryViewOf(kind, src);
+}
+
+/**
+ * The mastery an enemy camp's card shows: its enemies' kinds, one view each, in the camp's order
+ * (a camp sends one kind today). Empty for any other Token, and for every camp while the ladder has
+ * no step.
+ */
+export function campMasteryOf(def, src = liveStudySources()) {
+    if (!def?.id || !src.campEnemiesOf) return [];
+    if (src.ladderHasSteps && !src.ladderHasSteps()) return [];
+    const kinds = [...new Set(src.campEnemiesOf(def.id).map(id => Mastery.kindOfTypeId(id)))];
+    return kinds.map(kind => masteryViewOf(kind, src)).filter(Boolean);
 }
