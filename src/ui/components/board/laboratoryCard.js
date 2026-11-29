@@ -7,6 +7,7 @@ import * as Laboratories from '../../../systems/board/Laboratories.js';
 import * as Mastery from '../../../systems/progression/Mastery.js';
 import * as SkillSystem from '../../../systems/hero/SkillSystem.js';
 import { GameState } from '../../../state/GameState.js';
+import { masteryLadder } from '../../../config/registries/masteryLadderRegistry.js';
 import { perkTitle, perkLines } from '../dock/heroPerks.js';
 
 /**
@@ -30,6 +31,7 @@ export function liveStudySources() {
         maxLevelOf: Laboratories.maxLevelOf,
         kindOf: Mastery.kindOf,
         standingOf: Mastery.standingOf,
+        ladderHasSteps: () => masteryLadder().length > 0,
         stepTitle: perkTitle,
         stepLines: perkLines
     };
@@ -111,9 +113,13 @@ export function studyBlockOf(instance, def, src = liveStudySources()) {
     };
 }
 
-/** The mastery a node's card shows of its kind, or null for a Token of no kind with mastery. */
+/**
+ * The mastery a node's card shows of its kind, or null for a Token of no kind with mastery, and for
+ * every Token while the ladder has no step: nothing could be gained of it yet.
+ */
 export function nodeMasteryOf(instance, def, src = liveStudySources()) {
     if (!def || Laboratories.isLaboratory(def)) return null;
+    if (src.ladderHasSteps && !src.ladderHasSteps()) return null;
     const kind = instance ? src.kindOf(instance) : Mastery.kindOfTypeId(def.id);
     return masteryViewOf(kind, src);
 }

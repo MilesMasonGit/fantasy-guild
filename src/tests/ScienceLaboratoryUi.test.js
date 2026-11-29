@@ -171,6 +171,17 @@ describe('a node\'s card and the badges', () => {
         expect(badges.find(e => e.type === EFFECT_TYPES.WORK_TIME).sources[0].name).toBe('Fixture Glow Vein mastery 6');
     });
 
+    it('with no step on the ladder a node\'s card shows no mastery: nothing could be gained of it yet', () => {
+        const { node } = scene();
+        registerMasteryLadder({ curve: LADDER.curve, ladder: [] });
+        try {
+            expect(tokenCardModel(VEIN, node.id).blocks.find(b => b.id === CARD_BLOCK.MASTERY)).toBeUndefined();
+        } finally {
+            registerMasteryLadder(LADDER);
+        }
+        expect(tokenCardModel(VEIN, node.id).blocks.find(b => b.id === CARD_BLOCK.MASTERY)).toMatchObject({ kind: VEIN, level: 1 });
+    });
+
     it('a Stump shows its tree\'s mastery; a Token of no kind with mastery shows none', () => {
         const { lab } = scene();
         const stump = fixtures.placeAt(STUMP, 960, 340);
