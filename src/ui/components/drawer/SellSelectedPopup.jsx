@@ -22,7 +22,7 @@ const halves = (entries) => Object.fromEntries(entries.map(e => [e.id, amountFor
  * @param {{ open: boolean, entries: object[], onClose: () => void, onSold: (sale: object) => void }} props
  */
 export const SellSelectedPopup = ({ open, entries, onClose, onSold }) => (
-    <GIModal isOpen={open} onClose={onClose} title={t('bank.sellPopup.title')} maxWidth="max-w-md">
+    <GIModal isOpen={open} onClose={onClose} title={t('bank.sellPopup.title')} maxWidth="max-w-lg">
         {open && <SellSelectedBody entries={entries} onClose={onClose} onSold={onSold} />}
     </GIModal>
 );

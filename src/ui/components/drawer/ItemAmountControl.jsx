@@ -85,8 +85,8 @@ const AmountBox = ({ count, amount, onAmount, label }) => {
                 onAmount(n);
             }}
             onBlur={commit}
-            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); e.currentTarget.blur(); } }}
-            className="ui-pixel-edge shrink-0 w-16 px-1 py-0.5 bg-black/40 ui-text-small font-bold text-white tabular-nums text-center"
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); } }}
+            className="ui-pixel-edge shrink-0 w-16 h-7 px-1 py-0 bg-black/40 ui-text-small font-bold text-white tabular-nums text-center"
         />
     );
 };
