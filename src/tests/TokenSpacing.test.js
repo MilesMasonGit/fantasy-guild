@@ -2,7 +2,7 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import './fixtures/testTokens.js';
 import { GameState } from '../state/GameState.js';
 import * as MatPlacement from '../systems/board/MatPlacement.js';
-import { resetMatTuning, matTuning, matTuningDefault } from '../config/matTuning.js';
+import { resetMatTuning, matTuningDefault } from '../config/matTuning.js';
 import { registerTokenTypes } from '../config/registries/tokenRegistry.js';
 import { STANDARD_REACH_U } from '../config/registries/reachRegistry.js';
 import { reachRadius } from '../systems/board/nearby.js';
@@ -126,7 +126,4 @@ describe('⭐ the spacing the game ships: edges touching, never overlapping', ()
         expect(left).toBeLessThanOrEqual(3);
     });
 
-    it('the hover lift is off in the shipped game', () => {
-        expect(matTuning('hoverLift')).toBe(0);
-    });
 });

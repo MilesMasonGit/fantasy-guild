@@ -73,8 +73,8 @@ describe('the marked badge', () => {
         const t = placeAt('fixture_producer', 400, 300);
         const props = { instanceId: t.id, token: { typeId: t.typeId }, gear: { show: true, pulsing: true, recipe: null }, isHovered: true };
         const plain = mount(h(TokenBubbles, props));
-        // Hovered, the "choose" mark is the gear, in the mark's place.
-        expect(plain.container.querySelector('[data-gear-centre] [data-station-gear]')).not.toBeNull();
+        // A choice waiting is the gear in the badge frame, no "!".
+        expect(plain.container.querySelector('[data-token-strip] [data-station-gear]')).not.toBeNull();
         expect(plain.container.querySelector('[data-problem-mark]')).toBeNull();
         expect(plain.container.querySelector('[data-demolish-badge]')).toBeNull();
         cleanup();

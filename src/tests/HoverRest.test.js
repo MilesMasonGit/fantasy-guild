@@ -18,7 +18,7 @@ import { BOARD_EVENTS, ALERT } from '../systems/board/boardEvents.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import { matW, matH } from '../config/matGeometry.js';
 import { MatBoard } from '../ui/components/board/MatBoard.jsx';
-import { HOVER_REST_MS } from '../ui/components/board/hoverRest.js';
+import { HOVER_REST_MS, RING_REST_MS } from '../ui/components/board/hoverRest.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
@@ -31,10 +31,14 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 
 /**
  * ⭐ **Hover, in two steps** (docs/active/concept_info_layers.md, "Hover"). The white outline
- * comes at once; only after the pointer rests about 150 ms do the name, the charges ring and
- * (on a hero or an enemy) the HP bar come up. Sweeping the pointer across the mat mounts
- * nothing but outlines, and a rest redraws the rested Token alone.
+ * comes at once; only after the pointer rests do the name and (on a hero or an enemy) the HP bar
+ * come up: a Token's at its hover moment (`RING_REST_MS`, with its lift and badge frame), a
+ * hero's after about 150 ms. Sweeping the pointer across the mat mounts nothing but outlines, and
+ * a rest redraws the rested Token alone.
  */
+
+/** A Token's rest: its hover moment. */
+const TOKEN_REST_MS = RING_REST_MS;
 
 const h = React.createElement;
 const mount = () => render(
@@ -90,7 +94,7 @@ describe('⭐ resting on a Token', () => {
         expect(nameOf(container, t.id)).toBeNull();
         expect(plateOf(container, t.id)).toBeNull();
 
-        later(HOVER_REST_MS - 10);
+        later(TOKEN_REST_MS - 10);
         expect(nameOf(container, t.id)).toBeNull();
         expect(plateOf(container, t.id)).toBeNull();
 
@@ -104,9 +108,9 @@ describe('⭐ resting on a Token', () => {
         const { container } = mount();
         const root = matRoot(container);
         pointAt(root, t);
-        later(HOVER_REST_MS / 2);
+        later(TOKEN_REST_MS / 2);
         fireEvent.pointerMove(root, { clientX: t.x + 3, clientY: t.y + 2 });
-        later(HOVER_REST_MS / 2);
+        later(TOKEN_REST_MS / 2);
         expect(nameOf(container, t.id)).not.toBeNull();
     });
 
@@ -115,7 +119,7 @@ describe('⭐ resting on a Token', () => {
         const { container } = mount();
         const root = matRoot(container);
         pointAt(root, t);
-        later(HOVER_REST_MS);
+        later(TOKEN_REST_MS);
         expect(nameOf(container, t.id)).not.toBeNull();
 
         fireEvent.pointerMove(root, { clientX: 1500, clientY: 1000 });
@@ -125,7 +129,7 @@ describe('⭐ resting on a Token', () => {
 
         pointAt(root, t);
         expect(nameOf(container, t.id)).toBeNull();
-        later(HOVER_REST_MS);
+        later(TOKEN_REST_MS);
         expect(nameOf(container, t.id)).not.toBeNull();
 
         fireEvent.pointerLeave(root);
@@ -139,9 +143,9 @@ describe('⭐ resting on a Token', () => {
         const { container } = mount();
         const root = matRoot(container);
         pointAt(root, a);
-        later(HOVER_REST_MS);
+        later(TOKEN_REST_MS);
         pointAt(root, b);
-        later(HOVER_REST_MS / 3);
+        later(TOKEN_REST_MS / 3);
         pointAt(root, a);
         expect(nameOf(container, a.id)).toBeNull();
         // Something else redraws the mat during the wait (a Token arrives): still no name.
@@ -153,7 +157,7 @@ describe('⭐ resting on a Token', () => {
         });
         expect(container.querySelectorAll('[data-token-art]').length).toBe(before + 1);
         expect(nameOf(container, a.id)).toBeNull();
-        later(HOVER_REST_MS - 10);
+        later(TOKEN_REST_MS - 10);
         expect(nameOf(container, a.id)).toBeNull();
         later(10);
         expect(nameOf(container, a.id)).not.toBeNull();
@@ -167,19 +171,19 @@ describe('⭐ resting on a Token', () => {
         for (const t of row) {
             pointAt(root, t);
             expect(art(container, t.id).getAttribute('data-outline')).toBe('hover');
-            later(HOVER_REST_MS / 3);
+            later(TOKEN_REST_MS / 3);
             expect(container.querySelector('[data-token-name]')).toBeNull();
             expect(container.querySelector('[data-ring], [data-bubble-row="hover"], [data-near-ring], [data-idle-plate]')).toBeNull();
         }
         // A back-and-forth that returns to a Token inside the wait does not count as a rest.
         pointAt(root, row[3]);
-        later(HOVER_REST_MS / 2);
+        later(TOKEN_REST_MS / 2);
         pointAt(root, row[4]);
-        later(HOVER_REST_MS / 2);
+        later(TOKEN_REST_MS / 2);
         expect(container.querySelector('[data-token-name]')).toBeNull();
 
         // Only where it finally rests.
-        later(HOVER_REST_MS);
+        later(TOKEN_REST_MS);
         expect(container.querySelectorAll('[data-token-name]')).toHaveLength(1);
         expect(nameOf(container, row[4].id)).not.toBeNull();
     });
@@ -191,7 +195,7 @@ describe('⭐ resting on a Token', () => {
         const { container } = mount();
         const root = matRoot(container);
         pointAt(root, a);
-        later(HOVER_REST_MS);
+        later(TOKEN_REST_MS);
 
         renders.start();
         pointAt(root, b);
@@ -201,7 +205,7 @@ describe('⭐ resting on a Token', () => {
         expect(renders.commits()).toHaveLength(1);
 
         renders.start();
-        later(HOVER_REST_MS);
+        later(TOKEN_REST_MS);
         renders.stop();
         expect(renders.of('MatToken'), JSON.stringify(renders.all())).toBe(1);
         expect(renders.of('MatHero')).toBe(0);
@@ -251,7 +255,7 @@ describe('⭐ resting on a hero or an enemy adds the HP bar', () => {
         expect(bar()).toBeNull();
         expect(nameOf(container, e.id)).toBeNull();
 
-        later(HOVER_REST_MS);
+        later(TOKEN_REST_MS);
         expect(bar()).not.toBeNull();
         expect(nameOf(container, e.id).textContent).toBe('Fixture Enemy');
 
