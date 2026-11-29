@@ -74,9 +74,9 @@ import * as Hideouts from './Hideouts.js';
  * published only when a claim actually changes (and once per order, furl or lapsed pin). A stable
  * board publishes none (`Flags.test.js` runs 100 ticks).
  *
- * A claim also names where its hero stands to work it (`siteId`, {@link siteIdOf}): the Token
- * itself, but for a Hideout robbing a camp, the camp. Read afresh on every pass, so the hero goes
- * where the work now is.
+ * A claim on a Hideout robbing a camp also names the camp (`siteId`, {@link siteIdOf}): its hero
+ * stands there. Read afresh on every pass, so the hero goes where the work now is; any other claim
+ * has none, and its hero stands by the Token itself.
  *
  * A hero fights only an enemy the player sent them at (or one their enemy camp or War Camp hands
  * them): no enemy attacks first, and nothing pulls a hero off their job, but for one thing of their
@@ -292,8 +292,11 @@ export function siteIdOf(instance, def = getTokenType(instance?.typeId)) {
 }
 
 function claimToken(heroId, instance) {
+    const siteId = siteIdOf(instance);
     BoardState.setClaim(heroId, {
-        instanceId: instance.id, typeId: instance.typeId, x: instance.x, y: instance.y, siteId: siteIdOf(instance)
+        instanceId: instance.id, typeId: instance.typeId, x: instance.x, y: instance.y,
+        // Only a job done beside another Token names it: every other claim stays as it was.
+        ...(siteId !== instance.id ? { siteId } : {})
     });
     // ⚠️ A Token a flag skipped carries that skip's red badge. It passed the check to be claimed,
     // so the badge is stale, and phase 1 reads the badge to decide whether a claimed Token is
@@ -557,8 +560,9 @@ function keepOrRelease(r, heroId, dirty) {
         claim.y = instance.y;
         const def = getTokenType(instance.typeId);
         const siteId = siteIdOf(instance, def);
-        if (claim.siteId !== siteId) {
-            claim.siteId = siteId;
+        if ((claim.siteId ?? claim.instanceId) !== siteId) {
+            if (siteId !== claim.instanceId) claim.siteId = siteId;
+            else delete claim.siteId;
             // Its work is done elsewhere now (a Hideout's camp guarded, gone, or back): the save's
             // note of where they stood is stale, and they set off at once, so a fight starting this
             // pass beside the old place reads them as leaving.

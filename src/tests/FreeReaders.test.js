@@ -379,8 +379,7 @@ describe('⭐ flags claim by instance id and wait by spot id', () => {
         const forest = at('fixture_producer', P(2, 2));
         Orders.orderAt('h1', P(2, 2));
 
-        // `siteId`: where its hero stands to work it, the Token itself but for a Hideout's camp.
-        expect(BoardState.claimOfHero('h1')).toEqual({ instanceId: forest.id, typeId: 'fixture_producer', siteId: forest.id, ...P(2, 2) });
+        expect(BoardState.claimOfHero('h1')).toEqual({ instanceId: forest.id, typeId: 'fixture_producer', ...P(2, 2) });
         expect(BoardState.workTokenOf('h1')).toBe(forest.id);
         expect(BoardState.workerOf(forest.id)).toBe('h1');
 

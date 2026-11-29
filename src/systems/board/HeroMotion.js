@@ -349,13 +349,16 @@ function destinationOf(heroId, body) {
         stopPottering(body);
         const site = siteOf(claim);
         const centre = site ? { x: site.x, y: site.y } : { x: claim.x, y: claim.y };
-        const siteId = site?.id ?? claim.instanceId;
-        if (body.targetId !== claim.instanceId || body.siteId !== siteId) {
+        // Only a job done beside another Token (a Hideout's camp) is written on the body: every
+        // other body stays field for field as it was (the bench's hero hash reads it whole).
+        const away = site && site.id !== claim.instanceId ? site.id : undefined;
+        if (body.targetId !== claim.instanceId || body.siteId !== away) {
             // A new job, or the same one now done elsewhere (a Hideout's thief sent to its camp, or
             // back from a guarded one): they walk there and work only once they arrive.
             body.targetId = claim.instanceId;
-            body.siteId = siteId;
-            body.side = siteId !== claim.instanceId ? freeSideAt(heroId, body, siteId, centre) : sideFor(body, centre);
+            if (away) body.siteId = away;
+            else delete body.siteId;
+            body.side = away ? freeSideAt(heroId, body, away, centre) : sideFor(body, centre);
             body.atWork = null;
         }
         return standingSpot(site?.typeId ?? claim.typeId, centre, body.side);
@@ -365,6 +368,7 @@ function destinationOf(heroId, body) {
     if (body.targetId) stopPottering(body);      // just came off work
     body.targetId = null;
     body.atWork = null;
+    delete body.siteId;
     const flag = BoardState.flagOf(heroId);
     if (!flag) return null;
     const home = idleSpot(flag);
@@ -481,6 +485,7 @@ function ensureBody(heroId) {
             delete body.limp;
             stopPottering(body);
             body.targetId = null;
+            delete body.siteId;
         }
         return body;
     }
@@ -520,8 +525,9 @@ export function restoreAtWork(heroId, token, side, site = token) {
     const by = site || token;
     const at = standingSpot(by.typeId, by, side);
     BoardState.setHeroBody(heroId, {
-        x: at.x, y: at.y, targetId: token.id, siteId: by.id, side, atWork: token.id,
-        moving: false, facing: by.x < at.x ? -1 : 1
+        x: at.x, y: at.y, targetId: token.id, side, atWork: token.id,
+        moving: false, facing: by.x < at.x ? -1 : 1,
+        ...(by.id !== token.id ? { siteId: by.id } : {})
     });
 }
 
@@ -577,6 +583,7 @@ export function sendHome(heroId, { limp = false } = {}) {
     body.homeward = true;
     body.limp = !!limp;
     body.targetId = null;
+    delete body.siteId;
     body.atWork = null;
     body.moving = true;
 }

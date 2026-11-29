@@ -238,6 +238,23 @@ describe('the thief walks to the camp and steals there', () => {
         expect(hide.cycleElapsedMs).toBeGreaterThan(0);
     });
 
+    it('only a job done at a camp names it: any other claim and body are field for field as before', () => {
+        walking();
+        const { hide, goblins, heroId } = build();
+        const [goblin] = BoardState.tokens().filter(t => t.tether === goblins.id);
+        const fighter = thief({ index: 1 });
+        expect(fixtures.orderAt(fighter, { x: goblin.x, y: goblin.y }).success).toBe(true);
+        expect(until(() => BoardState.workerOf(goblin.id) === fighter && stealsBy(heroId, hide, goblins), 10_000)).toBe(true);
+        expect(Object.keys(BoardState.claimOfHero(fighter)).sort()).toEqual(['instanceId', 'typeId', 'x', 'y']);
+        expect('siteId' in BoardState.heroBodyOf(fighter)).toBe(false);
+        expect(BoardState.workSiteOf(fighter)).toBe(goblin.id);
+        // The thief's camp gone from reach: the claim and the body name no site again.
+        BoardState.setTokenPoint(goblins.id, FAR_AT.x, FAR_AT.y);
+        expect(until(() => stealsBy(heroId, hide, hide), 10_000)).toBe(true);
+        expect('siteId' in BoardState.claimOfHero(heroId)).toBe(false);
+        expect('siteId' in BoardState.heroBodyOf(heroId)).toBe(false);
+    });
+
     it('the theft is the Hideout\'s cycle, and its goods drop round the camp, where the thief stands', () => {
         walking();
         const { hide, goblins, heroId } = build();
