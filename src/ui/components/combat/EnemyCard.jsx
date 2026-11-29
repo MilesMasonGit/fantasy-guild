@@ -16,6 +16,7 @@ const StepLine = ({ line }) => (
 /** One move: its name, then the type it hits with, or a star and what its effect does. */
 const MoveLine = ({ move }) => (
     <span className="inline-flex items-center gap-1 flex-wrap" data-enemy-card-move={move.name}>
+        {move.chance && <span className="ui-text-small text-gi-muted" data-enemy-card-move-chance>{move.chance}</span>}
         <span className="font-bold">{move.name}</span>
         <CombatGlyph name={move.hits ? damageTypeGlyph(move.type) : 'star'} colour={GLYPH_COLOUR.text} />
         <span className="ui-text-small text-gi-muted">

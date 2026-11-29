@@ -16,7 +16,7 @@ import { tokenName, getTokenType } from '../../../config/registries/tokenRegistr
 import { EFFECTS } from '../../../config/registries/effectRegistry.js';
 import { statusBlockOf } from '../../../systems/effects/effectLibrary.js';
 import { enemyAtRest, enemyFightNumbers } from '../../../systems/effects/enemyKindEffects.js';
-import { lengthText } from '../../../utils/Formatters.js';
+import { lengthText, chanceText } from '../../../utils/Formatters.js';
 import { rulesLinesOf } from '../../../systems/effects/statementText.js';
 import { carriedRuleNames } from '../dock/heroPerks.js';
 import { explainLinesOf, effectTypesOfStatements } from '../base/effectExplain.js';
@@ -183,19 +183,23 @@ export function moveEffectText(move) {
 /**
  * An enemy's moves as the screen lists them (`enemyMoves.js`), or null for an enemy without: each
  * one's name, the type it hits with (null when it does not hit), what its effect does and its share
- * of the attacks in whole percent.
- * @returns {Array<{name: string, hits: boolean, type: string|null, effect: string|null, share: number}>|null}
+ * of the attacks (`share`, a percent) and that share as the player reads it (`chance`, `75%`).
+ * @returns {Array<{name: string, hits: boolean, type: string|null, effect: string|null, share: number, chance: string}>|null}
  */
 export function movesView(moves) {
     if (!Array.isArray(moves) || moves.length === 0) return null;
     const total = moves.reduce((sum, m) => sum + (m.weight || 0), 0) || moves.length;
-    return moves.map(m => ({
-        name: m.name || t('fight.moves.unnamed'),
-        hits: !!m.hits,
-        type: m.hits ? m.type : null,
-        effect: moveEffectText(m),
-        share: Math.round(((m.weight || 0) / total) * 100)
-    }));
+    return moves.map(m => {
+        const share = ((m.weight || 0) / total) * 100;
+        return {
+            name: m.name || t('fight.moves.unnamed'),
+            hits: !!m.hits,
+            type: m.hits ? m.type : null,
+            effect: moveEffectText(m),
+            share,
+            chance: chanceText(share)
+        };
+    });
 }
 
 /** The types an enemy's attacks hit with: its moves' that hit, each once, or the plain Crush Strike's. */

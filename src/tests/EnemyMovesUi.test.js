@@ -151,12 +151,14 @@ describe('the log and the moments', () => {
 describe('what the screen lists', () => {
     it('each move: its name, the type it hits with or what its effect does, its share of the swings', () => {
         const moves = enemyMovesOf({ moves: [...CHICKEN_MOVES, { name: 'Bite', damageType: 'poison', effectId: 'emu_venom', weight: 3 }] });
-        expect(movesView(moves)).toEqual([
-            { name: 'Peck', hits: true, type: 'stab', effect: null, share: 17 },
-            { name: 'Scratch', hits: true, type: 'slash', effect: null, share: 17 },
-            { name: 'Flutter', hits: false, type: null, effect: 'Flutter on itself, for one attack', share: 17 },
-            { name: 'Bite', hits: true, type: 'poison', effect: 'Venom on the hero', share: 50 }
+        const view = movesView(moves);
+        expect(view.map(({ share, ...rest }) => rest)).toEqual([
+            { name: 'Peck', hits: true, type: 'stab', effect: null, chance: '16.7%' },
+            { name: 'Scratch', hits: true, type: 'slash', effect: null, chance: '16.7%' },
+            { name: 'Flutter', hits: false, type: null, effect: 'Flutter on itself, for one attack', chance: '16.7%' },
+            { name: 'Bite', hits: true, type: 'poison', effect: 'Venom on the hero', chance: '50%' }
         ]);
+        expect(view.reduce((sum, m) => sum + m.share, 0)).toBeCloseTo(100, 9);
         expect(movesView([])).toBeNull();
         expect(enemyHitTypes(moves)).toEqual(['stab', 'slash', 'poison']);
         expect(enemyHitTypes(undefined)).toEqual(['crush']);
@@ -171,8 +173,25 @@ describe('what the screen lists', () => {
         const root = render(React.createElement(EnemyCardRows, { card })).container;
         expect([...root.querySelectorAll('[data-enemy-card-hit] [data-glyph]')].length).toBe(2);
         expect([...root.querySelectorAll('[data-enemy-card-move]')].map(words)).toEqual([
-            'Peck Stab', 'Scratch Slash', 'Flutter Flutter on itself, for one attack'
+            '33.3% Peck Stab', '33.3% Scratch Slash', '33.3% Flutter Flutter on itself, for one attack'
         ]);
+    });
+
+    it('chances: three moves add to 100, a single move reads 100%, the card and the window say the same', () => {
+        const three = movesView(enemyMovesOf({ moves: [{ name: 'A', weight: 2 }, { name: 'B', weight: 1 }, { name: 'C', weight: 1 }] }));
+        expect(three.map(m => m.chance)).toEqual(['50%', '25%', '25%']);
+        expect(three.reduce((sum, m) => sum + m.share, 0)).toBe(100);
+        expect(movesView(enemyMovesOf({ moves: [{ name: 'Only' }] }))[0].chance).toBe('100%');
+
+        const view = kitPanelView();
+        view.enemy = { ...view.enemy, name: 'Chicken', hitType: 'crush', hitTypes: ['crush'], moves: three, lastMove: null };
+        const win = render(React.createElement(FightPanelView, {
+            view, fights: { current: KIT_CURRENT, last: null }, onClose: () => {}, logOpen: false, onToggleLog: () => {}, tab: 'this', onTab: () => {}
+        })).container;
+        const card = render(React.createElement(EnemyCardRows, { card: { ...enemyCardView('emu_chicken'), moves: three } })).container;
+        const chances = (root, sel) => [...root.querySelectorAll(sel)].map(e => e.textContent);
+        expect(chances(win, '[data-fight-move-chance]')).toEqual(['50%', '25%', '25%']);
+        expect(chances(card, '[data-enemy-card-move-chance]')).toEqual(['50%', '25%', '25%']);
     });
 
     it('an enemy without moves keeps its card as it was: one Crush glyph and its name, no Moves row', () => {

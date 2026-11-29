@@ -1,4 +1,4 @@
-import { DAMAGE_TYPES, DAMAGE_GROUPS, isDamageTypeId, statusBlockOf, MOVE_TARGETS, moveLastsFor, moveProblems } from '../../utils/constants';
+import { DAMAGE_TYPES, DAMAGE_GROUPS, isDamageTypeId, statusBlockOf, MOVE_TARGETS, moveLastsFor, moveProblems, chanceText } from '../../utils/constants';
 
 const TARGET_WORDS = { self: 'Itself', hero: 'The hero' };
 // ⚠️ `swing` is the lifetime id stored in content; it reads "For this attack".
@@ -23,6 +23,8 @@ export default function EnemyMovesFields({ enemy, effects, onChange }) {
   const raw = enemy?.moves;
   const moves = Array.isArray(raw) ? raw : [];
   const library = Object.values(effects || {}).filter((e) => e?.id).sort((a, b) => (a.name || a.id).localeCompare(b.name || b.id));
+  const weightOf = (m) => (Number(m.weight) > 0 ? Number(m.weight) : 1);
+  const totalWeight = moves.reduce((sum, m) => sum + (isPlainObject(m) ? weightOf(m) : 0), 0);
   const hasEffect = (id) => !!effects?.[id];
   const isStatus = (id) => !!statusBlockOf(effects?.[id]);
 
@@ -114,6 +116,7 @@ export default function EnemyMovesFields({ enemy, effects, onChange }) {
                   }}
                   className="w-14"
                 />
+                <span className="w-14 text-[11px] text-gray-400 text-right" title="Its share of the enemy's moves" data-field={`enemy-move-${i}-chance`}>{chanceText((weightOf(move) / totalWeight) * 100)}</span>
                 <button type="button" className="text-[11px] text-gray-500 hover:text-white" data-field={`enemy-move-${i}-remove`} onClick={() => removeMove(i)}>Remove</button>
               </div>
               <div className="flex items-center gap-2">
