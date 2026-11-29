@@ -10,9 +10,8 @@ import { ENGINE_EVENTS } from '../../../systems/core/engineEvents.js';
 import { Bubble } from './Bubble.jsx';
 import { HealthBar } from './HealthBar.jsx';
 import { enemyBarPlace, fightBarShift } from './healthBar.js';
-import { BubbleSprites, bubbleOutputOf, hasBubbleSprite } from './RecipeBubble.jsx';
-import { spotFishIds } from './spotFish.js';
-import * as Fishing from '../../../systems/board/Fishing.js';
+import { BubbleSprites, hasBubbleSprite } from './RecipeBubble.jsx';
+import { dropBubbleOf } from './dropBubble.js';
 import { isCapSeen, seeCap, capAlertNow } from './capSeen.js';
 import { TokenStrip, MarkedBadge } from './TokenBadges.jsx';
 import { ProblemMark } from './ProblemMark.jsx';
@@ -46,7 +45,7 @@ const PLATE_POINTER = 'var(--plate-pointer, auto)';
  * stops the cycle, so the bar holds there, grey.
  * - **The badge frame** over the art (`TokenStrip`): while the pointer rests on the Token, the
  *   recipe gear (a Token that takes a recipe, a build, a camp or a node) and the skill icon, and
- *   under them the recipe's output or the fish a water gives. A Token still waiting for its choice
+ *   under them the Token's most likely drop (`dropBubble.js`). A Token still waiting for its choice
  *   keeps its gear there at all times, pulsing; that gear says the choice alone. A click on the
  *   gear does what a right-click does: it opens the card.
  * - **The centre** holds one thing at a time:
@@ -225,14 +224,14 @@ export const TokenBubbles = ({
 
     const barUnit = plateUnit(useMatFit() || 1);
 
-    // Read only while rested on: a spot's place does not change under it.
-    const fish = useMemo(() => {
+    // Read once as the rest begins (and again if its hero or recipe changes under it), never per frame.
+    const heroId = token?.heroId ?? null;
+    const gearRecipe = gear?.recipe ?? null;
+    const dropId = useMemo(() => {
         if (!isHovered || marked || !instanceId) return null;
-        const def = getTokenType(typeId);
-        if (!Fishing.isWater(def)) return null;
-        const ids = spotFishIds(Fishing.poolsHere(def, BoardState.getTokenById(instanceId)));
-        return ids.length ? ids : null;
-    }, [isHovered, marked, instanceId, typeId]);
+        return dropBubbleOf(instanceId, typeId, gear);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [isHovered, marked, instanceId, typeId, heroId, gearRecipe, gear?.show, gear?.isField]);
 
     if (isDragging) return null;
 
@@ -250,12 +249,10 @@ export const TokenBubbles = ({
     // nothing is chosen; everything else in it waits for the rest.
     const stripGear = gear?.show && !marked && (isHovered || gear.pulsing) ? gear : null;
     const stripSkill = isHovered && !marked ? skill : null;
-    // Resting on a station with a recipe chosen (not a Foundation's building): its output under
-    // the badges. Resting on a water: the fish it gives where it stands.
-    const recipeOut = isHovered && !!gear?.show && !!gear.recipe && !gear.isFoundation && !marked ? bubbleOutputOf(gear.recipe) : null;
-    const dropIds = recipeOut ? [recipeOut] : fish;
+    // Resting on a Token that drops items: its most likely drop under the badges (`dropBubble.js`).
+    const dropIds = dropId ? [dropId] : null;
     const dropShown = !!dropIds && hasBubbleSprite(dropIds);
-    const dropProps = !dropShown ? null : recipeOut ? { 'data-recipe-bubble': recipeOut } : { 'data-fish-bubble': fish.join(' ') };
+    const dropProps = dropShown ? { 'data-drop-bubble': dropId } : null;
 
     return (
         <>

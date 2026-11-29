@@ -142,7 +142,8 @@ describe('⭐ at rest: the marks, nothing else', () => {
     });
 
     it('⭐ hovered, a Token with nothing wrong and nothing to choose: still nothing in its box (no plate, no timer)', () => {
-        const { container } = mount(bub({ token: worked({ heroId: null, usesRemaining: 5 }), isHovered: true, pointerOn: true }));
+        // A Token that drops nothing (a sapling): a producer's one drop is the frame's (below).
+        const { container } = mount(bub({ token: worked({ typeId: 'fixture_b13_sapling', heroId: null, usesRemaining: 5 }), isHovered: true, pointerOn: true }));
         expect(drawn(container)).toEqual([]);
     });
 
@@ -466,10 +467,10 @@ describe('⭐ the recipe bubble', () => {
 
     it('⭐ resting on a station with a recipe chosen: its output under the badges, in the frame with its tail; never at rest', () => {
         const { container, rerender } = mount(bub({ token: worked({ heroId: null }), gear: chosen, artPx: 128, artUnit: 2 }));
-        expect(container.querySelector('[data-recipe-bubble]')).toBeNull();
+        expect(container.querySelector('[data-drop-bubble]')).toBeNull();
         rerender(tree(bub({ token: worked({ heroId: null }), gear: chosen, artPx: 128, artUnit: 2, isHovered: true })));
-        const bubble = container.querySelector('[data-recipe-bubble]');
-        expect(bubble.getAttribute('data-recipe-bubble')).toBe('fixture_glowcap');
+        const bubble = container.querySelector('[data-drop-bubble]');
+        expect(bubble.getAttribute('data-drop-bubble')).toBe('fixture_glowcap');
         expect(bubble.querySelector('img[data-bubble-sprite="fixture_glowcap"]')).not.toBeNull();
         // One speech frame for the badges and the drop, with its tail; placed without a transform.
         const frame = bubble.closest('[data-token-strip]');
@@ -484,11 +485,10 @@ describe('⭐ the recipe bubble', () => {
         for (const props of [
             { gear: { ...chosen, recipe: null, pulsing: true } },
             { gear: { ...chosen, isFoundation: true } },
-            { gear: chosen, marked: true },
-            {}
+            { gear: chosen, marked: true }
         ]) {
             const { container } = mount(bub({ token: worked({ heroId: null }), isHovered: true, ...props }));
-            expect(container.querySelector('[data-recipe-bubble]')).toBeNull();
+            expect(container.querySelector('[data-drop-bubble]')).toBeNull();
             cleanup();
         }
     });

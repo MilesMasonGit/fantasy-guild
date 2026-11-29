@@ -276,7 +276,7 @@ describe('⭐ the gear in the frame, the yellow "!" gone for a choice waiting', 
         later(RING_REST_MS);
         const strip = stripOf(container, s.id);
         expect(strip.querySelector('[data-station-gear="set"]')).not.toBeNull();
-        expect(strip.querySelector('[data-recipe-bubble="item_coal"] [data-bubble-sprite="item_coal"]')).not.toBeNull();
+        expect(strip.querySelector('[data-drop-bubble="item_coal"] [data-bubble-sprite="item_coal"]')).not.toBeNull();
         expect(strip.querySelector('[data-speech-tail]')).not.toBeNull();
         expect(strip.querySelectorAll('[data-speech-tone]')).toHaveLength(1);
     });

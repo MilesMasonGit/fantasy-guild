@@ -37,6 +37,7 @@ import * as SupportLinks from '../../../systems/board/supportLinks.js';
 import { reachRadius } from '../../../systems/board/nearby.js';
 import { effectTagOf, effectTagText } from './effectBadgeText.js';
 import { spotFishRows, luresIn } from './spotFish.js';
+import { byLikelihood } from './dropBubble.js';
 import { isHideout } from '../../../systems/board/Hideouts.js';
 import { theftBlockOf } from './hideoutCard.js';
 import { isLaboratory } from '../../../systems/board/Laboratories.js';
@@ -235,10 +236,12 @@ function toolsOf(def, recipe, src) {
     return out;
 }
 
-/** "Makes" rows: item outputs only (a currency output pays nothing), the chance under 100 %. */
+/**
+ * "Makes" rows, the card's Loot: item outputs only (a currency output pays nothing), most likely
+ * first as the hover bubble picks (`dropBubble.byLikelihood`), the chance under 100 %.
+ */
 function makesOf(outputs) {
-    return (Array.isArray(outputs) ? outputs : [])
-        .filter(o => o?.itemId && !o.currency)
+    return byLikelihood(outputs)
         .map(o => {
             const { min, max } = outputRange(o);
             const chance = o.chance == null ? 100 : Number(o.chance);
@@ -341,12 +344,14 @@ function needsOf(inputs, src, instance) {
         });
 }
 
-/** Weights as a pool's odds in percent, written by the chance rule, in pool order. */
+/** Weights as a pool's odds in percent, written by the chance rule, most likely first (ties in pool order), as the hover bubble picks. */
 function catchRows(catches, weightOf = (c) => c.weight) {
     const weights = catches.map(c => Math.max(0, Number(weightOf(c)) || 0));
     const total = weights.reduce((sum, w) => sum + w, 0);
     return catches
-        .map((c, i) => ({ itemId: c.itemId, chance: total > 0 ? chanceFigure((weights[i] / total) * 100) : 0 }))
+        .map((c, i) => ({ itemId: c.itemId, weight: weights[i], i }))
+        .sort((a, b) => (b.weight - a.weight) || (a.i - b.i))
+        .map(({ itemId, weight }) => ({ itemId, chance: total > 0 ? chanceFigure((weight / total) * 100) : 0 }))
         .filter(row => row.chance > 0);
 }
 

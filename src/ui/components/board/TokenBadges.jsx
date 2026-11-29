@@ -158,8 +158,8 @@ export const StationGearBadge = ({ isDragging, pulsing = false, isFoundation = f
  * TokenStrip: one dark speech frame over a Token, standing on its art's drawn top edge (`anchor`,
  * mat units down from the box's top), its badges stacked top to bottom: the recipe gear (`gear`,
  * as `MatToken` builds it; pressing it still grabs the Token through `dragProps`) and the skill
- * icon (`skill`). Under them, with a faint line between, an optional `drop` (the sprites a recipe
- * makes or a water gives, and the most likely drop later): only then does the frame carry its tail
+ * icon (`skill`). Under them, with a faint line between, an optional `drop` (the Token's most
+ * likely drop, `dropBubble.js`): only then does the frame carry its tail
  * down onto the art. Badges are `BADGE_ART_PX` of the Token's art pixels (`artUnit` mat units
  * each); the frame is drawn in plate pixels (`u`, `plateUnit`). Placed by `bottom`, never a
  * transform. Draws nothing with nothing to show. `dropProps` (data attributes) go on the drop's box.

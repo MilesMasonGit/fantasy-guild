@@ -523,7 +523,8 @@ describe('how water reads', () => {
             .map(c => TileModifiers.resolveAxis(lake.id, EFFECT_TYPES.CATCH_WEIGHT, c.weight, c.itemId));
         const total = weights.reduce((a, b) => a + b, 0);
         const { setup } = tokenCardModel('s5_lake', lake.id).blocks.find(b => b.id === CARD_BLOCK.RECIPE).catches;
-        expect(setup.catches.map(c => c.chance)).toEqual(weights.map(w => Math.round((w / total) * 1000) / 10));
+        // Listed most likely first, as the hover bubble picks.
+        expect(setup.catches.map(c => c.chance)).toEqual(weights.map(w => Math.round((w / total) * 1000) / 10).sort((a, b) => b - a));
         // The Fine Rod's lure is what moved it: the authored 10 % would read lower.
         expect(setup.catches.find(c => c.itemId === 's5_dolphin').chance).toBeGreaterThan(10);
     });

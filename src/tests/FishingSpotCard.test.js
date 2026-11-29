@@ -182,36 +182,36 @@ describe('the spot’s card: Fish here', () => {
     });
 });
 
-describe('the hover bubble: the fish it could give', () => {
+describe('the hover bubble: the one fish it most likely gives', () => {
     const bubbles = (props) => h(TokenBubbles, { boxPx: 128, artPx: 128, artUnit: 2, ...props });
 
-    it('resting on a spot: its fish sprites in the speech bubble; never at rest or on the bare hover', () => {
+    it('resting on a spot: its most likely fish in the speech bubble, one sprite; never at rest or on the bare hover', () => {
         const spot = put('spot_river');
         const token = { typeId: 'spot_river', instanceId: spot.id, heroId: null, alert: null };
         const { container, rerender } = mount(bubbles({ instanceId: spot.id, token }));
-        expect(container.querySelector('[data-fish-bubble]')).toBeNull();
+        expect(container.querySelector('[data-drop-bubble]')).toBeNull();
         rerender(h(DndContext, null, bubbles({ instanceId: spot.id, token, pointerOn: true })));
-        expect(container.querySelector('[data-fish-bubble]')).toBeNull();
+        expect(container.querySelector('[data-drop-bubble]')).toBeNull();
         rerender(h(DndContext, null, bubbles({ instanceId: spot.id, token, pointerOn: true, isHovered: true })));
-        const bubble = container.querySelector('[data-fish-bubble]');
+        const bubble = container.querySelector('[data-drop-bubble]');
         expect(bubble).not.toBeNull();
-        expect([...bubble.querySelectorAll('[data-bubble-sprite]')].map(el => el.dataset.bubbleSprite))
-            .toEqual(['spot_trout', 'spot_salmon', 'spot_shark', 'spot_shrimp']);
+        // Nobody on it: the first pool that bites, its heaviest catch (trout 3 against salmon 1).
+        expect([...bubble.querySelectorAll('[data-bubble-sprite]')].map(el => el.dataset.bubbleSprite)).toEqual(['spot_trout']);
+        expect(bubble.getAttribute('data-drop-bubble')).toBe('spot_trout');
         // In the Token's badge frame, under its badges: one speech frame with its tail, taking no pointer.
         const frame = bubble.closest('[data-token-strip]');
         expect(frame.querySelectorAll('[data-speech-tone]')).toHaveLength(1);
         expect(frame.querySelector('[data-speech-tail]')).not.toBeNull();
         expect(frame.className).toContain('pointer-events-none');
-        expect(container.querySelector('[data-recipe-bubble]')).toBeNull();
     });
 
-    it('none while marked for demolition, nor on a Token that is not water', () => {
+    it('none while marked for demolition; a Token that is not water shows its own drop, never a fish', () => {
         const spot = put('spot_river');
         const { container } = mount(bubbles({ instanceId: spot.id, token: { typeId: 'spot_river', instanceId: spot.id }, isHovered: true, marked: true }));
-        expect(container.querySelector('[data-fish-bubble]')).toBeNull();
+        expect(container.querySelector('[data-drop-bubble]')).toBeNull();
         cleanup();
         const other = put('fixture_producer', 600, 300);
         const again = mount(bubbles({ instanceId: other.id, token: { typeId: 'fixture_producer', instanceId: other.id }, isHovered: true }));
-        expect(again.container.querySelector('[data-fish-bubble]')).toBeNull();
+        expect(again.container.querySelector('[data-drop-bubble]')?.getAttribute('data-drop-bubble') ?? null).not.toMatch(/^spot_/);
     });
 });

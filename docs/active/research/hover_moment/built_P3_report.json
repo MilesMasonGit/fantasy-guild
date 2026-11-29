@@ -1,0 +1,176 @@
+{
+ "W": 1920,
+ "H": 1080,
+ "shots": [
+  "built_P3_bush_worked",
+  "built_P3_vein",
+  "built_P3_tree",
+  "built_P3_field",
+  "built_P3_spot",
+  "built_P3_station",
+  "built_P3_spawner",
+  "built_P3_camp",
+  "built_P3_enemy"
+ ],
+ "hovers": {
+  "bush_worked": {
+   "type": "token_redberry_bush",
+   "drop": "item_redberry",
+   "sprites": 1,
+   "cardTop": "item_redberry",
+   "makes": [
+    "item_redberry:null"
+   ],
+   "name": "Redberry Bush",
+   "worker": "hero_hbHoFJco"
+  },
+  "vein": {
+   "type": "token_copper_ore_vein",
+   "drop": "item_copper_ore",
+   "sprites": 1,
+   "cardTop": "item_copper_ore",
+   "makes": [
+    "item_copper_ore:null"
+   ],
+   "name": "Copper Ore Vein",
+   "worker": null
+  },
+  "tree": {
+   "type": "token_oak_tree",
+   "drop": "item_oak_wood",
+   "sprites": 1,
+   "cardTop": "item_oak_wood",
+   "makes": [
+    "item_oak_wood:null",
+    "item_oak_seedling:20",
+    "item_bird_nest:3"
+   ],
+   "name": "Oak Tree",
+   "worker": null
+  },
+  "field": {
+   "type": "token_wheat_field",
+   "drop": "item_wheat",
+   "sprites": 1,
+   "cardTop": "item_wheat",
+   "makes": [
+    "item_wheat:null",
+    "item_wheat_seed:43",
+    "item_worm:10"
+   ],
+   "name": "Field",
+   "worker": null
+  },
+  "spot": {
+   "type": "token_fishing_spot",
+   "drop": "item_trout",
+   "sprites": 1,
+   "cardTop": "item_trout",
+   "makes": [],
+   "name": "Fishing Spot",
+   "worker": null
+  },
+  "station": {
+   "type": "token_furnace",
+   "drop": "item_copper_ingot",
+   "sprites": 1,
+   "cardTop": "item_copper_ingot",
+   "makes": [
+    "item_copper_ingot:null"
+   ],
+   "name": "Blacksmith",
+   "worker": null
+  },
+  "spawner": {
+   "type": "token_oak_forest",
+   "drop": null,
+   "sprites": 0,
+   "cardTop": null,
+   "makes": null,
+   "name": "Oak Forest",
+   "worker": null
+  },
+  "camp": {
+   "type": "token_logging_camp",
+   "drop": null,
+   "sprites": 0,
+   "cardTop": null,
+   "makes": null,
+   "name": "Logging Camp",
+   "worker": null
+  },
+  "enemy": {
+   "type": "token_goblin",
+   "drop": null,
+   "sprites": 0,
+   "cardTop": null,
+   "makes": null,
+   "name": "Goblin",
+   "worker": null
+  }
+ },
+ "restBefore": {
+  "tokens": 18,
+  "outlined": [
+   {
+    "id": "tok_1795988267172_mmd1b",
+    "type": "token_redberry_bush",
+    "outline": null,
+    "ring": null,
+    "filters": [
+     "drop-shadow(rgb(250, 204, 21) 2px 0px 0px) drop-shadow(rgb(250, 204, 21) -2px 0px 0px) drop-shadow(rgb(250, 204, 21) 0px 2px 0px) drop-shadow(rgb(250, 204, 21) 0px -2px 0px)"
+    ],
+    "why": [
+     "data-limes-mark=target"
+    ],
+    "alert": null
+   },
+   {
+    "id": "tok_1795988267172_3jmlq",
+    "type": "token_redberry_bush",
+    "outline": null,
+    "ring": null,
+    "filters": [
+     "drop-shadow(rgb(250, 204, 21) 2px 0px 0px) drop-shadow(rgb(250, 204, 21) -2px 0px 0px) drop-shadow(rgb(250, 204, 21) 0px 2px 0px) drop-shadow(rgb(250, 204, 21) 0px -2px 0px)"
+    ],
+    "why": [
+     "data-limes-mark=target"
+    ],
+    "alert": null
+   }
+  ],
+  "otherRings": []
+ },
+ "scene": {
+  "vein": "tok_1795988267172_tyoll",
+  "oak": "tok_1795988267172_ylm7n",
+  "bush": "tok_1795988267172_mmd1b",
+  "field": "tok_1795988271449_doqg7",
+  "fieldMove": true,
+  "crop": "recipe_wheat",
+  "spot": "tok_1795988271451_zlvpt",
+  "furnace": "tok_1795988271451_zgips",
+  "recipe": "recipe_copper_ingot",
+  "furnaceMove": true,
+  "spawner": "tok_1795988267172_fgn4o",
+  "spawnerType": "token_oak_forest",
+  "camp": "tok_1795988271452_r6hud",
+  "campMove": true,
+  "enemy": "tok_1795988271452_fgmoo",
+  "enemyMove": true,
+  "heroId": "hero_hbHoFJco",
+  "order": {
+   "success": true,
+   "pinnedTo": "tok_1795988267172_mmd1b"
+  }
+ },
+ "work": {
+  "worker": "hero_hbHoFJco"
+ },
+ "sweepShowedBubble": false,
+ "restAfter": {
+  "tokens": 23,
+  "outlined": [],
+  "otherRings": []
+ }
+}
