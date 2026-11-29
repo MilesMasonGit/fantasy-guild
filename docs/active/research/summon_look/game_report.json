@@ -1,0 +1,129 @@
+{
+ "W": 1920,
+ "H": 1080,
+ "spots": {
+  "light": {
+   "x": 230,
+   "y": 420
+  }
+ },
+ "shots": [
+  "mat",
+  "light_slime_fallback",
+  "light_slime_A",
+  "light_slime_B",
+  "light_slime_C",
+  "light_slime_D",
+  "light_water_fallback",
+  "light_water_A",
+  "light_water_B",
+  "light_water_C",
+  "light_water_D",
+  "light_fire_fallback",
+  "light_fire_A",
+  "light_fire_B",
+  "light_fire_C",
+  "light_fire_D",
+  "light_thorn_fallback",
+  "light_thorn_A",
+  "light_thorn_B",
+  "light_thorn_C",
+  "light_thorn_D"
+ ],
+ "scene": {
+  "heroId": "hero_b1lHqy8M",
+  "rows": {
+   "light": {
+    "slime": {
+     "summon": "summon_U-U0ifeX",
+     "spriteId": "e_slime_green_smol",
+     "tokenArt": "/assets/enemies/slime/e_slime_green_smol.png",
+     "enemy": "tok_1795949138866_aiovh",
+     "moved": true,
+     "heroBox": {
+      "x": 367.30938720703125,
+      "y": 319.67437744140625,
+      "w": 128,
+      "h": 128
+     },
+     "enemyBox": {
+      "x": 456.5,
+      "y": 385.20001220703125,
+      "w": 128,
+      "h": 128
+     }
+    },
+    "water": {
+     "summon": "summon_oyUrk5RK",
+     "spriteId": "e_elemental_water",
+     "tokenArt": "/assets/enemies/elemental/e_elemental_water.png",
+     "enemy": "tok_1795949138902_sgh6j",
+     "moved": true,
+     "heroBox": {
+      "x": 731.3093872070312,
+      "y": 319.67437744140625,
+      "w": 128,
+      "h": 128
+     },
+     "enemyBox": {
+      "x": 820.5,
+      "y": 385.20001220703125,
+      "w": 128,
+      "h": 128
+     }
+    },
+    "fire": {
+     "summon": "summon_TrPoYhcy",
+     "spriteId": "e_elemental_fire",
+     "tokenArt": "/assets/enemies/elemental/e_elemental_fire.png",
+     "enemy": "tok_1795949138924_5t39y",
+     "moved": true,
+     "heroBox": {
+      "x": 1095.309326171875,
+      "y": 319.67437744140625,
+      "w": 128,
+      "h": 128
+     },
+     "enemyBox": {
+      "x": 1184.5,
+      "y": 385.20001220703125,
+      "w": 128,
+      "h": 128
+     }
+    },
+    "thorn": {
+     "summon": "summon_57k_3Isg",
+     "spriteId": "e_elemental_thorn",
+     "tokenArt": "/assets/enemies/elemental/e_elemental_thorn.png",
+     "enemy": "tok_1795949138948_rwhys",
+     "moved": true,
+     "heroBox": {
+      "x": 1459.3094482421875,
+      "y": 319.67437744140625,
+      "w": 128,
+      "h": 128
+     },
+     "enemyBox": {
+      "x": 1548.5,
+      "y": 385.20001220703125,
+      "w": 128,
+      "h": 128
+     }
+    }
+   }
+  }
+ },
+ "stopped": true,
+ "fit": {
+  "shown": 128,
+  "natural": 32
+ },
+ "grounds": {
+  "groundPixel": 2,
+  "sheets": {
+   "grass_dark": "shots/ground_grass_dark.png",
+   "stone": "shots/ground_stone.png",
+   "grass": "shots/ground_grass.png"
+  }
+ }
+}

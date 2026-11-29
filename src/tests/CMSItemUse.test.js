@@ -25,7 +25,7 @@ import ItemEditor from '../../cms/src/components/editors/ItemEditor.jsx';
  */
 
 const USE = { drops: [{ itemId: 'cu_seed', chance: 100, minQty: 1, maxQty: 2 }, { itemId: 'cu_rare', chance: 25, minQty: 1, maxQty: 1 }] };
-const item = (id, name, extra = {}) => ({ id, name, description: '', type: 'material', sprite: '', stackable: true, restoreAmount: 0, equipSlot: '', autoSyncId: false, tags: [], ...extra });
+const item = (id, name, extra = {}) => ({ id, name, description: '', type: 'material', sprite: '', restoreAmount: 0, equipSlot: '', autoSyncId: false, tags: [], ...extra });
 const ITEMS = {
     cu_nest: item('cu_nest', 'CU Nest', { use: USE }),
     cu_seed: item('cu_seed', 'CU Seed'),

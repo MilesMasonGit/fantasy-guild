@@ -9,6 +9,7 @@ import { xpForLevel } from '../../../utils/XPCurve.js';
 import { hasFixedSkills, isSummoned } from '../summoned.js';
 import { getTokenType } from '../../../config/registries/tokenRegistry.js';
 import { isSummonType, summonSkillSheet } from '../../../config/registries/summonRules.js';
+import { summonLook } from '../../../config/registries/summonLook.js';
 
 /**
  * Hero Rehydration: Restores Logic (Aggregator) and Display data.
@@ -48,6 +49,8 @@ export function rehydrateHero(hero) {
     else if (isSummoned(hero)) hero.className = 'Summoned';
     else delete hero.className;
     hero.traitName = '';
+    // A Summoned worker is drawn as its kind is now: a summon sprite dropped in since it was called wins.
+    summonArtFromContent(hero);
     if (!hero.spriteId) hero.spriteId = 'hn_recruit_por';
     if (!hero.icon) hero.icon = 'hn_recruit_icon_por';
 
@@ -102,6 +105,16 @@ export function rehydrateHero(hero) {
  * A Summoned worker's skills, read again from its kind (`summonRules.summonSkillSheet`), so a level
  * the CMS changes reaches the ones already called. Kept as saved when its kind is gone from the data.
  */
+/** A Summoned worker's figure and icon: its kind's art ({@link summonLook}), or none (the default fills it). */
+function summonArtFromContent(hero) {
+    if (!isSummoned(hero)) return;
+    const def = getTokenType(hero.summon.typeId);
+    if (!isSummonType(def)) return;
+    const art = summonLook(def, getTokenType)?.sprite || null;
+    hero.spriteId = art;
+    hero.icon = art;
+}
+
 function summonSheetFromContent(hero) {
     if (!isSummoned(hero)) return;
     const def = getTokenType(hero.summon.typeId);

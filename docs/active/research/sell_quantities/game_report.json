@@ -1,0 +1,126 @@
+{
+  "given": {
+    "ingot": 12,
+    "coins": 0
+  },
+  "bankOpen": true,
+  "drawerOpened": {
+    "shown": "item_copper_ingot",
+    "picked": [
+      "half"
+    ],
+    "slider": "6",
+    "box": "6",
+    "sell": "Sell 6",
+    "confirm": null
+  },
+  "typed30": {
+    "shown": "item_copper_ingot",
+    "picked": [
+      "all"
+    ],
+    "slider": "12",
+    "box": "12",
+    "sell": "Sell 12",
+    "confirm": null
+  },
+  "backToHalf": {
+    "shown": "item_copper_ingot",
+    "picked": [
+      "half"
+    ],
+    "slider": "6",
+    "box": "6",
+    "sell": "Sell 6",
+    "confirm": null
+  },
+  "confirming": {
+    "shown": "item_copper_ingot",
+    "picked": [],
+    "slider": null,
+    "box": null,
+    "sell": null,
+    "confirm": "Sell 6 Copper Ingot for 42 coins?"
+  },
+  "afterSell": {
+    "ingot": 6,
+    "coins": 42,
+    "topBar": "42"
+  },
+  "popupOpened": {
+    "every": [
+      "half"
+    ],
+    "lines": [
+      {
+        "id": "item_copper_ingot",
+        "box": "3",
+        "pay": "21 coins"
+      },
+      {
+        "id": "item_flour",
+        "box": "4",
+        "pay": "32 coins"
+      },
+      {
+        "id": "item_dough",
+        "box": "(stack of 1)",
+        "pay": "13 coins"
+      }
+    ],
+    "total": "Sell 3 stacks (8 items) for 66 coins? Worn gear stays worn; a carried food, drink or potion shows empty until the Bank holds more."
+  },
+  "everyAll": {
+    "every": [
+      "all"
+    ],
+    "lines": [
+      {
+        "id": "item_copper_ingot",
+        "box": "6",
+        "pay": "42 coins"
+      },
+      {
+        "id": "item_flour",
+        "box": "7",
+        "pay": "56 coins"
+      },
+      {
+        "id": "item_dough",
+        "box": "(stack of 1)",
+        "pay": "13 coins"
+      }
+    ],
+    "total": "Sell 3 stacks (14 items) for 111 coins? Worn gear stays worn; a carried food, drink or potion shows empty until the Bank holds more."
+  },
+  "flourOne": {
+    "every": [],
+    "lines": [
+      {
+        "id": "item_copper_ingot",
+        "box": "6",
+        "pay": "42 coins"
+      },
+      {
+        "id": "item_flour",
+        "box": "1",
+        "pay": "8 coins"
+      },
+      {
+        "id": "item_dough",
+        "box": "(stack of 1)",
+        "pay": "13 coins"
+      }
+    ],
+    "total": "Sell 3 stacks (8 items) for 63 coins? Worn gear stays worn; a carried food, drink or potion shows empty until the Bank holds more."
+  },
+  "afterPopup": {
+    "coinsBefore": 42,
+    "coins": 105,
+    "ingot": 0,
+    "flour": 6,
+    "dough": 0,
+    "popupGone": true
+  },
+  "errors": []
+}

@@ -16,7 +16,8 @@ import * as FightRoom from './FightRoom.js';
  * is, and walks them there.
  *
  * Where a hero is heading: holding a claim, beside that Token on the side they approached from,
- * facing it (the Token itself never moves to make room); otherwise beside their flag (`idleSpot`),
+ * facing it (the Token itself never moves to make room), or beside where its work is done (a
+ * Hideout's thief by the camp it robs, the claim's `siteId`); otherwise beside their flag (`idleSpot`),
  * where they potter: a pause of a few seconds, a short stroll to a random spot close by, another
  * pause. Strolls are measured from the flag's idle spot, so they stay within easy sight of it and
  * move with it. The destination is worked out afresh every tick, so a hero follows a Token that is
@@ -306,6 +307,27 @@ function sideFor(body, centre) {
 }
 
 /**
+ * The side `heroId` takes beside `siteId`, a Token they stand by but do not hold (a Hideout's camp):
+ * the side they come from, unless another hero already stands by it there, then the other. Two thieves
+ * robbing one camp stand either side of it.
+ */
+function freeSideAt(heroId, body, siteId, centre) {
+    const side = sideFor(body, centre);
+    for (const [otherId, other] of BoardState.heroBodies()) {
+        if (otherId !== heroId && other.targetId && other.siteId === siteId && other.side === side) return -side;
+    }
+    return side;
+}
+
+/**
+ * The Token `claim`'s hero stands beside: where its work is done (`claim.siteId`, a Hideout's camp),
+ * else the claimed Token itself, while either stands on the mat.
+ */
+function siteOf(claim) {
+    return BoardState.getTokenById(claim.siteId) || BoardState.getTokenById(claim.instanceId);
+}
+
+/**
  * Where `heroId` is heading right now, updating the body's target bookkeeping
  * when the target changes. Null with no flag.
  */
@@ -325,20 +347,28 @@ function destinationOf(heroId, body) {
     const claim = BoardState.claimOfHero(heroId);
     if (claim) {
         stopPottering(body);
-        const token = BoardState.getTokenById(claim.instanceId);
-        const centre = token ? { x: token.x, y: token.y } : { x: claim.x, y: claim.y };
-        if (body.targetId !== claim.instanceId) {
+        const site = siteOf(claim);
+        const centre = site ? { x: site.x, y: site.y } : { x: claim.x, y: claim.y };
+        // Only a job done beside another Token (a Hideout's camp) is written on the body: every
+        // other body stays field for field as it was (the bench's hero hash reads it whole).
+        const away = site && site.id !== claim.instanceId ? site.id : undefined;
+        if (body.targetId !== claim.instanceId || body.siteId !== away) {
+            // A new job, or the same one now done elsewhere (a Hideout's thief sent to its camp, or
+            // back from a guarded one): they walk there and work only once they arrive.
             body.targetId = claim.instanceId;
-            body.side = sideFor(body, centre);
+            if (away) body.siteId = away;
+            else delete body.siteId;
+            body.side = away ? freeSideAt(heroId, body, away, centre) : sideFor(body, centre);
             body.atWork = null;
         }
-        return standingSpot(claim.typeId, centre, body.side);
+        return standingSpot(site?.typeId ?? claim.typeId, centre, body.side);
     }
 
     // Idle: beside the flag, or out on a stroll near it.
     if (body.targetId) stopPottering(body);      // just came off work
     body.targetId = null;
     body.atWork = null;
+    delete body.siteId;
     const flag = BoardState.flagOf(heroId);
     if (!flag) return null;
     const home = idleSpot(flag);
@@ -394,12 +424,12 @@ function step(heroId, body, delta) {
         return moved;
     }
 
-    // Standing beside their Token: face it. Usually the way
+    // Standing beside their Token (or the camp a Hideout robs): face it. Usually the way
     // they walked in anyway; not when the mat's edge sent them round to the far
     // side, or when they were already standing there.
     const claim = BoardState.claimOfHero(heroId);
     if (!body.moving && body.targetId) {
-        const target = claim ? BoardState.getTokenById(claim.instanceId) : null;
+        const target = claim ? siteOf(claim) : null;
         if (target && Math.abs(target.x - body.x) > ARRIVE_EPS) body.facing = target.x < body.x ? -1 : 1;
     }
 
@@ -455,6 +485,7 @@ function ensureBody(heroId) {
             delete body.limp;
             stopPottering(body);
             body.targetId = null;
+            delete body.siteId;
         }
         return body;
     }
@@ -487,13 +518,16 @@ function ensureHomeBody(heroId) {
 
 /**
  * After a load: stand `heroId` back beside `token`, on `side`, already working it: no walk from the
- * Guild Hall, no walk at all. `Flags` then restores the claim itself.
+ * Guild Hall, no walk at all. `site` is where its work is done when that is not the Token (a
+ * Hideout's camp, `Flags.siteIdOf`): they stand beside that. `Flags` then restores the claim itself.
  */
-export function restoreAtWork(heroId, token, side) {
-    const at = standingSpot(token.typeId, token, side);
+export function restoreAtWork(heroId, token, side, site = token) {
+    const by = site || token;
+    const at = standingSpot(by.typeId, by, side);
     BoardState.setHeroBody(heroId, {
         x: at.x, y: at.y, targetId: token.id, side, atWork: token.id,
-        moving: false, facing: token.x < at.x ? -1 : 1
+        moving: false, facing: by.x < at.x ? -1 : 1,
+        ...(by.id !== token.id ? { siteId: by.id } : {})
     });
 }
 
@@ -549,6 +583,7 @@ export function sendHome(heroId, { limp = false } = {}) {
     body.homeward = true;
     body.limp = !!limp;
     body.targetId = null;
+    delete body.siteId;
     body.atWork = null;
     body.moving = true;
 }

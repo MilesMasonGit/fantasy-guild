@@ -24,6 +24,7 @@
 import { DatabaseManager } from '../DatabaseManager.js';
 import { recipesForToken, contextTagsOf } from './recipePoolRegistry.js';
 import { resolveSpritePath } from '../../utils/AssetManager.js';
+import { summonLook } from './summonLook.js';
 import { EFFECTS } from './effectRegistry.js';
 import { expandBearer } from '../../systems/effects/effectLibrary.js';
 import { migrateAppliesTargets } from '../../systems/effects/effectMigration.js';
@@ -219,11 +220,12 @@ export function neverWearsOutType(typeId) {
     return answer;
 }
 
-/** The sprite path for a Token's art. */
+/** The sprite path for a Token's art: a summon's is {@link summonLook}'s, its enemy's until its own is drawn. */
 export function tokenSpritePath(typeId) {
     const def = getTokenType(typeId);
     if (!def) return null;
-    const sprite = def.sprite || typeId;
+    const look = summonLook(def, getTokenType);
+    const sprite = look ? look.sprite : (def.sprite || typeId);
     const resolved = resolveSpritePath(sprite);
     if (!resolved) return null;
     return resolved.startsWith('/') ? resolved : `/${resolved}`;

@@ -15,10 +15,10 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 }));
 
 /**
- * ⭐ The Item drawer's Use (brief 400 B4, in the actions row of brief 570 D3, beside 870 C1's Sell):
- * an item with a Use offers 1, 50 %, All -1 and All and a slider over the stack, and its button
- * pays the drops at once into the Bank; a line under it says what came, and what the Bank had no
- * room for waits on the mat as loot. An item with no Use shows Sell alone.
+ * ⭐ The Item drawer's Use, beside Sell: both read one amount control (1, 50 %, All -1 and All, a
+ * slider and a number box over the stack), starting on half the stack, and Use pays the drops at
+ * once into the Bank; a line under it says what came, and what the Bank had no room for waits on
+ * the mat as loot. An item with no Use shows Sell alone, under the same control.
  */
 
 const h = React.createElement;
@@ -59,28 +59,29 @@ const open = (id) => {
     return view;
 };
 const settle = () => act(async () => { await new Promise(r => setTimeout(r, 50)); });
-const preset = (view, name) => q(view, `[data-item-use-preset="${name}"]`);
+const preset = (view, name) => q(view, `[data-item-amount-preset="${name}"]`);
 
 describe('the Use control, beside Sell', () => {
-    it('an item with no Use shows Sell alone', () => {
+    it('an item with no Use shows Sell alone, under the same amount control', () => {
         InventoryManager.addItem('du_ore', 4);
         const view = open('du_ore');
         expect(q(view, '[data-item-drawer-use]')).toBeNull();
-        expect(q(view, '[data-item-use-amounts]')).toBeNull();
-        expect(q(view, '[data-item-drawer-sell]').textContent).toBe('Sell');
+        expect(q(view, '[data-item-amounts]')).not.toBeNull();
+        expect(q(view, '[data-item-drawer-sell]').textContent).toBe('Sell 2');
     });
 
-    it('an item with a Use: the amounts above the actions, Use before Sell in the row, 1 to start', () => {
+    it('an item with a Use: the amounts above the actions, Use before Sell in the row, half to start', () => {
         InventoryManager.addItem('du_crate', 10);
         const view = open('du_crate');
-        const amounts = q(view, '[data-item-use-amounts]');
+        const amounts = q(view, '[data-item-amounts]');
         const actions = q(view, '[data-item-drawer-actions]');
         expect(amounts.compareDocumentPosition(actions) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-        expect([...amounts.querySelectorAll('[data-item-use-preset]')].map(b => b.textContent)).toEqual(['1', '50%', 'All -1', 'All']);
+        expect([...amounts.querySelectorAll('[data-item-amount-preset]')].map(b => b.textContent)).toEqual(['1', '50%', 'All -1', 'All']);
         const buttons = [...actions.querySelectorAll('button')].map(b => b.textContent);
-        expect(buttons).toEqual(['Use 1', 'Sell']);
-        expect(preset(view, 'one').getAttribute('data-picked')).toBe('true');
-        expect(q(view, '[data-item-use-slider]')).toMatchObject({ min: '1', max: '10', value: '1' });
+        expect(buttons).toEqual(['Use 5', 'Sell 5']);
+        expect(preset(view, 'half').getAttribute('data-picked')).toBe('true');
+        expect(q(view, '[data-item-amount-slider]')).toMatchObject({ min: '1', max: '10', value: '5' });
+        expect(q(view, '[data-item-amount-box]').value).toBe('5');
     });
 
     it('each preset sets the amount, the slider any amount, and the button says it', () => {
@@ -94,9 +95,9 @@ describe('the Use control, beside Sell', () => {
         expect(button()).toBe('Use 9');
         fireEvent.click(preset(view, 'all'));
         expect(button()).toBe('Use 10');
-        fireEvent.change(q(view, '[data-item-use-slider]'), { target: { value: '7' } });
+        fireEvent.change(q(view, '[data-item-amount-slider]'), { target: { value: '7' } });
         expect(button()).toBe('Use 7');
-        expect([...q(view, '[data-item-use-amounts]').querySelectorAll('[data-picked="true"]')]).toHaveLength(0);
+        expect([...q(view, '[data-item-amounts]').querySelectorAll('[data-picked="true"]')]).toHaveLength(0);
         fireEvent.click(preset(view, 'one'));
         expect(button()).toBe('Use 1');
     });
@@ -104,7 +105,7 @@ describe('the Use control, beside Sell', () => {
     it('a stack of one: no slider, 50 % and All -1 greyed', () => {
         InventoryManager.addItem('du_crate', 1);
         const view = open('du_crate');
-        expect(q(view, '[data-item-use-slider]')).toBeNull();
+        expect(q(view, '[data-item-amount-slider]')).toBeNull();
         expect(preset(view, 'half').disabled).toBe(true);
         expect(preset(view, 'allButOne').disabled).toBe(true);
         expect(preset(view, 'all').disabled).toBe(false);
@@ -144,6 +145,7 @@ describe('the Use control, beside Sell', () => {
     it('names three things it gave and counts the rest', async () => {
         InventoryManager.addItem('du_bag', 2);
         const view = open('du_bag');
+        expect(q(view, '[data-item-drawer-use]').textContent).toBe('Use 1');
         fireEvent.click(q(view, '[data-item-drawer-use]'));
         await settle();
         expect(q(view, '[data-item-use-result]').textContent).toBe('Used 1 Use Bag: 1 DU_A, 1 DU_B, 1 DU_C and 2 more.');
@@ -154,6 +156,7 @@ describe('the Use control, beside Sell', () => {
         InventoryManager.addItem('du_crate', 4);
         InventoryManager.addItem('du_ore', 1);
         const view = open('du_crate');
+        fireEvent.click(preset(view, 'one'));
         fireEvent.click(q(view, '[data-item-drawer-use]'));
         await settle();
         expect(InventoryManager.getItemCount('du_seed')).toBe(0);
@@ -167,7 +170,7 @@ describe('the Use control, beside Sell', () => {
         fireEvent.click(q(view, '[data-item-drawer-sell]'));
         expect(q(view, '[data-item-drawer-sell-confirm]')).not.toBeNull();
         expect(q(view, '[data-item-drawer-use]')).toBeNull();
-        expect(q(view, '[data-item-use-amounts]')).toBeNull();
+        expect(q(view, '[data-item-amounts]')).toBeNull();
         fireEvent.click(q(view, '[data-item-drawer-sell-no]'));
         expect(q(view, '[data-item-drawer-use]')).not.toBeNull();
     });

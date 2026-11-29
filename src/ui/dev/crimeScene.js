@@ -1,4 +1,4 @@
-// the eye-check scene for Crime (brief 810 K4): a camp with a steal table, two Hideouts, a thief and a fighter
+// the eye-check scene for Crime: a camp with a steal table, two Hideouts, thieves of each kind and a fighter
 // ⚠️ QA BUILDS ONLY, and temporary: wired to a QA panel button for the owner's look, then deleted.
 
 import { EventBus } from '../../systems/core/EventBus.js';
@@ -9,6 +9,7 @@ import * as MatPlacement from '../../systems/board/MatPlacement.js';
 import * as SpawnerSystem from '../../systems/board/SpawnerSystem.js';
 import * as TileModifiers from '../../systems/board/TileModifiers.js';
 import * as Orders from '../../systems/board/Orders.js';
+import * as Summons from '../../systems/board/Summons.js';
 import * as HeroManager from '../../systems/hero/HeroManager.js';
 import * as SkillSystem from '../../systems/hero/SkillSystem.js';
 import { GuildUpgradeManager } from '../../systems/progression/GuildUpgradeManager.js';
@@ -28,18 +29,24 @@ import { xpForLevel } from '../../utils/XPCurve.js';
  *   (50 %), 6 coins every theft and a rare Wheat Seed (5 %), the camp's Crime level 5;
  * - QA Hideout and QA Quiet Hideout (Quiet 20) in the pasture's reach, a theft every 4 s;
  * - QA Thief (Crime 3, Melee 20) ordered onto the QA Hideout, which has no camp chosen yet; QA
- *   Fighter (Melee 40) at the Guild Hall, to beat a guard. At Crime 3 against 5 the thief is caught
- *   about one theft in three at the QA Hideout, one in nine at the Quiet one; caught, they go for
- *   the guard, beat it and go back to stealing.
+ *   Fighter (Melee 40) at the Guild Hall, to beat a guard or be a second thief; QA Weak Thief
+ *   (Crime 1, Melee 1) at the Guild Hall, who loses to a guard; and QA Summoned Thief (Crime 3), a
+ *   Summoned worker idle by the QA Circle, who never fights. At Crime 3 against 5 a thief is caught
+ *   about one theft in three at the QA Hideout, one in nine at the Quiet one; the thief steals at the
+ *   pasture, and caught, fights the guard on top of it where they stand and steals on.
  * ⚠️ Changes the game, like Spawn Party.
  */
 const COW = 'qa_crime_cow';
 const PASTURE = 'qa_crime_pasture';
 const HIDEOUT = 'qa_crime_hideout';
 const QUIET = 'qa_crime_quiet_hideout';
+const CIRCLE = 'qa_crime_circle';
+const SUMMON = 'qa_crime_summoned_thief';
 const THIEF_LEVEL = 3;
 const THIEF_MELEE = 20;
 const FIGHTER_LEVEL = 40;
+/** The Summoned thief's charges: one a theft, plenty for the look. */
+const SUMMON_CHARGES = 200;
 
 const works = (id) => ({ id: `stm_${id}_works`, keyword: KEYWORD.STATION, payload: { skill: 'crime', stationKind: HIDEOUT_KIND } });
 const hideout = (id, name, statements) => ({
@@ -74,14 +81,52 @@ function registerScene() {
         [QUIET]: hideout(QUIET, 'QA Quiet Hideout', [works(QUIET), {
             id: `stm_${QUIET}_quiet`, keyword: KEYWORD.PROVIDES, to: null, reach: 'self',
             payload: { type: EFFECT_TYPES.QUIET, bucket: 'flat', value: 20, category: 'crime' }
-        }])
+        }]),
+        // Nobody works it: it only calls the Summoned thief once, as the scene is laid.
+        [CIRCLE]: {
+            id: CIRCLE, name: 'QA Circle', tokenType: 'station', rarity: 'rare', theme: 'qa', uses: null, sprite: 't_campfire',
+            summonCircle: { charges: SUMMON_CHARGES, perLevel: 0 },
+            config: { skill: 'summoning', skillRequired: 1, cycleTimeMs: 4000, xp: 0, inputs: [], outputs: [] },
+            statements: [{ id: `stm_${CIRCLE}_works`, keyword: KEYWORD.STATION, payload: { skill: 'summoning' } }]
+        },
+        // No art of its own: drawn as a summon with none is (the recruit, or its cow where summons
+        // borrow their enemy's look).
+        [SUMMON]: {
+            id: SUMMON, name: 'QA Summoned Thief', rarity: 'common', theme: 'qa',
+            summon: { of: COW, skills: { crime: THIEF_LEVEL } }
+        }
     });
 }
 
-function place(typeId, near) {
-    const at = MatPlacement.findSpot(typeId, near, { reach: 200 });
+function placeAt(typeId, at) {
     const instance = at ? BoardState.createTokenInstance(typeId, tokenStartingUses(typeId)) : null;
     return instance && Placement.placeTokenAt(instance, at)?.success ? instance : null;
+}
+
+function place(typeId, near) {
+    return placeAt(typeId, MatPlacement.findSpot(typeId, near, { reach: 200 }));
+}
+
+/**
+ * A Hideout in `camp`'s reach: the free spot nearest `near`, or, on a crowded mat where that is out
+ * of reach, the first free spot round the camp from `near`'s side.
+ */
+function placeInReach(typeId, camp, near) {
+    const reach = reachRadius();
+    const inReach = (p) => !!p && Math.hypot(p.x - camp.x, p.y - camp.y) <= reach - 1;
+    let at = MatPlacement.findSpot(typeId, near, { reach: 200 });
+    if (!inReach(at)) {
+        at = null;
+        const from = Math.atan2(near.y - camp.y, near.x - camp.x);
+        for (let d = 150; !at && d < reach; d += 30) {
+            for (let k = 0; k < 24 && !at; k++) {
+                const a = from + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (Math.PI / 12);
+                const p = { x: Math.round(camp.x + Math.cos(a) * d), y: Math.round(camp.y + Math.sin(a) * d) };
+                if (MatPlacement.isLegal(typeId, p)) at = p;
+            }
+        }
+    }
+    return placeAt(typeId, at);
 }
 
 function addHero(name, skills) {
@@ -109,17 +154,22 @@ export function setUpCrimeScene() {
     const pasture = place(PASTURE, centre);
     if (!pasture) return { ok: false, error: 'No room on the mat for the QA Pasture' };
     const side = Math.round(reachRadius() * 0.7);
-    const loud = place(HIDEOUT, { x: pasture.x - side, y: pasture.y });
-    const quiet = place(QUIET, { x: pasture.x + side, y: pasture.y });
+    const loud = placeInReach(HIDEOUT, pasture, { x: pasture.x - side, y: pasture.y });
+    const quiet = placeInReach(QUIET, pasture, { x: pasture.x + side, y: pasture.y });
     if (!loud || !quiet) return { ok: false, error: 'No room on the mat for the QA Hideouts' };
     for (let i = 0; i < 3; i++) SpawnerSystem.attemptSpawn(pasture, getTokenType(PASTURE));
     TileModifiers.rebuildAll();
 
     const thief = addHero('QA Thief', { crime: THIEF_LEVEL, melee: THIEF_MELEE });
     const fighter = addHero('QA Fighter', { melee: FIGHTER_LEVEL });
+    const weak = addHero('QA Weak Thief', { crime: 1 });
     EventBus.publish(ENGINE_EVENTS.HEROES_UPDATED, { source: 'dev_crime_scene' });
-    if (!thief || !fighter) return { ok: false, error: 'The roster would not take the QA heroes' };
+    if (!thief || !fighter || !weak) return { ok: false, error: 'The roster would not take the QA heroes' };
     const order = Orders.orderAt(thief.id, { x: loud.x, y: loud.y });
     if (!order?.success) return { ok: false, error: order?.reason || 'The thief would not take the Hideout' };
+
+    const circle = place(CIRCLE, { x: pasture.x, y: pasture.y + side });
+    const summoned = circle ? Summons.chargeFromCircle(circle, SUMMON, null) : null;
+    if (!summoned) return { ok: false, error: 'No room on the mat for the QA Circle' };
     return { ok: true };
 }

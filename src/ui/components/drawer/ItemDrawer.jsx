@@ -11,11 +11,12 @@ import { itemTagPills } from './itemTags.js';
 import { useShownBankEntry } from './bankInspection.js';
 import { lifetimeOf } from '../../../systems/progression/collectionLog.js';
 import { itemKey } from '../../../systems/progression/ledger/engine.js';
-import { bankStackWorth, sellBankStack } from '../../../systems/inventory/Coins.js';
+import { bankSaleWorth, sellFromBank } from '../../../systems/inventory/Coins.js';
 import { applyItemUse } from '../../../systems/inventory/ItemUse.js';
 import { InventoryManager } from '../../../systems/inventory/InventoryManager.js';
 import { hasUse } from '../../../config/registries/itemUse.js';
-import { ItemUseAmounts, ItemUseResult } from './ItemUseControl.jsx';
+import { ItemUseResult } from './ItemUseControl.jsx';
+import { ItemAmounts, amountForPreset } from './ItemAmountControl.jsx';
 import { KitButton, KIT_BUTTON_TONE } from '../base/KitButton.jsx';
 import { lookUpItem } from '../encyclopedia/encyclopediaLink.js';
 import { coinsText } from '../base/coinsText.js';
@@ -29,8 +30,9 @@ export const DRAWER_SPRITE_PX = 128;
  * tab's first item, else a calm empty line (`bankInspection.js` picks). Top to bottom: the name
  * with the book to its Encyclopedia page, the sprite at 4×, the count, the tags as pills (each
  * explains itself on hover), what it does (tool, break chance, weapon stats, resists, what it
- * restores, the description), then the actions (Use, for an item that has one, and Sell) and, at
- * the foot, how many were collected this run.
+ * restores, the description), then how many to take (shared by Use and Sell, starting on half the
+ * stack), the actions (Use, for an item that has one, and Sell) and, at the foot, how many were
+ * collected this run.
  *
  * The last Use's result stays under the actions while its item is shown, and after a Use that took
  * the whole stack on whatever the drawer shows next, until another item is picked or the Bank closes.
@@ -66,21 +68,23 @@ export const ItemDrawerBody = ({ entry, lastUse = null, onUsed = null }) => {
     const facts = itemTipFacts(template);
     const pills = itemTagPills(template);
     const collected = lifetimeOf(itemKey(entry.id)).collected || 0;
-    const [confirming, setConfirming] = useState(false);
+    // The count being confirmed, fixed when Sell was pressed, or null: what is confirmed is what sells.
+    const [confirming, setConfirming] = useState(null);
     const usable = hasUse(template);
-    const [amount, setAmount] = useState(1);
-    // The stack shrinks as it is used: the amount follows it down.
-    const useCount = Math.max(1, Math.min(count, amount));
+    const [amount, setAmount] = useState(() => amountForPreset('half', count));
+    // The stack shrinks as it is used or sold: the amount follows it down.
+    const takeCount = Math.max(1, Math.min(count, amount));
     const use = () => {
-        const result = applyItemUse(entry.id, useCount);
+        const result = applyItemUse(entry.id, takeCount);
         if (result) onUsed?.(result);
     };
     // Only the Bank's stack is sold: worn copies stay worn, and a carried consumable reads the Bank's count.
     const sell = () => {
-        sellBankStack(entry.id);
-        setConfirming(false);
+        sellFromBank([{ itemId: entry.id, count: confirming }]);
+        setConfirming(null);
     };
-    const pay = bankStackWorth(entry.id).coins;
+    const sale = confirming != null ? bankSaleWorth([{ itemId: entry.id, count: confirming }]) : null;
+    const sellingAll = sale != null && sale.count >= count;
     return (
         <>
             {/* 1. The name, and the book in the top corner. */}
@@ -131,17 +135,20 @@ export const ItemDrawerBody = ({ entry, lastUse = null, onUsed = null }) => {
             </div>
             {/* 6. The actions (Use, Sell) and, at the very foot, collected this run. */}
             <footer className="shrink-0 flex flex-col gap-2 px-3 pt-2 pb-3 border-t border-gi-border/40">
-                {usable && !confirming && <ItemUseAmounts count={count} amount={useCount} onAmount={setAmount} />}
+                {!sale && <ItemAmounts count={count} amount={takeCount} onAmount={setAmount} />}
                 <div data-item-drawer-actions className="flex flex-wrap items-center gap-2">
-                    {confirming ? (
+                    {sale ? (
                         <>
                             <p data-item-drawer-sell-confirm className="w-full ui-text-small text-amber-200 leading-snug">
-                                {t('bank.drawer.sellConfirm', { count: count.toLocaleString('en-US'), item: template.name, pay: coinsText(pay) })}
+                                {t(sellingAll ? 'bank.drawer.sellConfirmAll' : 'bank.drawer.sellConfirm', {
+                                    count: sale.count.toLocaleString('en-US'), item: template.name, pay: coinsText(sale.coins)
+                                })}
+                                {sellingAll && <> {t('bank.sellNote')}</>}
                             </p>
                             <KitButton tone={KIT_BUTTON_TONE.MAIN} onClick={sell} buttonClassName="py-1 px-3 text-xs" data-item-drawer-sell-yes>
                                 {t('common.confirm')}
                             </KitButton>
-                            <KitButton tone={KIT_BUTTON_TONE.PLAIN} onClick={() => setConfirming(false)} buttonClassName="py-1 px-3 text-xs" data-item-drawer-sell-no>
+                            <KitButton tone={KIT_BUTTON_TONE.PLAIN} onClick={() => setConfirming(null)} buttonClassName="py-1 px-3 text-xs" data-item-drawer-sell-no>
                                 {t('common.cancel')}
                             </KitButton>
                         </>
@@ -152,19 +159,25 @@ export const ItemDrawerBody = ({ entry, lastUse = null, onUsed = null }) => {
                                     tone={KIT_BUTTON_TONE.MAIN}
                                     onClick={use}
                                     buttonClassName="py-1 px-3 text-xs"
-                                    title={t('bank.drawer.useTip', { count: useCount.toLocaleString('en-US'), item: template.name })}
+                                    title={t('bank.drawer.useTip', { count: takeCount.toLocaleString('en-US'), item: template.name })}
                                     data-item-drawer-use
                                 >
-                                    {t('bank.drawer.use', { count: useCount.toLocaleString('en-US') })}
+                                    {t('bank.drawer.use', { count: takeCount.toLocaleString('en-US') })}
                                 </KitButton>
                             )}
-                            <KitButton tone={KIT_BUTTON_TONE.MAIN} onClick={() => setConfirming(true)} buttonClassName="py-1 px-3 text-xs" data-item-drawer-sell>
-                                {t('bank.drawer.sell')}
+                            <KitButton
+                                tone={KIT_BUTTON_TONE.MAIN}
+                                onClick={() => setConfirming(takeCount)}
+                                buttonClassName="py-1 px-3 text-xs"
+                                title={t('bank.drawer.sellTip', { count: takeCount.toLocaleString('en-US'), item: template.name })}
+                                data-item-drawer-sell
+                            >
+                                {t('bank.drawer.sell', { count: takeCount.toLocaleString('en-US') })}
                             </KitButton>
                         </>
                     )}
                 </div>
-                {lastUse && !confirming && <ItemUseResult result={lastUse} />}
+                {lastUse && !sale && <ItemUseResult result={lastUse} />}
                 <div data-item-drawer-collected className="ui-text-small text-gi-muted tabular-nums">
                     {t('bank.drawer.collected', { count: collected.toLocaleString('en-US') })}
                 </div>

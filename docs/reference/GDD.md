@@ -1129,15 +1129,26 @@ less micromanagement than area flags).
   crit, a drink's buff; the tooltip lists them too, owner 2026-11-21, T-639), the actions, and how
   many were collected this run. A press that moves 8 px is a drag instead, and the click that ends
   a drag picks nothing; in Select mode a click selects. The mat stays where it is while the Bank is
-  open. **Sell** takes the Bank's whole stack for its coin worth, after a confirm (brief 870 C1; it
-  replaced Discard), and **Use** stands beside it for an item that has one (below).
-  *(`ItemDrawer.jsx`, `SideDrawer.jsx`)*
+  open. **Sell N** sells as many of the Bank's stack as the amount says, for their coin worth
+  (brief 870 C1, it replaced Discard; how many, brief 970 P7), and **Use N** stands before it for
+  an item that has one (below). One amount control over the actions serves both: **1, 50 %, All −1
+  and All** (half rounds up; on a stack of one, 50 % and All −1 are greyed), a **slider** and a
+  **number box** over the stack (neither on a stack of one), every part showing the same amount; it
+  **starts on half the stack**. A number typed above the stack reads as the stack, 0 or less as 1.
+  **Every sale asks first**, naming the count, the item and the coins ("Sell 5 Copper Ore for 15
+  coins?"; selling the whole stack also says worn gear stays worn and a carried food, drink or
+  potion shows empty); the amount steps aside while it asks, and what was confirmed is what sells.
+  Only the Bank's stack is counted: a worn gear copy is out of the Bank and stays worn. In Select
+  mode, **Sell selected** opens a window listing the selected stacks: a bar of the four presets
+  over the lines sets every line to that share of its own stack, each line has the same amount
+  control and starts on half, a line changed after the bar keeps its amount until the bar is
+  pressed again, and the window's total is the sale's one confirm (Cancel, Escape or the X sell
+  nothing). *(`ItemDrawer.jsx`, `ItemAmountControl.jsx`, `SellSelectedPopup.jsx`, `Coins.js`)*
 - **Using items** — **Built (brief 400 B4); no shipped item has a Use yet** (the Bird Nest's comes
   as a content pack). An item may carry a **Use**, authored in the CMS item editor as drops (`use:
   { drops: [{ itemId, chance, minQty, maxQty }] }`, a recipe output's chance and amounts). In the
-  Item drawer an item with a Use shows **1, 50 %, All −1 and All** (half rounds up; on a stack of
-  one, 50 % and All −1 are greyed) and a **slider** over the stack, then a **Use N** button beside
-  Sell. Use **pays out at once, into the Bank, with no hero**, station or time, and asks no
+  Item drawer an item with a Use takes its amount from the drawer's amount control (above), then a
+  **Use N** button beside Sell. Use **pays out at once, into the Bank, with no hero**, station or time, and asks no
   confirm: each copy rolls every drop as a work cycle rolls its outputs (its chance, then an amount
   from min to max) on the game's own random numbers; no rule reaches it (no Yield, Double Loot or
   Lucky). Past 10,000 copies at once each drop pays its expected amount, made whole by chance. The

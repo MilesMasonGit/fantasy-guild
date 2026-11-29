@@ -1,4 +1,4 @@
-/** Economic simulator, pass 2 of 5: ANCHOR. Elects exactly one anchor source per item: the lowest-level source, ties breaking to the more common rarity, then Token before Recipe before an item's Use (which ranks at the level its item is first had at). A designer can override with an explicit Anchor flag on one output; passive and deferred Token kinds never anchor. Value-independent: nothing here asks what anything is worth. An election is written back to the item's `valueSource` by `sim/writeBack.js`; this pass itself writes nothing, a caller gets a Map. */
+/** Economic simulator, pass 2 of 5: ANCHOR. Elects exactly one anchor source per item: the lowest-level source, ties breaking to the more common rarity, then Token before Recipe before an item's Use (which ranks at the level its item is first had at). A designer can override with an explicit Anchor flag on one output; passive and deferred Token kinds never anchor. An election, stored, flagged or ranked first, that would deadlock the price walk by waiting on a source that also yields its item gives way to the best source that deadlocks nothing (`settleDeadlocks`), and no re-election card offers a source that would deadlock it in any way (`waitRound`). Value-independent: nothing here asks what anything is worth. An election is written back to the item's `valueSource` by `sim/writeBack.js`; this pass itself writes nothing, a caller gets a Map. */
 
 import { TOKEN_RARITIES } from '../../../../src/config/registries/tokenConstants.js';
 import { isDeferredKind } from './fieldAdapter.js';
@@ -116,6 +116,8 @@ export function runAnchorPass(entities, { skipped = new Map(), items = {}, token
     }
 
     const elections = new Map();
+    // itemId → its eligible sources in election order, and a stored anchor that is no longer one.
+    const picks = new Map();
 
     for (const itemId of allItemIds) {
         const all = candidates.get(itemId) || [];
@@ -155,7 +157,6 @@ export function runAnchorPass(entities, { skipped = new Map(), items = {}, token
         }
 
         const flagged = eligible.filter(c => c.output.anchor);
-        const pool = flagged.length > 0 ? flagged : eligible;
         if (flagged.length > 1) {
             rows.push(makeRow(
                 SEVERITY.INFO,
@@ -164,48 +165,214 @@ export function runAnchorPass(entities, { skipped = new Map(), items = {}, token
                 { itemId, remedies: ['Leave the flag on exactly one output.'] }
             ));
         }
-        const winner = [...pool].sort(compareCandidates)[0];
-        const reason = describeReason(winner, flagged.length > 0);
+        // Flagged outputs first: a flag wins the election, and an unflagged source is reached only when every flagged one would deadlock the walk.
+        const ranked = [
+            ...flagged.sort(compareCandidates),
+            ...eligible.filter(c => !c.output.anchor).sort(compareCandidates),
+        ];
 
         // Stickiness: an existing election is read from the item's `valueSource` and kept even when a newer source would now out-rank it; a different winner becomes an Info row and a one-click re-election, never a silent re-price.
         // ⚠️ The single deliberate exception to the simulator never reading its own output.
         const stored = itemRecords.get(itemId)?.valueSource ?? null;
         const storedCandidate = stored ? eligible.find(c => c.entity.id === stored) : null;
 
-        if (stored && !storedCandidate) {
+        picks.set(itemId, { ranked, stale: stored && !storedCandidate ? stored : null });
+        elections.set(itemId, storedCandidate
+            ? electionOf(itemId, storedCandidate, { sticky: true, reason: `kept: stored election (${describeReason(storedCandidate, storedCandidate.output.anchor)})` })
+            : electionOf(itemId, ranked[0], { reason: describeReason(ranked[0], ranked[0].output.anchor) }));
+    }
+
+    const byId = new Map(entities.map(e => [e.id, e]));
+    const moved = settleDeadlocks(picks, elections, byId);
+
+    for (const [itemId, { ranked, stale }] of picks) {
+        const election = elections.get(itemId);
+        if (stale) {
             rows.push(makeRow(
                 SEVERITY.INFO,
                 'stale-election',
-                `${itemId}'s stored anchor ${stored} is no longer an eligible source — re-electing ${winner.entity.name}.`,
-                { itemId, entityId: stored }
+                `${itemId}'s stored anchor ${stale} is no longer an eligible source — re-electing ${election.sourceName}.`,
+                { itemId, entityId: stale }
             ));
         }
 
-        if (storedCandidate && storedCandidate.entity.id !== winner.entity.id) {
-            rows.push(makeRefusal('anchor-candidate-changed', {
-                what: `${winner.entity.name} would now out-rank ${storedCandidate.entity.name} as ${itemId}'s anchor.`,
-                why: 'The stored election is kept until you say otherwise, because adding one Token must never silently re-price a chain.',
-            }, {
-                itemId,
-                entityId: winner.entity.id,
-                detail: { kept: storedCandidate.entity.id, wouldElect: winner.entity.id },
-            }));
+        let passed = moved.get(itemId) ?? null;
+        if (election.sticky) {
+            // The card names the best source that out-ranks the kept one and deadlocks nothing, so accepting it can never leave a chain unpriced.
+            // ⚠️ Every way round counts here, an ingredient loop too: a card the next Recalculate would have to undo is no offer.
+            for (const candidate of ranked) {
+                if (candidate.entity.id === election.sourceId) break;
+                const { wait, together } = cardMove(itemId, candidate, { byId, elections, picks });
+                if (!wait) {
+                    const others = together.filter(id => id !== itemId);
+                    rows.push(makeRefusal('anchor-candidate-changed', {
+                        what: `${candidate.entity.name} would now out-rank ${election.sourceName} as ${itemId}'s anchor${others.length ? `, together with ${others.join(', ')}, which it also yields: re-electing one without the others would deadlock the price walk` : ''}.`,
+                        why: 'The stored election is kept until you say otherwise, because adding one Token must never silently re-price a chain.',
+                    }, {
+                        itemId,
+                        entityId: candidate.entity.id,
+                        detail: { kept: election.sourceId, wouldElect: candidate.entity.id, ...(others.length ? { together: others } : {}) },
+                    }));
+                    break;
+                }
+                passed ??= { candidate, wait, stored: false, card: true };
+            }
         }
-
-        const elected = storedCandidate ?? winner;
-        elections.set(itemId, {
-            itemId,
-            sourceId: elected.entity.id,
-            sourceName: elected.entity.name,
-            kind: elected.entity.kind,
-            level: elected.entity.kind === 'use' ? elected.level : elected.entity.level,
-            reason: storedCandidate ? `kept: stored election (${describeReason(elected, elected.output.anchor)})` : reason,
-            sticky: Boolean(storedCandidate),
-            output: elected.output,
-        });
+        if (passed) rows.push(deadlockRow(itemId, passed, election, byId));
     }
 
     return { elections, candidates, refused, useLevels, rows };
+}
+
+/**
+ * What re-electing `candidate` for `itemId` would have to move to deadlock nothing: `{ wait: null, together }`
+ * when moving `together` (the item and every other item it must take along) to the candidate leaves the walk a
+ * way in, or `{ wait }`, the way round that no move fixes.
+ * ⚠️ Two sources that yield the same items must not split their anchors, or each waits on the other for the
+ * items the other prices. So an item the candidate also yields joins the move when that is the wait, and the
+ * candidate out-ranks the item's own anchor too (it would be that item's card anyway); one it does not
+ * out-rank, or a wait through an ingredient, is no offer.
+ */
+function cardMove(itemId, candidate, { byId, elections, picks }) {
+    const together = [itemId];
+    for (;;) {
+        const wait = waitRound(new Set(together), candidate.entity.id, { byId, elections }, { ingredients: true });
+        if (!wait) return { wait: null, together };
+        const step = wait.path[0];
+        if (step?.kind !== 'yields' || together.includes(step.itemId) || !outRanks(candidate.entity.id, step.itemId, { elections, picks })) return { wait };
+        together.push(step.itemId);
+    }
+}
+
+/** Whether `sourceId` ranks above the anchor `itemId` has now. */
+function outRanks(sourceId, itemId, { elections, picks }) {
+    const ranked = picks.get(itemId)?.ranked ?? [];
+    const at = ranked.findIndex(c => c.entity.id === sourceId);
+    const now = ranked.findIndex(c => c.entity.id === elections.get(itemId)?.sourceId);
+    return at !== -1 && now !== -1 && at < now;
+}
+
+/** One item's election record, from the candidate it elects. */
+function electionOf(itemId, candidate, { sticky = false, reason }) {
+    return {
+        itemId,
+        sourceId: candidate.entity.id,
+        sourceName: candidate.entity.name,
+        kind: candidate.entity.kind,
+        level: candidate.entity.kind === 'use' ? candidate.level : candidate.entity.level,
+        reason,
+        sticky,
+        output: candidate.output,
+    };
+}
+
+/**
+ * The way the price walk would wait from `candidateId` round to itself if it anchored `itemIds` (a Set), every
+ * other election as it stands, or null when there is none. The walk prices a source once every item it needs,
+ * and every item it also yields that another source anchors, has a value: it waits on the anchors of those
+ * items. The candidate deadlocks when it waits, any number of steps on, on a source that waits on it for one of
+ * these very items: one that also yields it, or (`ingredients`) one that needs it. Breadth first, so the way
+ * named is a shortest one: `{ path: [{ from, to, itemId, kind: 'needs' | 'yields' }], closes: { at, kind, itemId } }`.
+ * ⚠️ It must read waits exactly as `pricingPass` does (`inputValuePerCycle`, `coOutputsSettled`), every
+ * output whatever its chance included: a wait the walk does not have would refuse a good source, and one it
+ * has but this misses would let a deadlock through. Each source is visited once, so one call costs one pass
+ * over the sources' inputs and outputs.
+ */
+function waitRound(itemIds, candidateId, { byId, elections }, { ingredients = false } = {}) {
+    const anchorOf = (id) => (itemIds.has(id) ? candidateId : elections.get(id)?.sourceId ?? null);
+    const reachedBy = new Map([[candidateId, null]]);
+    const queue = [candidateId];
+    for (let head = 0; head < queue.length; head += 1) {
+        const entity = byId.get(queue[head]);
+        if (!entity) continue;
+        const yielded = entity.id !== candidateId ? entity.outputs.find(o => itemIds.has(o.itemId)) : null;
+        const needed = !yielded && ingredients ? entity.inputs.find(i => itemIds.has(i.itemId)) : null;
+        if (yielded || needed) {
+            const path = [];
+            for (let step = reachedBy.get(entity.id); step; step = reachedBy.get(step.from)) path.unshift(step);
+            return { path, closes: { at: entity.id, kind: yielded ? 'yields' : 'needs', itemId: (yielded ?? needed).itemId } };
+        }
+        const follow = (item, kind) => {
+            const to = item ? anchorOf(item) : null;
+            if (!to || to === entity.id || reachedBy.has(to)) return;
+            reachedBy.set(to, { from: entity.id, to, itemId: item, kind });
+            queue.push(to);
+        };
+        for (const input of entity.inputs) follow(input.itemId, 'needs');
+        for (const output of entity.outputs) follow(output.itemId, 'yields');
+    }
+    return null;
+}
+
+/**
+ * Move every election that deadlocks the walk to the best-ranked source that deadlocks nothing, so a chain
+ * that can be priced is priced. Returns itemId → what was passed over, for its row.
+ * ⚠️ Only a wait that closes through a source also yielding the item moves an election here: of a source
+ * that needs an item and the source that yields it too, the one that needs it gives way, which is the
+ * direction the walk can enter. A loop of ingredients alone (a recipe cycle) is left to the walk's own
+ * recipe-cycle refusal: no source in it is the one to blame, and re-electing one would re-price content
+ * that has a named refusal today.
+ * ⚠️ An election the rule chose gives way before a stored one, which is the author's: two sources that yield
+ * the same two items each wait on the other, and the one an author never chose is the one to move.
+ * ⚠️ A source left behind is barred for that item for the rest of the run, so no election returns to one
+ * it left: each item moves at most once per source it has, and the scan ends.
+ */
+function settleDeadlocks(picks, elections, byId) {
+    const graph = { byId, elections };
+    const moved = new Map();
+    const barred = new Set();
+    const contested = [...picks.keys()].filter(id => picks.get(id).ranked.length > 1);
+    for (let changed = true; changed;) {
+        changed = false;
+        const order = [...contested.filter(id => !elections.get(id).sticky), ...contested.filter(id => elections.get(id).sticky)];
+        for (const itemId of order) {
+            const election = elections.get(itemId);
+            const only = new Set([itemId]);
+            const wait = waitRound(only, election.sourceId, graph);
+            if (!wait) continue;
+            barred.add(`${itemId}|${election.sourceId}`);
+            const { ranked } = picks.get(itemId);
+            const next = ranked.find(c => !barred.has(`${itemId}|${c.entity.id}`) && !waitRound(only, c.entity.id, graph, { ingredients: true }));
+            if (!next) continue;
+            const candidate = ranked.find(c => c.entity.id === election.sourceId);
+            if (!moved.has(itemId)) moved.set(itemId, { candidate, wait, stored: election.sticky, card: false });
+            elections.set(itemId, electionOf(itemId, next, {
+                reason: `${describeReason(next, next.output.anchor)}; ${moved.get(itemId).candidate.entity.name} would deadlock the price walk`,
+            }));
+            changed = true;
+            break;
+        }
+    }
+    return moved;
+}
+
+/** The row naming a source passed over because it would deadlock the walk, and the way it would wait round. */
+function deadlockRow(itemId, { candidate, wait, stored, card }, election, byId) {
+    const nameOf = (id) => byId.get(id)?.name ?? id;
+    const name = candidate.entity.name;
+    const verb = (kind) => (kind === 'needs' ? 'needs' : 'also yields');
+    const steps = wait.path.map(s => `${nameOf(s.from)} ${verb(s.kind)} ${s.itemId}, priced by ${nameOf(s.to)}`);
+    const end = `${nameOf(wait.closes.at)} ${verb(wait.closes.kind)} ${wait.closes.itemId}`;
+    const why = steps.length === 0
+        ? `${name} needs ${wait.closes.itemId} to make it: it would wait on itself, and no chain through it would get a value.`
+        : `${[...steps, end].join(steps.length > 1 ? '; ' : ', and ')}: each would wait on the other, and neither chain would get a value.`;
+    const what = card
+        ? `${name} would out-rank ${election.sourceName} as ${itemId}'s anchor, but it would deadlock the price walk, so it is not offered.`
+        : stored
+            ? `${itemId}'s stored anchor ${name} would deadlock the price walk, so ${election.sourceName} prices it instead.`
+            : candidate.output.anchor
+                ? `${itemId}'s anchor flag is on ${name}, which would deadlock the price walk, so ${election.sourceName} prices it instead.`
+                : `${name} ranks first as ${itemId}'s anchor but would deadlock the price walk, so ${election.sourceName} prices it instead.`;
+    return makeRefusal('anchor-would-deadlock', { what, why }, {
+        itemId,
+        entityId: candidate.entity.id,
+        detail: { passedOver: candidate.entity.id, elected: election.sourceId, stored, flagged: candidate.output.anchor, path: wait.path, closes: wait.closes },
+        elected: election.sourceName,
+        source: name,
+        through: wait.path[0]?.itemId ?? null,
+        closes: wait.closes.kind,
+        at: nameOf(wait.closes.at),
+    });
 }
 
 /**

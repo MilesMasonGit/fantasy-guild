@@ -63,6 +63,18 @@ export const REFUSAL_CATALOGUE = Object.freeze({
         ],
     },
 
+    // Info: the election already went to a source that deadlocks nothing, so every chain keeps a value; the row says what was passed over and how to free it.
+    'anchor-would-deadlock': {
+        severity: SEVERITY.INFO,
+        remedies: ({ elected, source, through, closes, at } = {}) => [
+            `Nothing, if ${elected} is a fine source for it: every chain keeps a value.`,
+            ...(through ? [`Re-elect ${through}'s anchor to a source that does not wait on this item (its own card, if one is offered); ${source} can be offered after.`] : []),
+            closes === 'needs'
+                ? `Make ${source} from something that does not need this item.`
+                : `Take this item off ${at}'s outputs, if ${source} is meant to be its source.`,
+        ],
+    },
+
     // The one refusal aimed at the developer's dials: it says the dial set itself has broken the progression guard, so every remedy names a dial.
     'progression-guard': {
         severity: SEVERITY.CRITICAL,

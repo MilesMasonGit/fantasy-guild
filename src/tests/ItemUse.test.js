@@ -5,7 +5,7 @@ import { ItemRateTracker } from '../systems/inventory/ItemRateTracker.js';
 import { registerItems } from '../config/registries/itemRegistry.js';
 import { itemUseDropsOf, hasUse, itemUseProblem } from '../config/registries/itemUse.js';
 import { applyItemUse, rollUse, ROLL_EACH_UP_TO } from '../systems/inventory/ItemUse.js';
-import { amountForPreset } from '../ui/components/drawer/ItemUseControl.jsx';
+import { amountForPreset } from '../ui/components/drawer/ItemAmountControl.jsx';
 import * as SpriteLayer from '../systems/board/SpriteLayer.js';
 import { EventBus } from '../systems/core/EventBus.js';
 import { ENGINE_EVENTS } from '../systems/core/engineEvents.js';

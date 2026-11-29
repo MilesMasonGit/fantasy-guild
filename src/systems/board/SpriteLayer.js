@@ -182,12 +182,30 @@ export function sourcePoint(source) {
 }
 
 /**
+ * Where a drop from `source` really comes from: a Token whose hero works it from beside another (a
+ * Hideout's thief at the camp it robs, `BoardState.workSiteOf`) drops there; any other source is
+ * itself.
+ */
+function landingSiteOf(source) {
+    if (typeof source !== 'string') return source;
+    // One hero works a Token, so its claim's hero is the one to ask.
+    const heroId = BoardState.heroOfInstance(source);
+    const site = heroId && BoardState.workTokenOf(heroId) === source ? BoardState.workSiteOf(heroId) : null;
+    return site || source;
+}
+
+/**
  * The ground a drop lands round, `{ x, y, r }` in mat units, or null for a source with no point.
  * A Token being worked: its job's area (`jobArea.taskRingOf`), round it and every hero standing at
- * it. A Token nobody works, a fight's Token whose hero has gone, or any other source point: a
- * circle round that point as wide as a one-hero job's area round it would be.
+ * it (where its work is done, {@link landingSiteOf}: a Hideout's loot lands round the camp robbed). A
+ * Token nobody works, a fight's Token whose hero has gone, or any other source point: a circle round
+ * that point as wide as a one-hero job's area round it would be.
  */
 export function landingAreaOf(source) {
+    return landingAreaAt(landingSiteOf(source));
+}
+
+function landingAreaAt(source) {
     const pos = sourcePoint(source);
     if (!pos) return null;
     const token = typeof source === 'string' ? BoardState.getTokenById(source) : null;
@@ -195,7 +213,7 @@ export function landingAreaOf(source) {
         const heroes = [];
         for (const [heroId, body] of BoardState.heroBodies()) {
             if (!body || body.moving || !Number.isFinite(body.x) || !Number.isFinite(body.y)) continue;
-            if (BoardState.workTokenOf(heroId) === token.id) heroes.push({ x: body.x, y: body.y });
+            if (BoardState.workSiteOf(heroId) === token.id) heroes.push({ x: body.x, y: body.y });
         }
         if (heroes.length) {
             const { x, y, r } = taskRingOf(token, heroes, LANDING_ART_SCALE);
@@ -334,8 +352,9 @@ export function addSprite(kind, refId, quantity = 1, source = null) {
     }
 
     ItemRateTracker.recordGain(refId, quantity);
-    const sourcePos = sourcePoint(source);
-    const area = landingAreaOf(source);
+    const from = landingSiteOf(source);
+    const sourcePos = sourcePoint(from);
+    const area = landingAreaAt(from);
     const mergeReach = mergeReachOf(sourcePos, area);
 
     // Find primary stacks of the same item

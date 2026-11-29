@@ -12,6 +12,7 @@ import { STRICT_RINGS, kitById, heroTokensOf } from '../../../../src/config/worl
 import { cellCentre, hexPoints, mapSize } from '../../../../src/ui/components/atlas/worldMapLayout.js';
 import { SeverityChip } from './LedgerProblems';
 import BiomeTable from './BiomeTable';
+import BiomeLookTable from './BiomeLookTable';
 import PlacePrices from './PlacePrices';
 
 const sectionHead = 'text-[10px] font-black uppercase tracking-wider text-gray-400';
@@ -156,6 +157,8 @@ export default function LedgerWorld({ onOpen, baseTables = undefined }) {
       <PlacePrices />
 
       <BiomeTable />
+
+      <BiomeLookTable />
 
       <section className={`${card} space-y-3`} aria-label="Many worlds">
         <div className="flex flex-wrap items-center gap-2">

@@ -22,17 +22,22 @@ import { inReach, tokensInReach, writePick } from './reachPick.js';
  * in place of a recipe's outputs (`RecipeResolver.effectiveIO`), and the enemies stand where they
  * stood: thieves and fighters share a camp.
  *
+ * The thief works **at the camp** ({@link workSiteOf}): their order and claim stay the Hideout's,
+ * whose cycle, card, reach and rules (Quiet, Coin Find, speed) are the theft's, but they stand
+ * beside the camp while it can be robbed, and their job's area, work bar and loot are there. With
+ * nothing to rob (no camp chosen, out of reach, gone, guarded) they stand by the Hideout.
+ *
  * A camp can be robbed when it is a working spawner of enemies (not marked for demolition), its
  * enemy carries a steal table, and it is not a **boss camp** (one the world tables list as a kit's
  * `bossCamps`): bosses are fought, never robbed. The camp's enemy is the first enemy its spawns name
  * that carries a table, and the camp's Crime level is that enemy's (`crime.crimeLevelOf`).
  *
  * A thief is **caught** at the odds of their Crime level against the camp's (`caughtChanceAt`). A
- * catch takes nothing and puts a **guard** on the camp (`Thefts.js`): one of the camp's enemy,
- * marked `guardOf` (the camp's id, saved), standing past the camp's cap and outside the Token cap.
- * While a guard stands on it ({@link guardOf}) the camp cannot be robbed: its Hideouts wait, saying
- * so. Any hero may fight the guard; a hero sent to the camp hunts it with the camp's own
- * (`Camps.isCampWork`).
+ * catch takes nothing and puts a **guard** on top of the camp (`Thefts.js`): one of the camp's
+ * enemy, marked `guardOf` (the camp's id, saved), standing on the camp's own point, past the camp's
+ * cap and outside the Token cap. While a guard stands on it ({@link guardOf}) the camp cannot be
+ * robbed: its Hideouts wait, saying so. Any hero may fight the guard; a hero sent to the camp hunts
+ * it with the camp's own (`Camps.isCampWork`).
  *
  * ⚠️ Read side only: nothing here spawns or pays, so `RecipeResolver` can ask it without an import
  * cycle through the spawners.
@@ -148,4 +153,14 @@ export function theftOf(hideout) {
     if (!camp) return { ok: false, reason: 'choose_camp' };
     if (guardOf(camp)) return { ok: false, reason: 'guarded', camp };
     return { ok: true, camp, robbed: robbedEnemyOfType(camp.typeId) };
+}
+
+/**
+ * Where a Hideout's thief works: the camp it robs, while it may rob it ({@link theftOf}), else null
+ * (they stand by the Hideout). Read every pass for the Hideout a hero holds (`Flags`), so a camp
+ * moved, guarded, gone or out of reach sends its thief where the work now is.
+ */
+export function workSiteOf(hideout) {
+    const theft = theftOf(hideout);
+    return theft.ok ? theft.camp : null;
 }

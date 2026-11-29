@@ -1,0 +1,70 @@
+// @vitest-environment jsdom
+import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
+import React from 'react';
+import { render, fireEvent, cleanup } from '@testing-library/react';
+
+import { useEntityStore } from '../../cms/src/stores/useEntityStore.js';
+import BiomeLookTable from '../../cms/src/components/ledger/BiomeLookTable.jsx';
+import BiomeTable from '../../cms/src/components/ledger/BiomeTable.jsx';
+import { BIOMES, seedBiomeTable } from '../config/biomeTerrain.js';
+import { BUILT_IN_LOOKS } from '../config/biomeLook.js';
+
+/**
+ * The CMS's Biome map look card (World page): each biome's look on the game's world map, kept as
+ * its biome row's `map`. A biome not set shows its built-in look; an edit writes the whole look; the
+ * terrain card's edits keep it; Built-in takes it away again.
+ *
+ * ⚠️ No real workspace: the store's persistence is a no-op here (TESTING, "The CMS").
+ */
+
+const noStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+const KITS = [{ id: 'plains', name: 'Plains', biome: 'meadow' }];
+const reset = (world = { kits: KITS, biomes: seedBiomeTable(KITS) }) => useEntityStore.setState({ world });
+const originalFetch = globalThis.fetch;
+let storedBefore;
+beforeAll(() => {
+    storedBefore = globalThis.localStorage?.getItem('fantasy-guild-cms-v2') ?? null;
+    useEntityStore.persist.setOptions({ storage: noStorage });
+});
+beforeEach(() => {
+    globalThis.fetch = vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve({}), text: () => Promise.resolve('') }));
+    reset();
+});
+afterEach(() => {
+    cleanup();
+    globalThis.fetch = originalFetch;
+    reset(null);
+    expect(globalThis.localStorage?.getItem('fantasy-guild-cms-v2') ?? null).toBe(storedBefore);
+});
+
+const row = (biome) => useEntityStore.getState().world.biomes[biome];
+const label = (container, text) => container.querySelector(`[aria-label="${text}"]`);
+
+describe('the CMS Biome map look card', () => {
+    it('lists the nine biomes, each unset one showing its built-in look', () => {
+        const { container } = render(React.createElement(BiomeLookTable));
+        expect([...container.querySelectorAll('[data-biome-look]')].map(r => r.dataset.biomeLook)).toEqual([...BIOMES]);
+        expect(label(container, 'Mountain ground tone 1').value).toBe(BUILT_IN_LOOKS.highland.tones[0]);
+        expect(label(container, 'Coast paints as water').checked).toBe(true);
+        expect(label(container, 'Volcano symbol').value).toBe('rows');
+        expect(row('volcano').map).toBeUndefined();
+    });
+
+    it('an edit writes the whole look on the row; a terrain edit keeps it; Built-in takes it away', () => {
+        const { container, getAllByText } = render(React.createElement(React.Fragment, null,
+            React.createElement(BiomeLookTable), React.createElement(BiomeTable)));
+        fireEvent.change(label(container, 'Volcano symbol'), { target: { value: 'peak' } });
+        fireEvent.change(label(container, 'Volcano ground tone 1'), { target: { value: '#5a4a46' } });
+        expect(row('volcano').map).toEqual({
+            tones: ['#5a4a46', ...BUILT_IN_LOOKS.plains.tones.slice(1)], side: BUILT_IN_LOOKS.plains.side, water: false, symbol: 'peak', odds: 0.35
+        });
+        const water = row('volcano').water;
+        fireEvent.change(label(container, 'Add a water shape to Volcano'), { target: { value: 'pond' } });
+        expect(row('volcano').water).toEqual([...water, 'pond']);
+        expect(row('volcano').map.symbol).toBe('peak');
+        const builtIn = getAllByText('Built-in').find(b => b.tagName === 'BUTTON');
+        fireEvent.click(builtIn);
+        expect(row('volcano')).not.toHaveProperty('map');
+        expect(row('volcano').water).toEqual([...water, 'pond']);
+    });
+});

@@ -3,9 +3,7 @@ import { useGameState } from '../../hooks/useGameState.js';
 import { cn } from '../../utils/cn.js';
 import { getItem } from '../../../config/registries/itemRegistry.js';
 import { InventoryManager } from '../../../systems/inventory/InventoryManager.js';
-import { bankStacksWorth, sellBankStacks } from '../../../systems/inventory/Coins.js';
-import { coinsText } from '../base/coinsText.js';
-import { KitButton, KIT_BUTTON_TONE } from '../base/KitButton.jsx';
+import { SellSelectedPopup } from './SellSelectedPopup.jsx';
 import * as EquipmentManager from '../../../systems/equipment/EquipmentManager.js';
 import { unequipOrAnnounce } from '../dock/dockEquip.js';
 import { useEntityDrag, useEntityDrop, DropTarget, mergeRefs } from '../../dnd/DndKit.jsx';
@@ -190,10 +188,8 @@ export const BankTab = () => {
         () => stocked.filter(e => selectedIds.has(e.id)),
         [stocked, selectedIds]
     );
-    // Only the Bank's stacks are sold: worn copies stay worn.
-    const sale = confirmingSale && selectedEntries.length > 0 ? bankStacksWorth(selectedEntries.map(e => e.id)) : null;
+    // Only the Bank's stacks are sold: worn copies stay worn. The popup is the sale's confirm.
     const sellSelected = () => {
-        sellBankStacks(selectedEntries.map(e => e.id));
         setSelectedIds(new Set());
         setConfirmingSale(false);
     };
@@ -260,23 +256,12 @@ export const BankTab = () => {
                 </Tooltip>
             </div>
 
-            {sale && (
-                <div className="shrink-0 flex flex-wrap items-center gap-2 gi-drawer-pad-x py-2 border-b border-gi-border/40">
-                    <p data-bank-sell-confirm className="w-full ui-text-small text-amber-200 leading-snug">
-                        {t('bank.sellSelectedConfirm', {
-                            stacks: t('bank.stacks', { count: sale.stacks, amount: sale.stacks.toLocaleString('en-US') }),
-                            items: t('bank.items', { count: sale.count, amount: sale.count.toLocaleString('en-US') }),
-                            pay: coinsText(sale.coins)
-                        })}
-                    </p>
-                    <KitButton tone={KIT_BUTTON_TONE.MAIN} onClick={sellSelected} buttonClassName="py-1 px-3 text-xs" data-bank-sell-yes>
-                        {t('common.confirm')}
-                    </KitButton>
-                    <KitButton tone={KIT_BUTTON_TONE.PLAIN} onClick={() => setConfirmingSale(false)} buttonClassName="py-1 px-3 text-xs" data-bank-sell-no>
-                        {t('common.cancel')}
-                    </KitButton>
-                </div>
-            )}
+            <SellSelectedPopup
+                open={confirmingSale && selectedEntries.length > 0}
+                entries={selectedEntries}
+                onClose={() => setConfirmingSale(false)}
+                onSold={sellSelected}
+            />
 
             {/**
              * No Upkeep toggle: the Upkeep Summary lives on the mat's top bar, so the Bank
