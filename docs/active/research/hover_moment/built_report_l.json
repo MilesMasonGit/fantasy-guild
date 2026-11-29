@@ -1,0 +1,95 @@
+{
+ "W": 1920,
+ "H": 1080,
+ "shots": [
+  "built_B_l_foundation_rest",
+  "built_B_l_foundation_hover",
+  "built_B_l_vein_hover",
+  "built_B_l_furnace_rest",
+  "built_B_l_furnace_hover",
+  "built_B_l_bush_hover"
+ ],
+ "scene": {
+  "vein": "tok_1795984949904_pjz9g",
+  "oak": "tok_1795984949904_mu648",
+  "foundationMove": true,
+  "foundation": "tok_1795984954493_svnau",
+  "bush": "tok_1795984949904_j6dmp",
+  "furnace": "tok_1795984954496_d76rm",
+  "heroId": "hero_QIKKHM2Q",
+  "order": {
+   "success": true,
+   "pinnedTo": "tok_1795984949904_j6dmp"
+  }
+ },
+ "work": {
+  "worker": "hero_QIKKHM2Q"
+ },
+ "foundation_rest": {
+  "lifted": false,
+  "liftTop": "",
+  "footprint": false,
+  "strip": true,
+  "gear": "unset",
+  "skill": null,
+  "name": null,
+  "mark": null,
+  "ring": false
+ },
+ "foundation_hover": {
+  "lifted": true,
+  "liftTop": "-8.79121px",
+  "footprint": true,
+  "strip": true,
+  "gear": "unset",
+  "skill": "construction",
+  "name": "Wood Foundation",
+  "mark": null,
+  "ring": true
+ },
+ "vein_hover": {
+  "lifted": true,
+  "liftTop": "-8.79121px",
+  "footprint": true,
+  "strip": true,
+  "gear": null,
+  "skill": "mining",
+  "name": "Copper Ore Vein",
+  "mark": null,
+  "ring": false
+ },
+ "furnace_rest": {
+  "lifted": false,
+  "liftTop": "",
+  "footprint": false,
+  "strip": true,
+  "gear": "unset",
+  "skill": null,
+  "name": null,
+  "mark": null,
+  "ring": false
+ },
+ "furnace_hover": {
+  "lifted": true,
+  "liftTop": "-8.79121px",
+  "footprint": true,
+  "strip": true,
+  "gear": "unset",
+  "skill": "smithing",
+  "name": "Blacksmith",
+  "mark": null,
+  "ring": false
+ },
+ "bush_hover": {
+  "lifted": true,
+  "liftTop": "-8.79121px",
+  "footprint": true,
+  "strip": true,
+  "gear": null,
+  "skill": "farming",
+  "name": "Redberry Bush",
+  "mark": null,
+  "ring": false
+ },
+ "sweepShowedMoment": false
+}
