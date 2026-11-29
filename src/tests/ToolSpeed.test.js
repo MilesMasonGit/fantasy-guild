@@ -19,8 +19,8 @@ import { clearMat, placeAt } from './fixtures/mat.js';
 /**
  * ⭐ A better tool works faster, and a hero uses the best one: each tool carries its family's Speed
  * effect at its tier's scale; only the tool the hero uses for the work lends it, and only to work
- * that needs that kind; the best tier in hand is the one used (ties keep grid order); a rod still
- * fishes with the first in hand. The audit names two tools of one family and tier that differ.
+ * that needs that kind; the best tier in hand is the one used (ties keep grid order), a rod's too.
+ * The audit names two tools of one family and tier that differ.
  */
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
@@ -130,10 +130,10 @@ describe('the hero uses the best fitting tool in hand', () => {
         expect(HeroTools.fittingToolOf(HERO, { kind: 'pickaxe', minTier: 1 })).toBe('ts_copper_pick');
     });
 
-    it('a rod still fishes with the first fishing tool in hand, as before', () => {
+    it('of two rods, the better one fishes (`RodSpeed.test.js`)', () => {
         hire(['ts_rod', 'ts_fine_rod']);
-        expect(HeroTools.catchToolOf(HERO, ['fishing_rod']).itemId).toBe('ts_rod');
-        expect(HeroTools.fittingToolOf(HERO, { kind: 'fishing_rod', kinds: ['fishing_rod'], minTier: 1 })).toBe('ts_rod');
+        expect(HeroTools.catchToolOf(HERO, ['fishing_rod']).itemId).toBe('ts_fine_rod');
+        expect(HeroTools.fittingToolOf(HERO, { kind: 'fishing_rod', kinds: ['fishing_rod'], minTier: 1 })).toBe('ts_fine_rod');
     });
 });
 

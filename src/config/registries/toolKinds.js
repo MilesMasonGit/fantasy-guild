@@ -15,8 +15,8 @@ import { hasCatchPools, catchToolKinds } from './catchPools.js';
  *
  * ⚠️ Water is the exception (`catchPools.js`): it needs any kind its catch pools name, and a
  * fishing tool's tier never gates. Its need carries the list as `kinds`. A fishing kind is marked
- * `catches`: its tools lend their effects wherever they are held, and the first in hand fishes. A
- * kind marked `lures` fishes with a lure (`fishRules.js`); a harpoon and a Trap never do.
+ * `catches`. The first fitting tool in hand picks the kind (`HeroTools.fittingToolSlotOf`), and
+ * the best of that kind fishes and lends, as a pickaxe does at a vein. A kind marked `lures` fishes with a lure (`fishRules.js`); a harpoon and a Trap never do.
  *
  * Adding a kind is one row here: the editors offer it and the audit accepts it.
  */
@@ -54,7 +54,7 @@ export function isToolKind(id) {
     return TOOL_KINDS.some(k => k.id === id);
 }
 
-/** Whether `id` is a fishing kind (`catches`), whose tools keep lending from anywhere in hand. */
+/** Whether `id` is a fishing kind (`catches`): its tools fish at water, at any tier. */
 export function isCatchKind(id) {
     return TOOL_KINDS.some(k => k.id === id && k.catches === true);
 }
