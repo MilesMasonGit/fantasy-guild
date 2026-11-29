@@ -36,8 +36,9 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 
 /**
  * ⭐ **The Starter Camp is fixed** (concept_map_tools.md, "What can't be demolished"): every Token
- * the camp lays down when a new game begins is a fixture, like a map's nodes: never dragged, never
- * pushed, never demolished, and it says why. The Guild Hall still moves (and is never demolished).
+ * the camp lays down when a new game begins is a fixture, like a map's nodes: never pushed, never
+ * demolished, and it says why. The player may move it (owner, polish pass: every Token moves), and
+ * it stays the camp's where it lands. The Guild Hall moves too (and is never demolished).
  * What the player buys, crafts or builds there is theirs: movable and demolishable as usual.
  */
 
@@ -138,27 +139,27 @@ describe('⭐ a new game lays the Starter Camp down as fixtures', () => {
     });
 });
 
-describe('⭐ a camp Token refuses a drag, and says why', () => {
-    it('by the engine and by a drop on the mat, it stays where it is', () => {
-        for (const t of campTokens().filter(c => !Landmarks.isLandmark(c))) {
-            const before = pointOf(t);
-            expect(Placement.moveTokenTo(t.id, { x: 1500, y: 950 }), t.typeId)
-                .toEqual({ success: false, reason: Placement.CAMP_FIXED_IN_PLACE });
-            expect(pointOf(t), t.typeId).toEqual(before);
+describe('⭐ a camp Token moves, and stays the camp\'s', () => {
+    it('by the engine and by a drop on the mat, keeping its mark, never pushed and never demolished', () => {
+        const spots = [{ x: 1500, y: 950 }, { x: 1500, y: 200 }];
+        campTokens().filter(c => !Landmarks.isLandmark(c)).forEach((t, i) => {
+            expect(Placement.moveTokenTo(t.id, spots[i]), t.typeId).toMatchObject({ success: true });
+            expect(pointOf(t), t.typeId).toEqual(spots[i]);
 
-            const dropped = dropOnMat({ kind: DRAG_KIND.TOKEN, typeId: t.typeId, from: { instanceId: t.id } }, { x: 1500, y: 950 });
-            expect(dropped.success, t.typeId).toBe(false);
-            expect(pointOf(t), t.typeId).toEqual(before);
-        }
-        expect(Placement.CAMP_FIXED_IN_PLACE).toMatch(/Starter Camp/);
+            const aim = { x: spots[i].x - 200, y: spots[i].y };
+            const dropped = dropOnMat({ kind: DRAG_KIND.TOKEN, typeId: t.typeId, from: { instanceId: t.id } }, aim);
+            expect(dropped.success, t.typeId).toBe(true);
+            expect(pointOf(t), t.typeId).toEqual(aim);
+            expect(t.fixture, t.typeId).toBe(BoardState.FIXTURE.CAMP);
+            expect(FixedTokens.holdsItsGround(t), t.typeId).toBe(true);
+            expect(Demolition.refusalOf(t), t.typeId).toBe(Demolition.REFUSAL.CAMP);
+        });
     });
 
-    it('an endgame site in the camp refuses as a landmark does', () => {
+    it('an endgame site in the camp moves as a landmark does', () => {
         const site = byType('scf_site');
-        const res = Placement.moveTokenTo(site.id, { x: 1500, y: 950 });
-        expect(res.success).toBe(false);
-        expect(res.reason).toMatch(/\w/);
-        expect(pointOf(site)).toEqual({ x: 300, y: 250 });
+        expect(Placement.moveTokenTo(site.id, { x: 1500, y: 950 })).toMatchObject({ success: true });
+        expect(pointOf(site)).toEqual({ x: 1500, y: 950 });
     });
 });
 
@@ -262,8 +263,9 @@ describe('⭐ the Guild Hall moves, and is never demolished', () => {
 });
 
 describe('⭐ the mark is saved with the Token', () => {
-    it('after a save and a load the camp is still fixed, and the Hall still moves', async () => {
+    it('after a save and a load the camp is still fixed, a moved one where it was put, and the Hall still moves', async () => {
         const ids = campTokens().map(t => t.id);
+        expect(Placement.moveTokenTo(byType('fixture_producer').id, { x: 1500, y: 950 })).toMatchObject({ success: true });
         const data = await saveAndLoad();
         for (const id of ids) expect(data.state.board.tokens[id].fixture).toBe(BoardState.FIXTURE.CAMP);
 
@@ -273,8 +275,7 @@ describe('⭐ the mark is saved with the Token', () => {
             expect(FixedTokens.isFixed(t), t.typeId).toBe(true);
         }
         const producer = byType('fixture_producer');
-        expect(Placement.moveTokenTo(producer.id, { x: 1500, y: 950 }))
-            .toEqual({ success: false, reason: Placement.CAMP_FIXED_IN_PLACE });
+        expect(pointOf(producer)).toEqual({ x: 1500, y: 950 });
         expect(Demolition.mark(producer.id)).toMatchObject({ success: false, code: Demolition.REFUSAL.CAMP });
         expect(hall().fixture).toBeUndefined();
         expect(Placement.moveTokenTo(hall().id, { x: 1100, y: 800 })).toMatchObject({ success: true });
@@ -315,14 +316,13 @@ describe('⭐ a transform keeps the camp\'s mark', () => {
     });
 });
 
-describe('the dev layout tool lifts the camp\'s fixtures, as it lifts landmarks', () => {
-    it('while it is on a camp Token moves and may be taken off, never marked; off again, it is fixed', () => {
+describe('the dev layout tool lets the camp\'s fixtures be taken off, as it lets landmarks', () => {
+    it('while it is on a camp Token may be taken off, never marked, and nothing pushes it; off again, it may not', () => {
         const producer = byType('fixture_producer');
         Landmarks.setLayoutEditing(true);
-        expect(FixedTokens.isFixed(producer)).toBe(false);
+        expect(FixedTokens.isFixed(producer)).toBe(true);
         expect(Demolition.canDemolish(producer)).toBe(true);
         expect(Demolition.mark(producer.id)).toMatchObject({ success: false, code: Demolition.REFUSAL.CAMP });
-        expect(Placement.moveTokenTo(producer.id, { x: 1500, y: 950 })).toMatchObject({ success: true });
 
         Landmarks.setLayoutEditing(false);
         expect(FixedTokens.isFixed(producer)).toBe(true);

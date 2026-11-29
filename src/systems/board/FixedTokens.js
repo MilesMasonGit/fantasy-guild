@@ -1,4 +1,4 @@
-// which Tokens stay where they are
+// which Tokens the game's pushes never move
 
 import { getTokenType, getAllTokenTypes, registryVersion } from '../../config/registries/tokenRegistry.js';
 import * as BoardState from './BoardState.js';
@@ -6,17 +6,17 @@ import * as MatCap from './MatCap.js';
 import * as Landmarks from './Landmarks.js';
 
 /**
- * Fixed and movable Tokens on the post-Atlas mat.
+ * Fixed Tokens hold their ground against everything the game does: a spawn, a growth, a build or a
+ * transform lands beside them rather than pushing them aside.
  *
  * Fixed: a fixture (`BoardState.isFixture`: a map's node, or a Token the Starter Camp laid), a
  * landmark (`Landmarks.isLandmark`), a planted Token ({@link isPlanted}) and a Token whose type stays
- * where it stands ({@link staysPut}). A fixed Token is never dragged or pushed; it still
- * answers a click, and may still be demolished unless it is a map's node or the camp's. Everything
- * else is movable.
+ * where it stands ({@link staysPut}). The player may still pick any of them up and put it somewhere
+ * else (`Movable`), and it stays fixed where it is put down. It may still be demolished unless it is
+ * a map's node or the camp's.
  *
- * ⚠️ The Guild Hall is movable but never pushed ({@link holdsItsGround}): the player drags it,
- * nothing else moves it, and it never leaves the mat (`Placement.isPermanentToken`,
- * `Demolition.canDemolish`).
+ * ⚠️ The Guild Hall is not fixed but is never pushed either ({@link holdsItsGround}), and it never
+ * leaves the mat (`Placement.isPermanentToken`, `Demolition.canDemolish`).
  *
  * ⚠️ Kept a leaf (the registries, `BoardState` and `MatCap` only) so the pushers (`EffectActions`,
  * `Foundations`) can ask it without importing `Placement` and everything above it.
@@ -54,32 +54,28 @@ export function isPlanted(instance) {
 
 /**
  * Whether a Token's type is marked "Stays where it stands" (`staysPut: true`, the CMS Token
- * editor): trees, fruit trees and veins, fixed wherever the copy came from (a map, the Shop, a
- * spawner, an old save). Read from the type, so a save needs nothing.
+ * editor): trees, fruit trees and veins, never pushed wherever the copy came from (a map, the Shop,
+ * a spawner, an old save). Read from the type, so a save needs nothing.
  */
 export function staysPut(instance) {
     return getTokenType(instance?.typeId)?.staysPut === true;
 }
 
 /**
- * Whether a Token stays where it is, refusing a drag: a fixture (a map's node or a Token the
- * Starter Camp laid), a landmark, planted, or of a type that stays where it stands.
- *
- * ⚠️ The dev layout tool (`Landmarks.setLayoutEditing`) lifts the landmarks, the camp's
- * fixtures and the type mark, so the owner can lay the camp out again from a new game.
+ * Whether no push the game makes moves a Token: a fixture (a map's node or a Token the Starter Camp
+ * laid), a landmark, planted, or of a type that stays where it stands.
  */
 export function isFixed(instance) {
     if (!instance) return false;
-    const editing = Landmarks.isLayoutEditing();
-    return (BoardState.isFixture(instance) && !(editing && BoardState.isCampFixture(instance)))
-        || (Landmarks.isLandmark(instance) && !editing)
-        || (staysPut(instance) && !editing)
+    return BoardState.isFixture(instance)
+        || Landmarks.isLandmark(instance)
+        || staysPut(instance)
         || isPlanted(instance);
 }
 
 /**
  * Make the Tokens a Starter Camp has just laid down its fixtures (`BoardState.FIXTURE.CAMP`), all
- * but the Guild Hall, which the player may still move. Called as a new game's camp is laid
+ * but the Guild Hall, which is never a fixture. Called as a new game's camp is laid
  * (`StarterCamp.layOnLiveBoard`); a Token the player buys, crafts or builds there later is not one.
  *
  * @param {object[]} instances the camp's Tokens, as they stand on the mat

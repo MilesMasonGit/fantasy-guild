@@ -43,6 +43,7 @@ import { useMatFit } from './MatFitContext.jsx';
 import { BOARD_EVENTS } from '../../../systems/board/boardEvents.js';
 import * as BoardState from '../../../systems/board/BoardState.js';
 import * as Flags from '../../../systems/board/Flags.js';
+import * as Movable from '../../../systems/board/Movable.js';
 import * as Occupation from '../../../systems/board/Occupation.js';
 import * as HeroMotion from '../../../systems/board/HeroMotion.js';
 import * as EnemyMotion from '../../../systems/board/EnemyMotion.js';
@@ -114,13 +115,29 @@ export const MatBoard = React.memo(function MatBoard({
     const { isDragging, activePayload } = useActiveDrag();
     // The mat Token in the hand, if one is: it stays where it is, hidden, while it is carried.
     const carriedId = isDragging && activePayload?.kind === DRAG_KIND.TOKEN ? (activePayload.from?.instanceId ?? null) : null;
+    // A Token the player tried to move and may not (an enemy in a fight): it stays drawn and keeps
+    // its fight, and says why as the carry starts.
+    const refusedId = isDragging && activePayload?.kind === DRAG_KIND.UNMOVABLE ? (activePayload.from?.instanceId ?? null) : null;
+    const refusedWords = refusedId ? activePayload.refusal : null;
+    useEffect(() => {
+        if (!refusedId || !refusedWords) return;
+        EventBus.publish(UI_EVENTS.UI_TOKEN_ALERT, {
+            instanceId: refusedId,
+            severity: 'disallow',
+            type: 'move_refused',
+            title: refusedWords,
+            rulesText: null,
+            message: refusedWords
+        });
+    }, [refusedId, refusedWords]);
 
     // Every Token is picked up through one shared drag source (`MatTokenGrab`): a press says
-    // which Token, points the source at its art, and hands the press on.
+    // which Token, points the source at its art, and hands the press on. Whether the player may
+    // move it is read as it is pressed, so the drag that follows is one thing or the other.
     const pressedRef = useRef(null);
     const grabRef = useRef(null);
     const handleTokenPress = useCallback((e, token, artEl) => {
-        pressedRef.current = token;
+        pressedRef.current = { ...token, refusal: Movable.moveRefusal(BoardState.getTokenById(token.id)) };
         const grab = grabRef.current;
         if (!grab) return;
         grab.setNodeRef(artEl);

@@ -25,11 +25,11 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 }));
 
 /**
- * "Stays where it stands" (brief 230 S1a; owner: trees, fruit trees and veins can't be dragged):
- * a mark on the Token type that `FixedTokens.isFixed` reads, so every copy is fixed wherever it came
- * from: placed by hand or from the Shop, spawned by a Mine, or sitting in an old save. Nothing is
- * written on the instance, so a save needs nothing; a copy standing somewhere awkward stays there
- * and can still be demolished.
+ * "Stays where it stands" (brief 230 S1a): a mark on the Token type that `FixedTokens.isFixed`
+ * reads, so no push the game makes moves any copy, wherever it came from: placed by hand or from the
+ * Shop, spawned by a Mine, or sitting in an old save. Nothing is written on the instance, so a save
+ * needs nothing. Since every Token moves (owner, polish pass) the player may still drag a copy, and
+ * it stays fixed where it lands; one standing somewhere awkward can be moved or demolished.
  */
 
 const mining = {
@@ -77,19 +77,18 @@ describe('⭐ the type mark fixes every copy', () => {
         expect(FixedTokens.isFixed(spawnedAt('sp_loose_vein', 1500, 300))).toBe(false);
     });
 
-    it('refuses a drag, by the engine and by a drop on the mat, saying it stays where it is', () => {
+    it('moves when the player drags it, by the engine and by a drop on the mat, and stays fixed there', () => {
         const vein = placeAt('sp_vein', 400, 400);
-        const res = Placement.moveTokenTo(vein.id, { x: 900, y: 700 });
-        expect(res.success).toBe(false);
-        expect(res.reason).toBe(Placement.FIXED_IN_PLACE);
-        expect(pointOf(vein)).toEqual({ x: 400, y: 400 });
+        expect(Placement.moveTokenTo(vein.id, { x: 900, y: 700 }).success).toBe(true);
+        expect(pointOf(vein)).toEqual({ x: 900, y: 700 });
 
-        const dropped = dropOnMat({ kind: DRAG_KIND.TOKEN, typeId: vein.typeId, from: { instanceId: vein.id } }, { x: 900, y: 700 });
-        expect(dropped.success).toBe(false);
-        expect(pointOf(vein)).toEqual({ x: 400, y: 400 });
+        const dropped = dropOnMat({ kind: DRAG_KIND.TOKEN, typeId: vein.typeId, from: { instanceId: vein.id } }, { x: 1300, y: 500 });
+        expect(dropped.success).toBe(true);
+        expect(pointOf(vein)).toEqual({ x: 1300, y: 500 });
+        expect(FixedTokens.isFixed(vein)).toBe(true);
     });
 
-    it('the unmarked copy still moves', () => {
+    it('the unmarked copy moves too', () => {
         const vein = placeAt('sp_loose_vein', 400, 400);
         expect(Placement.moveTokenTo(vein.id, { x: 900, y: 700 }).success).toBe(true);
     });
@@ -112,22 +111,22 @@ describe('⭐ the type mark fixes every copy', () => {
         expect(pointOf(vein)).toEqual({ x: 600 + gap, y: 600 });
     });
 
-    it('the dev layout tool lifts it, as it lifts the camp’s fixtures', () => {
+    it('the dev layout tool leaves it fixed: nothing pushes it while the tool is on', () => {
         const vein = placeAt('sp_vein', 400, 400);
         Landmarks.setLayoutEditing(true);
-        expect(FixedTokens.isFixed(vein)).toBe(false);
-        Landmarks.setLayoutEditing(false);
         expect(FixedTokens.isFixed(vein)).toBe(true);
+        expect(FixedTokens.unpushableIds()).toContain(vein.id);
     });
 });
 
 describe('an old save', () => {
-    it('a copy saved before the mark existed is fixed where it stands, with nothing written on it', () => {
+    it('a copy saved before the mark existed is fixed where it stands, with nothing written on it, and the player may move it', () => {
         // As a save stores it: placed by hand, no fixture mark, sitting in the middle of things.
         const vein = BoardState.addToken({ id: 'old_vein', typeId: 'sp_vein', usesRemaining: 3, cycleElapsedMs: 0, origin: 'placed' }, 800, 600);
         expect(FixedTokens.isFixed(vein)).toBe(true);
         expect(vein.fixture).toBeUndefined();
-        expect(Placement.moveTokenTo(vein.id, { x: 300, y: 300 }).success).toBe(false);
+        expect(Placement.moveTokenTo(vein.id, { x: 300, y: 300 }).success).toBe(true);
+        expect(vein.fixture).toBeUndefined();
     });
 
     it('one sitting somewhere awkward can still be demolished (it is not a map node or the camp’s)', () => {

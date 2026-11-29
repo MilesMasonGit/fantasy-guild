@@ -12,7 +12,13 @@ export const DRAG_KIND = {
      * the board, or by a hero on the bar, in the Bank's column or on their sheet
      * (`rosterFlagPayload`): the player never moves a hero.
      */
-    FLAG: 'flag'
+    FLAG: 'flag',
+    /**
+     * A Token on the mat the player may not move now (`Movable`: an enemy in a fight), picked up
+     * only to say so: its ghost shows the refusal mark, nothing takes it, and it springs back.
+     * Carries `typeId`, `from.instanceId` and `refusal`, the words said over it.
+     */
+    UNMOVABLE: 'unmovable'
 };
 
 /**
