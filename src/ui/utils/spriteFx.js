@@ -2,7 +2,8 @@
 import { useSyncExternalStore } from 'react';
 import { isDrawn } from '../dev/perf/drawSwitches.js';
 import {
-    SPRITE_FX_DIR, shadowScreenPx, outlineFolder, silhouetteFolder, tintFolder, ditherFolder, isDissolved
+    SPRITE_FX_DIR, shadowScreenPx, outlineFolder, silhouetteFolder, tintFolder, ditherFolder, isDissolved,
+    SUMMON_LOOK, summonLookSource
 } from '../../config/spriteFx.js';
 
 /**
@@ -77,6 +78,8 @@ export function assetKey(src) {
     }
     s = s.split(/[?#]/)[0].replace(/^\.?\/+/, '');
     try { s = decodeURI(s); } catch { /* keep as is */ }
+    // A summon's recoloured copy keeps its art's alpha, so the art's own outlines and flashes fit it.
+    s = summonLookSource(s) || s;
     return s.startsWith('assets/') ? s : null;
 }
 
@@ -123,7 +126,16 @@ export function outlineLayer(src, size, colour) {
     if (!isDrawn('spriteFx')) return null;
     const entry = spriteFxEntry(src);
     if (!entry || !entry.outlined || entry.cols || !colour || !(size > 0)) return null;
+    if (colour === SUMMON_LOOK.ring && !entry.summon) return null;
     return { url: url(outlineFolder(colour), entry.key), pad: size / entry.w };
+}
+
+/**
+ * The outline a sprite wears while nothing else outlines it: a summon's ring on its borrowed look's
+ * copy (`SUMMON_LOOK`), else null. Not the manifest's say: `outlineLayer` checks that.
+ */
+export function restingOutline(src) {
+    return typeof src === 'string' && summonLookSource(src.split(/[?#]/)[0]) ? SUMMON_LOOK.ring : null;
 }
 
 /**

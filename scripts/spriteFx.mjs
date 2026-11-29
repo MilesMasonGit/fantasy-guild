@@ -25,6 +25,10 @@
 //                                    (enemies and items only)
 //   dither-white-<share>/<path>      the same pixels, all white: the
 //                                    afterimage trail's copies
+//   summon-<look>/<path>             the art recoloured in a summon's look,
+//                                    at its own size (enemies' single
+//                                    sprites only: what a summon borrows)
+//   ol-summon/<path>                 that look's resting ring, as ol-*
 //   manifest.json                    what exists, and each source's hash
 import fs from 'fs';
 import path from 'path';
@@ -35,7 +39,8 @@ import sharp from 'sharp';
 import {
     SPRITE_FX_DIR, SPRITE_FX_VERSION, OUTLINE_COLOURS, TINT_COLOURS, DITHER_STEPS, TRAIL_TINT,
     sheetGridOf, isOutlined, SKIPPED_DIRS, MAX_SILHOUETTE_PX, MAX_OUTLINE_PX,
-    silhouetteFolder, outlineFolder, tintFolder, ditherFolder, ditherKeeps, isDissolved
+    silhouetteFolder, outlineFolder, tintFolder, ditherFolder, ditherKeeps, isDissolved,
+    SUMMON_LOOK, isSummonBorrowable, summonLookFolder
 } from '../src/config/spriteFx.js';
 
 const SCRIPT_FILE = fileURLToPath(import.meta.url);
@@ -110,6 +115,42 @@ export function ditherRgba(rgba, w, h, share) {
     return out;
 }
 
+function rgbToHsl(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const l = (max + min) / 2;
+    if (max === min) return [0, 0, l];
+    const d = max - min;
+    return [0, l > 0.5 ? d / (2 - max - min) : d / (max + min), l];
+}
+
+function hslToRgb(h, s, l) {
+    const k = (n) => (n + h / 30) % 12;
+    const a = s * Math.min(l, 1 - l);
+    const f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+    return [f(0), f(8), f(4)].map(v => Math.round(v * 255));
+}
+
+/**
+ * The art recoloured in `look` (`SUMMON_LOOK`): each drawn pixel mixed toward `look.hue` at its own
+ * lightness, its alpha untouched, so every outline and flash made from the art's mask still fits.
+ * The same sums as the pick page's `make_looks.mjs`. w×h×4 bytes.
+ */
+export function summonLookRgba(rgba, w, h, look = SUMMON_LOOK) {
+    const out = Buffer.from(rgba);
+    const { hue, minSat, strength, keepDarkBelow } = look;
+    for (let i = 0; i < w * h; i++) {
+        if (!out[i * 4 + 3]) continue;
+        const src = [out[i * 4], out[i * 4 + 1], out[i * 4 + 2]];
+        const [, sat, l] = rgbToHsl(...src);
+        if (l < keepDarkBelow) continue;
+        const target = hslToRgb(hue, Math.max(sat, minSat), l);
+        for (let c = 0; c < 3; c++) out[i * 4 + c] = Math.round(src[c] * (1 - strength) + target[c] * strength);
+    }
+    return out;
+}
+
 /** A mask filled with one colour, opaque. W×H×4 bytes. */
 export function colourRgba(mask, W, H, [cr, cg, cb]) {
     const out = Buffer.alloc(W * H * 4);
@@ -168,6 +209,7 @@ function outputsOf(rel, entry) {
         if (isDissolved(rel)) {
             for (const share of DITHER_STEPS) files.push(`${ditherFolder(share)}/${rel}`, `${ditherFolder(share, TRAIL_TINT)}/${rel}`);
         }
+        if (entry.summon) files.push(`${summonLookFolder()}/${rel}`, `${outlineFolder(SUMMON_LOOK.ring)}/${rel}`);
     }
     return files;
 }
@@ -183,6 +225,7 @@ async function generateOne(root, outDir, rel, hash) {
     const mask = alphaMask(data, w, h);
     const jobs = [writePng(path.join(outDir, silhouetteFolder(), rel), silhouetteRgba(mask, w, h), w, h)];
     const outlined = isOutlined(rel) && w <= MAX_OUTLINE_PX && h <= MAX_OUTLINE_PX;
+    const summon = outlined && isSummonBorrowable(rel);
     if (outlined) {
         const ring = outlineMask(mask, w, h, { grid });
         for (const [colour, rgb] of Object.entries(OUTLINE_COLOURS)) {
@@ -200,10 +243,18 @@ async function generateOne(root, outDir, rel, hash) {
             const tinted = ditherRgba(colourRgba(mask, w, h, TINT_COLOURS[TRAIL_TINT]), w, h, share);
             jobs.push(writePng(path.join(outDir, ditherFolder(share, TRAIL_TINT), rel), tinted, w, h));
         }
+        if (summon) {
+            jobs.push(writeArtPng(path.join(outDir, summonLookFolder(), rel), summonLookRgba(data, w, h), w, h));
+            jobs.push(writePng(
+                path.join(outDir, outlineFolder(SUMMON_LOOK.ring), rel),
+                colourRgba(ring.mask, ring.width, ring.height, SUMMON_LOOK.ringRgb),
+                ring.width, ring.height
+            ));
+        }
     }
     await Promise.all(jobs);
     // `ringPad`: a sheet's outline cells are padded by this many pixels a side (`outlineMask`).
-    return { w, h, ...(grid ? { cols: grid.cols, rows: grid.rows, ...(outlined ? { ringPad: 1 } : {}) } : {}), outlined, hash };
+    return { w, h, ...(grid ? { cols: grid.cols, rows: grid.rows, ...(outlined ? { ringPad: 1 } : {}) } : {}), outlined, ...(summon ? { summon: true } : {}), hash };
 }
 
 const hashOf = (file) => crypto.createHash('sha1').update(fs.readFileSync(file)).digest('hex').slice(0, 16);
@@ -253,7 +304,8 @@ export async function generateSpriteFx({ root = DEFAULT_ROOT, force = false, log
     for (const rel of rels) {
         const hash = hashOf(path.join(root, 'public', rel));
         const prev = oldSprites[rel];
-        const outlineRuleSame = prev && prev.outlined === (isOutlined(rel) && prev.w <= MAX_OUTLINE_PX && prev.h <= MAX_OUTLINE_PX);
+        const outlineRuleSame = prev && prev.outlined === (isOutlined(rel) && prev.w <= MAX_OUTLINE_PX && prev.h <= MAX_OUTLINE_PX)
+            && !!prev.summon === (prev.outlined && isSummonBorrowable(rel));
         if (prev && prev.hash === hash && outlineRuleSame && outputsOf(rel, prev).every(f => fs.existsSync(path.join(outDir, f)))) {
             sprites[rel] = prev;
         } else if (oldSkipped[rel] === hash) {

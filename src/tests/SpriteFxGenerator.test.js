@@ -5,11 +5,12 @@ import os from 'os';
 import path from 'path';
 import sharp from 'sharp';
 import {
-    alphaMask, silhouetteRgba, outlineMask, colourRgba, generateSpriteFx, listSprites
+    alphaMask, silhouetteRgba, outlineMask, colourRgba, generateSpriteFx, listSprites, summonLookRgba
 } from '../../scripts/spriteFx.mjs';
 import {
     SPRITE_FX_DIR, OUTLINE_COLOURS, shadowScreenPx,
-    sheetGridOf, isOutlined, HERO_SHEET_GRID, ENEMY_SHEET_GRID
+    sheetGridOf, isOutlined, HERO_SHEET_GRID, ENEMY_SHEET_GRID,
+    SUMMON_LOOK, isSummonBorrowable, summonLookFolder
 } from '../config/spriteFx.js';
 
 /**
@@ -319,5 +320,82 @@ describe('generateSpriteFx — files on disk, kept current', () => {
         expect(fs.existsSync(path.join(out(), 'sil', 'assets/ui/u_test.png'))).toBe(false);
         const manifest = JSON.parse(fs.readFileSync(path.join(out(), 'manifest.json'), 'utf8'));
         expect(manifest.sprites['assets/ui/u_test.png']).toBeUndefined();
+    });
+});
+
+describe('a summon borrowing an enemy\'s art: its recoloured copy and resting ring', () => {
+    let root;
+    const out = () => path.join(root, 'public', SPRITE_FX_DIR);
+    /** A 4 × 3 enemy: three coloured pixels, one near-black outline pixel. */
+    const ENEMY = [[[1, 1], [200, 60, 40]], [[2, 1], [80, 200, 90]], [[1, 2], [240, 240, 240]], [[2, 2], [12, 10, 14]]];
+    const paint = (w, h, pixels) => {
+        const buf = Buffer.alloc(w * h * 4);
+        for (const [[x, y], rgb] of pixels) buf.set([...rgb, 255], (y * w + x) * 4);
+        return buf;
+    };
+    const writeRaw = async (rel, w, h, rgba) => {
+        const file = path.join(root, 'public', rel);
+        fs.mkdirSync(path.dirname(file), { recursive: true });
+        await sharp(rgba, { raw: { width: w, height: h, channels: 4 } }).png().toFile(file);
+    };
+    const read = async (file) => {
+        const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+        return { data, w: info.width, h: info.height };
+    };
+
+    beforeAll(async () => {
+        root = fs.mkdtempSync(path.join(os.tmpdir(), 'sprite-fx-summon-'));
+        await writeRaw('assets/enemies/test/e_test.png', 4, 3, paint(4, 3, ENEMY));
+        await writeRaw('assets/enemies/test/e_test_sheet.png', 8, 8, paint(8, 8, [[[1, 1], [200, 60, 40]]]));
+        await writeRaw('assets/tokens/test/t_test.png', 4, 3, paint(4, 3, ENEMY));
+        await generateSpriteFx({ root });
+    });
+    afterAll(() => { try { fs.rmSync(root, { recursive: true, force: true }); } catch { /* temp */ } });
+
+    // Look A of the pick page (`docs/active/research/summon_look/make_looks.mjs`), as the owner picked it.
+    it('uses the numbers the owner picked: look A of the pick page', () => {
+        expect(SUMMON_LOOK).toMatchObject({ hue: 200, minSat: 0.45, strength: 0.6, keepDarkBelow: 0.1 });
+        expect('#' + SUMMON_LOOK.ringRgb.map(v => v.toString(16).padStart(2, '0')).join('')).toBe('#7dd3fc');
+    });
+
+    it('only an enemy\'s single sprite gets the copy and the ring, marked in the manifest', () => {
+        const manifest = JSON.parse(fs.readFileSync(path.join(out(), 'manifest.json'), 'utf8'));
+        expect(manifest.sprites['assets/enemies/test/e_test.png'].summon).toBe(true);
+        expect(manifest.sprites['assets/enemies/test/e_test_sheet.png'].summon).toBeUndefined();
+        expect(manifest.sprites['assets/tokens/test/t_test.png'].summon).toBeUndefined();
+        const has = (folder, rel) => fs.existsSync(path.join(out(), folder, rel));
+        expect(has(summonLookFolder(), 'assets/enemies/test/e_test.png')).toBe(true);
+        expect(has('ol-summon', 'assets/enemies/test/e_test.png')).toBe(true);
+        for (const rel of ['assets/enemies/test/e_test_sheet.png', 'assets/tokens/test/t_test.png']) {
+            expect(has(summonLookFolder(), rel)).toBe(false);
+            expect(has('ol-summon', rel)).toBe(false);
+        }
+        expect(isSummonBorrowable('assets/enemies/test/e_test.png')).toBe(true);
+        expect(isSummonBorrowable('assets/enemies/test/e_test_sheet.png')).toBe(false);
+        expect(isSummonBorrowable('assets/items/i_test.png')).toBe(false);
+    });
+
+    it('the copy is the pick page\'s recolour pixel for pixel, at the art\'s size and alpha; the dark outline kept', async () => {
+        const src = await read(path.join(root, 'public', 'assets/enemies/test/e_test.png'));
+        const copy = await read(path.join(out(), summonLookFolder(), 'assets/enemies/test/e_test.png'));
+        expect([copy.w, copy.h]).toEqual([4, 3]);
+        const at = (b, x, y) => [...b.subarray((y * 4 + x) * 4, (y * 4 + x) * 4 + 4)];
+        // What the pick page's `applyLook` makes of these four pixels with look A.
+        const want = [[1, 1, [104, 112, 136, 255]], [2, 1, [80, 176, 156, 255]], [1, 2, [236, 241, 244, 255]], [2, 2, [12, 10, 14, 255]]];
+        for (const [x, y, px] of want) expect(at(copy.data, x, y)).toEqual(px);
+        for (let i = 0; i < 12; i++) expect(copy.data[i * 4 + 3]).toBe(src.data[i * 4 + 3]);
+        expect([...summonLookRgba(src.data, 4, 3)]).toEqual([...copy.data]);
+    });
+
+    it('the ring is the outline rule\'s ring in the look\'s pale blue', async () => {
+        const src = await read(path.join(root, 'public', 'assets/enemies/test/e_test.png'));
+        const img = await read(path.join(out(), 'ol-summon', 'assets/enemies/test/e_test.png'));
+        expect([img.w, img.h]).toEqual([6, 5]);
+        const ring = outlineMask(alphaMask(src.data, 4, 3), 4, 3);
+        for (let i = 0; i < img.w * img.h; i++) {
+            const px = [...img.data.subarray(i * 4, i * 4 + 4)];
+            if (ring.mask[i]) expect(px).toEqual([...SUMMON_LOOK.ringRgb, 255]);
+            else expect(px[3]).toBe(0);
+        }
     });
 });

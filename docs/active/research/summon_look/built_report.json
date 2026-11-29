@@ -1,0 +1,182 @@
+{
+ "W": 1920,
+ "H": 1080,
+ "shots": [
+  "built_A_slime_rest",
+  "built_A_slime_hover",
+  "built_A_water_rest",
+  "built_A_water_hover",
+  "built_A_fire_rest",
+  "built_A_fire_hover",
+  "built_A_thorn_rest",
+  "built_A_thorn_hover",
+  "built_A_mat"
+ ],
+ "scene": {
+  "slime": {
+   "summon": "summon_BO6WFXwX",
+   "spriteId": "_gen/sprite-fx/summon-spectral/assets/enemies/slime/e_slime_green_smol.png",
+   "tokenArt": "/_gen/sprite-fx/summon-spectral/assets/enemies/slime/e_slime_green_smol.png",
+   "enemy": "tok_1795983606834_bvh3k",
+   "moved": true,
+   "heroBox": {
+    "x": 367.30938720703125,
+    "y": 319.67437744140625,
+    "w": 128,
+    "h": 128
+   },
+   "enemyBox": {
+    "x": 456.5,
+    "y": 385.20001220703125,
+    "w": 128,
+    "h": 128
+   },
+   "rest": {
+    "src": "_gen/sprite-fx/summon-spectral/assets/enemies/slime/e_slime_green_smol.png",
+    "loaded": true,
+    "rings": [
+     [
+      "summon",
+      "url(\"/_gen/sprite-fx/ol-summon/assets/enemies/slime/e_slime_green_smol.png\")"
+     ]
+    ],
+    "layers": 5
+   },
+   "hover": {
+    "src": "_gen/sprite-fx/summon-spectral/assets/enemies/slime/e_slime_green_smol.png",
+    "loaded": true,
+    "rings": [
+     [
+      "hover",
+      "url(\"/_gen/sprite-fx/ol-hover/assets/enemies/slime/e_slime_green_smol.png\")"
+     ]
+    ],
+    "layers": 12
+   }
+  },
+  "water": {
+   "summon": "summon_xOGyDvL5",
+   "spriteId": "_gen/sprite-fx/summon-spectral/assets/enemies/elemental/e_elemental_water.png",
+   "tokenArt": "/_gen/sprite-fx/summon-spectral/assets/enemies/elemental/e_elemental_water.png",
+   "enemy": "tok_1795983606835_8mv45",
+   "moved": true,
+   "heroBox": {
+    "x": 731.3093872070312,
+    "y": 319.67437744140625,
+    "w": 128,
+    "h": 128
+   },
+   "enemyBox": {
+    "x": 820.5,
+    "y": 385.20001220703125,
+    "w": 128,
+    "h": 128
+   },
+   "rest": {
+    "src": "_gen/sprite-fx/summon-spectral/assets/enemies/elemental/e_elemental_water.png",
+    "loaded": true,
+    "rings": [
+     [
+      "summon",
+      "url(\"/_gen/sprite-fx/ol-summon/assets/enemies/elemental/e_elemental_water.png\")"
+     ]
+    ],
+    "layers": 5
+   },
+   "hover": {
+    "src": "_gen/sprite-fx/summon-spectral/assets/enemies/elemental/e_elemental_water.png",
+    "loaded": true,
+    "rings": [
+     [
+      "hover",
+      "url(\"/_gen/sprite-fx/ol-hover/assets/enemies/elemental/e_elemental_water.png\")"
+     ]
+    ],
+    "layers": 12
+   }
+  },
+  "fire": {
+   "summon": "summon_XM5rIBfM",
+   "spriteId": "_gen/sprite-fx/summon-spectral/assets/enemies/elemental/e_elemental_fire.png",
+   "tokenArt": "/_gen/sprite-fx/summon-spectral/assets/enemies/elemental/e_elemental_fire.png",
+   "enemy": "tok_1795983606836_wmc48",
+   "moved": true,
+   "heroBox": {
+    "x": 1095.309326171875,
+    "y": 319.67437744140625,
+    "w": 128,
+    "h": 128
+   },
+   "enemyBox": {
+    "x": 1184.5,
+    "y": 385.20001220703125,
+    "w": 128,
+    "h": 128
+   },
+   "rest": {
+    "src": "_gen/sprite-fx/summon-spectral/assets/enemies/elemental/e_elemental_fire.png",
+    "loaded": true,
+    "rings": [
+     [
+      "summon",
+      "url(\"/_gen/sprite-fx/ol-summon/assets/enemies/elemental/e_elemental_fire.png\")"
+     ]
+    ],
+    "layers": 5
+   },
+   "hover": {
+    "src": "_gen/sprite-fx/summon-spectral/assets/enemies/elemental/e_elemental_fire.png",
+    "loaded": true,
+    "rings": [
+     [
+      "hover",
+      "url(\"/_gen/sprite-fx/ol-hover/assets/enemies/elemental/e_elemental_fire.png\")"
+     ]
+    ],
+    "layers": 12
+   }
+  },
+  "thorn": {
+   "summon": "summon_OerUG6Bx",
+   "spriteId": "_gen/sprite-fx/summon-spectral/assets/enemies/elemental/e_elemental_thorn.png",
+   "tokenArt": "/_gen/sprite-fx/summon-spectral/assets/enemies/elemental/e_elemental_thorn.png",
+   "enemy": "tok_1795983606836_eoyes",
+   "moved": true,
+   "heroBox": {
+    "x": 1459.3094482421875,
+    "y": 319.67437744140625,
+    "w": 128,
+    "h": 128
+   },
+   "enemyBox": {
+    "x": 1548.5,
+    "y": 385.20001220703125,
+    "w": 128,
+    "h": 128
+   },
+   "rest": {
+    "src": "_gen/sprite-fx/summon-spectral/assets/enemies/elemental/e_elemental_thorn.png",
+    "loaded": true,
+    "rings": [
+     [
+      "summon",
+      "url(\"/_gen/sprite-fx/ol-summon/assets/enemies/elemental/e_elemental_thorn.png\")"
+     ]
+    ],
+    "layers": 5
+   },
+   "hover": {
+    "src": "_gen/sprite-fx/summon-spectral/assets/enemies/elemental/e_elemental_thorn.png",
+    "loaded": true,
+    "rings": [
+     [
+      "hover",
+      "url(\"/_gen/sprite-fx/ol-hover/assets/enemies/elemental/e_elemental_thorn.png\")"
+     ]
+    ],
+    "layers": 12
+   }
+  }
+ },
+ "stopped": true
+}

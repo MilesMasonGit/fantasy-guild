@@ -1,5 +1,6 @@
 import { SPRITE_MANIFEST } from '../config/registries/sprite-manifest.js';
 import { LEGACY_SPRITE_NAMES } from '../config/registries/legacySpriteNames.js';
+import { summonLookSource } from '../config/spriteFx.js';
 
 /**
  * Asset Manager
@@ -102,7 +103,7 @@ export function resolveEnemyAnimationPath(spriteId) {
 /**
  * Resolve a sprite path for a given ID.
  * Priority:
- * 1. A path (`assets/...`) is returned as it is
+ * 1. A path (`assets/...`, or a summon look's generated copy) is returned as it is
  * 2. An area id or a retired class name, through its own table
  * 3. The current name for an old one
  * 4. A hero portrait or skill icon by its prefix, a skill by its id
@@ -121,6 +122,8 @@ export function resolveSpritePath(entity) {
         id = entity;
     }
     if (!id || typeof id !== 'string') return null;
+    // A summon's borrowed look: a generated copy of an enemy's art (`summonLook`).
+    if (summonLookSource(id)) return id.replace(/^\/+/, '');
 
     if (AREA_ART_MAP[id]) id = AREA_ART_MAP[id];
     if (HERO_MAP[id]) return `assets/heroes/${HERO_MAP[id]}.png`;
