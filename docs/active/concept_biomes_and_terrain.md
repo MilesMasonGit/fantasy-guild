@@ -351,6 +351,13 @@ rust pools (Yellowstone C), red rock with lava pools (volcano C).
 
 ## 7. Open
 
+- **Two world-map look picks disagree (2026-11-29), for the owner to
+  settle.** R16 above is the owner's answer in this interview: look A for
+  all four. The director reports the owner also said "use your
+  recommendations" and is building, under T-787, flower meadow A, cherry
+  grove **B**, Yellowstone **C**, volcano A. Flower meadow and volcano agree;
+  cherry grove (A or B) and Yellowstone (A or C) do not. Neither clashes with
+  the new biomes' looks (flower meadow C, Yellowstone B, volcano B).
 - The exact ranges (balancer, after the prototype rounds show real mats).
 - Which camp stands on which ground; each new biome's parent and first ring
   (content agent; section 5 is a proposal).
