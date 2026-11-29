@@ -62,7 +62,7 @@ const NO_SUBSCRIPTION = () => () => {};
  * Quick popups over the mat, in the speech family's frame (`SpeechFrame`), red for a refusal: "! Spawned Oak Tree" over the spawner, an effect's name
  * over the Token it fired on, "Needs Pickaxe" over a Token a hero passed over for want of the tool, "Needs Oak Seedling" over a Stump as it stops
  * for want of one, "Copper Vein exhausted" over a Token run dry and resting, a Token's new name
- * ("Oak Tree", "Sawmill built") over it as it becomes it,
+ * ("Oak Tree", "Sawmill built") over it as it becomes it, "+3 Oak mastery" over a Token a Laboratory has just studied,
  * "Demolished Oak Tree" where a demolished Token stood, "Summoned Small Slime is spent" where a
  * Summoned worker out of charges stood, and the reason
  * for a refused action (a drop, a shrink that left a Token crowded) over the spot or
@@ -158,6 +158,11 @@ export const CalloutLayer = memo(function CalloutLayer() {
                 }
                 const items = stolenWords(p.items, (id) => getItem(id)?.name || id);
                 say({ anchorId: p.instanceId, text: calloutText.stole(items, camp) });
+            }, UI_LISTENER),
+            // A Laboratory's study, said over the Token studied (not the Laboratory): the XP its kind gained.
+            EventBus.subscribe(BOARD_EVENTS.STUDIED, (p) => {
+                if (!p?.nodeId || !(p.gained > 0)) return;
+                say({ anchorId: p.nodeId, text: calloutText.studied(p.gained, p.kindName || p.kind) });
             }, UI_LISTENER),
             // A Token that has just become another (built, grown, grown back, turned): its new name
             // over it, with the glow it appears in (`TokenGlows`).

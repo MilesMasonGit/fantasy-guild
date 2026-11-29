@@ -239,16 +239,35 @@ describe('milestones and problems are banners', () => {
         expect(kinds).toContainEqual(['knockout', 'Bram was carried home, injured. Lost: Iron Sword.']);
     });
 
-    it('time away with no summary: a mastery step reached is told by its banner, the highest step of a kind once', () => {
+    it('time away with no summary: a major mastery step reached is told by its banner, the highest of a kind once; a small step is not news', () => {
+        const step = (level) => EventBus.publish(ENGINE_EVENTS.MASTERY_STEP_REACHED, { kind: 'k_vein', kindName: 'Copper Vein', level, effectId: null, scale: 1 });
+        const quiet = startNewsCollector();
+        step(5);
+        step(10);
+        expect(quiet.stop().mastery).toEqual([]);
+
         const collector = startNewsCollector();
-        EventBus.publish(ENGINE_EVENTS.MASTERY_STEP_REACHED, { kind: 'k_vein', kindName: 'Copper Vein', level: 5, effectId: null, scale: 1 });
-        EventBus.publish(ENGINE_EVENTS.MASTERY_STEP_REACHED, { kind: 'k_vein', kindName: 'Copper Vein', level: 10, effectId: null, scale: 1 });
+        step(20);
+        step(25);
+        step(30);
+        step(50);
+        step(55);
         const news = collector.stop();
-        expect(news.mastery).toEqual([{ kind: 'k_vein', kindName: 'Copper Vein', level: 10, effectId: null, scale: 1 }]);
+        expect(news.mastery).toEqual([{ kind: 'k_vein', kindName: 'Copper Vein', level: 50, effectId: null, scale: 1 }]);
         Banners.reset();
         deliverCatchUpNews(news);
         const all = Banners.getAll().map(b => [b.kind, b.line]);
-        expect(all).toEqual([['mastery', 'Copper Vein mastery 10']]);
+        expect(all).toEqual([['mastery', 'Copper Vein mastery 50']]);
+    });
+
+    it('live play: the gold mastery banner only at 25, 50, 75 and 99', () => {
+        Banners.reset();
+        for (const level of [5, 10, 20, 25, 30, 50, 75, 95, 99]) {
+            // A kind a level: one kind's banners share a group, and the later would hide the earlier.
+            EventBus.publish(ENGINE_EVENTS.MASTERY_STEP_REACHED, { kind: `k_${level}`, kindName: `Vein ${level}`, level, effectId: null, scale: 1 });
+        }
+        const lines = Banners.getAll().filter(b => b.kind === 'mastery').map(b => b.line).sort();
+        expect(lines).toEqual(['Vein 25 mastery 25', 'Vein 50 mastery 50', 'Vein 75 mastery 75', 'Vein 99 mastery 99']);
     });
 
     it('a banner coming on screen plays a chime, or a warning tone for a problem', () => {

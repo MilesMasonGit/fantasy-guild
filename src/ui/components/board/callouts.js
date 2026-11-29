@@ -39,6 +39,8 @@ export const calloutText = {
     // A Hideout's theft, over it: "Stole 2 Wheat, 1 Milk from Cow Pasture", or the catch.
     stole: (items, camp) => (items.length ? t('crime.stole', { items: items.join(', '), camp }) : t('crime.stoleNothing', { camp })),
     caught: (camp) => t('crime.caught', { camp }),
+    // A Laboratory's study, over the Token studied: "+3 Oak mastery".
+    studied: (xp, kind) => t('science.studied', { xp, kind }),
     // A Summoned worker gone at no charges, said where it stood: "Summoned Small Slime is spent".
     summonSpent: (name) => t('messages.summonSpent', { name })
 };

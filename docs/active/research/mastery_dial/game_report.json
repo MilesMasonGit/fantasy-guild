@@ -1,0 +1,208 @@
+{
+  "scene": {
+    "ok": true,
+    "labId": "tok_1795933499006_pdmg9",
+    "oakIds": [
+      "tok_1795933499008_ne4mc",
+      "tok_1795933499008_v5sft"
+    ],
+    "farOakId": "tok_1795933499009_32v6i",
+    "wolfId": "tok_1795933499009_zkrkg"
+  },
+  "firstStudies": [
+    {
+      "nodeId": "tok_1795933499008_ne4mc",
+      "kindName": "QA Oak Tree",
+      "gained": 1,
+      "level": 2
+    }
+  ],
+  "popup": [
+    {
+      "group": "t:tok_1795933499008_ne4mc",
+      "texts": [
+        "+1 QA Oak Tree mastery"
+      ]
+    }
+  ],
+  "oakRect": {
+    "x": 441.9375,
+    "y": 658.1875,
+    "width": 128,
+    "height": 128
+  },
+  "bannersBefore": {
+    "state": [],
+    "dom": []
+  },
+  "studyTo5": [
+    {
+      "nodeId": "tok_1795933499008_ne4mc",
+      "kindName": "QA Oak Tree",
+      "gained": 1,
+      "level": 5
+    }
+  ],
+  "bannersAt5": {
+    "state": [],
+    "dom": []
+  },
+  "studyTo25": [
+    {
+      "nodeId": "tok_1795933499008_ne4mc",
+      "kindName": "QA Oak Tree",
+      "gained": 1,
+      "level": 25
+    }
+  ],
+  "bannersAt25": {
+    "state": [
+      "QA Oak Tree mastery 25: QA Speed on every QA Oak Tree"
+    ],
+    "dom": [
+      "Mastery!QA Oak Tree mastery 25: QA Speed on every QA Oak Tree"
+    ]
+  },
+  "card_oak": {
+    "opened": true,
+    "kind": "token",
+    "card": {
+      "x": 346,
+      "y": 77,
+      "width": 320,
+      "height": 564.5
+    },
+    "frame": {
+      "x": 340,
+      "y": 71,
+      "width": 332,
+      "height": 576.5
+    },
+    "blocks": [
+      {
+        "id": "name",
+        "x": 346,
+        "y": 97,
+        "width": 320,
+        "height": 42,
+        "text": "QA Oak Tree"
+      },
+      {
+        "id": "stats",
+        "x": 346,
+        "y": 139,
+        "width": 320,
+        "height": 89.5,
+        "text": "Level1XP+1Time2.7sEnds1 in 50+10%+40%"
+      },
+      {
+        "id": "requires",
+        "x": 346,
+        "y": 228.5,
+        "width": 320,
+        "height": 85,
+        "text": "RequiresWoodaxe"
+      },
+      {
+        "id": "makes",
+        "x": 346,
+        "y": 313.5,
+        "width": 320,
+        "height": 85,
+        "text": "LootOak Wood×1–2"
+      },
+      {
+        "id": "mastery",
+        "x": 346,
+        "y": 398.5,
+        "width": 320,
+        "height": 112,
+        "text": "MasteryQA Oak Tree mastery 37/990/1 XPNext, level 40: QA Lucky in 3 XP"
+      },
+      {
+        "id": "lifecycle",
+        "x": 346,
+        "y": 510.5,
+        "width": 320,
+        "height": 65,
+        "text": "EventsRespawns30s"
+      }
+    ],
+    "bg": "rgba(0, 0, 0, 0)",
+    "frameBg": "rgba(0, 0, 0, 0)",
+    "font": "Silkscreen, cursive",
+    "color": "rgb(240, 240, 240)"
+  },
+  "card_wolf": {
+    "opened": true,
+    "kind": "enemy",
+    "card": {
+      "x": 455,
+      "y": 300,
+      "width": 320,
+      "height": 581.828125
+    },
+    "frame": {
+      "x": 449,
+      "y": 294,
+      "width": 332,
+      "height": 593.828125
+    },
+    "blocks": [
+      {
+        "id": "name",
+        "x": 455,
+        "y": 300,
+        "width": 320,
+        "height": 42,
+        "text": "Wolf"
+      },
+      {
+        "id": "stats",
+        "x": 455,
+        "y": 342,
+        "width": 320,
+        "height": 117.5,
+        "text": "24/24StyleStealthLevel4XP+12+40%"
+      },
+      {
+        "id": "fight",
+        "x": 455,
+        "y": 459.5,
+        "width": 320,
+        "height": 166,
+        "text": "Hit1MovesBiteStabClawSlashResistsNothingAttacksevery 2sKinds? fight one to learn"
+      },
+      {
+        "id": "drops",
+        "x": 455,
+        "y": 625.5,
+        "width": 320,
+        "height": 235,
+        "text": "DropsGame Meat×175%Hide×150%Bones×150%Wolf Den Map×10.5%"
+      }
+    ],
+    "bg": "rgba(0, 0, 0, 0)",
+    "frameBg": "rgba(0, 0, 0, 0)",
+    "font": "Silkscreen, cursive",
+    "color": "rgb(240, 240, 240)"
+  },
+  "masteryButton": true,
+  "masteryPage": {
+    "page": "mastery",
+    "nodes": [
+      "QA Oak TreeLevel 38Next boost at 40: QA Lucky",
+      "Adamantine Ore VeinLevel 1Next boost at 5: QA Skill XP",
+      "Apple TreeLevel 1Next boost at 5: QA Skill XP",
+      "Banana TreeLevel 1Next boost at 5: QA Skill XP"
+    ],
+    "nodeCount": 68,
+    "enemies": [
+      "WolfLevel 37Next boost at 40: QA Lucky",
+      "BeeLevel 1Next boost at 5: QA Skill XP",
+      "Big LizardLevel 1Next boost at 5: QA Skill XP"
+    ],
+    "enemyCount": 25
+  },
+  "errors": []
+}

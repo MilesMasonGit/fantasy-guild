@@ -4,6 +4,7 @@ import { BOARD_EVENTS } from '../board/boardEvents.js';
 import { GameState } from '../../state/GameState.js';
 import { getItem } from '../../config/registries/itemRegistry.js';
 import { getTokenType } from '../../config/registries/tokenRegistry.js';
+import { isMajorMasteryLevel } from '../../config/registries/mastery.js';
 import { effectName } from '../../config/registries/effectRegistry.js';
 import { effectTitle } from '../effects/effectLibrary.js';
 import { listRecipes } from '../../config/registries/recipePoolRegistry.js';
@@ -143,9 +144,10 @@ export const ROUTES = [
         }
     },
     {
-        // A step of Science mastery: every Token of the kind has its buff from now on.
+        // A major step of Science mastery (25, 50, 75, 99): every Token of the kind has its buff from
+        // now on. A small step is told by the study's popup alone.
         event: ENGINE_EVENTS.MASTERY_STEP_REACHED, to: 'banner:mastery',
-        handle: (payload) => pushMastery(payload)
+        handle: (payload) => { if (isMajorMasteryLevel(payload?.level)) pushMastery(payload); }
     },
     {
         event: BOARD_EVENTS.HERO_DEFEATED, to: 'banner:knockout',

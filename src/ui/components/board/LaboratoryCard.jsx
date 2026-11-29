@@ -2,6 +2,8 @@ import { useEscapeLayer } from '../../utils/escapeLayers.js';
 import { cn } from '../../utils/cn.js';
 import { Tooltip } from '../base/Tooltip.jsx';
 import { TokenSprite, TOKEN_SURFACE } from '../base/TokenSprite.jsx';
+import { t } from '../../../i18n/index.js';
+import { MasteryDial } from './MasteryDial.jsx';
 
 /**
  * A Laboratory's card (`laboratoryCard.js` says what): the kind it studies with Change kind, its
@@ -36,34 +38,46 @@ const NodeName = ({ node, skillName }) => (
 );
 
 /**
- * A kind's mastery: its level of 99 and the XP to the next, the next step of the ladder and its buff
- * (its rules on hover), or that the kind is fully mastered. `title`: the section's heading.
+ * A kind's mastery (the owner's pick A): the dial, its level in the middle and a ring of gold to the
+ * next level, beside it the kind's name, the XP into the level and the next step of the ladder with
+ * its buff (its rules on hover), or that the kind is fully mastered. The steps held on hover over
+ * the dial and the name. `title`: the section's heading.
  */
 export const MasterySection = ({ mastery, title = 'Mastery' }) => {
     if (!mastery) return null;
     const held = mastery.held.map(s => `${s.level}: ${s.buff}`);
+    const heldTip = held.length
+        ? [t('science.card.held', { kind: mastery.name }), ...held]
+        : [t('science.card.noneHeld', { kind: mastery.name })];
     return (
         <Section data-card-block="mastery" data-mastery-kind={mastery.kind}>
             <Heading>{title}</Heading>
-            <Tooltip lines={held.length ? [`${mastery.name} mastery, on every ${mastery.name}:`, ...held] : [`No step of ${mastery.name} mastery yet`]}>
-                <span className="flex items-center gap-2 cursor-help">
-                    <span data-mastery-level={mastery.level} className="ui-text-body text-white">
-                        {mastery.name} mastery {mastery.level}/{mastery.maxLevel}
-                    </span>
-                    {!mastery.mastered && (
-                        <span data-mastery-xp className="ui-text-small text-gi-muted tabular-nums">{mastery.intoLevel}/{mastery.levelXp} XP</span>
-                    )}
-                </span>
-            </Tooltip>
-            {mastery.mastered ? (
-                <span data-mastery-next="none" className="ui-text-small" style={{ color: GOLD }}>Fully mastered</span>
-            ) : mastery.next ? (
-                <Tooltip lines={mastery.next.lines}>
-                    <span data-mastery-next={mastery.next.level} className="ui-text-small text-gi-muted cursor-help">
-                        Next, level {mastery.next.level}: <span style={{ color: GOLD }}>{mastery.next.buff}</span> in {mastery.next.toGo} XP
-                    </span>
+            <div className="flex items-center gap-3">
+                <Tooltip lines={heldTip}>
+                    <span className="cursor-help inline-flex"><MasteryDial mastery={mastery} /></span>
                 </Tooltip>
-            ) : null}
+                <div className="flex flex-col min-w-0 leading-tight gap-0.5">
+                    <Tooltip lines={heldTip}>
+                        <span data-mastery-name className="ui-text-body text-white cursor-help break-words">{t('science.card.name', { kind: mastery.name })}</span>
+                    </Tooltip>
+                    {mastery.mastered ? (
+                        <span data-mastery-full className="ui-text-small" style={{ color: GOLD }}>{t('science.card.full')}</span>
+                    ) : (
+                        <>
+                            <span data-mastery-xp className="ui-text-small text-gi-muted tabular-nums">
+                                {t('science.card.xp', { into: Number(mastery.intoLevel || 0).toLocaleString('en-US'), need: Number(mastery.levelXp || 0).toLocaleString('en-US') })}
+                            </span>
+                            {mastery.next && (
+                                <Tooltip lines={mastery.next.lines}>
+                                    <span data-mastery-next={mastery.next.level} className="ui-text-small text-gi-muted cursor-help">
+                                        {t('science.card.next', { level: mastery.next.level })}<span style={{ color: GOLD }}>{mastery.next.buff}</span>
+                                    </span>
+                                </Tooltip>
+                            )}
+                        </>
+                    )}
+                </div>
+            </div>
         </Section>
     );
 };

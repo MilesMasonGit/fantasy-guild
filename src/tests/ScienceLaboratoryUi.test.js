@@ -199,12 +199,21 @@ describe('a step reached is a banner; the Encyclopedia says the level', () => {
     beforeEach(() => { Banners.reset(); wireNotifications(); });
     afterEach(() => { unwireNotifications(); Banners.reset(); });
 
-    it('a step reached is one gold banner naming the kind, the step\'s level and its buff', () => {
-        Mastery.addXp(VEIN, 2);
-        const all = Banners.getAll();
-        expect(all.map(b => [b.kind, b.tone])).toEqual([['mastery', 'milestone']]);
-        expect(all[0].title).toBe('Mastery!');
-        expect(all[0].line).toBe('Fixture Glow Vein mastery 3: Keen Eye on every Fixture Glow Vein');
+    it('a small step raises no banner (the study\'s popup tells it); a major one is one gold banner naming the kind, the step\'s level and its buff', () => {
+        registerMasteryLadder({ curve: LADDER.curve, ladder: [{ level: 5, effectId: FX2, scale: 1 }, { level: 25, effectId: FX, scale: 1 }] });
+        try {
+            Mastery.addXp(VEIN, 4);
+            expect(Mastery.masteryLevelOf(VEIN)).toBe(5);
+            expect(Banners.getAll()).toEqual([]);
+            Mastery.addXp(VEIN, 20);
+            expect(Mastery.masteryLevelOf(VEIN)).toBe(25);
+            const all = Banners.getAll();
+            expect(all.map(b => [b.kind, b.tone])).toEqual([['mastery', 'milestone']]);
+            expect(all[0].title).toBe('Mastery!');
+            expect(all[0].line).toBe('Fixture Glow Vein mastery 25: Keen Eye on every Fixture Glow Vein');
+        } finally {
+            registerMasteryLadder(LADDER);
+        }
     });
 
     it('the Encyclopedia: a Token entry\'s kind, level and next buff; full mastery; none for a kind with no mastery', () => {

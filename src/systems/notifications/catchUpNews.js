@@ -5,10 +5,11 @@ import { GameState } from '../../state/GameState.js';
 import { listRecipes } from '../../config/registries/recipePoolRegistry.js';
 import { recipesUnlockedByLevelUp } from './recipeUnlocks.js';
 import { guildHeroes } from '../hero/summoned.js';
+import { isMajorMasteryLevel } from '../../config/registries/mastery.js';
 
 /**
  * The news a catch-up's quiet bus keeps from the banners and the item stubs (every route is a
- * `UI_LISTENER`): recipes unlocked, first finds, items a full Bank refused, heroes knocked out, mastery steps reached.
+ * `UI_LISTENER`): recipes unlocked, first finds, items a full Bank refused, heroes knocked out, major mastery steps reached (25, 50, 75, 99).
  * Heard as plain engine listeners while it plays, handed over afterwards (`routing.js`).
  *
  * ⚠️ Only reads. Nothing here may change the game or draw a random number: a catch-up must play
@@ -75,7 +76,7 @@ export function startNewsCollector() {
             for (const what of Array.isArray(lost) ? lost : []) if (!row.lost.includes(what)) row.lost.push(what);
         }),
         EventBus.subscribe(ENGINE_EVENTS.MASTERY_STEP_REACHED, ({ kind, kindName, level, effectId, scale } = {}) => {
-            if (!kind || !(level > 0)) return;
+            if (!kind || !isMajorMasteryLevel(level)) return;
             if ((mastery.get(kind)?.level || 0) >= level) return;
             mastery.set(kind, { kind, kindName: kindName || kind, level, effectId: effectId || null, scale: scale ?? 1 });
         })

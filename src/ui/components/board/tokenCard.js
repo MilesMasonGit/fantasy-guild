@@ -552,6 +552,9 @@ export function tokenCardModel(typeId, instanceId = null, src = liveCardSources(
         const drops = dropsOf(def.config?.outputs);
         const rare = rareBlockOf(def, instance, src, def.config?.skill || '');
         if (drops.length || rare) blocks.push({ id: CARD_BLOCK.DROPS, drops, rare });
+        // Its kind's mastery dial, as a node's.
+        const kindMastery = src.mastery?.(instance, def);
+        if (kindMastery) blocks.push({ id: CARD_BLOCK.MASTERY, ...kindMastery });
         return { enemy: true, name, art, blocks, effects: effectsOf(instance, src) };
     }
 
@@ -628,7 +631,7 @@ export function tokenCardModel(typeId, instanceId = null, src = liveCardSources(
         if (isLaboratory(def) && src.study) blocks.push({ id: CARD_BLOCK.STUDY, ...src.study(instance, def) });
     }
 
-    // A node of a kind with a mastery track: the guild's rank in it and the next buff.
+    // A node's kind's mastery dial: its level, progress and the next buff.
     const mastery = src.mastery?.(instance, def);
     if (mastery) blocks.push({ id: CARD_BLOCK.MASTERY, ...mastery });
 
