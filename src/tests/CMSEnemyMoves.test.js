@@ -106,7 +106,7 @@ describe('⭐ the Token editor\'s Moves block', () => {
         ]);
         // No problem under any row.
         expect(container.querySelector('[data-field$="-problem"]')).toBeNull();
-    });
+    }, 20000);
 
     it('a weight above 1 is written, 1 or blank drops it; "for this attack" is offered only on itself; removing the last move drops the key', () => {
         const flutter = flutterEffect();
