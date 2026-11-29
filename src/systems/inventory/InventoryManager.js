@@ -64,7 +64,7 @@ export const InventoryManager = {
      * free slot, `'stack'` when its stack is at the one ceiling every stack shares
      * (`DEFAULT_MAX_STACK`), else null. The tests {@link addItem} refuses by.
      *
-     * ⚠️ An item's own `maxStack` or `stackable: false` is not read: the CMS may still write them,
+     * ⚠️ An item has no stack size of its own (the CMS deletes an old `maxStack` or `stackable`),
      * and every stack is unlimited in practice.
      */
     refusalOf(itemId) {

@@ -20,7 +20,6 @@
         },
         "tags": { "type": "array", "items": { "type": "string" }, "description": "Free words for display and Bank search only. No editor writes them (only the AI generator)." },
         "sprite": { "type": "string", "description": "A sprite id or an assets/ path (src/utils/AssetManager.js resolveSpritePath)." },
-        "stackable": { "type": "boolean", "description": "false holds one per Bank slot (src/systems/inventory/InventoryManager.js); anything else stacks. No editor control." },
         "restoreAmount": { "type": "number", "minimum": 0, "description": "HP a food heals (src/systems/hero/ConsumptionSystem.js). Only food heals; drinks and consumables ignore it." },
         "equipSlot": {
           "type": "string",

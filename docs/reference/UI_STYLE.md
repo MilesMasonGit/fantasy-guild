@@ -94,7 +94,7 @@ the CMS, the Encyclopedia, Limes's lines and the docs. A source's own name
 | **Lucky** | A higher chance on the Token's own rare drop table (a Vein's Gem) | `LUCKY` | the Token |
 | **Giant Harvest** | A chance a gathering cycle's drops come in at ten times (brief 620) | `GIANT_HARVEST` | none: a mat celebration says it (owner, 2026-11-12) |
 | **Efficiency** | A recipe needs fewer of an input | `INPUT_COST` (a cost: negative is cheaper) | the recipe's input |
-| **Abundance** | A Token kind holds more charges before it rests | `CROP_LOAD` | the Token |
+| **Abundance** | A Field gives more harvests when its crop ripens | `CROP_LOAD` | the Token |
 | **Can't Run Out** | A chance a cycle spends none of the Token's charges, failed or not (a shrine's blessing, the Motherlode perk); at 100 its Ends cell reads Never | `NEVER_RUNS_OUT` | the Token |
 | **Free Replant** | A chance a Field's last harvest sows again with no seed (Farming perk) | `FREE_REPLANT` | the Token (a Field) |
 | **Grove Felling** | A chance a falling tree fells the touching trees of its kind (Forestry perk) | `GROVE_FELLING` | the Token (a tree) |

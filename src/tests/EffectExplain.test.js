@@ -202,3 +202,14 @@ describe('an item\'s tooltip lists its effects', () => {
         expect(explains).toEqual([explainLine(EFFECT_TYPES.XP_BONUS)]);
     });
 });
+
+describe('Abundance says what it does', () => {
+    // Read only by `Fields.loadAtRipening`, as a Field's crop ripens: never a charge, never another kind of Token.
+    it('names a Field and its harvests, not charges', () => {
+        const text = effectExplains(EFFECT_TYPES.CROP_LOAD);
+        expect(text).toMatch(/Field/);
+        expect(text).toMatch(/harvest/);
+        expect(text).not.toMatch(/charge|rests/i);
+        expect(explainOf(EFFECT_TYPES.CROP_LOAD)).toEqual({ type: EFFECT_TYPES.CROP_LOAD, name: 'Abundance', text });
+    });
+});

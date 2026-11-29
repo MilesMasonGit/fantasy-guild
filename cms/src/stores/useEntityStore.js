@@ -366,7 +366,6 @@ function makeItem(data = {}) {
         description: '',
         type: 'material',
         sprite: '',
-        stackable: true,
         restoreAmount: 0,
         equipSlot: '',
         // Derived by the economic simulator. Null means "not yet
@@ -396,7 +395,6 @@ function makeToken(data = {}) {
         // ⚠️ Token tags are MECHANICAL, unlike item tags: a targeted buff can name a tag, so these are read by `matchesTokenTarget` at runtime.
         tags: [],
         statements: [],
-        acceptedTokens: [],
         size: 1,
         // Lifecycle. `uses: null` is UNLIMITED, the opposite of 0 rather than a large version of it: every charge comparison in the game checks `== null` first, so this must never default to a number.
         uses: null,
