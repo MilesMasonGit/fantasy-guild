@@ -593,7 +593,9 @@ export function auditLifecycleBlocks({ tokens: tokenInput, items: itemInput, rec
     // ── Station kinds: on a station's Works as rule and on a recipe ──
     // A retired kind narrows nothing, so it is a leftover to clear, not a fault.
     const skillName = skillNamesOf(skills);
-    const kindsOf = (skill) => stationKindsOfSkill(skill).map(stationKindLabel).join(' or ') || 'no station kind';
+    const kindsOf = (skill) => stationKindsOfSkill(skill).map(stationKindLabel).join(' or ');
+    /** "can be a Smelter or a Blacksmith", or, for a skill with one station, "names no station kind". */
+    const kindChoice = (skill) => (kindsOf(skill) ? `can be ${kindsOf(skill)}` : 'names no station kind');
     const isStationRecipe = (r) => r && !(Array.isArray(r.foundationKinds) && r.foundationKinds.length > 0);
     const stations = Object.entries(tokens)
         .filter(([, def]) => stationSkillOf(def) && !def?.foundation)
@@ -604,13 +606,13 @@ export function auditLifecycleBlocks({ tokens: tokenInput, items: itemInput, rec
         } else if (kind && !STATION_KINDS.includes(kind)) {
             tokenError(id, 'stationKind', `works as the station kind ${show(kind)}; it must be one of ${STATION_KINDS.join(', ')}.`);
         } else if (kind && stationKindSkill(kind) !== skill) {
-            tokenError(id, 'stationKind', `works as a ${skillName(skill)} ${stationKindLabel(kind)}, a ${skillName(stationKindSkill(kind))} station kind; a ${skillName(skill)} station can be ${kindsOf(skill)}.`);
+            tokenError(id, 'stationKind', `works as a ${skillName(skill)} ${stationKindLabel(kind)}, a ${skillName(stationKindSkill(kind))} station kind; a ${skillName(skill)} station ${kindChoice(skill)}.`);
         }
         // A Field's crops and a shrine's offerings have their own line above.
         if (runsNoRecipe(kind) || hasValue(def.field) || hasValue(def.shrine)) continue;
         const own = recipes.filter((r) => isStationRecipe(r) && r.skill === skill);
         if (own.length > 0 && !own.some((r) => stationKindOffers(kind, r))) {
-            tokenWarning(id, 'stationKind', `works as a ${skillName(skill)} station${kind ? ` (${stationKindLabel(kind)})` : ' with no kind'} that offers nothing: every ${skillName(skill)} recipe names its station. Pick its kind (${kindsOf(skill)}), or delete the Token.`);
+            tokenWarning(id, 'stationKind', `works as a ${skillName(skill)} station${kind ? ` (${stationKindLabel(kind)})` : ' with no kind'} that offers nothing: every ${skillName(skill)} recipe names a station it is not. ${kindsOf(skill) ? `Pick its kind (${kindsOf(skill)}), or delete the Token.` : 'Clear the station named on those recipes, or delete the Token.'}`);
         }
     }
     for (const recipe of recipes) {
@@ -627,7 +629,7 @@ export function auditLifecycleBlocks({ tokens: tokenInput, items: itemInput, rec
             if (!STATION_KINDS.includes(kind) && !isRetiredStationKind(kind)) {
                 recipeError(recipe, 'stationKinds', `names the station kind ${show(kind)}, which is no station: no station offers it. It must be one of ${STATION_KINDS.join(', ')}.`);
             } else if (recipe.skill && STATION_KINDS.includes(kind) && stationKindSkill(kind) !== recipe.skill) {
-                recipeError(recipe, 'stationKinds', `is marked Made at ${stationKindLabel(kind)}, a ${skillName(stationKindSkill(kind))} station; a ${skillName(recipe.skill)} recipe is made at ${kindsOf(recipe.skill)}.`);
+                recipeError(recipe, 'stationKinds', `is marked Made at ${stationKindLabel(kind)}, a ${skillName(stationKindSkill(kind))} station; a ${skillName(recipe.skill)} recipe is made at ${kindsOf(recipe.skill) || `any ${skillName(recipe.skill)} station (clear the mark)`}.`);
             }
         }
         const live = recipeStationKinds(recipe).filter((k) => STATION_KINDS.includes(k));
