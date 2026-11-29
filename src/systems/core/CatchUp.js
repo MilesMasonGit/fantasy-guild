@@ -12,6 +12,8 @@ import { BOARD_EVENTS } from '../board/boardEvents.js';
 import { startNewsCollector, hasNews } from '../notifications/catchUpNews.js';
 import { fingerprint } from './unansweredSummary.js';
 import { CATCH_UP } from '../../config/loopConstants.js';
+import { getCoins } from '../inventory/Coins.js';
+import { COIN_ITEM_ID } from '../../config/registries/coinCosts.js';
 import { getTokenType } from '../../config/registries/tokenRegistry.js';
 import { isEnemyDef } from '../../config/registries/enemyProfile.js';
 import { logger } from '../../utils/Logger.js';
@@ -37,6 +39,8 @@ import { logger } from '../../utils/Logger.js';
  *   announce no amounts, so it is the one to trust for "how much more do I have"); `floor` is the
  *   loot lying on the mat before against after. ⚠️ With auto-collect off (the default) loot waits
  *   on the mat for the player, so a long catch-up's production is mostly in `floor`, not `gained`.
+ *   Coins are not a Bank item, so they join each of the three under `COIN_ITEM_ID` (the guild's
+ *   count, before against after), added once the news has its own copies.
  * - `levelUps`: `[{ heroId, heroName, skillId, skillName, from, to }]`, one per hero and skill.
  * - `depleted`: `{ total, byType: { typeId: count } }`: Tokens that ran out of charges. Never an
  *   enemy: a kill uses its enemy up, and it is listed once, under `fightsWon`.
@@ -262,6 +266,8 @@ function startSummary({ news: withNews = true } = {}) {
     const news = withNews ? startNewsCollector() : null;
     const bankBefore = bankSnapshot();
     const floorBefore = floorSnapshot();
+    const coinsBefore = getCoins();
+    const coinFlow = { gained: 0, spent: 0 };
     const gained = {};
     const spent = {};
     const levels = new Map();
@@ -288,6 +294,10 @@ function startSummary({ news: withNews = true } = {}) {
             if (!itemId) return;
             if (added > 0) add(gained, itemId, added);
             if (removed > 0) add(spent, itemId, removed);
+        }),
+        EventBus.subscribe(ENGINE_EVENTS.COINS_UPDATED, ({ added, spent } = {}) => {
+            if (added > 0) coinFlow.gained += added;
+            if (spent > 0) coinFlow.spent += spent;
         }),
         EventBus.subscribe(ENGINE_EVENTS.HERO_LEVELED, ({ heroId, heroName: name, skillId, skillName, oldLevel, newLevel } = {}) => {
             const key = `${heroId}|${skillId}`;
@@ -345,9 +355,12 @@ function startSummary({ news: withNews = true } = {}) {
             const net = change(bankBefore, bankSnapshot());
             const heard = news ? news.stop({ gained, net }) : null;
             if (heard) for (const { heroId, times } of heard.knockouts) wounded.set(heroId, times);
+            const coinNet = getCoins() - coinsBefore;
             return {
                 items: {
-                    gained, spent, net,
+                    gained: coinFlow.gained ? { ...gained, [COIN_ITEM_ID]: coinFlow.gained } : gained,
+                    spent: coinFlow.spent ? { ...spent, [COIN_ITEM_ID]: coinFlow.spent } : spent,
+                    net: coinNet ? { ...net, [COIN_ITEM_ID]: coinNet } : net,
                     floor: change(floorBefore, floorSnapshot())
                 },
                 levelUps: [...levels.values()],
