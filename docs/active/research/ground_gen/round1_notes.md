@@ -11,7 +11,10 @@ A prototype of the new ground recipe, outside the game: each sample is one playm
 - `round1_mountain.png`, `round1_bog.png`, `round1_coast.png`, `round1_meadow.png`, `round1_forest.png`: one
   biome, the three styles and today, larger.
 
-The same seed gives the same layout in A, B and C (only the edges differ), so a column compares styles.
+The same seed gives the same layout in A, B and C (only the edges differ), so a column compares styles. The
+"today" row is the game's own ground step (`Layout.js` on `main`) with each biome's row from `data/world.json`,
+rolled as a world place rolls it, the prototype's seed standing in for a place's: typical mats of today, not
+particular world places.
 
 **Files:** `round1_dials.mjs` (every number), `round1.mjs` (the generator), `round1_today.mjs` (the game's
 own ground step on the same seeds), `round1_page.py` (the pages), `round1_check.py` (checks the rulings from
@@ -30,7 +33,9 @@ the cells alone, separately from the generator). To remake the round:
    is left. So every share is in range and adds to 100.
 2. **Pick the one feature, or none,** from the biome's menu: a free-standing lake, a stone heart near the
    middle, a ridge band across, or a river across. A ridge needs at least 14 % Stone (a band across the mat is
-   about 9 % on its own); a heart or ridge needs Stone not to be the middle ground. About two mats in three get one.
+   about 9 % on its own); a heart or ridge needs Stone not to be the middle ground. About two mats in three get
+   one (60 to 72 % by biome, over 300 places each); the Meadow's ridge is rare (3 %), as its Stone seldom
+   reaches 14 %.
 3. **Water first, in its named forms.** Rivers are the game's own (the brief 370 river maker, unchanged,
    widened by a per-biome dial). Then the biome's form, sized to what the river leaves: the Coast's sea along
    one side (with islands), the Bog's mere (one or two big bodies in from the sides) with 8 to 13 pools about
@@ -70,8 +75,8 @@ All in `round1_dials.mjs`. Per biome (one shared recipe, R9; these only fill it 
 The recipe's own dials: the share kept for patches (8 to 14 %) and how many (2 to 4); when a second big region
 comes (share over 30 %, else 45 % of the time) and its part (30 to 45 %); the least biggest region (1.3
 six-Token regions); a big region's depth over its width (0.45 to 1) and how far its middle may sit past the
-side; islands (55 % of big regions, 1 or 2, 40 to 90 units); the heart's part of the Stone (40 to 55 %) and how
-near the middle (30 % of the half mat); the ridge's part (55 to 75 %), least half-width (44 units) and how far
+side; islands (55 % of big regions, on dry ground only those of 2.2 six-Token regions or more, 1 or 2, 40 to 90
+units); the heart's part of the Stone (40 to 55 %) and how near the middle (30 % of the half mat); the ridge's part (55 to 75 %), least half-width (44 units) and how far
 off the middle (22 %); a lake on the river 55 % of the time; the Bog's pools (8 to 13, 16 to 24 % of the water,
 within 320 units of the mere); the Forest's big pond (62 to 75 % of the water); the sea's knots (every 440
 units, up to 45 % off the mean, islands half the time); specks under 4 cells; the Hall's wander (35 %); 3
@@ -87,8 +92,8 @@ of cells side by side is at least 96 cells and takes six Token centres 128 units
 by the cell under its centre).
 
 **Where the rulings cannot all hold:** on the shipped mat they always can (3,000 test mats, none failed). They
-cannot on a mat under about 960 cells (for example 1344 x 728, a size only the dev Mat Tuner can set), where 10
-% is under 96 cells. The wild odd layouts (R23) are exempt by ruling. Nothing to stop for in round 1.
+cannot on a mat under about 960 cells (for example 1344 x 728, a size only the dev Mat Tuner can set), where
+10 % is under 96 cells. The wild odd layouts (R23) are exempt by ruling. Nothing to stop for in round 1.
 
 ## The edge styles
 
@@ -105,7 +110,37 @@ shores on water with C's spurs on Stone and grass.
 
 ## Measured shares and retry rates
 
-STATS
+**The round's 90 samples:** all met rulings 2 and 6 at the first try: no fix-up, no retry (the generator's
+own check and `round1_check.py` agree; the checker was shown to catch a mat with no Stone, scattered Stone, a
+Hall in the water and a flooded mat). Each measured share lands within 0.4 of a point of its roll (0.05 on
+average). The Halls stand a median 23 % of the half mat from the middle, at most 46 %.
+
+**Over 3,000 mats** (`--stats 200`: 200 seeds for each biome and style), measured shares, average [least to most]:
+
+| Biome | Grass | Stone | Water | Table: grass / Stone / water |
+|---|---|---|---|---|
+| Mountain | 17.6 [12.4-19.9] | 64.8 [60.5-69.8] | 17.6 [12.5-19.9] | 12-20 / 55-70 / 12-20 |
+| Bog | 44.5 [40.1-49.3] | 10.9 [10.1-11.8] | 44.6 [40.2-49.6] | 40-50 / 10-12 / 40-50 |
+| Coast | 25.7 [20.5-29.7] | 34.7 [26.3-39.9] | 39.6 [35.2-44.9] | 20-30 / 25-40 / 35-45 |
+| Meadow | 67.1 [60.4-74.8] | 12.9 [10.1-14.9] | 20.0 [12.4-24.9] | 60-75 / 10-15 / 12-25 |
+| Forest | 73.0 [67.4-79.4] | 14.3 [10.2-17.9] | 12.7 [10.3-14.9] | 65-80 / 10-18 / 10-15 |
+
+(The three styles agree to a tenth: the shares are rolled the same, only the edges differ.)
+
+| | First try | Fix-up | Retry | Failed |
+|---|---|---|---|---|
+| All 3,000 | 2,988 | 0 | 12 (0.4 %) | 0 |
+| Mountain, Coast (600 each) | 600 | 0 | 0 | 0 |
+| Bog (600) | 596 | 0 | 4 | 0 |
+| Meadow (600) | 595 | 0 | 5 | 0 |
+| Forest (600) | 597 | 0 | 3 | 0 |
+
+Every retry had one cause: **the Stone had no six-Token region** on a biome with 10 to 15 % Stone, where a river
+or pond cut the big Stone region in two; one retry fixed each. Every terrain's biggest region was at least 96
+cells on every mat (the tightest: exactly 96). Before two changes to the recipe (the biggest region planned at
+1.3 six-Token regions or more, and a dry way in from its side), an earlier 200-seed run retried 7 % of Bog
+mats, 10 % of Meadow and 2.5 % of Forest, for the same cause; refitting the shares never helps a split region,
+so such a miss now goes straight to a retry. The 3,000 took 407 s: 0.14 s a mat.
 
 ## Finding for the balancer
 
@@ -124,9 +159,9 @@ draws today's dashed ring; that is drawing, not the map.
 A port could store what the game stores for water today: per region a handful of shape numbers and its size
 threshold, per terrain one threshold, and a salt; the river is already a stored record.
 
-**Cost:** about 0.1 to 0.2 s a mat in node, against 9 ms for today's ground step (measured back to back on
-this machine; the prototype's figure was taken with a stats run going beside it, so it is an upper bound).
-Unoptimised: every region's field is worked out over the whole mat, and every fit is a 44-step bisection over
+**Cost:** 0.14 s a mat in node over the 3,000-mat run, against 9 ms a mat for today's ground step (60 Meadow
+mats, no Tokens; measured on this machine, not under the same load: a side-by-side run gave the prototype 0.2 s
+with the stats run going beside it). Unoptimised: every region's field is worked out over the whole mat, and every fit is a 44-step bisection over
 every sample. A port can keep each region to its own box. It runs once, when a place is made.
 
 **Cells and drawing:** B's finest crinkle and C's thinnest spur tips are narrower than a 32-unit cell, so the

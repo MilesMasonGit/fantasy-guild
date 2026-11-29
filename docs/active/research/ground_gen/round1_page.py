@@ -254,7 +254,7 @@ def main():
     parts = []
     blocks = []
     for biome in BIOME_ORDER:
-        g = grid(biome_rows(biome, scale), scale)
+        g = grid(biome_rows(biome, scale), scale, row_label_w=200)
         blocks.append((biome, g))
     width = max(g.size[0] for _, g in blocks)
     parts.append(header(width, 'The new ground, round 1: shapes (three edge styles, five biomes, six seeds)', intro))
