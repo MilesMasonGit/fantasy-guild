@@ -5,7 +5,7 @@ import { tierLabel } from '../../../src/systems/progression/ledger/plan.js';
 
 /**
  * What the Ledger's timeline draws, read from a pace (`pace.js`): a lane per skill with the level
- * the curve's player (`pace.TARGET`, Maxed) has over time and the pace curve beside it, every item
+ * the curve's player (`pace.TARGET`, Typical) has over time and the pace curve beside it, every item
  * and Token at its first reach, the walls with their blocker, the crowded and empty stretches, and
  * the stages. Pure; the component draws it.
  *

@@ -53,7 +53,7 @@ export default function LedgerSettings() {
         </button>
       </div>
 
-      <Card title="Stages" help="When a new game should have left each stage at the curve's player (Maxed): settled the next place, its level in the skills it asks and its price; the rest of the stage is done over the following hours. Not set by hand: each stage ends when the pace curve reaches the level the next tier opens at (Tiers, below), the last at 99.">
+      <Card title="Stages" help="When a new game should have left each stage at the curve's player (Typical): settled the next place, its level in the skills it asks and its price; the rest of the stage is done over the following hours. Not set by hand: each stage ends when the pace curve reaches the level the next tier opens at (Tiers, below), the last at 99.">
         <table className="w-full" style={{ borderCollapse: 'collapse' }} data-stages>
           <thead>
             <tr>
@@ -109,7 +109,7 @@ export default function LedgerSettings() {
         </div>
       </Card>
 
-      <Card title="Pace curve" help="One rule for the whole game (BALANCE_RULES section 1): level 1 takes the first minutes, each level after a steady step longer, the step kept within the owner's range. It describes the curve's player, Maxed. A wait longer than the wall factor times the curve is a wall.">
+      <Card title="Pace curve" help="One rule for the whole game (BALANCE_RULES section 1): level 1 takes the first minutes, each level after a steady step longer, the step kept within the owner's range. It describes the curve's player, Typical (the boosts that pay back). A wait longer than the wall factor times the curve is a wall.">
         <div className="flex flex-wrap items-center gap-2 text-[11px]" style={{ color: 'var(--color-text-secondary)' }} data-pace-rule>
           Level 1 takes
           <NumberInput value={settings.paceRule.startMinutes} min={0.1} onCommit={(v) => setRule({ startMinutes: v })} label="Minutes at level 1" width={60} />
@@ -146,16 +146,16 @@ export default function LedgerSettings() {
         </div>
       </Card>
 
-      <Card title="Profiles" help="The three players the pace is read for. Maxed (every boost, the well-optimized player) is what the curve aims at; Typical (a sensible investor) and Bare (no boosts) must stay within their bounds of it.">
+      <Card title="Profiles" help="The three players the pace is read for. Typical (a sensible investor: the boosts that pay back) is what the curve aims at (BALANCE_RULES section 8, the baseline is a possible player); Maxed (every boost) is the how-much-faster figure, the aim up to a third faster; Bare (no boosts) must stay within its bound of the curve.">
         <div className="space-y-2 text-[11px]" style={{ color: 'var(--color-text-secondary)' }}>
           <div className="flex flex-wrap items-center gap-2">
-            Typical takes at most
-            <NumberInput value={settings.profileBounds.typical} min={1} onCommit={(v) => setBounds({ typical: v })} label="Typical bound" width={60} />
-            times the curve, Bare at most
+            Maxed is at most
+            <NumberInput value={settings.profileBounds.typical} min={1} onCommit={(v) => setBounds({ typical: v })} label="Maxed over Typical bound" width={60} />
+            times faster than Typical; Bare takes at most
             <NumberInput value={settings.profileBounds.bare} min={1} onCommit={(v) => setBounds({ bare: v })} label="Bare bound" width={60} />
-            times, and Maxed is never more than
+            times the curve, and Maxed is never more than
             <NumberInput value={settings.profileBounds.maxed} min={1} onCommit={(v) => setBounds({ maxed: v })} label="Maxed bound" width={60} />
-            times faster.
+            times faster than it.
           </div>
           <div className="flex items-center gap-2">
             Typical takes a building, a camp, a tool or gear that pays for itself within

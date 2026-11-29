@@ -24,7 +24,7 @@ function gateWorld(ring1 = {}) {
     return { ...contentOf(ws), worldTables: normaliseWorldTables(raw) };
 }
 
-const levelWork = (pace, skill, level) => pace.trackOf(skill).levels[level - 2].cumulativeWork[PROFILE.MAXED];
+const levelWork = (pace, skill, level) => pace.trackOf(skill).levels[level - 2].cumulativeWork[PROFILE.TYPICAL];
 const stageFindings = (pace, tier) => pace.findings().filter(f => f.check === 'stage-budget' && f.key === `stage:${tier}`);
 
 describe('the way out of a stage', () => {
@@ -32,9 +32,9 @@ describe('the way out of a stage', () => {
         const pace = paceOf(gateWorld());
         const g = pace.gateOf(0);
         expect(g).toMatchObject({ tier: 0, next: 1, why: null, heroes: 1, coins: 0, complete: true });
-        // Every ring 1 place asks level 3 in its line's skill; the soonest had at Maxed is the way out.
+        // Every ring 1 place asks level 3 in its line's skill; the soonest had at Typical, the curve's player, is the way out.
         const places = Object.entries(LINE_SKILL)
-            .map(([line, skill]) => ({ key: wedgeKey(line, 1), skill, hours: pace.hoursToLevel(skill, 3, PROFILE.MAXED, 0) }))
+            .map(([line, skill]) => ({ key: wedgeKey(line, 1), skill, hours: pace.hoursToLevel(skill, 3, PROFILE.TYPICAL, 0) }))
             .filter(p => Number.isFinite(p.hours))
             .sort((a, b) => a.hours - b.hours || a.key.localeCompare(b.key));
         expect(places.length).toBeGreaterThan(1);
@@ -89,7 +89,7 @@ describe('the way out of a stage', () => {
         const g = pace.gateOf(0);
         expect(g.asks).toEqual([expect.objectContaining({ skill: 'mining', level: 3 })]);
         // The level track, which times Mining 1 to 3 at the stage that first asks past them (ring 1's), levels on the Rich Vein.
-        expect(pace.hoursToLevel('mining', 3, PROFILE.MAXED)).toBeLessThan(g.levelHours / 2);
+        expect(pace.hoursToLevel('mining', 3, PROFILE.TYPICAL)).toBeLessThan(g.levelHours / 2);
         // The way out does not: the same as with no Rich Vein at all.
         const plain = paceOf(gateWorld({ skills: [{ skill: 'mining', level: 3 }] })).gateOf(0);
         expect(g.levelHours).toBeCloseTo(plain.levelHours, 9);
@@ -123,7 +123,7 @@ describe('the way out of a stage', () => {
         const g = pace.gateOf(0);
         const [f] = stageFindings(pace, 0);
         expect(f).toBeTruthy();
-        expect(f.message).toMatch(new RegExp(`^Starter Camp's way out, settling .+ ring 1 \\(${g.asks[0].skill[0].toUpperCase()}${g.asks[0].skill.slice(1)} 3 and 30 coins\\), is had .+ into a new game at Maxed, \\d+ % over its budget of .+ \\(±25 %\\)\\.`));
+        expect(f.message).toMatch(new RegExp(`^Starter Camp's way out, settling .+ ring 1 \\(${g.asks[0].skill[0].toUpperCase()}${g.asks[0].skill.slice(1)} 3 and 30 coins\\), is had .+ into a new game at Typical, \\d+ % over its budget of .+ \\(±25 %\\)\\.`));
         expect(f.message).toMatch(/ A floor: its goods price \(the world seed's\) is not counted\. /);
         expect(f.message).toMatch(/Its full content \(\d+ entries, had .+ in\) is information, not held to the budget\./);
         expect(f.related).toEqual([g.place]);
@@ -162,6 +162,6 @@ describe('the way out of a stage', () => {
         expect(g.place).toMatch(/^wedge:\w+:2$/);
         const line = g.place.split(':')[1];
         expect(g.needs.map(n => n.key).sort()).toEqual([ringKey(2), wedgeKey(line, 1)].sort());
-        for (const n of g.needs) expect(n.hours).toBeCloseTo(pace.arrivalOf(n.key, PROFILE.MAXED).hours, 9);
+        for (const n of g.needs) expect(n.hours).toBeCloseTo(pace.arrivalOf(n.key, PROFILE.TYPICAL).hours, 9);
     });
 });

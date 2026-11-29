@@ -71,7 +71,7 @@ export const CHECKS = Object.freeze({
     wall: { group: 'D', severity: SEVERITY.WARN, label: 'A wall: levels far slower than the curve' },
     'unlock-wall': { group: 'D', severity: SEVERITY.WARN, label: 'A long wait for one unlock' },
     'stage-budget': { group: 'D', severity: SEVERITY.WARN, label: 'A stage off its time budget' },
-    'profile-bounds': { group: 'D', severity: SEVERITY.WARN, label: 'Typical, Bare or Maxed out of bounds' },
+    'profile-bounds': { group: 'D', severity: SEVERITY.WARN, label: 'Maxed too far faster than Typical, or Bare or Maxed out of bounds' },
     'hall-price-unreachable': { group: 'D', severity: SEVERITY.WARN, label: 'A Guild Hall rank priced in what its stage cannot gather' },
     'hall-guild-payback': { group: 'D', severity: SEVERITY.WARN, label: 'A Guild Hall rank off the payback curve over all the work it boosts' },
     'batch-payback': { group: 'D', severity: SEVERITY.WARN, label: 'A drink or potion batch paying back under its factor' },

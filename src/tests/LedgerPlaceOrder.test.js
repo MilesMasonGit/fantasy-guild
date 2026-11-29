@@ -170,7 +170,7 @@ describe('what else reads a place\'s price', () => {
         const tables = normaliseWorldTables(tablesOf(options));
         const g = pace.gateOf(1);
         expect(g.place).toBe('wedge:trees:1:2');
-        const own = pace.placeOrder(1, PROFILE.MAXED).find(r => r.key === g.place);
+        const own = pace.placeOrder(1, PROFILE.TYPICAL).find(r => r.key === g.place);
         // The Starter Camp's way out is ring 1's 1st place, so this one is its 2nd, wherever every place opened first puts it.
         expect(g.order).toBe(2);
         expect(g.openOrder).toBe(own.order);
@@ -192,24 +192,25 @@ describe('what else reads a place\'s price', () => {
     it('⭐ the ledger read-out lists each ring\'s places in order, with what each asks and when it is had, and a way out names its order on the direct route', () => {
         const out = ledgerReadout(placeWorkspace({ mod: laterRung }), { layouts: false });
         expect(out.places.growth).toBe(1.25);
+        // In the order the curve's player, Typical, settles them; Maxed's own order beside it.
         const ring1 = out.places.places.filter(p => p.ring === 1);
-        expect(ring1.map(p => p.opt.order)).toEqual(ring1.map((p, i) => i + 1));
+        expect(ring1.map(p => p.typ.order)).toEqual(ring1.map((p, i) => i + 1));
         // Seven places in a ring of six cells: the 7th asks the 6th's price.
-        expect(ring1.map(p => p.opt.coins)).toEqual(ring1.map((p, i) => Math.round(RING1 * 1.25 ** Math.min(i, 5))));
+        expect(ring1.map(p => p.typ.coins)).toEqual(ring1.map((p, i) => Math.round(RING1 * 1.25 ** Math.min(i, 5))));
         const rung = ring1.find(p => p.key === 'wedge:trees:1:2');
         expect(rung).toMatchObject({ name: expect.stringMatching(/^Trees ring 1, /), ring: 1, rung: 2, ringCoins: RING1 });
-        expect(rung.typ).toMatchObject({ order: expect.any(Number), coins: expect.any(Number) });
-        expect(rung.opt.minutes).toBeGreaterThan(rung.opt.firstMinutes);
-        expect(out.places.places.filter(p => p.ring === 2).map(p => p.opt.coins).slice(0, 2)).toEqual([60, 75]);
+        expect(rung.opt).toMatchObject({ order: expect.any(Number), coins: expect.any(Number) });
+        expect(rung.typ.minutes).toBeGreaterThan(rung.typ.firstMinutes);
+        expect(out.places.places.filter(p => p.ring === 2).map(p => p.typ.coins).slice(0, 2)).toEqual([60, 75]);
 
         const plane1 = out.stages[1].gate;
         expect(plane1).toMatchObject({ place: 'wedge:trees:1:2', order: 2, coins: 38, ringCoins: RING1 });
-        expect(plane1.openAll).toMatchObject({ order: rung.opt.order, coins: rung.opt.coins });
+        expect(plane1.openAll).toMatchObject({ order: rung.typ.order, coins: rung.typ.coins });
         expect(out.stages[0].gate).toMatchObject({ order: 1, coins: RING1, ringCoins: RING1, openAll: null });
 
         const text = readoutText(out).join('\n');
-        expect(text).toMatch(new RegExp(`^Plane 1 \\| .+: Trees ring 1, .+, forestry \\d+ \\+ 38 coins \\(ring 1's 2nd place, the ring's ${RING1}\\).*; [\\d.]+ (min|h) if every place of the ring is opened first \\(its ${rung.opt.order}th place, ${rung.opt.coins} coins\\) \\|`, 'm'));
-        expect(text).toMatch(/^Places, ring by ring in the order Maxed settles them, each asking the ring's coins x 1\.25 for each place before it/m);
+        expect(text).toMatch(new RegExp(`^Plane 1 \\| .+: Trees ring 1, .+, forestry \\d+ \\+ 38 coins \\(ring 1's 2nd place, the ring's ${RING1}\\).*; [\\d.]+ (min|h) if every place of the ring is opened first \\(its ${rung.typ.order}th place, ${rung.typ.coins} coins\\) \\|`, 'm'));
+        expect(text).toMatch(/^Places, ring by ring in the order Typical settles them, each asking the ring's coins x 1\.25 for each place before it/m);
         expect(text).toMatch(/^Ring 1: 1 Ores ring 1 30 [\d.]+ min \[1, 30, [\d.]+ min\]; 2 Trees ring 1 38 /m);
     });
 

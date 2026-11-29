@@ -1,4 +1,4 @@
-// the progression ledger's balancing preview: numbers proposed so the curve's player (Maxed) follows the pace
+// the progression ledger's balancing preview: numbers proposed so the curve's player (Typical) follows the pace
 
 import { buildLedger, HOW, COMBAT, FIND, LEDGER_ENGINE_TEXT, findsPerDay, parseKey, itemKey, tokenKey, recipeKey } from '../../../../src/systems/progression/ledger/engine.js';
 import { buildPace, PACE_TEXT, TARGET, roundUp, roundDown } from './pace.js';
@@ -11,14 +11,14 @@ import { SKILLS, SKILL_LAYERS } from '../../../../src/config/registries/skillReg
 
 /**
  * Automatic balancing as a preview: the numbers the content would need for the
- * curve's player ({@link TARGET}, Maxed: brief 880 L3) to follow the pace curve and boosts their strength
+ * curve's player ({@link TARGET}, Typical: BALANCE_RULES section 8) to follow the pace curve and boosts their strength
  * targets, worked out with the ledger's own pace (`pace.js`) and never applied. Four levers, each
  * pass re-reading the pace the one before left:
  *
  * - **Boost strengths**: a building's, drink's, tool's or gear's effect over its kind's target at
  *   Maxed is weakened (its library effect's value, or the bearer's own statement), never a Guild
  *   Hall star's: the Hall waits for its own balance pass.
- * - **XP a cycle**: for each skill, the levels where one source is the best at Maxed are worked at
+ * - **XP a cycle**: for each skill, the levels where one source is the best at the curve's player are worked at
  *   that source's XP; its XP is scaled so those levels take the curve's time. Where the curve and
  *   the XP a level needs part by more than the wall factor inside one source's levels, only the
  *   first stretch is followed and the rest is reported: one number cannot follow both. A raise
@@ -168,7 +168,7 @@ function evaluate(content, settings) {
 /**
  * The parts of a pace the preview reports before and after: each stage's way out against its
  * budget (`hours`, null when it has none: `why` says why) with its full content beside it as
- * information (`content`), the walls at Maxed, the long waits for one unlock, and the boosts over
+ * information (`content`), the walls at the curve's player, the long waits for one unlock, and the boosts over
  * their targets. Plain data.
  */
 export function balanceSummary({ pace, ledger }) {

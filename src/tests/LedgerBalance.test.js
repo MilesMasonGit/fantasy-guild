@@ -183,7 +183,7 @@ describe('a stage is its way out', () => {
         expect(left.suggest.level.to).toBeGreaterThan(1);
         expect(Math.abs(left.suggest.level.hours * 60 / camp.budgetMinutes - 1)).toBeLessThanOrEqual(0.25);
         expect(left.suggest.coins).toBeNull();
-        expect(left.message).toMatch(/^Starter Camp's way out, settling .+ ring 1 \(Forestry 15\), is had 1 h \d+ min \(\+\d+ %\) into a new game at Maxed, against its budget of 30 min\./);
+        expect(left.message).toMatch(/^Starter Camp's way out, settling .+ ring 1 \(Forestry 15\), is had 1 h \d+ min \(\+\d+ %\) into a new game at Typical, against its budget of 30 min\./);
         expect(left.message).toMatch(/ring 1's settle level Forestry 15 → about \d+ \(the way out then .+\)\. A suggestion only: the preview writes neither\./);
         expect(left.message).toMatch(/A floor: its goods price \(the world seed's\) is not counted, so the real way out is later\.$/);
         expect(r.proposals.filter(p => p.kind === 'world')).toEqual([]);

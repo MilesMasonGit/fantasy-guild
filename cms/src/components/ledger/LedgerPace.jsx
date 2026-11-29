@@ -15,7 +15,7 @@ const cell = { padding: '4px 8px', fontSize: 11, borderBottom: '1px solid rgba(2
 const head = { ...cell, fontSize: 9, fontWeight: 900, textTransform: 'uppercase', letterSpacing: '0.08em', color: 'var(--color-text-muted)' };
 
 /**
- * The Ledger's Pace page: each stage's time at Maxed (the curve's player) against its budget, the per-skill breakdown
+ * The Ledger's Pace page: each stage's time at Typical (the curve's player) against its budget, the per-skill breakdown
  * of where XP comes from (the best source at each stage, Bare against Typical and Maxed, and what
  * each kind of boost adds), the hours each stage's top level takes at each profile against the pace
  * curve, the Guild Hall's paybacks, and whether the calculator's calibration stands.
@@ -49,16 +49,16 @@ export default function LedgerPace({ report, onRefresh, onOpen, focusSkill }) {
       </div>
 
       <section className="rounded-xl border bg-[#1a1a1e] border-white/10 p-4 space-y-2" aria-label="Stages">
-        <h3 className={sectionHead}>Stages at Maxed</h3>
+        <h3 className={sectionHead}>Stages at Typical</h3>
         <p className="text-[10px] text-gray-500">
-          Leaving a stage means settling the next place: one hero reaches the level it asks in its one or two skills and pays its price. The way out is the soonest of the next stage's places at the Maxed player's rates (the curve's player), timed with the stage's heroes (about one a tier), against the budget: the pace curve's time to the level the next tier opens at (red beyond ±{tol} %). A place's goods are the world seed's, so its price here is its coins and every way out is a floor until they are counted. The full content is everything planned for the stage, information only: it is done over the following hours, alongside the new place.
+          Leaving a stage means settling the next place: one hero reaches the level it asks in its one or two skills and pays its price. The way out is the soonest of the next stage's places at the Typical player's rates (the curve's player), timed with the stage's heroes (about one a tier), against the budget: the pace curve's time to the level the next tier opens at (red beyond ±{tol} %). A place's goods are the world seed's, so its price here is its coins and every way out is a floor until they are counted. The full content is everything planned for the stage, information only: it is done over the following hours, alongside the new place.
         </p>
         <table className="w-full" style={{ borderCollapse: 'collapse' }}>
           <thead>
             <tr>
               <th style={{ ...head, textAlign: 'left', width: 100 }}>Stage</th>
               <th style={{ ...head, textAlign: 'left', width: 90 }}>Budget</th>
-              <th style={{ ...head, textAlign: 'left', width: 250 }}>Way out at Maxed</th>
+              <th style={{ ...head, textAlign: 'left', width: 250 }}>Way out at Typical</th>
               <th style={{ ...head, textAlign: 'left', width: 70 }}>Heroes</th>
               <th style={{ ...head, textAlign: 'left' }}>Full content (information)</th>
             </tr>

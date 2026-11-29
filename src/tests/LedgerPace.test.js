@@ -367,8 +367,9 @@ describe('checks D', () => {
             severity: 'info',
             message: expect.stringMatching(/^Starter Camp has no place of Plane 1 to settle, so its way out is not timed against its budget of 35 min\. Its full content \(\d+ entries, had .+ in\) is information\.$/)
         });
-        // Against the curve: Bare past its 3x and, the curve's player being Maxed, Typical past its 2x.
-        expect(f.filter(x => x.check === 'profile-bounds' && x.key === 'skill:construction').map(x => x.message.split(':')[0]).sort()).toEqual(['Bare', 'Typical']);
+        // Against the curve: Bare past its 3x. Typical is now the curve's player, judged by the walls, and Maxed
+        // is within its bound faster than it (LedgerCurveTarget tightens the bound to find it).
+        expect(f.filter(x => x.check === 'profile-bounds' && x.key === 'skill:construction').map(x => x.message.split(':')[0]).sort()).toEqual(['Bare']);
         expect(f.find(x => x.check === 'unlock-wall' && x.key === 'token:token_statue').message).toMatch(/gathering Oak Wood/);
     });
 

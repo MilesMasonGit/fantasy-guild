@@ -11,7 +11,7 @@ import { PLAN_TIER_LEVELS, tierOrNull, tierLevelsOf, tierLevelAt } from '../../.
  *       tolerancePct: 25,                            // a stage is red beyond this, either way
  *       player: { checkInMinMinutes, checkInMaxMinutes, overnightHours },
  *       wallFactor: 2,                               // a wall is a wait over this many times the curve
- *       profileBounds: { typical, bare, maxed },     // Typical and Bare at most this many times slower than the curve, Maxed faster
+ *       profileBounds: { typical, bare, maxed },     // Maxed at most `typical` times faster than Typical (the curve's player); Bare at most `bare` times slower than the curve, Maxed at most `maxed` times faster
  *       boostTargets: { support: [{ tier, pct }], … }, // how strong each kind of boost should be, by tier
  *       boostBudget: [{ tier, speed, xp, yield, rare }], // what Typical and Maxed hold at each tier's opening, in percent
  *       speedCapPct: 65,                             // no speed cut past this at Maxed
@@ -57,8 +57,10 @@ const TOP_LEVEL = 99;
 const DEFAULT_PACE_RULE = Object.freeze({ startMinutes: 3, stepPct: 6.25, minPct: 6, maxPct: 6.5 });
 
 /**
- * The curve's player is Maxed (owner, 2026-11-07): a typical player lands at most 1.5x slower
- * than the curve (about 1.4 late in the game) and one with no boosts at most 3x; Maxed no more than 3x faster.
+ * The curve's player is Typical (owner, 2026-11-28): Maxed, the how-much-faster figure, at most 1.5x
+ * faster than Typical (a typical player at most 1.5x behind a maxed one, about 1.4 late in the game);
+ * one with no boosts at most 3x slower than the curve, and Maxed never more than 3x faster than it.
+ * ⚠️ `typical` keeps its name from when it bounded Typical against a Maxed curve: the same ratio.
  */
 const DEFAULT_PROFILE_BOUNDS = Object.freeze({ typical: 1.5, bare: 3, maxed: 3 });
 

@@ -1,7 +1,7 @@
 import { workspaceReport } from './ledgerReport.js';
 import { ledgerRows } from './ledgerRows.js';
 import { liftPlanned } from './ledgerWithPlanned.js';
-import { PROFILE, PACE_TEXT } from './ledger/pace.js';
+import { PROFILE, PACE_TEXT, TARGET, FASTER } from './ledger/pace.js';
 import { minutesPerLevelAt, boostBudgetAt, chainHeroesAt } from './ledger/settings.js';
 import { COMBAT, parseKey } from '../../../src/systems/progression/ledger/engine.js';
 import { PLAN_STATUS, tierLabel } from '../../../src/systems/progression/ledger/plan.js';
@@ -18,18 +18,25 @@ import { STRICT_RINGS } from '../../../src/config/worldTablesShape.js';
  *
  * Keys and units follow the balancer's solver (`.claude/skills/balancer/balance_solver.cjs`): `opt`,
  * `typ` and `bare` for the players, minutes per level and to arrive, days to 99, seconds an action.
- * ⚠️ The ledger's optimized player is its Maxed profile (every boost the stage offers), the curve's
- * player; `typ` is its Typical, `bare` its Bare (no boosts: what the balance rules divide XP an
- * action by). Where the two cannot match, `NOTES` says so, and the read-out carries them.
+ * ⚠️ The curve's player is `typ`, the ledger's Typical profile (the boosts that pay back); `opt` is its
+ * Maxed (every boost the stage offers), the how-much-faster figure beside it; `bare` its Bare (no
+ * boosts: what the balance rules divide XP an action by). Where the solver and the ledger cannot
+ * match, `NOTES` says so, and the read-out carries them.
  *
  * Pure: reads only the workspace it is handed.
  */
 
 export const READOUT_FORMAT = 'fantasy-guild-ledger-readout';
-export const READOUT_VERSION = 9;
+export const READOUT_VERSION = 10;
 
 /** The solver's players and the ledger profiles they are read at. */
 export const READOUT_PROFILES = Object.freeze({ opt: PROFILE.MAXED, typ: PROFILE.TYPICAL, bare: PROFILE.BARE });
+
+/** The read-out's key for a ledger profile: `opt`, `typ` or `bare`. */
+const keyOfProfile = (profile) => Object.keys(READOUT_PROFILES).find((k) => READOUT_PROFILES[k] === profile) ?? null;
+/** The curve's player and the how-much-faster one, as the read-out names them. */
+const CURVE_KEY = keyOfProfile(TARGET);
+const FASTER_KEY = keyOfProfile(FASTER);
 
 /** The players an entry's arrival is read at. */
 const ARRIVAL_PROFILES = Object.freeze({ opt: PROFILE.MAXED, typ: PROFILE.TYPICAL });
@@ -38,12 +45,13 @@ const ARRIVAL_PROFILES = Object.freeze({ opt: PROFILE.MAXED, typ: PROFILE.TYPICA
 const GUILD_KEY = Object.freeze({ opt: 'guild', typ: 'guildTyp', bare: 'guildBare' });
 
 export const NOTES = Object.freeze([
-    'opt is the ledger\'s Maxed profile (every boost the stage offers), the curve\'s player; typ its Typical (boosts that pay back); bare its Bare (no boosts). The balance rules\' optimized boost factor at a level is bare / opt there.',
+    'typ is the ledger\'s Typical profile (the boosts that pay back), the curve\'s player (curvePlayer; BALANCE_RULES section 8, the baseline is a possible player): the stages\' budgets, the walls, the long waits and the days to 99 against the curve are read at typ. opt is its Maxed (every boost the stage offers), the how-much-faster figure (fasterPlayer): faster is typ\'s time over opt\'s (days to 99, or a stage\'s way out), the aim up to a third faster, and the profile-bounds check warns past profileBounds.typical. bare is its Bare (no boosts). The balance rules\' optimized boost factor at a level is bare / opt there.',
+    'pace[skill].vsCurve is the curve\'s player\'s days to 99 over the curve\'s (days.typ / days.curve: above 1 slower than the curve); pace[skill].faster is how much faster Maxed reaches 99 (days.typ / days.opt).',
     'Times are hero-work hours turned to minutes: heroes work around the clock. A skill\'s levels are one hero\'s climb on its chain; a stage and an arrival also wait for the guild\'s heroes to do all the work on the way (heroes, stages).',
     'heroes lists the reference guild\'s heroes by stage (BALANCE_RULES section 8: about one a tier, a Ledger setting), each arriving as the curve reaches its tier, and the heroes one chain has there (chainHeroes: the guild\'s, at most one maker and gatherersPerMaker gatherers).',
     'gatherers and brewers (per level and profile) are the heroes a level\'s work needs besides its maker to run in full: the gatherers down its chain and the brewers of the drinks and potions its boosts spend (each with their own gatherers), at the same profile\'s setup. chain is the share of its full pace the level runs at: the chain\'s heroes over the heroes it needs, each doing its share of everything in turn, at most 1. guild is the hero-hours the level takes: its hours times the chain\'s heroes at work, the lesser of what it needs and what it has.',
-    'A stage\'s minutes are its way out (owner, 2026-11-26: leaving a stage means settling the next place), what its budget times (offPct): gate is the soonest of the next stage\'s places, its level in the one or two skills it asks (asks, each by its own hero: levelMinutes) then its settle price (coins, earned from then: priceMinutes), along pathMinutes, and no sooner than the stage\'s heroes can put in that work (heroMinutes at workMinutes; byWork says they set it). needs lists what else settling it needs (the place before, the ring\'s star) at their arrivals, as information. A place\'s goods are the world seed\'s, which the ledger does not hold: the price is its coins, so every way out is a floor while its goods are not counted (floor, with its reasons in floorWhy; a level trained by fights, which are not timed, is another). gateWhy says why a stage has no way out (the last stage; no place of the next tier).',
-    'places lists the world\'s places ring by ring (one per wedge and ring, and one for each later rung its origins are of; not cells), in the order the curve\'s player settles them, with each player\'s own order (opt, typ): a guild settles each place as soon as it can, so a ring\'s places are ordered by when they are first had with every place at the ring\'s price (firstMinutes), and the nth then asks the ring\'s coins (ringCoins) times growth^(n - 1), rounded (coins; BALANCE_RULES section 8), up to the ring\'s last cell (a ring has 6 cells a step out, and a place past them asks the last cell\'s price: pricedAs, the order its price is read at), and is had at minutes. Every time in the read-out is worked out at those prices but a stage\'s way out, which is priced on the direct route (owner, 2026-11-28: opening every place is meant to be costly, and the player chooses what to open first): the place bought next after the earlier stages\' way outs in its ring (gate.coins, its order gate.order, priced as gate.pricedAs, its ring\'s price gate.ringCoins), its time if every place of the ring is opened first kept beside it as information (gate.openAll: place, name, order, pricedAs, coins, minutes; the soonest place with every place opened first, which may be another; null when it is the same place at the same order). A place whose time is a floor comes after every timed one. The goods a place asks would grow the same way, but the ledger does not count them.',
+    'A stage\'s minutes are its way out at the curve\'s player (profile; owner, 2026-11-26: leaving a stage means settling the next place), what its budget times (offPct); maxed is the same stage\'s way out at Maxed (place, name, minutes, offPct against the same budget, faster: the stage\'s minutes over its own), information only. gate is the soonest of the next stage\'s places, its level in the one or two skills it asks (asks, each by its own hero: levelMinutes) then its settle price (coins, earned from then: priceMinutes), along pathMinutes, and no sooner than the stage\'s heroes can put in that work (heroMinutes at workMinutes; byWork says they set it). needs lists what else settling it needs (the place before, the ring\'s star) at their arrivals, as information. A place\'s goods are the world seed\'s, which the ledger does not hold: the price is its coins, so every way out is a floor while its goods are not counted (floor, with its reasons in floorWhy; a level trained by fights, which are not timed, is another). gateWhy says why a stage has no way out (the last stage; no place of the next tier).',
+    'places lists the world\'s places ring by ring (one per wedge and ring, and one for each later rung its origins are of; not cells), in the order the curve\'s player (typ) settles them, with each player\'s own order (opt, typ): a guild settles each place as soon as it can, so a ring\'s places are ordered by when they are first had with every place at the ring\'s price (firstMinutes), and the nth then asks the ring\'s coins (ringCoins) times growth^(n - 1), rounded (coins; BALANCE_RULES section 8), up to the ring\'s last cell (a ring has 6 cells a step out, and a place past them asks the last cell\'s price: pricedAs, the order its price is read at), and is had at minutes. Every time in the read-out is worked out at those prices but a stage\'s way out, which is priced on the direct route (owner, 2026-11-28: opening every place is meant to be costly, and the player chooses what to open first): the place bought next after the earlier stages\' way outs in its ring (gate.coins, its order gate.order, priced as gate.pricedAs, its ring\'s price gate.ringCoins), its time if every place of the ring is opened first kept beside it as information (gate.openAll: place, name, order, pricedAs, coins, minutes; the soonest place with every place opened first, which may be another; null when it is the same place at the same order). A place whose time is a floor comes after every timed one. The goods a place asks would grow the same way, but the ledger does not count them.',
     'A stage\'s content is its full content, information only and held to no budget: the later of its slowest entry\'s arrival and the time the guild\'s heroes take to put in all the work planned for it and the stages before (workMinutes, from heroMinutes of hero time: each level and each price once); pathMinutes is the slowest entry\'s path with every skill levelled side by side, and byWork says the heroes set it. An entry\'s arrival is likewise the later of its path and its own path\'s work.',
     'layouts times each skill\'s days to 99 at both layouts (a camp working the sparse or the dense layout\'s nodes; a site worked from a spawner, a Forest, an Orchard or a Quarry, the whole allowance of each of the layout\'s layoutSpawners: Ledger settings; the pace and everything else here is the timed one) and warns where they differ past the tolerance; nodesOff lists the nodes the dense layout makes past the tolerance more of (the layout check), with each layout\'s nodes.',
     'site (per entry with a work, at opt and typ) is the buildings its profile stands round the work in its site\'s places (BALANCE_RULES section 5: sitePlaces.places round the node, of which its camp, spawners and nodes, the one worked among them, take taken; room is what they leave, at most sitePlaces.buildings, at most sitePlaces.perKind boosting one kind), each with its copies and the kinds it boosts, and the camp it works from with the nodes that hands it and the spawners they stand for.',
@@ -119,11 +127,15 @@ function skillPace(pace, skill) {
     }
     const curveTotal = levels.reduce((s, x) => s + (x.curve || 0), 0);
     const days = (h) => (Number.isFinite(h) ? round(h / 24, 2) : null);
+    const ratio = (a, b) => (Number.isFinite(a) && Number.isFinite(b) && b > 0 ? round(a / b, 3) : null);
     return {
         top: track.top,
         asks: track.asks.length,
         levels,
         days: { ...Object.fromEntries(Object.entries(reach).map(([k, v]) => [k, days(v)])), curve: round(curveTotal / 1440, 2) },
+        // The curve's player against the curve, and how much faster Maxed is, both to 99.
+        vsCurve: ratio(reach[CURVE_KEY] * 60, curveTotal),
+        faster: ratio(reach[CURVE_KEY], reach[FASTER_KEY]),
     };
 }
 
@@ -205,11 +217,11 @@ function gateText(g) {
  */
 function placesOf(pace) {
     const out = [];
+    const at = (x) => (x ? { order: x.order, pricedAs: x.pricedAs ?? x.order, coins: x.coins, minutes: minutes(x.hours), firstMinutes: minutes(x.firstHours), complete: x.complete } : null);
     for (let ring = 1; ring <= STRICT_RINGS; ring++) {
-        const typ = new Map(pace.placeOrder(ring, PROFILE.TYPICAL).map((p) => [p.key, p]));
-        for (const p of pace.placeOrder(ring, PROFILE.MAXED)) {
-            const at = (x) => (x ? { order: x.order, pricedAs: x.pricedAs ?? x.order, coins: x.coins, minutes: minutes(x.hours), firstMinutes: minutes(x.firstHours), complete: x.complete } : null);
-            out.push({ key: p.key, name: p.name, ring, rung: p.rung, ringCoins: p.ringCoins, opt: at(p), typ: at(typ.get(p.key)) });
+        const by = Object.fromEntries(Object.entries(ARRIVAL_PROFILES).map(([who, profile]) => [who, new Map(pace.placeOrder(ring, profile).map((p) => [p.key, p]))]));
+        for (const p of pace.placeOrder(ring, TARGET)) {
+            out.push({ key: p.key, name: p.name, ring, rung: p.rung, ringCoins: p.ringCoins, ...Object.fromEntries(Object.keys(ARRIVAL_PROFILES).map((who) => [who, at(by[who].get(p.key))])) });
         }
     }
     return { growth: pace.placePriceGrowth, places: out };
@@ -350,15 +362,22 @@ export function ledgerReadout(state = {}, { report = null, layouts = true, withP
         });
     }
 
+    const offOf = (g, budget) => (g.place && Number.isFinite(g.hours) ? round((g.hours * 60 / budget - 1) * 100, 1) : null);
     const stages = pace.settings.stages.map((s) => {
         const stage = pace.stageOf(s.tier);
         const work = stage.entries ? pace.workOfStage(s.tier) : null;
         const g = stage.gate;
+        const m = pace.gateOf(s.tier, FASTER);
         return {
             tier: s.tier, label: tierLabel(s.tier), profile: stage.profile, budgetMinutes: round(s.budgetMinutes, 3), endsAt: s.endsAt, heroes: stage.heroes,
-            // What the budget times: the way out.
+            // What the budget times: the way out, at the curve's player.
             minutes: g.place ? minutes(g.hours) : null,
-            offPct: g.place && Number.isFinite(g.hours) ? round((g.hours * 60 / s.budgetMinutes - 1) * 100, 1) : null,
+            offPct: offOf(g, s.budgetMinutes),
+            // The same way out at Maxed: how much faster, information only.
+            maxed: m.place ? {
+                place: m.place, name: m.name, minutes: minutes(m.hours), offPct: offOf(m, s.budgetMinutes),
+                faster: g.place && Number.isFinite(g.hours) && Number.isFinite(m.hours) && m.hours > 0 ? round(g.hours / m.hours, 3) : null,
+            } : null,
             gate: gateText(g),
             ...(g.place ? {} : { gateWhy: g.why === 'last' ? 'the last stage: no place after it' : `no place of ${tierLabel(g.next)} to settle` }),
             content: {
@@ -377,6 +396,8 @@ export function ledgerReadout(state = {}, { report = null, layouts = true, withP
         format: READOUT_FORMAT, version: READOUT_VERSION,
         ...(lifted ? { withPlanned: true } : {}),
         profiles: { ...READOUT_PROFILES },
+        curvePlayer: CURVE_KEY, fasterPlayer: FASTER_KEY,
+        profileBounds: { ...pace.settings.profileBounds },
         units: { levelTimes: 'minutes', days: 'days (24 hero-hours)', arrive: 'minutes', seconds: 'seconds an action', xp: 'XP an action', heroMinutes: 'minutes of one hero\'s work' },
         notes: [...NOTES, ...(lifted ? [WITH_PLANNED_NOTE] : [])],
         guild: {
@@ -406,11 +427,12 @@ const fmtMin = (m) => (m === null ? 'never' : m < 60 ? `${round(m, 1)} min` : m 
 /** A short summary in words: days to 99 per skill, the stages, the checks by severity. */
 export function readoutText(out) {
     const lines = [];
-    lines.push(`Skill | days to 99 opt (Maxed) | typ (Typical) | bare (Bare) | guild opt | curve | highest level asked`);
+    const x = (n) => (n === null || n === undefined ? '—' : `${n}×`);
+    lines.push(`Skill | days to 99 typ (Typical, the curve's player) | against the curve | opt (Maxed) | Maxed faster by | bare (Bare) | guild typ | curve | highest level asked`);
     for (const [skill, p] of Object.entries(out.pace).sort(([a], [b]) => a.localeCompare(b))) {
-        lines.push(`${skill} ${p.days.opt ?? 'never'} ${p.days.typ ?? 'never'} ${p.days.bare ?? 'never'} ${p.days.guild ?? 'never'} ${p.days.curve} ${p.top}`);
+        lines.push(`${skill} ${p.days.typ ?? 'never'} ${x(p.vsCurve)} ${p.days.opt ?? 'never'} ${x(p.faster)} ${p.days.bare ?? 'never'} ${p.days.guildTyp ?? 'never'} ${p.days.curve} ${p.top}`);
     }
-    lines.push('', 'Stage | the way out at Maxed (what the budget times) | budget | heroes | full content, information: Maxed time, entries (untimed), the heroes\' work');
+    lines.push('', 'Stage | the way out at Typical (what the budget times) | at Maxed (information) | budget | heroes | full content, information: Typical time, entries (untimed), the heroes\' work');
     for (const s of out.stages) {
         const g = s.gate;
         const further = g?.order > 1 ? ` (ring ${g.ring}'s ${PACE_TEXT.placeOrder(g.order, g.pricedAs ?? g.order)}, the ring's ${g.ringCoins})` : '';
@@ -418,15 +440,17 @@ export function readoutText(out) {
         const way = g ? `${fmtMin(g.minutes)}${s.offPct === null ? '' : ` (${s.offPct > 0 ? '+' : ''}${s.offPct} %)`}: ${g.name}, ${asks}${g.byWork ? ', its heroes set it' : ''}${g.floor ? `, a floor (${g.floorWhy.join('; ')})` : ''}${g.openAll ? `; ${fmtMin(g.openAll.minutes)} if every place of the ring is opened first (${g.openAll.name !== g.name ? `${g.openAll.name}, ` : ''}its ${PACE_TEXT.placeOrder(g.openAll.order, g.openAll.pricedAs)}, ${g.openAll.coins} coins)` : ''}` : s.gateWhy;
         const c = s.content;
         const content = c.entries ? `${fmtMin(c.minutes)}, ${c.entries} (${c.untimed})${c.workMinutes !== undefined ? `, ${fmtMin(c.workMinutes)}${c.byWork ? ' (sets it)' : ''}` : ''}` : 'nothing planned';
-        lines.push(`${s.label} | ${way} | ${fmtMin(s.budgetMinutes)} | ${s.heroes} | ${content}`);
+        const m = s.maxed;
+        const maxed = m ? `${fmtMin(m.minutes)}${m.offPct === null ? '' : ` (${m.offPct > 0 ? '+' : ''}${m.offPct} %)`}${m.name !== g?.name ? `, ${m.name}` : ''}${m.faster ? `, ${m.faster}× faster` : ''}` : '—';
+        lines.push(`${s.label} | ${way} | ${maxed} | ${fmtMin(s.budgetMinutes)} | ${s.heroes} | ${content}`);
     }
     const places = out.places?.places || [];
     if (places.length) {
-        lines.push('', `Places, ring by ring in the order Maxed settles them, each asking the ring's coins x ${out.places.growth} for each place before it: order, coins, had at Maxed [Typical's order, coins, time]:`);
+        lines.push('', `Places, ring by ring in the order Typical settles them, each asking the ring's coins x ${out.places.growth} for each place before it: order, coins, had at Typical [Maxed's order, coins, time]:`);
         for (let ring = 1; ring <= STRICT_RINGS; ring++) {
             const own = places.filter((p) => p.ring === ring);
             if (!own.length) continue;
-            const one = (p) => `${p.opt.order}${p.opt.pricedAs < p.opt.order ? ` (as ${PACE_TEXT.ordinal(p.opt.pricedAs)})` : ''} ${p.name} ${p.opt.coins} ${fmtMin(p.opt.minutes)}${p.typ ? ` [${p.typ.order}, ${p.typ.coins}, ${fmtMin(p.typ.minutes)}]` : ''}`;
+            const one = (p) => `${p.typ.order}${p.typ.pricedAs < p.typ.order ? ` (as ${PACE_TEXT.ordinal(p.typ.pricedAs)})` : ''} ${p.name} ${p.typ.coins} ${fmtMin(p.typ.minutes)}${p.opt ? ` [${p.opt.order}, ${p.opt.coins}, ${fmtMin(p.opt.minutes)}]` : ''}`;
             lines.push(`Ring ${ring}: ${own.map(one).join('; ')}`);
         }
     }
@@ -434,9 +458,9 @@ export function readoutText(out) {
     if (l?.skipped) {
         lines.push('', `Layouts: timed ${l.timed} only (the ${l.other} layout left out); ${l.nodesOff.length} node${l.nodesOff.length === 1 ? '' : 's'} make past the tolerance more in the dense layout (the layout check).`);
     } else if (l) {
-        lines.push('', `Layouts: a camp works ${l.nodes.sparse} nodes (sparse) or ${l.nodes.dense} (dense); timed ${l.timed}. Days to 99 opt sparse | dense:`);
-        for (const [skill, x] of Object.entries(l.skills).sort(([a], [b]) => a.localeCompare(b))) {
-            lines.push(`${skill} ${x.sparse.opt ?? 'never'} | ${x.dense.opt ?? 'never'}${x.warn ? `  differ ${x.offPct} % (past ±${l.tolerancePct} %)` : ''}`);
+        lines.push('', `Layouts: a camp works ${l.nodes.sparse} nodes (sparse) or ${l.nodes.dense} (dense); timed ${l.timed}. Days to 99 typ sparse | dense (the largest gap over the three players):`);
+        for (const [skill, d] of Object.entries(l.skills).sort(([a], [b]) => a.localeCompare(b))) {
+            lines.push(`${skill} ${d.sparse.typ ?? 'never'} | ${d.dense.typ ?? 'never'}${d.warn ? `  differ ${d.offPct} % (past ±${l.tolerancePct} %)` : ''}`);
         }
         if (l.nodesOff.length) lines.push(`${l.nodesOff.length} node${l.nodesOff.length === 1 ? '' : 's'} make past the tolerance more in the dense layout (the layout check).`);
     }

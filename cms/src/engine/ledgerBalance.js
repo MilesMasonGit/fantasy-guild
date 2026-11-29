@@ -6,7 +6,7 @@ import { tierLabel } from '../../../src/systems/progression/ledger/plan.js';
 
 /**
  * The Ledger's balancing preview over the CMS workspace (`ledger/balance.js`): the numbers the
- * content would need for the Maxed player (the curve's) to follow the pace curve and boosts their
+ * content would need for the Typical player (the curve's) to follow the pace curve and boosts their
  * targets, each stage's way out before and after, and what numbers alone cannot fix (a way out off
  * its budget, for the world tables to move). A preview: nothing here writes to the
  * workspace. Slow (the pace is worked out again after each pass), so the page runs it in the ledger's
@@ -78,7 +78,7 @@ export const noWayOutText = (s) => (s.why === 'last' ? 'the last stage' : `no pl
 /** The preview in plain text, for the change pack tool: stages, walls, the largest moves, what numbers cannot fix. */
 export function balanceText(result, { moves = 15 } = {}) {
     const lines = [];
-    lines.push('Way out of each stage at Maxed (before → after, against the budget; its full content after, information only):');
+    lines.push('Way out of each stage at Typical (before → after, against the budget; its full content after, information only):');
     for (const a of result.after.stages) {
         const b = result.before.stages.find((s) => s.tier === a.tier) || a;
         const pct = (s) => (s.offPct === null ? '' : ` (${s.offPct >= 0 ? '+' : ''}${Math.round(s.offPct)} %)`);
@@ -91,7 +91,7 @@ export function balanceText(result, { moves = 15 } = {}) {
         lines.push(`- ${a.label}: ${hoursWords(b.hours)}${pct(b)} → ${hoursWords(a.hours)}${pct(a)} against ${formatHours(a.budgetMinutes / 60)}${a.within ? ', within' : ', OUT'} (${wayOutText(a)}${floor})${content}`);
     }
     const wall = (w) => `${skillWords(w.skill)} ${w.from} → ${w.to} (${hoursWords(w.hours)} against ${hoursWords(w.curveHours)}, worst level ${Math.round(w.worst * 10) / 10}×)`;
-    lines.push(`Walls at Maxed: ${result.before.walls.length} → ${result.after.walls.length}.`);
+    lines.push(`Walls at Typical: ${result.before.walls.length} → ${result.after.walls.length}.`);
     for (const w of result.before.walls) lines.push(`- before: ${wall(w)}`);
     for (const w of result.after.walls) lines.push(`- after: ${wall(w)}`);
     lines.push(`Long waits for one unlock: ${result.before.unlockWalls.length} → ${result.after.unlockWalls.length}. Boosts over target (not the Guild Hall): ${result.before.boosts.filter((b) => b.kind !== 'hall').length} → ${result.after.boosts.filter((b) => b.kind !== 'hall').length}.`);
@@ -198,7 +198,7 @@ export function balancePack(state, result, { id = null, createdAt = new Date().t
     const day = createdAt.slice(0, 10);
     return {
         format: PACK_FORMAT, version: PACK_VERSION, id: id || `${day}-ledger-balancing-preview`, createdAt,
-        asked: 'The Ledger balancing preview (brief 290 L9): the numbers the Maxed player, the curve player, needs to follow the pace curve and boosts their targets. A preview to review, not to apply yet.',
+        asked: 'The Ledger balancing preview (brief 290 L9): the numbers the Typical player, the curve player, needs to follow the pace curve and boosts their targets. A preview to review, not to apply yet.',
         ...(stages.length ? { intent: { stages } } : {}),
         entries
     };

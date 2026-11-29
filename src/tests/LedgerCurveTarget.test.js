@@ -1,7 +1,10 @@
 import { describe, it, expect } from 'vitest';
 
 import { buildLedger } from '../systems/progression/ledger/engine.js';
-import { buildPace, PROFILE, TARGET } from '../../cms/src/engine/ledger/pace.js';
+import { buildPace, PROFILE, TARGET, FASTER } from '../../cms/src/engine/ledger/pace.js';
+import { ledgerReadout, readoutText } from '../../cms/src/engine/ledgerReadout.js';
+import { workspaceReport } from '../../cms/src/engine/ledgerReport.js';
+import { WORLD_FIXTURE_RAW } from './fixtures/ledgerWorldMap.js';
 import { CHECKS } from '../../cms/src/engine/ledger/checks.js';
 import {
     settingsOf, minutesPerLevelAt, minutesToReach, stageBudgetMs, DEFAULT_LEDGER_SETTINGS, boostBudgetAt,
@@ -11,10 +14,11 @@ import { paceContent } from './fixtures/paceWorld.js';
 import { WORLD_FIXTURE_TABLES, worldWorkspace, contentOf as worldContentOf } from './fixtures/ledgerWorldMap.js';
 
 /**
- * ⭐ The ledger follows the smooth curve and the optimized player (brief 880 L3, T-383, T-338 part 2):
- * the pace curve is one rule read from the settings (3 minutes at level 1, each level 6.25 % longer,
- * the owner's range 6 to 6.5 %), the stage budgets follow from it and the ladder; the curve's player
- * is Maxed, Typical stays within 2x the curve and Bare within 3x; supply counts the gatherers a
+ * ⭐ The ledger follows the smooth curve and the typical player (brief 880 L3, T-383, T-338 part 2;
+ * BALANCE_RULES section 8, the baseline is a possible player): the pace curve is one rule read from the
+ * settings (3 minutes at level 1, each level 6.25 % longer, the owner's range 6 to 6.5 %), the stage
+ * budgets follow from it and the ladder; the curve's player is Typical, Maxed at most 1.5x faster than
+ * it (the how-much-faster figure) and Bare within 3x of the curve; supply counts the gatherers a
  * crafter needs rather than one hero per input; and every boost a profile holds is counted against
  * the boost budget, per tier and kind, with Maxed's speed never cut past 65 %.
  */
@@ -63,40 +67,100 @@ describe('the pace curve is one rule', () => {
     });
 });
 
-describe('the curve\'s player is Maxed', () => {
-    it('⭐ walls and long waits are read at Maxed; Typical and Bare against their bounds', () => {
-        expect(TARGET).toBe(PROFILE.MAXED);
+describe('the curve\'s player is Typical', () => {
+    /** The world fixture as a workspace, its tables its own, ring 1's places at level 3. */
+    function worldState() {
+        const raw = structuredClone(WORLD_FIXTURE_RAW);
+        raw.prices[1] = { ...raw.prices[1], skills: [{ skill: 'line', level: 3 }] };
+        return { ...worldWorkspace(), world: raw };
+    }
+
+    it('⭐ walls and long waits are read at Typical; Maxed is the how-much-faster figure beside it', () => {
+        expect(TARGET).toBe(PROFILE.TYPICAL);
+        expect(FASTER).toBe(PROFILE.MAXED);
         const pace = paceOf();
+        expect(pace.target).toBe(PROFILE.TYPICAL);
         const track = pace.trackOf('construction');
-        for (const run of pace.walls('construction')) {
+        const runs = pace.walls('construction');
+        expect(runs.length).toBeGreaterThan(0);
+        for (const run of runs) {
             for (let l = run.from; l <= run.to; l++) {
                 const row = track.levels[l - 1];
-                expect(row.hours.maxed * 60 / row.curveMinutes).toBeGreaterThan(pace.settings.wallFactor);
+                expect(row.hours.typical * 60 / row.curveMinutes).toBeGreaterThan(pace.settings.wallFactor);
             }
         }
         const wall = pace.findings().find(f => f.check === 'wall' && f.key === 'skill:construction');
-        expect(wall.message).toMatch(/at Maxed/);
+        expect(wall.message).toMatch(/at Typical/);
         expect(settingsOf(null).profileBounds).toEqual({ typical: 1.5, bare: 3, maxed: 3 });
         expect(settingsOf({ profileBounds: 4 }).profileBounds).toEqual({ typical: 1.5, bare: 4, maxed: 4 });
     });
 
-    it('⭐ Typical over its bound is found, against the curve, where it was not before', () => {
-        // Typical at most twice the curve: Construction's Typical climb to 15 is checked.
-        const loose = paceOf(paceContent(), { profileBounds: { typical: 1000, bare: 1000, maxed: 1000 } });
+    /** A Lore Hut, +50 % XP to all work for 3000 wood: Maxed builds it, Typical never earns it back. */
+    function withLoreHut() {
+        const c = paceContent();
+        c.tokens.token_lore = { id: 'token_lore', name: 'Lore Hut', tokenType: 'buff', uses: null, requiresHero: false, config: null, statements: [{ id: 'stm_lore', keyword: 'provides', to: { mode: 'all', value: '' }, reach: 'nearby', payload: { type: 'XP_BONUS', bucket: 'percentage', value: 0.5 } }] };
+        c.recipes.push({ id: 'recipe_build_lore', name: 'Build Lore Hut', skill: 'construction', levelRequirement: 1, xp: 5, durationMs: 30000, foundationKinds: ['wood'], inputs: [{ itemId: 'item_oak_wood', quantity: 3000 }], outputs: [{ tokenId: 'token_lore', chance: 100, minQty: 1, maxQty: 1 }] });
+        return c;
+    }
+
+    it('⭐ Maxed too far faster than Typical is found; Typical is no longer held to a bound against the curve', () => {
+        const loose = paceOf(withLoreHut(), { profileBounds: { typical: 1000, bare: 1000, maxed: 1000 } });
         expect(loose.findings().filter(f => f.check === 'profile-bounds')).toEqual([]);
-        const tight = paceOf(paceContent(), { profileBounds: { typical: 1.01, bare: 1000, maxed: 1000 } });
-        const typical = tight.findings().filter(f => f.check === 'profile-bounds' && /^Typical/.test(f.message));
-        expect(typical.length).toBeGreaterThan(0);
-        expect(typical[0].message).toMatch(/bound 1\.01×/);
+        // Typical is over twice the curve to Construction 15, which the old bound against the curve found: no longer.
+        const row = loose.trackOf('construction').levels[13];
+        expect(row.cumulative.typical * 60 / minutesToReach(loose.settings, 15)).toBeGreaterThan(2);
+        const tight = paceOf(withLoreHut(), { profileBounds: { typical: 1.5, bare: 1000, maxed: 1000 } });
+        const found = tight.findings().filter(f => f.check === 'profile-bounds');
+        expect(found.length).toBeGreaterThan(0);
+        expect(found.every(f => /^Maxed: /.test(f.message))).toBe(true);
+        expect(found[0].message).toMatch(/^Maxed: Construction 15 \(the top Starter Camp asks\) takes .+ from a new game, [\d.]+× faster than Typical's .+, the curve's player \(bound 1\.5×\)/);
+        // The figure is Typical's time over Maxed's, at the top level a stage asks.
+        const ratio = row.cumulative.typical / row.cumulative.maxed;
+        expect(ratio).toBeGreaterThan(1.5);
+        expect(found[0].message).toContain(`${Math.round(ratio * 10) / 10}× faster`);
+        // Within the bound: nothing.
+        expect(paceOf(withLoreHut(), { profileBounds: { typical: ratio + 0.1, bare: 1000, maxed: 1000 } }).findings().filter(f => f.check === 'profile-bounds')).toEqual([]);
     });
 
-    it('a stage is timed at Maxed against its budget', () => {
+    it('a stage is timed at Typical against its budget', () => {
         const pace = paceOf();
         const stage = pace.stageOf(0);
         const slowest = Math.max(...stage.timed.map(t => t.hours));
         expect(stage.hours).toBe(slowest);
-        expect(stage.profile).toBe(PROFILE.MAXED);
-        expect(stage.hours).toBeCloseTo(Math.max(...stage.timed.map(t => pace.pathOf(t.key, PROFILE.MAXED).hours)), 9);
+        expect(stage.profile).toBe(PROFILE.TYPICAL);
+        expect(stage.hours).toBeCloseTo(Math.max(...stage.timed.map(t => pace.pathOf(t.key, PROFILE.TYPICAL).hours)), 9);
+    });
+
+    it('⭐ a stage\'s way out is Typical\'s, and Maxed\'s is kept beside it', () => {
+        const state = worldState();
+        const report = workspaceReport(state);
+        const out = ledgerReadout(state, { report, layouts: false });
+        const { pace } = report;
+        const typical = pace.gateOf(0);
+        expect(typical.place).toEqual(expect.any(String));
+        const maxed = pace.gateOf(0, PROFILE.MAXED);
+        expect(typical).toMatchObject({ profile: PROFILE.TYPICAL });
+        expect(maxed).toMatchObject({ profile: PROFILE.MAXED });
+        expect(pace.stageOf(0).gate).toBe(typical);
+        expect(maxed.hours).toBeLessThanOrEqual(typical.hours + 1e-9);
+        // The read-out: the stage's minutes are Typical's; Maxed's beside them, with how much faster.
+        const s = out.stages[0];
+        expect(out).toMatchObject({ curvePlayer: 'typ', fasterPlayer: 'opt' });
+        expect(s.profile).toBe(PROFILE.TYPICAL);
+        expect(s.minutes).toBeCloseTo(typical.hours * 60, 2);
+        expect(s.maxed).toMatchObject({ place: maxed.place });
+        expect(s.maxed.minutes).toBeCloseTo(maxed.hours * 60, 2);
+        expect(s.maxed.faster).toBeCloseTo(typical.hours / maxed.hours, 2);
+        // Days to 99: Typical against the curve, and how much faster Maxed is.
+        for (const p of Object.values(out.pace)) {
+            if (p.days.typ === null || p.days.opt === null) continue;
+            // The read-out's days are rounded to two places; the ratios are of the unrounded times.
+            expect(p.vsCurve / (p.days.typ / p.days.curve)).toBeCloseTo(1, 2);
+            expect(p.faster / (p.days.typ / p.days.opt)).toBeCloseTo(1, 2);
+        }
+        const text = readoutText(out).join('\n');
+        expect(text).toMatch(/^Skill \| days to 99 typ \(Typical, the curve's player\) \| against the curve \| opt \(Maxed\) \| Maxed faster by/m);
+        expect(text).toMatch(/^Stage \| the way out at Typical \(what the budget times\) \| at Maxed \(information\) \|/m);
     });
 });
 

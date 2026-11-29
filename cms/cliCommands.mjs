@@ -89,8 +89,9 @@ export const USAGE = `Usage: npm run cms -- <command> [options]
                                   from Game); the old one is kept in Backups first.
   ledger [--json=<file>] [--one-layout] [--with-planned]
                                   The ledger's read-out, for the balancer: each skill's pace (levels 1
-                                  to 99, hero and guild time) at Maxed (opt), Typical (typ) and Bare
-                                  (bare), each entry's numbers and arrival, Planned entries marked,
+                                  to 99, hero and guild time) at Typical (typ, the curve's player),
+                                  Maxed (opt, how much faster) and Bare (bare), the stages' ways out
+                                  at Typical and Maxed, each entry's numbers and arrival, Planned entries marked,
                                   the boost budget and the ledger's checks. Reads the workspace,
                                   never saves it; a worktree with no workspace of its own reads the
                                   main checkout's. --json writes the whole read-out; a summary
@@ -409,7 +410,7 @@ async function cmdLedger(paths, options, load, out) {
     const workspace = { ...disk.workspace, ...seedStoredWorkspace(disk.workspace) };
     const readout = ledgerReadout(workspace, { layouts: options['one-layout'] !== true, withPlanned: options['with-planned'] === true });
     readout.workspace = { file: shortPath(paths.root, paths.workspaceFile), revision: disk.revision, savedAt: disk.savedAt ?? null };
-    out(`The ledger of ${shortPath(paths.root, paths.workspaceFile)} (revision ${disk.revision}), worked out in ${(readout.ms / 1000).toFixed(1)} s. opt is the ledger's Maxed player (the curve's), typ its Typical, bare its Bare.`);
+    out(`The ledger of ${shortPath(paths.root, paths.workspaceFile)} (revision ${disk.revision}), worked out in ${(readout.ms / 1000).toFixed(1)} s. typ is the ledger's Typical player (the curve's), opt its Maxed (how much faster), bare its Bare.`);
     for (const line of readoutText(readout)) out(line);
     if (typeof options.json === 'string') {
         const file = path.resolve(options.json);

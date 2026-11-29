@@ -14,7 +14,7 @@ const LEVER_ORDER = [LEVER.XP, LEVER.COST, LEVER.TIME, LEVER.BOOST, LEVER.COINS]
 
 /**
  * The Ledger's Balancing page: on request, the numbers the content would need for the
- * Maxed player (the curve's) to follow the pace curve and boosts their targets (XP a cycle, costs
+ * Typical player (the curve's) to follow the pace curve and boosts their targets (XP a cycle, costs
  * and times, boost strengths, coins), each stage's way out and the walls before and after them, and
  * what numbers alone cannot fix: a way out off its budget comes with the settle level or coins the
  * world tables would need, as a suggestion. A preview: nothing is applied, and Apply stays
@@ -47,7 +47,7 @@ export default function LedgerBalance({ onOpen }) {
           <div>
             <h3 className="text-sm font-bold text-white flex items-center gap-2"><Scale size={14} style={{ color: 'var(--color-accent)' }} /> Balancing preview</h3>
             <p className="text-[11px] text-gray-500 mt-1 max-w-3xl">
-              The numbers the content would need for the Maxed player (the curve&apos;s) to follow the pace curve and each boost
+              The numbers the content would need for the Typical player (the curve&apos;s) to follow the pace curve and each boost
               its target: XP a cycle, costs and times, boost strengths and coins, worked out with the Ledger&apos;s own rate
               calculator. A preview only: nothing in the workspace changes. A stage is timed by its way out, settling the next
               place; its full content is information, held to no budget. A way out off its budget is the world tables&apos; to
@@ -107,7 +107,7 @@ const stageText = (s) => (!s.place ? noWayOutText(s) : Number.isFinite(s.hours) 
 function Stages({ result }) {
   return (
     <section className="rounded-xl border bg-[#1a1a1e] border-white/10 p-4 space-y-2" aria-label="Stages before and after">
-      <h3 className={sectionHead}>Way out of each stage at Maxed, before and after</h3>
+      <h3 className={sectionHead}>Way out of each stage at Typical, before and after</h3>
       <table className="w-full" style={{ borderCollapse: 'collapse' }}>
         <thead>
           <tr>

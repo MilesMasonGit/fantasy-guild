@@ -53,11 +53,12 @@ import { shopCoinsOf, enemyCoinDropOf } from '../../../../src/config/registries/
  *   coin curve, everyday or big by kind of purchase (`coinPrices`). A place asks its ring's coins
  *   grown by its order in the ring, the order the guild first reaches the ring's places in
  *   (`placeOrder`); a ring's proposal is its first place's price.
- * - **The curve's player is Maxed** ({@link TARGET}, owner 2026-11-07: the curve describes a well-
- *   optimized player): walls, long waits, the stages and the ring stars are read at Maxed; Typical
- *   and Bare are held to their bounds against the curve.
+ * - **The curve's player is Typical** ({@link TARGET}, owner 2026-11-28, BALANCE_RULES section 8,
+ *   the baseline is a possible player: the curve describes the hero who buys the boosts that pay
+ *   back): walls, long waits, the stages and the ring stars are read at Typical; Maxed is the
+ *   how-much-faster figure, held to its bound against Typical, and Bare to its bound against the curve.
  * - **Checks D**: walls (a level far slower than the pace curve), a long wait for one unlock, a
- *   stage's time against its budget, Typical, Bare and Maxed out of their bounds, a Guild Hall rank
+ *   stage's time against its budget, Maxed too far faster than Typical, Bare or Maxed out of their bounds, a Guild Hall rank
  *   slow to pay back, a boost off its target strength, boosts held over the boost budget, a coin
  *   price nothing earns, and what the calculator cannot read; and three the balance rules promise
  *   (sections 1 and 5): a chain's XP an hour of its gathering far off the median of chains at about its level, a drink or work
@@ -81,8 +82,13 @@ const HOUR_MS = 3_600_000;
 /** The path memos' key for a time worked out with every place at its ring's first price ({@link buildPace}'s first pass). */
 const FIRST_PRICE = '|first';
 
-/** The player the pace curve and the stage budgets describe: Maxed, the well-optimized player (brief 880 L3). */
-export const TARGET = PROFILE.MAXED;
+/**
+ * The player the pace curve and the stage budgets describe: Typical, the hero who buys the boosts that
+ * pay back. Maxed is the how-much-faster figure beside it ({@link FASTER}).
+ */
+export const TARGET = PROFILE.TYPICAL;
+/** The profile read beside the curve's player as the how-much-faster figure. */
+export const FASTER = PROFILE.MAXED;
 const AT_TARGET = PROFILE_TEXT[TARGET];
 
 /**
@@ -1491,14 +1497,14 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
      * its price is read at, at most the ring's cells), `openOrder` its order when every place of the ring
      * is settled as soon as it can be ({@link ringOrder}), `ringCoins` the ring's price. `openAll` prices
      * it at `openOrder` instead. `levels` (`{ skill: level }`) and `coins` (the ring's price, grown by the
-     * same order) time it as if it asked those instead.
+     * same order) time it as if it asked those instead. `profile`: the player it is timed for, the curve's by default.
      */
-    function placeWayOut(key, tier, { levels = null, coins = null, openAll = false } = {}) {
+    function placeWayOut(key, tier, { levels = null, coins = null, openAll = false, profile = TARGET } = {}) {
         const at = reach.get(key);
         const base = at.rule;
         const ringed = placesGrow && Number.isInteger(base.ring);
-        const placed = ringed ? ringOrder(base.ring, TARGET).get(key) : null;
-        const order = !ringed ? null : openAll ? placed?.order ?? null : directOrderOf(base.ring, tier);
+        const placed = ringed ? ringOrder(base.ring, profile).get(key) : null;
+        const order = !ringed ? null : openAll ? placed?.order ?? null : directOrderOf(base.ring, tier, profile);
         const pricedAs = order === null ? null : Math.min(order, ringCellsOf(base.ring));
         const repriced = ringed && !openAll && pricedAs !== (placed?.pricedAs ?? null);
         // The same place asking other levels or coins: what a settle level or a ring's coins moved would give.
@@ -1520,18 +1526,18 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
                 if (!floor.includes(WAY_OUT_FLOOR.FIGHTS)) floor.push(WAY_OUT_FLOOR.FIGHTS);
                 continue;
             }
-            const { hours, work } = levelTimeTo(g.skill, g.level, TARGET, tier);
+            const { hours, work } = levelTimeTo(g.skill, g.level, profile, tier);
             asks.push({ skill: g.skill, level: g.level, hours });
             if (hours > start) start = hours;
             levelHeroHours += work;
         }
         const give = rule.gives.find(x => x.key === key) || { key, chance: 1 };
-        const price = stepOf(rule, give, TARGET, at.tier, start);
+        const price = stepOf(rule, give, profile, at.tier, start);
         const pathHours = start + price.hours;
-        const asked = placeCoins(key, rule, TARGET);
+        const asked = placeCoins(key, rule, profile);
         // A settle step's work is its coins earned (`stepWork`), worked out here for the coins asked.
-        const priceWork = rule === base ? stepWork(key, TARGET, new Map())
-            : asked > 0 ? coinCostHours(asked, TARGET, Math.min(at.tier, budgetTierOf(rule.ring ?? rule.floor))) : 0;
+        const priceWork = rule === base ? stepWork(key, profile, new Map())
+            : asked > 0 ? coinCostHours(asked, profile, Math.min(at.tier, budgetTierOf(rule.ring ?? rule.floor))) : 0;
         const heroHours = levelHeroHours + priceWork;
         const workHours = Number.isFinite(heroHours) ? hoursForWork(heroHours) : Infinity;
         const hours = Math.max(pathHours, workHours);
@@ -1550,18 +1556,18 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
      * and nothing else of the ring before it, so the place is one after the earlier stages' way outs in
      * its ring.
      */
-    function directOrderOf(ring, tier) {
+    function directOrderOf(ring, tier, profile = TARGET) {
         let n = 1;
         for (const t of stageTiers) {
             if (t >= tier) break;
-            const g = gateOf(t);
+            const g = gateOf(t, profile);
             if (g.place && g.ring === ring) n++;
         }
         return n;
     }
     const gateMemo = new Map();
     /**
-     * The way out of a stage at the curve's player (BALANCE_RULES section 8, owner 2026-11-26:
+     * The way out of a stage at a profile, the curve's player by default (BALANCE_RULES section 8, owner 2026-11-26:
      * leaving a stage means settling the next place): the soonest of the next stage's places
      * ({@link placeWayOut}), each priced on the direct route, with the stage's heroes, a fully timed one before any floor.
      * `{ tier, next, why, heroes, place, name, ring, asks: [{ skill, level, hours }], coins, ringCoins, order,
@@ -1573,10 +1579,11 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
      * ({@link WAY_OUT_FLOOR}, none when it is never had); `needs` what else settling the place needs,
      * each at its arrival, as information; `places` how many it was the soonest of.
      */
-    function gateOf(tier) {
-        if (gateMemo.has(tier)) return gateMemo.get(tier);
+    function gateOf(tier, profile = TARGET) {
+        const memoKey = `${tier}|${profile}`;
+        if (gateMemo.has(memoKey)) return gateMemo.get(memoKey);
         const next = stageTiers.find(t => t > tier) ?? null;
-        const base = { tier, next, heroes: heroesAt(settings, tier), place: null, hours: null, needs: [], places: 0, floor: [] };
+        const base = { tier, next, profile, heroes: heroesAt(settings, tier), place: null, hours: null, needs: [], places: 0, floor: [] };
         let out;
         if (next === null) {
             out = { ...base, why: 'last' };
@@ -1584,21 +1591,21 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
             const keys = placesByTier.get(next) || [];
             // A place whose time is a floor (a fighting style's level) comes after every timed one.
             const soonest = (a, b) => b.complete - a.complete || a.hours - b.hours || a.heroHours - b.heroHours || a.place.localeCompare(b.place);
-            const timed = keys.map(k => placeWayOut(k, tier)).sort(soonest);
+            const timed = keys.map(k => placeWayOut(k, tier, { profile })).sort(soonest);
             if (!timed.length) {
                 out = { ...base, why: 'none' };
             } else {
                 const best = timed[0];
-                const needs = reach.get(best.place).rule.needs.map(k => ({ key: k, name: nameOf(k), hours: arrivalOf(k, TARGET).hours }));
+                const needs = reach.get(best.place).rule.needs.map(k => ({ key: k, name: nameOf(k), hours: arrivalOf(k, profile).hours }));
                 // With every place opened first the soonest may be another place: the stage's time then.
-                const every = best.order === null ? null : keys.map(k => placeWayOut(k, tier, { openAll: true })).sort(soonest)[0];
+                const every = best.order === null ? null : keys.map(k => placeWayOut(k, tier, { openAll: true, profile })).sort(soonest)[0];
                 const openAll = every && (every.place !== best.place || every.order !== best.order)
                     ? { place: every.place, name: every.name, order: every.order, pricedAs: every.pricedAs, coins: every.coins, hours: every.hours, complete: every.complete }
                     : null;
                 out = { ...base, ...best, why: null, needs, places: timed.length, openAll };
             }
         }
-        gateMemo.set(tier, out);
+        gateMemo.set(memoKey, out);
         return out;
     }
 
@@ -1726,8 +1733,9 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
                 });
             }
 
-            // Against the curve, at the top level each stage asks: Typical and Bare within their bounds
-            // slower (Bare must stay playable), Maxed, the curve's player, never so far faster it trivialises it.
+            // At the top level each stage asks: Maxed no more than its bound faster than Typical, the curve's
+            // player (the how-much-faster check); Bare within its bound of the curve (it must stay playable), and
+            // Maxed never so far faster than the curve that it trivialises it.
             const bounds = settings.profileBounds;
             const tops = new Map();
             for (const a of track.asks) if (Number.isInteger(a.tier) && a.level > 1) tops.set(a.tier, Math.max(tops.get(a.tier) || 1, a.level));
@@ -1738,12 +1746,12 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
                 if (!row || level <= lastTop) continue;
                 lastTop = level;
                 const curve = minutesToReach(settings, level);
-                const typical = row.cumulative.typical * 60 / curve;
+                const faster = row.cumulative[TARGET] / row.cumulative[FASTER];
                 const bare = row.cumulative.bare * 60 / curve;
                 const maxed = curve / (row.cumulative.maxed * 60);
                 const where = `${PACE_TEXT.skill(skill)} ${level} (the top ${tierLabel(tier)} asks)`;
-                if (typical > bounds.typical) {
-                    add('profile-bounds', `skill:${skill}`, `Typical: ${where} takes ${PACE_TEXT.hours(row.cumulative.typical)} from a new game, ${PACE_TEXT.times(typical)} the curve's ${formatMinutes(curve)} (bound ${bounds.typical}×): a sensible investor falls too far behind the curve's player.`, { name: PACE_TEXT.skill(skill) });
+                if (faster > bounds.typical) {
+                    add('profile-bounds', `skill:${skill}`, `Maxed: ${where} takes ${PACE_TEXT.hours(row.cumulative[FASTER])} from a new game, ${PACE_TEXT.times(faster)} faster than Typical's ${PACE_TEXT.hours(row.cumulative[TARGET])}, the curve's player (bound ${bounds.typical}×): a sensible investor falls too far behind a hero who holds every boost.`, { name: PACE_TEXT.skill(skill) });
                 }
                 if (bare > bounds.bare) {
                     add('profile-bounds', `skill:${skill}`, `Bare: ${where} takes ${PACE_TEXT.hours(row.cumulative.bare)} from a new game, ${PACE_TEXT.times(bare)} the curve's ${formatMinutes(curve)} (bound ${bounds.bare}×): too slow to stay playable.`, { name: PACE_TEXT.skill(skill) });
@@ -2964,7 +2972,7 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
     }
 
     const api = {
-        settings, book: rates, profiles, works, maxTier, target: TARGET,
+        settings, book: rates, profiles, works, maxTier, target: TARGET, faster: FASTER,
         workOf: (target) => byKey.get(targetKey(target)) || null,
         workName,
         /** A work's rate at a profile and stage (its own tier by default), fed by the guild. */
@@ -3030,8 +3038,11 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
         skills: () => [...new Set([...askedAt.keys(), ...skillsOfWork.keys()])].sort(),
         pathOf: (key, profile) => ({ ...readyOf(key, profile), steps: criticalPath(key, profile) }),
         stageOf,
-        /** The way out of a stage: the soonest of the next stage's places, its levels and its price, with the stage's heroes (what its budget times). */
-        gateOf,
+        /**
+         * The way out of a stage: the soonest of the next stage's places, its levels and its price, with the stage's heroes (what its
+         * budget times), at the curve's player unless another profile is named (Maxed's is the how-much-faster figure).
+         */
+        gateOf: (tier, profile = TARGET) => gateOf(tier, profile),
         /**
          * A stage's way out re-timed as if its place asked other levels (`{ skill: level }`) or its ring
          * other coins (the ring's price, which the place asks grown by its order on the direct route): what moving its

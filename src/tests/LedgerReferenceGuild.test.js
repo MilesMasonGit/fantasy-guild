@@ -116,7 +116,8 @@ describe('the guild\'s time is spent once', () => {
         const s = one.stageOf(1);
         const work = one.workOfStage(1);
         expect(work.levels).toMatchObject({ construction: 15, cooking: 12 });
-        const levels = one.trackOf('construction').levels[13].cumulativeWork.maxed + one.trackOf('cooking').levels[10].cumulativeWork.maxed;
+        // The curve's player's hero-hours: Typical.
+        const levels = one.trackOf('construction').levels[13].cumulativeWork.typical + one.trackOf('cooking').levels[10].cumulativeWork.typical;
         expect(work.levelHeroHours).toBeCloseTo(levels, 6);
         expect(s.heroHours).toBeCloseTo(work.heroHours, 9);
         expect(s.heroHours).toBeCloseTo(work.levelHeroHours + work.stepHeroHours, 9);
@@ -215,7 +216,7 @@ describe('a camp works the layout\'s nodes', () => {
         expect(rows[0].dense / rows[0].sparse).toBeCloseTo(2.5);
         const found = pace.findings().filter(f => f.check === 'layout');
         expect(found.map(f => f.key)).toEqual(['token:token_vein']);
-        expect(found[0].message).toMatch(/Copper Vein at Maxed, worked from Mining Camp: 2 in reach make .* an hour and 5 make .* \(\+150 %, over ±25 %\)/);
+        expect(found[0].message).toMatch(/Copper Vein at Typical, worked from Mining Camp: 2 in reach make .* an hour and 5 make .* \(\+150 %, over ±25 %\)/);
         expect(found[0].message).toMatch(/a lone hero at one node is busy about a fifth of the time, so a camp keeps one busy on 5/);
         // A vein that rests no longer than it works keeps one hero busy on two: no warning.
         const c = paceContent();

@@ -62,8 +62,8 @@ describe('npm run cms -- ledger', () => {
 
         const r = await cms(dir, 'ledger', `--json=${jsonFile}`);
         expect(r.code, r.err).toBe(0);
-        expect(r.out).toMatch(/opt is the ledger's Maxed player \(the curve's\), typ its Typical, bare its Bare/);
-        expect(r.out).toMatch(/days to 99 opt \(Maxed\) \| typ \(Typical\) \| bare \(Bare\)/);
+        expect(r.out).toMatch(/typ is the ledger's Typical player \(the curve's\), opt its Maxed \(how much faster\), bare its Bare/);
+        expect(r.out).toMatch(/days to 99 typ \(Typical, the curve's player\) \| against the curve \| opt \(Maxed\) \| Maxed faster by \| bare \(Bare\)/);
         expect(r.out).toMatch(/^mining /m);
         expect(r.out).toMatch(/1 Planned, marked/);
 
@@ -74,7 +74,9 @@ describe('npm run cms -- ledger', () => {
         expect(fs.readdirSync(path.join(dir, 'workspace'))).toEqual(['workspace.json']);
 
         const out = JSON.parse(fs.readFileSync(jsonFile, 'utf8'));
-        expect(out).toMatchObject({ format: 'fantasy-guild-ledger-readout', version: 9, profiles: { opt: 'maxed', typ: 'typical', bare: 'bare' } });
+        expect(out).toMatchObject({ format: 'fantasy-guild-ledger-readout', version: 10, profiles: { opt: 'maxed', typ: 'typical', bare: 'bare' } });
+        // ⭐ The curve's player is Typical; Maxed is the how-much-faster figure.
+        expect(out).toMatchObject({ curvePlayer: 'typ', fasterPlayer: 'opt', profileBounds: { typical: 1.5, bare: 3, maxed: 3 } });
         expect(out.workspace).toMatchObject({ revision: 1 });
         for (const section of ['guild', 'pace', 'rows', 'stages', 'places', 'layouts', 'boostBudget', 'ruleChecks', 'checks', 'notes', 'units', 'counts']) expect(out, section).toHaveProperty(section);
 
@@ -92,6 +94,12 @@ describe('npm run cms -- ledger', () => {
                 expect(l.best).toHaveProperty('bare');
             }
             for (const k of [...keys, 'curve']) expect(p.days, `${skill} days ${k}`).toHaveProperty(k);
+            // Typical against the curve, and how much faster Maxed is, both to 99.
+            if (p.days.typ !== null && p.days.opt !== null) {
+                expect(p.vsCurve / (p.days.typ / p.days.curve), skill).toBeCloseTo(1, 2);
+                expect(p.faster / (p.days.typ / p.days.opt), skill).toBeCloseTo(1, 2);
+                expect(p.faster, skill).toBeGreaterThanOrEqual(1 - 1e-9);
+            }
         }
         const mining = out.pace.mining;
         expect(mining.levels[0].opt).toBeGreaterThan(0);
@@ -148,7 +156,7 @@ describe('npm run cms -- ledger', () => {
         const budgetChecks = out.checks.filter((c) => c.check === 'boost-budget');
         expect(budgetChecks.length).toBeGreaterThan(0);
         expect(new Set(out.boostBudget.over.map((o) => `${o.kind}|${o.profile}`)).size).toBe(budgetChecks.length);
-        expect(out.stages[0]).toMatchObject({ profile: 'maxed', endsAt: 10, heroes: 1 });
+        expect(out.stages[0]).toMatchObject({ profile: 'typical', endsAt: 10, heroes: 1 });
         // ⭐ A stage's full content, information only, timed with the reference guild's heroes: the later of the slowest path and the heroes' work.
         for (const s of out.stages.filter((x) => x.content.entries)) {
             expect(s.content.minutes).toBeCloseTo(Math.max(s.content.pathMinutes, s.content.workMinutes), 1);
