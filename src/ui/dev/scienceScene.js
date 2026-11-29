@@ -1,4 +1,4 @@
-// the eye-check scene for Science (brief 810 K6): a Laboratory beside QA Oaks, a scientist on it, a University
+// the eye-check scene for Science: a Laboratory beside QA Oaks, a scientist on it, a University; and a kind's mastery level set by hand
 // ⚠️ QA BUILDS ONLY, and temporary: wired to a QA panel button for the owner's look, then deleted with
 // its test once that eye-check is accepted.
 
@@ -17,7 +17,8 @@ import { generateHero } from '../../systems/hero/HeroGenerator.js';
 import { registerTokenTypes, getTokenType, tokenStartingUses } from '../../config/registries/tokenRegistry.js';
 import { registerEffects } from '../../config/registries/effectRegistry.js';
 import { getItem } from '../../config/registries/itemRegistry.js';
-import { LABORATORY_KIND } from '../../config/registries/mastery.js';
+import { masteryLadder, masteryCurve, registerMasteryLadder } from '../../config/registries/masteryLadderRegistry.js';
+import { LABORATORY_KIND, MAX_MASTERY_LEVEL, xpForMasteryLevel } from '../../config/registries/mastery.js';
 import { EFFECT_TYPES } from '../../systems/effects/constants.js';
 import { reachRadius, centreOf } from '../../systems/board/nearby.js';
 import { matW, matH } from '../../config/matGeometry.js';
@@ -25,16 +26,18 @@ import { xpForLevel } from '../../utils/XPCurve.js';
 
 /**
  * Made in memory for this check only (never written to `data/`, gone on reload):
- * - QA Oak Tree: an Oak Tree (its art, Oak Wood, Forestry 1) with a five-rank mastery track reached at
- *   2, 4, 6, 8 and 10 studies: QA Quick Felling (Speed 20 %), QA Rich Grain (Yield 25 %), QA Deep Roots
- *   (Refresh 15 %), QA Keen Eye (Lucky 50 %), QA Twin Logs (Double Item 10 % on Oak Wood). It runs out
- *   by chance at 2 % a study or a cut, and rests 30 s where it stands, so it is seldom away;
+ * - QA Oak Tree: an Oak Tree (its art, Oak Wood, Forestry 1) that runs out by chance at 2 % a study
+ *   or a cut and rests 30 s where it stands, so it is seldom away; its rare table holds one mastery
+ *   find, five Oak Wood at 50 % a cut, open only at Oak mastery 99;
  * - QA Laboratory (studies nodes up to level 20, a study every 4 s) and QA University (Speed 25 % for
- *   Science in its reach) beside it.
+ *   Science in its reach) beside it;
+ * - while no ladder is authored, a QA ladder on a QA curve of one XP a level (a study a level): QA
+ *   Skill XP (+10 % XP) and QA Lucky (+10 % rare finds) alternating every 5 levels, QA Speed (10 %
+ *   faster work, and swings against an enemy kind) at 25, 50 and 75. An authored ladder is kept.
  * Two QA Oaks stand in the Laboratory's reach and one far off, to show the buff reaches every one.
  * QA Scientist (Science 25) is ordered onto the Laboratory, which has no node chosen yet: the gear
  * pulses until the owner picks a QA Oak on its card. ⚠️ Changes the game, like Spawn Party. Each run
- * clears the guild's QA Oak mastery, so the ranks rise again from none.
+ * clears the guild's QA Oak mastery, so the levels rise again from 1.
  */
 export const QA_OAK = 'qa_science_oak';
 const LAB = 'qa_science_lab';
@@ -46,27 +49,31 @@ const fx = (id, name, payload) => ({
     id, name, statements: [{ id: `stm_${id}`, keyword: 'provides', chargeDelta: 0, reach: 'self', target: null, when: null, upkeep: null, to: { mode: 'all', value: '' }, payload }]
 });
 
+/** The QA ladder: XP and Lucky alternating every 5 levels, Speed at the majors. */
+function qaLadder() {
+    const ladder = [];
+    for (let level = 5; level < MAX_MASTERY_LEVEL; level += 5) {
+        ladder.push({ level, effectId: (level / 5) % 2 ? 'qa_mastery_xp' : 'qa_mastery_lucky', scale: 1 });
+    }
+    for (const level of [25, 50, 75]) ladder.push({ level, effectId: 'qa_mastery_speed', scale: 1 });
+    return { curve: { firstLevelXp: 1, stepPct: 0 }, ladder };
+}
+
 function register() {
     registerEffects({
-        qa_sci_speed: fx('qa_sci_speed', 'QA Quick Felling', { type: EFFECT_TYPES.WORK_TIME, bucket: 'percentage', value: -0.2 }),
-        qa_sci_yield: fx('qa_sci_yield', 'QA Rich Grain', { type: EFFECT_TYPES.YIELD, bucket: 'percentage', value: 0.25 }),
-        qa_sci_refresh: fx('qa_sci_refresh', 'QA Deep Roots', { type: EFFECT_TYPES.REFRESH, bucket: 'flat', value: 15 }),
-        qa_sci_lucky: fx('qa_sci_lucky', 'QA Keen Eye', { type: EFFECT_TYPES.LUCKY, bucket: 'percentage', value: 0.5 }),
-        qa_sci_double: fx('qa_sci_double', 'QA Twin Logs', { type: EFFECT_TYPES.DOUBLE_DROP, bucket: 'flat', value: 10, category: WOOD })
+        qa_mastery_xp: fx('qa_mastery_xp', 'QA Skill XP', { type: EFFECT_TYPES.XP_BONUS, bucket: 'percentage', value: 0.1 }),
+        qa_mastery_lucky: fx('qa_mastery_lucky', 'QA Lucky', { type: EFFECT_TYPES.LUCKY, bucket: 'percentage', value: 0.1 }),
+        qa_mastery_speed: fx('qa_mastery_speed', 'QA Speed', { type: EFFECT_TYPES.WORK_TIME, bucket: 'percentage', value: -0.1 })
     });
+    if (!masteryLadder().length) registerMasteryLadder(qaLadder());
     const oak = getTokenType('token_oak_tree') || {};
+    const { mastery: _retiredTrack, ...oakBody } = oak;
     registerTokenTypes({
         [QA_OAK]: {
-            ...oak, id: QA_OAK, name: 'QA Oak Tree', theme: 'qa', uses: 5, endChance: 2,
+            ...oakBody, id: QA_OAK, name: 'QA Oak Tree', theme: 'qa', uses: 5, endChance: 2,
             respawn: { mode: 'refill', afterMs: 30_000 }, effects: [], statements: [],
             config: { skill: 'forestry', skillRequired: 1, cycleTimeMs: 3000, xp: 1, inputs: [], outputs: [{ itemId: WOOD, chance: 100, minQty: 1, maxQty: 2 }] },
-            mastery: { ranks: [
-                { points: 2, effectId: 'qa_sci_speed', scale: 1 },
-                { points: 4, effectId: 'qa_sci_yield', scale: 1 },
-                { points: 6, effectId: 'qa_sci_refresh', scale: 1 },
-                { points: 8, effectId: 'qa_sci_lucky', scale: 1 },
-                { points: 10, effectId: 'qa_sci_double', scale: 1 }
-            ] }
+            rareTable: { chance: 50, entries: [{ itemId: WOOD, weight: 1, minQty: 5, maxQty: 5, masteryLevel: MAX_MASTERY_LEVEL }] }
         },
         [LAB]: {
             id: LAB, name: 'QA Laboratory', tokenType: 'station', rarity: 'common', theme: 'qa', uses: null,
@@ -135,7 +142,7 @@ export function setUpScienceScene() {
     const side = lab.x < matW() / 2 ? 1 : -1;
     const far = placeNear(QA_OAK, { x: lab.x + side * reachRadius() * 1.6, y: lab.y }, 120);
     if (oaks.some(o => !o) || !university || !far) return { ok: false, error: 'No room on the mat around the QA Laboratory' };
-    // The ranks rise again from none on each run.
+    // The levels rise again from 1 on each run.
     const mastery = GameState.state?.progress?.mastery;
     if (mastery && QA_OAK in mastery) delete mastery[QA_OAK];
     Mastery.apply();
@@ -147,4 +154,34 @@ export function setUpScienceScene() {
     const order = Orders.orderAt(scientist.id, { x: lab.x, y: lab.y });
     if (!order?.success) return { ok: false, error: order?.reason || 'The scientist would not take the Laboratory' };
     return { ok: true, labId: lab.id, oakIds: oaks.map(o => o.id), farOakId: far.id };
+}
+
+/**
+ * Every kind with mastery among the Tokens on the mat (a Stump as its tree, a Field as its crop), as
+ * `{ kind, name, level }`, by name: what the QA panel's mastery picker lists.
+ */
+export function masteryKindsOnMat() {
+    const seen = new Map();
+    for (const instance of BoardState.tokens()) {
+        const kind = Mastery.kindOf(instance);
+        if (!kind || seen.has(kind) || !Mastery.isMasteryKind(kind)) continue;
+        seen.set(kind, { kind, name: Mastery.kindName(kind), level: Mastery.masteryLevelOf(kind) });
+    }
+    return [...seen.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/**
+ * Set the guild's mastery of `kind` to the start of `level` (1 to 99) and put the steps it holds in
+ * force on every Token of the kind. ⚠️ Changes the game, like the scene.
+ * @returns {{ok: boolean, error?: string, level?: number}}
+ */
+export function setMasteryLevel(kind, level) {
+    if (!Mastery.isMasteryKind(kind)) return { ok: false, error: 'That kind has no mastery' };
+    const progress = GameState.state?.progress;
+    if (!progress) return { ok: false, error: 'No game open' };
+    const target = Math.max(1, Math.min(MAX_MASTERY_LEVEL, Math.floor(Number(level)) || 1));
+    if (!progress.mastery || typeof progress.mastery !== 'object') progress.mastery = {};
+    progress.mastery[kind] = xpForMasteryLevel(target, masteryCurve());
+    Mastery.apply();
+    return { ok: true, level: Mastery.masteryLevelOf(kind) };
 }

@@ -1,8 +1,8 @@
-// a Laboratory's study: the point it gives the node's kind, the wear it puts on the node, a pick that follows a regrown tree
+// a Laboratory's study: the mastery XP it gives the node's kind, the wear it puts on the node, a pick that follows a regrown tree
 
 import { getTokenType } from '../../config/registries/tokenRegistry.js';
 import { spotOf } from '../../config/registries/fishingSpots.js';
-import { POINTS_PER_STUDY } from '../../config/registries/mastery.js';
+import { MASTERY_XP_PER_STUDY } from '../../config/registries/mastery.js';
 import { EventBus } from '../core/EventBus.js';
 import { BOARD_EVENTS } from './boardEvents.js';
 import * as BoardState from './BoardState.js';
@@ -18,9 +18,9 @@ import * as Mastery from '../progression/Mastery.js';
  * The write side of a Laboratory (`Laboratories.js` reads): what a finished study cycle does, from
  * `BoardRunner.completeCycle`, with the study the resolver handed it (`io.study`: `{ nodeId, kind }`).
  *
- * * **Its point** ({@link land}): the node's kind gains a mastery point (`Mastery.addPoints`), a
- *   rank reached putting its buff on every Token of the kind; said as `BOARD_EVENTS.STUDIED`. A
- *   failed cycle learns nothing; an Echo learns once more.
+ * * **Its XP** ({@link land}): the node's kind gains mastery XP (`Mastery.addXp`), a ladder step
+ *   reached putting its buff on every Token of the kind; said as `BOARD_EVENTS.STUDIED`. A failed
+ *   cycle learns nothing; an Echo learns once more.
  * * **Its wear** ({@link wear}): the node is worn as one gathering cycle there wears it, no goods
  *   made: its own cost is spent through its chance to end (`Charges.applyDelta`, a vein resting, a
  *   tree becoming its Stump), unless Can't Run Out or Refresh at the node keeps it (read at the node,
@@ -30,14 +30,14 @@ import * as Mastery from '../progression/Mastery.js';
  *   but draws no Refresh and no move on, as no catch landed.
  */
 
-/** A finished study's point to the node's kind, and its word. Returns the kind's standing after it. */
+/** A finished study's mastery XP to the node's kind, and its word. Returns the kind's standing after it. */
 export function land(lab, study, heroId = null) {
     if (!study?.kind) return null;
-    const result = Mastery.addPoints(study.kind, POINTS_PER_STUDY, { heroId, instanceId: lab?.id ?? null });
+    const result = Mastery.addXp(study.kind, MASTERY_XP_PER_STUDY, { heroId, instanceId: lab?.id ?? null });
     if (!result) return null;
     EventBus.publish(BOARD_EVENTS.STUDIED, {
         instanceId: lab.id, typeId: lab.typeId, nodeId: study.nodeId, kind: study.kind,
-        kindName: Mastery.kindName(study.kind), points: result.points, rank: result.rank, heroId: heroId || null
+        kindName: Mastery.kindName(study.kind), gained: result.gained, xp: result.xp, level: result.level, heroId: heroId || null
     });
     return result;
 }

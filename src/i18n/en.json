@@ -355,8 +355,8 @@
         "rankAmount": "rank {rank} {amount}",
         "rankAmountShort": "{rank} {amount}",
         "hallRanks": "{star}: {ranks}",
-        "mastery": "{kind} mastery: rank {rank} of {ranks}",
-        "masteryNext": "Next, rank {rank}: {buff} in {toGo} studies",
+        "mastery": "{kind} mastery: level {level} of {maxLevel}",
+        "masteryNext": "Next, level {level}: {buff} in {toGo} XP",
         "masteryFull": "Fully mastered",
         "again": "already above",
         "have": "Have {count}",
@@ -716,9 +716,9 @@
         "caught": "Caught at {camp}! A guard stands on it"
     },
     "science": {
-        "rankUp": "{kind} mastery {rank}: {buff} on every {kind}",
-        "rankUpPlain": "{kind} mastery {rank}",
-        "studied": "+1 {kind} mastery"
+        "stepReached": "{kind} mastery {level}: {buff} on every {kind}",
+        "stepReachedPlain": "{kind} mastery {level}",
+        "studied": "+{xp} {kind} mastery"
     },
     "messages": {
         "usedUp": "{token} used up",
@@ -932,7 +932,7 @@
             "gear": "{hero}'s {item}",
             "perk": "{hero}'s {perk}",
             "carried": "{hero}'s {effect}",
-            "mastery": "{kind} mastery {rank}",
+            "mastery": "{kind} mastery {level}",
             "guild": "The guild"
         },
         "limit": {

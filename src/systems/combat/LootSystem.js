@@ -13,7 +13,6 @@ import * as CoinDrops from '../board/CoinDrops.js';
 import * as BoardState from '../board/BoardState.js';
 import { getTokenType, rollOutputQuantity } from '../../config/registries/tokenRegistry.js';
 import { enemyDropsOf } from '../../config/registries/enemyProfile.js';
-import { rareTableOf } from '../../config/registries/rareTables.js';
 import { ENGINE_EVENTS } from '../core/engineEvents.js';
 
 /**
@@ -61,8 +60,9 @@ const LootSystem = {
         const generatedDrops = this.rollEachLine(lines, widen);
 
         // One roll on the enemy's rare table beside its loot (Lucky aimed at the enemy widens it), and
-        // on a hit one find by weight, rolled and widened as a line is. No table, no draw.
-        const find = rareTableOf(typeDef) ? RareTables.rollRareTable(instanceId, typeDef, skill) : null;
+        // on a hit one find by weight, rolled and widened as a line is. No table, no draw; a mastery
+        // find is in it once the guild's mastery of the enemy's kind reaches its level.
+        const find = RareTables.rollRareTable(instanceId, typeDef, skill);
         const rare = find ? this._rollEntryDetails(find.entry) : null;
         if (rare) rare.quantity = widen(rare.quantity, rare.itemId);
         const rareDrop = rare && rare.quantity > 0 ? rare : null;

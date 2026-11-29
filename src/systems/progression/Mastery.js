@@ -1,61 +1,62 @@
-// Science's mastery: the guild's points in each node kind, and the rules its ranks hold on every Token of the kind
+// Science's mastery: each kind's level, guild-wide, and the shared ladder's steps on every Token of the kind
 
-import { GameState } from '../../state/GameState.js';
 import { EventBus } from '../core/EventBus.js';
 import { ENGINE_EVENTS } from '../core/engineEvents.js';
 import { getTokenType, tokenName } from '../../config/registries/tokenRegistry.js';
 import { getRecipe } from '../../config/registries/recipePoolRegistry.js';
 import { getEffect } from '../../config/registries/effectRegistry.js';
 import { getPaletteEntry } from '../../config/registries/modifierPalette.js';
-import { masteryTrackOf, rankAt, nextRankOf, heldRanksOf, isMasteredAt, kindOfToken, kindOfType } from '../../config/registries/mastery.js';
+import { eventTable } from '../../config/registries/eventRegistry.js';
+import { masteryLadder, masteryCurve } from '../../config/registries/masteryLadderRegistry.js';
+import {
+    MAX_MASTERY_LEVEL, masteryLevelAt, masteryProgressAt, xpForMasteryLevel, stepsHeldAt, stepsReachedBetween,
+    nextStepAbove, kindOfToken, kindOfType, isMasteryKindDef, isMasteryCrop
+} from '../../config/registries/mastery.js';
 import { statementsFromStack, normaliseScale } from '../effects/effectLibrary.js';
 import { KEYWORD } from '../effects/statements.js';
-import { setKindModifiers } from '../effects/GuildModifiers.js';
+import { EFFECT_TYPES } from '../effects/constants.js';
+import { setKindModifiers, setAgainstKindModifiers } from '../effects/GuildModifiers.js';
 import * as TileModifiers from '../board/TileModifiers.js';
+import { xpStore, xpOf, masteryLevelOf } from './masteryLevels.js';
+
+export { xpOf, masteryLevelOf, masteryLevelOfToken } from './masteryLevels.js';
 
 /**
- * **Mastery belongs to the node kind, guild-wide** (brief 810 K6). A Laboratory's study gives its
- * kind points (`Laboratories.js`); the guild's points are the save's, `progress.mastery = { [kind]:
- * points }`, kept across every Region. A kind is a node's Token type (a Stump counts as its tree,
- * `mastery.kindOfType`) or, for a Field, the crop in its ground (its recipe id).
+ * **Mastery belongs to one kind, guild-wide.** A Laboratory's study gives its kind mastery XP
+ * (`Studies.js`); the guild's XP is the save's, `progress.mastery = { [kind]: xp }`
+ * (`masteryLevels.js`), kept across every Region. A kind is a node's or an enemy's Token type (a
+ * Stump counts as its tree, `mastery.kindOfType`) or, for a Field, the crop in its ground (its recipe
+ * id). Every gathering node kind and every enemy kind has one (`isMasteryKind`).
  *
- * Each kind with a **track** (`mastery.masteryTrackOf`, on the kind's Token type or crop recipe)
- * holds the ranks its points reach; every held rank's library effect is in force on every Token of
- * the kind, now and later, wherever it stands: its `Provides` rules go into each such Token's own
- * aggregator as it is rebuilt (`GuildModifiers.setKindModifiers`), so a badge, a cycle and a
- * growth read them as any rule. Ranks are read off the points every time, never saved, so a track
- * the CMS changes holds at once.
+ * Each kind climbs **one shared ladder** (`masteryLadderRegistry.js`): its level, read off its XP on
+ * the curve, holds every step at or below it, and each held step's library effect is in force on
+ * every Token of the kind, now and later, wherever it stands. Its `Provides` rules go into each such
+ * Token's own aggregator as it is rebuilt (`GuildModifiers.setKindModifiers`), so a badge, a cycle,
+ * a kill's XP and loot read them as any rule. On an **enemy** kind, Speed (Work Time) reads as the
+ * hero's swing time against that kind (`GuildModifiers.setAgainstKindModifiers`), never as a rule on
+ * the enemy. Levels are read off the XP every time, never saved, so a ladder the CMS changes holds at
+ * once.
  *
  * ⚠️ Not saved: {@link apply} puts the rules in on every load, new game, travel and catch-up
- * (`GAME_LOADED`, `GAME_RESET`) and on every rank reached, and rebuilds the mat only when they changed.
+ * (`GAME_LOADED`, `GAME_RESET`) and on every step reached, and rebuilds the mat only when they changed.
  */
 
 const OWNER = 'mastery';
 
-/** The source id a mastery rule registers under; `sourceOfMastery` reads it back. */
+/** The source id a mastery rule registers under; `masterySourceOf` reads it back. */
 const sourceFor = (kind, effectId, statementId) => `mastery:${kind}|${effectId}|${statementId || 'rule'}`;
 
 /**
- * Where a modifier came from, read off its `source`: `{ kind, rank }`, the kind and the first rank
- * held that gives its effect; null for any other source.
+ * Where a modifier came from, read off its `source`: `{ kind, level }`, the kind and the lowest
+ * level of a step held that gives its effect; null for any other source.
  */
 export function masterySourceOf(source) {
     const match = /^mastery:([^|]+)\|([^|]+)\|/.exec(typeof source === 'string' ? source : '');
     if (!match) return null;
     const [, kind, effectId] = match;
-    const row = heldRanksOf(trackOf(kind), pointsOf(kind)).find(r => r.effectId === effectId);
-    return { kind, rank: row?.rank ?? rankOf(kind) };
-}
-
-/** The guild's points, by kind: the save's own record, made on first write. */
-function store(create = false) {
-    const progress = GameState.state?.progress;
-    if (!progress) return null;
-    const held = progress.mastery;
-    if (held && typeof held === 'object' && !Array.isArray(held)) return held;
-    if (!create) return null;
-    progress.mastery = {};
-    return progress.mastery;
+    const level = masteryLevelOf(kind);
+    const step = stepsHeldAt(masteryLadder(), level).find(s => s.effectId === effectId);
+    return { kind, level: step?.level ?? level };
 }
 
 /** What a kind is in content: its Token type, or the crop recipe a Field grows it from. */
@@ -64,9 +65,31 @@ function holderOf(kind) {
     return getTokenType(kind) || getRecipe(kind) || null;
 }
 
-/** A kind's track, or null when it has none: then it cannot be studied. */
-export function trackOf(kind) {
-    return masteryTrackOf(holderOf(kind));
+/** The Token types the event table lands: they come and go, and hold no mastery. Kept per table. */
+let eventTypes = { table: null, ids: new Set() };
+
+function isEventType(kind) {
+    const table = eventTable();
+    if (eventTypes.table !== table) {
+        eventTypes = { table, ids: new Set(Object.values(table || {}).map(e => e?.typeId).filter(Boolean)) };
+    }
+    return eventTypes.ids.has(kind);
+}
+
+/**
+ * Whether a kind has mastery: every enemy kind and every gathering node kind (`mastery.isMasteryKindDef`),
+ * and every crop a Field grows, but no event Token.
+ */
+export function isMasteryKind(kind) {
+    if (!kind) return false;
+    const def = getTokenType(kind);
+    if (def) return isMasteryKindDef(def, kind, getTokenType) && !isEventType(kind);
+    return isMasteryCrop(getRecipe(kind));
+}
+
+/** Whether a kind is an enemy's: its Speed is the hero's swing time against it. */
+function isEnemyKind(kind) {
+    return getTokenType(kind)?.enemy?.level != null;
 }
 
 /** The kind's name: its Token's, or its crop's. */
@@ -77,106 +100,110 @@ export function kindName(kind) {
 }
 
 /**
- * The gathering level of a kind: its Token's `skillRequired`, or its crop's `levelRequirement`,
- * at least 1. A Laboratory studies a kind up to its own reach, and only a hero of that Science level.
+ * The gathering level of a kind: its Token's `skillRequired` (an enemy's level), or its crop's
+ * `levelRequirement`, at least 1. A Laboratory studies a kind up to its own reach, and only a hero of
+ * that Science level.
  */
 export function levelOf(kind) {
     const def = getTokenType(kind);
-    const level = def ? Number(def.config?.skillRequired) : Number(getRecipe(kind)?.levelRequirement);
+    const level = def
+        ? Number(def.enemy?.level ?? def.config?.skillRequired)
+        : Number(holderOf(kind)?.levelRequirement);
     return Number.isFinite(level) && level >= 1 ? Math.floor(level) : 1;
 }
 
-/** The node kind a Token on the mat counts as now (`mastery.kindOfToken`). */
+/** The kind a Token on the mat counts as now (`mastery.kindOfToken`). */
 export function kindOf(instance) {
     return instance ? kindOfToken(instance, getTokenType(instance.typeId), getTokenType) : null;
 }
 
-/** The node kind a Token type counts as (`mastery.kindOfType`). */
+/** The kind a Token type counts as (`mastery.kindOfType`). */
 export function kindOfTypeId(typeId) {
     return kindOfType(typeId, getTokenType);
 }
 
-/** The guild's points in a kind. */
-export function pointsOf(kind) {
-    const n = Number(store()?.[kind]);
-    return Number.isFinite(n) && n > 0 ? n : 0;
-}
-
-/** The rank the guild holds in a kind (0 with none, or no track). */
-export function rankOf(kind) {
-    return rankAt(trackOf(kind), pointsOf(kind));
-}
-
-/** Whether the guild holds every rank of a kind's track: then there is nothing left to study. */
+/** Whether the guild has reached level 99 in a kind: then there is nothing left to study. */
 export function isMastered(kind) {
-    return isMasteredAt(trackOf(kind), pointsOf(kind));
+    return masteryLevelOf(kind) >= MAX_MASTERY_LEVEL;
 }
 
 /**
- * Where a kind stands, for a card or the Encyclopedia: `{ kind, name, points, rank, ranks, next,
- * held, mastered }`, `next` the next rank's row (null at full mastery) and `held` the ranks held;
- * null for a kind with no track.
+ * Where a kind stands, for a card or the Encyclopedia: `{ kind, name, xp, level, maxLevel,
+ * intoLevel, levelXp, toNext, progress, next, nextXp, held, mastered }`, `next` the next step of the
+ * ladder (null at its top), `nextXp` the XP that reaches it, `held` the steps held. Null for a kind
+ * with no mastery.
  */
 export function standingOf(kind) {
-    const track = trackOf(kind);
-    if (!track) return null;
-    const points = pointsOf(kind);
+    if (!isMasteryKind(kind)) return null;
+    const curve = masteryCurve();
+    const ladder = masteryLadder();
+    const xp = xpOf(kind);
+    const at = masteryProgressAt(xp, curve);
+    const next = nextStepAbove(ladder, at.level);
     return {
         kind,
         name: kindName(kind),
-        points,
-        rank: rankAt(track, points),
-        ranks: track.ranks.length,
-        next: nextRankOf(track, points),
-        held: heldRanksOf(track, points),
-        mastered: isMasteredAt(track, points),
-        track
+        xp,
+        level: at.level,
+        maxLevel: MAX_MASTERY_LEVEL,
+        intoLevel: at.intoLevel,
+        levelXp: at.levelXp,
+        toNext: at.toNext,
+        progress: at.progress,
+        next,
+        nextXp: next ? xpForMasteryLevel(next.level, curve) : null,
+        held: stepsHeldAt(ladder, at.level),
+        mastered: at.level >= MAX_MASTERY_LEVEL
     };
 }
 
 /**
- * Add `points` to a kind (a study cycle's). A kind with no track takes none. A rank reached puts its
- * rule in force at once and says so (`MASTERY_RANK_UP`).
- * @returns {{ points: number, rank: number, rankedUp: boolean }|null}
+ * Add `xp` to a kind (a study cycle's). A kind with no mastery takes none. Each ladder step reached
+ * puts its rule in force at once and says so (`MASTERY_STEP_REACHED`, one event a step).
+ * @returns {{ xp: number, gained: number, level: number, from: number }|null}
  */
-export function addPoints(kind, points = 1, { heroId = null, instanceId = null } = {}) {
-    const track = trackOf(kind);
-    const n = Number(points);
-    if (!track || !(n > 0)) return null;
-    const held = store(true);
+export function addXp(kind, xp, { heroId = null, instanceId = null } = {}) {
+    const n = Number(xp);
+    if (!isMasteryKind(kind) || !(n > 0)) return null;
+    const held = xpStore(true);
     if (!held) return null;
-    const before = pointsOf(kind);
-    const from = rankAt(track, before);
+    const curve = masteryCurve();
+    const before = xpOf(kind);
+    const from = masteryLevelAt(before, curve);
     held[kind] = before + n;
-    const rank = rankAt(track, held[kind]);
-    if (rank > from) {
-        apply();
-        for (let r = from + 1; r <= rank; r++) {
-            const row = track.ranks[r - 1];
-            EventBus.publish(ENGINE_EVENTS.MASTERY_RANK_UP, {
-                kind, kindName: kindName(kind), rank: r, ranks: track.ranks.length,
-                effectId: row.effectId, scale: row.scale, heroId, instanceId
+    const level = masteryLevelAt(held[kind], curve);
+    if (level > from) {
+        const reached = stepsReachedBetween(masteryLadder(), from, level);
+        if (reached.length) apply();
+        for (const step of reached) {
+            EventBus.publish(ENGINE_EVENTS.MASTERY_STEP_REACHED, {
+                kind, kindName: kindName(kind), level: step.level,
+                effectId: step.effectId, scale: step.scale, heroId, instanceId
             });
         }
     }
-    return { points: held[kind], rank, rankedUp: rank > from };
+    return { xp: held[kind], gained: n, level, from };
+}
+
+/** The modifiers the steps held at `level` put on a kind's Tokens, by effect: `[effectId, scale][]`. */
+function heldEffects(level) {
+    const scales = new Map();
+    for (const step of stepsHeldAt(masteryLadder(), level)) {
+        scales.set(step.effectId, (scales.get(step.effectId) || 0) + normaliseScale(step.scale));
+    }
+    return scales;
 }
 
 /**
- * The modifiers one kind's held ranks put on its Tokens: every `Provides` rule of every held rank's
- * effect, a rank naming an effect again adding its scale (as perks do), as `TileModifiers.rebuildToken`
+ * The modifiers one kind's held steps put on its Tokens: every `Provides` rule of every held step's
+ * effect, a step naming an effect again adding its scale (as perks do), as `TileModifiers.rebuildToken`
  * registers a Token's own rules. A rule the guild cannot carry on a Token (another keyword, a
  * triggered one, no number, a retired axis) is left out; the audit names it (`masteryRule.js`).
  */
-export function modifiersOfKind(kind, points = pointsOf(kind)) {
-    const track = trackOf(kind);
-    if (!track) return [];
-    const scales = new Map();
-    for (const row of heldRanksOf(track, points)) {
-        scales.set(row.effectId, (scales.get(row.effectId) || 0) + normaliseScale(row.scale));
-    }
+export function modifiersOfKind(kind, level = masteryLevelOf(kind)) {
+    if (!isMasteryKind(kind)) return [];
     const out = [];
-    for (const [effectId, scale] of scales) {
+    for (const [effectId, scale] of heldEffects(level)) {
         const entry = getEffect(effectId);
         if (!entry) continue;
         for (const statement of statementsFromStack(entry, { effectId, scale })) {
@@ -196,32 +223,57 @@ export function modifiersOfKind(kind, points = pointsOf(kind)) {
     return out;
 }
 
+/**
+ * An enemy kind's rules split between its Token and the hero who fights it: a percentage Work Time
+ * (Speed) becomes the hero's Attack Speed against the kind; every other rule stays on the Token,
+ * where a kill's XP and loot read it. A flat Work Time has no meaning in a fight and is left out.
+ */
+function splitForEnemy(list) {
+    const onToken = [];
+    const onHero = [];
+    for (const modifier of list) {
+        if (modifier.type !== EFFECT_TYPES.WORK_TIME) onToken.push(modifier);
+        else if (modifier.bucket === 'percentage') onHero.push({ ...modifier, type: EFFECT_TYPES.SWING_TIME });
+    }
+    return { onToken, onHero };
+}
+
 /** What the kind rules were last made of, so the mat is rebuilt only when they change. */
 let appliedKey = '';
 
 /**
- * Make every Token of every kind hold exactly the rules of the ranks the guild holds now, and
+ * Make every Token of every kind hold exactly the rules of the steps the guild holds now, and
  * rebuild the mat when that changed.
  * @returns {number} how many kinds hold a rule
  */
 export function apply() {
     const byKind = new Map();
-    for (const kind of Object.keys(store() || {})) {
+    const against = new Map();
+    for (const kind of Object.keys(xpStore() || {})) {
         const list = modifiersOfKind(kind);
-        if (list.length) byKind.set(kind, list);
+        if (!list.length) continue;
+        if (isEnemyKind(kind)) {
+            const { onToken, onHero } = splitForEnemy(list);
+            if (onToken.length) byKind.set(kind, onToken);
+            if (onHero.length) against.set(kind, onHero);
+        } else {
+            byKind.set(kind, list);
+        }
     }
-    const key = [...byKind].map(([kind, list]) => `${kind}=${list.map(m => `${m.source}:${m.type}:${m.value}:${m.bucket}`).join(',')}`).join('|');
+    const keyOf = (map) => [...map].map(([kind, list]) => `${kind}=${list.map(m => `${m.source}:${m.type}:${m.value}:${m.bucket}`).join(',')}`).join('|');
+    const key = `${keyOf(byKind)}#${keyOf(against)}`;
     setKindModifiers(OWNER, byKind);
+    setAgainstKindModifiers(OWNER, against);
     if (key !== appliedKey) {
         appliedKey = key;
         TileModifiers.rebuildAll();
     }
-    return byKind.size;
+    return byKind.size + against.size;
 }
 
 let unsubscribers = [];
 
-/** Listen for a load, a new game, a travel and a catch-up: the points or the mat may be new. */
+/** Listen for a load, a new game, a travel and a catch-up: the XP or the mat may be new. */
 export function init() {
     teardown();
     unsubscribers.push(EventBus.subscribe(ENGINE_EVENTS.GAME_LOADED, () => apply()));

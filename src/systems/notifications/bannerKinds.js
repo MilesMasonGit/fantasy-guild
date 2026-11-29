@@ -17,9 +17,7 @@
  */
 
 import { t } from '../../i18n/index.js';
-import { toRoman } from '../../utils/Formatters.js';
 
-const romanOf = (n) => toRoman(Math.max(1, Math.floor(Number(n) || 1)));
 
 export const TONE = Object.freeze({ MILESTONE: 'milestone', PROBLEM: 'problem' });
 
@@ -71,15 +69,15 @@ export const BANNER_KINDS = Object.freeze({
         }),
         merge: (a, b) => ({ upgrades: union(a.upgrades, b.upgrades), detail: b.detail })
     },
-    // A rank of Science mastery: `{ kind, rank, buff }`, the kind's name, the rank reached and its
-    // buff's title. Two ranks of one kind at once are one banner, the higher rank.
+    // A step of Science mastery: `{ kind, level, buff }`, the kind's name, the mastery level of the
+    // step reached and its buff's title. Two steps of one kind at once are one banner, the higher.
     mastery: {
         tone: TONE.MILESTONE,
-        text: ({ kind = '', rank = 1, buff = '' }) => ({
+        text: ({ kind = '', level = 1, buff = '' }) => ({
             title: t('bannerTitle.mastery'),
-            line: buff ? t('science.rankUp', { kind, rank: romanOf(rank), buff }) : t('science.rankUpPlain', { kind, rank: romanOf(rank) })
+            line: buff ? t('science.stepReached', { kind, level, buff }) : t('science.stepReachedPlain', { kind, level })
         }),
-        merge: (a, b) => ((b.rank || 0) >= (a.rank || 0) ? b : a)
+        merge: (a, b) => ((b.level || 0) >= (a.level || 0) ? b : a)
     },
     settled: {
         tone: TONE.MILESTONE,
