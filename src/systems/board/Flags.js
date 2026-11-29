@@ -559,8 +559,10 @@ function keepOrRelease(r, heroId, dirty) {
         const siteId = siteIdOf(instance, def);
         if (claim.siteId !== siteId) {
             claim.siteId = siteId;
-            // Its work is done elsewhere now (a Hideout's camp guarded, gone, or back): they set
-            // off at once, so a fight starting this pass beside the old place reads them as leaving.
+            // Its work is done elsewhere now (a Hideout's camp guarded, gone, or back): the save's
+            // note of where they stood is stale, and they set off at once, so a fight starting this
+            // pass beside the old place reads them as leaving.
+            BoardState.forgetWorkClaim(heroId);
             HeroMotion.settle(heroId);
         }
         const kind = kindOf(instance, def);

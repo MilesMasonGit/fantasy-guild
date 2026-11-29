@@ -353,7 +353,6 @@ function destinationOf(heroId, body) {
         if (body.targetId !== claim.instanceId || body.siteId !== siteId) {
             // A new job, or the same one now done elsewhere (a Hideout's thief sent to its camp, or
             // back from a guarded one): they walk there and work only once they arrive.
-            if (body.targetId === claim.instanceId && body.atWork) BoardState.forgetWorkClaim(heroId);
             body.targetId = claim.instanceId;
             body.siteId = siteId;
             body.side = siteId !== claim.instanceId ? freeSideAt(heroId, body, siteId, centre) : sideFor(body, centre);
