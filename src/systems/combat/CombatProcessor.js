@@ -53,8 +53,9 @@ export function processCombat(fight, trait, deltaTime) {
 
         combat.heroTickProcesses[heroId] = (combat.heroTickProcesses[heroId] || 0) + deltaTime;
 
-        // The weapon sets the pace: fast 2 s, normal 3 s, slow 4 s (barehanded: normal).
-        const attackSpeed = CombatFormulas.heroAttackSpeedMs(hero);
+        // The weapon sets the pace: fast 2 s, normal 3 s, slow 4 s (barehanded: normal). The guild's
+        // mastery of the enemy's kind (its Token type) quickens it.
+        const attackSpeed = CombatFormulas.heroAttackSpeedMs(hero, fight.enemyId);
 
         const repeats = CombatFormulas.swingRepeatsInStep(attackSpeed);
         while (combat.heroTickProcesses[heroId] >= attackSpeed) {

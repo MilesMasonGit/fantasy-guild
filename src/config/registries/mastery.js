@@ -1,8 +1,8 @@
-// Science: a Laboratory's block, a node kind's mastery track, and which kind of node a Token is (a leaf module)
+// Science: a Laboratory's block, the shared mastery ladder and its curve, and which kind a Token is (a leaf module)
 //
 // ⚠️ THE CMS IMPORTS THIS FILE ACROSS THE PROJECT BOUNDARY (through `cms/src/utils/constants.js`),
-// for the Laboratory and mastery blocks and the audit. Pure: it imports only the effect library's
-// shape helpers and the Token vocabulary, never a registry that loads `data/`.
+// for the Laboratory block, the Mastery Ladder page and the audit. Pure: it imports only the effect
+// library's shape helpers and the Token vocabulary, never a registry that loads `data/`.
 
 import { normaliseScale } from '../../systems/effects/effectLibrary.js';
 import { fieldOf } from './tokenConstants.js';
@@ -10,11 +10,21 @@ import { fieldOf } from './tokenConstants.js';
 /** The station kind a Laboratory works as: Science's building, which studies a node instead of running recipes. */
 export const LABORATORY_KIND = 'laboratory';
 
-/** The ranks a track has, as the CMS says (content_science.md). The engine reads any number. */
-export const NEW_TRACK_RANKS = 5;
+/** Mastery XP one study cycle gives the kind it studies. */
+export const MASTERY_XP_PER_STUDY = 1;
 
-/** Mastery points one study cycle gives the node kind it studies. */
-export const POINTS_PER_STUDY = 1;
+/** Every kind's mastery runs from level 1 to this. */
+export const MAX_MASTERY_LEVEL = 99;
+
+/** The file the CMS writes the ladder and its curve to, in `data/`. */
+export const MASTERY_LADDER_FILE = 'masteryLadder.json';
+
+/**
+ * ⭐ The mastery XP curve until the balancer's pack: level 2 takes `firstLevelXp`, and each level
+ * after it `stepPct` % more than the one before, as the pace curve climbs a skill. At one XP a
+ * study: level 25 in about 450 studies, 50 in about 2,000, 75 in about 7,200, 99 in about 23,500.
+ */
+export const DEFAULT_MASTERY_CURVE = Object.freeze({ firstLevelXp: 10, stepPct: 5 });
 
 const isPlainObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const text = (v) => (typeof v === 'string' && v.trim() ? v.trim() : '');
@@ -39,80 +49,144 @@ export function laboratoryOf(def) {
     return terms.value;
 }
 
-const trackMemo = new WeakMap();
-const NONE = Symbol('none');
+// --- The curve --------------------------------------------------------------------------------
 
 /**
- * A node kind's **mastery track**, from the `mastery` block on the node's Token type (a vein, a tree,
- * a bush, a Fishing Spot) or on a crop's recipe (a Field's crop is its kind):
- *
- * ```jsonc
- * "mastery": { "ranks": [ { "points": 20, "effectId": "effect_quick_felling", "scale": 1 }, ... ] }
- * ```
- *
- * Each rank is reached at its `points` (the kind's total, guild-wide) and gives its library effect,
- * at its scale (1 to 5), to every Token of the kind; a reached rank keeps its effect. Ranks are read
- * in points order and numbered from 1. A row with no effect or no points above 0 is a blank row,
- * dropped (the audit names a bad one).
- *
- * @returns {{ ranks: ReadonlyArray<{ rank: number, points: number, effectId: string, scale: number }> }|null}
+ * A curve as the game reads it, `{ firstLevelXp, stepPct }`: `firstLevelXp` above 0 and `stepPct`
+ * from 0, each falling back to {@link DEFAULT_MASTERY_CURVE}'s when unwritten or unusable.
  */
-export function masteryTrackOf(holder) {
-    const block = isPlainObject(holder?.mastery) ? holder.mastery : null;
-    if (!block) return null;
-    let track = trackMemo.get(block);
-    if (!track || track.src !== block.ranks) {
-        const rows = [];
-        for (const raw of Array.isArray(block.ranks) ? block.ranks : []) {
-            const points = Math.floor(Number(raw?.points));
-            const effectId = text(raw?.effectId);
-            if (!effectId || !(points >= 1)) continue;
-            rows.push({ points, effectId, scale: normaliseScale(raw.scale ?? 1) });
+export function masteryCurveOf(raw) {
+    const first = Number(raw?.firstLevelXp);
+    const step = Number(raw?.stepPct);
+    return Object.freeze({
+        firstLevelXp: Number.isFinite(first) && first > 0 ? first : DEFAULT_MASTERY_CURVE.firstLevelXp,
+        stepPct: Number.isFinite(step) && step >= 0 ? step : DEFAULT_MASTERY_CURVE.stepPct
+    });
+}
+
+const tables = new Map();
+
+/** `table[L]`: the total XP that reaches level L, for L = 1..99 (`table[100]` repeats 99's). Kept per curve. */
+function tableOf(curve) {
+    const { firstLevelXp, stepPct } = masteryCurveOf(curve);
+    const key = `${firstLevelXp}|${stepPct}`;
+    let table = tables.get(key);
+    if (!table) {
+        table = [0, 0];
+        for (let level = 1; level < MAX_MASTERY_LEVEL; level++) {
+            const toNext = Math.max(1, Math.round(firstLevelXp * (1 + stepPct / 100) ** (level - 1)));
+            table[level + 1] = table[level] + toNext;
         }
-        rows.sort((a, b) => a.points - b.points);
-        const value = rows.length
-            ? Object.freeze({ ranks: Object.freeze(rows.map((r, i) => Object.freeze({ rank: i + 1, ...r }))) })
-            : NONE;
-        track = { src: block.ranks, value };
-        trackMemo.set(block, track);
+        table[MAX_MASTERY_LEVEL + 1] = table[MAX_MASTERY_LEVEL];
+        tables.set(key, table);
     }
-    return track.value === NONE ? null : track.value;
+    return table;
 }
 
-/** The rank a kind holds at `points` on its track: how many ranks it has reached (0 with none). */
-export function rankAt(track, points) {
-    const p = Number(points) || 0;
-    let rank = 0;
-    for (const row of track?.ranks || []) {
-        if (row.points > p) break;
-        rank = row.rank;
+/** The total mastery XP that reaches `level` (1 to 99) on `curve`. */
+export function xpForMasteryLevel(level, curve) {
+    const l = Math.max(1, Math.min(MAX_MASTERY_LEVEL, Math.floor(Number(level)) || 1));
+    return tableOf(curve)[l];
+}
+
+/** The mastery level `xp` reaches on `curve`: 1 with none, at most 99. */
+export function masteryLevelAt(xp, curve) {
+    const p = Number(xp) || 0;
+    if (p <= 0) return 1;
+    const table = tableOf(curve);
+    let lo = 1;
+    let hi = MAX_MASTERY_LEVEL;
+    while (lo < hi) {
+        const mid = Math.ceil((lo + hi) / 2);
+        if (table[mid] <= p) lo = mid;
+        else hi = mid - 1;
     }
-    return rank;
+    return lo;
 }
 
-/** The next rank above `points`, or null when the track is fully mastered (or there is none). */
-export function nextRankOf(track, points) {
-    const p = Number(points) || 0;
-    return (track?.ranks || []).find(row => row.points > p) || null;
+/**
+ * Where `xp` stands on `curve`: `{ level, intoLevel, levelXp, toNext, progress }`, `levelXp` the XP
+ * from this level to the next, `progress` 0 to 1 (1 at 99, where `toNext` is 0).
+ */
+export function masteryProgressAt(xp, curve) {
+    const p = Math.max(0, Number(xp) || 0);
+    const level = masteryLevelAt(p, curve);
+    if (level >= MAX_MASTERY_LEVEL) return { level, intoLevel: 0, levelXp: 0, toNext: 0, progress: 1 };
+    const table = tableOf(curve);
+    const levelXp = table[level + 1] - table[level];
+    const intoLevel = p - table[level];
+    return { level, intoLevel, levelXp, toNext: Math.max(0, levelXp - intoLevel), progress: Math.max(0, Math.min(1, intoLevel / levelXp)) };
 }
 
-/** The ranks held at `points`, in order. */
-export function heldRanksOf(track, points) {
-    const p = Number(points) || 0;
-    return (track?.ranks || []).filter(row => row.points <= p);
+// --- The ladder ---------------------------------------------------------------------------------
+
+const NO_STEPS = Object.freeze([]);
+const ladderMemo = new WeakMap();
+
+/** Whether `level` is a whole level a kind can reach, 1 to 99. */
+export function isMasteryLevel(level) {
+    const n = Number(level);
+    return Number.isInteger(n) && n >= 1 && n <= MAX_MASTERY_LEVEL;
 }
 
-/** Whether a kind at `points` holds every rank of its track. */
-export function isMasteredAt(track, points) {
-    return !!track && rankAt(track, points) >= track.ranks.length;
+/**
+ * The **mastery ladder**, one for every kind, from the ladder file
+ * (`{ curve, ladder: [{ level, effectId, scale }] }`): each step is reached at its mastery level and
+ * gives its library effect, at its scale (1 to 5), to every Token of a kind at that level or above.
+ * Steps are read in level order; two steps may share a level. A row with no effect or a level
+ * outside 1 to 99 is a blank row, dropped (the audit names a bad one).
+ *
+ * @returns {ReadonlyArray<{ level: number, effectId: string, scale: number }>}
+ */
+export function masteryLadderOf(raw) {
+    const rows = Array.isArray(raw?.ladder) ? raw.ladder : null;
+    if (!rows) return NO_STEPS;
+    let steps = ladderMemo.get(rows);
+    if (!steps) {
+        const out = [];
+        for (const row of rows) {
+            const effectId = text(row?.effectId);
+            const level = Number(row?.level);
+            if (!effectId || !isMasteryLevel(level)) continue;
+            out.push(Object.freeze({ level, effectId, scale: normaliseScale(row.scale ?? 1) }));
+        }
+        out.sort((a, b) => a.level - b.level);
+        steps = out.length ? Object.freeze(out) : NO_STEPS;
+        ladderMemo.set(rows, steps);
+    }
+    return steps;
 }
+
+/** The ladder file as the game reads it: `{ curve, ladder }` (none authored: the placeholder curve and no step). */
+export function normaliseMasteryLadder(raw) {
+    return Object.freeze({ curve: masteryCurveOf(raw?.curve), ladder: masteryLadderOf(raw) });
+}
+
+/** The steps a kind at `level` holds, in level order. */
+export function stepsHeldAt(ladder, level) {
+    const l = Number(level) || 0;
+    return (ladder || NO_STEPS).filter(step => step.level <= l);
+}
+
+/** The steps above `from` up to `to`, in level order: what a climb from one to the other reaches. */
+export function stepsReachedBetween(ladder, from, to) {
+    return (ladder || NO_STEPS).filter(step => step.level > from && step.level <= to);
+}
+
+/** The first step above `level`, or null at the ladder's top. Two steps at that level: the first. */
+export function nextStepAbove(ladder, level) {
+    const l = Number(level) || 0;
+    return (ladder || NO_STEPS).find(step => step.level > l) || null;
+}
+
+// --- Kinds ----------------------------------------------------------------------------------------
 
 /** How many `grows` steps a kind is followed through, against a chain that loops. */
 const MAX_GROW_STEPS = 8;
 
 /**
- * The node kind a Token type counts as: itself, or, for a stage that grows into something (a Stump,
- * a Sprout, a Sapling), the type at the end of its `grows` chain, so an Oak Stump is Oak mastery.
+ * The kind a Token type counts as: itself, or, for a stage that grows into something (a Stump, a
+ * Sprout, a Sapling), the type at the end of its `grows` chain, so an Oak Stump is Oak mastery.
  * `lookup(typeId)` is the Token registry's. An unknown type is its own kind.
  */
 export function kindOfType(typeId, lookup) {
@@ -130,8 +204,8 @@ export function kindOfType(typeId, lookup) {
 }
 
 /**
- * The node kind a Token on the mat counts as now: a Field's is the crop in its ground (its recipe id;
- * a wild Field never touched holds the crop it starts with), none while it is empty; any other
+ * The kind a Token on the mat counts as now: a Field's is the crop in its ground (its recipe id; a
+ * wild Field never touched holds the crop it starts with), none while it is empty; any other
  * Token's is its type's ({@link kindOfType}).
  */
 export function kindOfToken(instance, def, lookup) {
@@ -142,4 +216,23 @@ export function kindOfToken(instance, def, lookup) {
         return state === undefined ? (fieldOf(def).startsWith || null) : null;
     }
     return kindOfType(instance.typeId, lookup);
+}
+
+/**
+ * Whether Token type `def` (id `id`) is a kind with mastery: every enemy, and every gathering node
+ * with work of its own (a vein, a tree, a bush, a Fishing Spot) that is its own kind (a Stump counts
+ * as its tree). Buildings, stations, camps, spawners and markets have none, nor does a Field (its
+ * kind is its crop, {@link isMasteryCrop}). An event Token has none either: the caller, which knows
+ * the event table, rules it out.
+ */
+export function isMasteryKindDef(def, id, lookup) {
+    if (!def || !id) return false;
+    if (def.enemy?.level != null) return true;
+    if (def.tokenType !== 'resource' || !text(def.config?.skill) || fieldOf(def)) return false;
+    return kindOfType(id, lookup) === id;
+}
+
+/** Whether a recipe is a crop a Field grows, and so a kind with mastery. */
+export function isMasteryCrop(recipe) {
+    return isPlainObject(recipe?.crop);
 }

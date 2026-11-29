@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fantasy-guild.local/cms/schemas/masteryLadder.schema.json",
+  "title": "Mastery Ladder",
+  "description": "data/masteryLadder.json, and the workspace's masteryLadder: the one ladder every kind of gathering node and enemy climbs in Science mastery, and the XP curve its levels sit on. Loaded by src/config/registries/masteryLadderRegistry.js (shape: src/config/registries/mastery.js normaliseMasteryLadder; applied by src/systems/progression/Mastery.js); authored on the CMS's Mastery Ladder page (cms/src/components/mastery/, cms/src/engine/masteryLadder.js). Keys not listed here are reported as warnings.",
+  "type": "object",
+  "properties": {
+    "curve": {
+      "type": "object",
+      "description": "The mastery XP curve: level 2 takes firstLevelXp, and each level after it stepPct % more than the one before. A missing or unusable number reads as the placeholder's (10 XP, 5 %).",
+      "properties": {
+        "firstLevelXp": { "type": "number", "exclusiveMinimum": 0, "description": "The mastery XP from level 1 to level 2." },
+        "stepPct": { "type": "number", "minimum": 0, "description": "How much more each level takes than the one before, in percent." }
+      }
+    },
+    "ladder": {
+      "type": "array",
+      "description": "The steps, each reached at its mastery level and giving its library effect, at its scale, to every Token of a kind at that level or above. Two steps may share a level. Only standing Provides rules reach the kind's Tokens; on an enemy kind a percentage Work Time (Speed) is the hero's swing time against it.",
+      "items": {
+        "type": "object",
+        "required": ["level", "effectId"],
+        "properties": {
+          "level": { "type": "integer", "minimum": 1, "maximum": 99, "description": "The mastery level that reaches this step." },
+          "effectId": { "type": "string", "description": "The library effect it gives (data/effects.json)." },
+          "scale": { "type": "integer", "minimum": 1, "maximum": 5, "description": "How strong this step's version of the effect is, 1-5." }
+        }
+      }
+    }
+  }
+}

@@ -688,8 +688,8 @@ function RecipeCard({ recipe, tokens, stations = [], skillName, availableContext
         />
       )}
 
-      {/* A crop's Science mastery track: a Field's kind is the crop in its ground. */}
-      {!building && (recipe.crop || recipe.mastery) && (
+      {/* An old crop mastery track, retired: shown only to be removed. */}
+      {!building && recipe.mastery && (
         <CropMasteryRow recipe={recipe} onChange={onChange} />
       )}
 

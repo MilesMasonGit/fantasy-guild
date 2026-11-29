@@ -6,7 +6,7 @@ import { effectTitle } from '../../../systems/effects/effectLibrary.js';
 import { CATCH_UP } from '../../../config/loopConstants.js';
 import * as BoardState from '../../../systems/board/BoardState.js';
 import * as EventTokens from '../../../systems/board/EventTokens.js';
-import { countdownText, elapsedText, lengthText, toRoman } from '../../../utils/Formatters.js';
+import { countdownText, elapsedText, lengthText } from '../../../utils/Formatters.js';
 import { t } from '../../../i18n/index.js';
 
 const MINUTE = 60 * 1000;
@@ -20,12 +20,12 @@ function fallbackName(id) {
 const itemName = (id) => getItem(id)?.name || fallbackName(id);
 const tokenName = (id) => getTokenType(id)?.name || fallbackName(id);
 
-/** A mastery rank's row: the kind's picture is its Token's, or for a crop its first output's. */
-function masteryRow({ kind, kindName, rank, effectId, scale }) {
+/** A mastery step's row: the kind's picture is its Token's, or for a crop its first output's. */
+function masteryRow({ kind, kindName, level, effectId, scale }) {
     return {
         kind,
         spriteId: getTokenType(kind) ? kind : (getRecipe(kind)?.outputs?.[0]?.itemId || kind),
-        name: t('science.rankUpPlain', { kind: kindName || kind, rank: toRoman(Math.max(1, Math.floor(rank) || 1)) }),
+        name: t('science.stepReachedPlain', { kind: kindName || kind, level: Math.max(1, Math.floor(level) || 1) }),
         buff: effectId ? effectTitle(effectName(effectId), scale ?? 1) : null
     };
 }
@@ -195,7 +195,7 @@ export function summaryView(result, live = LIVE_EVENTS) {
         /** Items found for the first time, in the order found, with how many came in. */
         finds: (news.finds || []).map(f => ({ itemId: f.itemId, name: itemName(f.itemId), count: f.count })),
         levelUps: [...levelUps.values()],
-        /** Science mastery ranks reached, one row a kind at its highest: `{ kind, spriteId, name, buff }`. */
+        /** Science mastery steps reached, one row a kind at its highest: `{ kind, spriteId, name, buff }`. */
         mastery: (news.mastery || []).map(masteryRow),
         depleted: rows(summary.depleted?.byType, tokenName, 'typeId'),
         /** The fights: each enemy beaten, with how many times. */

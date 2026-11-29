@@ -32,6 +32,11 @@ export const DatabaseManager = {
     // (`eventRegistry.js`).
     eventFilesSingle: import.meta.glob('/data/events.json', { eager: true }),
 
+    // The shared mastery ladder and its XP curve. Absent until the CMS first syncs one: every kind
+    // still climbs its levels on the placeholder curve, and no step gives anything
+    // (`masteryLadderRegistry.js`).
+    masteryLadderFilesSingle: import.meta.glob('/data/masteryLadder.json', { eager: true }),
+
     // The CMS's renamed ids, old to new (`renameTable.js`). Absent until a Sync first records a
     // rename: nothing is renamed, and a save loads with the ids it holds.
     renameFilesSingle: import.meta.glob('/data/renames.json', { eager: true }),

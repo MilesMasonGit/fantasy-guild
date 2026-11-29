@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach, vi } from 'vitest';
 import { SettingsManager } from '../systems/core/SettingsManager.js';
 import { EngineBootstrap } from '../systems/core/EngineBootstrap.js';
 import { GameLoop } from '../systems/core/GameLoop.js';
@@ -17,6 +17,7 @@ import { KEYWORD } from '../systems/effects/statements.js';
 import { registerTokenTypes } from '../config/registries/tokenRegistry.js';
 import { registerEffects } from '../config/registries/effectRegistry.js';
 import { LABORATORY_KIND } from '../config/registries/mastery.js';
+import { registerMasteryLadder, resetMasteryLadder } from '../config/registries/masteryLadderRegistry.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import * as Banners from '../systems/notifications/banners.js';
 import { wireNotifications, unwireNotifications } from '../systems/notifications/routing.js';
@@ -35,10 +36,10 @@ vi.mock('../systems/core/NotificationSystem.js', () => ({
 }));
 
 /**
- * What the player sees of Science (brief 810 K6): the Laboratory's card picks a node in reach with
- * the gear and a list, says the node and its kind's mastery; a node's card shows its kind's rank and
- * the next buff; a rank reached is a banner; a mastered buff names its source on the badges; the
- * Encyclopedia says the kind's rank and next buff.
+ * What the player sees of Science: the Laboratory's card picks a node in reach with the gear and a
+ * list, says the node and its kind's mastery; a node's card shows its kind's level and the next
+ * step's buff; a step reached is a banner; a mastered buff names its source on the badges; the
+ * Encyclopedia says the kind's level and next buff.
  */
 
 const FX = 'fixture_scu_yield';
@@ -48,7 +49,8 @@ const VEIN = 'fixture_scu_vein';
 const DEEP = 'fixture_scu_deep';
 const STUMP = 'fixture_scu_stump';
 
-const track = (...ranks) => ({ ranks: ranks.map(([points, effectId]) => ({ points, effectId, scale: 1 })) });
+/** The shared ladder on a curve of one XP a level: Keen Eye at 3, Quick Hands at 6. */
+const LADDER = { curve: { firstLevelXp: 1, stepPct: 0 }, ladder: [{ level: 3, effectId: FX, scale: 1 }, { level: 6, effectId: FX2, scale: 1 }] };
 const vein = (id, name, level, extra = {}) => ({
     id, name, tokenType: 'resource', rarity: 'common', theme: 'fixture', sprite: 't_ore_vein_copper', requiresHero: true,
     uses: 5, endChance: 0.000001, respawn: { mode: 'refill', afterMs: 30000 },
@@ -72,14 +74,16 @@ beforeAll(() => {
             laboratory: { maxLevel: 20 },
             statements: [{ id: 'stm_scu_works', keyword: KEYWORD.STATION, payload: { skill: 'science', stationKind: LABORATORY_KIND } }]
         },
-        [VEIN]: vein(VEIN, 'Fixture Glow Vein', 5, { mastery: track([2, FX], [5, FX2]) }),
-        [DEEP]: vein(DEEP, 'Fixture Deep Vein', 30, { mastery: track([2, FX]) }),
+        [VEIN]: vein(VEIN, 'Fixture Glow Vein', 5),
+        [DEEP]: vein(DEEP, 'Fixture Deep Vein', 30),
         [STUMP]: {
             id: STUMP, name: 'Fixture Glow Stump', tokenType: 'resource', rarity: 'common', theme: 'fixture', uses: null,
             sprite: 't_stump_oak', requiresHero: false, config: null, grows: { into: VEIN, afterMs: 10000 }
         }
     });
+    registerMasteryLadder(LADDER);
 });
+afterAll(() => resetMasteryLadder());
 
 beforeEach(() => {
     resetMatTuning();
@@ -114,7 +118,7 @@ describe('the Laboratory on the mat: the gear picks its node', () => {
     it('a kind fully mastered says so, naming it', () => {
         const { lab, node } = scene();
         Laboratories.setTarget(lab, node.id);
-        GameState.state.progress.mastery[VEIN] = 5;
+        GameState.state.progress.mastery[VEIN] = 98;
         expect(problemText({ kind: ALERT.NODE_MASTERED }, lab.id)).toBe('Fixture Glow Vein is fully mastered: choose another node');
     });
 });
@@ -136,9 +140,9 @@ describe('the Laboratory\'s card', () => {
         const model = tokenCardModel(LAB, lab.id);
         expect(model.blocks.find(b => b.id === CARD_BLOCK.WORK)).toMatchObject({ skillId: 'science', level: 5, xp: 3 });
         const study = model.blocks.find(b => b.id === CARD_BLOCK.STUDY);
-        expect(study.node).toMatchObject({ id: node.id, name: 'Fixture Glow Vein', level: 5, rank: 0, ranks: 2 });
+        expect(study.node).toMatchObject({ id: node.id, name: 'Fixture Glow Vein', level: 5, masteryLevel: 2 });
         expect(study.change).toEqual({ label: 'Change node', chosen: true });
-        expect(study.mastery).toMatchObject({ rank: 0, points: 1, pips: [false, false], next: { rank: 1, roman: 'I', points: 2, buff: 'Keen Eye', toGo: 1 } });
+        expect(study.mastery).toMatchObject({ level: 2, maxLevel: 99, xp: 1, intoLevel: 0, levelXp: 1, mastered: false, next: { level: 3, buff: 'Keen Eye', toGo: 1 } });
     });
 
     it('a node moved out of reach reads as lost', () => {
@@ -150,24 +154,35 @@ describe('the Laboratory\'s card', () => {
 });
 
 describe('a node\'s card and the badges', () => {
-    it('a node of a kind with a track shows its mastery; a rank held names Science as the buff\'s source', () => {
+    it('a node shows its kind\'s mastery; a step held names Science as the buff\'s source', () => {
         const { node } = scene();
         GameState.state.progress.mastery[VEIN] = 2;
         Mastery.apply();
         const block = tokenCardModel(VEIN, node.id).blocks.find(b => b.id === CARD_BLOCK.MASTERY);
-        expect(block).toMatchObject({ kind: VEIN, rank: 1, roman: 'I', pips: [true, false], next: { roman: 'II', buff: 'Quick Hands', toGo: 3 } });
+        expect(block).toMatchObject({ kind: VEIN, level: 3, next: { level: 6, buff: 'Quick Hands', toGo: 3 } });
         expect(block.held.map(h => h.buff)).toEqual(['Keen Eye']);
         const yieldBadge = effectBreakdown(node.id).effects.find(e => e.type === EFFECT_TYPES.YIELD);
-        expect(yieldBadge.sources).toEqual([expect.objectContaining({ kind: SOURCE_KIND.MASTERY, name: 'Fixture Glow Vein mastery I', amount: 25 })]);
-        // Each buff is named by the rank that gave it.
+        expect(yieldBadge.sources).toEqual([expect.objectContaining({ kind: SOURCE_KIND.MASTERY, name: 'Fixture Glow Vein mastery 3', amount: 25 })]);
+        // Each buff is named by the level of the step that gave it.
         GameState.state.progress.mastery[VEIN] = 5;
         Mastery.apply();
         const badges = effectBreakdown(node.id).effects;
-        expect(badges.find(e => e.type === EFFECT_TYPES.YIELD).sources[0].name).toBe('Fixture Glow Vein mastery I');
-        expect(badges.find(e => e.type === EFFECT_TYPES.WORK_TIME).sources[0].name).toBe('Fixture Glow Vein mastery II');
+        expect(badges.find(e => e.type === EFFECT_TYPES.YIELD).sources[0].name).toBe('Fixture Glow Vein mastery 3');
+        expect(badges.find(e => e.type === EFFECT_TYPES.WORK_TIME).sources[0].name).toBe('Fixture Glow Vein mastery 6');
     });
 
-    it('a Stump shows its tree\'s mastery; a Token of no tracked kind shows none', () => {
+    it('with no step on the ladder a node\'s card shows no mastery: nothing could be gained of it yet', () => {
+        const { node } = scene();
+        registerMasteryLadder({ curve: LADDER.curve, ladder: [] });
+        try {
+            expect(tokenCardModel(VEIN, node.id).blocks.find(b => b.id === CARD_BLOCK.MASTERY)).toBeUndefined();
+        } finally {
+            registerMasteryLadder(LADDER);
+        }
+        expect(tokenCardModel(VEIN, node.id).blocks.find(b => b.id === CARD_BLOCK.MASTERY)).toMatchObject({ kind: VEIN, level: 1 });
+    });
+
+    it('a Stump shows its tree\'s mastery; a Token of no kind with mastery shows none', () => {
         const { lab } = scene();
         const stump = fixtures.placeAt(STUMP, 960, 340);
         expect(tokenCardModel(STUMP, stump.id).blocks.find(b => b.id === CARD_BLOCK.MASTERY)).toMatchObject({ kind: VEIN });
@@ -175,34 +190,34 @@ describe('a node\'s card and the badges', () => {
     });
 });
 
-describe('a rank reached is a banner; the Encyclopedia says the rank', () => {
+describe('a step reached is a banner; the Encyclopedia says the level', () => {
     beforeEach(() => { Banners.reset(); wireNotifications(); });
     afterEach(() => { unwireNotifications(); Banners.reset(); });
 
-    it('a rank up is one gold banner naming the kind, the rank and its buff', () => {
-        Mastery.addPoints(VEIN, 2);
+    it('a step reached is one gold banner naming the kind, the step\'s level and its buff', () => {
+        Mastery.addXp(VEIN, 2);
         const all = Banners.getAll();
         expect(all.map(b => [b.kind, b.tone])).toEqual([['mastery', 'milestone']]);
         expect(all[0].title).toBe('Mastery!');
-        expect(all[0].line).toBe('Fixture Glow Vein mastery I: Keen Eye on every Fixture Glow Vein');
+        expect(all[0].line).toBe('Fixture Glow Vein mastery 3: Keen Eye on every Fixture Glow Vein');
     });
 
-    it('the Encyclopedia: a Token entry\'s kind, rank and next buff; full mastery; none for a kind with no track', () => {
-        expect(masteryLinesOf({ kind: KIND.TOKEN, id: VEIN })).toEqual(['Fixture Glow Vein mastery: rank 0 of 2', 'Next, rank I: Keen Eye in 2 studies']);
-        expect(masteryLinesOf({ kind: KIND.TOKEN, id: STUMP })[0]).toBe('Fixture Glow Vein mastery: rank 0 of 2');
-        GameState.state.progress.mastery[VEIN] = 9;
-        expect(masteryLinesOf({ kind: KIND.TOKEN, id: VEIN })).toEqual(['Fixture Glow Vein mastery: rank 2 of 2', 'Fully mastered']);
+    it('the Encyclopedia: a Token entry\'s kind, level and next buff; full mastery; none for a kind with no mastery', () => {
+        expect(masteryLinesOf({ kind: KIND.TOKEN, id: VEIN })).toEqual(['Fixture Glow Vein mastery: level 1 of 99', 'Next, level 3: Keen Eye in 2 XP']);
+        expect(masteryLinesOf({ kind: KIND.TOKEN, id: STUMP })[0]).toBe('Fixture Glow Vein mastery: level 1 of 99');
+        GameState.state.progress.mastery[VEIN] = 98;
+        expect(masteryLinesOf({ kind: KIND.TOKEN, id: VEIN })).toEqual(['Fixture Glow Vein mastery: level 99 of 99', 'Fully mastered']);
         expect(masteryLinesOf({ kind: KIND.TOKEN, id: LAB })).toEqual([]);
         expect(masteryLinesOf({ kind: KIND.ITEM, id: 'item_x' })).toEqual([]);
     });
 });
 
-describe('a rank reached while away', () => {
+describe('a step reached while away', () => {
     it('is heard by the engine as it is reached (the banner waits for the loud bus)', () => {
         const heard = [];
-        const off = EventBus.subscribe(ENGINE_EVENTS.MASTERY_RANK_UP, (p) => heard.push(p.rank));
-        Mastery.addPoints(VEIN, 5);
+        const off = EventBus.subscribe(ENGINE_EVENTS.MASTERY_STEP_REACHED, (p) => heard.push(p.level));
+        Mastery.addXp(VEIN, 5);
         off();
-        expect(heard).toEqual([1, 2]);
+        expect(heard).toEqual([3, 6]);
     });
 });

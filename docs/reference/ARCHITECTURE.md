@@ -541,9 +541,11 @@ src/config/DatabaseManager.js ──▶ src/config/registries/*.js ──▶ sys
 - **`data/`** holds `tokens.json`, `items.json`, `tokenRecipes.json`, `effects.json`,
   `starterCamp.json`, `skillPerks.json`, `hallStars.json`, `world.json`, `maps.json` and
   `palettes/` (`ls data`), `events.json` once the CMS first syncs an events table, and
-  `renames.json` once it first syncs a rename (old id to new id; a loaded save follows it). Never
-  hand-edit it (`CLAUDE.md`).
-- **`DatabaseManager`** (`src/config/DatabaseManager.js`) globs ten of them eagerly at
+  `renames.json` once it first syncs a rename (old id to new id; a loaded save follows it), and
+  `masteryLadder.json` once it first syncs Science's Mastery Ladder (the one ladder and XP curve
+  every node and enemy kind climbs, `registries/masteryLadderRegistry.js`). Never hand-edit it
+  (`CLAUDE.md`).
+- **`DatabaseManager`** (`src/config/DatabaseManager.js`) globs eleven of them eagerly at
   build time (an absent one is an empty glob: no events, no perks, the built-in camp…); there is
   no runtime fetch. **`data/maps.json` (`{}`) and `data/palettes/` are read
   by no game code** (`src/tests/MapBurstRetired.test.js:39` guards maps).

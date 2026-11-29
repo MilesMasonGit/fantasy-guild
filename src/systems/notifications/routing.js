@@ -143,8 +143,8 @@ export const ROUTES = [
         }
     },
     {
-        // A rank of Science mastery: every Token of the kind has its buff from now on.
-        event: ENGINE_EVENTS.MASTERY_RANK_UP, to: 'banner:mastery',
+        // A step of Science mastery: every Token of the kind has its buff from now on.
+        event: ENGINE_EVENTS.MASTERY_STEP_REACHED, to: 'banner:mastery',
         handle: (payload) => pushMastery(payload)
     },
     {
@@ -372,7 +372,7 @@ export const MAX_FIND_STUBS = 6;
 
 /**
  * Hand the news of a catch-up that showed no summary (`summary.news`) to the banners and stubs,
- * merged as live play merges them: one banner each for its recipes, its knock-outs, its mastery ranks and the Bank
+ * merged as live play merges them: one banner each for its recipes, its knock-outs, its mastery steps and the Bank
  * refusing items, and a gold "New!" stub for each first find (at most {@link MAX_FIND_STUBS}).
  * Milestones go first, so the problems drop in on top; a refusal already fixed is not raised.
  */
@@ -406,12 +406,12 @@ export function deliverCatchUpNews(news) {
     markFinds(news.finds);
 }
 
-/** The Mastery banner for a rank reached: `{ kind, kindName, rank, effectId, scale }`. */
-function pushMastery({ kind, kindName, rank, effectId, scale } = {}) {
+/** The Mastery banner for a ladder step reached: `{ kind, kindName, level, effectId, scale }`. */
+function pushMastery({ kind, kindName, level, effectId, scale } = {}) {
     Banners.push({
         kind: 'mastery',
         groupKey: `mastery:${kind}`,
-        parts: { kind: kindName || kind || '', rank, buff: effectId ? effectTitle(effectName(effectId), scale ?? 1) : '' },
+        parts: { kind: kindName || kind || '', level, buff: effectId ? effectTitle(effectName(effectId), scale ?? 1) : '' },
         sprite: kind && getTokenType(kind) ? { kind: 'token', id: kind } : null
     });
 }

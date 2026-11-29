@@ -1,4 +1,4 @@
-// a Laboratory's card and a node's mastery: the node it studies, the kind's ranks, the nodes in reach to pick
+// a Laboratory's card and a node's mastery: the node it studies, the kind's level, the nodes in reach to pick
 
 import { getTokenType, tokenName } from '../../../config/registries/tokenRegistry.js';
 import { getSkill } from '../../../config/registries/skillRegistry.js';
@@ -7,7 +7,7 @@ import * as Laboratories from '../../../systems/board/Laboratories.js';
 import * as Mastery from '../../../systems/progression/Mastery.js';
 import * as SkillSystem from '../../../systems/hero/SkillSystem.js';
 import { GameState } from '../../../state/GameState.js';
-import { toRoman } from '../../../utils/Formatters.js';
+import { masteryLadder } from '../../../config/registries/masteryLadderRegistry.js';
 import { perkTitle, perkLines } from '../dock/heroPerks.js';
 
 /**
@@ -31,40 +31,43 @@ export function liveStudySources() {
         maxLevelOf: Laboratories.maxLevelOf,
         kindOf: Mastery.kindOf,
         standingOf: Mastery.standingOf,
-        rankTitle: perkTitle,
-        rankLines: perkLines
+        ladderHasSteps: () => masteryLadder().length > 0,
+        stepTitle: perkTitle,
+        stepLines: perkLines
     };
 }
 
-/** One rank of a track, for the card: its number, points, buff title and what its rules do. */
-function rankView(row, src) {
-    return { rank: row.rank, roman: toRoman(row.rank), points: row.points, buff: src.rankTitle(row), lines: src.rankLines(row) };
+/** One step of the ladder, for the card: its mastery level, buff title and what its rules do. */
+function stepView(step, src) {
+    return { level: step.level, buff: src.stepTitle(step), lines: src.stepLines(step) };
 }
 
 /**
- * A kind's mastery as the cards show it: `{ kind, name, rank, roman, ranks, points, next, held,
- * mastered, pips }`, `next` the next rank (`{ rank, roman, points, buff, lines, toGo }`, null at full
- * mastery), `held` the ranks held, `pips` one per rank, true where held. Null for a kind with no track.
+ * A kind's mastery as the cards show it: `{ kind, name, level, maxLevel, xp, toNext, levelXp,
+ * intoLevel, next, held, mastered }`, `toNext` the XP to the next level, `next` the next step of the
+ * ladder (`{ level, buff, lines, toGo }`, `toGo` the XP to it; null at the ladder's top), `held` the
+ * steps held. Null for a kind with no mastery.
  */
 export function masteryViewOf(kind, src = liveStudySources()) {
     const standing = kind ? src.standingOf(kind) : null;
     if (!standing) return null;
-    const next = standing.next ? { ...rankView(standing.next, src), toGo: standing.next.points - standing.points } : null;
+    const next = standing.next ? { ...stepView(standing.next, src), toGo: Math.max(0, standing.nextXp - standing.xp) } : null;
     return {
         kind,
         name: standing.name,
-        rank: standing.rank,
-        roman: standing.rank ? toRoman(standing.rank) : '',
-        ranks: standing.ranks,
-        points: standing.points,
+        level: standing.level,
+        maxLevel: standing.maxLevel,
+        xp: standing.xp,
+        toNext: standing.toNext,
+        levelXp: standing.levelXp,
+        intoLevel: standing.intoLevel,
         next,
-        held: standing.held.map(r => rankView(r, src)),
-        mastered: standing.mastered,
-        pips: standing.track.ranks.map(r => r.rank <= standing.rank)
+        held: standing.held.map(step => stepView(step, src)),
+        mastered: standing.mastered
     };
 }
 
-/** One node as the Laboratory names it: its art, its kind's name, level and rank. */
+/** One node as the Laboratory names it: its art, its kind's name, gathering level and mastery level. */
 function nodeRow(node, src, { level, refusal = null } = {}) {
     const kind = src.kindOf(node);
     const view = masteryViewOf(kind, src);
@@ -74,8 +77,7 @@ function nodeRow(node, src, { level, refusal = null } = {}) {
         kind,
         name: view?.name || src.tokenName(node.typeId),
         level,
-        rank: view?.rank ?? 0,
-        ranks: view?.ranks ?? 0,
+        masteryLevel: view?.level ?? 1,
         refusal
     };
 }
@@ -111,9 +113,13 @@ export function studyBlockOf(instance, def, src = liveStudySources()) {
     };
 }
 
-/** The mastery a node's card shows of its kind, or null for a Token of no kind with a track. */
+/**
+ * The mastery a node's card shows of its kind, or null for a Token of no kind with mastery, and for
+ * every Token while the ladder has no step: nothing could be gained of it yet.
+ */
 export function nodeMasteryOf(instance, def, src = liveStudySources()) {
     if (!def || Laboratories.isLaboratory(def)) return null;
+    if (src.ladderHasSteps && !src.ladderHasSteps()) return null;
     const kind = instance ? src.kindOf(instance) : Mastery.kindOfTypeId(def.id);
     return masteryViewOf(kind, src);
 }

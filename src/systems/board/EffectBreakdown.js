@@ -8,6 +8,7 @@ import { enemyProfileOf } from '../../config/registries/enemyProfile.js';
 import { respawnOf, cropTermsOf } from '../../config/registries/tokenConstants.js';
 import { authoredStars } from '../../config/guildUpgrades.js';
 import { rareTableChance } from '../../config/registries/rareTables.js';
+import { openLevelAt } from './RareTables.js';
 import { GameState } from '../../state/GameState.js';
 import { t } from '../../i18n/index.js';
 import { toRoman } from '../../utils/Formatters.js';
@@ -282,7 +283,7 @@ function measureDoubleLoot(ctx, type) {
  * its loot reads. Null for a Token with no table.
  */
 function measureLucky(ctx, type) {
-    const base = rareTableChance(ctx.def);
+    const base = rareTableChance(ctx.def, openLevelAt(ctx.id, ctx.def));
     if (!(base > 0)) return null;
     if (!ctx.enemy && (!ctx.works || (Foundations.isFoundation(ctx.def) && Foundations.buildTargetOf(ctx.io)))) return null;
     const { resolved, contributions } = TileModifiers.explainAxis(ctx.id, type, base, ctx.lootSkill);
@@ -489,10 +490,10 @@ function describe(c, ctx) {
     }
     const mastery = Mastery.masterySourceOf(modifier.source);
     if (mastery) {
-        const { kind, rank } = mastery;
+        const { kind, level } = mastery;
         return {
-            key: `mastery:${kind}:${rank}`, kind: SOURCE_KIND.MASTERY, masteryKind: kind, rank,
-            name: t('effectBadges.source.mastery', { kind: Mastery.kindName(kind), rank: toRoman(Math.max(1, rank)) })
+            key: `mastery:${kind}:${level}`, kind: SOURCE_KIND.MASTERY, masteryKind: kind, level,
+            name: t('effectBadges.source.mastery', { kind: Mastery.kindName(kind), level })
         };
     }
     return { key: `guild:${modifier.source}`, kind: SOURCE_KIND.GUILD, name: t('effectBadges.source.guild') };

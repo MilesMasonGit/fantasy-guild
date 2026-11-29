@@ -141,6 +141,8 @@ export function recalculateWorkspace(workspace, dials = {}, { previousChurn = nu
             : null,
         // The events table, for its rows' checks; none when the workspace never held one.
         events: state.events ?? null,
+        // The Mastery Ladder, for its steps' checks; none when never held.
+        masteryLadder: state.masteryLadder ?? null,
         // The world tables, for the boss camps a steal table must not sit on; none when never held.
         world: state.world ?? null,
     }, sim.rows.map(describeRow));
@@ -196,6 +198,7 @@ export function balancedForSync(workspace, report) {
         hallStars: workspace.hallStars ?? null,
         world: workspace.world ?? null,
         events: workspace.events ?? null,
+        masteryLadder: workspace.masteryLadder ?? null,
         renames: workspace.renames ?? null,
         planned: report.planned,
         planSettings: workspace.planSettings ?? null,

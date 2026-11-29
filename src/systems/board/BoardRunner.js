@@ -303,10 +303,15 @@ function rollMultipliers(instanceId, config, failed) {
  * Item output lands on the BOARD, not in the Bank: it is not banked until collected, and if the
  * Bank is full it simply waits there. A Token output stands on the mat beside the station.
  */
+/** The rarest drop Fortune counts toward at Token `id`, its rare table's mastery finds open by its kind's level. */
+function rarestDropAt(id, block, outputs) {
+    return Fortune.rarestDropOf(block, outputs, RareTables.openLevelAt(id, block));
+}
+
 function landOutputs(made, { doubled, giant }) {
     const { instance, def, io, config, outputs, produced, stolen, failed, building, sure } = made;
     const id = instance.id;
-    // A Laboratory's study makes no goods: its one yield is a mastery point to the node's kind.
+    // A Laboratory's study makes no goods: its one yield is mastery XP to the node's kind.
     if (io.study) {
         if (!failed) Studies.land(instance, io.study, made.heroId);
         return;
@@ -544,7 +549,7 @@ function completeCycle(instance, def, io, heroId, config = def.config, overMs = 
     // fills the count lands the Token's rarest drop for certain (`Fortune.js`). Draws nothing. A
     // Laboratory's study lands no drops, so it counts nothing.
     const sure = failed || buildTypeId || io.study ? null
-        : Fortune.countCycle(instance, config.skill, Fortune.rarestDropOf(io.steal ? io.steal.table.block : def, outputs));
+        : Fortune.countCycle(instance, config.skill, rarestDropAt(id, io.steal ? io.steal.table.block : def, outputs));
 
     const made = { instance, def, io, config, outputs, caught, produced, stolen, failed, building: !!buildTypeId, heroId, sure };
     landOutputs(made, rolls);

@@ -180,7 +180,8 @@
                   "itemId": { "type": "string", "description": "The item dropped (data/items.json)." },
                   "weight": { "type": "number", "minimum": 0, "description": "Relative weight among the entries; 0 never drops." },
                   "minQty": { "type": "number", "minimum": 0, "description": "Smallest roll (whole number), default 1." },
-                  "maxQty": { "type": "number", "minimum": 0, "description": "Largest roll (whole number), default minQty." }
+                  "maxQty": { "type": "number", "minimum": 0, "description": "Largest roll (whole number), default minQty." },
+                  "masteryLevel": { "type": "integer", "minimum": 1, "maximum": 99, "description": "A mastery find: in the table only once the guild's mastery of this Token's kind has reached this level (Science's 99 find); below it the entry is not there at all. Unwritten: always in the table." }
                 }
               }
             }

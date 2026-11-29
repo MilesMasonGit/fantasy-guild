@@ -93,3 +93,37 @@ export function hasKindModifiers() {
 export function kindModifiersOf(kind) {
     return (kind && kindMerged.get(kind)) || NO_MODIFIERS;
 }
+
+/**
+ * Each owner's **against-kind** modifiers: rules a hero carries while fighting an enemy of one kind
+ * (mastery's Speed, read as the hero's swing time against that kind), by kind id. They sit on the
+ * hero's side of the fight, never on the enemy's Token, whose own swing reads other rules.
+ */
+const againstByOwner = new Map();
+let againstMerged = new Map();
+
+/** Replace one owner's against-kind modifiers (`Map<kind, modifier[]>`). */
+export function setAgainstKindModifiers(owner, byKind) {
+    if (byKind && byKind.size) againstByOwner.set(owner, byKind);
+    else againstByOwner.delete(owner);
+    const lists = new Map();
+    for (const map of againstByOwner.values()) {
+        for (const [kind, list] of map) lists.set(kind, [...(lists.get(kind) || []), ...list]);
+    }
+    const merged = new Map();
+    for (const [kind, list] of lists) {
+        const aggregator = new ModifierAggregator(`against:${kind}`);
+        for (const modifier of list) aggregator.addModifier(modifier);
+        merged.set(kind, aggregator);
+    }
+    againstMerged = merged;
+}
+
+/**
+ * What a hero fighting an enemy of `kind` adds to one percentage axis, as fractions for the hero's
+ * own bucket (`collectPercentages`), narrowed to `category`. None for no kind.
+ */
+export function againstKindPercentages(kind, type, category) {
+    const aggregator = kind ? againstMerged.get(kind) : null;
+    return aggregator ? aggregator.collectPercentages(type, category) : NO_MODIFIERS;
+}

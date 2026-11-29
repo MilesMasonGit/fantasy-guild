@@ -11,6 +11,8 @@ import { keyedPerks, PERK_FILE } from './skillPerks.js';
 import { keyedHallSky, HALL_STARS_FILE } from './hallSky.js';
 import { keyedWorld, usableTables, WORLD_FILE } from './worldTables.js';
 import { keyedEvents, EVENTS_FILE } from './events.js';
+import { keyedMastery, MASTERY_FILE } from './masteryLadder.js';
+import { normaliseMasteryLadder } from '../../../src/config/registries/mastery.js';
 import { normaliseSkillPerks } from '../../../src/systems/hero/perkTable.js';
 import { normaliseHallSky } from '../../../src/config/hallStars.js';
 import { STRICT_RINGS } from '../../../src/config/worldTablesShape.js';
@@ -26,6 +28,7 @@ export const SYNC_COLLECTIONS = [
   { key: 'hallSky', label: 'Guild Hall star or constellation', plural: 'Guild Hall stars and constellations' },
   { key: 'world', label: 'world map placement', plural: 'world map placements' },
   { key: 'events', label: 'event', plural: 'events' },
+  { key: 'mastery', label: 'Mastery Ladder step', plural: 'Mastery Ladder steps' },
   { key: 'planned', label: 'Planned entry', plural: 'Planned entries' },
 ];
 
@@ -77,10 +80,18 @@ function stable(value) {
   return JSON.stringify(value ?? null);
 }
 
+/** The ladder's steps keyed as `keyedMastery` keys them; a curve changed alone shows in the whole-file check. */
+function masteryContents(file) {
+  const out = new Map();
+  if (!isObject(file)) return out;
+  for (const step of normaliseMasteryLadder(file).ladder) out.set(`${step.level}:${step.effectId}`, stable(step));
+  return out;
+}
+
 /** The file each collection is read from. */
 const FILE_OF = {
   tokens: 'tokens.json', items: 'items.json', recipes: 'tokenRecipes.json', effects: 'effects.json',
-  starterCamp: 'starterCamp.json', perks: PERK_FILE, hallSky: HALL_STARS_FILE, world: WORLD_FILE, events: EVENTS_FILE, planned: PLAN_SYNC_KEY,
+  starterCamp: 'starterCamp.json', perks: PERK_FILE, hallSky: HALL_STARS_FILE, world: WORLD_FILE, events: EVENTS_FILE, mastery: MASTERY_FILE, planned: PLAN_SYNC_KEY,
 };
 
 /**
@@ -136,7 +147,7 @@ function contents(files) {
   }
   return {
     tokens: byId(files['tokens.json']), items: byId(files['items.json']), recipes, effects: byId(files['effects.json']),
-    starterCamp: camp, perks, hallSky, world, events: byId(files[EVENTS_FILE]), planned,
+    starterCamp: camp, perks, hallSky, world, events: byId(files[EVENTS_FILE]), mastery: masteryContents(files[MASTERY_FILE]), planned,
   };
 }
 
@@ -151,6 +162,7 @@ function collections(files) {
     hallSky: keyedHallSky(files[HALL_STARS_FILE]),
     world: keyedWorld(files[WORLD_FILE]),
     events: keyedEvents(files[EVENTS_FILE]),
+    mastery: keyedMastery(files[MASTERY_FILE]),
     planned: plannedKeysOf(files[PLAN_SYNC_KEY]),
   };
 }
@@ -185,6 +197,7 @@ export function compareSync(current = {}, incoming = {}, renames = null) {
       || (key === 'hallSky' && !incoming?.[HALL_STARS_FILE])
       || (key === 'world' && !incoming?.[WORLD_FILE])
       || (key === 'events' && !incoming?.[EVENTS_FILE])
+      || (key === 'mastery' && !incoming?.[MASTERY_FILE])
       || (key === 'planned' && !incoming?.[PLAN_SYNC_KEY])) {
       removed[key] = [];
       changed[key] = [];

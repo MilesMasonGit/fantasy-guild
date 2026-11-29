@@ -37,6 +37,8 @@ import { listRecipes } from '../../config/registries/recipePoolRegistry.js';
 import { authoredSkillPerks } from '../../config/registries/perkRegistry.js';
 import { perkFindings } from './perkRule.js';
 import { masteryFindings } from './masteryRule.js';
+import { authoredMasteryLadder, masteryLadder } from '../../config/registries/masteryLadderRegistry.js';
+import { allEvents } from '../../config/registries/eventRegistry.js';
 import { authoredHallSky } from '../../config/registries/hallStarRegistry.js';
 import { hallStarFindings, hallRequiredFindings } from './hallStarRule.js';
 import { gearDefenceFindings } from './gearDefenceRule.js';
@@ -370,9 +372,8 @@ function auditEffects(out) {
     // An enemy's kinds are library effects too.
     const kindEffects = new Set(Object.values(TOKENS || {})
         .flatMap(def => (isEnemyDef(def) ? enemyProfileOf(def)?.kindEffects || [] : [])));
-    // So are a mastery track's ranks, on a node or a crop recipe.
-    const masteryEffects = new Set([...Object.values(TOKENS || {}), ...listRecipes()]
-        .flatMap(holder => (Array.isArray(holder?.mastery?.ranks) ? holder.mastery.ranks : []).map(row => row?.effectId)));
+    // So are the mastery ladder's steps.
+    const masteryEffects = new Set(masteryLadder().map(step => step.effectId));
     for (const [effectId, entry] of Object.entries(EFFECTS || {})) {
         const where = `Effect "${entry?.name || effectId}"`;
 
@@ -832,13 +833,15 @@ function auditPerks(out) {
 }
 
 /**
- * Science: a mastery track on something that is no node kind, a rank no study reaches or naming a
- * missing effect, a rank's rule mastery cannot carry, a Laboratory block that cannot work. The rule
- * lives in `masteryRule.js`, shared with the CMS Economy Audit.
+ * Science: a ladder step no kind reaches, naming a missing effect or with a rule mastery cannot carry,
+ * a curve it cannot use, a per-Token track the game no longer reads, a mastery find that never
+ * opens, a Laboratory block that cannot work. The rule lives in `masteryRule.js`, shared with the
+ * CMS Economy Audit.
  */
 function auditMastery(out) {
-    for (const f of masteryFindings({ tokens: TOKENS, recipes: listRecipes(), effects: EFFECTS })) {
-        out.push(finding(`${f.entityType} "${f.entityId}"`, f.message));
+    const eventTypeIds = Object.values(allEvents() || {}).map(e => e?.typeId).filter(Boolean);
+    for (const f of masteryFindings({ tokens: TOKENS, recipes: listRecipes(), effects: EFFECTS, ladder: authoredMasteryLadder(), eventTypeIds })) {
+        out.push(finding(f.entityType === 'Mastery Ladder' ? 'The Mastery Ladder' : `${f.entityType} "${f.entityId}"`, f.message));
     }
 }
 

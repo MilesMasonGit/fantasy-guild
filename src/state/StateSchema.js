@@ -156,7 +156,8 @@ export const INITIAL_STATE = {
         guildUpgrades: {},
         // The guild's coins, a whole number (`inventory/Coins.js`); an older save gets 0 from `migrateState`.
         coins: 0,
-        // Science's mastery points by node kind, guild-wide: { kindId: points } (`progression/Mastery.js`).
+        // Science's mastery XP by kind, guild-wide: { kindId: xp }; a kind's level is read off it
+        // (`progression/masteryLevels.js`).
         mastery: {}
     },
 
