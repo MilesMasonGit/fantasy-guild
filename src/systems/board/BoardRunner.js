@@ -1018,9 +1018,9 @@ export function tick(delta) {
         if (BlockUpkeep.tickUpkeep(instance, def, delta)) {
             TileModifiers.rebuildAround([centreOf(instance)]);
         }
-        // A shrine burns down on the same footing: tended or not, in the hand too. Going out turns
-        // its whole blessing off.
-        if (Shrines.burn(instance, def, delta)) {
+        // A shrine burns down tended or not, but its light stands still while it is carried. Going
+        // out turns its whole blessing off.
+        if (!Hand.isInHand(id) && Shrines.burn(instance, def, delta)) {
             TileModifiers.rebuildAround([centreOf(instance)]);
         }
 
