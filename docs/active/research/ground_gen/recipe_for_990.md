@@ -185,3 +185,17 @@ The full list, with the code it touches, is in `round3_notes.md`. In short:
 6. The Hall's spot replaces the fixed clearing.
 7. Transition ground needs a step in the plan.
 8. The stand-ins become real looks.
+
+## The owner's rulings on the three rounds (2026-11-29)
+
+Recorded by the director from the owner's answers; these settle the options above.
+
+- **Edges: style B everywhere** (ragged coves, points and islets), at two cells wide: nothing thinner than two grid cells; the dozen or so stray single cells a mat are accepted.
+- **Stone-middle biomes get a grass heart** (a meadow or oasis near the middle); the Desert's heart sits round its oasis.
+- **The Guild Hall may roam** up to about 60 % of the half mat from the centre, on Grass or Stone with dry neighbours, nothing cleared.
+- **Flower meadow:** streams with ponds for the rest of its water. **Yellowstone and Geyser basin:** many uneven pools about two or three centres.
+- **Transition ground: treatment C, broken margins** (mud and reeds round fresh water, scree at the foot of rock, broken into patches that thin out from the edge; a wider beach).
+- **The ground is drawn from the fine (8-unit) map**; the rules keep the 32-unit cells.
+- **Rivers keep their sand bars**: rivers draw from their own records beside the new water.
+- **Art first:** alpine turf (Mountain) and dune grass (Coast); then the rest of the stand-ins.
+

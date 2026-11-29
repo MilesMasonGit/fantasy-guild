@@ -34,6 +34,16 @@ nothing to draw for them. Terrain code comes with brief 80, after the Atlas.
 | Coast scatter: driftwood, reeds ×1–2 | 32 × 32 | **NEW** | |
 | Wet-rock scatter (Mountain + Coast) ×1–2 | 16 × 16 | **NEW**, low priority | |
 
+**Ground looks for the new biomes and terrain shares** (briefs 980 and 990; owner, 2026-11-29: Mountain turf and Coast dune grass first). Each is one seamless 64 × 64 sheet in the decided look above; until drawn, the game uses an existing look recoloured as a stand-in. Pictures of every stand-in: `docs/active/research/ground_gen/round3_*.png`.
+
+| Piece | Size | Status | Notes |
+|---|---|---|---|
+| **First:** alpine turf (Mountain's grass), dune grass (Coast's grass) | 64 × 64 each | **NEW** | Mountain and Coast show grass for the first time once terrain takes real shares |
+| Grass looks: lavender rows (Lavender fields), basin grass (Geyser basin), scorched grass (Volcano), grey-olive grass (Ash waste), tundra (Snowfield) | 64 × 64 each | **NEW** | Lake country and the Desert use meadow grass for now |
+| Stone looks: dry rock (Lavender fields), ochre crust (Yellowstone), pale crust (Geyser basin), ash (Ash waste), snow and ice (Snowfield) | 64 × 64 each | **NEW** | Sand (Coast, Desert) and basalt (Volcano) exist |
+| Water looks: grey pools (Ash waste), dark lakes (Snowfield) | 64 × 64 each | **NEW** | |
+| Transition grounds: mud and reeds (round fresh water), scree (at the foot of rock, one per Stone look or one shared) | 64 × 64 each | **NEW** | The owner picked broken margins (treatment C); the beach uses the Coast's sand, which exists |
+
 ⚠️ `prop_tree_oak` and `prop_tree_maple` are also the Oak and Apple Sapling
 Tokens' art; don't redraw them as scenery.
 
