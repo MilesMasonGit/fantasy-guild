@@ -1008,7 +1008,7 @@ export function worldRungs(tables, tokensById = {}, itemsById = {}) {
  * @param {object} def  the camp's record as authored
  * @param {Record<string, object>} tokensById
  */
-export function campRungOf(def, tokensById = {}) {
+function campRungOf(def, tokensById = {}) {
     const tiers = list(def?.spawner?.spawns)
         .filter(s => text(s.typeId) && weightOf(s) > 0)
         .map(s => tokensById[s.typeId])
