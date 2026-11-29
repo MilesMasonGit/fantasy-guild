@@ -10,3 +10,9 @@ used to iterate the look with the owner before the rules move into the game
 reads `rounds.json` (one entry per round) and writes `round_<n>.png` next to the
 script's copy in the director's scratchpad; adjust the output path if run from
 here. The owner's verdicts per round are recorded in brief 180.
+
+**The new ground's shapes (brief 980, from 2026-11-29):** `round1.mjs` and its
+neighbours make each playmat's Grass, Stone and Water map from a biome's ranges
+and a seed, in node, importing the game's own noise, seeded generator and river
+maker. How it works, how to rerun it, and the round's pictures:
+[`round1_notes.md`](round1_notes.md).
