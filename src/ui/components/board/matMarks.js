@@ -96,15 +96,17 @@ export function cycleText(ms) {
 /**
  * What Token `id`'s bar needs, as a flat projection (`useTokenState`'s contract), or null while no
  * hero has reached it. `blocked`: any engine alert on a worked Token stops its cycle, and the bar
- * holds there, grey.
+ * holds there, grey. `typeId` is the Token's the bar stands under: where its hero works it from (a
+ * Hideout's camp, `BoardState.workSiteOf`).
  * @returns {{typeId: string, heroId: string, side: number, blocked: boolean}|null}
  */
 export function workBarOf(id) {
     const instance = BoardState.getTokenById(id);
     const heroId = instance ? BoardState.workerOf(id) : null;
     if (!heroId) return null;
+    const site = BoardState.getTokenById(BoardState.workSiteOf(heroId)) || instance;
     return {
-        typeId: instance.typeId,
+        typeId: site.typeId,
         heroId,
         side: BoardState.heroBodyOf(heroId)?.side === -1 ? -1 : 1,
         blocked: !!instance.alert

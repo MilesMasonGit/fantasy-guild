@@ -211,11 +211,12 @@ describe('a steal table\'s coins (pure)', () => {
 });
 
 describe('⭐ a theft takes its camp\'s coins', () => {
-    it('⭐ lands them as a pile at the Hideout, beside the lines, and says them with the theft', () => {
-        const { hide } = build();
+    it('⭐ lands them as a pile at the camp robbed, beside the lines, and says them with the theft', () => {
+        const { robbed } = build();
         const heard = oneTheft();
         expect(coinPiles().map(s => s.quantity)).toEqual([COINS]);
-        expect(coinPiles().every(s => s.fromX === hide.x && s.fromY === hide.y)).toBe(true);
+        // The thief works at the camp, so the theft lands there.
+        expect(coinPiles().every(s => s.fromX === robbed.x && s.fromY === robbed.y)).toBe(true);
         expect(SpriteLayer.countOnBoard(LOOT)).toBe(1);
         expect(heard).toHaveLength(1);
         expect(heard[0].items).toEqual(expect.arrayContaining([

@@ -148,16 +148,19 @@ export const CalloutLayer = memo(function CalloutLayer() {
                 if (!p?.instanceId || !p.typeId) return;
                 say({ anchorId: p.instanceId, x: p.x, y: p.y, typeId: p.typeId, text: calloutText.exhausted(tokenName(p.typeId)) });
             }, UI_LISTENER),
-            // A Hideout's theft, said over it: what was taken, or the catch (in the refusal's red).
+            // A theft, said where the thief works: what was taken, over the camp; the catch (in the
+            // refusal's red) over the guard on top of it, above its fight. The Hideout with no camp.
             EventBus.subscribe(BOARD_EVENTS.THEFT, (p) => {
                 if (!p?.instanceId) return;
                 const camp = tokenName(p.campTypeId) || 'the camp';
+                const at = (id) => (id && BoardState.getTokenById(id) ? id : null);
+                const over = at(p.campId) || p.instanceId;
                 if (p.caught) {
-                    say({ anchorId: p.instanceId, text: calloutText.caught(camp), tone: SPEECH_TONE.CANT });
+                    say({ anchorId: at(p.guardId) || over, text: calloutText.caught(camp), tone: SPEECH_TONE.CANT });
                     return;
                 }
                 const items = stolenWords(p.items, (id) => getItem(id)?.name || id);
-                say({ anchorId: p.instanceId, text: calloutText.stole(items, camp) });
+                say({ anchorId: over, text: calloutText.stole(items, camp) });
             }, UI_LISTENER),
             // A Laboratory's study, said over the Token studied (not the Laboratory): the XP its kind gained.
             EventBus.subscribe(BOARD_EVENTS.STUDIED, (p) => {

@@ -29,7 +29,9 @@ export const TASK_FADE_STEP_PX = 2;
  * Every job in progress, one area per Token, sorted by Token id. A job is a Token standing on the
  * mat (not walking, not in the hand) with at least one hero standing beside it working it; a hero
  * still walking up is not counted yet. A stuck job keeps its area as it is: its "!" says it is stuck.
- * @param {{heroId: string, tokenId: string|null, x: number|null, y: number|null}[]} heroes
+ * The area is round the Token the hero stands beside (`siteId`: a Hideout's thief, the camp they
+ * rob), so two thieves robbing one camp share one area.
+ * @param {{heroId: string, tokenId: string|null, siteId?: string|null, x: number|null, y: number|null}[]} heroes
  *   as `MatBoard` lists them (`tokenId` only while working)
  * @param {{id: string, typeId: string, x: number|null, y: number}[]} tokens as `MatBoard` lists them
  * @param {{carriedId?: string|null, artScale: number}} options
@@ -39,9 +41,10 @@ export function taskJobsOf(heroes, tokens, { carriedId = null, artScale }) {
     const crews = new Map();
     let byId = null;
     for (const h of heroes) {
-        if (!h.tokenId || h.x == null || h.y == null || h.tokenId === carriedId) continue;
+        const at = h.siteId ?? h.tokenId;
+        if (!h.tokenId || h.x == null || h.y == null || h.tokenId === carriedId || at === carriedId) continue;
         byId ??= new Map(tokens.map(t => [t.id, t]));
-        const t = byId.get(h.tokenId);
+        const t = byId.get(at);
         if (!t || t.x == null) continue;
         let crew = crews.get(t.id);
         if (!crew) crews.set(t.id, crew = { token: t, heroes: [] });

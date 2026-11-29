@@ -235,7 +235,8 @@ export const BOARD_EVENTS = {
     /**
      * A spawner put a new Token on the mat. Payload: `{
      * spawnerId, instanceId, typeId, name }`: the callout "! Spawned {name}" is said from the
-     * spawner.
+     * spawner. A thief's catch says its guard's arrival on top of the camp with no `name`: it hops
+     * out of the camp, and the catch is said once, as the theft (`Thefts.setGuard`).
      */
     TOKEN_SPAWNED: 'board:token_spawned',
 
@@ -243,7 +244,8 @@ export const BOARD_EVENTS = {
      * A Hideout's hero robbed its camp (`Hideouts.js`). Payload: `{ instanceId, typeId, campId,
      * campTypeId, heroId, caught, guardId, items }`: `instanceId` the Hideout, `items` what landed
      * (`{ itemId, quantity }`, none when caught), `guardId` the guard a catch set on the camp, else
-     * null. Said over the Hideout; a guard's fight names it in the log.
+     * null. Said over the camp, where the thief works (the catch over its guard); a guard's fight
+     * names it in the log.
      */
     THEFT: 'board:theft',
 
@@ -449,7 +451,7 @@ export const ALERT = {
     CHOOSE_CAMP: 'choose_camp',
     /**
      * A Hideout whose chosen camp has a guard standing on it, set by a thief caught there
-     * (`Hideouts.js`): nobody robs the camp until the guard is beaten. Its thief stays by it.
+     * (`Hideouts.js`): nobody robs the camp until the guard is beaten. Its thief waits by the Hideout.
      */
     GUARDED: 'guarded',
     /**
