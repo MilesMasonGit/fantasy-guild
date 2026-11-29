@@ -260,7 +260,7 @@ describe('a badge per trick held', () => {
         expect(sure().tip).toBe('sureCrit');
     });
 
-    it('drawn on the hero\'s column: the trick\'s name and its badge', () => {
+    it('drawn under the effect columns: the trick\'s name and its badge', () => {
         const side = (name, extra) => ({ name, statuses: [], buffs: [], tricks: [], ...extra });
         const view = {
             hero: side('Dain', { tricks: [{ trick: TRICK.LAST_STAND, type: EFFECT_TYPES.LAST_STAND, name: 'Unbreakable', state: 'spent', tip: 'spent', explains: [] }] }),
@@ -271,7 +271,7 @@ describe('a badge per trick held', () => {
         expect(row.getAttribute('data-fight-trick-state')).toBe('spent');
         expect(row.textContent).toContain('Unbreakable');
         expect(row.querySelector('[data-fight-trick-badge]').textContent).toBe(t('fight.window.trick.spent'));
-        expect(container.querySelector('[data-fight-effects="hero"]').textContent).not.toContain(t('fight.window.none'));
+        expect(container.querySelector('[data-fight-tricks] [data-fight-trick="lastStand"]')).toBe(row);
     });
 });
 
@@ -288,6 +288,6 @@ describe('a hero with neither', () => {
         expect(container.textContent).toBe(t('fight.window.noElixirs'));
         const effects = render(h(FightEffects, { view: { hero: { ...side, statuses: [], buffs: [] }, enemy: { name: 'Post', statuses: [], buffs: [] } } }));
         expect(effects.container.querySelector('[data-fight-effects="hero"]').textContent).toContain(t('fight.window.none'));
-        expect(effects.container.querySelector('[data-fight-trick]')).toBeNull();
+        expect(effects.container.querySelector('[data-fight-tricks]')).toBeNull();
     });
 });
