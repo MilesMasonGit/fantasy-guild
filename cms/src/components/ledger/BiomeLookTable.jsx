@@ -11,7 +11,8 @@ const BIOME_NAME = {
   meadow: 'Meadow', flower_meadow: 'Flower meadow', forest: 'Forest', cherry_grove: 'Cherry grove', mountain: 'Mountain',
   yellowstone: 'Yellowstone', volcano: 'Volcano', coast: 'Coast', bog: 'Bog',
 };
-const SYMBOL_NAME = { tree: 'Trees', peak: 'Peaks', rows: 'Field rows', reeds: 'Reeds', ripple: 'Ripples', none: 'None' };
+const SYMBOL_NAME = { tree: 'Trees', peak: 'Peaks', rows: 'Field rows', reeds: 'Reeds', ripple: 'Ripples',
+  flowers: 'Flowers', blossom: 'Blossom trees', pool: 'Hot pools', lava: 'Lava cracks', none: 'None' };
 
 /** The look a biome's kits draw with when its row names none: its built-in land's, else the Plains'. */
 const builtInLook = (biome) => BUILT_IN_LOOKS[BUILT_IN_LOOK_OF_BIOME[biome]] || BUILT_IN_LOOKS.plains;

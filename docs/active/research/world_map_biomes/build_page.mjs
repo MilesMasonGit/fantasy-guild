@@ -9,6 +9,8 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const { biomes, looks } = JSON.parse(readFileSync(path.join(here, 'looks.json'), 'utf8'));
 const img = (name, alt) => `<img src="data:image/png;base64,${readFileSync(path.join(here, 'looks', `${name}.png`)).toString('base64')}" alt="${alt}">`;
 const LAND = { highland: 'Highland', woodland: 'Woodland', plains: 'Plains', wetland: 'Wetland', riverside: 'Riverside' };
+/** The looks picked (owner via the director, 2026-11-29: the director's recommendations) and the symbol name each got in the painter. */
+const PICKED = { flower_meadow: ['A', 'flowers'], cherry_grove: ['B', 'blossom'], yellowstone: ['C', 'pool'], volcano: ['A', 'lava'] };
 const swatches = (l) => `${l.tones.map(c => `<span class="sw" style="background:${c}" title="${c}"></span>`).join('')}<span class="sw side" style="background:${l.side}" title="tile side ${l.side}"></span>`;
 
 const sections = biomes.map((b) => {
@@ -24,8 +26,8 @@ const sections = biomes.map((b) => {
         ${img(`${b.id}_today`, `${b.name} today`)}
       </figure>
       ${own.map(l => `
-      <figure class="look" data-look="${b.id}_${l.letter}">
-        <figcaption><span class="letter">${l.letter}</span> ${l.line} <span class="swatches">${swatches(l)}</span></figcaption>
+      <figure class="look${PICKED[b.id]?.[0] === l.letter ? ' picked' : ''}" data-look="${b.id}_${l.letter}">
+        <figcaption><span class="letter">${l.letter}</span>${PICKED[b.id]?.[0] === l.letter ? `<span class="badge">Picked</span>` : ''} ${l.line} <span class="swatches">${swatches(l)}</span></figcaption>
         ${img(`${b.id}_${l.letter}`, `${b.name} look ${l.letter}`)}
         <div class="tiles">${img(`${b.id}_${l.letter}_close`, `${b.name} look ${l.letter}: close-up`)}
           <div class="cap">Close-up at 3x just past the tiles in ${b.name}'s wedge, where the painted world and its symbols show before the fog.</div></div>
@@ -56,6 +58,9 @@ ul { margin: 4px 0 10px; padding-left: 20px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 560px), 1fr)); gap: 14px; }
 .look { margin: 0; background: var(--panel); border: 1px solid var(--line); padding: 10px; }
 .look.today { opacity: .9; }
+.look.picked { border: 2px solid var(--gold); }
+.badge { display: inline-block; background: var(--gold); color: #121417; font-weight: 700; font-size: 12px; padding: 1px 7px; margin-right: 8px; vertical-align: 3px; }
+.note { border-left: 3px solid var(--gold); padding: 6px 12px; background: var(--panel); }
 .look figcaption { margin-bottom: 8px; min-height: 2.9em; }
 .look .letter { font-weight: 700; font-size: 24px; color: var(--gold); margin-right: 8px; }
 .look img { display: block; width: 100%; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; border: 1px solid #000; }
@@ -69,6 +74,9 @@ ul { margin: 4px 0 10px; padding-left: 20px; }
 <body>
 <main>
   <h1>The world map's four new biomes: pick a look for each</h1>
+  <p class="note"><b>Picked</b> (owner via the director, 2026-11-29, the director's recommendations, chosen so each reads apart
+  from its neighbours): Flower meadow A, Cherry grove B, Yellowstone C, Volcano A, marked in gold below. The other eight
+  looks are kept here as a palette for new biome types; nothing is deleted from this page.</p>
   <p>The world map's painter knows five lands. Any other kit, which is what the four new biomes (Flower meadow,
   Cherry grove, Yellowstone and Volcano) will be once they are in the world, is painted as the Plains today.
   On the branch, each biome can now carry its own look: three ground tones, the earth on its tiles' sides, and a small
@@ -86,7 +94,8 @@ ul { margin: 4px 0 10px; padding-left: 20px; }
   </ul>
 ${sections}
   <h2>How the pick gets built</h2>
-  <p class="muted">The chosen symbols join the painter's list of symbols (one small code change), and the four
+  <p class="muted">The picked symbols joined the painter's list of symbols as ${Object.values(PICKED).map(([, s]) => `<code>${s}</code>`).join(', ')}
+  (<code>src/config/biomeLook.js</code>, with the CMS card's labels Flowers, Blossom trees, Hot pools, Lava cracks), and the four
   biomes' rows in the CMS world tables get their look (a change pack: three tones, the tile side, the symbol's name and
   how thickly it lies, per biome). The CMS World page's Biome map look card can then tweak any of them, and every
   kit standing on that biome draws in its look.</p>
