@@ -1,4 +1,4 @@
-import { Hand, HardHat, Shirt, Gem, Drumstick, CupSoda, FlaskConical, CircleHelp } from 'lucide-react';
+import { Hand, HardHat, Shirt, HandFist, Footprints, Wind, Gem, Drumstick, CupSoda, FlaskConical, CircleHelp } from 'lucide-react';
 
 /**
  * The hero loadout slots' kind marks: Lucide, as the icon rule names the gear slot icons, one per
@@ -8,6 +8,9 @@ export const SLOT_ICONS = Object.freeze({
     hand: Hand,
     hat: HardHat,
     chest: Shirt,
+    gloves: HandFist,
+    boots: Footprints,
+    cape: Wind,
     trinket: Gem,
     food: Drumstick,
     drink: CupSoda,

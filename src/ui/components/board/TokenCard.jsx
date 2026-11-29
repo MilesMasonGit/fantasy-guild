@@ -930,7 +930,7 @@ export const TokenCard = ({ typeId, instanceId = null, onClose = null, onViewCha
     const model = tokenCardModel(typeId, instanceId);
     const instance = instanceId != null ? BoardState.getTokenById(instanceId) : null;
     const choice = instance ? model?.blocks.find(b => b.id === CARD_BLOCK.RECIPE && b.change)?.change : null;
-    // A Hideout's choice is the camp it robs, a Laboratory's the node it studies: the list face of
+    // A Hideout's choice is the camp it robs, a Laboratory's the kind it studies: the list face of
     // each is what stands in its reach.
     const theft = instance ? model?.blocks.find(b => b.id === CARD_BLOCK.THEFT && b.change) : null;
     const study = instance ? model?.blocks.find(b => b.id === CARD_BLOCK.STUDY && b.change) : null;
@@ -974,9 +974,9 @@ export const TokenCard = ({ typeId, instanceId = null, onClose = null, onViewCha
     const chooseCamp = (campId) => {
         if (Hideouts.setTarget(BoardState.getTokenById(instanceId), campId)) setView('card');
     };
-    // `setTarget` is the only writer of a Laboratory's node, and refuses one it may not study.
-    const chooseNode = (nodeId) => {
-        if (Laboratories.setTarget(BoardState.getTokenById(instanceId), nodeId)) setView('card');
+    // `setStudyKind` is the only writer of a Laboratory's kind, and refuses one it may not study.
+    const chooseNode = (kind) => {
+        if (Laboratories.setStudyKind(BoardState.getTokenById(instanceId), kind)) setView('card');
     };
 
     const { effects } = model;

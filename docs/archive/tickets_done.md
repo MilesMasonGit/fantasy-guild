@@ -621,3 +621,8 @@ T-765 — a stage's way out is timed by the direct route (the next place after e
 T-777 — Foundation prices by copies in the place: CMS price bands, the copy count, the Shop card, refund, Build Discount, ledger (brief 940 P1) — 395b2da13 — 2026-11-28
 T-775 — Recipes name their station again: Smelter and Blacksmith, Kitchen and Brewery kinds; a recipe naming none is made at every station of its skill (brief 930 N1) — 953937eb5 — 2026-11-28
 T-407 — A carried food, drink or potion whose rule acts on a fight moment is used up, one each time; Preservation may keep it; worn gear never (brief 930 N3) — 46edd6656 — 2026-11-28
+T-303 — Gloves, boots and a cape as gear kinds, one of each, in the nine-cell loadout; CMS category and level field; the ledger wears them (brief 930 N2) — 3275a3df7 — 2026-11-28
+T-778 — Coins are the first line of the away summary's items (net change; none when unchanged) (brief 940 P2) — 0dc295427 — 2026-11-28
+T-779 — Thefts as sources and a Coins entry in the Encyclopedia (selling, thefts, enemy coin drops), through the reach engine as last-resort rules (brief 940 P3) — 80ee6f9f0 — 2026-11-28
+T-314 — An enemy's moves shown as percentages on its card, in the fight window and beside the weight in the CMS (brief 950 F1) — b727b0cfb — 2026-11-28
+T-782 — Defeat takes a quarter of the one drink-like item, elixirs and work potions too (brief 950 F2) — 83d34cebf — 2026-11-28

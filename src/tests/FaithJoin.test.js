@@ -326,7 +326,7 @@ describe('⭐ Fortune and a Laboratory: a study lands no drops, so it counts not
         const lab = fixtures.placeAt(LAB, WEST.x, WEST.y);
         const vein = fixtures.placeAt(STUDIED_VEIN, WEST.x, WEST.y + 160);
         TileModifiers.rebuildAll();
-        expect(Laboratories.setTarget(lab, vein.id)).toBe(true);
+        expect(Laboratories.setStudyKind(lab, Mastery.kindOf(vein))).toBe(true);
         const [scholar] = fixtures.makeHeroes(1, { science: 10 });
         expect(fixtures.orderAt(scholar.id, WEST).success).toBe(true);
         const fired = [];

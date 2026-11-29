@@ -3,6 +3,7 @@ import { getTokenType } from '../../../config/registries/tokenRegistry.js';
 import { getRecipe } from '../../../config/registries/recipePoolRegistry.js';
 import { effectName } from '../../../config/registries/effectRegistry.js';
 import { effectTitle } from '../../../systems/effects/effectLibrary.js';
+import { COIN_ITEM_ID } from '../../../config/registries/coinCosts.js';
 import { CATCH_UP } from '../../../config/loopConstants.js';
 import * as BoardState from '../../../systems/board/BoardState.js';
 import * as EventTokens from '../../../systems/board/EventTokens.js';
@@ -64,7 +65,8 @@ function bankSpent(counted, net) {
  * in, whichever is more; spent is the rest. `onMat` is how many more lie on the mat than before
  * (with auto-collect off, most of a long absence's production).
  *
- * Gains first, biggest first; then losses, biggest first; an item gained and spent evenly last.
+ * Coins (`COIN_ITEM_ID`, the guild's count rather than a Bank stack) are the top line whatever
+ * their size, and none when they did not change. Then gains first, biggest first; then losses, biggest first; an item gained and spent evenly last.
  */
 export function itemChanges(items = {}) {
     const net = items.net || {};
@@ -79,10 +81,12 @@ export function itemChanges(items = {}) {
         const gained = Math.max(0, (counted[itemId] || 0) + movedOff, total + Math.max(0, paid[itemId] || 0));
         const spent = gained - total;
         if (!gained && !spent) continue;
+        if (itemId === COIN_ITEM_ID && !total) continue;
         out.push({ itemId, name: itemName(itemId), net: total, gained, spent, onMat: Math.max(0, floor[itemId] || 0) });
     }
     const rank = (r) => (r.net > 0 ? 0 : r.net < 0 ? 1 : 2);
-    return out.sort((a, b) => rank(a) - rank(b) || Math.abs(b.net) - Math.abs(a.net) || a.name.localeCompare(b.name));
+    const top = (r) => (r.itemId === COIN_ITEM_ID ? 0 : 1);
+    return out.sort((a, b) => top(a) - top(b) || rank(a) - rank(b) || Math.abs(b.net) - Math.abs(a.net) || a.name.localeCompare(b.name));
 }
 
 /**

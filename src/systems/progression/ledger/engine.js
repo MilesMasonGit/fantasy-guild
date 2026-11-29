@@ -22,7 +22,9 @@ import { biomeRow } from '../../../config/biomeTerrain.js';
 import { normaliseEventTable, isRunnable } from '../../../config/eventTable.js';
 import { EVENT_WAIT_MIN_MS, EVENT_WAIT_MAX_MS } from '../../../config/eventTiming.js';
 import { allowsTerrain, TERRAIN } from '../../atlas/TerrainMap.js';
-import { coinsOf } from '../../../config/registries/coinCosts.js';
+import { coinsOf, enemyCoinDropOf, COIN_ITEM_ID } from '../../../config/registries/coinCosts.js';
+import { coinWorthOf } from '../../../config/registries/itemCoins.js';
+import { HIDEOUT_KIND, robbedEnemyOf, isBossCampIn, crimeLevelOf, caughtCurveOf } from '../../../config/registries/crime.js';
 import { shopBandsOf } from '../../../config/shopBands.js';
 import { itemUseDropsOf, usedItemOfSource } from '../../../config/registries/itemUse.js';
 
@@ -56,7 +58,8 @@ import { itemUseDropsOf, usedItemOfSource } from '../../../config/registries/ite
  * Foundations and the
  * buildings built on them, stations and their kinds, Fields and their crops, tool kinds and tiers,
  * catch pools and bait, fishing spots drifting in on water (and the spot kinds an event lands, see
- * {@link spotArrivalRules}), drops, bonus drops and spawns from rules, an item's Use. A new way
+ * {@link spotArrivalRules}), drops, bonus drops and spawns from rules, an item's Use, a Hideout's
+ * thefts; and coins (the coin item): an enemy's Coin drop, a theft's coins, selling. A new way
  * content appears belongs in `buildWorld`, as a rule.
  * ⚠️ A Planned entry is not in the world: it never reaches the game, so it makes nothing and nothing
  * makes it; its reach is null.
@@ -136,7 +139,9 @@ export const HOW = Object.freeze({
     STAR: 'hall-star',
     ARRIVE: 'arrive',
     EVENT: 'event-lands',
-    USE: 'use'
+    USE: 'use',
+    THEFT: 'theft',
+    SELL: 'sell'
 });
 
 /** Author-facing words, kept together for translation. */
@@ -165,7 +170,9 @@ export const LEDGER_ENGINE_TEXT = Object.freeze({
         'hall-star': 'a Guild Hall star lit',
         arrive: 'drifts in on the water by itself',
         'event-lands': 'lands with an event',
-        use: 'used from the Bank'
+        use: 'used from the Bank',
+        theft: 'stolen from a camp',
+        sell: 'sold from the Bank'
     }),
     ring: (ring) => `Ring ${ring} opened`,
     someWorlds: 'in some worlds',
@@ -293,7 +300,8 @@ export function isOneOff(def) {
  *
  * A rule: `{ id, how, via, needs: key[], tool: key|null, gives: [{ key, chance, perCycle, maybe, min, max, rare }],
  * floor, gates: [{ skill, level }], cycleMs, rollMs, inputs: [{ key, quantity }], passive, oneOff, repeatable }`,
- * a catch's `pool: { tool, bait }`, and `coins` on a price that asks coins beside its items (a Shop
+ * a catch's `pool: { tool, bait }`, a theft's `hideout` (the Hideout's key; `via` is the camp), `lastResort`
+ * on a way reach takes only for what nothing else reaches ({@link computeReach}), and `coins` on a price that asks coins beside its items (a Shop
  * Token's, a Guild Hall star's first rank, settling a ring: absent when it asks none, so a rule
  * without coins is exactly as it was). A give's `min` and `max` are its amount as the card shows it (where
  * known), `rare` marks a rare drop table's entry; the engines read neither.
@@ -354,6 +362,10 @@ export function buildWorld(content = {}, { tierLevels = null } = {}) {
         .filter(e => text(e.itemId))
         .map(e => ({ key: itemKey(e.itemId), quantity: Math.max(0, finite(Number(e.quantity), 1)) }));
     const needKeys = (inputs) => inputs.map(i => i.key);
+    // Coins are a number on the guild, never banked; the coin item (its art and name) stands for them
+    // as a give, so a source of coins is a way in to it. Content without the item gives no coins.
+    const coinKey = items[COIN_ITEM_ID] ? itemKey(COIN_ITEM_ID) : null;
+    const coinGives = (coins, keep = 1) => (coinKey && coins > 0 ? [{ key: coinKey, chance: 1, perCycle: coins * keep, min: coins, max: coins }] : []);
 
     // Tools: a need is met by holding any tool item that answers it.
     const toolNeeds = new Map();
@@ -475,15 +487,16 @@ export function buildWorld(content = {}, { tierLevels = null } = {}) {
         // A rare drop table rolls on every cycle or kill of the Token, beside its own lines.
         const rare = isFoundation ? [] : rareGivesOf(def);
 
-        // An enemy's drops (items only), beaten in a fight, and its rare table.
+        // An enemy's drops (items only), beaten in a fight, its rare table and its Coin drop.
         if (isEnemy) {
             const drops = list(def.config?.outputs).filter(o => text(o.itemId));
-            if (drops.length || rare.length) {
+            const coins = coinGives(enemyCoinDropOf(def));
+            if (drops.length || rare.length || coins.length) {
                 add({
                     id: `drop:${id}`, how: HOW.DROP, via: self, needs: [self], gates: gate(COMBAT, def.enemy.level),
                     // A tree does not price a fight, but its fight time still says how many kills a day bring.
                     cycleMs: null, rollMs: finite(Number(def.config?.cycleTimeMs), null),
-                    gives: [...drops.map(o => ({ key: itemKey(o.itemId), chance: chanceOf(o), perCycle: quantityOf(o) * chanceOf(o), ...amountOf(o) })), ...rare]
+                    gives: [...drops.map(o => ({ key: itemKey(o.itemId), chance: chanceOf(o), perCycle: quantityOf(o) * chanceOf(o), ...amountOf(o) })), ...rare, ...coins]
                 });
             }
             continue;
@@ -606,6 +619,47 @@ export function buildWorld(content = {}, { tierLevels = null } = {}) {
                 cycleMs: finite(Number(recipe.durationMs), null),
                 gives: outputs.map(o => ({ key: outputKey(o), chance: chanceOf(o), perCycle: quantityOf(o) * chanceOf(o), ...amountOf(o) }))
             });
+        }
+    }
+
+    // A theft: a Hideout's hero robs an enemy camp of its enemy's steal table (`crime.js`), once both
+    // stand. Its gate is the camp's Crime level, where a thief is caught at the curve's even chance,
+    // and what a cycle brings home is counted net of that catch; a give's chance is the table's own.
+    // It is a last resort for reach (`computeReach`): the pace cannot time Crime, so a theft never
+    // takes the path from a way the pace times.
+    // ⚠️ The game asks the camp to be in the Hideout's reach; the ledger takes it as placed there.
+    const hideouts = Object.entries(tokens).filter(([, def]) => stationKindOf(def) === HIDEOUT_KIND && !isObject(def.foundation));
+    if (hideouts.length) {
+        for (const [campId, campDef] of Object.entries(tokens)) {
+            if (!isObject(campDef.spawner) || isBossCampIn(content.worldTables, campId)) continue;
+            const robbed = robbedEnemyOf(campDef, typeId => tokens[typeId]);
+            if (!robbed) continue;
+            const { steal } = robbed;
+            for (const [hid, hdef] of hideouts) {
+                const keep = 1 - caughtCurveOf(hdef).evenChance / 100;
+                const skill = text(hdef.config?.skill) || 'crime';
+                const level = Math.max(finite(Number(hdef.config?.skillRequired), 1), crimeLevelOf(robbed.def));
+                add({
+                    id: `theft:${campId}:${hid}`, how: HOW.THEFT, via: tokenKey(campId), hideout: tokenKey(hid), lastResort: true,
+                    needs: [tokenKey(campId), tokenKey(hid)], tool: heroToolOf(hdef), gates: gate(skill, level),
+                    cycleMs: finite(Number(hdef.config?.cycleTimeMs), null),
+                    gives: [
+                        ...steal.outputs.map(o => ({ key: itemKey(o.itemId), chance: chanceOf(o), perCycle: quantityOf(o) * chanceOf(o) * keep, ...amountOf(o) })),
+                        ...rareGivesOf(steal.block).map(g => ({ ...g, perCycle: g.perCycle * keep })),
+                        ...coinGives(steal.coins, keep)
+                    ]
+                });
+            }
+        }
+    }
+
+    // Selling: the Bank's stack of an item worth coins pays them, no hero needed (`Coins.js`). It
+    // needs the item, never spends it as an input: selling is no use the checks count for it.
+    if (coinKey) {
+        for (const [id, def] of Object.entries(items)) {
+            const worth = id === COIN_ITEM_ID ? 0 : coinWorthOf(def);
+            if (worth <= 0) continue;
+            add({ id: `sell:${id}`, how: HOW.SELL, via: itemKey(id), needs: [itemKey(id)], cycleMs: 0, gives: coinGives(worth) });
         }
     }
 
@@ -1101,16 +1155,17 @@ const STEADY_OR_RARE = 'steady-or-rare';
 /**
  * The fixpoint: for every key the best way in (`better`), over the rules, steady gives only when
  * `only` is 'steady', steady and rare ones when 'steady-or-rare'; a one-off find's work left out, or
- * taken as luck when `finds`. Values only ever improve and are finitely many, so it ends; a key
+ * taken as luck when `finds`; a last-resort way (a theft) left out unless `lastResort`. Values only ever improve and are finitely many, so it ends; a key
  * nothing reaches is absent.
  */
-function settle(world, { classes, only = null, finds = false }) {
+function settle(world, { classes, only = null, finds = false, lastResort = false }) {
     const best = new Map();
     let changed = true;
     while (changed) {
         changed = false;
         for (const rule of world.rules) {
             if (rule.oneOff && !finds) continue;
+            if (rule.lastResort && !lastResort) continue;
             let tier = rule.floor;
             let luck = false;
             let rare = false;
@@ -1149,6 +1204,10 @@ function settle(world, { classes, only = null, finds = false }) {
  * earliest carries it on the side (`oneOffFind`). An entry only a one-off find gets, itself or down
  * its chain, is reached through it, as luck only (`oneOffOnly`).
  *
+ * A last-resort way (`rule.lastResort`, a theft) is no way in either while anything else reaches the
+ * entry: reach is worked out without it, and only an entry nothing else reaches (a one-off find
+ * included) is reached through it, its path, levels and luck read from a settle that holds it.
+ *
  * @returns {Map<string, {key, kind, id, name, planned, tier, sureTier, luckOnly, rareOnly, oneOffOnly, oneOffFind, how, via, chance, findsPerDay, maybe, levels, gate, depth, rule}>}
  *   one entry per item, Token and recipe key (and the tool and wedge keys rules need). `tier` is
  *   null when it is never reachable; `sureTier` the lowest tier by steady sources alone (null: never
@@ -1165,7 +1224,15 @@ export function computeReach(world, { luckBelow = LUCK_BELOW, steadyPerDay = STE
     const sure = settle(world, { classes, only: FIND.STEADY });
     const noLuck = settle(world, { classes, only: STEADY_OR_RARE });
     const withFinds = world.rules.some(r => r.oneOff) ? settle(world, { classes, finds: true }) : any;
-    const bestOf = (key) => any.get(key) ?? withFinds.get(key);
+    const last = world.rules.some(r => r.lastResort)
+        ? {
+            any: settle(world, { classes, lastResort: true }),
+            sure: settle(world, { classes, only: FIND.STEADY, lastResort: true }),
+            noLuck: settle(world, { classes, only: STEADY_OR_RARE, lastResort: true })
+        }
+        : null;
+    const lastOnly = (key) => !any.has(key) && !withFinds.has(key) && !!last?.any.has(key);
+    const bestOf = (key) => any.get(key) ?? withFinds.get(key) ?? last?.any.get(key);
 
     const levelsMemo = new Map();
     const levelsOf = (key, seen) => {
@@ -1202,8 +1269,8 @@ export function computeReach(world, { luckBelow = LUCK_BELOW, steadyPerDay = STE
             });
             continue;
         }
-        const surely = sure.get(key);
-        const unlucky = noLuck.get(key);
+        const surely = (lastOnly(key) ? last.sure : sure).get(key);
+        const unlucky = (lastOnly(key) ? last.noLuck : noLuck).get(key);
         const luckOnly = !unlucky || unlucky.tier > at.tier;
         const levels = levelsOf(key, new Set());
         const top = Object.entries(levels).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
@@ -1214,7 +1281,7 @@ export function computeReach(world, { luckBelow = LUCK_BELOW, steadyPerDay = STE
             sureTier: surely ? surely.tier : null,
             luckOnly,
             rareOnly: !luckOnly && (!surely || surely.tier > at.tier),
-            oneOffOnly: !any.has(key),
+            oneOffOnly: !any.has(key) && !lastOnly(key),
             oneOffFind: null,
             how: at.rule.how,
             via: at.rule.via,

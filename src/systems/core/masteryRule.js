@@ -1,6 +1,6 @@
 // the content rules for Science: the shared mastery ladder, mastery finds and Laboratories, shared by the boot audit and the CMS audit
 
-import { laboratoryOf, LABORATORY_KIND, isMasteryLevel, isMasteryKindDef, isMasteryCrop, MAX_MASTERY_LEVEL } from '../../config/registries/mastery.js';
+import { laboratoryOf, LABORATORY_KIND, isMasteryLevel, isMasteryKindDef, isMasteryCrop, isXpPerStudy, MAX_MASTERY_LEVEL, MASTERY_XP_PER_STUDY } from '../../config/registries/mastery.js';
 import { getPaletteEntry } from '../../config/registries/modifierPalette.js';
 import { statementsOf, stationKindOf, stationSkillOf, KEYWORD } from '../effects/statements.js';
 
@@ -87,6 +87,8 @@ export function ladderMessages(ladder, effects = {}) {
         const step = curve.stepPct;
         if (first != null && first !== '' && !(Number(first) > 0)) out.push(`its curve starts at "${first}" XP to level 2, which is not a number above 0: the placeholder curve's is read instead.`);
         if (step != null && step !== '' && !(Number(step) >= 0)) out.push(`its curve climbs "${step}" % a level, which is not a number from 0: the placeholder curve's is read instead.`);
+        const perStudy = curve.xpPerStudy;
+        if (perStudy != null && perStudy !== '' && !isXpPerStudy(perStudy)) out.push(`its mastery XP a study is "${perStudy}", which is not a whole number from 1: ${MASTERY_XP_PER_STUDY} is read instead.`);
     }
     const rows = Array.isArray(ladder.ladder) ? ladder.ladder : [];
     for (const row of rows) {

@@ -410,6 +410,7 @@
             "leaves": "leaves",
             "turns": "turns",
             "use": "use",
+            "stolen": "stolen",
             "finds": "finds",
             "held": "held"
         },
@@ -430,6 +431,8 @@
             "leaves": "Worked out, {from} leaves {to}",
             "turns": "{from} turns into {to}",
             "use": "Using {from} from the Bank gives {to}",
+            "stolen": "{to} is stolen from {from} by a thief",
+            "stolenAt": "A thief at a {hideout} steals {to} from {from}",
             "rareFind": "Working {from} sometimes finds {to}: a rare find",
             "givesHall": "Once {star} is bought, {from} gives {to} by Passive Production every lap: {ranks}",
             "catchWith": "{to} is caught at {from} with a {tool}",
@@ -461,6 +464,7 @@
             "someWorldsRing": "Ring {ring}\nin some worlds",
             "event": "Special event",
             "eventNamed": "{name}\nspecial event",
+            "sell": "Selling items\nfrom the Bank",
             "hallStar": "{star}"
         }
     },

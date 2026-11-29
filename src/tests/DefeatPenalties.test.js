@@ -9,13 +9,17 @@ import { DEFEAT_PENALTY } from '../config/loopConstants.js';
 // `vi.hoisted` because vi.mock factories are hoisted above normal top-level
 // consts — without it the item factory runs before TABLE exists and the card
 // registry logs "Cannot access 'TABLE' before initialization" on load.
-const { TABLE } = vi.hoisted(() => ({
+const { TABLE, STATEMENTS } = vi.hoisted(() => ({
     TABLE: {
         g_sword:  { id: 'g_sword',  name: 'Sword',  equipSlot: 'hand' },
         c_pie:    { id: 'c_pie',    name: 'Pie',    equipSlot: 'food' },
         c_ale:    { id: 'c_ale',    name: 'Ale',    equipSlot: 'drink' },
-        c_potion: { id: 'c_potion', name: 'Potion', equipSlot: 'consumable' }
-    }
+        c_potion: { id: 'c_potion', name: 'Potion', equipSlot: 'consumable' },
+        c_elixir: { id: 'c_elixir', name: 'Elixir', equipSlot: 'consumable' },
+        c_arrow:  { id: 'c_arrow',  name: 'Arrow',  equipSlot: 'consumable' }
+    },
+    // What an item does when carried: only the elixir waits on a fight starting.
+    STATEMENTS: { c_elixir: [{ when: { event: 'COMBAT_ENGAGED' } }] }
 }));
 
 let hero;
@@ -35,6 +39,10 @@ vi.mock('../config/registries/equipmentConstants.js', () => ({
     // The Prep Phase class (potions/scrolls/runes) — mirrors the real registry,
     // where `consumable` is the only id of kind CONSUMABLE.
     isConsumableCategory: vi.fn((cat) => cat === 'consumable')
+}));
+
+vi.mock('../systems/hero/HeroEffects.js', () => ({
+    itemStatements: vi.fn((id) => STATEMENTS[id] || [])
 }));
 
 vi.mock('../systems/hero/HeroManager.js', () => ({
@@ -97,12 +105,27 @@ describe('Consumable loss walks the HERO GRID (D-19 + C-7/C-8)', () => {
         expect(bank.c_ale).toBe(40);        // not carried, so untouched
     });
 
-    // Defeat keeps today's cost (owner, brief 220): food and drink stacks are taxed; the
-    // Consumable class (elixirs) was exempt and stays so.
-    it('exempts the Consumable class (elixirs) from stack loss', () => {
+    it('exempts a Consumable that is not a drink (a plain potion, arrows) from stack loss', () => {
+        hero._equipped.push({ index: 4, category: 'consumable', itemId: 'c_arrow' });
+        bank.c_arrow = 40;
         applyDefeatPenalties('hero_1');
 
         expect(bank.c_potion).toBe(80);
+        expect(bank.c_arrow).toBe(40);
+    });
+
+    it('takes a quarter of an elixir held in the Drink slot, by the same rounding as any stack', () => {
+        hero._equipped = [{ index: 2, category: 'consumable', itemId: 'c_elixir' }, { index: 3, category: 'food', itemId: 'c_pie' }];
+        bank.c_elixir = 8;
+        applyDefeatPenalties('hero_1');
+
+        expect(bank.c_elixir).toBe(6);
+        expect(bank.c_pie).toBe(75);
+
+        hero._equipped = [{ index: 2, category: 'consumable', itemId: 'c_elixir' }];
+        bank.c_elixir = 3;
+        applyDefeatPenalties('hero_1');
+        expect(bank.c_elixir).toBe(2);      // ceil(0.75) = 1, as a stack of food loses
     });
 
     it('still taxes food and drink, which are not exempt', () => {

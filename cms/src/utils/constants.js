@@ -151,6 +151,9 @@ export {
 // Enemy moves: the few attacks an enemy picks from each swing (a type to hit with, an effect to land), their shapes and the audit's sentences. The game's own.
 export { MOVE_TARGETS, MOVE_LASTS, moveLastsFor, moveProblems, enemyMovesOf } from '../../../src/config/registries/enemyMoves.js';
 
+// A chance as the player reads it (`75%`), for the move editor's share beside a weight. The game's own.
+export { chanceText } from '../../../src/utils/Formatters.js';
+
 // Enemy kinds: none to two library effects an enemy always carries, what the Token editor offers in its kind boxes, and the numbers a fight starts from with them added. The game's own.
 export { MAX_ENEMY_KINDS, enemyKindsOf } from '../../../src/config/registries/enemyKinds.js';
 export { enemyFightNumbers, isKindCandidate, kindResistances } from '../../../src/systems/effects/enemyKindEffects.js';
@@ -215,10 +218,10 @@ export { bandsOfShop, shopBandFindings, FIRST_LATER_BAND_FROM } from '../../../s
 // Milestone perks: the shape of a skill's perk table and the content checks for one. The game's own rules and wording.
 export { DEFAULT_PERK_LEVELS, MIN_PERK_LEVEL, isPerkLevel, perkRowsOf, normaliseSkillPerks } from '../../../src/systems/hero/perkTable.js';
 export { perkFindings } from '../../../src/systems/core/perkRule.js';
-// Science: a Laboratory (`laboratory: { maxLevel }`) studies a node for its kind's mastery; every kind climbs the one Mastery Ladder (`data/masteryLadder.json`). The shapes and the audit's words are the game's.
+// Science: a Laboratory (`laboratory: { maxLevel }`) studies a kind of node or enemy for its mastery; every kind climbs the one Mastery Ladder (`data/masteryLadder.json`). The shapes and the audit's words are the game's.
 export {
   LABORATORY_KIND, MAX_MASTERY_LEVEL, DEFAULT_MASTERY_CURVE, MASTERY_XP_PER_STUDY, laboratoryOf, masteryCurveOf, masteryLadderOf,
-  xpForMasteryLevel, isMasteryLevel, isMasteryKindDef,
+  xpForMasteryLevel, isMasteryLevel, isMasteryKindDef, isXpPerStudy,
 } from '../../../src/config/registries/mastery.js';
 export { masteryFindings, ladderMessages, LADDER_ENTITY } from '../../../src/systems/core/masteryRule.js';
 // A water Token's catch pools (tool kind × bait → a weighted catch): the game's own reader, so the Catch pools block and the game read the same pools.

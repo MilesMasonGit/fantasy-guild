@@ -129,6 +129,29 @@ export function hasStealTable(def) {
 }
 
 /**
+ * The enemy a camp is robbed of: the first enemy its spawns name (with a weight above 0) that
+ * carries a steal table, as `{ typeId, def, steal }`, or null when none does (or it is no spawner).
+ * `defOf(typeId)` reads a Token type, so the game's registry and the ledger's content share this.
+ */
+export function robbedEnemyOf(campDef, defOf) {
+    const spawns = campDef?.spawner?.spawns;
+    if (!Array.isArray(spawns)) return null;
+    for (const entry of spawns) {
+        const def = entry?.typeId && Number(entry.weight) > 0 ? defOf(entry.typeId) : null;
+        if (def?.enemy?.level == null) continue;
+        const steal = stealOf(def);
+        if (steal) return { typeId: entry.typeId, def, steal };
+    }
+    return null;
+}
+
+/** Whether a camp type is a boss camp, never robbed: a kit of the world tables names it among its `bossCamps`. */
+export function isBossCampIn(tables, typeId) {
+    if (!typeId) return false;
+    return (tables?.kits || []).some(kit => Array.isArray(kit?.bossCamps) && kit.bossCamps.includes(typeId));
+}
+
+/**
  * The Crime level of the camp an enemy guards: its steal table's `crimeLevel` where written, else
  * the enemy's own level (owner 2026-11-25), else 1.
  */

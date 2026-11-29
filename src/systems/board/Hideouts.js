@@ -3,7 +3,9 @@
 import { getTokenType } from '../../config/registries/tokenRegistry.js';
 import { isEnemyDef } from '../../config/registries/enemyProfile.js';
 import { worldTables } from '../../config/registries/worldTablesRegistry.js';
-import { HIDEOUT_KIND, stealOf, crimeLevelOf, caughtCurveOf, caughtChance } from '../../config/registries/crime.js';
+import {
+    HIDEOUT_KIND, crimeLevelOf, caughtCurveOf, caughtChance, robbedEnemyOf, isBossCampIn
+} from '../../config/registries/crime.js';
 import { stationKindOf } from '../effects/statements.js';
 import { EFFECT_TYPES } from '../effects/constants.js';
 import * as BoardState from './BoardState.js';
@@ -54,8 +56,7 @@ export function isHideout(def) {
 
 /** Whether a Token type is a boss camp: a kit of the world tables names it among its `bossCamps`. */
 export function isBossCampType(typeId) {
-    if (!typeId) return false;
-    return (worldTables()?.kits || []).some(kit => Array.isArray(kit?.bossCamps) && kit.bossCamps.includes(typeId));
+    return isBossCampIn(worldTables(), typeId);
 }
 
 /**
@@ -63,15 +64,7 @@ export function isBossCampType(typeId) {
  * `{ typeId, def, steal }`, or null when none does (or it is no spawner).
  */
 export function robbedEnemyOfType(campTypeId) {
-    const spawns = getTokenType(campTypeId)?.spawner?.spawns;
-    if (!Array.isArray(spawns)) return null;
-    for (const entry of spawns) {
-        const def = entry?.typeId && Number(entry.weight) > 0 ? getTokenType(entry.typeId) : null;
-        if (!isEnemyDef(def)) continue;
-        const steal = stealOf(def);
-        if (steal) return { typeId: entry.typeId, def, steal };
-    }
-    return null;
+    return robbedEnemyOf(getTokenType(campTypeId), getTokenType);
 }
 
 /**

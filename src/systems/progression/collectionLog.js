@@ -1,11 +1,13 @@
 // the collection log: what the guild has had, made and beaten this run, for the Encyclopedia's ticks
 
 import { GameState } from '../../state/GameState.js';
+import { COIN_ITEM_ID } from '../../config/registries/coinCosts.js';
 
 /**
  * Each Encyclopedia entry carries a tick once this run has it:
  *
  * - an **item** once it reached the Bank (`collection.discoveredItems`, `RegistryManager.recordItemGain`);
+ *   the coin item, never banked, while the guild holds any coins;
  * - a **Token** once one has stood on the guild's mat (`collection.tokensHad`, written by
  *   `BoardState.addToken`), or stands on any of the guild's Regions now;
  * - an **enemy** once beaten (`collection.enemyKillCounts`, counted by `CombatResolutionProcessor`
@@ -67,8 +69,10 @@ export function collectedOf(state = GameState.state) {
     }
     const kills = c.enemyKillCounts || {};
     const enemies = new Set(Object.keys(kills).filter(id => kills[id] > 0));
+    const items = new Set(keys(c.discoveredItems));
+    if (Number(state?.progress?.coins) > 0) items.add(COIN_ITEM_ID);
     return {
-        items: new Set(keys(c.discoveredItems)),
+        items,
         tokens,
         enemies,
         recipes: new Set(keys(c.recipesMade))
