@@ -1259,7 +1259,14 @@ function cleanSpecks(map, least) {
     return changed;
 }
 
-/** Cells from samples: water at half (a quarter on a river's middle line), then the land at half, else the ground. */
+/**
+ * A dry cell's terrain: the dry terrain with more of its samples, a tie going to the middle ground. (Round 1 asked
+ * the land for half the cell, so a shore cell of 7 water, 5 grass and 4 sand samples became sand: a line of middle
+ * ground one cell wide along every shore between water and the other dry terrain.)
+ */
+const landWins = (landN, wetN) => 2 * landN > SAMPLES * SAMPLES - wetN;
+
+/** Cells from samples: water at half (a quarter on a river's middle line, as the game), else the dry terrain with more. */
 function cellsFromSamples(map, ground, land, middles) {
     const counts = new Uint8Array(NC * 3);
     for (let p = 0; p < NS; p++) counts[cellOfSample[p] * 3 + map[p]]++;
@@ -1269,7 +1276,7 @@ function cellsFromSamples(map, ground, land, middles) {
     for (let c = 0; c < NC; c++) {
         const w = counts[c * 3 + W];
         if (w >= HALF || (middles[c] && w >= SAMPLES * SAMPLES / 4)) out[c] = W;
-        else if (counts[c * 3 + l] >= HALF) out[c] = l;
+        else if (landWins(counts[c * 3 + l], w)) out[c] = l;
         else out[c] = g;
     }
     return out;
@@ -1309,6 +1316,26 @@ function lostShapes(map, cells) {
         }
     }
     return { count, area };
+}
+
+/**
+ * Cells one cell wide: a cell whose neighbours on both sides (left and right, or above and below) are another
+ * terrain, a spit, neck or sliver the cells keep only as a line of single cells. A river's cells (its middle line)
+ * are not counted: a river keeps its own banks.
+ */
+function narrowCells(cells, middles) {
+    let n = 0;
+    for (let j = 0; j < ROWS; j++) {
+        for (let i = 0; i < COLS; i++) {
+            const c = j * COLS + i;
+            if (middles[c]) continue;
+            const t = cells[c];
+            const across = i > 0 && i < COLS - 1 && cells[c - 1] !== t && cells[c + 1] !== t;
+            const down = j > 0 && j < ROWS - 1 && cells[c - COLS] !== t && cells[c + COLS] !== t;
+            if (across || down) n++;
+        }
+    }
+    return n;
 }
 
 /** How much of the drawing its cells disagree with: the share of samples whose terrain is not their cell's. */
@@ -1435,17 +1462,24 @@ export function makeMat(biomeId, seed, { style = STYLE, thin = true, slow = fals
                 // As round 1: the samples, their cells and the water's cells at every step of the bisection.
                 landCount = (th) => {
                     for (let p = 0; p < NS; p++) landS[p] = !waterS[p] && L.landF[p] > th ? 1 : 0;
-                    const c = cellsOf(landS);
+                    const landN = new Uint8Array(NC);
+                    const wetN = new Uint8Array(NC);
+                    for (let p = 0; p < NS; p++) {
+                        if (landS[p]) landN[cellOfSample[p]]++;
+                        if (waterS[p]) wetN[cellOfSample[p]]++;
+                    }
                     const wc = cellsOf(waterS, L.middles, L.riverS);
                     let n = 0;
-                    for (let k = 0; k < NC; k++) if (c[k] && !wc[k]) n++;
+                    for (let k = 0; k < NC; k++) if (!wc[k] && landWins(landN[k], wetN[k])) n++;
                     return n;
                 };
             } else {
-                // A dry cell turns land once half its samples are dry and above θ: each cell's turning θ once.
+                // A dry cell turns land once more of its samples are land than middle ground: each cell's turning θ once.
                 const wc = cellsOf(waterS, L.middles, L.riverS);
+                const wetN = new Uint8Array(NC);
+                for (let p = 0; p < NS; p++) if (waterS[p]) wetN[cellOfSample[p]]++;
                 const dryS = Uint8Array.from(waterS, v => (v ? 0 : 1));
-                const turns = turnAt(L.landF, dryS, (c) => (wc[c] ? NS : HALF));
+                const turns = turnAt(L.landF, dryS, (c) => (wc[c] ? NS : Math.floor((SAMPLES * SAMPLES - wetN[c]) / 2) + 1));
                 landCount = (th) => countAbove(turns, th);
             }
             const thL = timed('fit', () => bisect(landCount, want, -500, 500));
@@ -1470,7 +1504,7 @@ export function makeMat(biomeId, seed, { style = STYLE, thin = true, slow = fals
             want += L.target[L.land] - counts[L.land];
             wantW += L.target.water - counts.water;
         }
-        last = { ...result, attempt, notes: L.notes, land: L.land };
+        last = { ...result, attempt, notes: L.notes, land: L.land, middles: L.middles };
         if (!result.fails.length) break;
     }
     const pct = (t) => Math.round(1000 * last.counts[t] / NC) / 10;
@@ -1480,7 +1514,7 @@ export function makeMat(biomeId, seed, { style = STYLE, thin = true, slow = fals
         shares: { grass: pct('grass'), stone: pct('stone'), water: pct('water') },
         regions: last.regions, hall: last.hall, fails: last.fails, ok: last.fails.length === 0,
         retries: last.attempt, fixups, firstFails, notes: last.notes, cleaned: last.cleaned, thinned: last.thinned,
-        disagree: disagreement(last.map, last.cells), lost: lostShapes(last.map, last.cells),
+        disagree: disagreement(last.map, last.cells), lost: lostShapes(last.map, last.cells), narrow: narrowCells(last.cells, last.middles),
         cols: COLS, rows: ROWS, nx: NX, ny: NY, step: STEP,
         cells: Array.from(last.cells).join(''), samples: Array.from(last.map).join('')
     };
@@ -1522,6 +1556,7 @@ function stats(n) {
         const smallest = { grass: Infinity, stone: Infinity, water: Infinity };
         let thinned = 0;
         let disagree = 0;
+        let narrow = 0;
         const t1 = Date.now();
         for (let k = 0; k < n; k++) {
             const m = makeMat(biomeId, 1000 + k);
@@ -1536,6 +1571,7 @@ function stats(n) {
             }
             thinned += m.thinned;
             disagree += m.disagree;
+            narrow += m.narrow;
         }
         for (const k of Object.keys(all)) all[k] += tally[k];
         const span = (t) => {
@@ -1545,7 +1581,7 @@ function stats(n) {
         };
         const whyText = Object.entries(why).sort((a, b) => b[1] - a[1]).map(([f, c]) => `${f} x${c}`).join('; ') || 'none';
         console.log(`${biomeId.padEnd(13)} first ${tally.first}, fix-up ${tally.fixed}, retry ${tally.retried}, failed ${tally.failed} of ${n}; `
-            + `${((Date.now() - t1) / n).toFixed(0)} ms a mat; thinned ${(thinned / n).toFixed(0)} samples a mat; drawing off its cells ${(100 * disagree / n).toFixed(1)} %`
+            + `${((Date.now() - t1) / n).toFixed(0)} ms a mat; thinned ${(thinned / n).toFixed(0)} samples a mat; one-cell-wide cells ${(narrow / n).toFixed(1)} a mat; drawing off its cells ${(100 * disagree / n).toFixed(1)} %`
             + `\n    ${span('grass')}\n    ${span('stone')}\n    ${span('water')}\n    first-try misses: ${whyText}`);
     }
     console.log(`all: first ${all.first}, fix-up ${all.fixed}, retry ${all.retried}, failed ${all.failed}; ${n * 15} mats in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
@@ -1601,6 +1637,7 @@ function crinkle(n) {
         let lost = 0;
         let lostArea = 0;
         let withLost = 0;
+        let narrow = 0;
         for (const biomeId of Object.keys(BIOMES)) {
             for (let k = 0; k < n; k++) {
                 const m = makeMat(biomeId, 3000 + k, opts);
@@ -1608,12 +1645,13 @@ function crinkle(n) {
                 off += m.disagree;
                 lost += m.lost.count;
                 lostArea += m.lost.area;
+                narrow += m.narrow;
                 if (m.lost.count) withLost++;
                 if (m.ok) ok++;
             }
         }
         const total = n * 15;
-        console.log(`${label.padEnd(30)} shapes the cells lose: ${(lost / total).toFixed(1)} a mat (${withLost} of ${total} mats have one; ${(lostArea / total).toFixed(0)} samples a mat); `
+        console.log(`${label.padEnd(30)} one-cell-wide cells: ${(narrow / total).toFixed(1)} a mat; shapes the cells lose: ${(lost / total).toFixed(1)} a mat (${withLost} of ${total} mats have one; ${(lostArea / total).toFixed(0)} samples a mat); `
             + `under two cells wide: ${(100 * thinned / total / NS).toFixed(2)} % of the mat; drawing off its cells ${(100 * off / total).toFixed(2)} %; rulings held ${ok} of ${total}`);
     }
 }

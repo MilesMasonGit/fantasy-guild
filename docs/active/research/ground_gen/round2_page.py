@@ -211,7 +211,7 @@ def main():
         f'{wander} % of the half mat from the middle.',
         'Every biome of the concept doc\'s section 4, four seeds each: for each biome a seed that rolls each feature on its menu by itself, then one with none.',
         'Shares rolled in each biome\'s range; every terrain at least 10 %, each with one region of at least 96 cells (six Tokens 128 apart); water at most 50 %.',
-        'Nothing narrower than two cells survives outside a river, so the 32-unit cells hold every shape drawn here (8 units a pixel).',
+        'Nothing narrower than two cells survives outside a river, so every shape drawn here (8 units a pixel) holds at least one of the 32-unit cells.',
         f'{held} of {len(mats)} samples met rulings 2 and 6; {retried} needed a retry (new shapes, same shares), {fixed} more only a fix-up (refitted).']
 
     def rows_for(group, scale, label_w):
@@ -250,9 +250,8 @@ def main():
         ts = []
         for m, name in ((before, 'Round 1 B, as drawn'), (before, 'Round 1 B, its cells'), (after, 'Round 2 B, as drawn'), (after, 'Round 2 B, its cells')):
             im = mat_image(m, scale) if 'drawn' in name else cells_image(m, scale)
-            lost = m['lost']['count']
-            note = (f"shapes the cells lose: {lost}", BAD if lost else GOOD)
-            thin = f"under two cells wide: {100 * m['thinned'] / 31680:.1f} % of the mat" + (' (kept)' if m is before else ' (given to the ground beside)')
+            note = (f"cells one cell wide: {m['narrow']}", INK)
+            thin = f"under two cells wide: {100 * m['thinned'] / 31680:.1f} % of the mat" + (' (kept)' if m is before else ' (removed)')
             ts.append(tile(im, (name, note, thin, f"seed {m['seed']}"), scale))
         rows.append((lab, ts))
     g = grid(rows, 260)
