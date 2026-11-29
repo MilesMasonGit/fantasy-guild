@@ -16,7 +16,7 @@ import { getHeroWeaponSlot } from '../combat/CombatFormulas.js';
 import { isSpentCategory, isAlwaysOn } from '../core/consumableRule.js';
 import { earnedPerkRefs } from './HeroPerks.js';
 import { skillsWithPerks, perkRowsFor } from '../../config/registries/perkRegistry.js';
-import { toolOf, isCatchKind, HAND_CATEGORY } from '../../config/registries/toolKinds.js';
+import { toolOf, HAND_CATEGORY } from '../../config/registries/toolKinds.js';
 import { fittingToolSlotOf } from '../equipment/HeroTools.js';
 import { getTokenType } from '../../config/registries/tokenRegistry.js';
 import { summonOf } from '../../config/registries/summonRules.js';
@@ -70,13 +70,11 @@ function lendingEntries(hero) {
 }
 
 /**
- * Whether an item lends only to the work it is used for: a gathering tool held in the hands. A
- * fishing tool (`toolKinds.isCatchKind`) lends from anywhere in hand, as it always has.
+ * Whether an item lends only to the work it is used for: a gathering tool held in the hands, a
+ * fishing tool too (a rod's Speed reaches the water it fishes, never a vein).
  */
 export function lendsAtWorkOnly(def) {
-    if (def?.equipSlot !== HAND_CATEGORY) return false;
-    const tool = toolOf(def);
-    return !!tool && !isCatchKind(tool.kind);
+    return def?.equipSlot === HAND_CATEGORY && !!toolOf(def);
 }
 
 const NO_STATEMENTS = Object.freeze([]);
@@ -84,8 +82,8 @@ const NO_STATEMENTS = Object.freeze([]);
 /**
  * The statements of the tool hero `hero` uses for work that needs `need` (`toolKinds.neededToolOf`):
  * the best fitting tool in hand (`HeroTools.fittingToolSlotOf`), so carrying three pickaxes lends
- * one pickaxe's Speed, the best one's. Empty for no need, no fitting tool, or a fishing tool (which
- * lends through the loadout). Stamped like {@link loadoutStatements}'s, `sourceItemIds` the tool.
+ * one pickaxe's Speed, the best one's, and two rods the better rod's. Empty for no need or no
+ * fitting tool. Stamped like {@link loadoutStatements}'s, `sourceItemIds` the tool.
  *
  * ⚠️ Kept per item definition, checked against the library entries it read on every call, like
  * the loadout: the work time asks this for every worked Token on every tick. Frozen: shared.

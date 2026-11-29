@@ -47,17 +47,20 @@ export function toolsOfHero(hero) {
 }
 
 /**
- * The tool hero `heroId` fishes with at a water whose pools take `kinds`: the first backed tool in
- * grid order (the first hand) of one of those kinds, as `{ itemId, kind, tier }`, or null. A rod in
- * the first hand and a net in the second fish with the rod wherever the water has a rod pool.
+ * The tool hero `heroId` fishes with at a water whose pools take `kinds`, as `{ itemId, kind, tier }`,
+ * or null: {@link fittingToolSlotOf}'s. A rod in the first hand and a net in the second fish with
+ * the rod wherever the water has a rod pool; of two rods, the better one fishes.
  */
 export function catchToolOf(heroId, kinds) {
     if (!Array.isArray(kinds) || !kinds.length) return null;
     const hero = heroRecord(heroId);
     if (!hero) return null;
     if (isSummoned(hero)) return { itemId: null, kind: kinds[0], tier: 1 };
-    const tool = toolsOfHero(hero).find(t => t.backed && kinds.includes(t.kind));
-    return tool ? { itemId: tool.itemId, kind: tool.kind, tier: tool.tier } : null;
+    const slot = fittingToolSlotOf(heroId, { kind: kinds[0], kinds, minTier: 1 });
+    if (slot === null) return null;
+    const itemId = getGrid(hero)[slot];
+    const tool = heldTool(itemId);
+    return { itemId, kind: tool.kind, tier: tool.tier };
 }
 
 /** Whether hero `heroId` holds a backed tool that answers `need`. No need, or a Summoned worker: true. */
@@ -69,8 +72,9 @@ export function holdsToolFor(heroId, need) {
 
 /**
  * The item id of the backed tool hero `heroId` works `need` with, or null (also for no need): the
- * highest tier that answers it, the first in grid order among equals. At water it is the first tool
- * of any kind the water takes, whatever its tier, as {@link catchToolOf} picks it.
+ * highest tier that answers it, the first in grid order among equals. At water the first backed
+ * tool in grid order of a kind the water takes picks the kind, and so the pool: the best of that
+ * kind fishes, whatever the other hand holds.
  */
 export function fittingToolOf(heroId, need) {
     const slot = fittingToolSlotOf(heroId, need);
@@ -83,7 +87,7 @@ export function fittingToolSlotOf(heroId, need) {
     const hero = heroRecord(heroId);
     if (!hero) return null;
     const grid = getGrid(hero);
-    const firstWins = Array.isArray(need.kinds);
+    let kind = Array.isArray(need.kinds) ? null : need.kind;
     let best = null;
     let bestTier = 0;
     for (let slot = 0; slot < grid.length; slot++) {
@@ -91,7 +95,8 @@ export function fittingToolSlotOf(heroId, need) {
         if (!itemId) continue;
         const tool = heldTool(itemId);
         if (!toolMeets(tool, need) || !slotBacked(hero, slot)) continue;
-        if (firstWins) return slot;
+        if (kind === null) kind = tool.kind;
+        if (tool.kind !== kind) continue;
         if (tool.tier > bestTier) {
             best = slot;
             bestTier = tool.tier;
