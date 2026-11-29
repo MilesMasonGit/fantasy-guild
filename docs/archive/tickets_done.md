@@ -632,3 +632,4 @@ T-772 — A carried shrine's light does not burn; it burns again once put down �
 T-754 — Recalculate never offers or keeps a value source that deadlocks the price walk (a cycle check in the anchor election; the Apple Seed card is now an explaining row; no shipped value moved) — 79128d293 — 2026-11-29
 T-789 — The GDD's What ships line rewritten from the data: neighbour rules as Provides in reach (supports, buildings, weather); the placement limit is engine-only; one retired promotion; the Windmill is a station — 253cf810a — 2026-11-29
 T-758 — A world camp takes its stage from the highest plan tier of the enemies it spawns, in the reach engine; 54 false reachable-before-its-tier warnings gone — c77061206 — 2026-11-29
+T-768 — A summon with no sprite of its own is drawn as the enemy it copies in spectral blue with a pale ring (look A, owner 2026-11-29), precomputed by the sprite-fx generator — 6ce2f4b5b — 2026-11-29

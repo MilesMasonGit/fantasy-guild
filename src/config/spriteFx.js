@@ -22,7 +22,7 @@
 export const SPRITE_FX_DIR = '_gen/sprite-fx';
 
 /** Bump to make every machine regenerate everything on its next start. */
-export const SPRITE_FX_VERSION = 4;
+export const SPRITE_FX_VERSION = 5;
 
 /**
  * The outline colours, as RGB. `work` is `--color-gi-success` (#09b554);
@@ -132,11 +132,51 @@ export function ditherKeeps(x, y, share) {
     return x % 2 === 0 && y % 2 === 0;
 }
 
+/**
+ * The look a summon wears while it borrows its enemy's art, so it reads as the guild's and not a
+ * hostile copy: **spectral blue**. Every art pixel is turned toward `hue` at its own lightness (its
+ * saturation kept, never below `minSat`) and mixed in at `strength`; the art's near-black outline
+ * (lightness under `keepDarkBelow`) stays as it is. While it rests it wears a 1-art-pixel `ring` in
+ * `ringRgb` (#7dd3fc), the outline rule's ring; hover's white outline replaces it.
+ * The numbers are the ones the owner picked from `docs/active/research/summon_look/` (look A).
+ */
+export const SUMMON_LOOK = Object.freeze({
+    name: 'spectral',
+    hue: 200,
+    minSat: 0.45,
+    strength: 0.6,
+    keepDarkBelow: 0.1,
+    ring: 'summon',
+    ringRgb: Object.freeze([125, 211, 252])
+});
+
+/**
+ * Which sprites get a summon-look copy and ring: the enemies' single sprites, the only art a summon
+ * borrows (its figure is a still; a sheet animates an enemy Token, never a summon).
+ */
+export function isSummonBorrowable(rel) {
+    return /^assets\/enemies\//i.test(rel) && !sheetGridOf(rel);
+}
+
 /** Folder names, relative to `SPRITE_FX_DIR`. */
 export const silhouetteFolder = () => 'sil';
 export const outlineFolder = (colour) => `ol-${colour}`;
 export const tintFolder = (colour) => `tint-${colour}`;
 export const ditherFolder = (share, tint = null) => (tint ? `dither-${tint}-${share}` : `dither-${share}`);
+export const summonLookFolder = () => `summon-${SUMMON_LOOK.name}`;
+
+/** The summon-look copy of asset `rel` (`assets/...`), as a public path, or null where none is made. */
+export function summonLookPath(rel) {
+    return typeof rel === 'string' && isSummonBorrowable(rel) ? `${SPRITE_FX_DIR}/${summonLookFolder()}/${rel}` : null;
+}
+
+/** The asset a summon-look path (leading `/` or not) was made from, or null for any other path. */
+export function summonLookSource(p) {
+    if (typeof p !== 'string') return null;
+    const prefix = `${SPRITE_FX_DIR}/${summonLookFolder()}/`;
+    const s = p.replace(/^\/+/, '');
+    return s.startsWith(prefix) && s.slice(prefix.length).startsWith('assets/') ? s.slice(prefix.length) : null;
+}
 
 /**
  * The hard shadow's offset, in whole screen pixels: 2 art pixels, where one

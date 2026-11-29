@@ -15,6 +15,7 @@ const ART_STYLE = Object.freeze({ pointerEvents: 'none' });
 const LIMP_ART_STYLE = Object.freeze({ ...ART_STYLE, filter: LIMP_FILTER });
 import { resolveSpritePath, resolveAnimationPath } from '../../../utils/AssetManager.js';
 import { isElementOpaqueAtPoint, onFigurePart } from '../../utils/alphaHitTest.js';
+import { restingOutline } from '../../utils/spriteFx.js';
 import { EventBus, UI_LISTENER } from '../../../systems/core/EventBus.js';
 import { useMatFit } from './MatFitContext.jsx';
 import { isRealAttack } from './hitAnimations.js';
@@ -371,7 +372,8 @@ const MatHeroBody = memo(function MatHeroBody({
                             src={staticArt}
                             alt={name || 'Hero'}
                             size={artPx}
-                            outline={outline}
+                            // A summon borrowing its enemy's art wears its ring at rest; hover's outline replaces it.
+                            outline={outline || restingOutline(staticArt)}
                             className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
                             style={{ transform: facingLeft ? 'scaleX(-1)' : 'none' }}
                         />

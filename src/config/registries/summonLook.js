@@ -2,13 +2,14 @@
 
 import { resolveSpritePath } from '../../utils/AssetManager.js';
 import { isSummonType, summonOf } from './summonRules.js';
+import { SUMMON_LOOK, summonLookPath } from '../spriteFx.js';
 
 /**
- * The look a borrowed enemy sprite wears, so a summon reads as the guild's and not a hostile copy.
- * Null draws the enemy's art as it is. The owner picks it from a screenshot page
- * (`docs/active/research/summon_look/`); the pick is this value and the generated images it names.
+ * The look a borrowed enemy sprite wears, so a summon reads as the guild's and not a hostile copy:
+ * `SUMMON_LOOK`'s, a recoloured copy of the enemy's art the sprite-fx generator makes, with a ring
+ * the mat draws while it rests. Null would draw the enemy's art as it is.
  */
-export const BORROWED_LOOK = null;
+export const BORROWED_LOOK = SUMMON_LOOK.name;
 
 /** A Token's own art name, as `tokenSpritePath` reads it: its `sprite`, else its id. */
 function ownArtOf(def) {
@@ -25,7 +26,9 @@ function isEnemy(def) {
  * worker's figure): `{ sprite, borrowed, look }`.
  *
  * - Its own art when that resolves to a file: a summon sprite dropped into `public/assets/` wins.
- * - Else the art of the enemy its block names (`summon.of`), `borrowed`, wearing {@link BORROWED_LOOK}.
+ * - Else the art of the enemy its block names (`summon.of`), `borrowed`, wearing {@link BORROWED_LOOK}:
+ *   `sprite` is then the generated copy's path (`_gen/sprite-fx/summon-…/assets/…`), which
+ *   `resolveSpritePath` hands back as it is, so every place that draws a summon draws the look.
  * - Else `sprite` null: nothing to draw, as before (the content audit names an `of` that is no enemy).
  *
  * `tokenOf(typeId)` looks a Token type up, so this module needs no registry. Null for a Token that
@@ -38,6 +41,11 @@ export function summonLook(def, tokenOf) {
     const of = summonOf(def).of;
     const enemy = of && typeof tokenOf === 'function' ? tokenOf(of) : null;
     const enemyArt = isEnemy(enemy) ? ownArtOf(enemy) : null;
-    if (enemyArt && resolveSpritePath(enemyArt)) return { sprite: enemyArt, borrowed: true, look: BORROWED_LOOK };
+    const enemyPath = enemyArt ? resolveSpritePath(enemyArt) : null;
+    if (enemyPath) {
+        // Art the generator makes no copy of (a sheet, art outside the enemies' folder) is drawn as it is.
+        const tinted = BORROWED_LOOK ? summonLookPath(enemyPath) : null;
+        return tinted ? { sprite: tinted, borrowed: true, look: BORROWED_LOOK } : { sprite: enemyArt, borrowed: true, look: null };
+    }
     return { sprite: null, borrowed: false, look: null };
 }
