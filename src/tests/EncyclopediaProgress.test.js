@@ -71,7 +71,8 @@ describe('what counts toward a total', () => {
         for (const row of rows) {
             expect(row.found).toBe(0);
             expect(row.total).toBeGreaterThan(0);
-            expect(row.total).toBe(shipped.byKind[row.kind].filter(e => Number.isInteger(shipped.reachOf(e.key)?.tier) && !shipped.reachOf(e.key).maybe).length);
+            // The coin item counts only once the guild holds coins (they never reach the Bank).
+            expect(row.total).toBe(shipped.byKind[row.kind].filter(e => e.id !== 'item_coins' && Number.isInteger(shipped.reachOf(e.key)?.tier) && !shipped.reachOf(e.key).maybe).length);
         }
     });
 });

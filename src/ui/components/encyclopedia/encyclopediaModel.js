@@ -15,6 +15,7 @@ import { linesOf } from '../../../systems/board/PassiveProduction.js';
 // The authored sky goes in as this loads: the Hall's tracks are read from it.
 import '../../../config/registries/hallStarRegistry.js';
 import { wordStartsMatch } from '../drawer/bankSort.js';
+import { COIN_ITEM_ID } from '../../../config/registries/coinCosts.js';
 
 /**
  * The encyclopedia reads the progression ledger's world (`ledger/engine.js`) over the game's own
@@ -116,6 +117,9 @@ function sortByName(list) {
  *   stands for the ledger's Wishing Well rule, which knows only rank 1;
  * - `content.events`: an event that can land (`eventTable.isRunnable`) is a way in to its Token
  *   (`how: EVENT_WAY`, `event: { id, name, renamed }`).
+ * A theft's row comes from the camp robbed (`via`) and names the Hideout whose thief robs it
+ * (`hideout`). Selling is one row on the coin item however many items sell (`sellers` counts them),
+ * never a use of each item.
  *
  * @returns {{
  *   entries: Map<string, {key, kind, id, name, def}>,
@@ -178,9 +182,18 @@ export function buildEncyclopedia(content = gameContent()) {
     const hallKey = entries.has(tokenKey(GUILD_HALL)) ? tokenKey(GUILD_HALL) : null;
     const hallRows = Array.isArray(content.hallProduction) ? content.hallProduction : null;
 
+    // Selling is one way in to coins, however many items sell: the ledger writes a rule per item.
+    let sellers = 0;
+    let coinOfSale = null;
+
     for (const rule of world.rules) {
         // The Hall's tracks, at every rank, stand for the ledger's Well (rank 1 only).
         if (hallRows && rule.how === HOW.UPGRADE) continue;
+        if (rule.how === HOW.SELL) {
+            if (shown(rule.via)) sellers += 1;
+            coinOfSale ??= rule.gives[0]?.key ?? null;
+            continue;
+        }
         if (NOT_SHOWN.has(rule.how)) continue;
         if (UNSHOWN.has(rule.how)) {
             // A tool is used by every Token whose work asks for what it answers.
@@ -210,7 +223,9 @@ export function buildEncyclopedia(content = gameContent()) {
                 rare: give.rare === true, slot: `${lane}:${n}`, gates: rule.gates,
                 tool: ofPool && toolId && entries.has(itemKey(toolId)) ? itemKey(toolId) : null,
                 toolKind: ofPool ? toolKindLabel(pool.tool) : null,
-                bait: ofPool && pool.bait ? itemKey(pool.bait) : null
+                bait: ofPool && pool.bait ? itemKey(pool.bait) : null,
+                // A theft's Hideout, whose thief robs the camp (`via`).
+                ...(rule.how === HOW.THEFT ? { hideout: rule.hideout ?? null } : {})
             };
             push(sources, give.key, {
                 how: rule.how, via: rule.via, ...row,
@@ -245,6 +260,13 @@ export function buildEncyclopedia(content = gameContent()) {
         };
         push(sources, key, { how: HOW.UPGRADE, via: hallKey, ...row, inputs: [], oneOff: false, maybe: false }, r => `${r.how}|${r.via}|${r.slot}`);
         if (hallKey) push(gives, hallKey, { how: HOW.UPGRADE, key, ...row }, r => `${r.how}|${r.key}|${r.slot}`);
+    }
+
+    if (sellers > 0 && entries.has(coinOfSale)) {
+        push(sources, coinOfSale, {
+            how: HOW.SELL, via: null, chance: 1, perCycle: null, min: null, max: null, rare: false, slot: 'sell', sellers,
+            inputs: [], gates: [], oneOff: false, maybe: false, tool: null, toolKind: null, bait: null
+        }, r => `${r.how}|${r.slot}`);
     }
 
     for (const event of Object.values(normaliseEventTable(content.events))) {
@@ -284,6 +306,8 @@ export function buildEncyclopedia(content = gameContent()) {
  */
 export function countsTowardTotal(book, entry, got) {
     if (isCollected(got, entry)) return true;
+    // Coins never reach the Bank, so the coin item counts once the guild has held some.
+    if (entry.kind === KIND.ITEM && entry.id === COIN_ITEM_ID) return false;
     const at = book.reachOf(entry.key);
     return Number.isInteger(at?.tier) && at.maybe !== true;
 }

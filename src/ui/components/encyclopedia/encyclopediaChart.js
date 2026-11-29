@@ -41,18 +41,18 @@ const NEARBY = 'growNearby';
 /** Ways in that a guild repeats (a station, a vein, a place's Tokens): the usual ones, before chance and finds. */
 const REPEATED = new Set([
     HOW.CRAFT, HOW.STATION, HOW.BUILD, HOW.WORK, HOW.CATCH, HOW.TRICKLE, HOW.UPGRADE,
-    HOW.SPAWN, HOW.GROW, HOW.REGROW, HOW.WORLD, HOW.USE
+    HOW.SPAWN, HOW.GROW, HOW.REGROW, HOW.WORLD, HOW.USE, HOW.THEFT
 ]);
 const BY_CHANCE = new Set([HOW.DROP, HOW.BONUS, EVENT_WAY]);
 
 /** Ways the player cannot take again (the opening Bank, the Starter Camp): off the chart, named in the card. */
 const ONE_OFF = new Set([HOW.STARTER_BANK, HOW.STARTER_TOOL, HOW.STARTER_CAMP, HOW.HALL]);
 
-/** Ways no hero takes: a spawner spawns, a stage grows, the Shop sells, an event lands, an item is used from the Bank. */
-const NO_HERO = new Set([HOW.SPAWN, HOW.GROW, HOW.REGROW, HOW.TRICKLE, HOW.SHOP, HOW.UPGRADE, MEMBER, EVENT_WAY, HOW.USE]);
+/** Ways no hero takes: a spawner spawns, a stage grows, the Shop sells, an event lands, an item is used or sold from the Bank. */
+const NO_HERO = new Set([HOW.SPAWN, HOW.GROW, HOW.REGROW, HOW.TRICKLE, HOW.SHOP, HOW.UPGRADE, MEMBER, EVENT_WAY, HOW.USE, HOW.SELL]);
 
 /** Ways whose box says how many a cycle gives, as the card's Makes and Drops do. A catch lands one: its odds say it. */
-const COUNTED = new Set([HOW.WORK, HOW.DROP, HOW.CRAFT, HOW.BONUS, HOW.TRICKLE, HOW.USE]);
+const COUNTED = new Set([HOW.WORK, HOW.DROP, HOW.CRAFT, HOW.BONUS, HOW.TRICKLE, HOW.USE, HOW.THEFT]);
 
 /** How deep growing stages fold (a stump grows a sapling grows a tree). */
 const FOLD_DEPTH = 4;
@@ -145,14 +145,15 @@ const chanceOf = (row) => finite(row.chance, 1);
 function captionOf(how) {
     return {
         [HOW.STARTER_BANK]: 'starterBank', [HOW.STARTER_TOOL]: 'starterTool', [HOW.STARTER_CAMP]: 'starterCamp',
-        [HOW.HALL]: 'guildHall', [HOW.SHOP]: 'shop', [EVENT_WAY]: 'event'
+        [HOW.HALL]: 'guildHall', [HOW.SHOP]: 'shop', [EVENT_WAY]: 'event', [HOW.SELL]: 'sell'
     }[how] ?? null;
 }
 
 const blankWay = () => ({
     how: null, recipe: null, from: null, fromAmount: null, inputs: [], to: null,
     chance: null, takes: null, makes: null, caption: null, captionArgs: null, through: null, regrow: false,
-    place: null, yields: null, rare: false, slot: null, ranks: null, star: null, toolKind: null, bait: null
+    place: null, yields: null, rare: false, slot: null, ranks: null, star: null, toolKind: null, bait: null,
+    gate: null, hideout: null
 });
 
 /**
@@ -166,10 +167,19 @@ function yieldsOf(row) {
     return COUNTED.has(row.how) ? { min: row.min, max: row.max } : null;
 }
 
-/** What a row adds to its way beside the box: its amount, a rare find, a catch's tool and bait, a Hall track's ranks. */
+/** A theft's level: the camp's Crime level its rule asks (`gates`). */
+function theftGate(row) {
+    const top = (row.gates || []).reduce((a, g) => (!a || g.level > a.level ? g : a), null);
+    return top ? { skill: requirementSkill(top.skill), level: top.level } : null;
+}
+
+/** What a row adds to its way beside the box: its amount, a rare find, a catch's tool and bait, a Hall track's ranks, a theft's level and Hideout. */
 function rowFacts(book, row) {
     const pool = row.how === HOW.CATCH && row.toolKind;
+    const theft = row.how === HOW.THEFT;
     return {
+        gate: theft ? theftGate(row) : null,
+        hideout: theft && row.hideout ? book.nameOf(row.hideout) : null,
         yields: yieldsOf(row),
         rare: row.rare === true,
         slot: row.slot ?? null,
@@ -482,6 +492,7 @@ export function wayInRequirement(book, way) {
         // The skill itself, never folded into Combat: settling Arcane asks Magic, not a fight.
         return top ? { skill: top.skill, level: top.level } : null;
     }
+    if (way.how === HOW.THEFT) return way.gate;
     if (!way.from || NO_HERO.has(way.how) || ONE_OFF.has(way.how)) return null;
     return requirementOf(book, way.from);
 }
@@ -489,6 +500,7 @@ export function wayInRequirement(book, way) {
 /** What a hero needs to take one use of `key` (its line): the recipe, working what gives it, the Token a tool works. */
 export function wayOutRequirement(book, key, way) {
     if (way.recipe) return recipeRequirement(book, way.recipe);
+    if (way.gives && way.how === HOW.THEFT) return way.gate;
     if (way.gives) return [HOW.WORK, HOW.CATCH, HOW.REGROW, HOW.DROP].includes(way.how) ? requirementOf(book, key) : null;
     return [HOW.WORK, HOW.CATCH, HOW.HOLD].includes(way.how) ? requirementOf(book, way.to) : null;
 }
@@ -527,6 +539,7 @@ function givesWord(book, key, how, way = null) {
         case HOW.GROW: return lineWord('grows');
         case HOW.REGROW: return lineWord('leaves');
         case HOW.USE: return lineWord('use');
+        case HOW.THEFT: return way?.hideout ? lineWord('stolen', 'stolenAt', { hideout: way.hideout }) : lineWord('stolen');
         default: return null;
     }
 }
