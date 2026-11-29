@@ -631,3 +631,4 @@ T-792 — A stage's way out sells a share of what the climb gathers (setting sha
 T-772 — A carried shrine's light does not burn; it burns again once put down — 0e1be54d9 — 2026-11-29
 T-754 — Recalculate never offers or keeps a value source that deadlocks the price walk (a cycle check in the anchor election; the Apple Seed card is now an explaining row; no shipped value moved) — 79128d293 — 2026-11-29
 T-789 — The GDD's What ships line rewritten from the data: neighbour rules as Provides in reach (supports, buildings, weather); the placement limit is engine-only; one retired promotion; the Windmill is a station — 253cf810a — 2026-11-29
+T-758 — A world camp takes its stage from the highest plan tier of the enemies it spawns, in the reach engine; 54 false reachable-before-its-tier warnings gone — c77061206 — 2026-11-29
