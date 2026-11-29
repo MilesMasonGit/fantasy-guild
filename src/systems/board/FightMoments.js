@@ -4,6 +4,8 @@ import { getTokenType } from '../../config/registries/tokenRegistry.js';
 import { FIGHT_MOMENT, everyOf, healthBelowOf, getTriggerEvent } from '../../config/registries/triggerRegistry.js';
 import { ROLE } from '../../config/registries/roleRegistry.js';
 import { effectName } from '../../config/registries/effectRegistry.js';
+import { getItem } from '../../config/registries/itemRegistry.js';
+import { isSpentCategory } from '../core/consumableRule.js';
 import { KEYWORD, statementsOf, rolledToFire } from '../effects/statements.js';
 import * as LiveEffects from '../effects/LiveEffects.js';
 import { kindRules } from '../effects/enemyKindEffects.js';
@@ -15,6 +17,7 @@ import * as StatusApplication from './StatusApplication.js';
 import * as DealDamage from './DealDamage.js';
 import * as EffectActions from './EffectActions.js';
 import * as EffectFeedback from './EffectFeedback.js';
+import * as CycleSavings from './CycleSavings.js';
 import * as BoardState from './BoardState.js';
 import { paidTestFor } from './BlockUpkeep.js';
 import { SIDE, MOVE_LANDS, setFightMomentRunner, talliesOf } from '../combat/FightHooks.js';
@@ -32,6 +35,10 @@ import { SIDE, MOVE_LANDS, setFightMomentRunner, talliesOf } from '../combat/Fig
  * Not routed through `TriggerSystem`: a fight moment spends no Token charge and has no cooldown
  * (its own count is its rhythm), and its roles are the two fighters: `itself` is the side carrying
  * the rule, `the hero` the hero, `the enemy` the creature.
+ *
+ * A hero's rule carried by food, a drink or a potion uses one up each time it acts, as a carried rule
+ * does on any other moment (`CycleSavings.payItemRule`, so Preservation may keep it); worn gear is
+ * never used up. An arrow's rules are spent with the shot, not here.
  *
  * Four verbs act here: Applies, Deals, Heals and Removes. Anything else on a fight moment is inert.
  */
@@ -156,6 +163,17 @@ function fires(statement, fight, side, momentId, count, share) {
     return count > 0 && count % every === 0;
 }
 
+/**
+ * The part of a loadout rule that is paid for in items: the statement narrowed to the sources that
+ * are spent from the Bank (food, drinks, potions), or null when none is, so gear is never touched
+ * even where a spare copy sits in the Bank.
+ */
+function spentPart(statement, loadout) {
+    if (!loadout?.has(statement)) return null;
+    const spent = (statement.sourceItemIds || []).filter(id => isSpentCategory(getItem(id)?.equipSlot));
+    return spent.length ? { ...statement, sourceItemIds: spent } : null;
+}
+
 /** Run one rule. @returns {boolean} whether it did anything */
 function act(statement, roles, fight) {
     switch (statement.keyword) {
@@ -187,12 +205,18 @@ export function run(fight, side, momentId, count = 0) {
     // ⚠️ Read once: every rule on this moment sees the health that set it off, so a heal earlier in
     // the list cannot lift the boss back over the share before its armour rule is read.
     const share = momentId === FIGHT_MOMENT.HP_BELOW ? healthShare(fight, side) : 100;
+    const hero = side === SIDE.HERO ? HeroManager.getHero(fight.assignedHeroId) : null;
+    const loadout = hero ? new Set(HeroEffects.loadoutStatements(hero)) : null;
     let acted = 0;
     for (const statement of rulesOf(fight, side)) {
         if ((statement?.moment ?? statement?.when?.event) !== momentId) continue;
+        const spent = spentPart(statement, loadout);
+        // The rule does not fire on credit: nothing left to use up, no firing (and no mark made).
+        if (spent && !HeroEffects.canPayLoadoutCost(spent)) continue;
         if (!fires(statement, fight, side, momentId, count, share)) continue;
         if (!rolledToFire(statement)) continue;
         if (!act(statement, roles, fight)) continue;
+        if (spent) CycleSavings.payItemRule(fight.instanceId, spent);
         // A move's own name was said with its swing.
         if (statement.id !== MOVE_STATEMENT_ID) EffectFeedback.announce(fight.instanceId, announced(statement, side));
         acted += 1;
