@@ -47,6 +47,10 @@ describe('the CMS Biome map look card', () => {
         expect(label(container, 'Mountain ground tone 1').value).toBe(BUILT_IN_LOOKS.highland.tones[0]);
         expect(label(container, 'Coast paints as water').checked).toBe(true);
         expect(label(container, 'Volcano symbol').value).toBe('rows');
+        expect([...label(container, 'Volcano symbol').options].map(o => [o.value, o.textContent])).toEqual([
+            ['tree', 'Trees'], ['peak', 'Peaks'], ['rows', 'Field rows'], ['reeds', 'Reeds'], ['ripple', 'Ripples'],
+            ['flowers', 'Flowers'], ['blossom', 'Blossom trees'], ['pool', 'Hot pools'], ['lava', 'Lava cracks'], ['none', 'None']
+        ]);
         expect(row('volcano').map).toBeUndefined();
     });
 

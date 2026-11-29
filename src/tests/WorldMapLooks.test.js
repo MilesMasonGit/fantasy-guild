@@ -37,6 +37,16 @@ const BEFORE = Object.freeze({
     tiles: { highland: '1ac68a9e18a5db22', woodland: '5b1f3067af0b7f8e', plains: '9eec61989fc1fa32', wetland: 'febb38cdc5515859', riverside: 'eb9b7346267325a5', hall: '29f8a7057dec9136', ashland: '9eec61989fc1fa32' }
 });
 
+/** The looks picked for the four biomes no kit stands on yet (the owner's change pack writes them). */
+const PICKED = Object.freeze({
+    flower_meadow: { tones: ['#8cb85a', '#7aa64e', '#679343'], side: '#5a4a2c', water: false, symbol: 'flowers', odds: 0.7 },
+    cherry_grove: { tones: ['#d7a3b3', '#c892a3', '#b48090'], side: '#6b4a3e', water: false, symbol: 'blossom', odds: 0.6 },
+    yellowstone: { tones: ['#c98a4a', '#b87a40', '#a46a37'], side: '#6b4a2c', water: false, symbol: 'pool', odds: 0.4 },
+    volcano: { tones: ['#4f4746', '#433c3b', '#373130'], side: '#2a2322', water: false, symbol: 'lava', odds: 0.5 }
+});
+/** The four picked symbols' pixels as drawn on the pick page (`docs/active/research/world_map_biomes`). */
+const PICKED_SYMBOLS_HASH = '67dc60017d4594fd';
+
 describe('the world map draws every biome', () => {
     const realLooks = resolveWorldLooks(normaliseWorldTables(worldJson));
 
@@ -48,8 +58,11 @@ describe('the world map draws every biome', () => {
         }
     });
 
-    it('the real tables name no look yet, and every kit resolves to its built-in one', () => {
-        for (const row of Object.values(normaliseWorldTables(worldJson).biomes)) expect(row.map).toBeUndefined();
+    it('the real tables name no look for today\'s five biomes (the four new ones at most their picked looks), and every kit resolves to its built-in one', () => {
+        for (const [biome, row] of Object.entries(normaliseWorldTables(worldJson).biomes)) {
+            if (PICKED[biome] && row.map !== undefined) expect(row.map, biome).toEqual(PICKED[biome]);
+            else expect(row.map, biome).toBeUndefined();
+        }
         for (const land of Object.keys(BUILT_IN_LOOKS)) expect(realLooks[land]).toEqual(DEFAULT_LOOKS[land]);
         expect(Object.keys(realLooks).sort()).toEqual(Object.keys(BUILT_IN_LOOKS).sort());
         // The ground dials still read the old paint.
@@ -104,7 +117,23 @@ describe('the world map draws every biome', () => {
         expect(mapLookOf({ tones: ['#fff', '#000000', '#111111'], side: 'red', water: 'yes', symbol: 'dragon', odds: 'many' })).toBeNull();
         expect(mapLookOf({ tones: ['#AABBCC', ' #000000', '#111111'], side: '#222222', water: true, symbol: 'reeds', odds: 4 }))
             .toEqual({ tones: ['#aabbcc', '#000000', '#111111'], side: '#222222', water: true, symbol: 'reeds', odds: 1 });
-        expect(MAP_SYMBOL_NAMES).toEqual(['tree', 'peak', 'rows', 'reeds', 'ripple', 'none']);
+        expect(MAP_SYMBOL_NAMES).toEqual(['tree', 'peak', 'rows', 'reeds', 'ripple', 'flowers', 'blossom', 'pool', 'lava', 'none']);
+    });
+
+    it('the picked symbols of the four new biomes are pixel lists the painter can stamp', () => {
+        for (const name of ['flowers', 'blossom', 'pool', 'lava']) {
+            const pixels = MAP_SYMBOLS[name];
+            expect(pixels.length, name).toBeGreaterThan(0);
+            for (const [dx, dy, c] of pixels) {
+                expect(Number.isInteger(dx) && Number.isInteger(dy) && Math.abs(dx) <= 3 && Math.abs(dy) <= 3, name).toBe(true);
+                expect(c, name).toMatch(/^#[0-9a-f]{6}$/);
+            }
+        }
+        expect(hashOf(new Uint8Array(Buffer.from(JSON.stringify(['flowers', 'blossom', 'pool', 'lava'].map(n => MAP_SYMBOLS[n]))))))
+            .toBe(PICKED_SYMBOLS_HASH);
+        const looks = resolveWorldLooks(tables({ volcano: { map: { ...PICKED.volcano } } }, [{ id: 'ashfield', biome: 'volcano' }]));
+        expect(looks.ashfield.symbol).toEqual(MAP_SYMBOLS.lava.map(p => [...p]));
+        expect(hashOf(tileStandIn('ashfield', looks).data)).not.toBe(BEFORE.tiles.plains);
     });
 
     it('the look rides on the biome row and changes nothing a place is made from', () => {

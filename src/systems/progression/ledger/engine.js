@@ -40,8 +40,9 @@ import { itemUseDropsOf, usedItemOfSource } from '../../../config/registries/ite
  *
  * A tier is a stage of the owner's plan, not a game rule: 0 is the Starter Camp, and ring n of the
  * world map is tier n, or the later rung its origins' main material is planned for (levels by rung,
- * {@link worldRules}). Everything else follows from what makes what: a thing is reachable at the
- * lowest tier at which every one of its needs is.
+ * {@link worldRules}); a camp the world tables name is had from the rung its enemies are planned
+ * for. Everything else follows from what makes what: a thing is reachable at the lowest tier at
+ * which every one of its needs is.
  *
  * **The world map** (given `worldTables`, as the CMS always does): a cell of each wedge at each strict
  * ring is settled at its ring's price (the skill levels; a ring-n cell after one of ring n − 1 of its
@@ -323,8 +324,8 @@ export function isOneOff(def) {
  *   the ladder's when absent): what a world place of a later rung than its ring asks
  * @returns {{ items, tokens, recipes, rules, names, planned, worldTables: object|null, ringStars: Map<number, string[]>,
  *   rungs: Map<string, number>, ringRungs: Map<number, {first, last}>, tierLevels: {tier, level}[] }}
- *   `rungs` the plan tier of each world origin's main material ({@link rungsOf}); `ringRungs` each
- *   strict ring's first and last rung among the origins its tables list
+ *   `rungs` the plan tier of each world origin's main material and each world camp's enemies
+ *   ({@link worldRungs}); `ringRungs` each strict ring's first and last rung among the origins its tables list
  */
 export function buildWorld(content = {}, { tierLevels = null } = {}) {
     const library = isObject(content.effects) ? content.effects : {};
@@ -956,11 +957,15 @@ function hallStarRules(hallSky, { add, names, inputsOf }) {
 }
 
 /**
- * The rungs of the world tables' origins: `rungs`, each listed origin's owner's plan tier for its main
- * material (what its work yields as a matter of course, `world/materials.js`), the latest where it
- * yields several, else the origin's own plan tier, and an origin with neither left out; `ringRungs`,
- * each strict ring's first and last rung among the origins its lines list, never before the ring.
- * The game's own data carries no plan, so there every ring is its one rung, as the game generates it.
+ * The rungs of the world tables' origins and camps: `rungs`, each listed origin's owner's plan tier
+ * for its main material (what its work yields as a matter of course, `world/materials.js`), the
+ * latest where it yields several, else the origin's own plan tier, and an origin with neither left
+ * out; then each camp the tables name (a ring's guaranteed camps, a kit's everyday and boss camps),
+ * the highest plan tier among the enemies it spawns ({@link campRungOf}), and a camp none of whose
+ * enemies has one left out, so it keeps its ring. `ringRungs`, each strict ring's first and last rung
+ * among the origins its lines list, never before the ring: a camp moves neither, since a camp makes
+ * no place of its own. The game's own data carries no plan, so there every ring is its one rung, as
+ * the game generates it.
  *
  * @param {object} tables  normalised world tables
  * @param {Record<string, object>} tokensById  the records as authored, plan blocks and all
@@ -979,12 +984,38 @@ export function worldRungs(tables, tokensById = {}, itemsById = {}) {
             }
         }
     }
+    const campIds = [
+        ...Array.from({ length: STRICT_RINGS }, (_, i) => list(tables.camps?.[i + 1]).map(c => c.id)).flat(),
+        ...list(tables.kits).flatMap(kit => [...list(kit.camps), ...list(kit.bossCamps)])
+    ];
+    for (const id of campIds) {
+        if (!text(id) || rungs.has(id)) continue;
+        const tier = campRungOf(tokensById[id], tokensById);
+        if (Number.isInteger(tier)) rungs.set(id, tier);
+    }
     const ringRungs = new Map();
     for (let ring = 1; ring <= STRICT_RINGS; ring++) {
         const at = tables.lines.flatMap(line => list(line.origins?.[ring]).map(o => Math.max(ring, rungs.get(o.id) ?? ring)));
         ringRungs.set(ring, at.length ? { first: Math.min(...at), last: Math.max(...at) } : { first: ring, last: ring });
     }
     return { rungs, ringRungs };
+}
+
+/**
+ * A camp's rung: the highest plan tier among the enemies its spawner spawns (weight above 0, as the
+ * game picks), a Planned enemy left out since it never spawns; null when none has a tier.
+ *
+ * @param {object} def  the camp's record as authored
+ * @param {Record<string, object>} tokensById
+ */
+function campRungOf(def, tokensById = {}) {
+    const tiers = list(def?.spawner?.spawns)
+        .filter(s => text(s.typeId) && weightOf(s) > 0)
+        .map(s => tokensById[s.typeId])
+        .filter(enemy => isObject(enemy?.enemy) && !isPlanned(enemy))
+        .map(enemy => planOf(enemy).tier)
+        .filter(Number.isInteger);
+    return tiers.length ? Math.max(...tiers) : null;
 }
 
 /** A world place of a later rung than its ring: the cells of one wedge and ring whose main material is of that rung. */
@@ -999,8 +1030,10 @@ export const rungWedgeKey = (line, ring, rung) => `${wedgeKey(line, ring)}:${run
  * before the ring) and its template; an origin of a later rung stands on a place of its own
  * ({@link rungWedgeKey}), settled at that rung, asking the template or the rung's opening level in
  * the line's skill, whichever is higher, at the template's coins. Its price's goods are the seed's,
- * which the World plan reads by rung. With no rungs known (the game's data) every ring is one rung,
- * exactly as before.
+ * which the World plan reads by rung. A camp of a later rung than its ring (iron-age enemies in ring
+ * 1) stands on the ring's own place, floored at its rung, since a camp falls in any cell of its kit
+ * and its cell is settled as its main origin says. With no rungs known (the game's data) every ring
+ * is one rung, exactly as before.
  *
  * ⚠️ Which wedge a seed puts a key origin, a camp, an extra or an arrival in is the seed's: it is
  * placed through every wedge that may hold it, those whose tables list work by that ring first, then
@@ -1093,7 +1126,7 @@ function worldRules(tables, { add, names, placeable, ringNeeds = () => [], rungs
         for (const camp of list(tables.camps?.[ring])) {
             const kitIds = camp.kits?.length ? camp.kits : kits.filter(k => k.camps.includes(camp.id) || k.bossCamps.includes(camp.id)).map(k => k.id);
             const holders = kitIds.length ? linesFor(kitIds, ring) : [];
-            for (const line of holders.length ? holders : order(lines, ring)) place(`camp:${camp.id}:${ring}:${line.id}`, line.id, ring, [camp.id]);
+            for (const line of holders.length ? holders : order(lines, ring)) placeAt(`camp:${camp.id}:${ring}:${line.id}`, wedgeKey(line.id, ring), rungAt(camp.id, ring), [camp.id]);
         }
     }
 
@@ -1103,7 +1136,17 @@ function worldRules(tables, { add, names, placeable, ringNeeds = () => [], rungs
     for (const kit of kits) {
         const ids = [...((kit.work?.[COMBAT] > 0 || combatSpecialty) ? kit.camps : []), ...(combatSpecialty ? kit.bossCamps : [])];
         if (!ids.length) continue;
-        for (const ring of rings) for (const line of linesFor([kit.id], ring)) place(`kit:${kit.id}:${line.id}:${ring}`, line.id, ring, ids, true);
+        for (const ring of rings) {
+            const byRung = new Map();
+            for (const id of ids) {
+                const rung = rungAt(id, ring);
+                if (!byRung.has(rung)) byRung.set(rung, []);
+                byRung.get(rung).push(id);
+            }
+            for (const line of linesFor([kit.id], ring)) {
+                for (const [rung, at] of [...byRung].sort((a, b) => a[0] - b[0])) placeAt(`kit:${kit.id}:${line.id}:${ring}${rung > ring ? `:${rung}` : ''}`, wedgeKey(line.id, ring), rung, at, true);
+            }
+        }
     }
     for (const ring of rings) {
         const arrival = tables.arrival?.[ring];

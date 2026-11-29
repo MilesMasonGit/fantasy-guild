@@ -39,7 +39,8 @@ import { stationSkillOf } from '../../../../src/systems/effects/statements.js';
  *   than its ring asking that rung's opening level in its line's skill where the template asks less,
  *   and its price's goods must be had before its rung (no iron to reach iron, read by rung). An
  *   origin of a later rung than the cell it stands on (a blend from a neighbouring wedge) is had from
- *   its own rung, as the main ledger, which places only each wedge's own origins, reads it.
+ *   its own rung, as the main ledger, which places only each wedge's own origins, reads it; so is a
+ *   camp, whose rung is its enemies' (the engine's `worldRungs`), and its cell keeps its own.
  *
  * ⚠️ Coverage reads what the inner rings place and make as if every inner cell were settled: whether
  * a cell's price can be paid is the price checks' to say, so one bad price is one finding, not every
@@ -318,7 +319,7 @@ function worldReach(ctx, world, mats) {
         const needs = lw.ringStars?.has(cell.ring) ? [ringKey(cell.ring)] : [];
         rules.push(ruleOf({ id: `settle:${cell.id}`, how: HOW.SETTLE, via: null, floor: rung, ring: cell.ring, needs, gates, gives: [{ key, chance: 1 }] }));
         const mat = mats.get(cell.id);
-        // An origin of a later rung than the cell (a blend from a neighbouring wedge) is had from its own rung, as the main ledger reads it.
+        // An origin of a later rung than the cell (a blend from a neighbouring wedge) or a camp of a later rung is had from its own rung, as the main ledger reads it.
         const byFloor = new Map();
         for (const t of placedTokens(mat)) {
             const floor = Math.max(rung, ctx.rungs.get(t) ?? rung);

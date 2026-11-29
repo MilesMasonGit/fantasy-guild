@@ -1774,11 +1774,20 @@ Tokens carry **named effects** from a shared library (`data/effects.json`,
 - **Spawns and enemies**: a `Spawns` rule never makes an enemy, a boss or not
   (§6, Encounters: no node ambushes). The editor does not offer one; the
   game refuses one and the content audit names it.
-- **What ships**: tool tiers (`acts_as`), station skills, two neighbour buffs
-  (Coast −5 % work time; Windmill +5 double loot on Fields), a placement limit
-  (≤ 2 Coasts nearby), bonus drops, Minecart restocking, the two (retired) promotions,
-  and **Thorns** (1 damage to the hero on finishing a Redberry Bush; the Thorn
-  Elemental's is a When Struck rule, §6). **Everything else in the grammar is Latent.**
+- **What ships**: tool tiers (`acts_as`), station skills, **neighbour rules**,
+  bonus drops, the one (retired) promotion, and **Thorns** (1 damage to the hero
+  on finishing a Redberry Bush; the Thorn Elemental's is a When Struck rule, §6).
+  The neighbour rules are all a `Provides` to Tokens in reach (one standard
+  reach, see Reach): the supports (a Mine or the Quarry doubling its ore; the
+  Minecart's work time on copper veins; the Well, Composter and Beehive on
+  Fields; a Field or Herb Garden's grow time on a Beehive), the **buildings**
+  (a speed, loot, grow, refresh, preservation, input-cost or XP bonus for
+  everything in reach, narrowed to a skill where the building has one) and the
+  weather Tokens. Which numbers they carry is content and may move. The
+  **placement limit** (`Cannot` be nearby to more than N Tokens of a tag) is
+  engine and library only: no shipped Token uses it, and no Coast Token exists.
+  The Windmill is a Farming station, not a buff. **Everything else in the
+  grammar is Latent.**
 - **A hero's milestone perks carry rules too** (§4): library effects held from a skill level,
   read exactly as the loadout's, free of any cost.
 - **Items carry rules too** (a hero's loadout): a carried rule on On
