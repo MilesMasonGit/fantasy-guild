@@ -15,6 +15,8 @@ import { MAX_SCALE } from '../../../src/systems/effects/effectLibrary.js';
 import { workspaceSkyFrom } from './hallSky.js';
 import { workspaceWorldFrom, usableTables } from './worldTables.js';
 import { workspaceEventsFrom } from './events.js';
+import { workspaceMasteryFrom, MASTERY_LADDER_ID } from './masteryLadder.js';
+import { isMasteryLevel } from '../../../src/config/registries/mastery.js';
 import { eventProblems } from '../../../src/config/eventTable.js';
 import { FIRST_STAR_RING, opensRingOf } from '../../../src/config/hallStars.js';
 import { getPaletteEntry } from '../../../src/config/registries/modifierPalette.js';
@@ -22,7 +24,7 @@ import { getPaletteEntry } from '../../../src/config/registries/modifierPalette.
 export const PACK_FORMAT = 'fantasy-guild-change-pack';
 export const PACK_VERSION = 1;
 export const OPS = Object.freeze(['create', 'edit', 'delete']);
-export const KINDS = Object.freeze(['item', 'token', 'recipe', 'effect', 'starterCamp', 'skillPerks', 'hallStar', 'hallConstellation', 'world', 'event']);
+export const KINDS = Object.freeze(['item', 'token', 'recipe', 'effect', 'starterCamp', 'skillPerks', 'hallStar', 'hallConstellation', 'world', 'event', 'masteryLadder']);
 
 /**
  * The Starter Camp is one record, not a collection: its entry's id is always this, its value the
@@ -32,6 +34,9 @@ export const STARTER_CAMP_ID = 'starterCamp';
 
 /** The world tables are one record too (`worldTables.js`): their entry's id is always this. */
 export const WORLD_ID = 'world';
+
+/** So is the Mastery Ladder (`masteryLadder.js`): its entry's id is always this. */
+export { MASTERY_LADDER_ID };
 
 const PACK_ID = /^[a-z0-9][a-z0-9_-]{0,79}$/i;
 const FINGERPRINT = /^fp:[0-9a-f]{16}$/;
@@ -78,6 +83,7 @@ export function collectionOf(kind) {
     if (kind === 'hallConstellation') return 'hallConstellations';
     if (kind === 'world') return 'world';
     if (kind === 'event') return 'events';
+    if (kind === 'masteryLadder') return 'masteryLadder';
     return null;
 }
 
@@ -156,6 +162,29 @@ function planErrors(plan, label, kind) {
     return out;
 }
 
+/** What is wrong with a Mastery Ladder entry's value (`{ curve: { firstLevelXp, stepPct }, ladder: [{ level, effectId, scale }] }`). */
+function masteryLadderErrors(value, label) {
+    const errors = [];
+    if (value.id !== undefined) errors.push(`${label}: the Mastery Ladder carries no "value.id".`);
+    if (value.plan !== undefined) errors.push(`${label}: only items, Tokens and recipes carry a "plan".`);
+    if (!Array.isArray(value.ladder)) errors.push(`${label}: "value.ladder" must be a list of steps ({ level, effectId, scale }).`);
+    for (const [i, row] of (Array.isArray(value.ladder) ? value.ladder : []).entries()) {
+        const at = `${label}, step ${i + 1}`;
+        if (!isPlainObject(row)) { errors.push(`${at} must be an object.`); continue; }
+        if (!isMasteryLevel(Number(row.level))) errors.push(`${at}: "level" must be a whole mastery level from 1 to 99.`);
+        if (typeof row.effectId !== 'string' || !row.effectId.trim()) errors.push(`${at}: "effectId" must name a library effect.`);
+        if (row.scale !== undefined && !(Number.isInteger(row.scale) && row.scale >= 1 && row.scale <= MAX_SCALE)) errors.push(`${at}: "scale" must be a whole number from 1 to ${MAX_SCALE}.`);
+    }
+    if (value.curve !== undefined) {
+        if (!isPlainObject(value.curve)) errors.push(`${label}: "value.curve" must be { firstLevelXp, stepPct }.`);
+        else {
+            if (value.curve.firstLevelXp !== undefined && !(Number(value.curve.firstLevelXp) > 0)) errors.push(`${label}: "curve.firstLevelXp" must be a number above 0.`);
+            if (value.curve.stepPct !== undefined && !(Number(value.curve.stepPct) >= 0)) errors.push(`${label}: "curve.stepPct" must be a number from 0.`);
+        }
+    }
+    return errors;
+}
+
 /**
  * Check a parsed pack. Returns `{ ok: true }` or `{ ok: false, errors: [...] }`, each error a
  * sentence an agent can act on. `fileName`, when given, must be `<pack id>.json`.
@@ -205,6 +234,8 @@ export function validatePack(pack, { fileName } = {}) {
                 if (value.id !== undefined) errors.push(`${label}: the world tables carry no "value.id".`);
                 if (value.plan !== undefined) errors.push(`${label}: only items, Tokens and recipes carry a "plan".`);
                 if (!usableTables(value)) errors.push(`${label}: these world tables cannot be generated from: they need six lines with distinct ids (src/config/worldTablesShape.js).`);
+            } else if (kind === 'masteryLadder') {
+                errors.push(...masteryLadderErrors(value, label));
             } else if (kind === 'starterCamp') {
                 if (value.id !== undefined) errors.push(`${label}: the Starter Camp carries no "value.id".`);
                 else if (isEmptyStarterCamp(normaliseStarterCamp(value))) {
@@ -239,6 +270,10 @@ export function validatePack(pack, { fileName } = {}) {
             if (id !== WORLD_ID) errors.push(`${label}: a world tables entry's "id" must be "${WORLD_ID}".`);
             if (op === 'delete') errors.push(`${label}: the world tables cannot be deleted by a pack; edit them instead.`);
         }
+        if (kind === 'masteryLadder') {
+            if (id !== MASTERY_LADDER_ID) errors.push(`${label}: a Mastery Ladder entry's "id" must be "${MASTERY_LADDER_ID}".`);
+            if (op === 'delete') errors.push(`${label}: the Mastery Ladder cannot be deleted by a pack; edit it instead.`);
+        }
         if (op === 'delete' && value !== undefined) errors.push(`${label}: a delete carries no "value".`);
         if (op === 'edit' || op === 'delete') {
             if (typeof entry.fingerprint !== 'string' || !FINGERPRINT.test(entry.fingerprint)) {
@@ -271,6 +306,7 @@ export function currentValue(workspace, kind, id) {
     // In its one shape, so a fingerprint taken from a raw `data/starterCamp.json` matches the store's.
     if (kind === 'starterCamp') return normaliseStarterCamp(workspace?.starterCamp);
     if (kind === 'world') return workspaceWorldFrom(workspace?.world);
+    if (kind === 'masteryLadder') return workspaceMasteryFrom(workspace?.masteryLadder);
     if (kind === 'recipe') return findRecipe(workspace?.recipePools, id)?.recipe ?? null;
     const key = collectionOf(kind);
     return (key && workspace?.[key]?.[id]) ?? null;
@@ -283,6 +319,7 @@ export function currentValue(workspace, kind, id) {
 export function setValue(workspace, kind, id, value) {
     if (kind === 'starterCamp') return { starterCamp: value ? normaliseStarterCamp(value) : null };
     if (kind === 'world') return { world: workspaceWorldFrom(value) };
+    if (kind === 'masteryLadder') return { masteryLadder: workspaceMasteryFrom(value) };
     if (kind === 'recipe') {
         const pools = { ...(workspace?.recipePools || {}) };
         const found = findRecipe(pools, id);
@@ -307,6 +344,7 @@ export function proposedValue(entry) {
     if (entry.op === 'delete') return null;
     if (entry.kind === 'starterCamp') return normaliseStarterCamp(entry.value);
     if (entry.kind === 'world') return workspaceWorldFrom(entry.value);
+    if (entry.kind === 'masteryLadder') return workspaceMasteryFrom(entry.value);
     return { ...entry.value, id: entry.id };
 }
 
@@ -334,8 +372,8 @@ export function changedFields(before, after) {
 }
 
 /** Build the workspace a pack was made against from the game's `data/` files (as `/api/load-game-data` and the store's load do), the plan laid back on (`planFile.js`). */
-export function workspaceFromDataFiles({ items = {}, tokens = {}, effects = {}, tokenRecipes = [], starterCamp = null, skillPerks = null, hallStars = null, world = null, events = null, plan = null }) {
+export function workspaceFromDataFiles({ items = {}, tokens = {}, effects = {}, tokenRecipes = [], starterCamp = null, skillPerks = null, hallStars = null, world = null, events = null, masteryLadder = null, plan = null }) {
     const recipePools = {};
     for (const recipe of tokenRecipes || []) (recipePools[recipe.skill || 'general'] ||= []).push(recipe);
-    return mergePlanFile({ items, tokens, effects, recipePools, starterCamp: normaliseStarterCamp(starterCamp), skillPerks, ...workspaceSkyFrom({ hallSky: hallStars }), world: workspaceWorldFrom(world), events: workspaceEventsFrom(events) }, plan);
+    return mergePlanFile({ items, tokens, effects, recipePools, starterCamp: normaliseStarterCamp(starterCamp), skillPerks, ...workspaceSkyFrom({ hallSky: hallStars }), world: workspaceWorldFrom(world), events: workspaceEventsFrom(events), masteryLadder: workspaceMasteryFrom(masteryLadder) }, plan);
 }

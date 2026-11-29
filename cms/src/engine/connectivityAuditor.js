@@ -1,4 +1,4 @@
-import { SKILLS, expandBearer, isWorkedWithoutSkill, WORK_SKILL_WHY, auditLifecycleBlocks, findUnknownRefs, toolFindings, crimeFindings, stealOf, spotFindings, summonFindings, fishFindings, catchItemIds, baitItemIds, rareTableOf, perkFindings, masteryFindings, gearDefenceFindings, effectStackFindings, hallStarFindings, hallRequiredFindings, coinWorthFindings, coinCostFindings, itemUseDropsOf, itemUseProblem } from '../utils/constants';
+import { SKILLS, expandBearer, isWorkedWithoutSkill, WORK_SKILL_WHY, auditLifecycleBlocks, findUnknownRefs, toolFindings, crimeFindings, stealOf, spotFindings, summonFindings, fishFindings, catchItemIds, baitItemIds, rareTableOf, perkFindings, masteryFindings, MAX_MASTERY_LEVEL, gearDefenceFindings, effectStackFindings, hallStarFindings, hallRequiredFindings, coinWorthFindings, coinCostFindings, itemUseDropsOf, itemUseProblem } from '../utils/constants';
 import { eventProblems, EVENT_BIOMES } from '../../../src/config/eventTable.js';
 import { STANDS_ON_CHOICES } from '../../../src/systems/atlas/TerrainMap.js';
 
@@ -12,7 +12,7 @@ const tokenSkill = (token) => token?.config?.skill ?? token?.skill ?? token?.ski
 const tokenLevel = (token) => token?.config?.skillRequired ?? token?.skillRequirement ?? 1;
 
 export function auditConnectivity(entities, solverRefusals = []) {
-  const { items = {}, tokens = {}, recipes = {}, enemies = {}, effects = {}, skillPerks = null, hallSky = null, events = null, world = null } = entities;
+  const { items = {}, tokens = {}, recipes = {}, enemies = {}, effects = {}, skillPerks = null, hallSky = null, events = null, world = null, masteryLadder = null } = entities;
   const issues = [];
 
   const allItems = Object.values(items || {});
@@ -47,8 +47,8 @@ export function auditConnectivity(entities, solverRefusals = []) {
       if (!consumedBy[iid]) consumedBy[iid] = [];
       consumedBy[iid].push({ id: token.id, type: 'token' });
     }
-    // Its rare drop table: every find it can drop is produced here.
-    for (const entry of rareTableOf(token)?.entries || []) {
+    // Its rare drop table: every find it can drop is produced here, a mastery find too (open at its level).
+    for (const entry of rareTableOf(token, MAX_MASTERY_LEVEL)?.entries || []) {
       if (!producedBy[entry.itemId]) producedBy[entry.itemId] = [];
       producedBy[entry.itemId].push({ id: token.id, type: 'token' });
     }
@@ -205,8 +205,9 @@ export function auditConnectivity(entities, solverRefusals = []) {
     });
   }
 
-  // Science: a mastery track on something that is no node kind, a rank no study reaches or naming a missing effect, a Laboratory block that cannot work. The game's own rule (`masteryRule.js`), so this tab and the boot audit say the same thing.
-  for (const f of masteryFindings({ tokens, recipes: allRecipes, effects })) {
+  // Science: a Mastery Ladder step no kind reaches or naming a missing effect, an old per-kind track to delete, a mastery find that never opens, a Laboratory block that cannot work. The game's own rule (`masteryRule.js`), so this tab and the boot audit say the same thing.
+  const eventTypeIds = Object.values(events || {}).map((e) => e?.typeId).filter(Boolean);
+  for (const f of masteryFindings({ tokens, recipes: allRecipes, effects, ladder: masteryLadder, eventTypeIds })) {
     issues.push({
       entityId: f.entityId,
       entityName: f.entityName,

@@ -27,7 +27,7 @@
       ]
     },
     "masteryTrack": {
-      "description": "A node kind's Science mastery track (src/config/registries/mastery.js masteryTrackOf; src/systems/progression/Mastery.js): on a node's Token type or a crop's recipe. Each rank is reached at its points, the guild's total in that kind, and gives its library effect to every Token of the kind; a rank reached keeps its effect. Written by the CMS's Mastery block.",
+      "description": "Retired: an old per-kind Science mastery track, on a node's Token type or a crop's recipe. The game no longer reads it: every kind climbs the one Mastery Ladder (data/masteryLadder.json). The boot audit and the Economy Audit name each one left, to be deleted.",
       "type": "object",
       "properties": {
         "ranks": {

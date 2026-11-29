@@ -29,7 +29,7 @@ const BLOCK_INFO = {
   camp: { title: 'Camp', what: 'Heroes sent to it work the Tokens of its skill within its reach, one hero per Token (a Logging Camp, a Farmstead). Built on a Foundation like a station.' },
   shrine: { title: 'Shrine', what: 'Its rules (its blessing) hold only while it is lit. A Faith hero working it spends an offering each cycle, which keeps it lit longer; untended it burns down and the blessing goes out.' },
   laboratory: { title: 'Laboratory', what: 'Studies one node in its reach, picked on its card, for its kind’s mastery (a Science station of kind Laboratory). How high a node it reaches.' },
-  mastery: { title: 'Mastery track', what: 'Science’s ranks for this node kind: each, reached at its points, gives its effect to every Token of the kind, guild-wide.' },
+  mastery: { title: 'Mastery track (retired)', what: 'The game no longer reads it: every kind climbs the one Mastery Ladder. Remove it.' },
 };
 
 export default function LifecycleBlocks({ token, onChange }) {
@@ -58,6 +58,8 @@ export default function LifecycleBlocks({ token, onChange }) {
       <div className="space-y-3">
         {TOKEN_LIFECYCLE_BLOCKS.map((key) => {
           const present = token[key] !== undefined && token[key] !== null;
+          // A retired block is shown only to be removed, never offered.
+          if (key === 'mastery' && !present) return null;
           return (
             <div
               key={key}

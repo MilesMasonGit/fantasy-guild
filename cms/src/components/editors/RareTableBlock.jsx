@@ -5,11 +5,12 @@ import { Section } from '../shared/EditorLayout';
 import { NumberCell } from '../shared/IOEntryList';
 
 /**
- * A Token's rare drop table (`rareTable: { chance, entries: [{ itemId, weight, minQty, maxQty }] }`):
+ * A Token's rare drop table (`rareTable: { chance, entries: [{ itemId, weight, minQty, maxQty, masteryLevel }] }`):
  * one chance a cycle (or a kill), and on a hit one entry picked by weight, which drops like any
  * output after the Token's own lines. Lucky raises the chance. Any Token with drops may carry one:
- * a vein, a tree, a station, water, an enemy. The game's reader is
- * `src/config/registries/rareTables.js`.
+ * a vein, a tree, a station, water, an enemy. An entry with a mastery level is a mastery find, in
+ * the table only once the guild's mastery of the Token's kind reaches it (Science's 99 find). The
+ * game's reader is `src/config/registries/rareTables.js`.
  *
  * Written only while it has an entry: removing the last drops the key, so every other Token's record
  * stays byte-identical. A new table starts at 1 %.
@@ -46,7 +47,8 @@ export default function RareTableBlock({ token, onPatch, title = 'Rare drop tabl
         <p className="text-[11px] text-gray-500 leading-relaxed">
           A chance each cycle (or each kill of an enemy) to roll this table; on a hit one find, picked
           by weight, drops like any output, after the Token&apos;s own. Double Loot and Double Item work
-          on it, a failed cycle rolls nothing, and Lucky raises the chance.
+          on it, a failed cycle rolls nothing, and Lucky raises the chance. A find with a Mastery level
+          is in the table only once the guild&apos;s mastery of this kind reaches it (99 for its mastery find).
         </p>
 
         {table && (
@@ -96,6 +98,15 @@ export default function RareTableBlock({ token, onPatch, title = 'Rare drop tabl
                   </div>
                   <div className="w-14" data-rare-max>
                     <NumberCell label="Max" value={e.maxQty ?? 1} min={0} onChange={(v) => setEntry(i, { maxQty: v, minQty: Math.min(v, e.minQty ?? 1) })} />
+                  </div>
+                  <div className="w-16" data-rare-mastery title="A mastery find: in the table only from this mastery level of the kind (blank: always)">
+                    <NumberCell
+                      label="Mastery"
+                      value={e.masteryLevel ?? ''}
+                      min={1}
+                      max={99}
+                      onChange={(v) => setEntry(i, { masteryLevel: Number.isInteger(v) && v >= 1 && v <= 99 ? v : undefined })}
+                    />
                   </div>
                   <span data-rare-share title="Its share of the table's hits" className="w-12 text-right text-[11px] text-gray-400 pb-1">{percent(share * 100)}</span>
                   <span data-rare-odds title="Its chance a cycle, before Lucky" className="w-14 text-right text-[11px] text-gray-300 pb-1">{percent(chance * share)}</span>

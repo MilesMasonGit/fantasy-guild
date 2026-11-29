@@ -7,6 +7,7 @@ import { normaliseWorkspacePerks } from './skillPerks';
 import { workspaceSkyFrom } from './hallSky';
 import { workspaceWorldFrom } from './worldTables';
 import { workspaceEventsFrom } from './events';
+import { workspaceMasteryFrom } from './masteryLadder';
 import { workspaceRenamesFrom } from './renames';
 
 /**
@@ -102,6 +103,7 @@ export function workspaceFromImport(data = {}) {
         ...workspaceSkyFrom(data),
         world: workspaceWorldFrom(data.world),
         events: workspaceEventsFrom(data.events),
+        masteryLadder: workspaceMasteryFrom(data.masteryLadder),
         // A backup brings its record back; Restore from Game has none, since every id then stands where `data/` has it.
         renames: workspaceRenamesFrom(data.renames),
         planSettings: data.planSettings && typeof data.planSettings === 'object' ? data.planSettings : null,

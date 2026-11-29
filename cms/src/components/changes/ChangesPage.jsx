@@ -24,7 +24,7 @@ const OP_LOOK = {
   edit: { word: 'Changed', color: 'var(--color-info)' },
   delete: { word: 'Deleted', color: 'var(--color-error)' },
 };
-const KIND_WORD = { item: 'Item', token: 'Token', recipe: 'Recipe', effect: 'Effect', map: 'Map', starterCamp: 'Layout', skillPerks: 'Perks', hallStar: 'Hall star', hallConstellation: 'Constellation', world: 'World', event: 'Event' };
+const KIND_WORD = { item: 'Item', token: 'Token', recipe: 'Recipe', effect: 'Effect', map: 'Map', starterCamp: 'Layout', skillPerks: 'Perks', hallStar: 'Hall star', hallConstellation: 'Constellation', world: 'World', event: 'Event', masteryLadder: 'Mastery Ladder' };
 
 const skillName = (id) => SKILLS.find((s) => s.id === id)?.name || id;
 
@@ -32,6 +32,7 @@ const skillName = (id) => SKILLS.find((s) => s.id === id)?.name || id;
 const entityName = (kind, record, id) => {
   if (kind === 'starterCamp') return 'Starter Camp';
   if (kind === 'world') return 'World tables';
+  if (kind === 'masteryLadder') return 'Mastery Ladder';
   if (kind === 'skillPerks') return `${skillName(id)} perks`;
   return record?.name || id;
 };
@@ -53,9 +54,10 @@ function useWorkspace() {
   const hallStars = useEntityStore((s) => s.hallStars);
   const world = useEntityStore((s) => s.world);
   const events = useEntityStore((s) => s.events);
+  const masteryLadder = useEntityStore((s) => s.masteryLadder);
   const planSettings = useEntityStore((s) => s.planSettings);
-  return useMemo(() => ({ items, tokens, effects, recipePools, starterCamp, skillPerks, hallConstellations, hallStars, world, events, planSettings }),
-    [items, tokens, effects, recipePools, starterCamp, skillPerks, hallConstellations, hallStars, world, events, planSettings]);
+  return useMemo(() => ({ items, tokens, effects, recipePools, starterCamp, skillPerks, hallConstellations, hallStars, world, events, masteryLadder, planSettings }),
+    [items, tokens, effects, recipePools, starterCamp, skillPerks, hallConstellations, hallStars, world, events, masteryLadder, planSettings]);
 }
 
 /** Write review results into the workspace; an open editor on an entity that just went away is closed. */
@@ -68,6 +70,7 @@ function writeWorkspace(ws) {
   if ('hallStars' in ws) patch.hallStars = ws.hallStars;
   if ('world' in ws) patch.world = ws.world;
   if ('events' in ws) patch.events = ws.events;
+  if ('masteryLadder' in ws) patch.masteryLadder = ws.masteryLadder;
   const type = s.activeEntityType;
   const key = type === 'token' ? 'tokens' : type === 'effect' ? 'effects' : 'items';
   if (s.activeEntityId && type && !patch[key]?.[s.activeEntityId]) Object.assign(patch, { activeEntityId: null, activeEntityType: null });
@@ -236,6 +239,8 @@ function PackReview({ file, pack, onFinished, setCurrentView }) {
       setCurrentView('ledger');
     } else if (entry.kind === 'event') {
       setCurrentView('events');
+    } else if (entry.kind === 'masteryLadder') {
+      setCurrentView('mastery');
     } else {
       useEntityStore.getState().setActiveEntity(entry.id, entry.kind);
       setCurrentView('editor');

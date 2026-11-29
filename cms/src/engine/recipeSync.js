@@ -3,6 +3,7 @@ import { PERK_FILE, perksFile } from './skillPerks';
 import { HALL_STARS_FILE, hallSkyFile, holdsSky } from './hallSky';
 import { WORLD_FILE, worldFile, holdsWorld } from './worldTables';
 import { EVENTS_FILE, eventsFile, holdsEvents } from './events';
+import { MASTERY_FILE, masteryFile, holdsMastery } from './masteryLadder';
 import { RENAMES_SYNC_KEY, renameCount, workspaceRenamesFrom } from './renames';
 
 /**
@@ -50,6 +51,8 @@ export function syncFiles(balanced = {}) {
         ...(holdsWorld(balanced) ? { [WORLD_FILE]: worldFile(balanced) } : {}),
         // ⚠️ Only when the workspace holds an events table, for the same reason: without the file no event lands.
         ...(holdsEvents(balanced) ? { [EVENTS_FILE]: eventsFile(balanced) } : {}),
+        // ⚠️ Only when the workspace holds a Mastery Ladder, for the same reason: without the file every kind climbs the placeholder curve and no step gives anything.
+        ...(holdsMastery(balanced) ? { [MASTERY_FILE]: masteryFile(balanced) } : {}),
         // ⚠️ Only when the workspace holds a plan, for the same reason.
         ...(plan ? { [PLAN_SYNC_KEY]: plan } : {}),
         // What was renamed since the last Sync. Not a file: the server adds it to `data/renames.json` (`engine/renames.js`).

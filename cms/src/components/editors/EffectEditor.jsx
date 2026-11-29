@@ -4,6 +4,7 @@ import { Header, Section, Field, Empty } from '../shared/EditorLayout';
 import { StatementList } from './Statements';
 import { rulesLinesOf, effectRefsOf, hasWorkingStatements, statusBlockOf, MAX_STATUS_STACKS, VENOM_EFFECT_ID, SKILLS, isEnemyDef } from '../../utils/constants';
 import { perkUsersOf } from '../../engine/skillPerks';
+import { masteryUsersOf } from '../../engine/masteryLadder';
 
 /**
  * The Effect editor: one named entry in the effect library.
@@ -16,6 +17,7 @@ export default function EffectEditor() {
   const tokens = useEntityStore((s) => s.tokens);
   const items = useEntityStore((s) => s.items);
   const skillPerks = useEntityStore((s) => s.skillPerks);
+  const masteryLadder = useEntityStore((s) => s.masteryLadder);
   const updateEffect = useEntityStore((s) => s.updateEffect);
   const deleteEffect = useEntityStore((s) => s.deleteEffect);
   const setEffectStatements = useEntityStore((s) => s.setEffectStatements);
@@ -28,6 +30,8 @@ export default function EffectEditor() {
     .filter((u) => u.ref);
 
   const perkUsers = perkUsersOf(effect.id, skillPerks, (id) => SKILLS.find((s) => s.id === id)?.name || id);
+  /** Steps of the Mastery Ladder: its rules reach every Token of a kind at that level. */
+  const masteryUsers = masteryUsersOf(effect.id, masteryLadder);
 
   /** Enemies that carry it as a kind (`enemy.kinds`): it moves their own numbers in every fight. */
   const kindUsers = Object.values(tokens).filter((t) => Array.isArray(t?.enemy?.kinds) && t.enemy.kinds.includes(effect.id));
@@ -87,7 +91,12 @@ export default function EffectEditor() {
             A milestone perk: {perkUsers.map((u) => u.name).join(', ')} (the Skill Perks page).
           </p>
         )}
-        {users.length === 0 ? (perkUsers.length > 0 || kindUsers.length > 0 ? null : (
+        {masteryUsers.length > 0 && (
+          <p data-mastery-users className="text-[11px] text-gray-400 leading-relaxed mb-2">
+            A mastery step: {masteryUsers.map((u) => u.name).join(', ')} (the Mastery Ladder page): on every Token of a kind at that level.
+          </p>
+        )}
+        {users.length === 0 ? (perkUsers.length > 0 || kindUsers.length > 0 || masteryUsers.length > 0 ? null : (
           <p className="text-[11px] text-gray-500 leading-relaxed">
             Nothing uses this effect yet. Not a problem if you are still building
             what it is for — add it from a Token&rsquo;s Rules section.

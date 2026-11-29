@@ -52,6 +52,7 @@ export default function FileManagerModal({ isOpen, onClose }) {
         hallStars: state.hallStars,
         world: state.world ?? null,
         events: state.events ?? null,
+        masteryLadder: state.masteryLadder ?? null,
       };
 
       const res = await fetch('/api/backups', {
