@@ -1,7 +1,9 @@
 import * as HeroManager from '../../../systems/hero/HeroManager.js';
 import * as BoardCombat from '../../../systems/board/BoardCombat.js';
 import * as LiveEffects from '../../../systems/effects/LiveEffects.js';
-import { isFightElixir } from '../../../systems/hero/ConsumptionSystem.js';
+import { isFightElixir, isPoison } from '../../../systems/hero/ConsumptionSystem.js';
+import { TRICK, lastStandSpent, sureCritWaits } from '../../../systems/combat/CombatTricks.js';
+import { EFFECT_TYPES } from '../../../systems/effects/constants.js';
 import { MAX_SKILL_LEVEL } from '../../../utils/XPCurve.js';
 import * as CombatFormulas from '../../../systems/combat/CombatFormulas.js';
 import { levelDamageBonus, UNARMED_DAMAGE, NO_AMMO_DAMAGE_FACTOR } from '../../../config/FormulaRegistry.js';
@@ -23,7 +25,7 @@ import { explainLinesOf, effectTypesOfStatements } from '../base/effectExplain.j
 import { statementsOf } from '../../../systems/effects/statements.js';
 import { GameState } from '../../../state/GameState.js';
 import { resolveAnimationPath, resolveSpritePath, resolveEnemyAnimationPath } from '../../../utils/AssetManager.js';
-import { statusIcon } from './fightWatch.js';
+import { statusIcon, trickName } from './fightWatch.js';
 import { t } from '../../../i18n/index.js';
 
 /**
@@ -140,6 +142,73 @@ export function activeElixirsOf(hero) {
         if (working || left > 0) out.push({ itemId, name: item?.name || itemId, left, count: inFight ? left + 1 : left });
     }
     return out;
+}
+
+/**
+ * The poisons a hero has attacks left of, in grid order: `count` the attacks left (the engine's
+ * `hero.poisonAttacks`), one gone at 0. In a fight only those working in it (`hero.fightPoisons`):
+ * a hero without a Stealth weapon works none, and theirs wait. Out of a fight, every carried one
+ * with attacks left, waiting for the next.
+ * @returns {{itemId: string, name: string, count: number}[]}
+ */
+export function activePoisonsOf(hero) {
+    if (!hero) return [];
+    const fight = BoardCombat.fightOfHero(hero.id);
+    const noted = hero.fightPoisons;
+    const working = fight ? new Set(noted?.at === fight.instanceId ? noted.items || [] : []) : null;
+    const out = [];
+    const seen = new Set();
+    for (const { itemId, category } of getEquippedEntries(hero)) {
+        if (seen.has(itemId) || !isConsumableCategory(category) || !isPoison(itemId)) continue;
+        seen.add(itemId);
+        const count = Math.max(0, Number(hero.poisonAttacks?.[itemId]) || 0);
+        if (count <= 0 || (working && !working.has(itemId))) continue;
+        out.push({ itemId, name: getItem(itemId)?.name || itemId, count });
+    }
+    return out;
+}
+
+/**
+ * How a trick stands: `ready`, `spent` (Last Stand, once a fight, until the next) or `waiting`
+ * (Crit After Dodge until a dodge makes the next hit sure).
+ */
+export const TRICK_STATE = Object.freeze({ READY: 'ready', SPENT: 'spent', WAITING: 'waiting' });
+
+/** The tricks in the order the window lists them, each with the reader that says the hero holds it. */
+const TRICKS = Object.freeze([
+    { trick: TRICK.KILL_HEAL, type: EFFECT_TYPES.KILL_HEAL, holds: CombatFormulas.heroKillHeal },
+    { trick: TRICK.LAST_STAND, type: EFFECT_TYPES.LAST_STAND, holds: CombatFormulas.heroLastStandChance },
+    { trick: TRICK.TWIN_STRIKE, type: EFFECT_TYPES.TWIN_STRIKE, holds: CombatFormulas.heroTwinStrikeChance },
+    { trick: TRICK.DODGE_CRIT, type: EFFECT_TYPES.DODGE_CRIT, holds: CombatFormulas.heroDodgeCritChance }
+]);
+
+/** Which tip line a trick's state reads with (`fight.tip.trick.*`). */
+function trickStateOf(trick, fight, hero) {
+    if (trick === TRICK.LAST_STAND) {
+        return fight && lastStandSpent(fight, hero) ? { state: TRICK_STATE.SPENT, tip: 'spent' } : { state: TRICK_STATE.READY, tip: 'once' };
+    }
+    if (trick === TRICK.DODGE_CRIT) {
+        return fight && sureCritWaits(fight, hero) ? { state: TRICK_STATE.READY, tip: 'sureCrit' } : { state: TRICK_STATE.WAITING, tip: 'dodge' };
+    }
+    return { state: TRICK_STATE.READY, tip: 'every' };
+}
+
+/**
+ * The combat tricks a hero holds for the style they fight in, each with its name (the one it is
+ * carried in: a perk's Unbreakable), how it stands in the fight under way, and what its effect
+ * means (`explains`). Draws nothing.
+ * @returns {{trick: string, type: string, name: string, state: string, tip: string, explains: string[]}[]}
+ */
+export function fightTricksOf(hero) {
+    if (!hero) return [];
+    const fight = BoardCombat.fightOfHero(hero.id);
+    return TRICKS.filter(entry => entry.holds(hero) > 0).map(({ trick, type }) => ({
+        trick,
+        type,
+        name: trickName(hero.id, trick),
+        ...trickStateOf(trick, fight, hero),
+        explains: explainLinesOf([type])
+    }));
 }
 
 /**
@@ -285,6 +354,8 @@ export function heroSide(hero, againstKind = null) {
         resists: heroResistLines(hero),
         attackEveryMs,
         elixirs: activeElixirsOf(hero),
+        poisons: activePoisonsOf(hero),
+        tricks: fightTricksOf(hero),
         statuses: statusesView(hero),
         buffs: heroBuffs(hero)
     };
@@ -425,7 +496,7 @@ export function fightPanelView(heroId, fights) {
     const liveFight = fight && fight.assignedHeroId === heroId ? fight : null;
     const heroView = heroSide(hero, record.typeId) || {
         id: heroId, name: record.heroName, style: null, level: null, sprite: null, hp: record.hp.hero,
-        hit: 0, hitParts: [], arrows: null, ammo: null, hitLines: [], resists: [], attackEveryMs: 0, elixirs: [], statuses: [], buffs: []
+        hit: 0, hitParts: [], arrows: null, ammo: null, hitLines: [], resists: [], attackEveryMs: 0, elixirs: [], poisons: [], tricks: [], statuses: [], buffs: []
     };
     const enemyView = enemySide(record.typeId, liveFight) || {
         typeId: record.typeId, name: record.enemyName, style: 'melee', level: null, hp: record.hp.enemy,

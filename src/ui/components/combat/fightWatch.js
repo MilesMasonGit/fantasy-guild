@@ -332,7 +332,7 @@ function forStyle(category, style) {
  * Wind", gear's), the first that helps the style they fight in; else the effect's own label (a Hall
  * star's, an elixir's).
  */
-function trickName(heroId, trick) {
+export function trickName(heroId, trick) {
     const type = TRICK_EFFECT[trick];
     const hero = HeroManager.getHero(heroId);
     const style = hero ? getHeroCombatStyle(hero) : null;

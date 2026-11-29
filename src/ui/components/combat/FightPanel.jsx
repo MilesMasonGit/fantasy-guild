@@ -20,7 +20,7 @@ import { GLYPH_COLOUR, damageTypeGlyph } from './combatGlyphs.js';
 import { fightsOf, subscribeFights, subscribeMoments, startFightWatch, TONE, OUTCOME, MOMENT } from './fightWatch.js';
 import { LANDED_MS, MOVE_MS, LANDED_TONE, landedDelayMs, landedIcon, landedToneName } from './hitLook.js';
 import { HitParts, ResistChips, resistTip } from './CombatStatParts.jsx';
-import { fightPanelView, levelText, styleName, damageText, damageTypeName } from './fightView.js';
+import { fightPanelView, levelText, styleName, damageText, damageTypeName, TRICK_STATE } from './fightView.js';
 import { lengthText, elapsedText, chanceFigure } from '../../../utils/Formatters.js';
 import { t } from '../../../i18n/index.js';
 
@@ -32,7 +32,8 @@ import { t } from '../../../i18n/index.js';
  * hit's types; an enemy's move in a speech bubble over its bar); the stat block, one row a stat with
  * its icon in a shared middle column between the hero's value and the enemy's (style and level,
  * hit with its types, how often it attacks, resistances); the enemy's attacks, the last one
- * marked; what is on each fighter in two columns; the hero's elixirs with the fights each has
+ * marked; what is on each fighter in two columns, then the tricks the hero holds with a badge
+ * saying ready or spent; the hero's elixirs with the fights each has left and poisons with their attacks
  * left; and the log, closed until asked for. Held by `FightPanelPopup`, one per hero.
  */
 
@@ -445,6 +446,31 @@ const BuffRow = ({ buff }) => (
     </Tooltip>
 );
 
+/** A trick's badge colour: green when ready, muted when spent or waiting for its moment. */
+const TRICK_STATE_COLOUR = Object.freeze({
+    [TRICK_STATE.READY]: 'var(--color-ui-green)', [TRICK_STATE.SPENT]: 'var(--color-ui-muted)', [TRICK_STATE.WAITING]: 'var(--color-ui-muted)'
+});
+
+/**
+ * A combat trick the hero holds (Unbreakable, Twin Shot): a gold star, its name and a small badge,
+ * the item line's chip, saying how it stands this fight; what it means and its state on hover.
+ */
+const TrickRow = ({ trick }) => (
+    <Tooltip title={trick.name} lines={[...(trick.explains || []), t(`fight.tip.trick.${trick.tip}`)]}>
+        <span className="inline-flex items-center gap-1.5 ui-text-small cursor-help" style={{ minHeight: 20 }} data-fight-trick={trick.trick} data-fight-trick-state={trick.state}>
+            <CombatGlyph name="star" colour={GLYPH_COLOUR.gold} />
+            <span className="font-bold text-white whitespace-nowrap">{trick.name}</span>
+            <span
+                className="shrink-0 inline-flex items-center bg-black/65 border border-white/20 px-0.5 ui-text-small font-bold whitespace-nowrap"
+                style={{ color: TRICK_STATE_COLOUR[trick.state] }}
+                data-fight-trick-badge
+            >
+                {t(`fight.window.trick.${trick.state}`)}
+            </span>
+        </span>
+    </Tooltip>
+);
+
 const EffectColumn = ({ side, who }) => {
     const buffs = side.buffs || [];
     const none = side.statuses.length === 0 && buffs.length === 0;
@@ -458,13 +484,26 @@ const EffectColumn = ({ side, who }) => {
     );
 };
 
-/** What is on each fighter, in two columns. */
-export const FightEffects = ({ view }) => (
-    <div className="grid grid-cols-2 gap-2">
-        <EffectColumn side={view.hero} who="hero" />
-        <EffectColumn side={view.enemy} who="enemy" />
-    </div>
-);
+/**
+ * What is on each fighter, in two columns; under them the hero's tricks across the window's width
+ * (a half column cannot hold "Crit After Dodge" and its badge).
+ */
+export const FightEffects = ({ view }) => {
+    const tricks = view.hero.tricks || [];
+    return (
+        <div className="flex flex-col gap-0.5">
+            <div className="grid grid-cols-2 gap-2">
+                <EffectColumn side={view.hero} who="hero" />
+                <EffectColumn side={view.enemy} who="enemy" />
+            </div>
+            {tricks.length > 0 && (
+                <div className="flex flex-wrap items-center gap-x-3" data-fight-tricks>
+                    {tricks.map(tr => <TrickRow key={tr.trick} trick={tr} />)}
+                </div>
+            )}
+        </div>
+    );
+};
 
 /** An elixir: its icon and how many fights it has left, the one under way counted. */
 const ElixirChip = ({ e }) => (
@@ -476,12 +515,25 @@ const ElixirChip = ({ e }) => (
     </Tooltip>
 );
 
-const Elixirs = ({ elixirs }) => (elixirs.length === 0
+/** A poison: its icon and how many attacks it has left. */
+const PoisonChip = ({ p }) => (
+    <Tooltip title={p.name} lines={[t('fight.tip.poison', { item: p.name, count: p.count })]}>
+        <span className="inline-flex items-center gap-0.5 cursor-help" data-fight-poison={p.itemId}>
+            <ItemIcon item={p.itemId} size={32} title={null} />
+            <span className="ui-text-small font-bold tabular-nums text-white" data-fight-poison-count>{p.count}</span>
+        </span>
+    </Tooltip>
+);
+
+/** The elixirs with their fights left, then the poisons with their attacks left. */
+export const Elixirs = ({ elixirs, poisons = [] }) => (elixirs.length === 0 && poisons.length === 0
     ? <span className="ui-text-small text-gi-muted" data-fight-elixirs="none">{t('fight.window.noElixirs')}</span>
     : (
         <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1" data-fight-elixirs="some">
             {elixirs.map(e => <ElixirChip key={e.itemId} e={e} />)}
-            <span className="ui-text-small text-gi-muted whitespace-nowrap">{t('fight.window.fightsLeft')}</span>
+            {elixirs.length > 0 && <span className="ui-text-small text-gi-muted whitespace-nowrap">{t('fight.window.fightsLeft')}</span>}
+            {poisons.map(p => <PoisonChip key={p.itemId} p={p} />)}
+            {poisons.length > 0 && <span className="ui-text-small text-gi-muted whitespace-nowrap">{t('fight.window.attacksLeft')}</span>}
         </span>
     ));
 
@@ -648,7 +700,7 @@ export const FightPanelView = ({ view, fights, onClose, onMinimize = null, onDra
                     <FightEffects view={view} />
                     {BREAK}
                     <div className="flex items-center justify-between gap-2">
-                        <Elixirs elixirs={view.hero.elixirs} />
+                        <Elixirs elixirs={view.hero.elixirs} poisons={view.hero.poisons} />
                         <KitButton tone={KIT_BUTTON_TONE.PLAIN} onClick={onToggleLog} buttonClassName="ui-text-small" data-fight-log-toggle={logOpen ? 'open' : 'closed'}>
                             {t('fight.window.log')}
                             <span className="text-current"><PixelTriangle dir={logOpen ? 'up' : 'down'} /></span>
