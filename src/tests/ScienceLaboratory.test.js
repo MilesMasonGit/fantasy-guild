@@ -695,16 +695,18 @@ describe('mastery through a save and time away', () => {
         expect(caught.mastery).toBeGreaterThanOrEqual(25);
     });
 
-    it('time away: a mastery step reached while away is in the away summary, its kind once at its highest step', async () => {
+    it('time away: a major mastery step reached while away is in the away summary, its kind once at its highest major; small steps are not news', async () => {
+        registerMasteryLadder({ curve: LADDER.curve, ladder: [...LADDER.ladder, { level: 25, effectId: SPEED_FX, scale: 1 }] });
+        onTestFinished(() => registerMasteryLadder(LADDER));
         const AWAY = 60_000;
         build();
         const NOW = 1_800_000_000_000;
         const result = await CatchUp.run({ save: false, yieldFn: () => Promise.resolve(), savedAt: NOW - AWAY, now: NOW });
-        expect(Mastery.masteryLevelOf(LASTING_VEIN)).toBeGreaterThanOrEqual(5);
-        expect(result.summary.news.mastery).toEqual([expect.objectContaining({ kind: LASTING_VEIN, kindName: 'Fixture Lasting Vein', level: 5, effectId: SPEED_FX })]);
+        expect(Mastery.masteryLevelOf(LASTING_VEIN)).toBeGreaterThanOrEqual(25);
+        expect(result.summary.news.mastery).toEqual([expect.objectContaining({ kind: LASTING_VEIN, kindName: 'Fixture Lasting Vein', level: 25, effectId: SPEED_FX })]);
         const view = summaryView(result);
         expect(view.hasNews).toBe(true);
-        expect(view.mastery).toEqual([expect.objectContaining({ kind: LASTING_VEIN, spriteId: LASTING_VEIN, name: 'Fixture Lasting Vein mastery 5' })]);
+        expect(view.mastery).toEqual([expect.objectContaining({ kind: LASTING_VEIN, spriteId: LASTING_VEIN, name: 'Fixture Lasting Vein mastery 25' })]);
         expect(view.mastery[0].buff).toBeTruthy();
     });
 

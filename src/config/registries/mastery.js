@@ -16,6 +16,17 @@ export const MASTERY_XP_PER_STUDY = 1;
 /** Every kind's mastery runs from level 1 to this. */
 export const MAX_MASTERY_LEVEL = 99;
 
+/**
+ * The major mastery levels: only a step reached at one of these is told by the gold banner and in the
+ * time-away news. Every other step is told by the study's popup alone.
+ */
+export const MAJOR_MASTERY_LEVELS = Object.freeze([25, 50, 75, MAX_MASTERY_LEVEL]);
+
+/** Whether `level` is a major mastery level ({@link MAJOR_MASTERY_LEVELS}). */
+export function isMajorMasteryLevel(level) {
+    return MAJOR_MASTERY_LEVELS.includes(Number(level));
+}
+
 /** The file the CMS writes the ladder and its curve to, in `data/`. */
 export const MASTERY_LADDER_FILE = 'masteryLadder.json';
 
