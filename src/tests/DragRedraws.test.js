@@ -15,7 +15,8 @@ import * as TileModifiers from '../systems/board/TileModifiers.js';
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import { EventBus } from '../systems/core/EventBus.js';
 import { UI_EVENTS } from '../systems/core/engineEvents.js';
-import { resetMatTuning, setMatTuning } from '../config/matTuning.js';
+import { resetMatTuning } from '../config/matTuning.js';
+import { RING_REST_MS } from '../ui/components/board/hoverRest.js';
 import { matW, matH } from '../config/matGeometry.js';
 import { Board } from '../ui/components/board/Board.jsx';
 import { BottomHeroDock } from '../ui/components/dock/BottomHeroDock.jsx';
@@ -312,12 +313,14 @@ describe('⭐ re-stacking redraws no Token: their z is written, not rendered, an
         expect(dd[d.id]).toBe(0);
     });
 
-    it('with the hover lift on, hovering a Token lifts it to the front and redraws only it', () => {
-        setMatTuning('hoverLift', 1);
+    it('the hover moment lifts a Token to the front and redraws only it', () => {
+        vi.useFakeTimers();
         const { a, b, c, d, container } = scene();
         const zBefore = [b, c, d].map(t => zOf(container, t.id));
         const before = snap();
         act(() => { fireEvent.pointerMove(container.querySelector('[data-mat-board]'), { clientX: 600, clientY: 400 }); });
+        act(() => { vi.advanceTimersByTime(RING_REST_MS); });
+        vi.useRealTimers();
         expect(container.querySelector(`[data-token-art][data-token-id="${a.id}"]`).getAttribute('data-outline')).toBe('hover');
         for (const t of [b, c, d]) expect(zOf(container, a.id)).toBeGreaterThan(zOf(container, t.id));
         expect([b, c, d].map(t => zOf(container, t.id))).toEqual(zBefore);

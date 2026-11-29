@@ -32,10 +32,9 @@ vi.mock('../ui/utils/alphaHitTest.js', async (importOriginal) => {
 });
 
 /**
- * ⭐ **Reach rings wait for a longer rest** (concept_playmat_declutter.md §2): the name comes up after the
- * pointer rests `HOVER_REST_MS` on a Token; its reach ring and dots only after `RING_REST_MS`, and
- * not at all if the pointer moves on first, so a slow sweep across the mat reads names and pops no
- * rings. A camp ring lit through a hero on the mat waits the same. A Token in the hand shows its
+ * ⭐ **Reach rings wait for the hover moment** (concept_polish_pass.md): a Token's name, its reach
+ * ring and dots come up together once the pointer rests `RING_REST_MS` on it, and not at all if the
+ * pointer moves on first, so a slow sweep across the mat pops no names and no rings. A camp ring lit through a hero on the mat waits the same. A Token in the hand shows its
  * landing ring at once.
  */
 
@@ -83,7 +82,7 @@ afterEach(() => {
 });
 
 describe('⭐ resting on a Token that uses reach', () => {
-    it('⭐ the name at the name\'s rest; the ring only once the pointer has rested RING_REST_MS', () => {
+    it('⭐ the name and the ring together, once the pointer has rested RING_REST_MS', () => {
         vi.useFakeTimers();
         const camp = placeAt('rrest_camp', 600, 500);
         placeAt('rrest_tree', 680, 500);
@@ -91,13 +90,15 @@ describe('⭐ resting on a Token that uses reach', () => {
         pointAt(root, camp);
 
         later(HOVER_REST_MS);
-        expect(nameOf(container, camp.id)).not.toBeNull();
+        expect(nameOf(container, camp.id)).toBeNull();
         expect(ring(container)).toBeNull();
 
         later(RING_REST_MS - HOVER_REST_MS - 10);
+        expect(nameOf(container, camp.id)).toBeNull();
         expect(ring(container)).toBeNull();
 
         later(10);
+        expect(nameOf(container, camp.id)).not.toBeNull();
         expect(ring(container)).not.toBeNull();
         expect(Number(ring(container).getAttribute('data-cx'))).toBe(camp.x);
     });
@@ -126,14 +127,14 @@ describe('⭐ resting on a Token that uses reach', () => {
         expect(ring(container)).toBeNull();
     });
 
-    it('⭐ a slow sweep across the mat reads every name and pops no ring', () => {
+    it('⭐ a slow sweep across the mat pops no name and no ring', () => {
         vi.useFakeTimers();
         const row = [300, 550, 800, 1050, 1300].map(x => placeAt('rrest_camp', x, 500));
         const { container, root } = mount();
         for (const t of row) {
             pointAt(root, t);
             later(HOVER_REST_MS + 100);
-            expect(nameOf(container, t.id)).not.toBeNull();
+            expect(nameOf(container, t.id)).toBeNull();
             expect(ring(container)).toBeNull();
             expect(container.querySelector('[data-reach-dot]')).toBeNull();
         }

@@ -197,10 +197,11 @@ describe('the hover bubble: the fish it could give', () => {
         expect(bubble).not.toBeNull();
         expect([...bubble.querySelectorAll('[data-bubble-sprite]')].map(el => el.dataset.bubbleSprite))
             .toEqual(['spot_trout', 'spot_salmon', 'spot_shark', 'spot_shrimp']);
-        // The station's recipe bubble: the hero speech bubble's frame and tail, taking no pointer.
-        expect(bubble.querySelector('[data-speech-tone]')).not.toBeNull();
-        expect(bubble.querySelector('[data-speech-tail]')).not.toBeNull();
-        expect(bubble.className).toContain('pointer-events-none');
+        // In the Token's badge frame, under its badges: one speech frame with its tail, taking no pointer.
+        const frame = bubble.closest('[data-token-strip]');
+        expect(frame.querySelectorAll('[data-speech-tone]')).toHaveLength(1);
+        expect(frame.querySelector('[data-speech-tail]')).not.toBeNull();
+        expect(frame.className).toContain('pointer-events-none');
         expect(container.querySelector('[data-recipe-bubble]')).toBeNull();
     });
 

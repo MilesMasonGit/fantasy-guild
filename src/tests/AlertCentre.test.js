@@ -124,10 +124,10 @@ describe('⭐ a Token’s "!" is still', () => {
         }
     });
 
-    it('nor does the gear that stands in a choice’s "!" on hover', () => {
+    it('nor does the gear that says a choice waits, in its badge frame', () => {
         const gear = { show: true, pulsing: true, isFoundation: false, recipe: null, onClick: () => {} };
-        const { container } = render(h(TokenBubbles, { instanceId: 'tb1', token: token(null), gear, pointerOn: true }));
-        const gearEl = container.querySelector('[data-bubble-row="centre"] [data-station-gear]');
+        const { container } = render(h(TokenBubbles, { instanceId: 'tb1', token: token(null), gear }));
+        const gearEl = container.querySelector('[data-token-strip] [data-station-gear]');
         expect(gearEl).not.toBeNull();
         for (let t = 0; t < ALERT_BOB_PERIOD_MS; t += 6) frame();
         expect(gearEl.parentElement.style.transform).toBe('');

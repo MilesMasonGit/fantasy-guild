@@ -240,12 +240,12 @@ describe('⭐ the mode on the mat', () => {
         expect([oak, other].some(t => 'disallowed' in BoardState.getTokenById(t.id))).toBe(false);
     });
 
-    it('⭐ a click on a Token’s "choose a recipe" mark is the Token’s click', () => {
+    it('⭐ a click on a Token’s waiting gear (a recipe to choose) is the Token’s click', () => {
         const a = placeAt(OTHER, 400, 200);
         const b = placeAt(OTHER, 560, 200);
         const onOpenRecipes = vi.fn();
         const { container } = mountMat({ onOpenRecipes });
-        const mark = (t) => container.querySelector(`[data-token-overlay="${t.id}"] [data-problem-mark]`);
+        const mark = (t) => container.querySelector(`[data-token-overlay="${t.id}"] [data-token-strip] [data-station-gear] button`);
         expect(mark(a)).not.toBeNull();
         act(() => setMapMode(MAP_MODE.DEMOLISH));
 

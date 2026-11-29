@@ -139,8 +139,8 @@ function backToFront(a, b) {
  * between two flags the earlier planted.
  * 2. **Worked Tokens**: a Token with a hero working it, in front of every Token and flag at
  * rest, sorted among themselves the same way; when the work ends it drops back into band 1.
- * 3. **The lifted Token**, frontmost: `hoveredId`, which the mat passes only while the Mat Tuner's
- * hover lift is on.
+ * 3. **The lifted Token**, frontmost: `hoveredId`, the Token the hover moment lifts (the pointer
+ * has rested on it and the player may move it), still under every hero.
  */
 function stackSequence({ tokens = [], flags = [], workedIds = [], hoveredId = null }) {
     const worked = workedIds instanceof Set ? workedIds : new Set(workedIds);

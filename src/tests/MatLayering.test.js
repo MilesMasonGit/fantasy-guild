@@ -11,7 +11,8 @@ import * as SpriteLayer from '../systems/board/SpriteLayer.js';
 import * as BoardCombat from '../systems/board/BoardCombat.js';
 import * as TileModifiers from '../systems/board/TileModifiers.js';
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
-import { resetMatTuning, setMatTuning } from '../config/matTuning.js';
+import { resetMatTuning } from '../config/matTuning.js';
+import { RING_REST_MS } from '../ui/components/board/hoverRest.js';
 import { matW, matH } from '../config/matGeometry.js';
 import { MatBoard } from '../ui/components/board/MatBoard.jsx';
 import { MAT_Z, STACK_PLACES, placeZ, matStackOrder, createMatStack, heroZ } from '../ui/components/board/matLayers.js';
@@ -313,10 +314,12 @@ describe('on the mat', () => {
             expect(zOfBadges(container, front.id)).toBe(zOfToken(container, front.id) + 1);
         });
 
-        it('with the Mat Tuner\'s hover lift on, jumps in front, still under the heroes', () => {
-            setMatTuning('hoverLift', 1);
+        it('at the hover moment it lifts in front, still under the heroes', () => {
+            vi.useFakeTimers();
             const { behind, front, container, root } = scene();
             fireEvent.pointerMove(root, { clientX: 590, clientY: 500 });
+            act(() => { vi.advanceTimersByTime(RING_REST_MS); });
+            vi.useRealTimers();
             expect(zOfToken(container, behind.id)).toBeGreaterThan(zOfToken(container, front.id));
             expect(zOfToken(container, behind.id)).toBeLessThan(MAT_Z.STANDING_HERO);
         });

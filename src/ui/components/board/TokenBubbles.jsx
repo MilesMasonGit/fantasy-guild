@@ -10,13 +10,13 @@ import { ENGINE_EVENTS } from '../../../systems/core/engineEvents.js';
 import { Bubble } from './Bubble.jsx';
 import { HealthBar } from './HealthBar.jsx';
 import { enemyBarPlace, fightBarShift } from './healthBar.js';
-import { RecipeBubble, SpriteBubble } from './RecipeBubble.jsx';
+import { BubbleSprites, bubbleOutputOf, hasBubbleSprite } from './RecipeBubble.jsx';
 import { spotFishIds } from './spotFish.js';
 import * as Fishing from '../../../systems/board/Fishing.js';
 import { isCapSeen, seeCap, capAlertNow } from './capSeen.js';
-import { StationGearBadge, MarkedBadge } from './TokenBadges.jsx';
+import { TokenStrip, MarkedBadge } from './TokenBadges.jsx';
 import { ProblemMark } from './ProblemMark.jsx';
-import { problemOf, tokenGearPx } from './problemMark.js';
+import { problemOf } from './problemMark.js';
 import { isGearOnlyAlert } from './centreAlert.js';
 import { createWorkBar, shareWorkBar } from './workBar.js';
 import { shareCycle } from './cycleShare.js';
@@ -44,25 +44,25 @@ const PLATE_POINTER = 'var(--plate-pointer, auto)';
  * under the Token and its hero (`WorkBarLayer`) with the time one cycle takes. Fills each cycle on
  * the shared step clock; empty again on `CYCLE_COMPLETE`. Any engine alert on the worked Token
  * stops the cycle, so the bar holds there, grey.
+ * - **The badge frame** over the art (`TokenStrip`): while the pointer rests on the Token, the
+ *   recipe gear (a Token that takes a recipe, a build, a camp or a node) and the skill icon, and
+ *   under them the recipe's output or the fish a water gives. A Token still waiting for its choice
+ *   keeps its gear there at all times, pulsing; that gear says the choice alone. A click on the
+ *   gear does what a right-click does: it opens the card.
  * - **The centre** holds one thing at a time:
  *   - a Token marked for demolition: its demolition badge, the whole time (over any '!');
- *   - the pointer on a Token that takes a recipe: the gear, at once, pulsing while nothing is
- *   chosen (`pointerOn`, the bare hover: the Token already redraws then for its outline). A
- *   click does what a right-click does: it opens the card;
  *   - otherwise its problem mark (`ProblemMark`), still: one, yellow while it waits (items, a
- *   Token beside it, charges, a choice, a full Token cap) or red when it can't (no room, a hero
- *   who can't do the work). From the engine's alert, a spawner's stuck alert
- *   (`SPAWNER_ALERT_CHANGED`, read once on mount), a growing Token's (a Stump that needs its
- *   Forest or a seedling: `GROWTH_ALERT_CHANGED`, likewise), or nothing chosen on a station. A
- *   spawner's full-cap '!' goes once the pointer has rested on it (`capSeen.js`).
+ *   Token beside it, charges, a full Token cap) or red when it can't (no room, a hero who can't
+ *   do the work). From the engine's alert, a spawner's stuck alert (`SPAWNER_ALERT_CHANGED`, read
+ *   once on mount), or a growing Token's (a Stump that needs its Forest or a seedling:
+ *   `GROWTH_ALERT_CHANGED`, likewise). A choice waiting is the gear's, never a '!'. A spawner's
+ *   full-cap '!' goes once the pointer has rested on it (`capSeen.js`).
  * - **Enemy health bar** (above the box): in a fight, and while an enemy is hovered. In a fight
  * the mat hands it `fightBar` (`{ host, left, top }`: the fight layer's node and this box's
  * corner in mat units) and the bar draws there, over the loot (`FightBarHost`).
- * - **The recipe bubble** (`RecipeBubble`): resting on a Token with a recipe chosen, its output
- * in a speech bubble over the art. Resting on a water (a fishing spot), the fish it can give
- * where it stands, in the same bubble.
- * `isHovered` is the mat's rest (`useHoverRest`), not the bare hover: the pointer has stayed on
- * the Token for a moment, so a sweep across the mat mounts none of the rested things.
+ * `isHovered` is the mat's rest (the hover moment, `useHoverRest`), not the bare hover: the
+ * pointer has stayed on the Token for a moment, so a sweep across the mat mounts none of the rested
+ * things. `stripAnchor` is where the frame stands: the art's drawn top edge, lifted with the art.
  * - While the Token is dragged: nothing.
  * Pressing anything here that takes the pointer grabs the Token (`dragProps`).
  * The subscriptions are keyed on the Token and nothing else: hovering, the alert, the hero and
@@ -74,13 +74,14 @@ export const TokenBubbles = ({
     instanceId = null,
     token = null,
     isHovered = false,
-    pointerOn = false,
     isDragging = false,
     boxPx = 128,
     artPx = null,
     artUnit = 2,
     x = null,
     gear = null,
+    skill = null,
+    stripAnchor = null,
     marked = false,
     fightBar = null,
     dragProps = null
@@ -216,9 +217,9 @@ export const TokenBubbles = ({
     }, [isHovered, capFull, instanceId]);
     const spawner = capFull && capSeen ? null : stuck;
 
-    // A marked Token runs no recipe, so there is nothing to choose.
-    const choose = gear?.pulsing && !marked ? (gear.isFoundation ? 'build' : gear.isHideout ? 'camp' : gear.isLaboratory ? 'node' : 'recipe') : null;
-    const problem = useMemo(() => problemOf({ alert, spawner, growth, choose }), [alert, spawner, growth, choose]);
+    // A choice waiting is said by the gear in the frame, not by a '!'.
+    const shown = alert && gear?.show && isGearOnlyAlert(alert) ? null : alert;
+    const problem = useMemo(() => problemOf({ alert: shown, spawner, growth }), [shown, spawner, growth]);
     // A choice waiting (a recipe, a build, a camp, a node): a click on its mark opens the card.
     const problemClick = problem && isGearOnlyAlert(problem.kind) ? gear?.onClick ?? null : null;
 
@@ -239,18 +240,22 @@ export const TokenBubbles = ({
     // The bar's numbers: the fight's, else a full enemy (an enemy nobody fights is whole).
     const barHp = hp ?? (enemyHp ? { cur: enemyHp, max: enemyHp } : null);
     const showHp = (fight || (isHovered && !!enemyHp)) && !!barHp && barHp.max > 0;
-    // The centre holds one thing: the demolition badge, else the gear while the pointer is on the
-    // Token, else the '!'. ⚠️ The hover is the Token's (its circle, `MatBoard`), not the centre's,
-    // so the swap cannot take the hover away; and the gear is the mark's size, so nothing moves.
-    // The '!' no longer shares the space over the art with an enemy's health bar.
-    const showGear = !!gear?.show && !marked && (pointerOn || isHovered);
-    const showProblem = !!problem && !fight && !marked && !showGear;
-    const gearPx = tokenGearPx(artUnit);
+    // The centre holds one thing: the demolition badge, else the '!'. The '!' no longer shares the
+    // space over the art with an enemy's health bar.
+    const showProblem = !!problem && !fight && !marked;
     const centreStyle = { left: 0, width: boxPx, top: boxPx / 2, transform: 'translateY(-50%)', gap: ROW_GAP_U };
-    // The art's top edge in the box (the art is centred in it): the recipe bubble's tail stands on it.
-    const artTop = (boxPx - (artPx ?? boxPx)) / 2;
-    // Resting on a station with a recipe chosen (not a Foundation's building, not while marked).
-    const showRecipe = isHovered && !!gear?.show && !!gear.recipe && !gear.isFoundation && !marked;
+    // The art's top edge in the box (the art is centred in it), while its drawn edge is not known.
+    const anchor = stripAnchor ?? (boxPx - (artPx ?? boxPx)) / 2;
+    // A marked Token runs no recipe and shows no frame. Its gear waits there at all times while
+    // nothing is chosen; everything else in it waits for the rest.
+    const stripGear = gear?.show && !marked && (isHovered || gear.pulsing) ? gear : null;
+    const stripSkill = isHovered && !marked ? skill : null;
+    // Resting on a station with a recipe chosen (not a Foundation's building): its output under
+    // the badges. Resting on a water: the fish it gives where it stands.
+    const recipeOut = isHovered && !!gear?.show && !!gear.recipe && !gear.isFoundation && !marked ? bubbleOutputOf(gear.recipe) : null;
+    const dropIds = recipeOut ? [recipeOut] : fish;
+    const dropShown = !!dropIds && hasBubbleSprite(dropIds);
+    const dropProps = !dropShown ? null : recipeOut ? { 'data-recipe-bubble': recipeOut } : { 'data-fish-bubble': fish.join(' ') };
 
     return (
         <>
@@ -279,10 +284,20 @@ export const TokenBubbles = ({
                 return fightBar ? createPortal(el, fightBar.host) : el;
             })()}
 
-            {showRecipe && <RecipeBubble recipe={gear.recipe} boxPx={boxPx} top={artTop} u={barUnit} />}
-            {!showRecipe && fish && <SpriteBubble ids={fish} boxPx={boxPx} top={artTop} u={barUnit} data-fish-bubble={fish.join(' ')} />}
+            <TokenStrip
+                instanceId={instanceId}
+                gear={stripGear}
+                skill={stripSkill}
+                drop={dropShown ? <BubbleSprites ids={dropIds} u={barUnit} /> : null}
+                dropProps={dropProps}
+                anchor={anchor}
+                boxPx={boxPx}
+                artUnit={artUnit}
+                u={barUnit}
+                dragProps={dragProps}
+            />
 
-            {(showGear || showProblem || marked) && (
+            {(showProblem || marked) && (
                 <div
                     data-bubble-row="centre"
                     className="absolute z-20 flex items-center justify-center pointer-events-none"
@@ -292,16 +307,6 @@ export const TokenBubbles = ({
                         <Bubble of={instanceId} kind="marked" inline dragProps={dragProps}>
                             <MarkedBadge />
                         </Bubble>
-                    ) : showGear ? (
-                        <div {...dragProps} data-gear-centre={problem?.kind || 'set'} className="relative shrink-0 pointer-events-auto">
-                            <StationGearBadge
-                                pulsing={gear.pulsing}
-                                isFoundation={gear.isFoundation}
-                                isField={!!gear.isField}
-                                onClick={gear.onClick}
-                                px={gearPx}
-                            />
-                        </div>
                     ) : (
                         <ProblemMark problem={problem} artUnit={artUnit} dragProps={dragProps} onClick={problemClick} />
                     )}

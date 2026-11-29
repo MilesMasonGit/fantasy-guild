@@ -16,7 +16,7 @@ import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import { EventBus } from '../systems/core/EventBus.js';
 import { BOARD_EVENTS } from '../systems/board/boardEvents.js';
 import { matW, matH } from '../config/matGeometry.js';
-import { setMatTuning, resetMatTuning } from '../config/matTuning.js';
+import { resetMatTuning } from '../config/matTuning.js';
 import { WEB_W, WEB_H } from '../ui/components/board/GuildHallBoard.jsx';
 import { fitScale, useBoardScale } from '../ui/hooks/useBoardScale.js';
 import { MatBoard, heroPlacement } from '../ui/components/board/MatBoard.jsx';
@@ -346,8 +346,8 @@ describe('⭐ which Token the pointer is on (overlapping art)', () => {
         expect([zOf(container, a.id), zOf(container, b.id)]).toEqual(zs);
     });
 
-    it('with the hover lift on, picks the nearer centre and raises it to the front', () => {
-        setMatTuning('hoverLift', 1);
+    it('at the hover moment, picks the nearer centre and raises it to the front', () => {
+        vi.useFakeTimers();
         // 60 u apart: each point below lies inside BOTH art circles (r = 64).
         const a = placeAt('fixture_producer', 500, 500);
         const b = placeAt('fixture_producer', 560, 500);
@@ -356,9 +356,11 @@ describe('⭐ which Token the pointer is on (overlapping art)', () => {
         unscaled(root);
 
         fireEvent.pointerMove(root, { clientX: 545, clientY: 500 });
+        restRing();
         expect(zOf(container, b.id)).toBeGreaterThan(zOf(container, a.id));
 
         fireEvent.pointerMove(root, { clientX: 515, clientY: 500 });
+        restRing();
         expect(zOf(container, a.id)).toBeGreaterThan(zOf(container, b.id));
     });
 

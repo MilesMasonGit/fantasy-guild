@@ -22,6 +22,38 @@ export function bubbleOutputOf(recipe) {
 const SPRITE_GAP_PX = 2;
 
 /**
+ * BubbleSprites: item or Token sprites in a row, as a speech bubble holds them (`ids` drawn in
+ * order, one with no sprite left out; nothing with none), `u` one plate pixel. The Token's badge
+ * frame holds them under its badges (`TokenStrip`'s drop).
+ */
+export const BubbleSprites = memo(function BubbleSprites({ ids, u = 1 }) {
+    const srcs = (Array.isArray(ids) ? ids : [])
+        .map(id => ({ id, src: resolveSpritePath(getItem(id) || getTokenType(id) || id) }))
+        .filter(s => s.src);
+    if (!srcs.length) return null;
+    const size = SPRITE_PX * u;
+    return (
+        <span className="flex" style={{ gap: SPRITE_GAP_PX * u }}>
+            {srcs.map(({ id, src }) => (
+                <img
+                    key={id}
+                    data-bubble-sprite={id}
+                    src={src}
+                    alt=""
+                    draggable={false}
+                    className="block shrink-0"
+                    style={{ width: size, height: size, imageRendering: 'pixelated' }}
+                />
+            ))}
+        </span>
+    );
+});
+
+/** Whether any of `ids` has a sprite to draw. */
+export const hasBubbleSprite = (ids) => (Array.isArray(ids) ? ids : [])
+    .some(id => !!resolveSpritePath(getItem(id) || getTokenType(id) || id));
+
+/**
  * SpriteBubble: item or Token sprites in a speech bubble (the hero speech bubble's frame and tail,
  * `SpeechFrame`), its tail on the art's top edge. Hover only, never at rest
  * (docs/active/concept_playmat_declutter.md §12.3). `ids` are item or Token ids, drawn in order; one
@@ -30,11 +62,7 @@ const SPRITE_GAP_PX = 2;
  * attributes) go on its box.
  */
 export const SpriteBubble = memo(function SpriteBubble({ ids, boxPx, top, u = 1, ...rest }) {
-    const srcs = (Array.isArray(ids) ? ids : [])
-        .map(id => ({ id, src: resolveSpritePath(getItem(id) || getTokenType(id) || id) }))
-        .filter(s => s.src);
-    if (!srcs.length) return null;
-    const size = SPRITE_PX * u;
+    if (!hasBubbleSprite(ids)) return null;
     return (
         <div
             {...rest}
@@ -42,19 +70,7 @@ export const SpriteBubble = memo(function SpriteBubble({ ids, boxPx, top, u = 1,
             style={{ left: 0, width: boxPx, top: top - speechTailDrop(u), transform: 'translateY(-100%)' }}
         >
             <SpeechFrame tone={SPEECH_TONE.PLAIN} u={u} tail className="pointer-events-none">
-                <span className="flex" style={{ gap: SPRITE_GAP_PX * u }}>
-                    {srcs.map(({ id, src }) => (
-                        <img
-                            key={id}
-                            data-bubble-sprite={id}
-                            src={src}
-                            alt=""
-                            draggable={false}
-                            className="block shrink-0"
-                            style={{ width: size, height: size, imageRendering: 'pixelated' }}
-                        />
-                    ))}
-                </span>
+                <BubbleSprites ids={ids} u={u} />
             </SpeechFrame>
         </div>
     );

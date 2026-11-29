@@ -1,0 +1,50 @@
+{
+ "W": 1280,
+ "H": 720,
+ "shots": [
+  "built_B_s_oak_hover",
+  "built_B_s_foundation_rest",
+  "built_B_s_foundation_hover"
+ ],
+ "scene": {
+  "vein": "tok_1795985020563_4zta9",
+  "oak": "tok_1795985020563_ezlud",
+  "foundationMove": true,
+  "foundation": "tok_1795985025144_3a032",
+  "bush": "tok_1795985020563_d2ogm",
+  "heroId": "hero_gbVPW8wT"
+ },
+ "oak_hover": {
+  "lifted": true,
+  "liftTop": "-7.14286px",
+  "footprint": true,
+  "strip": true,
+  "gear": null,
+  "skill": "forestry",
+  "name": "Oak Tree",
+  "mark": null,
+  "ring": false
+ },
+ "foundation_rest": {
+  "lifted": false,
+  "liftTop": "",
+  "footprint": false,
+  "strip": true,
+  "gear": "unset",
+  "skill": null,
+  "name": null,
+  "mark": null,
+  "ring": false
+ },
+ "foundation_hover": {
+  "lifted": true,
+  "liftTop": "-7.14286px",
+  "footprint": true,
+  "strip": true,
+  "gear": "unset",
+  "skill": "construction",
+  "name": "Wood Foundation",
+  "mark": null,
+  "ring": true
+ }
+}
