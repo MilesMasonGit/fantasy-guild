@@ -630,3 +630,4 @@ T-793 — The ledger read-out judges the Typical player against the pace curve; 
 T-792 — A stage's way out sells a share of what the climb gathers (setting shareSold, default a third) and counts the place's goods over 100 world seeds (read-out format 11) — 7dc428e6f — 2026-11-28
 T-772 — A carried shrine's light does not burn; it burns again once put down — 0e1be54d9 — 2026-11-29
 T-754 — Recalculate never offers or keeps a value source that deadlocks the price walk (a cycle check in the anchor election; the Apple Seed card is now an explaining row; no shipped value moved) — 79128d293 — 2026-11-29
+T-789 — The GDD's What ships line rewritten from the data: neighbour rules as Provides in reach (supports, buildings, weather); the placement limit is engine-only; one retired promotion; the Windmill is a station — 253cf810a — 2026-11-29
