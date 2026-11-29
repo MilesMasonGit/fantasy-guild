@@ -1,4 +1,4 @@
-Status: draft
+Status: briefed (approved 2026-11-29; briefs 980 and 990 cover the prototype rounds and the terrain work; the biome waves, tickets T-813 and T-814, are not briefed yet)
 
 # Many biomes, and terrain that takes a real share of the playmat
 
