@@ -22,7 +22,7 @@ export default function AnchorElections() {
   if (pending.length === 0 && !lastChurn) return null;
 
   const handleReElect = (row) => {
-    const churn = reElectAnchor(row.itemId, row.detail.wouldElect, globals);
+    const churn = reElectAnchor(row.itemId, row.detail.wouldElect, globals, row.detail.together);
     setLastChurn(churn ? { itemId: row.itemId, churn } : null);
   };
 

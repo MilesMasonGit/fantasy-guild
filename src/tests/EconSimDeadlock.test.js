@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeAll, afterEach } from 'vitest';
 
 import { runSim } from '../../cms/src/engine/sim/simRunner.js';
+import { useEntityStore } from '../../cms/src/stores/useEntityStore';
+import { useSimulationStore } from '../../cms/src/stores/useSimulationStore';
 import { workspaceDials } from '../../cms/src/engine/sim/dials.js';
 import { applyItemResults, migrateLegacyIntent } from '../../cms/src/engine/sim/writeBack.js';
 import { recalculateWorkspace } from '../../cms/src/engine/recalculate';
@@ -60,8 +62,11 @@ const deadlockRow = (sim, itemId) => sim.rows.find(r => r.code === 'anchor-would
 const stuck = (sim) => sim.rows.filter(r => r.code === 'blocked-chain' || r.code === 'recipe-cycle');
 const unpriced = (sim, ids) => ids.filter(id => !sim.values.has(id));
 
-/** Accept a card as the CMS's Re-elect does: write the stored election and run the whole line again. */
-const accept = (stored, card) => ({ ...stored, [card.itemId]: card.detail.wouldElect });
+/** Accept a card as the CMS's Re-elect does: write the stored election (its item's and any it moves together) and run the whole line again. */
+const accept = (stored, card) => ({
+    ...stored,
+    ...Object.fromEntries([card.itemId, ...(card.detail.together ?? [])].map(id => [id, card.detail.wouldElect])),
+});
 
 describe('⭐ the card: a source that would deadlock the walk is never offered', () => {
     const STORED = { [SEED]: 'token_tree', [NEST]: 'token_tree', item_fruit: 'token_tree', item_wood: 'token_oak', item_grain_seed: USE };
@@ -74,7 +79,7 @@ describe('⭐ the card: a source that would deadlock the walk is never offered',
         expect(row).toMatchObject({ severity: 'info', entityId: USE, detail: { passedOver: USE, elected: 'token_tree', stored: false } });
         // The way round: the Use needs the Nest, priced by the Tree, and the Tree also yields the Seed.
         expect(row.detail.path).toEqual([{ from: USE, to: 'token_tree', itemId: NEST, kind: 'needs' }]);
-        expect(row.detail.closes).toEqual({ at: 'token_tree', kind: 'yields' });
+        expect(row.detail.closes).toEqual({ at: 'token_tree', kind: 'yields', itemId: SEED });
         expect(row.message).toMatch(/needs item_nest/);
         expect(sim.elections.get(SEED)).toMatchObject({ sourceId: 'token_tree', sticky: true });
     });
@@ -159,7 +164,7 @@ describe('⭐ down the chain: the wait may run through any number of steps', () 
             { from: 'recipe_sift', to: 'recipe_thresh', itemId: 'item_chaff', kind: 'needs' },
             { from: 'recipe_thresh', to: 'token_tree', itemId: NEST, kind: 'needs' },
         ]);
-        expect(row.detail.closes).toEqual({ at: 'token_tree', kind: 'yields' });
+        expect(row.detail.closes).toEqual({ at: 'token_tree', kind: 'yields', itemId: SEED });
     });
 
     it('a stored or flagged source that deadlocks is not kept either: the walk falls back to the Tree and says so', () => {
@@ -184,6 +189,89 @@ describe('⭐ down the chain: the wait may run through any number of steps', () 
     });
 });
 
+describe('⭐ two sources that yield the same items never split their anchors', () => {
+    // Search a Nest (level 5) needs a Nest and yields the Nest's drops; the Nest's Use yields the same drops and ranks at level 1.
+    const search = recipe('recipe_search_nest', { level: 5, inputs: [{ itemId: NEST, quantity: 1 }], outputs: NEST_USE.drops.map(d => ({ ...d })), purpose: 'iph' });
+    const DROPS = [SEED, 'item_grain_seed'];
+    const run = (stored) => solve({ stored: { [NEST]: 'token_oak', item_fruit: 'token_tree', item_wood: 'token_oak', ...stored }, recipes: { recipe_search_nest: search } });
+
+    it('the drops stored on Search: each card moves both drops to the Use together, and accepting one prices everything from the Use', () => {
+        const stored = { [SEED]: 'recipe_search_nest', item_grain_seed: 'recipe_search_nest' };
+        const sim = run(stored);
+        for (const id of DROPS) {
+            const card = cardFor(sim, id);
+            expect(card?.detail, id).toMatchObject({ kept: 'recipe_search_nest', wouldElect: USE, together: DROPS.filter(d => d !== id) });
+            expect(card.message).toMatch(/together with/);
+        }
+        const after = run(accept(stored, cardFor(sim, SEED)));
+        for (const id of DROPS) expect(after.elections.get(id), id).toMatchObject({ sourceId: USE, sticky: true });
+        expect(unpriced(after, ITEM_IDS)).toEqual([]);
+        expect(stuck(after)).toEqual([]);
+        expect(cardsOf(after).filter(r => DROPS.includes(r.itemId))).toEqual([]);
+    });
+
+    it('the guard: one drop stored on the Use alone, as a single card left it, has the Use and Search each waiting on the other; the first stored election that waits round gives way to its best source that deadlocks nothing', () => {
+        const sim = run({ [SEED]: USE, item_grain_seed: 'recipe_search_nest' });
+        // Both stored elections wait round; Grain Seed comes first, and the Use is its best source that deadlocks nothing.
+        expect(sim.elections.get('item_grain_seed')).toMatchObject({ sourceId: USE, sticky: false });
+        expect(sim.elections.get(SEED)).toMatchObject({ sourceId: USE, sticky: true });
+        expect(deadlockRow(sim, 'item_grain_seed')?.detail).toMatchObject({
+            passedOver: 'recipe_search_nest', elected: USE, stored: true,
+            path: [{ from: 'recipe_search_nest', to: USE, itemId: SEED, kind: 'yields' }],
+        });
+        expect(unpriced(sim, ITEM_IDS)).toEqual([]);
+        expect(stuck(sim)).toEqual([]);
+    });
+
+    it('an election the rule chose gives way before a stored one: the stored Tree keeps the Nest, and the Wood a Bush would take goes to the Tree', () => {
+        // A level-12 Tree and a level-3 Bush both give Wood and Nests; the Nest is stored on the Tree, the Wood never was.
+        const tree = token('token_tree', { level: 12, outputs: [out('item_wood'), out(NEST, { chance: 5 })] });
+        const bush = token('token_bush', { level: 3, outputs: [out('item_wood'), out(NEST, { chance: 5 })] });
+        const sim = runSim({ items: { [NEST]: item(NEST, { valueSource: 'token_tree' }), item_wood: item('item_wood') }, tokens: { token_tree: tree, token_bush: bush } }, DIALS);
+        expect(sim.elections.get(NEST)).toMatchObject({ sourceId: 'token_tree', sticky: true });
+        expect(sim.elections.get('item_wood').sourceId).toBe('token_tree');
+        expect(deadlockRow(sim, 'item_wood')?.detail).toMatchObject({ passedOver: 'token_bush', elected: 'token_tree', stored: false });
+        expect(unpriced(sim, [NEST, 'item_wood'])).toEqual([]);
+        // The Bush out-ranks the Tree for both, and takes both together.
+        expect(cardFor(sim, NEST)?.detail).toMatchObject({ wouldElect: 'token_bush', together: ['item_wood'] });
+    });
+});
+
+describe('⭐ the CMS\'s Re-elect moves a card\'s drops together', () => {
+    const search = recipe('recipe_search_nest', { level: 5, inputs: [{ itemId: NEST, quantity: 1 }], outputs: NEST_USE.drops.map(d => ({ ...d })), purpose: 'iph' });
+    const noStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+    let storedBefore;
+    beforeAll(() => {
+        storedBefore = globalThis.localStorage?.getItem('fantasy-guild-cms-v2') ?? null;
+        useEntityStore.persist.setOptions({ storage: noStorage });
+    });
+    afterEach(() => {
+        useSimulationStore.getState().clearResults();
+        expect(globalThis.localStorage?.getItem('fantasy-guild-cms-v2') ?? null).toBe(storedBefore);
+    });
+
+    it('accepting the Seed\'s card writes the Use as the source of both drops, prices them and leaves no card', () => {
+        useEntityStore.setState({
+            items: items({ [NEST]: 'token_oak', item_fruit: 'token_tree', item_wood: 'token_oak', [SEED]: 'recipe_search_nest', item_grain_seed: 'recipe_search_nest' }),
+            tokens: TOKENS,
+            recipePools: { crafting: [search] },
+            effects: {},
+            activeEntityId: null,
+            activeEntityType: null,
+        });
+        useEntityStore.getState().recalculateEconomy({});
+        const card = useSimulationStore.getState().simRows.find(r => r.code === 'anchor-candidate-changed' && r.itemId === SEED);
+        expect(card.detail.together).toEqual(['item_grain_seed']);
+        const churn = useEntityStore.getState().reElectAnchor(card.itemId, card.detail.wouldElect, {}, card.detail.together);
+        const after = useEntityStore.getState().items;
+        expect(after[SEED]).toMatchObject({ valueSource: USE });
+        expect(after.item_grain_seed).toMatchObject({ valueSource: USE });
+        for (const id of ITEM_IDS) expect(after[id].value, id).toBeGreaterThan(0);
+        expect(churn).toBeTruthy();
+        expect(useSimulationStore.getState().simRows.filter(r => r.code === 'anchor-candidate-changed' && [SEED, 'item_grain_seed'].includes(r.itemId))).toEqual([]);
+    });
+});
+
 describe('⭐ an ingredient loop: never offered, but one the content has is left as it is', () => {
     // Bait from Fish (level 1) needs a Fish; the Pond gives Fish and needs Bait. Bait from Worm (level 5) needs a Worm the Dig gives.
     const tokens = {
@@ -203,6 +291,20 @@ describe('⭐ an ingredient loop: never offered, but one the content has is left
         expect(cardFor(sim, 'item_bait')).toBeNull();
         const row = deadlockRow(sim, 'item_bait');
         expect(row.detail).toMatchObject({ passedOver: 'recipe_bait_from_fish', elected: 'recipe_bait_from_worm', closes: { at: 'token_pond', kind: 'needs' } });
+    });
+
+    it('a recipe that makes Bait out of Bait would wait on itself: not offered over the stored one', () => {
+        const again = recipe('recipe_bait_from_bait', { inputs: [{ itemId: 'item_bait', quantity: 1 }], outputs: [out('item_bait', { minQty: 3, maxQty: 3 })] });
+        const sim = runSim({
+            items: Object.fromEntries(IDS.map(id => [id, item(id, { valueSource: { item_bait: 'recipe_bait_from_worm', item_fish: 'token_pond', item_worm: 'token_dig' }[id] })])),
+            tokens,
+            recipes: { recipe_bait_from_worm: recipes.recipe_bait_from_worm, recipe_bait_from_bait: again },
+        }, DIALS);
+        expect(cardFor(sim, 'item_bait')).toBeNull();
+        const row = deadlockRow(sim, 'item_bait');
+        expect(row.detail).toMatchObject({ passedOver: 'recipe_bait_from_bait', path: [], closes: { at: 'recipe_bait_from_bait', kind: 'needs' } });
+        expect(row.message).toMatch(/wait on itself/);
+        expect(unpriced(sim, IDS)).toEqual([]);
     });
 
     it('with no stored election, Bait from Fish is elected as before and the recipe-cycle refusal names the loop: nothing re-elects an ingredient loop', () => {
