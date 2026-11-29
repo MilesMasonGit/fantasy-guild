@@ -66,7 +66,7 @@ four biomes) and a short list of real code gaps, collected here:
 - **A summon is drawn as its enemy, tinted with a faint glow**, until the owner draws its own sprite (T-768).
 
 ### Moving Tokens (2026-11-28, cross-system)
-- **Moving stays free** for everything the player places or builds (fun, though powerful).
+- **Moving stays free** for everything the player places or builds (fun, though powerful). *Amended the same day (owner, polish pass): **every Token moves**, T-804; only an enemy in a fight can't.*
 - **A fixed Token says so**: the drag sprite shows an X and a bubble 'This can't be moved' (T-769).
 
 ### Gathering (2026-11-28)

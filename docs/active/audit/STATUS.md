@@ -76,3 +76,4 @@ tickets together.
 | 6 | Heroes and the guild | A26, A30, A36, A38, A39 | **briefed 2026-11-21** (briefs 780)|
 | 7 | Specialist skills | A19 to A25 | **briefed 2026-11-21** (briefs 780 (T-644 waits on concept_skill_identities))|
 | 8 | Telling the player | A42, A43 | **briefed 2026-11-21** (briefs 790, 795)|
+| 9 | Look and information consistency (owner 2026-11-28) | every Token and screen: outlines, output bubbles, when and where information shows; starting rules in [concept_polish_pass.md](../concept_polish_pass.md) section 1 | **to run** (after brief 970 is built, so the audit sees the new rules) |
