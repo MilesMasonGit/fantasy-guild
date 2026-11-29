@@ -7,6 +7,17 @@ build green) · bench-queued · eye-check · merged.*
 
 **Owner, 2026-11-06 (behind the week's target): up to four code builders at once this week** (plus one read-only); the director still runs suites, builds and benches one at a time. **Owner, 2026-11-06 late morning, away at work:** the director may start new briefs and merge pieces on the gate without a full look; the owner answers questions remotely (screenshots to the phone). Look changes merged this way are listed for the owner's next look in `docs/active/eyecheck/2026-11-06_merged_while_away.md`.
 
+## Director, batch 17: the feature review's first builds (owner, 2026-11-28 evening: game features first; clean the merged old worktrees)
+
+*Sat 28 Nov, late evening, batch proposed. Where we are: a fresh director read in; main green (868 files, 10,990 tests) after the owner's Hall-stars Sync 2ccc328f2, pushed; every agent worktree clean. Building: further Foundations in a place cost more (940 P1) beside recipes naming their station, for the Smelter/Blacksmith and Kitchen/Brewery split (930 N1); then Science mastery as levels (920 M1). Next: the balancer's read-out tickets (T-792 to T-797, T-791; number packs wait on them), the rest of 930 and 940, 950, 960, 970. Owner: the mechanics-week eye-check (no verdicts on the page yet). Blockers: none.*
+
+| Phase | Tier | Branch (worktree) | State | Day planned | Day done |
+|---|---|---|---|---|---|
+| 940 P1: each further Foundation in a place costs more coins and, past a few, a higher-tier material; CMS price bands (T-777) | builder | `feat/prices-by-copies` (`pc1`) | building | Sat 28 | |
+| 930 N1: recipes name their station again (Smelter/Blacksmith, Kitchen/Brewery); `stationChargeCost` dropped (T-775, T-635); WORK CHANGED possible | engineer | `feat/recipes-name-station` (`st1`) | building | Sat 28 | |
+| 920 M1: Science mastery as levels 1 to 99 per kind, one shared ladder (T-770) | per the brief | — | queued, after the first free slot | | |
+| Clean-up: old worktrees whose work is on main, in batches (owner yes; the five old unmerged branches and the agents' worktrees stay) | director | — | in progress | Sat 28 | |
+
 ## Director, batch 13: eye-check fixes and the phases batch 12 unblocked (owner, 2026-11-23: eye-checks done, proceed)
 
 *Sat 28 Nov, evening: session closed (owner starts a fresh director). On main, pushed, the full suite green after the owner's Hall-stars Sync (a01dcfa65; the Prospector's Draught gem chances tripled, the rules-text golden refreshed). Merged since: T-764, T-762, T-765. The feature review is finished (feature_review.md): queue rows 101 to 105 and T-766 to T-788 wait for the next batch proposal. Owner: the mechanics-week eye-check build. Blockers: none. See HANDOFF.md.*
