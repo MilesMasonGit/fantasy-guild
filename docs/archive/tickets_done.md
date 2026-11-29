@@ -620,4 +620,3 @@ T-764 — Typical keeps a drink at typicalBatchPayback 2 beside the 4x check; th
 T-765 — a stage's way out is timed by the direct route (the next place after earlier stages' way outs in its ring), the open-everything time kept beside it — c9a253f8e — 2026-11-28
 T-777 — Foundation prices by copies in the place: CMS price bands, the copy count, the Shop card, refund, Build Discount, ledger (brief 940 P1) — 395b2da13 — 2026-11-28
 T-775 — Recipes name their station again: Smelter and Blacksmith, Kitchen and Brewery kinds; a recipe naming none is made at every station of its skill (brief 930 N1) — 953937eb5 — 2026-11-28
-T-635 — The dead stationChargeCost recipe field dropped (the CMS deletes it at the next Recalculate) — 953937eb5 — 2026-11-28
