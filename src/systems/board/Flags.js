@@ -556,7 +556,13 @@ function keepOrRelease(r, heroId, dirty) {
         claim.x = instance.x;
         claim.y = instance.y;
         const def = getTokenType(instance.typeId);
-        claim.siteId = siteIdOf(instance, def);
+        const siteId = siteIdOf(instance, def);
+        if (claim.siteId !== siteId) {
+            claim.siteId = siteId;
+            // Its work is done elsewhere now (a Hideout's camp guarded, gone, or back): they set
+            // off at once, so a fight starting this pass beside the old place reads them as leaving.
+            HeroMotion.settle(heroId);
+        }
         const kind = kindOf(instance, def);
 
         // A hero holds nothing but their ordered Token, or, sent to a camp, what the camp hands

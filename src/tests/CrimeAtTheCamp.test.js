@@ -395,8 +395,14 @@ describe('a catch: the guard on top of the camp, fought on the spot', () => {
         expect(fixtures.orderAt(second, { x: quiet.x, y: quiet.y }).success).toBe(true);
         expect(until(() => stealsBy(heroId, hide, goblins) && stealsBy(second, quiet, goblins), 10_000)).toBe(true);
         expect([pointOf(heroId).x - goblins.x, pointOf(second).x - goblins.x].map(Math.sign).sort()).toEqual([-1, 1]);
-        // The loud one is caught: the quiet one's camp is guarded, so it goes home to its Hideout.
+        const at = pointOf(heroId);
+        // The loud one is caught: the quiet one's camp is guarded, so it goes back to its Hideout,
+        // already on its way as the caught one's fight starts, so that fight stays on the camp.
         expect(until(() => guardsOf(goblins).length > 0, THEFT_MS + 200)).toBe(true);
+        const [guard] = guardsOf(goblins);
+        expect(until(() => !!BoardCombat.fightOfHero(heroId), 1000)).toBe(true);
+        expect({ x: guard.x, y: guard.y }).toEqual({ x: goblins.x, y: goblins.y });
+        expect(pointOf(heroId)).toEqual(at);
         expect(until(() => stealsBy(second, quiet, quiet), 10_000)).toBe(true);
         expect(until(() => BoardState.workerOf(quiet.id) === second && quiet.alert === ALERT.GUARDED, 1000)).toBe(true);
     });
