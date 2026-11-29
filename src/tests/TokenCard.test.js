@@ -21,7 +21,8 @@ import { TokenCard, coverScale, artPlacement, CARD_WIDTH_PX } from '../ui/compon
 import { requestRecipeList } from '../ui/components/board/recipeFlip.js';
 import { TokenInspectPopup } from '../ui/components/board/TokenInspectPopup.jsx';
 import { levelNeed } from '../systems/core/levelNeed.js';
-import { tokenCardModel, cardArtOf, activityOf, CARD_BLOCK, cardLifecycle, drivenBy } from '../ui/components/board/tokenCard.js';
+import { tokenCardModel, cardArtOf, activityOf, sceneSkillOf, skillScenePath, CARD_SCENES, CARD_BLOCK, cardLifecycle, drivenBy } from '../ui/components/board/tokenCard.js';
+import { getAllSkillIds } from '../config/registries/skillRegistry.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
     notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
@@ -321,11 +322,14 @@ describe('the blocks, top to bottom, per kind', () => {
         expect(tokenCardModel('card_tree').blocks.find(b => b.id === CARD_BLOCK.CYCLE)).toMatchObject({ uses: 10, endChance: null });
     });
 
-    it('unlimited charges read ∞', () => {
+    it('⭐ unlimited charges say nothing: no Charges cell in the stat line, no Charges event', () => {
         const station = pickRecipe(put('fixture_kitchen'), 'pooled_stew');
         station.usesRemaining = null;
-        const { container } = mount(h(TokenCard, { typeId: 'fixture_kitchen', instanceId: station.id }));
-        expect(container.querySelector('[data-card-charges]').textContent).toBe('∞');
+        const { container } = mount(h(TokenCard, { typeId: 'fixture_kitchen', instanceId: station.id, onClose: () => {} }));
+        expect(container.querySelector('[data-card-charges]')).toBeNull();
+        expect(container.querySelector('[data-card-life="charges"]')).toBeNull();
+        expect(container.querySelector('[data-card-block="name"]').textContent).not.toMatch(/charges|∞/i);
+        expect(container.querySelector('[data-card-block="stats"]').textContent).not.toMatch(/charges|∞/i);
     });
 });
 
@@ -347,7 +351,7 @@ describe('cells with no work behind them', () => {
         expect(caption(container, 'XP')).toBe(false);
     });
 
-    it('a station with nothing chosen shows no time, XP or level; its charges stay; a chosen recipe brings them', () => {
+    it('a station with nothing chosen shows no time, XP or level; a chosen recipe brings them', () => {
         const kitchen = put('fixture_kitchen');
         const model = tokenCardModel('fixture_kitchen', kitchen.id);
         expect(model.blocks.find(b => b.id === CARD_BLOCK.WORK)).toMatchObject({ skillId: 'cooking', level: null, xp: 0 });
@@ -358,7 +362,7 @@ describe('cells with no work behind them', () => {
         expect(view.container.querySelector('[data-card-cycle]')).toBeNull();
         expect(view.container.querySelector('[data-card-skill]')).toBeNull();
         expect(caption(view.container, 'XP')).toBe(false);
-        expect(view.container.querySelector('[data-card-charges]').textContent).toBe('∞');
+        expect(view.container.querySelector('[data-card-charges]')).toBeNull();
         view.unmount();
 
         pickRecipe(kitchen, 'pooled_stew');
@@ -486,21 +490,21 @@ describe('Loot and Rare Loot', () => {
 });
 
 describe('the enemy card', () => {
-    it('name, HP with numbers, combat line, its fight, drops with chances', () => {
+    it('name, HP with numbers, combat line, drops with chances; no fight rows', () => {
         const goblin = put('card_enemy');
         const model = tokenCardModel('card_enemy', goblin.id);
         expect(model.enemy).toBe(true);
-        expect(ids(model)).toEqual([CARD_BLOCK.NAME, CARD_BLOCK.HP, CARD_BLOCK.COMBAT, CARD_BLOCK.FIGHT, CARD_BLOCK.DROPS]);
+        expect(ids(model)).toEqual([CARD_BLOCK.NAME, CARD_BLOCK.HP, CARD_BLOCK.COMBAT, CARD_BLOCK.DROPS]);
         const hp = model.blocks[1];
         expect(hp.cur).toBe(hp.max);
         expect(hp.max).toBeGreaterThan(0);
         expect(model.blocks[2]).toMatchObject({ skillId: 'melee', level: 3 });
         expect(model.blocks[2].xp).toBeGreaterThan(0);
-        expect(model.blocks[4].drops.map(d => [d.itemId, d.chance])).toEqual([['item_bones', 100], ['item_copper_ore', 30]]);
+        expect(model.blocks[3].drops.map(d => [d.itemId, d.chance])).toEqual([['item_bones', 100], ['item_copper_ore', 30]]);
 
         const { container } = mount(h(TokenCard, { typeId: 'card_enemy', instanceId: goblin.id }));
         expect(container.querySelector('[data-token-card]').getAttribute('data-token-card')).toBe('enemy');
-        expect(domOrder(container)).toEqual(['name', 'stats', 'fight', 'drops']);
+        expect(domOrder(container)).toEqual(['name', 'stats', 'drops']);
         expect(container.querySelector('[data-card-hp-text]').textContent).toBe(`${hp.max}/${hp.max}`);
         expect(container.querySelectorAll('[data-card-block="drops"] [data-item-bar]')).toHaveLength(2);
     });
@@ -525,13 +529,34 @@ describe('the art', () => {
         expect(cardArtOf(getTokenType('fixture_kitchen'))?.path).toBe(resolveSpritePath('b_kitchen'));
     });
 
-    it('a Token with no scene for its activity gets a plain card', () => {
-        expect(cardArtOf(getTokenType('card_tree'))).toBeNull();
-        expect(cardArtOf(getTokenType('card_enemy'))).toBeNull();
-        const tree = put('card_tree');
-        const { container } = mount(h(TokenCard, { typeId: 'card_tree', instanceId: tree.id }));
+    it('⭐ every skill has a scene: a stand-in until its own is drawn; an enemy wears its combat style\'s', () => {
+        for (const skill of getAllSkillIds()) expect(resolveSpritePath(CARD_SCENES[skill]), skill).toBeTruthy();
+        expect(cardArtOf(getTokenType('card_tree'))?.path).toBe(resolveSpritePath('b_lush_forest'));
+        expect(cardArtOf(getTokenType('card_enemy'))?.path).toBe(resolveSpritePath('b_invasion_battlefield'));
+    });
+
+    it('⭐ a drawing saved as backgrounds/skills/b_<skill>.png replaces the stand-in with no code change', () => {
+        const drawn = (path) => path === skillScenePath('forestry');
+        expect(cardArtOf(getTokenType('card_tree'), { drawn })).toEqual({ path: 'assets/backgrounds/skills/b_forestry.png', source: 'activity' });
+        expect(cardArtOf(getTokenType('card_vein'), { drawn })?.path).toBe(resolveSpritePath('b_mine'));
+    });
+
+    it('an enemy camp wears the style of what it sends', () => {
+        registerTokenTypes({
+            card_enemy_camp: {
+                id: 'card_enemy_camp', name: 'Card Goblin Camp', tokenType: 'spawner', rarity: 'common', uses: null, sprite: 's_nature', requiresHero: false,
+                config: null, spawner: { spawns: [{ typeId: 'card_enemy', weight: 1 }], allowance: 3, intervalMs: 40000, upkeep: [] }
+            }
+        });
+        expect(sceneSkillOf(getTokenType('card_enemy_camp'))).toBe('melee');
+    });
+
+    it('a Token with no skill at all gets a plain card', () => {
+        expect(cardArtOf(getTokenType('card_old_anvil'))).toBeNull();
+        const { container } = mount(h(TokenCard, { typeId: 'card_old_anvil' }));
         expect(container.querySelector('[data-token-card]').getAttribute('data-card-art')).toBe('none');
         expect(container.querySelector('[data-card-art-img]')).toBeNull();
+        expect(container.querySelector('[data-card-block="name"]').getAttribute('data-card-band')).toBe('plain');
     });
 
     it('the CMS override is read when present, and an unknown picture falls back to the activity', () => {
@@ -652,9 +677,12 @@ describe('the sections', () => {
         expect(stats.querySelector('[data-card-charges]')).toBeNull();
         expect(stats.querySelector('[data-card-ends]').textContent).toContain('1 in 37');
         cleanup();
+        // ⭐ A count of charges left the stat line for the Events: still on the card, once.
         const tree = put('card_tree', 900, 300);
         const card = mount(h(TokenCard, { typeId: 'card_tree', instanceId: tree.id, onClose: () => {} })).container;
-        expect(card.querySelector('[data-card-block="stats"] [data-card-charges]').textContent).toContain('10');
+        expect(card.querySelector('[data-card-charges]')).toBeNull();
+        expect(card.querySelector('[data-card-block="name"]').textContent).not.toMatch(/charges/i);
+        expect(card.querySelector('[data-card-block="lifecycle"] [data-card-life="charges"]').textContent).toContain('10 left');
     });
 
     it('the level cell’s hover is the level writer’s: Needs Mining 20', () => {
@@ -679,7 +707,7 @@ describe('the sections', () => {
     it('a card with nothing for a section leaves it out', () => {
         const tree = put('card_tree');
         const a = mount(h(TokenCard, { typeId: 'card_tree', instanceId: tree.id }));
-        expect(domOrder(a.container)).toEqual(['name', 'stats', 'makes']);
+        expect(domOrder(a.container)).toEqual(['name', 'stats', 'makes', 'lifecycle']);
         cleanup();
         const b = mount(h(TokenCard, { typeId: 'card_sapling' }));
         expect(domOrder(b.container)).toEqual(['name']);
@@ -764,8 +792,7 @@ describe('the art behind the whole card', () => {
     });
 
     it('a card with no art is the plain panel, at the same width', () => {
-        const tree = put('card_tree');
-        const { container } = mount(h(TokenCard, { typeId: 'card_tree', instanceId: tree.id }));
+        const { container } = mount(h(TokenCard, { typeId: 'card_old_anvil' }));
         expect(container.querySelector('[data-card-art-window]')).toBeNull();
         expect(container.querySelector('[data-token-card]').style.width).toBe(`${CARD_WIDTH_PX}px`);
     });

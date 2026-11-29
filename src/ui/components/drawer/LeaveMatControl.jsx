@@ -8,19 +8,16 @@ import * as Landmarks from '../../../systems/board/Landmarks.js';
 import * as Placement from '../../../systems/board/Placement.js';
 import { ENGINE_EVENTS } from '../../../systems/core/engineEvents.js';
 import { t } from '../../../i18n/index.js';
-import { KitButton, KIT_BUTTON_TONE } from '../base/KitButton.jsx';
+import { Tooltip } from '../base/Tooltip.jsx';
+import { MAP_MODE } from '../../hooks/useMapMode.js';
+import { mapModeIconSrc, mapModeIconPx } from '../board/mapModeCursor.js';
 
 const ACTION_CLS = 'w-full px-3 py-2 border-2 text-xs font-bold transition-colors cursor-pointer';
 
-/**
- * How a board Token leaves the mat. Demolish (or Cancel demolition on a marked one) is one Token's
- * mark, the map's Demolish mode being the way to clear many; a Token `Demolition.canMark` refuses
- * shows its reason instead of a button. While the dev layout tool is on, a placed Token (a
- * landmark included) can be removed at once.
- */
-export const LeaveMatControl = ({ instanceId }) => {
+/** One Token's demolition state: marked, the reason it may not be, and the dev layout tool's removal. */
+function useLeaveView(instanceId) {
     const layoutEditing = useSyncExternalStore(Landmarks.onLayoutEditingChange, Landmarks.isLayoutEditing);
-    const view = useGameState(
+    return useGameState(
         () => {
             const instance = BoardState.getTokenById(instanceId);
             if (!instance) return null;
@@ -37,32 +34,68 @@ export const LeaveMatControl = ({ instanceId }) => {
         null,
         { deps: [instanceId, layoutEditing] }
     );
-    if (!view) return null;
+}
 
+/**
+ * Demolish as an icon in the card's name band (owner 2026-11-29): the Controls panel's Demolish
+ * mark. A click marks the Token (a Construction hero takes it down) or, marked, cancels it, as the
+ * card's old Demolish button did, with no confirm; on a marked Token it stands on a gold square.
+ * A Token `Demolition.canMark` refuses shows it greyed, its reason on hover.
+ */
+export const DemolishButton = ({ instanceId }) => {
+    const view = useLeaveView(instanceId);
+    if (!view) return null;
+    const px = mapModeIconPx(MAP_MODE.DEMOLISH);
+    const tip = view.refusal || t(view.marked ? 'demolish.cancel' : 'demolish.mark');
     return (
-        <>
-            {view.refusal ? (
-                <p data-demolish-refusal={view.id} className="text-xs text-gi-muted">{view.refusal}</p>
-            ) : (
-                <KitButton
-                    data-demolish={view.marked ? 'cancel' : 'mark'}
-                    tone={view.marked ? KIT_BUTTON_TONE.PLAIN : KIT_BUTTON_TONE.DANGER}
-                    className="w-full"
-                    onClick={() => (view.marked ? Demolition.unmark(view.id) : Demolition.mark(view.id))}
-                >
-                    {t(view.marked ? 'demolish.cancel' : 'demolish.mark')}
-                </KitButton>
-            )}
-            {view.devRemove && (
-                <button
-                    type="button"
-                    data-dev-remove={view.id}
-                    onClick={() => Placement.removePlacedToken(view.id)}
-                    className={cn(ACTION_CLS, 'bg-[#181412] border-sky-400/40 text-sky-200 hover:border-sky-300')}
-                >
-                    Remove now (layout tool)
-                </button>
-            )}
-        </>
+        <Tooltip title={tip}>
+            <button
+                type="button"
+                aria-label={tip}
+                data-demolish={view.refusal ? undefined : (view.marked ? 'cancel' : 'mark')}
+                data-demolish-refusal={view.refusal ? view.id : undefined}
+                aria-disabled={view.refusal ? 'true' : undefined}
+                onClick={(e) => {
+                    e.stopPropagation();
+                    if (view.refusal) return;
+                    if (view.marked) Demolition.unmark(view.id);
+                    else Demolition.mark(view.id);
+                }}
+                className={cn(
+                    'ui-icon-button shrink-0 w-8 h-8 p-0 border-0 flex items-center justify-center',
+                    view.refusal ? 'cursor-default' : 'cursor-pointer',
+                    view.marked ? 'bg-gi-gold/30' : 'bg-transparent'
+                )}
+            >
+                <img
+                    src={mapModeIconSrc(MAP_MODE.DEMOLISH)}
+                    alt=""
+                    draggable={false}
+                    width={px}
+                    height={px}
+                    className="select-none pointer-events-none"
+                    style={{ imageRendering: 'pixelated', ...(view.refusal ? { opacity: 0.35, filter: 'grayscale(1)' } : null) }}
+                />
+            </button>
+        </Tooltip>
+    );
+};
+
+/**
+ * The card's foot: while the dev layout tool is on, a placed Token (a landmark included) can be
+ * removed at once. Demolish itself is the name band's icon ({@link DemolishButton}).
+ */
+export const LeaveMatControl = ({ instanceId }) => {
+    const view = useLeaveView(instanceId);
+    if (!view?.devRemove) return null;
+    return (
+        <button
+            type="button"
+            data-dev-remove={view.id}
+            onClick={() => Placement.removePlacedToken(view.id)}
+            className={cn(ACTION_CLS, 'bg-[#181412] border-sky-400/40 text-sky-200 hover:border-sky-300')}
+        >
+            Remove now (layout tool)
+        </button>
     );
 };

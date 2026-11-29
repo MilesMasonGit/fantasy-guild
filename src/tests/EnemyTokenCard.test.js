@@ -14,13 +14,11 @@ import { EventBus } from '../systems/core/EventBus.js';
 import { ENGINE_EVENTS } from '../systems/core/engineEvents.js';
 import { DiscoveryManager } from '../systems/core/DiscoveryManager.js';
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
-import { registerTokenTypes, tokenStartingUses, getTokenType } from '../config/registries/tokenRegistry.js';
+import { registerTokenTypes, tokenStartingUses } from '../config/registries/tokenRegistry.js';
 import { registerEffects } from '../config/registries/effectRegistry.js';
 import { getEnemyProfile } from '../config/registries/enemyProfile.js';
-import { enemyFightNumbers } from '../systems/effects/enemyKindEffects.js';
 import { TokenCard } from '../ui/components/board/TokenCard.jsx';
-import { tokenCardModel, CARD_BLOCK, enemyMovesOnCard, enemyKindsOnCard } from '../ui/components/board/tokenCard.js';
-import { t } from '../i18n/index.js';
+import { tokenCardModel, CARD_BLOCK, enemyKindsOnCard } from '../ui/components/board/tokenCard.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
     notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
@@ -31,9 +29,9 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 }));
 
 /**
- * An enemy has no hover: its Token card shows everything. Level, style, health, its hit, moves,
- * resistances, how often it attacks and drops from the start; its kinds once the guild has fought
- * one of it, until then a line saying to fight one.
+ * An enemy's Token card (owner 2026-11-29): level, style, health, XP, Loot and Rare Loot, its kinds'
+ * names once the guild has fought one of it, the dial last. Its hit, moves, resistances and attack
+ * speed are the fight window's, never the card's.
  */
 
 registerEffects({ etc_flutter: { id: 'etc_flutter', name: 'Flutter', statements: [] } });
@@ -62,8 +60,7 @@ registerTokenTypes({
 const h = React.createElement;
 const q = (root, sel) => root.querySelector(sel);
 const text = (el) => el?.textContent.replace(/\s+/g, ' ').trim();
-const words = (el) => [...el.querySelectorAll('*')].filter(n => !n.children.length).map(n => n.textContent.trim()).filter(Boolean).join(' ');
-const fightBlock = (id = null) => tokenCardModel('etc_hen', id).blocks.find(b => b.id === CARD_BLOCK.FIGHT);
+const combatBlock = (id = null) => tokenCardModel('etc_hen', id).blocks.find(b => b.id === CARD_BLOCK.COMBAT);
 
 function put(typeId) {
     const instance = BoardState.createTokenInstance(typeId, tokenStartingUses(typeId));
@@ -94,10 +91,11 @@ beforeEach(() => {
 });
 
 describe('the model: every field, read from the enemy', () => {
-    it('blocks in order: name, health, combat, fight, drops', () => {
+    it('blocks in order: name, health, combat, drops; no fight block', () => {
         const hen = put('etc_hen');
         expect(tokenCardModel('etc_hen', hen.id).blocks.map(b => b.id))
-            .toEqual([CARD_BLOCK.NAME, CARD_BLOCK.HP, CARD_BLOCK.COMBAT, CARD_BLOCK.FIGHT, CARD_BLOCK.DROPS]);
+            .toEqual([CARD_BLOCK.NAME, CARD_BLOCK.HP, CARD_BLOCK.COMBAT, CARD_BLOCK.DROPS]);
+        expect(CARD_BLOCK.FIGHT).toBeUndefined();
     });
 
     it('level, style and health are the profile’s', () => {
@@ -107,79 +105,54 @@ describe('the model: every field, read from the enemy', () => {
         expect(model.blocks.find(b => b.id === CARD_BLOCK.HP)).toMatchObject({ cur: profile.hp, max: profile.hp });
     });
 
-    // What a fight starts from: Brute's Damage +33 % and slower attacks added to the level's.
-    it('its hit, moves, resistances and attack speed', () => {
-        const numbers = enemyFightNumbers(getTokenType('etc_hen'));
-        const fight = fightBlock();
-        expect(fight).toMatchObject({ hit: numbers.hit, hitTypes: ['stab'], attackEveryMs: numbers.attackSpeed });
-        expect(numbers.attackSpeed).toBe(4000);
-        expect(fight.moves.map(m => [m.name, m.hits, m.type])).toEqual([['Peck', true, 'stab'], ['Flutter', false, null]]);
-        expect(fight.resists).toEqual([{ id: 'slash', value: 25 }, { id: 'crush', value: 25 }, { id: 'stab', value: 25 }, { id: 'fire', value: -50 }]);
-    });
-
     it('drops with their chances', () => {
         const drops = tokenCardModel('etc_hen').blocks.find(b => b.id === CARD_BLOCK.DROPS).drops;
         expect(drops.map(d => [d.itemId, d.min, d.max, d.chance])).toEqual([['item_bones', 1, 2, 100], ['item_copper_ore', 1, 1, 30]]);
     });
 
     it('⭐ kinds are hidden until one has been fought, then named', () => {
-        expect(fightBlock().kinds).toBeNull();
+        expect(combatBlock().kinds).toBeNull();
         fightOne();
-        expect(fightBlock().kinds.map(k => k.id)).toEqual(['effect_brute', 'effect_nimble']);
-        expect(fightBlock().kinds[0]).toMatchObject({ name: 'Brute', tip: 'Hits +33%; attacks every 4s' });
+        expect(combatBlock().kinds).toEqual(['Brute', 'Nimble']);
     });
 
     it('an enemy with no kinds, fought, says it has none (an empty list, not hidden)', () => {
         expect(enemyKindsOnCard({ kinds: [] }, true)).toEqual([]);
         expect(enemyKindsOnCard({ kinds: ['effect_brute'] }, false)).toBeNull();
     });
-
-    it('an enemy with no moves makes a plain Crush Strike and lists none', () => {
-        expect(enemyMovesOnCard({ moves: [] })).toEqual({ moves: null, hitTypes: ['crush'] });
-    });
 });
 
 describe('the card as drawn', () => {
-    it('shows style, level, health, the fight rows and drops; no level or health twice', () => {
+    it('⭐ shows style, level, health and Loot, and no combat stat block (hit, moves, resistances, attack speed)', () => {
         const hen = put('etc_hen');
         const profile = getEnemyProfile('etc_hen');
         const root = mountCard(hen.id).container;
         expect([...root.querySelectorAll('[data-card-block]')].map(e => e.getAttribute('data-card-block')))
-            .toEqual(['name', 'stats', 'fight', 'drops']);
-        expect(q(root, '[data-card-style="ranged"]')).not.toBeNull();
+            .toEqual(['name', 'stats', 'drops']);
         expect(text(q(root, '[data-card-style]'))).toBe('Ranged');
         expect(text(q(root, '[data-card-skill="ranged"]'))).toBe('4');
         expect(text(q(root, '[data-card-hp-text]'))).toBe(`${profile.hp}/${profile.hp}`);
-
-        const fight = q(root, '[data-card-block="fight"]');
-        expect(q(fight, '[data-enemy-card-level]')).toBeNull();
-        expect(q(fight, '[data-enemy-card-hp]')).toBeNull();
-        expect(q(fight, '[data-enemy-card-style]')).toBeNull();
-        expect([...fight.querySelectorAll('[data-enemy-card-move]')].map(words)).toEqual(['50% Peck Stab', '50% Flutter Flutter on itself, for one attack']);
-        expect([...q(fight, '[data-enemy-card-resists="some"]').children].map(text)).toEqual(['Slash 25%', 'Crush 25%', 'Stab 25%']);
-        expect(text(q(fight, '[data-enemy-card-weak="some"]'))).toBe('Fire 50%');
-        expect(q(fight, '[data-enemy-card-attack-every]')).not.toBeNull();
-        expect(q(fight, '[data-enemy-card-hit]')).not.toBeNull();
+        expect(q(root, '[data-card-block="fight"]')).toBeNull();
+        expect(q(root, '[data-enemy-card]')).toBeNull();
+        for (const sel of ['[data-enemy-card-hit]', '[data-enemy-card-move]', '[data-enemy-card-resists]', '[data-enemy-card-weak]', '[data-enemy-card-attack-every]']) {
+            expect(q(root, sel)).toBeNull();
+        }
+        expect(root.textContent).not.toContain('Peck');
         expect(root.querySelectorAll('[data-card-block="drops"] [data-item-bar]')).toHaveLength(2);
     });
 
-    it('⭐ kinds read "? fight one" before a fight, and the kinds after', () => {
+    it('⭐ its kinds are one short line of names once one has been fought, nothing before', () => {
         const hen = put('etc_hen');
         const first = mountCard(hen.id);
-        let kinds = q(first.container, '[data-enemy-card-kinds]');
-        expect(kinds.getAttribute('data-enemy-card-kinds')).toBe('unknown');
-        expect(text(kinds)).toBe(t('fight.panel.unknownKinds'));
-
+        expect(q(first.container, '[data-card-kinds]')).toBeNull();
         fightOne();
         first.rerender(h(DndContext, null, h(TokenCard, { typeId: 'etc_hen', instanceId: hen.id })));
-        kinds = q(first.container, '[data-enemy-card-kinds]');
-        expect(kinds.getAttribute('data-enemy-card-kinds')).toBe('known');
-        expect([...first.container.querySelectorAll('[data-enemy-card-kind]')].map(e => e.getAttribute('data-enemy-card-kind'))).toEqual(['effect_brute', 'effect_nimble']);
+        expect(text(q(first.container, '[data-card-kinds]'))).toBe('Kinds: Brute, Nimble');
     });
 
-    it('off the mat (no instance) the card shows the same fight rows', () => {
+    it('off the mat (no instance) the card shows no fight rows either', () => {
         const root = render(h(DndContext, null, h(TokenCard, { typeId: 'etc_hen' }))).container;
-        expect(q(root, '[data-card-block="fight"] [data-enemy-card-moves]')).not.toBeNull();
-        expect(q(root, '[data-enemy-card-kinds="unknown"]')).not.toBeNull();
+        expect(q(root, '[data-card-block="fight"]')).toBeNull();
+        expect(q(root, '[data-card-block="drops"]')).not.toBeNull();
     });
 });

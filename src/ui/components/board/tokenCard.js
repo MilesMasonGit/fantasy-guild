@@ -7,8 +7,7 @@ import { neededToolOf, toolNeedPhrase, toolItemFor, toolKindLabel } from '../../
 import { hasCatchPools, catchPoolsOf } from '../../../config/registries/catchPools.js';
 import { rareTableOf, rareEntryChances } from '../../../config/registries/rareTables.js';
 import { enemyProfileOf } from '../../../config/registries/enemyProfile.js';
-import { movesView, enemyHitTypes, kindView, enemyRestNumbers, hasFought } from '../combat/fightView.js';
-import { PLAIN_ENEMY_HIT_TYPE } from '../../../config/registries/damageTypes.js';
+import { kindView, hasFought } from '../combat/fightView.js';
 import { fieldOf, cropTermsOf, campOf, isWarCamp, endTermsOf } from '../../../config/registries/tokenConstants.js';
 import { getSkill } from '../../../config/registries/skillRegistry.js';
 import { stationSkillOf } from '../../../systems/effects/statements.js';
@@ -37,7 +36,9 @@ import * as SupportLinks from '../../../systems/board/supportLinks.js';
 import { reachRadius } from '../../../systems/board/nearby.js';
 import { effectTagOf, effectTagText } from './effectBadgeText.js';
 import { spotFishRows, luresIn } from './spotFish.js';
-import { byLikelihood } from './dropBubble.js';
+import { byLikelihood, mostLikelyDrop } from './dropBubble.js';
+import { summonOf } from '../../../config/registries/summonRules.js';
+import { hasAsset } from '../../../systems/core/AssetPreloader.js';
 import { isHideout } from '../../../systems/board/Hideouts.js';
 import { theftBlockOf } from './hideoutCard.js';
 import { isLaboratory } from '../../../systems/board/Laboratories.js';
@@ -58,7 +59,6 @@ export const CARD_BLOCK = Object.freeze({
     NAME: 'name',
     HP: 'hp',
     COMBAT: 'combat',
-    FIGHT: 'fight',
     WORK: 'work',
     CYCLE: 'cycle',
     RECIPE: 'recipe',
@@ -73,14 +73,35 @@ export const CARD_BLOCK = Object.freeze({
 });
 
 /**
- * Activity scenes that do not follow the `b_<skill id>` name. A skill with neither gets a plain
- * card until its scene is drawn.
+ * Each skill's card scene until the owner draws its own: an existing picture that roughly fits
+ * (owner 2026-11-28). A drawing saved as `assets/backgrounds/skills/b_<skill>.png` replaces it with
+ * no change here. The combat styles are an enemy's and an enemy camp's.
  */
-export const ACTIVITY_ART = Object.freeze({
+export const CARD_SCENES = Object.freeze({
     mining: 'b_mine',
+    forestry: 'b_lush_forest',
+    fishing: 'b_fishing',
+    farming: 'b_farmland',
     smithing: 'b_smithy',
-    cooking: 'b_kitchen'
+    crafting: 'b_clay_kiln',
+    cooking: 'b_kitchen',
+    alchemy: 'b_cellar',
+    construction: 'b_guild_hall_castle',
+    fletching: 'b_forest_ruins',
+    tailor: 'b_fishing_village',
+    enchanting: 'b_village_occult',
+    faith: 'b_wishing_well',
+    summoning: 'b_hidden_valley',
+    crime: 'b_tavern',
+    science: 'b_library',
+    melee: 'b_invasion_battlefield',
+    ranged: 'b_invasion_forest',
+    magic: 'b_jungle_temple',
+    stealth: 'b_swamp'
 });
+
+/** Where the owner's own scene for a skill goes. */
+export const skillScenePath = (skill) => `assets/backgrounds/skills/b_${skill}.png`;
 
 /** Its work runs at its own time whatever is near it (`BoardRunner.tick`). */
 const GUILD_HALL = 'token_guild_hall';
@@ -110,27 +131,55 @@ export function activityOf(def, typeOf = getTokenType, depth = 0) {
 }
 
 /**
+ * The skill whose scene a card wears: its activity, or for an enemy its combat style, and for an
+ * enemy camp the style of what it sends.
+ */
+export function sceneSkillOf(def, typeOf = getTokenType) {
+    if (!def) return null;
+    const own = enemyProfileOf(def)?.combatType;
+    if (own) return own;
+    const activity = activityOf(def, typeOf);
+    if (activity) return activity;
+    for (const s of Array.isArray(def.spawner?.spawns) ? def.spawner.spawns : []) {
+        const style = enemyProfileOf(typeOf(s?.typeId))?.combatType;
+        if (style) return style;
+    }
+    return null;
+}
+
+/**
  * The card's backdrop: the Token's own picture when the CMS names one (`cardArt`) and it
- * resolves, else its activity's scene, else null (a plain card).
+ * resolves, else its skill's scene (the owner's drawing when the art has one, else the stand-in),
+ * else null (a plain card).
  * @returns {{ path: string, source: 'override'|'activity' }|null}
  */
-export function cardArtOf(def, { typeOf = getTokenType, resolve = resolveSpritePath } = {}) {
+export function cardArtOf(def, { typeOf = getTokenType, resolve = resolveSpritePath, drawn = hasAsset } = {}) {
     if (!def) return null;
     const own = typeof def.cardArt === 'string' && def.cardArt.trim() ? resolve(def.cardArt.trim()) : null;
     if (own) return { path: own, source: 'override' };
-    const activity = activityOf(def, typeOf);
-    if (!activity) return null;
-    const scene = resolve(`b_${activity}`) || (ACTIVITY_ART[activity] ? resolve(ACTIVITY_ART[activity]) : null);
+    const skill = sceneSkillOf(def, typeOf);
+    if (!skill) return null;
+    const scene = (drawn(skillScenePath(skill)) ? skillScenePath(skill) : null)
+        || resolve(`b_${skill}`)
+        || (CARD_SCENES[skill] ? resolve(CARD_SCENES[skill]) : null);
     return scene ? { path: scene, source: 'activity' } : null;
 }
 
 /**
- * ⚠️ The card's one read of an enemy's moves: what each is called and hits with or does, and the
- * types its attacks hit with. A change to how moves are authored changes this reader alone.
- * @returns {{ moves: Array<object>|null, hitTypes: string[] }}
+ * A recipe's main output as the choice's picture: the Token it builds or calls, else its most likely
+ * item. Null for a recipe that makes nothing (an offering).
  */
-export function enemyMovesOnCard(profile) {
-    return { moves: movesView(profile?.moves), hitTypes: enemyHitTypes(profile?.moves) };
+export function mainOutputOf(outputs) {
+    const token = (Array.isArray(outputs) ? outputs : []).find(o => o?.tokenId);
+    if (token) return { typeId: token.tokenId };
+    const itemId = mostLikelyDrop(outputs);
+    return itemId ? { itemId } : null;
+}
+
+/** The skills a summon works, as its choice's line: "Farming 10". */
+function summonSkillsText(typeId, src) {
+    const skills = summonOf(src.typeOf(typeId))?.skills || {};
+    return Object.entries(skills).map(([id, level]) => `${getSkill(id)?.name || id} ${level}`).join(', ') || null;
 }
 
 /**
@@ -429,11 +478,11 @@ function fieldCardLines(field, src) {
         out.push({ icon: 'grow', text: '–', tip: `Sowing ${name(field.pickId)}` });
     }
     if (field.pickId && field.cropId && field.pickId !== field.cropId) {
-        out.push({ icon: 'grow', text: name(field.pickId), tip: `Sows ${name(field.pickId)} next` });
+        out.push({ icon: 'grow', label: 'Next', text: name(field.pickId), tip: `Sows ${name(field.pickId)} next` });
     }
     const pick = field.pickId ? src.recipeOf?.(field.pickId) : null;
     const seeds = pick ? cropTermsOf(pick).seeds : [];
-    if (seeds.length) out.push({ icon: 'grow', text: `${itemsSpoken(seeds, src)} per sowing`, tip: `Each sowing costs ${itemsSpoken(seeds, src)} from the Bank` });
+    if (seeds.length) out.push({ icon: 'grow', label: 'Sowing', text: `${itemsSpoken(seeds, src)} per sowing`, tip: `Each sowing costs ${itemsSpoken(seeds, src)} from the Bank` });
     return out;
 }
 
@@ -501,12 +550,13 @@ function spawnCardLine(def, status, src) {
  * The card for one Token, as `{ enemy, name, art, blocks, effects }`. `blocks` is in display order
  * and holds only the blocks that apply; `effects` is the badges' breakdown, on the mat only.
  *
- * A Token's card: name; work (skill, level, XP); cycle (time, charges or the chance it runs out); the current recipe
+ * A Token's card: name; work (skill, level, XP); cycle (time, or the chance it runs out; a count of
+ * charges reads among the lifecycle lines); the current recipe
  * (needs, tools, makes, rare finds or a water's fish and catches, and a station's Change recipe), or a
  * Hideout's theft (its camp, what it steals, the odds of a catch, Change camp); lifecycle lines;
  * what it boosts.
- * An enemy's card: name; HP; combat (style, level, XP a kill); its fight (hit, moves, resistances,
- * how often it attacks, its kinds once fought); drops and rare finds.
+ * An enemy's card: name; HP; combat (style, level, XP a kill, its kinds' names once fought); drops
+ * and rare finds; its kind's mastery. Its fight numbers are the fight window's.
  * The card draws `hp`, `combat`, `work` and `cycle` together as its stat block.
  * After them, `more`: what the card's layout has no block for yet (a landmark's challenge, a
  * buff, the stations a tool Token drives).
@@ -540,21 +590,10 @@ export function tokenCardModel(typeId, instanceId = null, src = liveCardSources(
         const kept = Number(instance?.fightHp?.current);
         const cur = hp ? hp.current : (kept > 0 && kept < enemy.hp ? kept : enemy.hp);
         blocks.push({ id: CARD_BLOCK.HP, cur, max: hp ? hp.max : enemy.hp });
-        blocks.push({ id: CARD_BLOCK.COMBAT, skillId: enemy.combatType, level: enemy.level, xp: enemy.xpAwarded });
-        const { moves, hitTypes } = enemyMovesOnCard(enemy);
-        // Its own numbers with its kinds', as a fight starts from them.
-        const rest = enemyRestNumbers(enemy);
-        blocks.push({
-            id: CARD_BLOCK.FIGHT,
-            typeId,
-            hit: rest.hit,
-            hitType: hitTypes[0] ?? PLAIN_ENEMY_HIT_TYPE,
-            hitTypes,
-            moves,
-            resists: rest.resists,
-            attackEveryMs: rest.attackEveryMs,
-            kinds: enemyKindsOnCard(enemy, !!src.fought?.(typeId))
-        });
+        // Its combat numbers (hit, moves, resistances, speed) are the fight window's, not the card's
+        // (owner 2026-11-29): the card keeps its style, level, XP and its kinds' names.
+        const kinds = enemyKindsOnCard(enemy, !!src.fought?.(typeId));
+        blocks.push({ id: CARD_BLOCK.COMBAT, skillId: enemy.combatType, level: enemy.level, xp: enemy.xpAwarded, kinds: kinds ? kinds.map(k => k.name) : null });
         const drops = dropsOf(def.config?.outputs);
         const rare = rareBlockOf(def, instance, src, def.config?.skill || '');
         if (drops.length || rare) blocks.push({ id: CARD_BLOCK.DROPS, drops, rare });
@@ -625,8 +664,11 @@ export function tokenCardModel(typeId, instanceId = null, src = liveCardSources(
             : null;
         const catches = water ? catchBlockOf(def, instance, src) : null;
         const fish = water ? fishBlockOf(def, instance, src) : null;
+        const out = recipe ? mainOutputOf(recipe.outputs) : null;
+        const heading = def.foundation ? 'Builds' : isField ? 'Crop' : def.summonCircle ? 'Calls' : 'Recipe';
+        const sub = out?.typeId ? summonSkillsText(out.typeId, src) : null;
         if (needs.length || tools.length || makes.length || bonus.length || rare || change || catches || fish) {
-            blocks.push({ id: CARD_BLOCK.RECIPE, recipeName: recipe?.name || null, recipeId: recipe?.id || null, needs, tools, makes, bonus, rare, change, catches, fish });
+            blocks.push({ id: CARD_BLOCK.RECIPE, recipeName: recipe?.name || null, recipeId: recipe?.id || null, heading, out, sub, needs, tools, makes, bonus, rare, change, catches, fish });
         }
         // A Many Hands station's second recipe, right after its first.
         const second = isStation ? secondBlockOf(def, instance, src) : null;
@@ -644,6 +686,13 @@ export function tokenCardModel(typeId, instanceId = null, src = liveCardSources(
     for (const kindMastery of src.campMastery?.(def) || []) blocks.push({ id: CARD_BLOCK.MASTERY, ...kindMastery });
 
     const lifecycle = cardLifecycle(instance, def, src);
+    // A count of charges reads among the events; unlimited ones say nothing (the stat line has no Charges cell).
+    if (uses != null && endChance == null) {
+        lifecycle.push({
+            icon: 'charges', label: 'Charges', text: `${Number(uses).toLocaleString('en-US')} left`,
+            tip: `Charges: ${Number(uses).toLocaleString('en-US')} left. Each round of work uses one`
+        });
+    }
     if (lifecycle.length) blocks.push({ id: CARD_BLOCK.LIFECYCLE, lines: lifecycle });
 
     const support = instance ? supportBlock(src.supports?.(instance.id), src) : null;

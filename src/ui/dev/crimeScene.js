@@ -17,6 +17,8 @@ import { generateHero } from '../../systems/hero/HeroGenerator.js';
 import { GameState } from '../../state/GameState.js';
 import { registerTokenTypes, getTokenType, tokenStartingUses } from '../../config/registries/tokenRegistry.js';
 import { getItem } from '../../config/registries/itemRegistry.js';
+import { registerRecipePools } from '../../config/registries/recipePoolRegistry.js';
+import * as StationRecipe from '../../systems/board/StationRecipe.js';
 import { HIDEOUT_KIND } from '../../config/registries/crime.js';
 import { EFFECT_TYPES } from '../../systems/effects/constants.js';
 import { KEYWORD } from '../../systems/effects/statements.js';
@@ -42,6 +44,8 @@ const PASTURE = 'qa_crime_pasture';
 const HIDEOUT = 'qa_crime_hideout';
 const QUIET = 'qa_crime_quiet_hideout';
 const CIRCLE = 'qa_crime_circle';
+/** The QA Circle's recipe, so its card shows a Summoning choice (no Circle is in the content yet). */
+const CALL = 'recipe_qa_crime_summoned_thief';
 const SUMMON = 'qa_crime_summoned_thief';
 const THIEF_LEVEL = 3;
 const THIEF_MELEE = 20;
@@ -97,6 +101,13 @@ function registerScene() {
             summon: { of: COW, skills: { crime: THIEF_LEVEL } }
         }
     });
+    registerRecipePools({
+        summoning: [{
+            id: CALL, name: 'QA Summoned Thief', skill: 'summoning', levelRequirement: 1, requiresContext: [],
+            inputs: [{ itemId: 'item_redberry', quantity: 4 }], outputs: [{ tokenId: SUMMON, chance: 100, minQty: 1, maxQty: 1 }],
+            durationMs: 4000, xp: 0
+        }]
+    }, { takeOver: false });
 }
 
 function placeAt(typeId, at) {
@@ -170,6 +181,7 @@ export function setUpCrimeScene() {
     if (!order?.success) return { ok: false, error: order?.reason || 'The thief would not take the Hideout' };
 
     const circle = place(CIRCLE, { x: pasture.x, y: pasture.y + side });
+    if (circle) StationRecipe.setSelectedRecipe(circle, CALL);
     const summoned = circle ? Summons.chargeFromCircle(circle, SUMMON, null) : null;
     if (!summoned) return { ok: false, error: 'No room on the mat for the QA Circle' };
     return { ok: true };

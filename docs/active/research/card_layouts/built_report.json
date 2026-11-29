@@ -1,0 +1,586 @@
+{
+  "cards": {
+    "vein": {
+      "found": true,
+      "view": "card",
+      "art": "activity",
+      "artSrc": "assets/backgrounds/cards/b_mine.png",
+      "band": "scene",
+      "bandBg": "oklab(0 0 0 / 0.45)",
+      "box": {
+        "x": 1106,
+        "y": 211,
+        "width": 332,
+        "height": 609.5
+      },
+      "natural": 598,
+      "scrolls": false,
+      "blocks": [
+        "stats",
+        "requires",
+        "makes",
+        "rare",
+        "lifecycle",
+        "mastery"
+      ],
+      "demolish": "refused",
+      "demolishTip": "This came with the Starter Camp, so it cannot be demolished.",
+      "footDemolish": false,
+      "charges": false,
+      "chargesLine": null,
+      "picture": null,
+      "fight": false
+    },
+    "station": {
+      "found": true,
+      "view": "card",
+      "art": "activity",
+      "artSrc": "assets/backgrounds/station/b_smithy.png",
+      "band": "scene",
+      "bandBg": "oklab(0 0 0 / 0.45)",
+      "box": {
+        "x": 654,
+        "y": 199,
+        "width": 332,
+        "height": 584.5
+      },
+      "natural": 573,
+      "scrolls": false,
+      "blocks": [
+        "stats",
+        "recipe",
+        "requires",
+        "makes"
+      ],
+      "demolish": "mark",
+      "demolishTip": "Demolish",
+      "footDemolish": false,
+      "charges": false,
+      "chargesLine": null,
+      "picture": "assets/items/ingot/i_ingot_copper.png",
+      "fight": false
+    },
+    "hideout": {
+      "found": true,
+      "view": "card",
+      "art": "activity",
+      "artSrc": "assets/backgrounds/cards/b_tavern.png",
+      "band": "scene",
+      "bandBg": "oklab(0 0 0 / 0.45)",
+      "box": {
+        "x": 638,
+        "y": 342,
+        "width": 332,
+        "height": 787
+      },
+      "natural": 775,
+      "scrolls": false,
+      "blocks": [
+        "stats",
+        "theft",
+        "steals",
+        "rare"
+      ],
+      "demolish": "mark",
+      "demolishTip": "Demolish",
+      "footDemolish": false,
+      "charges": false,
+      "chargesLine": null,
+      "picture": "/assets/tokens/farm/t_pasture_cow.png",
+      "fight": false
+    },
+    "circle": {
+      "found": true,
+      "view": "card",
+      "art": "activity",
+      "artSrc": "assets/backgrounds/area/b_hidden_valley.png",
+      "band": "scene",
+      "bandBg": "oklab(0 0 0 / 0.45)",
+      "box": {
+        "x": 1239,
+        "y": 97,
+        "width": 332,
+        "height": 512.5
+      },
+      "natural": 501,
+      "scrolls": false,
+      "blocks": [
+        "stats",
+        "recipe",
+        "requires"
+      ],
+      "demolish": "mark",
+      "demolishTip": "Demolish",
+      "footDemolish": false,
+      "charges": false,
+      "chargesLine": null,
+      "picture": "/_gen/sprite-fx/summon-spectral/assets/enemies/slime/e_slime_green_smol.png",
+      "fight": false
+    },
+    "enemy": {
+      "found": true,
+      "view": "card",
+      "art": "activity",
+      "artSrc": "assets/backgrounds/invasion/b_invasion_forest.png",
+      "band": "scene",
+      "bandBg": "oklab(0 0 0 / 0.45)",
+      "box": {
+        "x": 993,
+        "y": 426,
+        "width": 332,
+        "height": 674.5
+      },
+      "natural": 663,
+      "scrolls": false,
+      "blocks": [
+        "stats",
+        "drops",
+        "mastery"
+      ],
+      "demolish": "refused",
+      "demolishTip": "Enemies cannot be demolished.",
+      "footDemolish": false,
+      "charges": false,
+      "chargesLine": null,
+      "picture": null,
+      "fight": false
+    },
+    "field": {
+      "found": true,
+      "view": "card",
+      "art": "activity",
+      "artSrc": "assets/backgrounds/area/b_farmland.png",
+      "band": "scene",
+      "bandBg": "oklab(0 0 0 / 0.45)",
+      "box": {
+        "x": 681,
+        "y": 337,
+        "width": 332,
+        "height": 764.5
+      },
+      "natural": 753,
+      "scrolls": false,
+      "blocks": [
+        "stats",
+        "recipe",
+        "makes",
+        "lifecycle",
+        "mastery"
+      ],
+      "demolish": "mark",
+      "demolishTip": "Demolish",
+      "footDemolish": false,
+      "charges": false,
+      "chargesLine": null,
+      "picture": "assets/items/mat/i_wheat.png",
+      "fight": false
+    },
+    "lab": {
+      "found": true,
+      "view": "card",
+      "art": "activity",
+      "artSrc": "assets/backgrounds/area/b_library.png",
+      "band": "scene",
+      "bandBg": "oklab(0 0 0 / 0.45)",
+      "box": {
+        "x": 202,
+        "y": 200,
+        "width": 332,
+        "height": 509.5
+      },
+      "natural": 498,
+      "scrolls": false,
+      "blocks": [
+        "stats",
+        "study",
+        "mastery"
+      ],
+      "demolish": "mark",
+      "demolishTip": "Demolish",
+      "footDemolish": false,
+      "charges": false,
+      "chargesLine": null,
+      "picture": "/assets/tokens/forest/t_tree_oak.png",
+      "fight": false
+    },
+    "camp": {
+      "found": true,
+      "view": "card",
+      "art": "activity",
+      "artSrc": "assets/backgrounds/invasion/b_invasion_forest.png",
+      "band": "scene",
+      "bandBg": "oklab(0 0 0 / 0.45)",
+      "box": {
+        "x": 717,
+        "y": 380,
+        "width": 332,
+        "height": 311
+      },
+      "natural": 299,
+      "scrolls": false,
+      "blocks": [
+        "lifecycle",
+        "mastery"
+      ],
+      "demolish": "mark",
+      "demolishTip": "Demolish",
+      "footDemolish": false,
+      "charges": false,
+      "chargesLine": null,
+      "picture": null,
+      "fight": false
+    },
+    "tree": {
+      "found": true,
+      "view": "card",
+      "art": "activity",
+      "artSrc": "assets/backgrounds/area/b_lush_forest.png",
+      "band": "scene",
+      "bandBg": "oklab(0 0 0 / 0.45)",
+      "box": {
+        "x": 137,
+        "y": 297,
+        "width": 332,
+        "height": 638.5
+      },
+      "natural": 627,
+      "scrolls": false,
+      "blocks": [
+        "stats",
+        "requires",
+        "makes",
+        "lifecycle",
+        "mastery"
+      ],
+      "demolish": "refused",
+      "demolishTip": "This came with the Starter Camp, so it cannot be demolished.",
+      "footDemolish": false,
+      "charges": false,
+      "chargesLine": null,
+      "picture": null,
+      "fight": false
+    },
+    "spot": {
+      "found": true,
+      "view": "card",
+      "art": "activity",
+      "artSrc": "assets/backgrounds/skills/b_fishing.png",
+      "band": "scene",
+      "bandBg": "oklab(0 0 0 / 0.45)",
+      "box": {
+        "x": 773,
+        "y": 228,
+        "width": 332,
+        "height": 831.5
+      },
+      "natural": 820,
+      "scrolls": false,
+      "blocks": [
+        "stats",
+        "requires",
+        "fish",
+        "catch",
+        "mastery"
+      ],
+      "demolish": "mark",
+      "demolishTip": "Demolish",
+      "footDemolish": false,
+      "charges": false,
+      "chargesLine": null,
+      "picture": null,
+      "fight": false
+    },
+    "foundation": {
+      "found": true,
+      "view": "card",
+      "art": "activity",
+      "artSrc": "assets/backgrounds/area/b_guild_hall_castle.png",
+      "band": "scene",
+      "bandBg": "oklab(0 0 0 / 0.45)",
+      "box": {
+        "x": 1405,
+        "y": 321,
+        "width": 332,
+        "height": 462.5
+      },
+      "natural": 451,
+      "scrolls": false,
+      "blocks": [
+        "stats",
+        "recipe",
+        "requires"
+      ],
+      "demolish": "mark",
+      "demolishTip": "Demolish",
+      "footDemolish": false,
+      "charges": false,
+      "chargesLine": null,
+      "picture": "/assets/tokens/craft/t_workbench.png",
+      "fight": false
+    },
+    "shrine": {
+      "found": true,
+      "view": "card",
+      "art": "activity",
+      "artSrc": "assets/backgrounds/cards/b_wishing_well.png",
+      "band": "scene",
+      "bandBg": "oklab(0 0 0 / 0.45)",
+      "box": {
+        "x": 1499,
+        "y": 133,
+        "width": 332,
+        "height": 512.5
+      },
+      "natural": 501,
+      "scrolls": false,
+      "blocks": [
+        "stats",
+        "recipe",
+        "requires",
+        "lifecycle"
+      ],
+      "demolish": "mark",
+      "demolishTip": "Demolish",
+      "footDemolish": false,
+      "charges": false,
+      "chargesLine": null,
+      "picture": null,
+      "fight": false
+    },
+    "qacircle": {
+      "found": true,
+      "view": "card",
+      "art": "activity",
+      "artSrc": "assets/backgrounds/area/b_hidden_valley.png",
+      "band": "scene",
+      "bandBg": "oklab(0 0 0 / 0.45)",
+      "box": {
+        "x": 1057,
+        "y": 356,
+        "width": 332,
+        "height": 467
+      },
+      "natural": 455,
+      "scrolls": false,
+      "blocks": [
+        "stats",
+        "recipe",
+        "requires"
+      ],
+      "demolish": "mark",
+      "demolishTip": "Demolish",
+      "footDemolish": false,
+      "charges": false,
+      "chargesLine": null,
+      "picture": "/_gen/sprite-fx/summon-spectral/assets/enemies/animal/e_cow.png",
+      "fight": false
+    }
+  },
+  "small": {
+    "vein": {
+      "found": true,
+      "height": 552,
+      "natural": 598,
+      "scrolls": true
+    },
+    "station": {
+      "found": true,
+      "height": 552,
+      "natural": 573,
+      "scrolls": true
+    },
+    "hideout": {
+      "found": true,
+      "height": 552,
+      "natural": 775,
+      "scrolls": true
+    },
+    "circle": {
+      "found": true,
+      "height": 512.5,
+      "natural": 501,
+      "scrolls": false
+    },
+    "enemy": {
+      "found": true,
+      "height": 552,
+      "natural": 663,
+      "scrolls": true
+    },
+    "field": {
+      "found": true,
+      "height": 552,
+      "natural": 753,
+      "scrolls": true
+    },
+    "lab": {
+      "found": true,
+      "height": 527,
+      "natural": 515,
+      "scrolls": false
+    },
+    "camp": {
+      "found": true,
+      "height": 311,
+      "natural": 299,
+      "scrolls": false
+    },
+    "tree": {
+      "found": true,
+      "height": 552,
+      "natural": 627,
+      "scrolls": true
+    },
+    "spot": {
+      "found": true,
+      "height": 552,
+      "natural": 820,
+      "scrolls": true
+    },
+    "foundation": {
+      "found": true,
+      "height": 462.5,
+      "natural": 451,
+      "scrolls": false
+    },
+    "shrine": {
+      "found": true,
+      "height": 512.5,
+      "natural": 501,
+      "scrolls": false
+    },
+    "qacircle": {
+      "found": true,
+      "height": 467,
+      "natural": 455,
+      "scrolls": false
+    }
+  },
+  "shots": [
+    "built_vein",
+    "built_station",
+    "built_hideout",
+    "built_circle",
+    "built_enemy",
+    "built_field",
+    "built_lab",
+    "built_camp",
+    "built_qacircle",
+    "built_small_vein",
+    "built_small_station",
+    "built_small_hideout",
+    "built_small_enemy"
+  ],
+  "science": {
+    "ok": true,
+    "labId": "tok_1795994080687_ilwo2",
+    "oakIds": [
+      "tok_1795994080688_vzvng",
+      "tok_1795994080689_mq6v0"
+    ],
+    "farOakId": "tok_1795994080689_xga97",
+    "wolfId": "tok_1795994080689_xhrwj"
+  },
+  "crime": {
+    "ok": true
+  },
+  "placed": {
+    "station": "tok_1795994080860_ac7gt",
+    "field": "tok_1795994080860_mwz6o",
+    "spot": "tok_1795994080876_n4y48",
+    "foundation": "tok_1795994080877_32znn",
+    "shrine": "tok_1795994080877_ulszc",
+    "enemy": "tok_1795994080878_xciii",
+    "camp": "tok_1795994080878_yqkwu",
+    "circle": "tok_1795994080878_h9hj6",
+    "workshop": "tok_1795994080879_ekk89",
+    "kitchen": "tok_1795994080879_j5js2",
+    "apothecary": "tok_1795994080879_kw3vd",
+    "builders": "tok_1795994080879_pc0wq",
+    "crab": "tok_1795994080880_t435b",
+    "wolf": "tok_1795994080880_1wvyz",
+    "slime": "tok_1795994080881_st86r",
+    "stationRecipe": "recipe_copper_ingot",
+    "fieldRecipe": "recipe_wheat",
+    "foundationRecipe": "recipe_muily2pb",
+    "circleRecipe": "recipe_qa_summon_slime",
+    "workshopRecipe": "recipe_muily2pf",
+    "kitchenRecipe": "recipe_dough",
+    "apothecaryRecipe": "recipe_birdwatcher",
+    "buildersRecipe": "recipe_cut_stone",
+    "shrineRecipe": "recipe_offer_oak_charcoal",
+    "vein": "tok_1795994077284_swcjj",
+    "tree": "tok_1795994077284_tpka5",
+    "hideout": "tok_1795994080738_dghfe",
+    "qacircle": "tok_1795994080785_mxmlc",
+    "lab": "tok_1795994080687_ilwo2",
+    "labKind": "qa_science_oak"
+  },
+  "prep": {
+    "summon": "/_gen/sprite-fx/summon-spectral/assets/enemies/slime/e_slime_green_smol.png",
+    "look": {
+      "sprite": "_gen/sprite-fx/summon-spectral/assets/enemies/slime/e_slime_green_smol.png",
+      "borrowed": true,
+      "look": "spectral"
+    },
+    "err": null
+  },
+  "demolishClick": {
+    "before": "mark",
+    "marked": true,
+    "after": "cancel",
+    "unmarked": true,
+    "still": true
+  },
+  "allHeights": [
+    {
+      "label": "vein",
+      "height": 598
+    },
+    {
+      "label": "station",
+      "height": 573
+    },
+    {
+      "label": "field",
+      "height": 753
+    },
+    {
+      "label": "spot",
+      "height": 820
+    },
+    {
+      "label": "foundation",
+      "height": 451
+    },
+    {
+      "label": "hideout",
+      "height": 775
+    },
+    {
+      "label": "lab",
+      "height": 498
+    },
+    {
+      "label": "circle",
+      "height": 501
+    },
+    {
+      "label": "shrine",
+      "height": 501
+    },
+    {
+      "label": "enemy",
+      "height": 663
+    },
+    {
+      "label": "camp",
+      "height": 299
+    },
+    {
+      "label": "tree",
+      "height": 627
+    }
+  ],
+  "errors": []
+}

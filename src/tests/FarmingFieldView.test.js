@@ -117,7 +117,7 @@ describe('the card', () => {
         expect(recipe.change).toEqual({ label: 'Change crop', chosen: true, empty: 'No crop chosen' });
         const lines = block(model, CARD_BLOCK.LIFECYCLE).lines;
         expect(lines[0]).toMatchObject({ icon: 'grow', text: '40s', tip: 'Wheat growing: ripe in 40s' });
-        expect(lines.at(-1)).toEqual({ icon: 'grow', text: '1 View Wheat Seed per sowing', tip: 'Each sowing costs 1 View Wheat Seed from the Bank' });
+        expect(lines.at(-1)).toEqual({ icon: 'grow', label: 'Sowing', text: '1 View Wheat Seed per sowing', tip: 'Each sowing costs 1 View Wheat Seed from the Bank' });
     });
 
     it('nothing picked: says no crop is chosen, not that nothing is chosen to build', () => {
