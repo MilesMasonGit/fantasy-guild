@@ -17,7 +17,7 @@ The owner's unsynced work is in **`cms/workspace/workspace.json`**, the CMS work
 (the CMS writes it a second after every edit; `cms/workspace/README.md`). Read your "before"
 values from there, not from `data/`, so you see what the owner sees. Its collections sit under
 `workspace`: `{ items, tokens, effects, recipePools, starterCamp, skillPerks, hallConstellations,
-hallStars, world, events, planSettings }`; recipes sit in `recipePools[skill]`, each with an `id`. Run
+hallStars, world, events, masteryLadder, planSettings }`; recipes sit in `recipePools[skill]`, each with an `id`. Run
 `npm run cms -- validate` on it, and `npm run cms -- validate --data` on `data/`, before writing a
 pack: both use the schemas in `cms/schemas/` (`cms/README.md`). In a checkout whose CMS has not
 started since the move to disk there is no such file yet; the helper then falls back to the newest
@@ -70,7 +70,8 @@ One JSON file per pack, named after its id: `cms/incoming/<id>.json`.
     Or `starterCamp`: the Starter Camp, one record (see below). Or `skillPerks`: one skill's
     milestone perk table (see below). Or `hallStar` / `hallConstellation`: a Guild Hall star or
     constellation (see below). Or `world`: the world tables, one record (see below). Or `event`:
-    one row of the events table (see below).
+    one row of the events table (see below). Or `masteryLadder`: the Mastery Ladder, one record
+    (see below).
   - **`id`**: the entity's id. For a recipe, its `id` field (recipes live in pools).
   - **`value`** (create, edit): the entity's **whole** new record, as it sits in the
     workspace. An edit replaces the record, so copy the current one and change it.
@@ -114,6 +115,24 @@ node has a big `uses`, no `respawn` and `staysPut: true`; a buff is movable, wit
 rule in the standard reach and no charges. The CMS refuses a row with no kind, no Token, a weight
 of 0 or a buff with no time. Sync writes the table to `data/events.json`; while the workspace holds
 none, no event lands.
+
+### The Mastery Ladder
+
+One entry, `"kind": "masteryLadder"`, `"id": "masteryLadder"`, `create` when the workspace has
+never held a ladder, else `edit` (copy the current record and change it); never `delete`. Its
+`value` is `{ "curve": { "firstLevelXp": 10, "stepPct": 5 }, "ladder": [{ "level": 5, "effectId":
+"effect_...", "scale": 1 }] }`, no `id` and no `plan` (shape: `src/config/registries/mastery.js`
+`normaliseMasteryLadder`). Every kind of gathering node and enemy climbs this one ladder from 1 to
+99: each step, reached at its whole `level` (1 to 99; two steps may share a level), gives its library
+effect (create it in the same pack with `"kind": "effect"`), at `scale` 1 to 5, to every Token of a
+kind at that level. Only standing `Provides` rules reach the Tokens; leave the rule's aim and reach as
+they are. Skill XP (`XP_BONUS`) widens the kind's own work XP (a kill's in the hero's combat style),
+Lucky (`LUCKY`) its rare table, and Speed (`WORK_TIME`, a percentage) its work time, or on an enemy
+kind the hero's swing time against it. `curve`: level 2 takes `firstLevelXp`, each level after it
+`stepPct` % more; a missing number reads as the placeholder's (10, 5). Sync writes it to
+`data/masteryLadder.json`; while the workspace holds none, kinds still level but no step gives
+anything. A **mastery find** (the 99 find) is not on the ladder: it is an entry of the kind's own
+Token's `rareTable` with `"masteryLevel": 99`, in the table only once that kind reaches 99.
 
 ### A skill's perks
 

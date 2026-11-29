@@ -38,9 +38,10 @@ const EPSILON = 1e-9;
  * A line at 0 % never drops and is no drop. Pure.
  * @param {object} block what the cycle's rare table is read off: the Token's type, or a steal table
  * @param {Array<object>} outputs the cycle's own lines
+ * @param {number} [level] the mastery level of the Token's kind, which opens its table's mastery finds
  */
-export function rarestDropOf(block, outputs) {
-    const table = rareTableOf(block);
+export function rarestDropOf(block, outputs, level = 1) {
+    const table = rareTableOf(block, level);
     if (table) return { entry: rarestEntry(table) };
     let best = null;
     for (const line of outputs || []) {

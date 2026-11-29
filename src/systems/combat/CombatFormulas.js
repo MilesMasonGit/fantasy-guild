@@ -22,7 +22,7 @@ import {
     weaponDamageTypeOf, BAREHANDED_DAMAGE_TYPE, PLAIN_ENEMY_HIT_TYPE, resistanceFor, DAMAGE_TYPES
 } from '../../config/registries/damageTypes.js';
 import { EFFECT_TYPES } from '../effects/constants.js';
-import { getGlobalAggregator } from '../effects/GuildModifiers.js';
+import { getGlobalAggregator, againstKindPercentages } from '../effects/GuildModifiers.js';
 import { combinePercentages } from '../effects/ModifierAggregator.js';
 import { roundByChance, WHOLE_EPSILON } from '../../utils/RNG.js';
 import { MAX_TICK_DELTA_MS } from '../../config/loopConstants.js';
@@ -129,14 +129,26 @@ export function keptSwingFactor(factor) {
     return Math.min(SWING_TIME_FACTOR_RANGE.max, Math.max(SWING_TIME_FACTOR_RANGE.min, factor));
 }
 
-/** {@link swingTimeFactor} for a hero: what they carry (gear, perks, lingering effects) and the guild's stars for their style. */
-function heroSwingTimeFactor(hero) {
-    return keptSwingFactor(heroPercentBucket(hero, EFFECT_TYPES.SWING_TIME));
+/**
+ * {@link swingTimeFactor} for a hero: what they carry (gear, perks, lingering effects), the guild's
+ * stars for their style and, against an enemy of kind `againstKind`, the guild's mastery of that kind.
+ */
+function heroSwingTimeFactor(hero, againstKind = null) {
+    if (!hero) return 1;
+    const style = getHeroCombatStyle(hero);
+    return keptSwingFactor(combinePercentages([
+        ...(hero.aggregator?.collectPercentages ? hero.aggregator.collectPercentages(EFFECT_TYPES.SWING_TIME, style) : []),
+        ...getGlobalAggregator().collectPercentages(EFFECT_TYPES.SWING_TIME, style),
+        ...againstKindPercentages(againstKind, EFFECT_TYPES.SWING_TIME, style)
+    ]));
 }
 
-/** How long a hero's swing takes: the weapon's speed, normal (3 s) barehanded. */
-export function heroAttackSpeedMs(hero) {
-    return Math.round(attackSpeedMs(getHeroWeapon(hero)?.speed) * heroSwingTimeFactor(hero));
+/**
+ * How long a hero's swing takes: the weapon's speed, normal (3 s) barehanded, against an enemy of
+ * kind `againstKind` when the fight has one.
+ */
+export function heroAttackSpeedMs(hero, againstKind = null) {
+    return Math.round(attackSpeedMs(getHeroWeapon(hero)?.speed) * heroSwingTimeFactor(hero, againstKind));
 }
 
 // --- What a hero carries (all default to 0 when nothing provides them) ------------------------

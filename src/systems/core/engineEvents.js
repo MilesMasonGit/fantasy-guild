@@ -109,11 +109,12 @@ export const ENGINE_EVENTS = Object.freeze({
     /** Payload: `{ upgradeId, rank }`. */
     GUILD_UPGRADES_UPDATED: 'guild_upgrades_updated',
     /**
-     * The guild reached a mastery rank in a node kind (`progression/Mastery.js`), one event a rank.
-     * Payload: `{ kind, kindName, rank, ranks, effectId, scale, heroId, instanceId }`: `instanceId`
-     * the Laboratory whose study reached it, `effectId` and `scale` the rank's buff.
+     * The guild's mastery of a kind reached a step of the shared ladder (`progression/Mastery.js`),
+     * one event a step. Payload: `{ kind, kindName, level, effectId, scale, heroId, instanceId }`:
+     * `level` the step's mastery level, `instanceId` the Laboratory whose study reached it,
+     * `effectId` and `scale` the step's buff.
      */
-    MASTERY_RANK_UP: 'mastery_rank_up',
+    MASTERY_STEP_REACHED: 'mastery_step_reached',
     /** First time an item was seen. Payload: `{ itemId, itemName }`. */
     ITEM_DISCOVERED: 'item_discovered',
     /** First time an enemy was seen. Payload: `{ enemyId, enemyName }`. */

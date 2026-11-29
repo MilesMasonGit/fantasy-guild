@@ -51,6 +51,8 @@ export function loadGameData({ dataRoot, planRoot }) {
         world: readIf(path.join(dataRoot, 'world.json'), null),
         // The events table (`engine/events.js`); absent until a Sync first writes one.
         events: readIf(path.join(dataRoot, 'events.json'), null),
+        // The Mastery Ladder (`engine/masteryLadder.js`); absent until a Sync first writes one.
+        masteryLadder: readIf(path.join(dataRoot, 'masteryLadder.json'), null),
     }, readPlanFile(planRoot));
 }
 
@@ -135,6 +137,7 @@ export function syncCounts(files, plan) {
         'Guild Hall stars': size(files['hallStars.json']?.stars),
         'world lines': size(files['world.json']?.lines),
         events: size(files['events.json']),
+        'Mastery Ladder steps': size(files['masteryLadder.json']?.ladder),
         'renamed ids': renameCount(files[RENAMES_FILE]),
         'Planned entries': plannedKeysOf(plan).size
     };

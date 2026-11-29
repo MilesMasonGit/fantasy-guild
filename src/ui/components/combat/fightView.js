@@ -233,8 +233,8 @@ function heroBuffs(hero) {
         .map(e => buffOf(e.effectId));
 }
 
-/** The hero's side of the versus card, read live. */
-export function heroSide(hero) {
+/** The hero's side of the versus card, read live; against an enemy of kind `againstKind` when in a fight. */
+export function heroSide(hero, againstKind = null) {
     if (!hero) return null;
     const { id: style, level } = CombatFormulas.getHeroCombatSkillEntry(hero);
     const weapon = CombatFormulas.getHeroWeapon(hero);
@@ -254,7 +254,7 @@ export function heroSide(hero) {
     const boosts = [...new Set(hitParts.map(p => p.type))]
         .map(type => ({ type, n: CombatFormulas.heroTypeDamageBoost(hero, type) }))
         .filter(b => b.n);
-    const attackEveryMs = CombatFormulas.heroAttackSpeedMs(hero);
+    const attackEveryMs = CombatFormulas.heroAttackSpeedMs(hero, againstKind);
     return {
         id: hero.id,
         name: hero.name,
@@ -419,7 +419,7 @@ export function fightPanelView(heroId, fights) {
     const hero = HeroManager.getHero(heroId);
     const fight = live ? BoardCombat.getFight(record.instanceId) : null;
     const liveFight = fight && fight.assignedHeroId === heroId ? fight : null;
-    const heroView = heroSide(hero) || {
+    const heroView = heroSide(hero, record.typeId) || {
         id: heroId, name: record.heroName, style: null, level: null, sprite: null, hp: record.hp.hero,
         hit: 0, hitParts: [], arrows: null, ammo: null, hitLines: [], resists: [], attackEveryMs: 0, elixirs: [], statuses: [], buffs: []
     };

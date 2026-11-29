@@ -21,6 +21,7 @@ export function snapshot(state) {
     hallStars: state.hallStars,
     world: state.world ?? null,
     events: state.events ?? null,
+    masteryLadder: state.masteryLadder ?? null,
     renames: state.renames ?? null,
     planSettings: state.planSettings,
   };

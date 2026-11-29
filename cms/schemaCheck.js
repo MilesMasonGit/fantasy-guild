@@ -26,6 +26,7 @@ export const FILE_SCHEMAS = Object.freeze({
     'hallStars.json': 'hallStars',
     'world.json': 'world',
     'events.json': 'events',
+    'masteryLadder.json': 'masteryLadder',
     'renames.json': 'renames',
 });
 /** Files the game cannot start without. */
@@ -155,6 +156,7 @@ export function validateWorkspace(workspace, dir = SCHEMA_DIR) {
     }
     if (ws.world != null) targets.push({ where: 'world', schema: 'world', value: ws.world });
     if (ws.events != null) targets.push({ where: 'events', schema: 'events', value: ws.events });
+    if (ws.masteryLadder != null) targets.push({ where: 'masteryLadder', schema: 'masteryLadder', value: ws.masteryLadder });
     const result = checkTargets(targets, dir);
     return { ...result, checked: targets.map((t) => t.where) };
 }

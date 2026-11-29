@@ -15,13 +15,13 @@ import { inReach, tokensInReach, writePick } from './reachPick.js';
  * Science's one building (brief 810 K6). A **Laboratory** is a station that works as Science with
  * the station kind `laboratory` (`mastery.LABORATORY_KIND`); it runs no recipe. The player picks, on
  * its card, one **node** in its reach to study (`instance.studies`, the node's instance id, saved), as
- * a station's recipe is picked: a vein, a tree, a bush, a Field, a Fishing Spot, any Token whose
- * node kind has a mastery track (`Mastery.trackOf`) at a gathering level the Laboratory reaches
+ * a station's recipe is picked: a vein, a tree, a bush, a Field, a Fishing Spot, any node whose
+ * kind has mastery (`Mastery.isMasteryKind`) at a gathering level the Laboratory reaches
  * (`laboratory.maxLevel`, `mastery.laboratoryOf`).
  *
  * Each cycle its hero studies the node: the cycle wears the node as gathering it would (its chance to
- * end, a Field's harvest, a spot's chance to move on) and gives no goods, only a mastery point to
- * the node's kind, guild-wide (`Studies.js`). Its hero needs the kind's gathering level in Science
+ * end, a Field's harvest, a spot's chance to move on) and gives no goods, only mastery XP to the
+ * node's kind, guild-wide (`Studies.js`). Its hero needs the kind's gathering level in Science
  * (`StationRecipe.workConfigOf` folds it in, as a recipe's level). No risk.
  *
  * The same shape as the Crime Hideout's camp (`Hideouts.js`): a station whose card picks one Token
@@ -30,9 +30,9 @@ import { inReach, tokensInReach, writePick } from './reachPick.js';
  * While the node is **away** (resting, a Stump growing back, a Field with nothing ripe, in the
  * player's hand) the Laboratory waits, its hero beside it; a node that left the mat (a spot that
  * moved on) leaves it asking for another. A tree that becomes its Stump keeps the pick
- * (`Studies.followTransform`). A kind the guild has fully mastered is studied no more.
+ * (`Studies.followTransform`). A kind at mastery level 99 is studied no more.
  *
- * ⚠️ Read side only: nothing here wears a node or adds a point, so the recipe resolver and the work
+ * ⚠️ Read side only: nothing here wears a node or adds mastery XP, so the recipe resolver and the work
  * check can ask it without an import cycle through the spawners and the charges.
  */
 
@@ -56,16 +56,16 @@ export function maxLevelOf(lab) {
 
 /**
  * Why a Laboratory may not study a Token on the mat, wherever it stands, or null when it may:
- * `'none'` for a Token that is no node with a track (a Laboratory, a station, an enemy, one marked
- * for demolition, a kind with no track), `'level'` for a kind above the Laboratory's reach,
- * `'mastered'` for a kind the guild holds every rank of.
+ * `'none'` for a Token that is no node with mastery (a Laboratory, a station, an enemy, one marked
+ * for demolition, an event Token), `'level'` for a kind above the Laboratory's reach, `'mastered'`
+ * for a kind at mastery level 99.
  */
 export function refusalOf(lab, node) {
     if (!lab || !node?.typeId || node.id === lab.id || Demolition.isMarked(node)) return 'none';
     const def = getTokenType(node.typeId);
     if (!def || def.enemy || def.spawner || def.foundation || isLaboratory(def)) return 'none';
     const kind = Mastery.kindOf(node);
-    if (!Mastery.trackOf(kind)) return 'none';
+    if (!Mastery.isMasteryKind(kind)) return 'none';
     const cap = maxLevelOf(lab);
     if (cap != null && Mastery.levelOf(kind) > cap) return 'level';
     if (Mastery.isMastered(kind)) return 'mastered';
@@ -73,7 +73,7 @@ export function refusalOf(lab, node) {
 }
 
 /**
- * Every node in `lab`'s reach whose kind has a track, nearest first (then the earlier placed), as
+ * Every node in `lab`'s reach whose kind has mastery, nearest first (then the earlier placed), as
  * `{ node, kind, level, refusal }`: `refusal` null for one it may study, else `'level'` or
  * `'mastered'` (the card shows those, greyed).
  */
@@ -94,7 +94,7 @@ export function nodesInReach(lab) {
 }
 
 /**
- * The node `lab` is set to study, while it is one it may (on the mat, a node with a track, in reach,
+ * The node `lab` is set to study, while it is one it may (on the mat, a node with mastery, in reach,
  * within its level), mastered or not. Null otherwise. ⚠️ The chosen id is kept when it fails, so a
  * node moved back into reach is studied again; only the player's next pick replaces it.
  */
@@ -135,7 +135,7 @@ export function isNodeAway(node) {
 /**
  * What a Laboratory is doing now, for the recipe resolver: `{ ok: true, node, kind }` while it can
  * study, else `{ ok: false, reason, node?, kind? }`: `choose_node` with nothing (valid) chosen,
- * `mastered` for a kind with every rank held, `node_away` while its node is away.
+ * `mastered` for a kind at mastery level 99, `node_away` while its node is away.
  */
 export function studyOf(lab) {
     const node = targetOf(lab);

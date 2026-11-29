@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, beforeEach, onTestFinished, vi } from 'vitest';
 import { SettingsManager } from '../systems/core/SettingsManager.js';
 import { EngineBootstrap } from '../systems/core/EngineBootstrap.js';
 import { GameLoop } from '../systems/core/GameLoop.js';
@@ -27,9 +27,8 @@ import { registerItems } from '../config/registries/itemRegistry.js';
 import { registerEffects } from '../config/registries/effectRegistry.js';
 import { registerRecipePools, recipesForToken } from '../config/registries/recipePoolRegistry.js';
 import { STATION_KINDS, stationKindsOfSkill, stationKindLabel } from '../config/registries/tokenConstants.js';
-import {
-    LABORATORY_KIND, laboratoryOf, masteryTrackOf, rankAt, nextRankOf, isMasteredAt, kindOfType, kindOfToken
-} from '../config/registries/mastery.js';
+import { LABORATORY_KIND, laboratoryOf, kindOfType, kindOfToken } from '../config/registries/mastery.js';
+import { registerMasteryLadder, resetMasteryLadder } from '../config/registries/masteryLadderRegistry.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import * as fixtures from '../../bench/fixtures.mjs';
 import { summaryView } from '../ui/components/hud/catchUpSummary.js';
@@ -40,12 +39,12 @@ vi.mock('../systems/core/NotificationSystem.js', () => ({
 }));
 
 /**
- * Science (brief 810 K6): a Laboratory, Science's station kind, studies one node in its reach, the
- * one the player picks on its card. Each cycle its hero wears the node as gathering does (its chance
- * to end, a Field's harvest, a spot's chance to move on) and gives no goods, only a mastery point to
- * the node's kind, guild-wide and saved. Each kind's track gives a rank at each threshold, and each
- * rank's effect is on every Token of the kind. Science level decides which kinds a hero studies; a
- * Laboratory's level reaches only so high.
+ * Science: a Laboratory, Science's station kind, studies one node in its reach, the one the player
+ * picks on its card. Each cycle its hero wears the node as gathering does (its chance to end, a
+ * Field's harvest, a spot's chance to move on) and gives no goods, only mastery XP to the node's
+ * kind, guild-wide and saved. Every kind climbs the one shared ladder, and each step its level holds
+ * is on every Token of the kind. Science level decides which kinds a hero studies; a Laboratory's
+ * level reaches only so high.
  */
 
 const ORE = 'fixture_sc_ore';
@@ -91,7 +90,15 @@ const lab = (id, name, extra = {}, statements = [works(id)]) => ({
     config: { skill: 'science', skillRequired: 1, cycleTimeMs: STUDY_MS, xp: 3, inputs: [], outputs: [] },
     statements, ...extra
 });
-const track = (...ranks) => ({ ranks: ranks.map(([points, effectId, scale = 1]) => ({ points, effectId, scale })) });
+/** The shared ladder on a curve of one XP a level (a study a level): Growth at 2, Yield at 3, Speed at 5. */
+const LADDER = {
+    curve: { firstLevelXp: 1, stepPct: 0 },
+    ladder: [
+        { level: 2, effectId: GROWTH_FX, scale: 1 },
+        { level: 3, effectId: YIELD_FX, scale: 1 },
+        { level: 5, effectId: SPEED_FX, scale: 1 }
+    ]
+};
 const node = (id, name, skill, level, extra = {}) => ({
     id, name, tokenType: 'resource', rarity: 'common', theme: 'fixture', sprite: 't_ore_vein_copper', requiresHero: true,
     config: { skill, skillRequired: level, cycleTimeMs: 3000, xp: 1, inputs: [], outputs: [{ itemId: ORE, chance: 100, minQty: 1, maxQty: 1 }] },
@@ -113,7 +120,7 @@ function registerFixtures() {
     registerRecipePools({
         // A Science recipe someone authored by mistake: a Laboratory studies nodes and runs no recipe.
         science: [{ id: 'sc_stray_recipe', name: 'Stray', skill: 'science', levelRequirement: 1, durationMs: 1000, xp: 1, inputs: [], outputs: [] }],
-        farming: [crop(CROP, 'Fixture Crop', { mastery: track([1, GROWTH_FX], [3, YIELD_FX]) }), crop(OTHER_CROP, 'Fixture Other Crop')]
+        farming: [crop(CROP, 'Fixture Crop'), crop(OTHER_CROP, 'Fixture Other Crop')]
     });
     registerTokenTypes({
         [LAB]: lab(LAB, 'Fixture Laboratory', { laboratory: { maxLevel: 20 } }),
@@ -129,19 +136,17 @@ function registerFixtures() {
             statements: [{ id: 'stm_sc_curse', keyword: KEYWORD.PROVIDES, to: null, reach: 'nearby', payload: { type: EFFECT_TYPES.FAIL_CHANCE, bucket: 'flat', value: 100, category: 'science' } }]
         },
         [VEIN]: node(VEIN, 'Fixture Vein', 'mining', 5, {
-            uses: 5, endChance: 100, respawn: { mode: 'refill', afterMs: REST_MS },
-            mastery: track([4, SPEED_FX], [2, YIELD_FX])
+            uses: 5, endChance: 100, respawn: { mode: 'refill', afterMs: REST_MS }
         }),
         [LASTING_VEIN]: node(LASTING_VEIN, 'Fixture Lasting Vein', 'mining', 5, {
-            uses: 5, endChance: 0.000001, respawn: { mode: 'refill', afterMs: REST_MS },
-            mastery: track([2, YIELD_FX], [4, SPEED_FX], [100, YIELD_FX])
+            uses: 5, endChance: 0.000001, respawn: { mode: 'refill', afterMs: REST_MS }
         }),
         [DEEP_VEIN]: node(DEEP_VEIN, 'Fixture Deep Vein', 'mining', 30, {
-            uses: 5, endChance: 0.000001, respawn: { mode: 'refill', afterMs: REST_MS }, mastery: track([2, YIELD_FX])
+            uses: 5, endChance: 0.000001, respawn: { mode: 'refill', afterMs: REST_MS }
         }),
         [PLAIN_VEIN]: node(PLAIN_VEIN, 'Fixture Plain Vein', 'mining', 1, { uses: 5, endChance: 50, respawn: { mode: 'refill', afterMs: REST_MS } }),
         [TREE]: node(TREE, 'Fixture Tree', 'forestry', 1, {
-            uses: 5, endChance: 100, respawn: { mode: 'regrow', into: STUMP }, mastery: track([1, GROWTH_FX], [5, YIELD_FX])
+            uses: 5, endChance: 100, respawn: { mode: 'regrow', into: STUMP }
         }),
         [STUMP]: {
             id: STUMP, name: 'Fixture Stump', tokenType: 'resource', rarity: 'common', theme: 'fixture', uses: null,
@@ -155,12 +160,10 @@ function registerFixtures() {
             statements: [{ id: 'stm_sc_field_works', keyword: KEYWORD.STATION, payload: { skill: 'farming', stationKind: 'field' } }]
         },
         [SPOT]: node(SPOT, 'Fixture Spot', 'fishing', 1, {
-            uses: null, spot: { water: [], everyMinutes: 0, most: 1, leaveChance: 100, unworkedMinutes: 0 },
-            mastery: track([1, YIELD_FX], [2, SPEED_FX])
+            uses: null, spot: { water: [], everyMinutes: 0, most: 1, leaveChance: 100, unworkedMinutes: 0 }
         }),
         [DRIFTING_SPOT]: node(DRIFTING_SPOT, 'Fixture Drifting Spot', 'fishing', 1, {
-            uses: null, spot: { water: [], everyMinutes: 0, most: 1, leaveChance: 0, unworkedMinutes: 1 },
-            mastery: track([100, YIELD_FX])
+            uses: null, spot: { water: [], everyMinutes: 0, most: 1, leaveChance: 0, unworkedMinutes: 1 }
         })
     });
 }
@@ -224,7 +227,9 @@ beforeAll(() => {
     EngineBootstrap.init();
     GameLoop.stop();
     registerFixtures();
+    registerMasteryLadder(LADDER);
 });
+afterAll(() => resetMasteryLadder());
 
 beforeEach(() => freshBoard());
 
@@ -248,29 +253,7 @@ describe('the Laboratory is Science\'s station kind, and runs no recipe', () => 
     });
 });
 
-describe('a mastery track and a node\'s kind', () => {
-    it('a track reads its ranks in points order, numbered from 1, a blank row dropped and a scale held to 1-5', () => {
-        const t = masteryTrackOf({ mastery: { ranks: [
-            { points: 10, effectId: 'b', scale: 9 }, { points: 3, effectId: 'a' }, { points: 5, effectId: '' }, { points: 0, effectId: 'c' }
-        ] } });
-        expect(t.ranks).toEqual([
-            { rank: 1, points: 3, effectId: 'a', scale: 1 },
-            { rank: 2, points: 10, effectId: 'b', scale: 5 }
-        ]);
-        expect(masteryTrackOf({ mastery: { ranks: [{ points: 0, effectId: 'a' }] } })).toBeNull();
-        expect(masteryTrackOf({})).toBeNull();
-    });
-
-    it('a rank is reached at its points, and the next is the first above', () => {
-        const t = masteryTrackOf(getTokenType(VEIN));
-        expect(t.ranks.map(r => r.effectId)).toEqual([YIELD_FX, SPEED_FX]);
-        expect([0, 1, 2, 3, 4, 9].map(p => rankAt(t, p))).toEqual([0, 0, 1, 1, 2, 2]);
-        expect(nextRankOf(t, 2).points).toBe(4);
-        expect(nextRankOf(t, 4)).toBeNull();
-        expect(isMasteredAt(t, 3)).toBe(false);
-        expect(isMasteredAt(t, 4)).toBe(true);
-    });
-
+describe('a node\'s kind', () => {
     it('a Stump is its tree\'s kind; a Field\'s kind is the crop in its ground, a wild one\'s its starting crop', () => {
         expect(kindOfType(STUMP, getTokenType)).toBe(TREE);
         expect(kindOfType(TREE, getTokenType)).toBe(TREE);
@@ -282,14 +265,15 @@ describe('a mastery track and a node\'s kind', () => {
 });
 
 describe('a Laboratory picks one node in its reach', () => {
-    it('it offers the nodes in its reach whose kind has a track, never one out of reach or with no track; one above its level is shown, not offered', () => {
+    it('it offers every node in its reach, whatever its kind, never one out of reach or a station; one above its level is shown, not offered', () => {
         const theLab = fixtures.placeAt(LAB, LAB_AT.x, LAB_AT.y);
         const near = fixtures.placeAt(VEIN, NODE_AT.x, NODE_AT.y);
         const tree = fixtures.placeAt(TREE, NEAR_AT.x, NEAR_AT.y);
-        fixtures.placeAt(PLAIN_VEIN, LAB_AT.x - 160, LAB_AT.y);
+        const plain = fixtures.placeAt(PLAIN_VEIN, LAB_AT.x - 160, LAB_AT.y);
+        fixtures.placeAt(UNIVERSITY, LAB_AT.x - 160, LAB_AT.y + 160);
         const deep = fixtures.placeAt(DEEP_VEIN, LAB_AT.x, LAB_AT.y - 160);
         const far = fixtures.placeAt(VEIN, FAR_AT.x, FAR_AT.y);
-        expect(Laboratories.nodesInReach(theLab).map(n => n.id).sort()).toEqual([near.id, tree.id].sort());
+        expect(Laboratories.nodesInReach(theLab).map(n => n.id).sort()).toEqual([near.id, tree.id, plain.id].sort());
         expect(Laboratories.candidatesOf(theLab).find(c => c.node.id === deep.id)).toMatchObject({ refusal: 'level', level: 30, kind: DEEP_VEIN });
         expect(Laboratories.setTarget(theLab, deep.id)).toBe(false);
         expect(Laboratories.setTarget(theLab, far.id)).toBe(false);
@@ -330,7 +314,7 @@ describe('a Laboratory picks one node in its reach', () => {
 });
 
 describe('each cycle its hero studies, for mastery and no goods', () => {
-    it('a study gives the node\'s kind a point, guild-wide and saved, teaches Science, and makes nothing', () => {
+    it('a study gives the node\'s kind mastery XP, guild-wide and saved, teaches Science, and makes nothing', () => {
         const { lab: theLab, node: vein, heroId } = build();
         const heard = [];
         const off = EventBus.subscribe(BOARD_EVENTS.STUDIED, (p) => heard.push(p));
@@ -338,26 +322,29 @@ describe('each cycle its hero studies, for mastery and no goods', () => {
         step(STUDY_MS + 200);
         off();
         expect(BoardState.workerOf(theLab.id)).toBe(heroId);
-        expect(Mastery.pointsOf(LASTING_VEIN)).toBe(1);
+        expect(Mastery.xpOf(LASTING_VEIN)).toBe(1);
         expect(GameState.state.progress.mastery).toEqual({ [LASTING_VEIN]: 1 });
         expect(science()).toBe(xp + 3);
         expect(lootOf(ORE)).toBe(0);
-        expect(heard).toEqual([expect.objectContaining({ instanceId: theLab.id, nodeId: vein.id, kind: LASTING_VEIN, points: 1, rank: 0, heroId })]);
+        expect(heard).toEqual([expect.objectContaining({ instanceId: theLab.id, nodeId: vein.id, kind: LASTING_VEIN, gained: 1, xp: 1, level: 2, heroId })]);
     });
 
-    it('a rank reached puts its effect on every Token of the kind, out of the Laboratory\'s reach and placed later too, and on no other kind', () => {
+    it('a step reached puts its effect on every Token of the kind, out of the Laboratory\'s reach and placed later too, and on no other kind', () => {
         const { node: vein } = build();
         const far = fixtures.placeAt(LASTING_VEIN, FAR_AT.x, FAR_AT.y);
         const other = fixtures.placeAt(VEIN, NEAR_AT.x, NEAR_AT.y);
         TileModifiers.rebuildAll();
-        const ranks = [];
-        const off = EventBus.subscribe(ENGINE_EVENTS.MASTERY_RANK_UP, (p) => ranks.push(p));
+        const steps = [];
+        const off = EventBus.subscribe(ENGINE_EVENTS.MASTERY_STEP_REACHED, (p) => steps.push(p));
         step(STUDY_MS + 200);
         expect(yieldAt(vein.id)).toBe(1);
         step(STUDY_MS);
         off();
-        expect(Mastery.rankOf(LASTING_VEIN)).toBe(1);
-        expect(ranks).toEqual([expect.objectContaining({ kind: LASTING_VEIN, rank: 1, ranks: 3, effectId: YIELD_FX })]);
+        expect(Mastery.masteryLevelOf(LASTING_VEIN)).toBe(3);
+        expect(steps).toEqual([
+            expect.objectContaining({ kind: LASTING_VEIN, level: 2, effectId: GROWTH_FX }),
+            expect.objectContaining({ kind: LASTING_VEIN, level: 3, effectId: YIELD_FX })
+        ]);
         expect(yieldAt(vein.id)).toBe(1.5);
         expect(yieldAt(far.id)).toBe(1.5);
         expect(yieldAt(other.id)).toBe(1);
@@ -366,10 +353,10 @@ describe('each cycle its hero studies, for mastery and no goods', () => {
         expect(yieldAt(later.id)).toBe(1.5);
     });
 
-    it('a rank\'s effect speeds its gathering: a gatherer on a mastered node works faster', () => {
+    it('a step\'s effect speeds its gathering: a gatherer on a mastered node works faster', () => {
         const { node: vein } = build();
         step(STUDY_MS * 4 + 200);
-        expect(Mastery.rankOf(LASTING_VEIN)).toBe(2);
+        expect(Mastery.masteryLevelOf(LASTING_VEIN)).toBe(5);
         expect(TileModifiers.workTimeOf(vein.id, 3000, 'mining')).toBe(2400);
     });
 
@@ -382,7 +369,7 @@ describe('each cycle its hero studies, for mastery and no goods', () => {
         expect(fixtures.orderAt(h.id, LAB_AT)).toMatchObject({ success: false });
         step(STUDY_MS + 200);
         expect(BoardState.workerOf(theLab.id)).toBeNull();
-        expect(Mastery.pointsOf(LASTING_VEIN)).toBe(0);
+        expect(Mastery.xpOf(LASTING_VEIN)).toBe(0);
     });
 
     it('a failed study learns nothing but still wears its node', () => {
@@ -391,7 +378,7 @@ describe('each cycle its hero studies, for mastery and no goods', () => {
         fixtures.placeAt(CURSE, LAB_AT.x - 100, LAB_AT.y);
         TileModifiers.rebuildAll();
         step(STUDY_MS + 200);
-        expect(Mastery.pointsOf(VEIN)).toBe(0);
+        expect(Mastery.xpOf(VEIN)).toBe(0);
         expect(Respawn.isResting(vein, getTokenType(VEIN))).toBe(true);
     });
 
@@ -402,15 +389,18 @@ describe('each cycle its hero studies, for mastery and no goods', () => {
         TileModifiers.rebuildAll();
         expect(TileModifiers.workTimeOf(theLab.id, STUDY_MS, 'science')).toBe(STUDY_MS / 2);
         step(STUDY_MS * 2 + 200);
-        expect(Mastery.pointsOf(LASTING_VEIN)).toBe(4);
+        expect(Mastery.xpOf(LASTING_VEIN)).toBe(4);
     });
 });
 
 describe('a study wears its node as gathering does', () => {
     it('a node that ends by chance ends: the vein rests, the Laboratory waits with no mark and studies again once it refills', () => {
+        // No step on the ladder, so no Growth reached by a study shortens the rest under test.
+        registerMasteryLadder({ curve: LADDER.curve, ladder: [] });
+        onTestFinished(() => registerMasteryLadder(LADDER));
         const { lab: theLab, node: vein, heroId } = build({ nodeType: VEIN });
         step(STUDY_MS + 200);
-        expect(Mastery.pointsOf(VEIN)).toBe(1);
+        expect(Mastery.xpOf(VEIN)).toBe(1);
         expect(Respawn.isResting(vein, getTokenType(VEIN))).toBe(true);
         step(1000);
         expect(WorkCheck.fixableReason(theLab.id, theLab, heroId).reason).toBe(ALERT.NODE_AWAY);
@@ -418,32 +408,32 @@ describe('a study wears its node as gathering does', () => {
         expect(BoardState.workerOf(theLab.id)).toBeNull();
         expect(BoardState.flagOf(heroId)?.pinnedTo).toBe(theLab.id);
         step(REST_MS + STUDY_MS + 2000);
-        expect(Mastery.pointsOf(VEIN)).toBe(2);
+        expect(Mastery.xpOf(VEIN)).toBe(2);
     });
 
     it('a node that lasts keeps lasting, study after study', () => {
         const { node: vein } = build();
         step(STUDY_MS * 5 + 200);
-        expect(Mastery.pointsOf(LASTING_VEIN)).toBe(5);
+        expect(Mastery.xpOf(LASTING_VEIN)).toBe(5);
         expect(vein.usesRemaining).toBeGreaterThan(0);
     });
 
     it('a tree that ends becomes its Stump; the Laboratory follows it, waits, and studies the tree it grows back into', () => {
         const { lab: theLab, node: tree } = build({ nodeType: TREE });
         step(STUDY_MS + 200);
-        expect(Mastery.pointsOf(TREE)).toBe(1);
+        expect(Mastery.xpOf(TREE)).toBe(1);
         step(200);
         expect(BoardState.getTokenById(tree.id)).toBeNull();
         const stump = Laboratories.targetOf(theLab);
         expect(stump?.typeId).toBe(STUMP);
         expect(theLab.studies).toBe(stump.id);
-        // The tree's rank 1 is Growth: it reaches the tree's own Stump too, as Oak mastery reaches an Oak Stump.
+        // The ladder's first step is Growth: it reaches the tree's own Stump too, as Oak mastery reaches an Oak Stump.
         expect(TileModifiers.growTimeOf(stump, REGROW_MS)).toBe(REGROW_MS / 2);
         step(REGROW_MS / 2 + 300);
         expect(Laboratories.targetOf(theLab)?.typeId).toBe(TREE);
-        expect(Mastery.pointsOf(TREE)).toBe(1);
+        expect(Mastery.xpOf(TREE)).toBe(1);
         step(STUDY_MS + 2000);
-        expect(Mastery.pointsOf(TREE)).toBe(2);
+        expect(Mastery.xpOf(TREE)).toBe(2);
     });
 
     it('a ripe Field: a study pays its seed and spends a harvest; the last sows again; its crop\'s Growth shortens the next growth', () => {
@@ -460,7 +450,7 @@ describe('a study wears its node as gathering does', () => {
         const [h] = fixtures.makeHeroes(1, { science: 30 });
         expect(fixtures.orderAt(h.id, LAB_AT).success).toBe(true);
         step(STUDY_MS + 200);
-        expect(Mastery.rankOf(CROP)).toBe(1);
+        expect(Mastery.masteryLevelOf(CROP)).toBe(2);
         expect(lootOf(GRAIN)).toBe(0);
         // Its one harvest was its last (a wild patch owes no seed): it sowed again, the seed owed to
         // its first harvest, and grows at half its time.
@@ -472,7 +462,7 @@ describe('a study wears its node as gathering does', () => {
         expect(WorkCheck.fixableReason(theLab.id, theLab, h.id).reason).toBe(ALERT.NODE_AWAY);
         // Ripe again, the first study pays the seed it was sown with, as its first harvest would.
         step(GROW_MS / 2 + STUDY_MS + 1000);
-        expect(Mastery.pointsOf(CROP)).toBe(2);
+        expect(Mastery.xpOf(CROP)).toBe(2);
         expect(InventoryManager.getItemCount(SEED)).toBe(2);
     });
 
@@ -495,7 +485,7 @@ describe('a study wears its node as gathering does', () => {
     it('a Fishing Spot: a study counts as a catch for its chance to move on, and the Laboratory then asks for another node', () => {
         const { lab: theLab, node: spot, heroId } = build({ nodeType: SPOT });
         step(STUDY_MS + 200);
-        expect(Mastery.pointsOf(SPOT)).toBe(1);
+        expect(Mastery.xpOf(SPOT)).toBe(1);
         expect(BoardState.getTokenById(spot.id)).toBeNull();
         step(500);
         expect(WorkCheck.fixableReason(theLab.id, theLab, heroId).reason).toBe(ALERT.CHOOSE_NODE);
@@ -505,19 +495,20 @@ describe('a study wears its node as gathering does', () => {
         const { node: spot } = build({ nodeType: DRIFTING_SPOT });
         step(90_000, 1000);
         expect(BoardState.getTokenById(spot.id)).not.toBeNull();
-        expect(Mastery.pointsOf(DRIFTING_SPOT)).toBeGreaterThan(30);
+        expect(Mastery.xpOf(DRIFTING_SPOT)).toBeGreaterThan(30);
         // With nobody studying it, it drifts off after its minute.
         const { node: alone } = build({ nodeType: DRIFTING_SPOT, hero: false });
         step(61_000, 1000);
         expect(BoardState.getTokenById(alone.id)).toBeNull();
     });
 
-    it('a kind fully mastered is studied no more: the Laboratory stops with a mark and the kind is not offered', () => {
+    it('a kind at mastery 99 is studied no more: the Laboratory stops with a mark and the kind is not offered', () => {
         const { lab: theLab, heroId } = build({ nodeType: VEIN });
-        GameState.state.progress.mastery[VEIN] = 4;
+        GameState.state.progress.mastery[VEIN] = 98;
         Mastery.apply();
+        expect(Mastery.masteryLevelOf(VEIN)).toBe(99);
         step(STUDY_MS + 200);
-        expect(Mastery.pointsOf(VEIN)).toBe(4);
+        expect(Mastery.xpOf(VEIN)).toBe(98);
         expect(WorkCheck.fixableReason(theLab.id, theLab, heroId).reason).toBe(ALERT.NODE_MASTERED);
         expect(Laboratories.nodesInReach(theLab)).toEqual([]);
         expect(Laboratories.candidatesOf(theLab)[0].refusal).toBe('mastered');
@@ -525,10 +516,10 @@ describe('a study wears its node as gathering does', () => {
 });
 
 describe('mastery through a save and time away', () => {
-    it('a save keeps the guild\'s points and the chosen node; loaded, every Token of the kind holds its rank and the study goes on', () => {
+    it('a save keeps the guild\'s XP and the chosen node; loaded, every Token of the kind holds its steps and the study goes on', () => {
         const { lab: theLab, node: vein } = build();
         step(STUDY_MS * 2 + 200);
-        expect(Mastery.rankOf(LASTING_VEIN)).toBe(1);
+        expect(Mastery.masteryLevelOf(LASTING_VEIN)).toBe(3);
         const data = reload({ fresh: true });
         expect(data.state.progress.mastery).toEqual({ [LASTING_VEIN]: 2 });
         const loaded = BoardState.getTokenById(theLab.id);
@@ -536,10 +527,10 @@ describe('mastery through a save and time away', () => {
         expect(Laboratories.targetOf(loaded)?.id).toBe(vein.id);
         expect(yieldAt(vein.id)).toBe(1.5);
         step(STUDY_MS + 200);
-        expect(Mastery.pointsOf(LASTING_VEIN)).toBe(3);
+        expect(Mastery.xpOf(LASTING_VEIN)).toBe(3);
     });
 
-    it('a new game holds no mastery: the rules go when the points do', () => {
+    it('a new game holds no mastery: the rules go when the XP does', () => {
         const { node: vein } = build();
         step(STUDY_MS * 2 + 200);
         expect(yieldAt(vein.id)).toBe(1.5);
@@ -547,7 +538,7 @@ describe('mastery through a save and time away', () => {
         EventBus.publish(ENGINE_EVENTS.GAME_RESET, {});
         const again = fixtures.placeAt(LASTING_VEIN, NODE_AT.x, NODE_AT.y);
         TileModifiers.rebuildAll();
-        expect(Mastery.pointsOf(LASTING_VEIN)).toBe(0);
+        expect(Mastery.xpOf(LASTING_VEIN)).toBe(0);
         expect(yieldAt(again.id)).toBe(1);
     });
 
@@ -558,33 +549,32 @@ describe('mastery through a save and time away', () => {
         loadSavedState(migrateState(data.state, data.version));
         EventBus.publish(ENGINE_EVENTS.GAME_LOADED, { slot: 0, savedAt: data.savedAt });
         expect(GameState.state.progress.mastery).toEqual({});
-        expect(Mastery.pointsOf(LASTING_VEIN)).toBe(0);
+        expect(Mastery.xpOf(LASTING_VEIN)).toBe(0);
     });
 
     it('time away: the catch-up studies as the plain loop in its 1 s steps does', async () => {
         const AWAY = 60_000;
         build();
         step(AWAY, 1000);
-        const live = { points: Mastery.pointsOf(LASTING_VEIN), xp: science() };
+        const live = { mastery: Mastery.xpOf(LASTING_VEIN), xp: science() };
         build();
         const NOW = 1_800_000_000_000;
         await CatchUp.run({ save: false, yieldFn: () => Promise.resolve(), savedAt: NOW - AWAY, now: NOW });
-        const caught = { points: Mastery.pointsOf(LASTING_VEIN), xp: science() };
+        const caught = { mastery: Mastery.xpOf(LASTING_VEIN), xp: science() };
         expect(caught).toEqual(live);
-        expect(caught.points).toBeGreaterThanOrEqual(25);
+        expect(caught.mastery).toBeGreaterThanOrEqual(25);
     });
 
-    it('time away: a mastery rank reached while away is in the away summary, its kind once at its highest rank', async () => {
+    it('time away: a mastery step reached while away is in the away summary, its kind once at its highest step', async () => {
         const AWAY = 60_000;
         build();
         const NOW = 1_800_000_000_000;
         const result = await CatchUp.run({ save: false, yieldFn: () => Promise.resolve(), savedAt: NOW - AWAY, now: NOW });
-        const rank = Mastery.rankOf(LASTING_VEIN);
-        expect(rank).toBeGreaterThanOrEqual(2);
-        expect(result.summary.news.mastery).toEqual([expect.objectContaining({ kind: LASTING_VEIN, kindName: 'Fixture Lasting Vein', rank, ranks: 3 })]);
+        expect(Mastery.masteryLevelOf(LASTING_VEIN)).toBeGreaterThanOrEqual(5);
+        expect(result.summary.news.mastery).toEqual([expect.objectContaining({ kind: LASTING_VEIN, kindName: 'Fixture Lasting Vein', level: 5, effectId: SPEED_FX })]);
         const view = summaryView(result);
         expect(view.hasNews).toBe(true);
-        expect(view.mastery).toEqual([expect.objectContaining({ kind: LASTING_VEIN, spriteId: LASTING_VEIN, name: `Fixture Lasting Vein mastery ${'I'.repeat(rank)}` })]);
+        expect(view.mastery).toEqual([expect.objectContaining({ kind: LASTING_VEIN, spriteId: LASTING_VEIN, name: 'Fixture Lasting Vein mastery 5' })]);
         expect(view.mastery[0].buff).toBeTruthy();
     });
 
@@ -593,9 +583,9 @@ describe('mastery through a save and time away', () => {
         const NOW = 1_800_000_000_000;
         await CatchUp.run({ save: false, yieldFn: () => Promise.resolve(), savedAt: NOW - (REST_MS + STUDY_MS * 3), now: NOW });
         // One study, a rest of 30 s, then studies again: two or three, never one a cycle.
-        const points = Mastery.pointsOf(VEIN);
-        expect(points).toBeGreaterThanOrEqual(2);
-        expect(points).toBeLessThanOrEqual(3);
+        const xp = Mastery.xpOf(VEIN);
+        expect(xp).toBeGreaterThanOrEqual(2);
+        expect(xp).toBeLessThanOrEqual(3);
         expect(BoardState.getTokenById(vein.id)).not.toBeNull();
     });
 });

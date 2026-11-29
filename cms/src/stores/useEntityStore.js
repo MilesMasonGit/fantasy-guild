@@ -10,6 +10,7 @@ import {
 import { normaliseStarterCamp, emptyStarterCamp, withBankCount, withoutToken } from '../engine/starterCamp';
 import { withPerkRow, withoutPerkRow } from '../engine/skillPerks';
 import { withBiomeRow, withPlacePriceGrowth } from '../engine/worldTables';
+import { withMasteryStep, withoutMasteryStep, withMasteryCurve } from '../engine/masteryLadder';
 import { pendingSpriteRenames, applySpriteRenamesTo } from '../engine/spriteRenames';
 import { workspaceStorage } from '../engine/diskWorkspace';
 import { seedStoredWorkspace, workspaceFromImport } from '../engine/workspaceSeeds';
@@ -442,7 +443,7 @@ export function makeTokenOutputEntry(tokenId) {
     return { tokenId, chance: 100, minQty: 1, maxQty: 1 };
 }
 
-// Token Lifecycle blocks: `spawner`, `grows`, `foundation`, `shop`, `trickle`, `respawn`, `field`, `camp`, `shrine`, `laboratory`, `mastery`. These factories only give the editor a starting value when an author ADDS a block.
+// Token Lifecycle blocks: `spawner`, `grows`, `foundation`, `shop`, `trickle`, `respawn`, `field`, `camp`, `shrine`, `laboratory`, and the retired `mastery` (shown only to be removed). These factories only give the editor a starting value when an author ADDS a block.
 // ⚠️ Absent means absent: `makeToken` creates none of them and nothing on the load or sync path fills them in, so a Token without a block round-trips without one, byte for byte.
 
 export const TOKEN_LIFECYCLE_BLOCKS = Object.freeze(['spawner', 'grows', 'foundation', 'shop', 'trickle', 'respawn', 'field', 'camp', 'shrine', 'laboratory', 'mastery']);
@@ -484,9 +485,6 @@ export function makeLifecycleBlock(key) {
         case 'laboratory':
             // A base Laboratory reaches nodes up to level 20 (content_science.md); a variant writes its own.
             return { maxLevel: 20 };
-        case 'mastery':
-            // A track with no rank yet: the author adds them, each with its points and effect.
-            return { ranks: [] };
         default:
             return undefined;
     }
@@ -637,6 +635,13 @@ export const useEntityStore = create(
             setPlacePriceGrowth: (growth) => set((s) => (s.world ? { world: withPlacePriceGrowth(s.world, growth) } : {})),
             /** The events table (`engine/events.js`), keyed by id. ⚠️ Null means this workspace never held one, and Sync then leaves `data/events.json` alone. */
             events: null,
+            /** The Mastery Ladder and its curve (`engine/masteryLadder.js`). ⚠️ Null means this workspace never held one, and Sync then leaves `data/masteryLadder.json` alone. */
+            masteryLadder: null,
+            /** Set (or with index -1 add) one step of the ladder, starting it when there is none. */
+            setMasteryStep: (index, row) => set((s) => ({ masteryLadder: withMasteryStep(s.masteryLadder, index, row) })),
+            removeMasteryStep: (index) => set((s) => (s.masteryLadder ? { masteryLadder: withoutMasteryStep(s.masteryLadder, index) } : {})),
+            /** Patch the ladder's curve (`{ firstLevelXp?, stepPct? }`), starting it when there is none. */
+            setMasteryCurve: (patch) => set((s) => ({ masteryLadder: withMasteryCurve(s.masteryLadder, patch) })),
             /** What was renamed since the last Sync, per collection: the id at the last Sync → the id now (`engine/renames.js`). Written by every id change, not by hand. */
             renames: emptyRenames(),
             /** A Sync that sent `sent` has landed: the record starts again from the ids it wrote. */
@@ -944,6 +949,7 @@ export const useEntityStore = create(
                     hallStars: null,
                     world: null,
                     events: null,
+                    masteryLadder: null,
                     renames: emptyRenames(),
                     planSettings: null,
                     activeEntityId: null,
@@ -982,6 +988,7 @@ export const useEntityStore = create(
                 hallStars: state.hallStars,
                 world: state.world,
                 events: state.events,
+                masteryLadder: state.masteryLadder,
                 renames: state.renames,
                 planSettings: state.planSettings,
                 activeEntityId: state.activeEntityId,

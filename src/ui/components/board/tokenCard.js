@@ -154,6 +154,7 @@ export function liveCardSources() {
         bestLevel: (skillId) => Math.max(0, ...(GameState.state?.heroes || []).map(h => Number(h?.skills?.[skillId]?.level) || 0)),
         catchWeight: (instanceId, itemId, weight) => resolveAxis(instanceId, EFFECT_TYPES.CATCH_WEIGHT, weight, itemId),
         rareChance: RareTables.rareChanceAt,
+        rareTable: RareTables.tableAt,
         effects: effectBreakdown,
         // The most a cycle can take of an input, as the check before it starts asks (`InputCost.costedInputs`).
         inputMost: (instance, quantity) => mostByChance(exactInputQuantity(
@@ -316,7 +317,8 @@ function dropsOf(outputs) {
  * @returns {{ chance: number, rows: Array<{itemId: string, min: number, max: number, chance: number}> }|null}
  */
 function rareBlockOf(def, instance, src, skill) {
-    const table = rareTableOf(def);
+    // On the mat, its mastery finds as open by the level of its kind.
+    const table = instance && src.rareTable ? src.rareTable(instance.id, def) : rareTableOf(def);
     if (!table) return null;
     const chance = instance && src.rareChance ? src.rareChance(instance.id, def, skill) : table.chance;
     const rows = rareEntryChances(table, chance).map(({ entry, chance: c }) => ({

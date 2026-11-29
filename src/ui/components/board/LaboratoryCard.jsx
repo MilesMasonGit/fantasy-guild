@@ -35,47 +35,35 @@ const NodeName = ({ node, skillName }) => (
     </span>
 );
 
-/** The ranks of a track as pips, filled where the guild holds them. */
-export const RankPips = ({ pips }) => (
-    <span data-mastery-pips className="inline-flex items-center gap-0.5">
-        {pips.map((held, i) => (
-            <span
-                key={i}
-                data-mastery-pip={held ? 'held' : 'open'}
-                className="inline-block w-2.5 h-2.5 border"
-                style={{ borderColor: GOLD, background: held ? GOLD : 'transparent' }}
-            />
-        ))}
-    </span>
-);
-
 /**
- * A kind's mastery: its rank as pips and a numeral, the points to the next rank and that rank's
- * buff (its rules on hover), or that every rank is held. `title`: the section's heading.
+ * A kind's mastery: its level of 99 and the XP to the next, the next step of the ladder and its buff
+ * (its rules on hover), or that the kind is fully mastered. `title`: the section's heading.
  */
 export const MasterySection = ({ mastery, title = 'Mastery' }) => {
     if (!mastery) return null;
-    const held = mastery.held.map(r => `${r.roman}: ${r.buff}`);
+    const held = mastery.held.map(s => `${s.level}: ${s.buff}`);
     return (
         <Section data-card-block="mastery" data-mastery-kind={mastery.kind}>
             <Heading>{title}</Heading>
-            <Tooltip lines={held.length ? [`${mastery.name} mastery, on every ${mastery.name}:`, ...held] : [`No rank of ${mastery.name} mastery yet`]}>
+            <Tooltip lines={held.length ? [`${mastery.name} mastery, on every ${mastery.name}:`, ...held] : [`No step of ${mastery.name} mastery yet`]}>
                 <span className="flex items-center gap-2 cursor-help">
-                    <RankPips pips={mastery.pips} />
-                    <span data-mastery-rank={mastery.rank} className="ui-text-body text-white">
-                        {mastery.rank ? `${mastery.name} ${mastery.roman}` : mastery.name}
+                    <span data-mastery-level={mastery.level} className="ui-text-body text-white">
+                        {mastery.name} mastery {mastery.level}/{mastery.maxLevel}
                     </span>
+                    {!mastery.mastered && (
+                        <span data-mastery-xp className="ui-text-small text-gi-muted tabular-nums">{mastery.intoLevel}/{mastery.levelXp} XP</span>
+                    )}
                 </span>
             </Tooltip>
-            {mastery.next ? (
+            {mastery.mastered ? (
+                <span data-mastery-next="none" className="ui-text-small" style={{ color: GOLD }}>Fully mastered</span>
+            ) : mastery.next ? (
                 <Tooltip lines={mastery.next.lines}>
-                    <span data-mastery-next={mastery.next.rank} className="ui-text-small text-gi-muted cursor-help">
-                        Next, rank {mastery.next.roman}: <span style={{ color: GOLD }}>{mastery.next.buff}</span> in {mastery.next.toGo} {mastery.next.toGo === 1 ? 'study' : 'studies'} ({mastery.points}/{mastery.next.points})
+                    <span data-mastery-next={mastery.next.level} className="ui-text-small text-gi-muted cursor-help">
+                        Next, level {mastery.next.level}: <span style={{ color: GOLD }}>{mastery.next.buff}</span> in {mastery.next.toGo} XP
                     </span>
                 </Tooltip>
-            ) : (
-                <span data-mastery-next="none" className="ui-text-small" style={{ color: GOLD }}>Fully mastered</span>
-            )}
+            ) : null}
         </Section>
     );
 };
@@ -163,7 +151,7 @@ export const NodeList = ({ block, onChoose, onBack }) => {
                             <span className="flex-1" />
                             {o.refusal
                                 ? <span className="ui-text-small text-gi-muted">{REFUSAL_TEXT[o.refusal]}</span>
-                                : <span className="ui-text-small text-gi-muted tabular-nums">Rank {o.rank}/{o.ranks}</span>}
+                                : <span className="ui-text-small text-gi-muted tabular-nums">Mastery {o.masteryLevel}</span>}
                         </button>
                     );
                 })}

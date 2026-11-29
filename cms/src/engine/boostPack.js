@@ -65,7 +65,7 @@ const consumableYieldAt = (tier) => {
 const UNSIZED = Object.freeze({
     event: 'a world event\'s Token: left unsized, and out of the boost budget check',
     bonus: 'a bonus drop of named items: left unsized, and out of the boost budget check',
-    mastery: 'a mastery track\'s rank: left unsized (the ledger rates no mastery)',
+    mastery: 'a mastery step: left unsized (the ledger rates no mastery, which is outside the boost budget)',
 });
 
 /** What has no share of the work budget and needs an effect of its own (the owner, 2026-11-26): for the content session. */
@@ -334,6 +334,14 @@ export function writeBoostPack(workspace, { id, createdAt = new Date().toISOStri
             if (kind === 'rare') return tier >= BOOST_RULE.consumable.rareLateTier ? BOOST_RULE.consumable.rareLate : BOOST_RULE.consumable.rare;
             return { unclear: `a consumable's ${KIND_TEXT[kind]}: the one consumable is sized for speed, XP, yield or rare finds` };
         }, { tier });
+    }
+
+    // ── The Mastery Ladder: outside the budget, left unsized ───────────────────────────────────────
+    for (const step of list(workspace?.masteryLadder?.ladder)) {
+        if (!effects[step?.effectId]) continue;
+        for (const { index } of countedOf(step.effectId)) {
+            effectClaim(step.effectId, index).outcomes.push({ bearer: `the Mastery Ladder at level ${step.level} (${step.effectId})`, skip: UNSIZED.mastery });
+        }
     }
 
     // ── Skill perks ─────────────────────────────────────────────────────────────────────────────

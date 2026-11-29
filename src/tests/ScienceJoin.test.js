@@ -30,7 +30,7 @@ vi.mock('../systems/core/NotificationSystem.js', () => ({
  * ⭐ Science (brief 810 K6) beside Summoned workers (K5) and Faith's Echo (K3). Studying is work, not
  * fighting, so a Summoned worker may study, but only at its own skills (one with Science, at the
  * node's gathering level), and each study spends one of its charges as any cycle does. An Echo at
- * a Laboratory repeats the study: a second mastery point and no second wear on the node, and no
+ * a Laboratory repeats the study: its mastery XP again and no second wear on the node, and no
  * second charge from its Summoned worker.
  */
 
@@ -72,8 +72,7 @@ beforeAll(() => {
         [VEIN]: {
             id: VEIN, name: 'SJ6 Vein', tokenType: 'resource', rarity: 'common', theme: 'fixture', sprite: 't_ore_vein_copper',
             requiresHero: true, uses: 20,
-            config: { skill: 'mining', skillRequired: 5, cycleTimeMs: 3000, xp: 1, inputs: [], outputs: [{ itemId: ORE, chance: 100, minQty: 1, maxQty: 1 }] },
-            mastery: { ranks: [{ points: 100, effectId: YIELD_FX, scale: 1 }] }
+            config: { skill: 'mining', skillRequired: 5, cycleTimeMs: 3000, xp: 1, inputs: [], outputs: [{ itemId: ORE, chance: 100, minQty: 1, maxQty: 1 }] }
         },
         [ECHO]: {
             id: ECHO, name: 'SJ6 Echo', tokenType: 'buff', rarity: 'common', theme: 'fixture', uses: null, sprite: 's_nature', requiresHero: false,
@@ -126,7 +125,7 @@ function summoned(kind, charges = 10) {
     return record;
 }
 
-/** Run until `heroId` has finished `n` cycles at `instanceId`, a study's point heard each. */
+/** Run until `heroId` has finished `n` cycles at `instanceId`, a study's XP heard each. */
 function studiesBy(heroId, instanceId, n, limitMs = 20_000) {
     const done = [];
     const studied = [];
@@ -140,7 +139,7 @@ function studiesBy(heroId, instanceId, n, limitMs = 20_000) {
 }
 
 describe('⭐ a Summoned worker with Science studies: it is work, never a fight', () => {
-    it('⭐ each study gives a point and wears the node once, and spends one charge; it learns no Science', () => {
+    it('⭐ each study gives mastery XP and wears the node once, and spends one charge; it learns no Science', () => {
         const { lab, vein } = laboratory();
         const scholar = summoned(SCHOLAR);
         expect(fixtures.orderAt(scholar.id, LAB_AT).success).toBe(true);
@@ -148,7 +147,7 @@ describe('⭐ a Summoned worker with Science studies: it is work, never a fight'
         const { done, studied } = studiesBy(scholar.id, lab.id, 2);
         expect(done).toHaveLength(2);
         expect(studied.map(p => p.heroId)).toEqual([scholar.id, scholar.id]);
-        expect(Mastery.pointsOf(VEIN)).toBe(2);
+        expect(Mastery.xpOf(VEIN)).toBe(2);
         expect(vein.usesRemaining).toBe(18);
         expect(scholar.summon.charges).toBe(8);
         expect(scholar.skills.science.xp).toBe(xp);
@@ -162,7 +161,7 @@ describe('⭐ a Summoned worker with Science studies: it is work, never a fight'
         expect(order.reason).toBe(t('orders.summonWorksOnly', { skills: 'Mining' }));
         step(STUDY_MS * 2);
         expect(BoardState.workerOf(lab.id)).toBeNull();
-        expect(Mastery.pointsOf(VEIN)).toBe(0);
+        expect(Mastery.xpOf(VEIN)).toBe(0);
         expect(miner.summon.charges).toBe(10);
     });
 
@@ -172,13 +171,13 @@ describe('⭐ a Summoned worker with Science studies: it is work, never a fight'
         expect(fixtures.orderAt(dull.id, LAB_AT).success).toBe(false);
         step(STUDY_MS * 2);
         expect(BoardState.workerOf(lab.id)).toBeNull();
-        expect(Mastery.pointsOf(VEIN)).toBe(0);
+        expect(Mastery.xpOf(VEIN)).toBe(0);
         expect(dull.summon.charges).toBe(10);
     });
 });
 
 describe('⭐ an Echo at a Laboratory repeats the study, never its wear', () => {
-    it('⭐ a hero\'s study with an Echo gives two points and Science twice, and wears the node once', () => {
+    it('⭐ a hero\'s study with an Echo gives mastery XP and Science twice, and wears the node once', () => {
         const { lab, vein } = laboratory({ echo: true });
         const [hero] = fixtures.makeHeroes(1, { science: 30 });
         expect(fixtures.orderAt(hero.id, LAB_AT).success).toBe(true);
@@ -186,19 +185,19 @@ describe('⭐ an Echo at a Laboratory repeats the study, never its wear', () => 
         const { done, studied } = studiesBy(hero.id, lab.id, 1);
         expect(done).toHaveLength(1);
         expect(studied).toHaveLength(2);
-        expect(Mastery.pointsOf(VEIN)).toBe(2);
+        expect(Mastery.xpOf(VEIN)).toBe(2);
         expect(vein.usesRemaining).toBe(19);
         expect(GameState.state.heroes.find(h => h.id === hero.id).skills.science.xp).toBe(xp + 6);
     });
 
-    it('⭐ a Summoned worker\'s study with an Echo: two points, one wear, one charge', () => {
+    it('⭐ a Summoned worker\'s study with an Echo: XP twice, one wear, one charge', () => {
         const { lab, vein } = laboratory({ echo: true });
         const scholar = summoned(SCHOLAR);
         expect(fixtures.orderAt(scholar.id, LAB_AT).success).toBe(true);
         const { done, studied } = studiesBy(scholar.id, lab.id, 1);
         expect(done).toHaveLength(1);
         expect(studied).toHaveLength(2);
-        expect(Mastery.pointsOf(VEIN)).toBe(2);
+        expect(Mastery.xpOf(VEIN)).toBe(2);
         expect(vein.usesRemaining).toBe(19);
         expect(scholar.summon.charges).toBe(9);
     });
