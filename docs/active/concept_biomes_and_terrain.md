@@ -141,6 +141,221 @@ Asked for in R5. Read from `TerrainMap.js`, `Budget.js`, `Layout.js`,
   and a water-heavy place short of **room**: every tenth of the mat under
   water removes about a dozen of the roughly 120 Token spots.
 
-## 3. Open
+### Round 3 (owner, 2026-11-29)
 
-*(filled in as the interview goes)*
+- **R9. Arrangement: big regions plus a few patches.** One or two large areas
+  carry most of a terrain's share, with a few small outliers for texture; one
+  shared recipe for all biomes (not a signature shape per biome).
+- **R10. Water may reach half the mat on the wettest biomes** (the cap rises
+  from 45 % to 50 %); other biomes sit well below.
+- **R11. The Guild Hall.** Owner: "Always place on Grass or Stone, but it
+  doesn't change the ground around it. It doesn't need to be placed dead
+  center, it can be anywhere on the map, though should tend towards the
+  center." So: no cleared circle any more; the Hall stands on dry ground
+  where the terrain allows, leaning to the middle. ⚠️ For the brief: today the
+  Hall's centre spot is assumed by the layout (camps stand in an outer band
+  measured from the centre, rare nodes at the edge, rivers bend round the
+  clearing).
+- **R12. The Starter Camp stays gentle and hand-laid, but gets real shares**:
+  a proper pond or stream and a proper Stone patch, so it meets the 10 %
+  floor and shows the three terrains from the start.
+
+### Round 4 (owner, 2026-11-29)
+
+- **R13. Three new biomes from the looks**: **Lavender fields** (flower
+  meadow look C), **Geyser basin** (Yellowstone look B), **Ash waste**
+  (volcano look B). Not picked: the all-pink blossom grove.
+- **R14. Three more biome ideas wanted, with no look yet**: **Snowfield /
+  tundra**, **Desert / dunes**, **Lake country / lagoon**. That makes
+  **fifteen** on the list (R3 said about twelve).
+- **R15. Spread: wedge leans, exotic further out.** Each wedge keeps leaning
+  to its fitting biomes; the gentle ones fill the near rings, the strange
+  ones appear from ring 2 or 3 and in the wild rings.
+- **R16. World-map looks: look A for all four waiting biomes** (flower
+  meadow A, cherry grove A, Yellowstone A, volcano A). This settles T-787's
+  pick.
+
+### Round 5 (owner, 2026-11-29)
+
+- **R17. The proposed mix table is the right direction; the balancer tunes
+  it.** The table in section 4 is the starting point; its ranges are dials.
+- **R18. Order: terrain first, then biomes in waves.** First the new terrain
+  rules on today's five kinds of place; then the four waiting biomes with
+  Lavender fields, Geyser basin and Ash waste; Snowfield, Desert and Lake
+  country when the owner has drawn or approved their looks.
+- **R19. A new biome shares a parent's kind of place; its own content comes
+  later**, one biome at a time, when the content agent has something fitting.
+  (This amends T-615's "fitting camps and nodes" from a precondition to a
+  later step.)
+- **R20. Dry and frozen lands have real water in the biome's dress**: a
+  crater lake, grey ash pools, an oasis, a dark lake between ice sheets.
+  Fishing spots and Docks work there. Ice and lava are Stone looks.
+
+### Round 6 (owner, 2026-11-29)
+
+- **R21. Natural nodes lean with the ground.** A place that rolls more Stone
+  gets somewhat more veins, more Water more fish, more Grass more trees and
+  crops, around its kind of place's usual amounts; the total work for heroes
+  stays the same.
+- **R22. Each natural node on its own terrain**: veins and stone nodes on
+  Stone, trees, crops and herbs on Grass, fish in Water; a node squeezed out
+  of room falls back to any dry ground rather than being dropped.
+- **R23. Wild odd layouts stay, as the rule-breakers**: the 10 % floor and
+  the biome ranges may be broken there (an island place two-thirds sea).
+
+### Round 7, the playmat's layout (owner, 2026-11-29)
+
+Shown: [`arrangement_sketches.png`](research/biomes_terrain/arrangement_sketches.png)
+(A in from the edges, B bands across, C a heart in the middle, D wherever it
+falls).
+
+- **R24. Arrangement A leads.** Owner: "A looks the most organic to me. I'd
+  like to put in more work to making the terrain generation feel more alive
+  and natural. The others are acceptable too, but probably as a mix with A."
+- **R25. Water keeps its named forms, sized up, per biome** (sea on an edge,
+  lakes, a river and a tarn, a mere with pools), each with a size dial. This
+  is T-674, widened.
+- **R26. Each terrain's floor comes as one real region**: the guaranteed 10 %
+  includes at least one piece big enough for about six Tokens; the few
+  patches on top may be small.
+- **R27. Camps follow terrain.** Owner: "Distance doesn't matter anymore as
+  we will allow the player to move any token, and ambushes don't happen
+  anymore." So camps no longer keep to an outer band; each stands in its
+  fitting ground.
+
+### Round 8 (owner, 2026-11-29)
+
+- **R28. Natural feel: wandering edges and transition ground.** Coastlines
+  with bays and headlands, ragged stone edges with spurs and gullies; a beach
+  between sea and land, scree between stone and grass, reeds and mud at a
+  marsh's edge (looks only, drawn where two terrains meet). Not picked:
+  terrains that relate to each other, one landmark per place.
+- **R29. A as the base, plus one feature.** Every mat is built in from the
+  edges; many also get one feature borrowed from the other arrangements: a
+  river or ridge band crossing it, a stone heart near the middle, or a
+  free-standing lake.
+- **R30. The look is settled by screenshot rounds from a prototype**
+  generator outside the game (as the earlier ground and river rounds); only
+  the settled recipe is built into the game.
+- **The owner called the topic explored** (2026-11-29).
+
+## 3. The design in one place
+
+**Three terrains.** A mat cell is Grass, Stone or Water. Grass takes
+Farmland and the growing nodes; Stone takes the mines, the Quarry, the
+Excavation and the veins; Water takes fishing spots, its shore the Dock.
+Everything else stands on any dry ground, as today. Rock and sand stop being
+rule words.
+
+**Looks belong to the biome.** Each biome names a look for its Grass, its
+Stone and its Water (and may mix two to four textures inside each, as looks
+do today), plus the transition ground where two terrains meet. Sand, snow,
+ash, basalt, mud and ice are looks.
+
+**Shares.** Each biome has a range for each terrain (section 4); a new place
+rolls within it. Every place has at least 10 % of each terrain, and each
+terrain's floor includes one region big enough for about six Tokens. Water
+never passes 50 %. Wild odd layouts may break all of this.
+
+**Arrangement.** Terrain comes in from the mat's edges in one or two big
+regions per terrain with wandering edges, plus a few small patches; many
+mats add one feature (a river or ridge band, a stone heart, a free-standing
+lake). Water keeps its named forms per biome, each with a size dial.
+
+**On the mat.** The Guild Hall stands on Grass or Stone, leaning to the
+middle, with no cleared ground round it. Natural nodes stand on their own
+terrain and their numbers lean with the place's shares (total hero work
+unchanged). Camps stand in their fitting ground. The Starter Camp stays
+hand-laid and gentle, with a real pond or stream and a real Stone patch.
+
+**Biomes.** Fifteen on the list (section 5), spread by wedge lean with the
+exotic ones further out. What makes a biome is its terrain mix and look; a
+new biome shares a parent's kind of place until it gets content of its own.
+
+**Calls made by the planning session (correct any):**
+
+- A place settled before the change keeps the ground it has; its rocky
+  ground and sand read as Stone. A new game is the test.
+- A camp's fitting ground is set per camp in the CMS (content agent), with
+  any dry ground as the fallback so no camp is ever dropped.
+- The world map's ground dials (water, grass, stone) already show a place's
+  shares before it is settled; they keep doing so.
+- The parents and rings in section 5 are first proposals for the content
+  agent, not rulings.
+
+## 4. The mix table (starting dials; the balancer tunes, R17)
+
+Range rolled per place, in percent of the mat. Picture:
+[`proposed_mix.png`](research/biomes_terrain/proposed_mix.png).
+
+| Biome | Grass | Stone | Water | Stone looks like | Water is |
+|---|---|---|---|---|---|
+| Forest (Woodland) | 65–80 | 10–18 | 10–15 | rock | ponds |
+| Meadow (Plains) | 60–75 | 10–15 | 12–25 | rock | lake, river |
+| Flower meadow | 55–70 | 10–12 | 20–30 | rock | streams |
+| Cherry grove | 55–70 | 10–15 | 18–28 | rock | ponds |
+| Lavender fields | 50–65 | 25–35 | 10–12 | dry rock | a spring |
+| Bog (Wetland) | 40–50 | 10–12 | 40–50 | rock | a mere and pools |
+| Lake country | 35–45 | 10–15 | 42–50 | rock | big lakes |
+| Yellowstone | 30–45 | 25–35 | 25–35 | ochre crust | hot springs |
+| Coast (Riverside) | 20–30 | 25–40 | 35–45 | sand | the sea |
+| Snowfield | 15–25 | 45–60 | 20–30 | snow and ice | dark lakes |
+| Mountain (Highland) | 12–20 | 55–70 | 12–20 | rock | a river, a tarn |
+| Ash waste | 15–25 | 60–72 | 10–12 | ash | grey pools |
+| Geyser basin | 10–15 | 55–70 | 18–28 | pale crust | geyser pools |
+| Volcano | 10–15 | 65–78 | 10–15 | basalt and lava | a crater lake |
+| Desert | 10–15 | 72–80 | 10–12 | sand | an oasis |
+
+The three ranges of a row cannot all be rolled freely (they must add to
+100): roll the biome's one or two standing-out terrains, give the rest what
+is left, and never go under the floor.
+
+## 5. The fifteen biomes (parents and rings are proposals)
+
+| Biome | State | World-map look | Parent kind of place | First ring |
+|---|---|---|---|---|
+| Meadow | live (Plains) | today's | its own | 1 |
+| Forest | live (Woodland) | today's | its own | 1 |
+| Mountain | live (Highland) | today's | its own | 1 |
+| Bog | live (Wetland) | today's | its own | 1 |
+| Coast | live (Riverside) | today's | its own | 1 |
+| Flower meadow | waiting, wave 1 | look A (R16) | Plains | 1 |
+| Cherry grove | waiting, wave 1 | look A (R16) | Woodland | 1 |
+| Lavender fields | new, wave 1 | flower meadow look C (R13) | Plains | 2 |
+| Yellowstone | waiting, wave 1 | look A (R16) | Wetland | 2 |
+| Geyser basin | new, wave 1 | Yellowstone look B (R13) | Highland | 3 |
+| Volcano | waiting, wave 1 | look A (R16) | Highland | 3 |
+| Ash waste | new, wave 1 | volcano look B (R13) | Highland | 3 |
+| Lake country | new, wave 2, no art | to draw | Riverside | 2 |
+| Snowfield | new, wave 2, no art | to draw | Highland | 3 |
+| Desert | new, wave 2, no art | to draw | Highland | 3 |
+
+Unused looks stay in `research/world_map_biomes/` as a palette: the
+all-pink blossom grove (cherry B), flower rows (flower B), petals (cherry C),
+rust pools (Yellowstone C), red rock with lava pools (volcano C).
+
+## 6. Order of work (R18) and who
+
+1. **Prototype rounds** (director; research, no game code): sample mats per
+   biome from a prototype generator, the owner picks over a few rounds (R30).
+2. **Terrain on today's five kinds of place** (director): three terrains and
+   looks per biome; the new ground generator with the biome ranges in the
+   CMS; the Hall, nodes and camps on the new ground; transition ground; the
+   Starter Camp re-laid. The balancer tunes the ranges; the content agent
+   sets each camp's ground.
+3. **Biomes, wave 1** (content agent for the kits, director for the list and
+   looks): the four waiting biomes, Lavender fields, Geyser basin, Ash waste;
+   exotic further out.
+4. **Biomes, wave 2** (waits on the owner's looks): Snowfield, Desert, Lake
+   country.
+
+## 7. Open
+
+- The exact ranges (balancer, after the prototype rounds show real mats).
+- Which camp stands on which ground; each new biome's parent and first ring
+  (content agent; section 5 is a proposal).
+- Art: playmat looks for sand-as-Stone, snow, ash, crust; transition ground;
+  the three wave-2 biomes' looks (owner directs; stand-ins are code-drawn).
+- Whether a ground ever gains a rule of its own (R6: later, one at a time).
+- The Farmland finding in section 1 (none placeable on Highland or
+  Riverside today) goes away with step 2; not fixed separately.
