@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useEscapeLayer } from '../../utils/escapeLayers.js';
 import { cn } from '../../utils/cn.js';
 import { TokenSprite, TOKEN_SURFACE } from '../base/TokenSprite.jsx';
+import { Section, Heading } from './cardParts.jsx';
 
 /**
  * The target selector: the one card part a station uses to pick a target in its reach (a Hideout
@@ -20,18 +21,17 @@ const WHITE = 'var(--color-ui-white)';
 
 const attr = (name, value = '') => ({ [name]: value });
 
-const Section = ({ children, className, ...rest }) => (
-    <section className={cn('px-2 py-1.5 flex flex-col gap-1 border-t-2 border-white/15 first:border-t-0', className)} {...rest}>
-        {children}
-    </section>
-);
+/** The choice's own picture: a Token's art on the inspect surface, an item's icon at the same size. */
+export const CHOICE_PICTURE_PX = 64;
 
-/** A target: its art, its name, and a line under it (the level it is measured at). */
-export const TargetName = ({ target }) => (
+/** A target: its art (left out where the face draws it large), its name, and a line under it (the level it is measured at). */
+export const TargetName = ({ target, art = true }) => (
     <span className="flex items-center gap-2 min-w-0">
-        <span className="w-8 h-8 shrink-0 flex items-center justify-center bg-black border border-white/10">
-            <TokenSprite typeId={target.typeId} surface={TOKEN_SURFACE.CATALOGUE} alt="" />
-        </span>
+        {art && (
+            <span className="w-8 h-8 shrink-0 flex items-center justify-center bg-black border border-white/10">
+                <TokenSprite typeId={target.typeId} surface={TOKEN_SURFACE.CATALOGUE} alt="" />
+            </span>
+        )}
         <span className="flex flex-col min-w-0 leading-tight">
             <span className="ui-text-body font-bold text-white truncate">{target.name}</span>
             {target.sub && <span className="ui-text-small text-gi-muted">{target.sub}</span>}
@@ -40,17 +40,25 @@ export const TargetName = ({ target }) => (
 );
 
 /**
- * The selector's card face: the heading, the pick (`chosen`, a {@link TargetName} target, with
- * `chosenAttr` its data attributes) or the gold `noneText`, the station's own lines (`children`),
- * then the Change button (`changeLabel`) that flips the card to the list.
+ * The one choice face every card's choice uses, a recipe's or a target's: the heading, the
+ * choice's own picture drawn large (what it makes, builds, calls, robs or studies; apart from the
+ * Loot below), the pick (`pick`) or the gold `noneText`, the station's own lines (`children`), then
+ * the Change button (`changeLabel`) that flips the card to the list.
  */
-export const TargetChoice = ({ mark, block, heading, chosen, chosenAttr, noneText, noneAttr, changeLabel, onChange, children }) => (
-    <Section data-card-block={block} data-target-choice={mark}>
-        <span className="ui-text-small font-bold gi-caps tracking-wider text-gi-muted">{heading}</span>
-        {chosen
-            ? <span data-target-chosen={chosen.id} {...chosenAttr}><TargetName target={chosen} /></span>
-            : <span data-target-none {...noneAttr} className="ui-text-body" style={{ color: GOLD }}>{noneText}</span>}
-        {children}
+export const ChoiceFace = ({ mark, block, heading, picture, pick, noneText, noneAttr, changeLabel, onChange, children, ...rest }) => (
+    <Section data-card-block={block} data-choice-face={mark} {...rest}>
+        <Heading>{heading}</Heading>
+        <div className="flex items-center gap-2 min-w-0">
+            {picture && (
+                <span data-choice-picture className="shrink-0 flex items-center justify-center bg-black/60 border border-white/10" style={{ width: CHOICE_PICTURE_PX + 8, height: CHOICE_PICTURE_PX + 8 }}>
+                    {picture}
+                </span>
+            )}
+            <span className="flex flex-col gap-1 min-w-0 flex-1">
+                {pick || <span data-target-none {...noneAttr} className="ui-text-body" style={{ color: GOLD }}>{noneText}</span>}
+                {children}
+            </span>
+        </div>
         {changeLabel && (
             <button
                 type="button"
@@ -63,6 +71,27 @@ export const TargetChoice = ({ mark, block, heading, chosen, chosenAttr, noneTex
             </button>
         )}
     </Section>
+);
+
+/**
+ * The target selector's card face: {@link ChoiceFace} with the target (`chosen`, a {@link TargetName}
+ * target, with `chosenAttr` its data attributes) as its pick and its art as the picture.
+ */
+export const TargetChoice = ({ mark, block, heading, chosen, chosenAttr, noneText, noneAttr, changeLabel, onChange, children }) => (
+    <ChoiceFace
+        mark={mark}
+        block={block}
+        heading={heading}
+        data-target-choice={mark}
+        picture={chosen ? <TokenSprite typeId={chosen.typeId} surface={TOKEN_SURFACE.INSPECT} size={CHOICE_PICTURE_PX} alt="" /> : null}
+        pick={chosen ? <span data-target-chosen={chosen.id} {...chosenAttr}><TargetName target={chosen} art={false} /></span> : null}
+        noneText={noneText}
+        noneAttr={noneAttr}
+        changeLabel={changeLabel}
+        onChange={onChange}
+    >
+        {children}
+    </ChoiceFace>
 );
 
 /**

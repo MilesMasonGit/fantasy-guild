@@ -17,6 +17,17 @@ const GATE_TIMEOUT_MS = 4000;
 // Every loaded Image is held for the life of the page, so all of the art stays in memory.
 const retained = [];
 
+/** Every picture the art folder held at boot (`assets/...`), from the scanned asset list. */
+let known = new Set();
+
+/**
+ * Whether the art folder holds `path` (`assets/...`): a picture the owner drops in is found by
+ * name with no code change. False before the list has loaded, and in tests.
+ */
+export function hasAsset(path) {
+    return known.has(String(path || '').replace(/^\/+/, ''));
+}
+
 function loadImage(src) {
     return new Promise((resolve) => {
         const img = new Image();
@@ -45,6 +56,7 @@ async function fetchManifest() {
 export async function preloadGameArt() {
     const start = performance.now();
     const manifest = await fetchManifest();
+    known = new Set(manifest);
 
     if (manifest.length === 0) {
         logger.warn('assets', 'Asset manifest missing or empty — skipping preload gate.');

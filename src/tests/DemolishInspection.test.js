@@ -9,7 +9,8 @@ import * as Demolition from '../systems/board/Demolition.js';
 import * as Flags from '../systems/board/Flags.js';
 import { EventBus } from '../systems/core/EventBus.js';
 import { BOARD_EVENTS } from '../systems/board/boardEvents.js';
-import { LeaveMatControl } from '../ui/components/drawer/LeaveMatControl.jsx';
+import { LeaveMatControl, DemolishButton } from '../ui/components/drawer/LeaveMatControl.jsx';
+import { TokenCard } from '../ui/components/board/TokenCard.jsx';
 import { CalloutLayer } from '../ui/components/board/CalloutLayer.jsx';
 import { calloutText } from '../ui/components/board/callouts.js';
 import { timerLines, liveTimerSources } from '../ui/components/board/tokenTimers.js';
@@ -33,7 +34,7 @@ const h = React.createElement;
 const mount = (...els) => render(
     h(DndContext, null, ...els)
 );
-const inspect = (instance) => mount(h(LeaveMatControl, { instanceId: instance.id }));
+const inspect = (instance) => mount(h(DemolishButton, { instanceId: instance.id }));
 const control = (c) => c.querySelector('[data-demolish]');
 
 beforeAll(() => Flags.init());
@@ -102,26 +103,47 @@ describe('the demolished callout', () => {
     });
 });
 
-describe('Demolish on the card', () => {
-    it('the button marks the Token and turns into Cancel demolition, which unmarks it', async () => {
+describe('Demolish on the card: an icon in the name band', () => {
+    it('⭐ the icon marks the Token and turns into Cancel demolition, which unmarks it; no confirm, as before', async () => {
         const t = placeAt('fixture_producer', 400, 300);
         const { container } = inspect(t);
         expect(container.querySelector('[data-demolish-refusal]')).toBeNull();
-        expect(control(container).textContent).toBe('Demolish');
+        expect(control(container).getAttribute('data-demolish')).toBe('mark');
+        expect(control(container).getAttribute('aria-label')).toBe('Demolish');
         await act(async () => { fireEvent.click(control(container)); });
         expect(Demolition.isMarked(t)).toBe(true);
-        expect(control(container).textContent).toBe('Cancel demolition');
+        expect(control(container).getAttribute('data-demolish')).toBe('cancel');
+        expect(control(container).getAttribute('aria-label')).toBe('Cancel demolition');
         await act(async () => { fireEvent.click(control(container)); });
         expect(Demolition.isMarked(t)).toBe(false);
-        expect(control(container).textContent).toBe('Demolish');
+        expect(control(container).getAttribute('data-demolish')).toBe('mark');
     });
 
-    it('a Token the engine refuses shows the reason and no button', () => {
+    it('⭐ a Token the engine refuses shows the icon greyed with its reason, and a click marks nothing', async () => {
         const hall = placeAt('token_guild_hall', 400, 300);
         const { container } = inspect(hall);
         expect(control(container)).toBeNull();
-        const reason = container.querySelector('[data-demolish-refusal]');
-        expect(reason.textContent).toBe(Demolition.canMark(hall.id).reason);
-        expect(reason.textContent).toBe('The Guild Hall cannot be demolished.');
+        const greyed = container.querySelector('[data-demolish-refusal]');
+        expect(greyed.getAttribute('aria-label')).toBe(Demolition.canMark(hall.id).reason);
+        expect(greyed.getAttribute('aria-label')).toBe('The Guild Hall cannot be demolished.');
+        expect(greyed.getAttribute('aria-disabled')).toBe('true');
+        expect(greyed.querySelector('img').style.opacity).toBe('0.35');
+        await act(async () => { fireEvent.click(greyed); });
+        expect(Demolition.isMarked(hall)).toBe(false);
+    });
+
+    it('⭐ the card carries it in its name band and has no Demolish row at its foot', () => {
+        const t = placeAt('fixture_producer', 400, 300);
+        const { container } = mount(h(TokenCard, { typeId: t.typeId, instanceId: t.id, onClose: () => {} }));
+        const band = container.querySelector('[data-card-block="name"]');
+        expect(band.querySelector('[data-demolish="mark"]')).not.toBeNull();
+        expect(container.querySelectorAll('[data-demolish]')).toHaveLength(1);
+        expect(container.querySelector('[data-card-panel]').textContent).not.toContain('Demolish');
+    });
+
+    it('the foot shows nothing unless the dev layout tool is on', () => {
+        const t = placeAt('fixture_producer', 400, 300);
+        const { container } = mount(h(LeaveMatControl, { instanceId: t.id }));
+        expect(container.querySelector('button')).toBeNull();
     });
 });

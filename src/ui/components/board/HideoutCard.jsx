@@ -1,8 +1,8 @@
-import { cn } from '../../utils/cn.js';
 import { Tooltip } from '../base/Tooltip.jsx';
 import { EntityRibbon } from '../base/EntityRibbon.jsx';
 import { ItemIcon } from '../base/ItemIcon.jsx';
 import { TargetChoice, TargetList } from './TargetSelector.jsx';
+import { Section, Heading } from './cardParts.jsx';
 import { getItem } from '../../../config/registries/itemRegistry.js';
 import { chanceText } from '../../../utils/Formatters.js';
 import { lookUpRibbon } from '../encyclopedia/encyclopediaLink.js';
@@ -17,16 +17,6 @@ import { lastTheftText } from './hideoutCard.js';
 
 const GOLD = 'var(--color-ui-gold)';
 const itemName = (id) => getItem(id)?.name || id;
-
-const Section = ({ children, className, ...rest }) => (
-    <section className={cn('px-2 py-1.5 flex flex-col gap-1 border-t-2 border-white/15 first:border-t-0', className)} {...rest}>
-        {children}
-    </section>
-);
-
-const Heading = ({ children }) => (
-    <span className="ui-text-small font-bold gi-caps tracking-wider text-gi-muted">{children}</span>
-);
 
 /** A camp as the target selector shows it: its name and the Crime level a thief is measured against. */
 const campTarget = (camp) => ({ ...camp, sub: camp.crimeLevel != null ? `Crime ${camp.crimeLevel}` : null });
@@ -79,12 +69,12 @@ export const TheftSection = ({ block, onChangeCamp }) => (
     </TargetChoice>
 );
 
-/** What a theft at the chosen camp takes, each line at its chance, then its rare finds. */
-export const StealsSection = ({ block, rare }) => {
-    if (!block.steals.length && !rare) return null;
+/** What a theft at the chosen camp takes, each line at its chance: a Hideout's Loot (its Rare Loot is the card's own section). */
+export const StealsSection = ({ block }) => {
+    if (!block.steals.length) return null;
     return (
         <Section data-card-block="steals">
-            <Heading>Steals</Heading>
+            <Heading>Loot</Heading>
             {block.steals.map(s => (
                 <EntityRibbon
                     key={s.itemId}
@@ -99,7 +89,6 @@ export const StealsSection = ({ block, rare }) => {
                     onInspect={lookUpRibbon}
                 />
             ))}
-            {rare}
         </Section>
     );
 };

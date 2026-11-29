@@ -1,6 +1,6 @@
-import { cn } from '../../utils/cn.js';
 import { Tooltip } from '../base/Tooltip.jsx';
 import { TargetChoice, TargetList } from './TargetSelector.jsx';
+import { Section, Heading } from './cardParts.jsx';
 import { t } from '../../../i18n/index.js';
 import { MasteryDial } from './MasteryDial.jsx';
 
@@ -12,16 +12,6 @@ import { MasteryDial } from './MasteryDial.jsx';
  */
 
 const GOLD = 'var(--color-ui-gold)';
-
-const Section = ({ children, className, ...rest }) => (
-    <section className={cn('px-2 py-1.5 flex flex-col gap-1 border-t-2 border-white/15 first:border-t-0', className)} {...rest}>
-        {children}
-    </section>
-);
-
-const Heading = ({ children }) => (
-    <span className="ui-text-small font-bold gi-caps tracking-wider text-gi-muted">{children}</span>
-);
 
 /** A kind as the target selector shows it: its name and the level a study of it asks in Science. */
 const kindTarget = (node, skillName) => ({ ...node, sub: node.level != null ? `${skillName} ${node.level}` : null });

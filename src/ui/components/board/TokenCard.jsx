@@ -10,10 +10,13 @@ import { EffectName } from '../base/EffectName.jsx';
 import { explainLinesOf } from '../base/effectExplain.js';
 import { PixelGlyph } from '../base/PixelGlyph.jsx';
 import { LandmarkBlock } from '../drawer/LandmarkBlock.jsx';
-import { LeaveMatControl } from '../drawer/LeaveMatControl.jsx';
+import { LeaveMatControl, DemolishButton } from '../drawer/LeaveMatControl.jsx';
 import { useTokenDetail } from './useTokenDetail.js';
 import { subscribeToken } from './tokenEvents.js';
-import { CARD_BLOCK, tokenCardModel, drivenBy, endsCellOf } from './tokenCard.js';
+import { CARD_BLOCK, tokenCardModel, drivenBy, endsCellOf, activityOf } from './tokenCard.js';
+import { CARD_SECTION, inLayoutOrder, layoutOf } from './cardLayouts.js';
+import { Section, Heading } from './cardParts.jsx';
+import { RecipeChoice } from './RecipeSelector.jsx';
 import { lengthText, chanceText } from '../../../utils/Formatters.js';
 import { ArrowScrollList, PixelTriangle } from '../base/ArrowScrollList.jsx';
 import { withArticle } from '../../../systems/effects/toolNames.js';
@@ -22,8 +25,6 @@ import * as BoardState from '../../../systems/board/BoardState.js';
 import * as StationRecipe from '../../../systems/board/StationRecipe.js';
 import * as Summons from '../../../systems/board/Summons.js';
 import { GameState } from '../../../state/GameState.js';
-import { useGameState } from '../../hooks/useGameState.js';
-import { ENGINE_EVENTS } from '../../../systems/core/engineEvents.js';
 import { RecipeList } from './RecipeList.jsx';
 import { takeRecipeListRequest, onRecipeListRequest } from './recipeFlip.js';
 import { CloseX } from '../base/CloseX.jsx';
@@ -41,7 +42,6 @@ import { levelNeed, skillLevel } from '../../../systems/core/levelNeed.js';
 import * as SpawnerSystem from '../../../systems/board/SpawnerSystem.js';
 import * as Growth from '../../../systems/board/Growth.js';
 import { problemOf, problemText, PROBLEM_COLOUR, PROBLEM_SPRITE } from './problemMark.js';
-import { EnemyCardRows } from '../combat/EnemyCard.jsx';
 import { TheftSection, StealsSection, CampList } from './HideoutCard.jsx';
 import * as Hideouts from '../../../systems/board/Hideouts.js';
 import { StudySection, MasterySection, NodeList } from './LaboratoryCard.jsx';
@@ -71,17 +71,6 @@ const TONE_COLOUR = {
 };
 
 const skillName = (id) => getSkill(id)?.name || (id ? id.charAt(0).toUpperCase() + id.slice(1) : '');
-
-/** One section of the card's panel; a rule parts it from the one above. */
-const Section = ({ children, className, ...rest }) => (
-    <section className={cn('px-2 py-1.5 flex flex-col gap-1 border-t-2 border-white/15 first:border-t-0', className)} {...rest}>
-        {children}
-    </section>
-);
-
-const Heading = ({ children }) => (
-    <span className="ui-text-small font-bold gi-caps tracking-wider text-gi-muted">{children}</span>
-);
 
 /** An icon and a number with a hover sentence. */
 const Stat = ({ icon, text, tip, tone, ...rest }) => (
@@ -132,10 +121,19 @@ const LookUpButton = ({ onClick }) => (
     </button>
 );
 
-/** The header: the Token's name on its band; on a card opened from the mat, Limes, the book and the X at its right. */
-const NameBlock = ({ name, onClose, onLookUp, className }) => (
-    <header data-card-block="name" className={cn('flex items-center gap-1 pl-2 pr-1 py-1 bg-black/80 border-b-2 border-white/30', className)}>
+/**
+ * The header: the Token's name on its band; on a card opened from the mat, Demolish, Limes, the
+ * book and the X at its right. Over a scene the band is a see-through dark strip, so the scene
+ * runs behind it (owner 2026-11-29); the name keeps the words' hard black outline.
+ */
+const NameBlock = ({ name, onClose, onLookUp, instanceId, overArt, className }) => (
+    <header
+        data-card-block="name"
+        data-card-band={overArt ? 'scene' : 'plain'}
+        className={cn('flex items-center gap-1 pl-2 pr-1 py-1 border-b-2 border-white/30', overArt ? 'bg-black/45' : 'bg-black/80', className)}
+    >
         <h3 className="flex-1 min-w-0 ui-text-title font-bold text-white leading-tight select-text">{name}</h3>
+        {onClose && instanceId != null && <DemolishButton instanceId={instanceId} />}
         {onClose && <LimesBlurb spot="tokenCard" />}
         {onLookUp && <LookUpButton onClick={onLookUp} />}
         {onClose && (
@@ -173,29 +171,21 @@ const cycleTip = (cycleMs, baseMs) => {
     return `One round of work takes this long: ${base} ${cycleMs < baseMs ? 'before speed-ups' : 'before slow-downs'}`;
 };
 
-const CycleCells = ({ cycleMs, baseMs, uses, endChance, keeps }) => (
+const CycleCells = ({ cycleMs, baseMs, endChance, keeps }) => (
     <>
         {cycleMs > 0 && (
             <StatCell caption="Time">
                 <Stat icon={<PixelGlyph name="clock" />} text={lengthText(cycleMs)} tip={cycleTip(cycleMs, baseMs)} data-card-cycle />
             </StatCell>
         )}
-        {endChance != null ? (
+        {/* No Charges cell (owner 2026-11-29): a count of charges reads among the Events. */}
+        {endChance != null && (
             <StatCell caption="Ends">
                 {/* No icon and the odds on one line: the cell is as narrow as a count's. */}
                 <Stat
                     text={<span className="whitespace-nowrap">{endsCellOf({ endChance, keeps }).text}</span>}
                     tip={endsCellOf({ endChance, keeps }).tip}
                     data-card-ends
-                />
-            </StatCell>
-        ) : (
-            <StatCell caption="Charges">
-                <Stat
-                    icon={<PixelGlyph name="charges" />}
-                    text={uses == null ? '∞' : uses.toLocaleString('en-US')}
-                    tip={uses == null ? 'Charges: unlimited' : `Charges: ${uses.toLocaleString('en-US')} left. Each round of work uses one`}
-                    data-card-charges
                 />
             </StatCell>
         )}
@@ -252,6 +242,7 @@ const itemBadges = (lines, itemId) => {
  */
 const StatsSection = ({ blocks, effects }) => {
     const hp = blocks.find(b => b.id === CARD_BLOCK.HP);
+    const combat = blocks.find(b => b.id === CARD_BLOCK.COMBAT);
     const cells = blocks.filter(b => b.id !== CARD_BLOCK.HP && !(b.id === CARD_BLOCK.WORK && b.level == null && !(b.xp > 0)));
     return (
         <Section data-card-block="stats">
@@ -265,44 +256,10 @@ const StatsSection = ({ blocks, effects }) => {
                     })}
                 </div>
             )}
+            {combat?.kinds?.length > 0 && (
+                <span data-card-kinds className="ui-text-small text-gi-muted">{t('fight.card.kinds')}: <span className="text-gi-text">{combat.kinds.join(', ')}</span></span>
+            )}
             <EffectBadgeGrid breakdown={effects} heroDef={effects?.heroId ? (GameState.state?.heroes || []).find(h => h?.id === effects.heroId) : null} />
-        </Section>
-    );
-};
-
-/** The recipe picked and the button that changes it. Nothing for a Token with no choice. */
-const RecipeChoice = ({ block, instanceId, onChangeRecipe }) => {
-    if (!block.recipeName && !block.change) return null;
-    return (
-        <Section data-card-block="recipe">
-            {block.recipeName && (block.recipeId ? (
-                <button
-                    type="button"
-                    data-card-recipe-link={block.recipeId}
-                    title={t('encyclopedia.lookUp')}
-                    onClick={(e) => { e.stopPropagation(); lookUpRecipe(block.recipeId); }}
-                    className="self-start ui-text-body font-bold text-white hover:underline cursor-pointer text-left"
-                >
-                    {block.recipeName}
-                </button>
-            ) : <span className="ui-text-body font-bold text-white">{block.recipeName}</span>)}
-            {block.change && !block.change.chosen && (
-                <span className="ui-text-body" style={{ color: 'var(--color-ui-gold)' }}>
-                    {block.change.empty}
-                </span>
-            )}
-            {instanceId != null && <CircleSummonLine instanceId={instanceId} />}
-            {block.change && instanceId != null && (
-                <button
-                    type="button"
-                    data-card-change-recipe
-                    onClick={(e) => { e.stopPropagation(); onChangeRecipe?.(); }}
-                    className="ui-frame-chamfer self-start px-3 py-1 ui-text-body font-bold cursor-pointer"
-                    style={{ color: 'var(--color-ui-gold)' }}
-                >
-                    {block.change.label}
-                </button>
-            )}
         </Section>
     );
 };
@@ -375,25 +332,6 @@ const SecondRecipeSection = ({ block, instanceId, onChange }) => (
         </button>
     </Section>
 );
-
-/** A Summoning Circle's Summoned worker and its charges left, while one it called stands. */
-const CircleSummonLine = ({ instanceId }) => {
-    const summon = useGameState(
-        () => {
-            const record = Summons.summonOfCircle(instanceId);
-            return record ? { name: record.name, charges: Summons.chargesOf(record.id) } : null;
-        },
-        [BOARD_EVENTS.SUMMON_CHANGED, ENGINE_EVENTS.HEROES_UPDATED, ENGINE_EVENTS.GAME_RESET],
-        null,
-        { deps: [instanceId] }
-    );
-    if (!summon) return null;
-    return (
-        <span data-card-summon className="ui-text-body text-gi-gold">
-            {t('summon.ofCircle', { name: summon.name, charges: t('summon.charges', { count: summon.charges }) })}
-        </span>
-    );
-};
 
 /** What the work takes: the tools a hero or the spot must have, and the items it uses up. `second`: a Many Hands station's second recipe's. */
 const RequiresSection = ({ block, effects, second = false }) => {
@@ -473,40 +411,34 @@ const RareLootSection = ({ rare, effects }) => (
     </Section>
 );
 
-const MakesSection = ({ makes, bonus = [], rare = null, effects, second = false }) => {
-    if (!makes.length && !bonus.length && !rare) return null;
-    return (
-        <>
-            {makes.length > 0 && <LootSection rows={makes} effects={effects} blockId={second ? 'second-makes' : 'makes'} />}
-            {rare && <RareLootSection rare={rare} effects={effects} />}
-            {bonusSources(bonus).map(group => (
-                <Section key={group.key} data-card-block="bonus" data-card-bonus-source={group.source}>
-                    <div className="flex items-baseline justify-between gap-2">
-                        <Heading>{group.source}</Heading>
-                        <span data-card-bonus-hero-name className="ui-text-small text-gi-muted truncate">{group.heroName}</span>
-                    </div>
-                    <div className="flex flex-col gap-1">
-                        {group.rows.map((b, i) => (
-                            <EntityRibbon
-                                key={`${b.itemId}:${i}`}
-                                kind="item"
-                                id={b.itemId}
-                                minQty={b.min}
-                                maxQty={b.max}
-                                chance={b.chance != null ? chanceText(b.chance) : undefined}
-                                data-card-bonus={b.itemId}
-                                data-card-bonus-hero={b.heroId}
-                                size="sm"
-                                wrap
-                                onInspect={lookUpRibbon}
-                            />
-                        ))}
-                    </div>
-                </Section>
-            ))}
-        </>
-    );
-};
+/** A section per bonus drop source (a potion, a gear piece) the working hero brings. */
+function bonusSections(bonus = []) {
+    return bonusSources(bonus).map(group => (
+        <Section key={group.key} data-card-block="bonus" data-card-bonus-source={group.source}>
+            <div className="flex items-baseline justify-between gap-2">
+                <Heading>{group.source}</Heading>
+                <span data-card-bonus-hero-name className="ui-text-small text-gi-muted truncate">{group.heroName}</span>
+            </div>
+            <div className="flex flex-col gap-1">
+                {group.rows.map((b, i) => (
+                    <EntityRibbon
+                        key={`${b.itemId}:${i}`}
+                        kind="item"
+                        id={b.itemId}
+                        minQty={b.min}
+                        maxQty={b.max}
+                        chance={b.chance != null ? chanceText(b.chance) : undefined}
+                        data-card-bonus={b.itemId}
+                        data-card-bonus-hero={b.heroId}
+                        size="sm"
+                        wrap
+                        onInspect={lookUpRibbon}
+                    />
+                ))}
+            </div>
+        </Section>
+    ));
+}
 
 /** The bonus rows grouped by what brings them (a potion, a gear piece), in the order first met. */
 function bonusSources(bonus) {
@@ -710,21 +642,6 @@ const RareLoot = ({ rare, lucky }) => {
 };
 
 const luckyOf = (effects) => effects?.effects.find(b => b.key === EFFECT_KEY.LUCKY) || null;
-
-/** An enemy's Loot and Rare Loot, as a Token's. */
-const DropsSection = ({ drops = [], rare, effects }) => (
-    <>
-        {drops.length > 0 && <LootSection rows={drops} effects={effects} blockId="drops" />}
-        {rare && <RareLootSection rare={rare} effects={effects} />}
-    </>
-);
-
-/** An enemy in a fight: what it hits with, its moves, what it resists, how often it attacks, its kinds. */
-const FightSection = ({ block }) => (
-    <Section data-card-block="fight">
-        <EnemyCardRows card={block} stats={false} />
-    </Section>
-);
 
 /** What the card's layout has no section of its own for: a landmark's challenge, a buff, the stations a tool drives. */
 export const MoreBlock = ({ typeId }) => {
@@ -967,39 +884,49 @@ export const TokenCard = ({ typeId, instanceId = null, onClose = null, onViewCha
 
     const { effects } = model;
     const stats = model.blocks.filter(b => STAT_BLOCKS.has(b.id));
-    const sections = model.blocks.flatMap(block => {
+    // Each section with its layout key: the layout puts them in order (`cardLayouts.js`).
+    const K = CARD_SECTION;
+    const at = (key, node) => (node ? { key, node } : null);
+    const rareAt = (rare, key = 'rare') => (rare ? at(K.RARE, <RareLootSection key={key} rare={rare} effects={effects} />) : null);
+    const lootAt = (rows, blockId) => (rows.length ? at(K.LOOT, <LootSection key={blockId} rows={rows} effects={effects} blockId={blockId} />) : null);
+    const keyed = model.blocks.flatMap(block => {
         switch (block.id) {
             case CARD_BLOCK.RECIPE: return [
-                <RecipeChoice key="recipe" block={block} instanceId={instanceId} onChangeRecipe={() => setView('recipes')} />,
-                <RequiresSection key="requires" block={block} effects={effects} />,
-                <MakesSection key="makes" makes={block.makes} bonus={block.bonus} rare={block.rare} effects={effects} />,
-                block.fish ? <FishSection key="fish" fish={block.fish} /> : null,
-                block.catches ? <CatchSection key="catch" catches={block.catches} effects={effects} /> : null
+                at(K.CHOICE, <RecipeChoice key="recipe" block={block} instanceId={instanceId} onChangeRecipe={() => setView('recipes')} />),
+                at(K.REQUIRES, <RequiresSection key="requires" block={block} effects={effects} />),
+                lootAt(block.makes, 'makes'),
+                rareAt(block.rare),
+                ...bonusSections(block.bonus).map(node => at(K.BONUS, node)),
+                block.fish ? at(K.FISH, <FishSection key="fish" fish={block.fish} />) : null,
+                block.catches ? at(K.CATCH, <CatchSection key="catch" catches={block.catches} effects={effects} />) : null
             ];
             case CARD_BLOCK.SECOND: return [
-                <SecondRecipeSection key="second" block={block} instanceId={instanceId} onChange={() => setView('second')} />,
-                <RequiresSection key="second-requires" block={block} second />,
-                <MakesSection key="second-makes" makes={block.makes} second />
+                at(K.SECOND, <SecondRecipeSection key="second" block={block} instanceId={instanceId} onChange={() => setView('second')} />),
+                at(K.SECOND, <RequiresSection key="second-requires" block={block} second />),
+                block.makes.length ? at(K.SECOND, <LootSection key="second-makes" rows={block.makes} effects={effects} blockId="second-makes" />) : null
             ];
             case CARD_BLOCK.THEFT: return [
-                <TheftSection key="theft" block={block} onChangeCamp={() => setView('recipes')} />,
-                <StealsSection key="steals" block={block} rare={block.rare ? <RareLoot rare={block.rare} lucky={luckyOf(effects)} /> : null} />
+                at(K.CHOICE, <TheftSection key="theft" block={block} onChangeCamp={() => setView('recipes')} />),
+                at(K.LOOT, <StealsSection key="steals" block={block} />),
+                rareAt(block.rare, 'theft-rare')
             ];
             case CARD_BLOCK.STUDY: return [
-                <StudySection key="study" block={block} onChangeNode={() => setView('recipes')} />,
-                <MasterySection key="study-mastery" mastery={block.mastery} />
+                at(K.CHOICE, <StudySection key="study" block={block} onChangeNode={() => setView('recipes')} />),
+                at(K.MASTERY, <MasterySection key="study-mastery" mastery={block.mastery} />)
             ];
-            case CARD_BLOCK.MASTERY: return [<MasterySection key={`mastery-${block.kind}`} mastery={block} />];
-            case CARD_BLOCK.LIFECYCLE: return [<EventsSection key="lifecycle" lines={block.lines} />];
-            case CARD_BLOCK.SUPPORT: return [<SupportSection key="support" boosts={block.boosts} />];
-            case CARD_BLOCK.FIGHT: return [<FightSection key="fight" block={block} />];
-            case CARD_BLOCK.DROPS: return [<DropsSection key="drops" drops={block.drops} rare={block.rare} effects={effects} />];
-            case CARD_BLOCK.MORE: return [<MoreBlock key="more" typeId={typeId} />];
+            case CARD_BLOCK.MASTERY: return [at(K.MASTERY, <MasterySection key={`mastery-${block.kind}`} mastery={block} />)];
+            case CARD_BLOCK.LIFECYCLE: return [at(K.LIFECYCLE, <EventsSection key="lifecycle" lines={block.lines} />)];
+            case CARD_BLOCK.SUPPORT: return [at(K.SUPPORT, <SupportSection key="support" boosts={block.boosts} />)];
+            case CARD_BLOCK.DROPS: return [lootAt(block.drops, 'drops'), rareAt(block.rare)];
+            case CARD_BLOCK.MORE: return [at(K.MORE, <MoreBlock key="more" typeId={typeId} />)];
             default: return [];
         }
-    });
+    }).filter(Boolean);
+    if (stats.length > 0) keyed.unshift(at(K.STATS, <StatsSection key="stats" blocks={stats} effects={effects} />));
+    if (instanceId != null) keyed.push(at(K.PROBLEM, <ProblemLine key="problem" instanceId={instanceId} />));
+    const sections = inLayoutOrder(keyed, layoutOf(def, activityOf(def))).map(s => s.node);
 
-    const header = <NameBlock name={model.name} onClose={onClose} onLookUp={onClose ? () => lookUpToken(typeId) : null} />;
+    const header = <NameBlock name={model.name} onClose={onClose} onLookUp={onClose ? () => lookUpToken(typeId) : null} instanceId={instanceId} overArt={!!art} />;
     const panel = secondListing ? (
         <div className="p-1.5">
             {/* The first recipe is not offered: the two are always different. */}
@@ -1050,8 +977,6 @@ export const TokenCard = ({ typeId, instanceId = null, onClose = null, onViewCha
         </div>
     ) : (
         <>
-            {instanceId != null && <ProblemLine instanceId={instanceId} />}
-            {stats.length > 0 && <StatsSection blocks={stats} effects={effects} />}
             {sections}
             {instanceId != null && <LeaveMatControl instanceId={instanceId} />}
         </>
