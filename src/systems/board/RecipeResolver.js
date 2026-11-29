@@ -115,7 +115,7 @@ export function resolveRecipe(instanceId, instance, lane = StationRecipe.LANE.FI
         const theft = Hideouts.theftOf(instance);
         return theft.ok ? { status: RECIPE.OK, recipe: null } : { status: RECIPE.NONE, recipe: null, reason: theft.reason };
     }
-    // A Laboratory runs no recipe: it studies the node its player chose, while it can (`Laboratories.js`).
+    // A Laboratory runs no recipe: it studies a Token of the kind its player chose, while one stands in reach (`Laboratories.js`).
     if (Laboratories.isLaboratory(def)) {
         const study = Laboratories.studyOf(instance);
         return study.ok ? { status: RECIPE.OK, recipe: null } : { status: RECIPE.NONE, recipe: null, reason: study.reason };
@@ -189,17 +189,17 @@ export function effectiveIO(instanceId, instance, lane = StationRecipe.LANE.FIRS
         };
     }
 
-    // A Laboratory's cycle is a study: no outputs, and what a gathering cycle at its node would take
-    // (a ripe Field's seed still owed). `study` tells the runner which node to wear and which kind learns.
+    // A Laboratory's cycle is a study: nothing taken, nothing made, the studied kind's own XP for its
+    // hero. `study` tells the runner which kind learns (and which Token, for its word).
     if (Laboratories.isLaboratory(def)) {
         const { node, kind } = Laboratories.studyOf(instance);
         return {
             status,
             recipe: null,
-            inputs: Laboratories.studyInputsOf(node),
+            inputs: [],
             outputs: [],
             cycleTimeMs: def?.config?.cycleTimeMs,
-            xp: def?.config?.xp,
+            xp: Laboratories.studyXpOf(kind, def?.config?.xp),
             study: { nodeId: node.id, kind }
         };
     }

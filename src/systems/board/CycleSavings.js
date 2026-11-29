@@ -64,8 +64,7 @@ export function rollRefresh(instanceId, skill) {
  * {@link sureOrRolled}: sure at 100, one draw below, none with no rule.
  * ⚠️ Read only where a cycle spends: `BoardRunner.completeCycle` skips the cycle's spend on it, and
  * with the spend the chance to end of a source that ends by chance (`endRoll.endsNow`) and a ripe
- * Field's harvest; a Laboratory's study, which wears its node as that node's own cycle would, asks
- * it at the node (`Studies.wear`). No other place needs to ask. A rule's own charge cost
+ * Field's harvest. No other place needs to ask. A rule's own charge cost
  * (`TriggerSystem`) is no cycle's spend and is not kept.
  */
 export function neverRunsOut(instanceId, skill) {

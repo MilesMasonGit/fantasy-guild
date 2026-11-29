@@ -226,14 +226,32 @@ export function validateSelection(instance, def = null, lane = LANE.FIRST) {
  *
  * `lane` names the recipe whose level counts: the second lane's asks its own recipe's level.
  */
+const labConfigs = new WeakMap();
+
+/** A Laboratory's config with its chosen kind's level and XP, kept per config and kind. */
+function laboratoryConfigOf(def, instance) {
+    const kind = Laboratories.pickedKindOf(instance);
+    if (!kind) return def.config;
+    const level = Laboratories.studyLevelOf(instance);
+    const xp = Laboratories.studyXpOf(kind, def.config.xp);
+    let byKind = labConfigs.get(def.config);
+    if (!byKind) labConfigs.set(def.config, byKind = new Map());
+    let config = byKind.get(kind);
+    if (!config || config.skillRequired !== Math.max(level, def.config.skillRequired || 0) || config.xp !== xp) {
+        config = { ...def.config, skillRequired: Math.max(level, def.config.skillRequired || 0), xp };
+        byKind.set(kind, config);
+    }
+    return config;
+}
+
 export function workConfigOf(def, instance = null, lane = LANE.FIRST) {
     if (Demolition.isMarked(instance)) return Demolition.DEMOLITION_CONFIG;
     if (!def?.foundation) {
         if (!def?.config) return null;
-        // A Laboratory asks its chosen node's gathering level in Science, as a station its recipe's.
-        const level = instance && Laboratories.isLaboratory(def)
-            ? Laboratories.studyLevelOf(instance)
-            : recipeLevel(instance ? selectedRecipe(instance, def, lane) : null);
+        // A Laboratory asks its chosen kind's level in Science, as a station its recipe's, and teaches
+        // that kind's XP.
+        if (instance && Laboratories.isLaboratory(def)) return laboratoryConfigOf(def, instance);
+        const level = recipeLevel(instance ? selectedRecipe(instance, def, lane) : null);
         if (level <= (def.config.skillRequired || 0)) return def.config;
         return { ...def.config, skillRequired: level };
     }

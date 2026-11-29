@@ -40,9 +40,9 @@ export function blockedText(alert, { token, missing = null, skill = null, tool =
         case ALERT.GUARDED:
             return `A guard stands on the camp ${token} robs.`;
         case ALERT.CHOOSE_NODE:
-            return `Choose a node for ${token} to study.`;
+            return `Choose a kind for ${token} to study.`;
         case ALERT.NODE_MASTERED:
-            return `We have learned all ${token}'s node can teach. Choose another.`;
+            return `We have learned all ${token}'s kind can teach. Choose another.`;
         case ALERT.BUILD_SITE:
             return `What ${token} is set to build can’t stand there.`;
         case ALERT.NO_ROOM:

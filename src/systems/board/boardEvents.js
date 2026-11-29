@@ -371,9 +371,9 @@ export const BOARD_EVENTS = {
     SUMMON_CHANGED: 'board:summon_changed',
 
     /**
-     * A Laboratory's hero finished a study of its node (`Laboratories.js`): `{ instanceId, typeId,
-     * nodeId, kind, kindName, points, rank, heroId }`, `instanceId` the Laboratory, `points` and
-     * `rank` the kind's after it. Its card and the node's re-read on it.
+     * A Laboratory's hero finished a study (`Studies.js`): `{ instanceId, typeId, nodeId, kind,
+     * kindName, gained, xp, level, heroId }`, `instanceId` the Laboratory, `nodeId` the Token studied,
+     * `gained` the mastery XP the study gave, `xp` and `level` the kind's after it.
      */
     STUDIED: 'board:studied'
 };
@@ -451,18 +451,19 @@ export const ALERT = {
      */
     GUARDED: 'guarded',
     /**
-     * A Laboratory with no node chosen to study, or whose chosen node is no longer one it can (out
-     * of its reach, gone, above its level). The Laboratory twin of `CHOOSE_RECIPE`.
+     * A Laboratory with no kind chosen to study, or whose chosen kind is no longer one it can (above
+     * its level). The Laboratory twin of `CHOOSE_RECIPE`.
      */
     CHOOSE_NODE: 'choose_node',
     /**
-     * A Laboratory whose node's kind the guild has fully mastered: nothing is left to learn from it,
+     * A Laboratory whose kind the guild has fully mastered: nothing is left to learn from it,
      * so nobody studies it until the player picks another.
      */
     NODE_MASTERED: 'node_mastered',
     /**
-     * A Laboratory whose node is away: resting, a Stump growing back, a Field with nothing ripe. Like
-     * `RESTING`, never a badge: its hero lets go and waits until the node is back.
+     * A Laboratory with no Token of its kind in reach to study: none there, or each resting, a Stump
+     * growing back, a Field with nothing ripe, the camp's next enemy not yet out. Like `RESTING`,
+     * never a badge: its hero lets go and waits until one is back.
      */
     NODE_AWAY: 'node_away',
     /**

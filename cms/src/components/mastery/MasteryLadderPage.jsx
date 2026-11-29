@@ -4,7 +4,7 @@ import { useEntityStore } from '../../stores/useEntityStore';
 import { Section } from '../shared/EditorLayout';
 import {
   rulesLinesOf, scaleStatement, getPaletteEntry, getKeyword, MAX_SCALE,
-  MAX_MASTERY_LEVEL, DEFAULT_MASTERY_CURVE, MASTERY_XP_PER_STUDY, masteryCurveOf, xpForMasteryLevel, ladderMessages,
+  MAX_MASTERY_LEVEL, DEFAULT_MASTERY_CURVE, masteryCurveOf, xpForMasteryLevel, ladderMessages,
 } from '../../utils/constants';
 
 /**
@@ -108,10 +108,18 @@ export default function MasteryLadderPage({ setCurrentView }) {
                   />
                   % more
                 </label>
+                <label className="flex items-center gap-1" title="The mastery XP each study at a Laboratory gives the kind it studies.">
+                  mastery XP a study
+                  <input
+                    type="number" min={1} step={1} data-mastery-per-study
+                    value={authoredCurve.xpPerStudy ?? ''} placeholder={String(DEFAULT_MASTERY_CURVE.xpPerStudy)}
+                    onChange={curveNumber('xpPerStudy')} className="w-16" style={{ fontSize: 11, padding: '1px 4px' }}
+                  />
+                </label>
               </div>
               <p className="text-[11px]" data-mastery-readout style={{ color: 'var(--color-text-muted)' }}>
                 {READ_OUT.map((level) => `level ${level} at ${xpForMasteryLevel(level, curve).toLocaleString()} XP`).join(', ')}
-                {' '}({MASTERY_XP_PER_STUDY} XP a study). A blank number reads as the placeholder&apos;s, the balancer&apos;s to set.
+                {' '}({curve.xpPerStudy} XP a study, so about {Math.ceil(xpForMasteryLevel(MAX_MASTERY_LEVEL, curve) / curve.xpPerStudy).toLocaleString()} studies to {MAX_MASTERY_LEVEL}). A blank number reads as the placeholder&apos;s, the balancer&apos;s to set.
               </p>
             </div>
 

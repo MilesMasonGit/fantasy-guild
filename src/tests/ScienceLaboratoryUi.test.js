@@ -36,8 +36,8 @@ vi.mock('../systems/core/NotificationSystem.js', () => ({
 }));
 
 /**
- * What the player sees of Science: the Laboratory's card picks a node in reach with the gear and a
- * list, says the node and its kind's mastery; a node's card shows its kind's level and the next
+ * What the player sees of Science: the Laboratory's card picks a kind in reach with the gear and a
+ * list, says the kind and its mastery; a node's card shows its kind's level and the next
  * step's buff; a step reached is a banner; a mastered buff names its source on the badges; the
  * Encyclopedia says the kind's level and next buff.
  */
@@ -101,55 +101,60 @@ function scene() {
     return { lab, node, deep };
 }
 
-describe('the Laboratory on the mat: the gear picks its node', () => {
-    it('a Laboratory gets the gear, pulsing until a node is chosen, and its choice is a yellow mark', () => {
-        const { lab, node } = scene();
+describe('the Laboratory on the mat: the gear picks its kind', () => {
+    it('a Laboratory gets the gear, pulsing until a kind is chosen, and its choice is a yellow mark', () => {
+        const { lab } = scene();
         const detail = tokenDetailOf(lab.id, getTokenType(LAB));
         expect(detail).toMatchObject({ isLaboratory: true, nodeChosen: false });
         expect(gearStateOf(detail)).toEqual({ show: true, pulsing: true });
         expect(problemOf({ choose: 'node' })).toEqual({ kind: ALERT.CHOOSE_NODE, severity: SEVERITY.WAITING });
-        expect(problemText({ kind: ALERT.CHOOSE_NODE }, lab.id)).toBe('Choose a node to study');
+        expect(problemText({ kind: ALERT.CHOOSE_NODE }, lab.id)).toBe('Choose a kind to study');
         expect(isGearOnlyAlert(ALERT.CHOOSE_NODE)).toBe(true);
-        Laboratories.setTarget(lab, node.id);
+        Laboratories.setStudyKind(lab, VEIN);
         const chosen = tokenDetailOf(lab.id, getTokenType(LAB));
         expect(gearStateOf(chosen)).toEqual({ show: true, pulsing: false });
     });
 
     it('a kind fully mastered says so, naming it', () => {
-        const { lab, node } = scene();
-        Laboratories.setTarget(lab, node.id);
+        const { lab } = scene();
+        Laboratories.setStudyKind(lab, VEIN);
         GameState.state.progress.mastery[VEIN] = 98;
-        expect(problemText({ kind: ALERT.NODE_MASTERED }, lab.id)).toBe('Fixture Glow Vein is fully mastered: choose another node');
+        expect(problemText({ kind: ALERT.NODE_MASTERED }, lab.id)).toBe('Fixture Glow Vein is fully mastered: choose another kind');
     });
 });
 
 describe('the Laboratory\'s card', () => {
-    it('with nothing chosen: no node, Choose a node, and the nodes in reach, the one above its level greyed', () => {
-        const { lab, node, deep } = scene();
+    it('with nothing chosen: no kind, Choose a kind, and the kinds in reach, each once, the one above its level greyed', () => {
+        const { lab } = scene();
+        fixtures.placeAt(VEIN, 960, 660);
         const model = tokenCardModel(LAB, lab.id);
         const study = model.blocks.find(b => b.id === CARD_BLOCK.STUDY);
-        expect(study).toMatchObject({ node: null, lost: false, change: { label: 'Choose a node', chosen: false }, skillName: 'Science', maxLevel: 20 });
-        expect(study.options.map(o => [o.id, o.refusal, o.level])).toEqual([[node.id, null, 5], [deep.id, 'level', 30]]);
+        expect(study).toMatchObject({ node: null, lost: false, change: { label: 'Choose a kind', chosen: false }, skillName: 'Science', maxLevel: 20 });
+        expect(study.options.map(o => [o.id, o.refusal, o.level, o.inReach])).toEqual([[VEIN, null, 5, 2], [DEEP, 'level', 30, 1]]);
         expect(model.blocks.some(b => b.id === CARD_BLOCK.RECIPE)).toBe(false);
     });
 
-    it('with a node chosen: the node, its level as the work\'s, its kind\'s mastery and the next buff', () => {
-        const { lab, node } = scene();
-        Laboratories.setTarget(lab, node.id);
+    it('with a kind chosen: the kind, its level and XP as the work\'s, its mastery and the next buff', () => {
+        const { lab } = scene();
+        Laboratories.setStudyKind(lab, VEIN);
         GameState.state.progress.mastery[VEIN] = 1;
         const model = tokenCardModel(LAB, lab.id);
-        expect(model.blocks.find(b => b.id === CARD_BLOCK.WORK)).toMatchObject({ skillId: 'science', level: 5, xp: 3 });
+        // The vein's own cycle teaches 1: so does a study of it, in place of the Laboratory's 3.
+        expect(model.blocks.find(b => b.id === CARD_BLOCK.WORK)).toMatchObject({ skillId: 'science', level: 5, xp: 1 });
         const study = model.blocks.find(b => b.id === CARD_BLOCK.STUDY);
-        expect(study.node).toMatchObject({ id: node.id, name: 'Fixture Glow Vein', level: 5, masteryLevel: 2 });
-        expect(study.change).toEqual({ label: 'Change node', chosen: true });
+        expect(study.node).toMatchObject({ id: VEIN, typeId: VEIN, name: 'Fixture Glow Vein', level: 5, masteryLevel: 2, inReach: 1 });
+        expect(study.change).toEqual({ label: 'Change kind', chosen: true });
+        expect(study.away).toBe(false);
         expect(study.mastery).toMatchObject({ level: 2, maxLevel: 99, xp: 1, intoLevel: 0, levelXp: 1, mastered: false, next: { level: 3, buff: 'Keen Eye', toGo: 1 } });
     });
 
-    it('a node moved out of reach reads as lost', () => {
+    it('a kind with none in reach is kept, and its study waits', () => {
         const { lab, node } = scene();
-        Laboratories.setTarget(lab, node.id);
+        Laboratories.setStudyKind(lab, VEIN);
         BoardState.setTokenPoint(node.id, 1700, 500);
-        expect(tokenCardModel(LAB, lab.id).blocks.find(b => b.id === CARD_BLOCK.STUDY)).toMatchObject({ node: null, lost: true });
+        expect(tokenCardModel(LAB, lab.id).blocks.find(b => b.id === CARD_BLOCK.STUDY)).toMatchObject({
+            node: { id: VEIN, inReach: 0 }, lost: false, away: true, change: { label: 'Change kind', chosen: true }
+        });
     });
 });
 

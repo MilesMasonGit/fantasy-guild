@@ -1,4 +1,4 @@
-// the eye-check scene for Science: a Laboratory beside QA Oaks, a scientist on it, a University; and a kind's mastery level set by hand
+// the eye-check scene for Science: a Laboratory beside QA Oaks and a Wolf, a scientist on it, a University; and a kind's mastery level set by hand
 // ⚠️ QA BUILDS ONLY, and temporary: wired to a QA panel button for the owner's look, then deleted with
 // its test once that eye-check is accepted.
 
@@ -29,20 +29,22 @@ import { xpForLevel } from '../../utils/XPCurve.js';
  * - QA Oak Tree: an Oak Tree (its art, Oak Wood, Forestry 1) that runs out by chance at 2 % a study
  *   or a cut and rests 30 s where it stands, so it is seldom away; its rare table holds one mastery
  *   find, five Oak Wood at 50 % a cut, open only at Oak mastery 99;
- * - QA Laboratory (studies nodes up to level 20, a study every 4 s) and QA University (Speed 25 % for
+ * - QA Laboratory (studies kinds up to level 20, a study every 4 s) and QA University (Speed 25 % for
  *   Science in its reach) beside it;
  * - while no ladder is authored, a QA ladder on a QA curve of one XP a level (a study a level): QA
  *   Skill XP (+10 % XP) and QA Lucky (+10 % rare finds) alternating every 5 levels, QA Speed (10 %
  *   faster work, and swings against an enemy kind) at 25, 50 and 75. An authored ladder is kept.
- * Two QA Oaks stand in the Laboratory's reach and one far off, to show the buff reaches every one.
- * QA Scientist (Science 25) is ordered onto the Laboratory, which has no node chosen yet: the gear
- * pulses until the owner picks a QA Oak on its card. ⚠️ Changes the game, like Spawn Party. Each run
+ * Two QA Oaks and a Wolf (the content's, when it has one) stand in the Laboratory's reach and one QA
+ * Oak far off, to show the buff reaches every one. QA Scientist (Science 25) is ordered onto the
+ * Laboratory, which has no kind chosen yet: the gear pulses until the owner picks QA Oak Tree or Wolf
+ * on its card. ⚠️ Changes the game, like Spawn Party. Each run
  * clears the guild's QA Oak mastery, so the levels rise again from 1.
  */
 export const QA_OAK = 'qa_science_oak';
 const LAB = 'qa_science_lab';
 const UNIVERSITY = 'qa_science_university';
 const WOOD = 'item_oak_wood';
+const WOLF = 'token_wolf';
 const STUDY_MS = 4000;
 
 const fx = (id, name, payload) => ({
@@ -128,7 +130,7 @@ function openGround(margin) {
 
 /**
  * Lays the scene out on the current mat, the Laboratory on its most open ground.
- * @returns {{ok: boolean, error?: string, labId?: string, oakIds?: string[], farOakId?: string}}
+ * @returns {{ok: boolean, error?: string, labId?: string, oakIds?: string[], farOakId?: string, wolfId?: string|null}}
  */
 export function setUpScienceScene() {
     if (!getItem(WOOD)) return { ok: false, error: 'No Oak Wood in the content' };
@@ -142,6 +144,7 @@ export function setUpScienceScene() {
     const side = lab.x < matW() / 2 ? 1 : -1;
     const far = placeNear(QA_OAK, { x: lab.x + side * reachRadius() * 1.6, y: lab.y }, 120);
     if (oaks.some(o => !o) || !university || !far) return { ok: false, error: 'No room on the mat around the QA Laboratory' };
+    const wolf = getTokenType(WOLF)?.enemy ? placeNear(WOLF, { x: lab.x, y: lab.y - near }, 80) : null;
     // The levels rise again from 1 on each run.
     const mastery = GameState.state?.progress?.mastery;
     if (mastery && QA_OAK in mastery) delete mastery[QA_OAK];
@@ -153,7 +156,7 @@ export function setUpScienceScene() {
     if (!scientist) return { ok: false, error: 'The roster would not take the QA Scientist' };
     const order = Orders.orderAt(scientist.id, { x: lab.x, y: lab.y });
     if (!order?.success) return { ok: false, error: order?.reason || 'The scientist would not take the Laboratory' };
-    return { ok: true, labId: lab.id, oakIds: oaks.map(o => o.id), farOakId: far.id };
+    return { ok: true, labId: lab.id, oakIds: oaks.map(o => o.id), farOakId: far.id, wolfId: wolf?.id ?? null };
 }
 
 /**

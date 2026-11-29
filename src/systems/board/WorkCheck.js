@@ -169,7 +169,7 @@ export function fixableReason(instanceId, instance, heroId = undefined, lane = u
         // A Hideout with no camp it may rob chosen, or whose camp a guard stands on.
         if (io.reason === 'choose_camp') return { reason: ALERT.CHOOSE_CAMP, io };
         if (io.reason === 'guarded') return { reason: ALERT.GUARDED, io };
-        // A Laboratory with no node it may study chosen, its kind mastered, or its node away.
+        // A Laboratory with no kind it may study chosen, its kind mastered, or none of its kind to study in reach.
         if (io.reason === 'choose_node') return { reason: ALERT.CHOOSE_NODE, io };
         if (io.reason === 'mastered') return { reason: ALERT.NODE_MASTERED, io };
         if (io.reason === 'node_away') return { reason: ALERT.NODE_AWAY, io };
