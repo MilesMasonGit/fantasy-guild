@@ -74,7 +74,7 @@ describe('npm run cms -- ledger', () => {
         expect(fs.readdirSync(path.join(dir, 'workspace'))).toEqual(['workspace.json']);
 
         const out = JSON.parse(fs.readFileSync(jsonFile, 'utf8'));
-        expect(out).toMatchObject({ format: 'fantasy-guild-ledger-readout', version: 10, profiles: { opt: 'maxed', typ: 'typical', bare: 'bare' } });
+        expect(out).toMatchObject({ format: 'fantasy-guild-ledger-readout', version: 11, profiles: { opt: 'maxed', typ: 'typical', bare: 'bare' } });
         // ⭐ The curve's player is Typical; Maxed is the how-much-faster figure.
         expect(out).toMatchObject({ curvePlayer: 'typ', fasterPlayer: 'opt', profileBounds: { typical: 1.5, bare: 3, maxed: 3 } });
         expect(out.workspace).toMatchObject({ revision: 1 });
