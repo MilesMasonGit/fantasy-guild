@@ -735,7 +735,15 @@
     "science": {
         "stepReached": "{kind} mastery {level}: {buff} on every {kind}",
         "stepReachedPlain": "{kind} mastery {level}",
-        "studied": "+{xp} {kind} mastery"
+        "studied": "+{xp} {kind} mastery",
+        "card": {
+            "name": "{kind} mastery",
+            "xp": "{into}/{need} XP",
+            "next": "Next, level {level}: ",
+            "full": "Fully mastered",
+            "held": "{kind} mastery, on every {kind}:",
+            "noneHeld": "No step of {kind} mastery yet"
+        }
     },
     "messages": {
         "usedUp": "{token} used up",
