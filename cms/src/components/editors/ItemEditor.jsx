@@ -391,7 +391,7 @@ function CoinWorthField({ item, onChange }) {
 function slotToType(slot) {
   if (!slot) return 'material';
   if (slot === 'hand') return 'tool';
-  if (slot === 'hat' || slot === 'chest' || slot === 'trinket') return 'armor';
+  if (isWornGear({ equipSlot: slot })) return 'armor';
   if (slot === 'food') return 'food';
   if (slot === 'drink') return 'drink';
   if (slot === 'consumable') return 'potion';

@@ -19,7 +19,7 @@ import { getCategoryDef, CATEGORY_KINDS } from './equipmentCategories.js';
  *     style (the weapon's; Melee barehanded). Cuts from several pieces add, and 100 or more leaves
  *     nothing.
  *
- * Only worn gear lends them (a hand item, a hat, a chest, a trinket), and only while it lends at all:
+ * Only worn gear lends them (a hand item, a hat, a chest, gloves, boots, a cape, a trinket), and only while it lends at all:
  * held at its level, and for a weapon, the one swung (`HeroEffects`). No piece may take a hero to
  * 100 % in any type: the audit adds up the best stack the content allows (`gearDefenceRule.js`).
  */
@@ -30,7 +30,7 @@ export const GEAR_RESIST_LINE_MAX = 99;
 /** No hero's best stack may reach this in any type (owner: no cap, small numbers instead). */
 export const GEAR_RESIST_STACK_LIMIT = 100;
 
-/** Whether an item is worn gear: anything whose category is gear (hand, hat, chest, trinket). */
+/** Whether an item is worn gear: anything whose category's kind is gear (`equipmentCategories.js`). */
 export function isWornGear(item) {
     return getCategoryDef(item?.equipSlot)?.kind === CATEGORY_KINDS.GEAR;
 }

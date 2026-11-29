@@ -34,10 +34,10 @@ export const UNCAPPED = Infinity;
  * The authored category table. An item declares its category through its
  * `equipSlot` field; the id here is what that field must match.
  *
- * To add a category — `boots`, say — append a row. Nothing else changes.
+ * To add a category — `belt`, say — append a row. Nothing else changes.
  */
 export const EQUIPMENT_CATEGORY_DEFS = [
-    // --- Gear (most cap at 1, hands allow 2) ---------------------
+    // --- Gear (most cap at 1, hands and trinkets allow 2) ---------
     {
         id: 'hand',
         label: 'Hand',
@@ -52,6 +52,9 @@ export const EQUIPMENT_CATEGORY_DEFS = [
     },
     { id: 'hat',     label: 'Hat',     icon: '🎩',  kind: CATEGORY_KINDS.GEAR, cap: 1 },
     { id: 'chest',   label: 'Chest',   icon: '🛡️',  kind: CATEGORY_KINDS.GEAR, cap: 1 },
+    { id: 'gloves',  label: 'Gloves',  icon: '🧤',  kind: CATEGORY_KINDS.GEAR, cap: 1 },
+    { id: 'boots',   label: 'Boots',   icon: '🥾',  kind: CATEGORY_KINDS.GEAR, cap: 1 },
+    { id: 'cape',    label: 'Cape',    icon: '🧣',  kind: CATEGORY_KINDS.GEAR, cap: 1 },
     { id: 'trinket', label: 'Trinket', icon: '💍',  kind: CATEGORY_KINDS.GEAR, cap: 2 },
 
     // --- Consumables (three classes, only the last is uncapped) ---

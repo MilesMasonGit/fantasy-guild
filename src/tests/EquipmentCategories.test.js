@@ -13,8 +13,8 @@ import {
     listCategoryIds
 } from '../config/registries/equipmentCategories.js';
 
-// The owner intends to keep adding gear types — quiver, gloves, boots are
-// planned, and `trinket` is expected to split into `ring` and `amulet` — so
+// The owner keeps adding gear types — gloves, boots and a cape came this way,
+// and `trinket` is expected to split into `ring` and `amulet` — so
 // adding one must be an AUTHORING change with no engine edit. That is what this
 // file exists to prove.
 
@@ -26,6 +26,9 @@ describe('the category table', () => {
     it('caps most categories at 1, with hands allowing 2 (D-55)', () => {
         expect(getCategoryCap('hat')).toBe(1);
         expect(getCategoryCap('chest')).toBe(1);
+        expect(getCategoryCap('gloves')).toBe(1);
+        expect(getCategoryCap('boots')).toBe(1);
+        expect(getCategoryCap('cape')).toBe(1);
         expect(getCategoryCap('hand')).toBe(2);
     });
 
@@ -54,23 +57,23 @@ describe('the category table', () => {
     });
 });
 
-// The acceptance test. `boots` is one of the categories the owner named as
-// planned; adding it must require nothing but a row in the table.
+// The acceptance test: a category the table has never listed (`belt`) must
+// need nothing but a row in the table.
 describe('adding a category by data alone (D-54 acceptance)', () => {
-    const BOOTS = { id: 'boots', label: 'Boots', icon: '🥾', kind: CATEGORY_KINDS.GEAR, cap: 1 };
+    const BELT = { id: 'belt', label: 'Belt', icon: '🪢', kind: CATEGORY_KINDS.GEAR, cap: 1 };
 
     beforeEach(() => {
-        EQUIPMENT_CATEGORY_DEFS.push(BOOTS);
+        EQUIPMENT_CATEGORY_DEFS.push(BELT);
     });
 
     afterEach(() => {
-        const i = EQUIPMENT_CATEGORY_DEFS.indexOf(BOOTS);
+        const i = EQUIPMENT_CATEGORY_DEFS.indexOf(BELT);
         if (i >= 0) EQUIPMENT_CATEGORY_DEFS.splice(i, 1);
     });
 
     it('appears in the authored list and its kind grouping', () => {
-        expect(listCategoryIds()).toContain('boots');
-        expect(categoryIdsOfKind(CATEGORY_KINDS.GEAR)).toContain('boots');
+        expect(listCategoryIds()).toContain('belt');
+        expect(categoryIdsOfKind(CATEGORY_KINDS.GEAR)).toContain('belt');
     });
 
     // The claim that matters: the real PLACEMENT logic honours a category it
@@ -79,24 +82,24 @@ describe('adding a category by data alone (D-54 acceptance)', () => {
     it('is placed and capped by the real engine logic, unmodified', async () => {
         vi.resetModules();
         const cats = await import('../config/registries/equipmentCategories.js');
-        cats.EQUIPMENT_CATEGORY_DEFS.push(BOOTS);
+        cats.EQUIPMENT_CATEGORY_DEFS.push(BELT);
 
-        // A hero carrying nothing but boots-shaped items.
+        // A hero carrying nothing but belt-shaped items.
         vi.doMock('../config/registries/itemRegistry.js', () => ({
-            getItem: (id) => (id?.startsWith('boots_') ? { id, equipSlot: 'boots' } : null),
+            getItem: (id) => (id?.startsWith('belt_') ? { id, equipSlot: 'belt' } : null),
             ITEMS: {}
         }));
         const { resolveTargetSlot } = await import('../systems/equipment/EquipmentManager.js');
 
         const hero = { equipment: Array.from({ length: GRID_SLOT_COUNT }, () => null) };
 
-        // First pair lands in the first free slot.
-        const first = resolveTargetSlot(hero, 'boots');
+        // First belt lands in the first free slot.
+        const first = resolveTargetSlot(hero, 'belt');
         expect(first).toEqual({ slot: 0, displaces: null });
-        hero.equipment[0] = 'boots_leather';
+        hero.equipment[0] = 'belt_leather';
 
-        // cap 1, so a second pair DISPLACES rather than taking a new slot.
-        const second = resolveTargetSlot(hero, 'boots');
+        // cap 1, so a second belt DISPLACES rather than taking a new slot.
+        const second = resolveTargetSlot(hero, 'belt');
         expect(second).toEqual({ slot: 0, displaces: 0 });
 
         vi.doUnmock('../config/registries/itemRegistry.js');

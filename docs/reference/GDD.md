@@ -861,7 +861,9 @@ fires, spends nothing.
 ### Equipment — Built
 A 3×3 loadout grid with category caps (hand 2 — two hands: a weapon, a tool
 or an off-hand item takes one, a two-handed weapon both — hat 1, chest 1,
-trinket 2, food 1, drink 1, consumable unlimited). Gear, weapons and tools are
+gloves 1, boots 1, cape 1, trinket 2, food 1, drink 1, consumable
+unlimited; owner 2026-11-28, T-303: metal gloves and boots are Smithing's,
+cloth and leather ones and capes Tailor's). Gear, weapons and tools are
 one copy per hero: equipping takes the copy out of the Bank. **Ammo** is carried
 in consumable cells and spent from the Bank: **bait** one per catch, **arrows**
 one per shot, **Motes** one per cast, **Kunai** one per throw (§3 Fishing, §6
@@ -915,7 +917,7 @@ The fight). **Poisons** ride there too (§6 The fight).
   (its resistances, cuts and rules, no block chance). It carries no weapon
   numbers. There is no quiver and no focus orb (owner 2026-11-20).
 - **Defence is percentages, by damage type** (flat Armour, flat Resistance and
-  Pierce are retired). Every worn piece (a hand item, hat, chest or trinket) may
+  Pierce are retired). Every worn piece (a hand item, hat, chest, gloves, boots, cape or trinket) may
   carry **resistances** (`resistances: { slash: 20, fire: 10 }`: percent off
   hits of that type the wearer takes; negative is a weakness; **only the nine
   types carry numbers**, no groups, and the CMS's fill-in button sets Slash,
@@ -930,7 +932,7 @@ The fight). **Poisons** ride there too (§6 The fight).
   is all its lines for that type added, heroes and enemies alike (§6). There is
   **no cap**: gear numbers are kept
   small instead, and the content audit names any type a hero's best possible
-  stack (best hat, chest, two trinkets, hands, every perk) takes to 100 % or
+  stack (best hat, chest, gloves, boots, cape, two trinkets, hands, every perk) takes to 100 % or
   more. The best gear stack tops out at **90 %** in any type (owner
   2026-11-24: Darkmetal for Slash, Crush and Stab; Dragonscale with the two
   Sapphire Amulets for Fire, Ice and Electric), leaving room for a fight's
