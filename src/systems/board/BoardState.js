@@ -645,8 +645,8 @@ export function heroOfInstance(instanceId) {
  *
  * `atWork` is the instance id of the claimed Token the hero has reached. Until then they are
  * walking to it and do not count as working it. Once reached it sticks for that claim, even if the
- * Token is moved and they have to catch up, so a moved Token keeps its progress and a moved enemy
- * keeps its fight.
+ * Token is moved and they have to catch up, so a moved Token keeps its progress (and works on while
+ * they walk after it).
  */
 export function heroBodyOf(heroId) {
     return flagRuntime()?.bodies.get(heroId) || null;

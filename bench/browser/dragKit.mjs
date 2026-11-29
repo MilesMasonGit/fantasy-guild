@@ -350,14 +350,15 @@ export function installDragKit() {
     };
 
     // ---- Pickers: a source to press, a target to drop on, and what should be true after ----
-    // A fixed Token (a fixture, a landmark, a planted Sapling and what it grows into) refuses every
-    // drag by design. A build from before `__perf.game` carried `FixedTokens` (an A/B against an
-    // older branch) is read from what its Token draws.
+    // A fixed Token (a fixture, a landmark, a planted Sapling and what it grows into, a Stays where
+    // it stands type) is passed over. Since every Token moves it could be dragged, but builds before
+    // that refused it, so an A/B against one picks the same drags only if neither side picks it. A
+    // build from before `__perf.game` carried `FixedTokens` is read from what its Token draws.
     const isFixed = (t, el) => (G.FixedTokens ? G.FixedTokens.isFixed(t) : el.hasAttribute('data-token-fixed'));
     const draggableTokens = () => G.BoardState.tokens().filter(t => {
         const el = document.querySelector(`[data-token-art][data-token-id="${t.id}"]`);
-        // An enemy in a fight can be killed before the drop, and then nothing lands: not a press
-        // fault, so it is passed over (an owner question: should a Token in the hand be safe?).
+        // An enemy in a fight refuses the drag (`Movable`; before that, it could be killed before
+        // the drop and nothing landed): passed over.
         return el && !el.hasAttribute('data-guild-hall') && !t.quest?.tutorial && !G.BoardPlacement.isPermanentToken(t.typeId, t)
             && !isFixed(t, el) && !G.BoardCombat?.getFight?.(t.id);
     });

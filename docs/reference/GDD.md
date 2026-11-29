@@ -131,19 +131,23 @@ levels, their milestone perks and Guild Hall upgrades.
 - **A player drop never pushes anything.** Arrivals (spawns, growth, builds)
   may push **spawned** Tokens aside; **placed Tokens are never pushed**, nor an
   enemy stepping to open space before its fight (§6, Fights).
-- **Fixed Tokens** can't be dragged or pushed: a map's node, a Starter Camp
+- **Every Token moves** when the player drags it (owner, 2026-11-28), by the same
+  rules as any drop; only an **enemy in a fight** refuses, its ghost showing the
+  refusal mark and "This can't be moved" said over it. *(`Movable.js`)*
+- **Fixed Tokens** are never pushed by the game: a map's node, a Starter Camp
   fixture, a landmark, a planted Token (spawned into a growth chain), and every
   copy of a type marked **Stays where it stands** (`staysPut`, a box in the CMS
   Token editor: trees, fruit trees and veins), wherever it came from, an old save
-  included. Demolition still takes any of them but a map's node (unless its type
-  can be cleared: Demolition below), the camp's and a landmark. *(`FixedTokens.js`)*
+  included, and wherever the player puts it. Demolition still takes any of them but
+  a map's node (unless its type can be cleared: Demolition below), the camp's and a
+  landmark. *(`FixedTokens.js`)*
 - **Token cap: 128 Tokens**, fixed (owner, Atlas D-9; the Guild Hall's Token Cap star
   retired with brief 320, so a save's ranks there are dropped). The cap is the guild's but
   counts only the Region the guild is in (§10): every Token there, placed or
   spawned, and the **landmarks** (Token
   types marked `landmark`: the endgame sites, Atlas D-1; none are authored
-  yet); not the Hall. A landmark is never pushed, cannot be moved by
-  the player or demolished, and its inspection shows what its challenge needs
+  yet); not the Hall. A landmark is never pushed or demolished, and its
+  inspection shows what its challenge needs
   (`Landmarks.js`). Enforced by the Shop, by recipes that make Tokens and by
   rule spawns; a spawner waits while the mat is at the cap (as well as at its
   family limit). **Outside the cap**, like event Tokens: a settled place's
