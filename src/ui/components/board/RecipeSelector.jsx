@@ -60,14 +60,14 @@ export const CircleSummonLine = ({ instanceId }) => {
 
 /** The recipe picked and the button that changes it. Nothing for a Token with no choice. */
 export const RecipeChoice = ({ block, instanceId, onChangeRecipe }) => {
-    if (!block.recipeName && !block.change) return null;
+    if (!block.recipeName && !block.recipeId && !block.change) return null;
     return (
         <ChoiceFace
             mark="recipe"
             block="recipe"
             heading={block.heading}
-            picture={block.recipeName ? <RecipeOutput out={block.out} /> : null}
-            pick={block.recipeName ? <RecipeName recipeId={block.recipeId} name={block.recipeName} sub={block.sub} /> : null}
+            picture={block.out ? <RecipeOutput out={block.out} /> : null}
+            pick={block.recipeName ? <RecipeName recipeId={block.recipeId} name={block.recipeName} sub={block.sub} /> : (block.recipeId ? <span /> : null)}
             noneText={block.change?.empty}
             changeLabel={block.change && instanceId != null ? block.change.label : null}
             onChange={onChangeRecipe}

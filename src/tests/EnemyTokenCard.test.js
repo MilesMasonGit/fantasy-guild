@@ -14,7 +14,7 @@ import { EventBus } from '../systems/core/EventBus.js';
 import { ENGINE_EVENTS } from '../systems/core/engineEvents.js';
 import { DiscoveryManager } from '../systems/core/DiscoveryManager.js';
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
-import { registerTokenTypes, tokenStartingUses, getTokenType } from '../config/registries/tokenRegistry.js';
+import { registerTokenTypes, tokenStartingUses } from '../config/registries/tokenRegistry.js';
 import { registerEffects } from '../config/registries/effectRegistry.js';
 import { getEnemyProfile } from '../config/registries/enemyProfile.js';
 import { TokenCard } from '../ui/components/board/TokenCard.jsx';
@@ -60,7 +60,6 @@ registerTokenTypes({
 const h = React.createElement;
 const q = (root, sel) => root.querySelector(sel);
 const text = (el) => el?.textContent.replace(/\s+/g, ' ').trim();
-const words = (el) => [...el.querySelectorAll('*')].filter(n => !n.children.length).map(n => n.textContent.trim()).filter(Boolean).join(' ');
 const combatBlock = (id = null) => tokenCardModel('etc_hen', id).blocks.find(b => b.id === CARD_BLOCK.COMBAT);
 
 function put(typeId) {

@@ -351,7 +351,7 @@ describe('the card and the fight window read the kinds\' numbers', () => {
         delete EFFECTS.ek_thorny;
     }));
 
-    it('the enemy card and the Token card add the kinds\' resistances and speed before any fight', () => withKinds(() => {
+    it('the fight window’s enemy card adds the kinds’ resistances and speed before any fight; the Token card shows none of them', () => withKinds(() => {
         registerTokenTypes({
             ek_card_crab: {
                 id: 'ek_card_crab', name: 'Card Crab', tokenType: 'enemy', rarity: 'common', theme: 'fixture', uses: 5, sprite: 's_occult',
@@ -363,8 +363,11 @@ describe('the card and the fight window read the kinds\' numbers', () => {
         const card = enemyCardView('ek_card_crab');
         expect(card.resists).toEqual([{ id: 'slash', value: 50 }, { id: 'crush', value: -50 }, { id: 'stab', value: 50 }]);
         expect(card.attackEveryMs).toBe(4000);
-        const fight = tokenCardModel('ek_card_crab', null, liveCardSources()).blocks.find(b => b.id === 'fight');
-        expect(fight).toMatchObject({ resists: card.resists, attackEveryMs: 4000, hit: 1 });
+        expect(card.hit).toBe(1);
+        // Its combat numbers are the fight window's, not the Token card's (owner 2026-11-29).
+        const blocks = tokenCardModel('ek_card_crab', null, liveCardSources()).blocks;
+        expect(blocks.some(b => b.id === 'fight')).toBe(false);
+        expect(blocks.find(b => b.id === 'combat')).toMatchObject({ skillId: 'melee', level: 3 });
     }));
 });
 
