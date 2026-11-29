@@ -210,7 +210,6 @@ function itemWork(entry, row, workspace) {
         outputs: [output(id, ruledMakes(row))],
         xp: row.xp,
         durationMs: ms(row.seconds),
-        stationChargeCost: existing?.stationChargeCost ?? 1,
         sim: pinOutputs(pinTime(existing?.sim)),
         plan: {
             ...(existing?.plan || {}),
@@ -223,6 +222,7 @@ function itemWork(entry, row, workspace) {
         },
     };
     delete value.id;
+    delete value.stationChargeCost;
     return {
         entry: existing
             ? { op: 'edit', kind: 'recipe', id: recipeId, value, fingerprint: fingerprint(existing), note: `${record.name}: ${numbersLine(row)}, from the balance solver.` }
@@ -313,10 +313,10 @@ function cropWork(entry, row, workspace) {
         outputs,
         xp: row.xp,
         durationMs: ms(row.seconds),
-        stationChargeCost: record.stationChargeCost ?? 1,
         sim: wroteOutputs(got, outputs, record.outputs) ? pinOutputs(sim) : sim,
     };
     delete value.id;
+    delete value.stationChargeCost;
     return {
         entry: { op: 'edit', kind: 'recipe', id, value, fingerprint: fingerprint(currentValue(workspace, 'recipe', id)), note: `${record.name}: ${numbersLine(row)}, gives ${got.gives.join(', ')}, from the balance solver.` },
         station: record.skill,

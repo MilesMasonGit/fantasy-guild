@@ -44,6 +44,8 @@ import { DOCK_STRIP_PX, dockArtPx, dockLabelOverhangPx } from '../dock/dockHeroV
  * let go over its edge or the risen panel, it goes back to the Shop for its price
  * (`dropOnShop`, `Shop.refund`). Any other Token from the mat let go over the open Shop lands
  * on the mat under it, as before.
+ * - **A price by copy**: the pills show the next copy's price here (`Shop.priceLines`), and a card
+ * whose price rises with its copies says on hover which copy it is for ({@link cardTipLines}).
  * - **A card that cannot be bought** keeps its look but for a dimmed Token; the short counts are
  * red, and it cannot be picked up. A full Token cap says so on the card, since no price shows it.
  * Cards re-read on every Bank or cap change, and on a Mat Tuner cap change.
@@ -416,6 +418,17 @@ export const ShopCard = ({ item, limes = false }) => {
 
 const NO_HANDLE = Object.freeze({});
 
+/**
+ * A card's tooltip lines: what its Foundation builds, and for a price that rises with its copies,
+ * which copy here the price on the card is for.
+ */
+export function cardTipLines(entry, builds = []) {
+    const lines = [];
+    if (entry?.rises && Number.isInteger(entry.copy)) lines.push(t('shop.copy', { copy: entry.copy }));
+    if (builds.length) lines.push(t('shop.builds', { list: builds.join(', ') }));
+    return lines;
+}
+
 // ⚠️ Apart from its drag hook on purpose: dnd-kit redraws the hook's holder at every drag start,
 // end and change of target; the card is memoised on what it draws.
 const ShopCardBody = memo(function ShopCardBody({ item, chosen, ok, onPick, held, dragRef, dragProps, limes }) {
@@ -438,8 +451,8 @@ const ShopCardBody = memo(function ShopCardBody({ item, chosen, ok, onPick, held
                 held && 'opacity-30'
             )}
         >
-            <Tooltip title={chosen.name} lines={builds.length ? [t('shop.builds', { list: builds.join(', ') })] : []}>
-                <div data-shop-face className="shrink-0 flex flex-col gap-1">
+            <Tooltip title={chosen.name} lines={cardTipLines(chosen, builds)}>
+                <div data-shop-face data-shop-copy={chosen.rises ? chosen.copy : undefined} className="shrink-0 flex flex-col gap-1">
                     <div className="h-6 shrink-0 flex items-center min-w-0">
                         {options ? (
                             <select

@@ -105,7 +105,7 @@ export {
 // Token Lifecycle: the kinds of Foundation. Game-defined, so the dropdown, the engine and the content audit cannot disagree about what a kind is.
 export { FOUNDATION_KINDS, foundationTierOf, foundationMinTierOf } from '../../../src/config/registries/tokenConstants.js';
 
-// The kinds of station that split one skill's recipes (Farming's: a Field's crops, the Windmill's flour; Faith's: the Altar's offerings, what a shrine burns), and the retired craft kinds, which narrow nothing. Game-defined, like the Foundation kinds.
+// The kinds of station that split one skill's recipes (Smithing's Smelter and Blacksmith, Cooking's Kitchen and Brewery; Farming's: a Field's crops, the Windmill's flour; Faith's: the Altar's offerings, what a shrine burns), and the retired craft kinds, which narrow nothing. Game-defined, like the Foundation kinds.
 export {
   STATION_KINDS, stationKindLabel, recipeStationKinds, stationKindOffers,
   RETIRED_STATION_KINDS, isRetiredStationKind, retiredStationKindsOf, stationKindsOfSkill,
@@ -211,6 +211,7 @@ export { coinWorthOf, coinWorthFindings } from '../../../src/config/registries/i
 export { itemUseDropsOf, hasUse, itemUseProblem } from '../../../src/config/registries/itemUse.js';
 // A Shop Token's coins, an enemy's Coin drop and its steal table's coins, for their fields and the audit. The game's own reading and wording.
 export { shopCoinsOf, enemyCoinDropOf, stealCoinsOf, coinCostFindings } from '../../../src/config/registries/coinCosts.js';
+export { bandsOfShop, shopBandFindings, FIRST_LATER_BAND_FROM } from '../../../src/config/shopBands.js';
 // Milestone perks: the shape of a skill's perk table and the content checks for one. The game's own rules and wording.
 export { DEFAULT_PERK_LEVELS, MIN_PERK_LEVEL, isPerkLevel, perkRowsOf, normaliseSkillPerks } from '../../../src/systems/hero/perkTable.js';
 export { perkFindings } from '../../../src/systems/core/perkRule.js';

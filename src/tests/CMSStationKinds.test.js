@@ -15,9 +15,10 @@ import TokenEditor from '../../cms/src/components/editors/TokenEditor.jsx';
 import { auditLifecycleBlocks } from '../systems/core/lifecycleAudit.js';
 
 /**
- * A recipe's "Made at" station kinds and a station's kind on its `Works as` rule in the CMS, each
- * carried through Recalculate, Sync and a reload unchanged. Only Farming offers kinds now; the craft
- * skills' old ones are retired (one building per skill) and shown as leftovers to clear.
+ * A recipe's "Made at" station (one kind) and a station's kind on its `Works as` rule in the CMS, each
+ * carried through Recalculate, Sync and a reload unchanged. Smithing (Smelter, Blacksmith), Cooking
+ * (Kitchen, Brewery), Farming and Faith offer kinds; the other craft skills' old ones are retired and
+ * shown as leftovers to clear.
  *
  * ⚠️ No real workspace: the store's persistence is a no-op here (TESTING, "The CMS").
  */
@@ -62,21 +63,57 @@ function authorRecipe(skill, extra = {}) {
 const authorAlchemyRecipe = (extra = {}) => authorRecipe('alchemy', extra);
 
 describe('a recipe\'s station kinds', () => {
-    it('ticking Made at writes stationKinds; unticking every kind removes the field (Farming)', () => {
+    const madeAt = (container) => within(container.querySelector('[data-testid="station-kinds"]')).getByLabelText('Made at');
+    const options = (select) => within(select).getAllByRole('option').map((o) => o.textContent);
+
+    it('Made at names one station, written as a one-kind stationKinds; Any station removes the field (Farming)', () => {
         authorRecipe('farming');
         const { container } = render(React.createElement(RecipeEditor));
         fireEvent.click(screen.getByText('Farming'));
-        const row = () => container.querySelector('[data-testid="station-kinds"]');
-        expect(row()).toBeTruthy();
+        expect(options(madeAt(container))).toEqual(['Any station', 'Field', 'Herb Garden', 'Windmill']);
 
-        fireEvent.click(within(row()).getByLabelText('Field'));
+        fireEvent.change(madeAt(container), { target: { value: 'field' } });
         expect(useEntityStore.getState().recipePools.farming[0].stationKinds).toEqual(['field']);
-        fireEvent.click(within(row()).getByLabelText('Herb Garden'));
-        expect(useEntityStore.getState().recipePools.farming[0].stationKinds).toEqual(['field', 'herb_garden']);
+        fireEvent.change(madeAt(container), { target: { value: 'herb_garden' } });
+        expect(useEntityStore.getState().recipePools.farming[0].stationKinds).toEqual(['herb_garden']);
 
-        fireEvent.click(within(row()).getByLabelText('Field'));
-        fireEvent.click(within(row()).getByLabelText('Herb Garden'));
+        fireEvent.change(madeAt(container), { target: { value: '' } });
         expect(useEntityStore.getState().recipePools.farming[0].stationKinds).toBeUndefined();
+    });
+
+    it('a Smithing recipe is made at the Smelter or the Blacksmith; a Cooking one at the Kitchen or the Brewery', () => {
+        authorRecipe('smithing');
+        const smithing = render(React.createElement(RecipeEditor));
+        fireEvent.click(screen.getByText('Smithing'));
+        expect(options(madeAt(smithing.container))).toEqual(['Any station', 'Smelter', 'Blacksmith']);
+        fireEvent.change(madeAt(smithing.container), { target: { value: 'smelter' } });
+        expect(useEntityStore.getState().recipePools.smithing[0].stationKinds).toEqual(['smelter']);
+        // Today's Blacksmith Token still works as a retired Furnace: no Smithing Token is a Smelter yet.
+        expect(smithing.container.textContent).toContain('No Smithing station is a Smelter yet');
+        expect(within(smithing.container.querySelector('[data-testid="station-kinds"]')).getByTestId('station-kinds-offered').textContent)
+            .toBe('No Smithing station offers this yet.');
+        cleanup();
+
+        authorRecipe('cooking');
+        const cooking = render(React.createElement(RecipeEditor));
+        fireEvent.click(screen.getByText('Cooking'));
+        expect(options(madeAt(cooking.container))).toEqual(['Any station', 'Kitchen', 'Brewery']);
+        const offered = () => within(cooking.container.querySelector('[data-testid="station-kinds"]')).getByTestId('station-kinds-offered').textContent;
+        expect(offered()).toBe('Offered by: Kitchen, Brewery, Bakehouse, Banquet Hall, Market Kitchen');
+        fireEvent.change(madeAt(cooking.container), { target: { value: 'brewery' } });
+        expect(useEntityStore.getState().recipePools.cooking[0].stationKinds).toEqual(['brewery']);
+        expect(offered()).toBe('Offered by: Brewery');
+    });
+
+    it('a recipe marked for several stations says so, and picking one keeps only it', () => {
+        authorRecipe('smithing', { stationKinds: ['smelter', 'blacksmith'] });
+        const { container } = render(React.createElement(RecipeEditor));
+        fireEvent.click(screen.getByText('Smithing'));
+        expect(container.querySelector('[data-testid="station-kinds-several"]').textContent).toContain('Smelter, Blacksmith');
+        expect(madeAt(container).value).toBe('');
+        fireEvent.change(madeAt(container), { target: { value: 'blacksmith' } });
+        expect(useEntityStore.getState().recipePools.smithing[0].stationKinds).toEqual(['blacksmith']);
+        expect(container.querySelector('[data-testid="station-kinds-several"]')).toBeNull();
     });
 
     it('a skill with one building has no kinds to tick: every building of it offers the recipe', () => {
@@ -110,8 +147,9 @@ describe('a recipe\'s station kinds', () => {
     });
 
     it('stationKinds survive sync and a reload unchanged, a retired kind too (the content pack clears it, not Sync)', () => {
-        for (const kinds of [['herb_garden'], ['summoning_circle']]) {
-            const recipe = authorRecipe(kinds[0] === 'herb_garden' ? 'farming' : 'alchemy', { stationKinds: kinds });
+        const skillOf = { herb_garden: 'farming', smelter: 'smithing', brewery: 'cooking', summoning_circle: 'alchemy' };
+        for (const kinds of [['herb_garden'], ['smelter'], ['brewery'], ['summoning_circle']]) {
+            const recipe = authorRecipe(skillOf[kinds[0]], { stationKinds: kinds });
             const first = syncPayload();
             const written = first['tokenRecipes.json'].find((r) => r.id === recipe.id);
             expect(written.stationKinds).toEqual(kinds);
@@ -158,16 +196,17 @@ describe('a station\'s kind on its Works as rule', () => {
         expect(stationSkillOf(expanded('token_wheat_field'))).toBe('farming');
     });
 
-    it('a Farming station offers Farming\'s kinds; a Smithing one only Any station, and its old kind as retired', () => {
+    it('a Farming station offers Farming\'s kinds; a Smithing one the Smelter and the Blacksmith, and its old kind as retired', () => {
         useEntityStore.getState().setActiveEntity('token_wheat_field', 'token');
         const farming = render(React.createElement(TokenEditor));
         const offered = (select) => within(select).getAllByRole('option').map((o) => o.textContent);
-        expect(offered(kindSelect(farming.container))).toEqual(['Any station (every Farming recipe)', 'Field', 'Herb Garden', 'Windmill']);
+        const ANY_SMITHING = 'Any station (the Smithing recipes marked for no station)';
+        expect(offered(kindSelect(farming.container))).toEqual(['Any station (the Farming recipes marked for no station)', 'Field', 'Herb Garden', 'Windmill']);
         cleanup();
 
         useEntityStore.getState().setActiveEntity('token_furnace', 'token');
         const { container } = render(React.createElement(TokenEditor));
-        expect(offered(kindSelect(container))).toEqual(['Any station (every Smithing recipe)', 'Furnace (retired)']);
+        expect(offered(kindSelect(container))).toEqual([ANY_SMITHING, 'Furnace (retired)', 'Smelter', 'Blacksmith']);
         expect(container.textContent).toContain('Furnace is a retired station kind, which narrows nothing');
 
         fireEvent.change(kindSelect(container), { target: { value: '' } });
@@ -175,7 +214,18 @@ describe('a station\'s kind on its Works as rule', () => {
         expect(stationSkillOf(expanded('token_furnace'))).toBe('smithing');
         // Cleared, it shares the skill's own entry, as a skill's building does.
         expect(useEntityStore.getState().tokens.token_furnace.effects.map((e) => e.effectId)).toContain('effect_smithing_station');
-        expect(offered(kindSelect(container))).toEqual(['Any station (every Smithing recipe)']);
+        expect(offered(kindSelect(container))).toEqual([ANY_SMITHING, 'Smelter', 'Blacksmith']);
+
+        fireEvent.change(kindSelect(container), { target: { value: 'blacksmith' } });
+        expect(stationKindOf(expanded('token_furnace'))).toBe('blacksmith');
+        expect(container.textContent).toContain('This station runs the Smithing recipes marked Blacksmith');
+    });
+
+    it('a Tailor station, a skill with one station, offers only Any station', () => {
+        useEntityStore.getState().setTokenPooling('token_furnace', 'tailor', null);
+        useEntityStore.getState().setActiveEntity('token_furnace', 'token');
+        const { container } = render(React.createElement(TokenEditor));
+        expect(within(kindSelect(container)).getAllByRole('option').map((o) => o.textContent)).toEqual(['Any station (every Tailor recipe)']);
     });
 
     it('a station kind survives sync and a reload unchanged', () => {
@@ -201,15 +251,20 @@ describe('a station\'s kind on its Works as rule', () => {
         expect(renderSegments(farming).map((s) => s.text).join('')).toBe('Works as a Farming station.');
 
         const smithing = { id: 'stm_y', keyword: KEYWORD.STATION, payload: { skill: 'smithing' } };
-        expect(slotOf(smithing).options.map((o) => o.id)).toEqual(['']);
+        expect(slotOf(smithing).options.map((o) => o.id)).toEqual(['', 'smelter', 'blacksmith']);
         const old = { ...smithing, payload: { skill: 'smithing', stationKind: 'smithy' } };
-        expect(slotOf(old).options.map((o) => [o.id, o.label])).toEqual([['', 'Any station'], ['smithy', 'Smithy (retired)']]);
+        expect(slotOf(old).options.map((o) => [o.id, o.label])).toEqual([['', 'Any station'], ['smelter', 'Smelter'], ['blacksmith', 'Blacksmith'], ['smithy', 'Smithy (retired)']]);
         expect(renderSegments(old).map((s) => s.text).join('')).toBe('Works as a Smithing station: Smithy.');
+        const smelter = { ...smithing, ...slotOf(smithing).patch('smelter') };
+        expect(renderSegments(smelter).map((s) => s.text).join('')).toBe('Works as a Smithing station: Smelter.');
+
+        const crafting = { id: 'stm_z', keyword: KEYWORD.STATION, payload: { skill: 'crafting' } };
+        expect(slotOf(crafting).options.map((o) => o.id)).toEqual(['']);
     });
 });
 
 describe('the content audit', () => {
-    it('passes Farming\'s kinds, warns of a retired one and reports an unknown one, on a recipe or a station', () => {
+    it('passes Farming\'s and Smithing\'s kinds, warns of a retired one and reports an unknown one, on a recipe or a station', () => {
         const station = (kind, skill = 'smithing') => ({
             id: 't', name: 'T', statements: [{ id: 's', keyword: KEYWORD.STATION, payload: { skill, stationKind: kind } }]
         });
@@ -218,7 +273,11 @@ describe('the content audit', () => {
             .filter((e) => e.field === 'stationKind' || e.field === 'stationKinds')
             .map((e) => e.severity);
 
-        expect(fields({ t: station('field', 'farming') }, [recipe(['herb_garden'], 'farming')])).toEqual([]);
+        expect(fields(
+            { t: station('field', 'farming'), u: { ...station('herb_garden', 'farming'), id: 'u' } },
+            [recipe(['herb_garden'], 'farming'), { ...recipe(['field'], 'farming'), id: 'r2' }]
+        )).toEqual([]);
+        expect(fields({ t: station('smelter') }, [recipe(['smelter'])])).toEqual([]);
         expect(fields({ t: station('furnace') }, [])).toEqual(['warning']);
         expect(fields({}, [recipe(['smithy'])])).toEqual(['warning']);
         expect(fields({ t: station('forge') }, [])).toEqual(['error']);

@@ -12,6 +12,7 @@ import {
 } from '../../cms/src/engine/sim/writeBack.js';
 import { expandAll } from '../systems/effects/effectLibrary.js';
 import { workspaceDials } from '../../cms/src/engine/sim/dials.js';
+import { asLoaded } from './fixtures/shippedAsLoaded.js';
 
 /**
  * The CMS → game recipe sync.
@@ -80,7 +81,6 @@ describe('Recipe sync round trip', () => {
             xp: 3,
             inputs: [{ itemId: 'item_clay', quantity: 1 }],
             requiresContext: [{ tag: 'kiln', minTier: 2, chargeCost: 3 }],
-            stationChargeCost: 4,
             outputs: [{ tokenId: 'token_pot', chance: 100, minQty: 1, maxQty: 1 }],
             sim: { tempo: 'medium', purpose: 'iph' },
             downcycle: false,
@@ -194,6 +194,7 @@ describe('Derived recipe fields match a fresh solve (the drift alarm)', () => {
 
     it('reproduces the shipped file from the shipped intent', () => {
         const written = recipesToFile(solve(poolsFromFile(shipped), shippedWorld()));
-        expect(JSON.stringify(written, null, 2)).toBe(raw);
+        // A retired field the shipped file still carries goes at the owner's next Sync; it is no drift.
+        expect(JSON.stringify(written, null, 2)).toBe(asLoaded('tokenRecipes.json', raw));
     });
 });

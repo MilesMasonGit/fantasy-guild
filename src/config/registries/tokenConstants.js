@@ -123,16 +123,21 @@ export function isTokenRarity(value) {
 export const FOUNDATION_KINDS = Object.freeze(['wood', 'stone', 'farmland', 'excavation', 'dock', 'battlefield']);
 
 /**
- * The kinds of station, which split one skill's recipes between several stations of it: a
- * `stationKind` on the Token's `Works as` rule, `stationKinds` on a recipe. A skill's building
- * names no kind, so it offers every recipe of its skill, the list gated by level; only Farming and
+ * The kinds of station, which split one skill's recipes between its stations: a `stationKind` on
+ * the Token's `Works as` rule, `stationKinds` on a recipe (one kind: the station that makes it).
+ * Smithing splits into a Smelter and a Blacksmith, Cooking into a Kitchen and a Brewery; Farming and
  * Faith split their own (a Field and a Herb Garden each grow their crops, `cropTermsOf`; a Windmill
- * mills grain; the Altar makes offerings and a shrine burns them, `offeringTermsOf`).
+ * mills grain; the Altar makes offerings and a shrine burns them, `offeringTermsOf`). Every other
+ * skill has one station and names no kind.
  *
- * ⚠️ Both sides are opt-in: a station with no kind offers its whole skill, and a recipe with no
- * kinds is offered by every station of its skill.
+ * ⚠️ A recipe that names a kind is made only at stations of that kind; a recipe that names none is
+ * made at every station of its skill, so a skill with one station needs nothing named
+ * (`stationKindOffers`).
  */
-export const STATION_KINDS = Object.freeze(['field', 'herb_garden', 'windmill', 'altar', 'shrine', 'hideout', 'laboratory']);
+export const STATION_KINDS = Object.freeze([
+    'field', 'herb_garden', 'windmill', 'altar', 'shrine', 'hideout', 'laboratory',
+    'smelter', 'blacksmith', 'kitchen', 'brewery'
+]);
 
 /**
  * The skill each kind splits; the CMS offers a kind only on its own skill. A Hideout (Crime) and a
@@ -141,18 +146,25 @@ export const STATION_KINDS = Object.freeze(['field', 'herb_garden', 'windmill', 
  */
 const STATION_KIND_SKILLS = Object.freeze({
     field: 'farming', herb_garden: 'farming', windmill: 'farming', altar: 'faith', shrine: 'faith', hideout: 'crime',
-    laboratory: 'science'
+    laboratory: 'science', smelter: 'smithing', blacksmith: 'smithing', kitchen: 'cooking', brewery: 'cooking'
 });
 
+/** The skill a live station kind splits, or null for a retired or unknown kind. */
+export function stationKindSkill(kind) {
+    return STATION_KIND_SKILLS[kind] || null;
+}
+
 /**
- * Kinds that used to split a craft skill between stations (a Furnace smelted, a Smithy made tools).
+ * Kinds that once split a craft skill between stations (a Furnace smelted, a Smithy made tools).
  *
- * ⚠️ They narrow nothing: a station or a recipe still naming one reads as naming none, so a station
- * left with one offers its whole skill until it is deleted, and the audits ask for the leftover to
- * be cleared. Their names still read, so an old rule still says what it named.
+ * ⚠️ They narrow nothing: a recipe still naming one reads as naming none, and a station still naming
+ * one reads as a station with no kind (it offers the recipes of its skill that name no station). The
+ * audits ask for the leftover to be cleared. Their names still read, so an old rule still says what
+ * it named. The Smelter and Blacksmith are new kinds, not these renamed: today's content still names
+ * these on stations and recipes that offer, and are offered by, the whole skill.
  */
 export const RETIRED_STATION_KINDS = Object.freeze([
-    'furnace', 'smithy', 'kitchen', 'brewery', 'tannery', 'workbench', 'alchemy_table', 'summoning_circle'
+    'furnace', 'smithy', 'tannery', 'workbench', 'alchemy_table', 'summoning_circle'
 ]);
 
 /** Whether a kind is one of the retired ones (which narrow nothing). */
@@ -160,12 +172,14 @@ export function isRetiredStationKind(kind) {
     return RETIRED_STATION_KINDS.includes(kind);
 }
 
-/** The kinds that split one skill's recipes, in list order; none for a skill with one building. */
+/** The kinds that split one skill's recipes, in list order; none for a skill with one station. */
 export function stationKindsOfSkill(skill) {
     return STATION_KINDS.filter(k => STATION_KIND_SKILLS[k] === skill);
 }
 
 const STATION_KIND_LABELS = Object.freeze({
+    smelter: 'Smelter',
+    blacksmith: 'Blacksmith',
     furnace: 'Furnace',
     smithy: 'Smithy',
     kitchen: 'Kitchen',
@@ -203,11 +217,17 @@ export function retiredStationKindsOf(recipe) {
     return namedStationKinds(recipe).filter(isRetiredStationKind);
 }
 
-/** Whether a station of this kind (null, or a retired kind: no kind) offers this recipe of its own skill. */
+/**
+ * Whether a station of this kind offers this recipe of its own skill: the recipe names the kind, or
+ * names no station at all. A station with no kind (null, or a retired kind) offers only the recipes
+ * that name none.
+ *
+ * ⚠️ A kind the game does not know is honoured as named: a recipe naming one is offered by no station
+ * until it names a real kind (the content audit reports it as an error).
+ */
 export function stationKindOffers(kind, recipe) {
-    if (!kind || isRetiredStationKind(kind)) return true;
     const kinds = recipeStationKinds(recipe);
-    return kinds.length === 0 || kinds.includes(kind);
+    return kinds.length === 0 || (!!kind && kinds.includes(kind));
 }
 
 /**

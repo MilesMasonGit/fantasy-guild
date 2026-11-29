@@ -13,10 +13,11 @@ import { KEYWORD, stationKindOf, stationSkillOf } from '../systems/effects/state
 
 /**
  * Per-station recipe pools: a station kind on the `Works as` rule, station kinds on a recipe. A
- * recipe with no kinds is offered by every station of its skill; a station with no kind offers its
- * whole skill. Only Farming still splits its recipes this way (a Field's crops, a Herb Garden's, a
- * Windmill's flour); every other skill has one building offering all of it
- * (`OneBuildingPerSkill.test.js`, where the retired craft kinds are checked).
+ * recipe with no kinds is offered by every station of its skill; a recipe naming a kind only by
+ * stations of that kind, so a station with no kind offers only the recipes naming none. Farming
+ * splits its recipes this way (a Field's crops, a Herb Garden's, a Windmill's flour), as Smithing and
+ * Cooking do (`RecipesNameTheirStation.test.js`); the retired craft kinds are checked in
+ * `OneBuildingPerSkill.test.js`.
  */
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
@@ -88,8 +89,10 @@ describe('the station kind on the Works as rule', () => {
         expect(recipeStationKinds({ stationKinds: 'field' })).toEqual([]);
     });
 
-    it('the kinds left are Farming\'s, Faith\'s, Crime\'s Hideout and Science\'s Laboratory, each with words', () => {
-        expect([...STATION_KINDS]).toEqual(['field', 'herb_garden', 'windmill', 'altar', 'shrine', 'hideout', 'laboratory']);
+    it('the kinds are Farming\'s, Faith\'s, Crime\'s Hideout, Science\'s Laboratory, Smithing\'s and Cooking\'s, each with words', () => {
+        expect([...STATION_KINDS]).toEqual([
+            'field', 'herb_garden', 'windmill', 'altar', 'shrine', 'hideout', 'laboratory', 'smelter', 'blacksmith', 'kitchen', 'brewery'
+        ]);
         for (const kind of STATION_KINDS) expect(stationKindLabel(kind)).toMatch(/\S/);
         expect(stationKindLabel('herb_garden')).toBe('Herb Garden');
     });
@@ -109,8 +112,9 @@ describe('a station offers only its kind (and recipes that name no kind)', () =>
         expect(ids(recipesForToken(def('sk_windmill')))).toEqual(['sk_compost', 'sk_flour']);
     });
 
-    it('a station with no kind offers its whole skill', () => {
-        expect(ids(recipesForToken(def('sk_farmhouse')))).toEqual(ids(getSkillRecipePool('farming')));
+    it('a station with no kind offers only the recipes that name no station: a recipe naming one is made there alone', () => {
+        expect(ids(getSkillRecipePool('farming'))).toEqual(['sk_compost', 'sk_flour', 'sk_mint', 'sk_sage', 'sk_wheat']);
+        expect(ids(recipesForToken(def('sk_farmhouse')))).toEqual(['sk_compost']);
     });
 
     it('the recipe picker lists the same pool', () => {

@@ -8,7 +8,7 @@ import { RENAMES_SYNC_KEY, renameCount, workspaceRenamesFrom } from './renames';
 
 /**
  * How the CMS's authored content becomes the files in `data/`. Recipes go through `recalculateEconomy` like everything else.
- * ⚠️ Copy, never rebuild: a recipe is spread, not reconstructed field by field, because sync drops whatever the writer does not name and a recipe carries fields with no editor behind them (`requiresContext`, `stationChargeCost`, `tokenId` outputs). `src/tests/RecipeSyncRoundTrip.test.js` pins that.
+ * ⚠️ Copy, never rebuild: a recipe is spread, not reconstructed field by field, because sync drops whatever the writer does not name and a recipe carries fields with no editor behind them (`requiresContext`, `downcycle`, `tokenId` outputs). `src/tests/RecipeSyncRoundTrip.test.js` pins that.
  */
 
 /** Flatten the CMS's skill-keyed recipe pools into the flat array the game reads. The pool key is only a grouping; the recipe's own `skill` field is what the game filters on (`recipePoolRegistry.js`). A recipe with no `skill` is stamped with its pool's key so the flattened list stays loadable. */

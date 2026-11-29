@@ -4,7 +4,7 @@ import { useEntityStore, makeLifecycleBlock, makeWeightedTokenEntry, makeTrickle
 import {
   FOUNDATION_KINDS, RESPAWN_MODES, RESPAWN_DEFAULTS, RESPAWN_MIN_MS, skillsByLayer,
   expandBearer, stationSkillOf, stationKindOf, stationKindOffers, stationKindLabel, cropTermsOf,
-  fieldOf, STANDARD_REACH_U, SKILLS, isWarCampBlock, shopCoinsOf,
+  fieldOf, STANDARD_REACH_U, SKILLS, isWarCampBlock, shopCoinsOf, bandsOfShop, shopBandFindings, FIRST_LATER_BAND_FROM,
   shrineOf, offeringTermsOf, SHRINE_MIN_MS, statementsOf, KEYWORD,
 } from '../../utils/constants';
 import { Section, Field } from '../shared/EditorLayout';
@@ -242,13 +242,22 @@ function ShopBlock({ block, items, groupNames = [], onChange }) {
   return (
     <div className="space-y-3">
       <ItemList
-        label="Price"
+        label="Price (copies from 1)"
         entries={block.price || []}
         items={items}
         canCreate={false}
         onChange={(price) => patch({ price })}
       />
       <ShopCoinsField block={block} onChange={onChange} />
+      <WholeAmountField
+        label="Coin step a copy (optional)" field="shop-coin-step" value={block.coinStep}
+        placeholder="0" hint="What each further copy in the first band adds to its coins."
+        onChange={(coinStep) => {
+          const { coinStep: _drop, ...rest } = block;
+          onChange(coinStep > 0 ? { ...rest, coinStep } : rest);
+        }}
+      />
+      <ShopBandsEditor block={block} items={items} onChange={onChange} />
       <Field label="Shop section">
         <SkillSelect value={block.section} onChange={(section) => patch({ section })} general />
       </Field>
@@ -311,6 +320,104 @@ function ShopCoinsField({ block, onChange }) {
       <p data-field="shop-coins-line" className="text-[10px] text-gray-600 mt-1.5 leading-relaxed">
         {coins > 0 ? `Asks ${coins} ${coins === 1 ? 'coin' : 'coins'} beside the items.` : 'Asks no coins.'} A whole number; blank asks none.
       </p>
+    </Field>
+  );
+}
+
+/**
+ * A whole number of 0 or more, written through `onChange` as a number (null when blank or not
+ * whole). The words typed are kept while typing.
+ */
+function WholeAmountField({ label, field, value, placeholder, hint, min = 0, onChange }) {
+  const [draft, setDraft] = useState(value == null ? '' : String(value));
+  const write = (text) => {
+    setDraft(text);
+    const n = Number(text);
+    onChange(text.trim() !== '' && Number.isInteger(n) && n >= min ? n : null);
+  };
+  return (
+    <Field label={label}>
+      <input
+        type="number" min={min} step={1} data-field={field} aria-label={label}
+        value={draft} placeholder={placeholder}
+        onChange={(e) => write(e.target.value)}
+        className="w-full" style={{ fontSize: 11 }}
+      />
+      {hint && <p className="text-[10px] text-gray-600 mt-1.5 leading-relaxed">{hint}</p>}
+    </Field>
+  );
+}
+
+/**
+ * The later price bands (`shop.bands`, `src/config/shopBands.js`): each starts at a copy, asks its
+ * own items and coins, and adds its coin step a copy. The price above is the first band.
+ */
+function ShopBandsEditor({ block, items, onChange }) {
+  const bands = Array.isArray(block.bands) ? block.bands : [];
+  const write = (next) => {
+    const { bands: _drop, ...rest } = block;
+    onChange(next.length ? { ...rest, bands: next } : rest);
+  };
+  const patchBand = (i, p) => write(bands.map((b, j) => (j === i ? { ...b, ...p } : b)));
+  const dropKey = (i, key, value) => {
+    const { [key]: _drop, ...rest } = bands[i] || {};
+    write(bands.map((b, j) => (j === i ? (value > 0 ? { ...rest, [key]: value } : rest) : b)));
+  };
+  const read = bandsOfShop(block);
+  const lastFrom = read.length ? read[read.length - 1].from : 1;
+  const findings = shopBandFindings(block);
+  return (
+    <Field label="Price bands by copy (optional)">
+      <div className="space-y-2" data-field="shop-bands">
+        {bands.map((band, i) => (
+          <div key={i} data-band={i} className="border border-gray-800 rounded p-2 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-[10px] text-gray-500">Band {i + 2}</span>
+              <RemoveButton onClick={() => write(bands.filter((_, j) => j !== i))} />
+            </div>
+            <WholeAmountField
+              key={`from-${i}-${bands.length}`}
+              label="From copy" field="shop-band-from" min={FIRST_LATER_BAND_FROM} value={band.from} placeholder={String(FIRST_LATER_BAND_FROM)}
+              onChange={(from) => patchBand(i, { from: from ?? band.from })}
+            />
+            <ItemList
+              label="Items"
+              entries={Array.isArray(band.price) ? band.price : []}
+              items={items}
+              canCreate={false}
+              onChange={(price) => patchBand(i, { price })}
+            />
+            <WholeAmountField
+              key={`coins-${i}-${bands.length}`}
+              label="Coins" field="shop-band-coins" value={band.coins} placeholder="0"
+              onChange={(coins) => dropKey(i, 'coins', coins)}
+            />
+            <WholeAmountField
+              key={`step-${i}-${bands.length}`}
+              label="Coin step a copy" field="shop-band-coin-step" value={band.coinStep} placeholder="0"
+              onChange={(coinStep) => dropKey(i, 'coinStep', coinStep)}
+            />
+          </div>
+        ))}
+        <button
+          type="button" data-field="shop-band-add"
+          onClick={() => write([...bands, { from: lastFrom + 3, price: [] }])}
+          className="flex items-center gap-1 text-[10px] text-gray-400 hover:text-gray-200"
+          style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+        >
+          <Plus size={11} /> Add a band
+        </button>
+        <p data-field="shop-bands-line" className="text-[10px] text-gray-600 leading-relaxed">
+          {read.map((b, j) => {
+            const to = read[j + 1] ? read[j + 1].from - 1 : null;
+            const copies = to == null ? `copies ${b.from}+` : (to === b.from ? `copy ${b.from}` : `copies ${b.from}-${to}`);
+            return `${copies}: ${b.coins} coins${b.coinStep > 0 ? ` +${b.coinStep} a copy` : ''}`;
+          }).join('; ')}. A copy is one standing in the place, built on or not.
+        </p>
+        {findings.map((f) => (
+          <p key={f.path} className="text-[10px] text-amber-400 leading-relaxed">{f.message}.</p>
+        ))}
+      </div>
     </Field>
   );
 }

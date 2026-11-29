@@ -52,16 +52,18 @@ export function hasRoomToBuild(instance, typeId) {
 }
 
 /**
- * The Foundation becomes `typeId` at its point, keeping its origin, and what it cost: the
- * Foundation's own price as paid and the build's `materials` as paid (`[{ itemId, quantity }]`),
- * what Salvage gives a share of (`BuildPrices`). Returns the new instance, or null when there was no
- * room after all.
+ * The Foundation becomes `typeId` at its point, keeping its origin, what it cost (the Foundation's
+ * own price as paid and the build's `materials` as paid, `[{ itemId, quantity }]`, what Salvage gives
+ * a share of, `BuildPrices`) and which Foundation it stands on (`builtOn`, its type id): the
+ * building still counts as a copy of that Foundation in the Shop's price (`Shop.copiesHere`).
+ * Returns the new instance, or null when there was no room after all.
  */
 export function buildInPlace(instance, typeId, materials = []) {
     const paid = paidAfterBuild(instance, materials);
+    const builtOn = instance?.builtOn || instance?.typeId;
     return EffectActions.transformInstance(instance, typeId, {
         fixPlaced: true,
         cause: 'build',
-        ...(paid ? { extra: { paid } } : {})
+        extra: { ...(paid ? { paid } : {}), ...(builtOn ? { builtOn } : {}) }
     });
 }

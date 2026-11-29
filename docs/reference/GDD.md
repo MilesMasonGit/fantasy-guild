@@ -1172,30 +1172,28 @@ less micromanagement than area flags).
   cooking 16, crafting 11, farming 3, alchemy 2. Stations never wear (§3), so a
   recipe costs its station nothing. A new station is idle until the player picks
   a recipe. Example: Copper Ingot = 4 Copper Ore + 1 Coal, 8 s.
-- **One building per skill** (brief 630 B1, T-307; owner 2026-11-04). A
-  skill's building (the Blacksmith for Smithing, the Kitchen for Cooking, the
-  Workshop for Crafting, the Apothecary for Alchemy, each with its variants;
-  the buildings come with the making plans, T-632) works as its skill with **no station kind**
-  ("Any station" in the CMS), so it offers **every recipe of its skill**,
-  smelting and smithing alike; the recipe list is gated by level as for any
-  station (what the guild's best hero in the skill can run, then the next two
-  as "???"). A variant is another building of the same skill and offers the
-  same list. **The craft station kinds are retired** (Furnace, Smithy,
-  Kitchen, Brewery, Tannery, Workbench, Alchemy Table, Summoning Circle):
-  a station or a recipe still naming one reads as naming none, so the old split
-  stations keep working, each offering its whole skill, until the plans'
-  buildings replace them (T-632; the Campfire, Ceramics Kiln, Grandma's Kitchen
-  and Fighter's Academy retire, T-633). The retired kinds leave data and the CMS
-  (T-635). Smithing's high levels get more than ingots and pickaxes, and Cooking
-  climbs past 35 (T-632). **Only Farming still splits its recipes by
-  kind**: a station's `Works as` may name Field, Herb Garden or Windmill, and a
-  recipe the kinds that make it (`stationKinds`, the CMS's "Made at", offered
-  on Farming recipes only); a recipe naming no kind is offered by every station
-  of its skill, and a station with no kind offers its whole skill. A saved
-  station set to a recipe its kind no longer offers says "Choose a recipe". A
+- **Recipes name their station** (brief 930 N1, T-775; owner 2026-11-28;
+  amends brief 630 B1). **Smithing has two stations, a Smelter** (ore into
+  Ingots) **and a Blacksmith** (what Ingots make), **and Cooking two, a Kitchen**
+  (food) **and a Brewery** (drinks); every other making skill has one station
+  (the Workshop for Crafting, the Apothecary for Alchemy). A
+  station's `Works as` names its kind (Smelter, Blacksmith, Kitchen, Brewery;
+  Farming's Field, Herb Garden and Windmill; Faith's Altar and Shrine), and a
+  recipe names the one station that makes it (`stationKinds`, the CMS's "Made
+  at", a one-kind list). **A recipe naming a station is made only there; a
+  recipe naming none is made at every station of its skill**, so a skill with
+  one station needs nothing named, and a station with no kind offers only the
+  recipes that name none. The recipe list is gated by level as for any station
+  (what the guild's best hero in the skill can run, then the next two as
+  "???"); building tier is no skill gate. **The older craft kinds stay
+  retired** (Furnace, Smithy, Tannery, Workbench, Alchemy Table, Summoning
+  Circle): a station or a recipe still naming one reads as naming none, so
+  today's Smithing stations keep offering every Smithing recipe until the
+  content names the new stations (T-776). A saved station set to a recipe
+  its kind no longer offers says "Choose a recipe" and keeps the pick. A
   recipe's context tags still work beside the kind.
-  *(`recipePoolRegistry.recipesForStation`, `stationKindOf`, `STATION_KINDS`,
-  `RETIRED_STATION_KINDS`)*
+  *(`recipePoolRegistry.recipesForStation`, `tokenConstants.stationKindOffers`,
+  `stationKindOf`, `STATION_KINDS`, `RETIRED_STATION_KINDS`)*
 - **Upkeep**: spawners pay per spawn (table above). The top bar shows total
   upkeep per minute; the panel shows stock and "runs out in". Unpaid = the
   spawner waits; nothing goes into debt. **Rule upkeep** (a rule that costs

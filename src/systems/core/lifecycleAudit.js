@@ -3,12 +3,16 @@
 import {
     FOUNDATION_KINDS, RESPAWN_MODES, respawnOf, foundationTierOf, foundationMinTierOf, foundationTierMeets,
     STATION_KINDS, stationKindOffers, isRetiredStationKind, retiredStationKindsOf, stationKindLabel,
+    stationKindSkill, stationKindsOfSkill, recipeStationKinds,
     isGroveSpawnerDef, shrineOf, offeringTermsOf
 } from '../../config/registries/tokenConstants.js';
 import { getPaletteEntry } from '../../config/registries/modifierPalette.js';
+import { HIDEOUT_KIND } from '../../config/registries/crime.js';
+import { LABORATORY_KIND } from '../../config/registries/mastery.js';
 import { stationSkillOf, stationKindOf, getProvidedTagsWithTiers, statementsOf, KEYWORD } from '../effects/statements.js';
 import { neverWearsReason, NEVER_WEARS_WHY } from './wearRule.js';
 import { isStandsOnWord, groundsMeet, needsText } from '../atlas/TerrainMap.js';
+import { shopBandFindings } from '../../config/shopBands.js';
 
 /**
  * The one checker for the nine Token Lifecycle blocks (`spawner`, `grows`,
@@ -305,6 +309,16 @@ export function auditLifecycleBlocks({ tokens: tokenInput, items: itemInput, rec
                 checkItemRef(err, `shop.price[${i}].itemId`, 'shop price names', entry?.itemId);
                 checkPositive(err, `shop.price[${i}].quantity`, `shop price quantity of ${show(entry?.itemId ?? '?')}`, entry?.quantity);
             });
+            for (const finding of shopBandFindings(def.shop)) err(`shop.${finding.path}`, `${finding.message}.`);
+            if (Array.isArray(def.shop.bands)) {
+                def.shop.bands.forEach((band, b) => {
+                    if (!Array.isArray(band?.price)) return;
+                    band.price.forEach((entry, i) => {
+                        checkItemRef(err, `shop.bands[${b}].price[${i}].itemId`, `price band ${b + 1} names`, entry?.itemId);
+                        checkPositive(err, `shop.bands[${b}].price[${i}].quantity`, `price band ${b + 1} quantity of ${show(entry?.itemId ?? '?')}`, entry?.quantity);
+                    });
+                });
+            }
             if (def.shop.skills !== undefined) {
                 if (!Array.isArray(def.shop.skills)) {
                     err('shop.skills', 'shop skill icons must be a list of skills.');
@@ -589,14 +603,27 @@ export function auditLifecycleBlocks({ tokens: tokenInput, items: itemInput, rec
 
     // ── Station kinds: on a station's Works as rule and on a recipe ──
     // A retired kind narrows nothing, so it is a leftover to clear, not a fault.
-    for (const [id, def] of Object.entries(tokens)) {
-        const kind = stationKindOf(def);
-        if (!kind || STATION_KINDS.includes(kind)) continue;
-        if (isRetiredStationKind(kind)) {
-            const skill = stationSkillOf(def);
-            tokenWarning(id, 'stationKind', `works as a ${stationKindLabel(kind)}, a retired station kind that narrows nothing: it offers every ${skill} recipe, as the skill's building does. Clear the kind (Any station), or delete the Token if a building replaces it.`);
-        } else {
+    const skillName = skillNamesOf(skills);
+    const kindsOf = (skill) => stationKindsOfSkill(skill).map(stationKindLabel).join(' or ');
+    /** "can be a Smelter or a Blacksmith", or, for a skill with one station, "names no station kind". */
+    const kindChoice = (skill) => (kindsOf(skill) ? `can be ${kindsOf(skill)}` : 'names no station kind');
+    const isStationRecipe = (r) => r && !(Array.isArray(r.foundationKinds) && r.foundationKinds.length > 0);
+    const stations = Object.entries(tokens)
+        .filter(([, def]) => stationSkillOf(def) && !def?.foundation)
+        .map(([id, def]) => ({ id, def, skill: stationSkillOf(def), kind: stationKindOf(def) }));
+    for (const { id, def, skill, kind } of stations) {
+        if (kind && isRetiredStationKind(kind)) {
+            tokenWarning(id, 'stationKind', `works as a ${stationKindLabel(kind)}, a retired station kind that narrows nothing: it is a ${skillName(skill)} station with no kind, offering the ${skillName(skill)} recipes that name no station. Clear the kind (Any station) or pick one, or delete the Token if a building replaces it.`);
+        } else if (kind && !STATION_KINDS.includes(kind)) {
             tokenError(id, 'stationKind', `works as the station kind ${show(kind)}; it must be one of ${STATION_KINDS.join(', ')}.`);
+        } else if (kind && stationKindSkill(kind) !== skill) {
+            tokenError(id, 'stationKind', `works as a ${skillName(skill)} ${stationKindLabel(kind)}, a ${skillName(stationKindSkill(kind))} station kind; a ${skillName(skill)} station ${kindChoice(skill)}.`);
+        }
+        // A Field's crops and a shrine's offerings have their own line above.
+        if (runsNoRecipe(kind) || hasValue(def.field) || hasValue(def.shrine)) continue;
+        const own = recipes.filter((r) => isStationRecipe(r) && r.skill === skill);
+        if (own.length > 0 && !own.some((r) => stationKindOffers(kind, r))) {
+            tokenWarning(id, 'stationKind', `works as a ${skillName(skill)} station${kind ? ` (${stationKindLabel(kind)})` : ' with no kind'} that offers nothing: every ${skillName(skill)} recipe names a station it is not. ${kindsOf(skill) ? `Pick its kind (${kindsOf(skill)}), or delete the Token.` : 'Clear the station named on those recipes, or delete the Token.'}`);
         }
     }
     for (const recipe of recipes) {
@@ -611,10 +638,27 @@ export function auditLifecycleBlocks({ tokens: tokenInput, items: itemInput, rec
         }
         for (const kind of recipe.stationKinds) {
             if (!STATION_KINDS.includes(kind) && !isRetiredStationKind(kind)) {
-                recipeError(recipe, 'stationKinds', `names the station kind ${show(kind)}; it must be one of ${STATION_KINDS.join(', ')}.`);
+                recipeError(recipe, 'stationKinds', `names the station kind ${show(kind)}, which is no station: no station offers it. It must be one of ${STATION_KINDS.join(', ')}.`);
+            } else if (recipe.skill && STATION_KINDS.includes(kind) && stationKindSkill(kind) !== recipe.skill) {
+                recipeError(recipe, 'stationKinds', `is marked Made at ${stationKindLabel(kind)}, a ${skillName(stationKindSkill(kind))} station; a ${skillName(recipe.skill)} recipe is made at ${kindsOf(recipe.skill) || `any ${skillName(recipe.skill)} station (clear the mark)`}.`);
             }
+        }
+        const live = recipeStationKinds(recipe).filter((k) => STATION_KINDS.includes(k));
+        if (live.length > 1) {
+            recipeWarning(recipe, 'stationKinds', `is marked Made at ${live.map(stationKindLabel).join(', ')}; a recipe is made at one station. Keep one.`);
         }
     }
 
     return out;
+}
+
+/** A Hideout robs and a Laboratory studies: neither runs a recipe, so neither is asked what it offers. */
+const runsNoRecipe = (kind) => kind === HIDEOUT_KIND || kind === LABORATORY_KIND;
+
+/** Skill id to its name, from the audit's `skills` (ids, skill objects or a map); an unnamed skill reads as its id. */
+function skillNamesOf(skills) {
+    const names = new Map();
+    const list = !skills ? [] : Array.isArray(skills) ? skills : Object.entries(skills).map(([id, s]) => (s?.id ? s : { id, ...(typeof s === 'object' ? s : {}) }));
+    for (const s of list) if (s && typeof s === 'object' && s.id && s.name) names.set(s.id, s.name);
+    return (id) => names.get(id) || id || 'skill-less';
 }
