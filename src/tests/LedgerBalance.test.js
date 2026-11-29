@@ -162,7 +162,8 @@ describe('a stage is its way out', () => {
         const pace = paceOf(content);
         const g = pace.gateOf(0);
         const camp = stage(r.before, 0);
-        expect(camp).toMatchObject({ place: g.place, name: g.name, ring: 1, coins: 0, asks: g.asks, floor: ['goods'], complete: true });
+        // Its place's goods are counted over a sweep of worlds: no longer a floor.
+        expect(camp).toMatchObject({ place: g.place, name: g.name, ring: 1, coins: 0, asks: g.asks, floor: [], complete: true });
         expect(camp.hours).toBeCloseTo(g.hours, 9);
         expect(camp.offPct).toBeCloseTo((g.hours * 60 / camp.budgetMinutes - 1) * 100, 0);
         expect(camp.within).toBe(false);
@@ -177,7 +178,7 @@ describe('a stage is its way out', () => {
         const r = proposeBalance(withWorld(balanceContent(), { level: 15 }), CAMP_ONLY);
         const camp = stage(r.after, 0);
         const left = r.cantFix.find(c => c.key === 'stage:0');
-        expect(left).toMatchObject({ kind: 'stage', cause: CANT_FIX.WORLD, related: [camp.place], floor: ['goods'] });
+        expect(left).toMatchObject({ kind: 'stage', cause: CANT_FIX.WORLD, related: [camp.place], floor: [] });
         expect(left.suggest.level).toMatchObject({ skill: 'forestry', from: 15 });
         expect(left.suggest.level.to).toBeLessThan(15);
         expect(left.suggest.level.to).toBeGreaterThan(1);
@@ -185,7 +186,8 @@ describe('a stage is its way out', () => {
         expect(left.suggest.coins).toBeNull();
         expect(left.message).toMatch(/^Starter Camp's way out, settling .+ ring 1 \(Forestry 15\), is had 1 h \d+ min \(\+\d+ %\) into a new game at Typical, against its budget of 30 min\./);
         expect(left.message).toMatch(/ring 1's settle level Forestry 15 → about \d+ \(the way out then .+\)\. A suggestion only: the preview writes neither\./);
-        expect(left.message).toMatch(/A floor: its goods price \(the world seed's\) is not counted, so the real way out is later\.$/);
+        // Its goods are counted now: no floor to warn of.
+        expect(left.message).not.toMatch(/A floor/);
         expect(r.proposals.filter(p => p.kind === 'world')).toEqual([]);
     });
 

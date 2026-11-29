@@ -38,6 +38,11 @@ const keyOfProfile = (profile) => Object.keys(READOUT_PROFILES).find((k) => READ
 const CURVE_KEY = keyOfProfile(TARGET);
 const FASTER_KEY = keyOfProfile(FASTER);
 
+/** The shares sold a way out is also shown at, beside the Ledger setting's (BALANCE_RULES section 8: a quarter and a half). */
+export const SHARES_SHOWN = Object.freeze([0.25, 0.5]);
+/** The shares a stage's way out is read at: {@link SHARES_SHOWN} and the setting's, each once, least first. */
+const sharesShown = (setting) => [...new Set([...SHARES_SHOWN, setting])].sort((a, b) => a - b);
+
 /** The players an entry's arrival is read at. */
 const ARRIVAL_PROFILES = Object.freeze({ opt: PROFILE.MAXED, typ: PROFILE.TYPICAL });
 
@@ -50,8 +55,8 @@ export const NOTES = Object.freeze([
     'Times are hero-work hours turned to minutes: heroes work around the clock. A skill\'s levels are one hero\'s climb on its chain; a stage and an arrival also wait for the guild\'s heroes to do all the work on the way (heroes, stages).',
     'heroes lists the reference guild\'s heroes by stage (BALANCE_RULES section 8: about one a tier, a Ledger setting), each arriving as the curve reaches its tier, and the heroes one chain has there (chainHeroes: the guild\'s, at most one maker and gatherersPerMaker gatherers).',
     'gatherers and brewers (per level and profile) are the heroes a level\'s work needs besides its maker to run in full: the gatherers down its chain and the brewers of the drinks and potions its boosts spend (each with their own gatherers), at the same profile\'s setup. chain is the share of its full pace the level runs at: the chain\'s heroes over the heroes it needs, each doing its share of everything in turn, at most 1. guild is the hero-hours the level takes: its hours times the chain\'s heroes at work, the lesser of what it needs and what it has.',
-    'A stage\'s minutes are its way out at the curve\'s player (profile; owner, 2026-11-26: leaving a stage means settling the next place), what its budget times (offPct); maxed is the same stage\'s way out at Maxed (place, name, minutes, offPct against the same budget, faster: the stage\'s minutes over its own), information only. gate is the soonest of the next stage\'s places, its level in the one or two skills it asks (asks, each by its own hero: levelMinutes) then its settle price (coins, earned from then: priceMinutes), along pathMinutes, and no sooner than the stage\'s heroes can put in that work (heroMinutes at workMinutes; byWork says they set it). needs lists what else settling it needs (the place before, the ring\'s star) at their arrivals, as information. A place\'s goods are the world seed\'s, which the ledger does not hold: the price is its coins, so every way out is a floor while its goods are not counted (floor, with its reasons in floorWhy; a level trained by fights, which are not timed, is another). gateWhy says why a stage has no way out (the last stage; no place of the next tier).',
-    'places lists the world\'s places ring by ring (one per wedge and ring, and one for each later rung its origins are of; not cells), in the order the curve\'s player (typ) settles them, with each player\'s own order (opt, typ): a guild settles each place as soon as it can, so a ring\'s places are ordered by when they are first had with every place at the ring\'s price (firstMinutes), and the nth then asks the ring\'s coins (ringCoins) times growth^(n - 1), rounded (coins; BALANCE_RULES section 8), up to the ring\'s last cell (a ring has 6 cells a step out, and a place past them asks the last cell\'s price: pricedAs, the order its price is read at), and is had at minutes. Every time in the read-out is worked out at those prices but a stage\'s way out, which is priced on the direct route (owner, 2026-11-28: opening every place is meant to be costly, and the player chooses what to open first): the place bought next after the earlier stages\' way outs in its ring (gate.coins, its order gate.order, priced as gate.pricedAs, its ring\'s price gate.ringCoins), its time if every place of the ring is opened first kept beside it as information (gate.openAll: place, name, order, pricedAs, coins, minutes; the soonest place with every place opened first, which may be another; null when it is the same place at the same order). A place whose time is a floor comes after every timed one. The goods a place asks would grow the same way, but the ledger does not count them.',
+    'A stage\'s minutes are its way out at the curve\'s player (profile; owner, 2026-11-26: leaving a stage means settling the next place), what its budget times (offPct); maxed is the same stage\'s way out at Maxed (place, name, minutes, offPct against the same budget, faster: the stage\'s minutes over its own), information only. gate is the soonest of the next stage\'s places, its level in the one or two skills it asks (asks, each by its own hero: levelMinutes) then its settle price (priceMinutes, the longer of its coins and its goods), along pathMinutes, and no sooner than the stage\'s heroes can put in that work (heroMinutes at workMinutes; byWork says they set it). needs lists what else settling it needs (the place before, the ring\'s star) at their arrivals, as information. The price (BALANCE_RULES section 8, the baseline is a possible player): sold says how its coins are paid along the direct route, a hero selling guild.shareSold of what the climbs gather (climbCoins, from this way out\'s levels the route had not climbed; carriedCoins, what the ways out before left once their prices were paid; creditCoins, paid so; shortfallCoins, earned once the levels are had, in coinMinutes, its hero time coinHeroMinutes; leftCoins, carried on). goods are the world seed\'s, read from a sweep of seeds (seeds worlds; the place as each world\'s cells of its wedge and ring, the soonest of them): their items averaged over the worlds (qty, and in how many worlds each is asked), taken first from what the route\'s climbs made and did not sell, the rest gathered beside the coins (minutes, the average over the worlds that have them; never, the worlds that do not; heroMinutes), with the easiest and hardest world\'s whole way out (wide when they are further apart than the tolerance). counted: false when no world is read for the place, and the way out is then a floor (floor, with its reasons in floorWhy; a level trained by fights, which are not timed, is another). shares is the way out at each share in guild.sharesShown (a quarter, the setting\'s, a half), each the soonest place at that share. Only a stage\'s way out sells and counts goods: an entry\'s arrival and the places list still earn a place\'s whole coins after its level, and count no goods. gateWhy says why a stage has no way out (the last stage; no place of the next tier).',
+    'places lists the world\'s places ring by ring (one per wedge and ring, and one for each later rung its origins are of; not cells), in the order the curve\'s player (typ) settles them, with each player\'s own order (opt, typ): a guild settles each place as soon as it can, so a ring\'s places are ordered by when they are first had with every place at the ring\'s price (firstMinutes), and the nth then asks the ring\'s coins (ringCoins) times growth^(n - 1), rounded (coins; BALANCE_RULES section 8), up to the ring\'s last cell (a ring has 6 cells a step out, and a place past them asks the last cell\'s price: pricedAs, the order its price is read at), and is had at minutes. Every time in the read-out is worked out at those prices but a stage\'s way out, which is priced on the direct route (owner, 2026-11-28: opening every place is meant to be costly, and the player chooses what to open first): the place bought next after the earlier stages\' way outs in its ring (gate.coins, its order gate.order, priced as gate.pricedAs, its ring\'s price gate.ringCoins), its time if every place of the ring is opened first kept beside it as information (gate.openAll: place, name, order, pricedAs, coins, minutes; the soonest place with every place opened first, which may be another; null when it is the same place at the same order). A place whose time is a floor comes after every timed one. The goods a place asks grow the same way in a stage\'s way out (gate.goods).',
     'A stage\'s content is its full content, information only and held to no budget: the later of its slowest entry\'s arrival and the time the guild\'s heroes take to put in all the work planned for it and the stages before (workMinutes, from heroMinutes of hero time: each level and each price once); pathMinutes is the slowest entry\'s path with every skill levelled side by side, and byWork says the heroes set it. An entry\'s arrival is likewise the later of its path and its own path\'s work.',
     'layouts times each skill\'s days to 99 at both layouts (a camp working the sparse or the dense layout\'s nodes; a site worked from a spawner, a Forest, an Orchard or a Quarry, the whole allowance of each of the layout\'s layoutSpawners: Ledger settings; the pace and everything else here is the timed one) and warns where they differ past the tolerance; nodesOff lists the nodes the dense layout makes past the tolerance more of (the layout check), with each layout\'s nodes.',
     'site (per entry with a work, at opt and typ) is the buildings its profile stands round the work in its site\'s places (BALANCE_RULES section 5: sitePlaces.places round the node, of which its camp, spawners and nodes, the one worked among them, take taken; room is what they leave, at most sitePlaces.buildings, at most sitePlaces.perKind boosting one kind), each with its copies and the kinds it boosts, and the camp it works from with the nodes that hands it and the spawners they stand for.',
@@ -206,6 +211,18 @@ function gateText(g) {
         openAll: g.openAll ? { place: g.openAll.place, name: g.openAll.name, order: g.openAll.order, pricedAs: g.openAll.pricedAs ?? g.openAll.order, coins: g.openAll.coins, minutes: minutes(g.openAll.hours), complete: g.openAll.complete } : null,
         minutes: minutes(g.hours), levelMinutes: minutes(g.levelHours), priceMinutes: minutes(g.priceHours), pathMinutes: minutes(g.pathHours),
         workMinutes: minutes(g.workHours), heroMinutes: minutes(g.heroHours), byWork: g.byWork, complete: g.complete,
+        coinMinutes: minutes(g.coinHours), coinHeroMinutes: minutes(g.coinHeroHours),
+        sold: g.sold ? {
+            share: round(g.sold.share, 4), coins: g.coins, climbCoins: round(g.sold.climbCoins, 1), carriedCoins: round(g.sold.carriedCoins, 1),
+            creditCoins: round(g.sold.creditCoins, 1), shortfallCoins: round(g.sold.shortfallCoins, 1), leftCoins: round(g.sold.leftCoins, 1),
+        } : null,
+        goods: g.goods ? {
+            counted: true, seeds: g.goods.seeds, never: g.goods.never, minutes: minutes(g.goods.hours), heroMinutes: minutes(g.goods.heroHours),
+            items: g.goods.items.map((i) => ({ id: i.id, name: i.name, qty: round(i.qty, 2), seeds: i.seeds })),
+            easiest: { seed: g.goods.easiest.seed, minutes: minutes(g.goods.easiest.hours) },
+            hardest: { seed: g.goods.hardest.seed, minutes: minutes(g.goods.hardest.hours) },
+            wide: g.goods.wide,
+        } : { counted: false },
         floor: g.floor.length > 0, floorWhy: g.floor.map((f) => PACE_TEXT.wayOutFloor[f]),
         needs: g.needs.map((n) => ({ key: n.key, name: n.name, minutes: minutes(n.hours) })),
     };
@@ -368,6 +385,11 @@ export function ledgerReadout(state = {}, { report = null, layouts = true, withP
         const work = stage.entries ? pace.workOfStage(s.tier) : null;
         const g = stage.gate;
         const m = pace.gateOf(s.tier, FASTER);
+        // The way out at each share sold the read-out shows, the Ledger setting's among them.
+        const shares = sharesShown(pace.settings.shareSold).map((share) => {
+            const x = pace.gateOf(s.tier, TARGET, share);
+            return { share: round(share, 4), place: x.place, name: x.place ? x.name : null, minutes: x.place ? minutes(x.hours) : null, offPct: offOf(x, s.budgetMinutes) };
+        });
         return {
             tier: s.tier, label: tierLabel(s.tier), profile: stage.profile, budgetMinutes: round(s.budgetMinutes, 3), endsAt: s.endsAt, heroes: stage.heroes,
             // What the budget times: the way out, at the curve's player.
@@ -378,6 +400,7 @@ export function ledgerReadout(state = {}, { report = null, layouts = true, withP
                 place: m.place, name: m.name, minutes: minutes(m.hours), offPct: offOf(m, s.budgetMinutes),
                 faster: g.place && Number.isFinite(g.hours) && Number.isFinite(m.hours) && m.hours > 0 ? round(g.hours / m.hours, 3) : null,
             } : null,
+            shares: g.place ? shares : [],
             gate: gateText(g),
             ...(g.place ? {} : { gateWhy: g.why === 'last' ? 'the last stage: no place after it' : `no place of ${tierLabel(g.next)} to settle` }),
             content: {
@@ -403,6 +426,7 @@ export function ledgerReadout(state = {}, { report = null, layouts = true, withP
         guild: {
             heroes: heroesOf(pace), gatherersPerMaker: pace.settings.gatherersPerMaker, layout: pace.settings.layout, layoutNodes: { ...pace.settings.layouts },
             layoutSpawners: { ...pace.settings.layoutSpawners }, sitePlaces: { ...pace.settings.sitePlaces },
+            shareSold: pace.settings.shareSold, sharesShown: sharesShown(pace.settings.shareSold),
         },
         pace: skills,
         rows,
@@ -438,11 +462,15 @@ export function readoutText(out) {
         const further = g?.order > 1 ? ` (ring ${g.ring}'s ${PACE_TEXT.placeOrder(g.order, g.pricedAs ?? g.order)}, the ring's ${g.ringCoins})` : '';
         const asks = g ? [...g.asks.map((a) => `${a.skill} ${a.level}`), ...(g.coins > 0 ? [`${g.coins} coins${further}`] : [])].join(' + ') : '';
         const way = g ? `${fmtMin(g.minutes)}${s.offPct === null ? '' : ` (${s.offPct > 0 ? '+' : ''}${s.offPct} %)`}: ${g.name}, ${asks}${g.byWork ? ', its heroes set it' : ''}${g.floor ? `, a floor (${g.floorWhy.join('; ')})` : ''}${g.openAll ? `; ${fmtMin(g.openAll.minutes)} if every place of the ring is opened first (${g.openAll.name !== g.name ? `${g.openAll.name}, ` : ''}its ${PACE_TEXT.placeOrder(g.openAll.order, g.openAll.pricedAs)}, ${g.openAll.coins} coins)` : ''}` : s.gateWhy;
+        // The price: the coins the climbs' sales paid and the shortfall's time, the goods over the worlds, and the way out at each share sold.
+        const sold = g?.sold && g.coins > 0 ? `; selling ${PACE_TEXT.share(g.sold.share)} pays ${Math.round(g.sold.creditCoins)} of its coins${g.sold.carriedCoins > 0 ? ` (${Math.round(g.sold.carriedCoins)} carried)` : ''}, ${Math.round(g.sold.shortfallCoins)} earned in ${fmtMin(g.coinMinutes)}` : '';
+        const goods = g?.goods?.counted ? `; goods over ${g.goods.seeds} worlds ${g.goods.items.map((i) => `${round(i.qty, 1)} ${i.name}`).join(', ') || 'none'}, ${fmtMin(g.goods.minutes)} to gather${g.goods.wide ? ` (the way out ${fmtMin(g.goods.easiest.minutes)} to ${fmtMin(g.goods.hardest.minutes)} by world)` : ''}` : '';
+        const shares = s.shares?.length ? `; sold ${s.shares.map((x) => `${PACE_TEXT.share(x.share)} ${fmtMin(x.minutes)}${x.place !== g?.place ? ` (${x.name})` : ''}`).join(', ')}` : '';
         const c = s.content;
         const content = c.entries ? `${fmtMin(c.minutes)}, ${c.entries} (${c.untimed})${c.workMinutes !== undefined ? `, ${fmtMin(c.workMinutes)}${c.byWork ? ' (sets it)' : ''}` : ''}` : 'nothing planned';
         const m = s.maxed;
         const maxed = m ? `${fmtMin(m.minutes)}${m.offPct === null ? '' : ` (${m.offPct > 0 ? '+' : ''}${m.offPct} %)`}${m.name !== g?.name ? `, ${m.name}` : ''}${m.faster ? `, ${m.faster}× faster` : ''}` : '—';
-        lines.push(`${s.label} | ${way} | ${maxed} | ${fmtMin(s.budgetMinutes)} | ${s.heroes} | ${content}`);
+        lines.push(`${s.label} | ${way}${sold}${goods}${shares} | ${maxed} | ${fmtMin(s.budgetMinutes)} | ${s.heroes} | ${content}`);
     }
     const places = out.places?.places || [];
     if (places.length) {

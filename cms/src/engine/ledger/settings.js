@@ -28,6 +28,7 @@ import { PLAN_TIER_LEVELS, tierOrNull, tierLevelsOf, tierLevelAt } from '../../.
  *       steadyFindsPerDay: 1,                        // a rare find on repeatable work this often a day is a steady source
  *       coinCurve: [{ tier, minutes }],              // an everyday coin cost asks one hero's coins earned in this long, from a stage on
  *       bigCoinCurve: [{ tier, minutes }],           // and a big one this long
+ *       shareSold: 1 / 3,                            // the share of what a climb gathers that a hero sells, from 0 to 1: a place's coins count it first
  *       rulesVersion: 'classless-one-job'            // which roster rules the pace follows
  *     }
  *
@@ -198,6 +199,9 @@ export const DEFAULT_LEDGER_SETTINGS = Object.freeze({
     steadyFindsPerDay: 1,
     coinCurve: DEFAULT_COIN_CURVE,
     bigCoinCurve: DEFAULT_BIG_COIN_CURVE,
+    // BALANCE_RULES section 8, the baseline is a possible player: a hero sells a third of what the climb
+    // gathers, the rest used, until the supply check measures what is really left over.
+    shareSold: 1 / 3,
     rulesVersion: RULES_VERSIONS[0].id,
 });
 
@@ -207,6 +211,11 @@ const positive = (v, fallback) => {
     return Number.isFinite(n) && n > 0 ? n : fallback;
 };
 const clone = (v) => JSON.parse(JSON.stringify(v));
+/** A share from 0 to 1, clamped; the fallback when it is no number. */
+const shareOf = (v, fallback) => {
+    const n = v === null || typeof v === 'boolean' || (typeof v === 'string' && v.trim() === '') ? NaN : Number(v);
+    return Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : fallback;
+};
 
 /**
  * Settings with every field present and sane: anything missing or unreadable falls back to its
@@ -261,6 +270,7 @@ export function settingsOf(raw) {
         steadyFindsPerDay: positive(src.steadyFindsPerDay, d.steadyFindsPerDay),
         coinCurve: Array.isArray(src.coinCurve) ? coinCurveOf(src.coinCurve) : clone(d.coinCurve),
         bigCoinCurve: Array.isArray(src.bigCoinCurve) ? coinCurveOf(src.bigCoinCurve) : clone(d.bigCoinCurve),
+        shareSold: shareOf(src.shareSold, d.shareSold),
         rulesVersion: RULES_VERSIONS.some((r) => r.id === src.rulesVersion) ? src.rulesVersion : d.rulesVersion,
     };
 }

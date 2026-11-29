@@ -271,13 +271,17 @@ describe('the read-out\'s stages', () => {
         const out = ledgerReadout(ws, { layouts: false });
         const camp = out.stages[0];
         expect(camp.gate).toMatchObject({ place: 'wedge:ores:1', name: 'Ores ring 1', ring: 1, coins: 30, asks: [{ skill: 'mining', level: 3 }], complete: true });
-        // ⭐ Fully timed, and still a floor while its goods price (the world seed's) is not counted: every way out says so.
+        // ⭐ Fully timed, its goods (the world seed's) counted over a sweep of worlds: no way out is a floor any longer.
         for (const s of out.stages.filter((x) => x.gate)) {
-            expect(s.gate.floor).toBe(true);
-            expect(s.gate.floorWhy).toEqual(["its goods price (the world seed's) is not counted"]);
+            expect(s.gate.floor).toBe(false);
+            expect(s.gate.floorWhy).toEqual([]);
+            expect(s.gate.goods).toMatchObject({ counted: true, seeds: 100 });
+            expect(s.gate.priceMinutes).toBeCloseTo(Math.max(s.gate.coinMinutes, s.gate.goods.minutes), 2);
         }
+        expect(camp.gate.sold).toMatchObject({ coins: 30, carriedCoins: 0 });
+        expect(camp.gate.sold.creditCoins + camp.gate.sold.shortfallCoins).toBeCloseTo(30, 1);
         expect(camp.minutes).toBe(camp.gate.minutes);
-        expect(camp.gate.minutes).toBeCloseTo(camp.gate.levelMinutes + camp.gate.priceMinutes, 2);
+        expect(camp.gate.minutes).toBeCloseTo(Math.max(camp.gate.levelMinutes + camp.gate.priceMinutes, camp.gate.workMinutes), 2);
         expect(camp.gate.asks[0].minutes).toBeCloseTo(camp.gate.levelMinutes, 2);
         expect(camp.offPct).toBeCloseTo((camp.gate.minutes / camp.budgetMinutes - 1) * 100, 0);
         expect(camp.content.entries).toBeGreaterThan(0);
@@ -287,8 +291,8 @@ describe('the read-out\'s stages', () => {
         // The fixture's world holds no place of Plane 4.
         expect(out.stages[3]).toMatchObject({ gate: null, minutes: null, offPct: null, gateWhy: 'no place of Plane 4 to settle' });
         const text = readoutText(out).join('\n');
-        expect(text).toMatch(/^Starter Camp \| .+: Ores ring 1, mining 3 \+ 30 coins, a floor \(its goods price \(the world seed's\) is not counted\) \| .+ \| 1 \| .+, \d+ \(\d+\)/m);
-        expect(out.notes.join(' ')).toMatch(/every way out is a floor while its goods are not counted/);
+        expect(text).toMatch(/^Starter Camp \| .+: Ores ring 1, mining 3 \+ 30 coins(, its heroes set it)?; selling a third pays \d+ of its coins, \d+ earned in .+; goods over 100 worlds .+; sold a quarter .+, a third .+, a half .+ \| .+ \| 1 \| .+, \d+ \(\d+\)/m);
+        expect(out.notes.join(' ')).toMatch(/goods are the world seed's, read from a sweep of seeds/);
         expect(text).toMatch(/^Plane 3 \| no place of Plane 4 to settle \|/m);
     });
 });

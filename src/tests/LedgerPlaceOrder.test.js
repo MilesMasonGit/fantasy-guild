@@ -209,7 +209,7 @@ describe('what else reads a place\'s price', () => {
         expect(out.stages[0].gate).toMatchObject({ order: 1, coins: RING1, ringCoins: RING1, openAll: null });
 
         const text = readoutText(out).join('\n');
-        expect(text).toMatch(new RegExp(`^Plane 1 \\| .+: Trees ring 1, .+, forestry \\d+ \\+ 38 coins \\(ring 1's 2nd place, the ring's ${RING1}\\).*; [\\d.]+ (min|h) if every place of the ring is opened first \\(its ${rung.typ.order}th place, ${rung.typ.coins} coins\\) \\|`, 'm'));
+        expect(text).toMatch(new RegExp(`^Plane 1 \\| .+: Trees ring 1, .+, forestry \\d+ \\+ 38 coins \\(ring 1's 2nd place, the ring's ${RING1}\\).*; [\\d.]+ (min|h) if every place of the ring is opened first \\(its ${rung.typ.order}th place, ${rung.typ.coins} coins\\); selling a third pays .+; sold a quarter .+ \\|`, 'm'));
         expect(text).toMatch(/^Places, ring by ring in the order Typical settles them, each asking the ring's coins x 1\.25 for each place before it/m);
         expect(text).toMatch(/^Ring 1: 1 Ores ring 1 30 [\d.]+ min \[1, 30, [\d.]+ min\]; 2 Trees ring 1 38 /m);
     });

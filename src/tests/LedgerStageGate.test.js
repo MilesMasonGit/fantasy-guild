@@ -41,7 +41,10 @@ describe('the way out of a stage', () => {
         expect(g.place).toBe(places[0].key);
         expect(g.asks).toEqual([{ skill: places[0].skill, level: 3, hours: places[0].hours }]);
         expect(g.levelHours).toBeCloseTo(places[0].hours, 9);
-        expect(g.pathHours).toBeCloseTo(places[0].hours, 9);
+        // No coins asked: its price is its goods, gathered once the level is had.
+        expect(g.coinHours).toBe(0);
+        expect(g.priceHours).toBeCloseTo(g.goods.hours, 9);
+        expect(g.pathHours).toBeCloseTo(places[0].hours + g.priceHours, 9);
         expect(g.hours).toBeCloseTo(Math.max(g.pathHours, g.workHours), 9);
         expect(pace.stageOf(0).gate).toEqual(g);
     });
@@ -64,8 +67,9 @@ describe('the way out of a stage', () => {
         expect(g.asks.map(a => a.skill)).toContain('smithing');
         expect(g.asks).toHaveLength(2);
         const [a, b] = g.asks;
-        expect(g.heroHours).toBeCloseTo(levelWork(one, a.skill, a.level) + levelWork(one, b.skill, b.level), 9);
-        expect(g.pathHours).toBeCloseTo(Math.max(a.hours, b.hours), 9);
+        // Both levels' work and its goods' (no coins asked).
+        expect(g.heroHours).toBeCloseTo(levelWork(one, a.skill, a.level) + levelWork(one, b.skill, b.level) + g.goods.heroHours, 9);
+        expect(g.pathHours).toBeCloseTo(Math.max(a.hours, b.hours) + g.goods.hours, 9);
         expect(g.byWork).toBe(true);
         expect(g.hours).toBeCloseTo(g.workHours, 9);
         expect(g.hours).toBeGreaterThan(g.pathHours);
@@ -124,7 +128,9 @@ describe('the way out of a stage', () => {
         const [f] = stageFindings(pace, 0);
         expect(f).toBeTruthy();
         expect(f.message).toMatch(new RegExp(`^Starter Camp's way out, settling .+ ring 1 \\(${g.asks[0].skill[0].toUpperCase()}${g.asks[0].skill.slice(1)} 3 and 30 coins\\), is had .+ into a new game at Typical, \\d+ % over its budget of .+ \\(±25 %\\)\\.`));
-        expect(f.message).toMatch(/ A floor: its goods price \(the world seed's\) is not counted\. /);
+        // Its price in words: the coins the climb's sales pay, and its goods over the worlds; no floor.
+        expect(f.message).toMatch(/ Its price: selling a third of what the climb gathers brings \d+ of its 30 coins; its goods, [\d.]+ on average over 100 worlds, take .+ to gather after what the climb kept/);
+        expect(f.message).not.toMatch(/A floor/);
         expect(f.message).toMatch(/Its full content \(\d+ entries, had .+ in\) is information, not held to the budget\./);
         expect(f.related).toEqual([g.place]);
     });
@@ -140,16 +146,18 @@ describe('the way out of a stage', () => {
         expect(f.message).toMatch(/^Plane 3 has no place of Plane 4 to settle, so its way out is not timed against its budget of .+\. Its full content \(\d+ entries, had .+ in\) is information\.$/);
     });
 
-    it('⭐ is a floor while a place\'s goods price is not counted: every way out says so, a level fights train besides', () => {
+    it('⭐ is no longer a floor once its place\'s goods are counted over a sweep of worlds, but a level fights train is one', () => {
         const pace = paceOf(gateWorld());
         const outs = pace.settings.stages.map(s => pace.gateOf(s.tier)).filter(g => g.place);
         expect(outs.length).toBeGreaterThan(1);
-        for (const g of outs) expect(g.floor).toEqual([WAY_OUT_FLOOR.GOODS]);
-        // Fully timed, yet a floor: the seed's goods are not in the settle rule.
+        for (const g of outs) {
+            expect(g.floor).toEqual([]);
+            expect(g.goods).toMatchObject({ counted: true });
+        }
         expect(pace.gateOf(0).complete).toBe(true);
         const fight = paceOf(gateWorld({ skills: [{ skill: 'line', level: 3 }, { skill: 'combat', level: 2 }] })).gateOf(0);
         expect(fight.asks).toContainEqual({ skill: 'combat', level: 2, hours: null });
-        expect(fight.floor).toEqual([WAY_OUT_FLOOR.GOODS, WAY_OUT_FLOOR.FIGHTS]);
+        expect(fight.floor).toEqual([WAY_OUT_FLOOR.FIGHTS]);
         expect(fight.complete).toBe(false);
         // No way out, no floor.
         expect(pace.gateOf(3)).toMatchObject({ place: null, floor: [] });

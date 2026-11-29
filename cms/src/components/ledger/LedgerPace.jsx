@@ -80,6 +80,11 @@ export default function LedgerPace({ report, onRefresh, onOpen, focusSkill }) {
                           {hoursText(g.hours)}{Number.isFinite(off) ? ` (${off >= 0 ? '+' : ''}${Math.round(off * 100)} %)` : ''}{g.floor.length ? '*' : ''}
                         </div>
                         <div>{g.name}: {wayOutAsks(g)}</div>
+                        {(g.coins > 0 || g.goods) && (
+                          <div className="text-gray-500" data-stage-price>
+                            {[...(g.coins > 0 && g.sold ? [PACE_TEXT.sold(g.sold, g.coins)] : []), ...(g.goods ? [PACE_TEXT.goods(g.goods)] : [])].join('; ')}
+                          </div>
+                        )}
                         {g.floor.length > 0 && (
                           <div className="text-gray-500" data-stage-floor>* a floor: {g.floor.map((f) => PACE_TEXT.wayOutFloor[f]).join('; ')}</div>
                         )}
@@ -118,7 +123,7 @@ export default function LedgerPace({ report, onRefresh, onOpen, focusSkill }) {
             })}
           </tbody>
         </table>
-        <p className="text-[10px] text-gray-500">* a floor, the real time later: a way out whose place's goods price (the world seed's) is not counted, or whose level asked is a fighting style's; full content with some entries or steps not timed (never reached, or a step the calculator cannot time).</p>
+        <p className="text-[10px] text-gray-500">* a floor, the real time later: a way out whose place's goods price (the world seed's) no world was read for, or whose level asked is a fighting style's; full content with some entries or steps not timed (never reached, or a step the calculator cannot time).</p>
       </section>
 
       <Layouts pace={pace} onOpen={onOpen} />

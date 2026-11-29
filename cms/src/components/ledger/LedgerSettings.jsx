@@ -334,6 +334,14 @@ export default function LedgerSettings() {
             </div>
           );
         })}
+        <div className="flex flex-wrap items-center gap-2 text-[11px] mt-2" style={{ color: 'var(--color-text-secondary)' }} data-share-sold>
+          A hero sells
+          <NumberInput
+            value={Math.round(settings.shareSold * 1000) / 10} min={0}
+            onCommit={(v) => save({ shareSold: Math.min(100, v) / 100 })} label="Share sold in percent" width={56}
+          />
+          % of what the climb to a place&apos;s level gathers (BALANCE_RULES section 8: a third, the rest used): a stage&apos;s way out pays the place&apos;s coins from those sales first, and only the rest adds time. The read-out shows the way out at a quarter and a half sold beside it.
+        </div>
       </Card>
 
       <Card title="Rules" help="The roster rules the pace follows.">

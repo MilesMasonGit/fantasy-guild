@@ -6,6 +6,7 @@ import { buildProfiles, targetKey, PROFILE, PROFILES, PROFILE_TEXT, BOOST_KIND, 
 import { starAddsRate } from './hall.js';
 import { settingsOf, minutesPerLevelAt, minutesToReach, formatMinutes, levelAtMinutes, coinMinutesAt, COIN_CURVE, boostBudgetAt, BOOST_BUDGET_KINDS, heroesAt, chainHeroesAt, paybackHoursAt } from './settings.js';
 import { ledgerCoinWorth } from './coins.js';
+import { placeGoodsSweep, wedgeRingOf } from './placeGoods.js';
 import { restRuleBusyShare } from '../balanceRules.js';
 import { HOW, COMBAT, LUCK_BELOW, parseKey, itemKey, tokenKey, recipeKey, wedgeKey, starKey, spotPoolKey, LEDGER_ENGINE_TEXT } from '../../../../src/systems/progression/ledger/engine.js';
 import { spotOf } from '../../../../src/config/registries/fishingSpots.js';
@@ -155,12 +156,18 @@ export const PACE_TEXT = Object.freeze({
     wayOutFloor: Object.freeze({
         goods: 'its goods price (the world seed\'s) is not counted',
         fights: 'a level it asks is trained by fights, which are not timed'
-    })
+    }),
+    /** A share sold in words: "a third", "a quarter", "40 %". */
+    share: (s) => (Math.abs(s - 1 / 3) < 5e-4 ? 'a third' : Math.abs(s - 0.25) < 5e-4 ? 'a quarter' : Math.abs(s - 0.5) < 5e-4 ? 'a half' : `${Math.round(s * 1000) / 10} %`),
+    /** What a way out's coins come from, in words: "selling a third of what the climb gathers brings 410 of its 2100 coins". */
+    sold: (s, coins) => `selling ${PACE_TEXT.share(s.share)} of what the climb gathers brings ${Math.round(s.creditCoins)} of its ${PACE_TEXT.coins(coins)}${s.carriedCoins > 0 ? ` (${Math.round(s.carriedCoins)} left from the ways out before)` : ''}`,
+    /** A way out's goods in words: "its goods, 30 on average over 100 worlds, take 4 min (2 min to 9 min)". */
+    goods: (g) => `its goods, ${PACE_TEXT.figure(g.items.reduce((n, i) => n + i.qty, 0))} on average over ${g.seeds} worlds, take ${PACE_TEXT.hours(g.hours)} to gather after what the climb kept${g.wide ? ` (from ${PACE_TEXT.hours(g.easiest.hours)} to ${PACE_TEXT.hours(g.hardest.hours)} for the whole way out, by world)` : ''}`
 });
 
 /**
- * Why a way out's time is a floor (`gateOf(...).floor`). ⚠️ A place's goods are the world seed's,
- * which the settle rule does not carry: while it carries none, every way out is a floor.
+ * Why a way out's time is a floor (`gateOf(...).floor`): a place's goods not counted (no world to read
+ * them from), or a level fights train.
  */
 export const WAY_OUT_FLOOR = Object.freeze({ GOODS: 'goods', FIGHTS: 'fights' });
 
@@ -218,10 +225,11 @@ export function boostTargetAt(settings, kind, tier) {
  * @param {object} content  as the ledger was built from (`{ items, tokens, recipes | recipePools, effects, skillPerks }`)
  * @param {object} ledger   `buildLedger(content)`
  * @param {object} [rawSettings]  the Ledger settings (`settings.js`)
- * @param {{ book?: object, records?: Map<string, object> }} [options]  a rate book already built; the
- *   records by entry key, for their plan blocks (read from `content` when absent)
+ * @param {{ book?: object, records?: Map<string, object>, goods?: object }} [options]  a rate book already built; the
+ *   records by entry key, for their plan blocks (read from `content` when absent); the goods the world's
+ *   cells ask over a sweep of seeds (`placeGoods.placeGoodsSweep`, worked out when first asked when absent)
  */
-export function buildPace(content, ledger, rawSettings = null, { book = null, records = null } = {}) {
+export function buildPace(content, ledger, rawSettings = null, { book = null, records = null, goods = undefined } = {}) {
     const settings = settingsOf(rawSettings);
     const rates = book || buildRateBook(content);
     const reach = ledger.reach;
@@ -1486,66 +1494,242 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
         return { hours, work };
     }
 
+    const NOTHING = Object.freeze(new Map());
+    const madeToMemo = new Map();
+    /**
+     * What a skill's levels make from a new game to `level` at a profile with no work later than stage
+     * `cap`, each level at the source {@link levelTimeTo} times it on: `Map<itemId, count>`, its chain's
+     * outputs (what its gatherers bring in is spent on the way).
+     */
+    function levelMadeTo(skill, level, profile, cap) {
+        const target = Math.min(MAX_SKILL_LEVEL, Math.floor(level));
+        if (!(target > 1)) return NOTHING;
+        const key = `${skill}|${target}|${profile}|${cap}`;
+        if (madeToMemo.has(key)) return madeToMemo.get(key);
+        const out = new Map(levelMadeTo(skill, target - 1, profile, cap));
+        const l = target - 1;
+        const row = trackOf(skill).levels[l - 1];
+        let made = null;
+        if (row && row.tier <= cap) {
+            made = row.made[profile];
+        } else {
+            const best = bestXp(skill, l, profile, cap);
+            const hours = best.xp > 0 ? (xpForLevel(l + 1) - xpForLevel(l)) / best.xp : Infinity;
+            if (best.work && Number.isFinite(hours)) {
+                made = {};
+                for (const [item, n] of Object.entries(workAt(best.work, best.profile, cap, best.at).items || {})) if (n > 0) made[item] = n * best.chain * hours;
+            }
+        }
+        for (const [item, n] of Object.entries(made || {})) out.set(item, (out.get(item) || 0) + n);
+        madeToMemo.set(key, out);
+        return out;
+    }
+    /** What a stock of items sells for at their coin worth. */
+    const worthOfStock = (stock) => {
+        let n = 0;
+        for (const [item, q] of stock) n += q * worthOf(item);
+        return n;
+    };
+
+    let goodsMemo = goods;
+    /** The goods the world's cells ask over a sweep of seeds ({@link placeGoodsSweep}), handed in or worked out when first asked; null with no world tables. */
+    const goodsSweep = () => {
+        if (goodsMemo === undefined) goodsMemo = placeGoodsSweep(content, ledger);
+        return goodsMemo;
+    };
+
+    /**
+     * A way out's goods on the direct route, seed by seed (BALANCE_RULES section 8: counted at the
+     * average of what the worlds ask): each seed's cells of the place's wedge and ring, its items grown by
+     * the place's order as its coins are, taken first from what the route's climbs made and did not sell
+     * (`stock`, less what that seed's earlier places took: `taken`), the rest gathered by a hero on each
+     * item at the stage's supply, beside the coins still to earn; a seed's place is its cell whose way out
+     * is soonest. `base` is the rest of the way out (`start`, `coinHours`, `heroHours`). Null where no world
+     * is read for the place (no tables, or no cell of its wedge and ring).
+     * `{ seeds, never, hours, heroHours, items: [{ id, name, qty, seeds }], bySeed: Map<seed, { cellId,
+     * hours, goodsHours, heroHours, took }> }`: `hours` and `heroHours` the average over the seeds whose
+     * goods can be had, `never` how many cannot, `items` the average asked of each item over all the seeds.
+     */
+    function wayOutGoods(key, pricedAs, profile, tier, stock, taken, base) {
+        const sweep = goodsSweep();
+        const wr = wedgeRingOf(key);
+        const samples = sweep && wr ? sweep.byPlace.get(`${wr.line}|${wr.ring}`) || [] : [];
+        if (!samples.length) return null;
+        const grow = (qty) => (pricedAs > 1 ? grownPrice(qty, placeTables, pricedAs - 1) : qty);
+        const bySeed = new Map();
+        const asked = new Map();
+        for (const { seed, cells } of samples) {
+            const had = taken.get(seed) || NOTHING;
+            let best = null;
+            for (const cell of cells) {
+                let goodsHours = 0;
+                let heroHours = 0;
+                const took = new Map();
+                const items = cell.items.map(i => ({ itemId: i.itemId, qty: grow(i.qty) }));
+                for (const { itemId, qty } of items) {
+                    const have = Math.max(0, (stock.get(itemId) || 0) - (had.get(itemId) || 0));
+                    const use = Math.min(qty, have);
+                    if (use > 0) took.set(itemId, use);
+                    const short = qty - use;
+                    if (!(short > 0)) continue;
+                    const s = pacedSupply(itemId, profile, tier);
+                    goodsHours = Math.max(goodsHours, s > 0 ? short / s : Infinity);
+                    heroHours += short * heroHoursOf(itemId, profile, tier);
+                }
+                const path = base.start + Math.max(base.coinHours, goodsHours);
+                const work = base.heroHours + heroHours;
+                const hours = Math.max(path, Number.isFinite(work) ? hoursForWork(work) : Infinity);
+                if (!best || hours < best.hours) best = { cellId: cell.cellId, hours, goodsHours, heroHours, took, items };
+            }
+            bySeed.set(seed, best);
+            for (const { itemId, qty } of best.items) {
+                if (!asked.has(itemId)) asked.set(itemId, { qty: 0, seeds: 0 });
+                const a = asked.get(itemId);
+                a.qty += qty;
+                a.seeds++;
+            }
+        }
+        const timed = [...bySeed.values()].filter(b => Number.isFinite(b.hours));
+        const mean = (f) => (timed.length ? sum(timed.map(f)) / timed.length : Infinity);
+        return {
+            seeds: samples.length, never: samples.length - timed.length,
+            hours: mean(b => b.goodsHours), heroHours: mean(b => b.heroHours),
+            items: [...asked].map(([id, a]) => ({ id, name: nameOf(itemKey(id)), qty: a.qty / samples.length, seeds: a.seeds })).sort((a, b) => b.qty - a.qty || a.id.localeCompare(b.id)),
+            bySeed
+        };
+    }
+
+    const NO_ROUTE = Object.freeze({ levels: Object.freeze({}), purse: 0, stock: NOTHING, taken: NOTHING });
+    const routeMemo = new Map();
+    /**
+     * What the direct route has done before stage `tier`'s way out at a profile and share sold: the level
+     * each skill was climbed to by the earlier stages' ways out (`levels`), the coins their sales left
+     * once their prices were paid (`purse`), what their climbs made and did not sell (`stock`), and the
+     * goods each seed's earlier places took from it (`taken`, by seed).
+     */
+    function routeBefore(tier, profile, share) {
+        const key = `${tier}|${profile}|${share}`;
+        if (routeMemo.has(key)) return routeMemo.get(key);
+        const prev = stageTiers.filter(t => t < tier).pop();
+        let out = NO_ROUTE;
+        if (prev !== undefined) {
+            const g = gateOf(prev, profile, share);
+            out = g.place && g.route ? g.route : routeBefore(prev, profile, share);
+        }
+        routeMemo.set(key, out);
+        return out;
+    }
+
     /**
      * Settling one place as the way out of stage `tier` at the curve's player: its level in each
      * skill it asks (each by its own hero, with no work past the stage: {@link levelTimeTo}), then its
-     * price (`priceHours`: its coins, earned from then), the path (`pathHours`); and the guild's
-     * hero-hours for both (`heroHours`: each level's work and the price once), put in by the guild's
-     * heroes ({@link hoursForWork}). What else settling it needs (the place before, the ring's star)
-     * is left out: it has its own times. Its `coins` are its ring's price grown by its order in the
+     * price (`priceHours`), the path (`pathHours`); and the guild's hero-hours for both (`heroHours`: each
+     * level's work and the price once), put in by the guild's heroes ({@link hoursForWork}). What else
+     * settling it needs (the place before, the ring's star) is left out: it has its own times.
+     *
+     * The price (BALANCE_RULES section 8, the baseline is a possible player): its coins are paid first from
+     * the share sold (`share`, the Ledger setting by default) of what the route's climbs made (`sold`:
+     * `climbCoins` from this way out's levels past the route's, `carriedCoins` left by the ways out before,
+     * `creditCoins` paid so, `shortfallCoins` still to earn, `leftCoins` carried on), the shortfall earned
+     * once its levels are had (`coinHours`, `coinHeroHours`); its goods, the world seed's, are averaged over a
+     * sweep of seeds ({@link wayOutGoods}: `goods`, null when no world is read, a floor then), gathered beside
+     * the coins, so `priceHours` is the longer of the two. `route` is the route once it is settled, for the
+     * next stage's way out.
+     *
+     * Its `coins` are its ring's price grown by its order in the
      * ring on the direct route (`order`, {@link directOrderOf}; null at a growth of 1; `pricedAs` the order
      * its price is read at, at most the ring's cells), `openOrder` its order when every place of the ring
      * is settled as soon as it can be ({@link ringOrder}), `ringCoins` the ring's price. `openAll` prices
-     * it at `openOrder` instead. `levels` (`{ skill: level }`) and `coins` (the ring's price, grown by the
+     * it at `openOrder` instead, on the same route. `levels` (`{ skill: level }`) and `coins` (the ring's price, grown by the
      * same order) time it as if it asked those instead. `profile`: the player it is timed for, the curve's by default.
      */
-    function placeWayOut(key, tier, { levels = null, coins = null, openAll = false, profile = TARGET } = {}) {
+    function placeWayOut(key, tier, { levels = null, coins = null, openAll = false, profile = TARGET, share = settings.shareSold } = {}) {
         const at = reach.get(key);
         const base = at.rule;
         const ringed = placesGrow && Number.isInteger(base.ring);
         const placed = ringed ? ringOrder(base.ring, profile).get(key) : null;
-        const order = !ringed ? null : openAll ? placed?.order ?? null : directOrderOf(base.ring, tier, profile);
+        const order = !ringed ? null : openAll ? placed?.order ?? null : directOrderOf(base.ring, tier, profile, share);
         const pricedAs = order === null ? null : Math.min(order, ringCellsOf(base.ring));
         const repriced = ringed && !openAll && pricedAs !== (placed?.pricedAs ?? null);
         // The same place asking other levels or coins: what a settle level or a ring's coins moved would give.
         const rule = levels || coins !== null || repriced
             ? { ...base, gates: base.gates.map(g => ({ ...g, level: levels?.[g.skill] ?? g.level })), coins: coins ?? base.coins, ...(repriced ? { pricedAs } : {}) }
             : base;
+        const route = routeBefore(tier, profile, share);
         let start = 0;
         let complete = true;
+        let fights = false;
         let levelHeroHours = 0;
         const asks = [];
-        const floor = [];
-        // ⚠️ Its goods are the world seed's: the rule carries none, so its price here is its coins alone.
-        if (!list(rule.inputs).length) floor.push(WAY_OUT_FLOOR.GOODS);
+        const climbed = { ...route.levels };
+        const made = new Map();
         for (const g of rule.gates) {
             // Combat and a fighting style are trained by fights, which the calculator does not time: a floor.
             if (g.skill === COMBAT || isCombatStyle(g.skill)) {
                 asks.push({ skill: g.skill, level: g.level, hours: null });
                 complete = false;
-                if (!floor.includes(WAY_OUT_FLOOR.FIGHTS)) floor.push(WAY_OUT_FLOOR.FIGHTS);
+                fights = true;
                 continue;
             }
             const { hours, work } = levelTimeTo(g.skill, g.level, profile, tier);
             asks.push({ skill: g.skill, level: g.level, hours });
             if (hours > start) start = hours;
             levelHeroHours += work;
+            // The levels the route has not climbed yet make what this way out sells and keeps.
+            const from = climbed[g.skill] ?? 1;
+            if (g.level > from && Number.isFinite(hours)) {
+                const below = levelMadeTo(g.skill, from, profile, tier);
+                for (const [item, n] of levelMadeTo(g.skill, g.level, profile, tier)) {
+                    const d = n - (below.get(item) || 0);
+                    if (d > 0) made.set(item, (made.get(item) || 0) + d);
+                }
+                climbed[g.skill] = g.level;
+            }
         }
-        const give = rule.gives.find(x => x.key === key) || { key, chance: 1 };
-        const price = stepOf(rule, give, profile, at.tier, start);
-        const pathHours = start + price.hours;
         const asked = placeCoins(key, rule, profile);
-        // A settle step's work is its coins earned (`stepWork`), worked out here for the coins asked.
-        const priceWork = rule === base ? stepWork(key, profile, new Map())
-            : asked > 0 ? coinCostHours(asked, profile, Math.min(at.tier, budgetTierOf(rule.ring ?? rule.floor))) : 0;
-        const heroHours = levelHeroHours + priceWork;
+        const climbCoins = share * worthOfStock(made);
+        const credit = Math.min(asked, route.purse + climbCoins);
+        const shortfall = Math.max(0, asked - credit);
+        const coinCap = Math.min(at.tier, budgetTierOf(rule.ring ?? rule.floor));
+        const coinHours = shortfall > 0 ? coinHoursFrom(profile, coinCap, shortfall, start) : 0;
+        const coinHeroHours = shortfall > 0 ? coinCostHours(shortfall, profile, coinCap) : 0;
+        const sold = { share, climbCoins, carriedCoins: route.purse, creditCoins: credit, shortfallCoins: shortfall, leftCoins: route.purse + climbCoins - credit };
+        const stock = new Map(route.stock);
+        for (const [item, n] of made) stock.set(item, (stock.get(item) || 0) + n * (1 - share));
+        const goods = wayOutGoods(key, pricedAs, profile, tier, stock, route.taken, { start, coinHours, heroHours: levelHeroHours + coinHeroHours });
+        const goodsHours = goods ? goods.hours : 0;
+        const goodsHeroHours = goods ? goods.heroHours : 0;
+        const priceHours = Math.max(coinHours, goodsHours);
+        const pathHours = start + priceHours;
+        const heroHours = levelHeroHours + coinHeroHours + goodsHeroHours;
         const workHours = Number.isFinite(heroHours) ? hoursForWork(heroHours) : Infinity;
         const hours = Math.max(pathHours, workHours);
+        const floor = [...(goods || list(rule.inputs).length ? [] : [WAY_OUT_FLOOR.GOODS]), ...(fights ? [WAY_OUT_FLOOR.FIGHTS] : [])];
+        let goodsOut = null;
+        if (goods) {
+            const each = [...goods.bySeed].map(([seed, b]) => ({ seed, cellId: b.cellId, hours: b.hours }));
+            const easiest = each.reduce((a, b) => (b.hours < a.hours ? b : a));
+            const hardest = each.reduce((a, b) => (b.hours > a.hours ? b : a));
+            const wide = Number.isFinite(hours) && hours > 0 && (hardest.hours - easiest.hours) / hours * 100 > settings.tolerancePct + 1e-9;
+            goodsOut = { counted: true, seeds: goods.seeds, never: goods.never, hours: goodsHours, heroHours: goodsHeroHours, items: goods.items, easiest, hardest, wide };
+        }
+        // What the route holds once this place is settled: for the next stage's way out.
+        const taken = new Map(route.taken);
+        if (goods) {
+            for (const [seed, b] of goods.bySeed) {
+                if (!b.took.size) continue;
+                const t = new Map(taken.get(seed) || NOTHING);
+                for (const [item, n] of b.took) t.set(item, (t.get(item) || 0) + n);
+                taken.set(seed, t);
+            }
+        }
         return {
             place: key, name: nameOf(key), ring: rule.ring ?? null, asks, coins: asked, ringCoins: rule.coins || 0, order, pricedAs, openOrder: placed?.order ?? null,
-            levelHours: start, priceHours: price.hours, pathHours, levelHeroHours, heroHours, workHours, hours,
+            levelHours: start, priceHours, coinHours, pathHours, levelHeroHours, coinHeroHours, heroHours, workHours, hours,
             byWork: Number.isFinite(hours) && workHours > pathHours, complete: complete && Number.isFinite(hours),
-            floor: Number.isFinite(hours) ? floor : []
+            floor: Number.isFinite(hours) ? floor : [],
+            sold, goods: goodsOut,
+            route: { levels: climbed, purse: sold.leftCoins, stock, taken }
         };
     }
 
@@ -1556,34 +1740,35 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
      * and nothing else of the ring before it, so the place is one after the earlier stages' way outs in
      * its ring.
      */
-    function directOrderOf(ring, tier, profile = TARGET) {
+    function directOrderOf(ring, tier, profile = TARGET, share = settings.shareSold) {
         let n = 1;
         for (const t of stageTiers) {
             if (t >= tier) break;
-            const g = gateOf(t, profile);
+            const g = gateOf(t, profile, share);
             if (g.place && g.ring === ring) n++;
         }
         return n;
     }
     const gateMemo = new Map();
     /**
-     * The way out of a stage at a profile, the curve's player by default (BALANCE_RULES section 8, owner 2026-11-26:
+     * The way out of a stage at a profile, the curve's player by default, and a share sold, the Ledger
+     * setting's by default (BALANCE_RULES section 8, owner 2026-11-26:
      * leaving a stage means settling the next place): the soonest of the next stage's places
      * ({@link placeWayOut}), each priced on the direct route, with the stage's heroes, a fully timed one before any floor.
-     * `{ tier, next, why, heroes, place, name, ring, asks: [{ skill, level, hours }], coins, ringCoins, order,
-     * pricedAs, openOrder, levelHours, priceHours, pathHours, levelHeroHours, heroHours, workHours, hours, byWork, complete,
-     * floor, needs: [{ key, name, hours }], places, openAll }`: `openAll` (`{ place, name, order, pricedAs,
+     * `{ tier, next, why, profile, heroes, place, name, ring, asks: [{ skill, level, hours }], coins, ringCoins, order,
+     * pricedAs, openOrder, levelHours, priceHours, coinHours, pathHours, levelHeroHours, coinHeroHours, heroHours, workHours, hours, byWork, complete,
+     * floor, sold, goods, route, needs: [{ key, name, hours }], places, openAll }`: `openAll` (`{ place, name, order, pricedAs,
      * coins, hours, complete }`, null when it is the same place at the same order) the way out with every
      * place of the ring opened as soon as it can be, information only; `why` is null, `'last'` for the last stage, or
      * `'none'` when no place is of the next stage's tier; `floor` why its time is a floor
      * ({@link WAY_OUT_FLOOR}, none when it is never had); `needs` what else settling the place needs,
      * each at its arrival, as information; `places` how many it was the soonest of.
      */
-    function gateOf(tier, profile = TARGET) {
-        const memoKey = `${tier}|${profile}`;
+    function gateOf(tier, profile = TARGET, share = settings.shareSold) {
+        const memoKey = `${tier}|${profile}|${share}`;
         if (gateMemo.has(memoKey)) return gateMemo.get(memoKey);
         const next = stageTiers.find(t => t > tier) ?? null;
-        const base = { tier, next, profile, heroes: heroesAt(settings, tier), place: null, hours: null, needs: [], places: 0, floor: [] };
+        const base = { tier, next, profile, share, heroes: heroesAt(settings, tier), place: null, hours: null, needs: [], places: 0, floor: [] };
         let out;
         if (next === null) {
             out = { ...base, why: 'last' };
@@ -1591,14 +1776,14 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
             const keys = placesByTier.get(next) || [];
             // A place whose time is a floor (a fighting style's level) comes after every timed one.
             const soonest = (a, b) => b.complete - a.complete || a.hours - b.hours || a.heroHours - b.heroHours || a.place.localeCompare(b.place);
-            const timed = keys.map(k => placeWayOut(k, tier, { profile })).sort(soonest);
+            const timed = keys.map(k => placeWayOut(k, tier, { profile, share })).sort(soonest);
             if (!timed.length) {
                 out = { ...base, why: 'none' };
             } else {
                 const best = timed[0];
                 const needs = reach.get(best.place).rule.needs.map(k => ({ key: k, name: nameOf(k), hours: arrivalOf(k, profile).hours }));
                 // With every place opened first the soonest may be another place: the stage's time then.
-                const every = best.order === null ? null : keys.map(k => placeWayOut(k, tier, { openAll: true, profile })).sort(soonest)[0];
+                const every = best.order === null ? null : keys.map(k => placeWayOut(k, tier, { openAll: true, profile, share })).sort(soonest)[0];
                 const openAll = every && (every.place !== best.place || every.order !== best.order)
                     ? { place: every.place, name: every.name, order: every.order, pricedAs: every.pricedAs, coins: every.coins, hours: every.hours, complete: every.complete }
                     : null;
@@ -1661,7 +1846,9 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
     const wayOutNever = (g) => {
         const level = g.asks.find(a => a.hours !== null && !Number.isFinite(a.hours));
         if (level) return `no work of ${PACE_TEXT.skill(level.skill)} reaches ${level.level} by then`;
-        return Number.isFinite(g.priceHours) ? 'its time cannot be worked out' : PACE_TEXT.noCoins;
+        if (!Number.isFinite(g.coinHours ?? g.priceHours)) return PACE_TEXT.noCoins;
+        if (g.goods && !Number.isFinite(g.goods.hours)) return 'its goods are not had by then in any world';
+        return 'its time cannot be worked out';
     };
     /** A stage's full content in words: "146 entries, had 7 h in". */
     const contentWords = (s) => `${s.entries} entr${s.entries === 1 ? 'y' : 'ies'}, had ${PACE_TEXT.hours(s.hours)} in`;
@@ -1813,9 +2000,11 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
                 : `is never had at ${AT_TARGET}: ${wayOutNever(g)}`;
             const heroes = g.byWork ? ` Its ${PACE_TEXT.heroes(g.heroes)} set it: ${PACE_TEXT.hours(g.heroHours)} of the guild's work, where the levels side by side and the price take ${PACE_TEXT.hours(g.pathHours)}.` : '';
             const floor = g.floor.length ? ` A floor: ${g.floor.map(f => PACE_TEXT.wayOutFloor[f]).join(', and ')}.` : '';
+            const parts = [...(g.coins > 0 ? [PACE_TEXT.sold(g.sold, g.coins)] : []), ...(g.goods ? [PACE_TEXT.goods(g.goods)] : [])];
+            const price = parts.length ? ` Its price: ${parts.join('; ')}.` : '';
             const later = g.needs.filter(n => n.hours > g.hours);
             const needs = later.length ? ` Settling it also waits for ${later.map(n => `${n.name} (had ${PACE_TEXT.hours(n.hours)} in)`).join(' and ')}.` : '';
-            add('stage-budget', `stage:${stage.tier}`, `${settling}, ${when}.${openAll}${heroes}${floor}${needs}${content ? `${content}, not held to the budget.` : ''}`, {
+            add('stage-budget', `stage:${stage.tier}`, `${settling}, ${when}.${price}${openAll}${heroes}${floor}${needs}${content ? `${content}, not held to the budget.` : ''}`, {
                 name: label, related: [g.place]
             });
         }
@@ -1955,7 +2144,7 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
     function otherLayoutPace() {
         if (!otherPace) {
             const other = settings.layout === 'sparse' ? 'dense' : 'sparse';
-            otherPace = buildPace(content, ledger, { ...settings, layout: other }, { book: rates, records: plans });
+            otherPace = buildPace(content, ledger, { ...settings, layout: other }, { book: rates, records: plans, goods: goodsMemo });
         }
         return otherPace;
     }
@@ -3040,9 +3229,14 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
         stageOf,
         /**
          * The way out of a stage: the soonest of the next stage's places, its levels and its price, with the stage's heroes (what its
-         * budget times), at the curve's player unless another profile is named (Maxed's is the how-much-faster figure).
+         * budget times), at the curve's player unless another profile is named (Maxed's is the how-much-faster figure),
+         * selling the Ledger setting's share of what the route's climbs gather unless another share is named.
          */
-        gateOf: (tier, profile = TARGET) => gateOf(tier, profile),
+        gateOf: (tier, profile = TARGET, share = settings.shareSold) => gateOf(tier, profile, share),
+        /** What a skill's levels make from a new game to a level at a profile with no work past a stage, as a way out climbs them: `Map<itemId, count>`. */
+        levelMadeTo: (skill, level, profile = TARGET, cap = maxTier) => Object.fromEntries(levelMadeTo(skill, level, profile, cap)),
+        /** The goods the world's cells ask over a sweep of seeds, by wedge and ring (`placeGoods.placeGoodsSweep`); null with no world tables. */
+        goodsSweep,
         /**
          * A stage's way out re-timed as if its place asked other levels (`{ skill: level }`) or its ring
          * other coins (the ring's price, which the place asks grown by its order on the direct route): what moving its
