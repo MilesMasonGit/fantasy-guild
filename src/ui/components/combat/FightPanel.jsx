@@ -21,7 +21,7 @@ import { fightsOf, subscribeFights, subscribeMoments, startFightWatch, TONE, OUT
 import { LANDED_MS, MOVE_MS, LANDED_TONE, landedDelayMs, landedIcon, landedToneName } from './hitLook.js';
 import { HitParts, ResistChips, resistTip } from './CombatStatParts.jsx';
 import { fightPanelView, levelText, styleName, damageText, damageTypeName } from './fightView.js';
-import { lengthText, elapsedText } from '../../../utils/Formatters.js';
+import { lengthText, elapsedText, chanceFigure } from '../../../utils/Formatters.js';
 import { t } from '../../../i18n/index.js';
 
 /**
@@ -371,7 +371,7 @@ export const FightStats = ({ view }) => {
 const Attack = ({ m, last }) => (
     <Tooltip
         title={m.name}
-        lines={[m.hits ? damageTypeName(m.type) : t('fight.moves.noHit'), m.effect, m.share != null ? t('fight.moves.share', { n: m.share }) : null, last ? t('fight.moves.lastMove') : null]}
+        lines={[m.hits ? damageTypeName(m.type) : t('fight.moves.noHit'), m.effect, m.share != null ? t('fight.moves.share', { n: chanceFigure(m.share) }) : null, last ? t('fight.moves.lastMove') : null]}
     >
         <div className="flex items-center gap-2 cursor-help" style={{ minHeight: 26 }} data-fight-move={m.name} data-fight-move-last={last ? 'true' : 'false'}>
             <span
@@ -382,6 +382,7 @@ const Attack = ({ m, last }) => (
             </span>
             <span className={`ui-text-body font-bold ${last ? 'text-white' : 'text-gi-text'}`}>{m.name}</span>
             <span className="ui-text-small text-gi-muted">{m.hits ? damageTypeName(m.type) : t('fight.moves.noHit')}</span>
+            {m.chance && <span className="ui-text-small text-gi-muted" data-fight-move-chance>{m.chance}</span>}
             {last && <span className="ml-auto ui-text-small" style={{ color: 'var(--color-ui-gold)' }}>{t('fight.window.justUsed')}</span>}
         </div>
     </Tooltip>

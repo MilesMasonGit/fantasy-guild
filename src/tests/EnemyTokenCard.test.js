@@ -155,7 +155,7 @@ describe('the card as drawn', () => {
         expect(q(fight, '[data-enemy-card-level]')).toBeNull();
         expect(q(fight, '[data-enemy-card-hp]')).toBeNull();
         expect(q(fight, '[data-enemy-card-style]')).toBeNull();
-        expect([...fight.querySelectorAll('[data-enemy-card-move]')].map(words)).toEqual(['Peck Stab', 'Flutter Flutter on itself, for one attack']);
+        expect([...fight.querySelectorAll('[data-enemy-card-move]')].map(words)).toEqual(['50% Peck Stab', '50% Flutter Flutter on itself, for one attack']);
         expect([...q(fight, '[data-enemy-card-resists="some"]').children].map(text)).toEqual(['Slash 25%', 'Crush 25%', 'Stab 25%']);
         expect(text(q(fight, '[data-enemy-card-weak="some"]'))).toBe('Fire 50%');
         expect(q(fight, '[data-enemy-card-attack-every]')).not.toBeNull();

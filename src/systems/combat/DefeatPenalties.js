@@ -5,10 +5,13 @@ import { InventoryManager } from '../inventory/InventoryManager.js';
 import * as EquipmentManager from '../equipment/EquipmentManager.js';
 import { getItem } from '../../config/registries/itemRegistry.js';
 import { getEquippedEntries, isGearCategory, isSustenanceCategory } from '../../config/registries/equipmentConstants.js';
+import * as HeroEffects from '../hero/HeroEffects.js';
+import { isDrinkLike } from '../core/consumableRule.js';
 import { DEFEAT_PENALTY } from '../../config/loopConstants.js';
 
 /**
- * What losing a fight costs: a share of each carried food/drink stack, and a
+ * What losing a fight costs: a share of the carried food and of the Drink slot's stack (a drink,
+ * a work potion or an elixir alike), and a
  * chance to permanently lose each equipped gear piece. Returns the losses as
  * display names (`"25 Pie"` for part of a stack, `"Sword"` for a destroyed
  * piece) and announces nothing itself; the caller sends ONE defeat notification.
@@ -23,15 +26,15 @@ export function applyDefeatPenalties(heroId) {
     if (!hero) return lost;
     const equipped = getEquippedEntries(hero);
 
-    // 1. Consumable stack loss: a share of each CARRIED food/drink item's banked
-    //    stack is destroyed. Walks the hero's grid, not any container.
-    //
-    //    Food and drink only. The Consumable class (elixirs) is exempt: defeat keeps the cost it
-    //    had before elixirs were drunk, and softening or widening it is the owner's call.
+    // 1. Consumable stack loss: a share of each CARRIED food item's banked stack and of the
+    //    Drink slot's (the one drink-like item: a drink, work potion or elixir) is destroyed.
+    //    Walks the hero's grid, not any container. Poisons, bait, arrows and Motes are not
+    //    drinks and keep their stacks.
     //    ⚠️ A slot can still hold an item the CMS has since made not equippable (no category):
     //    it must not cost a share of that item's whole Bank stack.
     for (const entry of equipped) {
-        if (!isSustenanceCategory(entry.category)) continue;
+        const isDrink = isDrinkLike(entry.category, HeroEffects.itemStatements(entry.itemId));
+        if (!isSustenanceCategory(entry.category) && !isDrink) continue;
         const banked = InventoryManager.getItemCount(entry.itemId);
         const loss = Math.ceil(banked * DEFEAT_PENALTY.CONSUMABLE_LOSS_RATIO);
         if (loss > 0) {
