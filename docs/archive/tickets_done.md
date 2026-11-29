@@ -628,3 +628,4 @@ T-314 — An enemy's moves shown as percentages on its card, in the fight window
 T-782 — Defeat takes a quarter of the one drink-like item, elixirs and work potions too (brief 950 F2) — 83d34cebf — 2026-11-28
 T-793 — The ledger read-out judges the Typical player against the pace curve; Maxed is the how-much-faster figure (read-out format 10) — 683486ea7 — 2026-11-28
 T-792 — A stage's way out sells a share of what the climb gathers (setting shareSold, default a third) and counts the place's goods over 100 world seeds (read-out format 11) — 7dc428e6f — 2026-11-28
+T-772 — A carried shrine's light does not burn; it burns again once put down — 0e1be54d9 — 2026-11-29

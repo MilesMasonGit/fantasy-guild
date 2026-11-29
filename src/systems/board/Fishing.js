@@ -22,9 +22,11 @@ import { isSummoned } from '../hero/summoned.js';
  * Fishing. A water Token (one with catch pools, `catchPools.js`) never runs out and makes no Outputs
  * of its own: each finished cycle lands one catch.
  *
- * - **The tool kind** in the hero's hands picks the pool: the first held tool the water has a pool
- *   for, and that kind's first pool that holds where the water stands. A tool's tier never gates; a
- *   better one is faster, may carry its own bonus, and may spend less Bait (`fishRules.baitSavingOf`).
+ * - **The tool kind** in the hero's hands picks the pool: the kind of the first held tool the water
+ *   has a pool for, and that kind's first pool that holds where the water stands. The best held tool
+ *   of that kind fishes (`HeroTools.catchToolOf`). A tool's tier never gates; a better one is faster
+ *   (its Speed, lent only here), may carry its own bonus, and may spend less Bait
+ *   (`fishRules.baitSavingOf`).
  * - **A lure** (a rod only, `toolKinds.takesLure`): the first carried in a consumable cell, in grid
  *   order, that the Bank still holds and that names a fish the pool holds picks that fish, at that
  *   fish's own catch time. Above the hero's Fishing level, they do not fish ({@link levelNeededOf}).
