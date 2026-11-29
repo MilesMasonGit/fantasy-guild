@@ -279,17 +279,19 @@ describe('Sell sells the Bank stack for its worth, after a confirm', () => {
         return view;
     };
     const q = (view, sel) => drawerOf(view).querySelector(sel);
+    const all = (view) => fireEvent.click(q(view, '[data-item-amount-preset="all"]'));
 
     it('there is no Discard: Sell stands in its place', () => {
         InventoryManager.addItem('dr_ore', 7);
         const view = open('dr_ore');
         expect(q(view, '[data-item-drawer-discard]')).toBeNull();
-        expect(q(view, '[data-item-drawer-sell]').textContent).toBe('Sell');
+        expect(q(view, '[data-item-drawer-sell]').textContent).toBe('Sell 4');
     });
 
-    it('asks first, saying what it pays; Cancel keeps the stack and the coins', () => {
+    it('All asks first, saying what it pays; Cancel keeps the stack and the coins', () => {
         InventoryManager.addItem('dr_ore', 7);
         const view = open('dr_ore');
+        all(view);
         expect(q(view, '[data-item-drawer-sell-confirm]')).toBeNull();
         fireEvent.click(q(view, '[data-item-drawer-sell]'));
         expect(q(view, '[data-item-drawer-sell-confirm]').textContent).toMatch(/Sell all 7 Drawer Ore in the Bank for 14 coins\?.*Worn gear stays worn/);
@@ -299,9 +301,10 @@ describe('Sell sells the Bank stack for its worth, after a confirm', () => {
         expect(getCoins()).toBe(0);
     });
 
-    it('Confirm sells the whole stack and the coins rise by its worth', () => {
+    it('Confirm on All sells the whole stack and the coins rise by its worth', () => {
         InventoryManager.addItem('dr_ore', 7);
         const view = open('dr_ore');
+        all(view);
         fireEvent.click(q(view, '[data-item-drawer-sell]'));
         fireEvent.click(q(view, '[data-item-drawer-sell-yes]'));
         expect(InventoryManager.getItemCount('dr_ore')).toBe(0);
@@ -327,6 +330,7 @@ describe('Sell sells the Bank stack for its worth, after a confirm', () => {
         const bankBefore = InventoryManager.getItemCount('dr_sword');
         expect(bankBefore).toBeGreaterThan(0);
         const view = open('dr_sword');
+        all(view);
         fireEvent.click(q(view, '[data-item-drawer-sell]'));
         fireEvent.click(q(view, '[data-item-drawer-sell-yes]'));
         expect(InventoryManager.getItemCount('dr_sword')).toBe(0);

@@ -420,12 +420,16 @@ item held.
   break chance, weapon stats, arrow, resists and cuts, what it restores, the description); then the
   **actions** and **Collected this run** small at the foot. The mat stays put while the Bank and
   the drawer lie over it. *New, unapproved.*
-- **The drawer's actions** (briefs 400 B4, 870 C1): one row of main `KitButton`s, **Use N** first
-  (an item with a Use only) and **Sell**. Over the row, for an item with a Use, the amount: four
+- **The drawer's actions** (briefs 400 B4, 870 C1, 970 P7): one row of main `KitButton`s, **Use N**
+  first (an item with a Use only) and **Sell N**. Over the row, for every item, the amount: four
   small square chips in one row, **1 · 50% · All -1 · All**, on the tag pills' dark fill with the
   frames' line, muted words, white on hover, the chip matching the amount in gold (as a selected
   tab), greyed where it would mean 1 on a stack of one; under them a `ui-range` slider over the
-  stack (none for a stack of one). Under the row, after a Use, one small line of what came ("Used 5
+  stack and, at its right, a small number box on the same dark fill, white bold figures (neither
+  for a stack of one). The same control is each line of the Bank's **Sell selected** window (a
+  `GIModal`: item icon, name, count in the Bank and the line's coins in gold over each line's
+  control; a row of the same chips over every line; the total in amber and Confirm, Cancel at the
+  foot). Under the row, after a Use, one small line of what came ("Used 5
   Bird Nest: 7 Wheat Seed, 2 Oak Seedling and 4 more.", three named at most) and, in amber, what
   waits on the mat ("No room in the Bank for 2 kinds: they wait on the mat as loot."). While Sell
   asks to confirm, the amount and the Use button step aside. *New, unapproved.*

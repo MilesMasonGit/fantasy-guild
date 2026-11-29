@@ -22,7 +22,7 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 /**
  * ⭐ Gold Coins on screen: the coin count in the mat's top bar, with its coin icon, in the middle
  * the Token cap and Upkeep left (while no map mode is on); and the Bank's select mode selling
- * every selected stack at once, after one confirm with the total.
+ * every selected stack at once, from a window that is the one confirm.
  */
 
 const h = React.createElement;
@@ -93,30 +93,32 @@ describe('⭐ Sell selected in the Bank\'s select mode', () => {
         expect(q(view, '[data-bank-sell-selected]').disabled).toBe(false);
     });
 
-    it('one confirm with the total; Cancel sells nothing', () => {
+    const doc = (sel) => document.querySelector(sel);
+
+    it('opens a window that is the one confirm, with the total; Cancel sells nothing', () => {
         stock();
         const view = mountBank();
         selectAll(view, ['gu_ore', 'gu_gem', 'gu_dust']);
         fireEvent.click(q(view, '[data-bank-sell-selected]'));
-        expect(q(view, '[data-bank-sell-confirm]').textContent).toMatch(/Sell 3 stacks \(14 items\) for 126 coins\?.*Worn gear stays worn/);
-        fireEvent.click(q(view, '[data-bank-sell-no]'));
-        expect(q(view, '[data-bank-sell-confirm]')).toBeNull();
+        fireEvent.click(doc('[data-bank-sell-every-preset="all"]'));
+        expect(doc('[data-bank-sell-confirm]').textContent).toMatch(/Sell 3 stacks \(14 items\) for 126 coins\?.*Worn gear stays worn/);
+        fireEvent.click(doc('[data-bank-sell-no]'));
         expect(InventoryManager.getItemCount('gu_gem')).toBe(3);
         expect(getCoins()).toBe(0);
     });
 
-    it('Confirm sells every selected stack, the coins rise by the total, and the rest stays', () => {
+    it('Confirm on All sells every selected stack, the coins rise by the total, and the rest stays', () => {
         stock();
         const view = mountBank();
         selectAll(view, ['gu_ore', 'gu_gem']);
         fireEvent.click(q(view, '[data-bank-sell-selected]'));
-        expect(q(view, '[data-bank-sell-confirm]').textContent).toMatch(/Sell 2 stacks \(5 items\) for 126 coins\?/);
-        fireEvent.click(q(view, '[data-bank-sell-yes]'));
+        fireEvent.click(doc('[data-bank-sell-every-preset="all"]'));
+        expect(doc('[data-bank-sell-confirm]').textContent).toMatch(/Sell 2 stacks \(5 items\) for 126 coins\?/);
+        fireEvent.click(doc('[data-bank-sell-yes]'));
         expect(InventoryManager.getItemCount('gu_ore')).toBe(0);
         expect(InventoryManager.getItemCount('gu_gem')).toBe(0);
         expect(InventoryManager.getItemCount('gu_dust')).toBe(9);
         expect(getCoins()).toBe(126);
-        expect(q(view, '[data-bank-sell-confirm]')).toBeNull();
         expect(view.container.textContent).toContain('0 selected');
     });
 
@@ -125,6 +127,6 @@ describe('⭐ Sell selected in the Bank\'s select mode', () => {
         const view = mountBank();
         selectAll(view, ['gu_ore']);
         fireEvent.click(q(view, '[data-bank-sell-selected]'));
-        expect(q(view, '[data-bank-sell-confirm]').textContent).toMatch(/Sell 1 stack \(1 item\) for 3 coins\?/);
+        expect(doc('[data-bank-sell-confirm]').textContent).toMatch(/Sell 1 stack \(1 item\) for 3 coins\?/);
     });
 });

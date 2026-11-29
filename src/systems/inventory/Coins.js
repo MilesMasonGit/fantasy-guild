@@ -62,33 +62,72 @@ export function bankStacksWorth(itemIds) {
     return { stacks, count, coins };
 }
 
-/** Take one item's whole stack out of the Bank; the coins it is worth, or null when none was held. */
-function takeStack(itemId) {
-    const { count, coins } = bankStackWorth(itemId);
-    if (count <= 0 || !InventoryManager.removeItem(itemId, count)) return null;
-    return coins;
+/**
+ * The sale lines `[{ itemId, count }]` as the Bank can fill them: one line an item (a repeat adds
+ * to its line), each count a whole number from 1 up to what the Bank holds; lines that come to
+ * nothing drop out.
+ */
+function saleLines(lines) {
+    const asked = new Map();
+    for (const line of lines || []) {
+        const n = Math.floor(Number(line?.count) || 0);
+        if (!line?.itemId || n <= 0) continue;
+        asked.set(line.itemId, (asked.get(line.itemId) || 0) + n);
+    }
+    const out = [];
+    for (const [itemId, n] of asked) {
+        const count = Math.min(n, InventoryManager.getItemCount(itemId));
+        if (count > 0) out.push({ itemId, count });
+    }
+    return out;
 }
 
-/** Sell the Bank's whole stack of `itemId`: the coins it paid, or null when the Bank holds none. */
-export function sellBankStack(itemId) {
-    const coins = takeStack(itemId);
-    if (coins == null) return null;
-    addCoins(coins);
-    return coins;
+/** What selling `lines` `[{ itemId, count }]` from the Bank would pay: `{ stacks, count, coins }`. */
+export function bankSaleWorth(lines) {
+    let stacks = 0, count = 0, coins = 0;
+    for (const line of saleLines(lines)) {
+        stacks++;
+        count += line.count;
+        coins += stackWorth(getItem(line.itemId), line.count);
+    }
+    return { stacks, count, coins };
 }
 
-/** Sell the Bank's whole stacks of `itemIds`, announced once: `{ sold: itemId[], coins }`. */
-export function sellBankStacks(itemIds) {
+/** Take `count` of `itemId` out of the Bank (at most what it holds); the coins they are worth, or null. */
+function take(itemId, count) {
+    const n = Math.min(Math.floor(Number(count) || 0), InventoryManager.getItemCount(itemId));
+    if (n <= 0 || !InventoryManager.removeItem(itemId, n)) return null;
+    return { count: n, coins: stackWorth(getItem(itemId), n) };
+}
+
+/**
+ * Sell `lines` `[{ itemId, count }]` from the Bank, each at most what it holds, announced once:
+ * `{ sold: { itemId, count }[], coins }`.
+ */
+export function sellFromBank(lines) {
     const sold = [];
     let coins = 0;
     InventoryManager.batch(() => {
-        for (const id of new Set(itemIds || [])) {
-            const paid = takeStack(id);
-            if (paid == null) continue;
-            sold.push(id);
-            coins += paid;
+        for (const line of saleLines(lines)) {
+            const taken = take(line.itemId, line.count);
+            if (!taken) continue;
+            sold.push({ itemId: line.itemId, count: taken.count });
+            coins += taken.coins;
         }
     });
     addCoins(coins);
     return { sold, coins };
+}
+
+/** Sell the Bank's whole stack of `itemId`: the coins it paid, or null when the Bank holds none. */
+export function sellBankStack(itemId) {
+    const { sold, coins } = sellFromBank([{ itemId, count: InventoryManager.getItemCount(itemId) }]);
+    return sold.length ? coins : null;
+}
+
+/** Sell the Bank's whole stacks of `itemIds`, announced once: `{ sold: itemId[], coins }`. */
+export function sellBankStacks(itemIds) {
+    const lines = [...new Set(itemIds || [])].map(itemId => ({ itemId, count: InventoryManager.getItemCount(itemId) }));
+    const { sold, coins } = sellFromBank(lines);
+    return { sold: sold.map(line => line.itemId), coins };
 }
