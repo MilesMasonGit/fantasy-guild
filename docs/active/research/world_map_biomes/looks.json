@@ -1,0 +1,210 @@
+{
+  "biomes": [
+    {
+      "id": "flower_meadow",
+      "name": "Flower meadow",
+      "ring": [
+        "plains",
+        "flower_meadow",
+        "woodland",
+        "wetland",
+        "riverside",
+        "highland"
+      ]
+    },
+    {
+      "id": "cherry_grove",
+      "name": "Cherry grove",
+      "ring": [
+        "woodland",
+        "cherry_grove",
+        "plains",
+        "highland",
+        "riverside",
+        "wetland"
+      ]
+    },
+    {
+      "id": "yellowstone",
+      "name": "Yellowstone",
+      "ring": [
+        "highland",
+        "yellowstone",
+        "wetland",
+        "riverside",
+        "woodland",
+        "plains"
+      ]
+    },
+    {
+      "id": "volcano",
+      "name": "Volcano",
+      "ring": [
+        "highland",
+        "volcano",
+        "riverside",
+        "wetland",
+        "plains",
+        "woodland"
+      ]
+    }
+  ],
+  "looks": [
+    {
+      "biome": "flower_meadow",
+      "name": "Flower meadow",
+      "letter": "A",
+      "line": "Bright spring green, thick with little pink, yellow and white flowers on stems.",
+      "tones": [
+        "#8cb85a",
+        "#7aa64e",
+        "#679343"
+      ],
+      "side": "#5a4a2c",
+      "odds": 0.7
+    },
+    {
+      "biome": "flower_meadow",
+      "name": "Flower meadow",
+      "letter": "B",
+      "line": "The Plains' gold-green a shade fresher, its field rows turned into rows of mixed flowers.",
+      "tones": [
+        "#b5b860",
+        "#a2a653",
+        "#8e9247"
+      ],
+      "side": "#6b5a33",
+      "odds": 0.45
+    },
+    {
+      "biome": "flower_meadow",
+      "name": "Flower meadow",
+      "letter": "C",
+      "line": "Soft sage green with tufts of lavender: purple, cooler than the Plains.",
+      "tones": [
+        "#97a86a",
+        "#87985e",
+        "#768652"
+      ],
+      "side": "#5a4a2c",
+      "odds": 0.6
+    },
+    {
+      "biome": "cherry_grove",
+      "name": "Cherry grove",
+      "letter": "A",
+      "line": "A lighter Woodland green with the Woodland's trees in pink blossom.",
+      "tones": [
+        "#6f9650",
+        "#618646",
+        "#53753c"
+      ],
+      "side": "#4a3a24",
+      "odds": 0.7
+    },
+    {
+      "biome": "cherry_grove",
+      "name": "Cherry grove",
+      "letter": "B",
+      "line": "The whole ground blossom pink, with deep pink trees on it.",
+      "tones": [
+        "#d7a3b3",
+        "#c892a3",
+        "#b48090"
+      ],
+      "side": "#6b4a3e",
+      "odds": 0.6
+    },
+    {
+      "biome": "cherry_grove",
+      "name": "Cherry grove",
+      "letter": "C",
+      "line": "Fresh green with small pink trees and fallen petals scattered round them.",
+      "tones": [
+        "#7aa05a",
+        "#6c914f",
+        "#5d8045"
+      ],
+      "side": "#4a3a24",
+      "odds": 0.55
+    },
+    {
+      "biome": "yellowstone",
+      "name": "Yellowstone",
+      "letter": "A",
+      "line": "Sulphur ochre with hot springs: a blue pool ringed yellow then orange.",
+      "tones": [
+        "#c9ad5a",
+        "#b89c4e",
+        "#a68a43"
+      ],
+      "side": "#6b5530",
+      "odds": 0.4
+    },
+    {
+      "biome": "yellowstone",
+      "name": "Yellowstone",
+      "letter": "B",
+      "line": "Pale grey-white crust with geysers: a dark vent and a white puff of steam.",
+      "tones": [
+        "#c8c0ae",
+        "#b8af9c",
+        "#a69d8a"
+      ],
+      "side": "#6a6152",
+      "odds": 0.45
+    },
+    {
+      "biome": "yellowstone",
+      "name": "Yellowstone",
+      "letter": "C",
+      "line": "Rusty orange ground with small blue pools ringed yellow.",
+      "tones": [
+        "#c98a4a",
+        "#b87a40",
+        "#a46a37"
+      ],
+      "side": "#6b4a2c",
+      "odds": 0.4
+    },
+    {
+      "biome": "volcano",
+      "name": "Volcano",
+      "letter": "A",
+      "line": "Black basalt split by glowing orange lava cracks.",
+      "tones": [
+        "#4f4746",
+        "#433c3b",
+        "#373130"
+      ],
+      "side": "#2a2322",
+      "odds": 0.5
+    },
+    {
+      "biome": "volcano",
+      "name": "Volcano",
+      "letter": "B",
+      "line": "Ash grey with small dark cones, each glowing at the top under a wisp of smoke.",
+      "tones": [
+        "#6e6764",
+        "#605956",
+        "#524c49"
+      ],
+      "side": "#352f2c",
+      "odds": 0.4
+    },
+    {
+      "biome": "volcano",
+      "name": "Volcano",
+      "letter": "C",
+      "line": "Red-brown rock with little pools of lava in dark rims.",
+      "tones": [
+        "#7a4a3a",
+        "#6a3f32",
+        "#5a352a"
+      ],
+      "side": "#3a2620",
+      "odds": 0.4
+    }
+  ]
+}
