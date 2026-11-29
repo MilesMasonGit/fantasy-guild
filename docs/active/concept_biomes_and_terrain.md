@@ -164,16 +164,14 @@ Asked for in R5. Read from `TerrainMap.js`, `Budget.js`, `Layout.js`,
 
 - **R13. Three new biomes from the looks**: **Lavender fields** (flower
   meadow look C), **Geyser basin** (Yellowstone look B), **Ash waste**
-  (volcano look B). Not picked: the all-pink blossom grove.
+  (volcano look B). The all-pink look went to the cherry grove itself (R16).
 - **R14. Three more biome ideas wanted, with no look yet**: **Snowfield /
   tundra**, **Desert / dunes**, **Lake country / lagoon**. That makes
   **fifteen** on the list (R3 said about twelve).
 - **R15. Spread: wedge leans, exotic further out.** Each wedge keeps leaning
   to its fitting biomes; the gentle ones fill the near rings, the strange
   ones appear from ring 2 or 3 and in the wild rings.
-- **R16. World-map looks: look A for all four waiting biomes** (flower
-  meadow A, cherry grove A, Yellowstone A, volcano A). This settles T-787's
-  pick.
+- **R16. World-map looks for the four waiting biomes** (amended the same day): the owner first answered look A for all four, then settled the disagreement with the director's picks in favour of the director's: **flower meadow A, cherry grove B (blossom-pink ground), Yellowstone C (rusty orange with small blue pools), volcano A**. This settles T-787's pick.
 
 ### Round 5 (owner, 2026-11-29)
 
@@ -320,9 +318,9 @@ is left, and never go under the floor.
 | Bog | live (Wetland) | today's | its own | 1 |
 | Coast | live (Riverside) | today's | its own | 1 |
 | Flower meadow | waiting, wave 1 | look A (R16) | Plains | 1 |
-| Cherry grove | waiting, wave 1 | look A (R16) | Woodland | 1 |
+| Cherry grove | waiting, wave 1 | look B (R16) | Woodland | 1 |
 | Lavender fields | new, wave 1 | flower meadow look C (R13) | Plains | 2 |
-| Yellowstone | waiting, wave 1 | look A (R16) | Wetland | 2 |
+| Yellowstone | waiting, wave 1 | look C (R16) | Wetland | 2 |
 | Geyser basin | new, wave 1 | Yellowstone look B (R13) | Highland | 3 |
 | Volcano | waiting, wave 1 | look A (R16) | Highland | 3 |
 | Ash waste | new, wave 1 | volcano look B (R13) | Highland | 3 |
@@ -330,9 +328,7 @@ is left, and never go under the floor.
 | Snowfield | new, wave 2, no art | to draw | Highland | 3 |
 | Desert | new, wave 2, no art | to draw | Highland | 3 |
 
-Unused looks stay in `research/world_map_biomes/` as a palette: the
-all-pink blossom grove (cherry B), flower rows (flower B), petals (cherry C),
-rust pools (Yellowstone C), red rock with lava pools (volcano C).
+Unused looks stay in `research/world_map_biomes/` as a palette: flower rows (flower meadow B), green groves with pink trees (cherry grove A and C), sulphur ochre springs (Yellowstone A), red rock with lava pools (volcano C).
 
 ## 6. Order of work (R18) and who
 
@@ -351,13 +347,6 @@ rust pools (Yellowstone C), red rock with lava pools (volcano C).
 
 ## 7. Open
 
-- **Two world-map look picks disagree (2026-11-29), for the owner to
-  settle.** R16 above is the owner's answer in this interview: look A for
-  all four. The director reports the owner also said "use your
-  recommendations" and is building, under T-787, flower meadow A, cherry
-  grove **B**, Yellowstone **C**, volcano A. Flower meadow and volcano agree;
-  cherry grove (A or B) and Yellowstone (A or C) do not. Neither clashes with
-  the new biomes' looks (flower meadow C, Yellowstone B, volcano B).
 - The exact ranges (balancer, after the prototype rounds show real mats).
 - Which camp stands on which ground; each new biome's parent and first ring
   (content agent; section 5 is a proposal).
