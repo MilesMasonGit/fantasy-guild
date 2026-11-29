@@ -6,7 +6,7 @@
 
 /**
  * A coin cost sits beside a price's items: `shop.coins` on a Token sold at the Shop (a Foundation
- * among them), and `prices[ring].coins` in the world tables (`worldTablesShape.js`). An enemy's
+ * among them; a later price band's `coins` and `coinStep` in `shopBands.js`), and `prices[ring].coins` in the world tables (`worldTablesShape.js`). An enemy's
  * `enemy.coinDrop` is the coins one kill drops, and its steal table's `steal.coins` the coins one
  * theft from its camp takes (`crime.js`). Each is a whole number of coins; absent is 0.
  */

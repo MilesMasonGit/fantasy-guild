@@ -22,7 +22,8 @@ import { biomeRow } from '../../../config/biomeTerrain.js';
 import { normaliseEventTable, isRunnable } from '../../../config/eventTable.js';
 import { EVENT_WAIT_MIN_MS, EVENT_WAIT_MAX_MS } from '../../../config/eventTiming.js';
 import { allowsTerrain, TERRAIN } from '../../atlas/TerrainMap.js';
-import { coinsOf, shopCoinsOf } from '../../../config/registries/coinCosts.js';
+import { coinsOf } from '../../../config/registries/coinCosts.js';
+import { shopBandsOf } from '../../../config/shopBands.js';
 import { itemUseDropsOf, usedItemOfSource } from '../../../config/registries/itemUse.js';
 
 /**
@@ -410,10 +411,21 @@ export function buildWorld(content = {}, { tierLevels = null } = {}) {
         const isSpawner = isObject(def.spawner);
         const isFoundation = isObject(def.foundation);
 
-        // The Shop sells Token types, for items and maybe coins, from the start.
+        // The Shop sells Token types, for items and maybe coins, from the start: the first band
+        // buys the first copy. A later band's copies come after the first band's, so its rule needs
+        // the first band's items too and is never an earlier way in; it is what spends its own items.
         if (isObject(def.shop)) {
-            const price = inputsOf(def.shop.price);
-            add({ id: `shop:${id}`, how: HOW.SHOP, via: null, needs: needKeys(price), inputs: price, gives: [{ key: self, chance: 1 }], ...coinsField(shopCoinsOf(def)) });
+            const [first, ...later] = shopBandsOf(def);
+            const price = inputsOf(first.price);
+            add({ id: `shop:${id}`, how: HOW.SHOP, via: null, needs: needKeys(price), inputs: price, gives: [{ key: self, chance: 1 }], ...coinsField(first.coins) });
+            for (const band of later) {
+                const bandPrice = inputsOf(band.price);
+                add({
+                    id: `shop:${id}:copy${band.from}`, how: HOW.SHOP, via: null, copyFrom: band.from,
+                    needs: [...new Set([...needKeys(price), ...needKeys(bandPrice)])], inputs: bandPrice,
+                    gives: [{ key: self, chance: 1 }], ...coinsField(band.coins)
+                });
+            }
         }
 
         // A spawner's spawns, paid by its upkeep (none for a Forest or an Orchard); no hero needed.

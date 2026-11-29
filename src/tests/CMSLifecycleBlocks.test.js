@@ -285,6 +285,31 @@ describe('The Token editor’s Lifecycle section', () => {
         expect(JSON.parse(JSON.stringify(syncPayload()['tokens.json'][id].shop))).not.toHaveProperty('group');
     });
 
+    it('the Shop block edits its price bands and coin step; removing the last band drops the key, and both reach tokens.json', () => {
+        const id = useEntityStore.getState().addToken({ name: 'Bands Fixture' });
+        useEntityStore.getState().updateToken(id, { shop: { price: [], coins: 10, section: 'general' } });
+        useEntityStore.getState().setActiveEntity(id, 'token');
+        const { container } = render(React.createElement(TokenEditor));
+        const shop = () => useEntityStore.getState().tokens[id].shop;
+        const q = (sel) => container.querySelector(`[data-block="shop"] ${sel}`);
+
+        fireEvent.change(q('[data-field="shop-coin-step"]'), { target: { value: '5' } });
+        expect(shop().coinStep).toBe(5);
+
+        fireEvent.click(q('[data-field="shop-band-add"]'));
+        expect(shop().bands).toEqual([{ from: 4, price: [] }]);
+        fireEvent.change(q('[data-band="0"] [data-field="shop-band-from"]'), { target: { value: '6' } });
+        fireEvent.change(q('[data-band="0"] [data-field="shop-band-coins"]'), { target: { value: '100' } });
+        fireEvent.change(q('[data-band="0"] [data-field="shop-band-coin-step"]'), { target: { value: '10' } });
+        expect(shop().bands).toEqual([{ from: 6, price: [], coins: 100, coinStep: 10 }]);
+        expect(q('[data-field="shop-bands-line"]').textContent).toMatch(/copies 1-5: 10 coins \+5 a copy; copies 6\+: 100 coins \+10 a copy/);
+        expect(syncPayload()['tokens.json'][id].shop).toMatchObject({ coinStep: 5, bands: [{ from: 6, price: [], coins: 100, coinStep: 10 }] });
+
+        fireEvent.click(q('[data-band="0"] button'));
+        fireEvent.change(q('[data-field="shop-coin-step"]'), { target: { value: '' } });
+        expect(shop()).toEqual({ price: [], coins: 10, section: 'general' });
+    });
+
     it('the Shop block edits its skill icons and place in the list; empty drops the keys, and both reach tokens.json', () => {
         const id = useEntityStore.getState().addToken({ name: 'Icons Fixture' });
         useEntityStore.getState().updateToken(id, { shop: { price: [], section: 'general' } });
