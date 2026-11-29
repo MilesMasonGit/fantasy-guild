@@ -1,0 +1,1090 @@
+{
+ "grab": [
+  "vein",
+  "tree",
+  "station",
+  "field",
+  "spot",
+  "foundation",
+  "hideout",
+  "lab",
+  "circle",
+  "shrine",
+  "enemy",
+  "camp",
+  "workshop",
+  "kitchen",
+  "apothecary",
+  "builders",
+  "crab",
+  "wolf",
+  "slime"
+ ],
+ "shots": [
+  {
+   "name": "page_head",
+   "title": "Token cards per skill: layouts and backgrounds (comparison page)",
+   "html": "<div style=\"display:flex;flex-direction:column;gap:10px;max-width:1700px\"><div>Brief 970 P6 (T-800). Every card below is the game's own card, opened on the mat of a new guild and photographed; the proposals and backgrounds move and restyle the real card's parts. Nothing is built yet: pick, then one look is built.</div><div><span style=\"color:var(--color-ui-gold);font-weight:bold\">Pick 1: the middle.</span> Picture 1 is today, every kind of Token. Pictures 3, 4, 5 are A, B, C on five cards (picture 2 is today on the same five). The frame (chamfer edge, name band, Limes, book, X, Demolish at the foot) is the same in all three; only the order, where the choice sits and how the numbers read change.</div><div><span style=\"color:var(--color-ui-gold);font-weight:bold\">Pick 2: the background.</span> Pictures 6, 7, 8: three treatments on one card of every skill, with a stand-in picture or colour chosen from what exists. The table at the end names each stand-in and what you would draw.</div><div><span style=\"color:var(--color-ui-gold);font-weight:bold\">Heights</span> are the whole card at the default text size; the game caps a card at 75 % of the window and scrolls the rest, so \"scrolls under 720 px\" means a 720 px tall window shows a scroll arrow.</div><div class=\"ui-text-small text-gi-muted\">QA marks: the Hideout, Laboratory and Circle are QA scene Tokens (the Circle and its summon are made in memory: no Circle is in the content yet); \"QA skill XP\" on a dial is the Science scene's test ladder. Mock cards are the Workshop renamed.</div></div>"
+  },
+  {
+   "name": "today_all",
+   "title": "1. The card today, every kind of Token (full height, as the game draws it)",
+   "sub": "One frame already: the same header (name, Limes, book, X), the same chamfer edge and the same sections. What differs by accident is noted under each card. Heights are the whole card; the game caps a card at 75 % of the window and scrolls the rest.",
+   "rows": [
+    [
+     {
+      "kind": "vein",
+      "label": "Gathering node",
+      "note": "Copper Vein. Scene: b_mine (mining). Stats, Loot, Rare Loot, Mastery dial, Events. {fit}."
+     },
+     {
+      "kind": "station",
+      "label": "Station, recipe",
+      "note": "Blacksmith. Scene: b_smithy. Recipe face has no heading; Change recipe button. {fit}."
+     },
+     {
+      "kind": "field",
+      "label": "Field",
+      "note": "Wheat Field. No farming scene: plain. The crop sits in the recipe face (\"Change crop\"). {fit}."
+     },
+     {
+      "kind": "spot",
+      "label": "Fishing spot",
+      "note": "Scene: b_fishing. Fish and Catches replace Loot; no recipe face. {fit}."
+     },
+     {
+      "kind": "foundation",
+      "label": "Foundation",
+      "note": "Wood Foundation. Plain. The recipe face says \"Change building\"; no heading. {fit}."
+     },
+     {
+      "kind": "hideout",
+      "label": "Crime Hideout",
+      "note": "Plain. Target face with a heading (\"Robs\") and the odds inside it; \"Steals\", not Loot; Rare Loot inside Steals. {fit}."
+     }
+    ],
+    [
+     {
+      "kind": "lab",
+      "label": "Laboratory",
+      "note": "Plain. Target face with a heading (\"Studies\"), the dial right under it; no Loot (studying makes nothing). {fit}."
+     },
+     {
+      "kind": "circle",
+      "label": "Summoning Circle",
+      "note": "QA Circle (none in the content yet). Plain. What it calls is only the recipe name: the summon is not a Loot row. {fit}."
+     },
+     {
+      "kind": "shrine",
+      "label": "Shrine",
+      "note": "Nature Shrine. Plain (Faith has no scene). {fit}."
+     },
+     {
+      "kind": "enemy",
+      "label": "Enemy",
+      "note": "Goblin. Plain (an enemy has no activity). HP bar in the stats, then Fight, Loot (Rare Loot when it has a table), the dial last; no scene even with a style. {fit}."
+     },
+     {
+      "kind": "camp",
+      "label": "Enemy camp",
+      "note": "Goblin Camp. Plain (its spawn is an enemy). Events and the enemy's dial only. {fit}."
+     }
+    ]
+   ]
+  },
+  {
+   "name": "today_five",
+   "title": "2. Today, the five cards the proposals are shown on",
+   "sub": "The same cards as in picture 1, for side-by-side reading against A, B and C.",
+   "rows": [
+    [
+     {
+      "kind": "vein",
+      "label": "Gathering node",
+      "note": "{fit}."
+     },
+     {
+      "kind": "station",
+      "label": "Station, recipe",
+      "note": "{fit}."
+     },
+     {
+      "kind": "hideout",
+      "label": "Crime Hideout",
+      "note": "{fit}."
+     },
+     {
+      "kind": "circle",
+      "label": "Summoning Circle",
+      "note": "{fit}."
+     },
+     {
+      "kind": "enemy",
+      "label": "Enemy",
+      "note": "{fit}."
+     }
+    ]
+   ]
+  },
+  {
+   "name": "proposal_A",
+   "title": "3. Proposal A: today's order, made the rule",
+   "sub": "Stat block first (captions kept), then the choice face, the same on every card: a heading (Recipe, Crop, Builds, Calls, Robs, Studies), the pick, the skill's own lines, the Change button. Then Requires, Loot, Rare Loot, the dial, Events. Fixes only the accidental differences: a Hideout's Steals reads Loot with Rare Loot in its own section; the Circle names the summon it calls (art, skill, charges).",
+   "rows": [
+    [
+     {
+      "kind": "vein",
+      "label": "A: Gathering node",
+      "note": "{fit}.",
+      "tf": [
+       "A"
+      ]
+     },
+     {
+      "kind": "station",
+      "label": "A: Station, recipe",
+      "note": "{fit}.",
+      "tf": [
+       "A"
+      ]
+     },
+     {
+      "kind": "hideout",
+      "label": "A: Crime Hideout",
+      "note": "{fit}.",
+      "tf": [
+       "A"
+      ]
+     },
+     {
+      "kind": "circle",
+      "label": "A: Summoning Circle",
+      "note": "{fit}.",
+      "tf": [
+       "A"
+      ]
+     },
+     {
+      "kind": "enemy",
+      "label": "A: Enemy",
+      "note": "{fit}.",
+      "tf": [
+       "A"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "name": "proposal_B",
+   "title": "4. Proposal B: what it does, first",
+   "sub": "The choice face sits straight under the name, above everything; the stat block becomes one line with no captions (hover still names each number); what it uses and what it makes read as one block with no rule between (Uses, then Makes; the Circle: Spends, then Calls).",
+   "rows": [
+    [
+     {
+      "kind": "vein",
+      "label": "B: Gathering node",
+      "note": "{fit}.",
+      "tf": [
+       "B"
+      ]
+     },
+     {
+      "kind": "station",
+      "label": "B: Station, recipe",
+      "note": "{fit}.",
+      "tf": [
+       "B"
+      ]
+     },
+     {
+      "kind": "hideout",
+      "label": "B: Crime Hideout",
+      "note": "{fit}.",
+      "tf": [
+       "B"
+      ]
+     },
+     {
+      "kind": "circle",
+      "label": "B: Summoning Circle",
+      "note": "{fit}.",
+      "tf": [
+       "B"
+      ]
+     },
+     {
+      "kind": "enemy",
+      "label": "B: Enemy",
+      "note": "{fit}.",
+      "tf": [
+       "B"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "name": "proposal_C",
+   "title": "5. Proposal C: the numbers in the name band",
+   "sub": "The stat line moves into the dark name band (an enemy's HP bar too), the art window between name and panel halves (96 px to 48 px), and the choice face's Change button sits on its heading line. The order below is A's.",
+   "rows": [
+    [
+     {
+      "kind": "vein",
+      "label": "C: Gathering node",
+      "note": "{fit}.",
+      "tf": [
+       "C"
+      ]
+     },
+     {
+      "kind": "station",
+      "label": "C: Station, recipe",
+      "note": "{fit}.",
+      "tf": [
+       "C"
+      ]
+     },
+     {
+      "kind": "hideout",
+      "label": "C: Crime Hideout",
+      "note": "{fit}.",
+      "tf": [
+       "C"
+      ]
+     },
+     {
+      "kind": "circle",
+      "label": "C: Summoning Circle",
+      "note": "{fit}.",
+      "tf": [
+       "C"
+      ]
+     },
+     {
+      "kind": "enemy",
+      "label": "C: Enemy",
+      "note": "{fit}.",
+      "tf": [
+       "C"
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "name": "bg_scene",
+   "title": "6. Background treatment 1: the scene behind the whole card (today's way), a stand-in for every skill",
+   "sub": "The skill's picture fills the card at a whole multiple (2x), a 96 px window of it between the name and a see-through dark panel, as Mining, Smithing, Cooking and Fishing cards do today. Stand-ins are existing pictures; \"mock\" cards are the Workshop renamed (no Token of that skill yet). Top 330 px of each card shown.",
+   "crop": 330,
+   "rows": [
+    [
+     {
+      "kind": "vein",
+      "label": "Mining",
+      "note": "b_mine",
+      "tf": [
+       [
+        "scene",
+        "/assets/backgrounds/cards/b_mine.png"
+       ]
+      ]
+     },
+     {
+      "kind": "tree",
+      "label": "Forestry",
+      "note": "b_lush_forest",
+      "tf": [
+       [
+        "scene",
+        "/assets/backgrounds/area/b_lush_forest.png"
+       ]
+      ]
+     },
+     {
+      "kind": "spot",
+      "label": "Fishing",
+      "note": "b_fishing",
+      "tf": [
+       [
+        "scene",
+        "/assets/backgrounds/skills/b_fishing.png"
+       ]
+      ]
+     },
+     {
+      "kind": "field",
+      "label": "Farming",
+      "note": "b_farmland",
+      "tf": [
+       [
+        "scene",
+        "/assets/backgrounds/area/b_farmland.png"
+       ]
+      ]
+     },
+     {
+      "kind": "station",
+      "label": "Smithing",
+      "note": "b_smithy",
+      "tf": [
+       [
+        "scene",
+        "/assets/backgrounds/station/b_smithy.png"
+       ]
+      ]
+     }
+    ],
+    [
+     {
+      "kind": "workshop",
+      "label": "Crafting",
+      "note": "b_clay_kiln",
+      "tf": [
+       [
+        "scene",
+        "/assets/backgrounds/station/b_clay_kiln.png"
+       ]
+      ]
+     },
+     {
+      "kind": "kitchen",
+      "label": "Cooking",
+      "note": "b_kitchen",
+      "tf": [
+       [
+        "scene",
+        "/assets/backgrounds/station/b_kitchen.png"
+       ]
+      ]
+     },
+     {
+      "kind": "apothecary",
+      "label": "Alchemy",
+      "note": "b_cellar",
+      "tf": [
+       [
+        "scene",
+        "/assets/backgrounds/cards/b_cellar.png"
+       ]
+      ]
+     },
+     {
+      "kind": "foundation",
+      "label": "Construction",
+      "note": "b_guild_hall_castle",
+      "tf": [
+       [
+        "scene",
+        "/assets/backgrounds/area/b_guild_hall_castle.png"
+       ]
+      ]
+     },
+     {
+      "kind": "workshop",
+      "label": "Fletching (mock)",
+      "note": "b_forest_ruins",
+      "tf": [
+       [
+        "rename",
+        "Fletcher's Lodge"
+       ],
+       [
+        "skillIcon",
+        "/assets/skills/s_ranged.png"
+       ],
+       [
+        "scene",
+        "/assets/backgrounds/area/b_forest_ruins.png"
+       ]
+      ]
+     }
+    ],
+    [
+     {
+      "kind": "workshop",
+      "label": "Tailor (mock)",
+      "note": "b_fishing_village",
+      "tf": [
+       [
+        "rename",
+        "Tailor's Shop"
+       ],
+       [
+        "scene",
+        "/assets/backgrounds/area/b_fishing_village.png"
+       ]
+      ]
+     },
+     {
+      "kind": "workshop",
+      "label": "Enchanting (mock)",
+      "note": "b_village_occult",
+      "tf": [
+       [
+        "rename",
+        "Enchanter's Tower"
+       ],
+       [
+        "skillIcon",
+        "/assets/skills/s_magic.png"
+       ],
+       [
+        "scene",
+        "/assets/backgrounds/area/b_village_occult.png"
+       ]
+      ]
+     },
+     {
+      "kind": "shrine",
+      "label": "Faith",
+      "note": "b_wishing_well",
+      "tf": [
+       [
+        "scene",
+        "/assets/backgrounds/cards/b_wishing_well.png"
+       ]
+      ]
+     },
+     {
+      "kind": "circle",
+      "label": "Summoning",
+      "note": "b_hidden_valley",
+      "tf": [
+       [
+        "scene",
+        "/assets/backgrounds/area/b_hidden_valley.png"
+       ]
+      ]
+     },
+     {
+      "kind": "hideout",
+      "label": "Crime",
+      "note": "b_tavern",
+      "tf": [
+       [
+        "scene",
+        "/assets/backgrounds/cards/b_tavern.png"
+       ]
+      ]
+     }
+    ],
+    [
+     {
+      "kind": "lab",
+      "label": "Science",
+      "note": "b_library",
+      "tf": [
+       [
+        "scene",
+        "/assets/backgrounds/area/b_library.png"
+       ]
+      ]
+     },
+     {
+      "kind": "crab",
+      "label": "Melee (enemy)",
+      "note": "b_invasion_battlefield",
+      "tf": [
+       [
+        "scene",
+        "/assets/backgrounds/invasion/b_invasion_battlefield.png"
+       ]
+      ]
+     },
+     {
+      "kind": "enemy",
+      "label": "Ranged (enemy)",
+      "note": "b_invasion_forest",
+      "tf": [
+       [
+        "scene",
+        "/assets/backgrounds/invasion/b_invasion_forest.png"
+       ]
+      ]
+     },
+     {
+      "kind": "slime",
+      "label": "Magic (enemy)",
+      "note": "b_jungle_temple",
+      "tf": [
+       [
+        "scene",
+        "/assets/backgrounds/area/b_jungle_temple.png"
+       ]
+      ]
+     },
+     {
+      "kind": "wolf",
+      "label": "Stealth (enemy)",
+      "note": "b_swamp",
+      "tf": [
+       [
+        "scene",
+        "/assets/backgrounds/area/b_swamp.png"
+       ]
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "name": "bg_strip",
+   "title": "7. Background treatment 2: the scene as a strip behind the name only, the panel in the skill's colour bands",
+   "sub": "The picture shows only behind the name and a 40 px strip under it; the panel below wears the coloured pixel bands every full panel has (brief 400 B1, panelBackdrop.js) in the skill's colour. Shorter than treatment 1 by 56 px; the text never sits on the picture. Top 330 px shown.",
+   "crop": 330,
+   "rows": [
+    [
+     {
+      "kind": "vein",
+      "label": "Mining",
+      "note": "b_mine, bands #8b5cf6",
+      "tf": [
+       [
+        "strip",
+        "/assets/backgrounds/cards/b_mine.png",
+        "#8b5cf6"
+       ]
+      ]
+     },
+     {
+      "kind": "tree",
+      "label": "Forestry",
+      "note": "b_lush_forest, bands #22c55e",
+      "tf": [
+       [
+        "strip",
+        "/assets/backgrounds/area/b_lush_forest.png",
+        "#22c55e"
+       ]
+      ]
+     },
+     {
+      "kind": "spot",
+      "label": "Fishing",
+      "note": "b_fishing, bands #3b82f6",
+      "tf": [
+       [
+        "strip",
+        "/assets/backgrounds/skills/b_fishing.png",
+        "#3b82f6"
+       ]
+      ]
+     },
+     {
+      "kind": "field",
+      "label": "Farming",
+      "note": "b_farmland, bands #84cc16",
+      "tf": [
+       [
+        "strip",
+        "/assets/backgrounds/area/b_farmland.png",
+        "#84cc16"
+       ]
+      ]
+     },
+     {
+      "kind": "station",
+      "label": "Smithing",
+      "note": "b_smithy, bands #f97316",
+      "tf": [
+       [
+        "strip",
+        "/assets/backgrounds/station/b_smithy.png",
+        "#f97316"
+       ]
+      ]
+     }
+    ],
+    [
+     {
+      "kind": "workshop",
+      "label": "Crafting",
+      "note": "b_clay_kiln, bands #eab308",
+      "tf": [
+       [
+        "strip",
+        "/assets/backgrounds/station/b_clay_kiln.png",
+        "#eab308"
+       ]
+      ]
+     },
+     {
+      "kind": "kitchen",
+      "label": "Cooking",
+      "note": "b_kitchen, bands #ef4444",
+      "tf": [
+       [
+        "strip",
+        "/assets/backgrounds/station/b_kitchen.png",
+        "#ef4444"
+       ]
+      ]
+     },
+     {
+      "kind": "apothecary",
+      "label": "Alchemy",
+      "note": "b_cellar, bands #06b6d4",
+      "tf": [
+       [
+        "strip",
+        "/assets/backgrounds/cards/b_cellar.png",
+        "#06b6d4"
+       ]
+      ]
+     },
+     {
+      "kind": "foundation",
+      "label": "Construction",
+      "note": "b_guild_hall_castle, bands #a16207",
+      "tf": [
+       [
+        "strip",
+        "/assets/backgrounds/area/b_guild_hall_castle.png",
+        "#a16207"
+       ]
+      ]
+     },
+     {
+      "kind": "workshop",
+      "label": "Fletching (mock)",
+      "note": "b_forest_ruins, bands #ca8a04",
+      "tf": [
+       [
+        "rename",
+        "Fletcher's Lodge"
+       ],
+       [
+        "skillIcon",
+        "/assets/skills/s_ranged.png"
+       ],
+       [
+        "strip",
+        "/assets/backgrounds/area/b_forest_ruins.png",
+        "#ca8a04"
+       ]
+      ]
+     }
+    ],
+    [
+     {
+      "kind": "workshop",
+      "label": "Tailor (mock)",
+      "note": "b_fishing_village, bands #ec4899",
+      "tf": [
+       [
+        "rename",
+        "Tailor's Shop"
+       ],
+       [
+        "strip",
+        "/assets/backgrounds/area/b_fishing_village.png",
+        "#ec4899"
+       ]
+      ]
+     },
+     {
+      "kind": "workshop",
+      "label": "Enchanting (mock)",
+      "note": "b_village_occult, bands #a78bfa",
+      "tf": [
+       [
+        "rename",
+        "Enchanter's Tower"
+       ],
+       [
+        "skillIcon",
+        "/assets/skills/s_magic.png"
+       ],
+       [
+        "strip",
+        "/assets/backgrounds/area/b_village_occult.png",
+        "#a78bfa"
+       ]
+      ]
+     },
+     {
+      "kind": "shrine",
+      "label": "Faith",
+      "note": "b_wishing_well, bands #facc15",
+      "tf": [
+       [
+        "strip",
+        "/assets/backgrounds/cards/b_wishing_well.png",
+        "#facc15"
+       ]
+      ]
+     },
+     {
+      "kind": "circle",
+      "label": "Summoning",
+      "note": "b_hidden_valley, bands #38bdf8",
+      "tf": [
+       [
+        "strip",
+        "/assets/backgrounds/area/b_hidden_valley.png",
+        "#38bdf8"
+       ]
+      ]
+     },
+     {
+      "kind": "hideout",
+      "label": "Crime",
+      "note": "b_tavern, bands #f59e0b",
+      "tf": [
+       [
+        "strip",
+        "/assets/backgrounds/cards/b_tavern.png",
+        "#f59e0b"
+       ]
+      ]
+     }
+    ],
+    [
+     {
+      "kind": "lab",
+      "label": "Science",
+      "note": "b_library, bands #14b8a6",
+      "tf": [
+       [
+        "strip",
+        "/assets/backgrounds/area/b_library.png",
+        "#14b8a6"
+       ]
+      ]
+     },
+     {
+      "kind": "crab",
+      "label": "Melee (enemy)",
+      "note": "b_invasion_battlefield, bands #dc2626",
+      "tf": [
+       [
+        "strip",
+        "/assets/backgrounds/invasion/b_invasion_battlefield.png",
+        "#dc2626"
+       ]
+      ]
+     },
+     {
+      "kind": "enemy",
+      "label": "Ranged (enemy)",
+      "note": "b_invasion_forest, bands #65a30d",
+      "tf": [
+       [
+        "strip",
+        "/assets/backgrounds/invasion/b_invasion_forest.png",
+        "#65a30d"
+       ]
+      ]
+     },
+     {
+      "kind": "slime",
+      "label": "Magic (enemy)",
+      "note": "b_jungle_temple, bands #c026d3",
+      "tf": [
+       [
+        "strip",
+        "/assets/backgrounds/area/b_jungle_temple.png",
+        "#c026d3"
+       ]
+      ]
+     },
+     {
+      "kind": "wolf",
+      "label": "Stealth (enemy)",
+      "note": "b_swamp, bands #475569",
+      "tf": [
+       [
+        "strip",
+        "/assets/backgrounds/area/b_swamp.png",
+        "#475569"
+       ]
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "name": "bg_bands",
+   "title": "8. Background treatment 3: colour bands and a faint skill icon, no picture",
+   "sub": "No scene: the whole card wears the skill's pixel bands (the panels' backdrop, one colour per skill) with the skill icon drawn at 6x, faint, under the name. Needs no art beyond the 16 px skill icons (several are stand-ins too). Top 330 px shown.",
+   "crop": 330,
+   "rows": [
+    [
+     {
+      "kind": "vein",
+      "label": "Mining",
+      "note": "bands #8b5cf6, icon s_mining",
+      "tf": [
+       [
+        "bands",
+        "#8b5cf6",
+        "/assets/skills/s_mining.png"
+       ]
+      ]
+     },
+     {
+      "kind": "tree",
+      "label": "Forestry",
+      "note": "bands #22c55e, icon s_logging",
+      "tf": [
+       [
+        "bands",
+        "#22c55e",
+        "/assets/skills/s_logging.png"
+       ]
+      ]
+     },
+     {
+      "kind": "spot",
+      "label": "Fishing",
+      "note": "bands #3b82f6, icon s_fishing",
+      "tf": [
+       [
+        "bands",
+        "#3b82f6",
+        "/assets/skills/s_fishing.png"
+       ]
+      ]
+     },
+     {
+      "kind": "field",
+      "label": "Farming",
+      "note": "bands #84cc16, icon s_farming",
+      "tf": [
+       [
+        "bands",
+        "#84cc16",
+        "/assets/skills/s_farming.png"
+       ]
+      ]
+     },
+     {
+      "kind": "station",
+      "label": "Smithing",
+      "note": "bands #f97316, icon s_smithing",
+      "tf": [
+       [
+        "bands",
+        "#f97316",
+        "/assets/skills/s_smithing.png"
+       ]
+      ]
+     }
+    ],
+    [
+     {
+      "kind": "workshop",
+      "label": "Crafting",
+      "note": "bands #eab308, icon s_crafting",
+      "tf": [
+       [
+        "bands",
+        "#eab308",
+        "/assets/skills/s_crafting.png"
+       ]
+      ]
+     },
+     {
+      "kind": "kitchen",
+      "label": "Cooking",
+      "note": "bands #ef4444, icon s_cooking",
+      "tf": [
+       [
+        "bands",
+        "#ef4444",
+        "/assets/skills/s_cooking.png"
+       ]
+      ]
+     },
+     {
+      "kind": "apothecary",
+      "label": "Alchemy",
+      "note": "bands #06b6d4, icon s_flask",
+      "tf": [
+       [
+        "bands",
+        "#06b6d4",
+        "/assets/skills/s_flask.png"
+       ]
+      ]
+     },
+     {
+      "kind": "foundation",
+      "label": "Construction",
+      "note": "bands #a16207, icon s_industry",
+      "tf": [
+       [
+        "bands",
+        "#a16207",
+        "/assets/skills/s_industry.png"
+       ]
+      ]
+     },
+     {
+      "kind": "workshop",
+      "label": "Fletching (mock)",
+      "note": "bands #ca8a04, icon s_ranged",
+      "tf": [
+       [
+        "rename",
+        "Fletcher's Lodge"
+       ],
+       [
+        "skillIcon",
+        "/assets/skills/s_ranged.png"
+       ],
+       [
+        "bands",
+        "#ca8a04",
+        "/assets/skills/s_ranged.png"
+       ]
+      ]
+     }
+    ],
+    [
+     {
+      "kind": "workshop",
+      "label": "Tailor (mock)",
+      "note": "bands #ec4899, icon s_crafting",
+      "tf": [
+       [
+        "rename",
+        "Tailor's Shop"
+       ],
+       [
+        "bands",
+        "#ec4899",
+        "/assets/skills/s_crafting.png"
+       ]
+      ]
+     },
+     {
+      "kind": "workshop",
+      "label": "Enchanting (mock)",
+      "note": "bands #a78bfa, icon s_magic",
+      "tf": [
+       [
+        "rename",
+        "Enchanter's Tower"
+       ],
+       [
+        "skillIcon",
+        "/assets/skills/s_magic.png"
+       ],
+       [
+        "bands",
+        "#a78bfa",
+        "/assets/skills/s_magic.png"
+       ]
+      ]
+     },
+     {
+      "kind": "shrine",
+      "label": "Faith",
+      "note": "bands #facc15, icon s_nature",
+      "tf": [
+       [
+        "bands",
+        "#facc15",
+        "/assets/skills/s_nature.png"
+       ]
+      ]
+     },
+     {
+      "kind": "circle",
+      "label": "Summoning",
+      "note": "bands #38bdf8, icon s_occult",
+      "tf": [
+       [
+        "bands",
+        "#38bdf8",
+        "/assets/skills/s_occult.png"
+       ]
+      ]
+     },
+     {
+      "kind": "hideout",
+      "label": "Crime",
+      "note": "bands #f59e0b, icon s_crime",
+      "tf": [
+       [
+        "bands",
+        "#f59e0b",
+        "/assets/skills/s_crime.png"
+       ]
+      ]
+     }
+    ],
+    [
+     {
+      "kind": "lab",
+      "label": "Science",
+      "note": "bands #14b8a6, icon s_flask",
+      "tf": [
+       [
+        "bands",
+        "#14b8a6",
+        "/assets/skills/s_flask.png"
+       ]
+      ]
+     },
+     {
+      "kind": "crab",
+      "label": "Melee (enemy)",
+      "note": "bands #dc2626, icon s_melee",
+      "tf": [
+       [
+        "bands",
+        "#dc2626",
+        "/assets/skills/s_melee.png"
+       ]
+      ]
+     },
+     {
+      "kind": "enemy",
+      "label": "Ranged (enemy)",
+      "note": "bands #65a30d, icon s_ranged",
+      "tf": [
+       [
+        "bands",
+        "#65a30d",
+        "/assets/skills/s_ranged.png"
+       ]
+      ]
+     },
+     {
+      "kind": "slime",
+      "label": "Magic (enemy)",
+      "note": "bands #c026d3, icon s_magic",
+      "tf": [
+       [
+        "bands",
+        "#c026d3",
+        "/assets/skills/s_magic.png"
+       ]
+      ]
+     },
+     {
+      "kind": "wolf",
+      "label": "Stealth (enemy)",
+      "note": "bands #475569, icon s_crime",
+      "tf": [
+       [
+        "bands",
+        "#475569",
+        "/assets/skills/s_crime.png"
+       ]
+      ]
+     }
+    ]
+   ]
+  },
+  {
+   "name": "standins",
+   "title": "9. Stand-in backgrounds per skill, and the art that would replace them",
+   "html": "<table style=\"border-collapse:collapse\"><tr><th style=\"padding:3px 10px;text-align:left;color:var(--color-ui-gold)\">Skill</th><th style=\"padding:3px 10px;text-align:left;color:var(--color-ui-gold)\">Stand-in picture (assets/backgrounds/...)</th><th style=\"padding:3px 10px;text-align:left;color:var(--color-ui-gold)\">Where it comes from</th><th style=\"padding:3px 10px;text-align:left;color:var(--color-ui-gold)\">Colour (treatments 2, 3)</th><th style=\"padding:3px 10px;text-align:left;color:var(--color-ui-gold)\">To draw</th></tr><tr><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">Mining</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">cards/b_mine.png</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\" class=\"text-gi-muted\">in use today</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\"><span style=\"display:inline-block;width:14px;height:14px;background:#8b5cf6;margin-right:6px;vertical-align:middle\"></span>#8b5cf6</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">keep, or redraw</td></tr><tr><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">Forestry</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">area/b_lush_forest.png</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\" class=\"text-gi-muted\">area banner</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\"><span style=\"display:inline-block;width:14px;height:14px;background:#22c55e;margin-right:6px;vertical-align:middle\"></span>#22c55e</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">new</td></tr><tr><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">Fishing</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">skills/b_fishing.png</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\" class=\"text-gi-muted\">in use today</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\"><span style=\"display:inline-block;width:14px;height:14px;background:#3b82f6;margin-right:6px;vertical-align:middle\"></span>#3b82f6</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">keep</td></tr><tr><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">Farming</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">area/b_farmland.png</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\" class=\"text-gi-muted\">area banner</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\"><span style=\"display:inline-block;width:14px;height:14px;background:#84cc16;margin-right:6px;vertical-align:middle\"></span>#84cc16</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">new</td></tr><tr><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">Smithing</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">station/b_smithy.png</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\" class=\"text-gi-muted\">in use today</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\"><span style=\"display:inline-block;width:14px;height:14px;background:#f97316;margin-right:6px;vertical-align:middle\"></span>#f97316</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">keep</td></tr><tr><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">Crafting</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">station/b_clay_kiln.png</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\" class=\"text-gi-muted\">unused station picture</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\"><span style=\"display:inline-block;width:14px;height:14px;background:#eab308;margin-right:6px;vertical-align:middle\"></span>#eab308</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">new (or keep the kiln)</td></tr><tr><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">Cooking</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">station/b_kitchen.png</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\" class=\"text-gi-muted\">in use today</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\"><span style=\"display:inline-block;width:14px;height:14px;background:#ef4444;margin-right:6px;vertical-align:middle\"></span>#ef4444</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">keep</td></tr><tr><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">Alchemy</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">cards/b_cellar.png</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\" class=\"text-gi-muted\">the Cellar Token's own picture</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\"><span style=\"display:inline-block;width:14px;height:14px;background:#06b6d4;margin-right:6px;vertical-align:middle\"></span>#06b6d4</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">new</td></tr><tr><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">Construction</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">area/b_guild_hall_castle.png</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\" class=\"text-gi-muted\">area banner</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\"><span style=\"display:inline-block;width:14px;height:14px;background:#a16207;margin-right:6px;vertical-align:middle\"></span>#a16207</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">new</td></tr><tr><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">Fletching</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">area/b_forest_ruins.png</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\" class=\"text-gi-muted\">area banner; no Token yet</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\"><span style=\"display:inline-block;width:14px;height:14px;background:#ca8a04;margin-right:6px;vertical-align:middle\"></span>#ca8a04</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">new</td></tr><tr><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">Tailor</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">area/b_fishing_village.png</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\" class=\"text-gi-muted\">area banner; no Token yet</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\"><span style=\"display:inline-block;width:14px;height:14px;background:#ec4899;margin-right:6px;vertical-align:middle\"></span>#ec4899</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">new</td></tr><tr><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">Enchanting</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">area/b_village_occult.png</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\" class=\"text-gi-muted\">area banner; no Token yet</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\"><span style=\"display:inline-block;width:14px;height:14px;background:#a78bfa;margin-right:6px;vertical-align:middle\"></span>#a78bfa</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">new</td></tr><tr><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">Faith</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">cards/b_wishing_well.png</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\" class=\"text-gi-muted\">the Wishing Well's own picture</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\"><span style=\"display:inline-block;width:14px;height:14px;background:#facc15;margin-right:6px;vertical-align:middle\"></span>#facc15</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">new</td></tr><tr><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">Summoning</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">area/b_hidden_valley.png</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\" class=\"text-gi-muted\">area banner</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\"><span style=\"display:inline-block;width:14px;height:14px;background:#38bdf8;margin-right:6px;vertical-align:middle\"></span>#38bdf8</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">new</td></tr><tr><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">Crime</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">cards/b_tavern.png</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\" class=\"text-gi-muted\">the Tavern's own picture</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\"><span style=\"display:inline-block;width:14px;height:14px;background:#f59e0b;margin-right:6px;vertical-align:middle\"></span>#f59e0b</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">new</td></tr><tr><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">Science</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">area/b_library.png</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\" class=\"text-gi-muted\">area banner</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\"><span style=\"display:inline-block;width:14px;height:14px;background:#14b8a6;margin-right:6px;vertical-align:middle\"></span>#14b8a6</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">new</td></tr><tr><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">Melee (enemies)</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">invasion/b_invasion_battlefield.png</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\" class=\"text-gi-muted\">invasion picture</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\"><span style=\"display:inline-block;width:14px;height:14px;background:#dc2626;margin-right:6px;vertical-align:middle\"></span>#dc2626</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">new, or one fight scene for all four</td></tr><tr><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">Ranged (enemies)</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">invasion/b_invasion_forest.png</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\" class=\"text-gi-muted\">invasion picture</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\"><span style=\"display:inline-block;width:14px;height:14px;background:#65a30d;margin-right:6px;vertical-align:middle\"></span>#65a30d</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">as Melee</td></tr><tr><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">Magic (enemies)</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">area/b_jungle_temple.png</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\" class=\"text-gi-muted\">area banner</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\"><span style=\"display:inline-block;width:14px;height:14px;background:#c026d3;margin-right:6px;vertical-align:middle\"></span>#c026d3</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">as Melee</td></tr><tr><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">Stealth (enemies)</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">area/b_swamp.png</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\" class=\"text-gi-muted\">area banner</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\"><span style=\"display:inline-block;width:14px;height:14px;background:#475569;margin-right:6px;vertical-align:middle\"></span>#475569</td><td style=\"padding:3px 10px;border-top:2px solid rgba(255,255,255,0.12);vertical-align:top\">as Melee</td></tr></table><div style=\"margin-top:12px;max-width:1700px\">What to draw, per treatment: <span style=\"color:var(--color-ui-gold)\">1 (scene)</span> one 256 x 256 PNG per skill, hard pixels, saved as public/assets/backgrounds/skills/b_&lt;skill&gt;.png (b_forestry.png); the card draws it at 2x or more and shows only its middle (keep the subject in the centre 128 x 128). <span style=\"color:var(--color-ui-gold)\">2 (strip)</span> the same picture works (its middle band shows, about 160 x 40 art pixels), or a 160 x 48 strip drawn for it. <span style=\"color:var(--color-ui-gold)\">3 (bands)</span> nothing but the 16 x 16 skill icons still missing (Stealth, Fletching, Faith, Summoning, Enchanting, Tailor, Science; Alchemy and Construction use stand-ins). A Token that should wear its own picture (Windmill: b_golden_plains; Foundry or Grand Forge: b_forge; the Tavern, Cellar and Wishing Well when they exist) is named in the CMS Token editor, Card art.</div>"
+  }
+ ]
+}

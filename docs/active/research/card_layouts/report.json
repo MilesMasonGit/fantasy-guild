@@ -1,0 +1,794 @@
+{
+  "cards": {
+    "vein": {
+      "found": true,
+      "name": "Copper Ore Vein",
+      "view": "card",
+      "art": "activity",
+      "artSrc": "assets/backgrounds/cards/b_mine.png",
+      "height": 648,
+      "natural": 648,
+      "blocks": [
+        "stats",
+        "requires",
+        "makes",
+        "rare",
+        "mastery",
+        "lifecycle",
+        "p"
+      ]
+    },
+    "tree": {
+      "found": true,
+      "name": "Oak Tree",
+      "view": "card",
+      "art": "none",
+      "artSrc": null,
+      "height": 594,
+      "natural": 594,
+      "blocks": [
+        "stats",
+        "requires",
+        "makes",
+        "mastery",
+        "lifecycle",
+        "p"
+      ]
+    },
+    "station": {
+      "found": true,
+      "name": "Blacksmith",
+      "view": "card",
+      "art": "activity",
+      "artSrc": "assets/backgrounds/station/b_smithy.png",
+      "height": 586,
+      "natural": 550,
+      "blocks": [
+        "stats",
+        "recipe",
+        "requires",
+        "makes",
+        "div"
+      ]
+    },
+    "field": {
+      "found": true,
+      "name": "Field",
+      "view": "card",
+      "art": "none",
+      "artSrc": null,
+      "height": 670,
+      "natural": 634,
+      "blocks": [
+        "stats",
+        "recipe",
+        "makes",
+        "mastery",
+        "lifecycle",
+        "div"
+      ]
+    },
+    "spot": {
+      "found": true,
+      "name": "Fishing Spot",
+      "view": "card",
+      "art": "activity",
+      "artSrc": "assets/backgrounds/skills/b_fishing.png",
+      "height": 810,
+      "natural": 870,
+      "blocks": [
+        "stats",
+        "requires",
+        "fish",
+        "catch",
+        "mastery",
+        "div"
+      ]
+    },
+    "foundation": {
+      "found": true,
+      "name": "Wood Foundation",
+      "view": "card",
+      "art": "none",
+      "artSrc": null,
+      "height": 355,
+      "natural": 319,
+      "blocks": [
+        "stats",
+        "recipe",
+        "requires",
+        "div"
+      ]
+    },
+    "hideout": {
+      "found": true,
+      "name": "QA Hideout",
+      "view": "card",
+      "art": "none",
+      "artSrc": null,
+      "height": 710,
+      "natural": 674,
+      "blocks": [
+        "stats",
+        "theft",
+        "steals",
+        "div"
+      ]
+    },
+    "lab": {
+      "found": true,
+      "name": "QA Laboratory",
+      "view": "card",
+      "art": "none",
+      "artSrc": null,
+      "height": 440,
+      "natural": 404,
+      "blocks": [
+        "stats",
+        "study",
+        "mastery",
+        "div"
+      ]
+    },
+    "circle": {
+      "found": true,
+      "name": "Summoning Circle",
+      "view": "card",
+      "art": "none",
+      "artSrc": null,
+      "height": 418,
+      "natural": 382,
+      "blocks": [
+        "stats",
+        "recipe",
+        "requires",
+        "div"
+      ]
+    },
+    "shrine": {
+      "found": true,
+      "name": "Nature Shrine",
+      "view": "card",
+      "art": "none",
+      "artSrc": null,
+      "height": 470,
+      "natural": 434,
+      "blocks": [
+        "stats",
+        "recipe",
+        "requires",
+        "lifecycle",
+        "div"
+      ]
+    },
+    "enemy": {
+      "found": true,
+      "name": "Goblin",
+      "view": "card",
+      "art": "none",
+      "artSrc": null,
+      "height": 779,
+      "natural": 779,
+      "blocks": [
+        "stats",
+        "fight",
+        "drops",
+        "mastery",
+        "p"
+      ]
+    },
+    "camp": {
+      "found": true,
+      "name": "Goblin Camp",
+      "view": "card",
+      "art": "none",
+      "artSrc": null,
+      "height": 289,
+      "natural": 253,
+      "blocks": [
+        "mastery",
+        "lifecycle",
+        "div"
+      ]
+    },
+    "workshop": {
+      "found": true,
+      "name": "Workshop",
+      "view": "card",
+      "art": "none",
+      "artSrc": null,
+      "height": 440,
+      "natural": 404,
+      "blocks": [
+        "stats",
+        "recipe",
+        "requires",
+        "makes",
+        "div"
+      ]
+    },
+    "kitchen": {
+      "found": true,
+      "name": "Kitchen",
+      "view": "card",
+      "art": "activity",
+      "artSrc": "assets/backgrounds/station/b_kitchen.png",
+      "height": 586,
+      "natural": 550,
+      "blocks": [
+        "stats",
+        "recipe",
+        "requires",
+        "makes",
+        "div"
+      ]
+    },
+    "apothecary": {
+      "found": true,
+      "name": "Apothecary",
+      "view": "card",
+      "art": "none",
+      "artSrc": null,
+      "height": 540,
+      "natural": 504,
+      "blocks": [
+        "stats",
+        "recipe",
+        "requires",
+        "makes",
+        "div"
+      ]
+    },
+    "builders": {
+      "found": true,
+      "name": "Builder's Yard",
+      "view": "card",
+      "art": "none",
+      "artSrc": null,
+      "height": 440,
+      "natural": 404,
+      "blocks": [
+        "stats",
+        "recipe",
+        "requires",
+        "makes",
+        "div"
+      ]
+    },
+    "crab": {
+      "found": true,
+      "name": "Crab",
+      "view": "card",
+      "art": "none",
+      "artSrc": null,
+      "height": 770,
+      "natural": 770,
+      "blocks": [
+        "stats",
+        "fight",
+        "drops",
+        "mastery",
+        "p"
+      ]
+    },
+    "wolf": {
+      "found": true,
+      "name": "Wolf",
+      "view": "card",
+      "art": "none",
+      "artSrc": null,
+      "height": 646,
+      "natural": 646,
+      "blocks": [
+        "stats",
+        "fight",
+        "drops",
+        "mastery",
+        "p"
+      ]
+    },
+    "slime": {
+      "found": true,
+      "name": "Greater Slime",
+      "view": "card",
+      "art": "none",
+      "artSrc": null,
+      "height": 740,
+      "natural": 740,
+      "blocks": [
+        "stats",
+        "fight",
+        "drops",
+        "mastery",
+        "p"
+      ]
+    }
+  },
+  "shots": [
+    {
+      "name": "page_head",
+      "width": 1816,
+      "height": 371,
+      "cards": []
+    },
+    {
+      "name": "today_all",
+      "width": 2168,
+      "height": 2178,
+      "cards": [
+        {
+          "label": "Gathering node",
+          "height": 648
+        },
+        {
+          "label": "Station, recipe",
+          "height": 546
+        },
+        {
+          "label": "Field",
+          "height": 630
+        },
+        {
+          "label": "Fishing spot",
+          "height": 866
+        },
+        {
+          "label": "Foundation",
+          "height": 315
+        },
+        {
+          "label": "Crime Hideout",
+          "height": 670
+        },
+        {
+          "label": "Laboratory",
+          "height": 400
+        },
+        {
+          "label": "Summoning Circle",
+          "height": 378
+        },
+        {
+          "label": "Shrine",
+          "height": 430
+        },
+        {
+          "label": "Enemy",
+          "height": 779
+        },
+        {
+          "label": "Enemy camp",
+          "height": 249
+        }
+      ]
+    },
+    {
+      "name": "today_five",
+      "width": 1812,
+      "height": 1021,
+      "cards": [
+        {
+          "label": "Gathering node",
+          "height": 648
+        },
+        {
+          "label": "Station, recipe",
+          "height": 546
+        },
+        {
+          "label": "Crime Hideout",
+          "height": 670
+        },
+        {
+          "label": "Summoning Circle",
+          "height": 378
+        },
+        {
+          "label": "Enemy",
+          "height": 779
+        }
+      ]
+    },
+    {
+      "name": "proposal_A",
+      "width": 1812,
+      "height": 1069,
+      "cards": [
+        {
+          "label": "A: Gathering node",
+          "height": 648
+        },
+        {
+          "label": "A: Station, recipe",
+          "height": 571
+        },
+        {
+          "label": "A: Crime Hideout",
+          "height": 680
+        },
+        {
+          "label": "A: Summoning Circle",
+          "height": 434
+        },
+        {
+          "label": "A: Enemy",
+          "height": 779
+        }
+      ]
+    },
+    {
+      "name": "proposal_B",
+      "width": 1812,
+      "height": 1027,
+      "cards": [
+        {
+          "label": "B: Gathering node",
+          "height": 623
+        },
+        {
+          "label": "B: Station, recipe",
+          "height": 545
+        },
+        {
+          "label": "B: Crime Hideout",
+          "height": 663
+        },
+        {
+          "label": "B: Summoning Circle",
+          "height": 416
+        },
+        {
+          "label": "B: Enemy",
+          "height": 761
+        }
+      ]
+    },
+    {
+      "name": "proposal_C",
+      "width": 1812,
+      "height": 1016,
+      "cards": [
+        {
+          "label": "C: Gathering node",
+          "height": 573
+        },
+        {
+          "label": "C: Station, recipe",
+          "height": 462
+        },
+        {
+          "label": "C: Crime Hideout",
+          "height": 620
+        },
+        {
+          "label": "C: Summoning Circle",
+          "height": 373
+        },
+        {
+          "label": "C: Enemy",
+          "height": 750
+        }
+      ]
+    },
+    {
+      "name": "bg_scene",
+      "width": 1812,
+      "height": 1793,
+      "cards": [
+        {
+          "label": "Mining",
+          "height": 648
+        },
+        {
+          "label": "Forestry",
+          "height": 690
+        },
+        {
+          "label": "Fishing",
+          "height": 866
+        },
+        {
+          "label": "Farming",
+          "height": 726
+        },
+        {
+          "label": "Smithing",
+          "height": 546
+        },
+        {
+          "label": "Crafting",
+          "height": 496
+        },
+        {
+          "label": "Cooking",
+          "height": 546
+        },
+        {
+          "label": "Alchemy",
+          "height": 596
+        },
+        {
+          "label": "Construction",
+          "height": 411
+        },
+        {
+          "label": "Fletching (mock)",
+          "height": 496
+        },
+        {
+          "label": "Tailor (mock)",
+          "height": 496
+        },
+        {
+          "label": "Enchanting (mock)",
+          "height": 509
+        },
+        {
+          "label": "Faith",
+          "height": 526
+        },
+        {
+          "label": "Summoning",
+          "height": 474
+        },
+        {
+          "label": "Crime",
+          "height": 766
+        },
+        {
+          "label": "Science",
+          "height": 496
+        },
+        {
+          "label": "Melee (enemy)",
+          "height": 866
+        },
+        {
+          "label": "Ranged (enemy)",
+          "height": 875
+        },
+        {
+          "label": "Magic (enemy)",
+          "height": 836
+        },
+        {
+          "label": "Stealth (enemy)",
+          "height": 742
+        }
+      ]
+    },
+    {
+      "name": "bg_strip",
+      "width": 1812,
+      "height": 1835,
+      "cards": [
+        {
+          "label": "Mining",
+          "height": 592
+        },
+        {
+          "label": "Forestry",
+          "height": 634
+        },
+        {
+          "label": "Fishing",
+          "height": 810
+        },
+        {
+          "label": "Farming",
+          "height": 670
+        },
+        {
+          "label": "Smithing",
+          "height": 490
+        },
+        {
+          "label": "Crafting",
+          "height": 440
+        },
+        {
+          "label": "Cooking",
+          "height": 490
+        },
+        {
+          "label": "Alchemy",
+          "height": 540
+        },
+        {
+          "label": "Construction",
+          "height": 355
+        },
+        {
+          "label": "Fletching (mock)",
+          "height": 440
+        },
+        {
+          "label": "Tailor (mock)",
+          "height": 440
+        },
+        {
+          "label": "Enchanting (mock)",
+          "height": 453
+        },
+        {
+          "label": "Faith",
+          "height": 470
+        },
+        {
+          "label": "Summoning",
+          "height": 418
+        },
+        {
+          "label": "Crime",
+          "height": 710
+        },
+        {
+          "label": "Science",
+          "height": 440
+        },
+        {
+          "label": "Melee (enemy)",
+          "height": 810
+        },
+        {
+          "label": "Ranged (enemy)",
+          "height": 819
+        },
+        {
+          "label": "Magic (enemy)",
+          "height": 780
+        },
+        {
+          "label": "Stealth (enemy)",
+          "height": 686
+        }
+      ]
+    },
+    {
+      "name": "bg_bands",
+      "width": 1812,
+      "height": 1793,
+      "cards": [
+        {
+          "label": "Mining",
+          "height": 552
+        },
+        {
+          "label": "Forestry",
+          "height": 594
+        },
+        {
+          "label": "Fishing",
+          "height": 770
+        },
+        {
+          "label": "Farming",
+          "height": 630
+        },
+        {
+          "label": "Smithing",
+          "height": 450
+        },
+        {
+          "label": "Crafting",
+          "height": 400
+        },
+        {
+          "label": "Cooking",
+          "height": 450
+        },
+        {
+          "label": "Alchemy",
+          "height": 500
+        },
+        {
+          "label": "Construction",
+          "height": 315
+        },
+        {
+          "label": "Fletching (mock)",
+          "height": 400
+        },
+        {
+          "label": "Tailor (mock)",
+          "height": 400
+        },
+        {
+          "label": "Enchanting (mock)",
+          "height": 413
+        },
+        {
+          "label": "Faith",
+          "height": 430
+        },
+        {
+          "label": "Summoning",
+          "height": 378
+        },
+        {
+          "label": "Crime",
+          "height": 670
+        },
+        {
+          "label": "Science",
+          "height": 400
+        },
+        {
+          "label": "Melee (enemy)",
+          "height": 770
+        },
+        {
+          "label": "Ranged (enemy)",
+          "height": 779
+        },
+        {
+          "label": "Magic (enemy)",
+          "height": 740
+        },
+        {
+          "label": "Stealth (enemy)",
+          "height": 646
+        }
+      ]
+    },
+    {
+      "name": "standins",
+      "width": 1816,
+      "height": 899,
+      "cards": []
+    }
+  ],
+  "science": {
+    "ok": true,
+    "labId": "tok_1795991509329_pwqg7",
+    "oakIds": [
+      "tok_1795991509330_dqquh",
+      "tok_1795991509331_ygucs"
+    ],
+    "farOakId": "tok_1795991509331_qo75b",
+    "wolfId": "tok_1795991509332_8v016"
+  },
+  "crime": {
+    "ok": true
+  },
+  "placed": {
+    "station": "tok_1795991509485_k3ivl",
+    "field": "tok_1795991509485_q5wjn",
+    "spot": "tok_1795991509496_5c6fo",
+    "foundation": "tok_1795991509497_7fafr",
+    "shrine": "tok_1795991509497_6jmsz",
+    "enemy": "tok_1795991509497_jbhdy",
+    "camp": "tok_1795991509497_lwr7u",
+    "circle": "tok_1795991509497_al00b",
+    "workshop": "tok_1795991509498_4xlh2",
+    "kitchen": "tok_1795991509498_1xtie",
+    "apothecary": "tok_1795991509498_jy4s7",
+    "builders": "tok_1795991509498_x0co4",
+    "crab": "tok_1795991509498_w7bu2",
+    "wolf": "tok_1795991509498_oxrma",
+    "slime": "tok_1795991509499_proh7",
+    "stationRecipe": "recipe_copper_ingot",
+    "fieldRecipe": "recipe_wheat",
+    "foundationRecipe": "recipe_muily2pb",
+    "circleRecipe": "recipe_qa_summon_slime",
+    "workshopRecipe": "recipe_muily2pf",
+    "kitchenRecipe": "recipe_dough",
+    "apothecaryRecipe": "recipe_birdwatcher",
+    "buildersRecipe": "recipe_cut_stone",
+    "shrineRecipe": "recipe_offer_oak_charcoal",
+    "vein": "tok_1795991505983_1x53v",
+    "tree": "tok_1795991505983_2epmv",
+    "hideout": "tok_1795991509374_rjh13",
+    "lab": "tok_1795991509329_pwqg7",
+    "labKind": "qa_science_oak"
+  },
+  "prep": {
+    "summon": "/_gen/sprite-fx/summon-spectral/assets/enemies/slime/e_slime_green_smol.png",
+    "look": {
+      "sprite": "_gen/sprite-fx/summon-spectral/assets/enemies/slime/e_slime_green_smol.png",
+      "borrowed": true,
+      "look": "spectral"
+    },
+    "err": null
+  }
+}

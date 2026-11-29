@@ -634,3 +634,4 @@ T-789 — The GDD's What ships line rewritten from the data: neighbour rules as 
 T-758 — A world camp takes its stage from the highest plan tier of the enemies it spawns, in the reach engine; 54 false reachable-before-its-tier warnings gone — c77061206 — 2026-11-29
 T-768 — A summon with no sprite of its own is drawn as the enemy it copies in spectral blue with a pale ring (look A, owner 2026-11-29), precomputed by the sprite-fx generator — 6ce2f4b5b — 2026-11-29
 T-787 — The world map draws every biome: a look per biome row; the four unused biomes' looks picked (flower meadow A, cherry grove B, Yellowstone C, volcano A) and staged as a world change pack — e864a6ea2 — 2026-11-29
+T-807 — The new ground's prototype: three screenshot rounds, the owner's picks (edge style B at two cells, a grass heart, the Hall roams, transition treatment C, the fine drawing map, river bars kept) and the recipe for brief 990 in docs/active/research/ground_gen/ — 3958d1bd3 — 2026-11-29
