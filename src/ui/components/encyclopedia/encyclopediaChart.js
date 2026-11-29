@@ -41,7 +41,7 @@ const NEARBY = 'growNearby';
 /** Ways in that a guild repeats (a station, a vein, a place's Tokens): the usual ones, before chance and finds. */
 const REPEATED = new Set([
     HOW.CRAFT, HOW.STATION, HOW.BUILD, HOW.WORK, HOW.CATCH, HOW.TRICKLE, HOW.UPGRADE,
-    HOW.SPAWN, HOW.GROW, HOW.REGROW, HOW.WORLD, HOW.USE, HOW.THEFT
+    HOW.SPAWN, HOW.GROW, HOW.REGROW, HOW.WORLD, HOW.USE, HOW.THEFT, HOW.SELL
 ]);
 const BY_CHANCE = new Set([HOW.DROP, HOW.BONUS, EVENT_WAY]);
 
@@ -340,7 +340,8 @@ export function waysIn(book, key) {
         const first = book.reachOf(key)?.rule;
         const rank = (row) => [
             row.via && row.via === anchor ? 0 : 1,
-            first && first.how === row.how && first.via === row.via ? 0 : 1,
+            // Selling is one row for the ledger's rule per item sold.
+            first && first.how === row.how && (first.via === row.via || row.how === HOW.SELL) ? 0 : 1,
             usualness(row),
             -chanceOf(row)
         ];

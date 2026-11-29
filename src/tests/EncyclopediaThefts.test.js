@@ -127,8 +127,11 @@ describe('the Encyclopedia lists thefts and coins', () => {
         expect(rows.find(r => r.how === HOW.DROP)).toMatchObject({ via: T('token_goblin'), min: 7, max: 7 });
         expect(rows.find(r => r.how === HOW.THEFT)).toMatchObject({ via: T(CAMP), min: 4, max: 4 });
         expect(rows.filter(r => r.how === HOW.SELL)).toEqual([expect.objectContaining({ via: null, sellers: 1 })]);
-        const sell = waysIn(book, COINS).find(w => w.how === HOW.SELL);
-        expect(sell).toMatchObject({ from: null, caption: 'sell', inputs: [] });
+        // Selling is a usual way to coins: after the way reach first takes (here the Goblin, whose
+        // Bones sell), before thefts and drops, so the chart never hides it behind its count.
+        const ways = waysIn(book, COINS);
+        expect(ways.map(w => w.how)).toEqual([HOW.DROP, HOW.SELL, HOW.THEFT]);
+        expect(ways[1]).toMatchObject({ from: null, caption: 'sell', inputs: [] });
         expect(en.encyclopedia.via.sell).toBeTruthy();
         // Selling is no use of the item sold.
         expect(book.usesOf(I('item_bones')).some(u => u.how === HOW.SELL)).toBe(false);
@@ -152,5 +155,7 @@ describe('the Encyclopedia lists thefts and coins', () => {
         expect(coins.some(r => r.how === HOW.DROP)).toBe(true);
         expect(coins.some(r => r.how === HOW.THEFT)).toBe(true);
         expect(coins.filter(r => r.how === HOW.SELL)).toHaveLength(1);
+        // The first of the coin's ways on its chart: what reach takes first, an item sold.
+        expect(waysIn(shipped, COINS)[0].how).toBe(HOW.SELL);
     });
 });
