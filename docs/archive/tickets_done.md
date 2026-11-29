@@ -626,3 +626,5 @@ T-778 — Coins are the first line of the away summary's items (net change; none
 T-779 — Thefts as sources and a Coins entry in the Encyclopedia (selling, thefts, enemy coin drops), through the reach engine as last-resort rules (brief 940 P3) — 80ee6f9f0 — 2026-11-28
 T-314 — An enemy's moves shown as percentages on its card, in the fight window and beside the weight in the CMS (brief 950 F1) — b727b0cfb — 2026-11-28
 T-782 — Defeat takes a quarter of the one drink-like item, elixirs and work potions too (brief 950 F2) — 83d34cebf — 2026-11-28
+T-793 — The ledger read-out judges the Typical player against the pace curve; Maxed is the how-much-faster figure (read-out format 10) — 683486ea7 — 2026-11-28
+T-792 — A stage's way out sells a share of what the climb gathers (setting shareSold, default a third) and counts the place's goods over 100 world seeds (read-out format 11) — 7dc428e6f — 2026-11-28

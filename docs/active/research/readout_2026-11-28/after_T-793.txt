@@ -1,0 +1,50 @@
+The ledger of C:\Users\16048\AppData\Local\Temp\claude\021498e218ceaa4d\9df6be4e-9322-4010-8de3-f1382519eeb8\scratchpad\ro1\sb\workspace\workspace.json (revision 1), worked out in 210.3 s. typ is the ledger's Typical player (the curve's), opt its Maxed (how much faster), bare its Bare.
+Skill | days to 99 typ (Typical, the curve's player) | against the curve | opt (Maxed) | Maxed faster by | bare (Bare) | guild typ | curve | highest level asked
+alchemy 21.38 1.691× 14.36 1.489× 29.67 36.49 12.65 90
+construction 22.97 1.816× 15.84 1.45× 75.42 56.58 12.65 85
+cooking 18.36 1.452× 12.91 1.422× 24.43 37.06 12.65 97
+crafting 20.77 1.642× 16.05 1.294× 115.22 61.72 12.65 86
+faith 39.61 3.132× 37.34 1.061× 130.09 39.61 12.65 5
+farming 15.22 1.203× 15.22 1× 22.57 30.11 12.65 87
+fishing 30.4 2.404× 23.84 1.275× 58.46 91.09 12.65 89
+forestry 21.45 1.696× 21.21 1.011× 93.84 21.72 12.65 80
+mining 15.22 1.204× 14.24 1.069× 102.73 15.46 12.65 90
+smithing 15.93 1.26× 12.43 1.282× 92.77 45.49 12.65 99
+
+Stage | the way out at Typical (what the budget times) | at Maxed (information) | budget | heroes | full content, information: Typical time, entries (untimed), the heroes' work
+Starter Camp | 44.7 min (+28.4 %): Trees ring 1, forestry 5 + 2100 coins, a floor (its goods price (the world seed's) is not counted); 46.8 min if every place of the ring is opened first (Ores ring 1, its 1st place, 2100 coins) | 41.4 min (+18.9 %), 1.08× faster | 34.8 min | 1 | 5.7 h, 145 (1), 5.7 h (sets it)
+Plane 1 | 2.5 h (+43.7 %): Ores ring 1, Plane 2, mining 20 + 2625 coins (ring 1's 2nd place, the ring's 2100), a floor (its goods price (the world seed's) is not counted); 3.5 h if every place of the ring is opened first (its 6th place, 6409 coins) | 2.4 h (+39.7 %), 1.029× faster | 1.7 h | 1 | 8.2 h, 46 (0), 8.2 h (sets it)
+Plane 2 | 4.4 h (+14 %): Crops ring 1, Plane 3, farming 30 + 3281 coins (ring 1's 3rd place, the ring's 2100), a floor (its goods price (the world seed's) is not counted); 5.2 h if every place of the ring is opened first (its 10th place, priced as its last cell, the 6th, 6409 coins) | 4.3 h (+10.9 %), 1.028× faster | 3.8 h | 2 | 1 d, 143 (0), 1 d (sets it)
+Plane 3 | no place of Plane 4 to settle | — | 7.7 h | 3 | 26.8 d, 589 (7), 26.8 d (sets it)
+Plane 4 | no place of Plane 5 to settle | — | 14.8 h | 4 | nothing planned
+Plane 5 | no place of Plane 6 to settle | — | 1.2 d | 5 | nothing planned
+Plane 6 | no place of Plane 7 to settle | — | 4 d | 6 | nothing planned
+Plane 7 | the last stage: no place after it | — | 12.6 d | 8 | nothing planned
+
+Places, ring by ring in the order Typical settles them, each asking the ring's coins x 1.25 for each place before it: order, coins, had at Typical [Maxed's order, coins, time]:
+Ring 1: 1 Ores ring 1 2100 44.3 min [1, 2100, 41 min]; 2 Trees ring 1 2625 53.3 min [2, 2625, 49.1 min]; 3 Crops ring 1 3281 1.1 h [3, 3281, 1 h]; 4 Waters ring 1 4102 1.4 h [5, 5127, 1.6 h]; 5 Herbs ring 1 5127 1.7 h [4, 4102, 1.3 h]; 6 Ores ring 1, Plane 2 6409 3.5 h [6, 6409, 3.3 h]; 7 (as 6th) Trees ring 1, Plane 2 6409 3.5 h [7, 6409, 3.3 h]; 8 (as 6th) Crops ring 1, Plane 2 6409 3.2 h [8, 6409, 3 h]; 9 (as 6th) Herbs ring 1, Plane 2 6409 4.5 h [9, 6409, 3.9 h]; 10 (as 6th) Crops ring 1, Plane 3 6409 5.2 h [10, 6409, 5 h]; 11 (as 6th) Arcane ring 1 6409 1.8 h [11, 6409, 1.6 h]
+Ring 2: 1 Trees ring 2 13000 4.1 h [2, 16250, 4.6 h]; 2 Ores ring 2 16250 4.6 h [1, 13000, 4.1 h]; 3 Crops ring 2 20313 4.9 h [3, 20313, 4.9 h]; 4 Waters ring 2 25391 5.6 h [4, 25391, 5.3 h]; 5 Herbs ring 2 31738 7.5 h [5, 31738, 7 h]; 6 Crops ring 2, Plane 3 39673 8.9 h [6, 39673, 8.8 h]; 7 Trees ring 2, Plane 3 49591 10.6 h [7, 49591, 10.6 h]; 8 Ores ring 2, Plane 3 61989 12.5 h [8, 61989, 12.4 h]; 9 Arcane ring 2 77486 12.3 h [9, 77486, 12.1 h]
+Ring 3: 1 Ores ring 3 150000 3.2 d [1, 150000, 2.6 d]; 2 Trees ring 3 187500 3.2 d [2, 187500, 2.6 d]; 3 Crops ring 3 234375 3.3 d [3, 234375, 2.7 d]; 4 Herbs ring 3 292969 3.4 d [4, 292969, 2.8 d]; 5 Waters ring 3 366211 3.5 d [5, 366211, 2.9 d]; 6 Arcane ring 3 457764 3.6 d [6, 457764, 3 d]
+
+Layouts: a camp works 2 nodes (sparse) or 5 (dense); timed dense. Days to 99 typ sparse | dense (the largest gap over the three players):
+alchemy 22.34 | 21.38
+construction 24.39 | 22.97
+cooking 20.71 | 18.36
+crafting 37.77 | 20.77  differ 45 % (past ±25 %)
+faith 41.22 | 39.61
+farming 16.91 | 15.22
+fishing 30.42 | 30.4
+forestry 21.47 | 21.45
+mining 42.51 | 15.22  differ 64.2 % (past ±25 %)
+smithing 31.15 | 15.93  differ 48.9 % (past ±25 %)
+68 nodes make past the tolerance more in the dense layout (the layout check).
+
+Boost budget: 637 totals over a cell (yield at maxed, yield at typical, speed at typical, speed at maxed, rare at typical, xp at typical, xp at maxed).
+
+Coin curves, minutes of one hero's selling from a stage on: everyday Starter Camp 5, Plane 2 9, Plane 3 17, Plane 4 32, Plane 5 59, Plane 6 107, Plane 7 361; big Starter Camp 30, Plane 1 45, Plane 2 66, Plane 3 99, Plane 4 147, Plane 5 219, Plane 6 325, Plane 7 720.
+Coin prices: 115 ask coins (shop 5, hall 107, ring 3); 2 beyond the tolerance from their curve's proposal (Guild Hall ranks on no curve: judged by their payback).
+
+Rule checks (±25 %): 128 chains, 89 off the median XP an hour of gathering of the chains at about their level (54 beyond 2x); 25 drink and potion batches, 2 under 4x their making (Typical keeps one from 2x); 72 Guild Hall ranks over all their work, 11 slower and 9 quicker than the payback curve.
+
+1205 entries (257 Planned, marked), 1170 checks: 2 block, 672 warn, 496 info.
+The whole read-out written to C:\Users\16048\AppData\Local\Temp\claude\021498e218ceaa4d\9df6be4e-9322-4010-8de3-f1382519eeb8\scratchpad\ro1\after793.json.
