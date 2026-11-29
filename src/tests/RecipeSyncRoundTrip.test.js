@@ -12,6 +12,7 @@ import {
 } from '../../cms/src/engine/sim/writeBack.js';
 import { expandAll } from '../systems/effects/effectLibrary.js';
 import { workspaceDials } from '../../cms/src/engine/sim/dials.js';
+import { asLoaded } from './fixtures/shippedAsLoaded.js';
 
 /**
  * The CMS → game recipe sync.
@@ -194,10 +195,6 @@ describe('Derived recipe fields match a fresh solve (the drift alarm)', () => {
     it('reproduces the shipped file from the shipped intent', () => {
         const written = recipesToFile(solve(poolsFromFile(shipped), shippedWorld()));
         // A retired field the shipped file still carries goes at the owner's next Sync; it is no drift.
-        const withoutRetired = shipped.map((r) => Object.fromEntries(Object.entries(r).filter(([k]) => !RETIRED_RECIPE_FIELDS.includes(k))));
-        const expected = withoutRetired.some((r, i) => Object.keys(r).length !== Object.keys(shipped[i]).length)
-            ? JSON.stringify(withoutRetired, null, 2)
-            : raw;
-        expect(JSON.stringify(written, null, 2)).toBe(expected);
+        expect(JSON.stringify(written, null, 2)).toBe(asLoaded('tokenRecipes.json', raw));
     });
 });
