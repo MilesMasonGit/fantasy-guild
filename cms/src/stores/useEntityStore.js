@@ -919,18 +919,19 @@ export const useEntityStore = create(
             /**
              * Re-elect one item's anchor. Stickiness means an item keeps its anchor even when a better-ranked source exists; the `anchor-candidate-changed` row says a different source would win, and this is the one click that accepts it.
              * ⚠️ It writes `valueSource` and then re-runs the whole line: `valueSource` is the stored election the ANCHOR pass reads, so this is the normal path and every downstream value moves through the pricing pass.
+             * ⚠️ `together` (the card's `detail.together`) moves with it: two sources that yield the same items deadlock the walk when their anchors are split, so a card moving one moves them all in one write.
              */
-            reElectAnchor: (itemId, sourceId, globals = {}) => {
+            reElectAnchor: (itemId, sourceId, globals = {}, together = []) => {
                 const state = useEntityStore.getState();
-                const key = Object.keys(state.items).find((k) => (state.items[k]?.id ?? k) === itemId);
+                const keyOf = (id) => Object.keys(state.items).find((k) => (state.items[k]?.id ?? k) === id);
+                const key = keyOf(itemId);
                 if (key === undefined || !sourceId) return null;
 
-                set({
-                    items: {
-                        ...state.items,
-                        [key]: { ...state.items[key], valueSource: sourceId },
-                    },
-                });
+                const items = { ...state.items };
+                for (const k of [key, ...(together || []).map(keyOf)]) {
+                    if (k !== undefined) items[k] = { ...state.items[k], valueSource: sourceId };
+                }
+                set({ items });
 
                 useEntityStore.getState().recalculateEconomy(globals);
                 return useSimulationStore.getState().churnReport;

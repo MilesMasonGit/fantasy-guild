@@ -629,3 +629,4 @@ T-782 — Defeat takes a quarter of the one drink-like item, elixirs and work po
 T-793 — The ledger read-out judges the Typical player against the pace curve; Maxed is the how-much-faster figure (read-out format 10) — 683486ea7 — 2026-11-28
 T-792 — A stage's way out sells a share of what the climb gathers (setting shareSold, default a third) and counts the place's goods over 100 world seeds (read-out format 11) — 7dc428e6f — 2026-11-28
 T-772 — A carried shrine's light does not burn; it burns again once put down — 0e1be54d9 — 2026-11-29
+T-754 — Recalculate never offers or keeps a value source that deadlocks the price walk (a cycle check in the anchor election; the Apple Seed card is now an explaining row; no shipped value moved) — 79128d293 — 2026-11-29
