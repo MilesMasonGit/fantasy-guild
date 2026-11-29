@@ -1,0 +1,46 @@
+{
+ "W": 1280,
+ "H": 720,
+ "shots": [
+  "s_oak_today_rest",
+  "s_oak_today_hover",
+  "s_oak_A_hover",
+  "s_oak_B_hover",
+  "s_oak_C_hover",
+  "s_foundation_today_rest",
+  "s_foundation_today_hover",
+  "s_foundation_A_hover",
+  "s_foundation_B_hover",
+  "s_foundation_C_hover",
+  "s_foundation_A_rest",
+  "s_foundation_B_rest",
+  "s_foundation_C_rest"
+ ],
+ "scene": {
+  "vein": "tok_1795945564354_gotk8",
+  "oak": "tok_1795945564354_8qtj4",
+  "foundationMove": true,
+  "foundation": "tok_1795945568898_ed6wc",
+  "bush": "tok_1795945564354_jlr8x",
+  "heroId": "hero_xNkoa0fp"
+ },
+ "setup": {
+  "fit": 0.5599365234375,
+  "zTop": 31788420,
+  "hb": 33562652
+ },
+ "bubbleFrom": "tok_1795945568931_pt5yj",
+ "bubble": true,
+ "oak": {
+  "name": "Oak Tree",
+  "skillSrc": "/assets/skills/s_logging.png",
+  "dropSrc": "/assets/items/wood/i_wood_oak.png",
+  "main": "item_oak_wood"
+ },
+ "foundation": {
+  "name": "Wood Foundation",
+  "skillSrc": "/assets/skills/s_industry.png",
+  "dropSrc": null,
+  "main": null
+ }
+}
