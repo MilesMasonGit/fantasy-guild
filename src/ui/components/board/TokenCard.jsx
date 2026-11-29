@@ -441,31 +441,44 @@ const RequiresSection = ({ block, effects, second = false }) => {
     );
 };
 
-const MakesSection = ({ makes, bonus = [], effects, second = false }) => {
-    if (!makes.length && !bonus.length) return null;
+/** One loot row, spelled the same on every card: its quantity and, when under 100 %, its chance. */
+const LootRow = ({ row, badge }) => (
+    <EntityRibbon
+        kind="item"
+        id={row.itemId}
+        minQty={row.min}
+        maxQty={row.max}
+        chance={row.chance != null && row.chance < 100 ? chanceText(row.chance) : undefined}
+        badge={badge}
+        size="sm"
+        wrap
+        onInspect={lookUpRibbon}
+    />
+);
+
+/** What a Token drops, as the Loot section: a Token's makes and an enemy's drops read the same. */
+const LootSection = ({ rows, effects, blockId = 'makes' }) => (
+    <Section data-card-block={blockId}>
+        <Heading>Loot</Heading>
+        <div data-card-makes className="flex flex-col gap-1">
+            {rows.map(m => <LootRow key={m.itemId} row={m} badge={itemBadges(effects?.outputs, m.itemId)} />)}
+        </div>
+    </Section>
+);
+
+/** The rare drop table as its own section beside Loot, shut until clicked. */
+const RareLootSection = ({ rare, effects }) => (
+    <Section data-card-block="rare">
+        <RareLoot rare={rare} lucky={luckyOf(effects)} />
+    </Section>
+);
+
+const MakesSection = ({ makes, bonus = [], rare = null, effects, second = false }) => {
+    if (!makes.length && !bonus.length && !rare) return null;
     return (
         <>
-            {makes.length > 0 && (
-                <Section data-card-block={second ? 'second-makes' : 'makes'}>
-                    <Heading>Loot</Heading>
-                    <div data-card-makes className="flex flex-col gap-1">
-                        {makes.map(m => (
-                            <EntityRibbon
-                                key={m.itemId}
-                                kind="item"
-                                id={m.itemId}
-                                minQty={m.min}
-                                maxQty={m.max}
-                                chance={m.chance != null ? chanceText(m.chance) : undefined}
-                                badge={itemBadges(effects?.outputs, m.itemId)}
-                                size="sm"
-                                wrap
-                                onInspect={lookUpRibbon}
-                            />
-                        ))}
-                    </div>
-                </Section>
-            )}
+            {makes.length > 0 && <LootSection rows={makes} effects={effects} blockId={second ? 'second-makes' : 'makes'} />}
+            {rare && <RareLootSection rare={rare} effects={effects} />}
             {bonusSources(bonus).map(group => (
                 <Section key={group.key} data-card-block="bonus" data-card-bonus-source={group.source}>
                     <div className="flex items-baseline justify-between gap-2">
@@ -662,19 +675,17 @@ const SupportSection = ({ boosts }) => (
     </Section>
 );
 
-const rareQty = (r) => (r.min === 1 && r.max === 1 ? undefined : r.min === r.max ? `×${r.min}` : `×${r.min}–${r.max}`);
-
 /**
  * The rare drop table as one group: its chance in the twinkle's colour and the Lucky badge on its
- * heading; a click opens the list of what it can find, each at its odds, and another shuts it.
- * With Lucky counted, the hover says how the chance was reached.
+ * heading; a click opens the list of what it can find, each row as a Loot row at its odds, and
+ * another shuts it. With Lucky counted, the hover says how the chance was reached.
  */
-const RareFinds = ({ rare, lucky }) => {
+const RareLoot = ({ rare, lucky }) => {
     const [open, setOpen] = useState(false);
     const reached = chanceBreakdownText(lucky);
     return (
         <div data-card-rare={open ? 'open' : 'shut'} className="flex flex-col gap-1">
-            <Tooltip title={t('effectBadges.card.rareFinds')} lines={reached ? [reached, t('effectBadges.card.rareTip')] : [t('effectBadges.card.rareTip')]}>
+            <Tooltip title={t('effectBadges.card.rareLoot')} lines={reached ? [reached, t('effectBadges.card.rareTip')] : [t('effectBadges.card.rareTip')]}>
                 <button
                     type="button"
                     data-card-rare-toggle
@@ -683,7 +694,7 @@ const RareFinds = ({ rare, lucky }) => {
                     className="flex items-center gap-1.5 self-stretch text-left ui-text-body text-gi-text hover:text-white cursor-pointer"
                 >
                     <span className="inline-flex" style={open ? undefined : { transform: 'rotate(-90deg)' }}><PixelTriangle dir="down" /></span>
-                    <span className="font-bold">{t('effectBadges.card.rareFinds')}</span>
+                    <span className="font-bold">{t('effectBadges.card.rareLoot')}</span>
                     <span data-card-rare-chance className="font-bold tabular-nums" style={{ color: STAR_COLOUR }}>{chanceText(rare.chance)}</span>
                     <span className="flex-1" />
                     {lucky && <EffectChip badge={lucky} small />}
@@ -691,18 +702,7 @@ const RareFinds = ({ rare, lucky }) => {
             </Tooltip>
             {open && (
                 <div data-card-rare-list className="flex flex-col gap-1 pl-3">
-                    {rare.rows.map(r => (
-                        <EntityRibbon
-                            key={r.itemId}
-                            kind="item"
-                            id={r.itemId}
-                            subtitle={rareQty(r)}
-                            countText={chanceText(r.chance)}
-                            size="sm"
-                            wrap
-                            onInspect={lookUpRibbon}
-                        />
-                    ))}
+                    {rare.rows.map(r => <LootRow key={r.itemId} row={r} />)}
                 </div>
             )}
         </div>
@@ -711,26 +711,12 @@ const RareFinds = ({ rare, lucky }) => {
 
 const luckyOf = (effects) => effects?.effects.find(b => b.key === EFFECT_KEY.LUCKY) || null;
 
-/** An enemy's drops, or a Token's rare finds alone under the same heading. */
+/** An enemy's Loot and Rare Loot, as a Token's. */
 const DropsSection = ({ drops = [], rare, effects }) => (
-    <Section data-card-block="drops">
-        <Heading>{t('effectBadges.card.drops')}</Heading>
-        {drops.map(d => (
-            <EntityRibbon
-                key={d.itemId}
-                kind="item"
-                id={d.itemId}
-                minQty={d.min}
-                maxQty={d.max}
-                chance={chanceText(d.chance)}
-                badge={itemBadges(effects?.outputs, d.itemId)}
-                size="sm"
-                wrap
-                onInspect={lookUpRibbon}
-            />
-        ))}
-        {rare && <RareFinds rare={rare} lucky={luckyOf(effects)} />}
-    </Section>
+    <>
+        {drops.length > 0 && <LootSection rows={drops} effects={effects} blockId="drops" />}
+        {rare && <RareLootSection rare={rare} effects={effects} />}
+    </>
 );
 
 /** An enemy in a fight: what it hits with, its moves, what it resists, how often it attacks, its kinds. */
@@ -986,8 +972,7 @@ export const TokenCard = ({ typeId, instanceId = null, onClose = null, onViewCha
             case CARD_BLOCK.RECIPE: return [
                 <RecipeChoice key="recipe" block={block} instanceId={instanceId} onChangeRecipe={() => setView('recipes')} />,
                 <RequiresSection key="requires" block={block} effects={effects} />,
-                <MakesSection key="makes" makes={block.makes} bonus={block.bonus} effects={effects} />,
-                block.rare ? <DropsSection key="rare" rare={block.rare} effects={effects} /> : null,
+                <MakesSection key="makes" makes={block.makes} bonus={block.bonus} rare={block.rare} effects={effects} />,
                 block.fish ? <FishSection key="fish" fish={block.fish} /> : null,
                 block.catches ? <CatchSection key="catch" catches={block.catches} effects={effects} /> : null
             ];
@@ -998,7 +983,7 @@ export const TokenCard = ({ typeId, instanceId = null, onClose = null, onViewCha
             ];
             case CARD_BLOCK.THEFT: return [
                 <TheftSection key="theft" block={block} onChangeCamp={() => setView('recipes')} />,
-                <StealsSection key="steals" block={block} rare={block.rare ? <RareFinds rare={block.rare} lucky={luckyOf(effects)} /> : null} />
+                <StealsSection key="steals" block={block} rare={block.rare ? <RareLoot rare={block.rare} lucky={luckyOf(effects)} /> : null} />
             ];
             case CARD_BLOCK.STUDY: return [
                 <StudySection key="study" block={block} onChangeNode={() => setView('recipes')} />,

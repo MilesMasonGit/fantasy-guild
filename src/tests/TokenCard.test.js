@@ -108,6 +108,25 @@ registerItems({
 });
 registerTokenTypes(CARD_TOKENS);
 
+const RARE_TABLE = { chance: 2, entries: [{ itemId: 'item_copper_ore', weight: 1, minQty: 1, maxQty: 3 }] };
+const SAME_LOOT = [
+    { itemId: 'item_bones', chance: 100, minQty: 1, maxQty: 1 },
+    { itemId: 'item_copper_ore', chance: 30, minQty: 1, maxQty: 1 }
+];
+registerTokenTypes({
+    card_rare_node: {
+        id: 'card_rare_node', name: 'Card Rare Node', tokenType: 'resource', rarity: 'common', uses: 5, sprite: 's_nature',
+        config: { skill: 'mining', skillRequired: 1, cycleTimeMs: 3000, xp: 1, inputs: [], outputs: SAME_LOOT },
+        rareTable: RARE_TABLE
+    },
+    card_rare_enemy: {
+        id: 'card_rare_enemy', name: 'Card Rare Goblin', tokenType: 'enemy', rarity: 'common', uses: 1, sprite: 'e_goblin',
+        requiresHero: true, enemy: { level: 3, style: 'melee' },
+        config: { skill: '', skillRequired: 1, cycleTimeMs: 12000, xp: 0, inputs: [], outputs: SAME_LOOT },
+        rareTable: RARE_TABLE
+    }
+});
+
 const h = React.createElement;
 const mount = (...els) => render(
     h(DndContext, null, ...els)
@@ -426,6 +445,43 @@ describe('what the card says', () => {
             expect(el.className).toContain('break-words');
             expect(el.className).not.toContain('truncate');
         }
+    });
+});
+
+describe('Loot and Rare Loot', () => {
+    const sections = (typeId) => {
+        const inst = put(typeId);
+        const { container } = mount(h(TokenCard, { typeId, instanceId: inst.id }));
+        const loot = container.querySelector('[data-card-block="makes"], [data-card-block="drops"]');
+        const rare = container.querySelector('[data-card-block="rare"]');
+        return { container, loot, rare };
+    };
+
+    it('a node card and an enemy card read Loot and a shut Rare Loot with the same rows and wording', () => {
+        const node = sections('card_rare_node');
+        const enemy = sections('card_rare_enemy');
+        for (const c of [node, enemy]) expect(c.loot.firstElementChild.textContent).toBe('Loot');
+        expect(enemy.loot.textContent).toBe(node.loot.textContent);
+        expect(node.loot.textContent).not.toContain('100%');
+        expect(node.loot.textContent).toContain('30%');
+        for (const { rare } of [node, enemy]) {
+            expect(rare.textContent).toContain('Rare Loot');
+            expect(rare.textContent).not.toContain('Rare finds');
+            expect(rare.querySelector('[data-card-rare]').getAttribute('data-card-rare')).toBe('shut');
+            expect(rare.querySelector('[data-card-rare-chance]').textContent).toBe('2%');
+        }
+        expect(node.container.textContent).not.toContain('Drops');
+        expect(enemy.container.textContent).not.toContain('Drops');
+        for (const c of [node, enemy]) fireEvent.click(c.rare.querySelector('[data-card-rare-toggle]'));
+        const rows = (c) => [...c.rare.querySelectorAll('[data-card-rare-list] [data-item-bar]')].map(el => el.textContent);
+        expect(rows(node)).toHaveLength(1);
+        expect(rows(enemy)).toEqual(rows(node));
+        expect(rows(node)[0]).toContain('2%');
+    });
+
+    it('a Token with no rare table shows no Rare Loot section, enemy or node', () => {
+        expect(sections('card_enemy').rare).toBeNull();
+        expect(sections('card_vein').rare).toBeNull();
     });
 });
 

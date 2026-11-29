@@ -295,7 +295,7 @@ describe('item badges, Rare finds and the Needs cost', () => {
         const { container } = mount({ typeId: VEIN, instanceId: vein.id });
         expect(chips(container)).toContain(EFFECT_KEY.LUCKY);
         const group = container.querySelector('[data-card-rare]');
-        expect(group.closest('[data-card-block="drops"]')).not.toBeNull();
+        expect(group.closest('[data-card-block="rare"]')).not.toBeNull();
         expect(group.getAttribute('data-card-rare')).toBe('shut');
         // 2 % at +25 %.
         expect(group.querySelector('[data-card-rare-chance]').textContent).toBe('2.5%');
