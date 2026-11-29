@@ -6,7 +6,8 @@
 //
 //     node docs/active/research/ground_gen/round1.mjs <out.json>
 //
-// round1_page.py draws what it writes. Every number it reads is in round1_dials.mjs.
+// round1_page.py draws what it writes; round1_check.py checks it. Every number it reads is in round1_dials.mjs.
+// `node round1.mjs --stats N` measures N seeds a biome and style (retries, fix-ups, shares); R1_DEBUG=1 prints each fit.
 //
 // Determinism, as the game's layout (Layout.js): every random number from the game's seeded generator, noise from
 // the game's integer-hash value noise, and only + - x / and sqrt (also min, max, abs, floor). No trigonometry, no
@@ -280,6 +281,10 @@ function chaikin(points, k) {
  */
 const RIDGE_STRETCH = 1.8;
 
+/** Over how many of its strengths a spur fades as it reaches out, and a gully as it cuts in. */
+const RIDGE_TAPER = 2;
+const VALLEY_TAPER = 1.5;
+
 /** A terrain's noise salts and the style's set for it. */
 function noiseKit(style, set, salt) {
     return { style, set, salt: salt | 0 };
@@ -334,22 +339,22 @@ function pieceField(piece, kit, r) {
             const py = qy + oy;
             // Where the ridged octaves bite: a slow noise leaves some stretches of edge plain.
             const m = patchy ? smoothstep(patchy[1], patchy[1] + 0.25, noiseAt(px, py, patchy[0], sp)) : 1;
+            let w = v;
+            for (const [c, a, s, kind] of oct) if (kind === 'plain') w += (noiseAt(px, py, c, s) - 0.5) * a;
             let n = 0;
             for (const [c, a, s, kind] of oct) {
-                const raw = noiseAt(px, py, c, s);
-                if (kind === 'plain') {
-                    n += (raw - 0.5) * a;
-                    continue;
-                }
+                if (kind === 'plain') continue;
                 // A ridged octave: its crest lines wander and branch, so the region reaches out along them in
                 // spurs ('ridge') or is cut back along them in gullies ('valley'). Squared, so the crests are
-                // narrow and the ground between them stays put; less a third, about its mean.
-                const u = clamp((raw - 0.5) * RIDGE_STRETCH + 0.5, 0, 1);
+                // narrow and the ground between them stays put. Each fades with distance from the edge (`w`
+                // is about that, outside below 0), so a spur tapers as it reaches out and a gully as it cuts in,
+                // and neither cracks the middle of a region.
+                const u = clamp((noiseAt(px, py, c, s) - 0.5) * RIDGE_STRETCH + 0.5, 0, 1);
                 const crest = 1 - Math.abs(2 * u - 1);
-                const bite = (crest * crest - 1 / 3) * a * m;
-                n += kind === 'ridge' ? bite : -bite;
+                if (kind === 'ridge') n += crest * crest * a * m * clamp(1 + w / (RIDGE_TAPER * a), 0, 1);
+                else n -= crest * crest * a * m * clamp(1 - w / (VALLEY_TAPER * a), 0, 1);
             }
-            out[p] = v + n;
+            out[p] = w + n;
         }
     }
     return out;
@@ -566,7 +571,9 @@ function gameRiver(kind, widen, r, wantSide = null) {
 // One mat
 
 /**
- * @returns {{samples: Uint8Array, cells: Uint8Array, hall: object, feature: string, notes: string[], fit: object}}
+ * One attempt's shapes and fields: the water fitted to its share (`waterS`, and `wetAt` to refit it), the dry
+ * terrain's field (`landF`) for the caller to fit on what the water leaves, the river's samples and middle cells,
+ * and the layout's generator, which the Hall draws from last.
  */
 function layoutOnce(biome, targets, feature, style, layoutSeed) {
     const r = rng(layoutSeed);
@@ -708,16 +715,42 @@ function layoutOnce(biome, targets, feature, style, layoutSeed) {
     // --- Land: the dry terrain that is not the middle ground: a feature, big regions in from the sides, patches.
     const dryS = Uint8Array.from(waterS, v => (v ? 0 : 1));
     const dry = [];
-    let landLeft = target[land];
-    if (feature === 'stone_heart' && land === 'stone') {
-        const c = Math.round(landLeft * r.between(...RECIPE.heart.share));
+    // The plan in cells first: the feature's, the patches', one or two big regions'. Then the biggest of them is
+    // made at least `RECIPE.big.least` six-Token regions (ruling 2's region, built in rather than left to a retry),
+    // taken from the patches, then the second big region, then the feature.
+    const total = target[land];
+    const heart = feature === 'stone_heart' && land === 'stone';
+    const ridge = feature === 'ridge' && land === 'stone';
+    let featureCells = heart ? Math.round(total * r.between(...RECIPE.heart.share))
+        : ridge ? Math.round(total * r.between(...RECIPE.ridge.share)) : 0;
+    let patchCells = Math.round((total - featureCells) * r.between(...RECIPE.patches.share));
+    const two = total / NC > RECIPE.big.secondAbove || r.next() < RECIPE.big.secondOdds;
+    const firstShare = r.between(...RECIPE.big.firstOfTwo);
+    let bigs = two ? [Math.round((total - featureCells - patchCells) * firstShare)] : [total - featureCells - patchCells];
+    if (two) bigs.push(total - featureCells - patchCells - bigs[0]);
+    const least = Math.ceil(RECIPE.big.least * REGION_CELLS);
+    if (Math.max(featureCells, bigs[0]) < least) {
+        let need = least - bigs[0];
+        const take = (have) => {
+            const t = Math.min(have, need);
+            need -= t;
+            return have - t;
+        };
+        patchCells = take(patchCells);
+        if (bigs.length > 1) bigs[1] = take(bigs[1]);
+        featureCells = take(featureCells);
+        bigs[0] = least - need;
+        notes.push('biggest region raised');
+    }
+    bigs = bigs.filter(c => c >= RECIPE.patches.least);
+    if (heart) {
+        const c = featureCells;
         const rad = Math.sqrt(c * cellArea / (Math.PI * 1.35));
         const at = spotFor(r, rad, (x, y) => waterS[Math.floor(y / STEP) * NX + Math.floor(x / STEP)] === 0, { near: RECIPE.heart.near });
         dry.push({ piece: blobAt(r, c, at[0], at[1], 2, 0.35), cells: c, role: 'heart' });
-        landLeft -= c;
         notes.push('stone heart');
-    } else if (feature === 'ridge' && land === 'stone') {
-        const c = Math.round(landLeft * r.between(...RECIPE.ridge.share));
+    } else if (ridge) {
+        const c = featureCells;
         // Across the mat the long way or the short, a little off the middle.
         const longWay = r.next() < RECIPE.ridge.longWay;
         const off = r.between(-RECIPE.ridge.off, RECIPE.ridge.off);
@@ -737,19 +770,37 @@ function layoutOnce(biome, targets, feature, style, layoutSeed) {
         const hws = pts.map(([x, y]) => hw * (0.6 + 0.8 * widthNoise(x, y)));
         const piece = band(pts, hws);
         dry.push({ piece, cells: c, role: 'ridge' });
-        landLeft -= c;
         notes.push('ridge band');
     }
-    const patchCells = Math.round(landLeft * r.between(...RECIPE.patches.share));
-    const bigCells = landLeft - patchCells;
-    const share = target[land] / NC;
-    const two = share > RECIPE.big.secondAbove || r.next() < RECIPE.big.secondOdds;
-    const first = two ? Math.round(bigCells * r.between(...RECIPE.big.firstOfTwo)) : bigCells;
-    for (const c of two ? [first, bigCells - first] : [first]) {
-        if (c < RECIPE.patches.least) continue;
-        const side = pickSide(r, taken, seaSide === null ? [] : [seaSide]);
-        const t = pickAlong(r, side, [...wet.map(w => w.piece), ...dry.map(d => d.piece)]);
-        dry.push({ piece: edgeLobe(r, c, side, t, { holes }), cells: c, role: 'big' });
+    // A big region comes in where its way in is dry: a few places tried, the first with no water on three probe
+    // lines in from the side (its middle and either side, a probe every 16 units), else the driest. Water across its
+    // way in (a river most of all) would cut it in two. Islands only in a region big enough to keep a six-Token
+    // piece round them.
+    const isDry = (x, y) => waterS[clamp(Math.floor(y / STEP), 0, NY - 1) * NX + clamp(Math.floor(x / STEP), 0, NX - 1)] === 0;
+    for (const c of bigs) {
+        const reach = Math.sqrt(c * cellArea) * 0.5;
+        let best = null;
+        let bestWet = Infinity;
+        for (let k = 0; k < RECIPE.big.tries; k++) {
+            const side = pickSide(r, taken, seaSide === null ? [] : [seaSide]);
+            const t = pickAlong(r, side, [...wet.map(w => w.piece), ...dry.map(d => d.piece)]);
+            const len = side % 2 === 0 ? MAT.w : MAT.h;
+            let wetCount = 0;
+            for (const [along, deep] of [[0, 1.6 * reach], [-reach, reach], [reach, reach]]) {
+                for (let inBy = 8; inBy <= deep; inBy += 16) {
+                    const a = clamp(t * len + along, 0, len - 1);
+                    const [x, y] = side === 0 ? [a, inBy] : side === 1 ? [MAT.w - inBy, a] : side === 2 ? [a, MAT.h - inBy] : [inBy, a];
+                    if (!isDry(clamp(x, 0, MAT.w - 1), clamp(y, 0, MAT.h - 1))) wetCount++;
+                }
+            }
+            if (wetCount < bestWet) {
+                bestWet = wetCount;
+                best = [side, t];
+            }
+            if (wetCount === 0) break;
+        }
+        const [side, t] = best;
+        dry.push({ piece: edgeLobe(r, c, side, t, { holes: c >= RECIPE.big.holesFrom * REGION_CELLS ? holes : null }), cells: c, role: 'big' });
         taken.push(side);
     }
     {
@@ -773,7 +824,7 @@ function layoutOnce(biome, targets, feature, style, layoutSeed) {
     const landF = new Float32Array(NS).fill(-1e9);
     for (const { f, theta } of dryFields) for (let p = 0; p < NS; p++) if (f[p] - theta > landF[p]) landF[p] = f[p] - theta;
 
-    return { r, notes, land, target, waterS, riverS, middles, landF, thW, wetF, wetAt };
+    return { r, notes, land, target, waterS, riverS, middles, landF, wetAt, plan: dry.map(d => [d.role, d.cells]) };
 }
 
 /** The sample map from the water and land samples: 0 grass, 1 stone, 2 water. */
@@ -881,10 +932,17 @@ function regionsOf(cells) {
     return out;
 }
 
-/** The Hall: on a dry cell whose eight neighbours are dry too, leaning to the middle, a little seeded wander. */
+/**
+ * The Hall: on a dry cell whose eight neighbours are dry too (Grass or Stone, any mix; nothing cleared), the one
+ * nearest a seeded point that leans to the middle: off it by up to `wander` of the half mat each way, a bell shape
+ * (the mean of two draws), so most Halls stand near the middle and a few further out.
+ */
 function placeHall(cells, r) {
     let best = null;
     let bestScore = Infinity;
+    const wander = RECIPE.hall.wander;
+    const tx = (r.next() + r.next() - 1) * wander;
+    const ty = (r.next() + r.next() - 1) * wander;
     const ok = (i, j) => i >= 0 && j >= 0 && i < COLS && j < ROWS && cells[j * COLS + i] !== W;
     for (let j = 1; j < ROWS - 2; j++) {
         for (let i = 1; i < COLS - 1; i++) {
@@ -892,9 +950,9 @@ function placeHall(cells, r) {
             for (let dj = -1; dj <= 1 && dry; dj++) for (let di = -1; di <= 1 && dry; di++) dry = ok(i + di, j + dj);
             const x = (i + 0.5) * CELL;
             const y = (j + 0.5) * CELL;
-            const ex = (x - MAT.w / 2) / (MAT.w / 2);
-            const ey = (y - MAT.h / 2) / (MAT.h / 2);
-            const score = ex * ex + ey * ey + RECIPE.hall.jitter * r.next();
+            const ex = (x - MAT.w / 2) / (MAT.w / 2) - tx;
+            const ey = (y - MAT.h / 2) / (MAT.h / 2) - ty;
+            const score = ex * ex + ey * ey;
             if (dry && score < bestScore) {
                 bestScore = score;
                 best = { x: Math.round(x), y: Math.round(y), on: NAME[cells[j * COLS + i]] };
@@ -938,6 +996,7 @@ export function makeMat(biomeId, seed, styleId) {
     const feature = pickFeature(biome, targets, place);
     let fixups = 0;
     let last = null;
+    let firstFails = null;
     for (let attempt = 0; attempt <= RECIPE.retries; attempt++) {
         const L = layoutOnce(biome, targets, feature, style, hash32(seed, attempt, 0x6a09e667));
         let want = L.target[L.land];
@@ -964,8 +1023,12 @@ export function makeMat(biomeId, seed, styleId) {
             const hall = placeHall(cells, L.r);
             const fails = judge(biome, counts, regions, hall);
             result = { map, cells, counts, regions, hall, fails, cleaned };
+            if (firstFails === null) firstFails = fails;
+            if (process.env.R1_DEBUG) console.log(attempt, round, JSON.stringify(counts), JSON.stringify(regions), fails.join('; '), L.notes.join(', '), 'plan', JSON.stringify(L.plan));
             if (!fails.length) break;
             if (round === RECIPE.fixups) break;
+            // Refitting moves only the shares: a region split in two or a Hall with nowhere to stand needs new shapes.
+            if (fails.every(f => f.includes('6-Token') || f.includes('Hall'))) break;
             // Fix-up: aim off by what the cleaning and the cells took, then fit again.
             fixups++;
             want += L.target[L.land] - counts[L.land];
@@ -980,7 +1043,7 @@ export function makeMat(biomeId, seed, styleId) {
         targets: { grass: +targets.grass.toFixed(1), stone: +targets.stone.toFixed(1), water: +targets.water.toFixed(1) },
         shares: { grass: pct('grass'), stone: pct('stone'), water: pct('water') },
         regions: last.regions, hall: last.hall, fails: last.fails, ok: last.fails.length === 0,
-        retries: last.attempt, fixups, notes: last.notes, cleaned: last.cleaned,
+        retries: last.attempt, fixups, firstFails, notes: last.notes, cleaned: last.cleaned,
         cols: COLS, rows: ROWS, nx: NX, ny: NY, step: STEP,
         cells: Array.from(last.cells).join(''), samples: Array.from(last.map).join('')
     };
@@ -988,9 +1051,51 @@ export function makeMat(biomeId, seed, styleId) {
 
 // ---------------------------------------------------------------------------------------------
 
-if (process.argv[1] && process.argv[1].endsWith('round1.mjs')) {
+/**
+ * `--stats N`: every biome and style over N seeds (1000 on), the samples not kept: how often a mat met the rulings
+ * at once, after fix-ups, after retries, or not at all; why the first try missed; the measured shares against the
+ * table.
+ */
+function stats(n) {
+    const t0 = Date.now();
+    const lines = [];
+    for (const styleId of Object.keys(STYLES)) {
+        for (const biomeId of Object.keys(BIOMES)) {
+            const tally = { first: 0, fixed: 0, retried: 0, failed: 0 };
+            const why = {};
+            const sum = { grass: [], stone: [], water: [] };
+            const smallest = { grass: Infinity, stone: Infinity, water: Infinity };
+            for (let k = 0; k < n; k++) {
+                const m = makeMat(biomeId, 1000 + k, styleId);
+                if (!m.ok) tally.failed++;
+                else if (m.retries) tally.retried++;
+                else if (m.fixups) tally.fixed++;
+                else tally.first++;
+                for (const f of m.firstFails) why[f] = (why[f] || 0) + 1;
+                for (const t of NAME) {
+                    sum[t].push(m.shares[t]);
+                    smallest[t] = Math.min(smallest[t], m.regions[t].largest);
+                }
+            }
+            const span = (t) => {
+                const v = sum[t];
+                const mean = v.reduce((a, b) => a + b, 0) / v.length;
+                return `${t} ${mean.toFixed(1)} [${Math.min(...v)}-${Math.max(...v)}] (table ${BIOMES[biomeId][t].join('-')}, least big region ${smallest[t]} cells)`;
+            };
+            const whyText = Object.entries(why).sort((a, b) => b[1] - a[1]).map(([f, c]) => `${f} x${c}`).join('; ') || 'none';
+            lines.push(`${styleId} ${biomeId.padEnd(8)} first ${tally.first}, fix-up ${tally.fixed}, retry ${tally.retried}, failed ${tally.failed} of ${n}`
+                + `\n    ${span('grass')}\n    ${span('stone')}\n    ${span('water')}\n    first-try misses: ${whyText}`);
+            console.log(lines[lines.length - 1]);
+        }
+    }
+    console.log(`${n * 15} mats in ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+}
+
+if (process.argv[1] && process.argv[1].endsWith('round1.mjs') && process.argv[2] === '--stats') {
+    stats(Number(process.argv[3]) || 100);
+} else if (process.argv[1] && process.argv[1].endsWith('round1.mjs')) {
     const out = process.argv[2];
-    if (!out) throw new Error('usage: node round1.mjs <out.json>');
+    if (!out) throw new Error('usage: node round1.mjs <out.json>  |  node round1.mjs --stats <seeds>');
     const only = process.argv[3] ? process.argv[3].split(',') : null;
     const mats = [];
     const t0 = Date.now();

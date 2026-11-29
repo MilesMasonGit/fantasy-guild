@@ -60,28 +60,38 @@ export const RIDGE_MIN_SHARE = 0.14;
 
 /**
  * The shared recipe's dials (one recipe for every biome, R9).
- * - `big`: of a land terrain's share, the big regions in from the edges take the rest once patches (and a
- *   feature) have theirs; a second big region comes when the share is over `secondAbove`, or `secondOdds` of the time.
- * - `patches`: share of a terrain kept for small outliers, how many, and the least patch.
+ * - `big`: of a dry terrain's share, the big regions in from the edges take the rest once patches (and a
+ *   feature) have theirs; a second big region comes when the share is over `secondAbove`, or `secondOdds` of the
+ *   time, the first of two taking `firstOfTwo` of them. The biggest region of the terrain is never planned under
+ *   `least` six-Token regions (taken from its patches, its second region, its feature, in that order). A big region
+ *   tries `tries` places for a dry way in from its side; it carries islands only from `holesFrom` six-Token regions.
+ * - `patches`: share of a terrain kept for small outliers, how many, and the least patch (cells).
  * - `lobe`: an edge region's depth over its half-width, and how far its middle may sit outside the mat's side.
  * - `holes`: islands of the middle ground inside a big region (odds, how many, their radius).
  * - `heart`: the stone heart's share of the Stone, how near the middle it sits (share of the half mat).
+ * - `ridge`: the ridge band's share of the Stone, its least half-width, how far off the middle, odds it runs the
+ *   long way.
+ * - `lake`: odds a lake or tarn sits on the river (else at an edge), odds a forest's big pond touches an edge.
+ * - `mere`: the bog's pools (how many, their share of the water, how far from the mere's shore they may lie).
+ * - `ponds`: the forest's big pond's share of the water, and how many small ones.
+ * - `sea`: the coast's sea: a depth knot every `step` units, each off the mean by up to `wiggle`, odds of islands.
  * - `speck`: specks under this many cells (as field samples) take the ground round them.
- * - `hall`: the Hall leans to the middle; `jitter` lets it wander a little.
+ * - `hall`: the Hall leans to the middle, off it by up to `wander` of the half mat each way.
+ * - `fixups`: refits of a mat whose cells missed a share; `retries`: new shapes (same shares) after that.
  */
 export const RECIPE = Object.freeze({
-    big: { secondAbove: 0.30, secondOdds: 0.45, firstOfTwo: [0.55, 0.7] },
+    big: { secondAbove: 0.30, secondOdds: 0.45, firstOfTwo: [0.55, 0.7], least: 1.3, tries: 6, holesFrom: 2.2 },
     patches: { share: [0.08, 0.14], count: [2, 4], least: 6 },
     lobe: { aspect: [0.45, 1.0], out: [-0.1, 0.35] },
     holes: { odds: 0.55, count: [1, 2], r: [40, 90] },
     heart: { share: [0.4, 0.55], near: 0.3 },
     ridge: { share: [0.55, 0.75], hwLeast: 44, off: 0.22, longWay: 0.7 },
-    lake: { onRiver: 0.55, atEdge: 0.5, lobes: [2, 3] },
+    lake: { onRiver: 0.55, atEdge: 0.5 },
     mere: { pools: [8, 13], poolShare: [0.16, 0.24], poolReach: 320 },
     ponds: { bigShare: [0.62, 0.75], small: [2, 3] },
     sea: { step: 440, wiggle: 0.45, islands: 0.5 },
     speck: 4,
-    hall: { jitter: 0.06 },
+    hall: { wander: 0.35 },
     fixups: 3,
     retries: 6
 });
@@ -112,9 +122,9 @@ export const STYLES = Object.freeze({
         land: shore([280, 170], [[200, 100, true], [100, 72, true], [50, 54, false], [25, 28, false], [12, 12, false]])
     },
     C: {
-        name: 'Bays, spurs and gullies', line: 'water: bays and headlands; Stone and grass: spurs reaching out, gullies cutting in',
+        name: 'Spurs and gullies', line: 'Stone and grass edges: spurs reaching out, gullies cutting in; water: bays and headlands',
         ref: 260, k: [0.45, 1.8], kCell: 1.15,
         water: shore([300, 200], [[200, 110, true], [100, 54, true], [40, 18, false]]),
-        land: shore([300, 150], [[200, 60, true], [230, 200, true, 'ridge'], [150, 130, true, 'valley'], [40, 14, false]], [320, 0.25])
+        land: shore([300, 150], [[200, 60, true], [230, 260, true, 'ridge'], [150, 170, true, 'valley'], [40, 14, false]], [320, 0.25])
     }
 });
