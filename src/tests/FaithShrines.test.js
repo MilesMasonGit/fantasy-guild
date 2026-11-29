@@ -14,6 +14,7 @@ import * as BoardState from '../systems/board/BoardState.js';
 import * as TileModifiers from '../systems/board/TileModifiers.js';
 import * as StationRecipe from '../systems/board/StationRecipe.js';
 import * as WorkCheck from '../systems/board/WorkCheck.js';
+import * as Hand from '../systems/board/Hand.js';
 import * as Flags from '../systems/board/Flags.js';
 import * as Shrines from '../systems/board/Shrines.js';
 import { BOARD_EVENTS, ALERT } from '../systems/board/boardEvents.js';
@@ -253,6 +254,30 @@ describe('a shrine gives its blessing only while it is lit', () => {
         expect(heard).toEqual([{ instanceId: shrine.id, lit: false, litMs: 0, maxLitMs: MAX_LIT_MS }]);
         // With no offering in the Bank, the hero's shrine says it needs one.
         expect(WorkCheck.fixableReason(shrine.id, shrine, heroId).reason).toBe(ALERT.INPUTS);
+    });
+
+    it('a carried shrine light stands still and burns again once it is put down', () => {
+        const { shrine } = build({ offerings: 1, tended: false });
+        Shrines.light(shrine, getTokenType(SHRINE), { offering: { litMs: CANDLE_LIT_MS } });
+        step(5000);
+        const lifted = Shrines.litMsOf(shrine);
+        expect(lifted).toBe(CANDLE_LIT_MS - 5000);
+        Hand.setInHand(shrine.id, true);
+        try {
+            step(60_000);
+            expect(Shrines.litMsOf(shrine)).toBe(lifted);
+        } finally {
+            Hand.setInHand(shrine.id, false);
+        }
+        step(10_000);
+        expect(Shrines.litMsOf(shrine)).toBe(lifted - 10_000);
+    });
+
+    it('a shrine that was never lifted burns as before', () => {
+        const { shrine } = build({ offerings: 1, tended: false });
+        Shrines.light(shrine, getTokenType(SHRINE), { offering: { litMs: CANDLE_LIT_MS } });
+        step(20_000);
+        expect(Shrines.litMsOf(shrine)).toBe(CANDLE_LIT_MS - 20_000);
     });
 
     it('lighting says so with the lit time, once per offering', () => {

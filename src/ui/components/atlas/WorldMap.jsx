@@ -7,6 +7,8 @@ import { FlagMark } from '../board/FlagMark.jsx';
 import { prefersReducedMotion } from '../board/fx/pixelSteps.js';
 import { tileArt, ropeArt, symbolArt, SYMBOL_LANDS } from '../../../config/worldMapArt.js';
 import { getTokenType } from '../../../config/registries/tokenRegistry.js';
+import { worldTables } from '../../../config/registries/worldTablesRegistry.js';
+import { resolveWorldLooks } from '../../../config/biomeLook.js';
 import {
     ART_SCALE, HEX_R, TILE_LIFT, TILE_W, TILE_H, TILE_MID, ICON_PX, MAX_ICONS, CELL_LOOK, LOOK_FILTER,
     cellMiddle, cellCentreArt, tilePoints, mapBounds, clampView, viewOn
@@ -76,11 +78,27 @@ const pixelsOf = (img) => {
     return ctx.getImageData(0, 0, img.width, img.height);
 };
 
+/**
+ * Each land's look from the world tables in force (`biomeLook.resolveWorldLooks`), worked out once
+ * per tables; new tables drop the pictures made with the old looks.
+ */
+let looksOf = { tables: undefined, looks: null };
+function mapLooks() {
+    const tables = worldTables();
+    if (looksOf.tables !== tables) {
+        looksOf = { tables, looks: resolveWorldLooks(tables) };
+        standIns.clear();
+        pictures.clear();
+    }
+    return looksOf.looks;
+}
+
 /** The tile stand-ins as pictures, one per land. */
 const standIns = new Map();
 function standInUrl(land) {
+    const looks = mapLooks();
     if (!standIns.has(land)) {
-        const art = tileStandIn(land);
+        const art = tileStandIn(land, looks);
         const canvas = canvasOf(art.width, art.height);
         standIns.set(land, canvas ? putPixels(canvas, art).toDataURL() : null);
     }
@@ -128,6 +146,7 @@ function paintOffThread(args) {
 const pictures = new Map();
 const PICTURES_KEPT = 3;
 async function worldPictures(view) {
+    const looks = mapLooks();
     const key = `${view.seed}|${view.rings}`;
     if (pictures.has(key)) return pictures.get(key);
     const symbols = {};
@@ -138,7 +157,7 @@ async function worldPictures(view) {
     const frame = pictureFrame(view.rings);
     if (!canvasOf(1, 1)) return null;
     const started = performance.now();
-    const args = { cells: view.world.cells, rings: view.rings, symbols };
+    const args = { cells: view.world.cells, rings: view.rings, symbols, looks };
     const pixels = (await paintOffThread(args)) || paintWorld(args);
     if (pictures.has(key)) return pictures.get(key);
     const world = putPixels(canvasOf(frame.width, frame.height), pixels);
@@ -216,7 +235,7 @@ const lookFilter = (cell, hoverId) => (cell.id === hoverId ? 'none' : LOOK_FILTE
 const Tiles = memo(function Tiles({ cells, hoverId }) {
     return cells.map(cell => {
         const art = cellCentreArt(cell);
-        const land = landOf(cell);
+        const land = landOf(cell, mapLooks());
         const src = tileArt(land) || standInUrl(land);
         return (
             <div

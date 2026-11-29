@@ -268,6 +268,8 @@
         "styleCut": "{style} damage −{n}%",
         "breaksWork": "{n}% chance to break each cycle",
         "breaksFight": "{n}% chance to break each kill",
+        "baitSaving": "Saves {n} Bait each catch",
+        "lureBreaks": "{n}% chance to break each catch it picks",
         "clickToSelect": "Click to select",
         "clickToDeselect": "Click to deselect",
         "clickToInspect": "Click for details",

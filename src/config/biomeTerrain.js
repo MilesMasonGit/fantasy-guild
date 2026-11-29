@@ -1,4 +1,6 @@
-// each biome's terrain ranges: the water shapes it rolls, its sea's share, its Stone patches (pure, import-free: the CMS reads it too)
+// each biome's terrain ranges: the water shapes it rolls, its sea's share, its Stone patches (pure, importing only the pure map look: the CMS reads it too)
+
+import { mapLookOf } from './biomeLook.js';
 
 /**
  * The biome table (`data/world.json` `biomes`, authored on the CMS's World page): per biome,
@@ -9,6 +11,7 @@
  *       stone: [1, 3] }                               // [least, most] Stone patches (outcrops) on its mat
  *
  * Grass is what is left. A new place rolls each range once from its own seed (`rollBiomeTerrain`).
+ * A row may also hold `map`, the biome's look on the world map (`biomeLook.js`): drawing only.
  *
  * ⚠️ Without a `biomes` key (tables written before the table existed) the built-in rows below apply,
  * each biome's Stone taken from a kit of that biome's old `stone` count: so a game on such tables
@@ -64,11 +67,15 @@ const patches = (v) => (Number.isInteger(v) && v >= 0 ? v : null);
 /** One row in its one shape, anything malformed taken from `fallback`. */
 export function biomeRowOf(raw, fallback = EMPTY_BIOME_ROW) {
     const src = isObject(raw) ? raw : {};
-    return {
+    const out = {
         water: Array.isArray(src.water) ? src.water.filter(k => WATER_SHAPES.includes(k)) : [...fallback.water],
         sea: rangeOf(src.sea, share, fallback.sea),
         stone: rangeOf(src.stone, patches, fallback.stone)
     };
+    // The world map's look rides along on the row (`biomeLook.js`); nothing that makes a place reads it.
+    const map = mapLookOf(src.map);
+    if (map) out.map = map;
+    return out;
 }
 
 /**
