@@ -22,7 +22,30 @@
       "acceptWorkChange": null,
       "events": false
     },
-    "note": "Medians of the timing runs, and each scenario's work fingerprint. Re-take on a quiet machine: npm run bench -- --save-baseline"
+    "note": "Medians of the timing runs, and each scenario's work fingerprint. Re-take on a quiet machine: npm run bench -- --save-baseline",
+    "workChanges": [
+      {
+        "ticket": "T-695",
+        "commit": "af93df59a",
+        "branch": "eye/features-1128",
+        "dirty": false,
+        "date": "2026-11-30T08:32:34.777Z",
+        "node": "v24.11.1",
+        "scenarios": {
+          "FS": [
+            "tokens",
+            "bankItems",
+            "heroXp",
+            "sprites",
+            "tokensHash",
+            "bankHash",
+            "heroHash",
+            "spriteHash",
+            "randomDraws"
+          ]
+        }
+      }
+    ]
   },
   "scenarios": {
     "S1": {
@@ -299,18 +322,18 @@
       "p50": 0.046199999999771535,
       "p99": 0.1659999999997126,
       "fingerprint": {
-        "tokens": 8,
+        "tokens": 10,
         "uses": 0,
-        "bankItems": 100931,
-        "heroXp": 49378,
-        "sprites": 2,
+        "bankItems": 100891,
+        "heroXp": 49440,
+        "sprites": 3,
         "gameTimeMs": 600000,
-        "tokensHash": "050aaa30",
-        "bankHash": "8c94d1d8",
-        "heroHash": "00a69c36",
-        "spriteHash": "1a201e00",
+        "tokensHash": "34282e7a",
+        "bankHash": "1d0bed43",
+        "heroHash": "167fd651",
+        "spriteHash": "90664eac",
         "binHash": "811c9dc5",
-        "randomDraws": 1624
+        "randomDraws": 1763
       },
       "fingerprintOptions": {
         "seed": 1
