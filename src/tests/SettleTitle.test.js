@@ -17,7 +17,7 @@ import * as Atlas from '../systems/atlas/Atlas.js';
 import * as World from '../systems/world/World.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import { ArrivalCard } from '../ui/components/atlas/ArrivalCard.jsx';
-import { SETTLE_TITLE, SETTLE_FANFARE } from '../ui/components/atlas/SettleTitle.jsx';
+import { SETTLE_TITLE, SETTLE_FANFARE, SETTLE_BAND, SETTLE_BAND_FIT, settleBandFor } from '../ui/components/atlas/SettleTitle.jsx';
 import { stockSettleCoins } from './fixtures/worldQa.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
@@ -180,5 +180,32 @@ describe('⭐ the title on settling a place', () => {
         settleRingOne();
         act(() => { vi.advanceTimersByTime(SETTLE_TITLE.delayMs); });
         expect(q(container, '[data-settle-title]').style.clipPath).toBe('inset(50% 0% 50% 0%)');
+    });
+});
+
+describe('⭐ the title\'s band lies round the Hall wherever it stands (the Hall roams on a new place\'s ground)', () => {
+    const H = 800;
+    const px = (v) => Number(String(v).replace('px', ''));
+    it('at its usual place when that is above the Hall, raised just above a high Hall, below the heroes\' row when there is no room above', () => {
+        const usual = settleBandFor(H, { top: 400, bottom: 470 });
+        expect(px(usual.top)).toBeCloseTo(0.17 * H, 6);
+        expect(px(usual.height)).toBe(Math.min(0.22 * H, 200));
+        // A Hall a little high: the band moves up to clear it.
+        const raised = settleBandFor(H, { top: 300, bottom: 370 });
+        expect(px(raised.top) + px(raised.height)).toBeLessThanOrEqual(300 - SETTLE_BAND_FIT.gapPx + 1e-9);
+        expect(px(raised.top)).toBeGreaterThanOrEqual(SETTLE_BAND_FIT.leastTop * H);
+        // A Hall near the top: under it, past the row the heroes walk in to.
+        const below = settleBandFor(H, { top: 90, bottom: 160 });
+        expect(px(below.top)).toBeGreaterThan(160 + 0.8 * 70);
+        expect(px(below.top) + px(below.height)).toBeLessThanOrEqual(H);
+        // Never over the Hall's art, wherever it stands.
+        for (let top = 0; top < H - 70; top += 10) {
+            const b = settleBandFor(H, { top, bottom: top + 70 });
+            const t = px(b.top);
+            expect(t + px(b.height) <= top || t >= top + 70, `Hall at ${top}`).toBe(true);
+        }
+        // Its art unknown (a hidden page, a test): the band as it always was.
+        expect(settleBandFor(H, null)).toBe(SETTLE_BAND);
+        expect(settleBandFor(0, { top: 1, bottom: 2 })).toBe(SETTLE_BAND);
     });
 });
