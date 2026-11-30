@@ -357,13 +357,21 @@ export function normaliseWorldTables(raw) {
 
 /**
  * What is wrong with normalised tables' biome table, as plain sentences: a biome of the nine its
- * table leaves out, and a kit standing on a biome with no row at all.
+ * table leaves out, a kit standing on a biome with no row at all, and ground shares whose three
+ * ranges cannot add up to the whole mat.
  */
 export function biomeTableProblems(tables) {
     const out = [];
     for (const biome of tables?.biomesMissing || []) out.push(`The biome ${biome} has no terrain row: it uses the built-in one`);
     for (const kit of tables?.kits || []) {
         if (kit.biome && !tables?.biomes?.[kit.biome]) out.push(`The ${kit.name} kit stands on a biome "${kit.biome}" with no terrain row: its places get no water and no Stone`);
+    }
+    for (const [biome, row] of Object.entries(tables?.biomes || {})) {
+        const s = row?.shares;
+        if (!s) continue;
+        const least = s.grass[0] + s.stone[0] + s.water[0];
+        const most = s.grass[1] + s.stone[1] + s.water[1];
+        if (least > 1 + 1e-9 || most < 1 - 1e-9) out.push(`The biome ${biome}'s ground shares cannot add up to the whole mat: its last rolled terrain falls outside its range`);
     }
     return out;
 }

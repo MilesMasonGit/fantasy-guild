@@ -5,8 +5,11 @@ import {
     TERRAIN, OLD_GROUND, DEFAULT_TERRAIN, TERRAIN_CELL, MAX_WATER_SHARE, terrainGrid, cellIndex, cellCentre,
     shoreDistance, followNodes, encodeTerrain, terrainOfGround
 } from './TerrainMap.js';
-import { directionSample, planWater, readWater, sampleWater, fieldAt, withoutInland, smallWater, emptyWater } from './WaterShapes.js';
+import { directionSample, planWater, readWater, sampleWater, fieldAt, withoutInland, smallWater, emptyWater, rasterise } from './WaterShapes.js';
 import { planStone, readStone, sampleStone } from './StoneShapes.js';
+import { makeGround, rangesOf, rollGround, CODE } from './GroundMaker.js';
+import { fineCodesOf, freshCode, encodeFine, fineWaterField, FINE } from './FineGround.js';
+import { recipeOfBiome, WATER_FORM } from '../../config/groundRecipe.js';
 
 /**
  * The layout half of generation: places every Token a budget (`Budget.js`) writes, on a mat of a
@@ -17,6 +20,13 @@ import { planStone, readStone, sampleStone } from './StoneShapes.js';
  * The placement follows the owner's settled placement rounds (`place1.py`, `place2.py` in
  * `docs/active/research/ground_gen/`):
  *
+ * - **The ground by shares** ({@link shareGround}): a budget whose ground names a `recipe` (a world
+ *   place's, `Budget.js`) has its Grass, Stone and Water made first by the terrain-share recipe
+ *   (`GroundMaker.js`) from the recipe's own seed, so every layout seed of a place stands on the same
+ *   ground. The ground is then fixed: no node changes a cell. A node may stand on Stone whatever its
+ *   kind (ore and stone lean to it, trees to Grass), and the Hall stands at the middle unless the
+ *   water is there, then on the dry cell with dry neighbours nearest it. The rest of this list is
+ *   the ground of every other budget (dev maps, a wild place's odd layout), as places were made before.
  * - **Water** first, as shapes (`WaterShapes`): maps that bring a sea (`summary.ground.water`)
  *   get one along an edge, and the main biome its inland water (`summary.ground.inland`, one
  *   variety picked by the seed). A cell is water when the water covers half of it; the shapes are
@@ -270,10 +280,90 @@ function firstGround(ground, random, mat) {
 }
 
 /**
+ * The recipe, ranges (percent) and seed a budget's ground by shares is made with.
+ *
+ * @param {{biome: string, shares: object, seed?: number}} spec  `Budget.budget().ground.recipe`
+ */
+function shareSpec(spec, fallbackSeed) {
+    const recipe = recipeOfBiome(spec.biome, spec.shares);
+    return {
+        recipe,
+        ranges: rangesOf(spec.shares, recipe.shares),
+        seed: Number.isFinite(spec.seed) ? spec.seed >>> 0 : fallbackSeed >>> 0
+    };
+}
+
+/**
+ * The ground by shares, in {@link firstGround}'s shape for the layout to stand its Tokens on, and
+ * what it stores: `made` (`GroundMaker.makeGround`), the fine map's codes, the rivers and the Hall's
+ * spot. `sampled` is the drawn water's field at the samples: the water bodies' (`fineWaterField`)
+ * and the rivers' own, the larger.
+ */
+function shareGround(spec, mat, fallbackSeed) {
+    const { recipe, ranges, seed } = shareSpec(spec, fallbackSeed);
+    const made = makeGround(recipe, ranges, seed, mat);
+    const cells = terrainGrid(mat);
+    const n = cells.cols * cells.rows;
+    const water = new Uint8Array(n);
+    const stone = new Uint8Array(n);
+    for (let i = 0; i < n; i++) {
+        if (made.cells[i] === CODE.WATER) water[i] = 1;
+        else if (made.cells[i] === CODE.STONE) stone[i] = 1;
+    }
+    const codes = fineCodesOf(made, { withSea: recipe.form === WATER_FORM.SEA, fresh: freshCode(recipe.form === WATER_FORM.SPRINGS) });
+    const field = fineWaterField({ cols: made.nx, rows: made.ny, cell: made.step, codes });
+    const rivers = made.rivers ? JSON.parse(JSON.stringify(made.rivers)) : null;
+    if (rivers) {
+        const own = rasterise(readWater(rivers), field.lattice).f;
+        for (let p = 0; p < own.length; p++) if (own[p] > field.f[p]) field.f[p] = own[p];
+    }
+    // A water cell is the sea's when most of its water samples are.
+    const sea = new Uint8Array(n);
+    const per = made.nx / cells.cols;
+    for (let i = 0; i < n; i++) {
+        if (!water[i]) continue;
+        const c = i % cells.cols;
+        const r = (i - c) / cells.cols;
+        let salt = 0;
+        let wet = 0;
+        for (let j = 0; j < per; j++) {
+            for (let k = 0; k < per; k++) {
+                const code = codes[(r * per + j) * made.nx + c * per + k];
+                if (code === FINE.SEA) salt++;
+                if (code >= FINE.SEA) wet++;
+            }
+        }
+        if (salt * 2 > wet && wet > 0) sea[i] = 1;
+    }
+    return {
+        cells, dryReach: 0, keepDry: () => false, record: null, sampled: { sea, sample: field }, water, stoneRecord: null, stone,
+        made, codes, rivers, seed, ranges,
+        hall: made.hall ? { x: made.hall.x, y: made.hall.y } : hallSpot(mat)
+    };
+}
+
+/**
+ * A budget's ground by shares as the world map's dials show it before the place is made: the shares
+ * it rolls, in percent to a tenth (as the made place stores them, `terrain.recipe.shares`),
+ * `{ grass, stone, water }`, or null when its ground is not made by shares. Reads the seed and the
+ * biome's ranges only: no mat is laid.
+ */
+export function rolledShares(summary, { seed = 0 } = {}) {
+    const spec = Array.isArray(summary) ? null : summary?.ground?.recipe;
+    if (!spec) return null;
+    const { recipe, ranges, seed: groundSeed } = shareSpec(spec, Number(seed) || 0);
+    const { targets } = rollGround(recipe, ranges, groundSeed);
+    return { grass: tenth(targets.grass), stone: tenth(targets.stone), water: tenth(targets.water) };
+}
+
+const tenth = (v) => Math.round(v * 10) / 10;
+
+/**
  * How the ground of a layout with this seed divides, worked out without placing a Token: how many of
  * its terrain cells are water, Stone, and the dry land left. Exact for a budget of one biome (every
  * world cell's): only another biome's small water, the layout's last step, waits for the Tokens to
- * stand, and is not counted.
+ * stand, and is not counted. A ground by shares is made whole for it (about 75 ms; the dials read
+ * {@link rolledShares} instead).
  *
  * @param {object|object[]} summary  as {@link layout} takes it
  * @param {{seed: number, mat: {w: number, h: number}}} options
@@ -282,7 +372,8 @@ function firstGround(ground, random, mat) {
 export function groundCounts(summary, { seed, mat } = {}) {
     if (!mat || !(mat.w > 0) || !(mat.h > 0)) throw new TypeError('groundCounts() needs the mat size: { mat: { w, h } }');
     const random = mulberry32((Number(seed) || 0) >>> 0);
-    const { water, stone } = firstGround(groundOf(summary), random, mat);
+    const ground = groundOf(summary);
+    const { water, stone } = ground.recipe ? shareGround(ground.recipe, mat, Number(seed) || 0) : firstGround(ground, random, mat);
     let wet = 0;
     let rock = 0;
     for (let i = 0; i < water.length; i++) {
@@ -330,7 +421,6 @@ export function layout(summary, {
     const seed32 = (Number(seed) || 0) >>> 0;
     const random = mulberry32(seed32);
     const { w, h } = mat;
-    const hall = hallSpot(mat);
     const factor = 1 - crowding.overlapPct / 100;
 
     const bodies = new Map();
@@ -349,10 +439,12 @@ export function layout(summary, {
     const terrainOf = (biome) => (biome && ground.terrains[biome]) || DEFAULT_TERRAIN;
     const mainGround = { terrain: terrainOf(ground.main), biome: ground.main };
 
-    // The ground first: water is where nothing dry may stand, then the Stone.
-    const first = firstGround(ground, random, mat);
+    // The ground first: water is where nothing dry may stand, then the Stone. By shares, the whole ground.
+    const byShares = Boolean(ground.recipe);
+    const first = byShares ? shareGround(ground.recipe, mat, seed32) : firstGround(ground, random, mat);
     const { cells, dryReach, keepDry, sampled, water, stoneRecord, stone } = first;
     let { record } = first;
+    const hall = first.hall || hallSpot(mat);
     const drawnAt = sampled ? (x, y) => fieldAt(sampled.sample, x, y) : null;
     const waterCells = water.reduce((n, v) => n + v, 0);
     const shore = waterCells > 0 ? shoreDistance(cells, water) : null;
@@ -371,10 +463,12 @@ export function layout(summary, {
     // of the ground follows.
     const owned = new Map();
     const marks = [];
+    const fixedGrass = { terrain: TERRAIN.GRASS, biome: ground.main };
     const groundAt = (x, y) => {
         const i = cellAt(x, y);
         if (water[i]) return { terrain: TERRAIN.WATER, biome: null };
         if (stone[i]) return { terrain: TERRAIN.STONE, biome: null };
+        if (byShares) return fixedGrass;
         return owned.get(i) || followNodes(cellCentre(cells, i), marks, mainGround);
     };
 
@@ -384,8 +478,9 @@ export function layout(summary, {
         return n + scale * scale;
     }, 0);
     const ringReach = HALL_CLEARING + STANDARD_ART;
+    // By shares every node may stand on Stone, so only the water takes room from them.
     const freeArea = Math.max(1, (w - 2 * STANDARD_ART) * (h - 2 * STANDARD_ART)
-        - Math.PI * ringReach * ringReach - (waterCells + stoneCells) * TERRAIN_CELL * TERRAIN_CELL);
+        - Math.PI * ringReach * ringReach - (waterCells + (byShares ? 0 : stoneCells)) * TERRAIN_CELL * TERRAIN_CELL);
     const spacing = units > 0 ? Math.min(COMFORT_GAP, Math.sqrt(NODE_AREA_SHARE * freeArea / (HEX * units))) : COMFORT_GAP;
 
     const minGap = (a, b) => (a.hit + b.hit) * factor;
@@ -481,8 +576,10 @@ export function layout(summary, {
         if (water[i] === 1) {
             here = TERRAIN.WATER;
         } else if (stone[i] === 1) {
-            if (item.role === ROLE_NODE && !isRockKind(item.typeId)) return false;
+            if (!byShares && item.role === ROLE_NODE && !isRockKind(item.typeId)) return false;
             here = TERRAIN.STONE;
+        } else if (byShares) {
+            here = TERRAIN.GRASS;
         } else if (item.role === ROLE_NODE) {
             here = terrainOf(item.biome);
             const holder = owned.get(i);
@@ -503,9 +600,9 @@ export function layout(summary, {
         const i = cellAt(p.x, p.y);
         if (water[i] === 1) return terrainAllows(item.typeId, TERRAIN.WATER, false);
         if (stone[i] === 1) {
-            return (item.role !== ROLE_NODE || isRockKind(item.typeId)) && terrainAllows(item.typeId, TERRAIN.STONE, isShore(i));
+            return (byShares || item.role !== ROLE_NODE || isRockKind(item.typeId)) && terrainAllows(item.typeId, TERRAIN.STONE, isShore(i));
         }
-        const terrain = item.role === ROLE_NODE ? terrainOf(item.biome) : groundAt(p.x, p.y).terrain;
+        const terrain = item.role === ROLE_NODE && !byShares ? terrainOf(item.biome) : groundAt(p.x, p.y).terrain;
         return terrainAllows(item.typeId, terrainOfGround(terrain), isShore(i));
     };
 
@@ -645,7 +742,9 @@ export function layout(summary, {
             return null;
         }
         let under;
-        if (item.role === ROLE_NODE) {
+        if (byShares) {
+            under = { terrain: groundAt(spot.x, spot.y).terrain, biome: item.role === ROLE_NODE ? item.biome : ground.main };
+        } else if (item.role === ROLE_NODE) {
             // A node in the water (a boat) keeps this too: its own cell stays water (every reader
             // asks `water` first), and the dry cells round it follow it like any node's.
             under = { terrain: terrainOf(item.biome), biome: item.biome };
@@ -683,6 +782,7 @@ export function layout(summary, {
         if (kind === AFFINITY.ROCK && stoneCells > 0) leans = TERRAIN.STONE;
         else if (kind === AFFINITY.ROCK && terrain !== OLD_GROUND.ROCK && regionHas(OLD_GROUND.ROCK)) leans = OLD_GROUND.ROCK;
         if (kind === AFFINITY.GRASS && terrain === OLD_GROUND.ROCK && regionHas(TERRAIN.GRASS)) leans = TERRAIN.GRASS;
+        if (kind === AFFINITY.GRASS && byShares) leans = TERRAIN.GRASS;
         return {
             ...s, body, terrain, kind, leans,
             gap: prefGap(body, ROLE_NODE, body, ROLE_NODE),
@@ -844,7 +944,7 @@ export function layout(summary, {
     }
 
     // The other biomes' small waters, into gaps of their own ground.
-    const smalls = Object.entries(ground.small);
+    const smalls = byShares ? [] : Object.entries(ground.small);
     if (smalls.length) {
         const n = cells.cols * cells.rows;
         const biomeAt = new Array(n);
@@ -881,7 +981,8 @@ export function layout(summary, {
     for (let i = 0; i < terrains.length; i++) {
         terrains[i] = water[i] ? TERRAIN.WATER
             : stone[i] ? TERRAIN.STONE
-                : (owned.get(i) || followNodes(cellCentre(cells, i), marks, mainGround)).terrain;
+                : byShares ? TERRAIN.GRASS
+                    : (owned.get(i) || followNodes(cellCentre(cells, i), marks, mainGround)).terrain;
     }
 
     const byOrder = (a, b) => a.order - b.order;
@@ -891,8 +992,34 @@ export function layout(summary, {
         hall: { typeId: hallTypeId, x: hall.x, y: hall.y },
         nodes: nodes.sort(byOrder).map(({ typeId, role, biome, x, y }) => ({ typeId, role, biome, x, y })),
         unplaced: unplaced.sort(byOrder).map(({ typeId, role }) => ({ typeId, role })),
-        terrain: encodeTerrain(cells, terrains, record, stoneRecord)
+        terrain: byShares ? shareTerrain(cells, terrains, first, ground.recipe.biome) : encodeTerrain(cells, terrains, record, stoneRecord)
     };
+}
+
+/** The ground's version a map made by shares says it is, so a reader knows its fine map and rivers. */
+export const SHARE_GROUND_VERSION = 1;
+
+/**
+ * A ground by shares as a Region stores it: the cells every rule reads (`encodeTerrain`), and
+ * beside them `fine`, the 8-unit map the ground is drawn from (`FineGround.encodeFine`), `rivers`,
+ * the rivers' own record (`WaterShapes`, drawn with their bars), `hall`, where the Hall stands, and
+ * `recipe`, what made it: the biome, the seed and the biome's ranges it rolled from (percent), its
+ * rolled shares (percent, to a tenth) and feature, the attempt and fix-ups it took, and whether it
+ * met every ruling: so the same ground can be made again from the record alone.
+ */
+function shareTerrain(cells, terrains, first, biome) {
+    const { made, codes, rivers, seed, ranges, hall } = first;
+    const map = encodeTerrain(cells, terrains, null, null);
+    map.fine = encodeFine(codes, made.nx, made.ny, made.step);
+    if (rivers) map.rivers = rivers;
+    map.hall = { x: hall.x, y: hall.y };
+    map.recipe = {
+        v: SHARE_GROUND_VERSION, biome, seed,
+        ranges: { grass: [...ranges.grass], stone: [...ranges.stone], water: [...ranges.water] },
+        shares: { grass: tenth(made.targets.grass), stone: tenth(made.targets.stone), water: tenth(made.targets.water) },
+        feature: made.feature, attempt: made.attempt, fixups: made.fixups, ok: made.ok
+    };
+    return map;
 }
 
 /**
@@ -939,7 +1066,8 @@ function groundOf(summary) {
         shore: g?.shore || [],
         inland: Array.isArray(g?.inland) ? g.inland : [],
         small: g?.small && typeof g.small === 'object' ? g.small : {},
-        stone: g?.stone && typeof g.stone === 'object' ? g.stone : null
+        stone: g?.stone && typeof g.stone === 'object' ? g.stone : null,
+        recipe: g?.recipe && typeof g.recipe === 'object' && typeof g.recipe.biome === 'string' && g.recipe.shares ? g.recipe : null
     };
 }
 

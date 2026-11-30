@@ -27,8 +27,10 @@ import { ORIGIN_ROLE, EXTREME } from './generate.js';
  *    kit's largest everyday share gives way.
  * 4. **Wild extremes**: one origin almost everywhere (`wild.compositionShare` of the nodes), or an
  *    odd layout ({@link LAYOUT_GROUND}).
- * 5. **Terrain**: its biome's row in the world tables (`biomeTerrain.js`): the inland water shapes
- *    it may roll, its sea's share and its Stone patches, each range rolled once; **arrival**: the
+ * 5. **Terrain**: its biome's row in the world tables (`biomeTerrain.js`): its shares of Grass,
+ *    Stone and Water, which the layout rolls from the cell's own seed (`GroundMaker.js`); a wild
+ *    place's odd layout instead the inland water shapes it may roll, its sea's share and its Stone
+ *    patches, each range rolled once, as every place was made before the shares; **arrival**: the
  *    enemies the place arrives with.
  *
  * The camps, the rare node and the terrain are picked by the cell's own seed, so a cell always
@@ -129,7 +131,8 @@ function tokensFor(tables, skill, heroes) {
  * @param {(typeId: string) => string|null} lookups.skillOf a Token's work skill
  * @param {string[]} [lookups.hallOrigins] the Hall's cell's origins (the Starter Camp's)
  * @returns {{
- *   biome: string, heroes: Record<string, number>,
+ *   biome: string, shares: {grass: number[], stone: number[], water: number[]}|null, groundSeed: number,
+ *   heroes: Record<string, number>,
  *   nodes: {typeId: string, count: number, skill: string|null}[],
  *   camps: {typeId: string, count: number}[],
  *   arrival: {typeId: string, count: number}[],
@@ -269,8 +272,13 @@ export function cellMat(cell, tables, { skillOf = () => null, hallOrigins = [] }
     const terrain = rollBiomeTerrain(row, mulberry32(seedFromText(`${cell?.seed >>> 0}|terrain`)));
 
     const list = (map) => [...map].map(([typeId, count]) => ({ typeId, count }));
+    // A wild place's odd layout keeps the ground it was made with before the terrain shares: it may break them.
+    const odd = extreme?.kind === EXTREME.LAYOUT;
+    const shares = row.shares || biomeRow(null, biome).shares;
     return {
         biome,
+        shares: odd ? null : { grass: [...shares.grass], stone: [...shares.stone], water: [...shares.water] },
+        groundSeed: (cell?.seed >>> 0),
         heroes,
         nodes: Object.entries(counts).filter(([, n]) => n > 0).sort(([a], [b]) => byText(a, b))
             .map(([typeId, count]) => ({ typeId, count, skill: skillOfNode.get(typeId) ?? null })),

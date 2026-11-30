@@ -1,7 +1,8 @@
 // a Region's ground as the drawing reads it: its cells and the look of each ground word
 
 import { TERRAIN, OLD_GROUND, DEFAULT_TERRAIN, TERRAIN_CELL, decodeTerrain, terrainOfGround } from './TerrainMap.js';
-import { STYLE, STYLE_TERRAIN } from './WaterShapes.js';
+import { STYLE, STYLE_TERRAIN, readWater } from './WaterShapes.js';
+import { decodeFine, fineWaterField } from './FineGround.js';
 import { DEFAULT_LOOK, LAWN_TERRAIN, getLook } from '../../config/registries/terrainRegistry.js';
 import { worldTables } from '../../config/registries/worldTablesRegistry.js';
 import { BIOME_GROUND_LOOKS, groundLooksOf } from '../../config/biomeTerrain.js';
@@ -119,15 +120,19 @@ export function looksForGround(ground, words, looksOf = (biome) => groundLooksOf
  *   normalised world tables) whose looks it draws in; the game's own by default
  * @returns {{seed: number, mat: {w: number, h: number}, cell: number, cols: number, rows: number,
  *   terrains: string[], cells: Uint8Array, looks: Record<string, string>, meadow: boolean,
- *   water: object|null}}
+ *   water: object|null, fine?: {field: object}, rivers?: object|null, hall: {x: number, y: number}|null}}
  *   `cells[r * cols + c]` indexes `terrains` (the stored ground words); `looks` covers every word
  *   the drawing can meet (the map's, the beach a sea writes, the water's own looks and a blend's
  *   lawn); `meadow` when no map was stored; `water` the water's shapes (`WaterShapes.readWater`),
- *   null when the map stored none: its water is then drawn from its cells
+ *   null when the map stored none: its water is then drawn from its cells. A ground made by the
+ *   terrain shares is drawn from its fine map (8-unit cells, `FineGround.js`) instead of its 32-unit
+ *   ones, and carries `fine.field` (its water's field) and `rivers` (their shapes). `hall` the spot
+ *   the map keeps for the Guild Hall, null for none (the middle).
  */
 export function regionGround(region, mat, { biomes = worldTables()?.biomes } = {}) {
     if (!(mat?.w > 0) || !(mat?.h > 0)) throw new TypeError('regionGround(region, mat) needs the mat size');
-    const map = decodedTerrain(region?.terrain);
+    const fine = map32(region?.terrain) ? fineOf(region.terrain) : null;
+    const map = fine ? fine.map : decodedTerrain(region?.terrain);
     const source = map || { cell: TERRAIN_CELL, cols: 1, rows: 1, legend: [DEFAULT_TERRAIN], cells: Uint8Array.of(0) };
     const { cell } = source;
     const cols = Math.ceil(mat.w / cell);
@@ -139,6 +144,7 @@ export function regionGround(region, mat, { biomes = worldTables()?.biomes } = {
     }
     const terrains = [...source.legend];
     const named = [...new Set([...terrains, ...Object.values(TERRAIN), ...Object.values(OLD_GROUND), ...STYLE_TERRAIN.filter(Boolean), LAWN_TERRAIN])];
+    const hall = region?.terrain?.hall;
     return {
         seed: Number.isFinite(region?.seed) ? region.seed : 0,
         mat: { w: mat.w, h: mat.h },
@@ -149,6 +155,31 @@ export function regionGround(region, mat, { biomes = worldTables()?.biomes } = {
         cells,
         looks: looksForGround(map ? region.ground : null, named, (biome) => groundLooksOf(biomes, biome)),
         meadow: !map,
-        water: map?.water || null
+        water: fine ? null : (map?.water || null),
+        ...(fine ? { fine: { field: fine.field }, rivers: fine.rivers } : {}),
+        hall: hall && Number.isFinite(hall.x) && Number.isFinite(hall.y) ? { x: hall.x, y: hall.y } : null
     };
+}
+
+/** Whether a stored map is a whole one (its cells read back): a fine map beside broken cells is not drawn. */
+const map32 = (map) => Boolean(decodedTerrain(map));
+
+/** Fine maps by the stored map, decoded with their water's field once per map object. */
+const fines = new WeakMap();
+
+/**
+ * A ground by shares' drawing map (`FineGround`): the fine map in {@link regionGround}'s source shape
+ * (its words in its own legend), its water's field and its rivers; null for a map without one.
+ */
+function fineOf(stored) {
+    if (!stored?.fine) return null;
+    if (fines.has(stored)) return fines.get(stored);
+    const fine = decodeFine(stored.fine);
+    const out = fine ? {
+        map: { cell: fine.cell, cols: fine.cols, rows: fine.rows, legend: fine.legend, cells: fine.codes },
+        field: fineWaterField(fine),
+        rivers: readWater(stored.rivers)
+    } : null;
+    fines.set(stored, out);
+    return out;
 }

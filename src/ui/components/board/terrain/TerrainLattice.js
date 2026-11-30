@@ -254,15 +254,17 @@ export function cellPxOf(ground) {
 
 /**
  * Each water cell given the terrain of the nearest dry cell, a diagonal step counting as one (the
- * first reached wins, in cell order): the land the water's shape leaves dry in a water cell.
+ * first reached wins, in cell order): the land the water's shape leaves dry in a water cell. `wet`
+ * is the water's terrain index, or a list of them.
  */
 function dryFilled(cells, cols, rows, wet) {
     const out = cells.slice();
-    if (wet < 0) return out;
+    const isWet = Array.isArray(wet) ? (v) => wet.includes(v) : (v) => v === wet;
+    if (Array.isArray(wet) ? !wet.length : wet < 0) return out;
     const queue = [];
     const done = new Uint8Array(cells.length);
     for (let i = 0; i < cells.length; i++) {
-        if (cells[i] !== wet) {
+        if (!isWet(cells[i])) {
             done[i] = 1;
             queue.push(i);
         }
@@ -288,12 +290,60 @@ function dryFilled(cells, cols, rows, wet) {
 }
 
 /**
+ * A ground by shares' water over the plan's pixels, in `rasterise`'s shape: the fine map's water
+ * field read between its samples (`ground.fine.field`, `FineGround.fineWaterField`), the style of
+ * the water nearest each pixel, and the rivers' own field and bars where a river's is the larger.
+ */
+function fineWater(ground, lattice) {
+    const body = ground.fine.field;
+    const n = lattice.nx * lattice.ny;
+    const f = new Float64Array(n);
+    const style = new Uint8Array(n);
+    const { x0, y0, step, nx, ny } = body.lattice;
+    const bf = body.f;
+    const bs = body.style;
+    for (let j = 0; j < lattice.ny; j++) {
+        const ty = Math.min(ny - 1, Math.max(0, (lattice.y0 + j * lattice.step - y0) / step));
+        const sj = Math.min(ny - 2, Math.floor(ty));
+        const fy = ty - sj;
+        const nj = Math.min(ny - 1, Math.round(ty)) * nx;
+        for (let i = 0, p = j * lattice.nx; i < lattice.nx; i++, p++) {
+            const tx = Math.min(nx - 1, Math.max(0, (lattice.x0 + i * lattice.step - x0) / step));
+            const si = Math.min(nx - 2, Math.floor(tx));
+            const fx = tx - si;
+            const k = sj * nx + si;
+            const top = bf[k] + (bf[k + 1] - bf[k]) * fx;
+            const bottom = bf[k + nx] + (bf[k + nx + 1] - bf[k + nx]) * fx;
+            f[p] = top + (bottom - top) * fy;
+            style[p] = bs[nj + Math.min(nx - 1, Math.round(tx))];
+        }
+    }
+    const out = { f, style, lattice };
+    if (ground.rivers?.shapes?.length) {
+        const own = rasterise(ground.rivers, lattice, { bends: true });
+        out.bar = new Float32Array(n);
+        for (let p = 0; p < n; p++) {
+            if (!(own.f[p] > f[p])) continue;
+            f[p] = own.f[p];
+            style[p] = own.style[p];
+            if (own.bar) out.bar[p] = own.bar[p];
+        }
+    }
+    return out;
+}
+
+/**
  * Which terrain is at every plan pixel, after the cell boundaries have been wiggled and the beach
  * cut: what the shore bands, the wear and the scatter all measure against.
  *
  * A ground with water shapes (`ground.water`, `WaterShapes`) draws its water where they say,
  * at every pixel rather than by the cells: its land first, each water cell taking the ground of
  * the nearest dry one, then the water laid over it in each shape's style (`STYLE_TERRAIN`).
+ *
+ * A ground made by the terrain shares (`ground.fine`: its cells the 8-unit fine map,
+ * `FineGround.js`) draws the same way, its water's field measured from the fine map's water
+ * (each body's distance to its shore) and its rivers' own (`ground.rivers`, with their bars), the
+ * larger at each pixel: so the lake looks read their depth and banks as from stored shapes.
  *
  * A `blend` (`TerrainBlend.blendBorders`) rewrites the land where two looks meet, after the water
  * and before the beach, so the beach and every distance measure the blended map.
@@ -314,8 +364,11 @@ export function resolveArtPixels(ground, withFringes = true, blend = null) {
     const cellPx = cellPxOf(ground);
     const { width, height } = planSize(ground.mat);
     const { cols, rows, terrains, seed } = ground;
-    const shapes = ground.water || null;
-    const cells = shapes ? dryFilled(ground.cells, cols, rows, terrains.indexOf(TERRAIN.WATER)) : ground.cells;
+    const fine = Boolean(ground.fine);
+    const shapes = fine ? null : (ground.water || null);
+    const wetIds = fine ? terrains.map((t, i) => (STYLE_TERRAIN.indexOf(t) > 0 ? i : -1)).filter(i => i >= 0) : null;
+    const cells = shapes ? dryFilled(ground.cells, cols, rows, terrains.indexOf(TERRAIN.WATER))
+        : fine ? dryFilled(ground.cells, cols, rows, wetIds) : ground.cells;
 
     const palette = [...terrains];
     const indexOf = new Map(palette.map((t, i) => [t, i]));
@@ -367,8 +420,10 @@ export function resolveArtPixels(ground, withFringes = true, blend = null) {
     const present = new Uint8Array(256);
     for (let i = 0; i < cells.length; i++) present[cells[i]] = 1;
     let water = null;
-    if (shapes) {
-        water = rasterise(shapes, { x0: PLAN_PIXEL_U / 2, y0: PLAN_PIXEL_U / 2, step: PLAN_PIXEL_U, nx: width, ny: height }, { bends: true });
+    const planLattice = { x0: PLAN_PIXEL_U / 2, y0: PLAN_PIXEL_U / 2, step: PLAN_PIXEL_U, nx: width, ny: height };
+    if (fine) water = fineWater(ground, planLattice);
+    else if (shapes) water = rasterise(shapes, planLattice, { bends: true });
+    if (water) {
         const ids = STYLE_TERRAIN.map(() => -1);
         const { f, style } = water;
         for (let i = 0; i < at.length; i++) {
@@ -384,7 +439,7 @@ export function resolveArtPixels(ground, withFringes = true, blend = null) {
     const blended = blend ? blend({ at, width, height, palette, present, idFor, looks: ground.looks, seed }) : null;
     // ⚠️ The shapes' shores and a blend's pieces lie anywhere, not only in the cells beside a
     // different one.
-    const anywhere = shapes || blended?.changed > 0;
+    const anywhere = Boolean(water) || blended?.changed > 0;
     const fields = distanceFields(at, width, height, anywhere ? null : { cols, rows, cellPx, border });
     const fringes = withFringes ? applyFringes(at, palette, indexOf, idFor, ground.looks, fields, present) : [];
     return { width, height, cellPx, palette, at, present, fields, fringes, water, blend: blended };

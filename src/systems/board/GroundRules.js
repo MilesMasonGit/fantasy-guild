@@ -6,7 +6,8 @@ import { WATER_KIND } from '../../config/registries/fishingSpots.js';
 import {
     TERRAIN, DEFAULT_TERRAIN, TERRAIN_CELL, cellIndex, shoreDistance, allowsTerrain, needsText, terrainOfGround
 } from '../atlas/TerrainMap.js';
-import { readWater, rasterise, STYLE } from '../atlas/WaterShapes.js';
+import { readWater, rasterise, STYLE, STYLE_TERRAIN } from '../atlas/WaterShapes.js';
+import { decodeFine } from '../atlas/FineGround.js';
 
 /**
  * Placement's fourth rule (`MatPlacement`): the cell under a Token's centre must be one its "Stands
@@ -226,10 +227,13 @@ const EMPTY_CELLS = Object.freeze([]);
  * Each cell's water kind as a code into {@link KIND_CODES}, worked out once per map: the style of
  * the stored water shape strongest at the cell's centre (the sea, a lake or river, a sulphur
  * spring), read with the same field the drawing uses. A water cell no shape reaches, or a map whose
- * shapes cannot be read, is fresh water.
+ * shapes cannot be read, is fresh water. A ground made by the terrain shares reads its fine map
+ * ({@link fineWaterKinds}).
  */
 function waterKindsOf(ground) {
     if (ground.waterKinds) return ground.waterKinds;
+    const fine = decodeFine(ground.map?.fine);
+    if (fine) return (ground.waterKinds = fineWaterKinds(ground, fine));
     const kinds = new Uint8Array(ground.cols * ground.rows);
     const record = readWater(ground.map?.water);
     const style = record
@@ -240,6 +244,34 @@ function waterKindsOf(ground) {
         kinds[i] = (style && CODE_OF_STYLE[style[i]]) || FRESH_CODE;
     }
     ground.waterKinds = kinds;
+    return kinds;
+}
+
+/** The kind code of each fine word: the sea, a sulphur spring, else fresh water. */
+const CODE_OF_FINE = Object.freeze({ water: 1, 'water:sulphur': 3 });
+
+/**
+ * A ground made by the terrain shares' water kinds (`FineGround`): each water cell the kind most of
+ * its fine samples' water is, fresh where none is (a river's, drawn from its record).
+ */
+function fineWaterKinds(ground, fine) {
+    const kinds = new Uint8Array(ground.cols * ground.rows);
+    const per = Math.max(1, Math.round(ground.cell / fine.cell));
+    for (let i = 0; i < kinds.length; i++) {
+        if (ground.terrains[i] !== TERRAIN.WATER) continue;
+        const c = i % ground.cols;
+        const r = (i - c) / ground.cols;
+        const n = [0, 0, 0, 0];
+        for (let j = r * per; j < (r + 1) * per && j < fine.rows; j++) {
+            for (let k = c * per; k < (c + 1) * per && k < fine.cols; k++) {
+                const word = fine.legend[fine.codes[j * fine.cols + k]];
+                if (STYLE_TERRAIN.indexOf(word) > 0) n[CODE_OF_FINE[word] || FRESH_CODE]++;
+            }
+        }
+        let best = FRESH_CODE;
+        for (let code = 1; code < n.length; code++) if (n[code] > n[best]) best = code;
+        kinds[i] = best;
+    }
     return kinds;
 }
 

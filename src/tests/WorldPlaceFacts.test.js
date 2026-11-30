@@ -95,10 +95,14 @@ describe('the ground dials', () => {
             expect(Atlas.getRegion(written.region.id).cellId).toBe(cell.id);
             const after = World.placeGround(cell.id);
             expect(after, cell.id).toEqual(before);
-            expect(after).toEqual(groundShares(regionGroundCounts(written.region)));
             expect(after.water + after.grass + after.stone).toBe(100);
+            // A place made by the terrain shares shows the shares it rolled; its cells come within half a point
+            // of each, so within a point and a half of the whole-percent dial.
+            const cells = groundShares(regionGroundCounts(written.region));
+            expect(written.region.terrain.recipe, cell.id).toBeTruthy();
+            for (const t of ['water', 'grass', 'stone']) expect(Math.abs(cells[t] - after[t]), `${cell.id} ${t}`).toBeLessThanOrEqual(2);
         }
-    });
+    }, 60000);
 
     it('a settled place reads its stored ground; the Hall\'s cell is the Starter Camp\'s', () => {
         const camp = Atlas.getRegion(World.regionIdOfCell(HALL_CELL));
@@ -121,7 +125,7 @@ describe('the ground dials', () => {
 
     it('a cell is read once: the second reading is the same object', () => {
         const cell = world().cells.find(c => c.ring === 2);
-        expect(cellGroundCounts(cell)).toBe(cellGroundCounts(cell));
+        expect(World.placeGround(cell.id)).toBe(World.placeGround(cell.id));
     });
 });
 

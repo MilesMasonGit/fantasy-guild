@@ -1,6 +1,7 @@
 // map ingredients → how many of each Token a Region gets
 
 import { tokenName } from '../../config/registries/tokenRegistry.js';
+import { recipeOfBiome } from '../../config/groundRecipe.js';
 import { TERRAIN, OLD_GROUND, DEFAULT_TERRAIN } from './TerrainMap.js';
 import { WATER_KIND, SMALL_WATER } from './WaterShapes.js';
 
@@ -22,6 +23,11 @@ import { WATER_KIND, SMALL_WATER } from './WaterShapes.js';
  * It may also name `stone: { outcrops, ridge }`, the Stone terrain its mat holds (outcrops of rock,
  * and a ridge across the mat): blended like the sea, and written by the layout (`StoneShapes.js`). A
  * budget with none has no `ground.stone`.
+ *
+ * A world place's recipe names `shares` instead (its biome row's ranges for Grass, Stone and Water)
+ * and `groundSeed` (its cell's seed): the budget's `ground.recipe` is then `{ biome, shares, seed }`,
+ * and the layout makes the ground by the terrain-share recipe, the same ground whatever seed the
+ * Tokens are laid out with; `water`, `inland` and `stone` are not read for it.
  *
  * Ids must be unique per distinct ingredient: two slots holding the same map carry the same id.
  *
@@ -106,7 +112,9 @@ export const BIOME_SMALL_WATER = Object.freeze({
 /**
  * A Base Map recipe's ground, `{ terrain, water, inland }`: its own where it names them, else its
  * biome's. `inland` may name one variety (the dev panel's water views, a wild island place) or a
- * list to pick from (a world place's biome row; repeats kept, order kept).
+ * list to pick from (a world place's biome row; repeats kept, order kept). A recipe made by the
+ * terrain-share recipe ({@link sharesOf}) names as its ground the terrain that fills its middle,
+ * so its biome's look for that terrain draws it.
  */
 export function groundOf(map) {
     const known = BIOME_GROUND[map.biome] || {};
@@ -115,7 +123,19 @@ export function groundOf(map) {
     const inland = typeof map.inland === 'string'
         ? (kinds.includes(map.inland) ? [map.inland] : [...(BIOME_WATER[map.biome] || [])])
         : Array.isArray(map.inland) ? map.inland.filter(k => kinds.includes(k)) : [...(BIOME_WATER[map.biome] || [])];
-    return { terrain: map.terrain || known.terrain || DEFAULT_TERRAIN, water: Math.min(1, Math.max(0, water)), inland };
+    const middle = sharesOf(map) ? recipeOfBiome(map.biome, sharesOf(map)).ground : null;
+    return { terrain: map.terrain || middle || known.terrain || DEFAULT_TERRAIN, water: Math.min(1, Math.max(0, water)), inland };
+}
+
+/**
+ * A Base Map's terrain shares, `{ grass, stone, water }` each a `[least, most]` share of the mat, or
+ * null: a world place names its biome row's (`cellMat.js`), and its ground is then made by the
+ * terrain-share recipe (`GroundMaker.js`) rather than from `water`, `inland` and `stone`.
+ */
+function sharesOf(map) {
+    const s = map?.shares;
+    const pair = (v) => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite);
+    return s && typeof s === 'object' && pair(s.grass) && pair(s.stone) && pair(s.water) ? s : null;
 }
 
 /** What a budget entry is for: a node to work, or an enemy camp. */
@@ -255,6 +275,14 @@ export function budget(ingredients, { cap } = {}) {
     }
     const mainBiome = heaviest(biomePoints) || heaviest(new Map(Object.entries(biomes)));
 
+    // The main biome's shares, when its map names them: the layout makes the ground by the terrain-share recipe.
+    const shareMap = bases.find(map => map.biome === mainBiome && sharesOf(map));
+    const recipe = shareMap ? {
+        biome: shareMap.biome,
+        shares: copyShares(sharesOf(shareMap)),
+        ...(Number.isFinite(shareMap.groundSeed) ? { seed: shareMap.groundSeed >>> 0 } : {})
+    } : null;
+
     const limit = nodeLimit(cap);
     const fixedWanted = {};
     for (const [typeId, n] of camps) fixedWanted[`${ROLE.CAMP}|${typeId}`] = n;
@@ -291,11 +319,14 @@ export function budget(ingredients, { cap } = {}) {
         biomes,
         ground: {
             main: mainBiome, terrains, water, shore: [...shore].sort(byText), inland: [...(inlandOf[mainBiome] || [])], small: smallWaterOf(terrains, mainBiome),
-            ...(stone ? { stone: { outcrops: Math.round(stone.outcrops), ridge: stone.ridge } } : {})
+            ...(stone ? { stone: { outcrops: Math.round(stone.outcrops), ridge: stone.ridge } } : {}),
+            ...(recipe ? { recipe } : {})
         },
         ingredients: slots.map(i => i.id)
     };
 }
+
+const copyShares = (s) => ({ grass: [...s.grass], stone: [...s.stone], water: [...s.water] });
 
 /** A Base Map's Stone, `{ outcrops, ridge }`, or null for none. */
 function stoneOf(map) {

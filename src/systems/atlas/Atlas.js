@@ -396,7 +396,7 @@ export function rename(id, name) {
 // Travel
 // ---------------------------------------------------------------------------
 
-/** The middle of the mat, where the Hall stands in a Region it has never been to. */
+/** The middle of the mat, where the Hall stands in a Region it has never been to, unless its ground says. */
 function matCentre() {
     return { x: Math.round(matW() / 2), y: Math.round(matH() / 2) };
 }
@@ -451,9 +451,18 @@ function putDown(instance, remembered, aim) {
     BoardState.addToken(instance, spot.x, spot.y);
 }
 
-/** The Hall at its old spot here, else the middle. */
-function landTravellers(travellers, remembered) {
-    for (const t of travellers) putDown(t, remembered[t.id], matCentre());
+/**
+ * Where the Hall lands in a Region it has never stood in: where its ground says (a ground made by the
+ * terrain shares stores the dry spot its layout kept round), else the middle.
+ */
+function hallAim(region) {
+    const spot = region?.terrain?.hall;
+    return spot && Number.isFinite(spot.x) && Number.isFinite(spot.y) ? { x: spot.x, y: spot.y } : matCentre();
+}
+
+/** The Hall at its old spot here, else where its ground says. */
+function landTravellers(travellers, remembered, region) {
+    for (const t of travellers) putDown(t, remembered[t.id], hallAim(region));
 }
 
 /**
@@ -480,7 +489,7 @@ export function travel(id, { save = true } = {}) {
     GameState.state.board = isPlainObject(to.board) ? to.board : createEmptyBoard();
     to.board = null;
     atlas.activeRegionId = to.id;
-    landTravellers(travellers, isPlainObject(to.travellers) ? to.travellers : {});
+    landTravellers(travellers, isPlainObject(to.travellers) ? to.travellers : {}, to);
     to.travellers = {};
     startWorkCyclesFresh(GameState.state.board);
     // A Region left on a bigger mat than this game's: what stands past the edge comes back inside.

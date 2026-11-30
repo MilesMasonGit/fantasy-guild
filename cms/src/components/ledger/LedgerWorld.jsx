@@ -12,6 +12,7 @@ import { STRICT_RINGS, kitById, heroTokensOf } from '../../../../src/config/worl
 import { cellCentre, hexPoints, mapSize } from '../../../../src/ui/components/atlas/worldMapLayout.js';
 import { SeverityChip } from './LedgerProblems';
 import BiomeTable from './BiomeTable';
+import BiomeShareTable from './BiomeShareTable';
 import BiomeLookTable, { BiomeGroundLooks } from './BiomeLookTable';
 import PlacePrices from './PlacePrices';
 
@@ -155,6 +156,8 @@ export default function LedgerWorld({ onOpen, baseTables = undefined }) {
       <WorldProblems plan={plan} focus={focus} onOpen={onOpen} onPick={(id) => { setPicked(id); if (plan.world.cells.find((c) => c.id === id)?.wild) setWild(true); }} />
 
       <PlacePrices />
+
+      <BiomeShareTable />
 
       <BiomeTable />
 

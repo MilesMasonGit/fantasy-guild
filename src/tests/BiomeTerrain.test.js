@@ -135,7 +135,7 @@ describe('a range wider than one value', () => {
 describe('reading the table', () => {
     it('a malformed row falls back field by field; a reversed range is put the right way round', () => {
         const row = biomeRowOf({ water: ['pond', 'whirlpool', 'pond'], sea: [0.5, 0.2], stone: 'lots' }, BIOME_TERRAIN_DEFAULTS.mountain);
-        expect(row).toEqual({ water: ['pond', 'pond'], sea: [0.2, 0.5], stone: [5, 5] });
+        expect(row).toEqual({ shares: BIOME_TERRAIN_DEFAULTS.mountain.shares, water: ['pond', 'pond'], sea: [0.2, 0.5], stone: [5, 5] });
         expect(biomeRowOf({ stone: 3 }).stone).toEqual([3, 3]);
     });
 
