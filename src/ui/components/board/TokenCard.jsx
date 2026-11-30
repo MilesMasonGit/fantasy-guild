@@ -863,7 +863,8 @@ export const TokenCard = ({ typeId, instanceId = null, onClose = null, onViewCha
     const [titleWidth, setTitleWidth] = useState(CARD_WIDTH_PX);
     // The card as wide as its widest title on one line needs: the card's width less the room the
     // title has, plus the title's own width, between the usual width and the cap. Read after each
-    // draw; it moves only when a name does.
+    // draw of a name.
+    const titlesKey = model ? [model.name, ...model.blocks.map(b => b.recipeName || b.camp?.name || b.node?.name || '')].join('|') : '';
     useLayoutEffect(() => {
         const el = cardRef.current;
         if (!el || listing || secondListing) return;
@@ -877,7 +878,7 @@ export const TokenCard = ({ typeId, instanceId = null, onClose = null, onViewCha
             setTitleWidth(want);
             onViewChange?.(view);
         }
-    });
+    }, [titlesKey, listing, secondListing, titleWidth, onViewChange, view]);
     if (!model) return null;
     const { art } = model;
 
