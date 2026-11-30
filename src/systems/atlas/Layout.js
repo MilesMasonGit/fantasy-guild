@@ -28,7 +28,8 @@ import { recipeOfBiome, WATER_FORM } from '../../config/groundRecipe.js';
  *   stands on its own terrain (`nodeTerrain`: veins on Stone; trees, crops and herbs on Grass; fish
  *   in Water) while there is room, packed to the game's own gap before it gives way, else on any dry
  *   ground. Camps have no band: each takes its nook on its fitting ground (`campGround`), else any
- *   dry ground. "Further out" (a rare species' edge) is measured from the Hall. The rest of this
+ *   dry ground. "Further out" (a rare species' edge) is measured from the Hall. All water is water
+ *   there: a sea biome's groves line any water and berry bushes keep to any water. The rest of this
  *   list is the ground of every other budget (dev maps, a wild place's odd layout), as places were
  *   made before.
  * - **Water** first, as shapes (`WaterShapes`): maps that bring a sea (`summary.ground.water`)
@@ -459,11 +460,13 @@ export function layout(summary, {
     const drawnAt = sampled ? (x, y) => fieldAt(sampled.sample, x, y) : null;
     const waterCells = water.reduce((n, v) => n + v, 0);
     const shore = waterCells > 0 ? shoreDistance(cells, water) : null;
-    // The groves of a biome that brings the sea line the sea, not a pond.
-    const seaShore = sampled?.sea.some(Boolean) ? shoreDistance(cells, sampled.sea) : null;
-    // Berry bushes keep to a lake, a river or a pond, not the sea.
-    const inland = sampled ? water.map((v, i) => (v && !sampled.sea[i] ? 1 : 0)) : null;
-    const nearWater = inland?.some(Boolean) ? shoreDistance(cells, inland) : null;
+    // By shares all water is water: the groves of a biome that brings the sea line any water, and
+    // berry bushes keep to any water. Every other ground keeps its old rule (the sea, not a pond, for
+    // the groves; a lake, a river or a pond, not the sea, for the bushes), so it is laid as before.
+    const seaShore = byShares ? (sampled?.sea.some(Boolean) ? shore : null)
+        : sampled?.sea.some(Boolean) ? shoreDistance(cells, sampled.sea) : null;
+    const inland = byShares ? null : sampled ? water.map((v, i) => (v && !sampled.sea[i] ? 1 : 0)) : null;
+    const nearWater = byShares ? shore : inland?.some(Boolean) ? shoreDistance(cells, inland) : null;
     const shoreBiomes = new Set(ground.shore);
     const stoneCells = stone.reduce((n, v) => n + v, 0);
     const isRockKind = (typeId) => Boolean(affinity) && affinity(typeId) === AFFINITY.ROCK;

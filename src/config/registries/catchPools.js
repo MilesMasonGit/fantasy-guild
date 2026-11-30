@@ -14,10 +14,12 @@
  *   with no bait catches anything: every other tool fishes with Bait or not at all.
  * - `catches`: a weighted pool; each catch lands one of its item. Weights are relative (50, 40,
  *   10 reads as 50 %, 40 %, 10 %).
- * - `water`, `biomes` (optional): the water kinds (`fishingSpots.WATER_KIND`) and the Region biomes
- *   the pool holds for. A fishing spot's catch comes from the water it sits on and the Region's
- *   biome ({@link poolsAt}); a pool naming neither holds everywhere. Where several pools for one
- *   tool and bait fit, the first wins, so a pool for a warm sea is written before the plain sea's.
+ * - `biomes` (optional): the Region biomes the pool holds for. A fishing spot's catch comes from the
+ *   Region's biome, whatever water it sits on (all water is water: the fish change with the area,
+ *   not with where they are in it); a pool naming none holds everywhere. Where
+ *   several pools for one tool and bait fit, the first wins, so a coast's pool is written before the
+ *   plain one. A pool still written with a `water` list (the retired water kinds) is read with the
+ *   list ignored.
  *
  * A Token with at least one usable pool is water: its catch replaces its Outputs, it never runs
  * out, and the tool it needs is any kind a pool names, at any tier.
@@ -40,7 +42,7 @@ const cache = new WeakMap();
 
 const text = (v) => (typeof v === 'string' && v.trim() ? v.trim() : null);
 
-/** A pool's `water` or `biomes`: trimmed words, blanks and repeats dropped, or null for none. */
+/** A pool's `biomes`: trimmed words, blanks and repeats dropped, or null for none. */
 function tagList(raw) {
     const out = [];
     for (const v of Array.isArray(raw) ? raw : []) {
@@ -50,17 +52,21 @@ function tagList(raw) {
     return out.length ? Object.freeze(out) : null;
 }
 
-/** The key a repeat is found by: the tool, the bait and where the pool holds. */
-const poolKey = (tool, bait, water, biomes) => `${tool}|${bait || ''}|${water ? water.join(',') : ''}|${biomes ? biomes.join(',') : ''}`;
+/**
+ * The key a repeat is found by: the tool, the bait and where the pool holds. ⚠️ The empty field
+ * between the bait and the biomes is where the retired water kinds stood: kept, so a pool's name
+ * reads as it always did.
+ */
+const poolKey = (tool, bait, biomes) => `${tool}|${bait || ''}||${biomes ? biomes.join(',') : ''}`;
 
 /**
  * A usable pool's name among its Token type's pools, one each: its tool and bait
- * (`fishing_rod|item_bait`), then, for a pool naming where it holds, its water and its biomes
+ * (`fishing_rod|item_bait`), then, for a pool naming the biomes it holds for, those
  * (`fishing_rod|item_bait||coast`). The ledger names the pool a hero fishes by it.
  */
 export function poolKeyOf(pool) {
     const base = `${pool.tool}|${pool.bait || ''}`;
-    return pool.water || pool.biomes ? poolKey(pool.tool, pool.bait, pool.water, pool.biomes) : base;
+    return pool.biomes ? poolKey(pool.tool, pool.bait, pool.biomes) : base;
 }
 
 function normalise(raw) {
@@ -71,10 +77,9 @@ function normalise(raw) {
         const tool = text(pool?.tool);
         if (!tool) continue;
         const bait = text(pool?.bait);
-        const water = tagList(pool?.water);
         const biomes = tagList(pool?.biomes);
         // The first pool for a tool, a bait and a place wins; the audit names the repeat.
-        const key = poolKey(tool, bait, water, biomes);
+        const key = poolKey(tool, bait, biomes);
         if (seen.has(key)) continue;
         const catches = (Array.isArray(pool?.catches) ? pool.catches : [])
             .map(c => ({ itemId: text(c?.itemId), weight: Number(c?.weight) }))
@@ -83,9 +88,7 @@ function normalise(raw) {
         if (!catches.length) continue;
         seen.add(key);
         // Written only when named, so a pool for everywhere reads exactly as it always did.
-        out.push(Object.freeze({
-            tool, bait, catches: Object.freeze(catches), ...(water ? { water } : {}), ...(biomes ? { biomes } : {})
-        }));
+        out.push(Object.freeze({ tool, bait, catches: Object.freeze(catches), ...(biomes ? { biomes } : {}) }));
     }
     return out.length ? Object.freeze(out) : EMPTY;
 }
@@ -114,19 +117,16 @@ export function catchToolKinds(def) {
 }
 
 /**
- * Whether a pool holds at `place`, `{ water, biomes }`: the water kind under the Token (null on dry
- * land) and the Region's biomes. A pool naming a water holds only on it, one naming biomes only in a
- * Region of one of them; a pool naming neither holds everywhere. No place: only those.
+ * Whether a pool holds at `place`, `{ biomes }`: the Region's biomes. A pool naming biomes holds only
+ * in a Region of one of them; a pool naming none holds everywhere, on any water. No place: only those.
  */
 export function poolFits(pool, place = null) {
-    if (pool.water && !(place?.water && pool.water.includes(place.water))) return false;
-    if (pool.biomes && !(Array.isArray(place?.biomes) && pool.biomes.some(b => place.biomes.includes(b)))) return false;
-    return true;
+    return !pool.biomes || (Array.isArray(place?.biomes) && pool.biomes.some(b => place.biomes.includes(b)));
 }
 
 /** Pools that fit a place, per definition and place; a place is a kept object (`GroundRules.placeAt`). */
 const fitted = new WeakMap();
-const NO_PLACE = Object.freeze({ water: null, biomes: EMPTY });
+const NO_PLACE = Object.freeze({ biomes: EMPTY });
 
 /**
  * A Token type's pools that hold at `place` (see {@link poolFits}), in authored order. Kept per
@@ -135,7 +135,7 @@ const NO_PLACE = Object.freeze({ water: null, biomes: EMPTY });
 export function poolsAt(def, place = null) {
     const pools = catchPoolsOf(def);
     if (!pools.length) return EMPTY;
-    if (!pools.some(p => p.water || p.biomes)) return pools;
+    if (!pools.some(p => p.biomes)) return pools;
     const at = place && typeof place === 'object' ? place : NO_PLACE;
     let byPlace = fitted.get(def);
     if (!byPlace) {

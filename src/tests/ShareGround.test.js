@@ -583,20 +583,16 @@ describe('⭐ the drawing follows the new ground', () => {
         expect(f.style[5 * 10 + 8]).toBe(STYLE.SEA);
     });
 
-    it('a Coast\'s sea is sea to a fishing spot, a lake or river fresh', () => {
+    // Rewritten for all water is water: the sea, a lake and a river differ only in how they look.
+    it('on a Coast a fishing spot lands on the sea, a lake or a river alike: every water cell, however it is drawn', () => {
         const cell = strictCells().find(c => cellMat(c, worldTables(), { skillOf }).biome === 'coast');
         const region = World.writePlace(cell, { cellId: cell.id, save: false }).region;
         Atlas.travel(region.id, { save: false });
         const fine = decodeFine(region.terrain.fine);
-        let sea = null;
-        for (let p = 0; p < fine.codes.length && !sea; p++) {
-            if (fine.codes[p] !== FINE.SEA) continue;
-            const x = (p % fine.cols) * 8 + 4;
-            const y = Math.floor(p / fine.cols) * 8 + 4;
-            const c = Math.floor(y / 32) * 60 + Math.floor(x / 32);
-            if (region.terrain.legend[parseInt(region.terrain.cells[c], 36)] === 'water') sea = { x, y };
-        }
-        expect(GroundRules.waterKindAt(sea.x, sea.y)).toBe('sea');
+        expect(fine.codes.some(v => v === FINE.SEA)).toBe(true);
+        const wet = [];
+        for (let c = 0; c < region.terrain.cells.length; c++) if (region.terrain.legend[parseInt(region.terrain.cells[c], 36)] === 'water') wet.push(c);
+        expect(GroundRules.waterCells()).toEqual(wet);
     });
 });
 

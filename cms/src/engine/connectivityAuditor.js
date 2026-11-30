@@ -291,7 +291,7 @@ export function auditConnectivity(entities, solverRefusals = []) {
     });
   }
 
-  // Fishing spots: a retired fixed water still here, a spot kind that can never land or catches nothing, a water or biome the game lacks (`spotRule.js`, as the boot audit says it).
+  // Fishing spots: a retired fixed water still here, a spot kind that can never land or catches nothing, a biome the game lacks, the retired water kinds still written (`spotRule.js`, as the boot audit says it). All warnings: none stops the game.
   for (const f of spotFindings({ tokens })) {
     issues.push({
       entityId: f.entityId,

@@ -1,4 +1,4 @@
-// fishing spot kinds: what a Token type's `spot` block says, the water kinds, the retired fixed waters (a leaf module)
+// fishing spot kinds: what a Token type's `spot` block says, the retired fixed waters (a leaf module)
 //
 // ⚠️ THE CMS IMPORTS THIS FILE ACROSS THE PROJECT BOUNDARY (`cms/src/utils/constants.js`). Pure: no
 // imports, so both sides can load it.
@@ -10,7 +10,6 @@
  *
  * ```js
  * spot: {
- *   water: ['sea', 'fresh'],   // the water kinds it lands on (WATER_KIND); none: it never lands by itself
  *   biomes: ['coast'],         // the Region biomes it lands in; none: any
  *   everyMinutes: 10,          // about how often one arrives on a mat (each wait is drawn from half to one
  *                              // and a half of it); 0: never by itself (an event or the QA panel only)
@@ -20,48 +19,13 @@
  * }
  * ```
  *
- * Its catch is its catch pools (`catchPools.js`), which may name the water and the biomes each pool
- * holds for: the plain spot's catch comes from the water it sits on and the Region's biome, a rare
- * kind's pools name neither and its catch is fixed. A spot kind stands on water (its "Stands on").
+ * All water is water: a spot lands on any of the mat's water, the sea, a lake, a river or a spring
+ * alike, which differ only in how they look. What changes the fish is the area: a spot kind may keep to some
+ * biomes, and its catch pools (`catchPools.js`) may name the biomes each holds for. A spot block or a
+ * pool still written with a `water` list (the retired water kinds) is read with the list ignored, and
+ * the content check says to remove it (`spotRule.js`). A spot kind stands on water (its "Stands on").
  * Spots never count toward the Token cap.
  */
-
-/** The water kinds a spot may land on. River and lake are one water (fresh); a sulphur spring is its own. */
-export const WATER_KIND = Object.freeze({ SEA: 'sea', FRESH: 'fresh', SULPHUR: 'sulphur' });
-
-/** The inland water shape that is a sulphur spring (`WaterShapes.WATER_KIND.SULPHUR`): every other is fresh water. */
-const SULPHUR_SHAPE = 'sulphur';
-
-/**
- * The water kinds a place's ground may hold, in {@link WATER_KIND}'s order: the sea when its share
- * of the mat may be above nothing, fresh water for an inland shape other than a sulphur spring, and
- * a sulphur spring for its own (as `GroundRules.waterKindsOf` reads the drawn shapes).
- *
- * @param {number} sea the most of the mat the edge sea may take (0 to 1)
- * @param {string|string[]} inland the inland water shapes it may roll (`biomeTerrain.WATER_SHAPES`)
- */
-export function groundWaterKinds(sea, inland) {
-    const shapes = (Array.isArray(inland) ? inland : [inland]).filter(s => typeof s === 'string' && s);
-    const out = [];
-    if (Number(sea) > 0) out.push(WATER_KIND.SEA);
-    if (shapes.some(s => s !== SULPHUR_SHAPE)) out.push(WATER_KIND.FRESH);
-    if (shapes.includes(SULPHUR_SHAPE)) out.push(WATER_KIND.SULPHUR);
-    return out;
-}
-
-/** The kinds as the CMS's chips show them, in their order. */
-export const WATER_KIND_CHOICES = Object.freeze([
-    Object.freeze({ id: WATER_KIND.SEA, label: 'Sea' }),
-    Object.freeze({ id: WATER_KIND.FRESH, label: 'Fresh water' }),
-    Object.freeze({ id: WATER_KIND.SULPHUR, label: 'Sulphur spring' })
-]);
-
-const KNOWN_WATER = Object.values(WATER_KIND);
-
-/** Whether `id` is a water kind the game has. */
-export function isWaterKind(id) {
-    return KNOWN_WATER.includes(id);
-}
 
 /**
  * The fixed water Tokens retired by the fishing spots. The Token registry never loads them, and a
@@ -79,12 +43,12 @@ const cache = new WeakMap();
 const text = (v) => (typeof v === 'string' && v.trim() ? v.trim() : null);
 const nonNegative = (v) => (Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : 0);
 
-/** A list of trimmed words, blanks and repeats dropped, kept when `keep` says so. */
-function wordList(raw, keep = () => true) {
+/** A list of trimmed words, blanks and repeats dropped. */
+function wordList(raw) {
     const out = [];
     for (const v of Array.isArray(raw) ? raw : []) {
         const word = text(v);
-        if (word && keep(word) && !out.includes(word)) out.push(word);
+        if (word && !out.includes(word)) out.push(word);
     }
     return out;
 }
@@ -92,7 +56,6 @@ function wordList(raw, keep = () => true) {
 function normalise(raw) {
     const everyMs = Math.round(nonNegative(raw.everyMinutes) * MINUTE_MS);
     return Object.freeze({
-        water: Object.freeze(wordList(raw.water, isWaterKind)),
         biomes: Object.freeze(wordList(raw.biomes)),
         everyMs: everyMs > 0 ? Math.max(MIN_EVERY_MS, everyMs) : 0,
         most: Math.floor(nonNegative(raw.most)),
@@ -105,7 +68,7 @@ function normalise(raw) {
  * A Token type's spot block in one shape, or null when it is not a spot kind. Kept per definition
  * (the runner and the cap ask it every tick); a content reload registers new objects.
  *
- * @returns {{water: string[], biomes: string[], everyMs: number, most: number, leaveChance: number, unworkedMs: number}|null}
+ * @returns {{biomes: string[], everyMs: number, most: number, leaveChance: number, unworkedMs: number}|null}
  */
 export function spotOf(def) {
     const raw = def && typeof def === 'object' ? def.spot : null;
@@ -137,7 +100,13 @@ export function spotRateOf(def) {
     return Math.min(SPOT_RATE_MAX, nonNegative(raw.percent));
 }
 
-/** Whether a spot kind arrives on a mat by itself: some water, a rate, and room for at least one. */
+/** Whether a spot kind arrives on a mat by itself, on whatever water it has: a rate, and room for at least one. */
 export function arrivesByItself(spot) {
-    return !!spot && spot.water.length > 0 && spot.everyMs > 0 && spot.most > 0;
+    return !!spot && spot.everyMs > 0 && spot.most > 0;
+}
+
+/** Whether a place's water, as a biome's terrain row writes it (`sea` share, inland `water` shapes), holds any water. */
+export function groundHasWater(sea, inland) {
+    const shapes = (Array.isArray(inland) ? inland : [inland]).filter(s => typeof s === 'string' && s);
+    return Number(sea) > 0 || shapes.length > 0;
 }

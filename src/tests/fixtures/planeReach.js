@@ -6,7 +6,7 @@ import { starterToolIds, neededToolOf, isToolKind } from '../../config/registrie
 import { catchPoolsOf, hasCatchPools, poolFits } from '../../config/registries/catchPools.js';
 import { rareTableOf } from '../../config/registries/rareTables.js';
 import { worldTables } from '../../config/registries/worldTablesRegistry.js';
-import { spotOf, arrivesByItself, groundWaterKinds } from '../../config/registries/fishingSpots.js';
+import { spotOf, arrivesByItself, groundHasWater } from '../../config/registries/fishingSpots.js';
 import { kitBiome } from '../../config/worldTablesShape.js';
 import { biomeRow } from '../../config/biomeTerrain.js';
 import { STARTER_CAMP_GROUND } from '../../systems/progression/ledger/engine.js';
@@ -76,40 +76,38 @@ export function worldTokens(maxRing) {
 
 /**
  * The fishing spot kinds that drift in by themselves on the water of a place the planes hold: the
- * Starter Camp's pond (meadow, fresh water, `StarterCampPond.test.js`) and the ground of every kit
- * a world cell may stand on, with the water its biome's terrain row may roll. Any cell may draw any
- * kit. A spot kind that only an event lands is not here.
+ * Starter Camp's pond (meadow, `StarterCampPond.test.js`) and the ground of every kit a world cell
+ * may stand on, when its biome's terrain row may roll any water (all water is water). Any cell may
+ * draw any kit. A spot kind that only an event lands is not here.
  */
 export function arrivingSpots() {
     const places = planePlaces();
-    const fits = (spot, place) => (!spot.biomes.length || spot.biomes.includes(place.biome))
-        && spot.water.some(w => place.waters.includes(w));
+    const fits = (spot, place) => (!spot.biomes.length || spot.biomes.includes(place.biome)) && place.wet;
     return Object.values(getAllTokenTypes())
         .filter(def => arrivesByItself(spotOf(def)) && places.some(place => fits(spotOf(def), place)))
         .map(def => def.id);
 }
 
 /**
- * The ground a Token of the planes may stand on, `{ biome, waters }`: the Starter Camp's and that of
- * every kit a world cell may draw, with the water its biome's terrain row may roll.
+ * The ground a Token of the planes may stand on, `{ biome, wet }`: the Starter Camp's and that of
+ * every kit a world cell may draw, `wet` when its biome's terrain row may roll any water.
  */
 export function planePlaces() {
     const tables = worldTables();
     return [STARTER_CAMP_GROUND, ...tables.kits.map((kit) => {
         const biome = kitBiome(tables, kit.id);
         const row = biomeRow(tables, biome);
-        return { biome, waters: groundWaterKinds(row.sea[1], row.water) };
+        return { biome, wet: groundHasWater(row.sea[1], row.water) };
     })];
 }
 
 /**
  * A water's catch pools that hold somewhere the planes' ground is (`catchPools.poolFits`): a pool
- * naming only biomes or water the planes never hold bites later, not here.
+ * naming only biomes the planes never hold bites later, not here.
  */
 export function poolsOnPlanes(def) {
     const places = planePlaces();
-    return catchPoolsOf(def).filter(pool => places.some(place => (place.waters.length ? place.waters : [null])
-        .some(water => poolFits(pool, { water, biomes: [place.biome] }))));
+    return catchPoolsOf(def).filter(pool => places.some(place => poolFits(pool, { biomes: [place.biome] })));
 }
 
 /**

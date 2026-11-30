@@ -7,6 +7,7 @@ import * as Placement from '../systems/board/Placement.js';
 import * as MatPlacement from '../systems/board/MatPlacement.js';
 import * as FishingSpots from '../systems/board/FishingSpots.js';
 import * as GroundRules from '../systems/board/GroundRules.js';
+import { cellIndex } from '../systems/atlas/TerrainMap.js';
 import { reachRadius } from '../systems/board/nearby.js';
 import * as StarterCamp from '../systems/atlas/StarterCamp.js';
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
@@ -155,7 +156,8 @@ describe('⭐ the Starter Camp a new game opens on', () => {
         expect(ofType(FISHING_SPOT)).toEqual([]);
         const landed = FishingSpots.landNow(FISHING_SPOT);
         expect(landed.success).toBe(true);
-        expect(GroundRules.waterKindAt(landed.instance.x, landed.instance.y)).toBeTruthy();
+        const ground = GroundRules.groundHere();
+        expect(GroundRules.waterCells()).toContain(cellIndex(ground, landed.instance.x, landed.instance.y, ground.cell));
     });
 
     it('⭐ room beside each clump for its first buildings, every clump\'s at once', () => {

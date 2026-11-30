@@ -11,7 +11,9 @@ import { resetMatTuning } from '../config/matTuning.js';
 import { spotRateOf, SPOT_RATE_MAX } from '../config/registries/fishingSpots.js';
 import { reachRadius, distanceSq } from '../systems/board/nearby.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
-import { standOnWater, LAKE_POINT, LAND_POINT } from './fixtures/fishingWater.js';
+import { standOnWater, LAKE_POINT, LAND_POINT, WATER_RECORD, WATER_MAT } from './fixtures/fishingWater.js';
+import { encodeTerrain, terrainGrid, TERRAIN, TERRAIN_CELL } from '../systems/atlas/TerrainMap.js';
+import { readWater, sampleWater } from '../systems/atlas/WaterShapes.js';
 
 /**
  * ⭐ A building raises the spot rate in its reach (plan point 19). Any Token type may carry a
@@ -19,7 +21,8 @@ import { standOnWater, LAKE_POINT, LAND_POINT } from './fixtures/fishingWater.js
  * often (100: twice as often there). The kind's one clock runs faster by the share of its water the
  * raisers cover, and its landings favour that water by the same weights, so the water beyond every
  * reach sees spots exactly as often as before. Raisers add up; one marked for demolition raises
- * nothing; with none on the mat, arrivals draw and land exactly as they did.
+ * nothing; with none on the mat, arrivals draw and land exactly as they did. A kind's water is all
+ * the mat's water (all water is water): the sea and the lake alike.
  */
 
 const WORK = { skill: 'fishing', skillRequired: 1, cycleTimeMs: 1000, xp: 1, inputs: [], outputs: [] };
@@ -33,10 +36,8 @@ const building = (id, spotRate) => ({
 });
 
 registerTokenTypes({
-    // Fresh water only (the lake), one a minute, room for many, never leaving.
-    sr_lake_spot: spotKind('sr_lake_spot', { water: ['fresh'], everyMinutes: 1, most: 500 }),
-    // The sea only.
-    sr_sea_spot: spotKind('sr_sea_spot', { water: ['sea'], everyMinutes: 1, most: 500 }),
+    // Any water, one a minute, room for many, never leaving.
+    sr_spot: spotKind('sr_spot', { everyMinutes: 1, most: 500 }),
     sr_chum: building('sr_chum', { percent: 100 }),
     sr_small_chum: building('sr_small_chum', { percent: 50 }),
     sr_shed: building('sr_shed')
@@ -55,6 +56,14 @@ function seeded(seed = 1) {
     };
 }
 const clockOf = (typeId) => GameState.state.board.spotClocks?.[typeId] ?? null;
+
+/** The fixture's ground with its lake and no sea: all its water in one raiser's reach. */
+function lakeOnly() {
+    const record = { ...structuredClone(WATER_RECORD), shapes: structuredClone(WATER_RECORD.shapes.filter(sh => sh.k === 'lake')) };
+    const grid = terrainGrid(WATER_MAT);
+    const { water } = sampleWater(readWater(record), grid, TERRAIN_CELL);
+    standOnWater({ map: encodeTerrain(grid, Array.from(water, w => (w ? TERRAIN.WATER : TERRAIN.GRASS)), record) });
+}
 const spotsOf = (typeId) => BoardState.tokens().filter(t => t.typeId === typeId);
 
 beforeEach(() => {
@@ -79,39 +88,39 @@ describe('the spot-rate block, as content', () => {
 
 describe('⭐ a raiser makes its water\'s spots arrive more often', () => {
     it('covering all of a kind\'s water at +100%, the kind\'s clock runs twice as fast', () => {
+        lakeOnly();
         placeAt('sr_chum', LAKE_POINT.x, LAKE_POINT.y);
-        expect(FishingSpots.raisedRateOf('sr_lake_spot')).toBe(2);
+        expect(FishingSpots.raisedRateOf('sr_spot')).toBe(2);
         FishingSpots.tick(1000, () => 0.5);
-        expect(clockOf('sr_lake_spot').ms).toBe(2000);
+        expect(clockOf('sr_spot').ms).toBe(2000);
     });
 
-    it('covering part of it, by the share it covers; the sea\'s kind, out of its reach, runs as before', () => {
-        // On the lake's rim: some of the lake in reach, none of the sea.
-        placeAt('sr_chum', LAKE_POINT.x + 240, LAKE_POINT.y);
-        const rate = FishingSpots.raisedRateOf('sr_lake_spot');
+    it('covering part of it, by the share it covers: the lake, not the sea', () => {
+        placeAt('sr_chum', LAKE_POINT.x, LAKE_POINT.y);
+        const rate = FishingSpots.raisedRateOf('sr_spot');
         expect(rate).toBeGreaterThan(1.05);
         expect(rate).toBeLessThan(2);
-        expect(FishingSpots.raisedRateOf('sr_sea_spot')).toBe(1);
         FishingSpots.tick(1000, () => 0.5);
-        expect(clockOf('sr_lake_spot').ms).toBeCloseTo(1000 * rate, 6);
-        expect(clockOf('sr_sea_spot').ms).toBe(1000);
+        expect(clockOf('sr_spot').ms).toBeCloseTo(1000 * rate, 6);
     });
 
     it('raisers add up; one marked for demolition, and a Token with no block, raise nothing', () => {
+        lakeOnly();
         placeAt('sr_chum', LAKE_POINT.x, LAKE_POINT.y);
         placeAt('sr_small_chum', LAKE_POINT.x, LAKE_POINT.y + 10);
         placeAt('sr_shed', LAKE_POINT.x, LAKE_POINT.y - 10);
-        expect(FishingSpots.raisedRateOf('sr_lake_spot')).toBeCloseTo(2.5, 9);
+        expect(FishingSpots.raisedRateOf('sr_spot')).toBeCloseTo(2.5, 9);
         const small = spotsOf('sr_small_chum')[0];
         small.demolish = true;
-        expect(FishingSpots.raisedRateOf('sr_lake_spot')).toBe(2);
+        expect(FishingSpots.raisedRateOf('sr_spot')).toBe(2);
     });
 
     it('a raiser moved follows its new place', () => {
+        lakeOnly();
         const chum = placeAt('sr_chum', LAKE_POINT.x, LAKE_POINT.y);
-        expect(FishingSpots.raisedRateOf('sr_lake_spot')).toBe(2);
+        expect(FishingSpots.raisedRateOf('sr_spot')).toBe(2);
         expect(Placement.moveTokenTo(chum.id, LAND_POINT)?.success).not.toBe(false);
-        expect(FishingSpots.raisedRateOf('sr_lake_spot')).toBe(1);
+        expect(FishingSpots.raisedRateOf('sr_spot')).toBe(1);
     });
 });
 
@@ -126,7 +135,7 @@ describe('⭐ and land in its reach more often', () => {
             if (withRaiser) placeAt('sr_chum', CHUM.x, CHUM.y);
             const landed = [];
             const off = EventBus.subscribe(BOARD_EVENTS.SPOT_LANDED, (p) => {
-                if (p.typeId === 'sr_sea_spot') landed.push(p);
+                if (p.typeId === 'sr_spot') landed.push(p);
                 BoardState.removeToken(p.instanceId);
             });
             const random = seeded(7);
@@ -137,7 +146,6 @@ describe('⭐ and land in its reach more often', () => {
         };
         const before = share(false);
         const after = share(true);
-        console.error('SHARE', JSON.stringify(before), JSON.stringify(after), FishingSpots.raisedRateOf('sr_sea_spot'));
         expect(after.n).toBeGreaterThan(before.n);
         // The water beyond its reach sees about as many as before; its reach about twice as many.
         expect(after.near).toBeGreaterThan(before.near * 1.5);
@@ -154,14 +162,14 @@ describe('⭐ with no raiser, nothing changes', () => {
             const random = seeded(3);
             for (let t = 0; t < 30 * MINUTE; t += 1000) FishingSpots.tick(1000, random);
             return {
-                spots: spotsOf('sr_lake_spot').concat(spotsOf('sr_sea_spot')).map(t => [t.typeId, t.x, t.y]),
+                spots: spotsOf('sr_spot').map(t => [t.typeId, t.x, t.y]),
                 clocks: structuredClone(GameState.state.board.spotClocks)
             };
         };
         const bare = runOnce(() => {});
         // A Token with no block, and a raiser whose reach touches no water at all.
         const other = runOnce(() => { placeAt('sr_shed', LAND_POINT.x, LAND_POINT.y); placeAt('sr_chum', 1500, 520); });
-        expect(FishingSpots.raisedRateOf('sr_lake_spot')).toBe(1);
+        expect(FishingSpots.raisedRateOf('sr_spot')).toBe(1);
         expect(other).toEqual(bare);
         expect(bare.spots.length).toBeGreaterThan(10);
         for (const c of Object.values(bare.clocks)) expect(Number.isInteger(c.ms)).toBe(true);

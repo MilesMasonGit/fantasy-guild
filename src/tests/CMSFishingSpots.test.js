@@ -17,9 +17,10 @@ import TokenEditor from '../../cms/src/components/editors/TokenEditor.jsx';
 
 /**
  * Brief 850 F1 in the CMS: the Token editor's Fishing spot block (`spot`) makes a Token a spot kind
- * (the water it lands on, the biomes, how often, how many at once, the chance to move on, the time
- * unworked), each catch pool can name the water and biomes it holds for, and the audit (the game's
- * own `spotRule.js`) names a retired fixed water still in the data and a spot kind that cannot work.
+ * (the biomes, how often, how many at once, the chance to move on, the time unworked), each catch
+ * pool can name the biomes it holds for, and the audit (the game's own `spotRule.js`) names a retired
+ * fixed water still in the data and a spot kind that cannot work. All water is water: no chip names a
+ * water kind, Recalculate drops a `water` list still written, and the audit warns of one.
  *
  * ⚠️ No real workspace: the store's persistence is a no-op here (TESTING, "The CMS").
  */
@@ -74,7 +75,7 @@ describe('⭐ the Fishing spot block', () => {
         expect(store().tokens[SPOT_ID].spot).toBeUndefined();
         fireEvent.click(q(container, '[data-spot-on]'));
         const token = store().tokens[SPOT_ID];
-        expect(token.spot).toEqual({ water: ['sea', 'fresh'], everyMinutes: 10, most: 3, leaveChance: 5, unworkedMinutes: 30 });
+        expect(token.spot).toEqual({ everyMinutes: 10, most: 3, leaveChance: 5, unworkedMinutes: 30 });
         expect(token.standsOn).toEqual(['water']);
         expect(q(container, '[data-spot-summary]').textContent).toContain('up to 3 on a mat at once');
 
@@ -83,27 +84,48 @@ describe('⭐ the Fishing spot block', () => {
         expect(JSON.parse(JSON.stringify(syncPayload()['tokens.json'][SPOT_ID]))).not.toHaveProperty('spot');
     });
 
-    it('its chips and numbers write the block the game reads', () => {
-        store().updateToken(SPOT_ID, { spot: { water: ['sea'], everyMinutes: 10, most: 1 }, standsOn: ['water'] });
+    it('its chips and numbers write the block the game reads; no chip names a water', () => {
+        store().updateToken(SPOT_ID, { spot: { everyMinutes: 10, most: 1 }, standsOn: ['water'] });
         const container = openEditor(SPOT_ID);
-        fireEvent.click(q(container, '[data-spot-water="fresh"]'));
-        fireEvent.click(q(container, '[data-spot-water="sea"]'));
+        expect(container.querySelectorAll('[data-spot-water]')).toHaveLength(0);
+        expect(q(container, '[data-spot-retired-water]')).toBeNull();
         fireEvent.click(q(container, '[data-spot-biome="coast"]'));
         fireEvent.change(q(container, '[data-spot-every]'), { target: { value: '2.5' } });
         fireEvent.change(q(container, '[data-spot-most]'), { target: { value: '4' } });
         fireEvent.change(q(container, '[data-spot-leave]'), { target: { value: '8' } });
         fireEvent.change(q(container, '[data-spot-unworked]'), { target: { value: '20' } });
         const spot = store().tokens[SPOT_ID].spot;
-        expect(spot).toEqual({ water: ['fresh'], biomes: ['coast'], everyMinutes: 2.5, most: 4, leaveChance: 8, unworkedMinutes: 20 });
-        expect(spotOf(store().tokens[SPOT_ID])).toEqual({ water: ['fresh'], biomes: ['coast'], everyMs: 150000, most: 4, leaveChance: 8, unworkedMs: 1200000 });
+        expect(spot).toEqual({ biomes: ['coast'], everyMinutes: 2.5, most: 4, leaveChance: 8, unworkedMinutes: 20 });
+        expect(spotOf(store().tokens[SPOT_ID])).toEqual({ biomes: ['coast'], everyMs: 150000, most: 4, leaveChance: 8, unworkedMs: 1200000 });
     });
 
     it('survives Recalculate and Sync as authored', () => {
-        const spot = { water: ['sea'], biomes: ['coast'], everyMinutes: 60, most: 1, leaveChance: 3, unworkedMinutes: 45 };
+        const spot = { biomes: ['coast'], everyMinutes: 60, most: 1, leaveChance: 3, unworkedMinutes: 45 };
         store().updateToken(SPOT_ID, { spot, standsOn: ['water'], catchPools: [{ tool: 'fishing_rod', bait: 'item_bait', catches: [{ itemId: 'item_raw_shrimp', weight: 1 }] }] });
         const synced = syncPayload()['tokens.json'][SPOT_ID];
         expect(synced.spot).toEqual(spot);
         expect(synced.standsOn).toEqual(['water']);
+    });
+
+    it('⭐ a spot or pool still naming water kinds says so, and Recalculate drops them, keeping everything else', () => {
+        const pools = [
+            { tool: 'fishing_rod', bait: 'item_bait', water: ['sea'], biomes: ['coast'], catches: [{ itemId: 'item_raw_shrimp', weight: 1 }] },
+            { tool: 'fishing_trap', bait: null, water: ['fresh'], catches: [{ itemId: 'item_raw_shrimp', weight: 1 }] }
+        ];
+        store().updateToken(SPOT_ID, { spot: { water: ['sea', 'fresh'], everyMinutes: 60, most: 1 }, standsOn: ['water'], catchPools: pools });
+        const container = openEditor(SPOT_ID);
+        expect(q(container, '[data-spot-retired-water]').textContent).toMatch(/no longer narrow anything/);
+        const synced = syncPayload()['tokens.json'][SPOT_ID];
+        expect(synced.spot).toEqual({ everyMinutes: 60, most: 1 });
+        expect(synced.catchPools).toEqual([
+            { tool: 'fishing_rod', bait: 'item_bait', biomes: ['coast'], catches: [{ itemId: 'item_raw_shrimp', weight: 1 }] },
+            { tool: 'fishing_trap', bait: null, catches: [{ itemId: 'item_raw_shrimp', weight: 1 }] }
+        ]);
+        // The shipped spot kinds lose theirs the same way at the next Sync.
+        for (const def of Object.values(syncPayload()['tokens.json'])) {
+            if (def?.spot) expect(def.spot.water, def.id).toBeUndefined();
+            for (const pool of Array.isArray(def?.catchPools) ? def.catchPools : []) expect(pool.water, def.id).toBeUndefined();
+        }
     });
 });
 
@@ -129,16 +151,15 @@ describe('⭐ the Draws fishing spots block (any Token: the spot building)', () 
     });
 });
 
-describe('⭐ a catch pool names where it holds', () => {
-    it('water and biome chips write `water` and `biomes`; none ticked drops each key', () => {
+describe('⭐ a catch pool names where it holds: the biomes, never a water', () => {
+    it('biome chips write `biomes`; none ticked drops the key; no chip names a water', () => {
         store().updateToken(SPOT_ID, { catchPools: [{ tool: 'fishing_rod', bait: 'item_bait', catches: [{ itemId: 'item_raw_shrimp', weight: 1 }] }] });
         const container = openEditor(SPOT_ID);
-        fireEvent.click(q(container, '[data-pool-water="sea"]'));
+        expect(container.querySelectorAll('[data-pool-water]')).toHaveLength(0);
         fireEvent.click(q(container, '[data-pool-biome="coast"]'));
         fireEvent.click(q(container, '[data-pool-biome="bog"]'));
         // Kept in the biome table's order, as ticked or not.
-        expect(store().tokens[SPOT_ID].catchPools[0]).toMatchObject({ water: ['sea'], biomes: ['coast', 'bog'] });
-        fireEvent.click(q(container, '[data-pool-water="sea"]'));
+        expect(store().tokens[SPOT_ID].catchPools[0]).toMatchObject({ biomes: ['coast', 'bog'] });
         fireEvent.click(q(container, '[data-pool-biome="coast"]'));
         fireEvent.click(q(container, '[data-pool-biome="bog"]'));
         const pool = store().tokens[SPOT_ID].catchPools[0];
@@ -164,16 +185,28 @@ describe('⭐ the audit', () => {
         expect(issues.some(i => i.entityId === 'token_coast' && /retired/.test(i.details))).toBe(true);
     });
 
-    it('names a spot kind that can never land or catches nothing, and a water or biome the game lacks', () => {
+    it('names a spot kind that can never land or catches nothing, and a biome the game lacks', () => {
         const messages = (def) => spotFindings({ tokens: { t: { id: 't', name: 'T', ...def } } }).map(f => f.message);
-        expect(messages({ spot: { water: ['sea'], everyMinutes: 5, most: 2 }, standsOn: ['water'], catchPools: [{ tool: 'fishing_rod', catches: [] }] })).toEqual([]);
-        expect(messages({ spot: { water: ['sea'], everyMinutes: 5, most: 2 }, catchPools: [{}] }).join(' ')).toMatch(/does not stand on Water/);
-        expect(messages({ spot: { water: ['sea'], everyMinutes: 5, most: 2 }, standsOn: ['water'] }).join(' ')).toMatch(/no catch pools/);
-        expect(messages({ spot: { water: ['lava'], everyMinutes: 5, most: 2 }, standsOn: ['water'], catchPools: [{}] }).join(' ')).toMatch(/"lava".*no water to land on/);
-        expect(messages({ spot: { water: ['sea'], everyMinutes: 5 }, standsOn: ['water'], catchPools: [{}] }).join(' ')).toMatch(/most of 0/);
-        expect(messages({ spot: { water: ['sea'], biomes: ['tundra'] }, standsOn: ['water'], catchPools: [{}] }).join(' ')).toMatch(/biome "tundra"/);
-        // An event-only kind (no rate) needs no water of its own.
+        expect(messages({ spot: { everyMinutes: 5, most: 2 }, standsOn: ['water'], catchPools: [{ tool: 'fishing_rod', catches: [] }] })).toEqual([]);
+        expect(messages({ spot: { everyMinutes: 5, most: 2 }, catchPools: [{}] }).join(' ')).toMatch(/does not stand on Water/);
+        expect(messages({ spot: { everyMinutes: 5, most: 2 }, standsOn: ['water'] }).join(' ')).toMatch(/no catch pools/);
+        expect(messages({ spot: { everyMinutes: 5 }, standsOn: ['water'], catchPools: [{}] }).join(' ')).toMatch(/most of 0/);
+        expect(messages({ spot: { biomes: ['tundra'] }, standsOn: ['water'], catchPools: [{}] }).join(' ')).toMatch(/biome "tundra"/);
         expect(messages({ spot: { leaveChance: 2 }, standsOn: ['water'], catchPools: [{}] })).toEqual([]);
-        expect(messages({ catchPools: [{ tool: 'fishing_rod', water: ['ocean'], biomes: ['moon'], catches: [] }] }).join(' ')).toMatch(/"ocean".*biome "moon"/);
+        expect(messages({ catchPools: [{ tool: 'fishing_rod', biomes: ['moon'], catches: [] }] }).join(' ')).toMatch(/biome "moon"/);
+    });
+
+    it('⭐ water kinds still written are a warning only: read and ignored, so the content works as it stands', () => {
+        const found = spotFindings({ tokens: { t: { id: 't', name: 'T', standsOn: ['water'], spot: { water: ['sea', 'lava'], everyMinutes: 5, most: 2 }, catchPools: [{ tool: 'fishing_rod', water: ['ocean'], catches: [] }] } } });
+        expect(found.map(f => [f.severity, f.message])).toEqual([
+            ['warning', 'its spot names water kinds, which no longer narrow anything (all water is water): remove them'],
+            ['warning', 'its catch pool 1 names water kinds, which no longer narrow anything (all water is water): remove them']
+        ]);
+        // The shipped data still carries theirs until the content pack (the store, loaded as a Sync leaves it, does not): warnings, nothing else.
+        const shipped = spotFindings({ tokens: JSON.parse(read('tokens.json')) });
+        expect(shipped.length).toBeGreaterThan(0);
+        expect(shipped.every(f => f.severity === 'warning')).toBe(true);
+        const issues = auditConnectivity({ items: store().items, tokens: { t: { id: 't', name: 'T', standsOn: ['water'], spot: { water: ['sea'] }, catchPools: [{}] } }, recipes: [] });
+        expect(issues.filter(i => /water kinds/.test(i.details)).map(i => i.severity)).toEqual(['Warning']);
     });
 });

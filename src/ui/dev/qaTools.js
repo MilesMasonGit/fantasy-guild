@@ -232,7 +232,7 @@ export function toggleQaRegenStar() {
 /**
  * Put a Token or enemy of any type on the mat at the first free spot from the middle out
  * (`Placement.placeArrivalNear`), fresh and placed. It ignores the Token cap. A fishing spot lands
- * as one arriving by itself would, on a free point of its own water (`FishingSpots.landNow`).
+ * as one arriving by itself would, on a free point of the water (`FishingSpots.landNow`).
  * @returns {{success: boolean, reason?: string, instance?: object}}
  */
 export function devPlaceToken(typeId) {

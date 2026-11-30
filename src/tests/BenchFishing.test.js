@@ -18,12 +18,18 @@ import * as fixtures from '../../bench/fixtures.mjs';
 import fishingScenario from '../../bench/scenarios/fs-fishing.mjs';
 import { getTokenType, getAllTokenTypes } from '../config/registries/tokenRegistry.js';
 import { spotOf, isSpotKind, arrivesByItself } from '../config/registries/fishingSpots.js';
+import { catchPoolsOf } from '../config/registries/catchPools.js';
+import { cellIndex } from '../systems/atlas/TerrainMap.js';
+
+/** Whether a point is on the mat's water: the sea or the lake alike. */
+const onWater = (p) => GroundRules.waterCells().includes(cellIndex(GroundRules.groundHere(), p.x, p.y, GroundRules.groundHere().cell));
 
 /**
  * The bench's fishing scenario (FS) does what it says: on its sea and lake, spots arrive by
  * themselves, the Fishing Huts' heroes fish them, and spots move on and arrive again, so the
  * measured window holds every part of the life cycle. Checked here so a board that quietly stopped
- * fishing is caught before a bench window is spent on it.
+ * fishing is caught before a bench window is spent on it. All water is water: its pools and spot kinds
+ * are split by area (its Region is a coast), so every spot there catches the coast's pool.
  */
 
 class SilentAudio {
@@ -58,10 +64,10 @@ describe('FS, the fishing scenario', () => {
         expect([matW(), matH()]).toEqual([1920, 1040]);
         const huts = BoardState.tokens().filter(t => t.typeId === 'bench_fishing_hut');
         expect(huts).toHaveLength(2);
-        for (const hut of huts) expect(GroundRules.waterKindAt(hut.x, hut.y)).toBeNull();
+        for (const hut of huts) expect(onWater(hut)).toBe(false);
         // The spot building stands on the shore and raises the sea's rate, not by all of it.
         const chum = BoardState.tokens().find(t => t.typeId === 'bench_chum_station');
-        expect(GroundRules.waterKindAt(chum.x, chum.y)).toBeNull();
+        expect(onWater(chum)).toBe(false);
         expect(FishingSpots.raisedRateOf('bench_spot')).toBeGreaterThan(1);
         expect(FishingSpots.raisedRateOf('bench_spot')).toBeLessThan(2);
         expect(GameState.state.heroes).toHaveLength(4);
@@ -76,11 +82,15 @@ describe('FS, the fishing scenario', () => {
         fishingScenario.build({ fixtures, setMatTuning });
         TileModifiers.rebuildAll();
         const { warmup, measure } = fishingScenario.ticks();
-        const seen = { landed: 0, left: 0, caught: 0 };
+        const seen = { landed: 0, left: 0, caught: 0, fish: new Set() };
         const offs = [
             EventBus.subscribe(BOARD_EVENTS.SPOT_LANDED, () => { seen.landed++; }),
             EventBus.subscribe(BOARD_EVENTS.SPOT_LEFT, () => { seen.left++; }),
-            EventBus.subscribe(BOARD_EVENTS.CYCLE_COMPLETE, (p) => { if (p?.produced?.length) seen.caught++; })
+            EventBus.subscribe(BOARD_EVENTS.CYCLE_COMPLETE, (p) => {
+                if (!p?.produced?.length) return;
+                seen.caught++;
+                for (const id of p.produced) seen.fish.add(id);
+            })
         ];
         try {
             for (let i = 0; i < warmup + measure; i++) GameLoop.runHandlers(100);
@@ -94,7 +104,10 @@ describe('FS, the fishing scenario', () => {
         expect(InventoryManager.getItemCount('bench_lure')).toBeLessThan(1000);
         expect(InventoryManager.getItemCount('bench_lure')).toBeGreaterThan(800);
         const spots = BoardState.tokens().filter(t => t.typeId === 'bench_spot' || t.typeId === 'bench_rare_spot');
-        expect(spots.every(s => GroundRules.waterKindAt(s.x, s.y) !== null)).toBe(true);
+        expect(spots.every(onWater)).toBe(true);
+        // The coast's pool by the sea and by the lake (Cod, now and then an Oyster), never the meadow's Trout.
+        expect(seen.fish.has('bench_cod')).toBe(true);
+        expect(seen.fish.has('bench_trout')).toBe(false);
         // Only the fixture kinds keep clocks and land: shipped spot kinds never move FS's work.
         expect(Object.keys(GameState.state.board.spotClocks || {}).sort()).toEqual(['bench_rare_spot', 'bench_spot']);
         expect(BoardState.tokens().filter(t => isSpotKind(getTokenType(t.typeId))).every(t => t.typeId.startsWith('bench_'))).toBe(true);
@@ -110,5 +123,20 @@ describe('FS, the fishing scenario', () => {
             .map(([id]) => id)
             .sort();
         expect(arriving).toEqual(['bench_rare_spot', 'bench_spot']);
+    });
+
+    it('its pools and spot kinds are split by area, never by water: three pools and two kinds, as it always had', () => {
+        resetMatTuning();
+        GameState.initNew();
+        InventoryManager.init();
+        fishingScenario.build({ fixtures, setMatTuning });
+        const spot = getTokenType('bench_spot');
+        const bed = getTokenType('bench_rare_spot');
+        expect(catchPoolsOf(spot).map(p => p.biomes || null)).toEqual([['meadow'], ['coast'], null]);
+        expect(spotOf(bed).biomes).toEqual(['coast']);
+        for (const def of [spot, bed]) {
+            expect(def.spot.water).toBeUndefined();
+            for (const pool of def.catchPools) expect(pool.water).toBeUndefined();
+        }
     });
 });

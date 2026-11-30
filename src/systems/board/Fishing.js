@@ -43,7 +43,7 @@ import { isSummoned } from '../hero/summoned.js';
  * cycle and 1 Bait (`fishRules.js`).
  *
  * Only the pools that hold where the water stands are fished ({@link placeOf}): a fishing spot's
- * catch comes from the water under it and the Region's biome (`catchPools.poolsAt`).
+ * catch comes from the Region's biome, on any water (`catchPools.poolsAt`).
  *
  * ⚠️ Every draw is from `Math.random` in a fixed place of the finished cycle
  * (`BoardRunner.completeCycle`): the pick (none for one fish), then Better Catch when a rule offers
@@ -64,12 +64,12 @@ function heroRecord(heroId) {
 }
 
 /**
- * Where water Token `instance` stands, as its catch pools read it (`GroundRules.placeAt`): the
- * water kind under it and the Region's biomes. Null with no instance: only pools for everywhere hold.
+ * Where water Token `instance` stands, as its catch pools read it (`GroundRules.placeHere`): the
+ * Region's biomes. Null with no instance on the mat: only pools for everywhere hold.
  */
 export function placeOf(instance) {
     if (!instance || !Number.isFinite(instance.x) || !Number.isFinite(instance.y)) return null;
-    return GroundRules.placeAt(instance.x, instance.y);
+    return GroundRules.placeHere();
 }
 
 /** The catch pools that hold at water Token `instance` (see {@link placeOf}), in authored order. */
