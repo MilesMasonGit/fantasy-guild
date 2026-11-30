@@ -226,14 +226,15 @@ export function hallSpot(mat) {
 }
 
 /**
- * How far out from the centre a Token of art radius `art` stands, 0 at the centre and 1 touching
- * the mat's edge, by whichever axis is further out.
+ * How far out from `from` (the mat's centre unless given) towards the mat's edge a Token of art
+ * radius `art` stands: 0 at `from`, 1 touching the edge on that side, by whichever axis is further
+ * out. A ground by shares measures it from its Hall, wherever the Hall roamed.
  */
-export function campBand(point, art, mat) {
-    const cx = mat.w / 2;
-    const cy = mat.h / 2;
-    const ex = Math.abs(point.x - cx) / Math.max(1, cx - art);
-    const ey = Math.abs(point.y - cy) / Math.max(1, cy - art);
+export function campBand(point, art, mat, from = null) {
+    const cx = from ? from.x : mat.w / 2;
+    const cy = from ? from.y : mat.h / 2;
+    const ex = point.x >= cx ? (point.x - cx) / Math.max(1, mat.w - cx - art) : (cx - point.x) / Math.max(1, cx - art);
+    const ey = point.y >= cy ? (point.y - cy) / Math.max(1, mat.h - cy - art) : (cy - point.y) / Math.max(1, cy - art);
     return Math.max(ex, ey);
 }
 
@@ -445,6 +446,8 @@ export function layout(summary, {
     const { cells, dryReach, keepDry, sampled, water, stoneRecord, stone } = first;
     let { record } = first;
     const hall = first.hall || hallSpot(mat);
+    // "Further out" is from the Hall: the mat's centre on every ground but one by shares, whose Hall roams.
+    const bandFrom = byShares ? hall : null;
     const drawnAt = sampled ? (x, y) => fieldAt(sampled.sample, x, y) : null;
     const waterCells = water.reduce((n, v) => n + v, 0);
     const shore = waterCells > 0 ? shoreDistance(cells, water) : null;
@@ -564,7 +567,7 @@ export function layout(summary, {
         const body = bodyOf(item.typeId);
         if (x < body.art || y < body.art || x > w - body.art || y > h - body.art) return false;
         if (!outsideRing(x, y, body.art)) return false;
-        if (item.role === ROLE_CAMP && campBand({ x, y }, body.art, mat) < CAMP_BAND) return false;
+        if (item.role === ROLE_CAMP && campBand({ x, y }, body.art, mat, bandFrom) < CAMP_BAND) return false;
         const i = cellAt(x, y);
         // The drawn water as well as the cells: a boat on it, anything dry a little way off it.
         if (drawnAt) {
@@ -831,7 +834,7 @@ export function layout(summary, {
     for (const item of items.filter(it => it.role === ROLE_CAMP)) {
         const body = bodyOf(item.typeId);
         const nook = (p) => {
-            const band = campBand(p, body.art, mat);
+            const band = campBand(p, body.art, mat, bandFrom);
             return band >= NOOK_BAND[0] && band <= NOOK_BAND[1] && legal(item, p.x, p.y);
         };
         const spot = roomiest(body.art, CAMP_DRAWS, nook, campPlans.filter(c => c.held).map(c => c.held), null);
@@ -850,7 +853,7 @@ export function layout(summary, {
         const tests = [];
         // Ore and stone on the Region's Stone before all else: the outcrops are where mines go.
         if (s.leans === TERRAIN.STONE) tests.push({ stone: true, ok: p => stone[cellAt(p.x, p.y)] === 1 });
-        if (s.rare) tests.push({ rare: true, ok: p => campBand(p, art, mat) >= RARE_BAND });
+        if (s.rare) tests.push({ rare: true, ok: p => campBand(p, art, mat, bandFrom) >= RARE_BAND });
         if (s.byWater) tests.push({ water: true, ok: p => { const d = nearWater[cellAt(p.x, p.y)]; return d >= 1 && d <= NEAR_WATER; } });
         if (s.leans && s.leans !== TERRAIN.STONE) tests.push({ ok: p => groundAt(p.x, p.y).terrain === s.leans });
         for (let keep = tests.length; keep >= 0; keep--) {
@@ -878,7 +881,7 @@ export function layout(summary, {
     const keepTest = (s, centre) => {
         const tests = [];
         if (centre.stone) tests.push((x, y) => stone[cellAt(x, y)] === 1);
-        if (centre.rare) tests.push((x, y) => campBand({ x, y }, s.body.art, mat) >= RARE_KEEP);
+        if (centre.rare) tests.push((x, y) => campBand({ x, y }, s.body.art, mat, bandFrom) >= RARE_KEEP);
         if (centre.water) tests.push((x, y) => nearWater[cellAt(x, y)] <= NEAR_WATER);
         if (s.onShore) tests.push((x, y) => seaShore[cellAt(x, y)] <= SHORE_CELLS + 1);
         return (x, y) => tests.every(t => t(x, y));
@@ -939,7 +942,7 @@ export function layout(summary, {
         const { art } = bodyOf(item.typeId);
         let anchor = plan.held;
         if (anchor) release(anchor);
-        else anchor = roomiest(art, CAMP_DRAWS, p => campBand(p, art, mat) >= CAMP_BAND && groundFits(item, p), placed);
+        else anchor = roomiest(art, CAMP_DRAWS, p => campBand(p, art, mat, bandFrom) >= CAMP_BAND && groundFits(item, p), placed);
         place(item, spotNear(item, anchor, []));
     }
 

@@ -465,7 +465,8 @@ describe('⭐ a place made by shares stores its cells, its fine map, its rivers,
         expect((performance.now() - t) / 50).toBeLessThan(15);
     });
 
-    it('the Hall stands at the middle unless the water is there, then on the dry cell with dry neighbours nearest it; nothing stands in its ring', () => {
+    // Rewritten for T3: the Hall roams (HallNodesCamps.test.js holds its rule); here only what a settled place stores.
+    it('the Hall stands on a dry cell with dry neighbours, roaming off the middle; nothing stands in its ring', () => {
         let moved = 0;
         for (const cell of strictCells().slice(0, 14)) {
             const summary = summaryOf(cell);
@@ -476,13 +477,7 @@ describe('⭐ a place made by shares stores its cells, its fine map, its rivers,
             const at = (x, y) => map.legend[map.cells[Math.floor(y / 32) * 60 + Math.floor(x / 32)]];
             for (let dy = -32; dy <= 32; dy += 32) for (let dx = -32; dx <= 32; dx += 32) expect(at(hall.x + dx, hall.y + dy)).not.toBe(TERRAIN.WATER);
             const mid = hallSpot(MAT);
-            if (hall.x !== mid.x || hall.y !== mid.y) {
-                moved++;
-                // The middle itself, or a cell round it, is water.
-                let wet = false;
-                for (let dy = -32; dy <= 32; dy += 32) for (let dx = -32; dx <= 32; dx += 32) if (at(mid.x + dx, mid.y + dy) === TERRAIN.WATER) wet = true;
-                expect(wet, cell.id).toBe(true);
-            }
+            if (Math.abs(hall.x - mid.x) > 64 || Math.abs(hall.y - mid.y) > 64) moved++;
             for (const n of laid.nodes) {
                 const d = Math.sqrt((n.x - hall.x) * (n.x - hall.x) + (n.y - hall.y) * (n.y - hall.y));
                 expect(d, `${cell.id} ${n.typeId}`).toBeGreaterThanOrEqual(HALL_CLEARING);

@@ -35,6 +35,16 @@ export function sheetFor(look, seed) {
 }
 
 /**
+ * The ring the drawn-only sulphur lakes keep out of, in plan pixels: the Hall's clearing at the
+ * middle, or none for a ground that keeps its own Hall spot (one by shares), which clears nothing.
+ */
+export function hallClearOf(ground) {
+    if (ground.hall) return null;
+    const hall = hallSpot(ground.mat);
+    return { x: hall.x / PLAN_PIXEL_U, y: hall.y / PLAN_PIXEL_U, r: HALL_CLEARING / PLAN_PIXEL_U };
+}
+
+/**
  * A Region's ground plan.
  *
  * @param {object} ground The Region's ground, from `regionGround`.
@@ -65,12 +75,8 @@ export function buildGroundPlan(ground) {
     const pixels = resolveArtPixels(ground, true, blendBorders);
     const { width, height, palette, at } = pixels;
     const looks = palette.map(t => (getLook(ground.looks[t]) ? ground.looks[t] : DEFAULT_LOOK[t] || LOOKS.meadow.id));
-    // The generated sea measures furthest from the shore: first, so the bands reuse its walk. The
-    // drawn-only sulphur lakes keep out of the ring round wherever the ground keeps the Hall.
-    const hall = ground.hall || hallSpot(ground.mat);
-    const grass = buildGrassPlan(pixels, ground.seed, looks, {
-        clear: { x: hall.x / PLAN_PIXEL_U, y: hall.y / PLAN_PIXEL_U, r: HALL_CLEARING / PLAN_PIXEL_U }
-    });
+    // The generated sea measures furthest from the shore: first, so the bands reuse its walk.
+    const grass = buildGrassPlan(pixels, ground.seed, looks, { clear: hallClearOf(ground) });
     const { bands } = buildBandMasks(pixels, ground);
     const generated = grass ? Uint8Array.from(grass.slotOf.slice(0, palette.length), s => (s >= 0 ? 1 : 0)) : null;
     const wear = buildWearMask(pixels, ground, generated);

@@ -42,6 +42,8 @@ export const RIDGE_MIN_SHARE = 0.14;
  * - `thin`: nothing narrower than this many cells survives outside the rivers; `speck`: specks under this many
  *   cells take the ground round them.
  * - `fixups`: refits of a mat whose cells missed a share; `retries`: new shapes (same shares) after that.
+ * - `hall`: the Guild Hall leans to the middle, off it by up to `wander` of the half mat each way (the mean of two
+ *   draws), on dry land whose stretch takes `room` Tokens 128 apart beside it.
  *
  * ⚠️ `spread` is 2.2, as the prototype runs; the recipe's prose says 2.5.
  */
@@ -59,7 +61,8 @@ export const RECIPE = Object.freeze({
     thin: 2,
     speck: 4,
     fixups: 3,
-    retries: 6
+    retries: 6,
+    hall: Object.freeze({ wander: 0.6, room: REGION_TOKENS })
 });
 
 /**
