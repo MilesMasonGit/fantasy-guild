@@ -24,11 +24,14 @@ import {
  *    exempt); specks under four cells go.
  * 6. **Cells** (32 units): water at half its 16 samples, or a quarter where a river's middle line runs; else the
  *    dry terrain with more samples, a tie going to the middle ground.
- * 7. **The check** (rulings 2 and 6): every terrain at least 10 % and within its range (half a point either way),
- *    one region of each taking six Tokens 128 apart, water at most 50 %, a dry spot for the Hall. A missed share
- *    refits (a fix-up, up to {@link RECIPE}'s `fixups`); a terrain with no six-Token region or no Hall spot redraws
- *    the shapes (a retry, up to `retries`). Every loop here is bounded, so a mat always comes back: the last
- *    attempt, with what it missed in `fails`, when none met the rulings.
+ * 7. **The Hall** roams: on dry ground (Grass or Stone) with dry neighbours, nearest a seeded point that leans to the
+ *    middle, on a stretch of dry land roomy enough to build round; nothing is cleared.
+ * 8. **The check** (rulings 2 and 6): every terrain at least 10 % and within its range (half a point either way),
+ *    one region of each taking six Tokens 128 apart, water at most 50 %, a roomy dry spot for the Hall. A missed
+ *    share refits (a fix-up, up to {@link RECIPE}'s `fixups`); a terrain with no six-Token region or no Hall spot
+ *    redraws the shapes (a retry, up to `retries`). Every loop here is bounded, so a mat always comes back: the last
+ *    attempt, with what it missed in `fails`, when none met the rulings (its Hall then the dry spot nearest the
+ *    middle).
  *
  * The samples (8 units) are kept as well as the cells: the ground is drawn from them, so style B's coves survive.
  *
@@ -1274,37 +1277,107 @@ function buildMaker(MAT) {
     }
 
     /**
-     * Where the Guild Hall stands: the mat's middle when its cell and the eight round it are dry, else the dry cell
-     * with dry neighbours nearest the middle. Nothing is cleared round it. Null when no cell has dry neighbours.
+     * Each cell's stretch of dry land (Grass and Stone side by side, any mix) and whether it is roomy: it takes the
+     * Hall and {@link RECIPE}'s `hall.room` Tokens 128 apart, counted as a terrain's region is ({@link regionsOf}).
+     * Water cells are never roomy.
      */
-    function placeHall(cells) {
+    function roomyDry(cells) {
+        const roomy = new Uint8Array(NC);
+        const seen = new Uint8Array(NC);
+        const gap = TOKEN_GAP / CELL;
+        const need = RECIPE.hall.room + 1;
+        for (let start = 0; start < NC; start++) {
+            if (seen[start] || cells[start] === W) continue;
+            const members = [];
+            const stack = [start];
+            seen[start] = 1;
+            while (stack.length) {
+                const c = stack.pop();
+                members.push(c);
+                const i = c % COLS;
+                const j = (c - i) / COLS;
+                for (const q of [i > 0 ? c - 1 : -1, i < COLS - 1 ? c + 1 : -1, j > 0 ? c - COLS : -1, j < ROWS - 1 ? c + COLS : -1]) {
+                    if (q >= 0 && !seen[q] && cells[q] !== W) {
+                        seen[q] = 1;
+                        stack.push(q);
+                    }
+                }
+            }
+            if (members.length < REGION_CELLS) continue;
+            const spots = [];
+            for (const c of members.sort((a, b) => a - b)) {
+                const i = c % COLS;
+                const j = (c - i) / COLS;
+                if (spots.every(([si, sj]) => (si - i) * (si - i) + (sj - j) * (sj - j) >= gap * gap)) spots.push([i, j]);
+                if (spots.length >= need) break;
+            }
+            if (spots.length < need) continue;
+            for (const c of members) roomy[c] = 1;
+        }
+        return roomy;
+    }
+
+    /**
+     * Where the Guild Hall stands: on a dry cell whose eight neighbours are dry too (Grass or Stone, any mix; nothing
+     * is cleared), on a stretch of dry land roomy enough to build round ({@link roomyDry}), the one nearest a seeded
+     * point that leans to the middle: off it by up to `hall.wander` of the half mat each way, the mean of two draws,
+     * so most Halls stand near the middle and a few further out. Null when no roomy cell has dry neighbours (the mat
+     * is then redrawn). `r` is the attempt's own generator, drawn from last.
+     */
+    function placeHall(cells, r) {
+        const wander = RECIPE.hall.wander;
+        const tx = (r.next() + r.next() - 1) * wander;
+        const ty = (r.next() + r.next() - 1) * wander;
+        const spot = nearestDry(cells, tx, ty, roomyDry(cells));
+        return spot ? { ...spot, aim: [tx, ty] } : null;
+    }
+
+    /** The dry cell with dry neighbours nearest the point `(tx, ty)` (in half mats off the middle), among `allowed`. */
+    function nearestDry(cells, tx, ty, allowed) {
         const ok = (i, j) => i >= 0 && j >= 0 && i < COLS && j < ROWS && cells[j * COLS + i] !== W;
-        const dryRound = (i, j) => {
-            for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) if (!ok(i + di, j + dj)) return false;
-            return true;
-        };
-        const mx = Math.round(MAT.w / 2);
-        const my = Math.round(MAT.h / 2);
-        const ci = clamp(Math.floor(mx / CELL), 0, COLS - 1);
-        const cj = clamp(Math.floor(my / CELL), 0, ROWS - 1);
-        if (dryRound(ci, cj)) return { x: mx, y: my, moved: false };
         let best = null;
         let bestScore = Infinity;
         for (let j = 1; j < ROWS - 2; j++) {
             for (let i = 1; i < COLS - 1; i++) {
-                if (!dryRound(i, j)) continue;
+                if (allowed && !allowed[j * COLS + i]) continue;
+                let dry = true;
+                for (let dj = -1; dj <= 1 && dry; dj++) for (let di = -1; di <= 1 && dry; di++) dry = ok(i + di, j + dj);
+                if (!dry) continue;
                 const x = (i + 0.5) * CELL;
                 const y = (j + 0.5) * CELL;
-                const ex = (x - MAT.w / 2) / (MAT.w / 2);
-                const ey = (y - MAT.h / 2) / (MAT.h / 2);
+                const ex = (x - MAT.w / 2) / (MAT.w / 2) - tx;
+                const ey = (y - MAT.h / 2) / (MAT.h / 2) - ty;
                 const score = ex * ex + ey * ey;
                 if (score < bestScore) {
                     bestScore = score;
-                    best = { x: Math.round(x), y: Math.round(y), moved: true };
+                    best = { x: Math.round(x), y: Math.round(y), on: NAME[cells[j * COLS + i]] };
                 }
             }
         }
         return best;
+    }
+
+    /**
+     * The Hall on a mat whose every attempt missed a roomy spot: the dry cell with dry neighbours nearest the middle,
+     * else the dry cell nearest it, else the middle. Never water while the mat has a dry cell.
+     */
+    function hallFallback(cells) {
+        const near = nearestDry(cells, 0, 0, null);
+        if (near) return near;
+        let best = null;
+        let bestScore = Infinity;
+        for (let c = 0; c < NC; c++) {
+            if (cells[c] === W) continue;
+            const i = c % COLS;
+            const j = (c - i) / COLS;
+            const ex = ((i + 0.5) * CELL - MAT.w / 2) / (MAT.w / 2);
+            const ey = ((j + 0.5) * CELL - MAT.h / 2) / (MAT.h / 2);
+            if (ex * ex + ey * ey < bestScore) {
+                bestScore = ex * ex + ey * ey;
+                best = { x: Math.round((i + 0.5) * CELL), y: Math.round((j + 0.5) * CELL), on: NAME[cells[c]] };
+            }
+        }
+        return best || { x: Math.round(MAT.w / 2), y: Math.round(MAT.h / 2), on: NAME[W] };
     }
 
     function countCells(cells) {
@@ -1360,7 +1433,7 @@ function buildMaker(MAT) {
                 const cells = cellsFromSamples(map, recipe.ground, L.land, L.middles);
                 const counts = countCells(cells);
                 const regions = regionsOf(cells);
-                const hall = placeHall(cells);
+                const hall = placeHall(cells, L.r);
                 const fails = judge(ranges, counts, regions, hall);
                 result = { map, cells, counts, regions, hall, fails, thW };
                 if (!fails.length) break;
@@ -1381,7 +1454,7 @@ function buildMaker(MAT) {
             mat: { w: MAT.w, h: MAT.h }, cols: COLS, rows: ROWS, nx: NX, ny: NY, step: STEP,
             targets, feature, ground: recipe.ground,
             cells: last.cells, samples: last.map, riverS: last.riverS, bodyS, middles: last.middles, rivers: last.rivers,
-            counts: last.counts, regions: last.regions, hall: last.hall,
+            counts: last.counts, regions: last.regions, hall: last.hall || hallFallback(last.cells),
             attempt: last.attempt, fixups, fails: last.fails, ok: last.fails.length === 0, notes: last.notes
         };
     }

@@ -241,6 +241,11 @@
           "description": "STANDS_ON_CHOICES (src/systems/atlas/TerrainMap.js); empty means anywhere dry (tokenRegistry.js standsOnOf; SiteRules.js). The old rock and sand are no longer offered: the game reads them as stone."
         },
         "standsNear": { "$ref": "common.schema.json#/$defs/idList", "description": "Token types it must stand near (tokenRegistry.js; SiteRules.js)." },
+        "campGround": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["shore", "grass", "stone"] },
+          "description": "An enemy camp's fitting ground: where a new place lays it while there is room, else any dry ground (CAMP_GROUND_CHOICES, src/systems/atlas/TerrainMap.js; tokenRegistry.js campGroundOf; Layout.js). Empty or absent: any dry ground. Not a rule of where it may stand (standsOn is)."
+        },
         "enemy": {
           "description": "It is an enemy: level makes it one (src/config/registries/enemyProfile.js). An authored number replaces what the level fills in.",
           "type": "object",

@@ -65,6 +65,18 @@ export const OLD_STANDS_ON = Object.freeze({ [OLD_GROUND.ROCK]: STANDS_ON.STONE,
 
 const STANDS_ON_ORDER = STANDS_ON_CHOICES.map(choice => choice.id);
 
+/**
+ * The grounds an enemy camp's fitting ground (`campGround`) may name, as its CMS chips show them: the
+ * dry ones. Where a new place lays the camp: on one of them while there is room, else on any dry
+ * ground. Not a rule of where it may stand ("Stands on" is that).
+ */
+export const CAMP_GROUND_CHOICES = Object.freeze(STANDS_ON_CHOICES.filter(choice => choice.id !== STANDS_ON.WATER));
+
+/** A fitting ground as the layout reads it: {@link standsOnWords}'s, water dropped. Empty: any dry ground. */
+export function campGroundWords(list) {
+    return standsOnWords(list).filter(word => word !== STANDS_ON.WATER);
+}
+
 /** How each word reads in a refusal: "Needs the shore." */
 const NEEDS_WORD = Object.freeze({ water: 'water', shore: 'the shore', grass: 'grass', stone: 'stone' });
 
