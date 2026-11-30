@@ -140,7 +140,9 @@ describe('standing on Stone', () => {
     it('a Token that names Stone stands there; one that names nothing stands on any dry ground, Stone too', () => {
         expect(allowsTerrain(['stone'], TERRAIN.STONE)).toBe(true);
         expect(allowsTerrain(['stone'], TERRAIN.GRASS)).toBe(false);
-        expect(allowsTerrain(['rock'], TERRAIN.STONE)).toBe(false);
+        // Three terrains: an old Rock is Stone, and so is a mountain's rocky ground.
+        expect(allowsTerrain(['rock'], TERRAIN.STONE)).toBe(true);
+        expect(allowsTerrain(['stone'], 'rock')).toBe(true);
         expect(allowsTerrain([], TERRAIN.STONE)).toBe(true);
         expect(needsText(['stone'])).toBe('Needs stone.');
     });

@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { CloudLightning, Plus, Trash2 } from 'lucide-react';
 import { useEntityStore } from '../../stores/useEntityStore';
 import { Section } from '../shared/EditorLayout';
-import { STANDS_ON_CHOICES } from '../../utils/constants';
+import { STANDS_ON_CHOICES, OLD_STANDS_ON, standsOnWords } from '../../utils/constants';
 import { newEventRow } from '../../engine/events';
 import {
   EVENT_KIND, EVENT_KIND_CHOICES, EVENT_BIOMES, DEFAULT_BUFF_MINUTES, eventProblems,
@@ -67,6 +67,7 @@ export default function EventsPage() {
   const problems = useMemo(() => eventProblems(events, {
     hasTokenType: (id) => !!tokens?.[id],
     groundWords: STANDS_ON_CHOICES.map((c) => c.id),
+    oldGround: OLD_STANDS_ON,
     biomes: EVENT_BIOMES,
   }), [events, tokens]);
   const groundOrder = STANDS_ON_CHOICES.map((c) => c.id);
@@ -178,7 +179,7 @@ export default function EventsPage() {
                 <div className="flex items-center gap-1 flex-wrap" title="The ground it may land on. None ticked: wherever its Token may stand (its own Stands on still applies).">
                   <span className="text-[11px] mr-1" style={labelStyle}>Lands on</span>
                   {STANDS_ON_CHOICES.map((c) => (
-                    <Chip key={c.id} on={(row.ground || []).includes(c.id)} data-event-ground={c.id} onClick={() => setEvent(id, { ground: toggled(row.ground, c.id, groundOrder) })}>
+                    <Chip key={c.id} on={standsOnWords(row.ground).includes(c.id)} data-event-ground={c.id} onClick={() => setEvent(id, { ground: toggled(standsOnWords(row.ground), c.id, groundOrder) })}>
                       {c.label}
                     </Chip>
                   ))}

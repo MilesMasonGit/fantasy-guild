@@ -1,4 +1,4 @@
-// each biome's terrain ranges: the water shapes it rolls, its sea's share, its Stone patches (pure, importing only the pure map look: the CMS reads it too)
+// each biome's terrain ranges: the water shapes it rolls, its sea's share, its Stone patches, and the look of its Grass, Stone and Water (pure, importing only the pure map look: the CMS reads it too)
 
 import { mapLookOf } from './biomeLook.js';
 
@@ -11,7 +11,9 @@ import { mapLookOf } from './biomeLook.js';
  *       stone: [1, 3] }                               // [least, most] Stone patches (outcrops) on its mat
  *
  * Grass is what is left. A new place rolls each range once from its own seed (`rollBiomeTerrain`).
- * A row may also hold `map`, the biome's look on the world map (`biomeLook.js`): drawing only.
+ * A row may also hold `map`, the biome's look on the world map (`biomeLook.js`), and `looks`, the
+ * look each of its three terrains is drawn in on a playmat (`{ grass, stone, water }`, ids of
+ * {@link GROUND_LOOKS}; any left out is the built-in one, {@link BIOME_GROUND_LOOKS}): drawing only.
  *
  * ⚠️ Without a `biomes` key (tables written before the table existed) the built-in rows below apply,
  * each biome's Stone taken from a kit of that biome's old `stone` count: so a game on such tables
@@ -47,7 +49,71 @@ export const BIOME_TERRAIN_DEFAULTS = Object.freeze({
 /** A biome nothing is known about: no inland water, no sea, no Stone. */
 export const EMPTY_BIOME_ROW = row([], 0, 0);
 
+/** The three terrains a biome names a look for, in the CMS's order. */
+export const GROUND_LOOK_TERRAINS = Object.freeze(['grass', 'stone', 'water']);
+
+/**
+ * The playmat looks a biome may name for each terrain, by id, with their names (`terrainRegistry.js`
+ * `LOOKS`, whose `terrain` says which list each is in; a test keeps the two the same). A Water look
+ * draws the water of its own style: the sea, lakes and rivers, or springs.
+ */
+export const GROUND_LOOKS = Object.freeze({
+    grass: Object.freeze({ meadow: 'Meadow', forest: 'Forest', flower_meadow: 'Flower meadow', cherry_grove: 'Cherry grove', yellowstone: 'Yellowstone', bog: 'Bog' }),
+    stone: Object.freeze({ stone: 'Stone', mountain: 'Mountain', coast: 'Coast', volcano: 'Volcano' }),
+    water: Object.freeze({ lake: 'Lake', sea: 'Sea', sulphur: 'Sulphur spring' })
+});
+
+const looks = (grass, stone, water) => Object.freeze({ grass, stone, water });
+
+/**
+ * Each biome's built-in looks: what the playmat has always drawn. The mountain's and the volcano's
+ * rocky ground and the coast's sand are their Stone; their Grass is the meadow's, where none has
+ * grown before.
+ */
+export const BIOME_GROUND_LOOKS = Object.freeze({
+    meadow: looks('meadow', 'stone', 'lake'),
+    flower_meadow: looks('flower_meadow', 'stone', 'lake'),
+    forest: looks('forest', 'stone', 'lake'),
+    cherry_grove: looks('cherry_grove', 'stone', 'lake'),
+    mountain: looks('meadow', 'mountain', 'lake'),
+    yellowstone: looks('yellowstone', 'stone', 'sulphur'),
+    volcano: looks('meadow', 'volcano', 'lake'),
+    coast: looks('meadow', 'coast', 'sea'),
+    bog: looks('bog', 'stone', 'lake')
+});
+
 const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/**
+ * An authored `looks` with only its well-formed fields (each a look of its own terrain), or null
+ * when it has none: the rest is the biome's built-in look ({@link groundLooksOf}).
+ */
+export function authoredGroundLooks(raw) {
+    if (!isObject(raw)) return null;
+    const out = {};
+    for (const terrain of GROUND_LOOK_TERRAINS) {
+        const id = typeof raw[terrain] === 'string' ? raw[terrain].trim() : '';
+        if (id && Object.prototype.hasOwnProperty.call(GROUND_LOOKS[terrain], id)) out[terrain] = id;
+    }
+    return Object.keys(out).length ? out : null;
+}
+
+/**
+ * The look each terrain of `biome` is drawn in, `{ grass, stone, water }`: its row's own over its
+ * built-in ones. A biome with neither has none (null for that terrain): its ground is drawn in the
+ * looks that never depended on a biome.
+ *
+ * @param {Record<string, object>|null|undefined} biomes normalised rows by biome (`normaliseBiomeTable`)
+ */
+export function groundLooksOf(biomes, biome) {
+    const own = authoredGroundLooks(biomes?.[biome]?.looks) || {};
+    const built = BIOME_GROUND_LOOKS[biome] || {};
+    return {
+        grass: own.grass || built.grass || null,
+        stone: own.stone || built.stone || null,
+        water: own.water || built.water || null
+    };
+}
 const finite = (v) => typeof v === 'number' && Number.isFinite(v);
 
 /** `[least, most]` from a pair or one number, each read by `read`; `most` never below `least`. */
@@ -72,9 +138,11 @@ export function biomeRowOf(raw, fallback = EMPTY_BIOME_ROW) {
         sea: rangeOf(src.sea, share, fallback.sea),
         stone: rangeOf(src.stone, patches, fallback.stone)
     };
-    // The world map's look rides along on the row (`biomeLook.js`); nothing that makes a place reads it.
+    // The world map's look and the playmat's ride along on the row; nothing that makes a place reads them.
     const map = mapLookOf(src.map);
     if (map) out.map = map;
+    const ground = authoredGroundLooks(src.looks);
+    if (ground) out.looks = ground;
     return out;
 }
 

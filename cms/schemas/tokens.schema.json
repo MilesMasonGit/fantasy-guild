@@ -237,8 +237,8 @@
         },
         "standsOn": {
           "type": "array",
-          "items": { "type": "string", "enum": ["water", "shore", "grass", "rock", "sand", "stone"] },
-          "description": "STANDS_ON_CHOICES (src/systems/atlas/TerrainMap.js); empty means anywhere dry (tokenRegistry.js standsOnOf; SiteRules.js)."
+          "items": { "type": "string", "enum": ["water", "shore", "grass", "stone"] },
+          "description": "STANDS_ON_CHOICES (src/systems/atlas/TerrainMap.js); empty means anywhere dry (tokenRegistry.js standsOnOf; SiteRules.js). The old rock and sand are no longer offered: the game reads them as stone."
         },
         "standsNear": { "$ref": "common.schema.json#/$defs/idList", "description": "Token types it must stand near (tokenRegistry.js; SiteRules.js)." },
         "enemy": {

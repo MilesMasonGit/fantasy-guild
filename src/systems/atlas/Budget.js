@@ -1,7 +1,7 @@
 // map ingredients → how many of each Token a Region gets
 
 import { tokenName } from '../../config/registries/tokenRegistry.js';
-import { TERRAIN, DEFAULT_TERRAIN } from './TerrainMap.js';
+import { TERRAIN, OLD_GROUND, DEFAULT_TERRAIN } from './TerrainMap.js';
 import { WATER_KIND, SMALL_WATER } from './WaterShapes.js';
 
 /**
@@ -49,18 +49,21 @@ import { WATER_KIND, SMALL_WATER } from './WaterShapes.js';
 /**
  * The ground each of the first Base Maps writes, unless the map names its own `terrain` and
  * `water` (a world place names its water, rolled from its biome's row in the world tables).
+ * `terrain` is the ground word the biome's dry cells store: grass, or the mountain's and the
+ * volcano's rock and the coast's sand, both Stone (`TerrainMap.OLD_GROUND`), each drawn in its
+ * biome's Stone look.
  * ⚠️ The sea's shares are the built-in biome table's (`config/biomeTerrain.js`; a test keeps the
  * two the same).
  */
 export const BIOME_GROUND = Object.freeze({
     meadow: Object.freeze({ terrain: TERRAIN.GRASS, water: 0 }),
     forest: Object.freeze({ terrain: TERRAIN.GRASS, water: 0 }),
-    mountain: Object.freeze({ terrain: TERRAIN.ROCK, water: 0 }),
-    coast: Object.freeze({ terrain: TERRAIN.SAND, water: 0.3 }),
+    mountain: Object.freeze({ terrain: OLD_GROUND.ROCK, water: 0 }),
+    coast: Object.freeze({ terrain: OLD_GROUND.SAND, water: 0.3 }),
     flower_meadow: Object.freeze({ terrain: TERRAIN.GRASS, water: 0 }),
     cherry_grove: Object.freeze({ terrain: TERRAIN.GRASS, water: 0 }),
     yellowstone: Object.freeze({ terrain: TERRAIN.GRASS, water: 0 }),
-    volcano: Object.freeze({ terrain: TERRAIN.ROCK, water: 0 }),
+    volcano: Object.freeze({ terrain: OLD_GROUND.ROCK, water: 0 }),
     bog: Object.freeze({ terrain: TERRAIN.GRASS, water: 0 })
 });
 

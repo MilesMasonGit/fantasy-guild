@@ -4,7 +4,7 @@ import { GameState } from '../../state/GameState.js';
 import { standsOnOf } from '../../config/registries/tokenRegistry.js';
 import { WATER_KIND } from '../../config/registries/fishingSpots.js';
 import {
-    TERRAIN, DEFAULT_TERRAIN, TERRAIN_CELL, cellIndex, shoreDistance, allowsTerrain, needsText
+    TERRAIN, DEFAULT_TERRAIN, TERRAIN_CELL, cellIndex, shoreDistance, allowsTerrain, needsText, terrainOfGround
 } from '../atlas/TerrainMap.js';
 import { readWater, rasterise, STYLE } from '../atlas/WaterShapes.js';
 
@@ -65,8 +65,9 @@ function decode(map) {
     const terrains = new Array(count);
     const water = new Uint8Array(count);
     let hasWater = false;
+    // Each cell's terrain, not its ground word: a stored rock or sand cell is Stone.
     for (let i = 0; i < count; i++) {
-        const terrain = map.legend[parseInt(map.cells[i], 36)] || DEFAULT_TERRAIN;
+        const terrain = terrainOfGround(map.legend[parseInt(map.cells[i], 36)] || DEFAULT_TERRAIN);
         terrains[i] = terrain;
         if (terrain === TERRAIN.WATER) {
             water[i] = 1;

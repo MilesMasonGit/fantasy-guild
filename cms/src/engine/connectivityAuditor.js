@@ -1,6 +1,6 @@
 import { SKILLS, expandBearer, isWorkedWithoutSkill, WORK_SKILL_WHY, auditLifecycleBlocks, findUnknownRefs, toolFindings, crimeFindings, stealOf, spotFindings, summonFindings, fishFindings, catchItemIds, baitItemIds, rareTableOf, perkFindings, masteryFindings, MAX_MASTERY_LEVEL, gearDefenceFindings, effectStackFindings, hallStarFindings, hallRequiredFindings, coinWorthFindings, coinCostFindings, itemUseDropsOf, itemUseProblem } from '../utils/constants';
 import { eventProblems, EVENT_BIOMES } from '../../../src/config/eventTable.js';
-import { STANDS_ON_CHOICES } from '../../../src/systems/atlas/TerrainMap.js';
+import { STANDS_ON_CHOICES, OLD_STANDS_ON } from '../../../src/systems/atlas/TerrainMap.js';
 
 /** Connectivity & Graph Auditor: audits the Token, Recipe and Item graph in three pillars: Data Integrity (missing references, invalid IDs, solver refusals), Economic Blockers (orphaned inputs, unreachable items, dead ends) and Pacing Gaps (level gaps in skills). */
 
@@ -244,7 +244,7 @@ export function auditConnectivity(entities, solverRefusals = []) {
   }
 
   // Events: a row that can never land or names what the game does not have. The game's own checks (`eventTable.js`), so this tab, the Events page and the boot audit say the same thing. Only when the workspace holds a table.
-  for (const p of eventProblems(events, { hasTokenType: (id) => !!tokens?.[id], groundWords: STANDS_ON_CHOICES.map((c) => c.id), biomes: EVENT_BIOMES })) {
+  for (const p of eventProblems(events, { hasTokenType: (id) => !!tokens?.[id], groundWords: STANDS_ON_CHOICES.map((c) => c.id), oldGround: OLD_STANDS_ON, biomes: EVENT_BIOMES })) {
     issues.push({
       entityId: p.id,
       entityName: events?.[p.id]?.name || p.id,

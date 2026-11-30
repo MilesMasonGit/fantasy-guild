@@ -1,8 +1,10 @@
-// a Region's ground as the drawing reads it: its cells and the look of each terrain
+// a Region's ground as the drawing reads it: its cells and the look of each ground word
 
-import { TERRAIN, DEFAULT_TERRAIN, TERRAIN_CELL, decodeTerrain } from './TerrainMap.js';
-import { STYLE_TERRAIN } from './WaterShapes.js';
+import { TERRAIN, OLD_GROUND, DEFAULT_TERRAIN, TERRAIN_CELL, decodeTerrain, terrainOfGround } from './TerrainMap.js';
+import { STYLE, STYLE_TERRAIN } from './WaterShapes.js';
 import { DEFAULT_LOOK, LAWN_TERRAIN, getLook } from '../../config/registries/terrainRegistry.js';
+import { worldTables } from '../../config/registries/worldTablesRegistry.js';
+import { BIOME_GROUND_LOOKS, groundLooksOf } from '../../config/biomeTerrain.js';
 
 /**
  * The ground is the Atlas cell map a Region stored at settle (`region.terrain`): nothing else
@@ -26,6 +28,9 @@ export function decodedTerrain(map) {
 /**
  * How Region `region`'s stored ground divides: how many of its cells are water, Stone, and the dry
  * land left, `{ water, stone, land, cells }`. A Region with no stored map is all meadow: all land.
+ *
+ * ⚠️ The Stone counted is the `stone` ground: on a mountain or a coast that is its patches, while
+ * the biome's own rock or sand counts as land, as the world map's dials have always shown it.
  */
 export function regionGroundCounts(region) {
     const map = decodedTerrain(region?.terrain);
@@ -41,47 +46,86 @@ export function regionGroundCounts(region) {
     return { water, stone, land: map.cells.length - water - stone, cells: map.cells.length };
 }
 
+/** The water drawing id a Water look was made for (`STYLE_TERRAIN`), or null for a look that is not one. */
+function waterIdOf(lookId) {
+    const look = getLook(lookId);
+    return look?.terrain === TERRAIN.WATER && STYLE_TERRAIN[look.style] ? STYLE_TERRAIN[look.style] : null;
+}
+
 /**
- * The look each terrain takes in a Region: the look of the biome that owns that terrain
- * (`ground.terrains`, biome → terrain), when that look draws that terrain; else the terrain's
- * default look (grass no biome owns is meadow). A terrain no look draws reads as meadow.
+ * The water a biome brings, as the drawing id its Water look draws: the kind its built-in Water
+ * look was made for (the coast's sea, Yellowstone's springs), else lakes and rivers.
+ */
+function ownWaterOf(biome) {
+    return waterIdOf(BIOME_GROUND_LOOKS[biome]?.water) || STYLE_TERRAIN[STYLE.LAKE];
+}
+
+/**
+ * The look each ground word takes in a Region, from its biomes' looks (`looksOf(biome)`: the look
+ * of each of its three terrains, `biomeTerrain.groundLooksOf`):
  *
- * ⚠️ One look per terrain: two biomes owning one terrain (a future Plains beside a Forest) would
- * need the biome stored per cell. The first owner whose look fits wins, the main biome first.
+ * - a word a biome of the Region has for its own ground (`ground.terrains`, biome → word) takes
+ *   that biome's look for the word's terrain: the mountain's rock its Stone look, a forest's grass
+ *   its Grass look;
+ * - `grass` or `stone` no biome has for its own takes the main biome's look for it, unless a biome
+ *   of the Region already has its own ground of that terrain: then it is patches on that ground,
+ *   drawn in the plain look, as Stone on a mountain's rock is;
+ * - the water the main biome brings (its sea, its springs, or its lakes and rivers) takes its
+ *   Water look; other water (a wild place's sea) the look of its own kind;
+ * - anything else its {@link DEFAULT_LOOK}, and a word with none the meadow.
+ *
+ * ⚠️ One look per word: two biomes owning one word (a future Plains beside a Forest) would need
+ * the biome stored per cell. The first owner whose look fits wins, the main biome first.
  *
  * @param {{main?: string, terrains?: Record<string, string>}|null} ground  `Budget.budget().ground`
- * @param {string[]} terrains
- * @returns {Record<string, string>} terrain id → look id
+ * @param {string[]} words  the ground words to give looks to
+ * @param {(biome: string) => {grass: string|null, stone: string|null, water: string|null}|null} [looksOf]
+ * @returns {Record<string, string>} ground word → look id
  */
-export function looksForGround(ground, terrains) {
+export function looksForGround(ground, words, looksOf = (biome) => groundLooksOf(null, biome)) {
     const owned = ground?.terrains && typeof ground.terrains === 'object' ? Object.entries(ground.terrains) : [];
     owned.sort(([a], [b]) => (b === ground.main) - (a === ground.main));
+    const lookFor = (biome, terrain) => {
+        const id = biome ? looksOf(biome)?.[terrain] : null;
+        return id && getLook(id)?.terrain === terrain ? id : null;
+    };
+    const ownTerrains = new Set(owned.map(([, word]) => terrainOfGround(word)));
+    const main = ground?.main || null;
+    const mainWater = lookFor(main, TERRAIN.WATER);
+    const ownWater = main ? ownWaterOf(main) : null;
     const out = {};
-    for (const terrain of terrains) {
-        const owner = owned.find(([biome, t]) => t === terrain && getLook(biome)?.terrain === terrain);
-        const fallback = Object.prototype.hasOwnProperty.call(DEFAULT_LOOK, terrain) ? DEFAULT_LOOK[terrain] : DEFAULT_LOOK[DEFAULT_TERRAIN];
-        out[terrain] = owner ? owner[0] : fallback;
+    for (const word of words) {
+        const terrain = terrainOfGround(word);
+        const owner = owned.find(([biome, w]) => w === word && lookFor(biome, terrain));
+        const fallback = Object.prototype.hasOwnProperty.call(DEFAULT_LOOK, word) ? DEFAULT_LOOK[word] : DEFAULT_LOOK[DEFAULT_TERRAIN];
+        let look = null;
+        if (owner) look = lookFor(owner[0], terrain);
+        else if ((word === TERRAIN.GRASS || word === TERRAIN.STONE) && !ownTerrains.has(terrain)) look = lookFor(main, terrain);
+        else if (word === ownWater) look = mainWater;
+        out[word] = look || fallback;
     }
     return out;
 }
 
 /**
- * A Region's ground over a mat: one terrain per cell and the look of each terrain.
+ * A Region's ground over a mat: one ground word per cell and the look of each.
  *
  * The grid covers `mat` in whole cells. A mat bigger or smaller than the one the map was made for
  * (a device's Mat Tuner) reads clamped cells: the edge cells carry on outward.
  *
  * @param {object|null} region  an Atlas Region record (`seed`, `ground`, `terrain`)
  * @param {{w: number, h: number}} mat  the mat in mat units
+ * @param {{biomes?: Record<string, object>|null}} [options]  the biome table's rows (`biomes` of
+ *   normalised world tables) whose looks it draws in; the game's own by default
  * @returns {{seed: number, mat: {w: number, h: number}, cell: number, cols: number, rows: number,
  *   terrains: string[], cells: Uint8Array, looks: Record<string, string>, meadow: boolean,
  *   water: object|null}}
- *   `cells[r * cols + c]` indexes `terrains`; `looks` covers every terrain the drawing can meet
- *   (the map's, the first ones a beach may write, the water's own looks and a blend's lawn); `meadow` when no
- *   map was stored; `water` the water's shapes (`WaterShapes.readWater`), null when the map stored
- *   none: its water is then drawn from its cells
+ *   `cells[r * cols + c]` indexes `terrains` (the stored ground words); `looks` covers every word
+ *   the drawing can meet (the map's, the beach a sea writes, the water's own looks and a blend's
+ *   lawn); `meadow` when no map was stored; `water` the water's shapes (`WaterShapes.readWater`),
+ *   null when the map stored none: its water is then drawn from its cells
  */
-export function regionGround(region, mat) {
+export function regionGround(region, mat, { biomes = worldTables()?.biomes } = {}) {
     if (!(mat?.w > 0) || !(mat?.h > 0)) throw new TypeError('regionGround(region, mat) needs the mat size');
     const map = decodedTerrain(region?.terrain);
     const source = map || { cell: TERRAIN_CELL, cols: 1, rows: 1, legend: [DEFAULT_TERRAIN], cells: Uint8Array.of(0) };
@@ -94,7 +138,7 @@ export function regionGround(region, mat) {
         for (let c = 0; c < cols; c++) cells[r * cols + c] = source.cells[from + Math.min(c, source.cols - 1)];
     }
     const terrains = [...source.legend];
-    const named = [...new Set([...terrains, ...Object.values(TERRAIN), ...STYLE_TERRAIN.filter(Boolean), LAWN_TERRAIN])];
+    const named = [...new Set([...terrains, ...Object.values(TERRAIN), ...Object.values(OLD_GROUND), ...STYLE_TERRAIN.filter(Boolean), LAWN_TERRAIN])];
     return {
         seed: Number.isFinite(region?.seed) ? region.seed : 0,
         mat: { w: mat.w, h: mat.h },
@@ -103,7 +147,7 @@ export function regionGround(region, mat) {
         rows,
         terrains,
         cells,
-        looks: looksForGround(map ? region.ground : null, named),
+        looks: looksForGround(map ? region.ground : null, named, (biome) => groundLooksOf(biomes, biome)),
         meadow: !map,
         water: map?.water || null
     };

@@ -16,7 +16,7 @@ import { ITEMS, getItem } from '../../config/registries/itemRegistry.js';
 import { coinWorthFindings } from '../../config/registries/itemCoins.js';
 import { itemUseDropsOf, itemUseProblem } from '../../config/registries/itemUse.js';
 import { coinCostFindings } from '../../config/registries/coinCosts.js';
-import { STANDS_ON_CHOICES, isStandsOnWord } from '../atlas/TerrainMap.js';
+import { STANDS_ON_CHOICES, OLD_STANDS_ON, isStandsOnWord, standsOnWord } from '../atlas/TerrainMap.js';
 import { listPooledSkillIds, runsNoRecipe } from '../../config/registries/recipePoolRegistry.js';
 import { SPRITE_MANIFEST } from '../../config/registries/sprite-manifest.js';
 import { currentSpriteName } from '../../utils/AssetManager.js';
@@ -215,7 +215,7 @@ function groundLabel(word) {
     return STANDS_ON_CHOICES.find(choice => choice.id === word)?.label || word;
 }
 
-/** "Water", "Shore or Sand", "Grass, Rock or Sand". */
+/** "Water", "Shore or Stone", "Water, Shore, Grass or Stone". */
 function groundLabels(words) {
     const labels = words.map(groundLabel);
     return labels.length <= 1 ? (labels[0] || '') : `${labels.slice(0, -1).join(', ')} or ${labels[labels.length - 1]}`;
@@ -224,7 +224,8 @@ function groundLabels(words) {
 /**
  * A "Stands on" word the game does not know. Placement drops it (`standsOnOf`), so a renamed or
  * hand-typed word never strands a Token, but the Token then stands somewhere its author did not
- * mean.
+ * mean. An old Rock or Sand is read as Stone (`TerrainMap.OLD_STANDS_ON`) and named so the CMS can
+ * tick Stone instead.
  */
 function auditStandsOn(out, where, def) {
     const list = def.standsOn;
@@ -235,9 +236,15 @@ function auditStandsOn(out, where, def) {
             `and the Token may stand anywhere dry. Tick its grounds again in the CMS.`));
         return;
     }
-    const anyKnown = list.some(isStandsOnWord);
+    const anyKnown = list.some(word => standsOnWord(word) !== null);
     for (const word of list) {
         if (isStandsOnWord(word)) continue;
+        if (Object.prototype.hasOwnProperty.call(OLD_STANDS_ON, word)) {
+            out.push(finding(where,
+                `its "Stands on" names "${word}", which is no longer a ground of its own: the game reads it as ` +
+                `${groundLabel(OLD_STANDS_ON[word])}. Tick ${groundLabel(OLD_STANDS_ON[word])} in the CMS instead.`));
+            continue;
+        }
         out.push(finding(where,
             `its "Stands on" names "${word}", which is not a ground the game knows ` +
             `(${groundLabels(STANDS_ON_CHOICES.map(choice => choice.id))}), so that word is ignored` +
@@ -896,6 +903,7 @@ function auditEvents(out) {
     const problems = eventProblems(authoredEvents(), {
         hasTokenType: (typeId) => !!getTokenType(typeId),
         groundWords: STANDS_ON_CHOICES.map(c => c.id),
+        oldGround: OLD_STANDS_ON,
         biomes: EVENT_BIOMES
     });
     for (const p of problems) out.push(finding(`Event "${p.id}"`, p.message));

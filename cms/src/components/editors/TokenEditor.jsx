@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { Settings2, Tag as TagIcon, Timer, HelpCircle, Swords, Lock, BookOpen, Sparkles, X, Plus, Gauge } from 'lucide-react';
 import { useEntityStore, makeTokenConfig } from '../../stores/useEntityStore';
 import { useSimulationStore } from '../../stores/useSimulationStore';
-import { HIDEOUT_KIND, LABORATORY_KIND, TOKEN_RARITIES, SKILLS, skillsByLayer, deriveTokenType, stationSkillOf, stationKindOf, STATION_KINDS, stationKindLabel, stationKindOffers, recipeStationKinds, stationKindsOfSkill, isRetiredStationKind, ENEMY_STYLES, enemyFilledStats, MAX_ENEMY_KINDS, enemyKindsOf, enemyFightNumbers, isKindCandidate, kindResistances, ATTACK_SPEED_MS, RETIRED_ENEMY_FIELDS, LEFTOVER_ENEMY_FIELDS, DAMAGE_TYPES, DAMAGE_GROUPS, RESISTANCE_STEPS, damageTypeLabel, isDamageTypeId, isDamageGroupId, typesOfGroup, withGroupFilled, expandBearer, isWorkedWithoutSkill, WORK_SKILL_WHY, STANDS_ON_CHOICES, TOOL_KINDS, tierValue, neverWearsReason, NEVER_WEARS_WHY, ENEMY_USES, neededToolOf, toolNeedPhrase, hasCatchPools, endTermsOf, enemyCoinDropOf } from '../../utils/constants';
+import { HIDEOUT_KIND, LABORATORY_KIND, TOKEN_RARITIES, SKILLS, skillsByLayer, deriveTokenType, stationSkillOf, stationKindOf, STATION_KINDS, stationKindLabel, stationKindOffers, recipeStationKinds, stationKindsOfSkill, isRetiredStationKind, ENEMY_STYLES, enemyFilledStats, MAX_ENEMY_KINDS, enemyKindsOf, enemyFightNumbers, isKindCandidate, kindResistances, ATTACK_SPEED_MS, RETIRED_ENEMY_FIELDS, LEFTOVER_ENEMY_FIELDS, DAMAGE_TYPES, DAMAGE_GROUPS, RESISTANCE_STEPS, damageTypeLabel, isDamageTypeId, isDamageGroupId, typesOfGroup, withGroupFilled, expandBearer, isWorkedWithoutSkill, WORK_SKILL_WHY, STANDS_ON_CHOICES, standsOnWords, TOOL_KINDS, tierValue, neverWearsReason, NEVER_WEARS_WHY, ENEMY_USES, neededToolOf, toolNeedPhrase, hasCatchPools, endTermsOf, enemyCoinDropOf } from '../../utils/constants';
 import { Header, Section, Field, Empty } from '../shared/EditorLayout';
 import SimIntentControls from '../shared/SimIntentControls';
 import SimAnswer from '../shared/SimAnswer';
@@ -38,9 +38,9 @@ export default function TokenEditor() {
   const [tagDraft, setTagDraft] = useState('');
 
   const update = (key, value) => updateToken(activeId, { [key]: value });
-  // Kept in the game's order; none ticked drops the key, which means anywhere dry.
+  // Kept in the game's order; none ticked drops the key, which means anywhere dry. Read as the game reads it, so an old Rock or Sand shows, and is kept, as Stone.
   const toggleStandsOn = (word) => {
-    const current = token.standsOn || [];
+    const current = standsOnWords(token.standsOn);
     const next = current.includes(word) ? current.filter((w) => w !== word) : [...current, word];
     const ordered = STANDS_ON_CHOICES.map((c) => c.id).filter((id) => next.includes(id));
     update('standsOn', ordered.length ? ordered : undefined);
@@ -520,7 +520,7 @@ export default function TokenEditor() {
               <span className="text-xs text-gray-300">Stands on</span>
               <div className="flex flex-wrap gap-1 mt-1">
                 {STANDS_ON_CHOICES.map((choice) => {
-                  const on = (token.standsOn || []).includes(choice.id);
+                  const on = standsOnWords(token.standsOn).includes(choice.id);
                   return (
                     <button
                       key={choice.id}
