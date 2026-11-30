@@ -84,10 +84,7 @@ player for these is T-138 (built when the first strips exist).
   - **In use since brief 120 C3**: fishing (`skills/b_fishing`), mining
     (`cards/b_mine`), smithing (`station/b_smithy`), cooking
     (`station/b_kitchen`). A spawner uses the scene of what it spawns.
-  - **Missing, so those cards are plain**: forestry, farming, crafting,
-    commerce, construction, and one for fights (enemies). Name a new one
-    `backgrounds/skills/b_<skill>.png` (`b_forestry.png`) and the game picks
-    it up for that skill with no code change.
+  - **Since brief 970 P6 (owner, 2026-11-29: the full scene on every card, behind the top band too), every skill has a scene; most are stand-ins borrowed from other art until drawn.** To replace one, draw a 256 × 256 hard-pixel PNG with the subject in the centre 128 × 128 and save it as `backgrounds/skills/b_<skill>.png` (`b_forestry.png`): the game picks it up after a restart with no code change. Stand-ins in use (paths under `public/assets/backgrounds/`): forestry `area/b_lush_forest`, farming `area/b_farmland`, crafting `station/b_clay_kiln`, alchemy `cards/b_cellar` (the Cellar's own picture), construction `area/b_guild_hall_castle`, fletching `area/b_forest_ruins`, tailor `area/b_fishing_village`, enchanting `area/b_village_occult`, faith `cards/b_wishing_well` (the Wishing Well's own), summoning `area/b_hidden_valley`, crime `cards/b_tavern` (the Tavern's own), science `area/b_library`; enemies and enemy camps by combat style: melee `invasion/b_invasion_battlefield`, ranged `invasion/b_invasion_forest`, magic `area/b_jungle_temple`, stealth `area/b_swamp`. Pictures of every card with its stand-in: `docs/active/research/card_layouts/built_all.png`.
 - **Small UI icons** for the card's lines and the mat (NEW; placeholders until
   drawn): clock (cycle time), charges, regrow, spawn, grow, turn, the problem mark
   ("!", recoloured yellow and red in code).
