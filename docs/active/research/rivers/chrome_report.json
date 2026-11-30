@@ -1,0 +1,1355 @@
+[
+ {
+  "key": "m1_meadow",
+  "name": "Meadow: Mossymere",
+  "biome": "meadow",
+  "seed": 1571060349,
+  "ranges": {
+   "grass": [
+    60,
+    75
+   ],
+   "stone": [
+    10,
+    15
+   ],
+   "water": [
+    12,
+    25
+   ]
+  },
+  "drawSeed": 1571060349,
+  "option": "A",
+  "file": "m1_meadow_A.png",
+  "cols": 480,
+  "rows": 260,
+  "unit": 4,
+  "makeMs": 0,
+  "prepMs": 6.700000047683716,
+  "planMs": 104.80000001192093,
+  "screenMs": 24.600000023841858,
+  "share": {
+   "today": 0.2101010101010101,
+   "option": 0.2101010101010101
+  },
+  "measure": {
+   "n": 51,
+   "mean": 74.03921568627452,
+   "cv": 0.3546918017641858,
+   "p10": 52,
+   "p90": 88,
+   "crinkleRiver": 0.5907859078590786,
+   "crinkleOther": 1.2620830496936692
+  },
+  "extras": null,
+  "feature": "none",
+  "notes": [
+   "river",
+   "lake on the river"
+  ],
+  "storedBytes": 2478,
+  "samples": 5
+ },
+ {
+  "key": "m1_meadow",
+  "name": "Meadow: Mossymere",
+  "biome": "meadow",
+  "seed": 1571060349,
+  "ranges": {
+   "grass": [
+    60,
+    75
+   ],
+   "stone": [
+    10,
+    15
+   ],
+   "water": [
+    12,
+    25
+   ]
+  },
+  "drawSeed": 1571060349,
+  "option": "B",
+  "file": "m1_meadow_B.png",
+  "cols": 480,
+  "rows": 260,
+  "unit": 4,
+  "makeMs": 0,
+  "prepMs": 20.899999976158142,
+  "planMs": 63.40000003576279,
+  "screenMs": 16.19999998807907,
+  "share": {
+   "today": 0.2101010101010101,
+   "option": 0.20959595959595959
+  },
+  "measure": {
+   "n": 51,
+   "mean": 79.82352941176471,
+   "cv": 0.4829982409320122,
+   "p10": 58,
+   "p90": 93,
+   "crinkleRiver": 1.0773638968481376,
+   "crinkleOther": 1.2620830496936692
+  },
+  "extras": null,
+  "feature": "none",
+  "notes": [
+   "river",
+   "lake on the river"
+  ],
+  "storedBytes": 1921,
+  "samples": 5
+ },
+ {
+  "key": "m1_meadow",
+  "name": "Meadow: Mossymere",
+  "biome": "meadow",
+  "seed": 1571060349,
+  "ranges": {
+   "grass": [
+    60,
+    75
+   ],
+   "stone": [
+    10,
+    15
+   ],
+   "water": [
+    12,
+    25
+   ]
+  },
+  "drawSeed": 1571060349,
+  "option": "C",
+  "file": "m1_meadow_C.png",
+  "cols": 480,
+  "rows": 260,
+  "unit": 4,
+  "makeMs": 0,
+  "prepMs": 19.399999976158142,
+  "planMs": 82.60000002384186,
+  "screenMs": 15.600000023841858,
+  "share": {
+   "today": 0.2101010101010101,
+   "option": 0.21515151515151515
+  },
+  "measure": {
+   "n": 51,
+   "mean": 88.96078431372548,
+   "cv": 0.5160647816547967,
+   "p10": 58,
+   "p90": 148,
+   "crinkleRiver": 1.059059059059059,
+   "crinkleOther": 1.2793148880105403
+  },
+  "extras": {
+   "holes": 1,
+   "banks": 0
+  },
+  "feature": "none",
+  "notes": [
+   "river",
+   "lake on the river"
+  ],
+  "storedBytes": 2080,
+  "samples": 5
+ },
+ {
+  "key": "m1_meadow",
+  "name": "Meadow: Mossymere",
+  "biome": "meadow",
+  "seed": 1571060349,
+  "ranges": {
+   "grass": [
+    60,
+    75
+   ],
+   "stone": [
+    10,
+    15
+   ],
+   "water": [
+    12,
+    25
+   ]
+  },
+  "drawSeed": 1571060349,
+  "option": "D",
+  "file": "m1_meadow_D.png",
+  "cols": 480,
+  "rows": 260,
+  "unit": 4,
+  "makeMs": 0,
+  "prepMs": 18.900000035762787,
+  "planMs": 91.19999998807907,
+  "screenMs": 13.599999964237213,
+  "share": {
+   "today": 0.2101010101010101,
+   "option": 0.2080808080808081
+  },
+  "measure": {
+   "n": 51,
+   "mean": 69.82352941176471,
+   "cv": 0.6026767394554784,
+   "p10": 44,
+   "p90": 84,
+   "crinkleRiver": 0.791828793774319,
+   "crinkleOther": 1.2600135777325188
+  },
+  "extras": null,
+  "feature": "none",
+  "notes": [
+   "river",
+   "lake on the river"
+  ],
+  "storedBytes": 4086,
+  "samples": 5
+ },
+ {
+  "key": "m2_meadow",
+  "name": "Meadow: Thistlemere",
+  "biome": "meadow",
+  "seed": 18351916,
+  "ranges": {
+   "grass": [
+    60,
+    75
+   ],
+   "stone": [
+    10,
+    15
+   ],
+   "water": [
+    12,
+    25
+   ]
+  },
+  "drawSeed": 18351916,
+  "option": "A",
+  "file": "m2_meadow_A.png",
+  "cols": 480,
+  "rows": 260,
+  "unit": 4,
+  "makeMs": 100.19999998807907,
+  "prepMs": 5.399999976158142,
+  "planMs": 105.70000004768372,
+  "screenMs": 16.600000023841858,
+  "share": {
+   "today": 0.22777777777777777,
+   "option": 0.22777777777777777
+  },
+  "measure": {
+   "n": 160,
+   "mean": 93.4625,
+   "cv": 0.38383938384135985,
+   "p10": 57,
+   "p90": 135,
+   "crinkleRiver": 0.5867952522255193,
+   "crinkleOther": 1.3643636363636364
+  },
+  "extras": null,
+  "feature": "free_lake",
+  "notes": [
+   "river",
+   "lake standing free"
+  ],
+  "storedBytes": 2781,
+  "samples": 5
+ },
+ {
+  "key": "m2_meadow",
+  "name": "Meadow: Thistlemere",
+  "biome": "meadow",
+  "seed": 18351916,
+  "ranges": {
+   "grass": [
+    60,
+    75
+   ],
+   "stone": [
+    10,
+    15
+   ],
+   "water": [
+    12,
+    25
+   ]
+  },
+  "drawSeed": 18351916,
+  "option": "B",
+  "file": "m2_meadow_B.png",
+  "cols": 480,
+  "rows": 260,
+  "unit": 4,
+  "makeMs": 0,
+  "prepMs": 17.5,
+  "planMs": 66.69999998807907,
+  "screenMs": 11.900000035762787,
+  "share": {
+   "today": 0.22777777777777777,
+   "option": 0.20202020202020202
+  },
+  "measure": {
+   "n": 160,
+   "mean": 79.18125,
+   "cv": 0.30045902088398835,
+   "p10": 56,
+   "p90": 112,
+   "crinkleRiver": 1.0177121771217712,
+   "crinkleOther": 1.3643636363636364
+  },
+  "extras": null,
+  "feature": "free_lake",
+  "notes": [
+   "river",
+   "lake standing free"
+  ],
+  "storedBytes": 2506,
+  "samples": 5
+ },
+ {
+  "key": "m2_meadow",
+  "name": "Meadow: Thistlemere",
+  "biome": "meadow",
+  "seed": 18351916,
+  "ranges": {
+   "grass": [
+    60,
+    75
+   ],
+   "stone": [
+    10,
+    15
+   ],
+   "water": [
+    12,
+    25
+   ]
+  },
+  "drawSeed": 18351916,
+  "option": "C",
+  "file": "m2_meadow_C.png",
+  "cols": 480,
+  "rows": 260,
+  "unit": 4,
+  "makeMs": 0,
+  "prepMs": 20.5,
+  "planMs": 86.20000004768372,
+  "screenMs": 13.200000047683716,
+  "share": {
+   "today": 0.22777777777777777,
+   "option": 0.20555555555555555
+  },
+  "measure": {
+   "n": 160,
+   "mean": 80.3,
+   "cv": 0.35069861837181876,
+   "p10": 55,
+   "p90": 121,
+   "crinkleRiver": 1.0557184750733137,
+   "crinkleOther": 1.361610352264558
+  },
+  "extras": {
+   "holes": 3,
+   "banks": 0
+  },
+  "feature": "free_lake",
+  "notes": [
+   "river",
+   "lake standing free"
+  ],
+  "storedBytes": 2770,
+  "samples": 5
+ },
+ {
+  "key": "m2_meadow",
+  "name": "Meadow: Thistlemere",
+  "biome": "meadow",
+  "seed": 18351916,
+  "ranges": {
+   "grass": [
+    60,
+    75
+   ],
+   "stone": [
+    10,
+    15
+   ],
+   "water": [
+    12,
+    25
+   ]
+  },
+  "drawSeed": 18351916,
+  "option": "D",
+  "file": "m2_meadow_D.png",
+  "cols": 480,
+  "rows": 260,
+  "unit": 4,
+  "makeMs": 0,
+  "prepMs": 19.100000023841858,
+  "planMs": 106.29999995231628,
+  "screenMs": 11.600000023841858,
+  "share": {
+   "today": 0.22777777777777777,
+   "option": 0.22424242424242424
+  },
+  "measure": {
+   "n": 160,
+   "mean": 90.7125,
+   "cv": 0.33957492544247814,
+   "p10": 62,
+   "p90": 155,
+   "crinkleRiver": 0.759925788497217,
+   "crinkleOther": 1.3643636363636364
+  },
+  "extras": null,
+  "feature": "free_lake",
+  "notes": [
+   "river",
+   "lake standing free"
+  ],
+  "storedBytes": 5397,
+  "samples": 5
+ },
+ {
+  "key": "m3_mountain",
+  "name": "Mountain: Mistywood",
+  "biome": "mountain",
+  "seed": 347044984,
+  "ranges": {
+   "grass": [
+    12,
+    20
+   ],
+   "stone": [
+    55,
+    70
+   ],
+   "water": [
+    12,
+    20
+   ]
+  },
+  "drawSeed": 347044984,
+  "option": "A",
+  "file": "m3_mountain_A.png",
+  "cols": 480,
+  "rows": 260,
+  "unit": 4,
+  "makeMs": 76,
+  "prepMs": 5.399999976158142,
+  "planMs": 96.59999996423721,
+  "screenMs": 15.600000023841858,
+  "share": {
+   "today": 0.18484848484848485,
+   "option": 0.18484848484848485
+  },
+  "measure": {
+   "n": 134,
+   "mean": 92.91044776119404,
+   "cv": 0.2548376035007342,
+   "p10": 69,
+   "p90": 120,
+   "crinkleRiver": 0.5563636363636364,
+   "crinkleOther": 1.3277310924369747
+  },
+  "extras": null,
+  "feature": "grass_heart",
+  "notes": [
+   "river",
+   "tarn on the river",
+   "grass heart"
+  ],
+  "storedBytes": 2643,
+  "samples": 5
+ },
+ {
+  "key": "m3_mountain",
+  "name": "Mountain: Mistywood",
+  "biome": "mountain",
+  "seed": 347044984,
+  "ranges": {
+   "grass": [
+    12,
+    20
+   ],
+   "stone": [
+    55,
+    70
+   ],
+   "water": [
+    12,
+    20
+   ]
+  },
+  "drawSeed": 347044984,
+  "option": "B",
+  "file": "m3_mountain_B.png",
+  "cols": 480,
+  "rows": 260,
+  "unit": 4,
+  "makeMs": 0.09999996423721313,
+  "prepMs": 17.799999952316284,
+  "planMs": 70.60000002384186,
+  "screenMs": 12.599999964237213,
+  "share": {
+   "today": 0.18484848484848485,
+   "option": 0.19090909090909092
+  },
+  "measure": {
+   "n": 134,
+   "mean": 103.83582089552239,
+   "cv": 0.27007245790105133,
+   "p10": 70,
+   "p90": 137,
+   "crinkleRiver": 1.1917868064657056,
+   "crinkleOther": 1.3277310924369747
+  },
+  "extras": null,
+  "feature": "grass_heart",
+  "notes": [
+   "river",
+   "tarn on the river",
+   "grass heart"
+  ],
+  "storedBytes": 2194,
+  "samples": 5
+ },
+ {
+  "key": "m3_mountain",
+  "name": "Mountain: Mistywood",
+  "biome": "mountain",
+  "seed": 347044984,
+  "ranges": {
+   "grass": [
+    12,
+    20
+   ],
+   "stone": [
+    55,
+    70
+   ],
+   "water": [
+    12,
+    20
+   ]
+  },
+  "drawSeed": 347044984,
+  "option": "C",
+  "file": "m3_mountain_C.png",
+  "cols": 480,
+  "rows": 260,
+  "unit": 4,
+  "makeMs": 0.09999996423721313,
+  "prepMs": 24.80000001192093,
+  "planMs": 83.60000002384186,
+  "screenMs": 12.199999988079071,
+  "share": {
+   "today": 0.18484848484848485,
+   "option": 0.20656565656565656
+  },
+  "measure": {
+   "n": 125,
+   "mean": 117.832,
+   "cv": 0.3463683838648701,
+   "p10": 74,
+   "p90": 168,
+   "crinkleRiver": 1.3564398801882755,
+   "crinkleOther": 1.3655677655677656
+  },
+  "extras": {
+   "holes": 2,
+   "banks": 1
+  },
+  "feature": "grass_heart",
+  "notes": [
+   "river",
+   "tarn on the river",
+   "grass heart"
+  ],
+  "storedBytes": 2518,
+  "samples": 5
+ },
+ {
+  "key": "m3_mountain",
+  "name": "Mountain: Mistywood",
+  "biome": "mountain",
+  "seed": 347044984,
+  "ranges": {
+   "grass": [
+    12,
+    20
+   ],
+   "stone": [
+    55,
+    70
+   ],
+   "water": [
+    12,
+    20
+   ]
+  },
+  "drawSeed": 347044984,
+  "option": "D",
+  "file": "m3_mountain_D.png",
+  "cols": 480,
+  "rows": 260,
+  "unit": 4,
+  "makeMs": 0,
+  "prepMs": 23.599999964237213,
+  "planMs": 138.4000000357628,
+  "screenMs": 11.599999964237213,
+  "share": {
+   "today": 0.18484848484848485,
+   "option": 0.18838383838383838
+  },
+  "measure": {
+   "n": 134,
+   "mean": 94.42537313432835,
+   "cv": 0.36045459980098554,
+   "p10": 60,
+   "p90": 134,
+   "crinkleRiver": 0.8969534050179212,
+   "crinkleOther": 1.3093877551020408
+  },
+  "extras": null,
+  "feature": "grass_heart",
+  "notes": [
+   "river",
+   "tarn on the river",
+   "grass heart"
+  ],
+  "storedBytes": 5234,
+  "samples": 5
+ },
+ {
+  "key": "m4_bog",
+  "name": "Bog: Misty Hill",
+  "biome": "bog",
+  "seed": 3263023763,
+  "ranges": {
+   "grass": [
+    40,
+    50
+   ],
+   "stone": [
+    10,
+    12
+   ],
+   "water": [
+    40,
+    50
+   ]
+  },
+  "drawSeed": 3263023763,
+  "option": "A",
+  "file": "m4_bog_A.png",
+  "cols": 480,
+  "rows": 260,
+  "unit": 4,
+  "makeMs": 161.39999997615814,
+  "prepMs": 6.200000047683716,
+  "planMs": 130.29999995231628,
+  "screenMs": 15.100000023841858,
+  "share": {
+   "today": 0.454040404040404,
+   "option": 0.454040404040404
+  },
+  "measure": {
+   "n": 52,
+   "mean": 55.05769230769231,
+   "cv": 0.9795169911233433,
+   "p10": 36,
+   "p90": 51,
+   "crinkleRiver": 0.7117031398667936,
+   "crinkleOther": 1.5087918321043676
+  },
+  "extras": null,
+  "feature": "river",
+  "notes": [
+   "river",
+   "mere, pools",
+   "biggest region raised"
+  ],
+  "storedBytes": 3972,
+  "samples": 5
+ },
+ {
+  "key": "m4_bog",
+  "name": "Bog: Misty Hill",
+  "biome": "bog",
+  "seed": 3263023763,
+  "ranges": {
+   "grass": [
+    40,
+    50
+   ],
+   "stone": [
+    10,
+    12
+   ],
+   "water": [
+    40,
+    50
+   ]
+  },
+  "drawSeed": 3263023763,
+  "option": "B",
+  "file": "m4_bog_B.png",
+  "cols": 480,
+  "rows": 260,
+  "unit": 4,
+  "makeMs": 0,
+  "prepMs": 16.80000001192093,
+  "planMs": 69,
+  "screenMs": 11.199999988079071,
+  "share": {
+   "today": 0.454040404040404,
+   "option": 0.45454545454545453
+  },
+  "measure": {
+   "n": 50,
+   "mean": 55.54,
+   "cv": 0.7698262591782863,
+   "p10": 36,
+   "p90": 59,
+   "crinkleRiver": 1.2190847127555988,
+   "crinkleOther": 1.5087918321043676
+  },
+  "extras": null,
+  "feature": "river",
+  "notes": [
+   "river",
+   "mere, pools",
+   "biggest region raised"
+  ],
+  "storedBytes": 3007,
+  "samples": 5
+ },
+ {
+  "key": "m4_bog",
+  "name": "Bog: Misty Hill",
+  "biome": "bog",
+  "seed": 3263023763,
+  "ranges": {
+   "grass": [
+    40,
+    50
+   ],
+   "stone": [
+    10,
+    12
+   ],
+   "water": [
+    40,
+    50
+   ]
+  },
+  "drawSeed": 3263023763,
+  "option": "C",
+  "file": "m4_bog_C.png",
+  "cols": 480,
+  "rows": 260,
+  "unit": 4,
+  "makeMs": 0.10000002384185791,
+  "prepMs": 15.100000023841858,
+  "planMs": 74.09999996423721,
+  "screenMs": 11.900000035762787,
+  "share": {
+   "today": 0.454040404040404,
+   "option": 0.4595959595959596
+  },
+  "measure": {
+   "n": 50,
+   "mean": 58.26,
+   "cv": 0.808412540541469,
+   "p10": 36,
+   "p90": 62,
+   "crinkleRiver": 1.2913705583756345,
+   "crinkleOther": 1.5290159798149705
+  },
+  "extras": {
+   "holes": 0,
+   "banks": 0
+  },
+  "feature": "river",
+  "notes": [
+   "river",
+   "mere, pools",
+   "biggest region raised"
+  ],
+  "storedBytes": 3118,
+  "samples": 5
+ },
+ {
+  "key": "m4_bog",
+  "name": "Bog: Misty Hill",
+  "biome": "bog",
+  "seed": 3263023763,
+  "ranges": {
+   "grass": [
+    40,
+    50
+   ],
+   "stone": [
+    10,
+    12
+   ],
+   "water": [
+    40,
+    50
+   ]
+  },
+  "drawSeed": 3263023763,
+  "option": "D",
+  "file": "m4_bog_D.png",
+  "cols": 480,
+  "rows": 260,
+  "unit": 4,
+  "makeMs": 0,
+  "prepMs": 17.400000035762787,
+  "planMs": 95.79999995231628,
+  "screenMs": 10.800000011920929,
+  "share": {
+   "today": 0.454040404040404,
+   "option": 0.45454545454545453
+  },
+  "measure": {
+   "n": 50,
+   "mean": 56.2,
+   "cv": 0.7431845658002679,
+   "p10": 34,
+   "p90": 61,
+   "crinkleRiver": 0.780439121756487,
+   "crinkleOther": 1.5087918321043676
+  },
+  "extras": null,
+  "feature": "river",
+  "notes": [
+   "river",
+   "mere, pools",
+   "biggest region raised"
+  ],
+  "storedBytes": 5936,
+  "samples": 5
+ },
+ {
+  "key": "m5_coast",
+  "name": "Coast: Hazel Glen",
+  "biome": "coast",
+  "seed": 3983565812,
+  "ranges": {
+   "grass": [
+    20,
+    30
+   ],
+   "stone": [
+    25,
+    40
+   ],
+   "water": [
+    35,
+    45
+   ]
+  },
+  "drawSeed": 3983565812,
+  "option": "A",
+  "file": "m5_coast_A.png",
+  "cols": 480,
+  "rows": 260,
+  "unit": 4,
+  "makeMs": 72.40000003576279,
+  "prepMs": 9.099999964237213,
+  "planMs": 116.40000003576279,
+  "screenMs": 14.100000023841858,
+  "share": {
+   "today": 0.3661616161616162,
+   "option": 0.3661616161616162
+  },
+  "measure": {
+   "n": 120,
+   "mean": 89.625,
+   "cv": 0.8339004545773415,
+   "p10": 52,
+   "p90": 99,
+   "crinkleRiver": 0.6831578947368421,
+   "crinkleOther": 1.4124748490945673
+  },
+  "extras": null,
+  "feature": "river",
+  "notes": [
+   "river",
+   "sea, 2 islands"
+  ],
+  "storedBytes": 2912,
+  "samples": 5
+ },
+ {
+  "key": "m5_coast",
+  "name": "Coast: Hazel Glen",
+  "biome": "coast",
+  "seed": 3983565812,
+  "ranges": {
+   "grass": [
+    20,
+    30
+   ],
+   "stone": [
+    25,
+    40
+   ],
+   "water": [
+    35,
+    45
+   ]
+  },
+  "drawSeed": 3983565812,
+  "option": "B",
+  "file": "m5_coast_B.png",
+  "cols": 480,
+  "rows": 260,
+  "unit": 4,
+  "makeMs": 0,
+  "prepMs": 15.699999988079071,
+  "planMs": 82.79999995231628,
+  "screenMs": 10.900000035762787,
+  "share": {
+   "today": 0.3661616161616162,
+   "option": 0.3616161616161616
+  },
+  "measure": {
+   "n": 115,
+   "mean": 84.81739130434782,
+   "cv": 0.6199119206997162,
+   "p10": 54,
+   "p90": 94,
+   "crinkleRiver": 1.1768292682926829,
+   "crinkleOther": 1.4124748490945673
+  },
+  "extras": null,
+  "feature": "river",
+  "notes": [
+   "river",
+   "sea, 2 islands"
+  ],
+  "storedBytes": 2290,
+  "samples": 5
+ },
+ {
+  "key": "m5_coast",
+  "name": "Coast: Hazel Glen",
+  "biome": "coast",
+  "seed": 3983565812,
+  "ranges": {
+   "grass": [
+    20,
+    30
+   ],
+   "stone": [
+    25,
+    40
+   ],
+   "water": [
+    35,
+    45
+   ]
+  },
+  "drawSeed": 3983565812,
+  "option": "C",
+  "file": "m5_coast_C.png",
+  "cols": 480,
+  "rows": 260,
+  "unit": 4,
+  "makeMs": 0,
+  "prepMs": 21.299999952316284,
+  "planMs": 86.19999998807907,
+  "screenMs": 14.200000047683716,
+  "share": {
+   "today": 0.3661616161616162,
+   "option": 0.36818181818181817
+  },
+  "measure": {
+   "n": 106,
+   "mean": 84.99056603773585,
+   "cv": 0.6541112222944615,
+   "p10": 56,
+   "p90": 101,
+   "crinkleRiver": 1.2687350835322195,
+   "crinkleOther": 1.4145420207743153
+  },
+  "extras": {
+   "holes": 1,
+   "banks": 1
+  },
+  "feature": "river",
+  "notes": [
+   "river",
+   "sea, 2 islands"
+  ],
+  "storedBytes": 2341,
+  "samples": 5
+ },
+ {
+  "key": "m5_coast",
+  "name": "Coast: Hazel Glen",
+  "biome": "coast",
+  "seed": 3983565812,
+  "ranges": {
+   "grass": [
+    20,
+    30
+   ],
+   "stone": [
+    25,
+    40
+   ],
+   "water": [
+    35,
+    45
+   ]
+  },
+  "drawSeed": 3983565812,
+  "option": "D",
+  "file": "m5_coast_D.png",
+  "cols": 480,
+  "rows": 260,
+  "unit": 4,
+  "makeMs": 0,
+  "prepMs": 22.69999998807907,
+  "planMs": 104.89999997615814,
+  "screenMs": 11.699999988079071,
+  "share": {
+   "today": 0.3661616161616162,
+   "option": 0.35808080808080806
+  },
+  "measure": {
+   "n": 114,
+   "mean": 72.95614035087719,
+   "cv": 0.6909483201668758,
+   "p10": 47,
+   "p90": 94,
+   "crinkleRiver": 1.025,
+   "crinkleOther": 1.4124748490945673
+  },
+  "extras": null,
+  "feature": "river",
+  "notes": [
+   "river",
+   "sea, 2 islands"
+  ],
+  "storedBytes": 4554,
+  "samples": 5
+ },
+ {
+  "key": "m6_flower",
+  "name": "Flower meadow",
+  "biome": "flower_meadow",
+  "seed": 3576916120,
+  "ranges": {
+   "grass": [
+    55,
+    70
+   ],
+   "stone": [
+    10,
+    12
+   ],
+   "water": [
+    20,
+    30
+   ]
+  },
+  "drawSeed": 3576916120,
+  "option": "A",
+  "file": "m6_flower_A.png",
+  "cols": 480,
+  "rows": 260,
+  "unit": 4,
+  "makeMs": 107.39999997615814,
+  "prepMs": 5,
+  "planMs": 122.80000001192093,
+  "screenMs": 12.899999976158142,
+  "share": {
+   "today": 0.20404040404040405,
+   "option": 0.20404040404040405
+  },
+  "measure": {
+   "n": 297,
+   "mean": 66.74747474747475,
+   "cv": 0.31607461807093273,
+   "p10": 44,
+   "p90": 93,
+   "crinkleRiver": 0.5018867924528302,
+   "crinkleOther": 1.4347399411187438
+  },
+  "extras": null,
+  "feature": "none",
+  "notes": [
+   "river and 2 streams joining it"
+  ],
+  "storedBytes": 3257,
+  "samples": 5
+ },
+ {
+  "key": "m6_flower",
+  "name": "Flower meadow",
+  "biome": "flower_meadow",
+  "seed": 3576916120,
+  "ranges": {
+   "grass": [
+    55,
+    70
+   ],
+   "stone": [
+    10,
+    12
+   ],
+   "water": [
+    20,
+    30
+   ]
+  },
+  "drawSeed": 3576916120,
+  "option": "B",
+  "file": "m6_flower_B.png",
+  "cols": 480,
+  "rows": 260,
+  "unit": 4,
+  "makeMs": 0,
+  "prepMs": 17.399999976158142,
+  "planMs": 70.5,
+  "screenMs": 10.899999976158142,
+  "share": {
+   "today": 0.20404040404040405,
+   "option": 0.1994949494949495
+  },
+  "measure": {
+   "n": 297,
+   "mean": 68.53198653198653,
+   "cv": 0.33386955473308383,
+   "p10": 47,
+   "p90": 98,
+   "crinkleRiver": 1.146326654523376,
+   "crinkleOther": 1.4347399411187438
+  },
+  "extras": null,
+  "feature": "none",
+  "notes": [
+   "river and 2 streams joining it"
+  ],
+  "storedBytes": 3175,
+  "samples": 5
+ },
+ {
+  "key": "m6_flower",
+  "name": "Flower meadow",
+  "biome": "flower_meadow",
+  "seed": 3576916120,
+  "ranges": {
+   "grass": [
+    55,
+    70
+   ],
+   "stone": [
+    10,
+    12
+   ],
+   "water": [
+    20,
+    30
+   ]
+  },
+  "drawSeed": 3576916120,
+  "option": "C",
+  "file": "m6_flower_C.png",
+  "cols": 480,
+  "rows": 260,
+  "unit": 4,
+  "makeMs": 0,
+  "prepMs": 21.19999998807907,
+  "planMs": 84.09999996423721,
+  "screenMs": 11.5,
+  "share": {
+   "today": 0.20404040404040405,
+   "option": 0.2
+  },
+  "measure": {
+   "n": 287,
+   "mean": 68.42857142857143,
+   "cv": 0.34917024523347867,
+   "p10": 45,
+   "p90": 103,
+   "crinkleRiver": 1.1736852319037454,
+   "crinkleOther": 1.4443405051449953
+  },
+  "extras": {
+   "holes": 2,
+   "banks": 1
+  },
+  "feature": "none",
+  "notes": [
+   "river and 2 streams joining it"
+  ],
+  "storedBytes": 3886,
+  "samples": 5
+ },
+ {
+  "key": "m6_flower",
+  "name": "Flower meadow",
+  "biome": "flower_meadow",
+  "seed": 3576916120,
+  "ranges": {
+   "grass": [
+    55,
+    70
+   ],
+   "stone": [
+    10,
+    12
+   ],
+   "water": [
+    20,
+    30
+   ]
+  },
+  "drawSeed": 3576916120,
+  "option": "D",
+  "file": "m6_flower_D.png",
+  "cols": 480,
+  "rows": 260,
+  "unit": 4,
+  "makeMs": 0,
+  "prepMs": 19.19999998807907,
+  "planMs": 119.30000001192093,
+  "screenMs": 10.699999988079071,
+  "share": {
+   "today": 0.20404040404040405,
+   "option": 0.20252525252525252
+  },
+  "measure": {
+   "n": 297,
+   "mean": 67.73400673400674,
+   "cv": 0.45184924511158,
+   "p10": 42,
+   "p90": 98,
+   "crinkleRiver": 0.7480282274802823,
+   "crinkleOther": 1.4347399411187438
+  },
+  "extras": null,
+  "feature": "none",
+  "notes": [
+   "river and 2 streams joining it"
+  ],
+  "storedBytes": 8476,
+  "samples": 5
+ },
+ {
+  "key": "m5_coast",
+  "name": "Coast: Hazel Glen",
+  "biome": "coast",
+  "seed": 3983565812,
+  "ranges": {
+   "grass": [
+    20,
+    30
+   ],
+   "stone": [
+    25,
+    40
+   ],
+   "water": [
+    35,
+    45
+   ]
+  },
+  "drawSeed": 3983565812,
+  "option": "B",
+  "kind": "fresh",
+  "file": "m5_coast_B_fresh.png",
+  "cols": 480,
+  "rows": 260,
+  "unit": 4,
+  "makeMs": 0,
+  "prepMs": 19.80000001192093,
+  "planMs": 83,
+  "screenMs": 11.200000047683716,
+  "share": {
+   "today": 0.3661616161616162,
+   "option": 0.3616161616161616
+  },
+  "measure": {
+   "n": 115,
+   "mean": 84.81739130434782,
+   "cv": 0.6199119206997162,
+   "p10": 54,
+   "p90": 94,
+   "crinkleRiver": 1.1768292682926829,
+   "crinkleOther": 1.4124748490945673
+  },
+  "extras": null,
+  "feature": "river",
+  "notes": [
+   "river",
+   "sea, 2 islands"
+  ],
+  "storedBytes": 2401,
+  "samples": 5
+ },
+ {
+  "key": "m5_coast",
+  "name": "Coast: Hazel Glen",
+  "biome": "coast",
+  "seed": 3983565812,
+  "ranges": {
+   "grass": [
+    20,
+    30
+   ],
+   "stone": [
+    25,
+    40
+   ],
+   "water": [
+    35,
+    45
+   ]
+  },
+  "drawSeed": 3983565812,
+  "option": "C",
+  "kind": "fresh",
+  "file": "m5_coast_C_fresh.png",
+  "cols": 480,
+  "rows": 260,
+  "unit": 4,
+  "makeMs": 0,
+  "prepMs": 21.80000001192093,
+  "planMs": 86.19999998807907,
+  "screenMs": 11.900000035762787,
+  "share": {
+   "today": 0.3661616161616162,
+   "option": 0.36818181818181817
+  },
+  "measure": {
+   "n": 106,
+   "mean": 84.99056603773585,
+   "cv": 0.6541112222944615,
+   "p10": 56,
+   "p90": 101,
+   "crinkleRiver": 1.2687350835322195,
+   "crinkleOther": 1.4145420207743153
+  },
+  "extras": {
+   "holes": 1,
+   "banks": 1
+  },
+  "feature": "river",
+  "notes": [
+   "river",
+   "sea, 2 islands"
+  ],
+  "storedBytes": 2479,
+  "samples": 5
+ }
+]
