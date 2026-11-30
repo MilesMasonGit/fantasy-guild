@@ -22,8 +22,8 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 }));
 
 /**
- * ⭐ The Starter Camp has a small patch of Stone ground (owner, 2026-11-01), so a mine that stands
- * only on Stone can still be built and moved at home: under the camp's Tokens that stand on Stone
+ * ⭐ The Starter Camp has a patch of Stone ground of at least a tenth of the mat, so a mine that
+ * stands only on Stone can be built and moved at home: under the camp's Tokens that stand on Stone
  * (its mines), else under its mining nodes, else a step out from the Hall where nothing stands.
  * Never in the Hall's clearing, never on the pond, never under a Token that neither mines nor stands
  * on Stone.
@@ -50,15 +50,16 @@ afterEach(() => {
 });
 
 describe('⭐ the Starter Camp\'s Stone patch', () => {
-    it('⭐ lies under the camp\'s mines first, small, out of the Hall\'s clearing', () => {
+    it('⭐ lies under the camp\'s mines first, grown to the floor, out of the Hall\'s clearing', () => {
         const mine = { typeId: 'token_mine', x: 1360, y: 760 };
         const standing = [HALL, mine, { typeId: 'token_vein', x: 400, y: 900 }, { typeId: 'token_tree', x: 300, y: 300 }];
         const terrain = StarterCamp.starterCampTerrain(standing, MAT, 7, { typeOf });
         expect(terrainAt(terrain, mine.x, mine.y)).toBe(TERRAIN.STONE);
         expect(terrainAt(terrain, 400, 900)).not.toBe(TERRAIN.STONE);
-        const n = stoneCells(terrain);
-        expect(n).toBeGreaterThan(12);
-        expect(n).toBeLessThan(80);
+        // A little over a tenth of the mat, every place's floor; not much more.
+        const share = StarterCamp.campGroundShares(terrain)[TERRAIN.STONE];
+        expect(share).toBeGreaterThanOrEqual(StarterCamp.CAMP_FLOOR);
+        expect(share).toBeLessThan(StarterCamp.CAMP_FLOOR * 1.5);
         const { shapes } = readStone(terrain.stone);
         expect(shapes).toHaveLength(1);
         expect(shapes[0].k).toBe(STONE_SHAPE.OUTCROP);
