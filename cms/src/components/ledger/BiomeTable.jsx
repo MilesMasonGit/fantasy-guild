@@ -69,7 +69,7 @@ export function NumberBox({ value, min, max, step = 1, label, onCommit, disabled
 }
 
 /** A `[least, most]` pair: moving one past the other moves the other with it. */
-function RangeBoxes({ range, min, max, step, label, onChange, disabled, toShown = (v) => v, fromShown = (v) => v }) {
+export function RangeBoxes({ range, min, max, step, label, onChange, disabled, toShown = (v) => v, fromShown = (v) => v }) {
   const [lo, hi] = range.map(toShown);
   return (
     <span className="flex items-center gap-1">
@@ -83,9 +83,10 @@ function RangeBoxes({ range, min, max, step, label, onChange, disabled, toShown 
 }
 
 /**
- * The biome table: each biome's inland water shapes, its sea's share and its Stone patches, the
- * ranges every new place of that biome rolls within (`src/config/biomeTerrain.js`). Grass is what
- * is left. Edits land in the workspace's world tables and reach the game with Sync.
+ * The biome table's odd-layout half: each biome's inland water shapes, its sea's share and its Stone
+ * patches, the ranges a wild place's odd layout (islands, a chasm, mostly water, cramped) rolls within
+ * (`src/config/biomeTerrain.js`), as every place was made before the terrain shares. Grass is what is
+ * left. Edits land in the workspace's world tables and reach the game with Sync.
  */
 export default function BiomeTable() {
   const worldRecord = useEntityStore((s) => s.world);
@@ -97,12 +98,13 @@ export default function BiomeTable() {
 
   return (
     <section className={`${card} space-y-2`} aria-label="Biome terrain">
-      <h3 className={sectionHead}>Biome terrain</h3>
+      <h3 className={sectionHead}>Biome terrain: wild odd layouts</h3>
       <p className="text-[10px] text-gray-500">
-        What ground each biome brings to a new place: the inland water shapes it can roll (one picked per place; a shape listed twice
-        comes twice as often), how much of the mat its sea takes, and how many Stone patches it has. Grass is what is left. Each new
-        place rolls every range once from its own seed; a range of one number gives exactly that. A wild place&apos;s odd layout still
-        adds its own water or Stone on top.
+        What ground each biome brings to a wild place with an odd layout (islands, a chasm, mostly water, cramped), made as every
+        place was before the terrain shares: the inland water shapes it can roll (one picked per place; a shape listed twice comes
+        twice as often), how much of the mat its sea takes, and how many Stone patches it has. Grass is what is left. Each such place
+        rolls every range once from its own seed; a range of one number gives exactly that, and its odd layout adds its own water or
+        Stone on top. Every other new place takes its ground from the biome ground shares above.
       </p>
       {!editable && (
         <p className="text-[11px]" style={{ color: 'var(--color-warning)' }}>

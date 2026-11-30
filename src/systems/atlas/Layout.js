@@ -337,7 +337,7 @@ function shareGround(spec, mat, fallbackSeed) {
     }
     return {
         cells, dryReach: 0, keepDry: () => false, record: null, sampled: { sea, sample: field }, water, stoneRecord: null, stone,
-        made, codes, rivers, seed,
+        made, codes, rivers, seed, ranges,
         hall: made.hall ? { x: made.hall.x, y: made.hall.y } : hallSpot(mat)
     };
 }
@@ -1003,17 +1003,19 @@ export const SHARE_GROUND_VERSION = 1;
  * A ground by shares as a Region stores it: the cells every rule reads (`encodeTerrain`), and
  * beside them `fine`, the 8-unit map the ground is drawn from (`FineGround.encodeFine`), `rivers`,
  * the rivers' own record (`WaterShapes`, drawn with their bars), `hall`, where the Hall stands, and
- * `recipe`, what made it: the biome, its rolled shares (percent, to a tenth) and feature, the
- * attempt and fix-ups it took, and whether it met every ruling.
+ * `recipe`, what made it: the biome, the seed and the biome's ranges it rolled from (percent), its
+ * rolled shares (percent, to a tenth) and feature, the attempt and fix-ups it took, and whether it
+ * met every ruling: so the same ground can be made again from the record alone.
  */
 function shareTerrain(cells, terrains, first, biome) {
-    const { made, codes, rivers, seed, hall } = first;
+    const { made, codes, rivers, seed, ranges, hall } = first;
     const map = encodeTerrain(cells, terrains, null, null);
     map.fine = encodeFine(codes, made.nx, made.ny, made.step);
     if (rivers) map.rivers = rivers;
     map.hall = { x: hall.x, y: hall.y };
     map.recipe = {
         v: SHARE_GROUND_VERSION, biome, seed,
+        ranges: { grass: [...ranges.grass], stone: [...ranges.stone], water: [...ranges.water] },
         shares: { grass: tenth(made.targets.grass), stone: tenth(made.targets.stone), water: tenth(made.targets.water) },
         feature: made.feature, attempt: made.attempt, fixups: made.fixups, ok: made.ok
     };
