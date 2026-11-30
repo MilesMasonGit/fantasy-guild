@@ -34,7 +34,7 @@ export const DIALS = Object.freeze({
         width: [150, 0.95], octaves: [[64, 0.55], [32, 0.22]], least: 14,
         mouth: Object.freeze({ lake: [170, 1.25], sea: [260, 2.3], join: [100, 0.7], into: 0.35 }),
         delta: Object.freeze({ banks: [1, 2], along: [0.2, 0.7], len: 0.24, wide: 0.3 }),
-        pools: Object.freeze({ every: 1100, r: [1.7, 2.2], islandFrom: 54, island: 0.42, odds: 0.6 }),
+        pools: Object.freeze({ every: 1100, r: [1.7, 2.2], islandFrom: 70, island: 0.42, odds: 0.6, clear: 260 }),
         bars: Object.freeze({ reach: 70, from: 0.07, span: 0.3, out: [0.3, 1.05], cell: 40 })
     }),
     D: Object.freeze({ spacing: 12, width: [150, 0.7], octaves: [[64, 0.5], [28, 0.22]], least: 16 })
@@ -233,11 +233,12 @@ function codesWith(made, recipe, riverWet, kind, body = bodyWater(made), keep = 
     // As the game's own cleaning does after the river is laid (specks under four cells take their rim's terrain):
     // a sliver of land the new river leaves inside the water is water.
     for (const p of landSpecks(made, samples, SPECK, keep)) { samples[p] = CODE.WATER; wet[p] = 1; }
-    // And a spit of it a sample or two wide (the game's two-cell rule would hand it to the water round it).
-    for (let pass = 0; pass < 2; pass++) {
+    // And a spit of today's river the new one leaves as land beside the water (laid before the game's two-cell rule,
+    // as a port would lay it, nothing that thin would survive): it goes to the water round it.
+    for (let pass = 0; pass < 3; pass++) {
         const flip = [];
         for (let p = 0; p < n; p++) {
-            if (wet[p] || (keep && keep[p])) continue;
+            if (wet[p] || (keep && keep[p]) || !(made.riverS[p] && !body[p])) continue;
             const i = p % made.nx;
             const j = (p - i) / made.nx;
             let w = 0;
@@ -246,7 +247,7 @@ function codesWith(made, recipe, riverWet, kind, body = bodyWater(made), keep = 
                 const jj = j + dj;
                 if ((di || dj) && ii >= 0 && jj >= 0 && ii < made.nx && jj < made.ny && wet[jj * made.nx + ii]) w++;
             }
-            if (w >= 6) flip.push(p);
+            if (w >= 4) flip.push(p);
         }
         for (const p of flip) { samples[p] = CODE.WATER; wet[p] = 1; }
     }
@@ -411,8 +412,11 @@ export function optionC(made, recipe, { kind = 'auto' } = {}) {
         for (let q = 0; q < pools; q++) {
             const s = len * (0.2 + 0.6 * r());
             const k = c.findIndex(p => p.s >= s);
-            if (k < 0 || inBody[k] || mouths.some(mo => Math.abs(c[mo.at].s - s) < 260)) continue;
+            if (k < 0 || inBody[k] || mouths.some(mo => Math.abs(c[mo.at].s - s) < D.pools.clear)) continue;
             const p = c[k];
+            // Not where another river joins or runs near: a pool there swallows the join.
+            const nearOther = courses.some((o, oi) => oi !== ci && o.some(q => (q.x - p.x) * (q.x - p.x) + (q.y - p.y) * (q.y - p.y) < D.pools.clear * D.pools.clear));
+            if (nearOther) continue;
             const rp = p.h * (D.pools.r[0] + (D.pools.r[1] - D.pools.r[0]) * r());
             holes.push({ pool: true, x: p.x, y: p.y, r: rp });
             if (rp >= D.pools.islandFrom && r() < 0.7) {
