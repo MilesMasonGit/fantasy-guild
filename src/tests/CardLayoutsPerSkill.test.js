@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeAll, afterAll, afterEach, beforeEach, vi } from 'vitest';
 import React from 'react';
-import { render, cleanup } from '@testing-library/react';
+import { render, cleanup, fireEvent } from '@testing-library/react';
 import { DndContext } from '@dnd-kit/core';
 import './fixtures/testTokens.js';
 import { pickRecipe } from './fixtures/stations.js';
@@ -30,6 +30,14 @@ import { TokenCard } from '../ui/components/board/TokenCard.jsx';
 import { CHOICE_PICTURE_PX } from '../ui/components/board/TargetSelector.jsx';
 import { CARD_LAYOUTS, CARD_SECTION, inLayoutOrder } from '../ui/components/board/cardLayouts.js';
 import { tokenCardModel, CARD_BLOCK } from '../ui/components/board/tokenCard.js';
+import { DemolishButton } from '../ui/components/drawer/LeaveMatControl.jsx';
+import { bombIconSrc, BOMB_ICON_PX } from '../ui/components/drawer/bombIcon.js';
+import { mapModeIconSrc } from '../ui/components/board/mapModeCursor.js';
+import { MAP_MODE } from '../ui/hooks/useMapMode.js';
+import { EventBus } from '../systems/core/EventBus.js';
+import { BOARD_EVENTS } from '../systems/board/boardEvents.js';
+import { startTheftWatch, resetTheftWatch } from '../ui/components/board/lastTheft.js';
+import * as Thefts from '../systems/board/Thefts.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
     notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
@@ -260,5 +268,70 @@ describe('⭐ the choice shows its output large, apart from the Loot', () => {
         Hideouts.setTarget(hide, camp.id);
         const root = mount('clp_hideout', hide.id);
         expect(root.querySelector('[data-choice-picture] img').getAttribute('src')).toContain(tokenSpritePath('clp_camp'));
+    });
+});
+
+describe('⭐ the owner’s look of 2026-11-30', () => {
+    it('Demolish is a pixel bomb, not the X; marked and refused look as before', () => {
+        const v = fixtures.placeAt('fixture_kitchen', 400, 300);
+        const root = render(h(DemolishButton, { instanceId: v.id })).container;
+        const img = root.querySelector('[data-demolish] img');
+        expect(img.getAttribute('data-demolish-icon')).toBe('bomb');
+        expect(img.getAttribute('src')).toBe(bombIconSrc());
+        expect(img.getAttribute('src')).not.toBe(mapModeIconSrc(MAP_MODE.DEMOLISH));
+        expect(Number(img.getAttribute('width'))).toBe(BOMB_ICON_PX);
+        expect(decodeURIComponent(bombIconSrc())).toContain("shape-rendering='crispEdges'");
+    });
+
+    it('the Change button sits beside the picture, under the name, on every choice; Choose sits there too', () => {
+        const station = pickRecipe(fixtures.placeAt('fixture_kitchen', 400, 300), 'pooled_stew');
+        const check = (root, mark) => {
+            const face = root.querySelector(`[data-choice-face="${mark}"]`);
+            const words = face.querySelector('[data-choice-words]');
+            const btn = face.querySelector(`[data-card-change-${mark}]`);
+            expect(btn.parentElement).toBe(words);
+            expect(words.previousElementSibling?.hasAttribute('data-choice-picture') ?? true).toBe(true);
+            expect(words.firstElementChild).not.toBe(btn);
+        };
+        check(mount('fixture_kitchen', station.id), 'recipe');
+        cleanup();
+        const hide = fixtures.placeAt('clp_hideout', 800, 500);
+        const camp = fixtures.placeAt('clp_camp', 960, 500);
+        Hideouts.setTarget(hide, camp.id);
+        check(mount('clp_hideout', hide.id), 'camp');
+        cleanup();
+        const lab = fixtures.placeAt('clp_lab', 400, 900);
+        fixtures.placeAt('clp_vein', 560, 900);
+        TileModifiers.rebuildAll();
+        Laboratories.setStudyKind(lab, 'clp_vein');
+        check(mount('clp_lab', lab.id), 'node');
+        cleanup();
+        // Nothing picked: the gold words, then Choose, in the same column.
+        const fresh = fixtures.placeAt('clp_hideout', 1700, 900);
+        const root = mount('clp_hideout', fresh.id);
+        fireEvent.click(root.querySelector('[data-camp-back]'));
+        const words = root.querySelector('[data-choice-face="camp"] [data-choice-words]');
+        expect(words.querySelector('[data-target-none]')).not.toBeNull();
+        expect(words.querySelector('[data-card-change-camp]')).not.toBeNull();
+        expect(root.querySelector('[data-choice-face="camp"] [data-choice-picture]')).toBeNull();
+    });
+
+    it('the Hideout’s choice keeps one line, the chance to be caught, even guarded and after a theft', () => {
+        const hide = fixtures.placeAt('clp_hideout', 800, 500);
+        const camp = fixtures.placeAt('clp_camp', 960, 500);
+        SpawnerSystem.attemptSpawn(camp, getTokenType('clp_camp'), Math.random);
+        Hideouts.setTarget(hide, camp.id);
+        Thefts.setGuard(camp, 'clp_enemy');
+        startTheftWatch();
+        EventBus.publish(BOARD_EVENTS.THEFT, { instanceId: hide.id, campId: camp.id, campTypeId: 'clp_camp', caught: true, items: [], guardId: null });
+        try {
+            const face = mount('clp_hideout', hide.id).querySelector('[data-choice-face="camp"] [data-choice-words]');
+            const lines = [...face.children].filter(e => !e.hasAttribute('data-target-chosen') && !e.hasAttribute('data-card-change-camp'));
+            expect(lines).toHaveLength(1);
+            expect(lines[0].textContent).toMatch(/^Caught \d+(\.\d+)?%$/);
+            expect(face.querySelector('[data-card-theft-guard], [data-card-theft-last]')).toBeNull();
+        } finally {
+            resetTheftWatch();
+        }
     });
 });

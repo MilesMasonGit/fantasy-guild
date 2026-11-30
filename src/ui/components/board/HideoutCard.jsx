@@ -6,7 +6,6 @@ import { Section, Heading } from './cardParts.jsx';
 import { getItem } from '../../../config/registries/itemRegistry.js';
 import { chanceText } from '../../../utils/Formatters.js';
 import { lookUpRibbon } from '../encyclopedia/encyclopediaLink.js';
-import { lastTheftText } from './hideoutCard.js';
 
 /**
  * A Hideout's card (`hideoutCard.js` says what): the camp it robs with Change camp, a guard on it,
@@ -21,28 +20,28 @@ const itemName = (id) => getItem(id)?.name || id;
 /** A camp as the target selector shows it: its name and the Crime level a thief is measured against. */
 const campTarget = (camp) => ({ ...camp, sub: camp.crimeLevel != null ? `Crime ${camp.crimeLevel}` : null });
 
-/** The caught odds: the hero's, or the curve's even chance with nobody on it. */
+/**
+ * The one line under the camp (owner 2026-11-30): the chance to be caught, the hero's on it, or
+ * with nobody on it the curve's even chance; the hover says how it was reached. A guard on the camp
+ * is the Hideout's '!' and the list's Guarded; the last theft is its bubble on the mat.
+ */
 const CaughtLine = ({ block }) => {
     if (!block.camp) return null;
     const { caught, curve, skillName } = block;
-    if (caught) {
-        const tip = `${caught.heroName}'s ${skillName} ${caught.thiefLevel} against the camp's ${caught.campLevel}: caught on ${chanceText(caught.chance)} of thefts. Below the camp's level often, above it rarely.`;
-        return (
-            <Tooltip title={tip}>
-                <span data-card-theft-caught={caught.chance} className="ui-text-body text-gi-text cursor-help">
-                    Caught <span className="font-bold tabular-nums" style={{ color: caught.chance > curve.evenChance ? GOLD : undefined }}>{chanceText(caught.chance)}</span>
-                </span>
-            </Tooltip>
-        );
-    }
+    const chance = caught ? caught.chance : curve.evenChance;
+    const tip = caught
+        ? `${caught.heroName}'s ${skillName} ${caught.thiefLevel} against the camp's ${caught.campLevel}: caught on ${chanceText(caught.chance)} of thefts. Below the camp's level often, above it rarely.`
+        : `Caught on ${chanceText(curve.evenChance)} of thefts at the camp's own ${skillName} level; more below it, less above`;
     return (
-        <span data-card-theft-caught="even" className="ui-text-small text-gi-muted">
-            Caught {chanceText(curve.evenChance)} at the camp&apos;s own {skillName} level; more below it, less above
-        </span>
+        <Tooltip title={tip}>
+            <span data-card-theft-caught={caught ? caught.chance : 'even'} className="ui-text-body text-gi-text cursor-help">
+                Caught <span className="font-bold tabular-nums" style={{ color: caught && caught.chance > curve.evenChance ? GOLD : undefined }}>{chanceText(chance)}</span>
+            </span>
+        </Tooltip>
     );
 };
 
-/** The theft: the camp it robs, its guard, the odds, the last theft, Change camp (the target selector's face). */
+/** The theft: the camp it robs, the chance to be caught, Change camp (the target selector's face). */
 export const TheftSection = ({ block, onChangeCamp }) => (
     <TargetChoice
         mark="camp"
@@ -55,17 +54,7 @@ export const TheftSection = ({ block, onChangeCamp }) => (
         changeLabel={block.change?.label}
         onChange={onChangeCamp}
     >
-        {block.guard && (
-            <span data-card-theft-guard={block.guard.typeId} className="ui-text-body" style={{ color: GOLD }}>
-                Guarded: a {block.guard.name} caught a thief and stands on it until beaten
-            </span>
-        )}
         <CaughtLine block={block} />
-        {block.last && (
-            <span data-card-theft-last={block.last.caught ? 'caught' : 'stole'} className="ui-text-small text-gi-muted">
-                Last: {lastTheftText(block.last, itemName)}
-            </span>
-        )}
     </TargetChoice>
 );
 

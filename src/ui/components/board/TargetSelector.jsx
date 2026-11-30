@@ -40,10 +40,10 @@ export const TargetName = ({ target, art = true }) => (
 );
 
 /**
- * The one choice face every card's choice uses, a recipe's or a target's: the heading, the
+ * The one choice face every card's choice uses, a recipe's or a target's: the heading, then the
  * choice's own picture drawn large (what it makes, builds, calls, robs or studies; apart from the
- * Loot below), the pick (`pick`) or the gold `noneText`, the station's own lines (`children`), then
- * the Change button (`changeLabel`) that flips the card to the list.
+ * Loot below) with, beside it, the pick (`pick`) or the gold `noneText`, the Change button
+ * (`changeLabel`) under the name (owner 2026-11-30), and the station's own lines (`children`).
  */
 export const ChoiceFace = ({ mark, block, heading, picture, pick, noneText, noneAttr, changeLabel, onChange, children, ...rest }) => (
     <Section data-card-block={block} data-choice-face={mark} {...rest}>
@@ -54,22 +54,22 @@ export const ChoiceFace = ({ mark, block, heading, picture, pick, noneText, none
                     {picture}
                 </span>
             )}
-            <span className="flex flex-col gap-1 min-w-0 flex-1">
+            <span data-choice-words className="flex flex-col gap-1 min-w-0 flex-1">
                 {pick || <span data-target-none {...noneAttr} className="ui-text-body" style={{ color: GOLD }}>{noneText}</span>}
+                {changeLabel && (
+                    <button
+                        type="button"
+                        {...attr(`data-card-change-${mark}`)}
+                        onClick={(e) => { e.stopPropagation(); onChange?.(); }}
+                        className="ui-frame-chamfer self-start px-3 py-1 ui-text-body font-bold cursor-pointer"
+                        style={{ color: GOLD }}
+                    >
+                        {changeLabel}
+                    </button>
+                )}
                 {children}
             </span>
         </div>
-        {changeLabel && (
-            <button
-                type="button"
-                {...attr(`data-card-change-${mark}`)}
-                onClick={(e) => { e.stopPropagation(); onChange?.(); }}
-                className="ui-frame-chamfer self-start px-3 py-1 ui-text-body font-bold cursor-pointer"
-                style={{ color: GOLD }}
-            >
-                {changeLabel}
-            </button>
-        )}
     </Section>
 );
 

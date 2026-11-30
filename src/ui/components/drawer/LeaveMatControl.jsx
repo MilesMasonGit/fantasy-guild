@@ -9,8 +9,7 @@ import * as Placement from '../../../systems/board/Placement.js';
 import { ENGINE_EVENTS } from '../../../systems/core/engineEvents.js';
 import { t } from '../../../i18n/index.js';
 import { Tooltip } from '../base/Tooltip.jsx';
-import { MAP_MODE } from '../../hooks/useMapMode.js';
-import { mapModeIconSrc, mapModeIconPx } from '../board/mapModeCursor.js';
+import { bombIconSrc, BOMB_ICON_PX } from './bombIcon.js';
 
 const ACTION_CLS = 'w-full px-3 py-2 border-2 text-xs font-bold transition-colors cursor-pointer';
 
@@ -37,15 +36,15 @@ function useLeaveView(instanceId) {
 }
 
 /**
- * Demolish as an icon in the card's name band (owner 2026-11-29): the Controls panel's Demolish
- * mark. A click marks the Token (a Construction hero takes it down) or, marked, cancels it, as the
+ * Demolish as an icon in the card's name band (owner 2026-11-29): a pixel bomb (owner 2026-11-30;
+ * an X read as Close). A click marks the Token (a Construction hero takes it down) or, marked, cancels it, as the
  * card's old Demolish button did, with no confirm; on a marked Token it stands on a gold square.
  * A Token `Demolition.canMark` refuses shows it greyed, its reason on hover.
  */
 export const DemolishButton = ({ instanceId }) => {
     const view = useLeaveView(instanceId);
     if (!view) return null;
-    const px = mapModeIconPx(MAP_MODE.DEMOLISH);
+    const px = BOMB_ICON_PX;
     const tip = view.refusal || t(view.marked ? 'demolish.cancel' : 'demolish.mark');
     return (
         <Tooltip title={tip}>
@@ -68,7 +67,8 @@ export const DemolishButton = ({ instanceId }) => {
                 )}
             >
                 <img
-                    src={mapModeIconSrc(MAP_MODE.DEMOLISH)}
+                    data-demolish-icon="bomb"
+                    src={bombIconSrc()}
                     alt=""
                     draggable={false}
                     width={px}

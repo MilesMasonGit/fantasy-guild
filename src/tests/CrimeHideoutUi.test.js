@@ -137,7 +137,7 @@ describe('a Hideout\'s card', () => {
         expect(root.querySelector(`[data-camp-option="${pasture.id}"]`)?.getAttribute('data-camp-selected')).toBe('true');
     });
 
-    it('a guarded camp says so on the card and in the list', () => {
+    it('a guarded camp says so in the list; the choice itself keeps only the caught chance (owner 2026-11-30)', () => {
         const { hide, pasture } = scene();
         const guard = Thefts.setGuard(pasture, 'chu_cow');
         expect(guard).not.toBeNull();
@@ -145,7 +145,9 @@ describe('a Hideout\'s card', () => {
         expect(theft.guard).toMatchObject({ id: guard.id, name: 'UI Cow' });
         expect(theft.options[0].guarded).toBe(true);
         const view = mount(h(TokenCard, { typeId: 'chu_hideout', instanceId: hide.id, onClose: () => {} }));
-        expect(view.container.querySelector('[data-card-theft-guard="chu_cow"]')).not.toBeNull();
+        expect(view.container.querySelector('[data-card-theft-guard]')).toBeNull();
+        act(() => { fireEvent.click(view.container.querySelector('[data-card-change-camp]')); });
+        expect(view.container.querySelector(`[data-camp-option="${pasture.id}"] [data-camp-guarded]`)).not.toBeNull();
     });
 
     it('names its last theft, as heard', () => {
