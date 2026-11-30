@@ -55,6 +55,8 @@ const SEED = 4242;
 const OPTIONS = { mat: MAT, crowding: { hitboxPct: 80, overlapPct: 40 }, artRadius: () => 64 };
 const builtIn = normaliseBiomeTable(undefined).biomes;
 const V1 = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'fixtures/groundV1.json'), 'utf8'));
+/** The river's dials without its character: the plain river laid as water. */
+const PLAIN = Object.freeze({ ...RIVER_WATER, mouth: null });
 
 const rangesFor = (biome) => rangesOf(BIOME_TERRAIN_DEFAULTS[biome]?.shares || BIOME_RECIPES[biome].shares, BIOME_RECIPES[biome].shares);
 const groundOf = (biome, seed) => makeGround(BIOME_RECIPES[biome], rangesFor(biome), seed, MAT);
@@ -198,13 +200,13 @@ describe('⭐ stopped where it enters the sea or a lake', () => {
             return most;
         };
         const reachK = 1 + RIVER_WATER.width[1] / 2 + RIVER_WATER.octaves.reduce((n, [, a]) => n + a / 2, 0);
-        const stopped = layRivers(lattice, MAT, [c], RIVER_WATER, 7, sea);
+        const stopped = layRivers(lattice, MAT, [c], PLAIN, 7, sea);
         expect(furthest(stopped.wet)).toBeLessThanOrEqual(1000 + RIVER_WATER.into + 30 + 30 * reachK + 8);
         expect(furthest(stopped.wet)).toBeGreaterThan(1000 + RIVER_WATER.into);
-        expect(furthest(layRivers(lattice, MAT, [c], RIVER_WATER, 7, null).wet)).toBeGreaterThan(1600);
+        expect(furthest(layRivers(lattice, MAT, [c], PLAIN, 7, null).wet)).toBeGreaterThan(1600);
     });
 
-    it('on a Coast a river is cut only where it lay in the sea: what the whole course would add lies under the sea', () => {
+    it('on a Coast a river is cut only where it lay in the sea: what the whole course would add (outside its own islands and banks) lies under the sea', () => {
         const seeds = seedsOf(160, 77).filter(s => groundOf('coast', s).feature === FEATURE.RIVER).slice(0, 4);
         expect(seeds.length).toBe(4);
         expect(BIOME_RECIPES.coast.form).toBe(WATER_FORM.SEA);
@@ -217,7 +219,7 @@ describe('⭐ stopped where it enters the sea or a lake', () => {
             let kept = 0;
             for (let p = 0; p < whole.length; p++) {
                 if (g.riverS[p]) kept++;
-                if (!whole[p] || g.riverS[p]) continue;
+                if (!whole[p] || g.riverS[p] || g.isle[p]) continue;
                 cut++;
                 if (codes[p] === FINE.SEA) underSea++;
             }
@@ -237,6 +239,135 @@ describe('⭐ stopped where it enters the sea or a lake', () => {
         // Each runs on 40 units and its half-width into the water it meets, no further, and not off its own end.
         expect(got.map(s => [c[s.a].x, c[s.b].x])).toEqual([[0, 250], [540, 850], [840, 1000]]);
     });
+});
+
+describe('⭐ a river\'s character: mouths, a delta at the sea, pools and narrows, now and then an island', () => {
+    // A course along y = 240 from x = 0 to 1600 (half-width 30) over a 1760 x 480 lattice, water past x = 1000.
+    const lattice = { nx: 220, ny: 60, step: 8 };
+    const course = () => Array.from({ length: 201 }, (_, k) => ({ x: k * 8, y: 240, h: 30, s: k * 8 }));
+    const water = (p) => (p.x >= 1000 ? 1 : 0);
+    /** The laid river's width (wet samples down a column) at x. */
+    const widthAt = (wet, x) => {
+        const i = Math.floor(x / 8);
+        let n = 0;
+        for (let j = 0; j < lattice.ny; j++) n += wet[j * lattice.nx + i];
+        return n * 8;
+    };
+    const laidAt = (laid, x) => laid.courses.flat().find(p => Math.abs(p.x - x) < 4);
+
+    it('where it meets a lake it widens over its last stretch, to about 2.25 times; at the sea further and wider, to about 3.3 times', () => {
+        const [Lk, Fk] = RIVER_WATER.mouth.lake;
+        const [Ls, Fs] = RIVER_WATER.mouth.sea;
+        const lake = layRivers(lattice, MAT, [course()], RIVER_WATER, 7, water, () => false);
+        const sea = layRivers(lattice, MAT, [course()], RIVER_WATER, 7, water, () => true);
+        // The dry point nearest the shore is the widest: 1 + F times; up its stretch it eases back to its own width.
+        expect(laidAt(lake, 992).h / 30).toBeCloseTo(1 + Fk * (1 - 0 / Lk) * (1 - 0 / Lk), 1);
+        expect(laidAt(sea, 992).h / 30).toBeCloseTo(1 + Fs, 1);
+        expect(laidAt(lake, 816).h).toBe(30);
+        expect(992 - 816).toBeGreaterThan(Lk);
+        expect(992 - 808).toBeLessThan(Ls);
+        expect(laidAt(sea, 808).h).toBeGreaterThan(laidAt(lake, 808).h);
+        // Drawn: the mouth is far wider than the river upstream, and wider at the sea than at a lake.
+        const plain = layRivers(lattice, MAT, [course()], PLAIN, 7, water);
+        expect(widthAt(lake.wet, 980)).toBeGreaterThan(1.6 * widthAt(plain.wet, 980));
+        expect(widthAt(sea.wet, 980)).toBeGreaterThan(widthAt(lake.wet, 980));
+        // Upstream of the mouth and of any pool (none before a fifth of its length) it is the plain river.
+        expect(widthAt(lake.wet, 150)).toBe(widthAt(plain.wet, 150));
+    });
+
+    it('a small delta at the sea: one or two sand banks in the mouth, long the way the river runs, kept land; none at a lake', () => {
+        let seen = 0;
+        for (const salt of [1, 2, 3, 4, 5, 6, 7, 8]) {
+            const sea = layRivers(lattice, MAT, [course()], RIVER_WATER, salt, water, () => true);
+            const banks = sea.banks.filter(b => b.kind === 2);
+            expect(banks.length).toBeGreaterThanOrEqual(RIVER_WATER.delta.banks[0]);
+            expect(banks.length).toBeLessThanOrEqual(RIVER_WATER.delta.banks[1]);
+            for (const b of banks) {
+                // In the mouth's stretch, long the way the river runs (its long axis along x).
+                expect(b.x).toBeGreaterThan(1000 - RIVER_WATER.mouth.sea[0]);
+                expect(b.x).toBeLessThan(1000);
+                expect(Math.abs(b.ux)).toBeCloseTo(1, 6);
+                expect(b.a).toBeGreaterThan(b.b);
+            }
+            const kept = sea.dry.reduce((n, v) => n + (v === 2 ? 1 : 0), 0);
+            if (kept) seen++;
+            for (let p = 0; p < sea.dry.length; p++) if (sea.dry[p]) expect(sea.wet[p]).toBe(0);
+            const lake = layRivers(lattice, MAT, [course()], RIVER_WATER, salt, water, () => false);
+            expect(lake.banks.filter(b => b.kind === 2)).toEqual([]);
+        }
+        expect(seen).toBeGreaterThan(5);
+    });
+
+    it('a stream joining another river opens in a small fan', () => {
+        // A stream from the top edge down to the river along y = 240, ending on it.
+        const stream = Array.from({ length: 26 }, (_, k) => ({ x: 600, y: k * 8, h: 14, s: k * 8 }));
+        const out = layRivers(lattice, MAT, [course(), stream], RIVER_WATER, 7, () => 0);
+        const end = out.courses[1][out.courses[1].length - 1];
+        expect(end.h / 14).toBeCloseTo(1 + RIVER_WATER.mouth.join[1], 1);
+        expect(out.courses[1][0].h).toBe(14);
+    });
+
+    it('pools and narrows along the places\' rivers: the widest tenth about twice the narrowest; a pool now and then, some with an island the river parts round', () => {
+        const spreads = [];
+        let pools = 0;
+        let islands = 0;
+        let parted = 0;
+        for (const [biome, seed] of [...riverSeeds('mountain', 4, 3).map(s => ['mountain', s]), ...riverSeeds('meadow', 4, 5).map(s => ['meadow', s])]) {
+            const g = groundOf(biome, seed);
+            const read = readWater(g.rivers);
+            const widths = [];
+            for (const c of coursesOf(read, RIVER_WATER.spacing)) {
+                for (let k = 4; k + 4 < c.length; k += 4) {
+                    const p = c[k];
+                    if (p.x < 64 || p.y < 64 || p.x > MAT.w - 64 || p.y > MAT.h - 64) continue;
+                    const a = c[k - 2];
+                    const b = c[k + 2];
+                    const l = Math.sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y)) || 1;
+                    const nx = -(b.y - a.y) / l;
+                    const ny = (b.x - a.x) / l;
+                    const inRiver = (x, y) => {
+                        const s = Math.floor(y / 8) * g.nx + Math.floor(x / 8);
+                        return g.riverS[s] === 1 || g.isle[s] > 0;
+                    };
+                    if (!inRiver(p.x, p.y)) continue;
+                    let w = 0;
+                    for (const dir of [1, -1]) for (let t = 2; t < 400 && inRiver(p.x + nx * t * dir, p.y + ny * t * dir); t += 2) w += 2;
+                    widths.push(w);
+                }
+            }
+            const sorted = [...widths].sort((x, y) => x - y);
+            spreads.push(sorted[Math.floor(sorted.length * 0.9)] / sorted[Math.floor(sorted.length * 0.1)]);
+            // Islands: land the river keeps in its pools, water round them.
+            for (let p = 0; p < g.isle.length; p++) {
+                if (g.isle[p] !== 1 || g.samples[p] === CODE.WATER) continue;
+                islands++;
+                const i = p % g.nx;
+                const j = (p - i) / g.nx;
+                const wet = (di, dj) => g.samples[(j + dj) * g.nx + i + di] === CODE.WATER;
+                if (i > 6 && i < g.nx - 7 && j > 6 && j < g.ny - 7 && [[-6, 0], [6, 0], [0, -6], [0, 6]].filter(([di, dj]) => wet(di, dj)).length >= 2) parted++;
+            }
+            pools += layRivers({ nx: g.nx, ny: g.ny, step: 8 }, MAT, coursesOf(read, RIVER_WATER.spacing), RIVER_WATER, read.salt >>> 0, () => 0).holes.length;
+        }
+        const mean = spreads.reduce((a, b) => a + b, 0) / spreads.length;
+        expect(mean).toBeGreaterThan(1.7);
+        expect(pools).toBeGreaterThan(8);
+        expect(islands).toBeGreaterThan(0);
+        expect(parted / islands).toBeGreaterThan(0.5);
+    }, 120000);
+
+    it('the character is laid before the water\'s last fit: places whose rivers widen into the sea keep their water share', () => {
+        const ranges = rangesFor('coast');
+        let n = 0;
+        for (const seed of seedsOf(240, 91).filter(s => groundOf('coast', s).feature === FEATURE.RIVER).slice(0, 10)) {
+            const g = groundOf('coast', seed);
+            const water = 100 * g.counts.water / (g.cols * g.rows);
+            expect(water, `coast ${seed}`).toBeGreaterThanOrEqual(ranges.water[0] - 0.5);
+            expect(water, `coast ${seed}`).toBeLessThanOrEqual(ranges.water[1] + 0.5);
+            expect(g.ok, `coast ${seed}: ${g.fails.join('; ')}`).toBe(true);
+            n++;
+        }
+        expect(n).toBe(10);
+    }, 120000);
 });
 
 describe('⭐ the water\'s field is measured to the nearest land: no shore runs across a mouth', () => {

@@ -475,12 +475,14 @@ function buildMaker(MAT) {
     const countOf = (cells) => cells.reduce((n, v) => n + v, 0);
 
     /**
-     * Which water body each point lies in, from a field's samples above `th` (side by side): 0 on land, else the
-     * body's number. A point off the mat reads the edge sample nearest it.
+     * The water bodies of a field's samples above `th` (side by side): `at(point)` the body a point lies in, 0 on
+     * land, a point off the mat reading the edge sample nearest it; `isSea(body)` whether it holds any of the sea
+     * (`seaF` above `th`).
      */
-    function bodiesOf(field, th) {
+    function bodiesOf(field, th, seaF) {
         const id = new Int32Array(NS);
         const stack = [];
+        const seas = new Set();
         let next = 0;
         for (let s = 0; s < NS; s++) {
             if (id[s] || !(field[s] > th)) continue;
@@ -488,6 +490,7 @@ function buildMaker(MAT) {
             stack.push(s);
             while (stack.length) {
                 const p = stack.pop();
+                if (seaF && seaF[p] > th) seas.add(next);
                 const i = p % NX;
                 const j = (p - i) / NX;
                 for (const q of [i > 0 ? p - 1 : -1, i < NX - 1 ? p + 1 : -1, j > 0 ? p - NX : -1, j < NY - 1 ? p + NX : -1]) {
@@ -498,7 +501,10 @@ function buildMaker(MAT) {
                 }
             }
         }
-        return (pt) => id[clamp(Math.floor(pt.y / STEP), 0, NY - 1) * NX + clamp(Math.floor(pt.x / STEP), 0, NX - 1)];
+        return {
+            at: (pt) => id[clamp(Math.floor(pt.y / STEP), 0, NY - 1) * NX + clamp(Math.floor(pt.x / STEP), 0, NX - 1)],
+            isSea: (body) => seas.has(body)
+        };
     }
 
     // -----------------------------------------------------------------------------------------
@@ -994,34 +1000,45 @@ function buildMaker(MAT) {
             for (let j = j0; j <= j1; j++) for (let i = i0, p = j * NX + i0; i <= i1; i++, p++) if (f[p] - theta > into[p]) into[p] = f[p] - theta;
         };
         const wetF = new Float32Array(NS).fill(OUTSIDE);
+        // The sea's own share of the field, so a river's mouth knows the sea from a lake.
+        const seaF = seaSide === null ? null : new Float32Array(NS).fill(OUTSIDE);
         for (const w of wet) {
             const field = pieceField(w.piece, EDGE_STYLE.water, kitW, r);
-            combine(wetF, field, sizePiece(field, w.cells, allS));
+            const theta = sizePiece(field, w.cells, allS);
+            combine(wetF, field, theta);
+            if (w.role === 'sea') combine(seaF, field, theta);
         }
-        /** The water with the rivers' samples `riverS` (their middles' cells `middles`): at θ, and its cells' count. */
-        const fitWith = (riverS, middles) => {
+        const NONE = new Uint8Array(NS);
+        /**
+         * The water with the rivers' samples `riverS` (their middles' cells `middles`), the samples `isle` an island
+         * keeps dry whatever lies there: at θ, and its cells' count.
+         */
+        const fitWith = (riverS, middles, isle = NONE) => {
             const wetAt = (th) => {
                 const s = new Uint8Array(NS);
-                for (let p = 0; p < NS; p++) s[p] = riverS[p] || wetF[p] > th ? 1 : 0;
+                for (let p = 0; p < NS; p++) s[p] = (riverS[p] || wetF[p] > th) && !isle[p] ? 1 : 0;
                 return s;
             };
             // Each cell's turning θ worked out once (the quarter rule on a river's middle depends on the river
             // alone), each step a binary search.
             const riverIn = new Uint8Array(NC);
             for (let p = 0; p < NS; p++) if (riverS[p]) riverIn[cellOfSample[p]]++;
-            const notRiver = Uint8Array.from(riverS, v => (v ? 0 : 1));
-            const turns = turnAt(wetF, notRiver, (c) => (middles[c] && riverIn[c] >= SAMPLES * SAMPLES / 4 ? 0 : HALF - riverIn[c]));
+            const open = new Uint8Array(NS);
+            for (let p = 0; p < NS; p++) open[p] = riverS[p] || isle[p] ? 0 : 1;
+            const turns = turnAt(wetF, open, (c) => (middles[c] && riverIn[c] >= SAMPLES * SAMPLES / 4 ? 0 : HALF - riverIn[c]));
             const wetCount = (th) => countAbove(turns, th);
-            return { riverS, middles, wetAt, wetCount, thW: wet.length ? bisect(wetCount, target.water, -400, 400) : 900 };
+            return { riverS, middles, isle, wetAt, wetCount, thW: wet.length ? bisect(wetCount, target.water, -400, 400) : 900 };
         };
         let fit = fitWith(riv.s, riv.middles);
+        let laid = null;
         if (riv.read && wet.length) {
-            // Each river laid again over the land only, stopping where it enters the water as fitted, and the water
-            // fitted again with it: the share counts the river as it is drawn.
-            const laid = layRivers(LATTICE, MAT, riv.courses, RIVER_WATER, riv.read.salt >>> 0, bodiesOf(wetF, fit.thW));
-            fit = fitWith(laid.wet, middlesOf(laid.courses, CELL, COLS, ROWS));
+            // Each river laid again over the land only, stopping where it enters the water as fitted, with its
+            // mouths, pools and islands, and the water fitted again with it: the share counts the river as drawn.
+            const bodies = bodiesOf(wetF, fit.thW, seaF);
+            laid = layRivers(LATTICE, MAT, riv.courses, RIVER_WATER, riv.read.salt >>> 0, bodies.at, bodies.isSea);
+            fit = fitWith(laid.wet, middlesOf(laid.courses, CELL, COLS, ROWS), laid.dry);
         }
-        const { riverS, middles, wetAt, wetCount, thW } = fit;
+        const { riverS, middles, isle, wetAt, wetCount, thW } = fit;
         const waterS = wetAt(thW);
 
         // --- Land: the dry terrain that is not the middle ground: a feature, big regions in from the sides, patches.
@@ -1132,7 +1149,7 @@ function buildMaker(MAT) {
             combine(landF, field, sizePiece(field, d.cells, dryS));
         }
         const planned = rivers.length ? { ...riverRecord, shapes: rivers } : null;
-        return { r, notes, land, target, waterS, thW, wetF, riverS, middles, landF, wetAt, wetCount, rivers: planned };
+        return { r, notes, land, target, waterS, thW, wetF, riverS, middles, isle, laid, landF, wetAt, wetCount, rivers: planned };
     }
 
     // -----------------------------------------------------------------------------------------
@@ -1161,8 +1178,9 @@ function buildMaker(MAT) {
 
     /**
      * Nothing narrower than `RECIPE.thin` cells, outside the rivers: for each terrain, the samples no disk two cells
-     * across lying wholly in that terrain covers take the terrain most common round them, a river's samples not
-     * counted. Off the mat counts as the same terrain, so a region the mat's edge cuts is not thinned by it.
+     * across lying wholly in that terrain covers take the terrain most common round them, a river's own samples
+     * (`riverS`: its water, its islands and its delta's banks) neither thinned nor counted. Off the mat counts as
+     * the same terrain, so a region the mat's edge cuts is not thinned by it.
      */
     function keepThick(map, riverS) {
         let changed = 0;
@@ -1432,6 +1450,8 @@ function buildMaker(MAT) {
         let last = null;
         for (let attempt = 0; attempt <= RECIPE.retries; attempt++) {
             const L = layoutOnce(recipe, targets, feature, hash32(seed >>> 0, attempt, 0x6a09e667));
+            // A river's islands and its delta's banks are its own, as its water is: never thinned to two cells.
+            const own = L.laid ? Uint8Array.from(L.riverS, (v, p) => (v || L.isle[p] ? 1 : 0)) : L.riverS;
             let want = L.target[L.land];
             let wantW = L.target.water;
             let result = null;
@@ -1448,7 +1468,7 @@ function buildMaker(MAT) {
                 const landS = new Uint8Array(NS);
                 for (let p = 0; p < NS; p++) landS[p] = !waterS[p] && L.landF[p] > thL ? 1 : 0;
                 const map = samplesOf(recipe.ground, L.land, waterS, landS);
-                keepThick(map, L.riverS);
+                keepThick(map, own);
                 cleanSpecks(map, RECIPE.speck * SAMPLES * SAMPLES);
                 const cells = cellsFromSamples(map, recipe.ground, L.land, L.middles);
                 const counts = countCells(cells);
@@ -1464,13 +1484,13 @@ function buildMaker(MAT) {
                 want += L.target[L.land] - counts[L.land];
                 wantW += L.target.water - counts.water;
             }
-            last = { ...result, attempt, notes: L.notes, riverS: L.riverS, middles: L.middles, rivers: L.rivers };
+            last = { ...result, attempt, notes: L.notes, riverS: L.riverS, middles: L.middles, isle: L.isle, laid: L.laid, rivers: L.rivers };
             if (!result.fails.length) break;
         }
         return {
             mat: { w: MAT.w, h: MAT.h }, cols: COLS, rows: ROWS, nx: NX, ny: NY, step: STEP,
             targets, feature, ground: recipe.ground,
-            cells: last.cells, samples: last.map, riverS: last.riverS, middles: last.middles, rivers: last.rivers,
+            cells: last.cells, samples: last.map, riverS: last.riverS, middles: last.middles, isle: last.isle, rivers: last.rivers,
             counts: last.counts, regions: last.regions, hall: last.hall || hallFallback(last.cells),
             attempt: last.attempt, fixups, fails: last.fails, ok: last.fails.length === 0, notes: last.notes
         };

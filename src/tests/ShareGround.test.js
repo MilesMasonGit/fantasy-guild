@@ -152,8 +152,8 @@ describe('⭐ every place has its own mix, within its biome\'s ranges', () => {
     // lavender's spring) were re-pinned; the eleven without one keep the pins checked against round2.mjs.
     it('the port makes the prototype\'s mats: one mat a biome, all fifteen, pinned (checked against round2.mjs when written)', () => {
         const PINNED = {
-            meadow: '723a136a', forest: 'dc455026', mountain: 'bf97b48e', bog: '6695d1b3', coast: '375bccfb',
-            flower_meadow: 'ac84defd', cherry_grove: '4e161726', lavender: 'edb4b140', yellowstone: 'b625af59', geyser: '64fa8c13',
+            meadow: '72b184a7', forest: 'dc455026', mountain: 'a26c702b', bog: '6695d1b3', coast: '375bccfb',
+            flower_meadow: '07c53a88', cherry_grove: '4e161726', lavender: 'ca8996c1', yellowstone: 'b625af59', geyser: '64fa8c13',
             volcano: '8523cd21', ash: '24a74123', lake_country: '3ecfd048', snowfield: '3a8ba980', desert: 'a2ca262f'
         };
         const got = {};

@@ -1,6 +1,7 @@
-// a river laid into a place's ground as ordinary water: its course, its ragged banks, stopped where it enters other water
+// a river laid into a place's ground as ordinary water: its course, its ragged banks, its mouths, pools and islands
 
 import { noiseLayer, hash32 } from './WaterShapes.js';
+import { mulberry32 } from './seededRandom.js';
 
 /**
  * On a ground by the terrain shares (`GroundMaker`) a river is ordinary water in the place's samples, drawn by the
@@ -10,6 +11,8 @@ import { noiseLayer, hash32 } from './WaterShapes.js';
  * style B's finest octaves) scaled to the river's width rather than a lake's, never narrower than `least` either
  * side of its middle. The course is laid only over the land: where it enters a lake or the sea it runs a little
  * way in and stops, so it never cuts across an island or a bay of that water, and it never comes out of the sea.
+ * Its character keeps it a river and never a long lake: mouths that widen, a small delta at the sea, pools and
+ * narrows, now and then an island.
  *
  * ⚠️ Determinism, as the maker's: only + − × ÷ and sqrt (and min, max, abs, floor), the game's hash noise. No
  * trigonometry, `Math.hypot`, `**`, `Math.pow` or `Math.random`.
@@ -174,21 +177,186 @@ export function middlesOf(courses, cell, cols, rows) {
     return out;
 }
 
+/** The unit normal (left of the flow) at each point of a dense course, from its neighbours. */
+function normalsOf(c) {
+    return c.map((p, i) => {
+        const a = c[Math.max(0, i - 1)];
+        const b = c[Math.min(c.length - 1, i + 1)];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const l = Math.sqrt(dx * dx + dy * dy) || 1;
+        return [-dy / l, dx / l];
+    });
+}
+
+/** Each point's turn: the cross product of the headings `reach` along before and after it; its sign is the bend's inside. */
+export function turnsOf(c, reach) {
+    const m = c.length;
+    const heading = (k, dir) => {
+        let j = k;
+        while (j + dir >= 0 && j + dir < m && Math.abs(c[j + dir].s - c[k].s) < reach) j += dir;
+        const a = dir < 0 ? c[j] : c[k];
+        const b = dir < 0 ? c[k] : c[j];
+        const l = Math.sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y)) || 1;
+        return [(b.x - a.x) / l, (b.y - a.y) / l];
+    };
+    const out = new Float64Array(m);
+    for (let k = 0; k < m; k++) {
+        const [hx0, hy0] = heading(k, -1);
+        const [hx1, hy1] = heading(k, 1);
+        out[k] = hx0 * hy1 - hy0 * hx1;
+    }
+    return out;
+}
+
+const near2 = (p, q) => (q.x - p.x) * (q.x - p.x) + (q.y - p.y) * (q.y - p.y);
+
+/**
+ * A river's character on its stretches (the research's option C): its mouths widen where it meets a lake or the
+ * sea (`dial.mouth`), a small fan where a stream joins another river; a pool now and then along its length, away
+ * from its mouths and from other rivers, some with an island the river parts round (`dial.pools`); and in a mouth
+ * at the sea one or two sand banks, long the way it runs (`dial.delta`). Draws from its own generator, so the land
+ * laid after it draws as it would.
+ *
+ * @returns {{laid: object[][], holes: {x: number, y: number, r: number}[], banks: object[]}} `laid` the stretches,
+ *   their half-widths reshaped; `holes` the pools; `banks` the islands (kind 1) and the delta's banks (kind 2)
+ */
+function characterOf(courses, stretches, isSea, dial, salt) {
+    const D = dial;
+    const r = mulberry32(hash32(salt, 0xc, 0x68e31da4));
+    const holes = [];
+    const banks = [];
+    const laid = [];
+    courses.forEach((c, ci) => {
+        const m = c.length;
+        const sts = stretches[ci];
+        const factor = new Float64Array(m).fill(1);
+        // Widen over L units up the dry side (`dir` steps away from the water), and a little on into the water.
+        const flare = (at, dir, [L, F]) => {
+            const s0 = c[at].s;
+            for (let k = at; k >= 0 && k < m; k += dir) {
+                const d = Math.abs(c[k].s - s0);
+                if (d > L) break;
+                const t = 1 - d / L;
+                factor[k] = Math.max(factor[k], 1 + F * t * t);
+            }
+            for (let k = at - dir; k >= 0 && k < m; k -= dir) {
+                const d = Math.abs(c[k].s - s0);
+                if (d > L * D.mouth.into) break;
+                const t = 1 - d / (L * D.mouth.into);
+                factor[k] = Math.max(factor[k], 1 + F * t);
+            }
+        };
+        const mouths = [];
+        for (const st of sts) {
+            if (st.from) mouths.push({ at: st.k, dir: 1, sea: isSea(st.from) });
+            if (st.to) mouths.push({ at: st.e, dir: -1, sea: isSea(st.to) });
+        }
+        for (const mo of mouths) flare(mo.at, mo.dir, mo.sea ? D.mouth.sea : D.mouth.lake);
+        // A stream's end on another river: a small fan where it joins.
+        const ends = [];
+        if (sts.length && sts[0].a === 0 && !sts[0].from) ends.push([0, 1]);
+        if (sts.length && sts[sts.length - 1].b === m - 1 && !sts[sts.length - 1].to) ends.push([m - 1, -1]);
+        for (const [end, dir] of ends) {
+            const p = c[end];
+            if (courses.some((o, oi) => oi !== ci && o.some(q => near2(p, q) < (q.h + p.h) * (q.h + p.h)))) flare(end, dir, D.mouth.join);
+        }
+        const dryAt = (k) => sts.some(st => k >= st.k && k <= st.e);
+        // Pools and narrows: a pool every so far along a long river, away from its mouths, its ends and other rivers.
+        const len = c[m - 1].s;
+        const pools = Math.floor(len / D.pools.every) + (r() < D.pools.odds ? 1 : 0);
+        const nrm = normalsOf(c);
+        for (let q = 0; q < pools; q++) {
+            const s = len * (0.2 + 0.6 * r());
+            const k = c.findIndex(p => p.s >= s);
+            if (k < 0 || !dryAt(k) || mouths.some(mo => Math.abs(c[mo.at].s - s) < D.pools.clear)) continue;
+            const p = c[k];
+            // Not where another river joins or runs near: a pool there swallows the join.
+            if (courses.some((o, oi) => oi !== ci && o.some(q2 => near2(p, q2) < D.pools.clear * D.pools.clear))) continue;
+            const rp = p.h * (D.pools.r[0] + (D.pools.r[1] - D.pools.r[0]) * r());
+            holes.push({ x: p.x, y: p.y, r: rp });
+            if (rp >= D.pools.islandFrom && r() < D.pools.islandOdds) {
+                // An island long the way the river runs, a little to one side: the river parts round it.
+                const [nx0, ny0] = nrm[k];
+                const off = (r() - 0.5) * 0.3 * rp;
+                banks.push({ x: p.x + nx0 * off, y: p.y + ny0 * off, ux: ny0, uy: -nx0, a: rp * 0.85, b: rp * D.pools.island, kind: 1 });
+            }
+        }
+        // A delta at the sea: one or two banks of sand in the widened mouth, long the way the river runs.
+        for (const mo of mouths) {
+            if (!mo.sea) continue;
+            const L = D.mouth.sea[0];
+            const count = D.delta.banks[0] + Math.floor(r() * (D.delta.banks[1] - D.delta.banks[0] + 1));
+            for (let b = 0; b < count; b++) {
+                const along = L * (D.delta.along[0] + (D.delta.along[1] - D.delta.along[0]) * r());
+                let k = mo.at;
+                while (k >= 0 && k < m && Math.abs(c[k].s - c[mo.at].s) < along) k += mo.dir;
+                k = clamp(k, 0, m - 1);
+                const p = c[k];
+                const hw = p.h * factor[k];
+                const side = count === 1 ? (r() - 0.5) * 0.4 : (b === 0 ? -0.38 : 0.38);
+                const [nx0, ny0] = nrm[k];
+                banks.push({ x: p.x + nx0 * side * hw, y: p.y + ny0 * side * hw, ux: ny0, uy: -nx0, a: L * D.delta.len, b: hw * D.delta.wide, kind: 2 });
+            }
+        }
+        for (const st of sts) {
+            if (st.b > st.a) laid.push(c.slice(st.a, st.b + 1).map((p, i) => ({ ...p, h: p.h * factor[st.a + i] })));
+        }
+    });
+    return { laid, holes, banks };
+}
+
 /**
  * Rivers laid into a mat as water: each course's stretches over the land ({@link stretchesOf}, the water bodies
- * as `bodyAt` gives them), their field ({@link courseField}), and the samples it makes water.
+ * as `bodyAt` gives them, `isSea` saying which is the sea), with their character when the dial has one
+ * ({@link characterOf}), their field ({@link courseField}), and the samples it makes water. Without `bodyAt` the
+ * whole courses, plain: what the rest of the water is first sized round.
  *
- * @returns {{wet: Uint8Array, courses: object[][], field: object}} `courses` the laid stretches, dense
+ * @returns {{wet: Uint8Array, dry: Uint8Array, courses: object[][], field: object, holes: object[], banks: object[]}}
+ *   `dry` the samples an island or a delta's bank keeps land (its kind, 1 or 2) whatever water lies there;
+ *   `courses` the laid stretches, dense; `field` the river's (`courseField`, its pools and banks in it); `holes`
+ *   its pools and `banks` its islands and the delta's banks ({@link characterOf})
  */
-export function layRivers(lattice, mat, courses, dial, salt, bodyAt) {
-    const laid = [];
-    for (const c of courses) {
-        for (const st of bodyAt ? stretchesOf(c, bodyAt, dial.into) : [{ a: 0, b: c.length - 1 }]) {
-            if (st.b > st.a) laid.push(c.slice(st.a, st.b + 1));
+export function layRivers(lattice, mat, courses, dial, salt, bodyAt, isSea = () => false) {
+    const n = lattice.nx * lattice.ny;
+    const stretches = courses.map(c => (bodyAt ? stretchesOf(c, bodyAt, dial.into) : [{ a: 0, b: c.length - 1, k: 0, e: c.length - 1, from: 0, to: 0 }]));
+    const character = bodyAt && dial.mouth ? characterOf(courses, stretches, isSea, dial, salt) : null;
+    const laid = character ? character.laid : [];
+    if (!character) courses.forEach((c, ci) => { for (const st of stretches[ci]) if (st.b > st.a) laid.push(c.slice(st.a, st.b + 1)); });
+    const field = courseField(lattice, mat, laid, dial, salt);
+    const wet = new Uint8Array(n);
+    const dry = new Uint8Array(n);
+    if (character && (character.holes.length || character.banks.length)) {
+        const { nx, step } = lattice;
+        const holeN = noiseLayer(hash32(salt, 31, 0x2545f491), 48, { x0: -400, y0: -400, x1: mat.w + 400, y1: mat.h + 400 });
+        for (let p = 0; p < n; p++) {
+            const i = p % nx;
+            const j = (p - i) / nx;
+            const x = step / 2 + i * step;
+            const y = step / 2 + j * step;
+            let v = field.f[p];
+            let noise = -1;
+            for (const h of character.holes) {
+                if (noise < 0) noise = holeN(x, y);
+                v = Math.max(v, h.r - Math.sqrt((x - h.x) * (x - h.x) + (y - h.y) * (y - h.y)) + (noise - 0.5) * 0.5 * h.r);
+            }
+            for (const b of character.banks) {
+                const dx = x - b.x;
+                const dy = y - b.y;
+                // Past 1.25 of its longer half-axis no noise brings a point inside it.
+                const far = 1.5 * Math.max(b.a, b.b);
+                if (dx * dx + dy * dy >= far * far) continue;
+                const u = (dx * b.ux + dy * b.uy) / b.a;
+                const w = (dx * -b.uy + dy * b.ux) / b.b;
+                if (noise < 0) noise = holeN(x, y);
+                if (Math.sqrt(u * u + w * w) + (noise - 0.5) * 0.5 < 1) {
+                    v = -1;
+                    dry[p] = b.kind;
+                }
+            }
+            field.f[p] = v;
         }
     }
-    const field = courseField(lattice, mat, laid, dial, salt);
-    const wet = new Uint8Array(lattice.nx * lattice.ny);
-    for (let p = 0; p < wet.length; p++) if (field.f[p] > 0) wet[p] = 1;
-    return { wet, courses: laid, field };
+    for (let p = 0; p < n; p++) if (field.f[p] > 0 && !dry[p]) wet[p] = 1;
+    return { wet, dry, courses: laid, field, holes: character ? character.holes : [], banks: character ? character.banks : [] };
 }
