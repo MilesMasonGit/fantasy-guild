@@ -40,7 +40,10 @@ export const CLEAN_LOOKS = Object.freeze({
     lake: Object.freeze([0.75, 0, 1.04]),
     sulphur: Object.freeze([0.80, 0, 1.00]),
     stone: Object.freeze([0.75, 0, 1.04]),
-    lawn: Object.freeze([0.72, -0.022, 1.04])
+    lawn: Object.freeze([0.72, -0.022, 1.04]),
+    // The transition grounds take the look they are made from.
+    mud: Object.freeze([0.80, 0.020, 1.00]),
+    scree: Object.freeze([0.75, 0.010, 1.04])
 });
 
 /** A look's name as the Clean sliders' labels show it. */
@@ -201,6 +204,35 @@ export const TUNABLES = Object.freeze([
         label: 'Band strength',
         hint: 'How strongly the shallows and the wet sand are recoloured. 0 makes them invisible.',
         min: 0, max: 2, step: 0.05, def: 1
+    },
+    {
+        key: 'marginsOn',
+        group: 'Transition ground',
+        label: 'Transition ground',
+        hint: 'On a place made by the new ground: mud and reeds round fresh water and scree at the foot of rock, in broken patches that thin out from the edge, and a wider beach and shallows on the sea. Off draws the borders plain. Looks only: where a Token may stand is unchanged.',
+        toggle: true,
+        min: 0, max: 1, step: 1, def: 1
+    },
+    {
+        key: 'marginWidth',
+        group: 'Transition ground',
+        label: 'Margin width (u)',
+        hint: 'How far the mud and reeds and the scree reach from the edge at most, in mat units (a Token is 128). They thin out toward it.',
+        min: 8, max: 96, step: 4, def: 48
+    },
+    {
+        key: 'marginBeach',
+        group: 'Transition ground',
+        label: 'New ground beach width (u)',
+        hint: 'How far the sand reaches inland from the sea on a place made by the new ground, in mat units. The Beach width slider keeps the older places’.',
+        min: 0, max: 48, step: 2, def: 24
+    },
+    {
+        key: 'marginShallows',
+        group: 'Transition ground',
+        label: 'New ground shallows width (u)',
+        hint: 'How far the pale shallows reach out from the shore on a place made by the new ground, in mat units. The Shallows width slider keeps the older places’.',
+        min: 0, max: 48, step: 2, def: 24
     },
     {
         key: 'patternOn',

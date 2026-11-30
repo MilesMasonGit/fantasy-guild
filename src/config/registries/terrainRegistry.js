@@ -27,6 +27,15 @@ import { STYLE, STYLE_TERRAIN } from '../../systems/atlas/WaterShapes.js';
  */
 export const LAWN_TERRAIN = 'grass:lawn';
 
+/**
+ * The transition grounds a place by the terrain shares draws where two terrains meet
+ * (`TerrainMargins`): mud and reeds on the grass round fresh water, scree on the grass at the foot
+ * of rock. Drawing ids only, like the lawn: nothing stores them, no rule reads them, and
+ * `terrainOfGround` does not map them to a terrain, so they must never become a stored cell.
+ */
+export const MUD_TERRAIN = 'margin:mud';
+export const SCREE_TERRAIN = 'margin:scree';
+
 /** A ground sheet's side in pixels: each is one seamless fill. */
 export const SHEET_PX = 64;
 
@@ -88,6 +97,10 @@ const FLOWERS = { blades: 0.06, cluster: 4, heights: [1, 2], tips: 0.25, shadow:
  *   touches it: a `tint` mixed in by `amount`, as wide as the `widthTuning` slider (mat units).
  * - `fringe`: a different terrain written onto the neighbours, `widthTuning` wide: the beach the
  *   sea cuts into whatever land it meets, except the terrains in `except`.
+ * - `margin`: the transition ground (`terrain`, {@link MUD_TERRAIN} or {@link SCREE_TERRAIN})
+ *   laid in broken patches on the grass beside it, on a place by the terrain shares only
+ *   (`TerrainMargins`): mud and reeds round a lake, a river or a pond, scree at the foot of rock.
+ *   A look without one (the sea, a spring, sand, basalt) gets none.
  * - `props`: the prop sheets it scatters from, by weight; `propDensity` how many props it carries,
  *   as a share of its cells (they stand in groups, `TerrainProps`).
  * - `generated`: the look is drawn by rules instead of its sheet and wear (`TerrainGrass`), from
@@ -189,6 +202,7 @@ export const LOOKS = deepFreeze({
         },
         props: [{ sheet: 'p_rock', weight: 1 }],
         propDensity: 0.05,
+        margin: { terrain: SCREE_TERRAIN },
         ambient: { bird: '#e2e9ef' }
     },
     coast: {
@@ -245,7 +259,8 @@ export const LOOKS = deepFreeze({
                 bank: { ramp: [0.08, 0.34, 0.30], at: [[1, 0], [2.5, 1]], width: 7, bar: [0.105, 0.50, 0.24] },
                 depths: { from: 1.2, at: [3, 6, 10, 16, 26], deep: 0.93, cell: 12, wobble: 11, taper: 6, light: 0.2, glint: 0.62, glintShare: 0.4 }
             }
-        }
+        },
+        margin: { terrain: MUD_TERRAIN }
     },
     sulphur: {
         id: 'sulphur', name: 'Sulphur spring', terrain: TERRAIN.WATER, style: STYLE.SULPHUR, sheets: ['water_bright'],
@@ -370,6 +385,7 @@ export const LOOKS = deepFreeze({
         },
         props: [{ sheet: 'p_rock', weight: 1 }],
         propDensity: 0.12,
+        margin: { terrain: SCREE_TERRAIN },
         ambient: { bird: '#e2e9ef' }
     },
     lawn: {
@@ -389,6 +405,78 @@ export const LOOKS = deepFreeze({
     }
 });
 
+/** `colorsys.hls_to_rgb`, channels in [0, 1]. */
+function hlsToRgb(h, l, s) {
+    if (s === 0) return [l, l, l];
+    const m2 = l <= 0.5 ? l * (1 + s) : l + s - l * s;
+    const m1 = 2 * l - m2;
+    const v = (hue) => {
+        const t = ((hue % 1) + 1) % 1;
+        if (t < 1 / 6) return m1 + (m2 - m1) * t * 6;
+        if (t < 0.5) return m2;
+        if (t < 2 / 3) return m1 + (m2 - m1) * (2 / 3 - t) * 6;
+        return m1;
+    };
+    return [v(h + 1 / 3), v(h), v(h - 1 / 3)];
+}
+
+/** `colorsys.rgb_to_hls`. */
+function rgbToHls(r, g, b) {
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const l = (max + min) / 2;
+    if (max === min) return [0, l, 0];
+    const range = max - min;
+    const s = l <= 0.5 ? range / (max + min) : range / (2 - max - min);
+    const rc = (max - r) / range;
+    const gc = (max - g) / range;
+    const bc = (max - b) / range;
+    const h = r === max ? bc - gc : g === max ? 2 + rc - bc : 4 + gc - rc;
+    return [(((h / 6) % 1) + 1) % 1, l, s];
+}
+
+/**
+ * A colour ramp's base turned toward `rgb` (bytes) by `amount`, keeping its brightness: the
+ * prototype's stand-in recolour (`round3_harness.js` `recolour`), done once on the ramp.
+ */
+function turnRamp([h, l, s], [r, g, b], amount) {
+    const c = hlsToRgb(h, l, s);
+    const luma = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
+    const k = luma / ((0.3 * r + 0.59 * g + 0.11 * b) / 255 || 1);
+    const mix = (v, t) => v * (1 - amount) + Math.min(1, (t / 255) * k) * amount;
+    return rgbToHls(mix(c[0], r), mix(c[1], g), mix(c[2], b));
+}
+
+/**
+ * A look made from another once, when this table is built: every colour ramp of its rules (its
+ * body, its earth, each kind's own body and strokes) turned toward `rgb` by `amount`. Plain data
+ * afterwards, drawn like any other look: nothing is recoloured per frame.
+ */
+function turnedLook(base, { id, name, terrain, rgb, amount }) {
+    const turn = (ramp) => (ramp ? turnRamp(ramp, rgb, amount) : ramp);
+    const rules = base.generated;
+    return {
+        ...base, id, name, terrain, margin: undefined,
+        generated: {
+            ...rules,
+            grass: turn(rules.grass),
+            earth: turn(rules.earth),
+            kinds: rules.kinds.map(k => ({ ...k, ...(k.grass ? { grass: turn(k.grass) } : {}), ...(k.strokes ? { strokes: turn(k.strokes) } : {}) }))
+        }
+    };
+}
+
+/**
+ * The transition grounds' looks ({@link MUD_TERRAIN}, {@link SCREE_TERRAIN}): drawing only, never a
+ * biome's choice (so not in {@link LOOKS}, whose looks the CMS offers). ⚠️ Code-made stand-ins until
+ * the owner's art, as the prototype made them (`round3_dials.mjs` `TRANSITION_TINTS`): mud and reeds
+ * the Bog's look turned to mud, scree the Mountain's turned pale.
+ */
+export const MARGIN_LOOKS = deepFreeze({
+    mud: turnedLook(LOOKS.bog, { id: 'mud', name: 'Mud and reeds', terrain: TERRAIN.GRASS, rgb: [112, 92, 60], amount: 0.5 }),
+    scree: turnedLook(LOOKS.mountain, { id: 'scree', name: 'Scree', terrain: TERRAIN.STONE, rgb: [176, 170, 154], amount: 0.45 })
+});
+
 /**
  * The look a ground word takes when no biome of the Region gives it one; the plain Stone look is
  * also what Stone patches on a biome's own rock or sand are drawn in.
@@ -401,12 +489,20 @@ export const DEFAULT_LOOK = Object.freeze({
     [TERRAIN.STONE]: 'stone',
     [STYLE_TERRAIN[STYLE.LAKE]]: 'lake',
     [STYLE_TERRAIN[STYLE.SULPHUR]]: 'sulphur',
-    [LAWN_TERRAIN]: 'lawn'
+    [LAWN_TERRAIN]: 'lawn',
+    [MUD_TERRAIN]: 'mud',
+    [SCREE_TERRAIN]: 'scree'
 });
 
-/** A look by id, or null. */
+/** A look by id (a biome's or a transition ground's), or null. */
 export function getLook(lookId) {
-    return Object.prototype.hasOwnProperty.call(LOOKS, lookId) ? LOOKS[lookId] : null;
+    if (Object.prototype.hasOwnProperty.call(LOOKS, lookId)) return LOOKS[lookId];
+    return Object.prototype.hasOwnProperty.call(MARGIN_LOOKS, lookId) ? MARGIN_LOOKS[lookId] : null;
+}
+
+/** The transition ground a look lays on the grass beside it, or null. */
+export function marginOf(lookId) {
+    return getLook(lookId)?.margin || null;
 }
 
 /** How a look shades its own edge, or null. */

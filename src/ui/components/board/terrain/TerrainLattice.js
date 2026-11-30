@@ -4,6 +4,7 @@ import { TERRAIN, TERRAIN_CELL } from '../../../../systems/atlas/TerrainMap.js';
 import { rasterise, STYLE_TERRAIN, hash32 } from '../../../../systems/atlas/WaterShapes.js';
 import { fringeOf } from '../../../../config/registries/terrainRegistry.js';
 import { tuning } from './playmatTuning.js';
+import { drawsMargins, layMargins, shoreWidth } from './TerrainMargins.js';
 
 /**
  * The ground plan is built at one pixel per 2 mat units, whatever the window: a ground pixel is
@@ -367,7 +368,7 @@ export function resolveArtPixels(ground, withFringes = true, blend = null) {
     const fine = Boolean(ground.fine);
     const shapes = fine ? null : (ground.water || null);
     const wetIds = fine ? terrains.map((t, i) => (STYLE_TERRAIN.indexOf(t) > 0 ? i : -1)).filter(i => i >= 0) : null;
-    const cells = shapes ? dryFilled(ground.cells, cols, rows, terrains.indexOf(TERRAIN.WATER))
+    let cells = shapes ? dryFilled(ground.cells, cols, rows, terrains.indexOf(TERRAIN.WATER))
         : fine ? dryFilled(ground.cells, cols, rows, wetIds) : ground.cells;
 
     const palette = [...terrains];
@@ -381,6 +382,10 @@ export function resolveArtPixels(ground, withFringes = true, blend = null) {
         }
         return i;
     };
+
+    // The transition ground laid on the fine cells before they are drawn, so their ragged borders
+    // and the blends shape it (`TerrainMargins`).
+    if (drawsMargins(ground)) cells = layMargins(ground, cells, idFor);
 
     const at = new Uint8Array(width * height);
 
@@ -441,7 +446,7 @@ export function resolveArtPixels(ground, withFringes = true, blend = null) {
     // different one.
     const anywhere = Boolean(water) || blended?.changed > 0;
     const fields = distanceFields(at, width, height, anywhere ? null : { cols, rows, cellPx, border });
-    const fringes = withFringes ? applyFringes(at, palette, indexOf, idFor, ground.looks, fields, present) : [];
+    const fringes = withFringes ? applyFringes(at, palette, indexOf, idFor, ground, fields, present) : [];
     return { width, height, cellPx, palette, at, present, fields, fringes, water, blend: blended };
 }
 
@@ -687,14 +692,15 @@ export function distanceFields(at, width, height, cellScan = null) {
  *
  * Mutates `at` (and `present`) and returns what each fringe changed.
  */
-function applyFringes(at, palette, indexOf, idFor, looks, fields, present) {
+function applyFringes(at, palette, indexOf, idFor, ground, fields, present) {
+    const { looks } = ground;
     const changed = [];
     const sources = palette.length;
     for (let source = 0; source < sources; source++) {
         if (!present[source]) continue;
         const fringe = fringeOf(looks[palette[source]]);
         if (!fringe) continue;
-        const pixels = tuning(fringe.widthTuning) / PLAN_PIXEL_U;
+        const pixels = shoreWidth(ground, fringe.widthTuning) / PLAN_PIXEL_U;
         if (!(pixels > 0)) continue;
 
         const { pixels: near } = fields.from([source], false, pixels * 3);

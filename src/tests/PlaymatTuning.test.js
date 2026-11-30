@@ -11,7 +11,7 @@ import { drawGrass, grassColours, grassTable } from '../ui/components/board/terr
 import { generatedOf } from '../config/registries/terrainRegistry.js';
 import { buildScreenPass, groundPixel } from '../ui/components/board/groundScreen.js';
 import { CLEAN_LOOKS, cleanKeys } from '../ui/components/board/terrain/playmatTuning.js';
-import { groundWith, flat } from './fixtures/ground.js';
+import { groundWith, flat, fineGroundWith } from './fixtures/ground.js';
 import { ambientSettings } from '../ui/components/board/ambientSettings.js';
 import { groundLife, createShimmer, createGust, ambientRandom } from '../ui/components/board/ambientGround.js';
 import { createSky, perchProfile } from '../ui/components/board/ambientSky.js';
@@ -205,6 +205,21 @@ describe('⭐ No dead sliders', () => {
         return summary(buildGroundPlan(g).grass.ring);
     };
 
+    /** A place by shares: a lake and rock in grass for the transition ground, the sea for its beach and shallows. */
+    const fineGround = () => fineGroundWith(16, 9, (i, j) => (i < 8 ? 'water' : i >= 20 && i < 30 && j >= 6 && j < 16 ? 'water:lake' : i >= 46 && i < 58 && j >= 4 && j < 20 ? 'stone' : 'grass'), { seed, biome: 'meadow' });
+    const margins = () => {
+        const { at, palette } = resolveArtPixels(fineGround());
+        return String(at.reduce((n, v) => n + (palette[v].startsWith('margin:') ? 1 : 0), 0));
+    };
+    const fineBeach = () => {
+        const { at, palette } = resolveArtPixels(fineGround());
+        return String(at.reduce((n, v) => n + (palette[v] === 'sand' ? 1 : 0), 0));
+    };
+    const fineShallows = () => {
+        const g = fineGround();
+        return summary(buildBandMasks(resolveArtPixels(g), g).bands.find(b => b.terrainId === 'water')?.mask);
+    };
+
     /** The blended borders: which ground every plan pixel shows, and each pair's style. */
     const blend = () => {
         const plan = buildGroundPlan(ground());
@@ -281,6 +296,10 @@ describe('⭐ No dead sliders', () => {
         blendOn: blend,
         blendWidth: blend,
         blendStyle: blend,
+        marginsOn: margins,
+        marginWidth: margins,
+        marginBeach: fineBeach,
+        marginShallows: fineShallows,
         beachWidth: beach,
         shallowsWidth: band('water'),
         wetSandWidth: band('sand'),

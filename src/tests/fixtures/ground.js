@@ -7,6 +7,7 @@
 
 import { encodeTerrain, TERRAIN_CELL } from '../../systems/atlas/TerrainMap.js';
 import { regionGround } from '../../systems/atlas/regionGround.js';
+import { encodeFine, FINE_LEGEND } from '../../systems/atlas/FineGround.js';
 
 /** Every first biome on its own ground: grass takes the forest look, rock the mountain's, sand the coast's. */
 export const ALL_BIOMES = Object.freeze({
@@ -38,3 +39,25 @@ export function groundWith(cols, rows, fill, options) {
 
 /** One terrain everywhere. */
 export const flat = (terrain) => () => terrain;
+
+/**
+ * A Region made as a place by the terrain shares is: a `cols × rows` stored map of 32-unit cells
+ * (all grass: the drawing reads only the fine map) and a fine map of 8-unit samples, four a cell
+ * each way, `fill(i, j)` naming each sample's word of `FINE_LEGEND`. `biome` gives the looks.
+ */
+export function fineRegionWith(cols, rows, fill, { seed = 5, biome = 'meadow', rivers = null } = {}) {
+    const fc = cols * 4;
+    const fr = rows * 4;
+    const codes = new Uint8Array(fc * fr);
+    for (let j = 0; j < fr; j++) for (let i = 0; i < fc; i++) codes[j * fc + i] = FINE_LEGEND.indexOf(fill(i, j));
+    return {
+        seed,
+        ground: { main: biome, terrains: {} },
+        terrain: { ...encodeTerrain({ cols, rows }, cellsOf(cols, rows, flat('grass'))), fine: encodeFine(codes, fc, fr, TERRAIN_CELL / 4), ...(rivers ? { rivers } : {}) }
+    };
+}
+
+/** The ground of {@link fineRegionWith} on a mat exactly its grid's size. */
+export function fineGroundWith(cols, rows, fill, options) {
+    return regionGround(fineRegionWith(cols, rows, fill, options), { w: cols * TERRAIN_CELL, h: rows * TERRAIN_CELL });
+}
