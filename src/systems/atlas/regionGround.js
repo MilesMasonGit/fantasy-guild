@@ -3,7 +3,7 @@
 import { TERRAIN, OLD_GROUND, DEFAULT_TERRAIN, TERRAIN_CELL, decodeTerrain, terrainOfGround } from './TerrainMap.js';
 import { STYLE, STYLE_TERRAIN, readWater } from './WaterShapes.js';
 import { decodeFine, fineWaterField } from './FineGround.js';
-import { DEFAULT_LOOK, LAWN_TERRAIN, getLook } from '../../config/registries/terrainRegistry.js';
+import { DEFAULT_LOOK, LAWN_TERRAIN, MUD_TERRAIN, SCREE_TERRAIN, getLook } from '../../config/registries/terrainRegistry.js';
 import { worldTables } from '../../config/registries/worldTablesRegistry.js';
 import { BIOME_GROUND_LOOKS, groundLooksOf } from '../../config/biomeTerrain.js';
 
@@ -123,8 +123,9 @@ export function looksForGround(ground, words, looksOf = (biome) => groundLooksOf
  *   water: object|null, fine?: {field: object}, rivers?: object|null, hall: {x: number, y: number}|null}}
  *   `cells[r * cols + c]` indexes `terrains` (the stored ground words); `looks` covers every word
  *   the drawing can meet (the map's, the beach a sea writes, the water's own looks and a blend's
- *   lawn); `meadow` when no map was stored; `water` the water's shapes (`WaterShapes.readWater`),
- *   null when the map stored none: its water is then drawn from its cells. A ground made by the
+ *   lawn, and on a ground by shares its transition grounds); `meadow` when no map was stored;
+ *   `water` the water's shapes (`WaterShapes.readWater`), null when the map stored none: its water
+ *   is then drawn from its cells. A ground made by the
  *   terrain shares is drawn from its fine map (8-unit cells, `FineGround.js`) instead of its 32-unit
  *   ones, and carries `fine.field` (its water's field) and `rivers` (their shapes). `hall` the spot
  *   the map keeps for the Guild Hall, null for none (the middle).
@@ -143,7 +144,9 @@ export function regionGround(region, mat, { biomes = worldTables()?.biomes } = {
         for (let c = 0; c < cols; c++) cells[r * cols + c] = source.cells[from + Math.min(c, source.cols - 1)];
     }
     const terrains = [...source.legend];
-    const named = [...new Set([...terrains, ...Object.values(TERRAIN), ...Object.values(OLD_GROUND), ...STYLE_TERRAIN.filter(Boolean), LAWN_TERRAIN])];
+    // Only a ground by shares draws the transition ground, so only its looks name it.
+    const margins = fine ? [MUD_TERRAIN, SCREE_TERRAIN] : [];
+    const named = [...new Set([...terrains, ...Object.values(TERRAIN), ...Object.values(OLD_GROUND), ...STYLE_TERRAIN.filter(Boolean), LAWN_TERRAIN, ...margins])];
     const hall = region?.terrain?.hall;
     return {
         seed: Number.isFinite(region?.seed) ? region.seed : 0,

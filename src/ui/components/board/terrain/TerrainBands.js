@@ -3,6 +3,7 @@
 import { distanceFields, PLAN_PIXEL_U } from './TerrainLattice.js';
 import { bandOf } from '../../../../config/registries/terrainRegistry.js';
 import { tuning } from './playmatTuning.js';
+import { shoreWidth } from './TerrainMargins.js';
 
 /**
  * The shallows at the edge of the sea, and the wet sand at the edge of a beach. Each look shades
@@ -37,7 +38,7 @@ export function buildBandMasks(pixels, ground) {
         const look = ground.looks[palette[p]];
         const band = bandOf(look);
         if (!band) continue;
-        const limit = (tuning(band.widthTuning) / PLAN_PIXEL_U) * 3;
+        const limit = (shoreWidth(ground, band.widthTuning) / PLAN_PIXEL_U) * 3;
         if (!(limit > 0)) continue;
 
         // What causes it: the named terrains, or any other ground at all.

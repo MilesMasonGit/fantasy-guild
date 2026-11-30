@@ -435,8 +435,8 @@ rest. A worked Token and its hero have no outline of their own any more (`sprite
 | World map picture | Painted in a Web Worker on a new world. | `atlas/worldPicture.worker.js`, `WorldMap.jsx:90-100` |
 | Map previews, star outlines, hit-testing | On demand. | `atlas/mapPreview.js`, `StarOutline.jsx`, `ui/utils/alphaHitTest.js` |
 
-The ground-picture pipeline lives in **`src/ui/components/board/terrain/`** (8 files, ~4,260 lines:
-`TerrainGrass`, `TerrainLattice`, `TerrainBlend`, `TerrainPatches`, `TerrainShade`,
+The ground-picture pipeline lives in **`src/ui/components/board/terrain/`** (9 files, ~4,400 lines:
+`TerrainGrass`, `TerrainLattice`, `TerrainBlend`, `TerrainMargins`, `TerrainPatches`, `TerrainShade`,
 `TerrainProps`, `TerrainBands`, `TerrainSurface`, with their dev tuner `playmatTuning.js`): pure
 picture-making with no game state. Its entry, `TerrainSurface.js`, is imported by three UI files
 (`TerrainCanvas.jsx`, `groundSheets.js`, `atlas/mapPreview.js`), and `TerrainGrass.js` by two
@@ -471,6 +471,15 @@ fitting ground (the Token's `campGround`, no outer band); `cellMat` leans the ki
 rolled shares (`leanedWork`, the heroes kept busy held). Every other ground (a wild
 odd layout, the dev maps, every place settled before) is the old water-then-Stone-then-follow-the-
 nodes generator, unchanged; a stored map without `fine` is drawn and read as before.
+
+**Transition ground (drawing only).** On a ground with `fine`, `resolveArtPixels` first has
+`TerrainMargins.layMargins` lay broken margins on its own copy of the 8-unit cells, before the
+ragged borders and the blends draw them: mud and reeds (`margin:mud`) on the grass beside water
+whose look has `margin` (the lakes, rivers and ponds; not the sea or a spring), scree
+(`margin:scree`) on the grass beside rock (the Stone and Mountain looks; not sand or basalt). The
+looks are `terrainRegistry.MARGIN_LOOKS` (code-made stand-ins, not offered to biomes). The beach
+and shallows on such a ground take their own wider sliders (`TerrainMargins.shoreWidth`). Nothing
+stored or read by a rule changes; the switch is the tuner's Transition ground.
 
 ### 5.4 drawingPause: what stops when minimised
 
