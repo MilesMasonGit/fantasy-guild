@@ -8,6 +8,7 @@ import { isWithin, reachRadius } from '../board/nearby.js';
 import * as Restrictions from '../board/Restrictions.js';
 import { HALL_TYPE_ID, AFFINITY } from './Layout.js';
 import { allowsTerrain } from './TerrainMap.js';
+import { WORK_TERRAIN } from '../../config/groundRecipe.js';
 
 /**
  * `Layout.js` is pure and takes its geometry as numbers; this is where the game supplies them, so
@@ -106,6 +107,21 @@ export function affinityRule() {
     };
 }
 
+/**
+ * A layout `nodeTerrain` seam: the terrain a natural node stands on by its work skill
+ * (`groundRecipe.WORK_TERRAIN`), null for a skill with none. Read once per type per layout.
+ */
+export function nodeTerrainRule() {
+    const terrains = new Map();
+    return (typeId) => {
+        if (!terrains.has(typeId)) {
+            const skill = getTokenType(typeId)?.config?.skill;
+            terrains.set(typeId, (skill && Object.prototype.hasOwnProperty.call(WORK_TERRAIN, skill)) ? WORK_TERRAIN[skill] : null);
+        }
+        return terrains.get(typeId);
+    };
+}
+
 /** Everything `Layout.layout` needs besides the budget, as the game supplies it. */
 export function layoutOptions(summary, seed) {
     const entries = Array.isArray(summary) ? summary : (summary?.entries || []);
@@ -116,6 +132,7 @@ export function layoutOptions(summary, seed) {
         artRadius: artRadiusOf,
         terrainAllows: terrainRule(),
         allows: cannotCheck(entries.map(e => e.typeId)),
-        affinity: affinityRule()
+        affinity: affinityRule(),
+        nodeTerrain: nodeTerrainRule()
     };
 }

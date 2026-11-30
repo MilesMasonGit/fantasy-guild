@@ -21,7 +21,7 @@ import { layoutOptions } from '../systems/atlas/layoutInputs.js';
 import { makeGround, rangesOf } from '../systems/atlas/GroundMaker.js';
 import { decodeTerrain, TERRAIN } from '../systems/atlas/TerrainMap.js';
 import { mulberry32 } from '../systems/atlas/seededRandom.js';
-import { BIOME_RECIPES, RECIPE, REGION_TOKENS, TOKEN_GAP } from '../config/groundRecipe.js';
+import { BIOME_RECIPES, RECIPE, REGION_TOKENS, TOKEN_GAP, WORK_TERRAIN } from '../config/groundRecipe.js';
 import { BIOME_TERRAIN_DEFAULTS } from '../config/biomeTerrain.js';
 import { worldTables } from '../config/registries/worldTablesRegistry.js';
 import { getTokenType } from '../config/registries/tokenRegistry.js';
@@ -307,6 +307,100 @@ describe('⭐ what was measured from the middle is measured from where the Hall 
             expect(u * u + v * v).toBeGreaterThan(0.99);
         }
         expect(HeroMotion.walkInPoint().x).toBe(hall.x);
+    });
+});
+
+// ---------------------------------------------------------------------------
+// Nodes on their own terrain
+// ---------------------------------------------------------------------------
+
+/** The terrain word of the cell under a placed Token. */
+const wordUnder = (laid) => {
+    const map = decodeTerrain(laid.terrain);
+    return (p) => map.legend[map.cells[Math.floor(p.y / 32) * COLS + Math.floor(p.x / 32)]];
+};
+
+describe('⭐ each natural node on its own terrain, any dry ground when it is squeezed out, never dropped', () => {
+    it('the five kinds of place: veins and stone nodes on Stone; trees, crops and herbs on Grass; none unplaced', () => {
+        newGame();
+        const tally = {};
+        for (const cell of strictCells().slice(0, 30)) {
+            const summary = summaryOf(cell);
+            const laid = layout(summary, layoutOptions(summary, cell.seed >>> 0));
+            expect(laid.unplaced, cell.id).toEqual([]);
+            const under = wordUnder(laid);
+            for (const n of laid.nodes) {
+                const own = WORK_TERRAIN[skillOf(n.typeId)];
+                if (n.role !== 'node' || !own) continue;
+                const t = tally[own] || (tally[own] = { n: 0, on: 0 });
+                t.n++;
+                if (under(n) === own) t.on++;
+            }
+        }
+        expect(tally.stone.n).toBeGreaterThan(40);
+        expect(tally.grass.n).toBeGreaterThan(100);
+        expect(tally.stone.on / tally.stone.n).toBeGreaterThan(0.93);
+        expect(tally.grass.on / tally.grass.n).toBeGreaterThan(0.95);
+    });
+
+    it('the rule, neutered: with no node terrain, veins stand on Stone only about as often as the mat is Stone', () => {
+        newGame();
+        let n = 0;
+        let on = 0;
+        let stoneCells = 0;
+        let allCells = 0;
+        for (const cell of strictCells().slice(0, 16)) {
+            const summary = summaryOf(cell);
+            const laid = layout(summary, { ...layoutOptions(summary, cell.seed >>> 0), nodeTerrain: () => null });
+            const under = wordUnder(laid);
+            for (const v of laid.nodes) {
+                if (WORK_TERRAIN[skillOf(v.typeId)] !== TERRAIN.STONE) continue;
+                n++;
+                if (under(v) === TERRAIN.STONE) on++;
+            }
+            const map = decodeTerrain(laid.terrain);
+            for (const c of map.cells) { allCells++; if (map.legend[c] === TERRAIN.STONE) stoneCells++; }
+        }
+        expect(on / n).toBeLessThan(stoneCells / allCells + 0.2);
+    });
+
+    it('squeezed out: more veins than a meadow\'s Stone holds stand on its Grass, none dropped; a node of no skill stands anywhere', () => {
+        newGame();
+        const cell = strictCells().find(c => summaryOf(c).ground.recipe?.biome === 'meadow');
+        const base = summaryOf(cell);
+        const veins = 40;
+        const summary = { ...base, entries: [{ typeId: 'token_copper_ore_vein', role: 'node', count: veins, biome: 'meadow' }, { typeId: 'token_wishing_well', role: 'node', count: 3, biome: 'meadow' }] };
+        const laid = layout(summary, layoutOptions(summary, 11));
+        expect(laid.unplaced).toEqual([]);
+        const under = wordUnder(laid);
+        const placed = laid.nodes.filter(v => v.typeId === 'token_copper_ore_vein');
+        expect(placed).toHaveLength(veins);
+        const onStone = placed.filter(v => under(v) === TERRAIN.STONE).length;
+        expect(onStone).toBeGreaterThan(8);
+        expect(onStone).toBeLessThan(veins);
+        // The rest on dry ground: the fallback is any dry ground, never the water.
+        for (const v of placed) expect(under(v)).not.toBe(TERRAIN.WATER);
+        expect(laid.nodes.filter(v => v.typeId === 'token_wishing_well')).toHaveLength(3);
+    });
+
+    it('fish in Water: a node that stands on water keeps to it', () => {
+        newGame();
+        const cell = strictCells().find(c => summaryOf(c).ground.recipe?.biome === 'coast');
+        const base = summaryOf(cell);
+        const summary = { ...base, entries: [...base.entries, { typeId: 'token_fish_shoal', role: 'node', count: 4, biome: 'coast' }] };
+        const laid = layout(summary, layoutOptions(summary, 5));
+        const under = wordUnder(laid);
+        const fish = laid.nodes.filter(v => v.typeId === 'token_fish_shoal');
+        expect(fish).toHaveLength(4);
+        for (const f of fish) expect(under(f)).toBe(TERRAIN.WATER);
+    });
+
+    it('a wild odd layout and a dev map place their nodes as before: the terrain rule is read on a ground by shares only', () => {
+        newGame();
+        const odd = world().cells.find(c => c.extreme?.kind === EXTREME.LAYOUT);
+        const summary = summaryOf(odd);
+        const opts = layoutOptions(summary, odd.seed >>> 0);
+        expect(JSON.stringify(layout(summary, opts))).toBe(JSON.stringify(layout(summary, { ...opts, nodeTerrain: null })));
     });
 });
 

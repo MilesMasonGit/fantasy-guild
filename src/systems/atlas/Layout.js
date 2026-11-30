@@ -404,6 +404,10 @@ export function groundCounts(summary, { seed, mat } = {}) {
  * @param {(typeId: string) => string|null} [options.affinity]  what a node's kind prefers to stand
  *   near, one of {@link AFFINITY} or null (no preference, the default for every Token);
  *   `layoutInputs.affinityRule` reads it from the Token registry
+ * @param {(typeId: string) => string|null} [options.nodeTerrain]  the terrain a natural node stands
+ *   on (one of the three), or null for none; read on a ground by shares only, where a node keeps to
+ *   it while there is room and stands on any dry ground when there is not. `layoutInputs.nodeTerrainRule`
+ *   reads it from the node's work skill
  * @param {string} [options.hallTypeId]
  * @returns {{seed: number, mat: {w: number, h: number}, hall: {typeId: string, x: number, y: number},
  *   nodes: {typeId: string, role: string, biome: string|null, x: number, y: number}[],
@@ -411,7 +415,8 @@ export function groundCounts(summary, { seed, mat } = {}) {
  *   terrain: {cell: number, cols: number, rows: number, legend: string[], cells: string, water?: object, stone?: object}}}
  */
 export function layout(summary, {
-    seed, mat, crowding, artRadius, terrainAllows = (typeId, terrain) => terrain !== TERRAIN.WATER, allows = null, affinity = null, hallTypeId = HALL_TYPE_ID
+    seed, mat, crowding, artRadius, terrainAllows = (typeId, terrain) => terrain !== TERRAIN.WATER, allows = null, affinity = null,
+    nodeTerrain = null, hallTypeId = HALL_TYPE_ID
 } = {}) {
     if (!mat || !(mat.w > 0) || !(mat.h > 0)) throw new TypeError('layout() needs the mat size: { mat: { w, h } }');
     if (!crowding || !Number.isFinite(crowding.hitboxPct) || !Number.isFinite(crowding.overlapPct)) {
@@ -669,10 +674,10 @@ export function layout(summary, {
     };
 
     /**
-     * The nearest legal grid spot to `anchor`, walking out in square rings and stopping once no
-     * further ring can hold anything nearer.
+     * The nearest legal grid spot to `anchor` (and one `want` keeps, when given), walking out in
+     * square rings and stopping once no further ring can hold anything nearer.
      */
-    const scan = (item, anchor, loose) => {
+    const scan = (item, anchor, loose, want = null) => {
         const { art } = bodyOf(item.typeId);
         const x0 = Math.ceil(art);
         const y0 = Math.ceil(art);
@@ -690,7 +695,7 @@ export function layout(summary, {
             const dx = x - anchor.x;
             const dy = y - anchor.y;
             const d = dx * dx + dy * dy;
-            if (d < bestD && legal(item, x, y, loose)) {
+            if (d < bestD && (!want || want(x, y)) && legal(item, x, y, loose)) {
                 best = { x, y };
                 bestD = d;
             }
@@ -708,31 +713,40 @@ export function layout(summary, {
 
     /**
      * A spot for `item` as near `anchor` as the grove allows, else anywhere legal, else null. A
-     * grove on the shore also leans towards the water, so it lines the beach.
+     * grove on the shore also leans towards the water, so it lines the beach. With `want`, a spot it
+     * keeps first (a node's own terrain), and any legal one only when none is.
      */
-    const spotNear = (item, anchor, members, onShore = false) => {
-        if (!members.length && legal(item, anchor.x, anchor.y)) return { x: anchor.x, y: anchor.y };
+    const spotNear = (item, anchor, members, onShore = false, want = null) => {
+        const wanted = (x, y) => !want || want(x, y);
+        if (!members.length && wanted(anchor.x, anchor.y) && legal(item, anchor.x, anchor.y)) return { x: anchor.x, y: anchor.y };
         const body = bodyOf(item.typeId);
         const gap = prefGap(body, item.role, body, item.role);
-        for (let round = 0; round < GROW_ROUNDS; round++) {
-            const reach = gap * (1.6 + 0.8 * round);
-            let best = null;
-            let bestScore = Infinity;
-            for (let k = 0; k < GROW_DRAWS; k++) {
-                const from = members.length ? members[Math.floor(random() * members.length)] : anchor;
-                const p = around(from.x, from.y, members.length ? gap : 0, reach);
-                if (!p || !legal(item, p.x, p.y)) continue;
-                const dx = p.x - anchor.x;
-                const dy = p.y - anchor.y;
-                const inland = onShore ? seaShore[cellAt(p.x, p.y)] * TERRAIN_CELL : 0;
-                // A little jitter, so a grove's edge is ragged rather than a perfect disc.
-                const score = (dx * dx + dy * dy + SHORE_PULL * inland * inland) * (0.8 + 0.4 * random());
-                if (score < bestScore) {
-                    best = p;
-                    bestScore = score;
+        for (const keep of want ? [wanted, null] : [null]) {
+            for (let round = 0; round < GROW_ROUNDS; round++) {
+                const reach = gap * (1.6 + 0.8 * round);
+                let best = null;
+                let bestScore = Infinity;
+                for (let k = 0; k < GROW_DRAWS; k++) {
+                    const from = members.length ? members[Math.floor(random() * members.length)] : anchor;
+                    const p = around(from.x, from.y, members.length ? gap : 0, reach);
+                    if (!p || (keep && !keep(p.x, p.y)) || !legal(item, p.x, p.y)) continue;
+                    const dx = p.x - anchor.x;
+                    const dy = p.y - anchor.y;
+                    const inland = onShore ? seaShore[cellAt(p.x, p.y)] * TERRAIN_CELL : 0;
+                    // A little jitter, so a grove's edge is ragged rather than a perfect disc.
+                    const score = (dx * dx + dy * dy + SHORE_PULL * inland * inland) * (0.8 + 0.4 * random());
+                    if (score < bestScore) {
+                        best = p;
+                        bestScore = score;
+                    }
                 }
+                if (best) return best;
             }
-            if (best) return best;
+            // Packed to the game's own gap on its own terrain before it is left.
+            if (keep) {
+                const found = scan(item, anchor, false, keep) || scan(item, anchor, true, keep);
+                if (found) return found;
+            }
         }
         return scan(item, anchor, false) || scan(item, anchor, true);
     };
@@ -773,21 +787,34 @@ export function layout(summary, {
         return KINDS.includes(kind) ? kind : null;
     };
     const regionHas = (terrain) => mainGround.terrain === terrain || Object.values(ground.terrains).includes(terrain);
+    // On a ground by shares, the terrain of the cell under a point: what a node's own terrain is judged by.
+    const terrainHere = (x, y) => {
+        const i = cellAt(x, y);
+        return water[i] ? TERRAIN.WATER : stone[i] ? TERRAIN.STONE : TERRAIN.GRASS;
+    };
+    const ownWant = (s) => (s.own ? (x, y) => terrainHere(x, y) === s.own : null);
     const groups = speciesOf(items);
     const most = groups.reduce((n, s) => Math.max(n, s.items.length), 0);
     const species = groups.map(s => {
         const body = bodyOf(s.typeId);
         const terrain = terrainOf(s.biome);
         const kind = kindOf(s.typeId);
+        // By shares, each node on its own terrain while there is room (with no seam, by its kind).
+        let own = null;
+        if (byShares) {
+            if (nodeTerrain) own = nodeTerrain(s.typeId) || null;
+            else own = kind === AFFINITY.ROCK ? TERRAIN.STONE : kind === AFFINITY.GRASS ? TERRAIN.GRASS : null;
+        }
         // Ore and stone whose own ground is not rock lean to rock ground; trees on rock to grass.
         // ⚠️ The rock ground word, not any Stone: ore does not lean to a hybrid's coast sand.
         let leans = null;
-        if (kind === AFFINITY.ROCK && stoneCells > 0) leans = TERRAIN.STONE;
-        else if (kind === AFFINITY.ROCK && terrain !== OLD_GROUND.ROCK && regionHas(OLD_GROUND.ROCK)) leans = OLD_GROUND.ROCK;
-        if (kind === AFFINITY.GRASS && terrain === OLD_GROUND.ROCK && regionHas(TERRAIN.GRASS)) leans = TERRAIN.GRASS;
-        if (kind === AFFINITY.GRASS && byShares) leans = TERRAIN.GRASS;
+        if (!byShares) {
+            if (kind === AFFINITY.ROCK && stoneCells > 0) leans = TERRAIN.STONE;
+            else if (kind === AFFINITY.ROCK && terrain !== OLD_GROUND.ROCK && regionHas(OLD_GROUND.ROCK)) leans = OLD_GROUND.ROCK;
+            if (kind === AFFINITY.GRASS && terrain === OLD_GROUND.ROCK && regionHas(TERRAIN.GRASS)) leans = TERRAIN.GRASS;
+        }
         return {
-            ...s, body, terrain, kind, leans,
+            ...s, body, terrain, kind, leans, own,
             gap: prefGap(body, ROLE_NODE, body, ROLE_NODE),
             onShore: Boolean(seaShore && shoreBiomes.has(s.biome)),
             rare: s.items.length <= RARE_COUNT && most > RARE_COUNT,
@@ -824,6 +851,7 @@ export function layout(summary, {
                 if (got >= want) return;
                 const x = Math.round(camp.x + (ux * c - uy * sn * side) * r0 * f);
                 const y = Math.round(camp.y + (ux * sn * side + uy * c) * r0 * f);
+                if (s.own && terrainHere(x, y) !== s.own) continue;
                 if (!legal(s.queue[0], x, y, false, TIGHT)) continue;
                 place(s.queue.shift(), { x, y });
                 got++;
@@ -845,18 +873,20 @@ export function layout(summary, {
 
     /**
      * Where a species' grove (or a straggler, with `check` its legality) may start, by its
-     * preferences: the edge for a rare one, inland water for a water kind, the ground it leans to.
-     * Each gives way, the last first, when no spot has it; null when none fits at all.
+     * preferences: its own terrain on a ground by shares, the edge for a rare one, inland water for
+     * a water kind, the ground it leans to. Each gives way, the last first, when no spot has it, down
+     * to the first `least` of them; null when none fits at all.
      */
-    const groveSpot = (s, apart, check = null) => {
+    const groveSpot = (s, apart, check = null, least = 0) => {
         const { art } = s.body;
         const tests = [];
+        if (s.own) tests.push({ own: true, ok: p => terrainHere(p.x, p.y) === s.own });
         // Ore and stone on the Region's Stone before all else: the outcrops are where mines go.
         if (s.leans === TERRAIN.STONE) tests.push({ stone: true, ok: p => stone[cellAt(p.x, p.y)] === 1 });
         if (s.rare) tests.push({ rare: true, ok: p => campBand(p, art, mat, bandFrom) >= RARE_BAND });
         if (s.byWater) tests.push({ water: true, ok: p => { const d = nearWater[cellAt(p.x, p.y)]; return d >= 1 && d <= NEAR_WATER; } });
         if (s.leans && s.leans !== TERRAIN.STONE) tests.push({ ok: p => groundAt(p.x, p.y).terrain === s.leans });
-        for (let keep = tests.length; keep >= 0; keep--) {
+        for (let keep = tests.length; keep >= Math.min(least, tests.length); keep--) {
             const kept = tests.slice(0, keep);
             for (const step of APART_STEPS) {
                 const d = apart * step * s.gap;
@@ -866,20 +896,41 @@ export function layout(summary, {
                     if (s.onShore && seaShore[cellAt(p.x, p.y)] > SHORE_CELLS) continue;
                     if (!kept.every(t => t.ok(p)) || !clearOf(p, d)) continue;
                     if (check && !check(p)) continue;
-                    return { x: p.x, y: p.y, rare: kept.some(t => t.rare), water: kept.some(t => t.water), stone: kept.some(t => t.stone) };
+                    return { x: p.x, y: p.y, rare: kept.some(t => t.rare), water: kept.some(t => t.water), stone: kept.some(t => t.stone), own: kept.some(t => t.own) };
                 }
             }
         }
         return null;
     };
 
-    /** Today's way to a grove's middle when no spot is clear enough: the roomiest. */
-    const roomiestFor = (s) => roomiest(s.body.art, GROVE_DRAWS, p => outsideRing(p.x, p.y, s.body.art) && groundFits(s.items[0], p)
-        && (!s.onShore || seaShore[cellAt(p.x, p.y)] <= SHORE_CELLS), [...placed, ...held]);
+    /** Today's way to a grove's middle when no spot is clear enough: the roomiest, on its own terrain while one is. */
+    const roomiestFor = (s) => {
+        const fits = (p) => outsideRing(p.x, p.y, s.body.art) && groundFits(s.items[0], p)
+            && (!s.onShore || seaShore[cellAt(p.x, p.y)] <= SHORE_CELLS);
+        const from = [...placed, ...held];
+        if (!s.own) return roomiest(s.body.art, GROVE_DRAWS, fits, from);
+        return roomiest(s.body.art, GROVE_DRAWS, p => fits(p) && terrainHere(p.x, p.y) === s.own, from, null)
+            || roomiest(s.body.art, GROVE_DRAWS, fits, from);
+    };
+
+    /**
+     * A grove's middle: {@link groveSpot}'s, else the roomiest. A node's own terrain gives way last of
+     * all: its middle is anywhere else only when no spot on its own terrain is left, however crowded.
+     */
+    const centreFor = (s) => {
+        if (!s.own) return groveSpot(s, GROVE_APART) || roomiestFor(s);
+        const onOwn = groveSpot(s, GROVE_APART, null, 1);
+        if (onOwn) return onOwn;
+        const fits = (p) => outsideRing(p.x, p.y, s.body.art) && groundFits(s.items[0], p)
+            && (!s.onShore || seaShore[cellAt(p.x, p.y)] <= SHORE_CELLS) && terrainHere(p.x, p.y) === s.own;
+        const roomy = roomiest(s.body.art, GROVE_DRAWS, fits, [...placed, ...held], null);
+        return roomy ? { ...roomy, own: true } : (groveSpot(s, GROVE_APART) || roomiestFor(s));
+    };
 
     /** What a grove's members keep to, by what its middle kept to. */
     const keepTest = (s, centre) => {
         const tests = [];
+        if (centre.own) tests.push((x, y) => terrainHere(x, y) === s.own);
         if (centre.stone) tests.push((x, y) => stone[cellAt(x, y)] === 1);
         if (centre.rare) tests.push((x, y) => campBand({ x, y }, s.body.art, mat, bandFrom) >= RARE_KEEP);
         if (centre.water) tests.push((x, y) => nearWater[cellAt(x, y)] <= NEAR_WATER);
@@ -906,7 +957,7 @@ export function layout(summary, {
                 const scale = TIGHT + LOOSE * Math.min(RIM, Math.sqrt(a * a + b * b));
                 if (keep(x, y) && legal(item, x, y, false, scale)) spot = { x, y };
             }
-            const record = place(item, spot || spotNear(item, centre, grown, s.onShore));
+            const record = place(item, spot || spotNear(item, centre, grown, s.onShore, ownWant(s)));
             if (record) grown.push(record);
         }
     };
@@ -926,14 +977,15 @@ export function layout(summary, {
         const sizes = s.leans === TERRAIN.STONE ? STONE_GROVE_SIZES : GROVE_SIZES;
         while (next < n - strays) {
             const size = Math.min(n - strays - next, sizes[Math.floor(random() * sizes.length)]);
-            const centre = groveSpot(s, GROVE_APART) || roomiestFor(s);
-            grow(s, s.queue.slice(next, next + size), centre);
+            grow(s, s.queue.slice(next, next + size), centreFor(s));
             next += size;
         }
         for (; next < n; next++) {
             const item = s.queue[next];
-            const alone = groveSpot(s, STRAY_APART, p => legal(item, p.x, p.y));
-            place(item, alone || spotNear(item, roomiestFor(s), [], s.onShore));
+            const check = p => legal(item, p.x, p.y);
+            // A node's own terrain gives way last of all: only when no spot on it is left.
+            const alone = s.own ? groveSpot(s, STRAY_APART, check, 1) : groveSpot(s, STRAY_APART, check);
+            place(item, alone || spotNear(item, roomiestFor(s), [], s.onShore, ownWant(s)));
         }
     }
 

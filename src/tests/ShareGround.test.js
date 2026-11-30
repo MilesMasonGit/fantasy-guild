@@ -508,7 +508,8 @@ describe('⭐ a place made by shares stores its cells, its fine map, its rivers,
         }
     }, 60000);
 
-    it('nodes stand on any dry ground, ore and stone leaning to Stone and trees to Grass; none is dropped for want of ground', () => {
+    // Rewritten for T3: nodes now keep to their own terrain (HallNodesCamps.test.js holds the rule and its fallback).
+    it('ore and stone stand on Stone; none is dropped for want of ground', () => {
         let unplaced = 0;
         let rockOnStone = 0;
         let rock = 0;
@@ -526,7 +527,7 @@ describe('⭐ a place made by shares stores its cells, its fine map, its rivers,
             }
         }
         expect(unplaced).toBe(0);
-        if (rock) expect(rockOnStone / rock).toBeGreaterThan(0.7);
+        if (rock) expect(rockOnStone / rock).toBeGreaterThan(0.9);
     }, 60000);
 });
 
