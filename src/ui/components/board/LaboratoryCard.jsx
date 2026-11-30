@@ -5,7 +5,7 @@ import { t } from '../../../i18n/index.js';
 import { MasteryDial } from './MasteryDial.jsx';
 
 /**
- * A Laboratory's card (`laboratoryCard.js` says what): the kind it studies with Change kind, its
+ * A Laboratory's card (`laboratoryCard.js` says what): the kind it studies with Change Target, its
  * mastery, and the list of kinds in reach the card flips to, as a station's card flips to its
  * recipes; and the mastery section a node's own card shows. The pick and the list are the shared
  * target selector (`TargetSelector.jsx`), as a Hideout's.
@@ -61,13 +61,14 @@ export const MasterySection = ({ mastery, title = 'Mastery' }) => {
     );
 };
 
-/** The study: the kind it studies, the hero's level against it, Change kind (the target selector's face). */
+/** The study: the kind it studies, the hero's level against it, Change Target (the target selector's face). */
 export const StudySection = ({ block, onChangeNode }) => (
     <TargetChoice
         mark="node"
         block="study"
         heading="Studies"
-        chosen={block.node ? kindTarget(block.node, block.skillName) : null}
+        // No level under the kind: the stat line's level is the kind's (`laboratoryCard.js`).
+        chosen={block.node || null}
         chosenAttr={block.node ? { 'data-card-study-node': block.node.typeId } : null}
         noneText={block.lost ? 'It cannot study its kind' : 'No kind chosen'}
         noneAttr={{ 'data-card-study-none': '' }}

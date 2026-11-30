@@ -26,11 +26,12 @@ import { HIDEOUT_KIND } from '../config/registries/crime.js';
 import { LABORATORY_KIND } from '../config/registries/mastery.js';
 import { KEYWORD } from '../systems/effects/statements.js';
 import { EFFECT_TYPES } from '../systems/effects/constants.js';
-import { TokenCard } from '../ui/components/board/TokenCard.jsx';
+import { TokenCard, CARD_WIDTH_PX, CARD_MAX_WIDTH_PX } from '../ui/components/board/TokenCard.jsx';
 import { CHOICE_PICTURE_PX } from '../ui/components/board/TargetSelector.jsx';
 import { CARD_LAYOUTS, CARD_SECTION, inLayoutOrder } from '../ui/components/board/cardLayouts.js';
 import { tokenCardModel, CARD_BLOCK } from '../ui/components/board/tokenCard.js';
 import { DemolishButton } from '../ui/components/drawer/LeaveMatControl.jsx';
+import { bookIconSrc } from '../ui/components/base/PixelBook.jsx';
 import { bombIconSrc, BOMB_ICON_PX } from '../ui/components/drawer/bombIcon.js';
 import { mapModeIconSrc } from '../ui/components/board/mapModeCursor.js';
 import { MAP_MODE } from '../ui/hooks/useMapMode.js';
@@ -208,7 +209,7 @@ describe('⭐ the stat line first, then the choice, on every kind of card; the d
         StationRecipe.setSelectedRecipe(circle, 'recipe_clp_summon');
         const root = mount('clp_circle', circle.id);
         expect(middle(root).slice(0, 3)).toEqual(['stats', 'recipe', 'requires']);
-        expect(root.querySelector('[data-choice-face="recipe"]').textContent).toContain('Calls');
+        expect(root.querySelector('[data-choice-face="recipe"] span.gi-caps').textContent).toBe('Summon');
     });
 
     it('an enemy and its camp: the stat line first, the dial last', () => {
@@ -255,7 +256,7 @@ describe('⭐ the choice shows its output large, apart from the Loot', () => {
         StationRecipe.setSelectedRecipe(circle, 'recipe_clp_summon');
         const model = tokenCardModel('clp_circle', circle.id);
         const recipe = model.blocks.find(b => b.id === CARD_BLOCK.RECIPE);
-        expect(recipe).toMatchObject({ heading: 'Calls', out: { typeId: 'clp_summon' }, sub: 'Farming 10' });
+        expect(recipe).toMatchObject({ heading: 'Summon', out: { typeId: 'clp_summon' }, sub: 'Farming 10' });
         const root = mount('clp_circle', circle.id);
         const img = root.querySelector('[data-choice-picture] img');
         expect(img.getAttribute('src')).toContain(tokenSpritePath('clp_summon'));
@@ -332,6 +333,103 @@ describe('⭐ the owner’s look of 2026-11-30', () => {
             expect(face.querySelector('[data-card-theft-guard], [data-card-theft-last]')).toBeNull();
         } finally {
             resetTheftWatch();
+        }
+    });
+});
+
+describe('⭐ the owner\u2019s look of 2026-11-30, second round', () => {
+    it('the band holds Demolish, the open book and the close X: no Limes', () => {
+        const station = pickRecipe(fixtures.placeAt('fixture_kitchen', 400, 300), 'pooled_stew');
+        const band = mount('fixture_kitchen', station.id).querySelector('[data-card-block="name"]');
+        expect(band.querySelector('[data-limes-blurb]')).toBeNull();
+        expect([...band.querySelectorAll('button')].map(b => (b.hasAttribute('data-demolish') ? 'demolish' : b.hasAttribute('data-card-look-up') ? 'book' : b.hasAttribute('data-card-close') ? 'close' : '?')))
+            .toEqual(['demolish', 'book', 'close']);
+        const book = band.querySelector('[data-card-look-up] img[data-pixel-book]');
+        expect(book.getAttribute('src')).toBe(bookIconSrc());
+        expect(decodeURIComponent(bookIconSrc())).toContain("shape-rendering='crispEdges'");
+        expect(Number(book.getAttribute('height'))).toBe(BOMB_ICON_PX - 2);
+    });
+
+    it('the Hideout and the Laboratory read Change Target (Choose Target with nothing picked); headings Steals from and Studies', () => {
+        const hide = fixtures.placeAt('clp_hideout', 800, 500);
+        const camp = fixtures.placeAt('clp_camp', 960, 500);
+        Hideouts.setTarget(hide, camp.id);
+        const h1 = mount('clp_hideout', hide.id);
+        expect(h1.querySelector('[data-card-change-camp]').textContent).toBe('Change Target');
+        expect(h1.querySelector('[data-choice-face="camp"] span.gi-caps').textContent).toBe('Steals from');
+        cleanup();
+        const lab = fixtures.placeAt('clp_lab', 400, 900);
+        fixtures.placeAt('clp_vein', 560, 900);
+        TileModifiers.rebuildAll();
+        Laboratories.setStudyKind(lab, 'clp_vein');
+        const l1 = mount('clp_lab', lab.id);
+        expect(l1.querySelector('[data-card-change-node]').textContent).toBe('Change Target');
+        expect(l1.querySelector('[data-choice-face="node"] span.gi-caps').textContent).toBe('Studies');
+        cleanup();
+        const fresh = fixtures.placeAt('clp_hideout', 1700, 900);
+        const f = mount('clp_hideout', fresh.id);
+        fireEvent.click(f.querySelector('[data-camp-back]'));
+        expect(f.querySelector('[data-card-change-camp]').textContent).toBe('Choose Target');
+    });
+
+    it('no requirement under the kind: the stat line above has its level; the camp keeps its Crime level (shown nowhere else)', () => {
+        const lab = fixtures.placeAt('clp_lab', 400, 900);
+        fixtures.placeAt('clp_vein', 560, 900);
+        TileModifiers.rebuildAll();
+        Laboratories.setStudyKind(lab, 'clp_vein');
+        const l1 = mount('clp_lab', lab.id);
+        expect(l1.querySelector('[data-choice-face="node"]').textContent).not.toMatch(/Science \d/);
+        expect(l1.querySelector('[data-card-block="stats"] [data-card-skill="science"]').textContent).toBe('1');
+        cleanup();
+        const hide = fixtures.placeAt('clp_hideout', 800, 500);
+        const camp = fixtures.placeAt('clp_camp', 960, 500);
+        Hideouts.setTarget(hide, camp.id);
+        expect(mount('clp_hideout', hide.id).querySelector('[data-choice-face="camp"]').textContent).toContain('Crime');
+    });
+
+    it('the two titles keep one line: no wrap, an ellipsis past the cap, the whole name on hover', () => {
+        const station = pickRecipe(fixtures.placeAt('fixture_kitchen', 400, 300), 'pooled_stew');
+        const root = mount('fixture_kitchen', station.id);
+        const titles = root.querySelectorAll('[data-card-title]');
+        expect(titles.length).toBeGreaterThanOrEqual(1);
+        for (const title of titles) {
+            expect(title.className).toContain('whitespace-nowrap');
+            expect(title.className).toContain('text-ellipsis');
+            expect(title.getAttribute('title')).toBeTruthy();
+            expect(title.querySelector('[data-card-title-text]')).not.toBeNull();
+        }
+        expect(CARD_MAX_WIDTH_PX).toBeGreaterThan(CARD_WIDTH_PX);
+    });
+
+    it('⭐ the card grows to its widest title, up to the cap', () => {
+        // jsdom lays nothing out: give the title room and text widths as a browser would.
+        const spy = vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function () {
+            if (this.hasAttribute?.('data-card-title-text')) return this.textContent.length * 14;
+            if (this.hasAttribute?.('data-token-card')) return parseInt(this.style.width, 10) || CARD_WIDTH_PX;
+            return 0;
+        });
+        const cw = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function () {
+            if (this.hasAttribute?.('data-card-title')) {
+                const card = this.closest('[data-token-card]');
+                return (parseInt(card.style.width, 10) || CARD_WIDTH_PX) - 120;
+            }
+            return 0;
+        });
+        try {
+            registerTokenTypes({ clp_long: { ...vein, id: 'clp_long', name: 'A Long Token Name' } });
+            registerTokenTypes({ clp_huge: { ...vein, id: 'clp_huge', name: 'An Extremely Long Token Name That Cannot Possibly Fit In Any Card' } });
+            const a = fixtures.placeAt('clp_long', 400, 300);
+            const card = mount('clp_long', a.id).querySelector('[data-token-card]');
+            expect(parseInt(card.style.width, 10)).toBe(120 + 'A Long Token Name'.length * 14);
+            cleanup();
+            const b = fixtures.placeAt('clp_huge', 900, 300);
+            expect(parseInt(mount('clp_huge', b.id).querySelector('[data-token-card]').style.width, 10)).toBe(CARD_MAX_WIDTH_PX);
+            cleanup();
+            const c = fixtures.placeAt('clp_vein', 1300, 300);
+            expect(parseInt(mount('clp_vein', c.id).querySelector('[data-token-card]').style.width, 10)).toBe(CARD_WIDTH_PX);
+        } finally {
+            spy.mockRestore();
+            cw.mockRestore();
         }
     });
 });

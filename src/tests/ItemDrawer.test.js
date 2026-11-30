@@ -185,7 +185,7 @@ describe('what it shows', () => {
             expect(parts[i - 1].compareDocumentPosition(parts[i]) & Node.DOCUMENT_POSITION_FOLLOWING, `part ${i}`).toBeTruthy();
         }
         expect(parts[0].textContent).toContain('Drawer Sword');
-        expect(parts[0].querySelector('[data-item-drawer-look-up] [data-glyph="book"]')).not.toBeNull();
+        expect(parts[0].querySelector('[data-item-drawer-look-up] [data-pixel-book]')).not.toBeNull();
         expect(parts[1].querySelector('.gi-icon-128')).not.toBeNull();
         expect(parts[2].textContent).toBe('×1,500');
         expect([...parts[3].querySelectorAll('[data-item-tag]')].map(p => p.textContent)).toEqual(['Weapon', 'Sword', 'Unwritten Tag']);

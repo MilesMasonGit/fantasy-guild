@@ -52,7 +52,10 @@ clunky labels like "LVL 03" where "3/99" says it better.
   band; no Charges cell, a count of charges reads among the Events), then the choice (recipe,
   crop, build, call, camp or kind: one face, a heading, the choice's output drawn large as its
   picture, apart from the Loot below, its Change button beside the picture under the name),
-  then the rest, the mastery dial last. Demolish is an icon in the name band (a pixel bomb). An enemy's card shows no combat stat block: the fight window has it.
+  then the rest, the mastery dial last. Demolish is an icon in the name band (a pixel bomb).
+  The band holds Demolish, the Encyclopedia book (an open pixel book) and the close X. The card's
+  name and its choice's name never wrap: the card widens from 320 px to at most 440 px, then
+  cuts the name with an ellipsis (the whole name on hover). An enemy's card shows no combat stat block: the fight window has it.
 - **Pixel frames: nine-slice pictures** (owner, 2026-10-09; research in
   `docs/active/research/pixel_borders.md`, demo approach B). A tiny 7×7
   picture (3 px corners, 1 px edge, 1 px centre, 1 px = 1 art pixel) drawn

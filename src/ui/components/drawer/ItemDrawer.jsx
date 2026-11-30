@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { t } from '../../../i18n/index.js';
 import { ItemIcon } from '../base/ItemIcon.jsx';
-import { PixelGlyph } from '../base/PixelGlyph.jsx';
+import { PixelBook } from '../base/PixelBook.jsx';
 import { Tooltip } from '../base/Tooltip.jsx';
 import { ArrowScrollList } from '../base/ArrowScrollList.jsx';
 import { SideDrawer } from '../base/SideDrawer.jsx';
@@ -98,7 +98,7 @@ export const ItemDrawerBody = ({ entry, lastUse = null, onUsed = null }) => {
                     onClick={() => lookUpItem(entry.id)}
                     className="ui-icon-button shrink-0 w-8 h-8 flex items-center justify-center text-gi-muted hover:text-white cursor-pointer"
                 >
-                    <PixelGlyph name="book" />
+                    <PixelBook />
                 </button>
             </header>
             {/* The arrow bars are siblings of the list: this column holds all three. */}

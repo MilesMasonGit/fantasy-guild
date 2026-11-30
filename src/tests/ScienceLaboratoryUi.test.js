@@ -124,12 +124,12 @@ describe('the Laboratory on the mat: the gear picks its kind', () => {
 });
 
 describe('the Laboratory\'s card', () => {
-    it('with nothing chosen: no kind, Choose a kind, and the kinds in reach, each once, the one above its level greyed', () => {
+    it('with nothing chosen: no kind, Choose Target, and the kinds in reach, each once, the one above its level greyed', () => {
         const { lab } = scene();
         fixtures.placeAt(VEIN, 960, 660);
         const model = tokenCardModel(LAB, lab.id);
         const study = model.blocks.find(b => b.id === CARD_BLOCK.STUDY);
-        expect(study).toMatchObject({ node: null, lost: false, change: { label: 'Choose a kind', chosen: false }, skillName: 'Science', maxLevel: 20 });
+        expect(study).toMatchObject({ node: null, lost: false, change: { label: 'Choose Target', chosen: false }, skillName: 'Science', maxLevel: 20 });
         expect(study.options.map(o => [o.id, o.refusal, o.level, o.inReach])).toEqual([[VEIN, null, 5, 2], [DEEP, 'level', 30, 1]]);
         expect(model.blocks.some(b => b.id === CARD_BLOCK.RECIPE)).toBe(false);
     });
@@ -143,7 +143,7 @@ describe('the Laboratory\'s card', () => {
         expect(model.blocks.find(b => b.id === CARD_BLOCK.WORK)).toMatchObject({ skillId: 'science', level: 5, xp: 1 });
         const study = model.blocks.find(b => b.id === CARD_BLOCK.STUDY);
         expect(study.node).toMatchObject({ id: VEIN, typeId: VEIN, name: 'Fixture Glow Vein', level: 5, masteryLevel: 2, inReach: 1 });
-        expect(study.change).toEqual({ label: 'Change kind', chosen: true });
+        expect(study.change).toEqual({ label: 'Change Target', chosen: true });
         expect(study.away).toBe(false);
         expect(study.mastery).toMatchObject({ level: 2, maxLevel: 99, xp: 1, intoLevel: 0, levelXp: 1, mastered: false, next: { level: 3, buff: 'Keen Eye', toGo: 1 } });
     });
@@ -153,7 +153,7 @@ describe('the Laboratory\'s card', () => {
         Laboratories.setStudyKind(lab, VEIN);
         BoardState.setTokenPoint(node.id, 1700, 500);
         expect(tokenCardModel(LAB, lab.id).blocks.find(b => b.id === CARD_BLOCK.STUDY)).toMatchObject({
-            node: { id: VEIN, inReach: 0 }, lost: false, away: true, change: { label: 'Change kind', chosen: true }
+            node: { id: VEIN, inReach: 0 }, lost: false, away: true, change: { label: 'Change Target', chosen: true }
         });
     });
 });

@@ -121,7 +121,7 @@ export function theftBlockOf(instance, def, src = liveTheftSources()) {
         skillName,
         last: last && last.campId === camp?.id ? last : null,
         options: src.campsInReach(instance).map(c => campRow(c, src)),
-        change: { label: camp ? 'Change camp' : 'Choose a camp', chosen: !!camp }
+        change: { label: camp ? 'Change Target' : 'Choose Target', chosen: !!camp }
     };
 }
 

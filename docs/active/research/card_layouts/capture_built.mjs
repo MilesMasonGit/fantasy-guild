@@ -120,7 +120,8 @@ try {
             builders: ['token_builders_yard', { x: 1700, y: 950 }],
             crab: ['token_crab', { x: 1400, y: 150 }],
             wolf: ['token_wolf', { x: 1550, y: 300 }],
-            slime: ['token_greater_slime', { x: 1250, y: 400 }]
+            slime: ['token_greater_slime', { x: 1250, y: 400 }],
+            shark: ['token_shark_waters', { x: 1500, y: 1000 }]
         };
         for (const [k, [typeId, aim]] of Object.entries(want)) {
             const inst = put(typeId, aim);
@@ -157,7 +158,7 @@ try {
     await page.evaluate(LIB);
     report.prep = await page.evaluate('window.__prep()');
 
-    const KINDS = ['vein', 'station', 'hideout', 'circle', 'enemy', 'field', 'lab', 'camp', 'tree', 'spot', 'foundation', 'shrine', 'qacircle'];
+    const KINDS = ['vein', 'station', 'hideout', 'circle', 'enemy', 'field', 'lab', 'camp', 'tree', 'spot', 'foundation', 'shrine', 'qacircle', 'shark'];
     const open = async (kind) => {
         await escape();
         const id = report.placed[kind];
@@ -177,6 +178,8 @@ try {
             band: band?.getAttribute('data-card-band'), bandBg: band ? getComputedStyle(band).backgroundColor : null,
             box: { x: r.x, y: r.y, width: r.width, height: r.height },
             natural: c.querySelector('[data-scroll-list]')?.scrollHeight ?? null,
+            width: Math.round(c.getBoundingClientRect().width),
+            titlesCut: [...c.querySelectorAll('[data-card-title]')].some(t => t.scrollWidth > t.clientWidth + 1),
             scrolls: !!c.querySelector('[data-scroll-arrow]'),
             blocks: panel ? [...panel.children].map(e => e.getAttribute('data-card-block') || e.tagName.toLowerCase()) : [],
             demolish: band?.querySelector('[data-demolish]')?.getAttribute('data-demolish') ?? (band?.querySelector('[data-demolish-refusal]') ? 'refused' : null),
@@ -202,8 +205,10 @@ try {
         await open(kind);
         const i = await info();
         report.cards[kind] = i;
-        console.log('card', kind, i.found ? `${i.natural}px [${i.blocks.join(',')}] band=${i.band} demolish=${i.demolish} art=${i.artSrc}` : 'NOT FOUND');
+        console.log('card', kind, i.found ? `w${i.width} cut=${i.titlesCut} ${i.natural}px [${i.blocks.join(',')}] band=${i.band} demolish=${i.demolish} art=${i.artSrc}` : 'NOT FOUND');
         if (i.found && ['vein', 'station', 'hideout', 'circle', 'enemy', 'field', 'lab', 'camp', 'qacircle'].includes(kind)) await shoot(`built_${kind}`, i);
+        if (i.found && kind === 'shark') await shoot('built_longest_name', i);
+        if (i.found && kind === 'shrine') await shoot('built_longest_recipe', i);
         if (i.found) await page.evaluate(`window.__grab(${JSON.stringify(kind)})`);
     }
 
