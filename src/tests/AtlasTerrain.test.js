@@ -3,7 +3,7 @@ import { budget, ROLE } from '../systems/atlas/Budget.js';
 import { layout, HALL_CLEARING, SHORE_CELLS } from '../systems/atlas/Layout.js';
 import {
     TERRAIN, DEFAULT_TERRAIN, TERRAIN_CELL, MAX_WATER_SHARE, FOLLOW_REACH,
-    terrainAt, terrainGrid, shoreDistance, encodeTerrain, allowsTerrain
+    terrainAt, terrainGrid, shoreDistance, encodeTerrain, allowsTerrain, terrainOfGround
 } from '../systems/atlas/TerrainMap.js';
 import { seedFromText, nextSeed } from '../systems/atlas/seededRandom.js';
 
@@ -208,14 +208,15 @@ describe('the terrain map', () => {
             const summary = budget(RECIPES['Coast + Forest + Mountain'], { cap: 128 });
             const withSeam = layout(summary, options(SEEDS[3], { terrainAllows }));
             expect(withSeam).toEqual(layout(summary, options(SEEDS[3])));
-            expect([...seen].sort()).toEqual(['grass', 'rock', 'sand', 'water']);
+            // Asked with the three terrains: the mountain's rock and the coast's sand are Stone.
+            expect([...seen].sort()).toEqual(['grass', 'stone', 'water']);
         });
 
         it('is asked with the terrain the Token would stand on, and its no is final', () => {
             const calls = [];
             const terrainAllows = (typeId, terrain) => {
                 calls.push([typeId, terrain]);
-                if (typeId === 'goblin_camp' && terrain === TERRAIN.ROCK) return false;
+                if (typeId === 'goblin_camp' && terrain === TERRAIN.STONE) return false;
                 return terrain !== TERRAIN.WATER;
             };
             const summary = budget(RECIPES['Forest + Mountain'], { cap: 128 });
@@ -223,11 +224,11 @@ describe('the terrain map', () => {
                 const result = layout(summary, options(seed, { terrainAllows }));
                 expect(result.unplaced).toEqual([]);
                 for (const n of result.nodes.filter(n => n.typeId === 'goblin_camp')) {
-                    expect(terrainAt(result.terrain, n.x, n.y)).not.toBe(TERRAIN.ROCK);
+                    expect(terrainOfGround(terrainAt(result.terrain, n.x, n.y))).not.toBe(TERRAIN.STONE);
                 }
             }
-            // A node is judged on its own biome's ground: copper on rock, oak on grass.
-            expect(calls.some(([t, g]) => t === 'copper' && g === 'rock')).toBe(true);
+            // A node is judged on its own biome's ground: copper on the mountain's rock (Stone), oak on grass.
+            expect(calls.some(([t, g]) => t === 'copper' && g === 'stone')).toBe(true);
             expect(calls.some(([t, g]) => t === 'oak' && g === 'grass')).toBe(true);
             expect(calls.some(([t, g]) => t === 'copper' && g === 'grass')).toBe(false);
         });

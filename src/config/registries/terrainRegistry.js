@@ -1,13 +1,15 @@
 // How the ground looks: the looks, their rules and the sheets they draw with.
 
-import { TERRAIN } from '../../systems/atlas/TerrainMap.js';
+import { TERRAIN, OLD_GROUND } from '../../systems/atlas/TerrainMap.js';
 import { STYLE, STYLE_TERRAIN } from '../../systems/atlas/WaterShapes.js';
 
 /**
- * A Region's ground is its Atlas cell map (`TerrainMap.js`): one terrain per cell. This says what
- * each terrain *looks like*: one look per terrain per Region, from the biome that owns that
- * terrain (`regionGround.looksForGround`), so a hybrid's grass is forest grass and its rock
- * mountain rock, and grass no biome owns is meadow.
+ * A Region's ground is its Atlas cell map (`TerrainMap.js`): one ground word per cell, each one of
+ * the three terrains. This says what each *looks like*. Each biome names a look for its Grass, its
+ * Stone and its Water (its row in the biome table, `biomeTerrain.js` `looks`), and a Region draws
+ * each ground word in the look its biome gives it (`regionGround.looksForGround`): a hybrid's
+ * grass is forest grass and its rock mountain rock, and a word no biome gives a look takes
+ * {@link DEFAULT_LOOK}'s.
  *
  * ## Why this lives in code and not the CMS
  *
@@ -72,7 +74,10 @@ function deepFreeze(value) {
 const FLOWERS = { blades: 0.06, cluster: 4, heights: [1, 2], tips: 0.25, shadow: 0.5, mounds: 18, tone: 2, patch: { cell: 26, cut: 0.5, floor: 0.15 }, sway: true };
 
 /**
- * The looks. Each draws one terrain:
+ * The looks. Each draws one terrain (`terrain`: a Grass, Stone or Water look; a Water look's
+ * `style` the water it draws, the sea, lakes and rivers, or springs):
+ * - `softness`: how readily it gives way where two looks blend (`TerrainBlend`), when not its
+ *   terrain's own: the coast's sand before rock.
  * - `sheets`: the ground sheet, or its alternates; a Region draws one of them throughout, picked
  *   by its seed (`TerrainSurface.sheetFor`). Never one per cell: two seamless sheets side by side
  *   show a square seam.
@@ -169,7 +174,7 @@ export const LOOKS = deepFreeze({
         ambient: { bird: '#efe4c4', particles: 'leaves' }
     },
     mountain: {
-        id: 'mountain', name: 'Mountain', terrain: TERRAIN.ROCK, sheets: ['stone'],
+        id: 'mountain', name: 'Mountain', terrain: TERRAIN.STONE, sheets: ['stone'],
         wear: { sheet: 'gravel', coverage: 0.15 },
         // `mountain_spec.json`, `mountain3.py` C: calm grey rock, alpine grass in broken seams
         // along stretched bands, clumped scree, gravel for earth.
@@ -187,7 +192,7 @@ export const LOOKS = deepFreeze({
         ambient: { bird: '#e2e9ef' }
     },
     coast: {
-        id: 'coast', name: 'Coast', terrain: TERRAIN.SAND, sheets: ['sand'],
+        id: 'coast', name: 'Coast', terrain: TERRAIN.STONE, softness: 1, sheets: ['sand'],
         // Wet sand where the water reaches: caused by the water, not by having an edge, or the
         // beach comes out wet where it meets the grass.
         band: { widthTuning: 'wetSandWidth', tint: '#6b4a25', amount: 0.3, against: [TERRAIN.WATER] },
@@ -208,13 +213,13 @@ export const LOOKS = deepFreeze({
         ambient: { bird: '#fcfcfa' }
     },
     sea: {
-        id: 'sea', name: 'Sea', terrain: TERRAIN.WATER, sheets: ['water'],
+        id: 'sea', name: 'Sea', terrain: TERRAIN.WATER, style: STYLE.SEA, sheets: ['water'],
         // Shallows: the sea going pale wherever it meets land.
         band: { widthTuning: 'shallowsWidth', tint: '#a8e8ff', amount: 0.45 },
         // A beach wherever it comes ashore, so water never meets grass or rock directly. Written
-        // onto the land as real sand, so it takes the wet-sand band, no wear and no forest scatter.
-        // Never onto a lake or a spring beside it.
-        fringe: { terrain: TERRAIN.SAND, widthTuning: 'beachWidth', except: [STYLE_TERRAIN[STYLE.LAKE], STYLE_TERRAIN[STYLE.SULPHUR]] },
+        // onto the land as the coast's own sand ground, so it takes the wet-sand band, no wear and
+        // no forest scatter, and meets a coast's sand with no edge. Never onto a lake or a spring.
+        fringe: { terrain: OLD_GROUND.SAND, widthTuning: 'beachWidth', except: [STYLE_TERRAIN[STYLE.LAKE], STYLE_TERRAIN[STYLE.SULPHUR]] },
         // `coast_spec.json`, `coast4.py` C with `gen.coast2`: calm water in depth steps, a broken
         // foam line with flecks, the fewest and widest-spaced waves, rolling swells far out.
         generated: {
@@ -226,7 +231,7 @@ export const LOOKS = deepFreeze({
         }
     },
     lake: {
-        id: 'lake', name: 'Lake', terrain: TERRAIN.WATER, sheets: ['water_bright'],
+        id: 'lake', name: 'Lake', terrain: TERRAIN.WATER, style: STYLE.LAKE, sheets: ['water_bright'],
         // `gen.water_field` with `world6.py`'s colours: a wet bank on the land, a broken foam line,
         // shallows, water and deep water by the depth, waves longer the deeper.
         generated: {
@@ -243,7 +248,7 @@ export const LOOKS = deepFreeze({
         }
     },
     sulphur: {
-        id: 'sulphur', name: 'Sulphur spring', terrain: TERRAIN.WATER, sheets: ['water_bright'],
+        id: 'sulphur', name: 'Sulphur spring', terrain: TERRAIN.WATER, style: STYLE.SULPHUR, sheets: ['water_bright'],
         // Yellowstone's springs (`gen.pools`): pale cyan at the rim, blue, a milky middle, ringed on
         // the land by a pale yellow crust. The rings fall where the prototype's did on a spring of
         // 100 mat units: its 0.74 of the radius is the waterline, 0.62 and 0.42 the rings inside.
@@ -315,7 +320,7 @@ export const LOOKS = deepFreeze({
         ambient: { bird: '#e8ecef' }
     },
     volcano: {
-        id: 'volcano', name: 'Volcano', terrain: TERRAIN.ROCK, sheets: ['stone'],
+        id: 'volcano', name: 'Volcano', terrain: TERRAIN.STONE, sheets: ['stone'],
         // `flower_volcano_spec.json`, `refine_fv.py` VA: dark warm basalt, ash, a yellow-orange
         // lava glow in broken seams along stretched bands, few cracks. ⚠️ Below the brightness band
         // the rest of the ground keeps to, on purpose; the lava stays clear of the alert red.
@@ -384,11 +389,14 @@ export const LOOKS = deepFreeze({
     }
 });
 
-/** The look a terrain takes when no biome in the Region owns it. */
+/**
+ * The look a ground word takes when no biome of the Region gives it one; the plain Stone look is
+ * also what Stone patches on a biome's own rock or sand are drawn in.
+ */
 export const DEFAULT_LOOK = Object.freeze({
     [TERRAIN.GRASS]: 'meadow',
-    [TERRAIN.ROCK]: 'mountain',
-    [TERRAIN.SAND]: 'coast',
+    [OLD_GROUND.ROCK]: 'mountain',
+    [OLD_GROUND.SAND]: 'coast',
     [TERRAIN.WATER]: 'sea',
     [TERRAIN.STONE]: 'stone',
     [STYLE_TERRAIN[STYLE.LAKE]]: 'lake',

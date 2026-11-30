@@ -3,26 +3,41 @@
 import { readWater } from './WaterShapes.js';
 
 /**
- * The ground is a grid of square cells, each one terrain; Tokens stand freely on top, and the cell
- * under a Token's centre is its terrain. Generation (`Layout.js`) makes the grid together with the
- * layout so the nodes and the ground agree; the terrain painters draw it, and placement checks a Token's
- * terrain needs against it.
+ * The ground is a grid of square cells, each one ground word, each word one of three terrains;
+ * Tokens stand freely on top, and the cell under a Token's centre is its terrain. Generation
+ * (`Layout.js`) makes the grid together with the layout so the nodes and the ground agree; the
+ * terrain painters draw each word in its biome's look (`regionGround`), and placement checks a
+ * Token's terrain needs against the terrain.
  *
  * Pure and seeded like the layout: arithmetic IEEE fixes exactly, no trigonometry, no `**`.
  */
 
 /**
- * The terrains the generation writes. Content may name others; nothing here forbids it. `stone` is
- * a feature of the ground as water is (`StoneShapes.js`): outcrops of bare rock on any biome's
- * ground, where mines and quarries will stand.
+ * The three terrains every rule reads: where a Token may stand, where an event lands, what a
+ * Foundation accepts. A cell's stored word is its *ground*, what is drawn there; its terrain is
+ * {@link terrainOfGround}. `stone` is also a feature on another biome's ground, as water is
+ * (`StoneShapes.js`): patches of bare rock where mines and quarries stand.
  */
-export const TERRAIN = Object.freeze({ GRASS: 'grass', ROCK: 'rock', SAND: 'sand', WATER: 'water', STONE: 'stone' });
+export const TERRAIN = Object.freeze({ GRASS: 'grass', STONE: 'stone', WATER: 'water' });
+
+/**
+ * Grounds of Stone a stored map may hold besides `stone`: the rocky ground of the mountain and the
+ * volcano and the coast's sand, each biome's own ground (`Budget.BIOME_GROUND`), and the beach the
+ * sea draws. Kept as words so each draws in its own biome's Stone look, apart from the Stone
+ * patches on it.
+ */
+export const OLD_GROUND = Object.freeze({ ROCK: 'rock', SAND: 'sand' });
+
+/** The terrain a stored ground word stands for: rock and sand are Stone; any other word is itself. */
+export function terrainOfGround(word) {
+    return word === OLD_GROUND.ROCK || word === OLD_GROUND.SAND ? TERRAIN.STONE : word;
+}
 
 /**
  * The legend every stored map starts with. ⚠️ Stone is not in it: it joins a map's legend only
  * when the map has some, so a map without Stone is stored exactly as before.
  */
-const BASE_LEGEND = Object.freeze([TERRAIN.GRASS, TERRAIN.ROCK, TERRAIN.SAND, TERRAIN.WATER]);
+const BASE_LEGEND = Object.freeze([TERRAIN.GRASS, OLD_GROUND.ROCK, OLD_GROUND.SAND, TERRAIN.WATER]);
 
 /** The ground where nothing says otherwise. */
 export const DEFAULT_TERRAIN = TERRAIN.GRASS;
@@ -32,45 +47,65 @@ export const DEFAULT_TERRAIN = TERRAIN.GRASS;
  * its centre is any one its list names; `shore` is a dry cell touching water, a diagonal counting,
  * so a Dock stands at the water's edge. A Token whose list names nothing may stand anywhere dry.
  */
-export const STANDS_ON = Object.freeze({ WATER: 'water', SHORE: 'shore', GRASS: 'grass', ROCK: 'rock', SAND: 'sand', STONE: 'stone' });
+export const STANDS_ON = Object.freeze({ WATER: 'water', SHORE: 'shore', GRASS: 'grass', STONE: 'stone' });
 
 /** The words as the CMS's "Stands on" chips show them, in their order. */
 export const STANDS_ON_CHOICES = Object.freeze([
     Object.freeze({ id: STANDS_ON.WATER, label: 'Water' }),
     Object.freeze({ id: STANDS_ON.SHORE, label: 'Shore' }),
     Object.freeze({ id: STANDS_ON.GRASS, label: 'Grass' }),
-    Object.freeze({ id: STANDS_ON.ROCK, label: 'Rock' }),
-    Object.freeze({ id: STANDS_ON.SAND, label: 'Sand' }),
     Object.freeze({ id: STANDS_ON.STONE, label: 'Stone' })
 ]);
+
+/**
+ * Words a "Stands on" or an event's ground may still name from before the three terrains, and the
+ * word each is read as. No chip offers them.
+ */
+export const OLD_STANDS_ON = Object.freeze({ [OLD_GROUND.ROCK]: STANDS_ON.STONE, [OLD_GROUND.SAND]: STANDS_ON.STONE });
 
 const STANDS_ON_ORDER = STANDS_ON_CHOICES.map(choice => choice.id);
 
 /** How each word reads in a refusal: "Needs the shore." */
-const NEEDS_WORD = Object.freeze({ water: 'water', shore: 'the shore', grass: 'grass', rock: 'rock', sand: 'sand', stone: 'stone' });
+const NEEDS_WORD = Object.freeze({ water: 'water', shore: 'the shore', grass: 'grass', stone: 'stone' });
 
 /** Whether `word` is one of the {@link STANDS_ON} words. */
 export function isStandsOnWord(word) {
     return STANDS_ON_ORDER.includes(word);
 }
 
+/** A "Stands on" word as the rules read it: itself, Stone for an {@link OLD_STANDS_ON} word, else null. */
+export function standsOnWord(word) {
+    if (Object.prototype.hasOwnProperty.call(OLD_STANDS_ON, word)) return OLD_STANDS_ON[word];
+    return isStandsOnWord(word) ? word : null;
+}
+
+/** A "Stands on" list as the rules read it: each word by {@link standsOnWord}, unknown ones dropped, each once, in the chips' order. */
+export function standsOnWords(list) {
+    if (!Array.isArray(list) || list.length === 0) return [];
+    const read = list.map(standsOnWord);
+    return STANDS_ON_ORDER.filter(word => read.includes(word));
+}
+
 /**
- * Whether a Token whose "Stands on" is `standsOn` may stand on a cell of `terrain`, `shore` saying
- * whether that cell is dry land touching water. An empty list: anywhere dry.
+ * Whether a Token whose "Stands on" is `standsOn` may stand on a cell of `terrain` (a terrain or a
+ * stored ground word: rock and sand are Stone), `shore` saying whether that cell is dry land
+ * touching water. An empty list: anywhere dry.
  */
 export function allowsTerrain(standsOn, terrain, shore = false) {
-    const wet = terrain === TERRAIN.WATER;
+    const here = terrainOfGround(terrain);
+    const wet = here === TERRAIN.WATER;
     if (!standsOn || standsOn.length === 0) return !wet;
     for (let i = 0; i < standsOn.length; i++) {
         const word = standsOn[i];
-        if (word === terrain || (word === STANDS_ON.SHORE && shore && !wet)) return true;
+        if (word === here || (word === STANDS_ON.SHORE && shore && !wet)
+            || (OLD_STANDS_ON[word] !== undefined && OLD_STANDS_ON[word] === here)) return true;
     }
     return false;
 }
 
 /**
- * Whether two "Stands on" lists share any ground: a cell of some terrain the game writes, on the
- * shore or not, that both allow. An empty list is anywhere dry, so it meets every dry list.
+ * Whether two "Stands on" lists share any ground: a cell of some terrain, on the shore or not, that
+ * both allow. An empty list is anywhere dry, so it meets every dry list.
  */
 export function groundsMeet(a, b) {
     for (const terrain of Object.values(TERRAIN)) {
@@ -82,9 +117,9 @@ export function groundsMeet(a, b) {
     return false;
 }
 
-/** What a Token the ground refused needs, in one sentence: "Needs water.", "Needs grass, rock or sand." */
+/** What a Token the ground refused needs, in one sentence: "Needs water.", "Needs grass or stone." */
 export function needsText(standsOn) {
-    const words = STANDS_ON_ORDER.filter(word => standsOn?.includes(word)).map(word => NEEDS_WORD[word]);
+    const words = standsOnWords(standsOn).map(word => NEEDS_WORD[word]);
     if (!words.length) return 'Needs dry land.';
     const list = words.length === 1 ? words[0] : `${words.slice(0, -1).join(', ')} or ${words[words.length - 1]}`;
     return `Needs ${list}.`;
@@ -198,7 +233,7 @@ export function encodeTerrain(grid, terrains, water = null, stone = null) {
     return map;
 }
 
-/** The terrain under a mat point on a stored terrain map. */
+/** The ground word stored under a mat point (its terrain is {@link terrainOfGround}'s). */
 export function terrainAt(map, x, y) {
     const i = cellIndex({ cols: map.cols, rows: map.rows }, x, y, map.cell);
     return map.legend[parseInt(map.cells[i], 36)];

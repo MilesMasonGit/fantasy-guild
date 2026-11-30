@@ -1,6 +1,8 @@
 import { useEntityStore } from '../../stores/useEntityStore';
 import { workspaceWorldFrom } from '../../engine/worldTables';
-import { BIOMES, BIOME_TERRAIN_DEFAULTS, biomeRowOf } from '../../../../src/config/biomeTerrain.js';
+import {
+  BIOMES, BIOME_TERRAIN_DEFAULTS, biomeRowOf, GROUND_LOOKS, GROUND_LOOK_TERRAINS, BIOME_GROUND_LOOKS, groundLooksOf
+} from '../../../../src/config/biomeTerrain.js';
 import { MAP_SYMBOL_NAMES, BUILT_IN_LOOKS, BUILT_IN_LOOK_OF_BIOME, mapLookOf } from '../../../../src/config/biomeLook.js';
 import { NumberBox } from './BiomeTable';
 
@@ -110,6 +112,94 @@ export default function BiomeLookTable() {
                 <td style={{ padding: '4px 6px' }}>
                   {editable && own && (
                     <button type="button" className="text-gray-400" onClick={() => reset(biome)} title={`Draw ${name} with its built-in look`}
+                      style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 11 }}>
+                      Built-in
+                    </button>
+                  )}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
+const TERRAIN_NAME = { grass: 'Grass', stone: 'Stone', water: 'Water' };
+
+/**
+ * Each biome's looks on a playmat: the look its Grass, its Stone and its Water are drawn in
+ * (`src/config/biomeTerrain.js` `looks`). A look left at the built-in one is not stored, so the
+ * biome follows the built-in look when new art replaces it. Drawing only: no place is made
+ * differently, and every place of the biome redraws in the new look.
+ */
+export function BiomeGroundLooks() {
+  const worldRecord = useEntityStore((s) => s.world);
+  const setBiomeRow = useEntityStore((s) => s.setBiomeRow);
+  const world = workspaceWorldFrom(worldRecord);
+  const editable = !!worldRecord;
+  const rowOf = (biome) => biomeRowOf(world?.biomes?.[biome], BIOME_TERRAIN_DEFAULTS[biome]);
+  // Read at change time: a change may come before this card's last drawing (TESTING.md, "A click can beat React's effects").
+  const write = (biome, terrain, id) => {
+    const current = workspaceWorldFrom(useEntityStore.getState().world);
+    const row = { ...biomeRowOf(current?.biomes?.[biome], BIOME_TERRAIN_DEFAULTS[biome]) };
+    const looks = { ...(row.looks || {}) };
+    if (id === BIOME_GROUND_LOOKS[biome]?.[terrain]) delete looks[terrain];
+    else looks[terrain] = id;
+    if (Object.keys(looks).length) row.looks = looks;
+    else delete row.looks;
+    setBiomeRow(biome, row);
+  };
+  const reset = (biome) => {
+    const row = { ...rowOf(biome) };
+    delete row.looks;
+    setBiomeRow(biome, row);
+  };
+
+  return (
+    <section className={`${card} space-y-2`} aria-label="Biome playmat look">
+      <h3 className={sectionHead}>Biome playmat look</h3>
+      <p className="text-[10px] text-gray-500">
+        The look each biome&apos;s three terrains are drawn in on a place&apos;s playmat: its Grass, its Stone (the
+        mountain&apos;s rocky ground, the coast&apos;s sand) and its Water (the water it brings: the coast&apos;s sea, Yellowstone&apos;s
+        springs, every other biome&apos;s lakes and rivers). A look you have not set is the built-in one. Drawing only: no place is made
+        differently, and every place of that biome redraws in the new look.
+      </p>
+      {!editable && (
+        <p className="text-[11px]" style={{ color: 'var(--color-warning)' }}>
+          This workspace holds no world tables, so the table shows the built-in looks and cannot be edited here.
+        </p>
+      )}
+      <table className="w-full text-[11px]" style={{ borderCollapse: 'collapse' }}>
+        <thead>
+          <tr className="text-left text-gray-400">
+            <th style={{ padding: '4px 6px', width: 120 }}>Biome</th>
+            {GROUND_LOOK_TERRAINS.map((t) => <th key={t} style={{ padding: '4px 6px' }}>{TERRAIN_NAME[t]}</th>)}
+            <th style={{ padding: '4px 6px' }} />
+          </tr>
+        </thead>
+        <tbody>
+          {BIOMES.map((biome) => {
+            const shown = groundLooksOf(world?.biomes, biome);
+            const own = rowOf(biome).looks || {};
+            const name = BIOME_NAME[biome] || biome;
+            return (
+              <tr key={biome} data-biome-ground={biome} style={{ borderTop: '1px solid var(--color-border-subtle)' }}>
+                <td style={{ padding: '4px 6px' }} className="font-bold">{name}</td>
+                {GROUND_LOOK_TERRAINS.map((terrain) => (
+                  <td key={terrain} style={{ padding: '4px 6px' }}>
+                    <select value={shown[terrain] || ''} disabled={!editable} style={{ fontSize: 11, padding: '1px 4px' }}
+                      aria-label={`${name} ${TERRAIN_NAME[terrain]} look`} data-ground-look={terrain}
+                      onChange={(e) => write(biome, terrain, e.target.value)}>
+                      {Object.entries(GROUND_LOOKS[terrain]).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+                    </select>
+                    {!own[terrain] && <span className="ml-1 text-gray-500">built-in</span>}
+                  </td>
+                ))}
+                <td style={{ padding: '4px 6px' }}>
+                  {editable && Object.keys(own).length > 0 && (
+                    <button type="button" className="text-gray-400" onClick={() => reset(biome)} title={`Draw ${name}'s playmat in its built-in looks`}
                       style={{ background: 'transparent', border: 'none', cursor: 'pointer', fontSize: 11 }}>
                       Built-in
                     </button>

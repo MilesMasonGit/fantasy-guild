@@ -28,7 +28,7 @@ import { summonLook } from './summonLook.js';
 import { EFFECTS } from './effectRegistry.js';
 import { expandBearer } from '../../systems/effects/effectLibrary.js';
 import { migrateAppliesTargets } from '../../systems/effects/effectMigration.js';
-import { STANDS_ON_CHOICES } from '../../systems/atlas/TerrainMap.js';
+import { standsOnWords } from '../../systems/atlas/TerrainMap.js';
 import { neverWearsOut, ENEMY_USES } from '../../systems/core/wearRule.js';
 import { RETIRED_WATER_TOKENS } from './fishingSpots.js';
 import { endTermsOf, CHANCE_LIFE } from './tokenConstants.js';
@@ -140,7 +140,8 @@ const ANYWHERE_DRY = Object.freeze([]);
 
 /**
  * The grounds a Token type may stand on, its "Stands on" (`standsOn`): the words the game knows
- * (`TerrainMap.STANDS_ON`), each once, in the CMS's order. An empty list means anywhere dry.
+ * (`TerrainMap.STANDS_ON`), each once, in the CMS's order, an old Rock or Sand read as Stone
+ * (`TerrainMap.standsOnWords`). An empty list means anywhere dry.
  *
  * ⚠️ An unknown word is dropped rather than read as a ground nothing gives: a typo or a renamed
  * word must not leave a Token with nowhere to stand. The boot audit names it.
@@ -148,7 +149,7 @@ const ANYWHERE_DRY = Object.freeze([]);
 export function standsOnOf(typeId) {
     const list = getTokenType(typeId)?.standsOn;
     if (!Array.isArray(list) || list.length === 0) return ANYWHERE_DRY;
-    return STANDS_ON_CHOICES.filter(choice => list.includes(choice.id)).map(choice => choice.id);
+    return standsOnWords(list);
 }
 
 const NOTHING_NEAR = Object.freeze([]);

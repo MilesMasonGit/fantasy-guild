@@ -11,7 +11,7 @@ import { HIDEOUT_KIND } from '../../config/registries/crime.js';
 import { LABORATORY_KIND } from '../../config/registries/mastery.js';
 import { stationSkillOf, stationKindOf, getProvidedTagsWithTiers, statementsOf, KEYWORD } from '../effects/statements.js';
 import { neverWearsReason, NEVER_WEARS_WHY } from './wearRule.js';
-import { isStandsOnWord, groundsMeet, needsText } from '../atlas/TerrainMap.js';
+import { standsOnWords, groundsMeet, needsText } from '../atlas/TerrainMap.js';
 import { shopBandFindings } from '../../config/shopBands.js';
 
 /**
@@ -73,9 +73,9 @@ const isPositiveInteger = (v) => Number.isInteger(v) && v > 0;
 const isTime = (v) => typeof v === 'number' && Number.isFinite(v) && v >= MIN_MS;
 const hasValue = (v) => v !== undefined && v !== null && v !== '';
 const show = (v) => (typeof v === 'string' ? v : JSON.stringify(v));
-/** A Token's "Stands on" as placement reads it: the known words only (`standsOnOf`). */
-const groundOf = (def) => (Array.isArray(def?.standsOn) ? def.standsOn.filter(isStandsOnWord) : []);
-/** "stone", "the shore", "grass or sand", "dry land". */
+/** A Token's "Stands on" as placement reads it (`standsOnOf`): the known words, an old rock or sand as Stone. */
+const groundOf = (def) => standsOnWords(def?.standsOn);
+/** "stone", "the shore", "grass or stone", "dry land". */
 const groundWords = (list) => needsText(list).slice('Needs '.length, -1);
 
 /**

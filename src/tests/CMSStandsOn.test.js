@@ -61,14 +61,14 @@ afterEach(() => {
 const chip = (container, id) => container.querySelector(`[data-field="stands-on"] [data-stands-on="${id}"]`);
 
 describe('⭐ "Stands on" chips in the Token editor', () => {
-    it('offers the game\'s six words, imported from the game, in its order', () => {
+    it('offers the game\'s four words (the three terrains and the shore), imported from the game, in its order', () => {
         expect(STANDS_ON_CHOICES).toBe(GAME_STANDS_ON_CHOICES);
         const id = useEntityStore.getState().addToken({ name: 'Chip Fixture' });
         useEntityStore.getState().setActiveEntity(id, 'token');
         const { container } = render(React.createElement(TokenEditor));
         const chips = [...container.querySelectorAll('[data-field="stands-on"] [data-stands-on]')];
-        expect(chips.map((c) => c.getAttribute('data-stands-on'))).toEqual(['water', 'shore', 'grass', 'rock', 'sand', 'stone']);
-        expect(chips.map((c) => c.textContent.trim())).toEqual(['Water', 'Shore', 'Grass', 'Rock', 'Sand', 'Stone']);
+        expect(chips.map((c) => c.getAttribute('data-stands-on'))).toEqual(['water', 'shore', 'grass', 'stone']);
+        expect(chips.map((c) => c.textContent.trim())).toEqual(['Water', 'Shore', 'Grass', 'Stone']);
         for (const c of chips) expect(c.getAttribute('aria-pressed')).toBe('false');
     });
 
@@ -77,16 +77,26 @@ describe('⭐ "Stands on" chips in the Token editor', () => {
         useEntityStore.getState().setActiveEntity(id, 'token');
         const { container } = render(React.createElement(TokenEditor));
 
-        fireEvent.click(chip(container, 'sand'));
+        fireEvent.click(chip(container, 'stone'));
         fireEvent.click(chip(container, 'shore'));
-        expect(useEntityStore.getState().tokens[id].standsOn).toEqual(['shore', 'sand']);
+        expect(useEntityStore.getState().tokens[id].standsOn).toEqual(['shore', 'stone']);
         expect(chip(container, 'shore').getAttribute('aria-pressed')).toBe('true');
 
-        fireEvent.click(chip(container, 'sand'));
+        fireEvent.click(chip(container, 'stone'));
         expect(useEntityStore.getState().tokens[id].standsOn).toEqual(['shore']);
         fireEvent.click(chip(container, 'shore'));
         expect(useEntityStore.getState().tokens[id].standsOn).toBeUndefined();
         expect(JSON.parse(JSON.stringify(syncPayload()['tokens.json'][id]))).not.toHaveProperty('standsOn');
+    });
+
+    it('an old Rock or Sand shows as Stone, and the next tick writes Stone in its place', () => {
+        const id = useEntityStore.getState().addToken({ name: 'Old Mine Fixture' });
+        useEntityStore.getState().updateToken(id, { standsOn: ['sand', 'rock'] });
+        useEntityStore.getState().setActiveEntity(id, 'token');
+        const { container } = render(React.createElement(TokenEditor));
+        expect(chip(container, 'stone').getAttribute('aria-pressed')).toBe('true');
+        fireEvent.click(chip(container, 'shore'));
+        expect(useEntityStore.getState().tokens[id].standsOn).toEqual(['shore', 'stone']);
     });
 });
 

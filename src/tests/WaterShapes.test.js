@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { budget, BIOME_WATER } from '../systems/atlas/Budget.js';
 import { layout, hallSpot, HALL_CLEARING, DRY_GAP } from '../systems/atlas/Layout.js';
 import {
-    TERRAIN, TERRAIN_CELL, MAX_WATER_SHARE, terrainGrid, terrainAt, encodeTerrain, decodeTerrain
+    TERRAIN, OLD_GROUND, TERRAIN_CELL, MAX_WATER_SHARE, terrainGrid, terrainAt, encodeTerrain, decodeTerrain
 } from '../systems/atlas/TerrainMap.js';
 import {
     planWater, readWater, rasterise, sampleWater, fieldAt, waterFieldAt, noiseLayer, noiseAt, simplify, foldsBack,
@@ -537,7 +537,7 @@ describe('⭐ A minor biome\'s small water, once the Tokens stand', () => {
 
     it('⭐ lies in a gap of its own biome\'s ground, off every Token and every other water', () => {
         let placed = 0;
-        for (const [minor, kind, terrain] of [['mountain', SHAPE.LAKE, TERRAIN.ROCK], ['yellowstone', SHAPE.POOL, TERRAIN.GRASS], ['forest', SHAPE.LAKE, TERRAIN.GRASS]]) {
+        for (const [minor, kind, terrain] of [['mountain', SHAPE.LAKE, OLD_GROUND.ROCK], ['yellowstone', SHAPE.POOL, TERRAIN.GRASS], ['forest', SHAPE.LAKE, TERRAIN.GRASS]]) {
             const main = minor === 'forest' ? mapOf('mountain') : forest();
             for (const seed of SEEDS.slice(0, 5)) {
                 const result = settle([main, little(minor)], seed);

@@ -11,7 +11,7 @@
  *   typeId,            // the Token type that lands
  *   kind,              // 'node' | 'buff'
  *   weight,            // its share of the draw among the events that fit the place (0: never)
- *   ground: [],        // "Stands on" words it may land on; empty: wherever its Token may stand
+ *   ground: [],        // "Stands on" words it may land on (an old rock or sand is Stone); empty: wherever its Token may stand
  *   biomes: [],        // Region biomes it may land in; empty: any Region
  *   durationMinutes,   // a buff's time on the mat
  *   goodbye            // the banner line when it leaves; empty: "{name} has gone."
@@ -107,9 +107,11 @@ export function isRunnable(event) {
  * @param {object} lookups
  * @param {(typeId: string) => boolean} [lookups.hasTokenType]
  * @param {readonly string[]} [lookups.groundWords] the "Stands on" words
+ * @param {Readonly<Record<string, string>>} [lookups.oldGround] old words the game still reads, and
+ *   the word each is read as (`TerrainMap.OLD_STANDS_ON`: rock and sand are Stone)
  * @param {readonly string[]} [lookups.biomes] the Region biomes the world knows
  */
-export function eventProblems(raw, { hasTokenType = null, groundWords = null, biomes = null } = {}) {
+export function eventProblems(raw, { hasTokenType = null, groundWords = null, oldGround = null, biomes = null } = {}) {
     const problems = [];
     if (raw == null) return problems;
     if (typeof raw !== 'object' || Array.isArray(raw)) return [{ id: '', message: 'The events table is not a table of rows keyed by id.' }];
@@ -131,7 +133,12 @@ export function eventProblems(raw, { hasTokenType = null, groundWords = null, bi
         }
         if (groundWords) {
             for (const word of words(row.ground)) {
-                if (!groundWords.includes(word)) say(`Event "${key}" lands on "${word}", which is not ground the game knows.`);
+                if (groundWords.includes(word)) continue;
+                if (oldGround && Object.prototype.hasOwnProperty.call(oldGround, word)) {
+                    say(`Event "${key}" lands on "${word}", which the game now reads as "${oldGround[word]}": tick that instead.`);
+                } else {
+                    say(`Event "${key}" lands on "${word}", which is not ground the game knows.`);
+                }
             }
         }
         if (biomes) {

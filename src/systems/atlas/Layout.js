@@ -2,8 +2,8 @@
 
 import { mulberry32 } from './seededRandom.js';
 import {
-    TERRAIN, DEFAULT_TERRAIN, TERRAIN_CELL, MAX_WATER_SHARE, terrainGrid, cellIndex, cellCentre,
-    shoreDistance, followNodes, encodeTerrain
+    TERRAIN, OLD_GROUND, DEFAULT_TERRAIN, TERRAIN_CELL, MAX_WATER_SHARE, terrainGrid, cellIndex, cellCentre,
+    shoreDistance, followNodes, encodeTerrain, terrainOfGround
 } from './TerrainMap.js';
 import { directionSample, planWater, readWater, sampleWater, fieldAt, withoutInland, smallWater, emptyWater } from './WaterShapes.js';
 import { planStone, readStone, sampleStone } from './StoneShapes.js';
@@ -304,8 +304,9 @@ export function groundCounts(summary, { seed, mat } = {}) {
  * @param {{hitboxPct: number, overlapPct: number}} options.crowding  the hitbox and overlap rules
  * @param {(typeId: string) => number} options.artRadius  a Token type's art radius
  * @param {(typeId: string, terrain: string, shore: boolean) => boolean} [options.terrainAllows]
- *   whether a Token may stand on a cell of a terrain, `shore` saying whether that cell is dry land
- *   touching water; anywhere dry by default. `layoutInputs` plugs each Token's "Stands on" in.
+ *   whether a Token may stand on a cell of a terrain (one of the three: rock and sand are asked as
+ *   Stone), `shore` saying whether that cell is dry land touching water; anywhere dry by default.
+ *   `layoutInputs` plugs each Token's "Stands on" in.
  * @param {(typeId: string, point: {x: number, y: number}, placed: {typeId: string, x: number, y: number}[]) => boolean} [options.allows]
  *   a last say on a spot that passes every other rule; `placed` includes the Hall
  * @param {(typeId: string) => string|null} [options.affinity]  what a node's kind prefers to stand
@@ -487,9 +488,9 @@ export function layout(summary, {
             const holder = owned.get(i);
             if (holder && holder.terrain !== here) return false;
         }
-        if (here !== null && !terrainAllows(item.typeId, here, coast)) return false;
+        if (here !== null && !terrainAllows(item.typeId, terrainOfGround(here), coast)) return false;
         if (!clearAt(x, y, body, item.role, loose, scale)) return false;
-        if (here === null && !terrainAllows(item.typeId, groundAt(x, y).terrain, coast)) return false;
+        if (here === null && !terrainAllows(item.typeId, terrainOfGround(groundAt(x, y).terrain), coast)) return false;
         return !allows || allows(item.typeId, { x, y }, placed) === true;
     };
 
@@ -505,7 +506,7 @@ export function layout(summary, {
             return (item.role !== ROLE_NODE || isRockKind(item.typeId)) && terrainAllows(item.typeId, TERRAIN.STONE, isShore(i));
         }
         const terrain = item.role === ROLE_NODE ? terrainOf(item.biome) : groundAt(p.x, p.y).terrain;
-        return terrainAllows(item.typeId, terrain, isShore(i));
+        return terrainAllows(item.typeId, terrainOfGround(terrain), isShore(i));
     };
 
     const between = (lo, hi) => lo + Math.floor(random() * (hi - lo + 1));
@@ -677,10 +678,11 @@ export function layout(summary, {
         const terrain = terrainOf(s.biome);
         const kind = kindOf(s.typeId);
         // Ore and stone whose own ground is not rock lean to rock ground; trees on rock to grass.
+        // ⚠️ The rock ground word, not any Stone: ore does not lean to a hybrid's coast sand.
         let leans = null;
         if (kind === AFFINITY.ROCK && stoneCells > 0) leans = TERRAIN.STONE;
-        else if (kind === AFFINITY.ROCK && terrain !== TERRAIN.ROCK && regionHas(TERRAIN.ROCK)) leans = TERRAIN.ROCK;
-        if (kind === AFFINITY.GRASS && terrain === TERRAIN.ROCK && regionHas(TERRAIN.GRASS)) leans = TERRAIN.GRASS;
+        else if (kind === AFFINITY.ROCK && terrain !== OLD_GROUND.ROCK && regionHas(OLD_GROUND.ROCK)) leans = OLD_GROUND.ROCK;
+        if (kind === AFFINITY.GRASS && terrain === OLD_GROUND.ROCK && regionHas(TERRAIN.GRASS)) leans = TERRAIN.GRASS;
         return {
             ...s, body, terrain, kind, leans,
             gap: prefGap(body, ROLE_NODE, body, ROLE_NODE),
