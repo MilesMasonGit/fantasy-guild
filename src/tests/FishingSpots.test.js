@@ -19,9 +19,13 @@ import { registerTokenTypes, getTokenType } from '../config/registries/tokenRegi
 import { registerItems, getAllItems } from '../config/registries/itemRegistry.js';
 import { setEventsForTests, resetEventsForTests } from '../config/registries/eventRegistry.js';
 import { resetMatTuning, setMatTuning } from '../config/matTuning.js';
-import { spotOf, isSpotKind, WATER_KIND } from '../config/registries/fishingSpots.js';
-import { catchPoolsOf, poolsAt } from '../config/registries/catchPools.js';
+import { spotOf, isSpotKind } from '../config/registries/fishingSpots.js';
+import { catchPoolsOf, poolsAt, poolKeyOf } from '../config/registries/catchPools.js';
+import { cellIndex } from '../systems/atlas/TerrainMap.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
+import { migrateState } from '../systems/core/SaveMigration.js';
+import { loadSavedState } from '../systems/core/LoadedState.js';
+import { validateSaveData } from '../state/StateSchema.js';
 import { standOnWater, SEA_POINT, LAKE_POINT, LAND_POINT } from './fixtures/fishingWater.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
@@ -34,11 +38,16 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 
 /**
  * ⭐ Fishing spots (brief 850 F1, plan points 16, 17, 20, 21). Water is ground: a **spot kind** (a
- * Token type with a `spot` block) arrives on its own on water cells of its kinds, in a Region of its
- * biomes, about every so many minutes and never more than its most at once on a mat. It moves on by
- * a **chance per catch** (no counter), or drifts off after a while with nobody working it. It never
- * counts toward the Token cap. Its catch comes from the water it sits on plus the Region's biome
- * (catch pools may name both); a rare kind's catch is fixed (pools that name neither).
+ * Token type with a `spot` block) arrives on its own on the mat's water, in a Region of its biomes,
+ * about every so many minutes and never more than its most at once on a mat. It moves on by a
+ * **chance per catch** (no counter), or drifts off after a while with nobody working it. It never
+ * counts toward the Token cap. Its catch comes from the Region's biome (catch pools may name it); a
+ * rare kind's catch is fixed (pools that name none).
+ *
+ * ⭐ All water is water (owner, 2026-12-01: "There is no fresh water or sea water mechanic. All water
+ * is water, and catches the same fish. The fish change based on the area, not where they are in the
+ * area."): a spot lands on the sea and a lake alike, a pool holds on any water, and a `water` list
+ * still written in old content is read and ignored.
  */
 
 const material = (id, name, extra = {}) => ({ id, name, type: 'material', stackable: true, equipSlot: '', sprite: 'i_trout_raw', ...extra });
@@ -60,21 +69,30 @@ const kind = (id, spot, catchPools) => ({
 const rodPool = (catches, tags = {}) => ({ tool: 'fishing_rod', bait: 'fs_bait', catches, ...tags });
 
 registerTokenTypes({
-    // The plain spot: its catch by the water it sits on and the Region's biome, the first pool that fits winning.
-    fs_spot: kind('fs_spot', { water: ['sea', 'fresh'], everyMinutes: 1, most: 2 }, [
-        rodPool([{ itemId: 'fs_trout', weight: 1 }], { water: ['fresh'] }),
-        rodPool([{ itemId: 'fs_tropical', weight: 1 }], { water: ['sea'], biomes: ['coast'] }),
-        rodPool([{ itemId: 'fs_cod', weight: 1 }], { water: ['sea'] })
+    // The plain spot: its catch by the Region's biome, the first pool that fits winning.
+    fs_spot: kind('fs_spot', { everyMinutes: 1, most: 2 }, [
+        rodPool([{ itemId: 'fs_trout', weight: 1 }], { biomes: ['meadow'] }),
+        rodPool([{ itemId: 'fs_tropical', weight: 1 }], { biomes: ['coast'] }),
+        rodPool([{ itemId: 'fs_cod', weight: 1 }])
     ]),
-    // A rare kind: warm sea only, a fixed catch.
-    fs_bed: kind('fs_bed', { water: ['sea'], biomes: ['coast'], everyMinutes: 10, most: 1 }, [
+    // A rare kind: the coast only, a fixed catch.
+    fs_bed: kind('fs_bed', { biomes: ['coast'], everyMinutes: 10, most: 1 }, [
         rodPool([{ itemId: 'fs_oyster', weight: 1 }])
     ]),
-    fs_leaver: kind('fs_leaver', { water: ['sea'], leaveChance: 50 }, [rodPool([{ itemId: 'fs_cod', weight: 1 }])]),
-    fs_stayer: kind('fs_stayer', { water: ['sea'] }, [rodPool([{ itemId: 'fs_cod', weight: 1 }])]),
-    fs_drifter: kind('fs_drifter', { water: ['sea'], unworkedMinutes: 2 }, [rodPool([{ itemId: 'fs_cod', weight: 1 }])]),
+    fs_leaver: kind('fs_leaver', { leaveChance: 50 }, [rodPool([{ itemId: 'fs_cod', weight: 1 }])]),
+    fs_stayer: kind('fs_stayer', {}, [rodPool([{ itemId: 'fs_cod', weight: 1 }])]),
+    fs_drifter: kind('fs_drifter', { unworkedMinutes: 2 }, [rodPool([{ itemId: 'fs_cod', weight: 1 }])]),
+    // Old content, written while the water kinds narrowed things: a spot for fresh water only, a pool for the sea.
+    fs_old: kind('fs_old', { water: ['fresh'], everyMinutes: 0.1, most: 12 }, [
+        rodPool([{ itemId: 'fs_cod', weight: 1 }], { water: ['sea'] }),
+        rodPool([{ itemId: 'fs_trout', weight: 1 }], { water: ['fresh'] })
+    ]),
     fs_plain: { id: 'fs_plain', name: 'Plain', tokenType: 'resource', rarity: 'common', theme: 'fixture', sprite: 's_nature', uses: null, requiresHero: false }
 });
+
+/** Whether a point is on the mat's water (any water), and which of the fixture's two waters it is in. */
+const onWater = (p) => GroundRules.waterCells().includes(cellIndex(GroundRules.groundHere(), p.x, p.y, GroundRules.groundHere().cell));
+const inLake = (p) => (p.x - LAKE_POINT.x) * (p.x - LAKE_POINT.x) + (p.y - LAKE_POINT.y) * (p.y - LAKE_POINT.y) < 200 * 200;
 
 function hero(id) {
     const equipment = Array.from({ length: 9 }, (_, i) => (i === 0 ? 'fs_rod' : i === 1 ? 'fs_bait' : null));
@@ -117,48 +135,56 @@ beforeEach(() => {
 });
 
 describe('a spot kind, as content', () => {
-    it('reads its block: water kinds the game has, biomes, rate in minutes, most at once, leave chance, unworked time', () => {
-        expect(spotOf(getTokenType('fs_bed'))).toEqual({
-            water: ['sea'], biomes: ['coast'], everyMs: 600000, most: 1, leaveChance: 0, unworkedMs: 0
-        });
+    it('reads its block: biomes, rate in minutes, most at once, leave chance, unworked time; an old water list is read and ignored', () => {
+        expect(spotOf(getTokenType('fs_bed'))).toEqual({ biomes: ['coast'], everyMs: 600000, most: 1, leaveChance: 0, unworkedMs: 0 });
         expect(spotOf({ spot: { water: ['sea', 'lava', 'sea'], everyMinutes: -1, most: 2.7, leaveChance: 250, unworkedMinutes: 0.5 } })).toEqual({
-            water: ['sea'], biomes: [], everyMs: 0, most: 2, leaveChance: 100, unworkedMs: 30000
+            biomes: [], everyMs: 0, most: 2, leaveChance: 100, unworkedMs: 30000
         });
+        expect(spotOf(getTokenType('fs_old'))).toEqual({ biomes: [], everyMs: 6000, most: 12, leaveChance: 0, unworkedMs: 0 });
         expect(isSpotKind(getTokenType('fs_spot'))).toBe(true);
         expect(isSpotKind(getTokenType('fs_plain'))).toBe(false);
-        expect(Object.values(WATER_KIND)).toEqual(['sea', 'fresh', 'sulphur']);
     });
 
-    it('a catch pool may name the water and the biomes it holds for; one naming neither holds everywhere', () => {
+    it('a catch pool may name the biomes it holds for; one naming none holds everywhere, on any water', () => {
         const def = getTokenType('fs_spot');
         const fishOf = (place) => poolsAt(def, place).map(p => p.catches[0].itemId);
-        expect(fishOf({ water: 'fresh', biomes: ['coast'] })).toEqual(['fs_trout']);
-        expect(fishOf({ water: 'sea', biomes: ['coast'] })).toEqual(['fs_tropical', 'fs_cod']);
-        expect(fishOf({ water: 'sea', biomes: ['meadow'] })).toEqual(['fs_cod']);
-        expect(fishOf(null)).toEqual([]);
+        expect(fishOf({ biomes: ['coast'] })).toEqual(['fs_tropical', 'fs_cod']);
+        expect(fishOf({ biomes: ['meadow'] })).toEqual(['fs_trout', 'fs_cod']);
+        expect(fishOf({ biomes: ['mountain'] })).toEqual(['fs_cod']);
+        expect(fishOf(null)).toEqual(['fs_cod']);
         expect(poolsAt(getTokenType('fs_bed'), null).map(p => p.catches[0].itemId)).toEqual(['fs_oyster']);
-        // An untagged pool reads exactly as before.
+        // An untagged pool reads exactly as before, and a pool's name keeps its old shape.
         expect(catchPoolsOf(getTokenType('fs_bed'))[0]).toEqual({ tool: 'fishing_rod', bait: 'fs_bait', catches: [{ itemId: 'fs_oyster', weight: 1 }] });
-        expect(catchPoolsOf(def)[0].water).toEqual(['fresh']);
+        expect(poolKeyOf(catchPoolsOf(def)[1])).toBe('fishing_rod|fs_bait||coast');
+        expect(poolKeyOf(catchPoolsOf(def)[2])).toBe('fishing_rod|fs_bait');
+    });
+
+    it('an old pool\'s water list is read and ignored: two pools apart only by water are one place, the first written wins', () => {
+        const old = getTokenType('fs_old');
+        expect(catchPoolsOf(old)).toEqual([{ tool: 'fishing_rod', bait: 'fs_bait', catches: [{ itemId: 'fs_cod', weight: 1 }] }]);
+        expect(poolsAt(old, { biomes: ['coast'] }).map(p => p.catches[0].itemId)).toEqual(['fs_cod']);
     });
 });
 
-describe('water is ground: which water a point is', () => {
-    it('the sea, a lake (fresh water) and dry land', () => {
-        expect(GroundRules.waterKindAt(SEA_POINT.x, SEA_POINT.y)).toBe('sea');
-        expect(GroundRules.waterKindAt(LAKE_POINT.x, LAKE_POINT.y)).toBe('fresh');
-        expect(GroundRules.waterKindAt(LAND_POINT.x, LAND_POINT.y)).toBeNull();
+describe('water is ground: all water is water', () => {
+    it('the sea and a lake are both the mat\'s water, dry land is not', () => {
+        expect(onWater(SEA_POINT)).toBe(true);
+        expect(onWater(LAKE_POINT)).toBe(true);
+        expect(onWater(LAND_POINT)).toBe(false);
+        // The same place for a Token on either water: the Region's biomes alone.
+        expect(GroundRules.placeHere()).toEqual({ biomes: ['coast'] });
+        expect(GroundRules.placeHere()).toBe(GroundRules.placeHere());
     });
 
     it('a Region no map wrote has no water, and is meadow', () => {
         GameState.state.atlas = { activeRegionId: null, regions: {} };
-        expect(GroundRules.waterKindAt(SEA_POINT.x, SEA_POINT.y)).toBeNull();
+        expect(GroundRules.waterCells()).toEqual([]);
         expect(GroundRules.regionBiomes()).toEqual(['meadow']);
     });
 });
 
 describe('spots arrive on their own', () => {
-    it('about every N minutes on water of their kinds, never more than their most at once', () => {
+    it('about every N minutes on the water, never more than their most at once', () => {
         const landed = [];
         let now = 0;
         const off = EventBus.subscribe(BOARD_EVENTS.SPOT_LANDED, (p) => { if (p.typeId === 'fs_spot') landed.push({ ...p, at: now }); });
@@ -176,16 +202,18 @@ describe('spots arrive on their own', () => {
         expect(landed).toHaveLength(2);
         expect(most).toBe(2);
         for (const spot of spotsOf('fs_spot')) {
-            expect(['sea', 'fresh']).toContain(GroundRules.waterKindAt(spot.x, spot.y));
+            expect(onWater(spot)).toBe(true);
             expect(spot.origin).toBe('spawned');
         }
+        // What lands says where, and nothing about which water.
+        expect(Object.keys(landed[0]).sort()).toEqual(['at', 'instanceId', 'typeId', 'x', 'y']);
     });
 
-    it('a rare kind lands only on its own water, in a Region of its biome', () => {
+    it('a rare kind lands on the water of a Region of its biome, and nowhere else', () => {
         run(60 * 60000, 1000);
         const beds = spotsOf('fs_bed');
         expect(beds).toHaveLength(1);
-        expect(GroundRules.waterKindAt(beds[0].x, beds[0].y)).toBe('sea');
+        expect(onWater(beds[0])).toBe(true);
 
         clearMat();
         GameState.state.board.spotClocks = {};
@@ -220,25 +248,30 @@ describe('spots arrive on their own', () => {
         const clock = GameState.state.board.spotClocks.fs_spot;
         expect(clock.ms).toBe(10000);
         expect(clock.waitMs).toBeGreaterThanOrEqual(30000);
-        // The rare kind's clock runs beside it on this warm sea, and the kinds with no rate keep none.
-        // Every kind that fits the place keeps one, so the shipped spot kinds' clocks run here too.
-        expect(Object.keys(GameState.state.board.spotClocks).filter(k => k.startsWith('fs_'))).toEqual(['fs_spot', 'fs_bed']);
+        // The rare kind's clock runs beside it on this coast, the old fresh-water kind's on any water, and
+        // the kinds with no rate keep none. Every kind that fits the place keeps one, so the shipped spot
+        // kinds' clocks run here too.
+        expect(Object.keys(GameState.state.board.spotClocks).filter(k => k.startsWith('fs_'))).toEqual(['fs_spot', 'fs_bed', 'fs_old']);
         expect(JSON.parse(JSON.stringify(GameState.state.board)).spotClocks).toEqual(GameState.state.board.spotClocks);
     });
 });
 
-describe('a spot\'s catch: the water it sits on plus the Region\'s biome', () => {
-    it('fresh water, a warm sea, a cold sea', () => {
+describe('a spot\'s catch: the Region\'s biome, whatever water it sits on', () => {
+    it('by the lake and by the sea the same fish; another area, other fish', () => {
         GameState.state.heroes = [hero('fisher')];
         InventoryManager.addItem('fs_bait', 5);
         const lake = placeAt('fs_spot', LAKE_POINT.x, LAKE_POINT.y);
         const sea = placeAt('fs_spot', SEA_POINT.x, SEA_POINT.y);
         const def = getTokenType('fs_spot');
         const fish = (instance) => Fishing.fishingOf(def, 'fisher', instance)?.pool?.catches.map(c => c.itemId);
-        expect(fish(lake)).toEqual(['fs_trout']);
+        expect(fish(lake)).toEqual(['fs_tropical']);
         expect(fish(sea)).toEqual(['fs_tropical']);
         standOnWater({ biome: { mountain: 1 } });
+        expect(fish(lake)).toEqual(['fs_cod']);
         expect(fish(sea)).toEqual(['fs_cod']);
+        standOnWater({ biome: { meadow: 1 } });
+        expect(fish(lake)).toEqual(['fs_trout']);
+        expect(fish(sea)).toEqual(['fs_trout']);
     });
 
     it('a worked spot lands its own catch', () => {
@@ -336,10 +369,10 @@ describe('an unworked spot drifts off after a while', () => {
 });
 
 describe('the QA landing and the event clock', () => {
-    it('lands a kind now on its own water; refused where it has none', () => {
+    it('lands a kind now on the water; refused where there is none', () => {
         const res = FishingSpots.landNow('fs_bed');
         expect(res.success).toBe(true);
-        expect(GroundRules.waterKindAt(res.instance.x, res.instance.y)).toBe('sea');
+        expect(onWater(res.instance)).toBe(true);
         GameState.state.atlas = { activeRegionId: null, regions: {} };
         expect(FishingSpots.landNow('fs_bed').success).toBe(false);
         expect(FishingSpots.landNow('fs_plain').success).toBe(false);
@@ -362,14 +395,28 @@ describe('the QA landing and the event clock', () => {
     });
 });
 
-describe('a kind lands only on its own water', () => {
-    it('a fresh-water kind never lands on the sea, however many arrive', () => {
-        registerTokenTypes({
-            fs_pond_only: kind('fs_pond_only', { water: ['fresh'], everyMinutes: 0.1, most: 12 }, [rodPool([{ itemId: 'fs_trout', weight: 1 }])])
-        });
+describe('⭐ a saved game loads as it was', () => {
+    it('a board with spots and their clocks saves and loads unchanged, and spots go on arriving on the water', () => {
+        run(5 * 60000, 1000);
+        const before = JSON.stringify({ tokens: BoardState.tokens().map(t => [t.typeId, t.x, t.y]), clocks: GameState.state.board.spotClocks });
+        expect(spotsOf('fs_spot').length).toBeGreaterThan(0);
+        const data = JSON.parse(GameState.serializeJson());
+        const state = migrateState(data.state, data.version);
+        expect(validateSaveData({ version: data.version, state }).errors).toEqual([]);
+        loadSavedState(state);
+        expect(JSON.stringify({ tokens: BoardState.tokens().map(t => [t.typeId, t.x, t.y]), clocks: GameState.state.board.spotClocks })).toBe(before);
         run(10 * 60000, 1000);
-        const ponds = spotsOf('fs_pond_only');
-        expect(ponds.length).toBeGreaterThanOrEqual(6);
-        expect(new Set(ponds.map(p => GroundRules.waterKindAt(p.x, p.y)))).toEqual(new Set(['fresh']));
+        expect(BoardState.tokens().filter(t => isSpotKind(getTokenType(t.typeId))).every(onWater)).toBe(true);
+    });
+});
+
+describe('⭐ a kind lands on any water', () => {
+    it('one written for fresh water only lands on the sea and the lake alike (its water list ignored)', () => {
+        run(10 * 60000, 1000);
+        const old = spotsOf('fs_old');
+        expect(old.length).toBeGreaterThanOrEqual(6);
+        expect(old.every(onWater)).toBe(true);
+        expect(old.some(inLake)).toBe(true);
+        expect(old.some(p => !inLake(p))).toBe(true);
     });
 });

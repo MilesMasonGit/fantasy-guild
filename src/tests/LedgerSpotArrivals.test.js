@@ -7,7 +7,7 @@ import { PROFILE } from '../../cms/src/engine/ledger/profiles.js';
 import { worldPlan, originFindings } from '../../cms/src/engine/ledger/world.js';
 import { runChecks } from '../../cms/src/engine/ledger/checks.js';
 import { poolKeyOf, catchPoolsOf } from '../config/registries/catchPools.js';
-import { groundWaterKinds, WATER_KIND } from '../config/registries/fishingSpots.js';
+import { groundHasWater } from '../config/registries/fishingSpots.js';
 import { WATER_KIND as SHAPE } from '../systems/atlas/WaterShapes.js';
 import { NO_MAP_BIOME } from '../systems/board/GroundRules.js';
 import { STARTER_CAMP_GROUND } from '../systems/progression/ledger/engine.js';
@@ -19,7 +19,8 @@ import { WORLD_FIXTURE_RAW, worldWorkspace, contentOf } from './fixtures/ledgerW
 
 /**
  * Fishing spots are Tokens that drift in on water by themselves (`FishingSpots.js`): the ledger
- * reads a spot kind as a wild origin wherever its water and biome stand (the Starter Camp's pond, a
+ * reads a spot kind as a wild origin wherever there is water (any: all water is water) and its biome
+ * stands (the Starter Camp's pond, a
  * wedge's ground by its kits' biomes, a seed's cells by their mats), lands an event's spot kind with
  * its event, fishes at each place the first pool for each tool that holds there, gates each fish
  * by its own level, and rates a spot by how often one arrives and how long it stays.
@@ -30,12 +31,12 @@ const fish = (id, name, level, cycleMs, bait) => ({ id, name, type: 'food', fish
 const SPOT = Object.freeze({
     id: 'token_spot', name: 'Fishing Spot', tokenType: 'resource', uses: null, standsOn: ['water'],
     config: { skill: 'fishing', skillRequired: 1, cycleTimeMs: 8000, xp: 2, inputs: [], outputs: [] },
-    spot: { water: ['sea', 'fresh'], biomes: [], everyMinutes: 6, most: 3, leaveChance: 4, unworkedMinutes: 20 },
+    spot: { biomes: [], everyMinutes: 6, most: 3, leaveChance: 4, unworkedMinutes: 20 },
     catchPools: [
         { tool: 'fishing_trap', bait: null, biomes: ['meadow'], catches: [{ itemId: 'item_spot_shrimp', weight: 100 }] },
         { tool: 'fishing_rod', bait: 'item_spot_bait', biomes: ['meadow'], catches: [{ itemId: 'item_spot_perch', weight: 60 }, { itemId: 'item_spot_pike', weight: 40 }] },
         { tool: 'fishing_rod', bait: 'item_spot_bait', biomes: ['forest'], catches: [{ itemId: 'item_spot_trout', weight: 1 }] },
-        { tool: 'fishing_rod', bait: 'item_spot_bait', water: ['sea'], catches: [{ itemId: 'item_spot_salmon', weight: 1 }] },
+        { tool: 'fishing_rod', bait: 'item_spot_bait', biomes: ['coast'], catches: [{ itemId: 'item_spot_salmon', weight: 1 }] },
         { tool: 'fishing_rod', bait: 'item_spot_bait', catches: [{ itemId: 'item_spot_carp', weight: 1 }] }
     ]
 });
@@ -93,13 +94,13 @@ describe('a spot kind that arrives by itself, at the Starter Camp', () => {
         expect(l.reachOf(itemKey('item_grilled_shrimp')).tier).toBeNull();
     });
 
-    it('takes the Starter Camp as the game makes it: meadow, with a fresh-water pond', () => {
-        expect(STARTER_CAMP_GROUND).toEqual({ biome: NO_MAP_BIOME, waters: [WATER_KIND.FRESH] });
+    it('takes the Starter Camp as the game makes it: meadow, with a pond', () => {
+        expect(STARTER_CAMP_GROUND).toEqual({ biome: NO_MAP_BIOME, wet: true });
     });
 
     it('fishes there only the first pool for each tool that holds there', () => {
         const l = buildLedger(spotContent());
-        // The meadow rod pool, not the forest's, the sea's or the one for everywhere after it.
+        // The meadow rod pool, not the forest's, the coast's or the one for everywhere after it.
         expect(l.reachOf(spotPoolKey('token_spot', poolOf(1))).tier).toBe(0);
         for (const i of [2, 3, 4]) expect(l.reachOf(spotPoolKey('token_spot', poolOf(i)))?.tier ?? null).toBeNull();
         expect(l.reachOf(itemKey('item_spot_perch')).tier).toBe(0);
@@ -123,8 +124,8 @@ describe('a spot kind that arrives by itself, at the Starter Camp', () => {
         expect(l.reachOf(itemKey('item_spot_pike')).levels).toEqual({ fishing: 30 });
     });
 
-    it('lands nowhere its water or biome is not', () => {
-        expect(buildLedger(spotContent({ spot: { water: ['sea'] } })).reachOf(tokenKey('token_spot')).tier).toBeNull();
+    it('lands on any water, nowhere its biome is not; a water kind still written is ignored', () => {
+        expect(buildLedger(spotContent({ spot: { water: ['sea'] } })).reachOf(tokenKey('token_spot')).tier).toBe(0);
         expect(buildLedger(spotContent({ spot: { biomes: ['coast'] } })).reachOf(tokenKey('token_spot')).tier).toBeNull();
         expect(buildLedger(spotContent({ spot: { biomes: ['meadow'] } })).reachOf(tokenKey('token_spot')).tier).toBe(0);
     });
@@ -275,11 +276,11 @@ describe('on the world map', () => {
         expect(l.reachOf(itemKey('item_spot_trout'))).toMatchObject({ tier: 1, luckOnly: false });
         expect(l.reachOf(spotPoolKey('token_spot', poolOf(2)))).toMatchObject({ tier: 1, via: wedgeKey('trees', 1) });
         expect(l.pathOf(itemKey('item_spot_trout'))).toMatch(/^Trout ← Fishing Spot, forest \(Fishing 1\) ← Trees ring 1 ← settled on the world map/);
-        // The sea's rod pool, through the Waters wedge (all riverside), not by luck through Trees.
+        // The coast's rod pool, through the Waters wedge (all riverside), not by luck through Trees.
         expect(l.reachOf(spotPoolKey('token_spot', poolOf(3)))).toMatchObject({ tier: 1, via: wedgeKey('waters', 1), luckOnly: false });
         const viaTrees = l.world.rules.find(r => r.how === HOW.ARRIVE && r.via === wedgeKey('trees', 1) && r.gives.some(g => g.key === spotPoolKey('token_spot', poolOf(3))));
         expect(viaTrees.gives.every(g => g.maybe === true)).toBe(true);
-        // A mountain's fresh water holds none of its pools but the one for everywhere.
+        // A mountain's water holds none of its pools but the one for everywhere.
         expect(l.reachOf(itemKey('item_spot_carp'))).toMatchObject({ tier: 1 });
     });
 
@@ -298,13 +299,13 @@ describe('on the world map', () => {
     });
 });
 
-describe('the ground\'s water kinds', () => {
-    it('reads the sea\'s share, a sulphur spring and every other inland shape as fresh water', () => {
-        expect(groundWaterKinds(0.3, [])).toEqual([WATER_KIND.SEA]);
-        expect(groundWaterKinds(0, [SHAPE.LAKE_RIVER, SHAPE.POND])).toEqual([WATER_KIND.FRESH]);
-        expect(groundWaterKinds(0, [SHAPE.SULPHUR])).toEqual([WATER_KIND.SULPHUR]);
-        expect(groundWaterKinds(0.4, SHAPE.LAKE)).toEqual([WATER_KIND.SEA, WATER_KIND.FRESH]);
-        expect(groundWaterKinds(0, [])).toEqual([]);
+describe('the ground\'s water: all water is water', () => {
+    it('a place has water when its sea may take any of the mat or it rolls any inland shape, a sulphur spring as much as a lake', () => {
+        expect(groundHasWater(0.3, [])).toBe(true);
+        expect(groundHasWater(0, [SHAPE.LAKE_RIVER, SHAPE.POND])).toBe(true);
+        expect(groundHasWater(0, [SHAPE.SULPHUR])).toBe(true);
+        expect(groundHasWater(0.4, SHAPE.LAKE)).toBe(true);
+        expect(groundHasWater(0, [])).toBe(false);
     });
 });
 

@@ -1,14 +1,16 @@
 // FS — Fishing spots (brief 850 F1). The first scenario that fishes.
 //
-// Water is ground: the Region stands on a stored terrain map with a sea along its foot and a lake up
-// on its left (`src/tests/fixtures/fishingWater.js`, the map the spot tests use), and fishing spots
-// arrive on it by themselves, are fished, move on by chance after a catch or drift off unworked,
-// and arrive again. Two Fishing Huts (camps), one by the sea and one by the lake, keep four heroes
-// on whichever spots are in their reach; a hero whose spot left walks to the next. A spot building
-// on the shore beside the sea's Hut raises the spot rate on the water in its reach.
+// Water is ground: the Region (a coast) stands on a stored terrain map with a sea along its foot and
+// a lake up on its left (`src/tests/fixtures/fishingWater.js`, the map the spot tests use), and
+// fishing spots arrive on it by themselves, on either water alike (all water is water), are fished,
+// move on by chance after a catch or drift off unworked, and arrive again. Two Fishing Huts (camps),
+// one by the sea and one by the lake, keep four heroes on whichever spots are in their reach; a hero
+// whose spot left walks to the next. A spot building on the shore beside the sea's Hut raises the
+// spot rate on the water in its reach.
 //
 // What it exercises each tick: `FishingSpots.tick` (each kind's clock; a landing's darts and
-// placement test), the place-filtered catch pools (`GroundRules.placeAt`, `catchPools.poolsAt`)
+// placement test), the catch pools filtered by the Region's biome (`GroundRules.placeHere`,
+// `catchPools.poolsAt`: a pool for another area never fits, the coast's comes before the plain one)
 // through `Flags` and `WorkCheck` for every fisher, the catch and its bait, the move-on roll, and
 // the `spot_unworked` timed change, the raised rate's weighted landings, the catch rules (each fish's level, time and Bait; a lure on two
 // of the four heroes, picking the Cod and breaking now and then; the lureless roll at the longest
@@ -19,6 +21,10 @@
 //
 // Only the fixture spot kinds arrive: every shipped spot kind (`data/tokens.json`) is held to
 // "never by itself" here (`stillShippedSpots`), so a fishing content Sync never moves FS's work.
+//
+// The pools and spot kinds are split by area, not by water: on this coast every spot catches the
+// coast's pool (the meadow's never fits), by the sea and by the lake alike, and the Oyster Bed lands
+// on either water.
 
 import { GameState } from '../../src/state/GameState.js';
 import * as EquipmentManager from '../../src/systems/equipment/EquipmentManager.js';
@@ -52,22 +58,22 @@ const WORK = { skill: 'fishing', skillRequired: 1, cycleTimeMs: 4000, xp: 2, inp
 const rodPool = (catches, tags = {}) => ({ tool: 'fishing_rod', bait: 'bench_bait', catches, ...tags });
 
 registerTokenTypes({
-    /** The plain spot: its catch by the water it sits on. */
+    /** The plain spot: its catch by the Region's area, on any water. */
     bench_spot: {
         id: 'bench_spot', name: 'Bench Fishing Spot', tokenType: 'resource', rarity: 'common', theme: 'fixture',
         sprite: 't_fish_spot', uses: null, requiresHero: true, standsOn: ['water'], staysPut: true, config: { ...WORK },
-        spot: { water: ['sea', 'fresh'], everyMinutes: 0.5, most: 6, leaveChance: 10, unworkedMinutes: 3 },
+        spot: { everyMinutes: 0.5, most: 6, leaveChance: 10, unworkedMinutes: 3 },
         catchPools: [
-            rodPool([{ itemId: 'bench_trout', weight: 3 }, { itemId: 'bench_cod', weight: 1 }], { water: ['fresh'] }),
-            rodPool([{ itemId: 'bench_cod', weight: 3 }, { itemId: 'bench_oyster', weight: 1 }], { water: ['sea'], biomes: ['coast'] }),
-            rodPool([{ itemId: 'bench_cod', weight: 1 }], { water: ['sea'] })
+            rodPool([{ itemId: 'bench_trout', weight: 3 }, { itemId: 'bench_cod', weight: 1 }], { biomes: ['meadow'] }),
+            rodPool([{ itemId: 'bench_cod', weight: 3 }, { itemId: 'bench_oyster', weight: 1 }], { biomes: ['coast'] }),
+            rodPool([{ itemId: 'bench_cod', weight: 1 }])
         ]
     },
-    /** A rare kind: the warm sea only, a fixed catch. */
+    /** A rare kind: the coast only, a fixed catch. */
     bench_rare_spot: {
         id: 'bench_rare_spot', name: 'Bench Oyster Bed', tokenType: 'resource', rarity: 'rare', theme: 'fixture',
         sprite: 't_fish_spot', uses: null, requiresHero: true, standsOn: ['water'], staysPut: true, config: { ...WORK },
-        spot: { water: ['sea'], biomes: ['coast'], everyMinutes: 3, most: 1, leaveChance: 5, unworkedMinutes: 5 },
+        spot: { biomes: ['coast'], everyMinutes: 3, most: 1, leaveChance: 5, unworkedMinutes: 5 },
         catchPools: [rodPool([{ itemId: 'bench_oyster', weight: 1 }])]
     },
     /** A Fishing Hut: its heroes work the fishing Tokens in its reach, one each. */

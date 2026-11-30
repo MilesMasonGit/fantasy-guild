@@ -28,8 +28,8 @@ const expanded = Object.fromEntries(Object.entries(tokens).map(([id, t]) => [id,
 const spot = tokens.token_fishing_spot;
 const dock = tokens.token_dock;
 const shed = tokens.token_bait_shed;
-/** The Starter Camp's pond, as the spot reads it: fresh water in a meadow. */
-const POND = { water: STARTER_CAMP_GROUND.waters[0], biomes: [STARTER_CAMP_GROUND.biome] };
+/** The Starter Camp's pond, as the spot reads it: a meadow's water (all water is water). */
+const POND = { biomes: [STARTER_CAMP_GROUND.biome] };
 const landed = (p) => p.catches.map((c) => c.itemId);
 
 describe('The Fishing chain in shipped data (7.3)', () => {
@@ -45,9 +45,8 @@ describe('The Fishing chain in shipped data (7.3)', () => {
         expect(read('starterCamp.json').tokens.filter((t) => spotOf(tokens[t.typeId]))).toEqual([]);
         const drifts = spotOf(spot);
         expect(arrivesByItself(drifts)).toBe(true);
-        expect(drifts.water).toEqual(expect.arrayContaining(['sea', 'fresh']));
         expect(drifts.biomes).toEqual([]);
-        expect(STARTER_CAMP_GROUND.waters).toContain('fresh');
+        expect(STARTER_CAMP_GROUND.wet).toBe(true);
         // No map places water as a Token any more.
         const waters = read('world.json').lines.find((l) => l.id === 'waters');
         expect([1, 2, 3].flatMap((n) => waters.origins[n])).toEqual([]);

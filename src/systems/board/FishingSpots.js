@@ -17,16 +17,17 @@ import { spotOf, arrivesByItself, spotRateOf } from '../../config/registries/fis
 
 /**
  * **Fishing spots**. Water is ground; a spot kind (`fishingSpots.js`: a Token type
- * with a `spot` block) arrives on water cells of its kinds by itself and leaves by itself.
+ * with a `spot` block) arrives on the mat's water by itself and leaves by itself. All water is
+ * water: the sea, a lake, a river and a spring alike.
  *
  * ## Arriving
  * Each spot kind has its own clock on the board that holds it, saved as `board.spotClocks[typeId] =
  * { ms, waitMs }` and advanced by {@link tick} with the loop's `delta` (so a catch-up runs it too).
  * A kind's clock runs while the kind fits the place (the Region is of a biome it lists, any when it
- * lists none, and the mat has water of its kinds) and fewer than its `most` stand on the mat; else
+ * lists none, and the mat has water) and fewer than its `most` stand on the mat; else
  * it is held at zero (dropped), so the next one comes a whole wait after a place opens. Each wait is
  * drawn, as the clock starts, between half and one and a half of the kind's `everyMinutes`. When it
- * is due the spot lands on a free point of its water ({@link landingSpot}, darts as the event clock
+ * is due the spot lands on a free point of the water ({@link landingSpot}, darts as the event clock
  * throws them); landed or not, the next wait starts with the time past due, so a spot with no room
  * waits a whole wait as a spawner does.
  *
@@ -114,10 +115,10 @@ export function countOnMat(typeId) {
     return counted.byType.get(typeId) || 0;
 }
 
-/** Whether a spot kind could arrive here, before looking for room: its biome, and water of its kinds. */
+/** Whether a spot kind could arrive here, before looking for room: its biome, and some water. */
 function fitsHere(spot, biomes) {
     if (spot.biomes.length && !spot.biomes.some(b => biomes.includes(b))) return false;
-    return GroundRules.waterCellsOf(spot.water).length > 0;
+    return GroundRules.waterCells().length > 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -151,9 +152,9 @@ function raisersNow() {
     return out;
 }
 
-/** The cells a kind may land on: water of its kinds that its "Stands on" also allows. */
-function landingCells(typeId, spot) {
-    const water = GroundRules.waterCellsOf(spot.water);
+/** The cells a kind may land on: the water its "Stands on" also allows. */
+function landingCells(typeId) {
+    const water = GroundRules.waterCells();
     if (!water.length) return water;
     const rules = GroundRules.rulesFor(typeId);
     return rules ? water.filter(i => rules.mask[i] === 1) : water;
@@ -167,7 +168,7 @@ const weightsKept = new Map();
  * rate }`, or null when no raiser reaches any of its cells (the plain clock and darts). Worked out
  * again only when the ground, the content, the reach or a raiser changes.
  */
-function weightsFor(typeId, spot, raisers) {
+function weightsFor(typeId, raisers) {
     if (!raisers.length) return null;
     const ground = GroundRules.groundHere();
     const r = reachRadius();
@@ -178,7 +179,7 @@ function weightsFor(typeId, spot, raisers) {
     for (const p of raisers) key += `|${p.x},${p.y},${p.share}`;
     const kept = weightsKept.get(typeId);
     if (kept && kept.key === key) return kept.weights;
-    const cells = landingCells(typeId, spot);
+    const cells = landingCells(typeId);
     let weights = null;
     if (cells.length) {
         const cumulative = new Float64Array(cells.length);
@@ -234,7 +235,7 @@ function pickWeighted(weights, u) {
 export function raisedRateOf(typeId) {
     const spot = spotOf(getTokenType(typeId));
     if (!spot) return 1;
-    return weightsFor(typeId, spot, raisersNow())?.rate ?? 1;
+    return weightsFor(typeId, raisersNow())?.rate ?? 1;
 }
 
 /** A fresh wait for a kind, uniform in [½, 1½) of its rate, whole ms. */
@@ -243,13 +244,13 @@ export function drawWait(spot, random = Math.random) {
 }
 
 /**
- * A free point for spot kind `typeId` on water of its kinds that its "Stands on" also allows: up to
+ * A free point for spot kind `typeId` on the water its "Stands on" also allows: up to
  * {@link LANDING_DARTS} random points, the first legal one kept (clear of every Token, inside the
  * mat, breaking no rule). Nothing is pushed. Null when none had room. With `weights` (a raiser's,
  * {@link weightsFor}) each dart's cell is picked by weight; without, every cell alike.
  */
-export function landingSpot(typeId, spot, random = Math.random, weights = null) {
-    const cells = weights ? weights.cells : landingCells(typeId, spot);
+export function landingSpot(typeId, random = Math.random, weights = null) {
+    const cells = weights ? weights.cells : landingCells(typeId);
     if (!cells.length) return null;
     const ground = GroundRules.groundHere();
     for (let i = 0; i < LANDING_DARTS; i++) {
@@ -268,9 +269,7 @@ function land(typeId, at) {
     BoardState.addToken(instance, at.x, at.y);
     EventBus.publish(BOARD_EVENTS.TILE_CHANGED, { instanceId: instance.id, typeId });
     EventBus.publish(BOARD_EVENTS.ADJACENCY_DIRTY, { points: [{ x: at.x, y: at.y }] });
-    EventBus.publish(BOARD_EVENTS.SPOT_LANDED, {
-        instanceId: instance.id, typeId, water: GroundRules.waterKindAt(at.x, at.y), x: at.x, y: at.y
-    });
+    EventBus.publish(BOARD_EVENTS.SPOT_LANDED, { instanceId: instance.id, typeId, x: at.x, y: at.y });
     return instance;
 }
 
@@ -297,10 +296,10 @@ export function tick(delta, random = Math.random) {
         if (!clocks) clocks = board.spotClocks = {};
         let clock = clocks[typeId];
         if (!validClock(clock)) clock = clocks[typeId] = { ms: 0, waitMs: drawWait(spot, random) };
-        const weights = weightsFor(typeId, spot, raisers);
+        const weights = weightsFor(typeId, raisers);
         clock.ms += weights ? delta * weights.rate : delta;
         if (clock.ms < clock.waitMs) continue;
-        const at = landingSpot(typeId, spot, random, weights);
+        const at = landingSpot(typeId, random, weights);
         if (at) land(typeId, at);
         clocks[typeId] = { ms: clock.ms - clock.waitMs, waitMs: drawWait(spot, random) };
     }
@@ -308,15 +307,15 @@ export function tick(delta, random = Math.random) {
 
 /**
  * **The QA panel's landing**: a spot of `typeId` now, whatever its clock, biome or most say, on
- * water of its kinds here. Never called by the game itself.
+ * the water here. Never called by the game itself.
  *
  * @returns {{success: boolean, reason?: string, instance?: object}}
  */
 export function landNow(typeId, random = Math.random) {
     const spot = spotOf(getTokenType(typeId));
     if (!spot) return { success: false, reason: `${typeId} is not a fishing spot` };
-    const at = landingSpot(typeId, spot, random);
-    if (!at) return { success: false, reason: 'No room on its water here' };
+    const at = landingSpot(typeId, random);
+    if (!at) return { success: false, reason: 'No room on the water here' };
     return { success: true, instance: land(typeId, at) };
 }
 

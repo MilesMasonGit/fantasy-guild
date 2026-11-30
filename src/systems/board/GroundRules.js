@@ -2,12 +2,9 @@
 
 import { GameState } from '../../state/GameState.js';
 import { standsOnOf } from '../../config/registries/tokenRegistry.js';
-import { WATER_KIND } from '../../config/registries/fishingSpots.js';
 import {
     TERRAIN, DEFAULT_TERRAIN, TERRAIN_CELL, cellIndex, shoreDistance, allowsTerrain, needsText, terrainOfGround
 } from '../atlas/TerrainMap.js';
-import { readWater, rasterise, STYLE, STYLE_TERRAIN } from '../atlas/WaterShapes.js';
-import { decodeFine } from '../atlas/FineGround.js';
 
 /**
  * Placement's fourth rule (`MatPlacement`): the cell under a Token's centre must be one its "Stands
@@ -39,8 +36,7 @@ const MEADOW = {
     shore: new Uint8Array(1),
     hasWater: false,
     rules: new Map(),
-    waterKinds: new Uint8Array(1),
-    waterCells: new Map()
+    waterCells: Object.freeze([])
 };
 
 let decodedCount = 0;
@@ -90,8 +86,7 @@ function decode(map) {
         shore,
         hasWater,
         rules: new Map(),
-        waterKinds: null,
-        waterCells: new Map()
+        waterCells: null
     };
 }
 
@@ -214,92 +209,25 @@ export function refusalFor(typeId) {
 }
 
 // ---------------------------------------------------------------------------
-// Which water: what a fishing spot's catch reads
+// The water: where a fishing spot may land
 // ---------------------------------------------------------------------------
 
-/** The water kinds in the order {@link waterKindsOf} stores them, 0 being dry land. */
-const KIND_CODES = Object.freeze([null, WATER_KIND.SEA, WATER_KIND.FRESH, WATER_KIND.SULPHUR]);
-const CODE_OF_STYLE = Object.freeze({ [STYLE.SEA]: 1, [STYLE.LAKE]: 2, [STYLE.SULPHUR]: 3 });
-const FRESH_CODE = 2;
 const EMPTY_CELLS = Object.freeze([]);
 
 /**
- * Each cell's water kind as a code into {@link KIND_CODES}, worked out once per map: the style of
- * the stored water shape strongest at the cell's centre (the sea, a lake or river, a sulphur
- * spring), read with the same field the drawing uses. A water cell no shape reaches, or a map whose
- * shapes cannot be read, is fresh water. A ground made by the terrain shares reads its fine map
- * ({@link fineWaterKinds}).
+ * Every water cell of the Region the guild is in, as cell indices in order, worked out once per
+ * map: all water is water, the sea, a lake, a river or a spring alike (they differ only in how they
+ * look). Empty with no water here: a meadow asks nothing more.
  */
-function waterKindsOf(ground) {
-    if (ground.waterKinds) return ground.waterKinds;
-    const fine = decodeFine(ground.map?.fine);
-    if (fine) return (ground.waterKinds = fineWaterKinds(ground, fine));
-    const kinds = new Uint8Array(ground.cols * ground.rows);
-    const record = readWater(ground.map?.water);
-    const style = record
-        ? rasterise(record, { x0: ground.cell / 2, y0: ground.cell / 2, step: ground.cell, nx: ground.cols, ny: ground.rows }).style
-        : null;
-    for (let i = 0; i < kinds.length; i++) {
-        if (ground.terrains[i] !== TERRAIN.WATER) continue;
-        kinds[i] = (style && CODE_OF_STYLE[style[i]]) || FRESH_CODE;
-    }
-    ground.waterKinds = kinds;
-    return kinds;
-}
-
-/** The kind code of each fine word: the sea, a sulphur spring, else fresh water. */
-const CODE_OF_FINE = Object.freeze({ water: 1, 'water:sulphur': 3 });
-
-/**
- * A ground made by the terrain shares' water kinds (`FineGround`): each water cell the kind most of
- * its fine samples' water is, fresh where none is (a river's, drawn from its record).
- */
-function fineWaterKinds(ground, fine) {
-    const kinds = new Uint8Array(ground.cols * ground.rows);
-    const per = Math.max(1, Math.round(ground.cell / fine.cell));
-    for (let i = 0; i < kinds.length; i++) {
-        if (ground.terrains[i] !== TERRAIN.WATER) continue;
-        const c = i % ground.cols;
-        const r = (i - c) / ground.cols;
-        const n = [0, 0, 0, 0];
-        for (let j = r * per; j < (r + 1) * per && j < fine.rows; j++) {
-            for (let k = c * per; k < (c + 1) * per && k < fine.cols; k++) {
-                const word = fine.legend[fine.codes[j * fine.cols + k]];
-                if (STYLE_TERRAIN.indexOf(word) > 0) n[CODE_OF_FINE[word] || FRESH_CODE]++;
-            }
-        }
-        let best = FRESH_CODE;
-        for (let code = 1; code < n.length; code++) if (n[code] > n[best]) best = code;
-        kinds[i] = best;
-    }
-    return kinds;
-}
-
-/** The water kind under `(x, y)` in the Region the guild is in (`WATER_KIND`), or null on dry land. */
-export function waterKindAt(x, y) {
+export function waterCells() {
     const ground = groundHere();
-    if (!ground.hasWater) return null;
-    return KIND_CODES[waterKindsOf(ground)[cellIndex(ground, x, y, ground.cell)]] || null;
-}
-
-/**
- * The cells of any of the water kinds `kinds` (`WATER_KIND`), as cell indices in order, worked out
- * once per map and list. Empty with no water here: a meadow asks nothing more.
- */
-export function waterCellsOf(kinds) {
-    const ground = groundHere();
-    if (!ground.hasWater || !kinds?.length) return EMPTY_CELLS;
-    const key = kinds.join('|');
-    let cells = ground.waterCells.get(key);
-    if (!cells) {
-        const codes = waterKindsOf(ground);
-        const wanted = kinds.map(k => KIND_CODES.indexOf(k)).filter(c => c > 0);
+    if (!ground.hasWater) return EMPTY_CELLS;
+    if (!ground.waterCells) {
         const out = [];
-        for (let i = 0; i < codes.length; i++) if (wanted.includes(codes[i])) out.push(i);
-        cells = Object.freeze(out);
-        ground.waterCells.set(key, cells);
+        for (let i = 0; i < ground.terrains.length; i++) if (ground.terrains[i] === TERRAIN.WATER) out.push(i);
+        ground.waterCells = Object.freeze(out);
     }
-    return cells;
+    return ground.waterCells;
 }
 
 /** The biome of a Region no map wrote (the Starter Camp), as its ground is meadow. */
@@ -323,26 +251,20 @@ export function regionBiomes() {
     return biomes;
 }
 
-/** Places by the biomes they were made for, then by water code: one object each, so pools keep per place. */
+/** Places by the biomes they were made for: one object each, so pools keep per place. */
 const places = new WeakMap();
 
 /**
- * Where a Token at `(x, y)` stands, as the catch pools read it (`catchPools.poolsAt`): `{ water,
- * biomes }`, the water kind under it (null on dry land) and the Region's biomes. The same object
- * for the same answer.
+ * Where a Token stands, as the catch pools read it (`catchPools.poolsAt`): `{ biomes }`, the
+ * Region's biomes. All water is water, so it is the same anywhere on the mat. The same object for
+ * the same answer.
  */
-export function placeAt(x, y) {
+export function placeHere() {
     const biomes = regionBiomes();
-    const water = waterKindAt(x, y);
-    let byWater = places.get(biomes);
-    if (!byWater) {
-        byWater = new Map();
-        places.set(biomes, byWater);
-    }
-    let place = byWater.get(water);
+    let place = places.get(biomes);
     if (!place) {
-        place = Object.freeze({ water, biomes });
-        byWater.set(water, place);
+        place = Object.freeze({ biomes });
+        places.set(biomes, place);
     }
     return place;
 }

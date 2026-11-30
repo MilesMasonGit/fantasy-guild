@@ -58,8 +58,8 @@ registerTokenTypes({
         id: 'spot_placed', name: 'Spot Placed', tokenType: 'resource', rarity: 'common', uses: null, sprite: 's_nature',
         config: { skill: 'fishing', skillRequired: 1, cycleTimeMs: 3000, xp: 1, inputs: [], outputs: [] },
         catchPools: [
-            { tool: 'fishing_rod', bait: 'spot_bait', water: ['river'], catches: [{ itemId: 'spot_trout', weight: 1 }] },
-            { tool: 'fishing_rod', bait: 'spot_bait', water: ['sea'], catches: [{ itemId: 'spot_shark', weight: 1 }] }
+            { tool: 'fishing_rod', bait: 'spot_bait', biomes: ['meadow'], catches: [{ itemId: 'spot_trout', weight: 1 }] },
+            { tool: 'fishing_rod', bait: 'spot_bait', biomes: ['coast'], catches: [{ itemId: 'spot_shark', weight: 1 }] }
         ]
     }
 });
@@ -120,10 +120,10 @@ describe('the fish a spot can give (pure)', () => {
         expect(lureOf.spot_trout).toEqual([]);
     });
 
-    it('a spot lists only the pools that hold where it stands', () => {
+    it('a spot lists only the pools that hold where it stands: its Region\'s area, on any water', () => {
         const def = getTokenType('spot_placed');
-        expect(spotFishIds(poolsAt(def, { water: 'river', biomes: [] }))).toEqual(['spot_trout']);
-        expect(spotFishIds(poolsAt(def, { water: 'sea', biomes: [] }))).toEqual(['spot_shark']);
+        expect(spotFishIds(poolsAt(def, { biomes: ['meadow'] }))).toEqual(['spot_trout']);
+        expect(spotFishIds(poolsAt(def, { biomes: ['coast'] }))).toEqual(['spot_shark']);
     });
 });
 

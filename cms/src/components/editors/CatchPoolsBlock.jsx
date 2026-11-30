@@ -2,7 +2,6 @@ import { useMemo } from 'react';
 import { Fish, Plus, X } from 'lucide-react';
 import { useEntityStore, makeTokenConfig } from '../../stores/useEntityStore';
 import { TOOL_KINDS, toolKindLabel, isConsumableCategory } from '../../utils/constants';
-import { WATER_KIND_CHOICES } from '../../../../src/config/registries/fishingSpots.js';
 import { BIOMES } from '../../../../src/config/biomeTerrain.js';
 import { Section } from '../shared/EditorLayout';
 
@@ -19,10 +18,9 @@ import { Section } from '../shared/EditorLayout';
 
 const NEW_CONFIG = { skill: 'fishing', cycleTimeMs: 10000, xp: 1 };
 
-const WATER_ORDER = WATER_KIND_CHOICES.map((c) => c.id);
 const biomeLabel = (id) => id.split('_').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 
-/** A pool's `water` or `biomes` with `id` toggled, kept in `order`; none drops the key. */
+/** A pool's `biomes` with `id` toggled, kept in `order`; none drops the key. */
 function withTag(pool, key, id, order) {
   const now = Array.isArray(pool[key]) ? pool[key] : [];
   const toggled = now.includes(id) ? now.filter((y) => y !== id) : [...now, id];
@@ -92,8 +90,8 @@ export default function CatchPoolsBlock({ token, onPatch }) {
           Trap&apos;s pool may name none (a free catch). A rod&apos;s lure picks one of its fish; with no lure
           the hero rolls among the fish their level allows. With a pool here the Token never runs
           out, its Outputs are not used, and any tool a pool names will do, at any tier. On a fishing
-          spot, a pool can hold only on some water or in some biomes: the spot catches from the
-          first for the tool that fits where it lands. A Trap&apos;s pool lands one catch.
+          spot, a pool can hold only in some biomes (all water is water): the spot catches from the
+          first for the tool that fits the Region it lands in. A Trap&apos;s pool lands one catch.
         </p>
 
         {pools.map((pool, n) => {
@@ -150,16 +148,7 @@ export default function CatchPoolsBlock({ token, onPatch }) {
                 </button>
               </div>
 
-              <div data-pool-place className="space-y-1" title="Where this pool holds, for a fishing spot: the water it sits on and the Region's biome. None ticked: everywhere. Where several pools for one tool and bait hold, the first wins.">
-                <div className="flex flex-wrap items-center gap-1">
-                  <span className="text-[10px] text-gray-500 mr-1">On</span>
-                  {WATER_KIND_CHOICES.map((c) => (
-                    <TagChip key={c.id} data-pool-water={c.id} on={(pool.water || []).includes(c.id)} onClick={() => setPool(n, (p) => withTag(p, 'water', c.id, WATER_ORDER))}>
-                      {c.label}
-                    </TagChip>
-                  ))}
-                  {!(pool.water || []).length && <span className="text-[10px] text-gray-600 ml-1">any water</span>}
-                </div>
+              <div data-pool-place className="space-y-1" title="Where this pool holds, for a fishing spot: the Region's biome, on any water. None ticked: everywhere. Where several pools for one tool and bait hold, the first wins.">
                 <div className="flex flex-wrap items-center gap-1">
                   <span className="text-[10px] text-gray-500 mr-1">In</span>
                   {BIOMES.map((b) => (

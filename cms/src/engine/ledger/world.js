@@ -2,7 +2,7 @@
 
 import { PLAN_STATUS, statusOf, planPlaceOf, tierLevelAt, tierLevelsOf } from '../../../../src/systems/progression/ledger/plan.js';
 import { HOW, buildLedger, computeReach, itemKey, tokenKey, recipeKey, ringKey, isOneOff, spotArrivalRules, worldRungs, keyed } from '../../../../src/systems/progression/ledger/engine.js';
-import { groundWaterKinds } from '../../../../src/config/registries/fishingSpots.js';
+import { groundHasWater } from '../../../../src/config/registries/fishingSpots.js';
 import { SEVERITY, ruleIndex, whyNever } from './checks.js';
 import { generateWorld, priceTemplateOf, ORIGIN_ROLE } from '../../../../src/systems/world/generate.js';
 import { worldFindings, WORLD_CHECK } from '../../../../src/systems/world/checks.js';
@@ -331,7 +331,7 @@ function worldReach(ctx, world, mats) {
             rules.push(ruleOf({ id, how: HOW.WORLD, via: key, needs: [key], floor, gives: placed.map(t => ({ key: tokenKey(t), chance: 1 })) }));
         }
         // Fishing spots drift in on the cell's water, by its mat's biome.
-        const ground = { id: key, via: key, needs: [key], floor: rung, biome: mat.biome, waters: groundWaterKinds(mat.water, mat.inland), maybe: false };
+        const ground = { id: key, via: key, needs: [key], floor: rung, biome: mat.biome, wet: groundHasWater(mat.water, mat.inland), maybe: false };
         for (const rule of spotArrivalRules(lw, ground)) rules.push(ruleOf(rule));
     }
     const placers = new Map();

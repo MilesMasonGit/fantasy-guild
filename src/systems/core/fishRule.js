@@ -88,17 +88,15 @@ export function fishFindings({ tokens = {}, items = {} } = {}) {
     const spots = tokenList.map(({ def }) => ({ def, spot: spotOf(def) })).filter(s => arrivesByItself(s.spot));
     for (const biome of BIOMES) {
         const here = new Set();
+        const place = { biomes: [biome] };
         for (const { def, spot } of spots) {
             if (spot.biomes.length && !spot.biomes.includes(biome)) continue;
-            for (const water of spot.water) {
-                const place = { water, biomes: [biome] };
-                // Only the first pool for a tool that fits is fished there (`catchPools.poolForTool`).
-                const fished = new Set();
-                for (const pool of catchPoolsOf(def)) {
-                    if (!takesLure(pool.tool) || fished.has(pool.tool) || !poolFits(pool, place)) continue;
-                    fished.add(pool.tool);
-                    for (const c of pool.catches) here.add(c.itemId);
-                }
+            // Only the first pool for a tool that fits is fished there (`catchPools.poolForTool`).
+            const fished = new Set();
+            for (const pool of catchPoolsOf(def)) {
+                if (!takesLure(pool.tool) || fished.has(pool.tool) || !poolFits(pool, place)) continue;
+                fished.add(pool.tool);
+                for (const c of pool.catches) here.add(c.itemId);
             }
         }
         for (const { id, item, lure } of lures) {

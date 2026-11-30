@@ -38,6 +38,14 @@ export const RETIRED_OUTPUT_FIELDS = Object.freeze(['isPrimarySource']);
  */
 export const RETIRED_TOKEN_FIELDS = Object.freeze(['xp', 'charges', 'recipePool', 'scrapValue', 'acceptedTokens']);
 
+/**
+ * A fishing spot block's and a catch pool's retired fields. Deleted on every run.
+ * * `water`: the water kinds a spot landed on and a pool held for; all water is water now, and the
+ *   game reads the list and ignores it (`fishingSpots.js`, `catchPools.js`).
+ */
+export const RETIRED_SPOT_FIELDS = Object.freeze(['water']);
+export const RETIRED_POOL_FIELDS = Object.freeze(['water']);
+
 /** A copy of `record` without `fields`; the original when it had none of them. */
 function without(record, fields) {
     if (!record || typeof record !== 'object') return record;
@@ -109,12 +117,18 @@ function migrateRecipeSchema(recipe, skillId, usedIds) {
     return next;
 }
 
-/** Every retired field gone from one Token, wherever it sits: `recipePool` was written at the top level on some Tokens and inside `config` on others, so both are checked. */
-function stripRetiredTokenFields(token) {
+/** Every retired field gone from one Token, wherever it sits: `recipePool` was written at the top level on some Tokens and inside `config` on others, so both are checked; a spot block's and each catch pool's `water` too. */
+export function stripRetiredTokenFields(token) {
     if (!token || typeof token !== 'object') return token;
     let next = without(token, RETIRED_TOKEN_FIELDS);
     if (next.config && typeof next.config === 'object' && 'recipePool' in next.config) {
         next = { ...next, config: without(next.config, ['recipePool']) };
+    }
+    if (next.spot && typeof next.spot === 'object' && RETIRED_SPOT_FIELDS.some(f => f in next.spot)) {
+        next = { ...next, spot: without(next.spot, RETIRED_SPOT_FIELDS) };
+    }
+    if (Array.isArray(next.catchPools) && next.catchPools.some(p => p && typeof p === 'object' && RETIRED_POOL_FIELDS.some(f => f in p))) {
+        next = { ...next, catchPools: next.catchPools.map(p => without(p, RETIRED_POOL_FIELDS)) };
     }
     return next;
 }

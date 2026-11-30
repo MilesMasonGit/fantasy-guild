@@ -14,7 +14,7 @@ import {
 } from '../../../config/registries/tokenConstants.js';
 import { catchPoolsOf, hasCatchPools, poolForTool, poolKeyOf, catchToolKinds, poolBites } from '../../../config/registries/catchPools.js';
 import { fishBait, fishCycleMs, fishLevel } from '../../../config/registries/fishRules.js';
-import { spotOf, arrivesByItself, groundWaterKinds, WATER_KIND } from '../../../config/registries/fishingSpots.js';
+import { spotOf, arrivesByItself, groundHasWater } from '../../../config/registries/fishingSpots.js';
 import { rareTableOf, rareEntryChances } from '../../../config/registries/rareTables.js';
 import { toolOf, neededToolOf, toolMeets, starterToolIds } from '../../../config/registries/toolKinds.js';
 import { STRICT_RINGS, SKILL_OF, kitBiome } from '../../../config/worldTablesShape.js';
@@ -89,11 +89,11 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * The Starter Camp's ground as fishing spots read it: a Region no map wrote is meadow
- * (`GroundRules.NO_MAP_BIOME`), and a new game digs its pond, fresh water, near the camp
+ * (`GroundRules.NO_MAP_BIOME`), and a new game digs its pond near the camp
  * (`StarterCamp.starterCampTerrain`). ⚠️ The game digs none where no spot keeps off every Token;
  * the ledger takes the pond as dug.
  */
-export const STARTER_CAMP_GROUND = Object.freeze({ biome: 'meadow', waters: Object.freeze([WATER_KIND.FRESH]) });
+export const STARTER_CAMP_GROUND = Object.freeze({ biome: 'meadow', wet: true });
 
 /**
  * A wedge's ground is sure at a ring when at least this share of its cells stand on it (the share
@@ -777,9 +777,9 @@ export function buildWorld(content = {}, { tierLevels = null } = {}) {
 
 // ── fishing spots ───────────────────────────────────────────────────────────────────────────────
 
-/** A spot pool's place in words, for its key's name: "Fishing Spot, coast", "Fishing Spot, sea". */
+/** A spot pool's place in words, for its key's name: "Fishing Spot, coast". */
 function spotPoolName(name, pool) {
-    const where = [...(pool.water || []), ...(pool.biomes || [])].map(w => w.replace(/_/g, ' '));
+    const where = (pool.biomes || []).map(w => w.replace(/_/g, ' '));
     return where.length ? `${name}, ${where.join(', ')}` : name;
 }
 
@@ -802,8 +802,8 @@ function spotKindsOf(tokens, rawEvents) {
 /**
  * Each wedge's ground at each strict ring, as places spots may land: one per biome its cells may
  * stand on (`worldTablesShape.kitBiome` of each kit its line leans to, as the generation deals a
- * cell's kit), with the water that biome's terrain row may roll (`biomeRow`). A biome is sure when
- * at least {@link SURE_GROUND_SHARE} of the wedge's cells stand on it, else only some worlds'.
+ * cell's kit), `wet` when that biome's terrain row may roll any water (`biomeRow`). A biome is sure
+ * when at least {@link SURE_GROUND_SHARE} of the wedge's cells stand on it, else only some worlds'.
  */
 function wedgeGrounds(tables) {
     const kits = Array.isArray(tables.kits) ? tables.kits : [];
@@ -822,7 +822,7 @@ function wedgeGrounds(tables) {
                 const row = biomeRow(tables, biome);
                 out.push({
                     id: `${line.id}:${ring}:${biome}`, via: at, needs: [at], floor: ring, biome,
-                    waters: groundWaterKinds(row.sea[1], row.water), maybe: n < SURE_GROUND_SHARE
+                    wet: groundHasWater(row.sea[1], row.water), maybe: n < SURE_GROUND_SHARE
                 });
             }
         }
@@ -833,21 +833,22 @@ function wedgeGrounds(tables) {
 /** Whether an event's Token may land on a place's ground: grass, and its water when it has some. */
 function eventFits(event, def, place) {
     if (event.biomes.length && !event.biomes.includes(place.biome)) return false;
-    const grounds = [TERRAIN.GRASS, ...(place.waters.length ? [TERRAIN.WATER] : [])];
+    const grounds = [TERRAIN.GRASS, ...(place.wet ? [TERRAIN.WATER] : [])];
     return grounds.some(t => allowsTerrain(def.standsOn, t) && (!event.ground.length || allowsTerrain(event.ground, t)));
 }
 
 /**
- * The rules by which fishing spots come to a place, `{ id, via, needs, floor, biome, waters, maybe }`
+ * The rules by which fishing spots come to a place, `{ id, via, needs, floor, biome, wet, maybe }`
  * (the Starter Camp, a wedge's ground at a ring, a seed's cell):
- * - **By itself**: each spot kind that arrives by itself (`fishingSpots.arrivesByItself`) on water
- *   the place has, in a biome it lists (any, when it lists none), every `everyMinutes`.
+ * - **By itself**: each spot kind that arrives by itself (`fishingSpots.arrivesByItself`) where the
+ *   place has water (any: all water is water), in a biome it lists (any, when it lists none), every
+ *   `everyMinutes`.
  * - **With its event**: each event that lands a spot kind, where its event may land on the place's
  *   water (`EventClock.fitsHere`), at its share of the events that fit there, about once a wait.
  *
- * A rule gives the spot kind and, on each water it lands on there, for each tool its pools name,
- * the first pool that holds there (`catchPools.poolForTool`) when it bites, as {@link spotPoolKey}:
- * the pool a hero fishes there. The place's `maybe` marks a ground only some worlds hold.
+ * A rule gives the spot kind and, for each tool its pools name, the first pool that holds in the
+ * place's biome (`catchPools.poolForTool`) when it bites, as {@link spotPoolKey}: the pool a hero
+ * fishes there. The place's `maybe` marks a ground only some worlds hold.
  *
  * Not modelled: how many spots stand at once (a kind's `most`), the room on the water, a spot-rate
  * raiser in reach. The rate calculator reads the arrival rate and the stay.
@@ -858,41 +859,37 @@ export function spotArrivalRules(world, place) {
     const { kinds = [], events = [] } = world?.spots || {};
     const out = [];
     const give = (key, chance) => (place.maybe ? { key, chance, maybe: true } : { key, chance });
-    const poolsAt = (kind, waters) => {
+    const at = { biomes: [place.biome] };
+    const poolsAt = (kind) => {
         const keys = [];
-        for (const water of waters) {
-            const at = { water, biomes: [place.biome] };
-            for (const tool of kind.tools) {
-                // The first pool for the tool is the one fished; one that never bites lands nothing there (`Fishing.fishingOf`).
-                const pool = poolForTool(kind.def, tool, at);
-                const key = pool && poolBites(pool) ? spotPoolKey(kind.id, poolKeyOf(pool)) : null;
-                if (key && !keys.includes(key)) keys.push(key);
-            }
+        for (const tool of kind.tools) {
+            // The first pool for the tool is the one fished; one that never bites lands nothing there (`Fishing.fishingOf`).
+            const pool = poolForTool(kind.def, tool, at);
+            const key = pool && poolBites(pool) ? spotPoolKey(kind.id, poolKeyOf(pool)) : null;
+            if (key && !keys.includes(key)) keys.push(key);
         }
         return keys;
     };
     for (const kind of kinds) {
-        if (!kind.byItself) continue;
+        if (!kind.byItself || !place.wet) continue;
         if (kind.spot.biomes.length && !kind.spot.biomes.includes(place.biome)) continue;
-        const waters = kind.spot.water.filter(w => place.waters.includes(w));
-        if (!waters.length) continue;
         out.push({
             id: `arrive:${kind.id}:${place.id}`, how: HOW.ARRIVE, via: place.via, needs: place.needs, floor: place.floor,
-            rollMs: kind.spot.everyMs, repeatable: true, gives: [tokenKey(kind.id), ...poolsAt(kind, waters)].map(key => give(key, 1))
+            rollMs: kind.spot.everyMs, repeatable: true, gives: [tokenKey(kind.id), ...poolsAt(kind)].map(key => give(key, 1))
         });
     }
     const fitting = events.filter(({ event, def }) => eventFits(event, def, place));
     const weight = fitting.reduce((n, { event }) => n + event.weight, 0);
     for (const { event, def } of fitting) {
         const kind = kinds.find(k => k.id === event.typeId);
-        if (!kind || !place.waters.length) continue;
+        if (!kind || !place.wet) continue;
         const wet = allowsTerrain(def.standsOn, TERRAIN.WATER) && (!event.ground.length || allowsTerrain(event.ground, TERRAIN.WATER));
         if (!wet) continue;
         const chance = event.weight / weight;
         out.push({
             id: `event:${event.id}:${place.id}`, how: HOW.EVENT, via: place.via, needs: place.needs, floor: place.floor,
             rollMs: MEAN_EVENT_WAIT_MS, repeatable: true, event: event.id,
-            gives: [tokenKey(kind.id), ...poolsAt(kind, place.waters)].map(key => give(key, chance))
+            gives: [tokenKey(kind.id), ...poolsAt(kind)].map(key => give(key, chance))
         });
     }
     return out;

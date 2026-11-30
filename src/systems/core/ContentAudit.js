@@ -785,12 +785,13 @@ function auditTools(out) {
 }
 
 /**
- * Fishing spots: a spot kind that can never land or catches nothing, and a water or biome the game
- * does not have. The rule lives in `spotRule.js`, shared with the CMS Economy Audit.
+ * Fishing spots: a spot kind that can never land or catches nothing, a biome the game does not have,
+ * and (allowed, a warning) the retired water kinds still written. The rule lives in `spotRule.js`,
+ * shared with the CMS Economy Audit.
  */
 function auditSpots(out) {
     for (const f of spotFindings({ tokens: TOKENS })) {
-        out.push(finding(`${f.entityType} "${f.entityId}"`, f.message));
+        out.push(finding(`${f.entityType} "${f.entityId}"`, f.severity === 'warning' ? `(allowed) ${f.message}` : f.message));
     }
 }
 
