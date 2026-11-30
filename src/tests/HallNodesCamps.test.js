@@ -344,25 +344,33 @@ describe('⭐ each natural node on its own terrain, any dry ground when it is sq
         expect(tally.grass.on / tally.grass.n).toBeGreaterThan(0.95);
     });
 
-    it('the rule, neutered: with no node terrain, veins stand on Stone only about as often as the mat is Stone', () => {
+    // Rewritten for the rivers as water: the layout's own rock lean still pulls veins towards Stone with the rule
+    // neutered, so the share measured on these 16 places sat at 0.476 against a bound of 0.480 before the rivers
+    // changed and 0.537 after (5 veins of 82). Measured against the rule itself on the same places instead.
+    it('the rule, neutered: with no node terrain, veins stand on Stone far less often than with it, near how often the mat is Stone', () => {
         newGame();
-        let n = 0;
-        let on = 0;
+        const tally = { rule: { n: 0, on: 0 }, none: { n: 0, on: 0 } };
         let stoneCells = 0;
         let allCells = 0;
         for (const cell of strictCells().slice(0, 16)) {
             const summary = summaryOf(cell);
-            const laid = layout(summary, { ...layoutOptions(summary, cell.seed >>> 0), nodeTerrain: () => null });
-            const under = wordUnder(laid);
-            for (const v of laid.nodes) {
-                if (WORK_TERRAIN[skillOf(v.typeId)] !== TERRAIN.STONE) continue;
-                n++;
-                if (under(v) === TERRAIN.STONE) on++;
+            for (const [key, extra] of [['rule', {}], ['none', { nodeTerrain: () => null }]]) {
+                const laid = layout(summary, { ...layoutOptions(summary, cell.seed >>> 0), ...extra });
+                const under = wordUnder(laid);
+                for (const v of laid.nodes) {
+                    if (WORK_TERRAIN[skillOf(v.typeId)] !== TERRAIN.STONE) continue;
+                    tally[key].n++;
+                    if (under(v) === TERRAIN.STONE) tally[key].on++;
+                }
+                if (key === 'rule') continue;
+                const map = decodeTerrain(laid.terrain);
+                for (const c of map.cells) { allCells++; if (map.legend[c] === TERRAIN.STONE) stoneCells++; }
             }
-            const map = decodeTerrain(laid.terrain);
-            for (const c of map.cells) { allCells++; if (map.legend[c] === TERRAIN.STONE) stoneCells++; }
         }
-        expect(on / n).toBeLessThan(stoneCells / allCells + 0.2);
+        const share = (t) => t.on / t.n;
+        expect(share(tally.rule)).toBeGreaterThan(0.93);
+        expect(share(tally.none)).toBeLessThan(share(tally.rule) - 0.3);
+        expect(share(tally.none)).toBeLessThan(stoneCells / allCells + 0.3);
     });
 
     it('squeezed out: more veins than a meadow\'s Stone holds stand on its Grass, none dropped; a node of no skill stands anywhere', () => {

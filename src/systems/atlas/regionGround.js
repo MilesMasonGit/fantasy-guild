@@ -2,7 +2,7 @@
 
 import { TERRAIN, OLD_GROUND, DEFAULT_TERRAIN, TERRAIN_CELL, decodeTerrain, terrainOfGround } from './TerrainMap.js';
 import { STYLE, STYLE_TERRAIN, readWater } from './WaterShapes.js';
-import { decodeFine, fineWaterField } from './FineGround.js';
+import { decodeFine, fineWaterField, JOINED_VERSION } from './FineGround.js';
 import { DEFAULT_LOOK, LAWN_TERRAIN, MUD_TERRAIN, SCREE_TERRAIN, getLook } from '../../config/registries/terrainRegistry.js';
 import { worldTables } from '../../config/registries/worldTablesRegistry.js';
 import { BIOME_GROUND_LOOKS, groundLooksOf } from '../../config/biomeTerrain.js';
@@ -127,7 +127,8 @@ export function looksForGround(ground, words, looksOf = (biome) => groundLooksOf
  *   `water` the water's shapes (`WaterShapes.readWater`), null when the map stored none: its water
  *   is then drawn from its cells. A ground made by the
  *   terrain shares is drawn from its fine map (8-unit cells, `FineGround.js`) instead of its 32-unit
- *   ones, and carries `fine.field` (its water's field) and `rivers` (their shapes). `hall` the spot
+ *   ones, and carries `fine.field` (its water's field) and `rivers` (the shapes of a map made before
+ *   its rivers were water, null after). `hall` the spot
  *   the map keeps for the Guild Hall, null for none (the middle).
  */
 export function regionGround(region, mat, { biomes = worldTables()?.biomes } = {}) {
@@ -172,16 +173,18 @@ const fines = new WeakMap();
 
 /**
  * A ground by shares' drawing map (`FineGround`): the fine map in {@link regionGround}'s source shape
- * (its words in its own legend), its water's field and its rivers; null for a map without one.
+ * (its words in its own legend), its water's field and, on a map made before its rivers were water
+ * (`FineGround.JOINED_VERSION`), their record, drawn as it was; null for a map without one.
  */
 function fineOf(stored) {
     if (!stored?.fine) return null;
     if (fines.has(stored)) return fines.get(stored);
     const fine = decodeFine(stored.fine);
+    const joined = (Number(stored.recipe?.v) || 0) >= JOINED_VERSION;
     const out = fine ? {
         map: { cell: fine.cell, cols: fine.cols, rows: fine.rows, legend: fine.legend, cells: fine.codes },
-        field: fineWaterField(fine),
-        rivers: readWater(stored.rivers)
+        field: fineWaterField(fine, { joined }),
+        rivers: joined ? null : readWater(stored.rivers)
     } : null;
     fines.set(stored, out);
     return out;

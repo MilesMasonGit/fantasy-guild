@@ -4,8 +4,8 @@ import { layout } from '../systems/atlas/Layout.js';
 import { regionGround } from '../systems/atlas/regionGround.js';
 import { decodeTerrain, terrainAt, TERRAIN } from '../systems/atlas/TerrainMap.js';
 import { FINE_LEGEND } from '../systems/atlas/FineGround.js';
-import { squaredDistanceOn } from '../systems/atlas/GroundMaker.js';
-import { rasterise } from '../systems/atlas/WaterShapes.js';
+import { squaredDistanceOn, makeGround, rangesOf, CODE } from '../systems/atlas/GroundMaker.js';
+import { BIOME_RECIPES } from '../config/groundRecipe.js';
 import { BIOMES, BIOME_TERRAIN_DEFAULTS, normaliseBiomeTable } from '../config/biomeTerrain.js';
 import { LOOKS, MARGIN_LOOKS, MUD_TERRAIN, SCREE_TERRAIN, getLook, marginOf } from '../config/registries/terrainRegistry.js';
 import { resolveArtPixels } from '../ui/components/board/terrain/TerrainLattice.js';
@@ -124,14 +124,16 @@ describe('⭐ margins lie on the right borders and nowhere else', () => {
         expect(narrow.filter(w => w === MUD_TERRAIN).length).toBeLessThan(words.filter(w => w === MUD_TERRAIN).length);
     });
 
-    it('a river gets mud and reeds too: its water is its shape, not the fine map\'s samples', () => {
+    // Rewritten for the rivers as water: a river is the fine map's water, like any lake.
+    it('a river gets mud and reeds too: it is water in the fine map like any lake', () => {
         // A meadow's river and lake: mud lies by the river well away from any lake or pond.
         const g = regionGround(sharePlace('meadow', 505), MAT, { biomes: builtIn });
-        expect(g.rivers?.shapes?.length).toBeGreaterThan(0);
-        const river = rasterise(g.rivers, { x0: g.cell / 2, y0: g.cell / 2, step: g.cell, nx: g.cols, ny: g.rows }).f;
+        const made = makeGround(BIOME_RECIPES.meadow, rangesOf(BIOME_TERRAIN_DEFAULTS.meadow.shares, BIOME_RECIPES.meadow.shares), 505, MAT);
+        expect(g.rivers).toBeNull();
         const lake = FINE_LEGEND.indexOf('water:lake');
-        const toBody = squaredDistanceOn(g.cols, g.rows, (p) => g.cells[p] === lake).map(Math.sqrt);
-        const toRiver = squaredDistanceOn(g.cols, g.rows, (p) => river[p] > 0).map(Math.sqrt);
+        for (let p = 0; p < made.riverS.length; p++) if (made.riverS[p] && made.samples[p] === CODE.WATER) expect(g.cells[p]).toBe(lake);
+        const toBody = squaredDistanceOn(g.cols, g.rows, (p) => g.cells[p] === lake && !made.riverS[p]).map(Math.sqrt);
+        const toRiver = squaredDistanceOn(g.cols, g.rows, (p) => made.riverS[p] === 1).map(Math.sqrt);
         const words = laid(g);
         let byRiver = 0;
         for (let p = 0; p < words.length; p++) if (words[p] === MUD_TERRAIN && toBody[p] > 12 && toRiver[p] <= 6) byRiver++;

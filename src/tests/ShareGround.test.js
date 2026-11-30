@@ -26,7 +26,7 @@ import { makeGround, rangesOf, rollGround, CODE, SAMPLES } from '../systems/atla
 import { encodeFine, decodeFine, fineWaterField, FINE, FINE_LEGEND } from '../systems/atlas/FineGround.js';
 import { regionGround, regionGroundCounts } from '../systems/atlas/regionGround.js';
 import { decodeTerrain, encodeTerrain, terrainAt, TERRAIN, TERRAIN_CELL } from '../systems/atlas/TerrainMap.js';
-import { readWater, STYLE } from '../systems/atlas/WaterShapes.js';
+import { STYLE } from '../systems/atlas/WaterShapes.js';
 import { mulberry32 } from '../systems/atlas/seededRandom.js';
 import { BIOME_RECIPES, recipeOfBiome, FLOOR, WATER_CAP, RECIPE, REGION_TOKENS, WATER_FORM } from '../config/groundRecipe.js';
 import { BIOMES, BIOME_TERRAIN_DEFAULTS, biomeRowOf, normaliseBiomeTable } from '../config/biomeTerrain.js';
@@ -148,10 +148,12 @@ describe('⭐ every place has its own mix, within its biome\'s ranges', () => {
         }
     }, 600000);
 
+    // Rewritten for the rivers as water: the four mats of this seed with a river (meadow, mountain, flower meadow,
+    // lavender's spring) were re-pinned; the eleven without one keep the pins checked against round2.mjs.
     it('the port makes the prototype\'s mats: one mat a biome, all fifteen, pinned (checked against round2.mjs when written)', () => {
         const PINNED = {
-            meadow: '6d094dad', forest: 'dc455026', mountain: '385fb18d', bog: '6695d1b3', coast: '375bccfb',
-            flower_meadow: '03270e93', cherry_grove: '4e161726', lavender: '85afa10e', yellowstone: 'b625af59', geyser: '64fa8c13',
+            meadow: '723a136a', forest: 'dc455026', mountain: 'bf97b48e', bog: '6695d1b3', coast: '375bccfb',
+            flower_meadow: 'ac84defd', cherry_grove: '4e161726', lavender: 'edb4b140', yellowstone: 'b625af59', geyser: '64fa8c13',
             volcano: '8523cd21', ash: '24a74123', lake_country: '3ecfd048', snowfield: '3a8ba980', desert: 'a2ca262f'
         };
         const got = {};
@@ -322,7 +324,7 @@ describe('⭐ the same seed and biome give the same place: live, on load and in 
 
     it('the ground\'s code keeps to the layout\'s maths: no trigonometry, no **, no Math.random, no clock', () => {
         const code = (file) => fs.readFileSync(path.join(SRC, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
-        for (const file of ['systems/atlas/GroundMaker.js', 'systems/atlas/FineGround.js', 'config/groundRecipe.js']) {
+        for (const file of ['systems/atlas/GroundMaker.js', 'systems/atlas/FineGround.js', 'systems/atlas/RiverWater.js', 'config/groundRecipe.js']) {
             expect(code(file), file).not.toMatch(/\*\*|Math\s*\.\s*(hypot|pow|sin|cos|tan|atan2?|exp|log\w*|cbrt|random)\b/);
             expect(code(file), file).not.toMatch(/Date\s*\.\s*now|performance\s*\.\s*now|new Date/);
         }
@@ -418,13 +420,14 @@ describe('a ground that cannot meet the rulings still ends', () => {
 // What a settled place stores, and the dials
 // ---------------------------------------------------------------------------
 
-describe('⭐ a place made by shares stores its cells, its fine map, its rivers, its Hall and its recipe', () => {
+describe('⭐ a place made by shares stores its cells, its fine map, its Hall and its recipe', () => {
     beforeEach(newGame);
 
-    it('the fine map is the drawn ground at 8 units: rivers held as the land beside them, the sea by kind; it reads back whole', () => {
+    // Rewritten for the rivers as water: version 2, no rivers' record (RiversAsWater.test.js holds the rest).
+    it('the fine map is the drawn ground at 8 units: rivers water like any lake, the sea by kind; it reads back whole', () => {
         for (const cell of strictCells().slice(0, 6)) {
             const t = World.writePlace(cell, { cellId: cell.id, save: false }).region.terrain;
-            expect(t.recipe.v).toBe(1);
+            expect(t.recipe.v).toBe(2);
             const fine = decodeFine(t.fine);
             expect(fine.cols).toBe(240);
             expect(fine.rows).toBe(132);
@@ -432,8 +435,8 @@ describe('⭐ a place made by shares stores its cells, its fine map, its rivers,
             expect(encodeFine(fine.codes, fine.cols, fine.rows, fine.cell)).toEqual(t.fine);
             // Small enough to keep a place's whole map under about 8 KB.
             expect(JSON.stringify(t).length).toBeLessThan(9000);
-            // The rivers are the game's own water shapes, read as any stored water is.
-            if (t.rivers) expect(readWater(t.rivers).shapes.some(s => s.k === 'river')).toBe(true);
+            // A river is water in the fine map: no record is stored to draw it from.
+            expect(t.rivers).toBeUndefined();
             // A Coast's sea is its own kind of water, what a fishing spot's catch reads.
             const biome = cellMat(cell, worldTables(), { skillOf }).biome;
             const codes = new Set(fine.codes);
@@ -534,7 +537,7 @@ describe('⭐ a place made by shares stores its cells, its fine map, its rivers,
 describe('⭐ the drawing follows the new ground', () => {
     beforeEach(newGame);
 
-    it('a place by shares is drawn from its fine map: its water has a field the lake looks read, its rivers their bars, each biome its looks', () => {
+    it('a place by shares is drawn from its fine map: its water has a field the lake looks read, each biome its looks', () => {
         const byBiome = {};
         for (const cell of strictCells()) {
             const biome = cellMat(cell, worldTables(), { skillOf }).biome;
@@ -551,7 +554,9 @@ describe('⭐ the drawing follows the new ground', () => {
             const wet = pixels.at.reduce((n, v) => n + (pixels.palette[v].startsWith('water') ? 1 : 0), 0);
             const share = 100 * wet / (pixels.width * pixels.height);
             expect(Math.abs(share - region.terrain.recipe.shares.water), biome).toBeLessThan(4);
-            if (region.terrain.rivers) expect(pixels.water.bar).toBeInstanceOf(Float32Array);
+            // Its rivers are the fine map's water: no record, so none drawn on top.
+            expect(ground.rivers).toBeNull();
+            expect(pixels.water.bar).toBeUndefined();
             const plan = buildGroundPlan(ground);
             const lookOf = (word) => plan.looks[plan.palette.indexOf(word)];
             const own = { mountain: ['meadow', 'mountain'], coast: ['meadow', 'coast'], meadow: ['meadow', 'stone'], forest: ['forest', 'stone'], bog: ['bog', 'stone'] }[biome];

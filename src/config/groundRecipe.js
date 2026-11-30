@@ -87,6 +87,23 @@ export const EDGE_STYLE = Object.freeze({
     land: shore([280, 170], [[200, 100, true], [100, 76, true], [64, 64, false]])
 });
 
+/**
+ * A river on the new ground is ordinary water (`RiverWater.js`, the owner's pick from the rivers research):
+ * - `spacing`: its course as dense points this far apart.
+ * - `width`: its width's wander along it, a noise of this cell taking or adding up to half the second number of its
+ *   half-width.
+ * - `octaves`: each bank's own wander, edge style B's finest octaves (cell, strength as a share of the half-width).
+ * - `least`: never narrower than this either side of its middle.
+ * - `into`: how far past the shore, beyond its own half-width, a river runs on into a lake or the sea.
+ */
+export const RIVER_WATER = Object.freeze({
+    spacing: 8,
+    width: Object.freeze([150, 0.7]),
+    octaves: Object.freeze([Object.freeze([64, 0.55]), Object.freeze([32, 0.22])]),
+    least: 16,
+    into: 40
+});
+
 /** The water forms a biome may name (the concept doc's "Water is"). */
 export const WATER_FORM = Object.freeze({
     RIVER_LAKE: 'river_lake', PONDS: 'ponds', RIVER_TARN: 'river_tarn', MERE: 'mere', SEA: 'sea', STREAMS: 'streams',
