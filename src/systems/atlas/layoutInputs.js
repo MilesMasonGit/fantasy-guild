@@ -2,7 +2,7 @@
 
 import { MAT_STEP_U, MAT_STEPS, MAT_ASPECT, artRadiusOf } from '../../config/matGeometry.js';
 import { matTuningDefault } from '../../config/matTuning.js';
-import { getTokenType, standsOnOf } from '../../config/registries/tokenRegistry.js';
+import { getTokenType, standsOnOf, campGroundOf } from '../../config/registries/tokenRegistry.js';
 import { KEYWORD, statementsWith } from '../effects/statements.js';
 import { isWithin, reachRadius } from '../board/nearby.js';
 import * as Restrictions from '../board/Restrictions.js';
@@ -122,6 +122,15 @@ export function nodeTerrainRule() {
     };
 }
 
+/** A layout `campGround` seam: each camp's fitting ground (`campGroundOf`), read once per type per layout. */
+export function campGroundRule() {
+    const lists = new Map();
+    return (typeId) => {
+        if (!lists.has(typeId)) lists.set(typeId, campGroundOf(typeId));
+        return lists.get(typeId);
+    };
+}
+
 /** Everything `Layout.layout` needs besides the budget, as the game supplies it. */
 export function layoutOptions(summary, seed) {
     const entries = Array.isArray(summary) ? summary : (summary?.entries || []);
@@ -133,6 +142,7 @@ export function layoutOptions(summary, seed) {
         terrainAllows: terrainRule(),
         allows: cannotCheck(entries.map(e => e.typeId)),
         affinity: affinityRule(),
-        nodeTerrain: nodeTerrainRule()
+        nodeTerrain: nodeTerrainRule(),
+        campGround: campGroundRule()
     };
 }

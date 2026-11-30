@@ -123,7 +123,7 @@ export function fixtureId(regionId, index) {
  * A settled layout as its Region's board, built off the mat: each node a `placed` instance with
  * the map's mark (`fixture`) and its starting charges, in layout order, a map tree tied to its wild
  * Forest (`node.owner`, `wildForests.js`). The Hall is not on it: it travels with the guild and
- * lands in the clearing at the mat's centre. A retired fixed water an older world's cell still
+ * lands where the Region's ground keeps it (`terrain.hall`), else at the mat's centre. A retired fixed water an older world's cell still
  * names (`fishingSpots.RETIRED_WATER_TOKENS`) is left off.
  */
 export function regionBoard(result, regionId) {

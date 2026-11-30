@@ -119,6 +119,8 @@ export function recalculateWorkspace(workspace, dials = {}, { previousChurn = nu
         delete next.statements;
         // An empty "Stands on" means anywhere dry, which is what no list says too.
         if (Array.isArray(next.standsOn) && next.standsOn.length === 0) delete next.standsOn;
+        // So does an empty fitting ground for a camp.
+        if (Array.isArray(next.campGround) && next.campGround.length === 0) delete next.campGround;
         // A "Stands near" row left blank names nothing; none left means no such rule.
         if (Array.isArray(next.standsNear)) {
             const near = next.standsNear.filter((id) => typeof id === 'string' && id);

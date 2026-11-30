@@ -17,7 +17,7 @@ import { recipesOfCell } from '../systems/world/cellRegion.js';
 import { cellMat, busyHeroes } from '../systems/world/cellMat.js';
 import { EXTREME } from '../systems/world/generate.js';
 import { budget } from '../systems/atlas/Budget.js';
-import { layout, hallSpot, campBand, HALL_CLEARING, RARE_KEEP } from '../systems/atlas/Layout.js';
+import { layout, hallSpot, campBand, HALL_CLEARING, RARE_KEEP, CAMP_BAND } from '../systems/atlas/Layout.js';
 import { layoutOptions } from '../systems/atlas/layoutInputs.js';
 import { makeGround, rangesOf } from '../systems/atlas/GroundMaker.js';
 import { decodeTerrain, TERRAIN } from '../systems/atlas/TerrainMap.js';
@@ -25,7 +25,7 @@ import { mulberry32 } from '../systems/atlas/seededRandom.js';
 import { BIOME_RECIPES, RECIPE, REGION_TOKENS, TOKEN_GAP, WORK_TERRAIN } from '../config/groundRecipe.js';
 import { BIOME_TERRAIN_DEFAULTS } from '../config/biomeTerrain.js';
 import { worldTables } from '../config/registries/worldTablesRegistry.js';
-import { getTokenType } from '../config/registries/tokenRegistry.js';
+import { getTokenType, registerTokenTypes, campGroundOf } from '../config/registries/tokenRegistry.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import { hallClearOf } from '../ui/components/board/terrain/TerrainSurface.js';
 
@@ -402,6 +402,107 @@ describe('⭐ each natural node on its own terrain, any dry ground when it is sq
         const summary = summaryOf(odd);
         const opts = layoutOptions(summary, odd.seed >>> 0);
         expect(JSON.stringify(layout(summary, opts))).toBe(JSON.stringify(layout(summary, { ...opts, nodeTerrain: null })));
+    });
+});
+
+// ---------------------------------------------------------------------------
+// Camps in their fitting ground
+// ---------------------------------------------------------------------------
+
+/** Whether the cell under `p` is dry and touches water, a diagonal counting (the "Shore" a camp may name). */
+const shoreAt = (laid) => {
+    const map = decodeTerrain(laid.terrain);
+    const wet = (c, r) => c >= 0 && r >= 0 && c < COLS && r < ROWS && map.legend[map.cells[r * COLS + c]] === TERRAIN.WATER;
+    return (p) => {
+        const c = Math.floor(p.x / 32);
+        const r = Math.floor(p.y / 32);
+        if (wet(c, r)) return false;
+        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if ((dr || dc) && wet(c + dc, r + dr)) return true;
+        return false;
+    };
+};
+
+describe('⭐ camps stand in their fitting ground, with no outer band; any dry ground when there is no room', () => {
+    it('a camp that fits Stone, Grass or the Shore stands there on every place of the sample', () => {
+        newGame();
+        const cells = strictCells().slice(0, 14);
+        for (const ground of [TERRAIN.STONE, TERRAIN.GRASS, 'shore']) {
+            let camps = 0;
+            let on = 0;
+            for (const cell of cells) {
+                const summary = summaryOf(cell);
+                const laid = layout(summary, { ...layoutOptions(summary, cell.seed >>> 0), campGround: () => [ground] });
+                expect(laid.unplaced, cell.id).toEqual([]);
+                const under = wordUnder(laid);
+                const shore = shoreAt(laid);
+                for (const c of laid.nodes.filter(n => n.role === 'camp')) {
+                    camps++;
+                    if (ground === 'shore' ? shore(c) : under(c) === ground) on++;
+                }
+            }
+            expect(camps, ground).toBeGreaterThan(10);
+            expect(on / camps, ground).toBeGreaterThan(0.9);
+        }
+        // Neutered: a camp that names no ground stands on Stone only about as often as the mat is Stone.
+        let camps = 0;
+        let onStone = 0;
+        for (const cell of cells) {
+            const summary = summaryOf(cell);
+            const laid = layout(summary, { ...layoutOptions(summary, cell.seed >>> 0), campGround: () => [] });
+            const under = wordUnder(laid);
+            for (const c of laid.nodes.filter(n => n.role === 'camp')) { camps++; if (under(c) === TERRAIN.STONE) onStone++; }
+        }
+        expect(onStone / camps).toBeLessThan(0.75);
+    });
+
+    it('no outer band: with any dry ground, camps stand where the band would have kept them out, but never in the Hall\'s ring', () => {
+        newGame();
+        let inside = 0;
+        let camps = 0;
+        for (const cell of strictCells().slice(0, 20)) {
+            const summary = summaryOf(cell);
+            const laid = layout(summary, layoutOptions(summary, cell.seed >>> 0));
+            const hall = laid.terrain.hall;
+            for (const c of laid.nodes.filter(n => n.role === 'camp')) {
+                camps++;
+                if (campBand(c, 64, MAT, hall) < CAMP_BAND && campBand(c, 64, MAT) < CAMP_BAND) inside++;
+                const d = Math.sqrt((c.x - hall.x) * (c.x - hall.x) + (c.y - hall.y) * (c.y - hall.y));
+                expect(d).toBeGreaterThanOrEqual(HALL_CLEARING);
+            }
+        }
+        expect(camps).toBeGreaterThan(10);
+        expect(inside).toBeGreaterThan(0);
+        // A wild odd layout keeps today's band.
+        const odd = world().cells.find(c => c.extreme?.kind === EXTREME.LAYOUT);
+        const summary = summaryOf(odd);
+        const laid = layout(summary, layoutOptions(summary, odd.seed >>> 0));
+        for (const c of laid.nodes.filter(n => n.role === 'camp')) expect(campBand(c, 64, MAT)).toBeGreaterThanOrEqual(CAMP_BAND - 0.15);
+    });
+
+    it('squeezed out: more Stone camps than a meadow\'s Stone holds stand on its Grass, none dropped', () => {
+        newGame();
+        const cell = strictCells().find(c => summaryOf(c).ground.recipe?.biome === 'meadow');
+        const base = summaryOf(cell);
+        const summary = { ...base, entries: [...base.entries.filter(e => e.role === 'node'), { typeId: 'token_goblin_camp', role: 'camp', count: 12, biome: null }] };
+        const laid = layout(summary, { ...layoutOptions(summary, 3), campGround: () => [TERRAIN.STONE] });
+        expect(laid.unplaced).toEqual([]);
+        const under = wordUnder(laid);
+        const camps = laid.nodes.filter(n => n.role === 'camp');
+        expect(camps).toHaveLength(12);
+        const onStone = camps.filter(c => under(c) === TERRAIN.STONE).length;
+        expect(onStone).toBeGreaterThan(2);
+        for (const c of camps) expect(under(c)).not.toBe(TERRAIN.WATER);
+    });
+
+    it('the game reads each camp\'s own fitting ground from its Token: dry words only, in the chips\' order', () => {
+        registerTokenTypes({
+            t3_camp: { ...getTokenType('token_goblin_camp'), id: 't3_camp', campGround: ['stone', 'water', 'lava', 'shore'] },
+            t3_plain: { ...getTokenType('token_goblin_camp'), id: 't3_plain' }
+        });
+        expect(campGroundOf('t3_camp')).toEqual(['shore', 'stone']);
+        expect(campGroundOf('t3_plain')).toEqual([]);
+        expect(campGroundOf('token_nothing_here')).toEqual([]);
+        expect(layoutOptions([], 1).campGround('t3_camp')).toEqual(['shore', 'stone']);
     });
 });
 

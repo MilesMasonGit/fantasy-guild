@@ -5,7 +5,7 @@ import {
   FOUNDATION_KINDS, RESPAWN_MODES, RESPAWN_DEFAULTS, RESPAWN_MIN_MS, skillsByLayer,
   expandBearer, stationSkillOf, stationKindOf, stationKindOffers, stationKindLabel, cropTermsOf,
   fieldOf, STANDARD_REACH_U, SKILLS, isWarCampBlock, shopCoinsOf, bandsOfShop, shopBandFindings, FIRST_LATER_BAND_FROM,
-  shrineOf, offeringTermsOf, SHRINE_MIN_MS, statementsOf, KEYWORD,
+  shrineOf, offeringTermsOf, SHRINE_MIN_MS, statementsOf, KEYWORD, CAMP_GROUND_CHOICES, campGroundWords, isEnemyDef,
 } from '../../utils/constants';
 import { Section, Field } from '../shared/EditorLayout';
 import { ItemPicker, ItemList } from './Statements';
@@ -86,6 +86,9 @@ export default function LifecycleBlocks({ token, onChange }) {
                   {key === 'spawner' && (
                     <SpawnerBlock block={token.spawner} tokenOptions={tokenOptions} items={items} onChange={(v) => set('spawner', v)} />
                   )}
+                  {key === 'spawner' && (token.spawner.spawns || []).some((s) => isEnemyDef(tokens[s?.typeId])) && (
+                    <CampGroundField value={token.campGround} onChange={(v) => set('campGround', v)} />
+                  )}
                   {key === 'grows' && (
                     <GrowsBlock block={token.grows} selfId={token.id} tokenOptions={tokenOptions} items={items} onChange={(v) => set('grows', v)} />
                   )}
@@ -147,6 +150,48 @@ function SpawnerBlock({ block, tokenOptions, items, onChange }) {
       />
       <p className="text-[10px] text-gray-600">
         Lands its Tokens within its reach, and its allowance counts its family standing there, map Tokens included. An enemy camp lands anywhere and counts only what it spawned.
+      </p>
+    </div>
+  );
+}
+
+/**
+ * An enemy camp's fitting ground (`campGround`): where a new place lays it, on one of the ticked grounds while there is
+ * room, else on any dry ground. None ticked drops the key: any dry ground. Kept in the chips' order.
+ */
+function CampGroundField({ value, onChange }) {
+  const current = campGroundWords(value);
+  const toggle = (word) => {
+    const next = current.includes(word) ? current.filter((w) => w !== word) : [...current, word];
+    const ordered = CAMP_GROUND_CHOICES.map((c) => c.id).filter((id) => next.includes(id));
+    onChange(ordered.length ? ordered : undefined);
+  };
+  return (
+    <div data-field="camp-ground" className="mt-3" title="Where a new place lays this camp. Shore is dry land touching water. None ticked: any dry ground.">
+      <span className="text-[10px] font-bold uppercase tracking-wider block text-gray-500">Fitting ground (where a new place lays it)</span>
+      <div className="flex flex-wrap gap-1 mt-1">
+        {CAMP_GROUND_CHOICES.map((choice) => {
+          const on = current.includes(choice.id);
+          return (
+            <button
+              key={choice.id}
+              type="button"
+              data-camp-ground={choice.id}
+              aria-pressed={on}
+              onClick={() => toggle(choice.id)}
+              className={`px-2 py-0.5 rounded-md text-[11px] border transition-colors ${on
+                ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-200'
+                : 'bg-white/5 border-white/10 text-gray-400 hover:text-gray-200'}`}
+            >
+              {choice.label}
+            </button>
+          );
+        })}
+      </div>
+      <p className="text-[10px] leading-relaxed text-gray-500 mt-1">
+        {current.length
+          ? 'A new place lays it on the ticked ground while there is room, else on any dry ground. The player may still move it anywhere its Stands on allows.'
+          : 'None ticked: any dry ground.'}
       </p>
     </div>
   );

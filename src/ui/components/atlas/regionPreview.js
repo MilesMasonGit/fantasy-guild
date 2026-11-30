@@ -21,8 +21,8 @@ function ownTokens(board) {
 
 /**
  * Where the Hall stands on Region `region`: where it stands now in the Region the guild is in,
- * where it stood when the guild left, else null (the middle of the mat, where it lands on a first
- * visit).
+ * where it stood when the guild left, else null (then the picture puts it where it lands on a first
+ * visit: the spot its ground keeps, else the middle).
  */
 export function hallSpotOf(region) {
     const live = Object.values(GameState.state?.board?.tokens || {}).find(t => isGuildHall(t));

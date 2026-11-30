@@ -28,7 +28,7 @@ import { summonLook } from './summonLook.js';
 import { EFFECTS } from './effectRegistry.js';
 import { expandBearer } from '../../systems/effects/effectLibrary.js';
 import { migrateAppliesTargets } from '../../systems/effects/effectMigration.js';
-import { standsOnWords } from '../../systems/atlas/TerrainMap.js';
+import { standsOnWords, campGroundWords } from '../../systems/atlas/TerrainMap.js';
 import { neverWearsOut, ENEMY_USES } from '../../systems/core/wearRule.js';
 import { RETIRED_WATER_TOKENS } from './fishingSpots.js';
 import { endTermsOf, CHANCE_LIFE } from './tokenConstants.js';
@@ -150,6 +150,17 @@ export function standsOnOf(typeId) {
     const list = getTokenType(typeId)?.standsOn;
     if (!Array.isArray(list) || list.length === 0) return ANYWHERE_DRY;
     return standsOnWords(list);
+}
+
+/**
+ * The ground an enemy camp fits, where a new place lays it (`campGround`, the CMS's Spawner block):
+ * Shore, Grass or Stone, each once, in the chips' order (`TerrainMap.campGroundWords`). Empty: any
+ * dry ground. A preference for the layout, never a rule of where the camp may stand.
+ */
+export function campGroundOf(typeId) {
+    const list = getTokenType(typeId)?.campGround;
+    if (!Array.isArray(list) || list.length === 0) return ANYWHERE_DRY;
+    return campGroundWords(list);
 }
 
 const NOTHING_NEAR = Object.freeze([]);
