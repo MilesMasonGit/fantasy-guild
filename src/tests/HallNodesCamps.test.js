@@ -14,6 +14,7 @@ import * as Atlas from '../systems/atlas/Atlas.js';
 import * as World from '../systems/world/World.js';
 import * as Arrival from '../systems/world/Arrival.js';
 import { recipesOfCell } from '../systems/world/cellRegion.js';
+import { cellMat, busyHeroes } from '../systems/world/cellMat.js';
 import { EXTREME } from '../systems/world/generate.js';
 import { budget } from '../systems/atlas/Budget.js';
 import { layout, hallSpot, campBand, HALL_CLEARING, RARE_KEEP } from '../systems/atlas/Layout.js';
@@ -401,6 +402,111 @@ describe('⭐ each natural node on its own terrain, any dry ground when it is sq
         const summary = summaryOf(odd);
         const opts = layoutOptions(summary, odd.seed >>> 0);
         expect(JSON.stringify(layout(summary, opts))).toBe(JSON.stringify(layout(summary, { ...opts, nodeTerrain: null })));
+    });
+});
+
+// ---------------------------------------------------------------------------
+// Node counts lean with the shares, the heroes kept busy held
+// ---------------------------------------------------------------------------
+
+/** Worlds the lean's sample reads: a few in the suite, 20 with FG_LEAN_WORLDS=20. */
+const LEAN_WORLDS = Number(process.env.FG_LEAN_WORLDS) || 5;
+
+/** Every place of every world in the sample, its mat leaned and as the kit gives it, with its rolled shares. */
+function leanSample() {
+    const out = [];
+    for (let w = 0; w < LEAN_WORLDS; w++) {
+        resetMatTuning();
+        GameState.initNew();
+        InventoryManager.init();
+        SpriteLayer.init();
+        EngineBootstrap.createDefaultGameData();
+        World.createWorld({ seed: 1000 + 13 * w });
+        const tables = worldTables();
+        const lookups = { skillOf, hallOrigins: hallOrigins() };
+        for (const cell of world().cells.filter(c => c.ring >= 1)) {
+            const leaned = cellMat(cell, tables, lookups);
+            const kit = cellMat(cell, tables, { ...lookups, lean: false });
+            const shares = leaned.shares ? World.placeGround(cell.id) : null;
+            out.push({ cell, leaned, kit, shares, tables });
+        }
+    }
+    return out;
+}
+
+const tokensOf = (mat, skills) => mat.nodes.filter(n => skills.includes(n.skill)).reduce((s, n) => s + n.count, 0);
+
+describe('⭐ node counts lean with the place\'s rolled shares; the heroes kept busy are held', () => {
+    let sample = null;
+    const places = () => (sample ??= leanSample());
+
+    it('the heroes a place keeps busy stay within a third of a hero of the kit\'s, a strict ring\'s within 0.3, about none on average', () => {
+        let strictMax = 0;
+        let allMax = 0;
+        let sum = 0;
+        let n = 0;
+        let changed = 0;
+        for (const p of places()) {
+            if (!p.shares) continue;
+            const off = busyHeroes(p.leaned, p.tables) - busyHeroes(p.kit, p.tables);
+            allMax = Math.max(allMax, Math.abs(off));
+            if (!p.cell.wild) strictMax = Math.max(strictMax, Math.abs(off));
+            sum += off;
+            n++;
+            if (JSON.stringify(p.leaned.nodes) !== JSON.stringify(p.kit.nodes)) changed++;
+        }
+        expect(n).toBeGreaterThan(200);
+        expect(strictMax).toBeLessThanOrEqual(0.3);
+        expect(allMax).toBeLessThanOrEqual(1 / 3 + 1e-9);
+        expect(Math.abs(sum / n)).toBeLessThan(0.1);
+        // And the lean is real: a fair share of places get a different mix of nodes.
+        expect(changed / n).toBeGreaterThan(0.2);
+    });
+
+    it('⭐ a stonier place has more veins and fewer trees, crops and herbs; the kit\'s own counts do not move with the ground', () => {
+        const byKit = {};
+        for (const p of places()) {
+            if (!p.shares || p.cell.wild) continue;
+            (byKit[p.cell.kit] ||= []).push(p);
+        }
+        const meanOf = (list, f) => list.reduce((s, p) => s + f(p), 0) / list.length;
+        let kits = 0;
+        for (const [kit, list] of Object.entries(byKit)) {
+            // Kits that give mining work beside the growing skills (the Wetland's comes only with a mining specialty).
+            if (!(list[0].tables.kits.find(k => k.id === kit)?.work?.mining > 0)) continue;
+            const sorted = list.slice().sort((a, b) => a.shares.stone - b.shares.stone);
+            const third = Math.floor(sorted.length / 3);
+            const low = sorted.slice(0, third);
+            const high = sorted.slice(-third);
+            // Against the same place's mat as its kit gives it: more veins where it rolled more Stone, fewer where less.
+            const veins = (p) => tokensOf(p.leaned, ['mining']) - tokensOf(p.kit, ['mining']);
+            const green = (p) => tokensOf(p.leaned, ['forestry', 'farming', 'alchemy']) - tokensOf(p.kit, ['forestry', 'farming', 'alchemy']);
+            expect(meanOf(high, veins), kit).toBeGreaterThan(meanOf(low, veins));
+            expect(meanOf(high, green), kit).toBeLessThanOrEqual(meanOf(low, green));
+            // Neutered: the kit's mats alone show no such lean (stony and green places alike).
+            const raw = (key) => (p) => tokensOf(p[key], ['mining']);
+            const leanGap = meanOf(high, raw('leaned')) - meanOf(low, raw('leaned'));
+            const kitGap = meanOf(high, raw('kit')) - meanOf(low, raw('kit'));
+            expect(leanGap, kit).toBeGreaterThan(kitGap);
+            kits++;
+        }
+        expect(kits).toBeGreaterThanOrEqual(3);
+    });
+
+    it('the lean reads the shares the world map\'s dials show; a wild odd layout and a place of no shares do not lean', () => {
+        for (const p of places()) {
+            if (p.shares) {
+                expect(p.leaned.shares).not.toBeNull();
+                continue;
+            }
+            expect(p.leaned).toEqual(p.kit);
+        }
+        expect(places().some(p => !p.shares)).toBe(true);
+        // The leaned work adds up to the kit's: only its split moves.
+        for (const p of places().slice(0, 60)) {
+            const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
+            expect(sum(p.leaned.work)).toBeCloseTo(sum(p.kit.heroes), 9);
+        }
     });
 });
 
