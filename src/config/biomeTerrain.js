@@ -54,8 +54,9 @@ export const GROUND_LOOK_TERRAINS = Object.freeze(['grass', 'stone', 'water']);
 
 /**
  * The playmat looks a biome may name for each terrain, by id, with their names (`terrainRegistry.js`
- * `LOOKS`, whose `terrain` says which list each is in; a test keeps the two the same). A Water look
- * draws the water of its own style: the sea, lakes and rivers, or springs.
+ * `LOOKS`, whose `terrain` says which list each is in; a test keeps the two the same). A biome's Water
+ * look draws the water it brings: the kind its built-in look was made for (the coast's sea,
+ * Yellowstone's springs, every other biome's lakes and rivers), never a wild place's extra sea.
  */
 export const GROUND_LOOKS = Object.freeze({
     grass: Object.freeze({ meadow: 'Meadow', forest: 'Forest', flower_meadow: 'Flower meadow', cherry_grove: 'Cherry grove', yellowstone: 'Yellowstone', bog: 'Bog' }),

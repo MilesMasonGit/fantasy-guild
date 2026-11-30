@@ -108,8 +108,8 @@ each other part that changed; the Ledger's World page draws the world they make.
 One entry per event, `"kind": "event"`, its `id` the event's id (`event_copper_comet`), `create`,
 `edit` or `delete`. Its `value` is the row in the shape of `src/config/eventTable.js`:
 `{ id, name, typeId, kind: "node" | "buff", weight, ground: [], biomes: [], durationMinutes }`,
-`durationMinutes` for a buff only. `ground` holds Stands-on words (`water`, `shore`, `grass`, `rock`,
-`sand`, `stone`) and `biomes` Region biomes (`EVENT_BIOMES` there); empty means anywhere. The
+`durationMinutes` for a buff only. `ground` holds Stands-on words (`water`, `shore`, `grass`, `stone`;
+an old `rock` or `sand` is read as `stone`) and `biomes` Region biomes (`EVENT_BIOMES` there); empty means anywhere. The
 event's Token is an ordinary Token entry (`kind: "token"`, in the same pack if it is new): a rich
 node has a big `uses`, no `respawn` and `staysPut: true`; a buff is movable, with one `Provides`
 rule in the standard reach and no charges. The CMS refuses a row with no kind, no Token, a weight

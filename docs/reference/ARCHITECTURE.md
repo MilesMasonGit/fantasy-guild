@@ -441,6 +441,16 @@ picture-making with no game state. Its entry, `TerrainSurface.js`, is imported b
 more; it reads `config/registries/terrainRegistry.js` and three Region-shape helpers in
 `systems/atlas`.
 
+**Ground words and terrains.** A Region's stored cell map (`TerrainMap.encodeTerrain`) holds one
+*ground word* per cell: what is drawn there (grass, rock, sand, stone, water). Every rule reads the
+cell's *terrain*, one of three (`TerrainMap.terrainOfGround`: rock and sand are Stone): placement
+(`GroundRules`, which decodes to terrains), events, Foundations, the layout's terrain seam. The
+drawing gives each word a look from its Region's biomes (`regionGround.looksForGround`): each
+biome's row in the world tables names its Grass, Stone and Water looks (`biomeTerrain.js`
+`groundLooksOf`, authored on the CMS's Biome playmat look card, built-in ones in
+`BIOME_GROUND_LOOKS`); a biome's own ground word takes its look for that terrain, and Stone
+patches on a biome whose own ground is rock or sand keep the plain Stone look.
+
 ### 5.4 drawingPause: what stops when minimised
 
 `installDrawingPause` (`src/ui/drawingPause.js:16-30`) pauses on `document.hidden` or the

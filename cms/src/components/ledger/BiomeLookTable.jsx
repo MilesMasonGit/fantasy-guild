@@ -162,8 +162,8 @@ export function BiomeGroundLooks() {
       <h3 className={sectionHead}>Biome playmat look</h3>
       <p className="text-[10px] text-gray-500">
         The look each biome&apos;s three terrains are drawn in on a place&apos;s playmat: its Grass, its Stone (the
-        mountain&apos;s rocky ground, the coast&apos;s sand) and its Water (a Water look draws the water of its own kind: the
-        sea, lakes and rivers, or springs). A look you have not set is the built-in one. Drawing only: no place is made
+        mountain&apos;s rocky ground, the coast&apos;s sand) and its Water (the water it brings: the coast&apos;s sea, Yellowstone&apos;s
+        springs, every other biome&apos;s lakes and rivers). A look you have not set is the built-in one. Drawing only: no place is made
         differently, and every place of that biome redraws in the new look.
       </p>
       {!editable && (
