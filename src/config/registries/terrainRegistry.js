@@ -36,6 +36,13 @@ export const LAWN_TERRAIN = 'grass:lawn';
 export const MUD_TERRAIN = 'margin:mud';
 export const SCREE_TERRAIN = 'margin:scree';
 
+/**
+ * The bars a river leaves on the inside of its bends (`TerrainMargins`, where its ground stores them): sand on
+ * grass and on sand, gravel on rock. Drawing ids only, like the margins.
+ */
+export const BAR_SAND_TERRAIN = 'margin:sand';
+export const BAR_GRAVEL_TERRAIN = 'margin:gravel';
+
 /** A ground sheet's side in pixels: each is one seamless fill. */
 export const SHEET_PX = 64;
 
@@ -467,15 +474,30 @@ function turnedLook(base, { id, name, terrain, rgb, amount }) {
 }
 
 /**
- * The transition grounds' looks ({@link MUD_TERRAIN}, {@link SCREE_TERRAIN}): drawing only, never a
+ * The transition grounds' looks ({@link MUD_TERRAIN}, {@link SCREE_TERRAIN}, and the rivers' bars): drawing only, never a
  * biome's choice (so not in {@link LOOKS}, whose looks the CMS offers). ⚠️ Code-made stand-ins until
  * the owner's art, as the prototype made them (`round3_dials.mjs` `TRANSITION_TINTS`): mud and reeds
  * the Bog's look turned to mud, scree the Mountain's turned pale.
  */
 export const MARGIN_LOOKS = deepFreeze({
     mud: turnedLook(LOOKS.bog, { id: 'mud', name: 'Mud and reeds', terrain: TERRAIN.GRASS, rgb: [112, 92, 60], amount: 0.5 }),
-    scree: turnedLook(LOOKS.mountain, { id: 'scree', name: 'Scree', terrain: TERRAIN.STONE, rgb: [176, 170, 154], amount: 0.45 })
+    scree: turnedLook(LOOKS.mountain, { id: 'scree', name: 'Scree', terrain: TERRAIN.STONE, rgb: [176, 170, 154], amount: 0.45 }),
+    // The rivers' bars ({@link BAR_SAND_TERRAIN}, {@link BAR_GRAVEL_TERRAIN}), as the rivers research drew them: the
+    // Coast's sand a little paler, and the pale Stone look paler again for gravel.
+    bar_sand: turnedLook(LOOKS.coast, { id: 'bar_sand', name: 'Sand bar', terrain: TERRAIN.STONE, rgb: [222, 200, 150], amount: 0.2 }),
+    gravel: turnedLook(LOOKS.stone, { id: 'gravel', name: 'Gravel bar', terrain: TERRAIN.STONE, rgb: [184, 178, 164], amount: 0.35 })
 });
+
+/**
+ * The bar a river leaves on ground of look `lookId`: sand on grass and on sand, gravel on rock; null on a look
+ * that is not land.
+ */
+export function barOn(lookId) {
+    const look = getLook(lookId);
+    if (look?.terrain === TERRAIN.GRASS) return BAR_SAND_TERRAIN;
+    if (look?.terrain === TERRAIN.STONE) return look.sheets?.includes('sand') ? BAR_SAND_TERRAIN : BAR_GRAVEL_TERRAIN;
+    return null;
+}
 
 /**
  * The look a ground word takes when no biome of the Region gives it one; the plain Stone look is
@@ -491,7 +513,9 @@ export const DEFAULT_LOOK = Object.freeze({
     [STYLE_TERRAIN[STYLE.SULPHUR]]: 'sulphur',
     [LAWN_TERRAIN]: 'lawn',
     [MUD_TERRAIN]: 'mud',
-    [SCREE_TERRAIN]: 'scree'
+    [SCREE_TERRAIN]: 'scree',
+    [BAR_SAND_TERRAIN]: 'bar_sand',
+    [BAR_GRAVEL_TERRAIN]: 'gravel'
 });
 
 /** A look by id (a biome's or a transition ground's), or null. */

@@ -16,9 +16,10 @@ import * as World from '../systems/world/World.js';
 import { cellMat } from '../systems/world/cellMat.js';
 import { budget } from '../systems/atlas/Budget.js';
 import { layout, SHARE_GROUND_VERSION } from '../systems/atlas/Layout.js';
-import { makeGround, rangesOf, CODE } from '../systems/atlas/GroundMaker.js';
-import { coursesOf, stretchesOf, layRivers } from '../systems/atlas/RiverWater.js';
-import { decodeFine, fineWaterField, FINE, JOINED_VERSION } from '../systems/atlas/FineGround.js';
+import { makeGround, rangesOf, squaredDistanceOn, CODE } from '../systems/atlas/GroundMaker.js';
+import { coursesOf, stretchesOf, layRivers, barsOf } from '../systems/atlas/RiverWater.js';
+import { decodeFine, fineWaterField, encodeMask, decodeMask, FINE, JOINED_VERSION } from '../systems/atlas/FineGround.js';
+import { decodeTerrain } from '../systems/atlas/TerrainMap.js';
 import { regionGround } from '../systems/atlas/regionGround.js';
 import { readWater } from '../systems/atlas/WaterShapes.js';
 import { mulberry32 } from '../systems/atlas/seededRandom.js';
@@ -29,7 +30,12 @@ import { getTokenType } from '../config/registries/tokenRegistry.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import { buildGroundPlan } from '../ui/components/board/terrain/TerrainSurface.js';
 import { resolveArtPixels } from '../ui/components/board/terrain/TerrainLattice.js';
-import { setTuning, resetTuning } from '../ui/components/board/terrain/playmatTuning.js';
+import { setTuning, resetTuning, tuning } from '../ui/components/board/terrain/playmatTuning.js';
+import { layMargins } from '../ui/components/board/terrain/TerrainMargins.js';
+import {
+    LOOKS, MARGIN_LOOKS, MUD_TERRAIN, BAR_SAND_TERRAIN, BAR_GRAVEL_TERRAIN, barOn, getLook
+} from '../config/registries/terrainRegistry.js';
+import { fineGroundWith } from './fixtures/ground.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
     notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
@@ -79,6 +85,16 @@ function feed(h, v) {
     h.update(`${typeof v}${String(v)};`);
 }
 const hashOf = (v) => { const h = createHash('sha256'); feed(h, v); return h.digest('hex').slice(0, 16); };
+
+/** The bars and margins laid on a ground's own cells: each cell's word, theirs included. */
+function laidWords(ground) {
+    const palette = [...ground.terrains];
+    const cells = layMargins(ground, ground.cells.slice(), (id) => {
+        if (!palette.includes(id)) palette.push(id);
+        return palette.indexOf(id);
+    });
+    return Array.from(cells, (v) => palette[v]);
+}
 
 /** A place of `biome` made as a world place is: by its row's shares, through the real budget and layout. */
 function sharePlace(biome, seed) {
@@ -485,10 +501,137 @@ describe('⭐ a place settled before (ground version 1) keeps its rivers\' recor
         }
     }, 60000);
 
-    it('and with the transition ground on', () => {
+    it('with the transition ground on, its margins read only the fine map\'s water: its record\'s rivers get no mud of their own now', () => {
         for (const [key, { region, plan }] of Object.entries(V1)) {
-            const got = hashOf(buildGroundPlan(regionGround(JSON.parse(JSON.stringify(region)), MAT, { biomes: builtIn })));
-            expect(got, key).toBe(plan.on);
+            const ground = regionGround(JSON.parse(JSON.stringify(region)), MAT, { biomes: builtIn });
+            expect(hashOf(buildGroundPlan(ground)), key).not.toBe(plan.on);
+            const words = laidWords(ground);
+            const wet = (w) => w.startsWith('water');
+            const toFineWater = squaredDistanceOn(ground.cols, ground.rows, (p) => wet(ground.terrains[ground.cells[p]])).map(Math.sqrt);
+            const reach = tuning('marginWidth') / ground.cell;
+            let mud = 0;
+            for (let p = 0; p < words.length; p++) {
+                if (words[p] !== MUD_TERRAIN) continue;
+                mud++;
+                expect(toFineWater[p], `${key} mud at ${p}`).toBeLessThanOrEqual(reach);
+            }
+            // The record still draws its river with its stamped bars, and no bars are laid as ground.
+            expect(words).not.toContain(BAR_SAND_TERRAIN);
+            expect(ground.fine.bars).toBeNull();
+            if (key === 'mountain') expect(mud).toBeGreaterThan(0);
         }
+    }, 60000);
+});
+
+describe('⭐ bars as ground on the inside of bends: sand on grass, gravel on rock', () => {
+    // A river bending half round a point: in along y = 300 from the left, round a half circle of radius 220 about
+    // (700, 520), out to the left again along y = 740.
+    const lattice = { nx: 180, ny: 130, step: 8 };
+    function bend() {
+        const pts = [];
+        for (let x = 0; x < 700; x += 8) pts.push({ x, y: 300 });
+        for (let a = 0; a <= 180; a += 2) {
+            const t = (a - 90) * Math.PI / 180;
+            pts.push({ x: 700 + 220 * Math.cos(t), y: 520 + 220 * Math.sin(t) });
+        }
+        for (let x = 700; x >= 0; x -= 8) pts.push({ x, y: 740 });
+        let s = 0;
+        return pts.map((p, k) => {
+            if (k) s += Math.sqrt((p.x - pts[k - 1].x) ** 2 + (p.y - pts[k - 1].y) ** 2);
+            return { ...p, h: 30, s };
+        });
+    }
+
+    it('on the inside of a bend, out from the bank, broken; none on its outside or along a straight reach (neutered: no turn, no bar)', () => {
+        const laid = layRivers(lattice, MAT, [bend()], PLAIN, 11, () => 0);
+        const bars = barsOf(lattice, MAT, laid, (p) => !laid.wet[p], PLAIN);
+        let inside = 0;
+        let outside = 0;
+        let straight = 0;
+        for (let p = 0; p < bars.length; p++) {
+            if (!bars[p]) continue;
+            const x = (p % lattice.nx) * 8 + 4;
+            const y = Math.floor(p / lattice.nx) * 8 + 4;
+            expect(laid.wet[p]).toBe(0);
+            const r = Math.sqrt((x - 700) ** 2 + (y - 520) ** 2);
+            if (x < 600) straight++;
+            else if (r < 220) inside++;
+            else outside++;
+        }
+        expect(inside).toBeGreaterThan(40);
+        expect(outside).toBe(0);
+        expect(straight).toBe(0);
+        // Out from the bank by at most the widest share of the half-width, the noise's most.
+        for (let p = 0; p < bars.length; p++) if (bars[p]) expect(-laid.field.f[p]).toBeLessThan(30 * RIVER_WATER.bars.out[1] * 1.55);
+        // The guard, neutered: a straight river leaves none.
+        const line = Array.from({ length: 180 }, (_, k) => ({ x: k * 8, y: 500, h: 30, s: k * 8 }));
+        const flat = layRivers(lattice, MAT, [line], PLAIN, 11, () => 0);
+        expect(barsOf(lattice, MAT, flat, (p) => !flat.wet[p], PLAIN)).toBeNull();
+    });
+
+    it('a place stores its bars beside its fine map, only on its land, and reads them back whole', () => {
+        let withBars = 0;
+        for (const [biome, seed] of [['meadow', 18351916], ['mountain', 347044984], ['flower_meadow', 3576916120]]) {
+            const made = groundOf(biome, seed);
+            const { terrain } = sharePlace(biome, seed);
+            if (!made.bars) continue;
+            withBars++;
+            const back = decodeMask(terrain.bars);
+            expect(back.cols).toBe(made.nx);
+            expect(back.rows).toBe(made.ny);
+            expect(Array.from(back.mask)).toEqual(Array.from(made.bars));
+            for (let p = 0; p < made.bars.length; p++) if (made.bars[p]) expect(made.samples[p], `${biome} ${p}`).not.toBe(CODE.WATER);
+            // Small: a few hundred bytes.
+            expect(terrain.bars.runs.length).toBeLessThan(2000);
+        }
+        expect(withBars).toBe(3);
+        expect(decodeMask(encodeMask(Uint8Array.of(0, 1, 1, 0, 1), 5, 1, 8)).mask).toEqual(Uint8Array.of(0, 1, 1, 0, 1));
+        expect(decodeMask(encodeMask(Uint8Array.of(1, 1), 2, 1, 8)).mask).toEqual(Uint8Array.of(1, 1));
+        expect(decodeMask({ cell: 8, cols: 2, rows: 1, runs: '1.9' })).toBeNull();
+        expect(decodeMask(null)).toBeNull();
+    }, 60000);
+
+    it('drawn: sand on grass and on sand, gravel on rock, laid before the mud and reeds, which never cover a bar', () => {
+        expect(barOn('meadow')).toBe(BAR_SAND_TERRAIN);
+        expect(barOn('forest')).toBe(BAR_SAND_TERRAIN);
+        expect(barOn('coast')).toBe(BAR_SAND_TERRAIN);
+        expect(barOn('mountain')).toBe(BAR_GRAVEL_TERRAIN);
+        expect(barOn('stone')).toBe(BAR_GRAVEL_TERRAIN);
+        expect(barOn('lake')).toBeNull();
+        expect(barOn('sea')).toBeNull();
+        // Grass, a lake and rock: bars along the lake's right shore in the top rows, on grass and on rock.
+        const fill = (i, j) => (i < 20 ? 'water:lake' : i >= 26 && j < 8 ? 'stone' : 'grass');
+        const ground = fineGroundWith(16, 9, fill, { seed: 3 });
+        ground.fine.bars = new Uint8Array(ground.cols * ground.rows);
+        for (let j = 0; j < 5; j++) for (let i = 20; i < 30; i++) ground.fine.bars[j * ground.cols + i] = 1;
+        ground.fine.bars[5 * ground.cols + 10] = 1;
+        const words = laidWords(ground);
+        for (let j = 0; j < 5; j++) {
+            for (let i = 20; i < 30; i++) expect(words[j * ground.cols + i], `${i},${j}`).toBe(fill(i, j) === 'stone' ? BAR_GRAVEL_TERRAIN : BAR_SAND_TERRAIN);
+        }
+        // Never on the water, and no mud where a bar lies.
+        expect(words[5 * ground.cols + 10]).toBe('water:lake');
+        expect(words).toContain(MUD_TERRAIN);
+        const plan = buildGroundPlan(ground);
+        const lookOf = (w) => plan.looks[plan.palette.indexOf(w)];
+        expect(lookOf(BAR_SAND_TERRAIN)).toBe('bar_sand');
+        expect(lookOf(BAR_GRAVEL_TERRAIN)).toBe('gravel');
+        // Part of the transition ground: the switch off lays none.
+        setTuning('marginsOn', 0);
+        expect(resolveArtPixels(ground).palette).not.toContain(BAR_SAND_TERRAIN);
+    });
+
+    it('a place by shares draws its bars; the stored map and the rules keep their own words', () => {
+        const region = sharePlace('meadow', 18351916);
+        const stored = JSON.stringify(region.terrain);
+        const ground = regionGround(region, MAT, { biomes: builtIn });
+        expect(ground.fine.bars).toBeInstanceOf(Uint8Array);
+        const plan = buildGroundPlan(ground);
+        expect(plan.palette).toContain(BAR_SAND_TERRAIN);
+        expect(JSON.stringify(region.terrain)).toBe(stored);
+        expect(decodeTerrain(region.terrain).legend).not.toContain(BAR_SAND_TERRAIN);
+        expect(getLook('bar_sand')).toBe(MARGIN_LOOKS.bar_sand);
+        expect(Object.keys(LOOKS)).not.toContain('bar_sand');
+        expect(Object.keys(LOOKS)).not.toContain('gravel');
     }, 60000);
 });

@@ -358,5 +358,51 @@ export function layRivers(lattice, mat, courses, dial, salt, bodyAt, isSea = () 
         }
     }
     for (let p = 0; p < n; p++) if (field.f[p] > 0 && !dry[p]) wet[p] = 1;
-    return { wet, dry, courses: laid, field, holes: character ? character.holes : [], banks: character ? character.banks : [] };
+    return { wet, dry, courses: laid, field, salt, holes: character ? character.holes : [], banks: character ? character.banks : [] };
+}
+
+/**
+ * Where a laid river ({@link layRivers}'s result) leaves bars: land on the inside of a bend, out from its bank by a
+ * share of its half-width that grows as the bend tightens, broken by a noise (`dial.bars`), and its delta's banks.
+ * Only samples `isLand` says are land. The drawing lays sand or gravel there (`TerrainMargins`); no rule reads it.
+ *
+ * @returns {Uint8Array|null} 1 where a bar lies; null when there is none
+ */
+export function barsOf(lattice, mat, laid, isLand, dial) {
+    const B = dial.bars;
+    const { nx, step } = lattice;
+    const { f, seg, which, hw } = laid.field;
+    const turns = laid.courses.map(c => turnsOf(c, B.reach));
+    const barN = noiseLayer(hash32(laid.salt, 41, 0x2545f491), B.cell, { x0: -400, y0: -400, x1: mat.w + 400, y1: mat.h + 400 });
+    const out = new Uint8Array(f.length);
+    let any = false;
+    for (let p = 0; p < f.length; p++) {
+        if (!isLand(p)) continue;
+        if (laid.dry[p] === 2) {
+            out[p] = 1;
+            any = true;
+            continue;
+        }
+        if (seg[p] < 0 || laid.dry[p]) continue;
+        const c = laid.courses[which[p]];
+        const k = seg[p];
+        const a = c[k];
+        const b = c[Math.min(c.length - 1, k + 1)];
+        const i = p % nx;
+        const j = (p - i) / nx;
+        const x = step / 2 + i * step;
+        const y = step / 2 + j * step;
+        const side = (b.x - a.x) * (y - a.y) - (b.y - a.y) * (x - a.x);
+        const tt = turns[which[p]];
+        const cv = (tt[k] + tt[Math.min(tt.length - 1, k + 1)]) / 2;
+        const ac = cv < 0 ? -cv : cv;
+        const strength = ac <= B.from ? 0 : ac >= B.from + B.span ? 1 : (ac - B.from) / B.span;
+        if (!(strength > 0) || side * cv <= 0) continue;
+        const reach = hw[p] * (B.out[0] + (B.out[1] - B.out[0]) * strength) * (0.45 + 1.1 * barN(x, y));
+        if (-f[p] < reach) {
+            out[p] = 1;
+            any = true;
+        }
+    }
+    return any ? out : null;
 }

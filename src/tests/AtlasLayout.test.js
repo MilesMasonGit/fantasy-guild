@@ -414,7 +414,7 @@ describe('the game\'s side of the layout (layoutInputs)', () => {
 describe('purity guards', () => {
     const FILES = [
         'Budget.js', 'Layout.js', 'TerrainMap.js', 'WaterShapes.js', 'StoneShapes.js', 'seededRandom.js', 'layoutInputs.js',
-        'Cartography.js', 'Atlas.js', 'devMaps.js', 'GroundMaker.js', 'FineGround.js'
+        'Cartography.js', 'Atlas.js', 'devMaps.js', 'GroundMaker.js', 'FineGround.js', 'RiverWater.js'
     ];
     const code = (file) => codeOf(fs.readFileSync(`${SRC}/systems/atlas/${file}`, 'utf8'));
 
@@ -423,7 +423,7 @@ describe('purity guards', () => {
     });
 
     it('Budget and Layout use no maths whose last bit may differ between browser engines', () => {
-        for (const file of ['Budget.js', 'Layout.js', 'TerrainMap.js', 'WaterShapes.js', 'StoneShapes.js', 'seededRandom.js', 'GroundMaker.js', 'FineGround.js']) {
+        for (const file of ['Budget.js', 'Layout.js', 'TerrainMap.js', 'WaterShapes.js', 'StoneShapes.js', 'seededRandom.js', 'GroundMaker.js', 'FineGround.js', 'RiverWater.js']) {
             expect(code(file), file).not.toMatch(/\*\*|Math\s*\.\s*(hypot|pow|sin|cos|tan|atan2?|exp|log\w*|cbrt)\b/);
         }
     });
@@ -435,12 +435,13 @@ describe('purity guards', () => {
             '../../config/groundRecipe.js'
         ]);
         expect(imports('Budget.js')).toEqual(['../../config/registries/tokenRegistry.js', '../../config/groundRecipe.js', './TerrainMap.js', './WaterShapes.js']);
-        expect(imports('GroundMaker.js')).toEqual(['./WaterShapes.js', './seededRandom.js', './TerrainMap.js', '../../config/groundRecipe.js']);
+        expect(imports('GroundMaker.js')).toEqual(['./WaterShapes.js', './seededRandom.js', './TerrainMap.js', './RiverWater.js', '../../config/groundRecipe.js']);
+        expect(imports('RiverWater.js')).toEqual(['./WaterShapes.js', './seededRandom.js']);
         expect(imports('FineGround.js')).toEqual(['./WaterShapes.js', './GroundMaker.js']);
         expect(imports('TerrainMap.js')).toEqual(['./WaterShapes.js']);
         expect(imports('WaterShapes.js')).toEqual([]);
         expect(imports('StoneShapes.js')).toEqual(['./WaterShapes.js']);
-        for (const file of ['Budget.js', 'Layout.js', 'TerrainMap.js', 'WaterShapes.js', 'StoneShapes.js', 'GroundMaker.js', 'FineGround.js']) {
+        for (const file of ['Budget.js', 'Layout.js', 'TerrainMap.js', 'WaterShapes.js', 'StoneShapes.js', 'GroundMaker.js', 'FineGround.js', 'RiverWater.js']) {
             expect(code(file), file).not.toMatch(/Date\s*\.\s*now|performance\s*\.\s*now|new Date/);
         }
     });

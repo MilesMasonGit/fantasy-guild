@@ -8,7 +8,7 @@ import {
 import { directionSample, planWater, readWater, sampleWater, fieldAt, withoutInland, smallWater, emptyWater } from './WaterShapes.js';
 import { planStone, readStone, sampleStone } from './StoneShapes.js';
 import { makeGround, rangesOf, rollGround, CODE } from './GroundMaker.js';
-import { fineCodesOf, freshCode, encodeFine, fineWaterField, FINE, JOINED_VERSION } from './FineGround.js';
+import { fineCodesOf, freshCode, encodeFine, encodeMask, fineWaterField, FINE, JOINED_VERSION } from './FineGround.js';
 import { recipeOfBiome, WATER_FORM } from '../../config/groundRecipe.js';
 
 /**
@@ -1086,7 +1086,8 @@ export const SHARE_GROUND_VERSION = JOINED_VERSION;
 /**
  * A ground by shares as a Region stores it: the cells every rule reads (`encodeTerrain`), and
  * beside them `fine`, the 8-unit map the ground is drawn from (`FineGround.encodeFine`, its rivers
- * water like any lake), `hall`, where the Hall stands, and `recipe`, what made it: the biome, the
+ * water like any lake), `bars`, where sand or gravel lies in the rivers' bends (`FineGround.encodeMask`,
+ * drawing only, absent with none), `hall`, where the Hall stands, and `recipe`, what made it: the biome, the
  * seed and the biome's ranges it rolled from (percent), its rolled shares (percent, to a tenth) and
  * feature, the attempt and fix-ups it took, and whether it met every ruling: so the same ground can
  * be made again from the record alone.
@@ -1095,6 +1096,7 @@ function shareTerrain(cells, terrains, first, biome) {
     const { made, codes, seed, ranges, hall } = first;
     const map = encodeTerrain(cells, terrains, null, null);
     map.fine = encodeFine(codes, made.nx, made.ny, made.step);
+    if (made.bars) map.bars = encodeMask(made.bars, made.nx, made.ny, made.step);
     map.hall = { x: hall.x, y: hall.y };
     map.recipe = {
         v: SHARE_GROUND_VERSION, biome, seed,

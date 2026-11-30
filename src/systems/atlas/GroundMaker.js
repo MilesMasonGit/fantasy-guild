@@ -3,7 +3,7 @@
 import { noiseLayer, hash32, planWater, readWater } from './WaterShapes.js';
 import { mulberry32 } from './seededRandom.js';
 import { TERRAIN_CELL } from './TerrainMap.js';
-import { coursesOf, layRivers, middlesOf } from './RiverWater.js';
+import { coursesOf, layRivers, middlesOf, barsOf } from './RiverWater.js';
 import {
     FLOOR, WATER_CAP, TOKEN_GAP, REGION_TOKENS, RIDGE_MIN_SHARE, RECIPE, EDGE_STYLE, WATER_FORM, FEATURE, RIVER_WATER
 } from '../../config/groundRecipe.js';
@@ -1487,10 +1487,12 @@ function buildMaker(MAT) {
             last = { ...result, attempt, notes: L.notes, riverS: L.riverS, middles: L.middles, isle: L.isle, laid: L.laid, rivers: L.rivers };
             if (!result.fails.length) break;
         }
+        // The bars in the rivers' bends, on the land as it was finished.
+        const bars = last.laid ? barsOf(LATTICE, MAT, last.laid, (p) => last.map[p] !== W, RIVER_WATER) : null;
         return {
             mat: { w: MAT.w, h: MAT.h }, cols: COLS, rows: ROWS, nx: NX, ny: NY, step: STEP,
             targets, feature, ground: recipe.ground,
-            cells: last.cells, samples: last.map, riverS: last.riverS, middles: last.middles, isle: last.isle, rivers: last.rivers,
+            cells: last.cells, samples: last.map, riverS: last.riverS, middles: last.middles, isle: last.isle, bars, rivers: last.rivers,
             counts: last.counts, regions: last.regions, hall: last.hall || hallFallback(last.cells),
             attempt: last.attempt, fixups, fails: last.fails, ok: last.fails.length === 0, notes: last.notes
         };
@@ -1554,7 +1556,8 @@ const memo = [];
 
 /**
  * A place's ground (see the module comment): its cells (32 units), its samples (8 units, a river's water among
- * them), its rivers' own samples and middle cells (`riverS`, `middles`), the record their courses were planned
+ * them), its rivers' own samples and middle cells (`riverS`, `middles`), the samples their islands and banks keep
+ * land (`isle`), where bars lie in their bends (`bars`, drawing only, or null), the record their courses were planned
  * from (`rivers`, read by nothing that draws), its rolled targets and feature, where the Hall stands, and how it went (`attempt`, `fixups`,
  * `fails`, `ok`). The same `recipe`, `ranges`, `seed` and `mat` give the same mat, bit for bit. The result is
  * shared with later calls: treat it as read-only.

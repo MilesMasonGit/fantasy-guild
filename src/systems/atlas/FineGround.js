@@ -113,6 +113,48 @@ export function encodeFine(codes, cols, rows, cell) {
     return { cell, cols, rows, legend: [...FINE_LEGEND], runs };
 }
 
+/**
+ * A mask of the fine map's samples as stored (the bars in a ground's river bends): the lengths of its runs, off and
+ * on in turn from an off run, in base 36, joined by dots. A few hundred bytes for a place's bars.
+ *
+ * @returns {{cell: number, cols: number, rows: number, runs: string}}
+ */
+export function encodeMask(mask, cols, rows, cell) {
+    const runs = [];
+    let on = 0;
+    let len = 0;
+    for (let p = 0; p < cols * rows; p++) {
+        const v = mask[p] ? 1 : 0;
+        if (v === on) {
+            len++;
+            continue;
+        }
+        runs.push(len.toString(36));
+        on = v;
+        len = 1;
+    }
+    runs.push(len.toString(36));
+    return { cell, cols, rows, runs: runs.join('.') };
+}
+
+/** A stored mask read back: `{cell, cols, rows, mask}`, or null for anything that is not one. */
+export function decodeMask(stored) {
+    if (!stored || typeof stored.runs !== 'string') return null;
+    const { cols, rows, cell } = stored;
+    if (!Number.isInteger(cols) || !Number.isInteger(rows) || cols < 1 || rows < 1 || !(cell > 0)) return null;
+    const mask = new Uint8Array(cols * rows);
+    let p = 0;
+    let on = 0;
+    for (const word of stored.runs.split('.')) {
+        const len = parseInt(word, 36);
+        if (!(len >= 0) || p + len > mask.length) return null;
+        if (on) mask.fill(1, p, p + len);
+        p += len;
+        on = 1 - on;
+    }
+    return p === mask.length ? { cell, cols, rows, mask } : null;
+}
+
 /** A stored fine map read back: `{cell, cols, rows, legend, codes}`, or null for anything that is not one. */
 export function decodeFine(fine) {
     if (!fine || typeof fine.runs !== 'string' || !Array.isArray(fine.legend)) return null;
