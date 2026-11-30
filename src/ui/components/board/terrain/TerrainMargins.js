@@ -1,9 +1,9 @@
-// the transition ground: broken margins of mud and reeds round fresh water and of scree at the foot of rock
+// the transition ground: bars in the rivers' bends, broken margins of mud and reeds round fresh water and of scree at the foot of rock
 
 import { TERRAIN } from '../../../../systems/atlas/TerrainMap.js';
-import { rasterise, noiseAt, hash32, STYLE_TERRAIN } from '../../../../systems/atlas/WaterShapes.js';
+import { noiseAt, hash32 } from '../../../../systems/atlas/WaterShapes.js';
 import { squaredDistanceOn } from '../../../../systems/atlas/GroundMaker.js';
-import { marginOf, DEFAULT_LOOK, MUD_TERRAIN, SCREE_TERRAIN } from '../../../../config/registries/terrainRegistry.js';
+import { marginOf, barOn, DEFAULT_LOOK, MUD_TERRAIN, SCREE_TERRAIN } from '../../../../config/registries/terrainRegistry.js';
 import { tuning } from './playmatTuning.js';
 
 /**
@@ -12,7 +12,11 @@ import { tuning } from './playmatTuning.js';
  * place by the terrain shares (a ground with a fine map), each look with a `margin`
  * (`terrainRegistry`) lays its transition ground on the grass beside it, up to the Margin width from
  * the edge, broken by a noise into patches that thin out away from it; the sea's beach and shallows
- * are wider.
+ * are wider. A river is the fine map's water like any lake, so it gets them too.
+ *
+ * First, where the ground stores bars in its rivers' bends (`ground.fine.bars`, the owner's pick
+ * from the rivers research), sand on grass and on sand, gravel on rock (`terrainRegistry.barOn`):
+ * real ground, so the wet-sand band and the blends shape it like any other, and no mud or reeds on it.
  *
  * Laid on the fine map's 8-unit cells before they are drawn (`resolveArtPixels`), as the prototype
  * laid them, so the ragged borders and the blends shape each patch's edge as they did there.
@@ -48,9 +52,9 @@ export function shoreWidth(ground, key) {
 }
 
 /**
- * The fine map's cells with the transition ground laid on its grass.
+ * The fine map's cells with the rivers' bars laid on its land and the transition ground on its grass.
  *
- * @param {object} ground a ground by the terrain shares (`regionGround`: `fine`, `rivers`, `looks`)
+ * @param {object} ground a ground by the terrain shares (`regionGround`: `fine`, `looks`)
  * @param {Uint8Array} cells the cells about to be drawn (each water cell already given its land),
  *   indexing the palette
  * @param {(terrainId: string) => number} idFor a palette entry for a terrain id, added if new
@@ -59,28 +63,29 @@ export function shoreWidth(ground, key) {
 export function layMargins(ground, cells, idFor) {
     const { cols, rows, cell, terrains, seed } = ground;
     const n = cols * rows;
-    const grass = terrains.indexOf(TERRAIN.GRASS);
-    const reach = tuning('marginWidth') / cell;
-    if (grass < 0 || !(reach > 0)) return cells;
     const lookOf = (word) => ground.looks?.[word] || DEFAULT_LOOK[word];
+    let out = cells;
 
-    // What each cell shows before its land is filled in: its own word, or a river's water where a
-    // river's middle crosses it (the fine map holds the land under a river; the river is its shape).
-    const word = new Int16Array(n);
-    for (let p = 0; p < n; p++) word[p] = ground.cells[p];
-    const words = [...terrains];
-    if (ground.rivers?.shapes?.length) {
-        const river = rasterise(ground.rivers, { x0: cell / 2, y0: cell / 2, step: cell, nx: cols, ny: rows });
+    // The bars, on land the fine map holds (its own words: a water cell's filled-in land is under water).
+    const bars = ground.fine?.bars;
+    if (bars) {
+        const barOf = terrains.map(w => barOn(lookOf(w)));
+        const ids = new Map();
         for (let p = 0; p < n; p++) {
-            if (!(river.f[p] > 0)) continue;
-            const id = STYLE_TERRAIN[river.style[p]];
-            if (!id) continue;
-            if (!words.includes(id)) words.push(id);
-            word[p] = words.indexOf(id);
+            if (!bars[p]) continue;
+            const bar = barOf[ground.cells[p]];
+            if (!bar) continue;
+            if (!ids.has(bar)) ids.set(bar, idFor(bar));
+            if (out === cells) out = cells.slice();
+            out[p] = ids.get(bar);
         }
     }
 
-    let out = cells;
+    const grass = terrains.indexOf(TERRAIN.GRASS);
+    const reach = tuning('marginWidth') / cell;
+    if (grass < 0 || !(reach > 0)) return out;
+    const word = ground.cells;
+    const words = terrains;
     const salt = hash32(seed | 0, 0, CH_MARGIN);
     const { cell: noiseCell, floor, rise } = MARGIN_RULES;
     for (let k = 0; k < MARGIN_ORDER.length; k++) {

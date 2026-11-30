@@ -87,6 +87,40 @@ export const EDGE_STYLE = Object.freeze({
     land: shore([280, 170], [[200, 100, true], [100, 76, true], [64, 64, false]])
 });
 
+/**
+ * A river on the new ground is ordinary water (`RiverWater.js`, the owner's pick from the rivers research):
+ * - `spacing`: its course as dense points this far apart.
+ * - `width`: its width's wander along it, a noise of this cell taking or adding up to half the second number of its
+ *   half-width.
+ * - `octaves`: each bank's own wander, edge style B's finest octaves (cell, strength as a share of the half-width).
+ * - `least`: never narrower than this either side of its middle.
+ * - `into`: how far past the shore, beyond its own half-width, a river runs on into a lake or the sea.
+ *
+ * Its character, laid once the lakes and the sea are placed, before the water's last fit:
+ * - `mouth`: where it meets a lake or the sea it widens over its last stretch (units, then how much wider at the
+ *   shore: `1 + F`), and a stream where it joins a river; `into` the share of that stretch it widens on into the
+ *   water.
+ * - `delta`: in a mouth at the sea, between `banks` sand banks, each `along` of the mouth's stretch up it, `len` of
+ *   that stretch long and `wide` of the mouth's half-width wide, long the way the river runs.
+ * - `pools`: a pool about every `every` units of its length (`odds` of one more), `r` its half-width times
+ *   between the two, kept `clear` of its mouths and of other rivers; from `islandFrom` units across, `islandOdds`
+ *   of an island in it, `island` of its radius wide, which the river parts round.
+ * - `bars`: sand or gravel on the inside of its bends (drawing only, `TerrainMargins`): a bend's turn measured
+ *   `reach` either side, a bar from a turn of `from` and whole by `from + span`, out from the bank between the two
+ *   `out` shares of the half-width as the bend tightens, broken by a noise of `cell`.
+ */
+export const RIVER_WATER = Object.freeze({
+    spacing: 8,
+    width: Object.freeze([150, 0.95]),
+    octaves: Object.freeze([Object.freeze([64, 0.55]), Object.freeze([32, 0.22])]),
+    least: 14,
+    into: 40,
+    mouth: Object.freeze({ lake: Object.freeze([170, 1.25]), sea: Object.freeze([260, 2.3]), join: Object.freeze([100, 0.7]), into: 0.35 }),
+    delta: Object.freeze({ banks: Object.freeze([1, 2]), along: Object.freeze([0.2, 0.7]), len: 0.24, wide: 0.3 }),
+    pools: Object.freeze({ every: 1100, r: Object.freeze([1.7, 2.2]), islandFrom: 70, islandOdds: 0.7, island: 0.42, odds: 0.6, clear: 260 }),
+    bars: Object.freeze({ reach: 70, from: 0.07, span: 0.3, out: Object.freeze([0.3, 1.05]), cell: 40 })
+});
+
 /** The water forms a biome may name (the concept doc's "Water is"). */
 export const WATER_FORM = Object.freeze({
     RIVER_LAKE: 'river_lake', PONDS: 'ponds', RIVER_TARN: 'river_tarn', MERE: 'mere', SEA: 'sea', STREAMS: 'streams',

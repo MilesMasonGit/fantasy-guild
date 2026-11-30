@@ -2,8 +2,10 @@
 
 import { TERRAIN, OLD_GROUND, DEFAULT_TERRAIN, TERRAIN_CELL, decodeTerrain, terrainOfGround } from './TerrainMap.js';
 import { STYLE, STYLE_TERRAIN, readWater } from './WaterShapes.js';
-import { decodeFine, fineWaterField } from './FineGround.js';
-import { DEFAULT_LOOK, LAWN_TERRAIN, MUD_TERRAIN, SCREE_TERRAIN, getLook } from '../../config/registries/terrainRegistry.js';
+import { decodeFine, decodeMask, fineWaterField, JOINED_VERSION } from './FineGround.js';
+import {
+    DEFAULT_LOOK, LAWN_TERRAIN, MUD_TERRAIN, SCREE_TERRAIN, BAR_SAND_TERRAIN, BAR_GRAVEL_TERRAIN, getLook
+} from '../../config/registries/terrainRegistry.js';
 import { worldTables } from '../../config/registries/worldTablesRegistry.js';
 import { BIOME_GROUND_LOOKS, groundLooksOf } from '../../config/biomeTerrain.js';
 
@@ -127,7 +129,9 @@ export function looksForGround(ground, words, looksOf = (biome) => groundLooksOf
  *   `water` the water's shapes (`WaterShapes.readWater`), null when the map stored none: its water
  *   is then drawn from its cells. A ground made by the
  *   terrain shares is drawn from its fine map (8-unit cells, `FineGround.js`) instead of its 32-unit
- *   ones, and carries `fine.field` (its water's field) and `rivers` (their shapes). `hall` the spot
+ *   ones, and carries `fine.field` (its water's field), `fine.bars` (1 on each cell where a bar lies
+ *   in a river's bend, null for none) and `rivers` (the shapes of a map made before its rivers were
+ *   water, null after). `hall` the spot
  *   the map keeps for the Guild Hall, null for none (the middle).
  */
 export function regionGround(region, mat, { biomes = worldTables()?.biomes } = {}) {
@@ -143,9 +147,19 @@ export function regionGround(region, mat, { biomes = worldTables()?.biomes } = {
         const from = Math.min(r, source.rows - 1) * source.cols;
         for (let c = 0; c < cols; c++) cells[r * cols + c] = source.cells[from + Math.min(c, source.cols - 1)];
     }
+    // The bars in its rivers' bends, on the same cells (drawing only).
+    let bars = null;
+    if (fine?.bars) {
+        const b = fine.bars;
+        bars = new Uint8Array(cols * rows);
+        for (let r = 0; r < rows; r++) {
+            const from = Math.min(r, b.rows - 1) * b.cols;
+            for (let c = 0; c < cols; c++) bars[r * cols + c] = b.mask[from + Math.min(c, b.cols - 1)];
+        }
+    }
     const terrains = [...source.legend];
     // Only a ground by shares draws the transition ground, so only its looks name it.
-    const margins = fine ? [MUD_TERRAIN, SCREE_TERRAIN] : [];
+    const margins = fine ? [MUD_TERRAIN, SCREE_TERRAIN, BAR_SAND_TERRAIN, BAR_GRAVEL_TERRAIN] : [];
     const named = [...new Set([...terrains, ...Object.values(TERRAIN), ...Object.values(OLD_GROUND), ...STYLE_TERRAIN.filter(Boolean), LAWN_TERRAIN, ...margins])];
     const hall = region?.terrain?.hall;
     return {
@@ -159,7 +173,7 @@ export function regionGround(region, mat, { biomes = worldTables()?.biomes } = {
         looks: looksForGround(map ? region.ground : null, named, (biome) => groundLooksOf(biomes, biome)),
         meadow: !map,
         water: fine ? null : (map?.water || null),
-        ...(fine ? { fine: { field: fine.field }, rivers: fine.rivers } : {}),
+        ...(fine ? { fine: { field: fine.field, bars }, rivers: fine.rivers } : {}),
         hall: hall && Number.isFinite(hall.x) && Number.isFinite(hall.y) ? { x: hall.x, y: hall.y } : null
     };
 }
@@ -172,16 +186,21 @@ const fines = new WeakMap();
 
 /**
  * A ground by shares' drawing map (`FineGround`): the fine map in {@link regionGround}'s source shape
- * (its words in its own legend), its water's field and its rivers; null for a map without one.
+ * (its words in its own legend), its water's field, and its rivers: the bars in their bends
+ * (`FineGround.decodeMask`) or, on a map made before its rivers were water (`FineGround.JOINED_VERSION`),
+ * their record, drawn as it was; null for a map without one.
  */
 function fineOf(stored) {
     if (!stored?.fine) return null;
     if (fines.has(stored)) return fines.get(stored);
     const fine = decodeFine(stored.fine);
+    const joined = (Number(stored.recipe?.v) || 0) >= JOINED_VERSION;
+    const bars = joined ? decodeMask(stored.bars) : null;
     const out = fine ? {
         map: { cell: fine.cell, cols: fine.cols, rows: fine.rows, legend: fine.legend, cells: fine.codes },
-        field: fineWaterField(fine),
-        rivers: readWater(stored.rivers)
+        field: fineWaterField(fine, { joined }),
+        rivers: joined ? null : readWater(stored.rivers),
+        bars: bars && bars.cell === fine.cell ? bars : null
     } : null;
     fines.set(stored, out);
     return out;

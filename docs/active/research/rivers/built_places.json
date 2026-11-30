@@ -1,0 +1,38 @@
+[
+ {
+  "key": "m1_meadow",
+  "name": "Meadow: Mossymere",
+  "biome": "meadow",
+  "seed": 1571060349
+ },
+ {
+  "key": "m2_meadow",
+  "name": "Meadow: Thistlemere",
+  "biome": "meadow",
+  "seed": 18351916
+ },
+ {
+  "key": "m3_mountain",
+  "name": "Mountain: Mistywood",
+  "biome": "mountain",
+  "seed": 347044984
+ },
+ {
+  "key": "m4_bog",
+  "name": "Bog: Misty Hill",
+  "biome": "bog",
+  "seed": 3263023763
+ },
+ {
+  "key": "m5_coast",
+  "name": "Coast: Hazel Glen",
+  "biome": "coast",
+  "seed": 3983565812
+ },
+ {
+  "key": "m6_flower",
+  "name": "Flower meadow",
+  "biome": "flower_meadow",
+  "seed": 3576916120
+ }
+]

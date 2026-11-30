@@ -5,10 +5,10 @@ import {
     TERRAIN, OLD_GROUND, DEFAULT_TERRAIN, TERRAIN_CELL, MAX_WATER_SHARE, terrainGrid, cellIndex, cellCentre,
     shoreDistance, followNodes, encodeTerrain, terrainOfGround, allowsTerrain
 } from './TerrainMap.js';
-import { directionSample, planWater, readWater, sampleWater, fieldAt, withoutInland, smallWater, emptyWater, rasterise } from './WaterShapes.js';
+import { directionSample, planWater, readWater, sampleWater, fieldAt, withoutInland, smallWater, emptyWater } from './WaterShapes.js';
 import { planStone, readStone, sampleStone } from './StoneShapes.js';
 import { makeGround, rangesOf, rollGround, CODE } from './GroundMaker.js';
-import { fineCodesOf, freshCode, encodeFine, fineWaterField, FINE } from './FineGround.js';
+import { fineCodesOf, freshCode, encodeFine, encodeMask, fineWaterField, FINE, JOINED_VERSION } from './FineGround.js';
 import { recipeOfBiome, WATER_FORM } from '../../config/groundRecipe.js';
 
 /**
@@ -300,9 +300,9 @@ function shareSpec(spec, fallbackSeed) {
 
 /**
  * The ground by shares, in {@link firstGround}'s shape for the layout to stand its Tokens on, and
- * what it stores: `made` (`GroundMaker.makeGround`), the fine map's codes, the rivers and the Hall's
- * spot. `sampled` is the drawn water's field at the samples: the water bodies' (`fineWaterField`)
- * and the rivers' own, the larger.
+ * what it stores: `made` (`GroundMaker.makeGround`), the fine map's codes (its rivers water like
+ * any lake) and the Hall's spot. `sampled` is the drawn water's field at the samples
+ * (`fineWaterField`, joined).
  */
 function shareGround(spec, mat, fallbackSeed) {
     const { recipe, ranges, seed } = shareSpec(spec, fallbackSeed);
@@ -316,12 +316,7 @@ function shareGround(spec, mat, fallbackSeed) {
         else if (made.cells[i] === CODE.STONE) stone[i] = 1;
     }
     const codes = fineCodesOf(made, { withSea: recipe.form === WATER_FORM.SEA, fresh: freshCode(recipe.form === WATER_FORM.SPRINGS) });
-    const field = fineWaterField({ cols: made.nx, rows: made.ny, cell: made.step, codes });
-    const rivers = made.rivers ? JSON.parse(JSON.stringify(made.rivers)) : null;
-    if (rivers) {
-        const own = rasterise(readWater(rivers), field.lattice).f;
-        for (let p = 0; p < own.length; p++) if (own[p] > field.f[p]) field.f[p] = own[p];
-    }
+    const field = fineWaterField({ cols: made.nx, rows: made.ny, cell: made.step, codes }, { joined: true });
     // A water cell is the sea's when most of its water samples are.
     const sea = new Uint8Array(n);
     const per = made.nx / cells.cols;
@@ -342,7 +337,7 @@ function shareGround(spec, mat, fallbackSeed) {
     }
     return {
         cells, dryReach: 0, keepDry: () => false, record: null, sampled: { sea, sample: field }, water, stoneRecord: null, stone,
-        made, codes, rivers, seed, ranges,
+        made, codes, seed, ranges,
         hall: made.hall ? { x: made.hall.x, y: made.hall.y } : hallSpot(mat)
     };
 }
@@ -1081,22 +1076,27 @@ export function layout(summary, {
     };
 }
 
-/** The ground's version a map made by shares says it is, so a reader knows its fine map and rivers. */
-export const SHARE_GROUND_VERSION = 1;
+/**
+ * The ground's version a map made by shares says it is, so a reader knows its fine map: from
+ * `FineGround.JOINED_VERSION` its rivers are water in it. Version 1 (made before) stored its rivers
+ * apart, as `rivers`, the record they are drawn from with their bars.
+ */
+export const SHARE_GROUND_VERSION = JOINED_VERSION;
 
 /**
  * A ground by shares as a Region stores it: the cells every rule reads (`encodeTerrain`), and
- * beside them `fine`, the 8-unit map the ground is drawn from (`FineGround.encodeFine`), `rivers`,
- * the rivers' own record (`WaterShapes`, drawn with their bars), `hall`, where the Hall stands, and
- * `recipe`, what made it: the biome, the seed and the biome's ranges it rolled from (percent), its
- * rolled shares (percent, to a tenth) and feature, the attempt and fix-ups it took, and whether it
- * met every ruling: so the same ground can be made again from the record alone.
+ * beside them `fine`, the 8-unit map the ground is drawn from (`FineGround.encodeFine`, its rivers
+ * water like any lake), `bars`, where sand or gravel lies in the rivers' bends (`FineGround.encodeMask`,
+ * drawing only, absent with none), `hall`, where the Hall stands, and `recipe`, what made it: the biome, the
+ * seed and the biome's ranges it rolled from (percent), its rolled shares (percent, to a tenth) and
+ * feature, the attempt and fix-ups it took, and whether it met every ruling: so the same ground can
+ * be made again from the record alone.
  */
 function shareTerrain(cells, terrains, first, biome) {
-    const { made, codes, rivers, seed, ranges, hall } = first;
+    const { made, codes, seed, ranges, hall } = first;
     const map = encodeTerrain(cells, terrains, null, null);
     map.fine = encodeFine(codes, made.nx, made.ny, made.step);
-    if (rivers) map.rivers = rivers;
+    if (made.bars) map.bars = encodeMask(made.bars, made.nx, made.ny, made.step);
     map.hall = { x: hall.x, y: hall.y };
     map.recipe = {
         v: SHARE_GROUND_VERSION, biome, seed,

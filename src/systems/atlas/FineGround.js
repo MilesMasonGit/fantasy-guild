@@ -6,14 +6,22 @@ import { squaredDistanceOn, CODE } from './GroundMaker.js';
 /**
  * A place made by the terrain-share recipe (`GroundMaker.js`) keeps two maps: the 32-unit cells every rule reads
  * (`TerrainMap.encodeTerrain`), and this fine map at 8 units, one sample a quarter of a cell, that the ground is
- * drawn from, so style B's coves and points survive the cells. Its rivers are stored apart, as the game's water
- * shapes, and drawn from their records with their sand bars; their samples here hold the land beside them.
+ * drawn from, so style B's coves and points survive the cells. Its rivers are water here like any lake
+ * (from {@link JOINED_VERSION}); a place made before that stores its rivers apart, as the game's water shapes drawn
+ * from their records with their sand bars, and its samples here hold the land beside them.
  *
  * Each sample holds one word of {@link FINE_LEGEND}: grass or stone, or water by kind (the sea, fresh water, a
  * sulphur spring), the drawing ids the painters already know (`WaterShapes.STYLE_TERRAIN`).
  *
  * Pure. ⚠️ Determinism: the stored map is what the layout made; reading it back only decodes.
  */
+
+/**
+ * The version of a ground by shares (`terrain.recipe.v`) from which its rivers are water in the fine map, its
+ * water's field is joined ({@link fineWaterField}) and the bars in its rivers' bends are stored beside it
+ * ({@link encodeMask}). A map before it keeps its rivers' record and is drawn as it was.
+ */
+export const JOINED_VERSION = 2;
 
 /** The words a fine map's samples hold, by code. */
 export const FINE_LEGEND = Object.freeze(['grass', 'stone', 'water', 'water:lake', 'water:sulphur']);
@@ -28,26 +36,22 @@ export function freshCode(sulphur) {
 }
 
 /**
- * A made mat's samples (`GroundMaker` codes) as the fine map stores them: land as it is; a river's own samples
- * (`riverS` and not `bodyS`) the land nearest them, as the river is drawn from its record; the rest of the water by
- * kind, the sea being the largest water touching the mat's edge when `withSea`, everything else `fresh`.
+ * A made mat's samples (`GroundMaker` codes) as the fine map stores them: land as it is, the water by kind, the sea
+ * being the largest water touching the mat's edge when `withSea` (a river running into it is the sea's), everything
+ * else `fresh`.
  *
- * @param {{nx: number, ny: number, samples: Uint8Array, riverS: Uint8Array, bodyS: Uint8Array}} made
+ * @param {{nx: number, ny: number, samples: Uint8Array}} made
  * @param {{withSea: boolean, fresh: number}} kinds
  * @returns {Uint8Array}
  */
 export function fineCodesOf(made, { withSea, fresh }) {
-    const { nx, ny, samples, riverS, bodyS } = made;
+    const { nx, ny, samples } = made;
     const n = nx * ny;
     const out = new Uint8Array(n);
     const wet = new Uint8Array(n);
     for (let p = 0; p < n; p++) {
         if (samples[p] !== CODE.WATER) {
             out[p] = samples[p] === CODE.STONE ? FINE.STONE : FINE.GRASS;
-            continue;
-        }
-        if (riverS[p] && !bodyS[p]) {
-            out[p] = 255;
             continue;
         }
         wet[p] = 1;
@@ -80,26 +84,6 @@ export function fineCodesOf(made, { withSea, fresh }) {
         }
         for (const p of best || []) out[p] = FINE.SEA;
     }
-    // A river's own samples take the land nearest them, a diagonal step counting as one, the first reached winning.
-    const queue = [];
-    for (let p = 0; p < n; p++) if (out[p] === FINE.GRASS || out[p] === FINE.STONE) queue.push(p);
-    for (let head = 0; head < queue.length; head++) {
-        const p = queue[head];
-        const i = p % nx;
-        const j = (p - i) / nx;
-        for (let dj = -1; dj <= 1; dj++) {
-            for (let di = -1; di <= 1; di++) {
-                const ii = i + di;
-                const jj = j + dj;
-                if (ii < 0 || jj < 0 || ii >= nx || jj >= ny) continue;
-                const q = jj * nx + ii;
-                if (out[q] !== 255) continue;
-                out[q] = out[p];
-                queue.push(q);
-            }
-        }
-    }
-    for (let p = 0; p < n; p++) if (out[p] === 255) out[p] = FINE.GRASS;
     return out;
 }
 
@@ -129,6 +113,48 @@ export function encodeFine(codes, cols, rows, cell) {
     return { cell, cols, rows, legend: [...FINE_LEGEND], runs };
 }
 
+/**
+ * A mask of the fine map's samples as stored (the bars in a ground's river bends): the lengths of its runs, off and
+ * on in turn from an off run, in base 36, joined by dots. A few hundred bytes for a place's bars.
+ *
+ * @returns {{cell: number, cols: number, rows: number, runs: string}}
+ */
+export function encodeMask(mask, cols, rows, cell) {
+    const runs = [];
+    let on = 0;
+    let len = 0;
+    for (let p = 0; p < cols * rows; p++) {
+        const v = mask[p] ? 1 : 0;
+        if (v === on) {
+            len++;
+            continue;
+        }
+        runs.push(len.toString(36));
+        on = v;
+        len = 1;
+    }
+    runs.push(len.toString(36));
+    return { cell, cols, rows, runs: runs.join('.') };
+}
+
+/** A stored mask read back: `{cell, cols, rows, mask}`, or null for anything that is not one. */
+export function decodeMask(stored) {
+    if (!stored || typeof stored.runs !== 'string') return null;
+    const { cols, rows, cell } = stored;
+    if (!Number.isInteger(cols) || !Number.isInteger(rows) || cols < 1 || rows < 1 || !(cell > 0)) return null;
+    const mask = new Uint8Array(cols * rows);
+    let p = 0;
+    let on = 0;
+    for (const word of stored.runs.split('.')) {
+        const len = parseInt(word, 36);
+        if (!(len >= 0) || p + len > mask.length) return null;
+        if (on) mask.fill(1, p, p + len);
+        p += len;
+        on = 1 - on;
+    }
+    return p === mask.length ? { cell, cols, rows, mask } : null;
+}
+
 /** A stored fine map read back: `{cell, cols, rows, legend, codes}`, or null for anything that is not one. */
 export function decodeFine(fine) {
     if (!fine || typeof fine.runs !== 'string' || !Array.isArray(fine.legend)) return null;
@@ -148,13 +174,17 @@ export function decodeFine(fine) {
 }
 
 /**
- * The water's field over a fine map's samples, as the drawing and the layout read it: at each sample its distance
- * in mat units to the nearest shore of its kind, above 0 in the water and below on land, and the style of the water
- * nearest it. {@link FAR} everywhere with no water.
+ * The water's field over a fine map's samples, as the drawing and the layout read it: above 0 in the water and
+ * below on land, in mat units, and the style of the water nearest each sample. On land it is the distance to the
+ * nearest water. In the water it is the distance to the nearest land, any water counting as water when `joined`
+ * (so where a river meets a lake or the sea no shore runs across the mouth), else to the nearest sample of
+ * another kind. {@link FAR} everywhere with no water.
  *
+ * @param {{cols: number, rows: number, cell: number, codes: Uint8Array}} map
+ * @param {{joined?: boolean}} [options]
  * @returns {{f: Float64Array, style: Uint8Array, lattice: {x0: number, y0: number, step: number, nx: number, ny: number}}}
  */
-export function fineWaterField(map) {
+export function fineWaterField(map, { joined = false } = {}) {
     const { cols, rows, cell, codes } = map;
     const n = cols * rows;
     const f = new Float64Array(n).fill(FAR);
@@ -162,10 +192,19 @@ export function fineWaterField(map) {
     const lattice = { x0: cell / 2, y0: cell / 2, step: cell, nx: cols, ny: rows };
     const present = new Set();
     for (let p = 0; p < n; p++) if (STYLE_OF[codes[p]]) present.add(codes[p]);
+    if (joined && present.size) {
+        const toLand = squaredDistanceOn(cols, rows, (p) => !STYLE_OF[codes[p]]);
+        for (let p = 0; p < n; p++) {
+            if (!STYLE_OF[codes[p]]) continue;
+            f[p] = Math.sqrt(toLand[p]) * cell - cell / 2;
+            style[p] = STYLE_OF[codes[p]];
+        }
+    }
     for (const code of [...present].sort((a, b) => a - b)) {
-        const toLand = squaredDistanceOn(cols, rows, (p) => codes[p] !== code);
+        const toLand = joined ? null : squaredDistanceOn(cols, rows, (p) => codes[p] !== code);
         const toWater = squaredDistanceOn(cols, rows, (p) => codes[p] === code);
         for (let p = 0; p < n; p++) {
+            if (joined && STYLE_OF[codes[p]]) continue;
             const v = codes[p] === code ? Math.sqrt(toLand[p]) * cell - cell / 2 : cell / 2 - Math.sqrt(toWater[p]) * cell;
             if (v > f[p]) {
                 f[p] = v;
