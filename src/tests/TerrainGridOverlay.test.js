@@ -11,7 +11,7 @@ import * as GroundRules from '../systems/board/GroundRules.js';
 import { registerTokenTypes } from '../config/registries/tokenRegistry.js';
 import { matW, matH, artRadiusOf } from '../config/matGeometry.js';
 import { resetMatTuning } from '../config/matTuning.js';
-import { TERRAIN, TERRAIN_CELL, terrainGrid, encodeTerrain } from '../systems/atlas/TerrainMap.js';
+import { TERRAIN, OLD_GROUND, TERRAIN_CELL, terrainGrid, encodeTerrain } from '../systems/atlas/TerrainMap.js';
 import { createRegionRecord } from '../state/StateSchema.js';
 import { DeckDndContext } from '../ui/dnd/DndKit.jsx';
 import { DRAG_KIND } from '../ui/dnd/dragConstants.js';
@@ -36,7 +36,7 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
  * water). The cells are placement's own (`GroundRules`), never a second reading of the ground.
  *
  * The test Region, on the shipped 55 × 36 cell mat: water in cols 0–9, sand 10–24 (col 10 the
- * shore), grass 25–39, rock 40–54.
+ * shore), grass 25–39, rock 40–54: the sand and the rock are Stone.
  */
 
 const base = { tokenType: 'resource', size: 1, uses: 100, requiresHero: false, config: { cycleTimeMs: 5000, inputs: [], outputs: [] } };
@@ -44,11 +44,11 @@ registerTokenTypes({
     tg_plain: { ...base, id: 'tg_plain', name: 'TG Plain' },
     tg_water: { ...base, id: 'tg_water', name: 'TG Boat', standsOn: ['water'] },
     tg_shore: { ...base, id: 'tg_shore', name: 'TG Dock', standsOn: ['shore'] },
-    tg_rock: { ...base, id: 'tg_rock', name: 'TG Mineshaft', standsOn: ['rock'] }
+    tg_rock: { ...base, id: 'tg_rock', name: 'TG Mineshaft', standsOn: ['stone'] }
 });
 
 const GRID = terrainGrid({ w: 1760, h: 1126 });
-const terrainOfCol = (col) => (col <= 9 ? TERRAIN.WATER : col <= 24 ? TERRAIN.SAND : col <= 39 ? TERRAIN.GRASS : TERRAIN.ROCK);
+const terrainOfCol = (col) => (col <= 9 ? TERRAIN.WATER : col <= 24 ? OLD_GROUND.SAND : col <= 39 ? TERRAIN.GRASS : OLD_GROUND.ROCK);
 const MAP = encodeTerrain(GRID, Array.from({ length: GRID.cols * GRID.rows }, (_, i) => terrainOfCol(i % GRID.cols)));
 
 function standOn(map) {
@@ -121,7 +121,7 @@ describe('⭐ the grid shows only while a Token is in the hand, and only per TD-
         expect(drawn.length).toBe(0);
     });
 
-    it('a Token that needs rock, on the meadow: the grid, every cell tinted, covering the whole mat', () => {
+    it('a Token that needs Stone, on the meadow: the grid, every cell tinted, covering the whole mat', () => {
         standOn(null);
         const { container } = overlay(held('tg_rock'));
         const canvas = gridCanvas(container);

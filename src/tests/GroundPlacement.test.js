@@ -20,8 +20,8 @@ import { resetMatTuning } from '../config/matTuning.js';
 import { PLACEMENT } from '../config/registries/placementRegistry.js';
 import { mulberry32 } from '../systems/atlas/seededRandom.js';
 import {
-    TERRAIN, TERRAIN_CELL, STANDS_ON, STANDS_ON_CHOICES, terrainGrid, encodeTerrain, terrainAt,
-    allowsTerrain, isStandsOnWord, needsText
+    TERRAIN, OLD_GROUND, TERRAIN_CELL, STANDS_ON, STANDS_ON_CHOICES, terrainGrid, encodeTerrain, terrainAt,
+    allowsTerrain, isStandsOnWord, needsText, terrainOfGround
 } from '../systems/atlas/TerrainMap.js';
 import { createRegionRecord } from '../state/StateSchema.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
@@ -55,6 +55,8 @@ vi.mock('../systems/board/GroundRules.js', async (importOriginal) => {
  *     cols 10–24  sand (col 10 is the shore)
  *     cols 25–39  grass, with a one-cell pond at col 32, row 10
  *     cols 40–59  rock
+ *
+ * stored as a map from before the three terrains: its sand and rock are Stone.
  */
 
 const base = { tokenType: 'resource', size: 1, uses: 100, requiresHero: false, config: { cycleTimeMs: 5000, inputs: [], outputs: [] } };
@@ -62,7 +64,8 @@ registerTokenTypes({
     gp_plain: { ...base, id: 'gp_plain', name: 'GP Plain' },
     gp_water: { ...base, id: 'gp_water', name: 'GP Boat', standsOn: ['water'] },
     gp_shore: { ...base, id: 'gp_shore', name: 'GP Dock', standsOn: ['shore'] },
-    gp_rock: { ...base, id: 'gp_rock', name: 'GP Mineshaft', standsOn: ['rock'] },
+    gp_rock: { ...base, id: 'gp_rock', name: 'GP Mineshaft', standsOn: ['stone'] },
+    gp_old_rock: { ...base, id: 'gp_old_rock', name: 'GP Old Mineshaft', standsOn: ['rock'] },
     gp_beach: { ...base, id: 'gp_beach', name: 'GP Beach Hut', standsOn: ['sand', 'shore'] },
     gp_typo: { ...base, id: 'gp_typo', name: 'GP Typo', standsOn: ['lava'] },
     gp_shop_boat: { ...base, id: 'gp_shop_boat', name: 'GP Shop Boat', standsOn: ['water'], shop: { price: [], section: 'general' } },
@@ -75,9 +78,9 @@ const POND = { col: 32, row: 10 };
 function terrainOfCell(col, row) {
     if (col === POND.col && row === POND.row) return TERRAIN.WATER;
     if (col <= 9) return TERRAIN.WATER;
-    if (col <= 24) return TERRAIN.SAND;
+    if (col <= 24) return OLD_GROUND.SAND;
     if (col <= 39) return TERRAIN.GRASS;
-    return TERRAIN.ROCK;
+    return OLD_GROUND.ROCK;
 }
 
 const CELLS = Array.from({ length: GRID.cols * GRID.rows }, (_, i) => terrainOfCell(i % GRID.cols, Math.floor(i / GRID.cols)));
@@ -148,27 +151,30 @@ afterEach(() => resetMatTuning());
 // ---------------------------------------------------------------------------
 
 describe('the "Stands on" words (TD-1 A)', () => {
-    it('are Water, Shore, Grass, Rock, Sand and Stone, in the CMS\'s order', () => {
-        expect(STANDS_ON_CHOICES.map(c => c.id)).toEqual(['water', 'shore', 'grass', 'rock', 'sand', 'stone']);
-        expect(STANDS_ON_CHOICES.map(c => c.label)).toEqual(['Water', 'Shore', 'Grass', 'Rock', 'Sand', 'Stone']);
-        expect(Object.values(STANDS_ON).sort()).toEqual(['grass', 'rock', 'sand', 'shore', 'stone', 'water']);
+    it('are Water, Shore, Grass and Stone, in the CMS\'s order', () => {
+        expect(STANDS_ON_CHOICES.map(c => c.id)).toEqual(['water', 'shore', 'grass', 'stone']);
+        expect(STANDS_ON_CHOICES.map(c => c.label)).toEqual(['Water', 'Shore', 'Grass', 'Stone']);
+        expect(Object.values(STANDS_ON).sort()).toEqual(['grass', 'shore', 'stone', 'water']);
         expect(isStandsOnWord('shore')).toBe(true);
         expect(isStandsOnWord('lava')).toBe(false);
     });
 
     it('a cell passes if it is any one the list names; shore is dry land touching water', () => {
         expect(allowsTerrain(['water'], TERRAIN.WATER, false)).toBe(true);
-        expect(allowsTerrain(['water'], TERRAIN.SAND, true)).toBe(false);
-        expect(allowsTerrain(['shore'], TERRAIN.SAND, true)).toBe(true);
+        expect(allowsTerrain(['water'], OLD_GROUND.SAND, true)).toBe(false);
+        expect(allowsTerrain(['shore'], OLD_GROUND.SAND, true)).toBe(true);
         expect(allowsTerrain(['shore'], TERRAIN.GRASS, true)).toBe(true);
-        expect(allowsTerrain(['shore'], TERRAIN.SAND, false)).toBe(false);
+        expect(allowsTerrain(['shore'], OLD_GROUND.SAND, false)).toBe(false);
         expect(allowsTerrain(['shore'], TERRAIN.WATER, true)).toBe(false);
-        expect(allowsTerrain(['rock', 'sand'], TERRAIN.SAND, false)).toBe(true);
+        // Rock and sand are grounds of Stone: a Stone list takes both, and so does an old Rock or Sand.
+        expect(allowsTerrain(['stone'], OLD_GROUND.SAND, false)).toBe(true);
+        expect(allowsTerrain(['stone'], OLD_GROUND.ROCK, false)).toBe(true);
+        expect(allowsTerrain(['rock', 'sand'], TERRAIN.STONE, false)).toBe(true);
         expect(allowsTerrain(['rock', 'sand'], TERRAIN.GRASS, false)).toBe(false);
     });
 
     it('no list means anywhere dry, any dry ground content may name included', () => {
-        for (const terrain of [TERRAIN.GRASS, TERRAIN.ROCK, TERRAIN.SAND, 'snow']) {
+        for (const terrain of [TERRAIN.GRASS, TERRAIN.STONE, OLD_GROUND.ROCK, OLD_GROUND.SAND, 'snow']) {
             expect(allowsTerrain([], terrain, false)).toBe(true);
         }
         expect(allowsTerrain([], TERRAIN.WATER, false)).toBe(false);
@@ -178,15 +184,18 @@ describe('the "Stands on" words (TD-1 A)', () => {
         expect(needsText([])).toBe('Needs dry land.');
         expect(needsText(['water'])).toBe('Needs water.');
         expect(needsText(['shore'])).toBe('Needs the shore.');
-        expect(needsText(['rock'])).toBe('Needs rock.');
-        expect(needsText(['sand', 'shore'])).toBe('Needs the shore or sand.');
-        expect(needsText(['grass', 'rock', 'sand'])).toBe('Needs grass, rock or sand.');
+        expect(needsText(['stone'])).toBe('Needs stone.');
+        expect(needsText(['rock'])).toBe('Needs stone.');
+        expect(needsText(['sand', 'shore'])).toBe('Needs the shore or stone.');
+        expect(needsText(['grass', 'rock', 'sand'])).toBe('Needs grass or stone.');
     });
 
     it('a Token type\'s list keeps only the words the game knows', () => {
         expect(standsOnOf('gp_plain')).toEqual([]);
         expect(standsOnOf('gp_water')).toEqual(['water']);
-        expect(standsOnOf('gp_beach')).toEqual(['shore', 'sand']);
+        // An old Rock or Sand is read as Stone.
+        expect(standsOnOf('gp_beach')).toEqual(['shore', 'stone']);
+        expect(standsOnOf('gp_old_rock')).toEqual(['stone']);
         // An unknown word is ignored (the boot audit names it), so a typo never strands a Token.
         expect(standsOnOf('gp_typo')).toEqual([]);
         expect(standsOnOf('no_such_type')).toEqual([]);
@@ -228,8 +237,10 @@ describe('⭐ the fourth rule: the cell under the Token\'s centre', () => {
     it('a list may name several grounds; an unknown word is ignored', () => {
         for (const { col, row, x, y } of fittingCentres()) {
             const t = terrainOfCell(col, row);
-            expect(MatPlacement.isLegal('gp_rock', { x, y })).toBe(t === TERRAIN.ROCK);
-            expect(MatPlacement.isLegal('gp_beach', { x, y })).toBe(t === TERRAIN.SAND || isShoreCell(col, row));
+            const stone = terrainOfGround(t) === TERRAIN.STONE;
+            expect(MatPlacement.isLegal('gp_rock', { x, y })).toBe(stone);
+            expect(MatPlacement.isLegal('gp_old_rock', { x, y })).toBe(stone);
+            expect(MatPlacement.isLegal('gp_beach', { x, y })).toBe(stone || isShoreCell(col, row));
             expect(MatPlacement.isLegal('gp_typo', { x, y })).toBe(t !== TERRAIN.WATER);
         }
     });
@@ -269,7 +280,7 @@ describe('⭐ a drop on a forbidden cell', () => {
         const cases = [
             ['gp_water', GRASS_PT, 'Needs water.'],
             ['gp_plain', { x: 100, y: 563 }, 'Needs dry land.'],
-            ['gp_rock', SAND_PT, 'Needs rock.'],
+            ['gp_rock', { x: 1040, y: 900 }, 'Needs stone.'],
             ['gp_shore', ROCK_PT, 'Needs the shore.']
         ];
         for (const [typeId, aim, why] of cases) {
@@ -482,7 +493,7 @@ describe('⚠️ the cost of the ground', () => {
     });
 
     it('nor on a Region whose map has no water', () => {
-        standOn(encodeTerrain(GRID, CELLS.map(t => (t === TERRAIN.WATER ? TERRAIN.SAND : t))));
+        standOn(encodeTerrain(GRID, CELLS.map(t => (t === TERRAIN.WATER ? OLD_GROUND.SAND : t))));
         expect(GroundRules.rulesFor('gp_plain')).toBeNull();
         Placement.placeTokenAt(fresh('gp_plain'), GRASS_PT);
         expect(GroundRules.allowsAt).not.toHaveBeenCalled();

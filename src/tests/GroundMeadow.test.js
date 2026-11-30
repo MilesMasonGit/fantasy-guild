@@ -17,7 +17,7 @@ import { reachRadius } from '../systems/board/nearby.js';
 import { PLACEMENT } from '../config/registries/placementRegistry.js';
 import { KEYWORD } from '../systems/effects/statements.js';
 import { mulberry32, seedFromText } from '../systems/atlas/seededRandom.js';
-import { TERRAIN, terrainGrid, encodeTerrain } from '../systems/atlas/TerrainMap.js';
+import { TERRAIN, OLD_GROUND, terrainGrid, encodeTerrain } from '../systems/atlas/TerrainMap.js';
 import { createRegionRecord } from '../state/StateSchema.js';
 import { budget } from '../systems/atlas/Budget.js';
 import { layout } from '../systems/atlas/Layout.js';
@@ -184,7 +184,7 @@ function starterCamp() {
 /** A Region whose stored map has grass and rock (a Forest beside a Mountain), and no water. */
 function dryRegion() {
     const grid = terrainGrid({ w: matW(), h: matH() });
-    const terrains = Array.from({ length: grid.cols * grid.rows }, (_, i) => ((i % grid.cols) < grid.cols / 2 ? TERRAIN.GRASS : TERRAIN.ROCK));
+    const terrains = Array.from({ length: grid.cols * grid.rows }, (_, i) => ((i % grid.cols) < grid.cols / 2 ? TERRAIN.GRASS : OLD_GROUND.ROCK));
     const region = createRegionRecord('region_2');
     region.kind = 'settled';
     region.terrain = encodeTerrain(grid, terrains);

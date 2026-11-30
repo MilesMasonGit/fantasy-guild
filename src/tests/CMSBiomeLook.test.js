@@ -4,9 +4,9 @@ import React from 'react';
 import { render, fireEvent, cleanup } from '@testing-library/react';
 
 import { useEntityStore } from '../../cms/src/stores/useEntityStore.js';
-import BiomeLookTable from '../../cms/src/components/ledger/BiomeLookTable.jsx';
+import BiomeLookTable, { BiomeGroundLooks } from '../../cms/src/components/ledger/BiomeLookTable.jsx';
 import BiomeTable from '../../cms/src/components/ledger/BiomeTable.jsx';
-import { BIOMES, seedBiomeTable } from '../config/biomeTerrain.js';
+import { BIOMES, seedBiomeTable, GROUND_LOOKS, BIOME_GROUND_LOOKS } from '../config/biomeTerrain.js';
 import { BUILT_IN_LOOKS } from '../config/biomeLook.js';
 
 /**
@@ -70,5 +70,41 @@ describe('the CMS Biome map look card', () => {
         fireEvent.click(builtIn);
         expect(row('volcano')).not.toHaveProperty('map');
         expect(row('volcano').water).toEqual([...water, 'pond']);
+    });
+});
+
+describe('the CMS Biome playmat look card', () => {
+    it('lists the nine biomes, each showing its built-in Grass, Stone and Water look', () => {
+        const { container } = render(React.createElement(BiomeGroundLooks));
+        expect([...container.querySelectorAll('[data-biome-ground]')].map(r => r.dataset.biomeGround)).toEqual([...BIOMES]);
+        expect(label(container, 'Mountain Stone look').value).toBe('mountain');
+        expect(label(container, 'Coast Stone look').value).toBe('coast');
+        expect(label(container, 'Coast Water look').value).toBe('sea');
+        expect(label(container, 'Forest Grass look').value).toBe(BIOME_GROUND_LOOKS.forest.grass);
+        expect([...label(container, 'Meadow Stone look').options].map(o => [o.value, o.textContent])).toEqual(Object.entries(GROUND_LOOKS.stone));
+        expect(row('meadow')).not.toHaveProperty('looks');
+    });
+
+    it('a pick is stored on the row; picking the built-in one again, or Built-in, takes it away; other cards keep it', () => {
+        const { container, getAllByText } = render(React.createElement(React.Fragment, null,
+            React.createElement(BiomeGroundLooks), React.createElement(BiomeTable), React.createElement(BiomeLookTable)));
+        fireEvent.change(label(container, 'Meadow Stone look'), { target: { value: 'volcano' } });
+        fireEvent.change(label(container, 'Meadow Water look'), { target: { value: 'sea' } });
+        expect(row('meadow').looks).toEqual({ stone: 'volcano', water: 'sea' });
+        expect(label(container, 'Meadow Stone look').value).toBe('volcano');
+        // The terrain card's and the map card's edits keep it.
+        const water = row('meadow').water;
+        fireEvent.change(label(container, 'Add a water shape to Meadow'), { target: { value: 'pond' } });
+        fireEvent.change(label(container, 'Meadow symbol'), { target: { value: 'peak' } });
+        expect(row('meadow').water).toEqual([...water, 'pond']);
+        expect(row('meadow').looks).toEqual({ stone: 'volcano', water: 'sea' });
+        fireEvent.change(label(container, 'Meadow Water look'), { target: { value: 'lake' } });
+        expect(row('meadow').looks).toEqual({ stone: 'volcano' });
+        const builtIn = getAllByText('Built-in').filter(b => b.tagName === 'BUTTON' && /playmat/.test(b.title));
+        expect(builtIn).toHaveLength(1);
+        fireEvent.click(builtIn[0]);
+        expect(row('meadow')).not.toHaveProperty('looks');
+        expect(row('meadow').map.symbol).toBe('peak');
+        expect(row('meadow').water).toEqual([...water, 'pond']);
     });
 });

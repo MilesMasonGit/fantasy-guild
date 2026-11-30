@@ -5,7 +5,7 @@ import {
     LOOKS, DEFAULT_LOOK, SHEETS, SHEET_PX, PROP_SHEETS, PROP_PX, PROP_SHEET_CELLS,
     sheetPath, propSheetPath, getLook, bandOf, fringeOf, wearOf, propsOf
 } from '../config/registries/terrainRegistry.js';
-import { TERRAIN } from '../systems/atlas/TerrainMap.js';
+import { TERRAIN, OLD_GROUND, terrainOfGround } from '../systems/atlas/TerrainMap.js';
 import { TUNABLES } from '../ui/components/board/terrain/playmatTuning.js';
 
 /**
@@ -106,10 +106,11 @@ describe('The looks', () => {
             const fringe = fringeOf(id);
             if (fringe) {
                 expect(keys, id).toContain(fringe.widthTuning);
-                expect(Object.values(TERRAIN)).toContain(fringe.terrain);
+                // The beach is written as the coast's own ground word, sand: a ground of Stone.
+                expect(terrainOfGround(fringe.terrain)).toBe(TERRAIN.STONE);
             }
         }
-        expect(fringeOf('sea').terrain).toBe(TERRAIN.SAND);
+        expect(fringeOf('sea').terrain).toBe(OLD_GROUND.SAND);
         expect(bandOf('coast').against).toEqual([TERRAIN.WATER]);
     });
 
