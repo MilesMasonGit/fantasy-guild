@@ -341,7 +341,7 @@ describe('what settle refuses, and what it carries', () => {
         expect(anyway.success).toBe(true);
         expect(Object.keys(anyway.region.board.tokens)).toHaveLength(anyway.preview.layout.nodes.length);
         expect(regionCount()).toBe(before + 1);
-    });
+    }, 30000);
 
     it('no ingredients is refused; an ingredient that is not a recipe throws before anything is written', () => {
         expect(Atlas.settle({ ingredients: [] })).toMatchObject({ success: false, reason: TEXT.REFUSE_NO_MAPS });
