@@ -4,7 +4,7 @@ import { worldTables } from '../../config/registries/worldTablesRegistry.js';
 import { getTokenType } from '../../config/registries/tokenRegistry.js';
 import * as Atlas from '../atlas/Atlas.js';
 import { budget, apportion } from '../atlas/Budget.js';
-import { groundCounts } from '../atlas/Layout.js';
+import { groundCounts, rolledShares } from '../atlas/Layout.js';
 import { shippedMat } from '../atlas/layoutInputs.js';
 import { regionGroundCounts } from '../atlas/regionGround.js';
 import { matCap } from '../board/MatCap.js';
@@ -14,32 +14,58 @@ import { currentWorld } from './worldState.js';
 
 /**
  * The world map's ground dials: what share of a place's mat is water, Stone, and the dry land left
- * ("grass", whatever its biome draws it as: grass, rock or sand).
+ * ("grass").
  *
- * - **A settled place** reads the cells its Region stored when it was written (`regionGround`).
- * - **A place not yet settled** reads the ground its layout would start with, without placing a Token
- *   (`Layout.groundCounts`): the cell's mat (`cellMat.js`) as its one recipe, budgeted, and its water
- *   and Stone drawn with the cell's own seed. A world cell has one biome, so that is all its ground.
- *   ⚠️ Settling writes the place with the first of a few seeds whose layout fits every Token
- *   (`Settling.seedFor`), and this reads the first: a place whose first layout leaves a Token out
- *   would settle with somewhat different ground. About 2 ms a cell, read once per cell.
+ * - **A place made by the terrain shares** shows the shares its seed rolls, the same before it is
+ *   settled (`Layout.rolledShares`, from the cell's mat as its one recipe: no mat is laid) and after
+ *   (its stored map's `recipe.shares`): its ground is made from the cell's own seed whatever seed its
+ *   Tokens are laid out with, so the dial is the place the player gets. Its cells come within half a
+ *   point of each share.
+ * - **A wild place's odd layout, and a place settled before the terrain shares**, count cells: once
+ *   settled the ones its Region stored (`regionGround`), before that the ground its layout would
+ *   start with (`Layout.groundCounts`). The Stone counted there is the `stone` ground: on such a
+ *   mountain or coast its patches, the biome's own rock or sand counting as land, as these dials
+ *   have always shown it. ⚠️ Settling writes such a place with the first of a few seeds whose layout
+ *   fits every Token (`Settling.seedFor`), and this reads the first: a place whose first layout
+ *   leaves a Token out settles with somewhat different ground.
  */
 
 const skillOf = (typeId) => getTokenType(typeId)?.config?.skill || null;
 
-/** Cell counts by world cell; a world never changes. */
+/** Dials by world cell; a world never changes. */
 const counted = new WeakMap();
 
-/** The ground counts, `{ water, stone, land, cells }`, of a cell not yet settled. */
+/** Rolled shares in percent as whole percentages that add up to 100. */
+function sharesOfRolled(rolled) {
+    return apportion({ water: rolled.water, grass: rolled.grass, stone: rolled.stone }, 100);
+}
+
+/**
+ * The ground counts, `{ water, stone, land, cells }`, of a cell not yet settled, by its layout's
+ * first ground (a ground by shares made whole: tens of milliseconds).
+ */
 export function cellGroundCounts(cell) {
     if (!cell) return null;
-    if (counted.has(cell)) return counted.get(cell);
+    const { recipes } = recipesOf(cell);
+    return groundCounts(budget(recipes, { cap: matCap() }), { seed: cell.seed >>> 0, mat: shippedMat() });
+}
+
+function recipesOf(cell) {
     const tables = worldTables();
     const hall = currentWorld()?.cells.find(c => c.ring === 0);
-    const { recipes } = recipesOfCell(cell, { tables, skillOf, hallOrigins: (hall?.origins || []).map(o => o.id) });
-    const counts = groundCounts(budget(recipes, { cap: matCap() }), { seed: cell.seed >>> 0, mat: shippedMat() });
-    counted.set(cell, counts);
-    return counts;
+    return recipesOfCell(cell, { tables, skillOf, hallOrigins: (hall?.origins || []).map(o => o.id) });
+}
+
+/** The dials of a cell not yet settled, `{ water, grass, stone }` in whole percent; read once per cell. */
+function cellShares(cell) {
+    if (counted.has(cell)) return counted.get(cell);
+    const { recipes } = recipesOf(cell);
+    const summary = budget(recipes, { cap: matCap() });
+    const rolled = rolledShares(summary, { seed: cell.seed >>> 0 });
+    const shares = rolled ? sharesOfRolled(rolled)
+        : groundShares(groundCounts(summary, { seed: cell.seed >>> 0, mat: shippedMat() }));
+    counted.set(cell, shares);
+    return shares;
 }
 
 /**
@@ -51,6 +77,13 @@ export function groundShares(counts) {
     return apportion({ water: counts.water, grass: counts.land, stone: counts.stone }, 100);
 }
 
+/** A settled Region's dials: its rolled shares when its ground was made by them, else its cells. */
+function regionShares(region) {
+    const rolled = region?.terrain?.recipe?.shares;
+    const valid = rolled && ['grass', 'stone', 'water'].every(t => Number.isFinite(rolled[t]));
+    return valid ? sharesOfRolled(rolled) : groundShares(regionGroundCounts(region));
+}
+
 /**
  * The ground dials of world cell `id`, `{ water, grass, stone }` in whole percent, or null with no
  * such cell: its Region's stored ground once settled, else what settling it would write.
@@ -59,8 +92,8 @@ export function placeGround(id, world = currentWorld()) {
     const cell = world?.cells.find(c => c.id === id);
     if (!cell) return null;
     const regionId = regionIdOfCell(id);
-    if (regionId) return groundShares(regionGroundCounts(Atlas.getRegion(regionId)));
+    if (regionId) return regionShares(Atlas.getRegion(regionId));
     // The Hall's cell is always the Starter Camp's; without one it is the meadow it is drawn as.
     if (cell.ring === 0) return groundShares(null);
-    return groundShares(cellGroundCounts(cell));
+    return cellShares(cell);
 }

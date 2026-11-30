@@ -65,8 +65,9 @@ export function buildGroundPlan(ground) {
     const pixels = resolveArtPixels(ground, true, blendBorders);
     const { width, height, palette, at } = pixels;
     const looks = palette.map(t => (getLook(ground.looks[t]) ? ground.looks[t] : DEFAULT_LOOK[t] || LOOKS.meadow.id));
-    // The generated sea measures furthest from the shore: first, so the bands reuse its walk.
-    const hall = hallSpot(ground.mat);
+    // The generated sea measures furthest from the shore: first, so the bands reuse its walk. The
+    // drawn-only sulphur lakes keep out of the ring round wherever the ground keeps the Hall.
+    const hall = ground.hall || hallSpot(ground.mat);
     const grass = buildGrassPlan(pixels, ground.seed, looks, {
         clear: { x: hall.x / PLAN_PIXEL_U, y: hall.y / PLAN_PIXEL_U, r: HALL_CLEARING / PLAN_PIXEL_U }
     });

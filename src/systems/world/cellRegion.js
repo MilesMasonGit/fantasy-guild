@@ -5,7 +5,8 @@ import { cellMat } from './cellMat.js';
 /**
  * Settling a cell writes its Region through the Atlas's generation (`Budget.js` → `Layout.js`):
  * one base recipe holding exactly the mat's natural work (`cellMat.js`), on its kit's ground, with
- * its camps, chests, and the water and Stone its biome's row rolled. The arrival's enemies are not in the recipe: they
+ * its camps, chests, and its biome row's terrain shares with the cell's seed to roll them from (a wild
+ * odd layout: the water and Stone its biome's row rolled). The arrival's enemies are not in the recipe: they
  * come onto the mat once the guild is there (`Arrival.js`).
  *
  * Pure: the caller hands it the tables, the Token skills and the name.
@@ -35,6 +36,10 @@ export function recipesOfMat(mat, { id, name = '' }) {
         nodes
     };
     if (mat.camps.length) base.camps = mat.camps.map(c => ({ ...c }));
+    if (mat.shares) {
+        base.shares = { grass: [...mat.shares.grass], stone: [...mat.shares.stone], water: [...mat.shares.water] };
+        base.groundSeed = mat.groundSeed >>> 0;
+    }
     if (Number.isFinite(mat.water)) base.water = mat.water;
     if (Array.isArray(mat.inland)) base.inland = [...mat.inland];
     else if (mat.inland) base.inland = mat.inland;

@@ -161,7 +161,10 @@ export function placeName(cell) {
     return flavourName(cell.seed >>> 0);
 }
 
-/** The layout a place is written with: the first of a few seeds in which every Token fits, else the first. */
+/**
+ * The layout a place is written with: the first of a few seeds in which every Token fits, else the first. A
+ * ground made by the terrain shares comes from the cell's own seed, so only the Tokens move from one try to the next.
+ */
 function seedFor(cell, recipes) {
     let seed = cell.seed >>> 0;
     for (let i = 0; i < LAYOUT_TRIES; i++) {
@@ -197,6 +200,8 @@ export function writePlace(cell, { cellId = null, save = true } = {}) {
     const describe = () => ({ word: recipes[0].name });
     const written = Atlas.settle({ ingredients: recipes, seed: seedFor(cell, recipes), describe, cellId, allowUnplaced: true, save: false });
     if (!written.success) return refuse(SETTLE_TEXT.NOT_WRITTEN, { written });
+    const made = written.region.terrain?.recipe;
+    if (made && !made.ok) logger.warn('World', `${cell.id}'s ground missed a ruling after every retry; it keeps its last attempt`);
     // ⚠️ The Atlas names a Region from its layout's seed, which moves on when a layout does not
     // fit: the place keeps the name the map showed.
     const name = placeName(cell);

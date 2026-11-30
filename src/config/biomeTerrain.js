@@ -1,16 +1,23 @@
-// each biome's terrain ranges: the water shapes it rolls, its sea's share, its Stone patches, and the look of its Grass, Stone and Water (pure, importing only the pure map look: the CMS reads it too)
+// each biome's terrain ranges: its shares of Grass, Stone and Water, the water shapes, sea and Stone patches of a wild place's odd layout, and the look of each terrain (pure, importing only pure config: the CMS reads it too)
 
 import { mapLookOf } from './biomeLook.js';
+import { BIOME_RECIPES } from './groundRecipe.js';
 
 /**
  * The biome table (`data/world.json` `biomes`, authored on the CMS's World page): per biome,
  *
- *     { water: ['lake_river', 'lake_river', 'lake'],  // the inland water shapes it may roll, one picked by the
- *                                                     // layout's seed; a shape listed twice comes twice as often
- *       sea: [0.3, 0.3],                              // [least, most] share of the mat the edge sea takes
- *       stone: [1, 3] }                               // [least, most] Stone patches (outcrops) on its mat
+ *     { shares: { grass: [0.6, 0.75],                 // [least, most] share of the mat each terrain takes on a
+ *                 stone: [0.1, 0.15],                 // new place, rolled once per place (`GroundMaker`); every
+ *                 water: [0.12, 0.25] },              // place keeps at least a tenth of each, water at most half
+ *       water: ['lake_river', 'lake_river', 'lake'],  // a wild place's odd layout: the inland water shapes it may
+ *                                                     // roll, one picked by the layout's seed (a shape listed
+ *                                                     // twice comes twice as often),
+ *       sea: [0.3, 0.3],                              // [least, most] share of the mat its edge sea takes,
+ *       stone: [1, 3] }                               // and [least, most] Stone patches (outcrops) on its mat
  *
- * Grass is what is left. A new place rolls each range once from its own seed (`rollBiomeTerrain`).
+ * A place made by the terrain-share recipe reads only `shares`; a wild place with an odd layout (islands, a chasm,
+ * mostly water, cramped) is made as places were before it, from `water`, `sea` and `stone`, rolled once from its
+ * own seed (`rollBiomeTerrain`). A row without `shares` takes its biome's in {@link BIOME_TERRAIN_DEFAULTS}.
  * A row may also hold `map`, the biome's look on the world map (`biomeLook.js`), and `looks`, the
  * look each of its three terrains is drawn in on a playmat (`{ grass, stone, water }`, ids of
  * {@link GROUND_LOOKS}; any left out is the built-in one, {@link BIOME_GROUND_LOOKS}): drawing only.
@@ -27,26 +34,33 @@ export const BIOMES = Object.freeze(['meadow', 'flower_meadow', 'forest', 'cherr
 /** The inland water shapes a row may name (`WaterShapes.WATER_KIND`'s values; a test keeps the two the same). */
 export const WATER_SHAPES = Object.freeze(['lake', 'lake_river', 'river', 'split', 'spring', 'mountain_river', 'pond', 'tarn', 'sulphur', 'marsh']);
 
-const row = (water, sea, stone) => Object.freeze({ water: Object.freeze(water), sea: Object.freeze([sea, sea]), stone: Object.freeze([stone, stone]) });
+/** The terrains a row's `shares` names, in the CMS's order. */
+export const SHARE_TERRAINS = Object.freeze(['grass', 'stone', 'water']);
+
+const sharesRow = (shares) => Object.freeze(Object.fromEntries(SHARE_TERRAINS.map(t => [t, Object.freeze([...shares[t]])])));
+const row = (water, sea, stone, shares = BIOME_RECIPES.meadow.shares) => Object.freeze({
+    shares: sharesRow(shares), water: Object.freeze(water), sea: Object.freeze([sea, sea]), stone: Object.freeze([stone, stone])
+});
 
 /**
- * The built-in rows: the water the settled world rounds gave each biome (`world5.py` to `world7.py`
- * in `docs/active/research/ground_gen/`), the Coast's sea, and each kit's Stone as its biome's.
+ * The built-in rows: each biome's shares (the concept doc's section 4 table, `groundRecipe.BIOME_RECIPES`), and for
+ * a wild place's odd layout the water the settled world rounds gave each biome (`world5.py` to `world7.py` in
+ * `docs/active/research/ground_gen/`), the Coast's sea, and each kit's Stone as its biome's.
  * ⚠️ The order of each water list is part of the roll: reordering it changes which shape a seed picks.
  */
 export const BIOME_TERRAIN_DEFAULTS = Object.freeze({
-    meadow: row(['lake_river', 'lake_river', 'lake', 'river', 'split', 'spring'], 0, 1),
-    flower_meadow: row(['lake_river', 'lake_river', 'lake', 'river', 'split', 'spring'], 0, 0),
-    forest: row(['pond'], 0, 2),
-    cherry_grove: row(['pond'], 0, 0),
-    mountain: row(['tarn', 'mountain_river'], 0, 5),
-    yellowstone: row(['sulphur'], 0, 0),
-    volcano: row([], 0, 0),
-    coast: row([], 0.3, 2),
-    bog: row(['marsh'], 0, 1)
+    meadow: row(['lake_river', 'lake_river', 'lake', 'river', 'split', 'spring'], 0, 1, BIOME_RECIPES.meadow.shares),
+    flower_meadow: row(['lake_river', 'lake_river', 'lake', 'river', 'split', 'spring'], 0, 0, BIOME_RECIPES.flower_meadow.shares),
+    forest: row(['pond'], 0, 2, BIOME_RECIPES.forest.shares),
+    cherry_grove: row(['pond'], 0, 0, BIOME_RECIPES.cherry_grove.shares),
+    mountain: row(['tarn', 'mountain_river'], 0, 5, BIOME_RECIPES.mountain.shares),
+    yellowstone: row(['sulphur'], 0, 0, BIOME_RECIPES.yellowstone.shares),
+    volcano: row([], 0, 0, BIOME_RECIPES.volcano.shares),
+    coast: row([], 0.3, 2, BIOME_RECIPES.coast.shares),
+    bog: row(['marsh'], 0, 1, BIOME_RECIPES.bog.shares)
 });
 
-/** A biome nothing is known about: no inland water, no sea, no Stone. */
+/** A biome nothing is known about: the meadow's shares; for an odd layout no inland water, no sea, no Stone. */
 export const EMPTY_BIOME_ROW = row([], 0, 0);
 
 /** The three terrains a biome names a look for, in the CMS's order. */
@@ -131,10 +145,18 @@ function rangeOf(raw, read, fallback) {
 const share = (v) => (finite(v) ? Math.min(1, Math.max(0, v)) : null);
 const patches = (v) => (Number.isInteger(v) && v >= 0 ? v : null);
 
+/** A row's `shares`, each terrain's `[least, most]` share of the mat, anything malformed taken from `fallback`. */
+function sharesOf(raw, fallback) {
+    const src = isObject(raw) ? raw : {};
+    const base = fallback || EMPTY_BIOME_ROW.shares;
+    return Object.fromEntries(SHARE_TERRAINS.map(t => [t, rangeOf(src[t], share, base[t])]));
+}
+
 /** One row in its one shape, anything malformed taken from `fallback`. */
 export function biomeRowOf(raw, fallback = EMPTY_BIOME_ROW) {
     const src = isObject(raw) ? raw : {};
     const out = {
+        shares: sharesOf(src.shares, fallback.shares),
         water: Array.isArray(src.water) ? src.water.filter(k => WATER_SHAPES.includes(k)) : [...fallback.water],
         sea: rangeOf(src.sea, share, fallback.sea),
         stone: rangeOf(src.stone, patches, fallback.stone)
