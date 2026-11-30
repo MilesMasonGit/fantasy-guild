@@ -27,8 +27,8 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 }));
 
 /**
- * A new game's Starter Camp has a small pond near the camp, where nothing stands (and a small Stone
- * patch, `StarterCampStone.test.js`): stored like a
+ * A new game's Starter Camp has a pond of at least a tenth of the mat, where nothing stands (and a
+ * Stone patch as big, `StarterCampStone.test.js`): stored like a
  * settled Region's water, so it is drawn and the Tokens keep off it. Every other Starter Camp (an
  * older save, a board built without a camp) stays all meadow.
  */
@@ -49,7 +49,7 @@ afterEach(() => {
 });
 
 describe('⭐ the Starter Camp\'s pond', () => {
-    it('⭐ a new game opens with a pond near the camp, off every Token, out of the Hall\'s clearing', () => {
+    it('⭐ a new game opens with a pond of at least a tenth of the mat, off every Token, out of the Hall\'s clearing', () => {
         for (const camp of [null, StarterCamp.starterCamp()]) {
             setStarterCampForTests(camp);
             newGame();
@@ -58,8 +58,7 @@ describe('⭐ the Starter Camp\'s pond', () => {
             const map = decodeTerrain(region.terrain);
             expect(map.water.shapes.map(s => s.k)).toEqual([SHAPE.LAKE]);
             const water = readWater(region.terrain.water);
-            const wet = [...map.cells].filter(i => map.legend[i] === TERRAIN.WATER).length;
-            expect(wet).toBeGreaterThan(3);
+            expect(StarterCamp.campGroundShares(region.terrain)[TERRAIN.WATER]).toBeGreaterThanOrEqual(StarterCamp.CAMP_FLOOR);
             const hall = BoardState.tokens().find(t => t.typeId === StarterCamp.GUILD_HALL_TYPE);
             for (const t of BoardState.tokens()) {
                 // Dry: grass, or the camp's Stone patch under a mine or a mining node.
@@ -67,11 +66,9 @@ describe('⭐ the Starter Camp\'s pond', () => {
                 expect(forRock ? [TERRAIN.GRASS, TERRAIN.STONE] : [TERRAIN.GRASS], t.typeId).toContain(terrainAt(region.terrain, t.x, t.y));
                 expect(waterFieldAt(water, t.x, t.y).f, t.typeId).toBeLessThan(-artRadiusOf(t.typeId));
             }
-            // Near the camp: its middle a few Tokens out from the Hall, past its clearing.
+            // Its middle past the Hall's clearing.
             const [{ lobes: [[x, y]] }] = water.shapes;
-            const d = Math.sqrt((x - hall.x) * (x - hall.x) + (y - hall.y) * (y - hall.y));
-            expect(d).toBeGreaterThan(HALL_CLEARING);
-            expect(d).toBeLessThan(700);
+            expect(Math.sqrt((x - hall.x) * (x - hall.x) + (y - hall.y) * (y - hall.y))).toBeGreaterThan(HALL_CLEARING);
             for (let a = -HALL_CLEARING; a <= HALL_CLEARING; a += TERRAIN_CELL) {
                 expect(waterFieldAt(water, hall.x + a, hall.y).f).toBeLessThan(0);
                 expect(waterFieldAt(water, hall.x, hall.y + a).f).toBeLessThan(0);

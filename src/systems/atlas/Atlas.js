@@ -19,7 +19,7 @@ import { TEXT, FLAVOUR_NAME_MAX, practicalName, flavourName } from './regionName
 import { describe as describeSummary } from './Budget.js';
 import { recipeOf, preview, regionBoard } from './Cartography.js';
 import { DEV_MAPS, asciiLayout } from './devMaps.js';
-import { layOnLiveBoard, starterCampTerrain } from './StarterCamp.js';
+import { layOnLiveBoard, starterCampTerrain, campGroundShortfall, CAMP_FLOOR } from './StarterCamp.js';
 
 export { recipeOf, preview } from './Cartography.js';
 
@@ -218,7 +218,7 @@ export function list() {
 /**
  * The Region a new game opens in: the live board, the Starter Camp. Given a camp
  * (`StarterCamp.starterCamp()`) and an empty mat, its Tokens are stood on the mat first, and the
- * camp gets its pond (`StarterCamp.starterCampTerrain`). Idempotent. A Starter Camp made any other
+ * camp gets its pond and Stone patch (`StarterCamp.starterCampTerrain`). Idempotent. A Starter Camp made any other
  * way (an older save, a board built without a camp) keeps no stored ground: all meadow.
  */
 export function createStarterRegion(camp = null) {
@@ -229,6 +229,10 @@ export function createStarterRegion(camp = null) {
     if (laid && region?.kind === REGION_KIND.STARTER && !region.terrain) {
         const standing = BoardState.tokens().map(t => ({ typeId: t.typeId, x: t.x, y: t.y }));
         region.terrain = starterCampTerrain(standing, { w: matW(), h: matH() }, region.seed);
+        const short = campGroundShortfall(region.terrain);
+        if (short.length) {
+            logger.warn('Atlas', `The Starter Camp's ground has under ${CAMP_FLOOR * 100} % ${short.join(' and ')}: its Tokens leave no room for it (spread them on the CMS's Starter Camp page).`);
+        }
     }
     return region;
 }
