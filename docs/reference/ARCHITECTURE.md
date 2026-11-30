@@ -458,10 +458,15 @@ card) ride on its recipe with its cell's seed (`cellMat` → `cellRegion` → `B
 `config/groundRecipe.js` holding each biome's water form and feature menu) make the whole ground
 first, from that seed alone: the Tokens then stand on it and never change it. Such a map stores,
 beside its 32-unit cells, `fine` (the 8-unit map it is drawn from, `FineGround.js`), `rivers`
-(their water shapes, drawn with their bars), `hall` (where the Hall lands: the middle unless water
-is there) and `recipe` (biome, seed, ranges, rolled shares, feature, attempts); `regionGround` then
+(their water shapes, drawn with their bars), `hall` (where the Hall lands: `GroundMaker.placeHall`'s
+roaming spot, dry with dry neighbours on a stretch of dry land roomy enough to build round, leaning
+to the middle; nothing cleared) and `recipe` (biome, seed, ranges, rolled shares, feature, attempts); `regionGround` then
 hands the painters 8-unit cells and a water field (`TerrainLattice` `fineWater`), and the world
-map's dials show the rolled shares (`Layout.rolledShares`, no mat laid). Every other ground (a wild
+map's dials show the rolled shares (`Layout.rolledShares`, no mat laid). On such a ground the layout
+measures "further out" from the Hall, stands each natural node on its own terrain by its work skill
+(`groundRecipe.WORK_TERRAIN`, any dry ground when squeezed out), and lays each enemy camp on its
+fitting ground (the Token's `campGround`, no outer band); `cellMat` leans the kit's work by the same
+rolled shares (`leanedWork`, the heroes kept busy held). Every other ground (a wild
 odd layout, the dev maps, every place settled before) is the old water-then-Stone-then-follow-the-
 nodes generator, unchanged; a stored map without `fine` is drawn and read as before.
 
