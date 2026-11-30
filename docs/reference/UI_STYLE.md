@@ -51,8 +51,8 @@ clunky labels like "LVL 03" where "3/99" says it better.
 - **The Token card's middle** (owner, 2026-11-29): the stat line first (never in the name
   band; no Charges cell, a count of charges reads among the Events), then the choice (recipe,
   crop, build, call, camp or kind: one face, a heading, the choice's output drawn large as its
-  picture, apart from the Loot below), then the rest, the mastery dial last. Demolish is an icon
-  in the name band. An enemy's card shows no combat stat block: the fight window has it.
+  picture, apart from the Loot below, its Change button beside the picture under the name),
+  then the rest, the mastery dial last. Demolish is an icon in the name band (a pixel bomb). An enemy's card shows no combat stat block: the fight window has it.
 - **Pixel frames: nine-slice pictures** (owner, 2026-10-09; research in
   `docs/active/research/pixel_borders.md`, demo approach B). A tiny 7×7
   picture (3 px corners, 1 px edge, 1 px centre, 1 px = 1 art pixel) drawn
