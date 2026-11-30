@@ -2,6 +2,10 @@
 
 *Replaced whole each time. Written Sun 29 Nov 2026, morning, by the director of batch 17, with the session still open and its own queue empty. Read `CLAUDE.md`, this file and `STATUS.md` (the "Director, batch 17" section and "Questions for the owner"), then verify with `git worktree list` and `git log --oneline -5`.*
 
+## ⚠️ Newer than this file: read STATUS.md first
+
+This handoff was written Sun 29 Nov. The session ran on to Wed 2 Dec and paused at a usage limit. **The top summaries of `STATUS.md` ("Director, batch 17") hold the current state**: the whole polish pass 970, briefs 980 and 990 T1 to T5, the rivers pick (option C, not yet built) and the eye-check branch `eye/features-1128` at tag eye1129-14 with a gate whose result was not yet read. Everything below is older.
+
 ## Where things stand
 
 The owner said (28 Nov night): keep building; the eye-checks come once the queue is clear. The director's own queue is now empty. Everything left waits on someone else:
