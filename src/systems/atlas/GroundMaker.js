@@ -1,6 +1,6 @@
 // a place's Grass, Stone and Water from its biome's shares and a seed: big regions in from the edges, wandering edges, water in its named form
 
-import { noiseLayer, noiseAt, hash32, planWater, readWater, rasterise } from './WaterShapes.js';
+import { noiseLayer, hash32, planWater, readWater, rasterise } from './WaterShapes.js';
 import { mulberry32 } from './seededRandom.js';
 import { TERRAIN_CELL } from './TerrainMap.js';
 import {

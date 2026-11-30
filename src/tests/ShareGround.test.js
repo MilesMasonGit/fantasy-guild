@@ -20,15 +20,15 @@ import { recipesOfCell } from '../systems/world/cellRegion.js';
 import { cellMat } from '../systems/world/cellMat.js';
 import { EXTREME } from '../systems/world/generate.js';
 import { budget } from '../systems/atlas/Budget.js';
-import { layout, groundCounts, rolledShares, hallSpot, HALL_CLEARING } from '../systems/atlas/Layout.js';
-import { layoutOptions, shippedMat } from '../systems/atlas/layoutInputs.js';
+import { layout, rolledShares, hallSpot, HALL_CLEARING } from '../systems/atlas/Layout.js';
+import { layoutOptions } from '../systems/atlas/layoutInputs.js';
 import { makeGround, rangesOf, rollGround, CODE, SAMPLES } from '../systems/atlas/GroundMaker.js';
 import { encodeFine, decodeFine, fineWaterField, FINE, FINE_LEGEND } from '../systems/atlas/FineGround.js';
 import { regionGround, regionGroundCounts } from '../systems/atlas/regionGround.js';
 import { decodeTerrain, encodeTerrain, terrainAt, TERRAIN, TERRAIN_CELL } from '../systems/atlas/TerrainMap.js';
 import { readWater, STYLE } from '../systems/atlas/WaterShapes.js';
 import { mulberry32 } from '../systems/atlas/seededRandom.js';
-import { BIOME_RECIPES, recipeOfBiome, FLOOR, WATER_CAP, RECIPE, TOKEN_GAP, REGION_TOKENS, WATER_FORM } from '../config/groundRecipe.js';
+import { BIOME_RECIPES, recipeOfBiome, FLOOR, WATER_CAP, RECIPE, REGION_TOKENS, WATER_FORM } from '../config/groundRecipe.js';
 import { BIOMES, BIOME_TERRAIN_DEFAULTS, biomeRowOf, normaliseBiomeTable } from '../config/biomeTerrain.js';
 import { biomeTableProblems, normaliseWorldTables } from '../config/worldTablesShape.js';
 import { PLACEHOLDER_WORLD_TABLES } from '../config/worldPlaceholder.js';
@@ -45,6 +45,9 @@ vi.mock('../systems/core/NotificationSystem.js', () => ({
 vi.mock('../systems/progression/RegistryManager.js', () => ({
     RegistryManager: { recordItemGain: vi.fn() }
 }));
+
+// A mat takes about 70 ms; under the whole suite's load a test making a few dozen takes many seconds.
+vi.setConfig({ testTimeout: 120000 });
 
 /**
  * ⭐ The new ground (brief 990 T2, T-809): each kind of place has its own mix of Grass, Stone and

@@ -1,6 +1,6 @@
 // scatter: small flat bits on the ground in groups, cut from the prop sheets
 
-import { hash01 } from './TerrainLattice.js';
+import { hash01, CELL_PX } from './TerrainLattice.js';
 import { PROP_PX, PROP_SHEET_CELLS, propsOf } from '../../../../config/registries/terrainRegistry.js';
 import { tuning } from './playmatTuning.js';
 
@@ -86,9 +86,11 @@ export function propsForGround(ground, pixels) {
     const spread = tuning('propGroupSpread') / 2;
     const { least, most } = groupSizes();
     const meanSize = (least + most) / 2;
-    const blockPx = BLOCK_CELLS * cellPx;
-    const blocksX = Math.ceil(cols / BLOCK_CELLS);
-    const blocksY = Math.ceil(rows / BLOCK_CELLS);
+    // A block is a Token wide whatever the ground's cells: a ground drawn from 8-unit cells would
+    // otherwise grow sixteen times the groups.
+    const blockPx = BLOCK_CELLS * CELL_PX;
+    const blocksX = Math.ceil(width / blockPx);
+    const blocksY = Math.ceil(height / blockPx);
     const out = [];
     // Two props on one foot would draw one over the other for nothing, and leave the order a tie.
     const taken = new Set();

@@ -68,7 +68,7 @@ top folders by import count from `npm run depcruise` (JSON output, 604 modules, 
 | `src/systems/combat/` | 9 / 1,152 | Attack resolution and the combat maths (`CombatFormulas.js`), loot rolls, wounded clock, defeat penalties. | `CombatProcessor.js`, `WoundedSystem.js` | config, core, utils, hero |
 | `src/systems/equipment/` | 7 / 688 | Gear and tools held by heroes, breakage, starter tools. | `EquipmentManager.js` | config, state |
 | `src/systems/inventory/` | 5 / 723 | The Bank: add/remove, tabs, rate tracking. | `InventoryManager.js` | utils, config, core |
-| `src/systems/atlas/` | 15 / 5,238 | Regions and travel (`Atlas.js`), Region generation from map ingredients (`Budget.js`, `Layout.js`, `WaterShapes.js`), the Starter Camp. | `Atlas.js` | config, board, core |
+| `src/systems/atlas/` | 17 / 6,600 | Regions and travel (`Atlas.js`), Region generation from map ingredients (`Budget.js`, `Layout.js`, `WaterShapes.js`; a world place's ground by the terrain shares, `GroundMaker.js` and `FineGround.js`), the Starter Camp. | `Atlas.js` | config, board, core |
 | `src/systems/world/` | 13 / 2,172 | The run's hex world map, generated once at a new game (`generate.js`), settling cells (`Settling.js`, `Arrival.js`). | `World.js` | config, atlas, board |
 | `src/systems/progression/` | 8 / 1,955 | Guild Hall upgrades (`GuildUpgradeManager.js`), discoveries and the collection log, and **`ledger/`** (`engine.js`, `plan.js`): the Encyclopedia's reach engine, which the CMS's economy simulator (`cms/src/engine/ledger/`) also uses (§2.1). | `GuildUpgradeManager.js`, `ledger/engine.js` | config, effects, core, world, atlas (`TerrainMap`, for where an event's fishing spot may land) |
 | `src/systems/quests/` | 5 / 484 | The lesson reports (`QuestManager.js`: the engine events Limes's lessons count); Limes the guide: its save section (`LimesGuide.js`), its lessons (`lessonPlan.js`, progress in `LimesLessons.js`) and every word it says (`limesText.js`). | `QuestManager.js` | config, board |
@@ -450,6 +450,20 @@ biome's row in the world tables names its Grass, Stone and Water looks (`biomeTe
 `groundLooksOf`, authored on the CMS's Biome playmat look card, built-in ones in
 `BIOME_GROUND_LOOKS`); a biome's own ground word takes its look for that terrain, and Stone
 patches on a biome whose own ground is rock or sand keep the plain Stone look.
+
+**Two ways a place's ground is made.** A world place (not a wild odd layout) is made by the
+terrain-share recipe: its biome row's `shares` (`biomeTerrain.js`, the CMS's Biome ground shares
+card) ride on its recipe with its cell's seed (`cellMat` → `cellRegion` → `Budget`'s
+`ground.recipe`), and `Layout.shareGround` has `GroundMaker.js` (the owner's settled prototype,
+`config/groundRecipe.js` holding each biome's water form and feature menu) make the whole ground
+first, from that seed alone: the Tokens then stand on it and never change it. Such a map stores,
+beside its 32-unit cells, `fine` (the 8-unit map it is drawn from, `FineGround.js`), `rivers`
+(their water shapes, drawn with their bars), `hall` (where the Hall lands: the middle unless water
+is there) and `recipe` (biome, seed, ranges, rolled shares, feature, attempts); `regionGround` then
+hands the painters 8-unit cells and a water field (`TerrainLattice` `fineWater`), and the world
+map's dials show the rolled shares (`Layout.rolledShares`, no mat laid). Every other ground (a wild
+odd layout, the dev maps, every place settled before) is the old water-then-Stone-then-follow-the-
+nodes generator, unchanged; a stored map without `fine` is drawn and read as before.
 
 ### 5.4 drawingPause: what stops when minimised
 

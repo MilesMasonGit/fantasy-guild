@@ -102,7 +102,7 @@ describe('the ground dials', () => {
             expect(written.region.terrain.recipe, cell.id).toBeTruthy();
             for (const t of ['water', 'grass', 'stone']) expect(Math.abs(cells[t] - after[t]), `${cell.id} ${t}`).toBeLessThanOrEqual(2);
         }
-    });
+    }, 60000);
 
     it('a settled place reads its stored ground; the Hall\'s cell is the Starter Camp\'s', () => {
         const camp = Atlas.getRegion(World.regionIdOfCell(HALL_CELL));

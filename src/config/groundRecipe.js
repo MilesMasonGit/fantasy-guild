@@ -1,7 +1,7 @@
 // the recipe a settled place's ground is made by: each biome's terrain shares, water form and feature menu, and the shared dials (pure: the CMS reads it too)
 
 /**
- * The owner's settled recipe (brief 980's three prototype rounds, `docs/active/research/ground_gen/recipe_for_990.md`;
+ * The owner's settled recipe (three prototype rounds, `docs/active/research/ground_gen/recipe_for_990.md`;
  * the reference implementation is `round2.mjs` with `round2_dials.mjs` there). `GroundMaker.js` makes a mat's
  * Grass, Stone and Water from it. Mat units throughout.
  *
@@ -94,7 +94,7 @@ const shares = (grass, stone, water) => Object.freeze({
 const biome = (row) => Object.freeze({ ...row, order: Object.freeze(row.order), features: Object.freeze(row.features) });
 
 /**
- * Each biome's recipe. The game's nine biomes, and the six brief 990's waves will add (`lavender`, `geyser`, `ash`,
+ * Each biome's recipe. The game's nine biomes, and six the biome waves will add (`lavender`, `geyser`, `ash`,
  * `lake_country`, `snowfield`, `desert`), whose rows wait here so a wave only names the biome.
  */
 export const BIOME_RECIPES = Object.freeze({

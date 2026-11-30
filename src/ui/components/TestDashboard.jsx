@@ -11,6 +11,7 @@ import { FaithDevSection } from '../dev/FaithDevSection.jsx';
 import { setUpCrimeScene } from '../dev/crimeScene.js';
 import { setUpCoinScene } from '../dev/coinScene.js';
 import { setUpManyHandsScene } from '../dev/manyHandsScene.js';
+import { setUpNewGroundScene } from '../dev/newGroundScene.js';
 import { ScienceDevSection } from '../dev/ScienceDevSection.jsx';
 import { CombatStylesDevSection } from '../dev/CombatStylesDevSection.jsx';
 import { CombatTricksDevSection } from '../dev/CombatTricksDevSection.jsx';
@@ -276,6 +277,21 @@ export const TestDashboard = /* @__PURE__ */ React.memo(() => {
                                 }}
                             >
                                 Set up a Hideout scene
+                            </button>
+                        </div>
+                        {/* ⚠️ Temporary: the new ground's eye-check scene, deleted with its test once the look is accepted. */}
+                        <div className="mb-3 pb-3 border-b border-gi-border space-y-1" data-testid="qa-new-ground-scene">
+                            <div className={labelClass}>Eye-check: New ground</div>
+                            <button
+                                type="button"
+                                data-qa-new-ground-scene
+                                className={cn(buttonClass, 'w-full')}
+                                onClick={() => {
+                                    const r = setUpNewGroundScene();
+                                    say(r.ok ? `${r.settled.length} places settled for free: travel to each from the Atlas or the World Map` : r.error);
+                                }}
+                            >
+                                Settle three places of each kind
                             </button>
                         </div>
                         {/* ⚠️ Temporary: the coin costs and drops eye-check's scene, deleted with its test once the look is accepted. */}
