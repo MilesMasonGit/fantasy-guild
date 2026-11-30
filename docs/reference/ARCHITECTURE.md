@@ -458,11 +458,16 @@ terrain-share recipe: its biome row's `shares` (`biomeTerrain.js`, the CMS's Bio
 card) ride on its recipe with its cell's seed (`cellMat` → `cellRegion` → `Budget`'s
 `ground.recipe`), and `Layout.shareGround` has `GroundMaker.js` (the owner's settled prototype,
 `config/groundRecipe.js` holding each biome's water form and feature menu) make the whole ground
-first, from that seed alone: the Tokens then stand on it and never change it. Such a map stores,
-beside its 32-unit cells, `fine` (the 8-unit map it is drawn from, `FineGround.js`), `rivers`
-(their water shapes, drawn with their bars), `hall` (where the Hall lands: `GroundMaker.placeHall`'s
+first, from that seed alone: the Tokens then stand on it and never change it. Its rivers are
+ordinary water (`RiverWater.js`: the game's courses laid with ragged banks, mouths, pools, islands,
+stopped where they enter a lake or the sea, before the water's last fit). Such a map stores,
+beside its 32-unit cells, `fine` (the 8-unit map it is drawn from, `FineGround.js`, rivers in it as
+water), `bars` (where sand or gravel lies in the rivers' bends, drawing only), `hall` (where the Hall lands: `GroundMaker.placeHall`'s
 roaming spot, dry with dry neighbours on a stretch of dry land roomy enough to build round, leaning
-to the middle; nothing cleared) and `recipe` (biome, seed, ranges, rolled shares, feature, attempts); `regionGround` then
+to the middle; nothing cleared) and `recipe` (biome, seed, ranges, rolled shares, feature, attempts;
+`v` 2). A map of `v` 1 (dev saves from before the rivers were water) also stores `rivers`, their
+record, and is drawn from it with its stamped bars and its field kind by kind; from `v` 2 the
+water's field is measured to the nearest land (`fineWaterField` joined). `regionGround` then
 hands the painters 8-unit cells and a water field (`TerrainLattice` `fineWater`), and the world
 map's dials show the rolled shares (`Layout.rolledShares`, no mat laid). On such a ground the layout
 measures "further out" from the Hall, stands each natural node on its own terrain by its work skill
@@ -474,10 +479,12 @@ nodes generator, unchanged; a stored map without `fine` is drawn and read as bef
 
 **Transition ground (drawing only).** On a ground with `fine`, `resolveArtPixels` first has
 `TerrainMargins.layMargins` lay broken margins on its own copy of the 8-unit cells, before the
-ragged borders and the blends draw them: mud and reeds (`margin:mud`) on the grass beside water
-whose look has `margin` (the lakes, rivers and ponds; not the sea or a spring), scree
-(`margin:scree`) on the grass beside rock (the Stone and Mountain looks; not sand or basalt). The
-looks are `terrainRegistry.MARGIN_LOOKS` (code-made stand-ins, not offered to biomes). The beach
+ragged borders and the blends draw them: first the rivers' bars where the map stores them
+(`margin:sand` on grass and sand, `margin:gravel` on rock, `terrainRegistry.barOn`), then mud and
+reeds (`margin:mud`) on the grass beside water whose look has `margin` (the lakes, rivers and ponds,
+read from the fine map alone; not the sea or a spring), scree (`margin:scree`) on the grass beside
+rock (the Stone and Mountain looks; not sand or basalt). The looks are `terrainRegistry.MARGIN_LOOKS`
+(code-made stand-ins, not offered to biomes). The beach
 and shallows on such a ground take their own wider sliders (`TerrainMargins.shoreWidth`). Nothing
 stored or read by a rule changes; the switch is the tuner's Transition ground.
 
