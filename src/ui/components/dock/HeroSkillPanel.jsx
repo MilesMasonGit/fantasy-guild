@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { cn } from '../../utils/cn.js';
 import { useEscapeLayer } from '../../utils/escapeLayers.js';
 import { PixelFrame, FRAME_KIND } from '../base/PixelFrame.jsx';
-import { PixelGlyph } from '../base/PixelGlyph.jsx';
+import { PixelBook } from '../base/PixelBook.jsx';
 import { ArrowScrollList } from '../base/ArrowScrollList.jsx';
 import { CloseX } from '../base/CloseX.jsx';
 import { SkillIcon } from '../base/SkillIcon.jsx';
@@ -84,7 +84,7 @@ export const HeroSkillPanel = ({ heroId, row, onClose, onLookUp, style }) => {
                         onClick={onLookUp}
                         className="ui-icon-button w-8 h-8 flex items-center justify-center text-gi-muted hover:text-white cursor-pointer"
                     >
-                        <PixelGlyph name="book" />
+                        <PixelBook />
                     </button>
                 </div>
                 {purpose && <p data-hero-skill-panel-purpose className="ui-text-body text-gi-text leading-snug">{purpose}</p>}

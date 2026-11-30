@@ -120,7 +120,7 @@ export function studyBlockOf(instance, def, src = liveStudySources()) {
         skillName,
         maxLevel,
         options,
-        change: { label: kind ? 'Change kind' : 'Choose a kind', chosen: !!kind }
+        change: { label: kind ? 'Change Target' : 'Choose Target', chosen: !!kind }
     };
 }
 

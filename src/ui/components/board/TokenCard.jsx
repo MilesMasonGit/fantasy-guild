@@ -9,6 +9,7 @@ import { Tooltip } from '../base/Tooltip.jsx';
 import { EffectName } from '../base/EffectName.jsx';
 import { explainLinesOf } from '../base/effectExplain.js';
 import { PixelGlyph } from '../base/PixelGlyph.jsx';
+import { PixelBook } from '../base/PixelBook.jsx';
 import { LandmarkBlock } from '../drawer/LandmarkBlock.jsx';
 import { LeaveMatControl, DemolishButton } from '../drawer/LeaveMatControl.jsx';
 import { useTokenDetail } from './useTokenDetail.js';
@@ -28,7 +29,6 @@ import { GameState } from '../../../state/GameState.js';
 import { RecipeList } from './RecipeList.jsx';
 import { takeRecipeListRequest, onRecipeListRequest } from './recipeFlip.js';
 import { CloseX } from '../base/CloseX.jsx';
-import { LimesBlurb } from '../limes/LimesBlurb.jsx';
 import { StatCell } from '../base/StatCell.jsx';
 import { TokenSprite, TOKEN_SURFACE } from '../base/TokenSprite.jsx';
 import { lookUpRibbon, lookUpToken, lookUpRecipe, lookUpItem } from '../encyclopedia/encyclopediaLink.js';
@@ -52,6 +52,13 @@ export const CARD_ART_PX = 256;
 
 /** The card's width in screen pixels. */
 export const CARD_WIDTH_PX = 320;
+
+/**
+ * The widest the card grows so its two titles (the name, the choice's name) stay on one line
+ * (owner 2026-11-30): with its frame and tail it still stands beside a Token on a 1280 px window.
+ * Past it a title is cut with an ellipsis, its hover the whole name.
+ */
+export const CARD_MAX_WIDTH_PX = 440;
 
 /** The window of art between the name and the panel. */
 const CARD_ART_GAP_PX = 96;
@@ -117,13 +124,13 @@ const LookUpButton = ({ onClick }) => (
         onClick={(e) => { e.stopPropagation(); onClick(); }}
         className="shrink-0 w-8 h-8 flex items-center justify-center text-gi-muted hover:text-white cursor-pointer"
     >
-        <PixelGlyph name="book" />
+        <PixelBook />
     </button>
 );
 
 /**
- * The header: the Token's name on its band; on a card opened from the mat, Demolish, Limes, the
- * book and the X at its right. Over a scene the band is a see-through dark strip, so the scene
+ * The header: the Token's name on its band, on one line; on a card opened from the mat, Demolish,
+ * the book and the X at its right. Over a scene the band is a see-through dark strip, so the scene
  * runs behind it (owner 2026-11-29); the name keeps the words' hard black outline.
  */
 const NameBlock = ({ name, onClose, onLookUp, instanceId, overArt, className }) => (
@@ -132,9 +139,10 @@ const NameBlock = ({ name, onClose, onLookUp, instanceId, overArt, className }) 
         data-card-band={overArt ? 'scene' : 'plain'}
         className={cn('flex items-center gap-1 pl-2 pr-1 py-1 border-b-2 border-white/30', overArt ? 'bg-black/45' : 'bg-black/80', className)}
     >
-        <h3 className="flex-1 min-w-0 ui-text-title font-bold text-white leading-tight select-text">{name}</h3>
+        <h3 data-card-title title={name} className="flex-1 min-w-0 ui-text-title font-bold text-white leading-tight select-text whitespace-nowrap overflow-hidden text-ellipsis">
+            <span data-card-title-text>{name}</span>
+        </h3>
         {onClose && instanceId != null && <DemolishButton instanceId={instanceId} />}
-        {onClose && <LimesBlurb spot="tokenCard" />}
         {onLookUp && <LookUpButton onClick={onLookUp} />}
         {onClose && (
             <CloseX data-card-close onClick={(e) => { e.stopPropagation(); onClose(); }} />
@@ -851,6 +859,25 @@ export const TokenCard = ({ typeId, instanceId = null, onClose = null, onViewCha
     // A Many Hands station's second picker: the recipe list again, for its second recipe.
     const secondBlock = model?.blocks.find(b => b.id === CARD_BLOCK.SECOND) || null;
     const secondListing = view === 'second' && !!secondBlock && !!instance;
+    const cardRef = useRef(null);
+    const [titleWidth, setTitleWidth] = useState(CARD_WIDTH_PX);
+    // The card as wide as its widest title on one line needs: the card's width less the room the
+    // title has, plus the title's own width, between the usual width and the cap. Read after each
+    // draw; it moves only when a name does.
+    useLayoutEffect(() => {
+        const el = cardRef.current;
+        if (!el || listing || secondListing) return;
+        let want = CARD_WIDTH_PX;
+        for (const title of el.querySelectorAll('[data-card-title]')) {
+            const text = title.querySelector('[data-card-title-text]');
+            if (text) want = Math.max(want, el.offsetWidth - title.clientWidth + text.offsetWidth);
+        }
+        want = Math.min(CARD_MAX_WIDTH_PX, Math.ceil(want));
+        if (want !== titleWidth) {
+            setTitleWidth(want);
+            onViewChange?.(view);
+        }
+    });
     if (!model) return null;
     const { art } = model;
 
@@ -987,8 +1014,9 @@ export const TokenCard = ({ typeId, instanceId = null, onClose = null, onViewCha
             data-token-card={model.enemy ? 'enemy' : 'token'}
             data-card-art={art ? art.source : 'none'}
             data-card-view={secondListing ? 'second' : listing ? 'recipes' : 'card'}
+            ref={cardRef}
             className="relative overflow-hidden flex flex-col max-h-[75vh]"
-            style={listing || secondListing ? { width: 'max-content', minWidth: CARD_WIDTH_PX, maxWidth: 'calc(100vw - 48px)' } : { width: CARD_WIDTH_PX }}
+            style={listing || secondListing ? { width: 'max-content', minWidth: CARD_WIDTH_PX, maxWidth: 'calc(100vw - 48px)' } : { width: titleWidth }}
         >
             <CardBody art={art} header={header} panel={panel} listing={listing || secondListing} />
         </div>

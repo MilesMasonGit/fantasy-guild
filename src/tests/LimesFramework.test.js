@@ -288,9 +288,10 @@ describe('the small Limes on the Upgrade drawer, the Token card, the fight windo
         expect(document.querySelectorAll('[data-limes-blurb="hallStar"]')).toHaveLength(1);
     });
 
-    it('the Token card opened from the mat has one in its header; a card with no X (the style sheet) has none', () => {
+    it('the Token card has none, opened from the mat or not (owner 2026-11-30: Limes left its band)', () => {
         render(h(TokenCard, { typeId: GUILD_HALL_TYPE, onClose: noop }));
-        expect(q('[data-card-block="name"] [data-limes-blurb="tokenCard"]')).not.toBeNull();
+        expect(q('[data-token-card]')).not.toBeNull();
+        expect(q('[data-limes-blurb]')).toBeNull();
         cleanup();
         render(h(TokenCard, { typeId: GUILD_HALL_TYPE }));
         expect(q('[data-token-card]')).not.toBeNull();

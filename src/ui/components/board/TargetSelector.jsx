@@ -24,7 +24,7 @@ const attr = (name, value = '') => ({ [name]: value });
 /** The choice's own picture: a Token's art on the inspect surface, an item's icon at the same size. */
 export const CHOICE_PICTURE_PX = 64;
 
-/** A target: its art (left out where the face draws it large), its name, and a line under it (the level it is measured at). */
+/** A target: its art (left out where the face draws it large, the name then one line, a title), its name, and a line under it. */
 export const TargetName = ({ target, art = true }) => (
     <span className="flex items-center gap-2 min-w-0">
         {art && (
@@ -32,8 +32,14 @@ export const TargetName = ({ target, art = true }) => (
                 <TokenSprite typeId={target.typeId} surface={TOKEN_SURFACE.CATALOGUE} alt="" />
             </span>
         )}
-        <span className="flex flex-col min-w-0 leading-tight">
-            <span className="ui-text-body font-bold text-white truncate">{target.name}</span>
+        <span className="flex flex-col min-w-0 flex-1 leading-tight">
+            {art
+                ? <span className="ui-text-body font-bold text-white truncate">{target.name}</span>
+                : (
+                    <span data-card-title title={target.name} className="ui-text-body font-bold text-white whitespace-nowrap overflow-hidden text-ellipsis">
+                        <span data-card-title-text>{target.name}</span>
+                    </span>
+                )}
             {target.sub && <span className="ui-text-small text-gi-muted">{target.sub}</span>}
         </span>
     </span>
@@ -84,7 +90,7 @@ export const TargetChoice = ({ mark, block, heading, chosen, chosenAttr, noneTex
         heading={heading}
         data-target-choice={mark}
         picture={chosen ? <TokenSprite typeId={chosen.typeId} surface={TOKEN_SURFACE.INSPECT} size={CHOICE_PICTURE_PX} alt="" /> : null}
-        pick={chosen ? <span data-target-chosen={chosen.id} {...chosenAttr}><TargetName target={chosen} art={false} /></span> : null}
+        pick={chosen ? <span data-target-chosen={chosen.id} {...chosenAttr} className="flex min-w-0"><TargetName target={chosen} art={false} /></span> : null}
         noneText={noneText}
         noneAttr={noneAttr}
         changeLabel={changeLabel}

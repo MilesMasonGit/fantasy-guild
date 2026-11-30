@@ -358,8 +358,8 @@ describe('one selector for both', () => {
         const k = partsOf(kinds);
         expect(c).toEqual({ ...k });
         expect(c).toMatchObject({ choice: true, chosenArt: true, list: true, rows: 2, selected: 1 });
-        expect(camps.querySelector('[data-card-change-camp]').textContent).toBe('Change camp');
-        expect(kinds.querySelector('[data-card-change-node]').textContent).toBe('Change kind');
+        expect(camps.querySelector('[data-card-change-camp]').textContent).toBe('Change Target');
+        expect(kinds.querySelector('[data-card-change-node]').textContent).toBe('Change Target');
         expect(camps.querySelector(`[data-camp-selected="true"]`).getAttribute('data-camp-option')).toBe(a.id);
         expect(kinds.querySelector(`[data-node-selected="true"]`).getAttribute('data-node-option')).toBe(VEIN);
     });

@@ -21,20 +21,25 @@ export const RecipeOutput = ({ out }) => {
     return <ItemIcon item={out.itemId} size={CHOICE_PICTURE_PX} />;
 };
 
-/** The recipe picked, as a link to its Encyclopedia page, with a line under it (a summon's skill). */
+/** The recipe picked, on one line, as a link to its Encyclopedia page, with a line under it (what a summon works). */
 export const RecipeName = ({ recipeId, name, sub }) => (
     <span className="flex flex-col min-w-0 leading-tight">
         {recipeId ? (
             <button
                 type="button"
                 data-card-recipe-link={recipeId}
-                title={t('encyclopedia.lookUp')}
+                data-card-title
+                title={`${name}: ${t('encyclopedia.lookUp')}`}
                 onClick={(e) => { e.stopPropagation(); lookUpRecipe(recipeId); }}
-                className="self-start ui-text-body font-bold text-white hover:underline cursor-pointer text-left"
+                className="self-stretch min-w-0 ui-text-body font-bold text-white hover:underline cursor-pointer text-left whitespace-nowrap overflow-hidden text-ellipsis"
             >
-                {name}
+                <span data-card-title-text>{name}</span>
             </button>
-        ) : <span className="ui-text-body font-bold text-white">{name}</span>}
+        ) : (
+            <span data-card-title title={name} className="min-w-0 ui-text-body font-bold text-white whitespace-nowrap overflow-hidden text-ellipsis">
+                <span data-card-title-text>{name}</span>
+            </span>
+        )}
         {sub && <span data-card-recipe-sub className="ui-text-small text-gi-muted">{sub}</span>}
     </span>
 );

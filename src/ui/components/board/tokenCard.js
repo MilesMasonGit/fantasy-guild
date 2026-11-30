@@ -553,7 +553,7 @@ function spawnCardLine(def, status, src) {
  * A Token's card: name; work (skill, level, XP); cycle (time, or the chance it runs out; a count of
  * charges reads among the lifecycle lines); the current recipe
  * (needs, tools, makes, rare finds or a water's fish and catches, and a station's Change recipe), or a
- * Hideout's theft (its camp, what it steals, the odds of a catch, Change camp); lifecycle lines;
+ * Hideout's theft (its camp, what it steals, the odds of a catch, Change Target); lifecycle lines;
  * what it boosts.
  * An enemy's card: name; HP; combat (style, level, XP a kill, its kinds' names once fought); drops
  * and rare finds; its kind's mastery. Its fight numbers are the fight window's.
@@ -665,7 +665,7 @@ export function tokenCardModel(typeId, instanceId = null, src = liveCardSources(
         const catches = water ? catchBlockOf(def, instance, src) : null;
         const fish = water ? fishBlockOf(def, instance, src) : null;
         const out = recipe ? mainOutputOf(recipe.outputs) : null;
-        const heading = def.foundation ? 'Builds' : isField ? 'Crop' : def.summonCircle ? 'Calls' : 'Recipe';
+        const heading = def.foundation ? 'Builds' : isField ? 'Crop' : def.summonCircle ? 'Summon' : 'Recipe';
         const sub = out?.typeId ? summonSkillsText(out.typeId, src) : null;
         if (needs.length || tools.length || makes.length || bonus.length || rare || change || catches || fish) {
             blocks.push({ id: CARD_BLOCK.RECIPE, recipeName: recipe?.name || null, recipeId: recipe?.id || null, heading, out, sub, needs, tools, makes, bonus, rare, change, catches, fish });
@@ -675,7 +675,7 @@ export function tokenCardModel(typeId, instanceId = null, src = liveCardSources(
         if (second) blocks.push(second);
         // A Hideout: the camp it robs, what a theft takes, the odds of a catch (`hideoutCard.js`).
         if (isHideout(def) && src.theft) blocks.push({ id: CARD_BLOCK.THEFT, ...src.theft(instance, def) });
-        // A Laboratory: the kind it studies, its mastery, Change kind (`laboratoryCard.js`).
+        // A Laboratory: the kind it studies, its mastery, Change Target (`laboratoryCard.js`).
         if (isLaboratory(def) && src.study) blocks.push({ id: CARD_BLOCK.STUDY, ...src.study(instance, def) });
     }
 

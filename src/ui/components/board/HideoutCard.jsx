@@ -8,7 +8,7 @@ import { chanceText } from '../../../utils/Formatters.js';
 import { lookUpRibbon } from '../encyclopedia/encyclopediaLink.js';
 
 /**
- * A Hideout's card (`hideoutCard.js` says what): the camp it robs with Change camp, a guard on it,
+ * A Hideout's card (`hideoutCard.js` says what): the camp it robs with Change Target, a guard on it,
  * the odds the hero on it is caught, its last theft, and what a theft takes; and the list of camps
  * in reach the card flips to. The pick and the list are the shared target selector
  * (`TargetSelector.jsx`), as a Laboratory's.
@@ -41,12 +41,12 @@ const CaughtLine = ({ block }) => {
     );
 };
 
-/** The theft: the camp it robs, the chance to be caught, Change camp (the target selector's face). */
+/** The theft: the camp it robs with its Crime level, the chance to be caught, Change Target (the target selector's face). */
 export const TheftSection = ({ block, onChangeCamp }) => (
     <TargetChoice
         mark="camp"
         block="theft"
-        heading="Robs"
+        heading="Steals from"
         chosen={block.camp ? campTarget(block.camp) : null}
         chosenAttr={block.camp ? { 'data-card-theft-camp': block.camp.typeId } : null}
         noneText={block.lost ? 'Its camp is out of reach' : 'No camp chosen'}

@@ -101,7 +101,7 @@ describe('a Hideout\'s card', () => {
         expect(theft.camp).toMatchObject({ id: pasture.id, typeId: 'chu_pasture', name: 'UI Pasture', crimeLevel: 1 });
         expect(theft.steals).toEqual([{ itemId: ITEM, min: 1, max: 2, chance: 60 }]);
         expect(theft.rare).toMatchObject({ chance: 4, rows: [expect.objectContaining({ itemId: MOTE })] });
-        expect(theft.change).toEqual({ label: 'Change camp', chosen: true });
+        expect(theft.change).toEqual({ label: 'Change Target', chosen: true });
         expect(theft.guard).toBeNull();
         // Nobody on it: the curve's even odds stand in for a hero's.
         expect(theft.caught).toBeNull();
@@ -129,7 +129,7 @@ describe('a Hideout\'s card', () => {
         expect(root.querySelector(`[data-card-steal="${ITEM}"]`)).not.toBeNull();
     });
 
-    it('Change camp flips to the list, which marks the camp chosen', () => {
+    it('Change Target flips to the list, which marks the camp chosen', () => {
         const { hide, pasture } = scene();
         const view = mount(h(TokenCard, { typeId: 'chu_hideout', instanceId: hide.id, onClose: () => {} }));
         const root = view.container;
