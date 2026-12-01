@@ -391,7 +391,7 @@ describe('⭐ what the forms held, edited in the line (P4)', () => {
         type('4');
         press('Enter');
         expect(latest().payload.quantity).toBe(4);
-        expect(line().textContent).toContain('Grants 4 Item 3');
+        expect(line().textContent).toContain('also gives 4 Item 3');
     });
 
     it('Grants: sets how often from the row beneath the line', () => {
@@ -401,7 +401,7 @@ describe('⭐ what the forms held, edited in the line (P4)', () => {
         fireEvent.click(container.querySelector('[data-rules-more] [data-slot="chance"]'));
         fireEvent.change(panel().querySelector('input[type="number"]'), { target: { value: '40' } });
         expect(latest().payload.chance).toBe(40);
-        expect(line().textContent).toContain('40% of the time');
+        expect(line().textContent).toContain('A 40% chance a cycle');
     });
 
     it('Works as: picks a skill', () => {
@@ -440,7 +440,7 @@ describe('⭐ what the forms held, edited in the line (P4)', () => {
         fireEvent.change(search, { target: { value: 'mining' } });
         fireEvent.keyDown(search, { key: 'Enter' });
         expect(latest().payload.category).toBe('mining');
-        expect(line().textContent).toContain('on every nearby Mining Token');
+        expect(line().textContent).toContain('Increases Mining node loot');
     });
 
     it('Applies: offers library effects only, never a status (owner ruling)', () => {

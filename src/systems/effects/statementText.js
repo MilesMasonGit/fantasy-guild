@@ -3,7 +3,7 @@ import { statusBlockOf } from './effectLibrary.js';
 import { MODIFIER_SHAPES } from '../../config/registries/modifierPalette.js';
 import { getTriggerEvent, isFightMoment, isCarriedMoment, everyOf, healthBelowOf, momentWords } from '../../config/registries/triggerRegistry.js';
 import { getRestrictionKind, limitOf } from '../../config/registries/restrictionPalette.js';
-import { getSkill, COMBAT_SKILL_IDS } from '../../config/registries/skillRegistry.js';
+import { getSkill, isGatheringSkill, COMBAT_SKILL_IDS } from '../../config/registries/skillRegistry.js';
 import { REACH, reachOf } from '../../config/registries/reachRegistry.js';
 import { getRole } from '../../config/registries/roleRegistry.js';
 import { filtersPhrase } from '../../config/registries/filterRegistry.js';
@@ -15,7 +15,7 @@ import { articleOf } from './toolNames.js';
 import { stationKindLabel } from '../../config/registries/tokenConstants.js';
 import { getCategoryInfo } from '../../config/registries/equipmentCategories.js';
 import { getCarriedKind, getDoseKind, doseKindsPhrase } from '../../config/registries/carriedKinds.js';
-import { chanceText, timesText, lengthText } from '../../utils/Formatters.js';
+import { chanceText, chanceFigure, timesText, lengthText } from '../../utils/Formatters.js';
 import { effectAmount, effectName } from '../../config/registries/effectWords.js';
 
 /**
@@ -42,8 +42,8 @@ import { effectAmount, effectName } from '../../config/registries/effectWords.js
  *
  * `carried: true` says who carries the rules: a hero (an item's or a perk's rules), not a Token. A
  * carried rule reaches its hero, and the work or fight the hero is doing, never the Tokens around
- * it (`TileModifiers.heroContributions`, `LoadoutMoments`), so it reads as the hero's ("Gives the
- * hero a 5% chance of double loot at Mining"). An effect is a library entry shared by Tokens and
+ * it (`TileModifiers.heroContributions`, `LoadoutMoments`), so its line names no place ("A 5% chance a
+ * Mining cycle gives all its loot twice."). An effect is a library entry shared by Tokens and
  * items alike, so the bearer is the caller's to say.
  */
 const DEFAULT_NAMES = {
@@ -462,23 +462,6 @@ function targetSegments(statement, names, prep = 'to', skill = []) {
 }
 
 /**
- * The skill a rule narrows to as a word before "Token" ("every nearby Mining Token", "every Mining
- * Token on the board"), when the rule names no Tokens of its own and reaches nearby or the board.
- * Empty otherwise: the skill is then said after the Tokens (`skillScopeSegments`).
- */
-function skillWordSegments(statement) {
-    const category = statement?.payload?.category;
-    const skill = category ? getSkill(category) : null;
-    const vocabulary = effectEntryOf(statement)?.categories;
-    if (!skill || (vocabulary !== 'skill' && vocabulary !== 'skillOrCarried')) return [];
-    const to = statement?.to;
-    if (to?.mode && to.mode !== 'all') return [];
-    const reach = reachOf(statement);
-    if (reach !== REACH.NEARBY && reach !== REACH.BOARD) return [];
-    return segs(d(skill.name, categorySlot(statement)), ' ');
-}
-
-/**
  * "heroes on nearby Coast Tokens" — who a status lands on, carrying the reach.
  *
  * The `Applies` counterpart to the reach frame. It needs its own because the
@@ -514,39 +497,7 @@ function occupantSegments(statement, names) {
 }
 
 /**
- * ", but only for Mining work" — the skill narrowing, or nothing.
- *
- * A trailing clause rather than part of the filter phrase, because it narrows a
- * different thing: the filter says *which Tokens*, this says *which work on
- * them*. "+10% yield to nearby Coast Tokens, but only for Fishing work" is two
- * separate narrowings and reads as two.
- */
-function skillScopeSegments(statement) {
-    const category = statement?.payload?.category;
-    if (!category) return [];
-    // An item narrowing is already named inside the effect phrase ("a 10% chance of double Raw Beef"),
-    // and a skill may already stand before "Token".
-    if (namesItsNarrowing(statement) || skillWordSegments(statement).length) return [];
-    const skill = getSkill(category);
-    return segs(', but only for ', d(skill?.name || category, categorySlot(statement)), ' work');
-}
-
-/**
- * Where a carried rule works: " on Mining Tokens" (a work skill), " in Melee fights" (a combat
- * style), nothing when its lead names the narrowing, else " for the hero".
- */
-function carriedScopeSegments(statement) {
-    const category = statement?.payload?.category;
-    if (namesItsNarrowing(statement)) return [];
-    if (!category) return segs(' for the hero');
-    const C = categorySlot(statement);
-    const id = String(category).toLowerCase();
-    if (COMBAT_SKILL_IDS.includes(id)) return segs(' in ', d(getSkill(id)?.name || category, C), ' fights');
-    return segs(' on ', d(getSkill(category)?.name || category, C), ' Tokens');
-}
-
-/**
- * ", but only for Melee fighters" — a combat style narrowing (`categories: 'combatStyle'`), or
+ * " for Melee fighters" — a combat style narrowing (`categories: 'combatStyle'`), or
  * nothing. Any other category there matches no fighter and is not said (the audit names it).
  */
 function styleScopeSegments(statement, carried) {
@@ -555,17 +506,7 @@ function styleScopeSegments(statement, carried) {
     const id = String(category).toLowerCase();
     if (!COMBAT_SKILL_IDS.includes(id)) return [];
     const style = d(getSkill(id)?.name || category, categorySlot(statement));
-    return carried ? segs(', but only as a ', style, ' fighter') : segs(', but only for ', style, ' fighters');
-}
-
-/**
- * Whether the effect's lead already names the rule's narrowing: an item's, or Preservation's
- * carried kind or item (a skill it narrows to reads as any rule's).
- */
-function namesItsNarrowing(statement) {
-    const categories = effectEntryOf(statement)?.categories;
-    if (categories === 'skillOrCarried') return !!statement?.payload?.category && !getSkill(statement.payload.category);
-    return categories === 'item';
+    return carried ? segs(' as a ', style, ' fighter') : segs(' for ', style, ' fighters');
 }
 
 /**
@@ -724,8 +665,419 @@ export function upkeepLine(statement, names = {}) {
 /** A status a rule names by its effect id, in the author's words: its effect's name. */
 const statusName = (effectId, names) => (effectId ? names.effect(effectId) : '…');
 
-/** " — to the hero carrying this item, or on an enemy, to the hero fighting it" */
-const COMBAT_REACH = ' — to the hero carrying this item, or on an enemy, to the hero fighting it';
+/** A combat rule not carried reaches a hero: an item's its holder, an enemy's the hero fighting it. */
+const COMBAT_REACH = ' (on an item, for the hero who has it; on an enemy, for the hero fighting it)';
+
+/**
+ * "Copper Ore Vein" / "Ore node": one place a rule's filter names, in the player's words (TERMS.md:
+ * a tag groups nodes, never "Token").
+ */
+function placeNounSegments(statement, names) {
+    const { M, V } = targetSlots(statement);
+    const to = statement?.to;
+    switch (to?.mode) {
+        case 'tag': return segs(d(to.value || '…', V), ' ', d('node', M));
+        case 'id': return segs(d(to.value ? names.token(to.value) : '…', V));
+        case 'tokenType': return to.value ? segs(`${to.value} `, d('node', M)) : segs(d('node', M));
+        default: return segs(d('node', M));
+    }
+}
+
+/**
+ * The parts of where a building's rule reaches: the named kind ("Ore nodes", "any Copper Ore Vein"),
+ * its filters and the reach words. Reach and filter are one phrase in words and two fields in data,
+ * so "in reach" opens the reach and "Ore" the tag.
+ */
+function placeOf(statement, names) {
+    const { R, M, V, F } = targetSlots(statement);
+    const reach = reachOf(statement);
+    const to = statement?.to;
+    const filters = filterSegments(to, names, F);
+    let noun;
+    let singular = false;
+    switch (to?.mode) {
+        case 'tag': noun = segs(d(to.value || '…', V), ' ', d('nodes', M)); break;
+        case 'id': noun = segs(d(reach === REACH.BOARD ? 'every' : 'any', M), ' ', d(to.value ? names.token(to.value) : '…', V)); singular = true; break;
+        case 'tokenType': noun = to.value ? segs(`${to.value} `, d('nodes', M)) : null; break;
+        default: noun = null;
+    }
+    // A filter needs a noun to hang on even when no kind is named.
+    if (!noun && filters.length) noun = segs(d('anything', M));
+    const reachWords = segs(' ', d(reach === REACH.BOARD ? 'anywhere on the mat' : 'in reach', R));
+    return { self: reach === REACH.SELF, R, noun, singular, filters, reachWords, bothHere: reach === REACH.SELF_AND_NEARBY };
+}
+
+/** Where a building's rule reaches, ending its line: " in reach", " here", " at Ore nodes in reach", " anywhere on the mat". */
+function whereSegments(statement, names) {
+    const p = placeOf(statement, names);
+    if (p.self) return segs(' ', d('here', p.R));
+    const at = p.noun ? segs(' at ', p.noun, p.filters) : [];
+    if (p.bothHere) return p.noun ? segs(' ', d('here and', p.R), at, ' ', d('in reach', p.R)) : segs(' ', d('here and in reach', p.R));
+    return segs(at, p.reachWords);
+}
+
+/**
+ * The place a building's rule reaches as the subject of its line: "Fields in reach", "Field nodes in
+ * reach", "Any Beehive in reach", "This node"; with `singular` for the verb. A placeless rule (a
+ * hero's) keeps the row's own plural.
+ */
+function subjectPlace(c, plural, selfNoun) {
+    if (c.placeless) return { words: plural, singular: false };
+    const p = placeOf(c.statement, c.names);
+    if (p.self) return { words: c.T(selfNoun), singular: true };
+    const cap = (list) => (list.length ? [{ ...list[0], text: list[0].text.charAt(0).toUpperCase() + list[0].text.slice(1) }, ...list.slice(1)] : list);
+    const noun = p.noun ? cap(segs(p.noun, p.filters)) : plural;
+    const reach = p.bothHere ? segs(' ', d('here and in reach', p.R)) : p.reachWords;
+    return { words: segs(noun, reach), singular: p.singular };
+}
+
+/** "a 5% chance", "an 8% chance", "an 11% chance": the article as the number is said aloud. */
+function chanceArticle(size, capital = true) {
+    const an = /^8/.test(size) || /^1[18](\D|$)/.test(size);
+    return capital ? (an ? 'An' : 'A') : (an ? 'an' : 'a');
+}
+
+/** Time axes: a flat amount is milliseconds. */
+const LINE_TIME_AXES = new Set([
+    EFFECT_TYPES.WORK_TIME, EFFECT_TYPES.GROW_TIME, EFFECT_TYPES.WOUND_TIME, EFFECT_TYPES.PASSIVE_LAP, EFFECT_TYPES.SWING_TIME
+]);
+
+/** "20%", "5 points", "2", "1.5s": a size without its sign; the verb says which way. */
+function lineSize(entry, payload, unit) {
+    const v = Math.abs(Number(payload?.value) || 0);
+    if (unit === 'points') {
+        const f = chanceFigure(v);
+        return `${f} ${f === 1 ? 'point' : 'points'}`;
+    }
+    // A proc's value is a chance in percent, whatever its bucket.
+    if (unit === 'percent' || entry?.shape === MODIFIER_SHAPES.PROC) return chanceText(v);
+    if (payload?.bucket === 'flat') return LINE_TIME_AXES.has(payload.type) ? lengthText(v) : String(chanceFigure(v));
+    if (payload?.bucket === 'multiplier') return String(chanceFigure(v));
+    return chanceText(v * 100);
+}
+
+/** A making skill's task, by building kind (TERMS.md): "a Cooking recipe", "a Faith prayer". */
+const TASK_NOUNS = {
+    faith: 'prayer', farming: 'crop', construction: 'building', science: 'research', crime: 'heist',
+    summoning: 'summon', fishing: 'catch', mining: 'cycle', forestry: 'cycle'
+};
+
+/**
+ * Each effect's one line, generated from its target and number in the words of TERMS.md and the
+ * owner's approved list (`docs/active/effect_explanations.md`). A row is either:
+ *
+ * * a number line, `{ verbs: [up, down], thing, tail?, unit? }`: "Increases Forestry node loot by 20%
+ *   per cycle." `verbs[0]` reads a positive stored value, so an axis that stores a time or a cost
+ *   (Speed) says "Increases" for a slower one;
+ * * a chance line, `{ chance, after?, prefix? }`: "A 10% chance a Mining cycle gives nothing", and
+ *   below nothing "Decreases the chance … by 5 points";
+ * * a whole line, `{ line }`, for one whose words are its own.
+ *
+ * `placed` says the row puts the rule's place (`c.where`) inside its words; otherwise it ends the line.
+ * `saysZero` says the row words a zero itself; any other reads "No change to Speed" at zero.
+ */
+const EFFECT_LINES = {
+    [EFFECT_TYPES.YIELD]: {
+        verbs: ['Increases', 'Decreases'],
+        thing: (c) => (c.making
+            ? segs(c.T('items made by'), ' ', c.S(), ' ', c.T('recipes'))
+            : segs(c.S(' '), c.T(c.skill ? 'node loot' : 'loot'))),
+        tail: (c) => (c.making ? '' : ' per cycle')
+    },
+    [EFFECT_TYPES.WORK_TIME]: { verbs: ['Increases', 'Reduces'], thing: (c) => segs(c.S(' '), c.T('cycle time')) },
+    [EFFECT_TYPES.INPUT_COST]: {
+        line: (c) => segs(c.skill ? segs(c.S(), ' ', c.T('recipes')) : c.T('Recipes'), ' ', c.T('consume'), ' ', c.n, ' ',
+            c.T(c.up ? 'more' : 'fewer'), ' ', c.T('input items'))
+    },
+    [EFFECT_TYPES.GROW_TIME]: {
+        placed: true,
+        line: (c) => {
+            const who = subjectPlace(c, c.skill ? segs(c.S(), ' ', c.T('nodes')) : c.T('Nodes'), 'This node');
+            return segs(who.words, ' ', c.T(who.singular ? 'recharges' : 'recharge'), ' ', c.n, ' ',
+                c.T(c.up ? 'later' : 'sooner'), ' ', c.T('after depleting'));
+        }
+    },
+    [EFFECT_TYPES.CROP_LOAD]: {
+        placed: true,
+        line: (c) => {
+            const one = c.payload.bucket === 'flat' && Math.abs(Number(c.payload.value)) === 1;
+            const who = subjectPlace(c, c.T('Fields'), 'This Field');
+            return segs(who.words, ' ', c.T('can be harvested'), ' ', c.n, ' ',
+                c.T(`${c.up ? 'more' : 'fewer'} ${one ? 'time' : 'times'}`), ' ', c.T('before depleting'));
+        }
+    },
+    [EFFECT_TYPES.CAMP_REACH]: { saysZero: true, line: (c) => segs(c.T('Camp Reach'), ' does nothing') },
+    [EFFECT_TYPES.WOUND_TIME]: {
+        line: (c) => segs(c.T('Defeated heroes recover'), ' ', c.n, ' ', c.T(c.up ? 'later' : 'sooner'))
+    },
+    [EFFECT_TYPES.LOADOUT_SLOTS]: {
+        line: (c) => {
+            const n = Number(c.payload.value) || 0;
+            const kind = d(c.payload.category ? getCategoryInfo(c.payload.category).label : '…', c.C);
+            if (n === 1) return segs(c.T('Each hero can carry a'), ' ', d('second', 'value'), ' ', kind);
+            return segs(c.T('Each hero can carry'), ' ', d(`${Math.abs(n)} ${n < 0 ? 'fewer' : 'more'}`, 'value'), ' ', kind);
+        }
+    },
+    [EFFECT_TYPES.PASSIVE_LAP]: { verbs: ['Increases', 'Reduces'], thing: (c) => c.T('Guild Hall cycle time') },
+    [EFFECT_TYPES.XP_FOR_EVERYONE]: {
+        saysZero: true,
+        // A rank lists the star's whole gift so far, so the line says the whole.
+        line: (c) => segs(c.T('Gives every hero'), ' ', d(String(Math.max(0, Math.round(Number(c.payload.value) || 0))), 'value'), ' ',
+            c.T('XP in every skill, once; heroes who join later get it too'))
+    },
+    [EFFECT_TYPES.LONG_LASTING_BREWS]: {
+        line: (c) => {
+            const phrase = doseKindsPhrase(c.payload.category);
+            // The approved line says "elixirs" for the fight elixirs.
+            const said = phrase.replace(/fight elixirs/, 'elixirs');
+            const kinds = d(said.charAt(0).toUpperCase() + said.slice(1), c.C);
+            if (c.payload.bucket === 'multiplier') return segs(kinds, ' ', c.T('last'), ' ', d(`×${Math.abs(Number(c.payload.value) || 0)}`, 'value'), ' ', c.T('as long'));
+            const n = Math.abs(Number(c.payload.value) || 0);
+            const unit = getDoseKind(c.payload.category)?.unit;
+            const flat = c.payload.bucket === 'flat';
+            const units = unit ? `${unit}${flat && n === 1 ? '' : 's'}` : (flat && n === 1 ? 'cycle or fight' : 'cycles or fights');
+            return segs(kinds, ' ', c.T('last'), ' ', c.n, ' ', c.T(`${c.up ? 'more' : 'fewer'} ${units}`));
+        }
+    },
+    [EFFECT_TYPES.STRONG_DRINK]: {
+        verbs: ['Increases', 'Decreases'],
+        thing: (c) => segs(c.T('the strength of'), ' ', d(doseKindsPhrase(c.payload.category), c.C))
+    },
+    [EFFECT_TYPES.XP_BONUS]: {
+        verbs: ['Increases', 'Decreases'],
+        thing: (c) => (c.style
+            ? segs(c.S(), ' ', c.T('XP per defeat'))
+            : segs(c.T('XP from'), ' ', c.S(' '), c.T('tasks')))
+    },
+    [EFFECT_TYPES.LOOT_MULT]: {
+        placed: true,
+        chance: (c) => segs(c.T(c.a), ' ', c.S(' '), c.T('cycle'), c.where, ' ', c.T('gives all its loot twice'))
+    },
+    [EFFECT_TYPES.COIN_FIND]: {
+        placed: true,
+        verbs: ['Increases', 'Decreases'],
+        thing: (c) => segs(c.T('coins from enemies defeated'), c.where, ' ', c.T('and from heists'), c.where)
+    },
+    [EFFECT_TYPES.FAIL_CHANCE]: {
+        placed: true,
+        chance: (c) => segs(c.T(c.a), ' ', c.S(' '), c.T('cycle'), c.where, ' ', c.T('gives nothing')),
+        after: (c) => segs('; ', c.T('its items are still consumed'))
+    },
+    [EFFECT_TYPES.DOUBLE_DROP]: {
+        placed: true,
+        chance: (c) => segs(d(c.payload.category ? c.names.item(c.payload.category) : 'any item', c.C), ' ',
+            c.T('drops twice when a cycle or defeat'), c.where, ' ', c.T('gives it'))
+    },
+    [EFFECT_TYPES.REFRESH]: {
+        placed: true,
+        chance: (c) => segs(c.T(c.a), ' ', c.S(' '), c.T('cycle'), c.where, ' ', c.T('doesn\'t count toward depleting'))
+    },
+    [EFFECT_TYPES.PRESERVATION]: {
+        placed: true,
+        chance: (c) => {
+            const category = c.payload.category;
+            if (!category) return segs(c.T('a cycle'), c.where, ' ', c.T('consumes nothing'));
+            const skill = getSkill(category);
+            if (skill) {
+                const noun = TASK_NOUNS[skill.id] || 'recipe';
+                return segs(c.T(c.a), ' ', c.S(), ' ', c.T(noun), c.where, ' ', c.T('consumes nothing'));
+            }
+            const kind = getCarriedKind(category);
+            return segs(d(kind ? kind.phrase : c.names.item(category), c.C), c.where, ' ', c.T('isn\'t consumed'));
+        }
+    },
+    [EFFECT_TYPES.LUCKY]: {
+        verbs: ['Increases', 'Decreases'],
+        thing: (c) => c.T('the chance of Rare Loot'),
+        unit: (c) => (c.payload.bucket === 'flat' ? 'points' : null)
+    },
+    [EFFECT_TYPES.GIANT_HARVEST]: {
+        placed: true,
+        chance: (c) => segs(c.T('a Farming cycle'), c.where, ' ', c.T('gives ten times its loot'))
+    },
+    [EFFECT_TYPES.QUIET]: {
+        verbs: ['Decreases', 'Increases'],
+        thing: (c) => c.T('the chance of being caught during a heist'),
+        unit: () => 'points'
+    },
+    // ⚠️ The approved line ("Reduces cycle time … when fishing for") waits for its mechanic: until
+    // then the line says what the game does, a fish biting more often.
+    [EFFECT_TYPES.CATCH_WEIGHT]: {
+        verbs: ['Increases', 'Decreases'],
+        thing: (c) => segs(c.T('how often'), ' ', d(c.payload.category ? c.names.item(c.payload.category) : 'any fish', c.C), ' ', c.T('bites'))
+    },
+    [EFFECT_TYPES.NEVER_RUNS_OUT]: {
+        placed: true,
+        chance: (c) => segs(c.T(c.a), ' ', c.S(' '), c.T('cycle'), c.where, ' ', c.T('doesn\'t count toward depleting')),
+        after: (c) => segs('; ', c.T('at 100% it never depletes'))
+    },
+    [EFFECT_TYPES.ECHO]: {
+        placed: true,
+        chance: (c) => segs(c.T('a finished'), ' ', c.S(' '), c.T('cycle'), c.where, ' ',
+            c.T('repeats at once, giving its loot and XP again and consuming nothing'))
+    },
+    [EFFECT_TYPES.FORTUNE]: {
+        saysZero: true,
+        placed: true,
+        line: (c) => {
+            const v = Number(c.payload.value) || 0;
+            if (v <= 0) return segs(c.T('Fortune'), ' ', d('does nothing', 'value'));
+            const every = chanceFigure(100 / v);
+            const count = every === 1 ? segs(c.T('Every'), ' ', d('cycle', 'value')) : segs(c.T('Every'), ' ', d(String(every), 'value'), ' ', c.T('cycles'));
+            return segs(count, ', ', c.T(c.a), ' ', c.S(' '), c.T('node'), c.where, ' ', c.T('gives its rarest loot'));
+        }
+    },
+    [EFFECT_TYPES.VALIANT]: {
+        placed: true,
+        chance: (c) => segs(c.T('a hero beaten by an enemy'), c.where, ' ', c.T('flees instead of being Defeated, losing nothing'))
+    },
+    [EFFECT_TYPES.WISDOM]: {
+        placed: true,
+        line: (c) => segs(c.T('Heroes on tasks'), c.where, ' ', c.T('each get'), ' ', c.n, ' ', c.T(c.up ? 'of the' : 'less of the'), ' ',
+            c.S(' '), c.T('XP the others earn'))
+    },
+    [EFFECT_TYPES.FREE_REPLANT]: {
+        placed: true,
+        chance: (c) => segs(c.T('a depleted Field'), c.where, ' ', c.T('replants itself, consuming no seeds'))
+    },
+    [EFFECT_TYPES.GROVE_FELLING]: { chance: (c) => c.T('a falling tree fells the touching trees of its kind') },
+    [EFFECT_TYPES.BETTER_CATCH]: { chance: (c) => c.T('a catch is the next fish up') },
+    [EFFECT_TYPES.SALVAGE]: {
+        unit: () => 'percent',
+        line: (c) => segs(c.T('Demolishing a building you bought or built gives back'), ' ', c.n, ' ', c.T(c.up ? 'of its cost' : 'less of its cost'))
+    },
+    [EFFECT_TYPES.BUILD_DISCOUNT]: {
+        verbs: ['Reduces', 'Increases'],
+        thing: (c) => c.T('the cost of Foundations and their builds'),
+        tail: () => ' while the hero is in the guild',
+        unit: () => 'percent'
+    },
+    [EFFECT_TYPES.SECOND_RECIPE]: {
+        line: (c) => {
+            if (!(Number(c.payload.value) > 0)) return segs(c.T('No second recipe'));
+            if (c.carried) return segs(c.T('This hero\'s'), ' ', c.S(' '), c.T('station runs a second recipe of your choice beside the first'));
+            const who = subjectPlace(c, c.skill ? segs(c.S(), ' ', c.T('stations')) : c.T('Stations'), 'This station');
+            return segs(who.words, ' ', c.T(who.singular ? 'runs' : 'run'), ' ', c.T('a second recipe of your choice beside the first'));
+        },
+        placed: true
+    },
+    [EFFECT_TYPES.ACCURACY]: { verbs: ['Decreases', 'Increases'], thing: (c) => c.T('the hero\'s chance to miss'), unit: () => 'points' },
+    [EFFECT_TYPES.DAMAGE]: {
+        verbs: ['Increases', 'Decreases'],
+        thing: (c) => c.T('the hero\'s damage'),
+        tail: (c) => (c.payload.bucket === 'flat' ? ' per hit' : '')
+    },
+    [EFFECT_TYPES.DODGE]: { verbs: ['Increases', 'Decreases'], thing: (c) => c.T('the chance attacks on the hero miss'), unit: () => 'points' },
+    [EFFECT_TYPES.CRIT_CHANCE]: { verbs: ['Increases', 'Decreases'], thing: (c) => c.T('the chance to crit'), unit: () => 'points' },
+    [EFFECT_TYPES.TYPE_DAMAGE]: {
+        verbs: ['Increases', 'Decreases'],
+        thing: (c) => (c.payload.category
+            ? segs(d(damageTypeLabel(c.payload.category), c.C), ' ', c.T('damage'))
+            : segs(c.T('damage of'), ' ', d('every type', c.C))),
+        unit: () => 'percent'
+    },
+    [EFFECT_TYPES.TYPE_RESIST]: {
+        verbs: ['Decreases', 'Increases'],
+        thing: (c) => (c.payload.category
+            ? segs(d(damageTypeLabel(c.payload.category), c.C), ' ', c.T('damage taken'))
+            : segs(c.T('damage taken of'), ' ', d('every type', c.C))),
+        unit: () => 'percent'
+    },
+    [EFFECT_TYPES.SUNDER]: {
+        saysZero: true,
+        // Below 1 it does nothing (`CombatFormulas.sunderOf`).
+        line: (c) => (Number(c.payload.value) > 0
+            ? segs(c.T('Decreases each of the target\'s resistances by'), ' ', d(String(Number(c.payload.value)), 'value'), ', never below 0')
+            : segs(c.T('Sunder'), ' ', d('does nothing', 'value')))
+    },
+    [EFFECT_TYPES.SWING_TIME]: { verbs: ['Increases', 'Reduces'], thing: (c) => c.T('the time between attacks') },
+    [EFFECT_TYPES.FOOD_HEALING]: { verbs: ['Increases', 'Decreases'], thing: (c) => c.T('how much Food heals in a fight') },
+    [EFFECT_TYPES.HP_REGEN]: { verbs: ['Increases', 'Decreases'], thing: (c) => c.T('the hero\'s healing outside fights') },
+    [EFFECT_TYPES.KILL_HEAL]: {
+        line: (c) => segs(c.T('The hero heals'), ' ', c.n, ' ', c.T(c.up ? 'health on each defeat' : 'less health on each defeat'))
+    },
+    [EFFECT_TYPES.LAST_STAND]: {
+        prefix: 'Once a fight,',
+        chance: (c) => c.T('a defeating blow leaves the hero at 1 health')
+    },
+    [EFFECT_TYPES.TWIN_STRIKE]: { chance: (c) => c.T('an attack hits twice, consuming ammo once') },
+    [EFFECT_TYPES.DODGE_CRIT]: { chance: (c) => c.T('that after a dodge, the hero\'s next hit is a crit') },
+    [EFFECT_TYPES.STATUS_IMMUNITY]: {
+        saysZero: true,
+        // A switch, read as `> 0`: the words name the status, never a number.
+        line: (c) => (Number(c.payload.value) > 0
+            ? segs(d(statusName(c.payload.category, c.names), c.C), ' ', c.T('can\'t be applied to the hero'))
+            : segs(c.T('No immunity to'), ' ', d(statusName(c.payload.category, c.names), c.C)))
+    },
+    [EFFECT_TYPES.STATUS_MAX_STACKS]: {
+        verbs: ['Increases', 'Decreases'],
+        thing: (c) => segs(c.T('how many times'), ' ', d(statusName(c.payload.category, c.names), c.C), ' ', c.T('stacks on the hero'))
+    },
+    [EFFECT_TYPES.BONUS_DROP]: {
+        placed: true,
+        line: (c) => {
+            const qty = Math.max(1, Number(c.payload.quantity) || 1);
+            const item = c.T(`${qty} ${c.payload.itemId ? c.names.item(c.payload.itemId) : '…'}`);
+            const v = Math.abs(Number(c.payload.value) || 0);
+            const lead = v >= 100 ? segs('Each ', c.S(' '), 'cycle') : segs(chanceArticle(chanceText(v)), ' ', d(chanceText(v), 'value'), ' chance a ', c.S(' '), 'cycle');
+            return segs(lead, c.where, ' ', c.T('also gives'), ' ', item);
+        }
+    }
+};
+
+/**
+ * A Provides rule as its one effect line: "Increases Forestry node loot by 20% per cycle." The words
+ * that say what the effect does carry its `effect` mark, so a screen can hang its definition there.
+ */
+function effectLineSegments(statement, names) {
+    const entry = effectEntryOf(statement);
+    const payload = statement?.payload || {};
+    const row = EFFECT_LINES[payload.type];
+    if (!entry || !row) return segs(d('Provides', verbSlot(statement)), ' ', headSegments(statement, names));
+
+    const carried = !!names.carried;
+    const C = categorySlot(statement);
+    const value = Number(payload.value) || 0;
+    const skillDef = payload.category ? getSkill(payload.category) : null;
+    const skillVocabulary = ['skill', 'skillOrCarried', 'combatStyle'].includes(entry.categories);
+    const skill = skillVocabulary && skillDef ? skillDef : null;
+    const style = !!skill && COMBAT_SKILL_IDS.includes(skill.id);
+    // A guild rule and a hero's own reach no place; a building's says where (TERMS: "in reach").
+    const placeless = carried || !!entry.guildOnly || !!entry.heroOnly || !!entry.heroOrGuild;
+    const c = {
+        names, payload, statement, carried, C, placeless,
+        up: value > 0,
+        skill: skill?.name || null,
+        // "an Alchemy cycle": the article agrees with the skill that follows it.
+        a: skill ? articleOf(skill.name) : 'a',
+        style,
+        making: !!skill && !style && !isGatheringSkill(skill.id),
+        where: placeless ? [] : whereSegments(statement, names),
+        T: (text) => fx(d(text, 'type'), payload.type),
+        S: (after = '') => (skill ? segs(d(skill.name, C), after) : [])
+    };
+    const unit = row.unit ? row.unit(c) : null;
+    c.n = d(lineSize(entry, payload, unit), 'value');
+
+    // "No change to Speed": a zero says nothing, so it names no place either.
+    if (!value && !entry.flag && !row.saysZero) return segs(c.T(`No change to ${effectName(entry, payload.type)}`), entry.heroOnly && !carried ? COMBAT_REACH : '');
+    let line;
+    if (row.line) {
+        line = row.line(c);
+    } else if (row.chance) {
+        line = c.up
+            ? segs(row.prefix ? `${row.prefix} ${chanceArticle(c.n.text, false)}` : chanceArticle(c.n.text), ' ', c.n, ' ', c.T('chance'), ' ',
+                row.chance(c), row.after ? row.after(c) : [])
+            : segs(c.T('Decreases the chance'), ' ', row.chance(c), ' by ', d(lineSize(entry, payload, 'points'), 'value'));
+    } else if (payload.bucket === 'multiplier') {
+        line = segs(c.T('Multiplies'), ' ', row.thing(c), ' by ', d(String(chanceFigure(Math.abs(value))), 'value'), row.tail ? row.tail(c) : '');
+    } else {
+        line = segs(c.T(row.verbs[c.up ? 0 : 1]), ' ', row.thing(c), ' by ', c.n, row.tail ? row.tail(c) : '');
+    }
+    const where = row.placed ? [] : c.where;
+    if (!entry.heroOnly) return segs(line, where);
+    return segs(line, styleScopeSegments(statement, carried), carried ? '' : COMBAT_REACH);
+}
 
 /** The body of the sentence — keyword, payload, filter. */
 function bodySegments(statement, names) {
@@ -733,111 +1085,8 @@ function bodySegments(statement, names) {
     const K = verbSlot(statement);
 
     switch (statement?.keyword) {
-        case KEYWORD.PROVIDES: {
-            /**
-             * ⚠️ A combat axis does not reach nearby Tokens, so it must not say it does: `CombatFormulas`
-             * reads these off a hero's aggregator, written only by an item (to the hero carrying it) or an
-             * enemy (to the hero fighting it), where a filter has nothing to select.
-             */
-            const entry = effectEntryOf(statement);
-
-            /**
-             * A rule line leads with the effect's name and number, as its badge writes them ("Speed +5%"),
-             * then where or when ("on every nearby Mining Token"), so a player can match a rule to the
-             * badge it causes (UI_STYLE "Effect names").
-             */
-            const head = () => headSegments(statement, names);
-            // A guild-only axis reaches every hero, from the Guild Hall: no Tokens, no reach.
-            if (entry?.guildOnly) {
-                if (payload.type === EFFECT_TYPES.LOADOUT_SLOTS) {
-                    const n = Number(payload.value) || 0;
-                    const kind = getCategoryInfo(payload.category).label;
-                    return segs(d('Provides', K), ' every hero ', d(`${Math.abs(n)} ${n < 0 ? 'fewer' : 'more'}`, 'value'), ' ',
-                        d(payload.category ? kind : '…', categorySlot(statement)), ' ', fx(d(Math.abs(n) === 1 ? 'slot' : 'slots', 'type'), payload.type));
-                }
-                if (payload.type === EFFECT_TYPES.PASSIVE_LAP) return segs(head(), ' for the Guild Hall');
-                // "in all": a rank lists the star's whole gift so far, not what that rank adds.
-                if (payload.type === EFFECT_TYPES.XP_FOR_EVERYONE) {
-                    return segs(d('Gives', K), ' every hero ', head(), ' in all, recruits too');
-                }
-                // "Long-lasting Brews +10% on every hero's drinks": the kind of dose is the narrowing.
-                if (payload.type === EFFECT_TYPES.LONG_LASTING_BREWS || payload.type === EFFECT_TYPES.STRONG_DRINK) {
-                    return segs(head(), ' on every hero\'s ', d(doseKindsPhrase(payload.category), categorySlot(statement)));
-                }
-                return segs(head(), ' for every hero');
-            }
-            // A carried rule reaches its hero, so it names the hero and its skill, never Tokens or a reach.
-            const carried = !!names.carried;
-            const lead = carried ? segs(d('Gives', K), ' the hero ') : segs(d('Provides', K), ' ');
-            const reach = carried ? '' : COMBAT_REACH;
-
-            /**
-             * ⚠️ Immunity is a switch, and its sentence says so: `STATUS_IMMUNITY` is read as `> 0`, so
-             * "3 more status immunity" would be meaningless. The words name the status instead.
-             */
-            if (payload.type === EFFECT_TYPES.STATUS_IMMUNITY) {
-                return segs(lead, fx(d('immunity to', 'type'), payload.type), ' ',
-                    d(statusName(payload.category, names), categorySlot(statement)), reach);
-            }
-
-            // "Provides Poison stacks at most 1 lower": a cap is about one status, so it names it.
-            if (payload.type === EFFECT_TYPES.STATUS_MAX_STACKS) {
-                const shift = Number(payload.value) || 0;
-                const change = shift < 0 ? `at most ${-shift} lower` : shift > 0 ? `up to ${shift} higher` : 'no different';
-                return segs(d('Provides', K), ' ', d(statusName(payload.category, names), categorySlot(statement)), ' ',
-                    fx(d('stacks', 'type'), payload.type), ' ', d(change, 'value'), carried ? ' on the hero' : COMBAT_REACH);
-            }
-
-            // "Provides 15% more Poison damage", "Provides 20% Crush resistance": a type row names its type.
-            if (payload.type === EFFECT_TYPES.TYPE_DAMAGE || payload.type === EFFECT_TYPES.TYPE_RESIST) {
-                const n = Number(payload.value) || 0;
-                const size = `${Math.abs(n)}%`;
-                const type = d(payload.category ? damageTypeLabel(payload.category) : 'every type', categorySlot(statement));
-                let phrase;
-                if (payload.type === EFFECT_TYPES.TYPE_DAMAGE) {
-                    const more = n < 0 ? 'less' : 'more';
-                    phrase = payload.category
-                        ? segs(d(`${size} ${more}`, 'value'), ' ', type, ' ', fx(d('damage', 'type'), payload.type))
-                        : segs(d(`${size} ${more}`, 'value'), ' ', fx(d('damage', 'type'), payload.type), ' of ', type);
-                } else {
-                    const noun = n < 0 ? 'weakness' : 'resistance';
-                    phrase = payload.category
-                        ? segs(n < 0 ? 'a ' : '', d(size, 'value'), ' ', type, ' ', fx(d(noun, 'type'), payload.type))
-                        : segs(n < 0 ? 'a ' : '', d(size, 'value'), ' ', fx(d(noun, 'type'), payload.type), ' to ', type);
-                }
-                return segs(lead, phrase, ' in combat', reach);
-            }
-
-            // "Provides Sunder 10: every resistance 10 points lower, never below 0". Below 1 it does
-            // nothing (`CombatFormulas.sunderOf`).
-            if (payload.type === EFFECT_TYPES.SUNDER) {
-                const n = Number(payload.value) || 0;
-                const what = n > 0
-                    ? segs(': every resistance ', d(`${n} ${n === 1 ? 'point' : 'points'} lower`, 'value'), ', never below 0,')
-                    : segs(': ', d('no change', 'value'));
-                return segs(lead, fx(d('Sunder', 'type'), payload.type), ' ', d(String(n), 'value'), what, ' in combat', reach);
-            }
-
-            if (!entry) return segs(d('Provides', K), ' ', head(), carried ? '' : segs(' ', targetSegments(statement, names)));
-            if (entry.heroOnly) {
-                return segs(head(), ' in combat', styleScopeSegments(statement, carried), reach);
-            }
-            // "Salvage 50% on what the hero demolishes": a share of what a Token cost, on the hero's own work.
-            if (carried && payload.type === EFFECT_TYPES.SALVAGE) return segs(head(), ' on what the hero demolishes');
-            // A Build Discount reaches every Foundation the guild buys or builds on, through its best holder.
-            if (carried && payload.type === EFFECT_TYPES.BUILD_DISCOUNT) {
-                return segs(head(), ' on Foundations and their builds, while the hero is in the guild');
-            }
-            // "Second Recipe at the Crafting stations the hero works": a station runs two recipes while they work it.
-            if (carried && payload.type === EFFECT_TYPES.SECOND_RECIPE) {
-                const skill = payload.category ? segs(d(getSkill(payload.category)?.name || payload.category, categorySlot(statement)), ' ') : [];
-                return segs(head(), ' at the ', skill, 'stations the hero works');
-            }
-            if (carried) return segs(head(), carriedScopeSegments(statement));
-            // "Double Item 10% on Raw Beef at every nearby Token": the lead's own "on" names the item.
-            const prep = namesItsNarrowing(statement) ? 'at' : 'on';
-            return segs(head(), ' ', targetSegments(statement, names, prep, skillWordSegments(statement)), skillScopeSegments(statement));
-        }
+        case KEYWORD.PROVIDES:
+            return effectLineSegments(statement, names);
 
         case KEYWORD.GRANTS: {
             const quantity = Math.max(1, payload.quantity || 1);
@@ -845,14 +1094,16 @@ function bodySegments(statement, names) {
             const item = fx(d(payload.itemId ? names.item(payload.itemId) : '…', 'itemId'), payload.type);
             const chance = payload.chance ?? 100;
             const odds = chance >= 100 ? [] : segs(', ', d(chanceText(chance), 'chance'), ' of the time');
-            if (names.carried) {
-                // A carried grant lands where its hero is working, at the moment, or as they finish work.
-                return segs(d('Grants', K), ' ', d(String(quantity), 'quantity'), ' ', item,
-                    statement.when?.event ? ' to the hero' : ' to the hero when they finish work', odds);
+            // At a moment it lands as the moment comes: no cycle to hang a chance on.
+            if (statement.when?.event) {
+                const to = names.carried ? ' to the hero' : segs(' ', targetSegments(statement, names));
+                return segs(d('Grants', K), ' ', d(String(quantity), 'quantity'), ' ', item, to, odds);
             }
-            const moment = statement.when ? '' : ' when they finish work';
-            return segs(d('Grants', K), ' ', d(String(quantity), 'quantity'), ' ', item, ' ',
-                targetSegments(statement, names), moment, odds);
+            const where = names.carried ? [] : whereSegments(statement, names);
+            const lead = chance >= 100
+                ? segs('Each cycle')
+                : segs(chanceArticle(chanceText(chance)), ' ', d(chanceText(chance), 'chance'), ' chance a cycle');
+            return segs(lead, where, ' ', d('also gives', K), ' ', d(String(quantity), 'quantity'), ' ', item);
         }
 
         case KEYWORD.STATION: {
@@ -897,16 +1148,16 @@ function bodySegments(statement, names) {
         }
 
         case KEYWORD.CONVERTS: {
-            const exchange = segs(d('Converts', K), ' ', d(itemList(payload.consumes, names), 'payload'),
-                ' into ', d(itemList(payload.produces, names), 'payload'));
+            const exchange = segs(d('Consumes', K), ' ', d(itemList(payload.consumes, names), 'payload'),
+                ' from the Bank to make ', d(itemList(payload.produces, names), 'payload'));
             /**
              * ⚠️ "onto the nearest", singular and deliberate: a conversion's filter picks one destination,
              * so borrowing the reach frame's "to every nearby Token" would promise a broadcast the runtime
-             * refuses. No filter reads as nothing, because landing on the Token that made it is the default.
+             * refuses. No filter reads as nothing, because landing where it was made is the default.
              */
             const to = statement?.to;
             if (!to || !to.mode || to.mode === 'all') return exchange;
-            return segs(exchange, ', onto the nearest nearby ', singularSegments(statement, names));
+            return segs(exchange, ', onto the nearest ', placeNounSegments(statement, names), ' in reach');
         }
 
         case KEYWORD.DEALS: {
@@ -1066,6 +1317,9 @@ function bodySegments(statement, names) {
     }
 }
 
+/** Slots whose word is a name (a skill, a tag, an item, a status), so it keeps its capital after a moment. */
+const NAMING_SLOTS = new Set(['category', 'filterValue', 'itemId', 'effectId', 'typeId']);
+
 /**
  * One statement, as the segments of its sentence: join the text for the sentence the game
  * prints; the `slot` on a segment names the decision that word is.
@@ -1082,10 +1336,10 @@ export function renderSegments(statement, names = {}) {
     /**
      * ⚠️ A colon, not a comma: "On Cycle, deals 1 damage" reads as a sentence missing its
      * subject; the colon says the tag is a label. The verb after it is lowered, one character,
-     * never the whole word, so no proper noun is touched; an effect's name leading the rule keeps
-     * its capital.
+     * never the whole word, so no proper noun is touched; a name leading the rule (a skill, a
+     * status) keeps its capital.
      */
-    if (when.length && body.length && body[0].slot !== 'type') {
+    if (when.length && body.length && !NAMING_SLOTS.has(body[0].slot)) {
         body[0] = { ...body[0], text: body[0].text.charAt(0).toLowerCase() + body[0].text.slice(1) };
     }
     return tidy(segs(when, when.length ? ': ' : '', body, cooldownSegments(statement), '.'));

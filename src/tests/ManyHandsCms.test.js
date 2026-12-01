@@ -37,7 +37,7 @@ describe('in the CMS palette', () => {
         expect(entry.scales).toBeUndefined();
         expect(bucketsFor(entry)).toEqual(['flat']);
         expect(entry.hint.length).toBeGreaterThan(80);
-        expect(entry.explains).toMatch(/second/i);
+        expect(entry.explains).toMatch(/two recipes/i);
         expect(entry.retired || entry.guildOnly || entry.heroOnly).toBeFalsy();
     });
 
@@ -60,11 +60,11 @@ describe('in the CMS palette', () => {
 describe('in plain words', () => {
     it('on a hero, unnarrowed, off, and as a tag', () => {
         expect(renderStatement(rule(1, { category: 'crafting' }), { carried: true }))
-            .toBe('Second Recipe at the Crafting stations the hero works.');
+            .toBe('This hero\'s Crafting station runs a second recipe of your choice beside the first.');
         expect(renderStatement(rule(1), { carried: true }))
-            .toBe('Second Recipe at the stations the hero works.');
+            .toBe('This hero\'s station runs a second recipe of your choice beside the first.');
         expect(renderStatement(rule(0, { category: 'crafting' }), { carried: true }))
-            .toBe('Second Recipe off at the Crafting stations the hero works.');
+            .toBe('No second recipe.');
         expect(effectTagText({ type: EFFECT_TYPES.SECOND_RECIPE, bucket: 'flat', value: 1 })).toBe('Second Recipe');
     });
 });

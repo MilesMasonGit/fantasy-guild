@@ -49,7 +49,7 @@ describe('The rules text is the rule, rendered', () => {
             payload: { type: EFFECT_TYPES.WORK_TIME, bucket: 'percentage', value: -0.05 }
         };
         expect(renderStatement(statement, names))
-            .toBe('Speed +5% on nearby Coast Tokens.');
+            .toBe('Reduces cycle time by 5% at Coast nodes in reach.');
     });
 
     it('says the opposite when the sign is the wrong way round', () => {
@@ -62,7 +62,7 @@ describe('The rules text is the rule, rendered', () => {
             payload: { type: EFFECT_TYPES.WORK_TIME, bucket: 'percentage', value: 0.2 }
         };
         expect(renderStatement(statement, names))
-            .toBe('Speed −20% on any nearby Forge.');
+            .toBe('Increases cycle time by 20% at any Forge in reach.');
     });
 
     it('renders every other keyword too', () => {
@@ -77,7 +77,7 @@ describe('The rules text is the rule, rendered', () => {
         expect(say(KEYWORD.GRANTS, {
             to: { mode: 'all' },
             payload: { type: EFFECT_TYPES.BONUS_DROP, itemId: 'item_copper_ore', quantity: 2, chance: 25 }
-        })).toBe('Grants 2 Copper Ore to every nearby Token when they finish work, 25% of the time.');
+        })).toBe('A 25% chance a cycle in reach also gives 2 Copper Ore.');
     });
 
     it('leads with the trigger, and ends with the cost', () => {
@@ -87,7 +87,7 @@ describe('The rules text is the rule, rendered', () => {
             payload: { consumes: [{ itemId: 'item_coal', quantity: 20 }], produces: [{ itemId: 'item_charcoal', quantity: 2 }] }
         };
         expect(renderStatement(sigil, names)).toBe(
-            'On Bank Holds 20 Coal: converts 20 Coal into 2 Charcoal, at most once every 5s.'
+            'On Bank Holds 20 Coal: consumes 20 Coal from the Bank to make 2 Charcoal, at most once every 5s.'
         );
 
         const costed = {
@@ -103,7 +103,7 @@ describe('The rules text is the rule, rendered', () => {
          * the tail of a yield buff.
          */
         expect(renderStatement(costed, names)).toBe(
-            'Yield +10% on every nearby Token.'
+            'Increases loot by 10% per cycle in reach.'
         );
         expect(upkeepLine(costed, names)).toBe('Consumes 1 Coal every 30s.');
     });
@@ -122,7 +122,7 @@ describe('The rules text is the rule, rendered', () => {
             }]
         };
         expect(rulesLinesOf(def, names)).toEqual([
-            'Yield +10% on every nearby Token.'
+            'Increases loot by 10% per cycle in reach.'
         ]);
     });
 });
@@ -329,7 +329,7 @@ describe('a narrowed rule names its skill whatever the effect\'s own wording', (
         [EFFECT_TYPES.XP_BONUS],
         [EFFECT_TYPES.REFRESH]
     ])('%s names the Mining narrowing', (type) => {
-        expect(narrowed(type)).toMatch(/ on every nearby Mining Token\.$/);
+        expect(narrowed(type)).toMatch(/Mining .* in reach/);
     });
 
     it('a rule with no narrowing says nothing of a skill', () => {

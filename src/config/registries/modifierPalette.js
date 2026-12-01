@@ -120,7 +120,7 @@ export const MODIFIER_BUCKETS = ['flat', 'multiplier', 'percentage'];
  * picker on Yield and a status picker on Immunity without knowing either list.
  *
  * * `'combatStyle'` — `CombatFormulas` passes the style the hero fights in (the weapon's; Melee
- *   barehanded) when it reads Damage, Swing Time, Accuracy and the combat tricks (Heal on Kill,
+ *   barehanded) when it reads Damage, Swing Time, Accuracy and the combat tricks (Heal on Defeat,
  *   Last Stand, Twin Strike, Crit After Dodge), which is how a Hall star or a perk names the
  *   fighters it helps.
  *
@@ -197,7 +197,7 @@ export const MODIFIER_PALETTE = [
     {
         type: EFFECT_TYPES.YIELD,
         label: 'Yield',
-        explains: 'Each cycle gives a little more',
+        explains: 'More loot from each cycle',
         when: 'never',
         scales: 'value',
         categories: 'skill',
@@ -209,7 +209,7 @@ export const MODIFIER_PALETTE = [
         type: EFFECT_TYPES.WORK_TIME,
         reads: { up: (n) => `work ${n} slower`, down: (n) => `work ${n} faster` },
         label: 'Speed',
-        explains: 'A cycle takes less time',
+        explains: 'Shorter cycle time',
         when: 'never',
         scales: 'value',
         categories: 'skill',
@@ -222,7 +222,7 @@ export const MODIFIER_PALETTE = [
         type: EFFECT_TYPES.INPUT_COST,
         reads: { up: (n) => `use ${n} more of every input`, down: (n) => `use ${n} less of every input` },
         label: 'Efficiency',
-        explains: 'A recipe needs fewer of an input',
+        explains: 'Recipes consume fewer items',
         when: 'never',
         scales: 'value',
         categories: 'skill',
@@ -241,7 +241,7 @@ export const MODIFIER_PALETTE = [
         type: EFFECT_TYPES.GROW_TIME,
         reads: { up: (n) => `grow and refill ${n} slower`, down: (n) => `grow and refill ${n} faster` },
         label: 'Growth',
-        explains: 'A resting Token refills sooner',
+        explains: 'Depleted nodes recharge sooner',
         when: 'never',
         scales: 'value',
         buckets: ['percentage'],
@@ -263,7 +263,7 @@ export const MODIFIER_PALETTE = [
             down: (n, size) => `give ${n} fewer ${size === '1' ? 'harvest' : 'harvests'} on average when ripe`
         },
         label: 'Abundance',
-        explains: 'A Field gives more harvests when its crop ripens',
+        explains: 'Fields are harvested more times before depleting',
         when: 'never',
         scales: 'value',
         buckets: ['flat', 'percentage'],
@@ -302,7 +302,7 @@ export const MODIFIER_PALETTE = [
         type: EFFECT_TYPES.WOUND_TIME,
         reads: { up: (n) => `recover from a wound ${n} slower`, down: (n) => `recover from a wound ${n} faster` },
         label: 'Recovery',
-        explains: 'A defeated hero recovers sooner',
+        explains: 'Defeated heroes recover sooner (at most 80% sooner in total)',
         when: 'never',
         scales: 'value',
         buckets: ['percentage'],
@@ -319,7 +319,7 @@ export const MODIFIER_PALETTE = [
          */
         type: EFFECT_TYPES.LOADOUT_SLOTS,
         label: 'Loadout Slots',
-        explains: 'Every hero may carry more items of one kind',
+        explains: 'Heroes carry more of one kind of item',
         when: 'never',
         scales: 'value',
         buckets: ['flat'],
@@ -336,8 +336,8 @@ export const MODIFIER_PALETTE = [
          */
         type: EFFECT_TYPES.PASSIVE_LAP,
         reads: { up: (n) => `${n} longer`, down: (n) => `${n} shorter` },
-        label: 'Lap Speed',
-        explains: 'The Guild Hall\'s lap comes round sooner',
+        label: 'Hall Speed',
+        explains: 'A shorter Guild Hall cycle, so its loot arrives more often',
         when: 'never',
         scales: 'value',
         buckets: ['percentage'],
@@ -345,7 +345,7 @@ export const MODIFIER_PALETTE = [
         shape: MODIFIER_SHAPES.DETERMINISTIC,
         group: 'Guild',
         inverted: true,
-        hint: 'How long the Guild Hall\'s lap takes, shown as Lap Speed: its outputs (Passive Production) arrive once a lap. A negative value is faster. Speed-ups stack, but together cut at most 80% of the time.'
+        hint: 'How long the Guild Hall\'s cycle takes, shown as Hall Speed: its loot (Passive Production) arrives once a cycle. A negative value is faster. Speed-ups stack, but together cut at most 80% of the time.'
     },
     {
         /**
@@ -357,7 +357,7 @@ export const MODIFIER_PALETTE = [
          */
         type: EFFECT_TYPES.XP_FOR_EVERYONE,
         label: 'XP for Everyone',
-        explains: 'XP for every hero in every skill, once',
+        explains: 'XP given once to every hero in every skill',
         when: 'never',
         scales: 'value',
         buckets: ['flat'],
@@ -376,7 +376,7 @@ export const MODIFIER_PALETTE = [
         type: EFFECT_TYPES.LONG_LASTING_BREWS,
         reads: { up: (n) => `last ${n} longer`, down: (n) => `last ${n} shorter` },
         label: 'Long-lasting Brews',
-        explains: 'A drink, potion or fight elixir lasts longer',
+        explains: 'Drinks, potions and elixirs last longer',
         when: 'never',
         scales: 'value',
         buckets: ['percentage', 'flat'],
@@ -411,7 +411,7 @@ export const MODIFIER_PALETTE = [
         type: EFFECT_TYPES.XP_BONUS,
         reads: { up: (n) => `award ${n} more XP`, down: (n) => `award ${n} less XP` },
         label: 'XP',
-        explains: 'More XP from the work',
+        explains: 'More XP from a skill\'s tasks',
         when: 'never',
         scales: 'value',
         categories: 'skill',
@@ -426,7 +426,7 @@ export const MODIFIER_PALETTE = [
             down: (n) => `have ${n} less chance of double loot`
         },
         label: 'Double Loot',
-        explains: 'A chance the whole cycle\'s output comes out doubled',
+        explains: 'A chance a cycle gives all its loot twice',
         when: 'never',
         scales: 'value',
         categories: 'skill',
@@ -443,7 +443,7 @@ export const MODIFIER_PALETTE = [
         type: EFFECT_TYPES.COIN_FIND,
         reads: { up: (n) => `drop ${n} more coins`, down: (n) => `drop ${n} fewer coins` },
         label: 'Coin Find',
-        explains: 'Enemies defeated in reach drop more coins, and a Hideout in reach steals more',
+        explains: 'More coins from defeats and heists in reach',
         when: 'never',
         scales: 'value',
         buckets: ['percentage'],
@@ -460,7 +460,7 @@ export const MODIFIER_PALETTE = [
             down: (n) => `have ${n} less chance to fail`
         },
         label: 'Failure',
-        explains: 'A chance a cycle makes nothing',
+        explains: 'A chance a cycle gives nothing',
         // A chance against the bearer: more of it is worse, so the screens draw it red.
         harmful: true,
         when: 'never',
@@ -479,7 +479,7 @@ export const MODIFIER_PALETTE = [
          */
         type: EFFECT_TYPES.DOUBLE_DROP,
         label: 'Double Item',
-        explains: 'A chance one named item comes out doubled',
+        explains: 'A chance one named item comes twice',
         when: 'never',
         scales: 'value',
         // A chance is a plain number of percent; resolved from a base of 0, so any other bucket is 0.
@@ -501,7 +501,7 @@ export const MODIFIER_PALETTE = [
             down: (n) => `have ${n} less chance a cycle spends none of their charges`
         },
         label: 'Refresh',
-        explains: 'A chance a cycle spends none of the Token\'s charges',
+        explains: 'A chance a cycle doesn\'t count toward depleting',
         when: 'never',
         scales: 'value',
         // A chance is a plain number of percent; resolved from a base of 0, so any other bucket is 0.
@@ -526,7 +526,7 @@ export const MODIFIER_PALETTE = [
             down: (n) => `have ${n} less chance nothing is used up: a cycle's materials, ammo, Food, drinks, potions or bait`
         },
         label: 'Preservation',
-        explains: 'A chance a cycle uses none of its materials',
+        explains: 'A chance nothing is consumed',
         when: 'never',
         scales: 'value',
         // A chance is a plain number of percent; resolved from a base of 0, so any other bucket is 0.
@@ -555,7 +555,7 @@ export const MODIFIER_PALETTE = [
             down: (n) => `have rare find chance ${n}`
         },
         label: 'Lucky',
-        explains: 'A higher chance on the Token\'s own rare drop table',
+        explains: 'Increases the chance of Rare Loot',
         when: 'never',
         scales: 'value',
         buckets: ['percentage', 'flat'],
@@ -576,7 +576,7 @@ export const MODIFIER_PALETTE = [
             down: (n) => `have ${n} less chance a Farming cycle's drops come in at ten times`
         },
         label: 'Giant Harvest',
-        explains: 'A chance a Farming cycle\'s drops come in at ten times',
+        explains: 'A chance a Farming cycle gives ten times its loot',
         when: 'never',
         scales: 'value',
         // A chance is a plain number of percent; resolved from a base of 0, so any other bucket is 0.
@@ -600,7 +600,7 @@ export const MODIFIER_PALETTE = [
             down: (n) => `have ${n} more chance a thief is caught`
         },
         label: 'Quiet',
-        explains: 'A thief is caught less often',
+        explains: 'Decreases the chance of being caught',
         when: 'never',
         scales: 'value',
         // Points of a chance, resolved from a base of 0, so any other bucket is 0.
@@ -621,7 +621,7 @@ export const MODIFIER_PALETTE = [
          */
         type: EFFECT_TYPES.CATCH_WEIGHT,
         label: 'Catch Weight',
-        explains: 'One fish bites more often',
+        explains: 'Faster fishing for one fish',
         when: 'never',
         scales: 'value',
         buckets: ['percentage'],
@@ -649,7 +649,7 @@ export const MODIFIER_PALETTE = [
             down: (n) => `have ${n} less chance not to run out as they are worked`
         },
         label: 'Can\'t Run Out',
-        explains: 'A chance its work spends none of its charges, so it does not run out',
+        explains: 'Nodes in reach deplete more slowly',
         when: 'never',
         scales: 'value',
         blessing: true,
@@ -675,7 +675,7 @@ export const MODIFIER_PALETTE = [
             down: (n) => `have ${n} less chance a finished cycle repeats at once, for free`
         },
         label: 'Echo',
-        explains: 'A chance a finished cycle repeats at once, for free',
+        explains: 'A chance a cycle repeats for free',
         when: 'never',
         scales: 'value',
         blessing: true,
@@ -699,7 +699,7 @@ export const MODIFIER_PALETTE = [
             down: (n) => `have each finished cycle count ${n} less toward a sure rare find`
         },
         label: 'Fortune',
-        explains: 'Every so many finished cycles, the Token gives its rarest drop for certain',
+        explains: 'The rarest loot comes on a count',
         when: 'never',
         scales: 'value',
         blessing: true,
@@ -722,7 +722,7 @@ export const MODIFIER_PALETTE = [
             down: (n) => `have ${n} less chance a hero brought down fighting here flees, losing nothing`
         },
         label: 'Valiant',
-        explains: 'A hero brought down fighting here flees instead of being Defeated, losing nothing',
+        explains: 'A chance to flee instead of being Defeated',
         when: 'never',
         scales: 'value',
         blessing: true,
@@ -745,7 +745,7 @@ export const MODIFIER_PALETTE = [
             down: (n) => `share ${n} less of the XP earned here with every other hero working or fighting in reach`
         },
         label: 'Wisdom',
-        explains: 'Heroes working or fighting in its reach share a part of the XP each earns',
+        explains: 'Heroes in reach share XP',
         when: 'never',
         scales: 'value',
         blessing: true,
@@ -770,7 +770,7 @@ export const MODIFIER_PALETTE = [
             down: (n) => `have ${n} less chance to sow their crop again with no seed when harvested out`
         },
         label: 'Free Replant',
-        explains: 'A chance a harvested-out Field sows its crop again with no seed',
+        explains: 'A chance a Field replants, consuming no seeds',
         when: 'never',
         scales: 'value',
         buckets: ['flat'],
@@ -835,7 +835,7 @@ export const MODIFIER_PALETTE = [
             down: (n) => `give back ${n}% less of what a demolished Token cost`
         },
         label: 'Salvage',
-        explains: 'A Token this hero demolishes gives back part of what it cost',
+        explains: 'Demolishing gives back part of the cost',
         when: 'never',
         scales: 'value',
         buckets: ['flat'],
@@ -874,7 +874,7 @@ export const MODIFIER_PALETTE = [
         type: EFFECT_TYPES.SECOND_RECIPE,
         reads: { up: () => 'run a second recipe at the station they work', down: () => 'run no second recipe' },
         label: 'Second Recipe',
-        explains: 'A station this hero works runs a second chosen recipe beside the first',
+        explains: 'A station runs two recipes at once',
         when: 'never',
         flag: true,
         buckets: ['flat'],
@@ -897,7 +897,7 @@ export const MODIFIER_PALETTE = [
     {
         type: EFFECT_TYPES.ACCURACY,
         label: 'Accuracy',
-        explains: 'The hero misses less often',
+        explains: 'Fewer misses',
         when: 'never',
         scales: 'value',
         buckets: ['flat'],
@@ -911,7 +911,7 @@ export const MODIFIER_PALETTE = [
     {
         type: EFFECT_TYPES.DAMAGE,
         label: 'Damage',
-        explains: 'Every hit lands harder',
+        explains: 'More damage per hit',
         when: 'never',
         scales: 'value',
         /**
@@ -934,7 +934,7 @@ export const MODIFIER_PALETTE = [
     {
         type: EFFECT_TYPES.DODGE,
         label: 'Dodge',
-        explains: 'Attacks on the hero miss more often',
+        explains: 'Attacks on the hero miss more often (between 5% and 40%)',
         when: 'never',
         scales: 'value',
         buckets: ['flat'],
@@ -947,7 +947,7 @@ export const MODIFIER_PALETTE = [
     {
         type: EFFECT_TYPES.CRIT_CHANCE,
         label: 'Crit Chance',
-        explains: 'A higher chance a hit lands double',
+        explains: 'A crit deals double damage (at most a 75% chance)',
         when: 'never',
         scales: 'value',
         buckets: ['flat'],
@@ -964,7 +964,7 @@ export const MODIFIER_PALETTE = [
          */
         type: EFFECT_TYPES.TYPE_DAMAGE,
         label: 'Type Damage %',
-        explains: 'Hits of one damage type land harder',
+        explains: 'More damage of one type',
         when: 'never',
         scales: 'value',
         buckets: ['flat'],
@@ -978,7 +978,7 @@ export const MODIFIER_PALETTE = [
     {
         type: EFFECT_TYPES.TYPE_RESIST,
         label: 'Type Resistance %',
-        explains: 'Hits of one damage type hurt less',
+        explains: 'Less damage taken of one type',
         when: 'never',
         scales: 'value',
         buckets: ['flat'],
@@ -997,7 +997,7 @@ export const MODIFIER_PALETTE = [
          */
         type: EFFECT_TYPES.SUNDER,
         label: 'Sunder',
-        explains: 'Takes points off every resistance',
+        explains: 'Decreases resistances',
         when: 'never',
         scales: 'value',
         buckets: ['flat'],
@@ -1016,7 +1016,7 @@ export const MODIFIER_PALETTE = [
          */
         type: EFFECT_TYPES.SWING_TIME,
         label: 'Attack Speed',
-        explains: 'Each attack comes sooner',
+        explains: 'Faster attacks',
         when: 'never',
         scales: 'value',
         buckets: ['percentage'],
@@ -1033,7 +1033,7 @@ export const MODIFIER_PALETTE = [
         // Read by `ConsumptionSystem` when a hero eats in a fight: Burn's half heal.
         type: EFFECT_TYPES.FOOD_HEALING,
         label: 'Food Healing',
-        explains: 'A meal heals more in a fight',
+        explains: 'Changes Food healing in a fight',
         when: 'never',
         scales: 'value',
         buckets: ['percentage'],
@@ -1051,7 +1051,7 @@ export const MODIFIER_PALETTE = [
         type: EFFECT_TYPES.HP_REGEN,
         reads: { up: (n) => `heal ${n} faster out of a fight`, down: (n) => `heal ${n} slower out of a fight` },
         label: 'Regen',
-        explains: 'A hero heals faster out of a fight',
+        explains: 'Faster healing outside fights (normally 1 health every 10 s)',
         when: 'never',
         scales: 'value',
         buckets: ['percentage'],
@@ -1063,16 +1063,16 @@ export const MODIFIER_PALETTE = [
 
     // The combat tricks (Second Wind, Unbreakable, Twin Shot and Double Cast, Shadowstep): each read
     // off the hero for the style they fight in, from their gear, perks, a lingering effect and the
-    // guild's stars, all added. Three are chances (100 sure, drawing nothing); Heal on Kill is health.
+    // guild's stars, all added. Three are chances (100 sure, drawing nothing); Heal on Defeat is health.
     {
         /**
          * Read by `CombatTricks.healOnKill` once per kill (`CombatResolutionProcessor.handleVictory`),
          * before the kill's loot: whole health, never past the hero's most. Draws nothing.
          */
         type: EFFECT_TYPES.KILL_HEAL,
-        reads: { up: (n) => `heal ${n} health on each kill`, down: (n) => `heal ${n} less health on each kill` },
-        label: 'Heal on Kill',
-        explains: 'The hero heals a little on each kill',
+        reads: { up: (n) => `heal ${n} health on each defeat`, down: (n) => `heal ${n} less health on each defeat` },
+        label: 'Heal on Defeat',
+        explains: 'Healing on each enemy defeated',
         when: 'never',
         scales: 'value',
         buckets: ['flat'],
@@ -1095,7 +1095,7 @@ export const MODIFIER_PALETTE = [
             down: (n) => `have ${n} less chance, once a fight, to hold on at 1 health`
         },
         label: 'Last Stand',
-        explains: 'Once a fight, a blow that would defeat the hero leaves them at 1 health',
+        explains: 'A chance to survive a defeating blow',
         when: 'never',
         scales: 'value',
         buckets: ['flat'],
@@ -1118,7 +1118,7 @@ export const MODIFIER_PALETTE = [
             down: (n) => `have ${n} less chance an attack strikes twice`
         },
         label: 'Twin Strike',
-        explains: 'A chance an attack strikes twice, its arrow or Mote spent once',
+        explains: 'A chance to hit twice',
         when: 'never',
         scales: 'value',
         buckets: ['flat'],
@@ -1141,7 +1141,7 @@ export const MODIFIER_PALETTE = [
             down: (n) => `have ${n} less chance a dodge makes their next hit a sure crit`
         },
         label: 'Crit After Dodge',
-        explains: 'After the hero dodges, their next hit is a sure crit',
+        explains: 'A dodge sets up a sure crit',
         when: 'never',
         scales: 'value',
         buckets: ['flat'],
@@ -1158,7 +1158,7 @@ export const MODIFIER_PALETTE = [
     {
         type: EFFECT_TYPES.STATUS_IMMUNITY,
         label: 'Status Immunity',
-        explains: 'One status cannot land',
+        explains: 'Blocks one status',
         when: 'never',
         // ⚠️ No `scales`. Immunity is a switch, not a magnitude: the reader asks
         // `> 0`, so a scale of 3 would read exactly like a scale of 1 while
@@ -1174,7 +1174,7 @@ export const MODIFIER_PALETTE = [
         // Read by `LiveEffects` as a status lands, through `CombatFormulas.heroStatusStackCap`.
         type: EFFECT_TYPES.STATUS_MAX_STACKS,
         label: 'Status Stack Limit',
-        explains: 'One status builds up fewer stacks',
+        explains: 'One status stacks fewer times',
         when: 'never',
         scales: 'value',
         buckets: ['flat'],
@@ -1189,7 +1189,7 @@ export const MODIFIER_PALETTE = [
     {
         type: EFFECT_TYPES.BONUS_DROP,
         label: 'Bonus Drop',
-        explains: 'A chance a cycle also gives an extra item',
+        explains: 'A chance a cycle gives an extra item',
         when: 'optional',
         scales: 'quantity',
         shape: MODIFIER_SHAPES.ITEM,
@@ -1199,7 +1199,7 @@ export const MODIFIER_PALETTE = [
     {
         type: EFFECT_TYPES.CONVERT,
         label: 'Convert',
-        explains: 'Turns some items into others',
+        explains: 'Turns items into other items',
         scales: 'amounts',
         shape: MODIFIER_SHAPES.CONVERT,
         group: 'Grants',

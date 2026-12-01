@@ -18,14 +18,14 @@ const provides = (type, bucket, value, category) =>
 
 describe('a carried rule reads as the hero\'s and names its skill', () => {
     it.each([
-        ['LOOT_MULT', 'flat', 5, 'mining', 'Double Loot 5% on Mining Tokens.'],
-        ['LOOT_MULT', 'flat', 5, undefined, 'Double Loot 5% for the hero.'],
-        ['FAIL_CHANCE', 'flat', -10, 'cooking', 'Failure −10% on Cooking Tokens.'],
-        ['XP_BONUS', 'percentage', 0.1, 'smithing', 'XP +10% on Smithing Tokens.'],
-        ['XP_BONUS', 'percentage', 0.1, 'melee', 'XP +10% in Melee fights.'],
-        ['WORK_TIME', 'percentage', -0.05, 'mining', 'Speed +5% on Mining Tokens.'],
-        ['YIELD', 'percentage', 0.25, 'fishing', 'Yield +25% on Fishing Tokens.'],
-        ['DODGE', 'flat', 3, undefined, 'Dodge +3% in combat.']
+        ['LOOT_MULT', 'flat', 5, 'mining', 'A 5% chance a Mining cycle gives all its loot twice.'],
+        ['LOOT_MULT', 'flat', 5, undefined, 'A 5% chance a cycle gives all its loot twice.'],
+        ['FAIL_CHANCE', 'flat', -10, 'cooking', 'Decreases the chance a Cooking cycle gives nothing by 10 points.'],
+        ['XP_BONUS', 'percentage', 0.1, 'smithing', 'Increases XP from Smithing tasks by 10%.'],
+        ['XP_BONUS', 'percentage', 0.1, 'melee', 'Increases Melee XP per defeat by 10%.'],
+        ['WORK_TIME', 'percentage', -0.05, 'mining', 'Reduces Mining cycle time by 5%.'],
+        ['YIELD', 'percentage', 0.25, 'fishing', 'Increases Fishing node loot by 25% per cycle.'],
+        ['DODGE', 'flat', 3, undefined, 'Increases the chance attacks on the hero miss by 3 points.']
     ])('%s %s %s at %s', (type, bucket, value, skill, sentence) => {
         expect(renderStatement(provides(type, bucket, value, skill), carried)).toBe(sentence);
     });
@@ -61,13 +61,13 @@ describe('a carried rule reads as the hero\'s and names its skill', () => {
 
     it('a grant lands with the hero, at its moment or when they finish work', () => {
         const standing = S(KEYWORD.GRANTS, { payload: { itemId: 'item_nest', quantity: 1, chance: 5 } });
-        expect(renderStatement(standing, carried)).toBe('Grants 1 Bird Nest to the hero when they finish work, 5% of the time.');
+        expect(renderStatement(standing, carried)).toBe('A 5% chance a cycle also gives 1 Bird Nest.');
         const atMoment = { ...standing, when: { event: 'COMBAT_ENGAGED', scope: 'self' } };
         expect(renderStatement(atMoment, carried)).toBe('When this hero\'s fight starts: grants 1 Bird Nest to the hero, 5% of the time.');
     });
 
     it('⚠️ the same rule on a Token keeps the Token\'s words', () => {
-        expect(renderStatement(provides('LOOT_MULT', 'flat', 5, 'mining'))).toBe('Double Loot 5% on every nearby Mining Token.');
+        expect(renderStatement(provides('LOOT_MULT', 'flat', 5, 'mining'))).toBe('A 5% chance a Mining cycle in reach gives all its loot twice.');
         const rule = S(KEYWORD.APPLIES, {
             when: { event: 'COMBAT_ENGAGED', scope: 'nearby' },
             payload: { effectId: 'fx_valor', forFight: true, chance: 100 }
@@ -77,7 +77,7 @@ describe('a carried rule reads as the hero\'s and names its skill', () => {
 
     it('a whole effect reads the same way through rulesLinesOf', () => {
         expect(rulesLinesOf({ statements: [provides('LOOT_MULT', 'flat', 5, 'mining')] }, carried))
-            .toEqual(['Double Loot 5% on Mining Tokens.']);
+            .toEqual(['A 5% chance a Mining cycle gives all its loot twice.']);
     });
 });
 
@@ -110,23 +110,23 @@ describe('a perk with a moment on the hero sheet', () => {
     });
 });
 
-describe('a count reads signed after its name', () => {
+describe('a count reads after its verb', () => {
     it.each([
-        ['CROP_LOAD', 1, 'Abundance +1 on every nearby Token.'],
-        ['CROP_LOAD', -1, 'Abundance −1 on every nearby Token.'],
-        ['CROP_LOAD', 2, 'Abundance +2 on every nearby Token.'],
-        ['CATCH_WEIGHT', 1, 'Catch Weight +1 on any fish at every nearby Token.'],
-        ['CATCH_WEIGHT', -1, 'Catch Weight −1 on any fish at every nearby Token.']
+        ['CROP_LOAD', 1, 'Fields in reach can be harvested 1 more time before depleting.'],
+        ['CROP_LOAD', -1, 'Fields in reach can be harvested 1 fewer time before depleting.'],
+        ['CROP_LOAD', 2, 'Fields in reach can be harvested 2 more times before depleting.'],
+        ['CATCH_WEIGHT', 1, 'Increases how often any fish bites by 1 in reach.'],
+        ['CATCH_WEIGHT', -1, 'Decreases how often any fish bites by 1 in reach.']
     ])('%s at %s', (type, value, sentence) => {
         expect(renderStatement(provides(type, 'flat', value))).toBe(sentence);
     });
 
     it('a percentage reads as one', () => {
-        expect(renderStatement(provides('CROP_LOAD', 'percentage', 1))).toBe('Abundance +100% on every nearby Token.');
+        expect(renderStatement(provides('CROP_LOAD', 'percentage', 1))).toBe('Fields in reach can be harvested 100% more times before depleting.');
     });
 
-    it('Sunder says one point', () => {
-        expect(renderStatement(provides('SUNDER', 'flat', 1), carried)).toBe('Gives the hero Sunder 1: every resistance 1 point lower, never below 0, in combat.');
-        expect(renderStatement(provides('SUNDER', 'flat', 2), carried)).toBe('Gives the hero Sunder 2: every resistance 2 points lower, never below 0, in combat.');
+    it('Sunder says its number', () => {
+        expect(renderStatement(provides('SUNDER', 'flat', 1), carried)).toBe('Decreases each of the target\'s resistances by 1, never below 0.');
+        expect(renderStatement(provides('SUNDER', 'flat', 2), carried)).toBe('Decreases each of the target\'s resistances by 2, never below 0.');
     });
 });

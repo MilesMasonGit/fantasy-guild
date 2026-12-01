@@ -170,7 +170,7 @@ describe('⭐ the Mastery Ladder page', () => {
         fireEvent.change(steps()[1].querySelector('[data-mastery-level]'), { target: { value: '25' } });
         fireEvent.change(steps()[1].querySelector('[data-mastery-effect]'), { target: { value: SPEED.id } });
         // Its rule is said under the step.
-        expect(steps()[0].textContent).toMatch(/Yield/);
+        expect(steps()[0].textContent).toMatch(/Increases .*loot by/);
         const written = syncPayload()[LADDER_FILE];
         expect(written).toEqual({
             curve: { firstLevelXp: 12, stepPct: 4, xpPerStudy: 2 },

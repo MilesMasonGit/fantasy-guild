@@ -303,7 +303,7 @@ describe('the sentence says what was narrowed', () => {
             }
         };
         const line = renderStatement(statement, { effect: (id) => (id === VENOM ? 'Venom' : id) });
-        expect(line).toContain('immunity to Venom');
+        expect(line).toContain('Venom can\'t be applied to the hero');
         // ⚠️ Never a number: the reader asks `> 0`, so "1 more status immunity"
         // would imply a magnitude that does not exist.
         expect(line).not.toMatch(/\d/);
@@ -318,7 +318,7 @@ describe('the sentence says what was narrowed', () => {
             }
         };
         expect(renderStatement(statement))
-            .toBe('Yield +10% on every nearby Mining Token.');
+            .toBe('Increases Mining node loot by 10% per cycle in reach.');
     });
 
     it('says nothing extra when a rule is not narrowed', () => {
@@ -327,6 +327,6 @@ describe('the sentence says what was narrowed', () => {
             payload: { type: EFFECT_TYPES.YIELD, bucket: 'percentage', value: 0.1 }
         };
         expect(renderStatement(statement))
-            .toBe('Yield +10% on every nearby Token.');
+            .toBe('Increases loot by 10% per cycle in reach.');
     });
 });

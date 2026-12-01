@@ -215,7 +215,7 @@ describe('Regen as content', () => {
     });
 
     it('reads as the hero\'s on gear, and every hero\'s on a star', () => {
-        expect(renderStatement(regenRule(0.5), { carried: true })).toBe('Regen +50% for the hero.');
+        expect(renderStatement(regenRule(0.5), { carried: true })).toBe('Increases the hero\'s healing outside fights by 50%.');
         holdStar([regenRule(0.25)]);
         const def = getUpgradeDef('mend_star');
         expect(starSentence(def)).toBe('Every hero heals faster out of a fight.');

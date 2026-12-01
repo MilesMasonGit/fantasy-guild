@@ -26,7 +26,7 @@ describe('a short tag: the effect\'s name, then its number', () => {
         [EFFECT_TYPES.CROP_LOAD, 'flat', 1, 'Abundance +1'],
         [EFFECT_TYPES.LUCKY, 'percentage', 0.2, 'Lucky ×1.2'],
         [EFFECT_TYPES.WOUND_TIME, 'percentage', -0.1, 'Recovery +10%'],
-        [EFFECT_TYPES.PASSIVE_LAP, 'percentage', -0.1, 'Lap Speed +10%'],
+        [EFFECT_TYPES.PASSIVE_LAP, 'percentage', -0.1, 'Hall Speed +10%'],
         [EFFECT_TYPES.SWING_TIME, 'percentage', -0.1, 'Attack Speed +10%']
     ])('%s %s %s reads %s', (type, bucket, value, text) => {
         expect(tag(type, bucket, value)).toEqual({ text, against: false });
@@ -57,8 +57,8 @@ describe('an effect against its bearer', () => {
 });
 
 describe('the time effects read as speeds', () => {
-    it('are named Recovery, Lap Speed and Attack Speed, and their hints say a negative value is faster', () => {
-        for (const [type, label] of [[EFFECT_TYPES.WOUND_TIME, 'Recovery'], [EFFECT_TYPES.PASSIVE_LAP, 'Lap Speed'], [EFFECT_TYPES.SWING_TIME, 'Attack Speed']]) {
+    it('are named Recovery, Hall Speed and Attack Speed, and their hints say a negative value is faster', () => {
+        for (const [type, label] of [[EFFECT_TYPES.WOUND_TIME, 'Recovery'], [EFFECT_TYPES.PASSIVE_LAP, 'Hall Speed'], [EFFECT_TYPES.SWING_TIME, 'Attack Speed']]) {
             const entry = getPaletteEntry(type);
             expect(entry.label).toBe(label);
             expect(entry.inverted).toBe(true);
@@ -72,25 +72,25 @@ describe('the time effects read as speeds', () => {
     });
 });
 
-describe('a rule line leads with name and number, then where or when', () => {
+describe('a rule line says what the effect does, then where', () => {
     const provides = (payload, extra = {}) => ({ ...makeStatement(KEYWORD.PROVIDES), payload, ...extra });
 
     it('on a building, a perk and a Hall star', () => {
         expect(renderStatement(provides({ type: EFFECT_TYPES.WORK_TIME, bucket: 'percentage', value: -0.05, category: 'mining' })))
-            .toBe('Speed +5% on every nearby Mining Token.');
+            .toBe('Reduces Mining cycle time by 5% in reach.');
         expect(renderStatement(provides({ type: EFFECT_TYPES.WORK_TIME, bucket: 'percentage', value: -0.05, category: 'mining' }), { carried: true }))
-            .toBe('Speed +5% on Mining Tokens.');
+            .toBe('Reduces Mining cycle time by 5%.');
         expect(renderStatement(provides({ type: EFFECT_TYPES.LUCKY, bucket: 'percentage', value: 0.2 }, { to: { mode: 'tag', value: 'Vein' } })))
-            .toBe('Lucky ×1.2 on nearby Vein Tokens.');
+            .toBe('Increases the chance of Rare Loot by 20% at Vein nodes in reach.');
     });
 
     it('an enemy\'s own buff reads with its plain sign', () => {
         expect(renderStatement(provides({ type: EFFECT_TYPES.SWING_TIME, bucket: 'percentage', value: -0.25 }), { carried: true }))
-            .toBe('Attack Speed +25% in combat.');
+            .toBe('Reduces the time between attacks by 25%.');
     });
 
-    it('a moment keeps the effect\'s capital, and a length is written by the time writer', () => {
+    it('a moment lowers the verb, and a length is written by the time writer', () => {
         const timed = provides({ type: EFFECT_TYPES.YIELD, bucket: 'percentage', value: 0.1 }, { when: { event: 'SELF_CYCLE_COMPLETE', scope: 'self', cooldownMs: 2500 } });
-        expect(renderStatement(timed)).toMatch(/: Yield \+10% .*, at most once every 2\.5s\.$/);
+        expect(renderStatement(timed)).toMatch(/: increases loot by 10% per cycle.*, at most once every 2\.5s\.$/);
     });
 });

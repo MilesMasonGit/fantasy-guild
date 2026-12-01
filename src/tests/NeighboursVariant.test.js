@@ -118,8 +118,8 @@ describe('a Neighbours variant, as the CMS authors it', () => {
             keyword: 'provides', reach: 'nearby', to: { mode: 'all' },
             payload: { type: 'WORK_TIME', bucket: 'percentage', value: -0.2, category: 'mining' }
         });
-        expect(renderStatement(MINING_RULE)).toMatch(/^Speed \+20% on every nearby Mining Token/);
-        expect(renderStatement(FISHING_RULE)).toMatch(/on every nearby Fishing Token/);
+        expect(renderStatement(MINING_RULE)).toMatch(/^Reduces Mining cycle time by 20% in reach/);
+        expect(renderStatement(FISHING_RULE)).toMatch(/Reduces Fishing cycle time by \d+% in reach/);
     });
 
     it('passes the content check', () => {

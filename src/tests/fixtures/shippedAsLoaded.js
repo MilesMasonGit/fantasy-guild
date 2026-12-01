@@ -1,6 +1,11 @@
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'node:url';
 import { STANDARD_REACH_U } from '../../config/registries/reachRegistry.js';
 import { workspaceWorldFrom } from '../../../cms/src/engine/worldTables.js';
 import { RETIRED_RECIPE_FIELDS, RETIRED_ITEM_FIELDS, stripRetiredTokenFields } from '../../../cms/src/engine/sim/writeBack.js';
+import { composeTokenDescription } from '../../../cms/src/engine/descriptionDictionary.js';
+import { expandBearer } from '../../../cms/src/utils/constants.js';
 
 /**
  * A `data/` file's text as the CMS holds it once loaded and synced, so a sync differs from
@@ -10,7 +15,9 @@ import { RETIRED_RECIPE_FIELDS, RETIRED_ITEM_FIELDS, stripRetiredTokenFields } f
  * `restoreType`, `regen`; `acceptedTokens`, a fishing spot's and a catch pool's `water`), which
  * every Recalculate deletes;
  * and the world tables with the biome table the CMS seeds a record without one with (today's values),
- * its kits' retired Stone and its retired `arrival` block dropped.
+ * its kits' retired Stone and its retired `arrival` block dropped; and every Token's description as
+ * Recalculate derives it from its rules, so a change to the rules' wording reads as the next Sync's
+ * and nothing else.
  *
  * Byte-identical to the file whenever there is nothing to change, which is the case once
  * the owner's next Sync has written them into `data/`.
@@ -26,6 +33,29 @@ function describeStandardReach(tokens) {
         const text = m && Number(m[2]) !== STANDARD_REACH_U ? `${m[1]}${STANDARD_REACH_U}${m[3]}` : null;
         out[id] = text ? { ...def, description: text } : def;
         if (text) changed = true;
+    }
+    return changed ? out : tokens;
+}
+
+const DATA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../data');
+const readData = (file) => JSON.parse(fs.readFileSync(path.join(DATA, file), 'utf8'));
+
+/** Each Token's description as `recalculateWorkspace` composes it; the same object when none changes. */
+function describedByRules(tokens) {
+    if (!tokens || typeof tokens !== 'object') return tokens;
+    const library = readData('effects.json');
+    const items = readData('items.json');
+    const recipePools = {};
+    for (const recipe of readData('tokenRecipes.json')) (recipePools[recipe.skill || 'general'] ||= []).push(recipe);
+    const expanded = Object.fromEntries(Object.entries(tokens).map(([id, def]) => [id, expandBearer(def, library)]));
+    let changed = false;
+    const out = {};
+    for (const [id, def] of Object.entries(tokens)) {
+        // A record with no description is no Sync's output (a fixture's own), so it is left alone.
+        if (typeof def?.description !== 'string') { out[id] = def; continue; }
+        const description = composeTokenDescription(expanded[id], items, recipePools, expanded);
+        out[id] = description === def.description ? def : { ...def, description };
+        if (out[id] !== def) changed = true;
     }
     return changed ? out : tokens;
 }
@@ -63,7 +93,7 @@ function withoutRetiredTokenFields(tokens) {
 
 const MIGRATIONS = {
     'items.json': withoutRetired(RETIRED_ITEM_FIELDS),
-    'tokens.json': (tokens) => describeStandardReach(withoutRetiredTokenFields(tokens)),
+    'tokens.json': (tokens) => describedByRules(describeStandardReach(withoutRetiredTokenFields(tokens))),
     'tokenRecipes.json': withoutRetiredRecipeFields,
     'world.json': workspaceWorldFrom
 };

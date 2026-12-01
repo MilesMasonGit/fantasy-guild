@@ -365,7 +365,7 @@ describe('the grammar and the sentence agree', () => {
         };
         const [line] = rulesLinesOf({ statements: [statement] });
 
-        expect(line).toContain('onto the nearest nearby Coast Token');
+        expect(line).toContain('onto the nearest Coast node in reach');
         // ⚠️ Never the plural broadcast phrasing the other keywords use — the
         // runtime picks one destination and the sentence must not promise more.
         expect(line).not.toContain('every nearby Token');

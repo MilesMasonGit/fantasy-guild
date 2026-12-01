@@ -487,12 +487,12 @@ describe('in the CMS and the rules text', () => {
     it('reads in plain words on a Token, on a hero, as a support\'s tag and on a Hall star', () => {
         const rule = (value, extra = {}) => ({ id: 's', keyword: 'provides', to: ALL, reach: 'nearby', payload: { type: EFFECT_TYPES.GIANT_HARVEST, bucket: 'flat', value, ...extra } });
         expect(renderStatement(rule(2, { category: 'farming' })))
-            .toBe('Giant Harvest 2% on every nearby Farming Token.');
-        expect(renderStatement(rule(-1))).toBe('Giant Harvest −1% on every nearby Token.');
-        expect(renderStatement(rule(2), { carried: true })).toBe('Giant Harvest 2% for the hero.');
+            .toBe('A 2% chance a Farming cycle in reach gives ten times its loot.');
+        expect(renderStatement(rule(-1))).toBe('Decreases the chance a Farming cycle in reach gives ten times its loot by 1 point.');
+        expect(renderStatement(rule(2), { carried: true })).toBe('A 2% chance a Farming cycle gives ten times its loot.');
         expect(effectTagText({ type: EFFECT_TYPES.GIANT_HARVEST, bucket: 'flat', value: 2 })).toBe('Giant Harvest 2%');
         expect(hallRuleSentence(starRule(1, { category: 'farming' })))
-            .toBe('Giant Harvest 1% on every Farming Token on the board.');
+            .toBe('A 1% chance a Farming cycle anywhere on the mat gives ten times its loot.');
         holdStar(1, { category: 'farming' });
         expect(starSentence(getUpgradeDef('gh_star'))).toBe('Every Farming Token has a chance a Farming cycle\'s drops come in at ten times.');
     });

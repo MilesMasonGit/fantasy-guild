@@ -384,12 +384,12 @@ describe('Lucky', () => {
         expect(paletteForKeyword(KEYWORD.PROVIDES).some(p => p.type === EFFECT_TYPES.LUCKY)).toBe(true);
     });
 
-    it('reads in plain words: a percentage as a multiplier, a flat in points', () => {
+    it('reads in plain words: a percentage in proportion, a flat in points', () => {
         const rule = (bucket, value) => ({ id: 's', keyword: 'provides', to: { mode: 'tag', value: 'Ore' }, reach: 'nearby', payload: { type: EFFECT_TYPES.LUCKY, bucket, value } });
-        expect(renderStatement(rule('percentage', 0.1))).toBe('Lucky ×1.1 on nearby Ore Tokens.');
-        expect(renderStatement(rule('percentage', -0.2))).toBe('Lucky ×0.8 on nearby Ore Tokens.');
-        expect(renderStatement(rule('multiplier', 2))).toBe('Lucky ×2 on nearby Ore Tokens.');
-        expect(renderStatement(rule('flat', 1))).toBe('Lucky +1% on nearby Ore Tokens.');
+        expect(renderStatement(rule('percentage', 0.1))).toBe('Increases the chance of Rare Loot by 10% at Ore nodes in reach.');
+        expect(renderStatement(rule('percentage', -0.2))).toBe('Decreases the chance of Rare Loot by 20% at Ore nodes in reach.');
+        expect(renderStatement(rule('multiplier', 2))).toBe('Multiplies the chance of Rare Loot by 2 at Ore nodes in reach.');
+        expect(renderStatement(rule('flat', 1))).toBe('Increases the chance of Rare Loot by 1 point at Ore nodes in reach.');
         expect(effectTagText({ type: EFFECT_TYPES.LUCKY, bucket: 'percentage', value: 0.1 })).toBe('Lucky ×1.1');
         expect(effectTagText({ type: EFFECT_TYPES.LUCKY, bucket: 'flat', value: 1 })).toBe('Lucky +1%');
     });

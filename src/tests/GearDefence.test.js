@@ -404,7 +404,7 @@ describe('Sunder: a stacking status lowering every resistance for the fight', ()
         expect(statusBlockOf(getEffect(SUNDER))).toEqual({ stacks: 3, ticks: 0 });
         expect(paletteForKeyword(KEYWORD.PROVIDES).map(p => p.type)).toContain(EFFECT_TYPES.SUNDER);
         expect(renderStatement(provides(EFFECT_TYPES.SUNDER, 10)))
-            .toContain('Provides Sunder 10: every resistance 10 points lower, never below 0, in combat');
+            .toContain('Decreases each of the target\'s resistances by 10, never below 0');
     });
 
     it('⭐ a spear\'s hits sunder an Armoured crab: its Stab 50 falls 10 a stack to 20, its Crush weakness stays, and it ends with the fight', () => {

@@ -18,10 +18,10 @@ import { slotsOf } from '../../cms/src/engine/ledger/statementSlots.js';
  */
 
 const TRICKS = [
-    { type: EFFECT_TYPES.KILL_HEAL, label: 'Heal on Kill', shape: MODIFIER_SHAPES.DETERMINISTIC, value: 3, tag: 'Heal on Kill +3', style: 'melee' },
-    { type: EFFECT_TYPES.LAST_STAND, label: 'Last Stand', shape: MODIFIER_SHAPES.PROC, value: 100, tag: 'Last Stand 100%', style: 'melee' },
-    { type: EFFECT_TYPES.TWIN_STRIKE, label: 'Twin Strike', shape: MODIFIER_SHAPES.PROC, value: 20, tag: 'Twin Strike 20%', style: 'ranged' },
-    { type: EFFECT_TYPES.DODGE_CRIT, label: 'Crit After Dodge', shape: MODIFIER_SHAPES.PROC, value: 100, tag: 'Crit After Dodge 100%', style: 'stealth' }
+    { type: EFFECT_TYPES.KILL_HEAL, label: 'Heal on Defeat', shape: MODIFIER_SHAPES.DETERMINISTIC, value: 3, tag: 'Heal on Defeat +3', line: 'The hero heals 3 health on each defeat', style: 'melee' },
+    { type: EFFECT_TYPES.LAST_STAND, label: 'Last Stand', shape: MODIFIER_SHAPES.PROC, value: 100, tag: 'Last Stand 100%', line: 'Once a fight, a 100% chance a defeating blow leaves the hero at 1 health', style: 'melee' },
+    { type: EFFECT_TYPES.TWIN_STRIKE, label: 'Twin Strike', shape: MODIFIER_SHAPES.PROC, value: 20, tag: 'Twin Strike 20%', line: 'A 20% chance an attack hits twice, consuming ammo once', style: 'ranged' },
+    { type: EFFECT_TYPES.DODGE_CRIT, label: 'Crit After Dodge', shape: MODIFIER_SHAPES.PROC, value: 100, tag: 'Crit After Dodge 100%', line: 'A 100% chance that after a dodge, the hero\'s next hit is a crit', style: 'stealth' }
 ];
 
 const provides = (type, value, extra = {}) => ({ ...makeStatement(KEYWORD.PROVIDES), to: null, payload: { type, bucket: 'flat', value, ...extra } });
@@ -50,15 +50,15 @@ describe('in the CMS palette', () => {
 });
 
 describe('in plain words', () => {
-    it.each(TRICKS)('$label as a tag, on a hero and on a perk', ({ type, value, tag, style }) => {
+    it.each(TRICKS)('$label as a tag, on a hero and on a perk', ({ type, value, tag, line, style }) => {
         expect(effectTagText({ type, bucket: 'flat', value })).toBe(tag);
         const name = { melee: 'Melee', ranged: 'Ranged', stealth: 'Stealth' }[style];
         expect(renderStatement(provides(type, value, { category: style }), { carried: true }))
-            .toBe(`${tag} in combat, but only as a ${name} fighter.`);
+            .toBe(`${line} as a ${name} fighter.`);
     });
 
     it('a Guild Hall star carrying one names the fighters it helps', () => {
-        expect(hallRuleSentence(provides(EFFECT_TYPES.KILL_HEAL, 2, { category: 'melee' }))).toBe('Heal on Kill +2 for every Melee fighter in combat.');
+        expect(hallRuleSentence(provides(EFFECT_TYPES.KILL_HEAL, 2, { category: 'melee' }))).toBe('Heal on Defeat +2 for every Melee fighter in combat.');
         expect(hallRuleSentence(provides(EFFECT_TYPES.TWIN_STRIKE, 10))).toBe('Twin Strike 10% for every hero in combat.');
     });
 });
@@ -73,7 +73,7 @@ describe('the perk audit', () => {
     it('asks for the style when a combat skill\'s perk leaves it out, and is quiet when it names it', () => {
         const loose = perkFindings({ skillPerks: { melee: { perks: [{ level: 75, effectId: 'loose' }] } }, effects });
         expect(loose).toHaveLength(1);
-        expect(loose[0].message).toMatch(/Heal on Kill in every fighting style, not only as a Melee fighter/);
+        expect(loose[0].message).toMatch(/Heal on Defeat in every fighting style, not only as a Melee fighter/);
         expect(perkFindings({ skillPerks: { melee: { perks: [{ level: 75, effectId: 'narrow' }] } }, effects })).toEqual([]);
     });
 

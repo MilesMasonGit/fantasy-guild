@@ -287,7 +287,7 @@ describe('where the player sees it', () => {
         // A rule for another style does nothing on this wand, so its own figure stays.
         expect(stat('gas_melee_wand')).toBe('3s');
         const lines = itemTipFacts(getItem('gas_wand')).effects.rows.flatMap(r => r.lines.map(segs => segs.map(s => s.text ?? s).join('')));
-        expect(lines.join(' | ')).toMatch(/Attack Speed \+10%/);
+        expect(lines.join(' | ')).toMatch(/Reduces the time between attacks by 10%/);
     });
 });
 

@@ -120,7 +120,7 @@ describe('the effect: Can\'t Run Out, a chance on a skill the CMS offers', () =>
     it('is a chance narrowed to the work\'s skill, and the effect editor lists it', () => {
         const entry = getPaletteEntry(EFFECT_TYPES.NEVER_RUNS_OUT);
         expect(entry).toMatchObject({ shape: MODIFIER_SHAPES.PROC, categories: 'skill', scales: 'value' });
-        expect(entry.explains).toMatch(/run out/i);
+        expect(entry.explains).toMatch(/deplete/i);
         expect(paletteForKeyword(KEYWORD.PROVIDES).map(e => e.type)).toContain(EFFECT_TYPES.NEVER_RUNS_OUT);
     });
 });

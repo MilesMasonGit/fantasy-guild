@@ -265,14 +265,14 @@ describe('a combat rule tells the truth about who it reaches', () => {
     it('never claims to reach nearby Tokens', () => {
         const sentence = renderStatement(provides(EFFECT_TYPES.DODGE, 3), {});
         expect(sentence).not.toContain('nearby');
-        expect(sentence).toContain('in combat');
-        expect(sentence).toContain('hero carrying this item');
+        expect(sentence).toContain('the chance attacks on the hero miss');
+        expect(sentence).toContain('for the hero who has it');
         expect(sentence).toContain('hero fighting it');
     });
 
-    it('leaves a non-combat effect’s sentence exactly as it was', () => {
+    it('says where a non-combat effect reaches', () => {
         const sentence = renderStatement(provides('YIELD', 0.05, 'percentage'), {});
-        expect(sentence).toContain('nearby');
+        expect(sentence).toContain('in reach');
     });
 });
 

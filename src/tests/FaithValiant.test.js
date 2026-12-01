@@ -299,7 +299,7 @@ describe('Valiant in the CMS', () => {
         const payload = { type: EFFECT_TYPES.VALIANT, bucket: 'flat', value: 100 };
         expect(effectTag(entry, payload).text).toBe('Valiant 100%');
         expect(renderStatement({ keyword: KEYWORD.PROVIDES, reach: 'nearby', to: { mode: 'all', value: '' }, payload }))
-            .toBe('Valiant 100% on every nearby Token.');
+            .toBe('A 100% chance a hero beaten by an enemy in reach flees instead of being Defeated, losing nothing.');
         expect(effectParts({ keyword: KEYWORD.PROVIDES, payload })).toEqual({
             before: 'have a', size: '100%', after: 'chance a hero brought down fighting here flees, losing nothing'
         });

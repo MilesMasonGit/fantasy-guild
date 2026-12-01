@@ -68,7 +68,7 @@ afterAll(() => {
 describe('the item editor', () => {
     it('reads an item\'s standing rule as the hero\'s, naming its skill', () => {
         const text = open('item_cc_charm', 'item', ItemEditor);
-        expect(text).toContain('Double Loot 5% on Forestry Tokens.');
+        expect(text).toContain('A 5% chance a Forestry cycle gives all its loot twice.');
         expect(text).not.toContain('every nearby Token have');
     });
 
@@ -79,23 +79,23 @@ describe('the item editor', () => {
     });
 
     it('reads an effect shared with a Token as the hero\'s, on the item', () => {
-        expect(open('item_cc_both', 'item', ItemEditor)).toContain('Double Loot 5% on Forestry Tokens.');
+        expect(open('item_cc_both', 'item', ItemEditor)).toContain('A 5% chance a Forestry cycle gives all its loot twice.');
     });
 });
 
 describe('the effect editor', () => {
     it('reads an effect only items carry as the hero\'s', () => {
-        expect(open('effect_cc_charm', 'effect', EffectEditor)).toContain('Double Loot 5% on Forestry Tokens.');
+        expect(open('effect_cc_charm', 'effect', EffectEditor)).toContain('A 5% chance a Forestry cycle gives all its loot twice.');
     });
 
     it('reads an effect only a perk uses as the hero\'s', () => {
-        expect(open('effect_cc_felling', 'effect', EffectEditor)).toContain('Double Loot 5% on Forestry Tokens.');
+        expect(open('effect_cc_felling', 'effect', EffectEditor)).toContain('A 5% chance a Forestry cycle gives all its loot twice.');
     });
 
     it('⚠️ keeps the Token\'s words on an effect a Token uses too', () => {
         const text = open('effect_cc_shared', 'effect', EffectEditor);
-        expect(text).toContain('Double Loot 5% on every nearby Forestry Token.');
-        expect(text).not.toContain('Double Loot 5% on Forestry Tokens.');
+        expect(text).toContain('A 5% chance a Forestry cycle in reach gives all its loot twice.');
+        expect(text).not.toContain('A 5% chance a Forestry cycle gives all its loot twice.');
     });
 });
 
@@ -103,6 +103,6 @@ describe('the Skill Perks page', () => {
     it('reads a perk\'s rule as the hero\'s', () => {
         store().focusPerks('forestry');
         const text = render(React.createElement(SkillPerksPage)).container.textContent;
-        expect(text).toContain('Double Loot 5% on Forestry Tokens.');
+        expect(text).toContain('A 5% chance a Forestry cycle gives all its loot twice.');
     });
 });

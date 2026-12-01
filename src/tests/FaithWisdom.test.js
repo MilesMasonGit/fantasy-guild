@@ -349,7 +349,7 @@ describe('Wisdom in the CMS', () => {
         const payload = { type: EFFECT_TYPES.WISDOM, bucket: 'flat', value: 20 };
         expect(effectTag(entry, payload).text).toBe('Wisdom 20%');
         expect(renderStatement({ keyword: KEYWORD.PROVIDES, reach: 'nearby', to: { mode: 'all', value: '' }, payload }))
-            .toBe('Wisdom 20% on every nearby Token.');
+            .toBe('Heroes on tasks in reach each get 20% of the XP the others earn.');
         expect(effectParts({ keyword: KEYWORD.PROVIDES, payload })).toEqual({
             before: 'share', size: '20%', after: 'of the XP earned here with every other hero working or fighting in reach'
         });

@@ -519,12 +519,12 @@ describe('the Rules editor offers the new modifiers', () => {
         expect(slot.options.map(o => o.id)).toEqual(['', 'item_raw_beef']);
         const named = { ...statement, payload: { ...statement.payload, ...slot.patch('item_raw_beef').payload } };
         expect(renderStatement(named, { item: (id) => ctx.items[id]?.name || id }))
-            .toContain('Double Item 10% on Raw Beef');
+            .toContain('A 10% chance Raw Beef drops twice');
     });
 
     it('the Hide Vest reads as a sentence about poison, naming the status effect', () => {
         const statement = { ...makeStatement(KEYWORD.PROVIDES), payload: { type: 'STATUS_MAX_STACKS', bucket: 'flat', value: -1, category: VENOM } };
-        expect(renderStatement(statement, { effect: (id) => (id === VENOM ? 'Venom' : id) })).toContain('Provides Venom stacks at most 1 lower');
+        expect(renderStatement(statement, { effect: (id) => (id === VENOM ? 'Venom' : id) })).toContain('Decreases how many times Venom stacks on the hero by 1');
     });
 
     it('the status narrowing offers the library status effects, and only those', () => {
