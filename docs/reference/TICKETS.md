@@ -26,7 +26,7 @@ here.
 - **Before closing a batch**: the merge gate in
   [`docs/reference/TESTING.md`](TESTING.md) (tests, bench, cycles).
 
-**Next free number: T-853**
+**Next free number: T-865**
 
 ---
 
@@ -201,6 +201,18 @@ The findings' full write-ups are in `docs/active/review/D1_the_mat.md` to `D4_sc
 | T-805 | P2 | open | *For: director.* **The hover moment at 0.4 s** (brief 970 P2): lift (Tokens that can move), a badge strip above (settings gear, skill icon), the name below, the reach; the centre gear moves to the strip and shows there at all times while a recipe or target is missing. | owner 2026-11-28 (polish pass) |
 | T-806 | P2 | open | *For: director.* **Sell quantities** (brief 970 P7): the item drawer's Sell gains One, Half, All but One, All, a slider and a number box (starts on Half, every sale confirms); Sell selected opens a popup with a master preset bar and per-line controls, each line on Half; shares the quantity control with Use (400 B4). | owner 2026-11-28 (polish pass) |
 | T-790 | P3 | open | *For: planning agent, then content agent.* **The Guard Tower is a combat buff building** (owner 2026-11-28; enemies no longer attack, so it no longer stops spawns). Its effect is not chosen yet; design it with the combat work. Replaces the old idea of a temporary Token that blocks spawns (concept_skill_loops, content_construction). | owner 2026-11-28 |
+| T-853 | P3 | open | *For: director.* **Atlas: one rope**, at the edge of the furthest open ring, not one per ring (brief 1090 A2). | owner 2026-11-30 |
+| T-854 | P2 | open | *For: director.* **Atlas: past ring 3, generate and show only settled places and their frontier** inside open rings; rings 1 to 3 show in full; deterministic per cell (brief 1090 A1). | owner 2026-11-30 |
+| T-855 | P3 | open | *For: director.* **Atlas: map previews for every reachable place, showing only the map** (no Tokens) (brief 1090 A2). | owner 2026-11-30 |
+| T-856 | P3 | open | *For: director.* **Atlas: an Enemies section** beside Yields, its camps and bosses (brief 1090 A2). | owner 2026-11-30 |
+| T-857 | P3 | open | *For: director.* **The Token card's Encyclopedia button outline** matches the row's other buttons (Demolish, X) (brief 1090 E1). | owner 2026-11-30 |
+| T-858 | P2 | open | *For: director.* **The Encyclopedia book is cut off by the top bar and hero bar**: draw it above the top bar and below the heroes (brief 1090 E1). | owner 2026-11-30 |
+| T-859 | P3 | open | *For: director.* **Encyclopedia search and recently viewed panes get their own gradient** like the other menus (brief 1090 E1). | owner 2026-11-30 |
+| T-860 | P3 | open | *For: director.* **Encyclopedia text removed**: 'Find any item, Token, enemy or recipe, then follow its chart' and 'Already above' (brief 1090 E1). | owner 2026-11-30 |
+| T-861 | P2 | open | *For: director.* **Encyclopedia filters**: kind chips (Items, Nodes, Buildings, Enemies, Recipes) and a skill picker (brief 1090 E2). | owner 2026-11-30 |
+| T-862 | P2 | open | *For: director.* **Mastery on each Encyclopedia entry**; the Mastery button and its list go (brief 1090 E2; amends 920 M3). | owner 2026-11-30 |
+| T-863 | P2 | open | *For: director.* **Selecting an item or Token in the Encyclopedia opens an inspection pane on the book's left**, with the same item info or Token card as on the mat (brief 1090 E3). | owner 2026-11-30 |
+| T-864 | P3 | open | *For: director.* **Collection log text is dark on dark**: white text with a dark outline (brief 1090 E1; owner's look rule: almost always white with a dark outline). | owner 2026-11-30 |
 | T-850 | P1 | open | *For: director.* **Art always drawn at a whole size** (brief 1080 X1, X2): a whole number of screen pixels per art pixel for the window, the mat's spacing still fitting it; today the fit draws 2x art at about 1.6x, which shimmers. Screenshots for the owner first (1920x1080, 100 %). | owner 2026-11-30 |
 | T-851 | P1 | open | *For: director.* **Every drawn position rounds to one device pixel** (brief 1080 X3, X4): Tokens, heroes, loot, bubbles, drag ghosts and the star map, Atlas and Encyclopedia pans, in one shared helper; game positions stay exact. Moiré seen dragging those views, moving Tokens, and heroes standing or walking. | owner 2026-11-30 |
 | T-852 | P2 | open | *For: director.* **The crisp bench judges moving sprites, parked heroes, Token drags and pans** at 100 % and 125 % scale (brief 1080 X5). | owner 2026-11-30 |

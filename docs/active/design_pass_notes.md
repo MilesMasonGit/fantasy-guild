@@ -5,6 +5,10 @@ these mid-crunch** unless a brief touches the same area; then read the area's
 notes first so the work doesn't fight them. Add bullets as they come up; one
 line each is enough.
 
+## Text
+
+- **Text is almost always white with a dark outline**, meant to be highly readable (owner 2026-11-30, from the Encyclopedia's dark-on-dark log lines, T-864).
+
 ## Notifications sidebar
 - **Decided 2026-10-13** in [concept_notifications.md](concept_notifications.md)
   (the 10-08 notes are covered there).
