@@ -351,7 +351,8 @@ export function addSprite(kind, refId, quantity = 1, source = null) {
             'the loot that just dropped has no name or artwork to show');
     }
 
-    ItemRateTracker.recordGain(refId, quantity);
+    // A coin pile is counted when it pays (`Coins.addCoins`), with sales and refunds.
+    if (!COIN_REFS.has(refId)) ItemRateTracker.recordGain(refId, quantity);
     const from = landingSiteOf(source);
     const sourcePos = sourcePoint(from);
     const area = landingAreaAt(from);

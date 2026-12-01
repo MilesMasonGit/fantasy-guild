@@ -28,6 +28,8 @@ import { equipOrAnnounce } from '../ui/components/dock/dockEquip.js';
 import { DEFAULT_MAX_STACK } from '../config/registries/itemRegistry.js';
 import { setHallSky } from '../config/guildUpgrades.js';
 import { withRequiredThree } from './fixtures/hallSky.js';
+import { addCoins, spendCoins } from '../systems/inventory/Coins.js';
+import { COIN_ITEM_ID } from '../config/registries/coinCosts.js';
 
 /**
  * Where every event goes (the owner's audit, concept_notifications.md): items to one stub each,
@@ -72,6 +74,7 @@ describe('the routing table', () => {
         const table = Object.fromEntries(ROUTES.filter(r => r.to !== 'reset').map(r => [r.event, r.to]));
         expect(table).toEqual({
             [ENGINE_EVENTS.INVENTORY_UPDATED]: 'stub',
+            [ENGINE_EVENTS.COINS_UPDATED]: 'stub:coins',
             [ENGINE_EVENTS.ITEM_DISCOVERED]: 'stub:new',
             [ENGINE_EVENTS.HERO_LEVELED]: 'banner:recipe',
             [ENGINE_EVENTS.HERO_RECRUITED]: 'banner:hero',
@@ -100,6 +103,32 @@ describe('items go to the stubs', () => {
         expect(ItemStubs.netOf(ItemStubs.getStub('item_oak'))).toBe(3);
         expect(toasts).toEqual([]);
         expect(Banners.getAll()).toEqual([]);
+    });
+
+    it('every coin earned counts on one coin stub, a sale\'s and a refund\'s too; coins spent never do', () => {
+        addCoins(30);
+        EventBus.publish(ENGINE_EVENTS.COINS_UPDATED, { coins: 30, added: 12 });
+        expect(spendCoins(25)).toBe(true);
+        EventBus.publish(ENGINE_EVENTS.COINS_UPDATED, { coins: 17 });
+        const coin = ItemStubs.getStub(COIN_ITEM_ID);
+        expect(coin).toMatchObject({ added: 42, removed: 0 });
+        expect(ItemStubs.getStubs().map(s => s.itemId)).toEqual([COIN_ITEM_ID]);
+        expect(toasts).toEqual([]);
+        expect(Banners.getAll()).toEqual([]);
+    });
+
+    it('the coin stub takes its place among the others, in the order it came, not first', () => {
+        EventBus.publish(ENGINE_EVENTS.INVENTORY_UPDATED, { itemId: 'item_oak', added: 5 });
+        addCoins(3);
+        EventBus.publish(ENGINE_EVENTS.INVENTORY_UPDATED, { itemId: 'item_stone', added: 1 });
+        expect(ItemStubs.getStubs().map(s => s.itemId)).toEqual(['item_oak', COIN_ITEM_ID, 'item_stone']);
+    });
+
+    it('a pinned coin stub is kept in the save as coins come in', () => {
+        addCoins(5);
+        pins.pin(COIN_ITEM_ID);
+        addCoins(7);
+        expect(GameState.state.ui.pinnedStubs).toEqual([{ itemId: COIN_ITEM_ID, added: 12, removed: 0 }]);
     });
 
     it('a first find makes its stub new', () => {
@@ -494,6 +523,14 @@ describe('after time away: the catch-up\'s news, handed over', () => {
         expect(GameState.state.ui.pinnedStubs).toEqual([{ itemId: 'item_oak', added: 342, removed: 120 }]);
         EventBus.publish(ENGINE_EVENTS.CATCH_UP_FINISHED, { show: false, summary: null });
         expect(GameState.state.ui.pinnedStubs).toEqual([{ itemId: 'item_oak', added: 342, removed: 120 }]);
+    });
+
+    it('a pinned coin stub counts the coins earned while away, never the coins spent', () => {
+        GameState.state.ui.pinnedStubs = [{ itemId: COIN_ITEM_ID, added: 10, removed: 0 }];
+        EventBus.publish(ENGINE_EVENTS.GAME_LOADED, { slot: 0 });
+        const items = { gained: { [COIN_ITEM_ID]: 500 }, spent: { [COIN_ITEM_ID]: 200 }, net: {}, floor: {} };
+        EventBus.publish(ENGINE_EVENTS.CATCH_UP_FINISHED, { show: false, summary: { items, news: null } });
+        expect(GameState.state.ui.pinnedStubs).toEqual([{ itemId: COIN_ITEM_ID, added: 510, removed: 0 }]);
     });
 
     it('a catch-up with nothing to say raises nothing', () => {
