@@ -1,4 +1,4 @@
-Status: draft 2 (T-849; rewritten 2026-12-01 by docs/reference/TERMS.md; owner approval pending)
+Status: approved 2026-12-01 (owner, draft 2; T-849; by docs/reference/TERMS.md)
 
 # Banner and Guild Hall star wording
 

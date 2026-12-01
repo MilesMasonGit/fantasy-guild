@@ -1,4 +1,6 @@
-# Effect lines: draft 2 for the owner's approval
+Status: approved 2026-12-01 (owner, draft 2; T-836)
+
+# Effect lines
 
 *Draft 2, 2026-12-01, by the planning agent (T-836, for brief 1040 I3,
 T-831), rewritten by the new [terms guide](../reference/TERMS.md) and the

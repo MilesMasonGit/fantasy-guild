@@ -1,4 +1,4 @@
-Status: draft 2 (T-836; rewritten 2026-12-01 by docs/reference/TERMS.md; owner approval pending)
+Status: approved 2026-12-01 (owner, draft 2; T-836; by docs/reference/TERMS.md)
 
 # Limes's tips and the Guidebook
 

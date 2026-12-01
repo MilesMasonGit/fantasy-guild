@@ -66,6 +66,13 @@ built, so batches stay small and the owner looks often):
   scripts and the Guild Balance Dials page, proposes dial changes and number
   packs for approval, and hands empty stretches to `/content` on
   `docs/active/balance_gaps.md`.
+- **Writer** (owner, 2026-12-01): type `/writer` in a fresh session to update
+  the words players read and grow the writing guidelines. It owns
+  [`TERMS.md`](docs/reference/TERMS.md) and the tone guide, works on branch
+  `writing` (worktree `.claude/worktrees/pw`), may edit the game's text-only
+  files (`src/i18n/en.json`, `limesText.js`) and stage CMS description packs,
+  takes the owner's approval on the Guild Wording Review page, and hands code
+  changes to the director to merge.
 - **Owner**: shares ideas and answers interviews with the planning agent,
   makes art, plays the game and the eye-checks, writes what they notice into
   `owner_feedback.md`, and answers the director's parked questions.
