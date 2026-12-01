@@ -967,19 +967,24 @@ body.gi-dnd-active :is([data-item-stubs], [data-banners]) .pointer-events-auto {
   animation: ui-shine-sweep 420ms steps(7, end) 1;
 }
 
-/* Banners (BannerStack.jsx): they drop from behind the top bar with one small overshoot, and lift
-   back up when clicked. A milestone gets one pass of the shine after it lands. */
+/* Banners (BannerStack.jsx): they drop from behind the top bar with one small overshoot, and leave
+   to the right when clicked. The list fades at its top and bottom edge (the 8 px of padding there
+   keeps resting banners clear of it). A milestone gets one pass of the shine after it lands. */
 @keyframes gi-banner-drop {
   0%   { transform: translateY(-120%); }
   70%  { transform: translateY(6px); }
   100% { transform: translateY(0); }
 }
-@keyframes gi-banner-lift {
-  from { transform: translateY(0); }
-  to   { transform: translateY(-120%); }
+@keyframes gi-banner-leave {
+  from { transform: translateX(0); opacity: 1; }
+  to   { transform: translateX(120%); opacity: 0; }
+}
+.gi-banner-clip {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 8px, #000 calc(100% - 8px), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 8px, #000 calc(100% - 8px), transparent);
 }
 .gi-banner { animation: gi-banner-drop 420ms ease-out both; }
-.gi-banner[data-banner-leaving="true"] { animation: gi-banner-lift 200ms ease-in both; }
+.gi-banner[data-banner-leaving="true"] { animation: gi-banner-leave 200ms ease-in both; }
 .gi-banner-shine::before {
   content: '';
   position: absolute;

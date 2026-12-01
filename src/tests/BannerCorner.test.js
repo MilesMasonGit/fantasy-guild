@@ -5,12 +5,12 @@ import { render, fireEvent, act, cleanup } from '@testing-library/react';
 import { SettingsManager } from '../systems/core/SettingsManager.js';
 import * as Banners from '../systems/notifications/banners.js';
 import { BannerStack, BANNERS_SHOWN_SETTING } from '../ui/components/notifications/BannerStack.jsx';
-import { PEEK_MS, cornerBanners, peeksAfter, bannersOut } from '../ui/components/notifications/bannerCorner.js';
+import { PEEK_MS, cornerBanners, peeksAfter, bannersOut, wholeBannersFit } from '../ui/components/notifications/bannerCorner.js';
 import { STUB_COLUMN_TOP_PX, BANNER_CORNER_TOP_PX, STUB_PX } from '../ui/components/notifications/stubGeometry.js';
 
 /**
  * The banner corner: a show/hide icon at the top right, above the item stubs. Shown, every banner
- * is listed (no three-limit, no "+N"); hidden, a new one pops out for about 5 s and tucks back in.
+ * is listed, whole ones only with a "+N more" for the rest; hidden, a new one pops out for about 5 s and tucks back in.
  * The icon counts them, red with a problem among them; shown or hidden is kept per device.
  */
 
@@ -68,6 +68,15 @@ describe('the rules, pure', () => {
         expect(at.peeks.size).toBe(0);
     });
 
+    it('shows only whole banners, the "+N more" row taking its room, and always at least one', () => {
+        const bottoms = [100, 200, 300, 400];
+        expect(wholeBannersFit(bottoms, 400, 24)).toBe(4);
+        expect(wholeBannersFit(bottoms, 399, 24)).toBe(3);
+        expect(wholeBannersFit(bottoms, 320, 24)).toBe(2);
+        expect(wholeBannersFit(bottoms, 50, 24)).toBe(1);
+        expect(wholeBannersFit([], 50, 24)).toBe(0);
+    });
+
     it('draws all while open, else only the ones popped out', () => {
         const list = [{ id: 1 }, { id: 2 }];
         expect(bannersOut(list, true, new Map())).toBe(list);
@@ -92,6 +101,28 @@ describe('the corner on screen', () => {
         expect(view.container.querySelector('[data-banners-waiting]')).toBeNull();
         expect(view.container.textContent).not.toContain('+');
         expect(listed(view.container)[0].textContent).toContain('E');
+    });
+
+    it('with room for two of five, two show and a "+3 more" row says the rest wait', () => {
+        const height = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(100);
+        const top = vi.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockImplementation(function () {
+            const slot = this.closest('[data-banner-slot]');
+            return slot ? [...this.parentElement.children].indexOf(slot) * 104 : 0;
+        });
+        const client = vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(function () {
+            return this.hasAttribute('data-banners-clip') ? 250 + 16 : 0;
+        });
+        try {
+            for (const n of ['A', 'B', 'C', 'D', 'E']) Banners.push(upgrade(n));
+            const view = render(createElement(BannerStack));
+            const all = [...view.container.querySelectorAll('[data-banner]')];
+            expect(all.filter(b => b.dataset.bannerWaiting !== 'true')).toHaveLength(2);
+            expect(view.container.querySelector('[data-banners-waiting]').textContent).toBe('+3 more');
+        } finally {
+            height.mockRestore();
+            top.mockRestore();
+            client.mockRestore();
+        }
     });
 
     it('each leaves when clicked', () => {

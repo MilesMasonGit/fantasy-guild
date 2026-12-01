@@ -137,7 +137,8 @@
         "corner": {
             "show": "Show the banners",
             "hide": "Hide the banners"
-        }
+        },
+        "more": "+{count} more"
     },
     "bannerTitle": {
         "recipe": "New recipe!",

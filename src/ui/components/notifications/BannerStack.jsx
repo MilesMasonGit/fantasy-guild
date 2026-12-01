@@ -8,13 +8,12 @@ import { t } from '../../../i18n/index.js';
 import * as BoardState from '../../../systems/board/BoardState.js';
 import { TokenSprite, TOKEN_SURFACE } from '../base/TokenSprite.jsx';
 import { PixelFrame, FRAME_KIND } from '../base/PixelFrame.jsx';
-import { ArrowScrollList } from '../base/ArrowScrollList.jsx';
 import { ItemIcon } from '../base/ItemIcon.jsx';
 import { BannerArt } from '../base/BannerArt.jsx';
 import { useDrawn } from '../../dev/perf/drawSwitches.js';
 import { cn } from '../../utils/cn.js';
 import { outlineSubjects } from './bannerHighlight.js';
-import { bannersOut, cornerBanners, peeksAfter, samePeeks } from './bannerCorner.js';
+import { bannersOut, cornerBanners, peeksAfter, samePeeks, wholeBannersFit } from './bannerCorner.js';
 import { BANNER_CORNER_TOP_PX as CORNER_TOP_PX } from './stubGeometry.js';
 import { MAT_TOP_BAR_PX } from '../board/MatTopBar.jsx';
 import { prefersReducedMotion } from '../board/fx/pixelSteps.js';
@@ -24,14 +23,16 @@ import { animateFx, whenOver } from '../board/fx/oneShot.js';
 /**
  * The banners: what the player must not miss, in a corner at the top right of the mat, above the
  * item stubs. A show/hide icon there says how many are up (red when a problem is among them);
- * shown, every banner is listed down from it (scrolling if long), newest first; hidden, a new one
+ * shown, banners are listed down from it, newest first, only whole ones: what does not fit waits
+ * behind a "+N more" and moves up as others leave; hidden, a new one
  * pops out for a few seconds (`PEEK_MS`, `bannerCorner.js`) and tucks back in. A click on the icon shows or hides
  * them all, and the choice is kept per device in the settings ({@link BANNERS_SHOWN_SETTING}).
  *
  * A banner: a big sprite on the left, a title and one line, in a studded frame with a gold edge for
  * a milestone and a red one for a problem (placeholder frames until the owner's ribbon). It drops
  * out from under the icon with one small overshoot, and a milestone gets one pass of the shine.
- * Each stays until clicked, and a click dismisses it. Hovering a banner about a hero or a Token
+ * Each stays until clicked, and a click sends it off to the right and dismisses it. The list fades
+ * out at its top and bottom edge, so a banner moving past one is never cut hard. Hovering a banner about a hero or a Token
  * outlines it on the mat (gold; red for a problem). A kind that `pointsTo` its Token (an event's)
  * also asks, as it is clicked, for that Token to be shown on the mat (`UI_EVENTS.SHOW_ON_MAT`):
  * from the World Map or the Guild Hall back to the mat, then a short gold pulse on it.
@@ -49,8 +50,11 @@ export const BANNERS_SHOWN_SETTING = 'notifications.bannersShown';
 export const BANNER_WIDTH_PX = 480;
 /** The sprite box: item art (32 px) at 2x, hero faces and upgrade icons (64 px) at 1x. */
 const SPRITE_PX = 64;
-/** How long the lift takes before the banner is gone (`gi-banner-lift`). */
+/** How long the banner takes to leave to the right before it is gone (`gi-banner-leave`). */
 const LIFT_MS = 200;
+/** The "+N more" row's height, and the padding at each end of the list where banners fade out. */
+const MORE_PX = 24;
+const EDGE_PX = 8;
 /** How long a banner takes to slide to its new place in the stack. */
 export const SLIDE_MS = 300;
 const SLIDE_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
@@ -180,7 +184,7 @@ const BannerSprite = ({ sprite }) => {
 };
 
 /** One banner. */
-export const Banner = memo(function Banner({ banner, tucking = false }) {
+export const Banner = memo(function Banner({ banner, tucking = false, waiting = false }) {
     const [leaving, setLeaving] = useState(false);
     const timer = useRef(null);
     const problem = banner.tone === TONE.PROBLEM;
@@ -199,7 +203,8 @@ export const Banner = memo(function Banner({ banner, tucking = false }) {
             data-banner-slot={banner.id}
             data-banner-tone={banner.tone}
             data-banner-leaving={leaving || tucking ? 'true' : undefined}
-            className="gi-banner pointer-events-auto block text-left cursor-pointer shrink-0"
+            data-banner-waiting={waiting ? 'true' : undefined}
+            className={cn('gi-banner pointer-events-auto block text-left cursor-pointer shrink-0', waiting && 'invisible pointer-events-none')}
             style={{ width: BANNER_WIDTH_PX }}
             onMouseEnter={() => banner.subjects.length && outlineSubjects(banner.subjects, problem ? 'red' : 'gold')}
             onMouseLeave={() => outlineSubjects([])}
@@ -301,6 +306,39 @@ function useTucking(out, list) {
 }
 
 /**
+ * How many banners are shown whole: the rest stay laid out but unseen (so they can be measured, and
+ * slide into place when they come up) and are counted in the "+N more" row.
+ * @param {number} n  banners drawn
+ */
+function useWholeBanners(clipRef, boxRef, n) {
+    const [fit, setFit] = useState(n);
+    const measure = () => {
+        const clip = clipRef.current;
+        const slots = boxRef.current ? [...boxRef.current.children] : [];
+        // No box yet (not laid out, or not shown): nothing is measured, nothing waits.
+        if (!clip || !slots.length || !clip.clientHeight) {
+            setFit(f => (f === slots.length ? f : slots.length));
+            return;
+        }
+        const top = slots[0].offsetTop;
+        const bottoms = slots.map(el => el.offsetTop - top + el.offsetHeight);
+        const more = clip.parentElement.querySelector('[data-banners-waiting]') ? MORE_PX : 0;
+        const next = wholeBannersFit(bottoms, clip.clientHeight - 2 * EDGE_PX + more, MORE_PX);
+        setFit(f => (f === next ? f : next));
+    };
+    useLayoutEffect(measure);
+    useEffect(() => {
+        const clip = clipRef.current;
+        if (!clip || typeof ResizeObserver === 'undefined') return undefined;
+        const ro = new ResizeObserver(measure);
+        ro.observe(clip);
+        for (const el of boxRef.current?.children || []) ro.observe(el);
+        return () => ro.disconnect();
+    });
+    return Math.min(fit, n);
+}
+
+/**
  * The corner's icon: how many banners wait, red when a problem is among them. A click shows them
  * all or hides them all, and the choice is kept.
  */
@@ -341,15 +379,18 @@ export const BannerStack = memo(function BannerStack({ away = false }) {
     useSyncExternalStore(Banners.subscribe, Banners.getVersion);
     const open = useCornerOpen();
     const boxRef = useRef(null);
+    const clipRef = useRef(null);
     const { shown } = Banners.getView();
     const { list, count, problem } = useMemo(() => cornerBanners(shown, away), [shown, away]);
     const peeks = usePeeks(list, open);
     const out = useMemo(() => bannersOut(list, open, peeks), [list, open, peeks]);
     const tucking = useTucking(out, list);
+    const drawnOut = [...out, ...tucking.filter(b => !out.some(o => o.id === b.id))];
+    const whole = useWholeBanners(clipRef, boxRef, drawnOut.length);
     useSlides(boxRef);
     if (!drawn) return null;
     if (away && !count) return null;
-    const drawnOut = [...out, ...tucking.filter(b => !out.some(o => o.id === b.id))];
+    const waiting = drawnOut.length - whole;
     return (
         <div className="absolute inset-x-0 bottom-0 pointer-events-none z-30" style={{ top: MAT_TOP_BAR_PX }}>
             <div
@@ -359,13 +400,21 @@ export const BannerStack = memo(function BannerStack({ away = false }) {
             >
                 <CornerIcon open={open} count={count} problem={problem} />
                 {drawnOut.length > 0 && (
-                    // Clipped at the top edge, so a banner seems to come out from under the icon.
-                    <div className="min-h-0 flex flex-col pointer-events-auto pr-1 pb-1">
-                        <ArrowScrollList compact step={160} className="min-h-0 flex flex-col">
+                    <div className="min-h-0 flex flex-col items-end pointer-events-auto pr-1 pb-1">
+                        <div ref={clipRef} data-banners-clip className="gi-banner-clip min-h-0 overflow-hidden" style={{ padding: `${EDGE_PX}px 0` }}>
                             <div ref={boxRef} data-banners-list className="flex flex-col items-end gap-1.5">
-                                {drawnOut.map(b => <Banner key={b.id} banner={b} tucking={!out.includes(b)} />)}
+                                {drawnOut.map((b, i) => <Banner key={b.id} banner={b} tucking={!out.includes(b)} waiting={i >= whole} />)}
                             </div>
-                        </ArrowScrollList>
+                        </div>
+                        {waiting > 0 && (
+                            <span
+                                data-banners-waiting={waiting}
+                                className="shrink-0 flex items-center px-2 font-pixel ui-text-body text-gi-muted"
+                                style={{ height: MORE_PX }}
+                            >
+                                {t('banners.more', { count: waiting })}
+                            </span>
+                        )}
                     </div>
                 )}
             </div>
