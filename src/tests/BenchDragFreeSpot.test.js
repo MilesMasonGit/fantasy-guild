@@ -380,7 +380,8 @@ describe("the drag bench's free spot on S2", () => {
             random.mockRestore();
             row.remove();
         }
-    });
+    // About 3 s alone; inside the full suite it ran past the default 5 s.
+    }, 30000);
 });
 
 /** As the Token kind picks (`dragKit.draggableTokens`, a worked one half the time), without the DOM. */
