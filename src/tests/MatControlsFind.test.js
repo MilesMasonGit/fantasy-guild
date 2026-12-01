@@ -32,8 +32,8 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 }));
 
 /**
- * ⭐ **The Controls strip's Find** (playmat declutter §9): Heroes, Tokens, Enemies and Items light
- * every match while hovered; the search box lights names and Tokens that make the item named while
+ * ⭐ **The Controls strip's Search** (playmat declutter §9, brief 1060 M1): Heroes, Nodes, Buildings,
+ * Enemies and Items light every match while hovered; the search box lights names and Tokens that make the item named while
  * it has text. Matches wear the white outline; everything else fades a little.
  */
 
@@ -55,6 +55,7 @@ registerTokenTypes({
 const readers = {
     tokenName: (typeId) => ({ vein: 'Copper Vein', smelter: 'Smelter', forest: 'Oak Forest', goblin: 'Goblin' }[typeId]),
     isEnemy: (typeId) => typeId === 'goblin',
+    isNode: (typeId) => typeId === 'vein' || typeId === 'forest',
     itemName: (itemId) => ({ bar: 'Copper Bar', wood: 'Oak Wood', ore: 'Copper Ore' }[itemId]),
     madeItemIds: (id) => ({ s1: ['bar'], s2: [], f1: ['wood'], v1: ['ore'] }[id] || [])
 };
@@ -77,7 +78,8 @@ describe('⭐ what a find lights', () => {
 
     it('⭐ each category lights every match of its kind and nothing else', () => {
         expect(ids(foundOnMat({ category: FIND_CATEGORY.HEROES }, mat, readers))).toEqual({ tokens: [], heroes: ['h1', 'h2'], loot: [] });
-        expect(ids(foundOnMat({ category: FIND_CATEGORY.TOKENS }, mat, readers))).toEqual({ tokens: ['v1', 's1', 's2', 'f1'], heroes: [], loot: [] });
+        expect(ids(foundOnMat({ category: FIND_CATEGORY.NODES }, mat, readers))).toEqual({ tokens: ['v1', 'f1'], heroes: [], loot: [] });
+        expect(ids(foundOnMat({ category: FIND_CATEGORY.BUILDINGS }, mat, readers))).toEqual({ tokens: ['s1', 's2'], heroes: [], loot: [] });
         expect(ids(foundOnMat({ category: FIND_CATEGORY.ENEMIES }, mat, readers))).toEqual({ tokens: ['g1'], heroes: [], loot: [] });
         expect(ids(foundOnMat({ category: FIND_CATEGORY.ITEMS }, mat, readers))).toEqual({ tokens: [], heroes: [], loot: ['l1', 'l2'] });
     });
@@ -144,19 +146,27 @@ describe('⭐ the Controls button and its panel', () => {
         return view;
     };
 
-    it('⭐ one square button the hero bar\'s height, laid over the foot at its left, taking no room', () => {
+    it('⭐ one square kit button in a box the hero bar\'s height, in the foot\'s row (it takes its own room)', () => {
         const { container } = render(h(MatControls));
         const b = button(container);
-        expect(b.style.width).toBe(`${DOCK_STRIP_PX}px`);
-        expect(b.style.height).toBe(`${DOCK_STRIP_PX}px`);
+        const root = container.querySelector('[data-mat-controls]');
+        expect(root.style.width).toBe(`${DOCK_STRIP_PX}px`);
+        expect(root.style.height).toBe(`${DOCK_STRIP_PX}px`);
+        expect(root.className.split(' ')).toEqual(expect.arrayContaining(['relative', 'shrink-0']));
+        expect(root.className.split(' ')).not.toContain('absolute');
+        // Styled like the other buttons: the kit's chamfer frame, square, its shadow inside the bar's height.
+        const frame = container.querySelector('[data-mat-controls-frame]');
+        expect(frame.style.width).toBe(`${DOCK_STRIP_PX - 4}px`);
+        expect(frame.style.height).toBe(`${DOCK_STRIP_PX - 4}px`);
+        expect(b.closest('[data-kit-button]').getAttribute('data-kit-button')).toBe('plain');
+        expect(b.closest('[data-pixel-frame]').getAttribute('data-pixel-frame')).toBe('chamfer');
+        expect(b.className).not.toContain('bg-black/30');
         expect(b.getAttribute('aria-label')).toBe('Controls');
         expect(b.getAttribute('aria-expanded')).toBe('false');
-        const root = container.querySelector('[data-mat-controls]');
-        expect(root.className.split(' ')).toEqual(expect.arrayContaining(['absolute', 'left-0', 'bottom-0']));
         expect(panel(container)).toBeNull();
     });
 
-    it('⭐ a click opens the panel upward from the button: Demolish, then Heroes, Tokens, Enemies, Items, then the search box, one per row', () => {
+    it('⭐ a click opens the panel upward from the button: Demolish, then Search: Heroes, Nodes, Buildings, Enemies, Items, then the search box, one per row', () => {
         const { container } = mountOpen();
         const p = panel(container);
         expect(button(container).getAttribute('aria-expanded')).toBe('true');
@@ -165,9 +175,16 @@ describe('⭐ the Controls button and its panel', () => {
         expect(p.querySelector('.ui-frame-chamfer').className).toContain('flex-col');
         const order = [...p.querySelectorAll('[data-map-mode-toggle], [data-find-category], [data-find-search]')]
             .map(e => e.getAttribute('data-map-mode-toggle') || e.getAttribute('data-find-category') || 'search');
-        expect(order).toEqual(['demolish', 'heroes', 'tokens', 'enemies', 'items', 'search']);
-        expect(FIND_BUTTONS.map(b => b.category)).toEqual(['heroes', 'tokens', 'enemies', 'items']);
-        expect([...p.querySelectorAll('[data-find-category]')].map(e => e.textContent)).toEqual(['Heroes', 'Tokens', 'Enemies', 'Items']);
+        expect(order).toEqual(['demolish', 'heroes', 'nodes', 'buildings', 'enemies', 'items', 'search']);
+        expect(FIND_BUTTONS.map(b => b.category)).toEqual(['heroes', 'nodes', 'buildings', 'enemies', 'items']);
+        expect([...p.querySelectorAll('[data-find-category]')].map(e => e.textContent)).toEqual(['Heroes', 'Nodes', 'Buildings', 'Enemies', 'Items']);
+        // The caption reads Search, and so does the box, which has no box of its own inside the row.
+        expect(p.querySelector('[data-mat-controls-caption]').textContent).toBe('Search');
+        const input = p.querySelector('[data-find-search-input]');
+        expect(input.getAttribute('placeholder')).toBe('Search...');
+        expect(input.style.background).toBe('transparent');
+        expect(input.style.borderStyle).toBe('none');
+        expect(parseFloat(input.style.borderRadius)).toBe(0);
     });
 
     it('⭐ a second click, Esc or a click outside closes it', () => {
@@ -250,7 +267,7 @@ describe('⭐ matches on the mat: a white outline, the rest faded', () => {
     const art = (c, id) => c.querySelector(`[data-token-art][data-token-id="${id}"]`);
     const hero = (c, id) => c.querySelector(`[data-board-hero="${id}"]`);
 
-    it('⭐ Tokens: every Token outlined white, the hero faded; no find, neither', () => {
+    it('⭐ Nodes: every node outlined white, the hero faded; no find, neither', () => {
         const vein = placeAt('fixture_find_vein', 300, 300);
         const tree = placeAt('fixture_find_tree', 900, 300);
         GameState.state.heroes.push({ id: 'h1', name: 'Coppelia', spriteId: 'recruit', status: 'idle', level: 5, skills: {}, hp: { current: 100, max: 100 } });
@@ -259,7 +276,7 @@ describe('⭐ matches on the mat: a white outline, the rest faded', () => {
         expect(art(container, vein.id).hasAttribute('data-find')).toBe(false);
         expect(hero(container, 'h1').hasAttribute('data-find')).toBe(false);
 
-        act(() => setFindCategory(FIND_CATEGORY.TOKENS));
+        act(() => setFindCategory(FIND_CATEGORY.NODES));
         for (const t of [vein, tree]) {
             expect(art(container, t.id).getAttribute('data-find')).toBe('match');
             expect(art(container, t.id).getAttribute('data-outline')).toBe('hover');

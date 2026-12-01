@@ -25,16 +25,21 @@ describe('⭐ the mat column reaches under the bubbles\' inner padding', () => {
     });
 });
 
-describe('⭐ the Controls button lies over the hero bar\'s left end and takes none of its room', () => {
-    it('the screen\'s foot gives the column\'s reach back, so the hero bar spans and centres as before; the button lies over it', () => {
+describe('⭐ the Controls sit under the mat at the left, in the hero bar\'s row (brief 1060 M1)', () => {
+    it('the screen\'s foot is one row: the Controls first, then the hero bar in the rest of it', () => {
         const root = read('ui/ReactRoot.jsx');
         const foot = root.slice(root.indexOf('data-screen-foot'));
-        expect(foot).toMatch(/^data-screen-foot className=\{cn\('relative shrink-0', menuRight \? 'mr-3' : 'ml-3'\)\}/);
-        expect(foot.indexOf('<BottomHeroDock')).toBeGreaterThan(-1);
-        expect(foot.indexOf('<BottomHeroDock')).toBeLessThan(foot.indexOf('<MatControls'));
-        expect(foot).toMatch(/<MatControls away=\{isGuildView \|\| isAtlasOpen\} \/>/);
+        expect(foot).toMatch(/^data-screen-foot className=\{cn\('relative shrink-0 flex items-end', menuRight \? 'mr-3' : 'ml-3'\)\}/);
+        expect(foot.indexOf('<MatControls')).toBeGreaterThan(-1);
+        expect(foot.indexOf('<MatControls')).toBeLessThan(foot.indexOf('<BottomHeroDock'));
+        // The hero bar takes what the Controls leave.
+        expect(foot.slice(foot.indexOf('<MatControls'), foot.indexOf('<BottomHeroDock'))).toMatch(/<div className="flex-1 min-w-0">/);
         expect([...root.matchAll(/<MatControls\b/g)]).toHaveLength(1);
-        // Nothing beside the hero bar in a row: it is the foot's only box in the flow.
-        expect(foot.slice(0, foot.indexOf('<BottomHeroDock'))).not.toMatch(/flex-1|flex /);
+    });
+
+    it('⭐ they hide under every screen the hero bar\'s bubbles open over the mat: the Bank, the Shop, the Guild Hall, the World Map and the Encyclopedia', () => {
+        const root = read('ui/ReactRoot.jsx');
+        const away = root.match(/<MatControls away=\{([^}]*)\} \/>/)[1].split('||').map(s => s.trim());
+        expect(away.sort()).toEqual(['isAtlasOpen', 'isBankOpen', 'isEncyclopediaOpen', 'isGuildView', 'isShopOpen']);
     });
 });

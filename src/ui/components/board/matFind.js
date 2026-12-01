@@ -8,8 +8,10 @@ import { FIND_CATEGORY } from '../../hooks/useMatFind.js';
 
 /**
  * What the Controls strip's Find lights on the mat (`useMatFind.js` holds what is asked).
- * - **Heroes, Tokens, Enemies, Items**: every hero, every Token that is not an enemy, every enemy,
- *   every piece of loot on the floor.
+ * - **Heroes, Nodes, Buildings, Enemies, Items**: every hero; every node (a Token of the `resource`
+ *   type: a vein, tree, bush, fishing spot); every other Token that is not an enemy (stations,
+ *   camps, shrines, Foundations, spawners, the Guild Hall...); every enemy; every piece of loot on
+ *   the floor.
  * - **The search box**: a hero, Token or enemy whose name holds the words (any case), and a Token
  *   that makes an item whose name holds them: what its chosen recipe makes, or its own work's
  *   output, or what it pays out on a timer. Floor loot is never lit by the box.
@@ -19,6 +21,7 @@ import { FIND_CATEGORY } from '../../hooks/useMatFind.js';
 export const LIVE_FIND_READERS = Object.freeze({
     tokenName: (typeId) => tokenName(typeId),
     isEnemy: (typeId) => isEnemyDef(getTokenType(typeId)),
+    isNode: (typeId) => getTokenType(typeId)?.tokenType === 'resource',
     itemName: (itemId) => getItem(itemId)?.name || itemId,
     madeItemIds
 });
@@ -33,6 +36,12 @@ export function madeItemIds(tokenId) {
     for (const o of recipe?.outputs ?? def?.config?.outputs ?? []) if (o?.itemId) ids.add(o.itemId);
     for (const line of linesOf(instance, def)) if (line?.itemId) ids.add(line.itemId);
     return [...ids];
+}
+
+/** Which Find row a Token answers to: enemies, nodes or buildings (everything else). */
+function tokenKindOf(typeId, readers) {
+    if (readers.isEnemy(typeId)) return FIND_CATEGORY.ENEMIES;
+    return readers.isNode(typeId) ? FIND_CATEGORY.NODES : FIND_CATEGORY.BUILDINGS;
 }
 
 const holds = (name, query) => typeof name === 'string' && name.toLowerCase().includes(query);
@@ -52,9 +61,8 @@ export function foundOnMat(find, { tokens = [], heroes = [], loot = [] } = {}, r
     if (category) {
         if (category === FIND_CATEGORY.HEROES) for (const h of heroes) found.heroes.add(h.heroId);
         if (category === FIND_CATEGORY.ITEMS) for (const l of loot) found.loot.add(l.id);
-        if (category === FIND_CATEGORY.TOKENS || category === FIND_CATEGORY.ENEMIES) {
-            const enemies = category === FIND_CATEGORY.ENEMIES;
-            for (const t of tokens) if (!!readers.isEnemy(t.typeId) === enemies) found.tokens.add(t.id);
+        if (category === FIND_CATEGORY.NODES || category === FIND_CATEGORY.BUILDINGS || category === FIND_CATEGORY.ENEMIES) {
+            for (const t of tokens) if (tokenKindOf(t.typeId, readers) === category) found.tokens.add(t.id);
         }
         return found;
     }

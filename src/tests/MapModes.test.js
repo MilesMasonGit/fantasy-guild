@@ -154,7 +154,7 @@ describe('⭐ the toggle', () => {
         expect(getMapMode()).toBeNull();
     });
 
-    it('⭐ the Guild Hall or the World Map opening (the Controls away) ends the mode and closes the panel', () => {
+    it('⭐ a screen over the mat opening (the Controls away) ends the mode and closes the panel', () => {
         const { container, rerender } = render(h(MatControls));
         openControls(container);
         fireEvent.click(toggle(container, MAP_MODE.DEMOLISH));
@@ -174,10 +174,13 @@ describe('⭐ the toggle', () => {
         expect(container.querySelector('[data-mat-controls-panel]')).toBeNull();
         expect(getMapMode()).toBe(MAP_MODE.DEMOLISH);
         expect(button.getAttribute('data-mode-on')).toBe('true');
-        expect(button.className).toContain('border-[var(--color-ui-red)]');
+        // The kit button's danger tone: red words.
+        expect(button.className).toContain('text-[var(--color-ui-red)]');
+        expect(button.closest('[data-kit-button]').getAttribute('data-kit-button')).toBe('danger');
         act(() => setMapMode(null));
         expect(button.getAttribute('data-mode-on')).toBe('false');
-        expect(button.className).not.toContain('border-[var(--color-ui-red)]');
+        expect(button.className).not.toContain('text-[var(--color-ui-red)]');
+        expect(button.closest('[data-kit-button]').getAttribute('data-kit-button')).toBe('plain');
     });
 });
 
