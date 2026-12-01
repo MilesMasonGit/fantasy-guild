@@ -279,51 +279,49 @@ describe('⭐ the centre: one thing at a time', () => {
         expect(container.querySelector('[data-bubble-row="above"]')).toBeNull();
     });
 
-    it('⭐ the gear stands in the badge frame, never the centre: at rest only while a pick is missing, at the rest always; a real problem keeps its "!"', () => {
+    it('⭐ a pick missing is said over the Token at rest and at the rest, never in the centre; a real problem keeps its "!"', () => {
         for (const [gear, alert] of [[unset(), null], [unset({ isFoundation: true }), null], [chosen(), ALERT.INPUTS], [chosen(), ALERT.NO_ROOM], [chosen(), null]]) {
             const token = worked({ heroId: null, alert });
-            const { container, rerender } = mount(bub({ token, gear, artUnit: 2 }));
-            const inFrame = () => container.querySelectorAll('[data-token-strip] [data-station-gear]');
-            expect(centre(container)?.querySelector('[data-station-gear]') ?? null).toBeNull();
-            expect(inFrame()).toHaveLength(gear.pulsing ? 1 : 0);
-            // A choice waiting draws no '!': the gear says it alone.
+            const { container, rerender } = mount(bub({ token, gear, artUnit: 2, skill: 'mining' }));
+            const picks = () => container.querySelectorAll('[data-token-speech] [data-pick]');
+            expect(centre(container)?.querySelector('[data-pick]') ?? null).toBeNull();
+            expect(picks()).toHaveLength(gear.pulsing ? 1 : 0);
+            // A choice waiting draws no '!': its bubble says it alone.
             expect(mark(container)?.getAttribute('data-problem-mark') ?? null).toBe(alert);
-            rerender(tree(bub({ token, gear, artUnit: 2, isHovered: true })));
-            expect(inFrame()).toHaveLength(1);
-            expect(inFrame()[0].getAttribute('data-station-gear')).toBe(gear.pulsing ? 'unset' : 'set');
-            // Drawn the mark's size: its 16 art pixels at the Token's art pixel, 32.
-            expect(container.querySelector('[data-station-gear] button').getAttribute('data-gear-px')).toBe('32');
+            rerender(tree(bub({ token, gear, artUnit: 2, skill: 'mining', isHovered: true })));
+            expect(picks()).toHaveLength(gear.pulsing ? 1 : 0);
             expect(mark(container)?.getAttribute('data-problem-mark') ?? null).toBe(alert);
             cleanup();
         }
     });
 
-    it('⭐ a click on the gear does what a right-click does (the card opens: `gear.onClick`), and a press grabs the Token', () => {
-        const grab = vi.fn();
-        for (const gear of [unset(), chosen()]) {
-            const { container } = mount(bub({ token: worked({ heroId: null }), gear, isHovered: true, dragProps: { onPointerDown: grab } }));
-            const button = container.querySelector('[data-station-gear] button');
-            fireEvent.click(button);
-            expect(gear.onClick).toHaveBeenCalledTimes(1);
-            grab.mockClear();
-            fireEvent.pointerDown(button);
-            expect(grab).toHaveBeenCalledTimes(1);
+    it('⭐ rested on while a pick is missing: the skill icon in the centre, at the mark\'s size, never at rest or once chosen', () => {
+        for (const unit of [2, 3]) {
+            const { container, rerender } = mount(bub({ token: worked({ heroId: null }), gear: unset(), artUnit: unit, skill: 'mining' }));
+            expect(container.querySelector('[data-pick-skill]')).toBeNull();
+            rerender(tree(bub({ token: worked({ heroId: null }), gear: unset(), artUnit: unit, skill: 'mining', isHovered: true })));
+            const icon = centre(container).querySelector('[data-pick-skill="mining"]');
+            expect(icon.querySelector('img').style.width).toBe(`${16 * unit}px`);
+            expect(icon.style.filter).toBe(`drop-shadow(${unit}px ${unit}px 0 #000)`);
+            rerender(tree(bub({ token: worked({ heroId: null }), gear: chosen(), artUnit: unit, skill: 'mining', isHovered: true })));
+            expect(container.querySelector('[data-pick-skill]')).toBeNull();
             cleanup();
         }
     });
 
-    it('the gear follows the Token’s art-pixel size, as the mark does', () => {
-        const { container } = mount(bub({ token: worked({ heroId: null }), gear: unset(), artUnit: 3, isHovered: true }));
-        expect(container.querySelector('[data-station-gear] button').getAttribute('data-gear-px')).toBe('48');
+    it('a real problem takes the centre from the skill icon', () => {
+        const { container } = mount(bub({ token: worked({ heroId: null, alert: ALERT.NO_ROOM }), gear: unset(), skill: 'mining', isHovered: true }));
+        expect(mark(container).getAttribute('data-problem-mark')).toBe(ALERT.NO_ROOM);
+        expect(container.querySelector('[data-pick-skill]')).toBeNull();
     });
 
-    it('⭐ marked for demolition: its badge in the centre the whole time, over any \'!\', and no gear', () => {
+    it('⭐ marked for demolition: its badge in the centre the whole time, over any \'!\', and no pick', () => {
         const { container, rerender } = mount(bub({ token: worked({ heroId: null, alert: ALERT.NO_ROOM }), marked: true, gear: unset() }));
         expect(centre(container).querySelector('[data-demolish-badge]')).not.toBeNull();
         expect(mark(container)).toBeNull();
         rerender(tree(bub({ token: worked({ heroId: null, alert: ALERT.NO_ROOM }), marked: true, gear: unset(), isHovered: true })));
         expect(centre(container).querySelector('[data-demolish-badge]')).not.toBeNull();
-        expect(container.querySelector('[data-station-gear]')).toBeNull();
+        expect(container.querySelector('[data-pick], [data-pick-skill]')).toBeNull();
         rerender(tree(bub({ token: worked({ heroId: null }) })));
         expect(container.querySelector('[data-demolish-badge]')).toBeNull();
     });
@@ -425,20 +423,28 @@ describe('⭐ the problem mark on a Token', () => {
         expect(mark(container)).toBeNull();
     });
 
-    it('⭐ an unset station, Foundation, Hideout or Laboratory: no "!"; its gear in the frame says choose, and a click on it opens the card', () => {
-        const onClick = vi.fn();
-        for (const kind of [{}, { isFoundation: true }, { isHideout: true }, { isLaboratory: true }]) {
-            const { container } = mount(bub({ token: worked({ heroId: null }), gear: { show: true, pulsing: true, recipe: null, onClick, ...kind } }));
+    it('⭐ an unset station, shrine, Field, Foundation, Hideout or Laboratory: no "!"; a gold bubble says what to pick', () => {
+        const cases = [
+            [{}, 'smithing', 'Pick Recipe'],
+            [{}, 'faith', 'Pick Prayer'],
+            [{ isField: true }, 'farming', 'Pick Crop'],
+            [{ isFoundation: true }, 'construction', 'Pick Building'],
+            [{ isHideout: true }, 'crime', 'Pick Target'],
+            [{ isLaboratory: true }, 'science', 'Pick Research']
+        ];
+        for (const [kind, skill, words] of cases) {
+            const { container } = mount(bub({ token: worked({ heroId: null }), skill, gear: { show: true, pulsing: true, recipe: null, ...kind } }));
             expect(mark(container)).toBeNull();
-            const gear = container.querySelector('[data-token-strip] [data-station-gear="unset"]');
-            expect(gear.querySelector('[data-gear-outline]')).not.toBeNull();
-            fireEvent.click(gear.querySelector('button'));
+            const pick = container.querySelector('[data-token-speech] [data-pick]');
+            expect(pick.getAttribute('data-pick')).toBe(words);
+            expect(pick.textContent).toBe(words);
+            expect(pick.getAttribute('data-speech-tone')).toBe('attention');
+            expect(pick.querySelector('[data-speech-tail]')).not.toBeNull();
             cleanup();
         }
-        expect(onClick).toHaveBeenCalledTimes(4);
-        const { container } = mount(bub({ token: worked({ heroId: null }), gear: { show: true, pulsing: false, recipe: { name: 'R' }, onClick } }));
+        const { container } = mount(bub({ token: worked({ heroId: null }), gear: { show: true, pulsing: false, recipe: { name: 'R' } } }));
         expect(mark(container)).toBeNull();
-        expect(container.querySelector('[data-token-strip]')).toBeNull();
+        expect(container.querySelector('[data-token-speech]')).toBeNull();
     });
 
     it('a mark a click does not fix does nothing on click but still grabs the Token on a press', () => {
@@ -465,18 +471,18 @@ describe('⭐ the problem mark on a Token', () => {
 describe('⭐ the recipe bubble', () => {
     const chosen = { show: true, pulsing: false, recipe: { name: 'R', outputs: [{ itemId: 'fixture_glowcap' }] }, onClick: vi.fn() };
 
-    it('⭐ resting on a station with a recipe chosen: its output under the badges, in the frame with its tail; never at rest', () => {
-        const { container, rerender } = mount(bub({ token: worked({ heroId: null }), gear: chosen, artPx: 128, artUnit: 2 }));
+    it('⭐ resting on a station with a recipe chosen: its output alone in a speech bubble with its tail, no badges; never at rest', () => {
+        const { container, rerender } = mount(bub({ token: worked({ heroId: null }), gear: chosen, artPx: 128, artUnit: 2, skill: 'mining' }));
         expect(container.querySelector('[data-drop-bubble]')).toBeNull();
-        rerender(tree(bub({ token: worked({ heroId: null }), gear: chosen, artPx: 128, artUnit: 2, isHovered: true })));
+        rerender(tree(bub({ token: worked({ heroId: null }), gear: chosen, artPx: 128, artUnit: 2, skill: 'mining', isHovered: true })));
         const bubble = container.querySelector('[data-drop-bubble]');
         expect(bubble.getAttribute('data-drop-bubble')).toBe('fixture_glowcap');
         expect(bubble.querySelector('img[data-bubble-sprite="fixture_glowcap"]')).not.toBeNull();
-        // One speech frame for the badges and the drop, with its tail; placed without a transform.
-        const frame = bubble.closest('[data-token-strip]');
+        // One speech frame, with its tail; placed without a transform; no gear or skill icon in it.
+        const frame = bubble.closest('[data-token-speech]');
         expect(frame.querySelectorAll('[data-speech-tone]')).toHaveLength(1);
         expect(frame.querySelector('[data-speech-tail]')).not.toBeNull();
-        expect(frame.querySelector('[data-station-gear="set"]')).not.toBeNull();
+        expect(frame.querySelectorAll('img')).toHaveLength(1);
         expect(frame.className).toContain('pointer-events-none');
         expect(frame.style.transform).toBe('');
     });
@@ -523,14 +529,11 @@ describe('⭐ no tooltips, and grabbing', () => {
         expect(onPointerDown).toHaveBeenCalledTimes(1);
     });
 
-    it('⭐ hovering the gear shows no recipe preview', () => {
-        const { container } = mount(bub({
+    it('⭐ resting on a station shows no recipe preview: its name is the card\'s to say', () => {
+        mount(bub({
             token: worked({ heroId: null }), isHovered: true,
             gear: { show: true, pulsing: false, recipe: { name: 'Glow Stew', outputs: [{ itemId: 'fixture_glowcap', quantity: 1 }] }, onClick: vi.fn() }
         }));
-        const gear = container.querySelector('[data-station-gear]');
-        fireEvent.pointerEnter(gear);
-        fireEvent.mouseEnter(gear);
         expect(document.body.querySelector('[data-tooltip]')).toBeNull();
         expect(document.body.textContent).not.toContain('Glow Stew');
     });

@@ -32,7 +32,7 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 /**
  * ⭐ **Hover, in two steps** (docs/active/concept_info_layers.md, "Hover"). The white outline
  * comes at once; only after the pointer rests do the name and (on a hero or an enemy) the HP bar
- * come up: a Token's at its hover moment (`RING_REST_MS`, with its lift and badge frame), a
+ * come up: a Token's at its hover moment (`RING_REST_MS`, with its float and its skill and level under the name), a
  * hero's after about 150 ms. Sweeping the pointer across the mat mounts nothing but outlines, and
  * a rest redraws the rested Token alone.
  */
@@ -99,7 +99,8 @@ describe('⭐ resting on a Token', () => {
         expect(plateOf(container, t.id)).toBeNull();
 
         later(10);
-        expect(nameOf(container, t.id).textContent).toBe('Fixture Producer');
+        expect(nameOf(container, t.id).firstElementChild.textContent).toBe('Fixture Producer');
+        expect(nameOf(container, t.id).querySelector('[data-token-skill]').textContent).toBe('Forestry 1');
         expect(plateOf(container, t.id)).toBeNull();
     });
 
@@ -257,7 +258,9 @@ describe('⭐ resting on a hero or an enemy adds the HP bar', () => {
 
         later(TOKEN_REST_MS);
         expect(bar()).not.toBeNull();
-        expect(nameOf(container, e.id).textContent).toBe('Fixture Enemy');
+        expect(nameOf(container, e.id).firstElementChild.textContent).toBe('Fixture Enemy');
+        // An enemy's line is its fighting style and its own level, as its card shows.
+        expect(nameOf(container, e.id).querySelector('[data-token-skill]').textContent).toBe('Melee 2');
 
         fireEvent.pointerLeave(root);
         expect(bar()).toBeNull();

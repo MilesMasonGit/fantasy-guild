@@ -110,24 +110,24 @@ describe('⭐ every looping CSS animation pauses under data-paused', () => {
         expect(missing).toEqual([]);
     });
 
-    it('the gear alert computes as paused under the attribute, and running without it', () => {
+    it('the drifting clouds compute as paused under the attribute, and running without it', () => {
         const css = rulesOf('tailwind.css')
-            .filter(([sel]) => sel === '.gi-gear-alert' || sel.includes('[data-paused]'))
+            .filter(([sel]) => sel === '.gi-sky-drift-clouds' || sel.includes('[data-paused]'))
             .map(([sel, body]) => `${sel} { ${body} }`).join('\n');
         const style = document.createElement('style');
         style.textContent = css;
         document.head.appendChild(style);
-        const gear = document.createElement('div');
-        gear.className = 'gi-gear-alert';
-        document.body.appendChild(gear);
+        const clouds = document.createElement('div');
+        clouds.className = 'gi-sky-drift-clouds';
+        document.body.appendChild(clouds);
         try {
-            expect(getComputedStyle(gear).animationPlayState).not.toBe('paused');
+            expect(getComputedStyle(clouds).animationPlayState).not.toBe('paused');
             setMinimised(true);
-            expect(getComputedStyle(gear).animationPlayState).toBe('paused');
+            expect(getComputedStyle(clouds).animationPlayState).toBe('paused');
             setMinimised(false);
-            expect(getComputedStyle(gear).animationPlayState).not.toBe('paused');
+            expect(getComputedStyle(clouds).animationPlayState).not.toBe('paused');
         } finally {
-            gear.remove();
+            clouds.remove();
             style.remove();
         }
     });

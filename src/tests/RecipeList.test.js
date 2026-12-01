@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import React from 'react';
-import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { render, fireEvent, cleanup } from '@testing-library/react';
 import './fixtures/testTokens.js';
 import { GameState } from '../state/GameState.js';
 import { KEYWORD } from '../systems/effects/statements.js';
@@ -11,7 +11,6 @@ import {
 } from '../systems/board/RecipeList.js';
 import { recipeRowOf } from '../ui/components/board/recipeRows.js';
 import { RecipeList } from '../ui/components/board/RecipeList.jsx';
-import { StationGearBadge } from '../ui/components/board/TokenBadges.jsx';
 import { levelNeed } from '../systems/core/levelNeed.js';
 
 /**
@@ -317,46 +316,6 @@ describe('RecipeList', () => {
         }));
         expect(document.querySelector('[data-recipe-empty]').textContent).toContain('No');
         expect(document.querySelectorAll('[data-recipe-id]').length).toBe(0);
-    });
-});
-
-describe('StationGearBadge', () => {
-    const recipe = {
-        id: 'r_mid', name: 'Roast',
-        inputs: [{ itemId: 'fixture_carrot', quantity: 2 }],
-        requiresContext: [{ tag: 'ctx_pie_tin', minTier: 2 }],
-        outputs: [{ itemId: 'fixture_carrot', minQty: 1, maxQty: 1, chance: 100 }]
-    };
-
-    // The preview is the shared tooltip, opened by resting on the gear and drawn outside the Token.
-    const hoverTip = (container) => {
-        fireEvent.pointerEnter(container.querySelector('[data-station-gear]'), { clientX: 10, clientY: 10 });
-        const tips = document.body.querySelectorAll('[data-tooltip]');
-        return tips[tips.length - 1]?.textContent ?? '';
-    };
-
-    it('shows no preview on hover: nothing on the mat has a tooltip (brief 830 D3)', () => {
-        const { container } = render(React.createElement(StationGearBadge, {
-            isHovered: true, isDragging: false, recipe, onClick: () => { }
-        }));
-        expect(hoverTip(container)).toBeFalsy();
-        expect(document.body.textContent).not.toContain('Roast');
-    });
-
-    it('opens the picker when clicked', () => {
-        const onClick = vi.fn();
-        render(React.createElement(StationGearBadge, {
-            isHovered: true, isDragging: false, recipe, onClick
-        }));
-        fireEvent.click(screen.getByLabelText('Choose recipe'));
-        expect(onClick).toHaveBeenCalled();
-    });
-
-    it('renders nothing while the Token is being dragged', () => {
-        const { container } = render(React.createElement(StationGearBadge, {
-            isHovered: true, isDragging: true, recipe, onClick: () => { }
-        }));
-        expect(container.firstChild).toBeNull();
     });
 });
 

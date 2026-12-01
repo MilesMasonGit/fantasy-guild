@@ -255,7 +255,7 @@ export function tokenArtSrc(typeId, sprite = null) {
  * `boardScaleAt(fit)`; nothing else sets it.
  * @param {string}  sprite    Draws this sprite id instead of the type's own art, at the type's
  * size: a resting vein's empty rock (`Respawn.restingSpriteOf`).
- * @param {boolean} hovering  Floats as floor loot does (an unbuilt Foundation): the art bobs in
+ * @param {boolean} hovering  Floats as floor loot does (an unbuilt Foundation, a Token at its hover moment): the art bobs in
  * whole art pixels, its hard shadow stays on the ground. Wins over `lifted`'s raise.
  * @param {number}  bobUnit   See `PixelArt`.
  */

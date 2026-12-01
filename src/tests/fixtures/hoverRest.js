@@ -3,8 +3,8 @@ import { vi } from 'vitest';
 import { RING_REST_MS } from '../../ui/components/board/hoverRest.js';
 
 /**
- * Lets the pointer rest on whatever it hovers on the mat, so a Token's hover moment (its name, its
- * badge frame, its lift, its reach ring, the HP bar) and a hero's name come up (`useHoverRest`).
+ * Lets the pointer rest on whatever it hovers on the mat, so a Token's hover moment (its name and
+ * skill line, its float, its reach ring, the HP bar) and a hero's name come up (`useHoverRest`).
  * The test must be on fake timers.
  */
 export function restHover() {

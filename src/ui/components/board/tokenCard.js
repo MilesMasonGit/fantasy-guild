@@ -574,6 +574,45 @@ export function endsCellOf({ endChance, keeps = 0 }) {
     return { text: 100 / chance < 99.5 ? odds : chanceText(chance), tip: `Each round of work has a ${odds} chance to be its last${kept}` };
 }
 
+/**
+ * A Token's work as its card reads it (not an enemy's): whether it is marked for demolition, a
+ * station or a Field, the recipe chosen, the work config, its skill and the level that work asks
+ * (null for a station with nothing chosen).
+ */
+function workOf(def, instance, src) {
+    const marked = instance?.demolish === true;
+    const stationSkill = def.foundation?.skill || stationSkillOf(def);
+    const isStation = !!stationSkill && !marked && src.poolFor(def).length > 0;
+    // A Field shows its crop: the one in the ground, else the one it sows next.
+    const isField = !!fieldOf(def);
+    const recipe = instance && isStation
+        ? (isField ? (src.fieldCrop?.(instance, def) ?? null) : src.selectedRecipe(instance, def))
+        : null;
+    // A Laboratory's level is its chosen node's, as a station's is its recipe's.
+    const work = marked ? src.demolitionConfig : (instance && isLaboratory(def) && src.workConfig ? src.workConfig(def, instance) : def.config);
+    const skillId = marked ? work?.skill : (def.config?.skill || def.foundation?.skill || null);
+    // A station with nothing chosen has no work yet: its type's own config is only the engine's
+    // fallback, and no recipe runs at that time, level or XP.
+    const unchosen = isStation && !recipe;
+    const level = !skillId || unchosen ? null : Math.max(1, Number(work?.skillRequired) || 0, marked ? 0 : StationRecipe.recipeLevel(recipe));
+    return { marked, isStation, isField, recipe, work, skillId, unchosen, level };
+}
+
+/**
+ * The skill and level a Token's card shows (`{ skillId, level }`, the level null while a station
+ * has nothing chosen): an enemy's fighting style and its level, else its work's. Null for a Token
+ * with no skill.
+ */
+export function skillLevelOf(typeId, instanceId = null, src = liveCardSources()) {
+    const def = src.typeOf(typeId);
+    if (!def) return null;
+    const enemy = enemyProfileOf(def);
+    if (enemy) return enemy.combatType ? { skillId: enemy.combatType, level: enemy.level ?? null } : null;
+    const instance = instanceId != null ? src.instanceOf(instanceId) : null;
+    const { skillId, level } = workOf(def, instance, src);
+    return skillId ? { skillId, level } : null;
+}
+
 export function tokenCardModel(typeId, instanceId = null, src = liveCardSources()) {
     const def = src.typeOf(typeId);
     if (!def) return null;
@@ -603,24 +642,9 @@ export function tokenCardModel(typeId, instanceId = null, src = liveCardSources(
         return { enemy: true, name, art, blocks, effects: effectsOf(instance, src) };
     }
 
-    const marked = instance?.demolish === true;
     const io = instance ? src.effectiveIO(instance.id, instance) : null;
-    const stationSkill = def.foundation?.skill || stationSkillOf(def);
-    const isStation = !!stationSkill && !marked && src.poolFor(def).length > 0;
-    // A Field shows its crop: the one in the ground, else the one it sows next.
-    const isField = !!fieldOf(def);
-    const recipe = instance && isStation
-        ? (isField ? (src.fieldCrop?.(instance, def) ?? null) : src.selectedRecipe(instance, def))
-        : null;
-
-    // A Laboratory's level is its chosen node's, as a station's is its recipe's.
-    const work = marked ? src.demolitionConfig : (instance && isLaboratory(def) && src.workConfig ? src.workConfig(def, instance) : def.config);
-    const skillId = marked ? work?.skill : (def.config?.skill || def.foundation?.skill || null);
-    // A station with nothing chosen has no work yet: its type's own config is only the engine's
-    // fallback, and no recipe runs at that time, level or XP.
-    const unchosen = isStation && !recipe;
+    const { marked, isStation, isField, recipe, work, skillId, unchosen, level } = workOf(def, instance, src);
     if (skillId) {
-        const level = unchosen ? null : Math.max(1, Number(work?.skillRequired) || 0, marked ? 0 : StationRecipe.recipeLevel(recipe));
         // Demolishing pays nothing, whatever the Token's own work would.
         const xp = unchosen ? 0 : Number(marked ? work?.xp : (io?.xp ?? recipe?.xp ?? work?.xp)) || 0;
         blocks.push({ id: CARD_BLOCK.WORK, skillId, level, xp });

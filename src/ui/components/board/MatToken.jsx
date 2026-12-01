@@ -18,9 +18,10 @@ import { useTokenEvent } from './tokenEvents.js';
 import { useTokenDetail } from './useTokenDetail.js';
 import { TokenBubbles } from './TokenBubbles.jsx';
 import { TokenNameBadge } from './TokenBadges.jsx';
-import { LIFT_ART_PX, FOOTPRINT_FROM, FOOTPRINT_OPACITY, stripSkillOf, drawnEdges, nameTopOf } from './hoverMoment.js';
+import { FLOAT_PEAK_ART_PX, tokenSkillOf, drawnEdges, nameTopOf } from './hoverMoment.js';
+import { startBob } from './lootBob.js';
+import { skillLevelOf } from './tokenCard.js';
 import { opaqueBoundsOf } from '../../utils/alphaHitTest.js';
-import { shadowLayer, layerStyle } from '../../utils/spriteFx.js';
 import { gearStateOf } from './centreAlert.js';
 import { TokenHitArt } from './TokenHitArt.jsx';
 import { hitSkillOf, strikesLive } from './hitAnimations.js';
@@ -111,30 +112,6 @@ export function tokenBoxPx(typeId, artPx) {
 const HALL_DIP_FRAMES = 2;
 const AT_REST_STYLE = Object.freeze({ willChange: 'contents' });
 
-/**
- * What a rested Token leaves on the ground as its art lifts: the foot of its own silhouette (the
- * generated hard-shadow picture, `spriteFx`), dark, where the art stood. Whole art rows, no filter
- * and no mask. Nothing for a picture with no silhouette (an animated enemy's sheet).
- */
-function TokenFootprint({ src, artPx, boxPx, unit, fit }) {
-    const shadow = shadowLayer(src, artPx, fit);
-    if (!shadow) return null;
-    const { boxTop, rows } = drawnEdges({ boxPx, artPx, unit });
-    const cut = Math.round(rows * FOOTPRINT_FROM) * unit;
-    const left = (boxPx - artPx) / 2;
-    return (
-        <div
-            data-token-footprint=""
-            aria-hidden="true"
-            className="absolute overflow-hidden pointer-events-none"
-            style={{ left, top: boxTop + cut, width: artPx, height: artPx - cut, opacity: FOOTPRINT_OPACITY }}
-        >
-            <span style={layerStyle(shadow.url, 0, -cut, artPx, artPx)} />
-        </div>
-    );
-}
-
-
 const SLIDE_MS = 220;
 const SLIDE_EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
 
@@ -206,7 +183,7 @@ export const MatToken = React.memo(function MatToken({
     const boxHalf = boxPx / 2;
 
     const def = getTokenType(typeId);
-    const stripSkill = stripSkillOf(def);
+    const tokenSkill = tokenSkillOf(def);
     // An unbuilt Foundation floats as floor loot does: it can still be moved. Building on it makes a
     // new Token of another type, which rests.
     const floats = !!def?.foundation;
@@ -444,25 +421,34 @@ export const MatToken = React.memo(function MatToken({
             isField: !!detail?.isField,
             isHideout: !!detail?.isHideout,
             isLaboratory: !!detail?.isLaboratory,
-            // The gear covers the middle of the Token, so in a map mode it is the Token's click.
+            // A mark in the middle of the Token stands over it, so in a map mode it is the Token's click.
             onClick: () => (mapMode ? onModeClick?.(id) : onOpenRecipes?.(id))
         } : null),
         [gearState.show, gearState.pulsing, detail?.recipe, detail?.isFoundation, detail?.isField, detail?.isHideout, detail?.isLaboratory, mapMode, onModeClick, onOpenRecipes, id]
     );
 
-    // The hover moment: the art lifts (only a Token the player may move: `lifted`), the frame stands
-    // on its drawn top edge, the name under its drawn foot or under its work bar. The drawn edges
+    // The hover moment: the art floats as floor loot does (only a Token the player may move:
+    // `lifted`), the speech stands on its drawn top edge, clear of the float; the name, with the
+    // skill and level the card shows, under its drawn foot or under its work bar. The drawn edges
     // come from the sprite's alpha mask, cached since the sprite first drew; an animated enemy's
     // sheet has none, so its box edges stand in.
-    const lift = lifted ? LIFT_ART_PX * artScale : 0;
+    const floating = floats || lifted;
+    const headroom = lifted ? FLOAT_PEAK_ART_PX * artScale : 0;
     const artSrc = enemyAnimSrc ? null : tokenArtSrc(typeId, stateSprite);
-    const framed = isRested || !!gear?.pulsing;
-    const edges = framed ? drawnEdges({ boxPx, artPx, unit: artScale, bounds: artSrc ? opaqueBoundsOf(artSrc) : null }) : null;
+    const spoken = isRested || !!gear?.pulsing;
+    const edges = spoken ? drawnEdges({ boxPx, artPx, unit: artScale, bounds: artSrc ? opaqueBoundsOf(artSrc) : null }) : null;
     const nameTop = isRested ? nameTopOf({ boxPx, foot: edges.foot, barred, typeId, fit: fit || 1, unit: artScale }) : null;
-    const liftStyle = React.useMemo(() => {
-        const base = staffed ? null : AT_REST_STYLE;
-        return lift ? { ...base, position: 'relative', top: -lift } : base;
-    }, [staffed, lift]);
+    // Read as the rest begins, and again if what the card reads it from changes under it.
+    const skillLine = React.useMemo(
+        () => (isRested ? skillLevelOf(typeId, id) : null),
+        [isRested, typeId, id, detail?.recipe, detail?.marked, gear?.pulsing]   // eslint-disable-line react-hooks/exhaustive-deps
+    );
+    const liftStyle = staffed ? null : AT_REST_STYLE;
+    // An animated enemy's sheet is not a `TokenSprite`: its box floats instead, with no shadow.
+    React.useLayoutEffect(
+        () => (lifted && enemyAnimSrc ? startBob(innerRef.current, artScale) : undefined),
+        [lifted, enemyAnimSrc, artScale]
+    );
 
     // The art, kept as the same element while nothing it draws from changes: a Token redraws
     // on every change to its charges, alert or hero, and its art (hit loop, sprite, its layers)
@@ -496,7 +482,7 @@ export const MatToken = React.memo(function MatToken({
                         sprite={stateSprite}
                         surface={TOKEN_SURFACE.BOARD}
                         scale={artScale}
-                        hovering={floats}
+                        hovering={floating}
                         alt={label}
                         outline={outline}
                         className={spriteClass}
@@ -504,7 +490,7 @@ export const MatToken = React.memo(function MatToken({
                 )}
             </TokenHitArt>
         );
-    }, [id, hitSkill, heroId, strikes, x, flashOnMount, enemyAnimSrc, walkFacing, label, artPx, outline, landing, typeId, artScale, stateSprite, floats]);
+    }, [id, hitSkill, heroId, strikes, x, flashOnMount, enemyAnimSrc, walkFacing, label, artPx, outline, landing, typeId, artScale, stateSprite, floating]);
 
     return (
         <>
@@ -555,11 +541,11 @@ export const MatToken = React.memo(function MatToken({
                         pointerEvents: 'auto'
                     }}
                 />
-                {lifted && artSrc && <TokenFootprint src={artSrc} artPx={artPx} boxPx={boxPx} unit={artScale} fit={fit || 1} />}
                 {/* At rest its dip (the Hall taking in loot), its resting greying and landing hop play
                     among the resting Tokens: on the main thread, as tailwind.css explains at
-                    `.gi-token-land`. A worked Token is drawn in front of them all. Rested, it lifts
-                    by `top`, never a transform: the dip writes this box's transform. */}
+                    `.gi-token-land`. A worked Token is drawn in front of them all. Rested, its art
+                    floats inside the sprite (`TokenSprite`'s `hovering`): the dip writes this box's
+                    transform. */}
                 <div
                     ref={innerRef}
                     data-token-lift=""
@@ -591,6 +577,7 @@ export const MatToken = React.memo(function MatToken({
                     isDragging={hidden}
                     shown={isRested}
                     top={nameTop}
+                    skill={skillLine}
                 />
 
                 {/**
@@ -609,8 +596,8 @@ export const MatToken = React.memo(function MatToken({
                     x={x}
                     y={y}
                     gear={gear}
-                    skill={stripSkill}
-                    stripAnchor={edges ? edges.top - lift : null}
+                    skill={tokenSkill}
+                    speechAnchor={edges ? edges.top - headroom : null}
                     marked={!!detail?.marked}
                     fightBar={fightBar}
                     dragProps={dragProps}

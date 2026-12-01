@@ -431,24 +431,6 @@
  * white hovered or selected, red alert (`spriteOutline.js`). Reduced motion
  * needs nothing special — the outline never moved. */
 
-/* The recipe gear on a station or Foundation with nothing chosen: a one-art-pixel gold outline
-   whose colour steps between two golds. Four copies of the gear's shape, each one art pixel off
-   in a direction, sit behind the art; only their colour changes, so nothing moves or resizes. */
-@keyframes gi-gear-alert {
-  0%   { background-color: var(--color-gi-gold); }
-  50%  { background-color: var(--color-gi-gold-pale); }
-  100% { background-color: var(--color-gi-gold); }
-}
-
-.gi-gear-alert {
-  background-color: var(--color-gi-gold);
-  animation: gi-gear-alert 1.6s steps(1, end) infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .gi-gear-alert { animation: none; }
-}
-
 /* The level-up float over a hero (`LevelUpFloat.jsx`): the old level flashes a one-art-pixel gold
    outline, rolls up to the new one in stepped jumps, and fades at the end of its time. `--lvl-u` is
    one art pixel. ⚠️ The text shadows need `!important` and a class: the global retro outline below
@@ -610,8 +592,7 @@
    spawnMotion for the spawn pop, TokenBadges for a -1 on a resting Token.) */
 .gi-token-land,
 .gi-lvl-float,
-.gi-lvl-roll,
-.gi-gear-alert {
+.gi-lvl-roll {
   will-change: contents;
 }
 
@@ -1080,7 +1061,6 @@ body *:not(input):not(textarea):not(code) {
 /* Paused while minimised: the desktop app sets `data-paused` on the body (`drawingPause.js`), where
    the page is never told it is hidden and these would run on unseen. Every looping animation in the
    game's stylesheets belongs here (`MinimisedQuiet.test.js` checks). */
-body[data-paused] .gi-gear-alert,
 body[data-paused] .gi-sky-drift-stars,
 body[data-paused] .gi-sky-drift-clouds,
 body[data-paused] .catch-up-sheen {

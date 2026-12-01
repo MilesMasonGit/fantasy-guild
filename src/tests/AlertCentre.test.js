@@ -124,13 +124,14 @@ describe('⭐ a Token’s "!" is still', () => {
         }
     });
 
-    it('nor does the gear that says a choice waits, in its badge frame', () => {
+    it('nor does the speech bubble that says a choice waits', () => {
         const gear = { show: true, pulsing: true, isFoundation: false, recipe: null, onClick: () => {} };
         const { container } = render(h(TokenBubbles, { instanceId: 'tb1', token: token(null), gear }));
-        const gearEl = container.querySelector('[data-token-strip] [data-station-gear]');
-        expect(gearEl).not.toBeNull();
+        const pickEl = container.querySelector('[data-token-speech] [data-pick]');
+        expect(pickEl).not.toBeNull();
         for (let t = 0; t < ALERT_BOB_PERIOD_MS; t += 6) frame();
-        expect(gearEl.parentElement.style.transform).toBe('');
+        expect(pickEl.parentElement.style.transform).toBe('');
+        expect(pickEl.style.transform).toBe('');
         expect(container.querySelector('[data-problem-mark]')).toBeNull();
     });
 });

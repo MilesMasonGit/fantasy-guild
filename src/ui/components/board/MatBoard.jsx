@@ -103,7 +103,7 @@ export const MatBoard = React.memo(function MatBoard({
     const [hoveredId, setHoveredId] = useState(null);
     const [hoverHeroId, setHoverHeroId] = useState(null);
     // The outline follows the hover at once. A Token's moment waits for the pointer to rest
-    // `RING_REST_MS` (`ringRest`): its lift, its badge frame, its name below, its reach ring, the
+    // `RING_REST_MS` (`ringRest`): its float, its name and skill line below, its reach ring, the
     // recipe bubble and the HP bar all come together, so a sweep across the mat mounts nothing but
     // outlines and the moment redraws that Token alone. A hero's name keeps the shorter rest
     // (`rest`), timed on the hero alone.
@@ -373,14 +373,6 @@ export const MatBoard = React.memo(function MatBoard({
         }
         // On a hero's drawn pixel a press is the hero's, so no Token behind them lights as if it
         // would take it. Their own Token stays lit: hero and Token read as one there.
-        // On the gear in a Token's badge frame, that Token keeps the pointer, even where the frame
-        // reaches over a neighbour's circle, so the gear can be clicked.
-        const stripOf = e.target?.closest?.('[data-token-strip]')?.getAttribute('data-token-strip');
-        if (stripOf) {
-            setFlagsYield(prev => (prev === true ? prev : true));
-            setHoveredId(prev => (prev === stripOf ? prev : stripOf));
-            return;
-        }
         const heroId = e.target?.closest?.('[data-board-hero]')?.getAttribute('data-board-hero');
         if (heroId && id && Flags.statusOf(heroId).instanceId !== id) id = null;
         const onToken = !!id;
@@ -391,8 +383,7 @@ export const MatBoard = React.memo(function MatBoard({
                 setHoveredId(prev => (prev === null ? prev : null));
                 return;
             }
-            // Outside every art circle, but perhaps on a badge that reaches past
-            // one — the gear sits in the corner of the box, beyond the circle.
+            // Outside every art circle, but perhaps on a mark that reaches past one.
             id = e.target?.closest?.('[data-token-id]')?.getAttribute('data-token-id') || null;
         }
         setHoveredId(prev => (prev === id ? prev : id));

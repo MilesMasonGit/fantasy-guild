@@ -243,20 +243,13 @@ describe('⭐ the mode on the mat', () => {
         expect([oak, other].some(t => 'disallowed' in BoardState.getTokenById(t.id))).toBe(false);
     });
 
-    it('⭐ a click on a Token’s waiting gear (a recipe to choose) is the Token’s click', () => {
+    it('⭐ a Token waiting for a recipe says so in a bubble that takes no click: the Token takes it', () => {
         const a = placeAt(OTHER, 400, 200);
-        const b = placeAt(OTHER, 560, 200);
-        const onOpenRecipes = vi.fn();
-        const { container } = mountMat({ onOpenRecipes });
-        const mark = (t) => container.querySelector(`[data-token-overlay="${t.id}"] [data-token-strip] [data-station-gear] button`);
-        expect(mark(a)).not.toBeNull();
-        act(() => setMapMode(MAP_MODE.DEMOLISH));
-
-        fireEvent.click(mark(a), { shiftKey: true });
-        expect([a, b].map(marked)).toEqual([true, false]);
-        fireEvent.click(mark(b));
-        expect([a, b].map(marked)).toEqual([true, true]);
-        expect(onOpenRecipes).not.toHaveBeenCalled();
+        const { container } = mountMat();
+        const speech = container.querySelector(`[data-token-overlay="${a.id}"] [data-token-speech]`);
+        expect(speech.querySelector('[data-pick]')).not.toBeNull();
+        expect(speech.className).toContain('pointer-events-none');
+        expect(speech.querySelector('button')).toBeNull();
     });
 
     it('the mat carries the mode, a dashed edge in its colour and its cursor only while on', () => {

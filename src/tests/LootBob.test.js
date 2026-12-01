@@ -6,7 +6,7 @@ import React from 'react';
 import { render, cleanup, act } from '@testing-library/react';
 import { PixelArt, boardScaleAt, boardArtSteps } from '../ui/components/base/TokenSprite.jsx';
 import { MatFitProvider } from '../ui/components/board/MatFitContext.jsx';
-import { BOB_STOPS, BOB_STOP_MS, BOB_PERIOD_MS, BOB_PHASE_GRID_MS, BOB_HOLD, bobAt } from '../ui/components/board/lootBob.js';
+import { BOB_STOPS, BOB_STOP_MS, BOB_PERIOD_MS, BOB_PHASE_GRID_MS, BOB_HOLD, bobAt, startBob } from '../ui/components/board/lootBob.js';
 import { setSpriteFxManifest } from '../ui/utils/spriteFx.js';
 
 /**
@@ -227,6 +227,29 @@ describe('⭐ a pile on the floor', () => {
         run(300);
         expect(framesAsked).toBe(0);
         expect(pile(container)).toBeNull();
+    });
+
+    it('⭐ a sprite that stops floating (a hovered Token left) is set back down and leaves the clock', () => {
+        const view = render(h(PixelArt, { src: SRC, size: 64, hovering: true, outline: null }));
+        const art = pile(view.container);
+        run(3 * BOB_STOP_MS);
+        expect(art.style.transform).toMatch(/^translateY\(-\d+px\)$/);
+        view.rerender(h(PixelArt, { src: SRC, size: 64, hovering: false, outline: null }));
+        expect(art.style.transform).toBe('');
+        framesAsked = 0;
+        queue = [];
+        run(BOB_PERIOD_MS);
+        expect(framesAsked).toBe(0);
+        expect(art.style.transform).toBe('');
+    });
+
+    it('stopping leaves alone a transform something else wrote since', () => {
+        const el = document.createElement('div');
+        const stop = startBob(el, 2);
+        expect(el.style.transform).toBe('translateY(-2px)');
+        el.style.transform = 'translateY(-9px)';
+        stop();
+        expect(el.style.transform).toBe('translateY(-9px)');
     });
 });
 

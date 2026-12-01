@@ -198,8 +198,8 @@ describe('the hover bubble: the one fish it most likely gives', () => {
         // Nobody on it: the first pool that bites, its heaviest catch (trout 3 against salmon 1).
         expect([...bubble.querySelectorAll('[data-bubble-sprite]')].map(el => el.dataset.bubbleSprite)).toEqual(['spot_trout']);
         expect(bubble.getAttribute('data-drop-bubble')).toBe('spot_trout');
-        // In the Token's badge frame, under its badges: one speech frame with its tail, taking no pointer.
-        const frame = bubble.closest('[data-token-strip]');
+        // Over the Token: one speech frame with its tail, taking no pointer.
+        const frame = bubble.closest('[data-token-speech]');
         expect(frame.querySelectorAll('[data-speech-tone]')).toHaveLength(1);
         expect(frame.querySelector('[data-speech-tail]')).not.toBeNull();
         expect(frame.className).toContain('pointer-events-none');

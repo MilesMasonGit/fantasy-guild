@@ -44,13 +44,18 @@ const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(pre
  * nothing more is written.
  * @param {HTMLElement} el the box holding the art (not its shadow)
  * @param {number} unit mat units per art pixel: `boardScaleAt(fit)`
- * @returns {() => void} stop
+ * @returns {() => void} stop, which sets the art back down (a hovered Token stops floating), unless
+ * something else has written its transform since
  */
 export function startBob(el, unit) {
     if (!el) return () => {};
+    let written = null;
+    // Read back, as the browser serialises it, so the stop recognises its own value.
+    const write = (transform) => { el.style.transform = transform; written = el.style.transform; };
+    const settle = () => { if (el.style.transform === written) el.style.transform = ''; };
     if (reducedMotion()) {
-        el.style.transform = bobTransform(BOB_HOLD, unit);
-        return () => {};
+        write(bobTransform(BOB_HOLD, unit));
+        return settle;
     }
     const landed = performance.now();
     const bornAt = Math.floor(landed / BOB_PHASE_GRID_MS) * BOB_PHASE_GRID_MS;
@@ -59,9 +64,10 @@ export function startBob(el, unit) {
         const height = bobAt(now - bornAt);
         if (height !== shown) {
             shown = height;
-            el.style.transform = bobTransform(height, unit);
+            write(bobTransform(height, unit));
         }
         return bornAt + (Math.floor((now - bornAt) / BOB_STOP_MS) + 1) * BOB_STOP_MS;
     };
-    return onDue(draw, draw(landed));
+    const stop = onDue(draw, draw(landed));
+    return () => { stop(); settle(); };
 }

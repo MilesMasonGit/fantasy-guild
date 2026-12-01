@@ -184,10 +184,10 @@ describe('⭐ the bubble is the card’s top Loot row, for every Token in the ga
     });
 });
 
-describe('⭐ on the mat: in the frame on hover, nothing on a sweep', () => {
+describe('⭐ on the mat: in a bubble on hover, nothing on a sweep', () => {
     const h = React.createElement;
     const overlay = (c, id) => c.querySelector(`[data-token-overlay="${id}"]`);
-    const dropIn = (c, id) => overlay(c, id).querySelector(`[data-token-strip="${id}"] [data-drop-bubble]`);
+    const dropIn = (c, id) => overlay(c, id).querySelector(`[data-token-speech="${id}"] [data-drop-bubble]`);
     const later = (ms) => act(() => { vi.advanceTimersByTime(ms); });
 
     function mount() {
@@ -237,7 +237,7 @@ describe('⭐ on the mat: in the frame on hover, nothing on a sweep', () => {
             expect(drop, kind).not.toBeNull();
             const id = drop.getAttribute('data-drop-bubble');
             expect(id, kind).toBe(cardTopOf(t));
-            // One sprite, under the badges.
+            // One sprite.
             expect(drop.querySelectorAll('[data-bubble-sprite]'), kind).toHaveLength(1);
             expect(drop.querySelector(`[data-bubble-sprite="${id}"]`), kind).not.toBeNull();
             away(root);
