@@ -915,14 +915,32 @@ furniture over it, such as the hero bar's level-up bubbles that reach up over
 the mat's bottom edge and stay until clicked. Without that last rule a flag let
 go under the bubbles could not be pressed again, and the flag kind ran dry. A
 skip for want of a free spot records why the 40 points were turned down (`why`
-in the JSON: under a drawer, on a Token, or what of the screen covered it).
+in the JSON: under a drawer, on a Token, what of the screen covered it, or no
+room).
+
+**A Token kind's target is a spot with room for that Token** (Token → mat and
+Shop row → mat): of the 40 points, only one where the game has room for the
+Token in the hand within 140 u (`MatPlacement.findSpot`, which the drop and the
+carried ghost both ask; the check's 150 u less a margin for the whole pixel the
+release lands on) is taken. Clearance alone cannot say: it counts from Token
+centres, every Token takes 128 u (T-722), and a drop at an aim with no room is
+refused ("No room there.") or lands at the drag's last legal spot, both by design
+(FP-46, brief 1020 H1). On 2026-12-01 the Shop kind failed 3 of 50 in the
+overlays pass that way, the mat at 143 Tokens: the best-cleared point had no
+room for a Wood Foundation. The harness hands out `MatPlacement` (`__perf.game`);
+a build from before it is aimed as before. Each Token drop records the room at
+its target at the pick (`target.room`) and just before the release
+(`target.roomAtRelease`): `{ fits, nudge }`, and for no room the point and the
+eight nearest Tokens. A failure's line ends with both ("at the aim: room at the
+pick, no room at the release" is the scene changing under the drag, a spawn or
+an arrival taking the spot).
 
 | Kind | Source → target | Success (read from the game's state) |
 |---|---|---|
 | hero dock → mat | a dock hero → an open spot (the drag carries the hero's flag, as on the mat) | the hero's flag planted within 60 u of the aim (or pinned) |
 | flag → mat | a planted flag → an open spot | the same |
-| Token → mat | a Token on the mat → an open spot | the Token stands within 150 u of the aim (it is then put back where it was: a spawner counts its family within its reach, so a tree or rock left away is replaced, and over a run the mat filled from 103 Tokens to 159, leaving the Shop's drops no room) |
-| Shop row → mat | an affordable Shop row → an open spot | a new Token of that type stands there (it is then removed, so the mat cap never fills) |
+| Token → mat | a Token on the mat → a spot with room for it | the Token stands within 150 u of the aim (it is then put back where it was: a spawner counts its family within its reach, so a tree or rock left away is replaced, and over a run the mat filled from 103 Tokens to 159, leaving the Shop's drops no room. ⚠️ Since a full spawner's clock is held full, it replaces a tree or rock moved out of its reach on the next tick, before the put-back: each such move still adds one, and S2 went from 106 Tokens to 143 over the two passes on 2026-12-01; `meta.tokenCounts` holds the Tokens by type before and after each kind) |
+| Shop row → mat | an affordable Shop row → a spot with room for it | a new Token of that type stands within 150 u of the aim (it is then removed, so the mat cap never fills). Only rows the Bank's items pay for: the bench stocks items, not coins, so since the coin reset (27 Nov) only the Wood Foundation is dragged |
 | Bank item → dock hero | an equippable Bank item → a hero who can wear it, on their figure in the hero bar or their portrait tab beside the Bank, where that is drawn on top at its centre (a figure the open Bank covers takes no drop, by design) | the hero wears it (their gear is cleared first), and one item, one hero holds: a gear copy left the Bank (one fewer there), a shared item (food, drink, potions) took no copy (its count is not checked: working heroes eat and drink from it meanwhile) |
 
 Every kind runs twice: a **plain** pass, and an **overlays** pass with speech
@@ -935,7 +953,8 @@ and equippable items (six gear and six shared, each sort read from one trial
 equip), unequipping before an equip, removing a bought Token, putting a moved
 Token back. Each attempt records the Tokens on the mat at its pick (`tokens`) and
 its target's clearance from the nearest Token centre (`target.clearance`, mat
-units). A hero sheet left
+units); the run records whether the board stands on a stored ground map
+(`meta.ground`, null for the plain meadow). A hero sheet left
 open by an equip drop is closed with Escape before the next kind, and only
 while one is open: Escape closes the top-most layer, which is otherwise the
 open drawer. Both passes run on one page, kinds in the order
