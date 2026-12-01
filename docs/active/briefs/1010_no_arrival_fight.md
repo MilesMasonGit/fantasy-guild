@@ -21,8 +21,9 @@ are running. Two small faults on the mat are fixed.
    way reads "dev build".
 3. **The Redberry Bushes on the Starter Camp show an extra gold outline**
    (T-818). It came back after seeming fixed (owner 2026-11-28: "ignore it for
-   now"). Gold is the selected outline in `spriteOutline.js`; find what sets
-   it at rest. The polish pass rule applies: no outline at rest unless it means
+   now"). Gold is the selected outline in `spriteOutline.js`, and also **Limes's
+   lesson pointer** (`LimesTargetMark`, `limesMark.js`), the likely cause: check
+   which lesson points at the bushes and whether its step ever ends. The polish pass rule applies: no outline at rest unless it means
    something.
 4. **The Nature Shrine's name sits much lower than other Tokens' names on
    hover** (T-819). Likely the sprite's own padding or a per-Token offset. Fix
