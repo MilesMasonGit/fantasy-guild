@@ -26,7 +26,7 @@ here.
 - **Before closing a batch**: the merge gate in
   [`docs/reference/TESTING.md`](TESTING.md) (tests, bench, cycles).
 
-**Next free number: T-865**
+**Next free number: T-870**
 
 ---
 
@@ -201,6 +201,11 @@ The findings' full write-ups are in `docs/active/review/D1_the_mat.md` to `D4_sc
 | T-805 | P2 | open | *For: director.* **The hover moment at 0.4 s** (brief 970 P2): lift (Tokens that can move), a badge strip above (settings gear, skill icon), the name below, the reach; the centre gear moves to the strip and shows there at all times while a recipe or target is missing. | owner 2026-11-28 (polish pass) |
 | T-806 | P2 | open | *For: director.* **Sell quantities** (brief 970 P7): the item drawer's Sell gains One, Half, All but One, All, a slider and a number box (starts on Half, every sale confirms); Sell selected opens a popup with a master preset bar and per-line controls, each line on Half; shares the quantity control with Use (400 B4). | owner 2026-11-28 (polish pass) |
 | T-790 | P3 | open | *For: planning agent, then content agent.* **The Guard Tower is a combat buff building** (owner 2026-11-28; enemies no longer attack, so it no longer stops spawns). Its effect is not chosen yet; design it with the combat work. Replaces the old idea of a temporary Token that blocks spawns (concept_skill_loops, content_construction). | owner 2026-11-28 |
+| T-865 | P2 | open | *For: director.* **Settings and Limes's Guidebook open over the current screen** instead of sending the view back to the mat, and close when another navigation is chosen (brief 1100 S1). | owner 2026-11-30 |
+| T-866 | P2 | open | *For: director.* **The top bar's look**: location banner, logo, coins centred; three layouts on a screenshot page, then the owner's pick (brief 1100 T1). | owner 2026-11-30 |
+| T-867 | P2 | open | *For: director.* **The combat card**: attacks as icon, name, % (no 'Just used': a brief coloured flash; damage type on hover); the hero's and enemy's combat styles, no '/99'; no Won/Lost or 'Defeated X in 5s' lines, the result over the pane (brief 1100 F1). | owner 2026-11-30 |
+| T-868 | P2 | open | *For: director.* **The minimised combat pane**: movable, maximise and close buttons (the fight goes on), shows the damage numbers (brief 1100 F2). | owner 2026-11-30 |
+| T-869 | P2 | open | *For: director.* **Damage numbers splash over the target** instead of floating up, and stay about twice as long (brief 1100 F2). | owner 2026-11-30 |
 | T-853 | P3 | open | *For: director.* **Atlas: one rope**, at the edge of the furthest open ring, not one per ring (brief 1090 A2). | owner 2026-11-30 |
 | T-854 | P2 | open | *For: director.* **Atlas: past ring 3, generate and show only settled places and their frontier** inside open rings; rings 1 to 3 show in full; deterministic per cell (brief 1090 A1). | owner 2026-11-30 |
 | T-855 | P3 | open | *For: director.* **Atlas: map previews for every reachable place, showing only the map** (no Tokens) (brief 1090 A2). | owner 2026-11-30 |
