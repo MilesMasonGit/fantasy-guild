@@ -680,8 +680,10 @@ export const DeckDndProvider = ({ children }) => {
                             transition={{ duration: 0.15, ease: 'easeOut' }}
                             className="w-full h-full flex items-center justify-center origin-center will-change-transform"
                         >
-                            <div ref={pickup.holder} data-pickup-flight className="w-full h-full flex items-center justify-center">
-                                <DragGhost payload={activePayload} bold={bold} />
+                            <div data-carried-ghost className="w-full h-full flex items-center justify-center">
+                                <div ref={pickup.holder} data-pickup-flight className="w-full h-full flex items-center justify-center">
+                                    <DragGhost payload={activePayload} bold={bold} />
+                                </div>
                             </div>
                         </motion.div>
                     ) : null}

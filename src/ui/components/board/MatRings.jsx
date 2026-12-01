@@ -1,12 +1,10 @@
 import React from 'react';
-import { clampToMat } from '../../../config/matGeometry.js';
 import { reachRadius } from '../../../systems/board/nearby.js';
-import * as MatPlacement from '../../../systems/board/MatPlacement.js';
 import * as BoardState from '../../../systems/board/BoardState.js';
-import { siteTypeOf } from '../../../systems/board/SiteRules.js';
 import { onMatTuningChanged } from '../../../config/matTuning.js';
-import { useActiveDrag, useDragPointer } from '../../dnd/DndKit.jsx';
-import { DRAG_KIND } from '../../dnd/dragConstants.js';
+import { useActiveDrag, useDragPointer, useDragSurface } from '../../dnd/DndKit.jsx';
+import { DRAG_KIND, DND_SURFACE } from '../../dnd/dragConstants.js';
+import { landingFor, forgetLanding } from './dragLanding.js';
 import { pointerToMat, matRectForDrag } from './matPoint.js';
 import { showsNearRing, reachTargets, reachDotsAt } from '../../../systems/board/reachDisplay.js';
 import { ReachRing } from './CampReachRing.jsx';
@@ -21,9 +19,8 @@ const NEAR_RING_ATTRS = Object.freeze({ 'data-near-ring': 'true' });
  * * **resting** on one (`hoverRest.RING_REST_MS`, longer than the name's rest, so a sweep across
  * the mat brings up no rings): the ring sits on that Token's centre;
  * * **dragging** one, from the Shop or across the mat, at once: the ring sits where the Token would
- * REALLY land. With free placement that is the cursor itself when there is room, and the nudged spot
- * when there is not, so the ring is an honest preview of the drop rather than a copy of the
- * pointer. When there is no room within nudge reach the drop would fly back, and there is no ring.
+ * REALLY land, as the carried Token itself is drawn (`useTokenDragLanding`): the cursor when there
+ * is room, the nudged spot when there is not, the last legal spot when none is in reach.
  * A Token inside the ring wears a dot only when this one acts on or depends on it
  * (`reachDisplay.reachTargets`, the engine's own tests).
  * The ring grows out when it appears and shrinks back when it goes, the dots coming and going with
@@ -39,11 +36,12 @@ function useReachRadius() {
 }
 
 /**
- * Where the Token being dragged would land, as a mat point, or null when no Token is being
- * dragged, or it would fly back.
- * That is the cursor itself when there is room and the nudged spot when there is not, so
- * anything drawn from it is an honest preview of the drop. Shared by the Near ring here and
- * the flag rings in `FlagLayer` (a flag's ring shows while a dragged Token would land in it).
+ * Where the Token being dragged would land, as a mat point (`dragLanding.landingFor`), or null
+ * when no Token is being dragged, the pointer is over a drawer, or no legal spot has been found yet.
+ * That is the cursor itself when there is room, the nudged spot when there is not, and the last
+ * legal spot when none is in reach, so anything drawn from it is an honest preview of the drop.
+ * Shared by the carried ghost (`LandingGhost`), the Near ring here and the flag rings in
+ * `FlagLayer` (a flag's ring shows while a dragged Token would land in it).
  */
 // `MatRings` and `FlagLayer` both call this with the same `matRef`, each frame, while a Token
 // is in the hand, so without a cache the landing would be worked out twice (a `pointerToMat`
@@ -58,8 +56,10 @@ let cachedResult = null;
 export function useTokenDragLanding(matRef) {
     const { activePayload, isDragging } = useActiveDrag();
     const pointer = useDragPointer();
+    const surface = useDragSurface();
     const matEl = matRef?.current || null;
 
+    if (!isDragging) forgetLanding();
     if (!isDragging || activePayload?.kind !== DRAG_KIND.TOKEN || !pointer || !matEl) {
         cachedInputs = null;
         return null;
@@ -69,25 +69,17 @@ export function useTokenDragLanding(matRef) {
         cachedInputs &&
         cachedInputs.pointer === pointer &&
         cachedInputs.activePayload === activePayload &&
-        cachedInputs.matEl === matEl
+        cachedInputs.matEl === matEl &&
+        cachedInputs.surface === surface
     ) {
         return cachedResult;
     }
 
-    const point = pointerToMat(pointer, matRectForDrag(matEl, activePayload));
-    let result = null;
-    if (point) {
-        // Where this very Token would land, itself excluded so a Token being
-        // moved does not block its own preview.
-        const movingId = activePayload.from?.instanceId || null;
-        const spot = MatPlacement.findSpot(activePayload.typeId, clampToMat(point), {
-            excludeId: movingId,
-            siteOf: movingId ? siteTypeOf(BoardState.getTokenById(movingId)) : null
-        });
-        result = spot ? { x: spot.x, y: spot.y, typeId: activePayload.typeId } : null;
-    }
+    // Over a drawer (the Shop, the Bank, the hero bar) a drop does not land on the mat.
+    const point = surface === DND_SURFACE.DRAWER ? null : pointerToMat(pointer, matRectForDrag(matEl, activePayload));
+    const result = landingFor(activePayload, point);
 
-    cachedInputs = { pointer, activePayload, matEl };
+    cachedInputs = { pointer, activePayload, matEl, surface };
     cachedResult = result;
     return result;
 }
