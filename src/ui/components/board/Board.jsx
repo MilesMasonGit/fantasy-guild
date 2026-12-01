@@ -3,6 +3,7 @@ import { useBoardScale } from '../../hooks/useBoardScale.js';
 import { useMatSize } from '../../hooks/useMatSize.js';
 import { dropOnMat, matAccepts } from './dropOnMat.js';
 import { pointerToMat } from './matPoint.js';
+import { dropPointFor } from './dragLanding.js';
 import { MatBoard } from './MatBoard.jsx';
 import { PerfProfiler } from '../../dev/perf/PerfProfiler.jsx';
 import { ErrorBoundary } from '../base/ErrorBoundary.jsx';
@@ -61,7 +62,8 @@ export const Board = ({ onInspectToken, onClearInspect, inspectedHeroId = null, 
             if (isShopPayload(p) && pointerOverShopPanel(info?.pointer)) return false;
             const el = matRef.current;
             const point = el ? pointerToMat(info?.pointer, el.getBoundingClientRect()) : null;
-            const result = dropOnMat(p, point);
+            // A Token lands where its ghost was drawn (`LandingGhost`).
+            const result = dropOnMat(p, dropPointFor(p, point));
             // A drop with nowhere to go flies back; one refused on the mat has said why there.
             if (!result?.flyBack) return undefined;
             return result.offMat ? false : DROP_REFUSED;

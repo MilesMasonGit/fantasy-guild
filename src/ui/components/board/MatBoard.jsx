@@ -20,6 +20,8 @@ import { LevelUpFlashLayer } from './LevelUpFlashLayer.jsx';
 import { strikesLive, heroAnimationState, hitSkillOf, hitsOnAttack } from './hitAnimations.js';
 import { FlagLayer } from './FlagLayer.jsx';
 import { OrderDragLine } from './OrderDragLine.jsx';
+import { LandingGhost } from './LandingGhost.jsx';
+import { HitboxRings } from './HitboxRings.jsx';
 import { heroOutline } from './spriteOutline.js';
 import { SpriteLayerView } from './SpriteLayerView.jsx';
 import { WorkBarLayer } from './WorkBarLayer.jsx';
@@ -674,6 +676,10 @@ export const MatBoard = React.memo(function MatBoard({
             <OrderLighting />
             {/* `MAT_Z.RINGS`: and a marching dashed line from them to where they would be sent. */}
             <OrderDragLine matRef={rootRef} />
+            {/* A Token in the hand is drawn where it would land. */}
+            <LandingGhost matRef={rootRef} />
+            {/* `MAT_Z.RINGS`: with a Token in the hand, its hitbox and its neighbours', brightening where they meet. */}
+            {ringsDrawn && <HitboxRings matRef={rootRef} boardTokens={tokens} />}
 
             {/* `MAT_Z.RINGS`: the reach ring of the Token hovered or in the hand, and its dots. */}
             {ringsDrawn && <MatRings hoveredCentre={hoveredCentre} boardTokens={tokens} matRef={rootRef} />}
