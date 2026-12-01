@@ -1,0 +1,183 @@
+<title>Guild Wording Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: a tabbed review ledger; one card per line of text, today's words above the proposal, verdict on the right. */
+:root{
+  --bg:#f3f1ec; --panel:#fffdf8; --ink:#1f2328; --muted:#6a6f76; --line:#ddd8cc;
+  --accent:#2f6b4f; --accent-soft:#e1efe7; --warn:#a4561a; --warn-soft:#f7e7d8; --chip:#ecebe6;
+  --display:"Pixelify Sans", "Trebuchet MS", system-ui, sans-serif;
+  --body:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#15181b; --panel:#1e2226; --ink:#e8e6e1; --muted:#9aa0a6; --line:#33383d;
+  --accent:#6cc49a; --accent-soft:#1d3a2c; --warn:#e79a5b; --warn-soft:#3d2a1b; --chip:#2a2f34; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#15181b; --panel:#1e2226; --ink:#e8e6e1; --muted:#9aa0a6; --line:#33383d;
+  --accent:#6cc49a; --accent-soft:#1d3a2c; --warn:#e79a5b; --warn-soft:#3d2a1b; --chip:#2a2f34; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);line-height:1.5}
+.wrap{max-width:980px;margin:0 auto;padding-block:20px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-family:var(--display);font-weight:700;font-size:1.9rem;margin:0;letter-spacing:.02em;text-wrap:balance}
+.sub{color:var(--muted);margin:.25rem 0 1rem;max-width:65ch}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:10px 0;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{font:600 .9rem var(--body);border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:.45rem .8rem;border-radius:6px;cursor:pointer;display:flex;gap:.5rem;align-items:center}
+.tab[aria-selected="true"]{border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
+.count{font-variant-numeric:tabular-nums;font-weight:500;color:var(--muted);font-size:.8rem}
+.tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:.85rem;color:var(--muted)}
+.tools label{display:flex;gap:.35rem;align-items:center;cursor:pointer}
+.progress{flex:1;min-width:160px;height:8px;background:var(--chip);border-radius:4px;overflow:hidden}
+.progress span{display:block;height:100%;background:var(--accent);width:0}
+.status{font-size:.8rem;color:var(--muted)}
+h2{font-family:var(--display);font-weight:500;font-size:1.25rem;margin:1.6rem 0 .6rem}
+.list{display:flex;flex-direction:column;gap:10px}
+.row{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:14px}
+.row[data-v="ok"]{border-left:4px solid var(--accent)}
+.row[data-v="change"]{border-left:4px solid var(--warn)}
+.name{font-weight:600}
+.meta{font-size:.78rem;color:var(--muted);margin-top:2px}
+.today{font-size:.85rem;color:var(--muted);margin-top:6px}
+.today b.k,.prop b.k{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;margin-right:.4rem;font-weight:600}
+.prop{margin-top:6px}
+.prop p{margin:.35rem 0}
+.prop ul{margin:.3rem 0;padding-left:1.2rem}
+code{font-size:.82em;background:var(--chip);padding:0 .25em;border-radius:3px;overflow-wrap:anywhere}
+.side{display:flex;flex-direction:column;gap:6px}
+.vbtns{display:flex;gap:6px}
+.vb{flex:1;font:600 .85rem var(--body);padding:.4rem;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.vb.ok[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.vb.ch[aria-pressed="true"]{background:var(--warn-soft);border-color:var(--warn);color:var(--warn)}
+.vb:focus-visible,.tab:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+textarea{width:100%;box-sizing:border-box;min-height:56px;resize:vertical;font:400 .85rem var(--body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px}
+.saved{font-size:.72rem;color:var(--muted);min-height:1em}
+.empty{color:var(--muted);padding:1rem 0}
+.prev{margin-top:8px;font-size:.8rem;color:var(--warn);background:var(--warn-soft);padding:4px 8px;border-radius:4px}
+.tw{overflow-x:auto;margin:.4rem 0}
+table{border-collapse:collapse;font-size:.82rem;width:100%}
+th,td{border:1px solid var(--line);padding:4px 6px;text-align:left;vertical-align:top}
+th{background:var(--chip);font-weight:600}
+@media (max-width:640px){.row{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<div class="wrap">
+  <h1>Guild Wording Review</h1>
+  <p class="sub"><b>Draft 2</b>, rewritten by the new terms guide. Three lists of new words for the game, drafted by the planning agent. For each line, read the proposal and click <b>OK</b>, or click <b>Change</b> and say what you'd like instead. Everything saves as you go; the planning agent reads your answers from here.</p>
+  <div class="bar">
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="tools">
+      <label><input type="checkbox" id="onlyOpen"> Only lines not yet answered</label>
+      <div class="progress" aria-hidden="true"><span id="prog"></span></div>
+      <span id="progText" class="count"></span>
+      <span id="status" class="status">Connecting…</span>
+    </div>
+  </div>
+  <div id="content"><p class="empty">Loading the lists…</p></div>
+</div>
+
+<script>
+const LISTS=[
+  {key:'terms',label:'Terms guide',intro:'Draft 2 follows these words. The guide comes from your answers of 1 December; mark each part OK or say what to change.'},
+  {key:'effects',label:'Effect lines',intro:'Draft 2: one specific line per effect, filled in by the game ({braces}), and a short definition shown when you hover the effect\'s name (brief 1040). Your note on draft 1 is shown under each line.'},
+  {key:'guide',label:'Limes and the Guidebook',intro:'Draft 2, rewritten by the terms guide: Limes\'s tips and the Guidebook pages (brief 1050). Facts marked [check] are confirmed in the code by the builder; (lifecycle) waits for the node lifecycle session.'},
+  {key:'banners',label:'Notifications and Hall stars',intro:'Draft 2, rewritten by the terms guide: the banners and the line under each Guild Hall star (brief 1070). The notes at the end hold the choices still open.'}
+];
+let rows=[], verdicts={}, active='terms', db=null, onlyOpen=false;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function inline(s){
+  return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<em>$2</em>');
+}
+function md(s){
+  const lines=String(s||'').split('\n');let html='',para=[],list=[];
+  const flushP=()=>{if(para.length){html+='<p>'+inline(para.join(' '))+'</p>';para=[]}};
+  const flushL=()=>{if(list.length){html+='<ul>'+list.map(i=>'<li>'+inline(i)+'</li>').join('')+'</ul>';list=[]}};
+  let tbl=[];
+  const flushT=()=>{if(tbl.length){const rs=tbl.filter(r=>!/^\|?[\s:|-]+\|?$/.test(r)).map(r=>r.replace(/^\||\|$/g,'').split('|').map(c=>c.trim()));
+    html+='<div class="tw"><table>'+rs.map((r,i)=>'<tr>'+r.map(c=>(i?'<td>':'<th>')+inline(c)+(i?'</td>':'</th>')).join('')+'</tr>').join('')+'</table></div>';tbl=[]}};
+  for(const raw of lines){const l=raw.trim();
+    if(l.startsWith('|')){flushP();flushL();tbl.push(l);continue}else flushT();
+    if(!l){flushP();flushL();continue}
+    const m=l.match(/^(?:[-*]|\d+\.)\s+(.*)$/);
+    if(m){flushP();list.push(m[1]);}
+    else if(list.length&&/^\s{2,}/.test(raw)){list[list.length-1]+=' '+l}
+    else{flushL();para.push(l)}
+  }
+  flushP();flushL();flushT();return html;
+}
+function counts(key){const rs=rows.filter(r=>r.list===key);return {n:rs.length,a:rs.filter(r=>verdicts[r.id]?.verdict).length}}
+function renderTabs(){
+  const t=document.getElementById('tabs');t.innerHTML='';
+  for(const L of LISTS){const c=counts(L.key);const b=document.createElement('button');
+    b.className='tab';b.id='tab-'+L.key;b.setAttribute('role','tab');b.setAttribute('aria-selected',L.key===active);
+    b.innerHTML=esc(L.label)+' <span class="count">'+c.a+'/'+c.n+'</span>';
+    b.onclick=()=>{active=L.key;render()};t.appendChild(b)}
+  const all=rows.length,done=rows.filter(r=>verdicts[r.id]?.verdict).length;
+  document.getElementById('prog').style.width=(all?done/all*100:0)+'%';
+  document.getElementById('progText').textContent=done+' of '+all+' answered';
+}
+function render(){
+  renderTabs();
+  const L=LISTS.find(l=>l.key===active);const c=document.getElementById('content');
+  let rs=rows.filter(r=>r.list===active);
+  if(onlyOpen) rs=rs.filter(r=>!verdicts[r.id]?.verdict);
+  let html='<p class="sub">'+esc(L.intro)+'</p>';let sec=null;
+  if(!rs.length) html+='<p class="empty">'+(onlyOpen?'Every line here is answered.':'Nothing here.')+'</p>';
+  for(const r of rs){
+    if(r.section!==sec){if(sec!==null)html+='</div>';sec=r.section;html+='<h2>'+esc(sec)+'</h2><div class="list">'}
+    const v=verdicts[r.id]||{};
+    html+='<div class="row" data-id="'+esc(r.id)+'" data-v="'+esc(v.verdict||'')+'"><div style="min-width:0">'+
+      '<div class="name">'+inline(r.title)+'</div>'+
+      (r.when?'<div class="meta">Shows when: '+inline(r.when)+'</div>':'')+
+      (r.today?'<div class="today"><b class="k">Today</b>'+inline(r.today)+'</div>':'')+
+      '<div class="prop">'+(r.today?'<b class="k">Proposed</b>':'')+md(r.proposed)+'</div>'+
+      (r.where?'<div class="meta">'+inline(r.where)+'</div>':'')+
+      (r.status?'<div class="meta"><b>'+inline(r.status)+'</b></div>':'')+
+      (r.prev&&verdicts[r.prev]&&(verdicts[r.prev].note||verdicts[r.prev].verdict)?'<div class="prev">Your answer on draft 1: '+(verdicts[r.prev].verdict==='ok'?'OK':'Change')+(verdicts[r.prev].note?' — '+inline(verdicts[r.prev].note):'')+'</div>':'')+
+      '</div><div class="side"><div class="vbtns">'+
+      '<button class="vb ok" aria-pressed="'+(v.verdict==='ok')+'" data-act="ok">OK</button>'+
+      '<button class="vb ch" aria-pressed="'+(v.verdict==='change')+'" data-act="change">Change</button></div>'+
+      '<textarea id="note-'+esc(r.id)+'" placeholder="Note (optional for OK)">'+esc(v.note||'')+'</textarea>'+
+      '<div class="saved" id="saved-'+esc(r.id)+'"></div></div></div>';
+  }
+  if(sec!==null)html+='</div>';
+  c.innerHTML=html;
+}
+const pending={};
+async function save(id,patch){
+  const cur=verdicts[id]||{};const next={...cur,...patch,at:new Date().toISOString()};
+  verdicts[id]=next;
+  const s=document.getElementById('saved-'+id);
+  if(!db){if(s)s.textContent='Not saved: sign in to claude.ai to save.';return}
+  try{if(s)s.textContent='Saving…';await db.collection('verdicts').doc(id).set(next);if(s)s.textContent='Saved'}
+  catch(e){if(s)s.textContent='Not saved: '+(e&&e.message||'try again')}
+}
+document.getElementById('content').addEventListener('click',e=>{
+  const b=e.target.closest('.vb');if(!b)return;const row=b.closest('.row');const id=row.dataset.id;
+  const act=b.dataset.act;const cur=verdicts[id]?.verdict;const verdict=cur===act?'':act;
+  row.dataset.v=verdict;row.querySelectorAll('.vb').forEach(x=>x.setAttribute('aria-pressed',x.dataset.act===verdict));
+  save(id,{verdict,note:row.querySelector('textarea').value});renderTabs();
+  if(verdict==='change')row.querySelector('textarea').focus();
+});
+document.getElementById('content').addEventListener('input',e=>{
+  if(e.target.tagName!=='TEXTAREA')return;const id=e.target.closest('.row').dataset.id;
+  clearTimeout(pending[id]);pending[id]=setTimeout(()=>{delete pending[id];save(id,{note:e.target.value})},700);
+});
+document.getElementById('onlyOpen').addEventListener('change',e=>{onlyOpen=e.target.checked;render()});
+
+(async()=>{
+  try{rows=await (await fetch('rows.json')).json()}catch(e){document.getElementById('content').innerHTML='<p class="empty">The lists did not load. Reload the page.</p>';return}
+  render();
+  const st=document.getElementById('status');
+  const timer=setTimeout(()=>{st.textContent='Saving is unavailable right now; your clicks show but are not kept.'},10000);
+  try{db=window.claude?await window.claude.use('db'):null}catch(e){db=null}
+  if(!db){clearTimeout(timer);st.textContent='Saving needs a signed-in claude.ai view.';return}
+  db.collection('verdicts').limit(500).onSnapshot(snap=>{
+    clearTimeout(timer);st.textContent='Saving on';
+    const next={};for(const d of snap.docs)next[d.id]=d.data()||{};
+    const focused=document.activeElement&&document.activeElement.tagName==='TEXTAREA';
+    verdicts={...next,...Object.fromEntries(Object.entries(verdicts).filter(([k])=>pending[k]))};
+    if(focused){renderTabs()}else{render()}
+  },err=>{clearTimeout(timer);st.textContent='Saving stopped: '+(err&&err.message||'reload to retry')});
+})();
+</script>

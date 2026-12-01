@@ -39,7 +39,7 @@ now. Today's behaviour was read from the code the same day.*
     is out of reach). An **enemy in a fight can't be picked up** until the
     fight ends; trying shows the X on the drag sprite and "This can't be
     moved" (T-769's look, kept for this one case).
-- **The hover moment, at 0.4 s, all together**: the Token **lifts** off the
+- ⚠️ **Amended 2026-11-30 (owner, after seeing look B): no badges at all; the skill and its level under the name; a Token waiting for a choice wears a 'Pick Recipe / Prayer / Building / Crop / Research' speech bubble at rest instead of the gear, and shows its skill icon in its centre on hover; the lift is a gentle float like the floating loot** (brief 1060, T-837). The original ruling: **The hover moment, at 0.4 s, all together**: the Token **lifts** off the
   mat (only Tokens that can move lift: today every Token but a fighting
   enemy), a **badge strip** appears above it (a **settings gear** on Tokens
   with settings, the Token's **skill icon**), its **name shows below** the

@@ -246,6 +246,8 @@ mods via the CMS after release.
 
 ## Being interviewed
 
+- **The node lifecycle** (owner, 2026-12-01: "we've partially migrated away from the charges system without a clear plan or direction on what will replace it, if at all"): how a node runs out, comes back and is described (charges, chances to deplete, recharging, Fields' harvests, the effects that touch it: Refresh, Can't Run Out, Growth, Abundance, Free Replant). Needs its own planning session; it takes in **Charges as a chance** below. Player text says depletes / recharges until then (`docs/reference/TERMS.md`).
+
 - **Charges as a chance** (owner, 2026-11-23: "Instead of giving a tree 10 charges, I might want to give it a 10% chance to turn into a stump"): for most Tokens, replace a charge count with a chance per cycle to change (deplete, become a stump). Per Token, not a category rule. Touches the skill loops ([concept_skill_loops.md](concept_skill_loops.md): veins rest and refill, forests regrow) and the balance ledger (an average yield instead of a fixed one). Not designed; an interview with the content agent. Charges are already hidden on the mat ([brief 830](briefs/830_playmat_declutter.md) D3).
 
 

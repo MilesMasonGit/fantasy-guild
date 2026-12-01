@@ -38,6 +38,8 @@ Read the page and the skill's entries, make the change in the catalogue, and **c
 
 **New rulings**: when the owner rules something general, add it to `CONTENT_PHILOSOPHY.md` in their words. When a new idea conflicts with an old rule, **flag it once in a line, follow them, and record the amendment** in the doc it amends.
 
+**Descriptions and flavour text** of items, Tokens and Hall stars belong to the writer (`/writer`, owner 2026-12-01): you set names, kinds and recipes; ask the writer for the words, or leave a description empty for it.
+
 **CMS packs**: approved entries in the catalogue become Planned entries through change packs (brief 200; the ledger's rules are in `docs/active/concept_progression_ledger.md`). Stage packs in your scratchpad, and copy them to `cms/incoming/` only once all checks pass. The owner reviews and Syncs. You never Sync, and you never edit `data/`.
 
 **Briefs**: a mechanism or a build goes to the director as a numbered brief in `docs/active/briefs/` with a row in the order table in `briefs/README.md` (what to read, what to change, how to know it's done, tier, eye-check yes or no, the owner's CMS to-do). Smaller items become tickets in `docs/reference/TICKETS.md`; read "Next free number" right before filing, since others take numbers too.

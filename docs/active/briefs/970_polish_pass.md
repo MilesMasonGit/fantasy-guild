@@ -23,7 +23,7 @@ builder could get wrong:
    stays its Forest's tree. A worked Token can be moved (its hero walks to it
    or drops it out of reach); **only an enemy in a fight can't**, with the X
    and "This can't be moved".
-2. **Hover: one moment at 0.4 s** (lift, badge strip, name below, reach).
+2. ⚠️ **Amended 2026-11-30 (owner, brief 1060 H1, T-837): no badge strip or frame; skill and level under the name; a 'Pick Recipe' speech bubble at rest replaces the gear; the lift is the loot float.** Was: **Hover: one moment at 0.4 s** (lift, badge strip, name below, reach).
    Only Tokens that can move lift. The centre gear moves into the strip and
    **shows there at all times while the Token needs a recipe or target**.
 3. **Bubble: the one most likely drop**, on hover, on every Token that drops

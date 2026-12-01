@@ -1,5 +1,7 @@
 Status: approved 2026-10-09 (a standing writing guide; no brief)
 
+*The words themselves (node, task, loot, consumes, defeat…) are fixed in [TERMS.md](../reference/TERMS.md); this guide is the voice. Both are kept by the writer (`/writer`, owner 2026-12-01).*
+
 # Tone and world
 
 *D1 of the post-crunch plan ([ideas.md](ideas.md)). Owner interview,
