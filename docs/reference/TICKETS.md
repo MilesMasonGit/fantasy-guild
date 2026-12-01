@@ -26,7 +26,7 @@ here.
 - **Before closing a batch**: the merge gate in
   [`docs/reference/TESTING.md`](TESTING.md) (tests, bench, cycles).
 
-**Next free number: T-823**
+**Next free number: T-828**
 
 ---
 
@@ -201,6 +201,11 @@ The findings' full write-ups are in `docs/active/review/D1_the_mat.md` to `D4_sc
 | T-805 | P2 | open | *For: director.* **The hover moment at 0.4 s** (brief 970 P2): lift (Tokens that can move), a badge strip above (settings gear, skill icon), the name below, the reach; the centre gear moves to the strip and shows there at all times while a recipe or target is missing. | owner 2026-11-28 (polish pass) |
 | T-806 | P2 | open | *For: director.* **Sell quantities** (brief 970 P7): the item drawer's Sell gains One, Half, All but One, All, a slider and a number box (starts on Half, every sale confirms); Sell selected opens a popup with a master preset bar and per-line controls, each line on Half; shares the quantity control with Use (400 B4). | owner 2026-11-28 (polish pass) |
 | T-790 | P3 | open | *For: planning agent, then content agent.* **The Guard Tower is a combat buff building** (owner 2026-11-28; enemies no longer attack, so it no longer stops spawns). Its effect is not chosen yet; design it with the combat work. Replaces the old idea of a temporary Token that blocks spawns (concept_skill_loops, content_construction). | owner 2026-11-28 |
+| T-823 | P2 | open | *For: director.* **With the Bank open, clicking an item in a hero's inventory opens it in the item drawer** (brief 1030 K1). | owner 2026-11-30 |
+| T-824 | P2 | open | *For: director.* **A full Bank can't be scrolled with the hero inspection panel open**: the lower items are hidden (brief 1030 K2); the Bank scrolls whenever its items don't fit. | owner 2026-11-30 |
+| T-825 | P3 | open | *For: director.* **Item drawer: 'Collected This Run' becomes 'Lifetime Collected'**, moved to the very bottom of the drawer (brief 1030 K1). | owner 2026-11-30 |
+| T-826 | P2 | open | *For: director.* **An item dropped between two Bank items goes to the end of the tab** instead of between them (brief 1030 K2). | owner 2026-11-30 |
+| T-827 | P3 | open | *For: director.* **Select mode**: remove the 'Click items to select them...' hint and '0 selected'; the button reads 'Sell Selected (N)', greyed at 0 (brief 1030 K2). | owner 2026-11-30 |
 | T-820 | P2 | open | *For: director.* **A dragged Token is drawn where it would land** (brief 1020 H1): at `findSpot`'s legal spot each frame, the cursor free; with no legal spot in reach it stays at the last legal one; Shop, Bank and mat drags alike. | owner 2026-11-30 |
 | T-821 | P2 | open | *For: director.* **Hitbox rings while dragging** (brief 1020 H2): faint circles on the carried Token and Tokens near it, both brightening where they meet; look picked from a screenshot page first. | owner 2026-11-30 |
 | T-822 | P2 | open | *For: director.* **Coins get a tab in the notification column** (brief 1020 C1), in the usual order: every coin earned counts (sales and refunds too, without a flight), a rate per hour on hover; coin piles fly to it instead of the Guild Hall. | owner 2026-11-30 |
