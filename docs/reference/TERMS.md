@@ -111,6 +111,9 @@ drawer, in this order. All of it is generated; nothing is hand-written.*
    | Tool | Used in Fishing at: Fish Shoal, Fishing Spot and Coral Reef (the first few on hover, all in the drawer) |
    | Material (a Map and an Oak Plank alike) | Used in Smithing recipes |
 
+   A **drink, potion or elixir** then says how long one lasts, on its own
+   line: "Lasts 5 cycles." "Lasts one fight." "Lasts 3 fights." (Food's
+   "Restores 14 HP." sits in the same place.)
 5. **Effect lines** (next section).
 
 **Items have no description and no flavour text** (owner: "No descriptions
@@ -158,3 +161,11 @@ buildings and Hall stars are not covered by this ruling yet.
   effect is anywhere. One short phrase, no target, never the item's number;
   it may hold the effect's ceiling or normal value. The same text wherever
   the name is hovered.
+- **What is hovered in a line**: the **key noun only**, one marked phrase
+  per line ("cycle time", "loot", "Rare Loot", "damage"); the hover reads
+  "Speed: Shorter cycle time." In a status line the status's name (Merry)
+  is the target. Never the verb as well.
+- **Short tags** (a Guild Hall star's tag, a badge, a chip): effect name,
+  signed number, then what it touches: "Heal on Defeat +2 · Melee", "Speed
+  +5% · Mining". The full clipped line shows beneath or on hover. Never
+  "Token".
