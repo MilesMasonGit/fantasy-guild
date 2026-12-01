@@ -23,7 +23,7 @@ import { OrderDragLine } from './OrderDragLine.jsx';
 import { heroOutline } from './spriteOutline.js';
 import { SpriteLayerView } from './SpriteLayerView.jsx';
 import { WorkBarLayer } from './WorkBarLayer.jsx';
-import { isShrineType } from './matMarks.js';
+import { isShrineType, nameUnderBar } from './matMarks.js';
 import { FightLayer, FightBarHost } from './FightLayer.jsx';
 import { TerrainCanvas } from './TerrainCanvas.jsx';
 import { AmbientLife, createGroundPictures } from './AmbientLife.jsx';
@@ -615,7 +615,7 @@ export const MatBoard = React.memo(function MatBoard({
                     isHovered={hoveredId === t.id}
                     isRested={restedId === t.id}
                     lifted={liftedId === t.id}
-                    barred={restedId === t.id && barred.has(t.id)}
+                    barred={restedId === t.id && nameUnderBar(t.id, t.typeId, barred)}
                     selected={inspectedTokenId != null && inspectedTokenId === t.id}
                     hasHero={workedBy.has(t.id)}
                     onInspectToken={onInspectToken}

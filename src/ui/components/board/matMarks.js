@@ -119,6 +119,16 @@ export function isShrineType(typeId) {
 }
 
 /**
+ * Whether a rested Token's name goes under a work bar at it (`barIds`, the Tokens a bar slot stands
+ * under). ⚠️ Every shrine has a slot, but its strip draws only while it is lit or tended: an
+ * unlit one's name would hang a strip's height below its art over nothing.
+ */
+export function nameUnderBar(id, typeId, barIds) {
+    if (!barIds.has(id)) return false;
+    return !isShrineType(typeId) || shrineBarOf(id) != null;
+}
+
+/**
  * What a shrine's lit bar needs, as a flat projection (`useTokenState`'s contract), or null when it
  * is out and nobody tends it, or is no shrine. `litMs` is as the engine last said it; the bar runs it
  * down from there.

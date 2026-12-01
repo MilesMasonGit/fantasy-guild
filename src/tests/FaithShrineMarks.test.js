@@ -14,7 +14,7 @@ import { litLine, timerLines, TIMER_KIND } from '../ui/components/board/tokenTim
 import { cardLifecycle, liveCardSources } from '../ui/components/board/tokenCard.js';
 import { getTokenType } from '../config/registries/tokenRegistry.js';
 import { createLitBar } from '../ui/components/board/litBar.js';
-import { shrineBarOf, isShrineType, BAR } from '../ui/components/board/matMarks.js';
+import { shrineBarOf, isShrineType, nameUnderBar, BAR } from '../ui/components/board/matMarks.js';
 import { WorkBarLayer } from '../ui/components/board/WorkBarLayer.jsx';
 import { clearMat, placeAt } from './fixtures/mat.js';
 
@@ -114,6 +114,17 @@ describe('the shrine\'s strip on the mat', () => {
         expect(shrineBarOf(shrine.id)).toBeNull();
         shrine.shrine = { litMs: 30_000 };
         expect(shrineBarOf(shrine.id)).toEqual({ typeId: SHRINE, heroId: null, side: 0, litMs: 30_000, maxLitMs: 60_000 });
+    });
+
+    it('puts a rested shrine\'s name under its strip only while the strip shows', () => {
+        const shrine = placeAt(SHRINE, 400, 400);
+        const barIds = new Set([shrine.id]);
+        expect(nameUnderBar(shrine.id, SHRINE, barIds)).toBe(false);
+        shrine.shrine = { litMs: 30_000 };
+        expect(nameUnderBar(shrine.id, SHRINE, barIds)).toBe(true);
+        expect(nameUnderBar(shrine.id, SHRINE, new Set())).toBe(false);
+        const worked = placeAt('fixture_producer', 600, 400);
+        expect(nameUnderBar(worked.id, 'fixture_producer', new Set([worked.id]))).toBe(true);
     });
 
     it('shows the lit bar and its time when the shrine lights, and goes when it is out', async () => {
