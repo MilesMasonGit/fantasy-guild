@@ -58,7 +58,8 @@ marked *(lifecycle)* and are rewritten after that session.
 |---|---|---|
 | **hero** | a guild member | adventurer, unit, worker |
 | **equips** | gear in a slot: weapons, armour, tools, trinkets | wears, holds |
-| **carries** | consumables: food, drinks, potions, elixirs, ammo, bait | holds, packs |
+| **carries** | consumables: food, drinks, ammo, bait | holds, packs |
+| **Drink** | every drinkable, and its slot. "Potion" and "Elixir" are only names of items (a Healing Potion is a Drink) | potion, elixir, brew (as a kind) |
 | **defeat / defeated** | beating an enemy; a hero beaten is Defeated | kill (so "Heal on Defeat", "XP per defeat") |
 | **Idle** | a hero with no task (the one idle word) | needs a job, at the Guild Hall |
 | **HP** | a hero's or enemy's life total: "Restores 14 HP", "when HP runs low" | health, hit points, life |
@@ -98,22 +99,20 @@ drawer, in this order. All of it is generated; nothing is hand-written.*
 
 1. **Name, count, coin worth.**
 2. **Type word**: "Drink", "Sword", "Ore", "Tier 3 Fishing tool".
-3. **Slot line** (gear and consumables only): where it goes. "Equipped in
-   the Hand slot." "Carried in the Food slot." "Carried one at a time in the
-   Drink slot." Tools and materials have none.
-4. **Used line**: where and when the item works, always opening "Used":
+3. **Slot line** (gear and consumables only): where it goes.
+4. **Used line**: where and when the item works, opening "Used" (a weapon
+   names its combat style instead). The owner approved these on the review
+   page, 2026-12-01:
 
-   | Kind | Used line |
-   |---|---|
-   | Drink, potion, elixir | Used in tasks / Used in Forestry tasks / Used in combat |
-   | Food | Used when HP runs low |
-   | Weapon, armour, trinket | Used in combat / Used in combat with Melee |
-   | Tool | Used in Fishing at: Fish Shoal, Fishing Spot and Coral Reef (the first few on hover, all in the drawer) |
-   | Material (a Map and an Oak Plank alike) | Used in Smithing recipes |
+   | Kind | Slot line | Used line |
+   |---|---|---|
+   | Drink (potions and elixirs are Drinks) | Carried one at a time in the Drink slot. | Used in tasks. / Used in Forestry tasks. / Used in combat. Then: Lasts 5 cycles. / Lasts one fight. |
+   | Food | Carried in the Food slot. | Used when HP drops below 25%. Then: Restores 14 HP. |
+   | Weapon | Equipped in the Hand slot. | Uses Melee combat style. |
+   | Armour, trinket | Equipped in the {slot} slot. | Used in combat. (A work trinket: Used in Forestry tasks.) |
+   | Tool | none | Used in Fishing tasks. (No list of nodes.) |
+   | Material (a Map and an Oak Plank alike) | none | none: owner, "Materials have many uses, and the encyclopedia teaches exactly what" |
 
-   A **drink, potion or elixir** then says how long one lasts, on its own
-   line: "Lasts 5 cycles." "Lasts one fight." "Lasts 3 fights." (Food's
-   "Restores 14 HP." sits in the same place.)
 5. **Effect lines** (next section).
 
 **Items have no description and no flavour text** (owner: "No descriptions
@@ -159,7 +158,8 @@ buildings and Hall stars are not covered by this ruling yet.
   in total") is in the definition only.
 - **Hover definition** (hovering the effect's or status's name): what the
   effect is anywhere. One short phrase, no target, never the item's number;
-  it may hold the effect's ceiling or normal value. The same text wherever
+  it may hold the effect's ceiling or normal value. An effect whose line
+  already says everything (Regen) has no definition. The same text wherever
   the name is hovered.
 - **What is hovered in a line**: the **key noun only**, one marked phrase
   per line ("cycle time", "loot", "Rare Loot", "damage"); the hover reads

@@ -1,4 +1,4 @@
-Status: approved 2026-12-01 (owner, draft 2; T-836); draft 3 changes at the end await the owner's OK (T-874)
+Status: approved 2026-12-01 (owner, draft 2; T-836); draft 3 changes at the end approved 2026-12-01 (T-874)
 
 # Effect lines
 
@@ -33,7 +33,7 @@ the node lifecycle session.*
 | 8 | Loadout Slots | Each hero can carry a second {kind}. *(Each hero can carry a second Food.)* For more than one: "{n} more {kind}". | Heroes carry more of one kind of item. | ✔ owner's wording |
 | 9 | **Hall Speed** (was Lap Speed) | Reduces Guild Hall cycle time to {time}. *(Reduces Guild Hall cycle time to 54 s.)* | A shorter Guild Hall cycle, so its loot arrives more often. | ✔ owner's wording |
 | 10 | XP for Everyone | Gives every hero {n} XP in every skill, once; heroes who join later get it too. | XP given once to every hero in every skill. | ✔ |
-| 11 | Long-lasting Brews | Drinks, potions and elixirs last {n}% more cycles or fights. | Drinks, potions and elixirs last longer. | ✔ |
+| 11 | Long-lasting Brews | Drinks last {n}% more cycles or fights. | Drinks last longer. | ✔ |
 | 12 | Strong Drink | — | — | ✖ remove from the game |
 
 ## Support
@@ -96,7 +96,7 @@ the node lifecycle session.*
 | 51 | Status Immunity | {status} can't be applied to the hero. | Blocks one status. | new |
 | 52 | Status Stack Limit | Decreases how many times {status} stacks on the hero by {n}. | One status stacks fewer times. | new |
 
-## Draft 3: the writer's protocol (owner interview 2026-12-01, awaiting the owner's OK)
+## Draft 3: the writer's protocol (owner interview 2026-12-01, approved by the owner on the review page, with seven changes folded in)
 
 *The rules are in [TERMS.md](../reference/TERMS.md) (Item lines, Effect lines): clipped lines with a full stop, "hero" for the hero with the item, HP, no moment inside a line (a moment gets its own "Used ..." line above), a status named and then its own line. Only the patterns that change from the tables above are listed; the owner marks them on the Guild Wording Review page (tab Item and effect lines, rows `d3-il-`). For the director: T-874.*
 
@@ -105,12 +105,12 @@ the node lifecycle session.*
 
 | What | Draft 2 or today | Draft 3 |
 |---|---|---|
-| Drink, potion, elixir | Carried one at a time in the Drink slot | Carried one at a time in the Drink slot. / Used in tasks. *(or: Used in Forestry tasks. / Used in combat.)* |
-| Food | Carried in the Food slot, eaten when HP runs low | Carried in the Food slot. / Used when HP runs low. / Restores 14 HP. |
-| Weapon | Equipped in the Hand slot, for Melee | Equipped in the Hand slot. / Used in combat with Melee. |
+| Drink, potion, elixir | Carried one at a time in the Drink slot | Carried one at a time in the Drink slot. / Used in tasks. *(or: Used in Forestry tasks. / Used in combat.)* / Lasts 5 cycles. *(or: Lasts one fight.)* / Potions and elixirs are Drinks: the type word reads Drink; Potion and Elixir are only item names. *(owner's change)* |
+| Food | Carried in the Food slot, eaten when HP runs low | Carried in the Food slot. / Used when HP drops below 25%. / Restores 14 HP. *(owner's change)* |
+| Weapon | Equipped in the Hand slot, for Melee | Equipped in the Hand slot. / Uses Melee combat style. *(owner's change)* |
 | Armour and trinkets | — | Equipped in the {slot} slot. / Used in combat. *(a work trinket: Used in Forestry tasks.)* |
-| Tool | Used in Fishing at: Fish Shoal, Fishing Spot and Coral Reef | Used in Fishing at: Fish Shoal, Fishing Spot and Coral Reef. *(no slot line; unchanged)* |
-| Material (Maps included) | Used in Smithing recipes | Used in Smithing recipes. *(a Map reads the same way as an Oak Plank, by the skill of the recipes it goes into; no description)* |
+| Tool | Used in Fishing at: Fish Shoal, Fishing Spot and Coral Reef | Used in Fishing tasks. *(owner's change)* |
+| Material (Maps included) | Used in Smithing recipes | No Used line. Materials have many uses; the Encyclopedia says what. *(owner's change)* |
 
 ### Moment lines
 
@@ -139,14 +139,14 @@ the node lifecycle session.*
 | Double Loot | A {n}% chance a {skill} cycle gives all its loot twice. | {n}% chance a {skill} cycle gives all its loot twice. |
 | Lucky | Increases the chance of {node} to drop Rare Loot by {n}%. | Increases chance of {node} to drop Rare Loot by {n}%. |
 | Quiet | Decreases the chance of being caught during a heist by {n} points. | Decreases chance of being caught during a heist by {n} points. |
-| Second Recipe | This hero's station runs a second recipe of your choice beside the first. | Hero's station runs a second recipe of your choice beside the first. |
+| Second Recipe | This hero's station runs a second recipe of your choice beside the first. | No line for now: the mechanic will probably be cut (T-879, for the planning agent). *(owner's change)* |
 | Accuracy | Decreases the hero's chance to miss by {n} points. | Decreases hero's chance to miss by {n} points. |
 | Damage | Increases the hero's damage by {n} per hit. | Increases hero's damage by {n} per hit. *(Melee only: Increases hero's damage by 10% with Melee.)* |
 | Dodge | Increases the chance attacks on the hero miss by {n} points. | Increases chance attacks on hero miss by {n} points. |
 | Crit Chance | Increases the chance to crit by {n} points. | Increases chance to crit by {n} points. |
 | Sunder | Decreases each of the target's resistances by {n}, never below 0. | Decreases each of target's resistances by {n}, never below 0. |
 | Attack Speed | Reduces the time between attacks by {n}%. | Reduces time between attacks by {n}%. |
-| Regen | Increases the hero's healing outside fights by {n}%. Definition: … (normally 1 health every 10 s). | Increases hero's healing outside fights by {n}%. Definition: Faster healing outside fights (normally 1 HP every 10 s). |
+| Regen | Increases the hero's healing outside fights by {n}%. Definition: … (normally 1 health every 10 s). | Increases hero's healing outside fights by {n}%. No hover definition. *(owner's change)* |
 | Heal on Defeat | The hero heals {n} health on each defeat. | Used on defeat / Hero heals {n} HP. |
 | Last Stand | Once a fight, a {n}% chance a defeating blow leaves the hero at 1 health. | Used on a defeating blow / {n}% chance hero stays at 1 HP, once a fight. |
 | Crit After Dodge | A {n}% chance that after a dodge, the hero's next hit is a crit. | Used after a dodge / {n}% chance hero's next hit is a crit. |
