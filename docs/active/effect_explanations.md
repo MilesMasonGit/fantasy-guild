@@ -16,7 +16,7 @@ the node lifecycle session.*
 
 | # | Effect | Line pattern (example) | Hover definition | |
 |---|---|---|---|---|
-| 1 | Yield | Increases {skill} node loot by {n}% per cycle. *(Increases Forestry node loot by 20% per cycle.)* | More loot from each cycle. | ✔ owner's wording |
+| 1 | Yield | Increases {skill} node loot by {n}% per cycle. *(Increases Forestry node loot by 20% per cycle.)* For making skills: "Increases items made by {skill} recipes by {n}%." | More loot from each cycle. | ✔ owner's wording |
 | 2 | Speed | Reduces {skill} cycle time by {n}%. *(Reduces Mining cycle time by 5%.)* | Shorter cycle time. | ✔ |
 | 3 | Efficiency | {skill} recipes consume {n}% fewer {item or "input items"}. *(Cooking recipes consume 20% fewer input items.)* | Recipes consume fewer items. | ✔ owner's wording |
 | 4 | Growth | {node} recharges {n}% sooner after depleting. *(Oak Trees recharge 25% sooner after depleting.)* | Depleted nodes recharge sooner. | ✔ owner's wording (lifecycle) |
