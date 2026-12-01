@@ -61,6 +61,7 @@ marked *(lifecycle)* and are rewritten after that session.
 | **carries** | consumables: food, drinks, potions, elixirs, ammo, bait | holds, packs |
 | **defeat / defeated** | beating an enemy; a hero beaten is Defeated | kill (so "Heal on Defeat", "XP per defeat") |
 | **Idle** | a hero with no task (the one idle word) | needs a job, at the Guild Hall |
+| **HP** | a hero's or enemy's life total: "Restores 14 HP", "when HP runs low" | health, hit points, life |
 
 ## Numbers
 
@@ -70,11 +71,17 @@ marked *(lifecycle)* and are rewritten after that session.
   boosts.
 - **"reduces … to X"** when the result is known ("Reduces Guild Hall cycle
   time to 54 s"), else "by 10%".
-- Percent chances: "a 10% chance to …". Points (adding to a chance): "by 10
-  points".
+- Percent chances: "10% chance to …" (no "a": lines are clipped). Points
+  (adding to a chance): "by 10 points".
 - **Be specific**: name the skill, node, item, kind or task the effect
   touches ("Cooking recipes consume fewer Wheat"), never "a Token", "an
   input" or "a little".
+- **Times**: short units after a space: "54 s", "2 min", "1 h"; mixed,
+  "1 min 30 s". Counted lengths in words: "for one cycle", "for 3 cycles",
+  "for one fight". Never "54s", "2m" or "54 seconds".
+- **Words in lines, signs only on badges**: a line says increases,
+  decreases, twice, ten times. A badge or chip with no room for a sentence
+  may read "XP +10%". Never "×", never a bare minus in a sentence.
 
 ## Capitals
 
@@ -84,9 +91,70 @@ Tree, Wheat Field, Copper Sword), effect and status names (Speed, Venom),
 **Rare Loot**, **Defeated**, **Idle**. Lowercase: node, building, enemy,
 event, loot, task, cycle, cycle time, hero, recipe, prayer, crop.
 
+## Item lines
+
+*Owner interview 2026-12-01 (writer). What an item shows on hover and in its
+drawer, in this order. All of it is generated; nothing is hand-written.*
+
+1. **Name, count, coin worth.**
+2. **Type word**: "Drink", "Sword", "Ore", "Tier 3 Fishing tool".
+3. **Slot line** (gear and consumables only): where it goes. "Equipped in
+   the Hand slot." "Carried in the Food slot." "Carried one at a time in the
+   Drink slot." Tools and materials have none.
+4. **Used line**: where and when the item works, always opening "Used":
+
+   | Kind | Used line |
+   |---|---|
+   | Drink, potion, elixir | Used in tasks / Used in Forestry tasks / Used in combat |
+   | Food | Used when HP runs low |
+   | Weapon, armour, trinket | Used in combat / Used in combat with Melee |
+   | Tool | Used in Fishing at: Fish Shoal, Fishing Spot and Coral Reef (the first few on hover, all in the drawer) |
+   | Material (a Map and an Oak Plank alike) | Used in Smithing recipes |
+
+5. **Effect lines** (next section).
+
+**Items have no description and no flavour text** (owner: "No descriptions
+at all", "No flavour text, just the effect"). An item explains itself by
+the lines above. What an ingredient goes into is the Encyclopedia's job
+(owner: a Map is "no different than an Oak Plank. If the player needs to
+know what it is used for, they will go to the encyclopedia entry"). Nodes,
+buildings and Hall stars are not covered by this ruling yet.
+
 ## Effect lines
 
-Each effect shows **one specific line**, generated from the effect, its
-target and its number, in these words ("Increases Forestry node loot by 20%
-per cycle."). There is no second explanation line. Hovering the effect's
-name shows its one-line **definition** (`docs/active/effect_explanations.md`).
+*Owner interview 2026-12-01 (writer), on top of the approved list
+(`docs/active/effect_explanations.md`).*
+
+- **One specific line per effect**, generated from the effect, its target
+  and its number. No second explanation line.
+- **Clipped, with a full stop**: drop "the" and "a" where the line still
+  reads. "Hero heals 5 HP." "10% chance a Forestry cycle gives all its loot
+  twice." "Increases hero's damage by 2 per hit."
+- **Who**: the hero with the item is "hero" ("Increases hero's damage");
+  guild-wide effects say "every hero"; buildings and shrines say "in reach".
+- **No moment inside a line.** When an item works is its Used line. An
+  effect with a moment of its own gets a **moment line** right above it, in
+  the same "Used ..." form, and the effect line says only what happens:
+
+  > Used on defeat
+  > Hero heals 5 HP.
+
+  Moment lines: Used when a fight starts, Used on hit, Used when hit, Used
+  on defeat, Used after a dodge, Used on a defeating blow, Used below 30%
+  HP, Used on a finished cycle, Used every 10 s. Effects with no moment of
+  their own sit directly under the item's Used line.
+- **A named status**: name it with how long it lasts, then its own line,
+  indented:
+
+  > Gives hero Merry for one cycle.
+  > Merry: Increases XP from hero's tasks by 10%.
+
+- **Order on an item**: benefits, then statuses it gives, then drawbacks
+  (a decrease, a chance to break).
+- **Conditions close the line; limits stay on hover**: "Increases hero's
+  damage by 10% with Melee." A ceiling or normal value ("at most 80% sooner
+  in total") is in the definition only.
+- **Hover definition** (hovering the effect's or status's name): what the
+  effect is anywhere. One short phrase, no target, never the item's number;
+  it may hold the effect's ceiling or normal value. The same text wherever
+  the name is hovered.

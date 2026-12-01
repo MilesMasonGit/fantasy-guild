@@ -31,6 +31,12 @@ bubbles, events, quests, UI) and for the story around the Atlas.
   Kitchen, the Frog Prince).
 - **No flavour text**: items and Tokens have no "examine" line. Descriptions,
   where needed, say what something does.
+  - **Items have no description at all** (owner 2026-12-01: "No descriptions
+    at all", "No flavour text, just the effect"), rare and event items
+    included: the type word, the Used lines and the effect lines say
+    everything ([TERMS.md](../reference/TERMS.md), Item lines). Flavour lives
+    in names. Node, building and Hall star descriptions are still to be
+    settled (T-877).
 - **Hero voice**: plain, with a little character. Problem lines stay clear
   ("I need Copper Ore to work the Furnace."); moments (level-ups, events, idle)
   may have personality.
