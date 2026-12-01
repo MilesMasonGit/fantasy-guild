@@ -190,6 +190,8 @@ async function main() {
             await page.evaluate('window.__perf.hideHud(), true');
             await page.evaluate(`(${installDragKit.toString()})()`);
             meta.equipStock = await page.evaluate('window.__dragKit.ensureEquipStock()');
+            // Whether the board stands on a stored ground map (water and land rules), or the plain meadow.
+            meta.ground = await page.evaluate('(() => { const a = window.__perf.game.GameState.state.atlas; const t = a?.regions?.[a?.activeRegionId]?.terrain; return t ? { cols: t.cols, rows: t.rows } : null; })()');
             // Its trial equips open a hero sheet a moment later; the first `arrange` closes it.
             await sleep(600);
             if (scene.probe) await page.evaluate('window.__envWindowStart = performance.now(), true');

@@ -309,8 +309,14 @@ export function installDragKit() {
      */
     kit.roomAt = (typeId, screen, excludeId = null) => {
         if (!G.MatPlacement?.findSpot || !typeId || !screen) return null;
-        const spot = G.MatPlacement.findSpot(typeId, kit.screenToMat(screen), { excludeId });
-        return spot ? { fits: true, nudge: Math.round(spot.nudge) } : { fits: false };
+        const at = kit.screenToMat(screen);
+        const spot = G.MatPlacement.findSpot(typeId, at, { excludeId });
+        if (spot) return { fits: true, nudge: Math.round(spot.nudge) };
+        // For the report: what stands round an aim with no room (the nearest eight, mat units).
+        const near = G.BoardState.tokens().filter(t => t.id !== excludeId)
+            .map(t => ({ typeId: t.typeId, d: Math.round(Math.hypot(t.x - at.x, t.y - at.y)) }))
+            .sort((a, b) => a.d - b.d).slice(0, 8);
+        return { fits: false, at: { x: Math.round(at.x), y: Math.round(at.y) }, near };
     };
     /** How many Tokens of each type stand on the mat: what a kind's drags left behind. */
     kit.tokenCounts = () => {
