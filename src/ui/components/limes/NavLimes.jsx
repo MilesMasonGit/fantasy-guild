@@ -9,8 +9,9 @@ import { SPEECH_TONE } from '../board/speechTone.js';
 import { useFightWindows } from '../combat/fightPanelStore.js';
 import { useLimes, clickLimes, limesConversation } from './limesStore.js';
 import { LimesBubble, LIMES_BUBBLE_PX } from './LimesBubble.jsx';
+import { toggleGuidebook } from './guidebookStore.js';
 import {
-    LIMES_SRC, LIMES_ART_PX, LIMES_ART_TOP, LIMES_ART_FOOT, limesTipSpot, limesTipWords, navTipPlace
+    LIMES_SRC, LIMES_ART_PX, LIMES_ART_TOP, LIMES_ART_FOOT, limesTipSpot, limesTipWords, navTipPlace, guidebookTopicFor
 } from './limesTips.js';
 
 /** The setting for the tips on hover (Settings, Display). The key predates the nav Limes. */
@@ -39,7 +40,8 @@ const anyFightOpen = (windows) => windows.some(w => !w.minimized);
 /**
  * Limes in the navigation bar, the game's one Limes: hover him for the open screen's tip
  * (`limesTips.js`), and the lessons speak from him (`limesStore`), their bubble over his head with
- * Next and Close; a click opens or shrinks a lesson's bubble. He never tucks in like the bubbles.
+ * Next and Close. A click opens or shrinks a lesson's bubble, or with none, opens the Guidebook on the
+ * open screen's topic. He never tucks in like the bubbles.
  * @param {{ screens: object, side?: 'left'|'right' }} props `screens`: what is open (`limesTipSpot`)
  */
 export function NavLimes({ screens, side = 'left' }) {
@@ -78,7 +80,7 @@ export function NavLimes({ screens, side = 'left' }) {
                 onPointerLeave={() => setHover(false)}
                 onFocus={() => setHover(true)}
                 onBlur={() => setHover(false)}
-                onClick={(e) => { e.stopPropagation(); clickLimes(); }}
+                onClick={(e) => { e.stopPropagation(); if (!clickLimes()) toggleGuidebook(guidebookTopicFor(tip)); }}
             >
                 <img
                     src={LIMES_SRC}

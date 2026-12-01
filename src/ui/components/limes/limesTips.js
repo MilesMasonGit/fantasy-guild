@@ -27,6 +27,13 @@ const TIP_SCREENS = [
     { spot: 'shop', open: (s) => !!s.shop }
 ];
 
+/** A card's skill for its tip: its work skill, or `'enemy'` for any enemy (they share one tip). */
+function cardSkill(def) {
+    if (!def) return null;
+    if (def.tokenType === 'enemy') return 'enemy';
+    return skillOfType(def) ?? null;
+}
+
 /**
  * Which tip the nav Limes gives: the open screen's (`LIMES_TEXT.blurbs` key), or `'mat'` with
  * none open; with a card open, also the skill of its node or building.
@@ -35,8 +42,7 @@ const TIP_SCREENS = [
 export function limesTipSpot(screens = {}) {
     const open = TIP_SCREENS.find(s => s.open(screens));
     if (!open) return { spot: 'mat', skill: null };
-    const skill = open.spot === 'tokenCard' ? (skillOfType(getTokenType(screens.tokenType)) ?? null) : null;
-    return { spot: open.spot, skill };
+    return { spot: open.spot, skill: open.spot === 'tokenCard' ? cardSkill(getTokenType(screens.tokenType)) : null };
 }
 
 /**
@@ -47,6 +53,41 @@ export function limesTipWords({ spot, skill }, step = null) {
     if (spot === 'tokenCard') return (skill && LIMES_TEXT.skillTips[skill]) || LIMES_TEXT.blurbs.tokenCard;
     if (spot === 'mat' && step?.lines?.length) return step.lines[step.index] ?? step.lines[0];
     return LIMES_TEXT.blurbs[spot] || LIMES_TEXT.blurbs.mat;
+}
+
+/** The Guidebook topic a click on Limes opens on, by the screen open (`limesTipSpot`). */
+const TOPIC_BY_SPOT = Object.freeze({
+    mat: 'start',
+    bank: 'bank',
+    shop: 'making',
+    worldMap: 'atlas',
+    guildHall: 'hall',
+    hallStar: 'hall',
+    heroDrawer: 'gear',
+    tokenCard: 'mat',
+    fight: 'combat',
+    encyclopedia: 'encyclopedia',
+    settings: 'start'
+});
+
+/** A card's topic by its skill, where one page is about that skill's work. */
+const TOPIC_BY_SKILL = Object.freeze({
+    mining: 'gathering',
+    forestry: 'gathering',
+    fishing: 'fishing',
+    farming: 'fields',
+    smithing: 'making',
+    crafting: 'making',
+    cooking: 'making',
+    alchemy: 'making',
+    construction: 'making',
+    science: 'mastery',
+    enemy: 'combat'
+});
+
+export function guidebookTopicFor({ spot, skill } = {}) {
+    if (spot === 'tokenCard' && skill && TOPIC_BY_SKILL[skill]) return TOPIC_BY_SKILL[skill];
+    return TOPIC_BY_SPOT[spot] || 'start';
 }
 
 /** Clear air between Limes's head and its bubble's tail, and between the bubble and the window's edges. */

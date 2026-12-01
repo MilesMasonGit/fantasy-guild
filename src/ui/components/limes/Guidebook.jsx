@@ -1,0 +1,96 @@
+import { Fragment } from 'react';
+import { cn } from '../../utils/cn.js';
+import { useEscapeLayer } from '../../utils/escapeLayers.js';
+import { CloseX } from '../base/CloseX.jsx';
+import { GUIDEBOOK_TEXT } from '../../../systems/quests/guidebookText.js';
+import { LIMES_TEXT } from '../../../systems/quests/limesText.js';
+import { useGuidebook, closeGuidebook, showGuidebookTopic } from './guidebookStore.js';
+import { LIMES_SRC } from './limesTips.js';
+
+/** The book's wood and gold (the owner's pick, look A of the screenshot page). */
+const EDGE = 'border-[#c8952a]';
+
+/** A line with its **double-starred** words bold. */
+function Words({ text }) {
+    const parts = String(text).split(/\*\*(.+?)\*\*/g);
+    return parts.map((part, i) => (i % 2 ? <b key={i} className="text-gi-gold-pale">{part}</b> : <Fragment key={i}>{part}</Fragment>));
+}
+
+function ListItem({ item, mark }) {
+    const text = typeof item === 'string' ? item : item.text;
+    const sub = typeof item === 'string' ? null : item.sub;
+    return (
+        <li className="flex gap-2.5">
+            <span className="shrink-0 text-gi-gold">{mark}</span>
+            <span className="min-w-0">
+                <Words text={text} />
+                {sub?.length > 0 && (
+                    <ul className="mt-2 flex flex-col gap-2">
+                        {sub.map((s, i) => <ListItem key={i} item={s} mark="-" />)}
+                    </ul>
+                )}
+            </span>
+        </li>
+    );
+}
+
+/** One page's blocks (`guidebookText.js`). */
+export function GuidebookPage({ page }) {
+    return page.map((block, i) => {
+        if (block.p) return <p key={i} className="m-0 mb-3.5"><Words text={block.p} /></p>;
+        if (block.list) return <ul key={i} className="m-0 mb-3.5 flex flex-col gap-2">{block.list.map((item, j) => <ListItem key={j} item={item} mark="-" />)}</ul>;
+        if (block.steps) return <ol key={i} className="m-0 mb-3.5 flex flex-col gap-2">{block.steps.map((item, j) => <ListItem key={j} item={item} mark={`${j + 1}.`} />)}</ol>;
+        return null;
+    });
+}
+
+/**
+ * The Guidebook: the help window a click on the nav Limes opens, on the open screen's topic
+ * (`limesTips.guidebookTopicFor`). Topics down the left, the page on the right, over the dimmed
+ * game. Like every window it closes on its X and Escape, never on a click outside it.
+ */
+export function Guidebook() {
+    const { open, topic } = useGuidebook();
+    useEscapeLayer(open, closeGuidebook);
+    if (!open) return null;
+    const shown = GUIDEBOOK_TEXT.topics.find(t => t.id === topic) || GUIDEBOOK_TEXT.topics[0];
+    return (
+        <div data-guidebook className="fixed inset-0 z-(--z-modal) flex items-center justify-center bg-black/55 pointer-events-auto">
+            <section
+                role="dialog"
+                aria-modal="true"
+                aria-label={GUIDEBOOK_TEXT.title}
+                className={cn('flex flex-col w-[min(1120px,calc(100vw-48px))] h-[min(740px,calc(100vh-48px))] bg-[#2a1d0a] border-4 shadow-[8px_8px_0_#000]', EDGE)}
+            >
+                <header className={cn('shrink-0 flex items-center gap-3 px-3.5 py-2 bg-[#3a2810] border-b-4', EDGE)}>
+                    <img src={LIMES_SRC} alt={LIMES_TEXT.name} draggable={false} className="w-16 h-16 -my-3.5 shrink-0" style={{ imageRendering: 'pixelated' }} />
+                    <h2 className="flex-1 m-0 ui-text-title font-bold uppercase tracking-[0.12em] text-gi-gold">{GUIDEBOOK_TEXT.title}</h2>
+                    <CloseX data-guidebook-close onClick={closeGuidebook} />
+                </header>
+                <div className="flex-1 min-h-0 flex">
+                    <nav aria-label={GUIDEBOOK_TEXT.title} className={cn('w-[330px] shrink-0 overflow-y-auto py-2 bg-[#22180a] border-r-4', EDGE)}>
+                        {GUIDEBOOK_TEXT.topics.map(t => (
+                            <button
+                                key={t.id}
+                                type="button"
+                                data-guidebook-topic={t.id}
+                                aria-current={t.id === shown.id ? 'page' : undefined}
+                                onClick={() => showGuidebookTopic(t.id)}
+                                className={cn(
+                                    'block w-full text-left px-3 py-1.5 ui-text-body cursor-pointer',
+                                    t.id === shown.id ? 'bg-gi-gold text-[#1a1206] font-bold' : 'text-gi-text hover:bg-white/10'
+                                )}
+                            >
+                                {t.title}
+                            </button>
+                        ))}
+                    </nav>
+                    <article key={shown.id} data-guidebook-page={shown.id} className="flex-1 min-w-0 overflow-y-auto px-7 py-5 ui-text-body text-gi-text leading-relaxed">
+                        <h3 className="m-0 mb-4 ui-text-title font-bold text-gi-gold">{shown.title}</h3>
+                        <GuidebookPage page={shown.page} />
+                    </article>
+                </div>
+            </section>
+        </div>
+    );
+}

@@ -53,6 +53,7 @@ import MatTopBar, { MatLogo, SHOW_MAT_COUNTS } from './components/board/MatTopBa
 import MatControls from './components/board/MatControls.jsx';
 import { LimesTargetMark } from './components/limes/LimesTargetMark.jsx';
 import { LimesLessonSpeaker } from './components/limes/LimesLessonSpeaker.jsx';
+import { Guidebook } from './components/limes/Guidebook.jsx';
 import MatRegionName from './components/board/MatRegionName.jsx';
 import MatCapBadge from './components/board/MatCapBadge.jsx';
 import MatUpkeepBadge from './components/board/MatUpkeepBadge.jsx';
@@ -440,6 +441,7 @@ const ReactRoot = () => {
             )}
             {/* The fight panel over the playmat; always mounted, so every fight's log is kept from its start. */}
             <FightPanelPopup onOpened={onClearInspect} />
+            <Guidebook />
             <SettingsModal isOpen={ui.settings.isOpen} onClose={ui.settings.close} />
             <SlotSelectionModal isOpen={ui.slotSelection.isOpen} onSelect={handleSlotSelect} />
             {ui.dock.editHeroId && (
