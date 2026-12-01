@@ -191,8 +191,9 @@ concept doc or brief.
   triage records ([README](docs/active/review/README.md)).
 - **`docs/reference/`**: [GDD](docs/reference/GDD.md) (what the game is),
   [TICKETS](docs/reference/TICKETS.md) (the only backlog),
-  [TESTING](docs/reference/TESTING.md) (merge gate, verifying in the game), and
-  other standing references.
+  [TESTING](docs/reference/TESTING.md) (merge gate, verifying in the game),
+  [TERMS](docs/reference/TERMS.md) (the words players read: every player-facing
+  line uses them), and other standing references.
 - **`docs/active/`**: the concept and roadmap docs of current projects. Roadmaps
   hold locked decisions; don't re-litigate them.
 - **`docs/archive/`**: finished work. Don't read it unless asked or a live doc

@@ -37,7 +37,7 @@ shown** anywhere except the sell confirm's stack total
       "Used in Forestry tasks" for an axe, "Drink: one at a time in the Drink
       slot" for a drink, the gear slot for gear, the recipes' skill for a
       material where that's short.
-   4. **Effects**: the exact sentence with its numbers, then its **rewritten
+   4. ⚠️ **Amended 2026-12-01 (owner): each effect is ONE specific line generated from the effect, its target and its number, in the words of `docs/reference/TERMS.md` ("Increases Forestry node loot by 20% per cycle."); no second explanation line; hovering the effect's name shows its one-line definition. Patterns and definitions: `docs/active/effect_explanations.md` draft 2.** Was: **Effects**: the exact sentence with its numbers, then its **rewritten
       explanation** (both kept, ruling 3). No effect-name title line
       ("Limeade Drink") and no trigger heading ("On work start:"); where the
       moment matters it goes inside the sentence.
@@ -49,7 +49,7 @@ shown** anywhere except the sell confirm's stack total
    Fishing at: Fish Shoals, Fishing Spots, Coral Reefs" (the first few on
    hover, the full list in the drawer) / "Saves 10% Bait" / "2% chance to
    break each use" / the level it needs.
-3. **Effect explanations stay as a second line, every one rewritten** to be
+3. ⚠️ *Superseded 2026-12-01 by ruling 1.4's amendment (one specific line; T-873).* Was: **Effect explanations stay as a second line, every one rewritten** to be
    simple and exact ("Yield: more items from each cycle, by the % shown").
    **The planning agent drafts all 52** in `docs/active/effect_explanations.md`
    and the owner approves them before I3 (T-831).
@@ -71,7 +71,7 @@ shown** anywhere except the sell confirm's stack total
 |---|---|---|---|---|
 | I1 | T-828 | **The layout**: one item-info component for tooltip and drawer with the five parts; the type word; the Used in section by item kind; the effect lines without title or heading; the tags line and "Click for details" gone. **A screenshot page first** (a drink, a tool, a sword, an ore, a food), then build the pick | builder | 1030 K1 (drawer foot) |
 | I2 | T-829, T-830 | **Tools' lines** in the new order; **the coin and number** worth in both places | builder-lite | I1 |
-| I3 | T-831 | **The 52 explanations** from the owner-approved list into `modifierPalette.js` | builder-lite | owner approval |
+| I3 | T-831, T-873 | **One specific line per effect**: the sentence generator (`statementText.js`) rewritten to the approved line patterns and terms, the hover definitions into `modifierPalette.js` (`explains`); Lap Speed and Heal on Kill renamed | builder | owner approval |
 
 ## Done when
 

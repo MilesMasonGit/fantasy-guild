@@ -1,106 +1,107 @@
-# Effect explanations: draft for the owner's approval
+# Effect lines: draft 2 for the owner's approval
 
-*Drafted 2026-11-30 by the planning agent (T-836, for brief 1040 I3, T-831).
-Each effect shows two lines wherever it appears: the **exact sentence**,
-generated with its numbers ("Yield +20% on every nearby Mining Token"), then
-this **explanation**, which says precisely what the effect does. Mark each
-row **OK** or write the change; the builder puts the approved text into
-`src/config/registries/modifierPalette.js` (`explains`).*
+*Draft 2, 2026-12-01, by the planning agent (T-836, for brief 1040 I3,
+T-831), rewritten by the new [terms guide](../reference/TERMS.md) and the
+owner's 28 notes on draft 1. **Each effect now shows one specific line**,
+generated from the effect, its target and its number. The **pattern** below
+is that line, with an example. **Hovering the effect's name** shows its
+one-line **definition**. Words in {braces} are filled in by the game: the
+skill, node, item, kind of task or number.*
 
-*How these are written: they say what the number acts on and when, in plain
-words, without repeating the number (the sentence above has it). "Percent"
-effects say what the percentage is of. Effects that roll a chance say "a
-chance". At most about 15 words.*
+*✔ = the owner's wording or OK on draft 1. ✖ = the owner wants the
+mechanic removed from the game (ticketed); no line needed. (lifecycle) = waits for
+the node lifecycle session.*
 
 ## Production
 
-| # | Effect | Today | Proposed |
-|---|---|---|---|
-| 1 | Yield | Each cycle gives a little more | More of the Token's output from each finished cycle. |
-| 2 | Speed | A cycle takes less time | Each work cycle takes less time. |
-| 3 | Efficiency | A recipe needs fewer of an input | A recipe uses fewer of each of its materials. |
-| 4 | Growth | A resting Token refills sooner | A resting Token regrows or refills sooner (at most 80% faster in total). |
-| 5 | Abundance | A Field gives more harvests when its crop ripens | A ripe Field gives more harvests before it is spent. |
-| 6 | Camp Reach | Does nothing any more | Retired: does nothing. *(Suggest the builder hides it from players entirely.)* |
+| # | Effect | Line pattern (example) | Hover definition | |
+|---|---|---|---|---|
+| 1 | Yield | Increases {skill} node loot by {n}% per cycle. *(Increases Forestry node loot by 20% per cycle.)* | More loot from each cycle. | ✔ owner's wording |
+| 2 | Speed | Reduces {skill} cycle time by {n}%. *(Reduces Mining cycle time by 5%.)* | Shorter cycle time. | ✔ |
+| 3 | Efficiency | {skill} recipes consume {n}% fewer {item or "input items"}. *(Cooking recipes consume 20% fewer input items.)* | Recipes consume fewer items. | ✔ owner's wording |
+| 4 | Growth | {node} recharges {n}% sooner after depleting. *(Oak Trees recharge 25% sooner after depleting.)* | Depleted nodes recharge sooner. | ✔ owner's wording (lifecycle) |
+| 5 | Abundance | {crop} Fields can be harvested {n} more times before depleting. *(Wheat Fields can be harvested 1 more time before depleting.)* | Fields are harvested more times before depleting. | ✔ owner's wording (lifecycle) |
+| 6 | Camp Reach | — | — | ✖ remove from the game |
 
 ## Guild
 
-| # | Effect | Today | Proposed |
-|---|---|---|---|
-| 7 | Recovery | A defeated hero recovers sooner | A defeated hero heals and returns to work sooner (at most 80% faster). |
-| 8 | Loadout Slots | Every hero may carry more items of one kind | Every hero can carry more items of one kind. |
-| 9 | Lap Speed | The Guild Hall's lap comes round sooner | The Guild Hall's lap is shorter, so its outputs arrive more often. |
-| 10 | XP for Everyone | XP for every hero in every skill, once | XP given once to every hero in every skill; heroes who join later get it too. |
-| 11 | Long-lasting Brews | A drink, potion or fight elixir lasts longer | Drinks, potions and elixirs last more work cycles or fights. |
-| 12 | Strong Drink | Drinks, potions and fight elixirs give more | Every number a drink, potion or elixir gives is raised by this share. |
+| # | Effect | Line pattern (example) | Hover definition | |
+|---|---|---|---|---|
+| 7 | Recovery | Defeated heroes recover {n}% sooner. | Defeated heroes recover sooner (at most 80% sooner in total). | ✔ |
+| 8 | Loadout Slots | Each hero can carry a second {kind}. *(Each hero can carry a second Food.)* For more than one: "{n} more {kind}". | Heroes carry more of one kind of item. | ✔ owner's wording |
+| 9 | **Hall Speed** (was Lap Speed) | Reduces Guild Hall cycle time to {time}. *(Reduces Guild Hall cycle time to 54 s.)* | A shorter Guild Hall cycle, so its loot arrives more often. | ✔ owner's wording |
+| 10 | XP for Everyone | Gives every hero {n} XP in every skill, once; heroes who join later get it too. | XP given once to every hero in every skill. | ✔ |
+| 11 | Long-lasting Brews | Drinks, potions and elixirs last {n}% more cycles or fights. | Drinks, potions and elixirs last longer. | ✔ |
+| 12 | Strong Drink | — | — | ✖ remove from the game |
 
 ## Support
 
-| # | Effect | Today | Proposed |
-|---|---|---|---|
-| 13 | XP | More XP from the work | More XP for the hero from each work cycle or kill. |
-| 14 | Double Loot | A chance the whole cycle's output comes out doubled | A chance a finished cycle gives all of its output twice. |
-| 15 | Coin Find | Enemies defeated in reach drop more coins, and a Hideout in reach steals more | More coins from enemies defeated in reach and from thefts by a Hideout in reach. |
-| 16 | Failure | A chance a cycle makes nothing | A chance a cycle gives nothing; its materials and charges are still spent. |
-| 17 | Double Item | A chance one named item comes out doubled | A chance one named item drops twice when a cycle or kill gives it. |
-| 18 | Refresh | A chance a cycle spends none of the Token's charges | A chance a cycle uses none of the Token's charges. |
-| 19 | Preservation | A chance a cycle uses none of its materials | A chance a cycle, shot or meal uses up nothing it would have spent. |
-| 20 | Lucky | A higher chance on the Token's own rare drop table | Raises the chance of the Token's Rare Loot. |
-| 21 | Giant Harvest | A chance a Farming cycle's drops come in at ten times | A chance a Farming cycle gives ten times its drops. |
-| 22 | Quiet | A thief is caught less often | Lowers a thief's chance of being caught. |
-| 23 | Catch Weight | One fish bites more often | One named fish bites more often in this water. |
-| 24 | Free Replant | A chance a harvested-out Field sows its crop again with no seed | A chance a spent Field replants its crop at once, needing no seed. |
-| 25 | Grove Felling | A chance a falling tree fells the touching trees of its kind, each paid | A chance a felled tree also fells the trees of its kind touching it, each paying its output. |
-| 26 | Better Catch | A chance a catch is the next fish up that water holds | A chance a catch becomes the next better fish this water holds. |
-| 27 | Salvage | A Token this hero demolishes gives back part of what it cost | Demolishing a bought or built Token gives back this share of its cost. |
-| 28 | Build Discount | Foundations and the buildings made on them cost less while this hero is in the guild | Foundations and buildings cost less while this hero is in the guild (at most 50%). |
-| 29 | Second Recipe | A station this hero works runs a second chosen recipe beside the first | This hero's station runs a second recipe of your choice alongside the first. |
-| 30 | Bonus Drop | A chance a cycle also gives an extra item | A chance a finished cycle also gives an extra item the Token doesn't make. |
-| 31 | Convert | Turns some items into others | Uses items from the Bank to make other items. |
+| # | Effect | Line pattern (example) | Hover definition | |
+|---|---|---|---|---|
+| 13 | XP | Increases XP from {skill} tasks by {n}%. *(Increases XP from Forestry tasks by 10%.)* For a combat style: "XP per defeat". | More XP from a skill's tasks. | ✔ owner's wording |
+| 14 | Double Loot | A {n}% chance a {skill} cycle gives all its loot twice. | A chance a cycle gives all its loot twice. | ✔ |
+| 15 | Coin Find | Increases coins from enemies defeated in reach and from heists in reach by {n}%. | More coins from defeats and heists in reach. | ✔ (reworded: heists) |
+| 16 | Failure | A {n}% chance a {skill} cycle gives nothing; its items are still consumed. | A chance a cycle gives nothing. | ✔ (reworded: consumed) |
+| 17 | Double Item | A {n}% chance {item} drops twice when a cycle or defeat gives it. | A chance one named item comes twice. | ✔ |
+| 18 | Refresh | A {n}% chance a {node} cycle doesn't count toward depleting. | A chance a cycle doesn't count toward depleting. | ✔ (reworded, lifecycle) |
+| 19 | Preservation | A {n}% chance a {skill} {recipe / prayer / catch / …} consumes nothing. *(A 10% chance a Cooking recipe consumes nothing.)* For carried items: "A {n}% chance {Food / ammo / bait} isn't consumed." | A chance nothing is consumed. | ✔ owner's note: be specific |
+| 20 | Lucky | Increases the chance of {node} to drop Rare Loot by {n}%. | Increases the chance of Rare Loot. | ✔ owner's wording |
+| 21 | Giant Harvest | A {n}% chance a Farming cycle gives ten times its loot. | A chance a Farming cycle gives ten times its loot. | ✔ owner: loot |
+| 22 | Quiet | Decreases the chance of being caught during a heist by {n} points. | Decreases the chance of being caught. | ✔ owner: decreases |
+| 23 | Catch Weight | Reduces cycle time by {n}% when fishing for {fish}. | Faster fishing for one fish. | ✔ owner's wording; **mechanic change ticketed** (heroes fish for one kind at a time) |
+| 24 | Free Replant | A {n}% chance a depleted {crop} Field replants itself, consuming no seeds. | A chance a Field replants, consuming no seeds. | ✔ owner's wording |
+| 25 | Grove Felling | — | — | ✖ remove from the game |
+| 26 | Better Catch | — | — | ✖ remove from the game |
+| 27 | Salvage | Demolishing a building you bought or built gives back {n}% of its cost. | Demolishing gives back part of the cost. | ✔ |
+| 28 | Build Discount | — | — | ✖ remove from the game |
+| 29 | Second Recipe | This hero's station runs a second recipe of your choice beside the first. | A station runs two recipes at once. | new |
+| 30 | Bonus Drop | A {n}% chance a {node} cycle also gives {item}. | A chance a cycle gives an extra item. | new |
+| 31 | Convert | Consumes {items} from the Bank to make {items}. | Turns items into other items. | new |
 
 ## Blessings (shrines)
 
-| # | Effect | Today | Proposed |
-|---|---|---|---|
-| 32 | Can't Run Out | A chance its work spends none of its charges, so it does not run out | A chance a Token in reach uses no charge, so it lasts longer; at 100% it never runs out. |
-| 33 | Echo | A chance a finished cycle repeats at once, for free | A chance a finished cycle repeats at once for free: output and XP again, nothing spent. |
-| 34 | Fortune | Every so many finished cycles, the Token gives its rarest drop for certain | Each cycle adds this much toward 100%; at 100% the Token gives its rarest drop. |
-| 35 | Valiant | A hero brought down fighting here flees instead of being Defeated, losing nothing | A chance a hero beaten here flees instead of being Defeated, losing nothing. |
-| 36 | Wisdom | Heroes working or fighting in its reach share a part of the XP each earns | Heroes working in this reach each get this share of the XP the others earn. |
+| # | Effect | Line pattern (example) | Hover definition | |
+|---|---|---|---|---|
+| 32 | Can't Run Out | A {n}% chance a cycle at a {node} in reach doesn't count toward depleting; at 100% it never depletes. | Nodes in reach deplete more slowly. | new (lifecycle) |
+| 33 | Echo | A {n}% chance a finished cycle in reach repeats at once, giving its loot and XP again and consuming nothing. | A chance a cycle repeats for free. | new |
+| 34 | Fortune | Every {n} cycles, a {node} in reach gives its rarest loot. *(Every 10 cycles, an Oak Tree in reach gives its rarest loot.)* | The rarest loot comes on a count. | new |
+| 35 | Valiant | A {n}% chance a hero beaten by an enemy in reach flees instead of being Defeated, losing nothing. | A chance to flee instead of being Defeated. | new |
+| 36 | Wisdom | Heroes on tasks in reach each get {n}% of the {skill} XP the others earn. | Heroes in reach share XP. | new |
 
 ## Combat
 
-| # | Effect | Today | Proposed |
-|---|---|---|---|
-| 37 | Accuracy | The hero misses less often | Lowers the hero's chance to miss. |
-| 38 | Damage | Every hit lands harder | Adds damage to every hit. |
-| 39 | Dodge | Attacks on the hero miss more often | Raises the chance attacks on the hero miss (misses stay between 5% and 40%). |
-| 40 | Crit Chance | A higher chance a hit lands double | Raises the chance a hit is a crit, which deals double damage (at most 75%). |
-| 41 | Type Damage % | Hits of one damage type land harder | More damage on hits of one damage type. |
-| 42 | Type Resistance % | Hits of one damage type hurt less | Less damage taken from one damage type; below zero is a weakness. |
-| 43 | Sunder | Takes points off every resistance | Lowers each of the target's resistances, never below zero. |
-| 44 | Attack Speed | Each attack comes sooner | Shortens the time between attacks. |
-| 45 | Food Healing | A meal heals more in a fight | Changes how much a meal heals during a fight. |
-| 46 | Regen | A hero heals faster out of a fight | The hero heals faster outside fights (normally 1 health every 10 s). |
-| 47 | Heal on Kill | The hero heals a little on each kill | The hero heals this much health on each kill. |
-| 48 | Last Stand | Once a fight, a blow that would defeat the hero leaves them at 1 health | Once a fight, a chance a defeating blow leaves the hero at 1 health instead. |
-| 49 | Twin Strike | A chance an attack strikes twice, its arrow or Mote spent once | A chance an attack hits twice, using ammo only once. |
-| 50 | Crit After Dodge | After the hero dodges, their next hit is a sure crit | A chance that after a dodge, the hero's next hit is a sure crit. |
+| # | Effect | Line pattern (example) | Hover definition | |
+|---|---|---|---|---|
+| 37 | Accuracy | Decreases the hero's chance to miss by {n} points. | Fewer misses. | new |
+| 38 | Damage | Increases the hero's damage by {n} per hit. *(or by {n}%)* | More damage per hit. | new |
+| 39 | Dodge | Increases the chance attacks on the hero miss by {n} points. | Attacks on the hero miss more often (between 5% and 40%). | new |
+| 40 | Crit Chance | Increases the chance to crit by {n} points. | A crit deals double damage (at most a 75% chance). | new |
+| 41 | Type Damage % | Increases {type} damage by {n}%. | More damage of one type. | new |
+| 42 | Type Resistance % | Decreases {type} damage taken by {n}%. A negative number reads "Increases {type} damage taken by {n}%" (a weakness). | Less damage taken of one type. | new |
+| 43 | Sunder | Decreases each of the target's resistances by {n}, never below 0. | Decreases resistances. | new |
+| 44 | Attack Speed | Reduces the time between attacks by {n}%. | Faster attacks. | new |
+| 45 | Food Healing | Increases (or decreases) how much Food heals in a fight by {n}%. | Changes Food healing in a fight. | new |
+| 46 | Regen | Increases the hero's healing outside fights by {n}%. | Faster healing outside fights (normally 1 health every 10 s). | new |
+| 47 | **Heal on Defeat** (was Heal on Kill) | The hero heals {n} health on each defeat. | Healing on each enemy defeated. | new |
+| 48 | Last Stand | Once a fight, a {n}% chance a defeating blow leaves the hero at 1 health. | A chance to survive a defeating blow. | new |
+| 49 | Twin Strike | A {n}% chance an attack hits twice, consuming ammo once. | A chance to hit twice. | new |
+| 50 | Crit After Dodge | A {n}% chance that after a dodge, the hero's next hit is a crit. | A dodge sets up a sure crit. | new |
 
 ## Protection
 
-| # | Effect | Today | Proposed |
-|---|---|---|---|
-| 51 | Status Immunity | One status cannot land | One named status can't be applied to the hero. |
-| 52 | Status Stack Limit | One status builds up fewer stacks | One named status stacks fewer times on the hero. |
+| # | Effect | Line pattern (example) | Hover definition | |
+|---|---|---|---|---|
+| 51 | Status Immunity | {status} can't be applied to the hero. | Blocks one status. | new |
+| 52 | Status Stack Limit | Decreases how many times {status} stacks on the hero by {n}. | One status stacks fewer times. | new |
 
-*(The palette has 52 rows; the "53" counted earlier included the doc comment
-that describes the field. Nothing is missing.)*
+## Owner rulings from draft 1 (2026-12-01)
 
-## Notes for the owner
-
-- **Camp Reach** is retired and does nothing; the builder could hide it from
-  every screen instead of explaining it.
-- **Fortune** and **Wisdom** are the two that need a number to make sense;
-  their exact sentence above them carries it ("Fortune 10: the rarest drop
-  every tenth cycle").
+- **One specific line per effect**, naming its target and number; no second
+  explanation line (TERMS.md, Effect lines).
+- **Remove from the game**: Camp Reach, Strong Drink, Grove Felling, Better
+  Catch, Build Discount (T-870).
+- **Catch Weight reduces cycle time** when fishing for the named fish (T-871).
+- **Hall stars that boost every skill at once are too strong**: split into
+  per-skill stars (T-872).
+- **The node lifecycle** (charges, depleting, recharging) needs its own
+  planning session (ideas.md); lines marked (lifecycle) follow it.
