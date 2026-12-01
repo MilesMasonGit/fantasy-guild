@@ -567,17 +567,17 @@ describe('the rules are guild-only, narrowed by the kind of dose', () => {
 describe('⭐ the words say the longer and stronger numbers', () => {
     it('a star rule reads as a sentence', () => {
         const names = { carried: false };
-        expect(renderStatement(brews(0.1), names)).toBe('Long-lasting Brews +10% on every hero\'s drinks, potions and fight elixirs.');
-        expect(renderStatement(brews(0.1, { category: 'drink' }), names)).toBe('Long-lasting Brews +10% on every hero\'s drinks.');
-        expect(renderStatement(brews(2, { bucket: 'flat', category: 'elixir' }), names)).toBe('Long-lasting Brews +2 fights on every hero\'s fight elixirs.');
-        expect(renderStatement(brews(1, { bucket: 'flat', category: 'potion' }), names)).toBe('Long-lasting Brews +1 cycle on every hero\'s potions.');
-        expect(renderStatement(brews(2, { bucket: 'flat' }), names)).toBe('Long-lasting Brews +2 cycles or fights on every hero\'s drinks, potions and fight elixirs.');
-        expect(renderStatement(strong(0.2), names)).toBe('Strong Drink +20% on every hero\'s drinks, potions and fight elixirs.');
-        expect(renderStatement(strong(0.2, { category: 'elixir' }), names)).toBe('Strong Drink +20% on every hero\'s fight elixirs.');
+        expect(renderStatement(brews(0.1), names)).toBe('Drinks, potions and elixirs last 10% more cycles or fights.');
+        expect(renderStatement(brews(0.1, { category: 'drink' }), names)).toBe('Drinks last 10% more cycles.');
+        expect(renderStatement(brews(2, { bucket: 'flat', category: 'elixir' }), names)).toBe('Elixirs last 2 more fights.');
+        expect(renderStatement(brews(1, { bucket: 'flat', category: 'potion' }), names)).toBe('Potions last 1 more cycle.');
+        expect(renderStatement(brews(2, { bucket: 'flat' }), names)).toBe('Drinks, potions and elixirs last 2 more cycles or fights.');
+        expect(renderStatement(strong(0.2), names)).toBe('Increases the strength of drinks, potions and fight elixirs by 20%.');
+        expect(renderStatement(strong(0.2, { category: 'elixir' }), names)).toBe('Increases the strength of fight elixirs by 20%.');
     });
 
     it('a Hall star says what it does and its amount', () => {
-        expect(hallRuleSentence(brews(0.1, { category: 'drink' }))).toBe('Long-lasting Brews +10% on every hero\'s drinks.');
+        expect(hallRuleSentence(brews(0.1, { category: 'drink' }))).toBe('Drinks last 10% more cycles.');
         registerHallSky(sky([[brews(0.1)], [brews(0.2)]]));
         const def = getUpgradeDef('ds_star');
         expect(starSentence(def)).toBe('Every hero\'s drinks, potions and fight elixirs last longer.');
@@ -612,12 +612,12 @@ describe('⭐ the words say the longer and stronger numbers', () => {
         expect(linesOf(boosted, 'ds_fx_beer_drink')).toEqual([
             ...linesOf(plain, 'ds_fx_beer_drink'),
             'One lasts 20 work cycles, with Long-lasting Brews.',
-            'Merry, 50% stronger with Strong Drink: XP +150% for the hero.'
+            'Merry, 50% stronger with Strong Drink: Increases XP from tasks by 150%.'
         ]);
         expect(linesOf(boosted, 'ds_fx_elixir_valor')).toEqual([
             ...linesOf(plain, 'ds_fx_elixir_valor'),
             'One lasts 20 fights, with Long-lasting Brews.',
-            'Valor, 50% stronger with Strong Drink: Damage +1.5 in combat.'
+            'Valor, 50% stronger with Strong Drink: Increases the hero\'s damage by 1.5 per hit.'
         ]);
     });
 });

@@ -47,9 +47,9 @@ describe('in the CMS palette', () => {
 describe('in plain words', () => {
     it('on a hero, and as a tag', () => {
         expect(renderStatement(rule(EFFECT_TYPES.SALVAGE, 50), { carried: true }))
-            .toBe('Salvage 50% on what the hero demolishes.');
+            .toBe('Demolishing a building you bought or built gives back 50% of its cost.');
         expect(renderStatement(rule(EFFECT_TYPES.BUILD_DISCOUNT, 20), { carried: true }))
-            .toBe('Build Discount 20% on Foundations and their builds, while the hero is in the guild.');
+            .toBe('Reduces the cost of Foundations and their builds by 20% while the hero is in the guild.');
         expect(effectTagText({ type: EFFECT_TYPES.SALVAGE, bucket: 'flat', value: 50 })).toBe('Salvage 50%');
         expect(effectTagText({ type: EFFECT_TYPES.BUILD_DISCOUNT, bucket: 'flat', value: 20 })).toBe('Build Discount 20%');
     });

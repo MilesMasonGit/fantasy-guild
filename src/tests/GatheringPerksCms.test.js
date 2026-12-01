@@ -52,15 +52,15 @@ describe('in the CMS palette', () => {
 describe('in plain words', () => {
     it('on a Token, on a hero and as a tag', () => {
         expect(renderStatement(rule(EFFECT_TYPES.NEVER_RUNS_OUT, 100, { category: 'mining' })))
-            .toBe('Can\'t Run Out 100% on every nearby Mining Token.');
+            .toBe('A 100% chance a Mining cycle in reach doesn\'t count toward depleting; at 100% it never depletes.');
         expect(renderStatement(rule(EFFECT_TYPES.NEVER_RUNS_OUT, 100, { category: 'mining' }), { carried: true }))
-            .toBe('Can\'t Run Out 100% on Mining Tokens.');
+            .toBe('A 100% chance a Mining cycle doesn\'t count toward depleting; at 100% it never depletes.');
         expect(renderStatement(rule(EFFECT_TYPES.FREE_REPLANT, 100, { category: 'farming' }), { carried: true }))
-            .toBe('Free Replant 100% on Farming Tokens.');
+            .toBe('A 100% chance a depleted Field replants itself, consuming no seeds.');
         expect(renderStatement(rule(EFFECT_TYPES.GROVE_FELLING, 100, { category: 'forestry' }), { carried: true }))
-            .toBe('Grove Felling 100% on Forestry Tokens.');
+            .toBe('A 100% chance a falling tree fells the touching trees of its kind.');
         expect(renderStatement(rule(EFFECT_TYPES.BETTER_CATCH, 15, { category: 'fishing' }), { carried: true }))
-            .toBe('Better Catch 15% on Fishing Tokens.');
+            .toBe('A 15% chance a catch is the next fish up.');
         expect(effectTagText({ type: EFFECT_TYPES.BETTER_CATCH, bucket: 'flat', value: 15 })).toBe('Better Catch 15%');
     });
 });

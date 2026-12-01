@@ -80,9 +80,9 @@ describe('CMS Phase 9 Description Dictionary (CMS-66, CMS-67, CMS-81, CMS-87)', 
       }],
     };
     // Positive Work Time is MORE milliseconds per cycle — slower. The old
-    // generator called this "+20% Speed".
+    // generator called this "+20% Speed"; the line says the cycle time goes up.
     expect(composeTokenDescription(token, items))
-      .toBe('Speed −20% on every nearby Token.');
+      .toBe('Increases cycle time by 20% in reach.');
   });
 
   it('6. leads a triggered rule with its trigger', () => {

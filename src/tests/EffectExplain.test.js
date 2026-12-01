@@ -91,9 +91,9 @@ describe('one description per effect', () => {
 });
 
 describe('a rule line marks the effect it names', () => {
-    it('its name segment carries the effect, and the sentence is unchanged', () => {
+    it('its words carry the effect, and the sentence is unchanged', () => {
         const segments = renderSegments(speedStatement);
-        expect(segments.find(s => s.effect)).toMatchObject({ text: 'Speed', effect: EFFECT_TYPES.WORK_TIME });
+        expect(segments.find(s => s.effect)).toMatchObject({ text: 'Reduces', effect: EFFECT_TYPES.WORK_TIME });
         expect(segments.map(s => s.text).join('')).toBe(renderStatement(speedStatement));
         expect(effectTypesIn(speedStatement)).toEqual([EFFECT_TYPES.WORK_TIME]);
     });
@@ -141,9 +141,9 @@ describe('each place reads the one description', () => {
         withExplains(EFFECT_TYPES.WORK_TIME, 'Test: cycles go quicker', () => {
             const [segments] = perkSegments({ effectId: 'ex_quick', scale: 1 });
             const { container } = render(h(RuleLine, { segments }));
-            expect(container.textContent).toBe('Speed +5% on Mining Tokens.');
+            expect(container.textContent).toBe('Reduces Mining cycle time by 5%.');
             const name = container.querySelector(`[data-effect-name="${EFFECT_TYPES.WORK_TIME}"]`);
-            expect(name.textContent).toBe('Speed');
+            expect(name.textContent).toBe('Reduces');
             fireEvent.pointerEnter(name, { clientX: 5, clientY: 5 });
             expect(tipText()).toContain('Test: cycles go quicker');
         });
@@ -168,7 +168,7 @@ describe('an item\'s tooltip lists its effects', () => {
         const ring = { id: 'ex_ring', name: 'Test Ring', equipSlot: 'trinket', effects: [{ effectId: 'ex_quick', scale: 2 }] };
         const { container } = render(h(ItemTipContent, { item: ring, details: false }));
         const effect = container.querySelector('[data-item-tip-effect="ex_quick"]');
-        expect(effect.textContent).toBe('Quick Hands IISpeed +10% on Mining Tokens.');
+        expect(effect.textContent).toBe('Quick Hands IIReduces Mining cycle time by 10%.');
         expect(container.querySelector('[data-item-tip-explains]').textContent).toBe(explainLine(EFFECT_TYPES.WORK_TIME));
         // In a tooltip nothing can be hovered: no name is drawn as hoverable there.
         expect(container.querySelector('[data-effect-name]')).toBeNull();

@@ -421,9 +421,9 @@ describe('the Rules rows', () => {
         const slot = slotsOf(statement, {}).find(s => s.id === 'category');
         expect(slot.options.map(o => o.id)).toEqual(['', ...DAMAGE_TYPES.map(t => t.id)]);
         expect(slot.options.map(o => o.id)).not.toEqual(expect.arrayContaining(DAMAGE_GROUPS.map(g => g.id)));
-        expect(renderStatement(statement)).toMatch(/^Provides 15% more Poison damage in combat/);
-        expect(renderStatement(provides(EFFECT_TYPES.TYPE_RESIST, 20, 'crush'))).toMatch(/^Provides 20% Crush resistance in combat/);
-        expect(renderStatement(provides(EFFECT_TYPES.TYPE_RESIST, -25, 'fire'))).toMatch(/^Provides a 25% Fire weakness in combat/);
+        expect(renderStatement(statement)).toMatch(/^Increases Poison damage by 15%/);
+        expect(renderStatement(provides(EFFECT_TYPES.TYPE_RESIST, 20, 'crush'))).toMatch(/^Decreases Crush damage taken by 20%/);
+        expect(renderStatement(provides(EFFECT_TYPES.TYPE_RESIST, -25, 'fire'))).toMatch(/^Increases Fire damage taken by 25%/);
     });
 
     it('Armor, Resistance and Pierce have no row at all; a rule still naming one shows in the picker as doing nothing', () => {

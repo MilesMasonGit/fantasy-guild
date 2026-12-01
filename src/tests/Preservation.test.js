@@ -982,20 +982,20 @@ describe('Preservation as the CMS and the game say it', () => {
     });
 
     it('reads what it keeps: everything, a skill\'s materials, a kind or one item', () => {
-        expect(renderStatement(rule(null), names)).toBe('Preservation 25% on every nearby Token.');
-        expect(renderStatement(rule('smithing'), names)).toBe('Preservation 25% on every nearby Smithing Token.');
-        expect(renderStatement(rule('alchemy'), names)).toMatch(/on every nearby Alchemy Token/);
-        expect(renderStatement(rule(CARRIED_KIND.AMMO), names)).toBe('Preservation 25% on ammo at every nearby Token.');
-        expect(renderStatement(rule(CARRIED_KIND.DRINK), names)).toMatch(/Preservation 25% on a drink at/);
-        expect(renderStatement(rule(ARROW), names)).toBe('Preservation 25% on Iron Arrow at every nearby Token.');
-        expect(renderStatement(rule(CARRIED_KIND.FOOD, -5), names)).toMatch(/Preservation −5% on Food at/);
+        expect(renderStatement(rule(null), names)).toBe('A 25% chance a cycle in reach consumes nothing.');
+        expect(renderStatement(rule('smithing'), names)).toBe('A 25% chance a Smithing recipe in reach consumes nothing.');
+        expect(renderStatement(rule('alchemy'), names)).toMatch(/^A 25% chance an Alchemy recipe in reach consumes nothing/);
+        expect(renderStatement(rule(CARRIED_KIND.AMMO), names)).toBe('A 25% chance ammo in reach isn\'t consumed.');
+        expect(renderStatement(rule(CARRIED_KIND.DRINK), names)).toMatch(/A 25% chance a drink in reach isn't consumed/);
+        expect(renderStatement(rule(ARROW), names)).toBe('A 25% chance Iron Arrow in reach isn\'t consumed.');
+        expect(renderStatement(rule(CARRIED_KIND.FOOD, -5), names)).toMatch(/Decreases the chance Food in reach isn't consumed by 5 points/);
     });
 
     it('reads on a hero as the hero\'s, its skill named once', () => {
         const carried = { ...names, carried: true };
-        expect(renderStatement(rule(null), carried)).toBe('Preservation 25% for the hero.');
-        expect(renderStatement(rule('mining'), carried)).toBe('Preservation 25% on Mining Tokens.');
-        expect(renderStatement(rule(CARRIED_KIND.BAIT), carried)).toBe('Preservation 25% on bait.');
+        expect(renderStatement(rule(null), carried)).toBe('A 25% chance a cycle consumes nothing.');
+        expect(renderStatement(rule('mining'), carried)).toBe('A 25% chance a Mining cycle consumes nothing.');
+        expect(renderStatement(rule(CARRIED_KIND.BAIT), carried)).toBe('A 25% chance bait isn\'t consumed.');
     });
 
     it('tags a support "Preservation 25%"', () => {

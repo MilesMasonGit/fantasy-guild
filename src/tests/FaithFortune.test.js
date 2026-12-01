@@ -315,7 +315,7 @@ describe('Fortune in the CMS', () => {
         const payload = { type: EFFECT_TYPES.FORTUNE, bucket: 'flat', value: 10 };
         expect(effectTag(entry, payload).text).toBe('Fortune 10%');
         expect(renderStatement({ keyword: KEYWORD.PROVIDES, reach: 'nearby', to: { mode: 'all', value: '' }, payload }))
-            .toBe('Fortune 10% on every nearby Token.');
+            .toBe('Every 10 cycles, a node in reach gives its rarest loot.');
         expect(effectParts({ keyword: KEYWORD.PROVIDES, payload })).toEqual({
             before: 'have each finished cycle count', size: '10%', after: 'toward a sure rare find'
         });

@@ -392,10 +392,10 @@ describe('in words', () => {
 
     it('a rank\'s rule, the star\'s amounts and its sentence', () => {
         const def = getUpgradeDef('xp_all');
-        expect(hallRuleSentence(gift(250))).toBe('Gives every hero 250 XP in every skill in all, recruits too.');
+        expect(hallRuleSentence(gift(250))).toBe('Gives every hero 250 XP in every skill, once; heroes who join later get it too.');
         expect(starAmount(def, 1)).toBe('100 XP in every skill');
         expect(starAmount(def, 2)).toBe('250 XP in every skill');
-        expect(def.statLabel(2)).toBe('Gives every hero 250 XP in every skill in all, recruits too.');
+        expect(def.statLabel(2)).toBe('Gives every hero 250 XP in every skill, once; heroes who join later get it too.');
         expect(starSentence(def)).toBe('Every hero gets XP in every skill, once a rank; recruits arrive with it.');
     });
 });

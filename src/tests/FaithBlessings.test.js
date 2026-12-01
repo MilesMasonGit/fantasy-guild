@@ -241,7 +241,7 @@ describe('Can\'t Run Out: a lit shrine\'s nodes never run out', () => {
         const payload = { type: EFFECT_TYPES.NEVER_RUNS_OUT, bucket: 'flat', value: 100 };
         expect(effectTag(entry, payload).text).toBe('Can\'t Run Out 100%');
         expect(renderStatement({ keyword: KEYWORD.PROVIDES, reach: 'nearby', to: { mode: 'all', value: '' }, payload }))
-            .toBe('Can\'t Run Out 100% on every nearby Token.');
+            .toBe('A 100% chance a cycle in reach doesn\'t count toward depleting; at 100% it never depletes.');
         expect(effectParts({ keyword: KEYWORD.PROVIDES, payload })).not.toBeNull();
     });
 });
@@ -333,7 +333,7 @@ describe('Echo: a chance a finished cycle repeats at once, for free', () => {
         const payload = { type: EFFECT_TYPES.ECHO, bucket: 'flat', value: 10 };
         expect(effectTag(entry, payload).text).toBe('Echo 10%');
         expect(renderStatement({ keyword: KEYWORD.PROVIDES, reach: 'nearby', to: { mode: 'all', value: '' }, payload }))
-            .toBe('Echo 10% on every nearby Token.');
+            .toBe('A 10% chance a finished cycle in reach repeats at once, giving its loot and XP again and consuming nothing.');
         expect(effectParts({ keyword: KEYWORD.PROVIDES, payload })).toEqual({
             before: 'have a', size: '10%', after: 'chance a finished cycle repeats at once, for free'
         });

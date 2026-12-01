@@ -227,8 +227,8 @@ describe('the Hall\'s Effects list what the stars give', () => {
         expect(container.querySelector('[data-hall-effect-output="item_water"]')).toBeTruthy();
         const boosts = [...container.querySelectorAll('[data-hall-effect-statement]')].map(n => n.textContent);
         expect(boosts).toEqual([
-            'XP +50% on every Mining Token on the board.',
-            'Recovery +20% for every hero.'
+            'Increases XP from Mining tasks by 50% anywhere on the mat.',
+            'Defeated heroes recover 20% sooner.'
         ]);
         expect(hallEffectsNow(GameState.state).outputs).toContainEqual({ itemId: 'item_copper_ore', quantity: 20 });
         expect(ranks().qa_mining_xp).toBe(1);

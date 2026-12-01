@@ -322,32 +322,32 @@ describe('the sentence says how far', () => {
     const all = { mode: 'all', value: '' };
     const coast = { mode: 'tag', value: 'Coast' };
 
-    it('reads unchanged for nearby, so no shipped rules text moved', () => {
+    it('reads in reach for nearby', () => {
         expect(renderStatement(provides(REACH.NEARBY, all)))
-            .toBe('Yield +10% on every nearby Token.');
+            .toBe('Increases loot by 10% per cycle in reach.');
         expect(renderStatement(provides(undefined, all)))
-            .toBe('Yield +10% on every nearby Token.');
+            .toBe('Increases loot by 10% per cycle in reach.');
         expect(renderStatement(provides(REACH.NEARBY, coast)))
-            .toBe('Yield +10% on nearby Coast Tokens.');
+            .toBe('Increases loot by 10% per cycle at Coast nodes in reach.');
     });
 
-    it('names this Token, and drops the filter that would mean nothing', () => {
+    it('says here, and drops the filter that would mean nothing', () => {
         expect(renderStatement(provides(REACH.SELF, all)))
-            .toBe('Yield +10% on this Token.');
+            .toBe('Increases loot by 10% per cycle here.');
         // A filter cannot narrow a set of one, so the words do not pretend it can.
         expect(renderStatement(provides(REACH.SELF, coast)))
-            .toBe('Yield +10% on this Token.');
+            .toBe('Increases loot by 10% per cycle here.');
     });
 
     it('fuses reach and filter into one clause rather than two', () => {
         expect(renderStatement(provides(REACH.BOARD, all)))
-            .toBe('Yield +10% on every Token on the board.');
+            .toBe('Increases loot by 10% per cycle anywhere on the mat.');
         expect(renderStatement(provides(REACH.BOARD, coast)))
-            .toBe('Yield +10% on every Coast Token on the board.');
+            .toBe('Increases loot by 10% per cycle at Coast nodes anywhere on the mat.');
         expect(renderStatement(provides(REACH.SELF_AND_NEARBY, all)))
-            .toBe('Yield +10% on this Token and every nearby Token.');
+            .toBe('Increases loot by 10% per cycle here and in reach.');
         expect(renderStatement(provides(REACH.SELF_AND_NEARBY, coast)))
-            .toBe('Yield +10% on this Token and nearby Coast Tokens.');
+            .toBe('Increases loot by 10% per cycle here and at Coast nodes in reach.');
     });
 
     it('says who an applied effect lands on, in the person the reach implies', () => {

@@ -124,14 +124,14 @@ describe('⭐ the two shapes P0 was judged on, pinned exactly', () => {
         ]);
     });
 
-    it('Speed +5% on nearby Coast Tokens.', () => {
+    it('Reduces cycle time by 5% at Coast nodes in reach.', () => {
         const st = {
             ...makeStatement(KEYWORD.PROVIDES),
             payload: { type: 'WORK_TIME', bucket: 'percentage', value: -0.05 },
             to: { mode: 'tag', value: 'Coast' }
         };
         expect(shape(renderSegments(st))).toEqual([
-            'Speed|type', ' ', '+5%|value', ' on ', 'nearby|reach', ' ', 'Coast|filterValue', ' ', 'Tokens|filterMode', '.'
+            'Reduces|type', ' ', 'cycle time|type', ' by ', '5%|value', ' at ', 'Coast|filterValue', ' ', 'nodes|filterMode', ' ', 'in reach|reach', '.'
         ]);
     });
 });

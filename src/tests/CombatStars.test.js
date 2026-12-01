@@ -224,12 +224,12 @@ describe('the words: palette, rule text and the star', () => {
 
     it('a rule names its style, on a Token and on a hero', () => {
         expect(renderStatement(rule(EFFECT_TYPES.DAMAGE, 0.1, 'percentage', 'melee'), {}))
-            .toBe('Damage +10% in combat, but only for Melee fighters — to the hero carrying this item, or on an enemy, to the hero fighting it.');
+            .toBe('Increases the hero\'s damage by 10% for Melee fighters (on an item, for the hero who has it; on an enemy, for the hero fighting it).');
         expect(renderStatement(rule(EFFECT_TYPES.ACCURACY, 5, 'flat', 'stealth'), { carried: true }))
-            .toBe('Accuracy +5% in combat, but only as a Stealth fighter.');
+            .toBe('Decreases the hero\'s chance to miss by 5 points as a Stealth fighter.');
         // A work skill there matches no fighter and is not said (the audit names it).
         expect(renderStatement(rule(EFFECT_TYPES.DAMAGE, 2, 'flat', 'mining'), {}))
-            .toBe('Damage +2 in combat — to the hero carrying this item, or on an enemy, to the hero fighting it.');
+            .toBe('Increases the hero\'s damage by 2 per hit (on an item, for the hero who has it; on an enemy, for the hero fighting it).');
     });
 
     it('a combat star says who it helps and how, in the Hall\'s effects and its card', () => {
