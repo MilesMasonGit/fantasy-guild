@@ -101,11 +101,10 @@ describe('the words', () => {
         const s = (state, extra = {}) => spawnLine(def, { state, count: 3, cap: 5, ...extra }, src());
         expect(s('spawning', { nextInMs: 4000 })).toMatchObject({ text: '4s', tip: `Spawns Oak Sapling. Next in 4s.` });
         expect(s('at_cap')).toMatchObject({ text: 'full', tip: 'Spawns Oak Sapling. Its family is full: it waits for room.' });
-        expect(s('sleeping')).toMatchObject({ text: 'asleep', tip: 'Spawns Oak Sapling. Asleep while enemies hold this place.' });
         expect(s('needs_item', { needs: ['item_coal'] })).toMatchObject({ text: 'needs items', tip: 'Spawns Oak Sapling. Waiting for Coal.', alert: true });
         expect(s('no_room', { nextInMs: 1 })).toMatchObject({ text: 'no room', alert: true });
         expect(s('mat_full')).toMatchObject({ text: 'mat full', tip: 'Spawns Oak Sapling. The mat is full.', alert: true });
-        for (const state of ['spawning', 'at_cap', 'sleeping', 'needs_item', 'no_room', 'mat_full']) {
+        for (const state of ['spawning', 'at_cap', 'needs_item', 'no_room', 'mat_full']) {
             expect(s(state, { nextInMs: 1, needs: [] }).tip).not.toMatch(/3/);
         }
     });

@@ -12,6 +12,7 @@ import { setUpCrimeScene } from '../dev/crimeScene.js';
 import { setUpCoinScene } from '../dev/coinScene.js';
 import { setUpManyHandsScene } from '../dev/manyHandsScene.js';
 import { setUpNewGroundScene } from '../dev/newGroundScene.js';
+import { setUpSettleScene } from '../dev/settleScene.js';
 import { ScienceDevSection } from '../dev/ScienceDevSection.jsx';
 import { CombatStylesDevSection } from '../dev/CombatStylesDevSection.jsx';
 import { CombatTricksDevSection } from '../dev/CombatTricksDevSection.jsx';
@@ -292,6 +293,21 @@ export const TestDashboard = /* @__PURE__ */ React.memo(() => {
                                 }}
                             >
                                 Settle three places of each kind
+                            </button>
+                        </div>
+                        {/* ⚠️ Temporary: the no-arrival-fight eye-check's scene, deleted with its test once the look is accepted. */}
+                        <div className="mb-3 pb-3 border-b border-gi-border space-y-1" data-testid="qa-settle-scene">
+                            <div className={labelClass}>Eye-check: Settling</div>
+                            <button
+                                type="button"
+                                data-qa-settle-scene
+                                className={cn(buttonClass, 'w-full')}
+                                onClick={() => {
+                                    const r = setUpSettleScene();
+                                    say(r.ok ? `Every ring-1 place's price is met (${r.places}): settle one from the World Map` : r.error);
+                                }}
+                            >
+                                Meet a ring-1 place's price
                             </button>
                         </div>
                         {/* ⚠️ Temporary: the coin costs and drops eye-check's scene, deleted with its test once the look is accepted. */}
