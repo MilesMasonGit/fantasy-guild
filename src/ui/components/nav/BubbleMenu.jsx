@@ -18,14 +18,39 @@ import { ENGINE_EVENTS } from '../../../systems/core/engineEvents.js';
  * themselves; a contextual 'open the drawer' prompt still opens the Bank pane independently,
  * without closing anything else. Heroes live in the always-visible Hero Dock and have no
  * bubble.
+ * The bubbles rest tucked against the screen's edge and pop out one at a time on hover; the
+ * selected one stays out (`Bubble`).
  * The Bank bubble also carries `id="bank-bubble-target"`, the fallback landing spot
  * `ParticleOverlay.jsx` flies collected loot toward when the Guild Hall is not on screen.
  */
 
-/** One circular menu button. `pip` reserves a notification-pip slot. */
 const ORB_OUTLINE_OFFSETS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
 
-const Bubble = React.forwardRef(({ icon: Icon, label, color, onClick, active = false, disabled = false, pip = false, id, children, droppableProps, isValidDrop }, ref) => {
+/**
+ * A resting bubble tucks in against the screen's edge: back by the column's padding (`px-3`) and
+ * the orb picture's 2 see-through art pixels, so its drawn edge meets the edge of the screen.
+ */
+export const BUBBLE_TUCK_CLS = Object.freeze({
+    left: '-translate-x-[calc(12px+2*var(--px))]',
+    right: 'translate-x-[calc(12px+2*var(--px))]'
+});
+
+/**
+ * The strip of the column's padding beside a bubble, on the screen's side, counted as the bubble's
+ * own for hovering. ⚠️ Without it a pointer there would hover the tucked orb, pop it out from under
+ * itself, and flicker.
+ */
+const HOVER_PAD_CLS = {
+    left: 'before:content-[""] before:absolute before:inset-y-0 before:-left-3 before:w-3',
+    right: 'before:content-[""] before:absolute before:inset-y-0 before:-right-3 before:w-3'
+};
+
+/**
+ * One circular menu button. `pip` reserves a notification-pip slot. It rests tucked against the
+ * screen's edge and pops out to its place while hovered or focused; the selected one (its screen
+ * open) stays out. Its box never moves: only the orb slides inside it.
+ */
+const Bubble = React.forwardRef(({ icon: Icon, label, color, onClick, active = false, disabled = false, pip = false, side = 'left', id, children, droppableProps, isValidDrop }, ref) => {
     const handleClick = (e) => {
         const rect = e.currentTarget?.getBoundingClientRect();
         if (rect) {
@@ -41,8 +66,24 @@ const Bubble = React.forwardRef(({ icon: Icon, label, color, onClick, active = f
 
     const orbSrc = `/assets/ui/u_orb_${color === 'blue' ? 'lblu' : color}.png`;
 
+    const out = active;
     return (
-        <div id={id} ref={ref} {...droppableProps} className={cn("relative isolate flex flex-col items-center rounded-full", isValidDrop && "ring-4 ring-gi-success")}>
+        <div
+            id={id}
+            ref={ref}
+            {...droppableProps}
+            data-nav-bubble={out ? 'out' : 'tucked'}
+            className={cn('group relative isolate flex flex-col items-center rounded-full', HOVER_PAD_CLS[side], isValidDrop && 'ring-4 ring-gi-success')}
+        >
+            <div
+                data-bubble-slide=""
+                className={cn(
+                    'relative isolate flex flex-col items-center transition-transform duration-200 ease-out motion-reduce:transition-none',
+                    '[--px:2px] md:[--px:4px] md:[@media(max-height:900px)]:[--px:3px]',
+                    !out && BUBBLE_TUCK_CLS[side],
+                    'group-hover:translate-x-0 group-focus-within:translate-x-0'
+                )}
+            >
             <button
                 title={label}
                 aria-label={label}
@@ -87,6 +128,7 @@ const Bubble = React.forwardRef(({ icon: Icon, label, color, onClick, active = f
                 <span className="absolute top-1 right-2 w-2.5 h-2.5 rounded-full bg-gi-danger border border-black/50" />
             )}
             {children}
+            </div>
         </div>
     );
 });
@@ -112,23 +154,23 @@ export const BubbleMenu = ({ ui, side = 'left' }) => {
                 imageRendering: 'pixelated'
             }}
         >
-            <Bubble id="guild-bubble-target" icon={Castle} label="Guild Hall" color="purple" active={nav.isActive('guild')} onClick={() => nav.toggle('guild')} />
+            <Bubble id="guild-bubble-target" icon={Castle} label="Guild Hall" color="purple" side={side} active={nav.isActive('guild')} onClick={() => nav.toggle('guild')} />
             {/**
              * No Heroes bubble: the Hero Dock is always on screen, so there is nothing to
              * toggle.
              */}
-            <Bubble id="bank-bubble-target" icon={Landmark} label="Item Bank" color="yellow" active={nav.isActive('bank')} onClick={() => nav.toggle('bank')} />
+            <Bubble id="bank-bubble-target" icon={Landmark} label="Item Bank" color="yellow" side={side} active={nav.isActive('bank')} onClick={() => nav.toggle('bank')} />
             {/**
              * The Shop: the one menu that is deliberately off-board. The design's rule is not
              * 'no menus' but 'no menu decides what the board does'; a Shop Token would have
              * permanently consumed a spot AND a hero purely to keep progression ticking.
              */}
-            <Bubble id="shop-bubble-target" icon={MapIcon} label="Shop" color="green" active={nav.isActive('shop')} onClick={() => nav.toggle('shop')} />
-            <Bubble id="atlas-bubble-target" icon={Compass} label="Atlas" color="blue" active={nav.isActive('atlas')} onClick={() => nav.toggle('atlas')} />
-            <Bubble id="encyclopedia-bubble-target" icon={BookOpen} label={t('encyclopedia.open')} color="lime" active={nav.isActive('encyclopedia')} onClick={() => nav.toggle('encyclopedia')} />
+            <Bubble id="shop-bubble-target" icon={MapIcon} label="Shop" color="green" side={side} active={nav.isActive('shop')} onClick={() => nav.toggle('shop')} />
+            <Bubble id="atlas-bubble-target" icon={Compass} label="Atlas" color="blue" side={side} active={nav.isActive('atlas')} onClick={() => nav.toggle('atlas')} />
+            <Bubble id="encyclopedia-bubble-target" icon={BookOpen} label={t('encyclopedia.open')} color="lime" side={side} active={nav.isActive('encyclopedia')} onClick={() => nav.toggle('encyclopedia')} />
 
             <div className="mt-auto" />
-            <Bubble icon={Settings} label="Settings" color="red" active={nav.isActive('settings')} onClick={() => nav.toggle('settings')} />
+            <Bubble icon={Settings} label="Settings" color="red" side={side} active={nav.isActive('settings')} onClick={() => nav.toggle('settings')} />
         </nav>
     );
 };

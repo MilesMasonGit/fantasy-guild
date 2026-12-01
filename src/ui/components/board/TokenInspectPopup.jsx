@@ -173,6 +173,31 @@ export const TokenInspectPopup = ({ typeId, instanceId = null, anchorRect, onClo
         };
     }, [onClose]);
 
+    // Read by the window's right-click listener, which is set once: re-adding it on every render
+    // could drop the very right-click that re-rendered the card.
+    const latest = useRef({ instanceId, onClose });
+    latest.current = { instanceId, onClose };
+
+    useEffect(() => {
+        // Before anything else hears it (capture, on the window): a right-click on this card's own
+        // Token must not reach that Token, whose own right-click would open the card again.
+        const handleRightClick = (e) => {
+            const popup = popupRef.current;
+            if (!popup || popup.contains(e.target)) return;
+            const { instanceId: shownId, onClose: close } = latest.current;
+            const onToken = e.target?.closest?.('[data-token-id]');
+            if (!onToken) { close(); return; }
+            if (shownId != null && onToken.getAttribute('data-token-id') === String(shownId)) {
+                e.preventDefault();
+                e.stopPropagation();
+                close();
+            }
+            // Another Token: its own right-click moves the card to it.
+        };
+        window.addEventListener('contextmenu', handleRightClick, true);
+        return () => window.removeEventListener('contextmenu', handleRightClick, true);
+    }, []);
+
     useEscapeLayer(true, onClose);
 
     const tail = tailPlacement(coords.dir, coords, targetRect);

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Users, Trees, Skull, Gem, Search, SlidersHorizontal } from 'lucide-react';
+import { Users, Trees, House, Skull, Gem, Search, SlidersHorizontal } from 'lucide-react';
 import { PixelFrame, FRAME_KIND } from '../base/PixelFrame.jsx';
+import { KitButton, KIT_BUTTON_TONE } from '../base/KitButton.jsx';
 import { Tooltip } from '../base/Tooltip.jsx';
 import { cn } from '../../utils/cn.js';
 import { useEscapeLayer } from '../../utils/escapeLayers.js';
@@ -13,7 +14,7 @@ import {
     FIND_CATEGORY, useMatFind, useFindText, setFindCategory, setFindText, clearMatFind
 } from '../../hooks/useMatFind.js';
 import {
-    DemolishToggle, useMapModeEnds, CONTROL_ICON_PX, CONTROL_ROW_CLS, CONTROL_OFF_CLS, MODE_ON_CLS
+    DemolishToggle, useMapModeEnds, CONTROL_ICON_PX, CONTROL_ROW_CLS, CONTROL_OFF_CLS
 } from './MatModeControls.jsx';
 
 /**
@@ -22,13 +23,17 @@ import {
  */
 export const FIND_BUTTONS = Object.freeze([
     { category: FIND_CATEGORY.HEROES, Icon: Users, labelKey: 'matControls.findHeroes', tipKey: 'matControls.findHeroesTip' },
-    { category: FIND_CATEGORY.TOKENS, Icon: Trees, labelKey: 'matControls.findTokens', tipKey: 'matControls.findTokensTip' },
+    { category: FIND_CATEGORY.NODES, Icon: Trees, labelKey: 'matControls.findNodes', tipKey: 'matControls.findNodesTip' },
+    { category: FIND_CATEGORY.BUILDINGS, Icon: House, labelKey: 'matControls.findBuildings', tipKey: 'matControls.findBuildingsTip' },
     { category: FIND_CATEGORY.ENEMIES, Icon: Skull, labelKey: 'matControls.findEnemies', tipKey: 'matControls.findEnemiesTip' },
     { category: FIND_CATEGORY.ITEMS, Icon: Gem, labelKey: 'matControls.findItems', tipKey: 'matControls.findItemsTip' }
 ]);
 
-/** The Controls button: square, the hero bar's height. */
-export const CONTROLS_BUTTON_PX = DOCK_STRIP_PX;
+/**
+ * The Controls button: square, the kit button's frame. Its hard shadow (4 px down and right) fits
+ * inside the hero bar's height: the screen's foot would clip it.
+ */
+export const CONTROLS_BUTTON_PX = DOCK_STRIP_PX - 4;
 /** The panel's width, px: the rows' words and the search box fit on one line each. */
 export const CONTROLS_PANEL_PX = 216;
 
@@ -60,6 +65,8 @@ const FindRow = ({ category, Icon, labelKey, tipKey, lit }) => {
     );
 };
 
+const SEARCH_INPUT_STYLE = Object.freeze({ background: 'transparent', border: 'none', borderRadius: 0, padding: 0 });
+
 /** The search box: names and what Tokens make light while it holds text; Esc or emptying it ends it. */
 const FindSearch = () => {
     const text = useFindText();
@@ -81,7 +88,10 @@ const FindSearch = () => {
                     aria-label={t('matControls.search')}
                     spellCheck={false}
                     autoComplete="off"
-                    className="flex-1 w-0 min-w-0 bg-transparent outline-none border-0 p-0 ui-text-body text-amber-100 placeholder:text-amber-100/50"
+                    className="flex-1 w-0 min-w-0 outline-none ui-text-body text-amber-100 placeholder:text-amber-100/50"
+                    // ⚠️ Inline: main.css's plain `input` rule (a box, a line, rounded corners)
+                    // is outside Tailwind's layers and beats its classes.
+                    style={SEARCH_INPUT_STYLE}
                 />
             </label>
         </Tooltip>
@@ -102,7 +112,7 @@ const ControlsPanel = () => {
             frameClassName="flex flex-col gap-1.5 p-2 ui-text-title"
         >
             <DemolishToggle />
-            <span aria-hidden="true" className="mt-1 px-1 ui-text-small text-amber-100/70">{t('matControls.find')}</span>
+            <span aria-hidden="true" data-mat-controls-caption className="mt-1 px-1 ui-text-small text-amber-100/70">{t('matControls.find')}</span>
             {FIND_BUTTONS.map(b => <FindRow key={b.category} {...b} lit={find?.category === b.category} />)}
             <FindSearch />
         </PixelFrame>
@@ -110,15 +120,15 @@ const ControlsPanel = () => {
 };
 
 /**
- * The Controls button, at the bottom left under the mat, the hero bar's height. It lies over the
- * screen's foot and takes no width from the hero bar, which stays centred as if it were not there.
- * A click opens the panel upward over the mat's corner: Demolish (the map mode), Find's Heroes,
- * Tokens, Enemies and Items (each lights every match while hovered) and the search box (lights
- * what it names while it has text; `matFind.js` says what matches). A second click, Esc or a
- * click outside closes it, and closing ends any find. Demolish stays on with the panel closed:
- * the button then wears the mode's colour.
- * `away` (the Guild Hall or the World Map open): hidden, its panel closed, the mode and the find
- * ended.
+ * The Controls button, under the mat at the left: the first thing in the hero bar's row, the
+ * heroes starting after it. A kit button (`KitButton`). A click opens the panel upward over the
+ * mat's corner: Demolish (the map mode), Search's Heroes, Nodes, Buildings, Enemies and Items (each
+ * lights every match while hovered) and the search box (lights what it names while it has text;
+ * `matFind.js` says what matches). A second click, Esc or a click outside closes it, and closing
+ * ends any find. Demolish stays on with the panel closed: the button then wears the mode's red.
+ * `away` (a screen over the mat: the Bank, the Shop, the Guild Hall, the World Map, the
+ * Encyclopedia): hidden, its room kept so the heroes do not shift, its panel closed, the mode and
+ * the find ended.
  * @param {{ away?: boolean }} props
  */
 export const MatControls = ({ away = false }) => {
@@ -156,28 +166,27 @@ export const MatControls = ({ away = false }) => {
             ref={rootRef}
             data-mat-controls
             data-away={away ? 'true' : undefined}
-            className="absolute left-0 bottom-0 z-(--z-hero-bar) select-none"
-            style={{ visibility: away ? 'hidden' : undefined }}
+            className="relative shrink-0 z-(--z-hero-bar) select-none pointer-events-auto"
+            style={{ width: DOCK_STRIP_PX, height: DOCK_STRIP_PX, visibility: away ? 'hidden' : undefined }}
         >
             {open && !away && <ControlsPanel />}
+            <div data-mat-controls-frame style={{ width: CONTROLS_BUTTON_PX, height: CONTROLS_BUTTON_PX }}>
             <Tooltip title={t('matControls.button')} lines={[modeOn ? t('matControls.buttonModeOnTip') : t('matControls.buttonTip')]} disabled={open}>
-                <button
-                    type="button"
+                <KitButton
+                    tone={modeOn ? KIT_BUTTON_TONE.DANGER : KIT_BUTTON_TONE.PLAIN}
+                    className="w-full h-full"
+                    buttonClassName={cn('h-full p-0', open && !modeOn && 'text-[var(--color-ui-white)]')}
                     data-mat-controls-button
                     data-open={open ? 'true' : 'false'}
                     data-mode-on={modeOn ? 'true' : 'false'}
                     aria-expanded={open}
                     aria-label={t('matControls.button')}
                     onClick={() => { click(); if (open) close(); else setOpen(true); }}
-                    className={cn(
-                        'pointer-events-auto flex items-center justify-center border-2 cursor-pointer transition-colors',
-                        modeOn ? MODE_ON_CLS[MAP_MODE.DEMOLISH] : (open ? LIT_CLS : CONTROL_OFF_CLS)
-                    )}
-                    style={{ width: CONTROLS_BUTTON_PX, height: CONTROLS_BUTTON_PX }}
                 >
                     <SlidersHorizontal aria-hidden="true" size={28} strokeWidth={2.5} />
-                </button>
+                </KitButton>
             </Tooltip>
+            </div>
         </div>
     );
 };

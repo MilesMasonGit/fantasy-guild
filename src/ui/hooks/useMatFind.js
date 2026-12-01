@@ -8,7 +8,8 @@ import { useSyncExternalStore } from 'react';
  */
 export const FIND_CATEGORY = Object.freeze({
     HEROES: 'heroes',
-    TOKENS: 'tokens',
+    NODES: 'nodes',
+    BUILDINGS: 'buildings',
     ENEMIES: 'enemies',
     ITEMS: 'items'
 });
