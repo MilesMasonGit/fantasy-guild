@@ -60,7 +60,7 @@ report rather than guess.**
 
 | Phase | Ticket | What | Tier | Needs |
 |---|---|---|---|---|
-| W0 | T-842 | **The mat width pick**: screenshots at 13, 14, 15 steps on the owner's screen; then the owner's width fixed in, with layouts, the Starter Camp and bench boards checked | builder | 1060 N1, M1 |
+| W0 | T-842 | **The mat width pick**: screenshots at 13, 14, 15 steps on the owner's screen; then the owner's width fixed in, with layouts, the Starter Camp and bench boards checked | builder | 1060 N1, M1; 1080 X2 (art at whole sizes) |
 | T1 | T-843, T-844 | **No native tooltips; nav bubble names** | builder | 1060 N1 |
 | S1 | T-845, T-848 | **The star chart's clip; a selected star centred and ringed** | builder-lite | — |
 | B1 | T-846, T-847 | **The "+43" lingers; the event-left banner** | builder-lite | — |

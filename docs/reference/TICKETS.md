@@ -26,7 +26,7 @@ here.
 - **Before closing a batch**: the merge gate in
   [`docs/reference/TESTING.md`](TESTING.md) (tests, bench, cycles).
 
-**Next free number: T-850**
+**Next free number: T-853**
 
 ---
 
@@ -201,6 +201,9 @@ The findings' full write-ups are in `docs/active/review/D1_the_mat.md` to `D4_sc
 | T-805 | P2 | open | *For: director.* **The hover moment at 0.4 s** (brief 970 P2): lift (Tokens that can move), a badge strip above (settings gear, skill icon), the name below, the reach; the centre gear moves to the strip and shows there at all times while a recipe or target is missing. | owner 2026-11-28 (polish pass) |
 | T-806 | P2 | open | *For: director.* **Sell quantities** (brief 970 P7): the item drawer's Sell gains One, Half, All but One, All, a slider and a number box (starts on Half, every sale confirms); Sell selected opens a popup with a master preset bar and per-line controls, each line on Half; shares the quantity control with Use (400 B4). | owner 2026-11-28 (polish pass) |
 | T-790 | P3 | open | *For: planning agent, then content agent.* **The Guard Tower is a combat buff building** (owner 2026-11-28; enemies no longer attack, so it no longer stops spawns). Its effect is not chosen yet; design it with the combat work. Replaces the old idea of a temporary Token that blocks spawns (concept_skill_loops, content_construction). | owner 2026-11-28 |
+| T-850 | P1 | open | *For: director.* **Art always drawn at a whole size** (brief 1080 X1, X2): a whole number of screen pixels per art pixel for the window, the mat's spacing still fitting it; today the fit draws 2x art at about 1.6x, which shimmers. Screenshots for the owner first (1920x1080, 100 %). | owner 2026-11-30 |
+| T-851 | P1 | open | *For: director.* **Every drawn position rounds to one device pixel** (brief 1080 X3, X4): Tokens, heroes, loot, bubbles, drag ghosts and the star map, Atlas and Encyclopedia pans, in one shared helper; game positions stay exact. Moiré seen dragging those views, moving Tokens, and heroes standing or walking. | owner 2026-11-30 |
+| T-852 | P2 | open | *For: director.* **The crisp bench judges moving sprites, parked heroes, Token drags and pans** at 100 % and 125 % scale (brief 1080 X5). | owner 2026-11-30 |
 | T-842 | P2 | open | *For: director.* **A wider mat** (brief 1070 W0): the mat grows sideways from 12 steps, height kept; the owner picks 13, 14 or 15 from screenshots after 1060 N1 and M1; tell the balancer (owner: shouldn't change balancing), check place layouts, the Starter Camp, bench boards. | owner 2026-11-30 |
 | T-843 | P2 | open | *For: director.* **No native browser tooltips anywhere** (brief 1070 T1): every `title=` replaced by the game's tooltip or removed; a gate check keeps them out. | owner 2026-11-30 |
 | T-844 | P3 | open | *For: director.* **Nav bubbles show their name underneath**, styled like Token titles, at once on hover (brief 1070 T1). | owner 2026-11-30 |
