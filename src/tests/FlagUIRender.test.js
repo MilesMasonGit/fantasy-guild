@@ -238,9 +238,9 @@ describe('Disallow is gone from the mat', () => {
 describe('the roster status line (brief 260 O1)', () => {
     it('says what the hero is doing', () => {
         expect(dockStatusLine({ state: 'working', typeId: 'fixture_producer' })).toBe('Working: Fixture Producer');
-        expect(dockStatusLine({ state: 'idle', order: 'spot' })).toBe('Idle here');
+        expect(dockStatusLine({ state: 'idle', order: 'spot' })).toBe('Idle');
         expect(dockStatusLine({ state: 'idle', order: 'token', waitingFor: 'fixture_producer' })).toBe('Waiting for Fixture Producer');
-        expect(dockStatusLine({ state: 'idle', order: 'spot', needsJob: true })).toBe('Needs a job');
-        expect(dockStatusLine({ state: 'docked' })).toBe('At the Guild Hall');
+        expect(dockStatusLine({ state: 'idle', order: 'spot', needsJob: true })).toBe('Idle');
+        expect(dockStatusLine({ state: 'docked' })).toBe('Idle');
     });
 });

@@ -439,7 +439,7 @@ describe('⭐ a weapon breaks at a kill, never mid-fight, and the hero stops the
         expect(BoardCombat.fightOfHero(ids.heroId)).toBeNull();
         expect(rosterAlertOf(ids.heroId)).toBe(ROSTER_ALERT.ACT);
         expect(BoardRunner.isHeroIdle(ids.heroId)).toBe(true);
-        expect(rosterBubbleLine(ids.heroId)).toBe('Needs a job');
+        expect(rosterBubbleLine(ids.heroId)).toBe('Idle');
         // The camp brought another dummy and nobody fights it.
         const dummies = BoardState.tokens().filter(t => t.typeId === ENEMY);
         expect(dummies.length).toBeGreaterThan(0);

@@ -71,13 +71,14 @@ const bar = () => {
 };
 
 describe('only the flag is carried', () => {
-    it('from the bar, and the hero\'s own flag leaves the bar while it is in the hand', () => {
+    it('from the bar\'s figure, which wears no flag of its own and fades while it is in the hand', () => {
         const { fig, container } = bar();
+        expect(container.querySelector('[data-dock-flag], [data-flag-mark]')).toBeNull();
         start(fig('h1'), 550, 930);
         expectOnlyTheFlag('h1');
         expect(flights).toEqual([]);
-        expect(container.querySelector('[data-dock-flag="h1"]').className).toContain('invisible');
-        expect(container.querySelector('[data-dock-flag="h2"]').className).not.toContain('invisible');
+        expect(fig('h1').className).toContain('opacity-30');
+        expect(fig('h2').className).not.toContain('opacity-30');
     });
 
     it('from the sheet\'s large figure, and the sheet\'s flag leaves it while it is in the hand', () => {

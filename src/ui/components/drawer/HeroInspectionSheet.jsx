@@ -55,7 +55,7 @@ const SKILL_PANEL_GAP_PX = 6;
 
 /**
  * How far the job flag's near edge stands left of the hero's middle, as a share of the art: at the
- * shoulder, as on the bar (`rosterFlagPlace`), so the hero's body covers its pole.
+ * shoulder, so the hero's body covers its pole.
  */
 export const SHEET_FLAG_OFFSET = 0.12;
 
@@ -233,7 +233,7 @@ const HeroFigure = ({ hero, heroId, size }) => {
     const animArt = sprite ? resolveAnimationPath(sprite) : null;
     const staticArt = animArt ? null : resolveSpritePath(sprite || hero.icon || 'hn_recruit_por');
     // The job flag at its size on the mat beside a hero (12 of the hero's 64 art pixels), standing
-    // behind their shoulder on the same side as on the bar (`rosterFlagPlace`).
+    // behind their left shoulder.
     const flagPx = Math.round((size * MARKER_ART_PX) / 64);
     return (
         <div
