@@ -26,7 +26,7 @@ here.
 - **Before closing a batch**: the merge gate in
   [`docs/reference/TESTING.md`](TESTING.md) (tests, bench, cycles).
 
-**Next free number: T-842**
+**Next free number: T-850**
 
 ---
 
@@ -201,6 +201,14 @@ The findings' full write-ups are in `docs/active/review/D1_the_mat.md` to `D4_sc
 | T-805 | P2 | open | *For: director.* **The hover moment at 0.4 s** (brief 970 P2): lift (Tokens that can move), a badge strip above (settings gear, skill icon), the name below, the reach; the centre gear moves to the strip and shows there at all times while a recipe or target is missing. | owner 2026-11-28 (polish pass) |
 | T-806 | P2 | open | *For: director.* **Sell quantities** (brief 970 P7): the item drawer's Sell gains One, Half, All but One, All, a slider and a number box (starts on Half, every sale confirms); Sell selected opens a popup with a master preset bar and per-line controls, each line on Half; shares the quantity control with Use (400 B4). | owner 2026-11-28 (polish pass) |
 | T-790 | P3 | open | *For: planning agent, then content agent.* **The Guard Tower is a combat buff building** (owner 2026-11-28; enemies no longer attack, so it no longer stops spawns). Its effect is not chosen yet; design it with the combat work. Replaces the old idea of a temporary Token that blocks spawns (concept_skill_loops, content_construction). | owner 2026-11-28 |
+| T-842 | P2 | open | *For: director.* **A wider mat** (brief 1070 W0): the mat grows sideways from 12 steps, height kept; the owner picks 13, 14 or 15 from screenshots after 1060 N1 and M1; tell the balancer (owner: shouldn't change balancing), check place layouts, the Starter Camp, bench boards. | owner 2026-11-30 |
+| T-843 | P2 | open | *For: director.* **No native browser tooltips anywhere** (brief 1070 T1): every `title=` replaced by the game's tooltip or removed; a gate check keeps them out. | owner 2026-11-30 |
+| T-844 | P3 | open | *For: director.* **Nav bubbles show their name underneath**, styled like Token titles, at once on hover (brief 1070 T1). | owner 2026-11-30 |
+| T-845 | P2 | open | *For: director.* **The star chart draws over the mat** when switching between the Guild Hall and the mat (it is taller than the screen); clip it to its view (brief 1070 S1). | owner 2026-11-30 |
+| T-846 | P3 | open | *For: director.* **An item tab's '+43' gain lingers about three times as long** (brief 1070 B1). | owner 2026-11-30 |
+| T-847 | P3 | open | *For: director.* **No banner when an event leaves**; if its arrival banner is still up, update it to say it left (brief 1070 B1). | owner 2026-11-30 |
+| T-848 | P3 | open | *For: director.* **A selected Hall star is centred and ringed** (brief 1070 S1). | owner 2026-11-30 |
+| T-849 | P2 | open | *For: planning agent.* **Plain wording for the banners and the Hall stars** (brief 1070 W1): the planning agent drafts both lists in `docs/active/banner_and_star_wording.md` (e.g. 'Far Horizons – lands past the next border'), the owner approves, the director puts them in. | owner 2026-11-30 |
 | T-837 | P1 | open | *For: director.* **The hover moment reworked** (brief 1060 H1; owner's feedback on 970 P2's look B, do it on feat/hover-moment before it merges): no badges or frame; the skill and level under the name; the always-on gear becomes a 'Pick Recipe/Prayer/Building/Crop/Research' speech bubble at rest until picked, the skill icon in the centre on hover; the lift is the loot float, on movable Tokens. | owner 2026-11-30 |
 | T-838 | P2 | open | *For: director.* **The navigation bar tucks in** (brief 1060 N1): bubbles flush against the left edge, each pops out to today's place on hover, a selected one stays out. | owner 2026-11-30 |
 | T-839 | P3 | open | *For: director.* **Hero-drag marks each in their own speech bubble** (brief 1060 D1), the red reason in its own; over Tokens, heroes' heads and the hero bar. | owner 2026-11-30 |
