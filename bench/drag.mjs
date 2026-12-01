@@ -59,7 +59,7 @@ function gitInfo() {
  * the browser hit at the press (read after the hover, since hovering can change what is on top)
  * and what was in the hand just before the release.
  */
-async function realDrag(page, from, to, via = null) {
+async function realDrag(page, from, to, via = null, beforeRelease = null) {
     await page.mouse('mouseMoved', from.x, from.y);
     await sleep(HOVER_MS);
     const under = await page.evaluate(`window.__dragKit.describeAt(${from.x}, ${from.y}, ${JSON.stringify(from.heroId ?? null)})`);
@@ -82,10 +82,12 @@ async function realDrag(page, from, to, via = null) {
     await sleep(40);
     const inHand = await page.evaluate('window.__dragKit.inHand()');
     const underTarget = await page.evaluate(`({ ...window.__dragKit.describeAt(${to.x}, ${to.y}), droppables: window.__dragKit.droppablesAt(${to.x}, ${to.y}) })`);
+    // A Token in the hand: whether the game still has room for it at the target (`dragKit.roomAtAim`).
+    const roomAtRelease = beforeRelease ? await page.evaluate(beforeRelease) : undefined;
     await sleep(QUIET_MS);
     await page.mouse('mouseReleased', to.x, to.y, { button: 'left', buttons: 0, clickCount: 1 });
     await sleep(SETTLE_MS);
-    return { under, inHand, underTarget };
+    return { under, inHand, underTarget, roomAtRelease };
 }
 
 /** Bring the UI a kind needs: everything closed (mat), the Shop open, or the Bank open. */
@@ -133,7 +135,9 @@ async function attempt(page, kind) {
         await page.mouse('mouseMoved', pick.hoverFirst.x, pick.hoverFirst.y);
         await sleep(300);
     }
-    const { under, inHand, underTarget } = await realDrag(page, pick.source, pick.target, pick.via);
+    const placesToken = pick.expect?.kind === 'shop' || pick.expect?.kind === 'token';
+    const roomProbe = placesToken ? `window.__dragKit.roomAtAim(${JSON.stringify(pick.expect)}, ${JSON.stringify({ x: pick.target.x, y: pick.target.y })})` : null;
+    const { under, inHand, underTarget, roomAtRelease } = await realDrag(page, pick.source, pick.target, pick.via, roomProbe);
     let probe = await page.evaluate('window.__dragKit.readProbe()');
     let stuck = false;
     if (probe.stillDragging) {
@@ -145,7 +149,7 @@ async function attempt(page, kind) {
     }
     const check = await page.evaluate(`window.__dragKit.check(${JSON.stringify(pick.expect)})`);
     return {
-        source: pick.source, target: pick.target, tokens, under, inHand, wrongThing: !!inHand && inHand !== pick.source.hand,
+        source: pick.source, target: roomAtRelease === undefined ? pick.target : { ...pick.target, roomAtRelease }, tokens, under, inHand, wrongThing: !!inHand && inHand !== pick.source.hand,
         pickedUp: probe.pickedUp, pressToStartMs: probe.pressToStartMs, thresholdToStartMs: probe.thresholdToStartMs, frames: probe.frames,
         notes: probe.notes, stuck, dropSound: probe.dropSound, underTarget, msSinceOverlayBurst: probe.msSinceOverlayBurst,
         ok: !!check.ok && probe.pickedUp && inHand === pick.source.hand, detail: check.detail
@@ -201,6 +205,8 @@ async function main() {
                 }
                 for (const kind of kinds) {
                     await arrange(page, kind.needs);
+                    // What stands on the mat before and after each kind: room for the drops shrinks as it fills.
+                    const countsBefore = await page.evaluate('window.__dragKit.tokenCounts()');
                     const list = [];
                     process.stdout.write(`  ${kind.label.padEnd(22)} `);
                     for (let i = 0; i < args.n; i++) {
@@ -214,6 +220,7 @@ async function main() {
                         process.stdout.write(a.skipped ? 's' : a.error ? 'E' : a.ok ? '.' : 'x');
                     }
                     const s = summarise(list);
+                    ((meta.tokenCounts ||= {})[pass] ||= {})[kind.id] = { before: countsBefore, after: await page.evaluate('window.__dragKit.tokenCounts()') };
                     // ⚠️ A throttled run: the slowdown Chrome delivered may not be the one asked (bench/README.md).
                     const slowdown = args.cpu === 1 ? null : await deliveredSlowdown(page, args.cpu);
                     if (slowdown) ((meta.slowdown ||= {})[pass] ||= {})[kind.id] = slowdown;

@@ -300,6 +300,31 @@ export function installDragKit() {
     /** A pick's skip for want of a free spot, with why the 40 points were turned down. */
     const noFreeSpot = () => ({ skip: 'no free spot', why: kit.spotMiss });
 
+    /**
+     * Whether the game has room for a Token of `typeId` let go at screen point `screen`, as the drop
+     * reads it (the whole-pixel point back to mat units, then `MatPlacement.findSpot`, which the
+     * drop and the carried ghost both ask): `{ fits: true, nudge }` (mat units the drop is shifted),
+     * `{ fits: false }`, or null on a build whose harness does not hand out `MatPlacement`.
+     * `excludeId`: the Token being moved, which does not block its own landing.
+     */
+    kit.roomAt = (typeId, screen, excludeId = null) => {
+        if (!G.MatPlacement?.findSpot || !typeId || !screen) return null;
+        const spot = G.MatPlacement.findSpot(typeId, kit.screenToMat(screen), { excludeId });
+        return spot ? { fits: true, nudge: Math.round(spot.nudge) } : { fits: false };
+    };
+    /** How many Tokens of each type stand on the mat: what a kind's drags left behind. */
+    kit.tokenCounts = () => {
+        const out = {};
+        for (const t of G.BoardState.tokens()) out[t.typeId] = (out[t.typeId] || 0) + 1;
+        return out;
+    };
+    /** The room at a pick's target now, for the Token kinds (`expect` and `target` as the pick gave them). */
+    kit.roomAtAim = (e, target) => {
+        if (e?.kind === 'shop') return kit.roomAt(e.typeId, target);
+        if (e?.kind === 'token') return kit.roomAt(G.BoardState.getTokenById(e.id)?.typeId, target, e.id);
+        return null;
+    };
+
     const pickRandom = (list) => list[Math.floor(Math.random() * list.length)];
     const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
@@ -691,7 +716,7 @@ export function installDragKit() {
                 // How far the drawn Token is from where the game has it (a slide or a spawn pop-out still playing).
                 drawnOffU: Math.round(Math.hypot(drawn.x - t.x, drawn.y - t.y))
             };
-            return { source: { ...at, what: `Token ${t.typeId} ${t.id}`, hand: `Token ${t.id}`, scene }, target: { ...to.screen, clearance: to.clearance }, expect: { kind: 'token', id: t.id, before: { x: t.x, y: t.y }, mat: to.mat } };
+            return { source: { ...at, what: `Token ${t.typeId} ${t.id}`, hand: `Token ${t.id}`, scene }, target: { ...to.screen, clearance: to.clearance, room: kit.roomAt(t.typeId, to.screen, t.id) }, expect: { kind: 'token', id: t.id, before: { x: t.x, y: t.y }, mat: to.mat } };
         },
         shop() {
             const rows = [...document.querySelectorAll('[data-shop-row][data-shop-affordable="true"]')];
@@ -704,7 +729,7 @@ export function installDragKit() {
             const to = kit.freeSpot();
             if (!to) return noFreeSpot();
             const ids = G.BoardState.tokens().filter(t => t.typeId === typeId).map(t => t.id);
-            return { source: { ...at, what: `Shop row ${typeId}`, hand: `Shop row ${typeId}` }, target: { ...to.screen, clearance: to.clearance }, expect: { kind: 'shop', typeId, beforeIds: ids, mat: to.mat } };
+            return { source: { ...at, what: `Shop row ${typeId}`, hand: `Shop row ${typeId}` }, target: { ...to.screen, clearance: to.clearance, room: kit.roomAt(typeId, to.screen) }, expect: { kind: 'shop', typeId, beforeIds: ids, mat: to.mat } };
         },
         equip() {
             const heroes = (G.GameState.state.heroes || []).map(h => h.id);
