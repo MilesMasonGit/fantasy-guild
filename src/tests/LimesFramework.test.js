@@ -21,6 +21,7 @@ import {
 import { limesTargetSelector, applyLimesMark, watchLimesMark, LIMES_TARGET, LIMES_MARK_ATTR } from '../ui/components/limes/limesMark.js';
 import { LIMES_INK, LIMES_FILL_TOP, LIMES_FILL_FOOT } from '../ui/components/board/speechTone.js';
 import { BubbleMenu } from '../ui/components/nav/BubbleMenu.jsx';
+import { LimesTargetMark } from '../ui/components/limes/LimesTargetMark.jsx';
 import { openFightPanel, resetFightPanels } from '../ui/components/combat/fightPanelStore.js';
 import { getAllTokenTypes } from '../config/registries/tokenRegistry.js';
 import { skillOfType } from '../systems/board/supportLinks.js';
@@ -278,6 +279,19 @@ describe('the gold outline on a step\'s target', () => {
         document.body.innerHTML = '';
     });
 
+    it('hides while the step\'s bubble is shrunk to "…" and comes back when it is opened again', () => {
+        document.body.innerHTML = '<div data-bank-item="a"></div>';
+        const item = document.querySelector('[data-bank-item="a"]');
+        render(h(LimesTargetMark));
+        act(() => openLimesStep({ id: 'st', lines: ['Find it'], target: { kind: LIMES_TARGET.BANK_ITEM, id: 'a' } }));
+        expect(item.getAttribute(LIMES_MARK_ATTR)).toBe('target');
+        act(() => limesClose());
+        expect(item.hasAttribute(LIMES_MARK_ATTR)).toBe(false);
+        act(() => { clickLimes(); });
+        expect(item.getAttribute(LIMES_MARK_ATTR)).toBe('target');
+        act(() => closeLimesStep('st'));
+        expect(item.hasAttribute(LIMES_MARK_ATTR)).toBe(false);
+    });
     it('ends with its step: a re-mark already queued for the next frame does not put it back', async () => {
         document.body.innerHTML = '<div data-bank-item="a"></div>';
         const stop = watchLimesMark({ kind: LIMES_TARGET.BANK_ITEM, id: 'a' });
