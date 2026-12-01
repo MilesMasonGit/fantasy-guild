@@ -1,7 +1,6 @@
 import React from 'react';
 import { t } from '../../../i18n/index.js';
-import { toolOf, toolKindLabel, handsOf, HANDS, neededToolOf, toolMeets } from '../../../config/registries/toolKinds.js';
-import { getAllTokenTypes, tokenName } from '../../../config/registries/tokenRegistry.js';
+import { toolOf, handsOf, HANDS } from '../../../config/registries/toolKinds.js';
 import { weaponStyleOf, isOffHand, gearRequirements, weaponMoteOf, isThrownWeapon } from '../../../config/registries/weaponStyles.js';
 import { getItem } from '../../../config/registries/itemRegistry.js';
 import { weaponDamageTypeOf, arrowOf, DAMAGE_TYPES } from '../../../config/registries/damageTypes.js';
@@ -13,13 +12,11 @@ import { breakChanceOf } from '../../../config/registries/itemBreak.js';
 import { baitSavingOf, lureOf } from '../../../config/registries/fishRules.js';
 import { lengthText, chanceFigure } from '../../../utils/Formatters.js';
 import { levelNeeds } from '../../../systems/core/levelNeed.js';
-import { SkillIconText } from '../base/SkillIconText.jsx';
 import { EFFECTS } from '../../../config/registries/effectRegistry.js';
 import { effectRefsOf, effectTitle, statementsFromEntry } from '../../../systems/effects/effectLibrary.js';
 import { renderSegments } from '../../../systems/effects/statementText.js';
 import { KEYWORD } from '../../../systems/effects/statements.js';
 import { carriedRuleNames } from '../dock/heroPerks.js';
-import { RuleLine } from '../base/EffectName.jsx';
 import { explainLinesOf, effectTypesOfStatements } from '../base/effectExplain.js';
 import { combatContributions, itemStatements } from '../../../systems/hero/HeroEffects.js';
 import { keptSwingFactor } from '../../../systems/combat/CombatFormulas.js';
@@ -83,21 +80,6 @@ function weaponStats(item, style, hands) {
         row('attackEvery', attackEveryValue(item, style)),
         ...(hands >= HANDS ? [row('hands', hands)] : [])
     ];
-}
-
-const WORKS_SHOWN = 4;
-
-/** "Works Iron Vein, Copper Vein and 2 more": the Tokens a tool lets a hero work, by the work check's own rule. */
-function worksLine(tool) {
-    if (!tool) return null;
-    const names = Object.entries(getAllTokenTypes())
-        .filter(([, def]) => { const need = neededToolOf(def); return need && toolMeets(tool, need); })
-        .map(([id, def]) => def?.name || tokenName(id));
-    if (!names.length) return null;
-    const shown = names.slice(0, WORKS_SHOWN).join(', ');
-    return names.length > WORKS_SHOWN
-        ? t('itemTip.worksMore', { list: shown, n: names.length - WORKS_SHOWN })
-        : t('itemTip.works', { list: shown });
 }
 
 /** "1% chance to break each cycle" (a tool) or "… each kill" (a weapon); null when it never breaks. */
@@ -170,10 +152,6 @@ export function itemEffects(item) {
     };
 }
 
-/**
- * Everything the tooltip says about an item, as plain facts (the component below draws them).
- * Mounted only while a tooltip is open, so nothing here runs per frame.
- */
 /** What a weapon spends an attack, or null: "Burns Fire Mote each cast", "Thrown: each throw spends one from the Bank". */
 function ammoLine(item) {
     const mote = weaponMoteOf(item);
@@ -181,6 +159,10 @@ function ammoLine(item) {
     return isThrownWeapon(item) ? t('itemTip.thrown') : null;
 }
 
+/**
+ * Everything an item says, as plain facts (`ItemInfo` draws them). Read only while a tooltip or
+ * the drawer shows the item, so nothing here runs per frame.
+ */
 export function itemTipFacts(item) {
     const tool = toolOf(item);
     const hands = handsOf(item);
@@ -188,8 +170,6 @@ export function itemTipFacts(item) {
     const arrow = arrowOf(item);
     return {
         type: itemTypeLabel(item),
-        tool: tool ? t('itemTip.tool', { kind: toolKindLabel(tool.kind), tier: tool.tier }) : null,
-        works: worksLine(tool),
         // Said before a drop is refused for it (`EquipmentValidator.canHeroEquip`).
         needs: levelNeedsOf(item),
         // A tool breaks at the end of a work cycle, a weapon at a kill (`Breakage.js`).
@@ -214,75 +194,7 @@ export function itemTipFacts(item) {
     };
 }
 
-/**
- * The body of an item's hover tooltip; the name is the tooltip's title, its header. Under it the
- * count, then its tool, its chance to break and its tags. No type or "Equippable" line: the tags
- * say the kind. `details` adds everything else (weapon stats, arrow, resists, what it restores,
- * description): the Bank leaves them to its Item drawer (`ItemDrawer`); the Encyclopedia, which
- * has no drawer, keeps them. `hint` is one extra muted line (select mode's click hint).
- */
-export const ItemTipContent = ({ item, count = null, hint = null, details = true }) => {
-    const facts = itemTipFacts(item);
-    return (
-        <div data-item-tip className="flex flex-col gap-1">
-            {count != null && (
-                <div data-item-tip-count className="tabular-nums font-bold text-white">{t('itemTip.count', { count: count.toLocaleString('en-US') })}</div>
-            )}
-            <ItemKindLines facts={facts} />
-            <ItemEffectLines facts={facts} inTip />
-            {details && <ItemDetailLines facts={facts} />}
-            {hint && <div className="ui-text-small text-white/55">{hint}</div>}
-        </div>
-    );
-};
-
-/** What kind of item it is: its tool, its chance to break, then its tags. */
-export const ItemKindLines = ({ facts }) => (
-    <>
-        <ItemToolLines facts={facts} />
-        {facts.tags.length > 0 && (
-            <div data-item-tip-tags className="ui-text-small text-white/55">{facts.tags.join(' · ')}</div>
-        )}
-    </>
-);
-
-/** Its tool, the level it needs and its chance to break (the Item drawer shows the tags as pills instead). */
-export const ItemToolLines = ({ facts }) => (
-    <>
-        {facts.tool && <div data-item-tip-tool className="text-white">{facts.tool}</div>}
-        {facts.works && <div data-item-tip-works className="text-white">{facts.works}</div>}
-        {facts.baitSaving && <div data-item-tip-bait-saving className="text-white">{facts.baitSaving}</div>}
-        {facts.needs && <div data-item-tip-needs className="text-white"><SkillIconText text={facts.needs.text} icons={facts.needs.icons} /></div>}
-        {facts.breaks && <div data-item-tip-breaks className="text-white">{facts.breaks}</div>}
-    </>
-);
-
-/**
- * What the item does: each effect's title, then its rules, every effect's name hoverable. `inTip`
- * (inside a tooltip, whose box follows the pointer so nothing in it can be hovered) lists what
- * each name means under them instead.
- */
-export const ItemEffectLines = ({ facts, inTip = false }) => {
-    const { rows, explains } = facts.effects;
-    if (!rows.length) return null;
-    return (
-        <div data-item-tip-effects className="flex flex-col gap-0.5">
-            {rows.map(row => (
-                <div key={row.id} data-item-tip-effect={row.id} className={row.applied ? 'flex flex-col pl-2' : 'flex flex-col'}>
-                    <span className="font-bold text-gi-gold">{row.title}</span>
-                    {row.lines.map((segments, i) => (
-                        <RuleLine key={i} segments={segments} hover={!inTip} className="text-white leading-snug" data-item-tip-rule />
-                    ))}
-                </div>
-            ))}
-            {inTip && explains.map(line => (
-                <div key={line} data-item-tip-explains className="ui-text-small text-white/60 leading-snug">{line}</div>
-            ))}
-        </div>
-    );
-};
-
-/** Everything past the kind: a weapon's stats, an arrow's shot, resists and cuts, what it restores, its description. */
+/** The details past the item-info parts (`ItemInfo`): a weapon's stats, an arrow's shot, resists and cuts, what it restores, its description. */
 export const ItemDetailLines = ({ facts }) => (
     <>
         {facts.stats && (

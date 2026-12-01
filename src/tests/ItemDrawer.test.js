@@ -16,7 +16,7 @@ import { BankDrawer } from '../ui/components/drawer/BankDrawer.jsx';
 import { resetBankInspection, lastPickedBankItem } from '../ui/components/drawer/bankInspection.js';
 import { DockEquipmentGrid } from '../ui/components/dock/DockEquipmentGrid.jsx';
 import { SLOT_ORDER } from '../config/registries/equipmentConstants.js';
-import { tagKey, tagExplanation, itemTagPills } from '../ui/components/drawer/itemTags.js';
+import { tagKey, tagExplanation } from '../ui/components/drawer/itemTags.js';
 import { SideDrawer, sideDrawerEdge } from '../ui/components/base/SideDrawer.jsx';
 import { SRC, codeOf } from './fixtures/sourceScan.js';
 import { escapeLayerCount } from '../ui/utils/escapeLayers.js';
@@ -31,7 +31,7 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
  * ⭐ **The Item drawer opens and closes with the Bank**, on the screen's far side from the nav, the
  * hero column's width, in the gold studs frame, with no X. It shows the item last clicked this
  * session, else the open tab's first item, else a calm empty line; top to bottom: the name and
- * the book, the sprite at 4×, the count, the tags as pills that explain themselves, what it does,
+ * the book, the sprite at 4×, the item-info layout (as the Bank's tooltip) and its details,
  * then the actions and, last, "Lifetime Collected". With the Bank open, a click on an item a hero
  * carries shows it too. A drag is still a drag, Select still selects.
  */
@@ -174,14 +174,14 @@ describe('what it shows', () => {
         expect(shownId(view)).toBe('dr_ore');
     });
 
-    it('its six parts, top to bottom: name and book, sprite at 4×, count, tag pills, what it does, actions and collected', () => {
+    it('its parts, top to bottom: name and book, sprite at 4×, the item-info layout and details, actions and collected', () => {
         InventoryManager.addItem('dr_sword', 1500);
         GameState.state.collection = { ...(GameState.state.collection || {}), itemLifetimeCounts: { dr_sword: 2345 } };
         const view = mountBank();
         fireEvent.click(tile(view, 'dr_sword'));
         const d = drawerOf(view);
-        const parts = ['[data-item-drawer-header]', '[data-item-drawer-sprite]', '[data-item-drawer-count]',
-            '[data-item-drawer-tags]', '[data-item-drawer-stats]', '[data-item-drawer-actions]', '[data-item-drawer-collected]']
+        const parts = ['[data-item-drawer-header]', '[data-item-drawer-sprite]', '[data-item-info]',
+            '[data-item-drawer-actions]', '[data-item-drawer-collected]']
             .map(sel => d.querySelector(sel));
         parts.forEach((el, i) => expect(el, `part ${i}`).not.toBeNull());
         for (let i = 1; i < parts.length; i++) {
@@ -190,35 +190,24 @@ describe('what it shows', () => {
         expect(parts[0].textContent).toContain('Drawer Sword');
         expect(parts[0].querySelector('[data-item-drawer-look-up] [data-pixel-book]')).not.toBeNull();
         expect(parts[1].querySelector('.gi-icon-128')).not.toBeNull();
-        expect(parts[2].textContent).toBe('×1,500');
-        expect([...parts[3].querySelectorAll('[data-item-tag]')].map(p => p.textContent)).toEqual(['Weapon', 'Sword', 'Unwritten Tag']);
-        for (const part of ['Damage', '4', 'Sharp on both sides.']) expect(parts[4].textContent).toContain(part);
-        expect(parts[6].textContent).toBe('Lifetime Collected: 2,345');
+        // The header says the name: the item-info layout starts at the count.
+        expect(parts[2].querySelector('[data-item-info-name]')).toBeNull();
+        expect(parts[2].querySelector('[data-item-info-count]').textContent).toBe('×1,500');
+        const details = parts[2].querySelector('[data-item-info-details]');
+        for (const part of ['Damage', '4', 'Sharp on both sides.']) expect(details.textContent).toContain(part);
+        expect(parts[4].textContent).toBe('Lifetime Collected: 2,345');
         // The drawer's very last line, below the actions.
         const lines = [...d.querySelectorAll('*')].filter(el => el.children.length === 0 && el.textContent.trim());
-        expect(lines.at(-1)).toBe(parts[6]);
-        // The old top lines are gone: no type line, no "Equippable".
+        expect(lines.at(-1)).toBe(parts[4]);
         expect(d.textContent).not.toMatch(/Equippable/);
-        expect(d.querySelector('[data-item-tip-type], [data-item-tip-tags]')).toBeNull();
     });
 
-    it('a tag pill explains itself on hover; a tag with no line written is a plain pill', () => {
+    it('shows no tags: no pills, no tags line', () => {
         InventoryManager.addItem('dr_sword', 1);
         const view = mountBank();
         fireEvent.click(tile(view, 'dr_sword'));
-        const pill = drawerOf(view).querySelector('[data-item-tag="Weapon"]');
-        act(() => { fireEvent.pointerEnter(pill, { clientX: 10, clientY: 10, pointerType: 'mouse', buttons: 0 }); });
-        expect(document.querySelector('[data-tooltip]').textContent).toContain(tagExplanation('Weapon'));
-        act(() => { fireEvent.pointerLeave(pill); });
-        const plain = drawerOf(view).querySelector('[data-item-tag="Unwritten Tag"]');
-        act(() => { fireEvent.pointerEnter(plain, { clientX: 10, clientY: 10, pointerType: 'mouse', buttons: 0 }); });
-        expect(document.querySelector('[data-tooltip]')).toBeNull();
-    });
-
-    it('an item with no tags shows its kind as its one pill', () => {
-        InventoryManager.addItem('dr_ore', 1);
-        const view = mountBank();
-        expect([...drawerOf(view).querySelectorAll('[data-item-tag]')].map(p => p.textContent)).toEqual(['Material']);
+        expect(drawerOf(view).querySelector('[data-item-tag], [data-item-drawer-tags]')).toBeNull();
+        expect(drawerOf(view).textContent).not.toContain('Unwritten Tag');
     });
 
     it('the book opens the item\'s Encyclopedia page', () => {
@@ -270,7 +259,7 @@ describe('a click on an item a hero carries, with the Bank open', () => {
         fireEvent.click(slotOf(view, 'dr_sword'));
         const d = drawerOf(view);
         expect(shownId(view)).toBe('dr_sword');
-        expect(d.querySelector('[data-item-drawer-count]').textContent).toBe('×0');
+        expect(d.querySelector('[data-item-info-count]').textContent).toBe('×0');
         expect(d.querySelector('[data-item-drawer-actions]')).toBeNull();
         expect(d.querySelector('[data-item-amount-preset]')).toBeNull();
         expect(d.querySelector('[data-item-drawer-collected]').textContent).toMatch(/^Lifetime Collected: /);
@@ -341,10 +330,6 @@ describe('the tag lines file', () => {
         expect(tagExplanation('Food')).toMatch(/HP/);
         expect(tagExplanation('food')).toBe(tagExplanation('Food'));
         expect(tagExplanation('Unwritten Tag')).toBeNull();
-    });
-
-    it('a tag listed twice shows once', () => {
-        expect(itemTagPills({ tags: ['Food', 'food', 'Fish'] }).map(p => p.tag)).toEqual(['Food', 'Fish']);
     });
 });
 

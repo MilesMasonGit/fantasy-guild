@@ -2,7 +2,7 @@ import { t } from '../../../i18n/index.js';
 import { lengthText } from '../../../utils/Formatters.js';
 import { PixelFrame, FRAME_KIND } from '../base/PixelFrame.jsx';
 import { PixelGlyph } from '../base/PixelGlyph.jsx';
-import { ItemTipContent } from '../drawer/ItemTip.jsx';
+import { ItemInfo } from '../drawer/ItemInfo.jsx';
 import { Tooltip } from '../base/Tooltip.jsx';
 import { explainLinesOf, effectTypesOfStatements } from '../base/effectExplain.js';
 import { statementsOf } from '../../../systems/effects/statements.js';
@@ -86,7 +86,7 @@ export const InspectPanel = ({ book, focusKey, got, heroes, onChartFrom, style }
                     <span className="ui-text-small text-white/60">{t(`encyclopedia.kindOne.${entry.kind}`)}</span>
                 </div>
             </div>
-            {entry.kind === KIND.ITEM && <div className="ui-text-body"><ItemTipContent item={entry.def} /></div>}
+            {entry.kind === KIND.ITEM && <div className="ui-text-body"><ItemInfo item={entry.def} name={false} details /></div>}
             {(entry.kind === KIND.TOKEN || entry.kind === KIND.ENEMY) && <TokenFacts book={book} entry={entry} heroes={heroes} />}
             {entry.kind === KIND.RECIPE && <RecipeFacts book={book} entry={entry} heroes={heroes} got={got} onChartFrom={onChartFrom} />}
         </PixelFrame>

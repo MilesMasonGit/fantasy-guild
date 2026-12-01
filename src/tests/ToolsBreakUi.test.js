@@ -8,7 +8,8 @@ import { ENGINE_EVENTS } from '../systems/core/engineEvents.js';
 import { BOARD_EVENTS } from '../systems/board/boardEvents.js';
 import * as Flags from '../systems/board/Flags.js';
 import { registerItems } from '../config/registries/itemRegistry.js';
-import { itemTipFacts, ItemTipContent } from '../ui/components/drawer/ItemTip.jsx';
+import { itemTipFacts } from '../ui/components/drawer/ItemTip.jsx';
+import { ItemInfo } from '../ui/components/drawer/ItemInfo.jsx';
 import { HeroBubbleLayer } from '../ui/components/board/HeroBubbleLayer.jsx';
 import { momentTone, SPEECH_TONE } from '../ui/components/board/speechTone.js';
 import { CatchUpOverlay } from '../ui/components/hud/CatchUpOverlay.jsx';
@@ -23,7 +24,7 @@ vi.mock('../systems/core/CatchUp.js', () => ({
 
 /**
  * Brief 480 L1, tools that break, as the player reads it: the item's tooltip (the Bank's hover, its
- * window and the Encyclopedia's card all draw `ItemTipContent`) says the chance; a hero whose tool
+ * window and the Encyclopedia's card all draw `ItemInfo`) says the chance; a hero whose tool
  * breaks says so, in the gold "look here" frame, and that line stands for the idle line after it;
  * the "While you were away" news lists what broke, right after the knock-outs.
  */
@@ -47,11 +48,11 @@ describe('the tooltip says the chance', () => {
         expect(itemTipFacts({ equipSlot: 'hat', breakChance: 5 }).breaks).toBeNull();
     });
 
-    it('the Bank\'s short hover shows it too (it is one of the item\'s kind lines), under the tool', () => {
-        const { container } = render(h(ItemTipContent, { item: { id: AXE, name: 'Test Brittle Axe', type: 'tool', equipSlot: 'hand', tool: { kind: 'woodaxe', tier: 1 }, breakChance: 25 }, count: 2, details: false }));
-        const lines = [...container.querySelector('[data-item-tip]').children].map(n => n.getAttribute('data-item-tip-tool') !== null ? 'tool' : n.getAttribute('data-item-tip-breaks') !== null ? 'breaks' : null).filter(Boolean);
-        expect(lines).toEqual(['tool', 'breaks']);
-        expect(container.querySelector('[data-item-tip-breaks]').textContent).toBe('25% chance to break each cycle');
+    it('the Bank\'s short hover shows it too (it is one of the item\'s kind lines), after where it is used', () => {
+        const { container } = render(h(ItemInfo, { item: { id: AXE, name: 'Test Brittle Axe', type: 'tool', equipSlot: 'hand', tool: { kind: 'woodaxe', tier: 1 }, breakChance: 25 }, count: 2 }));
+        const lines = [...container.querySelectorAll('[data-item-info-used]')].map(n => n.getAttribute('data-item-info-used')).filter(k => k === 'used-at' || k === 'breaks');
+        expect(lines).toEqual(['used-at', 'breaks']);
+        expect(container.querySelector('[data-item-info-used="breaks"]').textContent).toBe('25% chance to break each cycle');
         cleanup();
     });
 });

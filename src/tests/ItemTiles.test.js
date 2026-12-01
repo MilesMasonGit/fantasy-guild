@@ -22,7 +22,7 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 
 /**
  * ⭐ **Item tiles say what they are.** The Bank has no inspect column: a tile's hover tooltip
- * carries everything about the item, its search box sits in the Bank's header, and every tile
+ * is the item-info layout (`ItemInfo`), its search box sits in the Bank's header, and every tile
  * sits on its type's surface. A hero's filled loadout slot shows a mark of its kind.
  */
 
@@ -55,33 +55,33 @@ const tile = (view, id) => view.container.querySelector(`button[data-bank-item="
 const hover = (el) => act(() => { fireEvent.pointerEnter(el, { clientX: 10, clientY: 10, pointerType: 'mouse', buttons: 0 }); });
 const tipText = () => document.querySelector('[data-tooltip]')?.textContent || '';
 
-describe('the Bank tile tooltip names the item; its Item drawer says the rest', () => {
-    it('a tool: name, count, its tool and tier, tags; no type or Equippable line; the description is in the drawer', () => {
+describe('the Bank tile tooltip is the item-info layout', () => {
+    it('a tool: name, count, its tool lines; no Click for details, no description (that is in the drawer)', () => {
         InventoryManager.addItem('fixture_tile_pick', 1234);
         const view = mountBank();
         hover(tile(view, 'fixture_tile_pick'));
         const text = tipText();
-        for (const part of ['Tile Pickaxe', '×1,234', 'Pickaxe, tier 2', 'metal', 'Click for details']) {
-            expect(text).toContain(part);
-        }
-        expect(text).not.toMatch(/Equippable|Tool/);
+        for (const part of ['Tile Pickaxe', '×1,234']) expect(text).toContain(part);
+        expect(document.querySelector('[data-tooltip] [data-item-info-name]').textContent).toBe('Tile Pickaxe');
+        expect(text).not.toMatch(/Click for details|Equippable/);
         expect(text).not.toContain('A sturdy pick.');
     });
 
-    it('food has no Equippable line; what it restores is in the drawer', () => {
+    it('food: its type, its slot and what it restores', () => {
         InventoryManager.addItem('fixture_tile_bread', 3);
         const view = mountBank();
         hover(tile(view, 'fixture_tile_bread'));
-        expect(tipText()).not.toMatch(/Equippable|Food/);
-        expect(tipText()).not.toContain('Restores 7 HP');
+        expect(document.querySelector('[data-tooltip] [data-item-info-type]').textContent).toBe('Food');
+        expect(tipText()).toContain('Carried in the Food slot, eaten when HP runs low');
+        expect(tipText()).toContain('Restores 7 HP');
     });
 
-    it('a material has no type line, and no tile tells the player how to drag', () => {
+    it('a material says what it is, and no tile tells the player how to drag', () => {
         InventoryManager.addItem('fixture_tile_ore', 5);
         const view = mountBank();
         hover(tile(view, 'fixture_tile_ore'));
         expect(tipText()).toContain('Tile Ore');
-        expect(tipText()).not.toMatch(/Material|Equippable/);
+        expect(document.querySelector('[data-tooltip] [data-item-info-type]').textContent).toBe('Material');
         expect(tipText()).not.toMatch(/Drag to sort/);
         expect(read('ui/components/drawer/BankTab.jsx')).not.toMatch(/Drag to sort/);
     });
@@ -89,11 +89,11 @@ describe('the Bank tile tooltip names the item; its Item drawer says the rest', 
     it('is drawn only while hovered', () => {
         InventoryManager.addItem('fixture_tile_ore', 5);
         const view = mountBank();
-        expect(document.querySelector('[data-item-tip]')).toBeNull();
+        expect(document.querySelector('[data-item-info]')).toBeNull();
         hover(tile(view, 'fixture_tile_ore'));
-        expect(document.querySelector('[data-item-tip]')).not.toBeNull();
+        expect(document.querySelector('[data-item-info]')).not.toBeNull();
         act(() => { fireEvent.pointerLeave(tile(view, 'fixture_tile_ore')); });
-        expect(document.querySelector('[data-item-tip]')).toBeNull();
+        expect(document.querySelector('[data-item-info]')).toBeNull();
     });
 });
 
