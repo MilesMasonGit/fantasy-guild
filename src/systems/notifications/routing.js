@@ -23,6 +23,7 @@ import { getEvent } from '../../config/registries/eventRegistry.js';
 import * as EventTokens from '../board/EventTokens.js';
 import * as SpriteLayer from '../board/SpriteLayer.js';
 import { InventoryManager } from '../inventory/InventoryManager.js';
+import { COIN_ITEM_ID } from '../../config/registries/coinCosts.js';
 
 /**
  * Where every game event goes (the owner's audit): items to the stubs, what must not be missed to
@@ -95,6 +96,17 @@ export const ROUTES = [
             if (!itemId || (!(added > 0) && !(removed > 0))) return;
             ItemStubs.recordFlow(itemId, { added, removed });
             if (ItemStubs.getStub(itemId)?.pinned) savePins();
+            ensureFadeTimer();
+        }
+    },
+    {
+        // Coins are no Bank item, so they have their own stub: every coin earned (a pile, a sale,
+        // a refund), never the coins spent.
+        event: ENGINE_EVENTS.COINS_UPDATED, to: 'stub:coins',
+        handle: ({ added = 0 } = {}) => {
+            if (!(added > 0)) return;
+            ItemStubs.recordFlow(COIN_ITEM_ID, { added });
+            if (ItemStubs.getStub(COIN_ITEM_ID)?.pinned) savePins();
             ensureFadeTimer();
         }
     },
@@ -340,7 +352,7 @@ function countTimeAwayOnPins(items) {
     for (const stub of ItemStubs.getStubs()) {
         if (!stub.pinned) continue;
         const added = Number(items.gained?.[stub.itemId]) || 0;
-        const removed = Number(items.spent?.[stub.itemId]) || 0;
+        const removed = stub.itemId === COIN_ITEM_ID ? 0 : Number(items.spent?.[stub.itemId]) || 0;
         if (!(added > 0) && !(removed > 0)) continue;
         ItemStubs.recordFlow(stub.itemId, { added, removed });
         any = true;

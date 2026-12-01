@@ -6,6 +6,8 @@ import { ENGINE_EVENTS } from '../core/engineEvents.js';
 import { getItem } from '../../config/registries/itemRegistry.js';
 import { stackWorth } from '../../config/registries/itemCoins.js';
 import { InventoryManager } from './InventoryManager.js';
+import { ItemRateTracker } from './ItemRateTracker.js';
+import { COIN_ITEM_ID } from '../../config/registries/coinCosts.js';
 
 /**
  * Coins are a whole number on the guild (`state.progress.coins`), not an item in the Bank. Selling
@@ -25,6 +27,7 @@ export function addCoins(amount) {
     const progress = GameState.state?.progress;
     if (n <= 0 || !progress) return getCoins();
     progress.coins = getCoins() + n;
+    ItemRateTracker.recordGain(COIN_ITEM_ID, n);
     EventBus.publish(ENGINE_EVENTS.COINS_UPDATED, { coins: progress.coins, added: n });
     return progress.coins;
 }
