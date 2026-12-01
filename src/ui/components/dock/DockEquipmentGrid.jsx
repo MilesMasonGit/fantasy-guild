@@ -19,6 +19,7 @@ import { carriedPreservation } from '../../../systems/board/EffectBreakdown.js';
 import { meetsGearRequirements } from '../../../config/registries/weaponStyles.js';
 import { toolOf } from '../../../config/registries/toolKinds.js';
 import { needsLine } from '../drawer/ItemTip.jsx';
+import { inspectFromHero } from '../drawer/bankInspection.js';
 import { t } from '../../../i18n/index.js';
 
 /**
@@ -57,8 +58,9 @@ export const EQUIP_SHINE_MS = 400;
 /**
  * DockEquipmentGrid: the pinned card's loadout grid: NINE flexible slots in 3 rows of 3, as
  * 64px item sprites. Gear and consumables share the grid, and any item may sit in any slot.
- * Supports drag-to-equip directly onto any slot, right-click to unequip back to bank, and drag
- * to another slot (moves or swaps), another hero or the Bank.
+ * Supports drag-to-equip directly onto any slot, right-click to unequip back to bank, drag
+ * to another slot (moves or swaps), another hero or the Bank, and, with the Bank open, a click to
+ * show the item in the Item drawer.
  */
 export const DockEquipmentGrid = ({ heroId }) => {
     // The slot an item just landed in, and a count so a second landing in the same slot plays again.
@@ -188,6 +190,8 @@ const EquipSlotBody = memo(function EquipSlotBody({ heroId, slot, itemId, quanti
         <div
             ref={nodeRef}
             data-equip-slot={slot}
+            // With the Bank open, a click shows the item in the Item drawer; a drag swallows its click.
+            onClick={item ? () => inspectFromHero(itemId) : undefined}
             onContextMenu={(e) => {
                 e.preventDefault();
                 e.stopPropagation();

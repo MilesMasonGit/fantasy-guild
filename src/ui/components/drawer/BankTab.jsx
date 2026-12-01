@@ -21,7 +21,7 @@ import { ItemTipContent } from './ItemTip.jsx';
 import { itemTintName, itemTintStyle } from '../base/itemTint.js';
 import { bankSearchMatches, sortForBank } from './bankSort.js';
 import { useEscapeLayer } from '../../utils/escapeLayers.js';
-import { pickBankItem, lastPickedBankItem, chooseShownEntry, setShownBankEntry } from './bankInspection.js';
+import { pickBankItem, useBankPick, chooseShownEntry, setShownBankEntry } from './bankInspection.js';
 
 /**
  * Bank pane: the guild bank as user-sortable tabs of compact reorderable item lists. Tabs
@@ -39,8 +39,9 @@ export const BankTab = () => {
     const [selectMode, setSelectMode] = useState(false);
     const [selectedIds, setSelectedIds] = useState(() => new Set());
     const [confirmingSale, setConfirmingSale] = useState(false);
-    // The item last clicked, kept for the session (`bankInspection.js`); the Item drawer shows it.
-    const [pickedId, setPickedId] = useState(lastPickedBankItem);
+    // The item last clicked here or in a hero's inventory, kept for the session (`bankInspection.js`);
+    // the Item drawer shows it.
+    const pick = useBankPick();
 
     const bank = useGameState(
         state => {
@@ -163,14 +164,12 @@ export const BankTab = () => {
         });
     }, []);
 
-    const pickInspected = useCallback((itemId) => {
-        pickBankItem(itemId);
-        setPickedId(itemId);
-    }, []);
-    // The drawer shows the item clicked while the Bank holds it, else the open tab's first item.
+    const pickInspected = useCallback((itemId) => pickBankItem(itemId), []);
+    // The drawer shows the item clicked while the Bank holds it, or picked from a hero, else the open
+    // tab's first item.
     const shownEntry = useMemo(
-        () => chooseShownEntry(stocked, pickedId, tabItems[currentTabId]?.[0] || null),
-        [stocked, pickedId, tabItems, currentTabId]
+        () => chooseShownEntry(stocked, pick, tabItems[currentTabId]?.[0] || null, getItem),
+        [stocked, pick, tabItems, currentTabId]
     );
     const inspectedId = shownEntry?.id ?? null;
     // Before paint, so the drawer opening beside the Bank never shows a stale frame. Kept as the

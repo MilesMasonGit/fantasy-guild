@@ -181,7 +181,7 @@
     "bank": {
         "drawer": {
             "label": "Item",
-            "collected": "Collected this run: {count}",
+            "collected": "Lifetime Collected: {count}",
             "sell": "Sell {count}",
             "sellTip": "Sell {count} {item} from the Bank: asks first",
             "sellConfirm": "Sell {count} {item} for {pay}?",
