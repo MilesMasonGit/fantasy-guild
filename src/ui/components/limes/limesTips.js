@@ -11,11 +11,12 @@ export const LIMES_ART_FOOT = 2;
 
 /**
  * The screens the nav Limes has a tip for, most specific first, and whether each is open.
- * `screens`: `{ fight, tokenType, heroId, guildHall, star, worldMap, encyclopedia, bank, shop }`
- * (`fight` a fight window open, `tokenType` the open card's, `star` the Hall star whose Upgrade
- * drawer is open).
+ * `screens`: `{ settings, fight, tokenType, heroId, guildHall, star, worldMap, encyclopedia, bank,
+ * shopCarry, shop }` (`fight` a fight window open, `tokenType` the open card's, `star` the Hall star
+ * whose Upgrade drawer is open, `shopCarry` a card carried from the Shop).
  */
 const TIP_SCREENS = [
+    { spot: 'settings', open: (s) => !!s.settings },
     { spot: 'fight', open: (s) => !!s.fight },
     { spot: 'tokenCard', open: (s) => !!s.tokenType },
     { spot: 'heroDrawer', open: (s) => s.heroId != null },
@@ -24,6 +25,7 @@ const TIP_SCREENS = [
     { spot: 'worldMap', open: (s) => !!s.worldMap },
     { spot: 'encyclopedia', open: (s) => !!s.encyclopedia },
     { spot: 'bank', open: (s) => !!s.bank },
+    { spot: 'shopCarry', open: (s) => !!s.shopCarry },
     { spot: 'shop', open: (s) => !!s.shop }
 ];
 
@@ -60,6 +62,7 @@ const TOPIC_BY_SPOT = Object.freeze({
     mat: 'start',
     bank: 'bank',
     shop: 'making',
+    shopCarry: 'making',
     worldMap: 'atlas',
     guildHall: 'hall',
     hallStar: 'hall',

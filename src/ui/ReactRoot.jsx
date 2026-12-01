@@ -201,8 +201,8 @@ const ReactRoot = () => {
     const cardType = ui.inspect.selection?.type === 'token' ? (ui.inspect.selection.id ?? null) : null;
     const limesScreens = React.useMemo(() => ({
         guildHall: isGuildView, star: hallStarId, worldMap: isAtlasOpen, bank: isBankOpen, shop: isShopOpen,
-        encyclopedia: isEncyclopediaOpen, heroId: inspectHeroId, tokenType: cardType
-    }), [isGuildView, hallStarId, isAtlasOpen, isBankOpen, isShopOpen, isEncyclopediaOpen, inspectHeroId, cardType]);
+        encyclopedia: isEncyclopediaOpen, heroId: inspectHeroId, tokenType: cardType, settings: ui.settings.isOpen
+    }), [isGuildView, hallStarId, isAtlasOpen, isBankOpen, isShopOpen, isEncyclopediaOpen, inspectHeroId, cardType, ui.settings.isOpen]);
 
     return (
         <DeckDndProvider>

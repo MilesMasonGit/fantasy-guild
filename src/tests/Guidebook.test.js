@@ -10,7 +10,8 @@ import { GUIDEBOOK_TEXT, GUIDEBOOK_TOPICS } from '../systems/quests/guidebookTex
 import { Guidebook, GuidebookPage } from '../ui/components/limes/Guidebook.jsx';
 import { NavLimes } from '../ui/components/limes/NavLimes.jsx';
 import { getGuidebook, openGuidebook, resetGuidebook } from '../ui/components/limes/guidebookStore.js';
-import { guidebookTopicFor, limesTipSpot } from '../ui/components/limes/limesTips.js';
+import { guidebookTopicFor, limesTipSpot, limesTipWords } from '../ui/components/limes/limesTips.js';
+import { LIMES_TEXT } from '../systems/quests/limesText.js';
 import { getLimes, openLimesStep, resetLimes } from '../ui/components/limes/limesStore.js';
 import { getAllTokenTypes } from '../config/registries/tokenRegistry.js';
 
@@ -104,5 +105,35 @@ describe('the window (drawn)', () => {
         expect(q('p b').textContent).toBe('bold');
         expect(document.querySelectorAll('ul li')).toHaveLength(3);
         expect(q('ol').textContent).toContain('2.Second');
+    });
+});
+
+describe('the approved words (docs/active/limes_help_pages.md, draft 2)', () => {
+    const pageText = (page) => JSON.stringify(page);
+    const tips = () => [...Object.values(LIMES_TEXT.blurbs), ...Object.values(LIMES_TEXT.skillTips)];
+
+    it('every topic has its page, and no writer\'s note reached the player', () => {
+        expect(GUIDEBOOK_TOPICS).toHaveLength(18);
+        for (const t of GUIDEBOOK_TEXT.topics) {
+            expect(t.page.length, t.id).toBeGreaterThan(0);
+            expect(pageText(t.page), t.id).not.toMatch(/\[check|\(lifecycle\)|brief \d|\bToken\b/);
+        }
+        for (const tip of tips()) expect(tip).not.toMatch(/\[check|\(lifecycle\)|\bToken\b/);
+    });
+
+    it('a skill tip for every skill with nodes or buildings, and one for every enemy', () => {
+        expect(Object.keys(LIMES_TEXT.skillTips).sort()).toEqual(['alchemy', 'construction', 'cooking', 'crafting', 'crime', 'enemy', 'faith', 'farming', 'fishing', 'forestry', 'mining', 'science', 'smithing']);
+        const tree = types.find(d => d.config?.skill === 'forestry');
+        expect(limesTipWords(limesTipSpot({ tokenType: tree.id }))).toBe(LIMES_TEXT.skillTips.forestry);
+        const enemy = types.find(d => d.tokenType === 'enemy');
+        expect(limesTipWords(limesTipSpot({ tokenType: enemy.id }))).toBe(LIMES_TEXT.skillTips.enemy);
+    });
+
+    it('the Bank page opens with its first line, bold words drawn bold', () => {
+        render(h(Guidebook));
+        act(() => openGuidebook('bank'));
+        const page = q('[data-guidebook-page="bank"]');
+        expect(page.querySelector('p').textContent).toBe('All your heroes\' loot lands in the Bank.');
+        expect([...page.querySelectorAll('b')].map(b => b.textContent)).toContain('One slot per kind');
     });
 });

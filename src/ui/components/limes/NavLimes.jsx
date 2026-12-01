@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { SettingsManager } from '../../../systems/core/SettingsManager.js';
 import { EventBus, UI_LISTENER } from '../../../systems/core/EventBus.js';
@@ -7,6 +7,7 @@ import { LIMES_TEXT } from '../../../systems/quests/limesText.js';
 import { SpeechFrame } from '../board/SpeechFrame.jsx';
 import { SPEECH_TONE } from '../board/speechTone.js';
 import { useFightWindows } from '../combat/fightPanelStore.js';
+import { DeckDndContext } from '../../dnd/DndKit.jsx';
 import { useLimes, clickLimes, limesConversation } from './limesStore.js';
 import { LimesBubble, LIMES_BUBBLE_PX } from './LimesBubble.jsx';
 import { toggleGuidebook } from './guidebookStore.js';
@@ -48,12 +49,13 @@ export function NavLimes({ screens, side = 'left' }) {
     const tipsOn = useLimesTipsOn();
     const limes = useLimes();
     const fight = anyFightOpen(useFightWindows());
+    const shopCarry = !!useContext(DeckDndContext)?.activePayload?.from?.shop;
     const [hover, setHover] = useState(false);
     // A state ref: the bubble measures it in its own layout effect.
     const [art, setArt] = useState(null);
 
     const talk = limesConversation(limes);
-    const tip = limesTipSpot({ ...screens, fight });
+    const tip = limesTipSpot({ ...screens, fight, shopCarry });
     let shown = null;
     if (talk && !talk.collapsed) shown = { kind: 'step', talk };
     else if (hover && tipsOn) shown = { kind: 'tip', words: limesTipWords(tip, limes.step) };

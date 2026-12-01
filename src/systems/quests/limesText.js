@@ -1,10 +1,11 @@
 // Every word Limes says, in one place
 //
-// The owner reads and edits these at the eye-check. Limes is cheerful and blobby: short, warm,
-// a little silly, clear words, easy to translate. Everything here is a draft until then.
-//   blurbs     the tip the nav Limes shows on hover, by the screen that is open (`mat`: none is)
+// Limes is cheerful and blobby: short, warm, a little silly, clear words, easy to translate. The
+// tips are the owner's approved list (docs/active/limes_help_pages.md, draft 2, 2026-12-01).
+//   blurbs     the tip the nav Limes shows on hover, by the screen that is open (`mat`: none is;
+//              `shopCarry`: a Foundation carried from the Shop)
 //   skillTips  the tip on hover while the card of a node or building of that skill is open,
-//              by skill id; a skill with none falls back to `blurbs.tokenCard`
+//              by skill id (`enemy`: any enemy's card); a skill with none falls back to `blurbs.tokenCard`
 //   lessons    each lesson step's words, by the screen open (below)
 //   moments    what Limes says once at a big moment
 //   buttons    the words on the bubble's buttons
@@ -23,19 +24,34 @@ export const LIMES_TEXT = Object.freeze({
 
     blurbs: Object.freeze({
         mat: 'Blorp! Drag a hero onto a node or building to give them a task. Right-click one to see its card. Hover loot to collect it.',
-        bank: 'This is the Bank! Everything your heroes gather lands here. Drag a tool or some food onto a hero on the bar below to give it to them.',
-        shop: 'The Shop! Drag a card onto the mat to buy it and place it. A Foundation becomes a building once a hero builds it.',
-        worldMap: 'The world map! Your guild lives in the middle. Click a place to see what grows there, and settle new places as your guild grows.',
-        guildHall: 'The Guild Hall! Each star is an upgrade. Click a star to see what it does and what it costs. Bunk Beds bring more heroes!',
-        heroDrawer: 'Your hero! Here are their skills, their gear and how they fight. Drag gear from the Bank onto a slot to equip it.',
-        hallStar: 'One star, lots of ranks! Each rank makes your guild a bit better. Pick a rank, check the price below, then press Upgrade. Blorp!',
-        tokenCard: 'All about this Token! What it makes, the level a hero needs and what each go costs. Tokens in reach of each other can boost each other. Some have more recipes to pick, too!',
-        fight: 'A fight! Your hero and the foe trade blows until one runs out of health. Hit what the foe is weak to, and bring elixirs for a tough one.',
-        encyclopedia: 'The Encyclopedia! It remembers every item and Token you find. Search for anything to see where it comes from and what it is good for.',
-        foundation: 'A Foundation! Place it on the mat, then send a hero to build it into a real building. Changed your mind? Drag it back here before it is built.'
+        bank: 'The Bank keeps all your heroes\' loot. Drag an item onto a hero in the bar below to equip or carry it. Click an item to see what it does or sell it.',
+        shop: 'Drag a Foundation onto the mat to buy it. Then pick what to build on it and send a Construction hero. Changed your mind? Drag it back before it is built for a full refund.',
+        shopCarry: 'Each Foundation stands on its own ground: Excavation on stone, Farmland on grass, a Dock on the shore. The ring shows what it will reach.',
+        worldMap: 'Your guild started in the middle. Click a place next to one you own to see its price, its loot and its enemies. Pay it all, then press Settle.',
+        guildHall: 'Each star is a lasting upgrade for the whole guild. Click a star to see its ranks and price. Stars light up once a star linked to them is bought.',
+        hallStar: 'Click a rank to see its price below. Upgrade buys every rank up to the one picked, all at once or not at all.',
+        heroDrawer: 'This hero\'s skills, gear and fighting numbers. Drag gear from the Bank onto a slot to equip it. Click a skill to see its perks.',
+        tokenCard: 'What this makes, what it consumes, and its loot. Rare Loot is folded shut; open it to see each item and its chance.',
+        fight: 'Your hero and the enemy trade hits until one is Defeated. Each style beats one other style. Hover an attack to see its damage type.',
+        encyclopedia: 'Search any item, node, building, enemy or recipe. The chart shows where it comes from on the left and what it goes into on the right. Use the filters to narrow the list.',
+        settings: 'Text size, menu side, sound and saving. Sound starts at 0, so turn up the master volume if you want it. You can switch my lessons on or off here.'
     }),
 
-    skillTips: Object.freeze({}),
+    skillTips: Object.freeze({
+        mining: 'Veins give ore, stone and gems as loot. Each cycle has a chance to deplete the vein; it recharges where it stands. A better pickaxe reduces Mining cycle time.',
+        forestry: 'Trees give logs, sap and bark as loot. Each cycle has a chance to fell the tree into a Stump, which its Forest regrows. No Forest in reach, no regrowth.',
+        fishing: 'Fishing spots drift in on the water and leave again. A hero fishes for one kind of fish at a time, and every catch consumes Bait.',
+        farming: 'Pick a crop and the Field sows it from a seed in the Bank. A ripe Field can be harvested a few more times, then sows the same crop again.',
+        smithing: 'The Smelter makes ingots from ore; the Blacksmith makes tools, weapons and armour from ingots. Pick a recipe, then send a hero.',
+        crafting: 'The Workshop makes rope, cloth, glass, leather gear and parts other skills need. Pick a recipe, then send a hero.',
+        cooking: 'The Kitchen makes food, which heals hurt heroes. The Brewery makes drinks, which heroes carry for their tasks.',
+        alchemy: 'The Apothecary makes potions for tasks, fight elixirs and poisons. A hero carries one drink, potion or elixir at a time.',
+        construction: 'A Construction hero builds Foundations into buildings and removes nodes and buildings marked for demolition. Each building task lists what it consumes.',
+        faith: 'A shrine blesses the nodes and buildings in its reach while it is lit. A Faith hero keeps it lit with prayers; when its light runs out, the blessing stops.',
+        crime: 'The Hideout runs heists on one enemy camp in its reach instead of fighting it. Get caught and a guard appears; no heists until it is defeated.',
+        science: 'The Laboratory researches one kind of node or enemy in its reach. Research never harms it, and increases that kind\'s mastery for every node or enemy of the kind.',
+        enemy: 'Drag a hero onto it to fight. Melee beats Ranged, Ranged beats Magic, Magic beats Stealth, Stealth beats Melee. Check its weaknesses before you pick a weapon.'
+    }),
 
     lessons: Object.freeze({
         // 1. Drag your hero to a Redberry Bush.

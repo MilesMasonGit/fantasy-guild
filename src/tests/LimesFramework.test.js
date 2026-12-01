@@ -79,7 +79,7 @@ describe('what Limes says (the store)', () => {
 
     it('every word is in the one words file: a tip for each screen and the mat, the buttons; no mat talk', () => {
         expect(LIMES_TEXT.talk).toBeUndefined();
-        expect(LIMES_SPOTS).toEqual(['mat', 'bank', 'shop', 'worldMap', 'guildHall', 'heroDrawer', 'hallStar', 'tokenCard', 'fight', 'encyclopedia', 'foundation']);
+        expect(LIMES_SPOTS).toEqual(['mat', 'bank', 'shop', 'shopCarry', 'worldMap', 'guildHall', 'hallStar', 'heroDrawer', 'tokenCard', 'fight', 'encyclopedia', 'settings']);
         for (const spot of LIMES_SPOTS) expect(LIMES_TEXT.blurbs[spot].length).toBeGreaterThan(10);
         expect(typeof LIMES_TEXT.skillTips).toBe('object');
         expect(LIMES_TEXT.buttons).toMatchObject({ next: 'Next', close: 'Close', more: '…' });
@@ -100,6 +100,8 @@ describe('which tip the nav Limes gives (pure)', () => {
         expect(limesTipSpot({ bank: true, heroId: 'h1' }).spot).toBe('heroDrawer');
         expect(limesTipSpot({ bank: true, heroId: 'h1', tokenType: skilled.id }).spot).toBe('tokenCard');
         expect(limesTipSpot({ tokenType: skilled.id, fight: true }).spot).toBe('fight');
+        expect(limesTipSpot({ shop: true, shopCarry: true }).spot).toBe('shopCarry');
+        expect(limesTipSpot({ bank: true, settings: true }).spot).toBe('settings');
     });
 
     it('a card\'s tip carries its skill, and falls back to the card\'s words while that skill has none', () => {
