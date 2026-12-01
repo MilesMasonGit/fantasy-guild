@@ -926,8 +926,12 @@ release lands on) is taken. Clearance alone cannot say: it counts from Token
 centres, every Token takes 128 u (T-722), and a drop at an aim with no room is
 refused ("No room there.") or lands at the drag's last legal spot, both by design
 (FP-46, brief 1020 H1). On 2026-12-01 the Shop kind failed 3 of 50 in the
-overlays pass that way, the mat at 143 Tokens: the best-cleared point had no
-room for a Wood Foundation. The harness hands out `MatPlacement` (`__perf.game`);
+overlays pass, the mat at 143 Tokens (two refused, one landed 295 u off).
+Reproduced with the room recorded (Token and Shop kinds, 100 drags each, the mat
+at 136 to 151 Tokens): 16 of the 18 failed drops had no room at the aim at the
+pick, the other 2 had room only 156 and 160 u off, past the check's 150 u; none
+failed with room at the aim. With this rule the same run read 100 % for the Shop
+in both passes, the mat at up to 158. The harness hands out `MatPlacement` (`__perf.game`);
 a build from before it is aimed as before. Each Token drop records the room at
 its target at the pick (`target.room`) and just before the release
 (`target.roomAtRelease`): `{ fits, nudge }`, and for no room the point and the
