@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-// Limes, the guide's framework: on the Starter Camp's mat only, dragged anywhere (its spot saved),
-// clicked to talk (Next, Close); a step opens its bubble by itself and only collapses to "…";
-// each screen's small Limes shows its blurb on hover, hidden by Settings unless it carries a step;
-// a step's target wears the gold outline. Not a Token: never on the board.
+// Limes, the guide's framework: one Limes, in the navigation bar. Hovering him shows the open
+// screen's tip (Settings can turn the tips off); a step opens his bubble by itself and only
+// collapses to "…"; a click on him opens or shrinks it; a step's target wears the gold outline.
+// No Limes on the mat or on any screen. Not a Token: never on the board.
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import React from 'react';
 import { render, cleanup, fireEvent, act } from '@testing-library/react';
@@ -13,18 +13,17 @@ import { SettingsManager } from '../systems/core/SettingsManager.js';
 import * as BoardState from '../systems/board/BoardState.js';
 import * as LimesGuide from '../systems/quests/LimesGuide.js';
 import { LIMES_TEXT, LIMES_SPOTS } from '../systems/quests/limesText.js';
-import { MatFitProvider } from '../ui/components/board/MatFitContext.jsx';
-import { MatLimes } from '../ui/components/limes/MatLimes.jsx';
-import { LimesBlurb, LIMES_BLURBS_SETTING, blurbPlace } from '../ui/components/limes/LimesBlurb.jsx';
+import { NavLimes, LIMES_TIPS_SETTING } from '../ui/components/limes/NavLimes.jsx';
+import { limesTipSpot, limesTipWords, navTipPlace, LIMES_SRC } from '../ui/components/limes/limesTips.js';
 import {
-    getLimes, resetLimes, clickLimes, openLimesStep, closeLimesStep, limesNext, limesClose,
-    matConversation, stepAt, LIMES_MAT
+    getLimes, resetLimes, clickLimes, openLimesStep, closeLimesStep, limesNext, limesClose, limesConversation
 } from '../ui/components/limes/limesStore.js';
-import { limesSizeAt, limesCornerSpot, limesSpotOn, clampLimesSpot, bubbleAcross, LIMES_ART_PX, LIMES_SCALE } from '../ui/components/limes/limesSpot.js';
 import { limesTargetSelector, applyLimesMark, watchLimesMark, LIMES_TARGET, LIMES_MARK_ATTR } from '../ui/components/limes/limesMark.js';
-import { boardArtSteps } from '../ui/components/base/TokenSprite.jsx';
-import { matW, matH } from '../config/matGeometry.js';
 import { LIMES_INK, LIMES_FILL_TOP, LIMES_FILL_FOOT } from '../ui/components/board/speechTone.js';
+import { BubbleMenu } from '../ui/components/nav/BubbleMenu.jsx';
+import { openFightPanel, resetFightPanels } from '../ui/components/combat/fightPanelStore.js';
+import { getAllTokenTypes } from '../config/registries/tokenRegistry.js';
+import { skillOfType } from '../systems/board/supportLinks.js';
 import { GuildUpgradeInspection } from '../ui/components/drawer/GuildUpgradeInspection.jsx';
 import { getUpgradeDef } from '../config/guildUpgrades.js';
 import { TokenCard } from '../ui/components/board/TokenCard.jsx';
@@ -33,108 +32,198 @@ import { KIT_FIGHTS, kitPanelView } from './fixtures/combatKit.js';
 import { EncyclopediaScreen } from '../ui/components/encyclopedia/EncyclopediaScreen.jsx';
 import { ShopPanel } from '../ui/components/drawer/ShopPanel.jsx';
 import { DeckDndProvider } from '../ui/dnd/DndKit.jsx';
-import * as Shop from '../systems/board/Shop.js';
 import { GUILD_HALL_TYPE } from '../systems/atlas/StarterCamp.js';
 
 const h = React.createElement;
 const q = (sel) => document.querySelector(sel);
-
-/** Puts the guild at a place of `kind` (the Starter Camp is 'starter'). */
-function placeGuild(kind) {
-    GameState.state.atlas.regions = { region_1: { id: 'region_1', kind } };
-    GameState.state.atlas.activeRegionId = 'region_1';
-}
-
-const pointer = (type, x, y) => new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, isPrimary: true, button: 0, clientX: x, clientY: y });
+const NAV_UI = { nav: { isActive: () => false, toggle: () => {} } };
 
 beforeEach(() => {
     GameState.initNew();
     resetLimes();
-    SettingsManager.set(LIMES_BLURBS_SETTING, true);
+    resetFightPanels();
+    SettingsManager.set(LIMES_TIPS_SETTING, true);
 });
 afterEach(() => {
     cleanup();
     resetLimes();
+    resetFightPanels();
 });
 
 describe('what Limes says (the store)', () => {
-    it('a click starts the talk; Next steps to the last line and no further; Close ends it', () => {
-        clickLimes();
-        expect(matConversation()).toMatchObject({ kind: 'talk', index: 0, collapsed: false });
-        for (let i = 0; i < LIMES_TEXT.talk.length + 2; i++) limesNext('talk');
-        expect(matConversation().index).toBe(LIMES_TEXT.talk.length - 1);
-        limesClose('talk');
-        expect(matConversation()).toBeNull();
-    });
-
     it('a step opens by itself and stays: Close and a click only collapse it to "…", a click opens it again', () => {
-        clickLimes();
+        expect(clickLimes()).toBe(false);
+        expect(limesConversation()).toBeNull();
         openLimesStep({ id: 'lesson_1', lines: ['One', 'Two'] });
-        // The step replaces the talk.
-        expect(matConversation()).toMatchObject({ kind: 'step', lines: ['One', 'Two'], index: 0, collapsed: false });
-        limesNext('step');
-        expect(matConversation().index).toBe(1);
-        limesClose('step');
-        expect(matConversation()).toMatchObject({ kind: 'step', collapsed: true });
-        clickLimes();
-        expect(matConversation()).toMatchObject({ kind: 'step', collapsed: false, index: 1 });
+        expect(limesConversation()).toMatchObject({ kind: 'step', lines: ['One', 'Two'], index: 0, collapsed: false });
+        limesNext();
+        limesNext();
+        expect(limesConversation().index).toBe(1);
+        limesClose();
+        expect(limesConversation()).toMatchObject({ kind: 'step', collapsed: true });
+        expect(clickLimes()).toBe(true);
+        expect(limesConversation()).toMatchObject({ kind: 'step', collapsed: false, index: 1 });
         closeLimesStep('another');
         expect(getLimes().step).not.toBeNull();
         closeLimesStep('lesson_1');
-        expect(matConversation()).toBeNull();
+        expect(limesConversation()).toBeNull();
     });
 
-    it('a step carried by a screen\'s small Limes leaves the mat\'s Limes free to talk', () => {
-        openLimesStep({ id: 's', lines: 'Look at the Bank', spot: 'bank' });
-        expect(stepAt('bank')).toMatchObject({ id: 's', lines: ['Look at the Bank'] });
-        expect(stepAt(LIMES_MAT)).toBeNull();
-        expect(matConversation()).toBeNull();
-        clickLimes();
-        expect(matConversation().kind).toBe('talk');
-        expect(stepAt('bank')).not.toBeNull();
+    it('a step with an onClose (a big moment) is ended by its Close, which calls it', () => {
+        let heard = 0;
+        openLimesStep({ id: 'm', lines: ['Hooray'], onClose: () => { heard += 1; } });
+        limesClose();
+        expect(getLimes().step).toBeNull();
+        expect(heard).toBe(1);
     });
 
-    it('every word is in the one words file: a talk, a blurb for each spot, the buttons', () => {
-        expect(LIMES_TEXT.talk.length).toBeGreaterThan(1);
-        expect(LIMES_SPOTS).toEqual(['bank', 'shop', 'worldMap', 'guildHall', 'heroDrawer', 'hallStar', 'tokenCard', 'fight', 'encyclopedia', 'foundation']);
+    it('every word is in the one words file: a tip for each screen and the mat, the buttons; no mat talk', () => {
+        expect(LIMES_TEXT.talk).toBeUndefined();
+        expect(LIMES_SPOTS).toEqual(['mat', 'bank', 'shop', 'worldMap', 'guildHall', 'heroDrawer', 'hallStar', 'tokenCard', 'fight', 'encyclopedia', 'foundation']);
         for (const spot of LIMES_SPOTS) expect(LIMES_TEXT.blurbs[spot].length).toBeGreaterThan(10);
+        expect(typeof LIMES_TEXT.skillTips).toBe('object');
         expect(LIMES_TEXT.buttons).toMatchObject({ next: 'Next', close: 'Close', more: '…' });
     });
 });
 
-describe('Limes on the mat: size and spot', () => {
-    it("is drawn in a Token's pixels, on whole screen pixels at every fit", () => {
-        for (const fit of [0.31, 0.55, 0.62, 0.8, 1, 1.37]) {
-            const px = limesSizeAt(fit) * fit;
-            expect(px).toBeCloseTo(LIMES_ART_PX * LIMES_SCALE * boardArtSteps(fit), 6);
-            expect(Math.abs(px - Math.round(px))).toBeLessThan(1e-6);
-        }
-        // A 32 px sprite at the board's whole-step scale (2 at fit 1).
-        expect(limesSizeAt(1)).toBe(64);
+describe('which tip the nav Limes gives (pure)', () => {
+    const skilled = Object.values(getAllTokenTypes()).find(d => d.config?.skill);
+
+    it('the open screen\'s, most specific first; the mat\'s with none open', () => {
+        expect(limesTipSpot({})).toEqual({ spot: 'mat', skill: null });
+        expect(limesTipSpot({ bank: true }).spot).toBe('bank');
+        expect(limesTipSpot({ shop: true }).spot).toBe('shop');
+        expect(limesTipSpot({ worldMap: true }).spot).toBe('worldMap');
+        expect(limesTipSpot({ encyclopedia: true }).spot).toBe('encyclopedia');
+        expect(limesTipSpot({ guildHall: true }).spot).toBe('guildHall');
+        expect(limesTipSpot({ guildHall: true, star: 'roster_size' }).spot).toBe('hallStar');
+        expect(limesTipSpot({ bank: true, heroId: 'h1' }).spot).toBe('heroDrawer');
+        expect(limesTipSpot({ bank: true, heroId: 'h1', tokenType: skilled.id }).spot).toBe('tokenCard');
+        expect(limesTipSpot({ tokenType: skilled.id, fight: true }).spot).toBe('fight');
     });
 
-    it('starts in the bottom-left corner and is kept wholly on the mat', () => {
-        const mat = { w: 1920, h: 1040 };
-        const corner = limesCornerSpot(128, mat);
-        expect(corner.x).toBeLessThan(mat.w / 4);
-        expect(corner.y).toBeGreaterThan(mat.h * 3 / 4);
-        expect(clampLimesSpot({ x: -50, y: 5000 }, 128, mat)).toEqual({ x: 64, y: mat.h - 64 });
-        expect(limesSpotOn({ x: 900, y: 400 }, 128, mat)).toEqual({ x: 900, y: 400 });
-        expect(limesSpotOn(null, 128, mat)).toEqual(corner);
+    it('a card\'s tip carries its skill, and falls back to the card\'s words while that skill has none', () => {
+        const tip = limesTipSpot({ tokenType: skilled.id });
+        expect(tip).toEqual({ spot: 'tokenCard', skill: skillOfType(skilled) });
+        expect(tip.skill).toBe(skilled.config.skill);
+        expect(limesTipWords(tip)).toBe(LIMES_TEXT.skillTips[tip.skill] || LIMES_TEXT.blurbs.tokenCard);
     });
 
-    it('its bubble stays within the mat\'s sides, its tail over Limes', () => {
-        const near = bubbleAcross(60, 300, 1920, 0.5, 20);
-        expect(60 * 0.5 + near.left).toBe(0);
-        expect(near.tail).toBe(30);
-        const mid = bubbleAcross(960, 300, 1920, 0.5);
-        expect(mid.left).toBe(-150);
-        expect(mid.tail).toBe(150);
+    it('on the mat alone, the lesson step\'s line, else the general tip; a screen\'s tip whatever the step', () => {
+        const step = { lines: ['First', 'Second'], index: 1 };
+        expect(limesTipWords({ spot: 'mat' }, step)).toBe('Second');
+        expect(limesTipWords({ spot: 'mat' }, null)).toBe(LIMES_TEXT.blurbs.mat);
+        expect(limesTipWords({ spot: 'bank' }, step)).toBe(LIMES_TEXT.blurbs.bank);
+    });
+
+    it('the bubble sits over Limes\'s head, reaching toward the mat, its tail on his mat side, never off the window', () => {
+        const head = { x: 75, half: 80, top: 700, bottom: 835 };
+        const left = navTipPlace(head, 300, 100, 1920, 1080, 'left');
+        expect(left.above).toBe(true);
+        expect(left.top + 100).toBeLessThan(700);
+        // Clear of the round buttons above him: the box starts past his middle.
+        expect(left.left).toBeGreaterThan(75);
+        expect(left.left + left.tail).toBe(135);
+        const right = navTipPlace({ ...head, x: 1845 }, 300, 100, 1920, 1080, 'right');
+        expect(right.left + 300).toBeLessThan(1845);
+        expect(right.left + right.tail).toBe(1785);
+        const noRoom = navTipPlace({ x: 75, half: 80, top: 20, bottom: 150 }, 300, 100, 1920, 1080, 'left');
+        expect(noRoom.above).toBe(false);
+        expect(noRoom.top).toBeGreaterThanOrEqual(150);
+    });
+});
+
+describe('the nav Limes (drawn)', () => {
+    const mount = (screens = {}) => render(h(NavLimes, { screens, side: 'left' }));
+    const sprite = () => q('[data-limes-sprite]');
+    const words = () => q('[data-nav-limes-bubble] [data-limes-words]')?.textContent ?? null;
+
+    it('is Limes\'s own sprite; hovering him shows the open screen\'s tip in his green, and it follows the screen', () => {
+        const { rerender } = mount();
+        expect(sprite().querySelector('img').getAttribute('src')).toBe(LIMES_SRC);
+        expect(q('[data-nav-limes-bubble]')).toBeNull();
+        fireEvent.pointerEnter(sprite());
+        expect(words()).toBe(LIMES_TEXT.blurbs.mat);
+        expect(q('[data-nav-limes-bubble="tip"] [data-speech-tone]').getAttribute('data-speech-tone')).toBe('limes');
+        rerender(h(NavLimes, { screens: { bank: true } }));
+        expect(words()).toBe(LIMES_TEXT.blurbs.bank);
+        rerender(h(NavLimes, { screens: { shop: true } }));
+        expect(words()).toBe(LIMES_TEXT.blurbs.shop);
+        rerender(h(NavLimes, { screens: { tokenType: GUILD_HALL_TYPE } }));
+        expect(words()).toBe(LIMES_TEXT.blurbs.tokenCard);
+        fireEvent.pointerLeave(sprite());
+        expect(q('[data-nav-limes-bubble]')).toBeNull();
+    });
+
+    it('an open fight window gives the fight\'s tip', () => {
+        mount({ bank: true });
+        act(() => openFightPanel('hero_1'));
+        fireEvent.pointerEnter(sprite());
+        expect(words()).toBe(LIMES_TEXT.blurbs.fight);
+    });
+
+    it('the Settings switch turns the tips off; a step still speaks', () => {
+        SettingsManager.set(LIMES_TIPS_SETTING, false);
+        mount();
+        fireEvent.pointerEnter(sprite());
+        expect(q('[data-nav-limes-bubble]')).toBeNull();
+        act(() => openLimesStep({ id: 'st', lines: ['Buy a Foundation'] }));
+        expect(words()).toBe('Buy a Foundation');
+    });
+
+    it('a step\'s bubble has Next and Close; Close shrinks it to "…", a click on Limes opens it again', () => {
+        mount();
+        act(() => openLimesStep({ id: 'x', lines: ['Hello', 'Again'] }));
+        expect(q('[data-nav-limes-bubble="step"] [data-limes-bubble="step"]')).not.toBeNull();
+        fireEvent.click(q('button[data-limes-next]'));
+        expect(words()).toBe('Again');
+        fireEvent.click(q('button[data-limes-close]'));
+        expect(q('[data-limes-bubble="collapsed"]').textContent).toBe('…');
+        fireEvent.click(sprite());
+        expect(words()).toBe('Again');
+        fireEvent.click(q('button[data-limes-close]'));
+        // Shrunk, a hover on the mat alone shows the step's line as the tip.
+        fireEvent.pointerEnter(sprite());
+        expect(q('[data-nav-limes-bubble="tip"]')).not.toBeNull();
+        expect(words()).toBe('Again');
+    });
+
+    it('stands in the navigation bar, above Settings, and never tucks in', () => {
+        render(h(BubbleMenu, { ui: NAV_UI, side: 'left', limesScreens: {} }));
+        const limes = q('nav [data-nav-limes]');
+        expect(limes).not.toBeNull();
+        expect(limes.closest('[data-nav-bubble]')).toBeNull();
+        const order = [...q('nav').children];
+        const settings = order.findIndex(el => el.querySelector('button[aria-label="Settings"]'));
+        expect(order.indexOf(limes)).toBe(settings - 1);
+    });
+});
+
+describe('no Limes on the mat or on any screen', () => {
+    const noop = () => {};
+    const none = () => expect(document.querySelectorAll('[data-limes-blurb], [data-limes]')).toHaveLength(0);
+
+    it('the Upgrade drawer, the Token card, the fight window, the Encyclopedia and the Shop have none', () => {
+        render(h(GuildUpgradeInspection, { upgradeDef: getUpgradeDef('roster_size'), onClose: noop }));
+        none();
+        cleanup();
+        render(h(TokenCard, { typeId: GUILD_HALL_TYPE, onClose: noop }));
+        expect(q('[data-token-card]')).not.toBeNull();
+        none();
+        cleanup();
+        render(h(FightPanelView, { view: kitPanelView(), fights: KIT_FIGHTS, onClose: noop, onDragStart: noop, logOpen: false, onToggleLog: noop, tab: 'last', onTab: noop }));
+        none();
+        cleanup();
+        render(h(EncyclopediaScreen, { onClose: noop }));
+        none();
+        cleanup();
+        render(h(DeckDndProvider, null, h(ShopPanel, { isOpen: true, onClose: noop })));
+        none();
     });
 });
 
 describe('what the save keeps of Limes', () => {
-    it('its spot and the lessons switch are saved in the guide section, and nowhere on the board', () => {
+    it('the lessons switch is saved in the guide section, and nothing on the board', () => {
         const tokensBefore = BoardState.tokens().length;
         LimesGuide.setLimesSpot({ x: 400.4, y: 300.6 });
         LimesGuide.setLessons(false);
@@ -145,7 +234,7 @@ describe('what the save keeps of Limes', () => {
         expect(LimesGuide.limesSpot()).toBeNull();
     });
 
-    it('a save from before Limes loads with its corner, the lessons switch on and no lessons to give', () => {
+    it('a save from before Limes loads with the lessons switch on and no lessons to give', () => {
         const old = structuredClone(INITIAL_STATE);
         delete old.guide;
         const migrated = migrateState(old, GAME_VERSION);
@@ -153,186 +242,28 @@ describe('what the save keeps of Limes', () => {
     });
 });
 
-describe('Limes on the mat (drawn)', () => {
-    const mount = () => render(h(MatFitProvider, { value: 1 }, h('div', { 'data-mat-board': '' }, h(MatLimes))));
-
-    it('shows only at the Starter Camp', () => {
-        placeGuild('settled');
-        mount();
-        expect(q('[data-limes-sprite]')).toBeNull();
-        cleanup();
-        placeGuild('starter');
-        mount();
-        const sprite = q('[data-limes-sprite]');
-        expect(sprite).not.toBeNull();
-        expect(sprite.getAttribute('data-alpha-test')).toBe('true');
-        // Its corner, at 64 mat units across.
-        expect(sprite.style.width).toBe('64px');
-        expect(parseFloat(sprite.style.top) + 64).toBeGreaterThan(matH() - 100);
-        expect(parseFloat(sprite.style.left)).toBeLessThan(100);
-    });
-
-    it('a click talks: Next, then Close; the bubble is Limes\'s green', () => {
-        placeGuild('starter');
-        mount();
-        const sprite = q('[data-limes-sprite]');
-        act(() => { sprite.dispatchEvent(pointer('pointerdown', 100, 100)); sprite.dispatchEvent(pointer('pointerup', 101, 100)); });
-        const bubble = q('[data-limes-bubble="talk"]');
-        expect(bubble.getAttribute('data-speech-tone')).toBe('limes');
-        expect(bubble.querySelector('[data-limes-fill]')).not.toBeNull();
-        expect(q('[data-limes-words]').textContent).toBe(LIMES_TEXT.talk[0]);
-        fireEvent.click(q('button[data-limes-next]'));
-        expect(q('[data-limes-words]').textContent).toBe(LIMES_TEXT.talk[1]);
-        fireEvent.click(q('button[data-limes-close]'));
-        expect(q('[data-limes-bubble]')).toBeNull();
-    });
-
-    it('a step\'s bubble collapses to "…" and a click on it opens it again', () => {
-        placeGuild('starter');
-        mount();
-        act(() => openLimesStep({ id: 'x', lines: ['Hello'] }));
-        expect(q('[data-limes-bubble="step"]')).not.toBeNull();
-        fireEvent.click(q('button[data-limes-close]'));
-        expect(q('[data-limes-bubble="collapsed"]').textContent).toBe('…');
-        fireEvent.click(q('button[data-limes-more]'));
-        expect(q('[data-limes-bubble="step"]')).not.toBeNull();
-    });
-
-    it('a drag moves Limes and keeps its spot in the save; it is never a Token', () => {
-        placeGuild('starter');
-        mount();
-        const sprite = q('[data-limes-sprite]');
-        const from = { x: parseFloat(sprite.style.left) + 32, y: parseFloat(sprite.style.top) + 32 };
-        act(() => {
-            sprite.dispatchEvent(pointer('pointerdown', 100, 100));
-            sprite.dispatchEvent(pointer('pointermove', 200, 50));
-            sprite.dispatchEvent(pointer('pointermove', 400, -100));
-            sprite.dispatchEvent(pointer('pointerup', 400, -100));
-        });
-        expect(LimesGuide.limesSpot()).toEqual({ x: Math.round(from.x + 300), y: Math.round(from.y - 200) });
-        expect(q('[data-limes-bubble]')).toBeNull();
-        expect(BoardState.tokens().some(t => /slurm|limes/i.test(t.typeId))).toBe(false);
-        expect(parseFloat(q('[data-limes-sprite]').style.left)).toBeCloseTo(from.x + 300 - 32, 0);
-        expect(matW()).toBeGreaterThan(0);
-    });
-});
-
-describe('a screen\'s small Limes', () => {
-    it('hovering it shows that screen\'s blurb', () => {
-        render(h(LimesBlurb, { spot: 'bank' }));
-        const small = q('[data-limes-blurb="bank"]');
-        expect(q('[data-limes-blurb-box]')).toBeNull();
-        fireEvent.pointerEnter(small);
-        expect(q('[data-limes-blurb-box="bank"]').textContent).toBe(LIMES_TEXT.blurbs.bank);
-        expect(q('[data-limes-blurb-box] [data-speech-tone]').getAttribute('data-speech-tone')).toBe('limes');
-        fireEvent.pointerLeave(small);
-        expect(q('[data-limes-blurb-box]')).toBeNull();
-    });
-
-    it('the Settings switch hides it, unless it carries a step: then it glows and its bubble stays open', () => {
-        SettingsManager.set(LIMES_BLURBS_SETTING, false);
-        render(h(LimesBlurb, { spot: 'shop' }));
-        expect(q('[data-limes-blurb]')).toBeNull();
-        act(() => openLimesStep({ id: 'st', lines: ['Buy a Foundation'], spot: 'shop' }));
-        const small = q('[data-limes-blurb="shop"]');
-        expect(small.querySelector('img').getAttribute(LIMES_MARK_ATTR)).toBe('glow');
-        expect(q('[data-limes-blurb-box="shop"] [data-limes-words]').textContent).toBe('Buy a Foundation');
-        fireEvent.click(q('button[data-limes-close]'));
-        expect(q('[data-limes-blurb-box]')).toBeNull();
-        fireEvent.click(small);
-        expect(q('[data-limes-blurb-box="shop"]')).not.toBeNull();
-        act(() => closeLimesStep('st'));
-        expect(q('[data-limes-blurb]')).toBeNull();
-    });
-
-    it('its blurb sits under it, or over it when the window has no room below, never off the window', () => {
-        const under = blurbPlace({ left: 100, top: 10, width: 32, height: 32, right: 132, bottom: 42 }, 300, 80, 1366, 768);
-        expect(under).toMatchObject({ above: false, top: 48, left: 8 });
-        const over = blurbPlace({ left: 1300, top: 700, width: 32, height: 32, right: 1332, bottom: 732 }, 300, 80, 1366, 768);
-        expect(over.above).toBe(true);
-        expect(over.left + 300).toBeLessThanOrEqual(1366 - 8);
-    });
-});
-
-describe('the small Limes on the Upgrade drawer, the Token card, the fight window, the Encyclopedia and the Foundation card', () => {
-    const NEW_SPOTS = ['hallStar', 'tokenCard', 'fight', 'encyclopedia', 'foundation'];
-    const noop = () => {};
-
-    it('each shows its own blurb on hover, is hidden by the Settings switch, and can carry a step', () => {
-        for (const spot of NEW_SPOTS) {
-            render(h(LimesBlurb, { spot }));
-            fireEvent.pointerEnter(q(`[data-limes-blurb="${spot}"]`));
-            expect(q(`[data-limes-blurb-box="${spot}"]`).textContent).toBe(LIMES_TEXT.blurbs[spot]);
-            cleanup();
-            SettingsManager.set(LIMES_BLURBS_SETTING, false);
-            render(h(LimesBlurb, { spot }));
-            expect(q('[data-limes-blurb]')).toBeNull();
-            act(() => openLimesStep({ id: 'st', lines: ['Step words'], spot }));
-            expect(q(`[data-limes-blurb="${spot}"] img`).getAttribute(LIMES_MARK_ATTR)).toBe('glow');
-            expect(q(`[data-limes-blurb-box="${spot}"] [data-limes-words]`).textContent).toBe('Step words');
-            act(() => closeLimesStep('st'));
-            cleanup();
-            SettingsManager.set(LIMES_BLURBS_SETTING, true);
-        }
-    });
-
-    it('a step that makes a hidden small Limes appear places its bubble beside it, not off the screen', () => {
-        SettingsManager.set(LIMES_BLURBS_SETTING, false);
-        render(h(LimesBlurb, { spot: 'hallStar' }));
-        act(() => openLimesStep({ id: 'st', lines: ['Step words'], spot: 'hallStar' }));
-        expect(q('[data-limes-blurb-box="hallStar"]').style.transform).not.toContain('-9999');
-    });
-
-    it('the Upgrade drawer has one, in the corner opposite its X', () => {
-        render(h(GuildUpgradeInspection, { upgradeDef: getUpgradeDef('roster_size'), onClose: noop }));
-        expect(document.querySelectorAll('[data-limes-blurb="hallStar"]')).toHaveLength(1);
-    });
-
-    it('the Token card has none, opened from the mat or not (owner 2026-11-30: Limes left its band)', () => {
-        render(h(TokenCard, { typeId: GUILD_HALL_TYPE, onClose: noop }));
-        expect(q('[data-token-card]')).not.toBeNull();
-        expect(q('[data-limes-blurb]')).toBeNull();
-        cleanup();
-        render(h(TokenCard, { typeId: GUILD_HALL_TYPE }));
-        expect(q('[data-token-card]')).not.toBeNull();
-        expect(q('[data-limes-blurb]')).toBeNull();
-    });
-
-    it('the fight window has one in its arena\'s corner, clear of the title bar', () => {
-        render(h(FightPanelView, { view: kitPanelView(), fights: KIT_FIGHTS, onClose: noop, onDragStart: noop, logOpen: false, onToggleLog: noop, tab: 'last', onTab: noop }));
-        const small = q('[data-fight-limes] [data-limes-blurb="fight"]');
-        expect(small).not.toBeNull();
-        expect(small.closest('[data-fight-titlebar]')).toBeNull();
-        expect(q('[data-fight-limes]').parentElement.querySelector('[data-fight-arena]')).not.toBeNull();
-    });
-
-    it('the Encyclopedia has one beside its close button', () => {
-        render(h(EncyclopediaScreen, { onClose: noop }));
-        expect(q('[data-codex-book] [data-limes-blurb="encyclopedia"]')).not.toBeNull();
-    });
-
-    it('the Shop has one on its first Foundation card only', () => {
-        const first = Shop.catalogue().find(item => Shop.buildsOf(item.typeId).length > 0);
-        expect(first).toBeTruthy();
-        render(h(DeckDndProvider, null, h(ShopPanel, { isOpen: true, onClose: noop })));
-        const all = document.querySelectorAll('[data-limes-blurb="foundation"]');
-        expect(all).toHaveLength(1);
-        expect(all[0].closest('[data-shop-item]').getAttribute('data-shop-item')).toBe(first.typeId);
-    });
-});
-
 describe('the gold outline on a step\'s target', () => {
     it('finds a Token, a type, a nav bubble, a Bank item and a Hall star', () => {
         expect(limesTargetSelector({ kind: LIMES_TARGET.TOKEN, id: 't1' })).toBe('[data-token-art="true"][data-token-id="t1"]');
         expect(limesTargetSelector({ kind: LIMES_TARGET.TOKEN_TYPE, id: 'token_guild_hall' })).toBe('[data-token-art="true"][data-token-type="token_guild_hall"]');
-        expect(limesTargetSelector({ kind: LIMES_TARGET.NAV, id: 'bank' })).toBe('[id="bank-bubble-target"] > button');
+        expect(limesTargetSelector({ kind: LIMES_TARGET.NAV, id: 'bank' })).toBe('[id="bank-bubble-target"] [data-bubble-slide] > button');
         expect(limesTargetSelector({ kind: LIMES_TARGET.BANK_ITEM, id: 'item_oak_wood' })).toBe('[data-bank-item="item_oak_wood"]');
         expect(limesTargetSelector({ kind: LIMES_TARGET.HALL_STAR, id: 'roster_size' })).toBe('[data-hall-node="roster_size"]');
         expect(limesTargetSelector({ kind: 'nope', id: 'x' })).toBeNull();
         expect(limesTargetSelector(null)).toBeNull();
     });
 
-    it('marks what the step names, unmarks what it no longer names, and leaves a small Limes\'s glow alone', () => {
+    it('a nav bubble a step names is found in the bar, and stays popped out while outlined', () => {
+        render(h(BubbleMenu, { ui: NAV_UI, side: 'left', limesScreens: {} }));
+        applyLimesMark(limesTargetSelector({ kind: LIMES_TARGET.NAV, id: 'bank' }));
+        const marked = document.querySelectorAll(`[${LIMES_MARK_ATTR}="target"]`);
+        expect(marked).toHaveLength(1);
+        expect(marked[0].closest('#bank-bubble-target')).not.toBeNull();
+        expect(marked[0].closest('[data-bubble-slide]').className).toContain('has-[[data-limes-mark]]:translate-x-0');
+        applyLimesMark(null);
+    });
+
+    it('marks what the step names, unmarks what it no longer names, and leaves any other mark alone', () => {
         document.body.innerHTML = '<div data-bank-item="a"></div><div data-bank-item="b"></div><img data-limes-mark="glow">';
         applyLimesMark('[data-bank-item="a"]');
         expect(q('[data-bank-item="a"]').getAttribute(LIMES_MARK_ATTR)).toBe('target');

@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-// Limes's lessons, spoken: the step the guild is on opens Limes's bubble through the Limes the
-// player can see (the Starter Camp's on the mat, a screen's small Limes while that screen is
-// open), outlines what it names, closes when the step is done; a big moment is said once and ended
-// by its Close; the lessons off (or none) say nothing; the goal's arrival opens the world map.
+// Limes's lessons, spoken: the step the guild is on opens the nav Limes's bubble in the words for
+// the open screen (else its mat words, at the Starter Camp), outlines what it names, closes when the
+// step is done; a big moment is said once and ended by its Close; the lessons off (or none) say
+// nothing; the goal's arrival opens the world map.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import React from 'react';
 import { render, cleanup, act } from '@testing-library/react';
@@ -15,8 +15,7 @@ import { LESSON_TARGETS, lessonSteps, GOAL_STEP } from '../systems/quests/lesson
 import { LIMES_TEXT } from '../systems/quests/limesText.js';
 import { LimesLessonSpeaker } from '../ui/components/limes/LimesLessonSpeaker.jsx';
 import { lessonSpeech, fillLessonWords, LESSON_OUTLINES } from '../ui/components/limes/lessonScreens.js';
-import { getLimes, resetLimes, limesClose, collapseLimesStep, openLimesStep, LIMES_MAT } from '../ui/components/limes/limesStore.js';
-import { LimesBlurb } from '../ui/components/limes/LimesBlurb.jsx';
+import { getLimes, resetLimes, limesClose, collapseLimesStep } from '../ui/components/limes/limesStore.js';
 import { LIMES_TARGET } from '../ui/components/limes/limesMark.js';
 import { useWorldMapRequests, WorldMapRequests } from '../ui/hooks/useWorldMapRequests.js';
 import { DeckDndContext } from '../ui/dnd/DndKit.jsx';
@@ -55,7 +54,7 @@ describe('where a step speaks (pure)', () => {
 
     it('on the mat at the Starter Camp, outlining what it names; nowhere when the guild is away and no screen is open', () => {
         expect(at('bush')).toMatchObject({
-            spot: LIMES_MAT,
+            where: 'mat',
             lines: [...LIMES_TEXT.lessons.bush.mat],
             target: { kind: LIMES_TARGET.TOKEN_TYPE, id: LESSON_TARGETS.berryBush }
         });
@@ -63,37 +62,37 @@ describe('where a step speaks (pure)', () => {
         expect(at('collect').target).toBeNull();
     });
 
-    it('through the open screen\'s small Limes when the step has words for it', () => {
+    it('in the open screen\'s words when the step has some', () => {
         expect(at('axe', { bank: true })).toMatchObject({
-            spot: 'bank', target: { kind: LIMES_TARGET.BANK_ITEM, id: LESSON_TARGETS.woodaxe }
+            where: 'bank', target: { kind: LIMES_TARGET.BANK_ITEM, id: LESSON_TARGETS.woodaxe }
         });
-        expect(at('axe')).toMatchObject({ spot: LIMES_MAT, target: { kind: LIMES_TARGET.NAV, id: 'bank' } });
-        // Away from the camp, a screen's Limes still speaks.
-        expect(at('axe', { bank: true }, false)).toMatchObject({ spot: 'bank' });
-        expect(at('foundation', { shop: true })).toMatchObject({ spot: 'foundation' });
-        expect(at('settle', { worldMap: true })).toMatchObject({ spot: 'worldMap' });
-        expect(at('settle')).toMatchObject({ spot: LIMES_MAT, target: { kind: LIMES_TARGET.NAV, id: 'atlas' } });
+        expect(at('axe')).toMatchObject({ where: 'mat', target: { kind: LIMES_TARGET.NAV, id: 'bank' } });
+        // Away from the camp, a screen's words are still said.
+        expect(at('axe', { bank: true }, false)).toMatchObject({ where: 'bank' });
+        expect(at('foundation', { shop: true })).toMatchObject({ where: 'shop' });
+        expect(at('settle', { worldMap: true })).toMatchObject({ where: 'worldMap' });
+        expect(at('settle')).toMatchObject({ where: 'mat', target: { kind: LIMES_TARGET.NAV, id: 'atlas' } });
     });
 
-    it('Bunk Beds: the Hall\'s Limes outlines the star; its Upgrade drawer\'s Limes speaks only on Bunk Beds', () => {
+    it('Bunk Beds: the Hall\'s words outline the star; its Upgrade drawer\'s words come only on Bunk Beds', () => {
         expect(at('bunk_beds', { guildHall: true })).toMatchObject({
-            spot: 'guildHall', target: { kind: LIMES_TARGET.HALL_STAR, id: LESSON_TARGETS.bunkBeds }
+            where: 'guildHall', target: { kind: LIMES_TARGET.HALL_STAR, id: LESSON_TARGETS.bunkBeds }
         });
-        expect(at('bunk_beds', { guildHall: true, star: 'bank_tabs' })).toMatchObject({ spot: 'guildHall' });
-        expect(at('bunk_beds', { guildHall: true, star: LESSON_TARGETS.bunkBeds })).toMatchObject({ spot: 'hallStar', target: null });
-        expect(at('bunk_beds')).toMatchObject({ spot: LIMES_MAT, target: { kind: LIMES_TARGET.NAV, id: 'guild' } });
+        expect(at('bunk_beds', { guildHall: true, star: 'bank_tabs' })).toMatchObject({ where: 'guildHall' });
+        expect(at('bunk_beds', { guildHall: true, star: LESSON_TARGETS.bunkBeds })).toMatchObject({ where: 'hallStar', target: null });
+        expect(at('bunk_beds')).toMatchObject({ where: 'mat', target: { kind: LIMES_TARGET.NAV, id: 'guild' } });
     });
 
-    it('a step with no words for the open screen stays with the mat\'s Limes', () => {
-        expect(at('chop', { bank: true })).toMatchObject({ spot: LIMES_MAT });
+    it('a step with no words for the open screen says its mat words', () => {
+        expect(at('chop', { bank: true })).toMatchObject({ where: 'mat' });
         expect(at('chop', { bank: true }, false)).toBeNull();
     });
 
-    it('a big moment comes first, through the first Limes the player can see, with no outline', () => {
+    it('a big moment comes first, on any screen, with no outline', () => {
         const moment = (screens, atCamp) => lessonSpeech({ stepId: 'chop', moment: 'first_settle' }, screens, atCamp);
-        expect(moment({}, true)).toMatchObject({ spot: LIMES_MAT, moment: 'first_settle', target: null, lines: [...LIMES_TEXT.moments.first_settle] });
-        expect(moment({ bank: true }, true)).toMatchObject({ spot: 'bank', moment: 'first_settle' });
-        expect(moment({ guildHall: true, star: 'roster_size' }, true)).toMatchObject({ spot: 'guildHall' });
+        expect(moment({}, true)).toMatchObject({ key: 'moment:first_settle', moment: 'first_settle', target: null, lines: [...LIMES_TEXT.moments.first_settle] });
+        expect(moment({ bank: true }, true)).toMatchObject({ key: 'moment:first_settle', moment: 'first_settle' });
+        expect(moment({ guildHall: true, star: 'roster_size' }, true)).toMatchObject({ moment: 'first_settle' });
         // Away from the camp the moment is not said, even with a screen open; the step can't speak either.
         expect(moment({ bank: true }, false)).toBeNull();
         expect(moment({ guildHall: true, star: 'roster_size' }, false)).toBeNull();
@@ -150,7 +149,7 @@ describe('⭐ the speaker (drawn)', () => {
 
     it('opens the step on the mat at a new game, outlined; moves on as each step is done', async () => {
         mount();
-        expect(step()).toMatchObject({ id: 'lesson:bush:mat', spot: LIMES_MAT, collapsed: false });
+        expect(step()).toMatchObject({ id: 'lesson:bush:mat', collapsed: false });
         expect(step().target).toEqual({ kind: LIMES_TARGET.TOKEN_TYPE, id: LESSON_TARGETS.berryBush });
         await act(async () => report('bush'));
         expect(step()).toMatchObject({ id: 'lesson:collect:mat' });
@@ -167,12 +166,12 @@ describe('⭐ the speaker (drawn)', () => {
         expect(step()).toMatchObject({ id: 'lesson:axe:mat' });
         act(() => collapseLimesStep(true));
         rerender(h(LimesLessonSpeaker, { screens: { bank: true } }));
-        expect(step()).toMatchObject({ id: 'lesson:axe:bank', spot: 'bank', collapsed: false });
+        expect(step()).toMatchObject({ id: 'lesson:axe:bank', collapsed: false });
         rerender(h(LimesLessonSpeaker, { screens: {} }));
         expect(step()).toMatchObject({ id: 'lesson:axe:mat', collapsed: true });
     });
 
-    it('at another place Limes keeps quiet on the mat, and speaks again back at the camp', async () => {
+    it('at another place Limes keeps quiet about the mat, and speaks again back at the camp', async () => {
         mount();
         expect(step()).not.toBeNull();
         await act(async () => placeGuild('settled'));
@@ -214,7 +213,7 @@ describe('⭐ the speaker (drawn)', () => {
     it('the first settle\'s moment: said once, before the step; its Close ends it and it is not said again', async () => {
         mount();
         await act(async () => report('settle'));
-        expect(step()).toMatchObject({ id: 'moment:first_settle:mat', spot: LIMES_MAT });
+        expect(step()).toMatchObject({ id: 'moment:first_settle' });
         expect(LimesLessons.dueMoment()).toBe('first_settle');
         await act(async () => limesClose('step'));
         expect(LimesLessons.dueMoment()).toBeNull();
@@ -275,35 +274,3 @@ describe('Limes shows the world map when the goal arrives', () => {
         expect(open).toHaveBeenCalledTimes(1);
     });
 });
-
-describe('a step\'s bubble on a screen that glides in follows its Limes', () => {
-    it('placed where the Limes is at first (below the screen), it moves with it frame by frame, then stops', () => {
-        const frames = [];
-        vi.stubGlobal('requestAnimationFrame', (fn) => { frames.push(fn); return frames.length; });
-        vi.stubGlobal('cancelAnimationFrame', () => {});
-        let top = 900;
-        const rect = () => ({ left: 40, top, width: 32, height: 32, right: 72, bottom: top + 32, x: 40, y: top });
-        try {
-            render(h(LimesBlurb, { spot: 'worldMap' }));
-            const sprite = document.querySelector('[data-limes-blurb="worldMap"]');
-            sprite.getBoundingClientRect = rect;
-            act(() => openLimesStep({ id: 'goal', lines: ['Settle a place!'], spot: 'worldMap' }));
-            const box = () => document.querySelector('[data-limes-blurb-box="worldMap"]');
-            const at = () => Number(/translate3d\(-?\d+px, (-?\d+)px/.exec(box().style.transform)?.[1]);
-            const before = at();
-            // The world map glides up: the Limes ends near the top of the window.
-            let time = 0;
-            const run = (n) => { for (let i = 0; i < n && frames.length; i++) { const fn = frames.shift(); time += 16; act(() => fn(time)); } };
-            for (const y of [700, 400, 120, 40]) { top = y; run(1); }
-            const after = at();
-            expect(after).toBeLessThan(before);
-            expect(after).toBeGreaterThan(40);
-            // Still for a while: the following stops.
-            run(40);
-            expect(frames).toHaveLength(0);
-        } finally {
-            vi.unstubAllGlobals();
-        }
-    });
-});
-

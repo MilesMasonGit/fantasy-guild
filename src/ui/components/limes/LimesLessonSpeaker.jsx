@@ -20,11 +20,11 @@ function lessonSignature() {
 }
 
 /**
- * Limes's lessons, spoken: opens Limes's bubble on the step the guild is on (`LimesLessons`),
- * through the Limes the player can see (`lessonSpeech`), and closes it when the step is done.
- * Draws nothing itself; mounted once. With the lessons off, or in a game with none, it says
- * nothing. A bubble the player shrank stays shrunk when the same step comes back to the same
- * Limes (after a look at another screen).
+ * Limes's lessons, spoken: opens the nav Limes's bubble on the step the guild is on
+ * (`LimesLessons`), in the open screen's words (`lessonSpeech`), and closes it when the step is
+ * done. Draws nothing itself; mounted once. With the lessons off, or in a game with none, it says
+ * nothing. A bubble the player shrank stays shrunk when the same step's same words come back
+ * (after a look at another screen).
  * @param {{ screens: { guildHall?: boolean, star?: string|null, worldMap?: boolean, bank?: boolean, shop?: boolean } }} props
  */
 export function LimesLessonSpeaker({ screens }) {
@@ -55,7 +55,6 @@ export function LimesLessonSpeaker({ screens }) {
         openLimesStep({
             id: speech.key,
             lines: speech.lines,
-            spot: speech.spot,
             target: speech.target,
             collapsed: shrunk.current.get(speech.key) ?? false,
             onClose: moment ? () => LimesLessons.hearMoment(moment) : null

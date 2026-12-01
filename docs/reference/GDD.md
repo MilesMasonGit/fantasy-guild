@@ -1939,12 +1939,12 @@ Tokens carry **named effects** from a shared library (`data/effects.json`,
   the opening's small slime exists). Then the **goal**: Limes opens the world map and names
   settling a place, until one is settled; the first settle is Limes's first **big moment** line.
   Each step opens Limes's bubble by itself and outlines what it names in hard gold; it speaks
-  through the Limes the player can see (the mat's at the Starter Camp, or the small Limes of the
-  Bank, the Shop's Foundation card, the Guild Hall, Bunk Beds' Upgrade drawer, the world map,
-  while that screen is open) and stays until the step is done. **Guides, never locks**: nothing is
+  from Limes in the navigation bar, in its words for the open screen (the Bank, the Shop, the
+  Guild Hall, Bunk Beds' Upgrade drawer, the world map) or else its mat words, and stays until the
+  step is done. **Guides, never locks**: nothing is
   disabled, every step counts from the start, so one done early is simply done when its turn
   comes. **No rewards.** Progress counts from the engine's own events, is kept in the save, and holds through a catch-up, a reload and travel. Lessons off:
-  the same start, Limes never speaks by itself (it still talks when clicked). A game made before
+  the same start, Limes never speaks by itself (his tips on hover stay). A game made before
   the lessons has none. Every word is in `limesText.js`; the steps and the ids they name in
   `lessonPlan.js`. *(`src/systems/quests/LimesLessons.js`, `ui/components/limes/`)*
 - **Quests and bounties are cut for now** (owner 2026-11-21, T-637: "Probably cutting quests and

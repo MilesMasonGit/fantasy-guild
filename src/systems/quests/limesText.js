@@ -2,33 +2,27 @@
 //
 // The owner reads and edits these at the eye-check. Limes is cheerful and blobby: short, warm,
 // a little silly, clear words, easy to translate. Everything here is a draft until then.
-//   talk     what Limes says when the player clicks it on the Starter Camp, one bubble per line
-//   blurbs   what each screen's small Limes says on hover: that screen's basic mechanic
-//   lessons  each lesson step's words, by where Limes says them (below)
-//   moments  what Limes says once at a big moment
-//   buttons  the words on the bubble's buttons
+//   blurbs     the tip the nav Limes shows on hover, by the screen that is open (`mat`: none is)
+//   skillTips  the tip on hover while the card of a node or building of that skill is open,
+//              by skill id; a skill with none falls back to `blurbs.tokenCard`
+//   lessons    each lesson step's words, by the screen open (below)
+//   moments    what Limes says once at a big moment
+//   buttons    the words on the bubble's buttons
 //
-// A lesson step speaks through the Limes the player can see: on the Starter Camp's mat (`mat`),
-// or a screen's small Limes while that screen is open (`bank`, `shop`, `guildHall`, `hallStar`,
-// `worldMap`). Words for a screen make the step speak there; a step with none for the open
-// screen stays with the mat's Limes. Each entry is one bubble per line (Next between them).
+// A lesson step speaks from the nav Limes in the words for the open screen (`bank`, `shop`,
+// `guildHall`, `hallStar`, `worldMap`) when it has some, else its `mat` words. Each entry is one
+// bubble per line (Next between them).
 // The steps and what counts for each are `lessonPlan.js`. A name in braces is filled in from the
 // content as Limes says it, so the words follow the ids in `LESSON_TARGETS`: {foundation} the
 // Foundation, {building} Crafting's building, {craft} the craft suggested, {foe} the first foe,
 // {defeatLoss} and {defeatGear} the Defeat penalty, worded from `DEFEAT_PENALTY`.
 
 export const LIMES_TEXT = Object.freeze({
-    /** Limes's name, as the bubble and the small sprites are labelled for screen readers. */
+    /** Limes's name, as the nav Limes and its bubble are labelled for screen readers. */
     name: 'Limes',
 
-    talk: Object.freeze([
-        'Blorp! Hello, guild master! I am Limes. I live here at the camp.',
-        'Drag a hero onto a Token and they get to work. Trees give wood, bushes give berries. Easy!',
-        'Lost? Look for my little face around the screens. Hover me and I explain things.',
-        'You can drag me anywhere on the camp, too. I like a nice view. Blorp!'
-    ]),
-
     blurbs: Object.freeze({
+        mat: 'Blorp! Drag a hero onto a node or building to give them a task. Right-click one to see its card. Hover loot to collect it.',
         bank: 'This is the Bank! Everything your heroes gather lands here. Drag a tool or some food onto a hero on the bar below to give it to them.',
         shop: 'The Shop! Drag a card onto the mat to buy it and place it. A Foundation becomes a building once a hero builds it.',
         worldMap: 'The world map! Your guild lives in the middle. Click a place to see what grows there, and settle new places as your guild grows.',
@@ -40,6 +34,8 @@ export const LIMES_TEXT = Object.freeze({
         encyclopedia: 'The Encyclopedia! It remembers every item and Token you find. Search for anything to see where it comes from and what it is good for.',
         foundation: 'A Foundation! Place it on the mat, then send a hero to build it into a real building. Changed your mind? Drag it back here before it is built.'
     }),
+
+    skillTips: Object.freeze({}),
 
     lessons: Object.freeze({
         // 1. Drag your hero to a Redberry Bush.
@@ -125,5 +121,5 @@ export const LIMES_TEXT = Object.freeze({
     })
 });
 
-/** The spots that have a small Limes with a blurb, in the order the eye-check walks them. */
+/** The screens the nav Limes has a tip for. */
 export const LIMES_SPOTS = Object.freeze(Object.keys(LIMES_TEXT.blurbs));

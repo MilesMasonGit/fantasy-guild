@@ -51,7 +51,6 @@ import TestDashboard from './components/TestDashboard.jsx';
 import CatchUpOverlay from './components/hud/CatchUpOverlay.jsx';
 import MatTopBar, { MatLogo, SHOW_MAT_COUNTS } from './components/board/MatTopBar.jsx';
 import MatControls from './components/board/MatControls.jsx';
-import { LimesBlurb } from './components/limes/LimesBlurb.jsx';
 import { LimesTargetMark } from './components/limes/LimesTargetMark.jsx';
 import { LimesLessonSpeaker } from './components/limes/LimesLessonSpeaker.jsx';
 import MatRegionName from './components/board/MatRegionName.jsx';
@@ -196,11 +195,13 @@ const ReactRoot = () => {
     }, [isGuildView, handleCloseGuildHall, ui.fullscreen]);
     useShowOnMat({ awayOpen: isGuildView || isAtlasOpen, bookOpen: isEncyclopediaOpen, backToMat });
 
-    // What is open, for the screen whose small Limes speaks a lesson step.
+    // What is open, for the nav Limes's tip and the words a lesson step speaks in.
     const isShopOpen = ui.shop.isOpen;
+    const cardType = ui.inspect.selection?.type === 'token' ? (ui.inspect.selection.id ?? null) : null;
     const limesScreens = React.useMemo(() => ({
-        guildHall: isGuildView, star: hallStarId, worldMap: isAtlasOpen, bank: isBankOpen, shop: isShopOpen
-    }), [isGuildView, hallStarId, isAtlasOpen, isBankOpen, isShopOpen]);
+        guildHall: isGuildView, star: hallStarId, worldMap: isAtlasOpen, bank: isBankOpen, shop: isShopOpen,
+        encyclopedia: isEncyclopediaOpen, heroId: inspectHeroId, tokenType: cardType
+    }), [isGuildView, hallStarId, isAtlasOpen, isBankOpen, isShopOpen, isEncyclopediaOpen, inspectHeroId, cardType]);
 
     return (
         <DeckDndProvider>
@@ -224,7 +225,7 @@ const ReactRoot = () => {
                         )}
                     />
 
-                    {!menuRight && <BubbleMenu ui={ui} side="left" />}
+                    {!menuRight && <BubbleMenu ui={ui} side="left" limesScreens={limesScreens} />}
                     {/**
                      * The mat's column, under the camera that looks up from the mat to the Hall's
                      * sky (`HallCamera`). `min-w-0`: the column takes the room it is given, not its
@@ -255,9 +256,6 @@ const ReactRoot = () => {
                                             selectedUpgradeId={hallStarId}
                                             onSelectUpgrade={(def) => setHallStarId(def.id)}
                                         />
-                                        <div className="absolute left-3 top-3 z-10">
-                                            <LimesBlurb spot="guildHall" />
-                                        </div>
                                     </div>
                                 </>
                             }
@@ -360,7 +358,7 @@ const ReactRoot = () => {
                             </div>
                         </div>
                     </div>
-                    {menuRight && <BubbleMenu ui={ui} side="right" />}
+                    {menuRight && <BubbleMenu ui={ui} side="right" limesScreens={limesScreens} />}
                     {/* The Guild Hall's Upgrade drawer, opened by a click on a star. */}
                     <ErrorBoundary label="HallUpgradeDrawer" corner={menuRight ? 'top-left' : 'top-right'}>
                         <HallUpgradeDrawer

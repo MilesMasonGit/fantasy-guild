@@ -628,7 +628,7 @@ describe('the world map has no cartographer\'s note: Limes speaks the goal', () 
         expect(LimesLessons.currentStep()?.id).toBe('settle');
         const { container } = screen();
         expect(q(container, '[data-world-note]')).toBeNull();
-        expect(q(container, '[data-limes-blurb="worldMap"]')).toBeTruthy();
+        // Limes speaks it from the navigation bar, not from the map.
     });
 });
 
