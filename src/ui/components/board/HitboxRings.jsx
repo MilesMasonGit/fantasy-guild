@@ -13,122 +13,102 @@ import * as BoardState from '../../../systems/board/BoardState.js';
 import { hitRadiusOf, minGap, roomRadiusOf } from '../../../systems/board/MatPlacement.js';
 
 /**
- * ⚠️ PROTOTYPE for the owner's pick (brief 1020 H2, T-821), off unless a look is switched on:
- * `globalThis.__hitboxRingLook = 'A' | 'B' | 'C'` before a drag (the capture script's switch,
- * `docs/active/research/hitbox_rings/capture_game.mjs`). Not a feature yet: the real build waits for
- * the owner's pick, and this file goes or becomes it.
- *
- * During a Token drag, its hitbox (`hitRadiusOf`) as a faint pixel circle on its landing, and the
+ * The hitbox rings of a Token drag (owner's look C, 2026-12-01): the carried Token's hitbox
+ * (`hitRadiusOf`) as a faint pale blue pixel circle, two art pixels wide, on its landing, and the
  * same round each Token near it (within one Token's width of touching). Where two circles meet or
- * would meet, both brighten at the meeting point, more the closer they are.
+ * would meet, both brighten in a wide soft glow, more the closer they are.
+ * The carried Token's own ring is drawn on the mat, so it shows round its ghost, not over it.
  */
-export const HITBOX_LOOKS = Object.freeze({
-    // Faint white, one art pixel; the meeting point a short, sharp white arc.
-    A: { colour: '#ffffff', base: 0.22, peak: 1, width: 1, spread: 24, soft: false, shadow: false, spark: false },
-    // Gold over its black shadow, as the reach ring; the meeting point a solid gold arc with a spark between.
-    B: { colour: '#f2c14e', base: 0.4, peak: 1, width: 1, spread: 32, soft: false, shadow: true, spark: true },
-    // Pale blue, two art pixels; the meeting point a wide, soft glow.
-    C: { colour: '#bfefff', base: 0.16, peak: 0.95, width: 2, spread: 60, soft: true, shadow: false, spark: false }
-});
+export const RING_LOOK = Object.freeze({ colour: '#bfefff', base: 0.16, peak: 0.95, width: 2, spread: 60 });
 
-const lookNow = () => HITBOX_LOOKS[globalThis.__hitboxRingLook] || null;
+/** How far beyond touching a neighbour still shows its ring: one Token's width (the carried one's). */
+export const nearRange = (typeId) => 2 * roomRadiusOf(typeId);
 
-export const HitboxRings = memo(function HitboxRings({ matRef }) {
-    const { isDragging, activePayload } = useActiveDrag();
-    if (!isDragging || activePayload?.kind !== DRAG_KIND.TOKEN || !lookNow()) return null;
-    return <Rings matRef={matRef} payload={activePayload} />;
-});
+/**
+ * The rings a drag shows, in mat units: the carried Token's first, then each neighbour's, each with
+ * the directions it meets the other in and how close (`k`, 0 at the range's edge, 1 touching).
+ * Pure apart from the Token list it is handed.
+ */
+export function hitboxRingsAt(typeId, landing, tokens, movingId = null) {
+    const range = nearRange(typeId);
+    const mine = { id: movingId, x: landing.x, y: landing.y, r: hitRadiusOf(typeId), meets: [] };
+    const out = [mine];
+    for (const t of tokens) {
+        if (t.id === movingId || !Number.isFinite(t.x) || !Number.isFinite(t.y)) continue;
+        const dx = t.x - landing.x;
+        const dy = t.y - landing.y;
+        const gap = Math.hypot(dx, dy) - minGap(typeId, t.typeId);
+        if (gap > range) continue;
+        const k = Math.max(0, Math.min(1, 1 - gap / range));
+        const angle = Math.atan2(dy, dx);
+        mine.meets.push({ angle, k });
+        out.push({ id: t.id, x: t.x, y: t.y, r: hitRadiusOf(t.typeId), meets: [{ angle: angle + Math.PI, k }] });
+    }
+    return out;
+}
 
-/** Each ring's cells grouped by how bright they are, so a ring is a handful of paths. */
-function ringPaths(rPx, meets, look) {
+/**
+ * One ring's cells (`rPx` art pixels, `RING_LOOK.width` wide) as SVG paths grouped by opacity: faint
+ * everywhere, rising in a soft cosine glow towards each meeting direction.
+ * @returns {Array<[number, string]>} [opacity, path] pairs
+ */
+export function ringPaths(rPx, meets) {
     const levels = new Map();
-    const cells = [];
-    for (let w = 0; w < look.width; w++) cells.push(...pixelRingCells(rPx - w));
-    const spread = (look.spread * Math.PI) / 180;
-    for (const [x, y] of cells) {
-        const a = Math.atan2(y + 0.5, x + 0.5);
-        let s = 0;
-        for (const m of meets) {
-            let d = Math.abs(a - m.angle);
-            if (d > Math.PI) d = 2 * Math.PI - d;
-            if (d >= spread) continue;
-            const t = d / spread;
-            const fall = look.soft ? (Math.cos(t * Math.PI) + 1) / 2 : 1 - t * t;
-            s = Math.max(s, m.k * fall);
+    const spread = (RING_LOOK.spread * Math.PI) / 180;
+    for (let w = 0; w < RING_LOOK.width; w++) {
+        for (const [x, y] of pixelRingCells(rPx - w)) {
+            const a = Math.atan2(y + 0.5, x + 0.5);
+            let s = 0;
+            for (const m of meets) {
+                let d = Math.abs(a - m.angle);
+                if (d > Math.PI) d = 2 * Math.PI - d;
+                if (d < spread) s = Math.max(s, m.k * (Math.cos((d / spread) * Math.PI) + 1) / 2);
+            }
+            // Ten steps of opacity keep a ring to a handful of paths.
+            const alpha = Math.round((RING_LOOK.base + (RING_LOOK.peak - RING_LOOK.base) * s) * 10) / 10;
+            levels.set(alpha, (levels.get(alpha) || '') + `M${x} ${y}h1v1h-1z`);
         }
-        const alpha = Math.round((look.base + (look.peak - look.base) * s) * 10) / 10;
-        if (!levels.has(alpha)) levels.set(alpha, '');
-        levels.set(alpha, levels.get(alpha) + `M${x} ${y}h1v1h-1z`);
     }
     return [...levels.entries()];
 }
 
-function Rings({ matRef, payload }) {
+export const HitboxRings = memo(function HitboxRings({ matRef, boardTokens = null }) {
+    const { isDragging, activePayload } = useActiveDrag();
+    if (!isDragging || activePayload?.kind !== DRAG_KIND.TOKEN) return null;
+    return <Rings matRef={matRef} payload={activePayload} boardTokens={boardTokens} />;
+});
+
+function Rings({ matRef, payload, boardTokens }) {
     const landing = useTokenDragLanding(matRef);
     const mat = useMatSize();
     const artScale = boardScaleAt(useMatFit());
-    const look = lookNow();
-    const key = landing ? `${Math.round(landing.x)}|${Math.round(landing.y)}|${artScale}|${globalThis.__hitboxRingLook}` : '';
+    // ⚠️ Worked out only when the landing moves a whole mat unit or the mat changes, never per frame.
+    const lx = landing ? Math.round(landing.x) : null;
+    const ly = landing ? Math.round(landing.y) : null;
     const rings = useMemo(() => {
-        if (!landing || !look) return null;
-        const typeId = payload.typeId;
-        const movingId = payload.from?.instanceId || null;
-        const range = 2 * roomRadiusOf(typeId);
-        const mine = { x: landing.x, y: landing.y, r: hitRadiusOf(typeId), meets: [] };
-        const out = [mine];
-        const sparks = [];
-        for (const t of BoardState.tokens()) {
-            if (t.id === movingId || !Number.isFinite(t.x)) continue;
-            const dx = t.x - landing.x;
-            const dy = t.y - landing.y;
-            const d = Math.hypot(dx, dy);
-            const gap = d - minGap(typeId, t.typeId);
-            if (gap > range) continue;
-            const k = Math.max(0, Math.min(1, 1 - gap / range));
-            const angle = Math.atan2(dy, dx);
-            const r = hitRadiusOf(t.typeId);
-            mine.meets.push({ angle, k });
-            out.push({ x: t.x, y: t.y, r, meets: [{ angle: angle + Math.PI, k }] });
-            if (look.spark && k >= 0.85 && d > 0) {
-                const mid = mine.r + (d - mine.r - r) / 2;
-                sparks.push({ x: landing.x + (dx / d) * mid, y: landing.y + (dy / d) * mid, k });
-            }
-        }
-        return { rings: out.map(ring => ({ ...ring, paths: ringPaths(Math.round(ring.r / artScale), ring.meets, look) })), sparks };
-    }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+        if (lx === null) return null;
+        const list = hitboxRingsAt(payload.typeId, { x: lx, y: ly }, BoardState.tokens(), payload.from?.instanceId || null);
+        return list.map(ring => ({ ...ring, paths: ringPaths(Math.round(ring.r / artScale), ring.meets) }));
+    }, [lx, ly, artScale, payload, boardTokens]); // eslint-disable-line react-hooks/exhaustive-deps
     if (!rings) return null;
-    const off = (ring) => ({ ox: snapToArt(ring.x, artScale), oy: snapToArt(ring.y, artScale) });
     return (
         <div
-            data-hitbox-rings={globalThis.__hitboxRingLook}
+            data-hitbox-rings
             aria-hidden="true"
             className="absolute left-0 top-0 pointer-events-none overflow-hidden"
             style={{ width: mat.w, height: mat.h, zIndex: MAT_Z.RINGS, borderRadius: MAT_EDGE.radius }}
         >
             <svg className="absolute left-0 top-0 overflow-visible" width={mat.w} height={mat.h}>
                 <g shapeRendering="crispEdges">
-                    {rings.rings.map((ring, i) => {
-                        const { ox, oy } = off(ring);
+                    {rings.map(ring => {
+                        const ox = snapToArt(ring.x, artScale);
+                        const oy = snapToArt(ring.y, artScale);
                         return (
-                            <g key={i}>
-                                {look.shadow && ring.paths.map(([alpha, d]) => (
-                                    <path key={`s${alpha}`} d={d} transform={`translate(${ox + artScale} ${oy + artScale}) scale(${artScale})`} fill="#000" fillOpacity={alpha * 0.7} />
-                                ))}
+                            <g key={ring.id || 'carried'} data-hitbox-ring={ring.id || 'carried'}>
                                 {ring.paths.map(([alpha, d]) => (
-                                    <path key={alpha} d={d} transform={`translate(${ox} ${oy}) scale(${artScale})`} fill={look.colour} fillOpacity={alpha} />
+                                    <path key={alpha} d={d} transform={`translate(${ox} ${oy}) scale(${artScale})`} fill={RING_LOOK.colour} fillOpacity={alpha} />
                                 ))}
                             </g>
-                        );
-                    })}
-                    {rings.sparks.map((s, i) => {
-                        const { ox, oy } = off(s);
-                        return (
-                            <path
-                                key={`k${i}`}
-                                d="M0 -1h1v1h1v1h-1v1h-1v-1h-1v-1h1z"
-                                transform={`translate(${ox} ${oy}) scale(${artScale})`}
-                                fill="#fff6c8"
-                            />
                         );
                     })}
                 </g>

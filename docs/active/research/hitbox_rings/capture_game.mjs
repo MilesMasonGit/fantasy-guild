@@ -5,6 +5,8 @@
 // coming close to a lone tree, once pushed into the crowd of trees. For each look the prototype's
 // switch (`HitboxRings.jsx`, `globalThis.__hitboxRingLook`) is set before the drag. Saves each shot
 // to shots/ and composes them into one labelled page, page.png. Both servers stop at the end.
+// ⚠️ The owner picked C (2026-12-01) and the switch is gone: page.png is the record of the pick,
+// and run again now every row would show C.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

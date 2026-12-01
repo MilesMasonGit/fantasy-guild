@@ -697,8 +697,8 @@ export const MatBoard = React.memo(function MatBoard({
             <OrderDragLine matRef={rootRef} />
             {/* A Token in the hand is drawn where it would land. */}
             <LandingGhost matRef={rootRef} />
-            {/* PROTOTYPE, off unless switched on (brief 1020 H2): hitbox rings for the owner's pick. */}
-            <HitboxRings matRef={rootRef} />
+            {/* `MAT_Z.RINGS`: with a Token in the hand, its hitbox and its neighbours', brightening where they meet. */}
+            {ringsDrawn && <HitboxRings matRef={rootRef} boardTokens={tokens} />}
 
             {/* `MAT_Z.RINGS`: the reach ring of the Token hovered or in the hand, and its dots. */}
             {ringsDrawn && <MatRings hoveredCentre={hoveredCentre} boardTokens={tokens} matRef={rootRef} />}
