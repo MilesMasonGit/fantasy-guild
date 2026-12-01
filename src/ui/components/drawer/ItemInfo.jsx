@@ -1,24 +1,18 @@
 import { t } from '../../../i18n/index.js';
 import { cn } from '../../utils/cn.js';
-import { ItemIcon } from '../base/ItemIcon.jsx';
 import { RuleLine } from '../base/EffectName.jsx';
 import { SkillIconText } from '../base/SkillIconText.jsx';
-import { toolOf, neededToolOf, toolMeets } from '../../../config/registries/toolKinds.js';
-import { getAllTokenTypes, tokenName } from '../../../config/registries/tokenRegistry.js';
+import { toolOf } from '../../../config/registries/toolKinds.js';
 import { listRecipes } from '../../../config/registries/recipePoolRegistry.js';
 import { getSkill } from '../../../config/registries/skillRegistry.js';
 import { weaponStyleOf } from '../../../config/registries/weaponStyles.js';
 import { getCategoryInfo, isGearCategory, isWeaponCategory } from '../../../config/registries/equipmentCategories.js';
-import { coinWorthOf } from '../../../config/registries/itemCoins.js';
-import { itemTipFacts, itemTypeLabel } from './ItemTip.jsx';
-
-/** The coin beside an item's worth: the top bar's coin, at its own 32 px. */
-const COIN_SRC = '/assets/ui/u_coin_small.png';
-
-/** How many places a tool's Used in line names on hover; the drawer names them all. */
-const PLACES_ON_HOVER = 3;
+import { itemTipFacts, itemTypeLabel, ItemDetailLines } from './ItemTip.jsx';
 
 const skillName = (id) => getSkill(id)?.name || id;
+
+/** One Used in line: what it says, and its kind (`slot`, `recipes`, `tool`, `works`, `bait-saving`, `breaks`, `restores`). */
+const line = (kind, text) => ({ kind, text });
 
 /** "A, B and C" */
 function listText(names) {
@@ -26,22 +20,7 @@ function listText(names) {
     return t('itemInfo.and', { list: names.slice(0, -1).join(', '), last: names[names.length - 1] });
 }
 
-/** The nodes a tool lets a hero work, by the work check's own rule, and the skill they are worked by. */
-function toolPlaces(tool) {
-    const places = [];
-    const skills = [];
-    for (const [id, def] of Object.entries(getAllTokenTypes())) {
-        const need = neededToolOf(def);
-        if (!need || !toolMeets(tool, need)) continue;
-        const name = def?.name || tokenName(id);
-        if (!places.includes(name)) places.push(name);
-        const skill = def?.config?.skill;
-        if (skill && !skills.includes(skill)) skills.push(skill);
-    }
-    return { places, skills };
-}
-
-/** The recipes that consume an item, and their skills. */
+/** The recipes that consume an item, and their skills, each once. */
 function recipesConsuming(itemId) {
     const names = [];
     const skills = [];
@@ -53,151 +32,119 @@ function recipesConsuming(itemId) {
     return { names, skills };
 }
 
-/** What it is in a word or two: "Tier 2 Fishing tool", "Sword", "Ore", "Drink". */
-function typeWordOf(item, tool, toolSkills) {
-    if (tool) return t('itemInfo.toolType', { tier: tool.tier, skill: toolSkills.length ? listText(toolSkills.map(skillName)) : itemTypeLabel(item) });
+/** What it is in a word or two: "Sword", "Ore", "Drink". A weapon's first tag is "Weapon"; its second names the kind. */
+export function typeWordOf(item) {
     const tags = Array.isArray(item?.tags) ? item.tags.filter(Boolean) : [];
-    // A weapon's first tag is "Weapon"; its second names the kind.
     if (weaponStyleOf(item) && tags.length > 1 && /^weapon$/i.test(tags[0])) return tags[1];
     return tags[0] || itemTypeLabel(item);
 }
 
-/** Where it is used: the Used in lines, by the item's kind. `full` names every place (the drawer). */
-function usedInLines(item, tool, places, full) {
-    if (tool) {
-        if (!places.places.length) return [];
-        const skill = listText(places.skills.map(skillName));
-        const shown = full ? places.places : places.places.slice(0, PLACES_ON_HOVER);
-        const more = places.places.length - shown.length;
-        return [more > 0
-            ? t('itemInfo.usedAtMore', { skill, list: shown.join(', '), n: more })
-            : t('itemInfo.usedAt', { skill, list: listText(shown) })];
-    }
+/**
+ * Where an item is used, by its kind: a drink or food by its slot, gear by its slot (and a weapon's
+ * fighting skill), a material by the skills of the recipes that consume it (`full` names the
+ * recipes too). A tool's lines are its own (`toolLines`).
+ */
+function usedInLines(item, full) {
     const slot = item?.equipSlot;
-    if (slot === 'drink' || slot === 'food') return [t(`itemInfo.${slot}`)];
+    if (slot === 'drink' || slot === 'food') return [line('slot', t(`itemInfo.${slot}`))];
     if (slot) {
         const label = getCategoryInfo(slot).label;
         const style = weaponStyleOf(item);
-        if (style) return [t('itemInfo.equippedFor', { slot: label, skill: skillName(style) })];
-        return [t(isGearCategory(slot) || isWeaponCategory(slot) ? 'itemInfo.equipped' : 'itemInfo.carried', { slot: label })];
+        if (style) return [line('slot', t('itemInfo.equippedFor', { slot: label, skill: skillName(style) }))];
+        return [line('slot', t(isGearCategory(slot) || isWeaponCategory(slot) ? 'itemInfo.equipped' : 'itemInfo.carried', { slot: label }))];
     }
     const { names, skills } = recipesConsuming(item?.id);
     if (!skills.length) return [];
     const skillsText = listText(skills.map(skillName));
-    return [full && names.length
+    return [line('recipes', full && names.length
         ? t('itemInfo.usedInRecipesList', { skills: skillsText, list: listText(names) })
-        : t('itemInfo.usedInRecipes', { skills: skillsText })];
+        : t('itemInfo.usedInRecipes', { skills: skillsText }))];
+}
+
+/** A tool's lines: its kind and tier, the nodes it works, the Bait it saves, its chance to break. */
+function toolLines(tip) {
+    return [line('tool', tip.tool), line('works', tip.works), line('bait-saving', tip.baitSaving), line('breaks', tip.breaks)].filter(l => l.text);
 }
 
 /**
- * The five parts as plain facts: the type word, the Used in lines (with a tool's own lines and
- * what a food restores), the effect lines (their rules only: no effect title, no explanation
- * line), and one item's worth in coins. `full` is the drawer's longer Used in.
+ * The item-info parts as plain facts: the type word, the Used in lines (a tool's own lines, what a
+ * food restores), the level it needs, and the effect lines (each effect's rules only: no title, no
+ * explanation line). `full` is the drawer's longer Used in. `tip` is everything else the item says.
  */
 export function itemInfoFacts(item, { full = false } = {}) {
     const tip = itemTipFacts(item);
-    const tool = toolOf(item);
-    const places = tool ? toolPlaces(tool) : { places: [], skills: [] };
-    const used = usedInLines(item, tool, places, full);
-    if (tip.restores != null) used.push(t('itemTip.restores', { amount: tip.restores }));
-    if (tip.baitSaving) used.push(tip.baitSaving);
-    if (tip.breaks) used.push(tip.breaks);
+    const used = toolOf(item) ? toolLines(tip) : usedInLines(item, full);
+    // A weapon breaks at a defeat, a lure at a catch.
+    if (!toolOf(item) && tip.breaks) used.push(line('breaks', tip.breaks));
+    if (tip.restores != null) used.push(line('restores', t('itemTip.restores', { amount: tip.restores })));
     return {
         tip,
-        type: typeWordOf(item, tool, places.skills),
+        type: typeWordOf(item),
         used,
         needs: tip.needs,
-        effects: tip.effects.rows.map(row => ({ id: row.id, applied: !!row.applied, lines: row.lines })),
-        worth: coinWorthOf(item)
+        effects: tip.effects.rows.map(row => ({ id: row.id, applied: !!row.applied, lines: row.lines }))
     };
 }
 
-/** The coin and the number, nothing else. */
-export const ItemWorth = ({ worth, className }) => (
-    <span data-item-info-worth className={cn('inline-flex items-center gap-0.5 tabular-nums font-bold text-white', className)}>
-        <img src={COIN_SRC} alt="" width={32} height={32} className="-my-2 -ml-1.5 shrink-0" style={{ imageRendering: 'pixelated' }} />
-        {worth.toLocaleString('en-US')}
-    </span>
+const Part = ({ children, ...rest }) => (
+    <div className="flex flex-col gap-0.5 pt-1.5 border-t border-gi-border/40" {...rest}>{children}</div>
 );
-
-const UsedLines = ({ facts, muted = false }) => (
-    <>
-        {facts.used.map(line => (
-            <div key={line} data-item-info-used className={muted ? 'text-white/70' : 'text-white'}>{line}</div>
-        ))}
-        {facts.needs && (
-            <div data-item-info-needs className={muted ? 'text-white/70' : 'text-white'}><SkillIconText text={facts.needs.text} icons={facts.needs.icons} /></div>
-        )}
-    </>
-);
-
-const EffectLines = ({ facts, hover, marker = false }) => (
-    <>
-        {facts.effects.map(row => row.lines.map((segments, i) => (
-            <div key={`${row.id}-${i}`} data-item-info-effect={row.id} className={cn('leading-snug text-white', row.applied && 'pl-2', marker && 'flex gap-1.5')}>
-                {marker && <span aria-hidden className="text-gi-gold">▸</span>}
-                <RuleLine segments={segments} hover={hover} />
-            </div>
-        )))}
-    </>
-);
-
-const hasEffects = (facts) => facts.effects.some(r => r.lines.length);
-const hasUsed = (facts) => facts.used.length > 0 || !!facts.needs;
 
 /**
- * One item's info, tooltip and drawer alike: name and count, what it is, where it is used, its
- * effect lines, its worth. `inDrawer` leaves the name to the drawer's header (and C's small sprite
- * to its 4× one) and lets effect names explain themselves on hover; a tooltip's box follows the
- * pointer, so nothing in it can be hovered. `look` is the screenshot page's variant.
+ * What an item is, one layout wherever it is shown (the Bank's tooltip, the Item drawer, the
+ * Encyclopedia): its name and count, what it is, where it is used, its effect lines; `details`
+ * adds the rest (a weapon's stats, resists, its description).
+ * - `name={false}` where a header already says the name (the drawer, the Encyclopedia).
+ * - `full`: the drawer's longer Used in lines.
+ * - `hover`: effect names explain themselves on hover. ⚠️ Never inside a tooltip: its box follows
+ *   the pointer, so nothing in it can be hovered.
  */
-export const ItemInfo = ({ item, count = null, look = 'A', inDrawer = false }) => {
-    const facts = itemInfoFacts(item, { full: inDrawer });
-    const countText = count != null ? t('itemTip.count', { count: count.toLocaleString('en-US') }) : null;
-    const name = !inDrawer && <span className="ui-text-title font-bold text-gi-gold">{item.name}</span>;
-    const countEl = countText && <span data-item-info-count className="tabular-nums font-bold text-white">{countText}</span>;
-    const hover = inDrawer;
-
-    if (look === 'B') {
-        return (
-            <div data-item-info="B" className="flex flex-col gap-1.5 text-left self-stretch">
-                <div className="flex items-start gap-3">
-                    <div className="flex-1 min-w-0 flex flex-col">
-                        <div className="flex items-baseline gap-1.5 flex-wrap">{name}{countEl}</div>
-                        <span data-item-info-type className="ui-text-small font-bold uppercase tracking-wider text-gi-gold/75">{facts.type}</span>
-                    </div>
-                    <ItemWorth worth={facts.worth} className="mt-1" />
-                </div>
-                {hasUsed(facts) && <div className="flex flex-col gap-0.5 pt-1.5 border-t border-gi-border/40"><UsedLines facts={facts} /></div>}
-                {hasEffects(facts) && <div className="flex flex-col gap-0.5 pt-1.5 border-t border-gi-border/40"><EffectLines facts={facts} hover={hover} /></div>}
-            </div>
-        );
-    }
-
-    if (look === 'C') {
-        return (
-            <div data-item-info="C" className="flex flex-col gap-1.5 text-left self-stretch">
-                <div className="flex items-center gap-2">
-                    {!inDrawer && <ItemIcon item={item} size={32} title={null} className="shrink-0" />}
-                    <div className="flex-1 min-w-0 flex flex-col leading-tight">
-                        <div className="flex items-baseline gap-1.5 flex-wrap">{name}{countEl}</div>
-                        <span data-item-info-type className="ui-text-small text-gi-muted">{facts.type}</span>
-                    </div>
-                </div>
-                {hasUsed(facts) && <div className="flex flex-col gap-0.5"><UsedLines facts={facts} muted /></div>}
-                {hasEffects(facts) && <div className="flex flex-col gap-0.5"><EffectLines facts={facts} hover={hover} marker /></div>}
-                <div className="flex justify-end pt-1 border-t border-gi-border/40"><ItemWorth worth={facts.worth} /></div>
-            </div>
-        );
-    }
-
+export const ItemInfo = ({ item, count = null, name = true, full = false, hover = false, details = false }) => {
+    const facts = itemInfoFacts(item, { full });
+    const lines = facts.effects.filter(r => r.lines.length);
     return (
-        <div data-item-info="A" className="flex flex-col gap-1 text-left self-stretch">
-            <div className="flex items-baseline gap-1.5 flex-wrap">{name}{countEl}</div>
-            <span data-item-info-type className="text-gi-muted">{facts.type}</span>
-            <UsedLines facts={facts} />
-            <EffectLines facts={facts} hover={hover} />
-            <div className="pt-1"><ItemWorth worth={facts.worth} /></div>
+        <div data-item-info className="flex flex-col gap-1.5 text-left self-stretch">
+            <div data-item-info-head className="flex flex-col">
+                <div className="flex items-baseline gap-1.5 flex-wrap">
+                    {name && <span data-item-info-name className="ui-text-title font-bold text-gi-gold">{item.name}</span>}
+                    {count != null && (
+                        <span data-item-info-count className="tabular-nums font-bold text-white">
+                            {t('itemTip.count', { count: count.toLocaleString('en-US') })}
+                        </span>
+                    )}
+                </div>
+                <span data-item-info-type className="ui-text-small font-bold uppercase tracking-wider text-gi-gold/75">{facts.type}</span>
+            </div>
+            {(facts.used.length > 0 || facts.needs) && (
+                <Part data-item-info-used-in>
+                    {facts.used.map(({ kind, text }) => <div key={kind} data-item-info-used={kind} className="text-white">{text}</div>)}
+                    {facts.needs && (
+                        <div data-item-info-needs className="text-white"><SkillIconText text={facts.needs.text} icons={facts.needs.icons} /></div>
+                    )}
+                </Part>
+            )}
+            {lines.length > 0 && (
+                <Part data-item-info-effects>
+                    {lines.map(row => row.lines.map((segments, i) => (
+                        <div key={`${row.id}-${i}`} data-item-info-effect={row.id} className={cn('leading-snug text-white', row.applied && 'pl-2')}>
+                            <RuleLine segments={segments} hover={hover} />
+                        </div>
+                    )))}
+                </Part>
+            )}
+            {details && <DetailPart tip={facts.tip} />}
+        </div>
+    );
+};
+
+/** The details past the parts; what a food restores is already in its Used in. */
+const DetailPart = ({ tip }) => {
+    const shown = { ...tip, restores: null };
+    const any = shown.stats || shown.arrow || shown.ammo || shown.offHand || shown.resists.length || shown.cuts.length || shown.description;
+    if (!any) return null;
+    return (
+        <div data-item-info-details className="flex flex-col gap-1 pt-1.5 border-t border-gi-border/40">
+            <ItemDetailLines facts={shown} />
         </div>
     );
 };

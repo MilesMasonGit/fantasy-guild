@@ -1,17 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ItemInfo } from './ItemInfo.jsx';
-import { useItemInfoLook } from './itemInfoLook.js';
 import { useHeroDrawerCover } from '../dock/heroDrawerCover.js';
 import { DOCK_STRIP_PX } from '../dock/dockHeroView.js';
 import { t } from '../../../i18n/index.js';
 import { ItemIcon } from '../base/ItemIcon.jsx';
 import { PixelBook } from '../base/PixelBook.jsx';
-import { Tooltip } from '../base/Tooltip.jsx';
 import { ArrowScrollList } from '../base/ArrowScrollList.jsx';
 import { SideDrawer } from '../base/SideDrawer.jsx';
 import { itemTintName, itemTintStyle } from '../base/itemTint.js';
-import { itemTipFacts, ItemToolLines, ItemEffectLines, ItemDetailLines } from './ItemTip.jsx';
-import { itemTagPills } from './itemTags.js';
 import { useShownBankEntry } from './bankInspection.js';
 import { lifetimeOf } from '../../../systems/progression/collectionLog.js';
 import { itemKey } from '../../../systems/progression/ledger/engine.js';
@@ -32,11 +28,11 @@ export const DRAWER_SPRITE_PX = 128;
  * The Item drawer: the side drawer (`SideDrawer`) in the Bank's gold, opened and closed with the
  * Bank, so it has no X. It shows the item last clicked in the Bank or a hero's inventory this
  * session, else the open tab's first item, else a calm empty line (`bankInspection.js` picks). Top
- * to bottom: the name with the book to its Encyclopedia page, the sprite at 4×, the count, the tags
- * as pills (each explains itself on hover), what it does (tool, break chance, weapon stats, resists,
- * what it restores, the description), then how many to take (shared by Use and Sell, starting on
- * half the stack), the actions (Use, for an item that has one, and Sell; neither when the Bank holds
- * none) and, last of all, how many the save has ever collected.
+ * to bottom: the name with the book to its Encyclopedia page, the sprite at 4×, the item-info parts
+ * as the Bank's tooltip shows them (`ItemInfo`) and its details, then how many to take (shared by
+ * Use and Sell, starting on half the stack), the actions (Use, for an item that has one, and Sell;
+ * neither when the Bank holds none) and, last of all, how many the save has ever collected. While a
+ * hero's panel is open over it, the foot rises above the panel.
  *
  * The last Use's result stays under the actions while its item is shown, and after a Use that took
  * the whole stack on whatever the drawer shows next, until another item is picked or the Bank closes.
@@ -66,11 +62,9 @@ export const ItemDrawer = ({ open, menuRight = false }) => {
     );
 };
 
-/** The drawer's six parts for one Bank entry `{ id, count, template }`. */
+/** The drawer's parts for one Bank entry `{ id, count, template }`. */
 export const ItemDrawerBody = ({ entry, lastUse = null, onUsed = null }) => {
     const { template, count } = entry;
-    const facts = itemTipFacts(template);
-    const pills = itemTagPills(template);
     const collected = lifetimeOf(itemKey(entry.id)).collected || 0;
     // The count being confirmed, fixed when Sell was pressed, or null: what is confirmed is what sells.
     const [confirming, setConfirming] = useState(null);
@@ -91,10 +85,8 @@ export const ItemDrawerBody = ({ entry, lastUse = null, onUsed = null }) => {
     const sellingAll = sale != null && sale.count >= count;
     // An item picked from a hero the Bank holds none of: nothing here to use or sell.
     const inBank = count > 0;
-    const look = useItemInfoLook();
     const footRef = useRef(null);
-    // ⚠️ Prototype: only the new looks lift the foot, so the screenshot page can show today's beside it.
-    const coverPad = useHeroDrawerPad(footRef) * (look ? 1 : 0);
+    const coverPad = useHeroDrawerPad(footRef);
     return (
         <>
             {/* 1. The name, and the book in the top corner. */}
@@ -124,37 +116,12 @@ export const ItemDrawerBody = ({ entry, lastUse = null, onUsed = null }) => {
                         >
                             <ItemIcon item={template} size={DRAWER_SPRITE_PX} title={null} />
                         </div>
-                        {look ? (
-                            <>
-                                <ItemInfo item={template} count={count} look={look} inDrawer />
-                                <div data-item-drawer-stats className="self-stretch flex flex-col gap-1 pt-2 border-t border-gi-border/40">
-                                    <ItemDetailLines facts={{ ...facts, restores: null }} />
-                                </div>
-                            </>
-                        ) : (
-                            <>
-                                {/* 3. How many the Bank holds. */}
-                                <div data-item-drawer-count className="tabular-nums font-bold text-white">
-                                    {t('itemTip.count', { count: count.toLocaleString('en-US') })}
-                                </div>
-                                {/* 4. The tags, as pills that explain themselves. */}
-                                <div data-item-drawer-tags className="flex flex-wrap justify-center gap-1.5">
-                                    {pills.map(({ tag, explanation }) => (
-                                        <TagPill key={tag} tag={tag} explanation={explanation} />
-                                    ))}
-                                </div>
-                                {/* 5. What it does and its rules. */}
-                                <div data-item-drawer-stats className="self-stretch flex flex-col gap-1 pt-2 border-t border-gi-border/40">
-                                    <ItemToolLines facts={facts} />
-                                    <ItemEffectLines facts={facts} />
-                                    <ItemDetailLines facts={facts} />
-                                </div>
-                            </>
-                        )}
+                        {/* 3. The item-info parts (count, what it is, Used in, effect lines) and its details. */}
+                        <ItemInfo item={template} count={count} name={false} full hover details />
                     </div>
                 </ArrowScrollList>
             </div>
-            {/* 6. The actions (Use, Sell) and, the drawer's last line, Lifetime Collected. */}
+            {/* 4. The actions (Use, Sell) and, the drawer's last line, Lifetime Collected. */}
             <footer ref={footRef} className="shrink-0 flex flex-col gap-2 px-3 pt-2 pb-3 border-t border-gi-border/40" style={coverPad ? { marginBottom: coverPad } : undefined}>
                 {inBank && !sale && <ItemAmounts count={count} amount={takeCount} onAmount={setAmount} />}
                 {inBank && <div data-item-drawer-actions className="flex flex-wrap items-center gap-2">
@@ -229,19 +196,6 @@ function useHeroDrawerPad(footRef) {
     }, [coverTop, footRef]);
     return pad;
 }
-
-/** One tag as a pill; hovering it gives its one line, where one is written. */
-const TagPill = ({ tag, explanation }) => {
-    const pill = (
-        <span
-            data-item-tag={tag}
-            className="ui-pixel-edge px-1.5 py-0.5 bg-black/40 ui-text-small font-bold text-white cursor-help"
-        >
-            {tag}
-        </span>
-    );
-    return explanation ? <Tooltip title={tag} lines={[explanation]} maxWidth={240}>{pill}</Tooltip> : pill;
-};
 
 const ItemDrawerEmpty = () => (
     <div data-item-drawer-empty className="flex-1 flex flex-col items-center justify-center gap-2 px-4 text-center">

@@ -119,7 +119,7 @@ describe('the Use control, beside Sell', () => {
         expect(InventoryManager.getItemCount('du_crate')).toBe(5);
         expect(InventoryManager.getItemCount('du_seed')).toBe(15);
         await settle();
-        expect(q(view, '[data-item-drawer-count]').textContent).toBe('×5');
+        expect(q(view, '[data-item-info-count]').textContent).toBe('×5');
         expect(q(view, '[data-item-use-result]').textContent).toBe('Used 5 Use Crate: 15 Use Seed.');
         expect(q(view, '[data-item-use-waiting]')).toBeNull();
         // The amount stays where it was, within what is left.

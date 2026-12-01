@@ -2,7 +2,8 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import React from 'react';
 import { render, cleanup } from '@testing-library/react';
-import { itemTipFacts, ItemTipContent } from '../ui/components/drawer/ItemTip.jsx';
+import { itemTipFacts } from '../ui/components/drawer/ItemTip.jsx';
+import { ItemInfo } from '../ui/components/drawer/ItemInfo.jsx';
 import { lengthText } from '../utils/Formatters.js';
 import { attackSpeedMs } from '../config/FormulaRegistry.js';
 
@@ -51,9 +52,9 @@ describe('a weapon\'s stat block', () => {
     });
 });
 
-describe('the tooltip draws it', () => {
+describe('the item details draw it (the drawer, the Encyclopedia)', () => {
     it('as two columns of dim labels and bright values, in place of the old sentences', () => {
-        const { container } = render(React.createElement(ItemTipContent, { item: weapon({ damage: 3, speed: 'slow', hands: 2 }) }));
+        const { container } = render(React.createElement(ItemInfo, { item: weapon({ damage: 3, speed: 'slow', hands: 2 }), details: true }));
         const block = container.querySelector('[data-item-tip-stats]');
         expect(block.className).toContain('grid-cols-[auto_1fr]');
         const cells = [...block.children];
@@ -64,7 +65,7 @@ describe('the tooltip draws it', () => {
     });
 
     it('⚠️ draws no block on an item with no stats', () => {
-        const { container } = render(React.createElement(ItemTipContent, { item: { id: 'sb_hat', equipSlot: 'hat' } }));
+        const { container } = render(React.createElement(ItemInfo, { item: { id: 'sb_hat', equipSlot: 'hat' }, details: true }));
         expect(container.querySelector('[data-item-tip-stats]')).toBeNull();
     });
 });

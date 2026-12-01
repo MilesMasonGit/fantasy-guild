@@ -15,7 +15,8 @@ import { EffectChip } from '../ui/components/board/EffectBadges.jsx';
 import { effectTagOf } from '../ui/components/board/effectBadgeText.js';
 import { SupportRow, MoreBlock } from '../ui/components/board/TokenCard.jsx';
 import { perkSegments } from '../ui/components/dock/heroPerks.js';
-import { ItemTipContent, ItemEffectLines, itemTipFacts, itemEffects } from '../ui/components/drawer/ItemTip.jsx';
+import { itemEffects } from '../ui/components/drawer/ItemTip.jsx';
+import { ItemInfo } from '../ui/components/drawer/ItemInfo.jsx';
 
 /**
  * Every effect name explains itself: one description per effect, the palette's `explains`, read by
@@ -149,34 +150,34 @@ describe('each place reads the one description', () => {
         });
     });
 
-    it('an item\'s tooltip and drawer', () => {
+    it('an item\'s drawer, on hover; its tooltip, where nothing can be hovered, has no explanation line', () => {
         withExplains(EFFECT_TYPES.CRIT_CHANCE, 'Test: hits land double more often', () => {
             const dagger = { id: 'ex_dagger', name: 'Test Dagger', equipSlot: 'hand', styles: ['melee'], effects: [{ effectId: 'ex_keen', scale: 1 }] };
-            const tip = render(h(ItemTipContent, { item: dagger, details: false }));
-            expect(tip.container.querySelector('[data-item-tip-explains]').textContent).toBe('Crit Chance: Test: hits land double more often');
+            const tip = render(h(ItemInfo, { item: dagger }));
+            expect(tip.container.querySelector('[data-effect-name]')).toBeNull();
+            expect(tip.container.textContent).not.toContain('Test: hits land double more often');
             tip.unmount();
-            const drawer = render(h(ItemEffectLines, { facts: itemTipFacts(dagger) }));
-            expect(drawer.container.querySelector('[data-item-tip-explains]')).toBeNull();
+            const drawer = render(h(ItemInfo, { item: dagger, name: false, hover: true }));
             fireEvent.pointerEnter(drawer.container.querySelector('[data-effect-name]'), { clientX: 5, clientY: 5 });
             expect(tipText()).toContain('Test: hits land double more often');
         });
     });
 });
 
-describe('an item\'s tooltip lists its effects', () => {
-    it('each effect by its title, its rules as their badges word them, before anyone wears it', () => {
+describe('an item lists its effect lines', () => {
+    it('each effect\'s rules alone: no title line, no explanation line, before anyone wears it', () => {
         const ring = { id: 'ex_ring', name: 'Test Ring', equipSlot: 'trinket', effects: [{ effectId: 'ex_quick', scale: 2 }] };
-        const { container } = render(h(ItemTipContent, { item: ring, details: false }));
-        const effect = container.querySelector('[data-item-tip-effect="ex_quick"]');
-        expect(effect.textContent).toBe('Quick Hands IISpeed +10% on Mining Tokens.');
-        expect(container.querySelector('[data-item-tip-explains]').textContent).toBe(explainLine(EFFECT_TYPES.WORK_TIME));
-        // In a tooltip nothing can be hovered: no name is drawn as hoverable there.
+        const { container } = render(h(ItemInfo, { item: ring }));
+        const effect = container.querySelector('[data-item-info-effect="ex_quick"]');
+        expect(effect.textContent).toBe('Speed +10% on Mining Tokens.');
+        expect(container.textContent).not.toContain('Quick Hands');
+        expect(container.textContent).not.toContain(explainLine(EFFECT_TYPES.WORK_TIME));
         expect(container.querySelector('[data-effect-name]')).toBeNull();
     });
 
     it('lists nothing for an item with no effects', () => {
-        const { container } = render(h(ItemTipContent, { item: { id: 'ex_stone', name: 'Stone' } }));
-        expect(container.querySelector('[data-item-tip-effects]')).toBeNull();
+        const { container } = render(h(ItemInfo, { item: { id: 'ex_stone', name: 'Stone' } }));
+        expect(container.querySelector('[data-item-info-effects]')).toBeNull();
         expect(itemEffects({ id: 'ex_stone' })).toEqual({ rows: [], explains: [] });
     });
 

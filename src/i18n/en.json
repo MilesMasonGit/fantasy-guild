@@ -271,9 +271,6 @@
         "breaksFight": "{n}% chance to break each kill",
         "baitSaving": "Saves {n} Bait each catch",
         "lureBreaks": "{n}% chance to break each catch it picks",
-        "clickToSelect": "Click to select",
-        "clickToDeselect": "Click to deselect",
-        "clickToInspect": "Click for details",
         "type": {
             "item": "Item",
             "material": "Material",
@@ -289,9 +286,6 @@
         }
     },
     "itemInfo": {
-        "toolType": "Tier {tier} {skill} tool",
-        "usedAt": "Used in {skill} at: {list}",
-        "usedAtMore": "Used in {skill} at: {list} and {n} more",
         "usedInRecipes": "Used in {skills} recipes",
         "usedInRecipesList": "Used in {skills} recipes: {list}",
         "drink": "Carried one at a time in the Drink slot",

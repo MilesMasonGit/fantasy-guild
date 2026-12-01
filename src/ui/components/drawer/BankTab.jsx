@@ -17,9 +17,7 @@ import { ENGINE_EVENTS, UI_EVENTS } from '../../../systems/core/engineEvents.js'
 import { EventBus } from '../../../systems/core/EventBus.js';
 import { BANK_TAB_SLOTS, BANK_TAB_CAP, BANK_STARTING_SLOTS, homeTabOf, bankTabLayout, reorderTabIds } from '../../../systems/inventory/bankTabs.js';
 import { t } from '../../../i18n/index.js';
-import { ItemTipContent } from './ItemTip.jsx';
 import { ItemInfo } from './ItemInfo.jsx';
-import { useItemInfoLook } from './itemInfoLook.js';
 import { itemTintName, itemTintStyle } from '../base/itemTint.js';
 import { bankSearchMatches, sortForBank } from './bankSort.js';
 import { useEscapeLayer } from '../../utils/escapeLayers.js';
@@ -393,7 +391,6 @@ const ItemTile = ({ entry, onPick, checked = false, inspected = false, selectMod
             onPick={onPick}
             checked={checked}
             inspected={inspected}
-            selectMode={selectMode}
             cue={drop.valid}
             held={drag.isDragging}
             nodeRef={nodeRef}
@@ -405,18 +402,10 @@ const ItemTile = ({ entry, onPick, checked = false, inspected = false, selectMod
 
 // ⚠️ Apart from its drag hooks on purpose: dnd-kit redraws their holder at every drag start, end
 // and change of target; the tile is memoised on what it draws.
-const ItemTileBody = memo(function ItemTileBody({ entry, onPick, checked, inspected, selectMode, cue, held, nodeRef, handleProps, droppableProps }) {
+const ItemTileBody = memo(function ItemTileBody({ entry, onPick, checked, inspected, cue, held, nodeRef, handleProps, droppableProps }) {
     const { template, count } = entry;
-    const hint = selectMode ? t(checked ? 'itemTip.clickToDeselect' : 'itemTip.clickToSelect') : t('itemTip.clickToInspect');
-    const look = useItemInfoLook();
     return (
-        <Tooltip
-            title={look ? undefined : template.name}
-            maxWidth={300}
-            content={look
-                ? <ItemInfo item={template} count={count} look={look} />
-                : <ItemTipContent item={template} count={count} hint={hint} details={false} />}
-        >
+        <Tooltip maxWidth={300} content={<ItemInfo item={template} count={count} />}>
         <button
             ref={nodeRef}
             data-bank-item={template.id}

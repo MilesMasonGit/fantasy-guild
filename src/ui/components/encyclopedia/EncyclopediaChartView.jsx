@@ -8,7 +8,7 @@ import { getSkill } from '../../../config/registries/skillRegistry.js';
 import { PixelGlyph } from '../base/PixelGlyph.jsx';
 import { SkillIcon } from '../base/SkillIcon.jsx';
 import { Tooltip } from '../base/Tooltip.jsx';
-import { ItemTipContent } from '../drawer/ItemTip.jsx';
+import { ItemInfo } from '../drawer/ItemInfo.jsx';
 import { lengthText, chanceText } from '../../../utils/Formatters.js';
 import { panDrag } from '../../utils/panDrag.js';
 import { KIND } from './encyclopediaModel.js';
@@ -131,7 +131,7 @@ const EntryCard = ({ book, entry, node, have, startName, got, hint }) => {
     lines.push(...masteryLinesOf(entry));
     return (
         <div data-codex-card={entry.key} className="flex flex-col gap-1">
-            {entry.kind === KIND.ITEM && <ItemTipContent item={entry.def} />}
+            {entry.kind === KIND.ITEM && <ItemInfo item={entry.def} name={false} details />}
             {(entry.kind === KIND.TOKEN || entry.kind === KIND.ENEMY) && entry.def?.description && (
                 <p className="text-white/85 leading-snug">{entry.def.description}</p>
             )}
