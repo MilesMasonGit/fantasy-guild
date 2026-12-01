@@ -12,7 +12,7 @@ const BUTTON = 'py-0.5 px-3 ui-text-small uppercase tracking-wider';
 /**
  * Limes's speech bubble, in Limes's own green (`SPEECH_TONE.LIMES`): one line of a conversation
  * with Next (while there is more) and Close, or, collapsed, a small "…" that opens it again.
- * `talk` is `{ kind: 'talk'|'step', lines, index, collapsed }` (`limesStore.matConversation`).
+ * `talk` is `{ kind: 'step', lines, index, collapsed }` (`limesStore.limesConversation`).
  */
 export function LimesBubble({ talk, tail = true, tailLeft = '50%' }) {
     if (talk.collapsed) {
@@ -39,11 +39,11 @@ export function LimesBubble({ talk, tail = true, tailLeft = '50%' }) {
                 </span>
                 <span className="flex items-center justify-end gap-2">
                     {!last && (
-                        <KitButton buttonClassName={BUTTON} data-limes-next onClick={(e) => { e.stopPropagation(); limesNext(talk.kind); }}>
+                        <KitButton buttonClassName={BUTTON} data-limes-next onClick={(e) => { e.stopPropagation(); limesNext(); }}>
                             {LIMES_TEXT.buttons.next}
                         </KitButton>
                     )}
-                    <KitButton tone={KIT_BUTTON_TONE.PLAIN} buttonClassName={BUTTON} data-limes-close onClick={(e) => { e.stopPropagation(); limesClose(talk.kind); }}>
+                    <KitButton tone={KIT_BUTTON_TONE.PLAIN} buttonClassName={BUTTON} data-limes-close onClick={(e) => { e.stopPropagation(); limesClose(); }}>
                         {LIMES_TEXT.buttons.close}
                     </KitButton>
                 </span>

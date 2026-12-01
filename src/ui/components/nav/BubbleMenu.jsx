@@ -7,6 +7,7 @@ import {
 import { t } from '../../../i18n/index.js';
 import { EventBus } from '../../../systems/core/EventBus.js';
 import { ENGINE_EVENTS } from '../../../systems/core/engineEvents.js';
+import { NavLimes } from '../limes/NavLimes.jsx';
 
 /**
  * BubbleMenu: the vertical column of glassmorphic bubble buttons used for navigation.
@@ -19,7 +20,8 @@ import { ENGINE_EVENTS } from '../../../systems/core/engineEvents.js';
  * without closing anything else. Heroes live in the always-visible Hero Dock and have no
  * bubble.
  * The bubbles rest tucked against the screen's edge and pop out one at a time on hover; the
- * selected one stays out (`Bubble`).
+ * selected one stays out (`Bubble`), and so does one a Limes lesson outlines.
+ * Limes stands above Settings (`NavLimes`): the open screen's tip on hover, and the lessons.
  * The Bank bubble also carries `id="bank-bubble-target"`, the fallback landing spot
  * `ParticleOverlay.jsx` flies collected loot toward when the Guild Hall is not on screen.
  */
@@ -81,7 +83,7 @@ const Bubble = React.forwardRef(({ icon: Icon, label, color, onClick, active = f
                     'relative isolate flex flex-col items-center transition-transform duration-200 ease-out motion-reduce:transition-none',
                     '[--px:2px] md:[--px:4px] md:[@media(max-height:900px)]:[--px:3px]',
                     !out && BUBBLE_TUCK_CLS[side],
-                    'group-hover:translate-x-0 group-focus-within:translate-x-0'
+                    'group-hover:translate-x-0 group-focus-within:translate-x-0 has-[[data-limes-mark]]:translate-x-0'
                 )}
             >
             <button
@@ -133,7 +135,7 @@ const Bubble = React.forwardRef(({ icon: Icon, label, color, onClick, active = f
     );
 });
 
-export const BubbleMenu = ({ ui, side = 'left' }) => {
+export const BubbleMenu = ({ ui, side = 'left', limesScreens }) => {
     const nav = ui.nav;
 
     return (
@@ -170,6 +172,7 @@ export const BubbleMenu = ({ ui, side = 'left' }) => {
             <Bubble id="encyclopedia-bubble-target" icon={BookOpen} label={t('encyclopedia.open')} color="lime" side={side} active={nav.isActive('encyclopedia')} onClick={() => nav.toggle('encyclopedia')} />
 
             <div className="mt-auto" />
+            <NavLimes screens={limesScreens} side={side} />
             <Bubble icon={Settings} label="Settings" color="red" side={side} active={nav.isActive('settings')} onClick={() => nav.toggle('settings')} />
         </nav>
     );

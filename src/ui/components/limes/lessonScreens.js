@@ -6,7 +6,6 @@ import { t } from '../../../i18n/index.js';
 import { DEFEAT_PENALTY } from '../../../config/loopConstants.js';
 import { fractionWords, oneInWords } from '../../../utils/limesNumbers.js';
 import { LIMES_TARGET } from './limesMark.js';
-import { LIMES_MAT } from './limesStore.js';
 
 /**
  * Where a lesson step speaks and what it outlines. The words, and so which screens a step speaks
@@ -50,13 +49,8 @@ export function fillLessonWords(line) {
     return String(line).replace(/\{(\w+)\}/g, (all, key) => (NAMES[key] ? NAMES[key]() || all : all));
 }
 
-/** A screen's words said through another small Limes than the screen's own: the Foundation card's in the Shop. */
-const SPOT_FOR = Object.freeze({
-    foundation: { shop: 'foundation' }
-});
-
 /**
- * The screens Limes can speak on besides the mat, most specific first, and whether each is open.
+ * The screens whose own words a step may have, most specific first, and whether each is open.
  * `screens`: `{ guildHall, star, worldMap, bank, shop }`, `star` the Guild Hall star whose
  * Upgrade drawer is open. The Upgrade drawer counts only on the star the step points at.
  */
@@ -69,23 +63,18 @@ const SCREENS = [
 ];
 
 /**
- * What Limes says now, and where: the big moment waiting (said only while the guild is at the Starter
- * Camp, through the open screen's Limes or else the mat's, ended by its Close), else the lesson step (through the open screen's small Limes when
- * the step has words for it, else the Starter Camp's Limes). Null when no Limes the player can see
- * has anything to say.
+ * What the nav Limes says now: the big moment waiting (said only while the guild is at the Starter
+ * Camp, ended by its Close), else the lesson step, in the open screen's words when the step has
+ * some, else its mat words while the guild is at the Starter Camp. Null when there is nothing to say.
  * @param {{ stepId: string|null, moment: string|null }} lesson
  * @param {object} screens what is open (see {@link SCREENS})
- * @param {boolean} atCamp whether the guild is at the Starter Camp, where the mat's Limes lives
- * @returns {{ key: string, spot: string, lines: string[], target: object|null, moment: string|null }|null}
+ * @param {boolean} atCamp whether the guild is at the Starter Camp, where the lessons are
+ * @returns {{ key: string, where: string, lines: string[], target: object|null, moment: string|null }|null}
  */
 export function lessonSpeech({ stepId, moment }, screens = {}, atCamp = false) {
-    if (moment) {
+    if (moment && atCamp) {
         const lines = LIMES_TEXT.moments[moment];
-        if (lines?.length) {
-            const open = SCREENS.find(s => s.key !== 'hallStar' && s.open(screens));
-            const spot = atCamp ? (open ? open.key : LIMES_MAT) : null;
-            if (spot) return { key: `moment:${moment}:${spot}`, spot, lines: lines.map(fillLessonWords), target: null, moment };
-        }
+        if (lines?.length) return { key: `moment:${moment}`, where: 'moment', lines: lines.map(fillLessonWords), target: null, moment };
     }
     if (!stepId) return null;
     const words = LIMES_TEXT.lessons[stepId];
@@ -94,6 +83,5 @@ export function lessonSpeech({ stepId, moment }, screens = {}, atCamp = false) {
     const screen = SCREENS.find(s => words[s.key]?.length && s.open(screens, outlines));
     const where = screen ? screen.key : (atCamp && words.mat?.length ? 'mat' : null);
     if (!where) return null;
-    const spot = where === 'mat' ? LIMES_MAT : (SPOT_FOR[stepId]?.[where] || where);
-    return { key: `lesson:${stepId}:${where}`, spot, lines: words[where].map(fillLessonWords), target: outlines[where] || null, moment: null };
+    return { key: `lesson:${stepId}:${where}`, where, lines: words[where].map(fillLessonWords), target: outlines[where] || null, moment: null };
 }

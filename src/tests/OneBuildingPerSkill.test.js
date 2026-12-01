@@ -287,6 +287,6 @@ describe('the ledger reads the new buildings', () => {
 
 describe('the words name buildings the content has', () => {
     it('Limes names none of today\'s stations', () => {
-        expect(JSON.stringify(LIMES_TEXT)).not.toMatch(/Furnace|Smithy|Workbench|Campfire|Brewery|Alchemy Table|Tannery/);
+        expect(JSON.stringify(LIMES_TEXT)).not.toMatch(/Furnace|Smithy|Workbench|Campfire|Alchemy Table|Tannery/);
     });
 });

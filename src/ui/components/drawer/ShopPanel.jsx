@@ -17,7 +17,6 @@ import { DRAG_KIND, DND_SURFACE, DRAG_SFX } from '../../dnd/dragConstants.js';
 import { dropOnShop } from '../board/dropOnMat.js';
 import { ENGINE_EVENTS } from '../../../systems/core/engineEvents.js';
 import { PanelHeader } from '../base/CloseX.jsx';
-import { LimesBlurb } from '../limes/LimesBlurb.jsx';
 import { PixelFrame, FRAME_KIND } from '../base/PixelFrame.jsx';
 import { useLiveMatFit } from '../board/MatFitContext.jsx';
 import { DOCK_STRIP_PX, dockArtPx, dockLabelOverhangPx } from '../dock/dockHeroView.js';
@@ -323,8 +322,6 @@ const ShopContents = memo(function ShopContents({ isOpen, onClose, menuRight }) 
     useShopRefresh(isOpen);
     const shop = isOpen ? Shop.catalogue() : [];
     const cap = Shop.capStatus();
-    // One small Limes on the first Foundation for sale, not on every one.
-    const limesOn = shop.find(item => Shop.buildsOf(item.typeId).length > 0);
 
     return (
         <>
@@ -334,7 +331,6 @@ const ShopContents = memo(function ShopContents({ isOpen, onClose, menuRight }) 
                 closeLabel={t('shop.close')}
                 className="gi-drawer-pad-x py-1.5 border-b border-gi-border/40 min-h-[44px] gap-4"
             >
-                <LimesBlurb spot="shop" />
                 <span className="ui-text-small text-gi-muted">{t('shop.hint')}</span>
                 <span data-shop-cap className="ui-text-small font-semibold text-gi-muted tabular-nums">
                     {t('shop.tokens', { count: cap.count, cap: cap.cap })}
@@ -355,7 +351,7 @@ const ShopContents = memo(function ShopContents({ isOpen, onClose, menuRight }) 
                     {isOpen && shop.length === 0 && (
                         <p className="ui-text-small text-gi-muted py-2">{t('shop.empty')}</p>
                     )}
-                    {shop.map(item => <ShopCard key={item.group ? `group:${item.group}` : item.typeId} item={item} limes={item === limesOn} />)}
+                    {shop.map(item => <ShopCard key={item.group ? `group:${item.group}` : item.typeId} item={item} />)}
                 </ArrowScrollList>
             </div>
         </>
@@ -390,7 +386,7 @@ function shownPrice(price) {
  * bought dims its Token, shows its short counts in red, and does not start a drag. A group card
  * buys the option picked in its dropdown.
  */
-export const ShopCard = ({ item, limes = false }) => {
+export const ShopCard = ({ item }) => {
     const options = item.options || null;
     const [picked, setPicked] = useState(null);
     const chosen = options ? (options.find(o => o.typeId === picked) || options[0]) : item;
@@ -411,7 +407,6 @@ export const ShopCard = ({ item, limes = false }) => {
             held={drag.isDragging}
             dragRef={drag.setNodeRef}
             dragProps={ok ? drag.handleProps : NO_HANDLE}
-            limes={limes}
         />
     );
 };
@@ -431,7 +426,7 @@ export function cardTipLines(entry, builds = []) {
 
 // ⚠️ Apart from its drag hook on purpose: dnd-kit redraws the hook's holder at every drag start,
 // end and change of target; the card is memoised on what it draws.
-const ShopCardBody = memo(function ShopCardBody({ item, chosen, ok, onPick, held, dragRef, dragProps, limes }) {
+const ShopCardBody = memo(function ShopCardBody({ item, chosen, ok, onPick, held, dragRef, dragProps }) {
     const options = item.options || null;
     const builds = useMemo(() => Shop.buildsOf(chosen.typeId), [chosen.typeId]);
     const capFull = !!chosen.affordability?.capFull;
@@ -492,12 +487,6 @@ const ShopCardBody = memo(function ShopCardBody({ item, chosen, ok, onPick, held
                 <p data-shop-missing className="ui-text-small font-semibold text-gi-danger">{chosen.affordability.reason}</p>
             ) : chosen.price.length > 0 && (
                 <PriceGrid price={chosen.price} />
-            )}
-            {limes && (
-                // Beside the card's Token, outside its tooltip; a press on Limes does not pick up the card.
-                <span className="absolute right-1 z-10 inline-flex" style={{ top: 8 + 24 + 4 }} onPointerDown={e => e.stopPropagation()}>
-                    <LimesBlurb spot="foundation" />
-                </span>
             )}
         </div>
     );

@@ -6,7 +6,7 @@
  */
 
 export const LIMES_MARK_ATTR = 'data-limes-mark';
-/** The mark's value on a step's target; a screen's small Limes carrying a step wears `'glow'`. */
+/** The mark's value on a step's target; any other value is left alone. */
 const TARGET = 'target';
 
 /** What a step may name, and how each is found on the page. */
@@ -32,7 +32,7 @@ export function limesTargetSelector(target) {
     switch (target.kind) {
         case LIMES_TARGET.TOKEN: return `[data-token-art="true"][data-token-id="${id}"]`;
         case LIMES_TARGET.TOKEN_TYPE: return `[data-token-art="true"][data-token-type="${id}"]`;
-        case LIMES_TARGET.NAV: return `[id="${id}-bubble-target"] > button`;
+        case LIMES_TARGET.NAV: return `[id="${id}-bubble-target"] [data-bubble-slide] > button`;
         case LIMES_TARGET.BANK_ITEM: return `[data-bank-item="${id}"]`;
         case LIMES_TARGET.HALL_STAR: return `[data-hall-node="${id}"]`;
         default: return null;
