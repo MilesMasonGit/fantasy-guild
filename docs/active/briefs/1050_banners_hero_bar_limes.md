@@ -52,7 +52,7 @@ works.
      (Bank open: the Bank tip; a Token card: that Token's skill tip; the mat
      alone: the current lesson's step, else a general tip). Reuse today's
      nine blurbs, adding skill tips for Token cards.
-   - **Click**: a **help window**: topics down the left (Heroes and orders,
+   - **Click**: a **help window, the Guidebook** (owner's name, 2026-11-30): topics down the left (Heroes and orders,
      Gathering, Making, Combat, Drinks and effects, Coins and selling, the
      Guild Hall, the World Map, and so on), a short page each, opening on
      the topic of the current screen.

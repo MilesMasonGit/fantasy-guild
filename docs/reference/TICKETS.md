@@ -26,7 +26,7 @@ here.
 - **Before closing a batch**: the merge gate in
   [`docs/reference/TESTING.md`](TESTING.md) (tests, bench, cycles).
 
-**Next free number: T-837**
+**Next free number: T-842**
 
 ---
 
@@ -201,6 +201,11 @@ The findings' full write-ups are in `docs/active/review/D1_the_mat.md` to `D4_sc
 | T-805 | P2 | open | *For: director.* **The hover moment at 0.4 s** (brief 970 P2): lift (Tokens that can move), a badge strip above (settings gear, skill icon), the name below, the reach; the centre gear moves to the strip and shows there at all times while a recipe or target is missing. | owner 2026-11-28 (polish pass) |
 | T-806 | P2 | open | *For: director.* **Sell quantities** (brief 970 P7): the item drawer's Sell gains One, Half, All but One, All, a slider and a number box (starts on Half, every sale confirms); Sell selected opens a popup with a master preset bar and per-line controls, each line on Half; shares the quantity control with Use (400 B4). | owner 2026-11-28 (polish pass) |
 | T-790 | P3 | open | *For: planning agent, then content agent.* **The Guard Tower is a combat buff building** (owner 2026-11-28; enemies no longer attack, so it no longer stops spawns). Its effect is not chosen yet; design it with the combat work. Replaces the old idea of a temporary Token that blocks spawns (concept_skill_loops, content_construction). | owner 2026-11-28 |
+| T-837 | P1 | open | *For: director.* **The hover moment reworked** (brief 1060 H1; owner's feedback on 970 P2's look B, do it on feat/hover-moment before it merges): no badges or frame; the skill and level under the name; the always-on gear becomes a 'Pick Recipe/Prayer/Building/Crop/Research' speech bubble at rest until picked, the skill icon in the centre on hover; the lift is the loot float, on movable Tokens. | owner 2026-11-30 |
+| T-838 | P2 | open | *For: director.* **The navigation bar tucks in** (brief 1060 N1): bubbles flush against the left edge, each pops out to today's place on hover, a selected one stays out. | owner 2026-11-30 |
+| T-839 | P3 | open | *For: director.* **Hero-drag marks each in their own speech bubble** (brief 1060 D1), the red reason in its own; over Tokens, heroes' heads and the hero bar. | owner 2026-11-30 |
+| T-840 | P2 | open | *For: director.* **Right-click closes the Token card** (brief 1060 C1): outside the card or on the same Token; another Token switches it. | owner 2026-11-30 |
+| T-841 | P2 | open | *For: director.* **The mat controls** (brief 1060 M1): under the mat on the left in the hero bar's row; hidden with the Bank, Shop, Hall, Atlas, Encyclopedia; Tokens splits into Nodes and Buildings; 'Find' reads 'Search' without its caption frame; the Controls button styled like the others. | owner 2026-11-30 |
 | T-828 | P2 | open | *For: director.* **One item-info layout for tooltip and drawer** (brief 1040 I1): name and count, what it is, Used in, effects (exact sentence and explanation, no effect-name title, no trigger heading), worth; tags line and 'Click for details' removed; screenshot page first. | owner 2026-11-30 |
 | T-829 | P2 | open | *For: director.* **Tools read skill, tier, then details** (brief 1040 I2): 'Tier 1 Fishing tool' / 'Used in Fishing at: …' / Bait saving / break chance / level. | owner 2026-11-30 |
 | T-830 | P2 | open | *For: director.* **An item's worth as a gold coin sprite and a number** in the tooltip and drawer (brief 1040 I2). | owner 2026-11-30 |
