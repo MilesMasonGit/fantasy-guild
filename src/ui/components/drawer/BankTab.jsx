@@ -22,12 +22,15 @@ import { itemTintName, itemTintStyle } from '../base/itemTint.js';
 import { bankSearchMatches, sortForBank } from './bankSort.js';
 import { useEscapeLayer } from '../../utils/escapeLayers.js';
 import { pickBankItem, useBankPick, chooseShownEntry, setShownBankEntry } from './bankInspection.js';
+import { dropIndexAt } from './bankDropIndex.js';
+import { useHeroDrawerCover } from '../dock/heroDrawerCover.js';
 
 /**
  * Bank pane: the guild bank as user-sortable tabs of compact reorderable item lists. Tabs
  * start at 1 and unlock via Guild Hall; each holds 64 kinds; lists pack compact with no slot grid.
  * Tabs reuse the inventory group system (groupOrder/groupDefs/itemOverrides, persisted). An
- * item with no override lives in the FIRST tab. Drag a tile onto a tile to reorder, onto a tab
+ * item with no override lives in the FIRST tab. Drag a tile onto a tile to reorder (between two
+ * tiles to put it between them), onto a tab
  * to file it there, onto a hero to equip (payload kind 'item'). Search matches ALL tabs. A
  * tile's hover tooltip names the item; a click shows it in the Item drawer (`ItemDrawer`), which
  * opens with the Bank.
@@ -42,6 +45,8 @@ export const BankTab = () => {
     // The item last clicked here or in a hero's inventory, kept for the session (`bankInspection.js`);
     // the Item drawer shows it.
     const pick = useBankPick();
+    const gridRef = useRef(null);
+    const coverPad = useHeroDrawerPad();
 
     const bank = useGameState(
         state => {
@@ -118,18 +123,24 @@ export const BankTab = () => {
         }
     };
 
-    /** Drop on empty space: append to this tab, or unequip hero item. */
-    const handleListDrop = (payload) => {
+    /** Drop between tiles or on empty space: there in this tab (by the pointer), or unequip hero item. */
+    const handleListDrop = (payload, { pointer } = {}) => {
         if (payload?.kind !== 'item') return;
         if (payload.fromHeroId != null && payload.fromSlot != null) {
             return unequipOrAnnounce(EquipmentManager, payload.fromHeroId, payload.fromSlot);
         }
         if (!canReorder) return;
         const ids = (tabItems[currentTabId] || []).map(x => x.id).filter(id => id !== payload.itemId);
+        const tiles = [...(gridRef.current?.querySelectorAll('[data-bank-item]') || [])]
+            .filter(el => el.getAttribute('data-bank-item') !== payload.itemId);
+        // The tiles drawn are the tab's order; a mismatch (a redraw in flight) appends, as before.
+        const at = tiles.length === ids.length
+            ? dropIndexAt(tiles.map(el => el.getBoundingClientRect()), pointer)
+            : ids.length;
         if (homeOf(payload.itemId) !== currentTabId) {
-            return moveOrAnnounce(payload.itemId, currentTabId);
+            return moveOrAnnounce(payload.itemId, currentTabId, at);
         } else {
-            InventoryManager.setGroupOrder(currentTabId, [...ids, payload.itemId]);
+            InventoryManager.setGroupOrder(currentTabId, [...ids.slice(0, at), payload.itemId, ...ids.slice(at)]);
         }
     };
 
@@ -222,9 +233,6 @@ export const BankTab = () => {
                     onSortAll={() => sortTabs(bank.groupOrder)}
                 />
                 {selectMode && (
-                    <span className="text-(length:--font-size-xs) text-gi-muted tabular-nums">{selectedEntries.length} selected</span>
-                )}
-                {selectMode && (
                     <Tooltip lines={[t('bank.sellSelectedTip')]}>
                     <button
                         data-bank-sell-selected
@@ -232,7 +240,7 @@ export const BankTab = () => {
                         onClick={() => setConfirmingSale(true)}
                         className="ui-pixel-edge flex items-center gap-1.5 px-2 py-1 text-(length:--font-size-xs) font-bold uppercase tracking-wide transition-colors cursor-pointer text-[var(--color-ui-gold)] hover:text-gi-text disabled:opacity-40 disabled:cursor-default"
                     >
-                        {t('bank.sellSelected')}
+                        {t('bank.sellSelected', { count: selectedEntries.length })}
                     </button>
                     </Tooltip>
                 )}
@@ -277,18 +285,16 @@ export const BankTab = () => {
                 rejectClassName=""
                 // A scrolling list: a tile scrolled out of it is no drop target (`DndKit`).
                 data-scroll-list
+                data-bank-list
                 className="flex-1 overflow-y-auto custom-scrollbar gi-drawer-pad-x py-3"
+                // The Hero drawer drawn over the list's foot: room to scroll its last items above it.
+                style={coverPad ? { paddingBottom: coverPad } : undefined}
             >
                 {searching && (
                     <div className="mb-2 text-(length:--font-size-xs) text-gi-muted italic">Searching all tabs — sorting is paused.</div>
                 )}
-                {selectMode && (
-                    <div className="mb-2 text-(length:--font-size-xs) text-gi-muted italic">
-                        Click items to select them — drag any selected item onto a tab to move them all, or sell them all.
-                    </div>
-                )}
                 {visible.length > 0 ? (
-                    <div className="grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-3">
+                    <div ref={gridRef} className="grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-3">
                         {visible.map(entry => (
                             <ItemTile
                                 key={entry.id}
@@ -319,6 +325,30 @@ export const BankTab = () => {
         </div>
     );
 };
+
+/** The list's own foot padding (Tailwind's py-3), kept under the last row above the Hero drawer. */
+const LIST_PAD_PX = 12;
+
+/**
+ * The foot padding the Bank's list needs while the Hero drawer is open over it: what the drawer
+ * covers of the list, plus the list's own padding; 0 while it is closed or covers none.
+ */
+function useHeroDrawerPad() {
+    const coverTop = useHeroDrawerCover();
+    const [pad, setPad] = useState(0);
+    useLayoutEffect(() => {
+        const measure = () => {
+            const list = document.querySelector('[data-bank-list]');
+            const covered = coverTop == null || !list ? 0 : Math.ceil(list.getBoundingClientRect().bottom - coverTop);
+            setPad(covered > 0 ? covered + LIST_PAD_PX : 0);
+        };
+        measure();
+        if (coverTop == null) return undefined;
+        window.addEventListener('resize', measure);
+        return () => window.removeEventListener('resize', measure);
+    }, [coverTop]);
+    return pad;
+}
 
 /** Say a refused move where it happened: the tab it was dropped on is full. */
 function announceTabFull(count) {

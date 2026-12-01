@@ -195,7 +195,7 @@
             "empty": "The Bank is empty",
             "emptyHint": "Items the guild collects land here."
         },
-        "sellSelected": "Sell selected",
+        "sellSelected": "Sell Selected ({count})",
         "sellSelectedTip": "Sell every selected stack in the Bank",
         "sellSelectedConfirm": "Sell {stacks} ({items}) for {pay}?",
         "sellNote": "Worn gear stays worn; a carried food, drink or potion shows empty until the Bank holds more.",

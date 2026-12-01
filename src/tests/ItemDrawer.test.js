@@ -312,7 +312,7 @@ describe('the Bank\'s clicks and drags still work', () => {
         fireEvent.click(select);
         fireEvent.click(tile(view, 'dr_sword'));
         expect(shownId(view)).toBe('dr_ore');
-        expect(view.container.textContent).toContain('1 selected');
+        expect(view.container.querySelector('[data-bank-sell-selected]').textContent).toBe('Sell Selected (1)');
     });
 
     it('a drag is not a click: past 8 px the press is a drag, and the click that ends it picks nothing', () => {

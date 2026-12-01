@@ -14,6 +14,7 @@ import { useLiveMatFit } from '../board/MatFitContext.jsx';
 import { SIDE_DRAWER_TRANSITION } from '../base/SideDrawer.jsx';
 import { prefersReducedMotion } from '../board/fx/pixelSteps.js';
 import { DOCK_STRIP_PX, HERO_DRAWER_PAD_TOP_PX, dockArtPx, dockLabelOverhangPx } from './dockHeroView.js';
+import { setHeroDrawerCover, restingTopOf } from './heroDrawerCover.js';
 
 /** The drawer's slide (`SIDE_DRAWER_TRANSITION`, 250 ms), plus a little slack before it unmounts. */
 const DRAWER_CLOSE_MS = 300;
@@ -107,6 +108,26 @@ export const HeroDrawer = ({
         const next = Math.max(0, clash);
         if (next !== headerEndPx) setHeaderEndPx(next);
     });
+
+    // What the open drawer covers, for the Bank's list under it (`heroDrawerCover.js`).
+    const coverOpen = Boolean(selectedHeroId) && Boolean(shownHeroId);
+    useLayoutEffect(() => {
+        const aside = asideRef.current;
+        if (!coverOpen || !aside) {
+            setHeroDrawerCover(null);
+            return undefined;
+        }
+        const publish = () => setHeroDrawerCover(restingTopOf(aside));
+        publish();
+        const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(publish) : null;
+        observer?.observe(aside);
+        window.addEventListener('resize', publish);
+        return () => {
+            observer?.disconnect();
+            window.removeEventListener('resize', publish);
+            setHeroDrawerCover(null);
+        };
+    }, [coverOpen]);
 
     // The open drawer's whole box is a drawer target: a hero dropped on it is a miss (they keep
     // their order) rather than an order onto the mat hidden under it.

@@ -301,7 +301,7 @@ describe('⭐ Sell selected: the window with a bar over every line', () => {
         expect(InventoryManager.getItemCount('sq_ore')).toBe(10);
         expect(InventoryManager.getItemCount('sq_gem')).toBe(3);
         expect(getCoins()).toBe(0);
-        expect(view.container.textContent).toContain('3 selected');
+        expect(view.container.querySelector('[data-bank-sell-selected]').textContent).toBe('Sell Selected (3)');
     });
 
     it('Confirm sells each line\'s amount; the coins received are the sum of the lines', async () => {
@@ -324,7 +324,7 @@ describe('⭐ Sell selected: the window with a bar over every line', () => {
         expect(coins).toHaveLength(1);
         await act(async () => { await new Promise(r => setTimeout(r, 400)); });
         expect(doc('[data-bank-sell-popup]')).toBeNull();
-        expect(view.container.textContent).toContain('0 selected');
+        expect(view.container.querySelector('[data-bank-sell-selected]').textContent).toBe('Sell Selected (0)');
     });
 });
 
