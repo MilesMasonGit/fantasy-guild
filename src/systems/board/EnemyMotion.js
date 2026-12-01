@@ -123,8 +123,8 @@ const campWatchByBoard = new WeakMap();
  * A camp gone, its enemies wait for the next: run once per membership change. An enemy whose
  * camp has left the mat (demolished, sold, turned into a Token with another id) is cleared
  * (`tether: null`) and marked `orphaned`, saved; the next live spawner whose family holds its type
- * to arrive on the mat adopts it, so that camp counts it and its hunters hunt it. Arrival enemies
- * (`tether: null`, not orphaned) and enemies placed by hand (no tether) are never adopted.
+ * to arrive on the mat adopts it, so that camp counts it and its hunters hunt it. An enemy tied
+ * to no camp (`tether: null`, not orphaned) and one placed by hand (no tether) are never adopted.
  *
  * ⚠️ The first pass on a board (a load, a fresh board) only records the spawners standing there:
  * none of them has just arrived.

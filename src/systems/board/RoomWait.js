@@ -7,7 +7,7 @@ import { tokenName } from '../../config/registries/tokenRegistry.js';
 
 /**
  * One rule for no room: nothing is paid or lost until a Token lands; it waits and retries, and the
- * player is told once. Each waiting source (a station, a spawner, the arrival, the event clock) has
+ * player is told once. Each waiting source (a station, a spawner, the event clock) has
  * a key; {@link tell} publishes `BOARD_EVENTS.NO_ROOM_WAIT` the first time that key starts waiting,
  * and {@link landed} ends the wait, so the next wait is told again.
  *
@@ -20,7 +20,6 @@ import { tokenName } from '../../config/registries/tokenRegistry.js';
 export const SOURCE = Object.freeze({
     STATION: 'station',
     SPAWNER: 'spawner',
-    ARRIVAL: 'arrival',
     EVENT: 'event'
 });
 
@@ -29,14 +28,13 @@ const told = new Set();
 /** Keys said only on a quiet bus (a catch-up): not said again until the bus is heard. */
 const toldQuietly = new Set();
 
-/** The key of the arrival's wait, and of the event clock's: one each per mat. */
-export const ARRIVAL_KEY = 'arrival';
+/** The key of the event clock's wait: one per mat. */
 export const EVENT_KEY = 'event';
 
 /**
  * Say that `key` waits for room, unless it has already been said since it last landed.
  *
- * @param {string} key the waiting source: a Token's instance id, {@link ARRIVAL_KEY} or {@link EVENT_KEY}
+ * @param {string} key the waiting source: a Token's instance id or {@link EVENT_KEY}
  * @param {{source: string, instanceId?: string|null, typeId?: string|null}} who
  * @returns {boolean} whether it was said just now
  */

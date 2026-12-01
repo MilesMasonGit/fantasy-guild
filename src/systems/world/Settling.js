@@ -24,7 +24,6 @@ import { HALL_CELL, CELL_STATE, settledIds, cellStates, settledInRing, priceRows
 import { recipesOfCell } from './cellRegion.js';
 import { priceTemplateOf } from './generate.js';
 import { ringLock } from './ringStars.js';
-import * as Arrival from './Arrival.js';
 import * as HeroMotion from '../board/HeroMotion.js';
 import { EventBus } from '../core/EventBus.js';
 import { ENGINE_EVENTS } from '../core/engineEvents.js';
@@ -36,11 +35,11 @@ import { logger } from '../../utils/Logger.js';
  * each asks against the Bank and the heroes' levels.
  *
  * {@link settleCell} pays a cell's whole price at once, writes its Region from the cell (its mat:
- * `cellMat.js`, through `cellRegion.js`), moves the guild there and puts the place's arrival on it
- * (`Arrival.js`): the mat is held until those enemies are beaten. The heroes walk in from the mat's
- * foot to stand idle by the Hall (`HeroMotion.walkIn`), and `ATLAS_CHANGED` says `'arrived'`, for
- * the screen's ceremony; no fight starts until the player sends a hero. Travel between settled
- * places is the Atlas's, free and instant, as before, with neither.
+ * `cellMat.js`, through `cellRegion.js`) and moves the guild there. No enemies wait on a new place:
+ * its mat is the guild's to work at once, and its camps run on their clock from the moment it is
+ * settled. The heroes walk in from the mat's foot to stand idle by the Hall (`HeroMotion.walkIn`),
+ * and `ATLAS_CHANGED` says `'arrived'`, for the screen's ceremony. Travel between settled places is
+ * the Atlas's, free and instant, as before, with neither.
  */
 
 /** Player-facing refusals, kept together for translation. */
@@ -211,31 +210,29 @@ export function writePlace(cell, { cellId = null, save = true } = {}) {
 }
 
 /**
- * Take the guild to a place just written, put its arrival on the mat, walk the heroes in and say
- * `'arrived'`; then save, unless `save` is false (the caller saves at its end).
+ * Take the guild to a place just written, walk the heroes in and say `'arrived'`; then save,
+ * unless `save` is false (the caller saves at its end).
  *
- * @returns {{travel: object, arrival: {ids: string[], unplaced: string[]}, walkIn: string[]}}
+ * @returns {{travel: object, walkIn: string[]}}
  */
-export function arriveAt(region, mat, { save = true } = {}) {
-    // ⚠️ One save after the arrival is down: travel's own save would write a settled place
-    // with no enemies, which a crash before the next save would keep for good.
+export function arriveAt(region, { save = true } = {}) {
+    // One save, after the walk-in is written, not travel's own part-way.
     const travel = Atlas.travel(region.id, { save: false });
-    if (!travel.success) return { travel, arrival: { ids: [], unplaced: [] }, walkIn: [] };
-    const arrival = Arrival.occupy(mat?.arrival, { seed: region.seed });
+    if (!travel.success) return { travel, walkIn: [] };
     const walkIn = HeroMotion.walkIn();
     EventBus.publish(ENGINE_EVENTS.ATLAS_CHANGED, { reason: 'arrived', regionId: region.id, cellId: region.cellId ?? null });
     if (save) saveNow();
-    return { travel, arrival, walkIn };
+    return { travel, walkIn };
 }
 
 /**
- * Settle cell `id`: pay its whole price from the Bank (and its coins, `frontier.priceRows`), write its Region, take the guild there and
- * put the place's arrival on its mat. Refuses, taking nothing, with no world, a cell that is not on
+ * Settle cell `id`: pay its whole price from the Bank (and its coins, `frontier.priceRows`), write its Region and take the guild
+ * there. Refuses, taking nothing, with no world, a cell that is not on
  * the frontier, while the time away is still playing, a ring whose Guild Hall star the guild does
  * not hold (with `lock`), or a price the guild cannot meet.
  *
  * @returns {{success: boolean, reason?: string, lock?: object, price?: object, region?: object, mat?: object,
- *   travel?: object, arrival?: object, walkIn?: string[]}}
+ *   travel?: object, walkIn?: string[]}}
  */
 export function settleCell(id) {
     const world = currentWorld();
@@ -251,15 +248,15 @@ export function settleCell(id) {
     const price = priceOf(cell);
     if (!price.met) return refuse(SETTLE_TEXT.SHORT, { price });
 
-    // ⚠️ One save, at the very end: a save part-way (written, not paid; paid, no enemies yet)
-    // is what a crash before the next save would keep.
+    // ⚠️ One save, at the very end: a save part-way (written, not paid) is what a crash before
+    // the next save would keep.
     const written = writePlace(cell, { cellId: id, save: false });
     if (!written.success) return written;
 
     for (const row of price.items) InventoryManager.removeItem(row.itemId, row.need);
     if (price.coins) spendCoins(price.coins.need);
-    const { travel, arrival, walkIn } = arriveAt(written.region, written.mat, { save: false });
+    const { travel, walkIn } = arriveAt(written.region, { save: false });
     saveNow();
-    logger.info('World', `Settled ${id} as ${written.region.id}${travel.success ? `, and the guild moved there to ${arrival.ids.length} enemies` : ''}`);
-    return { success: true, price, region: written.region, mat: written.mat, travel, arrival, walkIn };
+    logger.info('World', `Settled ${id} as ${written.region.id}${travel.success ? ', and the guild moved there' : ''}`);
+    return { success: true, price, region: written.region, mat: written.mat, travel, walkIn };
 }

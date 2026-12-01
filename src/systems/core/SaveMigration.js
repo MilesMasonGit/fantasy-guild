@@ -78,6 +78,8 @@ export function migrateState(state, savedVersion) {
     migrated = withoutQuestTokens(migrated);
     // Retired fixed waters (the fishing spots came): they leave every board quietly too.
     migrated = withoutRetiredWaters(migrated);
+    // Retired arrival fight: a held mat lets go, its enemies stay as ones tied to no camp.
+    migrated = withoutHeldMats(migrated);
 
     const ranks = migrated.progress?.guildUpgrades;
     if (isPlainObject(ranks) && RETIRED_UPGRADES.some(id => id in ranks)) {
@@ -236,6 +238,33 @@ export function boardWithoutRetiredWaters(board) {
  */
 export function withoutRetiredWaters(state) {
     return onEveryBoard(state, boardWithoutRetiredWaters);
+}
+
+/** A board with no arrival record and no Token marked as an arrival enemy, or the same board. */
+export function boardWithoutHeldMat(board) {
+    if (!isPlainObject(board)) return board;
+    const tokens = board.tokens;
+    const marked = isPlainObject(tokens) && Object.values(tokens).some(t => isPlainObject(t) && 'arrival' in t);
+    if (!('arrival' in board) && !marked) return board;
+    const { arrival: _dropped, ...rest } = board;
+    if (!marked) return rest;
+    const kept = {};
+    for (const [id, t] of Object.entries(tokens)) kept[id] = withoutKey(t, 'arrival');
+    return { ...rest, tokens: kept };
+}
+
+/**
+ * A saved state with no held mat (the retired arrival fight): every board's arrival record goes,
+ * and so does each world cell's list of the enemies it would have arrived with.
+ */
+export function withoutHeldMats(state) {
+    let out = onEveryBoard(state, boardWithoutHeldMat);
+    const cells = out.world?.cells;
+    const stale = (c) => isPlainObject(c) && 'arrival' in c;
+    if (Array.isArray(cells) && cells.some(stale)) {
+        out = { ...out, world: { ...out.world, cells: cells.map(c => withoutKey(c, 'arrival')) } };
+    }
+    return out;
 }
 
 /** `state` with `edit` applied to the live board and every Region's, sharing what it leaves alone. */

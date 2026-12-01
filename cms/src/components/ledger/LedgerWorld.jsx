@@ -347,7 +347,7 @@ function Name({ entryKey, context, onOpen }) {
   );
 }
 
-/** One cell: where it is, what it holds, what it asks, who holds it on arrival, and its problems. */
+/** One cell: where it is, what it holds, what it asks, and its problems. */
 function CellPanel({ plan, context, cell, onOpen, onPick }) {
   const mat = plan.mats.get(cell.id);
   const found = plan.byCell.get(cell.id) || [];
@@ -408,13 +408,6 @@ function CellPanel({ plan, context, cell, onOpen, onPick }) {
             {heroTime(effort)} of hero time at the content&apos;s own rates
             {cell.payFrom.length > 0 && ` · gathered at ${cell.payFrom.map((id) => context.cellName(plan.world.cells.find((c) => c.id === id))).join(' and ')}`}
           </p>
-        </div>
-      )}
-
-      {cell.arrival.length > 0 && (
-        <div className="space-y-1">
-          <h4 className={sectionHead}>Arrives held by</h4>
-          <p className="text-gray-400">{cell.arrival.map((a) => `${a.count} × ${context.nameOf(tokenKey(a.typeId))}`).join(', ')}</p>
         </div>
       )}
 

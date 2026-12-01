@@ -59,7 +59,6 @@ export function refusalWords(heroId, instance, reason) {
     const skill = skillId ? (getSkill(skillId)?.name || skillId) : null;
     const plain = (text) => ({ text, icons: [] });
     switch (reason) {
-        case Flags.SKIP.OCCUPIED: return plain(t('orders.occupied'));
         case ALERT.NO_TOOL: {
             const need = neededToolOf(def);
             return plain(need ? t('orders.needs', { what: toolNeedPhrase(need, getAllItems()) }) : t('orders.nothing'));

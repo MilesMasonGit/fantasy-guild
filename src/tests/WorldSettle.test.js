@@ -161,7 +161,7 @@ describe('⭐ settling a cell', () => {
         expect(world().cells.filter(c => c.ring === 2 && states.get(c.id) === CELL_STATE.FRONTIER).length).toBeGreaterThan(0);
     });
 
-    it('announces the Region written, the arrival there, the enemies holding it, and last the guild arrived, the ceremony cue', () => {
+    it('announces the Region written, the travel there, and last the guild arrived, the ceremony cue; no enemies hold it', () => {
         const cell = ringOne()[1];
         heroFor(cell);
         stock(cell);
@@ -174,8 +174,8 @@ describe('⭐ settling a cell', () => {
         } finally {
             off();
         }
-        expect(said.map(d => d.reason)).toEqual(['created', 'travelled', 'occupied', 'arrived']);
-        expect(said[3]).toEqual({ reason: 'arrived', regionId: result.region.id, cellId: cell.id });
+        expect(said.map(d => d.reason)).toEqual(['created', 'travelled', 'arrived']);
+        expect(said[2]).toEqual({ reason: 'arrived', regionId: result.region.id, cellId: cell.id });
     });
 
     it('travel to a place settled before never says arrived', () => {

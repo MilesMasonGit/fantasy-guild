@@ -4,7 +4,7 @@ import { apportion as shares } from '../systems/atlas/Budget.js';
 import { cellMat, busyHeroes, COMBAT, LAYOUT_GROUND, WILD_LAYOUT, KIT_BIOME, MAX_HEROES } from '../systems/world/cellMat.js';
 import { recipesOfCell, recipesOfMat, cellRecipeId } from '../systems/world/cellRegion.js';
 import { budget } from '../systems/atlas/Budget.js';
-import { normaliseWorldTables, STRICT_RINGS, MAX_ARRIVAL, heroTokensOf } from '../config/worldTablesShape.js';
+import { normaliseWorldTables, STRICT_RINGS, heroTokensOf } from '../config/worldTablesShape.js';
 import { PLACEHOLDER_WORLD_TABLES } from '../config/worldPlaceholder.js';
 import { getTokenType } from '../config/registries/tokenRegistry.js';
 import { materialsFromTokens, hallOriginsOf } from '../systems/world/materials.js';
@@ -116,21 +116,12 @@ describe('⭐ a cell\'s mat (the placeholder tables)', () => {
         expect(recipesOfCell(old, { tables: TABLES, ...LOOKUPS }).recipes[0]).not.toHaveProperty('treasures');
     });
 
-    it('carries the cell\'s arrival: 3 to 6 enemies, more further out', () => {
+    it('carries no arrival: a settled place brings no enemies', () => {
         const world = worldOf(1003);
-        const count = (c) => c.arrival.reduce((n, r) => n + r.count, 0);
-        for (const cell of world.cells.filter(c => c.ring >= 1)) {
-            expect(count(cell)).toBeGreaterThanOrEqual(3);
-            expect(count(cell)).toBeLessThanOrEqual(MAX_ARRIVAL);
-            expect(cellMat(cell, TABLES, LOOKUPS).arrival).toEqual(cell.arrival);
+        for (const cell of world.cells) {
+            expect(cell).not.toHaveProperty('arrival');
+            expect(cellMat(cell, TABLES, LOOKUPS)).not.toHaveProperty('arrival');
         }
-        const mean = (n) => {
-            const ring = world.cells.filter(c => c.ring === n);
-            return ring.reduce((s, c) => s + count(c), 0) / ring.length;
-        };
-        expect(mean(2)).toBeGreaterThan(mean(1));
-        expect(mean(3)).toBeGreaterThan(mean(2));
-        expect(world.cells.find(c => c.ring === 0).arrival).toEqual([]);
     });
 
     it('the same cell always writes the same mat', () => {

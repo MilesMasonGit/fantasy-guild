@@ -12,7 +12,6 @@ import * as HeroMotion from '../systems/board/HeroMotion.js';
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import * as Atlas from '../systems/atlas/Atlas.js';
 import * as World from '../systems/world/World.js';
-import * as Arrival from '../systems/world/Arrival.js';
 import { recipesOfCell } from '../systems/world/cellRegion.js';
 import { cellMat, busyHeroes } from '../systems/world/cellMat.js';
 import { EXTREME } from '../systems/world/generate.js';
@@ -289,7 +288,7 @@ describe('⭐ what was measured from the middle is measured from where the Hall 
         expect(rare).toBeGreaterThan(0);
     });
 
-    it('travel lands the Hall at its stored spot; the arrival spreads round it and the heroes walk in below it', () => {
+    it('travel lands the Hall at its stored spot and the heroes walk in below it', () => {
         newGame();
         const cell = strictCells().find(c => {
             const s = summaryOf(c);
@@ -300,13 +299,6 @@ describe('⭐ what was measured from the middle is measured from where the Hall 
         Atlas.travel(region.id, { save: false });
         const hall = hallToken();
         expect({ x: hall.x, y: hall.y }).toEqual(region.terrain.hall);
-        const spots = Arrival.spreadOf(region.seed, 6, { centre: hall });
-        // Each aim lies out past the Hall's clearing round the Hall itself, not round the mat's middle.
-        for (const p of spots) {
-            const u = (p.x - hall.x) / Arrival.CLEARING.rx;
-            const v = (p.y - hall.y) / Arrival.CLEARING.ry;
-            expect(u * u + v * v).toBeGreaterThan(0.99);
-        }
         expect(HeroMotion.walkInPoint().x).toBe(hall.x);
     });
 });

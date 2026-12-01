@@ -49,7 +49,7 @@ import { itemUseDropsOf, usedItemOfSource } from '../../../config/registries/ite
  * wedge; from ring 2, once the Guild Hall star that opens the ring is lit, given `hallSky`: see
  * {@link hallStarRules}) and places what every world holds there: the origins its line's table lists for the ring,
  * the ring's key origins and guaranteed camps (through the wedges most likely to hold them). What a
- * world holds only sometimes (a kit's everyday and boss camps, the chests, the arrivals) is
+ * world holds only sometimes (a kit's everyday and boss camps, the chests) is
  * placed by luck (`maybe`). Without `worldTables` nothing is placed beyond the start: the World plan
  * reads the content that way, then puts one seed's cells in itself.
  *
@@ -1032,7 +1032,7 @@ export const rungWedgeKey = (line, ring, rung) => `${wedgeKey(line, ring)}:${run
  * and its cell is settled as its main origin says. With no rungs known (the game's data) every ring
  * is one rung, exactly as before.
  *
- * ⚠️ Which wedge a seed puts a key origin, a camp, an extra or an arrival in is the seed's: it is
+ * ⚠️ Which wedge a seed puts a key origin, a camp or an extra in is the seed's: it is
  * placed through every wedge that may hold it, those whose tables list work by that ring first, then
  * the likeliest by kit (reach keeps the first of equals), so its path names that wedge's skill. A
  * `specialty` price slot follows the seed's specialty and is left out.
@@ -1128,7 +1128,7 @@ function worldRules(tables, { add, names, placeable, ringNeeds = () => [], rungs
     }
 
     // Only in some worlds: a kit's camps (its everyday ones where it has combat work or combat is a
-    // specialty, its boss camps with a combat specialty), the arrivals.
+    // specialty, its boss camps with a combat specialty).
     const combatSpecialty = list(tables.specialties).includes(COMBAT);
     for (const kit of kits) {
         const ids = [...((kit.work?.[COMBAT] > 0 || combatSpecialty) ? kit.camps : []), ...(combatSpecialty ? kit.bossCamps : [])];
@@ -1144,12 +1144,6 @@ function worldRules(tables, { add, names, placeable, ringNeeds = () => [], rungs
                 for (const [rung, at] of [...byRung].sort((a, b) => a[0] - b[0])) placeAt(`kit:${kit.id}:${line.id}:${ring}${rung > ring ? `:${rung}` : ''}`, wedgeKey(line.id, ring), rung, at, true);
             }
         }
-    }
-    for (const ring of rings) {
-        const arrival = tables.arrival?.[ring];
-        const ids = list(arrival?.enemies).map(e => e.id);
-        if (!ids.length || !(arrival.count?.[1] > 0)) continue;
-        for (const line of order(lines, ring)) place(`arrival:${line.id}:${ring}`, line.id, ring, ids, true);
     }
 }
 

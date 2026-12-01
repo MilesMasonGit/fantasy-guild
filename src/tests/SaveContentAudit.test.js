@@ -225,18 +225,16 @@ describe('every place a save holds content, not only the mat the guild is on', (
             world: {
                 cells: [
                     { id: '0,0', ring: 0, origins: [{ id: 'token_ghost_hall_origin' }] },
-                    { id: '1,0', ring: 1, arrival: [{ typeId: 'token_ghost_settled', count: 2 }] },
+                    { id: '1,0', ring: 1, origins: [{ id: 'token_ghost_settled' }] },
                     {
                         id: '1,-1', ring: 1,
                         origins: [{ id: 'token_ghost_origin' }], camps: ['token_ghost_camp'], extras: [{ id: 'token_ghost_chest' }],
-                        arrival: [{ typeId: 'token_ghost_wolf', count: 3 }],
                         requires: { items: [{ itemId: 'ghost_ore', qty: 40 }] }
                     }
                 ]
             }
         }));
         const byId = Object.fromEntries(ghosts.map(g => [g.id, g]));
-        expect(byId.token_ghost_wolf).toMatchObject({ kind: 'Token', places: ['arriving at a place on the world map'] });
         expect(byId.token_ghost_origin.places).toEqual(['waiting at a place on the world map']);
         expect(byId.token_ghost_camp.places).toEqual(['waiting at a place on the world map']);
         // An old save's chest never comes onto a mat, so it is no ghost to warn of.

@@ -11,7 +11,6 @@ import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import * as CatchUp from '../systems/core/CatchUp.js';
 import * as Banners from '../systems/notifications/banners.js';
 import * as World from '../systems/world/World.js';
-import * as Occupation from '../systems/board/Occupation.js';
 import { addXP } from '../systems/hero/SkillSystem.js';
 import { xpForLevel } from '../utils/XPCurve.js';
 import { isGuildHall } from '../systems/board/MatCap.js';
@@ -22,7 +21,7 @@ import { stockSettleCoins } from './fixtures/worldQa.js';
 /**
  * Settling a place and starting a new game each write one save, of the finished result: a crash
  * can only leave the save from before or the save from after, never one cut in half (a place
- * settled but unpaid, or with no arrival enemies; a slot with no Guild Hall).
+ * settled but unpaid; a slot with no Guild Hall).
  */
 
 const NOW = 1_800_000_000_000;
@@ -46,7 +45,6 @@ function watchSaves() {
     const spy = vi.spyOn(SaveManager, 'save').mockImplementation(function (...args) {
         seen.push({
             hall: Object.values(GameState.state.board?.tokens || {}).some(t => isGuildHall(t)),
-            occupied: Occupation.isOccupied(),
             activeRegionId: GameState.state.atlas?.activeRegionId ?? null
         });
         return real.apply(this, args);
@@ -129,7 +127,7 @@ describe('a new game saves once, the finished opening', () => {
 });
 
 describe('settling a place saves once, at the very end', () => {
-    it('one save, after the price is paid, the guild has moved and the arrival enemies stand on the mat', async () => {
+    it('one save, after the price is paid and the guild has moved', async () => {
         await startNewGame(0);
         const cell = World.currentWorld().cells.find(c => c.ring === 1);
         const hero = GameState.heroes[0];
@@ -147,16 +145,14 @@ describe('settling a place saves once, at the very end', () => {
             saves.stop();
         }
         expect(result.success, result.reason).toBe(true);
-        expect(result.arrival.ids.length).toBeGreaterThan(0);
-        expect(saves.seen).toEqual([{ hall: true, occupied: true, activeRegionId: result.region.id }]);
+        expect(saves.seen).toEqual([{ hall: true, activeRegionId: result.region.id }]);
 
         await SaveFiles.flush();
         expect(disk.writes().length - writesBefore).toBe(1);
         const saved = JSON.parse(disk.main(0));
         expect(saved.state.atlas.activeRegionId).toBe(result.region.id);
         expect(saved.state.atlas.regions[result.region.id].cellId).toBe(cell.id);
-        expect(saved.state.board.arrival.ids).toEqual(result.arrival.ids);
-        for (const id of result.arrival.ids) expect(saved.state.board.tokens[id]).toBeTruthy();
+        expect(saved.state.board.arrival).toBeUndefined();
         for (const { itemId, need } of result.price.items) {
             expect(InventoryManager.getItemCount(itemId)).toBe(bankBefore[itemId] - need);
         }

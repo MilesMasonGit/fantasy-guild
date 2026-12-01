@@ -35,8 +35,7 @@ import { ORIGIN_ROLE, EXTREME } from './generate.js';
  * 5. **Terrain**: its biome's row in the world tables (`biomeTerrain.js`): its shares of Grass,
  *    Stone and Water, which the layout rolls from the cell's own seed (`GroundMaker.js`); a wild
  *    place's odd layout instead the inland water shapes it may roll, its sea's share and its Stone
- *    patches, each range rolled once, as every place was made before the shares; **arrival**: the
- *    enemies the place arrives with.
+ *    patches, each range rolled once, as every place was made before the shares.
  *
  * The camps, the rare node and the terrain are picked by the cell's own seed, so a cell always
  * writes the same. ⚠️ The terrain rolls on a stream of its own: drawing from the mat's stream would
@@ -141,7 +140,6 @@ function tokensFor(tables, skill, heroes) {
  *   heroes: Record<string, number>, work: Record<string, number>,
  *   nodes: {typeId: string, count: number, skill: string|null}[],
  *   camps: {typeId: string, count: number}[],
- *   arrival: {typeId: string, count: number}[],
  *   stone: {outcrops: number, ridge: boolean}, water: number, inland: string|string[],
  *   rare: string|null, extreme: object|null
  * }}
@@ -298,7 +296,6 @@ export function cellMat(cell, tables, { skillOf = () => null, hallOrigins = [], 
         nodes: Object.entries(counts).filter(([, n]) => n > 0).sort(([a], [b]) => byText(a, b))
             .map(([typeId, count]) => ({ typeId, count, skill: skillOfNode.get(typeId) ?? null })),
         camps: list(camps),
-        arrival: (cell?.arrival || []).map(r => ({ ...r })),
         stone: { outcrops: terrain.stone + (ground.stone || 0), ridge: !!ground.ridge },
         water: Number.isFinite(ground.water) ? ground.water : terrain.sea,
         inland: ground.inland || [...row.water],

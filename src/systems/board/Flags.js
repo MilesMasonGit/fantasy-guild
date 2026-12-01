@@ -19,7 +19,6 @@ import * as Demolition from './Demolition.js';
 import { workConfigOf, forfeitSecond } from './StationRecipe.js';
 import * as BoardCombat from './BoardCombat.js';
 import * as Camps from './Camps.js';
-import * as Occupation from './Occupation.js';
 import { ensureFlagColour } from './FlagColours.js';
 import { ENGINE_EVENTS } from '../core/engineEvents.js';
 import { KEYWORD, statementsWith } from '../effects/statements.js';
@@ -92,9 +91,7 @@ export const SKIP = Object.freeze({
     /** The Token names no skill, so no flag works it. */
     NO_SKILL: 'no_skill',
     /** Another hero's flag already holds it. */
-    CLAIMED: 'claimed',
-    /** The mat is held by the enemies it arrived with (`Occupation`): only they may be fought. */
-    OCCUPIED: 'occupied'
+    CLAIMED: 'claimed'
 });
 
 /** Fixable reasons: the ones that keep a red badge and earn a notice. */
@@ -476,7 +473,6 @@ function evaluate(heroId, flag, excludeInstanceId = null) {
     const skips = [];
     for (const c of candidates) {
         const instanceId = c.instance.id;
-        if (Occupation.holds(c.instance)) { skips.push({ instanceId, reason: SKIP.OCCUPIED }); continue; }
         if (c.kind === 'work' && !hasWorkSkill(c.def, c.instance)) { skips.push({ instanceId, reason: SKIP.NO_SKILL }); continue; }
         if (!canTake(heroId, c.kind, c.def, c.instance)) { skips.push({ instanceId, reason: ALERT.UNSKILLED }); continue; }
         const holder = BoardState.heroOfInstance(instanceId);
@@ -574,7 +570,7 @@ function keepOrRelease(r, heroId, dirty) {
         // A hero holds nothing but their ordered Token, or, sent to a camp, what the camp hands
         // out (in its reach: a Token the camp moved away from is let go). A spot order holds
         // nothing.
-        const eligible = !isSpot(flag) && !Occupation.holds(instance)
+        const eligible = !isSpot(flag)
             && (flag.pinnedTo === instance.id || campHolds(heroId, instance)) && (
             (kind === 'enemy' && canTake(heroId, kind, def, instance))
             || (kind === 'work' && hasWorkSkill(def, instance) && canTake(heroId, kind, def, instance)
@@ -657,17 +653,6 @@ function lapsePins(r, order) {
         if (typeof flag.pinnedTo === 'string' && BoardState.getTokenById(flag.pinnedTo)) continue;
         // A caught thief's guard is gone: back to stealing for the Hideout.
         if (returnFromGuard(r, heroId, flag)) continue;
-        // An arrival enemy beaten while others stand: the hero takes on the nearest free one, so
-        // heroes sent at the encounter keep fighting while the player is away. Heroes are re-pinned
-        // in planting order, so one re-pinned earlier this tick already counts as taken.
-        const next = Occupation.nextEnemyAfter(flag.pinnedTo, flag, heroId);
-        if (next && canFight(heroId)) {
-            BoardState.setFlag(heroId, { ...flag, x: next.x, y: next.y, pinnedTo: next.id });
-            r.nextTryAt.delete(heroId);
-            r.dirty = true;
-            announceMoved(heroId);
-            continue;
-        }
         // Gone for good: the hero waits at its last spot for a new order.
         const { pinnedTo: _gone, returnTo: _back, ...rest } = flag;
         BoardState.setFlag(heroId, { ...rest, spot: true, needsJob: true });
@@ -736,7 +721,6 @@ export const ORDER_NOTHING = 'nothing';
 
 export function orderRefusal(heroId, instance) {
     if (!heroId || !instance?.typeId) return { reason: ORDER_NOTHING };
-    if (Occupation.holds(instance)) return { reason: SKIP.OCCUPIED };
     // A camp is an order on what it hands out; a War Camp and an enemy camp, on enemies.
     const camp = Camps.campOfInstance(instance);
     if (camp && !Camps.isWarCamp(instance)) return campRefusal(heroId, instance, camp);

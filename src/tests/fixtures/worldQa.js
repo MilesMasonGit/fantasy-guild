@@ -104,8 +104,7 @@ const FIXTURE_SPECIALTY = Object.freeze({ highland: 'mining', woodland: 'forestr
 /**
  * A ring-1 place of kit `kitId` that is on no world map, for looking at a written mat: the line
  * that leans most to the kit as its own (every origin of its ring-1 table), one origin blended in
- * from another line, the kit's specialty, and the ring's arrival at its largest,
- * of its commonest enemy. Its seed differs each time, so a second press writes another layout.
+ * from another line and the kit's specialty. Its seed differs each time, so a second press writes another layout.
  */
 export function fixtureCell(kitId, { ring = 1 } = {}) {
     const tables = worldTables();
@@ -115,14 +114,11 @@ export function fixtureCell(kitId, { ring = 1 } = {}) {
     const other = tables.lines.find(l => l !== line && lean(l) > 0 && (l.origins[ring] || []).length)
         || tables.lines.find(l => l !== line && (l.origins[ring] || []).length);
     if (other) origins.push({ id: other.origins[ring][0].id, line: other.id, role: ORIGIN_ROLE.BLEND });
-    const table = tables.arrival?.[ring];
-    const enemy = table?.enemies?.[0]?.id;
     const n = Object.keys(GameState.state?.atlas?.regions || {}).length;
     return {
         id: `qa_${kitId}`, q: 0, r: 0, ring, tier: ring, wedge: line.id, wild: false,
         seed: seedFromText(`qa|${kitId}|${n}`),
         origins, kit: kitId, specialty: FIXTURE_SPECIALTY[kitId] || line.skill,
-        requires: { items: [], skills: [] }, payFrom: [], extreme: null,
-        arrival: enemy ? [{ typeId: enemy, count: table.count[1] }] : []
+        requires: { items: [], skills: [] }, payFrom: [], extreme: null
     };
 }

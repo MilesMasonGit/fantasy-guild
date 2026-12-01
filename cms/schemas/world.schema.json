@@ -76,7 +76,7 @@
     "specialtyHeroes": { "type": "number", "description": "A specialty's skill gets at least this much work, in heroes." },
     "arrival": {
       "type": "object",
-      "description": "Per ring, the enemies a settled place arrives with.",
+      "description": "Retired: a settled place arrives with no enemies. Read by nothing, and dropped from the workspace as it loads, so the next Sync removes it.",
       "additionalProperties": {
         "type": "object",
         "properties": {

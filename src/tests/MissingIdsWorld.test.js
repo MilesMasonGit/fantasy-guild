@@ -3,27 +3,18 @@ import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach, vi } 
 import React from 'react';
 import { render, cleanup } from '@testing-library/react';
 import { GameState } from '../state/GameState.js';
-import { loadSavedState } from '../systems/core/LoadedState.js';
-import { migrateState } from '../systems/core/SaveMigration.js';
 import { EngineBootstrap } from '../systems/core/EngineBootstrap.js';
-import { EventBus } from '../systems/core/EventBus.js';
-import { ENGINE_EVENTS } from '../systems/core/engineEvents.js';
-import { BOARD_EVENTS } from '../systems/board/boardEvents.js';
 import * as SpriteLayer from '../systems/board/SpriteLayer.js';
-import * as BoardState from '../systems/board/BoardState.js';
 import * as BoardCombat from '../systems/board/BoardCombat.js';
 import * as Flags from '../systems/board/Flags.js';
-import * as Occupation from '../systems/board/Occupation.js';
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import * as HeroManager from '../systems/hero/HeroManager.js';
 import { generateHero } from '../systems/hero/HeroGenerator.js';
 import { addXP } from '../systems/hero/SkillSystem.js';
 import { xpForLevel } from '../utils/XPCurve.js';
 import * as World from '../systems/world/World.js';
-import * as Arrival from '../systems/world/Arrival.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import { getItem } from '../config/registries/itemRegistry.js';
-import { getTokenType } from '../config/registries/tokenRegistry.js';
 import { PriceRows } from '../ui/components/atlas/WorldPrice.jsx';
 import { stockSettleCoins } from './fixtures/worldQa.js';
 
@@ -37,11 +28,10 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 
 /**
  * ⭐ A save meets content deleted (or renamed) in the CMS since it was made: the world's cells were
- * written at the new game, so they can name an enemy or an item the data no longer has. Neither may
- * strand the save, and nothing is taken out of it: restoring the id restores the thing.
+ * written at the new game, so they can name an item the data no longer has. It may not strand
+ * the save, and nothing is taken out of it: restoring the id restores the thing.
  */
 
-const GONE_ENEMY = 'token_fixture_deleted_enemy';
 const GONE_ITEM = 'item_fixture_deleted_ore';
 
 function newGame() {
@@ -72,13 +62,9 @@ function holdGhost(itemId, quantity) {
     GameState.inventory.items[itemId] = { itemId, quantity, dur: null };
 }
 
-beforeAll(() => {
-    Flags.init();
-    Arrival.init();
-});
+beforeAll(() => Flags.init());
 afterAll(() => {
     Flags.teardown();
-    Arrival.teardown();
     resetMatTuning();
 });
 beforeEach(() => {
@@ -88,71 +74,9 @@ beforeEach(() => {
 });
 afterEach(() => cleanup());
 
-describe('⭐ a held mat whose arrival enemy was deleted', () => {
-    it('the fixture ids are missing from the data', () => {
-        expect(getTokenType(GONE_ENEMY)).toBeFalsy();
+describe('⭐ a place priced in a deleted item: the fixture', () => {
+    it('the fixture id is missing from the data', () => {
         expect(getItem(GONE_ITEM)).toBeFalsy();
-    });
-
-    it('⭐ a save held by an enemy whose type is gone loads unheld; the ghost stays on the mat', () => {
-        const cell = ringOneCell();
-        const hero = meet(cell);
-        const settled = World.settleCell(cell.id);
-        expect(settled.success, settled.reason).toBe(true);
-        const ids = settled.arrival.ids;
-        // Beat all but one, then the CMS deletes the last one's type under the save.
-        for (const id of ids.slice(1)) {
-            BoardState.removeToken(id);
-            EventBus.publish(BOARD_EVENTS.TOKEN_DEPLETED, { instanceId: id });
-        }
-        const ghostId = ids[0];
-        BoardState.getTokenById(ghostId).typeId = GONE_ENEMY;
-
-        const data = JSON.parse(GameState.serializeJson());
-        loadSavedState(migrateState(data.state, data.version));
-        expect(GameState.state.board.arrival.cleared).toBe(false);
-        EventBus.publish(ENGINE_EVENTS.GAME_LOADED, {});
-
-        expect(Occupation.standingEnemies()).toEqual([]);
-        expect(Occupation.isOccupied()).toBe(false);
-        // The place works: a node is no longer refused as held.
-        const node = BoardState.tokens().find(t => BoardState.isFixture(t));
-        expect(Flags.orderRefusal(hero.id, node)?.reason).not.toBe(Flags.SKIP.OCCUPIED);
-        // Nothing removed: the ghost and its arrival record are still there.
-        const ghost = BoardState.getTokenById(ghostId);
-        expect(ghost?.typeId).toBe(GONE_ENEMY);
-        expect(GameState.state.board.arrival.ids).toEqual(ids);
-    });
-
-    it('a held mat with a real enemy still standing beside the ghost stays held', () => {
-        const cell = ringOneCell();
-        meet(cell);
-        const { arrival } = World.settleCell(cell.id);
-        expect(arrival.ids.length).toBeGreaterThanOrEqual(2);
-        BoardState.getTokenById(arrival.ids[0]).typeId = GONE_ENEMY;
-        EventBus.publish(ENGINE_EVENTS.GAME_LOADED, {});
-        expect(Occupation.isOccupied()).toBe(true);
-        expect(Occupation.standingEnemies().map(t => t.id)).toEqual(arrival.ids.slice(1));
-    });
-
-    it('⭐ a place not yet settled whose stored arrival names a gone enemy leaves it out', () => {
-        const cell = ringOneCell();
-        meet(cell);
-        const real = cell.arrival.map(r => ({ ...r }));
-        cell.arrival.unshift({ typeId: GONE_ENEMY, count: 2 });
-        const { arrival } = World.settleCell(cell.id);
-        const placed = arrival.ids.map(id => BoardState.getTokenById(id).typeId);
-        expect(placed).not.toContain(GONE_ENEMY);
-        expect(placed).toHaveLength(real.reduce((n, r) => n + r.count, 0));
-        expect(arrival.unplaced).toEqual([]);
-        // The stored world keeps the row: restoring the id restores it.
-        expect(cell.arrival[0]).toEqual({ typeId: GONE_ENEMY, count: 2 });
-    });
-
-    it('an arrival of nothing but gone enemies holds nothing', () => {
-        const res = Arrival.occupy([{ typeId: GONE_ENEMY, count: 3 }], { seed: 1 });
-        expect(res).toEqual({ ids: [], unplaced: [] });
-        expect(Occupation.isOccupied()).toBe(false);
     });
 });
 

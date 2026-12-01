@@ -69,7 +69,7 @@ describe('the World plan', () => {
         expect([...cells(view)].map((c) => c.textContent).join('|')).not.toBe(before);
     });
 
-    it('opens a cell: its wedge, kit, specialty, origins, price, arrival and problems; no chests', () => {
+    it('opens a cell: its wedge, kit, specialty, origins, price and problems; no chests, no arrival', () => {
         const view = world();
         const ring2 = view.container.querySelector('[data-cell][data-ring="2"]');
         fireEvent.click(ring2);
@@ -79,7 +79,7 @@ describe('the World plan', () => {
         expect(view.container.querySelectorAll('[data-cell-panel] [data-origin]').length).toBeGreaterThan(0);
         expect(view.container.querySelectorAll('[data-cell-panel] [data-price]').length).toBeGreaterThan(0);
         expect(panel.queryByText('Chests')).toBeNull();
-        expect(panel.getByText(/\d × Goblin/)).toBeTruthy();
+        expect(panel.queryByText(/\d × Goblin/)).toBeNull();
         // The camps on its mat, by name, the ring's guaranteed ones marked.
         expect(view.container.querySelector('[data-cell-panel] [data-cell-camps]').textContent).toMatch(/Goblin Camp/);
         expect(panel.getByText('None.')).toBeTruthy();

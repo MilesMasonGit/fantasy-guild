@@ -150,9 +150,7 @@ levels, their milestone perks and Guild Hall upgrades.
   inspection shows what its challenge needs
   (`Landmarks.js`). Enforced by the Shop, by recipes that make Tokens and by
   rule spawns; a spawner waits while the mat is at the cap (as well as at its
-  family limit). **Outside the cap**, like event Tokens: a settled place's
-  arrival enemies (they never block the player's building, owner 2026-11-20,
-  T-609; room for them is the no-room rule, §3 Spawners) and a new place's own
+  family limit). **Outside the cap**, like event Tokens: a new place's own
   Tokens until the player adds to it (T-640). A save already over the cap keeps
   everything; adding waits until it is under. The cap's number, like the
   reach's and demolition's, belongs on the tuning page (T-253). *(`MatCap.js`)*
@@ -290,12 +288,12 @@ family count. Order per attempt: limit, upkeep, pick, land, then pay.
 **An enemy camp's clock stands at zero while the camp is full** (owner,
 2026-10-24), so a goblin or boss beaten in a full camp comes back one whole
 interval later; every other spawner keeps counting while full and replaces a
-loss on the next tick. A place's own camps also **sleep while its arrival holds
-the mat** (§10), spawning an interval after it is cleared.
+loss on the next tick. A newly settled place's camps start on their clock the
+moment it is settled (owner 2026-11-30, T-816: no arrival fight).
 - **One rule for no room** (owner 2026-11-20, T-598): nothing is paid or lost
   until a new Token lands. With no room it waits and retries, and the player is
-  told once ("No room beside the Smithy."). Spawners, events, crafted Tokens,
-  arrivals and the Shop all follow it.
+  told once ("No room beside the Smithy."). Spawners, events, crafted Tokens
+  and the Shop all follow it.
 - **Landing within its reach**: every spawner but an enemy camp lands each Token
   only within its reach, at the free spot nearest it, never pushing.
 - **An enemy camp counts its own** (owner, 2026-10-29; T-266): it counts only
@@ -1075,9 +1073,7 @@ less micromanagement than area flags).
   later comes into its reach, placed
   or spawned. A defeated hero stops as anywhere. It takes anyone who can
   fight; an enemy another hero fights (sent straight at it, or from an enemy
-  camp or another War Camp) is passed over, never shared. While a place is held
-  by its arrival a War Camp waits like every camp ("Beat the enemies here
-  first"). Carried over a War Camp, each hero shows the weapons in their hands,
+  camp or another War Camp) is passed over, never shared. Carried over a War Camp, each hero shows the weapons in their hands,
   as over an enemy. *(`Camps.js` `keepsWork`, `tokenConstants.isWarCamp`)*
 - **Walking costs time**: heroes walk at 120 u/s (about 16 s across the mat) in
   straight lines; the cycle starts on arrival. Idle heroes potter within 80 u.
@@ -1335,7 +1331,7 @@ Their resistances, weaknesses and moves are authored (the combat content pack).
   camp is never attacked.
 - **A boss** fights only the heroes sent at it, like every enemy. Never made by
   a rule. It comes from a camp of its own (later a Summoning Circle,
-  Encounters, below), never loose in an arrival (owner 2026-11-20, T-547).
+  Encounters, below), never loose on a mat (owner 2026-11-20, T-547).
   **A boss is what a boss camp spawns** (owner 2026-11-21): nothing on the enemy
   itself marks it, and the CMS's boss tick on an enemy goes (brief 740 C5). The
   table's Boss column names the enemies whose camp is a boss camp.
@@ -1354,15 +1350,14 @@ Their resistances, weaknesses and moves are authored (the combat content pack).
   job flag's hover reads "{enemy} — {hero} is fighting it", and the roster line
   says "Waiting for {enemy}". A save holding two heroes on one enemy loads into
   one fight (the second waits).
-- **Enemies come from camps only** (owner 2026-11-20, T-545, T-547), and a
-  settled place's arrival (§10), one use each and tied to no camp. **Bosses
+- **Enemies come from camps only** (owner 2026-11-20, T-545, T-547; a settled
+  place brings none, owner 2026-11-30, T-816). **Bosses
   come from camps of one**: an ordinary spawner (the Chief's Tent, the Slime
   Pit) whose spawn list names the one enemy, allowance 1, on its own interval:
   the same machinery and CMS fields as any camp. The boss stands by its camp; a
   place brings one through the world tables' camps. The camp's clock stands at
   zero while the camp is full, so a beaten boss comes back one whole interval
-  after it falls, and a place's camps sleep while its arrival holds the mat
-  (§3, Spawners).
+  after it falls (§3, Spawners).
 - **A guardian** (none authored yet) would be a tough enemy whose camp stands
   by a rich node. It blocks nothing and attacks no one: a hero works the node
   in peace, and another may be sent at the guardian.
@@ -2137,7 +2132,7 @@ drawers**. The menu can be flipped to the right.
   Region it has never stood in, and back in its old spot in one it has), and
   leaves each Region's flags behind: going back, every hero starts at the flag
   they left there, with no work claimed and no fight on; a place just settled
-  starts with no orders, its heroes walking in to the Hall (§10, the arrival). A settled place's World Map drawer shows
+  starts with no orders, its heroes walking in to the Hall (§10, settling). A settled place's World Map drawer shows
   its Region (its mat drawn small with its Tokens over the cap, its ground, its playtime) and renames it; travel is its
   Travel button. **Each Region keeps its playtime** (`region.playtimeMs`): every tick adds its time to the Region the guild
   is in, so live play and time away (the catch-up plays it through the same tick) both count to the place the guild was
@@ -2217,29 +2212,18 @@ drawers**. The menu can be flipped to the right.
   the specialty's, then the camps (never the boss camp, never an origin's last
   Token) (owner). Its chests ride along; a wild cell
   has one origin almost everywhere (three quarters of its nodes) or an odd
-  layout (islands, mostly water, a chasm of Stone, cramped). **The arrival**: a
-  settled place arrives occupied by the enemies its cell lists (3 to 6, more
-  further out; never a loose boss, bosses come from camps only, T-547), spread
-  out across the mat, one to each even
-  share of the circle round the Hall turned by the place's seed, out of the
-  Hall's clearing, clear of the heroes' way in below it and short of the mat's
-  margin, one use each, tied to no camp and outside the Token cap (§3; the
-  no-room rule if they don't fit). They stand still until a hero is sent at them: no fight starts by
-  itself. Settling runs, in the owner's order, the gold banner, the place's
+  layout (islands, mostly water, a chasm of Stone, cramped). **No arrival
+  fight** (owner 2026-11-30, T-816): a settled place brings no enemies, its
+  mat is never held or drawn dark, and it is the guild's to work at once; its
+  camps start on their clock the moment it is settled, so its enemies come
+  from them. The world tables' old `arrival` block is read by nothing and
+  dropped by the CMS (an older save's held mat lets go as it loads). No fight
+  starts by itself. Settling runs, in the owner's order, the gold banner, the place's
   title (§9), then the heroes walking in one after another from the mat's foot
   below the Hall to stand idle in their places by it; they bring no orders
   (each hero's orders stay in the place they were given). Travel to a place
-  settled before does none of it. Until every one is beaten the mat is
-  **held**: drawn dark (its ground shaded, its Tokens dimmed, the enemies
-  bright), a hero may be sent at an enemy and at nothing else ("Beat the
-  enemies here first"), and the place's own camps sleep (their clock stands
-  at zero, the card says "asleep"), spawning an interval after it is cleared
-  (owner); a hero whose enemy falls takes on the nearest one still
-  standing, so heroes sent at them keep fighting while the player is away;
-  the last one beaten brightens the mat ("The enemies are beaten: … is the
-  guild's to work"). The board keeps it (`board.arrival`), so it travels and
-  saves with the Region. *(`world/cellMat.js`, `world/cellRegion.js`, `world/Arrival.js`,
-  `board/Occupation.js`, `HeroMotion.walkIn`)* The tables are placeholder
+  settled before does none of it. *(`world/cellMat.js`, `world/cellRegion.js`,
+  `world/Settling.js`, `HeroMotion.walkIn`)* The tables are placeholder
   until the CMS syncs `data/world.json` (W6). A save made before worlds has
   none: the world map says so. *(`src/systems/world/`,
   `worldTablesShape.js`, `ui/components/atlas/WorldScreen.jsx`, `WorldMap.jsx`,

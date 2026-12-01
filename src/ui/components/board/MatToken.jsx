@@ -155,7 +155,6 @@ export const MatToken = React.memo(function MatToken({
     onModeClick,
     dragging = false,
     fightBarHost = null,
-    held = false,
     found = null,
     onPress
 }) {
@@ -553,8 +552,7 @@ export const MatToken = React.memo(function MatToken({
                     className={cn(
                         'w-full h-full flex items-center justify-center transition-[filter] duration-150',
                         resting && !stateSprite && 'gi-token-resting',
-                        demolishProtected && 'gi-token-protected',
-                        held && !resting && 'gi-token-held'
+                        demolishProtected && 'gi-token-protected'
                     )}
                     style={liftStyle || undefined}
                 >

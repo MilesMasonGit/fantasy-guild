@@ -29,8 +29,6 @@ import { normaliseBiomeTable } from './biomeTerrain.js';
  *                                   // the creatures' camps each strict ring holds in every world
  *   heroTokens: { mining: 5, fishing: 2, combat: 1 },       // Tokens one hero keeps busy, per skill (else 5)
  *   specialtyHeroes: 1,             // a specialty's skill gets at least this much work, in heroes
- *   arrival: { 1: { count: [3, 4], enemies: [{ id: 'token_goblin', weight: 3 }],
- *                   bossChance: 0, bosses: [] }, 2: ..., 3: ... },   // the enemies a settled place arrives with
  *   specialties: ['mining', 'forestry', ...],                // the specialty bag of every strict ring
  *   pityWindow: 4,                  // a specialty absent from this many cells in a row comes next
  *   prices: { 1: { items: [{ qty: 20 }, { qty: 10, from: 'hall' }, { qty: 2, item: 'item_rope' }],
@@ -53,10 +51,9 @@ import { normaliseBiomeTable } from './biomeTerrain.js';
  * enemy has a guaranteed place), in a cell of one of its `kits` where the ring has one, else of a kit
  * naming the camp; wild rings add copies through the kits.
  *
- * A kit's `work` is read by skill id, `combat` meaning camps. An arrival's `count` is how many enemies
- * a place of that ring arrives with (at most {@link MAX_ARRIVAL}). Wild rings take ring 3's encounter,
- * one enemy more per ring out. A boss comes from a camp only: an old `bossChance` or `bosses` left
- * in the data is ignored.
+ * A kit's `work` is read by skill id, `combat` meaning camps. A boss comes from a camp only.
+ *
+ * A settled place arrives with no enemies: an old `arrival` block left in the data is ignored.
  *
  * A world no longer hides chests: an old `extras`, `ringValue`, `valueTolerance` or
  * `wild.valueGrowth` left in the data is ignored.
@@ -79,9 +76,6 @@ export const PRICE_FROM = Object.freeze({ SOURCE: 'source', HALL: 'hall' });
 
 /** The skill slots that follow the cell rather than naming a skill. */
 export const SKILL_OF = Object.freeze({ LINE: 'line', SPECIALTY: 'specialty' });
-
-/** The most enemies a place arrives with (owner: 3 to 6). */
-export const MAX_ARRIVAL = 6;
 
 /** How many Tokens one hero keeps busy when the tables say nothing for a skill. */
 export const HERO_TOKENS_DEFAULT = 5;
@@ -226,16 +220,6 @@ function kitOf(raw) {
     };
 }
 
-/** A ring's arrival: `{ count: [min, max], enemies }`, none when it lists no enemy. */
-function arrivalOf(raw) {
-    const block = isObject(raw) ? raw : {};
-    const enemies = weightedIds(block.enemies);
-    const pair = listOf(block.count).filter(n => Number.isInteger(n) && n >= 0);
-    const low = Math.min(MAX_ARRIVAL, pair[0] ?? 0);
-    const high = Math.min(MAX_ARRIVAL, Math.max(low, pair[1] ?? low));
-    return { count: enemies.length ? [low, high] : [0, 0], enemies };
-}
-
 /** A ring's guaranteed camps: `{ id, kits }`, the first of an id kept. */
 function campRows(raw) {
     const out = [];
@@ -347,7 +331,6 @@ export function normaliseWorldTables(raw) {
         placePriceGrowth,
         heroTokens: heroTokensTable(raw.heroTokens),
         specialtyHeroes: finite(raw.specialtyHeroes) && raw.specialtyHeroes >= 0 ? raw.specialtyHeroes : DEFAULTS.specialtyHeroes,
-        arrival: perRing(raw.arrival, arrivalOf),
         wild: wildOf(raw.wild),
         biomes: terrain.biomes,
         biomesMissing: terrain.missing,

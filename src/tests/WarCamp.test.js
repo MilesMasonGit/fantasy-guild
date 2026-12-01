@@ -17,7 +17,6 @@ import * as Camps from '../systems/board/Camps.js';
 import * as Demolition from '../systems/board/Demolition.js';
 import * as SpawnerSystem from '../systems/board/SpawnerSystem.js';
 import * as FightRoom from '../systems/board/FightRoom.js';
-import * as Occupation from '../systems/board/Occupation.js';
 import * as HeroMotion from '../systems/board/HeroMotion.js';
 import { AudioSystem } from '../systems/core/AudioSystem.js';
 import { EventBus } from '../systems/core/EventBus.js';
@@ -43,7 +42,7 @@ import * as fixtures from '../../bench/fixtures.mjs';
  * none left they wait at the camp like any idle camp hero, and take an enemy that later comes into
  * its reach. Enemies stand still (brief 500): the hero goes to them. A knocked-out hero stops as
  * any does. Checked against the other ways a fight is started: a hero sent straight at an enemy, a
- * hunter at an enemy camp, a crowded fight's step to open space, and a mat held by its arrival.
+ * hunter at an enemy camp and a crowded fight's step to open space.
  */
 
 class SilentAudio {
@@ -495,31 +494,6 @@ describe('⭐ no clash with the other ways a fight starts', () => {
         for (const [heroId, id] of w.engaged) (by.get(id) || by.set(id, new Set()).get(id)).add(heroId);
         for (const heroes of by.values()) expect(heroes.size).toBe(1);
         expect(w.kills.length).toBeGreaterThan(1);
-    });
-
-    it('⭐ a mat held by its arrival: the War Camp waits like every camp (the order is refused) until the arrival is beaten', () => {
-        const [h, fighter] = newBoard(2);
-        const c = fixtures.placeAt('wc_war', CAMP.x, CAMP.y);
-        const arrival = placeEnemy('wc_goblin', CAMP.x + 120, CAMP.y);
-        arrival.arrival = true;
-        GameState.state.board.arrival = { ids: [arrival.id], cleared: false };
-        expect(Occupation.isOccupied()).toBe(true);
-
-        expect(Flags.orderRefusal(h.id, c)).toEqual({ reason: Flags.SKIP.OCCUPIED });
-        expect(Orders.orderAt(h.id, CAMP)).toMatchObject({ success: false, reason: 'Beat the enemies here first', instanceId: c.id });
-        expect(BoardState.flagOf(h.id)).toBe(null);
-
-        // A hero may still be sent at the arrival enemy standing in its reach, and beats it.
-        expect(Flags.orderToken(fighter.id, arrival).success).toBe(true);
-        expect(runUntil(() => !BoardState.getTokenById(arrival.id))).toBeGreaterThan(0);
-        expect(Occupation.isOccupied()).toBe(false);
-        expect(GameState.state.board.arrival.cleared).toBe(true);
-
-        // Cleared: the War Camp takes the order, and its hero fights what comes into its reach.
-        expect(Orders.orderAt(h.id, CAMP)).toMatchObject({ success: true, instanceId: c.id });
-        const g = placeEnemy('wc_goblin', CAMP.x - 120, CAMP.y);
-        run(1500);
-        expect(BoardState.claimOfHero(h.id)?.instanceId).toBe(g.id);
     });
 });
 

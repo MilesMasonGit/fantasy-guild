@@ -69,7 +69,7 @@ top folders by import count from `npm run depcruise` (JSON output, 604 modules, 
 | `src/systems/equipment/` | 7 / 688 | Gear and tools held by heroes, breakage, starter tools. | `EquipmentManager.js` | config, state |
 | `src/systems/inventory/` | 5 / 723 | The Bank: add/remove, tabs, rate tracking. | `InventoryManager.js` | utils, config, core |
 | `src/systems/atlas/` | 17 / 6,600 | Regions and travel (`Atlas.js`), Region generation from map ingredients (`Budget.js`, `Layout.js`, `WaterShapes.js`; a world place's ground by the terrain shares, `GroundMaker.js` and `FineGround.js`), the Starter Camp. | `Atlas.js` | config, board, core |
-| `src/systems/world/` | 13 / 2,172 | The run's hex world map, generated once at a new game (`generate.js`), settling cells (`Settling.js`, `Arrival.js`). | `World.js` | config, atlas, board |
+| `src/systems/world/` | 13 / 2,172 | The run's hex world map, generated once at a new game (`generate.js`), settling cells (`Settling.js`). | `World.js` | config, atlas, board |
 | `src/systems/progression/` | 8 / 1,955 | Guild Hall upgrades (`GuildUpgradeManager.js`), discoveries and the collection log, and **`ledger/`** (`engine.js`, `plan.js`): the Encyclopedia's reach engine, which the CMS's economy simulator (`cms/src/engine/ledger/`) also uses (§2.1). | `GuildUpgradeManager.js`, `ledger/engine.js` | config, effects, core, world, atlas (`TerrainMap`, for where an event's fishing spot may land) |
 | `src/systems/quests/` | 5 / 484 | The lesson reports (`QuestManager.js`: the engine events Limes's lessons count); Limes the guide: its save section (`LimesGuide.js`), its lessons (`lessonPlan.js`, progress in `LimesLessons.js`) and every word it says (`limesText.js`). | `QuestManager.js` | config, board |
 | `src/systems/events/` | 1 / ~300 | Events (brief 640): the guild clock that lands a rich node or a buff Token on the mat every 45 to 75 minutes of play (a random wait drawn as each starts and saved, `state.events.waitMs`, so a reload, a catch-up or travel keeps it), drawn from `data/events.json` (`config/eventTable.js`, `registries/eventRegistry.js`). An event Token's way out lives in `board/EventTokens.js` and two `TimedChanges` rows. Off until `main.jsx` turns it on (`EventClock.setEnabled`): the tests and the bench play without events. What the player sees is UI only: the arrival (`ui/components/board/fx/eventArrival.js`, on `EVENT_LANDED`), the `event` banner (`notifications/routing.js`) whose click asks `UI_EVENTS.SHOW_ON_MAT` (`ui/hooks/useShowOnMat.js`). | `EventClock.js` | config, board, state |
@@ -290,8 +290,8 @@ point** (`board.tokens`, `:56`), heroes' orders in `board.flags` (`:63`), floor 
 A new game: `SaveManager.newGame` (claims the slot in memory, writes nothing) →
 `createDefaultGameData` (opening Bank, starter tools, Starter Camp Region, world, first hero,
 modifier caches) → its one save, the finished opening (`onSlotSelected`). Settling a place
-(`world/Settling.js` `settleCell`) likewise saves once, after the price is paid and the arrival
-enemies are down: `Atlas.settle` and `Atlas.travel` take `save: false` for it.
+(`world/Settling.js` `settleCell`) likewise saves once, after the price is paid and the guild has
+moved there: `Atlas.settle` and `Atlas.travel` take `save: false` for it.
 
 ### 4.4 Catch-up after time away
 

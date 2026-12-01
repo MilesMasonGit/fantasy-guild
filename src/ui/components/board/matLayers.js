@@ -41,11 +41,6 @@ export const MAT_Z = Object.freeze({
     GROUND_FX: 2,
     /** The grid while placing (`TerrainGridOverlay`): over the ground, under every Token. */
     GROUND_GRID: 5,
-    /**
-     * The shade over a held mat's ground (a settled place before its arrival is beaten): the same
-     * z as the grid, drawn before it, so the grid still reads while placing.
-     */
-    HELD_SHADE: 5,
     /** Tokens, flags and Token badges: `TOKEN_BASE + place * 2`. */
     TOKEN_BASE: 10,
     /** Heroes standing still, above every Token and flag: this plus how far down the mat they stand. */
