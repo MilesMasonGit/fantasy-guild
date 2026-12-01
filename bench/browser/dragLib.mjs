@@ -70,13 +70,26 @@ export function failureCause(a) {
     if (!a.pickedUp) return `never picked up · under the pointer: ${a.under?.identity ?? '?'}${tail}`;
     if (a.wrongThing) return `picked up the wrong thing (${String(a.inHand).split(' ')[0]}) · under the pointer: ${a.under?.identity ?? '?'}${tail}`;
     if (a.stuck) return 'picked up, but the drag never ended';
+    const room = roomNote(a.target);
     const refusal = (a.notes || []).find(n => /^(warning|error)/.test(n));
-    if (refusal) return `dropped, refused by the game: ${refusal.replace(/^\w+: /, '')}`;
+    if (refusal) return `dropped, refused by the game: ${refusal.replace(/^\w+: /, '')}${room}`;
     if (a.dropSound === 'unassign') {
         const other = a.underTarget?.droppables?.length ? ` · other drop targets there: ${a.underTarget.droppables.slice(0, 3).join(', ')}` : '';
-        return `dropped, no target took it · under the drop point: ${a.underTarget?.identity ?? '?'}${other}`;
+        return `dropped, no target took it · under the drop point: ${a.underTarget?.identity ?? '?'}${other}${room}`;
     }
-    return `dropped, state not as intended: ${a.detail ?? '?'}${a.dropSound ? ` (drop sound ${a.dropSound})` : ''}`;
+    return `dropped, state not as intended: ${a.detail ?? '?'}${a.dropSound ? ` (drop sound ${a.dropSound})` : ''}${room}`;
+}
+
+/**
+ * For a drop that puts a Token down: whether the game had room for it at the target, at the pick
+ * (`target.room`) and just before the release (`target.roomAtRelease`), both `dragKit.roomAt`.
+ * Empty when neither was read (another kind, or a build that cannot be asked).
+ */
+export function roomNote(target) {
+    // A grouping key: how far a drop would be nudged stays in the JSON (`nudge`), not in the line.
+    const said = (r) => (r == null ? '?' : r.fits ? 'room' : 'no room');
+    if (target?.room == null && target?.roomAtRelease == null) return '';
+    return ` · at the aim: ${said(target.room)} at the pick, ${said(target.roomAtRelease)} at the release`;
 }
 
 /** A hero figure takes a press where its art's alpha is at least this (`alphaHitTest.js`). */

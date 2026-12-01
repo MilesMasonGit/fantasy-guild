@@ -21,6 +21,7 @@ import { failureCause } from '../../bench/browser/dragLib.mjs';
 import { EventBus } from '../systems/core/EventBus.js';
 import { BOARD_EVENTS } from '../systems/board/boardEvents.js';
 import * as Placement from '../systems/board/Placement.js';
+import * as MatPlacement from '../systems/board/MatPlacement.js';
 import { reachRadius } from '../systems/board/nearby.js';
 
 /**
@@ -93,7 +94,8 @@ beforeAll(() => {
     document.body.appendChild(mat);
     document.elementFromPoint = bareEverywhere;
 
-    window.__perf = { game: EngineBootstrap.getEngine() };
+    // As the perf harness hands it out (`perfHarness.js`, `game`): the engine and MatPlacement.
+    window.__perf = { game: { ...EngineBootstrap.getEngine(), MatPlacement } };
     installDragKit();
     kit = window.__dragKit;
 });
@@ -327,4 +329,65 @@ describe("the drag bench's free spot on S2", () => {
             hero.remove();
         }
     });
+
+    /**
+     * ⚠️ Last: it fills the mat. The Shop kind failed 3 of 50 in the overlays pass (2026-12-01,
+     * 143 Tokens on the mat): two drops refused with No room there and one landed at the drag's last
+     * legal spot, 295 u off. The best-cleared of 40 points is not a spot with room: clearance counts
+     * from Token centres, and every Token takes 128 u. The Token kind's moves fill the mat as the
+     * run goes on (a full Forest or Quarry replaces a tree or rock moved out of its reach on the next
+     * tick, before the bench puts it back), so late in a run the best-cleared point can have none.
+     */
+    it('aims a Shop drop only where the game has room for the Token, on a mat the Token kind has filled', () => {
+        const typeId = 'token_wood_foundation';
+        const row = document.createElement('div');
+        row.setAttribute('data-shop-row', typeId);
+        row.setAttribute('data-shop-affordable', 'true');
+        row.getBoundingClientRect = () => ({ left: 20, top: 700, width: 160, height: 60, right: 180, bottom: 760, x: 20, y: 700 });
+        row.scrollIntoView = () => {};
+        document.body.appendChild(row);
+        const tick = (n) => { for (let i = 0; i < n; i++) GameLoop.runHandlers(100); };
+        const roomAt = (screen) => MatPlacement.findSpot(typeId, pointerToMat(screen, rect));
+        const random = vi.spyOn(Math, 'random').mockImplementation(seeded(903));
+        try {
+            // The Token kind as a run plays it: a Token moved to a free spot, put back half a second later.
+            for (let i = 0; i < 400 && BoardState.tokens().length <= 150; i++) {
+                const t = pickRandomToken();
+                const to = kit.freeSpot();
+                if (!t || !to) { tick(5); continue; }
+                const before = { x: t.x, y: t.y };
+                Placement.moveTokenTo(t.id, to.mat);
+                tick(5);
+                kit.check({ kind: 'token', id: t.id, before, mat: to.mat });
+            }
+            expect(BoardState.tokens().length).toBeGreaterThan(150);
+
+            // The plain best-cleared point (the aim before): on this mat, some have no room.
+            let noRoom = 0;
+            for (let i = 0; i < 100; i++) if (!roomAt(kit.freeSpot().screen)) noRoom++;
+            expect(noRoom).toBeGreaterThan(0);
+
+            // The Shop kind's aim: room every time, the landing within the check's reach.
+            for (let i = 0; i < 100; i++) {
+                const pick = kit.pick.shop();
+                expect(pick.skip).toBeUndefined();
+                const spot = roomAt(pick.target);
+                expect(spot).toBeTruthy();
+                expect(Math.hypot(spot.x - pick.expect.mat.x, spot.y - pick.expect.mat.y)).toBeLessThanOrEqual(150);
+                expect(pick.target.room).toEqual({ fits: true, nudge: Math.round(spot.nudge) });
+            }
+        } finally {
+            random.mockRestore();
+            row.remove();
+        }
+    // About 3 s alone; inside the full suite it ran past the default 5 s.
+    }, 30000);
 });
+
+/** As the Token kind picks (`dragKit.draggableTokens`, a worked one half the time), without the DOM. */
+function pickRandomToken() {
+    const list = BoardState.tokens().filter(t => t.typeId !== 'bench_hall' && !t.quest?.tutorial
+        && !Placement.isPermanentToken(t.typeId, t) && !BoardCombat.getFight?.(t.id)
+        && (!BoardState.workerOf?.(t.id) || Math.random() < 0.5));
+    return list.length ? list[Math.floor(Math.random() * list.length)] : null;
+}

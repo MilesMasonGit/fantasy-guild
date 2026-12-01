@@ -271,8 +271,12 @@ export function installDragKit() {
      * ⚠️ The mat on top where the flag will stand (`matOnTopForAFlag`): the flag kind drags the one
      * flag it can press (every other has faded once its hero arrived), so a flag let go under the
      * hero bar's bubbles left it none, and every later flag drag of the pass was skipped.
+     * `fits(screenPoint)`: for a drop that puts a Token down, whether the game has room for it there
+     * ({@link landsNear}); a point it turns down is passed over. Clearance alone cannot say: it counts
+     * from Token centres, and how much room a Token needs is the game's (every Token 128 u apart
+     * since T-722, a Foundation as much as its largest build).
      */
-    kit.freeSpot = () => {
+    kit.freeSpot = (fits = null) => {
         const el = matEl();
         const w = Number(el.dataset.naturalWidth);
         const h = el.getBoundingClientRect().height / Number(el.dataset.boardScale);
@@ -280,7 +284,7 @@ export function installDragKit() {
         for (const f of Object.values(G.BoardState.getFlags())) if (f) others.push({ x: f.x, y: f.y });
         const drawers = drawerRects();
         // Why the points were turned down, for a skip's report (`spotMiss`).
-        const miss = { drawer: 0, token: 0, covered: {} };
+        const miss = { drawer: 0, token: 0, covered: {}, noRoom: 0 };
         let best = null;
         for (let i = 0; i < 40; i++) {
             const p = { x: w * (0.08 + 0.84 * Math.random()), y: h * (0.1 + 0.8 * Math.random()) };
@@ -291,7 +295,10 @@ export function installDragKit() {
             if (over) { miss.covered[over] = (miss.covered[over] || 0) + 1; continue; }
             let clear = Infinity;
             for (const o of others) clear = Math.min(clear, Math.hypot(o.x - p.x, o.y - p.y));
-            if (!best || clear > best.clear) best = { p, clear };
+            if (best && clear <= best.clear) continue;
+            // Asked only of a point that would be picked: a search for room costs far more than the rest.
+            if (fits && !fits(sp)) { miss.noRoom++; continue; }
+            best = { p, clear };
         }
         kit.spotMiss = best ? null : miss;
         if (!best) return null;
@@ -299,6 +306,47 @@ export function installDragKit() {
     };
     /** A pick's skip for want of a free spot, with why the 40 points were turned down. */
     const noFreeSpot = () => ({ skip: 'no free spot', why: kit.spotMiss });
+
+    /**
+     * Whether the game has room for a Token of `typeId` let go at screen point `screen`, as the drop
+     * reads it (the whole-pixel point back to mat units, then `MatPlacement.findSpot`, which the
+     * drop and the carried ghost both ask): `{ fits: true, nudge }` (mat units the drop is shifted),
+     * `{ fits: false }`, or null on a build whose harness does not hand out `MatPlacement`.
+     * `excludeId`: the Token being moved, which does not block its own landing. (A Foundation set to
+     * build also stands under its build's site rules when moved; no bench board has one.)
+     */
+    kit.roomAt = (typeId, screen, excludeId = null) => {
+        if (!G.MatPlacement?.findSpot || !typeId || !screen) return null;
+        const at = kit.screenToMat(screen);
+        const spot = G.MatPlacement.findSpot(typeId, at, { excludeId });
+        if (spot) return { fits: true, nudge: Math.round(spot.nudge) };
+        // For the report: what stands round an aim with no room (the nearest eight, mat units).
+        const near = G.BoardState.tokens().filter(t => t.id !== excludeId)
+            .map(t => ({ typeId: t.typeId, d: Math.round(Math.hypot(t.x - at.x, t.y - at.y)) }))
+            .sort((a, b) => a.d - b.d).slice(0, 8);
+        return { fits: false, at: { x: Math.round(at.x), y: Math.round(at.y) }, near };
+    };
+    /** How many Tokens of each type stand on the mat: what a kind's drags left behind. */
+    kit.tokenCounts = () => {
+        const out = {};
+        for (const t of G.BoardState.tokens()) out[t.typeId] = (out[t.typeId] || 0) + 1;
+        return out;
+    };
+    /**
+     * A Token kind's drop passes when it lands within `LAND_WITHIN` of the aim (`kit.check`). An aim
+     * is taken only where the game has room for the Token that close, with a margin for the whole
+     * pixel the release lands on: a drop at an aim with no room is refused, or lands at the drag's
+     * last legal spot, by design (FP-46, brief 1020 H1), which says nothing about dragging. A build
+     * that cannot be asked (`roomAt` null) is aimed as before.
+     */
+    const LAND_WITHIN = 150;
+    const landsNear = (room) => room == null || (room.fits && room.nudge <= LAND_WITHIN - 10);
+    /** The room at a pick's target now, for the Token kinds (`expect` and `target` as the pick gave them). */
+    kit.roomAtAim = (e, target) => {
+        if (e?.kind === 'shop') return kit.roomAt(e.typeId, target);
+        if (e?.kind === 'token') return kit.roomAt(G.BoardState.getTokenById(e.id)?.typeId, target, e.id);
+        return null;
+    };
 
     const pickRandom = (list) => list[Math.floor(Math.random() * list.length)];
     const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -681,7 +729,7 @@ export function installDragKit() {
             const t = pickRandom(list);
             const at = tokenPress(t.id);
             if (!at) return { skip: 'Token off screen or under other Tokens' };
-            const to = kit.freeSpot();
+            const to = kit.freeSpot((sp) => landsNear(kit.roomAt(t.typeId, sp, t.id)));
             if (!to) return noFreeSpot();
             const pressMat = kit.screenToMat(at);
             const drawn = kit.screenToMat(visibleCentre(document.querySelector(`[data-token-art][data-token-id="${t.id}"]`)));
@@ -691,7 +739,7 @@ export function installDragKit() {
                 // How far the drawn Token is from where the game has it (a slide or a spawn pop-out still playing).
                 drawnOffU: Math.round(Math.hypot(drawn.x - t.x, drawn.y - t.y))
             };
-            return { source: { ...at, what: `Token ${t.typeId} ${t.id}`, hand: `Token ${t.id}`, scene }, target: { ...to.screen, clearance: to.clearance }, expect: { kind: 'token', id: t.id, before: { x: t.x, y: t.y }, mat: to.mat } };
+            return { source: { ...at, what: `Token ${t.typeId} ${t.id}`, hand: `Token ${t.id}`, scene }, target: { ...to.screen, clearance: to.clearance, room: kit.roomAt(t.typeId, to.screen, t.id) }, expect: { kind: 'token', id: t.id, before: { x: t.x, y: t.y }, mat: to.mat } };
         },
         shop() {
             const rows = [...document.querySelectorAll('[data-shop-row][data-shop-affordable="true"]')];
@@ -701,10 +749,10 @@ export function installDragKit() {
             const at = visibleCentre(row);
             if (!at) return { skip: 'Shop row off screen' };
             const typeId = row.getAttribute('data-shop-row');
-            const to = kit.freeSpot();
+            const to = kit.freeSpot((sp) => landsNear(kit.roomAt(typeId, sp)));
             if (!to) return noFreeSpot();
             const ids = G.BoardState.tokens().filter(t => t.typeId === typeId).map(t => t.id);
-            return { source: { ...at, what: `Shop row ${typeId}`, hand: `Shop row ${typeId}` }, target: { ...to.screen, clearance: to.clearance }, expect: { kind: 'shop', typeId, beforeIds: ids, mat: to.mat } };
+            return { source: { ...at, what: `Shop row ${typeId}`, hand: `Shop row ${typeId}` }, target: { ...to.screen, clearance: to.clearance, room: kit.roomAt(typeId, to.screen) }, expect: { kind: 'shop', typeId, beforeIds: ids, mat: to.mat } };
         },
         equip() {
             const heroes = (G.GameState.state.heroes || []).map(h => h.id);
@@ -749,7 +797,7 @@ export function installDragKit() {
                 if (!t) return { ok: false, detail: 'the Token is gone from the mat (restocked into a copy?)' };
                 const d = dist(t, e.mat);
                 const moved = dist(t, e.before) > 1;
-                const ok = moved && d <= 150;
+                const ok = moved && d <= LAND_WITHIN;
                 // ⚠️ Set-up for the next drags: the Token goes back where it was. A spawner counts
                 // its family within its reach, so a tree or rock moved away is replaced, and the
                 // mat filled up over the run (103 Tokens to 159 on 2026-11-23): no room left for
@@ -764,7 +812,7 @@ export function installDragKit() {
                 const d = dist(t, e.mat);
                 // Set-up for the next buy: the mat cap would otherwise fill up.
                 G.BoardPlacement.removePlacedToken(t.id);
-                return { ok: d <= 150, detail: `bought, landed ${Math.round(d)} u from the aim` };
+                return { ok: d <= LAND_WITHIN, detail: `bought, landed ${Math.round(d)} u from the aim` };
             }
             case 'equip': {
                 const hero = G.HeroManager.getHero(e.heroId);
