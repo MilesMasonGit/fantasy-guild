@@ -74,6 +74,10 @@ a Token or enemy, and the owner's two tools. `npm run build:ship` and
 `tauri:build:ship`**. `npm run build:perf` keeps its own rule (the panel behind
 Debug Mode). An eye-check that needs a scene the panel cannot make uses a QA
 fixture save or authored content, never a console snippet.
+Settings shows the version and the build's name: a test build is made with
+`FG_BUILD_NAME=<the _builds/ folder name> npm run build` (PowerShell: set
+`$env:FG_BUILD_NAME` first); any other build reads "dev build", a ship build
+shows the version alone.
 
 **Reading state.** Prefer `read_page`, `read_console_messages` and
 `javascript_tool` probes on `window.Game` and `window.GameState` (every entry

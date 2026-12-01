@@ -4,6 +4,7 @@ import path from 'path';
 import fs from 'fs';
 
 import { fileURLToPath } from 'url';
+import { stampedBuildName } from './src/config/buildName.js';
 // The sprites' hard shadows and coloured outlines are pictures generated from
 // the art, into the git-ignored public/_gen/sprite-fx/: before a build, and
 // when the dev server starts or a sprite changes.
@@ -114,7 +115,8 @@ export default defineConfig(({ mode }) => ({
     // folder means it never overwrites the shipped `dist/`.
     build: mode === 'perf' ? { outDir: 'dist-perf' } : {},
     define: {
-        __APP_VERSION__: JSON.stringify(packageVersion)
+        __APP_VERSION__: JSON.stringify(packageVersion),
+        __BUILD_NAME__: JSON.stringify(stampedBuildName(process.env.FG_BUILD_NAME, mode))
     },
     plugins: [react(), assetManifestPlugin(), spriteFxPlugin({ root: __dirname }), artBenchPlugin({ root: __dirname })],
     resolve: {

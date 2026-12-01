@@ -41,6 +41,7 @@ export default [
                 ...globals.browser,
                 // Injected by Vite's `define` from package.json (CR2-145).
                 __APP_VERSION__: 'readonly',
+                __BUILD_NAME__: 'readonly',
             },
             parserOptions: {
                 ecmaFeatures: { jsx: true },

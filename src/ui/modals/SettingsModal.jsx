@@ -10,6 +10,7 @@ import { TypographyScaleModal } from './TypographyScaleModal.jsx';
 import { SaveFolderButton } from '../components/title/SaveFolderButton.jsx';
 import { KitButton, KIT_BUTTON_TONE, PixelToggle } from '../components/base/KitButton.jsx';
 import { t } from '../../i18n/index.js';
+import { DEV_BUILD_NAME, versionLine } from '../../config/buildName.js';
 import { GUILD_NAME_MAX, guildNameOf, renameGuild } from '../../systems/core/GuildName.js';
 import { GameState } from '../../state/GameState.js';
 import { lessonsOn, setLessons } from '../../systems/quests/LimesGuide.js';
@@ -87,10 +88,12 @@ export const SettingsModal = ({ isOpen, onClose }) => {
                         </button>
                     ))}
                     {/**
-                     * Injected from package.json by Vite's `define`, so the only version
-                     * number a player ever sees cannot be forgotten at a bump.
+                     * Injected by Vite's `define` (the version from package.json, so it cannot be
+                     * forgotten at a bump; the name from `FG_BUILD_NAME` at build time).
                      */}
-                    <div className="mt-auto pt-4 text-xs text-gray-600">v{__APP_VERSION__}</div>
+                    <div data-build-line className="mt-auto pt-4 text-xs text-gray-600">
+                        {versionLine(__APP_VERSION__, typeof __BUILD_NAME__ === 'undefined' ? DEV_BUILD_NAME : __BUILD_NAME__)}
+                    </div>
                 </div>
 
                 <div className="flex-1 flex flex-col pt-2 h-[450px] overflow-y-auto custom-scrollbar px-2 pb-2">
