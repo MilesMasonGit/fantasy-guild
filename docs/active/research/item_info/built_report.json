@@ -1,0 +1,166 @@
+{
+  "items": {
+    "item_limeade": {
+      "tooltip": {
+        "name": "Limeade",
+        "count": "×12",
+        "type": "Drink",
+        "worth": null,
+        "used": [
+          "Carried one at a time in the Drink slot"
+        ],
+        "needs": null,
+        "effects": [
+          "On Work Start: applies Sharp Eye to the hero for the cycle.",
+          "Yield +20% on Mining Tokens."
+        ],
+        "hasTags": false,
+        "clickForDetails": false
+      },
+      "drawer": {
+        "name": null,
+        "count": "×12",
+        "type": "Drink",
+        "worth": null,
+        "used": [
+          "Carried one at a time in the Drink slot"
+        ],
+        "needs": null,
+        "effects": [
+          "On Work Start: applies Sharp Eye to the hero for the cycle.",
+          "Yield +20% on Mining Tokens."
+        ],
+        "hasTags": false,
+        "clickForDetails": false
+      }
+    },
+    "item_master_rod": {
+      "tooltip": {
+        "name": "Master Rod",
+        "count": "×1",
+        "type": "Tier 3 Fishing tool",
+        "worth": "62",
+        "used": [
+          "Used in Fishing at: Fish Shoal, Fishing Spot and Coral Reef",
+          "Saves 2 Bait each catch"
+        ],
+        "needs": null,
+        "effects": [],
+        "hasTags": false,
+        "clickForDetails": false
+      },
+      "drawer": {
+        "name": null,
+        "count": "×1",
+        "type": "Tier 3 Fishing tool",
+        "worth": "62",
+        "used": [
+          "Used in Fishing at: Fish Shoal, Fishing Spot and Coral Reef",
+          "Saves 2 Bait each catch"
+        ],
+        "needs": null,
+        "effects": [],
+        "hasTags": false,
+        "clickForDetails": false
+      }
+    },
+    "item_copper_sword": {
+      "tooltip": {
+        "name": "Copper Sword",
+        "count": "×2",
+        "type": "Sword",
+        "worth": "22",
+        "used": [
+          "Equipped in the Hand slot, for Melee"
+        ],
+        "needs": "Needs Melee 1",
+        "effects": [
+          "Accuracy +5% in combat."
+        ],
+        "hasTags": false,
+        "clickForDetails": false
+      },
+      "drawer": {
+        "name": null,
+        "count": "×2",
+        "type": "Sword",
+        "worth": "22",
+        "used": [
+          "Equipped in the Hand slot, for Melee"
+        ],
+        "needs": "Needs Melee 1",
+        "effects": [
+          "Accuracy +5% in combat."
+        ],
+        "hasTags": false,
+        "clickForDetails": false
+      }
+    },
+    "item_copper_ore": {
+      "tooltip": {
+        "name": "Copper Ore",
+        "count": "×140",
+        "type": "Ore",
+        "worth": "1",
+        "used": [
+          "Used in Smithing recipes"
+        ],
+        "needs": null,
+        "effects": [],
+        "hasTags": false,
+        "clickForDetails": false
+      },
+      "drawer": {
+        "name": null,
+        "count": "×140",
+        "type": "Ore",
+        "worth": "1",
+        "used": [
+          "Used in Smithing recipes: Copper Ingot"
+        ],
+        "needs": null,
+        "effects": [],
+        "hasTags": false,
+        "clickForDetails": false
+      }
+    },
+    "item_apple_pie": {
+      "tooltip": {
+        "name": "Apple Pie",
+        "count": "×9",
+        "type": "Food",
+        "worth": "22",
+        "used": [
+          "Carried in the Food slot, eaten when HP runs low",
+          "Restores 14 HP"
+        ],
+        "needs": null,
+        "effects": [],
+        "hasTags": false,
+        "clickForDetails": false
+      },
+      "drawer": {
+        "name": null,
+        "count": "×9",
+        "type": "Food",
+        "worth": "22",
+        "used": [
+          "Carried in the Food slot, eaten when HP runs low",
+          "Restores 14 HP"
+        ],
+        "needs": null,
+        "effects": [],
+        "hasTags": false,
+        "clickForDetails": false
+      }
+    }
+  },
+  "cover": {
+    "panelTop": 310,
+    "footMargin": "394px",
+    "collectedBottom": 292,
+    "sellBottom": 257,
+    "footAbovePanel": true
+  },
+  "consoleErrors": []
+}

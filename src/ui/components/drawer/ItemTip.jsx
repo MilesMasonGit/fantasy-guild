@@ -1,7 +1,6 @@
 import React from 'react';
 import { t } from '../../../i18n/index.js';
-import { toolOf, toolKindLabel, handsOf, HANDS, neededToolOf, toolMeets } from '../../../config/registries/toolKinds.js';
-import { getAllTokenTypes, tokenName } from '../../../config/registries/tokenRegistry.js';
+import { toolOf, handsOf, HANDS } from '../../../config/registries/toolKinds.js';
 import { weaponStyleOf, isOffHand, gearRequirements, weaponMoteOf, isThrownWeapon } from '../../../config/registries/weaponStyles.js';
 import { getItem } from '../../../config/registries/itemRegistry.js';
 import { weaponDamageTypeOf, arrowOf, DAMAGE_TYPES } from '../../../config/registries/damageTypes.js';
@@ -81,21 +80,6 @@ function weaponStats(item, style, hands) {
         row('attackEvery', attackEveryValue(item, style)),
         ...(hands >= HANDS ? [row('hands', hands)] : [])
     ];
-}
-
-const WORKS_SHOWN = 4;
-
-/** "Works Iron Vein, Copper Vein and 2 more": the Tokens a tool lets a hero work, by the work check's own rule. */
-function worksLine(tool) {
-    if (!tool) return null;
-    const names = Object.entries(getAllTokenTypes())
-        .filter(([, def]) => { const need = neededToolOf(def); return need && toolMeets(tool, need); })
-        .map(([id, def]) => def?.name || tokenName(id));
-    if (!names.length) return null;
-    const shown = names.slice(0, WORKS_SHOWN).join(', ');
-    return names.length > WORKS_SHOWN
-        ? t('itemTip.worksMore', { list: shown, n: names.length - WORKS_SHOWN })
-        : t('itemTip.works', { list: shown });
 }
 
 /** "1% chance to break each cycle" (a tool) or "… each kill" (a weapon); null when it never breaks. */
@@ -186,8 +170,6 @@ export function itemTipFacts(item) {
     const arrow = arrowOf(item);
     return {
         type: itemTypeLabel(item),
-        tool: tool ? t('itemTip.tool', { kind: toolKindLabel(tool.kind), tier: tool.tier }) : null,
-        works: worksLine(tool),
         // Said before a drop is refused for it (`EquipmentValidator.canHeroEquip`).
         needs: levelNeedsOf(item),
         // A tool breaks at the end of a work cycle, a weapon at a kill (`Breakage.js`).

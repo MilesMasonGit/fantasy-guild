@@ -249,9 +249,6 @@
     },
     "itemTip": {
         "count": "×{count}",
-        "tool": "{kind}, tier {tier}",
-        "works": "Works {list}",
-        "worksMore": "Works {list} and {n} more",
         "restores": "Restores {amount} HP",
         "stat": {
             "damage": "Damage",
@@ -286,6 +283,9 @@
         }
     },
     "itemInfo": {
+        "toolType": "Tier {tier} {skill} tool",
+        "usedAt": "Used in {skill} at: {list}",
+        "usedAtMore": "Used in {skill} at: {list} and {n} more",
         "usedInRecipes": "Used in {skills} recipes",
         "usedInRecipesList": "Used in {skills} recipes: {list}",
         "drink": "Carried one at a time in the Drink slot",

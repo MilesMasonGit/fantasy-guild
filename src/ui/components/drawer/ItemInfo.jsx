@@ -2,7 +2,9 @@ import { t } from '../../../i18n/index.js';
 import { cn } from '../../utils/cn.js';
 import { RuleLine } from '../base/EffectName.jsx';
 import { SkillIconText } from '../base/SkillIconText.jsx';
-import { toolOf } from '../../../config/registries/toolKinds.js';
+import { toolOf, toolKindLabel, neededToolOf, toolMeets } from '../../../config/registries/toolKinds.js';
+import { getAllTokenTypes, tokenName } from '../../../config/registries/tokenRegistry.js';
+import { stackWorth } from '../../../config/registries/itemCoins.js';
 import { listRecipes } from '../../../config/registries/recipePoolRegistry.js';
 import { getSkill } from '../../../config/registries/skillRegistry.js';
 import { weaponStyleOf } from '../../../config/registries/weaponStyles.js';
@@ -11,7 +13,7 @@ import { itemTipFacts, itemTypeLabel, ItemDetailLines } from './ItemTip.jsx';
 
 const skillName = (id) => getSkill(id)?.name || id;
 
-/** One Used in line: what it says, and its kind (`slot`, `recipes`, `tool`, `works`, `bait-saving`, `breaks`, `restores`). */
+/** One Used in line: what it says, and its kind (`slot`, `recipes`, `used-at`, `bait-saving`, `breaks`, `restores`). */
 const line = (kind, text) => ({ kind, text });
 
 /** "A, B and C" */
@@ -61,9 +63,46 @@ function usedInLines(item, full) {
         : t('itemInfo.usedInRecipes', { skills: skillsText }))];
 }
 
-/** A tool's lines: its kind and tier, the nodes it works, the Bait it saves, its chance to break. */
-function toolLines(tip) {
-    return [line('tool', tip.tool), line('works', tip.works), line('bait-saving', tip.baitSaving), line('breaks', tip.breaks)].filter(l => l.text);
+/** How many places a tool's Used in line names on hover; the drawer names them all. */
+export const PLACES_ON_HOVER = 3;
+
+/** The nodes a tool lets a hero work, by the work check's own rule, and the skills they are worked by. */
+function toolPlaces(tool) {
+    const places = [];
+    const skills = [];
+    for (const [id, def] of Object.entries(getAllTokenTypes())) {
+        const need = neededToolOf(def);
+        if (!need || !toolMeets(tool, need)) continue;
+        const name = def?.name || tokenName(id);
+        if (!places.includes(name)) places.push(name);
+        const skill = def?.config?.skill;
+        if (skill && !skills.includes(skill)) skills.push(skill);
+    }
+    return { places, skills };
+}
+
+/**
+ * A tool's lines, skill and tier first, then its details: "Used in Fishing at: Fish Shoal, Fishing
+ * Spot and Coral Reef" (the first few on hover, all of them with `full`), the Bait it saves, its
+ * chance to break. The level it needs follows them all.
+ */
+function toolLines(tip, places, full) {
+    const out = [];
+    if (places.places.length) {
+        const skill = listText(places.skills.map(skillName));
+        const shown = full ? places.places : places.places.slice(0, PLACES_ON_HOVER);
+        const more = places.places.length - shown.length;
+        out.push(line('used-at', more > 0
+            ? t('itemInfo.usedAtMore', { skill, list: shown.join(', '), n: more })
+            : t('itemInfo.usedAt', { skill, list: listText(shown) })));
+    }
+    return [...out, line('bait-saving', tip.baitSaving), line('breaks', tip.breaks)].filter(l => l.text);
+}
+
+/** "Tier 3 Fishing tool": a tool's tier and the skill of the nodes it works (its kind's name for none). */
+function toolTypeWord(tool, places) {
+    const skill = places.skills.length ? listText(places.skills.map(skillName)) : toolKindLabel(tool.kind);
+    return t('itemInfo.toolType', { tier: tool.tier, skill });
 }
 
 /**
@@ -73,18 +112,33 @@ function toolLines(tip) {
  */
 export function itemInfoFacts(item, { full = false } = {}) {
     const tip = itemTipFacts(item);
-    const used = toolOf(item) ? toolLines(tip) : usedInLines(item, full);
+    const tool = toolOf(item);
+    const places = tool ? toolPlaces(tool) : null;
+    const used = tool ? toolLines(tip, places, full) : usedInLines(item, full);
     // A weapon breaks at a defeat, a lure at a catch.
-    if (!toolOf(item) && tip.breaks) used.push(line('breaks', tip.breaks));
+    if (!tool && tip.breaks) used.push(line('breaks', tip.breaks));
     if (tip.restores != null) used.push(line('restores', t('itemTip.restores', { amount: tip.restores })));
     return {
         tip,
-        type: typeWordOf(item),
+        type: tool ? toolTypeWord(tool, places) : typeWordOf(item),
         used,
         needs: tip.needs,
-        effects: tip.effects.rows.map(row => ({ id: row.id, applied: !!row.applied, lines: row.lines }))
+        effects: tip.effects.rows.map(row => ({ id: row.id, applied: !!row.applied, lines: row.lines })),
+        // One item's worth, by the rule selling uses; 0 (none authored) shows no coin.
+        worth: stackWorth(item, 1)
     };
 }
+
+/** The top bar's coin, at its own 32 px. */
+const COIN_SRC = '/assets/ui/u_coin_small.png';
+
+/** One item's worth: the coin and the number, no word. */
+const ItemWorth = ({ worth }) => (
+    <span data-item-info-worth className="mt-1 shrink-0 inline-flex items-center gap-0.5 tabular-nums font-bold text-white">
+        <img src={COIN_SRC} alt="" width={32} height={32} className="-my-2 -ml-1.5 shrink-0" style={{ imageRendering: 'pixelated' }} />
+        {worth.toLocaleString('en-US')}
+    </span>
+);
 
 const Part = ({ children, ...rest }) => (
     <div className="flex flex-col gap-0.5 pt-1.5 border-t border-gi-border/40" {...rest}>{children}</div>
@@ -104,16 +158,19 @@ export const ItemInfo = ({ item, count = null, name = true, full = false, hover 
     const lines = facts.effects.filter(r => r.lines.length);
     return (
         <div data-item-info className="flex flex-col gap-1.5 text-left self-stretch">
-            <div data-item-info-head className="flex flex-col">
-                <div className="flex items-baseline gap-1.5 flex-wrap">
-                    {name && <span data-item-info-name className="ui-text-title font-bold text-gi-gold">{item.name}</span>}
-                    {count != null && (
-                        <span data-item-info-count className="tabular-nums font-bold text-white">
-                            {t('itemTip.count', { count: count.toLocaleString('en-US') })}
-                        </span>
-                    )}
+            <div data-item-info-head className="flex items-start gap-3">
+                <div className="flex-1 min-w-0 flex flex-col">
+                    <div className="flex items-baseline gap-1.5 flex-wrap">
+                        {name && <span data-item-info-name className="ui-text-title font-bold text-gi-gold">{item.name}</span>}
+                        {count != null && (
+                            <span data-item-info-count className="tabular-nums font-bold text-white">
+                                {t('itemTip.count', { count: count.toLocaleString('en-US') })}
+                            </span>
+                        )}
+                    </div>
+                    <span data-item-info-type className="ui-text-small font-bold uppercase tracking-wider text-gi-gold/75">{facts.type}</span>
                 </div>
-                <span data-item-info-type className="ui-text-small font-bold uppercase tracking-wider text-gi-gold/75">{facts.type}</span>
+                {facts.worth > 0 && <ItemWorth worth={facts.worth} />}
             </div>
             {(facts.used.length > 0 || facts.needs) && (
                 <Part data-item-info-used-in>

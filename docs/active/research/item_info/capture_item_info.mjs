@@ -5,6 +5,8 @@
 // a throwaway headless Chrome, a new guild in an empty save, at 1366 x 768. The shots are composed
 // into two labelled PNG pages beside this file (tooltips.png, drawers.png) in the same Chrome, and
 // the raw shots go to ./shots. Nothing under src/ or data/ changes.
+// ⚠️ Runs only at commit 7afd71e9c: the look switch was removed once the owner picked Look B.
+// The built layout's check is capture_built.mjs.
 import { writeFileSync, mkdirSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

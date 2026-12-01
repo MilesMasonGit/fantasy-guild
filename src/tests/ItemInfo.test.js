@@ -8,7 +8,8 @@ import { registerItems } from '../config/registries/itemRegistry.js';
 import { DeckDndProvider } from '../ui/dnd/DndKit.jsx';
 import { BankDrawer } from '../ui/components/drawer/BankDrawer.jsx';
 import { resetBankInspection } from '../ui/components/drawer/bankInspection.js';
-import { ItemInfo, itemInfoFacts, typeWordOf } from '../ui/components/drawer/ItemInfo.jsx';
+import { ItemInfo, itemInfoFacts, typeWordOf, PLACES_ON_HOVER } from '../ui/components/drawer/ItemInfo.jsx';
+import { stackWorth } from '../config/registries/itemCoins.js';
 import { setHeroDrawerCover } from '../ui/components/dock/heroDrawerCover.js';
 import { DOCK_STRIP_PX } from '../ui/components/dock/dockHeroView.js';
 
@@ -27,7 +28,7 @@ const h = React.createElement;
 
 const ITEMS = {
     ii_drink: { id: 'ii_drink', name: 'Test Ale', type: 'drink', equipSlot: 'drink', tags: ['Drink', 'Juice'] },
-    ii_sword: { id: 'ii_sword', name: 'Test Sword', type: 'weapon', equipSlot: 'hand', styles: ['melee'], damage: 3, tags: ['Weapon', 'Sword'], description: 'Sharp.' },
+    ii_sword: { id: 'ii_sword', name: 'Test Sword', type: 'weapon', equipSlot: 'hand', styles: ['melee'], damage: 3, tags: ['Weapon', 'Sword'], description: 'Sharp.', coinWorth: 40 },
     ii_hat: { id: 'ii_hat', name: 'Test Hat', type: 'armor', equipSlot: 'hat' },
     ii_pie: { id: 'ii_pie', name: 'Test Pie', type: 'food', equipSlot: 'food', restoreAmount: 14, tags: ['Food', 'Baked'] },
     ii_stone: { id: 'ii_stone', name: 'Test Stone', type: 'material' }
@@ -103,6 +104,59 @@ describe('where it is used, by its kind', () => {
         const full = itemInfoFacts({ id: 'item_copper_ore', name: 'Copper Ore', type: 'material' }, { full: true }).used;
         expect(full[0].text).toMatch(/recipes: .*Copper Ingot/);
         expect(itemInfoFacts(ITEMS.ii_stone).used).toEqual([]);
+    });
+});
+
+describe('a tool reads skill and tier, then its details', () => {
+    const ROD = { id: 'ii_rod', name: 'Test Rod', type: 'tool', equipSlot: 'hand', tags: ['Tool', 'Fishing'], tool: { kind: 'fishing_rod', tier: 3, baitSaving: 2 }, breakChance: 2, requirements: [{ skill: 'fishing', level: 5 }] };
+
+    it('Tier 3 Fishing tool / Used in Fishing at: … / Saves Bait / break chance / the level it needs', () => {
+        const { container } = render(h(ItemInfo, { item: ROD }));
+        expect(container.querySelector('[data-item-info-type]').textContent).toBe('Tier 3 Fishing tool');
+        const used = usedOf(container);
+        expect(used.map(([kind]) => kind)).toEqual(['used-at', 'bait-saving', 'breaks']);
+        expect(used[0][1]).toMatch(/^Used in Fishing at: /);
+        expect(used[1][1]).toBe('Saves 2 Bait each catch');
+        expect(used[2][1]).toBe('2% chance to break each cycle');
+        const needs = container.querySelector('[data-item-info-needs]');
+        expect(needs).not.toBeNull();
+        expect(container.querySelector('[data-item-info-used="breaks"]').compareDocumentPosition(needs) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(container.textContent).not.toMatch(/Fishing Rod, tier|Works /);
+    });
+
+    it('the first few places on hover; every one in the drawer', () => {
+        const hover = itemInfoFacts(ROD).used[0].text;
+        const full = itemInfoFacts(ROD, { full: true }).used[0].text;
+        const shown = (text) => text.replace(/^Used in .* at: /, '').replace(/ and \d+ more$/, '').split(/, | and /);
+        expect(shown(hover).length).toBeLessThanOrEqual(PLACES_ON_HOVER);
+        expect(shown(full).length).toBeGreaterThanOrEqual(shown(hover).length);
+        expect(full).not.toMatch(/ more$/);
+    });
+});
+
+describe('its worth: the coin and the number', () => {
+    it('one item\'s worth by the selling rule, in the title row, with no word', () => {
+        const { container } = render(h(ItemInfo, { item: { ...ITEMS.ii_pie, coinWorth: 22 }, count: 9 }));
+        const worth = container.querySelector('[data-item-info-head] [data-item-info-worth]');
+        expect(worth.textContent).toBe('22');
+        expect(worth.querySelector('img').getAttribute('src')).toBe('/assets/ui/u_coin_small.png');
+        expect(container.textContent).not.toMatch(/Worth|coins?\b/i);
+        expect(itemInfoFacts({ ...ITEMS.ii_pie, coinWorth: 22 }).worth).toBe(stackWorth({ ...ITEMS.ii_pie, coinWorth: 22 }, 1));
+    });
+
+    it('an item with no worth authored shows no coin, never a 0', () => {
+        for (const coinWorth of [undefined, 0]) {
+            const { container, unmount } = render(h(ItemInfo, { item: { ...ITEMS.ii_pie, coinWorth } }));
+            expect(container.querySelector('[data-item-info-worth]')).toBeNull();
+            unmount();
+        }
+    });
+
+    it('the drawer shows it too', () => {
+        InventoryManager.addItem('ii_sword', 2);
+        const view = render(h(DeckDndProvider, null, h(BankDrawer, { drawer: { isOpen: true, panes: ['bank'], filters: {}, closePane: () => {} } })));
+        fireEvent.click(view.container.querySelector('button[data-bank-item="ii_sword"]'));
+        expect(view.container.querySelector('[data-item-drawer] [data-item-info-worth]').textContent).toBe('40');
     });
 });
 

@@ -48,10 +48,10 @@ describe('the tooltip says the chance', () => {
         expect(itemTipFacts({ equipSlot: 'hat', breakChance: 5 }).breaks).toBeNull();
     });
 
-    it('the Bank\'s short hover shows it too (it is one of the item\'s kind lines), under the tool', () => {
+    it('the Bank\'s short hover shows it too (it is one of the item\'s kind lines), after where it is used', () => {
         const { container } = render(h(ItemInfo, { item: { id: AXE, name: 'Test Brittle Axe', type: 'tool', equipSlot: 'hand', tool: { kind: 'woodaxe', tier: 1 }, breakChance: 25 }, count: 2 }));
-        const lines = [...container.querySelectorAll('[data-item-info-used]')].map(n => n.getAttribute('data-item-info-used')).filter(k => k === 'tool' || k === 'breaks');
-        expect(lines).toEqual(['tool', 'breaks']);
+        const lines = [...container.querySelectorAll('[data-item-info-used]')].map(n => n.getAttribute('data-item-info-used')).filter(k => k === 'used-at' || k === 'breaks');
+        expect(lines).toEqual(['used-at', 'breaks']);
         expect(container.querySelector('[data-item-info-used="breaks"]').textContent).toBe('25% chance to break each cycle');
         cleanup();
     });
