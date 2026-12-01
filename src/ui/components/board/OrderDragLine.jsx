@@ -11,7 +11,7 @@ import * as HeroMotion from '../../../systems/board/HeroMotion.js';
 import { matW } from '../../../config/matGeometry.js';
 import { createOrderAim } from './orderAim.js';
 import { SkillIconText } from '../base/SkillIconText.jsx';
-import { SpeechFrame, tailInset } from './SpeechFrame.jsx';
+import { SpeechFrame, tailInset, speechTailDrop } from './SpeechFrame.jsx';
 import { keepInMat, guessCalloutSize } from './calloutPlace.js';
 import { SPEECH_TONE } from './speechTone.js';
 import { plateUnit } from './matMarks.js';
@@ -176,7 +176,8 @@ function AimedLabel({ heroId, instance, reason, icons, fit, mat }) {
         // A callout over this Token is lifted above a work bar or a fight's bars: so is the column.
         const lifted = calloutTopOf({ ...at, anchorId: instance.id }, { fit: f, matH, u });
         const plain = calloutTopOf(at, { fit: f, matH, u });
-        const top = sprite.top - markPx / 8;
+        // The marks' bubbles hang their tails down to the sprite.
+        const top = sprite.top - markPx / 8 - speechTailDrop(u);
         return { x: sprite.x, top: lifted < plain ? Math.min(top, lifted) : top, belowTop: instance.y + artPx / 2 + markPx / 8 };
     }, [instance, f, matH, u, markPx]);
     // Measured as the reason changes, so the column is kept inside the mat as a callout is.
@@ -215,7 +216,7 @@ function AimedLabel({ heroId, instance, reason, icons, fit, mat }) {
                         </SpeechFrame>
                     </div>
                 )}
-                <HeroDragMarks heroId={heroId} size={markPx} />
+                <HeroDragMarks heroId={heroId} size={markPx} u={u} tail={!below} />
             </div>
         </div>
     );

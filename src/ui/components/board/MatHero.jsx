@@ -30,6 +30,7 @@ import { HealthBar } from './HealthBar.jsx';
 import { heroBarPlace, fightBarShift } from './healthBar.js';
 import { TokenNameBadge } from './TokenBadges.jsx';
 import { barNameDrop, plateUnit } from './matMarks.js';
+import { speechTailDrop } from './SpeechFrame.jsx';
 import { PROBLEM_SPRITE, PROBLEM_MARK_ART_PX, SEVERITY } from './problemMark.js';
 import { useAlertBob } from './alertBob.js';
 import { Tooltip } from '../base/Tooltip.jsx';
@@ -399,8 +400,9 @@ const MatHeroBody = memo(function MatHeroBody({
             <HeroDragMarks
                 heroId={heroId}
                 size={markMatPx(fit)}
+                u={plateUnit(fit || 1)}
                 className="absolute"
-                style={{ left: HERO_HIT_PX / 2, bottom: HERO_BOX_PX - (HERO_BOX_PX - artPx) / 2, transform: 'translateX(-50%)' }}
+                style={{ left: HERO_HIT_PX / 2, bottom: HERO_BOX_PX - (HERO_BOX_PX - artPx) / 2 + speechTailDrop(plateUnit(fit || 1)), transform: 'translateX(-50%)' }}
                 fallback={needsJob && !moving ? <NeedsJobMark artPx={artPx} artScale={artScale} /> : null}
             />
             {/* Under the feet: the art reaches past the hero's box by half their difference. */}

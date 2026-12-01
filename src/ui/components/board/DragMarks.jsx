@@ -5,6 +5,7 @@ import { resolveSpritePath } from '../../../utils/AssetManager.js';
 import { skillArt } from '../base/SkillIcon.jsx';
 import { boardArtSteps } from '../base/TokenSprite.jsx';
 import { useSpriteFxVersion, outlineLayer, layerStyle } from '../../utils/spriteFx.js';
+import { SpeechFrame } from './SpeechFrame.jsx';
 
 /** Item and skill art are 32 px pictures. */
 export const MARK_ART_PX = 32;
@@ -69,46 +70,63 @@ function Mark({ src, size, outline = null, kind, pass }) {
 
 const ringOf = (pass) => (pass ? 'work' : 'alert');
 
+/** One mark in its own small speech bubble, its tail pointing down at what it is about (`tail`). */
+const Bubble = ({ u, tail, children }) => (
+    <SpeechFrame u={u} tail={tail} data-drag-bubble className="shrink-0 leading-none">
+        <span className="flex flex-col items-center">{children}</span>
+    </SpeechFrame>
+);
+
 /**
- * Hero `heroId`'s drag hints (`dragHints.js`) as a row of marks `size` px each, or `fallback`
- * (what usually stands there: an alert, bubbles) while there are none. The skill mark is its icon
- * with the hero's level under it. The caller places the row with `className` and `style`. Draws
- * nothing of its own while no hero is carried.
+ * Hero `heroId`'s drag hints (`dragHints.js`) as a row of marks `size` px each, each in its own
+ * speech bubble (`u`: one screen pixel in the units the row is drawn in, `plateUnit` on the mat), or
+ * `fallback` (what usually stands there: an alert, bubbles) while there are none. The skill mark is
+ * its icon with the hero's level under it. The caller places the row with `className` and `style`:
+ * its foot is the bubbles' foot, their tails hang below it (`speechTailDrop`) unless `tail` is
+ * false. Draws nothing of its own while no hero is carried.
  */
-export const HeroDragMarks = memo(function HeroDragMarks({ heroId, size, className, style, fallback = null }) {
+export const HeroDragMarks = memo(function HeroDragMarks({ heroId, size, u = 1, tail = true, className, style, fallback = null }) {
     const marks = useHeroHints(heroId);
     if (!marks) return fallback;
-    const gap = Math.max(2, Math.round(size / 8));
+    const gap = Math.max(2, Math.round(size / 4));
     return (
         <div
             data-drag-marks={heroId}
             aria-hidden="true"
             className={className}
-            style={{ display: 'flex', alignItems: 'flex-start', gap, pointerEvents: 'none', ...style }}
+            style={{ display: 'flex', alignItems: 'flex-end', gap, pointerEvents: 'none', ...style }}
         >
             {marks.kind === 'hands'
-                ? marks.items.map((itemId, i) => <Mark key={`${itemId}:${i}`} kind="hand" src={itemSrc(itemId)} size={size} />)
+                ? marks.items.map((itemId, i) => (
+                    <Bubble key={`${itemId}:${i}`} u={u} tail={tail}>
+                        <Mark kind="hand" src={itemSrc(itemId)} size={size} />
+                    </Bubble>
+                ))
                 : (
                     <>
                         {marks.tool && (
-                            <Mark kind="tool" src={itemSrc(marks.tool.itemId)} size={size} outline={ringOf(marks.tool.pass)} pass={marks.tool.pass} />
+                            <Bubble u={u} tail={tail}>
+                                <Mark kind="tool" src={itemSrc(marks.tool.itemId)} size={size} outline={ringOf(marks.tool.pass)} pass={marks.tool.pass} />
+                            </Bubble>
                         )}
-                        <span data-drag-mark-skill className="flex flex-col items-center shrink-0">
-                            <Mark
-                                kind="skill"
-                                src={skillArt(marks.skill.skillId).spritePath}
-                                size={size}
-                                outline={ringOf(marks.skill.pass)}
-                                pass={marks.skill.pass}
-                            />
-                            <span
-                                data-drag-mark-level
-                                className="font-bold leading-none text-white tabular-nums"
-                                style={{ fontSize: Math.round(size / 2), marginTop: Math.max(1, Math.round(size / 16)) }}
-                            >
-                                {marks.skill.level}
+                        <Bubble u={u} tail={tail}>
+                            <span data-drag-mark-skill className="flex flex-col items-center shrink-0">
+                                <Mark
+                                    kind="skill"
+                                    src={skillArt(marks.skill.skillId).spritePath}
+                                    size={size}
+                                    outline={ringOf(marks.skill.pass)}
+                                    pass={marks.skill.pass}
+                                />
+                                <span
+                                    data-drag-mark-level
+                                    className="font-bold leading-none text-white tabular-nums"
+                                    style={{ fontSize: Math.round(size / 2), marginTop: Math.max(1, Math.round(size / 16)) }}
+                                >
+                                    {marks.skill.level}
+                                </span>
                             </span>
-                        </span>
+                        </Bubble>
                     </>
                 )}
         </div>
