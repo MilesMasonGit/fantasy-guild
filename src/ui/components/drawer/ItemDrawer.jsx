@@ -26,13 +26,13 @@ export const DRAWER_SPRITE_PX = 128;
 
 /**
  * The Item drawer: the side drawer (`SideDrawer`) in the Bank's gold, opened and closed with the
- * Bank, so it has no X. It shows the item last clicked in the Bank this session, else the open
- * tab's first item, else a calm empty line (`bankInspection.js` picks). Top to bottom: the name
- * with the book to its Encyclopedia page, the sprite at 4×, the count, the tags as pills (each
- * explains itself on hover), what it does (tool, break chance, weapon stats, resists, what it
- * restores, the description), then how many to take (shared by Use and Sell, starting on half the
- * stack), the actions (Use, for an item that has one, and Sell) and, at the foot, how many were
- * collected this run.
+ * Bank, so it has no X. It shows the item last clicked in the Bank or a hero's inventory this
+ * session, else the open tab's first item, else a calm empty line (`bankInspection.js` picks). Top
+ * to bottom: the name with the book to its Encyclopedia page, the sprite at 4×, the count, the tags
+ * as pills (each explains itself on hover), what it does (tool, break chance, weapon stats, resists,
+ * what it restores, the description), then how many to take (shared by Use and Sell, starting on
+ * half the stack), the actions (Use, for an item that has one, and Sell; neither when the Bank holds
+ * none) and, last of all, how many the save has ever collected.
  *
  * The last Use's result stays under the actions while its item is shown, and after a Use that took
  * the whole stack on whatever the drawer shows next, until another item is picked or the Bank closes.
@@ -85,6 +85,8 @@ export const ItemDrawerBody = ({ entry, lastUse = null, onUsed = null }) => {
     };
     const sale = confirming != null ? bankSaleWorth([{ itemId: entry.id, count: confirming }]) : null;
     const sellingAll = sale != null && sale.count >= count;
+    // An item picked from a hero the Bank holds none of: nothing here to use or sell.
+    const inBank = count > 0;
     return (
         <>
             {/* 1. The name, and the book in the top corner. */}
@@ -133,10 +135,10 @@ export const ItemDrawerBody = ({ entry, lastUse = null, onUsed = null }) => {
                     </div>
                 </ArrowScrollList>
             </div>
-            {/* 6. The actions (Use, Sell) and, at the very foot, collected this run. */}
+            {/* 6. The actions (Use, Sell) and, the drawer's last line, Lifetime Collected. */}
             <footer className="shrink-0 flex flex-col gap-2 px-3 pt-2 pb-3 border-t border-gi-border/40">
-                {!sale && <ItemAmounts count={count} amount={takeCount} onAmount={setAmount} />}
-                <div data-item-drawer-actions className="flex flex-wrap items-center gap-2">
+                {inBank && !sale && <ItemAmounts count={count} amount={takeCount} onAmount={setAmount} />}
+                {inBank && <div data-item-drawer-actions className="flex flex-wrap items-center gap-2">
                     {sale ? (
                         <>
                             <p data-item-drawer-sell-confirm className="w-full ui-text-small text-amber-200 leading-snug">
@@ -176,7 +178,7 @@ export const ItemDrawerBody = ({ entry, lastUse = null, onUsed = null }) => {
                             </KitButton>
                         </>
                     )}
-                </div>
+                </div>}
                 {lastUse && !sale && <ItemUseResult result={lastUse} />}
                 <div data-item-drawer-collected className="ui-text-small text-gi-muted tabular-nums">
                     {t('bank.drawer.collected', { count: collected.toLocaleString('en-US') })}

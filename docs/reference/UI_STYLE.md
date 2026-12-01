@@ -434,7 +434,7 @@ item held.
   the **count**; the **tags as pills**, each explaining itself on hover (one line a tag, in the
   strings file's `itemTags` section; an item with no tags shows its kind); **what it does** (tool,
   break chance, weapon stats, arrow, resists and cuts, what it restores, the description); then the
-  **actions** and **Collected this run** small at the foot. The mat stays put while the Bank and
+  **actions** and, its last line, **Lifetime Collected** small at the foot. The mat stays put while the Bank and
   the drawer lie over it. *New, unapproved.*
 - **The drawer's actions** (briefs 400 B4, 870 C1, 970 P7): one row of main `KitButton`s, **Use N**
   first (an item with a Use only) and **Sell N**. Over the row, for every item, the amount: four

@@ -93,6 +93,18 @@ describe('⭐ Sell selected in the Bank\'s select mode', () => {
         expect(q(view, '[data-bank-sell-selected]').disabled).toBe(false);
     });
 
+    it('counts what is selected on the button, greyed at 0, with no hint and no separate count', () => {
+        stock();
+        const view = mountBank();
+        fireEvent.click(button(view, 'Select'));
+        const sell = () => q(view, '[data-bank-sell-selected]');
+        expect(sell().textContent).toBe('Sell Selected (0)');
+        expect(sell().disabled).toBe(true);
+        for (const id of ['gu_ore', 'gu_gem', 'gu_dust']) fireEvent.click(tile(view, id));
+        expect(sell().textContent).toBe('Sell Selected (3)');
+        expect(view.container.textContent).not.toMatch(/Click items to select|\d selected/);
+    });
+
     const doc = (sel) => document.querySelector(sel);
 
     it('opens a window that is the one confirm, with the total; Cancel sells nothing', () => {
@@ -119,7 +131,7 @@ describe('⭐ Sell selected in the Bank\'s select mode', () => {
         expect(InventoryManager.getItemCount('gu_gem')).toBe(0);
         expect(InventoryManager.getItemCount('gu_dust')).toBe(9);
         expect(getCoins()).toBe(126);
-        expect(view.container.textContent).toContain('0 selected');
+        expect(view.container.querySelector('[data-bank-sell-selected]').textContent).toBe('Sell Selected (0)');
     });
 
     it('one stack reads as one', () => {

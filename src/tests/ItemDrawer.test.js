@@ -13,7 +13,9 @@ import { getCoins } from '../systems/inventory/Coins.js';
 import { registerItems } from '../config/registries/itemRegistry.js';
 import { DeckDndProvider } from '../ui/dnd/DndKit.jsx';
 import { BankDrawer } from '../ui/components/drawer/BankDrawer.jsx';
-import { resetBankInspection } from '../ui/components/drawer/bankInspection.js';
+import { resetBankInspection, lastPickedBankItem } from '../ui/components/drawer/bankInspection.js';
+import { DockEquipmentGrid } from '../ui/components/dock/DockEquipmentGrid.jsx';
+import { SLOT_ORDER } from '../config/registries/equipmentConstants.js';
 import { tagKey, tagExplanation, itemTagPills } from '../ui/components/drawer/itemTags.js';
 import { SideDrawer, sideDrawerEdge } from '../ui/components/base/SideDrawer.jsx';
 import { SRC, codeOf } from './fixtures/sourceScan.js';
@@ -30,7 +32,8 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
  * hero column's width, in the gold studs frame, with no X. It shows the item last clicked this
  * session, else the open tab's first item, else a calm empty line; top to bottom: the name and
  * the book, the sprite at 4×, the count, the tags as pills that explain themselves, what it does,
- * then the actions and "Collected this run". A drag is still a drag, Select still selects.
+ * then the actions and, last, "Lifetime Collected". With the Bank open, a click on an item a hero
+ * carries shows it too. A drag is still a drag, Select still selects.
  */
 
 const h = React.createElement;
@@ -190,7 +193,10 @@ describe('what it shows', () => {
         expect(parts[2].textContent).toBe('×1,500');
         expect([...parts[3].querySelectorAll('[data-item-tag]')].map(p => p.textContent)).toEqual(['Weapon', 'Sword', 'Unwritten Tag']);
         for (const part of ['Damage', '4', 'Sharp on both sides.']) expect(parts[4].textContent).toContain(part);
-        expect(parts[6].textContent).toBe('Collected this run: 2,345');
+        expect(parts[6].textContent).toBe('Lifetime Collected: 2,345');
+        // The drawer's very last line, below the actions.
+        const lines = [...d.querySelectorAll('*')].filter(el => el.children.length === 0 && el.textContent.trim());
+        expect(lines.at(-1)).toBe(parts[6]);
         // The old top lines are gone: no type line, no "Equippable".
         expect(d.textContent).not.toMatch(/Equippable/);
         expect(d.querySelector('[data-item-tip-type], [data-item-tip-tags]')).toBeNull();
@@ -226,6 +232,76 @@ describe('what it shows', () => {
     });
 });
 
+describe('a click on an item a hero carries, with the Bank open', () => {
+    const dress = (itemId, copies) => {
+        const hero = generateHero({ name: 'Ana' });
+        hero.id = 'dr_hero';
+        hero.equipment = Array(9).fill(null);
+        GameState.state.heroes.push(hero);
+        rehydrateHero(hero);
+        InventoryManager.addItem(itemId, copies);
+        expect(equipItem(hero.id, itemId).success).toBe(true);
+        return hero.id;
+    };
+    const mountBoth = (heroId, drawer = OPEN) =>
+        render(h(DeckDndProvider, null, h(BankDrawer, { drawer }), h(DockEquipmentGrid, { heroId })));
+    const slotOf = (view, itemId) => {
+        const slot = SLOT_ORDER.find(s => HeroManager.getHero('dr_hero').equipment[s] === itemId);
+        return view.container.querySelector(`[data-equip-slot="${slot}"]`);
+    };
+
+    it('shows it in the Item drawer, as a Bank tile click does', () => {
+        const heroId = dress('dr_sword', 3);
+        InventoryManager.addItem('dr_ore', 1);
+        const view = mountBoth(heroId);
+        fireEvent.click(tile(view, 'dr_ore'));
+        expect(shownId(view)).toBe('dr_ore');
+        fireEvent.click(slotOf(view, 'dr_sword'));
+        expect(shownId(view)).toBe('dr_sword');
+        expect(tile(view, 'dr_sword').hasAttribute('data-bank-item-inspected')).toBe(true);
+        expect(drawerOf(view).querySelector('[data-item-drawer-sell]')).not.toBeNull();
+    });
+
+    it('a worn item the Bank holds none of shows with a count of 0, no Use or Sell, and Lifetime Collected', () => {
+        const heroId = dress('dr_sword', 1);
+        InventoryManager.addItem('dr_ore', 1);
+        expect(InventoryManager.getItemCount('dr_sword')).toBe(0);
+        const view = mountBoth(heroId);
+        fireEvent.click(slotOf(view, 'dr_sword'));
+        const d = drawerOf(view);
+        expect(shownId(view)).toBe('dr_sword');
+        expect(d.querySelector('[data-item-drawer-count]').textContent).toBe('×0');
+        expect(d.querySelector('[data-item-drawer-actions]')).toBeNull();
+        expect(d.querySelector('[data-item-amount-preset]')).toBeNull();
+        expect(d.querySelector('[data-item-drawer-collected]').textContent).toMatch(/^Lifetime Collected: /);
+    });
+
+    it('does nothing with the Bank closed', () => {
+        const heroId = dress('dr_sword', 1);
+        const view = render(h(DeckDndProvider, null, h(DockEquipmentGrid, { heroId })));
+        fireEvent.click(slotOf(view, 'dr_sword'));
+        expect(lastPickedBankItem()).toBeNull();
+    });
+
+    it('a drag of the slot is not a click', () => {
+        const heroId = dress('dr_sword', 3);
+        InventoryManager.addItem('dr_ore', 1);
+        const view = mountBoth(heroId);
+        fireEvent.click(tile(view, 'dr_ore'));
+        const el = slotOf(view, 'dr_sword');
+        el.getBoundingClientRect = () => box(2000, 2000, 64, 64);
+        act(() => {
+            fireEvent.pointerDown(el, ptr(2020, 2020));
+            fireEvent.pointerMove(document, ptr(2060, 2020));
+        });
+        expect(document.body.classList.contains('gi-dnd-active')).toBe(true);
+        act(() => { fireEvent.pointerMove(document, ptr(2300, 2300)); });
+        act(() => { fireEvent.pointerUp(document, ptr(2300, 2300)); });
+        fireEvent.click(el);
+        expect(shownId(view)).toBe('dr_ore');
+    });
+});
+
 describe('the Bank\'s clicks and drags still work', () => {
     it('in Select mode a click selects and leaves the drawer as it was', () => {
         InventoryManager.addItem('dr_ore', 1);
@@ -236,7 +312,7 @@ describe('the Bank\'s clicks and drags still work', () => {
         fireEvent.click(select);
         fireEvent.click(tile(view, 'dr_sword'));
         expect(shownId(view)).toBe('dr_ore');
-        expect(view.container.textContent).toContain('1 selected');
+        expect(view.container.querySelector('[data-bank-sell-selected]').textContent).toBe('Sell Selected (1)');
     });
 
     it('a drag is not a click: past 8 px the press is a drag, and the click that ends it picks nothing', () => {
