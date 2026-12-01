@@ -11,10 +11,8 @@ import { EventBus } from '../../../systems/core/EventBus.js';
 import { BOARD_EVENTS } from '../../../systems/board/boardEvents.js';
 import { AnimatedHeroSprite } from '../board/AnimatedHeroSprite.jsx';
 import { PixelArt } from '../base/TokenSprite.jsx';
-import { FlagMark } from '../board/FlagMark.jsx';
 import { rosterStateOf, rosterAlertOf, rosterBubbleLine, ROSTER_ALERT } from '../board/flagText.js';
 import { setRosterHover } from '../board/orderLit.js';
-import { PROBLEM_SPRITE, SEVERITY } from '../board/problemMark.js';
 import { VitalBar } from '../base/VitalBar.jsx';
 import { useDragSettleHover } from './useDragSettleHover.js';
 import { equipOrAnnounce } from './dockEquip.js';
@@ -27,8 +25,8 @@ import { SkillIconText } from '../base/SkillIconText.jsx';
 import { SPEECH_TONE } from '../board/speechTone.js';
 import { hpToneName, healthFraction } from '../board/healthBar.js';
 import {
-    DOCK_STRIP_PX, DOCK_LABEL_GAP_PX, DOCK_LABEL_PX, DOCK_NAME_TEXT_CLASS, ROSTER_FLAG_PX, DOCK_HP_BAR_PX, DOCK_HP_BAR_HEIGHT_PX,
-    dockArtOffset, rosterFlagPlace, rosterAlertPlace, rosterAlertPx, hpPercent
+    DOCK_STRIP_PX, DOCK_LABEL_GAP_PX, DOCK_LABEL_PX, DOCK_NAME_TEXT_CLASS, DOCK_HP_BAR_PX, DOCK_HP_BAR_HEIGHT_PX,
+    dockArtOffset, hpPercent
 } from './dockHeroView.js';
 import { ENGINE_EVENTS, UI_EVENTS } from '../../../systems/core/engineEvents.js';
 import { HeroDragMarks, MARK_SCREEN_PX } from '../board/DragMarks.jsx';
@@ -40,16 +38,15 @@ import { t } from '../../../i18n/index.js';
  * One hero standing on the roster.
  * The idle sprite the mat uses (`AnimatedHeroSprite`), at the mat's art size, cut off at the
  * waist by the strip's bottom edge. The name and HP bar sit above the head at the same height for
- * every hero; the art lifts on hover. The hero's job flag, in their colour, stands at one shoulder
- * (`rosterFlagPlace`), lifting and lit with them on hover; at the other, an alert when they are
- * wounded or the player must act (`rosterAlertOf`). What they are doing is a speech bubble while
- * hovered; what an equip drop did is one for about three seconds (`equipBubbles.js`).
+ * every hero; the art lifts on hover. No flag and no alert mark: what they are doing is a speech
+ * bubble while hovered, toned by `rosterAlertOf` (gold when the player must act, red for a wound);
+ * what an equip drop did is one for about three seconds (`equipBubbles.js`).
  * The sprite writes its frames straight to the element (the shared sprite clock), so an idle
  * frame re-renders nothing: not this figure, and not the slot, whose reorder animation would
  * measure its layout again.
  * A click or a right-click opens their Hero drawer. Hovering outlines them and lights their job;
- * dragging carries their flag, as on the mat: dropped on the mat it gives an order,
- * dropped on another roster hero it reorders. Drop an item to equip.
+ * dragging the figure carries their flag, as dragging a hero on the mat does: dropped on the mat it
+ * gives an order, dropped on another roster hero it reorders. Drop an item to equip.
  * ⚠️ Two components on purpose. dnd-kit re-renders every component holding a drag hook at each
  * drag start, end and change of target. The hooks live in this thin shell, which works out the
  * few things the figure draws from a drag (lifted, a drop cue, held); the figure itself
@@ -136,7 +133,6 @@ function useDockHero(heroId) {
                 icon: h.icon,
                 heroSprite: h.heroSprite,
                 status: h.status,
-                flagColour: h.flagColour || null,
                 hp: { current: h.hp?.current ?? 0, max: h.hp?.max ?? 100 },
                 charges: isSummoned(h) ? Math.max(0, Number(h.summon.charges) || 0) : null
             } : null;
@@ -187,9 +183,6 @@ const DockHeroFigureBody = memo(function DockHeroFigureBody({
     const tone = hpToneName(healthFraction(hp, hpMax));
 
     const offset = dockArtOffset(artPx, { hovered: lifted });
-    const flagPlace = rosterFlagPlace(artPx);
-    const alertPlace = rosterAlertPlace(artPx);
-    const alertPx = rosterAlertPx(artPx);
 
     const sprite = hero.spriteId || null;
     const animArt = sprite ? resolveAnimationPath(sprite) : null;
@@ -249,21 +242,6 @@ const DockHeroFigureBody = memo(function DockHeroFigureBody({
                 <div data-dock-drop-cue className="absolute inset-x-1 inset-y-0 bg-gi-primary/20 outline-2 outline-solid -outline-offset-2 outline-[var(--color-ui-white)] pointer-events-none" />
             )}
 
-            {/* The hero's flag at their shoulder: behind the art, part of the figure, so hovering it is hovering the hero. Gone while it is in the hand. */}
-            <div
-                data-dock-flag={heroId}
-                className={cn('absolute pointer-events-none transition-transform duration-200 ease-out', held && 'invisible')}
-                style={{
-                    left: `calc(50% + ${flagPlace.left}px)`,
-                    bottom: flagPlace.bottom,
-                    width: ROSTER_FLAG_PX,
-                    height: ROSTER_FLAG_PX,
-                    transform: `translateY(${offset}px)`
-                }}
-            >
-                <FlagMark size={ROSTER_FLAG_PX} colour={hero.flagColour} outline={lifted ? 'hover' : null} alt="" />
-            </div>
-
             {/**
              * The art window: bottom-anchored on the strip's edge and one art tall, clipping
              * everything below the edge (the lower body). Its empty top half is room to lift
@@ -300,26 +278,6 @@ const DockHeroFigureBody = memo(function DockHeroFigureBody({
                     ) : null}
                 </div>
             </div>
-
-            {roster.alert && (
-                <img
-                    data-dock-alert-mark={roster.alert}
-                    src={PROBLEM_SPRITE[roster.alert === ROSTER_ALERT.WOUNDED ? SEVERITY.CANT : SEVERITY.WAITING]}
-                    alt=""
-                    draggable={false}
-                    className="absolute pointer-events-none transition-transform duration-200 ease-out"
-                    style={{
-                        left: `calc(50% + ${alertPlace.left}px)`,
-                        bottom: alertPlace.bottom,
-                        width: alertPx,
-                        height: alertPx,
-                        maxWidth: 'none',
-                        imageRendering: 'pixelated',
-                        filter: 'drop-shadow(2px 2px 0 #000)',
-                        transform: `translateY(${offset}px)`
-                    }}
-                />
-            )}
 
             {/* Name and HP bar: one height for every hero. */}
             <div

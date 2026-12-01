@@ -62,7 +62,7 @@ function healingLeftMs(heroId) {
 
 /**
  * What a hero is doing, in a few words: "Working: Oak Tree" · "Walking to: Oak Tree" · "Waiting
- * for Oak Stump" · "Idle here" · "Needs a job" · "At the Guild Hall" · "Healing 3m 12s". Read live.
+ * for Oak Stump" · "Idle" · "Healing 3m 12s". Read live.
  */
 export function flagStatusLine(heroId) {
     const healing = healingLeftMs(heroId);
@@ -96,7 +96,8 @@ export function skipLine(skip, heroId = null) {
 /**
  * A status line from `Flags.statusOf` (plus `waitingFor`, the type of what the hero waits for,
  * {@link waitingTypeOf}): Working: X · Fighting: X · Demolishing: X · Walking to: X · Waiting for X · Nothing to work near X (a
- * camp) · Idle here · Needs a job · At the Guild Hall.
+ * camp) · Idle. A hero with nothing to do is "Idle" however they got there: no order, a spot, a
+ * job gone for good or at the Guild Hall alike.
  */
 export function dockStatusLine(status) {
     const token = (typeId) => tokenName(typeId) || 'a Token';
@@ -107,15 +108,15 @@ export function dockStatusLine(status) {
             return t('orders.working', { token: token(status.typeId) });
         case 'walking': return status.instanceId ? t('orders.walkingTo', { token: token(status.typeId) }) : t('orders.walkingSpot');
         case 'idle':
-            if (status.needsJob) return t('orders.needsJob');
+            if (status.needsJob) return t('orders.idle');
             if (status.waitingFor) return t('orders.waitingFor', { token: token(status.waitingFor) });
             if (status.campId) {
                 const campType = BoardState.getTokenById(status.campId)?.typeId;
                 return t(isWarCamp(getTokenType(campType)) ? 'orders.warCampIdle' : 'orders.campIdle', { camp: token(campType) });
             }
-            return status.order === 'spot' ? t('orders.idleHere') : t('orders.idle');
+            return t('orders.idle');
         case 'returning': return status.limping ? t('orders.limpingHome') : t('orders.headingHome');
-        default: return t('orders.atHall');
+        default: return t('orders.idle');
     }
 }
 

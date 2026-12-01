@@ -223,14 +223,20 @@ describe('the hero bar’s words for a hero at work (the flag has no tooltip: br
 });
 
 describe('on the bar', () => {
-    it('shows the alert without hovering: yellow for no order, red for a wound, the text cross gone', () => {
+    it('draws no alert mark, for no order or a wound alike: the hover bubble’s tone says it', () => {
         GameState.state.heroes[1].status = 'wounded';
         GameState.state.heroes[1].woundedRemainingMs = 1000;
         const view = mountBar();
-        const a = figure(view, 'a').querySelector('[data-dock-alert-mark]');
-        const b = figure(view, 'b').querySelector('[data-dock-alert-mark]');
-        expect(a.getAttribute('src')).toBe(PROBLEM_SPRITE[SEVERITY.WAITING]);
-        expect(b.getAttribute('src')).toBe(PROBLEM_SPRITE[SEVERITY.CANT]);
+        expect(figure(view, 'a').getAttribute('data-dock-alert')).toBe(ROSTER_ALERT.ACT);
+        expect(figure(view, 'b').getAttribute('data-dock-alert')).toBe(ROSTER_ALERT.WOUNDED);
+        for (const id of ['a', 'b']) {
+            expect(figure(view, id).querySelector('[data-dock-alert-mark]')).toBeNull();
+            const srcs = [...figure(view, id).querySelectorAll('img')].map(img => img.getAttribute('src'));
+            expect(srcs).not.toContain(PROBLEM_SPRITE[SEVERITY.WAITING]);
+            expect(srcs).not.toContain(PROBLEM_SPRITE[SEVERITY.CANT]);
+        }
+        fireEvent.mouseEnter(figure(view, 'b'));
+        expect(figure(view, 'b').querySelector('[data-dock-status-bubble]').getAttribute('data-speech-tone')).toBe(SPEECH_TONE.CANT);
         expect(figure(view, 'b').querySelector('[data-dock-name]').textContent).toBe('b');
     });
 
@@ -252,7 +258,7 @@ describe('on the bar', () => {
         fireEvent.mouseEnter(fig);
         const bubble = fig.querySelector('[data-dock-status-bubble]');
         expect(bubble.getAttribute('data-speech-tone')).toBe(SPEECH_TONE.ATTENTION);
-        expect(bubble.textContent).toBe('At the Guild Hall');
+        expect(bubble.textContent).toBe('Idle');
         fireEvent.mouseLeave(fig);
         expect(fig.querySelector('[data-dock-status-bubble]')).toBeNull();
     });

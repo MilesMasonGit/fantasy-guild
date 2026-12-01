@@ -15,6 +15,7 @@ import { EventBus } from '../systems/core/EventBus.js';
 import { UI_EVENTS } from '../systems/core/engineEvents.js';
 import { matW, matH } from '../config/matGeometry.js';
 import { MatBoard } from '../ui/components/board/MatBoard.jsx';
+import { Board } from '../ui/components/board/Board.jsx';
 import { BottomHeroDock } from '../ui/components/dock/BottomHeroDock.jsx';
 import { dropOnMat } from '../ui/components/board/dropOnMat.js';
 import { DRAG_KIND } from '../ui/dnd/dragConstants.js';
@@ -218,6 +219,29 @@ describe('⭐ dragging still orders', () => {
         expect(BoardState.flagOf('h1')).toMatchObject({ x: spot.x, y: spot.y, spot: true });
         expect(BoardState.getTokenById(a.id)).toMatchObject({ x: 500, y: 500 });
         expect(BoardState.getTokenById(b.id)).toMatchObject({ x: 640, y: 500 });
+    });
+
+    it('a hero\'s figure dragged from the hero bar onto a Token orders them onto it', async () => {
+        const t = placeAt('fixture_producer', 600, 500);
+        heroOnMat('h1', { x: 200, y: 200 });
+        setLiveMatFit(1);
+        const view = render(h(DeckDndProvider, null,
+            h(Board, { onInspectToken: () => {}, onClearInspect: () => {} }),
+            h(BottomHeroDock, { selectedHeroId: null })));
+        const matBox = () => ({ left: 0, top: 0, x: 0, y: 0, width: matW(), height: matH(), right: matW(), bottom: matH() });
+        view.container.querySelector('[data-board-origin]').getBoundingClientRect = matBox;
+        view.container.querySelector('[data-mat-board]').getBoundingClientRect = matBox;
+        const fig = view.container.querySelector('[data-dock-hero="h1"]');
+        expect(fig.querySelector('[data-dock-flag], [data-flag-mark]')).toBeNull();
+        const ptr = (x, y) => ({ pointerId: 1, isPrimary: true, button: 0, clientX: x, clientY: y });
+        act(() => {
+            fireEvent.pointerDown(fig, ptr(100, matH() + 40));
+            fireEvent.pointerMove(document, ptr(130, matH() + 40));
+        });
+        expect(document.body.classList.contains('gi-dnd-active')).toBe(true);
+        act(() => { fireEvent.pointerMove(document, ptr(600, 500)); });
+        await act(async () => { fireEvent.pointerUp(document, ptr(600, 500)); await Promise.resolve(); });
+        expect(Flags.pinnedIdOf('h1')).toBe(t.id);
     });
 
     it('a hero let go off the mat is a plain miss, and keeps their order', () => {
