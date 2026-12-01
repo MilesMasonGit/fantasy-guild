@@ -18,6 +18,8 @@ import { EventBus } from '../../../systems/core/EventBus.js';
 import { BANK_TAB_SLOTS, BANK_TAB_CAP, BANK_STARTING_SLOTS, homeTabOf, bankTabLayout, reorderTabIds } from '../../../systems/inventory/bankTabs.js';
 import { t } from '../../../i18n/index.js';
 import { ItemTipContent } from './ItemTip.jsx';
+import { ItemInfo } from './ItemInfo.jsx';
+import { useItemInfoLook } from './itemInfoLook.js';
 import { itemTintName, itemTintStyle } from '../base/itemTint.js';
 import { bankSearchMatches, sortForBank } from './bankSort.js';
 import { useEscapeLayer } from '../../utils/escapeLayers.js';
@@ -406,11 +408,14 @@ const ItemTile = ({ entry, onPick, checked = false, inspected = false, selectMod
 const ItemTileBody = memo(function ItemTileBody({ entry, onPick, checked, inspected, selectMode, cue, held, nodeRef, handleProps, droppableProps }) {
     const { template, count } = entry;
     const hint = selectMode ? t(checked ? 'itemTip.clickToDeselect' : 'itemTip.clickToSelect') : t('itemTip.clickToInspect');
+    const look = useItemInfoLook();
     return (
         <Tooltip
-            title={template.name}
+            title={look ? undefined : template.name}
             maxWidth={300}
-            content={<ItemTipContent item={template} count={count} hint={hint} details={false} />}
+            content={look
+                ? <ItemInfo item={template} count={count} look={look} />
+                : <ItemTipContent item={template} count={count} hint={hint} details={false} />}
         >
         <button
             ref={nodeRef}

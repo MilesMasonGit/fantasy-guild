@@ -288,6 +288,19 @@
             "drop": "Loot"
         }
     },
+    "itemInfo": {
+        "toolType": "Tier {tier} {skill} tool",
+        "usedAt": "Used in {skill} at: {list}",
+        "usedAtMore": "Used in {skill} at: {list} and {n} more",
+        "usedInRecipes": "Used in {skills} recipes",
+        "usedInRecipesList": "Used in {skills} recipes: {list}",
+        "drink": "Carried one at a time in the Drink slot",
+        "food": "Carried in the Food slot, eaten when HP runs low",
+        "equipped": "Equipped in the {slot} slot",
+        "equippedFor": "Equipped in the {slot} slot, for {skill}",
+        "carried": "Carried in the {slot} slot",
+        "and": "{list} and {last}"
+    },
     "itemTags": {
         "ore": "Dug up by Mining; smelt it into ingots.",
         "metal": "Metalwork: smelted and smithed into bars, tools and weapons.",

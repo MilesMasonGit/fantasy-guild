@@ -1,0 +1,375 @@
+{
+  "shots": [
+    {
+      "name": "drawer_today_mead",
+      "x": 1093,
+      "y": 0,
+      "width": 273,
+      "height": 768,
+      "scale": 1
+    },
+    {
+      "name": "tip_today_mead",
+      "x": 231,
+      "y": 344,
+      "width": 312,
+      "height": 281,
+      "scale": 1
+    },
+    {
+      "name": "drawer_today_master_rod",
+      "x": 1093,
+      "y": 0,
+      "width": 273,
+      "height": 768,
+      "scale": 1
+    },
+    {
+      "name": "tip_today_master_rod",
+      "x": 346,
+      "y": 344,
+      "width": 312,
+      "height": 221,
+      "scale": 1
+    },
+    {
+      "name": "drawer_today_copper_sword",
+      "x": 1093,
+      "y": 0,
+      "width": 273,
+      "height": 768,
+      "scale": 1
+    },
+    {
+      "name": "tip_today_copper_sword",
+      "x": 461,
+      "y": 344,
+      "width": 312,
+      "height": 236,
+      "scale": 1
+    },
+    {
+      "name": "drawer_today_copper_ore",
+      "x": 1093,
+      "y": 0,
+      "width": 273,
+      "height": 768,
+      "scale": 1
+    },
+    {
+      "name": "tip_today_copper_ore",
+      "x": 575,
+      "y": 344,
+      "width": 180,
+      "height": 121,
+      "scale": 1
+    },
+    {
+      "name": "drawer_today_apple_pie",
+      "x": 1093,
+      "y": 0,
+      "width": 273,
+      "height": 768,
+      "scale": 1
+    },
+    {
+      "name": "tip_today_apple_pie",
+      "x": 690,
+      "y": 344,
+      "width": 180,
+      "height": 121,
+      "scale": 1
+    },
+    {
+      "name": "drawer_A_mead",
+      "x": 1093,
+      "y": 0,
+      "width": 273,
+      "height": 768,
+      "scale": 1
+    },
+    {
+      "name": "tip_A_mead",
+      "x": 231,
+      "y": 344,
+      "width": 312,
+      "height": 263,
+      "scale": 1
+    },
+    {
+      "name": "drawer_A_master_rod",
+      "x": 1093,
+      "y": 0,
+      "width": 273,
+      "height": 768,
+      "scale": 1
+    },
+    {
+      "name": "tip_A_master_rod",
+      "x": 346,
+      "y": 344,
+      "width": 312,
+      "height": 215,
+      "scale": 1
+    },
+    {
+      "name": "drawer_A_copper_sword",
+      "x": 1093,
+      "y": 0,
+      "width": 273,
+      "height": 768,
+      "scale": 1
+    },
+    {
+      "name": "tip_A_copper_sword",
+      "x": 461,
+      "y": 344,
+      "width": 312,
+      "height": 219,
+      "scale": 1
+    },
+    {
+      "name": "drawer_A_copper_ore",
+      "x": 1093,
+      "y": 0,
+      "width": 273,
+      "height": 768,
+      "scale": 1
+    },
+    {
+      "name": "tip_A_copper_ore",
+      "x": 575,
+      "y": 344,
+      "width": 278,
+      "height": 145,
+      "scale": 1
+    },
+    {
+      "name": "drawer_A_apple_pie",
+      "x": 1093,
+      "y": 0,
+      "width": 273,
+      "height": 768,
+      "scale": 1
+    },
+    {
+      "name": "tip_A_apple_pie",
+      "x": 690,
+      "y": 344,
+      "width": 312,
+      "height": 193,
+      "scale": 1
+    },
+    {
+      "name": "drawer_B_mead",
+      "x": 1093,
+      "y": 0,
+      "width": 273,
+      "height": 768,
+      "scale": 1
+    },
+    {
+      "name": "tip_B_mead",
+      "x": 231,
+      "y": 344,
+      "width": 312,
+      "height": 232,
+      "scale": 1
+    },
+    {
+      "name": "drawer_B_master_rod",
+      "x": 1093,
+      "y": 0,
+      "width": 273,
+      "height": 768,
+      "scale": 1
+    },
+    {
+      "name": "tip_B_master_rod",
+      "x": 346,
+      "y": 344,
+      "width": 312,
+      "height": 175,
+      "scale": 1
+    },
+    {
+      "name": "drawer_B_copper_sword",
+      "x": 1093,
+      "y": 0,
+      "width": 273,
+      "height": 768,
+      "scale": 1
+    },
+    {
+      "name": "tip_B_copper_sword",
+      "x": 461,
+      "y": 344,
+      "width": 312,
+      "height": 188,
+      "scale": 1
+    },
+    {
+      "name": "drawer_B_copper_ore",
+      "x": 1093,
+      "y": 0,
+      "width": 273,
+      "height": 768,
+      "scale": 1
+    },
+    {
+      "name": "tip_B_copper_ore",
+      "x": 575,
+      "y": 344,
+      "width": 278,
+      "height": 107,
+      "scale": 1
+    },
+    {
+      "name": "drawer_B_apple_pie",
+      "x": 1093,
+      "y": 0,
+      "width": 273,
+      "height": 768,
+      "scale": 1
+    },
+    {
+      "name": "tip_B_apple_pie",
+      "x": 690,
+      "y": 344,
+      "width": 312,
+      "height": 153,
+      "scale": 1
+    },
+    {
+      "name": "drawer_C_mead",
+      "x": 1093,
+      "y": 0,
+      "width": 273,
+      "height": 768,
+      "scale": 1
+    },
+    {
+      "name": "tip_C_mead",
+      "x": 231,
+      "y": 344,
+      "width": 312,
+      "height": 247,
+      "scale": 1
+    },
+    {
+      "name": "drawer_C_master_rod",
+      "x": 1093,
+      "y": 0,
+      "width": 273,
+      "height": 768,
+      "scale": 1
+    },
+    {
+      "name": "tip_C_master_rod",
+      "x": 346,
+      "y": 344,
+      "width": 312,
+      "height": 197,
+      "scale": 1
+    },
+    {
+      "name": "drawer_C_copper_sword",
+      "x": 1093,
+      "y": 0,
+      "width": 273,
+      "height": 768,
+      "scale": 1
+    },
+    {
+      "name": "tip_C_copper_sword",
+      "x": 461,
+      "y": 344,
+      "width": 312,
+      "height": 203,
+      "scale": 1
+    },
+    {
+      "name": "drawer_C_copper_ore",
+      "x": 1093,
+      "y": 0,
+      "width": 273,
+      "height": 768,
+      "scale": 1
+    },
+    {
+      "name": "tip_C_copper_ore",
+      "x": 575,
+      "y": 344,
+      "width": 278,
+      "height": 129,
+      "scale": 1
+    },
+    {
+      "name": "drawer_C_apple_pie",
+      "x": 1093,
+      "y": 0,
+      "width": 273,
+      "height": 768,
+      "scale": 1
+    },
+    {
+      "name": "tip_C_apple_pie",
+      "x": 690,
+      "y": 344,
+      "width": 312,
+      "height": 175,
+      "scale": 1
+    },
+    {
+      "name": "cover_today",
+      "x": 1093,
+      "y": 0,
+      "width": 273,
+      "height": 768,
+      "scale": 1
+    },
+    {
+      "name": "cover_A",
+      "x": 1093,
+      "y": 0,
+      "width": 273,
+      "height": 768,
+      "scale": 1
+    }
+  ],
+  "given": {
+    "item_mead": 12,
+    "item_master_rod": 1,
+    "item_copper_sword": 2,
+    "item_copper_ore": 140,
+    "item_apple_pie": 9
+  },
+  "bankOpen": true,
+  "tiles": [
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "heroAt": {
+    "x": 743,
+    "y": 736
+  },
+  "heroPanel": {
+    "x": 170,
+    "y": 324,
+    "width": 1178,
+    "height": 318
+  },
+  "coverPad_today": "0px",
+  "coverPad_A": "394px",
+  "tooltips.png": {
+    "w": 1542,
+    "h": 1355
+  },
+  "drawers.png": {
+    "w": 1542,
+    "h": 4877
+  }
+}

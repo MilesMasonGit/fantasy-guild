@@ -1,4 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ItemInfo } from './ItemInfo.jsx';
+import { useItemInfoLook } from './itemInfoLook.js';
+import { useHeroDrawerCover } from '../dock/heroDrawerCover.js';
+import { DOCK_STRIP_PX } from '../dock/dockHeroView.js';
 import { t } from '../../../i18n/index.js';
 import { ItemIcon } from '../base/ItemIcon.jsx';
 import { PixelBook } from '../base/PixelBook.jsx';
@@ -87,6 +91,10 @@ export const ItemDrawerBody = ({ entry, lastUse = null, onUsed = null }) => {
     const sellingAll = sale != null && sale.count >= count;
     // An item picked from a hero the Bank holds none of: nothing here to use or sell.
     const inBank = count > 0;
+    const look = useItemInfoLook();
+    const footRef = useRef(null);
+    // ⚠️ Prototype: only the new looks lift the foot, so the screenshot page can show today's beside it.
+    const coverPad = useHeroDrawerPad(footRef) * (look ? 1 : 0);
     return (
         <>
             {/* 1. The name, and the book in the top corner. */}
@@ -116,27 +124,38 @@ export const ItemDrawerBody = ({ entry, lastUse = null, onUsed = null }) => {
                         >
                             <ItemIcon item={template} size={DRAWER_SPRITE_PX} title={null} />
                         </div>
-                        {/* 3. How many the Bank holds. */}
-                        <div data-item-drawer-count className="tabular-nums font-bold text-white">
-                            {t('itemTip.count', { count: count.toLocaleString('en-US') })}
-                        </div>
-                        {/* 4. The tags, as pills that explain themselves. */}
-                        <div data-item-drawer-tags className="flex flex-wrap justify-center gap-1.5">
-                            {pills.map(({ tag, explanation }) => (
-                                <TagPill key={tag} tag={tag} explanation={explanation} />
-                            ))}
-                        </div>
-                        {/* 5. What it does and its rules. */}
-                        <div data-item-drawer-stats className="self-stretch flex flex-col gap-1 pt-2 border-t border-gi-border/40">
-                            <ItemToolLines facts={facts} />
-                            <ItemEffectLines facts={facts} />
-                            <ItemDetailLines facts={facts} />
-                        </div>
+                        {look ? (
+                            <>
+                                <ItemInfo item={template} count={count} look={look} inDrawer />
+                                <div data-item-drawer-stats className="self-stretch flex flex-col gap-1 pt-2 border-t border-gi-border/40">
+                                    <ItemDetailLines facts={{ ...facts, restores: null }} />
+                                </div>
+                            </>
+                        ) : (
+                            <>
+                                {/* 3. How many the Bank holds. */}
+                                <div data-item-drawer-count className="tabular-nums font-bold text-white">
+                                    {t('itemTip.count', { count: count.toLocaleString('en-US') })}
+                                </div>
+                                {/* 4. The tags, as pills that explain themselves. */}
+                                <div data-item-drawer-tags className="flex flex-wrap justify-center gap-1.5">
+                                    {pills.map(({ tag, explanation }) => (
+                                        <TagPill key={tag} tag={tag} explanation={explanation} />
+                                    ))}
+                                </div>
+                                {/* 5. What it does and its rules. */}
+                                <div data-item-drawer-stats className="self-stretch flex flex-col gap-1 pt-2 border-t border-gi-border/40">
+                                    <ItemToolLines facts={facts} />
+                                    <ItemEffectLines facts={facts} />
+                                    <ItemDetailLines facts={facts} />
+                                </div>
+                            </>
+                        )}
                     </div>
                 </ArrowScrollList>
             </div>
             {/* 6. The actions (Use, Sell) and, the drawer's last line, Lifetime Collected. */}
-            <footer className="shrink-0 flex flex-col gap-2 px-3 pt-2 pb-3 border-t border-gi-border/40">
+            <footer ref={footRef} className="shrink-0 flex flex-col gap-2 px-3 pt-2 pb-3 border-t border-gi-border/40" style={coverPad ? { marginBottom: coverPad } : undefined}>
                 {inBank && !sale && <ItemAmounts count={count} amount={takeCount} onAmount={setAmount} />}
                 {inBank && <div data-item-drawer-actions className="flex flex-wrap items-center gap-2">
                     {sale ? (
@@ -187,6 +206,29 @@ export const ItemDrawerBody = ({ entry, lastUse = null, onUsed = null }) => {
         </>
     );
 };
+
+/**
+ * What the open Hero drawer covers of this drawer's foot, in px, 0 while it is closed or covers
+ * none: the foot rises above it, so Use, Sell and Lifetime Collected stay in sight.
+ */
+function useHeroDrawerPad(footRef) {
+    const coverTop = useHeroDrawerCover();
+    const [pad, setPad] = useState(0);
+    useLayoutEffect(() => {
+        const measure = () => {
+            const aside = footRef.current?.closest('[data-side-drawer]');
+            const covered = coverTop == null || !aside
+                ? 0
+                : Math.ceil(aside.getBoundingClientRect().bottom - DOCK_STRIP_PX - coverTop);
+            setPad(covered > 0 ? covered : 0);
+        };
+        measure();
+        if (coverTop == null) return undefined;
+        window.addEventListener('resize', measure);
+        return () => window.removeEventListener('resize', measure);
+    }, [coverTop, footRef]);
+    return pad;
+}
 
 /** One tag as a pill; hovering it gives its one line, where one is written. */
 const TagPill = ({ tag, explanation }) => {
