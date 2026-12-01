@@ -23,8 +23,8 @@ const SPRITE_GAP_PX = 2;
 
 /**
  * BubbleSprites: item or Token sprites in a row, as a speech bubble holds them (`ids` drawn in
- * order, one with no sprite left out; nothing with none), `u` one plate pixel. The Token's badge
- * frame holds them under its badges (`TokenStrip`'s drop).
+ * order, one with no sprite left out; nothing with none), `u` one plate pixel. A Token's drop
+ * bubble holds them (`TokenSpeech`).
  */
 export const BubbleSprites = memo(function BubbleSprites({ ids, u = 1 }) {
     const srcs = (Array.isArray(ids) ? ids : [])

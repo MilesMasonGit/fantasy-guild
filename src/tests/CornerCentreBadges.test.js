@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, beforeAll, afterAll, afterEach, vi } from 'vitest';
 import React from 'react';
-import { render, cleanup, fireEvent, act } from '@testing-library/react';
+import { render, cleanup, fireEvent } from '@testing-library/react';
 import { DndContext } from '@dnd-kit/core';
 import './fixtures/testTokens.js';
 import { GameState } from '../state/GameState.js';
@@ -25,7 +25,6 @@ import { KEYWORD } from '../systems/effects/statements.js';
 import { MatBoard } from '../ui/components/board/MatBoard.jsx';
 import { TokenBubbles } from '../ui/components/board/TokenBubbles.jsx';
 import * as TokenBadges from '../ui/components/board/TokenBadges.jsx';
-import { StationGearBadge } from '../ui/components/board/TokenBadges.jsx';
 import {
     gearStateOf, isGearOnlyAlert
 } from '../ui/components/board/centreAlert.js';
@@ -198,25 +197,14 @@ describe('a spawner announces the Token it just spawned', () => {
 });
 
 describe('the badges on their own', () => {
-    it('the gear is the gear sprite, pulsing only when unset', () => {
-        const unset = mount(h(StationGearBadge, { isDragging: false, recipe: null, pulsing: true, onClick: () => {} })).container;
-        const gear = unset.querySelector('[data-station-gear]');
-        expect(gear.getAttribute('data-station-gear')).toBe('unset');
-        expect(gear.querySelector('img').getAttribute('src')).toBe('/assets/ui/u_gear.png');
-        expect(gear.querySelector('img').style.imageRendering).toBe('pixelated');
-        expect(gear.querySelectorAll('.gi-gear-alert').length).toBe(4);
-        cleanup();
-
-        const set = mount(h(StationGearBadge, { isDragging: false, recipe: { id: 'r', name: 'R' }, pulsing: false, onClick: () => {} })).container;
-        expect(set.querySelector('[data-station-gear]').getAttribute('data-station-gear')).toBe('set');
-        expect(set.querySelectorAll('.gi-gear-alert').length).toBe(0);
-    });
-
-    it('the corner count badges are gone (B1.3)', () => {
+    it('the corner count badges and the recipe gear are gone', () => {
         expect(TokenBadges.SpawnerCountBadge).toBeUndefined();
         expect(TokenBadges.TurnCountdownBadge).toBeUndefined();
+        expect(TokenBadges.StationGearBadge).toBeUndefined();
     });
 });
+
+const pickOf = (o) => o.querySelector('[data-token-speech] [data-pick]');
 
 const hoverAt = (container, tok) => {
     const root = container.querySelector('[data-mat-board]');
@@ -236,26 +224,21 @@ describe('on the mat', () => {
         expect(container.querySelector('img[src*="u_add_"]')).toBeNull();
     });
 
-    it('an unset station shows its gear in the badge frame at rest, pulsing, and no "!"; the gear opens the picker', () => {
+    it('an unset station says "Pick Recipe" at rest, in gold, and no "!"; its only words until the pointer rests on it', () => {
         vi.useFakeTimers();
         const bench = put('fixture_q2_bench');
-        const onOpenRecipes = vi.fn();
-        const { container } = mount(h(MatBoard, { onOpenRecipes }));
+        const { container } = mount(h(MatBoard));
         const o = overlay(container, bench.id);
 
         expect(o.querySelector('[data-problem-mark]')).toBeNull();
-        const gear = o.querySelector('[data-token-strip] [data-station-gear="unset"]');
-        expect(gear.querySelectorAll('.gi-gear-alert').length).toBe(4);
+        expect(pickOf(o).getAttribute('data-pick')).toBe('Pick Recipe');
+        expect(pickOf(o).getAttribute('data-speech-tone')).toBe('attention');
         expect(o.querySelector('[data-alert-kind]')).toBeNull();
-        // No words on the mat, not even the name until the pointer rests on it.
         expect(o.querySelector('[data-token-name]')).toBeNull();
-        expect(o.textContent).toBe('');
-
-        fireEvent.click(gear.querySelector('button'));
-        expect(onOpenRecipes).toHaveBeenCalledWith(bench.id);
-        hoverAt(container, bench);
-        fireEvent.click(o.querySelector('[data-token-strip] [data-station-gear="unset"] button'));
-        expect(onOpenRecipes).toHaveBeenCalledTimes(2);
+        expect(o.textContent).toBe('Pick Recipe');
+        // It takes no pointer: the card opens from the Token, by right-click.
+        expect(o.querySelector('[data-token-speech]').className).toContain('pointer-events-none');
+        expect(o.querySelector('button')).toBeNull();
     });
 
     it('a blocked Token draws one red mark and no words; worked, the same mark (its plate has the words)', () => {
@@ -274,37 +257,25 @@ describe('on the mat', () => {
         expect(worked.querySelector('[data-work-bar]')).toBeNull();
     });
 
-    it('⭐ a Foundation: its gear in the frame at rest and through the rest, the same gear, and the pointer on it keeps the Token', () => {
+    it('⭐ a Foundation: "Pick Building" at rest and through the rest, the same bubble; off the Token it stays, the name goes', () => {
         vi.useFakeTimers();
         const f = put('fixture_q2_foundation');
-        const onOpenRecipes = vi.fn();
-        const { container } = mount(h(MatBoard, { onOpenRecipes }));
+        const { container } = mount(h(MatBoard));
         const o = overlay(container, f.id);
         expect(o.querySelector('[data-problem-mark]')).toBeNull();
-        const gear = o.querySelector('[data-token-strip] [data-station-gear="unset"]');
-        expect(gear).not.toBeNull();
+        const pick = pickOf(o);
+        expect(pick.getAttribute('data-pick')).toBe('Pick Building');
         hoverAt(container, f);
-        expect(o.querySelector('[data-token-strip] [data-station-gear="unset"]')).toBe(gear);
+        expect(pickOf(o)).toBe(pick);
         expect(o.querySelector('[data-token-name]')).not.toBeNull();
-        // The pointer on the gear keeps the Token's moment, wherever the frame reaches.
-        const button = gear.querySelector('button');
-        for (const dy of [-120, -90, -60]) {
-            fireEvent.pointerMove(button, { clientX: f.x, clientY: f.y + dy });
-            act(() => { vi.advanceTimersByTime(50); });
-            expect(o.querySelector('[data-token-strip] [data-station-gear]')).toBe(gear);
-            expect(o.querySelector('[data-token-name]')).not.toBeNull();
-        }
-        fireEvent.click(button);
-        expect(onOpenRecipes).toHaveBeenCalledWith(f.id);
-        // Off the Token, the gear stays, the name goes.
         fireEvent.pointerMove(container.querySelector('[data-mat-board]'), { clientX: 40, clientY: 40 });
         restHover();
-        expect(o.querySelector('[data-token-strip] [data-station-gear="unset"]')).not.toBeNull();
+        expect(pickOf(o)).toBe(pick);
         expect(o.querySelector('[data-token-name]')).toBeNull();
         expect(o.querySelector('[data-problem-mark]')).toBeNull();
     });
 
-    it('⭐ one gear size on every Token: a Foundation, an unset station and a chosen recipe all draw it at the mark size', () => {
+    it('⭐ rested on, a Token still waiting shows its skill icon in its centre, at the mark size; a chosen recipe shows none', () => {
         vi.useFakeTimers();
         const f = put('fixture_q2_foundation');
         const unsetBench = put('fixture_q2_bench', FAR);
@@ -312,36 +283,38 @@ describe('on the mat', () => {
         StationRecipe.setSelectedRecipe(setBench, 'fixture_q2_make');
         const { container } = mount(h(MatBoard));
         expect(PROBLEM_MARK_ART_PX * 2).toBe(32);
-        const sizes = [];
+        const centre = (tok) => overlay(container, tok.id).querySelector('[data-bubble-row="centre"] [data-pick-skill]');
+        expect(centre(f)).toBeNull();
+        const seen = [];
         for (const tok of [f, unsetBench, setBench]) {
             hoverAt(container, tok);
-            const button = overlay(container, tok.id).querySelector('[data-station-gear] button');
-            sizes.push([button.getAttribute('data-gear-px'), button.style.width, button.querySelector('img').style.width]);
+            const icon = centre(tok);
+            seen.push(icon ? [icon.getAttribute('data-pick-skill'), icon.querySelector('img').style.width] : null);
         }
-        expect(sizes).toEqual(Array(3).fill(['32', '32px', '32px']));
+        expect(seen).toEqual([['fixture_q2_build', '32px'], ['fixture_q2_skill', '32px'], null]);
     });
 
-    it('FB-7: a chosen recipe keeps the gear, still, shown at the rest', () => {
+    it('FB-7: a chosen recipe says nothing at rest or rested on', () => {
         vi.useFakeTimers();
         const bench = put('fixture_q2_bench');
         StationRecipe.setSelectedRecipe(bench, 'fixture_q2_make');
         const { container } = mount(h(MatBoard));
-        expect(overlay(container, bench.id).querySelector('[data-station-gear]')).toBeNull();
+        expect(pickOf(overlay(container, bench.id))).toBeNull();
         hoverAt(container, bench);
-        expect(overlay(container, bench.id).querySelector('[data-station-gear="set"]')).not.toBeNull();
+        expect(pickOf(overlay(container, bench.id))).toBeNull();
     });
 
-    it('FB-7: a Foundation gets the gear (pulsing at rest, no "!"); a station with an empty pool gets neither', () => {
+    it('FB-7: a Foundation says pick (at rest, no "!"); a station with an empty pool neither', () => {
         vi.useFakeTimers();
         const f = put('fixture_q2_foundation');
         const empty = put('fixture_q2_empty_station', FAR);
         const { container } = mount(h(MatBoard));
         expect(overlay(container, f.id).querySelector('[data-problem-mark]')).toBeNull();
-        expect(overlay(container, f.id).querySelector('[data-station-gear="unset"]')).not.toBeNull();
+        expect(pickOf(overlay(container, f.id))).not.toBeNull();
         hoverAt(container, f);
-        expect(overlay(container, f.id).querySelector('[data-station-gear="unset"]')).not.toBeNull();
+        expect(pickOf(overlay(container, f.id))).not.toBeNull();
         expect(overlay(container, f.id).querySelector('[data-choose-build]')).toBeNull();
-        expect(overlay(container, empty.id).querySelector('[data-station-gear]')).toBeNull();
+        expect(overlay(container, empty.id).querySelector('[data-token-speech]')).toBeNull();
         expect(overlay(container, empty.id).querySelector('[data-problem-mark]')).toBeNull();
     });
 

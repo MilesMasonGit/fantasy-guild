@@ -11,16 +11,6 @@ import { GameState } from '../state/GameState.js';
 import { TokenCard } from '../ui/components/board/TokenCard.jsx';
 import { TokenInspectPopup } from '../ui/components/board/TokenInspectPopup.jsx';
 import { tailPicture, tailPlacement, TAIL_POINT, TAIL_ART_PX, TAIL_INSET_PX } from '../ui/components/board/cardTail.js';
-import { takeRecipeListRequest } from '../ui/components/board/recipeFlip.js';
-import { Board } from '../ui/components/board/Board.jsx';
-import { DeckDndProvider } from '../ui/dnd/DndKit.jsx';
-import { resetMatTuning } from '../config/matTuning.js';
-import { matW, matH } from '../config/matGeometry.js';
-import { placeAt, clearMat } from './fixtures/mat.js';
-import { pickRecipe } from './fixtures/stations.js';
-import { restHover } from './fixtures/hoverRest.js';
-
-const h = React.createElement;
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
     notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
@@ -185,30 +175,5 @@ describe('the recipe choice lives in the card', () => {
         const producer = put('fixture_producer');
         const { container } = render(React.createElement(TokenCard, { typeId: 'fixture_producer', instanceId: producer.id }));
         expect(container.querySelector('[data-token-card]').dataset.cardView).toBe('card');
-    });
-});
-
-describe('the gear does what a right-click does', () => {
-    it('a station with a recipe: the gear opens its card on its usual face, no list asked for', () => {
-        vi.useFakeTimers();
-        try {
-            resetMatTuning();
-            const kitchen = pickRecipe(placeAt('fixture_kitchen', 600, 600), 'pooled_stew');
-            const onInspectToken = vi.fn();
-            const view = render(h(DeckDndProvider, null, h(Board, { onInspectToken, onClearInspect: () => {} })));
-            const root = view.container.querySelector('[data-mat-board]');
-            root.getBoundingClientRect = () => ({ left: 0, top: 0, width: matW(), height: matH(), right: matW(), bottom: matH(), x: 0, y: 0 });
-            fireEvent.pointerMove(root, { clientX: kitchen.x, clientY: kitchen.y });
-            restHover();
-            const gear = view.container.querySelector(`[data-token-overlay="${kitchen.id}"] [data-station-gear] button`);
-            expect(gear).not.toBeNull();
-            fireEvent.click(gear);
-            expect(onInspectToken).toHaveBeenCalledWith('fixture_kitchen', expect.anything(), kitchen.id);
-            // Nothing waits to flip the card to its list: it opens on its face, with Change.
-            expect(takeRecipeListRequest(kitchen.id)).toBe(false);
-        } finally {
-            clearMat();
-            vi.useRealTimers();
-        }
     });
 });

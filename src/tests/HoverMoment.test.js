@@ -25,7 +25,8 @@ import { DeckDndProvider } from '../ui/dnd/DndKit.jsx';
 import { MatFitProvider } from '../ui/components/board/MatFitContext.jsx';
 import { MatBoard } from '../ui/components/board/MatBoard.jsx';
 import { HOVER_REST_MS, RING_REST_MS } from '../ui/components/board/hoverRest.js';
-import { LIFT_ART_PX } from '../ui/components/board/hoverMoment.js';
+import { FLOAT_PEAK_ART_PX, pickWordsOf } from '../ui/components/board/hoverMoment.js';
+import { BOB_STOPS, BOB_HOLD, bobTransform } from '../ui/components/board/lootBob.js';
 import { nameFootOf, barNameDrop } from '../ui/components/board/matMarks.js';
 import { boardScaleAt } from '../ui/components/base/TokenSprite.jsx';
 import { setAlphaMaskForTests } from '../ui/utils/alphaHitTest.js';
@@ -50,13 +51,15 @@ vi.mock('../systems/board/Movable.js', async (importOriginal) => {
 });
 
 /**
- * ⭐ **The hover moment** (brief 970 P2, the owner's pick B with A's name strip): after the pointer
- * rests on a Token for 0.4 s, everything arrives as one moment: the Token lifts four art pixels and
- * leaves its footprint, one dark speech frame stands over it with its badges stacked (the gear, the
- * skill icon), its name shows below it on its strip, and its reach ring shows. A sweep mounts
- * nothing but outlines. A Token the player may not move gets the frame and the name, never the
- * lift. The gear of a choice still waiting stands in the frame at rest, pulsing, and the yellow '!'
- * no longer says it twice; a real problem keeps its '!'. Heroes keep their own name at 150 ms.
+ * ⭐ **The hover moment** (brief 970 P2, reworked by the owner's ruling on brief 1060 H1): after the
+ * pointer rests on a Token for 0.4 s, everything arrives as one moment: the Token floats as floor
+ * loot does (1 to 4 art pixels over about 2 s, its shadow on the ground; held up under reduced
+ * motion), its name shows below it with its skill and level under it ("Forestry 1"), and its
+ * reach ring shows. No badge frame, no gear, no skill badge. A sweep mounts nothing but outlines.
+ * A Token the player may not move gets the name, never the float. A Token still waiting for a
+ * choice says so at rest in a gold speech bubble ("Pick Recipe"), and rested on, shows its skill
+ * icon in its centre; the yellow '!' no longer says it twice; a real problem keeps its '!'.
+ * Heroes keep their own name at 150 ms.
  */
 
 registerTokenTypes({
@@ -73,7 +76,7 @@ registerTokenTypes({
 });
 registerRecipePools({
     hm_skill: [{
-        id: 'hm_make', name: 'Make Coal', levelRequirement: 1,
+        id: 'hm_make', name: 'Make Coal', levelRequirement: 7,
         inputs: [], outputs: [{ itemId: 'item_coal', chance: 100, minQty: 1, maxQty: 1 }],
         durationMs: 2000, xp: 1
     }],
@@ -90,12 +93,19 @@ const later = (ms) => act(() => { vi.advanceTimersByTime(ms); });
 const overlay = (c, id) => c.querySelector(`[data-token-overlay="${id}"]`);
 const artBox = (c, id) => c.querySelector(`[data-token-art][data-token-id="${id}"]`);
 const nameOf = (c, id) => overlay(c, id).querySelector('[data-token-name]');
-const stripOf = (c, id) => overlay(c, id).querySelector(`[data-token-strip="${id}"]`);
+const nameText = (c, id) => nameOf(c, id).firstElementChild.textContent;
+const skillLineOf = (c, id) => nameOf(c, id).querySelector('[data-token-skill]');
+const speechOf = (c, id) => overlay(c, id).querySelector(`[data-token-speech="${id}"]`);
+const pickOf = (c, id) => overlay(c, id).querySelector('[data-pick]');
+const centreSkillOf = (c, id) => overlay(c, id).querySelector('[data-bubble-row="centre"] [data-pick-skill]');
 const liftOf = (c, id) => artBox(c, id).querySelector('[data-token-lift]');
 const lifted = (c, id) => liftOf(c, id).getAttribute('data-lifted') === 'true';
-const footprintOf = (c, id) => artBox(c, id).querySelector('[data-token-footprint]');
+/** The art that floats: the sprite's art layer, as a pile of loot's. */
+const floatOf = (c, id) => artBox(c, id).querySelector('.gi-sprite-hover');
 const ring = (c) => c.querySelector('[data-near-ring]');
 const zOf = (c, id) => Number(artBox(c, id).style.zIndex);
+/** What the old look B drew: none of it is drawn any more. */
+const BADGES = '[data-token-strip], [data-strip-skill], [data-station-gear], [data-token-footprint]';
 /** The art's unit at a fit of 1: one art pixel in mat units. */
 const ART = boardScaleAt(1);
 
@@ -126,18 +136,19 @@ afterEach(() => {
     renders.stop();
     cleanup();
     vi.useRealTimers();
+    vi.unstubAllGlobals();
     document.body.classList.remove('gi-dnd-active');
 });
 
 describe('⭐ one moment at 0.4 s', () => {
-    it('⭐ a sweep mounts nothing but outlines: no lift, no frame, no name, no ring, even past the old name rest', () => {
+    it('⭐ a sweep mounts nothing but outlines: no float, no name, no ring, even past the old name rest', () => {
         const row = [300, 500, 700, 900, 1100].map(x => placeAt('fixture_producer', x, 500));
         const { container, root } = mount();
         for (const t of row) {
             pointAt(root, t);
             expect(artBox(container, t.id).getAttribute('data-outline')).toBe('hover');
             later(RING_REST_MS / 2);
-            expect(container.querySelector('[data-token-name], [data-token-strip], [data-lifted="true"], [data-token-footprint]')).toBeNull();
+            expect(container.querySelector('[data-token-name], [data-token-speech], [data-lifted="true"], .gi-sprite-hover')).toBeNull();
             expect(ring(container)).toBeNull();
         }
         // The name no longer comes at the old 150 ms rest.
@@ -146,36 +157,36 @@ describe('⭐ one moment at 0.4 s', () => {
         expect(container.querySelector('[data-token-name]')).toBeNull();
     });
 
-    it('⭐ at 0.4 s the lift, the frame, the name and the reach ring arrive together', () => {
-        const f = placeAt('hm_foundation', 600, 500);
+    it('⭐ at 0.4 s the float, the name with its skill and level, and the reach ring arrive together; no badges', () => {
+        const t = placeAt('fixture_producer', 600, 500);
         const { container, root } = mount();
-        pointAt(root, f);
+        pointAt(root, t);
         later(RING_REST_MS - 10);
-        expect(lifted(container, f.id)).toBe(false);
-        expect(nameOf(container, f.id)).toBeNull();
-        expect(ring(container)).toBeNull();
-        // At rest the Foundation's pick is missing: its gear alone stands in the frame.
-        expect(stripOf(container, f.id).querySelector('[data-strip-skill]')).toBeNull();
+        expect(lifted(container, t.id)).toBe(false);
+        expect(floatOf(container, t.id)).toBeNull();
+        expect(nameOf(container, t.id)).toBeNull();
 
         later(10);
-        expect(lifted(container, f.id)).toBe(true);
-        expect(nameOf(container, f.id).textContent).toBe('HM Foundation');
-        expect(nameOf(container, f.id).getAttribute('data-name-place')).toBe('below');
-        expect(ring(container)).not.toBeNull();
-        const strip = stripOf(container, f.id);
-        expect(strip.querySelector('[data-strip-gear] [data-station-gear="unset"]')).not.toBeNull();
-        expect(strip.querySelector('[data-strip-skill="hm_build"]')).not.toBeNull();
-        // Stacked top to bottom in one speech frame.
-        expect(strip.querySelectorAll('[data-speech-tone]')).toHaveLength(1);
-        expect(strip.querySelector('[data-strip-badges]').className).toContain('flex-col');
+        expect(lifted(container, t.id)).toBe(true);
+        expect(floatOf(container, t.id)).not.toBeNull();
+        expect(nameText(container, t.id)).toBe('Fixture Producer');
+        expect(nameOf(container, t.id).getAttribute('data-name-place')).toBe('below');
+        // Under the name: the skill's icon, its name and the level the card shows. No tool.
+        const line = skillLineOf(container, t.id);
+        expect(line.textContent).toBe('Forestry 1');
+        expect(line.getAttribute('data-token-skill')).toBe('forestry');
+        expect(line.querySelector('img')).not.toBeNull();
+        expect(container.querySelector(BADGES)).toBeNull();
+        // A plain node has nothing to pick: nothing in its centre.
+        expect(overlay(container, t.id).querySelector('[data-bubble-row="centre"]')).toBeNull();
 
         fireEvent.pointerLeave(root);
-        expect(lifted(container, f.id)).toBe(false);
-        expect(nameOf(container, f.id)).toBeNull();
-        expect(ring(container)).toBeNull();
+        expect(lifted(container, t.id)).toBe(false);
+        expect(floatOf(container, t.id)).toBeNull();
+        expect(nameOf(container, t.id)).toBeNull();
     });
 
-    it('⭐ the lift is the art alone, four art pixels up, frontmost among the Tokens; its hit circle stays on the ground', () => {
+    it('⭐ the float is the loot\'s: the art alone, from one art pixel up, its shadow left on the ground, set down on leaving', () => {
         const a = placeAt('fixture_producer', 600, 500);
         const b = placeAt('fixture_producer', 640, 560);
         const { container, root } = mount();
@@ -184,8 +195,11 @@ describe('⭐ one moment at 0.4 s', () => {
         expect(zOf(container, a.id)).toBeLessThan(zOf(container, b.id));
         pointAt(root, a);
         later(RING_REST_MS);
-        expect(lifted(container, a.id)).toBe(true);
-        expect(parseFloat(liftOf(container, a.id).style.top)).toBe(-LIFT_ART_PX * ART);
+        const art = floatOf(container, a.id);
+        expect(art.style.transform).toBe(bobTransform(BOB_STOPS[0], ART));
+        expect(BOB_STOPS[0]).toBe(1);
+        // The box itself does not move: the art floats inside it, as a pile of loot's does.
+        expect(liftOf(container, a.id).style.top || '').toBe('');
         expect(liftOf(container, a.id).style.transform || '').toBe('');
         expect(liftOf(container, a.id).contains(hit)).toBe(false);
         expect({ left: hit.style.left, top: hit.style.top }).toEqual(before);
@@ -194,110 +208,138 @@ describe('⭐ one moment at 0.4 s', () => {
         expect(zOf(container, a.id)).toBeGreaterThan(zOf(container, b.id));
         // The engine still finds it where it stands.
         expect(Flags.tokenAtPoint({ x: a.x, y: a.y })?.id).toBe(a.id);
+
+        fireEvent.pointerLeave(root);
+        // The same art layer, set back down.
+        const sprite = artBox(container, a.id).querySelector('img:not([data-sprite-shadow])').parentElement;
+        expect(sprite.style.transform || '').toBe('');
     });
 
-    it('⭐ a Token the player may not move (an enemy in a fight) gets the frame and the name, no lift and no footprint', () => {
+    it('⭐ with reduced motion the float is held up, as loot\'s is', () => {
+        vi.stubGlobal('matchMedia', (q) => ({ matches: /reduce/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }));
+        const t = placeAt('fixture_producer', 600, 500);
+        const { container, root } = mount();
+        pointAt(root, t);
+        later(RING_REST_MS);
+        expect(floatOf(container, t.id).style.transform).toBe(bobTransform(BOB_HOLD, ART));
+    });
+
+    it('⭐ a Token the player may not move (an enemy in a fight) gets the name and its line, no float', () => {
         const t = placeAt('fixture_producer', 600, 500);
         refused.add(t.id);
         const { container, root } = mount();
         const zBefore = zOf(container, t.id);
         pointAt(root, t);
         later(RING_REST_MS);
-        expect(nameOf(container, t.id)).not.toBeNull();
-        expect(stripOf(container, t.id).querySelector('[data-strip-skill="forestry"]')).not.toBeNull();
+        expect(nameText(container, t.id)).toBe('Fixture Producer');
+        expect(skillLineOf(container, t.id).textContent).toBe('Forestry 1');
         expect(lifted(container, t.id)).toBe(false);
-        expect(liftOf(container, t.id).style.top || '0px').toBe('0px');
-        expect(footprintOf(container, t.id)).toBeNull();
+        expect(floatOf(container, t.id)).toBeNull();
         expect(zOf(container, t.id)).toBe(zBefore);
     });
 
-    it('the frame stands on the art\'s drawn top edge, lifted with it; the name under the art\'s drawn foot', () => {
-        const t = placeAt('fixture_producer', 600, 500);
+    it('the speech stands on the art\'s drawn top edge, the float\'s peak higher while it floats; the name under the drawn foot', () => {
+        const t = placeAt('hm_station', 600, 500);
         // The sprite's opaque part: rows 16 to 48 of 64.
         const mask = { width: 64, height: 64, data: new Uint8Array(64 * 64) };
         for (let y = 16; y < 48; y++) for (let x = 8; x < 56; x++) mask.data[y * 64 + x] = 255;
-        setAlphaMaskForTests(tokenSpritePath('fixture_producer'), mask);
+        setAlphaMaskForTests(tokenSpritePath('hm_station'), mask);
         const { container, root } = mount();
-        pointAt(root, t);
-        later(RING_REST_MS);
         const box = parseFloat(artBox(container, t.id).style.width);
         const artPx = 64 * ART;
         const artTop = (box - artPx) / 2;
-        const strip = stripOf(container, t.id);
-        expect(strip.getAttribute('data-anchor')).toBe(String(artTop + 16 * ART - LIFT_ART_PX * ART));
+        expect(speechOf(container, t.id).getAttribute('data-anchor')).toBe(String(artTop + 16 * ART));
+        pointAt(root, t);
+        later(RING_REST_MS);
+        expect(FLOAT_PEAK_ART_PX).toBe(Math.max(...BOB_STOPS));
+        expect(speechOf(container, t.id).getAttribute('data-anchor')).toBe(String(artTop + 16 * ART - FLOAT_PEAK_ART_PX * ART));
         expect(parseFloat(nameOf(container, t.id).style.top)).toBe(artTop + 48 * ART);
     });
 });
 
-describe('⭐ the gear in the frame, the yellow "!" gone for a choice waiting', () => {
-    it('⭐ a station with no recipe: its gear in the frame at rest, pulsing, and no "!"; hovered, gear and skill', () => {
+describe('⭐ a choice waiting: "Pick Recipe" at rest, the skill icon in the centre on the rest', () => {
+    it('⭐ a station with no recipe: "Pick Recipe" in gold at rest, no "!"; rested on, its skill icon in the centre and its skill with no level', () => {
         const s = placeAt('hm_station', 600, 500);
         const { container, root } = mount();
-        const strip = stripOf(container, s.id);
-        expect(strip).not.toBeNull();
-        expect(strip.querySelector('[data-station-gear="unset"] [data-gear-outline]')).not.toBeNull();
-        expect(strip.querySelector('[data-strip-skill]')).toBeNull();
+        expect(pickOf(container, s.id).getAttribute('data-pick')).toBe('Pick Recipe');
+        expect(pickOf(container, s.id).getAttribute('data-speech-tone')).toBe('attention');
+        expect(centreSkillOf(container, s.id)).toBeNull();
         expect(overlay(container, s.id).querySelector('[data-problem-mark]')).toBeNull();
-        expect(overlay(container, s.id).querySelector('[data-gear-centre]')).toBeNull();
         expect(nameOf(container, s.id)).toBeNull();
 
         pointAt(root, s);
         later(RING_REST_MS);
-        const rested = stripOf(container, s.id);
-        expect(rested.querySelector('[data-station-gear="unset"]')).not.toBeNull();
-        expect(rested.querySelector('[data-strip-skill="hm_skill"]')).not.toBeNull();
+        expect(pickOf(container, s.id).getAttribute('data-pick')).toBe('Pick Recipe');
+        expect(centreSkillOf(container, s.id).getAttribute('data-pick-skill')).toBe('hm_skill');
         expect(overlay(container, s.id).querySelector('[data-problem-mark]')).toBeNull();
+        // Nothing chosen, no level yet: the card shows none either.
+        expect(skillLineOf(container, s.id).textContent).toBe('hm_skill');
+        expect(skillLineOf(container, s.id).hasAttribute('data-token-level')).toBe(false);
+        expect(container.querySelector(BADGES)).toBeNull();
     });
 
-    it('the gear in the frame opens the card, and pressing it still grabs the Token', () => {
-        const s = placeAt('hm_station', 600, 500);
-        const onOpenRecipes = vi.fn();
-        const view = render(h(DeckDndProvider, null, h(MatFitProvider, { value: 1 }, h(MatBoard, { onOpenRecipes }))));
-        const button = stripOf(view.container, s.id).querySelector('[data-station-gear] button');
-        fireEvent.click(button);
-        expect(onOpenRecipes).toHaveBeenCalledWith(s.id);
-        const ptr = (x, y) => ({ pointerId: 1, isPrimary: true, button: 0, clientX: x, clientY: y });
-        act(() => {
-            fireEvent.pointerDown(button, ptr(600, 440));
-            fireEvent.pointerMove(document, ptr(640, 440));
-        });
-        act(() => { fireEvent.pointerMove(document, ptr(900, 600)); });
-        later(50);
-        expect(document.body.classList.contains('gi-dnd-active')).toBe(true);
-        act(() => { fireEvent.pointerUp(document, ptr(600, 440)); });
+    it('⭐ a Foundation says "Pick Building"; rested on, its build skill in its centre, its reach ring with the name', () => {
+        const f = placeAt('hm_foundation', 600, 500);
+        const { container, root } = mount();
+        expect(pickOf(container, f.id).getAttribute('data-pick')).toBe('Pick Building');
+        pointAt(root, f);
+        later(RING_REST_MS - 10);
+        expect(ring(container)).toBeNull();
+        expect(centreSkillOf(container, f.id)).toBeNull();
+        later(10);
+        expect(ring(container)).not.toBeNull();
+        expect(nameText(container, f.id)).toBe('HM Foundation');
+        expect(pickOf(container, f.id).getAttribute('data-pick')).toBe('Pick Building');
+        expect(centreSkillOf(container, f.id).getAttribute('data-pick-skill')).toBe('hm_build');
+        fireEvent.pointerLeave(root);
+        expect(ring(container)).toBeNull();
+        expect(centreSkillOf(container, f.id)).toBeNull();
+        expect(pickOf(container, f.id)).not.toBeNull();
     });
 
-    it('a chosen recipe: no frame at rest; hovered, the gear still, the skill, and the output in the same frame with its tail', () => {
+    it('a chosen recipe: nothing at rest; rested on, its output alone in a speech bubble with its tail, the recipe\'s level under the name', () => {
         const s = placeAt('hm_station', 600, 500);
         StationRecipe.setSelectedRecipe(s, 'hm_make');
         const { container, root } = mount();
-        expect(stripOf(container, s.id)).toBeNull();
+        expect(speechOf(container, s.id)).toBeNull();
         pointAt(root, s);
         later(RING_REST_MS);
-        const strip = stripOf(container, s.id);
-        expect(strip.querySelector('[data-station-gear="set"]')).not.toBeNull();
-        expect(strip.querySelector('[data-drop-bubble="item_coal"] [data-bubble-sprite="item_coal"]')).not.toBeNull();
-        expect(strip.querySelector('[data-speech-tail]')).not.toBeNull();
-        expect(strip.querySelectorAll('[data-speech-tone]')).toHaveLength(1);
+        const speech = speechOf(container, s.id);
+        expect(pickOf(container, s.id)).toBeNull();
+        expect(centreSkillOf(container, s.id)).toBeNull();
+        expect(speech.querySelector('[data-drop-bubble="item_coal"] [data-bubble-sprite="item_coal"]')).not.toBeNull();
+        expect(speech.querySelector('[data-speech-tail]')).not.toBeNull();
+        expect(speech.querySelectorAll('[data-speech-tone]')).toHaveLength(1);
+        expect(skillLineOf(container, s.id).textContent).toBe('hm_skill 7');
     });
 
-    it('⭐ a real problem keeps its "!": a red one beside the waiting gear, a yellow one on a plain Token', () => {
+    it('⭐ a real problem keeps its "!": a red one beside the waiting bubble, a yellow one on a plain Token', () => {
         const s = placeAt('hm_station', 600, 500);
         s.alert = ALERT.NO_ROOM;
         const p = placeAt('fixture_producer', 1000, 500);
         p.alert = ALERT.INPUTS;
         const { container } = mount();
         expect(overlay(container, s.id).querySelector('[data-problem-mark]').getAttribute('data-problem-severity')).toBe('cant');
-        expect(stripOf(container, s.id).querySelector('[data-station-gear="unset"]')).not.toBeNull();
+        expect(pickOf(container, s.id)).not.toBeNull();
         expect(overlay(container, p.id).querySelector('[data-problem-mark]').getAttribute('data-problem-mark')).toBe(ALERT.INPUTS);
     });
 
-    it('an engine "choose a recipe" alert draws no "!" while the gear says it', () => {
+    it('an engine "choose a recipe" alert draws no "!" while the bubble says it', () => {
         const s = placeAt('hm_station', 600, 500);
         s.alert = ALERT.CHOOSE_RECIPE;
         const { container } = mount();
         expect(overlay(container, s.id).querySelector('[data-problem-mark]')).toBeNull();
-        expect(stripOf(container, s.id).querySelector('[data-station-gear="unset"]')).not.toBeNull();
+        expect(pickOf(container, s.id)).not.toBeNull();
+    });
+
+    it('the words, by what is waited for', () => {
+        expect(pickWordsOf(null)).toBeNull();
+        expect(pickWordsOf({ show: true }, 'smithing')).toBe('Pick Recipe');
+        expect(pickWordsOf({ show: true }, 'faith')).toBe('Pick Prayer');
+        expect(pickWordsOf({ show: true, isFoundation: true }, 'construction')).toBe('Pick Building');
+        expect(pickWordsOf({ show: true, isField: true }, 'farming')).toBe('Pick Crop');
+        expect(pickWordsOf({ show: true, isLaboratory: true }, 'science')).toBe('Pick Research');
+        expect(pickWordsOf({ show: true, isHideout: true }, 'crime')).toBe('Pick Target');
     });
 });
 
@@ -319,12 +361,14 @@ describe('a worked Token, heroes, and a drag', () => {
         const box = parseFloat(artBox(container, job.id).style.width);
         const top = parseFloat(nameOf(container, job.id).style.top);
         expect(top).toBe(box / 2 + nameFootOf(job.typeId, 1) + barNameDrop(1) + 2 * ART);
+        // The Token's level, not the hero's.
+        expect(skillLineOf(container, job.id).textContent).toBe('Forestry 1');
         pointAt(root, idle);
         later(RING_REST_MS);
         expect(top).toBeGreaterThan(parseFloat(nameOf(container, idle.id).style.top));
     });
 
-    it('⭐ heroes keep their name at 150 ms, under their feet', () => {
+    it('⭐ heroes keep their name at 150 ms, under their feet, with no skill line', () => {
         GameState.state.heroes = [hero('h1', 'Aela')];
         Orders.orderAt('h1', { x: 600, y: 400 });
         const { container } = mount();
@@ -335,6 +379,7 @@ describe('a worked Token, heroes, and a drag', () => {
         expect(name()).toBeNull();
         later(10);
         expect(name().textContent).toBe('Aela');
+        expect(name().querySelector('[data-token-skill]')).toBeNull();
         expect(name().style.top).toContain('100%');
     });
 
@@ -354,7 +399,7 @@ describe('a worked Token, heroes, and a drag', () => {
         later(50);
         expect(document.body.classList.contains('gi-dnd-active')).toBe(true);
         expect(lifted(container, t.id)).toBe(false);
-        expect(container.querySelector('[data-token-name], [data-token-strip], [data-token-footprint]')).toBeNull();
+        expect(container.querySelector('[data-token-name], [data-token-speech]')).toBeNull();
         act(() => { fireEvent.pointerUp(document, ptr(400, 300)); });
     });
 

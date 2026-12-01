@@ -70,18 +70,19 @@ describe('a marked Token reads as demolition work', () => {
 });
 
 describe('the marked badge', () => {
-    it('shows in the centre, and neither the recipe gear nor the "choose" mark does while marked', () => {
+    it('shows in the centre, and neither the "Pick" bubble, its skill icon nor the "choose" mark does while marked', () => {
         const t = placeAt('fixture_producer', 400, 300);
-        const props = { instanceId: t.id, token: { typeId: t.typeId }, gear: { show: true, pulsing: true, recipe: null }, isHovered: true };
+        const props = { instanceId: t.id, token: { typeId: t.typeId }, gear: { show: true, pulsing: true, recipe: null }, skill: 'forestry', isHovered: true };
         const plain = mount(h(TokenBubbles, props));
-        // A choice waiting is the gear in the badge frame, no "!".
-        expect(plain.container.querySelector('[data-token-strip] [data-station-gear]')).not.toBeNull();
+        // A choice waiting is said in a speech bubble, no "!".
+        expect(plain.container.querySelector('[data-token-speech] [data-pick]')).not.toBeNull();
+        expect(plain.container.querySelector('[data-pick-skill]')).not.toBeNull();
         expect(plain.container.querySelector('[data-problem-mark]')).toBeNull();
         expect(plain.container.querySelector('[data-demolish-badge]')).toBeNull();
         cleanup();
         const marked = mount(h(TokenBubbles, { ...props, marked: true }));
         expect(marked.container.querySelector('[data-demolish-badge]')).not.toBeNull();
-        expect(marked.container.querySelector('[data-station-gear]')).toBeNull();
+        expect(marked.container.querySelector('[data-pick], [data-pick-skill]')).toBeNull();
         expect(marked.container.querySelector('[data-problem-mark]')).toBeNull();
     });
 });

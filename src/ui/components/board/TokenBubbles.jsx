@@ -13,9 +13,10 @@ import { enemyBarPlace, fightBarShift } from './healthBar.js';
 import { BubbleSprites, hasBubbleSprite } from './RecipeBubble.jsx';
 import { dropBubbleOf } from './dropBubble.js';
 import { isCapSeen, seeCap, capAlertNow } from './capSeen.js';
-import { TokenStrip, MarkedBadge } from './TokenBadges.jsx';
+import { TokenSpeech, PickSkill, MarkedBadge } from './TokenBadges.jsx';
+import { pickWordsOf } from './hoverMoment.js';
 import { ProblemMark } from './ProblemMark.jsx';
-import { problemOf } from './problemMark.js';
+import { problemOf, centreMarkPx } from './problemMark.js';
 import { isGearOnlyAlert } from './centreAlert.js';
 import { createWorkBar, shareWorkBar } from './workBar.js';
 import { shareCycle } from './cycleShare.js';
@@ -43,25 +44,24 @@ const PLATE_POINTER = 'var(--plate-pointer, auto)';
  * under the Token and its hero (`WorkBarLayer`) with the time one cycle takes. Fills each cycle on
  * the shared step clock; empty again on `CYCLE_COMPLETE`. Any engine alert on the worked Token
  * stops the cycle, so the bar holds there, grey.
- * - **The badge frame** over the art (`TokenStrip`): while the pointer rests on the Token, the
- *   recipe gear (a Token that takes a recipe, a build, a camp or a node) and the skill icon, and
- *   under them the Token's most likely drop (`dropBubble.js`). A Token still waiting for its choice
- *   keeps its gear there at all times, pulsing; that gear says the choice alone. A click on the
- *   gear does what a right-click does: it opens the card.
+ * - **The speech** over the art (`TokenSpeech`): a Token still waiting for its choice (a recipe,
+ *   a build, a crop, a camp, a node) says so at all times, "Pick Recipe" (`pickWordsOf`); while
+ *   the pointer rests on a Token, its most likely drop (`dropBubble.js`).
  * - **The centre** holds one thing at a time:
  *   - a Token marked for demolition: its demolition badge, the whole time (over any '!');
  *   - otherwise its problem mark (`ProblemMark`), still: one, yellow while it waits (items, a
  *   Token beside it, charges, a full Token cap) or red when it can't (no room, a hero who can't
  *   do the work). From the engine's alert, a spawner's stuck alert (`SPAWNER_ALERT_CHANGED`, read
  *   once on mount), or a growing Token's (a Stump that needs its Forest or a seedling:
- *   `GROWTH_ALERT_CHANGED`, likewise). A choice waiting is the gear's, never a '!'. A spawner's
- *   full-cap '!' goes once the pointer has rested on it (`capSeen.js`).
+ *   `GROWTH_ALERT_CHANGED`, likewise). A choice waiting is its speech's, never a '!'. A spawner's
+ *   full-cap '!' goes once the pointer has rested on it (`capSeen.js`);
+ *   - otherwise, rested on a Token still waiting for its choice: its skill icon.
  * - **Enemy health bar** (above the box): in a fight, and while an enemy is hovered. In a fight
  * the mat hands it `fightBar` (`{ host, left, top }`: the fight layer's node and this box's
  * corner in mat units) and the bar draws there, over the loot (`FightBarHost`).
  * `isHovered` is the mat's rest (the hover moment, `useHoverRest`), not the bare hover: the
  * pointer has stayed on the Token for a moment, so a sweep across the mat mounts none of the rested
- * things. `stripAnchor` is where the frame stands: the art's drawn top edge, lifted with the art.
+ * things. `speechAnchor` is where the speech stands: the art's drawn top edge, clear of its float.
  * - While the Token is dragged: nothing.
  * Pressing anything here that takes the pointer grabs the Token (`dragProps`).
  * The subscriptions are keyed on the Token and nothing else: hovering, the alert, the hero and
@@ -80,7 +80,7 @@ export const TokenBubbles = ({
     x = null,
     gear = null,
     skill = null,
-    stripAnchor = null,
+    speechAnchor = null,
     marked = false,
     fightBar = null,
     dragProps = null
@@ -216,7 +216,7 @@ export const TokenBubbles = ({
     }, [isHovered, capFull, instanceId]);
     const spawner = capFull && capSeen ? null : stuck;
 
-    // A choice waiting is said by the gear in the frame, not by a '!'.
+    // A choice waiting is said by its speech, not by a '!'.
     const shown = alert && gear?.show && isGearOnlyAlert(alert) ? null : alert;
     const problem = useMemo(() => problemOf({ alert: shown, spawner, growth }), [shown, spawner, growth]);
     // A choice waiting (a recipe, a build, a camp, a node): a click on its mark opens the card.
@@ -244,12 +244,12 @@ export const TokenBubbles = ({
     const showProblem = !!problem && !fight && !marked;
     const centreStyle = { left: 0, width: boxPx, top: boxPx / 2, transform: 'translateY(-50%)', gap: ROW_GAP_U };
     // The art's top edge in the box (the art is centred in it), while its drawn edge is not known.
-    const anchor = stripAnchor ?? (boxPx - (artPx ?? boxPx)) / 2;
-    // A marked Token runs no recipe and shows no frame. Its gear waits there at all times while
-    // nothing is chosen; everything else in it waits for the rest.
-    const stripGear = gear?.show && !marked && (isHovered || gear.pulsing) ? gear : null;
-    const stripSkill = isHovered && !marked ? skill : null;
-    // Resting on a Token that drops items: its most likely drop under the badges (`dropBubble.js`).
+    const anchor = speechAnchor ?? (boxPx - (artPx ?? boxPx)) / 2;
+    // A marked Token runs no recipe, so it waits for no choice.
+    const waiting = !!gear?.show && !!gear.pulsing && !marked;
+    const pick = waiting ? pickWordsOf(gear, skill) : null;
+    const pickSkill = waiting && isHovered && !showProblem && skill ? skill : null;
+    // Resting on a Token that drops items: its most likely drop (`dropBubble.js`).
     const dropIds = dropId ? [dropId] : null;
     const dropShown = !!dropIds && hasBubbleSprite(dropIds);
     const dropProps = dropShown ? { 'data-drop-bubble': dropId } : null;
@@ -281,20 +281,17 @@ export const TokenBubbles = ({
                 return fightBar ? createPortal(el, fightBar.host) : el;
             })()}
 
-            <TokenStrip
+            <TokenSpeech
                 instanceId={instanceId}
-                gear={stripGear}
-                skill={stripSkill}
+                pick={pick}
                 drop={dropShown ? <BubbleSprites ids={dropIds} u={barUnit} /> : null}
                 dropProps={dropProps}
                 anchor={anchor}
                 boxPx={boxPx}
-                artUnit={artUnit}
                 u={barUnit}
-                dragProps={dragProps}
             />
 
-            {(showProblem || marked) && (
+            {(showProblem || marked || pickSkill) && (
                 <div
                     data-bubble-row="centre"
                     className="absolute z-20 flex items-center justify-center pointer-events-none"
@@ -304,8 +301,10 @@ export const TokenBubbles = ({
                         <Bubble of={instanceId} kind="marked" inline dragProps={dragProps}>
                             <MarkedBadge />
                         </Bubble>
-                    ) : (
+                    ) : showProblem ? (
                         <ProblemMark problem={problem} artUnit={artUnit} dragProps={dragProps} onClick={problemClick} />
+                    ) : (
+                        <PickSkill skill={pickSkill} px={centreMarkPx(artUnit)} artUnit={artUnit} />
                     )}
                 </div>
             )}

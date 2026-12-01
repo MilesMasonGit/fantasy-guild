@@ -1,38 +1,36 @@
 import { nameFootOf, barNameDrop } from './matMarks.js';
+import { BOB_STOPS } from './lootBob.js';
 
 /**
- * The hover moment's geometry, pure: where the lifted art, its footprint, the badge frame and the
- * name below stand in a Token's box, in mat units. Everything is in whole art pixels of the Token's
- * own art (`unit` mat units each), so the art and what stands on it stay crisp.
+ * The hover moment's geometry and words, pure: where the speech over a Token and the name below
+ * stand in its box, in mat units, and what a Token still waiting for a choice says. Everything is
+ * in whole art pixels of the Token's own art (`unit` mat units each), so what stands on it stays
+ * crisp.
  */
-
-/** How far a rested Token's art rises, in its art pixels. */
-export const LIFT_ART_PX = 4;
 
 /**
- * Where the footprint left on the ground starts, as a share of the art's rows from its top: the
- * bottom part of the silhouette, its foot, squashed onto the ground.
+ * How far a rested Token's art floats at most, in its art pixels: the loot bob's top. The speech
+ * over a floating Token stands this much higher, so the art never rises into its tail.
  */
-export const FOOTPRINT_FROM = 0.78;
+export const FLOAT_PEAK_ART_PX = Math.max(...BOB_STOPS);
 
-/** How dark the footprint is. */
-export const FOOTPRINT_OPACITY = 0.4;
-
-/** The badges in the frame, top to bottom: the owner's vertical badge bar. */
-export const STRIP_FLOW = 'flex-col';
-
-/** A badge (the gear, a skill icon) in the Token's art pixels. */
-export const BADGE_ART_PX = 16;
-
-/** The gap between the frame's rows, in the Token's art pixels. */
-export const STRIP_GAP_ART_PX = 2;
-
-/** How far a frame with no tail stands off the art's top edge, in plate pixels. */
-export const STRIP_LIFT_PLATE_PX = 2;
-
-/** The skill a Token's badge shows: its work's, or the skill a Foundation builds with. */
-export function stripSkillOf(def) {
+/** The skill a Token works with: its work's, or the skill a Foundation builds with. */
+export function tokenSkillOf(def) {
     return def?.config?.skill || def?.foundation?.skill || null;
+}
+
+/**
+ * What a Token still waiting for a choice says at rest, by what it waits for (`gear`, as
+ * `MatToken` builds it; `skill`, the Token's skill).
+ */
+export function pickWordsOf(gear, skill = null) {
+    if (!gear) return null;
+    if (gear.isFoundation) return 'Pick Building';
+    if (gear.isField) return 'Pick Crop';
+    if (gear.isLaboratory) return 'Pick Research';
+    if (gear.isHideout) return 'Pick Target';
+    if (skill === 'faith') return 'Pick Prayer';
+    return 'Pick Recipe';
 }
 
 /**
