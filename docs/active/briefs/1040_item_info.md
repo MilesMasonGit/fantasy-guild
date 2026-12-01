@@ -20,7 +20,7 @@ effect's own name** (Limeade's "Limeade Drink" is its effect's name,
 Start:", `triggerRegistry.js` around 262, `statementText.js` around 1088),
 then the exact generated sentence (`renderSegments`), then "Name: explains"
 lines from the **fixed per-type explanations** in `modifierPalette.js`
-(`explains`, 53 of them; "Yield: Each cycle gives a little more").
+(`explains`, 52 of them; "Yield: Each cycle gives a little more").
 `itemTypeLabel` exists but is unused. The item drawer (`ItemDrawer.jsx`
 around 64-170) shows the same, plus details. **No per-item coin worth is
 shown** anywhere except the sell confirm's stack total
@@ -51,7 +51,7 @@ shown** anywhere except the sell confirm's stack total
    break each use" / the level it needs.
 3. **Effect explanations stay as a second line, every one rewritten** to be
    simple and exact ("Yield: more items from each cycle, by the % shown").
-   **The planning agent drafts all 53** in `docs/active/effect_explanations.md`
+   **The planning agent drafts all 52** in `docs/active/effect_explanations.md`
    and the owner approves them before I3 (T-831).
 4. **The sweep**: the Auditor's consistency group (group 9) walks every item
    against this layout afterwards.
@@ -71,7 +71,7 @@ shown** anywhere except the sell confirm's stack total
 |---|---|---|---|---|
 | I1 | T-828 | **The layout**: one item-info component for tooltip and drawer with the five parts; the type word; the Used in section by item kind; the effect lines without title or heading; the tags line and "Click for details" gone. **A screenshot page first** (a drink, a tool, a sword, an ore, a food), then build the pick | builder | 1030 K1 (drawer foot) |
 | I2 | T-829, T-830 | **Tools' lines** in the new order; **the coin and number** worth in both places | builder-lite | I1 |
-| I3 | T-831 | **The 53 explanations** from the owner-approved list into `modifierPalette.js` | builder-lite | owner approval |
+| I3 | T-831 | **The 52 explanations** from the owner-approved list into `modifierPalette.js` | builder-lite | owner approval |
 
 ## Done when
 
