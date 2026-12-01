@@ -14,19 +14,24 @@ export const WORLD_FILE = 'world.json';
 
 const isPlainObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
+/** Top-level parts of the record nothing reads any more, dropped wherever a record comes in. */
+export const RETIRED_WORLD_FIELDS = Object.freeze(['arrival']);
+
 /**
  * The workspace's record from a backup, a pack or `data/world.json`'s contents, or null when there is
  * none. A record with no biome table gets one seeded with the values the game used for it
  * (`biomeTerrain.js`: the built-in rows, each kit's old Stone as its biome's), so the first Sync
- * writes today's numbers; a kit's retired `stone` is dropped. Idempotent: a record already in this
- * shape comes back as it is.
+ * writes today's numbers; a kit's retired `stone` and the retired `arrival` block (a settled place
+ * arrives with no enemies) are dropped. Idempotent: a record already in this shape comes back as it is.
  */
 export function workspaceWorldFrom(raw) {
   if (!isPlainObject(raw)) return null;
   const kits = Array.isArray(raw.kits) ? raw.kits : null;
   const kitHasStone = !!kits?.some((k) => isPlainObject(k) && 'stone' in k);
-  if (isPlainObject(raw.biomes) && !kitHasStone) return raw;
+  const retired = RETIRED_WORLD_FIELDS.filter((f) => f in raw);
+  if (isPlainObject(raw.biomes) && !kitHasStone && !retired.length) return raw;
   const next = { ...raw };
+  for (const f of retired) delete next[f];
   if (!isPlainObject(raw.biomes)) next.biomes = seedBiomeTable(kits || []);
   if (kitHasStone) {
     next.kits = kits.map((k) => {
@@ -85,7 +90,7 @@ export function keyedWorld(raw) {
 }
 
 /** The parts of a record compared as wholes in a review: changed or not. */
-const WHOLE_PARTS = Object.freeze(['kits', 'arrival', 'prices', 'keys', 'specialties', 'heroTokens', 'neighbours', 'wild', 'biomes', 'placePriceGrowth']);
+const WHOLE_PARTS = Object.freeze(['kits', 'prices', 'keys', 'specialties', 'heroTokens', 'neighbours', 'wild', 'biomes', 'placePriceGrowth']);
 
 /**
  * What a world entry changes, for the review page: origins and guaranteed camps in and out per line

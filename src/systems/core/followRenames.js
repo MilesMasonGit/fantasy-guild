@@ -14,7 +14,7 @@ import { logger } from '../../utils/Logger.js';
  * - the Bank: its stacks, each tab's order and the tab an item is filed in;
  * - each hero: the loadout, the drink and elixir counters, the live effects; a Summoned worker's kind;
  * - the live mat and every other Region's mat: each Token's type and the loot on the floor;
- * - the world map's places: origins, camps, chests, arrivals, a wild place's focus, the price asked;
+ * - the world map's places: origins, camps, chests, a wild place's focus, the price asked;
  * - the collection's discoveries and counts, and the pinned item stubs.
  *
  * Only an id the data no longer defines is followed, and only to an id it does: a name used again
@@ -268,7 +268,6 @@ function cellFollowing(cell, { item, token }) {
     let out = cell;
     out = mapField(out, 'origins', list => mapList(list, o => mapField(o, 'id', token)));
     out = mapField(out, 'camps', list => mapList(list, c => (typeof c === 'string' ? token(c) : mapField(c, 'id', token))));
-    out = mapField(out, 'arrival', list => mapList(list, r => mapField(r, 'typeId', token)));
     // A wild place made of one origin names it; a wild layout names a layout, not content.
     out = mapField(out, 'extreme', x => (x?.kind === 'composition' ? mapField(x, 'focus', token) : x));
     out = mapField(out, 'requires', price => mapField(price, 'items', list => mapList(list, r => mapField(r, 'itemId', item))));

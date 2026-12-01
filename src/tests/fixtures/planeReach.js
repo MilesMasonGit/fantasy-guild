@@ -66,8 +66,6 @@ export function worldTokens(maxRing) {
         for (const id of tables.keys[ring] || []) out.add(id);
         // The camps the ring guarantees.
         for (const camp of tables.camps?.[ring] || []) out.add(camp.id);
-        // A place's arrival: its enemies and bosses.
-        for (const e of [...(tables.arrival[ring]?.enemies || []), ...(tables.arrival[ring]?.bosses || [])]) out.add(e.id);
     }
     // Every kit's camps, and the boss camp a combat specialty makes one of them.
     for (const kit of tables.kits) for (const id of [...kit.camps, ...kit.bossCamps]) out.add(id);

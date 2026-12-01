@@ -9,7 +9,7 @@ import { EntityRibbon } from '../base/EntityRibbon.jsx';
 /**
  * What can change what the summary shows, besides the Bank: a Token placed, moved, turned, run dry
  * or lifted (the mat and which spawners count), a spawner starting or stopping waiting (mat full,
- * no room), an enemy camp waking or sleeping with the arrival (`ATLAS_CHANGED`), a load, a reset,
+ * no room), a Region changing (`ATLAS_CHANGED`), a load, a reset,
  * a travel. ⚠️ Spawner clocks do not enter the summary, so nothing polls it: one of these events
  * comes with every change it can show, with one exception. A rule's upkeep lapsing (the Bank
  * short when its charge falls due) has no event of its own, so a "Waiting" line can appear only at

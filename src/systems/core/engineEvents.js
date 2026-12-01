@@ -65,8 +65,7 @@ export const ENGINE_EVENTS = Object.freeze({
     BOARD_SWAPPED: 'board_swapped',
     /**
      * The Atlas's Regions changed. Payload: `{ reason, regionId }`, `reason` one of `'created'`,
-     * `'renamed'`, `'travelled'`, or a settled place's
-     * arrival: `'occupied'` (its enemies put on the mat) and `'cleared'` (the last one beaten);
+     * `'renamed'`, `'travelled'`, or
      * `'arrived'` once the guild stands on a place just settled (after its `'travelled'`), never on
      * travel to one settled before: the screen's ceremony. `'created'` and `'arrived'` also carry
      * `cellId`, the world cell the Region is settled on (null for none).

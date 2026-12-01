@@ -531,7 +531,7 @@ describe('a place settled is a gold banner', () => {
 });
 
 describe('⭐ no room is said in one banner, the waits named in it', () => {
-    it('names the waiting station, then folds a second wait and the arrival into the same banner', () => {
+    it('names the waiting station, then folds a second wait and an event into the same banner', () => {
         EventBus.publish(BOARD_EVENTS.NO_ROOM_WAIT, { key: 'tok_s', source: 'station', instanceId: 'tok_s', typeId: 'token_smithy', name: 'Smithy' });
         let all = Banners.getAll();
         expect(all).toHaveLength(1);
@@ -539,10 +539,10 @@ describe('⭐ no room is said in one banner, the waits named in it', () => {
         expect(all[0].subjects).toEqual([{ type: 'token', id: 'tok_s' }]);
 
         EventBus.publish(BOARD_EVENTS.NO_ROOM_WAIT, { key: 'tok_q', source: 'spawner', instanceId: 'tok_q', typeId: 'token_quarry', name: 'Quarry' });
-        EventBus.publish(BOARD_EVENTS.NO_ROOM_WAIT, { key: 'arrival', source: 'arrival', instanceId: null, typeId: null, name: null });
+        EventBus.publish(BOARD_EVENTS.NO_ROOM_WAIT, { key: 'event', source: 'event', instanceId: null, typeId: null, name: null });
         all = Banners.getAll();
         expect(all).toHaveLength(1);
-        expect(all[0].line).toBe('No room beside the Smithy and the Quarry. No room for the enemies arriving here: they wait to land.');
+        expect(all[0].line).toBe('No room beside the Smithy and the Quarry. No room for an event to land: it tries again later.');
         expect(toasts).toEqual([]);
     });
 

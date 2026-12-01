@@ -2,7 +2,7 @@
 
 import { mulberry32, seedFromText } from '../atlas/seededRandom.js';
 import { cellId, cellsWithin, neighbours, sideOf } from './hex.js';
-import { STRICT_RINGS, PRICE_FROM, SKILL_OF, MAX_ARRIVAL, lineById, kitById as kitIn } from '../../config/worldTablesShape.js';
+import { STRICT_RINGS, PRICE_FROM, SKILL_OF, lineById, kitById as kitIn } from '../../config/worldTablesShape.js';
 
 /**
  * One run's world, from its seed and the world tables (`worldTablesShape.js`), all at once at a new
@@ -35,9 +35,6 @@ import { STRICT_RINGS, PRICE_FROM, SKILL_OF, MAX_ARRIVAL, lineById, kitById as k
  *    Its skill levels follow the template. Wild rings grow the last strict ring's template.
  * 8. **Wild extremes.** Each wild cell is either one origin almost everywhere (`composition`) or
  *    an odd layout.
- * 9. **Arrivals.** The enemies a place arrives with (`arrival`): its ring's count and enemies
- *    (never a boss: bosses come from camps); wild rings ring 3's, one enemy more per ring out, at
- *    most `MAX_ARRIVAL`.
  *
  * Every step draws from its own stream, seeded from the run seed, the step and the ring, never from
  * `Math.random`, so a world is the same on every machine and a ring added outward later would not
@@ -232,7 +229,6 @@ export function generateWorld({ seed, tables, materialsOf = () => [], hallOrigin
             requires: null,
             payFrom: [],
             extreme: null,
-            arrival: [],
             camps: []
         };
     });
@@ -469,27 +465,6 @@ export function generateWorld({ seed, tables, materialsOf = () => [], hallOrigin
         }
     }
 
-    // 9. Arrivals.
-    for (let n = 1; n <= rings; n++) {
-        const random = streamOf(runSeed, 'arrival', n);
-        const table = tables.arrival?.[Math.min(n, STRICT_RINGS)];
-        if (!table) continue;
-        for (const cell of ringOf(n)) cell.arrival = arrivalOf(table, Math.max(0, n - STRICT_RINGS), random);
-    }
-
     return { version: WORLD_VERSION, seed: runSeed, strictRings: STRICT_RINGS, rings, wedges, cells, problems };
 }
 
-/** A place's arrival: `[{ typeId, count }]`. */
-function arrivalOf(table, more, random) {
-    const [low, high] = table.count;
-    const count = Math.min(MAX_ARRIVAL, low + pickIndex(random, high - low + 1) + more);
-    const out = [];
-    const add = (typeId) => {
-        const row = out.find(r => r.typeId === typeId);
-        if (row) row.count++;
-        else out.push({ typeId, count: 1 });
-    };
-    for (let i = 0; i < count && table.enemies.length; i++) add(pickWeighted(random, table.enemies, e => e.weight).id);
-    return out;
-}

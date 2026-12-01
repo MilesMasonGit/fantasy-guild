@@ -127,8 +127,6 @@ export function spawnLine(def, status, src) {
             return line('no room', 'No room to spawn nearby.', { tone: 'warning', alert: true });
         case 'mat_full':
             return line('mat full', 'The mat is full.', { tone: 'warning', alert: true });
-        case 'sleeping':
-            return line('asleep', 'Asleep while enemies hold this place.', { tone: 'warning' });
         default:
             return line(countdownText(status.nextInMs), `Next in ${timeIn(status.nextInMs)}.`);
     }

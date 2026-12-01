@@ -6,8 +6,7 @@ import { cellMat } from './cellMat.js';
  * Settling a cell writes its Region through the Atlas's generation (`Budget.js` → `Layout.js`):
  * one base recipe holding exactly the mat's natural work (`cellMat.js`), on its kit's ground, with
  * its camps, chests, and its biome row's terrain shares with the cell's seed to roll them from (a wild
- * odd layout: the water and Stone its biome's row rolled). The arrival's enemies are not in the recipe: they
- * come onto the mat once the guild is there (`Arrival.js`).
+ * odd layout: the water and Stone its biome's row rolled).
  *
  * Pure: the caller hands it the tables, the Token skills and the name.
  */

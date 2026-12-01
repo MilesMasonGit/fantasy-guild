@@ -21,7 +21,7 @@ import { stationSkillOf } from '../../../../src/systems/effects/statements.js';
  * - **A world for a seed, read as places** ({@link worldPlan}): the generated world, each cell's mat
  *   (`cellMat.js`, as settling writes it), and a reach over the content with each inner cell put
  *   in: a cell places what its mat holds (origins, everyday nodes,
- *   camps, its arrival) at its ring.
+ *   camps) at its ring.
  * - **Checks F** on that world: a ring-N cell asking ring-N materials; a key material not a step from
  *   every frontier; the inner rings not covering every Live entry; a wild origin no wedge places; a
  *   ring past the first with no Guild Hall star to open it, or
@@ -266,12 +266,11 @@ export function originFindings(content, { baseTables, ledger = null } = {}) {
     return worldContext(content, { baseTables, ledger }).origins;
 }
 
-/** Every Token a cell's mat stands on it: nodes, camps and its arrival. */
+/** Every Token a cell's mat stands on it: nodes and camps. */
 function placedTokens(mat) {
     const out = new Set();
     for (const n of mat.nodes) out.add(n.typeId);
     for (const c of mat.camps) out.add(c.typeId);
-    for (const a of mat.arrival) out.add(a.typeId);
     return [...out];
 }
 

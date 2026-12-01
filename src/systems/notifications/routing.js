@@ -183,13 +183,12 @@ export const ROUTES = [
     },
     {
         // Something new found no room and waits: told once per wait (`RoomWait`), the station or
-        // spawner named and outlined, or the arrival or event said without a Token.
+        // spawner named and outlined, or the event said without a Token.
         event: BOARD_EVENTS.NO_ROOM_WAIT, to: 'banner:noRoom',
         handle: ({ source, instanceId, typeId, name } = {}) => Banners.push({
             kind: 'noRoom',
             parts: {
                 beside: instanceId && name ? [name] : [],
-                arrival: source === 'arrival',
                 event: source === 'event'
             },
             sprite: typeId ? { kind: 'token', id: typeId } : null,

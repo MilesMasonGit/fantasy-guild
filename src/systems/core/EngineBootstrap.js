@@ -51,7 +51,6 @@ import * as Studies from '../board/Studies.js';
 import * as Mastery from '../progression/Mastery.js';
 // The guild's Regions and travel (`Game.Atlas`).
 import * as Atlas from '../atlas/Atlas.js';
-import * as Arrival from '../world/Arrival.js';
 import * as StarterCamp from '../atlas/StarterCamp.js';
 // The run's world map, generated at a new game (`Game.World`).
 import * as World from '../world/World.js';
@@ -146,8 +145,6 @@ export const EngineBootstrap = {
         TimedChanges.init();
         // How an event Token ended (worked out, demolished), for the return report.
         EventClock.init();
-        // A settled place's arrival: cleared when its last enemy falls.
-        Arrival.init();
         // No room: each wait is told once, on the board it was told on.
         RoomWait.init();
         // Science: a Laboratory's pick follows a tree to its Stump; mastery's rules go back in on a load.
@@ -200,8 +197,6 @@ export const EngineBootstrap = {
         GameLoop.onTick('board_runner', (delta) => {
             if (GameState.getIsInitialized()) {
                 BoardRunner.tick(delta);
-                // Arrival enemies that found no room land as room appears.
-                Arrival.landWaiting();
             }
         }, 40);
 

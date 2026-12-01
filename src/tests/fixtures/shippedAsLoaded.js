@@ -10,7 +10,7 @@ import { RETIRED_RECIPE_FIELDS, RETIRED_ITEM_FIELDS, stripRetiredTokenFields } f
  * `restoreType`, `regen`; `acceptedTokens`, a fishing spot's and a catch pool's `water`), which
  * every Recalculate deletes;
  * and the world tables with the biome table the CMS seeds a record without one with (today's values),
- * its kits' retired Stone dropped.
+ * its kits' retired Stone and its retired `arrival` block dropped.
  *
  * Byte-identical to the file whenever there is nothing to change, which is the case once
  * the owner's next Sync has written them into `data/`.

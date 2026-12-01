@@ -14,9 +14,7 @@ import * as TileModifiers from '../systems/board/TileModifiers.js';
 import * as SpriteLayer from '../systems/board/SpriteLayer.js';
 import * as MatPlacement from '../systems/board/MatPlacement.js';
 import * as MatCap from '../systems/board/MatCap.js';
-import * as Occupation from '../systems/board/Occupation.js';
 import * as RoomWait from '../systems/board/RoomWait.js';
-import * as Arrival from '../systems/world/Arrival.js';
 import * as EventClock from '../systems/events/EventClock.js';
 import * as EventTokens from '../systems/board/EventTokens.js';
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
@@ -41,7 +39,7 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 /**
  * ⭐ One rule for no room: nothing is paid or lost until a Token lands; it waits and retries; the
  * player is told once. Each source is tried with a full mat: a spawner, a station whose made Token
- * finds nowhere, the arrival's enemies and an event.
+ * finds nowhere and an event.
  */
 
 const WOOD = 'fixture_oak_wood';
@@ -303,69 +301,6 @@ describe('⭐ a station whose made Token finds no room keeps it, starts nothing 
         expect(station.alert).toBe(ALERT.NO_ROOM);
         expect(InventoryManager.getItemCount(WOOD)).toBe(10);
         expect(told.heard.map(p => p.key)).toEqual([station.id]);
-    });
-});
-
-describe('⭐ arrival enemies with no room wait, saved with the arrival, and land as room appears', () => {
-    const ARRIVAL = [{ typeId: 'fixture_enemy', count: 2 }];
-
-    it('none is left out: they wait, the mat stays held and is not cleared, told once', () => {
-        packedMat(null);
-        const result = Arrival.occupy(ARRIVAL, { seed: 7 });
-        expect(result.ids).toEqual([]);
-        expect(result.unplaced).toEqual(['fixture_enemy', 'fixture_enemy']);
-        expect(Arrival.waitingEnemies()).toHaveLength(2);
-        expect(Occupation.isOccupied()).toBe(true);
-        expect(Arrival.checkCleared({ quiet: true })).toBe(false);
-        expect(told.heard).toEqual([expect.objectContaining({ key: RoomWait.ARRIVAL_KEY, source: RoomWait.SOURCE.ARRIVAL, instanceId: null })]);
-
-        expect(Arrival.landWaiting()).toEqual([]);
-        expect(Arrival.waitingEnemies()).toHaveLength(2);
-    });
-
-    it('they land once room is made, stand like the rest, and only then can the mat be cleared', () => {
-        const blockers = packedMat(null);
-        Arrival.occupy(ARRIVAL, { seed: 7 });
-        const [first, second] = Arrival.waitingEnemies().map(w => ({ ...w }));
-        clearRound(blockers, first, 200);
-
-        const landed = Arrival.landWaiting();
-        expect(landed).toContain(first.id);
-        const enemy = BoardState.getTokenById(first.id);
-        expect(enemy).toMatchObject({ typeId: 'fixture_enemy', arrival: true, tether: null, usesRemaining: 1 });
-        expect(Occupation.arrivalOf().ids).toContain(first.id);
-
-        if (landed.length === 1) {
-            expect(Arrival.waitingEnemies().map(w => w.id)).toEqual([second.id]);
-            BoardState.removeToken(first.id);
-            expect(Arrival.checkCleared({ quiet: true })).toBe(false);
-            clearRound(blockers, second, 200);
-            expect(Arrival.landWaiting()).toEqual([second.id]);
-        }
-        expect(Arrival.waitingEnemies()).toEqual([]);
-        expect(Occupation.arrivalOf().waiting).toBeUndefined();
-        expect(RoomWait.isTold(RoomWait.ARRIVAL_KEY)).toBe(false);
-        for (const id of Occupation.arrivalOf().ids) BoardState.removeToken(id);
-        expect(Arrival.checkCleared({ quiet: true })).toBe(true);
-    });
-
-    it('the waiting enemies survive a save and a load', () => {
-        const blockers = packedMat(null);
-        Arrival.occupy(ARRIVAL, { seed: 7 });
-        const waiting = Arrival.waitingEnemies().map(w => ({ ...w }));
-        saveAndLoad();
-        expect(Arrival.waitingEnemies()).toEqual(waiting);
-        expect(Occupation.isOccupied()).toBe(true);
-        clearRound(blockers, waiting[0], 200);
-        expect(Arrival.landWaiting().length).toBeGreaterThan(0);
-    });
-
-    it('arrival enemies stand outside the Token cap, as event Tokens do', () => {
-        const before = MatCap.tokenCount();
-        const result = Arrival.occupy(ARRIVAL, { seed: 7 });
-        expect(result.ids).toHaveLength(2);
-        expect(MatCap.tokenCount()).toBe(before);
-        expect(MatCap.countsTowardCap(BoardState.getTokenById(result.ids[0]))).toBe(false);
     });
 });
 
