@@ -74,7 +74,7 @@ the first outside playtest, modding.
 
 ## Stage A — now, alongside the crunch
 
-- **Scrolls** (owner, 2026-11-26, from the one-drink ruling): a second kind of boost item with its own slot, one held at a time beside the one drink (brief 910). Not designed: what they do, who makes them, how they differ from drinks. Interview when the owner wants it.
+- **Scrolls**: moved on 2026-12-02 → [concept_scrolls_and_specials.md](concept_scrolls_and_specials.md), brief 1130.
 
 ### Follow-ups after the running briefs
 

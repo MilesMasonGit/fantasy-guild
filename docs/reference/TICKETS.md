@@ -26,7 +26,7 @@ here.
 - **Before closing a batch**: the merge gate in
   [`docs/reference/TESTING.md`](TESTING.md) (tests, bench, cycles).
 
-**Next free number: T-884**
+**Next free number: T-890**
 
 ---
 
@@ -201,6 +201,12 @@ The findings' full write-ups are in `docs/active/review/D1_the_mat.md` to `D4_sc
 | T-805 | P2 | open | *For: director.* **The hover moment at 0.4 s** (brief 970 P2): lift (Tokens that can move), a badge strip above (settings gear, skill icon), the name below, the reach; the centre gear moves to the strip and shows there at all times while a recipe or target is missing. | owner 2026-11-28 (polish pass) |
 | T-806 | P2 | open | *For: director.* **Sell quantities** (brief 970 P7): the item drawer's Sell gains One, Half, All but One, All, a slider and a number box (starts on Half, every sale confirms); Sell selected opens a popup with a master preset bar and per-line controls, each line on Half; shares the quantity control with Use (400 B4). | owner 2026-11-28 (polish pass) |
 | T-790 | P3 | settled 2026-12-01: the first of a family of combat buildings, Damage +5% (concept_combat_buildings.md, T-880, T-881) | *For: planning agent, then content agent.* **The Guard Tower is a combat buff building** (owner 2026-11-28; enemies no longer attack, so it no longer stops spawns). Its effect is not chosen yet; design it with the combat work. Replaces the old idea of a temporary Token that blocks spawns (concept_skill_loops, content_construction). | owner 2026-11-28 |
+| T-884 | P2 | open | *For: director.* **The Scroll slot** (brief 1130 S1): a Scroll item kind, one slot holding a stack, counted in cycles or fights like a drink; drinks and scrolls never share an effect kind. | owner 2026-12-02 (planning) |
+| T-885 | P2 | open | *For: director.* **Work specials** (brief 1130 S2): Overreach, Transmute, Refine on the spot, Golden Touch, Swift Feet; a design note first for the item links. | owner 2026-12-02 (planning) |
+| T-886 | P2 | open | *For: director.* **Combat specials** (brief 1130 S3): Vampiric, Berserk, Elemental Edge, Pickpocket, Bounty Hunter; status wards by Status Immunity. | owner 2026-12-02 (planning) |
+| T-887 | P2 | open | *For: director.* **The Treasure Chest** (brief 1130 S4): a chance a cycle drops a Treasure Chest item for its skill, opened by Use for a roll on the skill's chest table. | owner 2026-12-02 (planning) |
+| T-888 | P2 | open | *For: content agent.* **Scrolls and drinks content** (concept_scrolls_and_specials.md): Enchanting's scroll lines per skill in tiers (XP, Rare Loot, the scroll specials); the 25 XP drinks moved to body effects (per-skill Speed, Yield, Double Loot, Preservation) with a few carrying drink specials; the status wards; the chest tables per skill. Packs once brief 1130's phases land; descriptions from the writer. | owner 2026-12-02 (planning) |
+| T-889 | P2 | open | *For: balancer.* **Size the scrolls and specials** (concept_scrolls_and_specials.md): stronger than permanent boosts is allowed; durations in cycles or fights; XP moving from drinks to scrolls changes the pace, so re-check it. | owner 2026-12-02 (planning) |
 | T-882 | P2 | open | *For: director.* **Thorns as a fight status** (brief 1120): a strength that adds up across sources; every hit the bearer takes deals it to the attacker, ignoring resistances, never a crit, able to defeat; heroes and enemies; shown in the fight window and log. | owner 2026-12-02 (planning) |
 | T-883 | P2 | open | *For: content agent.* **Thorns content** (concept_thorns.md): a Thorns armour piece (e.g. Bramble Mail), an Elixir of Brambles (Thorns 3), the Thorn Elemental moved to the status, one or two enemies with a move giving themselves Thorns; the Redberry Bush's mat rule renamed Prickly. A CMS pack once brief 1120 T1 is in; descriptions from the writer. | owner 2026-12-02 (planning) |
 | T-880 | P2 | open | *For: director.* **Combat buildings' rules** (brief 1110): a building's combat effect reaches a fight whose enemy stands in its reach (hero boosts), enemies standing in reach (debuffs), Regen while the hero is in reach, style XP on defeats in reach; a new Eat Threshold effect (the Tavern: +5 points on the 25% eat point). | owner 2026-12-01 (planning) |
