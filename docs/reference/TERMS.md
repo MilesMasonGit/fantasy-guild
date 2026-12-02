@@ -62,7 +62,7 @@ marked *(lifecycle)* and are rewritten after that session.
 | **Drink** | every drinkable, and its slot. "Potion" and "Elixir" are only names of items (a Healing Potion is a Drink) | potion, elixir, brew (as a kind) |
 | **defeat / defeated** | beating an enemy; a hero beaten is Defeated | kill (so "Heal on Defeat", "XP per defeat") |
 | **Idle** | a hero with no task (the one idle word) | needs a job, at the Guild Hall |
-| **HP** | a hero's or enemy's life total: "Restores 14 HP", "when HP runs low" | health, hit points, life |
+| **HP** | a hero's or enemy's life total: "Restores 14 HP", "Used when HP drops below 25%" | health, hit points, life |
 
 ## Numbers
 
@@ -142,8 +142,8 @@ buildings and Hall stars are not covered by this ruling yet.
   > Hero heals 5 HP.
 
   Moment lines: Used when a fight starts, Used on hit, Used when hit, Used
-  on defeat, Used after a dodge, Used on a defeating blow, Used below 30%
-  HP, Used on a finished cycle, Used every 10 s. Effects with no moment of
+  on defeat, Used after a dodge, Used on a defeating blow, Used when HP
+  drops below 30%, Used on a finished cycle, Used every 10 s. Effects with no moment of
   their own sit directly under the item's Used line.
 - **A named status**: name it with how long it lasts, then its own line,
   indented:

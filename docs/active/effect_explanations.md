@@ -122,7 +122,7 @@ the node lifecycle session.*
 | An enemy is defeated | — | Used on defeat |
 | After a dodge | — | Used after a dodge |
 | A blow that would defeat the hero | — | Used on a defeating blow |
-| HP under a mark | On Fight HP Below: | Used below {n}% HP |
+| HP under a mark | On Fight HP Below: | Used when HP drops below {n}% *(owner, to match Food)* |
 | A cycle finishes | On Cycle Complete: | Used on a finished cycle |
 | On a clock | On Effect Tick: | Used every {time} *(Used every 10 s)* |
 
