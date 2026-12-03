@@ -21,7 +21,7 @@ import { panDrag } from '../../utils/panDrag.js';
  * The world map: the painted world (`worldPicture.js`) with the shown cells standing on it as
  * board tiles, each with the Token its place holds most of and a plate of what it yields, the ring
  * lines a rope along the tiles' edges, and the guild's flag on the place it is in. Drawn once per
- * world and rings shown; a drag or the wheel moves it around.
+ * world and places shown; a drag or the wheel moves it around.
  *
  * Cell looks (`worldMapLayout.cellLook`): settled and settle-able in full colour, a cell the guild
  * can settle now pulsing gold, a frontier cell it cannot pay for darkened, a cell further out in
@@ -139,16 +139,21 @@ function paintOffThread(args) {
     });
 }
 
+/** What a view's picture is painted for (`worldView.pictureKeyOf`). */
+const pictureKeyOfView = (view) => view.pictureKey ?? `${view.seed}|${view.rings}`;
+
 /**
- * The painted world and the rope for one world and rings shown, as canvases: built once and kept
- * (the last few), so opening the map again costs nothing. The time each took is kept with them.
+ * The painted world and the rope for one world and the places shown, as canvases: built once and
+ * kept (the last few), so opening the map again costs nothing. The time each took is kept with
+ * them. Only the places shown are painted: the land past them is fog until the guild sees it.
  */
 const pictures = new Map();
 const PICTURES_KEPT = 3;
 async function worldPictures(view) {
     const looks = mapLooks();
-    const key = `${view.seed}|${view.rings}`;
+    const key = pictureKeyOfView(view);
     if (pictures.has(key)) return pictures.get(key);
+    const shownCells = view.cells.filter(c => c.shown).map(({ q, r, ring, kit }) => ({ q, r, ring, kit }));
     const symbols = {};
     for (const land of SYMBOL_LANDS) {
         const img = await loadArt(symbolArt(land));
@@ -157,12 +162,12 @@ async function worldPictures(view) {
     const frame = pictureFrame(view.rings);
     if (!canvasOf(1, 1)) return null;
     const started = performance.now();
-    const args = { cells: view.world.cells, rings: view.rings, symbols, looks };
+    const args = { cells: shownCells, rings: view.rings, symbols, looks };
     const pixels = (await paintOffThread(args)) || paintWorld(args);
     if (pictures.has(key)) return pictures.get(key);
     const world = putPixels(canvasOf(frame.width, frame.height), pixels);
     const painted = performance.now();
-    const edges = ringEdges(view.world.cells, view.rings, cellCentreArt);
+    const edges = ringEdges(shownCells, view.rings, cellCentreArt);
     const drawnRope = ['flat', 'rise', 'fall'].filter(kind => ropeArt(kind));
     const rope = putPixels(canvasOf(frame.width, frame.height), paintRope(edges, frame, { skip: drawnRope, skipKnots: !!ropeArt('knot') }));
     const out = { frame, world, rope, edges, ms: { world: painted - started, rope: performance.now() - painted } };
@@ -403,7 +408,7 @@ export const WorldMap = ({ view, selectedId = null, onSelect, reserve = NO_RESER
         setPicture(null);
         worldPictures(view).then(p => { if (live) setPicture(p); });
         return () => { live = false; };
-    }, [view.seed, view.rings]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [pictureKeyOfView(view)]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const rootRef = useRef(null);
     const [room, setRoom] = useState({ w: 0, h: 0 });

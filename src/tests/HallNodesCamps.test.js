@@ -27,6 +27,7 @@ import { worldTables } from '../config/registries/worldTablesRegistry.js';
 import { getTokenType, registerTokenTypes, campGroundOf } from '../config/registries/tokenRegistry.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import { hallClearOf } from '../ui/components/board/terrain/TerrainSurface.js';
+import { holdWholeWorld } from './fixtures/worldQa.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
     notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
@@ -124,6 +125,8 @@ function newGame() {
     SpriteLayer.init();
     EngineBootstrap.createDefaultGameData();
     World.createWorld({ seed: SEED });
+    // Every kind of place is read here, the wild ones too: the world holds them all.
+    holdWholeWorld();
 }
 const world = () => World.currentWorld();
 const skillOf = (typeId) => getTokenType(typeId)?.config?.skill || null;
@@ -523,6 +526,7 @@ function leanSample() {
         SpriteLayer.init();
         EngineBootstrap.createDefaultGameData();
         World.createWorld({ seed: 1000 + 13 * w });
+        holdWholeWorld();
         const tables = worldTables();
         const lookups = { skillOf, hallOrigins: hallOrigins() };
         for (const cell of world().cells.filter(c => c.ring >= 1)) {

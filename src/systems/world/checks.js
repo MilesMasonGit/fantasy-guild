@@ -2,7 +2,7 @@
 
 import { cellId, neighbours, ringCells, SIDES } from './hex.js';
 import { STRICT_RINGS } from '../../config/worldTablesShape.js';
-import { priceTemplateOf } from './generate.js';
+import { priceTemplateOf, wholeRingsOf } from './generate.js';
 
 /**
  * Every rule the owner set for a world, read off a finished world and the tables it was generated
@@ -92,8 +92,10 @@ export function worldFindings(world, tables, { materialsOf = () => [], hallOrigi
     const ringOf = (n) => world.cells.filter(c => c.ring === n);
     const around = (cell) => neighbours(cell).map(n => byId.get(cellId(n.q, n.r))).filter(Boolean);
 
-    // The grid and the wedges.
-    for (let n = 0; n <= world.rings; n++) {
+    // The grid and the wedges. A ring past the ones a world holds whole holds only the cells the
+    // guild has come to see.
+    const whole = wholeRingsOf(world);
+    for (let n = 0; n <= whole; n++) {
         const wants = n === 0 ? 1 : SIDES * n;
         if (ringOf(n).length !== wants) find(WORLD_CHECK.SHAPE, WORLD_CHECK_TEXT.ringSize(n, ringOf(n).length, wants), { ring: n });
     }
@@ -106,6 +108,7 @@ export function worldFindings(world, tables, { materialsOf = () => [], hallOrigi
             const cell = byId.get(cellId(expected.q, expected.r));
             if (cell && cell.wedge !== world.wedges[expected.side]) find(WORLD_CHECK.SHAPE, WORLD_CHECK_TEXT.wedges, { cellId: cell.id });
         }
+        if (n > whole) continue;
         for (const line of tables.lines) {
             const has = ringOf(n).filter(c => c.wedge === line.id).length;
             if (has !== n) find(WORLD_CHECK.SHAPE, WORLD_CHECK_TEXT.wedgeWidth(line.name, n, has), { ring: n });

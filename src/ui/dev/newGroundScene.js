@@ -24,7 +24,11 @@ export function setUpNewGroundScene() {
     const strict = world.cells.filter(c => c.ring >= 1 && !c.wild && open(c)).sort((a, b) => a.ring - b.ring);
     const picks = [];
     for (const kit of tables.kits) picks.push(...strict.filter(c => c.kit === kit.id).slice(0, PER_KIND));
-    const odd = world.cells.find(c => c.extreme?.kind === 'layout' && open(c));
+    // Past the strict rings the world holds only the places in sight: the odd one is found in the
+    // whole world and made in this one.
+    const far = World.previewWorld(world.seed).cells.find(c => c.extreme?.kind === 'layout' && open(c));
+    if (far) World.ensureCells([far.id], world);
+    const odd = far ? world.cells.find(c => c.id === far.id && c.extreme?.kind === 'layout') : null;
     if (odd) picks.push(odd);
     const settled = [];
     for (const cell of picks) {
