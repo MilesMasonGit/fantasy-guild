@@ -10,6 +10,7 @@ import { setMatBankLocked } from './hooks/useMatBankLock.js';
 import { setFullscreenViewOpen } from './hooks/useFullscreenViewLock.js';
 
 import { useUIModals } from './hooks/useUIModals.js';
+import { useGuidebookReplacesSettings } from './hooks/useGuidebookReplacesSettings.js';
 import { useEscapeLayer } from './utils/escapeLayers.js';
 import { useInspectTokenHandlers } from './hooks/useInspectTokenHandlers.js';
 import { useInspectFollowsToken } from './hooks/useInspectFollowsToken.js';
@@ -80,6 +81,7 @@ const NAV_VIEWS = ['guild', 'bank', 'shop', 'atlas', 'encyclopedia'];
  */
 const ReactRoot = () => {
     const ui = useUIModals();
+    useGuidebookReplacesSettings(ui.settings);
     const { onInspectToken, onClearInspect } = useInspectTokenHandlers(ui.inspect);
     useInspectFollowsToken(ui.inspect);
 

@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { cn } from '../../utils/cn.js';
 import { useEscapeLayer } from '../../utils/escapeLayers.js';
+import { useBesideNav } from '../../hooks/useBesideNav.js';
 import { CloseX } from '../base/CloseX.jsx';
 import { GUIDEBOOK_TEXT } from '../../../systems/quests/guidebookText.js';
 import { LIMES_TEXT } from '../../../systems/quests/limesText.js';
@@ -47,20 +48,22 @@ export function GuidebookPage({ page }) {
 /**
  * The Guidebook: the help window a click on the nav Limes opens, on the open screen's topic
  * (`limesTips.guidebookTopicFor`). Topics down the left, the page on the right, over the dimmed
- * game. Like every window it closes on its X and Escape, never on a click outside it.
+ * game. Like every window it closes on its X and Escape, never on a click outside it. It lies over
+ * the open screen beside the bubble menu, which stays clickable: choosing a bubble closes it.
  */
 export function Guidebook() {
     const { open, topic } = useGuidebook();
     useEscapeLayer(open, closeGuidebook);
+    const inset = useBesideNav(open);
     if (!open) return null;
     const shown = GUIDEBOOK_TEXT.topics.find(t => t.id === topic) || GUIDEBOOK_TEXT.topics[0];
     return (
-        <div data-guidebook className="fixed inset-0 z-(--z-modal) flex items-center justify-center bg-black/55 pointer-events-auto">
+        <div data-guidebook data-beside-nav="" className="fixed inset-y-0 z-(--z-modal) flex items-center justify-center bg-black/55 pointer-events-auto" style={{ left: 0, right: 0, ...inset }}>
             <section
                 role="dialog"
                 aria-modal="true"
                 aria-label={GUIDEBOOK_TEXT.title}
-                className={cn('flex flex-col w-[min(1120px,calc(100vw-48px))] h-[min(740px,calc(100vh-48px))] bg-[#2a1d0a] border-4 shadow-[8px_8px_0_#000]', EDGE)}
+                className={cn('flex flex-col w-[min(1120px,calc(100%-48px))] h-[min(740px,calc(100vh-48px))] bg-[#2a1d0a] border-4 shadow-[8px_8px_0_#000]', EDGE)}
             >
                 <header className={cn('shrink-0 flex items-center gap-3 px-3.5 py-2 bg-[#3a2810] border-b-4', EDGE)}>
                     <img src={LIMES_SRC} alt={LIMES_TEXT.name} draggable={false} className="w-16 h-16 -my-3.5 shrink-0" style={{ imageRendering: 'pixelated' }} />
