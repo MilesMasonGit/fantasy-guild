@@ -84,11 +84,14 @@ describe('the fight window and the mat show a hit the same way', () => {
             { kind: MOMENT.HEAL, on: 'hero', by: 'status', amount: 5 },
             { kind: MOMENT.TICK, on: 'enemy', by: 'status', amount: 2, statusId: 'effect_venom' },
             { kind: MOMENT.TICK, on: 'enemy', by: 'status', amount: 1, statusId: 'effect_burn' },
-            { kind: MOMENT.TICK, on: 'hero', by: 'status', amount: 1, statusId: 'effect_venom' }
+            { kind: MOMENT.TICK, on: 'hero', by: 'status', amount: 1, statusId: 'effect_venom' },
+            { kind: MOMENT.THORNS, on: 'enemy', by: 'status', amount: 2, tone: 'thorns' },
+            { kind: MOMENT.THORNS, on: 'hero', by: 'status', amount: 3, tone: 'thorns' }
         ];
         for (const m of cases) {
             const r = arena();
             say(m);
+            act(() => { vi.advanceTimersByTime(landedDelayMs(m)); });
             const el = landed(r.container, m.on);
             expect(el, JSON.stringify(m)).not.toBeNull();
             const tone = LANDED_TONE[landedToneName(m)];
@@ -118,6 +121,10 @@ describe('the fight window and the mat show a hit the same way', () => {
         expect(landedDelayMs({ by: 'hero', on: 'enemy' })).toBe(STRIKE_DELAY_MS);
         expect(landedDelayMs({ by: 'enemy', on: 'hero' })).toBe(0);
         expect(landedDelayMs({ by: 'status', on: 'enemy' })).toBe(0);
+        // Thorns on the hero came from the hero's own blow: with it, on the strike frame. On the
+        // enemy they came from the enemy's: at once.
+        expect(landedDelayMs({ kind: MOMENT.THORNS, by: 'status', on: 'hero' })).toBe(STRIKE_DELAY_MS);
+        expect(landedDelayMs({ kind: MOMENT.THORNS, by: 'status', on: 'enemy' })).toBe(0);
         const r = arena();
         say({ kind: MOMENT.HIT, on: 'enemy', by: 'hero', amount: 4 });
         act(() => { vi.advanceTimersByTime(STRIKE_DELAY_MS - 1); });
@@ -178,9 +185,16 @@ describe('the fight window and the mat show a hit the same way', () => {
             act(() => { vi.advanceTimersByTime(LANDED_MS); });
             expect(landed(r.container, who)).toBeNull();
         }
-        // A side of its own: a moment that names its tone (a Thorns hit on the attacker) wears it.
+        // A side of its own: a moment that names its tone wears it.
         say({ kind: MOMENT.HIT, on: 'hero', by: 'hero', amount: 2, tone: 'green' });
         expect(landed(r.container, 'hero').getAttribute('data-fight-splash-tone')).toBe('green');
+        // Thorns on the striker: the enemy pricked by the hero's Thorns, at once, with its thorn and drops.
+        say({ kind: MOMENT.THORNS, on: 'enemy', by: 'status', amount: 2, tone: 'thorns' });
+        const prick = landed(r.container, 'enemy');
+        expect(prick.getAttribute('data-fight-splash-tone')).toBe('thorns');
+        expect(prick.querySelector('[data-fight-landed-icon="thorn"]')).not.toBeNull();
+        expect(prick.querySelectorAll('[data-fight-splash-drop]')).toHaveLength(4);
+        act(() => { vi.advanceTimersByTime(LANDED_MS); });
         // A miss lands nothing: no drops.
         say({ kind: MOMENT.MISS, on: 'enemy', by: 'hero', amount: null });
         act(() => { vi.advanceTimersByTime(STRIKE_DELAY_MS); });

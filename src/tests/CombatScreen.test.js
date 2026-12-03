@@ -408,13 +408,30 @@ describe('the panel, the plate and the floats read the real fight', () => {
             expect(tops).toEqual([y, y + 24, y - 24, y]);
         });
 
-        it('a Thorns-like splash: any side, its own tone', () => {
+        it('a splash that names its tone: any side, its own tone', () => {
             const { heroId, enemyId } = buildFight();
             watchFightFloats()();
             const body = HeroMotion.bodyView(heroId);
             const a = playFloat({ heroId, instanceId: enemyId, kind: MOMENT.HIT, on: 'hero', by: 'enemy', amount: 3, tone: 'green' }, 0);
             expect(a.el.className).toContain('gi-ff-green');
             expect(parseFloat(a.el.style.left)).toBe(Math.round(body.x));
+        });
+
+        it('⭐ a Thorns splash on the striker: the hero pricked on their blow\'s strike frame, the enemy at once, a thorn and four drops', () => {
+            const { heroId, enemyId } = buildFight();
+            watchFightFloats()();
+            const body = HeroMotion.bodyView(heroId);
+            const enemy = BoardState.getTokenById(enemyId);
+            const onHero = playFloat({ heroId, instanceId: enemyId, kind: MOMENT.THORNS, on: 'hero', by: 'status', amount: 3, tone: 'thorns' }, 0);
+            expect(onHero.el.className).toContain('gi-ff-thorns');
+            expect(onHero.el.querySelector('[data-glyph="thorn"]')).not.toBeNull();
+            expect(parseFloat(onHero.el.style.left)).toBe(Math.round(body.x));
+            expect(onHero.options.delay).toBe(STRIKE_DELAY_MS);
+            const onEnemy = playFloat({ heroId, instanceId: enemyId, kind: MOMENT.THORNS, on: 'enemy', by: 'status', amount: 2, tone: 'thorns' }, 0);
+            expect(parseFloat(onEnemy.el.style.left)).toBe(Math.round(enemy.x));
+            expect(onEnemy.options.delay).toBe(0);
+            const drops = calls.filter(c => c.el.hasAttribute('data-fight-splash-drop'));
+            expect(drops).toHaveLength(8);
         });
 
         it('the matFx draw switch stops them', () => {

@@ -15,8 +15,8 @@ import { t } from '../../../../i18n/index.js';
 
 /**
  * A fight's numbers on the mat (owner's pick, 2026-11-05, "fewer floats"): every hit both ways, a
- * gold "Crit!" over a big number, "Miss", green heals and the red poison and burn ticks with their
- * drop or flame. Each splashes over the middle of the fighter it lands on and stays still, with the
+ * gold "Crit!" over a big number, "Miss", green heals, the red poison and burn ticks with their
+ * drop or flame, and Thorns with its thorn on the striker it pricked. Each splashes over the middle of the fighter it lands on and stays still, with the
  * fight window's colours, icons and timing (`hitLook.js`): white on the enemy, red on the hero. A
  * hit's damage types, "Weak!" and "Resisted" are the fight window's and the log's; an enemy's move
  * by name is said in a bubble over its bar (`CalloutLayer`). Built from the fight watch's moments
@@ -33,7 +33,7 @@ const LANE_ART_PX = Object.freeze([0, 12, -12]);
 const LANE_MS = LANDED_MS;
 
 /** The moments that float: an enemy's move alone (`MOVE`) is a bubble, not a float. */
-const FLOATS = new Set([MOMENT.HIT, MOMENT.CRIT, MOMENT.MISS, MOMENT.HEAL, MOMENT.TICK]);
+const FLOATS = new Set([MOMENT.HIT, MOMENT.CRIT, MOMENT.MISS, MOMENT.HEAL, MOMENT.TICK, MOMENT.THORNS]);
 
 /** `instanceId|side` → `{ at, lane }`: the last float's start on that fighter. */
 const lanes = new Map();
@@ -66,7 +66,8 @@ export function buildFloat(m) {
             el.className = `gi-fight-float ${tone}`;
             el.appendChild(span('gi-ff-number', `+${m.amount}`));
             break;
-        case MOMENT.TICK: {
+        case MOMENT.TICK:
+        case MOMENT.THORNS: {
             el.className = `gi-fight-float ${tone}`;
             const icon = document.createElement('img');
             const name = landedIcon(m);
