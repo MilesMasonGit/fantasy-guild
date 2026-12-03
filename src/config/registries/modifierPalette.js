@@ -197,9 +197,10 @@ export const MODIFIER_BUCKETS = ['flat', 'multiplier', 'percentage'];
  * ## `lentInReach` — a building in reach lends it to the heroes there
  *
  * A `heroOrGuild` row a building may carry too: read at the hero's place (the Token they work, else
- * the one their order is pinned to, `BoardState.placeTokenOf`) from the buildings in reach of it,
- * beside what the hero holds and the guild gives (Regen). The editors offer it on a Token and the
- * boot audit does not name it there.
+ * the one their order is pinned to, `BoardState.placeTokenOf`; for the eat point in a fight, the
+ * enemy fought) beside what the hero holds and the guild gives. Regen counts the buildings in reach
+ * of the place; Eat Threshold every rule reaching it. The editors offer it on a Token and the boot
+ * audit does not name it there.
  *
  * ## `fightSides` — which side of a fight reads it
  *
@@ -1089,6 +1090,26 @@ export const MODIFIER_PALETTE = [
         shape: MODIFIER_SHAPES.DETERMINISTIC,
         group: 'Combat',
         hint: 'How fast a hero heals out of a fight (1 health every 10 s). +50% heals half again as much. On gear, a perk, a Guild Hall star or a building: a building\'s heals the heroes in its reach (at the Token they work or the camp they wait by), never in a fight.'
+    },
+    {
+        /**
+         * Read by `ConsumptionSystem.eatPointOf` for a hurt hero holding Food: points added to the
+         * 25 % (`CONSUME_THRESHOLD`) below which they eat, from every scope of where they are (the
+         * enemy they fight, else the Token they work or wait by: the rules reaching it, the guild's
+         * and what the hero carries). No limit of its own: a hero at full HP never eats.
+         */
+        type: EFFECT_TYPES.EAT_THRESHOLD,
+        reads: { up: (n) => `eat Food ${n} sooner`, down: (n) => `eat Food ${n} later` },
+        label: 'Eat Threshold',
+        explains: 'When a hero eats Food (normally below 25% HP)',
+        when: 'never',
+        scales: 'value',
+        buckets: ['flat'],
+        heroOrGuild: true,
+        lentInReach: true,
+        shape: MODIFIER_SHAPES.DETERMINISTIC,
+        group: 'Combat',
+        hint: 'Points added to the share of HP below which a hero eats Food (25% alone): 5 makes them eat below 30%. Read where the hero is, in a fight or out: the enemy they fight, else the Token they work or the camp they wait by, from the buildings in reach there, what the hero carries and the guild. Several add up; a hero at full HP never eats.'
     },
 
     // The combat tricks (Second Wind, Unbreakable, Twin Shot and Double Cast, Shadowstep): each read

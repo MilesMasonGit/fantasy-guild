@@ -7,13 +7,14 @@ import { CONSUME_THRESHOLD } from '../../config/loopConstants.js';
 import * as HeroEffects from './HeroEffects.js';
 import { logger } from '../../utils/Logger.js';
 import { ENGINE_EVENTS } from '../core/engineEvents.js';
-import { EFFECT_TYPES } from '../effects/constants.js';
+import { EFFECT_TYPES, TARGET_CATEGORIES } from '../effects/constants.js';
 import { getGlobalAggregator } from '../effects/GuildModifiers.js';
 import { roundHalfUp } from '../../config/FormulaRegistry.js';
 import { doseKindsOf, DOSE, DOSE_LENGTH, isWorkMoment, workSkillMatches, lastingDoseLength, exactDoseLength, doseLengthSpan, poisonAttacksOf } from '../core/consumableRule.js';
 import { CARRIED_KIND } from '../../config/registries/carriedKinds.js';
 import * as BoardState from '../board/BoardState.js';
 import * as CycleSavings from '../board/CycleSavings.js';
+import * as TileModifiers from '../board/TileModifiers.js';
 import { getHeroCombatStyle } from '../combat/CombatFormulas.js';
 
 /**
@@ -37,10 +38,39 @@ import { getHeroCombatStyle } from '../combat/CombatFormulas.js';
 /** Fraction of max HP below which a hero reaches for food. */
 export { CONSUME_THRESHOLD };
 
-/** True when a vital has dropped below the threshold. */
+/** True when a vital has dropped below the base threshold, whatever raises it. */
 function isLow(vital) {
     if (!vital || !vital.max) return false;
     return vital.current / vital.max < CONSUME_THRESHOLD;
+}
+
+/**
+ * The share of max HP below which `hero` eats Food: `CONSUME_THRESHOLD` plus the Eat Threshold
+ * points read where they are: Token `instanceId` when given (the enemy fought; null for none), else
+ * the Token they are at (`BoardState.placeTokenOf`), with its every scope (the rules reaching it, the
+ * guild's, what the hero carries); with no place, the guild's and the hero's own. The constant itself
+ * when nothing gives points. No ceiling of its own: a hero at full HP never eats ({@link tryEat}).
+ */
+export function eatPointOf(hero, instanceId = undefined) {
+    if (!hero) return CONSUME_THRESHOLD;
+    const place = instanceId !== undefined ? instanceId : BoardState.placeTokenOf(hero.id);
+    const points = place
+        ? TileModifiers.resolveAxis(place, EFFECT_TYPES.EAT_THRESHOLD, 0, TARGET_CATEGORIES.ALL, hero.id)
+        : TileModifiers.resolveHeroAxis(null, EFFECT_TYPES.EAT_THRESHOLD, 0, TARGET_CATEGORIES.ALL, hero.id);
+    return points ? CONSUME_THRESHOLD + points / 100 : CONSUME_THRESHOLD;
+}
+
+/**
+ * Whether `hero` reaches for Food now: below the base threshold always; above it only a hurt hero
+ * with a meal in hand, below their eat point ({@link eatPointOf}). Asked in that order so a hero
+ * with no Food, most of them, never reads the eat point.
+ */
+function wantsMeal(hero, instanceId) {
+    const hp = hero.hp;
+    if (isLow(hp)) return true;
+    if (!hp?.max || !(hp.current < hp.max)) return false;
+    if (!stockedOfCategory(hero, 'food')) return false;
+    return hp.current / hp.max < eatPointOf(hero, instanceId);
 }
 
 /**
@@ -99,16 +129,17 @@ function consumeEquipped(hero, categoryId, { instanceId } = {}) {
 }
 
 /**
- * Eat if HP is low: one unit from the food slot. Drinks do not heal, in a fight or out: the drink
- * stays equipped and unspent, and its restore amount is ignored. The combat cost (the swing) is
- * charged by the caller. Food Healing (Burn) moves every meal. `instanceId`: where a
- * Preservation rule is read, the fight's enemy Token; left out, the Token the hero works.
+ * Eat if HP is below the hero's eat point ({@link eatPointOf}): one unit from the food slot. Drinks
+ * do not heal, in a fight or out: the drink stays equipped and unspent, and its restore amount is
+ * ignored. The combat cost (the swing) is charged by the caller. Food Healing (Burn) moves every
+ * meal. `instanceId`: where a Preservation rule and the eat point are read, the fight's enemy Token;
+ * left out, the Token the hero works (Preservation) or is at (the eat point).
  * @param {{instanceId?: string|null}} [options]
  * @returns {Array<{itemId: string, amount: number}>} what was eaten; empty if nothing.
  */
 export function tryEat(heroId, { instanceId } = {}) {
     const hero = HeroManager.getHero(heroId);
-    if (!hero || !isLow(hero.hp)) return [];
+    if (!hero || !wantsMeal(hero, instanceId)) return [];
     const meal = consumeEquipped(hero, 'food', { instanceId });
     return meal ? [meal] : [];
 }
