@@ -19,7 +19,7 @@ describe('QA panel', () => {
     function openPanel() {
         GameState.initNew();
         const view = render(React.createElement(TestDashboard));
-        fireEvent.click(view.getByTitle('Open QA Dashboard'));
+        fireEvent.click(view.getByLabelText('Open QA Dashboard'));
         return view;
     }
 

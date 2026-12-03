@@ -3,6 +3,7 @@ import { cn } from '../../utils/cn.js';
 import { EventBus } from '../../../systems/core/EventBus.js';
 import { ENGINE_EVENTS } from '../../../systems/core/engineEvents.js';
 import { useLiveMatEdges } from '../board/MatFitContext.jsx';
+import { NameTag, NAME_TAG_CLS } from '../board/TokenBadges.jsx';
 
 const ORB_OUTLINE_OFFSETS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
 
@@ -28,6 +29,58 @@ export function orbReachPx({ side = 'left', boxLeft, boxWidth, orbWidth, matLeft
     const centre = boxLeft + boxWidth / 2;
     if (side === 'right') return Math.round(matRight - ORB_MAT_OVERLAP_PX - (centre - orbWidth / 2));
     return Math.round(matLeft + ORB_MAT_OVERLAP_PX - (centre + orbWidth / 2));
+}
+
+/**
+ * How far into the screen a popped-out orb and its name reach, px from the menu's own edge of the
+ * screen: past the furthest of them, a window beside the nav (`useBesideNav`) covers nothing a
+ * hovered orb shows. Per orb: its box's place and width, the orb's width, its `orbReachPx` (none
+ * until the mat is measured: it pops to its box's place), the picture's see-through rim `rimPx`
+ * (`ORB_POP_CLS` slides it that much further) and its name's width, centred under it.
+ */
+export function navPoppedReachPx({ side = 'left', viewWidth, orbs }) {
+    let far = 0;
+    for (const { boxLeft, boxWidth, orbWidth, reach, rimPx = 0, nameWidth = 0 } of orbs) {
+        const slide = reach == null ? 0 : reach + (side === 'right' ? -rimPx : rimPx);
+        const centre = boxLeft + boxWidth / 2 + slide;
+        const half = Math.max(orbWidth, nameWidth) / 2;
+        far = Math.max(far, side === 'right' ? viewWidth - (centre - half) : centre + half);
+    }
+    return Math.ceil(far);
+}
+
+/** `navPoppedReachPx` for the bubble menu on screen, read from its orbs as they stand. */
+export function measureNavPoppedReach(nav, side, viewWidth) {
+    const orbs = [];
+    let probe = null;
+    for (const box of nav.querySelectorAll('[data-nav-bubble]')) {
+        const button = box.querySelector('[data-alpha-circle]');
+        if (!button) continue;
+        const r = box.getBoundingClientRect();
+        const reachAttr = box.getAttribute('data-orb-reach');
+        const slide = box.querySelector('[data-bubble-slide]');
+        const rimPx = slide ? 2 * (parseFloat(getComputedStyle(slide).getPropertyValue('--px')) || 0) : 0;
+        const label = button.getAttribute('aria-label') || '';
+        if (label && !probe) {
+            // The name is drawn only while hovered: measure one written the same way, unseen.
+            probe = document.createElement('span');
+            probe.className = `${NAME_TAG_CLS} absolute invisible pointer-events-none`;
+            probe.style.left = '0';
+            probe.style.top = '0';
+            nav.appendChild(probe);
+        }
+        if (probe) probe.textContent = label;
+        orbs.push({
+            boxLeft: r.left,
+            boxWidth: r.width,
+            orbWidth: button.offsetWidth,
+            reach: reachAttr == null ? null : Number(reachAttr),
+            rimPx,
+            nameWidth: label && probe ? probe.offsetWidth : 0
+        });
+    }
+    probe?.remove();
+    return navPoppedReachPx({ side, viewWidth, orbs });
 }
 
 /**
@@ -72,6 +125,8 @@ const HOVER_PAD_CLS = {
  * One circular menu button; `art` replaces the icon and `buttonProps` go on the button. `pip` reserves a
  * notification-pip slot. It rests tucked against the screen's edge and pops out, just onto the mat's edge, while hovered or focused; the
  * selected one (its screen open) stays out. Its box never moves: only the orb slides inside it.
+ * While hovered or focused its `label` shows under the orb (`data-nav-name`), at once, as the mat
+ * writes a Token's name; it rides on the sliding orb and takes no room in the column.
  */
 export const Bubble = React.forwardRef(({ icon: Icon, art, buttonProps, label, color, onClick, active = false, disabled = false, pip = false, side = 'left', id, children, droppableProps, isValidDrop }, ref) => {
     const handleClick = (e) => {
@@ -114,6 +169,12 @@ export const Bubble = React.forwardRef(({ icon: Icon, art, buttonProps, label, c
     }, [edges, side]);
     const pop = reach == null ? null : ORB_POP_CLS[side];
 
+    // The same moments as the CSS that pops the orb out: the box hovered (strips included) or
+    // anything in it focused.
+    const [hovered, setHovered] = React.useState(false);
+    const [focused, setFocused] = React.useState(false);
+    const named = (hovered || focused) && !!label;
+
     const out = active;
     return (
         <div
@@ -122,7 +183,11 @@ export const Bubble = React.forwardRef(({ icon: Icon, art, buttonProps, label, c
             {...droppableProps}
             data-nav-bubble={out ? 'out' : 'tucked'}
             data-orb-reach={reach ?? undefined}
-            className={cn('group relative isolate flex flex-col items-center rounded-full', HOVER_PAD_CLS[side], isValidDrop && 'ring-4 ring-gi-success')}
+            onPointerEnter={(e) => { if (e.pointerType !== 'touch') setHovered(true); }}
+            onPointerLeave={() => setHovered(false)}
+            onFocus={() => setFocused(true)}
+            onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false); }}
+            className={cn('group relative isolate flex flex-col items-center rounded-full', HOVER_PAD_CLS[side], named && 'z-10', isValidDrop && 'ring-4 ring-gi-success')}
         >
             <div
                 data-bubble-slide=""
@@ -137,7 +202,6 @@ export const Bubble = React.forwardRef(({ icon: Icon, art, buttonProps, label, c
                 style={pop ? { '--orb-reach': `${reach}px`, '--orb-bridge': `${Math.abs(reach)}px` } : undefined}
             >
             <button
-                title={label}
                 aria-label={label}
                 {...buttonProps}
                 onClick={handleClick}
@@ -181,6 +245,11 @@ export const Bubble = React.forwardRef(({ icon: Icon, art, buttonProps, label, c
                 <span className="absolute top-1 right-2 w-2.5 h-2.5 rounded-full bg-gi-danger border border-black/50" />
             )}
             {children}
+            {named && (
+                <span data-nav-name={label} aria-hidden="true" className="absolute top-full left-1/2 -translate-x-1/2 z-20 flex pointer-events-none select-none">
+                    <NameTag name={label} />
+                </span>
+            )}
             </div>
         </div>
     );

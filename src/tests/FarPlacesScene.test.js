@@ -44,7 +44,7 @@ describe('the QA panel\'s far places scene', () => {
     it('settles a path out to ring 4, lights rings 2 to 5, and past ring 3 the map shows only that place and its neighbours', () => {
         const home = Atlas.activeRegionId();
         const view = render(React.createElement(TestDashboard));
-        fireEvent.click(view.getByTitle('Open QA Dashboard'));
+        fireEvent.click(view.getByLabelText('Open QA Dashboard'));
         fireEvent.click(view.container.querySelector('[data-qa-far-places-scene]'));
         const far = `${STRICT_RINGS + 1},0`;
         const settled = ['0,0', '1,0', '2,0', '3,0', far];

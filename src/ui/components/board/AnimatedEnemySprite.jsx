@@ -132,7 +132,6 @@ export const AnimatedEnemySprite = ({
         <div
             className={cn('relative pointer-events-none select-none', className)}
             style={{ width: size, height: size }}
-            title={alt}
             data-sprite-outline={outline || undefined}
         >
             {/* The outline sheet: always in the tree (an empty box when off),

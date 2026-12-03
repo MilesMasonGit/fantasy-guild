@@ -3,8 +3,10 @@
 import { getTokenType } from '../../config/registries/tokenRegistry.js';
 import { recipesForToken } from '../../config/registries/recipePoolRegistry.js';
 import { catchItemIds, hasCatchPools } from '../../config/registries/catchPools.js';
-import { getPaletteEntry } from '../../config/registries/modifierPalette.js';
+import { getPaletteEntry, isCombatStyleScope } from '../../config/registries/modifierPalette.js';
 import { isSkillId } from '../../config/registries/skillRegistry.js';
+import { isEnemyDef } from '../../config/registries/enemyProfile.js';
+import { lentSide } from '../core/fightReachRule.js';
 import { reachOf, reachCovers, RELATION } from '../../config/registries/reachRegistry.js';
 import { KEYWORD, statementsOf, stationSkillOf } from '../effects/statements.js';
 import { EFFECT_TYPES, TARGET_CATEGORIES } from '../effects/constants.js';
@@ -61,13 +63,19 @@ function itemsOfType(def) {
  * Tokens, an item rule only Tokens that make the item. The aggregator holds a narrowed rule on
  * every Token it reaches and only its reader picks it out, so without this a Mining rule would
  * light a Field.
+ *
+ * A building's fight rule (a side, `fightReachRule.lentSide`) and a combat style's XP reach only
+ * enemies: the fights there read the one (`FightReach`), a defeat there the other
+ * (`CombatResolutionProcessor`), and a node's work neither.
  */
 export function narrowingFits(payload, def) {
+    if (lentSide(payload)) return isEnemyDef(def);
     const category = payload?.category;
     if (!category || category === TARGET_CATEGORIES.ALL) return true;
     const kind = getPaletteEntry(payload.type)?.categories;
     if (kind === 'item') return itemsOfType(def).has(category);
     const sameSkill = () => String(skillOfType(def) || '').toLowerCase() === String(category).toLowerCase();
+    if (kind === 'skill' && isCombatStyleScope(category)) return isEnemyDef(def);
     if (kind === 'skill') return sameSkill();
     // Preservation names a skill (that work's materials) or something its heroes carry (any Token).
     if (kind === 'skillOrCarried') return !isSkillId(category) || sameSkill();

@@ -408,7 +408,8 @@ describe('⭐ the owner\u2019s look of 2026-11-30, second round', () => {
         for (const title of titles) {
             expect(title.className).toContain('whitespace-nowrap');
             expect(title.className).toContain('text-ellipsis');
-            expect(title.getAttribute('title')).toBeTruthy();
+            expect(title.getAttribute('data-tip')).toBeTruthy();
+            expect(title.hasAttribute('title')).toBe(false);
             expect(title.querySelector('[data-card-title-text]')).not.toBeNull();
         }
         expect(CARD_MAX_WIDTH_PX).toBeGreaterThan(CARD_WIDTH_PX);

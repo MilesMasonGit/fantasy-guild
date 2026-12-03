@@ -353,7 +353,7 @@ const CornerIcon = ({ open, count, problem }) => (
             data-banner-corner={open ? 'open' : 'hidden'}
             data-banner-count={count}
             data-banner-problem={problem ? 'true' : undefined}
-            title={open ? t('banners.corner.hide') : t('banners.corner.show')}
+            data-tip={open ? t('banners.corner.hide') : t('banners.corner.show')}
             aria-pressed={open}
             onClick={() => SettingsManager.set(BANNERS_SHOWN_SETTING, !open)}
             className="flex items-center gap-1 px-1 cursor-pointer font-pixel ui-text-body font-bold"

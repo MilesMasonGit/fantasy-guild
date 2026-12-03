@@ -48,7 +48,8 @@ const place = (el, pointer) => {
  * The game's one tooltip: a dark box in the chamfer pixel frame that follows the pointer. Wraps a single child
  * element and adds pointer handlers to it (the child's own handlers still run).
  *
- * Plain browser `title` tips are for icon buttons only; everything else uses this.
+ * No browser `title` tips anywhere (the lint keeps them out): a rich tip wraps its control in
+ * this, a one-line tip on a plain element is its `data-tip` (`TipLayer`).
  *
  * ⚠️ Following the pointer moves the box directly (a transform on its own node), never through
  * React state, so the panel underneath does not re-render while the cursor moves. Only this
@@ -127,6 +128,64 @@ const TipBox = forwardRef(function TipBox({ title, lines = [], content, maxWidth
         </div>
     );
 });
+
+/** The attribute that gives a plain element a one-line game tooltip (`TipLayer`). */
+export const TIP_ATTR = 'data-tip';
+
+/**
+ * The element whose `data-tip` speaks for `target`: the nearest one up its tree. An empty
+ * `data-tip` stops the search, so a control can keep an outer element's tip off itself.
+ */
+export function tipOwner(target) {
+    const el = target?.closest?.(`[${TIP_ATTR}]`);
+    return el && el.getAttribute(TIP_ATTR) ? el : null;
+}
+
+/**
+ * The one listener behind every `data-tip`: the game's tooltip, at once, for whatever plain
+ * element under the pointer carries one, so a control needs one attribute where it used to need
+ * a browser `title`. Mounted once at the root. Like `Tooltip`: never for touch, hidden while a
+ * button is held, and after a press it stays hidden until the pointer moves to another element.
+ */
+export const TipLayer = () => {
+    const [tip, setTip] = useState(null);
+    useEffect(() => {
+        let current = null;
+        let currentText = null;
+        let pressed = null;
+        const show = (el) => {
+            const text = el ? el.getAttribute(TIP_ATTR) : null;
+            if (el === current && text === currentText) return;
+            current = el;
+            currentText = text;
+            setTip(el ? { el, text } : null);
+        };
+        const onMove = (e) => {
+            if (e.pointerType === 'touch' || e.buttons) { show(null); return; }
+            const el = tipOwner(e.target);
+            if (el !== pressed) pressed = null;
+            show(pressed ? null : el);
+        };
+        const onDown = (e) => { pressed = tipOwner(e.target); show(null); };
+        const onLeave = () => { pressed = null; show(null); };
+        document.addEventListener('pointerover', onMove, true);
+        document.addEventListener('pointermove', onMove, { capture: true, passive: true });
+        document.addEventListener('pointerdown', onDown, true);
+        document.documentElement.addEventListener('pointerleave', onLeave);
+        window.addEventListener('blur', onLeave);
+        return () => {
+            document.removeEventListener('pointerover', onMove, true);
+            document.removeEventListener('pointermove', onMove, { capture: true });
+            document.removeEventListener('pointerdown', onDown, true);
+            document.documentElement.removeEventListener('pointerleave', onLeave);
+            window.removeEventListener('blur', onLeave);
+        };
+    }, []);
+    // An element removed under a still pointer leaves its tip up until the pointer moves; a press,
+    // the usual way a control goes, has already hidden it.
+    if (!tip || !tip.el.isConnected) return null;
+    return <FloatingTip title={tip.text} anchor={tip.el} tipProps={{ 'data-tip-layer': true }} />;
+};
 
 /**
  * The same tooltip for a caller that decides itself when it shows (a Token resting under the

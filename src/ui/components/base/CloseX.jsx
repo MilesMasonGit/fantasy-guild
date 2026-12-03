@@ -12,7 +12,6 @@ export const CloseX = ({ onClick, label = 'Close', className, ...rest }) => (
     <button
         type="button"
         aria-label={label}
-        title={label}
         data-close-x
         onClick={onClick}
         className={cn('ui-icon-button shrink-0 p-0 bg-transparent border-0 cursor-pointer flex items-center justify-center', className)}

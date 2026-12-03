@@ -199,7 +199,7 @@ const EquipSlotBody = memo(function EquipSlotBody({ heroId, slot, itemId, quanti
                     unequipOrAnnounce(EquipmentManager, heroId, slot);
                 }
             }}
-            title={missing ? t('equipment.missing', { item: itemId })
+            data-tip={missing ? t('equipment.missing', { item: itemId })
                 : unmet ? t('equipment.unmet', { item: item.name, needs: needsLine(item) }) : undefined}
             style={item ? itemTintStyle(item) : undefined}
             className={cn(

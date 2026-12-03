@@ -95,7 +95,7 @@ export const ItemDrawerBody = ({ entry, lastUse = null, onUsed = null }) => {
                 <button
                     type="button"
                     data-item-drawer-look-up
-                    title={t('encyclopedia.lookUp')}
+                    data-tip={t('encyclopedia.lookUp')}
                     aria-label={t('encyclopedia.lookUp')}
                     onClick={() => lookUpItem(entry.id)}
                     className="ui-icon-button shrink-0 w-8 h-8 flex items-center justify-center text-gi-muted hover:text-white cursor-pointer"
@@ -147,7 +147,7 @@ export const ItemDrawerBody = ({ entry, lastUse = null, onUsed = null }) => {
                                     tone={KIT_BUTTON_TONE.MAIN}
                                     onClick={use}
                                     buttonClassName="py-1 px-3 text-xs"
-                                    title={t('bank.drawer.useTip', { count: takeCount.toLocaleString('en-US'), item: template.name })}
+                                    data-tip={t('bank.drawer.useTip', { count: takeCount.toLocaleString('en-US'), item: template.name })}
                                     data-item-drawer-use
                                 >
                                     {t('bank.drawer.use', { count: takeCount.toLocaleString('en-US') })}
@@ -157,7 +157,7 @@ export const ItemDrawerBody = ({ entry, lastUse = null, onUsed = null }) => {
                                 tone={KIT_BUTTON_TONE.MAIN}
                                 onClick={() => setConfirming(takeCount)}
                                 buttonClassName="py-1 px-3 text-xs"
-                                title={t('bank.drawer.sellTip', { count: takeCount.toLocaleString('en-US'), item: template.name })}
+                                data-tip={t('bank.drawer.sellTip', { count: takeCount.toLocaleString('en-US'), item: template.name })}
                                 data-item-drawer-sell
                             >
                                 {t('bank.drawer.sell', { count: takeCount.toLocaleString('en-US') })}

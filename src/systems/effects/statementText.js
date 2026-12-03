@@ -1,5 +1,5 @@
 import { KEYWORD, WHEN, getKeyword, statementsOf, effectEntryOf, firingChanceOf } from './statements.js';
-import { statusBlockOf } from './effectLibrary.js';
+import { statusBlockOf, statusHasStrength } from './effectLibrary.js';
 import { MODIFIER_SHAPES } from '../../config/registries/modifierPalette.js';
 import { getTriggerEvent, isFightMoment, isCarriedMoment, everyOf, healthBelowOf, momentWords } from '../../config/registries/triggerRegistry.js';
 import { getRestrictionKind, limitOf } from '../../config/registries/restrictionPalette.js';
@@ -9,7 +9,8 @@ import { getRole } from '../../config/registries/roleRegistry.js';
 import { filtersPhrase } from '../../config/registries/filterRegistry.js';
 import { magnitudeParts, MAGNITUDE_KIND } from '../../config/registries/magnitudeRegistry.js';
 import { getPlacement, placementOf } from '../../config/registries/placementRegistry.js';
-import { EFFECT_TYPES } from './constants.js';
+import { EFFECT_TYPES, FIGHT_SIDE } from './constants.js';
+import { CONSUME_THRESHOLD } from '../../config/loopConstants.js';
 import { damageTypeLabel } from '../../config/registries/damageTypes.js';
 import { articleOf } from './toolNames.js';
 import { stationKindLabel } from '../../config/registries/tokenConstants.js';
@@ -731,6 +732,25 @@ function subjectPlace(c, plural, selfNoun) {
     return { words: segs(noun, reach), singular: p.singular };
 }
 
+/** The side of a fight a rule names (`'hero'` or `'enemy'`), or null for any other word or none. */
+const fightSideOf = (payload) => (payload?.side === FIGHT_SIDE.HERO || payload?.side === FIGHT_SIDE.ENEMY ? payload.side : null);
+
+/**
+ * Who a building's fight rule, Regen or eat point changes, in words: "heroes fighting in reach",
+ * "enemies in reach", "heroes in reach" ("here", "anywhere on the mat" by its reach). The people,
+ * never the Tokens its filter names: a fight rule reaches the fights at enemies, a hero's rule the
+ * heroes at a place. `one`: "a hero fighting in reach"; `capital` opens a line.
+ */
+function whoSegments(c, { one = false, capital = false } = {}) {
+    const p = placeOf(c.statement, c.names);
+    const reach = p.self ? segs(' ', d('here', p.R)) : p.bothHere ? segs(' ', d('here and in reach', p.R)) : p.reachWords;
+    const noun = c.side === FIGHT_SIDE.ENEMY ? (one ? 'an enemy' : 'enemies')
+        : c.side === FIGHT_SIDE.HERO ? (one ? 'a hero fighting' : 'heroes fighting')
+            : (one ? 'a hero' : 'heroes');
+    const word = capital ? noun.charAt(0).toUpperCase() + noun.slice(1) : noun;
+    return segs(d(word, c.side ? 'side' : null), reach);
+}
+
 /** "a 5% chance", "an 8% chance", "an 11% chance": the article as the number is said aloud. */
 function chanceArticle(size, capital = true) {
     const an = /^8/.test(size) || /^1[18](\D|$)/.test(size);
@@ -961,57 +981,121 @@ const EFFECT_LINES = {
         },
         placed: true
     },
-    [EFFECT_TYPES.ACCURACY]: { verbs: ['Decreases', 'Increases'], thing: (c) => c.T('the hero\'s chance to miss'), unit: () => 'points' },
+    // A building's combat rule (a `side`) says who it changes in reach (`c.who`); any other names the hero.
+    [EFFECT_TYPES.ACCURACY]: {
+        verbs: ['Decreases', 'Increases'],
+        thing: (c) => (c.who ? segs(c.T('chance to miss'), ' of ', c.who) : c.T('the hero\'s chance to miss')),
+        unit: () => 'points'
+    },
     [EFFECT_TYPES.DAMAGE]: {
         verbs: ['Increases', 'Decreases'],
-        thing: (c) => c.T('the hero\'s damage'),
+        thing: (c) => (c.who ? segs(c.T('damage'), ' of ', c.who) : c.T('the hero\'s damage')),
         tail: (c) => (c.payload.bucket === 'flat' ? ' per hit' : '')
     },
-    [EFFECT_TYPES.DODGE]: { verbs: ['Increases', 'Decreases'], thing: (c) => c.T('the chance attacks on the hero miss'), unit: () => 'points' },
-    [EFFECT_TYPES.CRIT_CHANCE]: { verbs: ['Increases', 'Decreases'], thing: (c) => c.T('the chance to crit'), unit: () => 'points' },
+    [EFFECT_TYPES.DODGE]: {
+        verbs: ['Increases', 'Decreases'],
+        thing: (c) => (c.who ? segs(c.T('chance attacks on'), ' ', c.who, ' ', c.T('miss')) : c.T('the chance attacks on the hero miss')),
+        unit: () => 'points'
+    },
+    [EFFECT_TYPES.CRIT_CHANCE]: {
+        verbs: ['Increases', 'Decreases'],
+        thing: (c) => (c.who ? segs(c.T('chance to crit'), ' of ', c.who) : c.T('the chance to crit')),
+        unit: () => 'points'
+    },
     [EFFECT_TYPES.TYPE_DAMAGE]: {
         verbs: ['Increases', 'Decreases'],
-        thing: (c) => (c.payload.category
+        thing: (c) => segs(c.payload.category
             ? segs(d(damageTypeLabel(c.payload.category), c.C), ' ', c.T('damage'))
-            : segs(c.T('damage of'), ' ', d('every type', c.C))),
+            : segs(c.T('damage of'), ' ', d('every type', c.C)), c.who ? segs(' of ', c.who) : []),
         unit: () => 'percent'
     },
     [EFFECT_TYPES.TYPE_RESIST]: {
         verbs: ['Decreases', 'Increases'],
-        thing: (c) => (c.payload.category
-            ? segs(d(damageTypeLabel(c.payload.category), c.C), ' ', c.T('damage taken'))
-            : segs(c.T('damage taken of'), ' ', d('every type', c.C))),
+        thing: (c) => {
+            if (c.who) {
+                const type = c.payload.category ? segs(d(damageTypeLabel(c.payload.category), c.C), ' ', c.T('damage')) : segs(c.T('damage of'), ' ', d('every type', c.C));
+                return segs(type, ' ', c.who, ' ', c.T('take'));
+            }
+            return c.payload.category
+                ? segs(d(damageTypeLabel(c.payload.category), c.C), ' ', c.T('damage taken'))
+                : segs(c.T('damage taken of'), ' ', d('every type', c.C));
+        },
         unit: () => 'percent'
     },
     [EFFECT_TYPES.SUNDER]: {
         saysZero: true,
         // Below 1 it does nothing (`CombatFormulas.sunderOf`).
-        line: (c) => (Number(c.payload.value) > 0
-            ? segs(c.T('Decreases each of the target\'s resistances by'), ' ', d(String(Number(c.payload.value)), 'value'), ', never below 0')
-            : segs(c.T('Sunder'), ' ', d('does nothing', 'value')))
+        line: (c) => {
+            if (!(Number(c.payload.value) > 0)) return segs(c.T('Sunder'), ' ', d('does nothing', 'value'));
+            const size = d(String(Number(c.payload.value)), 'value');
+            return c.who
+                ? segs(c.T('Decreases each resistance of'), ' ', c.who, ' by ', size, ', never below 0')
+                : segs(c.T('Decreases each of the target\'s resistances by'), ' ', size, ', never below 0');
+        }
     },
-    [EFFECT_TYPES.SWING_TIME]: { verbs: ['Increases', 'Reduces'], thing: (c) => c.T('the time between attacks') },
-    [EFFECT_TYPES.FOOD_HEALING]: { verbs: ['Increases', 'Decreases'], thing: (c) => c.T('how much Food heals in a fight') },
-    [EFFECT_TYPES.HP_REGEN]: { verbs: ['Increases', 'Decreases'], thing: (c) => c.T('the hero\'s healing outside fights') },
+    [EFFECT_TYPES.SWING_TIME]: {
+        verbs: ['Increases', 'Reduces'],
+        thing: (c) => (c.who ? segs(c.T('time between attacks'), ' of ', c.who) : c.T('the time between attacks'))
+    },
+    [EFFECT_TYPES.FOOD_HEALING]: {
+        verbs: ['Increases', 'Decreases'],
+        thing: (c) => (c.who ? segs(c.T('how much Food heals'), ' ', c.who) : c.T('how much Food heals in a fight'))
+    },
+    [EFFECT_TYPES.HP_REGEN]: {
+        placed: true,
+        verbs: ['Increases', 'Decreases'],
+        thing: (c) => (c.who ? segs(c.T('healing outside fights'), ' of ', c.who) : c.T('the hero\'s healing outside fights'))
+    },
+    [EFFECT_TYPES.EAT_THRESHOLD]: {
+        placed: true,
+        unit: () => 'points',
+        line: (c) => {
+            const way = c.T(c.up ? 'sooner' : 'later');
+            if (c.carried) return segs(c.T('Hero eats Food'), ' ', c.n, ' ', way);
+            // The eat point it makes, from the base (`CONSUME_THRESHOLD`); a hero never eats at full HP.
+            const below = c.payload.bucket === 'flat'
+                ? ` (below ${chanceFigure(Math.min(100, Math.max(0, CONSUME_THRESHOLD * 100 + (Number(c.payload.value) || 0))))}% HP)`
+                : '';
+            const who = c.who ? whoSegments(c, { capital: true }) : c.T('Every hero');
+            return segs(who, ' ', c.T(c.who ? 'eat Food' : 'eats Food'), ' ', c.n, ' ', way, below);
+        }
+    },
+    // A fighter's own, from a status: never a place.
+    [EFFECT_TYPES.THORNS]: {
+        placed: true,
+        line: (c) => segs(c.T('Attackers take'), ' ', c.n, ' ', c.T(c.up ? 'damage each hit' : 'less damage each hit'))
+    },
     [EFFECT_TYPES.KILL_HEAL]: {
-        line: (c) => segs(c.T('The hero heals'), ' ', c.n, ' ', c.T(c.up ? 'health on each defeat' : 'less health on each defeat'))
+        line: (c) => (c.who
+            ? segs(whoSegments(c, { capital: true }), ' ', c.T('heal'), ' ', c.n, ' ', c.T(c.up ? 'health on each defeat' : 'less health on each defeat'))
+            : segs(c.T('The hero heals'), ' ', c.n, ' ', c.T(c.up ? 'health on each defeat' : 'less health on each defeat')))
     },
     [EFFECT_TYPES.LAST_STAND]: {
         prefix: 'Once a fight,',
-        chance: (c) => c.T('a defeating blow leaves the hero at 1 health')
+        chance: (c) => (c.who
+            ? segs(c.T('a defeating blow leaves'), ' ', whoSegments(c, { one: true }), ' ', c.T('at 1 health'))
+            : c.T('a defeating blow leaves the hero at 1 health'))
     },
-    [EFFECT_TYPES.TWIN_STRIKE]: { chance: (c) => c.T('an attack hits twice, consuming ammo once') },
-    [EFFECT_TYPES.DODGE_CRIT]: { chance: (c) => c.T('that after a dodge, the hero\'s next hit is a crit') },
+    [EFFECT_TYPES.TWIN_STRIKE]: {
+        chance: (c) => (c.who
+            ? segs(c.T('an attack by'), ' ', whoSegments(c, { one: true }), ' ', c.T('hits twice, consuming ammo once'))
+            : c.T('an attack hits twice, consuming ammo once'))
+    },
+    [EFFECT_TYPES.DODGE_CRIT]: {
+        chance: (c) => (c.who
+            ? segs(c.T('that after a dodge, the next hit of'), ' ', whoSegments(c, { one: true }), ' ', c.T('is a crit'))
+            : c.T('that after a dodge, the hero\'s next hit is a crit'))
+    },
     [EFFECT_TYPES.STATUS_IMMUNITY]: {
         saysZero: true,
         // A switch, read as `> 0`: the words name the status, never a number.
         line: (c) => (Number(c.payload.value) > 0
-            ? segs(d(statusName(c.payload.category, c.names), c.C), ' ', c.T('can\'t be applied to the hero'))
+            ? segs(d(statusName(c.payload.category, c.names), c.C), ' ', c.T(c.who ? 'can\'t be applied to' : 'can\'t be applied to the hero'), c.who ? segs(' ', c.who) : [])
             : segs(c.T('No immunity to'), ' ', d(statusName(c.payload.category, c.names), c.C)))
     },
     [EFFECT_TYPES.STATUS_MAX_STACKS]: {
         verbs: ['Increases', 'Decreases'],
-        thing: (c) => segs(c.T('how many times'), ' ', d(statusName(c.payload.category, c.names), c.C), ' ', c.T('stacks on the hero'))
+        thing: (c) => segs(c.T('how many times'), ' ', d(statusName(c.payload.category, c.names), c.C), ' ', c.T(c.who ? 'stacks on' : 'stacks on the hero'), c.who ? segs(' ', c.who) : [])
     },
     [EFFECT_TYPES.BONUS_DROP]: {
         placed: true,
@@ -1042,10 +1126,14 @@ function effectLineSegments(statement, names) {
     const skillVocabulary = ['skill', 'skillOrCarried', 'combatStyle'].includes(entry.categories);
     const skill = skillVocabulary && skillDef ? skillDef : null;
     const style = !!skill && COMBAT_SKILL_IDS.includes(skill.id);
-    // A guild rule and a hero's own reach no place; a building's says where (TERMS: "in reach").
-    const placeless = carried || !!entry.guildOnly || !!entry.heroOnly || !!entry.heroOrGuild;
+    // A guild rule and a hero's own reach no place; a building's says where (TERMS: "in reach"). A
+    // combat rule reaches a place only through its side; Regen and the eat point from a building in
+    // reach (`lentInReach`), the whole mat's reading as the guild's.
+    const side = !carried && entry.heroOnly ? fightSideOf(payload) : null;
+    const lent = !carried && !!entry.lentInReach && reachOf(statement) !== REACH.BOARD;
+    const placeless = carried || !!entry.guildOnly || (!!entry.heroOnly && !side) || (!!entry.heroOrGuild && !lent);
     const c = {
-        names, payload, statement, carried, C, placeless,
+        names, payload, statement, carried, C, placeless, side,
         up: value > 0,
         skill: skill?.name || null,
         // "an Alchemy cycle": the article agrees with the skill that follows it.
@@ -1056,11 +1144,12 @@ function effectLineSegments(statement, names) {
         T: (text) => fx(d(text, 'type'), payload.type),
         S: (after = '') => (skill ? segs(d(skill.name, C), after) : [])
     };
+    c.who = side || lent ? whoSegments(c) : null;
     const unit = row.unit ? row.unit(c) : null;
     c.n = d(lineSize(entry, payload, unit), 'value');
 
     // "No change to Speed": a zero says nothing, so it names no place either.
-    if (!value && !entry.flag && !row.saysZero) return segs(c.T(`No change to ${effectName(entry, payload.type)}`), entry.heroOnly && !carried ? COMBAT_REACH : '');
+    if (!value && !entry.flag && !row.saysZero) return segs(c.T(`No change to ${effectName(entry, payload.type)}`), entry.heroOnly && !carried && !side ? COMBAT_REACH : '');
     let line;
     if (row.line) {
         line = row.line(c);
@@ -1076,7 +1165,7 @@ function effectLineSegments(statement, names) {
     }
     const where = row.placed ? [] : c.where;
     if (!entry.heroOnly) return segs(line, where);
-    return segs(line, styleScopeSegments(statement, carried), carried ? '' : COMBAT_REACH);
+    return segs(line, styleScopeSegments(statement, carried), carried || side ? '' : COMBAT_REACH);
 }
 
 /** The body of the sentence — keyword, payload, filter. */
@@ -1385,9 +1474,14 @@ export function rulesLinesOf(def, names = {}) {
 export function statusLineOf(entry) {
     const block = statusBlockOf(entry);
     if (!block) return '';
-    const stacking = block.stacks > 1
-        ? `stacks up to ${block.stacks}, its rules once per stack`
-        : 'does not stack (landing again renews it)';
+    const strong = statusHasStrength(entry);
+    const stacking = strong
+        ? (block.stacks > 1
+            ? `each landing adds its tier, up to ${block.stacks} landings, and its rules count once per tier`
+            : 'only its first landing counts, at its tier')
+        : block.stacks > 1
+            ? `stacks up to ${block.stacks}, its rules once per stack`
+            : 'does not stack (landing again renews it)';
     const lasting = block.ticks
         ? `lasts ${block.ticks} ${block.ticks === 1 ? 'tick' : 'ticks'}, never past the fight`
         : 'lasts until the fight ends';

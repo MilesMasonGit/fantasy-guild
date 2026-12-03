@@ -43,6 +43,8 @@ import { authoredHallSky } from '../../config/registries/hallStarRegistry.js';
 import { hallStarFindings, hallRequiredFindings } from './hallStarRule.js';
 import { gearDefenceFindings } from './gearDefenceRule.js';
 import { effectStackFindings } from './effectStackRule.js';
+import { fightReachFindings } from './fightReachRule.js';
+import { thornsFindings } from './thornsRule.js';
 import { authoredEvents } from '../../config/registries/eventRegistry.js';
 import { eventProblems, EVENT_BIOMES } from '../../config/eventTable.js';
 import { worldTables } from '../../config/registries/worldTablesRegistry.js';
@@ -184,7 +186,6 @@ function auditTokens(out) {
 
         auditRetiredEffectShape(out, where, def);
         auditEffectRefs(out, where, def);
-        auditCombatAxes(out, where, def);
         auditGuildOnlyAxes(out, where, def);
         auditHeroOrGuildAxes(out, where, def);
         auditEnemyCounts(out, where, def);
@@ -319,31 +320,6 @@ function auditEnemyLeftovers(out, where, def) {
     }
 }
 
-/**
- * A combat number on a Token that is not an enemy reaches nobody.
- *
- * `CombatFormulas` reads Armor, Accuracy, Block, Resistance and Damage off a
- * **hero's** aggregator, and only two things write there: an item, which lends
- * its numbers to the hero carrying it, and an enemy, which lends them to the
- * hero fighting it. A Forge with `Provides Armor` is authored, saved, loaded and
- * read by nothing — the "authored but inert" failure this project keeps paying
- * for, so it is named out loud instead.
- */
-function auditCombatAxes(out, where, def) {
-    if (isEnemyDef(def)) return;
-
-    for (const statement of statementsOf(def)) {
-        if (statement?.keyword !== KEYWORD.PROVIDES) continue;
-        const entry = getPaletteEntry(statement.payload?.type);
-        if (!entry?.heroOnly) continue;
-
-        out.push(finding(where,
-            `has a ${entry.label} rule, but that only reaches a hero from an item they ` +
-            `carry or an enemy they fight — this Token is neither, so the rule does nothing. ` +
-            `Put it on an item, or on an enemy Token.`));
-    }
-}
-
 /** A guild-only rule (Recovery, Loadout Slots) on a Token or an item: only a Guild Hall star's reaches anyone. */
 function auditGuildOnlyAxes(out, where, def) {
     for (const statement of statementsOf(def)) {
@@ -356,12 +332,15 @@ function auditGuildOnlyAxes(out, where, def) {
     }
 }
 
-/** A hero-or-guild rule (Regen) on a Token: only a hero's gear, perks or a Guild Hall star reach anyone. */
+/**
+ * A hero-or-guild rule (Salvage) on a Token: only a hero's gear, perks or a Guild Hall star reach
+ * anyone. One a building in reach lends (Regen, `lentInReach`) is not named.
+ */
 function auditHeroOrGuildAxes(out, where, def) {
     for (const statement of statementsOf(def)) {
         if (statement?.keyword !== KEYWORD.PROVIDES) continue;
         const entry = getPaletteEntry(statement.payload?.type);
-        if (!entry?.heroOrGuild) continue;
+        if (!entry?.heroOrGuild || entry.lentInReach) continue;
         out.push(finding(where,
             `has a ${entry.label} rule, but a Token's ${entry.label} reaches nobody: only a hero's gear, ` +
             `perks or a Guild Hall star give it. Put it on an item, a perk or a star.`));
@@ -889,6 +868,26 @@ function auditEffectStacks(out) {
     }
 }
 
+/**
+ * A building's fight rules: a combat number on a Token that is no enemy reaches the fights in its
+ * reach only through its side, so one with none (or a side no fight reads there) does nothing; a
+ * side anywhere else is ignored. The rule lives in `fightReachRule.js`, shared with the CMS's data
+ * integrity tab and its pack check.
+ */
+function auditFightReach(out) {
+    const findings = fightReachFindings({
+        tokens: TOKENS, items: ITEMS, effects: EFFECTS, skillPerks: authoredSkillPerks(), ladder: authoredMasteryLadder(), sky: authoredHallSky()
+    });
+    for (const f of findings) {
+        out.push(finding(f.entityType === 'Mastery Ladder' ? 'The Mastery Ladder' : `${f.entityType} "${f.entityId}"`, f.message));
+    }
+}
+
+/** Thorns off a status (it does nothing), or on a status that cannot add its sources up (`thornsRule.js`). */
+function auditThorns(out) {
+    for (const f of thornsFindings({ effects: EFFECTS })) out.push(finding(`Effect "${f.entityName}"`, f.message));
+}
+
 /** An item's Coin worth, a Shop Token's coins or an enemy's Coin drop the game cannot read, shared with the CMS Economy Audit. */
 function auditCoinWorth(out) {
     for (const f of coinWorthFindings({ items: ITEMS })) out.push(finding(`${f.entityType} "${f.entityId}"`, f.message));
@@ -923,7 +922,7 @@ export function auditContent({ starterCamp = null } = {}) {
     const out = [];
     const steps = [
         auditTokens, auditEffects, auditItems, auditItemEffects, auditLifecycle, auditUnknownRefs, auditTools, auditSpots, auditSummons, auditFish, auditCrime, auditPerks, auditMastery, auditHallStars,
-        auditGearDefence, auditEffectStacks, auditCoinWorth, auditEvents, auditWorldBiomes,
+        auditGearDefence, auditEffectStacks, auditFightReach, auditThorns, auditCoinWorth, auditEvents, auditWorldBiomes,
         (o) => auditStarterCamp(o, starterCamp)
     ];
     for (const step of steps) {

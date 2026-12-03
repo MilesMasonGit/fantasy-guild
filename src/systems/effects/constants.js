@@ -55,6 +55,9 @@ export const EFFECT_TYPES = {
     BETTER_CATCH: 'BETTER_CATCH',
     // Moves how many stacks of one status (the category, a status effect's id) can build up on the bearer — LiveEffects.
     STATUS_MAX_STACKS: 'STATUS_MAX_STACKS',
+    // Thorns: damage whoever lands a hit on the bearer takes, from the bearer's statuses only, every
+    // source added (`LiveEffects.thornsOf`) — CombatAttackProcessor.
+    THORNS: 'THORNS',
     // How long the bearer's swing takes, as a percentage: negative is faster — CombatFormulas.
     SWING_TIME: 'SWING_TIME',
     // How much a meal heals the bearer, as a percentage (Burn: -50%); drinks never heal — ConsumptionSystem.
@@ -73,8 +76,12 @@ export const EFFECT_TYPES = {
     DODGE_CRIT: 'DODGE_CRIT',
     FAIL_CHANCE: 'FAIL_CHANCE', // Chance for failure/debuff
     // Regen: how fast a hero heals out of a fight, as a percentage on 1 HP every 10 s. From what the
-    // hero carries and the guild, never a Token — hero/regen.js.
+    // hero carries, the guild, and the buildings in reach of where the hero is — hero/regen.js.
     HP_REGEN: 'HP_REGEN',
+    // Eat Threshold: points added to the share of max HP below which a hero eats Food (25 % alone),
+    // read where the hero is: the enemy Token they fight, else the Token they work or wait by —
+    // ConsumptionSystem.
+    EAT_THRESHOLD: 'EAT_THRESHOLD',
 
     // Blocks NEW applications of the named status (its id is the aggregator category);
     // never strips stacks already carried.
@@ -180,3 +187,10 @@ export const TARGET_CATEGORIES = {
     ALL: 'ALL',
     COMBAT: 'combat'
 };
+
+/**
+ * The side of a fight a building's fight rule changes (its payload's `side`): the heroes fighting an
+ * enemy standing in its reach, or the enemies standing there. The same words as the fight moments'
+ * sides (`combat/FightHooks.SIDE`).
+ */
+export const FIGHT_SIDE = Object.freeze({ HERO: 'hero', ENEMY: 'enemy' });

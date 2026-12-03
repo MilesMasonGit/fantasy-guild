@@ -42,7 +42,7 @@ describe('the QA panel\'s settle scene', () => {
     it('meets every ring-1 place\'s price and settles nothing; each then settles with no enemies', () => {
         const home = Atlas.activeRegionId();
         const view = render(React.createElement(TestDashboard));
-        fireEvent.click(view.getByTitle('Open QA Dashboard'));
+        fireEvent.click(view.getByLabelText('Open QA Dashboard'));
         fireEvent.click(view.container.querySelector('[data-qa-settle-scene]'));
         expect(Atlas.activeRegionId()).toBe(home);
         const states = World.cellStatesNow();

@@ -290,16 +290,16 @@ describe('the audit names a combat rule that reaches nobody', () => {
         const findings = auditContent();
         const mine = findings.filter((f) => f.where.includes('fixture_confused_forge'));
 
-        // ⚠️ The wording generalised in Effects Robustness P4. The check keys on
-        // the palette's `heroOnly` flag rather than on `group === 'Combat'`,
-        // because `STATUS_IMMUNITY` has exactly the same property and is not
-        // combat — so the message can no longer say "combat numbers".
-        expect(mine.some((f) => /only reaches a hero/.test(f.what))).toBe(true);
+        // The check keys on the palette's `heroOnly` flag rather than on
+        // `group === 'Combat'`, because `STATUS_IMMUNITY` has exactly the same
+        // property and is not combat. A building's rule now reaches the fights in
+        // its reach through a side, so the words name the missing side.
+        expect(mine.some((f) => /rule with no side, so it reaches no fight/.test(f.what))).toBe(true);
     });
 
     it('says nothing about the same rule on an ENEMY, where it does work', () => {
         const findings = auditContent();
         const mine = findings.filter((f) => f.where.includes('fixture_corrosive_enemy'));
-        expect(mine.some((f) => /combat numbers only reach a hero/.test(f.what))).toBe(false);
+        expect(mine.some((f) => /side/.test(f.what))).toBe(false);
     });
 });

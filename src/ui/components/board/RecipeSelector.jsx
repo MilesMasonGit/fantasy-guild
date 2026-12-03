@@ -18,7 +18,7 @@ import { t } from '../../../i18n/index.js';
 export const RecipeOutput = ({ out }) => {
     if (!out) return null;
     if (out.typeId) return <TokenSprite typeId={out.typeId} surface={TOKEN_SURFACE.INSPECT} size={CHOICE_PICTURE_PX} alt="" />;
-    return <ItemIcon item={out.itemId} size={CHOICE_PICTURE_PX} />;
+    return <ItemIcon item={out.itemId} size={CHOICE_PICTURE_PX} title={null} />;
 };
 
 /** The recipe picked, on one line, as a link to its Encyclopedia page, with a line under it (what a summon works). */
@@ -29,14 +29,14 @@ export const RecipeName = ({ recipeId, name, sub }) => (
                 type="button"
                 data-card-recipe-link={recipeId}
                 data-card-title
-                title={`${name}: ${t('encyclopedia.lookUp')}`}
+                data-tip={`${name}: ${t('encyclopedia.lookUp')}`}
                 onClick={(e) => { e.stopPropagation(); lookUpRecipe(recipeId); }}
                 className="self-stretch min-w-0 ui-text-body font-bold text-white hover:underline cursor-pointer text-left whitespace-nowrap overflow-hidden text-ellipsis"
             >
                 <span data-card-title-text>{name}</span>
             </button>
         ) : (
-            <span data-card-title title={name} className="min-w-0 ui-text-body font-bold text-white whitespace-nowrap overflow-hidden text-ellipsis">
+            <span data-card-title data-tip={name} className="min-w-0 ui-text-body font-bold text-white whitespace-nowrap overflow-hidden text-ellipsis">
                 <span data-card-title-text>{name}</span>
             </span>
         )}

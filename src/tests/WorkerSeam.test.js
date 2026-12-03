@@ -110,6 +110,23 @@ describe('the worker seam answers from flags and claims', () => {
         expect(BoardState.displayPointOf('hero_2')).toEqual(B);
     });
 
+    it('placeTokenOf: the Token worked, else the Token the order is pinned to, else nothing', () => {
+        const small = put('fixture_seam_small', A, 10);
+        expect(BoardState.placeTokenOf('hero_1')).toBeNull();
+        Orders.orderAt('hero_1', A);
+        expect(BoardState.placeTokenOf('hero_1')).toBe(small.id);
+
+        // A spot order has no Token; a pinned order whose hero has not arrived is at its Token.
+        Orders.orderAt('hero_2', B);
+        expect(BoardState.placeTokenOf('hero_2')).toBeNull();
+        BoardState.setFlag('hero_2', { ...BoardState.flagOf('hero_2'), pinnedTo: small.id });
+        expect(BoardState.workTokenOf('hero_2')).toBeNull();
+        expect(BoardState.placeTokenOf('hero_2')).toBe(small.id);
+        BoardState.setFlag('hero_2', { ...BoardState.flagOf('hero_2'), pinnedTo: 'tok_gone' });
+        expect(BoardState.placeTokenOf('hero_2')).toBeNull();
+        expect(BoardState.placeTokenOf(null)).toBeNull();
+    });
+
     it('recall clears all three answers', () => {
         const small = put('fixture_seam_small', A, 10);
         Orders.orderAt('hero_1', A);

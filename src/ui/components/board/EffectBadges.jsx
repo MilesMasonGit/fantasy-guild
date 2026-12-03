@@ -94,7 +94,7 @@ export const EffectChip = ({ badge, small = false, className }) => {
                 data-effect-badge-item={badge.itemId}
                 data-effect-badge-held={badge.held ? 'true' : undefined}
                 // ⚠️ An empty title hides the native title of a ribbon the chip sits in.
-                title=""
+                data-tip=""
                 onClick={stop}
                 style={badge.held ? { borderColor: 'color-mix(in srgb, var(--color-ui-gold) 70%, transparent)' } : undefined}
                 className={cn(
@@ -128,7 +128,7 @@ const HeroChip = ({ hero, heroDef, badgeOf }) => {
             <span
                 data-effect-badge="hero"
                 data-effect-badge-hero={hero.heroId}
-                title=""
+                data-tip=""
                 onClick={stop}
                 className="inline-flex items-center justify-self-start self-start px-0.5 py-px bg-black/65 border-2 border-white/20 cursor-help"
             >

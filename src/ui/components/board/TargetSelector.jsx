@@ -36,7 +36,7 @@ export const TargetName = ({ target, art = true }) => (
             {art
                 ? <span className="ui-text-body font-bold text-white truncate">{target.name}</span>
                 : (
-                    <span data-card-title title={target.name} className="ui-text-body font-bold text-white whitespace-nowrap overflow-hidden text-ellipsis">
+                    <span data-card-title data-tip={target.name} className="ui-text-body font-bold text-white whitespace-nowrap overflow-hidden text-ellipsis">
                         <span data-card-title-text>{target.name}</span>
                     </span>
                 )}

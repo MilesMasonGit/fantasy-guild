@@ -67,7 +67,7 @@ function Picker({ testId, choices, placeholder, selectedId, onPick, Icon }) {
                             type="button"
                             data-qa-pick={c.id}
                             onClick={() => onPick(c)}
-                            title={c.id}
+                            data-tip={c.id}
                             className={cn(
                                 'w-full flex items-center gap-2 px-1 text-left text-xs hover:bg-gi-primary/20',
                                 c.id === selectedId && 'bg-gi-primary/25 text-gi-primary font-bold'
@@ -169,7 +169,7 @@ export const TestDashboard = /* @__PURE__ */ React.memo(() => {
                 <button
                     onClick={() => setIsOpen(true)}
                     className="fixed bottom-4 right-4 z-(--z-dev-tools) p-3 rounded-full bg-gi-primary text-black shadow-lg hover:scale-110 transition-transform flex items-center gap-2 font-bold"
-                    title="Open QA Dashboard"
+                    aria-label="Open QA Dashboard"
                 >
                     <Bug className="w-5 h-5" /> QA
                 </button>
@@ -209,7 +209,7 @@ export const TestDashboard = /* @__PURE__ */ React.memo(() => {
                                     className={cn(inputClass, 'w-16')}
                                 />
                                 <button onClick={onGive} className={cn(buttonClass, 'shrink-0')}>Give</button>
-                                <button onClick={onDrop} className={cn(buttonClass, 'shrink-0')} title="Drop the amount as one pile on the mat">Drop</button>
+                                <button onClick={onDrop} className={cn(buttonClass, 'shrink-0')} data-tip="Drop the amount as one pile on the mat">Drop</button>
                             </div>
                             <div className="grid grid-cols-2 gap-1">
                                 <button
@@ -369,11 +369,11 @@ export const TestDashboard = /* @__PURE__ */ React.memo(() => {
                                 <button className={buttonClass} onClick={() => setShowAnimationStudio(true)}>
                                     Animation Studio
                                 </button>
-                                <button className={buttonClass} onClick={onSaveCamp} disabled={saving} title="Save this mat as the Starter Camp, to review on the CMS's Starter Camp page">
+                                <button className={buttonClass} onClick={onSaveCamp} disabled={saving} data-tip="Save this mat as the Starter Camp, to review on the CMS's Starter Camp page">
                                     Save camp to CMS
                                 </button>
                             </div>
-                            <label className="flex items-center gap-2 text-xs text-gi-text cursor-pointer select-none" title="Lets the landmarks and the Tokens the camp laid be removed from their card (every Token can be dragged)">
+                            <label className="flex items-center gap-2 text-xs text-gi-text cursor-pointer select-none" data-tip="Lets the landmarks and the Tokens the camp laid be removed from their card (every Token can be dragged)">
                                 <input type="checkbox" checked={layoutEditing} onChange={(e) => onLayoutEditing(e.target.checked)} />
                                 Remove landmarks
                             </label>

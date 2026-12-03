@@ -455,7 +455,8 @@ describe('the Shop panel', () => {
         expect(row(view, 'fixture_sp_forest')).toBeTruthy();
         overflowList(view);
         const buttons = [...view.container.querySelectorAll('button')];
-        expect(buttons.map(b => b.title).sort()).toEqual(['Close Shop', 'Scroll left', 'Scroll right']);
+        expect(buttons.map(b => b.getAttribute('aria-label')).sort()).toEqual(['Close Shop', 'Scroll left', 'Scroll right']);
+        expect(view.container.querySelector('[title]')).toBeNull();
     });
 
     it('an affordable card can be picked up; its payload lands through the mat (from.shop)', () => {

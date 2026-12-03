@@ -78,6 +78,16 @@ export function statusBlockOf(entry) {
 }
 
 /**
+ * Whether a status has a strength: one of its rules provides a row marked `statusStrength` (Thorns).
+ * Each landing that counts then adds its scale to the strength, and its rules count once per point of
+ * strength instead of once per stack (`LiveEffects`).
+ */
+export function statusHasStrength(entry) {
+    if (!statusBlockOf(entry)) return false;
+    return statementsOf(entry).some(s => s?.keyword === KEYWORD.PROVIDES && !!getPaletteEntry(s.payload?.type)?.statusStrength);
+}
+
+/**
  * The title the player is shown: name plus numeral (`Shrimp Trawler III` at scale 3).
  *
  * ⚠️ The numeral is the ONLY number allowed in a title. The magnitude lives in the generated

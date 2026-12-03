@@ -71,7 +71,7 @@ export const MaximizeButton = ({ onClick, label = t('fight.window.maximize'), ..
     <button
         type="button"
         aria-label={label}
-        title={label}
+        data-tip={label}
         onClick={onClick}
         className="ui-icon-button shrink-0 relative p-0 bg-transparent border-0 cursor-pointer"
         style={{ width: CLOSE_X_PX, height: CLOSE_X_PX }}
@@ -205,7 +205,7 @@ export const FightTabView = ({ heroId, tab, still, landed = null, rootRef = null
                         type="button"
                         data-fight-tab-open={heroId}
                         aria-label={label}
-                        title={label}
+                        data-tip={label}
                         onClick={onOpen}
                         className="flex items-center gap-1.5 p-0 m-0 border-0 bg-transparent text-left"
                         style={{ cursor: 'inherit' }}
