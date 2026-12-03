@@ -1,0 +1,127 @@
+{
+  "vein": {
+    "ok": true,
+    "id": "tok_1796309136844_mxqp2",
+    "uses": 3,
+    "sent": "hero_YOSVwdb-",
+    "heroes": [
+      "hero_YOSVwdb-"
+    ],
+    "bodies": [
+      "hero_YOSVwdb-"
+    ]
+  },
+  "l3_vein_worked_a": {
+    "frame": {
+      "x": 869,
+      "y": 71,
+      "width": 332,
+      "height": 462
+    },
+    "charges": "2 of 3 left",
+    "strips": []
+  },
+  "l3_vein_worked_b": {
+    "frame": {
+      "x": 869,
+      "y": 71,
+      "width": 332,
+      "height": 462
+    },
+    "charges": "1 of 3 left",
+    "strips": []
+  },
+  "l3_vein_worked_mat": {
+    "x": 970.546875,
+    "y": 542.546875,
+    "width": 128,
+    "height": 128,
+    "timer": null,
+    "fill": null,
+    "work": true
+  },
+  "l3_vein_refreshing_card": {
+    "frame": {
+      "x": 869,
+      "y": 102,
+      "width": 332,
+      "height": 431
+    },
+    "charges": null,
+    "strips": [
+      {
+        "kind": "refresh",
+        "state": "running",
+        "text": "Recharging0:55"
+      }
+    ]
+  },
+  "l3_vein_refreshing_mat": {
+    "x": 970.546875,
+    "y": 542.546875,
+    "width": 128,
+    "height": 128,
+    "timer": "0:55",
+    "fill": "2",
+    "work": false
+  },
+  "stump": {
+    "ok": true,
+    "treeId": "tok_1796309131641_upgga"
+  },
+  "l3_stump_regrowing_card": {
+    "frame": {
+      "x": 104,
+      "y": 263,
+      "width": 332,
+      "height": 118
+    },
+    "charges": null,
+    "strips": [
+      {
+        "kind": "regrow",
+        "state": "running",
+        "text": "Regrowing into an Oak Tree0:54"
+      }
+    ]
+  },
+  "l3_stump_regrowing_mat": {
+    "x": 205.6875,
+    "y": 124.59375,
+    "width": 128,
+    "height": 128,
+    "timer": "0:53",
+    "fill": "2",
+    "work": false
+  },
+  "spot": {
+    "ok": true,
+    "id": "tok_1796309168360_rqxdx",
+    "how": "landNow"
+  },
+  "l3_spot_leaving_card": {
+    "frame": {
+      "x": 675,
+      "y": 162,
+      "width": 332,
+      "height": 751
+    },
+    "charges": null,
+    "strips": [
+      {
+        "kind": "leave",
+        "state": "running",
+        "text": "Leaves the mat19:57"
+      }
+    ]
+  },
+  "l3_spot_leaving_mat": {
+    "x": 537.046875,
+    "y": 473.4375,
+    "width": 128,
+    "height": 128,
+    "timer": "19:57",
+    "fill": "0",
+    "work": false
+  }
+}

@@ -770,17 +770,6 @@
   .gi-name-shimmer::after { animation: none; }
 }
 
-/* A count ring gliding to its new value (owner, 2026-10-01): a Token's charges
-   and a spawner's count. Only the ring whose value changed animates; at rest
-   nothing runs. `ringRow.js` (`GLIDING_RINGS`) says why this is CSS, not the frame clock. */
-.gi-ring-glide {
-  transition: stroke-dashoffset 800ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .gi-ring-glide { transition: none; }
-}
-
 @layer utilities {
 
   /* Standard Icon Sizes */

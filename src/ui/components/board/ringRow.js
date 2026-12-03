@@ -1,5 +1,5 @@
 /**
- * Rings: a number inside a ring that fills or empties, for charges, a cycle and XP. The mat's
+ * Rings: a number inside a ring that fills or empties, for a cycle and XP. The mat's
  * Tokens no longer draw them: a worked Token shows its work bar (`WorkBarLayer`).
  */
 import { countdownText } from '../../../utils/Formatters.js';
@@ -13,29 +13,12 @@ export const RING_D_U = 40;
 export const RING_STROKE_U = RING_D_U * 3 / 28;
 
 /**
- * The count rings that GLIDE to a new value instead of jumping: a Token's charges, by a CSS
- * transition (`gi-ring-glide`, ~0.8 s). Why CSS and not the frame clock: the browser runs it with
- * no JavaScript, only the ring whose value changed animates, and a ring at rest costs nothing.
- */
-export const GLIDING_RINGS = Object.freeze(new Set(['charges']));
-
-/**
  * The cycle ring's number: the time left (`countdownText`), never below 1s while the cycle is
  * still running (it reads `3s`, `2s`, `1s`).
  */
 export function cycleSecondsText(elapsedMs, cycleTimeMs) {
     if (!(cycleTimeMs > 0)) return '';
     return countdownText(Math.max(1000, cycleTimeMs - (elapsedMs || 0)));
-}
-
-/**
- * How full the charges ring is: charges left over the Token's starting
- * charges, clamped to 1. No starting count to compare against reads as full.
- */
-export function chargesFraction(usesRemaining, startingUses) {
-    if (usesRemaining == null) return null;
-    if (!(startingUses > 0)) return 1;
-    return Math.max(0, Math.min(1, usesRemaining / startingUses));
 }
 
 /**

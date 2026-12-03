@@ -54,12 +54,12 @@ function src(overrides = {}) {
 }
 
 describe('the words', () => {
-    it('a depleted Token: Recharging, and when; waiting for a Token nearby, no time', () => {
+    it('a depleted Token: Recharging, and when; its own Orchard gone, it never recharges and says so', () => {
         const at = { id: 'v', typeId: 'vein' };
         expect(respawnLine(at, { mode: 'refill', resting: true, inMs: 240000 }, src()))
             .toMatchObject({ label: 'Recharging', text: '4m 0s', tip: `Depleted · recharges in 4m${NB}0s` });
         expect(respawnLine(at, { mode: 'refill', resting: true, paused: true, owners: ['orchard'] }, src()))
-            .toMatchObject({ label: 'Recharging', text: '–', tip: 'Depleted · recharges only while its own Apple Orchard stands', tone: 'warning', alert: true });
+            .toMatchObject({ label: 'Won’t recharge: no Apple Orchard', text: '–', tip: 'Depleted · recharges only while its own Apple Orchard stands', tone: 'warning', alert: true });
     });
 
     it('before it runs out, how it comes back: a refill after its rest, a regrow as what it leaves', () => {
@@ -82,10 +82,10 @@ describe('the words', () => {
     it('a growth waiting says why, with no time, and leaves the hover to its problem mark', () => {
         const at = { id: 's', typeId: 'stump' };
         expect(growthLine(at, { inMs: 0, into: 'sapling', paused: true, owners: ['forest'], cost: [] }, src()))
-            .toMatchObject({ text: '–', tip: 'Regrows into Oak Sapling only while its own Oak Forest stands', alert: true });
+            .toMatchObject({ label: 'Won’t regrow: no Oak Forest', text: '–', tip: 'Regrows into Oak Sapling only while its own Oak Forest stands', alert: true, state: 'paused' });
         // A Stump whose tree no Forest plants never comes back.
         expect(growthLine(at, { inMs: 0, into: 'sapling', paused: true, owners: [], cost: [] }, src()))
-            .toMatchObject({ text: '–', tip: 'Won’t regrow: no Forest or Orchard plants an Oak Sapling', alert: true });
+            .toMatchObject({ label: 'Won’t regrow: no Forest or Orchard', text: '–', tip: 'Won’t regrow: no Forest or Orchard plants an Oak Sapling', alert: true });
         const cost = [{ itemId: 'item_seedling', quantity: 1 }];
         expect(growthLine(at, { inMs: 0, into: 'sapling', stopped: true, short: ['item_seedling'], cost, owners: [] }, src()))
             .toMatchObject({ text: '–', tip: 'Stopped: needs 1 Oak Seedling to regrow into Oak Sapling', alert: true });

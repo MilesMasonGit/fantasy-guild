@@ -311,6 +311,16 @@ describe('the card: the Charges cell, never a chance', () => {
         const plain = placeAt('nc_plain_vein', AT.x, AT.y);
         expect(cycleOf('nc_plain_vein', plain.id)).toMatchObject({ uses: 3, full: null });
     });
+
+    it('a depleted vein has no count: its refresh strip says when it comes back', () => {
+        const vein = placeAt('nc_vein', AT.x, AT.y);
+        expect(Charges.applyDelta(vein, -5)).toMatchObject({ remaining: 0, depleted: true });
+        expect(Respawn.isResting(vein)).toBe(true);
+        const model = tokenCardModel('nc_vein', vein.id);
+        expect(model.blocks.find(b => b.id === CARD_BLOCK.CYCLE)).toMatchObject({ uses: null, full: null });
+        const strips = model.blocks.find(b => b.id === CARD_BLOCK.STATUS).strips;
+        expect(strips).toEqual([expect.objectContaining({ kind: 'refresh', line: 'Recharging', time: '0:05', state: 'running' })]);
+    });
 });
 
 describe('the ledger reads a whole count', () => {

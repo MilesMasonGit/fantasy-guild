@@ -219,9 +219,20 @@ Token.
   2026-11-20, T-553): gems for Mining, treasure for Fishing, and each enemy's
   banner map and other rare drops, so Lucky reaches them; no plain drop line
   carries a rare find. *(`rareTables.js`, `RareTables.js`)*
-- **Charges** (`uses`): one is spent per cycle by default; at 0 the Token is
-  removed, unless its type **respawns** (below). `null` = unlimited (Workbench,
-  Furnace, Cooking Pot).
+- **Charges** (`uses`, owner 2026-12-02, the node lifecycle): each cycle spends one.
+  A node that **comes back** (a Respawns block: veins, bushes, trees, fruit trees,
+  the Geode and the rest) holds a whole count and starts full; at 0 it is
+  **depleted**: it recharges in place after its rest, all at once, or falls to
+  what it leaves behind (a Stump) (§Transforms, Respawn). A Token with no
+  Respawns block leaves the mat at 0 (an enemy; a node placed with a count and
+  no way back). `null` = unlimited (Workbench, Furnace, Cooking Pot). There is
+  **no chance to end** anywhere: a type that still authors only the retired
+  `endChance` holds `max(1, round(100 / endChance))` charges until the content
+  packs replace it (`tokenConstants.chargesOf`). **The card's Charges cell**
+  reads "8 of 10 left" (a Token with no full count: "8 left"); a depleted node
+  shows its recharge or regrowth as a status strip instead, and the mat shows
+  its depleted look and that countdown (§3 Respawn). No charge count on the mat.
+  *(`Charges.js`, `NodeLife.chargesOf`, `tokenCard.js`)*
 - **Stations and supports never wear out** (owner 2026-10-24, brief 230 S1a): a
   `Works as` station, and a support (a Token whose rules help its neighbours by
   standing there: an `Acts as` capability, or a standing Provides or Grants that
@@ -329,20 +340,21 @@ from its Forest.
   and the CMS.
 - A transform keeps the Token's origin, starts fresh clocks and loses any cycle
   in progress. *(`TimedChanges.js`)*
-- **A growth may need a Token in reach and cost an item** (brief 230 S2a; the
-  CMS Grows block's **Needs one of these in reach** and **Costs when it
-  grows**): a Stump grows into its Tree only while a Forest of its species
-  stands within its reach; without one its clock **stands still** where it is
-  (a Forest planted later carries on from there) and it says so with a yellow
-  mark ("Needs an Oak Forest nearby to grow"). When it falls due it pays its
+- **A Stump grows back only while its own Forest stands, and may cost an item**
+  (owner 2026-12-02; the CMS Grows block's **Costs when it grows**): a tree
+  belongs to the Forest that planted it (`instance.tether`), wherever it is moved,
+  through its Stump and back; which types own which is worked out from the
+  spawners, not authored (`groveTieOf`). Its Stump regrows only while that Forest
+  stands. **A lone Stump never regrows**: its Forest demolished, its clock stands
+  still for good, its card reads "Won't regrow: no Oak Forest" and it wears the
+  yellow mark ("Needs its own Oak Forest to grow"). When it falls due it pays its
   cost (a seedling) from the Bank, then the loot on the mat, only once its new
   Token has landed; short of it, it is **stopped** at its finish, says "Needs
   Oak Seedling" over itself as it stops (the red callout look of "Needs Coal",
   no more often than that) and wears the yellow mark, and grows the tick one
-  arrives. Every Stump asks for its Forest (T-597). The Forest answer is
-  read once per Token when its neighbourhood changes, never per tick, like Grow
-  Time. Its card and inspection say what it waits for, needs and pays.
-  *(`Growth.js`, `TileModifiers.nearbyGateMet`)*
+  arrives. Its card says what it waits for, needs and pays, and the mat shows its
+  regrowth's countdown under it (a bar and the time left).
+  *(`Growth.js`, `Groves.ownGateMet`)*
 - **Grow Time** (brief 230 S1a): a support in reach speeds a growth and a
   refill's rest (`Provides Grow Time −X %`, aimed by tag or id, or narrowed to
   the growing Token's skill: its own, or what it grows into). Speed-ups stack,
@@ -352,21 +364,22 @@ from its Forest.
   never per tick, so a day's catch-up does not pay it 86,400 times.
   *(`TileModifiers.growTimeOf`)*
 - **Respawn** (every vein and tree uses it): a Token type with a
-  Respawns block in the CMS comes back after it runs out. *Refill*: it stays
-  where it stands, **resting** (greyed, a countdown bubble), nobody can work it,
-  and after its time (12 s by default, at least 1 s) it refills to full at once.
+  Respawns block in the CMS comes back after it runs out of charges. *Refill*: it
+  stays where it stands, **depleted** (greyed or its resting sprite), nobody can
+  work it, and after its time (12 s by default, at least 1 s) it recharges to full
+  at once. **The mat shows its countdown** under it, as a bar filling and the time
+  left ("2:10", the card strip's clock); its card's status strip reads
+  "Recharging" with the same clock (`nodeCountdown.js`, `WorkBarLayer`).
   A refill may name a **resting sprite** (brief 230 S3): while it rests it is
   drawn as that picture instead of greyed: **each ore has its own spent-vein
   picture** with its countdown and no message (owner 2026-11-20, T-628; a code
-  placeholder until the art); its card and inspection then name it ("Copper Ore Vein:
-  resting, refills in 0:42"), and so does its hover. A refill that falls due
+  placeholder until the art). A refill that falls due
   part-way through a tick is worked only for the rest of that tick, so the
-  catch-up's 1 s steps mine exactly what live play does. A refill may also
-  **need a Token in reach** (brief 230 S2b; the CMS Respawns block's **Refills
-  only with one of these in reach**): without one its rest **stands still**
-  where it is, as a Stump's growth does (above), it wears the yellow mark
-  ("Needs an Apple Orchard nearby to refill") and its card and inspection say
-  it waits for one; one placed later carries the rest on from there.
+  catch-up's 1 s steps mine exactly what live play does. Until every fruit tree
+  regrows from a Bare Token its Orchard owns, the Apple Tree's refill still names
+  its Orchard (`respawn.needsNearby`, a bridge): it recharges only while its own
+  Orchard stands, and with that Orchard gone reads "Won't recharge: no Apple
+  Orchard".
   *Regrow*: it becomes its `into` Token (Oak Tree → Oak Stump), whose own
   growth brings it back. Its hero moves on with no red alert; it is never
   depleted (no On Depleted rules, not counted as used up); a Stump still
@@ -378,16 +391,16 @@ from its Forest.
   could do (brief 230 S2a: skill, level, tool and rule checked against what it
   grows into): "Waiting for Oak Stump", and they fell the tree the moment it
   stands. A Stump that is not coming back
-  (no Forest in reach, or stopped for want of its seedling) is nothing to wait
-  for: idle as before, and so is a resting Token whose refill needs a Token in
-  reach that is not there (a Bare apple tree with no Orchard). Worked out when
+  (its own Forest gone, or stopped for want of its seedling) is nothing to wait
+  for: idle as before, and so is a Bare apple tree whose own Orchard is gone.
+  Worked out when
   the flag's words, the speech or the idle mark ask, never on the flag's pass,
   so it costs a catch-up nothing.
   *(`Respawn.js`, `Flags.waitingOf`)*
-- **Mining** (brief 230 S3; veins and refills ship): a **vein** runs dry after
-  **about five uses** (one rule for veins and trees alike, owner 2026-11-20,
-  T-627), refills all at once after its rest (about a minute, set per ore in
-  the CMS), shows its ore's spent-vein picture while it rests, and stays where
+- **Mining** (brief 230 S3; veins and refills ship): a **vein** is depleted
+  after its charges (owner 2026-12-02: about ten, a refresh of a few minutes, set
+  per ore by the balancer), recharges all at once after its rest, shows its
+  ore's spent-vein picture while it rests, and stays where
   it stands. **Mines don't spawn veins**: a Mine is a support (below).
   Each metal tier of vein asks that tier of pickaxe,
   metals 20 levels apart, and the vein's rare finds (gems) are a rare table
@@ -401,13 +414,13 @@ from its Forest.
   standard floor (§7). A miner waiting on a resting vein waits silently (above).
   *(`OutputRules.doubleItemDrop`, `Respawn.restingSpriteOf`)*
 - **Forestry**: every wood (oak, fir, birch, maple, mahogany, ebony, cedar) has
-  its spawner Forest, Trees and Stumps (above); a Tree becomes its Stump after
-  about five uses (T-627); better trees ask better axes (T-624).
+  its spawner Forest, Trees and Stumps (above); a Tree falls to its Stump when its
+  charges are spent; better trees ask better axes (T-624).
 - **Orchards** (brief 230 S2b; built as content shapes, the S8 pack ships
   them): a fruit tree is **picked, not felled**. Fruiting, it is worked for its
   fruit; picked empty it rests **Bare** (its resting sprite, per fruit) and
-  then fruits again all at once in place, a refill that **needs an Orchard of
-  its fruit in reach** (above): a Bare tree with none stays Bare. An **Orchard**
+  then fruits again all at once in place, a refill that **needs its own Orchard**
+  (above, a bridge): a Bare tree whose Orchard is gone stays Bare. An **Orchard**
   is a spawner that plants full fruit trees within its reach (up to
   its allowance, a seed each; a Bare tree still counts toward it) and a support
   that speeds its trees' fruiting (`Provides Grow Time −X % to [its tree]`,
@@ -493,8 +506,12 @@ per water type is content.
   carried. The Trap's Raw Shrimp needs none. A failed cycle catches
   nothing and keeps its bait.
 - **Water never runs out** (`wearRule`: unlimited whatever its charges say) and
-  **does not shift** (Transforms, above). The Fish Shoal, an event, is the
-  exception: a rich node that runs out (§3 Events).
+  **does not shift** (Transforms, above). **Fishing spots** are timed nodes: a
+  spot stays its kind's set time from landing (`spot.stayMinutes`), worked or not,
+  then leaves; no charges and no chance to leave. Its card's status strip and the
+  mat under it count that time down ("Leaves the mat", `NodeLife.leaveOf`,
+  `TimedChanges` row `spot_time_up`). The Fish Shoal, an event, leaves the same
+  way (§3 Events).
 - **A Dock in reach speeds fishing**: content, a `Provides Work Time −X %` to the
   water, stacking to the standard floor (§7).
 - Every pick draws one number from the game's random stream in a fixed place of
@@ -517,15 +534,17 @@ same list as a station's recipes, crops unlock by Farming level, and the pick
 per sowing, never per harvest: **checked when it is sown and taken by the first
 harvest** (owner, 2026-11-10: every task checks its items to start and takes them
 only at the end, when it is collected); its **Crop** row in the CMS sets how long it
-**grows** (about an hour for wheat; 1 h by default), its **load** (harvests a
-ripe Field holds; 10 by default) and its **ripe picture**.
+**grows** (about an hour for wheat; 1 h by default), its **harvests** (a ripe
+Field's charges; 10 by default) and its **ripe picture**.
 - **Empty → growing → ripe.** Picking a crop on an empty Field sows it on the
   next tick if a seed is in the Bank (or in the loot on the mat), taking nothing
   yet: the seed is owed, and may be spent elsewhere meanwhile. Growing, it
   counts down (the timer bubble, the card, the inspection) and is drawn as the
   shared growing picture; ripe, as its crop's ripe picture. Its state is saved
-  on the Token (`field: { cropId, load, full, seedOwed }`, `clocks.fieldMs`).
-- **A ripe Field holds a load of harvest cycles**: a Farming hero harvests it like
+  on the Token (`field: { cropId, ripe, left, full, seedOwed }`, `clocks.fieldMs`).
+- **A ripe Field's harvests are its charges**: it ripens holding its crop's
+  harvests, each cycle spends one, and the card's Charges cell counts them down
+  ("8 of 10 left"). A Farming hero harvests it like
   any work, each cycle making the crop's outputs (Yield, Double Item Chance and
   bonus drops apply as anywhere). **The first cycle takes the owed seed** as any
   work cycle takes its inputs: with the seed gone it waits, holding its progress,
@@ -545,10 +564,10 @@ ripe Field holds; 10 by default) and its **ripe picture**.
   exactly what live play does.
 - **Supports in reach** (content shapes; the S8 pack ships them): a **Well**
   `Provides Grow Time −X %` to Fields (stacking to the standard floor, §7); a
-  **Composter** `Provides Crop Load +N` (or +X %) to Fields: the load a crop
-  ripens with, read once as it ripens (director's routine call: a load axis, so
-  the Field visibly holds more harvests; Yield would add crops per harvest and
-  leave the load as it was); a **Beehive** `Provides Double Item Chance` on the
+  **Composter** `Provides Crop Load +N` (or +X %) to Fields: more harvests a
+  crop ripens with, read once as it ripens (so the Field visibly holds more
+  harvests; Yield would add crops per harvest and leave their number as it
+  was); a **Beehive** `Provides Double Item Chance` on the
   crop (or Grants a seed) to Fields, and is itself a Farming node that **fills
   slowly with honey and wax**: a refill (it rests empty, then refills all at
   once, S0 Q10), sped by Fields or flowers in reach (`Provides Grow Time` to the
@@ -571,7 +590,8 @@ ripe Field holds; 10 by default) and its **ripe picture**.
   nothing picked. The Wheat Sprout retires (T-600).
 - **Content**: the Farming plan ([content_farming.md](../active/content_farming.md),
   38 unlocks, no sickle, T-625) ships the crops by level.
-- A Field never wears out (it is a station); its load is not its charges.
+- A Field never wears out (it is a station): its harvests are kept on its
+  `field` state, never in `usesRemaining`.
   *(`Fields.js`, `TimedChanges.js` field row, `RecipeResolver`, `BoardRunner.completeCycle`)*
 
 ### Demolition — Built (Atlas A3a, A3b); replaced the discard bin
@@ -603,7 +623,7 @@ event waits until it is gone.
 Every **45 to 75 minutes of play** (a fresh random wait each time, counted from when the last
 one left) a special Token lands on the active Region's mat
 (the rules: [`concept_events.md`](../active/concept_events.md)). Two kinds:
-a **rich node** (a big pool of charges and a high yield, a Copper Ore Comet) and a
+a **rich node** (a high yield for a set time, a Copper Ore Comet) and a
 **buff Token** (one effect on the Tokens in its reach for a set time, Rainfall).
 Events are treats: nothing bad happens and nothing is lost by being away.
 
@@ -625,11 +645,13 @@ Events are treats: nothing bad happens and nothing is lost by being away.
   Comet may land in the first hour. An event left in another Region stays there,
   frozen with that mat, and does not hold this mat's clock.
 - **A rich node** stays put and is worked like any node (every boost, Lucky,
-  Giant Harvest on a Farming node, its rare table); it leaves at **0 charges**, or after **an hour** on the mat, worked or not.
-  The **Fish Shoal** is a rich node that runs out (owner 2026-11-20 and
-  2026-11-21, T-604): catch pools like any water, rod and bait picking the catch,
-  one catch spending one of its big charge pool, its catches better than plain
-  water's; it leaves when the charges are spent, like any rich node.
+  Giant Harvest on a Farming node, its rare table). It is a **timed node**
+  (owner 2026-12-02): it lands with no charges and leaves after its row's
+  **minutes** on the mat (an hour until the balancer sets them,
+  `eventTable.DEFAULT_NODE_MINUTES`), however much it was worked.
+  The **Fish Shoal** is such a rich node (T-604): catch pools like any water,
+  rod and bait picking the catch, its catches better than plain water's; it
+  leaves when its time is up.
 - **A buff Token** can be dragged anywhere and gives its rule in the standard
   reach, adding to the boosts of buildings and stars of the same kind inside the
   same limits (no speed stack cuts more than 80 %). It leaves when its time is
@@ -659,15 +681,14 @@ Events are treats: nothing bad happens and nothing is lost by being away.
   own line ("The clouds waft away in the breeze."), a field on the CMS Events
   page, under **Expired** or **Demolished**. Nothing is left on the mat where it
   stood: no marker for events.
-- **Time left** (E2) reads like a refreshing node's: the hover plate's timer
-  cell counts a buff down (and a rich node down to leaving), and the
-  Token card's Events section says **"Expires in 4m 57s"** (the same word as
-  when it goes, 2026-11-21); a rich node shows its
-  charges as any node does.
+- **Time left** (E2): the Token card's status strip counts every event down
+  ("Leaves the mat", its hover **"Expires in 4m 57s"**, the same word as when it
+  goes, 2026-11-21), and the mat shows the same countdown under it as a bar and
+  the time left.
 - **The badges** (E2) name an event buff by its event as one more source
   ("Rainfall nearby").
 *(`events/EventClock.js`, `board/EventTokens.js`, `config/eventTable.js`,
-`TimedChanges.js` rows `event_time_up` and `event_unworked`; the arrival
+`TimedChanges.js` row `event_time_up`; the arrival
 `board/fx/eventArrival.js`, the banner `notifications/bannerKinds.js` `event`)*
 
 ### Maps — Retired (brief 330 W2); the world map settles places instead
@@ -1695,13 +1716,13 @@ Tokens carry **named effects** from a shared library (`data/effects.json`,
   five and 8 one time in five; increases round alike, and there is no minimum of 1, so 1 Coal at
   −20 % is free one time in five. A cycle starts only with the cost rounded up in the Bank, and a
   whole cost draws no chance; owner, 2026-11-11), **grow time** (a growth or a refill's rest, from neighbours
-  only), **crop load** (the harvests a Field's crop ripens with:
+  only), **crop load** (more harvests a Field's crop ripens with:
   a Composter, §3 Farming; read once as it ripens), XP bonus (its fraction of XP paid by chance),
   double loot (every drop of the cycle or kill, the bonus drops a building or a carried effect
   grants it included: owner, 2026-11-12), **double item chance** (a chance
   that one named item, when a cycle or a kill drops it, comes out doubled: the
   Cleaver's Raw Beef), **Refresh** (a chance a cycle spends none of the Token's
-  charges, and a Field's harvest none of its load; a failed cycle still spends; rolled
+  charges, a Field's harvest included; a failed cycle still spends; rolled
   once per finished cycle, from a building in reach or a Hall star, aimed by the rule's
   Token and narrowed by skill), **Preservation** (a chance a cycle uses none of its
   materials: it still runs, makes its outputs and spends its charges, and a Field's owed
@@ -2370,8 +2391,9 @@ the Token count.
 | **Placed / spawned** | Bought or built by the player (fixed, refundable) vs made by the mat (free, pushable). |
 | **Cap** | The limit on Tokens on the mat, placed and spawned (128), counted in the active Region only. |
 | **Region** | One mat the guild has settled, kept in the Atlas; only the one the guild is in runs (§10). |
-| **Charges / uses** | A Token's wear; one per cycle; 0 removes it, unless it respawns; `null` is unlimited; stations and supports never wear. |
-| **Resting / respawn** | A Token at 0 charges whose type respawns: unworkable until it refills, or becomes the Token it regrows from. |
+| **Charges / uses** | A Token's wear; one per cycle; a node that comes back is depleted at 0, any other Token leaves the mat; `null` is unlimited; stations and supports never wear. No chance to end. |
+| **Depleted / respawn** | A Token at 0 charges whose type respawns: unworkable until its refresh timer recharges it, or it becomes what it leaves behind (a Stump), which regrows while its own Forest stands. |
+| **Timed node** | A fishing spot or an event: stays a set time from landing, worked or not, then leaves; no charges. |
 | **Cycle** | One unit of work on a Token (or one kill). |
 | **Near / reach** | The one standard reach, 240 u centre to centre: how far a rule carries, a camp works and a Forest plants. |
 | **Spawner, family, allowance** | A Token that makes Tokens; the types it makes and what they grow into; how many it allows alive. |
