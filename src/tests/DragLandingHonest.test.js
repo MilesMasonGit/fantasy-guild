@@ -143,13 +143,29 @@ describe('LandingGhost moves the carried ghost onto the landing', () => {
         const { rerender } = render(withDrag(p, { x: 300, y: 300 }, DND_SURFACE.BOARD, React.createElement(LandingGhost, { matRef })));
         expect(el.style.transform).toBe('translate(340px, 300px)');
 
+        spy.mockReturnValue({ x: 500, y: 500, nudge: 0 });
+        rerender(withDrag(p, { x: 500, y: 500 }, DND_SURFACE.BOARD, React.createElement(LandingGhost, { matRef })));
+        expect(el.style.transform).toBe('');
+    });
+
+    it('leaving its snap mid-glide, the ghost is on the cursor at once and stays there', () => {
+        const el = ghostBox();
+        const matRef = { current: fakeMatEl() };
+        const p = token();
+        vi.spyOn(MatPlacement, 'isLegal').mockReturnValue(false);
+        const spy = vi.spyOn(MatPlacement, 'findSpot').mockReturnValue({ x: 340, y: 300, nudge: 40 });
         vi.useFakeTimers();
         try {
-            spy.mockReturnValue({ x: 500, y: 500, nudge: 0 });
-            rerender(withDrag(p, { x: 500, y: 500 }, DND_SURFACE.BOARD, React.createElement(LandingGhost, { matRef })));
-            // It glides back rather than jumps, and is on the cursor once the glide is over.
+            const { rerender } = render(withDrag(p, { x: 300, y: 300 }, DND_SURFACE.BOARD, React.createElement(LandingGhost, { matRef })));
+            spy.mockReturnValue({ x: 440, y: 300, nudge: 40 });
+            rerender(withDrag(p, { x: 400, y: 300 }, DND_SURFACE.BOARD, React.createElement(LandingGhost, { matRef })));
+            vi.advanceTimersByTime(GLIDE_MS / 3);
             expect(el.style.transform).not.toBe('');
-            vi.advanceTimersByTime(GLIDE_MS + 50);
+            spy.mockReturnValue({ x: 600, y: 600, nudge: 0 });
+            rerender(withDrag(p, { x: 600, y: 600 }, DND_SURFACE.BOARD, React.createElement(LandingGhost, { matRef })));
+            expect(el.style.transform).toBe('');
+            // The glide that was under way does not come back on a later frame.
+            vi.advanceTimersByTime(GLIDE_MS * 2);
             expect(el.style.transform).toBe('');
         } finally {
             vi.useRealTimers();
