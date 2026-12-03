@@ -13,11 +13,12 @@ import * as EventTokens from '../../../systems/board/EventTokens.js';
 import * as Shrines from '../../../systems/board/Shrines.js';
 import { t } from '../../../i18n/index.js';
 import { countdownText, lengthText } from '../../../utils/Formatters.js';
+import { withArticle } from '../../../systems/effects/toolNames.js';
 
 /**
- * A Token's timer sentences, written once, for the Token card's Events lines. Each line is
- * `{ kind, icon, label?, text, tip, tone?, alert? }`: `text` the short figure (`4m 57s`, `full`),
- * `tip` the sentence. `alert` marks a stuck reason the Token's problem mark also carries (a
+ * A Token's timer sentences, written once, for the Token card's status strips and Events lines.
+ * Each line is `{ kind, icon, label?, text, tip, tone?, alert? }`: `label` names what it is about
+ * (`Regrowing into an Oak Tree`), `text` the short figure (`4m 57s`, `3/4`), `tip` the sentence. `alert` marks a stuck reason the Token's problem mark also carries (a
  * spawner short of items or room, a growth or refill waiting).
  * Every engine read comes in through `src`, so tests need no mat.
  */
@@ -51,9 +52,12 @@ export function liveTimerSources() {
         demolishMs: Demolition.DEMOLISH_MS,
         eventLeave: (instance) => {
             const inMs = EventTokens.leavesInMs(instance);
-            return inMs == null ? null : { inMs, buff: EventTokens.isEventBuff(instance) };
+            if (inMs == null) return null;
+            const buff = EventTokens.isEventBuff(instance);
+            return { inMs, totalMs: buff ? EventTokens.lastsMsOf(instance) : EventTokens.UNWORKED_LEAVE_MS, buff };
         },
         spawnerStatus: SpawnerSystem.spawnerStatus,
+        spawnInterval: SpawnerSystem.intervalOf,
         nextGrowth: TimedChanges.nextGrowth,
         field: Fields.fieldState,
         respawn: Respawn.respawnState,
@@ -65,6 +69,11 @@ export function liveTimerSources() {
 /** "1 Oak Seedling", "1 Oak Seedling and 2 Resin". */
 function itemsSpoken(lines, src) {
     return lines.map(l => `${l.quantity} ${src.itemName(l.itemId)}`).join(' and ');
+}
+
+/** "an Oak Tree", "an Oak Tree or a Birch Tree". */
+function eachWithArticle(names) {
+    return names.map(withArticle).join(' or ');
 }
 
 /** "Oak Forest", "Oak Forest or Wild Oak Forest": any one of them will do, after "its own". */
@@ -98,14 +107,14 @@ export function demolitionLine(instance, src) {
     const worked = !!src.workerOf?.(instance.id);
     const left = (Number(src.demolishMs) || 0) - (Number(instance.cycleElapsedMs) || 0);
     return worked
-        ? { kind: TIMER_KIND.DEMOLITION, icon: 'clock', label: 'Demolition', text: countdownText(left), tip: `Marked for demolition: gone in ${timeIn(left)}`, tone: 'warning' }
-        : { kind: TIMER_KIND.DEMOLITION, icon: 'clock', label: 'Demolition', text: '–', tip: 'Marked for demolition: waiting for a hero with Construction', tone: 'warning' };
+        ? { kind: TIMER_KIND.DEMOLITION, icon: 'clock', label: 'Demolishing', text: countdownText(left), tip: `Marked for demolition: gone in ${timeIn(left)}`, tone: 'warning' }
+        : { kind: TIMER_KIND.DEMOLITION, icon: 'clock', label: 'Marked for demolition', text: '–', tip: 'Marked for demolition: waiting for a hero with Construction', tone: 'warning' };
 }
 
 /** An event Token's time until it expires (a buff's time, a node's hour). */
 export function leaveLine(leave) {
     return {
-        kind: TIMER_KIND.LEAVE, icon: 'clock', label: t('events.card.expiresIn'), text: countdownText(leave.inMs),
+        kind: TIMER_KIND.LEAVE, icon: 'clock', label: t('events.card.leaving'), text: countdownText(leave.inMs),
         tip: t(leave.buff ? 'events.card.buffTip' : 'events.card.nodeTip', { time: timeIn(leave.inMs) })
     };
 }
@@ -115,9 +124,11 @@ export function leaveLine(leave) {
  * count is the card's own business.
  */
 export function spawnLine(def, status, src) {
-    const spawns = (def.spawner?.spawns || []).filter(e => e?.typeId).map(e => src.tokenName(e.typeId)).join(' or ');
-    const head = `Spawns ${spawns || 'Tokens'}.`;
-    const line = (text, tip, extra = {}) => ({ kind: TIMER_KIND.SPAWN, icon: 'spawn', state: status.state, text, tip: `${head} ${tip}`, ...extra });
+    const names = (def.spawner?.spawns || []).filter(e => e?.typeId).map(e => src.tokenName(e.typeId));
+    const spawns = names.join(' or ');
+    const head = `Spawns ${spawns || 'nodes'}.`;
+    const label = names.length ? `Spawning ${eachWithArticle(names)}` : 'Spawning';
+    const line = (text, tip, extra = {}) => ({ kind: TIMER_KIND.SPAWN, icon: 'spawn', label, state: status.state, text, tip: `${head} ${tip}`, ...extra });
     switch (status.state) {
         case 'at_cap':
             return line('full', 'Its family is full: it waits for room.', { tone: 'warning' });
@@ -139,14 +150,15 @@ export function spawnLine(def, status, src) {
 export function growthLine(instance, growth, src) {
     const into = src.tokenName(growth.into);
     const respawns = leftByRegrow(instance?.typeId, src.allTypes?.());
-    const verb = respawns ? `Respawns as ${into}` : `Grows into ${into}`;
-    const base = { kind: TIMER_KIND.GROW, icon: 'grow', ...(respawns ? { label: 'Respawns' } : {}) };
+    const verb = respawns ? `Regrows into ${into}` : `Grows into ${into}`;
+    const label = `${respawns ? 'Regrowing' : 'Growing'} into ${withArticle(into)}`;
+    const base = { kind: TIMER_KIND.GROW, icon: respawns ? 'regrow' : 'grow', label };
     if (growth.paused) {
         return { ...base, text: '–', tip: `${verb} only while its own ${anyOf(growth.needsNearby, src)} stands`, tone: 'warning', alert: true };
     }
     if (growth.stopped) {
         const short = (growth.cost || []).filter(c => (growth.short || []).includes(c.itemId));
-        const goal = respawns ? `respawn as ${into}` : `grow into ${into}`;
+        const goal = respawns ? `regrow into ${into}` : `grow into ${into}`;
         return { ...base, text: '–', tip: `Stopped: needs ${itemsSpoken(short, src)} to ${goal}`, tone: 'warning', alert: true };
     }
     const cost = growth.cost?.length ? itemsSpoken(growth.cost, src) : null;
@@ -157,11 +169,11 @@ export function growthLine(instance, growth, src) {
 export function fieldTimerLine(field, src) {
     const name = (id) => (id ? src.recipeName(id) : 'its crop');
     if (field.stage === 'growing') {
-        return { kind: TIMER_KIND.RIPEN, icon: 'grow', text: countdownText(field.inMs), tip: `${name(field.cropId)} growing: ripe in ${timeIn(field.inMs)}` };
+        return { kind: TIMER_KIND.RIPEN, icon: 'grow', label: `Growing ${name(field.cropId)}`, text: countdownText(field.inMs), tip: `${name(field.cropId)} growing: ripe in ${timeIn(field.inMs)}` };
     }
     if (field.stage !== 'ripe' && field.stopped) {
         const seeds = (field.short || []).map(id => src.itemName(id)).join(' and ');
-        return { kind: TIMER_KIND.FIELD, icon: 'grow', text: '–', tip: `Stopped: needs ${seeds} to sow ${name(field.pickId)}`, tone: 'warning', alert: true };
+        return { kind: TIMER_KIND.FIELD, icon: 'grow', label: `Waiting to sow ${name(field.pickId)}`, text: '–', tip: `Stopped: needs ${seeds} to sow ${name(field.pickId)}`, tone: 'warning', alert: true };
     }
     return null;
 }
@@ -174,15 +186,15 @@ export function respawnLine(instance, r, src) {
     const base = { kind: TIMER_KIND.RESPAWN, icon: 'regrow' };
     if (r.mode === 'refill') {
         if (r.resting && r.paused) {
-            return { ...base, label: 'Exhausted', text: '–', tip: `Exhausted · respawns only while its own ${anyOf(r.needsNearby, src)} stands`, tone: 'warning', alert: true };
+            return { ...base, label: 'Recharging', text: '–', tip: `Depleted · recharges only while its own ${anyOf(r.needsNearby, src)} stands`, tone: 'warning', alert: true };
         }
-        if (r.resting) return { ...base, label: 'Exhausted', text: countdownText(r.inMs), tip: `Exhausted · respawns in ${timeIn(r.inMs)}` };
-        return { ...base, label: 'Respawns', text: lengthText(r.afterMs), tip: `Respawns ${lengthIn(r.afterMs)} after it's used up`, live: false };
+        if (r.resting) return { ...base, label: 'Recharging', text: countdownText(r.inMs), tip: `Depleted · recharges in ${timeIn(r.inMs)}` };
+        return { ...base, label: 'Recharges after', text: lengthText(r.afterMs), tip: `Recharges ${lengthIn(r.afterMs)} after it depletes`, live: false };
     }
     const into = src.tokenName(r.into);
     return r.resting
-        ? { ...base, label: 'Exhausted', text: into, tip: `Exhausted · leaves ${into}, which respawns`, live: false }
-        : { ...base, label: 'Respawns', text: into, tip: `Leaves ${into} when it's used up, which respawns`, live: false };
+        ? { ...base, label: 'Leaves behind', text: into, tip: `Depleted · leaves ${withArticle(into)}, which regrows`, live: false }
+        : { ...base, label: 'Leaves behind', text: into, tip: `Leaves ${withArticle(into)} when it depletes, which regrows`, live: false };
 }
 
 /** Passive Production's next payout (the Guild Hall's, a Token's own), or null when it pays nothing. */
@@ -190,8 +202,8 @@ export function produceLine(passive, src) {
     const pays = (passive?.lines || []).filter(l => l?.itemId && Number(l.quantity) > 0);
     if (!pays.length) return null;
     return {
-        kind: TIMER_KIND.PRODUCE, icon: 'clock', label: 'Produces', text: countdownText(passive.nextInMs),
-        tip: `Passive Production, once a lap: ${pays.map(l => `${Math.floor(Number(l.quantity))} ${src.itemName(l.itemId)}`).join(', ')}, next in ${timeIn(passive.nextInMs)}`
+        kind: TIMER_KIND.PRODUCE, icon: 'clock', label: 'Next loot', text: countdownText(passive.nextInMs),
+        tip: `Passive loot, once a cycle: ${pays.map(l => `${Math.floor(Number(l.quantity))} ${src.itemName(l.itemId)}`).join(', ')}, next in ${timeIn(passive.nextInMs)}`
     };
 }
 

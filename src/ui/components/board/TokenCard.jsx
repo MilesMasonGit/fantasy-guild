@@ -577,17 +577,66 @@ const FishSection = ({ fish: { skillId, best, rows } }) => {
 };
 
 /** What a lifecycle line's icon reads as in the Events section, unless the line names itself. */
-const EVENT_LABEL = { grow: 'Grows', regrow: 'Respawns', spawn: 'Spawns', clock: 'Timer', reach: 'Reach' };
+const EVENT_LABEL = { grow: 'Grows', regrow: 'Regrows', spawn: 'Spawns', clock: 'Timer', reach: 'Reach' };
 
+/** Each line as one sentence that names what it is about: "Spawns Oak Tree: 3/4". */
 const EventsSection = ({ lines }) => (
     <Section data-card-block="lifecycle" className="ui-text-body text-gi-text">
         <Heading>Events</Heading>
         {lines.map((line, i) => (
-            <div key={i} data-card-life={line.icon} className="flex items-baseline justify-between gap-2">
-                <span className="text-gi-muted">{line.label || EVENT_LABEL[line.icon]}</span>
-                <Stat icon={<PixelGlyph name={line.icon} />} text={line.text} tip={line.tip} tone={line.tone} />
-            </div>
+            <Tooltip key={i} title={line.tip}>
+                <div data-card-life={line.icon} className="flex items-center gap-1.5 cursor-help" style={line.tone ? { color: TONE_COLOUR[line.tone] } : undefined}>
+                    <PixelGlyph name={line.icon} />
+                    <span className="min-w-0">
+                        <span className={line.tone ? undefined : 'text-gi-muted'}>{line.label || EVENT_LABEL[line.icon]}:</span>{' '}
+                        <span className="tabular-nums font-bold">{line.text}</span>
+                    </span>
+                </div>
+            </Tooltip>
         ))}
+    </Section>
+);
+
+/**
+ * One thing under way: its icon and words, the time left, and a bar that fills as it goes. The
+ * card redraws each second (`useCardClock`); the bar glides to each new width over that second
+ * rather than redrawing every frame, and jumps when it starts again from empty.
+ */
+const StatusStrip = ({ strip }) => {
+    const last = useRef(strip.fill);
+    const glide = strip.state === 'running' && strip.fill >= last.current;
+    useEffect(() => { last.current = strip.fill; });
+    const colour = strip.tone ? TONE_COLOUR[strip.tone] : undefined;
+    return (
+        <Tooltip title={strip.tip}>
+            <div data-card-strip={strip.kind} data-card-strip-state={strip.state} className="flex flex-col gap-1 cursor-help">
+                <span className="flex items-center gap-1.5 ui-text-body text-gi-text" style={colour ? { color: colour } : undefined}>
+                    <PixelGlyph name={strip.icon} />
+                    <span className="min-w-0">
+                        <span data-card-strip-line>{strip.line}</span>
+                        {' · '}
+                        <span data-card-strip-time className="tabular-nums font-bold">{strip.time}</span>
+                    </span>
+                </span>
+                <div className="h-1.5 bg-black/60 overflow-hidden">
+                    <div
+                        data-card-strip-fill
+                        className={cn('h-full', colour ? undefined : 'bg-gi-gold')}
+                        style={{
+                            width: `${Math.round(Math.max(0, Math.min(1, strip.fill)) * 1000) / 10}%`,
+                            background: colour,
+                            transition: glide ? `width ${CARD_REFRESH_MS}ms linear` : 'none'
+                        }}
+                    />
+                </div>
+            </div>
+        </Tooltip>
+    );
+};
+
+const StatusSection = ({ strips }) => (
+    <Section data-card-block="status">
+        {strips.map((strip, i) => <StatusStrip key={`${strip.kind}-${i}`} strip={strip} />)}
     </Section>
 );
 
@@ -952,6 +1001,7 @@ export const TokenCard = ({ typeId, instanceId = null, onClose = null, onViewCha
                 at(K.MASTERY, <MasterySection key="study-mastery" mastery={block.mastery} />)
             ];
             case CARD_BLOCK.MASTERY: return [at(K.MASTERY, <MasterySection key={`mastery-${block.kind}`} mastery={block} />)];
+            case CARD_BLOCK.STATUS: return [at(K.STATUS, <StatusSection key="status" strips={block.strips} />)];
             case CARD_BLOCK.LIFECYCLE: return [at(K.LIFECYCLE, <EventsSection key="lifecycle" lines={block.lines} />)];
             case CARD_BLOCK.SUPPORT: return [at(K.SUPPORT, <SupportSection key="support" boosts={block.boosts} />)];
             case CARD_BLOCK.DROPS: return [lootAt(block.drops, 'drops'), rareAt(block.rare)];

@@ -47,6 +47,7 @@ import { studyBlockOf, nodeMasteryOf, campMasteryOf } from './laboratoryCard.js'
 import {
     liveTimerSources, demolitionLine, leaveLine, spawnLine, growthLine, fieldTimerLine, respawnLine, produceLine, litLine
 } from './tokenTimers.js';
+import { statusStrips } from './statusStrip.js';
 
 /**
  * The Token card's content as plain data: which blocks it shows, top to bottom, and what each
@@ -57,6 +58,7 @@ import {
 /** The card's blocks, in the order a Token's card shows them. */
 export const CARD_BLOCK = Object.freeze({
     NAME: 'name',
+    STATUS: 'status',
     HP: 'hp',
     COMBAT: 'combat',
     WORK: 'work',
@@ -473,16 +475,16 @@ function fieldCardLines(field, src) {
         out.push(timer);
     } else if (field.stage === 'ripe') {
         const odds = oneInText(field.endChance);
-        out.push({ icon: 'grow', text: odds, tip: `${name(field.cropId)} ripe: each harvest has a ${odds} chance to be the last; the last sows it again` });
+        out.push({ icon: 'grow', label: 'Last harvest chance', text: odds, tip: `${name(field.cropId)} ripe: each harvest has a ${odds} chance to be the last; the last sows it again` });
     } else if (field.pickId) {
-        out.push({ icon: 'grow', text: '–', tip: `Sowing ${name(field.pickId)}` });
+        out.push({ icon: 'grow', label: `Sowing ${name(field.pickId)}`, text: '–', tip: `Sowing ${name(field.pickId)}` });
     }
     if (field.pickId && field.cropId && field.pickId !== field.cropId) {
-        out.push({ icon: 'grow', label: 'Next', text: name(field.pickId), tip: `Sows ${name(field.pickId)} next` });
+        out.push({ icon: 'grow', label: 'Sows next', text: name(field.pickId), tip: `Sows ${name(field.pickId)} next` });
     }
     const pick = field.pickId ? src.recipeOf?.(field.pickId) : null;
     const seeds = pick ? cropTermsOf(pick).seeds : [];
-    if (seeds.length) out.push({ icon: 'grow', label: 'Sowing', text: `${itemsSpoken(seeds, src)} per sowing`, tip: `Each sowing costs ${itemsSpoken(seeds, src)} from the Bank` });
+    if (seeds.length) out.push({ icon: 'grow', label: 'Each sowing costs', text: itemsSpoken(seeds, src), tip: `Each sowing costs ${itemsSpoken(seeds, src)} from the Bank` });
     return out;
 }
 
@@ -539,11 +541,21 @@ export function cardLifecycle(instance, def, src) {
     return out;
 }
 
-/** A spawner's card line: the timer writer's, with its family's count in front. */
+/** A spawner's family count: its own line, which stays in the Events while the next spawn is a strip. */
+export const FAMILY_LINE = 'family';
+
+/** What a spawner waiting on something says after its count; a full or spawning one says nothing more. */
+const SPAWN_HELD = { needs_item: 'needs items', no_room: 'no room', mat_full: 'mat full' };
+
+/** A spawner's card line, "Spawns Oak Tree: 3/4", with the timer writer's sentence as its hover. */
 function spawnCardLine(def, status, src) {
     const line = spawnLine(def, status, src);
-    const family = `${status.count}/${status.cap}`;
-    return { ...line, text: `${family} · ${status.state === 'spawning' ? `next ${line.text}` : line.text}` };
+    const names = (def.spawner?.spawns || []).filter(e => e?.typeId).map(e => src.tokenName(e.typeId)).join(' or ');
+    const held = SPAWN_HELD[status.state];
+    return {
+        ...line, kind: FAMILY_LINE, label: names ? `Spawns ${names}` : 'Spawns',
+        text: `${status.count}/${status.cap}${held ? ` · ${held}` : ''}`
+    };
 }
 
 /**
@@ -620,6 +632,9 @@ export function tokenCardModel(typeId, instanceId = null, src = liveCardSources(
     const name = src.tokenName(typeId);
     const art = src.art(def);
     const blocks = [{ id: CARD_BLOCK.NAME, name }];
+    // What is under way over time, near the top; a line a strip carries leaves the Events.
+    const strips = instance ? (src.strips || statusStrips)(instance, src) : [];
+    if (strips.length) blocks.push({ id: CARD_BLOCK.STATUS, strips });
 
     const enemy = enemyProfileOf(def);
     if (enemy) {
@@ -709,7 +724,8 @@ export function tokenCardModel(typeId, instanceId = null, src = liveCardSources(
     // An enemy camp's card: the mastery of the enemies it sends.
     for (const kindMastery of src.campMastery?.(def) || []) blocks.push({ id: CARD_BLOCK.MASTERY, ...kindMastery });
 
-    const lifecycle = cardLifecycle(instance, def, src);
+    const carried = new Set(strips.map(s => s.kind));
+    const lifecycle = cardLifecycle(instance, def, src).filter(line => !carried.has(line.kind));
     if (lifecycle.length) blocks.push({ id: CARD_BLOCK.LIFECYCLE, lines: lifecycle });
 
     const support = instance ? supportBlock(src.supports?.(instance.id), src) : null;
