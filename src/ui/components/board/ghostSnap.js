@@ -22,9 +22,9 @@ const near = (a, b) => (a === null || b === null ? a === b : Math.abs(a.x - b.x)
 
 /**
  * The carried ghost (the element `selector` finds), moved onto a screen point (`stand`) or left
- * where the drag library puts it. Moved straight on the element, never through React. A change of
- * point glides over `GLIDE_MS` from wherever the ghost is drawn, so a landing that moves never
- * makes it jump; a point that stays put holds it still however the pointer moves.
+ * where the drag library puts it. Moved straight on the element, never through React. A move from
+ * one point to another glides over `GLIDE_MS` from wherever the ghost is drawn, so a landing that
+ * moves never makes it jump; a point that stays put holds it still however the pointer moves.
  * @param {string} selector
  * @param {{now?: () => number, frame?: (cb: Function) => any, cancel?: (id: any) => void}} [clock]
  */
@@ -89,7 +89,10 @@ export function createGhostSnap(selector, clock = {}) {
         stand(at) {
             find();
             const point = at ? { x: at.x, y: at.y } : null;
-            if (!near(point, target) && shown) glide = { from: shown, start: now() };
+            // ⚠️ Only from one stood point to another. Back to the pointer, or off it onto a point,
+            // is at once: a glide there makes what is carried lag the hand (a hero's order flag).
+            if (!point || !target) glide = null;
+            else if (!near(point, target) && shown) glide = { from: shown, start: now() };
             target = point;
             place();
         },

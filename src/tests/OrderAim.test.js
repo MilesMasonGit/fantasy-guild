@@ -132,6 +132,17 @@ describe('on the mat, while a hero is carried', () => {
         expect(middle()).toEqual({ x: 600, y: 310 });
     });
 
+    it('leaving a Token it snapped to, the flag is back on the pointer at once and keeps to it, with no glide behind the hand', async () => {
+        const { ghost, middle } = mountOnce();
+        await moveTo(420, 310);
+        expect(close(middle(), TREE)).toBe(true);
+        for (const x of [470, 520, 560, 610]) {
+            await moveTo(x, 330);
+            expect(ghost.style.transform).toBe('');
+            expect(middle()).toEqual({ x, y: 330 });
+        }
+    });
+
     it('⭐ a snapped flag stands still while the pointer moves about inside the Token, even with the overlay a render behind the pointer', async () => {
         const { container, middle, follow } = mountOnce(DRAG_KIND.FLAG, { lag: true });
         follow({ x: 430, y: 300 });
