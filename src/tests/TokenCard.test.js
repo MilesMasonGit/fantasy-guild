@@ -276,22 +276,24 @@ describe('the blocks, top to bottom, per kind', () => {
         expect(recipe.needs).toEqual([]);
     });
 
-    it('a spawner: name and its spawn line, nothing else', () => {
+    it('a spawner: name, a strip for its next spawn, and what it spawns with its count', () => {
         const spawner = put('card_spawner');
         const model = tokenCardModel('card_spawner', spawner.id);
-        expect(ids(model)).toEqual([CARD_BLOCK.NAME, CARD_BLOCK.LIFECYCLE]);
-        const line = model.blocks[1].lines[0];
+        expect(ids(model)).toEqual([CARD_BLOCK.NAME, CARD_BLOCK.STATUS, CARD_BLOCK.LIFECYCLE]);
+        expect(model.blocks[1].strips).toEqual([expect.objectContaining({ kind: 'spawn', icon: 'spawn', line: 'Spawning a Card Sapling', state: 'running' })]);
+        const line = model.blocks[2].lines[0];
         expect(line.icon).toBe('spawn');
-        expect(line.text).toMatch(/^\d+\/\d+/);
+        expect(line.label).toBe('Spawns Card Sapling');
+        expect(line.text).toMatch(/^\d+\/\d+$/);
         expect(line.tip).toContain('Spawns Card Sapling');
     });
 
-    it('a growing Token: its grow line counts down', () => {
+    it('a growing Token: its growth is a strip counting down, and the Events do not repeat it', () => {
         const sapling = put('card_sapling');
         const model = tokenCardModel('card_sapling', sapling.id);
-        expect(ids(model)).toEqual([CARD_BLOCK.NAME, CARD_BLOCK.LIFECYCLE]);
-        expect(model.blocks[1].lines).toEqual([
-            expect.objectContaining({ icon: 'grow', text: '2m 5s', tip: expect.stringContaining('Grows into Card Vein') })
+        expect(ids(model)).toEqual([CARD_BLOCK.NAME, CARD_BLOCK.STATUS]);
+        expect(model.blocks[1].strips).toEqual([
+            expect.objectContaining({ icon: 'grow', line: 'Growing into a Card Vein', time: '2:05', fill: 0, tip: expect.stringContaining('Grows into Card Vein') })
         ]);
     });
 
@@ -306,12 +308,12 @@ describe('the blocks, top to bottom, per kind', () => {
         const line = (g, allTypes = () => types) => cardLifecycle({ id: 'st1', typeId: 'stump' }, { grows: { into: 'tree' } }, {
             tokenName: (id) => names[id] || id, itemName: (id) => names[id] || id, nextGrowth: () => g, allTypes
         })[0];
-        const base = { kind: 'grow', icon: 'grow', label: 'Respawns' };
-        expect(line(growth())).toEqual({ ...base, text: '1m 5s', tip: 'Respawns as Oak Sapling in 1m\u00a05s, for 1 Oak Seedling from the Bank' });
-        expect(line(growth({ paused: true }))).toEqual({ ...base, text: '–', tip: 'Respawns as Oak Sapling only while its own Oak Forest stands', tone: 'warning', alert: true });
-        expect(line(growth({ stopped: true, inMs: 0, short: ['seed'] }))).toEqual({ ...base, text: '–', tip: 'Stopped: needs 1 Oak Seedling to respawn as Oak Sapling', tone: 'warning', alert: true });
+        const base = { kind: 'grow', icon: 'regrow', label: 'Regrowing into an Oak Sapling' };
+        expect(line(growth())).toEqual({ ...base, text: '1m 5s', tip: 'Regrows into Oak Sapling in 1m\u00a05s, for 1 Oak Seedling from the Bank' });
+        expect(line(growth({ paused: true }))).toEqual({ ...base, text: '–', tip: 'Regrows into Oak Sapling only while its own Oak Forest stands', tone: 'warning', alert: true });
+        expect(line(growth({ stopped: true, inMs: 0, short: ['seed'] }))).toEqual({ ...base, text: '–', tip: 'Stopped: needs 1 Oak Seedling to regrow into Oak Sapling', tone: 'warning', alert: true });
         // A growth nothing used up left behind (a Sapling a Forest planted) grows.
-        expect(line(growth(), () => ({}))).toEqual({ kind: 'grow', icon: 'grow', text: '1m 5s', tip: 'Grows into Oak Sapling in 1m\u00a05s, for 1 Oak Seedling from the Bank' });
+        expect(line(growth(), () => ({}))).toEqual({ kind: 'grow', icon: 'grow', label: 'Growing into an Oak Sapling', text: '1m 5s', tip: 'Grows into Oak Sapling in 1m\u00a05s, for 1 Oak Seedling from the Bank' });
     });
 
     it('a Shop card (no instance) shows the type: its chance to run out or its charges, no recipe picker', () => {
@@ -322,7 +324,7 @@ describe('the blocks, top to bottom, per kind', () => {
         expect(tokenCardModel('card_tree').blocks.find(b => b.id === CARD_BLOCK.CYCLE)).toMatchObject({ uses: 10, endChance: null });
     });
 
-    it('⭐ unlimited charges say nothing: no Charges cell in the stat line, no Charges event', () => {
+    it('⭐ unlimited charges say nothing: no Charges cell, no Charges event', () => {
         const station = pickRecipe(put('fixture_kitchen'), 'pooled_stew');
         station.usesRemaining = null;
         const { container } = mount(h(TokenCard, { typeId: 'fixture_kitchen', instanceId: station.id, onClose: () => {} }));
@@ -677,12 +679,28 @@ describe('the sections', () => {
         expect(stats.querySelector('[data-card-charges]')).toBeNull();
         expect(stats.querySelector('[data-card-ends]').textContent).toContain('1 in 37');
         cleanup();
-        // ⭐ A count of charges left the stat line for the Events: still on the card, once.
+        // A count of charges is the fourth cell of the 2x2 stat grid, and no longer an Event.
         const tree = put('card_tree', 900, 300);
         const card = mount(h(TokenCard, { typeId: 'card_tree', instanceId: tree.id, onClose: () => {} })).container;
-        expect(card.querySelector('[data-card-charges]')).toBeNull();
         expect(card.querySelector('[data-card-block="name"]').textContent).not.toMatch(/charges/i);
-        expect(card.querySelector('[data-card-block="lifecycle"] [data-card-life="charges"]').textContent).toContain('10 left');
+        expect(card.querySelector('[data-card-block="stats"] [data-card-charges]').textContent).toContain('10 left');
+        expect(card.querySelector('[data-card-life="charges"]')).toBeNull();
+        const cell = card.querySelector('[data-card-charges]').closest('div');
+        expect(cell.className).toContain('col-start-2');
+        expect(cell.className).toContain('row-start-2');
+    });
+
+    it('Level, XP, Time and Charges hold fixed places in the 2x2 grid', () => {
+        const tree = put('card_tree', 900, 300);
+        const { container } = mount(h(TokenCard, { typeId: 'card_tree', instanceId: tree.id, onClose: () => {} }));
+        const places = [...container.querySelectorAll('[data-card-block="stats"] > div > div')]
+            .map(c => [c.firstChild.textContent, ['col-start-1', 'col-start-2'].find(k => c.className.includes(k)), ['row-start-1', 'row-start-2'].find(k => c.className.includes(k))]);
+        expect(places).toEqual([
+            ['Level', 'col-start-1', 'row-start-1'],
+            ['XP', 'col-start-2', 'row-start-1'],
+            ['Time', 'col-start-1', 'row-start-2'],
+            ['Charges', 'col-start-2', 'row-start-2']
+        ]);
     });
 
     it('the level cell’s hover is the level writer’s: Needs Mining 20', () => {
@@ -693,7 +711,7 @@ describe('the sections', () => {
         expect(levelNeed('mining', 20).text).toBe('Needs Mining 20');
     });
 
-    it('Requires holds what is used up; Makes what comes out; Events how it respawns', () => {
+    it('Requires holds what is used up; Makes what comes out; Events how it recharges', () => {
         const vein = put('card_vein');
         const { container } = mount(h(TokenCard, { typeId: 'card_vein', instanceId: vein.id }));
         const requires = container.querySelector('[data-card-block="requires"]');
@@ -701,13 +719,42 @@ describe('the sections', () => {
         expect(container.querySelectorAll('[data-card-block="makes"] [data-item-bar]')).toHaveLength(2);
         const events = container.querySelector('[data-card-block="lifecycle"]');
         expect(events.textContent).toContain('Events');
-        expect(events.querySelector('[data-card-life="regrow"]').textContent).toContain('Respawns');
+        expect(events.querySelector('[data-card-life="regrow"]').textContent).toBe('Recharges after: 12s');
+        // A ready node has nothing under way: no strip.
+        expect(container.querySelector('[data-card-block="status"]')).toBeNull();
+    });
+
+    it('a growing Token: its strip near the top, the words and the time left, a bar that has started to fill', () => {
+        const sapling = put('card_sapling');
+        sapling.clocks = { ...(sapling.clocks || {}), growMs: 25000 };
+        const { container } = mount(h(TokenCard, { typeId: 'card_sapling', instanceId: sapling.id }));
+        expect(domOrder(container)[0]).toBe('name');
+        expect(domOrder(container)[1]).toBe('status');
+        const strip = container.querySelector('[data-card-strip="grow"]');
+        expect(strip.dataset.cardStripState).toBe('running');
+        expect(strip.querySelector('[data-card-strip-line]').textContent).toBe('Growing into a Card Vein');
+        expect(strip.querySelector('[data-card-strip-time]').textContent).toBe('1:40');
+        expect(strip.textContent).toBe('Growing into a Card Vein1:40');
+        expect(strip.querySelector('[data-card-strip-fill]').style.width).toBe('20%');
+    });
+
+    it('the strip moves with the card’s once-a-second redraw, gliding over that second rather than redrawing each frame', () => {
+        vi.useFakeTimers();
+        const sapling = put('card_sapling');
+        const { container } = mount(h(TokenCard, { typeId: 'card_sapling', instanceId: sapling.id }));
+        const fill = () => container.querySelector('[data-card-strip-fill]');
+        expect(fill().style.width).toBe('0%');
+        sapling.clocks = { ...(sapling.clocks || {}), growMs: 62500 };
+        act(() => { vi.advanceTimersByTime(1100); });
+        expect(fill().style.width).toBe('50%');
+        expect(fill().style.transition).toContain('width');
+        expect(container.querySelector('[data-card-strip-time]').textContent).toBe('1:03');
     });
 
     it('a card with nothing for a section leaves it out', () => {
         const tree = put('card_tree');
         const a = mount(h(TokenCard, { typeId: 'card_tree', instanceId: tree.id }));
-        expect(domOrder(a.container)).toEqual(['name', 'stats', 'makes', 'lifecycle']);
+        expect(domOrder(a.container)).toEqual(['name', 'stats', 'makes']);
         cleanup();
         const b = mount(h(TokenCard, { typeId: 'card_sapling' }));
         expect(domOrder(b.container)).toEqual(['name']);
@@ -715,7 +762,7 @@ describe('the sections', () => {
 
     it('a demolition or a camp line names itself rather than taking its icon’s word', () => {
         const lines = cardLifecycle({ id: 'x', typeId: 'y', demolish: true }, {}, { workerOf: () => null, demolishMs: 1000 });
-        expect(lines[0].label).toBe('Demolition');
+        expect(lines[0].label).toBe('Marked for demolition');
     });
 });
 
@@ -784,7 +831,9 @@ describe('the art behind the whole card', () => {
         expect(card.style.width).toBe(`${CARD_WIDTH_PX}px`);
         expect(domOrder(container)).toEqual(['name', 'stats', 'requires', 'makes', 'lifecycle']);
         expect(container.querySelector('[data-card-art-window]').className).toContain('inset-0');
-        expect(container.querySelector('[data-card-art-gap]')).not.toBeNull();
+        expect(container.querySelector('[data-card-art-gap]')).toBeNull();
+        expect(container.querySelector('[data-card-panel]').className).toContain('bg-black/55');
+        expect(container.querySelector('[data-card-block="stats"] > div').className).toContain('grid-cols-2');
         const img = container.querySelector('[data-card-art-img]');
         expect(img.style.imageRendering).toBe('pixelated');
         expect(img.style.maxWidth).toBe('none');

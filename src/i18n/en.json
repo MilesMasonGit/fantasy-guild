@@ -1045,7 +1045,7 @@
             "fallback": "{event} has gone."
         },
         "card": {
-            "expiresIn": "Expires in",
+            "leaving": "Leaves the mat",
             "buffTip": "Expires in {time}",
             "nodeTip": "Expires in {time}, worked or not"
         }

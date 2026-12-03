@@ -97,7 +97,7 @@ describe('the card says it; the mat shows no timer, hovered or not', () => {
         hover(container, vein);
         expect(timerCells(container, vein)).toEqual([]);
         expect(container.querySelector('[data-idle-plate]')).toBeNull();
-        expect(cardTips(vein)).toContain('Exhausted · respawns in 42s');
+        expect(cardTips(vein)).toContain('Depleted · recharges in 42s');
     });
 
     it('a full spawner: full, on the card alone', () => {

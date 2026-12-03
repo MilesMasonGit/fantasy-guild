@@ -60,8 +60,8 @@ export const CARD_WIDTH_PX = 320;
  */
 export const CARD_MAX_WIDTH_PX = 440;
 
-/** The window of art between the name and the panel. */
-const CARD_ART_GAP_PX = 96;
+/** How dark the panel over the scene is: low enough that the scene shows, high enough for the text. */
+const CARD_PANEL_TINT = 'bg-black/55';
 
 /** How far an arrow press scrolls the card. */
 const CARD_SCROLL_STEP_PX = 140;
@@ -154,7 +154,7 @@ const NameBlock = ({ name, onClose, onLookUp, instanceId, overArt, className }) 
 const WorkCells = ({ skillId, level, xp }) => (
     <>
         {level != null && (
-            <StatCell caption="Level">
+            <StatCell caption="Level" className="col-start-1 row-start-1">
                 <Stat
                     icon={<SkillIcon skillId={skillId} size={16} />}
                     text={level}
@@ -164,7 +164,7 @@ const WorkCells = ({ skillId, level, xp }) => (
             </StatCell>
         )}
         {xp > 0 && (
-            <StatCell caption="XP">
+            <StatCell caption="XP" className="col-start-2 row-start-1">
                 <Stat text={`+${xp.toLocaleString('en-US')}`} tip={`${xp.toLocaleString('en-US')} ${skillName(skillId)} XP each time a round of work finishes`} />
             </StatCell>
         )}
@@ -179,16 +179,25 @@ const cycleTip = (cycleMs, baseMs) => {
     return `One round of work takes this long: ${base} ${cycleMs < baseMs ? 'before speed-ups' : 'before slow-downs'}`;
 };
 
-const CycleCells = ({ cycleMs, baseMs, endChance, keeps }) => (
+const CycleCells = ({ cycleMs, baseMs, endChance, keeps, uses }) => (
     <>
         {cycleMs > 0 && (
-            <StatCell caption="Time">
+            <StatCell caption="Time" className="col-start-1 row-start-2">
                 <Stat icon={<PixelGlyph name="clock" />} text={lengthText(cycleMs)} tip={cycleTip(cycleMs, baseMs)} data-card-cycle />
             </StatCell>
         )}
-        {/* No Charges cell (owner 2026-11-29): a count of charges reads among the Events. */}
+        {uses != null && endChance == null && (
+            <StatCell caption="Charges" className="col-start-2 row-start-2">
+                <Stat
+                    icon={<PixelGlyph name="charges" />}
+                    text={`${Number(uses).toLocaleString('en-US')} left`}
+                    tip={`Charges: ${Number(uses).toLocaleString('en-US')} left. Each round of work uses one`}
+                    data-card-charges
+                />
+            </StatCell>
+        )}
         {endChance != null && (
-            <StatCell caption="Ends">
+            <StatCell caption="Ends" className="col-start-2 row-start-2">
                 {/* No icon and the odds on one line: the cell is as narrow as a count's. */}
                 <Stat
                     text={<span className="whitespace-nowrap">{endsCellOf({ endChance, keeps }).text}</span>}
@@ -256,7 +265,8 @@ const StatsSection = ({ blocks, effects }) => {
         <Section data-card-block="stats">
             {hp && <HpBar cur={hp.cur} max={hp.max} />}
             {cells.length > 0 && (
-                <div className="grid gap-x-2 gap-y-1 grid-cols-[repeat(auto-fit,minmax(56px,1fr))]">
+                // Level, XP, Time and Charges keep their own places in two columns; a Token without one leaves its cell empty.
+                <div className={cn('grid gap-x-2 gap-y-1', combat ? 'grid-cols-[repeat(auto-fit,minmax(56px,1fr))]' : 'grid-cols-2')}>
                     {cells.map(block => {
                         if (block.id === CARD_BLOCK.COMBAT) return <CombatCells key="combat" {...block} />;
                         if (block.id === CARD_BLOCK.WORK) return <WorkCells key="work" {...block} />;
@@ -567,17 +577,65 @@ const FishSection = ({ fish: { skillId, best, rows } }) => {
 };
 
 /** What a lifecycle line's icon reads as in the Events section, unless the line names itself. */
-const EVENT_LABEL = { grow: 'Grows', regrow: 'Respawns', spawn: 'Spawns', clock: 'Timer', reach: 'Reach' };
+const EVENT_LABEL = { grow: 'Grows', regrow: 'Regrows', spawn: 'Spawns', clock: 'Timer', reach: 'Reach' };
 
+/** Each line as one sentence that names what it is about: "Spawns Oak Tree: 3/4". */
 const EventsSection = ({ lines }) => (
     <Section data-card-block="lifecycle" className="ui-text-body text-gi-text">
         <Heading>Events</Heading>
         {lines.map((line, i) => (
-            <div key={i} data-card-life={line.icon} className="flex items-baseline justify-between gap-2">
-                <span className="text-gi-muted">{line.label || EVENT_LABEL[line.icon]}</span>
-                <Stat icon={<PixelGlyph name={line.icon} />} text={line.text} tip={line.tip} tone={line.tone} />
-            </div>
+            <Tooltip key={i} title={line.tip}>
+                <div data-card-life={line.icon} className="flex items-center gap-1.5 cursor-help" style={line.tone ? { color: TONE_COLOUR[line.tone] } : undefined}>
+                    <PixelGlyph name={line.icon} />
+                    <span className="min-w-0">
+                        <span className={line.tone ? undefined : 'text-gi-muted'}>{line.label || EVENT_LABEL[line.icon]}:</span>{' '}
+                        <span className="tabular-nums font-bold">{line.text}</span>
+                    </span>
+                </div>
+            </Tooltip>
         ))}
+    </Section>
+);
+
+/**
+ * One thing under way: its icon and words, the time left, and a bar that fills as it goes. The
+ * card redraws each second (`useCardClock`); the bar glides to each new width over that second
+ * rather than redrawing every frame, and jumps when it starts again from empty.
+ */
+const StatusStrip = ({ strip }) => {
+    const last = useRef(strip.fill);
+    const glide = strip.state === 'running' && strip.fill >= last.current;
+    useEffect(() => { last.current = strip.fill; });
+    const colour = strip.tone ? TONE_COLOUR[strip.tone] : undefined;
+    return (
+        <Tooltip title={strip.tip}>
+            <div data-card-strip={strip.kind} data-card-strip-state={strip.state} className="flex flex-col gap-1 cursor-help">
+                <span className="flex items-center gap-1.5 ui-text-body text-gi-text" style={colour ? { color: colour } : undefined}>
+                    <PixelGlyph name={strip.icon} />
+                    <span data-card-strip-line className="min-w-0">{strip.line}</span>
+                </span>
+                <span className="flex items-center gap-2">
+                    <span className="flex-1 h-1.5 bg-black/60 overflow-hidden">
+                        <span
+                            data-card-strip-fill
+                            className={cn('block h-full', colour ? undefined : 'bg-gi-gold')}
+                            style={{
+                                width: `${Math.round(Math.max(0, Math.min(1, strip.fill)) * 1000) / 10}%`,
+                                background: colour,
+                                transition: glide ? `width ${CARD_REFRESH_MS}ms linear` : 'none'
+                            }}
+                        />
+                    </span>
+                    <span data-card-strip-time className="shrink-0 ui-text-body tabular-nums font-bold text-gi-text" style={colour ? { color: colour } : undefined}>{strip.time}</span>
+                </span>
+            </div>
+        </Tooltip>
+    );
+};
+
+const StatusSection = ({ strips }) => (
+    <Section data-card-block="status">
+        {strips.map((strip, i) => <StatusStrip key={`${strip.kind}-${i}`} strip={strip} />)}
     </Section>
 );
 
@@ -786,13 +844,12 @@ const ArtWindow = ({ art, className, style, children }) => {
  * room inside it and run over the art. A cap on the list alone puts them outside it, so a card
  * a few pixels over the cap gets bars taller than what they hide.
  */
-const CardBody = ({ art, header, panel, listing }) => (
+const CardBody = ({ art, header, panel }) => (
     <>
         {art && <ArtWindow art={art} className="absolute inset-0" />}
         <ArrowScrollList step={CARD_SCROLL_STEP_PX} compact className="relative min-h-0 flex flex-col" barClassName="relative">
             {header}
-            {art && !listing && <div data-card-art-gap className="shrink-0" style={{ height: CARD_ART_GAP_PX }} />}
-            <div data-card-panel className={cn('flex flex-col', art ? 'bg-black/70' : 'bg-gi-base')}>{panel}</div>
+            <div data-card-panel className={cn('flex flex-col', art ? CARD_PANEL_TINT : 'bg-gi-base')}>{panel}</div>
         </ArrowScrollList>
     </>
 );
@@ -943,6 +1000,7 @@ export const TokenCard = ({ typeId, instanceId = null, onClose = null, onViewCha
                 at(K.MASTERY, <MasterySection key="study-mastery" mastery={block.mastery} />)
             ];
             case CARD_BLOCK.MASTERY: return [at(K.MASTERY, <MasterySection key={`mastery-${block.kind}`} mastery={block} />)];
+            case CARD_BLOCK.STATUS: return [at(K.STATUS, <StatusSection key="status" strips={block.strips} />)];
             case CARD_BLOCK.LIFECYCLE: return [at(K.LIFECYCLE, <EventsSection key="lifecycle" lines={block.lines} />)];
             case CARD_BLOCK.SUPPORT: return [at(K.SUPPORT, <SupportSection key="support" boosts={block.boosts} />)];
             case CARD_BLOCK.DROPS: return [lootAt(block.drops, 'drops'), rareAt(block.rare)];
@@ -1019,7 +1077,7 @@ export const TokenCard = ({ typeId, instanceId = null, onClose = null, onViewCha
             className="relative overflow-hidden flex flex-col max-h-[75vh]"
             style={listing || secondListing ? { width: 'max-content', minWidth: CARD_WIDTH_PX, maxWidth: 'calc(100vw - 48px)' } : { width: titleWidth }}
         >
-            <CardBody art={art} header={header} panel={panel} listing={listing || secondListing} />
+            <CardBody art={art} header={header} panel={panel} />
         </div>
     );
 };
