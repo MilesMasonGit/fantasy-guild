@@ -71,8 +71,18 @@ describe('floats: what each says and its colour', () => {
         expect(q(burn, '[data-glyph="flame"]')).not.toBeNull();
         expect(statusIcon('qa_fx_burn')).toBe('flame');
         expect(statusIcon('effect_venom')).toBe('drop');
-        // Sunder wears a cracked shield.
+        // Sunder wears a cracked shield, Thorns a thorn.
         expect(statusIcon('effect_sunder')).toBe('sunder');
+        expect(statusIcon('effect_thorns_status')).toBe('thorn');
+    });
+
+    it('a Thorns prick is red with a thorn, on either side (its own tone, the kit\'s red)', () => {
+        for (const on of ['hero', 'enemy']) {
+            const el = float({ kind: MOMENT.THORNS, on, amount: 3, tone: 'thorns' });
+            expect(el.className).toContain('gi-ff-thorns');
+            expect(q(el, '[data-glyph="thorn"]')).not.toBeNull();
+            expect(el.textContent).toBe('3');
+        }
     });
 
     it('⭐ fewer floats on the mat: a hit is its number alone, no type glyph, Weak! or Resisted; a move alone does not float', () => {

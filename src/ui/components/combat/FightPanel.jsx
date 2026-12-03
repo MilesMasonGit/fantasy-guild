@@ -370,22 +370,30 @@ export const AttackList = ({ enemy, heroId = null, live = false }) => {
     );
 };
 
-/** A status and its stacks: `Venom ×2`, with its drop or flame. */
-const StatusRow = ({ s }) => (
-    <Tooltip
-        title={`${s.name} ×${s.stacks}`}
-        lines={[
-            s.maxStacks ? t('fight.tip.stacksUpTo', { count: s.maxStacks }) : null,
-            s.ticksLeft != null ? t('fight.tip.ticksLeft', { count: s.ticksLeft }) : t('fight.tip.untilFightEnds')
-        ]}
-    >
-        <span className="flex items-center gap-1.5 ui-text-small cursor-help" style={{ minHeight: 20 }} data-fight-status={s.id}>
-            <CombatGlyph name={s.icon} colour={GLYPH_COLOUR.red} />
-            <span className="font-bold text-white">{s.name}</span>
-            <span className="tabular-nums font-bold text-white">×{s.stacks}</span>
-        </span>
-    </Tooltip>
-);
+/**
+ * A status and its stacks: `Venom ×2`, with its drop or flame. A status with a strength shows that
+ * instead, as the player counts it: `Thorns 5`, what attackers take each hit.
+ */
+const StatusRow = ({ s }) => {
+    const strong = s.strength != null;
+    const count = strong ? `${s.strength}` : `×${s.stacks}`;
+    return (
+        <Tooltip
+            title={`${s.name} ${count}`}
+            lines={[
+                strong ? t('fight.tip.thorns', { n: s.strength }) : null,
+                !strong && s.maxStacks ? t('fight.tip.stacksUpTo', { count: s.maxStacks }) : null,
+                s.ticksLeft != null ? t('fight.tip.ticksLeft', { count: s.ticksLeft }) : t('fight.tip.untilFightEnds')
+            ]}
+        >
+            <span className="flex items-center gap-1.5 ui-text-small cursor-help" style={{ minHeight: 20 }} data-fight-status={s.id}>
+                <CombatGlyph name={s.icon} colour={GLYPH_COLOUR.red} />
+                <span className="font-bold text-white">{s.name}</span>
+                <span className="tabular-nums font-bold text-white" data-fight-status-count={strong ? 'strength' : 'stacks'}>{count}</span>
+            </span>
+        </Tooltip>
+    );
+};
 
 /**
  * A lingering effect for the fight (an elixir's Valor, a boss's Enrage): a gold star and its name,

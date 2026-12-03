@@ -56,29 +56,39 @@ export const MOVE_MS = CALLOUT_MS;
 
 /** How long after the moment arrives what landed first shows, in ms. */
 export function landedDelayMs(m) {
-    return HIT_ON_STRIKE_FRAME && m?.by === 'hero' && m?.on === 'enemy' ? STRIKE_DELAY_MS : 0;
+    if (!HIT_ON_STRIKE_FRAME) return 0;
+    // Thorns that prick the hero come from the hero's own blow: they show as it lands, not before.
+    if (m?.kind === MOMENT.THORNS) return m.on === 'hero' ? STRIKE_DELAY_MS : 0;
+    return m?.by === 'hero' && m?.on === 'enemy' ? STRIKE_DELAY_MS : 0;
 }
 
-/** Each tone as a CSS colour, a glyph colour and the mat float's class. */
+/**
+ * Each tone as a CSS colour, a glyph colour and the mat float's class. Thorns is the kit's red on
+ * either side, as a status's tick is: its thorn glyph tells it apart (a sixth colour needs the
+ * owner's OK).
+ */
 export const LANDED_TONE = Object.freeze({
     white: Object.freeze({ css: 'var(--color-ui-white)', glyph: GLYPH_COLOUR.white, cls: 'gi-ff-white' }),
     red: Object.freeze({ css: 'var(--color-ui-red)', glyph: GLYPH_COLOUR.red, cls: 'gi-ff-red' }),
-    green: Object.freeze({ css: 'var(--color-ui-green)', glyph: GLYPH_COLOUR.green, cls: 'gi-ff-green' })
+    green: Object.freeze({ css: 'var(--color-ui-green)', glyph: GLYPH_COLOUR.green, cls: 'gi-ff-green' }),
+    thorns: Object.freeze({ css: 'var(--color-ui-red)', glyph: GLYPH_COLOUR.red, cls: 'gi-ff-thorns' })
 });
 
 /**
  * A moment's tone: one it names itself (`m.tone`, one of `LANDED_TONE`'s, for a splash of its own
- * kind on either side), else a heal green, a tick red on anyone, a blow red on the hero and white
- * on the enemy.
+ * kind on either side), else Thorns its own, a heal green, a tick red on anyone, a blow red on the
+ * hero and white on the enemy.
  */
 export function landedToneName(m) {
     if (m?.tone && Object.prototype.hasOwnProperty.call(LANDED_TONE, m.tone)) return m.tone;
+    if (m?.kind === MOMENT.THORNS) return 'thorns';
     if (m?.kind === MOMENT.HEAL) return 'green';
     if (m?.kind === MOMENT.TICK) return 'red';
     return m?.on === 'hero' ? 'red' : 'white';
 }
 
-/** The glyph beside a moment's number: a tick's drop or flame (`statusIcon`), else none. */
+/** The glyph beside a moment's number: a tick's drop or flame (`statusIcon`), a Thorns prick's thorn, else none. */
 export function landedIcon(m) {
+    if (m?.kind === MOMENT.THORNS) return 'thorn';
     return m?.kind === MOMENT.TICK ? statusIcon(m.statusId) : null;
 }

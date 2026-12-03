@@ -542,6 +542,7 @@
             "statusBlocked": "{status} can't land on {who}",
             "statusHurts": "{status} hurts {who}",
             "statusHeals": "{status} heals {who}",
+            "thorns": "{bearer}'s Thorns hurt {who}",
             "heals": "{who} heals",
             "move": "{move}",
             "drops": "Drops {items}",
@@ -678,7 +679,8 @@
                 "one": "{count} tick left",
                 "other": "{count} ticks left"
             },
-            "untilFightEnds": "Until the fight ends"
+            "untilFightEnds": "Until the fight ends",
+            "thorns": "Attackers take {n} damage each hit"
         },
         "card": {
             "level": "Level",

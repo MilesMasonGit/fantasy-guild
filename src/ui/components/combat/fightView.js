@@ -214,13 +214,15 @@ export function fightTricksOf(hero) {
 /**
  * A fighter's statuses as the panel lists them: name, stacks, its cap, ticks left, its glyph. The
  * cap is the one the engine stacks to: the status's own, within the engine's range, moved by what
- * the fighter carries (a Status Stack Limit rule).
+ * the fighter carries (a Status Stack Limit rule). A status with a strength (Thorns) has `strength`,
+ * what it gives, which the panel shows in place of its stacks; any other has null.
  */
 export function statusesView(target) {
     return LiveEffects.statusesOf(target).map(s => ({
         id: s.effectId,
         name: EFFECTS[s.effectId]?.name || s.effectId,
         stacks: s.stacks,
+        strength: s.thorns ?? null,
         maxStacks: stackCapOf(target, s.effectId),
         ticksLeft: s.ticksLeft,
         icon: statusIcon(s.effectId)
