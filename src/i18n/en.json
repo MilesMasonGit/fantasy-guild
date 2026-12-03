@@ -933,6 +933,7 @@
         "here": "The guild is here",
         "beyond": "Out of reach: settle a place beside it first",
         "yields": "Yields",
+        "enemies": "Enemies",
         "price": "Price",
         "nothingAsked": "Nothing",
         "dropped": "No longer asked, gone from the game: {what}",

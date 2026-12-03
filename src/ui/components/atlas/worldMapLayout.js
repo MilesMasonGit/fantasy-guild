@@ -76,6 +76,22 @@ export function shownRings(world, shown) {
     return Math.min(world.rings, reach);
 }
 
+/**
+ * The ring the rope goes round: the furthest open ring, counting out from ring 1 (always open) while
+ * each next ring is open, but never past the furthest ring holding a cell shown (`reach`), where
+ * there would be nothing to draw it along.
+ *
+ * @param {number} worldRings the world's rings
+ * @param {(ring: number) => boolean} ringOpen whether the guild may settle a ring now
+ * @param {number} reach the furthest ring shown ({@link shownRings})
+ */
+export function ropeRing(worldRings, ringOpen, reach) {
+    if (!(worldRings >= 1)) return 0;
+    let open = 1;
+    while (open < worldRings && ringOpen(open + 1)) open++;
+    return Math.max(1, Math.min(open, reach));
+}
+
 /** A cell's middle from the Hall's, in whole art px. */
 export function cellCentreArt(cell) {
     return { x: Math.round(1.5 * cell.q * HEX_R), y: Math.round(SQRT3 * (cell.r + cell.q / 2) * HEX_R) };
