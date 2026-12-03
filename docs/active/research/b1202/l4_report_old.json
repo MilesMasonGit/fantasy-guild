@@ -1,0 +1,48 @@
+{
+ "mode": "old",
+ "shots": [
+  {
+   "name": "l4_04a_old_code_settled_place",
+   "region": "region_2",
+   "count": 14,
+   "byType": {
+    "token_fir_tree": 2,
+    "token_fir_forest": 1,
+    "token_apple_orchard": 1,
+    "token_blackberry_bush": 1,
+    "token_blueberry_bush": 1,
+    "token_cherry_tree": 1,
+    "token_copper_ore_vein": 1,
+    "token_grapevine": 1,
+    "token_oak_forest": 1,
+    "token_cow_pasture": 1,
+    "token_ember_vents": 1,
+    "token_toxic_pool": 1,
+    "token_guild_hall": 1
+   },
+   "trees": [
+    {
+     "id": "tok_region_2_0",
+     "typeId": "token_fir_tree",
+     "fixture": true,
+     "tether": "tok_region_2_2",
+     "uses": 2,
+     "owner": "token_fir_forest"
+    },
+    {
+     "id": "tok_region_2_1",
+     "typeId": "token_fir_tree",
+     "fixture": true,
+     "tether": "tok_region_2_2",
+     "uses": 2,
+     "owner": "token_fir_forest"
+    }
+   ]
+  }
+ ],
+ "scene": {
+  "ok": true,
+  "places": 6
+ },
+ "place": "1,0"
+}

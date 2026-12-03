@@ -1,0 +1,219 @@
+{
+ "mode": "load-old",
+ "shots": [
+  {
+   "name": "l4_04b_old_save_on_new_code",
+   "region": "region_2",
+   "count": 27,
+   "byType": {
+    "token_fir_tree": 4,
+    "token_fir_forest": 1,
+    "token_apple_orchard": 1,
+    "token_blackberry_bush": 1,
+    "token_blueberry_bush": 1,
+    "token_cherry_tree": 1,
+    "token_copper_ore_vein": 1,
+    "token_grapevine": 1,
+    "token_oak_forest": 1,
+    "token_cow_pasture": 1,
+    "token_ember_vents": 1,
+    "token_toxic_pool": 1,
+    "token_guild_hall": 1,
+    "token_oak_tree": 4,
+    "token_fire_elemental": 3,
+    "token_apple_tree": 2,
+    "token_cow": 2
+   },
+   "trees": [
+    {
+     "id": "tok_region_2_0",
+     "typeId": "token_fir_tree",
+     "fixture": true,
+     "tether": "tok_region_2_2",
+     "uses": 2,
+     "owner": "token_fir_forest"
+    },
+    {
+     "id": "tok_region_2_1",
+     "typeId": "token_fir_tree",
+     "fixture": true,
+     "tether": "tok_region_2_2",
+     "uses": 2,
+     "owner": "token_fir_forest"
+    },
+    {
+     "id": "tok_1796309254952_l8sfw",
+     "typeId": "token_oak_tree",
+     "fixture": false,
+     "tether": "tok_region_2_9",
+     "uses": 3,
+     "owner": "token_oak_forest"
+    },
+    {
+     "id": "tok_1796309254955_mwhl0",
+     "typeId": "token_fir_tree",
+     "fixture": false,
+     "tether": "tok_region_2_2",
+     "uses": 2,
+     "owner": "token_fir_forest"
+    },
+    {
+     "id": "tok_1796309254959_3kct4",
+     "typeId": "token_oak_tree",
+     "fixture": false,
+     "tether": "tok_region_2_9",
+     "uses": 3,
+     "owner": "token_oak_forest"
+    },
+    {
+     "id": "tok_1796309254960_zlteu",
+     "typeId": "token_apple_tree",
+     "fixture": false,
+     "tether": "tok_region_2_3",
+     "uses": 2,
+     "owner": "token_apple_orchard"
+    },
+    {
+     "id": "tok_1796309254962_dou73",
+     "typeId": "token_fir_tree",
+     "fixture": false,
+     "tether": "tok_region_2_2",
+     "uses": 2,
+     "owner": "token_fir_forest"
+    },
+    {
+     "id": "tok_1796309254963_9bz6o",
+     "typeId": "token_oak_tree",
+     "fixture": false,
+     "tether": "tok_region_2_9",
+     "uses": 3,
+     "owner": "token_oak_forest"
+    },
+    {
+     "id": "tok_1796309254967_2y3ec",
+     "typeId": "token_oak_tree",
+     "fixture": false,
+     "tether": "tok_region_2_9",
+     "uses": 3,
+     "owner": "token_oak_forest"
+    },
+    {
+     "id": "tok_1796309254969_w3el5",
+     "typeId": "token_apple_tree",
+     "fixture": false,
+     "tether": "tok_region_2_3",
+     "uses": 2,
+     "owner": "token_apple_orchard"
+    }
+   ]
+  },
+  {
+   "name": "l4_04c_old_save_five_minutes_on",
+   "region": "region_2",
+   "count": 30,
+   "byType": {
+    "token_fir_tree": 4,
+    "token_fir_forest": 1,
+    "token_apple_orchard": 1,
+    "token_blackberry_bush": 1,
+    "token_blueberry_bush": 1,
+    "token_cherry_tree": 1,
+    "token_copper_ore_vein": 1,
+    "token_grapevine": 1,
+    "token_oak_forest": 1,
+    "token_cow_pasture": 1,
+    "token_ember_vents": 1,
+    "token_toxic_pool": 1,
+    "token_guild_hall": 1,
+    "token_oak_tree": 4,
+    "token_fire_elemental": 3,
+    "token_apple_tree": 2,
+    "token_cow": 3,
+    "token_fishing_spot": 1,
+    "token_toxic_frog": 1
+   },
+   "trees": [
+    {
+     "id": "tok_region_2_0",
+     "typeId": "token_fir_tree",
+     "fixture": true,
+     "tether": "tok_region_2_2",
+     "uses": 2,
+     "owner": "token_fir_forest"
+    },
+    {
+     "id": "tok_region_2_1",
+     "typeId": "token_fir_tree",
+     "fixture": true,
+     "tether": "tok_region_2_2",
+     "uses": 2,
+     "owner": "token_fir_forest"
+    },
+    {
+     "id": "tok_1796309254952_l8sfw",
+     "typeId": "token_oak_tree",
+     "fixture": false,
+     "tether": "tok_region_2_9",
+     "uses": 3,
+     "owner": "token_oak_forest"
+    },
+    {
+     "id": "tok_1796309254955_mwhl0",
+     "typeId": "token_fir_tree",
+     "fixture": false,
+     "tether": "tok_region_2_2",
+     "uses": 2,
+     "owner": "token_fir_forest"
+    },
+    {
+     "id": "tok_1796309254959_3kct4",
+     "typeId": "token_oak_tree",
+     "fixture": false,
+     "tether": "tok_region_2_9",
+     "uses": 3,
+     "owner": "token_oak_forest"
+    },
+    {
+     "id": "tok_1796309254960_zlteu",
+     "typeId": "token_apple_tree",
+     "fixture": false,
+     "tether": "tok_region_2_3",
+     "uses": 2,
+     "owner": "token_apple_orchard"
+    },
+    {
+     "id": "tok_1796309254962_dou73",
+     "typeId": "token_fir_tree",
+     "fixture": false,
+     "tether": "tok_region_2_2",
+     "uses": 2,
+     "owner": "token_fir_forest"
+    },
+    {
+     "id": "tok_1796309254963_9bz6o",
+     "typeId": "token_oak_tree",
+     "fixture": false,
+     "tether": "tok_region_2_9",
+     "uses": 3,
+     "owner": "token_oak_forest"
+    },
+    {
+     "id": "tok_1796309254967_2y3ec",
+     "typeId": "token_oak_tree",
+     "fixture": false,
+     "tether": "tok_region_2_9",
+     "uses": 3,
+     "owner": "token_oak_forest"
+    },
+    {
+     "id": "tok_1796309254969_w3el5",
+     "typeId": "token_apple_tree",
+     "fixture": false,
+     "tether": "tok_region_2_3",
+     "uses": 2,
+     "owner": "token_apple_orchard"
+    }
+   ]
+  }
+ ]
+}
