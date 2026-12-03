@@ -98,6 +98,9 @@ const contentFindings = () => auditLifecycleBlocks({ tokens: TOKENS, items: ITEM
     .map(f => `${f.severity} ${f.entityId} ${f.field}`).sort();
 let shippedFindings = [];
 
+/** Fields the CMS no longer writes: a Sync strips them from every record, the pack's entries still carry them. */
+const RETIRED = ['acceptedTokens', 'stationChargeCost', 'stackable', 'restoreType', 'regen'];
+
 describe('the shipped data, after the Sync', () => {
     it('the content audit finds no error', () => {
         shippedFindings = contentFindings();
@@ -112,6 +115,7 @@ describe('the shipped data, after the Sync', () => {
         const shipped = shippedWorkspace();
         const asPacked = (id, value) => {
             const out = { ...value, description: undefined };
+            for (const field of RETIRED) out[field] = undefined;
             for (const field of LATER[id] || []) out[field] = undefined;
             return canonicalJson(out);
         };
