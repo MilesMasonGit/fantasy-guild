@@ -1,4 +1,4 @@
-import { SKILLS, expandBearer, isWorkedWithoutSkill, WORK_SKILL_WHY, auditLifecycleBlocks, findUnknownRefs, toolFindings, crimeFindings, stealOf, spotFindings, summonFindings, fishFindings, catchItemIds, baitItemIds, rareTableOf, perkFindings, masteryFindings, MAX_MASTERY_LEVEL, gearDefenceFindings, effectStackFindings, hallStarFindings, hallRequiredFindings, coinWorthFindings, coinCostFindings, itemUseDropsOf, itemUseProblem, fightReachFindings } from '../utils/constants';
+import { SKILLS, expandBearer, isWorkedWithoutSkill, WORK_SKILL_WHY, auditLifecycleBlocks, findUnknownRefs, toolFindings, crimeFindings, stealOf, spotFindings, summonFindings, fishFindings, catchItemIds, baitItemIds, rareTableOf, perkFindings, masteryFindings, MAX_MASTERY_LEVEL, gearDefenceFindings, effectStackFindings, hallStarFindings, hallRequiredFindings, coinWorthFindings, coinCostFindings, itemUseDropsOf, itemUseProblem, fightReachFindings, thornsFindings } from '../utils/constants';
 import { eventProblems, EVENT_BIOMES } from '../../../src/config/eventTable.js';
 import { STANDS_ON_CHOICES, OLD_STANDS_ON } from '../../../src/systems/atlas/TerrainMap.js';
 
@@ -195,6 +195,18 @@ export function auditConnectivity(entities, solverRefusals = []) {
 
   // A building's fight rules: a combat rule with no side (or a side no fight reads there) reaches no fight, and a side on an item, perk, mastery step or star is ignored. The game's own rule (`fightReachRule.js`), so this tab, the pack check and the boot audit say the same thing.
   for (const f of fightReachFindings({ tokens, items, effects, skillPerks, ladder: masteryLadder, sky: hallSky })) {
+    issues.push({
+      entityId: f.entityId,
+      entityName: f.entityName,
+      entityType: f.entityType,
+      issueType: 'Data Integrity',
+      severity: f.severity === 'warning' ? 'Warning' : 'Critical',
+      details: f.message.charAt(0).toUpperCase() + f.message.slice(1),
+    });
+  }
+
+  // Thorns on an effect that is no status (it does nothing), or a Thorns status that does not stack (its sources never add up). The game's own rule (`thornsRule.js`), so this tab and the boot audit say the same thing.
+  for (const f of thornsFindings({ effects })) {
     issues.push({
       entityId: f.entityId,
       entityName: f.entityName,

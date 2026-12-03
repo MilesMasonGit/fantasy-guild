@@ -182,6 +182,13 @@ export const ENGINE_EVENTS = Object.freeze({
      * Payload: `{ cardId, instanceId, heroId, trick, amount? }` (`instanceId`: the enemy Token).
      */
     COMBAT_TRICK: 'combat_trick',
+    /**
+     * A hit landed on a fighter carrying Thorns, and the striker took it (`CombatAttackProcessor`).
+     * Payload: `{ cardId, instanceId, heroId, enemyId, on, by, damage, heroHpRemaining | enemyHpRemaining }`:
+     * `on` is the side hurt (the striker), `by` the side whose Thorns it was, `damage` the Thorns
+     * taken; the health left is the side hurt's. Published only when Thorns is above 0.
+     */
+    COMBAT_THORNS: 'combat_thorns',
     /** Payload: `{ cardId, heroId, instanceId, enemyId, enemyName, drops }`. */
     COMBAT_VICTORY: 'combat_victory',
     /** Payload: `{ cardId, heroId, enemyId, enemyName, instanceId?, drops }`. */
@@ -265,4 +272,5 @@ export const NO_LISTENER = Object.freeze({
     [ENGINE_EVENTS.STATE_CHANGED]: 'retired: every surface listens to a specific event and GAME_RESET; one Atlas publish remains',
     [ENGINE_EVENTS.ENEMY_DISCOVERED]: 'first-seen moment, for a future bestiary notice',
     [ENGINE_EVENTS.BGM_TRACK_CHANGED]: 'console affordance for the music system',
+    [ENGINE_EVENTS.COMBAT_THORNS]: 'the fight window\'s Thorns line and splash read it once they are built',
 });

@@ -1,6 +1,6 @@
 import { EventBus } from '../core/EventBus.js';
 import { EFFECTS } from '../../config/registries/effectRegistry.js';
-import { statementsFromEntry, normaliseScale, scaleStatement, statusBlockOf, strengthenStatement } from './effectLibrary.js';
+import { statementsFromEntry, statementsFromStack, normaliseScale, scaleStatement, statusBlockOf, statusHasStrength, strengthenStatement } from './effectLibrary.js';
 import { KEYWORD } from './statements.js';
 import { EFFECT_TYPES } from './constants.js';
 import { heroStatusStackCap } from '../combat/CombatFormulas.js';
@@ -24,7 +24,9 @@ import { ENGINE_EVENTS } from '../core/engineEvents.js';
  *
  * ⚠️ Except a **status**: a library entry carrying a `status` block (`statusBlockOf`). Each landing
  * adds a stack up to its cap, its rules count once per stack, and it ends with its fight or after
- * its `ticks`, whichever comes first. A status lands only on someone in a fight.
+ * its `ticks`, whichever comes first. A status lands only on someone in a fight. A status with a
+ * strength (`statusHasStrength`: Thorns) keeps its stacks the same way, but each landing that counts
+ * adds its scale to `strength`, and its rules count once per point of strength instead.
  *
  * ⚠️ This module never resolves a death. Dying is implemented once, in
  * `BoardCombat.resolveDefeat`, and importing it here would be a static cycle. There must
@@ -266,19 +268,26 @@ function applyStatus(bearer, spec, block, sourceId) {
     if (cap === 0) return blocked();
 
     const list = listOf(target);
+    const strong = statusHasStrength(EFFECTS[effectId]);
     let instance = list.find(e => e.effectId === effectId);
     if (instance) {
         // ⚠️ Never below what is already carried: a cap lowered mid-fight stops new stacks, it
         // does not strip old ones.
         const stacks = instance.stacks || 1;
         instance.stacks = Math.max(stacks, Math.min(stacks + 1, cap));
-        instance.scale = Math.max(instance.scale, normaliseScale(spec.scale));
+        // A landing past the cap renews the status and adds nothing to its strength.
+        if (strong) {
+            if (instance.stacks > stacks) instance.strength = (instance.strength || 0) + normaliseScale(spec.scale);
+        } else {
+            instance.scale = Math.max(instance.scale, normaliseScale(spec.scale));
+        }
         keepStronger(instance, boostOf(spec.boost));
         if (block.ticks) instance.ticksLeft = block.ticks;
     } else {
         const boost = boostOf(spec.boost);
         instance = {
-            effectId, scale: normaliseScale(spec.scale), stacks: 1,
+            effectId, scale: strong ? 1 : normaliseScale(spec.scale), stacks: 1,
+            ...(strong ? { strength: normaliseScale(spec.scale) } : {}),
             ...(boost !== null ? { boost } : {}),
             ...(block.ticks ? { ticksLeft: block.ticks } : {}),
             forFight: true, sourceId
@@ -292,11 +301,43 @@ function applyStatus(bearer, spec, block, sourceId) {
     return true;
 }
 
-/** The statuses a fighter carries, for the readout: `{ effectId, stacks, ticksLeft }`. */
+/**
+ * The statuses a fighter carries, for the readout: `{ effectId, stacks, ticksLeft }`, and `thorns`,
+ * the Thorns it gives, on a status with a strength.
+ */
 export function statusesOf(target) {
     return (target?.effects || [])
         .filter(e => e.stacks != null)
-        .map(e => ({ effectId: e.effectId, stacks: e.stacks, ticksLeft: e.ticksLeft ?? null }));
+        .map(e => ({
+            effectId: e.effectId, stacks: e.stacks, ticksLeft: e.ticksLeft ?? null,
+            ...(e.strength != null ? { thorns: thornsOfInstance(e) } : {})
+        }));
+}
+
+/** What one status with a strength gives as Thorns: its Provides Thorns, after strength and boost. */
+function thornsOfInstance(instance) {
+    const entry = EFFECTS[instance.effectId];
+    if (!entry) return 0;
+    let sum = 0;
+    for (const s of instanceStatements(instance, entry)) {
+        if (s?.keyword === KEYWORD.PROVIDES && s.payload?.type === EFFECT_TYPES.THORNS) sum += Number(s.payload.value) || 0;
+    }
+    return Math.max(0, Math.floor(sum + 1e-9));
+}
+
+/**
+ * A fighter's Thorns: what every status it carries with a strength gives, added, a fraction dropped.
+ * Only a status carries it, so Status Immunity and Status Stack Limit reach every source.
+ * ⚠️ Read on every hit that lands: with no such status it touches nothing and allocates nothing.
+ */
+export function thornsOf(target) {
+    const list = target?.effects;
+    if (!list?.length) return 0;
+    let sum = 0;
+    for (const instance of list) {
+        if (instance.strength != null) sum += thornsOfInstance(instance);
+    }
+    return sum;
 }
 
 /**
@@ -515,9 +556,14 @@ export function liveStatements(hero, at = undefined) {
 
 /**
  * One instance's statements: scaled by its tier, a status's once more by its stacks, and made stronger
- * by its `boost` (a dose's Strong Drink).
+ * by its `boost` (a dose's Strong Drink). A status with a strength is scaled by its strength alone,
+ * past 5 if its landings add up that far.
  */
 function instanceStatements(instance, entry) {
+    if (instance.strength != null) {
+        const strong = statementsFromStack(entry, { effectId: instance.effectId, scale: instance.strength });
+        return instance.boost != null ? strong.map(s => strengthenStatement(s, instance.boost)) : strong;
+    }
     const statements = statementsFromEntry(entry, instance);
     const stacks = instance.stacks > 1 ? instance.stacks : 1;
     const stacked = stacks > 1 ? statements.map(s => scaleStatement(s, stacks)) : statements;

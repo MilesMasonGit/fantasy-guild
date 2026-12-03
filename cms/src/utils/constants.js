@@ -183,6 +183,8 @@ export { gearDefenceFindings } from '../../../src/systems/core/gearDefenceRule.j
 export { effectStackFindings } from '../../../src/systems/core/effectStackRule.js';
 // A building's fight rules: the side of a fight in its reach each changes, and where one is written so it cannot work. The game's own rule and wording.
 export { fightReachFindings, lentSide } from '../../../src/systems/core/fightReachRule.js';
+// Thorns off a status, or on a Thorns status that does not stack. The game's own rule and wording.
+export { thornsFindings } from '../../../src/systems/core/thornsRule.js';
 // Guild Hall stars that cannot open, name what is gone, or carry a rule the guild cannot hold (a retired Camp Reach star). The game's own rule and wording.
 export { hallStarFindings, hallRequiredFindings } from '../../../src/systems/core/hallStarRule.js';
 

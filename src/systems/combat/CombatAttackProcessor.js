@@ -22,9 +22,9 @@ import { pickMove } from '../../config/registries/enemyMoves.js';
  * as live play: the swinger's On Swing rules (before the roll, so they can shape it), the ammo the
  * hero's weapon spends (an arrow, a Mote, a Kunai: hit or miss; where a Preservation rule reaches,
  * one draw says it is kept; `Ammo.js`), the miss and crit roll, the damage and its fraction sub-roll,
- * then, on a hit that leaves the other side standing, the swinger's On Hit rules and, if both still
- * stand, the struck side's When Struck rules. Whatever was carried "for the swing" comes off, and On
- * Health Below is checked.
+ * then, on a hit that leaves the other side standing, the swinger's On Hit rules and, while both still
+ * stand, the struck side's Thorns ({@link prick}) and its When Struck rules. Whatever was carried "for
+ * the swing" comes off, and On Health Below is checked.
  *
  * A landed hit's event names its damage types (`types`) and whether they helped or hurt it
  * (`verdict`: `weak`, `resisted` or null), for the floats and the log.
@@ -82,8 +82,32 @@ export function checkHealth(fight, hero) {
 }
 
 /**
+ * The struck side's Thorns (`LiveEffects.thornsOf`), taken by the side that struck: plain health off,
+ * no resistance, no crit, no draw. Read only while both stand, after the striker's On Hit rules and
+ * before the struck side's When Struck rules, so a blow that ends the fight pricks nobody and the two
+ * never fall to one hit. A hero it takes to 0 is Defeated as by an enemy's blow, Last Stand aside (it
+ * is no blow); an enemy at 0 is a kill, resolved where any rule's damage is.
+ * @param {'hero'|'enemy'} struck the side the hit landed on
+ */
+function prick(fight, hero, struck) {
+    const thorns = LiveEffects.thornsOf(struck === SIDE.HERO ? hero : fight);
+    if (!(thorns > 0)) return;
+    const said = { cardId: fight.id, instanceId: fight.instanceId, heroId: hero.id, enemyId: fight.enemyId, by: struck, damage: thorns };
+    if (struck === SIDE.HERO) {
+        const hp = fight.combat.enemyHp;
+        hp.current = Math.max(0, hp.current - thorns);
+        EventBus.publish(ENGINE_EVENTS.COMBAT_THORNS, { ...said, on: SIDE.ENEMY, enemyHpRemaining: hp.current });
+        return;
+    }
+    HeroManager.modifyHeroHp(hero.id, -thorns);
+    EventBus.publish(ENGINE_EVENTS.COMBAT_THORNS, { ...said, on: SIDE.HERO, heroHpRemaining: hero.hp.current });
+    if (hero.hp.current <= 0) handleHeroWounded(fight, hero.id);
+}
+
+/**
  * One strike of the hero's attack: the miss and crit roll, the damage and its fraction sub-roll, the
- * event, then on a hit that leaves both standing the hero's On Hit rules and the enemy's When Struck.
+ * event, then on a hit that leaves both standing the hero's On Hit rules, the enemy's Thorns and its
+ * When Struck.
  * `shot` is what the attack spent (`Ammo.spendAmmo`); a second strike (`twin`, Twin Strike) lands
  * the same parts and spends nothing, so its event names the arrow but no ammo. A sure crit waiting
  * from a dodge (`CombatTricks`) makes a hit a crit; the roll draws as it always does.
@@ -120,9 +144,12 @@ function strike(fight, hero, enemy, shot, { twin = false } = {}) {
     if (fight.combat.enemyHp.current > 0 && !isDown(hero)) {
         tallies.hits.hero += 1;
         fightMoment(fight, SIDE.HERO, FIGHT_MOMENT.HIT, tallies.hits.hero);
-        // The enemy's thorns: after the hit's own rules, which may have ended the fight.
+        // The enemy reacts after the hit's own rules, which may have ended the fight.
         if (fight.combat.enemyHp.current > 0 && !isDown(hero)) {
-            fightMoment(fight, SIDE.ENEMY, FIGHT_MOMENT.STRUCK, tallies.hits.hero);
+            prick(fight, hero, SIDE.ENEMY);
+            if (fight.combat.enemyHp.current > 0 && !isDown(hero)) {
+                fightMoment(fight, SIDE.ENEMY, FIGHT_MOMENT.STRUCK, tallies.hits.hero);
+            }
         }
     }
 }
@@ -238,9 +265,12 @@ function enemySwing(fight, enemy, hero) {
                     // Where a move's effect on the hero lands.
                     tallies.hits.enemy += 1;
                     fightMoment(fight, SIDE.ENEMY, FIGHT_MOMENT.HIT, tallies.hits.enemy);
-                    // The hero's armour striking back, once the hit's own rules have run.
+                    // The hero's Thorns and armour striking back, once the hit's own rules have run.
                     if (!isDown(hero) && fight.combat.enemyHp.current > 0) {
-                        fightMoment(fight, SIDE.HERO, FIGHT_MOMENT.STRUCK, tallies.hits.enemy);
+                        prick(fight, hero, SIDE.HERO);
+                        if (!isDown(hero) && fight.combat.enemyHp.current > 0) {
+                            fightMoment(fight, SIDE.HERO, FIGHT_MOMENT.STRUCK, tallies.hits.enemy);
+                        }
                     }
                 }
             } else {
