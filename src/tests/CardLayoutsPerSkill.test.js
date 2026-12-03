@@ -351,6 +351,19 @@ describe('⭐ the owner\u2019s look of 2026-11-30, second round', () => {
         expect(Number(book.getAttribute('height'))).toBe(BOMB_ICON_PX - 2);
     });
 
+    it('the book wears the band’s icon-button outline, as Demolish and the X do: the sprite itself is the button', () => {
+        const station = pickRecipe(fixtures.placeAt('fixture_kitchen', 400, 300), 'pooled_stew');
+        const band = mount('fixture_kitchen', station.id).querySelector('[data-card-block="name"]');
+        const buttons = ['[data-demolish]', '[data-card-look-up]', '[data-card-close]'].map(sel => band.querySelector(sel));
+        for (const b of buttons) {
+            const cls = b.className.split(/\s+/);
+            expect(cls, b.outerHTML).toContain('ui-icon-button');
+            expect(cls).toContain('bg-transparent');
+            // The outline is drawn on the button's own picture, its direct child.
+            expect(b.querySelector(':scope > img')).not.toBeNull();
+        }
+    });
+
     it('the Hideout and the Laboratory read Change Target (Choose Target with nothing picked); headings Steals from and Studies', () => {
         const hide = fixtures.placeAt('clp_hideout', 800, 500);
         const camp = fixtures.placeAt('clp_camp', 960, 500);
