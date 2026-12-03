@@ -6,7 +6,7 @@
 // reader in the running game and must not be deleted as dead code. `src/tests/CMSBoundary.test.js`
 // scans the CMS for these imports and fails if a named export goes missing.
 
-import { EFFECT_TYPES, TARGET_CATEGORIES, GIANT_HARVEST_SKILLS } from '../../systems/effects/constants.js';
+import { EFFECT_TYPES, TARGET_CATEGORIES, GIANT_HARVEST_SKILLS, FIGHT_SIDE } from '../../systems/effects/constants.js';
 import { COMBAT_SKILL_IDS } from './skillRegistry.js';
 import { DOSE_KIND_IDS } from './carriedKinds.js';
 import { effectTag } from './effectWords.js';
@@ -15,6 +15,10 @@ import { MAX_BUILD_DISCOUNT } from '../buildPrices.js';
 
 /** The work Quiet is read for: a Hideout's thefts. */
 const CRIME_SKILLS = Object.freeze(['crime']);
+
+/** A combat row's `fightSides`: read off the hero and off the enemy, or off the hero alone. */
+const BOTH_SIDES = Object.freeze([FIGHT_SIDE.HERO, FIGHT_SIDE.ENEMY]);
+const HERO_SIDE = Object.freeze([FIGHT_SIDE.HERO]);
 
 /**
  * Which effect axes content may be authored against, and in what shape.
@@ -190,7 +194,14 @@ export const MODIFIER_BUCKETS = ['flat', 'multiplier', 'percentage'];
  * same property and is not combat, so the property is declared rather than
  * inferred from a label.
  *
- * @type {Array<{type: string, label: string, explains: string, shape: string, group: string, hint: string, inverted?: boolean, when: string, scales?: string}>}
+ * ## `fightSides` — which side of a fight reads it
+ *
+ * Every `heroOnly` row: the sides whose numbers a fight reads it from, `hero` (the hero's aggregator)
+ * and `enemy` (the fight's). A building's fight rule names one in its payload's `side`
+ * (`core/fightReachRule.js`), and only a side the row lists is lent: a hero's Food Healing or Heal on
+ * Defeat has no enemy reader.
+ *
+ * @type {Array<{type: string, label: string, explains: string, shape: string, group: string, hint: string, inverted?: boolean, when: string, scales?: string, fightSides?: string[]}>}
  */
 export const MODIFIER_PALETTE = [
     // --- Production ---------------------------------------------------------
@@ -903,6 +914,7 @@ export const MODIFIER_PALETTE = [
         buckets: ['flat'],
         categories: 'combatStyle',
         heroOnly: true,
+        fightSides: BOTH_SIDES,
         fromGuild: true,
         shape: MODIFIER_SHAPES.DETERMINISTIC,
         group: 'Combat',
@@ -926,6 +938,7 @@ export const MODIFIER_PALETTE = [
         buckets: ['flat', 'percentage'],
         categories: 'combatStyle',
         heroOnly: true,
+        fightSides: BOTH_SIDES,
         fromGuild: true,
         shape: MODIFIER_SHAPES.DETERMINISTIC,
         group: 'Combat',
@@ -939,6 +952,7 @@ export const MODIFIER_PALETTE = [
         scales: 'value',
         buckets: ['flat'],
         heroOnly: true,
+        fightSides: BOTH_SIDES,
         fromGuild: true,
         shape: MODIFIER_SHAPES.DETERMINISTIC,
         group: 'Combat',
@@ -952,6 +966,7 @@ export const MODIFIER_PALETTE = [
         scales: 'value',
         buckets: ['flat'],
         heroOnly: true,
+        fightSides: BOTH_SIDES,
         fromGuild: true,
         shape: MODIFIER_SHAPES.DETERMINISTIC,
         group: 'Combat',
@@ -969,6 +984,7 @@ export const MODIFIER_PALETTE = [
         scales: 'value',
         buckets: ['flat'],
         heroOnly: true,
+        fightSides: BOTH_SIDES,
         fromGuild: true,
         categories: 'damageType',
         shape: MODIFIER_SHAPES.DETERMINISTIC,
@@ -983,6 +999,7 @@ export const MODIFIER_PALETTE = [
         scales: 'value',
         buckets: ['flat'],
         heroOnly: true,
+        fightSides: BOTH_SIDES,
         fromGuild: true,
         categories: 'damageType',
         shape: MODIFIER_SHAPES.DETERMINISTIC,
@@ -1002,6 +1019,7 @@ export const MODIFIER_PALETTE = [
         scales: 'value',
         buckets: ['flat'],
         heroOnly: true,
+        fightSides: BOTH_SIDES,
         neverOnGuild: true,
         guildWhy: 'it lands only on the fighter struck',
         shape: MODIFIER_SHAPES.DETERMINISTIC,
@@ -1022,6 +1040,7 @@ export const MODIFIER_PALETTE = [
         buckets: ['percentage'],
         categories: 'combatStyle',
         heroOnly: true,
+        fightSides: BOTH_SIDES,
         fromGuild: true,
         carriedPercentage: true,
         inverted: true,
@@ -1038,6 +1057,7 @@ export const MODIFIER_PALETTE = [
         scales: 'value',
         buckets: ['percentage'],
         heroOnly: true,
+        fightSides: HERO_SIDE,
         shape: MODIFIER_SHAPES.DETERMINISTIC,
         group: 'Combat',
         hint: 'How much a meal heals in a fight. -50% heals half, rounded halves up (Burn). On a lingering effect.'
@@ -1078,6 +1098,7 @@ export const MODIFIER_PALETTE = [
         buckets: ['flat'],
         categories: 'combatStyle',
         heroOnly: true,
+        fightSides: HERO_SIDE,
         fromGuild: true,
         shape: MODIFIER_SHAPES.DETERMINISTIC,
         group: 'Combat',
@@ -1101,6 +1122,7 @@ export const MODIFIER_PALETTE = [
         buckets: ['flat'],
         categories: 'combatStyle',
         heroOnly: true,
+        fightSides: HERO_SIDE,
         fromGuild: true,
         shape: MODIFIER_SHAPES.PROC,
         group: 'Combat',
@@ -1124,6 +1146,7 @@ export const MODIFIER_PALETTE = [
         buckets: ['flat'],
         categories: 'combatStyle',
         heroOnly: true,
+        fightSides: HERO_SIDE,
         fromGuild: true,
         shape: MODIFIER_SHAPES.PROC,
         group: 'Combat',
@@ -1147,6 +1170,7 @@ export const MODIFIER_PALETTE = [
         buckets: ['flat'],
         categories: 'combatStyle',
         heroOnly: true,
+        fightSides: HERO_SIDE,
         fromGuild: true,
         shape: MODIFIER_SHAPES.PROC,
         group: 'Combat',
@@ -1165,6 +1189,7 @@ export const MODIFIER_PALETTE = [
         // looking to the author as though it did something.
         buckets: ['flat'],
         heroOnly: true,
+        fightSides: BOTH_SIDES,
         categories: 'status',
         shape: MODIFIER_SHAPES.DETERMINISTIC,
         group: 'Protection',
@@ -1179,6 +1204,7 @@ export const MODIFIER_PALETTE = [
         scales: 'value',
         buckets: ['flat'],
         heroOnly: true,
+        fightSides: BOTH_SIDES,
         categories: 'status',
         shape: MODIFIER_SHAPES.DETERMINISTIC,
         group: 'Protection',
@@ -1285,6 +1311,11 @@ export function getPaletteEntry(type) {
 /** What an effect means in a player's words (its `explains`), or null for a type with no entry. */
 export function effectExplains(type) {
     return getPaletteEntry(type)?.explains || null;
+}
+
+/** Whether a fight reads this row off `side` (`'hero'` or `'enemy'`): its `fightSides` lists it. */
+export function readsOnSide(entry, side) {
+    return !!entry?.fightSides?.includes(side);
 }
 
 /**

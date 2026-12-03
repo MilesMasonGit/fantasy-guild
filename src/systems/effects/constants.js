@@ -75,6 +75,10 @@ export const EFFECT_TYPES = {
     // Regen: how fast a hero heals out of a fight, as a percentage on 1 HP every 10 s. From what the
     // hero carries and the guild, never a Token — hero/regen.js.
     HP_REGEN: 'HP_REGEN',
+    // Eat Threshold: points added to the share of max HP below which a hero eats Food (25 % alone),
+    // read where the hero is: the enemy Token they fight, else the Token they work or wait by —
+    // ConsumptionSystem.
+    EAT_THRESHOLD: 'EAT_THRESHOLD',
 
     // Blocks NEW applications of the named status (its id is the aggregator category);
     // never strips stacks already carried.
@@ -180,3 +184,10 @@ export const TARGET_CATEGORIES = {
     ALL: 'ALL',
     COMBAT: 'combat'
 };
+
+/**
+ * The side of a fight a building's fight rule changes (its payload's `side`): the heroes fighting an
+ * enemy standing in its reach, or the enemies standing there. The same words as the fight moments'
+ * sides (`combat/FightHooks.SIDE`).
+ */
+export const FIGHT_SIDE = Object.freeze({ HERO: 'hero', ENEMY: 'enemy' });
