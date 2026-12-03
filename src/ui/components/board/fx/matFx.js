@@ -34,16 +34,25 @@ let unit = 1;
 /** Mat units per plate pixel (`matMarks.plateUnit`): the health bar's and the frames' unit. */
 let plateU = 1;
 
-/** The layer's element, the mat's art unit and its plate unit (`MatFxLayer` keeps them current). */
-export function attachFxHost(el, artUnit = 1, plateUnit = 1) {
+/** Screen pixels per mat unit: the mat's fit. */
+let fitK = 1;
+
+/** The layer's element, the mat's art unit, its plate unit and its fit (`MatFxLayer` keeps them current). */
+export function attachFxHost(el, artUnit = 1, plateUnit = 1, fit = 1) {
     host = el || null;
     unit = artUnit > 0 ? artUnit : 1;
     plateU = plateUnit > 0 ? plateUnit : 1;
+    fitK = fit > 0 ? fit : 1;
 }
 
 /** Mat units per art pixel, as the layer last set it. */
 export function fxArtUnit() {
     return unit;
+}
+
+/** `v` mat units moved to the nearest whole screen pixel. */
+export function fxSnap(v) {
+    return Math.round(v * fitK) / fitK;
 }
 
 /** Put `el` on the mat at (`x`, `y`), play it, take it away at the end. */

@@ -613,6 +613,7 @@
         },
         "window": {
             "minimize": "Minimize",
+            "maximize": "Maximize",
             "restore": "Open the window",
             "attacks": "{enemy}'s attacks",
             "justUsed": "just used",

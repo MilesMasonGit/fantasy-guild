@@ -1,37 +1,35 @@
 import * as BoardState from '../../../../systems/board/BoardState.js';
 import * as HeroMotion from '../../../../systems/board/HeroMotion.js';
 import { isDrawn } from '../../../dev/perf/drawSwitches.js';
-import { tokenSizeFor, TOKEN_SURFACE } from '../../base/TokenSprite.jsx';
-import { FX_FRAME_MS, heldPoses } from './pixelSteps.js';
-import { playAt, fxArtUnit } from './matFx.js';
+import { heldPoses } from './pixelSteps.js';
+import { playAt, fxArtUnit, fxSnap } from './matFx.js';
 import { isDrawingPaused } from '../frameClock.js';
 import { startFightWatch, subscribeMoments, MOMENT } from '../../combat/fightWatch.js';
 import { glyphSrc } from '../../combat/combatGlyphs.js';
-import { LANDED_MS, LANDED_TONE, landedDelayMs, landedIcon, landedToneName } from '../../combat/hitLook.js';
+import {
+    LANDED_MS, LANDED_TONE, SPLASH_POSES, SPLASH_DROP_PX,
+    landedDelayMs, landedIcon, landedToneName, splashDropPoses
+} from '../../combat/hitLook.js';
 import { t } from '../../../../i18n/index.js';
 
 /**
- * A fight's floats on the mat (owner's pick, 2026-11-05, "fewer floats"): every hit both ways, a
+ * A fight's numbers on the mat (owner's pick, 2026-11-05, "fewer floats"): every hit both ways, a
  * gold "Crit!" over a big number, "Miss", green heals and the red poison and burn ticks with their
- * drop or flame. Each rises over its fighter, just under the health bar, with the fight window's
- * colours, icons and timing (`hitLook.js`): white on the enemy, red on the hero. A
+ * drop or flame. Each splashes over the middle of the fighter it lands on and stays still, with the
+ * fight window's colours, icons and timing (`hitLook.js`): white on the enemy, red on the hero. A
  * hit's damage types, "Weak!" and "Resisted" are the fight window's and the log's; an enemy's move
  * by name is said in a bubble over its bar (`CalloutLayer`). Built from the fight watch's moments
  * (`fightWatch.js`), drawn in the mat's effect layer (`MatFxLayer`), sized in its `--fx-scale` (one
  * screen pixel at the mat's 2×).
  */
 
-/** How a float rises: a quick pop of 6 art pixels in three steps, held for the rest of `LANDED_MS`, then gone. */
-const RISE = Object.freeze([
-    { ms: FX_FRAME_MS, y: 0 }, { ms: FX_FRAME_MS, y: -3 }, { ms: FX_FRAME_MS, y: -5 }, { ms: LANDED_MS - 3 * FX_FRAME_MS, y: -6 }
-]);
-
-/** How far under the top of its fighter's art a float starts, and how far a second one at once stands below, in art pixels. */
-const UNDER_ART_TOP_PX = 9;
-const LANE_ART_PX = 12;
-/** Floats on one fighter less than this apart take the next lane down, so they never sit on each other. */
-const LANE_MS = 400;
-const LANES = 3;
+/**
+ * Where a splash stands from its fighter's middle, in art pixels: the first in the middle, one
+ * that comes while another still shows below it, a third above.
+ */
+const LANE_ART_PX = Object.freeze([0, 12, -12]);
+/** A lane is taken for as long as its splash shows. */
+const LANE_MS = LANDED_MS;
 
 /** The moments that float: an enemy's move alone (`MOVE`) is a bubble, not a float. */
 const FLOATS = new Set([MOMENT.HIT, MOMENT.CRIT, MOMENT.MISS, MOMENT.HEAL, MOMENT.TICK]);
@@ -89,42 +87,71 @@ export function buildFloat(m) {
 }
 
 /**
- * Where a float about `m` starts, in mat units: over the middle of its fighter, its top just under
- * the top of their art (under the health bar). Null when either fighter is not on the mat.
+ * Where a splash about `m` lands, in mat units: the middle of the fighter it lands on (`m.on`,
+ * `'enemy'` or `'hero'`), whoever dealt it. Null when either fighter is not on the mat.
  */
-export function floatPoint(m, unit = fxArtUnit()) {
+export function floatPoint(m) {
     const enemy = BoardState.getTokenById(m.instanceId);
     const body = HeroMotion.bodyView(m.heroId);
     if (!enemy || !body || ![enemy.x, enemy.y, body.x, body.y].every(Number.isFinite)) return null;
-    const drop = UNDER_ART_TOP_PX * unit;
-    if (m.on === 'enemy') {
-        const half = tokenSizeFor(TOKEN_SURFACE.BOARD, enemy.typeId, unit) / 2;
-        return { x: enemy.x, y: enemy.y - half + drop };
-    }
-    const half = tokenSizeFor(TOKEN_SURFACE.BOARD, 1, unit) / 2;
-    return { x: body.x, y: body.y - half + drop };
+    return m.on === 'enemy' ? { x: enemy.x, y: enemy.y } : { x: body.x, y: body.y };
 }
 
-/** Play one moment's float. @returns {Animation|null} */
+/** A splash's drop: a square of its colour with the numbers' hard black edge. */
+function buildDrop(css, unit) {
+    const el = document.createElement('span');
+    el.setAttribute('aria-hidden', 'true');
+    el.setAttribute('data-fight-splash-drop', '');
+    const px = SPLASH_DROP_PX * unit;
+    Object.assign(el.style, {
+        width: `${px}px`,
+        height: `${px}px`,
+        marginLeft: `${-px / 2}px`,
+        marginTop: `${-px / 2}px`,
+        background: css,
+        boxShadow: '0 0 0 calc(var(--fx-px, 1px) * 2) #000',
+        visibility: 'hidden',
+        pointerEvents: 'none'
+    });
+    return el;
+}
+
+/**
+ * Play one moment's splash on the fighter it lands on: dropped onto their middle, a one-pixel
+ * bounce, four drops off its corners, then still until `LANDED_MS` is up. Its middle and every
+ * step on whole screen pixels (`fxSnap`, the art unit).
+ * @returns {Animation|null}
+ */
 export function playFloat(m, now = performance.now()) {
     if (!m || !FLOATS.has(m.kind) || (m.amount == null && m.kind !== MOMENT.MISS)) return null;
     const unit = fxArtUnit();
-    const at = floatPoint(m, unit);
+    const at = floatPoint(m);
     if (!at) return null;
     const delay = landedDelayMs(m);
     const key = `${m.instanceId}|${m.on}`;
     const start = now + delay;
     const prev = lanes.get(key);
-    const lane = prev && start - prev.at < LANE_MS ? (prev.lane + 1) % LANES : 0;
+    const lane = prev && start - prev.at < LANE_MS ? (prev.lane + 1) % LANE_ART_PX.length : 0;
     lanes.set(key, { at: start, lane });
     const el = buildFloat(m);
-    // Hung by its top, so a two-line crit grows down, away from the bar.
-    el.style.translate = '-50% 0';
+    const x = fxSnap(at.x);
+    const y = fxSnap(at.y + LANE_ART_PX[lane] * unit);
     const { keyframes, duration } = heldPoses(
-        RISE.map(p => ({ ...p, visibility: 'visible' })),
+        SPLASH_POSES.map(p => ({ ...p, visibility: 'visible' })),
         { unit, rest: { visibility: 'hidden' } }
     );
-    return playAt(el, at.x, at.y + lane * LANE_ART_PX * unit, keyframes, duration, delay);
+    const anim = playAt(el, x, y, keyframes, duration, delay);
+    if (!anim) return null;
+    // Centred by its measured size, rounded to whole screen pixels: a -50% could land on a half.
+    const w = el.offsetWidth;
+    const h = el.offsetHeight;
+    el.style.translate = `${-fxSnap(w / 2)}px ${-fxSnap(h / 2)}px`;
+    const css = LANDED_TONE[landedToneName(m)].css;
+    for (const poses of splashDropPoses(w / 2 / unit, h / 2 / unit)) {
+        const drop = heldPoses(poses, { unit, rest: { visibility: 'hidden' } });
+        playAt(buildDrop(css, unit), x, y, drop.keyframes, drop.duration, delay);
+    }
+    return anim;
 }
 
 /**

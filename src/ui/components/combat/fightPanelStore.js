@@ -6,14 +6,18 @@ import { useSyncExternalStore } from 'react';
  * between fights, until it is closed. A window is open (drawn over the mat, where it was put or
  * dragged) or minimized (only then a tab in the strip above the hero bar). UI state only.
  *
- * Each window: `{ heroId, minimized, x, y, anchor, away, z, tabAt }`. `x`/`y` stay null until the
- * window has been placed beside the button that opened it (`anchor`, on its `away` side); `z`
- * orders the open windows (the highest on top); `tabAt` orders the tabs (the latest at the end).
+ * Each window: `{ heroId, minimized, x, y, anchor, away, z, tabAt, tabX, tabY }`. `x`/`y` stay null
+ * until the window has been placed beside the button that opened it (`anchor`, on its `away` side);
+ * `z` orders the open windows (the highest on top); `tabAt` orders the tabs (the latest at the
+ * end). `tabX`/`tabY` are where its minimized pane was dragged, over the mat's room; null keeps it
+ * in the strip.
  */
 
 let windows = [];
 let seq = 0;
 const listeners = new Set();
+/** `heroId` → `{ x, y }`: where that hero's minimized pane was last dragged, kept when it is closed. */
+const tabSpots = new Map();
 
 function set(next) {
     windows = next;
@@ -36,7 +40,11 @@ export function openFightPanel(heroId, anchor = null, away = 1) {
         replace(heroId, { minimized: false, z: ++seq, tabAt: null });
         return;
     }
-    set([...windows, { heroId, minimized: false, x: null, y: null, anchor: boxOf(anchor), away: away === -1 ? -1 : 1, z: ++seq, tabAt: null }]);
+    const spot = tabSpots.get(heroId) || null;
+    set([...windows, {
+        heroId, minimized: false, x: null, y: null, anchor: boxOf(anchor), away: away === -1 ? -1 : 1, z: ++seq, tabAt: null,
+        tabX: spot ? spot.x : null, tabY: spot ? spot.y : null
+    }]);
 }
 
 /** Close `heroId`'s window; with no hero, the top open one. */
@@ -84,6 +92,20 @@ export function moveFightPanel(heroId, x, y) {
     replace(heroId, { x: nx, y: ny });
 }
 
+/**
+ * Move `heroId`'s minimized pane to `x`, `y` (its top-left in the mat's room, whole pixels). It
+ * stays there, minimized again later or opened again after a close, until dragged elsewhere.
+ */
+export function moveFightTab(heroId, x, y) {
+    const w = find(heroId);
+    if (!w) return;
+    const nx = Math.round(x);
+    const ny = Math.round(y);
+    tabSpots.set(heroId, { x: nx, y: ny });
+    if (w.tabX === nx && w.tabY === ny) return;
+    replace(heroId, { tabX: nx, tabY: ny });
+}
+
 /** Every window, in the order opened. The same array until something changes. */
 export function fightWindows() {
     return windows;
@@ -98,6 +120,9 @@ export function openFightWindows(list = windows) {
 export function fightTabs(list = windows) {
     return list.filter(w => w.minimized).sort((a, b) => a.tabAt - b.tabAt);
 }
+
+/** Whether a minimized pane was dragged out of the strip. */
+export const tabPlaced = (w) => w?.tabX != null && w?.tabY != null;
 
 function topOpen(list = windows) {
     return openFightWindows(list).at(-1) || null;
@@ -131,6 +156,7 @@ export function openFightHeroes() {
 /** Close every window (tests only). */
 export function resetFightPanels() {
     seq = 0;
+    tabSpots.clear();
     if (windows.length) set([]);
 }
 

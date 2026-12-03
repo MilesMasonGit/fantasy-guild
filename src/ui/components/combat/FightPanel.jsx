@@ -17,7 +17,7 @@ import { EventBus, UI_LISTENER } from '../../../systems/core/EventBus.js';
 import { CombatGlyph } from './CombatGlyph.jsx';
 import { GLYPH_COLOUR, damageTypeGlyph } from './combatGlyphs.js';
 import { fightsOf, subscribeFights, subscribeMoments, startFightWatch, TONE, OUTCOME, MOMENT } from './fightWatch.js';
-import { LANDED_MS, MOVE_MS, LANDED_TONE, landedDelayMs, landedIcon, landedToneName } from './hitLook.js';
+import { Splash, useLanded } from './Splash.jsx';
 import { HitParts, ResistChips, resistTip } from './CombatStatParts.jsx';
 import { fightPanelView, styleName, damageText, damageTypeName, TRICK_STATE } from './fightView.js';
 import { lengthText, elapsedText, chanceText } from '../../../utils/Formatters.js';
@@ -80,91 +80,6 @@ function useLastSwingAt(heroId, live) {
 }
 
 /**
- * What just landed in this hero's fight, for the battle: the last moment on each side, and the
- * enemy's last named move, each shown when and for as long as the mat shows it (`hitLook.js`). Only
- * while the window is drawn and the fight is live, so a minimized window or a finished fight
- * listens to nothing.
- */
-function useLanded(heroId, live) {
-    const [landed, setLanded] = useState({ hero: null, enemy: null, move: null });
-    useEffect(() => {
-        if (!live || !heroId) return undefined;
-        const timers = new Map();
-        const waiting = new Set();
-        let n = 0;
-        const show = (slot, value, ms) => {
-            clearTimeout(timers.get(slot));
-            setLanded(prev => ({ ...prev, [slot]: value }));
-            timers.set(slot, setTimeout(() => setLanded(prev => (prev[slot] === value ? { ...prev, [slot]: null } : prev)), ms));
-        };
-        const off = subscribeMoments((m) => {
-            if (m?.heroId !== heroId) return;
-            if (m.move) show('move', { text: m.move, n: ++n }, MOVE_MS);
-            if (m.kind === MOMENT.MOVE) return;
-            const slot = m.on === 'hero' ? 'hero' : 'enemy';
-            const delay = landedDelayMs(m);
-            if (!delay) {
-                show(slot, m, LANDED_MS);
-                return;
-            }
-            const id = setTimeout(() => {
-                waiting.delete(id);
-                show(slot, m, LANDED_MS);
-            }, delay);
-            waiting.add(id);
-        });
-        return () => {
-            off();
-            for (const id of timers.values()) clearTimeout(id);
-            for (const id of waiting) clearTimeout(id);
-        };
-    }, [heroId, live]);
-    return live ? landed : { hero: null, enemy: null, move: null };
-}
-
-/**
- * A moment over its fighter, in the mat's colours and icons (`hitLook.js`): the number (or Miss,
- * or Crit! over it, or a tick's drop or flame before it), Weak! or Resisted, the hit's types.
- */
-const Landed = ({ m, cx, bottom }) => {
-    if (!m) return null;
-    const heal = m.kind === MOMENT.HEAL;
-    const look = LANDED_TONE[landedToneName(m)];
-    const colour = look.css;
-    const glyphColour = look.glyph;
-    const icon = landedIcon(m);
-    const verdict = m.verdict === 'weak' ? t('fight.float.weak') : m.verdict === 'resisted' ? t('fight.float.resisted') : null;
-    return (
-        <div
-            data-fight-landed={m.on}
-            data-fight-landed-kind={m.kind}
-            className="absolute flex flex-col items-center pointer-events-none font-bold leading-none whitespace-nowrap"
-            style={{ left: cx, bottom, transform: 'translateX(-50%)' }}
-        >
-            {m.kind === MOMENT.CRIT && <span className="ui-text-small" style={{ color: 'var(--color-ui-gold)' }}>{t('fight.float.crit')}</span>}
-            {verdict && (
-                <span className="ui-text-small" data-fight-landed-verdict={m.verdict} style={{ color: m.verdict === 'weak' ? 'var(--color-ui-gold)' : 'var(--color-ui-muted)' }}>
-                    {verdict}
-                </span>
-            )}
-            <span className="inline-flex items-center gap-1 ui-text-title" style={{ color: colour }}>
-                {icon && (
-                    <span className="inline-flex" data-fight-landed-icon={icon}>
-                        <CombatGlyph name={icon} colour={glyphColour} />
-                    </span>
-                )}
-                {m.kind === MOMENT.MISS ? t('fight.float.miss') : `${heal ? '+' : ''}${m.amount ?? ''}`}
-                {(m.types || []).map(type => (
-                    <span key={type} className="inline-flex" data-fight-landed-type={type}>
-                        <CombatGlyph name={damageTypeGlyph(type)} colour={glyphColour} />
-                    </span>
-                ))}
-            </span>
-        </div>
-    );
-};
-
-/**
  * The battle: the owner's battlefield picture at 2×, the hero at the left facing right and the
  * enemy at the right facing left, both at twice their art (an enemy drawn twice as large again at
  * 1×), each with its health bar and numbers over its head. The hero idles and swings once per
@@ -180,7 +95,6 @@ export const FightArena = ({ view }) => {
     const enemyPx = enemy.sheet ? FIGHTER_PX : artPx * enemyScale;
     const heroCx = HERO_X + FIGHTER_PX / 2;
     const barBottom = Math.max(FIGHTER_PX, enemyPx) + 4;
-    const landedBottom = FIGHTER_PX - 36;
     return (
         <div data-fight-arena className="relative overflow-hidden" style={{ width: PANEL_W, height: ARENA_H, background: '#1a1512' }}>
             <img
@@ -219,8 +133,8 @@ export const FightArena = ({ view }) => {
                     <VitalBar data-fight-hp="enemy" value={enemy.hp.cur} max={enemy.hp.max} height={BAR_H} />
                 </div>
             </Tooltip>
-            <Landed m={landed.hero} cx={heroCx} bottom={landedBottom} />
-            <Landed m={landed.enemy} cx={ENEMY_CX} bottom={landedBottom} />
+            <Splash m={landed.hero} cx={heroCx} cy={ARENA_H - 2 - FIGHTER_PX / 2} unit={FIGHTER_K} />
+            <Splash m={landed.enemy} cx={ENEMY_CX} cy={ARENA_H - 2 - Math.round(enemyPx / 2)} unit={FIGHTER_K} />
             {landed.move && (
                 <SpeechFrame
                     tail

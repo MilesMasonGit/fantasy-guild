@@ -23,7 +23,8 @@ const { HP_TONES, HP_GREEN_ABOVE, HP_RED_BELOW, hpToneName } = await import('../
 const { FightArena } = await import('../ui/components/combat/FightPanel.jsx');
 const { buildFloat } = await import('../ui/components/board/fx/fightFloats.js');
 const { MOMENT } = await import('../ui/components/combat/fightWatch.js');
-const { LANDED_MS, MOVE_MS, HIT_ON_STRIKE_FRAME, LANDED_TONE, landedDelayMs, landedToneName, landedIcon } = await import('../ui/components/combat/hitLook.js');
+const { LANDED_MS, MOVE_MS, HIT_ON_STRIKE_FRAME, LANDED_TONE, SPLASH_POSES, landedDelayMs, landedToneName, landedIcon } = await import('../ui/components/combat/hitLook.js');
+const { FX_FRAME_MS } = await import('../ui/components/board/fx/pixelSteps.js');
 const { STRIKE_DELAY_MS } = await import('../ui/components/board/hitAnimations.js');
 const { CALLOUT_MS } = await import('../ui/components/board/callouts.js');
 const { FightLayer } = await import('../ui/components/board/FightLayer.jsx');
@@ -131,6 +132,34 @@ describe('the fight window and the mat show a hit the same way', () => {
         expect(landed(r.container, 'hero')).not.toBeNull();
         act(() => { vi.advanceTimersByTime(LANDED_MS); });
         expect(landed(r.container, 'hero')).toBeNull();
+    });
+
+    it('⭐ about twice as long as before: sixteen effect frames, near a second', () => {
+        expect(LANDED_MS).toBe(2 * 8 * FX_FRAME_MS);
+        expect(SPLASH_POSES.reduce((s, p) => s + p.ms, 0)).toBe(LANDED_MS);
+        // It never rises: no pose above where it landed after the drop-in.
+        expect(SPLASH_POSES.slice(1).every(p => p.y >= 0)).toBe(true);
+        expect(SPLASH_POSES.at(-1).y).toBe(0);
+    });
+
+    it('⭐ the window splashes each moment over the middle of the fighter it lands on, and it is gone after', () => {
+        const r = arena();
+        const middle = (who) => {
+            const box = r.container.querySelector(`[data-fight-fighter="${who}"]`).style;
+            const arenaH = parseFloat(r.container.querySelector('[data-fight-arena]').style.height);
+            return { x: Math.round(parseFloat(box.left) + parseFloat(box.width) / 2), y: Math.round(arenaH - parseFloat(box.bottom) - parseFloat(box.height) / 2) };
+        };
+        for (const who of ['enemy', 'hero']) {
+            say({ kind: MOMENT.HIT, on: who, by: 'status', amount: 3 });
+            const el = landed(r.container, who);
+            expect({ x: parseFloat(el.style.left), y: parseFloat(el.style.top) }).toEqual(middle(who));
+            expect(el.querySelectorAll('[data-fight-splash-drop]')).toHaveLength(4);
+            act(() => { vi.advanceTimersByTime(LANDED_MS); });
+            expect(landed(r.container, who)).toBeNull();
+        }
+        // A side of its own: a moment that names its tone (a Thorns hit on the attacker) wears it.
+        say({ kind: MOMENT.HIT, on: 'hero', by: 'hero', amount: 2, tone: 'green' });
+        expect(landed(r.container, 'hero').getAttribute('data-fight-splash-tone')).toBe('green');
     });
 
     it('⭐ an enemy\'s move shows as long as the mat\'s bubble, rising and fading the same way', () => {

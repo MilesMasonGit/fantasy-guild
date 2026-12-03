@@ -1,10 +1,18 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
+
+// A fight on record for a hero named here, so a minimized pane has something to draw without an engine.
+const { fakeFights } = vi.hoisted(() => ({ fakeFights: new Map() }));
+vi.mock('../ui/components/combat/fightWatch.js', async (importOriginal) => {
+    const real = await importOriginal();
+    return { ...real, fightsOf: (heroId) => fakeFights.get(heroId) || real.fightsOf(heroId) };
+});
 import React from 'react';
 import { render, cleanup, act, fireEvent } from '@testing-library/react';
 import {
     openFightPanel, closeFightPanel, toggleFightPanel, minimizeFightPanel, restoreFightPanel, raiseFightPanel,
-    moveFightPanel, fightWindows, openFightWindows, fightTabs, fightPanelState, isFightPanelOpen, resetFightPanels
+    moveFightPanel, fightWindows, openFightWindows, fightTabs, fightPanelState, isFightPanelOpen, resetFightPanels,
+    moveFightTab, tabPlaced
 } from '../ui/components/combat/fightPanelStore.js';
 import { FightPanelPopup, keepOnScreen, panelPlace } from '../ui/components/combat/FightPanelPopup.jsx';
 import { FightTabStrip } from '../ui/components/combat/FightTab.jsx';
@@ -135,17 +143,26 @@ describe('where a window stands', () => {
 });
 
 describe('the tab strip', () => {
-    it('⭐ a tab: both faces, both names, both healths with their numbers; Won in place of the enemy after a win', () => {
+    it('⭐ a tab: both faces, both names, both healths with their numbers, maximize and close; Won over the pane after a win', () => {
         const { container } = render(React.createElement(CombatKit));
         const tabs = [...container.querySelectorAll('[data-kit-combat="tabs"] [data-fight-tab]')];
         expect(tabs).toHaveLength(2);
         const hp = (tab, who) => tab.querySelector(`[data-fight-tab-hp="${who}"]`).textContent;
         expect([hp(tabs[0], 'hero'), hp(tabs[0], 'enemy')]).toEqual(['17/30', '24/40']);
         expect(tabs[0].querySelector('[data-fight-tab-enemy]').textContent).toBe('Goblin Warlord');
-        expect(tabs[1].querySelector('[data-fight-tab-enemy]')).toBeNull();
+        expect(tabs[0].querySelector('[data-fight-tab-result]')).toBeNull();
+        // The result lies over the pane, the names stay under it.
+        expect(tabs[1].querySelector('[data-fight-tab-enemy]').textContent).toBe('Goblin Scout');
         expect(tabs[1].querySelector('[data-fight-tab-result]').getAttribute('data-fight-tab-result')).toBe('won');
         expect(hp(tabs[1], 'enemy')).toBe('0/25');
-        expect(tabs[0].querySelectorAll('img').length).toBe(2);
+        for (const tab of tabs) {
+            expect(tab.querySelector('[data-fight-tab-maximize]')).not.toBeNull();
+            expect(tab.querySelector('[data-fight-tab-close]')).not.toBeNull();
+        }
+        // Its damage numbers: the hit on the enemy splashed over the enemy's face.
+        const splash = tabs[0].querySelector('[data-fight-landed="enemy"]');
+        expect(splash.textContent).toBe('4');
+        expect(tabs[0].querySelector('[data-fight-landed="hero"]')).toBeNull();
     });
 
     it('draws nothing until a window is minimized', () => {
@@ -154,5 +171,87 @@ describe('the tab strip', () => {
         expect(container.querySelector('[data-fight-tabs]')).toBeNull();
         act(() => { minimizeFightPanel('kira'); });
         expect(container.querySelector('[data-fight-tabs]')).not.toBeNull();
+    });
+});
+
+describe('the minimized pane: moved, maximized, closed, reopened', () => {
+    const record = (heroName) => ({
+        id: 1, heroName, enemyName: 'Goblin', typeId: null, hp: { hero: { cur: 20, max: 30 }, enemy: { cur: 5, max: 12 } }, log: []
+    });
+    beforeEach(() => {
+        fakeFights.set('kira', { current: record('Kira'), last: null });
+        fakeFights.set('aela', { current: record('Aela'), last: null });
+    });
+    afterEach(() => fakeFights.clear());
+
+    it('⭐ moved, it leaves the strip and stays where it was put, minimized again or reopened after a close', () => {
+        openFightPanel('kira');
+        minimizeFightPanel('kira');
+        expect(tabPlaced(fightWindows()[0])).toBe(false);
+        moveFightTab('kira', 300.4, 120.6);
+        expect(fightWindows()[0]).toMatchObject({ minimized: true, tabX: 300, tabY: 121 });
+        // Maximized and minimized again: the same spot.
+        restoreFightPanel('kira');
+        expect(isFightPanelOpen('kira')).toBe(true);
+        minimizeFightPanel('kira');
+        expect(fightWindows()[0]).toMatchObject({ tabX: 300, tabY: 121 });
+        // Closed, then opened again by the fight's button and minimized: the same spot still.
+        closeFightPanel('kira');
+        expect(fightWindows()).toEqual([]);
+        toggleFightPanel('kira');
+        minimizeFightPanel('kira');
+        expect(fightWindows()[0]).toMatchObject({ tabX: 300, tabY: 121 });
+        // A hero never dragged goes to the strip.
+        openFightPanel('aela');
+        minimizeFightPanel('aela');
+        expect(tabPlaced(fightWindows().find(w => w.heroId === 'aela'))).toBe(false);
+    });
+
+    it('⭐ a moved pane is drawn where it was put, the others stay in the strip', () => {
+        const { container } = render(React.createElement(FightTabStrip));
+        act(() => { openFightPanel('kira'); openFightPanel('aela'); minimizeFightPanel('kira'); minimizeFightPanel('aela'); });
+        act(() => { moveFightTab('kira', 420, 64); });
+        const placed = container.querySelector('[data-fight-tab-placed="kira"]');
+        expect(placed).not.toBeNull();
+        expect([placed.style.left, placed.style.top]).toEqual(['420px', '64px']);
+        expect(container.querySelector('[data-fight-tabs] [data-fight-tab-placed]')).toBeNull();
+        expect(container.querySelector('[data-fight-tab-placed="aela"]')).toBeNull();
+    });
+
+    it('⭐ dragged by the pointer in whole pixels, kept inside the mat; a drag is not a click', () => {
+        const { container } = render(React.createElement(FightTabStrip));
+        act(() => { openFightPanel('kira'); minimizeFightPanel('kira'); });
+        const layer = container.querySelector('[data-fight-tab-layer]');
+        const tab = () => container.querySelector('[data-fight-tab]');
+        layer.getBoundingClientRect = () => ({ left: 0, top: 0, right: 1000, bottom: 600, width: 1000, height: 600 });
+        tab().getBoundingClientRect = () => ({ left: 8, top: 500, right: 258, bottom: 590, width: 250, height: 90 });
+        const open = tab().querySelector('[data-fight-tab-open]');
+        act(() => {
+            fireEvent.pointerDown(open, { button: 0, clientX: 100, clientY: 100 });
+            fireEvent.pointerMove(document, { clientX: 400.6, clientY: -900 });
+            fireEvent.pointerUp(document);
+            fireEvent.click(open);
+        });
+        expect(fightWindows()[0]).toMatchObject({ minimized: true, tabX: 309, tabY: 0 });
+        // A press that never moves is a click: it maximizes.
+        const again = tab().querySelector('[data-fight-tab-open]');
+        act(() => {
+            fireEvent.pointerDown(again, { button: 0, clientX: 10, clientY: 10 });
+            fireEvent.pointerUp(document);
+            fireEvent.click(again);
+        });
+        expect(isFightPanelOpen('kira')).toBe(true);
+    });
+
+    it('⭐ its maximize button opens the window where it was; its close puts it away and leaves no tab', () => {
+        const { container } = render(React.createElement(FightTabStrip));
+        act(() => { openFightPanel('kira'); moveFightPanel('kira', 222, 111); minimizeFightPanel('kira'); });
+        act(() => { fireEvent.click(container.querySelector('[data-fight-tab-maximize="kira"]')); });
+        expect(fightPanelState()).toMatchObject({ heroId: 'kira', minimized: false, x: 222, y: 111 });
+        expect(container.querySelector('[data-fight-tab]')).toBeNull();
+        act(() => { minimizeFightPanel('kira'); });
+        act(() => { fireEvent.click(container.querySelector('[data-fight-tab-close="kira"]')); });
+        expect(fightWindows()).toEqual([]);
+        expect(container.querySelector('[data-fight-tab]')).toBeNull();
     });
 });

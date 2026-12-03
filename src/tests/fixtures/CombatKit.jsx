@@ -15,6 +15,12 @@ import { PixelFrame, FRAME_KIND } from '../../ui/components/base/PixelFrame.jsx'
 import { glyphSrc, GLYPH_COLOUR } from '../../ui/components/combat/combatGlyphs.js';
 import { KIT_FIGHTS, KIT_FLOATS, KIT_CARDS, KIT_TABS, kitPanelView } from './combatKit.js';
 
+/** What is splashed on each tab's faces: a hit on the enemy mid-fight, nothing after the win. */
+const KIT_TAB_LANDED = Object.freeze([
+    { hero: null, enemy: { kind: 'hit', on: 'enemy', by: 'hero', amount: 4, n: 1 }, move: null },
+    null
+]);
+
 /** The grass under the mat pieces: the mat's own mean green (the real mat is textured). */
 const GROUND = '#5d9440';
 
@@ -70,7 +76,9 @@ const Panels = () => {
             <FightPanelView view={view} fights={KIT_FIGHTS} onClose={() => {}} onMinimize={() => {}} logOpen={open} onToggleLog={() => setOpen(o => !o)} tab={tab} onTab={setTab} />
             <FightPanelView view={view} fights={KIT_FIGHTS} onClose={() => {}} logOpen onToggleLog={() => {}} tab="last" onTab={() => {}} />
             <div className="flex flex-col gap-2" data-kit-combat="tabs">
-                {KIT_TABS.map((tab, i) => <FightTabView key={i} heroId={view.heroId} tab={tab} still={view.hero.art.still} onOpen={() => {}} />)}
+                {KIT_TABS.map((tab, i) => (
+                    <FightTabView key={i} heroId={view.heroId} tab={tab} still={view.hero.art.still} landed={KIT_TAB_LANDED[i]} onOpen={() => {}} onClose={() => {}} />
+                ))}
             </div>
         </div>
     );
