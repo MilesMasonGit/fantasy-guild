@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useElementSize } from '../../hooks/useElementSize.js';
 import { motion } from 'framer-motion';
 import { t } from '../../../i18n/index.js';
@@ -185,7 +185,7 @@ const ProgressStrip = ({ progress, rect, k }) => {
             {progress.map(({ kind, found, total }) => (
                 <Tooltip key={kind} title={t(`encyclopedia.kind.${kind}`)} lines={[t('encyclopedia.progressTip', { found, total }), t(`encyclopedia.progressWhat.${kind}`), t('encyclopedia.progressScope')]}>
                     <div data-codex-progress-kind={kind} data-found={found} data-total={total} className="flex flex-col gap-1" style={{ width: barW }}>
-                        <div className="flex items-baseline justify-between gap-1 ui-text-ink ui-text-small font-bold leading-none whitespace-nowrap">
+                        <div className="flex items-baseline justify-between gap-1 text-white ui-text-small font-bold leading-none whitespace-nowrap">
                             <span>{t(`encyclopedia.kind.${kind}`)}</span>
                             <span className="tabular-nums">{t('encyclopedia.progress', { found: found.toLocaleString('en-US'), total: total.toLocaleString('en-US') })}</span>
                         </div>
@@ -335,6 +335,13 @@ export const EncyclopediaScreen = ({ onClose }) => {
     // The room the book lies in, measured; the pane's own resize too (ResizeObserver can be silent).
     const stage = useRef(null);
     const room = useElementSize(stage);
+    // The book rises over the mat's top bar: the stage reaches up past its parent by the bar's height.
+    const [overBar, setOverBar] = useState(0);
+    useLayoutEffect(() => {
+        const mat = stage.current?.parentElement;
+        const bar = mat ? mat.offsetTop : 0;
+        setOverBar(prev => (prev === bar ? prev : bar));
+    }, [room.w, room.h]);
 
     const body = useMemo(() => cssPx('--font-size-xs', 16), []);
     const metrics = useMemo(() => chartMetrics(body), [body]);
@@ -361,16 +368,18 @@ export const EncyclopediaScreen = ({ onClose }) => {
             ref={stage}
             data-encyclopedia
             data-codex-page={page}
-            // ⚠️ A sibling of the Board inside the mat's area, under the item stubs and banners (z-30).
-            className="absolute inset-0 z-20 pointer-events-auto overflow-hidden"
-            onPointerDown={(e) => { if (e.target === e.currentTarget) onClose?.(); }}
+            // ⚠️ A sibling of the Board inside the mat's area, over the top bar and under the item stubs and banners (z-30).
+            className="absolute inset-x-0 bottom-0 z-20 pointer-events-none overflow-hidden"
+            style={{ top: -overBar }}
             onScroll={unscroll}
         >
+            {/* The empty room under the bar closes the book; the bar itself stays clickable. */}
+            <div data-codex-backdrop className="absolute inset-x-0 bottom-0 pointer-events-auto" style={{ top: overBar }} onPointerDown={() => onClose?.()} />
             <motion.section
                 role="dialog"
                 aria-label={t('encyclopedia.title')}
                 data-codex-book
-                className="absolute text-white"
+                className="absolute text-white pointer-events-auto"
                 style={{ left: spread.left, top: spread.top, width: spread.w, height: spread.h }}
                 initial={still ? false : { y: below }}
                 animate={{ y: 0 }}
@@ -380,7 +389,7 @@ export const EncyclopediaScreen = ({ onClose }) => {
                 <PageArt side="right" />
                 {page === PAGE.OPENING && (
                     <>
-                        <PixelFrame kind={FRAME_KIND.STUDS} data-codex-opening="search" className="absolute" style={at.left} frameClassName="h-full flex flex-col min-h-0 p-2 gap-2 bg-gi-surface/95">
+                        <PixelFrame kind={FRAME_KIND.STUDS} backdrop="encyclopedia" data-codex-opening="search" className="absolute" style={at.left} frameClassName="h-full flex flex-col min-h-0 p-2 gap-2 bg-gi-surface/95">
                             <div className="flex items-center justify-between gap-2">
                                 <h2 className="ui-text-title font-bold text-white">{t('encyclopedia.title')}</h2>
                                 <KitButton tone={KIT_BUTTON_TONE.PLAIN} className="shrink-0" buttonClassName="whitespace-nowrap" data-codex-open-mastery onClick={() => setPage(PAGE.MASTERY)} title={t('encyclopedia.masteryPage.openTip')}>
@@ -389,12 +398,10 @@ export const EncyclopediaScreen = ({ onClose }) => {
                             </div>
                             <SearchBox value={term} onChange={onSearch} onEnter={pickFirst} focusOnMount />
                             <ArrowScrollList step={160} compact className="flex-1 min-h-0" listProps={{ 'data-codex-list': searching ? 'search' : 'none' }}>
-                                {searching
-                                    ? <Results results={results} got={got} onPick={startChart} />
-                                    : <Muted>{t('encyclopedia.searchHint')}</Muted>}
+                                {searching && <Results results={results} got={got} onPick={startChart} />}
                             </ArrowScrollList>
                         </PixelFrame>
-                        <PixelFrame kind={FRAME_KIND.STUDS} data-codex-opening="recent" className="absolute" style={at.right} frameClassName="h-full flex flex-col min-h-0 p-2 gap-3 bg-gi-surface/95">
+                        <PixelFrame kind={FRAME_KIND.STUDS} backdrop="encyclopedia" data-codex-opening="recent" className="absolute" style={at.right} frameClassName="h-full flex flex-col min-h-0 p-2 gap-3 bg-gi-surface/95">
                             <ArrowScrollList step={160} compact className="flex-1 min-h-0">
                                 <RecentList id="viewed" title={t('encyclopedia.recentlyViewed')} entries={viewed} got={got} onPick={startChart} />
                             </ArrowScrollList>

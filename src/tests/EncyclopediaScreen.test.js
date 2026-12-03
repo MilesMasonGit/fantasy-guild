@@ -64,6 +64,26 @@ describe('the opening page', () => {
         expect(qa(container, '[data-codex-page-art]').map(i => i.getAttribute('src'))).toEqual(['/assets/playmat/atlas_book_left.png', '/assets/playmat/atlas_book_right.png']);
     });
 
+    it('the search and recent panes wear the Encyclopedia gradient, the first says no hint, the counts are white', () => {
+        const { container } = open();
+        expect(qa(container, '[data-codex-opening] [data-panel-backdrop="encyclopedia"]')).toHaveLength(2);
+        expect(q(container, '[data-codex-opening="search"]').textContent).not.toMatch(/Find any item/);
+        const counts = q(container, '[data-codex-progress-kind]').firstElementChild;
+        expect(counts.className.split(' ')).toContain('text-white');
+        expect(counts.className.split(' ')).not.toContain('ui-text-ink');
+    });
+
+    it('the book is clipped by the stage that reaches over the top bar, and only the room under the bar closes it', () => {
+        let closed = 0;
+        const { container } = render(React.createElement(EncyclopediaScreen, { onClose: () => { closed++; } }));
+        const stage = q(container, '[data-encyclopedia]');
+        expect(stage.className).toMatch(/pointer-events-none/);
+        fireEvent.pointerDown(stage);
+        expect(closed).toBe(0);
+        fireEvent.pointerDown(q(container, '[data-codex-backdrop]'));
+        expect(closed).toBe(1);
+    });
+
     it('"iron" finds Iron Ore, Iron Ingot and the Iron Ore Vein', () => {
         const { container } = open();
         search(container, 'iron');

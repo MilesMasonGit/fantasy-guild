@@ -33,11 +33,11 @@ clunky labels like "LVL 03" where "3/99" says it better.
   faint divider line, not borders.
 - No thick borders, no frames inside frames.
 - **Full panels have a coloured pixel backdrop** (owner, 2026-11-05; brief 400): the Bank,
-  Shop, the Hall's star panel, world panels, Settings, the Hero drawer, fight windows and the
+  Shop, the Hall's star panel, world panels, Settings, the Hero drawer, fight windows, the Encyclopedia's two opening pages and the
   away summary. Hard bands from the panel's colour at the top down to the frame's dark fill,
   each step dithered in whole art pixels, never a smooth gradient; text keeps its contrast on
   every band. Each starts from its nav bubble's colour: Bank gold, Shop green, Atlas and world
-  blue, Settings red, Hall purple; the Hero drawer teal, fight windows rust, the away summary
+  blue, Encyclopedia lime, Settings red, Hall purple; the Hero drawer teal, fight windows rust, the away summary
   indigo. One shared piece: `PixelFrame`'s `backdrop` (colours in `panelBackdrop.js`).
   Tooltips, the top bar, bubbles and buttons have none.
 - **The Token card wears its skill's scene instead** (owner, 2026-11-29; brief 970 P6, amending
