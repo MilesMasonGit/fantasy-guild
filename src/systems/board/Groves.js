@@ -8,9 +8,9 @@ import { neighbourIds, distanceSq, centreOf } from './nearby.js';
 
 /**
  * A tree belongs to the Forest that planted it, a fruit tree to its Orchard: `instance.tether` is
- * that owner's instance id, written by `SpawnerSystem` when it plants one, by a new Region's map for
- * its wild Forests (`atlas/wildForests.js`), and carried through every change of the tree (a Tree
- * to its Stump and back, `EffectActions.transformInstance`). Which types own which is worked out from
+ * that owner's instance id, written by `SpawnerSystem` when it plants one (a new Region's map lays
+ * the Forests, and its trees grow in from them), and carried through every change of the tree (a
+ * Tree to its Stump and back, `EffectActions.transformInstance`). Which types own which is worked out from
  * the spawners (`tokenConstants.groveTieOf`), and what a tree needs to come back is asked of its
  * owner alone: a Stump regrows only while its own Forest stands, wherever it stands, and never for
  * another Forest of its species. A demolished Forest's trees keep a tether to nothing, so their

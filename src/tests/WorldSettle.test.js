@@ -20,6 +20,9 @@ import { HALL_CELL, CELL_STATE, settledIds, cellStates, priceRows, cellOutputs }
 import { cellsWithin, cellId } from '../systems/world/hex.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import { getTokenType } from '../config/registries/tokenRegistry.js';
+import * as Groves from '../systems/board/Groves.js';
+import { ownersOf } from '../systems/board/Groves.js';
+import { placePlan } from '../systems/world/placeGround.js';
 import { getCoins } from '../systems/inventory/Coins.js';
 import { stockSettleCoins, settleCoinsOf } from './fixtures/worldQa.js';
 
@@ -71,6 +74,9 @@ function stock(cell, extra = 0) {
 const world = () => World.currentWorld();
 const ringOne = () => world().cells.filter(c => c.ring === 1);
 const bankOf = (ids) => Object.fromEntries(ids.map(id => [id, InventoryManager.getItemCount(id)]));
+/** Whether a Forest or an Orchard plants this Token type. */
+const plantedByAGrove = (typeId) => ownersOf(typeId)
+    .some(id => getTokenType(id)?.spawner?.spawns?.some(s => s?.typeId === typeId));
 
 beforeEach(() => {
     catchUp.running = false;
@@ -149,16 +155,28 @@ describe('⭐ settling a cell', () => {
         expect(World.regionIdOfCell(cell.id)).toBe(result.region.id);
         expect(World.regionIdOfCell(HALL_CELL)).toBe(home);
         expect(result.region.practicalName).toBe(World.cellName(cell));
-        // Its board holds the cell's origins as the Region's own nodes; a tree may stand as its wild
-        // Forest alone, which plants it.
+        // Its board holds the cell's origins as the Region's own nodes; a tree a Forest or Orchard
+        // plants stands as that grove, and never as a tree.
         const fixtures = BoardState.tokens().filter(t => BoardState.isFixture(t));
         const typeIds = new Set(fixtures.map(t => t.typeId));
         const planted = new Set(fixtures.flatMap(t => (getTokenType(t.typeId)?.spawner?.spawns || []).map(s => s.typeId)));
         for (const o of cell.origins) expect(typeIds.has(o.id) || planted.has(o.id), o.id).toBe(true);
+        for (const t of fixtures) expect(plantedByAGrove(t.typeId), t.typeId).toBe(false);
         // The cell is settled, and its outer neighbours are the frontier now.
         const states = World.cellStatesNow();
         expect(states.get(cell.id)).toBe(CELL_STATE.SETTLED);
         expect(world().cells.filter(c => c.ring === 2 && states.get(c.id) === CELL_STATE.FRONTIER).length).toBeGreaterThan(0);
+    });
+
+    it('every place of rings 1 and 2 is laid with Forests and Orchards that have room to plant, never a tree one of them plants', () => {
+        const places = world().cells.filter(c => c.ring === 1 || c.ring === 2);
+        let groves = 0;
+        for (const cell of places) {
+            const { layout } = placePlan(cell.id);
+            for (const node of layout.nodes) expect(plantedByAGrove(node.typeId), `${cell.id} ${node.typeId}`).toBe(false);
+            groves += layout.nodes.filter(n => Groves.isGroveType(n.typeId)).length;
+        }
+        expect(groves).toBeGreaterThan(places.length / 2);
     });
 
     it('announces the Region written, the travel there, and last the guild arrived, the ceremony cue; no enemies hold it', () => {
