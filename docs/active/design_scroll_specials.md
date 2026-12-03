@@ -526,3 +526,23 @@ the Smithy.)
   every one with a Coin drop), no enemy with an On Engaged status, the three statuses.
 - **Read, not run**: everything else, notably the dose timing (§1.1), that the bench keeps the same work
   (§6) and that no bench hero carries a dose. No test, build or bench was run (docs phase).
+
+## 11. S0 as built (where it differs from the note)
+
+- **No "tier" in a player's words** (the no-tier-labels guard walks every rules sentence): Transmute
+  reads "{n}% chance a {skill} cycle's loot comes one step up." and its definition "Loot comes one
+  step up (Copper Ore as Iron Ore)".
+- **Moment lines** (Vampiric, Pickpocket: "Used on hit"; Bounty Hunter: "Used on defeat") are declared
+  beside their lines and read by `statementText.momentLineOf`; no screen shows a moment line yet
+  (T-874). Each effect line says only what happens, as drafted.
+- **Short tags** are name and number ("Golden Touch +25%"); the " · Mining" part is TERMS's general
+  suffix, built for no effect yet (T-874).
+- **The check's readers are wired in S0**, not S2.2: the boot audit, the CMS data tab
+  (`connectivityAuditor.js`), the ledger's game rules (the pack gate) and the CMS's own pack refusal
+  (`changePacks.validatePack`), because a pending row must be refused there from the start. S2.2 keeps
+  the item editor, the schema and the rename follow.
+- **The owner's three open questions** are set, each to its recommended answer, in one module,
+  `src/config/specialsChoices.js` (`REFINE_CHOICE`, `GOLDEN_TOUCH_CHOICE` with `goldenTouchSells`,
+  `BERSERK_CHOICE`); the palette's hints read their words from there, and the readers are to.
+- **The "never read" warning** counts what a work cycle gives as a node's lines, a water's catches, a
+  non-enemy Token's rare table and every recipe's outputs.
