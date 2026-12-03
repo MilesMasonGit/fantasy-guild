@@ -637,7 +637,7 @@
     var(--ff-e) var(--ff-e) 0 #000, var(--ff-n) var(--ff-e) 0 #000,
     var(--ff-e) var(--ff-n) 0 #000, var(--ff-n) var(--ff-n) 0 #000;
 }
-.gi-fight-float-crit { flex-direction: column; gap: calc(var(--fx-scale, 1) * 2px); }
+.gi-fight-float-crit { flex-direction: column; align-items: flex-start; gap: calc(var(--fx-scale, 1) * 2px); }
 .gi-fight-float .gi-ff-crit-word { color: var(--color-ui-gold); font-size: calc(var(--font-size-xs) * var(--fx-scale, 1)); }
 .gi-fight-float .gi-ff-crit-number { font-size: calc(var(--font-size-xl) * var(--fx-scale, 1)); }
 .gi-fight-float-miss { font-size: calc(var(--font-size-xs) * var(--fx-scale, 1)); }

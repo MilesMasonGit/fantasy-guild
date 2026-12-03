@@ -25,6 +25,7 @@ const { buildFloat } = await import('../ui/components/board/fx/fightFloats.js');
 const { MOMENT } = await import('../ui/components/combat/fightWatch.js');
 const { LANDED_MS, MOVE_MS, HIT_ON_STRIKE_FRAME, LANDED_TONE, SPLASH_POSES, landedDelayMs, landedToneName, landedIcon } = await import('../ui/components/combat/hitLook.js');
 const { FX_FRAME_MS } = await import('../ui/components/board/fx/pixelSteps.js');
+const { placeSplashLines } = await import('../ui/components/combat/splashPlace.js');
 const { STRIKE_DELAY_MS } = await import('../ui/components/board/hitAnimations.js');
 const { CALLOUT_MS } = await import('../ui/components/board/callouts.js');
 const { FightLayer } = await import('../ui/components/board/FightLayer.jsx');
@@ -142,6 +143,26 @@ describe('the fight window and the mat show a hit the same way', () => {
         expect(SPLASH_POSES.at(-1).y).toBe(0);
     });
 
+    it('⭐ a splash\'s lines stand on whole screen pixels: each line\'s left and the block\'s middle, at any fit', () => {
+        const block = document.createElement('div');
+        const line = (w) => {
+            const c = document.createElement('span');
+            c.getBoundingClientRect = () => ({ width: w, height: 10 });
+            block.appendChild(c);
+            return c;
+        };
+        const crit = line(23.25);
+        const number = line(9.5);
+        block.getBoundingClientRect = () => ({ width: 23.25, height: 21.6 });
+        // Off the mat (fit 1): 24 wide, the number 7 px in, its middle 12 and 11 px from its corner.
+        expect(placeSplashLines(block, 1, true)).toEqual({ w: 24, h: 22, dx: -12, dy: -11 });
+        expect([crit.style.marginLeft, number.style.marginLeft]).toEqual(['0px', '7px']);
+        // On the mat at a fit of 0.5: everything in mat units, each a whole number of screen pixels.
+        const at = placeSplashLines(block, 0.5, true);
+        expect(at).toEqual({ w: 48, h: 44, dx: -24, dy: -22 });
+        expect(number.style.marginLeft).toBe('14px');
+    });
+
     it('⭐ the window splashes each moment over the middle of the fighter it lands on, and it is gone after', () => {
         const r = arena();
         const middle = (who) => {
@@ -160,6 +181,10 @@ describe('the fight window and the mat show a hit the same way', () => {
         // A side of its own: a moment that names its tone (a Thorns hit on the attacker) wears it.
         say({ kind: MOMENT.HIT, on: 'hero', by: 'hero', amount: 2, tone: 'green' });
         expect(landed(r.container, 'hero').getAttribute('data-fight-splash-tone')).toBe('green');
+        // A miss lands nothing: no drops.
+        say({ kind: MOMENT.MISS, on: 'enemy', by: 'hero', amount: null });
+        act(() => { vi.advanceTimersByTime(STRIKE_DELAY_MS); });
+        expect(landed(r.container, 'enemy').querySelectorAll('[data-fight-splash-drop]')).toHaveLength(0);
     });
 
     it('⭐ an enemy\'s move shows as long as the mat\'s bubble, rising and fading the same way', () => {

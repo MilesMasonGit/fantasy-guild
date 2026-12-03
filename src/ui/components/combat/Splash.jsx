@@ -6,6 +6,7 @@ import {
     LANDED_MS, MOVE_MS, LANDED_TONE, SPLASH_POSES, SPLASH_DROP_PX,
     landedDelayMs, landedIcon, landedToneName, splashDropPoses
 } from './hitLook.js';
+import { placeSplashLines } from './splashPlace.js';
 import { heldPoses } from '../board/fx/pixelSteps.js';
 import { animateFx } from '../board/fx/oneShot.js';
 import { t } from '../../../i18n/index.js';
@@ -71,9 +72,8 @@ function playSplashPoses(el, poses, unit) {
  * A moment splashed over its fighter, its middle at (`cx`, `cy`) in its box's pixels: the number
  * (or Miss, or Crit! over it, or a tick's drop or flame before it), Weak! or Resisted, the hit's
  * types, in the mat's colours. It drops in, bounces a pixel and holds still, four drops flying off
- * its corners (`SPLASH_POSES`, `splashDropPoses`), `unit` screen pixels to an art pixel. Centred on
- * whole pixels, measured, never by a half-width percentage. `small` draws the number a size down,
- * for a tab.
+ * its corners (none for a miss) (`SPLASH_POSES`, `splashDropPoses`), `unit` screen pixels to an art pixel. Centred on
+ * whole pixels by measure (`placeSplashLines`). `small` draws the number a size down, for a tab.
  */
 export const Splash = ({ m, cx, cy, unit = 1, small = false }) => {
     const numberRef = useRef(null);
@@ -81,9 +81,8 @@ export const Splash = ({ m, cx, cy, unit = 1, small = false }) => {
     useLayoutEffect(() => {
         const el = numberRef.current;
         if (!m || !el) return undefined;
-        const w = el.offsetWidth;
-        const h = el.offsetHeight;
-        el.style.translate = `${-Math.round(w / 2)}px ${-Math.round(h / 2)}px`;
+        const { w, h, dx, dy } = placeSplashLines(el, 1, true);
+        el.style.translate = `${dx}px ${dy}px`;
         const anims = [playSplashPoses(el, SPLASH_POSES, unit)];
         const drops = dropsRef.current ? [...dropsRef.current.children] : [];
         splashDropPoses(w / 2 / unit, h / 2 / unit).forEach((poses, i) => {
@@ -106,16 +105,16 @@ export const Splash = ({ m, cx, cy, unit = 1, small = false }) => {
             style={{ left: Math.round(cx), top: Math.round(cy), width: 0, height: 0, zIndex: 2 }}
         >
             <span ref={dropsRef} aria-hidden="true">
-                {[0, 1, 2, 3].map(i => (
+                {m.kind !== MOMENT.MISS && [0, 1, 2, 3].map(i => (
                     <span
                         key={i}
                         data-fight-splash-drop
                         className="absolute"
-                        style={{ left: -drop / 2, top: -drop / 2, width: drop, height: drop, background: look.css, boxShadow: `0 0 0 ${Math.max(1, unit / 2)}px #000`, visibility: 'hidden' }}
+                        style={{ left: -drop / 2, top: -drop / 2, width: drop, height: drop, background: look.css, boxShadow: `0 0 0 ${Math.max(1, Math.round(unit))}px #000`, visibility: 'hidden' }}
                     />
                 ))}
             </span>
-            <span ref={numberRef} className="absolute left-0 top-0 flex flex-col items-center font-bold leading-none whitespace-nowrap ui-text-outline-2">
+            <span ref={numberRef} className="absolute left-0 top-0 flex flex-col items-start font-bold leading-none whitespace-nowrap ui-text-outline-2">
                 {m.kind === MOMENT.CRIT && <span className="ui-text-small" style={{ color: 'var(--color-ui-gold)' }}>{t('fight.float.crit')}</span>}
                 {verdict && (
                     <span className="ui-text-small" data-fight-landed-verdict={m.verdict} style={{ color: m.verdict === 'weak' ? 'var(--color-ui-gold)' : 'var(--color-ui-muted)' }}>

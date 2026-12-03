@@ -55,11 +55,14 @@ const Face = ({ children }) => (
     </span>
 );
 
-/** A face with what lands on its fighter splashed over its middle. */
+/**
+ * A face with what lands on its fighter splashed over its middle, its steps and drops at the kit's
+ * 2× (at the faces' 1× a drop is a speck against the number).
+ */
 const FaceWithSplash = ({ m, children }) => (
     <span className="relative block shrink-0" style={{ width: FACE_PX, height: FACE_PX }}>
         <Face>{children}</Face>
-        <Splash m={m} cx={FACE_PX / 2} cy={FACE_PX / 2} unit={1} small />
+        <Splash m={m} cx={FACE_PX / 2} cy={FACE_PX / 2} unit={2} small />
     </span>
 );
 

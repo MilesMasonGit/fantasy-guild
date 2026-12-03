@@ -11,6 +11,7 @@ import { buildFloat } from '../../ui/components/board/fx/fightFloats.js';
 import { FightPanelView } from '../../ui/components/combat/FightPanel.jsx';
 import { EnemyCardRows } from '../../ui/components/combat/EnemyCard.jsx';
 import { FightTabView } from '../../ui/components/combat/FightTab.jsx';
+import { placeSplashLines } from '../../ui/components/combat/splashPlace.js';
 import { PixelFrame, FRAME_KIND } from '../../ui/components/base/PixelFrame.jsx';
 import { glyphSrc, GLYPH_COLOUR } from '../../ui/components/combat/combatGlyphs.js';
 import { KIT_FIGHTS, KIT_FLOATS, KIT_CARDS, KIT_TABS, kitPanelView } from './combatKit.js';
@@ -33,6 +34,7 @@ const StillFloat = ({ m }) => {
         el.style.position = 'relative';
         el.style.translate = 'none';
         ref.current?.appendChild(el);
+        placeSplashLines(el, 1, el.classList.contains('gi-fight-float-crit'));
         return () => el.remove();
     }, [m]);
     return <span ref={ref} className="flex items-end justify-center" style={{ height: 52, '--fx-scale': 1 }} />;

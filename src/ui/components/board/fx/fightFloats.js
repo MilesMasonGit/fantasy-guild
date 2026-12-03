@@ -2,7 +2,8 @@ import * as BoardState from '../../../../systems/board/BoardState.js';
 import * as HeroMotion from '../../../../systems/board/HeroMotion.js';
 import { isDrawn } from '../../../dev/perf/drawSwitches.js';
 import { heldPoses } from './pixelSteps.js';
-import { playAt, fxArtUnit, fxSnap } from './matFx.js';
+import { playAt, fxArtUnit, fxSnap, fxFit } from './matFx.js';
+import { placeSplashLines } from '../../combat/splashPlace.js';
 import { isDrawingPaused } from '../frameClock.js';
 import { startFightWatch, subscribeMoments, MOMENT } from '../../combat/fightWatch.js';
 import { glyphSrc } from '../../combat/combatGlyphs.js';
@@ -118,7 +119,8 @@ function buildDrop(css, unit) {
 
 /**
  * Play one moment's splash on the fighter it lands on: dropped onto their middle, a one-pixel
- * bounce, four drops off its corners, then still until `LANDED_MS` is up. Its middle and every
+ * bounce, four drops off its corners (none for a miss: nothing landed), then still until
+ * `LANDED_MS` is up. Its middle and every
  * step on whole screen pixels (`fxSnap`, the art unit).
  * @returns {Animation|null}
  */
@@ -142,10 +144,9 @@ export function playFloat(m, now = performance.now()) {
     );
     const anim = playAt(el, x, y, keyframes, duration, delay);
     if (!anim) return null;
-    // Centred by its measured size, rounded to whole screen pixels: a -50% could land on a half.
-    const w = el.offsetWidth;
-    const h = el.offsetHeight;
-    el.style.translate = `${-fxSnap(w / 2)}px ${-fxSnap(h / 2)}px`;
+    const { w, h, dx, dy } = placeSplashLines(el, fxFit(), m.kind === MOMENT.CRIT);
+    el.style.translate = `${dx}px ${dy}px`;
+    if (m.kind === MOMENT.MISS) return anim;
     const css = LANDED_TONE[landedToneName(m)].css;
     for (const poses of splashDropPoses(w / 2 / unit, h / 2 / unit)) {
         const drop = heldPoses(poses, { unit, rest: { visibility: 'hidden' } });

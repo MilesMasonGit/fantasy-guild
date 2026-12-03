@@ -50,6 +50,11 @@ export function fxArtUnit() {
     return unit;
 }
 
+/** Screen pixels per mat unit, as the layer last set it. */
+export function fxFit() {
+    return fitK;
+}
+
 /** `v` mat units moved to the nearest whole screen pixel. */
 export function fxSnap(v) {
     return Math.round(v * fitK) / fitK;

@@ -402,7 +402,8 @@ describe('the panel, the plate and the floats read the real fight', () => {
             watchFightFloats()(); // stopping clears the lanes
             const enemy = BoardState.getTokenById(enemyId);
             const m ={ heroId, instanceId: enemyId, kind: MOMENT.TICK, on: 'enemy', by: 'status', amount: 2, statusId: VENOM };
-            const tops = [0, 100, 200, 200 + LANDED_MS].map(at => parseFloat(playFloat(m, at).el.style.top));
+            // Half a second apart: the first still shows, for the whole of its longer life.
+            const tops = [0, 500, 1000, 1000 + LANDED_MS].map(at => parseFloat(playFloat(m, at).el.style.top));
             const y = Math.round(enemy.y);
             expect(tops).toEqual([y, y + 24, y - 24, y]);
         });
