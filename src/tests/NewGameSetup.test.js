@@ -8,6 +8,7 @@ import { GuildUpgradeManager } from '../systems/progression/GuildUpgradeManager.
 import { getUpgradeDef, getUpgradePrice } from '../config/guildUpgrades.js';
 import { isRosterFull } from '../systems/hero/logic/HeroLifecycle.js';
 import * as World from '../systems/world/World.js';
+import { STRICT_RINGS } from '../config/worldTablesShape.js';
 import { nextSeed } from '../systems/atlas/seededRandom.js';
 import { cleanGuildName, guildNameOf, renameGuild, GUILD_NAME_MAX } from '../systems/core/GuildName.js';
 import { setWorldTablesForTests, resetWorldTablesForTests, worldTables } from '../config/registries/worldTablesRegistry.js';
@@ -53,7 +54,16 @@ describe('⭐ a new game from the new-game screen', () => {
         expect(await EngineBootstrap.startSlot(1, { setup: SETUP })).toBe(true);
         expect(guildNameOf()).toBe('The Lantern Company');
         expect(GameState.state.world.seed).toBe(SETUP.worldSeed);
-        expect(GameState.state.world).toEqual(World.previewWorld(SETUP.worldSeed));
+        // The rolled world's strict rings, to the last field; the places past them come as the guild reaches them.
+        const rolled = World.previewWorld(SETUP.worldSeed);
+        const far = new Set(rolled.cells.filter(c => c.ring > STRICT_RINGS).map(c => c.id));
+        expect(far.size).toBeGreaterThan(0);
+        expect(GameState.state.world).toEqual({
+            ...rolled,
+            wholeRings: STRICT_RINGS,
+            cells: rolled.cells.filter(c => !far.has(c.id)),
+            problems: rolled.problems.filter(p => !far.has(p.cellId))
+        });
 
         expect(GameState.heroes).toHaveLength(1);
         expect(GameState.heroes[0]).toMatchObject(SETUP.hero);
