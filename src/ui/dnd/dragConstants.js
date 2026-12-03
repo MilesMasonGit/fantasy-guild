@@ -2,6 +2,9 @@
 // dnd-kit (see DndKit.jsx): payload kinds, the surfaces the pointer can be over, and the SFX
 // clip names (all already present in AudioSystem's map).
 
+/** The z of the drag overlay, the thing in the hand: over every screen, so over the mat. */
+export const DRAG_OVERLAY_Z = 2000;
+
 /** Payload kinds a draggable can carry. */
 export const DRAG_KIND = {
     /** A board object: dragged to or from the mat, or straight off a loot sprite. */

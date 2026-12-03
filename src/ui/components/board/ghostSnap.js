@@ -12,25 +12,63 @@ export function snapShift(rect, applied, target) {
     return { x: target.x - baseX, y: target.y - baseY };
 }
 
+/** How long the ghost takes to glide from one landing to the next, in ms. */
+export const GLIDE_MS = 110;
+
+/** Fast out, gentle in: the ghost leaves at once, so it never seems to lag the hand. */
+const easeOut = (t) => 1 - (1 - t) ** 3;
+
+const near = (a, b) => (a === null || b === null ? a === b : Math.abs(a.x - b.x) < 0.01 && Math.abs(a.y - b.y) < 0.01);
+
 /**
  * The carried ghost (the element `selector` finds), moved onto a screen point (`stand`) or left
- * where the drag library puts it. Moved straight on the element, never through React.
+ * where the drag library puts it. Moved straight on the element, never through React. A change of
+ * point glides over `GLIDE_MS` from wherever the ghost is drawn, so a landing that moves never
+ * makes it jump; a point that stays put holds it still however the pointer moves.
+ * @param {string} selector
+ * @param {{now?: () => number, frame?: (cb: Function) => any, cancel?: (id: any) => void}} [clock]
  */
-export function createGhostSnap(selector) {
+export function createGhostSnap(selector, clock = {}) {
+    const now = clock.now || (() => performance.now());
+    const frame = clock.frame || ((cb) => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(cb) : null));
+    const cancel = clock.cancel || ((id) => { if (id !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(id); });
     let ghost = null;
     let target = null;
     let applied = { x: 0, y: 0 };
+    // Where the ghost's middle is drawn now, on screen; null before it is first drawn.
+    let shown = null;
+    let glide = null;
+    let pending = null;
     // Whenever the library moves the overlay round the ghost, it is put back on the target before
     // that frame is painted (a mutation observer runs before the paint).
     const watch = typeof MutationObserver === 'function' ? new MutationObserver(() => place()) : null;
+    const tick = () => {
+        pending = null;
+        place();
+    };
     const place = () => {
         if (!ghost?.isConnected) return;
-        if (!target) {
+        const rect = ghost.getBoundingClientRect();
+        const base = { x: rect.left + rect.width / 2 - applied.x, y: rect.top + rect.height / 2 - applied.y };
+        const dest = target || base;
+        let at = dest;
+        if (glide) {
+            const t = (now() - glide.start) / GLIDE_MS;
+            if (t >= 1) {
+                glide = null;
+            } else {
+                const e = easeOut(Math.max(0, t));
+                at = { x: glide.from.x + (dest.x - glide.from.x) * e, y: glide.from.y + (dest.y - glide.from.y) * e };
+                if (pending === null) pending = frame(tick);
+            }
+        }
+        shown = at;
+        if (!target && !glide) {
             if (applied.x || applied.y) ghost.style.transform = '';
             applied = { x: 0, y: 0 };
             return;
         }
-        const next = snapShift(ghost.getBoundingClientRect(), applied, target);
+        const next = { x: at.x - base.x, y: at.y - base.y };
         if (Math.abs(next.x - applied.x) < 0.01 && Math.abs(next.y - applied.y) < 0.01) return;
         applied = next;
         ghost.style.transform = `translate(${next.x}px, ${next.y}px)`;
@@ -39,6 +77,8 @@ export function createGhostSnap(selector) {
         if (ghost?.isConnected) return;
         ghost = typeof document !== 'undefined' ? document.querySelector(selector) : null;
         applied = { x: 0, y: 0 };
+        shown = null;
+        glide = null;
         watch?.disconnect();
         for (let el = ghost?.parentElement; watch && el && el !== document.body; el = el.parentElement) {
             watch.observe(el, { attributes: true, attributeFilter: ['style'] });
@@ -48,11 +88,16 @@ export function createGhostSnap(selector) {
         /** Stand the ghost's middle on screen point `at`, or let it follow the pointer with null. */
         stand(at) {
             find();
-            target = at;
+            const point = at ? { x: at.x, y: at.y } : null;
+            if (!near(point, target) && shown) glide = { from: shown, start: now() };
+            target = point;
             place();
         },
         stop() {
             watch?.disconnect();
+            if (pending !== null) cancel(pending);
+            pending = null;
+            glide = null;
             if (ghost?.isConnected) ghost.style.transform = '';
         }
     };

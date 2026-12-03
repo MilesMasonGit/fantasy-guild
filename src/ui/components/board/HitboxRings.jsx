@@ -1,71 +1,91 @@
 import { memo, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { useActiveDrag } from '../../dnd/DndKit.jsx';
-import { DRAG_KIND } from '../../dnd/dragConstants.js';
+import { DRAG_KIND, DRAG_OVERLAY_Z } from '../../dnd/dragConstants.js';
 import { useMatSize } from '../../hooks/useMatSize.js';
 import { useMatFit } from './MatFitContext.jsx';
 import { boardScaleAt } from '../base/TokenSprite.jsx';
-import { MAT_Z } from './matLayers.js';
 import { MAT_EDGE } from './groundScreen.js';
+import { matW } from '../../../config/matGeometry.js';
 import { pixelRingCells } from './pixelRing.js';
 import { snapToArt } from './reachDot.js';
+import { matRectForDrag } from './matPoint.js';
 import { useTokenDragLanding } from './MatRings.jsx';
 import * as BoardState from '../../../systems/board/BoardState.js';
-import { hitRadiusOf, minGap, roomRadiusOf } from '../../../systems/board/MatPlacement.js';
+import { hitRadiusOf, minGap } from '../../../systems/board/MatPlacement.js';
 
 /**
- * The hitbox rings of a Token drag (owner's look C, 2026-12-01): the carried Token's hitbox
- * (`hitRadiusOf`) as a faint pale blue pixel circle, two art pixels wide, on its landing, and the
- * same round each Token near it (within one Token's width of touching). Where two circles meet or
- * would meet, both brighten in a wide soft glow, more the closer they are.
- * The carried Token's own ring is drawn on the mat, so it shows round its ghost, not over it.
+ * The hitbox arcs of a Token drag (the owner's look C, as arcs): where the carried Token's hitbox
+ * (`hitRadiusOf`) and a neighbour's nearly touch, a short pale blue arc, two art pixels wide, on
+ * each of the two circles, brightest where they are closest and fading out along the circle. Only
+ * the stretch of each circle within `RING_LOOK.reach` of the other hitbox is drawn, so two Tokens
+ * further apart than that show nothing, and a full circle is never drawn.
+ * Drawn over the Token in the hand (above the drag overlay), so the arc between the two reads.
  */
-export const RING_LOOK = Object.freeze({ colour: '#bfefff', base: 0.16, peak: 0.95, width: 2, spread: 60 });
+export const RING_LOOK = Object.freeze({
+    colour: '#bfefff',
+    /** Opacity where the two hitboxes touch or overlap. */
+    peak: 0.95,
+    /** Art pixels wide. */
+    width: 2,
+    /**
+     * How close, in mat units, a stretch of one circle must come to the other hitbox to be drawn:
+     * the arc fades from `peak` where they touch to nothing at this distance. Two 1×1 Tokens edge to
+     * edge light about 40° either side of the touching point; 24 u apart, nothing.
+     */
+    reach: 24
+});
 
-/** How far beyond touching a neighbour still shows its ring: one Token's width (the carried one's). */
-export const nearRange = (typeId) => 2 * roomRadiusOf(typeId);
+/** Over the drag overlay, so the arcs show on the carried sprite too. */
+const OVER_THE_HAND_Z = DRAG_OVERLAY_Z + 1;
+
+/** Smooth 0 → 1, flat at both ends, so the arc's tips fade softly. */
+const smooth = (t) => t * t * (3 - 2 * t);
 
 /**
- * The rings a drag shows, in mat units: the carried Token's first, then each neighbour's, each with
- * the directions it meets the other in and how close (`k`, 0 at the range's edge, 1 touching).
+ * The rings a drag shows, in mat units: the carried Token's first, then each neighbour whose hitbox
+ * is within `RING_LOOK.reach` of touching it. Each ring lists what it meets: the other's centre as
+ * an offset from its own (`dx`, `dy`) and `touch`, how far from that centre this circle touches it
+ * (the closest the two may legally stand, less this ring's radius).
  * Pure apart from the Token list it is handed.
  */
 export function hitboxRingsAt(typeId, landing, tokens, movingId = null) {
-    const range = nearRange(typeId);
-    const mine = { id: movingId, x: landing.x, y: landing.y, r: hitRadiusOf(typeId), meets: [] };
+    const r = hitRadiusOf(typeId);
+    const mine = { id: movingId, x: landing.x, y: landing.y, r, meets: [] };
     const out = [mine];
     for (const t of tokens) {
         if (t.id === movingId || !Number.isFinite(t.x) || !Number.isFinite(t.y)) continue;
         const dx = t.x - landing.x;
         const dy = t.y - landing.y;
-        const gap = Math.hypot(dx, dy) - minGap(typeId, t.typeId);
-        if (gap > range) continue;
-        const k = Math.max(0, Math.min(1, 1 - gap / range));
-        const angle = Math.atan2(dy, dx);
-        mine.meets.push({ angle, k });
-        out.push({ id: t.id, x: t.x, y: t.y, r: hitRadiusOf(t.typeId), meets: [{ angle: angle + Math.PI, k }] });
+        const closest = minGap(typeId, t.typeId);
+        if (Math.hypot(dx, dy) - closest > RING_LOOK.reach) continue;
+        const rt = hitRadiusOf(t.typeId);
+        mine.meets.push({ dx, dy, touch: closest - r });
+        out.push({ id: t.id, x: t.x, y: t.y, r: rt, meets: [{ dx: -dx, dy: -dy, touch: closest - rt }] });
     }
     return out;
 }
 
 /**
- * One ring's cells (`rPx` art pixels, `RING_LOOK.width` wide) as SVG paths grouped by opacity: faint
- * everywhere, rising in a soft cosine glow towards each meeting direction.
- * @returns {Array<[number, string]>} [opacity, path] pairs
+ * One ring's arcs as SVG paths grouped by opacity, in art pixels round its centre: of the ring's
+ * cells (`rPx` art pixels, `RING_LOOK.width` wide), only those within `RING_LOOK.reach` of a hitbox
+ * it meets, brighter the closer. `artScale` is mat units per art pixel.
+ * @returns {Array<[number, string]>} [opacity, path] pairs; none when nothing is near
  */
-export function ringPaths(rPx, meets) {
+export function ringPaths(rPx, meets, artScale) {
     const levels = new Map();
-    const spread = (RING_LOOK.spread * Math.PI) / 180;
+    if (!meets.length) return [];
     for (let w = 0; w < RING_LOOK.width; w++) {
         for (const [x, y] of pixelRingCells(rPx - w)) {
-            const a = Math.atan2(y + 0.5, x + 0.5);
             let s = 0;
             for (const m of meets) {
-                let d = Math.abs(a - m.angle);
-                if (d > Math.PI) d = 2 * Math.PI - d;
-                if (d < spread) s = Math.max(s, m.k * (Math.cos((d / spread) * Math.PI) + 1) / 2);
+                const off = Math.hypot(x * artScale - m.dx, y * artScale - m.dy) - m.touch;
+                const t = 1 - Math.max(0, off) / RING_LOOK.reach;
+                if (t > 0) s = Math.max(s, smooth(t));
             }
             // Ten steps of opacity keep a ring to a handful of paths.
-            const alpha = Math.round((RING_LOOK.base + (RING_LOOK.peak - RING_LOOK.base) * s) * 10) / 10;
+            const alpha = Math.round(RING_LOOK.peak * s * 10) / 10;
+            if (alpha <= 0) continue;
             levels.set(alpha, (levels.get(alpha) || '') + `M${x} ${y}h1v1h-1z`);
         }
     }
@@ -88,15 +108,30 @@ function Rings({ matRef, payload, boardTokens }) {
     const rings = useMemo(() => {
         if (lx === null) return null;
         const list = hitboxRingsAt(payload.typeId, { x: lx, y: ly }, BoardState.tokens(), payload.from?.instanceId || null);
-        return list.map(ring => ({ ...ring, paths: ringPaths(Math.round(ring.r / artScale), ring.meets) }));
+        return list
+            .map(ring => ({ ...ring, paths: ringPaths(Math.round(ring.r / artScale), ring.meets, artScale) }))
+            .filter(ring => ring.paths.length);
     }, [lx, ly, artScale, payload, boardTokens]); // eslint-disable-line react-hooks/exhaustive-deps
-    if (!rings) return null;
-    return (
+    const rect = matRef?.current ? matRectForDrag(matRef.current, payload) : null;
+    if (!rings?.length || !rect || !(rect.width > 0) || typeof document === 'undefined') return null;
+    const s = rect.width / matW();
+    // The drag overlay is outside the mat's stacking context, so to draw over it the arcs leave the
+    // mat too: a layer on the page, over the mat's box on screen, at the mat's own scale.
+    return createPortal(
         <div
             data-hitbox-rings
             aria-hidden="true"
-            className="absolute left-0 top-0 pointer-events-none overflow-hidden"
-            style={{ width: mat.w, height: mat.h, zIndex: MAT_Z.RINGS, borderRadius: MAT_EDGE.radius }}
+            className="fixed pointer-events-none overflow-hidden"
+            style={{
+                left: rect.left,
+                top: rect.top,
+                width: mat.w,
+                height: mat.h,
+                transform: `scale(${s})`,
+                transformOrigin: '0 0',
+                zIndex: OVER_THE_HAND_Z,
+                borderRadius: MAT_EDGE.radius
+            }}
         >
             <svg className="absolute left-0 top-0 overflow-visible" width={mat.w} height={mat.h}>
                 <g shapeRendering="crispEdges">
@@ -113,6 +148,7 @@ function Rings({ matRef, payload, boardTokens }) {
                     })}
                 </g>
             </svg>
-        </div>
+        </div>,
+        document.body
     );
 }

@@ -9,6 +9,7 @@ import { DeckDndContext, DragPointerContext, DragSurfaceContext } from '../ui/dn
 import { DRAG_KIND, DND_SURFACE } from '../ui/dnd/dragConstants.js';
 import * as MatPlacement from '../systems/board/MatPlacement.js';
 import { matW } from '../config/matGeometry.js';
+import { GLIDE_MS } from '../ui/components/board/ghostSnap.js';
 
 /**
  * The carried Token is drawn where it would really land (brief 1020 H1): the nearest legal spot,
@@ -23,6 +24,8 @@ const token = (id = 'tok-1') => ({ kind: DRAG_KIND.TOKEN, typeId: 'fixture_produ
 describe('landingFor: the landing a drag shares', () => {
     it('is the spot findSpot gives, free when it is the pointer itself', () => {
         const spy = vi.spyOn(MatPlacement, 'findSpot');
+        // The board filled in under the pointer, so the spot it stood on is gone.
+        vi.spyOn(MatPlacement, 'isLegal').mockReturnValue(false);
         const p = token();
         spy.mockReturnValueOnce({ x: 300, y: 300, nudge: 0 });
         expect(landingFor(p, { x: 300, y: 300 })).toMatchObject({ x: 300, y: 300, free: true });
@@ -121,6 +124,13 @@ describe('LandingGhost moves the carried ghost onto the landing', () => {
     const ghostBox = () => {
         const el = document.createElement('div');
         el.setAttribute('data-carried-ghost', '');
+        // As a browser draws it: the library's place (the corner here) plus the move it wears.
+        el.getBoundingClientRect = () => {
+            const m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(el.style.transform);
+            const x = m ? Number(m[1]) : 0;
+            const y = m ? Number(m[2]) : 0;
+            return { left: x, top: y, width: 0, height: 0, right: x, bottom: y, x, y };
+        };
         document.body.appendChild(el);
         return el;
     };
@@ -133,9 +143,41 @@ describe('LandingGhost moves the carried ghost onto the landing', () => {
         const { rerender } = render(withDrag(p, { x: 300, y: 300 }, DND_SURFACE.BOARD, React.createElement(LandingGhost, { matRef })));
         expect(el.style.transform).toBe('translate(340px, 300px)');
 
-        spy.mockReturnValue({ x: 500, y: 500, nudge: 0 });
-        rerender(withDrag(p, { x: 500, y: 500 }, DND_SURFACE.BOARD, React.createElement(LandingGhost, { matRef })));
-        expect(el.style.transform).toBe('');
+        vi.useFakeTimers();
+        try {
+            spy.mockReturnValue({ x: 500, y: 500, nudge: 0 });
+            rerender(withDrag(p, { x: 500, y: 500 }, DND_SURFACE.BOARD, React.createElement(LandingGhost, { matRef })));
+            // It glides back rather than jumps, and is on the cursor once the glide is over.
+            expect(el.style.transform).not.toBe('');
+            vi.advanceTimersByTime(GLIDE_MS + 50);
+            expect(el.style.transform).toBe('');
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it('glides from one nudged spot to the next, and stands on it at the end', () => {
+        const el = ghostBox();
+        const matRef = { current: fakeMatEl() };
+        const p = token();
+        vi.spyOn(MatPlacement, 'isLegal').mockReturnValue(false);
+        const spy = vi.spyOn(MatPlacement, 'findSpot').mockReturnValue({ x: 340, y: 300, nudge: 40 });
+        vi.useFakeTimers();
+        try {
+            const { rerender } = render(withDrag(p, { x: 300, y: 300 }, DND_SURFACE.BOARD, React.createElement(LandingGhost, { matRef })));
+            expect(el.style.transform).toBe('translate(340px, 300px)');
+            spy.mockReturnValue({ x: 440, y: 300, nudge: 40 });
+            rerender(withDrag(p, { x: 400, y: 300 }, DND_SURFACE.BOARD, React.createElement(LandingGhost, { matRef })));
+            expect(el.style.transform).toBe('translate(340px, 300px)');
+            vi.advanceTimersByTime(GLIDE_MS / 2);
+            const mid = Number(/translate\(([-\d.]+)px/.exec(el.style.transform)[1]);
+            expect(mid).toBeGreaterThan(340);
+            expect(mid).toBeLessThan(440);
+            vi.advanceTimersByTime(GLIDE_MS);
+            expect(el.style.transform).toBe('translate(440px, 300px)');
+        } finally {
+            vi.useRealTimers();
+        }
     });
 
     it('stays on the last legal spot when none is in reach', () => {
@@ -143,13 +185,19 @@ describe('LandingGhost moves the carried ghost onto the landing', () => {
         const matRef = { current: fakeMatEl() };
         const p = token();
         const spy = vi.spyOn(MatPlacement, 'findSpot').mockReturnValue({ x: 300, y: 300, nudge: 0 });
-        const { rerender } = render(withDrag(p, { x: 300, y: 300 }, DND_SURFACE.BOARD, React.createElement(LandingGhost, { matRef })));
-        expect(el.style.transform).toBe('');
+        vi.useFakeTimers();
+        try {
+            const { rerender } = render(withDrag(p, { x: 300, y: 300 }, DND_SURFACE.BOARD, React.createElement(LandingGhost, { matRef })));
+            expect(el.style.transform).toBe('');
 
-        spy.mockReturnValue(null);
-        rerender(withDrag(p, { x: 700, y: 650 }, DND_SURFACE.BOARD, React.createElement(LandingGhost, { matRef })));
-        expect(el.style.transform).toBe('translate(300px, 300px)');
-        expect(dropPointFor(p, { x: 700, y: 650 })).toEqual({ x: 300, y: 300 });
+            spy.mockReturnValue(null);
+            rerender(withDrag(p, { x: 700, y: 650 }, DND_SURFACE.BOARD, React.createElement(LandingGhost, { matRef })));
+            vi.advanceTimersByTime(GLIDE_MS + 50);
+            expect(el.style.transform).toBe('translate(300px, 300px)');
+            expect(dropPointFor(p, { x: 700, y: 650 })).toEqual({ x: 300, y: 300 });
+        } finally {
+            vi.useRealTimers();
+        }
     });
 
     it('never moves an enemy in a fight', () => {
