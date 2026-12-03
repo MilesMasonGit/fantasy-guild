@@ -259,13 +259,14 @@ export const MODIFIER_PALETTE = [
     },
     {
         /**
-         * Read by `TileModifiers.growTimeOf` for a growing Token's time (a Sapling becoming a Tree)
-         * and a resting Token's refill, from its neighbours and the guild-wide rules, never from a hero
-         * (nobody works a Token while it grows or rests). The skill it narrows to is the growing
-         * Token's own work skill, or else the skill of what it grows into.
+         * Read by `TileModifiers.growTimeOf` for a depleted node's refresh timer (a vein's rest, a
+         * Stump's regrowth, a Field's crop growing) and a growing Token's time (a Sapling becoming a
+         * Tree), from its neighbours and the guild-wide rules, never from a hero (nobody works a
+         * Token while it grows or rests). The skill it narrows to is the growing Token's own work
+         * skill, or else the skill of what it grows into.
          */
         type: EFFECT_TYPES.GROW_TIME,
-        reads: { up: (n) => `grow and refill ${n} slower`, down: (n) => `grow and refill ${n} faster` },
+        reads: { up: (n) => `recharge ${n} later`, down: (n) => `recharge ${n} sooner` },
         label: 'Growth',
         explains: 'Depleted nodes recharge sooner',
         when: 'never',
@@ -275,28 +276,31 @@ export const MODIFIER_PALETTE = [
         shape: MODIFIER_SHAPES.DETERMINISTIC,
         group: 'Production',
         inverted: true,
-        hint: 'How long a Token takes to grow (a Sapling into a Tree) or to refill after it rests (a vein). A negative value is faster. Speed-ups stack, but together cut at most 80% of the time.'
+        hint: 'How long a depleted node takes to come back full: a vein\'s refresh, a Stump\'s regrowth, a Field\'s crop growing (and a Sapling growing into a Tree). A negative value is faster. Speed-ups stack, but together cut at most 80% of the time.'
     },
     {
         /**
-         * Read by `Fields.loadAtRipening` once, as a Field's crop ripens: the harvests it then gives
-         * on average, which sets its chance to finish each harvest. From its neighbours and the
-         * guild-wide rules (a Composter in reach), narrowed to the Field's own work skill.
+         * Read by `TileModifiers.withAbundance` as a node comes back full: a refill
+         * (`Respawn.refill`), a regrowth into a node that comes back (`TimedChanges`' growth), a
+         * Field's crop ripening (`Fields.harvestsAtRipening`), and the card's "of N". A brand-new
+         * node starts at its plain count. From its neighbours and the guild-wide rules (a Composter
+         * in reach), narrowed to the node's own work skill. Its type id is kept from when only Fields
+         * read it.
          */
         type: EFFECT_TYPES.CROP_LOAD,
         reads: {
-            up: (n, size) => `give ${n} more ${size === '1' ? 'harvest' : 'harvests'} on average when ripe`,
-            down: (n, size) => `give ${n} fewer ${size === '1' ? 'harvest' : 'harvests'} on average when ripe`
+            up: (n, size) => `recharge with ${n} more ${size === '1' ? 'charge' : 'charges'}`,
+            down: (n, size) => `recharge with ${n} fewer ${size === '1' ? 'charge' : 'charges'}`
         },
         label: 'Abundance',
-        explains: 'Fields are harvested more times before depleting',
+        explains: 'Nodes recharge with more charges',
         when: 'never',
         scales: 'value',
         buckets: ['flat', 'percentage'],
         categories: 'skill',
         shape: MODIFIER_SHAPES.DETERMINISTIC,
         group: 'Production',
-        hint: 'How many harvests a Field gives on average when its crop ripens (a Composter adds to them, which lowers its chance to finish each harvest). Read as the crop ripens; never fewer than one.'
+        hint: 'More charges a node holds each time it comes back full: a vein refilled, a tree regrown from its Stump, a Field ripe with more harvests (a Composter). A whole count, never fewer than one; a percentage is of its charges. A node placed new starts at its plain count.'
     },
     {
         /**
@@ -517,17 +521,20 @@ export const MODIFIER_PALETTE = [
     },
     {
         /**
-         * Read by `CycleSavings.rollRefresh` once per completed cycle, before the Token pays its
-         * charges: on a hit it pays none, and a Field's harvest leaves its load as it was. A failed
-         * cycle never rolls. Aimed at Tokens by the rule's `to`; the skill narrows further.
+         * Read by `CycleSavings.rollRefresh` once per work cycle that would spend the Token's own
+         * charges (a ripe Field, a harvest), failed or not, before it spends: on a hit it spends
+         * none. Sure at 100 (no draw), one draw below, none with no rule; sources add up. A kill
+         * never reads it, nor a rule's own charge cost. A building's, a shrine's blessing (Nature's
+         * Blessing), a Hall star's and a hero's perk (Motherlode): the retired Can't Run Out is read
+         * as this (`effectMigration`). Aimed at Tokens by the rule's `to`; the skill narrows further.
          */
         type: EFFECT_TYPES.REFRESH,
         reads: {
-            up: (n) => `have a ${n} chance a cycle spends none of their charges`,
-            down: (n) => `have ${n} less chance a cycle spends none of their charges`
+            up: (n) => `have a ${n} chance a cycle uses no charge`,
+            down: (n) => `have ${n} less chance a cycle uses no charge`
         },
         label: 'Refresh',
-        explains: 'A chance a cycle doesn\'t count toward depleting',
+        explains: 'A chance a cycle uses no charge; at 100% the node never depletes',
         when: 'never',
         scales: 'value',
         // A chance is a plain number of percent; resolved from a base of 0, so any other bucket is 0.
@@ -535,7 +542,7 @@ export const MODIFIER_PALETTE = [
         categories: 'skill',
         shape: MODIFIER_SHAPES.PROC,
         group: 'Support',
-        hint: 'A chance a cycle spends none of the Token\'s charges. In percent; a Field keeps its harvest. Aim it at Tokens; the skill narrows it further.'
+        hint: 'A chance a cycle uses none of the Token\'s charges (a ripe Field, none of its harvests), failed cycles too, so at 100% the Tokens it reaches never run out. In percent; two sources add up. A building, a shrine\'s blessing, a Hall star or a perk (Motherlode: narrow it to Mining). Aim it at Tokens; the skill narrows it further.'
     },
     {
         /**
@@ -660,33 +667,8 @@ export const MODIFIER_PALETTE = [
     // --- Blessings -------------------------------------------------------
     //
     // Faith's shrines carry these (owner, 2026-11-25: effects no building gives); `blessing` lets
-    // the content audit name one on a Token that is not a shrine. Can't Run Out is also the
-    // Motherlode perk, a hero's, which no audit names.
-    {
-        /**
-         * Read by `CycleSavings.neverRunsOut` once per completed work cycle that would spend the
-         * Token's own charges (a Field, its load), before Refresh is rolled: on a hit it spends none,
-         * failed or not, and Refresh is never drawn. A chance, sure at 100 (no draw) and one draw
-         * below. A kill never reads it, nor a rule's own charge cost.
-         */
-        type: EFFECT_TYPES.NEVER_RUNS_OUT,
-        reads: {
-            up: (n) => `have a ${n} chance not to run out as they are worked`,
-            down: (n) => `have ${n} less chance not to run out as they are worked`
-        },
-        label: 'Can\'t Run Out',
-        explains: 'Nodes in reach deplete more slowly',
-        when: 'never',
-        scales: 'value',
-        blessing: true,
-        buckets: ['flat'],
-        categories: 'skill',
-        shape: MODIFIER_SHAPES.PROC,
-        // A new rule in the CMS starts here: the shrine and the Motherlode perk both mean 100.
-        startsAt: 100,
-        group: 'Blessing',
-        hint: 'A chance that the Tokens it reaches spend none of their charges as they are worked (a Field none of its load), even on a failed cycle, so a vein, tree or Field that ends by chance does not draw its end: at 100% they never run out while it reaches them. In percent. A shrine\'s blessing (aim it at Tokens; the skill narrows it), and the Motherlode perk (narrow it to Mining).'
-    },
+    // the content audit name one on a Token that is not a shrine. A shrine may give Refresh too
+    // (Nature's Blessing), which buildings also give, so it is no blessing of its own.
     {
         /**
          * Read by `BoardRunner.completeCycle` once per work cycle that did not fail, after its XP:

@@ -1,5 +1,5 @@
 import {
-    statementsOf, migrateBearers, migrateAppliesTargetsIn,
+    statementsOf, migrateBearers, migrateStatementsIn,
 } from '../utils/constants';
 import { seedSimIntent } from '../stores/simIntentNormaliser';
 import { normaliseStarterCamp } from './starterCamp';
@@ -35,14 +35,14 @@ export function seedEffectLibrary(state = {}) {
 }
 
 /**
- * The retired `target: 'enemy'` flag on `Applies` becomes the enemy role.
- * ⚠️ Runs on the same three load paths and calls the same pure function the game's registries call on load: Sync to Game writes this workspace wholesale, so a workspace still holding the flag would write it back into `data/`. Idempotent.
+ * Every statement in today's shape: the retired `target: 'enemy'` flag on `Applies` becomes the enemy role, and a retired effect type the one it was folded into (Can't Run Out is Refresh).
+ * ⚠️ Runs on the same three load paths and calls the same pure function the game's registries call on load: Sync to Game writes this workspace wholesale, so a workspace still holding the old shape would write it back into `data/`. Idempotent.
  */
-export function seedAppliesTargets(state = {}) {
+export function seedStatements(state = {}) {
     if (!state) return state;
-    const effects = migrateAppliesTargetsIn(state.effects || {});
-    const tokens = migrateAppliesTargetsIn(state.tokens || {});
-    const items = migrateAppliesTargetsIn(state.items || {});
+    const effects = migrateStatementsIn(state.effects || {});
+    const tokens = migrateStatementsIn(state.tokens || {});
+    const items = migrateStatementsIn(state.items || {});
     if (effects === (state.effects || {}) && tokens === (state.tokens || {}) && items === (state.items || {})) {
         return state;
     }
@@ -78,7 +78,7 @@ export function seedWorldBiomes(state) {
  * store's persist `merge` and `migrate` run.
  */
 export function seedStoredWorkspace(state) {
-    return seedWorldBiomes(seedRenames(seedAppliesTargets(seedEffectLibrary(seedSimIntent(dropRetiredCollections(state))))));
+    return seedWorldBiomes(seedRenames(seedStatements(seedEffectLibrary(seedSimIntent(dropRetiredCollections(state))))));
 }
 
 /**
@@ -86,7 +86,7 @@ export function seedStoredWorkspace(state) {
  * holds it: what `hydrate` sets, without the open-entity selection.
  */
 export function workspaceFromImport(data = {}) {
-    const seeded = seedAppliesTargets(seedEffectLibrary(seedSimIntent({
+    const seeded = seedStatements(seedEffectLibrary(seedSimIntent({
         items: data.items || {},
         tokens: data.tokens || {},
         effects: data.effects || {},

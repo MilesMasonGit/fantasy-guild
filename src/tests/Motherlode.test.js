@@ -20,7 +20,7 @@ import { EFFECT_TYPES } from '../systems/effects/constants.js';
 import { KEYWORD, paletteForKeyword } from '../systems/effects/statements.js';
 import { getPaletteEntry, MODIFIER_SHAPES } from '../config/registries/modifierPalette.js';
 import { registerTokenTypes } from '../config/registries/tokenRegistry.js';
-import { registerEffects } from '../config/registries/effectRegistry.js';
+import { EFFECTS, registerEffects } from '../config/registries/effectRegistry.js';
 import { registerSkillPerks } from '../config/registries/perkRegistry.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
 import { tokenCardModel, CARD_BLOCK } from '../ui/components/board/tokenCard.js';
@@ -38,8 +38,9 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 
 /**
  * ⭐ Motherlode (brief 800 P1, Mining 99): a vein worked by a hero holding it never rests. The perk
- * is Can't Run Out (`NEVER_RUNS_OUT`, one effect with Faith's blessing) narrowed to Mining, a chance
- * read once by the cycle before it spends (`CycleSavings.neverRunsOut`): on a hit the cycle spends
+ * is Refresh at 100 % narrowed to Mining (Can't Run Out until brief 1140 L2.5 made the two one
+ * effect; the shipped perk still authors the retired type, read as Refresh as it loads), a chance
+ * read once by the cycle before it spends (`CycleSavings.rollRefresh`): on a hit the cycle spends
  * none of the vein's charges, so it never runs down. At 100 % that is every cycle and draws nothing;
  * below 100 it is one draw a cycle that would spend. A Token that leaves the mat when spent is kept
  * the same way, since what is skipped is the whole spend.
@@ -57,13 +58,15 @@ const resource = (id, extra) => ({
     id, name: id, tokenType: 'resource', rarity: 'common', theme: 'fixture', sprite: 's_industry', ...extra
 });
 
-const keepsGoing = (id, value, category = 'mining') => ({
+const keepsGoing = (id, value, category = 'mining', type = EFFECT_TYPES.REFRESH) => ({
     id, name: id,
     statements: [{
         id: `stm_${id}`, keyword: KEYWORD.PROVIDES, to: { mode: 'all', value: '' }, reach: 'nearby',
-        payload: { type: EFFECT_TYPES.NEVER_RUNS_OUT, bucket: 'flat', value, ...(category ? { category } : {}) }
+        payload: { type, bucket: 'flat', value, ...(category ? { category } : {}) }
     }]
 });
+// The shipped perk's type until the owner's next Sync writes it back as Refresh.
+const RETIRED = 'NEVER_RUNS_OUT';
 
 registerTokenTypes({
     ml_vein: resource('ml_vein', { uses: 5, config: mining, respawn: { mode: 'refill', afterMs: 5000 } }),
@@ -78,7 +81,7 @@ registerTokenTypes({
 });
 
 registerEffects({
-    ml_motherlode: keepsGoing('ml_motherlode', 100),
+    ml_motherlode: keepsGoing('ml_motherlode', 100, 'mining', RETIRED),
     ml_half: keepsGoing('ml_half', 50)
 });
 
@@ -116,12 +119,16 @@ beforeEach(() => {
     GameState.state.inventory.maxSlots = 50;
 });
 
-describe('the effect: Can\'t Run Out, a chance on a skill the CMS offers', () => {
+describe('the effect: Refresh, a chance on a skill the CMS offers', () => {
     it('is a chance narrowed to the work\'s skill, and the effect editor lists it', () => {
-        const entry = getPaletteEntry(EFFECT_TYPES.NEVER_RUNS_OUT);
+        const entry = getPaletteEntry(EFFECT_TYPES.REFRESH);
         expect(entry).toMatchObject({ shape: MODIFIER_SHAPES.PROC, categories: 'skill', scales: 'value' });
         expect(entry.explains).toMatch(/deplete/i);
-        expect(paletteForKeyword(KEYWORD.PROVIDES).map(e => e.type)).toContain(EFFECT_TYPES.NEVER_RUNS_OUT);
+        expect(paletteForKeyword(KEYWORD.PROVIDES).map(e => e.type)).toContain(EFFECT_TYPES.REFRESH);
+    });
+
+    it('the perk authored as the retired Can\'t Run Out is read as Refresh at 100, narrowed to Mining', () => {
+        expect(EFFECTS.ml_motherlode.statements[0].payload).toEqual({ type: EFFECT_TYPES.REFRESH, bucket: 'flat', value: 100, category: 'mining' });
     });
 });
 
@@ -145,14 +152,14 @@ describe('read once, before the cycle spends', () => {
     it('at 100 the cycle keeps every charge, and the keep draws nothing', () => {
         const vein = worked('ml_vein', 'master');
         const spy = vi.spyOn(Math, 'random');
-        expect(CycleSavings.neverRunsOut(vein.id, 'mining')).toBe(true);
+        expect(CycleSavings.rollRefresh(vein.id, 'mining')).toBe(true);
         expect(spy).not.toHaveBeenCalled();
     });
 
     it('a hero without it keeps nothing, and nothing is drawn for it', () => {
         const vein = worked('ml_vein', 'novice');
         const spy = vi.spyOn(Math, 'random');
-        expect(CycleSavings.neverRunsOut(vein.id, 'mining')).toBe(false);
+        expect(CycleSavings.rollRefresh(vein.id, 'mining')).toBe(false);
         expect(spy).not.toHaveBeenCalled();
     });
 
@@ -160,17 +167,17 @@ describe('read once, before the cycle spends', () => {
         registerSkillPerks({ mining: { perks: [{ level: 99, effectId: 'ml_half' }] } });
         const vein = worked('ml_vein', 'master');
         let spy = rollsAt(0.3);
-        expect(CycleSavings.neverRunsOut(vein.id, 'mining')).toBe(true);
+        expect(CycleSavings.rollRefresh(vein.id, 'mining')).toBe(true);
         expect(spy).toHaveBeenCalledTimes(1);
         vi.restoreAllMocks();
         spy = rollsAt(0.6);
-        expect(CycleSavings.neverRunsOut(vein.id, 'mining')).toBe(false);
+        expect(CycleSavings.rollRefresh(vein.id, 'mining')).toBe(false);
         expect(spy).toHaveBeenCalledTimes(1);
     });
 
     it('a Mining perk keeps no tree: a tree the same hero fells still falls', () => {
         const tree = worked('ml_tree', 'master');
-        expect(CycleSavings.neverRunsOut(tree.id, 'forestry')).toBe(false);
+        expect(CycleSavings.rollRefresh(tree.id, 'forestry')).toBe(false);
     });
 
     it('a Token that counts down spends nothing either: the whole spend is skipped', () => {
@@ -187,7 +194,7 @@ describe('read once, before the cycle spends', () => {
     it('a Token in reach carrying it keeps the veins around it, whoever works them', () => {
         placeAt('ml_shrine', AT.x + 120, AT.y);
         const vein = worked('ml_vein', 'novice');
-        expect(CycleSavings.neverRunsOut(vein.id, 'mining')).toBe(true);
+        expect(CycleSavings.rollRefresh(vein.id, 'mining')).toBe(true);
     });
 
     it('a spend outside a cycle is not kept: the spend itself reads no rule', () => {
@@ -266,19 +273,20 @@ describe('the card badges the gathering perks', () => {
     }
     const badge = (token, key) => effectBreakdown(token.id).effects.find(b => b.key === key);
 
-    it('Can\'t Run Out on a vein its Motherlode hero works, named by the perk; none with a hero without it', () => {
-        const kept = badge(workedBy('ml_vein', 'master'), EFFECT_KEY.NEVER_RUNS_OUT);
-        expect(kept).toMatchObject({ key: EFFECT_KEY.NEVER_RUNS_OUT, name: 'Can\'t Run Out', final: 100 });
-        expect(EFFECT_GLYPH[EFFECT_KEY.NEVER_RUNS_OUT]).toBeTruthy();
+    it('Refresh on a vein its Motherlode hero works, at 100; none with a hero without it', () => {
+        const kept = badge(workedBy('ml_vein', 'master'), EFFECT_KEY.REFRESH);
+        expect(kept).toMatchObject({ key: EFFECT_KEY.REFRESH, name: 'Refresh', final: 100 });
+        expect(EFFECT_GLYPH[EFFECT_KEY.REFRESH]).toBeTruthy();
+        expect(EFFECT_KEY).not.toHaveProperty('NEVER_RUNS_OUT');
     });
 
-    it('a hero without it: no Can\'t Run Out badge', () => {
-        expect(badge(workedBy('ml_vein', 'novice'), EFFECT_KEY.NEVER_RUNS_OUT)).toBeUndefined();
+    it('a hero without it: no Refresh badge', () => {
+        expect(badge(workedBy('ml_vein', 'novice'), EFFECT_KEY.REFRESH)).toBeUndefined();
     });
 
-    it('the four perks each have a badge key, a name and a glyph', () => {
+    it('the four perks each have a badge key, a name and a glyph (Motherlode\'s is Refresh)', () => {
         for (const [key, name] of [
-            [EFFECT_KEY.NEVER_RUNS_OUT, 'Can\'t Run Out'], [EFFECT_KEY.FREE_REPLANT, 'Free Replant'],
+            [EFFECT_KEY.REFRESH, 'Refresh'], [EFFECT_KEY.FREE_REPLANT, 'Free Replant'],
             [EFFECT_KEY.GROVE_FELLING, 'Grove Felling'], [EFFECT_KEY.BETTER_CATCH, 'Better Catch']
         ]) {
             expect(key, name).toBeTruthy();

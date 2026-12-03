@@ -7,7 +7,7 @@ import { EFFECT_TYPES, TARGET_CATEGORIES } from '../effects/constants.js';
 import { EventBus } from '../core/EventBus.js';
 import { BOARD_EVENTS, ALERT } from './boardEvents.js';
 import * as Growth from './Growth.js';
-import { growTimeOf, resolveAxis, kindMayHaveChanged } from './TileModifiers.js';
+import { growTimeOf, resolveAxis, kindMayHaveChanged, withAbundance } from './TileModifiers.js';
 import * as EffectFeedback from './EffectFeedback.js';
 import * as SupportLinks from './supportLinks.js';
 import { sureOrRolled } from './CycleSavings.js';
@@ -26,8 +26,8 @@ import { sureOrRolled } from './CycleSavings.js';
  * * **Growing**: its clock (`clocks.fieldMs`, a row of `TimedChanges.HANDLERS`) counts up to the
  *   crop's grow time, shortened by Grow Time from Tokens in reach (a Well) down to the standard
  *   floor (`TileModifiers.growTimeOf`, cached per Token).
- * * **Ripe**: its harvests are its charges: it ripens holding the crop's `harvests` plus the Crop
- *   Load from Tokens in reach (a Composter), read once as it ripens, and each harvest spends one. A
+ * * **Ripe**: its harvests are its charges: it ripens holding the crop's `harvests` plus the
+ *   Abundance from Tokens in reach (a Composter), read once as it ripens, and each harvest spends one. A
  *   Farming hero harvests it like any work: each cycle makes the crop's outputs; the first also
  *   takes the seed the crop was sown with, as any work cycle takes its inputs as it ends (it waits
  *   while the seed is gone); and **the last harvest sows again** with the pick ({@link harvested},
@@ -184,14 +184,12 @@ export function growMsOf(instance, def = getTokenType(instance?.typeId)) {
 }
 
 /**
- * The harvests a crop ripens to hold on this Field: its `harvests` with the Crop Load in reach (a
- * Composter), a whole number, never under one. Read once, as it ripens.
+ * The harvests a crop ripens to hold on this Field: its `harvests` with the Abundance in reach (a
+ * Composter), a whole number, never under one (`TileModifiers.withAbundance`, as a vein's refill
+ * reads it). Read once, as it ripens.
  */
 export function harvestsAtRipening(instance, def, crop) {
-    const base = cropTermsOf(crop).harvests;
-    const skill = typeof def?.config?.skill === 'string' && def.config.skill ? def.config.skill : TARGET_CATEGORIES.ALL;
-    const harvests = Math.round(resolveAxis(instance.id, EFFECT_TYPES.CROP_LOAD, base, skill));
-    return Number.isFinite(harvests) && harvests >= 1 ? harvests : 1;
+    return withAbundance(instance.id, cropTermsOf(crop).harvests, def);
 }
 
 /** A whole count of 0 or more from a saved number, or null when it holds none. */

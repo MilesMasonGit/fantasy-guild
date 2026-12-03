@@ -5,7 +5,7 @@ import { STANDARD_REACH_U } from '../../config/registries/reachRegistry.js';
 import { workspaceWorldFrom } from '../../../cms/src/engine/worldTables.js';
 import { RETIRED_RECIPE_FIELDS, RETIRED_ITEM_FIELDS, stripRetiredTokenFields } from '../../../cms/src/engine/sim/writeBack.js';
 import { composeTokenDescription } from '../../../cms/src/engine/descriptionDictionary.js';
-import { expandBearer } from '../../../cms/src/utils/constants.js';
+import { expandBearer, migrateStatementsIn } from '../../../cms/src/utils/constants.js';
 
 /**
  * A `data/` file's text as the CMS holds it once loaded and synced, so a sync differs from
@@ -15,9 +15,11 @@ import { expandBearer } from '../../../cms/src/utils/constants.js';
  * `restoreType`, `regen`; `acceptedTokens`, a fishing spot's and a catch pool's `water`), which
  * every Recalculate deletes;
  * and the world tables with the biome table the CMS seeds a record without one with (today's values),
- * its kits' retired Stone and its retired `arrival` block dropped; and every Token's description as
- * Recalculate derives it from its rules, so a change to the rules' wording reads as the next Sync's
- * and nothing else.
+ * its kits' retired Stone and its retired `arrival` block dropped; every statement in today's shape
+ * (`migrateStatementsIn`: a retired effect type read as the one it was folded into, Can't Run Out as
+ * Refresh), as every load path of the CMS brings it; and every Token's description as Recalculate
+ * derives it from its rules, so a change to the rules' wording reads as the next Sync's and nothing
+ * else.
  *
  * Byte-identical to the file whenever there is nothing to change, which is the case once
  * the owner's next Sync has written them into `data/`.
@@ -43,7 +45,7 @@ const readData = (file) => JSON.parse(fs.readFileSync(path.join(DATA, file), 'ut
 /** Each Token's description as `recalculateWorkspace` composes it; the same object when none changes. */
 function describedByRules(tokens) {
     if (!tokens || typeof tokens !== 'object') return tokens;
-    const library = readData('effects.json');
+    const library = migrateStatementsIn(readData('effects.json'));
     const items = readData('items.json');
     const recipePools = {};
     for (const recipe of readData('tokenRecipes.json')) (recipePools[recipe.skill || 'general'] ||= []).push(recipe);
@@ -92,9 +94,10 @@ function withoutRetiredTokenFields(tokens) {
 }
 
 const MIGRATIONS = {
-    'items.json': withoutRetired(RETIRED_ITEM_FIELDS),
-    'tokens.json': (tokens) => describedByRules(describeStandardReach(withoutRetiredTokenFields(tokens))),
+    'items.json': (items) => migrateStatementsIn(withoutRetired(RETIRED_ITEM_FIELDS)(items)),
+    'tokens.json': (tokens) => describedByRules(describeStandardReach(withoutRetiredTokenFields(migrateStatementsIn(tokens)))),
     'tokenRecipes.json': withoutRetiredRecipeFields,
+    'effects.json': migrateStatementsIn,
     'world.json': workspaceWorldFrom
 };
 

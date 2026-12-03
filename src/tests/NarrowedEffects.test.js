@@ -246,19 +246,19 @@ describe('the palette declares both, rather than inferring them', () => {
     it('offers a skill scope on exactly the axes whose reader passes one', () => {
         const skillScoped = MODIFIER_PALETTE.filter(e => e.categories === 'skill').map(e => e.type);
         // Grow Time's reader (`TileModifiers.growTimeOf`) passes the growing Token's skill (brief 230 S1a);
-        // Crop Load's (`Fields.harvestsAtRipening`) the Field's own work skill (S4); Camp Reach's
+        // Abundance's (`TileModifiers.withAbundance`) the node's own work skill; Camp Reach's
         // (`TileModifiers.campReachOf`) the camp's skill (brief 320 H1).
         expect(new Set(skillScoped)).toEqual(new Set([
             EFFECT_TYPES.YIELD, EFFECT_TYPES.WORK_TIME, EFFECT_TYPES.INPUT_COST, EFFECT_TYPES.GROW_TIME, EFFECT_TYPES.CROP_LOAD,
             EFFECT_TYPES.XP_BONUS, EFFECT_TYPES.LOOT_MULT, EFFECT_TYPES.FAIL_CHANCE, EFFECT_TYPES.CAMP_REACH,
-            // Refresh's (`CycleSavings.rollRefresh`) the Token's own work skill.
+            // Refresh's (`CycleSavings.rollRefresh`, also the Motherlode perk and a shrine's Nature's
+            // Blessing) the Token's own work skill.
             EFFECT_TYPES.REFRESH,
             // Giant Harvest's (`OutputRules.rollGiantHarvest`) too, a gathering skill only.
             EFFECT_TYPES.GIANT_HARVEST,
-            // Faith's blessings: Can't Run Out (`CycleSavings.neverRunsOut`, also the Motherlode
-            // perk), Echo (`CycleSavings.rollEcho`) and Fortune (`Fortune.countCycle`), all the
-            // Token's own work skill; Wisdom (`Wisdom.shareXp`) the skill the XP was earned in.
-            EFFECT_TYPES.NEVER_RUNS_OUT, EFFECT_TYPES.ECHO, EFFECT_TYPES.FORTUNE, EFFECT_TYPES.WISDOM,
+            // Faith's blessings: Echo (`CycleSavings.rollEcho`) and Fortune (`Fortune.countCycle`),
+            // the Token's own work skill; Wisdom (`Wisdom.shareXp`) the skill the XP was earned in.
+            EFFECT_TYPES.ECHO, EFFECT_TYPES.FORTUNE, EFFECT_TYPES.WISDOM,
             // Quiet's (`Hideouts.caughtChanceAt`) the Hideout's skill, Crime only.
             EFFECT_TYPES.QUIET,
             // The other gathering signature perks' readers pass the worked Token's skill: Free

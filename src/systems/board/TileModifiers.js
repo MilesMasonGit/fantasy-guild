@@ -997,6 +997,18 @@ export function explainAxis(instanceId, effectType, base, category = TARGET_CATE
 export { floorSpeedUp, MIN_WORK_CYCLE_MS };
 
 /**
+ * A count a Token holds when it comes back full (a vein's or a tree's charges, a ripe Field's
+ * harvests), `base`, with the Abundance (`CROP_LOAD`) that reaches it, narrowed to its own work skill:
+ * a whole number, never under one. The one reading of Abundance, so a refill, a regrowth, a Field
+ * ripening and the card's "of N" agree. Draws nothing.
+ */
+export function withAbundance(instanceId, base, def = null) {
+    const skill = typeof def?.config?.skill === 'string' && def.config.skill ? def.config.skill : TARGET_CATEGORIES.ALL;
+    const count = Math.round(resolveAxis(instanceId, EFFECT_TYPES.CROP_LOAD, base, skill));
+    return Number.isFinite(count) && count >= 1 ? count : 1;
+}
+
+/**
  * How long one round of work at Token `instanceId` takes, given its authored time: the Work Time
  * its neighbours and the hero working it give it, floored by
  * {@link floorSpeedUp} and never under {@link MIN_WORK_CYCLE_MS}. `BoardRunner.tick` runs work at

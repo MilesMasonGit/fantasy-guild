@@ -24,8 +24,8 @@ import TokenEditor from '../../cms/src/components/editors/TokenEditor.jsx';
 /**
  * Brief 810 K3 in the CMS: a Token's Shrine block (the most it can be lit) and an offering recipe's
  * Offering row (how long one keeps the shrine lit), each carried through Recalculate, Sync and a
- * reload exactly as written; Can't Run Out authored as a chance; the content audit's lines on
- * shrines, offerings and blessings worn by something that is not a shrine.
+ * reload exactly as written; a shrine's Refresh (Nature's Blessing) authored as a chance; the content
+ * audit's lines on shrines, offerings and blessings worn by something that is not a shrine.
  *
  * ⚠️ No real workspace: the store's persistence is a no-op here (TESTING, "The CMS").
  */
@@ -66,7 +66,7 @@ const OFFERING_ITEM = 'item_oak_wood';
 const worksAsShrine = { id: 'stm_cms_shrine_works', keyword: 'station', payload: { skill: 'faith', stationKind: 'shrine' } };
 const nature = {
     id: 'stm_cms_shrine_nature', keyword: 'provides', to: { mode: 'all', value: '' }, reach: 'nearby',
-    payload: { type: EFFECT_TYPES.NEVER_RUNS_OUT, bucket: 'flat', value: 100 }
+    payload: { type: EFFECT_TYPES.REFRESH, bucket: 'flat', value: 100 }
 };
 
 /** A shrine Token and an offering it burns, in the store. */
@@ -170,14 +170,14 @@ describe('⭐ the Offering row on a recipe a shrine burns', () => {
     });
 });
 
-describe('Can\'t Run Out is authored as a chance', () => {
-    it('its rule offers an amount and what it reaches; picking it starts at 100, never running out, while Echo starts at no chance', () => {
+describe('a shrine\'s Refresh (Nature\'s Blessing) is authored as a chance', () => {
+    it('its rule offers an amount and what it reaches; picking it starts at no chance, as Echo does (a building gives it at 10%)', () => {
         const ids = slotsOf(nature, { onToken: true }).map((s) => s.id);
         expect(ids).toContain('value');
         expect(ids).toContain('category');
         const echo = { ...nature, payload: { type: EFFECT_TYPES.ECHO, bucket: 'flat', value: 10 } };
         const typeSlot = slotsOf(echo, { onToken: true }).find((s) => s.id === 'type');
-        expect(typeSlot.patch(EFFECT_TYPES.NEVER_RUNS_OUT)).toEqual({ payload: { type: EFFECT_TYPES.NEVER_RUNS_OUT, bucket: 'flat', value: 100 } });
+        expect(typeSlot.patch(EFFECT_TYPES.REFRESH)).toEqual({ payload: { type: EFFECT_TYPES.REFRESH, bucket: 'flat', value: 0 } });
         expect(typeSlot.patch(EFFECT_TYPES.ECHO)).toEqual({ payload: { type: EFFECT_TYPES.ECHO, bucket: 'flat', value: 0 } });
     });
 });
@@ -215,8 +215,14 @@ describe('the content audit on shrines, offerings and blessings', () => {
     });
 
     it('a blessing on a Token that is not a shrine is a warning', () => {
-        const support = { id: 'token_fx_well', name: 'FX Well', statements: [{ ...nature, id: 'stm_fx_well' }] };
-        expect(findings([shrine(), support]).join('\n')).toMatch(/warning: FX Well \(token_fx_well\): carries Can't Run Out, a shrine’s blessing, but is not a shrine/);
+        const echo = { ...nature, id: 'stm_fx_well', payload: { type: EFFECT_TYPES.ECHO, bucket: 'flat', value: 10 } };
+        const support = { id: 'token_fx_well', name: 'FX Well', statements: [echo] };
+        expect(findings([shrine(), support]).join('\n')).toMatch(/warning: FX Well \(token_fx_well\): carries Echo, a shrine’s blessing, but is not a shrine/);
+    });
+
+    it('Refresh is no blessing of its own: a building gives it too (the Forester\'s Lodge), and nothing is said', () => {
+        const lodge = { id: 'token_fx_lodge', name: 'FX Lodge', statements: [{ ...nature, id: 'stm_fx_lodge', payload: { ...nature.payload, value: 10 } }] };
+        expect(findings([shrine(), lodge]).join('\n')).not.toMatch(/FX Lodge/);
     });
 });
 

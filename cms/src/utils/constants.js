@@ -87,7 +87,7 @@ export {
 // ⚠️ The migration is imported, never reimplemented: it runs over `data/` and over the workspace in the browser (`useEntityStore`), and a second implementation would let the two produce different libraries.
 export {
   migrateBearers,
-  migrateAppliesTargetsIn,
+  migrateStatementsIn,
   provisionalName,
 } from '../../../src/systems/effects/effectMigration.js';
 // A renamed library effect (the Poison status is Venom): the same pure functions the game's loaders call.

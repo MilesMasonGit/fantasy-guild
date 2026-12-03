@@ -205,12 +205,13 @@ describe('an item lists its effect lines', () => {
 });
 
 describe('Abundance says what it does', () => {
-    // Read only by `Fields.harvestsAtRipening`, as a Field's crop ripens: never another kind of Token.
-    it('names a Field and its harvests, not charges', () => {
+    // Read as every node that comes back is full again (`TileModifiers.withAbundance`): a vein, a
+    // tree, a Field. A Field's harvests are its charges.
+    it('names nodes and their charges, not only Fields', () => {
         const text = effectExplains(EFFECT_TYPES.CROP_LOAD);
-        expect(text).toMatch(/Field/);
-        expect(text).toMatch(/harvest/);
-        expect(text).not.toMatch(/charge|rests/i);
+        expect(text).toMatch(/Nodes/);
+        expect(text).toMatch(/charges/);
+        expect(text).not.toMatch(/Field|harvest/);
         expect(explainOf(EFFECT_TYPES.CROP_LOAD)).toEqual({ type: EFFECT_TYPES.CROP_LOAD, name: 'Abundance', text });
     });
 });

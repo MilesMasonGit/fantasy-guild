@@ -3,15 +3,16 @@
 import { EventBus } from '../core/EventBus.js';
 import { BOARD_EVENTS } from './boardEvents.js';
 import { getTokenType, tokenStartingUses } from '../../config/registries/tokenRegistry.js';
-import { respawnOf as respawnBlockOf, RESPAWN_MIN_MS } from '../../config/registries/tokenConstants.js';
+import { respawnOf as respawnBlockOf, RESPAWN_MIN_MS, chargesOf } from '../../config/registries/tokenConstants.js';
 import * as BoardState from './BoardState.js';
-import { growTimeOf } from './TileModifiers.js';
+import { growTimeOf, withAbundance } from './TileModifiers.js';
 import { ownGateMet } from './Groves.js';
 
 /**
  * A Token type with a `respawn` block does not leave the mat when its charges run out: it rests.
  * - **refill**: it stays where it stands at 0 charges, nobody can work it, and after its rest
- *   ({@link restMsOf}) it refills to its starting charges all at once. A refill may need its owner
+ *   ({@link restMsOf}) it refills to all its charges at once, the Abundance in reach among them
+ *   ({@link fullChargesOf}). A refill may need its owner
  *   ({@link ownersOfRefill}, {@link gateMet}): without it its rest stands still (a Bare apple tree
  *   whose Orchard is gone stays Bare).
  * - **regrow**: at 0 it becomes its `into` Token (an Oak Tree becomes an Oak Stump), whose own
@@ -153,9 +154,21 @@ export function restBeganEarlier(instance, overMs) {
     clocks[CLOCK] = overMs;
 }
 
-/** A refill falls due: back to its starting charges. `TimedChanges`' handler; returns the Token. */
+/**
+ * The charges a Token holds when it comes back full here: its type's starting charges, and, for one
+ * that comes back (`tokenConstants.chargesOf`), the Abundance that reaches it
+ * (`TileModifiers.withAbundance`). Read as a refill or a regrowth fills it, and by the card's
+ * "of N"; a brand-new Token starts at its type's plain charges. Draws nothing.
+ */
+export function fullChargesOf(instance, def = getTokenType(instance?.typeId)) {
+    const base = tokenStartingUses(instance?.typeId);
+    if (!instance?.id || !(base > 0) || chargesOf(def) == null) return base;
+    return withAbundance(instance.id, base, def);
+}
+
+/** A refill falls due: back to all its charges ({@link fullChargesOf}). `TimedChanges`' handler; returns the Token. */
 export function refill(instance) {
-    const full = tokenStartingUses(instance.typeId);
+    const full = fullChargesOf(instance);
     const delta = (full ?? 0) - (instance.usesRemaining ?? 0);
     instance.usesRemaining = full;
     EventBus.publish(BOARD_EVENTS.TOKEN_CHARGES_CHANGED, {

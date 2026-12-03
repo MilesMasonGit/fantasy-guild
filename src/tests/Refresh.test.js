@@ -30,6 +30,7 @@ import { HALL_NODE } from '../config/guildUpgrades.js';
 import { getPaletteEntry } from '../config/registries/modifierPalette.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import { effectTagText } from '../ui/components/board/effectBadgeText.js';
+import { renderStatement } from '../systems/effects/statementText.js';
 import { withoutShippedPerks } from './fixtures/noPerks.js';
 
 withoutShippedPerks();
@@ -43,11 +44,13 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 }));
 
 /**
- * Refresh (brief 590 P2): a chance a completed cycle spends none of the Token's charges, and a
- * Field's harvest none of its harvests. From a building's nearby rule and from a Hall star, aimed by
- * the rule's `to` and narrowed by skill. A failed cycle still burns its charge and never rolls; no
- * rule, no draw. The veins counted here keep a count (no way back); `rf_rest_vein` comes back and
- * holds one charge, so a refreshed cycle is what keeps it working, as it keeps the Field ripe.
+ * Refresh (brief 590 P2; one effect with Can't Run Out since brief 1140 L2.5): a chance a cycle that
+ * would spend uses none of the Token's charges, and a Field's harvest none of its harvests, failed
+ * cycles too, so at 100 % a node never runs out. From a building's nearby rule and from a Hall star,
+ * aimed by the rule's `to` and narrowed by skill; sources add up. One roll a spending cycle: none at
+ * 100 % nor with no rule. The veins counted here keep a count (no way back); `rf_rest_vein` comes
+ * back and holds one charge, so a refreshed cycle is what keeps it working, as it keeps the Field
+ * ripe.
  */
 
 const ORE = 'fixture_rf_ore';
@@ -94,6 +97,7 @@ registerTokenTypes({
     rf_well_100: building('rf_well_100', [provides(AT_VEIN, EFFECT_TYPES.REFRESH, 100)]),
     rf_well_0: building('rf_well_0', [provides(AT_VEIN, EFFECT_TYPES.REFRESH, 0)]),
     rf_well_50: building('rf_well_50', [provides(AT_VEIN, EFFECT_TYPES.REFRESH, 50)]),
+    rf_other_well_50: building('rf_other_well_50', [provides(AT_VEIN, EFFECT_TYPES.REFRESH, 50)]),
     rf_well_forestry: building('rf_well_forestry', [provides(AT_VEIN, EFFECT_TYPES.REFRESH, 100, { category: 'forestry' })]),
     rf_well_mining_tag: building('rf_well_mining_tag', [provides({ mode: 'tag', value: 'RfOre' }, EFFECT_TYPES.REFRESH, 100, { category: 'mining' })]),
     rf_jinx: building('rf_jinx', [provides(AT_VEIN, EFFECT_TYPES.FAIL_CHANCE, 100)]),
@@ -280,7 +284,7 @@ describe('Refresh from a Hall star', () => {
 });
 
 describe('a failed cycle', () => {
-    it('still burns its charge with Refresh at 100 % beside it', () => {
+    it('keeps its charge with Refresh at 100 % beside it, so the node never runs out', () => {
         const v = put('rf_vein', VEIN);
         put('rf_well_100', BESIDE);
         put('rf_jinx', { x: 800, y: 640 });
@@ -289,26 +293,61 @@ describe('a failed cycle', () => {
         run(3200);
         seen.off();
         expect(seen.failed).toBe(3);
-        expect(v.usesRemaining).toBe(USES - 3);
+        expect(seen.spent).toBe(0);
+        expect(v.usesRemaining).toBe(USES);
     });
 
-    it('draws nothing for Refresh: the same draws as without the rule', () => {
-        const draws = (withRefresh) => {
+    /** Math.random draws over three failed cycles, with `well` beside the vein (none: no Refresh). */
+    function failedDraws(well) {
+        GameState.initNew();
+        TileModifiers.clearAll();
+        GameState.state.heroes = [hero('miner', { mining: 10 })];
+        const v = put('rf_vein', VEIN);
+        put('rf_jinx', BESIDE);
+        if (well) put(well, { x: 800, y: 640 });
+        Orders.orderAt('miner', VEIN);
+        const seen = watch(v.id);
+        const spy = vi.spyOn(Math, 'random');
+        run(3200);
+        const n = spy.mock.calls.length;
+        spy.mockRestore();
+        seen.off();
+        expect(seen.failed).toBe(3);
+        return n;
+    }
+
+    it('at 100 % it draws nothing: the same draws as without the rule', () => {
+        expect(failedDraws('rf_well_100')).toBe(failedDraws(null));
+    });
+
+    it('below 100 % a failed cycle rolls once, as a cycle that worked does', () => {
+        expect(failedDraws('rf_well_50')).toBe(failedDraws(null) + 3);
+    });
+});
+
+describe('two sources add up', () => {
+    it('two halves beside the vein are a sure Refresh: it never spends and draws nothing for it', () => {
+        const draws = (wells) => {
             GameState.initNew();
             TileModifiers.clearAll();
             GameState.state.heroes = [hero('miner', { mining: 10 })];
             const v = put('rf_vein', VEIN);
-            put('rf_jinx', BESIDE);
-            if (withRefresh) put('rf_well_100', { x: 800, y: 640 });
+            wells.forEach((well, i) => put(well, i ? { x: 660, y: 500 } : BESIDE));
             Orders.orderAt('miner', VEIN);
+            const seen = watch(v.id);
             const spy = vi.spyOn(Math, 'random');
             run(3200);
             const n = spy.mock.calls.length;
             spy.mockRestore();
-            expect(v.usesRemaining).toBe(USES - 3);
-            return n;
+            seen.off();
+            expect(seen.cycles).toBe(3);
+            return { n, left: v.usesRemaining };
         };
-        expect(draws(true)).toBe(draws(false));
+        const none = draws([]);
+        const both = draws(['rf_well_50', 'rf_other_well_50']);
+        expect(both.left).toBe(USES);
+        expect(both.n).toBe(none.n);
+        expect(none.left).toBe(USES - 3);
     });
 });
 
@@ -330,14 +369,15 @@ describe('⚠️ no rule, no draw', () => {
         return n;
     }
 
-    it('a rule offering Refresh draws exactly once per cycle; none, or one at 0 %, draws nothing for it', () => {
+    it('a rule offering Refresh below 100 % draws exactly once per cycle; none, one at 0 % or one at 100 % draws nothing for it', () => {
         const none = drawsWith(null);
         expect(drawsWith('rf_well_0')).toBe(none);
-        expect(drawsWith('rf_well_100')).toBe(none + 3);
+        expect(drawsWith('rf_well_100')).toBe(none);
+        expect(drawsWith('rf_well_50')).toBe(none + 3);
     });
 
     it('a Token with nothing to spend never rolls, even with a rule offering the chance', () => {
-        const star = () => holdStar(100, { category: 'mining' });
+        const star = () => holdStar(50, { category: 'mining' });
         const clear = () => { registerHallSky(null); HallRules.apply({}); };
         const plain = drawsWith(null, 'rf_endless_vein');
         const starred = drawsWith(null, 'rf_endless_vein', star);
@@ -433,15 +473,30 @@ describe('Refresh on a Field', () => {
 });
 
 describe('Refresh as the CMS and the game say it', () => {
-    it('is a Support chance in the palette, named Refresh, narrowed by skill, flat only', () => {
+    it('is a Support chance in the palette, named Refresh, narrowed by skill, flat only; a building\'s as much as a shrine\'s', () => {
         const entry = getPaletteEntry(EFFECT_TYPES.REFRESH);
         expect(entry).toMatchObject({ label: 'Refresh', shape: 'proc', categories: 'skill', buckets: ['flat'], group: 'Support' });
-        expect(entry.hint).toMatch(/^A chance a cycle spends none of the Token's charges/);
+        expect(entry.hint).toMatch(/^A chance a cycle uses none of the Token's charges/);
+        expect(entry.hint).toMatch(/failed cycles too/);
+        expect(entry.explains).toBe('A chance a cycle uses no charge; at 100% the node never depletes');
+        // Buildings give it, so it is no shrine's blessing, and a new rule starts at no chance.
+        expect(entry.blessing).toBeFalsy();
+        expect(entry.startsAt).toBeUndefined();
         // What the CMS rule editor offers on a Provides (`paletteForKeyword`): Refresh among them.
         expect(paletteForKeyword(KEYWORD.PROVIDES, false).map(e => e.type)).toContain(EFFECT_TYPES.REFRESH);
+        expect(paletteForKeyword(KEYWORD.PROVIDES, false, { onToken: true }).map(e => e.type)).toContain(EFFECT_TYPES.REFRESH);
     });
 
     it('tags a support "+25% Refresh"', () => {
         expect(effectTagText({ type: EFFECT_TYPES.REFRESH, bucket: 'flat', value: 25 })).toBe('Refresh 25%');
+    });
+
+    it('reads its line by TERMS: a chance a cycle uses no charge, narrowed, in reach', () => {
+        const at = (value, extra = {}) => renderStatement({ ...provides({ mode: 'all', value: '' }, EFFECT_TYPES.REFRESH, value, extra) });
+        expect(at(10, { category: 'forestry' })).toBe('A 10% chance a Forestry cycle in reach uses no charge.');
+        expect(at(100)).toBe('A 100% chance a cycle in reach uses no charge.');
+        expect(at(-5)).toBe('Decreases the chance a cycle in reach uses no charge by 5 points.');
+        expect(renderStatement({ ...provides({ mode: 'all', value: '' }, EFFECT_TYPES.REFRESH, 100, { category: 'mining' }), reach: undefined }, { carried: true }))
+            .toBe('A 100% chance a Mining cycle uses no charge.');
     });
 });

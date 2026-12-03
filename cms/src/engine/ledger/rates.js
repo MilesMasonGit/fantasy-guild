@@ -74,7 +74,7 @@ const READ_AXES = new Set([
  * Second Recipe (Many Hands) runs a second recipe beside the one rated, which a one-recipe rate cannot add.
  */
 const UNREAD_WORK_AXES = new Set([
-    EFFECT_TYPES.REFRESH, EFFECT_TYPES.PRESERVATION, EFFECT_TYPES.NEVER_RUNS_OUT, EFFECT_TYPES.ECHO,
+    EFFECT_TYPES.REFRESH, EFFECT_TYPES.PRESERVATION, EFFECT_TYPES.ECHO,
     EFFECT_TYPES.FORTUNE, EFFECT_TYPES.WISDOM,
     EFFECT_TYPES.FREE_REPLANT, EFFECT_TYPES.GROVE_FELLING, EFFECT_TYPES.BETTER_CATCH,
     EFFECT_TYPES.BUILD_DISCOUNT, EFFECT_TYPES.SECOND_RECIPE
@@ -866,6 +866,20 @@ function growTime(book, typeId, baseMs, setup, guild, notes) {
     return { ms: floorSpeedUp(baseMs, value), used };
 }
 
+/**
+ * The charges a node that comes back holds when it comes back full in this setup, as
+ * `TileModifiers.withAbundance` reads them: its charges with the Abundance its neighbours and the
+ * guild give it, narrowed to its work skill, a whole count never under one. `used`: the factors that
+ * gave it.
+ */
+function fullCharges(book, def, charges, setup, guild, notes) {
+    const tile = tileOf(book, def, setup, NO_HERO, notes).scope;
+    const resolve = makeResolver(tile, guild, NO_HERO);
+    const { value, used } = resolve(EFFECT_TYPES.CROP_LOAD, charges, text(def.config?.skill) || TARGET_CATEGORIES.ALL, { withHero: false });
+    const n = Math.round(Number(value));
+    return { charges: Number.isFinite(n) && n >= 1 ? n : 1, used };
+}
+
 /** Whether a support of one of these types is in the setup (an owner's gate: a Stump's Forest, an apple tree's Orchard). */
 function hasNearby(setup, typeIds) {
     if (!typeIds?.length) return true;
@@ -912,7 +926,9 @@ function familyMembers(book, setup, skill) {
  * hero standing by it: unlimited; refilled after a rest (a vein, a ripe Field's next crop); regrown
  * through a chain of growths back to itself (a felled tree, its stump, its sapling); or worn out for
  * good (a one-use Token). `cycles` is a life's whole cycles: its charges (`tokenConstants.chargesOf`
- * for one that comes back), spent a cycle's cost at a time.
+ * for one that comes back, with the Abundance in the setup as it comes back full: `charged` names the
+ * factors that gave it), spent a cycle's cost at a time. One that never comes back keeps its plain
+ * charges, as a brand-new node holds.
  */
 function lifecycleOf(book, def, recipe, cycleMs, setup, guild, notes, kind, skill) {
     if (kind === WORK.FIELD) return fieldLifecycle(book, def, recipe, cycleMs, setup, guild, notes, skill);
@@ -936,7 +952,12 @@ function lifecycleOf(book, def, recipe, cycleMs, setup, guild, notes, kind, skil
         const restMs = Math.max(RESPAWN_MIN_MS, ms);
         // Only a camp moves a hero on to the next copy while this one rests.
         const members = setup.camp !== undefined && setup.camp !== null ? familyMembers(book, setup, skill) : 1;
-        return { kind: LIFECYCLE.REFILL, cycles, restMs, members, supplyPerHour: members * HOUR_MS * cycles / (cycles * cycleMs + restMs), used };
+        const full = fullCharges(book, def, uses, setup, guild, notes);
+        const lives = Math.floor(full.charges / cost);
+        return {
+            kind: LIFECYCLE.REFILL, cycles: lives, restMs, members, charged: full.used,
+            supplyPerHour: members * HOUR_MS * lives / (lives * cycleMs + restMs), used
+        };
     }
     if (respawn?.mode === 'regrow') {
         const steps = [];
@@ -966,9 +987,11 @@ function lifecycleOf(book, def, recipe, cycleMs, setup, guild, notes, kind, skil
         if (!ok) return { kind: LIFECYCLE.ONE_OFF, cycles, supplyPerHour: 0, used, why: 'its regrowth never comes back to it' };
         const growMs = steps.reduce((sum, s) => sum + s.ms, 0);
         const members = familyMembers(book, setup, skill);
+        const full = fullCharges(book, def, uses, setup, guild, notes);
+        const lives = Math.floor(full.charges / cost);
         return {
-            kind: LIFECYCLE.REGROW, cycles, steps, growMs, members, costs,
-            supplyPerHour: members * HOUR_MS * cycles / (cycles * cycleMs + growMs), used
+            kind: LIFECYCLE.REGROW, cycles: lives, steps, growMs, members, costs, charged: full.used,
+            supplyPerHour: members * HOUR_MS * lives / (lives * cycleMs + growMs), used
         };
     }
     return { kind: LIFECYCLE.ONE_OFF, cycles, supplyPerHour: 0, used: new Set() };
@@ -1500,7 +1523,7 @@ function rateOf(book, target = {}, setup = {}, light = false) {
     const life = lifecycleOf(book, def, recipe, cycleMs, setup, guild, notes, kind, skill);
     note(EFFECT_TYPES.GROW_TIME, life.used);
     note('spotRate', life.raisedBy || []);
-    note(EFFECT_TYPES.CROP_LOAD, life.kind === LIFECYCLE.REFILL && kind === WORK.FIELD ? life.used : []);
+    note(EFFECT_TYPES.CROP_LOAD, life.kind === LIFECYCLE.REFILL && kind === WORK.FIELD ? life.used : (life.charged || []));
     const camp = campOfSetup(book, setup, skill);
     if (camp && life.members > 1) note('family', [`${FACTOR.SUPPORT}:${camp.id}`]);
     const heroes = Math.max(1, Math.floor(Number(setup.heroes) || 1));

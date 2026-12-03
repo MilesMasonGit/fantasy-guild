@@ -42,9 +42,10 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 /**
  * Faith's blessings (T-705), the effects no building gives, carried by a shrine on the Tokens in its
  * reach while it is lit:
- * - **Can't Run Out** (`NEVER_RUNS_OUT`): a chance a Token it reaches spends none of its charges on
- *   its own work, and a Field none of its load, failed cycles included; at 100 it never runs out.
- *   (One effect with the Motherlode perk, whose chance below 100 is `Motherlode.test.js`'.)
+ * - **Nature's Blessing**, Refresh at 100 (`REFRESH`, which buildings give too; Can't Run Out was
+ *   folded into it): a Token it reaches uses none of its charges on its own work, and a Field none of
+ *   its harvests, failed cycles included, so it never runs out. (The Motherlode perk is the same
+ *   effect, whose chance below 100 is `Motherlode.test.js`'; the roll itself is `Refresh.test.js`'.)
  * - **Echo** (`ECHO`): a chance a finished work cycle repeats at once, for free: its outputs again and
  *   its XP again, with no inputs, charges, load or tool wear, and no second cycle for the rules.
  * Blessings add up: two shrines' Echoes are one chance of their sum.
@@ -102,8 +103,8 @@ registerTokenTypes({
     fb_vein: vein('fb_vein'),
     fb_jinx: { id: 'fb_jinx', name: 'Jinx', tokenType: 'buff', rarity: 'common', theme: 'fixture', uses: null, sprite: 's_nature', requiresHero: false,
         statements: [bless(EFFECT_TYPES.FAIL_CHANCE, 100)] },
-    fb_nature: shrine('fb_nature', [bless(EFFECT_TYPES.NEVER_RUNS_OUT, 100)]),
-    fb_nature_forestry: shrine('fb_nature_forestry', [bless(EFFECT_TYPES.NEVER_RUNS_OUT, 100, { category: 'forestry' })]),
+    fb_nature: shrine('fb_nature', [bless(EFFECT_TYPES.REFRESH, 100)]),
+    fb_nature_forestry: shrine('fb_nature_forestry', [bless(EFFECT_TYPES.REFRESH, 100, { category: 'forestry' })]),
     fb_echo: shrine('fb_echo', [bless(EFFECT_TYPES.ECHO, 100)]),
     fb_echo_half: shrine('fb_echo_half', [bless(EFFECT_TYPES.ECHO, 50)]),
     fb_echo_none: shrine('fb_echo_none', [bless(EFFECT_TYPES.ECHO, 0)]),
@@ -181,7 +182,7 @@ beforeEach(() => {
     GameState.state.inventory.maxSlots = 50;
 });
 
-describe('Can\'t Run Out: a lit shrine\'s nodes never run out', () => {
+describe('Nature\'s Blessing (Refresh at 100): a lit shrine\'s nodes never run out', () => {
     it('a vein in its reach works on past its charges and spends none', () => {
         const v = put('fb_vein', WORK);
         litShrine('fb_nature');
@@ -233,15 +234,16 @@ describe('Can\'t Run Out: a lit shrine\'s nodes never run out', () => {
         }
     });
 
-    it('is offered as a chance, a blessing, and reads with its number', () => {
-        const entry = getPaletteEntry(EFFECT_TYPES.NEVER_RUNS_OUT);
-        expect(entry).toMatchObject({ label: 'Can\'t Run Out', shape: MODIFIER_SHAPES.PROC, blessing: true });
+    it('is Refresh, offered on a shrine as a chance (no blessing of its own: buildings give it), and reads with its number', () => {
+        const entry = getPaletteEntry(EFFECT_TYPES.REFRESH);
+        expect(entry).toMatchObject({ label: 'Refresh', shape: MODIFIER_SHAPES.PROC });
+        expect(entry.blessing).toBeFalsy();
         expect(entry.flag).toBeFalsy();
-        expect(paletteForKeyword(KEYWORD.PROVIDES, false, { onToken: true }).map(e => e.type)).toContain(EFFECT_TYPES.NEVER_RUNS_OUT);
-        const payload = { type: EFFECT_TYPES.NEVER_RUNS_OUT, bucket: 'flat', value: 100 };
-        expect(effectTag(entry, payload).text).toBe('Can\'t Run Out 100%');
+        expect(paletteForKeyword(KEYWORD.PROVIDES, false, { onToken: true }).map(e => e.type)).toContain(EFFECT_TYPES.REFRESH);
+        const payload = { type: EFFECT_TYPES.REFRESH, bucket: 'flat', value: 100 };
+        expect(effectTag(entry, payload).text).toBe('Refresh 100%');
         expect(renderStatement({ keyword: KEYWORD.PROVIDES, reach: 'nearby', to: { mode: 'all', value: '' }, payload }))
-            .toBe('A 100% chance a cycle in reach doesn\'t count toward depleting; at 100% it never depletes.');
+            .toBe('A 100% chance a cycle in reach uses no charge.');
         expect(effectParts({ keyword: KEYWORD.PROVIDES, payload })).not.toBeNull();
     });
 });

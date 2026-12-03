@@ -1,6 +1,6 @@
 import shippedTokens from '../../../data/tokens.json';
 import shippedItems from '../../../data/items.json';
-import shippedEffects from '../../../data/effects.json';
+import authoredEffects from '../../../data/effects.json';
 import shippedPerks from '../../../data/skillPerks.json';
 import { KEYWORD, KEYWORDS, makeStatement } from '../../systems/effects/statements.js';
 import { renderStatement, upkeepLine, rulesLinesOf } from '../../systems/effects/statementText.js';
@@ -17,6 +17,10 @@ import { registerStatusFixtures, VENOM, BURN } from './statusEffects.js';
 import { registerEffects } from '../../config/registries/effectRegistry.js';
 import { expandBearer } from '../../systems/effects/effectLibrary.js';
 import { toolNamer } from '../../systems/effects/toolNames.js';
+import { migrateStatementsIn } from '../../systems/effects/effectMigration.js';
+
+/** The shipped library as the game loads it (`effectRegistry`): a retired effect type read as the one it became. */
+const shippedEffects = migrateStatementsIn(authoredEffects);
 
 /**
  * ⭐ **Every rules sentence the game can print, as a list of cases** (Rules Line

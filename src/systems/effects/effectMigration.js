@@ -1,4 +1,5 @@
 import { KEYWORD, statementsOf } from './statements.js';
+import { EFFECT_TYPES } from './constants.js';
 import { getPaletteEntry } from '../../config/registries/modifierPalette.js';
 import { EFFECT_ID_PREFIX } from './effectLibrary.js';
 import { ROLE } from '../../config/registries/roleRegistry.js';
@@ -199,28 +200,60 @@ export function migrateAppliesTarget(statement) {
 }
 
 /**
- * `migrateAppliesTarget` over one bearer or library entry's `statements`.
- * Returns the same object when no statement changed, so a loader can call it on
- * everything without copying content that never had the flag.
+ * Effect types folded into another, by the type each is read as now. Can't Run Out was Refresh at a
+ * shrine and on the Motherlode perk: one effect, a chance a cycle uses no charge.
  */
-export function migrateAppliesTargets(def) {
+export const RETIRED_EFFECT_TYPES = Object.freeze({ NEVER_RUNS_OUT: EFFECT_TYPES.REFRESH });
+
+/**
+ * A statement whose effect type was folded into another (`RETIRED_EFFECT_TYPES`) takes the type it
+ * became; its bucket, value, narrowing and everything else stay. Any other statement is returned
+ * as is, the SAME object. Idempotent.
+ *
+ * ⚠️ Called from the same places as `migrateAppliesTarget` (through `migrateStatement`), for the
+ * same reason: if only the game converted, the next "Sync to Game" would write the old type back.
+ */
+export function migrateRetiredType(statement) {
+    const type = statement?.payload?.type;
+    const into = typeof type === 'string' && Object.prototype.hasOwnProperty.call(RETIRED_EFFECT_TYPES, type)
+        ? RETIRED_EFFECT_TYPES[type] : null;
+    if (!into) return statement;
+    return { ...statement, payload: { ...statement.payload, type: into } };
+}
+
+/** One statement brought to today's shape: the retired `Applies` flag and the retired effect types. */
+export function migrateStatement(statement) {
+    return migrateRetiredType(migrateAppliesTarget(statement));
+}
+
+/** `fn` over one bearer or library entry's `statements`; the same object when no statement changed. */
+function mapStatements(def, fn) {
     const statements = statementsOf(def);
     if (!statements.length) return def;
     let changed = false;
     const next = statements.map((statement) => {
-        const migrated = migrateAppliesTarget(statement);
+        const migrated = fn(statement);
         if (migrated !== statement) changed = true;
         return migrated;
     });
     return changed ? { ...def, statements: next } : def;
 }
 
-/** `migrateAppliesTargets` over a keyed collection (effects, tokens, items). */
-export function migrateAppliesTargetsIn(collection = {}) {
+/**
+ * {@link migrateStatement} over one bearer or library entry's `statements`: what the game's loaders
+ * (`effectRegistry`, `tokenRegistry`) and the CMS store run on everything they read. Returns the
+ * same object when no statement changed, so content already in today's shape is never copied.
+ */
+export function migrateStatements(def) {
+    return mapStatements(def, migrateStatement);
+}
+
+/** {@link migrateStatements} over a keyed collection (effects, tokens, items); the same object when none changed. */
+export function migrateStatementsIn(collection = {}) {
     let changed = false;
     const out = {};
     for (const [id, def] of Object.entries(collection || {})) {
-        out[id] = migrateAppliesTargets(def);
+        out[id] = migrateStatements(def);
         if (out[id] !== def) changed = true;
     }
     return changed ? out : collection;

@@ -102,7 +102,8 @@ export function nextGrowth(instance) {
  * A growth falls due: pay its cost and become the Token it grows into. Short of the cost it is
  * stopped (null: held at its finish, tried again next tick) and says what it lacks; with nowhere to
  * stand it is held the same way and pays nothing, the cost being taken only once the new Token has
- * landed.
+ * landed. A node that comes back (a Stump regrown to its tree) arrives full with the Abundance in
+ * reach (`Respawn.fullChargesOf`).
  */
 function growInto(instance, def) {
     const short = Growth.shortOf(instance, def);
@@ -112,7 +113,11 @@ function growInto(instance, def) {
     }
     const next = EffectActions.transformInstance(instance, def.grows.into, { fixPlaced: true, cause: 'grow' });
     if (Growth.anyGrowthAlert()) Growth.setGrowthAlert(instance.id, null);
-    if (next) Growth.payFor(instance, def);
+    if (next) {
+        Growth.payFor(instance, def);
+        const full = Respawn.fullChargesOf(next);
+        if (full != null && full !== next.usesRemaining) next.usesRemaining = full;
+    }
     return next;
 }
 

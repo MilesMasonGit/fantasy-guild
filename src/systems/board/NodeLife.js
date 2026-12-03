@@ -3,6 +3,7 @@
 import { getTokenType } from '../../config/registries/tokenRegistry.js';
 import { chargesOf as typeChargesOf } from '../../config/registries/tokenConstants.js';
 import { isUnlimited } from './Charges.js';
+import { fullChargesOf } from './Respawn.js';
 import * as Fields from './Fields.js';
 import * as EventTokens from './EventTokens.js';
 import { stayMsOf, SPOT_CLOCK } from './FishingSpots.js';
@@ -14,9 +15,11 @@ import { stayMsOf, SPOT_CLOCK } from './FishingSpots.js';
 
 /**
  * A node's charges as the card's Charges cell reads them: `{ left, full }`, `left` what it holds
- * now and `full` what it holds when full, never below `left` (an old save may hold more). A ripe
- * Field's are its harvests, `full` those it ripened with. Null for every other Token: one that
- * leaves the mat when spent, one that never runs out, a station, a Field not ripe.
+ * now and `full` what it holds when it comes back full, the Abundance in reach read live
+ * (`Respawn.fullChargesOf`), never below `left` (a brand-new node starts at its plain count; an old
+ * save may hold more). A ripe Field's are its harvests, `full` those it ripened with. Null for every
+ * other Token: one that leaves the mat when spent, one that never runs out, a station, a Field not
+ * ripe.
  */
 export function chargesOf(instance) {
     if (!instance) return null;
@@ -25,9 +28,8 @@ export function chargesOf(instance) {
         const left = Fields.harvestsLeft(instance, def);
         return left == null ? null : { left, full: Fields.harvestsFull(instance, def) };
     }
-    if (isUnlimited(instance)) return null;
-    const full = typeChargesOf(def);
-    if (full == null) return null;
+    if (isUnlimited(instance) || typeChargesOf(def) == null) return null;
+    const full = fullChargesOf(instance, def);
     const left = Math.max(0, Number(instance.usesRemaining) || 0);
     return { left, full: Math.max(full, left) };
 }

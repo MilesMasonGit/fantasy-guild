@@ -2,7 +2,7 @@
 
 import { EventBus } from '../core/EventBus.js';
 import { BOARD_EVENTS } from './boardEvents.js';
-import { getTokenType, tokenName, tokenStartingUses, getProvidedTagsWithTiers, neverWearsOutType } from '../../config/registries/tokenRegistry.js';
+import { getTokenType, tokenName, getProvidedTagsWithTiers, neverWearsOutType } from '../../config/registries/tokenRegistry.js';
 import { neighbourIds } from './nearby.js';
 import { contextRequirementsOf } from '../../config/registries/recipePoolRegistry.js';
 import { DEFAULT_STATION_CHARGE_COST, statementChargeDelta, statementCycleCost } from './cycleCharges.js';
@@ -16,9 +16,10 @@ import { paidTestFor } from './BlockUpkeep.js';
  * a Token's own operational cost per cycle and an effect block's own delta. Nothing near a Token
  * pays for its work: help is free (`planContextCharges`).
  *
- * The live pool is `usesRemaining`, and its ceiling is `def.uses`. Everything goes through
- * `tokenStartingUses`; nothing here reads a `def.charges` field, which is not the pool (reading the
- * wrong one produces plausible numbers rather than an obvious failure).
+ * The live pool is `usesRemaining`, and its ceiling is `def.uses` (with the Abundance in reach, for a
+ * node that comes back). Everything goes through `tokenStartingUses` (`Respawn.fullChargesOf`);
+ * nothing here reads a `def.charges` field, which is not the pool (reading the wrong one produces
+ * plausible numbers rather than an obvious failure).
  *
  * `usesRemaining === null` is unlimited, and it is not zero. An unlimited Token ignores charge
  * deltas in both directions: a cost is free and a restore is a no-op. `applyDelta` returns early on
@@ -67,12 +68,13 @@ export function clearNeverWearingCharges() {
 
 /**
  * The ceiling a `+charges` effect may restore this Token to: the Token type's authored starting
- * charges. `null` when the type authors none; then `applyDelta` treats the instance's current value
- * as the ceiling rather than guessing, so a positive delta is a no-op instead of an unbounded
- * grant.
+ * charges, and for a node that comes back, what it holds when full with the Abundance in reach
+ * (`Respawn.fullChargesOf`). `null` when the type authors none; then `applyDelta` treats the
+ * instance's current value as the ceiling rather than guessing, so a positive delta is a no-op
+ * instead of an unbounded grant.
  */
 export function maxChargesOf(instance) {
-    return instance?.typeId ? tokenStartingUses(instance.typeId) : null;
+    return instance?.typeId ? Respawn.fullChargesOf(instance) : null;
 }
 
 /**
@@ -166,8 +168,8 @@ export function destroyToken(instance, { heroId = null, exhaustedBy = heroId } =
 /**
  * Move a Token's charge pool by `delta` and destroy it if that empties it.
  * - Negative spends, floored at 0. Callers gate first (`canAfford`); the floor is there so a
- * mis-gated caller cannot drive a pool negative. (Can't Run Out is read before a cycle spends at
- * all, `CycleSavings.neverRunsOut`, so it never reaches here.)
+ * mis-gated caller cannot drive a pool negative. (Refresh is read before a cycle spends at all,
+ * `CycleSavings.rollRefresh`, so a refreshed cycle never reaches here.)
  * - Positive restores, ceilinged at `maxChargesOf`: it can never exceed the Token type's starting
  * charges, so a `+3` on a Token one charge below full grants one.
  * - Zero, and anything on an unlimited Token, changes nothing and publishes nothing.
