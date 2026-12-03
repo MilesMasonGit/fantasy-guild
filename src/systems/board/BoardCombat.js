@@ -18,6 +18,7 @@ import * as BoardState from './BoardState.js';
 import * as Charges from './Charges.js';
 import * as CycleSavings from './CycleSavings.js';
 import * as FightRoom from './FightRoom.js';
+import * as FightReach from './FightReach.js';
 import { momentSupplies } from '../../config/registries/triggerRegistry.js';
 import { ROLE, opponentSeekerOf } from '../../config/registries/roleRegistry.js';
 import { logger } from '../../utils/Logger.js';
@@ -260,11 +261,12 @@ function applyEnemyCombatModifiers(instanceId, heroId) {
     }
 }
 
-/** Take back whatever the fight against this enemy lent its hero. */
+/** Take back whatever the fight against this enemy lent its hero: the enemy's own rules and the buildings' in reach. */
 function clearEnemyCombatModifiers(instanceId) {
     const heroId = fights.get(instanceId)?.assignedHeroId;
     const hero = heroId ? HeroManager.getHero(heroId) : null;
     hero?.aggregator?.removeModifiersBySource(fightSource(instanceId));
+    FightReach.takeBack(instanceId, hero);
 }
 
 /**
@@ -485,6 +487,10 @@ export function tickToken(instance, delta, heroId) {
     // enemy's carried resistances are silently zero, which looks exactly like the feature working.
     enemy.aggregator = fight.aggregator;
     enemy.effects = fight.effects;
+
+    // The buildings in reach of the enemy lend their fight rules, from the fight's first tick and
+    // again whenever the enemy's Token was rebuilt (`FightReach`).
+    FightReach.refresh(fight);
 
     // A fight's first tick turns it from `idle` to `active`: that is its engagement. Read before and
     // compared after, rather than published from inside `CombatProcessor`, because that engine is a

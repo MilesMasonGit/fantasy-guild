@@ -68,6 +68,14 @@ export function getTokenAggregator(instanceId) {
     return agg;
 }
 
+/**
+ * Token `instanceId`'s aggregator as it stands, or null when it has none: a read that makes nothing,
+ * for a caller asked every tick that must not add an aggregator by asking (`FightReach`).
+ */
+export function tokenAggregatorIfAny(instanceId) {
+    return aggregators.get(instanceId) || null;
+}
+
 /** Drop every Token aggregator (before a rehydrate, and in tests). */
 export function clearAll() {
     aggregators.clear();

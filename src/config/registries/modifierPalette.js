@@ -188,11 +188,11 @@ export const MODIFIER_BUCKETS = ['flat', 'multiplier', 'percentage'];
  *
  * ## `heroOnly` — the axis reaches a person, never a tile
  *
- * Read off a **hero's** aggregator, so only an item (to its carrier) or an enemy
- * (to its opponent) can write it. A plain Token carrying one reaches nobody, and
- * both the sentence and `ContentAudit` say so. `STATUS_IMMUNITY` has the
- * same property and is not combat, so the property is declared rather than
- * inferred from a label.
+ * Read off a **hero's** aggregator or a fight's, so an item (to its carrier), an enemy
+ * (to its opponent) or a building (to the fights in its reach, through its `side`,
+ * `board/FightReach.js`) can write it. A building's rule with no side reaches nobody,
+ * and `core/fightReachRule.js` says so. `STATUS_IMMUNITY` has the same property and
+ * is not combat, so the property is declared rather than inferred from a label.
  *
  * ## `fightSides` — which side of a fight reads it
  *
@@ -899,7 +899,9 @@ export const MODIFIER_PALETTE = [
     // --- Combat ---------------------------------------------------------
     //
     // ⚠️ Every row here has a live reader in `CombatFormulas` or
-    // `CombatAttackProcessor`, queried off `hero.aggregator`.
+    // `CombatAttackProcessor`, queried off `hero.aggregator` (and, for the rows whose
+    // `fightSides` lists `enemy`, off the fight's). A Token reaches the fights in its
+    // reach only through a rule's `side` (`board/FightReach.js`).
     //
     // `buckets: ['flat']` on all of them because `ModifierAggregator.query` —
     // which is what combat calls — sums flats and SKIPS percentage and
