@@ -26,7 +26,7 @@ here.
 - **Before closing a batch**: the merge gate in
   [`docs/reference/TESTING.md`](TESTING.md) (tests, bench, cycles).
 
-**Next free number: T-902**
+**Next free number: T-910**
 
 ---
 
@@ -201,6 +201,14 @@ The findings' full write-ups are in `docs/active/review/D1_the_mat.md` to `D4_sc
 | T-805 | P2 | open | *For: director.* **The hover moment at 0.4 s** (brief 970 P2): lift (Tokens that can move), a badge strip above (settings gear, skill icon), the name below, the reach; the centre gear moves to the strip and shows there at all times while a recipe or target is missing. | owner 2026-11-28 (polish pass) |
 | T-806 | P2 | open | *For: director.* **Sell quantities** (brief 970 P7): the item drawer's Sell gains One, Half, All but One, All, a slider and a number box (starts on Half, every sale confirms); Sell selected opens a popup with a master preset bar and per-line controls, each line on Half; shares the quantity control with Use (400 B4). | owner 2026-11-28 (polish pass) |
 | T-790 | P3 | settled 2026-12-01: the first of a family of combat buildings, Damage +5% (concept_combat_buildings.md, T-880, T-881) | *For: planning agent, then content agent.* **The Guard Tower is a combat buff building** (owner 2026-11-28; enemies no longer attack, so it no longer stops spawns). Its effect is not chosen yet; design it with the combat work. Replaces the old idea of a temporary Token that blocks spawns (concept_skill_loops, content_construction). | owner 2026-11-28 |
+| T-902 | P1 | open | *For: director.* **The mat controls are still not under the mat** in the owner's build (1060 M1 reported built): check against 1060 ruling 5 and fix (brief 1150 F5). | owner 2026-12-02 (build feedback) |
+| T-903 | P2 | open | *For: director.* **A hovered nav orb pops out just a touch over the playmat**, barely onto its left edge, drawn above it (brief 1150 F5; amends 1060 N1). | owner 2026-12-02 (build feedback) |
+| T-904 | P3 | open | *For: director.* **A failing drag mark is too dark inside its bubble** (`FAIL_FILTER` 0.3, `DragMarks.jsx`): lighten it so the icon reads, still marked as failing. | director 2026-12-01 (to file) |
+| T-905 | P3 | open | *For: director.* **Dead code from the hover rework and nav Limes**: the `onOpenRecipes` plumbing has no live caller since the gear went; `guide.limesSpot` is saved but never read. Remove both. | director 2026-12-01 (to file) |
+| T-906 | P2 | open | *For: writer.* **A drink no longer says how long it lasts** after the item info rework: put its length in the item's lines by TERMS.md (a code-built line goes to the director as exact wording). | director 2026-12-01 (to file) |
+| T-907 | P2 | open | *For: writer.* **Old wording left**: trigger headings and Hall star tags still use the pre-TERMS words; rewrite them by TERMS.md (code-built text to the director as exact wording). | director 2026-12-01 (to file) |
+| T-908 | P3 | open | *For: writer.* **The approved Smithing tip and the Guidebook's Making page name a 'Smelter'**; no Token has that name (the station is the Blacksmith, `token_furnace`). Fix the words. | director 2026-12-01 (to file) |
+| T-909 | P3 | open | *For: writer.* **Record what counts as a node or a building in TERMS.md**: as built for the mat controls' search, resource Tokens are nodes and every other non-enemy is a building; confirm with the owner. | director 2026-12-01 (to file) |
 | T-894 | P2 | open | *For: director.* **The nav bar Limes is the same size as the orbs** and pops out the same way (brief 1150 F1; amends 1050). | owner 2026-12-02 (build feedback) |
 | T-895 | P2 | open | *For: director.* **The 'Pick Recipe / Prayer …' bubble moves when the hover float starts**: anchor it to the Token's resting place (brief 1150 F1). | owner 2026-12-02 (build feedback) |
 | T-896 | P2 | open | *For: director.* **The hitbox ring draws under the dragged sprite**: draw it on top (brief 1150 F2). | owner 2026-12-02 (build feedback) |
