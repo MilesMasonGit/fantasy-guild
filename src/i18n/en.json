@@ -493,7 +493,8 @@
             "event": "Special event",
             "eventNamed": "{name}\nspecial event",
             "sell": "Selling items\nfrom the Bank",
-            "hallStar": "{star}"
+            "hallStar": "{star}",
+            "regrowFrom": "Regrows from\n{stage}"
         }
     },
     "guildHall": {

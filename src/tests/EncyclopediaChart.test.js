@@ -866,6 +866,26 @@ describe('a word on every line that is not used up (the owner\'s pick C, 6 Novem
             expect(wordWidth(en.encyclopedia.line.toolFor)).toBeGreaterThanOrEqual(76 + 4);
             expect(wordWidth(en.encyclopedia.line.spawns)).toBeGreaterThanOrEqual(67 + 4);
         });
+
+        it('every caption on a line is in the strings file: no chart shows a raw key', () => {
+            const raw = [];
+            let count = 0;
+            for (const [key, chart] of charts()) {
+                for (const c of layoutChart(chart, m, growText).captions) {
+                    count++;
+                    if (typeof en.encyclopedia.via[c.words] !== 'string') raw.push(`${key}: encyclopedia.via.${c.words}`);
+                }
+            }
+            expect(count).toBeGreaterThan(100);
+            expect(raw).toEqual([]);
+        }, 30000);
+
+        it('an Oak Tree comes back from its Oak Stump: the regrow line says so', () => {
+            const lay = layoutChart(chartOf(shipped, T('token_oak_tree')), m, growText);
+            const regrow = lay.captions.find(c => c.words === 'regrowFrom');
+            expect(regrow?.args).toEqual({ stage: 'an Oak Stump' });
+            expect(en.encyclopedia.via.regrowFrom.replace('{stage}', regrow.args.stage)).toBe('Regrows from\nan Oak Stump');
+        });
     });
 
     it('the mark and the word both fit at a larger text size too', () => {
