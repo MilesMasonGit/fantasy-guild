@@ -14,7 +14,7 @@ as they are, as many as the loadout holds.
    different."
 2. **One drink always**: the Loadout Slots Hall star never adds a Drink slot (the balancer's budget
    counts one); it may still add slots for other kinds.
-3. **The second boost slot waits for scrolls**: nothing built for it now (scrolls are on the ideas
+3. *(Designed 2026-12-02: brief 1130, the Scroll slot.)* **The second boost slot waits for scrolls**: nothing built for it now (scrolls are on the ideas
    list, undesigned).
 4. **Old loadouts are not handled**: a save holding several potions is refused anyway by brief 890
    S1 (start fresh), so **this lands after 890 S1**.

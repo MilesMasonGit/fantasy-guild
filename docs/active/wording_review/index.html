@@ -78,12 +78,13 @@ th{background:var(--chip);font-weight:600}
 
 <script>
 const LISTS=[
+  {key:'itemlines',label:'Item and effect lines',intro:'Draft 3, from your interview of 1 December: every item reads type word, slot line, Used line, effect lines; no descriptions. Effect lines are clipped (no "the" or "a" where it still reads), say HP, and carry no moment: a moment gets its own Used line above. Only the lines that change from draft 2 are listed; the rest stay as approved.'},
   {key:'terms',label:'Terms guide',intro:'Draft 2 follows these words. The guide comes from your answers of 1 December; mark each part OK or say what to change.'},
   {key:'effects',label:'Effect lines',intro:'Draft 2: one specific line per effect, filled in by the game ({braces}), and a short definition shown when you hover the effect\'s name (brief 1040). Your note on draft 1 is shown under each line.'},
   {key:'guide',label:'Limes and the Guidebook',intro:'Draft 2, rewritten by the terms guide: Limes\'s tips and the Guidebook pages (brief 1050). Facts marked [check] are confirmed in the code by the builder; (lifecycle) waits for the node lifecycle session.'},
   {key:'banners',label:'Notifications and Hall stars',intro:'Draft 2, rewritten by the terms guide: the banners and the line under each Guild Hall star (brief 1070). The notes at the end hold the choices still open.'}
 ];
-let rows=[], verdicts={}, active='terms', db=null, onlyOpen=false;
+let rows=[], verdicts={}, active='itemlines', db=null, onlyOpen=false;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function inline(s){
   return esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<em>$2</em>');

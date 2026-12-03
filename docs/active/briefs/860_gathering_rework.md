@@ -1,5 +1,7 @@
 # Brief 860 — Gathering rework: chance, spawning Forests, gathering foundations
 
+*⚠️ Its chance-to-end rule is replaced by brief 1140 (the node lifecycle, owner 2026-12-02): charges and a refresh timer.*
+
 *Written 2026-11-24 by the planning agent from the owner's review of Mining, Forestry and Farming the
 same day (after Fishing, [brief 850](850_fishing_spots.md)). The rulings live in
 [content_mining_forestry.md](../content_mining_forestry.md) ("Mining review", "Forestry review",
