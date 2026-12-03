@@ -710,13 +710,6 @@ export function tokenCardModel(typeId, instanceId = null, src = liveCardSources(
     for (const kindMastery of src.campMastery?.(def) || []) blocks.push({ id: CARD_BLOCK.MASTERY, ...kindMastery });
 
     const lifecycle = cardLifecycle(instance, def, src);
-    // A count of charges reads among the events; unlimited ones say nothing (the stat line has no Charges cell).
-    if (uses != null && endChance == null) {
-        lifecycle.push({
-            icon: 'charges', label: 'Charges', text: `${Number(uses).toLocaleString('en-US')} left`,
-            tip: `Charges: ${Number(uses).toLocaleString('en-US')} left. Each round of work uses one`
-        });
-    }
     if (lifecycle.length) blocks.push({ id: CARD_BLOCK.LIFECYCLE, lines: lifecycle });
 
     const support = instance ? supportBlock(src.supports?.(instance.id), src) : null;

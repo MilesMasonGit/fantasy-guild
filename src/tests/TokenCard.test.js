@@ -322,7 +322,7 @@ describe('the blocks, top to bottom, per kind', () => {
         expect(tokenCardModel('card_tree').blocks.find(b => b.id === CARD_BLOCK.CYCLE)).toMatchObject({ uses: 10, endChance: null });
     });
 
-    it('⭐ unlimited charges say nothing: no Charges cell in the stat line, no Charges event', () => {
+    it('⭐ unlimited charges say nothing: no Charges cell, no Charges event', () => {
         const station = pickRecipe(put('fixture_kitchen'), 'pooled_stew');
         station.usesRemaining = null;
         const { container } = mount(h(TokenCard, { typeId: 'fixture_kitchen', instanceId: station.id, onClose: () => {} }));
@@ -677,12 +677,28 @@ describe('the sections', () => {
         expect(stats.querySelector('[data-card-charges]')).toBeNull();
         expect(stats.querySelector('[data-card-ends]').textContent).toContain('1 in 37');
         cleanup();
-        // ⭐ A count of charges left the stat line for the Events: still on the card, once.
+        // A count of charges is the fourth cell of the 2x2 stat grid, and no longer an Event.
         const tree = put('card_tree', 900, 300);
         const card = mount(h(TokenCard, { typeId: 'card_tree', instanceId: tree.id, onClose: () => {} })).container;
-        expect(card.querySelector('[data-card-charges]')).toBeNull();
         expect(card.querySelector('[data-card-block="name"]').textContent).not.toMatch(/charges/i);
-        expect(card.querySelector('[data-card-block="lifecycle"] [data-card-life="charges"]').textContent).toContain('10 left');
+        expect(card.querySelector('[data-card-block="stats"] [data-card-charges]').textContent).toContain('10 left');
+        expect(card.querySelector('[data-card-life="charges"]')).toBeNull();
+        const cell = card.querySelector('[data-card-charges]').closest('div');
+        expect(cell.className).toContain('col-start-2');
+        expect(cell.className).toContain('row-start-2');
+    });
+
+    it('Level, XP, Time and Charges hold fixed places in the 2x2 grid', () => {
+        const tree = put('card_tree', 900, 300);
+        const { container } = mount(h(TokenCard, { typeId: 'card_tree', instanceId: tree.id, onClose: () => {} }));
+        const places = [...container.querySelectorAll('[data-card-block="stats"] > div > div')]
+            .map(c => [c.firstChild.textContent, ['col-start-1', 'col-start-2'].find(k => c.className.includes(k)), ['row-start-1', 'row-start-2'].find(k => c.className.includes(k))]);
+        expect(places).toEqual([
+            ['Level', 'col-start-1', 'row-start-1'],
+            ['XP', 'col-start-2', 'row-start-1'],
+            ['Time', 'col-start-1', 'row-start-2'],
+            ['Charges', 'col-start-2', 'row-start-2']
+        ]);
     });
 
     it('the level cell’s hover is the level writer’s: Needs Mining 20', () => {
@@ -707,7 +723,7 @@ describe('the sections', () => {
     it('a card with nothing for a section leaves it out', () => {
         const tree = put('card_tree');
         const a = mount(h(TokenCard, { typeId: 'card_tree', instanceId: tree.id }));
-        expect(domOrder(a.container)).toEqual(['name', 'stats', 'makes', 'lifecycle']);
+        expect(domOrder(a.container)).toEqual(['name', 'stats', 'makes']);
         cleanup();
         const b = mount(h(TokenCard, { typeId: 'card_sapling' }));
         expect(domOrder(b.container)).toEqual(['name']);
@@ -784,7 +800,9 @@ describe('the art behind the whole card', () => {
         expect(card.style.width).toBe(`${CARD_WIDTH_PX}px`);
         expect(domOrder(container)).toEqual(['name', 'stats', 'requires', 'makes', 'lifecycle']);
         expect(container.querySelector('[data-card-art-window]').className).toContain('inset-0');
-        expect(container.querySelector('[data-card-art-gap]')).not.toBeNull();
+        expect(container.querySelector('[data-card-art-gap]')).toBeNull();
+        expect(container.querySelector('[data-card-panel]').className).toContain('bg-black/55');
+        expect(container.querySelector('[data-card-block="stats"] > div').className).toContain('grid-cols-2');
         const img = container.querySelector('[data-card-art-img]');
         expect(img.style.imageRendering).toBe('pixelated');
         expect(img.style.maxWidth).toBe('none');
