@@ -8,7 +8,7 @@ import { motion } from 'framer-motion';
 import { cn } from '../utils/cn.js';
 import { EventBus } from '../../systems/core/EventBus.js';
 import { DragGhost } from './DragGhost.jsx';
-import { DND_SURFACE, DRAG_SFX, DROP_REFUSED } from './dragConstants.js';
+import { DND_SURFACE, DRAG_OVERLAY_Z, DRAG_SFX, DROP_REFUSED } from './dragConstants.js';
 import { createPickupFlight } from './pickupFlight.js';
 
 /**
@@ -672,7 +672,7 @@ export const DeckDndProvider = ({ children }) => {
                 <SharedEntityDrag drags={drags} />
                 {children}
 
-                <DragOverlay dropAnimation={dropAnimation} modifiers={overlayModifiers} zIndex={2000} className="pointer-events-none">
+                <DragOverlay dropAnimation={dropAnimation} modifiers={overlayModifiers} zIndex={DRAG_OVERLAY_Z} className="pointer-events-none">
                     {activePayload ? (
                         <motion.div
                             initial={{ opacity: 0.6 }}
