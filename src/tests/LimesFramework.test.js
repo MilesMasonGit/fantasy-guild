@@ -191,11 +191,15 @@ describe('the nav Limes (drawn)', () => {
         expect(words()).toBe('Again');
     });
 
-    it('stands in the navigation bar, above Settings, and never tucks in', () => {
+    it('is a nav orb above Settings: the same size as the others, tucked at rest and popping out on hover like them', () => {
         render(h(BubbleMenu, { ui: NAV_UI, side: 'left', limesScreens: {} }));
         const limes = q('nav [data-nav-limes]');
         expect(limes).not.toBeNull();
-        expect(limes.closest('[data-nav-bubble]')).toBeNull();
+        expect(limes.getAttribute('data-nav-bubble')).toBe('tucked');
+        const slide = limes.querySelector('[data-bubble-slide]');
+        const other = q('#bank-bubble-target [data-bubble-slide]');
+        expect(slide.className).toBe(other.className);
+        expect(limes.querySelector('button').className).toBe(q('#bank-bubble-target button').className);
         const order = [...q('nav').children];
         const settings = order.findIndex(el => el.querySelector('button[aria-label="Settings"]'));
         expect(order.indexOf(limes)).toBe(settings - 1);

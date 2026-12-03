@@ -9,10 +9,11 @@ import { SPEECH_TONE } from '../board/speechTone.js';
 import { useFightWindows } from '../combat/fightPanelStore.js';
 import { DeckDndContext } from '../../dnd/DndKit.jsx';
 import { useLimes, clickLimes, limesConversation } from './limesStore.js';
+import { Bubble } from '../nav/Bubble.jsx';
 import { LimesBubble, LIMES_BUBBLE_PX } from './LimesBubble.jsx';
 import { toggleGuidebook } from './guidebookStore.js';
 import {
-    LIMES_SRC, LIMES_ART_PX, LIMES_ART_TOP, LIMES_ART_FOOT, limesTipSpot, limesTipWords, navTipPlace, guidebookTopicFor
+    LIMES_SRC, limesTipSpot, limesTipWords, navTipPlace, guidebookTopicFor
 } from './limesTips.js';
 
 /** The setting for the tips on hover (Settings, Display). The key predates the nav Limes. */
@@ -28,21 +29,14 @@ export function useLimesTipsOn() {
     return on;
 }
 
-/**
- * The art's scale, a whole number of screen pixels per art pixel by the nav's size, larger than the
- * round buttons' (2, 4, 3), and a step smaller on a short screen so the column still fits.
- * Its see-through rows above and below the drawn slime are margined away.
- */
-const SCALE_CLS = '[--limes-px:3px] md:[--limes-px:5px] md:[@media(min-height:801px)_and_(max-height:900px)]:[--limes-px:4px] md:[@media(max-height:800px)]:[--limes-px:3px]';
-const box = `calc(${LIMES_ART_PX} * var(--limes-px))`;
-
 const anyFightOpen = (windows) => windows.some(w => !w.minimized);
 
 /**
- * Limes in the navigation bar, the game's one Limes: hover him for the open screen's tip
+ * Limes in the navigation bar, the game's one Limes: a nav orb like the others (`Bubble`: tucked at rest,
+ * popping out on hover), his slime drawn inside it. Hover him for the open screen's tip
  * (`limesTips.js`), and the lessons speak from him (`limesStore`), their bubble over his head with
  * Next and Close. A click opens or shrinks a lesson's bubble, or with none, opens the Guidebook on the
- * open screen's topic. He never tucks in like the bubbles.
+ * open screen's topic.
  * @param {{ screens: object, side?: 'left'|'right' }} props `screens`: what is open (`limesTipSpot`)
  */
 export function NavLimes({ screens, side = 'left' }) {
@@ -62,38 +56,33 @@ export function NavLimes({ screens, side = 'left' }) {
     else if (talk) shown = { kind: 'step', talk };
 
     return (
-        <div
-            data-nav-limes={tip.spot}
-            className={`relative self-stretch shrink-0 flex justify-center [contain:inline-size] ${SCALE_CLS}`}
-            style={{
-                height: box,
-                marginTop: `calc(-${LIMES_ART_TOP} * var(--limes-px))`,
-                marginBottom: `calc(-${LIMES_ART_FOOT} * var(--limes-px))`
-            }}
-        >
-            <button
-                type="button"
+        <>
+            <Bubble
                 ref={setArt}
-                aria-label={LIMES_TEXT.name}
-                data-limes-sprite
-                className="relative shrink-0 cursor-pointer select-none outline-none"
-                style={{ width: box, height: box }}
-                onPointerEnter={() => setHover(true)}
-                onPointerLeave={() => setHover(false)}
-                onFocus={() => setHover(true)}
-                onBlur={() => setHover(false)}
+                color="lime"
+                side={side}
+                label={LIMES_TEXT.name}
+                droppableProps={{ 'data-nav-limes': tip.spot }}
+                buttonProps={{
+                    'data-limes-sprite': '',
+                    onPointerEnter: () => setHover(true),
+                    onPointerLeave: () => setHover(false),
+                    onFocus: () => setHover(true),
+                    onBlur: () => setHover(false)
+                }}
                 onClick={(e) => { e.stopPropagation(); if (!clickLimes()) toggleGuidebook(guidebookTopicFor(tip)); }}
-            >
-                <img
-                    src={LIMES_SRC}
-                    alt=""
-                    draggable={false}
-                    className="block pointer-events-none"
-                    style={{ width: box, height: box, maxWidth: 'none', imageRendering: 'pixelated' }}
-                />
-            </button>
+                art={(
+                    <img
+                        src={LIMES_SRC}
+                        alt=""
+                        draggable={false}
+                        className="block pointer-events-none w-1/2 h-1/2"
+                        style={{ imageRendering: 'pixelated' }}
+                    />
+                )}
+            />
             {art && shown && <NavLimesBubble art={art} side={side} shown={shown} />}
-        </div>
+        </>
     );
 }
 
@@ -107,8 +96,8 @@ function NavLimesBubble({ art, side, shown }) {
         if (!el) return undefined;
         const measure = () => {
             const r = art.getBoundingClientRect();
-            const unit = r.height / LIMES_ART_PX;
-            const head = { x: r.left + r.width / 2, half: r.width / 2, top: r.top + LIMES_ART_TOP * unit, bottom: r.bottom - LIMES_ART_FOOT * unit };
+            // The orb's resting box, which never moves: the orb slides inside it.
+            const head = { x: r.left + r.width / 2, half: r.width / 2, top: r.top, bottom: r.bottom };
             const next = navTipPlace(head, el.offsetWidth, el.offsetHeight, window.innerWidth, window.innerHeight, side);
             setPlace(p => (p && p.left === next.left && p.top === next.top && p.above === next.above && p.tail === next.tail ? p : next));
         };
