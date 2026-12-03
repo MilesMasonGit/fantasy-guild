@@ -47,6 +47,7 @@ import { fightReachFindings } from './fightReachRule.js';
 import { thornsFindings } from './thornsRule.js';
 import { drinkScrollFindings, SCROLL_RULE } from './scrollRule.js';
 import { auditChests } from './chestAudit.js';
+import { specialsFindings } from './specialsRule.js';
 import { authoredEvents } from '../../config/registries/eventRegistry.js';
 import { eventProblems, EVENT_BIOMES } from '../../config/eventTable.js';
 import { worldTables } from '../../config/registries/worldTablesRegistry.js';
@@ -902,6 +903,19 @@ function auditDrinksAndScrolls(out) {
     }
 }
 
+/**
+ * The scroll and drink specials (`specialsRule.js`, shared with the CMS's data integrity tab and its
+ * pack check): a rule giving one the game does not read yet, and a loot link that cannot work, are
+ * errors; a link never read or a doubtful one is allowed.
+ */
+function auditSpecials(out) {
+    const findings = specialsFindings({ tokens: TOKENS, items: ITEMS, effects: EFFECTS, recipes: listRecipes(), sky: authoredHallSky() });
+    for (const f of findings) {
+        const where = `${f.entityType} "${f.entityType === 'Effect' ? f.entityName : f.entityId}"`;
+        out.push(finding(where, f.severity === 'warning' ? `(allowed) ${f.message}` : f.message));
+    }
+}
+
 /** An item's Coin worth, a Shop Token's coins or an enemy's Coin drop the game cannot read, shared with the CMS Economy Audit. */
 function auditCoinWorth(out) {
     for (const f of coinWorthFindings({ items: ITEMS })) out.push(finding(`${f.entityType} "${f.entityId}"`, f.message));
@@ -936,7 +950,7 @@ export function auditContent({ starterCamp = null } = {}) {
     const out = [];
     const steps = [
         auditTokens, auditEffects, auditItems, auditItemEffects, auditLifecycle, auditUnknownRefs, auditTools, auditSpots, auditSummons, auditFish, auditCrime, auditPerks, auditMastery, auditHallStars,
-        auditGearDefence, auditEffectStacks, auditFightReach, auditThorns, auditDrinksAndScrolls, auditChests, auditCoinWorth, auditEvents, auditWorldBiomes,
+        auditGearDefence, auditEffectStacks, auditFightReach, auditThorns, auditDrinksAndScrolls, auditChests, auditSpecials, auditCoinWorth, auditEvents, auditWorldBiomes,
         (o) => auditStarterCamp(o, starterCamp)
     ];
     for (const step of steps) {

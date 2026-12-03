@@ -22,6 +22,9 @@ import { FIRST_STAR_RING, opensRingOf } from '../../../src/config/hallStars.js';
 import { getPaletteEntry } from '../../../src/config/registries/modifierPalette.js';
 import { drinkScrollFindings } from '../../../src/systems/core/scrollRule.js';
 import { chestFindings } from '../../../src/config/registries/chestTables.js';
+import { pendingRowsIn, pendingMessage } from '../../../src/systems/core/specialsRule.js';
+import { statementsOf } from '../../../src/systems/effects/statements.js';
+import { expandBearer } from '../../../src/systems/effects/effectLibrary.js';
 
 export const PACK_FORMAT = 'fantasy-guild-change-pack';
 export const PACK_VERSION = 1;
@@ -258,6 +261,27 @@ function packChestErrors(entries) {
 }
 
 /**
+ * The pack's own entries whose rules give a special the game does not read yet (a `pending` palette
+ * row, `specialsRule.js`), by `kind:id`: an effect, an item or Token through the effects the pack
+ * brings, a Guild Hall star's ranks. The agent gate holds them against the whole workspace too.
+ */
+function packPendingErrors(entries) {
+    const writes = entries.filter((entry) => isPlainObject(entry) && (entry.op === 'create' || entry.op === 'edit') && isPlainObject(entry.value) && typeof entry.id === 'string');
+    const effects = {};
+    for (const entry of writes) if (entry.kind === 'effect') effects[entry.id] = { ...entry.value, id: entry.id };
+    const byEntry = new Map();
+    for (const entry of writes) {
+        let statements = null;
+        if (entry.kind === 'hallStar') statements = (Array.isArray(entry.value.ranks) ? entry.value.ranks : []).flatMap((rank) => (Array.isArray(rank?.rules) ? rank.rules : []));
+        else if (entry.kind === 'effect') statements = statementsOf(entry.value);
+        else if (entry.kind === 'item' || entry.kind === 'token') statements = statementsOf(expandBearer(entry.value, effects));
+        const rows = statements ? pendingRowsIn(statements, effects) : [];
+        if (rows.length) byEntry.set(`${entry.kind}:${entry.id}`, pendingMessage(rows));
+    }
+    return byEntry;
+}
+
+/**
  * Check a parsed pack. Returns `{ ok: true }` or `{ ok: false, errors: [...] }`, each error a
  * sentence an agent can act on. `fileName`, when given, must be `<pack id>.json`.
  */
@@ -285,6 +309,7 @@ export function validatePack(pack, { fileName } = {}) {
     const seen = new Map();
     const drinkScroll = packDrinkScrollErrors(pack.entries);
     const chests = packChestErrors(pack.entries);
+    const pending = packPendingErrors(pack.entries);
     pack.entries.forEach((entry, i) => {
         const at = `Entry ${i + 1}`;
         if (!isPlainObject(entry)) {
@@ -335,6 +360,7 @@ export function validatePack(pack, { fileName } = {}) {
                 if (kind === 'recipe') errors.push(...retiredCropFieldErrors(value, label));
                 if (kind === 'item') errors.push(...(drinkScroll.get(id) || []).map((message) => `${label} ${message}`));
                 if (kind === 'item') errors.push(...(chests.get(id) || []).map((message) => `${label} ${message}`));
+                if (pending.has(`${kind}:${id}`)) errors.push(`${label} ${pending.get(`${kind}:${id}`)}.`);
             }
         }
         if (kind === 'skillPerks' && typeof id === 'string' && id && !isSkillId(id)) {

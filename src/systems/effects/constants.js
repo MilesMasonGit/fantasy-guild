@@ -159,6 +159,30 @@ export const EFFECT_TYPES = {
     // guild's or a hero's; narrowed to the skill the XP was earned in — Wisdom.js.
     WISDOM: 'WISDOM',
 
+    // The scroll and drink specials, each `pending` in the palette until its reader is built.
+    // Overreach: levels a hero works above their own, a flat count narrowed to the work's skill.
+    OVERREACH: 'OVERREACH',
+    // Transmute: a chance a work cycle's linked loot lands as its next tier (an item's `nextTier`).
+    TRANSMUTE: 'TRANSMUTE',
+    // Refine: on or off; a work cycle's linked loot lands as what its recipe makes (an item's `refinedBy`).
+    REFINE: 'REFINE',
+    // Golden Touch: a work cycle's loot lands as coins, these percentage points over its Coin worth.
+    GOLDEN_TOUCH: 'GOLDEN_TOUCH',
+    // Treasure Find: a chance a finished work cycle also drops its skill's Treasure Chest.
+    TREASURE_FIND: 'TREASURE_FIND',
+    // Swift Feet: percentage points on a hero's walking speed (200 walks three times as fast).
+    WALK_SPEED: 'WALK_SPEED',
+    // Berserk: on or off; the hero's hits deal, and the hits on them take, twice the damage.
+    BERSERK: 'BERSERK',
+    // Elemental Edge: on or off for one damage type (the category); the hero's hits deal that type.
+    ELEMENTAL_EDGE: 'ELEMENTAL_EDGE',
+    // Vampiric: percent of the HP a landed hit takes off that the hero heals.
+    VAMPIRIC: 'VAMPIRIC',
+    // Pickpocket: a chance a landed hit takes one item off the enemy's loot lines.
+    PICKPOCKET: 'PICKPOCKET',
+    // Bounty Hunter: coins the guild gets on each defeat, beside the enemy's own.
+    BOUNTY: 'BOUNTY',
+
     /**
      * A chance to yield an extra, **different** item on top of a Token's normal output.
      *

@@ -266,7 +266,10 @@ describe('the palette declares both, rather than inferring them', () => {
             // (`Fishing.catchOf`).
             EFFECT_TYPES.FREE_REPLANT, EFFECT_TYPES.GROVE_FELLING, EFFECT_TYPES.BETTER_CATCH,
             // Second Recipe's (`SecondRecipe.holdsSecondRecipe`, the Many Hands perk) the station's work skill.
-            EFFECT_TYPES.SECOND_RECIPE
+            EFFECT_TYPES.SECOND_RECIPE,
+            // The work specials (pending until their readers are built) are read at the cycle's Token
+            // with its skill, as the scroll carrying them names one.
+            EFFECT_TYPES.OVERREACH, EFFECT_TYPES.TRANSMUTE, EFFECT_TYPES.REFINE, EFFECT_TYPES.GOLDEN_TOUCH, EFFECT_TYPES.TREASURE_FIND
         ]));
     });
 

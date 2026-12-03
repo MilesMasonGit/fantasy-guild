@@ -190,6 +190,9 @@ export { fightReachFindings, lentSide } from '../../../src/systems/core/fightRea
 export { thornsFindings } from '../../../src/systems/core/thornsRule.js';
 // Drinks and scrolls never give the same effect, and XP is a scroll's alone: the boot audit's rule.
 export { drinkScrollFindings, SCROLL_RULE } from '../../../src/systems/core/scrollRule.js';
+// The scroll and drink specials: a rule giving one the game does not read yet, and an item's loot links (next tier, Refined by). The game's own rule and wording.
+export { specialsFindings, pendingRowsIn, pendingMessage, SPECIALS_RULE } from '../../../src/systems/core/specialsRule.js';
+export { nextTierOf, refinedByOf, refineYieldOf, refineProblemOf, REFINE_PROBLEM, LOOT_LINK_FIELDS } from '../../../src/config/registries/lootLinks.js';
 // Guild Hall stars that cannot open, name what is gone, or carry a rule the guild cannot hold (a retired Camp Reach star). The game's own rule and wording.
 export { hallStarFindings, hallRequiredFindings } from '../../../src/systems/core/hallStarRule.js';
 
