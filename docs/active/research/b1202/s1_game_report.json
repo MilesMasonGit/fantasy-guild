@@ -1,0 +1,194 @@
+{
+ "shots": [
+  {
+   "name": "s1_00_hall_before",
+   "settings": false,
+   "guidebook": false,
+   "windowLeft": null,
+   "navRight": 152,
+   "hallOpen": true,
+   "atlasOpen": false,
+   "encyclopediaOpen": false,
+   "bankOpen": false,
+   "selectedStar": "star_forestry_speed",
+   "hallDrawer": true,
+   "skyAt": [
+    -637,
+    -530
+   ],
+   "bubblesUncovered": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "s1_01_settings_over_hall",
+   "settings": true,
+   "guidebook": false,
+   "windowLeft": 152,
+   "navRight": 152,
+   "hallOpen": true,
+   "atlasOpen": false,
+   "encyclopediaOpen": false,
+   "bankOpen": false,
+   "selectedStar": "star_forestry_speed",
+   "hallDrawer": true,
+   "skyAt": [
+    -637,
+    -530
+   ],
+   "bubblesUncovered": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "s1_02_hall_after_settings_escape",
+   "settings": false,
+   "guidebook": false,
+   "windowLeft": null,
+   "navRight": 152,
+   "hallOpen": true,
+   "atlasOpen": false,
+   "encyclopediaOpen": false,
+   "bankOpen": false,
+   "selectedStar": "star_forestry_speed",
+   "hallDrawer": true,
+   "skyAt": [
+    -637,
+    -530
+   ],
+   "bubblesUncovered": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "s1_03_guidebook_over_atlas",
+   "settings": false,
+   "guidebook": true,
+   "windowLeft": 152,
+   "navRight": 152,
+   "hallOpen": false,
+   "atlasOpen": true,
+   "encyclopediaOpen": false,
+   "bankOpen": false,
+   "selectedStar": null,
+   "hallDrawer": false,
+   "skyAt": null,
+   "bubblesUncovered": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "s1_04_bank_after_guidebook",
+   "settings": false,
+   "guidebook": false,
+   "windowLeft": null,
+   "navRight": 152,
+   "hallOpen": false,
+   "atlasOpen": false,
+   "encyclopediaOpen": false,
+   "bankOpen": true,
+   "selectedStar": null,
+   "hallDrawer": false,
+   "skyAt": null,
+   "bubblesUncovered": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "s1_05_settings_over_encyclopedia",
+   "settings": true,
+   "guidebook": false,
+   "windowLeft": 152,
+   "navRight": 152,
+   "hallOpen": false,
+   "atlasOpen": false,
+   "encyclopediaOpen": true,
+   "bankOpen": false,
+   "selectedStar": null,
+   "hallDrawer": false,
+   "skyAt": null,
+   "bubblesUncovered": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "s1_06_encyclopedia_after_settings_closed",
+   "settings": false,
+   "guidebook": false,
+   "windowLeft": null,
+   "navRight": 152,
+   "hallOpen": false,
+   "atlasOpen": false,
+   "encyclopediaOpen": true,
+   "bankOpen": false,
+   "selectedStar": null,
+   "hallDrawer": false,
+   "skyAt": null,
+   "bubblesUncovered": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "s1_07_settings_over_atlas",
+   "settings": true,
+   "guidebook": false,
+   "windowLeft": 152,
+   "navRight": 152,
+   "hallOpen": false,
+   "atlasOpen": true,
+   "encyclopediaOpen": false,
+   "bankOpen": false,
+   "selectedStar": null,
+   "hallDrawer": false,
+   "skyAt": null,
+   "bubblesUncovered": [
+    true,
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "s1_08_bank_after_settings",
+   "settings": false,
+   "guidebook": false,
+   "windowLeft": null,
+   "navRight": 152,
+   "hallOpen": false,
+   "atlasOpen": false,
+   "encyclopediaOpen": false,
+   "bankOpen": true,
+   "selectedStar": null,
+   "hallDrawer": false,
+   "skyAt": null,
+   "bubblesUncovered": [
+    true,
+    true,
+    true,
+    true
+   ]
+  }
+ ],
+ "hallSame": true
+}
