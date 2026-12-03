@@ -17,7 +17,7 @@ import { GAP_PX, HEADER_PX, PITCH_PX, SPRITE_INSET_PX, STUB_PX } from './stubGeo
  */
 
 /** How long a copy stays out after its last landing, so the count can be read. */
-export const COPY_LINGER_MS = 900;
+export const COPY_LINGER_MS = 2700;
 
 /** How long a copy takes to slide back: the stubs' own slide. */
 const COPY_LEAVE_MS = ItemStubs.LEAVE_MS;
