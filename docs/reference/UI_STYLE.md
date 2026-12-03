@@ -101,17 +101,16 @@ the CMS, the Encyclopedia, Limes's lines and the docs. A source's own name
 |---|---|---|---|
 | **Speed** | A cycle takes less time | `WORK_TIME` (a time: negative is faster) | the Token |
 | **Yield** | Each cycle gives a little more | `YIELD` | the Token |
-| **Growth** | A resting Token refills sooner | `GROW_TIME` (a time: negative is faster) | the Token |
+| **Growth** | A depleted node comes back sooner: a vein's refresh, a Stump's regrowth, a Field's crop | `GROW_TIME` (a time: negative is faster) | the Token |
 | **XP** | More XP from the work | `XP_BONUS` | the Token |
 | **Double Loot** | A chance the whole cycle's output comes out doubled | `LOOT_MULT` | the Token |
 | **Double Item** | A chance one named item comes out doubled | `DOUBLE_DROP` | that item's line on the drop table |
 | **Preservation** | A chance a cycle uses none of its materials (ammo, Food, drinks, bait, recipe inputs) | `PRESERVATION` | the Token |
-| **Refresh** | A chance a cycle spends none of the Token's charges | `REFRESH` | the Token |
+| **Refresh** | A chance a cycle uses none of the Token's charges, failed or not; at 100 it never runs out (a building, a shrine's Nature's Blessing, the Motherlode perk; Can't Run Out was folded into it, its retired `NEVER_RUNS_OUT` read as this on load) | `REFRESH` | the Token |
 | **Lucky** | A higher chance on the Token's own rare drop table (a Vein's Gem) | `LUCKY` | the Token |
 | **Giant Harvest** | A chance a gathering cycle's drops come in at ten times (brief 620) | `GIANT_HARVEST` | none: a mat celebration says it (owner, 2026-11-12) |
 | **Efficiency** | A recipe needs fewer of an input | `INPUT_COST` (a cost: negative is cheaper) | the recipe's input |
-| **Abundance** | A Field gives more harvests when its crop ripens | `CROP_LOAD` | the Token |
-| **Can't Run Out** | A chance a cycle spends none of the Token's charges, failed or not (a shrine's blessing, the Motherlode perk); at 100 its Ends cell reads Never | `NEVER_RUNS_OUT` | the Token |
+| **Abundance** | A node comes back full with more charges: a vein refilled, a tree regrown, a Field ripe with more harvests (a brand-new node starts at its plain count) | `CROP_LOAD` | the Token |
 | **Free Replant** | A chance a Field's last harvest sows again with no seed (Farming perk) | `FREE_REPLANT` | the Token (a Field) |
 | **Grove Felling** | A chance a falling tree fells the touching trees of its kind (Forestry perk) | `GROVE_FELLING` | the Token (a tree) |
 | **Better Catch** | A chance a bite lands the next fish up (Fishing perk) | `BETTER_CATCH` | the Token (a water) |

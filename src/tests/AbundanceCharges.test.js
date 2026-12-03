@@ -24,6 +24,7 @@ import { renderStatement } from '../systems/effects/statementText.js';
 import { effectTagText } from '../ui/components/board/effectBadgeText.js';
 import { explainOf } from '../ui/components/base/effectExplain.js';
 import { buildRateBook, LIFECYCLE } from '../../cms/src/engine/ledger/rates.js';
+import { tokenCardModel, CARD_BLOCK } from '../ui/components/board/tokenCard.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
@@ -141,6 +142,7 @@ describe('a vein comes back full with the Abundance in reach', () => {
         expect(v.usesRemaining).toBe(5);
         expect(Respawn.fullChargesOf(v)).toBe(7);
         expect(NodeLife.chargesOf(v)).toEqual({ left: 5, full: 7 });
+        expect(tokenCardModel('ab_vein', v.id).blocks.find(b => b.id === CARD_BLOCK.CYCLE)).toMatchObject({ uses: 5, full: 7 });
     });
 
     it('it refills to its charges and the Abundance: 7, and a hero works all seven before it rests again', () => {

@@ -44,8 +44,8 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
  * (870 C2): a Summoned worker works only at its own skills and never fights, so one with Crime robs a
  * Hideout (Crime work is no fight) but is refused the guard a catch sets and the camp it robs. Every
  * cycle it finishes spends one charge, whatever the cycle did: a theft, a caught theft, a theft's
- * Echo (none more), a tree whose fall fells its grove, a cycle Can't Run Out keeps the Token's
- * charges for. Its stolen coins land as a hero's do.
+ * Echo (none more), a tree whose fall fells its grove, a cycle Refresh keeps the Token's charges
+ * for. Its stolen coins land as a hero's do.
  *
  * The content keeps summons to gathering (content_summoning.md, ruling 2; the summon audit names a
  * Crime summon): the Rogue here pins what the engine does if one is ever written.
@@ -92,7 +92,7 @@ registerTokenTypes({
     },
     sj_unending: {
         id: 'sj_unending', name: 'SJ Unending', tokenType: 'buff', rarity: 'common', theme: 'fixture', uses: null, sprite: 's_nature', requiresHero: false,
-        statements: [provides('stm_sj_unending', EFFECT_TYPES.NEVER_RUNS_OUT, 100)]
+        statements: [provides('stm_sj_unending', EFFECT_TYPES.REFRESH, 100)]
     },
     sj_vein: resource('sj_vein', {
         uses: 10, config: { skill: 'mining', skillRequired: 1, cycleTimeMs: 1000, xp: 1, inputs: [], outputs: [{ itemId: LOOT, chance: 100, minQty: 1, maxQty: 1 }] }
@@ -264,7 +264,7 @@ describe('⭐ the gathering perks charge a Summoned worker one cycle a cycle', (
         expect(feller.summon.charges).toBe(before - 1);
     });
 
-    it('a cycle Can\'t Run Out keeps the Token\'s charges for still spends the Summoned worker\'s', () => {
+    it('a cycle Refresh keeps the Token\'s charges for still spends the Summoned worker\'s', () => {
         const vein = placeAt('sj_vein', OAK_AT.x, OAK_AT.y);
         placeAt('sj_unending', OAK_AT.x, OAK_AT.y + 160);
         TileModifiers.rebuildAll();

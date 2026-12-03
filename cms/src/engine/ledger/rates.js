@@ -870,10 +870,10 @@ function growTime(book, typeId, baseMs, setup, guild, notes) {
  * The charges a node that comes back holds when it comes back full in this setup, as
  * `TileModifiers.withAbundance` reads them: its charges with the Abundance its neighbours and the
  * guild give it, narrowed to its work skill, a whole count never under one. `used`: the factors that
- * gave it.
+ * gave it. Its tile notes nothing: the work's own tile has noted what reaches this Token.
  */
-function fullCharges(book, def, charges, setup, guild, notes) {
-    const tile = tileOf(book, def, setup, NO_HERO, notes).scope;
+function fullCharges(book, def, charges, setup, guild) {
+    const tile = tileOf(book, def, setup, NO_HERO, NO_NOTES).scope;
     const resolve = makeResolver(tile, guild, NO_HERO);
     const { value, used } = resolve(EFFECT_TYPES.CROP_LOAD, charges, text(def.config?.skill) || TARGET_CATEGORIES.ALL, { withHero: false });
     const n = Math.round(Number(value));
@@ -952,7 +952,7 @@ function lifecycleOf(book, def, recipe, cycleMs, setup, guild, notes, kind, skil
         const restMs = Math.max(RESPAWN_MIN_MS, ms);
         // Only a camp moves a hero on to the next copy while this one rests.
         const members = setup.camp !== undefined && setup.camp !== null ? familyMembers(book, setup, skill) : 1;
-        const full = fullCharges(book, def, uses, setup, guild, notes);
+        const full = fullCharges(book, def, uses, setup, guild);
         const lives = Math.floor(full.charges / cost);
         return {
             kind: LIFECYCLE.REFILL, cycles: lives, restMs, members, charged: full.used,
@@ -987,7 +987,7 @@ function lifecycleOf(book, def, recipe, cycleMs, setup, guild, notes, kind, skil
         if (!ok) return { kind: LIFECYCLE.ONE_OFF, cycles, supplyPerHour: 0, used, why: 'its regrowth never comes back to it' };
         const growMs = steps.reduce((sum, s) => sum + s.ms, 0);
         const members = familyMembers(book, setup, skill);
-        const full = fullCharges(book, def, uses, setup, guild, notes);
+        const full = fullCharges(book, def, uses, setup, guild);
         const lives = Math.floor(full.charges / cost);
         return {
             kind: LIFECYCLE.REGROW, cycles: lives, steps, growMs, members, costs, charged: full.used,

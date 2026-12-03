@@ -766,7 +766,7 @@ export const MODIFIER_PALETTE = [
 
     // The gathering signature perks (Motherlode, Evergreen, Grove Feller, Master Angler): each a
     // chance, so the perk is 100 and a star or gear may hold less. Read at the worked Token through
-    // every scope, so a Token in reach may carry one too. Motherlode is Can't Run Out, above.
+    // every scope, so a Token in reach may carry one too. Motherlode is Refresh, above.
     {
         /**
          * Read by `Fields.harvested` on the harvest that ends a ripe Field, after its end roll: the

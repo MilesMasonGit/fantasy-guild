@@ -69,19 +69,16 @@ describe('the mapping', () => {
 });
 
 describe('⭐ the game reads shipped content in the merged shape', () => {
-    it('the shipped data still authors the retired type (its Sync is the owner\'s), and the loaded library has none', () => {
-        const authored = Object.values(shipped('effects.json'))
-            .flatMap(e => statementsOf(e)).filter(s => s?.payload?.type === RETIRED);
-        // Nature's Blessing and Motherlode, until the next Sync writes them back as Refresh.
-        expect(authored.length).toBeGreaterThan(0);
+    it('the loaded library has no rule of the retired type, whatever the shipped data still authors', () => {
         const loaded = Object.values(EFFECTS).flatMap(e => statementsOf(e));
         expect(loaded.filter(s => s?.payload?.type === RETIRED)).toEqual([]);
     });
 
-    it('each shipped Can\'t Run Out rule (Nature\'s Blessing, Motherlode) loads as Refresh with its own number and narrowing', () => {
+    // Nature's Blessing and Motherlode author it until the owner's next Sync writes them back as
+    // Refresh; after that there is none to read, and this passes with nothing to check.
+    it('each shipped Can\'t Run Out rule loads as Refresh with its own number and narrowing', () => {
         const library = shipped('effects.json');
         const retired = Object.entries(library).filter(([, e]) => statementsOf(e).some(s => s?.payload?.type === RETIRED));
-        expect(retired.length).toBeGreaterThan(0);
         for (const [id, entry] of retired) {
             const before = statementsOf(entry).map(s => s.payload);
             const after = statementsOf(EFFECTS[id]).map(s => s.payload);

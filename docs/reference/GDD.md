@@ -564,10 +564,10 @@ Field's charges; 10 by default) and its **ripe picture**.
   exactly what live play does.
 - **Supports in reach** (content shapes; the S8 pack ships them): a **Well**
   `Provides Grow Time −X %` to Fields (stacking to the standard floor, §7); a
-  **Composter** `Provides Crop Load +N` (or +X %) to Fields: more harvests a
+  **Composter** `Provides Abundance +N` (Crop Load, or +X %) to Fields: more harvests a
   crop ripens with, read once as it ripens (so the Field visibly holds more
   harvests; Yield would add crops per harvest and leave their number as it
-  was); a **Beehive** `Provides Double Item Chance` on the
+  was; Abundance reaches veins and trees the same way, §7); a **Beehive** `Provides Double Item Chance` on the
   crop (or Grants a seed) to Fields, and is itself a Farming node that **fills
   slowly with honey and wax**: a refill (it rests empty, then refills all at
   once, S0 Q10), sped by Fields or flowers in reach (`Provides Grow Time` to the
@@ -1715,16 +1715,22 @@ Tokens carry **named effects** from a shared library (`data/effects.json`,
   the cycle pays, so it averages the exact cost: 10 Coal at −12 % is 8.8, so 9 Coal four times in
   five and 8 one time in five; increases round alike, and there is no minimum of 1, so 1 Coal at
   −20 % is free one time in five. A cycle starts only with the cost rounded up in the Bank, and a
-  whole cost draws no chance; owner, 2026-11-11), **grow time** (a growth or a refill's rest, from neighbours
-  only), **crop load** (more harvests a Field's crop ripens with:
-  a Composter, §3 Farming; read once as it ripens), XP bonus (its fraction of XP paid by chance),
+  whole cost draws no chance; owner, 2026-11-11), **Growth** (grow time: a depleted node's refresh,
+  a Stump's regrowth, a Field's crop, a growth, from neighbours only), **Abundance** (crop load: more
+  charges a node that comes back holds when it is full again, read as a vein refills, a tree regrows
+  from its Stump or a Field's crop ripens, a whole count never under one; a brand-new node starts at
+  its plain count, and the card's "of N" reads the full count live; a Composter, §3 Farming), XP
+  bonus (its fraction of XP paid by chance),
   double loot (every drop of the cycle or kill, the bonus drops a building or a carried effect
   grants it included: owner, 2026-11-12), **double item chance** (a chance
   that one named item, when a cycle or a kill drops it, comes out doubled: the
-  Cleaver's Raw Beef), **Refresh** (a chance a cycle spends none of the Token's
-  charges, a Field's harvest included; a failed cycle still spends; rolled
-  once per finished cycle, from a building in reach or a Hall star, aimed by the rule's
-  Token and narrowed by skill), **Preservation** (a chance a cycle uses none of its
+  Cleaver's Raw Beef), **Refresh** (a chance a cycle uses none of the Token's
+  charges, a Field's harvest included, failed cycles too, so at 100 % a node never runs out;
+  rolled once per cycle that would spend, none at 100 % or with no rule; from a building in
+  reach, a shrine's Nature's Blessing, a Hall star or the Motherlode perk, sources added, aimed by
+  the rule's Token and narrowed by skill. Can't Run Out was folded into it: content still authoring
+  the retired `NEVER_RUNS_OUT` is read as Refresh as it loads, in the game and the CMS),
+  **Preservation** (a chance a cycle uses none of its
   materials: it still runs, makes its outputs and spends its charges, and a Field's owed
   seed is never paid for that crop (owner, 2026-11-11); a failed cycle still pays and never rolls.
   It also keeps a hero's ammo, Food, a drink's or work potion's new dose, a fight elixir's
