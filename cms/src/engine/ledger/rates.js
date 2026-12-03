@@ -13,7 +13,7 @@ import {
 import { neededToolOf, toolOf, toolMeets, toolItemFor, takesLure } from '../../../../src/config/registries/toolKinds.js';
 import { hasCatchPools, catchPoolsOf, poolKeyOf, poolBites } from '../../../../src/config/registries/catchPools.js';
 import { spotOf, arrivesByItself, spotRateOf } from '../../../../src/config/registries/fishingSpots.js';
-import { normaliseEventTable, isRunnable } from '../../../../src/config/eventTable.js';
+import { normaliseEventTable, isRunnable, EVENT_KIND } from '../../../../src/config/eventTable.js';
 import { lureOf, baitSavingOf, baitSpent, fishLevel, fishCycleMs, fishBait, fishXp } from '../../../../src/config/registries/fishRules.js';
 import { rareTableOf, rareEntryChances } from '../../../../src/config/registries/rareTables.js';
 import { normaliseHallSky, rankOf } from '../../../../src/config/hallStars.js';
@@ -919,6 +919,8 @@ function lifecycleOf(book, def, recipe, cycleMs, setup, guild, notes, kind, skil
     if (kind === WORK.FIGHT) return fightLifecycle(book, def, setup);
     if (kind === WORK.WATER && spotOf(def)) return spotLifecycle(book, def, cycleMs, setup, notes);
     if (kind === WORK.BUILD || kind === WORK.WATER) return { kind: LIFECYCLE.UNLIMITED, supplyPerHour: Infinity, used: new Set() };
+    const landed = eventNodeLifecycle(book, def, cycleMs, notes);
+    if (landed) return landed;
     const uses = neverWearsOut(def) ? null : (chargesOf(def) ?? def.uses ?? null);
     const cost = ownCycleCost(def);
     if (uses == null || !(cost > 0)) return { kind: LIFECYCLE.UNLIMITED, supplyPerHour: Infinity, used: new Set() };
@@ -973,8 +975,8 @@ function lifecycleOf(book, def, recipe, cycleMs, setup, guild, notes, kind, skil
 }
 
 /**
- * A fishing spot (`FishingSpots.js`): worked, it gives `100 / leaveChance` catches on average before
- * it moves on (a draw after each catch), then the guild waits for the next of its kind:
+ * A fishing spot (`FishingSpots.js`): it stays its time (`spot.stayMs`), worked or not, so a hero
+ * fishing it the whole stay makes that many whole catches, then the guild waits for the next of its kind:
  * - **By itself**, one every `everyMinutes` on average (each wait drawn from half to one and a half
  *   of it). With room for more than one (`most` over 1) the clock runs on while the hero fishes, so
  *   the next may be waiting; with room for one it is held till the spot goes, a whole wait after.
@@ -987,12 +989,14 @@ function lifecycleOf(book, def, recipe, cycleMs, setup, guild, notes, kind, skil
  * give, and what it gives on a small water such as the Starter Camp's pond. It never moves an event.
  *
  * Read as a refill: `cycles` catches, then a rest, so one hero's catches an hour are those the
- * spots bring, at most the hero's own pace. ⚠️ Not read: how long a spot nobody works stays, which
- * a hero fishing as spots come never meets.
+ * spots bring, at most the hero's own pace.
  */
 function spotLifecycle(book, def, cycleMs, setup, notes) {
     const spot = spotOf(def);
-    const cycles = spot.leaveChance > 0 ? 100 / spot.leaveChance : Infinity;
+    // A spot that never leaves is broken content (the content check names it): fished for good.
+    if (!(spot.stayMs > 0)) return { kind: LIFECYCLE.UNLIMITED, supplyPerHour: Infinity, used: new Set() };
+    const stayMs = spot.stayMs;
+    const cycles = Math.floor(stayMs / cycleMs);
     const used = new Set();
     let waitMs = null;
     let overlaps = false;
@@ -1021,11 +1025,29 @@ function spotLifecycle(book, def, cycleMs, setup, notes) {
     if (waitMs === null) {
         return { kind: LIFECYCLE.ONE_OFF, cycles, supplyPerHour: 0, used: new Set(), why: 'it never arrives by itself and no event lands it' };
     }
-    if (!Number.isFinite(cycles)) return { kind: LIFECYCLE.UNLIMITED, supplyPerHour: Infinity, used: new Set() };
-    const stayMs = cycles * cycleMs;
     const restMs = overlaps ? Math.max(0, waitMs - stayMs) : waitMs;
-    notes.assumptions.push({ source: def.id, what: 'arrivals', why: `a fishing spot: ${how}; it gives ${Math.round(cycles * 10) / 10} catches before it moves on` });
+    notes.assumptions.push({ source: def.id, what: 'arrivals', why: `a fishing spot: ${how}; it stays ${Math.round(stayMs / 6000) / 10} min, worked or not, ${cycles} catches` });
     return { kind: LIFECYCLE.REFILL, cycles, restMs, members: 1, supplyPerHour: HOUR_MS * cycles / (stayMs + restMs), used: new Set(), raisedBy: used };
+}
+
+/**
+ * A Token an event lands as a rich node (`EventClock.js`): it lands with no charges and stays its
+ * row's time (`durationMinutes`), worked or not, so a hero working it the whole stay makes that many
+ * whole cycles; then the event clock waits {@link MEAN_EVENT_WAIT_MS} on average after it goes, and it
+ * is its share of the events that can land, as an event's fishing spot is. Its authored charges are
+ * not read. Null for a Token no node event lands.
+ */
+function eventNodeLifecycle(book, def, cycleMs, notes) {
+    const rows = book.events.filter(e => e.typeId === def.id && e.kind === EVENT_KIND.NODE);
+    if (!rows.length) return null;
+    const total = book.events.reduce((n, e) => n + e.weight, 0);
+    const weight = rows.reduce((n, e) => n + e.weight, 0);
+    const share = total > 0 ? weight / total : 0;
+    const stayMs = rows.reduce((n, e) => n + e.weight * e.durationMinutes * 60000, 0) / weight;
+    const cycles = Math.floor(stayMs / cycleMs);
+    const restMs = MEAN_EVENT_WAIT_MS / share;
+    notes.assumptions.push({ source: def.id, what: 'arrivals', why: `an event's rich node: it lands with ${Math.round(share * 1000) / 10} % of the events, every ${Math.round(MEAN_EVENT_WAIT_MS / 60000)} min on average after one goes, and stays ${Math.round(stayMs / 6000) / 10} min, worked or not, ${cycles} cycles` });
+    return { kind: LIFECYCLE.REFILL, cycles, restMs, members: 1, supplyPerHour: HOUR_MS * cycles / (stayMs + restMs), used: new Set() };
 }
 
 /**

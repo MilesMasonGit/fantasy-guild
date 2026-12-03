@@ -75,17 +75,24 @@ describe('FS, the fishing scenario', () => {
         expect(GameState.state.heroes.filter(h => h.equipment.includes('bench_lure'))).toHaveLength(2);
     });
 
-    it('over its warm-up and measured window spots arrive, are fished, and move on', () => {
+    it('over its warm-up and measured window spots arrive, are fished, leave when their stay is up (never because of a catch), and arrive again', () => {
         resetMatTuning();
         GameState.initNew();
         InventoryManager.init();
         fishingScenario.build({ fixtures, setMatTuning });
         TileModifiers.rebuildAll();
         const { warmup, measure } = fishingScenario.ticks();
-        const seen = { landed: 0, left: 0, caught: 0, fish: new Set() };
+        const seen = { landed: 0, left: 0, caught: 0, fish: new Set(), stays: [], reasons: new Set() };
+        const landedAt = new Map();
+        let now = 0;
         const offs = [
-            EventBus.subscribe(BOARD_EVENTS.SPOT_LANDED, () => { seen.landed++; }),
-            EventBus.subscribe(BOARD_EVENTS.SPOT_LEFT, () => { seen.left++; }),
+            EventBus.subscribe(BOARD_EVENTS.SPOT_LANDED, (p) => { seen.landed++; landedAt.set(p.instanceId, { at: now, typeId: p.typeId }); }),
+            EventBus.subscribe(BOARD_EVENTS.SPOT_LEFT, (p) => {
+                seen.left++;
+                seen.reasons.add(p.reason);
+                const landed = landedAt.get(p.instanceId);
+                if (landed) seen.stays.push({ typeId: landed.typeId, ms: now - landed.at });
+            }),
             EventBus.subscribe(BOARD_EVENTS.CYCLE_COMPLETE, (p) => {
                 if (!p?.produced?.length) return;
                 seen.caught++;
@@ -93,13 +100,20 @@ describe('FS, the fishing scenario', () => {
             })
         ];
         try {
-            for (let i = 0; i < warmup + measure; i++) GameLoop.runHandlers(100);
+            for (let i = 0; i < warmup + measure; i++) { GameLoop.runHandlers(100); now += 100; }
         } finally {
             offs.forEach(off => off());
         }
         expect(seen.landed).toBeGreaterThan(6);
         expect(seen.left).toBeGreaterThan(0);
         expect(seen.caught).toBeGreaterThan(20);
+        // Every spot that left went when its stay was up (3 minutes, 5 for the Oyster Bed), worked or not.
+        expect([...seen.reasons]).toEqual([FishingSpots.LEFT.TIME_UP]);
+        expect(seen.stays.length).toBeGreaterThan(0);
+        for (const stay of seen.stays) {
+            const whole = (stay.typeId === 'bench_rare_spot' ? 5 : 3) * 60000;
+            expect(Math.abs(stay.ms - whole), `${stay.typeId} stayed ${stay.ms} ms`).toBeLessThanOrEqual(100);
+        }
         // The lure is carried, picks its Cod and breaks now and then.
         expect(InventoryManager.getItemCount('bench_lure')).toBeLessThan(1000);
         expect(InventoryManager.getItemCount('bench_lure')).toBeGreaterThan(800);

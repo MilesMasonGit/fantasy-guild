@@ -10,6 +10,7 @@ import * as TimedChanges from '../../../systems/board/TimedChanges.js';
 import * as Fields from '../../../systems/board/Fields.js';
 import * as Demolition from '../../../systems/board/Demolition.js';
 import * as EventTokens from '../../../systems/board/EventTokens.js';
+import * as NodeLife from '../../../systems/board/NodeLife.js';
 import * as Shrines from '../../../systems/board/Shrines.js';
 import { t } from '../../../i18n/index.js';
 import { countdownText, lengthText } from '../../../utils/Formatters.js';
@@ -51,10 +52,8 @@ export function liveTimerSources() {
         workerOf: BoardState.workerOf,
         demolishMs: Demolition.DEMOLISH_MS,
         eventLeave: (instance) => {
-            const inMs = EventTokens.leavesInMs(instance);
-            if (inMs == null) return null;
-            const buff = EventTokens.isEventBuff(instance);
-            return { inMs, totalMs: buff ? EventTokens.lastsMsOf(instance) : EventTokens.UNWORKED_LEAVE_MS, buff };
+            const leave = NodeLife.leaveOf(instance);
+            return leave ? { ...leave, buff: EventTokens.isEventBuff(instance) } : null;
         },
         spawnerStatus: SpawnerSystem.spawnerStatus,
         spawnInterval: SpawnerSystem.intervalOf,
@@ -111,7 +110,7 @@ export function demolitionLine(instance, src) {
         : { kind: TIMER_KIND.DEMOLITION, icon: 'clock', label: 'Marked for demolition', text: '–', tip: 'Marked for demolition: waiting for a hero with Construction', tone: 'warning' };
 }
 
-/** An event Token's time until it expires (a buff's time, a node's hour). */
+/** A timed node's time until it leaves the mat, worked or not: an event's time, a fishing spot's stay. */
 export function leaveLine(leave) {
     return {
         kind: TIMER_KIND.LEAVE, icon: 'clock', label: t('events.card.leaving'), text: countdownText(leave.inMs),

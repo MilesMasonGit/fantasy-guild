@@ -178,11 +178,12 @@ function registerFixtures() {
             field: { emptySprite: 't_farmland', startsWith: CROP },
             statements: [{ id: 'stm_sc_field_works', keyword: KEYWORD.STATION, payload: { skill: 'farming', stationKind: 'field' } }]
         },
+        // Old content that moved it on after every catch: the chance is no longer read, and it has no stay.
         [SPOT]: node(SPOT, 'Fixture Spot', 'fishing', 1, {
-            uses: null, spot: { water: [], everyMinutes: 0, most: 1, leaveChance: 100, unworkedMinutes: 0 }
+            uses: null, spot: { water: [], everyMinutes: 0, most: 1, leaveChance: 100 }
         }),
         [DRIFTING_SPOT]: node(DRIFTING_SPOT, 'Fixture Drifting Spot', 'fishing', 1, {
-            uses: null, spot: { water: [], everyMinutes: 0, most: 1, leaveChance: 0, unworkedMinutes: 1 }
+            uses: null, spot: { water: [], everyMinutes: 0, most: 1, stayMinutes: 1 }
         }),
         [WOLF]: enemy(WOLF, 'Fixture Wolf', { level: 4 }),
         // Its kill's XP written beside its level, in place of the level's.
@@ -552,21 +553,25 @@ describe('a study never wears what it studies', () => {
         expect(Fields.growMsOf(field)).toBe(GROW_MS / 2);
     });
 
-    it('a Fishing Spot that moves on after every catch stays put under study', () => {
+    it('a Fishing Spot whose old content moved it on after every catch stays put under study: no catch moves a spot on', () => {
         const { node: spot } = build({ nodeType: SPOT });
         step(STUDY_MS * 10 + 200);
         expect(Mastery.xpOf(SPOT)).toBe(10);
         expect(BoardState.getTokenById(spot.id)).not.toBeNull();
     });
 
-    it('a studied spot is worked: it does not drift off unworked while its Laboratory studies it', () => {
+    it('a studied spot leaves when its stay is up, like every spot: the study holds nothing', () => {
         const { node: spot } = build({ nodeType: DRIFTING_SPOT });
-        step(90_000, 1000);
+        step(59_000, 1000);
         expect(BoardState.getTokenById(spot.id)).not.toBeNull();
-        expect(Mastery.xpOf(DRIFTING_SPOT)).toBeGreaterThan(30);
-        // With nobody studying it, it drifts off after its minute.
+        expect(Mastery.xpOf(DRIFTING_SPOT)).toBeGreaterThan(10);
+        step(2_000, 1000);
+        expect(BoardState.getTokenById(spot.id)).toBeNull();
+        // With nobody studying it, it goes at the same moment.
         const { node: alone } = build({ nodeType: DRIFTING_SPOT, hero: false });
-        step(61_000, 1000);
+        step(59_000, 1000);
+        expect(BoardState.getTokenById(alone.id)).not.toBeNull();
+        step(2_000, 1000);
         expect(BoardState.getTokenById(alone.id)).toBeNull();
     });
 

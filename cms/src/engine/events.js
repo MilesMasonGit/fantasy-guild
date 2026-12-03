@@ -21,7 +21,10 @@ export function newEventRow(id) {
   return { id, name: '', typeId: '', kind: EVENT_KIND.NODE, weight: 10, ground: [], biomes: [] };
 }
 
-/** One row as Sync writes it: its fields in one order; a buff's time only on a buff. */
+/**
+ * One row as Sync writes it: its fields in one order; its time on the mat on a buff, and on a rich
+ * node once one is set (a node row with none stays as it was: the game reads the bridged hour).
+ */
 export function eventRowFile(row, id) {
   const out = {
     id: row.id || id,
@@ -34,6 +37,7 @@ export function eventRowFile(row, id) {
   };
   if (typeof row.goodbye === 'string' && row.goodbye.trim()) out.goodbye = row.goodbye.trim();
   if (out.kind === EVENT_KIND.BUFF) out.durationMinutes = Number(row.durationMinutes) > 0 ? Number(row.durationMinutes) : 0;
+  else if (out.kind === EVENT_KIND.NODE && Number(row.durationMinutes) > 0) out.durationMinutes = Number(row.durationMinutes);
   return out;
 }
 

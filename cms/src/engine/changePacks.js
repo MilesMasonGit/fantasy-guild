@@ -195,6 +195,11 @@ function retiredTokenFieldErrors(value, label) {
     if (value.endChance !== undefined) {
         out.push(`${label}: "value.endChance" is retired; a node that comes back holds Charges: write "value.uses", a whole number of 1 or more, and leave the chance out.`);
     }
+    if (isPlainObject(value.spot)) {
+        for (const field of ['leaveChance', 'unworkedMinutes']) {
+            if (value.spot[field] !== undefined) out.push(`${label}: "value.spot.${field}" is retired; a fishing spot stays a set time, worked or not: write "value.spot.stayMinutes" and leave it out.`);
+        }
+    }
     if (isPlainObject(value.grows) && value.grows.needsNearby !== undefined) {
         out.push(`${label}: "value.grows.needsNearby" is retired; a Stump's Forest is worked out from what plants its tree: leave the list out.`);
     }

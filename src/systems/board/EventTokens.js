@@ -3,8 +3,7 @@
 import { EventBus } from '../core/EventBus.js';
 import { BOARD_EVENTS } from './boardEvents.js';
 import { getTokenType } from '../../config/registries/tokenRegistry.js';
-import { EVENT_KIND } from '../../config/eventTable.js';
-import { UNWORKED_LEAVE_MS } from '../../config/eventTiming.js';
+import { EVENT_KIND, DEFAULT_NODE_MINUTES } from '../../config/eventTable.js';
 import { t } from '../../i18n/index.js';
 import * as BoardState from './BoardState.js';
 
@@ -13,17 +12,16 @@ import * as BoardState from './BoardState.js';
  * carries one extra field, saved with the board:
  *
  * ```js
- * instance.event = { id, kind: 'node' | 'buff', name, lastsMs? }   // lastsMs: a buff's time on the mat
+ * instance.event = { id, kind: 'node' | 'buff', name, lastsMs }   // lastsMs: its time on the mat
  * ```
  *
  * Everything else about it is its Token type's: a rich node is worked like any node (every boost,
- * Lucky, Giant Harvest and its rare table apply) and leaves at 0 charges like any Token without a
- * `respawn` (`Charges.destroyToken`); a buff Token's `Provides` reaches the Tokens around it like
- * any building's, adding to theirs inside the same limits.
+ * Lucky, Giant Harvest and its rare table apply) but lands with no charges, so it never runs out; a
+ * buff Token's `Provides` reaches the Tokens around it like any building's, adding to theirs inside
+ * the same limits.
  *
- * Two ways out are clocks, rows of `TimedChanges.HANDLERS` on `clocks[EVENT_CLOCK]`:
- * - a **buff** leaves when its time is up ({@link lastsMsOf});
- * - a **rich node** leaves after {@link UNWORKED_LEAVE_MS} (about an hour), worked or not.
+ * Its one way out is a clock, `TimedChanges`' `event_time_up` row on `clocks[EVENT_CLOCK]`: it leaves
+ * when its time is up ({@link lastsMsOf}), worked or not.
  *
  * Demolishing one takes a Construction hero, like any Token (`Demolition.mark`). It never counts toward the mat's Token
  * cap (`MatCap.countsTowardCap`): an event must not stop the player building.
@@ -34,7 +32,8 @@ import * as BoardState from './BoardState.js';
 /** The key in `instance.clocks` an event Token's way out counts on. */
 export const EVENT_CLOCK = 'eventMs';
 
-export { UNWORKED_LEAVE_MS };
+/** A rich node's time when its Token carries none (an older save): its row's bridged hour. */
+const NODE_STAY_MS = DEFAULT_NODE_MINUTES * 60 * 1000;
 
 /** Why an event Token left the mat (`BOARD_EVENTS.EVENT_ENDED`'s `reason`). */
 export const ENDED = Object.freeze({
@@ -77,22 +76,26 @@ export function isEventNode(instance) {
     return eventOf(instance)?.kind === EVENT_KIND.NODE;
 }
 
-/** A buff's whole time on the mat, in game ms (0 for anything else). */
+/**
+ * An event Token's whole time on the mat, in game ms, worked or not: what it landed with. A rich node
+ * an older save landed without one stays its row's bridged hour. 0 for anything else.
+ */
 export function lastsMsOf(instance) {
-    if (!isEventBuff(instance)) return 0;
-    const ms = Number(instance.event.lastsMs);
-    return ms > 0 ? ms : 0;
+    const event = eventOf(instance);
+    if (!event) return 0;
+    const ms = Number(event.lastsMs);
+    if (ms > 0) return ms;
+    return event.kind === EVENT_KIND.NODE ? NODE_STAY_MS : 0;
 }
 
 /**
- * How long until an event Token leaves by its clock, in game ms, for the hover plate and the card:
- * a buff's time left; a rich node's hour left, worked or not. Null for any other Token.
+ * How long until an event Token leaves by its clock, in game ms, worked or not: for the banner and
+ * the away summary. Null for any other Token (`NodeLife.leaveOf` reads every timed node).
  */
 export function leavesInMs(instance) {
+    if (!isEventToken(instance)) return null;
     const elapsed = Number(instance?.clocks?.[EVENT_CLOCK]) || 0;
-    if (isEventBuff(instance)) return Math.max(0, lastsMsOf(instance) - elapsed);
-    if (isEventNode(instance)) return Math.max(0, UNWORKED_LEAVE_MS - elapsed);
-    return null;
+    return Math.max(0, lastsMsOf(instance) - elapsed);
 }
 
 /** What `BOARD_EVENTS.EVENT_ENDED` says about an event Token that left from `at`. */

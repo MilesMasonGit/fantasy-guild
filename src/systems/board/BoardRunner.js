@@ -669,9 +669,6 @@ function completeCycle(instance, def, io, heroId, config = def.config, overMs = 
     // ⚠️ After every other draw of the cycle's work: the tool it used may break.
     Breakage.afterWorkCycle(heroId, def, instance);
 
-    // A fishing spot may move on after a catch, last since it takes the Token off the mat.
-    if (caught) FishingSpots.afterCatch(instance, def);
-
     // A Summoned worker spends a charge for the cycle, and at none leaves: last, once it has landed.
     Summons.afterWorkCycle(heroId);
 }

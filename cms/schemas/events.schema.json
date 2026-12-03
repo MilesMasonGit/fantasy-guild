@@ -17,7 +17,7 @@
         "ground": { "type": "array", "items": { "type": "string", "enum": ["water", "shore", "grass", "stone"] }, "description": "Stands-on words it may land on (the old rock and sand are read as stone); empty: wherever its Token may stand." },
         "biomes": { "type": "array", "items": { "type": "string" }, "description": "Region biomes it may land in; empty: any Region." },
         "goodbye": { "type": "string", "description": "The line on the banner when the event leaves, by any way; empty: the game says the event has gone." },
-        "durationMinutes": { "type": "number", "minimum": 0, "description": "A buff's time on the mat, in minutes." }
+        "durationMinutes": { "type": "number", "minimum": 0, "description": "Its time on the mat, in minutes, worked or not: a buff's and a rich node's alike (a node with none stays 60, a bridge)." }
       }
     }
   }

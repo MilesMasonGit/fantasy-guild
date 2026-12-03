@@ -12,7 +12,6 @@ import * as Growth from './Growth.js';
 import * as Fields from './Fields.js';
 import * as EventTokens from './EventTokens.js';
 import * as FishingSpots from './FishingSpots.js';
-import * as Laboratories from './Laboratories.js';
 import { growTimeOf } from './TileModifiers.js';
 import { ownGateMet } from './Groves.js';
 import { ALERT } from './boardEvents.js';
@@ -27,9 +26,9 @@ import { logger } from '../../utils/Logger.js';
  * Spawner intervals are one more row of the {@link HANDLERS} table; the attempt itself lives in
  * `SpawnerSystem.js`. So is a resting Token's way back (`respawn`, refill or regrow), whose rules
  * live in `Respawn.js`, and a Field's crop sowing and ripening (`Fields.js`). Passive Production pays several lines on its own clock, so {@link tick} runs
- * it beside the table (`PassiveProduction.advance`). An event Token's way out (a buff's time up, a
- * rich node's hour running out) is two more rows, and a fishing spot drifting off unworked one more
- * (`EventTokens.js`, `FishingSpots.js`): the only rows that take a Token off the mat.
+ * it beside the table (`PassiveProduction.advance`). An event Token's time up is one more row, and a
+ * fishing spot's stay running out one more (`EventTokens.js`, `FishingSpots.js`): the only rows that
+ * take a Token off the mat.
  *
  * State (saved, on the instance): `instance.clocks = { growMs, spawnMs, … }`, elapsed ms, created
  * only on a Token that has a timed block, absent reads as 0. A change is a transform
@@ -223,16 +222,15 @@ export const HANDLERS = [
         }
     },
     {
-        // A fishing spot drifts off after a while with nobody working it (`FishingSpots.js`): its
-        // clock is held at zero while a hero works it, so the while counts from when they let go.
-        id: 'spot_unworked',
+        // A fishing spot leaves when its stay is up, counted from landing, worked or not
+        // (`FishingSpots.js`). One landed as an event stays its event's time instead (its clock held).
+        id: 'spot_time_up',
         clock: FishingSpots.SPOT_CLOCK,
         replaces: true,
-        // A spot a Laboratory studies is worked too (`Laboratories.isStudied`).
-        idleWhile: (instance) => BoardState.workerOf(instance.id) !== null || Laboratories.isStudied(instance),
-        applies: (instance, def) => FishingSpots.unworkedMsOf(def) > 0,
-        dueMs: (instance, def) => FishingSpots.unworkedMsOf(def),
-        fire: (instance) => (FishingSpots.leave(instance, FishingSpots.LEFT.UNWORKED) ? REMOVED : null)
+        idleWhile: (instance) => spotStayHeld(instance),
+        applies: (instance, def) => FishingSpots.stayMsOf(def) > 0,
+        dueMs: (instance, def) => FishingSpots.stayMsOf(def),
+        fire: (instance) => (FishingSpots.leave(instance, FishingSpots.LEFT.TIME_UP) ? REMOVED : null)
     },
     {
         // A resting Token refills in place after its rest. One-shot: the clock is gone once it
@@ -266,26 +264,27 @@ export const HANDLERS = [
         }
     },
     {
-        // An event buff's time on the mat (`EventTokens.js`): it leaves when its time is up.
+        // An event Token's time on the mat (`EventTokens.js`), a buff's or a rich node's: it leaves
+        // when its time is up, worked or not.
         id: 'event_time_up',
         clock: EventTokens.EVENT_CLOCK,
         replaces: true,
         perInstance: true,
-        applies: (instance) => EventTokens.isEventBuff(instance),
+        applies: (instance) => EventTokens.isEventToken(instance),
         dueMs: (instance) => EventTokens.lastsMsOf(instance),
-        fire: (instance) => (EventTokens.leave(instance, EventTokens.ENDED.TIME_UP) ? REMOVED : null)
-    },
-    {
-        // An event's rich node leaves when its hour is up, worked or not.
-        id: 'event_unworked',
-        clock: EventTokens.EVENT_CLOCK,
-        replaces: true,
-        perInstance: true,
-        applies: (instance) => EventTokens.isEventNode(instance),
-        dueMs: () => EventTokens.UNWORKED_LEAVE_MS,
         fire: (instance) => (EventTokens.leave(instance, EventTokens.ENDED.TIME_UP) ? REMOVED : null)
     }
 ];
+
+/**
+ * ⭐ Whether a fishing spot's stay stands at zero: only for a spot landed as an event, whose event's
+ * own time rules it. A spot a hero works or a Laboratory studies leaves at its time like every spot;
+ * to let a studied spot stay while studied instead, hold it here while
+ * `Laboratories.isStudied(instance)` too.
+ */
+function spotStayHeld(instance) {
+    return EventTokens.isEventToken(instance);
+}
 
 /** What a handler's `fire` returns when the Token left the mat: nothing stands there now. */
 export const REMOVED = Object.freeze({ removed: true });
