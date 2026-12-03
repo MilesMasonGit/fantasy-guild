@@ -1,7 +1,9 @@
 // An item's Use: what using it from the Bank gives, at once, with no hero (a leaf module)
 //
 // ⚠️ THE CMS IMPORTS THIS FILE ACROSS THE PROJECT BOUNDARY (the item editor, the ledger, the audits).
-// Pure, with no imports.
+// Pure: its one import (`chestTables.js`) is pure too.
+
+import { chestOf } from './chestTables.js';
 
 /**
  * `use: { drops: [{ itemId, chance, minQty, maxQty }] }` on an item. Each copy used rolls every line
@@ -47,9 +49,9 @@ export function itemUseDropsOf(item) {
     return drops;
 }
 
-/** Whether an item can be used from the Bank: its Use keeps at least one drop. */
+/** Whether an item can be used from the Bank: its Use keeps at least one drop, or it is a chest with a table (`chestTables.js`). */
 export function hasUse(item) {
-    return itemUseDropsOf(item).length > 0;
+    return itemUseDropsOf(item).length > 0 || chestOf(item) !== null;
 }
 
 const USE_SOURCE = 'use:';

@@ -27,6 +27,7 @@ import { coinWorthOf } from '../../../config/registries/itemCoins.js';
 import { HIDEOUT_KIND, robbedEnemyOf, isBossCampIn, crimeLevelOf, caughtCurveOf } from '../../../config/registries/crime.js';
 import { shopBandsOf } from '../../../config/shopBands.js';
 import { itemUseDropsOf, usedItemOfSource } from '../../../config/registries/itemUse.js';
+import { chestOf, chestEntryShares } from '../../../config/registries/chestTables.js';
 
 /**
  * Two engines over one picture of the content (`buildWorld`), shared by the CMS's ledger views and
@@ -670,13 +671,17 @@ export function buildWorld(content = {}, { tierLevels = null } = {}) {
 
     // An item's Use: one copy spent from the Bank pays its drops at once, with no hero, station or
     // time (`ItemUse.applyItemUse`). Its cycle is 0, so a tree charges it no hero time beyond the item's own.
+    // A Treasure Chest's Use opens it for one entry of its table, each at its share of the openings.
     for (const [id, def] of Object.entries(items)) {
-        const drops = itemUseDropsOf(def);
-        if (!drops.length) continue;
+        const chest = chestOf(def);
+        const drops = chest ? [] : itemUseDropsOf(def);
+        if (!chest && !drops.length) continue;
         const self = itemKey(id);
         add({
             id: `use:${id}`, how: HOW.USE, via: self, needs: [self], inputs: [{ key: self, quantity: 1 }], cycleMs: 0,
-            gives: drops.map(o => ({ key: itemKey(o.itemId), chance: chanceOf(o), perCycle: quantityOf(o) * chanceOf(o), ...amountOf(o) }))
+            gives: chest
+                ? chestEntryShares(chest).map(({ entry, share }) => ({ key: itemKey(entry.itemId), chance: share, perCycle: share * (entry.minQty + entry.maxQty) / 2, min: entry.minQty, max: entry.maxQty }))
+                : drops.map(o => ({ key: itemKey(o.itemId), chance: chanceOf(o), perCycle: quantityOf(o) * chanceOf(o), ...amountOf(o) }))
         });
     }
 

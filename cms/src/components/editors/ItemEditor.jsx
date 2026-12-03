@@ -15,6 +15,7 @@ import GearLevelField from './GearLevelField';
 import GearDefenceFields from './GearDefenceFields';
 import FishingItemFields from './FishingItemFields';
 import UseBlock from './UseBlock';
+import ChestBlock from './ChestBlock';
 import PlanFields from '../shared/PlanFields';
 import { coinWorthFromValue, isCoinWorthPinned } from '../../engine/ledger/coins.js';
 import { resolveSpritePath } from '../../../../src/utils/AssetManager.js';
@@ -671,6 +672,8 @@ export default function ItemEditor() {
       </Section>
 
       <UseBlock item={item} onPatch={(patch) => updateItem(activeId, patch)} />
+
+      <ChestBlock item={item} onPatch={(patch) => updateItem(activeId, patch)} />
 
       <Section title="Value" icon={<Lock size={14} />}>
         <div className="grid grid-cols-2 gap-4 mb-4">

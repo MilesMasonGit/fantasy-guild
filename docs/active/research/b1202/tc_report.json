@@ -1,0 +1,58 @@
+[
+ {
+  "setup": {
+   "usable": true,
+   "held": 3
+  },
+  "bankBefore": {
+   "item_tc_forestry_chest": 3,
+   "item_oak_wood": 10,
+   "item_apple_seed": 0,
+   "item_bird_nest": 0
+  }
+ },
+ {
+  "tile": {
+   "x": 1095.328125,
+   "y": 120,
+   "w": 103.65625,
+   "h": 103.65625
+  }
+ },
+ {
+  "tip": null
+ },
+ {
+  "drawerOpened": {
+   "shown": "item_tc_forestry_chest",
+   "use": "Use 2",
+   "result": null
+  }
+ },
+ {
+  "openedOne": {
+   "shown": "item_tc_forestry_chest",
+   "use": "Use 1",
+   "result": "Used 1 Forestry Chest: 3 Oak Wood."
+  },
+  "bank": {
+   "item_tc_forestry_chest": 2,
+   "item_oak_wood": 13,
+   "item_apple_seed": 0,
+   "item_bird_nest": 0
+  }
+ },
+ {
+  "openedRest": {
+   "shown": "item_oak_wood",
+   "use": null,
+   "result": "Used 2 Forestry Chest: 8 Oak Wood."
+  },
+  "bank": {
+   "item_tc_forestry_chest": 0,
+   "item_oak_wood": 21,
+   "item_apple_seed": 0,
+   "item_bird_nest": 0
+  }
+ }
+]

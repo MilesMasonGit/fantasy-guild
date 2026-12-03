@@ -46,6 +46,7 @@ import { effectStackFindings } from './effectStackRule.js';
 import { fightReachFindings } from './fightReachRule.js';
 import { thornsFindings } from './thornsRule.js';
 import { drinkScrollFindings, SCROLL_RULE } from './scrollRule.js';
+import { auditChests } from './chestAudit.js';
 import { authoredEvents } from '../../config/registries/eventRegistry.js';
 import { eventProblems, EVENT_BIOMES } from '../../config/eventTable.js';
 import { worldTables } from '../../config/registries/worldTablesRegistry.js';
@@ -935,7 +936,7 @@ export function auditContent({ starterCamp = null } = {}) {
     const out = [];
     const steps = [
         auditTokens, auditEffects, auditItems, auditItemEffects, auditLifecycle, auditUnknownRefs, auditTools, auditSpots, auditSummons, auditFish, auditCrime, auditPerks, auditMastery, auditHallStars,
-        auditGearDefence, auditEffectStacks, auditFightReach, auditThorns, auditDrinksAndScrolls, auditCoinWorth, auditEvents, auditWorldBiomes,
+        auditGearDefence, auditEffectStacks, auditFightReach, auditThorns, auditDrinksAndScrolls, auditChests, auditCoinWorth, auditEvents, auditWorldBiomes,
         (o) => auditStarterCamp(o, starterCamp)
     ];
     for (const step of steps) {
