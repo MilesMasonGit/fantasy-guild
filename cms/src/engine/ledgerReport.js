@@ -7,7 +7,7 @@ import { calibrationFindings } from './calibrationStatus.js';
 import { workspaceOriginFindings, baseWorldTables } from './ledgerWorld.js';
 import { plannedTables } from './ledger/world.js';
 import { economyFindings } from './ledger/economy.js';
-import { SKILLS, expandBearer, auditLifecycleBlocks, findUnknownRefs, toolFindings, fightReachFindings, drinkScrollFindings } from '../utils/constants';
+import { SKILLS, expandBearer, auditLifecycleBlocks, findUnknownRefs, toolFindings, fightReachFindings, drinkScrollFindings, chestFindings } from '../utils/constants';
 
 /**
  * The ledger's engines over the CMS workspace (`src/systems/progression/ledger/engine.js`): every entry's
@@ -83,6 +83,8 @@ export function gameRuleFindings(state = {}) {
     for (const f of fightReachFindings({ tokens, items, effects: library })) push(f, f.severity === 'warning' ? SEVERITY.WARN : SEVERITY.BLOCK);
     // A drink and a scroll giving the same effect, or a drink giving XP: blocks a pack that adds one (the shipped XP drinks are already there, so they block nothing).
     for (const f of drinkScrollFindings({ items, effects: library })) push(f, SEVERITY.BLOCK);
+    // A Treasure Chest with no table, naming no skill or an item that does not exist, or a second chest for a skill.
+    for (const f of chestFindings({ items, isSkill: (id) => SKILLS.some((s) => s.id === id) })) push(f, SEVERITY.BLOCK);
     return out;
 }
 

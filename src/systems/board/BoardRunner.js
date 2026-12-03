@@ -34,6 +34,7 @@ import * as StatusApplication from './StatusApplication.js';
 import * as EffectFeedback from './EffectFeedback.js';
 import * as RareDrops from './RareDrops.js';
 import * as RareTables from './RareTables.js';
+import * as TreasureChests from './TreasureChests.js';
 import * as OutputRules from './OutputRules.js';
 import * as CycleSavings from './CycleSavings.js';
 import * as Fortune from './Fortune.js';
@@ -365,6 +366,9 @@ function landOutputs(made, { doubled, giant }) {
         const block = io.steal ? io.steal.table.block : def;
         const find = sure?.entry ? RareTables.sureFind(id, block, config.skill) : RareTables.rollRareTable(id, block, config.skill);
         if (find) landLine(find.entry, (sprite) => RareDrops.noteRareFind(sprite, find.chance, id));
+        // The hero's chance at the skill's Treasure Chest: no chance, no draw.
+        const chest = TreasureChests.dropChest(id, made.heroId, config.skill);
+        if (chest) produced.push(chest);
     }
     // BONUS_DROP, skipped entirely on a failed cycle: nothing happened, so nothing drops. Double Loot
     // and Giant Harvest multiply it as they do the Token's own drops.

@@ -247,6 +247,18 @@ function renameInRecipePools(pools, oldId, newId) {
     return touched ? next : pools;
 }
 
+/** Repoint the item ids a chest table (`chest.entries`) names, on every item that has one. */
+function renameInChests(items, oldId, newId) {
+    return Object.fromEntries(
+        Object.entries(items).map(([id, value]) => {
+            if (!value?.chest) return [id, value];
+            let touched = false;
+            const chest = remapItemIdsDeep(value.chest, oldId, newId, () => { touched = true; });
+            return [id, touched ? { ...value, chest } : value];
+        })
+    );
+}
+
 /**
  * Move an entity to a new id and repoint everything that referenced it.
  *
@@ -264,11 +276,13 @@ function performRename(state, oldId, newId, entityType) {
 
     // Rebuild the collection preserving insertion order, so renaming an entity
     // does not jump it to the end of the sidebar list.
-    const renamed = Object.fromEntries(
+    let renamed = Object.fromEntries(
         Object.entries(collection).map(([id, value]) =>
             id === oldId ? [newId, { ...value, id: newId }] : [id, value]
         )
     );
+    // A Treasure Chest's table names items inside the items collection itself.
+    if (entityType === 'item') renamed = renameInChests(renamed, oldId, newId);
 
     // A save holding the old id follows it to the new one, once a Sync has carried the rename to the game.
     const patch = { [collectionKey]: renamed, renames: recordRename(state.renames, collectionKey, oldId, newId) };

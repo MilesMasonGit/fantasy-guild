@@ -110,6 +110,25 @@
             }
           }
         },
+        "chest": {
+          "description": "This item is its skill's Treasure Chest (src/config/registries/chestTables.js chestOf): a finished cycle in that skill may drop one at the hero's chest chance (src/systems/board/TreasureChests.js), and using one from the Bank rolls the table once a chest: one entry picked by weight, its amount from minQty to maxQty (src/systems/inventory/ItemUse.js rollChest). Written by cms/src/components/editors/ChestBlock.jsx only while it has a skill or an entry.",
+          "type": "object",
+          "properties": {
+            "skill": { "type": "string", "description": "The skill whose cycles drop it; the first usable chest naming a skill is that skill's." },
+            "entries": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "itemId": { "type": "string", "description": "The item it gives; one that does not exist pays nothing (both audits name it)." },
+                  "weight": { "type": "number", "minimum": 0, "description": "Its share of the openings, relative to the other entries." },
+                  "minQty": { "type": "integer", "minimum": 0, "description": "Fewest one opening gives; absent is 1." },
+                  "maxQty": { "type": "integer", "minimum": 0, "description": "Most one opening gives; absent is minQty." }
+                }
+              }
+            }
+          }
+        },
         "isRoot": { "type": "boolean", "description": "Read only by the CMS's connectivity audit (cms/src/engine/connectivityAuditor.js): a raw item nothing needs to produce. No game reader, no editor." },
         "plan": { "$ref": "common.schema.json#/$defs/plan" }
       }
