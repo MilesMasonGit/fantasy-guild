@@ -8,6 +8,7 @@ import { ArrowScrollList } from '../base/ArrowScrollList.jsx';
 import { ItemIcon } from '../base/ItemIcon.jsx';
 import { ItemInfo } from '../drawer/ItemInfo.jsx';
 import { TokenCard, CARD_WIDTH_PX } from '../board/TokenCard.jsx';
+import { tokenCardModel, CARD_BLOCK } from '../board/tokenCard.js';
 import { KIND } from './encyclopediaModel.js';
 
 /** The kinds the pane shows: an item's info, a Token's or an enemy's card. A recipe or a station type has none. */
@@ -17,6 +18,15 @@ const SHOWN = new Set([KIND.ITEM, KIND.TOKEN, KIND.ENEMY]);
 export function paneEntryOf(book, key) {
     const entry = key ? book.entryOf(key) : null;
     return entry && SHOWN.has(entry.kind) ? entry : null;
+}
+
+/**
+ * Whether the pane's card for `entry` carries a mastery dial: a Token's or an enemy's card does once
+ * the mastery ladder has a step; an item's info never.
+ */
+export function paneShowsMastery(entry) {
+    if (!entry || entry.kind === KIND.ITEM) return false;
+    return !!tokenCardModel(entry.id)?.blocks.some(b => b.id === CARD_BLOCK.MASTERY);
 }
 
 /** An item: its name and the close X over the item info the Item drawer shows. */

@@ -181,6 +181,45 @@ describe('where the pane stands', () => {
     });
 });
 
+describe('the chart keeps its focus clear of the pane', () => {
+    let paneW = 0;
+    let restore;
+    beforeEach(() => {
+        // jsdom lays nothing out: the pane reports a width, everything else none.
+        const own = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth');
+        Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+            configurable: true,
+            get() { return this.hasAttribute?.('data-codex-pane') ? paneW : 0; }
+        });
+        restore = () => Object.defineProperty(HTMLElement.prototype, 'offsetWidth', own);
+    });
+    afterEach(() => restore());
+
+    /** Where a box's left edge stands in the chart's window, from its place on the chart and the pan. */
+    const inWindow = (c, node) => {
+        const [x] = q(c, '[data-codex-chart]').getAttribute('data-codex-view').split(',').map(Number);
+        return x + parseFloat(node.style.left);
+    };
+    const start = (c) => q(c, '[data-codex-node][data-codex-side="start"]');
+
+    it('a card-wide pane: the start stays centred in the whole window, as with no pane', () => {
+        paneW = 332;
+        const { container } = openAt(itemKey('item_iron_ingot'));
+        const chartW = parseFloat(q(container, '[data-codex-chart]').style.width);
+        expect(inWindow(container, start(container)) + parseFloat(start(container).style.width) / 2).toBeCloseTo(chartW / 2, -1);
+    });
+
+    it('a pane over the start moves it out from under; a box selected then stands clear of it too', () => {
+        // Wide enough to cover the middle: without its room kept, both would stand under it.
+        paneW = 800;
+        const { container } = openAt(itemKey('item_iron_ingot'));
+        expect(inWindow(container, start(container))).toBeGreaterThanOrEqual(paneW);
+        fireEvent.click(nodeOf(container, itemKey('item_iron_ore'), 'in'));
+        expect(paneKey(container)).toBe(itemKey('item_iron_ore'));
+        expect(inWindow(container, nodeOf(container, itemKey('item_iron_ore'), 'in'))).toBeGreaterThanOrEqual(paneW);
+    });
+});
+
 describe('mastery shows once beside the pane', () => {
     it('the Oak\'s mastery: on the toolbar and in the pane\'s card, not again in its box\'s hover card; with the pane shut the hover card has it', () => {
         GameState.state.progress.mastery.token_oak_tree = xpForMasteryLevel(3, CURVE);
@@ -195,5 +234,20 @@ describe('mastery shows once beside the pane', () => {
         fireEvent.click(q(pane(container), '[data-card-close]'));
         fireEvent.pointerEnter(box, { pointerType: 'mouse', buttons: 0, clientX: 10, clientY: 10 });
         expect(document.body.querySelector('[role="tooltip"] [data-card-block="mastery"]')).not.toBeNull();
+    });
+
+    it('with no step on the ladder the card shows no dial, so the box\'s hover card keeps its own', () => {
+        resetMasteryLadder();
+        try {
+            GameState.state.progress.mastery.token_oak_tree = xpForMasteryLevel(3, CURVE);
+            const { container } = openAt(tokenKey('token_oak_tree'));
+            expect(paneKey(container)).toBe(tokenKey('token_oak_tree'));
+            expect(q(pane(container), '[data-card-block="mastery"]')).toBeNull();
+            const box = q(container, '[data-codex-node][data-codex-side="start"]');
+            fireEvent.pointerEnter(box, { pointerType: 'mouse', buttons: 0, clientX: 10, clientY: 10 });
+            expect(document.body.querySelector('[role="tooltip"] [data-card-block="mastery"]')).not.toBeNull();
+        } finally {
+            registerMasteryLadder({ curve: CURVE, ladder: [{ level: 5, effectId: FX, scale: 1 }] });
+        }
     });
 });

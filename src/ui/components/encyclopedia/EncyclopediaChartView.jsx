@@ -104,6 +104,18 @@ const count = (n) => Number(n || 0).toLocaleString('en-US');
 /** A pan moved `dx` to the right. */
 const shifted = (view, dx) => (dx ? { x: view.x + dx, y: view.y } : view);
 
+/**
+ * The pan that keeps `target` (and `focus` in it) in `sight`, the part of the window `sight.shift`
+ * in from its left edge, moving `view` no further than it must.
+ */
+const keepInPart = (view, sight, target, focus = target) => shifted(keepInSight(shifted(view, -sight.shift), sight, target, focus), sight.shift);
+
+/**
+ * A box centred in the whole window, as with no pane, then out from under the pane: the chart stays
+ * where it always stands unless the pane would cover the box.
+ */
+const centreClear = (viewport, sight, box) => keepInPart(centreOn(viewport, box), sight, box);
+
 /** The box of a node in a layout, by id. */
 function boxOf(layout, id) {
     const n = layout.nodes.find(x => x.id === id);
@@ -367,8 +379,8 @@ const Links = memo(function Links({ layout, lit }) {
  * @param {{ left, top, width, height, reserveLeft?, reserveRight? }} props.rect  the window, in the
  *   book's pixels; `reserveLeft` and `reserveRight` strips on its sides (under the inspection pane,
  *   under a panel) where the focus is never kept
- * @param {string|null} props.paneKey  the entry the inspection pane shows: its box's card leaves out
- *   what the pane already says (its mastery)
+ * @param {string|null} props.paneKey  the entry whose mastery dial the inspection pane's card shows:
+ *   its box's hover card leaves the dial out
  */
 export const ChartView = ({ book, chart, metrics, rect, focusAt, glide, got, heroes, startName, paneKey = null, onNode, onStem }) => {
     const growText = useCallback((label) => lengthText(growMsOf(book, label.through)), [book]);
@@ -384,7 +396,7 @@ export const ChartView = ({ book, chart, metrics, rect, focusAt, glide, got, her
     const shift = Math.max(0, rect.reserveLeft || 0);
     const sight = { w: Math.max(0, viewport.w - shift - (rect.reserveRight || 0)), h: viewport.h, shift };
     const startBox = boxOf(layout, ROOT);
-    const [view, setView] = useState(() => shifted(centreOn(sight, startBox), shift));
+    const [view, setView] = useState(() => centreClear(viewport, sight, startBox));
     const [gliding, setGliding] = useState(false);
     const viewRef = useRef(view);
     viewRef.current = view;
@@ -401,10 +413,10 @@ export const ChartView = ({ book, chart, metrics, rect, focusAt, glide, got, her
         const vp = sightRef.current;
         const focus = boxOf(lay, glide.at) || boxOf(lay, ROOT);
         const next = glide.kind === 'centre'
-            ? centreOn(vp, focus)
-            : keepInSight(shifted(viewRef.current, -vp.shift), vp, grownBox(lay, glide.at) || focus, focus);
+            ? centreClear(viewportRef.current, vp, focus)
+            : keepInPart(viewRef.current, vp, grownBox(lay, glide.at) || focus, focus);
         setGliding(!reducedMotion());
-        setView(clampPan(shifted(next, vp.shift), viewportRef.current, lay.box));
+        setView(clampPan(next, viewportRef.current, lay.box));
     }, [glide]);
 
     // The pane opened, closed or changed width: the focus moves out from under it, no further.
@@ -416,9 +428,8 @@ export const ChartView = ({ book, chart, metrics, rect, focusAt, glide, got, her
         const lay = layoutRef.current;
         const vp = sightRef.current;
         const focus = boxOf(lay, focusRef.current) || boxOf(lay, ROOT);
-        const next = shifted(keepInSight(shifted(viewRef.current, -vp.shift), vp, focus), vp.shift);
         setGliding(!reducedMotion());
-        setView(clampPan(next, viewportRef.current, lay.box));
+        setView(clampPan(keepInPart(viewRef.current, vp, focus), viewportRef.current, lay.box));
     }, [shift]);
 
     // The window changes size with the screen: keep some of the chart in it.

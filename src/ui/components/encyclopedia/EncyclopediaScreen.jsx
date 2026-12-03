@@ -24,7 +24,7 @@ import { ChartView } from './EncyclopediaChartView.jsx';
 import { InspectPanel } from './EncyclopediaPanel.jsx';
 import { SearchBox, EntryRow, unscroll } from './encyclopediaParts.jsx';
 import { entryMasteryOf } from './encyclopediaMastery.js';
-import { EntryPane, paneEntryOf } from './EncyclopediaPane.jsx';
+import { EntryPane, paneEntryOf, paneShowsMastery } from './EncyclopediaPane.jsx';
 import { availableOf } from '../../../systems/board/InputAllocator.js';
 
 /**
@@ -407,6 +407,8 @@ export const EncyclopediaScreen = ({ onClose }) => {
     }, []);
     const paneEntry = page === PAGE.CHART && paneOpen && chart ? paneEntryOf(book, chart.focus.key) : null;
     const closePane = useCallback(() => setPaneOpen(false), []);
+    // Read as the pane's entry changes: a box's hover card then leaves out the dial the pane shows.
+    const paneMastery = useMemo(() => paneShowsMastery(paneEntry), [paneEntry?.key]); // eslint-disable-line react-hooks/exhaustive-deps
     const onStem = useCallback((node, side) => dispatch({ type: 'stem', node, side }), []);
 
     // The room the book lies in, measured; the pane's own resize too (ResizeObserver can be silent).
@@ -489,7 +491,7 @@ export const EncyclopediaScreen = ({ onClose }) => {
                             chart={tree}
                             metrics={metrics}
                             rect={paneEntry && paneW > 0 ? { ...at.chart, reserveLeft: paneW + GAP } : at.chart}
-                            paneKey={paneEntry?.key ?? null}
+                            paneKey={paneMastery ? paneEntry.key : null}
                             focusAt={chart.focus.at}
                             glide={chart.glide}
                             got={got}
