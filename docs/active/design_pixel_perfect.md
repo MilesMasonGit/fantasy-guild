@@ -14,19 +14,25 @@ runtime (same version). Not measured inside the built desktop app.*
   2 device px a texel on the shipped mat at 1920 × 1080 (fit 0.91). The fractional positions the
   director asked about are real (the mat's corner at x 156.5, Tokens at x .19, .80 …) but **do not
   soften anything** at 100 %: Chrome draws each picture on whole device pixels at any sub-pixel
-  phase (48 of 48 hero spots, 34 of 34 walking frames, 32 of 32 drag frames, every pan frame exact).
+  phase (48 of 48 hero spots, 102 of 102 walking frames, 32 of 32 drag frames, every pan frame exact).
 - **At 100 % three things do resample**, measured: the Hall's **drifting star sky** (every shot),
-  the **glides** of the star map and the Encyclopedia chart onto a picked star or box (every
-  picture mid-glide), and, not a texel fault but a visible jitter, the **carried Token's ghost
+  the **glides** of the star map and the Encyclopedia chart onto a picked star or box (pictures
+  resampled mid-glide), and, not a texel fault but a visible jitter, the **carried Token's ghost
   jumping about 5 px** between two landing spots as the pointer moves one pixel (19 of 31 moves).
+- **At some other fits a Token's box comes out 1/64 px short** and, on a half pixel, drops a texel
+  column: the crisp bench's own `ART 7` at 1600 × 1000 (measured, cause traced; none at the owner's
+  fit). Its `CHANGED` verdicts there are the mat's ambient life passing by (measured: 0 with it off).
 - **At 125 % nothing is whole**: every size is chosen in CSS pixels, so 2 CSS px a texel is
   2.5 device px and 1 is 1.25. Every picture on every screen is drawn with uneven texels, moving or
-  not (rest 23 of 25, spots 48 of 48, drag 32 of 32, star map 306 of 306 picture-frames).
+  not (rest 23 of 25, spots 48 of 48, walk 91 of 91, drag 32 of 32, star map 306 of 306 and
+  Atlas 1,308 of 1,376 picture-frames).
 - **Not reproduced at 100 %**: a hero distorted on certain spots or while walking, moiré while
   dragging the Atlas or the Encyclopedia. See "Questions for the owner".
 - **Art size (X2)**: today's 2× Tokens are 128 px on a spacing of 116.5 px at the owner's window,
   so Tokens standing edge to edge overlap by about 12 px, against ruling 1. The pick page shows the
-  ways out: `docs/active/research/pixel_perfect/art_size_options.png`.
+  ways out: `docs/active/research/pixel_perfect/art_size_options.png`. **Recommended: B**, art 1×
+  with the whole mat on screen (the rulings' own answer at this window); C keeps 2× by letting the
+  mat run a little past the window.
 
 ## 1. What was measured
 
@@ -77,21 +83,21 @@ perf build, Chrome 158, 2026-12-03, run back to back on this PC.
 
 | case | what | 1920 × 1080, 100 % | 1536 × 864, 125 % |
 |---|---|---|---|
-| `rest` | every picture on the mat at rest (uneven counts) | **0** of 23 | **23** of 25 |
+| `rest` | every picture on the mat at rest (uneven counts) | **0** of 25 | **23** of 25 |
 | `spots` | the hero on 48 sub-pixel spots | **0** of 48 | **48** of 48 |
-| `walk` | the hero walking (game running, its glide), 4 s | **0** of 34 | **41** of 41 (see note) |
+| `walk` | the hero walking (game running, its own glide), 4 s | **0** of 102 (101 had moved) | **91** of 91 |
 | `drag` | a Token carried, one device px a step: the ghost | **0** of 32 | **32** of 32 |
 | | the ghost jumping > 2 px on a 1-px move (said) | 19 of 31 | 18 of 31 |
-| `sky` | the Hall's drifting stars, 8 shots | **8** of 8 (worst 94.6 % in the tile's colours) | **8** of 8 (87.0 %) |
-| `pan-hall` | star map dragged one device px a step | **1** of 448 | **306** of 306 |
-| `glide-hall` | the star map's glide onto a picked star | see §2 | **127** of 127 |
-| `pan-atlas` | the Atlas dragged one device px a step | **0** of 1,344 | **583** of 1,370 |
+| `sky` | the Hall's drifting stars, 8 shots | **8** of 8 (worst 94.6 % in the tile's colours) | **8** of 8 (87.1 %) |
+| `pan-hall` | star map dragged one device px a step | **0** of 448 | **306** of 306 |
+| `glide-hall` | the star map's glide onto a picked star (slowed to 3 s) | **22** of 346 | **177** of 177 |
+| `pan-atlas` | the Atlas dragged one device px a step | **0** of 1,376 | **1,308** of 1,376 |
 | `pan-codex` | the Encyclopedia chart dragged | **0** of 64 | **64** of 64 |
-| `glide-codex` | the chart's glide onto a picked box | see §2 | **58** of 58 |
+| `glide-codex` | the chart's glide onto a picked box (slowed to 3 s) | **51** of 121 | **129** of 129 |
 
-Notes: `walk` at 125 % was taken before the case dropped the hero on bare ground (it mostly stood
-still); it judges the same picture at the same non-whole size, so it reads the same as `spots`.
-The stress board's own checks (S2 at 1920 × 1080, fit 0.58, art 1 device px a texel): every art
+Two blended canvases at rest (100 %) are the ground and the life canvas under a translucent dark
+layer over the mat (said, not judged). An earlier run read `pan-hall` 1 of 448 at 100 %: one
+picture-frame, not repeated. The stress board's own checks (S2 at 1920 × 1080, fit 0.58, art 1 device px a texel): every art
 pixel even (105 of 105), 91 of 92 still Tokens exact at rest (`SOFT` 1), the cases changed 0–3
 still Tokens each (`CHANGED: loot`, 1 Token softened), the walking hero 100 %, floor loot one shape.
 At 125 % (S2 fit 0.44): 105 of 105 Tokens with uneven art rows.
@@ -118,8 +124,9 @@ At 125 % (S2 fit 0.44): 105 of 105 Tokens with uneven art rows.
    centring glide (`GuildHallBoard.jsx:359`, `transform 300ms ease-out`) and the Encyclopedia's
    (`EncyclopediaChartView.jsx:70` `GLIDE`, `:449`) slide the whole view through fractional
    offsets as a transition, which Chrome runs on the compositor and resamples. Measured at 100 %:
-   every picture of the chart blended mid-glide (5 of 5 at view x 1176.13); at real speed the bench
-   caught 4 of 69 (hall) and 5 of 13 (chart) picture-frames mid-glide; slowed tenfold see the table.
+   every picture of the chart blended mid-glide (5 of 5 at view x 1176.13, real speed); slowed
+   tenfold so the shots land in it, 22 of 346 (star map) and 51 of 121 (chart) picture-frames.
+   Screenshot: `research/pixel_perfect/glide_codex_100.png`.
 4. **The carried Token's ghost jumps between two landing spots (Token drags; a jitter, not a
    texel fault).** `LandingGhost.jsx:41-46` stands the ghost on the landing `useTokenDragLanding`
    returns, moved by `ghostSnap.js:26-37`; near other Tokens the nudged landing flips sides as the
@@ -135,13 +142,63 @@ At 125 % (S2 fit 0.44): 105 of 105 Tokens with uneven art rows.
    at 125 % (cause 1), positions must be whole device px too, or a picture at x.5 and its outline,
    shadow or bubble can round apart.
 
+6. **Sprite boxes 1/64 px short, at some fits (the bench's own window, not the owner's).** The
+   director's 1 December figures (`bench:crisp` at its default 1600 × 1000: CHANGED land, flash,
+   spawn, walk; SOFT 9; ART 7) re-run today: ART 7, SOFT 8, CHANGED flash, spawn, walk, turn, loot.
+   - **ART 7** (measured, S2 at fit 0.53): every one of the 7 Tokens has its picture's two middle
+     columns dropped, a box 63.984375 px wide (the art's 120.755 mat units at zoom 0.53 land a hair
+     under 64 and Chrome's layout keeps 1/64 px) and its left edge at x.5 (1303.5, 371.5, 1219.5,
+     795.5 …), so snapping draws it 63 px wide. Sized in mat units by `boardScaleAt`
+     (`TokenSprite.jsx:81-84`), placed at `left` (`MatToken.jsx:310`). At the owner's fit 0.91 the
+     size lands on 128 exactly and none drop (measured 0); it hangs on the fit's float rounding.
+     This is the 2026-11-08 diagnosis's "bottom-row leftovers, cause not traced". X2 sizes the art so
+     it never falls short (round up to the layout grid), X3 puts positions on whole device pixels.
+   - **CHANGED is the mat's own life, not the cases** (measured): with the six ambient switches off
+     (`--off=ambientWater,…,ambientClouds`) every case changed 0 still Tokens, against 0–1 with
+     them on; the threshold (5 %) only fails a case through the one Token a passing bird or cloud
+     shadow softens. The `--off` option is now there for that.
+   - **SOFT 8** stays with ambient off (measured): not traced further; the same 1/64-px boxes are
+     the likely cause (reasoned).
+
 **Not reproduced** (measured, 100 %, Chrome and Edge headless): a hero looking wrong on certain
-spots (48 sub-pixel phases, every one exact) or walking (34 frames, 33 of them moving, all exact);
-moiré dragging the Atlas (1,344 picture-frames exact) or the Encyclopedia (64 exact). Headless
+spots (48 sub-pixel phases, every one exact) or walking (102 frames, 101 of them moving, all exact);
+moiré dragging the Atlas (1,376 picture-frames exact) or the Encyclopedia (64 exact). Headless
 Chrome is not the app's window: WebView2 presents through Windows' compositor, which this bench
 cannot see. If the owner still sees these after X2 to X4, the next step is to measure inside a test
 build of the app (its own identifier, Chrome's debugging port opened through
 `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS`), as the 2026-11-08 diagnosis proposed.
+
+## The art size at the owner's window (the pick for X2)
+
+`research/pixel_perfect/art_size_options.png`: the real game (perf build), a new guild, 1920 × 1080
+at 100 %, each option at 100 % with no scaling. Rendered by a throwaway Vite plugin in the capture
+script (`globalThis.__pickArtSteps` / `__pickFit` patched into `TokenSprite.jsx` and
+`useBoardScale.js` as the build loads them, never on disk) and the perf build's Mat Tuner key in the
+headless profile's own storage: nothing a player can reach, nothing in the worktree.
+
+| | art | mat | spacing on screen | for the player | measured / reasoned |
+|---|---|---|---|---|---|
+| today | 2× (128 px a Token) | 12 steps at fit 0.91 | 116.5 px | Tokens edge to edge overlap by about 12 px: against ruling 1 | measured |
+| **A** | 2× | **10 steps** fit, at 1.09 | 139.5 px | nothing overlaps; about 30 % less mat (about 90 Tokens at the spacing, under the 128 cap: reasoned from the shipped mat's ~130); the camp squeezed; brief 1070 W0's wider mat is off. A game change (`MAT_STEPS`), not drawing only | fit and sizes measured; the count reasoned |
+| **B** | **1×** (64 px) | 12 steps at 0.91, as today (13 to 15 still 1×) | 116.5 px | nothing overlaps; every Token and hero on the mat half today's size, ground between them. Drawing only. The screenshot's ground is finer too (it follows the art step today); X2 can keep it as it is | measured |
+| **C** | 2× | the 12-step mat at fit 1, larger than its space | 128 px | nothing overlaps; about 11.1 × 5.95 of 12 × 6.5 steps show, half a step hidden under the bars on each side; a new drag on the mat to reach the rest; a wider mat hides more. Changes ruling 1's "the mat's spacing fits the window" | measured |
+
+**Recommendation: B.** It is the only option that keeps every standing ruling (art a whole size,
+Tokens never larger than their spacing, the mat's spacing fitting the window), works unchanged at
+brief 1070 W0's wider mat and at 125 % (`floor(2 × fit × dpr)` device px), keeps the Token cap and
+the engine's work as they are, and is drawing only. Its cost is plain on the page: everything on
+the mat is half today's size at 1920 × 1080. If that is too small, C keeps 2× at the price of a
+new control and the ruling; A is not recommended (fewer places, under the cap, against W0).
+
+### Screenshots (`research/pixel_perfect/`, enlarged nearest-neighbour)
+
+- `rest_mat_100_vs_125.png`: the Guild Hall Token and the hero at 100 % (2 device px a texel,
+  even) and at 125 % (1.25: rows of 1 and 2).
+- `atlas_100_vs_125.png`: the Atlas at 100 % (2) and 125 % (2.5).
+- `sky_linear_vs_steps_100.png`: the Hall's stars under today's linear drift (edges blended) and
+  under `steps(1024)` (every star pixel its own colour).
+- `glide_codex_100.png`: the Encyclopedia chart at rest and mid-glide at x 741.20 (resampled).
+- `art_size_options.png`: the pick page.
 
 ## 3. The fixes, by phase
 
@@ -154,7 +211,8 @@ Every phase is drawing only: no file the engine runs reads the art size (`boardS
 - **The rule in device pixels**: `boardArtSteps(fit, dpr)` gives device px a texel, chosen by the
   picked option (option B: `max(1, floor(2 × fit × dpr))`, never larger than the spacing; today's
   `round(2 × fit)` in CSS px breaks both rulings); `boardScaleAt(fit, dpr)` = steps / (fit × dpr)
-  mat units. `src/ui/components/base/TokenSprite.jsx:56-84`.
+  mat units, **nudged up so the zoomed size never lands under the whole size** (cause 6: today it
+  can come out 1/64 px short and a box at x.5 drops a texel column). `src/ui/components/base/TokenSprite.jsx:56-84`.
 - **The device pixel ratio as live state** beside the fit: `MatFitContext.jsx` (`useMatFit`,
   `setLiveMatFit`), with a `matchMedia('(resolution: …dppx)')` listener for a window moved to
   another screen or a scale change.
@@ -186,6 +244,8 @@ Every phase is drawing only: no file the engine runs reads the art size (`boardS
   (~245-279), `FlagLayer.jsx`, `SpriteLayerView.jsx` with `lootArc.js` (the bob already steps in
   whole art px: `lootBob.js:38`), the drag ghost (`pickupFlight.js:41`, `ghostSnap.js:9-13`), and
   `LandingGhost.jsx` once the other builder's change has landed.
+- ⚠️ With option B (1 device px a texel) X3 is not optional: a picture whose box lands on a half
+  pixel can drop a column (cause 6, measured at 1 device px a texel); whole-pixel positions end it.
 - **Reads after X3**: engine work check **same work**. Drag bench: yes (the ghost's writes).
   `bench:crisp`: `spots`, `walk`, `drag` 0 at both scales; the `drag` jump count re-read.
 
@@ -199,7 +259,9 @@ Every phase is drawing only: no file the engine runs reads the art size (`boardS
   device px (`fx/pixelSteps.js` `heldPoses`, as `pickupFlight.js` already does) instead of a CSS
   transform transition.
 - **The sky**: `tailwind.css` `--gi-sky-ease` to `steps(1024 × dpr, end)` (one device pixel at a
-  time; the stars step about every 0.6 s), `HallSky.jsx`.
+  time; the stars step about every 0.6 s), `HallSky.jsx`. The linear drift was the owner's look
+  (brief 210 D1: "try linear; if it shimmers at pixel scale, show the owner both"): it measurably
+  shimmers, so the eye-check shows both (`sky_linear_vs_steps_100.png` is the still version).
 - **Art inside the views at whole device px**: `worldMapLayout.js:17` `ART_SCALE`, `HallSky.jsx:2-4`,
   `GuildHallBoard.jsx:112` `STAR_SCALE`, the Encyclopedia's icon sizes, the Atlas's Token pictures
   (`WorldMap.jsx:326`).
@@ -224,7 +286,8 @@ land inside it.
 ## 5. Questions for the owner (for the director to batch)
 
 1. **The art size at your window (X2)**, from `research/pixel_perfect/art_size_options.png`:
-   see that page's recommendation.
+   (a) **B: art 1×, the whole 12-step mat on screen (recommended)**; (b) C: art 2×, the mat a
+   little bigger than the window, dragged to reach its edges; (c) A: art 2×, a 10-step mat.
 2. **The hero that looks wrong on certain spots: what do you see?** (a) its outline (the white or
    green line round it) a pixel off on one side; (b) the hero itself squashed, or a row of its
    pixels doubled; (c) it shakes or flickers by a pixel while standing; (d) it was in the hero bar
