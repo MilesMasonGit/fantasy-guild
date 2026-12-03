@@ -115,6 +115,7 @@ describe('the fight panel', () => {
                 .toEqual(['hero', 'icon', 'enemy']);
             expect(row.children[1].querySelector('img')).not.toBeNull();
         }
+        expect(q(card, '[data-fight-row-icon="style"] [data-glyph="fight"]')).not.toBeNull();
         expect(q(card, '[data-fight-row-icon="hit"] [data-glyph="hit"]')).not.toBeNull();
         expect(q(card, '[data-fight-row-icon="attackEvery"] [data-glyph="clock"]')).not.toBeNull();
         expect(q(card, '[data-fight-row-icon="resists"] [data-glyph="shield"]')).not.toBeNull();
@@ -122,26 +123,32 @@ describe('the fight panel', () => {
         expect(card.textContent).not.toMatch(/Hit|Attacks|Resist|Melee/);
     });
 
-    it('the style row: the hero’s style in the middle; a side fighting another style shows its own icon by its level', () => {
+    it('the style row: both sides show their own combat style’s icon by a plain level, the same style or not', () => {
         const draw = (view) => render(React.createElement(FightPanelView, {
             view, fights: { current: KIT_CURRENT, last: null }, onClose: () => {},
             logOpen: false, onToggleLog: () => {}, tab: 'current', onTab: () => {}
         })).container;
+        const styleIcons = (root, side) => [...root.querySelectorAll(`[data-fight-stat="style"] [data-fight-side="${side}"] img`)];
         const base = kitPanelView();
         const same = draw(base);
-        expect(q(same, '[data-fight-row-icon="style"] img')).not.toBeNull();
-        expect(same.querySelectorAll('[data-fight-stat="style"] [data-fight-side] img')).toHaveLength(0);
+        expect(styleIcons(same, 'hero')).toHaveLength(1);
+        expect(styleIcons(same, 'enemy')).toHaveLength(1);
+        expect(q(same, '[data-fight-row-icon="style"] [data-glyph="fight"]')).not.toBeNull();
         cleanup();
         const other = draw({ ...base, enemy: { ...base.enemy, style: 'ranged' } });
-        expect(other.querySelectorAll('[data-fight-stat="style"] [data-fight-side="hero"] img')).toHaveLength(0);
-        expect(other.querySelectorAll('[data-fight-stat="style"] [data-fight-side="enemy"] img')).toHaveLength(1);
+        expect(q(other, '[data-fight-stat="style"] [data-fight-side="hero"] [data-fight-style]').getAttribute('data-fight-style')).toBe(base.hero.style);
+        expect(q(other, '[data-fight-stat="style"] [data-fight-side="enemy"] [data-fight-style]').getAttribute('data-fight-style')).toBe('ranged');
+        expect(styleIcons(other, 'hero')).toHaveLength(1);
+        expect(styleIcons(other, 'enemy')).toHaveLength(1);
+        expect(styleIcons(other, 'hero')[0].getAttribute('src')).not.toBe(styleIcons(other, 'enemy')[0].getAttribute('src'));
+        expect(q(other, '[data-fight-stat="style"]').textContent).not.toContain('/99');
     });
 
     it('the stat block values: style and level, hit with its type, how often each attacks, resistances; health over each fighter', () => {
         const panel = panels(kit())[0];
         const stat = (who, id) => text(q(panel, `[data-fight-stat="${id}"] [data-fight-side="${who}"]`));
-        expect(stat('hero', 'style')).toBe('20/99');
-        expect(stat('enemy', 'style')).toBe('20/99');
+        expect(stat('hero', 'style')).toBe('20');
+        expect(stat('enemy', 'style')).toBe('20');
         expect(stat('hero', 'hit')).toBe('4');
         expect(stat('enemy', 'hit')).toBe('3');
         expect([...panel.querySelectorAll('[data-fight-stat="hit"] [data-fight-hit-type]')].map(e => e.getAttribute('data-fight-hit-type'))).toEqual(['slash', 'crush']);

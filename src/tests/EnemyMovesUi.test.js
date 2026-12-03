@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import React from 'react';
-import { render, cleanup } from '@testing-library/react';
+import { render, cleanup, act } from '@testing-library/react';
 import { GameState } from '../state/GameState.js';
 import { EventBus } from '../systems/core/EventBus.js';
 import { ENGINE_EVENTS } from '../systems/core/engineEvents.js';
@@ -11,7 +11,7 @@ import { registerEffects } from '../config/registries/effectRegistry.js';
 import { enemyMovesOf, isSpecialMove } from '../config/registries/enemyMoves.js';
 import { buildFloat } from '../ui/components/board/fx/fightFloats.js';
 import { startFightWatch, resetFightWatch, fightsOf, subscribeMoments, MOMENT } from '../ui/components/combat/fightWatch.js';
-import { FightPanelView } from '../ui/components/combat/FightPanel.jsx';
+import { FightPanelView, MOVE_FLASH_MS } from '../ui/components/combat/FightPanel.jsx';
 import { EnemyCardRows } from '../ui/components/combat/EnemyCard.jsx';
 import { enemyCardView, movesView, moveEffectText, enemyHitTypes } from '../ui/components/combat/fightView.js';
 import { kitPanelView, KIT_CURRENT } from './fixtures/combatKit.js';
@@ -204,7 +204,7 @@ describe('what the screen lists', () => {
         expect(q(root, '[data-enemy-card-moves]')).toBeNull();
     });
 
-    it('the window: the enemy\'s attacks, the last one marked just used; its hit shows each type', () => {
+    it('the window: each attack reads icon, name and chance only, no type and no just used; its hit shows each type', () => {
         const view = kitPanelView();
         const moves = movesView(enemyMovesOf({ moves: CHICKEN_MOVES }));
         view.enemy = { ...view.enemy, name: 'Chicken', hitType: 'stab', hitTypes: ['stab', 'slash'], moves, lastMove: 'Scratch' };
@@ -213,10 +213,91 @@ describe('what the screen lists', () => {
         })).container;
         const listed = [...root.querySelectorAll('[data-fight-moves] [data-fight-move]')];
         expect(listed.map(e => e.getAttribute('data-fight-move'))).toEqual(['Peck', 'Scratch', 'Flutter']);
-        expect(listed.map(e => e.getAttribute('data-fight-move-last'))).toEqual(['false', 'true', 'false']);
-        expect(listed[1].textContent).toContain(t('fight.window.justUsed'));
-        expect(listed[0].textContent).not.toContain(t('fight.window.justUsed'));
+        expect(listed.map(words)).toEqual(['Peck 33.3%', 'Scratch 33.3%', 'Flutter 33.3%']);
+        expect(listed.map(e => e.querySelectorAll('[data-glyph]').length)).toEqual([1, 1, 1]);
+        expect(listed[0].querySelector('[data-glyph]').getAttribute('data-glyph')).toBe('dt_stab');
+        // The last move made is not marked between swings: only a flash shows it.
+        expect(listed.map(e => e.getAttribute('data-fight-move-flash'))).toEqual(['false', 'false', 'false']);
+        expect(root.textContent).not.toContain(t('fight.window.justUsed'));
+        expect(root.textContent).not.toContain('Slash');
         expect([...root.querySelectorAll('[data-fight-stat="hit"] [data-fight-side="enemy"] [data-fight-hit-type]')].map(e => e.getAttribute('data-fight-hit-type'))).toEqual(['stab', 'slash']);
+    });
+
+    it('the window: an enemy without moves lists its plain Strike at 100%', () => {
+        const view = kitPanelView();
+        view.enemy = { ...view.enemy, moves: null, lastMove: null };
+        const root = render(React.createElement(FightPanelView, {
+            view, fights: { current: KIT_CURRENT, last: null }, onClose: () => {}, logOpen: false, onToggleLog: () => {}, tab: 'this', onTab: () => {}
+        })).container;
+        expect([...root.querySelectorAll('[data-fight-move]')].map(words)).toEqual(['Strike 100%']);
+    });
+
+    describe('the used attack\'s row flashes', () => {
+        const engage = () => EventBus.publish(BOARD_EVENTS.COMBAT_ENGAGED, { heroId: 'h1', instanceId: 'e1', typeId: 'emu_chicken' });
+        const swing = (p) => act(() => {
+            EventBus.publish(ENGINE_EVENTS.COMBAT_ENEMY_ATTACK, { cardId: 'fight_e1', instanceId: 'e1', heroId: 'h1', enemyId: 'emu_chicken', heroHpRemaining: 20, ...p });
+        });
+        const drawLive = (live = true, heroId = 'h1') => {
+            const view = { ...kitPanelView(), heroId, live };
+            view.enemy = { ...view.enemy, name: 'Chicken', moves: movesView(enemyMovesOf({ moves: CHICKEN_MOVES })), lastMove: null };
+            return render(React.createElement(FightPanelView, {
+                view, fights: { current: KIT_CURRENT, last: null }, onClose: () => {}, logOpen: false, onToggleLog: () => {}, tab: 'this', onTab: () => {}
+            })).container;
+        };
+        const flashing = (root) => [...root.querySelectorAll('[data-fight-move-flash="true"]')].map(e => e.getAttribute('data-fight-move'));
+        let stop = null;
+        beforeEach(() => {
+            vi.useFakeTimers();
+            GameState.initNew();
+            stop = startFightWatch();
+            engage();
+        });
+        afterEach(() => {
+            stop?.();
+            vi.useRealTimers();
+        });
+
+        it('a swing flashes its move\'s row gold, briefly, then the row is plain again', () => {
+            const root = drawLive();
+            expect(flashing(root)).toEqual([]);
+            swing({ damage: 2, hit: true, crit: false, types: ['stab'], move: 'Peck' });
+            expect(flashing(root)).toEqual(['Peck']);
+            expect(root.querySelectorAll('[data-fight-move="Peck"] .gi-fight-move-flash')).toHaveLength(1);
+            act(() => { vi.advanceTimersByTime(MOVE_FLASH_MS - 1); });
+            expect(flashing(root)).toEqual(['Peck']);
+            act(() => { vi.advanceTimersByTime(1); });
+            expect(flashing(root)).toEqual([]);
+            expect(root.querySelector('.gi-fight-move-flash')).toBeNull();
+        });
+
+        it('a miss and a move that does not hit flash too; the next swing moves the flash; the same move twice restarts it', () => {
+            const root = drawLive();
+            swing({ damage: 0, hit: false, crit: false, move: 'Scratch' });
+            expect(flashing(root)).toEqual(['Scratch']);
+            swing({ damage: 0, hit: false, crit: false, move: 'Flutter', effectOnly: true });
+            expect(flashing(root)).toEqual(['Flutter']);
+            const first = root.querySelector('[data-fight-move="Flutter"] .gi-fight-move-flash');
+            act(() => { vi.advanceTimersByTime(MOVE_FLASH_MS / 2); });
+            swing({ damage: 0, hit: false, crit: false, move: 'Flutter', effectOnly: true });
+            const again = root.querySelector('[data-fight-move="Flutter"] .gi-fight-move-flash');
+            // A new element restarts the CSS animation.
+            expect(again).not.toBe(first);
+            act(() => { vi.advanceTimersByTime(MOVE_FLASH_MS / 2 + 1); });
+            expect(flashing(root)).toEqual(['Flutter']);
+            act(() => { vi.advanceTimersByTime(MOVE_FLASH_MS); });
+            expect(flashing(root)).toEqual([]);
+        });
+
+        it('another hero\'s fight, the hero\'s own blows and a finished fight flash nothing', () => {
+            const other = drawLive(true, 'h2');
+            const ended = drawLive(false);
+            swing({ damage: 2, hit: true, crit: false, types: ['stab'], move: 'Peck' });
+            act(() => {
+                EventBus.publish(ENGINE_EVENTS.COMBAT_HERO_ATTACK, { cardId: 'fight_e1', instanceId: 'e1', heroId: 'h1', enemyId: 'emu_chicken', damage: 3, hit: true, crit: false, enemyHpRemaining: 5 });
+            });
+            expect(flashing(other)).toEqual([]);
+            expect(flashing(ended)).toEqual([]);
+        });
     });
 
     it('every new line has its words in the strings file', () => {
