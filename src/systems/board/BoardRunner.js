@@ -584,8 +584,8 @@ function completeCycle(instance, def, io, heroId, config = def.config, overMs = 
 
     // ECHO, a shrine's blessing: the cycle that just ended repeats at once, for free. Its outputs land
     // again (rolled afresh; a water's catch is the same fish, with no Bait spent and no lure's break
-    // rolled) and its XP comes again (a fish's own); it pays nothing, spends no charge, load or tool,
-    // so it draws no chance to end, and the rules hear one cycle. Never a failed cycle or a build,
+    // rolled) and its XP comes again (a fish's own); it pays nothing, spends no charge, harvest or
+    // tool, and the rules hear one cycle. Never a failed cycle or a build,
     // and never an echo of an echo. Fortune's sure find is the cycle's, not its echo's. ⚠️ No rule
     // reaching it, nothing is drawn.
     if (!failed && !buildTypeId && CycleSavings.rollEcho(id, config.skill)) {
@@ -620,7 +620,7 @@ function completeCycle(instance, def, io, heroId, config = def.config, overMs = 
     // whose rests begin at the same moment.
     if (!failed && heroId && ended.includes(id)) GroveFelling.afterFall(instance, def, io, heroId, config.skill, overMs);
 
-    // A Field spends one harvest of its load; the last sows its crop again, growing from the moment
+    // A Field spends one of its harvests; the last sows its crop again, growing from the moment
     // this cycle ended (`overMs` into the tick), or stops it without a seed (`Fields.js`).
     if (isField) Fields.harvested(instance, def, { overMs, refreshed, heroId });
 

@@ -4,7 +4,7 @@ import {
     FOUNDATION_KINDS, RESPAWN_MODES, respawnOf, foundationTierOf, foundationMinTierOf, foundationTierMeets,
     STATION_KINDS, stationKindOffers, isRetiredStationKind, retiredStationKindsOf, stationKindLabel,
     stationKindSkill, stationKindsOfSkill, recipeStationKinds,
-    isGroveSpawnerDef, shrineOf, offeringTermsOf, chargesOf
+    isGroveSpawnerDef, shrineOf, offeringTermsOf, chargesOf, cropTermsOf
 } from '../../config/registries/tokenConstants.js';
 import { getPaletteEntry } from '../../config/registries/modifierPalette.js';
 import { HIDEOUT_KIND } from '../../config/registries/crime.js';
@@ -590,9 +590,23 @@ export function auditLifecycleBlocks({ tokens: tokenInput, items: itemInput, rec
             recipeError(recipe, 'crop', `crop is ${show(c)}; it must be a block.`);
             continue;
         }
-        if (c.growMs !== undefined) checkTime((field, text) => recipeError(recipe, field, text), 'crop.growMs', 'crop grow time', c.growMs);
-        if (c.load !== undefined) checkPositive((field, text) => recipeError(recipe, field, text), 'crop.load', 'crop load', c.load);
-        if (c.endChance !== undefined) checkEndChance((field, text) => recipeError(recipe, field, text), 'crop.endChance', 'crop chance to finish', c.endChance);
+        const cropErr = (field, text) => recipeError(recipe, field, text);
+        if (c.growMs !== undefined) checkTime(cropErr, 'crop.growMs', 'crop grow time', c.growMs);
+        if (c.harvests !== undefined) checkPositive(cropErr, 'crop.harvests', 'crop harvests', c.harvests);
+        // The retired load and chance to finish: read as the harvests only while none are set (`cropTermsOf`).
+        const harvestsSet = isPositiveInteger(c.harvests);
+        if (c.load !== undefined) {
+            checkPositive(cropErr, 'crop.load', 'crop load', c.load);
+            recipeWarning(recipe, 'crop.load', harvestsSet
+                ? 'has a load, which is retired: its harvests stand and the load is ignored. Delete the load.'
+                : `has a load, which is retired: until its harvests are set it gives ${cropTermsOf(recipe).harvests}. Set its Harvests in the crop row.`);
+        }
+        if (c.endChance !== undefined) {
+            checkEndChance(cropErr, 'crop.endChance', 'crop chance to finish', c.endChance);
+            recipeWarning(recipe, 'crop.endChance', harvestsSet || isPositiveInteger(c.load)
+                ? 'has a chance to finish, which is retired and ignored. Delete it.'
+                : `has a chance to finish, which is retired: until its harvests are set it gives ${cropTermsOf(recipe).harvests}. Set its Harvests in the crop row.`);
+        }
         if (!Array.isArray(recipe.inputs) || recipe.inputs.length === 0) {
             recipeWarning(recipe, 'inputs', 'is a crop with no inputs, so sowing it costs no seed (allowed).');
         }

@@ -113,9 +113,9 @@ const Byproduct = ({ out }) => (
     </Tooltip>
 );
 
-/** A crop's grow time and how many harvests it gives on average once ripe (a ripe Field finishes by chance). */
+/** A crop's grow time and how many harvests it gives once ripe. */
 const CropTerms = ({ crop }) => {
-    const harvests = `about ${crop.load.toLocaleString('en-US', { maximumFractionDigits: 1 })} ${crop.load === 1 ? 'harvest' : 'harvests'}`;
+    const harvests = `${crop.harvests.toLocaleString('en-US')} ${crop.harvests === 1 ? 'harvest' : 'harvests'}`;
     return (
         <Tooltip title="Once sown" lines={[`Grows for ${lengthText(crop.growMs)}, then gives ${harvests}`]}>
             <span data-recipe-crop className="inline-flex items-center gap-1 ui-text-small text-gi-muted tabular-nums">

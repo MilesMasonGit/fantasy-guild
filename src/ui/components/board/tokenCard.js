@@ -30,7 +30,7 @@ import { GameState } from '../../../state/GameState.js';
 import { effectiveIO } from '../../../systems/board/RecipeResolver.js';
 import { availableOf } from '../../../systems/board/InputAllocator.js';
 import { resolveSpritePath } from '../../../utils/AssetManager.js';
-import { chanceFigure, oneInText } from '../../../utils/Formatters.js';
+import { chanceFigure } from '../../../utils/Formatters.js';
 import { landmarkLines } from '../drawer/landmarkLines.js';
 import * as SupportLinks from '../../../systems/board/supportLinks.js';
 import { reachRadius } from '../../../systems/board/nearby.js';
@@ -461,9 +461,9 @@ function itemsSpoken(lines, src) {
 }
 
 /**
- * A Field's card lines: its crop ripening or stopped for a seed (the timer writer's), ripe (its
- * chance to finish each harvest), or about to be sown; and, after a change of pick, what it sows
- * next.
+ * A Field's card lines: its crop ripening or stopped for a seed (the timer writer's), or about to
+ * be sown; and, after a change of pick, what it sows next. A ripe Field's harvests are its Charges
+ * cell.
  */
 function fieldCardLines(field, src) {
     const name = (id) => (id ? src.recipeName(id) : 'its crop');
@@ -471,10 +471,7 @@ function fieldCardLines(field, src) {
     const timer = fieldTimerLine(field, src);
     if (timer) {
         out.push(timer);
-    } else if (field.stage === 'ripe') {
-        const odds = oneInText(field.endChance);
-        out.push({ icon: 'grow', label: 'Last harvest chance', text: odds, tip: `${name(field.cropId)} ripe: each harvest has a ${odds} chance to be the last; the last sows it again` });
-    } else if (field.pickId) {
+    } else if (field.pickId && field.stage !== 'ripe') {
         out.push({ icon: 'grow', label: `Sowing ${name(field.pickId)}`, text: '–', tip: `Sowing ${name(field.pickId)}` });
     }
     if (field.pickId && field.cropId && field.pickId !== field.cropId) {

@@ -191,6 +191,16 @@ describe('live mode: output counts', () => {
         const ws = liveWorkspace();
         expect(byId.recipe_flax.value.outputs).toEqual(ws.recipePools.farming[0].outputs);
         expect(byId.recipe_flax.value).toMatchObject({ levelRequirement: 4, durationMs: 5500, xp: 2, crop: { growMs: 3600000 } });
+        // Its harvests written as the game reads them (the default ten), never a retired load.
+        expect(byId.recipe_flax.value.crop).toEqual({ growMs: 3600000, harvests: 10 });
+    });
+
+    it('turns a crop\'s retired load into its harvests, so the pack passes the check', () => {
+        const ws = liveWorkspace();
+        ws.recipePools.farming[0] = { ...ws.recipePools.farming[0], crop: { growMs: 3600000, load: 6 } };
+        const { pack } = runLive(ws);
+        expect(pack.entries.find((e) => e.id === 'recipe_flax').value.crop).toEqual({ growMs: 3600000, harvests: 6 });
+        expect(validatePack(pack).errors ?? []).not.toEqual(expect.arrayContaining([expect.stringMatching(/retired/)]));
     });
 
     it('writes the owner\'s counts: 40 arrows a craft, 5 a work potion', () => {

@@ -27,11 +27,10 @@ import { clearMat, placeAt } from './fixtures/mat.js';
  * Farming (brief 230 S4): a Field is one Token that grows itself, empty → growing → ripe. The crop
  * is a Farming recipe the Field offers (its station kind narrows the list), picked on the Field and
  * kept for every sowing; sowing checks the recipe's inputs (the seed) are there and takes nothing, the
- * first harvest pays them. A ripe Field is harvested until a harvest's roll finishes it (one over
- * its load, on average its load); the last sows again from the Bank, or the Field is stopped without
- * a seed. A Well in reach shortens the growth (to the standard floor), a Composter adds to the
- * harvests it gives on average as it ripens. A map's wild patch starts ripe with its crop picked.
- * Each harvest here says how it rolls: `harvestOnce` misses (not the last), `harvestLast` hits.
+ * first harvest pays them. A ripe Field is harvested its crop's harvests, one a cycle; the last
+ * sows again from the Bank, or the Field is stopped without a seed. A Well in reach shortens the
+ * growth (to the standard floor), a Composter adds to the harvests as it ripens. A map's wild patch
+ * starts ripe with its crop picked. `harvestLast` names the harvest that spends the last one.
  */
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
@@ -115,16 +114,19 @@ const stage = (instance) => Fields.stageOf(instance, def(instance));
 const pick = (instance, recipeId) => expect(StationRecipe.setSelectedRecipe(instance, recipeId)).toBe(true);
 /**
  * One harvest cycle as `BoardRunner.completeCycle` ends it: its inputs (an owed seed) paid, then the
- * harvest, its roll to be the last at `roll` (over the chance: not the last).
+ * harvest, every draw high (a Free Replant under 100 misses).
  */
-function harvestOnce(instance, opts, roll = 0.999) {
+function harvestOnce(instance, opts) {
     expect(Growth.payCost(effectiveIO(instance.id, instance).inputs)).toBe(true);
-    const rolls = vi.spyOn(Math, 'random').mockReturnValue(roll);
+    const rolls = vi.spyOn(Math, 'random').mockReturnValue(0.999);
     Fields.harvested(instance, def(instance), opts);
     rolls.mockRestore();
 }
-/** The harvest whose roll finishes the Field. */
-const harvestLast = (instance, opts) => harvestOnce(instance, opts, 0);
+/** The harvest that spends the Field's last. */
+const harvestLast = (instance, opts) => {
+    expect(Fields.fieldState(instance).left).toBe(1);
+    harvestOnce(instance, opts);
+};
 
 beforeAll(() => TimedChanges.init());
 
@@ -153,17 +155,20 @@ describe('the Field and crop terms', () => {
         expect(Fields.isField(getTokenType('fa_well'))).toBe(false);
     });
 
-    it('a crop reads its grow time, chance to finish, load, ripe sprite and seed; defaults when unauthored; kept per recipe', () => {
-        const recipe = { inputs: [{ itemId: 's', quantity: 1 }, { itemId: 's', quantity: 2 }, { itemId: '', quantity: 1 }], crop: { growMs: 5400000, load: 12, ripeSprite: ' t_x ' } };
+    it('a crop reads its grow time, harvests, ripe sprite and seed; defaults when unauthored; kept per recipe', () => {
+        const recipe = { inputs: [{ itemId: 's', quantity: 1 }, { itemId: 's', quantity: 2 }, { itemId: '', quantity: 1 }], crop: { growMs: 5400000, harvests: 12, ripeSprite: ' t_x ' } };
         const terms = cropTermsOf(recipe);
-        expect(terms).toEqual({ growMs: 5400000, endChance: 100 / 12, load: 12, ripeSprite: 't_x', seeds: [{ itemId: 's', quantity: 3 }] });
+        expect(terms).toEqual({ growMs: 5400000, harvests: 12, ripeSprite: 't_x', seeds: [{ itemId: 's', quantity: 3 }] });
         expect(cropTermsOf(recipe)).toBe(terms);
         expect(Object.isFrozen(terms.seeds)).toBe(true);
-        expect(cropTermsOf({})).toEqual({ ...CROP_DEFAULTS, endChance: 10, ripeSprite: null, seeds: [] });
-        expect(CROP_DEFAULTS).toEqual({ growMs: 3600000, load: 10 });
-        expect(cropTermsOf({ crop: { growMs: -1, load: 0.5 } })).toMatchObject(CROP_DEFAULTS);
-        // A chance written in place of the load: its load is the average, one over it.
-        expect(cropTermsOf({ crop: { endChance: 25, load: 12 } })).toMatchObject({ endChance: 25, load: 4 });
+        expect(cropTermsOf({})).toEqual({ ...CROP_DEFAULTS, ripeSprite: null, seeds: [] });
+        expect(CROP_DEFAULTS).toEqual({ growMs: 3600000, harvests: 10 });
+        expect(cropTermsOf({ crop: { growMs: -1, harvests: 0.5 } })).toMatchObject(CROP_DEFAULTS);
+        // The bridge: a retired load is the count; a retired chance, its old average rounded.
+        expect(cropTermsOf({ crop: { load: 12 } })).toMatchObject({ harvests: 12 });
+        expect(cropTermsOf({ crop: { endChance: 25 } })).toMatchObject({ harvests: 4 });
+        // A count set beside them wins.
+        expect(cropTermsOf({ crop: { harvests: 7, endChance: 25, load: 12 } })).toMatchObject({ harvests: 7 });
     });
 
     it('Field, Herb Garden and Windmill are station kinds with words', () => {
@@ -203,8 +208,8 @@ describe('⭐ empty → growing → ripe', () => {
         expect(stage(field)).toBe(Fields.STAGE.GROWING);
         tick(100);
         expect(stage(field)).toBe(Fields.STAGE.RIPE);
-        expect(Fields.fieldState(field)).toMatchObject({ harvests: 3, endChance: 100 / 3 });
-        expect(field.field).toEqual({ cropId: WHEAT, ripe: true, full: 3, seedOwed: true });
+        expect(Fields.fieldState(field)).toMatchObject({ left: 3, harvests: 3 });
+        expect(field.field).toEqual({ cropId: WHEAT, ripe: true, left: 3, full: 3, seedOwed: true });
         expect(WorkCheck.fixableReason(field.id, field).reason).toBeNull();
         // Ripe, its clock stands at zero: nothing more happens until it is harvested.
         tick(120000);
@@ -225,7 +230,7 @@ describe('⭐ empty → growing → ripe', () => {
         expect(io.cycleTimeMs).toBe(3000);
         harvestOnce(field);
         expect(seeds()).toBe(0);
-        expect(field.field).toEqual({ cropId: WHEAT, ripe: true, full: 3 });
+        expect(field.field).toEqual({ cropId: WHEAT, ripe: true, left: 2, full: 3 });
         expect(effectiveIO(field.id, field).inputs).toEqual([]);
     });
 
@@ -279,7 +284,7 @@ describe('⭐ empty → growing → ripe', () => {
     });
 });
 
-describe('⭐ harvesting until a roll finishes it; the last cycle sows again', () => {
+describe('⭐ harvesting until its harvests are spent; the last cycle sows again', () => {
     function ripeField(seedsInBank) {
         InventoryManager.addItem(SEED, 1 + seedsInBank);
         const field = arrive('fa_field');
@@ -289,7 +294,7 @@ describe('⭐ harvesting until a roll finishes it; the last cycle sows again', (
         return field;
     }
 
-    it('each harvest rolls to be the last, the first paying the seed; the last sows the pick again, owing a seed, growing from when it ended', () => {
+    it('each harvest spends one, the first paying the seed; the last sows the pick again, owing a seed, growing from when it ended', () => {
         const field = ripeField(1);
         expect(seeds()).toBe(2);
         harvestOnce(field);
@@ -366,22 +371,22 @@ describe('supports in reach', () => {
         expect(Fields.nextRipening(field).totalMs).toBe(60000 - 60000 * MAX_SPEED_UP_CUT);
     });
 
-    it('a Composter adds to the harvests it gives on average as the crop ripens, lowering its chance to finish, read once', () => {
+    it('a Composter adds to the harvests as the crop ripens, read once', () => {
         InventoryManager.addItem(SEED, 1);
         const field = arrive('fa_field');
         arrive('fa_composter', AT.x + 150, AT.y);
         pick(field, WHEAT);
         tick(60100);
-        // Three harvests and two more: one in five to finish each, in place of one in three.
-        expect(Fields.fieldState(field)).toMatchObject({ stage: 'ripe', harvests: 5, endChance: 20 });
+        // Three harvests and two more.
+        expect(Fields.fieldState(field)).toMatchObject({ stage: 'ripe', left: 5, harvests: 5 });
         // One arriving after it ripened changes nothing until the next crop.
         arrive('fa_composter', AT.x - 150, AT.y);
-        expect(Fields.fieldState(field)).toMatchObject({ harvests: 5, endChance: 20 });
+        expect(Fields.fieldState(field)).toMatchObject({ left: 5, harvests: 5 });
     });
 });
 
 describe('a map\'s wild patch starts ripe with its crop picked', () => {
-    it('reads as ripe with the crop\'s load and its pick, writing nothing until it changes', () => {
+    it('reads as ripe with the crop\'s harvests and its pick, writing nothing until it changes', () => {
         const wild = arrive('fa_wild');
         expect(wild.field).toBeUndefined();
         expect(stage(wild)).toBe(Fields.STAGE.RIPE);
@@ -399,7 +404,7 @@ describe('a map\'s wild patch starts ripe with its crop picked', () => {
         // The crop it starts with owes no seed.
         expect(effectiveIO(wild.id, wild).inputs).toEqual([]);
         harvestOnce(wild);
-        expect(wild.field).toEqual({ cropId: WHEAT, ripe: true, full: 3 });
+        expect(wild.field).toEqual({ cropId: WHEAT, ripe: true, left: 2, full: 3 });
         expect(wild.selectedRecipeId).toBe(WHEAT);
         expect(seeds()).toBe(1);
         harvestOnce(wild);
@@ -503,8 +508,8 @@ describe('old saves and changed content', () => {
             harvestOnce(field);
         }
         expect(seeds()).toBe(1);
-        expect(growing.field).toEqual({ cropId: WHEAT, ripe: true, full: 3 });
-        // The older save's count of harvests left is dropped at its first harvest: it ends by chance.
-        expect(ripe.field).toEqual({ cropId: WHEAT, ripe: true, full: 3 });
+        expect(growing.field).toEqual({ cropId: WHEAT, ripe: true, left: 1, full: 3 });
+        // The older save's count of harvests left is kept as its count, in today's shape.
+        expect(ripe.field).toEqual({ cropId: WHEAT, ripe: true, left: 1, full: 3 });
     });
 });

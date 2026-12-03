@@ -1021,20 +1021,20 @@ function spotLifecycle(book, def, cycleMs, setup, notes) {
 }
 
 /**
- * A Field (`Fields.js`): it ripens to give its crop's load on average (Crop Load in reach added,
- * never under one; its chance to finish each harvest is one over that), is harvested that many
- * cycles on average, then sows again and grows for its grow time (Grow Time in reach, floored),
- * paying the crop's seed once a sowing.
+ * A Field (`Fields.js`): it ripens holding its crop's harvests (Crop Load in reach added, a whole
+ * count, never under one, as `Fields.harvestsAtRipening` reads them), is harvested that many cycles,
+ * then sows again and grows for its grow time (Grow Time in reach, floored), paying the crop's seed
+ * once a sowing.
  */
 function fieldLifecycle(book, def, recipe, cycleMs, setup, guild, notes, skill) {
     const terms = cropTermsOf(recipe);
     const tile = tileOf(book, def, setup, NO_HERO, notes).scope;
     const resolve = makeResolver(tile, guild, NO_HERO);
-    const load = resolve(EFFECT_TYPES.CROP_LOAD, terms.load, skill || TARGET_CATEGORIES.ALL, { withHero: false });
-    const cycles = Math.max(1, Number(load.value) || 1);
+    const harvests = resolve(EFFECT_TYPES.CROP_LOAD, terms.harvests, skill || TARGET_CATEGORIES.ALL, { withHero: false });
+    const cycles = Math.max(1, Math.round(Number(harvests.value)) || 1);
     const grown = resolve(EFFECT_TYPES.GROW_TIME, terms.growMs, growSkillOf(book, def.id), { withHero: false });
     const restMs = floorSpeedUp(terms.growMs, grown.value);
-    const used = new Set([...load.used, ...grown.used]);
+    const used = new Set([...harvests.used, ...grown.used]);
     const members = setup.camp !== undefined && setup.camp !== null ? familyMembers(book, setup, skill) : 1;
     return {
         kind: LIFECYCLE.REFILL, cycles, restMs, members, used,

@@ -26,7 +26,7 @@ import { resetMatTuning } from '../config/matTuning.js';
 import { flagStatusLine } from '../ui/components/board/flagText.js';
 import { idleMomentOf } from '../ui/components/board/heroSpeech.js';
 import { skipHint } from '../ui/components/board/boardConstants.js';
-import { finishesAt } from './fixtures/rolls.js';
+import { highRolls } from './fixtures/rolls.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
     notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
@@ -37,8 +37,8 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 }));
 
 /**
- * A farmer at a Field (brief 230 S4): they harvest a ripe Field cycle by cycle until a harvest's
- * roll finishes it (`finishesAt` sets which one), the first cycle paying the seed the crop was sown
+ * A farmer at a Field (brief 230 S4): they harvest a ripe Field cycle by cycle until its harvests
+ * (three here) are spent, every other chance missing (`highRolls`), the first cycle paying the seed the crop was sown
  * with (and waiting for it while it is gone,
  * as any work cycle waits for its inputs); the last cycle sows it again if a seed is there and the
  * farmer lets go, waiting silently for it to
@@ -141,12 +141,12 @@ function ripeField({ seeds = 0, typeId = 'fh_field', at = FIELD, farmer = true }
     return field;
 }
 
-describe('⭐ a farmer harvests until a roll finishes it, the last cycle sows again, and they wait for it', () => {
+describe('⭐ a farmer harvests until its harvests are spent, the last cycle sows again, and they wait for it', () => {
     it('three harvests, three wheat; sown again for a seed; the farmer waits silently, then harvests again', () => {
         const field = ripeField({ seeds: 1 });
         const cycles = [];
         const off = EventBus.subscribe(BOARD_EVENTS.CYCLE_COMPLETE, (p) => { if (p.instanceId === field.id) cycles.push(p.heroId); });
-        const restore = finishesAt(field, 3);
+        const restore = highRolls();
         run(3500);
         restore();
         off();
@@ -166,10 +166,10 @@ describe('⭐ a farmer harvests until a roll finishes it, the last cycle sows ag
         expect(field.alert ?? null).toBeNull();
         expect(skipHint(ALERT.GROWING)).toMatch(/growing/);
 
-        // Ripe again: harvested again at once, its first harvest not the one that finishes it.
+        // Ripe again: harvested again at once, its first harvest of three.
         run(20000);
         expect(Fields.stageOf(field)).toBe(Fields.STAGE.RIPE);
-        const again = finishesAt(field, 2);
+        const again = highRolls();
         run(1200);
         again();
         expect(Flags.statusOf('farmer')).toMatchObject({ state: 'working', instanceId: field.id });
@@ -178,7 +178,7 @@ describe('⭐ a farmer harvests until a roll finishes it, the last cycle sows ag
 
     it('with no seed the Field stops and says so; the farmer is idle as before', () => {
         const field = ripeField({ seeds: 0 });
-        const restore = finishesAt(field, 3);
+        const restore = highRolls();
         run(3500);
         restore();
         expect(wheat()).toBe(3);
@@ -220,13 +220,13 @@ describe('⭐ a farmer harvests until a roll finishes it, the last cycle sows ag
         const farmstead = put('fh_farmstead', FIELD.x + 80, FIELD.y + 160);
         expect(Orders.orderAt('farmer', { x: farmstead.x, y: farmstead.y }).success).toBe(true);
         // A is ripe, B just sown: A is harvested; then B grows ripe while A grows, and B is worked.
-        const restore = finishesAt(a, 3);
+        const restore = highRolls();
         run(3500);
         restore();
         expect(Fields.stageOf(a)).toBe(Fields.STAGE.GROWING);
         run(17000);
         expect(Fields.stageOf(b)).toBe(Fields.STAGE.RIPE);
-        const bLasts = finishesAt(b, 2);
+        const bLasts = highRolls();
         run(1200);
         bLasts();
         expect(Flags.statusOf('farmer')).toMatchObject({ state: 'working', instanceId: b.id });
@@ -258,7 +258,7 @@ describe('⭐ the seed is checked at sowing and taken at the first harvest', () 
         const off = EventBus.subscribe(BOARD_EVENTS.CYCLE_COMPLETE, (p) => {
             if (p.instanceId === field.id) seedsAt.push(InventoryManager.getItemCount(SEED));
         });
-        const restore = finishesAt(field, 3);
+        const restore = highRolls();
         run(3500);
         restore();
         off();
@@ -285,7 +285,7 @@ describe('⭐ the seed is checked at sowing and taken at the first harvest', () 
 
     it('lost part-way through the first harvest and back before it ends: the cycle holds its progress, then pays', () => {
         const field = ripeField({ seeds: 0 });
-        const restore = finishesAt(field, 3);
+        const restore = highRolls();
         run(500);
         expect(field.cycleElapsedMs).toBeGreaterThan(0);
         expect(InventoryManager.removeItem(SEED, 1)).toBe(true);
@@ -298,7 +298,7 @@ describe('⭐ the seed is checked at sowing and taken at the first harvest', () 
         expect(wheat()).toBe(1);
         expect(InventoryManager.getItemCount(SEED)).toBe(0);
         restore();
-        // Not its last (its roll missed): still ripe, owing nothing.
+        // Not its last (two harvests left): still ripe, owing nothing.
         expect(Fields.stageOf(field)).toBe(Fields.STAGE.RIPE);
         expect(field.field.seedOwed).toBeUndefined();
     });
@@ -308,8 +308,8 @@ describe('supports reach a Field\'s harvest like any work', () => {
     it('a Beehive in reach (100 % double on wheat here) doubles each harvest', () => {
         put('fh_beehive', FIELD.x + 150, FIELD.y);
         TileModifiers.rebuildAll();
-        const field = ripeField({ seeds: 1 });
-        const restore = finishesAt(field, 3);
+        ripeField({ seeds: 1 });
+        const restore = highRolls();
         run(3500);
         restore();
         expect(wheat()).toBe(6);

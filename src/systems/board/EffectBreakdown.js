@@ -40,7 +40,7 @@ import { eventOf } from './EventTokens.js';
  * ⚠️ Read only, and never a second copy of the maths. Every number comes from the engine's own
  * walk (`TileModifiers.explainAxis` / `explainGrowTime`, the very function `resolveAxis` and
  * `growTimeOf` sum through) and the engine's own rules after the sum (`flooredWorkTime`,
- * `Respawn.restMsOf`, `Fields.loadAtRipening`, `averageXpBonus`), so a badge is what happens. No
+ * `Respawn.restMsOf`, `Fields.harvestsAtRipening`, `averageXpBonus`), so a badge is what happens. No
  * random draw, no game state written; the runtime caches the card already fills (a Token's
  * aggregator, its kept Grow Time, a hero's kept loadout) may be filled.
  *
@@ -292,7 +292,7 @@ function measureLucky(ctx, type) {
     return { base, resolved, final, limit, contributions };
 }
 
-/** A Field's harvests on average as its crop ripens (`Fields.loadAtRipening`), which set its chance to finish. */
+/** A Field's harvests as its crop ripens (`Fields.harvestsAtRipening`): its charges. */
 function measureAbundance(ctx, type) {
     const { instance, def } = ctx;
     if (!Fields.isField(def)) return null;
@@ -300,15 +300,15 @@ function measureAbundance(ctx, type) {
     // ⚠️ A ripe Field keeps the harvests it ripened with; a neighbour placed or removed since counts from the next crop.
     if (state.stage === Fields.STAGE.RIPE) {
         const planted = Fields.plantedCrop(instance, def);
-        const base = cropTermsOf(planted).load;
+        const base = cropTermsOf(planted).harvests;
         return { base, resolved: state.harvests, final: state.harvests, limit: null, contributions: [] };
     }
     const crop = Fields.cropOf(instance, def);
     if (!crop) return null;
-    const base = cropTermsOf(crop).load;
+    const base = cropTermsOf(crop).harvests;
     const skill = typeof def.config?.skill === 'string' && def.config.skill ? def.config.skill : TARGET_CATEGORIES.ALL;
     const { resolved, contributions } = TileModifiers.explainAxis(instance.id, type, base, skill);
-    const final = Fields.loadAtRipening(instance, def, crop);
+    const final = Fields.harvestsAtRipening(instance, def, crop);
     return { base, resolved, final, limit: resolved < 1 - EPS ? LIMIT.AT_LEAST_ONE : null, contributions };
 }
 

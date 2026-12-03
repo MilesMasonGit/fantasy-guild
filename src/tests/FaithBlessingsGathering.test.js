@@ -14,7 +14,6 @@ import * as Growth from '../systems/board/Growth.js';
 import * as Fields from '../systems/board/Fields.js';
 import * as Respawn from '../systems/board/Respawn.js';
 import * as StationRecipe from '../systems/board/StationRecipe.js';
-import * as EndRoll from '../systems/board/endRoll.js';
 import { LootSystem } from '../systems/combat/LootSystem.js';
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import { EventBus } from '../systems/core/EventBus.js';
@@ -36,22 +35,15 @@ vi.mock('../systems/core/NotificationSystem.js', () => ({
 vi.mock('../systems/progression/RegistryManager.js', () => ({
     RegistryManager: { recordItemGain: vi.fn() }
 }));
-vi.mock('../systems/board/endRoll.js', async (importOriginal) => {
-    const real = await importOriginal();
-    return { ...real, endsNow: vi.fn(real.endsNow) };
-});
 
 /**
  * Faith's blessings on the gathering nodes, fish, and build:
  * - **Can't Run Out** keeps a vein, a tree and a ripe Field from running down: the cycle spends
- *   nothing, so a vein or a tree keeps every charge and a ripe Field draws no chance to finish
- *   (`endRoll.endsNow` is never asked), failed cycles included.
+ *   nothing, so each keeps every charge (a Field, every harvest), failed cycles included.
  * - **Echo**'s free repeat lands the cycle's outputs and XP again and nothing else: it spends no
- *   charge and draws no chance to finish, spends no Bait and rolls no lure's break at a water,
- *   teaches the fish's own XP once more, and never builds twice.
+ *   charge or harvest, spends no Bait and rolls no lure's break at a water, teaches the fish's own
+ *   XP once more, and never builds twice.
  */
-
-const realEnds = (await vi.importActual('../systems/board/endRoll.js')).endsNow;
 
 const item = (id, name, extra = {}) => ({
     id, name, type: 'material', sprite: 'i_wheat', description: '', tags: [],
@@ -75,15 +67,15 @@ registerItems({
 });
 
 const SURE_CROP = 'fbg_recipe_sure_grain';
-const CHANCY_CROP = 'fbg_recipe_chancy_grain';
-const crop = (id, endChance) => ({
+const DEEP_CROP = 'fbg_recipe_deep_grain';
+const crop = (id, harvests) => ({
     id, name: id, levelRequirement: 1, durationMs: 1000, xp: 2, stationKinds: ['field'],
     inputs: [], outputs: [{ itemId: GRAIN, chance: 100, minQty: 1, maxQty: 1 }],
-    crop: { growMs: 20000, endChance }
+    crop: { growMs: 20000, harvests }
 });
 const DIG = 'fbg_recipe_dig_vein';
 registerRecipePools({
-    farming: [crop(SURE_CROP, 100), crop(CHANCY_CROP, 50)],
+    farming: [crop(SURE_CROP, 1), crop(DEEP_CROP, 5)],
     construction: [{
         id: DIG, name: 'Dig a Vein', levelRequirement: 1, foundationKinds: ['fbg_dig'], inputs: [],
         outputs: [{ tokenId: 'fbg_sure_vein', chance: 100, minQty: 1, maxQty: 1 }], durationMs: 1000, xp: 4
@@ -120,7 +112,7 @@ registerTokenTypes({
     fbg_tree: resource('fbg_tree', { uses: 1, config: logging, respawn: { mode: 'regrow', into: 'fbg_stump' } }),
     fbg_stump: resource('fbg_stump', { uses: null, config: null, grows: { into: 'fbg_tree', afterMs: 600000 } }),
     fbg_sure_field: field('fbg_sure_field', SURE_CROP),
-    fbg_chancy_field: field('fbg_chancy_field', CHANCY_CROP),
+    fbg_deep_field: field('fbg_deep_field', DEEP_CROP),
     fbg_pond: resource('fbg_pond', {
         uses: null, sprite: 't_lake_small', tags: ['water'],
         catchPools: [{ tool: 'fishing_rod', bait: BAIT, catches: [{ itemId: EEL, weight: 1 }] }],
@@ -169,8 +161,6 @@ function shrineBeside(typeId, { at = BESIDE, lit = true } = {}) {
 const run = (ms) => { for (let t = 0; t < ms; t += 100) BoardRunner.tick(100); };
 const count = (itemId) => InventoryManager.getItemCount(itemId) + SpriteLayer.countOnBoard(itemId);
 const xp = (heroId, skill) => GameState.state.heroes.find(h => h.id === heroId).skills[skill].xp;
-/** How many times a ripe Field's chance to finish was asked since the last `rolls.clear()`. */
-const rolls = { get count() { return EndRoll.endsNow.mock.calls.length; }, clear: () => EndRoll.endsNow.mockClear() };
 
 /** The Token's completed cycles while `fn` runs. */
 function cyclesOf(instanceId, fn) {
@@ -185,7 +175,6 @@ afterAll(() => { Flags.teardown(); resetMatTuning(); });
 
 beforeEach(() => {
     vi.clearAllMocks();
-    EndRoll.endsNow.mockImplementation(realEnds);
     resetMatTuning();
     GameState.initNew();
     InventoryManager.init();
@@ -246,16 +235,15 @@ describe('Can\'t Run Out: a node keeps every charge', () => {
         expect(count(LOG)).toBe(3);
     });
 
-    it('a ripe Field in its reach never draws its crop\'s finish', () => {
+    it('a ripe Field of one harvest in its reach keeps it, harvest after harvest', () => {
         const f = put('fbg_sure_field', WORK);
         shrineBeside('fbg_nature');
         Orders.orderAt('farmer', WORK);
         run(1000);
         expect(Fields.stageOf(f)).toBe(Fields.STAGE.RIPE);
-        rolls.clear();
         run(4200);
-        expect(rolls.count).toBe(0);
         expect(Fields.stageOf(f)).toBe(Fields.STAGE.RIPE);
+        expect(Fields.fieldState(f).left).toBe(1);
         expect(count(GRAIN)).toBeGreaterThanOrEqual(4);
     });
 
@@ -274,7 +262,7 @@ describe('Can\'t Run Out: a node keeps every charge', () => {
     });
 });
 
-describe('Echo: the free repeat spends no charge and draws no chance to finish', () => {
+describe('Echo: the free repeat spends no charge and no harvest', () => {
     it('an echoed vein cycle spends one charge, for the cycle that spent', () => {
         const v = put('fbg_deep_vein', WORK);
         shrineBeside('fbg_echo');
@@ -285,18 +273,16 @@ describe('Echo: the free repeat spends no charge and draws no chance to finish',
         expect(v.usesRemaining).toBe(3);
     });
 
-    it('an echoed Field harvest asks for its crop\'s finish once', () => {
-        EndRoll.endsNow.mockImplementation(() => false);
-        const f = put('fbg_chancy_field', WORK);
+    it('an echoed Field harvest spends one harvest, for the cycle that spent', () => {
+        const f = put('fbg_deep_field', WORK);
         shrineBeside('fbg_echo');
         Orders.orderAt('farmer', WORK);
         run(1000);
         expect(Fields.stageOf(f)).toBe(Fields.STAGE.RIPE);
-        rolls.clear();
-        const before = count(GRAIN);
+        const before = { grain: count(GRAIN), left: Fields.fieldState(f).left };
         run(2200);
-        expect(count(GRAIN) - before).toBe(4);
-        expect(rolls.count).toBe(2);
+        expect(count(GRAIN) - before.grain).toBe(4);
+        expect(Fields.fieldState(f).left).toBe(before.left - 2);
     });
 
     it('beside Can\'t Run Out as well, nothing is spent at all', () => {

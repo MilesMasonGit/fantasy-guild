@@ -97,7 +97,7 @@ describe('what shows', () => {
         }));
         expect(strips[0]).toMatchObject({ kind: TIMER_KIND.RIPEN, line: 'Growing Wheat', time: '0:20', fill: 0.75 });
         // A ripe one has nothing under way.
-        expect(statusStrips({ id: 'w', typeId: 'field' }, src({ field: () => ({ stage: 'ripe', cropId: 'crop_wheat', endChance: 30 }) }))).toEqual([]);
+        expect(statusStrips({ id: 'w', typeId: 'field' }, src({ field: () => ({ stage: 'ripe', cropId: 'crop_wheat', left: 3, harvests: 5 }) }))).toEqual([]);
     });
 
     it('demolition counts down once a hero is on it; waiting for one, no strip', () => {

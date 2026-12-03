@@ -1,7 +1,7 @@
 /**
  * Economic simulator — crops. A crop recipe's inputs are its seed, paid once per sowing, and a ripe
- * Field is harvested `crop.load` times before it sows again (`src/systems/board/Fields.js`). So the
- * simulator charges each harvest cycle the seed divided by the load; the outputs are per harvest as
+ * Field is harvested `crop.harvests` times before it sows again (`src/systems/board/Fields.js`). So the
+ * simulator charges each harvest cycle the seed divided by the harvests; the outputs are per harvest as
  * authored, the cycle is the harvest cycle (`durationMs`), and `crop.growMs` takes no part in value.
  * Recalculate writes nothing onto a crop's sowing terms (its `crop` block, its inputs).
  *
@@ -46,12 +46,17 @@ const recipeOf = (entities, id) => entities.find(e => e.id === id);
 const seedLine = (entity) => entity.inputs.map(i => [i.itemId, i.quantity]);
 
 describe('EconSim — a crop charges its seed once per sowing', () => {
-    it('a recipe with a crop block charges each harvest the seed divided by the load', () => {
+    it('a recipe with a crop block charges each harvest the seed divided by the harvests', () => {
+        const entities = adaptCorpus({ recipes: { wheat: recipe('cx_wheat_crop', { crop: { growMs: 600000, harvests: 4 } }) } });
+        expect(seedLine(recipeOf(entities, 'cx_wheat_crop'))).toEqual([['cx_seed', 0.5]]);
+    });
+
+    it('the bridge: a crop with only its retired load is charged by that count', () => {
         const entities = adaptCorpus({ recipes: { wheat: recipe('cx_wheat_crop', { crop: { growMs: 600000, load: 4 } }) } });
         expect(seedLine(recipeOf(entities, 'cx_wheat_crop'))).toEqual([['cx_seed', 0.5]]);
     });
 
-    it('a recipe a Field offers is a crop even with no crop block: the default load of ten', () => {
+    it('a recipe a Field offers is a crop even with no crop block: the default ten harvests', () => {
         const entities = adaptCorpus({
             tokens: { field: field() },
             recipes: { wheat: recipe('cx_wheat_crop') },
@@ -77,12 +82,12 @@ describe('EconSim — a crop charges its seed once per sowing', () => {
 
     it('the seed is charged as the game pays it: whole seeds, summed by item', () => {
         const inputs = [{ itemId: 'cx_seed', quantity: 1 }, { itemId: 'cx_seed', quantity: 3 }];
-        const entities = adaptCorpus({ recipes: { wheat: recipe('cx_wheat_crop', { inputs, crop: { load: 8 } }) } });
+        const entities = adaptCorpus({ recipes: { wheat: recipe('cx_wheat_crop', { inputs, crop: { harvests: 8 } }) } });
         expect(seedLine(recipeOf(entities, 'cx_wheat_crop'))).toEqual([['cx_seed', 0.5]]);
     });
 
-    it('a crop is priced as a recipe paying seed ÷ load each cycle, so it is cheaper than one paying the whole seed', () => {
-        const crop = runSim({ tokens: { bag: seedBag }, recipes: { w: recipe('cx_wheat_crop', { crop: { load: 4 } }) }, items: ITEMS });
+    it('a crop is priced as a recipe paying seed ÷ harvests each cycle, so it is cheaper than one paying the whole seed', () => {
+        const crop = runSim({ tokens: { bag: seedBag }, recipes: { w: recipe('cx_wheat_crop', { crop: { harvests: 4 } }) }, items: ITEMS });
         const perCycleEquivalent = runSim({
             tokens: { bag: seedBag },
             recipes: { w: recipe('cx_wheat_crop', { inputs: [{ itemId: 'cx_seed', quantity: 0.5 }] }) },
@@ -96,7 +101,7 @@ describe('EconSim — a crop charges its seed once per sowing', () => {
     });
 
     it('growMs takes no part: two crops differing only in grow time price and time alike', () => {
-        const run = (growMs) => runSim({ tokens: { bag: seedBag }, recipes: { w: recipe('cx_wheat_crop', { crop: { growMs, load: 4 } }) }, items: ITEMS });
+        const run = (growMs) => runSim({ tokens: { bag: seedBag }, recipes: { w: recipe('cx_wheat_crop', { crop: { growMs, harvests: 4 } }) }, items: ITEMS });
         const quick = run(60000);
         const slow = run(6 * 3600000);
         expect(slow.values.get('cx_wheat')).toBe(quick.values.get('cx_wheat'));
@@ -105,7 +110,7 @@ describe('EconSim — a crop charges its seed once per sowing', () => {
     });
 
     it('Recalculate writes nothing onto how the game sows: the crop block and inputs are kept as authored', () => {
-        const authored = recipe('cx_wheat_crop', { crop: { growMs: 600000, load: 4, ripeSprite: 'wheat_ripe' } });
+        const authored = recipe('cx_wheat_crop', { crop: { growMs: 600000, harvests: 4, ripeSprite: 'wheat_ripe' } });
         const snapshot = JSON.parse(JSON.stringify(authored));
         const pools = { farming: [authored] };
         const sim = runSim({ tokens: { bag: seedBag, field: field() }, recipes: { w: authored }, items: ITEMS });

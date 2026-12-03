@@ -23,7 +23,7 @@ import { fingerprint, currentValue, PACK_FORMAT, PACK_VERSION } from './changePa
 import { REST_RULE, restRuleCharges } from './balanceRules.js';
 import { isSkillId, isGatheringSkill } from '../../../src/config/registries/skillRegistry.js';
 import { PLAN_STATUS, DEFAULT_PLAN_STATUS } from '../../../src/systems/progression/ledger/plan.js';
-import { respawnOf } from '../../../src/config/registries/tokenConstants.js';
+import { respawnOf, cropTermsOf } from '../../../src/config/registries/tokenConstants.js';
 import { hasCatchPools } from '../../../src/config/registries/catchPools.js';
 
 const isPlanned = (record) => record?.plan?.status === PLAN_STATUS.PLANNED;
@@ -297,7 +297,20 @@ function tokenWork(entry, row, workspace) {
     };
 }
 
-/** A Planned crop recipe (Farming): its numbers on the recipe itself, its seeds and grow time left as they are. */
+/**
+ * A recipe's crop block with its harvests written and the retired `load` and `endChance` dropped (a
+ * pack may not carry them); the count is the one the game reads today (`cropTermsOf`). No crop
+ * block, nothing.
+ */
+function withCropHarvests(record) {
+    if (!record?.crop || typeof record.crop !== 'object') return {};
+    const crop = { ...record.crop, harvests: cropTermsOf(record).harvests };
+    delete crop.load;
+    delete crop.endChance;
+    return { crop };
+}
+
+/** A Planned crop recipe (Farming): its numbers on the recipe itself, its seeds, grow time and harvests left as they are. */
 function cropWork(entry, row, workspace) {
     const { id, record } = entry;
     const got = givesOf(record, workspace);
@@ -306,6 +319,7 @@ function cropWork(entry, row, workspace) {
     const sim = pinTime(record.sim);
     const value = {
         ...record,
+        ...withCropHarvests(record),
         levelRequirement: row.level,
         requiresContext: record.requiresContext ?? [],
         inputs: record.inputs ?? [],
@@ -701,7 +715,7 @@ function liveWork(c, entry, row, { workspace, toCms, name }) {
         // A crop recipe (a Field's): its seeds, its grow time and its yield stay as they are.
         const outs = gatherOutputs(record, record.outputs, want, workspace, name);
         if (outs.unclear) return outs;
-        const value = { ...record, skill: record.skill ?? c.pool, levelRequirement: row.level, ...(outs.outputs ? { outputs: outs.outputs } : {}), xp: row.xp, durationMs: seconds, sim: pinWith(outs.outputs) };
+        const value = { ...record, ...withCropHarvests(record), skill: record.skill ?? c.pool, levelRequirement: row.level, ...(outs.outputs ? { outputs: outs.outputs } : {}), xp: row.xp, durationMs: seconds, sim: pinWith(outs.outputs) };
         delete value.id;
         return { value, was: '' };
     }

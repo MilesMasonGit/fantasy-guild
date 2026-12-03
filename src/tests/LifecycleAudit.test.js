@@ -663,9 +663,13 @@ const campReachLeft = (tokens) => Object.entries(tokens)
 const bridgedChancesLeft = (tokens) => Object.entries(tokens)
     .filter(([, def]) => def?.endChance !== undefined && def?.endChance !== null)
     .map(([id]) => ['warning', id, 'endChance']);
+/** A crop still carrying the retired load or chance to finish: the bridge's warning until the numbers pack writes its harvests. */
+const bridgedCropsLeft = (recipes) => recipes.flatMap((r) => (r?.crop && typeof r.crop === 'object'
+    ? ['load', 'endChance'].filter((f) => r.crop[f] !== undefined).map((f) => ['warning', r.id, `crop.${f}`])
+    : []));
 const shippedAllowed = (tokens, recipes) => [
     ...withAmbushLeft(tokens), ...retiredKindsLeft(tokens, recipes), ...lineTimesLeft(tokens), ...campReachLeft(tokens),
-    ...bridgedChancesLeft(tokens)
+    ...bridgedChancesLeft(tokens), ...bridgedCropsLeft(recipes)
 ].sort();
 
 describe('Lifecycle audit — reaches both audits', () => {
@@ -761,7 +765,7 @@ describe('Lifecycle audit — Fields and crops (brief 230 S4)', () => {
             w.recipes.recipe_wheat = {
                 id: 'recipe_wheat', name: 'Wheat', skill: 'farming', stationKinds: ['field'],
                 inputs: [{ itemId: 'item_wheat_seed', quantity: 1 }], outputs: [{ itemId: 'item_oak_wood' }],
-                crop: { growMs: 3600000, load: 10 }
+                crop: { growMs: 3600000, harvests: 10 }
             };
             mutate?.(w);
         };
@@ -794,14 +798,31 @@ describe('Lifecycle audit — Fields and crops (brief 230 S4)', () => {
         }), { severity: 'warning', id: 'token_field', field: 'field', includes: 'spawner' });
     });
 
-    it('a crop with a nonsense grow time or load; one with no seed (allowed)', () => {
+    it('a crop with a nonsense grow time or harvests; one with no seed (allowed)', () => {
         expectOne(withField((w) => { w.recipes.recipe_wheat.crop.growMs = 10; }),
             { id: 'recipe_wheat', field: 'crop.growMs', includes: 'crop grow time' });
-        expectOne(withField((w) => { w.recipes.recipe_wheat.crop.load = 0; }),
-            { id: 'recipe_wheat', field: 'crop.load', includes: 'crop load' });
-        expectOne(withField((w) => { w.recipes.recipe_wheat.crop.endChance = -5; }),
-            { id: 'recipe_wheat', field: 'crop.endChance', includes: 'crop chance to finish' });
+        expectOne(withField((w) => { w.recipes.recipe_wheat.crop.harvests = 0; }),
+            { id: 'recipe_wheat', field: 'crop.harvests', includes: ['crop harvests', 'whole number of 1 or more'] });
+        expectOne(withField((w) => { w.recipes.recipe_wheat.crop.harvests = 2.5; }),
+            { id: 'recipe_wheat', field: 'crop.harvests', includes: 'crop harvests' });
         expectOne(withField((w) => { w.recipes.recipe_wheat.inputs = []; }),
             { severity: 'warning', id: 'recipe_wheat', field: 'inputs', includes: 'costs no seed' });
+    });
+
+    it('the bridge: a retired load or chance in place of harvests is warned with the count it gives; a nonsense one is an error', () => {
+        const only = (mutate) => audit((w) => { delete w.recipes.recipe_wheat.crop.harvests; mutate(w); });
+        const load = only((w) => { w.recipes.recipe_wheat.crop.load = 8; });
+        expect(load).toEqual([expect.objectContaining({ severity: 'warning', entityId: 'recipe_wheat', field: 'crop.load' })]);
+        expect(load[0].message).toContain('retired');
+        expect(load[0].message).toContain('it gives 8');
+        const chance = only((w) => { w.recipes.recipe_wheat.crop.endChance = 40; });
+        expect(chance).toEqual([expect.objectContaining({ severity: 'warning', field: 'crop.endChance' })]);
+        expect(chance[0].message).toContain('it gives 3');
+        // Bad bridged values stay errors while the bridge stands.
+        expect(only((w) => { w.recipes.recipe_wheat.crop.load = 0; }).filter((f) => f.severity === 'error').map((f) => f.field)).toEqual(['crop.load']);
+        expect(only((w) => { w.recipes.recipe_wheat.crop.endChance = -5; }).filter((f) => f.severity === 'error').map((f) => f.field)).toEqual(['crop.endChance']);
+        // Beside harvests they are ignored, and said so.
+        expectOne(withField((w) => { w.recipes.recipe_wheat.crop.load = 8; }),
+            { severity: 'warning', id: 'recipe_wheat', field: 'crop.load', includes: ['retired', 'harvests stand'] });
     });
 });

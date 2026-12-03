@@ -458,22 +458,34 @@ export function fieldOf(def) {
 const fieldTermsMemo = new WeakMap();
 
 /** A crop's terms when its recipe names none: about an hour to grow, ten harvests. */
-export const CROP_DEFAULTS = Object.freeze({ growMs: 60 * 60 * 1000, load: 10 });
+export const CROP_DEFAULTS = Object.freeze({ growMs: 60 * 60 * 1000, harvests: 10 });
 
 /** The shortest growth the engine honours. */
 export const CROP_MIN_GROW_MS = 1000;
 
 /**
- * What a crop recipe asks of the Field that grows it, as `{ growMs, endChance, load, ripeSprite,
- * seeds }`:
+ * A crop's harvests, a whole number of 1 or more: `crop.harvests`.
+ * ⚠️ Bridge until the content is re-authored: a crop that authors none reads its retired
+ * `crop.load` (the count it once held), else its retired `crop.endChance` as
+ * `max(1, round(100 / endChance))`; none of them, {@link CROP_DEFAULTS}.
+ */
+function cropHarvestsOf(crop) {
+    const harvests = Math.floor(Number(crop.harvests));
+    if (harvests >= 1) return harvests;
+    const load = Math.floor(Number(crop.load));
+    if (load >= 1) return load;
+    const chance = Number(crop.endChance);
+    if (Number.isFinite(chance) && chance > 0) return Math.max(1, Math.round(100 / Math.min(100, chance)));
+    return CROP_DEFAULTS.harvests;
+}
+
+/**
+ * What a crop recipe asks of the Field that grows it, as `{ growMs, harvests, ripeSprite, seeds }`:
  *
  * * `growMs` — how long it grows before it is ripe (`crop.growMs`, defaulted, floored at
  *   {@link CROP_MIN_GROW_MS}); Grow Time from Tokens in reach (a Well) shortens it.
- * * `endChance` — the chance in percent that a harvest is a ripe Field's last (`crop.endChance`,
- *   above 0, 100 at most); unauthored, one over `crop.load`, so the average harvest stays.
- * * `load` — the harvests a ripe Field gives on average, `100 / endChance` (exactly `crop.load`
- *   when the chance is not authored); a Crop Load rule in reach (a Composter) adds to it as it
- *   ripens, which lowers the chance.
+ * * `harvests` — the harvests a ripe Field gives, its charges ({@link cropHarvestsOf}); a Crop Load
+ *   rule in reach (a Composter) adds to them as it ripens.
  * * `ripeSprite` — the picture of a ripe Field of this crop, or null (the Token's own art).
  * * `seeds` — the recipe's `inputs`, summed by item: what one sowing costs, paid from the Bank once
  *   per planting, never per harvest.
@@ -486,9 +498,6 @@ export function cropTermsOf(recipe) {
     if (terms) return terms;
     const crop = recipe.crop && typeof recipe.crop === 'object' ? recipe.crop : {};
     const grow = Number(crop.growMs);
-    const authored = Number(crop.endChance);
-    const counted = Math.floor(Number(crop.load));
-    const load = Number.isFinite(authored) && authored > 0 ? 100 / Math.min(100, authored) : (counted >= 1 ? counted : CROP_DEFAULTS.load);
     const sprite = typeof crop.ripeSprite === 'string' && crop.ripeSprite.trim() ? crop.ripeSprite.trim() : null;
     const total = new Map();
     for (const line of Array.isArray(recipe.inputs) ? recipe.inputs : []) {
@@ -498,8 +507,7 @@ export function cropTermsOf(recipe) {
     }
     terms = Object.freeze({
         growMs: Number.isFinite(grow) && grow > 0 ? Math.max(CROP_MIN_GROW_MS, grow) : CROP_DEFAULTS.growMs,
-        endChance: Number.isFinite(authored) && authored > 0 ? Math.min(100, authored) : 100 / load,
-        load,
+        harvests: cropHarvestsOf(crop),
         ripeSprite: sprite,
         seeds: Object.freeze([...total].map(([itemId, quantity]) => Object.freeze({ itemId, quantity })))
     });
@@ -507,7 +515,7 @@ export function cropTermsOf(recipe) {
     return terms;
 }
 const cropTermsMemo = new WeakMap();
-const DEFAULT_CROP_TERMS = Object.freeze({ ...CROP_DEFAULTS, endChance: 100 / CROP_DEFAULTS.load, ripeSprite: null, seeds: Object.freeze([]) });
+const DEFAULT_CROP_TERMS = Object.freeze({ ...CROP_DEFAULTS, ripeSprite: null, seeds: Object.freeze([]) });
 
 /**
  * ⭐ **A shrine** (brief 810 K3): `shrine: { maxLitMs }` on a Token that works as a station (Faith,

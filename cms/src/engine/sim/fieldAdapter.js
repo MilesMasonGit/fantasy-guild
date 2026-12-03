@@ -186,14 +186,14 @@ export function adaptToken(def, id = def?.id, items = {}) {
 
 /**
  * A crop's inputs as one harvest cycle pays them: its seed (`cropTermsOf(...).seeds`, what one sowing
- * costs) divided by its load, since a ripe Field is harvested `load` times per sowing.
+ * costs) divided by its harvests, since a ripe Field is harvested that many times per sowing.
  * ⚠️ `crop.growMs` is not read: the harvest cycle is `durationMs`, and growing is waiting, which the
  * simulator does not value (as with any other timed growth). A Crop Load bonus in reach (a Composter)
- * is not counted either: the load is the crop's own.
+ * is not counted either: the harvests are the crop's own.
  */
 function cropInputs(def) {
-    const { seeds, load } = cropTermsOf(def);
-    return seeds.map(s => ({ itemId: s.itemId, quantity: s.quantity / load }));
+    const { seeds, harvests } = cropTermsOf(def);
+    return seeds.map(s => ({ itemId: s.itemId, quantity: s.quantity / harvests }));
 }
 
 /** `crop`: whether this recipe is grown on a Field (see `cropRecipeIds`). */
