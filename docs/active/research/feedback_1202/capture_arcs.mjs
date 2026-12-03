@@ -26,6 +26,8 @@ try {
     await sleep(3000);
     const clickText = (t) => page.evaluate(`(() => { const b = [...document.querySelectorAll('button')].find(b => b.innerText.trim().toUpperCase() === ${JSON.stringify(t)}); if (!b) return false; b.click(); return true; })()`);
     if (!(await clickText('NEW GAME'))) throw new Error('no New Game button');
+    await sleep(3000);
+    await clickText('BEGIN');
     await page.waitFor(`!!document.querySelector('[data-board-origin]')`, { timeoutMs: 60000 });
     await sleep(6000);
 
@@ -34,6 +36,19 @@ try {
         const FT = await import('/src/systems/board/FixedTokens.js');
         const MP = await import('/src/systems/board/MatPlacement.js');
         const MG = await import('/src/config/matGeometry.js');
+        const TR = await import('/src/config/registries/tokenRegistry.js');
+        // A New Game's mat is empty: lay down two plain 1×1 Tokens (no ground or neighbour rule, art
+        // drawn), one to carry and one to pass, well apart.
+        if (Game.BoardState.tokens().length < 2) {
+            const ids = Object.keys(TR.getAllTokenTypes());
+            const spotFree = (id) => MP.isLegal(id, { x: 960, y: 300 }) && MP.isLegal(id, { x: 960, y: 620 });
+            const plain = ids.filter(id => MP.roomRadiusOf(id) === 64 && !TR.isLandmarkType(id) && spotFree(id));
+            if (!plain.length) return { error: 'no plain Token type among ' + ids.length };
+            const type = plain[0];
+            const add = (x, y) => Game.BoardState.addToken(Game.BoardState.createTokenInstance(type, TR.tokenStartingUses(type)), x, y);
+            add(960, 300);
+            add(960, 620);
+        }
         const toks = Game.BoardState.tokens().filter(t => Number.isFinite(t.x) && !FT.isFixed(t));
         const all = Game.BoardState.tokens().filter(t => Number.isFinite(t.x));
         const to = (${TO_SCREEN});
@@ -51,7 +66,7 @@ try {
             const d = Math.hypot(a.x - x0, a.y - y);
             if (!best || d < best.d) best = { a, b, gap, y, x0, x1, d };
         }
-        if (!best) return { error: 'no clear pair' };
+        if (!best) return { error: 'no clear pair', tokens: all.map(t => [t.typeId, t.x, t.y, FT.isFixed(t)]) };
         return { carried: best.a.typeId, neighbour: best.b.typeId, gap: best.gap, from: to(best.a), start: to({ x: best.x0, y: best.y }), end: to({ x: best.x1, y: best.y }), near: to({ x: best.b.x - best.gap + 2, y: best.y }), centre: to(best.b) };
     })()`);
     console.log(label, 'plan', JSON.stringify(plan));
