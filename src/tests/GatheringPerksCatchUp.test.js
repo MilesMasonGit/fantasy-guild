@@ -100,7 +100,7 @@ const perk = (id, type, skill) => ({
     }]
 });
 registerEffects({
-    gp_motherlode: perk('gp_motherlode', EFFECT_TYPES.NEVER_RUNS_OUT, 'mining'),
+    gp_motherlode: perk('gp_motherlode', EFFECT_TYPES.REFRESH, 'mining'),
     gp_evergreen: perk('gp_evergreen', EFFECT_TYPES.FREE_REPLANT, 'farming'),
     gp_grove_feller: perk('gp_grove_feller', EFFECT_TYPES.GROVE_FELLING, 'forestry'),
     gp_master_angler: perk('gp_master_angler', EFFECT_TYPES.BETTER_CATCH, 'fishing')

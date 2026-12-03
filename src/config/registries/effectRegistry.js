@@ -1,17 +1,17 @@
 // Effect registry (loader)
 
 import { DatabaseManager } from '../DatabaseManager.js';
-import { migrateAppliesTargets } from '../../systems/effects/effectMigration.js';
+import { migrateStatements } from '../../systems/effects/effectMigration.js';
 
 /**
  * One entry on its way into the library, in the shape the game runs.
  *
- * ⚠️ The retired `target: 'enemy'` flag becomes the enemy role here, on
- * every entry — shipped and fixture alike — so nothing downstream ever sees the
- * flag. The CMS store runs the same function on its own copy.
+ * ⚠️ The retired `target: 'enemy'` flag becomes the enemy role here, and a retired effect type the
+ * type it was folded into (Can't Run Out is Refresh), on every entry — shipped and fixture alike — so
+ * nothing downstream ever sees either. The CMS store runs the same function on its own copy.
  */
 function admit(entry) {
-    return migrateAppliesTargets(entry);
+    return migrateStatements(entry);
 }
 
 /**

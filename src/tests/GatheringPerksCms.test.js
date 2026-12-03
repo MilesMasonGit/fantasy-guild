@@ -13,10 +13,11 @@ import { buildRateBook } from '../../cms/src/engine/ledger/rates.js';
  * P2): each a percent chance in the flat bucket with a skill to narrow to, in plain words on a Token,
  * on a hero and as a badge's tag; the perk audit asks for the skill when a perk leaves it out; and
  * the ledger's rate calculator lists each as an axis it does not model, never silently drops it.
+ * Motherlode is Refresh (Can't Run Out was folded into it, brief 1140 L2.5).
  */
 
 const PERK_AXES = [
-    { type: EFFECT_TYPES.NEVER_RUNS_OUT, label: 'Can\'t Run Out', skill: 'mining' },
+    { type: EFFECT_TYPES.REFRESH, label: 'Refresh', skill: 'mining' },
     { type: EFFECT_TYPES.FREE_REPLANT, label: 'Free Replant', skill: 'farming' },
     { type: EFFECT_TYPES.GROVE_FELLING, label: 'Grove Felling', skill: 'forestry' },
     { type: EFFECT_TYPES.BETTER_CATCH, label: 'Better Catch', skill: 'fishing' }
@@ -40,10 +41,10 @@ describe('in the CMS palette', () => {
         expect(only.options.map(o => o.id)).toContain(skill);
     });
 
-    it("a new Can't Run Out rule starts at 100, never running out; the other perks start at 0", () => {
+    it('a new Refresh rule starts at no chance, as the other perks do (a building gives it at 10%, Motherlode at 100%)', () => {
         const statement = { ...makeStatement(KEYWORD.PROVIDES), payload: { type: EFFECT_TYPES.YIELD, bucket: 'percentage', value: 0 } };
         const pick = (type) => slotsOf(statement).find(s => s.id === 'type').patch(type).payload;
-        expect(pick(EFFECT_TYPES.NEVER_RUNS_OUT)).toEqual({ type: EFFECT_TYPES.NEVER_RUNS_OUT, bucket: 'flat', value: 100 });
+        expect(pick(EFFECT_TYPES.REFRESH)).toEqual({ type: EFFECT_TYPES.REFRESH, bucket: 'flat', value: 0 });
         expect(pick(EFFECT_TYPES.ECHO)).toEqual({ type: EFFECT_TYPES.ECHO, bucket: 'flat', value: 0 });
         expect(pick(EFFECT_TYPES.FREE_REPLANT)).toEqual({ type: EFFECT_TYPES.FREE_REPLANT, bucket: 'flat', value: 0 });
     });
@@ -51,10 +52,10 @@ describe('in the CMS palette', () => {
 
 describe('in plain words', () => {
     it('on a Token, on a hero and as a tag', () => {
-        expect(renderStatement(rule(EFFECT_TYPES.NEVER_RUNS_OUT, 100, { category: 'mining' })))
-            .toBe('A 100% chance a Mining cycle in reach doesn\'t count toward depleting; at 100% it never depletes.');
-        expect(renderStatement(rule(EFFECT_TYPES.NEVER_RUNS_OUT, 100, { category: 'mining' }), { carried: true }))
-            .toBe('A 100% chance a Mining cycle doesn\'t count toward depleting; at 100% it never depletes.');
+        expect(renderStatement(rule(EFFECT_TYPES.REFRESH, 100, { category: 'mining' })))
+            .toBe('A 100% chance a Mining cycle in reach uses no charge.');
+        expect(renderStatement(rule(EFFECT_TYPES.REFRESH, 100, { category: 'mining' }), { carried: true }))
+            .toBe('A 100% chance a Mining cycle uses no charge.');
         expect(renderStatement(rule(EFFECT_TYPES.FREE_REPLANT, 100, { category: 'farming' }), { carried: true }))
             .toBe('A 100% chance a depleted Field replants itself, consuming no seeds.');
         expect(renderStatement(rule(EFFECT_TYPES.GROVE_FELLING, 100, { category: 'forestry' }), { carried: true }))
@@ -68,12 +69,12 @@ describe('in plain words', () => {
 describe('the perk audit', () => {
     it('asks for the skill when a perk leaves it out, and is quiet when it names it', () => {
         const effects = {
-            loose: { id: 'loose', name: 'Loose', statements: [rule(EFFECT_TYPES.NEVER_RUNS_OUT, 100)] },
-            narrow: { id: 'narrow', name: 'Motherlode', statements: [rule(EFFECT_TYPES.NEVER_RUNS_OUT, 100, { category: 'mining' })] }
+            loose: { id: 'loose', name: 'Loose', statements: [rule(EFFECT_TYPES.REFRESH, 100)] },
+            narrow: { id: 'narrow', name: 'Motherlode', statements: [rule(EFFECT_TYPES.REFRESH, 100, { category: 'mining' })] }
         };
         const loose = perkFindings({ skillPerks: { mining: { perks: [{ level: 99, effectId: 'loose' }] } }, effects });
         expect(loose).toHaveLength(1);
-        expect(loose[0].message).toMatch(/Can't Run Out on every skill's work/);
+        expect(loose[0].message).toMatch(/Refresh on every skill's work/);
         expect(perkFindings({ skillPerks: { mining: { perks: [{ level: 99, effectId: 'narrow' }] } }, effects })).toEqual([]);
     });
 });

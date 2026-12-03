@@ -112,9 +112,9 @@ describe('a perk with a moment on the hero sheet', () => {
 
 describe('a count reads after its verb', () => {
     it.each([
-        ['CROP_LOAD', 1, 'Fields in reach can be harvested 1 more time before depleting.'],
-        ['CROP_LOAD', -1, 'Fields in reach can be harvested 1 fewer time before depleting.'],
-        ['CROP_LOAD', 2, 'Fields in reach can be harvested 2 more times before depleting.'],
+        ['CROP_LOAD', 1, 'Nodes in reach recharge with 1 more charge.'],
+        ['CROP_LOAD', -1, 'Nodes in reach recharge with 1 fewer charge.'],
+        ['CROP_LOAD', 2, 'Nodes in reach recharge with 2 more charges.'],
         ['CATCH_WEIGHT', 1, 'Increases how often any fish bites by 1 in reach.'],
         ['CATCH_WEIGHT', -1, 'Decreases how often any fish bites by 1 in reach.']
     ])('%s at %s', (type, value, sentence) => {
@@ -122,7 +122,7 @@ describe('a count reads after its verb', () => {
     });
 
     it('a percentage reads as one', () => {
-        expect(renderStatement(provides('CROP_LOAD', 'percentage', 1))).toBe('Fields in reach can be harvested 100% more times before depleting.');
+        expect(renderStatement(provides('CROP_LOAD', 'percentage', 1))).toBe('Nodes in reach recharge with 100% more charges.');
     });
 
     it('Sunder says its number', () => {

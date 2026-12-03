@@ -821,9 +821,9 @@ const EFFECT_LINES = {
         placed: true,
         line: (c) => {
             const one = c.payload.bucket === 'flat' && Math.abs(Number(c.payload.value)) === 1;
-            const who = subjectPlace(c, c.T('Fields'), 'This Field');
-            return segs(who.words, ' ', c.T('can be harvested'), ' ', c.n, ' ',
-                c.T(`${c.up ? 'more' : 'fewer'} ${one ? 'time' : 'times'}`), ' ', c.T('before depleting'));
+            const who = subjectPlace(c, c.skill ? segs(c.S(), ' ', c.T('nodes')) : c.T('Nodes'), 'This node');
+            return segs(who.words, ' ', c.T(who.singular ? 'recharges with' : 'recharge with'), ' ', c.n, ' ',
+                c.T(`${c.up ? 'more' : 'fewer'} ${one ? 'charge' : 'charges'}`));
         }
     },
     [EFFECT_TYPES.CAMP_REACH]: { saysZero: true, line: (c) => segs(c.T('Camp Reach'), ' does nothing') },
@@ -890,7 +890,7 @@ const EFFECT_LINES = {
     },
     [EFFECT_TYPES.REFRESH]: {
         placed: true,
-        chance: (c) => segs(c.T(c.a), ' ', c.S(' '), c.T('cycle'), c.where, ' ', c.T('doesn\'t count toward depleting'))
+        chance: (c) => segs(c.T(c.a), ' ', c.S(' '), c.T('cycle'), c.where, ' ', c.T('uses no charge'))
     },
     [EFFECT_TYPES.PRESERVATION]: {
         placed: true,
@@ -925,11 +925,6 @@ const EFFECT_LINES = {
     [EFFECT_TYPES.CATCH_WEIGHT]: {
         verbs: ['Increases', 'Decreases'],
         thing: (c) => segs(c.T('how often'), ' ', d(c.payload.category ? c.names.item(c.payload.category) : 'any fish', c.C), ' ', c.T('bites'))
-    },
-    [EFFECT_TYPES.NEVER_RUNS_OUT]: {
-        placed: true,
-        chance: (c) => segs(c.T(c.a), ' ', c.S(' '), c.T('cycle'), c.where, ' ', c.T('doesn\'t count toward depleting')),
-        after: (c) => segs('; ', c.T('at 100% it never depletes'))
     },
     [EFFECT_TYPES.ECHO]: {
         placed: true,

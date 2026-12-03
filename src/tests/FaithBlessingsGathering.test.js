@@ -38,8 +38,9 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 
 /**
  * Faith's blessings on the gathering nodes, fish, and build:
- * - **Can't Run Out** keeps a vein, a tree and a ripe Field from running down: the cycle spends
- *   nothing, so each keeps every charge (a Field, every harvest), failed cycles included.
+ * - **Nature's Blessing** (Refresh at 100) keeps a vein, a tree and a ripe Field from running down:
+ *   the cycle spends nothing, so each keeps every charge (a Field, every harvest), failed cycles
+ *   included.
  * - **Echo**'s free repeat lands the cycle's outputs and XP again and nothing else: it spends no
  *   charge or harvest, spends no Bait and rolls no lure's break at a water, teaches the fish's own
  *   XP once more, and never builds twice.
@@ -126,7 +127,7 @@ registerTokenTypes({
         id: 'fbg_jinx', name: 'Jinx', tokenType: 'buff', rarity: 'common', theme: 'fixture', uses: null, sprite: 's_nature',
         requiresHero: false, statements: [bless(EFFECT_TYPES.FAIL_CHANCE, 100)]
     },
-    fbg_nature: shrine('fbg_nature', [bless(EFFECT_TYPES.NEVER_RUNS_OUT, 100)]),
+    fbg_nature: shrine('fbg_nature', [bless(EFFECT_TYPES.REFRESH, 100)]),
     fbg_echo: shrine('fbg_echo', [bless(EFFECT_TYPES.ECHO, 100)])
 });
 
@@ -193,7 +194,7 @@ beforeEach(() => {
     ];
 });
 
-describe('Can\'t Run Out: a node keeps every charge', () => {
+describe('Nature\'s Blessing (Refresh at 100): a node keeps every charge', () => {
     it('without the blessing, a one-charge vein rests at its first cycle (the control)', () => {
         const v = put('fbg_sure_vein', WORK);
         shrineBeside('fbg_nature', { lit: false });
@@ -285,7 +286,7 @@ describe('Echo: the free repeat spends no charge and no harvest', () => {
         expect(Fields.fieldState(f).left).toBe(before.left - 2);
     });
 
-    it('beside Can\'t Run Out as well, nothing is spent at all', () => {
+    it('beside Nature\'s Blessing as well, nothing is spent at all', () => {
         const v = put('fbg_sure_vein', WORK);
         shrineBeside('fbg_echo');
         shrineBeside('fbg_nature', { at: OTHER_SIDE });

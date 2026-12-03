@@ -72,7 +72,8 @@ describe('a star\'s sentence, built from its rules', () => {
             }]
         };
         registerHallSky({ ...qaHallSky(), stars: { ...qaHallSky().stars, twin } });
-        expect(starSentence(def('twin'))).toBe('Every Oak and Fir Token grows and refills faster.');
+        // Growth is the refresh timer: a node recharges sooner after depleting.
+        expect(starSentence(def('twin'))).toBe('Every Oak and Fir Token recharges sooner.');
         expect(starAmount(def('twin'), 1)).toBe('Growth +10%');
     });
 

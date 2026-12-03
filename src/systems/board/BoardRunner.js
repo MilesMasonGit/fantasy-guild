@@ -607,16 +607,12 @@ function completeCycle(instance, def, io, heroId, config = def.config, overMs = 
     // ⚠️ Nothing near the Token pays for this cycle: help is free (owner, 2026-10-24). A support or
     // a context Token never wears out, and a gathering node that helps its neighbours spends its
     // charges only on its own gathering (`Charges.planContextCharges`, `wearRule.js`).
-    // Can't Run Out (a shrine's blessing, the Motherlode perk): on a hit of its chance nothing is
-    // spent, failed or not, and Refresh is not drawn. So a tree it keeps never falls, and Grove
-    // Felling below never hears of it.
-    // Refresh: a cycle that succeeded and would spend something may spend nothing. A failed cycle
-    // still burns its charge and never rolls, and neither does one with nothing to spend.
+    // Refresh: one roll for a cycle that would spend something, failed or not; on a hit nothing is
+    // spent, so at 100 a node never runs out, a tree it keeps never falls and Grove Felling below
+    // never hears of it. A cycle with nothing to spend never rolls.
     const isField = Fields.isField(def);
     const spends = chargePlan.debits.length > 0 || (isField && Fields.stageOf(instance, def) === Fields.STAGE.RIPE);
-    const unending = spends && CycleSavings.neverRunsOut(id, config.skill);
-    const refreshed = unending || (!failed && spends
-        && CycleSavings.rollRefresh(id, config.skill));
+    const refreshed = spends && CycleSavings.rollRefresh(id, config.skill);
     const ended = refreshed ? [] : Charges.commitPlan(chargePlan, { heroId });
     // Used up just now: its rest began when this cycle ended, `overMs` before the tick's end.
     Respawn.restBeganEarlier(instance, overMs);

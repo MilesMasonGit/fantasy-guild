@@ -5,7 +5,7 @@ import { applyThreeBucket } from '../effects/ModifierAggregator.js';
 import { getTokenType, tokenName } from '../../config/registries/tokenRegistry.js';
 import { getItem } from '../../config/registries/itemRegistry.js';
 import { enemyProfileOf } from '../../config/registries/enemyProfile.js';
-import { respawnOf, cropTermsOf } from '../../config/registries/tokenConstants.js';
+import { respawnOf, cropTermsOf, chargesOf as typeChargesOf } from '../../config/registries/tokenConstants.js';
 import { authoredStars } from '../../config/guildUpgrades.js';
 import { rareTableChance } from '../../config/registries/rareTables.js';
 import { openLevelAt } from './RareTables.js';
@@ -23,6 +23,7 @@ import * as TileModifiers from './TileModifiers.js';
 import * as Fields from './Fields.js';
 import * as Fishing from './Fishing.js';
 import * as Respawn from './Respawn.js';
+import * as Charges from './Charges.js';
 import * as Demolition from './Demolition.js';
 import * as Foundations from './Foundations.js';
 import * as OutputRules from './OutputRules.js';
@@ -106,7 +107,6 @@ export const EFFECT_KEY = Object.freeze({
     LUCKY: 'lucky',
     EFFICIENCY: 'efficiency',
     ABUNDANCE: 'abundance',
-    NEVER_RUNS_OUT: 'neverRunsOut',
     FREE_REPLANT: 'freeReplant',
     GROVE_FELLING: 'groveFelling',
     BETTER_CATCH: 'betterCatch'
@@ -168,14 +168,14 @@ const ROWS = [
     // As `completeCycle` asks it: only for a cycle with something to pay once Efficiency has counted.
     chanceRow(EFFECT_KEY.PRESERVATION, 'PRESERVATION', (ctx) => ctx.works
         && costedInputs(ctx.id, ctx.io?.inputs, ctx.skill).length > 0),
+    // As `completeCycle` asks it: a cycle that would spend a charge or a harvest (the Motherlode perk
+    // and a shrine's blessing are Refresh too).
     chanceRow(EFFECT_KEY.REFRESH, 'REFRESH', (ctx) => ctx.works
         && (ctx.instance.usesRemaining != null || Fields.isField(ctx.def))),
     { key: EFFECT_KEY.LUCKY, typeKey: 'LUCKY', unit: UNIT.PERCENT, sign: 1, measure: measureLucky },
     { key: EFFECT_KEY.ABUNDANCE, typeKey: 'CROP_LOAD', unit: UNIT.COUNT, sign: 1, measure: measureAbundance },
-    // The four gathering perks, each where the engine asks it: a cycle that spends (Can't Run Out),
-    // a Field's last harvest (Free Replant), a tree's fall (Grove Felling), a water's bite (Better Catch).
-    chanceRow(EFFECT_KEY.NEVER_RUNS_OUT, 'NEVER_RUNS_OUT', (ctx) => ctx.works
-        && (ctx.instance.usesRemaining != null || Fields.isField(ctx.def))),
+    // The other gathering perks, each where the engine asks it: a Field's last harvest (Free
+    // Replant), a tree's fall (Grove Felling), a water's bite (Better Catch).
     chanceRow(EFFECT_KEY.FREE_REPLANT, 'FREE_REPLANT', (ctx) => ctx.works && Fields.isField(ctx.def)),
     chanceRow(EFFECT_KEY.GROVE_FELLING, 'GROVE_FELLING', (ctx) => ctx.works && Respawn.respawnOf(ctx.def)?.mode === 'regrow'),
     chanceRow(EFFECT_KEY.BETTER_CATCH, 'BETTER_CATCH', (ctx) => ctx.works && Fishing.isWater(ctx.def))
@@ -292,10 +292,14 @@ function measureLucky(ctx, type) {
     return { base, resolved, final, limit, contributions };
 }
 
-/** A Field's harvests as its crop ripens (`Fields.harvestsAtRipening`): its charges. */
+/**
+ * Abundance on what a node holds when it comes back full: a Field's harvests as its crop ripens
+ * (`Fields.harvestsAtRipening`), a vein's or a tree's charges as it refills or regrows
+ * (`Respawn.fullChargesOf`). Null for a Token that never comes back full.
+ */
 function measureAbundance(ctx, type) {
     const { instance, def } = ctx;
-    if (!Fields.isField(def)) return null;
+    if (!Fields.isField(def)) return measureRenewingAbundance(instance, def, type);
     const state = Fields.fieldState(instance);
     // ⚠️ A ripe Field keeps the harvests it ripened with; a neighbour placed or removed since counts from the next crop.
     if (state.stage === Fields.STAGE.RIPE) {
@@ -309,6 +313,17 @@ function measureAbundance(ctx, type) {
     const skill = typeof def.config?.skill === 'string' && def.config.skill ? def.config.skill : TARGET_CATEGORIES.ALL;
     const { resolved, contributions } = TileModifiers.explainAxis(instance.id, type, base, skill);
     const final = Fields.harvestsAtRipening(instance, def, crop);
+    return { base, resolved, final, limit: resolved < 1 - EPS ? LIMIT.AT_LEAST_ONE : null, contributions };
+}
+
+/** A node that comes back holds its charges and the Abundance in reach when full; a brand-new one starts at its plain count. */
+function measureRenewingAbundance(instance, def, type) {
+    if (Charges.isUnlimited(instance)) return null;
+    const base = typeChargesOf(def);
+    if (base == null) return null;
+    const skill = typeof def.config?.skill === 'string' && def.config.skill ? def.config.skill : TARGET_CATEGORIES.ALL;
+    const { resolved, contributions } = TileModifiers.explainAxis(instance.id, type, base, skill);
+    const final = Respawn.fullChargesOf(instance, def);
     return { base, resolved, final, limit: resolved < 1 - EPS ? LIMIT.AT_LEAST_ONE : null, contributions };
 }
 

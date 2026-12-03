@@ -25,7 +25,7 @@ import { getAllSkillIds } from '../config/registries/skillRegistry.js';
 import { KEYWORD, makeStatement } from '../systems/effects/statements.js';
 import { slotsOf } from '../../cms/src/engine/ledger/statementSlots.js';
 import { renderStatement } from '../systems/effects/statementText.js';
-import { migrateAppliesTarget, migrateAppliesTargets } from '../systems/effects/effectMigration.js';
+import { migrateAppliesTarget, migrateStatements } from '../systems/effects/effectMigration.js';
 import { auditContent } from '../systems/core/ContentAudit.js';
 import { useEntityStore } from '../../cms/src/stores/useEntityStore.js';
 import { registerStatusFixtures, VENOM } from './fixtures/statusEffects.js';
@@ -135,7 +135,7 @@ describe('1. the mapping', () => {
         const plain = { ...makeStatement(KEYWORD.APPLIES), payload: { statusId: 'poison', stacks: 1 } };
         expect(migrateAppliesTarget(plain)).toBe(plain);
         const def = { statements: [plain] };
-        expect(migrateAppliesTargets(def)).toBe(def);
+        expect(migrateStatements(def)).toBe(def);
     });
 
     it('is idempotent', () => {

@@ -24,8 +24,10 @@ export const EFFECT_TYPES = {
     LOOT_MULT: 'LOOT_MULT',   // Chance for double loot
     // A chance to double ONE item a cycle or kill drops; the item is the rule's category (`OutputRules`).
     DOUBLE_DROP: 'DOUBLE_DROP',
-    // Refresh: a chance a completed cycle spends none of the Token's charges (a Field: none of its
-    // load); narrowed to the Token's skill — CycleSavings.rollRefresh.
+    // Refresh: a chance a work cycle that would spend the Token's own charges (a ripe Field: a
+    // harvest) uses none, failed cycles too; at 100 it never runs out. From a building, a shrine's
+    // blessing, a Hall star or a perk (Motherlode); narrowed to the Token's skill —
+    // CycleSavings.rollRefresh. A retired NEVER_RUNS_OUT is read as this (`effectMigration`).
     REFRESH: 'REFRESH',
     // Preservation: a chance a completed cycle uses none of its materials (narrowed to the Token's
     // skill), and a chance a hero's ammo, Food, drink, potion or bait is not used up (narrowed to the
@@ -92,11 +94,12 @@ export const EFFECT_TYPES = {
     YIELD: 'YIELD',           // units of output a Token produces
     WORK_TIME: 'WORK_TIME',   // milliseconds of Work Time a Token takes
     INPUT_COST: 'INPUT_COST', // units of input a Token consumes
-    // How long a Token takes to grow (`grows`) or to refill after a rest (`respawn` refill), as a
-    // percentage: negative is faster — TileModifiers.growTimeOf.
+    // Growth: how long a depleted node takes to come back (a vein's refresh, a Stump's regrowth, a
+    // Field's crop) or a Token to grow, as a percentage: negative is faster — TileModifiers.growTimeOf.
     GROW_TIME: 'GROW_TIME',
-    // How many harvests a Field gives on average when its crop ripens (a Composter adds to them,
-    // lowering its chance to finish each harvest); read once, as it ripens — Fields.loadAtRipening.
+    // Abundance: more charges a node holds when it comes back full (a vein refilled, a tree regrown,
+    // a Field ripe with more harvests), a whole count; a brand-new node starts at its plain count —
+    // TileModifiers.withAbundance, read by Respawn.fullChargesOf and Fields.harvestsAtRipening.
     CROP_LOAD: 'CROP_LOAD',
     // How far a camp hands out work, as a percentage on its authored reach — Camps.reachOf.
     CAMP_REACH: 'CAMP_REACH',
@@ -139,10 +142,6 @@ export const EFFECT_TYPES = {
     SECOND_RECIPE: 'SECOND_RECIPE',
 
     // Faith's blessings, the effects no building gives (owner, 2026-11-25), carried by a shrine.
-    // Can't Run Out (also the Motherlode perk): a chance a work cycle at a Token it reaches spends none
-    // of the Token's own charges, and a Field none of its load, failed cycles too; at 100 it never runs
-    // out. Narrowed to the Token's skill — BoardRunner.completeCycle, CycleSavings.neverRunsOut.
-    NEVER_RUNS_OUT: 'NEVER_RUNS_OUT',
     // Echo: a chance a finished work cycle repeats at once, for free (its outputs and XP again, no
     // inputs, charges, load or tool wear); narrowed to the Token's skill — BoardRunner.completeCycle.
     ECHO: 'ECHO',
