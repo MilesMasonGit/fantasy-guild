@@ -787,7 +787,18 @@
       "stone": [
         0,
         0
-      ]
+      ],
+      "map": {
+        "tones": [
+          "#8cb85a",
+          "#7aa64e",
+          "#679343"
+        ],
+        "side": "#5a4a2c",
+        "water": false,
+        "symbol": "flowers",
+        "odds": 0.7
+      }
     },
     "forest": {
       "water": [
@@ -813,7 +824,18 @@
       "stone": [
         0,
         0
-      ]
+      ],
+      "map": {
+        "tones": [
+          "#d7a3b3",
+          "#c892a3",
+          "#b48090"
+        ],
+        "side": "#6b4a3e",
+        "water": false,
+        "symbol": "blossom",
+        "odds": 0.6
+      }
     },
     "mountain": {
       "water": [
@@ -840,7 +862,18 @@
       "stone": [
         0,
         0
-      ]
+      ],
+      "map": {
+        "tones": [
+          "#c98a4a",
+          "#b87a40",
+          "#a46a37"
+        ],
+        "side": "#6b4a2c",
+        "water": false,
+        "symbol": "pool",
+        "odds": 0.4
+      }
     },
     "volcano": {
       "water": [],
@@ -851,7 +884,18 @@
       "stone": [
         0,
         0
-      ]
+      ],
+      "map": {
+        "tones": [
+          "#4f4746",
+          "#433c3b",
+          "#373130"
+        ],
+        "side": "#2a2322",
+        "water": false,
+        "symbol": "lava",
+        "odds": 0.5
+      }
     },
     "coast": {
       "water": [],

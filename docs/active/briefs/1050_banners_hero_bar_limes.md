@@ -47,7 +47,7 @@ works.
    a job." follows: "Idle" (or leave it if it is a speech moment, not a
    status; say which).
 4. **One Limes, in the navigation bar** (T-835):
-   - **A big Limes figure** in `BubbleMenu`, larger than the round buttons.
+   - ⚠️ *Amended 2026-12-02 (owner, T-894): Limes is an orb, the same size as the others, popping out the same way.* Was: **A big Limes figure** in `BubbleMenu`, larger than the round buttons.
    - **Hover**: a speech bubble with **the tip for the screen that's open**
      (Bank open: the Bank tip; a Token card: that Token's skill tip; the mat
      alone: the current lesson's step, else a general tip). Reuse today's

@@ -28,7 +28,6 @@
     "xp": 3,
     "durationMs": 8900,
     "levelRequirement": 1,
-    "stationChargeCost": 1,
     "sim": {
       "tempo": "fast",
       "purpose": "iph",
@@ -72,7 +71,6 @@
     "xp": 7,
     "durationMs": 19200,
     "levelRequirement": 4,
-    "stationChargeCost": 1,
     "sim": {
       "tempo": "fast",
       "purpose": "iph",
@@ -112,7 +110,6 @@
       }
     ],
     "durationMs": 19700,
-    "stationChargeCost": 1,
     "xp": 7,
     "sim": {
       "tempo": "medium",
@@ -153,7 +150,6 @@
       }
     ],
     "durationMs": 8800,
-    "stationChargeCost": 1,
     "xp": 5,
     "sim": {
       "tempo": "medium",
@@ -193,7 +189,6 @@
       }
     ],
     "durationMs": 11300,
-    "stationChargeCost": 1,
     "xp": 13,
     "sim": {
       "tempo": "medium",
@@ -233,7 +228,6 @@
       }
     ],
     "durationMs": 9800,
-    "stationChargeCost": 1,
     "xp": 7,
     "sim": {
       "tempo": "medium",
@@ -276,7 +270,6 @@
       }
     ],
     "durationMs": 10800,
-    "stationChargeCost": 1,
     "xp": 10,
     "sim": {
       "tempo": "medium",
@@ -316,7 +309,6 @@
       }
     ],
     "durationMs": 12100,
-    "stationChargeCost": 1,
     "xp": 18,
     "sim": {
       "tempo": "medium",
@@ -356,7 +348,6 @@
       }
     ],
     "durationMs": 13900,
-    "stationChargeCost": 1,
     "xp": 33,
     "sim": {
       "tempo": "medium",
@@ -396,7 +387,6 @@
       }
     ],
     "durationMs": 8000,
-    "stationChargeCost": 1,
     "xp": 3,
     "sim": {
       "tempo": "fast",
@@ -435,7 +425,6 @@
       }
     ],
     "durationMs": 11600,
-    "stationChargeCost": 1,
     "xp": 4,
     "sim": {
       "tempo": "fast",
@@ -475,7 +464,6 @@
       }
     ],
     "durationMs": 18100,
-    "stationChargeCost": 1,
     "xp": 7,
     "sim": {
       "tempo": "medium",
@@ -516,7 +504,6 @@
       }
     ],
     "durationMs": 17000,
-    "stationChargeCost": 1,
     "xp": 6,
     "sim": {
       "tempo": "medium",
@@ -556,7 +543,6 @@
       }
     ],
     "durationMs": 17000,
-    "stationChargeCost": 1,
     "xp": 6,
     "sim": {
       "tempo": "medium",
@@ -568,7 +554,6 @@
   },
   {
     "requiresContext": [],
-    "stationChargeCost": 1,
     "name": "Copper Helmet",
     "skill": "smithing",
     "levelRequirement": 7,
@@ -604,7 +589,6 @@
   },
   {
     "requiresContext": [],
-    "stationChargeCost": 1,
     "name": "Copper Chestplate",
     "skill": "smithing",
     "levelRequirement": 16,
@@ -640,7 +624,6 @@
   },
   {
     "requiresContext": [],
-    "stationChargeCost": 1,
     "name": "Iron Pickaxe",
     "skill": "smithing",
     "levelRequirement": 24,
@@ -680,7 +663,6 @@
   },
   {
     "requiresContext": [],
-    "stationChargeCost": 1,
     "name": "Iron Woodaxe",
     "skill": "smithing",
     "levelRequirement": 23,
@@ -720,7 +702,6 @@
   },
   {
     "requiresContext": [],
-    "stationChargeCost": 1,
     "name": "Iron Dagger",
     "skill": "smithing",
     "levelRequirement": 22,
@@ -760,7 +741,6 @@
   },
   {
     "requiresContext": [],
-    "stationChargeCost": 1,
     "name": "Iron Sword",
     "skill": "smithing",
     "levelRequirement": 26,
@@ -800,7 +780,6 @@
   },
   {
     "requiresContext": [],
-    "stationChargeCost": 1,
     "name": "Iron Cleaver",
     "skill": "smithing",
     "levelRequirement": 35,
@@ -841,7 +820,6 @@
   {
     "id": "recipe_iron_bow",
     "requiresContext": [],
-    "stationChargeCost": 1,
     "name": "Iron Bow",
     "skill": "smithing",
     "levelRequirement": 23,
@@ -881,7 +859,6 @@
   {
     "id": "recipe_iron_wand",
     "requiresContext": [],
-    "stationChargeCost": 1,
     "name": "Iron Wand",
     "skill": "smithing",
     "levelRequirement": 23,
@@ -921,7 +898,6 @@
   },
   {
     "requiresContext": [],
-    "stationChargeCost": 1,
     "name": "Iron Helmet",
     "skill": "smithing",
     "levelRequirement": 27,
@@ -957,7 +933,6 @@
   },
   {
     "requiresContext": [],
-    "stationChargeCost": 1,
     "name": "Iron Chestplate",
     "skill": "smithing",
     "levelRequirement": 33,
@@ -993,7 +968,6 @@
   },
   {
     "requiresContext": [],
-    "stationChargeCost": 1,
     "name": "Mythril Pickaxe",
     "skill": "smithing",
     "levelRequirement": 44,
@@ -1033,7 +1007,6 @@
   },
   {
     "requiresContext": [],
-    "stationChargeCost": 1,
     "name": "Adamantine Pickaxe",
     "skill": "smithing",
     "levelRequirement": 64,
@@ -1073,7 +1046,6 @@
   },
   {
     "requiresContext": [],
-    "stationChargeCost": 1,
     "name": "Darkmetal Pickaxe",
     "skill": "smithing",
     "levelRequirement": 84,
@@ -1116,7 +1088,6 @@
     "skill": "smithing",
     "levelRequirement": 12,
     "requiresContext": [],
-    "stationChargeCost": 1,
     "inputs": [
       {
         "itemId": "item_copper_ingot",
@@ -1153,7 +1124,6 @@
   },
   {
     "requiresContext": [],
-    "stationChargeCost": 1,
     "name": "Mythril Woodaxe",
     "skill": "smithing",
     "levelRequirement": 43,
@@ -1193,7 +1163,6 @@
   },
   {
     "requiresContext": [],
-    "stationChargeCost": 1,
     "name": "Adamantine Woodaxe",
     "skill": "smithing",
     "levelRequirement": 61,
@@ -1233,7 +1202,6 @@
   },
   {
     "requiresContext": [],
-    "stationChargeCost": 1,
     "name": "Darkmetal Woodaxe",
     "skill": "smithing",
     "levelRequirement": 81,
@@ -1300,7 +1268,6 @@
       }
     ],
     "durationMs": 30600,
-    "stationChargeCost": 1,
     "xp": 23,
     "sim": {
       "tempo": "medium",
@@ -1340,7 +1307,6 @@
       }
     ],
     "durationMs": 16500,
-    "stationChargeCost": 1,
     "xp": 16,
     "sim": {
       "tempo": "medium",
@@ -1380,7 +1346,6 @@
       }
     ],
     "durationMs": 24500,
-    "stationChargeCost": 1,
     "xp": 26,
     "sim": {
       "tempo": "medium",
@@ -1416,7 +1381,6 @@
       }
     ],
     "durationMs": 33300,
-    "stationChargeCost": 1,
     "xp": 36,
     "sim": {
       "tempo": "medium",
@@ -1456,7 +1420,6 @@
       }
     ],
     "durationMs": 34600,
-    "stationChargeCost": 1,
     "xp": 42,
     "sim": {
       "tempo": "medium",
@@ -1492,7 +1455,6 @@
       }
     ],
     "durationMs": 52200,
-    "stationChargeCost": 1,
     "xp": 65,
     "sim": {
       "tempo": "medium",
@@ -1532,7 +1494,6 @@
       }
     ],
     "durationMs": 18600,
-    "stationChargeCost": 1,
     "xp": 37,
     "sim": {
       "tempo": "medium",
@@ -1572,7 +1533,6 @@
       }
     ],
     "durationMs": 28500,
-    "stationChargeCost": 1,
     "xp": 49,
     "sim": {
       "tempo": "medium",
@@ -1608,7 +1568,6 @@
       }
     ],
     "durationMs": 38100,
-    "stationChargeCost": 1,
     "xp": 67,
     "sim": {
       "tempo": "medium",
@@ -1648,7 +1607,6 @@
       }
     ],
     "durationMs": 39600,
-    "stationChargeCost": 1,
     "xp": 130,
     "sim": {
       "tempo": "medium",
@@ -1684,7 +1642,6 @@
       }
     ],
     "durationMs": 61000,
-    "stationChargeCost": 1,
     "xp": 242,
     "sim": {
       "tempo": "medium",
@@ -1724,7 +1681,6 @@
       }
     ],
     "durationMs": 21200,
-    "stationChargeCost": 1,
     "xp": 96,
     "sim": {
       "tempo": "medium",
@@ -1764,7 +1720,6 @@
       }
     ],
     "durationMs": 32800,
-    "stationChargeCost": 1,
     "xp": 184,
     "sim": {
       "tempo": "medium",
@@ -1800,7 +1755,6 @@
       }
     ],
     "durationMs": 43900,
-    "stationChargeCost": 1,
     "xp": 281,
     "sim": {
       "tempo": "medium",
@@ -1840,7 +1794,6 @@
       }
     ],
     "durationMs": 45500,
-    "stationChargeCost": 1,
     "xp": 326,
     "sim": {
       "tempo": "medium",
@@ -1876,7 +1829,6 @@
       }
     ],
     "durationMs": 68900,
-    "stationChargeCost": 1,
     "xp": 580,
     "sim": {
       "tempo": "medium",
@@ -1916,7 +1868,6 @@
       }
     ],
     "durationMs": 31400,
-    "stationChargeCost": 1,
     "xp": 27,
     "sim": {
       "tempo": "medium",
@@ -1956,7 +1907,6 @@
       }
     ],
     "durationMs": 15500,
-    "stationChargeCost": 1,
     "xp": 13,
     "sim": {
       "tempo": "medium",
@@ -1996,7 +1946,6 @@
       }
     ],
     "durationMs": 23800,
-    "stationChargeCost": 1,
     "xp": 21,
     "sim": {
       "tempo": "medium",
@@ -2040,7 +1989,6 @@
       }
     ],
     "durationMs": 24000,
-    "stationChargeCost": 1,
     "xp": 110,
     "sim": {
       "tempo": "medium",
@@ -2076,7 +2024,6 @@
       }
     ],
     "durationMs": 8600,
-    "stationChargeCost": 1,
     "xp": 5,
     "sim": {
       "tempo": "medium",
@@ -2112,7 +2059,6 @@
       }
     ],
     "durationMs": 10500,
-    "stationChargeCost": 1,
     "xp": 10,
     "sim": {
       "tempo": "medium",
@@ -2148,7 +2094,6 @@
       }
     ],
     "durationMs": 11000,
-    "stationChargeCost": 1,
     "xp": 10,
     "sim": {
       "tempo": "medium",
@@ -2184,7 +2129,6 @@
       }
     ],
     "durationMs": 12000,
-    "stationChargeCost": 1,
     "xp": 17,
     "sim": {
       "tempo": "medium",
@@ -2220,7 +2164,6 @@
       }
     ],
     "durationMs": 12400,
-    "stationChargeCost": 1,
     "xp": 18,
     "sim": {
       "tempo": "medium",
@@ -2256,7 +2199,6 @@
       }
     ],
     "durationMs": 12500,
-    "stationChargeCost": 1,
     "xp": 30,
     "sim": {
       "tempo": "medium",
@@ -2292,7 +2234,6 @@
       }
     ],
     "durationMs": 10600,
-    "stationChargeCost": 1,
     "xp": 11,
     "sim": {
       "tempo": "medium",
@@ -2332,7 +2273,6 @@
       }
     ],
     "durationMs": 26400,
-    "stationChargeCost": 1,
     "xp": 35,
     "sim": {
       "tempo": "medium",
@@ -2372,7 +2312,6 @@
       }
     ],
     "durationMs": 28200,
-    "stationChargeCost": 1,
     "xp": 45,
     "sim": {
       "tempo": "medium",
@@ -2412,7 +2351,6 @@
       }
     ],
     "durationMs": 32200,
-    "stationChargeCost": 1,
     "xp": 85,
     "sim": {
       "tempo": "medium",
@@ -2460,7 +2398,6 @@
     },
     "durationMs": 8200,
     "levelRequirement": 4,
-    "stationChargeCost": 1,
     "skill": "cooking",
     "id": "recipe_dough"
   },
@@ -2490,7 +2427,6 @@
     "xp": 4,
     "durationMs": 11900,
     "levelRequirement": 1,
-    "stationChargeCost": 1,
     "sim": {
       "tempo": "fast",
       "purpose": "iph",
@@ -2530,7 +2466,6 @@
       }
     ],
     "durationMs": 13000,
-    "stationChargeCost": 1,
     "xp": 5,
     "sim": {
       "tempo": "fast",
@@ -2567,7 +2502,6 @@
       }
     ],
     "durationMs": 16500,
-    "stationChargeCost": 1,
     "xp": 16,
     "sim": {
       "tempo": "medium",
@@ -2604,7 +2538,6 @@
       }
     ],
     "durationMs": 17200,
-    "stationChargeCost": 1,
     "xp": 28,
     "sim": {
       "tempo": "medium",
@@ -2645,7 +2578,6 @@
       }
     ],
     "durationMs": 12800,
-    "stationChargeCost": 1,
     "xp": 6,
     "sim": {
       "tempo": "medium",
@@ -2681,7 +2613,6 @@
       }
     ],
     "durationMs": 13400,
-    "stationChargeCost": 1,
     "xp": 7,
     "sim": {
       "tempo": "medium",
@@ -2694,7 +2625,6 @@
   },
   {
     "requiresContext": [],
-    "stationChargeCost": 1,
     "name": "Roast Meat",
     "skill": "cooking",
     "levelRequirement": 3,
@@ -2733,7 +2663,6 @@
   },
   {
     "requiresContext": [],
-    "stationChargeCost": 1,
     "name": "Cooked Crab",
     "skill": "cooking",
     "levelRequirement": 8,
@@ -2769,7 +2698,6 @@
   },
   {
     "requiresContext": [],
-    "stationChargeCost": 1,
     "name": "Honey Bread",
     "skill": "cooking",
     "levelRequirement": 12,
@@ -2809,7 +2737,6 @@
   },
   {
     "requiresContext": [],
-    "stationChargeCost": 1,
     "name": "Cooked Trout",
     "skill": "cooking",
     "levelRequirement": 5,
@@ -2845,7 +2772,6 @@
   },
   {
     "requiresContext": [],
-    "stationChargeCost": 1,
     "name": "Grape Juice",
     "skill": "cooking",
     "levelRequirement": 19,
@@ -2884,7 +2810,6 @@
     "skill": "cooking",
     "levelRequirement": 30,
     "requiresContext": [],
-    "stationChargeCost": 1,
     "inputs": [
       {
         "itemId": "item_tropical_fish",
@@ -2920,7 +2845,6 @@
     "skill": "cooking",
     "levelRequirement": 63,
     "requiresContext": [],
-    "stationChargeCost": 1,
     "inputs": [
       {
         "itemId": "item_swordfish",
@@ -2956,7 +2880,6 @@
     "skill": "cooking",
     "levelRequirement": 50,
     "requiresContext": [],
-    "stationChargeCost": 1,
     "inputs": [
       {
         "itemId": "item_lobster",
@@ -2992,7 +2915,6 @@
     "skill": "cooking",
     "levelRequirement": 57,
     "requiresContext": [],
-    "stationChargeCost": 1,
     "inputs": [
       {
         "itemId": "item_salmon",
@@ -3052,7 +2974,6 @@
       }
     ],
     "durationMs": 11600,
-    "stationChargeCost": 1,
     "xp": 4,
     "sim": {
       "tempo": "medium",
@@ -3088,7 +3009,6 @@
       }
     ],
     "durationMs": 12600,
-    "stationChargeCost": 1,
     "xp": 5,
     "sim": {
       "tempo": "medium",
@@ -3128,7 +3048,6 @@
       }
     ],
     "durationMs": 11900,
-    "stationChargeCost": 1,
     "xp": 5,
     "sim": {
       "tempo": "medium",
@@ -3168,7 +3087,6 @@
       }
     ],
     "durationMs": 13900,
-    "stationChargeCost": 1,
     "xp": 6,
     "sim": {
       "tempo": "medium",
@@ -3212,7 +3130,6 @@
       }
     ],
     "durationMs": 13500,
-    "stationChargeCost": 1,
     "xp": 6,
     "sim": {
       "tempo": "medium",
@@ -3252,7 +3169,6 @@
       }
     ],
     "durationMs": 12500,
-    "stationChargeCost": 1,
     "xp": 6,
     "sim": {
       "tempo": "medium",
@@ -3292,7 +3208,6 @@
       }
     ],
     "durationMs": 14200,
-    "stationChargeCost": 1,
     "xp": 7,
     "sim": {
       "tempo": "medium",
@@ -3336,7 +3251,6 @@
       }
     ],
     "durationMs": 9800,
-    "stationChargeCost": 1,
     "xp": 5,
     "sim": {
       "tempo": "medium",
@@ -3376,7 +3290,6 @@
       }
     ],
     "durationMs": 13000,
-    "stationChargeCost": 1,
     "xp": 7,
     "sim": {
       "tempo": "medium",
@@ -3412,7 +3325,6 @@
       }
     ],
     "durationMs": 8800,
-    "stationChargeCost": 1,
     "xp": 5,
     "sim": {
       "tempo": "medium",
@@ -3452,7 +3364,6 @@
       }
     ],
     "durationMs": 13800,
-    "stationChargeCost": 1,
     "xp": 8,
     "sim": {
       "tempo": "medium",
@@ -3492,7 +3403,6 @@
       }
     ],
     "durationMs": 13500,
-    "stationChargeCost": 1,
     "xp": 8,
     "sim": {
       "tempo": "medium",
@@ -3532,7 +3442,6 @@
       }
     ],
     "durationMs": 14800,
-    "stationChargeCost": 1,
     "xp": 9,
     "sim": {
       "tempo": "medium",
@@ -3572,7 +3481,6 @@
       }
     ],
     "durationMs": 14500,
-    "stationChargeCost": 1,
     "xp": 9,
     "sim": {
       "tempo": "medium",
@@ -3608,7 +3516,6 @@
       }
     ],
     "durationMs": 9200,
-    "stationChargeCost": 1,
     "xp": 6,
     "sim": {
       "tempo": "medium",
@@ -3648,7 +3555,6 @@
       }
     ],
     "durationMs": 15000,
-    "stationChargeCost": 1,
     "xp": 10,
     "sim": {
       "tempo": "medium",
@@ -3688,7 +3594,6 @@
       }
     ],
     "durationMs": 14700,
-    "stationChargeCost": 1,
     "xp": 10,
     "sim": {
       "tempo": "medium",
@@ -3728,7 +3633,6 @@
       }
     ],
     "durationMs": 14400,
-    "stationChargeCost": 1,
     "xp": 10,
     "sim": {
       "tempo": "medium",
@@ -3772,7 +3676,6 @@
       }
     ],
     "durationMs": 15000,
-    "stationChargeCost": 1,
     "xp": 11,
     "sim": {
       "tempo": "medium",
@@ -3812,7 +3715,6 @@
       }
     ],
     "durationMs": 14600,
-    "stationChargeCost": 1,
     "xp": 11,
     "sim": {
       "tempo": "medium",
@@ -3856,7 +3758,6 @@
       }
     ],
     "durationMs": 15500,
-    "stationChargeCost": 1,
     "xp": 12,
     "sim": {
       "tempo": "medium",
@@ -3900,7 +3801,6 @@
       }
     ],
     "durationMs": 15100,
-    "stationChargeCost": 1,
     "xp": 12,
     "sim": {
       "tempo": "medium",
@@ -3944,7 +3844,6 @@
       }
     ],
     "durationMs": 14700,
-    "stationChargeCost": 1,
     "xp": 12,
     "sim": {
       "tempo": "medium",
@@ -3984,7 +3883,6 @@
       }
     ],
     "durationMs": 15500,
-    "stationChargeCost": 1,
     "xp": 13,
     "sim": {
       "tempo": "medium",
@@ -4028,7 +3926,6 @@
       }
     ],
     "durationMs": 15100,
-    "stationChargeCost": 1,
     "xp": 13,
     "sim": {
       "tempo": "medium",
@@ -4072,7 +3969,6 @@
       }
     ],
     "durationMs": 15900,
-    "stationChargeCost": 1,
     "xp": 14,
     "sim": {
       "tempo": "medium",
@@ -4108,7 +4004,6 @@
       }
     ],
     "durationMs": 16100,
-    "stationChargeCost": 1,
     "xp": 15,
     "sim": {
       "tempo": "medium",
@@ -4152,7 +4047,6 @@
       }
     ],
     "durationMs": 16100,
-    "stationChargeCost": 1,
     "xp": 16,
     "sim": {
       "tempo": "medium",
@@ -4192,7 +4086,6 @@
       }
     ],
     "durationMs": 16800,
-    "stationChargeCost": 1,
     "xp": 17,
     "sim": {
       "tempo": "medium",
@@ -4232,7 +4125,6 @@
       }
     ],
     "durationMs": 17000,
-    "stationChargeCost": 1,
     "xp": 18,
     "sim": {
       "tempo": "medium",
@@ -4272,7 +4164,6 @@
       }
     ],
     "durationMs": 16600,
-    "stationChargeCost": 1,
     "xp": 18,
     "sim": {
       "tempo": "medium",
@@ -4316,7 +4207,6 @@
       }
     ],
     "durationMs": 16800,
-    "stationChargeCost": 1,
     "xp": 19,
     "sim": {
       "tempo": "medium",
@@ -4356,7 +4246,6 @@
       }
     ],
     "durationMs": 16900,
-    "stationChargeCost": 1,
     "xp": 20,
     "sim": {
       "tempo": "medium",
@@ -4400,7 +4289,6 @@
       }
     ],
     "durationMs": 11500,
-    "stationChargeCost": 1,
     "xp": 14,
     "sim": {
       "tempo": "medium",
@@ -4440,7 +4328,6 @@
       }
     ],
     "durationMs": 17700,
-    "stationChargeCost": 1,
     "xp": 22,
     "sim": {
       "tempo": "medium",
@@ -4476,7 +4363,6 @@
       }
     ],
     "durationMs": 17900,
-    "stationChargeCost": 1,
     "xp": 31,
     "sim": {
       "tempo": "medium",
@@ -4520,7 +4406,6 @@
       }
     ],
     "durationMs": 17700,
-    "stationChargeCost": 1,
     "xp": 25,
     "sim": {
       "tempo": "medium",
@@ -4564,7 +4449,6 @@
       }
     ],
     "durationMs": 18000,
-    "stationChargeCost": 1,
     "xp": 26,
     "sim": {
       "tempo": "medium",
@@ -4608,7 +4492,6 @@
       }
     ],
     "durationMs": 18400,
-    "stationChargeCost": 1,
     "xp": 28,
     "sim": {
       "tempo": "medium",
@@ -4652,7 +4535,6 @@
       }
     ],
     "durationMs": 18600,
-    "stationChargeCost": 1,
     "xp": 40,
     "sim": {
       "tempo": "medium",
@@ -4688,7 +4570,6 @@
       }
     ],
     "durationMs": 18900,
-    "stationChargeCost": 1,
     "xp": 43,
     "sim": {
       "tempo": "medium",
@@ -4732,7 +4613,6 @@
       }
     ],
     "durationMs": 19100,
-    "stationChargeCost": 1,
     "xp": 32,
     "sim": {
       "tempo": "medium",
@@ -4776,7 +4656,6 @@
       }
     ],
     "durationMs": 19200,
-    "stationChargeCost": 1,
     "xp": 33,
     "sim": {
       "tempo": "medium",
@@ -4816,7 +4695,6 @@
       }
     ],
     "durationMs": 19300,
-    "stationChargeCost": 1,
     "xp": 34,
     "sim": {
       "tempo": "medium",
@@ -4860,7 +4738,6 @@
       }
     ],
     "durationMs": 19400,
-    "stationChargeCost": 1,
     "xp": 35,
     "sim": {
       "tempo": "medium",
@@ -4904,7 +4781,6 @@
       }
     ],
     "durationMs": 19500,
-    "stationChargeCost": 1,
     "xp": 36,
     "sim": {
       "tempo": "medium",
@@ -4944,7 +4820,6 @@
       }
     ],
     "durationMs": 19600,
-    "stationChargeCost": 1,
     "xp": 59,
     "sim": {
       "tempo": "medium",
@@ -4988,7 +4863,6 @@
       }
     ],
     "durationMs": 19600,
-    "stationChargeCost": 1,
     "xp": 38,
     "sim": {
       "tempo": "medium",
@@ -5032,7 +4906,6 @@
       }
     ],
     "durationMs": 19700,
-    "stationChargeCost": 1,
     "xp": 39,
     "sim": {
       "tempo": "medium",
@@ -5076,7 +4949,6 @@
       }
     ],
     "durationMs": 20200,
-    "stationChargeCost": 1,
     "xp": 41,
     "sim": {
       "tempo": "medium",
@@ -5120,7 +4992,6 @@
       }
     ],
     "durationMs": 20200,
-    "stationChargeCost": 1,
     "xp": 42,
     "sim": {
       "tempo": "medium",
@@ -5156,7 +5027,6 @@
       }
     ],
     "durationMs": 20300,
-    "stationChargeCost": 1,
     "xp": 67,
     "sim": {
       "tempo": "medium",
@@ -5196,7 +5066,6 @@
       }
     ],
     "durationMs": 20300,
-    "stationChargeCost": 1,
     "xp": 69,
     "sim": {
       "tempo": "medium",
@@ -5240,7 +5109,6 @@
       }
     ],
     "durationMs": 20700,
-    "stationChargeCost": 1,
     "xp": 46,
     "sim": {
       "tempo": "medium",
@@ -5280,7 +5148,6 @@
       }
     ],
     "durationMs": 20700,
-    "stationChargeCost": 1,
     "xp": 47,
     "sim": {
       "tempo": "medium",
@@ -5320,7 +5187,6 @@
       }
     ],
     "durationMs": 20700,
-    "stationChargeCost": 1,
     "xp": 48,
     "sim": {
       "tempo": "medium",
@@ -5364,7 +5230,6 @@
       }
     ],
     "durationMs": 21000,
-    "stationChargeCost": 1,
     "xp": 50,
     "sim": {
       "tempo": "medium",
@@ -5404,7 +5269,6 @@
       }
     ],
     "durationMs": 21100,
-    "stationChargeCost": 1,
     "xp": 52,
     "sim": {
       "tempo": "medium",
@@ -5448,7 +5312,6 @@
       }
     ],
     "durationMs": 21200,
-    "stationChargeCost": 1,
     "xp": 91,
     "sim": {
       "tempo": "medium",
@@ -5488,7 +5351,6 @@
       }
     ],
     "durationMs": 21600,
-    "stationChargeCost": 1,
     "xp": 59,
     "sim": {
       "tempo": "medium",
@@ -5528,7 +5390,6 @@
       }
     ],
     "durationMs": 21600,
-    "stationChargeCost": 1,
     "xp": 101,
     "sim": {
       "tempo": "medium",
@@ -5572,7 +5433,6 @@
       }
     ],
     "durationMs": 21900,
-    "stationChargeCost": 1,
     "xp": 64,
     "sim": {
       "tempo": "medium",
@@ -5612,7 +5472,6 @@
       }
     ],
     "durationMs": 22100,
-    "stationChargeCost": 1,
     "xp": 67,
     "sim": {
       "tempo": "medium",
@@ -5656,7 +5515,6 @@
       }
     ],
     "durationMs": 22300,
-    "stationChargeCost": 1,
     "xp": 70,
     "sim": {
       "tempo": "medium",
@@ -5700,7 +5558,6 @@
       }
     ],
     "durationMs": 22600,
-    "stationChargeCost": 1,
     "xp": 76,
     "sim": {
       "tempo": "medium",
@@ -5740,7 +5597,6 @@
       }
     ],
     "durationMs": 22700,
-    "stationChargeCost": 1,
     "xp": 125,
     "sim": {
       "tempo": "medium",
@@ -5788,7 +5644,6 @@
       }
     ],
     "durationMs": 23100,
-    "stationChargeCost": 1,
     "xp": 86,
     "sim": {
       "tempo": "medium",
@@ -5832,7 +5687,6 @@
       }
     ],
     "durationMs": 23100,
-    "stationChargeCost": 1,
     "xp": 89,
     "sim": {
       "tempo": "medium",
@@ -5876,7 +5730,6 @@
       }
     ],
     "durationMs": 23300,
-    "stationChargeCost": 1,
     "xp": 159,
     "sim": {
       "tempo": "medium",
@@ -5920,7 +5773,6 @@
       }
     ],
     "durationMs": 23600,
-    "stationChargeCost": 1,
     "xp": 101,
     "sim": {
       "tempo": "medium",
@@ -5956,7 +5808,6 @@
       }
     ],
     "durationMs": 21200,
-    "stationChargeCost": 1,
     "xp": 56,
     "sim": {
       "tempo": "medium",
@@ -5992,7 +5843,6 @@
       }
     ],
     "durationMs": 11900,
-    "stationChargeCost": 1,
     "xp": 5,
     "sim": {
       "tempo": "fast",
@@ -6031,7 +5881,6 @@
       }
     ],
     "durationMs": 8500,
-    "stationChargeCost": 1,
     "xp": 4,
     "sim": {
       "tempo": "fast",
@@ -6071,7 +5920,6 @@
       }
     ],
     "durationMs": 13100,
-    "stationChargeCost": 1,
     "xp": 7,
     "sim": {
       "tempo": "medium",
@@ -6084,7 +5932,6 @@
   },
   {
     "requiresContext": [],
-    "stationChargeCost": 1,
     "name": "Leather",
     "skill": "crafting",
     "levelRequirement": 5,
@@ -6120,7 +5967,6 @@
   },
   {
     "requiresContext": [],
-    "stationChargeCost": 1,
     "name": "Leather Hat",
     "skill": "crafting",
     "levelRequirement": 6,
@@ -6156,7 +6002,6 @@
   },
   {
     "requiresContext": [],
-    "stationChargeCost": 1,
     "name": "Leather Chest",
     "skill": "crafting",
     "levelRequirement": 10,
@@ -6224,7 +6069,6 @@
       }
     ],
     "durationMs": 11300,
-    "stationChargeCost": 1,
     "xp": 4,
     "sim": {
       "tempo": "medium",
@@ -6265,7 +6109,6 @@
       }
     ],
     "durationMs": 13700,
-    "stationChargeCost": 1,
     "xp": 5,
     "sim": {
       "tempo": "medium",
@@ -6301,7 +6144,6 @@
       }
     ],
     "durationMs": 8700,
-    "stationChargeCost": 1,
     "xp": 3,
     "sim": {
       "tempo": "medium",
@@ -6337,7 +6179,6 @@
       }
     ],
     "durationMs": 8800,
-    "stationChargeCost": 1,
     "xp": 5,
     "sim": {
       "tempo": "medium",
@@ -6373,7 +6214,6 @@
       }
     ],
     "durationMs": 10800,
-    "stationChargeCost": 1,
     "xp": 10,
     "sim": {
       "tempo": "medium",
@@ -6409,7 +6249,6 @@
       }
     ],
     "durationMs": 12100,
-    "stationChargeCost": 1,
     "xp": 18,
     "sim": {
       "tempo": "medium",
@@ -6445,7 +6284,6 @@
       }
     ],
     "durationMs": 13900,
-    "stationChargeCost": 1,
     "xp": 33,
     "sim": {
       "tempo": "medium",
@@ -6481,7 +6319,6 @@
       }
     ],
     "durationMs": 26200,
-    "stationChargeCost": 1,
     "xp": 11,
     "sim": {
       "tempo": "medium",
@@ -6521,7 +6358,6 @@
       }
     ],
     "durationMs": 8600,
-    "stationChargeCost": 1,
     "xp": 5,
     "sim": {
       "tempo": "medium",
@@ -6557,7 +6393,6 @@
       }
     ],
     "durationMs": 28600,
-    "stationChargeCost": 1,
     "xp": 17,
     "sim": {
       "tempo": "medium",
@@ -6593,7 +6428,6 @@
       }
     ],
     "durationMs": 28300,
-    "stationChargeCost": 1,
     "xp": 18,
     "sim": {
       "tempo": "medium",
@@ -6629,7 +6463,6 @@
       }
     ],
     "durationMs": 43100,
-    "stationChargeCost": 1,
     "xp": 28,
     "sim": {
       "tempo": "medium",
@@ -6669,7 +6502,6 @@
       }
     ],
     "durationMs": 10500,
-    "stationChargeCost": 1,
     "xp": 10,
     "sim": {
       "tempo": "medium",
@@ -6705,7 +6537,6 @@
       }
     ],
     "durationMs": 32200,
-    "stationChargeCost": 1,
     "xp": 32,
     "sim": {
       "tempo": "medium",
@@ -6741,7 +6572,6 @@
       }
     ],
     "durationMs": 33000,
-    "stationChargeCost": 1,
     "xp": 45,
     "sim": {
       "tempo": "medium",
@@ -6777,7 +6607,6 @@
       }
     ],
     "durationMs": 49900,
-    "stationChargeCost": 1,
     "xp": 54,
     "sim": {
       "tempo": "medium",
@@ -6813,7 +6642,6 @@
       }
     ],
     "durationMs": 14200,
-    "stationChargeCost": 1,
     "xp": 35,
     "sim": {
       "tempo": "medium",
@@ -6849,7 +6677,6 @@
       }
     ],
     "durationMs": 42400,
-    "stationChargeCost": 1,
     "xp": 108,
     "sim": {
       "tempo": "medium",
@@ -6885,7 +6712,6 @@
       }
     ],
     "durationMs": 43500,
-    "stationChargeCost": 1,
     "xp": 123,
     "sim": {
       "tempo": "medium",
@@ -6921,7 +6747,6 @@
       }
     ],
     "durationMs": 65700,
-    "stationChargeCost": 1,
     "xp": 245,
     "sim": {
       "tempo": "medium",
@@ -6957,7 +6782,6 @@
       }
     ],
     "durationMs": 9000,
-    "stationChargeCost": 1,
     "xp": 6,
     "sim": {
       "tempo": "medium",
@@ -6993,7 +6817,6 @@
       }
     ],
     "durationMs": 10300,
-    "stationChargeCost": 1,
     "xp": 7,
     "sim": {
       "tempo": "medium",
@@ -7029,7 +6852,6 @@
       }
     ],
     "durationMs": 10100,
-    "stationChargeCost": 1,
     "xp": 7,
     "sim": {
       "tempo": "medium",
@@ -7065,7 +6887,6 @@
       }
     ],
     "durationMs": 9600,
-    "stationChargeCost": 1,
     "xp": 7,
     "sim": {
       "tempo": "medium",
@@ -7101,7 +6922,6 @@
       }
     ],
     "durationMs": 10600,
-    "stationChargeCost": 1,
     "xp": 8,
     "sim": {
       "tempo": "medium",
@@ -7137,7 +6957,6 @@
       }
     ],
     "durationMs": 9700,
-    "stationChargeCost": 1,
     "xp": 8,
     "sim": {
       "tempo": "medium",
@@ -7177,7 +6996,6 @@
       }
     ],
     "durationMs": 16900,
-    "stationChargeCost": 1,
     "xp": 30,
     "sim": {
       "tempo": "medium",
@@ -7217,7 +7035,6 @@
       }
     ],
     "durationMs": 17200,
-    "stationChargeCost": 1,
     "xp": 19,
     "sim": {
       "tempo": "medium",
@@ -7257,7 +7074,6 @@
       }
     ],
     "durationMs": 16800,
-    "stationChargeCost": 1,
     "xp": 19,
     "sim": {
       "tempo": "medium",
@@ -7297,7 +7113,6 @@
       }
     ],
     "durationMs": 17300,
-    "stationChargeCost": 1,
     "xp": 20,
     "sim": {
       "tempo": "medium",
@@ -7337,7 +7152,6 @@
       }
     ],
     "durationMs": 17300,
-    "stationChargeCost": 1,
     "xp": 21,
     "sim": {
       "tempo": "medium",
@@ -7377,7 +7191,6 @@
       }
     ],
     "durationMs": 17700,
-    "stationChargeCost": 1,
     "xp": 22,
     "sim": {
       "tempo": "medium",
@@ -7417,7 +7230,6 @@
       }
     ],
     "durationMs": 18100,
-    "stationChargeCost": 1,
     "xp": 41,
     "sim": {
       "tempo": "medium",
@@ -7457,7 +7269,6 @@
       }
     ],
     "durationMs": 17200,
-    "stationChargeCost": 1,
     "xp": 22,
     "sim": {
       "tempo": "medium",
@@ -7497,7 +7308,6 @@
       }
     ],
     "durationMs": 17500,
-    "stationChargeCost": 1,
     "xp": 23,
     "sim": {
       "tempo": "medium",
@@ -7537,7 +7347,6 @@
       }
     ],
     "durationMs": 17900,
-    "stationChargeCost": 1,
     "xp": 24,
     "sim": {
       "tempo": "medium",
@@ -7577,7 +7386,6 @@
       }
     ],
     "durationMs": 17700,
-    "stationChargeCost": 1,
     "xp": 25,
     "sim": {
       "tempo": "medium",
@@ -7617,7 +7425,6 @@
       }
     ],
     "durationMs": 18000,
-    "stationChargeCost": 1,
     "xp": 26,
     "sim": {
       "tempo": "medium",
@@ -7657,7 +7464,6 @@
       }
     ],
     "durationMs": 19600,
-    "stationChargeCost": 1,
     "xp": 66,
     "sim": {
       "tempo": "medium",
@@ -7697,7 +7503,6 @@
       }
     ],
     "durationMs": 19300,
-    "stationChargeCost": 1,
     "xp": 63,
     "sim": {
       "tempo": "medium",
@@ -7737,7 +7542,6 @@
       }
     ],
     "durationMs": 19400,
-    "stationChargeCost": 1,
     "xp": 35,
     "sim": {
       "tempo": "medium",
@@ -7777,7 +7581,6 @@
       }
     ],
     "durationMs": 19500,
-    "stationChargeCost": 1,
     "xp": 36,
     "sim": {
       "tempo": "medium",
@@ -7817,7 +7620,6 @@
       }
     ],
     "durationMs": 19600,
-    "stationChargeCost": 1,
     "xp": 38,
     "sim": {
       "tempo": "medium",
@@ -7857,7 +7659,6 @@
       }
     ],
     "durationMs": 19700,
-    "stationChargeCost": 1,
     "xp": 39,
     "sim": {
       "tempo": "medium",
@@ -7897,7 +7698,6 @@
       }
     ],
     "durationMs": 20300,
-    "stationChargeCost": 1,
     "xp": 89,
     "sim": {
       "tempo": "medium",
@@ -7937,7 +7737,6 @@
       }
     ],
     "durationMs": 20200,
-    "stationChargeCost": 1,
     "xp": 41,
     "sim": {
       "tempo": "medium",
@@ -7977,7 +7776,6 @@
       }
     ],
     "durationMs": 20200,
-    "stationChargeCost": 1,
     "xp": 42,
     "sim": {
       "tempo": "medium",
@@ -8017,7 +7815,6 @@
       }
     ],
     "durationMs": 20300,
-    "stationChargeCost": 1,
     "xp": 43,
     "sim": {
       "tempo": "medium",
@@ -8057,7 +7854,6 @@
       }
     ],
     "durationMs": 20700,
-    "stationChargeCost": 1,
     "xp": 46,
     "sim": {
       "tempo": "medium",
@@ -8097,7 +7893,6 @@
       }
     ],
     "durationMs": 20700,
-    "stationChargeCost": 1,
     "xp": 47,
     "sim": {
       "tempo": "medium",
@@ -8141,7 +7936,6 @@
       }
     ],
     "durationMs": 16500,
-    "stationChargeCost": 1,
     "xp": 16,
     "sim": {
       "tempo": "medium",
@@ -8181,7 +7975,6 @@
       }
     ],
     "durationMs": 13100,
-    "stationChargeCost": 1,
     "xp": 6,
     "sim": {
       "tempo": "medium",
@@ -8221,7 +8014,6 @@
       }
     ],
     "durationMs": 15400,
-    "stationChargeCost": 1,
     "xp": 11,
     "sim": {
       "tempo": "medium",
@@ -8261,7 +8053,6 @@
       }
     ],
     "durationMs": 15900,
-    "stationChargeCost": 1,
     "xp": 14,
     "sim": {
       "tempo": "medium",
@@ -8385,7 +8176,6 @@
       }
     ],
     "durationMs": 5500,
-    "stationChargeCost": 1,
     "xp": 3,
     "crop": {
       "growMs": 2880000,
@@ -8448,7 +8238,6 @@
       }
     ],
     "durationMs": 5300,
-    "stationChargeCost": 1,
     "xp": 2,
     "crop": {
       "growMs": 2700000,
@@ -8489,7 +8278,6 @@
       }
     ],
     "durationMs": 16000,
-    "stationChargeCost": 1,
     "xp": 5,
     "stationKinds": [
       "windmill"
@@ -8546,7 +8334,6 @@
       }
     ],
     "durationMs": 5800,
-    "stationChargeCost": 1,
     "xp": 2,
     "crop": {
       "growMs": 2880000,
@@ -8608,7 +8395,6 @@
       }
     ],
     "durationMs": 6800,
-    "stationChargeCost": 1,
     "xp": 3,
     "crop": {
       "growMs": 2880000,
@@ -8670,7 +8456,6 @@
       }
     ],
     "durationMs": 6100,
-    "stationChargeCost": 1,
     "xp": 4,
     "crop": {
       "growMs": 3600000,
@@ -8733,7 +8518,6 @@
       }
     ],
     "durationMs": 7500,
-    "stationChargeCost": 1,
     "xp": 4,
     "crop": {
       "growMs": 3600000,
@@ -8795,7 +8579,6 @@
       }
     ],
     "durationMs": 7100,
-    "stationChargeCost": 1,
     "xp": 7,
     "crop": {
       "growMs": 3600000,
@@ -8858,7 +8641,6 @@
       }
     ],
     "durationMs": 8200,
-    "stationChargeCost": 1,
     "xp": 11,
     "crop": {
       "growMs": 4320000,
@@ -8921,7 +8703,6 @@
       }
     ],
     "durationMs": 8100,
-    "stationChargeCost": 1,
     "xp": 13,
     "crop": {
       "growMs": 4320000,
@@ -8984,7 +8765,6 @@
       }
     ],
     "durationMs": 8400,
-    "stationChargeCost": 1,
     "xp": 15,
     "crop": {
       "growMs": 5400000,
@@ -9047,7 +8827,6 @@
       }
     ],
     "durationMs": 8700,
-    "stationChargeCost": 1,
     "xp": 19,
     "crop": {
       "growMs": 5400000,
@@ -9109,7 +8888,6 @@
       }
     ],
     "durationMs": 9500,
-    "stationChargeCost": 1,
     "xp": 30,
     "crop": {
       "growMs": 5400000,
@@ -9171,7 +8949,6 @@
       }
     ],
     "durationMs": 10100,
-    "stationChargeCost": 1,
     "xp": 40,
     "crop": {
       "growMs": 7200000,
@@ -9233,7 +9010,6 @@
       }
     ],
     "durationMs": 11100,
-    "stationChargeCost": 1,
     "xp": 42,
     "crop": {
       "growMs": 7200000,
@@ -9297,7 +9073,6 @@
       }
     ],
     "durationMs": 6400,
-    "stationChargeCost": 1,
     "xp": 3,
     "crop": {
       "growMs": 2700000,
@@ -9361,7 +9136,6 @@
       }
     ],
     "durationMs": 6800,
-    "stationChargeCost": 1,
     "xp": 5,
     "crop": {
       "growMs": 3360000,
@@ -9425,7 +9199,6 @@
       }
     ],
     "durationMs": 7500,
-    "stationChargeCost": 1,
     "xp": 10,
     "crop": {
       "growMs": 3360000,
@@ -9488,7 +9261,6 @@
       }
     ],
     "durationMs": 9300,
-    "stationChargeCost": 1,
     "xp": 25,
     "crop": {
       "growMs": 4080000,
@@ -9551,7 +9323,6 @@
       }
     ],
     "durationMs": 10400,
-    "stationChargeCost": 1,
     "xp": 58,
     "crop": {
       "growMs": 4740000,
@@ -9592,7 +9363,6 @@
       }
     ],
     "durationMs": 60000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "wood"
@@ -9627,7 +9397,6 @@
       }
     ],
     "durationMs": 60000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "wood"
@@ -9662,7 +9431,6 @@
       }
     ],
     "durationMs": 90000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "stone"
@@ -9697,7 +9465,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "farmland"
@@ -9732,7 +9499,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "farmland"
@@ -9771,7 +9537,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 20,
     "foundationKinds": [
       "farmland"
@@ -9806,7 +9571,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "farmland"
@@ -9853,7 +9617,6 @@
       }
     ],
     "durationMs": 60000,
-    "stationChargeCost": 1,
     "xp": 30,
     "foundationKinds": [
       "wood"
@@ -9892,7 +9655,6 @@
       }
     ],
     "durationMs": 60000,
-    "stationChargeCost": 1,
     "xp": 75,
     "foundationKinds": [
       "wood"
@@ -9931,7 +9693,6 @@
       }
     ],
     "durationMs": 90000,
-    "stationChargeCost": 1,
     "xp": 30,
     "foundationKinds": [
       "wood"
@@ -9966,7 +9727,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "stone"
@@ -10005,7 +9765,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "wood"
@@ -10040,7 +9799,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "wood"
@@ -10079,7 +9837,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "wood"
@@ -10118,7 +9875,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "stone"
@@ -10157,7 +9913,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "stone"
@@ -10192,7 +9947,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "excavation"
@@ -10204,7 +9958,6 @@
   {
     "id": "recipe_build_iron_smithy",
     "requiresContext": [],
-    "stationChargeCost": 1,
     "name": "Build Foundry",
     "skill": "construction",
     "levelRequirement": 20,
@@ -10247,7 +10000,6 @@
   {
     "id": "recipe_build_fir_workbench",
     "requiresContext": [],
-    "stationChargeCost": 1,
     "name": "Build Guild Workshop",
     "skill": "construction",
     "levelRequirement": 20,
@@ -10290,7 +10042,6 @@
   {
     "id": "recipe_build_tannery",
     "requiresContext": [],
-    "stationChargeCost": 1,
     "name": "Build Tannery",
     "skill": "construction",
     "levelRequirement": 40,
@@ -10337,7 +10088,6 @@
   {
     "id": "recipe_build_fir_forest",
     "requiresContext": [],
-    "stationChargeCost": 1,
     "name": "Build Fir Forest",
     "skill": "construction",
     "levelRequirement": 20,
@@ -10395,7 +10145,6 @@
       }
     ],
     "durationMs": 60000,
-    "stationChargeCost": 1,
     "xp": 30,
     "foundationKinds": [
       "wood"
@@ -10434,7 +10183,6 @@
       }
     ],
     "durationMs": 90000,
-    "stationChargeCost": 1,
     "xp": 30,
     "foundationKinds": [
       "wood"
@@ -10473,7 +10221,6 @@
       }
     ],
     "durationMs": 60000,
-    "stationChargeCost": 1,
     "xp": 30,
     "foundationKinds": [
       "dock"
@@ -10512,7 +10259,6 @@
       }
     ],
     "durationMs": 60000,
-    "stationChargeCost": 1,
     "xp": 30,
     "foundationKinds": [
       "wood"
@@ -10527,7 +10273,6 @@
     "skill": "construction",
     "levelRequirement": 5,
     "requiresContext": [],
-    "stationChargeCost": 1,
     "inputs": [
       {
         "itemId": "item_grape_seed",
@@ -10586,7 +10331,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "battlefield"
@@ -10625,7 +10369,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "battlefield"
@@ -10664,7 +10407,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "battlefield"
@@ -10703,7 +10445,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "battlefield"
@@ -10742,7 +10483,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "battlefield"
@@ -10781,7 +10521,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "battlefield"
@@ -10820,7 +10559,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "battlefield"
@@ -10859,7 +10597,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "battlefield"
@@ -10898,7 +10635,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "battlefield"
@@ -10937,7 +10673,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "battlefield"
@@ -10976,7 +10711,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "battlefield"
@@ -11015,7 +10749,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "battlefield"
@@ -11054,7 +10787,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "battlefield"
@@ -11093,7 +10825,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "battlefield"
@@ -11132,7 +10863,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "battlefield"
@@ -11171,7 +10901,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "battlefield"
@@ -11210,7 +10939,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "battlefield"
@@ -11249,7 +10977,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "battlefield"
@@ -11261,7 +10988,6 @@
   {
     "id": "recipe_build_birch_forest",
     "requiresContext": [],
-    "stationChargeCost": 1,
     "name": "Build Birch Forest",
     "skill": "construction",
     "levelRequirement": 30,
@@ -11296,7 +11022,6 @@
   {
     "id": "recipe_build_maple_forest",
     "requiresContext": [],
-    "stationChargeCost": 1,
     "name": "Build Maple Forest",
     "skill": "construction",
     "levelRequirement": 40,
@@ -11331,7 +11056,6 @@
   {
     "id": "recipe_build_mahogany_forest",
     "requiresContext": [],
-    "stationChargeCost": 1,
     "name": "Build Mahogany Forest",
     "skill": "construction",
     "levelRequirement": 60,
@@ -11366,7 +11090,6 @@
   {
     "id": "recipe_build_cedar_forest",
     "requiresContext": [],
-    "stationChargeCost": 1,
     "name": "Build Cedar Forest",
     "skill": "construction",
     "levelRequirement": 50,
@@ -11401,7 +11124,6 @@
   {
     "id": "recipe_build_ebony_forest",
     "requiresContext": [],
-    "stationChargeCost": 1,
     "name": "Build Ebony Forest",
     "skill": "construction",
     "levelRequirement": 80,
@@ -11471,7 +11193,6 @@
       }
     ],
     "durationMs": 90000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "stone"
@@ -11518,7 +11239,6 @@
       }
     ],
     "durationMs": 90000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "stone"
@@ -11561,7 +11281,6 @@
       }
     ],
     "durationMs": 90000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "stone"
@@ -11604,7 +11323,6 @@
       }
     ],
     "durationMs": 60000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "wood"
@@ -11651,7 +11369,6 @@
       }
     ],
     "durationMs": 60000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "wood"
@@ -11694,7 +11411,6 @@
       }
     ],
     "durationMs": 60000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "wood"
@@ -11741,7 +11457,6 @@
       }
     ],
     "durationMs": 60000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "wood"
@@ -11784,7 +11499,6 @@
       }
     ],
     "durationMs": 60000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "wood"
@@ -11827,7 +11541,6 @@
       }
     ],
     "durationMs": 60000,
-    "stationChargeCost": 1,
     "xp": 40,
     "foundationKinds": [
       "wood"
@@ -11874,7 +11587,6 @@
       }
     ],
     "durationMs": 60000,
-    "stationChargeCost": 1,
     "xp": 40,
     "foundationKinds": [
       "wood"
@@ -11921,7 +11633,6 @@
       }
     ],
     "durationMs": 60000,
-    "stationChargeCost": 1,
     "xp": 40,
     "foundationKinds": [
       "wood"
@@ -11964,7 +11675,6 @@
       }
     ],
     "durationMs": 60000,
-    "stationChargeCost": 1,
     "xp": 40,
     "foundationKinds": [
       "wood"
@@ -12007,7 +11717,6 @@
       }
     ],
     "durationMs": 60000,
-    "stationChargeCost": 1,
     "xp": 30,
     "foundationKinds": [
       "wood"
@@ -12054,7 +11763,6 @@
       }
     ],
     "durationMs": 60000,
-    "stationChargeCost": 1,
     "xp": 30,
     "foundationKinds": [
       "wood"
@@ -12101,7 +11809,6 @@
       }
     ],
     "durationMs": 60000,
-    "stationChargeCost": 1,
     "xp": 30,
     "foundationKinds": [
       "wood"
@@ -12144,7 +11851,6 @@
       }
     ],
     "durationMs": 60000,
-    "stationChargeCost": 1,
     "xp": 30,
     "foundationKinds": [
       "wood"
@@ -12187,7 +11893,6 @@
       }
     ],
     "durationMs": 90000,
-    "stationChargeCost": 1,
     "xp": 30,
     "foundationKinds": [
       "wood"
@@ -12234,7 +11939,6 @@
       }
     ],
     "durationMs": 90000,
-    "stationChargeCost": 1,
     "xp": 30,
     "foundationKinds": [
       "wood"
@@ -12277,7 +11981,6 @@
       }
     ],
     "durationMs": 90000,
-    "stationChargeCost": 1,
     "xp": 30,
     "foundationKinds": [
       "wood"
@@ -12320,7 +12023,6 @@
       }
     ],
     "durationMs": 60000,
-    "stationChargeCost": 1,
     "xp": 30,
     "foundationKinds": [
       "dock"
@@ -12367,7 +12069,6 @@
       }
     ],
     "durationMs": 60000,
-    "stationChargeCost": 1,
     "xp": 30,
     "foundationKinds": [
       "dock"
@@ -12410,7 +12111,6 @@
       }
     ],
     "durationMs": 60000,
-    "stationChargeCost": 1,
     "xp": 30,
     "foundationKinds": [
       "dock"
@@ -12453,7 +12153,6 @@
       }
     ],
     "durationMs": 60000,
-    "stationChargeCost": 1,
     "xp": 30,
     "foundationKinds": [
       "wood"
@@ -12500,7 +12199,6 @@
       }
     ],
     "durationMs": 60000,
-    "stationChargeCost": 1,
     "xp": 30,
     "foundationKinds": [
       "wood"
@@ -12547,7 +12245,6 @@
       }
     ],
     "durationMs": 60000,
-    "stationChargeCost": 1,
     "xp": 30,
     "foundationKinds": [
       "wood"
@@ -12590,7 +12287,6 @@
       }
     ],
     "durationMs": 60000,
-    "stationChargeCost": 1,
     "xp": 30,
     "foundationKinds": [
       "wood"
@@ -12633,7 +12329,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "stone"
@@ -12672,7 +12367,6 @@
       }
     ],
     "durationMs": 60000,
-    "stationChargeCost": 1,
     "xp": 40,
     "foundationKinds": [
       "wood"
@@ -12706,7 +12400,6 @@
       }
     ],
     "durationMs": 12800,
-    "stationChargeCost": 1,
     "xp": 5,
     "sim": {
       "tempo": "medium",
@@ -12742,7 +12435,6 @@
       }
     ],
     "durationMs": 13700,
-    "stationChargeCost": 1,
     "xp": 7,
     "sim": {
       "tempo": "medium",
@@ -12782,7 +12474,6 @@
       }
     ],
     "durationMs": 13700,
-    "stationChargeCost": 1,
     "xp": 11,
     "sim": {
       "tempo": "medium",
@@ -12822,7 +12513,6 @@
       }
     ],
     "durationMs": 15900,
-    "stationChargeCost": 1,
     "xp": 17,
     "sim": {
       "tempo": "medium",
@@ -12858,7 +12548,6 @@
       }
     ],
     "durationMs": 16900,
-    "stationChargeCost": 1,
     "xp": 23,
     "sim": {
       "tempo": "medium",
@@ -12898,7 +12587,6 @@
       }
     ],
     "durationMs": 18100,
-    "stationChargeCost": 1,
     "xp": 53,
     "sim": {
       "tempo": "medium",
@@ -12938,7 +12626,6 @@
       }
     ],
     "durationMs": 20800,
-    "stationChargeCost": 1,
     "xp": 88,
     "sim": {
       "tempo": "medium",
@@ -12974,7 +12661,6 @@
       }
     ],
     "durationMs": 21800,
-    "stationChargeCost": 1,
     "xp": 80,
     "sim": {
       "tempo": "medium",
@@ -13015,7 +12701,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "battlefield"
@@ -13054,7 +12739,6 @@
       }
     ],
     "durationMs": 60000,
-    "stationChargeCost": 1,
     "xp": 30,
     "foundationKinds": [
       "dock"
@@ -13097,7 +12781,6 @@
       }
     ],
     "durationMs": 60000,
-    "stationChargeCost": 1,
     "xp": 30,
     "foundationKinds": [
       "dock"
@@ -13140,7 +12823,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 18,
     "foundationKinds": [
       "excavation"
@@ -13183,7 +12865,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 19,
     "foundationKinds": [
       "excavation"
@@ -13226,7 +12907,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 36,
     "foundationKinds": [
       "excavation"
@@ -13269,7 +12949,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 46,
     "foundationKinds": [
       "excavation"
@@ -13312,7 +12991,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 56,
     "foundationKinds": [
       "excavation"
@@ -13355,7 +13033,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 66,
     "foundationKinds": [
       "excavation"
@@ -13398,7 +13075,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 76,
     "foundationKinds": [
       "excavation"
@@ -13441,7 +13117,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 96,
     "foundationKinds": [
       "excavation"
@@ -13620,7 +13295,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "battlefield"
@@ -13659,7 +13333,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "battlefield"
@@ -13698,7 +13371,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "battlefield"
@@ -13737,7 +13409,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "battlefield"
@@ -13776,7 +13447,6 @@
       }
     ],
     "durationMs": 30000,
-    "stationChargeCost": 1,
     "xp": 15,
     "foundationKinds": [
       "battlefield"
@@ -13858,7 +13528,6 @@
       }
     ],
     "durationMs": 13200,
-    "stationChargeCost": 1,
     "xp": 13,
     "sim": {
       "tempo": "medium",
@@ -13871,7 +13540,6 @@
   },
   {
     "requiresContext": [],
-    "stationChargeCost": 1,
     "name": "Elixir of Ironskin",
     "skill": "alchemy",
     "levelRequirement": 8,
@@ -13950,7 +13618,6 @@
       }
     ],
     "durationMs": 14400,
-    "stationChargeCost": 1,
     "xp": 8,
     "sim": {
       "tempo": "medium",
@@ -13994,7 +13661,6 @@
       }
     ],
     "durationMs": 12500,
-    "stationChargeCost": 1,
     "xp": 6,
     "sim": {
       "tempo": "medium",
@@ -14038,7 +13704,6 @@
       }
     ],
     "durationMs": 15300,
-    "stationChargeCost": 1,
     "xp": 14,
     "sim": {
       "tempo": "medium",
@@ -14086,7 +13751,6 @@
       }
     ],
     "durationMs": 16800,
-    "stationChargeCost": 1,
     "xp": 29,
     "sim": {
       "tempo": "medium",
@@ -14130,7 +13794,6 @@
       }
     ],
     "durationMs": 18500,
-    "stationChargeCost": 1,
     "xp": 30,
     "sim": {
       "tempo": "medium",
@@ -14178,7 +13841,6 @@
       }
     ],
     "durationMs": 19100,
-    "stationChargeCost": 1,
     "xp": 69,
     "sim": {
       "tempo": "medium",
@@ -14218,7 +13880,6 @@
       }
     ],
     "durationMs": 20900,
-    "stationChargeCost": 1,
     "xp": 95,
     "sim": {
       "tempo": "medium",
@@ -14266,7 +13927,6 @@
       }
     ],
     "durationMs": 22500,
-    "stationChargeCost": 1,
     "xp": 90,
     "sim": {
       "tempo": "medium",
@@ -14303,7 +13963,6 @@
       }
     ],
     "durationMs": 3000,
-    "stationChargeCost": 1,
     "xp": 1,
     "sim": {
       "tempo": "quick",
@@ -14336,7 +13995,6 @@
       }
     ],
     "durationMs": 3000,
-    "stationChargeCost": 1,
     "xp": 1,
     "sim": {
       "tempo": "quick",
@@ -14368,7 +14026,6 @@
       }
     ],
     "durationMs": 9000,
-    "stationChargeCost": 1,
     "xp": 4,
     "sim": {
       "tempo": "quick",
@@ -14403,7 +14060,6 @@
       }
     ],
     "durationMs": 10100,
-    "stationChargeCost": 1,
     "xp": 7,
     "sim": {
       "tempo": "quick",
@@ -14439,7 +14095,6 @@
       }
     ],
     "durationMs": 4000,
-    "stationChargeCost": 1,
     "xp": 3,
     "sim": {
       "tempo": "quick",
@@ -14472,7 +14127,6 @@
       }
     ],
     "durationMs": 4000,
-    "stationChargeCost": 1,
     "xp": 3,
     "sim": {
       "tempo": "quick",
@@ -14504,7 +14158,6 @@
       }
     ],
     "durationMs": 10900,
-    "stationChargeCost": 1,
     "xp": 11,
     "sim": {
       "tempo": "quick",
@@ -14539,7 +14192,6 @@
       }
     ],
     "durationMs": 10600,
-    "stationChargeCost": 1,
     "xp": 12,
     "sim": {
       "tempo": "quick",
@@ -14574,7 +14226,6 @@
       }
     ],
     "durationMs": 12000,
-    "stationChargeCost": 1,
     "xp": 17,
     "sim": {
       "tempo": "quick",
@@ -14609,7 +14260,6 @@
       }
     ],
     "durationMs": 11300,
-    "stationChargeCost": 1,
     "xp": 14,
     "sim": {
       "tempo": "quick",
@@ -14644,7 +14294,6 @@
       }
     ],
     "durationMs": 12100,
-    "stationChargeCost": 1,
     "xp": 19,
     "sim": {
       "tempo": "quick",
@@ -14679,7 +14328,6 @@
       }
     ],
     "durationMs": 12400,
-    "stationChargeCost": 1,
     "xp": 28,
     "sim": {
       "tempo": "quick",
@@ -14715,7 +14363,6 @@
       }
     ],
     "durationMs": 7000,
-    "stationChargeCost": 1,
     "xp": 18,
     "sim": {
       "tempo": "quick",
@@ -14747,7 +14394,6 @@
       }
     ],
     "durationMs": 15000,
-    "stationChargeCost": 1,
     "xp": 59,
     "sim": {
       "tempo": "quick",

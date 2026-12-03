@@ -74,7 +74,7 @@ the first outside playtest, modding.
 
 ## Stage A — now, alongside the crunch
 
-- **Scrolls** (owner, 2026-11-26, from the one-drink ruling): a second kind of boost item with its own slot, one held at a time beside the one drink (brief 910). Not designed: what they do, who makes them, how they differ from drinks. Interview when the owner wants it.
+- **Scrolls**: moved on 2026-12-02 → [concept_scrolls_and_specials.md](concept_scrolls_and_specials.md), brief 1130.
 
 ### Follow-ups after the running briefs
 
@@ -114,12 +114,7 @@ the first outside playtest, modding.
   attribution wording, so nothing used goes uncredited.
 - **"No work in range." bubble goes** (D1 pops rule): with the brief 30
   follow-up.
-- **Thorns in fights** (owner, 2026-11-17, from the review's design check): an
-  enemy that applies Thorns, and a special armour piece that applies Thorns to
-  its hero (the attacker is hurt when it strikes); an effect may carry a
-  strength, e.g. an Elixir of Brambles giving Thorns 3. The old fight-side
-  Thorns code was removed (T-375); today Thorns is only a mat rule. Interview:
-  how much it hurts, how often, which enemy and which armour.
+- **Thorns in fights**: moved on 2026-12-02 → [concept_thorns.md](concept_thorns.md), brief 1120.
 - **The ring to draw attention** (owner, 2026-11-20): the animated ring built by
   brief 720 may pulse elsewhere to point at something the player needs. No uses
   chosen yet; pick them as they come up (the audit's Telling the player group is
@@ -246,9 +241,9 @@ mods via the CMS after release.
 
 ## Being interviewed
 
-- **The node lifecycle** (owner, 2026-12-01: "we've partially migrated away from the charges system without a clear plan or direction on what will replace it, if at all"): how a node runs out, comes back and is described (charges, chances to deplete, recharging, Fields' harvests, the effects that touch it: Refresh, Can't Run Out, Growth, Abundance, Free Replant). Needs its own planning session; it takes in **Charges as a chance** below. Player text says depletes / recharges until then (`docs/reference/TERMS.md`).
+- **The node lifecycle**: moved on 2026-12-02 → [concept_node_lifecycle.md](concept_node_lifecycle.md), brief 1140 (it settles **Charges as a chance**: no chances, charges and a refresh timer).
 
-- **Charges as a chance** (owner, 2026-11-23: "Instead of giving a tree 10 charges, I might want to give it a 10% chance to turn into a stump"): for most Tokens, replace a charge count with a chance per cycle to change (deplete, become a stump). Per Token, not a category rule. Touches the skill loops ([concept_skill_loops.md](concept_skill_loops.md): veins rest and refill, forests regrow) and the balance ledger (an average yield instead of a fixed one). Not designed; an interview with the content agent. Charges are already hidden on the mat ([brief 830](briefs/830_playmat_declutter.md) D3).
+- **Charges as a chance**: settled the other way on 2026-12-02 (concept_node_lifecycle.md).
 
 
 - **Star upgrades, effect families and Events** (owner, 2026-11-11): the
