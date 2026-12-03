@@ -164,6 +164,10 @@ function sortByName(list) {
  *   usesOf(key): {how, by, quantity?, nearby?}[],
  *   givesOf(key): {how, key, chance, perCycle, min, max, rare, slot, gates, tool, toolKind, bait, star, ranks}[],
  *   placeOf(key): {key, line, lineName, ring, gates}|null,
+ *   byFilter: Record<string, object[]>,
+ *   skillsOf(key): Set<string>,
+ *   find({term?, kinds?, skill?}): object[],
+ *   skills(): string[],
  *   search(term): object[]
  * }}
  */

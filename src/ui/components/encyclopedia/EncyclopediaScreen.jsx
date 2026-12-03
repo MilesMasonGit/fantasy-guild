@@ -206,8 +206,8 @@ const Muted = ({ children }) => <p className="ui-text-body text-white/60 px-2 py
 
 /** A chip or skill button: the frames' line, white on hover; gold, as a selected tab, when on. */
 const pickClass = (on) => cn(
-    'ui-pixel-edge bg-black/40 cursor-pointer',
-    on && 'border-[var(--color-ui-gold)] text-[var(--color-ui-gold)]'
+    'ui-pixel-edge cursor-pointer',
+    on ? 'bg-white/15 border-[var(--color-ui-gold)] text-[var(--color-ui-gold)]' : 'bg-black/40'
 );
 
 /** The kind chips: one or several on; none on lists every kind. */
