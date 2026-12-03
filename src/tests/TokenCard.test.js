@@ -179,8 +179,19 @@ describe('the blocks, top to bottom, per kind', () => {
         const { container } = mount(h(TokenCard, { typeId: 'card_vein', instanceId: vein.id }));
         expect(domOrder(container)).toEqual(['name', 'stats', 'requires', 'makes', 'lifecycle']);
         expect(container.querySelector('[data-card-cycle]').textContent).toBe('4s');
-        expect(container.querySelector('[data-card-charges]').textContent).toBe('37 left');
+        expect(container.querySelector('[data-card-charges]').textContent).toBe('37 of 37 left');
         expect(container.querySelector('[data-card-ends]')).toBeNull();
+    });
+
+    it('a worked vein counts down out of its full count; a Token with no full count says only what is left', () => {
+        const vein = put('card_vein');
+        vein.usesRemaining = 8;
+        const { container } = mount(h(TokenCard, { typeId: 'card_vein', instanceId: vein.id }));
+        expect(container.querySelector('[data-card-charges]').textContent).toBe('8 of 37 left');
+        cleanup();
+        const tree = put('card_tree', 900, 300);
+        const card = mount(h(TokenCard, { typeId: 'card_tree', instanceId: tree.id })).container;
+        expect(card.querySelector('[data-card-charges]').textContent).toBe('10 left');
     });
 
     it('needs read have/need, red when short', () => {
@@ -311,7 +322,8 @@ describe('the blocks, top to bottom, per kind', () => {
         // Each line carries its state and clock for the status strip; a Stump coming back is a regrow.
         const base = { kind: 'regrow', icon: 'regrow', label: 'Regrowing into an Oak Sapling', progress: { inMs: 65000, totalMs: 120000 } };
         expect(line(growth())).toEqual({ ...base, text: '1m 5s', tip: 'Regrows into Oak Sapling in 1m\u00a05s, for 1 Oak Seedling from the Bank', state: 'running' });
-        expect(line(growth({ paused: true }))).toEqual({ ...base, text: '–', tip: 'Regrows into Oak Sapling only while its own Oak Forest stands', tone: 'warning', alert: true, state: 'paused' });
+        // Its own Forest gone, it never comes back, and the line says so.
+        expect(line(growth({ paused: true }))).toEqual({ ...base, label: 'Won’t regrow: no Oak Forest', text: '–', tip: 'Regrows into Oak Sapling only while its own Oak Forest stands', tone: 'warning', alert: true, state: 'paused' });
         expect(line(growth({ stopped: true, inMs: 0, short: ['seed'] }))).toEqual({ ...base, progress: { inMs: 0, totalMs: 120000 }, text: '–', tip: 'Stopped: needs 1 Oak Seedling to regrow into Oak Sapling', tone: 'warning', alert: true, state: 'stopped' });
         // A growth nothing used up left behind (a Sapling a Forest planted) grows.
         expect(line(growth(), () => ({}))).toEqual({

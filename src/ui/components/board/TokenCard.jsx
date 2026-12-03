@@ -179,7 +179,13 @@ const cycleTip = (cycleMs, baseMs) => {
     return `One round of work takes this long: ${base} ${cycleMs < baseMs ? 'before speed-ups' : 'before slow-downs'}`;
 };
 
-const CycleCells = ({ cycleMs, baseMs, uses }) => (
+/** "8 of 10 left" for a node that comes back full, "8 left" for one with no full count. */
+const chargesText = (uses, full) => {
+    const left = Number(uses).toLocaleString('en-US');
+    return full != null ? `${left} of ${Number(full).toLocaleString('en-US')} left` : `${left} left`;
+};
+
+const CycleCells = ({ cycleMs, baseMs, uses, full }) => (
     <>
         {cycleMs > 0 && (
             <StatCell caption="Time" className="col-start-1 row-start-2">
@@ -190,8 +196,8 @@ const CycleCells = ({ cycleMs, baseMs, uses }) => (
             <StatCell caption="Charges" className="col-start-2 row-start-2">
                 <Stat
                     icon={<PixelGlyph name="charges" />}
-                    text={`${Number(uses).toLocaleString('en-US')} left`}
-                    tip={`Charges: ${Number(uses).toLocaleString('en-US')} left. Each round of work uses one`}
+                    text={chargesText(uses, full)}
+                    tip={`Charges: ${chargesText(uses, full)}. Each round of work uses one`}
                     data-card-charges
                 />
             </StatCell>

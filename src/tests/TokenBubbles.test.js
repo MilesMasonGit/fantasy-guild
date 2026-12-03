@@ -19,7 +19,7 @@ import { matW, matH } from '../config/matGeometry.js';
 import { MatBoard } from '../ui/components/board/MatBoard.jsx';
 import { TokenBubbles } from '../ui/components/board/TokenBubbles.jsx';
 import {
-    cycleSecondsText, chargesFraction, ringCount, RING_D_U, RING_STROKE_U, GLIDING_RINGS
+    cycleSecondsText, ringCount, RING_D_U, RING_STROKE_U
 } from '../ui/components/board/ringRow.js';
 import { WorkBarTrack } from '../ui/components/board/WorkBarLayer.jsx';
 import { BAR } from '../ui/components/board/matMarks.js';
@@ -99,14 +99,6 @@ describe('the rules, pure', () => {
         expect(cycleSecondsText(0, null)).toBe('');
     });
 
-    it('charges: left over starting, clamped to 1; unlimited has no fraction', () => {
-        expect(chargesFraction(3, 5)).toBeCloseTo(0.6);
-        expect(chargesFraction(9, 5)).toBe(1);
-        expect(chargesFraction(0, 5)).toBe(0);
-        expect(chargesFraction(null, 5)).toBeNull();
-        expect(chargesFraction(4, null)).toBe(1);
-    });
-
     it('counts shorten to fit inside a ring', () => {
         expect(ringCount(7)).toBe('7');
         expect(ringCount(1200)).toBe('1.2k');
@@ -115,10 +107,6 @@ describe('the rules, pure', () => {
 
     it('the stroke is 3/28 of the diameter', () => {
         expect(RING_STROKE_U / RING_D_U).toBeCloseTo(3 / 28);
-    });
-
-    it('the inspection’s charges ring still glides', () => {
-        expect([...GLIDING_RINGS]).toEqual(['charges']);
     });
 
     it('a recipe’s bubble shows its anchored output, else its first; a building recipe its Token', () => {

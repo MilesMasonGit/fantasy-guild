@@ -26,6 +26,7 @@ import { heroOutline } from './spriteOutline.js';
 import { SpriteLayerView } from './SpriteLayerView.jsx';
 import { WorkBarLayer } from './WorkBarLayer.jsx';
 import { isShrineType, nameUnderBar } from './matMarks.js';
+import { useNodeCountdowns } from './nodeCountdown.js';
 import { FightLayer, FightBarHost } from './FightLayer.jsx';
 import { TerrainCanvas } from './TerrainCanvas.jsx';
 import { AmbientLife, createGroundPictures } from './AmbientLife.jsx';
@@ -439,9 +440,11 @@ export const MatBoard = React.memo(function MatBoard({
 
     /**
      * A work bar for each hero at work, not in a fight, its Token not in the hand, under the Token
-     * they stand beside (a Hideout's thief: the camp); and every shrine
-     * not in the hand, worked or not, whose bar is its lit time (`ShrineBar` hides it while out).
+     * they stand beside (a Hideout's thief: the camp); every shrine
+     * not in the hand, worked or not, whose bar is its lit time (`ShrineBar` hides it while out);
+     * and every node counting down that no work bar stands under (`countdown`: `NodeTimerBar`).
      */
+    const countdowns = useNodeCountdowns(tokens);
     const bars = useMemo(() => {
         const byId = new Map(tokens.map(t => [t.id, t]));
         const out = [];
@@ -456,8 +459,12 @@ export const MatBoard = React.memo(function MatBoard({
             if (t.x == null || t.id === carriedId || !isShrineType(t.typeId) || out.some(b => b.tokenId === t.id)) continue;
             out.push({ tokenId: t.id, atId: t.id, heroId: null, typeId: t.typeId, x: t.x, y: t.y });
         }
+        for (const t of tokens) {
+            if (!countdowns.has(t.id) || t.x == null || t.id === carriedId || out.some(b => b.atId === t.id)) continue;
+            out.push({ tokenId: t.id, atId: t.id, heroId: null, typeId: t.typeId, x: t.x, y: t.y, countdown: true });
+        }
         return out;
-    }, [heroes, tokens, carriedId]);
+    }, [heroes, tokens, carriedId, countdowns]);
     /** Each fight: the hero and the enemy Token they are fighting, its Token not in the hand. */
     const fights = useMemo(() => {
         const byId = new Map(tokens.map(t => [t.id, t]));

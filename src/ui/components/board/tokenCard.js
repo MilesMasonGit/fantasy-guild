@@ -653,8 +653,10 @@ export function tokenCardModel(typeId, instanceId = null, src = liveCardSources(
         ? Number(src.workTime(instance.id, baseMs, skillId)) || baseMs
         : baseMs;
     // A node that comes back holds a count and a full count; any other Token its own count, if any.
-    const charges = instance ? (src.charges?.(instance) ?? null) : typeCharges(def);
-    const uses = charges ? charges.left : instance ? (instance.usesRemaining ?? null) : (def.uses ?? null);
+    const held = instance ? (src.charges?.(instance) ?? null) : typeCharges(def);
+    // A depleted node shows its coming back as a status strip instead of a count of none.
+    const charges = held && held.left <= 0 ? null : held;
+    const uses = held ? (charges ? charges.left : null) : instance ? (instance.usesRemaining ?? null) : (def.uses ?? null);
     const full = charges ? charges.full : null;
     // A station with nothing chosen keeps its Charges cell: only the time goes.
     if (cycleMs > 0 || uses != null || unchosen) blocks.push({ id: CARD_BLOCK.CYCLE, cycleMs, baseMs, uses, full });

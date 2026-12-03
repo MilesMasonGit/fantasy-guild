@@ -2,8 +2,12 @@ import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { MAT_Z } from './matLayers.js';
 import { useMatFit } from './MatFitContext.jsx';
 import { useTokenState } from './tokenEvents.js';
-import { watchWorkBar } from './workBar.js';
+import { watchWorkBar, filledSteps } from './workBar.js';
 import { createLitBar } from './litBar.js';
+import { nodeCountdownOf, COUNTDOWN_POLL_MS } from './nodeCountdown.js';
+import { clockText } from './statusStrip.js';
+import { onPoll } from './frameClock.js';
+import * as BoardState from '../../../systems/board/BoardState.js';
 import { BAR, barPlace, cycleText, plateUnit, workBarOf, shrineBarOf, isShrineType } from './matMarks.js';
 import { boardScaleAt } from '../base/TokenSprite.jsx';
 import { BOARD_EVENTS } from '../../../systems/board/boardEvents.js';
@@ -192,9 +196,83 @@ const ShrineBar = memo(function ShrineBar({ tokenId, x, y, typeId, fit, matH }) 
 });
 
 /**
+ * A node's countdown: a bar filling as its time runs and the time left beside it (`2:10`), the
+ * same clock as its card's status strip, on the work bar's strip and in its place, centred on the
+ * Token (`nodeCountdown.js` says which nodes). Re-read from the engine once a second and written
+ * only when the filled length or the time shown changes.
+ */
+const NodeTimerBar = memo(function NodeTimerBar({ tokenId, x, y, typeId, fit, matH }) {
+    const trackRef = useRef(null);
+    const textRef = useRef(null);
+    useLayoutEffect(() => {
+        let fill = null;
+        let words = null;
+        const paint = () => {
+            const at = nodeCountdownOf(BoardState.getTokenById(tokenId));
+            const n = at ? filledSteps(1 - at.inMs / at.totalMs, BAR.W) : 0;
+            const text = at ? clockText(at.inMs) : '';
+            const bar = trackRef.current;
+            if (bar && n !== fill) {
+                fill = n;
+                bar.style.setProperty('--work-bar-fill', String(n / BAR.W));
+                bar.setAttribute('data-work-bar-fill', String(n));
+            }
+            if (textRef.current && text !== words) {
+                words = text;
+                textRef.current.textContent = text;
+            }
+        };
+        paint();
+        return onPoll(paint, COUNTDOWN_POLL_MS);
+    }, [tokenId]);
+    if (x == null) return null;
+    const art = boardScaleAt(fit);
+    const u = plateUnit(fit);
+    const place = barPlace({ x, y, typeId, side: 0, fit, matH, width: SLOT_W });
+    return (
+        <div
+            data-node-timer-slot={tokenId}
+            className="absolute flex justify-center pointer-events-none"
+            style={{ left: place.left, top: place.top, width: place.width }}
+        >
+            <div
+                data-work-strip={tokenId}
+                className="flex items-center"
+                style={{
+                    gap: BAR.GAP * art,
+                    padding: `${BAR.PAD_Y * art}px ${BAR.PAD_X * art}px`,
+                    background: 'var(--color-mat-backing)'
+                }}
+            >
+                <div
+                    data-work-bar-outline
+                    className="relative shrink-0"
+                    style={{ padding: BAR.OUTLINE * art, background: '#000', boxShadow: `${art}px ${art}px 0 #000` }}
+                >
+                    <div
+                        ref={trackRef}
+                        data-node-timer={tokenId}
+                        aria-hidden="true"
+                        className="gi-work-bar relative"
+                        style={{ width: BAR.W * art, height: BAR.H * art }}
+                    />
+                </div>
+                <span
+                    ref={textRef}
+                    data-node-timer-time={tokenId}
+                    className="font-bold tabular-nums leading-none text-white whitespace-nowrap"
+                    style={{ fontSize: `calc(var(--font-size-xxs, 14px) * ${u})` }}
+                />
+            </div>
+        </div>
+    );
+});
+
+/**
  * The work bars, one per hero at work (not in a fight), in one layer over the floor loot
  * (`MAT_Z.WORK_BAR`): in a Token's own box the loot lying at its feet covered it. `bars` are
- * `{ tokenId, heroId, typeId, x, y }`; a shrine's is its lit bar (`ShrineBar`), worked or not. The
+ * `{ tokenId, heroId, typeId, x, y }`; a shrine's is its lit bar (`ShrineBar`), worked or not; a
+ * node counting down (`countdown`) its `NodeTimerBar`. The
  * layer takes no pointer: a press goes to whatever is under the bar.
  * A fight has none: its button stands between the two fighters' health bars (`FightLayer`).
  */
@@ -207,7 +285,17 @@ export const WorkBarLayer = memo(function WorkBarLayer({ bars }) {
             className="absolute left-0 top-0 w-0 h-0 pointer-events-none"
             style={{ zIndex: MAT_Z.WORK_BAR }}
         >
-            {bars.map(b => (isShrineType(b.typeId) ? (
+            {bars.map(b => (b.countdown ? (
+                <NodeTimerBar
+                    key={b.tokenId}
+                    tokenId={b.tokenId}
+                    typeId={b.typeId}
+                    x={b.x}
+                    y={b.y}
+                    fit={fit}
+                    matH={mat.h}
+                />
+            ) : isShrineType(b.typeId) ? (
                 <ShrineBar
                     key={b.tokenId}
                     tokenId={b.tokenId}

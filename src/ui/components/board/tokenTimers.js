@@ -179,10 +179,12 @@ export function growthLine(instance, growth, src) {
         progress: progressOf(growth.inMs, growth.totalMs)
     };
     if (growth.paused) {
+        // Its own Forest or Orchard is gone, and no other one takes it: it never comes back.
+        const owner = growth.owners?.length ? anyOf(growth.owners, src) : 'Forest or Orchard';
         const tip = growth.owners?.length
-            ? `${verb} only while its own ${anyOf(growth.owners, src)} stands`
+            ? `${verb} only while its own ${owner} stands`
             : `Won’t ${respawns ? 'regrow' : 'grow'}: no Forest or Orchard plants ${withArticle(into)}`;
-        return { ...base, text: '–', tip, tone: 'warning', alert: true, state: LINE_STATE.PAUSED };
+        return { ...base, label: `Won’t ${respawns ? 'regrow' : 'grow'}: no ${owner}`, text: '–', tip, tone: 'warning', alert: true, state: LINE_STATE.PAUSED };
     }
     if (growth.stopped) {
         const short = (growth.cost || []).filter(c => (growth.short || []).includes(c.itemId));
@@ -221,7 +223,7 @@ export function respawnLine(instance, r, src) {
     if (r.mode === 'refill') {
         const rest = progressOf(r.inMs, r.totalMs ?? r.afterMs);
         if (r.resting && r.paused) {
-            return { ...base, label: 'Recharging', text: '–', tip: `Depleted · recharges only while its own ${anyOf(r.owners, src)} stands`, tone: 'warning', alert: true, state: LINE_STATE.PAUSED, progress: rest };
+            return { ...base, label: `Won’t recharge: no ${anyOf(r.owners, src)}`, text: '–', tip: `Depleted · recharges only while its own ${anyOf(r.owners, src)} stands`, tone: 'warning', alert: true, state: LINE_STATE.PAUSED, progress: rest };
         }
         if (r.resting) return { ...base, label: 'Recharging', text: countdownText(r.inMs), tip: `Depleted · recharges in ${timeIn(r.inMs)}`, state: LINE_STATE.RUNNING, progress: rest };
         return { ...base, label: 'Recharges after', text: lengthText(r.afterMs), tip: `Recharges ${lengthIn(r.afterMs)} after it depletes`, live: false };
