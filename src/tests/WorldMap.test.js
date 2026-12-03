@@ -20,7 +20,7 @@ import { CELL_STATE } from '../systems/world/frontier.js';
 import { neighbours, cellId, parseCellId, ringOf } from '../systems/world/hex.js';
 import { STRICT_RINGS } from '../config/worldTablesShape.js';
 import { resetMatTuning } from '../config/matTuning.js';
-import { setWorldTablesForTests, resetWorldTablesForTests } from '../config/registries/worldTablesRegistry.js';
+import { setWorldTablesForTests, resetWorldTablesForTests, worldTables } from '../config/registries/worldTablesRegistry.js';
 import worldJson from '../../data/world.json';
 import { tileArt, ropeArt, symbolArt, expectedArt, DRAWN } from '../config/worldMapArt.js';
 import { formatCompact } from '../utils/Formatters.js';
@@ -35,10 +35,13 @@ import { NOTIFICATION_COLUMN, columnWidthAt } from '../ui/components/board/board
 import * as MatCap from '../systems/board/MatCap.js';
 import { elapsedText } from '../utils/Formatters.js';
 import {
-    shownRings, cellLook, CELL_LOOK, cellMiddle, cellCentre, mapSize, hexPoints, cellCentreArt, clampView, viewOn, mapBounds, PAN_KEEP_PX,
+    shownRings, ropeRing, cellLook, CELL_LOOK, cellMiddle, cellCentre, mapSize, hexPoints, cellCentreArt, clampView, viewOn, mapBounds, PAN_KEEP_PX,
     HEX_R, TILE_W, TILE_H, ART_SCALE
 } from '../ui/components/atlas/worldMapLayout.js';
 import { paintWorld, paintRope, ringEdges, pictureFrame, tileStandIn, FOG_RGB } from '../ui/components/atlas/worldPicture.js';
+import { worldView } from '../ui/components/atlas/worldView.js';
+import { getTokenType } from '../config/registries/tokenRegistry.js';
+import { cellMat } from '../systems/world/cellMat.js';
 import { meetFrontierPrices, stockSettleCoins } from './fixtures/worldQa.js';
 import * as LimesLessons from '../systems/quests/LimesLessons.js';
 import { lessonSteps } from '../systems/quests/lessonPlan.js';
@@ -117,6 +120,20 @@ describe('the map\'s geometry and looks (pure)', () => {
         expect(shownRings(null, [])).toBe(0);
     });
 
+    it('the rope goes round the furthest open ring, counted out from ring 1, never past the furthest ring shown', () => {
+        const openTo = (n) => (ring) => ring <= n;
+        expect(ropeRing(6, openTo(1), 3)).toBe(1);
+        expect(ropeRing(6, openTo(2), 3)).toBe(2);
+        expect(ropeRing(6, openTo(3), 3)).toBe(3);
+        expect(ropeRing(6, openTo(4), 4)).toBe(4);
+        // Ring 4 open but nothing shown in it yet: the rope stays round the furthest ring shown.
+        expect(ropeRing(6, openTo(4), 3)).toBe(3);
+        expect(ropeRing(6, openTo(9), 6)).toBe(6);
+        // A ring opened past a shut one does not carry the rope out.
+        expect(ropeRing(6, (ring) => ring !== 2, 6)).toBe(1);
+        expect(ropeRing(0, openTo(1), 0)).toBe(0);
+    });
+
     it('a cell is lit when settled, ready when on the frontier and paid for in an open ring, else darkened; further out black and white', () => {
         const met = { met: true };
         const short = { met: false };
@@ -178,18 +195,25 @@ describe('the world picture (pure)', () => {
         expect(Buffer.from(a.data).equals(Buffer.from(b.data))).toBe(true);
     });
 
-    it('draws the rope where rings meet, round the outside of the rings shown, never round the Hall', () => {
+    it('draws one rope, round the outer edge of one ring only, never round the Hall', () => {
+        // Ring k meets ring k+1 along 6 (2k + 1) edges: 18 round ring 1, 42 round ring 3, not their sum.
+        const far = (e) => Math.hypot(e.mid.x, e.mid.y);
+        expect(ringEdges(world().cells, 2, cellCentreArt).edges).toHaveLength(30);
+        expect(ringEdges(world().cells, 0, cellCentreArt).edges).toHaveLength(0);
+        const one = ringEdges(world().cells, 1, cellCentreArt);
+        expect(one.edges).toHaveLength(18);
         const edges = ringEdges(world().cells, 3, cellCentreArt);
-        // Each ring k meets ring k+1 along 6 (2k + 1) edges: 18 + 30 + 42 for three rings.
-        expect(edges.edges).toHaveLength(18 + 30 + 42);
-        for (const e of edges.edges) {
-            expect(Math.hypot(e.mid.x, e.mid.y)).toBeGreaterThan(HEX_R * 1.4);
+        expect(edges.edges).toHaveLength(42);
+        // Round ring 3 the rope lies wholly outside where it lies round ring 1.
+        expect(Math.min(...edges.edges.map(far))).toBeGreaterThan(Math.max(...one.edges.map(far)));
+        for (const e of [...one.edges, ...edges.edges]) {
+            expect(far(e)).toBeGreaterThan(HEX_R * 1.4);
             expect(['flat', 'rise', 'fall']).toContain(e.kind);
         }
         const rope = paintRope(edges, pictureFrame(3));
         let drawn = 0;
         for (let i = 3; i < rope.data.length; i += 4) if (rope.data[i]) drawn++;
-        expect(drawn).toBeGreaterThan(90 * 40);
+        expect(drawn).toBeGreaterThan(42 * 40);
         // The owner's pieces replace the stand-in's: none drawn when every kind is skipped.
         const none = paintRope(edges, pictureFrame(3), { skip: ['flat', 'rise', 'fall'], skipKnots: true });
         expect(none.data.some(v => v !== 0)).toBe(false);
@@ -270,6 +294,99 @@ describe('⭐ the world map screen', () => {
         expect(after.querySelectorAll('[data-world-cell]')).toHaveLength(strict + beside.length);
         for (const id of beside) expect(q(after, `[data-world-cell="${id}"]`), id).toBeTruthy();
         expect(World.currentWorld().cells.filter(c => c.ring > STRICT_RINGS).map(c => c.id).sort()).toEqual([...beside].sort());
+    });
+
+    it('⭐ one rope: round ring 1 on a new game, out a ring with each ring star bought, round the places shown past ring 3', () => {
+        const ropeOf = () => {
+            const { container } = screen();
+            const ring = Number(q(container, '[data-world-map]').getAttribute('data-world-rope-ring'));
+            cleanup();
+            return ring;
+        };
+        const light = (ring) => { GameState.state.progress.guildUpgrades[World.ringLockOf({ ring }).stars[0].id] = 1; };
+        const edgesNow = () => {
+            const view = worldView();
+            const { edges } = ringEdges(view.cells, view.ropeRing, cellCentreArt);
+            return { view, edges };
+        };
+        expect(ropeOf()).toBe(1);
+        expect(edgesNow().edges).toHaveLength(18);
+        light(2);
+        expect(ropeOf()).toBe(2);
+        expect(edgesNow().edges).toHaveLength(30);
+        light(3);
+        expect(ropeOf()).toBe(3);
+        expect(edgesNow().edges).toHaveLength(42);
+        // Ring 4 open, but nothing of it in sight until a ring-3 place is settled: the rope waits at ring 3.
+        light(4);
+        expect(ropeOf()).toBe(3);
+        for (const id of ['1,0', '2,0', '3,0']) Atlas.createRegion({ ingredients: [`world_cell_${id}`], cellId: id });
+        expect(ropeOf()).toBe(4);
+        const { view, edges } = edgesNow();
+        const ring4 = view.cells.filter(c => c.ring === 4);
+        expect(ring4.length).toBeGreaterThan(0);
+        // Only round the ring-4 places in sight: their outer edges, no more than three each.
+        expect(edges.length).toBeGreaterThan(0);
+        expect(edges.length).toBeLessThanOrEqual(3 * ring4.length);
+        const near = (e) => ring4.some(c => {
+            const o = cellCentreArt(c);
+            return Math.hypot(e.mid.x - o.x, e.mid.y - o.y) < HEX_R;
+        });
+        for (const e of edges) expect(near(e)).toBe(true);
+    });
+
+    it('⭐ every place within reach, settled or on the frontier, shows its map preview; no other place does', () => {
+        for (const id of ['1,0', '2,0', '3,0']) Atlas.createRegion({ ingredients: [`world_cell_${id}`], cellId: id });
+        for (let ring = 2; ring <= STRICT_RINGS + 1; ring++) {
+            const lock = World.ringLockOf({ ring });
+            if (lock) GameState.state.progress.guildUpgrades[lock.stars[0].id] = 1;
+        }
+        const { container } = screen();
+        const states = new Map([...container.querySelectorAll('[data-world-cell]')]
+            .map(el => [el.getAttribute('data-world-cell'), el.getAttribute('data-world-state')]));
+        const seen = { [CELL_STATE.SETTLED]: 0, [CELL_STATE.FRONTIER]: 0, [CELL_STATE.BEYOND]: 0 };
+        for (const [id, state] of states) {
+            pickCell(container, id);
+            seen[state]++;
+            const reachable = state === CELL_STATE.SETTLED || state === CELL_STATE.FRONTIER;
+            expect(!!q(container, `[data-world-detail="${id}"] [data-world-preview]`), `${id} (${state})`).toBe(reachable);
+            if (reachable) expect(q(container, '[data-world-preview] canvas[data-map-preview]'), id).toBeTruthy();
+            // Only a settled place counts its Tokens.
+            expect(!!q(container, '[data-world-count]'), id).toBe(state === CELL_STATE.SETTLED);
+        }
+        expect(seen[CELL_STATE.SETTLED]).toBe(4);
+        expect(seen[CELL_STATE.FRONTIER]).toBeGreaterThan(6);
+        expect(seen[CELL_STATE.BEYOND]).toBeGreaterThan(0);
+    }, 120_000);
+
+    it('⭐ a place lists its enemy camps beside what it yields, a boss\'s among them; a place with none has no Enemies section', () => {
+        const tables = worldTables();
+        const skillOf = (typeId) => getTokenType(typeId)?.config?.skill || null;
+        const hallOrigins = (cellOf('0,0').origins || []).map(o => o.id);
+        const campsOf = (cell) => cellMat(cell, tables, { skillOf, hallOrigins }).camps.map(c => c.typeId);
+        const strict = World.currentWorld().cells.filter(c => c.ring >= 1 && c.ring <= STRICT_RINGS);
+        const armed = strict.find(c => campsOf(c).length > 1) || strict.find(c => campsOf(c).length > 0);
+        const calm = strict.find(c => campsOf(c).length === 0) || cellOf('0,0');
+        expect(armed).toBeTruthy();
+        const { container } = screen();
+        pickCell(container, armed.id);
+        const section = q(container, '[data-world-enemies]');
+        expect(section).toBeTruthy();
+        expect(q(section, 'h3').textContent).toBe(t('worldMap.enemies'));
+        expect([...section.querySelectorAll('[data-world-enemy]')].map(el => el.getAttribute('data-world-enemy'))).toEqual(campsOf(armed));
+        // It stands right after Yields.
+        expect(q(container, '[data-world-yields]').nextElementSibling).toBe(section);
+        pickCell(container, calm.id);
+        expect(q(container, `[data-world-detail="${calm.id}"]`)).toBeTruthy();
+        expect(q(container, '[data-world-enemies]')).toBeNull();
+        // A boss's camp is listed with the rest.
+        const bossKit = tables.kits.find(k => (k.bossCamps || []).length);
+        const boss = strict.find(c => campsOf(c).some(id => (bossKit?.bossCamps || []).includes(id)));
+        if (boss) {
+            pickCell(container, boss.id);
+            const ids = [...container.querySelectorAll('[data-world-enemy]')].map(el => el.getAttribute('data-world-enemy'));
+            expect(ids.some(id => bossKit.bossCamps.includes(id))).toBe(true);
+        }
     });
 
     it('⭐ a place past ring 3 in sight opens in the drawer with its ground, yields and price, and settles like any other', async () => {
@@ -597,7 +714,7 @@ describe('⭐ the World Map drawer (brief 570 D4)', () => {
         expect(quill.getAttribute('aria-label')).toBe('Rename');
     });
 
-    it('a place not yet settled shows its dials, what it yields and its price; no picture, count or time', () => {
+    it('a place on the frontier shows its map preview, its dials, what it yields and its price; no count or time', () => {
         const { container } = screen();
         pickCell(container, '1,0');
         const drawer = q(container, '[data-world-panel]');
@@ -606,7 +723,7 @@ describe('⭐ the World Map drawer (brief 570 D4)', () => {
         expect(water + grass + stone).toBe(100);
         expect(q(drawer, '[data-world-yields]')).toBeTruthy();
         expect(q(drawer, '[data-world-price]')).toBeTruthy();
-        expect(q(drawer, '[data-world-preview]')).toBeNull();
+        expect(q(drawer, '[data-world-preview] canvas[data-map-preview]')).toBeTruthy();
         expect(q(drawer, '[data-world-count]')).toBeNull();
         expect(q(drawer, '[data-world-playtime]')).toBeNull();
         expect(q(drawer, '[data-world-rename]')).toBeNull();

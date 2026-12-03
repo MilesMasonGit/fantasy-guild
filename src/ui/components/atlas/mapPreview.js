@@ -13,7 +13,8 @@ import { tokenSizeFor, TOKEN_SURFACE, TOKEN_SCALE } from '../base/TokenSprite.js
  * A tiny real map: the ground exactly as the mat will draw it once the plan is settled (the
  * Region's stored cell map and seed through `regionGround`, `buildGroundPlan` and the screen pass,
  * the same three steps `TerrainCanvas` takes), each Token its own sprite shrunk by a whole number,
- * and the Guild Hall in its clearing. One picture, built once per plan, never per frame.
+ * and the Guild Hall in its clearing; or, for a plan marked {@link mapOnly} (the world map drawer's
+ * previews), the ground alone. One picture, built once per plan, never per frame.
  *
  * It is drawn on the mat as it is now, as the travel lands it: a Region is laid out on the shipped
  * mat (`layoutInputs.shippedMat`), and a Mat Tuner that grew the mat shows the same Tokens on more
@@ -211,8 +212,9 @@ export function resetPreviewArt() {
     shrunk.clear();
 }
 
-/** The Token art paths a plan's preview draws. */
+/** The Token art paths a plan's preview draws: none for a plan drawn as its map only ({@link mapOnly}). */
 export function previewArtPaths(plan) {
+    if (plan?.mapOnly) return [];
     const ids = new Set((plan?.layout?.nodes || []).map(n => n.typeId));
     ids.add(HALL_TYPE_ID);
     return [...ids].map(tokenSpritePath).filter(Boolean);
@@ -227,6 +229,11 @@ export function previewReady(plan) {
 // ---------------------------------------------------------------------------
 // The picture
 // ---------------------------------------------------------------------------
+
+/** A plan drawn as its map only: its ground and water, no Token and no Guild Hall. */
+export function mapOnly(plan) {
+    return plan ? { ...plan, mapOnly: true } : null;
+}
 
 const groundSheet = (id) => mutedSheet(sheetPath(id));
 const propSheet = (id, asDrawn) => (asDrawn ? drawnSheet(propSheetPath(id)) : mutedSheet(propSheetPath(id)));
@@ -244,7 +251,7 @@ export function previewPicture(plan, fit, mat = plan.layout.mat) {
         mat, unit: fit.unit, pixel: fit.step, sheet: groundSheet, prop: propSheet
     });
     const draws = [];
-    for (const t of previewTokens(layout, mat, fit.unit)) {
+    for (const t of plan.mapOnly ? [] : previewTokens(layout, mat, fit.unit)) {
         const art = shrunkArt(tokenSpritePath(t.typeId), t.px);
         if (art) draws.push({ x: t.x, y: t.y, art });
     }

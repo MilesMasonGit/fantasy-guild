@@ -1,4 +1,4 @@
-// how much of a world place is water, grass and Stone, before and after it is settled
+// how much of a world place is water, grass and Stone, before and after it is settled, and the plan its ground is drawn from
 
 import { worldTables } from '../../config/registries/worldTablesRegistry.js';
 import { getTokenType } from '../../config/registries/tokenRegistry.js';
@@ -82,6 +82,27 @@ function regionShares(region) {
     const rolled = region?.terrain?.recipe?.shares;
     const valid = rolled && ['grass', 'stone', 'water'].every(t => Number.isFinite(rolled[t]));
     return valid ? sharesOfRolled(rolled) : groundShares(regionGroundCounts(region));
+}
+
+/** Plans by world cell, each with the Token cap it was laid out under. */
+const planned = new WeakMap();
+
+/**
+ * The plan a place not yet settled would be written from (`Atlas.preview` of its recipes with its
+ * own seed), for its map preview to draw its ground: null with no such cell, or once settled (its
+ * Region holds its ground). Laid out once per cell and Token cap. ⚠️ Like the dials, it reads the
+ * first of `Settling.seedFor`'s seeds: a place by the terrain shares gets this ground whatever seed
+ * settles it, an older or odd one may settle with somewhat different ground.
+ */
+export function placePlan(id, world = currentWorld()) {
+    const cell = world?.cells.find(c => c.id === id);
+    if (!cell || cell.ring === 0 || regionIdOfCell(id)) return null;
+    const cap = matCap();
+    const kept = planned.get(cell);
+    if (kept?.cap === cap) return kept.plan;
+    const plan = Atlas.preview(recipesOf(cell).recipes, { seed: cell.seed >>> 0 });
+    planned.set(cell, { cap, plan });
+    return plan;
 }
 
 /**

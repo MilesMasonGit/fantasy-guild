@@ -37,5 +37,6 @@ export function previewView(world) {
         // Every place lit: the screen shows what the world holds, not what the guild can reach.
         look: CELL_LOOK.SETTLED
     }));
-    return { seed: world.seed, world, rings, cells, here: HALL_CELL, pictureKey: pictureKeyOf(world.seed, rings, cells) };
+    // The rope round ring 1, the only ring open when a game starts.
+    return { seed: world.seed, world, rings, ropeRing: 1, cells, here: HALL_CELL, pictureKey: pictureKeyOf(world.seed, rings, cells, 1) };
 }
