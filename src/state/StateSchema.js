@@ -255,8 +255,9 @@ export const INITIAL_STATE = {
     },
 
     // === The world ===
-    // The run's hex world around the Hall, generated whole at a new game and kept as it was made
-    // (`world/World.js`; the shape is `world/generate.js`'s). Null in a save made before the world
+    // The run's hex world around the Hall: its strict rings generated at a new game, each place
+    // past them once it comes into sight, every cell kept as it was made (`world/World.js`; the
+    // shape is `world/generate.js`'s). Null in a save made before the world
     // existed: old saves are abandoned, so none is generated for them. ⚠️ Not in REQUIRED_KEYS:
     // a required section may not be null.
     world: null,

@@ -69,7 +69,7 @@ top folders by import count from `npm run depcruise` (JSON output, 604 modules, 
 | `src/systems/equipment/` | 7 / 688 | Gear and tools held by heroes, breakage, starter tools. | `EquipmentManager.js` | config, state |
 | `src/systems/inventory/` | 5 / 723 | The Bank: add/remove, tabs, rate tracking. | `InventoryManager.js` | utils, config, core |
 | `src/systems/atlas/` | 17 / 6,600 | Regions and travel (`Atlas.js`), Region generation from map ingredients (`Budget.js`, `Layout.js`, `WaterShapes.js`; a world place's ground by the terrain shares, `GroundMaker.js` and `FineGround.js`), the Starter Camp. | `Atlas.js` | config, board, core |
-| `src/systems/world/` | 13 / 2,172 | The run's hex world map, generated once at a new game (`generate.js`), settling cells (`Settling.js`). | `World.js` | config, atlas, board |
+| `src/systems/world/` | 13 / 2,172 | The run's hex world map: rings 0 to 3 generated at a new game, each place past them when it comes into sight, as the whole world would hold it (`generate.js` `generateFarCells`, `Settling.js` `growWorld`); settling cells (`Settling.js`). | `World.js` | config, atlas, board |
 | `src/systems/progression/` | 8 / 1,955 | Guild Hall upgrades (`GuildUpgradeManager.js`), discoveries and the collection log, and **`ledger/`** (`engine.js`, `plan.js`): the Encyclopedia's reach engine, which the CMS's economy simulator (`cms/src/engine/ledger/`) also uses (§2.1). | `GuildUpgradeManager.js`, `ledger/engine.js` | config, effects, core, world, atlas (`TerrainMap`, for where an event's fishing spot may land) |
 | `src/systems/quests/` | 5 / 484 | The lesson reports (`QuestManager.js`: the engine events Limes's lessons count); Limes the guide: its save section (`LimesGuide.js`), its lessons (`lessonPlan.js`, progress in `LimesLessons.js`) and every word it says (`limesText.js`). | `QuestManager.js` | config, board |
 | `src/systems/events/` | 1 / ~300 | Events (brief 640): the guild clock that lands a rich node or a buff Token on the mat every 45 to 75 minutes of play (a random wait drawn as each starts and saved, `state.events.waitMs`, so a reload, a catch-up or travel keeps it), drawn from `data/events.json` (`config/eventTable.js`, `registries/eventRegistry.js`). An event Token's way out lives in `board/EventTokens.js` and two `TimedChanges` rows. Off until `main.jsx` turns it on (`EventClock.setEnabled`): the tests and the bench play without events. What the player sees is UI only: the arrival (`ui/components/board/fx/eventArrival.js`, on `EVENT_LANDED`), the `event` banner (`notifications/routing.js`) whose click asks `UI_EVENTS.SHOW_ON_MAT` (`ui/hooks/useShowOnMat.js`). | `EventClock.js` | config, board, state |
@@ -235,7 +235,9 @@ ranks), `time` (`gameTimeMs`), `collection` (discoveries and counters), `ui` (Ne
 stubs, unclicked knock-out and Bank Full banners), `board` (the active Region's mat, `createEmptyBoard`, `:52-88`), `events` (the
 event clock, `{ clockMs }`; the events themselves are Tokens carrying `instance.event`), `atlas`
 (every Region; inactive ones hold a frozen board, `createRegionRecord`, `:94-132`), `world` (the
-hex world, null before a world exists, `:315`). A board stores Tokens **by instance id at a mat
+hex world, null before a world exists, `:315`: the cells generated so far, rings 0 to 3 always and
+past them those that came into sight; `wholeRings` 3 in a world made since, absent in an older one
+that holds every ring). A board stores Tokens **by instance id at a mat
 point** (`board.tokens`, `:56`), heroes' orders in `board.flags` (`:63`), floor loot in
 `board.sprites`. Player settings are **not** in the save: they live in localStorage under
 `tabletop_guild_settings` (`src/systems/core/SettingsManager.js:8`).
@@ -432,7 +434,7 @@ rest. A worked Token and its hero have no outline of their own any more (`sprite
 | Ground picture | Only when the Region's ground, a tuning slider or the fit changes (fit after 250 ms still); never per tick or frame. Built from a plan by `terrain/TerrainSurface.js` and a screen pass. Kept in the mat's own compositing layer on purpose (`willReadFrequently`, no transform). | `TerrainCanvas.jsx:13-40` |
 | Ambient life (water, grass gusts, lava; clouds, leaves, birds) | `onDue` at 8 a second, small boxes only; off under reduced motion. | `AmbientLife.jsx:15-29,304` |
 | Loot particles | `requestAnimationFrame` only while particles fly; sleeps after. | `ParticleOverlay.jsx:150-193` |
-| World map picture | Painted in a Web Worker on a new world. | `atlas/worldPicture.worker.js`, `WorldMap.jsx:90-100` |
+| World map picture | Painted in a Web Worker on a new world or a new place in sight (the view's `pictureKey`). | `atlas/worldPicture.worker.js`, `WorldMap.jsx:143-176` |
 | Map previews, star outlines, hit-testing | On demand. | `atlas/mapPreview.js`, `StarOutline.jsx`, `ui/utils/alphaHitTest.js` |
 
 The ground-picture pipeline lives in **`src/ui/components/board/terrain/`** (9 files, ~4,400 lines:

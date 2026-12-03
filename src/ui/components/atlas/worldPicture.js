@@ -175,7 +175,8 @@ const put = (data, i, c) => {
  * Paint the world beneath the tiles.
  *
  * @param {object} args
- * @param {Array<{q: number, r: number, ring: number, kit?: string}>} args.cells every cell of the world
+ * @param {Array<{q: number, r: number, ring: number, kit?: string}>} args.cells the cells shown: land
+ *   no cell covers is fog
  * @param {number} args.rings the rings shown: their tiles cast shadows, and the fog starts past them
  * @param {Record<string, {width: number, height: number, data: ArrayLike<number>}>} [args.symbols]
  *   the owner's 8 x 8 symbol per land, drawn in place of the code's

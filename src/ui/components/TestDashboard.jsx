@@ -13,6 +13,7 @@ import { setUpCoinScene } from '../dev/coinScene.js';
 import { setUpManyHandsScene } from '../dev/manyHandsScene.js';
 import { setUpNewGroundScene } from '../dev/newGroundScene.js';
 import { setUpSettleScene } from '../dev/settleScene.js';
+import { setUpFarPlacesScene } from '../dev/farPlacesScene.js';
 import { ScienceDevSection } from '../dev/ScienceDevSection.jsx';
 import { CombatStylesDevSection } from '../dev/CombatStylesDevSection.jsx';
 import { CombatTricksDevSection } from '../dev/CombatTricksDevSection.jsx';
@@ -308,6 +309,21 @@ export const TestDashboard = /* @__PURE__ */ React.memo(() => {
                                 }}
                             >
                                 Meet a ring-1 place's price
+                            </button>
+                        </div>
+                        {/* ⚠️ Temporary: the far places' eye-check scene, deleted with its test once the look is accepted. */}
+                        <div className="mb-3 pb-3 border-b border-gi-border space-y-1" data-testid="qa-far-places-scene">
+                            <div className={labelClass}>Eye-check: Far places</div>
+                            <button
+                                type="button"
+                                data-qa-far-places-scene
+                                className={cn(buttonClass, 'w-full')}
+                                onClick={() => {
+                                    const r = setUpFarPlacesScene();
+                                    say(r.ok ? `Ring stars lit (${r.stars}) and ${r.settled.length} places settled out to ring 4 (${r.far}): open the World Map` : r.error);
+                                }}
+                            >
+                                Settle a path out to ring 4
                             </button>
                         </div>
                         {/* ⚠️ Temporary: the coin costs and drops eye-check's scene, deleted with its test once the look is accepted. */}

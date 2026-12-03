@@ -20,9 +20,10 @@ import { GameState } from '../../state/GameState.js';
 import { lineById, placePriceFactor } from '../../config/worldTablesShape.js';
 import { materialsFromTokens } from './materials.js';
 import { currentWorld } from './worldState.js';
-import { HALL_CELL, CELL_STATE, settledIds, cellStates, settledInRing, priceRows, cellOutputs } from './frontier.js';
+import { HALL_CELL, CELL_STATE, settledIds, cellStates, settledInRing, shownIds, priceRows, cellOutputs } from './frontier.js';
 import { recipesOfCell } from './cellRegion.js';
-import { priceTemplateOf } from './generate.js';
+import { priceTemplateOf, generateFarCells } from './generate.js';
+import { cellId as cellIdOf, cellsWithin, neighbours, parseCellId, ringOf } from './hex.js';
 import { ringLock } from './ringStars.js';
 import * as HeroMotion from '../board/HeroMotion.js';
 import { EventBus } from '../core/EventBus.js';
@@ -32,7 +33,8 @@ import { logger } from '../../utils/Logger.js';
 /**
  * The world map's places, as the guild stands now (`frontier.js` reads them): which cells are
  * settled (the Hall's, and each one a Region was settled on), which can be settled next, and what
- * each asks against the Bank and the heroes' levels.
+ * each asks against the Bank and the heroes' levels. Past the strict rings a place is generated only
+ * once it comes into sight ({@link growWorld}).
  *
  * {@link settleCell} pays a cell's whole price at once, writes its Region from the cell (its mat:
  * `cellMat.js`, through `cellRegion.js`) and moves the guild there. No enemies wait on a new place:
@@ -123,6 +125,54 @@ export function ringLockOf(cell) {
     return cell ? ringLock(cell.ring, authoredStars(), hallRank) : null;
 }
 
+/** Whether the guild may settle ring `ring` now. */
+const ringOpen = (ring) => !ringLock(ring, authoredStars(), hallRank);
+
+/** The cells the world map shows now, by id (`frontier.shownIds`); empty with no world. */
+export function shownCellIds(world = currentWorld()) {
+    return world ? shownIds(world, settledCellIds(world), ringOpen) : new Set();
+}
+
+/**
+ * Generate the cells of `ids` past the strict rings that the world does not hold yet
+ * (`generate.generateFarCells`) and keep them in it, in the grid's order, with what their generation
+ * could not meet. Returns the cells added.
+ */
+export function ensureCells(ids, world = currentWorld()) {
+    if (!world) return [];
+    const { cells, problems } = generateFarCells({ world, ids, tables: worldTables(), materialsOf });
+    if (!cells.length) return [];
+    const byId = new Map([...world.cells, ...cells].map(c => [c.id, c]));
+    world.cells = cellsWithin(world.rings).map(c => byId.get(cellIdOf(c.q, c.r))).filter(Boolean);
+    world.problems = [...(world.problems || []), ...problems];
+    return cells;
+}
+
+/**
+ * Generate the cells the world map shows now ({@link shownCellIds}) that the world does not hold
+ * yet: a place past the strict rings is made only once the guild can see it. Returns the world.
+ */
+export function growWorld(world = currentWorld()) {
+    if (!world) return null;
+    const held = new Set(world.cells.map(c => c.id));
+    const missing = [...shownCellIds(world)].filter(id => !held.has(id));
+    if (missing.length) ensureCells(missing, world);
+    return world;
+}
+
+/**
+ * Why a cell the world does not hold cannot be settled: off the world, not beside a settled place,
+ * or its ring waits for a Guild Hall star (a place is made only once its ring is open).
+ */
+function unheldRefusal(world, id) {
+    const at = parseCellId(id);
+    if (!at || ringOf(at) > world.rings) return refuse(SETTLE_TEXT.NO_CELL);
+    const settled = settledCellIds(world);
+    if (!neighbours(at).some(n => settled.has(cellIdOf(n.q, n.r)))) return refuse(SETTLE_TEXT.BEYOND);
+    const lock = ringLock(ringOf(at), authoredStars(), hallRank);
+    return lock ? refuse(SETTLE_TEXT.RING_LOCKED, { lock }) : refuse(SETTLE_TEXT.NO_CELL);
+}
+
 /** The materials a cell shows on the map (`frontier.cellOutputs`). */
 export function outputsOf(cell) {
     return cellOutputs(cell, materialsOf);
@@ -205,6 +255,8 @@ export function writePlace(cell, { cellId = null, save = true } = {}) {
     // fit: the place keeps the name the map showed.
     const name = placeName(cell);
     if (cellId && written.region.flavourName !== name) Atlas.rename(written.region.id, name);
+    // The places beside it come into sight: the save keeps them from now.
+    if (cellId) growWorld();
     if (save) saveNow();
     return { success: true, region: written.region, mat };
 }
@@ -235,10 +287,10 @@ export function arriveAt(region, { save = true } = {}) {
  *   travel?: object, walkIn?: string[]}}
  */
 export function settleCell(id) {
-    const world = currentWorld();
+    const world = growWorld();
     if (!world) return refuse(SETTLE_TEXT.NO_WORLD);
     const cell = world.cells.find(c => c.id === id);
-    if (!cell) return refuse(SETTLE_TEXT.NO_CELL);
+    if (!cell) return unheldRefusal(world, id);
     const state = cellStatesNow(world).get(id);
     if (state === CELL_STATE.SETTLED) return refuse(SETTLE_TEXT.SETTLED);
     if (state !== CELL_STATE.FRONTIER) return refuse(SETTLE_TEXT.BEYOND);

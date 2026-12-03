@@ -28,6 +28,13 @@ export function cellId(q, r) {
     return `${q},${r}`;
 }
 
+/** A cell id's coordinates, `{ q, r }`, or null for anything that is not `"q,r"` in whole numbers. */
+export function parseCellId(id) {
+    if (typeof id !== 'string') return null;
+    const m = /^(-?\d+),(-?\d+)$/.exec(id);
+    return m ? { q: Number(m[1]), r: Number(m[2]) } : null;
+}
+
 /** Steps between two cells. */
 export function distance(a, b) {
     const dq = a.q - b.q;

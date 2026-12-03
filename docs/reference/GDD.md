@@ -2143,7 +2143,11 @@ drawers**. The menu can be flipped to the right.
 - **The world** — **Built: generated (brief 330 W1) and on screen (W2)**: a new
   game generates its hex world from the seed rolled on the new-game screen (a
   game started with no screen: its creation time) and the world tables, and
-  keeps it whole in the save (`state.world`, the seed with it). A roll that
+  keeps it in the save (`state.world`, the seed with it): rings 0 to 3 whole
+  from the start, and **past ring 3 only the places the guild has settled and
+  the places beside them in rings whose star is lit**, each generated when it
+  comes into sight and exactly the place the whole world would hold for that
+  seed (brief 1090 A1; a save from before keeps every ring it holds). A roll that
   fails one of the ledger's checks F (a price of its own ring, a key material out
   of reach, an origin the inner rings miss, chests off their ring's value) is
   passed over for the next seed, up to 20 (`World.rollWorld`). A world holds
@@ -2155,12 +2159,14 @@ drawers**. The menu can be flipped to the right.
   bar and the nav stay, and the two moves never run together. Beneath it lies a
   **painted world**: a colour field per kind of land from each cell's kit,
   wobbly borders, an ink line where lands meet, sand on shores, tiny pixel
-  symbols, fading into fog past the rings shown; it is painted once per world
-  and rings shown (about 0.1 to 0.2 s) and kept. Over it the shown cells stand
+  symbols, fading into fog past the rings shown, and fog wherever no place is
+  shown; it is painted once per world and places shown (about 0.1 to 0.2 s) and
+  kept. Over it the shown cells stand
   as **board tiles** (code stand-ins until the owner's tiles), each with the
   Token its place holds most of and a plate of its first three outputs. The
-  three strict rings show from the start; a wild ring once any of its cells is
-  settled or can be settled next. **Ring lines** are a rope with knots where
+  three strict rings show from the start; past them a place shows once it is
+  settled or beside a settled place in a ring whose star is lit (settling one
+  place in ring 5 never shows all of ring 6). **Ring lines** are a rope with knots where
   rings meet, no numbers. **Cell looks**: settled and settle-able in full
   colour; a cell the guild can settle now pulses gold; a frontier cell too dear
   or behind a ring star darkened; a cell further out black and white;

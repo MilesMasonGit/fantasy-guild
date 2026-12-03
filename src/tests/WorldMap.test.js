@@ -17,6 +17,7 @@ import * as Atlas from '../systems/atlas/Atlas.js';
 import { flavourName } from '../systems/atlas/regionNames.js';
 import * as World from '../systems/world/World.js';
 import { CELL_STATE } from '../systems/world/frontier.js';
+import { neighbours, cellId, parseCellId, ringOf } from '../systems/world/hex.js';
 import { STRICT_RINGS } from '../config/worldTablesShape.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import { setWorldTablesForTests, resetWorldTablesForTests } from '../config/registries/worldTablesRegistry.js';
@@ -52,7 +53,8 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 
 /**
  * ⭐ The world map: the run's hex world as board tiles over a painted world, below the mat. The
- * strict rings show from the start and a wild ring once the guild can reach into it; each cell's
+ * strict rings show from the start and, past them, a place once the guild has settled beside it in
+ * an open ring; each cell's
  * look says whether it is settled, can be settled now, is too dear, or is out of reach. The hover
  * names the place and its land and gives its price in the 9.9k shorthand; the World Map drawer holds
  * its ground dials and what it yields, its price and a large Settle, or, once settled, its picture
@@ -106,15 +108,13 @@ afterAll(() => {
 });
 
 describe('the map\'s geometry and looks (pure)', () => {
-    const states = (pairs) => new Map(pairs);
-
-    it('shows the strict rings always, and a wild ring once any of its cells is settled or on the frontier', () => {
-        const world = { rings: 6, cells: [{ id: 'a', ring: 0 }, { id: 'b', ring: 3 }, { id: 'c', ring: 4 }, { id: 'd', ring: 5 }] };
-        expect(shownRings(world, states([['a', CELL_STATE.SETTLED], ['b', CELL_STATE.BEYOND], ['c', CELL_STATE.BEYOND]]))).toBe(STRICT_RINGS);
-        expect(shownRings(world, states([['a', CELL_STATE.SETTLED], ['b', CELL_STATE.SETTLED], ['c', CELL_STATE.FRONTIER]]))).toBe(4);
-        expect(shownRings(world, states([['d', CELL_STATE.SETTLED]]))).toBe(5);
-        expect(shownRings({ rings: 3, cells: [{ id: 'x', ring: 3 }] }, states([['x', CELL_STATE.SETTLED]]))).toBe(3);
-        expect(shownRings(null, new Map())).toBe(0);
+    it('reaches out to the strict rings always, and past them to the furthest ring a shown cell stands in', () => {
+        const world = { rings: 6 };
+        expect(shownRings(world, [{ ring: 0 }, { ring: 3 }])).toBe(STRICT_RINGS);
+        expect(shownRings(world, [{ ring: 0 }, { ring: 3 }, { ring: 4 }])).toBe(4);
+        expect(shownRings(world, [{ ring: 5 }])).toBe(5);
+        expect(shownRings({ rings: 3 }, [{ ring: 3 }])).toBe(3);
+        expect(shownRings(null, [])).toBe(0);
     });
 
     it('a cell is lit when settled, ready when on the frontier and paid for in an open ring, else darkened; further out black and white', () => {
@@ -247,18 +247,51 @@ describe('⭐ the world map screen', () => {
         expect(q(container, '[data-world-settle]')).toBeNull();
     });
 
-    it('no wild ring shows until the guild can reach into it', () => {
+    it('past ring 3 only the places beside a settled one show, once their ring\'s star is lit', () => {
         const world = World.currentWorld();
+        const strict = 1 + 6 + 12 + 18;
         const { container } = screen();
         expect(q(container, '[data-world-map]').getAttribute('data-world-rings')).toBe(String(STRICT_RINGS));
-        expect(container.querySelector(`[data-world-cell="${world.cells.find(c => c.ring === STRICT_RINGS + 1).id}"]`)).toBeNull();
+        expect(container.querySelectorAll('[data-world-cell]')).toHaveLength(strict);
         cleanup();
-        // A ring-3 place settled puts ring 4 cells on the frontier: ring 4 shows.
+        // A ring-3 place settled: ring 4 waits for its star, so nothing past ring 3 shows yet.
         const edge = world.cells.find(c => c.ring === STRICT_RINGS);
         Atlas.createRegion({ ingredients: [`world_cell_${edge.id}`], cellId: edge.id });
+        expect(World.ringLockOf({ ring: STRICT_RINGS + 1 })).not.toBeNull();
+        const { container: locked } = screen();
+        expect(locked.querySelectorAll('[data-world-cell]')).toHaveLength(strict);
+        cleanup();
+        // Its star lit: the ring-4 places beside it show, and no other.
+        GameState.state.progress.guildUpgrades[World.ringLockOf({ ring: STRICT_RINGS + 1 }).stars[0].id] = 1;
+        const beside = neighbours(edge).map(n => cellId(n.q, n.r)).filter(id => ringOf(parseCellId(id)) === STRICT_RINGS + 1);
+        expect(beside.length).toBeGreaterThan(0);
         const { container: after } = screen();
         expect(q(after, '[data-world-map]').getAttribute('data-world-rings')).toBe(String(STRICT_RINGS + 1));
-        expect(after.querySelectorAll('[data-world-cell]').length).toBe(1 + 6 + 12 + 18 + 24);
+        expect(after.querySelectorAll('[data-world-cell]')).toHaveLength(strict + beside.length);
+        for (const id of beside) expect(q(after, `[data-world-cell="${id}"]`), id).toBeTruthy();
+        expect(World.currentWorld().cells.filter(c => c.ring > STRICT_RINGS).map(c => c.id).sort()).toEqual([...beside].sort());
+    });
+
+    it('⭐ a place past ring 3 in sight opens in the drawer with its ground, yields and price, and settles like any other', async () => {
+        for (const id of ['1,0', '2,0', '3,0']) Atlas.createRegion({ ingredients: [`world_cell_${id}`], cellId: id });
+        for (let ring = 2; ring <= STRICT_RINGS + 1; ring++) {
+            const lock = World.ringLockOf({ ring });
+            if (lock) GameState.state.progress.guildUpgrades[lock.stars[0].id] = 1;
+        }
+        const far = '4,0';
+        const onClose = vi.fn();
+        const { container } = screen({ onClose });
+        pickCell(container, far);
+        expect(q(container, `[data-world-detail="${far}"]`)).toBeTruthy();
+        expect(q(container, '[data-world-ground]')).toBeTruthy();
+        expect(q(container, '[data-world-yields]')).toBeTruthy();
+        expect(q(container, '[data-world-price]')).toBeTruthy();
+        // The place the whole world holds for this seed, to the price.
+        expect(cellOf(far)).toEqual(World.previewWorld(World.currentWorld().seed).cells.find(c => c.id === far));
+        act(() => payFor(far));
+        await act(async () => { fireEvent.click(q(container, `[data-world-settle="${far}"]`)); });
+        expect(onClose).toHaveBeenCalledTimes(1);
+        expect(World.activeCellId()).toBe(far);
     });
 
     it('each tile shows its first outputs as item sprites and the Token its place holds most of', () => {
