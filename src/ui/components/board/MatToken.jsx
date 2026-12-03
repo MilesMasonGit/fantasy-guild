@@ -432,7 +432,9 @@ export const MatToken = React.memo(function MatToken({
     // come from the sprite's alpha mask, cached since the sprite first drew; an animated enemy's
     // sheet has none, so its box edges stand in.
     const floating = floats || lifted;
-    const headroom = lifted ? FLOAT_PEAK_ART_PX * artScale : 0;
+    // ⚠️ A waiting "Pick ..." bubble never takes the headroom: it stands on the art's resting top, so it
+    // does not move when the hover lifts the art.
+    const headroom = lifted && !gear?.pulsing ? FLOAT_PEAK_ART_PX * artScale : 0;
     const artSrc = enemyAnimSrc ? null : tokenArtSrc(typeId, stateSprite);
     const spoken = isRested || !!gear?.pulsing;
     const edges = spoken ? drawnEdges({ boxPx, artPx, unit: artScale, bounds: artSrc ? opaqueBoundsOf(artSrc) : null }) : null;

@@ -252,7 +252,8 @@ describe('⭐ one moment at 0.4 s', () => {
         pointAt(root, t);
         later(RING_REST_MS);
         expect(FLOAT_PEAK_ART_PX).toBe(Math.max(...BOB_STOPS));
-        expect(speechOf(container, t.id).getAttribute('data-anchor')).toBe(String(artTop + 16 * ART - FLOAT_PEAK_ART_PX * ART));
+        // A Token waiting for a choice keeps its bubble on the resting top.
+        expect(speechOf(container, t.id).getAttribute('data-anchor')).toBe(String(artTop + 16 * ART));
         expect(parseFloat(nameOf(container, t.id).style.top)).toBe(artTop + 48 * ART);
     });
 });
@@ -276,6 +277,18 @@ describe('⭐ a choice waiting: "Pick Recipe" at rest, the skill icon in the cen
         expect(skillLineOf(container, s.id).textContent).toBe('hm_skill');
         expect(skillLineOf(container, s.id).hasAttribute('data-token-level')).toBe(false);
         expect(container.querySelector(BADGES)).toBeNull();
+    });
+
+    it('⭐ the "Pick Recipe" bubble stays where it rests when the hover lifts the art', () => {
+        const s = placeAt('hm_station', 600, 500);
+        const { container, root } = mount();
+        const rest = speechOf(container, s.id).getAttribute('data-anchor');
+        const restBottom = speechOf(container, s.id).style.bottom;
+        pointAt(root, s);
+        later(RING_REST_MS);
+        expect(lifted(container, s.id)).toBe(true);
+        expect(speechOf(container, s.id).getAttribute('data-anchor')).toBe(rest);
+        expect(speechOf(container, s.id).style.bottom).toBe(restBottom);
     });
 
     it('⭐ a Foundation says "Pick Building"; rested on, its build skill in its centre, its reach ring with the name', () => {

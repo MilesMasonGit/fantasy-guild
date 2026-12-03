@@ -21,7 +21,7 @@ describe('⭐ the nav bubbles tuck in against the screen\'s edge', () => {
         it(`on the ${side}, every bubble rests tucked toward the ${side} edge and pops out while hovered or focused`, () => {
             const { container } = render(React.createElement(BubbleMenu, { ui: uiWith(null), side }));
             const all = bubbles(container);
-            expect(all.length).toBe(6);
+            expect(all.length).toBe(7);
             for (const b of all) {
                 expect(b.getAttribute('data-nav-bubble')).toBe('tucked');
                 const cls = slide(b).className.split(' ');
@@ -50,7 +50,7 @@ describe('⭐ the nav bubbles tuck in against the screen\'s edge', () => {
         expect(bank.getAttribute('data-nav-bubble')).toBe('out');
         expect(slide(bank).className).not.toContain('translate-x-[calc');
         const others = bubbles(container).filter(b => b !== bank);
-        expect(others.length).toBe(5);
+        expect(others.length).toBe(6);
         for (const b of others) expect(b.getAttribute('data-nav-bubble')).toBe('tucked');
     });
 });

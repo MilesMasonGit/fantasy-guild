@@ -3,11 +3,8 @@ import { getTokenType } from '../../../config/registries/tokenRegistry.js';
 import { skillOfType } from '../../../systems/board/supportLinks.js';
 import { tailInset, speechTailDrop } from '../board/SpeechFrame.jsx';
 
-/** Limes's art: `e_slurm.png`, 32 px, its drawn pixels rows 3 to 29. */
+/** Limes's art: `e_slurm.png`, 32 px. */
 export const LIMES_SRC = '/assets/enemies/slime/e_slurm.png';
-export const LIMES_ART_PX = 32;
-export const LIMES_ART_TOP = 3;
-export const LIMES_ART_FOOT = 2;
 
 /**
  * The screens the nav Limes has a tip for, most specific first, and whether each is open.
