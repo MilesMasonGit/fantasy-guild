@@ -86,6 +86,8 @@ const screen = ({ onClose = vi.fn(), menuRight = false } = {}) => render(React.c
 const drawerPx = () => columnWidthAt(window.innerWidth, NOTIFICATION_COLUMN);
 const cellOf = (id) => World.currentWorld().cells.find(c => c.id === id);
 const pickCell = (container, id) => fireEvent.click(q(container, `[data-world-cell="${id}"]`));
+/** Wait out the moment a frontier place's preview is laid out in, after the click has painted. */
+const laidOut = () => act(async () => { await new Promise(resolve => setTimeout(resolve, 0)); });
 const payFor = (id) => {
     const hero = HeroManager.getAllHeroes()[0] || HeroManager.addHero(generateHero());
     for (const { skill, level } of cellOf(id).requires.skills) addXP(hero.id, skill, xpForLevel(level));
@@ -335,7 +337,7 @@ describe('⭐ the world map screen', () => {
         for (const e of edges) expect(near(e)).toBe(true);
     });
 
-    it('⭐ every place within reach, settled or on the frontier, shows its map preview; no other place does', () => {
+    it('⭐ every place within reach, settled or on the frontier, shows its map preview; no other place does', async () => {
         for (const id of ['1,0', '2,0', '3,0']) Atlas.createRegion({ ingredients: [`world_cell_${id}`], cellId: id });
         for (let ring = 2; ring <= STRICT_RINGS + 1; ring++) {
             const lock = World.ringLockOf({ ring });
@@ -347,6 +349,7 @@ describe('⭐ the world map screen', () => {
         const seen = { [CELL_STATE.SETTLED]: 0, [CELL_STATE.FRONTIER]: 0, [CELL_STATE.BEYOND]: 0 };
         for (const [id, state] of states) {
             pickCell(container, id);
+            await laidOut();
             seen[state]++;
             const reachable = state === CELL_STATE.SETTLED || state === CELL_STATE.FRONTIER;
             expect(!!q(container, `[data-world-detail="${id}"] [data-world-preview]`), `${id} (${state})`).toBe(reachable);
@@ -714,9 +717,10 @@ describe('⭐ the World Map drawer (brief 570 D4)', () => {
         expect(quill.getAttribute('aria-label')).toBe('Rename');
     });
 
-    it('a place on the frontier shows its map preview, its dials, what it yields and its price; no count or time', () => {
+    it('a place on the frontier shows its map preview, its dials, what it yields and its price; no count or time', async () => {
         const { container } = screen();
         pickCell(container, '1,0');
+        await laidOut();
         const drawer = q(container, '[data-world-panel]');
         expect(dialsOf(drawer)).toEqual(World.placeGround('1,0'));
         const { water, grass, stone } = dialsOf(drawer);

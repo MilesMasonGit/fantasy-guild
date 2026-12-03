@@ -1,0 +1,129 @@
+{
+ "shots": [
+  {
+   "name": "a2_01_new_game_screen",
+   "ropeRing": "1",
+   "mapRings": "3",
+   "picked": null,
+   "pickedState": null,
+   "preview": false,
+   "previewDrawn": null,
+   "previewTokens": null,
+   "enemies": [],
+   "enemiesHeading": null
+  },
+  {
+   "name": "a2_02_fresh_atlas_one_rope",
+   "ropeRing": "1",
+   "mapRings": "3",
+   "picked": "0,0",
+   "pickedState": "settled",
+   "preview": true,
+   "previewDrawn": "1",
+   "previewTokens": "0",
+   "enemies": [],
+   "enemiesHeading": null
+  },
+  {
+   "name": "a2_03_fresh_frontier_preview",
+   "ropeRing": "1",
+   "mapRings": "3",
+   "picked": "1,0",
+   "pickedState": "frontier",
+   "preview": true,
+   "previewDrawn": "1776663575",
+   "previewTokens": "0",
+   "enemies": [
+    "token_chief_tent = Chief's Tent",
+    "token_sheep_pasture = Sheep Pasture",
+    "token_wind_stones = Wind Stones",
+    "token_ember_vents = Ember Vents"
+   ],
+   "enemiesHeading": "Enemies"
+  },
+  {
+   "name": "a2_04_beyond_no_preview",
+   "ropeRing": "1",
+   "mapRings": "3",
+   "picked": "2,0",
+   "pickedState": "beyond",
+   "preview": false,
+   "previewDrawn": null,
+   "previewTokens": null,
+   "enemies": [
+    "token_tide_pool = Tide Pool"
+   ],
+   "enemiesHeading": "Enemies"
+  },
+  {
+   "name": "a2_05_after_qa_rope_moved",
+   "ropeRing": "5",
+   "mapRings": "5",
+   "picked": "0,0",
+   "pickedState": "settled",
+   "preview": true,
+   "previewDrawn": "1",
+   "previewTokens": "0",
+   "enemies": [],
+   "enemiesHeading": null
+  },
+  {
+   "name": "a2_06_far_place_preview",
+   "ropeRing": "5",
+   "mapRings": "5",
+   "picked": "4,-1",
+   "pickedState": "frontier",
+   "preview": true,
+   "previewDrawn": "226492674",
+   "previewTokens": "0",
+   "enemies": [
+    "token_crab_rocks = Crab Rocks"
+   ],
+   "enemiesHeading": "Enemies"
+  },
+  {
+   "name": "a2_07_settled_preview_map_only",
+   "ropeRing": "5",
+   "mapRings": "5",
+   "picked": "0,0",
+   "pickedState": "settled",
+   "preview": true,
+   "previewDrawn": "1",
+   "previewTokens": "0",
+   "enemies": [],
+   "enemiesHeading": null
+  },
+  {
+   "name": "a2_08_enemies_section",
+   "ropeRing": "5",
+   "mapRings": "5",
+   "picked": "1,0",
+   "pickedState": "settled",
+   "preview": true,
+   "previewDrawn": "1776663575",
+   "previewTokens": "0",
+   "enemies": [
+    "token_chief_tent = Chief's Tent",
+    "token_sheep_pasture = Sheep Pasture",
+    "token_wind_stones = Wind Stones",
+    "token_ember_vents = Ember Vents"
+   ],
+   "enemiesHeading": "Enemies"
+  }
+ ],
+ "planMs": [
+  145,
+  155,
+  118,
+  173
+ ],
+ "farPlace": "4,-1",
+ "armedPlace": "1,0",
+ "counts": {
+  "settled": 5,
+  "frontier": 14,
+  "beyond": 24,
+  "withCamps": 42,
+  "shown": 43
+ }
+}

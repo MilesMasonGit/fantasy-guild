@@ -381,6 +381,8 @@ describe('⭐ the preview is drawn once per Region', () => {
         expect(canvas().getAttribute('data-preview-tokens')).toBe('0');
         const frontier = q(container, '[data-world-state="frontier"]').getAttribute('data-world-cell');
         fireEvent.click(q(container, `[data-world-cell="${frontier}"]`));
+        // Laid out after the click, then drawn.
+        await settle();
         await settle();
         expect(canvas().getAttribute('data-preview-drawn')).toBe(String(World.placePlan(frontier).seed));
         expect(canvas().getAttribute('data-preview-tokens')).toBe('0');

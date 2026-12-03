@@ -135,14 +135,18 @@ function frontierPlan(cellId) {
 const PlacePreview = ({ cell, region, version }) => {
     const record = region ? Atlas.getRegion(region.id) : null;
     const activeId = Atlas.activeRegionId();
-    // Drawn once the camera has arrived: drawing it mid-glide would stall the glide. A frontier
-    // place is laid out only then too, for the same reason.
+    // Drawn once the camera has arrived: drawing it mid-glide would stall the glide.
     const arrived = useWorldArrived();
-    const laid = !!record || arrived;
-    const plan = useMemo(
-        () => (laid ? mapOnly(record ? regionPlan(record) : frontierPlan(cell.id)) : null),
-        [record, activeId, cell.id, laid] // eslint-disable-line react-hooks/exhaustive-deps
-    );
+    const settledPlan = useMemo(() => (record ? mapOnly(regionPlan(record)) : null), [record, activeId]); // eslint-disable-line react-hooks/exhaustive-deps
+    // ⚠️ A frontier place is laid out (about a tenth of a second, once per place) after the click
+    // has painted, and only once the camera rests, so neither the click nor the glide waits on it.
+    const [laid, setLaid] = useState(null);
+    useEffect(() => {
+        if (record || !arrived) return undefined;
+        const timer = setTimeout(() => setLaid({ id: cell.id, plan: mapOnly(frontierPlan(cell.id)) }), 0);
+        return () => clearTimeout(timer);
+    }, [record, arrived, cell.id]);
+    const plan = record ? settledPlan : (laid?.id === cell.id ? laid.plan : null);
     const wide = matW();
     const high = matH();
     const mat = useMemo(() => ({ w: wide, h: high }), [wide, high]);
