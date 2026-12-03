@@ -27,6 +27,8 @@ describe('⭐ the nav bubbles tuck in against the screen\'s edge', () => {
                 const cls = slide(b).className.split(' ');
                 expect(cls).toContain(BUBBLE_TUCK_CLS[side]);
                 expect(cls).not.toContain(BUBBLE_TUCK_CLS[side === 'left' ? 'right' : 'left']);
+                // No mat measured here: it pops out to its box's place. With a mat, it reaches just
+                // onto it (`MatEdgesLineUp.test.js`).
                 expect(cls).toEqual(expect.arrayContaining(['group-hover:translate-x-0', 'group-focus-within:translate-x-0']));
                 // The hover belongs to the bubble's still box, which reaches to the screen's edge.
                 expect(b.className.split(' ')).toContain('group');

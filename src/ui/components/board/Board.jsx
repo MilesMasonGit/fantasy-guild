@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useBoardScale } from '../../hooks/useBoardScale.js';
 import { useMatSize } from '../../hooks/useMatSize.js';
 import { dropOnMat, matAccepts } from './dropOnMat.js';
@@ -7,7 +7,7 @@ import { dropPointFor } from './dragLanding.js';
 import { MatBoard } from './MatBoard.jsx';
 import { PerfProfiler } from '../../dev/perf/PerfProfiler.jsx';
 import { ErrorBoundary } from '../base/ErrorBoundary.jsx';
-import { MatFitProvider, setLiveMatFit } from './MatFitContext.jsx';
+import { MatFitProvider, setLiveMatFit, setLiveMatEdges } from './MatFitContext.jsx';
 import * as BoardState from '../../../systems/board/BoardState.js';
 import { useEntityDrop } from '../../dnd/DndKit.jsx';
 import { DND_SURFACE, DROP_REFUSED } from '../../dnd/dragConstants.js';
@@ -47,6 +47,26 @@ export const Board = ({ onInspectToken, onClearInspect, inspectedHeroId = null, 
 
     // The mat's own element: every screen pointer is measured against it.
     const matRef = useRef(null);
+
+    // Where the mat is drawn on screen, for what lines up with its edges outside it. Centred in
+    // its column, it moves without changing size when the column narrows or widens.
+    const footprintRef = useRef(null);
+    useLayoutEffect(() => {
+        const el = footprintRef.current;
+        if (!el) return undefined;
+        const report = () => {
+            const r = el.getBoundingClientRect();
+            setLiveMatEdges(r.left, r.right);
+        };
+        report();
+        const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(report);
+        if (el.parentElement) ro?.observe(el.parentElement);
+        window.addEventListener('resize', report);
+        return () => {
+            ro?.disconnect();
+            window.removeEventListener('resize', report);
+        };
+    }, [fit.size, fit.height]);
 
     /**
      * The whole mat is one drop target. There are no tiles to aim at, so a drop is a
@@ -128,7 +148,7 @@ export const Board = ({ onInspectToken, onClearInspect, inspectedHeroId = null, 
         >
             {/* Outer box reserves the mat's ON-SCREEN size, so the surrounding
                 layout centres the scaled mat rather than the natural one. */}
-            <div className="relative shrink-0" style={{ width: fit.size, height: fit.height }}>
+            <div ref={footprintRef} data-mat-footprint className="relative shrink-0" style={{ width: fit.size, height: fit.height }}>
                 <div
                     ref={setMatRef}
                     {...matDrop.droppableProps}

@@ -51,3 +51,38 @@ const subscribeLiveFit = (fn) => {
 /** The live mat fit, re-rendering when Board reports a new one. */
 export const useLiveMatFit = () =>
     React.useSyncExternalStore(subscribeLiveFit, getLiveMatFit, getLiveMatFit);
+
+/**
+ * The mat's drawn left and right edges on screen, px, for things beside it that line up with it:
+ * the Controls under its left end, the nav orbs reaching onto it. `Board` reports them as the
+ * window or the mat's column changes; null until a Board has. The cameras only move the mat up and
+ * down, so these hold on every screen.
+ */
+let liveEdges = null;
+const edgeListeners = new Set();
+
+/** Board's report of the mat's edges. Ignores non-numbers and repeats. */
+export function setLiveMatEdges(left, right) {
+    if (!Number.isFinite(left) || !Number.isFinite(right) || right <= left) return;
+    if (liveEdges && liveEdges.left === left && liveEdges.right === right) return;
+    liveEdges = Object.freeze({ left, right });
+    for (const fn of edgeListeners) fn();
+}
+
+/** The last edges a Board reported, or null. */
+export const getLiveMatEdges = () => liveEdges;
+
+/** Tests only: forget the reported edges. */
+export function resetLiveMatEdgesForTests() {
+    liveEdges = null;
+    for (const fn of edgeListeners) fn();
+}
+
+const subscribeLiveEdges = (fn) => {
+    edgeListeners.add(fn);
+    return () => edgeListeners.delete(fn);
+};
+
+/** The mat's live edges `{ left, right }` (or null), re-rendering when Board reports new ones. */
+export const useLiveMatEdges = () =>
+    React.useSyncExternalStore(subscribeLiveEdges, getLiveMatEdges, getLiveMatEdges);
