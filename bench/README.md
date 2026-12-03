@@ -658,8 +658,8 @@ layer they land crisp; but an animation Chrome runs on the compositor gets a lay
 every sprite drawn after it must then be a layer too (`Overlap`), and Chrome draws them resampled:
 soft, and a pixel off, until the animation ends. Two guards keep the resting Tokens in one piece:
 - every animation that plays among the resting Tokens carries `will-change: contents`, so it runs
-  on the main thread: the landing hop, the transform glow and flash and the gear
-  pulse (one rule in `src/tailwind.css`), a resting Token's art (its filter flash and hop) and an
+  on the main thread: the landing hop and the level-up float and roll (one rule in
+  `src/tailwind.css`), a resting Token's art (its filter flash and hop) and an
   enemy's boxes (`MatToken.jsx`), the spawn pop while it plays (`spawnMotion.js`), a -1 on a
   Token no hero works (`TokenBadges.jsx`), a flag's fade (`FlagLayer.jsx`: flags sort in among the
   Tokens), and a hero's box (`MatHero.jsx`: the walk, stepped a screen pixel a jump as an enemy's
@@ -676,7 +676,8 @@ running animations left to finish). Screenshots for 2 s pick the **still** Token
 in every one). Then each case starts one of the game's own animations where the game plays it,
 by the game's own event or classes where it can: on the back-most Token, which every other Token is
 drawn after (a -1 from a real charges event, the landing hop, the art's filter flash, the spawn pop,
-a Token turning into another, a pulsing gear), an enemy walking, the back-most flag fading (its own
+a Token turning into another, its hover float: the art stepped through the loot bob's heights as
+`lootBob` writes them, in place of the gear pulse the hover moment removed), an enemy walking, the back-most flag fading (its own
 transition, to the 30 % of a drag) and the back-most hero going limp (its art's filter fade), and in
 front of the resting Tokens (a -1 on a worked Token, a hero walking with the stepped glide the game
 gives it, real loot thrown on the floor);
@@ -744,6 +745,29 @@ common screens: 1366x705 is 0.50, 1920x1017 0.77, 2560x1377 1.09.
 | `--neuter=anims`, `--neuter=labels` | one guard off (anims: the cases among the resting Tokens change 13 of 68; labels: 2 of 14 soft at rest, 26 layers at rest against 9) | 1 |
 | `--dev --no-build --scene=cap128 --keep=<dir> --settle=10 --verbose` | the dev build; reuse `dist-perf/`; another board; keep the screenshots; each Token's exact share, and per case the Tokens it changed or left no longer exact | |
 | `--scene=heroes12`, `--scene=floor60` | a plain board (`S1`, `S2`, `S3`, `cap128`, `camp128`, `cap256`) or an envelope scene, whose page timers stop when the board is frozen. Not the scenes that open a drawer or a sheet | |
+| `--window=1536x864 --dpr=1.25` | a 1920 × 1080 screen at Windows' 125 %: the window in CSS px, every judgement in device pixels. At a dpr other than 1 only the art pixels and the moving cases run (the still-Token and floor-loot checks read CSS pixels) | 1 at 125 % today |
+| `--moving-only`, `--no-moving`, `--moving=walk,drag` | only the moving cases, none of them, or some | |
+| `--off=ambientBirds,ambientClouds` | drawing switches off on the stress board (`?off=`), to tell a case's change from the mat's own life passing over a Token | |
+
+**The moving cases** (brief 1080, `browser/movingCases.mjs`, after the board's own): pictures judged
+texel by texel while they move, on a **new guild made by real clicks** (the shipped mat at the
+window's own fit), in a tab of their own. Each picture judged is swapped in place for a coded
+picture of its own size (`browser/pixelKit.mjs`: every texel's red and green say where it is in its
+64 × 64 cell, its blue which picture; a canvas is coded through `getImageData`/`putImageData` only,
+since drawing it into another canvas moved it to the graphics card and put what is drawn after it on
+layers of its own). Along every row and column a texel bounded by its two neighbours must be the
+picture's whole step in device pixels (`uneven` when not: a size that is not whole can be nothing
+else), and a colour no texel has is a blend (`blended`: a fault where the picture was exact at rest,
+since a translucent layer over a picture reads as a blend too). Cases, each a count of faults:
+`rest` (every picture on the mat, uneven only), `spots` (the hero on 48 sub-pixel phases), `walk` (the
+hero walking to far bare ground it was dropped on, 4 s), `drag` (a Token carried a device pixel a
+step: its ghost; how often the ghost jumps more than 2 px is said, not judged), `sky` (the Hall's
+drifting stars, 8 shots, by the share of pixels in the star tile's own colours), `pan-hall`,
+`pan-atlas`, `pan-codex` (each view dragged a device pixel a step, 16 steps) and `glide-hall`,
+`glide-codex` (the view gliding onto a picked star or box, slowed tenfold by a page style so the
+shots land in it). Before figures (2026-12-03, Chrome 158): at 1920 × 1080, 100 %: `sky` 8 of 8,
+`glide-*` resampled mid-glide, every other case 0; at 1536 × 864, 125 %: every case faults
+(`docs/active/design_pixel_perfect.md`).
 
 ### `npm run bench:soak`: does the page grow over hours? (Memory soak)
 

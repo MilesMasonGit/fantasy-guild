@@ -100,8 +100,9 @@ function faultsOf(verdicts, rest = null) {
  * Run every moving case in a fresh tab of `chrome` on the server at `url`. Returns rows
  * `{ id, what, judged, faults, note }`; `judged` counts picture-frames (or shots, or spots).
  */
-export async function runMovingCases(chrome, url, { dpr = 1, sharp, verbose = false, keep = null, log = console.log } = {}) {
+export async function runMovingCases(chrome, url, { dpr = 1, sharp, verbose = false, keep = null, only = null, log = console.log } = {}) {
     const rows = [];
+    const want = (id) => !only || only.includes(id);
     const page = await chrome.newPage();
     const judgeAll = async (shot, margin = 2) => {
         const boxes = await page.evaluate(CODED_BOXES);
@@ -118,7 +119,7 @@ export async function runMovingCases(chrome, url, { dpr = 1, sharp, verbose = fa
         await sleep(1500);
 
         // rest: every picture on the mat.
-        {
+        if (want('rest')) {
             const before = layers;
             await page.evaluate(CODED_ON({ scope: '[data-board-origin]', selector: 'img, canvas', canvases: true }));
             await sleep(400);
@@ -131,7 +132,7 @@ export async function runMovingCases(chrome, url, { dpr = 1, sharp, verbose = fa
         }
 
         // spots: the hero at rest on 48 sub-pixel phases.
-        {
+        if (want('spots')) {
             await page.evaluate(CODED_ON({ scope: '[data-board-hero]', selector: 'img' }));
             await sleep(400);
             const base = await page.evaluate(`(() => { const h = document.querySelector('[data-board-hero]'); const m = new DOMMatrix(getComputedStyle(h).transform); return { x: m.e, y: m.f, was: h.style.transform }; })()`);
@@ -164,10 +165,23 @@ export async function runMovingCases(chrome, url, { dpr = 1, sharp, verbose = fa
             rows.push({ id: 'spots', what: 'the hero standing on 48 spots, every sub-pixel phase across two screen pixels', judged, faults, note: bad.length ? `not exact at phases ${bad.join(' ')}` : '' });
         }
 
-        // walk: the hero dropped on the farthest Token walks there, the game running.
-        {
+        // walk: the hero dropped on far bare ground walks there, the game running.
+        if (want('walk')) {
+            await page.evaluate(CODED_ON({ scope: '[data-board-hero]', selector: 'img' }));
+            await sleep(400);
             const hero = await page.evaluate(`(() => { const h = document.querySelector('[data-board-hero] img'); const r = h.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * 0.6 }; })()`);
-            const target = await page.evaluate(`(() => { let best = null; for (const el of document.querySelectorAll('[data-token-art="true"] img')) { const r = el.getBoundingClientRect(); const c = { x: r.left + r.width / 2, y: r.top + r.height / 2 }; const d = Math.hypot(c.x - ${hero.x}, c.y - ${hero.y}); if (c.x > 200 && c.y > 100 && c.y < innerHeight - 150 && (!best || d > best.d)) best = { ...c, d }; } return best; })()`);
+            // The farthest bare ground on the mat: the hero's flag is planted there and it walks to it.
+            const target = await page.evaluate(`(() => {
+                const m = document.querySelector('[data-board-origin]').getBoundingClientRect();
+                let best = null;
+                for (let y = m.top + m.height * 0.15; y < m.bottom - m.height * 0.15; y += m.height / 14) for (let x = m.left + m.width * 0.1; x < m.right - m.width * 0.1; x += m.width / 20) {
+                    const el = document.elementFromPoint(x, y);
+                    if (!el || !m || el.closest('[data-token-art], [data-board-hero], [data-flag], button')) continue;
+                    const d = Math.hypot(x - ${hero.x}, y - ${hero.y});
+                    if (!best || d > best.d) best = { x, y, d };
+                }
+                return best;
+            })()`);
             const restShot = await grab(page, sharp, dpr);
             const rest = new Map((await judgeAll(restShot)).map(v => [v.b, v.verdict]));
             await page.evaluate('(window.__perf.game.GameLoop.start(), true)');
@@ -191,11 +205,11 @@ export async function runMovingCases(chrome, url, { dpr = 1, sharp, verbose = fa
             }
             await page.evaluate('(window.__perf.game.GameLoop.stop(), true)');
             await page.evaluate(CODED_OFF);
-            rows.push({ id: 'walk', what: 'the hero walking to a Token it was dropped on (the game running, its own glide), 4 s: frames with its art not exact', judged, faults, note: `it had moved since the frame before in ${moved} of them` });
+            rows.push({ id: 'walk', what: 'the hero walking to far bare ground it was dropped on (the game running, its own glide), 4 s: frames with its art not exact', judged, faults, note: `it had moved since the frame before in ${moved} of them` });
         }
 
         // drag: a Token carried across the mat, one device pixel a step.
-        {
+        if (want('drag')) {
             const tokens = await page.evaluate(`[...document.querySelectorAll('[data-token-art="true"]')].map(el => { const i = el.querySelector('img'); const r = (i || el).getBoundingClientRect(); return { type: el.dataset.tokenType, x: r.left + r.width / 2, y: r.top + r.height / 2 }; }).filter(t => t.x > 0 && t.y > 0 && t.x < innerWidth && t.y < innerHeight)`);
             let picked = null;
             for (const t of tokens) {
@@ -237,6 +251,7 @@ export async function runMovingCases(chrome, url, { dpr = 1, sharp, verbose = fa
 
         // The pannable views.
         for (const id of ['hall', 'atlas', 'codex']) {
+            if (!want(`pan-${id}`)) continue;
             const v = VIEWS[id];
             try {
                 await v.open(page);

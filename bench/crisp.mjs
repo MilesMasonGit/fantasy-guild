@@ -20,7 +20,9 @@
 //                                        given in CSS px (1536x864 is a 1920x1080 screen at 125 %);
 //                                        every judgement is in device pixels. At a dpr other than 1
 //                                        only the art-pixel check and the moving cases run
-//   --moving-only, --no-moving           only the moving cases (brief 1080), or none of them
+//   --moving-only, --no-moving           only the moving cases (brief 1080), or none of them;
+//   --moving=walk,pan-atlas              only these moving cases (rest, spots, walk, drag, pan-hall
+//                                        with sky and glide-hall, pan-atlas, pan-codex with glide-codex)
 //   --off=ambientBirds,ambientClouds     drawing switches off on the stress board (`?off=`), to
 //                                        tell a case's change from the mat's own life passing by
 //
@@ -70,7 +72,7 @@ const root = path.resolve(here, '..');
 const require = createRequire(path.join(root, 'package.json'));
 
 function parseArgs(argv) {
-    const a = { dev: false, build: true, neuter: [], scene: 'S2', settleS: 10, keep: null, verbose: false, width: 1600, height: 1000, artOnly: false, dpr: 1, moving: true, movingOnly: false, off: [] };
+    const a = { dev: false, build: true, neuter: [], scene: 'S2', settleS: 10, keep: null, verbose: false, width: 1600, height: 1000, artOnly: false, dpr: 1, moving: true, movingOnly: false, movingCases: null, off: [] };
     for (const arg of argv) {
         const [k, ...rest] = arg.replace(/^--/, '').split('=');
         const v = rest.join('=');
@@ -107,6 +109,7 @@ function parseArgs(argv) {
             }
             case 'off': a.off = v.split(',').filter(Boolean); break;
             case 'moving-only': a.movingOnly = true; break;
+            case 'moving': a.movingCases = v.split(',').filter(Boolean); break;
             case 'no-moving': a.moving = false; break;
             default: throw new Error(`unknown option --${k}`);
         }
@@ -704,7 +707,7 @@ async function main() {
 /** The moving cases (brief 1080), as a table: exit 1 when any case has a fault. */
 async function movingTable(chrome, server, args) {
     console.log('');
-    const rows = await runMovingCases(chrome, server.url, { dpr: args.dpr, sharp: require('sharp'), verbose: args.verbose });
+    const rows = await runMovingCases(chrome, server.url, { dpr: args.dpr, sharp: require('sharp'), verbose: args.verbose, keep: args.keep, only: args.movingCases });
     console.log('');
     console.log('moving case   faults   of judged   what');
     for (const r of rows) console.log(`${r.id.padEnd(13)} ${String(r.faults).padStart(6)}   ${String(r.judged).padStart(9)}   ${r.what}${r.note ? `\n${' '.repeat(33)}${r.note}` : ''}`);
