@@ -33,6 +33,7 @@ import { renderStatement, statusLineOf } from '../systems/effects/statementText.
 import { lentSide, fightReachFindings } from '../systems/core/fightReachRule.js';
 import { thornsFindings } from '../systems/core/thornsRule.js';
 import { slotsOf } from '../../cms/src/engine/ledger/statementSlots.js';
+import { auditConnectivity } from '../../cms/src/engine/connectivityAuditor.js';
 import { registerStatusFixtures, VENOM } from './fixtures/statusEffects.js';
 
 /**
@@ -627,7 +628,12 @@ describe('the checks', () => {
         ]);
     });
 
-    it('a building\'s Thorns rule is named by the fight-reach check as a side that means nothing, and by nothing when it has no side', () => {
+    it('the CMS\'s Data Integrity tab says the same', () => {
+        const issues = auditConnectivity({ effects: library() }).filter(i => i.entityType === 'Effect');
+        expect(issues.map(i => [i.entityId, i.severity])).toEqual([['ts_loose_thorns', 'Critical'], ['ts_thorns_once', 'Warning']]);
+    });
+
+    it('a building\'s Thorns rule with a side is named by the fight-reach check (its effect, no status, by the Thorns check)', () => {
         const building = { id: 'ts_tower', name: 'Thorn Tower', tokenType: 'building', statements: [{ ...providesThorns('stm_ts_tower', 2), payload: { type: EFFECT_TYPES.THORNS, bucket: 'flat', value: 2, side: FIGHT_SIDE.HERO } }] };
         const found = fightReachFindings({ tokens: { ts_tower: building } });
         expect(found).toHaveLength(1);
