@@ -71,7 +71,7 @@ export const SettingsModal = ({ isOpen, onClose }) => {
     const bind = (path) => ({ settingKey: path, value: getVal(path), onChange: (v) => handleSettingChange(path, v) });
 
     return (
-        <GIModal isOpen={isOpen} onClose={onClose} title={t('settings.title')} backdrop="settings" className="w-full max-w-3xl text-white">
+        <GIModal isOpen={isOpen} onClose={onClose} title={t('settings.title')} backdrop="settings" besideNav className="w-full max-w-3xl text-white">
             <div className="flex flex-col md:flex-row gap-4 h-full min-h-[400px]">
                 <div className="w-full md:w-48 flex flex-col gap-2 border-r border-white/10 pr-4">
                     {tabs.map(tab => (
