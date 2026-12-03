@@ -1324,13 +1324,14 @@ export function clampModifierValue(entry, value) {
  *
  * @returns {{isBuff: boolean, text: string}|null}
  */
-export function describeModifierDirection(entry, value, bucket = 'percentage') {
+export function describeModifierDirection(entry, value, bucket = 'percentage', side = undefined) {
     if (!entry || entry.shape !== MODIFIER_SHAPES.DETERMINISTIC) return null;
     const n = Number(value);
     if (!Number.isFinite(n) || n === 0) return null;
 
     // As the badge and the rules text write it: good is always plus, so Speed reads "+5%" for -5%.
-    const { text, against } = effectTag(entry, { type: entry.type, bucket, value: n });
+    // A building's rule on the enemies in reach is a buff when it hurts them.
+    const { text, against } = effectTag(entry, { type: entry.type, bucket, value: n, ...(side ? { side } : {}) });
     return { isBuff: !against, text: `${text} — ${against ? 'a penalty' : 'a buff'}.` };
 }
 
