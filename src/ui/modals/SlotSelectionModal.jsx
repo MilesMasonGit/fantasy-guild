@@ -57,7 +57,7 @@ function useMinuteClock(active) {
 
 /** One stat on a slot: a Lucide mark (UI_STYLE "the icon rule": the start screen is Lucide) and its value. */
 const SlotStat = ({ icon: Icon, label, children, stat }) => (
-    <span data-slot-stat={stat} className="flex items-center gap-1" title={label}>
+    <span data-slot-stat={stat} className="flex items-center gap-1" data-tip={label}>
         <Icon size={14} className="text-gi-muted shrink-0" aria-label={label} /> {children}
     </span>
 );
@@ -138,7 +138,7 @@ export const SlotSelectionModal = ({ isOpen, onSelect }) => {
                         data-slot-delete
                         onClick={() => setDeleteAttemptIndex(index)}
                         className="text-gray-500 hover:text-red-500 p-2 transition-colors cursor-pointer"
-                        title={t('titleScreen.delete')}
+                        data-tip={t('titleScreen.delete')}
                         aria-label={t('titleScreen.delete')}
                     >
                         <Trash2 size={16} />

@@ -552,7 +552,7 @@ function Summary({ result, asking, restoring, undoFailed, onClose, onAsk, onCanc
                                 tone={KIT_BUTTON_TONE.PLAIN}
                                 data-summary-undo
                                 onClick={() => onAsk('undo')}
-                                title={t('catchUp.buttons.undoTip')}
+                                data-tip={t('catchUp.buttons.undoTip')}
                                 {...BUTTON}
                             >
                                 {t('catchUp.buttons.undo')}

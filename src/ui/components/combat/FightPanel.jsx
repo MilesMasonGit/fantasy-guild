@@ -585,7 +585,7 @@ export const MinimizeButton = ({ onClick, label = t('fight.window.minimize'), ..
     <button
         type="button"
         aria-label={label}
-        title={label}
+        data-tip={label}
         onClick={onClick}
         className="ui-icon-button shrink-0 relative p-0 bg-transparent border-0 cursor-pointer"
         style={{ width: CLOSE_X_PX, height: CLOSE_X_PX }}

@@ -226,7 +226,7 @@ describe('each slot shows the time away it has built up', () => {
         render(h(SlotSelectionModal, { isOpen: true, onSelect: () => {} }));
         const away = row(1).querySelector('[data-slot-stat="away"]');
         expect(away.textContent.trim()).toBe('3h 0m');
-        expect(away.getAttribute('title')).toContain('last saved 3 hours ago');
+        expect(away.getAttribute('data-tip')).toContain('last saved 3 hours ago');
         expect(row(1).querySelector('[data-slot-stat="saved"]')).toBeNull();
         expect(row(2).querySelector('[data-slot-stat="away"]').textContent.trim()).toBe('1d 0h (max)');
         localStorage.removeItem('tabletop_guild_slot_1');

@@ -79,7 +79,7 @@ export const HeroSkillPanel = ({ heroId, row, onClose, onLookUp, style }) => {
                     <button
                         type="button"
                         data-hero-skill-panel-book
-                        title={t('heroPanel.lookUp')}
+                        data-tip={t('heroPanel.lookUp')}
                         aria-label={t('heroPanel.lookUp')}
                         onClick={onLookUp}
                         className="ui-icon-button w-8 h-8 flex items-center justify-center text-gi-muted hover:text-white cursor-pointer"

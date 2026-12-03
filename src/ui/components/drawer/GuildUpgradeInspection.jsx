@@ -151,7 +151,7 @@ export const GuildUpgradeInspection = ({ upgradeDef, onClose = null }) => {
             <header data-card-block="name" className="shrink-0 flex flex-col items-center gap-1 px-3 pt-3 pb-2 text-center">
                 {icon && <DrawerIcon src={icon} />}
                 <h3 className="ui-text-display font-bold text-white leading-tight">{upgradeDef.name}</h3>
-                <p data-star-sentence title={upgradeDef.description || undefined} className="ui-text-body leading-snug">{starSentence(upgradeDef)}</p>
+                <p data-star-sentence data-tip={upgradeDef.description || undefined} className="ui-text-body leading-snug">{starSentence(upgradeDef)}</p>
                 {lockReason && (
                     <p className="ui-text-body leading-snug" style={{ color: 'var(--color-ui-red)' }}>{lockReason}</p>
                 )}

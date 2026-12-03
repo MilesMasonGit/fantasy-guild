@@ -119,7 +119,7 @@ const LookUpButton = ({ onClick }) => (
     <button
         type="button"
         data-card-look-up
-        title={t('encyclopedia.lookUp')}
+        data-tip={t('encyclopedia.lookUp')}
         aria-label={t('encyclopedia.lookUp')}
         onClick={(e) => { e.stopPropagation(); onClick(); }}
         className="ui-icon-button shrink-0 w-8 h-8 p-0 bg-transparent border-0 flex items-center justify-center cursor-pointer"
@@ -139,7 +139,7 @@ const NameBlock = ({ name, onClose, onLookUp, instanceId, overArt, className }) 
         data-card-band={overArt ? 'scene' : 'plain'}
         className={cn('flex items-center gap-1 pl-2 pr-1 py-1 border-b-2 border-white/30', overArt ? 'bg-black/45' : 'bg-black/80', className)}
     >
-        <h3 data-card-title title={name} className="flex-1 min-w-0 ui-text-title font-bold text-white leading-tight select-text whitespace-nowrap overflow-hidden text-ellipsis">
+        <h3 data-card-title data-tip={name} className="flex-1 min-w-0 ui-text-title font-bold text-white leading-tight select-text whitespace-nowrap overflow-hidden text-ellipsis">
             <span data-card-title-text>{name}</span>
         </h3>
         {onClose && instanceId != null && <DemolishButton instanceId={instanceId} />}
@@ -307,7 +307,7 @@ const SecondRecipeSection = ({ block, instanceId, onChange }) => (
             <button
                 type="button"
                 data-card-second-link={block.recipeId}
-                title={t('encyclopedia.lookUp')}
+                data-tip={t('encyclopedia.lookUp')}
                 onClick={(e) => { e.stopPropagation(); lookUpRecipe(block.recipeId); }}
                 className="self-start ui-text-body font-bold text-white hover:underline cursor-pointer text-left"
             >

@@ -18,7 +18,7 @@ export function SaveFolderButton({ className, buttonClassName }) {
             tone={KIT_BUTTON_TONE.PLAIN}
             data-save-folder
             onClick={() => SaveFiles.openFolder()}
-            title={folder ? t('titleScreen.savesFolderTip', { path: folder }) : undefined}
+            data-tip={folder ? t('titleScreen.savesFolderTip', { path: folder }) : undefined}
             className={className}
             buttonClassName={cn('gap-2 py-1 px-3 text-xs uppercase tracking-wider', buttonClassName)}
         >

@@ -390,7 +390,7 @@ export const AnimationStudioModal = ({ isOpen, onClose }) => {
                                         setFrame(f => (f - 1 + 8) % 8);
                                     }}
                                     className="p-2 rounded-lg bg-gi-surface hover:bg-gi-primary/20 border border-gi-border text-gi-text hover:text-gi-primary transition-colors"
-                                    title="Previous Frame (Left Arrow)"
+                                    data-tip="Previous Frame (Left Arrow)"
                                 >
                                     <ChevronLeft className="w-5 h-5" />
                                 </button>
@@ -414,7 +414,7 @@ export const AnimationStudioModal = ({ isOpen, onClose }) => {
                                         setFrame(f => (f + 1) % 8);
                                     }}
                                     className="p-2 rounded-lg bg-gi-surface hover:bg-gi-primary/20 border border-gi-border text-gi-text hover:text-gi-primary transition-colors"
-                                    title="Next Frame (Right Arrow)"
+                                    data-tip="Next Frame (Right Arrow)"
                                 >
                                     <ChevronRight className="w-5 h-5" />
                                 </button>
@@ -641,7 +641,7 @@ export const AnimationStudioModal = ({ isOpen, onClose }) => {
                                                 'relative border border-white/5 hover:border-gi-primary/70 transition-all flex flex-col justify-between p-1 text-left group',
                                                 isCurrent && 'border-2 border-gi-primary bg-gi-primary/25 shadow-[inset_0_0_8px_rgba(234,179,8,0.5)]'
                                             )}
-                                            title={`${ROW_MAP[actKey].label} Frame ${fIndex}`}
+                                            data-tip={`${ROW_MAP[actKey].label} Frame ${fIndex}`}
                                         >
                                             <span className={cn(
                                                 'ui-text-small leading-none font-bold px-1 py-0.5 rounded bg-black/60',

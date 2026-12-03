@@ -105,7 +105,7 @@ const PlaceName = ({ cell, region, onMessage }) => {
                     type="button"
                     data-world-rename={cell.id}
                     aria-label={SCREEN_TEXT.RENAME}
-                    title={SCREEN_TEXT.RENAME}
+                    data-tip={SCREEN_TEXT.RENAME}
                     onClick={() => setDraft(cell.name)}
                     className="shrink-0 w-7 h-7 flex items-center justify-center text-gi-muted hover:text-[var(--color-ui-white)] transition-colors cursor-pointer"
                 >

@@ -187,7 +187,7 @@ export const HeroDrawer = ({
                             onClick={(e) => { e.stopPropagation(); onEditHero?.(shownHeroId); }}
                             data-hero-panel-edit
                             aria-label={t('heroPanel.edit')}
-                            title={t('heroPanel.edit')}
+                            data-tip={t('heroPanel.edit')}
                             className="ui-icon-button w-8 h-8 flex items-center justify-center text-gi-muted hover:text-[var(--color-ui-white)] transition-colors cursor-pointer"
                         >
                             {/* ⚠️ Placeholder quill until the owner draws one. */}

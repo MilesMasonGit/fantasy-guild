@@ -498,7 +498,7 @@ const BankTabButtonBody = memo(function BankTabButtonBody({ tab, index, first, a
             ref={dropRef}
             onClick={() => onSelect(tab.id)}
             {...droppableProps}
-            title={first ? `Tab ${index + 1} — ${first.name}` : `Tab ${index + 1} (empty)`}
+            data-tip={first ? `Tab ${index + 1} — ${first.name}` : `Tab ${index + 1} (empty)`}
             className={cn(
                 'ui-slot-empty w-10 h-10 flex items-center justify-center transition-colors shrink-0 cursor-pointer',
                 active && 'border-[var(--color-ui-gold)]',
@@ -574,7 +574,6 @@ const BankSearch = ({ value, onChange }) => (
         {value ? (
             <button
                 onClick={() => onChange('')}
-                title={t('bank.clearSearch')}
                 aria-label={t('bank.clearSearch')}
                 className="text-gi-muted hover:text-gi-text p-0.5 cursor-pointer shrink-0"
             >

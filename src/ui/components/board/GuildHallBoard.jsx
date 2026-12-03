@@ -492,7 +492,6 @@ export const GuildHallBoard = ({
                                     id={def.id === 'roster_size' ? 'guild-roster-upgrade-node' : def.id === 'wishing_well' ? 'guild-wishing-well-upgrade-node' : undefined}
                                     data-guild-roster-upgrade={def.id === 'roster_size' ? 'true' : undefined}
                                     data-guild-wishing-well-upgrade={def.id === 'wishing_well' ? 'true' : undefined}
-                                    title={def.name}
                                     onClick={() => onSelectUpgrade?.(def)}
                                     className="gi-star-btn relative flex items-center justify-center cursor-pointer"
                                     style={{ width: box, height: box, '--star-px': `${scale}px` }}

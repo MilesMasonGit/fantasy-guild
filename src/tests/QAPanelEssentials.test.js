@@ -51,7 +51,7 @@ const names = (picker) => rows(picker).map(b => b.textContent);
 
 function openPanel() {
     const view = render(React.createElement(TestDashboard));
-    fireEvent.click(view.getByTitle('Open QA Dashboard'));
+    fireEvent.click(view.getByLabelText('Open QA Dashboard'));
     return view;
 }
 
