@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import React from 'react';
-import { render, cleanup, fireEvent, act } from '@testing-library/react';
+import { render, cleanup, fireEvent } from '@testing-library/react';
 import { TipLayer, tipOwner } from '../ui/components/base/Tooltip.jsx';
 
 /**
@@ -10,7 +10,7 @@ import { TipLayer, tipOwner } from '../ui/components/base/Tooltip.jsx';
  */
 
 const h = React.createElement;
-afterEach(() => { cleanup(); vi.useRealTimers(); });
+afterEach(cleanup);
 
 const shown = () => document.querySelector('[data-tip-layer]');
 
@@ -66,14 +66,13 @@ describe('the data-tip layer', () => {
         expect(shown()).toBeNull();
     });
 
-    it('goes when its element leaves the page under a still pointer', () => {
-        vi.useFakeTimers();
-        function Gone({ on }) { return on ? h('button', { 'data-tip': 'Soon gone', 'data-gone': '' }, 'x') : null; }
+    it('goes with its element once the pointer moves on', () => {
+        function Gone({ on }) { return h(React.Fragment, null, on ? h('button', { 'data-tip': 'Soon gone', 'data-gone': '' }, 'x') : null, h('p', { 'data-under': '' }, 'under')); }
         const view = render(h(React.Fragment, null, h(TipLayer), h(Gone, { on: true })));
         fireEvent.pointerOver(view.container.querySelector('[data-gone]'));
         expect(shown().textContent).toBe('Soon gone');
         view.rerender(h(React.Fragment, null, h(TipLayer), h(Gone, { on: false })));
-        act(() => { vi.advanceTimersByTime(300); });
+        fireEvent.pointerMove(view.container.querySelector('[data-under]'));
         expect(shown()).toBeNull();
     });
 });

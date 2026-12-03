@@ -181,13 +181,9 @@ export const TipLayer = () => {
             window.removeEventListener('blur', onLeave);
         };
     }, []);
-    // ⚠️ An element removed under a still pointer fires no event: drop its tip with it.
-    useEffect(() => {
-        if (!tip) return undefined;
-        const id = setInterval(() => { if (!tip.el.isConnected) setTip(null); }, 250);
-        return () => clearInterval(id);
-    }, [tip]);
-    if (!tip) return null;
+    // An element removed under a still pointer leaves its tip up until the pointer moves; a press,
+    // the usual way a control goes, has already hidden it.
+    if (!tip || !tip.el.isConnected) return null;
     return <FloatingTip title={tip.text} anchor={tip.el} tipProps={{ 'data-tip-layer': true }} />;
 };
 
