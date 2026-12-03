@@ -776,6 +776,23 @@ function lineSize(entry, payload, unit) {
     return chanceText(v * 100);
 }
 
+/**
+ * A clipped chance line (TERMS.md, no article): "10% chance a Mining cycle's loot comes one step up";
+ * below nothing "Decreases chance … by 5 points".
+ */
+function clippedChance(c, what) {
+    return c.up
+        ? segs(c.n, ' ', c.T('chance'), ' ', what)
+        : segs(c.T('Decreases chance'), ' ', what, ' by ', d(lineSize(null, c.payload, 'points'), 'value'));
+}
+
+const TIMES_WORDS = ['', 'once', 'twice', 'three times', 'four times', 'five times', 'six times', 'seven times', 'eight times', 'nine times', 'ten times'];
+
+/** "twice", "three times", "ten times", "12 times": a whole factor in words (TERMS.md, Numbers). */
+function timesWord(n) {
+    return TIMES_WORDS[n] || `${n} times`;
+}
+
 /** A making skill's task, by building kind (TERMS.md): "a Cooking recipe", "a Faith prayer". */
 const TASK_NOUNS = {
     faith: 'prayer', farming: 'crop', construction: 'building', science: 'research', crime: 'heist',
@@ -976,6 +993,41 @@ const EFFECT_LINES = {
         },
         placed: true
     },
+    // The work specials, in TERMS.md's clipped words: a hero's own ("Hero …"), else every hero's.
+    [EFFECT_TYPES.OVERREACH]: {
+        line: (c) => {
+            const levels = Math.abs(Number(c.payload.value) || 0) === 1 ? 'level' : 'levels';
+            return segs(c.T(c.carried ? 'Hero works' : 'Every hero works'), ' ', c.S(' '), c.T('tasks up to'), ' ', c.n, ' ',
+                c.T(`${c.up ? '' : 'fewer '}${levels} above their level`));
+        }
+    },
+    [EFFECT_TYPES.TRANSMUTE]: {
+        line: (c) => clippedChance(c, segs(c.T(c.a), ' ', c.S(' '), c.T('cycle\'s loot comes one step up')))
+    },
+    [EFFECT_TYPES.REFINE]: {
+        line: (c) => (Number(c.payload.value) > 0
+            ? segs(c.T(c.carried ? 'Hero\'s' : 'Every hero\'s'), ' ', c.S(' '), c.T('loot comes processed'))
+            : segs(c.T('Refine does nothing')))
+    },
+    [EFFECT_TYPES.GOLDEN_TOUCH]: {
+        unit: (c) => (c.payload.bucket === 'flat' ? 'percent' : null),
+        line: (c) => segs(c.T(c.carried ? 'Turns hero\'s' : 'Turns every hero\'s'), ' ', c.S(' '), c.T('loot into coins,'), ' ', c.n, ' ',
+            c.T(c.up ? 'over its sell price' : 'under its sell price'))
+    },
+    [EFFECT_TYPES.TREASURE_FIND]: {
+        line: (c) => clippedChance(c, segs(c.T(c.a), ' ', c.S(' '), c.T('cycle also gives a'), ' ', c.S(' '), c.T('Treasure Chest')))
+    },
+    [EFFECT_TYPES.WALK_SPEED]: {
+        unit: (c) => (c.payload.bucket === 'flat' ? 'percent' : null),
+        line: (c) => {
+            const value = Number(c.payload.value) || 0;
+            const factor = 1 + value / 100;
+            if (c.payload.bucket === 'flat' && value > 0 && Number.isInteger(factor)) {
+                return segs(c.T(c.carried ? 'Hero walks' : 'Every hero walks'), ' ', d(timesWord(factor), 'value'), ' ', c.T('as fast'));
+            }
+            return segs(c.T(c.up ? 'Increases' : 'Decreases'), ' ', c.T(c.carried ? 'hero\'s walking speed' : 'every hero\'s walking speed'), ' by ', c.n);
+        }
+    },
     // A building's combat rule (a `side`) says who it changes in reach (`c.who`); any other names the hero.
     [EFFECT_TYPES.ACCURACY]: {
         verbs: ['Decreases', 'Increases'],
@@ -1080,6 +1132,50 @@ const EFFECT_LINES = {
         chance: (c) => (c.who
             ? segs(c.T('that after a dodge, the next hit of'), ' ', whoSegments(c, { one: true }), ' ', c.T('is a crit'))
             : c.T('that after a dodge, the hero\'s next hit is a crit'))
+    },
+    // The combat specials, in TERMS.md's clipped words. `moment`: the line the effect sits under,
+    // since it works at a moment of its own (`momentLineOf`); its own line says only what happens.
+    [EFFECT_TYPES.BERSERK]: {
+        line: (c) => {
+            if (!(Number(c.payload.value) > 0)) return segs(c.T('Berserk does nothing'));
+            return c.who
+                ? segs(whoSegments(c, { capital: true }), ' ', c.T('deal and take twice the damage'))
+                : segs(c.T('Hero deals and takes twice the damage'));
+        }
+    },
+    [EFFECT_TYPES.ELEMENTAL_EDGE]: {
+        line: (c) => {
+            if (!(Number(c.payload.value) > 0)) return segs(c.T('Elemental Edge does nothing'));
+            const type = d(c.payload.category ? damageTypeLabel(c.payload.category) : '…', c.C);
+            return c.who
+                ? segs(c.T('Hits by'), ' ', c.who, ' ', c.T('deal'), ' ', type, ' ', c.T('damage'))
+                : segs(c.T('Hero\'s hits deal'), ' ', type, ' ', c.T('damage'));
+        }
+    },
+    [EFFECT_TYPES.VAMPIRIC]: {
+        moment: 'Used on hit',
+        unit: (c) => (c.payload.bucket === 'flat' ? 'percent' : null),
+        line: (c) => {
+            const share = c.T(c.up ? 'of the damage dealt' : 'less of the damage dealt');
+            return c.who
+                ? segs(whoSegments(c, { capital: true }), ' ', c.T('heal'), ' ', c.n, ' ', share)
+                : segs(c.T('Hero heals'), ' ', c.n, ' ', share);
+        }
+    },
+    [EFFECT_TYPES.PICKPOCKET]: {
+        moment: 'Used on hit',
+        line: (c) => clippedChance(c, c.who
+            ? segs(whoSegments(c, { one: true }), ' ', c.T('takes an item from the enemy\'s loot'))
+            : c.T('hero takes an item from the enemy\'s loot'))
+    },
+    [EFFECT_TYPES.BOUNTY]: {
+        moment: 'Used on defeat',
+        line: (c) => {
+            const coins = c.T(`${c.up ? '' : 'fewer '}${Math.abs(Number(c.payload.value) || 0) === 1 ? 'coin' : 'coins'}`);
+            return c.who
+                ? segs(whoSegments(c, { capital: true }), ' ', c.T('give the guild'), ' ', c.n, ' ', coins)
+                : segs(c.T('Gives the guild'), ' ', c.n, ' ', coins);
+        }
     },
     [EFFECT_TYPES.STATUS_IMMUNITY]: {
         saysZero: true,
@@ -1427,6 +1523,15 @@ export function renderSegments(statement, names = {}) {
         body[0] = { ...body[0], text: body[0].text.charAt(0).toLowerCase() + body[0].text.slice(1) };
     }
     return tidy(segs(when, when.length ? ': ' : '', body, cooldownSegments(statement), '.'));
+}
+
+/**
+ * The moment line a Provides rule's effect sits under when it works at a moment of its own
+ * (TERMS.md: "Used on hit", above "Hero heals 20% of the damage dealt."), or null.
+ */
+export function momentLineOf(statement) {
+    if (statement?.keyword !== KEYWORD.PROVIDES) return null;
+    return EFFECT_LINES[statement?.payload?.type]?.moment || null;
 }
 
 /** The effects a statement's sentence names, in order, each once (the segments `effect` marks). */

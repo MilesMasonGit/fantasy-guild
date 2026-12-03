@@ -1,4 +1,4 @@
-import { buildLedger, parseKey, itemKey, tokenKey, recipeKey, HOW } from '../../../src/systems/progression/ledger/engine.js';
+import { buildLedger, parseKey, itemKey, tokenKey, recipeKey, starKey, HOW } from '../../../src/systems/progression/ledger/engine.js';
 import { runChecks, SEVERITY } from './ledger/checks.js';
 import { isPlanned } from '../../../src/systems/progression/ledger/plan.js';
 import { buildPace } from './ledger/pace.js';
@@ -7,7 +7,7 @@ import { calibrationFindings } from './calibrationStatus.js';
 import { workspaceOriginFindings, baseWorldTables } from './ledgerWorld.js';
 import { plannedTables } from './ledger/world.js';
 import { economyFindings } from './ledger/economy.js';
-import { SKILLS, expandBearer, auditLifecycleBlocks, findUnknownRefs, toolFindings, fightReachFindings, drinkScrollFindings, chestFindings } from '../utils/constants';
+import { SKILLS, expandBearer, auditLifecycleBlocks, findUnknownRefs, toolFindings, fightReachFindings, drinkScrollFindings, chestFindings, specialsFindings } from '../utils/constants';
 
 /**
  * The ledger's engines over the CMS workspace (`src/systems/progression/ledger/engine.js`): every entry's
@@ -50,6 +50,9 @@ export function workspaceLedger(state = {}, { sim = null } = {}) {
 
 const ENTITY_KEY = { Token: tokenKey, Item: itemKey, Recipe: recipeKey };
 
+/** Where a specials finding on a library effect or a Guild Hall star is filed: no ledger entry is either. */
+const SPECIALS_KEY = { ...ENTITY_KEY, Effect: (id) => `effect:${id}`, 'Hall star': starKey };
+
 /**
  * The game's own content rules (the same ones the Economy Audit and the game's boot audit run: a
  * lifecycle block the game refuses, a skill or job it does not have, a tool no hero can hold, a map
@@ -85,6 +88,15 @@ export function gameRuleFindings(state = {}) {
     for (const f of drinkScrollFindings({ items, effects: library })) push(f, SEVERITY.BLOCK);
     // A Treasure Chest with no table, naming no skill or an item that does not exist, or a second chest for a skill.
     for (const f of chestFindings({ items, isSkill: (id) => SKILLS.some((s) => s.id === id) })) push(f, SEVERITY.BLOCK);
+    // A rule giving a special the game does not read yet, or a loot link that cannot work, blocks a pack; a doubtful link is a note.
+    const sky = { constellations: state.hallConstellations || {}, stars: state.hallStars || {} };
+    for (const f of specialsFindings({ tokens, items, effects: library, recipes, sky })) {
+        const text = String(f.message || '');
+        out.push({
+            check: 'game-rule', key: SPECIALS_KEY[f.entityType](f.entityId), name: f.entityName,
+            severity: f.severity === 'warning' ? SEVERITY.INFO : SEVERITY.BLOCK, message: text.charAt(0).toUpperCase() + text.slice(1)
+        });
+    }
     return out;
 }
 

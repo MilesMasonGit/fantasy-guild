@@ -35,8 +35,11 @@ const TIME_AXES = new Set([
     EFFECT_TYPES.WORK_TIME, EFFECT_TYPES.GROW_TIME, EFFECT_TYPES.WOUND_TIME, EFFECT_TYPES.PASSIVE_LAP, EFFECT_TYPES.SWING_TIME
 ]);
 
-/** Flat axes that are a share of a price in percent, read plain as a chance is: `Salvage 50%`. */
-const SHARE_AXES = new Set([EFFECT_TYPES.SALVAGE, EFFECT_TYPES.BUILD_DISCOUNT]);
+/** Flat axes that are a share in percent (of a price, of the damage dealt), read plain as a chance is: `Salvage 50%`. */
+const SHARE_AXES = new Set([EFFECT_TYPES.SALVAGE, EFFECT_TYPES.BUILD_DISCOUNT, EFFECT_TYPES.VAMPIRIC]);
+
+/** Flat axes counted in percent on something (a sell price, walking speed), signed: `Golden Touch +25%`. */
+const PERCENT_FLAT_AXES = new Set([EFFECT_TYPES.GOLDEN_TOUCH, EFFECT_TYPES.WALK_SPEED]);
 
 /** A chance rolled once per cycle (`MODIFIER_SHAPES.PROC`; named here, the palette imports this file). */
 const PROC = 'proc';
@@ -80,7 +83,8 @@ function bearerAmount(entry, payload) {
         case 'flat': {
             const good = flip * v;
             if (TIME_AXES.has(payload.type)) return { text: `${signOf(good)}${lengthText(Math.abs(v))}`, against: good < 0 };
-            const text = POINT_AXES.has(payload.type) || payload.type === EFFECT_TYPES.LUCKY ? percentAmountText(good) : countAmountText(good);
+            const percent = POINT_AXES.has(payload.type) || PERCENT_FLAT_AXES.has(payload.type) || payload.type === EFFECT_TYPES.LUCKY;
+            const text = percent ? percentAmountText(good) : countAmountText(good);
             return { text, against: good < 0 };
         }
         case 'multiplier': {

@@ -12,6 +12,7 @@ import { DOSE_KIND_IDS } from './carriedKinds.js';
 import { effectTag } from './effectWords.js';
 import { CRIT_CHANCE_CAP } from '../FormulaRegistry.js';
 import { MAX_BUILD_DISCOUNT } from '../buildPrices.js';
+import { REFINE_CHOICE, GOLDEN_TOUCH_CHOICE, BERSERK_CHOICE } from '../specialsChoices.js';
 
 /** The work Quiet is read for: a Hideout's thefts. */
 const CRIME_SKILLS = Object.freeze(['crime']);
@@ -19,6 +20,9 @@ const CRIME_SKILLS = Object.freeze(['crime']);
 /** A combat row's `fightSides`: read off the hero and off the enemy, or off the hero alone. */
 const BOTH_SIDES = Object.freeze([FIGHT_SIDE.HERO, FIGHT_SIDE.ENEMY]);
 const HERO_SIDE = Object.freeze([FIGHT_SIDE.HERO]);
+
+/** Why a row touching coins is `neverOnGuild`, in the words the refusals use. */
+const NO_STAR_COINS = 'no Guild Hall star touches coins';
 
 /**
  * Which effect axes content may be authored against, and in what shape.
@@ -149,6 +153,14 @@ export const MODIFIER_BUCKETS = ['flat', 'multiplier', 'percentage'];
  * A row the game no longer reads (Camp Reach) stays here so content carrying one
  * still renders and the audits can name it; `paletteForKeyword` leaves it out of
  * the editor's choices.
+ *
+ * ## ⚠️ `pending` — a row whose reader is not built yet
+ *
+ * The row is declared so its line, tag and definition exist, but nothing in the game reads it, so a
+ * rule carrying it would be authored, shipped and do nothing. `paletteForKeyword` never offers it, a
+ * change pack bringing one is refused and blocks the pack gate, and the boot audit names one in the
+ * shipped data as an error (`core/specialsRule.js`). The commit that builds its reader deletes the
+ * flag.
  *
  * ## `reads` — what the axis does, in a verb phrase
  *
@@ -478,7 +490,7 @@ export const MODIFIER_PALETTE = [
         scales: 'value',
         buckets: ['percentage'],
         neverOnGuild: true,
-        guildWhy: 'no Guild Hall star touches coins',
+        guildWhy: NO_STAR_COINS,
         shape: MODIFIER_SHAPES.DETERMINISTIC,
         group: 'Support',
         hint: 'A percentage on the coins an enemy defeated in reach drops, and on the coins a Hideout in reach steals. For a building; a Guild Hall star cannot carry it.'
@@ -893,6 +905,96 @@ export const MODIFIER_PALETTE = [
         hint: 'While a hero holding this works a making station (one with a recipe list, never a Foundation, Field, water, Hideout, shrine, Laboratory or Summoning Circle), the station runs a second recipe the player picks on its card beside the first: a different recipe, with its own cycle and its own materials, and when one is short the other carries on. No number: it is on or off. On gear or a perk, narrowed to the skill (Many Hands: Crafting); a Token\'s reaches nobody.'
     },
 
+    // The work specials, a work scroll's (Swift Feet a drink's): read off the hero at the cycle's
+    // Token, from the dose, their gear and perks and the guild's stars, never from a Token.
+    {
+        type: EFFECT_TYPES.OVERREACH,
+        pending: true,
+        label: 'Overreach',
+        explains: 'Tasks above the hero\'s level',
+        when: 'never',
+        scales: 'value',
+        buckets: ['flat'],
+        categories: 'skill',
+        heroOrGuild: true,
+        shape: MODIFIER_SHAPES.DETERMINISTIC,
+        group: 'Support',
+        hint: 'Levels a hero works above their own: a node, recipe, build or fish asking up to this many levels more than the hero has is open to them (a level 10 hero with 8 works a level 18 node). The tool a task needs still holds. Several add up. Narrow it to a gathering or making skill; a combat style has no level to pass.'
+    },
+    {
+        type: EFFECT_TYPES.TRANSMUTE,
+        pending: true,
+        label: 'Transmute',
+        explains: 'Loot comes one step up (Copper Ore as Iron Ore)',
+        when: 'never',
+        scales: 'value',
+        // A chance is a plain number of percent; resolved from a base of 0, so any other bucket is 0.
+        buckets: ['flat'],
+        categories: 'skill',
+        heroOrGuild: true,
+        shape: MODIFIER_SHAPES.PROC,
+        group: 'Support',
+        hint: 'A chance, rolled once a work cycle, that every line of its loot whose item has a next-tier link lands as that item instead (Copper Ore as Iron Ore), the Rare Loot find too; an item without a link lands as itself. In percent; several add up. Narrow it to a skill.'
+    },
+    {
+        type: EFFECT_TYPES.REFINE,
+        pending: true,
+        label: 'Refine',
+        explains: 'Raw loot arrives one step processed, without the station (Wheat as Flour)',
+        when: 'never',
+        flag: true,
+        buckets: ['flat'],
+        categories: 'skill',
+        heroOrGuild: true,
+        shape: MODIFIER_SHAPES.DETERMINISTIC,
+        group: 'Support',
+        hint: `On or off. A work cycle's loot whose item has a Refined by link lands as what that recipe makes, at the recipe's own rate: 2 Copper Ore land as 1 Copper Ingot, a part made whole by chance. ${REFINE_CHOICE.says} Refined once, never twice. Narrow it to a skill.`
+    },
+    {
+        type: EFFECT_TYPES.GOLDEN_TOUCH,
+        pending: true,
+        label: 'Golden Touch',
+        explains: 'Loot comes as coins, over its sell price',
+        when: 'never',
+        scales: 'value',
+        buckets: ['flat'],
+        categories: 'skill',
+        heroOrGuild: true,
+        neverOnGuild: true,
+        guildWhy: NO_STAR_COINS,
+        shape: MODIFIER_SHAPES.DETERMINISTIC,
+        group: 'Support',
+        hint: `Points over the sell price: a work cycle's loot lands as one pile of coins, each item at its Coin worth plus this percentage (25 pays 125%), made whole by chance. ${GOLDEN_TOUCH_CHOICE.says} An item with no Coin worth lands as itself. Several add up. On a work scroll, gear or a perk; a Guild Hall star cannot carry it. Narrow it to a skill.`
+    },
+    {
+        type: EFFECT_TYPES.TREASURE_FIND,
+        pending: true,
+        label: 'Treasure Find',
+        explains: 'A chance to find a Treasure Chest, opened from the Bank',
+        when: 'never',
+        scales: 'value',
+        // A chance is a plain number of percent; resolved from a base of 0, so any other bucket is 0.
+        buckets: ['flat'],
+        categories: 'skill',
+        heroOrGuild: true,
+        shape: MODIFIER_SHAPES.PROC,
+        group: 'Support',
+        hint: 'A chance a finished work cycle also drops that skill\'s Treasure Chest, opened from the Bank with Use. In percent; several add up. Narrow it to a skill.'
+    },
+    {
+        type: EFFECT_TYPES.WALK_SPEED,
+        pending: true,
+        label: 'Swift Feet',
+        explains: 'Faster walking',
+        when: 'never',
+        scales: 'value',
+        buckets: ['flat'],
+        heroOrGuild: true,
+        shape: MODIFIER_SHAPES.DETERMINISTIC,
+        group: 'Support',
+        hint: 'Percent on a hero\'s walking speed, to whatever task (200 walks three times as fast); a Defeated hero\'s limp and an Idle stroll keep their own pace. Several add up. On a drink naming no skill, gear, a perk or a Guild Hall star.'
+    },
+
     // --- Combat ---------------------------------------------------------
     //
     // ⚠️ Every row here has a live reader in `CombatFormulas` or
@@ -1215,6 +1317,88 @@ export const MODIFIER_PALETTE = [
         shape: MODIFIER_SHAPES.PROC,
         group: 'Combat',
         hint: 'A chance that an enemy\'s attack missing the hero makes the hero\'s next hit that lands a sure crit (double, as every crit), whatever the crit cap. In percent; at 100% every dodge does (Shadowstep). A miss of the hero\'s own keeps it for the next. Narrow it to a style.'
+    },
+
+    // The combat specials, an elixir's (Bounty Hunter a combat scroll's): read off the hero's
+    // aggregator for the fight, from the dose, gear, perks and a building lending to heroes in reach.
+    {
+        type: EFFECT_TYPES.BERSERK,
+        pending: true,
+        label: 'Berserk',
+        explains: 'Double damage dealt and taken',
+        when: 'never',
+        flag: true,
+        buckets: ['flat'],
+        heroOnly: true,
+        fightSides: HERO_SIDE,
+        shape: MODIFIER_SHAPES.DETERMINISTIC,
+        group: 'Combat',
+        hint: `On or off. The hero's hits deal twice the damage, and the hits landing on them deal twice too, before crits and resistances (a crit is four times). ${BERSERK_CHOICE.says}`
+    },
+    {
+        type: EFFECT_TYPES.ELEMENTAL_EDGE,
+        pending: true,
+        label: 'Elemental Edge',
+        explains: 'Hits deal one damage type',
+        when: 'never',
+        flag: true,
+        buckets: ['flat'],
+        categories: 'damageType',
+        heroOnly: true,
+        fightSides: HERO_SIDE,
+        shape: MODIFIER_SHAPES.DETERMINISTIC,
+        group: 'Combat',
+        hint: 'On or off, for one damage type: every part of the hero\'s hits deals that type (an arrow\'s too), so its Type Damage %, the enemy\'s resistance or weakness to it and Sunder apply. With two, the first in the type list. Pick the type.'
+    },
+    {
+        type: EFFECT_TYPES.VAMPIRIC,
+        pending: true,
+        label: 'Vampiric',
+        explains: 'Healing from damage dealt',
+        when: 'never',
+        scales: 'value',
+        buckets: ['flat'],
+        categories: 'combatStyle',
+        heroOnly: true,
+        fightSides: HERO_SIDE,
+        fromGuild: true,
+        shape: MODIFIER_SHAPES.DETERMINISTIC,
+        group: 'Combat',
+        hint: 'Percent of the HP each landed hit takes off the enemy (after crit and resistance, never past what it had) that the hero heals, the defeating hit too. Thorns, statuses and rules heal nothing. Several add up to at most 100. Narrow it to a style.'
+    },
+    {
+        type: EFFECT_TYPES.PICKPOCKET,
+        pending: true,
+        label: 'Pickpocket',
+        explains: 'A chance to take an item from the enemy\'s loot',
+        when: 'never',
+        scales: 'value',
+        // A chance is a plain number of percent; resolved from a base of 0, so any other bucket is 0.
+        buckets: ['flat'],
+        categories: 'combatStyle',
+        heroOnly: true,
+        fightSides: HERO_SIDE,
+        fromGuild: true,
+        shape: MODIFIER_SHAPES.PROC,
+        group: 'Combat',
+        hint: 'A chance, on each hit that lands with both still standing, that the hero takes one item of the enemy\'s loot (a line picked by its chance), landing beside the enemy; the defeat\'s own loot is untouched. Never Rare Loot or coins. In percent. Narrow it to a style.'
+    },
+    {
+        type: EFFECT_TYPES.BOUNTY,
+        pending: true,
+        label: 'Bounty Hunter',
+        explains: 'Coins on each defeat',
+        when: 'never',
+        scales: 'value',
+        buckets: ['flat'],
+        categories: 'combatStyle',
+        heroOnly: true,
+        fightSides: HERO_SIDE,
+        neverOnGuild: true,
+        guildWhy: NO_STAR_COINS,
+        shape: MODIFIER_SHAPES.DETERMINISTIC,
+        group: 'Combat',
+        hint: 'Whole coins the guild gets each time the hero defeats an enemy, beside the enemy\'s own (Coin Find raises only the enemy\'s). Several add up. On a combat scroll, gear or a perk; a Guild Hall star cannot carry it. Narrow it to a style.'
     },
 
     // --- Protection ---------------------------------------------------------

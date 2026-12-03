@@ -353,8 +353,9 @@ export function paletteForKeyword(keywordId, hasTrigger, { onToken = false } = {
         // Converts), so offering them here would be two ways to author one thing.
         // A retired row (flat Armor, Pierce) still reads, but is never offered; a guild-only row (Wound
         // Time) is a Guild Hall star's, and on a Token or an item it reaches nobody; a hero-or-guild
-        // row (Salvage) reaches nobody from a Token, unless a building in reach lends it (Regen).
-        return MODIFIER_PALETTE.filter(e => !e.retired && !e.guildOnly && !(onToken && e.heroOrGuild && !e.lentInReach)
+        // row (Salvage) reaches nobody from a Token, unless a building in reach lends it (Regen). A
+        // pending row has no reader yet: offered, it would be authored and do nothing.
+        return MODIFIER_PALETTE.filter(e => !e.retired && !e.pending && !e.guildOnly && !(onToken && e.heroOrGuild && !e.lentInReach)
             && (e.shape === 'deterministic' || e.shape === 'proc'));
     }
     if (keywordId === KEYWORD.GRANTS) {

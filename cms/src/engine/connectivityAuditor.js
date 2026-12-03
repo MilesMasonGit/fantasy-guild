@@ -1,4 +1,4 @@
-import { SKILLS, expandBearer, isWorkedWithoutSkill, WORK_SKILL_WHY, auditLifecycleBlocks, findUnknownRefs, toolFindings, crimeFindings, stealOf, spotFindings, summonFindings, fishFindings, catchItemIds, baitItemIds, rareTableOf, perkFindings, masteryFindings, MAX_MASTERY_LEVEL, gearDefenceFindings, effectStackFindings, hallStarFindings, hallRequiredFindings, coinWorthFindings, coinCostFindings, itemUseDropsOf, itemUseProblem, fightReachFindings, thornsFindings, chestOf, chestFindings } from '../utils/constants';
+import { SKILLS, expandBearer, isWorkedWithoutSkill, WORK_SKILL_WHY, auditLifecycleBlocks, findUnknownRefs, toolFindings, crimeFindings, stealOf, spotFindings, summonFindings, fishFindings, catchItemIds, baitItemIds, rareTableOf, perkFindings, masteryFindings, MAX_MASTERY_LEVEL, gearDefenceFindings, effectStackFindings, hallStarFindings, hallRequiredFindings, coinWorthFindings, coinCostFindings, itemUseDropsOf, itemUseProblem, fightReachFindings, thornsFindings, chestOf, chestFindings, specialsFindings } from '../utils/constants';
 import { eventProblems, EVENT_BIOMES } from '../../../src/config/eventTable.js';
 import { STANDS_ON_CHOICES, OLD_STANDS_ON } from '../../../src/systems/atlas/TerrainMap.js';
 
@@ -350,6 +350,18 @@ export function auditConnectivity(entities, solverRefusals = []) {
       entityType: 'Item',
       issueType: 'Data Integrity',
       severity: 'Critical',
+      details: f.message.charAt(0).toUpperCase() + f.message.slice(1) + '.',
+    });
+  }
+
+  // The scroll and drink specials (`specialsRule.js`, as the boot audit says it): a rule giving one the game does not read yet, a loot link that cannot work; a doubtful link is Info.
+  for (const f of specialsFindings({ tokens, items, effects, recipes: allRecipes, sky: hallSky })) {
+    issues.push({
+      entityId: f.entityId,
+      entityName: f.entityName,
+      entityType: f.entityType,
+      issueType: 'Data Integrity',
+      severity: f.severity === 'warning' ? 'Info' : 'Critical',
       details: f.message.charAt(0).toUpperCase() + f.message.slice(1) + '.',
     });
   }
