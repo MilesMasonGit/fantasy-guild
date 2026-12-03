@@ -359,7 +359,6 @@
         "open": "Encyclopedia",
         "searchPlaceholder": "Search everything…",
         "clearSearch": "Clear search",
-        "searchHint": "Find any item, Token, enemy or recipe, then follow its chart",
         "lookUp": "Look it up in the Encyclopedia",
         "noResults": "Nothing by that name",
         "collected": "Collected this run",
@@ -393,7 +392,6 @@
             "next": "Next boost at {level}: {buff}",
             "howTip": "A Laboratory's studies raise a kind's mastery, for every Token of the kind"
         },
-        "again": "already above",
         "have": "Have {count}",
         "haveNeed": "Have {have}; one {name} needs {need}",
         "collectedCount": "Collected this run: {count}",

@@ -262,7 +262,7 @@ const ChartNode = memo(function ChartNode({ book, box, entry, focused, collected
     const odds = oddsText(node);
     const gives = yieldsText(node);
     const grows = node.side === 'in' ? 'encyclopedia.growIn' : 'encyclopedia.growOut';
-    const hint = node.repeat ? t('encyclopedia.again') : (node.grown || node.farOpen) && node.side !== 'start' ? t('encyclopedia.fold') : node.canGrow ? t(grows) : null;
+    const hint = node.repeat ? null : (node.grown || node.farOpen) && node.side !== 'start' ? t('encyclopedia.fold') : node.canGrow ? t(grows) : null;
     return (
         <Tooltip title={entry.name} content={<EntryCard book={book} entry={entry} node={node} have={have} startName={startName} got={got} hint={hint} />} maxWidth={300}>
             <button
@@ -288,7 +288,7 @@ const ChartNode = memo(function ChartNode({ book, box, entry, focused, collected
                 </span>
                 <span className="flex-1 min-w-0 flex flex-col">
                     <span className="ui-text-body font-bold text-white break-words" style={BODY_LINE}>{entry.name}</span>
-                    {(need != null || gives || odds || node.repeat) && (
+                    {(need != null || gives || odds) && (
                         <span className="ui-text-body tabular-nums flex flex-wrap gap-x-2" style={BODY_LINE}>
                             {need != null && (
                                 <span data-codex-need data-short={short ? 'true' : undefined} style={{ color: short ? 'var(--color-ui-red)' : 'rgba(255, 255, 255, 0.8)' }}>
@@ -297,7 +297,6 @@ const ChartNode = memo(function ChartNode({ book, box, entry, focused, collected
                             )}
                             {gives && <span data-codex-gives className="text-white">{odds ? `${gives} ·` : gives}</span>}
                             {odds && <span data-codex-chance className="text-white">{odds}</span>}
-                            {node.repeat && <span className="text-white/50">{t('encyclopedia.again')}</span>}
                         </span>
                     )}
                 </span>
