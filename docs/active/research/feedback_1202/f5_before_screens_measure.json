@@ -1,0 +1,24 @@
+{
+ "tag": "before_screens",
+ "sizes": [],
+ "screens": {
+  "none": "visible",
+  "guild": "hidden",
+  "bank": "hidden",
+  "shop": "hidden",
+  "atlas": "hidden",
+  "encyclopedia": "hidden"
+ },
+ "panel": {
+  "x": 152,
+  "y": 581,
+  "r": 368,
+  "b": 928
+ },
+ "panelMat": {
+  "x": 140.5,
+  "y": 105,
+  "r": 1599.7,
+  "b": 895.4
+ }
+}

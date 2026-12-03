@@ -2,6 +2,7 @@ import React from 'react';
 import { cn } from '../../utils/cn.js';
 import { EventBus } from '../../../systems/core/EventBus.js';
 import { ENGINE_EVENTS } from '../../../systems/core/engineEvents.js';
+import { useLiveMatEdges } from '../board/MatFitContext.jsx';
 
 const ORB_OUTLINE_OFFSETS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
 
@@ -13,6 +14,49 @@ export const BUBBLE_TUCK_CLS = Object.freeze({
     left: '-translate-x-[calc(12px+2*var(--px))]',
     right: 'translate-x-[calc(12px+2*var(--px))]'
 });
+
+/** How far a popped-out orb's drawn edge reaches onto the mat, px. */
+export const ORB_MAT_OVERLAP_PX = 8;
+
+/**
+ * How far a popped-out orb slides from its box's place, px, so its button's edge meets the point
+ * `ORB_MAT_OVERLAP_PX` onto the mat; the picture's see-through rim is added in CSS (`ORB_POP_CLS`),
+ * so the drawn edge lands there. The gap between the bubbles and the mat changes with the window
+ * (a mat narrower than its column is centred in it), so it is measured, never a constant.
+ */
+export function orbReachPx({ side = 'left', boxLeft, boxWidth, orbWidth, matLeft, matRight }) {
+    const centre = boxLeft + boxWidth / 2;
+    if (side === 'right') return Math.round(matRight - ORB_MAT_OVERLAP_PX - (centre - orbWidth / 2));
+    return Math.round(matLeft + ORB_MAT_OVERLAP_PX - (centre + orbWidth / 2));
+}
+
+/**
+ * The orb popped out: `--orb-reach` (`orbReachPx`) plus the picture's 2 see-through art pixels, out
+ * toward the mat. Selected, it stays there; tucked, it goes there while hovered or focused.
+ */
+export const ORB_POP_CLS = Object.freeze({
+    left: Object.freeze({
+        out: 'translate-x-[calc(var(--orb-reach)+2*var(--px))]',
+        hover: 'group-hover:translate-x-[calc(var(--orb-reach)+2*var(--px))] group-focus-within:translate-x-[calc(var(--orb-reach)+2*var(--px))] has-[[data-limes-mark]]:translate-x-[calc(var(--orb-reach)+2*var(--px))]'
+    }),
+    right: Object.freeze({
+        out: 'translate-x-[calc(var(--orb-reach)-2*var(--px))]',
+        hover: 'group-hover:translate-x-[calc(var(--orb-reach)-2*var(--px))] group-focus-within:translate-x-[calc(var(--orb-reach)-2*var(--px))] has-[[data-limes-mark]]:translate-x-[calc(var(--orb-reach)-2*var(--px))]'
+    })
+});
+
+/**
+ * A strip behind the sliding orb, back to its box, counted as the bubble's for hovering.
+ * ⚠️ Where the mat is far from the bubbles the orb slides clear of its box; without the strip the
+ * pointer following it crossed a gap that was neither, the orb tucked back and fled it.
+ */
+const ORB_BRIDGE_CLS = {
+    left: 'after:content-[""] after:absolute after:inset-y-0 after:right-full after:w-(--orb-bridge)',
+    right: 'after:content-[""] after:absolute after:inset-y-0 after:left-full after:w-(--orb-bridge)'
+};
+
+/** Until the mat has been measured, the orb pops out to its box's own place. */
+const POP_AT_BOX_CLS = 'group-hover:translate-x-0 group-focus-within:translate-x-0 has-[[data-limes-mark]]:translate-x-0';
 
 /**
  * The strip of the column's padding beside a bubble, on the screen's side, counted as the bubble's
@@ -26,8 +70,8 @@ const HOVER_PAD_CLS = {
 
 /**
  * One circular menu button; `art` replaces the icon and `buttonProps` go on the button. `pip` reserves a
- * notification-pip slot. It rests tucked against the screen's edge and pops out to its place while hovered or focused; the selected one (its screen
- * open) stays out. Its box never moves: only the orb slides inside it.
+ * notification-pip slot. It rests tucked against the screen's edge and pops out, just onto the mat's edge, while hovered or focused; the
+ * selected one (its screen open) stays out. Its box never moves: only the orb slides inside it.
  */
 export const Bubble = React.forwardRef(({ icon: Icon, art, buttonProps, label, color, onClick, active = false, disabled = false, pip = false, side = 'left', id, children, droppableProps, isValidDrop }, ref) => {
     const handleClick = (e) => {
@@ -45,13 +89,39 @@ export const Bubble = React.forwardRef(({ icon: Icon, art, buttonProps, label, c
 
     const orbSrc = `/assets/ui/u_orb_${color === 'blue' ? 'lblu' : color}.png`;
 
+    // The box never moves, so the reach is measured from it against the mat's edges.
+    const boxRef = React.useRef(null);
+    const setBoxRef = React.useCallback((node) => {
+        boxRef.current = node;
+        if (typeof ref === 'function') ref(node);
+        else if (ref) ref.current = node;
+    }, [ref]);
+    const edges = useLiveMatEdges();
+    const [reach, setReach] = React.useState(null);
+    React.useLayoutEffect(() => {
+        const measure = () => {
+            const box = boxRef.current;
+            const orb = box?.querySelector('[data-alpha-circle]');
+            if (!edges || !orb) return;
+            const r = box.getBoundingClientRect();
+            if (!r.width || !orb.offsetWidth) return;
+            const next = orbReachPx({ side, boxLeft: r.left, boxWidth: r.width, orbWidth: orb.offsetWidth, matLeft: edges.left, matRight: edges.right });
+            setReach(prev => (prev === next ? prev : next));
+        };
+        measure();
+        window.addEventListener('resize', measure);
+        return () => window.removeEventListener('resize', measure);
+    }, [edges, side]);
+    const pop = reach == null ? null : ORB_POP_CLS[side];
+
     const out = active;
     return (
         <div
             id={id}
-            ref={ref}
+            ref={setBoxRef}
             {...droppableProps}
             data-nav-bubble={out ? 'out' : 'tucked'}
+            data-orb-reach={reach ?? undefined}
             className={cn('group relative isolate flex flex-col items-center rounded-full', HOVER_PAD_CLS[side], isValidDrop && 'ring-4 ring-gi-success')}
         >
             <div
@@ -60,8 +130,11 @@ export const Bubble = React.forwardRef(({ icon: Icon, art, buttonProps, label, c
                     'relative isolate flex flex-col items-center transition-transform duration-200 ease-out motion-reduce:transition-none',
                     '[--px:2px] md:[--px:4px] md:[@media(max-height:900px)]:[--px:3px]',
                     !out && BUBBLE_TUCK_CLS[side],
-                    'group-hover:translate-x-0 group-focus-within:translate-x-0 has-[[data-limes-mark]]:translate-x-0'
+                    out && pop?.out,
+                    pop ? pop.hover : POP_AT_BOX_CLS,
+                    pop && ORB_BRIDGE_CLS[side]
                 )}
+                style={pop ? { '--orb-reach': `${reach}px`, '--orb-bridge': `${Math.abs(reach)}px` } : undefined}
             >
             <button
                 title={label}
