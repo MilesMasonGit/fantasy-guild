@@ -213,16 +213,14 @@ export const ROUTES = [
         handle: ({ instanceId, typeId, name } = {}) => pushEventBanner({ instanceId, typeId, name })
     },
     {
-        // Its Token gone, the banner pointing to it goes too, and one banner says goodbye.
+        // Its Token gone, the banner still pointing to it says so instead; with none up, nothing.
         event: BOARD_EVENTS.EVENT_ENDED, to: 'banner:event',
         handle: ({ instanceId, eventId, name, reason } = {}) => {
             if (!instanceId) return;
-            Banners.withdraw(eventBannerKey(instanceId));
-            Banners.push({
+            Banners.convert(eventBannerKey(instanceId), {
                 kind: 'eventGone',
                 groupKey: `eventGone:${instanceId}`,
-                parts: { name: name || 'An event', word: EventTokens.endedWord(reason), goodbye: getEvent(eventId)?.goodbye || '' },
-                sprite: null
+                parts: { name: name || 'An event', word: EventTokens.endedWord(reason), goodbye: getEvent(eventId)?.goodbye || '' }
             });
         }
     },
