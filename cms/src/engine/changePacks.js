@@ -21,6 +21,7 @@ import { eventProblems } from '../../../src/config/eventTable.js';
 import { FIRST_STAR_RING, opensRingOf } from '../../../src/config/hallStars.js';
 import { getPaletteEntry } from '../../../src/config/registries/modifierPalette.js';
 import { drinkScrollFindings } from '../../../src/systems/core/scrollRule.js';
+import { chestFindings } from '../../../src/config/registries/chestTables.js';
 
 export const PACK_FORMAT = 'fantasy-guild-change-pack';
 export const PACK_VERSION = 1;
@@ -238,6 +239,25 @@ function packDrinkScrollErrors(entries) {
 }
 
 /**
+ * The pack's own Treasure Chests that cannot work (`chestTables.js`), by item id: one with no table
+ * or naming no skill, a second chest for one skill. The items a table names are held against the
+ * whole workspace by the agent gate (the ledger's game rules), not here.
+ */
+function packChestErrors(entries) {
+    const items = {};
+    for (const entry of entries) {
+        if (!isPlainObject(entry) || (entry.op !== 'create' && entry.op !== 'edit') || entry.kind !== 'item' || !isPlainObject(entry.value) || typeof entry.id !== 'string') continue;
+        items[entry.id] = { ...entry.value, id: entry.id };
+    }
+    const byItem = new Map();
+    for (const f of chestFindings({ items, isSkill: isSkillId, checkItems: false })) {
+        if (!byItem.has(f.entityId)) byItem.set(f.entityId, []);
+        byItem.get(f.entityId).push(f.message);
+    }
+    return byItem;
+}
+
+/**
  * Check a parsed pack. Returns `{ ok: true }` or `{ ok: false, errors: [...] }`, each error a
  * sentence an agent can act on. `fileName`, when given, must be `<pack id>.json`.
  */
@@ -264,6 +284,7 @@ export function validatePack(pack, { fileName } = {}) {
 
     const seen = new Map();
     const drinkScroll = packDrinkScrollErrors(pack.entries);
+    const chests = packChestErrors(pack.entries);
     pack.entries.forEach((entry, i) => {
         const at = `Entry ${i + 1}`;
         if (!isPlainObject(entry)) {
@@ -313,6 +334,7 @@ export function validatePack(pack, { fileName } = {}) {
                 if (kind === 'token') errors.push(...retiredTokenFieldErrors(value, label));
                 if (kind === 'recipe') errors.push(...retiredCropFieldErrors(value, label));
                 if (kind === 'item') errors.push(...(drinkScroll.get(id) || []).map((message) => `${label} ${message}`));
+                if (kind === 'item') errors.push(...(chests.get(id) || []).map((message) => `${label} ${message}`));
             }
         }
         if (kind === 'skillPerks' && typeof id === 'string' && id && !isSkillId(id)) {

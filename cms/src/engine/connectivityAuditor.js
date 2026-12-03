@@ -1,4 +1,4 @@
-import { SKILLS, expandBearer, isWorkedWithoutSkill, WORK_SKILL_WHY, auditLifecycleBlocks, findUnknownRefs, toolFindings, crimeFindings, stealOf, spotFindings, summonFindings, fishFindings, catchItemIds, baitItemIds, rareTableOf, perkFindings, masteryFindings, MAX_MASTERY_LEVEL, gearDefenceFindings, effectStackFindings, hallStarFindings, hallRequiredFindings, coinWorthFindings, coinCostFindings, itemUseDropsOf, itemUseProblem, fightReachFindings, thornsFindings } from '../utils/constants';
+import { SKILLS, expandBearer, isWorkedWithoutSkill, WORK_SKILL_WHY, auditLifecycleBlocks, findUnknownRefs, toolFindings, crimeFindings, stealOf, spotFindings, summonFindings, fishFindings, catchItemIds, baitItemIds, rareTableOf, perkFindings, masteryFindings, MAX_MASTERY_LEVEL, gearDefenceFindings, effectStackFindings, hallStarFindings, hallRequiredFindings, coinWorthFindings, coinCostFindings, itemUseDropsOf, itemUseProblem, fightReachFindings, thornsFindings, chestOf, chestFindings } from '../utils/constants';
 import { eventProblems, EVENT_BIOMES } from '../../../src/config/eventTable.js';
 import { STANDS_ON_CHOICES, OLD_STANDS_ON } from '../../../src/systems/atlas/TerrainMap.js';
 
@@ -78,8 +78,10 @@ export function auditConnectivity(entities, solverRefusals = []) {
   }
 
   // An item's Use: what it gives is produced by using it, and the item is spent by its Use.
+  // A Treasure Chest is used the same way: what its table holds is produced by opening one.
   for (const item of allItems) {
-    const drops = itemUseDropsOf(item);
+    const chest = chestOf(item);
+    const drops = chest ? chest.entries : itemUseDropsOf(item);
     if (!drops.length) continue;
     for (const drop of drops) {
       if (!producedBy[drop.itemId]) producedBy[drop.itemId] = [];
@@ -336,6 +338,18 @@ export function auditConnectivity(entities, solverRefusals = []) {
       entityType: f.entityType,
       issueType: 'Data Integrity',
       severity: 'Warning',
+      details: f.message.charAt(0).toUpperCase() + f.message.slice(1) + '.',
+    });
+  }
+
+  // A Treasure Chest with no table, naming no skill, an item that does not exist, or a second chest for a skill (`chestTables.js`), in the boot audit's words.
+  for (const f of chestFindings({ items, isSkill: (id) => SKILLS.some((s) => s.id === id) })) {
+    issues.push({
+      entityId: f.entityId,
+      entityName: f.entityName,
+      entityType: 'Item',
+      issueType: 'Data Integrity',
+      severity: 'Critical',
       details: f.message.charAt(0).toUpperCase() + f.message.slice(1) + '.',
     });
   }

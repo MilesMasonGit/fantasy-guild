@@ -221,6 +221,8 @@ export { breakChanceOf, canBreak, BREAK_CHANCE_MAX } from '../../../src/config/r
 export { coinWorthOf, coinWorthFindings } from '../../../src/config/registries/itemCoins.js';
 // An item's Use (what using it from the Bank gives), for the item editor's Use block and the audit. The game's own reading and wording.
 export { itemUseDropsOf, hasUse, itemUseProblem } from '../../../src/config/registries/itemUse.js';
+// A Treasure Chest's table (what opening one from the Bank gives), for the item editor's Chest block and the audits. The game's own reading and wording.
+export { chestOf, chestFindings } from '../../../src/config/registries/chestTables.js';
 // A Shop Token's coins, an enemy's Coin drop and its steal table's coins, for their fields and the audit. The game's own reading and wording.
 export { shopCoinsOf, enemyCoinDropOf, stealCoinsOf, coinCostFindings } from '../../../src/config/registries/coinCosts.js';
 export { bandsOfShop, shopBandFindings, FIRST_LATER_BAND_FROM } from '../../../src/config/shopBands.js';

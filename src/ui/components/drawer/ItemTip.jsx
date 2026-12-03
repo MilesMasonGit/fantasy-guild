@@ -112,7 +112,7 @@ export const levelNeedsOf = (item) => levelNeeds(gearRequirements(item));
 export const needsLine = (item) => levelNeedsOf(item)?.text ?? null;
 
 /**
- * What a status with a strength gives at a rule's tier, as the fight window shows it (`Thorns 2`):
+ * What a status with a strength gives at the strength a rule applies it with, as the fight window shows it (`Thorns 2`):
  * its Thorns added up. Null for any other effect.
  */
 function strengthAt(entry, ref) {

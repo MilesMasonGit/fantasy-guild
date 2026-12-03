@@ -2,6 +2,8 @@
 
 import { getItem } from '../../config/registries/itemRegistry.js';
 import { itemUseDropsOf } from '../../config/registries/itemUse.js';
+import { chestOf } from '../../config/registries/chestTables.js';
+import { pickRareEntry, rareEntryShare } from '../../config/registries/rareTables.js';
 import { rollOutputQuantity } from '../../config/registries/tokenConstants.js';
 import { roundByChance } from '../../utils/RNG.js';
 import { InventoryManager } from './InventoryManager.js';
@@ -44,8 +46,36 @@ export function rollUse(drops, count, random = Math.random) {
 }
 
 /**
+ * What opening `count` Treasure Chests gives (`chestTables.chestOf`): a `Map` of item id to quantity,
+ * in the table's order, only the items that came. Each chest picks one entry by weight, as a Rare
+ * Loot table picks its find (`rareTables.pickRareEntry`), then rolls its amount. Past
+ * {@link ROLL_EACH_UP_TO}, each entry pays its share of the chests at its average amount, made whole
+ * by chance.
+ *
+ * ⚠️ Draws from `random` in a fixed order: chest by chest, the pick (none for a table of one), then
+ * the amount.
+ */
+export function rollChest(chest, count, random = Math.random) {
+    const totals = new Map(chest.entries.map(entry => [entry.itemId, 0]));
+    const n = Math.max(0, Math.floor(Number(count) || 0));
+    if (n <= ROLL_EACH_UP_TO) {
+        for (let i = 0; i < n; i++) {
+            const entry = pickRareEntry(chest, random);
+            if (entry) totals.set(entry.itemId, totals.get(entry.itemId) + rollOutputQuantity(entry, random));
+        }
+    } else {
+        for (const entry of chest.entries) {
+            const exact = n * rareEntryShare(chest, entry) * ((entry.minQty + entry.maxQty) / 2);
+            totals.set(entry.itemId, totals.get(entry.itemId) + roundByChance(exact, random));
+        }
+    }
+    return new Map([...totals].filter(([, quantity]) => quantity > 0));
+}
+
+/**
  * Use `count` of the Bank's `itemId` (at most what it holds): the copies leave the Bank, then their
- * drops go in through `InventoryManager.addItem`, all announced once (`InventoryManager.batch`).
+ * drops go in through `InventoryManager.addItem`, all announced once (`InventoryManager.batch`). A
+ * Treasure Chest rolls its chest table instead of Use drops ({@link rollChest}).
  *
  * ⚠️ A full Bank loses nothing: what it has no room for (no free slot for a new kind, or a stack at
  * the shared ceiling) goes to the floor as loot, as all income does (`SpriteLayer`'s
@@ -57,11 +87,13 @@ export function rollUse(drops, count, random = Math.random) {
  *   `waiting` the part of it left on the mat; null when the item has no Use or the Bank holds none
  */
 export function applyItemUse(itemId, count) {
-    const drops = itemUseDropsOf(getItem(itemId));
-    if (!drops.length) return null;
+    const def = getItem(itemId);
+    const chest = chestOf(def);
+    const drops = chest ? null : itemUseDropsOf(def);
+    if (!chest && !drops.length) return null;
     const n = Math.min(InventoryManager.getItemCount(itemId), Math.max(0, Math.floor(Number(count) || 0)));
     if (n <= 0) return null;
-    const rolled = rollUse(drops, n);
+    const rolled = chest ? rollChest(chest, n) : rollUse(drops, n);
     const paid = [];
     const waiting = [];
     let taken = false;

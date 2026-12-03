@@ -1,0 +1,371 @@
+{
+ "mode": "new",
+ "shots": [
+  {
+   "name": "l4_01_starter_camp",
+   "region": "region_1",
+   "count": 18,
+   "byType": {
+    "token_guild_hall": 1,
+    "token_oak_forest": 1,
+    "token_oak_tree": 4,
+    "token_copper_ore_vein": 2,
+    "token_coal_vein": 2,
+    "token_stone_outcrop": 2,
+    "token_redberry_bush": 2,
+    "token_wheat_field": 1,
+    "token_goblin_camp": 1,
+    "token_scrap_heap": 1,
+    "token_small_slime": 1
+   },
+   "trees": [
+    {
+     "id": "tok_1796309150552_346kt",
+     "typeId": "token_oak_tree",
+     "fixture": true,
+     "tether": "tok_1796309150552_vh85i",
+     "uses": 3,
+     "owner": "token_oak_forest"
+    },
+    {
+     "id": "tok_1796309150552_w59nu",
+     "typeId": "token_oak_tree",
+     "fixture": true,
+     "tether": "tok_1796309150552_vh85i",
+     "uses": 3,
+     "owner": "token_oak_forest"
+    },
+    {
+     "id": "tok_1796309150552_le9jf",
+     "typeId": "token_oak_tree",
+     "fixture": true,
+     "tether": "tok_1796309150552_vh85i",
+     "uses": 3,
+     "owner": "token_oak_forest"
+    },
+    {
+     "id": "tok_1796309150552_xbc4r",
+     "typeId": "token_oak_tree",
+     "fixture": true,
+     "tether": "tok_1796309150552_vh85i",
+     "uses": 3,
+     "owner": "token_oak_forest"
+    }
+   ]
+  },
+  {
+   "name": "l4_02_settled_place_forests",
+   "region": "region_2",
+   "count": 13,
+   "byType": {
+    "token_apple_orchard": 1,
+    "token_blackberry_bush": 1,
+    "token_coal_vein": 1,
+    "token_copper_ore_vein": 1,
+    "token_fir_forest": 1,
+    "token_oak_forest": 1,
+    "token_stone_outcrop": 1,
+    "token_wild_lavender": 1,
+    "token_wishing_well": 1,
+    "token_alpha_den": 1,
+    "token_chief_tent": 1,
+    "token_ember_vents": 1,
+    "token_guild_hall": 1
+   },
+   "trees": []
+  },
+  {
+   "name": "l4_03a_trees_grown_in",
+   "region": "region_2",
+   "count": 28,
+   "byType": {
+    "token_apple_orchard": 1,
+    "token_blackberry_bush": 1,
+    "token_coal_vein": 1,
+    "token_copper_ore_vein": 1,
+    "token_fir_forest": 1,
+    "token_oak_forest": 1,
+    "token_stone_outcrop": 1,
+    "token_wild_lavender": 1,
+    "token_wishing_well": 1,
+    "token_alpha_den": 1,
+    "token_chief_tent": 1,
+    "token_ember_vents": 1,
+    "token_guild_hall": 1,
+    "token_oak_tree": 2,
+    "token_fir_tree": 4,
+    "token_fire_elemental": 3,
+    "token_apple_tree": 2,
+    "token_fishing_spot": 2,
+    "token_wolf_alpha": 1,
+    "token_goblin_chief": 1
+   },
+   "trees": [
+    {
+     "id": "tok_1796309171038_u3wkw",
+     "typeId": "token_oak_tree",
+     "fixture": false,
+     "tether": "tok_region_2_5",
+     "uses": 3,
+     "owner": "token_oak_forest"
+    },
+    {
+     "id": "tok_1796309171046_j63v9",
+     "typeId": "token_fir_tree",
+     "fixture": false,
+     "tether": "tok_region_2_4",
+     "uses": 2,
+     "owner": "token_fir_forest"
+    },
+    {
+     "id": "tok_1796309171052_0dp96",
+     "typeId": "token_oak_tree",
+     "fixture": false,
+     "tether": "tok_region_2_5",
+     "uses": 3,
+     "owner": "token_oak_forest"
+    },
+    {
+     "id": "tok_1796309171055_30p7n",
+     "typeId": "token_apple_tree",
+     "fixture": false,
+     "tether": "tok_region_2_0",
+     "uses": 2,
+     "owner": "token_apple_orchard"
+    },
+    {
+     "id": "tok_1796309171062_v66mf",
+     "typeId": "token_fir_tree",
+     "fixture": false,
+     "tether": "tok_region_2_4",
+     "uses": 2,
+     "owner": "token_fir_forest"
+    },
+    {
+     "id": "tok_1796309171079_mhdd8",
+     "typeId": "token_apple_tree",
+     "fixture": false,
+     "tether": "tok_region_2_0",
+     "uses": 2,
+     "owner": "token_apple_orchard"
+    },
+    {
+     "id": "tok_1796309171080_pocs9",
+     "typeId": "token_fir_tree",
+     "fixture": false,
+     "tether": "tok_region_2_4",
+     "uses": 2,
+     "owner": "token_fir_forest"
+    },
+    {
+     "id": "tok_1796309171094_6190f",
+     "typeId": "token_fir_tree",
+     "fixture": false,
+     "tether": "tok_region_2_4",
+     "uses": 2,
+     "owner": "token_fir_forest"
+    }
+   ]
+  },
+  {
+   "name": "l4_03b_tree_felled_stump",
+   "region": "region_2",
+   "count": 28,
+   "byType": {
+    "token_apple_orchard": 1,
+    "token_blackberry_bush": 1,
+    "token_coal_vein": 1,
+    "token_copper_ore_vein": 1,
+    "token_fir_forest": 1,
+    "token_oak_forest": 1,
+    "token_stone_outcrop": 1,
+    "token_wild_lavender": 1,
+    "token_wishing_well": 1,
+    "token_alpha_den": 1,
+    "token_chief_tent": 1,
+    "token_ember_vents": 1,
+    "token_guild_hall": 1,
+    "token_fir_tree": 4,
+    "token_fire_elemental": 3,
+    "token_oak_tree": 1,
+    "token_apple_tree": 2,
+    "token_fishing_spot": 2,
+    "token_wolf_alpha": 1,
+    "token_goblin_chief": 1,
+    "token_oak_stump": 1
+   },
+   "trees": [
+    {
+     "id": "tok_1796309171046_j63v9",
+     "typeId": "token_fir_tree",
+     "fixture": false,
+     "tether": "tok_region_2_4",
+     "uses": 2,
+     "owner": "token_fir_forest"
+    },
+    {
+     "id": "tok_1796309171052_0dp96",
+     "typeId": "token_oak_tree",
+     "fixture": false,
+     "tether": "tok_region_2_5",
+     "uses": 3,
+     "owner": "token_oak_forest"
+    },
+    {
+     "id": "tok_1796309171055_30p7n",
+     "typeId": "token_apple_tree",
+     "fixture": false,
+     "tether": "tok_region_2_0",
+     "uses": 2,
+     "owner": "token_apple_orchard"
+    },
+    {
+     "id": "tok_1796309171062_v66mf",
+     "typeId": "token_fir_tree",
+     "fixture": false,
+     "tether": "tok_region_2_4",
+     "uses": 2,
+     "owner": "token_fir_forest"
+    },
+    {
+     "id": "tok_1796309171079_mhdd8",
+     "typeId": "token_apple_tree",
+     "fixture": false,
+     "tether": "tok_region_2_0",
+     "uses": 2,
+     "owner": "token_apple_orchard"
+    },
+    {
+     "id": "tok_1796309171080_pocs9",
+     "typeId": "token_fir_tree",
+     "fixture": false,
+     "tether": "tok_region_2_4",
+     "uses": 2,
+     "owner": "token_fir_forest"
+    },
+    {
+     "id": "tok_1796309171094_6190f",
+     "typeId": "token_fir_tree",
+     "fixture": false,
+     "tether": "tok_region_2_4",
+     "uses": 2,
+     "owner": "token_fir_forest"
+    },
+    {
+     "id": "tok_1796309172870_09f61",
+     "typeId": "token_oak_stump",
+     "fixture": false,
+     "tether": "tok_region_2_5",
+     "uses": null,
+     "owner": "token_oak_forest"
+    }
+   ]
+  },
+  {
+   "name": "l4_03c_stump_regrew",
+   "region": "region_2",
+   "count": 28,
+   "byType": {
+    "token_apple_orchard": 1,
+    "token_blackberry_bush": 1,
+    "token_coal_vein": 1,
+    "token_copper_ore_vein": 1,
+    "token_fir_forest": 1,
+    "token_oak_forest": 1,
+    "token_stone_outcrop": 1,
+    "token_wild_lavender": 1,
+    "token_wishing_well": 1,
+    "token_alpha_den": 1,
+    "token_chief_tent": 1,
+    "token_ember_vents": 1,
+    "token_guild_hall": 1,
+    "token_fir_tree": 4,
+    "token_fire_elemental": 3,
+    "token_oak_tree": 2,
+    "token_apple_tree": 2,
+    "token_fishing_spot": 2,
+    "token_wolf_alpha": 1,
+    "token_goblin_chief": 1
+   },
+   "trees": [
+    {
+     "id": "tok_1796309171046_j63v9",
+     "typeId": "token_fir_tree",
+     "fixture": false,
+     "tether": "tok_region_2_4",
+     "uses": 2,
+     "owner": "token_fir_forest"
+    },
+    {
+     "id": "tok_1796309171052_0dp96",
+     "typeId": "token_oak_tree",
+     "fixture": false,
+     "tether": "tok_region_2_5",
+     "uses": 3,
+     "owner": "token_oak_forest"
+    },
+    {
+     "id": "tok_1796309171055_30p7n",
+     "typeId": "token_apple_tree",
+     "fixture": false,
+     "tether": "tok_region_2_0",
+     "uses": 2,
+     "owner": "token_apple_orchard"
+    },
+    {
+     "id": "tok_1796309171062_v66mf",
+     "typeId": "token_fir_tree",
+     "fixture": false,
+     "tether": "tok_region_2_4",
+     "uses": 2,
+     "owner": "token_fir_forest"
+    },
+    {
+     "id": "tok_1796309171079_mhdd8",
+     "typeId": "token_apple_tree",
+     "fixture": false,
+     "tether": "tok_region_2_0",
+     "uses": 2,
+     "owner": "token_apple_orchard"
+    },
+    {
+     "id": "tok_1796309171080_pocs9",
+     "typeId": "token_fir_tree",
+     "fixture": false,
+     "tether": "tok_region_2_4",
+     "uses": 2,
+     "owner": "token_fir_forest"
+    },
+    {
+     "id": "tok_1796309171094_6190f",
+     "typeId": "token_fir_tree",
+     "fixture": false,
+     "tether": "tok_region_2_4",
+     "uses": 2,
+     "owner": "token_fir_forest"
+    },
+    {
+     "id": "tok_1796309174551_jfbcb",
+     "typeId": "token_oak_tree",
+     "fixture": false,
+     "tether": "tok_region_2_5",
+     "uses": 3,
+     "owner": "token_oak_forest"
+    }
+   ]
+  }
+ ],
+ "scene": {
+  "ok": true,
+  "places": 6
+ },
+ "place": "1,-1",
+ "felled": {
+  "id": "tok_1796309171038_u3wkw",
+  "typeId": "token_oak_tree",
+  "x": 1712.0346571290288,
+  "y": 972.0215735841208
+ },
+ "afterFell": null,
+ "afterRegrow": null
+}
