@@ -26,7 +26,7 @@ here.
 - **Before closing a batch**: the merge gate in
   [`docs/reference/TESTING.md`](TESTING.md) (tests, bench, cycles).
 
-**Next free number: T-894**
+**Next free number: T-902**
 
 ---
 
@@ -201,6 +201,14 @@ The findings' full write-ups are in `docs/active/review/D1_the_mat.md` to `D4_sc
 | T-805 | P2 | open | *For: director.* **The hover moment at 0.4 s** (brief 970 P2): lift (Tokens that can move), a badge strip above (settings gear, skill icon), the name below, the reach; the centre gear moves to the strip and shows there at all times while a recipe or target is missing. | owner 2026-11-28 (polish pass) |
 | T-806 | P2 | open | *For: director.* **Sell quantities** (brief 970 P7): the item drawer's Sell gains One, Half, All but One, All, a slider and a number box (starts on Half, every sale confirms); Sell selected opens a popup with a master preset bar and per-line controls, each line on Half; shares the quantity control with Use (400 B4). | owner 2026-11-28 (polish pass) |
 | T-790 | P3 | settled 2026-12-01: the first of a family of combat buildings, Damage +5% (concept_combat_buildings.md, T-880, T-881) | *For: planning agent, then content agent.* **The Guard Tower is a combat buff building** (owner 2026-11-28; enemies no longer attack, so it no longer stops spawns). Its effect is not chosen yet; design it with the combat work. Replaces the old idea of a temporary Token that blocks spawns (concept_skill_loops, content_construction). | owner 2026-11-28 |
+| T-894 | P2 | open | *For: director.* **The nav bar Limes is the same size as the orbs** and pops out the same way (brief 1150 F1; amends 1050). | owner 2026-12-02 (build feedback) |
+| T-895 | P2 | open | *For: director.* **The 'Pick Recipe / Prayer …' bubble moves when the hover float starts**: anchor it to the Token's resting place (brief 1150 F1). | owner 2026-12-02 (build feedback) |
+| T-896 | P2 | open | *For: director.* **The hitbox ring draws under the dragged sprite**: draw it on top (brief 1150 F2). | owner 2026-12-02 (build feedback) |
+| T-897 | P2 | open | *For: director.* **The dragged Token jitters** as it hunts for space around another's ring: keep the spot until a clearly better one, glide between spots (brief 1150 F2). | owner 2026-12-02 (build feedback) |
+| T-898 | P2 | open | *For: director.* **Hitbox rings too sensitive**: show only when very close, and only the near-contact arc, never the full circle (brief 1150 F2). | owner 2026-12-02 (build feedback) |
+| T-899 | P3 | open | *For: director.* **Token card: remove the art gap at the top; module backgrounds see-through** (brief 1150 F3). | owner 2026-12-02 (build feedback) |
+| T-900 | P2 | open | *For: director.* **Token card: a status strip with progress bars** for each thing happening over time, and descriptive lines ('Spawns Oak Tree: 3/3', not 'Spawns 4/4 Full') (brief 1150 F4). | owner 2026-12-02 (build feedback) |
+| T-901 | P3 | open | *For: director.* **Token card: Level, XP, Time and Charges in a 2×2 grid** (brief 1150 F3). | owner 2026-12-02 (build feedback) |
 | T-890 | P1 | open | *For: director.* **The node lifecycle** (brief 1140): three kinds of node; charges (one a cycle) and a refresh timer for everything gathered; the tree and Stump cycle kept with its Forest tie; timed fishing spots and events; Refresh and Can't Run Out merged, Abundance for all, Growth on the timer; charges on the card only; maps place Forests and Orchards. Replaces brief 860's chance to end. | owner 2026-12-02 (planning) |
 | T-891 | P2 | open | *For: content agent.* **Node lifecycle content** (concept_node_lifecycle.md): every fruit tree its own Orchard (T-773); the world tables place Forests and Orchards, not trees; the Geode, Fossil Bed and Giant Mushroom as timed events (T-773's move); boost buildings in the new words (Forester's Lodge, Grovekeeper's Hut); packs after brief 1140 L2. | owner 2026-12-02 (planning) |
 | T-892 | P1 | open | *For: balancer.* **Charges and refresh timers for every node** (concept_node_lifecycle.md): the owner's feel is about 10 charges and a refresh of a few minutes; stay times for fishing spots and events; the rest rule (cycle time / 15 s) retires; a numbers pack timed with brief 1140 L2, and the ledger re-checked. | owner 2026-12-02 (planning) |
