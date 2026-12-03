@@ -25,12 +25,15 @@ export const NAME_SHIMMER = true;
 /** The skill icon on the line under a Token's name, in mat units: the card's stat icon size. */
 const SKILL_LINE_ICON_PX = 16;
 
+/** A name tag's look, without the shimmer (which adds no width). */
+export const NAME_TAG_CLS = 'ui-text-name gi-name-backing w-max max-w-[240px] shrink-0 font-bold text-white leading-tight tracking-tight';
+
 /** A name as the mat writes it: bold white on the see-through dark strip, with the shimmer. */
 export const NameTag = ({ name, className }) => (
     <span
         data-text={NAME_SHIMMER ? name : undefined}
         className={cn(
-            "ui-text-name gi-name-backing w-max max-w-[240px] shrink-0 font-bold text-white leading-tight tracking-tight",
+            NAME_TAG_CLS,
             NAME_SHIMMER && "gi-name-shimmer",
             className
         )}>
