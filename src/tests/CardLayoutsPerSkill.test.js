@@ -222,14 +222,15 @@ describe('⭐ the stat line first, then the choice, on every kind of card; the d
         expect(middle(mount('clp_camp', camp.id)).at(-1)).toBe('mastery');
     });
 
-    it('every layout puts the stats first, the choice second and the dial last', () => {
+    it('every layout puts the status strips first, then the stats, the choice and the dial last', () => {
         for (const order of Object.values(CARD_LAYOUTS)) {
-            expect(order[0]).toBe(CARD_SECTION.STATS);
-            expect(order[1]).toBe(CARD_SECTION.CHOICE);
+            expect(order[0]).toBe(CARD_SECTION.STATUS);
+            expect(order[1]).toBe(CARD_SECTION.STATS);
+            expect(order[2]).toBe(CARD_SECTION.CHOICE);
             expect(order.at(-1)).toBe(CARD_SECTION.MASTERY);
         }
-        const keyed = [CARD_SECTION.MASTERY, CARD_SECTION.LOOT, CARD_SECTION.CHOICE, CARD_SECTION.STATS].map(key => ({ key }));
-        expect(inLayoutOrder(keyed).map(s => s.key)).toEqual([CARD_SECTION.STATS, CARD_SECTION.CHOICE, CARD_SECTION.LOOT, CARD_SECTION.MASTERY]);
+        const keyed = [CARD_SECTION.MASTERY, CARD_SECTION.LOOT, CARD_SECTION.CHOICE, CARD_SECTION.STATS, CARD_SECTION.STATUS].map(key => ({ key }));
+        expect(inLayoutOrder(keyed).map(s => s.key)).toEqual([CARD_SECTION.STATUS, CARD_SECTION.STATS, CARD_SECTION.CHOICE, CARD_SECTION.LOOT, CARD_SECTION.MASTERY]);
     });
 });
 

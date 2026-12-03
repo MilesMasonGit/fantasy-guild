@@ -734,7 +734,7 @@ describe('the sections', () => {
         expect(strip.dataset.cardStripState).toBe('running');
         expect(strip.querySelector('[data-card-strip-line]').textContent).toBe('Growing into a Card Vein');
         expect(strip.querySelector('[data-card-strip-time]').textContent).toBe('1:40');
-        expect(strip.textContent).toBe('Growing into a Card Vein · 1:40');
+        expect(strip.textContent).toBe('Growing into a Card Vein1:40');
         expect(strip.querySelector('[data-card-strip-fill]').style.width).toBe('20%');
     });
 

@@ -1,0 +1,94 @@
+{
+  "scene": {
+    "ok": true,
+    "forestId": "tok_1796278667974_i6oup",
+    "felledId": "tok_1796278667974_u6icr",
+    "treeId": "tok_1796278667974_6ni8k",
+    "stumpId": "tok_1796278671704_rikga"
+  },
+  "strip_forest": {
+    "frame": {
+      "x": 203,
+      "y": 308,
+      "width": 332,
+      "height": 181
+    },
+    "blocks": [
+      "name",
+      "status",
+      "lifecycle"
+    ],
+    "strips": [
+      {
+        "kind": "spawn",
+        "state": "running",
+        "text": "Spawning an Oak Tree0:15",
+        "width": "27%"
+      }
+    ],
+    "events": [
+      "Spawns Oak Tree: 3/4"
+    ]
+  },
+  "strip_stump_a": {
+    "frame": {
+      "x": 104,
+      "y": 263,
+      "width": 332,
+      "height": 118
+    },
+    "blocks": [
+      "name",
+      "status"
+    ],
+    "strips": [
+      {
+        "kind": "grow",
+        "state": "running",
+        "text": "Regrowing into an Oak Tree0:53",
+        "width": "12.3%"
+      }
+    ],
+    "events": []
+  },
+  "strip_stump_b": {
+    "frame": {
+      "x": 104,
+      "y": 263,
+      "width": 332,
+      "height": 118
+    },
+    "blocks": [
+      "name",
+      "status"
+    ],
+    "strips": [
+      {
+        "kind": "grow",
+        "state": "running",
+        "text": "Regrowing into an Oak Tree0:48",
+        "width": "20.5%"
+      }
+    ],
+    "events": []
+  },
+  "strip_tree_ready": {
+    "frame": {
+      "x": 119,
+      "y": 399,
+      "width": 332,
+      "height": 490
+    },
+    "blocks": [
+      "name",
+      "stats",
+      "requires",
+      "makes",
+      "lifecycle"
+    ],
+    "strips": [],
+    "events": [
+      "Leaves behind: Oak Stump"
+    ]
+  }
+}

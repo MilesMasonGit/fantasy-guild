@@ -612,23 +612,22 @@ const StatusStrip = ({ strip }) => {
             <div data-card-strip={strip.kind} data-card-strip-state={strip.state} className="flex flex-col gap-1 cursor-help">
                 <span className="flex items-center gap-1.5 ui-text-body text-gi-text" style={colour ? { color: colour } : undefined}>
                     <PixelGlyph name={strip.icon} />
-                    <span className="min-w-0">
-                        <span data-card-strip-line>{strip.line}</span>
-                        {' · '}
-                        <span data-card-strip-time className="tabular-nums font-bold">{strip.time}</span>
-                    </span>
+                    <span data-card-strip-line className="min-w-0">{strip.line}</span>
                 </span>
-                <div className="h-1.5 bg-black/60 overflow-hidden">
-                    <div
-                        data-card-strip-fill
-                        className={cn('h-full', colour ? undefined : 'bg-gi-gold')}
-                        style={{
-                            width: `${Math.round(Math.max(0, Math.min(1, strip.fill)) * 1000) / 10}%`,
-                            background: colour,
-                            transition: glide ? `width ${CARD_REFRESH_MS}ms linear` : 'none'
-                        }}
-                    />
-                </div>
+                <span className="flex items-center gap-2">
+                    <span className="flex-1 h-1.5 bg-black/60 overflow-hidden">
+                        <span
+                            data-card-strip-fill
+                            className={cn('block h-full', colour ? undefined : 'bg-gi-gold')}
+                            style={{
+                                width: `${Math.round(Math.max(0, Math.min(1, strip.fill)) * 1000) / 10}%`,
+                                background: colour,
+                                transition: glide ? `width ${CARD_REFRESH_MS}ms linear` : 'none'
+                            }}
+                        />
+                    </span>
+                    <span data-card-strip-time className="shrink-0 ui-text-body tabular-nums font-bold text-gi-text" style={colour ? { color: colour } : undefined}>{strip.time}</span>
+                </span>
             </div>
         </Tooltip>
     );
