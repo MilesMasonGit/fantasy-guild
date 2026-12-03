@@ -200,7 +200,7 @@ describe('the slot shows the missing item by its id, not "+"', () => {
         const mark = cell.querySelector('[data-equip-missing]');
         expect(mark).not.toBeNull();
         expect(mark.textContent).toContain(GONE);
-        expect(cell.getAttribute('title')).toMatch(/gone from the game/i);
+        expect(cell.getAttribute('data-tip')).toMatch(/gone from the game/i);
         expect(cell.textContent).not.toContain('+');
 
         act(() => { fireEvent.contextMenu(cell); });

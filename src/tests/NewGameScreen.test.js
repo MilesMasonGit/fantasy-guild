@@ -36,7 +36,7 @@ describe('the new-game screen', () => {
         fireEvent.change(q('[data-new-game-guild-name]'), { target: { value: 'Ash Hollow' } });
         const hero = q('[data-new-game-hero]');
         fireEvent.change(hero.querySelector('input[type="text"]'), { target: { value: 'Wren' } });
-        fireEvent.click(hero.querySelector(`button[title="${HERO_PORTRAITS[3]}"]`));
+        fireEvent.click(hero.querySelector(`button[data-portrait="${HERO_PORTRAITS[3]}"]`));
         fireEvent.click(hero.querySelector('[data-flag-swatch="orange"]'));
         fireEvent.click(q('button[data-new-game-begin]'));
 

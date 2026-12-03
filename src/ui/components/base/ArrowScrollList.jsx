@@ -188,7 +188,6 @@ export const ArrowScrollList = ({
                 type="button"
                 ref={(node) => { bars.current[end] = node; }}
                 data-scroll-arrow={dir}
-                title={ARROW_TITLE[dir]}
                 aria-label={ARROW_TITLE[dir]}
                 disabled={end === 'up' ? ends.top : ends.bottom}
                 onPointerDown={startHold(sign)}

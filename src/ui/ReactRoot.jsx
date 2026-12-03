@@ -43,6 +43,7 @@ import { FightPanelPopup } from './components/combat/FightPanelPopup.jsx';
 import { FightTabStrip } from './components/combat/FightTab.jsx';
 
 import { FPSCounter } from './components/base/FPSCounter.jsx';
+import { TipLayer } from './components/base/Tooltip.jsx';
 import { ParticleOverlay } from './components/base/ParticleOverlay.jsx';
 import { ErrorBoundary } from './components/base/ErrorBoundary.jsx';
 import { ItemStubColumn } from './components/notifications/ItemStubColumn.jsx';
@@ -208,6 +209,7 @@ const ReactRoot = () => {
 
     return (
         <DeckDndProvider>
+            <TipLayer />
             <ScreenCalloutLayer />
             <LimesTargetMark />
             <LimesLessonSpeaker screens={limesScreens} />

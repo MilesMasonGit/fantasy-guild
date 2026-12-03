@@ -25,6 +25,19 @@ export const NAME_SHIMMER = true;
 /** The skill icon on the line under a Token's name, in mat units: the card's stat icon size. */
 const SKILL_LINE_ICON_PX = 16;
 
+/** A name as the mat writes it: bold white on the see-through dark strip, with the shimmer. */
+export const NameTag = ({ name, className }) => (
+    <span
+        data-text={NAME_SHIMMER ? name : undefined}
+        className={cn(
+            "ui-text-name gi-name-backing w-max max-w-[240px] shrink-0 font-bold text-white leading-tight tracking-tight",
+            NAME_SHIMMER && "gi-name-shimmer",
+            className
+        )}>
+        {name}
+    </span>
+);
+
 /**
  * TokenNameBadge: a Token's or hero's name once the pointer rests on it (`shown`), centred, on a
  * see-through dark strip so it reads on any ground (`.gi-name-backing`). Under it, on the same
@@ -57,14 +70,7 @@ export const TokenNameBadge = memo(function TokenNameBadge({ name, isDragging, s
                     ? { top: 0, height: foot }
                     : below ? { top: `calc(100% + ${4 + offset}px)` } : { bottom: `calc(100% + ${4 + offset}px)` }}
         >
-            <span
-                data-text={NAME_SHIMMER ? name : undefined}
-                className={cn(
-                    "ui-text-name gi-name-backing w-max max-w-[240px] shrink-0 font-bold text-white leading-tight tracking-tight",
-                    NAME_SHIMMER && "gi-name-shimmer"
-                )}>
-                {name}
-            </span>
+            <NameTag name={name} />
             {skill?.skillId && <SkillLine skillId={skill.skillId} level={skill.level} />}
         </div>
     );

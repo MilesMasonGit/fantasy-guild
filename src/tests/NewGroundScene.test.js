@@ -39,7 +39,7 @@ describe('the QA panel\'s new ground scene', () => {
     it('settles three places of each kind and one odd layout, and the guild stays where it is', () => {
         const home = Atlas.activeRegionId();
         const view = render(React.createElement(TestDashboard));
-        fireEvent.click(view.getByTitle('Open QA Dashboard'));
+        fireEvent.click(view.getByLabelText('Open QA Dashboard'));
         fireEvent.click(view.container.querySelector('[data-qa-new-ground-scene]'));
         const regions = Atlas.list().map(r => Atlas.getRegion(r.id)).filter(r => r.cellId);
         const kits = worldTables().kits.map(k => k.id);

@@ -251,7 +251,7 @@ describe('"While you were away"', () => {
         expect(tipOf('fixture_cu_seed')).toEqual(['Fixture Seed', 'Spent 12']);
         expect(tipOf('fixture_cu_pelt')).toEqual(['Fixture Pelt', 'Gained 7', '7 still waiting on the mat']);
         // No browser tip on top of ours.
-        expect(itemRow('fixture_cu_ore').getAttribute('title')).toBeNull();
+        expect(itemRow('fixture_cu_ore').getAttribute('data-tip')).toBeNull();
     });
 
     it('an item still waiting on the mat keeps a small mark; the others have none', () => {
@@ -305,7 +305,7 @@ describe('"While you were away"', () => {
             { name: 'Fixture Wolf', short: '×9', exact: '×9' },
             { name: 'Fixture Rock', short: '×2', exact: '×2' }
         ]);
-        expect(kills[0].getAttribute('title')).toBe('Defeated Fixture Wolf 9 times');
+        expect(kills[0].getAttribute('data-tip')).toBe('Defeated Fixture Wolf 9 times');
         expect(kills[0].querySelector('[data-item-bar-sprite] img')).not.toBeNull();
         const panel = q('[data-catch-up-summary]').textContent;
         for (const gone of ['won', 'lost ·', 'Used', 'Drops', 'Fixture Meal', 'Fixture Elixir']) expect(panel).not.toContain(gone);

@@ -47,7 +47,7 @@ export const isCollected = (got, entry) => !!entry && got?.[entry.kind]?.has(ent
 
 /** The collected tick: green, the "ready, enough" colour. */
 export const Tick = ({ label = t('encyclopedia.collected') }) => (
-    <span data-codex-tick title={label} aria-label={label} className="shrink-0" style={{ color: 'var(--color-ui-green)' }}>
+    <span data-codex-tick data-tip={label} aria-label={label} className="shrink-0" style={{ color: 'var(--color-ui-green)' }}>
         <PixelGlyph name="tick" />
     </span>
 );
@@ -126,7 +126,6 @@ export const SearchBox = ({ value, onChange, onEnter, focusOnMount = false, clas
             <button
                 type="button"
                 onClick={() => onChange('')}
-                title={t('encyclopedia.clearSearch')}
                 aria-label={t('encyclopedia.clearSearch')}
                 className="text-gi-muted hover:text-gi-text p-0.5 cursor-pointer shrink-0"
             >

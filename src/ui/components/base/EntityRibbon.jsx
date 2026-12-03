@@ -18,7 +18,7 @@ import { PixelGlyph } from './PixelGlyph.jsx';
  * (`+5,900`) on hover, coloured by `countClassName` when given; `countText` shows its text as
  * given. `icon` replaces the sprite (a skill's icon). `badge` stands just before the count (a
  * small mark). `wrap` lets a long name run onto a second line instead of being cut off (a narrow
- * card); the subtitle is always cut off, with the full text in the hover `title`.
+ * card); the subtitle is always cut off, with the full text in the hover tip (`title`).
  * Other props (data attributes, `style`) go on the bar.
  */
 export const EntityRibbon = ({
@@ -37,8 +37,8 @@ export const EntityRibbon = ({
     have,
     required,
     isDiscovered = true,
-    // Optional hover text. Defaults to the entity's name; pass a sentence when
-    // the row needs explaining rather than naming, or `null` for none.
+    // Optional game tooltip on hover (`data-tip`). Defaults to the entity's name (a long one is
+    // cut off); pass a sentence when the row needs explaining rather than naming, or `null` for none.
     title,
     size = 'md',
     onClick,
@@ -179,7 +179,7 @@ export const EntityRibbon = ({
                 isInteractive && 'cursor-pointer hover:bg-[#201b18] active:scale-[0.99]',
                 className
             )}
-            title={title === null ? undefined : (title || displayName)}
+            data-tip={title === null ? undefined : (title || displayName || undefined)}
         >
             {/**
              * Sprite Box: 32px base, smoothly scales to 64px (scale-[2]) overflowing the
@@ -207,6 +207,7 @@ export const EntityRibbon = ({
                             item={itemDef || rawId}
                             size={sizeConfig.iconSize}
                             isDiscovered={isDiscovered}
+                            title={null}
                         />
                     ))}
                 </div>

@@ -3,6 +3,7 @@ import { cn } from '../../utils/cn.js';
 import { EventBus } from '../../../systems/core/EventBus.js';
 import { ENGINE_EVENTS } from '../../../systems/core/engineEvents.js';
 import { useLiveMatEdges } from '../board/MatFitContext.jsx';
+import { NameTag } from '../board/TokenBadges.jsx';
 
 const ORB_OUTLINE_OFFSETS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
 
@@ -72,6 +73,8 @@ const HOVER_PAD_CLS = {
  * One circular menu button; `art` replaces the icon and `buttonProps` go on the button. `pip` reserves a
  * notification-pip slot. It rests tucked against the screen's edge and pops out, just onto the mat's edge, while hovered or focused; the
  * selected one (its screen open) stays out. Its box never moves: only the orb slides inside it.
+ * While hovered or focused its `label` shows under the orb (`data-nav-name`), at once, as the mat
+ * writes a Token's name; it rides on the sliding orb and takes no room in the column.
  */
 export const Bubble = React.forwardRef(({ icon: Icon, art, buttonProps, label, color, onClick, active = false, disabled = false, pip = false, side = 'left', id, children, droppableProps, isValidDrop }, ref) => {
     const handleClick = (e) => {
@@ -114,6 +117,12 @@ export const Bubble = React.forwardRef(({ icon: Icon, art, buttonProps, label, c
     }, [edges, side]);
     const pop = reach == null ? null : ORB_POP_CLS[side];
 
+    // The same moments as the CSS that pops the orb out: the box hovered (strips included) or
+    // anything in it focused.
+    const [hovered, setHovered] = React.useState(false);
+    const [focused, setFocused] = React.useState(false);
+    const named = (hovered || focused) && !!label;
+
     const out = active;
     return (
         <div
@@ -122,7 +131,11 @@ export const Bubble = React.forwardRef(({ icon: Icon, art, buttonProps, label, c
             {...droppableProps}
             data-nav-bubble={out ? 'out' : 'tucked'}
             data-orb-reach={reach ?? undefined}
-            className={cn('group relative isolate flex flex-col items-center rounded-full', HOVER_PAD_CLS[side], isValidDrop && 'ring-4 ring-gi-success')}
+            onPointerEnter={(e) => { if (e.pointerType !== 'touch') setHovered(true); }}
+            onPointerLeave={() => setHovered(false)}
+            onFocus={() => setFocused(true)}
+            onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false); }}
+            className={cn('group relative isolate flex flex-col items-center rounded-full', HOVER_PAD_CLS[side], named && 'z-10', isValidDrop && 'ring-4 ring-gi-success')}
         >
             <div
                 data-bubble-slide=""
@@ -137,7 +150,6 @@ export const Bubble = React.forwardRef(({ icon: Icon, art, buttonProps, label, c
                 style={pop ? { '--orb-reach': `${reach}px`, '--orb-bridge': `${Math.abs(reach)}px` } : undefined}
             >
             <button
-                title={label}
                 aria-label={label}
                 {...buttonProps}
                 onClick={handleClick}
@@ -181,6 +193,11 @@ export const Bubble = React.forwardRef(({ icon: Icon, art, buttonProps, label, c
                 <span className="absolute top-1 right-2 w-2.5 h-2.5 rounded-full bg-gi-danger border border-black/50" />
             )}
             {children}
+            {named && (
+                <span data-nav-name={label} aria-hidden="true" className="absolute top-full left-1/2 -translate-x-1/2 z-20 flex pointer-events-none select-none">
+                    <NameTag name={label} />
+                </span>
+            )}
             </div>
         </div>
     );

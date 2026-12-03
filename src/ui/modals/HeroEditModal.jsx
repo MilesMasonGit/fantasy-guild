@@ -50,8 +50,8 @@ export const HeroLookFields = ({ name, onName, onEnter, spriteId, onSprite, flag
                     <button
                         key={id}
                         type="button"
+                        data-portrait={id}
                         onClick={() => onSprite(id)}
-                        title={id}
                         className={cn(
                             'ui-slot-empty aspect-square flex items-center justify-center transition-colors cursor-pointer',
                             spriteId === id && SWATCH_CHOSEN
@@ -75,7 +75,6 @@ export const HeroLookFields = ({ name, onName, onEnter, spriteId, onSprite, flag
                         data-flag-swatch={colour}
                         aria-pressed={flagColour === colour}
                         onClick={() => onFlagColour(colour)}
-                        title={FLAG_COLOUR_LABELS[colour]}
                         className={cn(
                             'ui-slot-empty aspect-square flex items-center justify-center overflow-hidden transition-colors cursor-pointer',
                             flagColour === colour && SWATCH_CHOSEN

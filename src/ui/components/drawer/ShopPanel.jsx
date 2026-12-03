@@ -532,7 +532,7 @@ const PricePill = ({ line }) => (
             data-short={line.enough ? undefined : 'true'}
             className="min-w-0 inline-flex items-center gap-1 tabular-nums"
         >
-            <ItemIcon item={line.itemId} size={ICON_PX} />
+            <ItemIcon item={line.itemId} size={ICON_PX} title={null} />
             <span className={cn('ui-text-small font-bold whitespace-nowrap', line.enough ? 'text-gi-text' : 'text-gi-danger')}>
                 {formatCompact(line.have, 1)}/{formatCompact(line.need, 1)}
             </span>

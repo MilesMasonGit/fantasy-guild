@@ -50,7 +50,7 @@ describe('the QA panel\'s coin scene', () => {
     it('sets up the camps, the Counting House, the coin prices and a fighter', () => {
         const heroes = GameState.state.heroes.length;
         const view = render(React.createElement(TestDashboard));
-        fireEvent.click(view.getByTitle('Open QA Dashboard'));
+        fireEvent.click(view.getByLabelText('Open QA Dashboard'));
         fireEvent.click(view.container.querySelector('[data-qa-coin-scene]'));
 
         const camps = BoardState.tokens().filter(t => t.typeId === 'qa_coin_camp');

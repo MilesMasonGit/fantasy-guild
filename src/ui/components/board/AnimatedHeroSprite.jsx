@@ -102,7 +102,6 @@ export const AnimatedHeroSprite = ({
                 width: size,
                 height: size
             }}
-            title={alt}
             data-sprite-outline={outline || undefined}
         >
             <span

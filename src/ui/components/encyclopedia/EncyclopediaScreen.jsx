@@ -502,10 +502,10 @@ export const EncyclopediaScreen = ({ onClose }) => {
                         />
                         <div data-codex-toolbar className="absolute flex items-center gap-2" style={at.toolbar}>
                             <SearchBox value={term} onChange={onSearch} onEnter={pickFirst} className="flex-1 min-w-32 max-w-64" />
-                            <KitButton tone={KIT_BUTTON_TONE.PLAIN} className="shrink-0" buttonClassName="whitespace-nowrap" data-codex-contents onClick={() => setPage(PAGE.OPENING)} title={t('encyclopedia.contentsTip')}>
+                            <KitButton tone={KIT_BUTTON_TONE.PLAIN} className="shrink-0" buttonClassName="whitespace-nowrap" data-codex-contents onClick={() => setPage(PAGE.OPENING)} data-tip={t('encyclopedia.contentsTip')}>
                                 {t('encyclopedia.contents')}
                             </KitButton>
-                            <KitButton tone={KIT_BUTTON_TONE.PLAIN} className="shrink-0" buttonClassName="whitespace-nowrap" data-codex-home onClick={() => dispatch({ type: 'home' })} title={t('encyclopedia.backToStartTip', { name: startName })}>
+                            <KitButton tone={KIT_BUTTON_TONE.PLAIN} className="shrink-0" buttonClassName="whitespace-nowrap" data-codex-home onClick={() => dispatch({ type: 'home' })} data-tip={t('encyclopedia.backToStartTip', { name: startName })}>
                                 {t('encyclopedia.backToStart')}
                             </KitButton>
                             {startMastery && <EntryMastery mastery={startMastery} />}
