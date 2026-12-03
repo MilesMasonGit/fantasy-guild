@@ -122,7 +122,7 @@ const LookUpButton = ({ onClick }) => (
         title={t('encyclopedia.lookUp')}
         aria-label={t('encyclopedia.lookUp')}
         onClick={(e) => { e.stopPropagation(); onClick(); }}
-        className="shrink-0 w-8 h-8 flex items-center justify-center text-gi-muted hover:text-white cursor-pointer"
+        className="ui-icon-button shrink-0 w-8 h-8 p-0 bg-transparent border-0 flex items-center justify-center cursor-pointer"
     >
         <PixelBook />
     </button>

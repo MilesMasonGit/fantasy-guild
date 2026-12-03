@@ -122,9 +122,10 @@ describe('⭐ mastery on the Encyclopedia entry, no Mastery list', () => {
         expect(q(openAt(itemKey('item_iron_ore')).container, '[data-codex-entry-mastery]')).toBeNull();
     });
 
-    it('resting on the Oak\'s box shows its card with the same dial', () => {
+    it('resting on the Oak\'s box shows its card with the same dial (with the pane shut: open, the pane shows it)', () => {
         setLevel(OAK, 7);
         const { container } = openAt(tokenKey(OAK));
+        fireEvent.click(q(container, '[data-codex-pane] [data-card-close]'));
         const box = q(container, '[data-codex-node][data-codex-side="start"]');
         fireEvent.pointerEnter(box, { pointerType: 'mouse', buttons: 0, clientX: 10, clientY: 10 });
         const card = document.body.querySelector(`[role="tooltip"] [data-card-block="mastery"][data-mastery-kind="${OAK}"]`);

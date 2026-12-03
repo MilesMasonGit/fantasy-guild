@@ -16,7 +16,7 @@ import { SkillIcon } from '../base/SkillIcon.jsx';
 import { MasteryDial } from '../board/MasteryDial.jsx';
 import { cn } from '../../utils/cn.js';
 import { getSkill } from '../../../config/registries/skillRegistry.js';
-import { encyclopedia, progressOf, FILTERS, filterKindOf } from './encyclopediaModel.js';
+import { encyclopedia, progressOf, FILTERS, filterKindOf, KIND } from './encyclopediaModel.js';
 import { chartOf, chartMetrics, within, farSideOf, ROOT } from './encyclopediaChart.js';
 import { takeLookUp, onLookUp } from './encyclopediaLink.js';
 import { noteViewed, recentlyViewed } from './encyclopediaRecent.js';
@@ -24,6 +24,8 @@ import { ChartView } from './EncyclopediaChartView.jsx';
 import { InspectPanel } from './EncyclopediaPanel.jsx';
 import { SearchBox, EntryRow, unscroll } from './encyclopediaParts.jsx';
 import { entryMasteryOf } from './encyclopediaMastery.js';
+import { EntryPane, paneEntryOf, paneShowsMastery } from './EncyclopediaPane.jsx';
+import { availableOf } from '../../../systems/board/InputAllocator.js';
 
 /**
  * The book's pictures: the Atlas's own for now. A recoloured Encyclopedia book replaces them here
@@ -127,7 +129,8 @@ function placeSpread(roomW, roomH) {
 /**
  * Where the opening page's two panels, and the chart page's bar, chart window and panel, lie on the
  * spread. The chart runs across both pages; the panel floats over its right end, and the view
- * keeps the focus clear of it (`chart.reserveRight`). The progress bars stand in a strip along the
+ * keeps the focus clear of it (`chart.reserveRight`). The inspection pane stands at the chart's
+ * left end, under the bar, as tall as the chart (`pane`); its width is its card's. The progress bars stand in a strip along the
  * pages' foot, under the left page's panel and under the chart, which ends above it on both
  * pages, so no box is ever drawn beneath them.
  */
@@ -156,7 +159,8 @@ export function bookLayout(visible, k = 1) {
             reserveRight: SHOW_PANEL ? panelW + GAP : 0
         },
         progress: { left: progressPage.left, top: foot, width: progressPage.width, height: progressH },
-        panel: { left: panelLeft, top, width: panelW, maxHeight: Math.max(0, bottom - top) }
+        panel: { left: panelLeft, top, width: panelW, maxHeight: Math.max(0, bottom - top) },
+        pane: { left: leftEdge, top: top + toolbarH + GAP, maxHeight: Math.max(0, foot - GAP - (top + toolbarH + GAP)) }
     };
 }
 
@@ -330,7 +334,9 @@ const RecentList = ({ id, title, entries, got, onPick }) => (
  * around, and goes back to the start. Each box says what it asks of a hero above it, and what you
  * have of it and this run's totals on its inspect mark. Everything is shown from the start; ticks
  * mark what this run has. It says what a thing comes from, never where on the world map. An item
- * toast clicked while the book is open turns to that item's chart.
+ * toast clicked while the book is open turns to that item's chart. Selecting an item, a Token or an
+ * enemy (a box, or an entry from the list) opens its info or card in a pane on the chart's left,
+ * as the mat shows it; the pane's X closes it until the next selection.
  *
  * Mounted only while open: everything it reads is built the first time it opens.
  */
@@ -342,6 +348,9 @@ export const EncyclopediaScreen = ({ onClose }) => {
     });
     const [page, setPage] = useState(() => (chart ? PAGE.CHART : PAGE.OPENING));
     const [term, setTerm] = useState('');
+    // The pane shows the focus while open; its X shuts it until the next selection.
+    const [paneOpen, setPaneOpen] = useState(true);
+    const [paneW, setPaneW] = useState(0);
 
     const chartRef = useRef(chart);
     chartRef.current = chart;
@@ -349,6 +358,7 @@ export const EncyclopediaScreen = ({ onClose }) => {
         if (!book.entryOf(key)) return;
         // The chart already open on this entry comes back as it was left.
         if (chartRef.current?.start !== key) dispatch({ type: 'start', key });
+        setPaneOpen(true);
         setTerm('');
         setPage(PAGE.CHART);
     }, [book]);
@@ -391,7 +401,14 @@ export const EncyclopediaScreen = ({ onClose }) => {
         [book, chart?.start, chart?.grown, chart?.far, chart?.opened] // eslint-disable-line react-hooks/exhaustive-deps
     );
 
-    const onNode = useCallback((node) => dispatch({ type: 'node', node }), []);
+    const onNode = useCallback((node) => {
+        setPaneOpen(true);
+        dispatch({ type: 'node', node });
+    }, []);
+    const paneEntry = page === PAGE.CHART && paneOpen && chart ? paneEntryOf(book, chart.focus.key) : null;
+    const closePane = useCallback(() => setPaneOpen(false), []);
+    // Read as the pane's entry changes: a box's hover card then leaves out the dial the pane shows.
+    const paneMastery = useMemo(() => paneShowsMastery(paneEntry), [paneEntry?.key]); // eslint-disable-line react-hooks/exhaustive-deps
     const onStem = useCallback((node, side) => dispatch({ type: 'stem', node, side }), []);
 
     // The room the book lies in, measured; the pane's own resize too (ResizeObserver can be silent).
@@ -473,7 +490,8 @@ export const EncyclopediaScreen = ({ onClose }) => {
                             book={book}
                             chart={tree}
                             metrics={metrics}
-                            rect={at.chart}
+                            rect={paneEntry && paneW > 0 ? { ...at.chart, reserveLeft: paneW + GAP } : at.chart}
+                            paneKey={paneMastery ? paneEntry.key : null}
                             focusAt={chart.focus.at}
                             glide={chart.glide}
                             got={got}
@@ -492,6 +510,15 @@ export const EncyclopediaScreen = ({ onClose }) => {
                             </KitButton>
                             {startMastery && <EntryMastery mastery={startMastery} />}
                         </div>
+                        {paneEntry && (
+                            <EntryPane
+                                entry={paneEntry}
+                                have={paneEntry.kind === KIND.ITEM ? Math.floor(availableOf(paneEntry.id) || 0) : null}
+                                onClose={closePane}
+                                onWidth={setPaneW}
+                                style={at.pane}
+                            />
+                        )}
                         {SHOW_PANEL && (
                         <InspectPanel
                             book={book}

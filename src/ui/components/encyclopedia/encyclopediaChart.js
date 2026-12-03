@@ -6,6 +6,7 @@ import { getSkill, isCombatSkill } from '../../../config/registries/skillRegistr
 import { t } from '../../../i18n/index.js';
 import { KIND, EVENT_WAY } from './encyclopediaModel.js';
 import { usedItemOfSource } from '../../../config/registries/itemUse.js';
+import { withArticle } from '../../../systems/effects/toolNames.js';
 
 /**
  * The chart reads left to right around the entry it starts from: its **ways in** come from the
@@ -314,7 +315,17 @@ function foldStages(book, key, ways) {
         }
     };
     for (const way of ways) unfold(way, [], 0);
-    return out.map(w => (w.from === key && w.through ? { ...w, from: null, how: HOW.REGROW, regrow: true } : w));
+    return out.map(w => (w.from === key && w.through ? regrowWay(book, w) : w));
+}
+
+/**
+ * A way back to the entry from what it leaves behind. With nothing to feed it the way has no box on
+ * its left, so its caption names the stage it regrows from.
+ */
+function regrowWay(book, way) {
+    const regrow = { ...way, from: null, how: HOW.REGROW, regrow: true };
+    if (way.inputs.length) return regrow;
+    return { ...regrow, caption: 'regrowFrom', captionArgs: { stage: withArticle(book.nameOf(way.through[0])) } };
 }
 
 /**
