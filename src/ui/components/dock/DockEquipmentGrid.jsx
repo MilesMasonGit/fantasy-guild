@@ -11,6 +11,9 @@ import { formatCompact } from '../../../utils/Formatters.js';
 import { EventBus, UI_LISTENER } from '../../../systems/core/EventBus.js';
 import { equipOrAnnounce, unequipOrAnnounce } from './dockEquip.js';
 import { ENGINE_EVENTS } from '../../../systems/core/engineEvents.js';
+import { BOARD_EVENTS } from '../../../systems/board/boardEvents.js';
+import { doseLeftOf } from '../../../systems/hero/ConsumptionSystem.js';
+import { slotDoseTip } from './slotDoseTip.js';
 import { slotIconOf } from '../base/slotIcons.js';
 import { itemTintStyle } from '../base/itemTint.js';
 import { EffectChip } from '../board/EffectBadges.jsx';
@@ -106,18 +109,27 @@ export const DockEquipmentGrid = ({ heroId }) => {
             const ids = grid.map(id => id || '').join('|');
             const qty = grid.map(id => (id ? (state.inventory?.items?.[id]?.quantity ?? 0) : '')).join('|');
             const unmet = grid.map(id => (wornBelowLevel(id, hero) ? '1' : '')).join('|');
-            return `${ids}::${qty}::${unmet}`;
+            const left = grid.map(id => {
+                const dose = id ? doseLeftOf(hero, id) : null;
+                return dose ? `${dose.count}${dose.unit === 'fight' ? 'f' : 'c'}` : '';
+            }).join('|');
+            return `${ids}::${qty}::${unmet}::${left}`;
         },
-        [ENGINE_EVENTS.HEROES_UPDATED, ENGINE_EVENTS.HERO_EQUIPMENT_CHANGED, ENGINE_EVENTS.INVENTORY_UPDATED, ENGINE_EVENTS.GAME_RESET],
-        null,
+        [
+            ENGINE_EVENTS.HEROES_UPDATED, ENGINE_EVENTS.HERO_EQUIPMENT_CHANGED, ENGINE_EVENTS.INVENTORY_UPDATED, ENGINE_EVENTS.GAME_RESET,
+            // A dose is counted as its hero's cycle or fight starts.
+            BOARD_EVENTS.CYCLE_START, BOARD_EVENTS.COMBAT_ENGAGED
+        ],
+        (payload, event) => (event === BOARD_EVENTS.CYCLE_START || event === BOARD_EVENTS.COMBAT_ENGAGED ? payload?.heroId === heroId : true),
         { deps: [heroId] }
     );
 
     if (gridState === null) return null;
-    const [idsPart, qtyPart, unmetPart] = gridState.split('::');
+    const [idsPart, qtyPart, unmetPart, leftPart] = gridState.split('::');
     const itemIds = idsPart.split('|').map(id => (id === '' ? null : id));
     const quantities = qtyPart.split('|').map(q => (q === '' ? null : Number(q)));
     const unmet = unmetPart.split('|').map(u => u === '1');
+    const left = leftPart.split('|').map(l => (l ? { count: Number(l.slice(0, -1)), unit: l.endsWith('f') ? 'fight' : 'cycle' } : null));
 
     return (
         <div className="grid grid-cols-[repeat(3,minmax(0,70px))] gap-1">
@@ -129,6 +141,7 @@ export const DockEquipmentGrid = ({ heroId }) => {
                     itemId={itemIds[i]}
                     quantity={quantities[i]}
                     unmet={unmet[i]}
+                    doseLeft={left[i]}
                     shineKey={shine?.slot === slot ? shine.n : null}
                 />
             ))}
@@ -137,7 +150,7 @@ export const DockEquipmentGrid = ({ heroId }) => {
 };
 
 /** One slot: right-click to unequip, drag to another slot, another hero or the Bank, drop to equip. */
-const EquipSlotCell = ({ heroId, slot, itemId, quantity, unmet = false, shineKey = null }) => {
+const EquipSlotCell = ({ heroId, slot, itemId, quantity, unmet = false, doseLeft = null, shineKey = null }) => {
     const drag = useEntityDrag({
         id: `dock-equip-${heroId}-${slot}`,
         kind: DRAG_KIND.ITEM,
@@ -164,6 +177,8 @@ const EquipSlotCell = ({ heroId, slot, itemId, quantity, unmet = false, shineKey
             itemId={itemId}
             quantity={quantity}
             unmet={unmet}
+            doseCount={doseLeft?.count ?? 0}
+            doseUnit={doseLeft?.unit ?? null}
             shineKey={shineKey}
             cue={drop.valid}
             held={drag.isDragging}
@@ -176,7 +191,7 @@ const EquipSlotCell = ({ heroId, slot, itemId, quantity, unmet = false, shineKey
 
 // ⚠️ Apart from its drag hooks on purpose: dnd-kit redraws their holder at every drag start, end
 // and change of target; the slot is memoised on what it draws.
-const EquipSlotBody = memo(function EquipSlotBody({ heroId, slot, itemId, quantity, unmet, shineKey, cue, held, nodeRef, handleProps, droppableProps }) {
+const EquipSlotBody = memo(function EquipSlotBody({ heroId, slot, itemId, quantity, unmet, doseCount, doseUnit, shineKey, cue, held, nodeRef, handleProps, droppableProps }) {
     const item = itemId ? getItem(itemId) : null;
     // ⚠️ An id with no item was deleted in the CMS after the save was written. The slot names it
     // rather than looking empty, since it still takes a slot until the player clears it.
@@ -200,7 +215,8 @@ const EquipSlotBody = memo(function EquipSlotBody({ heroId, slot, itemId, quanti
                 }
             }}
             data-tip={missing ? t('equipment.missing', { item: itemId })
-                : unmet ? t('equipment.unmet', { item: item.name, needs: needsLine(item) }) : undefined}
+                : unmet ? t('equipment.unmet', { item: item.name, needs: needsLine(item) })
+                    : doseCount ? slotDoseTip(item.name, { count: doseCount, unit: doseUnit }) : undefined}
             style={item ? itemTintStyle(item) : undefined}
             className={cn(
                 'relative aspect-square flex items-center justify-center overflow-visible transition-colors select-none',

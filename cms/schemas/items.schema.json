@@ -15,7 +15,7 @@
         "description": { "type": "string", "description": "The tooltip's text only (ui/components/drawer/ItemTip.jsx)." },
         "type": {
           "type": "string",
-          "enum": ["material", "ingredient", "tool", "weapon", "armor", "food", "drink", "potion", "currency", "drop"],
+          "enum": ["material", "ingredient", "tool", "weapon", "armor", "food", "drink", "potion", "scroll", "currency", "drop"],
           "description": "ITEM_TYPES (src/config/registries/itemRegistry.js). Display only (tint, Bank sort); derived by ItemEditor.jsx from the slot."
         },
         "tags": { "type": "array", "items": { "type": "string" }, "description": "Free words for display and Bank search only. No editor writes them (only the AI generator)." },
@@ -23,7 +23,7 @@
         "restoreAmount": { "type": "number", "minimum": 0, "description": "HP a food heals (src/systems/hero/ConsumptionSystem.js). Only food heals; drinks and consumables ignore it." },
         "equipSlot": {
           "type": "string",
-          "enum": ["", "hand", "hat", "chest", "gloves", "boots", "cape", "trinket", "food", "drink", "consumable"],
+          "enum": ["", "hand", "hat", "chest", "gloves", "boots", "cape", "trinket", "food", "drink", "consumable", "scroll"],
           "description": "EQUIPMENT_CATEGORY_DEFS ids (src/config/registries/equipmentCategories.js); empty means it cannot be equipped. Read by EquipmentValidator.js and EquipmentManager.js."
         },
         "value": { "type": ["number", "null"], "description": "Gold value, derived by Recalculate (cms/src/engine/sim/writeBack.js), never typed. Null means not yet derived. Read by the ledger only." },

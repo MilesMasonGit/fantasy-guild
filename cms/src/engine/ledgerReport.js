@@ -7,7 +7,7 @@ import { calibrationFindings } from './calibrationStatus.js';
 import { workspaceOriginFindings, baseWorldTables } from './ledgerWorld.js';
 import { plannedTables } from './ledger/world.js';
 import { economyFindings } from './ledger/economy.js';
-import { SKILLS, expandBearer, auditLifecycleBlocks, findUnknownRefs, toolFindings, fightReachFindings } from '../utils/constants';
+import { SKILLS, expandBearer, auditLifecycleBlocks, findUnknownRefs, toolFindings, fightReachFindings, drinkScrollFindings } from '../utils/constants';
 
 /**
  * The ledger's engines over the CMS workspace (`src/systems/progression/ledger/engine.js`): every entry's
@@ -81,6 +81,8 @@ export function gameRuleFindings(state = {}) {
     for (const f of toolFindings({ items, tokens, recipes })) push(f, SEVERITY.WARN);
     // A building's combat rule that reaches no fight blocks a pack; a side an item carries, ignored there, warns.
     for (const f of fightReachFindings({ tokens, items, effects: library })) push(f, f.severity === 'warning' ? SEVERITY.WARN : SEVERITY.BLOCK);
+    // A drink and a scroll giving the same effect, or a drink giving XP: blocks a pack that adds one (the shipped XP drinks are already there, so they block nothing).
+    for (const f of drinkScrollFindings({ items, effects: library })) push(f, SEVERITY.BLOCK);
     return out;
 }
 

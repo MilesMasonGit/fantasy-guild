@@ -81,6 +81,14 @@ export const DRINK_CYCLES = 25;
 export const WORK_POTION_CYCLES = 25;
 
 /**
+ * How many work cycles one scroll lasts, and how many fights one combat scroll does. One number for
+ * every scroll, counted as a drink's and an elixir's are (owner 2026-12-02); the balancer may size
+ * them apart from the drinks'.
+ */
+export const SCROLL_CYCLES = DRINK_CYCLES;
+export const SCROLL_FIGHTS = ELIXIR_FIGHTS;
+
+/**
  * The most that stacked speed-ups may cut from a time: 0.8 means a time never falls below a fifth
  * of itself (a 5 minute regrow never goes below 1 minute, a 10 s vein never below 2 s). One number
  * for every speed-up, work time and grow time alike, read by `TileModifiers.floorSpeedUp`. A

@@ -3,7 +3,7 @@ import { Settings2, Shield, HelpCircle, Lock, Sparkles } from 'lucide-react';
 import { useEntityStore } from '../../stores/useEntityStore';
 import {
   EQUIP_CATEGORIES, TOOL_KINDS, HAND_CATEGORY, tierValue, SKILLS, COMBAT_SKILL_IDS, weaponStyleOf, authoredWeaponStyles, ATTACK_SPEED_MS, DEFAULT_ATTACK_SPEED, weaponMoteOf,
-  expandBearer, statementsOf, doseKindsOf, isDrinkLike, ONE_DRINK_WHY, DOSE_WHY, noDoseWhy, isSpentCategory,
+  expandBearer, statementsOf, doseKindsOf, isDrinkLike, isScroll, ONE_DRINK_WHY, ONE_SCROLL_WHY, DOSE_WHY, noDoseWhy, isSpentCategory,
   DAMAGE_TYPES, DAMAGE_GROUPS, DEFAULT_DAMAGE_TYPE_BY_STYLE, DEFAULT_ARROW_DAMAGE_TYPE, damageTypeLabel, isConsumableCategory,
   isWornGear, BREAK_CHANCE_MAX, catchItemIds, coinWorthOf, isCatchKind,
 } from '../../utils/constants';
@@ -265,9 +265,9 @@ function ArrowFields({ item, onChange }) {
 }
 
 /**
- * How a food, drink or potion is used, read from its rules by the game's own rule: an elixir lasts
- * 10 fights, a drink 10 work cycles, a work potion one cycle of its skill. Shown for spent
- * categories only; gear is worn, not drunk.
+ * How a food, drink, potion or scroll is used, read from its rules by the game's own rule (an
+ * elixir's fights, a drink's work cycles, a scroll's cycles or fights). Shown for spent categories
+ * only; gear is worn, not drunk.
  */
 function DoseLine({ item, effects }) {
   if (!isSpentCategory(item.equipSlot)) return null;
@@ -285,6 +285,11 @@ function DoseLine({ item, effects }) {
       {isDrinkLike(item.equipSlot, statements) && (
         <p data-dose="one-drink" className="text-[11px] leading-relaxed" style={{ color: 'var(--color-accent-hover)' }}>
           {ONE_DRINK_WHY}
+        </p>
+      )}
+      {isScroll(item.equipSlot) && (
+        <p data-dose="one-scroll" className="text-[11px] leading-relaxed" style={{ color: 'var(--color-accent-hover)' }}>
+          {ONE_SCROLL_WHY}
         </p>
       )}
     </div>
@@ -394,6 +399,7 @@ function slotToType(slot) {
   if (isWornGear({ equipSlot: slot })) return 'armor';
   if (slot === 'food') return 'food';
   if (slot === 'drink') return 'drink';
+  if (isScroll(slot)) return 'scroll';
   if (slot === 'consumable') return 'potion';
   return 'material';
 }

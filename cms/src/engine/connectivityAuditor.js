@@ -471,7 +471,7 @@ export function auditConnectivity(entities, solverRefusals = []) {
     const isProduced = producedBy[item.id];
     const isConsumed = consumedBy[item.id];
     if (isProduced && !isConsumed) {
-      const finalTypesAndTags = ['consumable', 'treasure', 'food', 'drink', 'weapon', 'armor', 'tool', 'fuel', 'drop'];
+      const finalTypesAndTags = ['consumable', 'treasure', 'food', 'drink', 'scroll', 'weapon', 'armor', 'tool', 'fuel', 'drop'];
       const itemTypeLower = (item.type || '').toLowerCase();
       const itemTagsLower = (item.tags || []).map((t) => t.toLowerCase());
 

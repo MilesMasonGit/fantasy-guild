@@ -20,6 +20,7 @@ import { isMasteryLevel, isXpPerStudy } from '../../../src/config/registries/mas
 import { eventProblems } from '../../../src/config/eventTable.js';
 import { FIRST_STAR_RING, opensRingOf } from '../../../src/config/hallStars.js';
 import { getPaletteEntry } from '../../../src/config/registries/modifierPalette.js';
+import { drinkScrollFindings } from '../../../src/systems/core/scrollRule.js';
 
 export const PACK_FORMAT = 'fantasy-guild-change-pack';
 export const PACK_VERSION = 1;
@@ -208,6 +209,27 @@ function retiredCropFieldErrors(value, label) {
 }
 
 /**
+ * The pack's own drinks and scrolls that break the one-of-each rule (`scrollRule.js`), by item id:
+ * a scroll giving what a drink gives, a drink giving XP. Read from the items and effects the pack
+ * itself carries; the agent gate holds them against the whole workspace (the ledger's game rules).
+ */
+function packDrinkScrollErrors(entries) {
+    const items = {};
+    const effects = {};
+    for (const entry of entries) {
+        if (!isPlainObject(entry) || (entry.op !== 'create' && entry.op !== 'edit') || !isPlainObject(entry.value) || typeof entry.id !== 'string') continue;
+        if (entry.kind === 'item') items[entry.id] = { ...entry.value, id: entry.id };
+        if (entry.kind === 'effect') effects[entry.id] = { ...entry.value, id: entry.id };
+    }
+    const byItem = new Map();
+    for (const f of drinkScrollFindings({ items, effects })) {
+        if (!byItem.has(f.entityId)) byItem.set(f.entityId, []);
+        byItem.get(f.entityId).push(f.message);
+    }
+    return byItem;
+}
+
+/**
  * Check a parsed pack. Returns `{ ok: true }` or `{ ok: false, errors: [...] }`, each error a
  * sentence an agent can act on. `fileName`, when given, must be `<pack id>.json`.
  */
@@ -233,6 +255,7 @@ export function validatePack(pack, { fileName } = {}) {
     }
 
     const seen = new Map();
+    const drinkScroll = packDrinkScrollErrors(pack.entries);
     pack.entries.forEach((entry, i) => {
         const at = `Entry ${i + 1}`;
         if (!isPlainObject(entry)) {
@@ -281,6 +304,7 @@ export function validatePack(pack, { fileName } = {}) {
                 }
                 if (kind === 'token') errors.push(...retiredTokenFieldErrors(value, label));
                 if (kind === 'recipe') errors.push(...retiredCropFieldErrors(value, label));
+                if (kind === 'item') errors.push(...(drinkScroll.get(id) || []).map((message) => `${label} ${message}`));
             }
         }
         if (kind === 'skillPerks' && typeof id === 'string' && id && !isSkillId(id)) {
