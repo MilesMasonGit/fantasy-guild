@@ -89,7 +89,7 @@ describe('the opening page', () => {
         search(container, 'iron');
         expect(rowKeys(container, '[data-codex-list="search"]'))
             .toEqual(expect.arrayContaining([itemKey('item_iron_ore'), itemKey('item_iron_ingot'), tokenKey('token_iron_ore_vein')]));
-        expect(q(container, '[data-codex-group="tokens"]')).not.toBeNull();
+        expect(q(container, '[data-codex-group="nodes"] [data-codex-row="token:token_iron_ore_vein"]')).not.toBeNull();
     });
 
     it('lists what was looked at, newest first', () => {

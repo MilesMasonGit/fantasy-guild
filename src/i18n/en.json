@@ -377,20 +377,16 @@
         "rankAmount": "rank {rank} {amount}",
         "rankAmountShort": "{rank} {amount}",
         "hallRanks": "{star}: {ranks}",
-        "mastery": "{kind} mastery: level {level} of {maxLevel}",
-        "masteryNext": "Next, level {level}: {buff} in {toGo} XP",
-        "masteryFull": "Fully mastered",
-        "masteryPage": {
-            "open": "Mastery",
-            "openTip": "Every kind of node and enemy, and how far the guild has mastered it",
-            "title": "Mastery",
+        "filter": {
+            "items": "Items",
             "nodes": "Nodes",
+            "buildings": "Buildings",
             "enemies": "Enemies",
-            "none": "None in this world",
-            "level": "Level {level}",
-            "progress": "{into}/{need} XP to level {level}",
-            "next": "Next boost at {level}: {buff}",
-            "howTip": "A Laboratory's studies raise a kind's mastery, for every Token of the kind"
+            "recipes": "Recipes",
+            "chipTip": "Show {kind}. Pick several to see them together",
+            "skillTip": "Only what {skill} gathers, makes, builds or fights",
+            "skillOff": "Click again for every skill",
+            "none": "Nothing matches these filters"
         },
         "have": "Have {count}",
         "haveNeed": "Have {have}; one {name} needs {need}",

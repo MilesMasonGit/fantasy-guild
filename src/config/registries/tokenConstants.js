@@ -98,6 +98,14 @@ export function isOutputCurrency(value) {
 }
 
 /** Whether a value is a known Token type. */
+/**
+ * Whether a Token is a node (TERMS.md: a piece heroes gather from) rather than a building: the
+ * `resource` type. The mat's Find and the Encyclopedia's filters split Tokens by this one rule.
+ */
+export function isNodeDef(def) {
+    return def?.tokenType === 'resource';
+}
+
 export function isTokenType(value) {
     return TOKEN_TYPES.includes(value);
 }
