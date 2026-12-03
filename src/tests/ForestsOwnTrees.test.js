@@ -12,7 +12,6 @@ import * as Growth from '../systems/board/Growth.js';
 import * as Respawn from '../systems/board/Respawn.js';
 import * as Groves from '../systems/board/Groves.js';
 import * as Cartography from '../systems/atlas/Cartography.js';
-import { withWildForests } from '../systems/atlas/wildForests.js';
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import { getGlobalAggregator } from '../systems/effects/GuildModifiers.js';
 import { EFFECT_TYPES } from '../systems/effects/constants.js';
@@ -29,7 +28,8 @@ import { placeAt, clearMat } from './fixtures/mat.js';
  * time as the Grow Time reaching them shortens it (a Hall star such as Green Thumb; the content no
  * longer gives a Forest one). A demolished Forest's trees stay, and their Stumps never regrow.
  * An Orchard does the same with its fruit trees, which rest and fruit again. An older save's trees
- * join the Forest in their reach once; a new Region's map trees each belong to a wild Forest.
+ * join the Forest in their reach once; a new Region's map lays the Forests, and its trees grow in
+ * from them.
  *
  * Who owns which is worked out from the spawners (`tokenConstants.groveTieOf`): a spawner one of
  * whose spawns regrows owns that spawn and its way back. Nothing names its Forest by hand; a
@@ -383,48 +383,58 @@ describe('an older save: its trees join the Forest in their reach, once', () => 
     });
 });
 
-describe('⭐ every map tree belongs to a wild Forest', () => {
-    const headOf = (typeId) => ({ ot_tree: 'ot_forest', ot_apple: 'ot_orchard' })[typeId] || null;
+describe('⭐ a map lays Forests and Orchards, not the trees they plant', () => {
+    const groveOf = (typeId) => ({ ot_tree: 'ot_forest', ot_apple: 'ot_orchard' })[typeId] || null;
+    const allowanceOf = (typeId) => ({ ot_forest: 3, ot_orchard: 2 })[typeId] ?? 0;
+    const options = { groveOf, allowanceOf, reach: 240 };
 
-    it('each clump of a species gets its Forest in place of its middle tree, and every tree is its own', () => {
+    it('a clump of a species stands as its Forest on its middle tree; its other trees are not laid', () => {
         const nodes = [
             { typeId: 'ot_tree', x: 100, y: 100 }, { typeId: 'ot_tree', x: 200, y: 100 }, { typeId: 'ot_tree', x: 150, y: 180 },
             { typeId: 'ot_rock', x: 400, y: 400 },
             { typeId: 'ot_tree', x: 1500, y: 900 }, { typeId: 'ot_tree', x: 1600, y: 900 }
         ];
-        const out = withWildForests(nodes, { headOf, reach: 240 });
-        expect(out.map(n => n.typeId)).toEqual(['ot_tree', 'ot_tree', 'ot_forest', 'ot_rock', 'ot_forest', 'ot_tree']);
-        expect(out[0].owner).toBe(2);
-        expect(out[1].owner).toBe(2);
-        expect(out[2].owner).toBeUndefined();
-        expect(out[3].owner).toBeUndefined();
-        expect(out[5].owner).toBe(4);
-        expect(out.map(n => [n.x, n.y])).toEqual(nodes.map(n => [n.x, n.y]));
+        const out = Cartography.mapForests(nodes, options);
+        expect(out).toEqual([
+            { typeId: 'ot_forest', x: 150, y: 180 },
+            { typeId: 'ot_rock', x: 400, y: 400 },
+            { typeId: 'ot_forest', x: 1500, y: 900 }
+        ]);
+        expect(nodes[0].typeId).toBe('ot_tree');
     });
 
-    it('a lone tree joins the nearest Forest of its species; a species with no clump is one, so a lone Apple Tree is an Orchard', () => {
+    it('a lone tree is left to the Forests of its species; a species with no clump is one, so a lone Apple Tree is an Orchard', () => {
         const nodes = [
             { typeId: 'ot_tree', x: 100, y: 100 }, { typeId: 'ot_tree', x: 200, y: 100 },
             { typeId: 'ot_tree', x: 1500, y: 900 },
             { typeId: 'ot_apple', x: 900, y: 500 }
         ];
-        const out = withWildForests(nodes, { headOf, reach: 240 });
-        expect(out.map(n => n.typeId)).toEqual(['ot_forest', 'ot_tree', 'ot_tree', 'ot_orchard']);
-        expect(out[1].owner).toBe(0);
-        expect(out[2].owner).toBe(0);
-        expect(out[3].owner).toBeUndefined();
+        expect(Cartography.mapForests(nodes, options)).toEqual([
+            { typeId: 'ot_forest', x: 100, y: 100 },
+            { typeId: 'ot_orchard', x: 900, y: 500 }
+        ]);
     });
 
-    it('a settled board ties each map tree to its wild Forest', () => {
-        const board = Cartography.regionBoard({ nodes: withWildForests([
+    it('a clump with room for more than one Forest and the trees it plants stands as that many, spread apart', () => {
+        // Ten trees in a row, each in reach of the next: a Forest and its 3 trees take 4 places, so two Forests.
+        const row = Array.from({ length: 10 }, (_, i) => ({ typeId: 'ot_tree', x: 100 + 200 * i, y: 100 }));
+        const out = Cartography.mapForests(row, options);
+        expect(out.map(n => n.typeId)).toEqual(['ot_forest', 'ot_forest']);
+        expect(out.map(n => n.x)).toEqual([500, 1500]);
+    });
+
+    it('a tree no grove plants is laid as a tree', () => {
+        const nodes = [{ typeId: 'ot_wild', x: 100, y: 100 }, { typeId: 'ot_wild', x: 200, y: 100 }];
+        expect(Cartography.mapForests(nodes, options)).toEqual(nodes);
+    });
+
+    it('a settled board holds the Forest untethered, and nothing is tied to it until it plants', () => {
+        const board = Cartography.regionBoard({ nodes: Cartography.mapForests([
             { typeId: 'ot_tree', x: 100, y: 100 }, { typeId: 'ot_tree', x: 200, y: 100 }, { typeId: 'ot_tree', x: 150, y: 180 }
-        ], { headOf, reach: 240 }) }, 'region_9');
+        ], options) }, 'region_9');
         const tokens = Object.values(board.tokens);
-        const forest = tokens.find(t => t.typeId === 'ot_forest');
-        const trees = tokens.filter(t => t.typeId === 'ot_tree');
-        expect(trees).toHaveLength(2);
-        expect(trees.every(t => t.tether === forest.id)).toBe(true);
-        expect('tether' in forest).toBe(false);
+        expect(tokens.map(t => t.typeId)).toEqual(['ot_forest']);
+        expect('tether' in tokens[0]).toBe(false);
     });
 });
 
