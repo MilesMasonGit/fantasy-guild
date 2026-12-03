@@ -8,6 +8,7 @@ import { floorSpeedUp, MIN_WORK_CYCLE_MS, flooredWorkTime } from './workTime.js'
 import { nearby, reachFrom, tokensAround, reachRadius, centreOf, distanceSq } from './nearby.js';
 import { onMatTuningChanged } from '../../config/matTuning.js';
 import { getTokenType, registryVersion } from '../../config/registries/tokenRegistry.js';
+import { isEnemyDef } from '../../config/registries/enemyProfile.js';
 import { KEYWORD, statementsOf } from '../effects/statements.js';
 import { isStatementPaid } from './BlockUpkeep.js';
 import { REACH, RELATION, reachOf, reachCovers } from '../../config/registries/reachRegistry.js';
@@ -74,6 +75,39 @@ export function getTokenAggregator(instanceId) {
  */
 export function tokenAggregatorIfAny(instanceId) {
     return aggregators.get(instanceId) || null;
+}
+
+/**
+ * The type of the Token a modifier on a Token's aggregator came from, when that Token is on the mat
+ * and is not an enemy (a building's rule); null for a Guild Hall star aimed at Tokens or Science's
+ * kind rules (no Token), and for an enemy's own or a neighbouring enemy's rule.
+ */
+export function buildingTypeOf(mod) {
+    const from = mod?.fromTokenId;
+    if (!from) return null;
+    const typeId = BoardState.getTokenById(from)?.typeId;
+    return typeId && !isEnemyDef(getTokenType(typeId)) ? typeId : null;
+}
+
+/**
+ * One axis as the buildings in reach of Token `instanceId` lend it there: each
+ * `{ bucket, value, modifier, typeId }` its aggregator counts from a building ({@link buildingTypeOf}),
+ * in the flat, multiplier and percentage buckets. What a hero at this Token reads from the
+ * buildings around it (Regen, `hero/regen.js`). A read: an absent aggregator stays absent.
+ */
+export function buildingShares(instanceId, effectType, category = TARGET_CATEGORIES.ALL) {
+    const agg = aggregators.get(instanceId);
+    if (!agg || !agg.hasType(effectType)) return [];
+    const trace = [];
+    agg.getFlat(effectType, category, trace);
+    agg.collectMultipliers(effectType, category, trace);
+    agg.collectPercentages(effectType, category, trace);
+    const out = [];
+    for (const share of trace) {
+        const typeId = buildingTypeOf(share.modifier);
+        if (typeId) out.push({ ...share, typeId });
+    }
+    return out;
 }
 
 /** Drop every Token aggregator (before a rehydrate, and in tests). */

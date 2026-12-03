@@ -741,6 +741,10 @@ function arrivedAt(heroId, instanceId) {
  * or null (Flags reads the claim itself through `claimOfHero`: a claim is made when the hero sets
  * off). `displayPointOf(heroId)` is the claimed Token's centre, else their flag's point, else null
  * (in the Dock).
+ *
+ * Beside them, two more: `workSiteOf(heroId)`, where their work is done, and `placeTokenOf(heroId)`,
+ * the Token they are at (the one they work, else the one their order names while it stands), where
+ * a building's rules for the heroes in its reach are read out of a fight.
  */
 export function workerOf(instanceId) {
     if (typeof instanceId !== 'string' || !instanceId) return null;
@@ -784,4 +788,17 @@ export function workSiteOf(heroId) {
     if (!work) return null;
     const site = claimOfHero(heroId)?.siteId;
     return site && getTokenById(site) ? site : work;
+}
+
+/**
+ * The instance id of the Token `heroId` is at, or null: the Token they work, else the Token their
+ * order is pinned to while it stands on the mat (a camp they wait by between fights), the point the
+ * mat draws them at. Null at a spot order, in the Dock, or with nothing pinned. Where a building's
+ * Regen and eat point reach a hero out of a fight.
+ */
+export function placeTokenOf(heroId) {
+    const work = workTokenOf(heroId);
+    if (work) return work;
+    const pinned = flagOf(heroId)?.pinnedTo;
+    return typeof pinned === 'string' && getTokenById(pinned) ? pinned : null;
 }

@@ -194,6 +194,13 @@ export const MODIFIER_BUCKETS = ['flat', 'multiplier', 'percentage'];
  * and `core/fightReachRule.js` says so. `STATUS_IMMUNITY` has the same property and
  * is not combat, so the property is declared rather than inferred from a label.
  *
+ * ## `lentInReach` — a building in reach lends it to the heroes there
+ *
+ * A `heroOrGuild` row a building may carry too: read at the hero's place (the Token they work, else
+ * the one their order is pinned to, `BoardState.placeTokenOf`) from the buildings in reach of it,
+ * beside what the hero holds and the guild gives (Regen). The editors offer it on a Token and the
+ * boot audit does not name it there.
+ *
  * ## `fightSides` — which side of a fight reads it
  *
  * Every `heroOnly` row: the sides whose numbers a fight reads it from, `hero` (the hero's aggregator)
@@ -1067,8 +1074,8 @@ export const MODIFIER_PALETTE = [
     {
         /**
          * Read by `hero/regen.js` as a hero heals out of a fight: from what the hero carries (gear,
-         * perks, a lingering effect) and from the guild (a Guild Hall star). `heroOrGuild`: never
-         * from a Token, so a building's Regen is not offered (`paletteForKeyword`) and reaches nobody.
+         * perks, a lingering effect), from the guild (a Guild Hall star), and from the buildings in
+         * reach of where the hero is (`lentInReach`: the Token they work or the camp they wait by).
          */
         type: EFFECT_TYPES.HP_REGEN,
         reads: { up: (n) => `heal ${n} faster out of a fight`, down: (n) => `heal ${n} slower out of a fight` },
@@ -1078,9 +1085,10 @@ export const MODIFIER_PALETTE = [
         scales: 'value',
         buckets: ['percentage'],
         heroOrGuild: true,
+        lentInReach: true,
         shape: MODIFIER_SHAPES.DETERMINISTIC,
         group: 'Combat',
-        hint: 'How fast a hero heals out of a fight (1 health every 10 s). +50% heals half again as much. On gear, a perk or a Guild Hall star, never a building.'
+        hint: 'How fast a hero heals out of a fight (1 health every 10 s). +50% heals half again as much. On gear, a perk, a Guild Hall star or a building: a building\'s heals the heroes in its reach (at the Token they work or the camp they wait by), never in a fight.'
     },
 
     // The combat tricks (Second Wind, Unbreakable, Twin Shot and Double Cast, Shadowstep): each read

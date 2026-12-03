@@ -1,6 +1,7 @@
 import { REGEN_CONFIG } from '../../../config/FormulaRegistry.js';
 import { authoredStars } from '../../../config/guildUpgrades.js';
 import { getItem } from '../../../config/registries/itemRegistry.js';
+import { tokenName } from '../../../config/registries/tokenRegistry.js';
 import { GameState } from '../../../state/GameState.js';
 import { regenContributions, regenShare, REGEN_FROM } from '../../../systems/hero/regen.js';
 import { hallSourceOf } from '../../../systems/progression/hallModifiers.js';
@@ -33,6 +34,8 @@ function sourceOf(c) {
         }
         return { key: `guild:${c.modifier?.source}`, name: c.modifier?.label || t('effectBadges.source.guild') };
     }
+    // A building in reach, by its name: two of one kind make one line.
+    if (c.from === REGEN_FROM.REACH) return { key: `reach:${c.typeId}`, name: tokenName(c.typeId) || c.typeId };
     const statement = c.statement || {};
     if (c.from === REGEN_FROM.GEAR) {
         const itemIds = statement.sourceItemIds || [];
@@ -44,7 +47,7 @@ function sourceOf(c) {
 
 /**
  * The hero's health hover: how much they heal out of a fight, their Regen, and one line per
- * source of it (gear and perks first, then the guild's).
+ * source of it (gear and perks first, then the guild's, then the buildings' in reach).
  * @returns {{ title: string, lines: string[] }}
  */
 export function healthTipView(hero) {

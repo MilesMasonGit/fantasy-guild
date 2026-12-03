@@ -1,12 +1,9 @@
 // a building's fight rules, lent to the fights whose enemy stands in its reach
 
-import { getTokenType } from '../../config/registries/tokenRegistry.js';
-import { isEnemyDef } from '../../config/registries/enemyProfile.js';
 import { FIGHT_SIDE } from '../effects/constants.js';
 import { lentSide } from '../core/fightReachRule.js';
-import * as BoardState from './BoardState.js';
 import * as HeroManager from '../hero/HeroManager.js';
-import { tokenAggregatorIfAny } from './TileModifiers.js';
+import { tokenAggregatorIfAny, buildingTypeOf } from './TileModifiers.js';
 
 /**
  * A building's `Provides` lands on every Token in its reach, an enemy's included (`TileModifiers`),
@@ -35,14 +32,6 @@ export const reachSource = (instanceId) => `reach:${instanceId}`;
  */
 const copied = new WeakMap();
 
-/** Whether a Token-borne modifier comes from a Token on the mat that is not an enemy. */
-function fromBuilding(mod) {
-    const from = mod?.fromTokenId;
-    if (!from) return false;
-    const typeId = BoardState.getTokenById(from)?.typeId;
-    return !!typeId && !isEnemyDef(getTokenType(typeId));
-}
-
 /**
  * Bring a live fight's borrowed building rules up to date: copied as it starts, and again on any
  * tick where its enemy Token's aggregator was rebuilt (a building placed, demolished, unpaid, or the
@@ -65,7 +54,7 @@ export function refresh(fight) {
     for (const mods of agg.modifiers.values()) {
         for (const mod of mods) {
             const side = lentSide(mod);
-            if (!side || !fromBuilding(mod)) continue;
+            if (!side || !buildingTypeOf(mod)) continue;
             const to = side === FIGHT_SIDE.HERO ? heroAgg : fight.aggregator;
             to?.addModifier({ ...mod, source });
         }

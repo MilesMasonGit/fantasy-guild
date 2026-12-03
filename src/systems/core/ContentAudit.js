@@ -356,12 +356,15 @@ function auditGuildOnlyAxes(out, where, def) {
     }
 }
 
-/** A hero-or-guild rule (Regen) on a Token: only a hero's gear, perks or a Guild Hall star reach anyone. */
+/**
+ * A hero-or-guild rule (Salvage) on a Token: only a hero's gear, perks or a Guild Hall star reach
+ * anyone. One a building in reach lends (Regen, `lentInReach`) is not named.
+ */
 function auditHeroOrGuildAxes(out, where, def) {
     for (const statement of statementsOf(def)) {
         if (statement?.keyword !== KEYWORD.PROVIDES) continue;
         const entry = getPaletteEntry(statement.payload?.type);
-        if (!entry?.heroOrGuild) continue;
+        if (!entry?.heroOrGuild || entry.lentInReach) continue;
         out.push(finding(where,
             `has a ${entry.label} rule, but a Token's ${entry.label} reaches nobody: only a hero's gear, ` +
             `perks or a Guild Hall star give it. Put it on an item, a perk or a star.`));

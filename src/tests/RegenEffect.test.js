@@ -188,7 +188,7 @@ describe('Regen raises it', () => {
         expect(h.hp.current).toBe(1);
     });
 
-    it('a building\'s Regen is not read', () => {
+    it('a hero at no Token reads no building\'s Regen (a building in reach: RegenInReach.test.js)', () => {
         const h = hero('Ana');
         expect(regenPerInterval(h)).toBe(1);
     });
@@ -201,17 +201,19 @@ describe('Regen as content', () => {
         expect(entry.buckets).toEqual(['percentage']);
     });
 
-    it('is offered on an item, a perk or a library effect, never on a Token', () => {
+    // A building in reach lends Regen too (the Healer's
+    // Tent), so it is offered on a Token as well, once.
+    it('is offered on an item, a perk, a library effect and a Token', () => {
         const types = (opts) => paletteForKeyword(KEYWORD.PROVIDES, false, opts).map(e => e.type);
         expect(types()).toContain(EFFECT_TYPES.HP_REGEN);
-        expect(types({ onToken: true })).not.toContain(EFFECT_TYPES.HP_REGEN);
+        expect(types({ onToken: true })).toContain(EFFECT_TYPES.HP_REGEN);
 
         const offered = (ctx) => slotsOf(regenRule(0.5), ctx).find(s => s.id === 'type').options.map(o => o.id);
         expect(offered({ carried: true })).toContain(EFFECT_TYPES.HP_REGEN);
         const onToken = slotsOf(regenRule(0.1), { onToken: true }).find(s => s.id === 'type');
         expect(onToken.options.filter(o => o.id === EFFECT_TYPES.HP_REGEN)).toHaveLength(1);
         expect(slotsOf({ ...regenRule(0.1), payload: { type: EFFECT_TYPES.YIELD, bucket: 'percentage', value: 0.1 } }, { onToken: true })
-            .find(s => s.id === 'type').options.map(o => o.id)).not.toContain(EFFECT_TYPES.HP_REGEN);
+            .find(s => s.id === 'type').options.filter(o => o.id === EFFECT_TYPES.HP_REGEN)).toHaveLength(1);
     });
 
     it('reads as the hero\'s on gear, and every hero\'s on a star', () => {
@@ -222,10 +224,12 @@ describe('Regen as content', () => {
         expect(starAmount(def, 1)).toBe('Regen +25%');
     });
 
-    it('a star may carry it; a Token carrying it is named by the content check', () => {
+    // A building's Regen reaches the heroes in its reach, so the content
+    // check no longer names a Token carrying it.
+    it('a star and a Token may carry it: the content check names neither', () => {
         expect(hallStarFindings({ sky: sky([regenRule(0.25)]), items: { item_oak_wood: {} } })).toEqual([]);
         const findings = auditContent().filter(f => f.where === 'Token "regen_hut"');
-        expect(findings.map(f => f.what).join(' ')).toMatch(/Regen/);
+        expect(findings.map(f => f.what).join(' ')).not.toMatch(/Regen/);
     });
 });
 

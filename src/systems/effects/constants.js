@@ -73,7 +73,7 @@ export const EFFECT_TYPES = {
     DODGE_CRIT: 'DODGE_CRIT',
     FAIL_CHANCE: 'FAIL_CHANCE', // Chance for failure/debuff
     // Regen: how fast a hero heals out of a fight, as a percentage on 1 HP every 10 s. From what the
-    // hero carries and the guild, never a Token — hero/regen.js.
+    // hero carries, the guild, and the buildings in reach of where the hero is — hero/regen.js.
     HP_REGEN: 'HP_REGEN',
     // Eat Threshold: points added to the share of max HP below which a hero eats Food (25 % alone),
     // read where the hero is: the enemy Token they fight, else the Token they work or wait by —
