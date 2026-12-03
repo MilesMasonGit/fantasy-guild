@@ -413,7 +413,9 @@ function tryToSpawn(instance, def, random, ctx) {
  *
  * Checked in that order, which is the order an attempt checks them.
  *
- * @returns {{state: string, nextInMs?: number, needs?: string[], count: number,
+ * Every status carries `intervalMs`, the whole wait between two attempts ({@link intervalOf}).
+ *
+ * @returns {{state: string, nextInMs?: number, intervalMs: number, needs?: string[], count: number,
  *            cap: number, familyLabel: string}|null} null when it is not a spawner
  */
 export function spawnerStatus(instanceId) {
@@ -422,8 +424,8 @@ export function spawnerStatus(instanceId) {
     if (!instance || !isSpawner(def)) return null;
 
     const family = familyOf(instance.typeId);
-    const base = { ...countsOf(instance, def), familyLabel: familyLabel(family) };
     const interval = intervalOf(def);
+    const base = { ...countsOf(instance, def), familyLabel: familyLabel(family), intervalMs: interval };
     const clock = Number(instance.clocks?.spawnMs) || 0;
 
     if (base.count >= base.cap) return { state: SPAWNER_STATE.AT_CAP, ...base };

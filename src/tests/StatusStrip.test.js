@@ -11,7 +11,7 @@ import { cardLifecycle, FAMILY_LINE } from '../ui/components/board/tokenCard.js'
 const TYPES = {
     forest: { name: 'Oak Forest', spawner: { spawns: [{ typeId: 'tree', weight: 1 }], allowance: 3, intervalMs: 20000 } },
     tree: { name: 'Oak Tree', respawn: { mode: 'regrow', into: 'stump' } },
-    stump: { name: 'Oak Stump', grows: { into: 'tree', afterMs: 60000, needsNearby: ['forest'] } },
+    stump: { name: 'Oak Stump', grows: { into: 'tree', afterMs: 60000 } },
     vein: { name: 'Copper Vein', respawn: { mode: 'refill', afterMs: 60000 } },
     spot: { name: 'Fishing Spot' },
     field: { name: 'Wheat Field' }
@@ -28,7 +28,6 @@ function src(overrides = {}) {
         demolishMs: 10000,
         eventLeave: () => null,
         spawnerStatus: () => null,
-        spawnInterval: (def) => def?.spawner?.intervalMs ?? 0,
         nextGrowth: () => null,
         field: () => null,
         respawn: () => null,
@@ -45,7 +44,7 @@ describe('what shows', () => {
         }));
         expect(strips).toHaveLength(1);
         expect(strips[0]).toMatchObject({
-            kind: TIMER_KIND.GROW, icon: 'regrow', line: 'Regrowing into an Oak Tree', time: '0:40',
+            kind: TIMER_KIND.REGROW, icon: 'regrow', line: 'Regrowing into an Oak Tree', time: '0:40',
             state: STRIP_STATE.RUNNING, progress: { inMs: 40000, totalMs: 60000 }
         });
         expect(strips[0].fill).toBeCloseTo(1 / 3, 5);
@@ -60,7 +59,7 @@ describe('what shows', () => {
 
     it('a spawner with a next spawn: a strip for the next one, and the Events keep "Spawns Oak Tree: 2/3"', () => {
         const forest = { id: 'f', typeId: 'forest' };
-        const s = src({ spawnerStatus: () => ({ state: 'spawning', count: 2, cap: 3, nextInMs: 5000 }) });
+        const s = src({ spawnerStatus: () => ({ state: 'spawning', count: 2, cap: 3, nextInMs: 5000, intervalMs: 20000 }) });
         expect(statusStrips(forest, s)).toEqual([expect.objectContaining({
             kind: TIMER_KIND.SPAWN, icon: 'spawn', line: 'Spawning an Oak Tree', time: '0:05', fill: 0.75
         })]);
@@ -70,7 +69,7 @@ describe('what shows', () => {
 
     it('a full spawner: no strip; its line reads "Spawns Oak Tree: 3/3"', () => {
         const forest = { id: 'f', typeId: 'forest' };
-        const s = src({ spawnerStatus: () => ({ state: 'at_cap', count: 3, cap: 3 }) });
+        const s = src({ spawnerStatus: () => ({ state: 'at_cap', count: 3, cap: 3, intervalMs: 20000 }) });
         expect(statusStrips(forest, s)).toEqual([]);
         expect(cardLifecycle(forest, TYPES.forest, s)[0]).toMatchObject({ label: 'Spawns Oak Tree', text: '3/3' });
     });
@@ -82,8 +81,8 @@ describe('what shows', () => {
     });
 
     it('a depleted vein: "Recharging" with its rest', () => {
-        const strips = statusStrips({ id: 'v', typeId: 'vein' }, src({ respawn: () => ({ mode: 'refill', resting: true, inMs: 15000, afterMs: 60000 }) }));
-        expect(strips[0]).toMatchObject({ kind: TIMER_KIND.RESPAWN, line: 'Recharging', time: '0:15', fill: 0.75 });
+        const strips = statusStrips({ id: 'v', typeId: 'vein' }, src({ respawn: () => ({ mode: 'refill', resting: true, inMs: 15000, totalMs: 60000, afterMs: 60000 }) }));
+        expect(strips[0]).toMatchObject({ kind: TIMER_KIND.REFRESH, line: 'Recharging', time: '0:15', fill: 0.75 });
     });
 
     it('a leaving spot: "Leaves the mat" with its stay', () => {
