@@ -128,6 +128,28 @@ export function buildCorpus() {
             addS(`axis:${entry.type}:dose:${kind}:flat-one`, S(KEYWORD.PROVIDES, { payload: { type: entry.type, bucket: 'flat', value: 1, category: kind } }));
         }
     }
+    // A building's combat rule on each side, as the palette's first bucket, up and down; and a few
+    // reaches, a style, a status and a type. Regen and the eat point from a building, here and on the mat.
+    for (const entry of MODIFIER_PALETTE.filter(e => e.heroOnly)) {
+        const bucket = entry.buckets?.[0] || 'flat';
+        for (const side of ['hero', 'enemy']) {
+            for (const value of [5, -5, 0]) {
+                addS(`side:${entry.type}:${side}:${value}`, S(KEYWORD.PROVIDES, { payload: { type: entry.type, bucket, value: bucket === 'percentage' ? value / 100 : value, side } }));
+            }
+        }
+    }
+    addS('side:DAMAGE:hero:melee', S(KEYWORD.PROVIDES, { payload: { type: 'DAMAGE', bucket: 'percentage', value: 0.05, category: 'melee', side: 'hero' } }));
+    addS('side:DAMAGE:hero:flat', S(KEYWORD.PROVIDES, { payload: { type: 'DAMAGE', bucket: 'flat', value: 2, side: 'hero' } }));
+    addS('side:DAMAGE:hero:not-a-side', S(KEYWORD.PROVIDES, { payload: { type: 'DAMAGE', bucket: 'percentage', value: 0.05, side: 'both' } }));
+    addS('side:TYPE_RESIST:enemy:fire', S(KEYWORD.PROVIDES, { payload: { type: 'TYPE_RESIST', bucket: 'flat', value: -25, category: 'fire', side: 'enemy' } }));
+    addS('side:TYPE_DAMAGE:hero:fire', S(KEYWORD.PROVIDES, { payload: { type: 'TYPE_DAMAGE', bucket: 'flat', value: 10, category: 'fire', side: 'hero' } }));
+    addS(`side:STATUS_IMMUNITY:enemy:${VENOM}`, S(KEYWORD.PROVIDES, { payload: { type: 'STATUS_IMMUNITY', bucket: 'flat', value: 1, category: VENOM, side: 'enemy' } }), statusNames);
+    addS(`side:STATUS_MAX_STACKS:hero:${VENOM}`, S(KEYWORD.PROVIDES, { payload: { type: 'STATUS_MAX_STACKS', bucket: 'flat', value: -1, category: VENOM, side: 'hero' } }), statusNames);
+    for (const reach of ['self', 'board', 'self_and_nearby']) {
+        addS(`side:DAMAGE:hero:reach:${reach}`, S(KEYWORD.PROVIDES, { payload: { type: 'DAMAGE', bucket: 'percentage', value: 0.05, side: 'hero' }, reach }));
+        addS(`lent:HP_REGEN:reach:${reach}`, S(KEYWORD.PROVIDES, { payload: { type: 'HP_REGEN', bucket: 'percentage', value: 0.1 }, reach }));
+        addS(`lent:EAT_THRESHOLD:reach:${reach}`, S(KEYWORD.PROVIDES, { payload: { type: 'EAT_THRESHOLD', bucket: 'flat', value: 5 }, reach }));
+    }
     addS('axis:unknown-type', S(KEYWORD.PROVIDES, { payload: { type: 'NOT_AN_AXIS', value: 3 } }));
     addS('axis:no-payload', S(KEYWORD.PROVIDES, { payload: undefined }));
     // A status is a library effect with a status block, named by its effect id.

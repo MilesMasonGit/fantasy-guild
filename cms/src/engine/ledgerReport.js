@@ -7,7 +7,7 @@ import { calibrationFindings } from './calibrationStatus.js';
 import { workspaceOriginFindings, baseWorldTables } from './ledgerWorld.js';
 import { plannedTables } from './ledger/world.js';
 import { economyFindings } from './ledger/economy.js';
-import { SKILLS, expandBearer, auditLifecycleBlocks, findUnknownRefs, toolFindings } from '../utils/constants';
+import { SKILLS, expandBearer, auditLifecycleBlocks, findUnknownRefs, toolFindings, fightReachFindings } from '../utils/constants';
 
 /**
  * The ledger's engines over the CMS workspace (`src/systems/progression/ledger/engine.js`): every entry's
@@ -53,8 +53,8 @@ const ENTITY_KEY = { Token: tokenKey, Item: itemKey, Recipe: recipeKey };
 /**
  * The game's own content rules (the same ones the Economy Audit and the game's boot audit run: a
  * lifecycle block the game refuses, a skill or job it does not have, a tool no hero can hold, a map
- * naming a missing Token) as ledger findings on the entry they name. Planned stubs are left out:
- * they are unfinished on purpose.
+ * naming a missing Token, a building's combat rule that reaches no fight) as ledger findings on the
+ * entry they name. Planned stubs are left out: they are unfinished on purpose.
  */
 export function gameRuleFindings(state = {}) {
     const library = state.effects || {};
@@ -79,6 +79,8 @@ export function gameRuleFindings(state = {}) {
     for (const f of auditLifecycleBlocks({ tokens, items, recipes, skills: SKILLS })) push(f, f.severity === 'warning' ? SEVERITY.INFO : SEVERITY.BLOCK);
     for (const f of findUnknownRefs({ tokens, items, recipes })) push(f, SEVERITY.BLOCK);
     for (const f of toolFindings({ items, tokens, recipes })) push(f, SEVERITY.WARN);
+    // A building's combat rule that reaches no fight blocks a pack; a side an item carries, ignored there, warns.
+    for (const f of fightReachFindings({ tokens, items, effects: library })) push(f, f.severity === 'warning' ? SEVERITY.WARN : SEVERITY.BLOCK);
     return out;
 }
 

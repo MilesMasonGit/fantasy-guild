@@ -6,7 +6,7 @@
 // reader in the running game and must not be deleted as dead code. `src/tests/CMSBoundary.test.js`
 // scans the CMS for these imports and fails if a named export goes missing.
 
-import { EFFECT_TYPES, TARGET_CATEGORIES, GIANT_HARVEST_SKILLS } from '../../systems/effects/constants.js';
+import { EFFECT_TYPES, TARGET_CATEGORIES, GIANT_HARVEST_SKILLS, FIGHT_SIDE } from '../../systems/effects/constants.js';
 import { COMBAT_SKILL_IDS } from './skillRegistry.js';
 import { DOSE_KIND_IDS } from './carriedKinds.js';
 import { effectTag } from './effectWords.js';
@@ -15,6 +15,10 @@ import { MAX_BUILD_DISCOUNT } from '../buildPrices.js';
 
 /** The work Quiet is read for: a Hideout's thefts. */
 const CRIME_SKILLS = Object.freeze(['crime']);
+
+/** A combat row's `fightSides`: read off the hero and off the enemy, or off the hero alone. */
+const BOTH_SIDES = Object.freeze([FIGHT_SIDE.HERO, FIGHT_SIDE.ENEMY]);
+const HERO_SIDE = Object.freeze([FIGHT_SIDE.HERO]);
 
 /**
  * Which effect axes content may be authored against, and in what shape.
@@ -184,13 +188,28 @@ export const MODIFIER_BUCKETS = ['flat', 'multiplier', 'percentage'];
  *
  * ## `heroOnly` — the axis reaches a person, never a tile
  *
- * Read off a **hero's** aggregator, so only an item (to its carrier) or an enemy
- * (to its opponent) can write it. A plain Token carrying one reaches nobody, and
- * both the sentence and `ContentAudit` say so. `STATUS_IMMUNITY` has the
- * same property and is not combat, so the property is declared rather than
- * inferred from a label.
+ * Read off a **hero's** aggregator or a fight's, so an item (to its carrier), an enemy
+ * (to its opponent) or a building (to the fights in its reach, through its `side`,
+ * `board/FightReach.js`) can write it. A building's rule with no side reaches nobody,
+ * and `core/fightReachRule.js` says so. `STATUS_IMMUNITY` has the same property and
+ * is not combat, so the property is declared rather than inferred from a label.
  *
- * @type {Array<{type: string, label: string, explains: string, shape: string, group: string, hint: string, inverted?: boolean, when: string, scales?: string}>}
+ * ## `lentInReach` — a building in reach lends it to the heroes there
+ *
+ * A `heroOrGuild` row a building may carry too: read at the hero's place (the Token they work, else
+ * the one their order is pinned to, `BoardState.placeTokenOf`; for the eat point in a fight, the
+ * enemy fought) beside what the hero holds and the guild gives. Regen counts the buildings in reach
+ * of the place; Eat Threshold every rule reaching it. The editors offer it on a Token and the boot
+ * audit does not name it there.
+ *
+ * ## `fightSides` — which side of a fight reads it
+ *
+ * Every `heroOnly` row: the sides whose numbers a fight reads it from, `hero` (the hero's aggregator)
+ * and `enemy` (the fight's). A building's fight rule names one in its payload's `side`
+ * (`core/fightReachRule.js`), and only a side the row lists is lent: a hero's Food Healing or Heal on
+ * Defeat has no enemy reader.
+ *
+ * @type {Array<{type: string, label: string, explains: string, shape: string, group: string, hint: string, inverted?: boolean, when: string, scales?: string, fightSides?: string[]}>}
  */
 export const MODIFIER_PALETTE = [
     // --- Production ---------------------------------------------------------
@@ -888,7 +907,9 @@ export const MODIFIER_PALETTE = [
     // --- Combat ---------------------------------------------------------
     //
     // ⚠️ Every row here has a live reader in `CombatFormulas` or
-    // `CombatAttackProcessor`, queried off `hero.aggregator`.
+    // `CombatAttackProcessor`, queried off `hero.aggregator` (and, for the rows whose
+    // `fightSides` lists `enemy`, off the fight's). A Token reaches the fights in its
+    // reach only through a rule's `side` (`board/FightReach.js`).
     //
     // `buckets: ['flat']` on all of them because `ModifierAggregator.query` —
     // which is what combat calls — sums flats and SKIPS percentage and
@@ -903,6 +924,7 @@ export const MODIFIER_PALETTE = [
         buckets: ['flat'],
         categories: 'combatStyle',
         heroOnly: true,
+        fightSides: BOTH_SIDES,
         fromGuild: true,
         shape: MODIFIER_SHAPES.DETERMINISTIC,
         group: 'Combat',
@@ -926,6 +948,7 @@ export const MODIFIER_PALETTE = [
         buckets: ['flat', 'percentage'],
         categories: 'combatStyle',
         heroOnly: true,
+        fightSides: BOTH_SIDES,
         fromGuild: true,
         shape: MODIFIER_SHAPES.DETERMINISTIC,
         group: 'Combat',
@@ -939,6 +962,7 @@ export const MODIFIER_PALETTE = [
         scales: 'value',
         buckets: ['flat'],
         heroOnly: true,
+        fightSides: BOTH_SIDES,
         fromGuild: true,
         shape: MODIFIER_SHAPES.DETERMINISTIC,
         group: 'Combat',
@@ -952,6 +976,7 @@ export const MODIFIER_PALETTE = [
         scales: 'value',
         buckets: ['flat'],
         heroOnly: true,
+        fightSides: BOTH_SIDES,
         fromGuild: true,
         shape: MODIFIER_SHAPES.DETERMINISTIC,
         group: 'Combat',
@@ -969,6 +994,7 @@ export const MODIFIER_PALETTE = [
         scales: 'value',
         buckets: ['flat'],
         heroOnly: true,
+        fightSides: BOTH_SIDES,
         fromGuild: true,
         categories: 'damageType',
         shape: MODIFIER_SHAPES.DETERMINISTIC,
@@ -983,6 +1009,7 @@ export const MODIFIER_PALETTE = [
         scales: 'value',
         buckets: ['flat'],
         heroOnly: true,
+        fightSides: BOTH_SIDES,
         fromGuild: true,
         categories: 'damageType',
         shape: MODIFIER_SHAPES.DETERMINISTIC,
@@ -1002,6 +1029,7 @@ export const MODIFIER_PALETTE = [
         scales: 'value',
         buckets: ['flat'],
         heroOnly: true,
+        fightSides: BOTH_SIDES,
         neverOnGuild: true,
         guildWhy: 'it lands only on the fighter struck',
         shape: MODIFIER_SHAPES.DETERMINISTIC,
@@ -1022,6 +1050,7 @@ export const MODIFIER_PALETTE = [
         buckets: ['percentage'],
         categories: 'combatStyle',
         heroOnly: true,
+        fightSides: BOTH_SIDES,
         fromGuild: true,
         carriedPercentage: true,
         inverted: true,
@@ -1038,6 +1067,7 @@ export const MODIFIER_PALETTE = [
         scales: 'value',
         buckets: ['percentage'],
         heroOnly: true,
+        fightSides: HERO_SIDE,
         shape: MODIFIER_SHAPES.DETERMINISTIC,
         group: 'Combat',
         hint: 'How much a meal heals in a fight. -50% heals half, rounded halves up (Burn). On a lingering effect.'
@@ -1045,8 +1075,8 @@ export const MODIFIER_PALETTE = [
     {
         /**
          * Read by `hero/regen.js` as a hero heals out of a fight: from what the hero carries (gear,
-         * perks, a lingering effect) and from the guild (a Guild Hall star). `heroOrGuild`: never
-         * from a Token, so a building's Regen is not offered (`paletteForKeyword`) and reaches nobody.
+         * perks, a lingering effect), from the guild (a Guild Hall star), and from the buildings in
+         * reach of where the hero is (`lentInReach`: the Token they work or the camp they wait by).
          */
         type: EFFECT_TYPES.HP_REGEN,
         reads: { up: (n) => `heal ${n} faster out of a fight`, down: (n) => `heal ${n} slower out of a fight` },
@@ -1056,9 +1086,30 @@ export const MODIFIER_PALETTE = [
         scales: 'value',
         buckets: ['percentage'],
         heroOrGuild: true,
+        lentInReach: true,
         shape: MODIFIER_SHAPES.DETERMINISTIC,
         group: 'Combat',
-        hint: 'How fast a hero heals out of a fight (1 health every 10 s). +50% heals half again as much. On gear, a perk or a Guild Hall star, never a building.'
+        hint: 'How fast a hero heals out of a fight (1 health every 10 s). +50% heals half again as much. On gear, a perk, a Guild Hall star or a building: a building\'s heals the heroes in its reach (at the Token they work or the camp they wait by), never in a fight.'
+    },
+    {
+        /**
+         * Read by `ConsumptionSystem.eatPointOf` for a hurt hero holding Food: points added to the
+         * 25 % (`CONSUME_THRESHOLD`) below which they eat, from every scope of where they are (the
+         * enemy they fight, else the Token they work or wait by: the rules reaching it, the guild's
+         * and what the hero carries). No limit of its own: a hero at full HP never eats.
+         */
+        type: EFFECT_TYPES.EAT_THRESHOLD,
+        reads: { up: (n) => `eat Food ${n} sooner`, down: (n) => `eat Food ${n} later` },
+        label: 'Eat Threshold',
+        explains: 'When a hero eats Food (normally below 25% HP)',
+        when: 'never',
+        scales: 'value',
+        buckets: ['flat'],
+        heroOrGuild: true,
+        lentInReach: true,
+        shape: MODIFIER_SHAPES.DETERMINISTIC,
+        group: 'Combat',
+        hint: 'Points added to the share of HP below which a hero eats Food (25% alone): 5 makes them eat below 30%. Read where the hero is, in a fight or out: the enemy they fight, else the Token they work or the camp they wait by, from the buildings in reach there, what the hero carries and the guild. Several add up; a hero at full HP never eats.'
     },
 
     // The combat tricks (Second Wind, Unbreakable, Twin Shot and Double Cast, Shadowstep): each read
@@ -1078,6 +1129,7 @@ export const MODIFIER_PALETTE = [
         buckets: ['flat'],
         categories: 'combatStyle',
         heroOnly: true,
+        fightSides: HERO_SIDE,
         fromGuild: true,
         shape: MODIFIER_SHAPES.DETERMINISTIC,
         group: 'Combat',
@@ -1101,6 +1153,7 @@ export const MODIFIER_PALETTE = [
         buckets: ['flat'],
         categories: 'combatStyle',
         heroOnly: true,
+        fightSides: HERO_SIDE,
         fromGuild: true,
         shape: MODIFIER_SHAPES.PROC,
         group: 'Combat',
@@ -1124,6 +1177,7 @@ export const MODIFIER_PALETTE = [
         buckets: ['flat'],
         categories: 'combatStyle',
         heroOnly: true,
+        fightSides: HERO_SIDE,
         fromGuild: true,
         shape: MODIFIER_SHAPES.PROC,
         group: 'Combat',
@@ -1147,6 +1201,7 @@ export const MODIFIER_PALETTE = [
         buckets: ['flat'],
         categories: 'combatStyle',
         heroOnly: true,
+        fightSides: HERO_SIDE,
         fromGuild: true,
         shape: MODIFIER_SHAPES.PROC,
         group: 'Combat',
@@ -1165,6 +1220,7 @@ export const MODIFIER_PALETTE = [
         // looking to the author as though it did something.
         buckets: ['flat'],
         heroOnly: true,
+        fightSides: BOTH_SIDES,
         categories: 'status',
         shape: MODIFIER_SHAPES.DETERMINISTIC,
         group: 'Protection',
@@ -1179,6 +1235,7 @@ export const MODIFIER_PALETTE = [
         scales: 'value',
         buckets: ['flat'],
         heroOnly: true,
+        fightSides: BOTH_SIDES,
         categories: 'status',
         shape: MODIFIER_SHAPES.DETERMINISTIC,
         group: 'Protection',
@@ -1267,13 +1324,14 @@ export function clampModifierValue(entry, value) {
  *
  * @returns {{isBuff: boolean, text: string}|null}
  */
-export function describeModifierDirection(entry, value, bucket = 'percentage') {
+export function describeModifierDirection(entry, value, bucket = 'percentage', side = undefined) {
     if (!entry || entry.shape !== MODIFIER_SHAPES.DETERMINISTIC) return null;
     const n = Number(value);
     if (!Number.isFinite(n) || n === 0) return null;
 
     // As the badge and the rules text write it: good is always plus, so Speed reads "+5%" for -5%.
-    const { text, against } = effectTag(entry, { type: entry.type, bucket, value: n });
+    // A building's rule on the enemies in reach is a buff when it hurts them.
+    const { text, against } = effectTag(entry, { type: entry.type, bucket, value: n, ...(side ? { side } : {}) });
     return { isBuff: !against, text: `${text} — ${against ? 'a penalty' : 'a buff'}.` };
 }
 
@@ -1285,6 +1343,11 @@ export function getPaletteEntry(type) {
 /** What an effect means in a player's words (its `explains`), or null for a type with no entry. */
 export function effectExplains(type) {
     return getPaletteEntry(type)?.explains || null;
+}
+
+/** Whether a fight reads this row off `side` (`'hero'` or `'enemy'`): its `fightSides` lists it. */
+export function readsOnSide(entry, side) {
+    return !!entry?.fightSides?.includes(side);
 }
 
 /**

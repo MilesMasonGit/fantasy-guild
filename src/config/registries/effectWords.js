@@ -1,6 +1,6 @@
 // an effect as a short tag: its name, then its number, the way its badge writes it
 
-import { EFFECT_TYPES } from '../../systems/effects/constants.js';
+import { EFFECT_TYPES, FIGHT_SIDE } from '../../systems/effects/constants.js';
 import { chanceFigure, chanceText, timesText, lengthText } from '../../utils/Formatters.js';
 
 /**
@@ -46,13 +46,25 @@ export function effectName(entry, type = entry?.type) {
     return entry?.label || String(type || '').toLowerCase();
 }
 
+/** Axes whose more works against the fighter carrying them, though their sign reads as more (Sunder). */
+const AGAINST_BEARER = new Set([EFFECT_TYPES.SUNDER]);
+
 /**
- * A payload's number as its badge writes it, and whether it works against its bearer.
+ * A payload's number as its badge writes it, and whether it works against the player: against its
+ * bearer, or, for a building's rule on the enemies in its reach (`side: 'enemy'`), for them.
  * @param {object|null} entry the payload's palette entry (`getPaletteEntry`)
- * @param {{type: string, bucket?: string, value: number}} payload
+ * @param {{type: string, bucket?: string, value: number, side?: string}} payload
  * @returns {{text: string, against: boolean}}
  */
 export function effectAmount(entry, payload) {
+    const amount = bearerAmount(entry, payload);
+    if (payload?.side !== FIGHT_SIDE.ENEMY || !(Number(payload?.value) || 0)) return amount;
+    const againstBearer = AGAINST_BEARER.has(payload.type) ? !amount.against : amount.against;
+    return { ...amount, against: !againstBearer };
+}
+
+/** {@link effectAmount} from the bearer's view. */
+function bearerAmount(entry, payload) {
     const v = Number(payload?.value) || 0;
     if (entry?.shape === PROC || payload?.type === EFFECT_TYPES.BONUS_DROP) {
         return { text: chanceAmountText(v), against: entry?.harmful ? v > 0 : v < 0 };

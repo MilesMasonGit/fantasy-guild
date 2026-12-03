@@ -5,15 +5,18 @@ import { applyThreeBucket } from '../effects/ModifierAggregator.js';
 import { getGlobalAggregator } from '../effects/GuildModifiers.js';
 import { modifierStatements } from '../effects/LiveEffects.js';
 import { loadoutStatements } from './HeroEffects.js';
+import { placeTokenOf } from '../board/BoardState.js';
+import { buildingShares } from '../board/TileModifiers.js';
 
 /**
  * Regen: how much a hero heals out of a fight, the base (`REGEN_CONFIG.hp`) moved by the Regen
- * the hero carries (gear, perks, a lingering effect) and the guild gives (a Guild Hall star, a
- * Region's rule), all in one set of buckets. A Token's Regen is never read: no building heals yet.
+ * the hero carries (gear, perks, a lingering effect), the guild gives (a Guild Hall star, a
+ * Region's rule) and the buildings in reach of where the hero is lend (a Healer's Tent beside the
+ * Token they work or the camp they wait by, `BoardState.placeTokenOf`), all in one set of buckets.
  */
 
 /** Where one Regen contribution came from. */
-export const REGEN_FROM = Object.freeze({ GEAR: 'gear', PERK: 'perk', CARRIED: 'carried', GUILD: 'guild' });
+export const REGEN_FROM = Object.freeze({ GEAR: 'gear', PERK: 'perk', CARRIED: 'carried', GUILD: 'guild', REACH: 'reach' });
 
 function bucketOf(bucket) {
     if (bucket === 'flat' || bucket === 'additive') return 'flat';
@@ -23,7 +26,9 @@ function bucketOf(bucket) {
 
 /**
  * Every Regen contribution reaching `hero`, in order: their loadout (gear, then perks), their
- * lingering effects, then the guild's. Each `{ from, bucket, value, statement?, modifier? }`.
+ * lingering effects, the guild's, then the buildings' in reach of their place. Each
+ * `{ from, bucket, value, statement?, modifier?, fromTokenId?, typeId? }` (a building's names the
+ * Token it came from and its type).
  */
 export function regenContributions(hero) {
     const out = [];
@@ -48,6 +53,13 @@ export function regenContributions(hero) {
     guild.collectMultipliers(EFFECT_TYPES.HP_REGEN, undefined, trace);
     guild.collectPercentages(EFFECT_TYPES.HP_REGEN, undefined, trace);
     for (const { bucket, value, modifier } of trace) out.push({ from: REGEN_FROM.GUILD, bucket, value, modifier });
+
+    const place = placeTokenOf(hero.id);
+    if (place) {
+        for (const { bucket, value, modifier, typeId } of buildingShares(place, EFFECT_TYPES.HP_REGEN)) {
+            out.push({ from: REGEN_FROM.REACH, bucket, value, modifier, fromTokenId: modifier.fromTokenId, typeId });
+        }
+    }
     return out;
 }
 

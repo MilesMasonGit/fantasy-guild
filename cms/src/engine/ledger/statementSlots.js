@@ -10,8 +10,9 @@ import { isWorkMoment, FIGHT_START } from '../../../../src/systems/core/consumab
 import { ROLES, getRole } from '../../../../src/config/registries/roleRegistry.js';
 import { REACHES, reachOf, getReach } from '../../../../src/config/registries/reachRegistry.js';
 import {
-    TARGET_MODES, getPaletteEntry, bucketsFor, describeModifierDirection, clampModifierValue
+    TARGET_MODES, getPaletteEntry, bucketsFor, describeModifierDirection, clampModifierValue, readsOnSide
 } from '../../../../src/config/registries/modifierPalette.js';
+import { FIGHT_SIDE } from '../../../../src/systems/effects/constants.js';
 import { statusBlockOf } from '../../../../src/systems/effects/effectLibrary.js';
 import { RESTRICTION_KINDS, getRestrictionKind } from '../../../../src/config/registries/restrictionPalette.js';
 import { FILTER_KINDS, filtersOf } from '../../../../src/config/registries/filterRegistry.js';
@@ -279,6 +280,35 @@ function lifetimeSlots(payload, onFightMoment, onWorkMoment = false, onFightStar
     ];
 }
 
+/**
+ * A combat rule's "who it changes" (`payload.side`, `core/fightReachRule.js`): blank on an item or
+ * an enemy (the hero who has it, or fights it); on a building, the heroes fighting an enemy in its
+ * reach, or the enemies standing there where an enemy reads the row. Offered on a Token's rules that
+ * are not an enemy's, and kept wherever one is set, so it can be seen and cleared.
+ */
+function sideSlots(entry, payload, ctx) {
+    if (!entry?.heroOnly) return [];
+    const building = !!ctx.onToken && !ctx.enemyHeld && !ctx.carried;
+    if (!building && !payload.side) return [];
+    const enemySide = readsOnSide(entry, FIGHT_SIDE.ENEMY) || payload.side === FIGHT_SIDE.ENEMY;
+    return [{
+        id: 'side', kind: SLOT_KIND.VOCABULARY, label: 'who it changes', optional: true,
+        value: payload.side || '',
+        options: [
+            option('', 'the hero who has it or fights it', 'An item\'s rule helps the hero who has it, an enemy\'s changes the hero fighting it. A building\'s needs a side, or it reaches no fight.'),
+            option(FIGHT_SIDE.HERO, 'heroes fighting in reach', 'Every hero fighting an enemy that stands in this building\'s reach, for that fight.'),
+            ...(enemySide ? [option(FIGHT_SIDE.ENEMY, 'enemies in reach', 'Every enemy standing in this building\'s reach, in all its fights.')] : [])
+        ],
+        hint: 'Only a building\'s combat rule reaches the fights in its reach, and only through its side.',
+        patch: v => {
+            const next = { ...payload };
+            if (v) next.side = v; else delete next.side;
+            if (v === FIGHT_SIDE.ENEMY && entry.categories === 'combatStyle') delete next.category;
+            return { payload: next };
+        }
+    }];
+}
+
 /** The payload slots for one keyword. Each returns `[]` where it has none. */
 function payloadSlots(statement, ctx) {
     const payload = statement?.payload || {};
@@ -337,7 +367,7 @@ function payloadSlots(statement, ctx) {
                         ...paletteForKeyword(KEYWORD.PROVIDES, undefined, { onToken: !!ctx.onToken }).map(p => option(p.type, p.label, p.hint)),
                         ...(entry?.retired ? [option(entry.type, `${entry.label} (retired)`, entry.hint)] : []),
                         // Kept on a Token that already holds one, so the value still shows (the content check names it).
-                        ...(entry?.heroOrGuild && ctx.onToken ? [option(entry.type, entry.label, entry.hint)] : []),
+                        ...(entry?.heroOrGuild && !entry.lentInReach && ctx.onToken ? [option(entry.type, entry.label, entry.hint)] : []),
                         // A number the game no longer has (flat Armor, gone with damage types) still shows, so it can be seen and deleted.
                         ...(!entry && payload.type ? [option(payload.type, `${payload.type} (does nothing)`, 'The game has no such number: delete the rule.')] : [])
                     ],
@@ -367,7 +397,7 @@ function payloadSlots(statement, ctx) {
                      * ⚠️ The buff-or-penalty reading, which the sign alone does not give: +5% on Yield is a
                      * gift, +5% on Work Time a punishment. The palette's `inverted` knows which axes run backwards.
                      */
-                    note: describeModifierDirection(entry, payload.value, payload.bucket)?.text,
+                    note: describeModifierDirection(entry, payload.value, payload.bucket, payload.side)?.text,
                     patch: v => {
                         const typed = Number(v) || 0;
                         const stored = (payload.bucket === 'percentage' && entry?.shape !== 'proc')
@@ -376,7 +406,10 @@ function payloadSlots(statement, ctx) {
                         return { payload: { ...payload, value: clampModifierValue(entry, stored) } };
                     }
                 }]),
-                ...(entry?.categories ? [{
+                ...sideSlots(entry, payload, ctx),
+                // An enemy fights in no style: a building's enemy-side rule offers none (one left set
+                // keeps its picker, to be cleared).
+                ...(entry?.categories && !(payload.side === FIGHT_SIDE.ENEMY && entry.categories === 'combatStyle' && !payload.category) ? [{
                     // ⚠️ Optional: an unset skill scope means "any", so the editor must not paint it as a
                     // blank that needs filling.
                     id: 'category', kind: SLOT_KIND.VOCABULARY, label: 'only for', optional: true,
