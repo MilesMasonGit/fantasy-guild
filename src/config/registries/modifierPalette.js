@@ -209,6 +209,13 @@ export const MODIFIER_BUCKETS = ['flat', 'multiplier', 'percentage'];
  * (`core/fightReachRule.js`), and only a side the row lists is lent: a hero's Food Healing or Heal on
  * Defeat has no enemy reader.
  *
+ * ## `statusStrength` — a status carrying it adds its landings up
+ *
+ * A status whose rules provide such a row (Thorns) has a strength (`effectLibrary.statusHasStrength`):
+ * each landing that counts adds its tier, and its rules count once per point of strength instead of
+ * once per stack, so Thorns 2 from armour and Thorns 3 from an elixir make Thorns 5. Its stacks still
+ * count landings and stop at the status's cap, as any status's (`LiveEffects`).
+ *
  * @type {Array<{type: string, label: string, explains: string, shape: string, group: string, hint: string, inverted?: boolean, when: string, scales?: string, fightSides?: string[]}>}
  */
 export const MODIFIER_PALETTE = [
@@ -1110,6 +1117,26 @@ export const MODIFIER_PALETTE = [
         shape: MODIFIER_SHAPES.DETERMINISTIC,
         group: 'Combat',
         hint: 'Points added to the share of HP below which a hero eats Food (25% alone): 5 makes them eat below 30%. Read where the hero is, in a fight or out: the enemy they fight, else the Token they work or the camp they wait by, from the buildings in reach there, what the hero carries and the guild. Several add up; a hero at full HP never eats.'
+    },
+    {
+        /**
+         * Read by `CombatAttackProcessor` on each hit that lands on its bearer while both still stand:
+         * the striker loses it as health. Only a status carries it (`LiveEffects.thornsOf`), so Status
+         * Immunity and Status Stack Limit reach every source. Not a fight-reach row (no `heroOnly`, no
+         * `fightSides`): no building gives it.
+         */
+        type: EFFECT_TYPES.THORNS,
+        label: 'Thorns',
+        explains: 'Attackers take damage each hit',
+        when: 'never',
+        scales: 'value',
+        buckets: ['flat'],
+        statusStrength: true,
+        neverOnGuild: true,
+        guildWhy: 'it is a status, and lands only on a fighter',
+        shape: MODIFIER_SHAPES.DETERMINISTIC,
+        group: 'Combat',
+        hint: 'Damage whoever lands a hit on the bearer takes, each hit: no resistance cuts it, it never crits, and it can defeat. Put it on a status (Thorns 1) and give that status with Applies: worn gear "when this hero\'s fight starts" (every fight), an elixir (its fights), an enemy\'s move on itself or its On Engaged rule on the enemy. Each landing adds its tier: tier 2 and tier 3 make Thorns 5. Let the status stack as many times as sources should add (3). On anything but a status it does nothing.'
     },
 
     // The combat tricks (Second Wind, Unbreakable, Twin Shot and Double Cast, Shadowstep): each read

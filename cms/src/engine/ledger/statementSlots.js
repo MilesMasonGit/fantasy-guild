@@ -13,7 +13,7 @@ import {
     TARGET_MODES, getPaletteEntry, bucketsFor, describeModifierDirection, clampModifierValue, readsOnSide
 } from '../../../../src/config/registries/modifierPalette.js';
 import { FIGHT_SIDE } from '../../../../src/systems/effects/constants.js';
-import { statusBlockOf } from '../../../../src/systems/effects/effectLibrary.js';
+import { statusBlockOf, statusHasStrength } from '../../../../src/systems/effects/effectLibrary.js';
 import { RESTRICTION_KINDS, getRestrictionKind } from '../../../../src/config/registries/restrictionPalette.js';
 import { FILTER_KINDS, filtersOf } from '../../../../src/config/registries/filterRegistry.js';
 import { MAGNITUDE_KIND, statsForRoles } from '../../../../src/config/registries/magnitudeRegistry.js';
@@ -181,6 +181,7 @@ function appliesSlots(statement, ctx) {
      */
     const isStatus = (id) => !!statusBlockOf(ctx?.effects?.[id]);
     const status = isStatus(payload.effectId);
+    const strong = status && statusHasStrength(ctx.effects[payload.effectId]);
     const onFightMoment = isFightMoment(statement?.when?.event);
     const onWorkMoment = isWorkMoment(statement?.when?.event);
     return [
@@ -188,7 +189,8 @@ function appliesSlots(statement, ctx) {
             id: 'effectId', kind: SLOT_KIND.VOCABULARY, label: 'effect',
             value: payload.effectId || '',
             options: Object.values(ctx?.effects || {}).map(e => option(e.id, e.name || e.id, statusBlockOf(e) ? 'A status.' : '')),
-            note: status ? 'A status: it lasts its fight (or its ticks), whatever this rule says.' : null,
+            note: strong ? 'A status with a strength: each landing adds its tier, so sources add up. It lasts its fight (or its ticks), whatever this rule says.'
+                : status ? 'A status: it lasts its fight (or its ticks), whatever this rule says.' : null,
             patch: v => {
                 const { statusId, stacks, ...rest } = payload;
                 void statusId; void stacks;

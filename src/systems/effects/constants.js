@@ -55,6 +55,9 @@ export const EFFECT_TYPES = {
     BETTER_CATCH: 'BETTER_CATCH',
     // Moves how many stacks of one status (the category, a status effect's id) can build up on the bearer — LiveEffects.
     STATUS_MAX_STACKS: 'STATUS_MAX_STACKS',
+    // Thorns: damage whoever lands a hit on the bearer takes, from the bearer's statuses only, every
+    // source added (`LiveEffects.thornsOf`) — CombatAttackProcessor.
+    THORNS: 'THORNS',
     // How long the bearer's swing takes, as a percentage: negative is faster — CombatFormulas.
     SWING_TIME: 'SWING_TIME',
     // How much a meal heals the bearer, as a percentage (Burn: -50%); drinks never heal — ConsumptionSystem.

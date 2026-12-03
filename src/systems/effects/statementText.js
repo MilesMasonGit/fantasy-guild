@@ -1,5 +1,5 @@
 import { KEYWORD, WHEN, getKeyword, statementsOf, effectEntryOf, firingChanceOf } from './statements.js';
-import { statusBlockOf } from './effectLibrary.js';
+import { statusBlockOf, statusHasStrength } from './effectLibrary.js';
 import { MODIFIER_SHAPES } from '../../config/registries/modifierPalette.js';
 import { getTriggerEvent, isFightMoment, isCarriedMoment, everyOf, healthBelowOf, momentWords } from '../../config/registries/triggerRegistry.js';
 import { getRestrictionKind, limitOf } from '../../config/registries/restrictionPalette.js';
@@ -1060,6 +1060,11 @@ const EFFECT_LINES = {
             return segs(who, ' ', c.T(c.who ? 'eat Food' : 'eats Food'), ' ', c.n, ' ', way, below);
         }
     },
+    // A fighter's own, from a status: never a place.
+    [EFFECT_TYPES.THORNS]: {
+        placed: true,
+        line: (c) => segs(c.T('Attackers take'), ' ', c.n, ' ', c.T(c.up ? 'damage each hit' : 'less damage each hit'))
+    },
     [EFFECT_TYPES.KILL_HEAL]: {
         line: (c) => (c.who
             ? segs(whoSegments(c, { capital: true }), ' ', c.T('heal'), ' ', c.n, ' ', c.T(c.up ? 'health on each defeat' : 'less health on each defeat'))
@@ -1469,9 +1474,14 @@ export function rulesLinesOf(def, names = {}) {
 export function statusLineOf(entry) {
     const block = statusBlockOf(entry);
     if (!block) return '';
-    const stacking = block.stacks > 1
-        ? `stacks up to ${block.stacks}, its rules once per stack`
-        : 'does not stack (landing again renews it)';
+    const strong = statusHasStrength(entry);
+    const stacking = strong
+        ? (block.stacks > 1
+            ? `each landing adds its tier, up to ${block.stacks} landings, and its rules count once per tier`
+            : 'only its first landing counts, at its tier')
+        : block.stacks > 1
+            ? `stacks up to ${block.stacks}, its rules once per stack`
+            : 'does not stack (landing again renews it)';
     const lasting = block.ticks
         ? `lasts ${block.ticks} ${block.ticks === 1 ? 'tick' : 'ticks'}, never past the fight`
         : 'lasts until the fight ends';
