@@ -156,6 +156,13 @@ describe('the camera between the mat and the Hall sky', () => {
         expect(added.mock.calls.filter(([type]) => type === 'keydown')).toHaveLength(0);
     });
 
+    it('clips the Hall screen up and down to its own box, so a tall chart never draws over the mat', () => {
+        const s = setup();
+        s.go({ open: true });
+        expect(s.stage().className).toContain('overflow-y-clip');
+        expect(s.stage().className).toContain('overflow-x-visible');
+    });
+
     it('opening glides the mat, the Hall and the whole backdrop up together, the sky above the table', () => {
         const s = setup();
         s.go({ open: true });

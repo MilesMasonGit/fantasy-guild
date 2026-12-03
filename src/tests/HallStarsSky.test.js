@@ -6,7 +6,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import React from 'react';
 import { render, act, cleanup, fireEvent } from '@testing-library/react';
 import {
-    GuildHallBoard, webSize, panLimit, clampPan, MIN_SKY_SCALE, WEB_W, WEB_H, WEB_UNIT_PX, SKY_SPACING
+    GuildHallBoard, webSize, panLimit, clampPan, panToCentre, MIN_SKY_SCALE, WEB_W, WEB_H, WEB_UNIT_PX, SKY_SPACING
 } from '../ui/components/board/GuildHallBoard.jsx';
 import { GuildUpgradeInspection } from '../ui/components/drawer/GuildUpgradeInspection.jsx';
 import { GuildHallEffectsList, hallEffectsNow } from '../ui/components/board/GuildHallEffectsPopover.jsx';
@@ -90,6 +90,25 @@ describe('the sky grows to hold its stars, and drags when too big', () => {
         expect(limit).toEqual({ x: 400, y: 150 });
         expect(clampPan({ x: 900, y: -500 }, limit)).toEqual({ x: 400, y: -150 });
         expect(MIN_SKY_SCALE).toBeGreaterThan(0.5);
+    });
+
+    it('pans a picked star to the view middle, held inside the limit', () => {
+        const board = { w: 2000, h: 1200 };
+        const limit = { x: 400, y: 150 };
+        expect(panToCentre({ x: 1000, y: 600 }, board, limit)).toEqual({ x: 0, y: 0 });
+        expect(panToCentre({ x: 1200, y: 500 }, board, limit)).toEqual({ x: -200, y: 100 });
+        expect(panToCentre({ x: 100, y: 1100 }, board, limit)).toEqual({ x: 400, y: -150 });
+        const none = panToCentre({ x: 100, y: 1100 }, board, { x: 0, y: 0 });
+        expect([none.x + 0, none.y + 0]).toEqual([0, 0]);
+    });
+
+    it('rings only the selected star icon', () => {
+        const { container, rerender } = renderWeb();
+        expect(container.querySelector('[data-star-ring]')).toBeNull();
+        rerender(React.createElement(GuildHallBoard, { selectedUpgradeId: 'roster_size' }));
+        const rings = container.querySelectorAll('[data-star-ring]');
+        expect(rings).toHaveLength(1);
+        expect(rings[0].closest('[data-hall-node]').getAttribute('data-hall-node')).toBe('roster_size');
     });
 
     it('draws no smaller than the floor, so a crowded sky can be dragged instead', () => {
