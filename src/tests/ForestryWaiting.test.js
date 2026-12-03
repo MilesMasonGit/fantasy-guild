@@ -38,9 +38,13 @@ const plain = (id, name, extra) => ({ id, name, tokenType: 'resource', rarity: '
 const felling = { skill: 'forestry', skillRequired: 1, cycleTimeMs: 1000, xp: 1, inputs: [],
     outputs: [{ itemId: 'item_oak_wood', chance: 100, minQty: 1, maxQty: 1 }] };
 registerTokenTypes({
-    fw_forest: plain('fw_forest', 'Test Oak Forest', { tokenType: 'buff' }),
+    // It plants the Oaks, so it owns them and their Stumps; it plants nothing within these tests.
+    fw_forest: plain('fw_forest', 'Test Oak Forest', {
+        tokenType: 'spawner',
+        spawner: { spawns: [{ typeId: 'fw_tree', weight: 1 }, { typeId: 'fw_axe_tree', weight: 1 }], allowance: 1, intervalMs: 1e9 }
+    }),
     fw_tree: plain('fw_tree', 'Test Oak', { uses: 2, requiresHero: true, staysPut: true, config: felling, respawn: { mode: 'regrow', into: 'fw_stump' } }),
-    fw_stump: plain('fw_stump', 'Test Oak Stump', { grows: { into: 'fw_sapling', afterMs: 20000, needsNearby: ['fw_forest'], cost: [{ itemId: SEEDLING, quantity: 1 }] } }),
+    fw_stump: plain('fw_stump', 'Test Oak Stump', { grows: { into: 'fw_sapling', afterMs: 20000, cost: [{ itemId: SEEDLING, quantity: 1 }] } }),
     fw_sapling: plain('fw_sapling', 'Test Oak Sapling', { artSize: 'small', grows: { into: 'fw_tree', afterMs: 10000 } }),
     fw_axe_tree: plain('fw_axe_tree', 'Test Axe Oak', { uses: 2, requiresHero: true, config: felling, needsTool: { kind: 'woodaxe', minTier: 1 }, respawn: { mode: 'regrow', into: 'fw_axe_stump' } }),
     fw_axe_stump: plain('fw_axe_stump', 'Test Axe Stump', { grows: { into: 'fw_axe_tree', afterMs: 20000 } }),
@@ -173,7 +177,8 @@ describe('nothing on its way back is nothing to wait for', () => {
     });
 
     it('a hero who could not fell what it grows into (no woodaxe in hand) does not wait on it', () => {
-        put('fw_axe_stump', TREE.x, TREE.y);
+        const forest = put('fw_forest', TREE.x + 150, TREE.y);
+        BoardState.setTether(put('fw_axe_stump', TREE.x, TREE.y), forest.id);
         const camp = put('fw_logging', TREE.x, TREE.y + 160);
         expect(Orders.orderAt('forester', { x: camp.x, y: camp.y }).success).toBe(true);
         run(1000);

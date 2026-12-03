@@ -5,7 +5,7 @@ import { EFFECT_TYPES } from '../../../../src/systems/effects/constants.js';
 import { expandBearer } from '../../../../src/systems/effects/effectLibrary.js';
 import { reachOf, reachCovers, RELATION } from '../../../../src/config/registries/reachRegistry.js';
 import { targetModeMatches, matchesFilters, FILTER_NEEDS } from '../../../../src/config/registries/filterRegistry.js';
-import { respawnOf, growsTermsOf, campOf, fieldOf } from '../../../../src/config/registries/tokenConstants.js';
+import { respawnOf, campOf, fieldOf } from '../../../../src/config/registries/tokenConstants.js';
 import { toolOf, toolMeets, toolItemFor } from '../../../../src/config/registries/toolKinds.js';
 import { spotOf, arrivesByItself, spotRateOf } from '../../../../src/config/registries/fishingSpots.js';
 import { getCategoryDef } from '../../../../src/config/registries/equipmentCategories.js';
@@ -342,9 +342,14 @@ export function buildProfiles(book, {
             return ctx;
         }
 
-        // What it needs to come back at all: the neighbour of its refill, or of any step of its regrowth.
+        // What it needs to come back at all: the owner of its refill (a bridge), or of any step of its
+        // regrowth (a Stump's Forest, worked out from the spawners).
         const respawn = respawnOf(def);
-        const needs = [...(respawn?.mode === 'refill' ? respawn.needsNearby : []), ...chain.slice(1).flatMap(step => growsTermsOf(step).needsNearby)];
+        const groves = book.groves();
+        const needs = [
+            ...(respawn?.mode === 'refill' ? respawn.needsNearby : []),
+            ...chain.slice(1).flatMap(step => (step.id && groves.needsGrove(step.id) ? groves.ownersOf(step.id) : []))
+        ];
         ctx.family = familySpawnerOf(book, def, spawners);
         for (const id of new Set(needs)) if (book.token(id)) ctx.required.push(id);
         if (ctx.family && !ctx.required.includes(ctx.family) && needs.length === 0) {

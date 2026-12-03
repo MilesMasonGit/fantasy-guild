@@ -166,6 +166,11 @@ function registerFixtures() {
             id: STUMP, name: 'Fixture Stump', tokenType: 'resource', rarity: 'common', theme: 'fixture', uses: null,
             sprite: 't_stump_oak', requiresHero: false, config: null, grows: { into: TREE, afterMs: REGROW_MS }
         },
+        // It plants the Tree, so it owns the Tree and its Stump; it plants nothing within these tests.
+        fixture_sc_grove: {
+            id: 'fixture_sc_grove', name: 'Fixture Grove', tokenType: 'spawner', rarity: 'common', theme: 'fixture', uses: null,
+            sprite: 's_nature', requiresHero: false, spawner: { spawns: [{ typeId: TREE, weight: 1 }], allowance: 1, intervalMs: 1e9 }
+        },
         [FIELD]: {
             id: FIELD, name: 'Fixture Field', tokenType: 'station', rarity: 'common', theme: 'fixture', uses: null,
             sprite: 't_farmland', requiresHero: true,
@@ -588,7 +593,9 @@ describe('a study never wears what it studies', () => {
     it('a tree felled by its forester becomes its Stump: the study waits for it, and studies the tree it grows back into', () => {
         registerMasteryLadder({ curve: LADDER.curve, ladder: [] });
         onTestFinished(() => registerMasteryLadder(LADDER));
-        const { lab: theLab } = build({ nodeType: TREE, hero: false });
+        const { lab: theLab, node: tree } = build({ nodeType: TREE, hero: false });
+        // Its own Grove, out of the way: its Stump grows back only while that stands.
+        BoardState.setTether(tree, fixtures.placeAt('fixture_sc_grove', 200, 900).id);
         const [scientist, forester] = fixtures.makeHeroes(2, { science: 30, forestry: 50 });
         expect(fixtures.orderAt(scientist.id, LAB_AT).success).toBe(true);
         expect(fixtures.orderAt(forester.id, NODE_AT).success).toBe(true);

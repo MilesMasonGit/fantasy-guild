@@ -55,7 +55,7 @@ beforeAll(() => {
         }),
         [SAPLING]: plain(SAPLING, { artSize: 'small', grows: { into: TREE, afterMs: 600000 } }),
         [TREE]: plain(TREE, { uses: 1, respawn: { mode: 'regrow', into: STUMP } }),
-        [STUMP]: plain(STUMP, { artSize: 'small', grows: { into: SAPLING, afterMs: 600000, needsNearby: [FOREST] } }),
+        [STUMP]: plain(STUMP, { artSize: 'small', grows: { into: SAPLING, afterMs: 600000 } }),
         [QUICK_SAPLING]: plain(QUICK_SAPLING, { artSize: 'small', grows: { into: QUICK_TREE, afterMs: 1000 } }),
         [QUICK_TREE]: plain(QUICK_TREE, { uses: 1, respawn: { mode: 'regrow', into: QUICK_STUMP } }),
         [QUICK_STUMP]: plain(QUICK_STUMP, { artSize: 'small', staysPut: true }),

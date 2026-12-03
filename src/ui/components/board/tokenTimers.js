@@ -154,7 +154,10 @@ export function growthLine(instance, growth, src) {
     const label = `${respawns ? 'Regrowing' : 'Growing'} into ${withArticle(into)}`;
     const base = { kind: TIMER_KIND.GROW, icon: respawns ? 'regrow' : 'grow', label };
     if (growth.paused) {
-        return { ...base, text: '–', tip: `${verb} only while its own ${anyOf(growth.needsNearby, src)} stands`, tone: 'warning', alert: true };
+        const tip = growth.owners?.length
+            ? `${verb} only while its own ${anyOf(growth.owners, src)} stands`
+            : `Won’t ${respawns ? 'regrow' : 'grow'}: no Forest or Orchard plants ${withArticle(into)}`;
+        return { ...base, text: '–', tip, tone: 'warning', alert: true };
     }
     if (growth.stopped) {
         const short = (growth.cost || []).filter(c => (growth.short || []).includes(c.itemId));
@@ -186,7 +189,7 @@ export function respawnLine(instance, r, src) {
     const base = { kind: TIMER_KIND.RESPAWN, icon: 'regrow' };
     if (r.mode === 'refill') {
         if (r.resting && r.paused) {
-            return { ...base, label: 'Recharging', text: '–', tip: `Depleted · recharges only while its own ${anyOf(r.needsNearby, src)} stands`, tone: 'warning', alert: true };
+            return { ...base, label: 'Recharging', text: '–', tip: `Depleted · recharges only while its own ${anyOf(r.owners, src)} stands`, tone: 'warning', alert: true };
         }
         if (r.resting) return { ...base, label: 'Recharging', text: countdownText(r.inMs), tip: `Depleted · recharges in ${timeIn(r.inMs)}` };
         return { ...base, label: 'Recharges after', text: lengthText(r.afterMs), tip: `Recharges ${lengthIn(r.afterMs)} after it depletes`, live: false };

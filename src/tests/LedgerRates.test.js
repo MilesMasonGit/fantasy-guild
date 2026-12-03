@@ -98,7 +98,7 @@ const TOKENS = {
         respawn: { mode: 'regrow', into: 'rt_stump' },
         config: { skill: 'forestry', skillRequired: 1, cycleTimeMs: 3000, xp: 1, inputs: [], outputs: [{ itemId: 'rt_wood', chance: 100, minQty: 1, maxQty: 2 }, { itemId: 'rt_seedling', chance: 20, minQty: 1, maxQty: 1 }] }
     },
-    rt_stump: { id: 'rt_stump', name: 'RT Stump', tokenType: 'resource', rarity: 'common', theme: 'fixture', tags: ['Oak'], uses: null, requiresHero: false, config: null, staysPut: true, grows: { into: 'rt_sapling', afterMs: 150000, needsNearby: ['rt_forest'], cost: [{ itemId: 'rt_seedling', quantity: 1 }] } },
+    rt_stump: { id: 'rt_stump', name: 'RT Stump', tokenType: 'resource', rarity: 'common', theme: 'fixture', tags: ['Oak'], uses: null, requiresHero: false, config: null, staysPut: true, grows: { into: 'rt_sapling', afterMs: 150000, cost: [{ itemId: 'rt_seedling', quantity: 1 }] } },
     rt_sapling: { id: 'rt_sapling', name: 'RT Sapling', tokenType: 'resource', rarity: 'common', theme: 'fixture', tags: ['Oak'], uses: null, requiresHero: false, config: null, grows: { into: 'rt_tree', afterMs: 150000 } },
     rt_goblin: { id: 'rt_goblin', name: 'RT Goblin', tokenType: 'enemy', rarity: 'common', theme: 'fixture', uses: 1, requiresHero: true, enemy: { level: 1, style: 'melee' }, config: { skill: '', skillRequired: 1, cycleTimeMs: 5000, xp: 0, inputs: [], outputs: [] } }
 };

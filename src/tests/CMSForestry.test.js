@@ -68,49 +68,75 @@ afterEach(() => {
     useSimulationStore.getState().clearResults();
 });
 
-describe('⭐ the Grows block: the Forest it needs in reach, and its seedling', () => {
-    // The Oak Stump, the one growing Token of the Forestry chain, taken without its Forest to start from.
+describe('⭐ the Grows block: the Forest worked out from what plants the tree, and its seedling', () => {
+    // The Oak Stump, the one growing Token of the Forestry chain, taken without its retired list to start from.
     const bareStump = () => useEntityStore.getState().updateToken('token_oak_stump', { grows: { into: 'token_oak_tree', afterMs: 300000 } });
 
-    it('Add Token, pick the Forest: written as needsNearby; removed, the key goes', () => {
-        bareStump();
-        const before = token('token_oak_stump').grows;
-        expect(before).not.toHaveProperty('needsNearby');
-        const { block } = openEditor('token_oak_stump');
-        const grows = () => block('grows');
-        expect(within(grows()).queryByLabelText('Needs in reach')).toBeNull();
-        expect(grows().textContent).toContain('Grows wherever it stands.');
-
-        fireEvent.click(within(grows().querySelector('[data-field="needs-nearby"]')).getByText('Add Token'));
-        fireEvent.change(within(grows()).getByLabelText('Needs in reach'), { target: { value: 'token_oak_forest' } });
-        expect(token('token_oak_stump').grows).toEqual({ ...before, needsNearby: ['token_oak_forest'] });
-        expect(grows().textContent).toContain('It grows only while the Token of these that owns it stands');
-
-        fireEvent.click(grows().querySelector('[data-field="needs-nearby"] button.text-gray-600'));
-        expect(token('token_oak_stump').grows).toEqual(before);
-    });
-
-    it('the Token it grows into is not offered as what it needs (it can never need itself)', () => {
+    it('a Stump names no Forest by hand: it says the Forest that plants its tree, which is the only one it grows beside', () => {
         bareStump();
         const { block } = openEditor('token_oak_stump');
-        fireEvent.click(within(block('grows').querySelector('[data-field="needs-nearby"]')).getByText('Add Token'));
-        const options = [...within(block('grows')).getByLabelText('Needs in reach').querySelectorAll('option')].map(o => o.value);
-        expect(options).toContain('token_oak_forest');
-        expect(options).not.toContain('token_oak_stump');
+        const grows = block('grows');
+        expect(within(grows).queryByLabelText('Needs in reach')).toBeNull();
+        expect(grows.querySelector('[data-field="needs-nearby"]')).toBeNull();
+        expect(grows.querySelector('[data-field="retired-needs-nearby"]')).toBeNull();
+        expect(grows.querySelector('[data-field="grove-tie"]').textContent)
+            .toContain('Regrows only while the Oak Forest that planted it stands (worked out from its Spawns), for free: a cost is ignored.');
     });
 
-    it('a cost is listed by name; removing its last line drops the key', () => {
-        useEntityStore.getState().updateToken('token_oak_stump', {
-            grows: { into: 'token_oak_tree', afterMs: 30000, cost: [{ itemId: 'item_oak_seedling', quantity: 1 }] }
+    it('a retired list still saved is shown only to be dropped; dropping it keeps the rest of the growth', () => {
+        useEntityStore.getState().updateToken('token_oak_stump', { grows: { into: 'token_oak_tree', afterMs: 300000, needsNearby: ['token_oak_forest'] } });
+        const { block } = openEditor('token_oak_stump');
+        const retired = block('grows').querySelector('[data-field="retired-needs-nearby"]');
+        expect(retired.textContent).toContain('the game no longer reads it');
+        fireEvent.click(within(retired).getByText('Drop it'));
+        expect(token('token_oak_stump').grows).toEqual({ into: 'token_oak_tree', afterMs: 300000 });
+    });
+
+    it('a growth no tree leaves behind grows wherever it stands; a Stump whose tree no Forest plants never grows back', () => {
+        const { block, container } = openEditor('token_wheat_sprout');
+        expect(block('grows').querySelector('[data-field="grove-tie"]').textContent).toContain('Grows wherever it stands.');
+        cleanup();
+        // No Forest plants the Oak any more: what it leaves behind has no owner.
+        useEntityStore.getState().updateToken('token_oak_forest', { spawner: { ...token('token_oak_forest').spawner, spawns: [] } });
+        const again = openEditor('token_oak_stump');
+        expect(again.block('grows').querySelector('[data-field="grove-tie"]').textContent).toContain('so it never grows back');
+        expect(container).toBeTruthy();
+    });
+
+    it('a cost is listed by name; removing its last line drops the key; on a growth that pays it, says so', () => {
+        useEntityStore.getState().updateToken('token_wheat_sprout', {
+            grows: { into: 'token_ripe_wheat', afterMs: 30000, cost: [{ itemId: 'item_oak_seedling', quantity: 1 }] }
         });
-        const { block } = openEditor('token_oak_stump');
+        const { block } = openEditor('token_wheat_sprout');
         const cost = () => block('grows').querySelector('[data-field="grow-cost"]');
         expect(cost().textContent).toContain('Oak Seedling');
         expect(block('grows').textContent).toContain('with none in the Bank it stops and says what it needs');
         fireEvent.change(cost().querySelector('input[type="number"]'), { target: { value: '2' } });
-        expect(token('token_oak_stump').grows.cost).toEqual([{ itemId: 'item_oak_seedling', quantity: 2 }]);
+        expect(token('token_wheat_sprout').grows.cost).toEqual([{ itemId: 'item_oak_seedling', quantity: 2 }]);
         fireEvent.click(cost().querySelector('button.text-gray-600'));
-        expect(token('token_oak_stump').grows).toEqual({ into: 'token_oak_tree', afterMs: 30000 });
+        expect(token('token_wheat_sprout').grows).toEqual({ into: 'token_ripe_wheat', afterMs: 30000 });
+    });
+
+    it('on a Stump its Forest regrows, a cost is ignored and says so', () => {
+        useEntityStore.getState().updateToken('token_oak_stump', {
+            grows: { into: 'token_oak_tree', afterMs: 30000, cost: [{ itemId: 'item_oak_seedling', quantity: 1 }] }
+        });
+        const { block } = openEditor('token_oak_stump');
+        expect(block('grows').textContent).toContain('a cost is ignored');
+        expect(block('grows').textContent).not.toContain('with none in the Bank it stops');
+    });
+});
+
+describe('⭐ the Spawner block: a Forest says it owns what it plants', () => {
+    it('the Oak Forest plants for free and owns its trees; a Quarry and an enemy camp do not', () => {
+        const forest = openEditor('token_oak_forest');
+        expect(forest.block('spawner').textContent).toContain('A Forest or Orchard: one of its Spawns regrows, so it owns what it plants.');
+        cleanup();
+        for (const id of ['token_quarry', 'token_goblin_camp']) {
+            const other = openEditor(id);
+            expect(other.block('spawner').textContent).toContain('Lands its Tokens within its reach');
+            cleanup();
+        }
     });
 });
 

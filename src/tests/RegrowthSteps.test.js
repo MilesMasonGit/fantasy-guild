@@ -47,12 +47,13 @@ const work = (skill, itemId) => ({
     skill, skillRequired: 1, cycleTimeMs: CYCLE_MS, xp: 1, inputs: [], outputs: [{ itemId, quantity: 1, chance: 100 }]
 });
 registerTokenTypes({
-    rs_forest: plain('rs_forest', 'RS Oak Forest', { tokenType: 'buff' }),
+    // It plants the Oak, so it owns the Oak and its Stump; it plants nothing within these tests.
+    rs_forest: plain('rs_forest', 'RS Oak Forest', { tokenType: 'spawner', spawner: { spawns: [{ typeId: 'rs_oak', weight: 1 }], allowance: 1, intervalMs: 1e9 } }),
     // One life: every cycle fells it.
     rs_oak: plain('rs_oak', 'RS Oak', {
         uses: 1, requiresHero: true, staysPut: true, respawn: { mode: 'regrow', into: 'rs_stump' }, config: work('forestry', 'fixture_oak_wood')
     }),
-    rs_stump: plain('rs_stump', 'RS Oak Stump', { grows: { into: 'rs_sapling', afterMs: STUMP_MS, needsNearby: ['rs_forest'] } }),
+    rs_stump: plain('rs_stump', 'RS Oak Stump', { grows: { into: 'rs_sapling', afterMs: STUMP_MS } }),
     rs_sapling: plain('rs_sapling', 'RS Oak Sapling', { artSize: 'small', grows: { into: 'rs_oak', afterMs: SAPLING_MS } }),
     rs_orchard: plain('rs_orchard', 'RS Orchard', { tokenType: 'buff' }),
     // Picked bare on every cycle, fruiting again after its rest while its Orchard stands.

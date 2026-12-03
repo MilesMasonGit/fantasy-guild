@@ -58,7 +58,7 @@ describe('the words', () => {
         const at = { id: 'v', typeId: 'vein' };
         expect(respawnLine(at, { mode: 'refill', resting: true, inMs: 240000 }, src()))
             .toMatchObject({ label: 'Recharging', text: '4m 0s', tip: `Depleted · recharges in 4m${NB}0s` });
-        expect(respawnLine(at, { mode: 'refill', resting: true, paused: true, needsNearby: ['orchard'] }, src()))
+        expect(respawnLine(at, { mode: 'refill', resting: true, paused: true, owners: ['orchard'] }, src()))
             .toMatchObject({ label: 'Recharging', text: '–', tip: 'Depleted · recharges only while its own Apple Orchard stands', tone: 'warning', alert: true });
     });
 
@@ -72,21 +72,24 @@ describe('the words', () => {
     it('what a used-up Token leaves regrows into the next stage; a plain growth grows; each line names what it becomes', () => {
         expect(leftByRegrow('stump', TYPES)).toBe(true);
         expect(leftByRegrow('sapling', TYPES)).toBe(false);
-        const growth = { inMs: 150000, into: 'sapling', cost: [], needsNearby: [] };
+        const growth = { inMs: 150000, into: 'sapling', cost: [], owners: [] };
         expect(growthLine({ id: 's', typeId: 'stump' }, growth, src()))
             .toMatchObject({ kind: TIMER_KIND.GROW, icon: 'regrow', label: 'Regrowing into an Oak Sapling', text: '2m 30s', tip: `Regrows into Oak Sapling in 2m${NB}30s` });
-        const plain = growthLine({ id: 'p', typeId: 'sapling' }, { inMs: 30000, into: 'tree', cost: [], needsNearby: [] }, src());
+        const plain = growthLine({ id: 'p', typeId: 'sapling' }, { inMs: 30000, into: 'tree', cost: [], owners: [] }, src());
         expect(plain).toMatchObject({ icon: 'grow', label: 'Growing into an Oak Tree', text: '30s', tip: 'Grows into Oak Tree in 30s' });
     });
 
     it('a growth waiting says why, with no time, and leaves the hover to its problem mark', () => {
         const at = { id: 's', typeId: 'stump' };
-        expect(growthLine(at, { inMs: 0, into: 'sapling', paused: true, needsNearby: ['forest'], cost: [] }, src()))
+        expect(growthLine(at, { inMs: 0, into: 'sapling', paused: true, owners: ['forest'], cost: [] }, src()))
             .toMatchObject({ text: '–', tip: 'Regrows into Oak Sapling only while its own Oak Forest stands', alert: true });
+        // A Stump whose tree no Forest plants never comes back.
+        expect(growthLine(at, { inMs: 0, into: 'sapling', paused: true, owners: [], cost: [] }, src()))
+            .toMatchObject({ text: '–', tip: 'Won’t regrow: no Forest or Orchard plants an Oak Sapling', alert: true });
         const cost = [{ itemId: 'item_seedling', quantity: 1 }];
-        expect(growthLine(at, { inMs: 0, into: 'sapling', stopped: true, short: ['item_seedling'], cost, needsNearby: [] }, src()))
+        expect(growthLine(at, { inMs: 0, into: 'sapling', stopped: true, short: ['item_seedling'], cost, owners: [] }, src()))
             .toMatchObject({ text: '–', tip: 'Stopped: needs 1 Oak Seedling to regrow into Oak Sapling', alert: true });
-        expect(growthLine(at, { inMs: 1000, into: 'sapling', cost, needsNearby: [] }, src()).tip)
+        expect(growthLine(at, { inMs: 1000, into: 'sapling', cost, owners: [] }, src()).tip)
             .toBe('Regrows into Oak Sapling in 1s, for 1 Oak Seedling from the Bank');
     });
 
@@ -156,7 +159,7 @@ describe('timerLines', () => {
         const at = { id: 's', typeId: 'stump' };
         const lines = timerLines(at, src({
             eventLeave: () => ({ inMs: 60000, buff: false }),
-            nextGrowth: () => ({ inMs: 3000, into: 'sapling', cost: [], needsNearby: [] }),
+            nextGrowth: () => ({ inMs: 3000, into: 'sapling', cost: [], owners: [] }),
             respawn: () => ({ mode: 'refill', resting: true, inMs: 2000 })
         }));
         expect(lines.map(l => l.kind)).toEqual([TIMER_KIND.LEAVE, TIMER_KIND.GROW, TIMER_KIND.RESPAWN]);

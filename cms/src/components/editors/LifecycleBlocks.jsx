@@ -6,6 +6,7 @@ import {
   expandBearer, stationSkillOf, stationKindOf, stationKindOffers, stationKindLabel, cropTermsOf,
   fieldOf, STANDARD_REACH_U, SKILLS, isWarCampBlock, shopCoinsOf, bandsOfShop, shopBandFindings, FIRST_LATER_BAND_FROM,
   shrineOf, offeringTermsOf, SHRINE_MIN_MS, statementsOf, KEYWORD, CAMP_GROUND_CHOICES, campGroundWords, isEnemyDef,
+  groveTieOf,
 } from '../../utils/constants';
 import { Section, Field } from '../shared/EditorLayout';
 import { ItemPicker, ItemList } from './Statements';
@@ -20,7 +21,7 @@ import { resolveSpritePath } from '../../../../src/utils/AssetManager.js';
 
 const BLOCK_INFO = {
   spawner: { title: 'Spawner', what: 'Adds new Tokens to the mat on a clock, up to its allowance.' },
-  grows: { title: 'Grows', what: 'Becomes another Token after a time (Sapling → Tree); it may need its own Forest (a Stump regrows only while the Forest that planted it stands) or cost an item.' },
+  grows: { title: 'Grows', what: 'Becomes another Token after a time (Sapling → Tree); a Stump regrows only while the Forest that planted its tree stands, for free; any other growth may cost an item.' },
   foundation: { title: 'Foundation', what: 'Bought at the Shop and built on with a recipe.' },
   shop: { title: 'Shop', what: 'Sold at the Shop, priced in items and coins.' },
   trickle: { title: 'Passive Production', what: 'Drops these items beside the Token once a lap (10 minutes, shortened by Guild Hall stars), all on one timer, no hero needed (Guild Hall only, for now). The Wishing Well adds its Water to the Hall’s.' },
@@ -50,6 +51,9 @@ export default function LifecycleBlocks({ token, onChange }) {
     () => [...new Set(Object.values(tokens).map((t) => t?.shop?.group).filter(Boolean))].sort(),
     [tokens]
   );
+
+  // Who owns which tree, as the game works it out from the spawners.
+  const groves = useMemo(() => groveTieOf(Object.keys(tokens), (id) => tokens[id] || null), [tokens]);
 
   const set = (key, value) => onChange(key, value);
 
@@ -84,13 +88,13 @@ export default function LifecycleBlocks({ token, onChange }) {
               {present && (
                 <div className="mt-3">
                   {key === 'spawner' && (
-                    <SpawnerBlock block={token.spawner} tokenOptions={tokenOptions} items={items} onChange={(v) => set('spawner', v)} />
+                    <SpawnerBlock block={token.spawner} grove={groves.isGrove(token.id)} tokenOptions={tokenOptions} items={items} onChange={(v) => set('spawner', v)} />
                   )}
                   {key === 'spawner' && (token.spawner.spawns || []).some((s) => isEnemyDef(tokens[s?.typeId])) && (
                     <CampGroundField value={token.campGround} onChange={(v) => set('campGround', v)} />
                   )}
                   {key === 'grows' && (
-                    <GrowsBlock block={token.grows} selfId={token.id} tokenOptions={tokenOptions} items={items} onChange={(v) => set('grows', v)} />
+                    <GrowsBlock block={token.grows} selfId={token.id} tokens={tokens} groves={groves} tokenOptions={tokenOptions} items={items} onChange={(v) => set('grows', v)} />
                   )}
                   {key === 'foundation' && (
                     <FoundationBlock block={token.foundation} onChange={(v) => set('foundation', v)} />
@@ -127,7 +131,7 @@ export default function LifecycleBlocks({ token, onChange }) {
   );
 }
 
-function SpawnerBlock({ block, tokenOptions, items, onChange }) {
+function SpawnerBlock({ block, grove, tokenOptions, items, onChange }) {
   const patch = (p) => onChange({ ...block, ...p });
   return (
     <div className="space-y-3">
@@ -149,7 +153,9 @@ function SpawnerBlock({ block, tokenOptions, items, onChange }) {
         onChange={(upkeep) => patch({ upkeep })}
       />
       <p className="text-[10px] text-gray-600">
-        Lands its Tokens within its reach, and its allowance counts its family standing there, map Tokens included. An enemy camp lands anywhere and counts only what it spawned.
+        {grove
+          ? 'A Forest or Orchard: one of its Spawns regrows, so it owns what it plants. It plants for free (any upkeep is ignored), lands its Tokens within its reach, counts only its own against its allowance, and its trees’ Stumps regrow only while it stands.'
+          : 'Lands its Tokens within its reach, and its allowance counts its family standing there, map Tokens included. An enemy camp lands anywhere and counts only what it spawned.'}
       </p>
     </div>
   );
@@ -198,19 +204,27 @@ function CampGroundField({ value, onChange }) {
 }
 
 /**
- * A growth: what it becomes and when. A Stump also names the Tokens one of which must stand in its reach for its clock to run
- * (its Forest), and what it pays from the Bank when it grows (a seedling). Each list is written only while it has entries,
- * so a plain growth's file stays as it was.
+ * A growth: what it becomes and when, and what it pays from the Bank when it grows (a seedling), written only while it has
+ * entries, so a plain growth's file stays as it was. A Stump's Forest is not named here: the game works it out from the
+ * spawners (`groveTieOf`), and this says which it is. A retired list of needed Tokens is shown only to be dropped.
  */
-function GrowsBlock({ block, selfId, tokenOptions, items, onChange }) {
+function GrowsBlock({ block, selfId, tokens, groves, tokenOptions, items, onChange }) {
   const patch = (p) => {
     const next = { ...block, ...p };
-    for (const key of ['needsNearby', 'cost']) {
-      if (Array.isArray(next[key]) && next[key].length === 0) delete next[key];
-    }
+    if (Array.isArray(next.cost) && next.cost.length === 0) delete next.cost;
     onChange(next);
   };
-  const nearby = Array.isArray(block.needsNearby) ? block.needsNearby : [];
+  const dropRetired = () => {
+    const next = { ...block };
+    delete next.needsNearby;
+    onChange(next);
+  };
+  const wayBack = groves.needsGrove(selfId);
+  const owners = groves.ownersOf(selfId).map((id) => tokens[id]?.name || id);
+  const ownerNames = owners.length < 2 ? owners[0] || '' : `${owners.slice(0, -1).join(', ')} or ${owners[owners.length - 1]}`;
+  let tie = 'Grows wherever it stands.';
+  if (wayBack && owners.length) tie = `Regrows only while the ${ownerNames} that planted it stands (worked out from its Spawns), for free: a cost is ignored. Grow Time that reaches it (a Hall star such as Green Thumb) shortens it, as any growth.`;
+  else if (wayBack) tie = 'A tree regrows from it, but no Forest or Orchard plants that tree, so it never grows back: add the tree to a spawner’s Spawns.';
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-2 gap-3">
@@ -219,27 +233,12 @@ function GrowsBlock({ block, selfId, tokenOptions, items, onChange }) {
         </Field>
         <IntField label="After (ms)" min={1000} step={1000} value={block.afterMs} onChange={(afterMs) => patch({ afterMs })} />
       </div>
-      <div data-field="needs-nearby">
-        <label className="text-[10px] font-bold uppercase tracking-wider block mb-1.5 text-gray-500">Needs its own one of these (its Forest)</label>
-        <div className="space-y-1.5">
-          {nearby.map((typeId, i) => (
-            <div key={i} className="flex items-center gap-1.5">
-              <div className="flex-1 min-w-0">
-                <TokenSelect
-                  ariaLabel="Needs in reach"
-                  value={typeId}
-                  tokenOptions={tokenOptions.filter((t) => t.id !== selfId)}
-                  onChange={(next) => patch({ needsNearby: nearby.map((id, idx) => (idx === i ? next : id)) })}
-                />
-              </div>
-              <RemoveButton onClick={() => patch({ needsNearby: nearby.filter((_, idx) => idx !== i) })} />
-            </div>
-          ))}
+      {block.needsNearby !== undefined && (
+        <div data-field="retired-needs-nearby" className="flex items-center gap-2">
+          <span className="flex-1 text-[10px] text-amber-400/80">A retired list of the Tokens it needs nearby is saved here; the game no longer reads it.</span>
+          <button className="btn-ghost text-[10px]" style={{ padding: '2px 8px' }} onClick={dropRetired}>Drop it</button>
         </div>
-        <button className="btn-ghost text-[10px] flex items-center gap-1 mt-1.5" style={{ padding: '2px 8px' }} onClick={() => patch({ needsNearby: [...nearby, ''] })}>
-          <Plus size={10} /> Add Token
-        </button>
-      </div>
+      )}
       <div data-field="grow-cost">
         <ItemList
           label="Costs when it grows (from the Bank)"
@@ -249,11 +248,9 @@ function GrowsBlock({ block, selfId, tokenOptions, items, onChange }) {
           onChange={(cost) => patch({ cost })}
         />
       </div>
-      <p className="text-[10px] text-gray-600">
-        {nearby.length
-          ? 'It grows only while the Token of these that owns it stands (a Stump whose Forest is gone stays a Stump), for free: a cost is ignored. Grow Time that reaches it (a Hall star such as Green Thumb) shortens it, as any growth.'
-          : 'Grows wherever it stands.'}
-        {Array.isArray(block.cost) && block.cost.length
+      <p data-field="grove-tie" className="text-[10px] text-gray-600">
+        {tie}
+        {!wayBack && Array.isArray(block.cost) && block.cost.length
           ? ' When it grows it pays the cost; with none in the Bank it stops and says what it needs.'
           : ''}
       </p>

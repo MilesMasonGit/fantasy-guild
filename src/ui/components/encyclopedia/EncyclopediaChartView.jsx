@@ -211,7 +211,7 @@ const LineMark = memo(function LineMark({ label, book, heroes }) {
     const stations = (req?.stations || []).map(k => book.nameOf(k));
     const growMs = growMsOf(book, label.through);
     const an = (name) => (/^[aeiou]/i.test(name) ? `an ${name}` : `a ${name}`);
-    const near = (label.through || []).flatMap(k => book.entryOf(k)?.def?.grows?.needsNearby || []).map(id => book.nameOf(`token:${id}`));
+    const near = (label.through || []).flatMap(k => book.ownersOf(k)).map(id => book.nameOf(`token:${id}`));
     const lines = [
         req ? (isCombat ? t('encyclopedia.combatTip', { level: req.level }) : levelNeed(req.skill, req.level).text) : null,
         short ? t('encyclopedia.noHero', { skill, level: req.level }) : null,

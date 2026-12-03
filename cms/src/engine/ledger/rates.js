@@ -7,7 +7,7 @@ import { expandBearer, effectRefsOf, statementsFromEntry, statementsFromStack, n
 import { reachOf, reachCovers, RELATION } from '../../../../src/config/registries/reachRegistry.js';
 import { FILTER_NEEDS, matchesFilters, filtersOf, getFilterKind, targetModeMatches } from '../../../../src/config/registries/filterRegistry.js';
 import {
-    outputRange, respawnOf, growsTermsOf, RESPAWN_MIN_MS, stationKindOffers, fieldOf, cropTermsOf,
+    outputRange, respawnOf, growthCostOf, groveTieOf, RESPAWN_MIN_MS, stationKindOffers, fieldOf, cropTermsOf,
     PASSIVE_LAP_BASE_MS, foundationTierMeets, campOf, chargesOf
 } from '../../../../src/config/registries/tokenConstants.js';
 import { neededToolOf, toolOf, toolMeets, toolItemFor, takesLure } from '../../../../src/config/registries/toolKinds.js';
@@ -265,6 +265,7 @@ export function buildRateBook(content = {}) {
     // The events that can land, for a fishing spot an event brings: its share of them all.
     const events = Object.values(normaliseEventTable(content.events)).filter(e => isRunnable(e) && rawTokens[e.typeId] && !isPlanned(rawTokens[e.typeId]));
 
+    let groves = null;
     const book = {
         library, items, recipes, perkTables, hall, events,
         // The parts of a rate many setups share, each kept by what it reads of the setup (`keyOf`), the
@@ -275,6 +276,8 @@ export function buildRateBook(content = {}) {
         expanded: { [STACKED]: new Map(), [PERK]: new Map(), [LENT]: new Map() },
         tokenIds: () => Object.keys(rawTokens),
         token: tokenDef,
+        /** Who owns which tree, worked out from the spawners (`tokenConstants.groveTieOf`), made on first ask. */
+        groves: () => (groves ??= groveTieOf(Object.keys(rawTokens), tokenDef)),
         rateOf: (target, setup) => rateOf(book, target, setup),
         /**
          * What a rate makes, spends and teaches an hour and whether it runs, `{ ok, cyclesPerHour, items, inputs, boostInputs, xp }`,
@@ -863,7 +866,7 @@ function growTime(book, typeId, baseMs, setup, guild, notes) {
     return { ms: floorSpeedUp(baseMs, value), used };
 }
 
-/** Whether a support of one of these types is in the setup (a `needsNearby` gate). */
+/** Whether a support of one of these types is in the setup (an owner's gate: a Stump's Forest, an apple tree's Orchard). */
 function hasNearby(setup, typeIds) {
     if (!typeIds?.length) return true;
     return list(setup.supports).map(supportEntry).some(e => e && e.count > 0 && !e.distant && typeIds.includes(e.id) && !isOff(setup, `${FACTOR.SUPPORT}:${e.id}`, FACTOR.SUPPORT));
@@ -922,6 +925,7 @@ function lifecycleOf(book, def, recipe, cycleMs, setup, guild, notes, kind, skil
     const cycles = Math.floor(uses / cost);
     const respawn = respawnOf(def);
     if (respawn?.mode === 'refill') {
+        // ⚠️ The refill gate is a bridge (`Respawn.ownersOfRefill`).
         if (!hasNearby(setup, respawn.needsNearby)) {
             return { kind: LIFECYCLE.ONE_OFF, cycles, supplyPerHour: 0, used: new Set(), why: 'its refill needs a neighbour the setup lacks' };
         }
@@ -942,15 +946,19 @@ function lifecycleOf(book, def, recipe, cycleMs, setup, guild, notes, kind, skil
             if (at === def.id) { ok = true; break; }
             const stepDef = book.token(at);
             if (!stepDef?.grows?.into) break;
-            const terms = growsTermsOf(stepDef);
-            if (!hasNearby(setup, terms.needsNearby)) {
-                return { kind: LIFECYCLE.ONE_OFF, cycles, supplyPerHour: 0, used, why: `${at} grows only beside ${terms.needsNearby.join(' or ')}` };
+            const tie = book.groves();
+            const owners = tie.needsGrove(at) ? tie.ownersOf(at) : [];
+            if (tie.needsGrove(at) && !owners.length) {
+                return { kind: LIFECYCLE.ONE_OFF, cycles, supplyPerHour: 0, used, why: `${at} grows back only beside the grove that planted it, and none plants it` };
+            }
+            if (!hasNearby(setup, owners)) {
+                return { kind: LIFECYCLE.ONE_OFF, cycles, supplyPerHour: 0, used, why: `${at} grows only beside ${owners.join(' or ')}` };
             }
             // A Stump its Forest regrows reads Grow Time like any growth (`TimedChanges.growMsOf`).
             const grown = growTime(book, at, Number(stepDef.grows.afterMs) || 0, setup, guild, notes);
             grown.used.forEach(f => used.add(f));
             steps.push({ typeId: at, ms: grown.ms });
-            for (const c of terms.cost) costs.push({ itemId: c.itemId, perLife: c.quantity });
+            for (const c of growthCostOf(stepDef, tie, at)) costs.push({ itemId: c.itemId, perLife: c.quantity });
             at = stepDef.grows.into;
         }
         if (!ok) return { kind: LIFECYCLE.ONE_OFF, cycles, supplyPerHour: 0, used, why: 'its regrowth never comes back to it' };

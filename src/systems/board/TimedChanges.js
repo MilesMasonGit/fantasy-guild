@@ -21,9 +21,9 @@ import { logger } from '../../utils/Logger.js';
 /**
  * Everything on the mat that happens on a clock rather than a hero's work.
  *
- * `grows: { into, afterMs, needsNearby?, cost? }`: after `afterMs` the Token becomes `into` (a
- * Stump becomes a Tree). A growth may need its owner to run (its clock stands still without it) or
- * pay a cost when it happens (stopped at its finish until it can): `Growth.js`.
+ * `grows: { into, afterMs, cost? }`: after `afterMs` the Token becomes `into` (a Stump becomes a
+ * Tree). A growth a grove owns needs its own grove to run (its clock stands still without it); any
+ * other may pay a cost when it happens (stopped at its finish until it can): `Growth.js`.
  * Spawner intervals are one more row of the {@link HANDLERS} table; the attempt itself lives in
  * `SpawnerSystem.js`. So is a resting Token's way back (`respawn`, refill or regrow), whose rules
  * live in `Respawn.js`, and a Field's crop sowing and ripening (`Fields.js`). Passive Production pays several lines on its own clock, so {@link tick} runs
@@ -62,6 +62,8 @@ import { logger } from '../../utils/Logger.js';
 /** Most changes one Token may go through in one tick — a guard, not a design number. */
 export const MAX_CHANGES_PER_TICK = 64;
 
+const NO_OWNERS = Object.freeze([]);
+
 /**
  * How long a Token's growth takes: its authored `grows.afterMs` with the Grow Time that reaches it,
  * floored (`TileModifiers.growTimeOf`: a Hall star on its kind such as Green Thumb, a building in
@@ -74,11 +76,12 @@ export function growMsOf(instance, def = getTokenType(instance?.typeId)) {
 
 /**
  * When a growing Token (a Sapling) next changes, for the mat's growth bubble and the inspection
- * lines: `{ inMs, totalMs, into, paused, stopped, needsNearby, cost, short }`, `totalMs` being the
+ * lines: `{ inMs, totalMs, into, paused, stopped, owners, cost, short }`, `totalMs` being the
  * whole growth as sped up ({@link growMsOf}). `inMs` is 0 while the change is held (in the hand,
- * nowhere to stand, or stopped). `paused`: it needs an owner of `needsNearby` and has none, so
- * its clock stands still (`inMs` stays where it is). `stopped`: it fell due and the Bank cannot pay
- * its `cost`; `short` names the items it lacks. Null for a Token that does not grow.
+ * nowhere to stand, or stopped). `owners`: the grove types it needs one of as its own owner (a Stump:
+ * its Forest), empty when it needs none. `paused`: it needs its own grove and has none standing (or
+ * no grove plants its tree), so its clock stands still (`inMs` stays where it is). `stopped`: it fell due and the Bank cannot pay its
+ * `cost`; `short` names the items it lacks. Null for a Token that does not grow.
  */
 export function nextGrowth(instance) {
     if (!instance) return null;
@@ -86,13 +89,13 @@ export function nextGrowth(instance) {
     if (!def?.grows?.into || !(Number(def.grows.afterMs) >= 0)) return null;
     const clockMs = Number(instance.clocks?.growMs) || 0;
     const totalMs = growMsOf(instance, def);
-    const { needsNearby, cost } = Growth.growsTermsOf(def);
     const paused = !Growth.gateMet(instance, def);
     const alert = paused ? null : Growth.growthAlertOf(instance.id);
     const stopped = alert?.alert === ALERT.GROW_NEEDS_ITEM;
     return {
         inMs: Math.max(0, totalMs - clockMs), totalMs, into: def.grows.into,
-        paused, stopped, needsNearby, cost, short: stopped ? alert.needs : []
+        paused, stopped, owners: Growth.ownersOfGrowth(instance, def) ?? NO_OWNERS,
+        cost: Growth.costOf(instance, def), short: stopped ? alert.needs : []
     };
 }
 
@@ -103,23 +106,25 @@ export function nextGrowth(instance) {
  * landed.
  */
 function growInto(instance, def) {
-    const short = Growth.shortOf(def);
+    const short = Growth.shortOf(instance, def);
     if (short.length) {
         Growth.setGrowthAlert(instance.id, ALERT.GROW_NEEDS_ITEM, short);
         return null;
     }
     const next = EffectActions.transformInstance(instance, def.grows.into, { fixPlaced: true, cause: 'grow' });
     if (Growth.anyGrowthAlert()) Growth.setGrowthAlert(instance.id, null);
-    if (next) Growth.payFor(def);
+    if (next) Growth.payFor(instance, def);
     return next;
 }
 
 /**
- * Whether a growth's clock stands still: it needs its owner (a Stump, its Forest) and that is not
- * standing. Raises the Token's "needs nearby" alert while so, and drops it once it is.
+ * Whether a growth's clock stands still: a regrow left it behind (a Stump) and its own grove (its
+ * Forest) is not standing, or no grove plants its tree. Raises the Token's "needs its owner" alert
+ * while so, and drops it once it is.
  */
 function growthPaused(instance, def) {
-    return gatePaused(instance, Growth.growsTermsOf(def).needsNearby);
+    const owners = Growth.ownersOfGrowth(instance, def);
+    return owners !== null && ownerGone(instance, owners);
 }
 
 /**
@@ -127,16 +132,17 @@ function growthPaused(instance, def) {
  * is not standing. The same alert as a growth's, so the Token says what it needs the same way.
  */
 function refillPaused(instance, def) {
-    return gatePaused(instance, Respawn.respawnOf(def)?.needsNearby);
+    const owners = Respawn.ownersOfRefill(def);
+    return owners.length > 0 && ownerGone(instance, owners);
 }
 
-function gatePaused(instance, needsNearby) {
-    if (!needsNearby?.length) return false;
-    const paused = !ownGateMet(instance, needsNearby);
+/** Whether none of `owners` stands as this Token's own (always, for an empty list), with its alert kept in step. */
+function ownerGone(instance, owners) {
+    const paused = !owners.length || !ownGateMet(instance, owners);
     const prev = Growth.growthAlertOf(instance.id);
     if (paused) {
-        if (prev?.alert !== ALERT.GROW_NEEDS_NEARBY || prev.needs !== needsNearby) {
-            Growth.setGrowthAlert(instance.id, ALERT.GROW_NEEDS_NEARBY, needsNearby);
+        if (prev?.alert !== ALERT.GROW_NEEDS_NEARBY || prev.needs !== owners) {
+            Growth.setGrowthAlert(instance.id, ALERT.GROW_NEEDS_NEARBY, owners);
         }
     } else if (prev?.alert === ALERT.GROW_NEEDS_NEARBY) {
         Growth.setGrowthAlert(instance.id, null);

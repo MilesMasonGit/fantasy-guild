@@ -175,8 +175,8 @@ describe('⭐ a Bare tree with no Orchard of its own stays Bare', () => {
         run(60000);
         expect(Respawn.isResting(tree)).toBe(true);
         expect(Number(tree.clocks?.[Respawn.CLOCK]) || 0).toBe(0);
-        expect(Respawn.nextRespawn(tree)).toMatchObject({ paused: true, needsNearby: ['or_orchard'], inMs: 20000 });
-        expect(Respawn.respawnState(tree)).toMatchObject({ resting: true, paused: true, needsNearby: ['or_orchard'] });
+        expect(Respawn.nextRespawn(tree)).toMatchObject({ paused: true, owners: ['or_orchard'], inMs: 20000 });
+        expect(Respawn.respawnState(tree)).toMatchObject({ resting: true, paused: true, owners: ['or_orchard'] });
         expect(Growth.growthAlertOf(tree.id)).toEqual({ alert: ALERT.GROW_NEEDS_NEARBY, needs: ['or_orchard'] });
         expect(Flags.waitingOf('picker')).toBeNull();
         expect(BoardRunner.isHeroIdle('picker')).toBe(true);
@@ -227,7 +227,7 @@ describe('⭐ a Bare tree with no Orchard of its own stays Bare', () => {
 describe('a refill that names no Orchard is unchanged', () => {
     it('refills wherever it stands, the picker waiting on it', () => {
         const tree = pickedBare({ orchard: false, type: 'or_free_tree' });
-        expect(Respawn.nextRespawn(tree)).toMatchObject({ paused: false, needsNearby: [] });
+        expect(Respawn.nextRespawn(tree)).toMatchObject({ paused: false, owners: [] });
         expect(Flags.waitingOf('picker')).toEqual({ instanceId: tree.id, kind: 'node' });
         run(20000);
         expect(Respawn.isResting(tree)).toBe(false);

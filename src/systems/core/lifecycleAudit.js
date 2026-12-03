@@ -4,7 +4,7 @@ import {
     FOUNDATION_KINDS, RESPAWN_MODES, respawnOf, foundationTierOf, foundationMinTierOf, foundationTierMeets,
     STATION_KINDS, stationKindOffers, isRetiredStationKind, retiredStationKindsOf, stationKindLabel,
     stationKindSkill, stationKindsOfSkill, recipeStationKinds,
-    isGroveSpawnerDef, shrineOf, offeringTermsOf, chargesOf, cropTermsOf
+    groveTieOf, shrineOf, offeringTermsOf, chargesOf, cropTermsOf
 } from '../../config/registries/tokenConstants.js';
 import { getPaletteEntry } from '../../config/registries/modifierPalette.js';
 import { HIDEOUT_KIND } from '../../config/registries/crime.js';
@@ -143,6 +143,7 @@ export function auditLifecycleBlocks({ tokens: tokenInput, items: itemInput, rec
     const items = asMap(itemInput);
     const recipes = Object.values(asMap(recipeInput));
     const skillIds = skillIdSet(skills);
+    const groves = groveTieOf(Object.keys(tokens), (t) => tokens[t] || null);
     const out = [];
 
     const tokenLabel = (id) => {
@@ -263,7 +264,7 @@ export function auditLifecycleBlocks({ tokens: tokenInput, items: itemInput, rec
                 checkPositive(err, `spawner.upkeep[${i}].quantity`, `spawner upkeep quantity of ${show(entry?.itemId ?? '?')}`, entry?.quantity);
             });
             // A Forest or an Orchard plants for free by rule, whatever its upkeep says.
-            if (upkeep.length === 0 && !isGroveSpawnerDef(def, (t) => tokens[t], id)) {
+            if (upkeep.length === 0 && !groves.isGrove(id)) {
                 warn('spawner.upkeep', 'spawner has no upkeep, so it spawns for free (allowed; SP-70 is decided per Token).');
             }
 
@@ -277,16 +278,12 @@ export function auditLifecycleBlocks({ tokens: tokenInput, items: itemInput, rec
             const g = def.grows;
             checkTokenRef(err, 'grows.into', 'grows into', g.into);
             checkTime(err, 'grows.afterMs', 'grow time', g.afterMs);
-            // What it needs in reach before its clock runs (a Stump, its Forest), and what it pays.
+            // Who a Stump needs is worked out from the spawners (`tokenConstants.groveTieOf`); a named list is retired.
             if (g.needsNearby !== undefined) {
-                if (!Array.isArray(g.needsNearby)) {
-                    err('grows.needsNearby', `needs nearby is ${show(g.needsNearby)}; it must be a list of Tokens.`);
-                } else {
-                    g.needsNearby.forEach((typeId, i) => {
-                        if (typeId === id) err(`grows.needsNearby[${i}]`, 'needs itself nearby to grow, which it always is; name the Token it needs (its Forest).');
-                        else checkTokenRef(err, `grows.needsNearby[${i}]`, 'needs nearby', typeId);
-                    });
-                }
+                const owners = groves.ownersOf(id);
+                warn('grows.needsNearby', `names the Tokens it needs nearby to grow, which is retired: ${owners.length
+                    ? `it grows only while the ${owners.map(tokenLabel).join(' or ')} that planted it stands, worked out from what plants it`
+                    : 'what it needs is worked out from what plants it'}. Delete the list.`);
             }
             if (g.cost !== undefined) {
                 if (!Array.isArray(g.cost)) {
@@ -410,6 +407,9 @@ export function auditLifecycleBlocks({ tokens: tokenInput, items: itemInput, rec
                 if (hasValue(r.into) && tokens[r.into] && !growsBackInto(r.into, id, tokens)) {
                     err('respawn.into',
                         `regrows from ${tokenLabel(r.into)}, which never grows back into it; give that Token a Grows block that ends here.`);
+                } else if (hasValue(r.into) && tokens[r.into] && !groves.ownersOf(id).length) {
+                    warn('respawn',
+                        `regrows from ${tokenLabel(r.into)}, but no Forest or Orchard plants it, so its ${tokenLabel(r.into)} never grows back; add it to a spawner's list.`);
                 }
             }
             if (r?.needsNearby !== undefined && RESPAWN_MODES.includes(r?.mode)) {

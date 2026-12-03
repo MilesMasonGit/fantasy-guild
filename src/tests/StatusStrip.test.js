@@ -41,7 +41,7 @@ describe('what shows', () => {
     it('a regrowing Stump: one strip, "Regrowing into an Oak Tree · 0:40", a third filled', () => {
         const stump = { id: 's', typeId: 'stump' };
         const strips = statusStrips(stump, src({
-            nextGrowth: () => ({ inMs: 40000, totalMs: 60000, into: 'tree', paused: false, stopped: false, needsNearby: ['forest'], cost: [] })
+            nextGrowth: () => ({ inMs: 40000, totalMs: 60000, into: 'tree', paused: false, stopped: false, owners: ['forest'], cost: [] })
         }));
         expect(strips).toHaveLength(1);
         expect(strips[0]).toMatchObject({
@@ -53,7 +53,7 @@ describe('what shows', () => {
 
     it('its Forest gone: the bar stands where it was, and says paused', () => {
         const strips = statusStrips({ id: 's', typeId: 'stump' }, src({
-            nextGrowth: () => ({ inMs: 30000, totalMs: 60000, into: 'tree', paused: true, stopped: false, needsNearby: ['forest'], cost: [] })
+            nextGrowth: () => ({ inMs: 30000, totalMs: 60000, into: 'tree', paused: true, stopped: false, owners: ['forest'], cost: [] })
         }));
         expect(strips[0]).toMatchObject({ state: STRIP_STATE.PAUSED, time: 'paused', tone: 'warning', fill: 0.5 });
     });

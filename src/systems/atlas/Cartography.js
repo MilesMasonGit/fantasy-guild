@@ -3,8 +3,8 @@
 import { GameState } from '../../state/GameState.js';
 import { tokenStartingUses, getTokenType } from '../../config/registries/tokenRegistry.js';
 import { RETIRED_WATER_TOKENS } from '../../config/registries/fishingSpots.js';
-import { ownerTypesOf } from '../../config/registries/tokenConstants.js';
 import * as BoardState from '../board/BoardState.js';
+import { ownersOf } from '../board/Groves.js';
 import { reachRadius } from '../board/nearby.js';
 import { matCap } from '../board/MatCap.js';
 import { budget } from './Budget.js';
@@ -74,10 +74,9 @@ export function previewSeed() {
     return atlas.seed;
 }
 
-/** The wild Forest a map tree belongs to: the owner its way back needs that plants its type, or null. */
+/** The wild Forest a map tree belongs to: a grove that owns its type and plants it, or null. */
 function wildForestOf(typeId) {
-    const owners = ownerTypesOf(getTokenType(typeId), getTokenType);
-    return owners.find(id => getTokenType(id)?.spawner?.spawns?.some(s => s?.typeId === typeId)) || null;
+    return ownersOf(typeId).find(id => getTokenType(id)?.spawner?.spawns?.some(s => s?.typeId === typeId)) || null;
 }
 
 function planOf(recipes, summary, seed) {

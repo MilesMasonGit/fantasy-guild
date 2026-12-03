@@ -2,7 +2,6 @@
 
 import { getTokenType, registryVersion } from '../../config/registries/tokenRegistry.js';
 import { isEnemyDef } from '../../config/registries/enemyProfile.js';
-import { isGroveSpawnerDef } from '../../config/registries/tokenConstants.js';
 import { PLACEMENT } from '../../config/registries/placementRegistry.js';
 import { logger } from '../../utils/Logger.js';
 import { EventBus } from '../core/EventBus.js';
@@ -18,6 +17,7 @@ import * as Respawn from './Respawn.js';
 import * as Demolition from './Demolition.js';
 import * as RoomWait from './RoomWait.js';
 import { neighbourIds, reachRadius } from './nearby.js';
+import { isGroveType } from './Groves.js';
 import { ENGINE_EVENTS } from '../core/engineEvents.js';
 
 /**
@@ -117,18 +117,12 @@ export function isEnemyCampType(spawnerTypeId) {
 
 /**
  * Whether a spawner type is a **Forest** or an **Orchard**: it owns what it spawns
- * (`tokenConstants.isGroveSpawnerDef`). Like an enemy camp it ties each spawn to itself and counts
- * only those against its allowance, so a lone tree of its species in its reach never fills it, and
- * it plants for free. Memoised with {@link familyOf}.
+ * (`Groves.isGroveType`, worked out from the spawners). Like an enemy camp it ties each spawn to
+ * itself and counts only those against its allowance, so a lone tree of its species in its reach
+ * never fills it, and it plants for free.
  */
 export function isGroveSpawnerType(spawnerTypeId) {
-    syncFamilyCaches();
-    let answer = groveCache.get(spawnerTypeId);
-    if (answer === undefined) {
-        answer = isGroveSpawnerDef(getTokenType(spawnerTypeId), getTokenType);
-        groveCache.set(spawnerTypeId, answer);
-    }
-    return answer;
+    return isGroveType(spawnerTypeId);
 }
 
 /** Whether a spawner counts what it spawned rather than what stands in its reach. */
@@ -196,7 +190,6 @@ function countsOf(instance, def) {
  */
 const familyCache = new Map();
 const enemyCampCache = new Map();
-const groveCache = new Map();
 let familyCacheRegVersion = -1;
 
 function syncFamilyCaches() {
@@ -204,7 +197,6 @@ function syncFamilyCaches() {
     if (regVersion === familyCacheRegVersion) return;
     familyCache.clear();
     enemyCampCache.clear();
-    groveCache.clear();
     familyCacheRegVersion = regVersion;
 }
 

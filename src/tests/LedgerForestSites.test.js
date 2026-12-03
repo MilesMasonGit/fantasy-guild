@@ -37,7 +37,7 @@ function forestContent() {
         id: 'token_elm', name: 'Elm Tree', uses: 5, needsTool: { kind: 'woodaxe', minTier: 1 }, respawn: { mode: 'regrow', into: 'token_elm_stump' },
         config: { skill: 'forestry', skillRequired: 1, cycleTimeMs: 3000, xp: 1, inputs: [], outputs: [out('item_elm_wood')] }
     };
-    c.tokens.token_elm_stump = { id: 'token_elm_stump', name: 'Elm Stump', uses: null, config: null, staysPut: true, grows: { into: 'token_elm', afterMs: 300000, needsNearby: ['token_elm_forest'] } };
+    c.tokens.token_elm_stump = { id: 'token_elm_stump', name: 'Elm Stump', uses: null, config: null, staysPut: true, grows: { into: 'token_elm', afterMs: 300000 } };
     c.tokens.token_elm_forest = {
         id: 'token_elm_forest', name: 'Elm Forest', uses: null, config: null,
         spawner: { spawns: [{ typeId: 'token_elm', weight: 1 }], allowance: 4, intervalMs: 20000, withinReach: true }

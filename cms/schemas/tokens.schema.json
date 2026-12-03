@@ -75,7 +75,7 @@
             "afterMs": { "type": "number", "minimum": 0, "description": "refill: milliseconds of rest (minimum 1000, default 12000)." },
             "restingSprite": { "type": "string", "description": "refill: the picture while resting." },
             "into": { "type": "string", "description": "regrow: the Token type it becomes; required, else the block is ignored." },
-            "needsNearby": { "$ref": "common.schema.json#/$defs/idList", "description": "refill: Token types that must be nearby." }
+            "needsNearby": { "$ref": "common.schema.json#/$defs/idList", "description": "refill: the owner types it refills only beside (the Apple Tree's Orchard). A bridge, read until every fruit tree regrows into a Bare Token its Orchard owns." }
           }
         },
         "spawner": {
@@ -94,8 +94,8 @@
           "properties": {
             "into": { "type": "string", "description": "The Token type it becomes." },
             "afterMs": { "type": "number", "minimum": 0, "description": "Milliseconds to grow (the editor's minimum is 1000)." },
-            "needsNearby": { "$ref": "common.schema.json#/$defs/idList", "description": "Token types that must be nearby." },
-            "cost": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/itemQuantity" }, "description": "Paid once per growth." }
+            "needsNearby": { "$ref": "common.schema.json#/$defs/idList", "description": "Retired, not read: a Stump's Forest is worked out from the spawners (tokenConstants.js groveTieOf). A change pack may not carry it." },
+            "cost": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/itemQuantity" }, "description": "Paid once per growth; never on a regrow's way back (a Stump its Forest regrows for free)." }
           }
         },
         "foundation": {

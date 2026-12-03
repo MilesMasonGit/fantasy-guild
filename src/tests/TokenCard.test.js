@@ -303,7 +303,7 @@ describe('the blocks, top to bottom, per kind', () => {
         const types = { oak: { respawn: { mode: 'regrow', into: 'stump' } }, stump: { grows: { into: 'tree' } } };
         const growth = (extra) => ({
             inMs: 65000, totalMs: 120000, into: 'tree', paused: false, stopped: false,
-            needsNearby: ['forest'], cost: [{ itemId: 'seed', quantity: 1 }], short: [], ...extra
+            owners: ['forest'], cost: [{ itemId: 'seed', quantity: 1 }], short: [], ...extra
         });
         const line = (g, allTypes = () => types) => cardLifecycle({ id: 'st1', typeId: 'stump' }, { grows: { into: 'tree' } }, {
             tokenName: (id) => names[id] || id, itemName: (id) => names[id] || id, nextGrowth: () => g, allTypes

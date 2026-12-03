@@ -18,7 +18,8 @@ import { getGlobalAggregator } from '../systems/effects/GuildModifiers.js';
 import { EFFECT_TYPES } from '../systems/effects/constants.js';
 import { registerTokenTypes, getTokenType } from '../config/registries/tokenRegistry.js';
 import { registerItems } from '../config/registries/itemRegistry.js';
-import { growsTermsOf, ownerTypesOf, isGroveSpawnerDef } from '../config/registries/tokenConstants.js';
+import { growsTermsOf, growthCostOf, groveTieOf, spawnerUpkeepOf } from '../config/registries/tokenConstants.js';
+import tokensJson from '../../data/tokens.json';
 import { reachRadius } from '../systems/board/nearby.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
 
@@ -29,6 +30,10 @@ import { placeAt, clearMat } from './fixtures/mat.js';
  * longer gives a Forest one). A demolished Forest's trees stay, and their Stumps never regrow.
  * An Orchard does the same with its fruit trees, which rest and fruit again. An older save's trees
  * join the Forest in their reach once; a new Region's map trees each belong to a wild Forest.
+ *
+ * Who owns which is worked out from the spawners (`tokenConstants.groveTieOf`): a spawner one of
+ * whose spawns regrows owns that spawn and its way back. Nothing names its Forest by hand; a
+ * retired `grows.needsNearby` is not read (the Apple Tree's refill gate stays, as a bridge).
  */
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
@@ -60,9 +65,10 @@ registerTokenTypes({
         spawner: { spawns: [{ typeId: 'ot_tree', weight: 1 }], allowance: 3, intervalMs: 1000, upkeep: [{ itemId: SEED, quantity: 1 }] }
     }),
     ot_tree: plain('ot_tree', { tags: ['OtOak'], uses: 2, staysPut: true, respawn: { mode: 'regrow', into: 'ot_stump' }, config: work }),
+    // Its retired list names the Quarry: not read, so its own Forest still regrows it, and the Quarry never does.
     ot_stump: plain('ot_stump', {
         tags: ['OtOak'], staysPut: true,
-        grows: { into: 'ot_tree', afterMs: 20000, needsNearby: ['ot_forest'], cost: [{ itemId: SEED, quantity: 1 }] }
+        grows: { into: 'ot_tree', afterMs: 20000, needsNearby: ['ot_quarry'], cost: [{ itemId: SEED, quantity: 1 }] }
     }),
     ot_orchard: plain('ot_orchard', {
         tokenType: 'spawner', statements: speedUp,
@@ -78,7 +84,12 @@ registerTokenTypes({
         tokenType: 'spawner',
         spawner: { spawns: [{ typeId: 'ot_rock', weight: 1 }], allowance: 2, intervalMs: 1000, upkeep: [] }
     }),
-    ot_rock: plain('ot_rock', { uses: 2, respawn: { mode: 'refill', afterMs: 5000 }, config: { ...work, skill: 'mining' } })
+    ot_rock: plain('ot_rock', { uses: 2, respawn: { mode: 'refill', afterMs: 5000 }, config: { ...work, skill: 'mining' } }),
+    // A tree no spawner plants: a regrow leaves its Stump behind with no grove to own it.
+    ot_wild: plain('ot_wild', { uses: 2, staysPut: true, respawn: { mode: 'regrow', into: 'ot_wild_stump' }, config: work }),
+    ot_wild_stump: plain('ot_wild_stump', { staysPut: true, grows: { into: 'ot_wild', afterMs: 1000 } }),
+    // A Sapling bought at the Shop grows into the Forest's tree, but no regrow leaves it behind: it pays its seed.
+    ot_sapling: plain('ot_sapling', { staysPut: true, grows: { into: 'ot_tree', afterMs: 1000, cost: [{ itemId: SEED, quantity: 1 }] } })
 });
 
 const run = (ms, step = 100) => { for (let t = 0; t < ms; t += step) BoardRunner.tick(step); };
@@ -128,26 +139,79 @@ afterEach(() => {
     vi.restoreAllMocks();
 });
 
-describe('what a Token needs of its own (the pure rules)', () => {
-    const lookup = (id) => getTokenType(id);
+describe('who owns which, worked out from the spawners (the pure rules)', () => {
+    const ids = ['ot_forest', 'ot_tree', 'ot_stump', 'ot_orchard', 'ot_apple', 'ot_quarry', 'ot_rock', 'ot_wild', 'ot_wild_stump', 'ot_sapling'];
+    const tie = groveTieOf(ids, (id) => getTokenType(id));
 
-    it('a tree needs its Forest through its Stump; a fruit tree its Orchard; a rock nothing', () => {
-        expect(ownerTypesOf(getTokenType('ot_tree'), lookup)).toEqual(['ot_forest']);
-        expect(ownerTypesOf(getTokenType('ot_stump'), lookup)).toEqual(['ot_forest']);
-        expect(ownerTypesOf(getTokenType('ot_apple'), lookup)).toEqual(['ot_orchard']);
-        expect(ownerTypesOf(getTokenType('ot_rock'), lookup)).toEqual([]);
+    it('a Forest owns the tree it plants and that tree\'s Stump; a rock nothing; the retired list is not read', () => {
+        expect(tie.ownersOf('ot_tree')).toEqual(['ot_forest']);
+        expect(tie.ownersOf('ot_stump')).toEqual(['ot_forest']);
+        expect(tie.ownersOf('ot_rock')).toEqual([]);
+        expect(tie.ownersOf('ot_quarry')).toEqual([]);
+        // The same array each ask, so an alert compares by identity.
+        expect(tie.ownersOf('ot_stump')).toBe(tie.ownersOf('ot_stump'));
     });
 
-    it('a Forest and an Orchard own their spawns; a Quarry does not', () => {
-        expect(isGroveSpawnerDef(getTokenType('ot_forest'), lookup)).toBe(true);
-        expect(isGroveSpawnerDef(getTokenType('ot_orchard'), lookup)).toBe(true);
-        expect(isGroveSpawnerDef(getTokenType('ot_quarry'), lookup)).toBe(false);
+    it('a regrow leaves a Stump behind, owned or not; not a Sapling, a rock or a fruit tree that refills', () => {
+        expect(tie.needsGrove('ot_stump')).toBe(true);
+        expect(tie.needsGrove('ot_wild_stump')).toBe(true);
+        expect(tie.ownersOf('ot_wild_stump')).toEqual([]);
+        expect(['ot_sapling', 'ot_rock', 'ot_apple', 'ot_forest'].map(id => tie.needsGrove(id))).toEqual([false, false, false, false]);
     });
 
-    it('a growth that needs its own Forest costs nothing: no seedling per tree', () => {
-        expect(growsTermsOf(getTokenType('ot_stump'))).toEqual({ needsNearby: ['ot_forest'], cost: [] });
+    it('a Forest is a grove (one of its spawns regrows); a Quarry is not; the Orchard is, through its fruit tree\'s refill gate (a bridge)', () => {
+        expect(tie.isGrove('ot_forest')).toBe(true);
+        expect(tie.isGrove('ot_quarry')).toBe(false);
+        expect(tie.ownersOf('ot_apple')).toEqual(['ot_orchard']);
+        expect(tie.isGrove('ot_orchard')).toBe(true);
+        // Without the gate the Orchard owns nothing: its fruit tree refills where it stands.
+        const ungated = { ...getTokenType('ot_apple'), respawn: { mode: 'refill', afterMs: 30000 } };
+        const after = groveTieOf(ids, (id) => (id === 'ot_apple' ? ungated : getTokenType(id)));
+        expect(after.isGrove('ot_orchard')).toBe(false);
+        expect(after.ownersOf('ot_apple')).toEqual([]);
+    });
+
+    it('an enemy camp is no grove, whatever it spawns', () => {
+        const camp = { id: 'camp', spawner: { spawns: [{ typeId: 'ot_tree', weight: 1 }] }, enemy: { level: 1 } };
+        const withCamp = groveTieOf([...ids, 'camp'], (id) => (id === 'camp' ? camp : getTokenType(id)));
+        expect(withCamp.isGrove('camp')).toBe(false);
+        expect(withCamp.ownersOf('ot_tree')).toEqual(['ot_forest']);
+    });
+
+    it('what a regrow leaves behind grows back for nothing (no seedling per tree); any other growth pays its cost', () => {
+        expect(growsTermsOf(getTokenType('ot_stump'))).toEqual({ cost: [{ itemId: SEED, quantity: 1 }] });
+        expect(growthCostOf(getTokenType('ot_stump'), tie, 'ot_stump')).toEqual([]);
+        expect(growthCostOf(getTokenType('ot_sapling'), tie, 'ot_sapling')).toEqual([{ itemId: SEED, quantity: 1 }]);
         expect(growsTermsOf({ grows: { into: 'x', afterMs: 1, cost: [{ itemId: SEED, quantity: 1 }] } }).cost)
             .toEqual([{ itemId: SEED, quantity: 1 }]);
+    });
+
+    it('a grove pays no upkeep, whatever is authored; a Quarry pays its own', () => {
+        expect(spawnerUpkeepOf(getTokenType('ot_forest'), tie, 'ot_forest')).toEqual([]);
+        const quarry = { ...getTokenType('ot_quarry'), spawner: { ...getTokenType('ot_quarry').spawner, upkeep: [{ itemId: SEED, quantity: 2 }] } };
+        expect(spawnerUpkeepOf(quarry, tie, 'ot_quarry')).toEqual([{ itemId: SEED, quantity: 2 }]);
+    });
+});
+
+describe('the shipped content: the worked-out tie is the one authored by hand', () => {
+    const tie = groveTieOf(Object.keys(tokensJson), (id) => tokensJson[id] || null);
+
+    it('every Stump\'s retired list names exactly the groves that own it', () => {
+        const authored = Object.entries(tokensJson).filter(([, def]) => Array.isArray(def.grows?.needsNearby));
+        for (const [id, def] of authored) {
+            expect({ id, owners: [...tie.ownersOf(id)].sort() }).toEqual({ id, owners: [...def.grows.needsNearby].sort() });
+            expect(tie.needsGrove(id)).toBe(true);
+        }
+    });
+
+    it('a refill\'s gate (the Apple Tree\'s Orchard) still names its owners, and its spawner is a grove', () => {
+        const gated = Object.entries(tokensJson).filter(([, def]) => def.respawn?.mode === 'refill' && Array.isArray(def.respawn.needsNearby));
+        for (const [id, def] of gated) {
+            expect(tie.ownersOf(id)).toEqual(def.respawn.needsNearby);
+            for (const owner of def.respawn.needsNearby) {
+                if (tokensJson[owner]?.spawner?.spawns?.some(s => s.typeId === id)) expect(tie.isGrove(owner)).toBe(true);
+            }
+        }
     });
 });
 
@@ -216,6 +280,35 @@ describe('⭐ a Forest regrows only its own Stumps, for free, in their Grow Time
         tickClocks(60000);
         expect(at(928, 500).typeId).toBe('ot_stump');
         expect(Growth.growthAlertOf(stump.id)?.needs).toEqual(['ot_forest']);
+    });
+
+    it('the Token its retired list names is not its owner: a Stump tied to a Quarry never regrows', () => {
+        InventoryManager.addItem(SEED, 5);
+        const quarry = arrive('ot_quarry', 800, 500);
+        const stump = arrive('ot_stump', 928, 500);
+        BoardState.setTether(stump, quarry.id);
+        tickClocks(60000);
+        expect(at(928, 500).typeId).toBe('ot_stump');
+        expect(seeds()).toBe(5);
+    });
+
+    it('the Stump of a tree no grove plants never regrows, and says so', () => {
+        const tree = arrive('ot_wild', 928, 500);
+        useUp(tree);
+        tickClocks(60000);
+        const stump = at(928, 500);
+        expect(stump.typeId).toBe('ot_wild_stump');
+        expect(TimedChanges.nextGrowth(stump)).toMatchObject({ paused: true, owners: [] });
+        expect(Growth.growthAlertOf(stump.id)).toEqual({ alert: expect.any(String), needs: [] });
+        expect(Growth.isGrowingBack(stump)).toBe(false);
+    });
+
+    it('a Sapling no regrow leaves behind grows wherever it stands, paying its seed', () => {
+        InventoryManager.addItem(SEED, 1);
+        arrive('ot_sapling', 928, 500);
+        tickClocks(1100);
+        expect(at(928, 500).typeId).toBe('ot_tree');
+        expect(seeds()).toBe(0);
     });
 
     it('a demolished Forest leaves its trees standing, and their Stumps never regrow', () => {
