@@ -16,6 +16,19 @@
 //                                        case the still Tokens it changed or left no longer exact
 //   --art-only                           only the art-pixel check (every art pixel the same whole
 //                                        number of screen pixels); --neuter=zoom shows it failing
+//   --dpr=1.25                           device pixels a CSS pixel (Windows' 125 %): the window is
+//                                        given in CSS px (1536x864 is a 1920x1080 screen at 125 %);
+//                                        every judgement is in device pixels. At a dpr other than 1
+//                                        only the art-pixel check and the moving cases run
+//   --moving-only, --no-moving           only the moving cases (brief 1080), or none of them
+//   --off=ambientBirds,ambientClouds     drawing switches off on the stress board (`?off=`), to
+//                                        tell a case's change from the mat's own life passing by
+//
+// The moving cases (`browser/movingCases.mjs`, brief 1080) run last, on a new guild made by real
+// clicks (the shipped mat): every picture at rest, the hero on 48 sub-pixel spots, the hero
+// walking, a Token carried a device pixel a step, the Hall's star map, the Atlas and the
+// Encyclopedia chart dragged a device pixel a step, the Hall's drifting sky and the two glides.
+// Each is a count of faults (a texel drawn thin or thick, or resampled) to drive to zero.
 //
 // How: the board is built, settled and FROZEN (the game loop stopped, the running animations
 // left to finish), so nothing moves on its own. Screenshots for 2 s pick the still Tokens: those
@@ -50,13 +63,14 @@ import { startDevServer, startPerfServer, buildPerf } from './browser/servers.mj
 import { sceneFor, sceneUrl, openBoard } from './browser/scenes.mjs';
 import { ENVELOPE_SCENE_NAMES } from './browser/drawLib.mjs';
 import { ART_BATCH, ART_PICTURES_ON, ART_PICTURES_OFF, judgeArtPixels } from './browser/artPixels.mjs';
+import { runMovingCases } from './browser/movingCases.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
 const require = createRequire(path.join(root, 'package.json'));
 
 function parseArgs(argv) {
-    const a = { dev: false, build: true, neuter: [], scene: 'S2', settleS: 10, keep: null, verbose: false, width: 1600, height: 1000, artOnly: false };
+    const a = { dev: false, build: true, neuter: [], scene: 'S2', settleS: 10, keep: null, verbose: false, width: 1600, height: 1000, artOnly: false, dpr: 1, moving: true, movingOnly: false, off: [] };
     for (const arg of argv) {
         const [k, ...rest] = arg.replace(/^--/, '').split('=');
         const v = rest.join('=');
@@ -86,6 +100,14 @@ function parseArgs(argv) {
             case 'keep': a.keep = path.resolve(v); break;
             case 'verbose': a.verbose = true; break;
             case 'art-only': a.artOnly = true; break;
+            case 'dpr': {
+                a.dpr = Number(v);
+                if (!(a.dpr > 0)) throw new Error(`--dpr: a number such as 1.25, not ${v}`);
+                break;
+            }
+            case 'off': a.off = v.split(',').filter(Boolean); break;
+            case 'moving-only': a.movingOnly = true; break;
+            case 'no-moving': a.moving = false; break;
             default: throw new Error(`unknown option --${k}`);
         }
     }
@@ -156,10 +178,13 @@ const CASES = [
         stop: `(() => { document.getElementById('crisp-case')?.remove(); const el = document.querySelector('[data-crisp-case]'); el.classList.remove('gi-transform-flash'); el.style.animationDuration = ''; delete el.dataset.crispCase; return true; })()`
     },
     {
-        id: 'gear',
-        what: 'a recipe gear pulsing (gi-gear-pulse) in its badges',
-        start: `(() => { const { badges } = ${BACK}; const g = document.createElement('div'); g.id = 'crisp-case'; g.className = 'gi-gear-pulse absolute left-0 top-0'; g.style.cssText += 'width:28px;height:28px;background:#888'; badges.appendChild(g); return true; })()`,
-        stop: `(document.getElementById('crisp-case')?.remove(), true)`
+        // The recipe gear's pulse is gone (the hover moment, brief 1060 H1). What plays on a resting
+        // Token now is its hover float: the art raised through the loot bob's stops, whole art
+        // pixels, written to the art's box on a timer as `lootBob.startBob` writes them.
+        id: 'float',
+        what: 'the hover float on the back-most Token (its art stepped through the bob\'s heights, as lootBob writes them)',
+        start: `(() => { const { art } = ${BACK}; const img = art.querySelector('img:not([data-sprite-shadow])'); const box = img && img.parentElement !== art ? img.parentElement : img; if (!box) return false; const fit = Number(document.querySelector('[data-board-scale]').dataset.boardScale); const unit = Math.max(1, Math.round(2 * fit)) / fit; const stops = [1, 1, 2, 2, 3, 3, 4, 4, 4, 3, 3, 2, 2, 1]; let i = 0; box.dataset.crispCase = 'true'; box.dataset.crispWas = box.style.transform; const step = () => { box.style.transform = 'translateY(' + (-stops[i++ % stops.length] * unit) + 'px)'; }; step(); window.__crispFloat = setInterval(step, 140); return true; })()`,
+        stop: `(() => { clearInterval(window.__crispFloat); const el = document.querySelector('[data-crisp-case]'); el.style.transform = el.dataset.crispWas; delete el.dataset.crispCase; delete el.dataset.crispWas; return true; })()`
     },
     {
         id: 'flag',
@@ -636,7 +661,9 @@ async function checkArtPixels(page, args) {
         total = all;
         await sleep(300);
         const shot = await screenshot(page, args.keep && path.join(args.keep, `art-${from}.png`));
-        for (const box of boxes) {
+        // The screenshot is in device pixels, the boxes in CSS pixels.
+        for (const css of boxes) {
+            const box = { ...css, left: css.left * args.dpr, top: css.top * args.dpr, width: css.width * args.dpr, height: css.height * args.dpr };
             if (box.left < 0 || box.top < 0 || box.left + box.width > shot.width || box.top + box.height > shot.height) continue;
             const v = judgeArtPixels(shot, box);
             if (v.verdict === 'unseen') { out.unseen++; continue; }
@@ -662,10 +689,36 @@ async function main() {
             if (args.build) { console.log('building the perf build…'); buildPerf(); }
             server = await startPerfServer();
         }
-        chrome = await launchChrome({ width: args.width, height: args.height });
+        chrome = await launchChrome({ width: args.width, height: args.height, dpr: args.dpr });
+        console.log(`${server.build} build, ${chrome.info.product}, ${args.width}×${args.height} CSS px at ${args.dpr} device px a CSS px`);
+        let code = args.movingOnly ? 0 : await boardCases(chrome, server, args);
+        if (args.artOnly) return code;
+        if (args.moving) code = Math.max(code, await movingTable(chrome, server, args));
+        return code;
+    } finally {
+        if (chrome) await chrome.close();
+        if (server) await server.close();
+    }
+}
+
+/** The moving cases (brief 1080), as a table: exit 1 when any case has a fault. */
+async function movingTable(chrome, server, args) {
+    console.log('');
+    const rows = await runMovingCases(chrome, server.url, { dpr: args.dpr, sharp: require('sharp'), verbose: args.verbose });
+    console.log('');
+    console.log('moving case   faults   of judged   what');
+    for (const r of rows) console.log(`${r.id.padEnd(13)} ${String(r.faults).padStart(6)}   ${String(r.judged).padStart(9)}   ${r.what}${r.note ? `\n${' '.repeat(33)}${r.note}` : ''}`);
+    const failed = rows.filter(r => r.faults > 0);
+    console.log(failed.length ? `\nMOVING: ${failed.map(r => `${r.id} ${r.faults}`).join(', ')} (pictures drawn other than pixel for texel, in whole device pixels)` : '\nok: every moving case drew every picture pixel for texel');
+    return failed.length ? 1 : 0;
+}
+
+/** The stress board's cases: art pixels, still Tokens under each animation, floor loot. */
+async function boardCases(chrome, server, args) {
+    {
         const scene = sceneFor(args.scene);
-        console.log(`${server.build} build, ${scene.name}, ${chrome.info.product}${args.neuter.length ? `, NEUTERED: ${args.neuter.join(' and ')}` : ''}`);
-        const page = await openBoard(chrome, sceneUrl(server.url, scene), { cpu: 1, stress: scene.stress, stressId: scene.stressId });
+        console.log(`${scene.name}${args.neuter.length ? `, NEUTERED: ${args.neuter.join(' and ')}` : ''}`);
+        const page = await openBoard(chrome, sceneUrl(server.url, scene, args.off), { cpu: 1, stress: scene.stress, stressId: scene.stressId });
         const how = scene.ui ? await scene.ui(page) : null;
         if (how) console.log(how);
         // One art pixel of the mat in screen pixels: the art steps to a whole multiple of its size.
@@ -693,8 +746,12 @@ async function main() {
         const art = await checkArtPixels(page, args);
         console.log(`art pixels: ${art.judged} Tokens judged (${art.unseen} hidden behind others), ${art.exact} with every art pixel ${art.steps.join(' or ') || '-'} screen px, ${art.uneven.length} with a thin or thick art row or column, ${art.blended} blended${art.blended ? ` (at ${art.blendedAt.join(' ')})` : ''}`);
         for (const u of art.uneven.slice(0, 8)) console.log(`          ${u.id} at ${u.at}: ${u.faults.slice(0, 6).join(' ')} (art pixels ${u.step} px)`);
-        if (args.artOnly) {
+        if (args.artOnly || args.dpr !== 1) {
             console.log(art.uneven.length ? `\nART: ${art.uneven.length} Tokens drawn with a thin or thick art row or column` : '\nok: every art pixel of every Token is the same whole number of screen pixels');
+            // ⚠️ The still-Token and loot checks below read pixels in CSS px: at another dpr only
+            // the art pixels and the moving cases (device px throughout) are judged.
+            if (args.dpr !== 1) console.log(`(at ${args.dpr} device px a CSS px the still-Token and floor-loot checks are not run)`);
+            await page.close();
             return art.uneven.length ? 1 : 0;
         }
 
@@ -856,10 +913,8 @@ async function main() {
         if (lootFailed.length) console.log(`\nLOOT: ${lootFailed.map(r => r.id).join(', ')} not drawn as an item floats`);
         if (art.uneven.length) console.log(`\nART: ${art.uneven.length} Tokens drawn with a thin or thick art row or column`);
         if (!failed.length && !layered.length && !softHero.length && !softAtRest && !lootFailed.length && !art.uneven.length) console.log('\nok: every art pixel is whole and even, still Tokens are drawn exactly to their art, no animation changes that, and floor loot floats in one shape over a still shadow');
+        await page.close();
         return failed.length || layered.length || softHero.length || softAtRest || lootFailed.length || art.uneven.length ? 1 : 0;
-    } finally {
-        if (chrome) await chrome.close();
-        if (server) await server.close();
     }
 }
 

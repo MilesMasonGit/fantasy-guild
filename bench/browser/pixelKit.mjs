@@ -53,9 +53,12 @@ export const CODED_ON = ({ scope = 'body', selector = 'img', from = 0, canvases 
             el.removeAttribute('srcset');
             el.setAttribute('src', picture(el.naturalWidth, el.naturalHeight, b));
         } else {
-            const keep = document.createElement('canvas'); keep.width = el.width; keep.height = el.height; keep.getContext('2d').drawImage(el, 0, 0);
-            window.__codedWas.push({ el, canvas: keep });
-            const g = el.getContext('2d'); const d = g.createImageData(el.width, el.height); fill(d.data, el.width, el.height, b); g.putImageData(d, 0, 0);
+            // ⚠️ Read and written with getImageData / putImageData only, as the game paints its own
+            // canvases: drawing the canvas into another made Chrome move it to the graphics card,
+            // and an accelerated canvas puts what is drawn after it on layers of its own.
+            const g = el.getContext('2d');
+            window.__codedWas.push({ el, pixels: g.getImageData(0, 0, el.width, el.height) });
+            const d = g.createImageData(el.width, el.height); fill(d.data, el.width, el.height, b); g.putImageData(d, 0, 0);
         }
         el.setAttribute('data-coded', String(b));
     });
@@ -75,7 +78,7 @@ export const CODED_ON = ({ scope = 'body', selector = 'img', from = 0, canvases 
 /** In the page: every coded picture back as it was. */
 export const CODED_OFF = `(() => {
     for (const w of (window.__codedWas || [])) {
-        if (w.canvas) { const g = w.el.getContext('2d'); g.clearRect(0, 0, w.el.width, w.el.height); g.drawImage(w.canvas, 0, 0); }
+        if (w.pixels) w.el.getContext('2d').putImageData(w.pixels, 0, 0);
         else { w.el.setAttribute('src', w.src); if (w.srcset) w.el.setAttribute('srcset', w.srcset); }
         w.el.removeAttribute('data-coded');
     }
@@ -84,8 +87,12 @@ export const CODED_OFF = `(() => {
     return true;
 })()`;
 
-/** In the page: where coded picture `b` is now (CSS px), for pictures that move. */
-export const CODED_BOX = (b) => `(() => { const el = document.querySelector('[data-coded="${b}"]'); if (!el) return null; const r = el.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height }; })()`;
+/** In the page: where every coded picture is now (CSS px), for pictures that move. */
+export const CODED_BOXES = `[...document.querySelectorAll('[data-coded]')].map(el => {
+    const r = el.getBoundingClientRect();
+    const img = el.tagName === 'IMG';
+    return { b: Number(el.dataset.coded), kind: el.tagName.toLowerCase(), left: r.left, top: r.top, width: r.width, height: r.height, nw: img ? el.naturalWidth : el.width, nh: img ? el.naturalHeight : el.height };
+})`;
 
 /**
  * How coded picture `box.b` is drawn on a screenshot (`{ raw, width, height, x0?, y0? }`, RGBA, device
@@ -103,13 +110,19 @@ export function judgeCoded(shot, box, { dpr = 1, margin = 0 } = {}) {
     if (x1 < x0 || y1 < y0) return { verdict: 'unseen', step, runs: 0, faults: 0, blendShare: 0, pixels: 0 };
     const W = x1 - x0 + 1, H = y1 - y0 + 1;
     const grid = new Array(W * H).fill(null);
+    // A blend counts only inside the box as read: in the margin round it, art or ground whose blue
+    // happens to be this picture's would read as one.
+    const bx0 = box.left * dpr - ox, bx1 = (box.left + box.width) * dpr - ox, by0 = box.top * dpr - oy, by1 = (box.top + box.height) * dpr - oy;
     let clean = 0, blend = 0;
     for (let y = y0; y <= y1; y++) {
         for (let x = x0; x <= x1; x++) {
             const p = (y * shot.width + x) * 4;
             if (shot.raw[p + 2] !== box.b) continue;
             const r = shot.raw[p], g = shot.raw[p + 1];
-            if ((r - 2) % 4 || (g - 2) % 4) { blend++; continue; }
+            if ((r - 2) % 4 || (g - 2) % 4) {
+                if (x >= bx0 && x < bx1 && y >= by0 && y < by1) blend++;
+                continue;
+            }
             clean++;
             grid[(y - y0) * W + (x - x0)] = { tx: (r - 2) / 4, ty: (g - 2) / 4 };
         }
