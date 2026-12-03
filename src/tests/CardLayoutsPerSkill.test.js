@@ -69,7 +69,6 @@ registerEffects({
 });
 const vein = {
     id: 'clp_vein', name: 'Layout Vein', tokenType: 'resource', rarity: 'common', uses: 5, sprite: 't_ore_vein_copper', requiresHero: true,
-    endChance: 0.000001,
     config: { skill: 'mining', skillRequired: 1, cycleTimeMs: 3000, xp: 1, inputs: [], outputs: [{ itemId: WHEAT, chance: 100, minQty: 1, maxQty: 1 }] }
 };
 registerTokenTypes({

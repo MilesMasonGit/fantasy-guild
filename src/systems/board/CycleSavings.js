@@ -62,9 +62,8 @@ export function rollRefresh(instanceId, skill) {
  * `instanceId` spends none of its own charges (a Field, none of its load), failed or not. A chance
  * from every scope (a Token in reach, the guild's stars, its hero's perks and gear), rolled by
  * {@link sureOrRolled}: sure at 100, one draw below, none with no rule.
- * ⚠️ Read only where a cycle spends: `BoardRunner.completeCycle` skips the cycle's spend on it, and
- * with the spend the chance to end of a source that ends by chance (`endRoll.endsNow`) and a ripe
- * Field's harvest. No other place needs to ask. A rule's own charge cost
+ * ⚠️ Read only where a cycle spends: `BoardRunner.completeCycle` skips the cycle's spend on it, its
+ * charge and a ripe Field's harvest. No other place needs to ask. A rule's own charge cost
  * (`TriggerSystem`) is no cycle's spend and is not kept.
  */
 export function neverRunsOut(instanceId, skill) {

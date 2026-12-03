@@ -322,44 +322,25 @@ export function respawnOf(def) {
 }
 
 /**
- * What a Token that ends by chance holds while it lasts: one life, spent whole when a roll ends it.
- * Its count is no measure of how much is left.
- */
-export const CHANCE_LIFE = 1;
-
-const endTermsMemo = new WeakMap();
-
-/**
- * ⭐ **A Token that comes back runs out by chance** (brief 860): a vein rests, a tree becomes its
- * Stump. Each charge it would spend is a roll at `chance` percent that ends it then; there is no
- * count. `endChance` on the Token type (percent, above 0, 100 at most) is the authored chance;
- * unauthored, it is one over its `uses`, so the average life is today's count.
+ * ⭐ **A Token that comes back holds charges**: a vein, a bush, a tree. Each cycle spends one; at 0
+ * it rests where it stands or falls to its Stump (`Respawn.js`), and comes back full. `uses` (a
+ * whole number, 1 or more) is the count.
  *
- * Returns `{ chance, life }` (`life` the average charges spent before it ends), or null for a type
- * that keeps a count or never runs out: no respawn block (it leaves the mat, a chest), neither a
- * chance nor a count (unlimited), or a type the engine never lets respawn (an enemy, a spawner, a
- * Foundation). Whether it wears at all (a station never does) is the caller's: the registry's
- * `tokenStartingUses`, `wearRule`.
+ * ⚠️ Bridge until the content is re-authored: a type that authors no `uses` but still carries the
+ * retired `endChance` (percent) holds its old average life as a whole count,
+ * `max(1, round(100 / endChance))`. A `uses` beside it wins.
+ *
+ * Null for a type that does not come back (no Respawns block, or one the engine never runs: an
+ * enemy, a spawner, a Foundation) and for one with no count (it never runs out). Whether it wears
+ * at all (a station never does) is the caller's: the registry's `tokenStartingUses`, `wearRule`.
  */
-export function endTermsOf(def) {
-    if (!def || typeof def !== 'object') return null;
-    // Asked on every tick for every Token at work (`Charges.canAfford`), so kept per type, checked
-    // against the fields it reads in case a type is edited in place.
-    const memo = endTermsMemo.get(def);
-    if (memo && memo.endChance === def.endChance && memo.uses === def.uses && memo.respawn === def.respawn) return memo.terms;
-    let terms = null;
-    if (respawnOf(def) && !def.enemy && !def.spawner && !def.foundation) {
-        const authored = Number(def.endChance);
-        const uses = Math.floor(Number(def.uses));
-        if (Number.isFinite(authored) && authored > 0) {
-            const chance = Math.min(100, authored);
-            terms = Object.freeze({ chance, life: 100 / chance });
-        } else if (uses >= 1) {
-            terms = Object.freeze({ chance: 100 / uses, life: uses });
-        }
-    }
-    endTermsMemo.set(def, { endChance: def.endChance, uses: def.uses, respawn: def.respawn, terms });
-    return terms;
+export function chargesOf(def) {
+    if (!def || typeof def !== 'object' || def.enemy || def.spawner || def.foundation || !respawnOf(def)) return null;
+    const uses = Math.floor(Number(def.uses));
+    if (uses >= 1) return uses;
+    const chance = Number(def.endChance);
+    if (Number.isFinite(chance) && chance > 0) return Math.max(1, Math.round(100 / Math.min(100, chance)));
+    return null;
 }
 
 const NO_TERMS = Object.freeze({ needsNearby: Object.freeze([]), cost: Object.freeze([]) });

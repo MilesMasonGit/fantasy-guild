@@ -604,11 +604,8 @@ function completeCycle(instance, def, io, heroId, config = def.config, overMs = 
     // a context Token never wears out, and a gathering node that helps its neighbours spends its
     // charges only on its own gathering (`Charges.planContextCharges`, `wearRule.js`).
     // Can't Run Out (a shrine's blessing, the Motherlode perk): on a hit of its chance nothing is
-    // spent, failed or not, and Refresh is not drawn.
-    // ⚠️ Not spending is also what keeps a source that ends by chance from drawing its end: that roll
-    // lives where a charge is spent (`Charges.applyDelta`) and where a ripe Field is harvested
-    // (`Fields.harvested`, which a refreshed cycle leaves before it rolls). So a tree it keeps never
-    // falls, and Grove Felling below never hears of it.
+    // spent, failed or not, and Refresh is not drawn. So a tree it keeps never falls, and Grove
+    // Felling below never hears of it.
     // Refresh: a cycle that succeeded and would spend something may spend nothing. A failed cycle
     // still burns its charge and never rolls, and neither does one with nothing to spend.
     const isField = Fields.isField(def);

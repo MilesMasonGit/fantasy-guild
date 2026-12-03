@@ -489,20 +489,55 @@ describe('Lifecycle audit — respawn', () => {
             { severity: 'warning', id: 'token_birch_tree', field: 'respawn.needsNearby', includes: 'only a refill' });
     });
 
-    it('a Token that never runs out is warned that it never rests (allowed)', () => {
+    it('a node that comes back with no Charges is an error: it would never run out', () => {
         expectOne((w) => { delete w.tokens.token_copper_vein.uses; },
-            { severity: 'warning', id: 'token_copper_vein', field: 'respawn', includes: 'never runs out' });
+            { id: 'token_copper_vein', field: 'uses', includes: ['holds no Charges', 'remove its Respawns block'] });
     });
 
-    it('a chance to run out in place of Charges is clean; one outside 0 to 100 % is an error', () => {
+    it('Charges on a node that comes back are a whole number of 1 or more', () => {
+        expectOne((w) => { w.tokens.token_copper_vein.uses = 2.5; },
+            { id: 'token_copper_vein', field: 'uses', includes: ['2.5', 'whole number of 1 or more'] });
+        expectOne((w) => { w.tokens.token_copper_vein.uses = 0; },
+            { id: 'token_copper_vein', field: 'uses', includes: 'whole number of 1 or more' });
+    });
+
+    it('a Token that never wears out, with a Respawns block, is warned that the block does nothing (allowed)', () => {
+        const w = clean();
+        w.tokens.token_copper_vein.uses = null;
+        w.tokens.token_copper_vein.statements = [{ id: 'stm_cv_acts', keyword: 'acts_as', payload: { tag: 'Anvil', tier: 1 } }];
+        const found = auditLifecycleBlocks(w).filter((f) => f.entityId === 'token_copper_vein');
+        expect(found.map((f) => [f.severity, f.field])).toEqual([['warning', 'respawn']]);
+        expect(found[0].message).toContain('never wears out');
+    });
+
+    it('the bridge: a retired chance in place of Charges is warned with the count it gives; one outside 0 to 100 % is an error', () => {
         const w = clean();
         delete w.tokens.token_copper_vein.uses;
         w.tokens.token_copper_vein.endChance = 20;
-        expect(auditLifecycleBlocks(w)).toEqual([]);
-        expectOne((x) => { x.tokens.token_copper_vein.endChance = 0; },
-            { id: 'token_copper_vein', field: 'endChance', includes: 'above 0 %' });
-        expectOne((x) => { x.tokens.token_copper_vein.endChance = 150; },
-            { id: 'token_copper_vein', field: 'endChance', includes: 'at most 100 %' });
+        const found = auditLifecycleBlocks(w);
+        expect(found).toHaveLength(1);
+        expect(found[0]).toMatchObject({ severity: 'warning', entityId: 'token_copper_vein', field: 'endChance' });
+        expect(found[0].message).toContain('retired');
+        expect(found[0].message).toContain('holds 5, its old average');
+
+        const zero = clean();
+        delete zero.tokens.token_copper_vein.uses;
+        zero.tokens.token_copper_vein.endChance = 0;
+        // A chance of nothing gives no count, so the node has no Charges either.
+        expect(errors(zero).map((f) => [f.field, f.message.includes('above 0 %') || f.message.includes('holds no Charges')]))
+            .toEqual([['endChance', true], ['uses', true]]);
+
+        const over = clean();
+        delete over.tokens.token_copper_vein.uses;
+        over.tokens.token_copper_vein.endChance = 150;
+        expect(errors(over)).toHaveLength(1);
+        expect(errors(over)[0]).toMatchObject({ field: 'endChance' });
+        expect(errors(over)[0].message).toContain('at most 100 %');
+    });
+
+    it('a retired chance beside Charges is warned: the Charges stand and the chance is ignored', () => {
+        expectOne((w) => { w.tokens.token_copper_vein.endChance = 20; },
+            { severity: 'warning', id: 'token_copper_vein', field: 'endChance', includes: ['retired', 'holds its 5 Charges'] });
     });
 
     it('a chance to run out on a Token that does not come back does nothing, and says so', () => {
@@ -624,8 +659,13 @@ const lineTimesLeft = (tokens) => Object.values(tokens).flatMap((t) => (Array.is
 const campReachLeft = (tokens) => Object.entries(tokens)
     .filter(([, def]) => def?.camp && typeof def.camp === 'object' && 'reach' in def.camp)
     .map(([id]) => ['warning', id, 'camp.reach']);
+/** A node still carrying the retired chance to run out: the bridge's warning until the numbers pack writes its Charges. */
+const bridgedChancesLeft = (tokens) => Object.entries(tokens)
+    .filter(([, def]) => def?.endChance !== undefined && def?.endChance !== null)
+    .map(([id]) => ['warning', id, 'endChance']);
 const shippedAllowed = (tokens, recipes) => [
-    ...withAmbushLeft(tokens), ...retiredKindsLeft(tokens, recipes), ...lineTimesLeft(tokens), ...campReachLeft(tokens)
+    ...withAmbushLeft(tokens), ...retiredKindsLeft(tokens, recipes), ...lineTimesLeft(tokens), ...campReachLeft(tokens),
+    ...bridgedChancesLeft(tokens)
 ].sort();
 
 describe('Lifecycle audit — reaches both audits', () => {

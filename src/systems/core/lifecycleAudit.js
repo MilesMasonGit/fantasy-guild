@@ -4,7 +4,7 @@ import {
     FOUNDATION_KINDS, RESPAWN_MODES, respawnOf, foundationTierOf, foundationMinTierOf, foundationTierMeets,
     STATION_KINDS, stationKindOffers, isRetiredStationKind, retiredStationKindsOf, stationKindLabel,
     stationKindSkill, stationKindsOfSkill, recipeStationKinds,
-    isGroveSpawnerDef, shrineOf, offeringTermsOf
+    isGroveSpawnerDef, shrineOf, offeringTermsOf, chargesOf
 } from '../../config/registries/tokenConstants.js';
 import { getPaletteEntry } from '../../config/registries/modifierPalette.js';
 import { HIDEOUT_KIND } from '../../config/registries/crime.js';
@@ -189,7 +189,7 @@ export function auditLifecycleBlocks({ tokens: tokenInput, items: itemInput, rec
     const checkTime = (report, field, what, value) => {
         if (!isTime(value)) report(field, `${what} is ${show(value)}; it must be at least ${MIN_MS} ms.`);
     };
-    /** A chance to run out, in percent: above 0, 100 at most (`tokenConstants.endTermsOf`, `cropTermsOf`). */
+    /** A chance to run out, in percent: above 0, 100 at most (`tokenConstants.chargesOf`'s bridge, `cropTermsOf`). */
     const checkEndChance = (report, field, what, value) => {
         const n = Number(value);
         if (typeof value !== 'number' || !Number.isFinite(n) || n <= 0 || n > 100) {
@@ -222,13 +222,27 @@ export function auditLifecycleBlocks({ tokens: tokenInput, items: itemInput, rec
             warn('uses', `has ${show(def.uses)} Charges, which the game ignores. ${NEVER_WEARS_WHY[neverWears]} Clear them in the CMS, under Lifecycle → Charges (allowed).`);
         }
 
-        // ── a chance to run out: only a Token that comes back reads it (`tokenConstants.endTermsOf`) ──
+        // ── the retired chance to run out: read only as a count while no Charges are set (`tokenConstants.chargesOf`) ──
+        const comesBack = !!respawnOf(def) && !def.enemy && !def.spawner && !def.foundation;
         if (def.endChance !== undefined && def.endChance !== null) {
             checkEndChance(err, 'endChance', 'chance to run out', def.endChance);
             if (neverWears) {
                 warn('endChance', `has a chance to run out, which the game ignores. ${NEVER_WEARS_WHY[neverWears]}`);
-            } else if (!def.respawn || def.enemy || def.spawner || def.foundation) {
-                warn('endChance', `has a chance to run out but does not come back, so the chance does nothing: it ${def.uses == null ? 'never runs out' : `keeps its ${show(def.uses)} Charges`}. Only a Token that rests or regrows runs out by chance.`);
+            } else if (!comesBack) {
+                warn('endChance', `has a chance to run out but does not come back, so the chance does nothing: it ${def.uses == null ? 'never runs out' : `keeps its ${show(def.uses)} Charges`}.`);
+            } else if (isPositiveInteger(def.uses)) {
+                warn('endChance', `has a chance to run out, which is retired: it holds its ${show(def.uses)} Charges and the chance is ignored. Delete the chance.`);
+            } else if (chargesOf(def) != null) {
+                warn('endChance', `has a chance to run out, which is retired: until its Charges are set it holds ${chargesOf(def)}, its old average. Set its Charges under Lifecycle → Charges.`);
+            }
+        }
+
+        // ── charges on a node that comes back: a whole count, spent one a cycle, given back on its return ──
+        if (comesBack && !neverWears) {
+            if (def.uses != null && !isPositiveInteger(def.uses)) {
+                err('uses', `holds ${show(def.uses)} Charges; a node that comes back needs a whole number of 1 or more.`);
+            } else if (def.uses == null && chargesOf(def) == null) {
+                err('uses', 'comes back but holds no Charges, so it would never run out; give it Charges of 1 or more under Lifecycle → Charges, or remove its Respawns block to make it endless.');
             }
         }
 
@@ -413,8 +427,8 @@ export function auditLifecycleBlocks({ tokens: tokenInput, items: itemInput, rec
             if (r?.mode === 'regrow' && hasValue(r.restingSprite)) {
                 warn('respawn.restingSprite', 'has a resting sprite but regrows; it becomes another Token with its own art, so the sprite is never drawn.');
             }
-            if ((def.uses === null || def.uses === undefined) && !(Number(def.endChance) > 0)) {
-                warn('respawn', 'respawns but has no chance to run out (and unlimited charges), so it never runs out and never rests (allowed).');
+            if (neverWears && RESPAWN_MODES.includes(r?.mode)) {
+                warn('respawn', 'respawns but never wears out, so it never rests and the block does nothing (allowed).');
             }
             if (def.shop && respawnOf(def) && !def.enemy && !def.spawner && !def.foundation) {
                 warn('shop', 'respawns and is still sold at the Shop; a place that comes back is laid by a map, not bought, so take it out of the Shop.');

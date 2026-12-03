@@ -8,7 +8,7 @@ import { reachOf, reachCovers, RELATION } from '../../../../src/config/registrie
 import { FILTER_NEEDS, matchesFilters, filtersOf, getFilterKind, targetModeMatches } from '../../../../src/config/registries/filterRegistry.js';
 import {
     outputRange, respawnOf, growsTermsOf, RESPAWN_MIN_MS, stationKindOffers, fieldOf, cropTermsOf,
-    PASSIVE_LAP_BASE_MS, foundationTierMeets, campOf, endTermsOf, CHANCE_LIFE
+    PASSIVE_LAP_BASE_MS, foundationTierMeets, campOf, chargesOf
 } from '../../../../src/config/registries/tokenConstants.js';
 import { neededToolOf, toolOf, toolMeets, toolItemFor, takesLure } from '../../../../src/config/registries/toolKinds.js';
 import { hasCatchPools, catchPoolsOf, poolKeyOf, poolBites } from '../../../../src/config/registries/catchPools.js';
@@ -456,7 +456,7 @@ function targetMatch(spec, targetDef, hero) {
     const available = new Set([FILTER_NEEDS.DEF, FILTER_NEEDS.INSTANCE, FILTER_NEEDS.TILE]);
     const ok = matchesFilters(spec, {
         def: targetDef,
-        instance: { typeId: targetDef.id, usesRemaining: neverWearsOut(targetDef) ? null : endTermsOf(targetDef) ? CHANCE_LIFE : (targetDef.uses ?? null) },
+        instance: { typeId: targetDef.id, usesRemaining: neverWearsOut(targetDef) ? null : (chargesOf(targetDef) ?? targetDef.uses ?? null) },
         heroOnTile: 'calculator',
         heroCarries: (effectId) => hero.carries.has(effectId)
     }, available);
@@ -908,20 +908,18 @@ function familyMembers(book, setup, skill) {
  * How the worked Token comes back after it runs out, and so how many cycles an hour it can offer one
  * hero standing by it: unlimited; refilled after a rest (a vein, a ripe Field's next crop); regrown
  * through a chain of growths back to itself (a felled tree, its stump, its sapling); or worn out for
- * good (a one-use Token). `cycles` is a life's cycles, on average for one that runs out by chance (one that
- * comes back: each charge a roll at its chance, `Charges.applyDelta`).
+ * good (a one-use Token). `cycles` is a life's whole cycles: its charges (`tokenConstants.chargesOf`
+ * for one that comes back), spent a cycle's cost at a time.
  */
 function lifecycleOf(book, def, recipe, cycleMs, setup, guild, notes, kind, skill) {
     if (kind === WORK.FIELD) return fieldLifecycle(book, def, recipe, cycleMs, setup, guild, notes, skill);
     if (kind === WORK.FIGHT) return fightLifecycle(book, def, setup);
     if (kind === WORK.WATER && spotOf(def)) return spotLifecycle(book, def, cycleMs, setup, notes);
     if (kind === WORK.BUILD || kind === WORK.WATER) return { kind: LIFECYCLE.UNLIMITED, supplyPerHour: Infinity, used: new Set() };
-    const ends = neverWearsOut(def) ? null : endTermsOf(def);
-    const uses = neverWearsOut(def) ? null : (ends ? ends.life : (def.uses ?? null));
+    const uses = neverWearsOut(def) ? null : (chargesOf(def) ?? def.uses ?? null);
     const cost = ownCycleCost(def);
     if (uses == null || !(cost > 0)) return { kind: LIFECYCLE.UNLIMITED, supplyPerHour: Infinity, used: new Set() };
-    // By chance, a cycle of several charges ends it when any of their rolls does.
-    const cycles = !ends ? Math.floor(uses / cost) : cost === 1 ? ends.life : 1 / (1 - (1 - ends.chance / 100) ** cost);
+    const cycles = Math.floor(uses / cost);
     const respawn = respawnOf(def);
     if (respawn?.mode === 'refill') {
         if (!hasNearby(setup, respawn.needsNearby)) {

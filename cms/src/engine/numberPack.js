@@ -11,8 +11,8 @@
  *
  * Its live mode ({@link writeLiveNumberPack}) does the same for the Live recipes and gathering
  * Tokens the content session's id map (`docs/active/content_cms_ids.json`) matches to the
- * catalogue, with their XP pinned. Both modes give a gathering Token its uses and rest by the rest
- * rule (BALANCE_RULES section 2, {@link restTerms}), pin every time they write (`sim.timePinned`,
+ * catalogue, with their XP pinned. Both modes give a gathering Token its charges and rest by the rest
+ * rule (BALANCE_RULES section 2, {@link chargeTerms}), pin every time they write (`sim.timePinned`,
  * so Recalculate keeps it), and leave a gather's yield as the content has it: what one gather
  * gives is the content's, the same at every tier (BALANCE_RULES section 3), so only a plan's split
  * and a craft's count ({@link ruledMakes}) are written, and pinned (`sim.outputsPinned`) wherever
@@ -20,7 +20,7 @@
  */
 
 import { fingerprint, currentValue, PACK_FORMAT, PACK_VERSION } from './changePacks.js';
-import { REST_RULE, restRuleEndChance } from './balanceRules.js';
+import { REST_RULE, restRuleCharges } from './balanceRules.js';
 import { isSkillId, isGatheringSkill } from '../../../src/config/registries/skillRegistry.js';
 import { PLAN_STATUS, DEFAULT_PLAN_STATUS } from '../../../src/systems/progression/ledger/plan.js';
 import { respawnOf } from '../../../src/config/registries/tokenConstants.js';
@@ -53,34 +53,34 @@ export function ruledMakes(row) {
 }
 
 /**
- * A gathering Token's uses and rest by the rest rule (`balanceRules.REST_RULE`), for a cycle of
- * `cycleMs`: `{ patch, unclear, stump }`. It runs out by a chance a cycle
- * (`tokenConstants.endTermsOf`), so its average work is cycle × 100 / chance; the chance that makes
- * that the rule's work is {@link restRuleEndChance}. `patch` holds the Token's new `endChance` (its
- * `uses` then mean nothing and go, as the Token editor does) and, for a refill that needs no owner,
- * the rule's rest. A regrow's rest is its Stump's regrowth, so `stump` is the Stump's new value
- * (`{ id, value }`) with `grows.afterMs` at the rule's rest and its needs (its Forest) as they are; the Forest's own spawning is not the rest and is
- * left alone. `unclear` says why the rest (or the whole of it) is not written: a gated refill
- * rests only beside its owner, and a regrow into a Token with no growth has nowhere to hold it.
+ * A gathering Token's charges and rest by the rest rule (`balanceRules.REST_RULE`), for a cycle of
+ * `cycleMs`: `{ patch, unclear, stump }`. A cycle spends one charge, so its work is cycle × charges;
+ * the count that makes that the rule's work is {@link restRuleCharges}. `patch` holds the Token's
+ * new `uses` (a retired `endChance` goes) and, for a refill that needs no owner, the rule's rest. A
+ * regrow's rest is its Stump's regrowth, so `stump` is the Stump's new value (`{ id, value }`) with
+ * `grows.afterMs` at the rule's rest and its needs (its Forest) as they are; the Forest's own
+ * spawning is not the rest and is left alone. `unclear` says why the rest (or the whole of it) is not
+ * written: a gated refill rests only beside its owner, and a regrow into a Token with no growth has
+ * nowhere to hold it.
  * ⚠️ Assumes a cycle spends one charge, which every gathering Token does today.
  */
-export function restTerms(record, cycleMs, workspace) {
+export function chargeTerms(record, cycleMs, workspace) {
     const back = respawnOf(record);
-    if (!back) return { patch: null, unclear: 'no respawn: it leaves the mat when spent (or never runs out), so an end chance would do nothing and there is no rest to write' };
-    const endChance = restRuleEndChance(cycleMs);
-    const patch = { endChance };
+    if (!back) return { patch: null, unclear: 'no respawn: it leaves the mat when spent (or never runs out), so there are no charges to give back and no rest to write' };
+    const uses = restRuleCharges(cycleMs);
+    const patch = { uses };
     if (back.mode === 'refill' && !back.needsNearby.length) {
         patch.respawn = { ...record.respawn, afterMs: REST_RULE.restMs };
         return { patch, unclear: null };
     }
-    if (back.mode === 'refill') return { patch, unclear: `its end chance written (${endChance} %); its rest not: it refills only while its ${back.needsNearby.join(' or ')} stands` };
+    if (back.mode === 'refill') return { patch, unclear: `its charges written (${uses}); its rest not: it refills only while its ${back.needsNearby.join(' or ')} stands` };
     const stump = workspace?.tokens?.[back.into];
     if (stump?.grows && typeof stump.grows === 'object') {
         const value = { ...stump, grows: { ...stump.grows, afterMs: REST_RULE.restMs } };
         delete value.id;
         return { patch, unclear: null, stump: { id: back.into, value } };
     }
-    return { patch, unclear: `its end chance written (${endChance} %); its rest not: it regrows as ${back.into}, whose own growth is its time back${growthOf(workspace, back.into)}` };
+    return { patch, unclear: `its charges written (${uses}); its rest not: it regrows as ${back.into}, whose own growth is its time back${growthOf(workspace, back.into)}` };
 }
 
 /** What the regrow's Token says of its growth, for the unclear line. */
@@ -94,11 +94,10 @@ function growthOf(workspace, into) {
     return bits.length ? ` (${bits.join(', ')})` : '';
 }
 
-/** A Token's value with its uses and rest: the patch applied, `uses` dropped once an end chance stands. */
-function withRest(value, patch) {
-    if (!patch) return value;
-    const next = { ...value, ...patch };
-    delete next.uses;
+/** A Token's value with its charges and rest: the patch applied, and a retired `endChance` dropped (a pack may not carry it). */
+function withCharges(value, patch) {
+    const next = { ...value, ...(patch || {}) };
+    delete next.endChance;
     return next;
 }
 
@@ -271,10 +270,10 @@ function tokenWork(entry, row, workspace) {
     }
     const got = givesOf(record, workspace);
     if (got.unclear) return got;
-    const rest = restTerms(record, ms(row.seconds), workspace);
+    const rest = chargeTerms(record, ms(row.seconds), workspace);
     const outputs = got.outputs ?? plannedGatherOutputs(record.config?.outputs, got.gives);
     const sim = pinTime(record.sim);
-    const value = withRest({
+    const value = withCharges({
         ...record,
         config: {
             ...(record.config || {}),
@@ -291,7 +290,7 @@ function tokenWork(entry, row, workspace) {
     // ⚠️ This pack touches Planned entries only: a Live Stump's regrowth would reach the game.
     const stumpLive = rest.stump && !isPlanned(workspace?.tokens?.[rest.stump.id]);
     return {
-        rest: stumpLive ? `its end chance written (${value.endChance} %); its rest not: its Stump ${rest.stump.id} is not Planned, and this pack writes Planned entries only` : rest.unclear,
+        rest: stumpLive ? `its charges written (${value.uses}); its rest not: its Stump ${rest.stump.id} is not Planned, and this pack writes Planned entries only` : rest.unclear,
         stump: stumpLive ? null : rest.stump,
         entry: { op: 'edit', kind: 'token', id, value, fingerprint: fingerprint(currentValue(workspace, 'token', id)), note: `${record.name}: its cycle, ${numbersLine(row)}, gives ${got.gives.join(', ')}, from the balance solver.` },
         station: id,
@@ -709,8 +708,8 @@ function liveWork(c, entry, row, { workspace, toCms, name }) {
 
     const outs = gatherOutputs(record, record.config?.outputs, want, workspace, name);
     if (outs.unclear) return outs;
-    const rest = restTerms(record, seconds, workspace);
-    const value = withRest({
+    const rest = chargeTerms(record, seconds, workspace);
+    const value = withCharges({
         ...record,
         config: { ...(record.config || {}), skillRequired: row.level, cycleTimeMs: seconds, xp: row.xp, ...(outs.outputs ? { outputs: outs.outputs } : {}) },
         sim: pinWith(outs.outputs),

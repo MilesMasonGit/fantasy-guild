@@ -40,9 +40,9 @@ export const WORTH_AN_HOUR_AT_LEVEL_1 = 1200;
  */
 export const REST_RULE = Object.freeze({ workMs: 15000, restMs: 60000 });
 
-/** The end chance a cycle, in percent, that makes about the rule's work at a cycle of `cycleMs`: one decimal, 100 at most. */
-export function restRuleEndChance(cycleMs) {
-    return Math.min(100, Math.round(1000 * cycleMs / REST_RULE.workMs) / 10);
+/** The charges that make about the rule's work at a cycle of `cycleMs`: a whole number, 1 at least. */
+export function restRuleCharges(cycleMs) {
+    return cycleMs > 0 ? Math.max(1, Math.round(REST_RULE.workMs / cycleMs)) : 1;
 }
 
 /** The share of the time a lone hero at one node by the rule works: its work over its work and rest. */

@@ -42,12 +42,13 @@ vi.mock('../systems/board/endRoll.js', async (importOriginal) => {
 });
 
 /**
- * Faith's blessings on the gathering sources that end by chance, fish, and build:
- * - **Can't Run Out** keeps a vein, a tree and a ripe Field from ending: the cycle spends nothing,
- *   so it draws no chance to end (`endRoll.endsNow` is never asked), failed cycles included.
- * - **Echo**'s free repeat lands the cycle's outputs and XP again and nothing else: it draws no
- *   chance to end, spends no Bait and rolls no lure's break at a water, teaches the fish's own XP
- *   once more, and never builds twice.
+ * Faith's blessings on the gathering nodes, fish, and build:
+ * - **Can't Run Out** keeps a vein, a tree and a ripe Field from running down: the cycle spends
+ *   nothing, so a vein or a tree keeps every charge and a ripe Field draws no chance to finish
+ *   (`endRoll.endsNow` is never asked), failed cycles included.
+ * - **Echo**'s free repeat lands the cycle's outputs and XP again and nothing else: it spends no
+ *   charge and draws no chance to finish, spends no Bait and rolls no lure's break at a water,
+ *   teaches the fish's own XP once more, and never builds twice.
  */
 
 const realEnds = (await vi.importActual('../systems/board/endRoll.js')).endsNow;
@@ -113,10 +114,10 @@ const field = (id, startsWith) => ({
     statements: [{ id: `stm_${id}`, keyword: KEYWORD.STATION, payload: { skill: 'farming', stationKind: 'field' } }]
 });
 registerTokenTypes({
-    // Ends at its first spend, unless nothing is spent.
-    fbg_sure_vein: resource('fbg_sure_vein', { endChance: 100, config: mining, respawn: refill }),
-    fbg_chancy_vein: resource('fbg_chancy_vein', { endChance: 50, config: mining, respawn: refill }),
-    fbg_tree: resource('fbg_tree', { endChance: 100, config: logging, respawn: { mode: 'regrow', into: 'fbg_stump' } }),
+    // One charge: it rests at its first spend, unless nothing is spent.
+    fbg_sure_vein: resource('fbg_sure_vein', { uses: 1, config: mining, respawn: refill }),
+    fbg_deep_vein: resource('fbg_deep_vein', { uses: 5, config: mining, respawn: refill }),
+    fbg_tree: resource('fbg_tree', { uses: 1, config: logging, respawn: { mode: 'regrow', into: 'fbg_stump' } }),
     fbg_stump: resource('fbg_stump', { uses: null, config: null, grows: { into: 'fbg_tree', afterMs: 600000 } }),
     fbg_sure_field: field('fbg_sure_field', SURE_CROP),
     fbg_chancy_field: field('fbg_chancy_field', CHANCY_CROP),
@@ -168,7 +169,7 @@ function shrineBeside(typeId, { at = BESIDE, lit = true } = {}) {
 const run = (ms) => { for (let t = 0; t < ms; t += 100) BoardRunner.tick(100); };
 const count = (itemId) => InventoryManager.getItemCount(itemId) + SpriteLayer.countOnBoard(itemId);
 const xp = (heroId, skill) => GameState.state.heroes.find(h => h.id === heroId).skills[skill].xp;
-/** How many times a chance to end was asked since the last `rolls.clear()`. */
+/** How many times a ripe Field's chance to finish was asked since the last `rolls.clear()`. */
 const rolls = { get count() { return EndRoll.endsNow.mock.calls.length; }, clear: () => EndRoll.endsNow.mockClear() };
 
 /** The Token's completed cycles while `fn` runs. */
@@ -203,38 +204,35 @@ beforeEach(() => {
     ];
 });
 
-describe('Can\'t Run Out: a source that ends by chance never draws its end', () => {
-    it('without the blessing, a sure vein ends at its first cycle (the control)', () => {
+describe('Can\'t Run Out: a node keeps every charge', () => {
+    it('without the blessing, a one-charge vein rests at its first cycle (the control)', () => {
         const v = put('fbg_sure_vein', WORK);
         shrineBeside('fbg_nature', { lit: false });
         Orders.orderAt('miner', WORK);
-        rolls.clear();
         run(1100);
-        expect(rolls.count).toBe(1);
+        expect(v.usesRemaining).toBe(0);
         expect(Respawn.isResting(v)).toBe(true);
     });
 
-    it('a vein in its reach works on and never asks for its chance to end', () => {
+    it('a vein in its reach works on and keeps its charge', () => {
         const v = put('fbg_sure_vein', WORK);
         shrineBeside('fbg_nature');
         Orders.orderAt('miner', WORK);
-        rolls.clear();
         const cycles = cyclesOf(v.id, () => run(5200));
         expect(cycles).toBe(5);
-        expect(rolls.count).toBe(0);
+        expect(v.usesRemaining).toBe(1);
         expect(Respawn.isResting(v)).toBe(false);
         expect(count(ORE)).toBe(5);
     });
 
-    it('nor does a failed cycle', () => {
+    it('nor does a failed cycle spend one', () => {
         const v = put('fbg_sure_vein', WORK);
         shrineBeside('fbg_nature');
         put('fbg_jinx', OTHER_SIDE);
         Orders.orderAt('miner', WORK);
-        rolls.clear();
         const cycles = cyclesOf(v.id, () => run(2200));
         expect(cycles).toBe(2);
-        expect(rolls.count).toBe(0);
+        expect(v.usesRemaining).toBe(1);
         expect(Respawn.isResting(v)).toBe(false);
     });
 
@@ -242,10 +240,9 @@ describe('Can\'t Run Out: a source that ends by chance never draws its end', () 
         const tree = put('fbg_tree', WORK);
         shrineBeside('fbg_nature');
         Orders.orderAt('logger', WORK);
-        rolls.clear();
         run(3200);
-        expect(rolls.count).toBe(0);
         expect(BoardState.getTokenById(tree.id)?.typeId).toBe('fbg_tree');
+        expect(tree.usesRemaining).toBe(1);
         expect(count(LOG)).toBe(3);
     });
 
@@ -271,24 +268,21 @@ describe('Can\'t Run Out: a source that ends by chance never draws its end', () 
         const vein = BoardState.tokens().find(t => t.typeId === 'fbg_sure_vein');
         expect(vein).toBeTruthy();
         Orders.orderAt('miner', WORK);
-        rolls.clear();
         run(3200);
-        expect(rolls.count).toBe(0);
+        expect(vein.usesRemaining).toBe(1);
         expect(Respawn.isResting(vein)).toBe(false);
     });
 });
 
-describe('Echo: the free repeat draws no chance to end', () => {
-    it('an echoed vein cycle asks for its end once, for the cycle that spent', () => {
-        EndRoll.endsNow.mockImplementation(() => false);
-        const v = put('fbg_chancy_vein', WORK);
+describe('Echo: the free repeat spends no charge and draws no chance to finish', () => {
+    it('an echoed vein cycle spends one charge, for the cycle that spent', () => {
+        const v = put('fbg_deep_vein', WORK);
         shrineBeside('fbg_echo');
         Orders.orderAt('miner', WORK);
-        rolls.clear();
         const cycles = cyclesOf(v.id, () => run(2200));
         expect(cycles).toBe(2);
         expect(count(ORE)).toBe(4);
-        expect(rolls.count).toBe(2);
+        expect(v.usesRemaining).toBe(3);
     });
 
     it('an echoed Field harvest asks for its crop\'s finish once', () => {
@@ -305,14 +299,13 @@ describe('Echo: the free repeat draws no chance to end', () => {
         expect(rolls.count).toBe(2);
     });
 
-    it('beside Can\'t Run Out as well, nothing is asked at all', () => {
+    it('beside Can\'t Run Out as well, nothing is spent at all', () => {
         const v = put('fbg_sure_vein', WORK);
         shrineBeside('fbg_echo');
         shrineBeside('fbg_nature', { at: OTHER_SIDE });
         Orders.orderAt('miner', WORK);
-        rolls.clear();
         run(3200);
-        expect(rolls.count).toBe(0);
+        expect(v.usesRemaining).toBe(1);
         expect(Respawn.isResting(v)).toBe(false);
         expect(count(ORE)).toBe(6);
     });

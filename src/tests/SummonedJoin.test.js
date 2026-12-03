@@ -29,6 +29,7 @@ import { xpForLevel } from '../utils/XPCurve.js';
 import { t } from '../i18n/index.js';
 import { resetMatTuning, setMatTuning } from '../config/matTuning.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
+import * as BoardState from '../systems/board/BoardState.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
     notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
@@ -248,16 +249,14 @@ describe('⭐ a Summoned worker with Crime robs a Hideout: Crime work is no figh
 
 describe('⭐ the gathering perks charge a Summoned worker one cycle a cycle', () => {
     it('⭐ Grove Felling as its trait: the cycle whose fall fells the grove spends one charge, however many trees fall', () => {
-        const worked = placeAt('sj_oak', OAK_AT.x, OAK_AT.y);
+        // The worked tree holds its last charge, so the next cycle fells it; its neighbour is full.
+        const worked = placeAt(BoardState.createTokenInstance('sj_oak', 1), OAK_AT.x, OAK_AT.y);
         const kin = placeAt('sj_oak', OAK_TOUCHING.x, OAK_TOUCHING.y);
         TileModifiers.rebuildAll();
         const feller = summon('sj_summoned_feller');
         expect(Orders.orderAt(feller.id, OAK_AT).success).toBe(true);
-        // Every end roll misses until it is at work; then the next cycle fells the tree.
-        const spy = vi.spyOn(Math, 'random').mockReturnValue(0.99);
         for (let ms = 0; ms < 20_000 && !(worked.cycleElapsedMs > 0); ms += 100) BoardRunner.tick(100);
         const before = feller.summon.charges;
-        spy.mockReturnValue(0);
         const { done } = cyclesOf(feller.id, 1, 5000);
         expect(done).toHaveLength(1);
         expect(Respawn.isResting(worked)).toBe(true);

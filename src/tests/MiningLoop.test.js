@@ -178,24 +178,19 @@ describe('a resting vein shows the shared empty rock', () => {
 });
 
 describe('a vein refills all at once', () => {
-    it('a roll rests it, a minute\'s rest at 0, then its one life back in one step', () => {
+    it('its five charges spent a cycle at a time, a minute\'s rest at 0, then all five back in one step', () => {
         const vein = placeAt('mine_vein', VEIN.x, VEIN.y);
         Orders.orderAt('hero_1', VEIN);
         const charges = [];
         const off = EventBus.subscribe(BOARD_EVENTS.TOKEN_CHARGES_CHANGED, (p) => { if (p.instanceId === vein.id) charges.push(p.remaining); });
-        // It runs out by chance: every roll under its one in five, so its first cycle is its last.
-        const rolls = vi.spyOn(Math, 'random').mockReturnValue(0);
         run(15000);
-        rolls.mockRestore();
         expect(vein.usesRemaining).toBe(0);
         expect(Respawn.restingSpriteOf(vein)).toBe(EMPTY_ROCK);
         run(60000);
         off();
-        expect(charges).toContain(0);
-        // From 0 straight back to its one life: nothing in between.
-        const back = charges.indexOf(1, charges.indexOf(0));
-        expect(back).toBe(charges.indexOf(0) + 1);
-        expect(made(ORE)).toBeGreaterThanOrEqual(1);
+        // One a cycle down to 0, then from 0 straight back to all five: nothing in between.
+        expect(charges.slice(0, 6)).toEqual([4, 3, 2, 1, 0, 5]);
+        expect(made(ORE)).toBeGreaterThanOrEqual(5);
     });
 });
 

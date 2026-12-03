@@ -69,10 +69,10 @@ function register() {
     });
     if (!masteryLadder().length) registerMasteryLadder(qaLadder());
     const oak = getTokenType('token_oak_tree') || {};
-    const { mastery: _retiredTrack, ...oakBody } = oak;
+    const { mastery: _retiredTrack, endChance: _retiredChance, ...oakBody } = oak;
     registerTokenTypes({
         [QA_OAK]: {
-            ...oakBody, id: QA_OAK, name: 'QA Oak Tree', theme: 'qa', uses: 5, endChance: 2,
+            ...oakBody, id: QA_OAK, name: 'QA Oak Tree', theme: 'qa', uses: 50,
             respawn: { mode: 'refill', afterMs: 30_000 }, effects: [], statements: [],
             config: { skill: 'forestry', skillRequired: 1, cycleTimeMs: 3000, xp: 1, inputs: [], outputs: [{ itemId: WOOD, chance: 100, minQty: 1, maxQty: 2 }] },
             rareTable: { chance: 50, entries: [{ itemId: WOOD, weight: 1, minQty: 5, maxQty: 5, masteryLevel: MAX_MASTERY_LEVEL }] }
