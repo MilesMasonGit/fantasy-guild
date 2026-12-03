@@ -3,7 +3,7 @@ import { cn } from '../../utils/cn.js';
 import { EventBus } from '../../../systems/core/EventBus.js';
 import { ENGINE_EVENTS } from '../../../systems/core/engineEvents.js';
 import { useLiveMatEdges } from '../board/MatFitContext.jsx';
-import { NameTag } from '../board/TokenBadges.jsx';
+import { NameTag, NAME_TAG_CLS } from '../board/TokenBadges.jsx';
 
 const ORB_OUTLINE_OFFSETS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
 
@@ -29,6 +29,58 @@ export function orbReachPx({ side = 'left', boxLeft, boxWidth, orbWidth, matLeft
     const centre = boxLeft + boxWidth / 2;
     if (side === 'right') return Math.round(matRight - ORB_MAT_OVERLAP_PX - (centre - orbWidth / 2));
     return Math.round(matLeft + ORB_MAT_OVERLAP_PX - (centre + orbWidth / 2));
+}
+
+/**
+ * How far into the screen a popped-out orb and its name reach, px from the menu's own edge of the
+ * screen: past the furthest of them, a window beside the nav (`useBesideNav`) covers nothing a
+ * hovered orb shows. Per orb: its box's place and width, the orb's width, its `orbReachPx` (none
+ * until the mat is measured: it pops to its box's place), the picture's see-through rim `rimPx`
+ * (`ORB_POP_CLS` slides it that much further) and its name's width, centred under it.
+ */
+export function navPoppedReachPx({ side = 'left', viewWidth, orbs }) {
+    let far = 0;
+    for (const { boxLeft, boxWidth, orbWidth, reach, rimPx = 0, nameWidth = 0 } of orbs) {
+        const slide = reach == null ? 0 : reach + (side === 'right' ? -rimPx : rimPx);
+        const centre = boxLeft + boxWidth / 2 + slide;
+        const half = Math.max(orbWidth, nameWidth) / 2;
+        far = Math.max(far, side === 'right' ? viewWidth - (centre - half) : centre + half);
+    }
+    return Math.ceil(far);
+}
+
+/** `navPoppedReachPx` for the bubble menu on screen, read from its orbs as they stand. */
+export function measureNavPoppedReach(nav, side, viewWidth) {
+    const orbs = [];
+    let probe = null;
+    for (const box of nav.querySelectorAll('[data-nav-bubble]')) {
+        const button = box.querySelector('[data-alpha-circle]');
+        if (!button) continue;
+        const r = box.getBoundingClientRect();
+        const reachAttr = box.getAttribute('data-orb-reach');
+        const slide = box.querySelector('[data-bubble-slide]');
+        const rimPx = slide ? 2 * (parseFloat(getComputedStyle(slide).getPropertyValue('--px')) || 0) : 0;
+        const label = button.getAttribute('aria-label') || '';
+        if (label && !probe) {
+            // The name is drawn only while hovered: measure one written the same way, unseen.
+            probe = document.createElement('span');
+            probe.className = `${NAME_TAG_CLS} absolute invisible pointer-events-none`;
+            probe.style.left = '0';
+            probe.style.top = '0';
+            nav.appendChild(probe);
+        }
+        if (probe) probe.textContent = label;
+        orbs.push({
+            boxLeft: r.left,
+            boxWidth: r.width,
+            orbWidth: button.offsetWidth,
+            reach: reachAttr == null ? null : Number(reachAttr),
+            rimPx,
+            nameWidth: label && probe ? probe.offsetWidth : 0
+        });
+    }
+    probe?.remove();
+    return navPoppedReachPx({ side, viewWidth, orbs });
 }
 
 /**

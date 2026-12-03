@@ -15,6 +15,7 @@ import { Guidebook } from '../ui/components/limes/Guidebook.jsx';
 import { SettingsModal } from '../ui/modals/SettingsModal.jsx';
 import { BubbleMenu } from '../ui/components/nav/BubbleMenu.jsx';
 import { besideNavInset } from '../ui/hooks/useBesideNav.js';
+import { navPoppedReachPx } from '../ui/components/nav/Bubble.jsx';
 import { SRC } from './fixtures/sourceScan.js';
 
 const h = React.createElement;
@@ -233,6 +234,40 @@ describe('the bubbles stay clickable while a window is open', () => {
         expect(besideNavInset()).toEqual({ right: 150 });
         nav.remove();
         expect(besideNavInset()).toEqual({});
+    });
+
+    it('past the furthest a hovered orb pops out with its name, on either side', () => {
+        // The Atlas orb: a 116 px box at the screen's edge, a 96 px orb sliding 120 px plus the 6 px rim.
+        const atlas = { boxLeft: 0, boxWidth: 116, orbWidth: 96, reach: 120, rimPx: 6, nameWidth: 72 };
+        expect(navPoppedReachPx({ side: 'left', viewWidth: 1536, orbs: [atlas] })).toBe(58 + 126 + 48);
+        // A name wider than the orb reaches further: half of it past the orb's centre.
+        const book = { ...atlas, nameWidth: 160 };
+        expect(navPoppedReachPx({ side: 'left', viewWidth: 1536, orbs: [atlas, book] })).toBe(58 + 126 + 80);
+        // On the right the orb slides left: the reach is negative and the rim goes the same way.
+        const right = { boxLeft: 1536 - 116, boxWidth: 116, orbWidth: 96, reach: -120, rimPx: 6, nameWidth: 160 };
+        expect(navPoppedReachPx({ side: 'right', viewWidth: 1536, orbs: [right] })).toBe(58 + 126 + 80);
+        // Before the mat is measured the orb pops to its box's place.
+        expect(navPoppedReachPx({ side: 'left', viewWidth: 1536, orbs: [{ ...atlas, reach: null }] })).toBe(58 + 48);
+        // Where the mat reaches under the nav the orb barely moves; the name still counts.
+        expect(navPoppedReachPx({ side: 'left', viewWidth: 1536, orbs: [{ ...book, reach: -10 }] })).toBe(58 - 4 + 80);
+    });
+
+    it('the window inset is the nav edge or the reach of the popped orbs, whichever is further', () => {
+        const nav = document.createElement('nav');
+        nav.setAttribute('data-bubble-menu-side', 'left');
+        nav.getBoundingClientRect = () => ({ left: 0, right: 116, top: 0, bottom: 800, width: 116, height: 800 });
+        nav.innerHTML = '<div data-nav-bubble="tucked" data-orb-reach="120"><div data-bubble-slide><button data-alpha-circle aria-label="Atlas"></button></div></div>';
+        document.body.appendChild(nav);
+        const box = nav.querySelector('[data-nav-bubble]');
+        box.getBoundingClientRect = () => ({ left: 0, right: 116, top: 0, bottom: 96, width: 116, height: 96 });
+        Object.defineProperty(nav.querySelector('button'), 'offsetWidth', { value: 96 });
+        // jsdom has no layout: no rim (`--px`) and no name width, so the orb alone: 58 + 120 + 48.
+        expect(besideNavInset()).toEqual({ left: 226 });
+        box.setAttribute('data-orb-reach', '-30');
+        expect(besideNavInset()).toEqual({ left: 116 });
+        // The measuring name is gone again.
+        expect(nav.querySelectorAll('span').length).toBe(0);
+        nav.remove();
     });
 
     it('Settings and the Guidebook are laid beside the nav', () => {
