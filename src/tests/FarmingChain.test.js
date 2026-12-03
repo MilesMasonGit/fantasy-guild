@@ -8,7 +8,8 @@ import { getTokenType } from '../config/registries/tokenRegistry.js';
 import { recipesForToken } from '../config/registries/recipePoolRegistry.js';
 import { expandBearer } from '../systems/effects/effectLibrary.js';
 import { stationSkillOf } from '../systems/effects/statements.js';
-import { restRuleEndChance } from '../../cms/src/engine/balanceRules.js';
+import { restRuleCharges } from '../../cms/src/engine/balanceRules.js';
+import { chargesOf, cropTermsOf } from '../config/registries/tokenConstants.js';
 
 /**
  * Token Lifecycle slice 7.4 — the Farming chain, pinned from the SHIPPED data
@@ -120,7 +121,9 @@ describe('The Farming chain in shipped data (7.4)', () => {
             // It names no station kind: every Farming station offers it.
             expect(wheat.stationKinds ?? []).toEqual([]);
             expect(wheat.inputs).toEqual([{ itemId: 'item_wheat_seed', quantity: 1 }]);
-            expect(wheat.crop).toMatchObject({ growMs: 2880000, load: 8 });
+            // Eight harvests (a retired load read as the count until the numbers pack writes harvests).
+            expect(wheat.crop).toMatchObject({ growMs: 2880000 });
+            expect(cropTermsOf(wheat).harvests).toBe(8);
             const out = Object.fromEntries(wheat.outputs.map((o) => [o.itemId, o]));
             expect(out.item_wheat).toMatchObject({ chance: 100, minQty: 1, maxQty: 2 });
             expect(out.item_wheat_seed).toMatchObject({ chance: 43, minQty: 1, maxQty: 1 });
@@ -144,11 +147,11 @@ describe('The Farming chain in shipped data (7.4)', () => {
             expect(familyOf('token_apple_orchard')).toEqual(['token_apple_tree']);
         });
 
-        it('an Apple Tree is Farming, runs out by chance by the rest rule and drops Apples and a 30% Apple Seed', () => {
+        it('an Apple Tree is Farming, runs out by the rest rule and drops Apples and a 30% Apple Seed', () => {
             expect(appleTree.config.skill).toBe('farming');
-            // About 15 s of work a fruiting (BALANCE_RULES section 2): a chance a cycle, not charges.
-            expect(appleTree.uses).toBeUndefined();
-            expect(appleTree.endChance).toBe(restRuleEndChance(appleTree.config.cycleTimeMs));
+            // About 15 s of work a fruiting (BALANCE_RULES section 2): its charges, its retired chance
+            // bridged to a count until the numbers pack writes them.
+            expect(chargesOf(appleTree)).toBe(restRuleCharges(appleTree.config.cycleTimeMs));
             const out = byItem(appleTree);
             expect(out.item_apple.chance).toBe(100);
             expect(out.item_apple_seed).toMatchObject({ chance: 30, minQty: 1, maxQty: 1 });
@@ -180,8 +183,10 @@ describe('The Farming chain in shipped data (7.4)', () => {
             'token_apple_orchard', 'token_apple_tree', 'token_guild_hall',
             ...recipes.filter((r) => r.skill === 'farming').map((r) => r.id),
         ]);
+        // A retired chance or crop load still authored is the bridge's warning, gone once the numbers pack writes charges and harvests.
+        const bridged = (f) => f.severity === 'warning' && ['endChance', 'crop.load', 'crop.endChance'].includes(f.field);
         const findings = auditLifecycleBlocks({ tokens: expanded, items, recipes, skills: SKILLS })
-            .filter((f) => f.severity === 'error' || ids.has(f.entityId));
+            .filter((f) => (f.severity === 'error' || ids.has(f.entityId)) && !bridged(f));
         expect(findings).toEqual([]);
     });
 });

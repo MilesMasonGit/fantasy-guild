@@ -52,7 +52,9 @@
           "type": "object",
           "properties": {
             "growMs": { "type": "number", "minimum": 0, "description": "Milliseconds to ripen (minimum 1000, default 3600000)." },
-            "load": { "type": "number", "minimum": 1, "description": "Harvests a sowing yields (default 10)." },
+            "harvests": { "type": "number", "minimum": 1, "description": "Harvests a ripe Field gives, its charges, a whole number (default 10); each harvest spends one and the last sows again (tokenConstants.js cropTermsOf)." },
+            "load": { "type": "number", "minimum": 1, "description": "Retired. Read as the harvests while none are set; a change pack may not write it (changePacks.js validatePack)." },
+            "endChance": { "type": "number", "exclusiveMinimum": 0, "maximum": 100, "description": "Retired. Read as max(1, round(100 / endChance)) harvests while no harvests or load are set; a change pack may not write it." },
             "ripeSprite": { "type": ["string", "null"] }
           }
         },

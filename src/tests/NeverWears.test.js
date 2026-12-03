@@ -18,7 +18,7 @@ import { EventBus } from '../systems/core/EventBus.js';
 import { ENGINE_EVENTS } from '../systems/core/engineEvents.js';
 import { ALERT, BOARD_EVENTS } from '../systems/board/boardEvents.js';
 import { KEYWORD } from '../systems/effects/statements.js';
-import { endTermsOf, CHANCE_LIFE } from '../config/registries/tokenConstants.js';
+import { chargesOf } from '../config/registries/tokenConstants.js';
 import { EFFECT_TYPES } from '../systems/effects/constants.js';
 import { neverWearsReason, neverWearsOut, NEVER_WEARS } from '../systems/core/wearRule.js';
 import { getTokenType, registerTokenTypes, tokenStartingUses, neverWearsOutType } from '../config/registries/tokenRegistry.js';
@@ -100,15 +100,16 @@ describe('⭐ shipped content', () => {
     });
 
     it.each(['token_blackberry_bush', 'token_copper_comet', 'token_oak_tree', 'token_copper_ore_vein'])(
-        '%s wears: its charges, or the one life of a Token that runs out by chance', (id) => {
+        '%s wears: its charges, the count of a Token that comes back or its own', (id) => {
             expect(neverWearsOutType(id)).toBe(false);
             const def = getTokenType(id);
-            expect(tokenStartingUses(id)).toBe(endTermsOf(def) ? CHANCE_LIFE : def.uses);
+            expect(tokenStartingUses(id)).toBe(chargesOf(def) ?? def.uses);
+            expect(tokenStartingUses(id)).toBeGreaterThanOrEqual(1);
         });
 
-    it('a vein, an Oak and a bush come back, so they run out by chance; the Copper Comet keeps a count', () => {
-        for (const id of ['token_blackberry_bush', 'token_oak_tree', 'token_copper_ore_vein']) expect(endTermsOf(getTokenType(id))).not.toBeNull();
-        expect(endTermsOf(getTokenType('token_copper_comet'))).toBeNull();
+    it('a vein, an Oak and a bush come back, so they hold renewing charges; the Copper Comet keeps its own count', () => {
+        for (const id of ['token_blackberry_bush', 'token_oak_tree', 'token_copper_ore_vein']) expect(chargesOf(getTokenType(id))).toBeGreaterThanOrEqual(1);
+        expect(chargesOf(getTokenType('token_copper_comet'))).toBeNull();
     });
 });
 

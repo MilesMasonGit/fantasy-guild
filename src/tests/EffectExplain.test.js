@@ -205,7 +205,7 @@ describe('an item lists its effect lines', () => {
 });
 
 describe('Abundance says what it does', () => {
-    // Read only by `Fields.loadAtRipening`, as a Field's crop ripens: never a charge, never another kind of Token.
+    // Read only by `Fields.harvestsAtRipening`, as a Field's crop ripens: never another kind of Token.
     it('names a Field and its harvests, not charges', () => {
         const text = effectExplains(EFFECT_TYPES.CROP_LOAD);
         expect(text).toMatch(/Field/);

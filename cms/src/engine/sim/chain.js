@@ -20,7 +20,7 @@ function arithmetic(detail, inputs, values) {
     const parts = [];
 
     if (inputs.length > 0) {
-        // A crop's seed is a fraction a harvest (seed ÷ load, `fieldAdapter.cropInputs`).
+        // A crop's seed is a fraction a harvest (seed ÷ harvests, `fieldAdapter.cropInputs`).
         const terms = inputs.map((i) => `${Number(i.quantity.toFixed(3))}×${gold(values.get(i.itemId))} ${i.itemId}`);
         parts.push(`${terms.join(' + ')} in`);
     }

@@ -14,7 +14,7 @@ import { LandmarkBlock } from '../drawer/LandmarkBlock.jsx';
 import { LeaveMatControl, DemolishButton } from '../drawer/LeaveMatControl.jsx';
 import { useTokenDetail } from './useTokenDetail.js';
 import { subscribeToken } from './tokenEvents.js';
-import { CARD_BLOCK, tokenCardModel, drivenBy, endsCellOf, activityOf } from './tokenCard.js';
+import { CARD_BLOCK, tokenCardModel, drivenBy, activityOf } from './tokenCard.js';
 import { CARD_SECTION, inLayoutOrder, layoutOf } from './cardLayouts.js';
 import { Section, Heading } from './cardParts.jsx';
 import { RecipeChoice } from './RecipeSelector.jsx';
@@ -179,30 +179,20 @@ const cycleTip = (cycleMs, baseMs) => {
     return `One round of work takes this long: ${base} ${cycleMs < baseMs ? 'before speed-ups' : 'before slow-downs'}`;
 };
 
-const CycleCells = ({ cycleMs, baseMs, endChance, keeps, uses }) => (
+const CycleCells = ({ cycleMs, baseMs, uses }) => (
     <>
         {cycleMs > 0 && (
             <StatCell caption="Time" className="col-start-1 row-start-2">
                 <Stat icon={<PixelGlyph name="clock" />} text={lengthText(cycleMs)} tip={cycleTip(cycleMs, baseMs)} data-card-cycle />
             </StatCell>
         )}
-        {uses != null && endChance == null && (
+        {uses != null && (
             <StatCell caption="Charges" className="col-start-2 row-start-2">
                 <Stat
                     icon={<PixelGlyph name="charges" />}
                     text={`${Number(uses).toLocaleString('en-US')} left`}
                     tip={`Charges: ${Number(uses).toLocaleString('en-US')} left. Each round of work uses one`}
                     data-card-charges
-                />
-            </StatCell>
-        )}
-        {endChance != null && (
-            <StatCell caption="Ends" className="col-start-2 row-start-2">
-                {/* No icon and the odds on one line: the cell is as narrow as a count's. */}
-                <Stat
-                    text={<span className="whitespace-nowrap">{endsCellOf({ endChance, keeps }).text}</span>}
-                    tip={endsCellOf({ endChance, keeps }).tip}
-                    data-card-ends
                 />
             </StatCell>
         )}

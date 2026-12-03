@@ -37,7 +37,7 @@ const fixtureWorkspace = () => ({
             id: 'token_copper_vein', name: 'Copper Vein', uses: 5, respawn: { mode: 'refill', afterMs: 60000 }, sim: { tempo: 'quick', purpose: 'iph' }, plan: live,
             config: { skill: 'mining', skillRequired: 1, cycleTimeMs: 3000, xp: 6, inputs: [], outputs: [range('item_copper_ore', 1, 2), range('item_gem', 1, 1, 5)] },
         },
-        // Its rest is its Stump's regrowth: the end chance on the tree, the 60 s on the Stump, which still needs its Forest.
+        // Its rest is its Stump's regrowth: the charges on the tree, the 60 s on the Stump, which still needs its Forest.
         token_oak_tree: {
             id: 'token_oak_tree', name: 'Oak Tree', uses: 5, respawn: { mode: 'regrow', into: 'token_oak_stump' }, plan: live,
             config: { skill: 'forestry', skillRequired: 1, cycleTimeMs: 3000, xp: 6, inputs: [], outputs: [range('item_oak_wood', 1, 2)] },
@@ -197,11 +197,11 @@ describe('pack numbers --live', () => {
         expect(run.out).toMatch(/Bait recipes are timed as a prepare step by the solver's rule/);
     });
 
-    it('writes uses and rest by the rest rule: about 15 s of work, back in about a minute', () => {
+    it('writes charges and rest by the rest rule: about 15 s of work, back in about a minute', () => {
         const v = byId.token_copper_vein.value;
-        // 6 s a cycle: a 40 % chance a cycle that it ends, so two and a half cycles, 15 s, on average.
-        expect(v.endChance).toBe(40);
-        expect('uses' in v).toBe(false);
+        // 6 s a cycle: two and a half cycles make 15 s, so 3 charges.
+        expect(v.uses).toBe(3);
+        expect('endChance' in v).toBe(false);
         expect(v.respawn).toEqual({ mode: 'refill', afterMs: 60000 });
     });
 
@@ -210,12 +210,13 @@ describe('pack numbers --live', () => {
         const third = { chance: 33.33, minQty: 1, maxQty: 1, baseQty: { min: 1, max: 1 }, variable: false };
         expect(v.config.outputs).toEqual([{ itemId: 'item_oak_wood', ...third }, { itemId: 'item_fir_wood', ...third }, { itemId: 'item_birch_wood', ...third }]);
         expect(v.config).toMatchObject({ skillRequired: 11, cycleTimeMs: 6600, xp: 3 });
-        expect(v.endChance).toBe(44);
+        expect(v.uses).toBe(2);
     });
 
-    it('writes a regrowing tree\'s end chance, and its rest as its Stump\'s regrowth', () => {
+    it('writes a regrowing tree\'s charges, and its rest as its Stump\'s regrowth', () => {
         const v = byId.token_oak_tree.value;
-        expect(v.endChance).toBe(33.3);
+        expect(v.uses).toBe(3);
+        expect('endChance' in v).toBe(false);
         expect(v.respawn).toEqual({ mode: 'regrow', into: 'token_oak_stump' });
         expect(byId.token_oak_stump.value.grows).toEqual({ into: 'token_oak_tree', afterMs: 60000, needsNearby: ['token_oak_forest'] });
         expect(byId.token_oak_stump.fingerprint).toMatch(/^fp:[0-9a-f]{16}$/);

@@ -4,7 +4,7 @@ import { describe, it, expect, beforeAll, afterAll, afterEach } from 'vitest';
 import { useEntityStore } from '../../cms/src/stores/useEntityStore';
 import { useSimulationStore } from '../../cms/src/stores/useSimulationStore';
 import { syncFiles } from '../../cms/src/engine/recipeSync';
-import { writeNumberPack, writeLiveNumberPack, ruledMakes, restTerms } from '../../cms/src/engine/numberPack.js';
+import { writeNumberPack, writeLiveNumberPack, ruledMakes, chargeTerms } from '../../cms/src/engine/numberPack.js';
 import { setValue, proposedValue, entryConflict, validatePack } from '../../cms/src/engine/changePacks.js';
 import { createRequire } from 'module';
 import path from 'path';
@@ -191,6 +191,16 @@ describe('live mode: output counts', () => {
         const ws = liveWorkspace();
         expect(byId.recipe_flax.value.outputs).toEqual(ws.recipePools.farming[0].outputs);
         expect(byId.recipe_flax.value).toMatchObject({ levelRequirement: 4, durationMs: 5500, xp: 2, crop: { growMs: 3600000 } });
+        // Its harvests written as the game reads them (the default ten), never a retired load.
+        expect(byId.recipe_flax.value.crop).toEqual({ growMs: 3600000, harvests: 10 });
+    });
+
+    it('turns a crop\'s retired load into its harvests, so the pack passes the check', () => {
+        const ws = liveWorkspace();
+        ws.recipePools.farming[0] = { ...ws.recipePools.farming[0], crop: { growMs: 3600000, load: 6 } };
+        const { pack } = runLive(ws);
+        expect(pack.entries.find((e) => e.id === 'recipe_flax').value.crop).toEqual({ growMs: 3600000, harvests: 6 });
+        expect(validatePack(pack).errors ?? []).not.toEqual(expect.arrayContaining([expect.stringMatching(/retired/)]));
     });
 
     it('writes the owner\'s counts: 40 arrows a craft, 5 a work potion', () => {
@@ -224,8 +234,10 @@ describe('live mode: a tree\'s rest', () => {
         expect(pack.entries.some((e) => e.id === 'token_birch_forest')).toBe(false);
         expect(restUnclear.some((r) => r.id === 'token_birch_tree')).toBe(false);
         expect(stumps).toEqual([{ id: 'token_birch_stump', name: 'Birch Stump', tree: 'Birch Tree', afterMs: 60000 }]);
-        // 7.7 s a cycle: 51.3 % that it ends, so about 15 s of work.
-        expect(pack.entries.find((e) => e.id === 'token_birch_tree').value.endChance).toBe(51.3);
+        // 7.7 s a cycle: 2 charges, about 15 s of work.
+        const tree = pack.entries.find((e) => e.id === 'token_birch_tree').value;
+        expect(tree.uses).toBe(2);
+        expect('endChance' in tree).toBe(false);
     });
 
     it('is one Stump edit however many trees regrow into it', () => {
@@ -242,9 +254,10 @@ describe('live mode: a tree\'s rest', () => {
 
     it('stays listed where the regrow has no growth to hold it', () => {
         const ws = { tokens: { token_stump: { id: 'token_stump', name: 'Bare Stump' } } };
-        const terms = restTerms({ respawn: { mode: 'regrow', into: 'token_stump' } }, 6000, ws);
+        const terms = chargeTerms({ respawn: { mode: 'regrow', into: 'token_stump' } }, 6000, ws);
         expect(terms.stump).toBeUndefined();
-        expect(terms.unclear).toMatch(/its rest not/);
+        expect(terms.patch).toEqual({ uses: 3 });
+        expect(terms.unclear).toMatch(/its charges written \(3\); its rest not/);
     });
 });
 

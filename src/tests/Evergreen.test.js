@@ -33,7 +33,7 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 
 /**
  * ⭐ Evergreen (brief 800 P1, Farming 99): a Field harvested by a hero holding it replants the same
- * crop with no seed spent. A ripe Field still ends by its roll (860 R1); on the harvest that ends it,
+ * crop with no seed spent. A ripe Field still ends with its last harvest; on the harvest that ends it,
  * the Field sows the crop it just gave again, owing no seed and needing none in the Bank, its growth
  * counting from the cycle's end as any sowing's. A pick changed meanwhile is a new crop: it sows as
  * always and its seed is owed. As a chance (Free Replant), 100 % is the perk; holding it draws
@@ -54,7 +54,7 @@ const OATS = 'eg_recipe_oats';
 const crop = (id, seed) => ({
     id, name: id, levelRequirement: 1, durationMs: 1000, xp: 1, stationKinds: ['field'],
     inputs: [{ itemId: seed, quantity: 1 }], outputs: [{ itemId: GRAIN, chance: 100, minQty: 1, maxQty: 1 }],
-    crop: { growMs: 5000, load: 4 }
+    crop: { growMs: 5000, harvests: 4 }
 });
 registerRecipePools({ farming: [crop(WHEAT, SEED), crop(OATS, OAT_SEED)] });
 
@@ -84,8 +84,11 @@ const AT = { x: 800, y: 500 };
 const def = () => getTokenType('eg_field');
 const rollsAt = (value) => vi.spyOn(Math, 'random').mockReturnValue(value);
 
-/** A Field ripe with `recipeId`, sown with its seed from the Bank (owed to the first harvest). */
-function ripe(recipeId = WHEAT, at = AT) {
+/**
+ * A Field ripe with `recipeId`, sown with its seed from the Bank (owed to the first harvest), holding
+ * `left` harvests: one by default, so its next harvest is the one that ends it.
+ */
+function ripe(recipeId = WHEAT, at = AT, left = 1) {
     const field = placeAt('eg_field', at.x, at.y);
     TileModifiers.rebuildAround([at]);
     expect(StationRecipe.setSelectedRecipe(field, recipeId)).toBe(true);
@@ -96,6 +99,7 @@ function ripe(recipeId = WHEAT, at = AT) {
     // The first harvest has paid the seed it owed.
     InventoryManager.removeItem(recipeId === WHEAT ? SEED : OAT_SEED, 1);
     delete field.field.seedOwed;
+    field.field.left = left;
     return field;
 }
 
@@ -143,8 +147,8 @@ describe('the harvest that ends a ripe Field', () => {
         expect(field.field).toEqual({ cropId: WHEAT });
         expect(field.clocks[Fields.CLOCK]).toBe(300);
         expect(Fields.isStopped(field)).toBe(false);
-        // Only the end roll: at 100 % the replant is sure.
-        expect(spy).toHaveBeenCalledTimes(1);
+        // Nothing drawn: the harvests are a count, and at 100 % the replant is sure.
+        expect(spy).not.toHaveBeenCalled();
     });
 
     it('without it, the same harvest stops the Field for want of a seed', () => {
@@ -167,12 +171,13 @@ describe('the harvest that ends a ripe Field', () => {
         expect(InventoryManager.getItemCount(SEED)).toBe(3);
     });
 
-    it('a harvest that does not end it changes nothing and draws nothing more', () => {
-        const field = ripe();
+    it('a harvest that does not end it changes nothing but the count, and draws nothing', () => {
+        const field = ripe(WHEAT, AT, 4);
         const spy = rollsAt(0.9);
         Fields.harvested(field, def(), { heroId: 'master' });
         expect(Fields.stageOf(field, def())).toBe(Fields.STAGE.RIPE);
-        expect(spy).toHaveBeenCalledTimes(1);
+        expect(field.field.left).toBe(3);
+        expect(spy).not.toHaveBeenCalled();
     });
 
     it('a pick changed meanwhile is a new crop: sown as always, its seed owed', () => {
@@ -184,14 +189,13 @@ describe('the harvest that ends a ripe Field', () => {
         expect(field.field).toEqual({ cropId: OATS, seedOwed: true });
     });
 
-    it('at half, one more draw on the harvest that ends it: over 50 sows as always', () => {
+    it('at half, one draw on the harvest that ends it: over 50 sows as always', () => {
         registerSkillPerks({ farming: { perks: [{ level: 99, effectId: 'eg_half' }] } });
         const field = ripe();
         InventoryManager.addItem(SEED, 1);
-        const rolls = [0, 0.6];
-        const spy = vi.spyOn(Math, 'random').mockImplementation(() => rolls.shift());
+        const spy = vi.spyOn(Math, 'random').mockReturnValue(0.6);
         Fields.harvested(field, def(), { heroId: 'master' });
-        expect(spy).toHaveBeenCalledTimes(2);
+        expect(spy).toHaveBeenCalledTimes(1);
         expect(field.field).toEqual({ cropId: WHEAT, seedOwed: true });
     });
 });

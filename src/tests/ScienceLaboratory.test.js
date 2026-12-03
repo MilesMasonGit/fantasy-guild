@@ -148,18 +148,19 @@ function registerFixtures() {
             sprite: 't_campfire', requiresHero: false, config: null,
             statements: [{ id: 'stm_sc_curse', keyword: KEYWORD.PROVIDES, to: null, reach: 'nearby', payload: { type: EFFECT_TYPES.FAIL_CHANCE, bucket: 'flat', value: 100, category: 'science' } }]
         },
+        // One charge: a cycle rests it. A thousand: it outlasts any test.
         [VEIN]: node(VEIN, 'Fixture Vein', 'mining', 5, {
-            uses: 5, endChance: 100, respawn: { mode: 'refill', afterMs: REST_MS }
+            uses: 1, respawn: { mode: 'refill', afterMs: REST_MS }
         }),
         [LASTING_VEIN]: node(LASTING_VEIN, 'Fixture Lasting Vein', 'mining', 5, {
-            uses: 5, endChance: 0.000001, respawn: { mode: 'refill', afterMs: REST_MS }
+            uses: 1000, respawn: { mode: 'refill', afterMs: REST_MS }
         }),
         [DEEP_VEIN]: node(DEEP_VEIN, 'Fixture Deep Vein', 'mining', 30, {
-            uses: 5, endChance: 0.000001, respawn: { mode: 'refill', afterMs: REST_MS }
+            uses: 1000, respawn: { mode: 'refill', afterMs: REST_MS }
         }),
-        [PLAIN_VEIN]: node(PLAIN_VEIN, 'Fixture Plain Vein', 'mining', 1, { uses: 5, endChance: 50, respawn: { mode: 'refill', afterMs: REST_MS } }),
+        [PLAIN_VEIN]: node(PLAIN_VEIN, 'Fixture Plain Vein', 'mining', 1, { uses: 5, respawn: { mode: 'refill', afterMs: REST_MS } }),
         [TREE]: node(TREE, 'Fixture Tree', 'forestry', 1, {
-            uses: 5, endChance: 100, respawn: { mode: 'regrow', into: STUMP }
+            uses: 1, respawn: { mode: 'regrow', into: STUMP }
         }),
         [STUMP]: {
             id: STUMP, name: 'Fixture Stump', tokenType: 'resource', rarity: 'common', theme: 'fixture', uses: null,
@@ -712,7 +713,7 @@ describe('mastery through a save and time away', () => {
         expect(view.mastery[0].buff).toBeTruthy();
     });
 
-    it('time away: a studied node that ends by chance at every cycle is studied every cycle, never resting', async () => {
+    it('time away: a studied node of one charge is studied every cycle, never resting', async () => {
         const { node: vein } = build({ nodeType: VEIN });
         const uses = vein.usesRemaining;
         const NOW = 1_800_000_000_000;

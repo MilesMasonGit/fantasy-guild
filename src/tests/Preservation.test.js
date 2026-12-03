@@ -13,7 +13,7 @@ import * as SpriteLayer from '../systems/board/SpriteLayer.js';
 import * as Flags from '../systems/board/Flags.js';
 import * as Growth from '../systems/board/Growth.js';
 import * as Fields from '../systems/board/Fields.js';
-import { finishesAt } from './fixtures/rolls.js';
+import { highRolls } from './fixtures/rolls.js';
 import * as StationRecipe from '../systems/board/StationRecipe.js';
 import * as TriggerSystem from '../systems/board/TriggerSystem.js';
 import * as LiveEffects from '../systems/effects/LiveEffects.js';
@@ -561,7 +561,7 @@ describe('a Field\'s owed seed', () => {
     it('is never paid for that crop when the harvest that owed it kept its materials (owner, 2026-11-11)', () => {
         holdStar(100, { category: 'farming' });
         const field = ripeField();
-        const restore = finishesAt(field, 3);
+        const restore = highRolls();
         run(1100);
         expect(made(WHEAT)).toBe(1);
         expect(Fields.stageOf(field)).toBe(Fields.STAGE.RIPE);

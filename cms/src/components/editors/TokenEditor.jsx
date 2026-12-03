@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { Settings2, Tag as TagIcon, Timer, HelpCircle, Swords, Lock, BookOpen, Sparkles, X, Plus, Gauge } from 'lucide-react';
 import { useEntityStore, makeTokenConfig } from '../../stores/useEntityStore';
 import { useSimulationStore } from '../../stores/useSimulationStore';
-import { HIDEOUT_KIND, LABORATORY_KIND, TOKEN_RARITIES, SKILLS, skillsByLayer, deriveTokenType, stationSkillOf, stationKindOf, STATION_KINDS, stationKindLabel, stationKindOffers, recipeStationKinds, stationKindsOfSkill, isRetiredStationKind, ENEMY_STYLES, enemyFilledStats, MAX_ENEMY_KINDS, enemyKindsOf, enemyFightNumbers, isKindCandidate, kindResistances, ATTACK_SPEED_MS, RETIRED_ENEMY_FIELDS, LEFTOVER_ENEMY_FIELDS, DAMAGE_TYPES, DAMAGE_GROUPS, RESISTANCE_STEPS, damageTypeLabel, isDamageTypeId, isDamageGroupId, typesOfGroup, withGroupFilled, expandBearer, isWorkedWithoutSkill, WORK_SKILL_WHY, STANDS_ON_CHOICES, standsOnWords, TOOL_KINDS, tierValue, neverWearsReason, NEVER_WEARS_WHY, ENEMY_USES, neededToolOf, toolNeedPhrase, hasCatchPools, endTermsOf, enemyCoinDropOf } from '../../utils/constants';
+import { HIDEOUT_KIND, LABORATORY_KIND, TOKEN_RARITIES, SKILLS, skillsByLayer, deriveTokenType, stationSkillOf, stationKindOf, STATION_KINDS, stationKindLabel, stationKindOffers, recipeStationKinds, stationKindsOfSkill, isRetiredStationKind, ENEMY_STYLES, enemyFilledStats, MAX_ENEMY_KINDS, enemyKindsOf, enemyFightNumbers, isKindCandidate, kindResistances, ATTACK_SPEED_MS, RETIRED_ENEMY_FIELDS, LEFTOVER_ENEMY_FIELDS, DAMAGE_TYPES, DAMAGE_GROUPS, RESISTANCE_STEPS, damageTypeLabel, isDamageTypeId, isDamageGroupId, typesOfGroup, withGroupFilled, expandBearer, isWorkedWithoutSkill, WORK_SKILL_WHY, STANDS_ON_CHOICES, standsOnWords, TOOL_KINDS, tierValue, neverWearsReason, NEVER_WEARS_WHY, ENEMY_USES, neededToolOf, toolNeedPhrase, hasCatchPools, chargesOf, RESPAWN_DEFAULTS, enemyCoinDropOf } from '../../utils/constants';
 import { Header, Section, Field, Empty } from '../shared/EditorLayout';
 import SimIntentControls from '../shared/SimIntentControls';
 import SimAnswer from '../shared/SimAnswer';
@@ -86,9 +86,8 @@ export default function TokenEditor() {
 
   if (!token) return <Empty text="Select a Token from the sidebar to edit" />;
 
-  // A Token that comes back runs out by a chance each round instead of a count (`tokenConstants.endTermsOf`).
+  // A Token that comes back holds Charges and gets them all back when it returns (`tokenConstants.chargesOf`).
   const comesBack = !!token.respawn && !token.spawner && !token.foundation;
-  const ends = endTermsOf(token);
 
   return (
     <div className="max-w-2xl mx-auto space-y-6 pb-10">
@@ -426,7 +425,7 @@ export default function TokenEditor() {
               )}
             </Field>
           ) : comesBack ? (
-            <EndChanceField token={token} ends={ends} onPatch={(patch) => updateToken(activeId, patch)} />
+            <ChargesField token={token} tokens={allTokens} onPatch={(patch) => updateToken(activeId, patch)} />
           ) : (
           <Field label="Charges">
             <div className="flex items-center gap-2">
@@ -1219,48 +1218,48 @@ function TokenSummary({ token, derived, needsSkill }) {
   );
 }
 
+const secondsText = (ms) => `${Math.round((Number(ms) || 0) / 1000)} s`;
+
+/** How a Token that comes back returns once its Charges are spent: its refill's rest, or the Token it falls to and that one's growth. */
+function returnText(token, tokens) {
+  const respawn = token.respawn || {};
+  if (respawn.mode === 'regrow') {
+    const into = tokens?.[respawn.into];
+    if (!into) return 'Regrows: names no Token to fall to yet.';
+    const grows = Number(into.grows?.afterMs);
+    return Number.isFinite(grows) && grows > 0
+      ? `Regrows as ${into.name || into.id} in ${secondsText(grows)}.`
+      : `Regrows as ${into.name || into.id}, which has no growth back yet.`;
+  }
+  return `Refreshes after ${secondsText(respawn.afterMs ?? RESPAWN_DEFAULTS.afterMs)}.`;
+}
+
 /**
- * How a Token that comes back runs out: a chance each round of work, in percent, written as `endChance` in place of its
- * Charges (`uses`), which the game then only reads for the chance it gives (one over the count) while no chance is written.
- * Never runs out clears both.
+ * The Charges of a Token that comes back (`uses`, a whole number from 1): each round of work uses one, and it gets them all
+ * back when it returns. No "never" box: a node is made endless by removing its Respawns block. While only the retired
+ * `endChance` is authored, the count the game reads from it shows, and typing a count writes `uses` in its place.
  */
-function EndChanceField({ token, ends, onPatch }) {
-  const authored = Number(token.endChance) > 0;
-  const never = !ends;
-  const shown = ends ? Math.round(ends.chance * 100) / 100 : '';
-  const oneIn = ends ? Math.round(ends.life * 10) / 10 : null;
-  const after = token.respawn?.mode === 'regrow' ? 'it regrows' : 'it rests, then refills';
+function ChargesField({ token, tokens, onPatch }) {
+  const charges = chargesOf(token);
+  const bridged = !(Math.floor(Number(token.uses)) >= 1) && Number(token.endChance) > 0;
   return (
-    <Field label="Runs out (chance a round)">
-      <div className="flex items-center gap-2">
-        <input
-          type="number" min={0.1} max={100} step={0.1} aria-label="Chance to run out (%)" data-field="end-chance"
-          value={never ? '' : shown}
-          disabled={never}
-          placeholder={never ? 'never' : ''}
-          onChange={(e) => {
-            const v = Number(e.target.value);
-            if (!(v > 0)) return;
-            onPatch({ endChance: Math.min(100, v), uses: undefined });
-          }}
-          className="w-full"
-        />
-        <span className="text-[11px] text-gray-400">%</span>
+    <Field label="Charges">
+      <input
+        type="number" min={1} step={1} aria-label="Charges" data-field="charges"
+        value={charges ?? ''}
+        placeholder="none"
+        onChange={(e) => {
+          const v = Math.floor(Number(e.target.value));
+          if (v >= 1) onPatch({ uses: v, endChance: undefined });
+        }}
+        className="w-full"
+      />
+      <div data-field="charges-note" className="text-[10px] text-gray-500 mt-1 leading-relaxed">
+        {charges == null
+          ? 'No Charges: give it 1 or more, or remove its Respawns block to make it endless.'
+          : `Each round of work uses one. ${returnText(token, tokens)}`}
+        {bridged && ` From its old chance to run out (${token.endChance} %); type a count to write it in its place.`}
       </div>
-      <div data-field="end-chance-note" className="text-[10px] text-gray-500 mt-1 leading-relaxed">
-        {never
-          ? 'It never runs out, so it never rests.'
-          : `Each round of work has this chance to be its last (about 1 in ${oneIn}); then ${after}. No count shows on the mat.${authored ? '' : ` From its ${token.uses} Charges; type a chance to write it in their place.`}`}
-      </div>
-      <label className="flex items-center gap-2 mt-2 cursor-pointer select-none">
-        <input
-          type="checkbox"
-          checked={never}
-          onChange={(e) => onPatch(e.target.checked ? { endChance: undefined, uses: null } : { endChance: 20, uses: undefined })}
-          className="rounded border-white/10 text-emerald-500 cursor-pointer"
-        />
-        <span className="text-[11px] text-gray-400">Never runs out</span>
-      </label>
     </Field>
   );
 }

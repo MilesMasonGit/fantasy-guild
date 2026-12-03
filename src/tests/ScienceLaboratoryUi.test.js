@@ -53,7 +53,7 @@ const STUMP = 'fixture_scu_stump';
 const LADDER = { curve: { firstLevelXp: 1, stepPct: 0 }, ladder: [{ level: 3, effectId: FX, scale: 1 }, { level: 6, effectId: FX2, scale: 1 }] };
 const vein = (id, name, level, extra = {}) => ({
     id, name, tokenType: 'resource', rarity: 'common', theme: 'fixture', sprite: 't_ore_vein_copper', requiresHero: true,
-    uses: 5, endChance: 0.000001, respawn: { mode: 'refill', afterMs: 30000 },
+    uses: 1000, respawn: { mode: 'refill', afterMs: 30000 },
     config: { skill: 'mining', skillRequired: level, cycleTimeMs: 3000, xp: 1, inputs: [], outputs: [{ itemId: 'item_copper_ore', chance: 100, minQty: 1, maxQty: 1 }] },
     ...extra
 });
