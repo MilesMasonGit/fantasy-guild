@@ -34,7 +34,7 @@ const PRODUCING = new Set([HOW.WORK, HOW.CATCH, HOW.DROP, HOW.CRAFT, HOW.TRICKLE
 /** The rules that spend an item over and over: a recipe's cycle, a work's input or bait, an upkeep, a regrowth, a Use. */
 const REPEATING = new Set([HOW.STATION, HOW.CRAFT, HOW.WORK, HOW.CATCH, HOW.SPAWN, HOW.GROW, HOW.USE]);
 /** Item types a player uses up or wears: spending them is the player's, not a recipe's. */
-const FINAL_TYPES = new Set(['consumable', 'treasure', 'food', 'drink', 'potion', 'weapon', 'armor', 'tool', 'fuel', 'drop']);
+const FINAL_TYPES = new Set(['consumable', 'treasure', 'food', 'drink', 'potion', 'scroll', 'weapon', 'armor', 'tool', 'fuel', 'drop']);
 
 const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 const list = (v) => (Array.isArray(v) ? v : []);

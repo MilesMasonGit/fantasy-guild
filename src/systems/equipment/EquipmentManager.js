@@ -15,7 +15,7 @@ import * as HeroEffects from '../hero/HeroEffects.js';
 import { ENGINE_EVENTS } from '../core/engineEvents.js';
 import { takesCopy, holdsCopy, markHeld, heldCount } from './heldCopies.js';
 import { isWeapon, isOffHand } from '../../config/registries/weaponStyles.js';
-import { isDrinkLike } from '../core/consumableRule.js';
+import { isDrinkLike, isScroll } from '../core/consumableRule.js';
 
 /**
  * Gear, weapons and tools are one copy per hero: equipping one moves it out of the Bank into the
@@ -89,14 +89,20 @@ function drinkLike(itemId) {
     return !!item && isDrinkLike(item.equipSlot, HeroEffects.itemStatements(itemId));
 }
 
+/** Whether item `itemId` is a scroll: a hero carries one. */
+function scrollLike(itemId) {
+    return isScroll(getItem(itemId)?.equipSlot);
+}
+
 /**
- * The slot of the drink, work potion or elixir a hero already carries that `itemId`, another of
- * them, would sit beside; null when there is none, or when it is dropped right on that one (a swap).
+ * The slot of the item of the same one-at-a-time kind (`sameKind`: a drink, a scroll) a hero already
+ * carries that `itemId`, another of them, would sit beside; null when there is none, when `itemId`
+ * is not of that kind, or when it is dropped right on that one (a swap).
  */
-function rivalDrinkSlot(hero, itemId, preferredSlot) {
-    if (!drinkLike(itemId)) return null;
+function rivalSlot(hero, itemId, preferredSlot, sameKind) {
+    if (!sameKind(itemId)) return null;
     const grid = getGrid(hero);
-    const slot = grid.findIndex((id, i) => id && id !== itemId && i !== preferredSlot && drinkLike(id));
+    const slot = grid.findIndex((id, i) => id && id !== itemId && i !== preferredSlot && sameKind(id));
     return slot === -1 ? null : slot;
 }
 
@@ -204,10 +210,14 @@ export function equipItem(heroId, itemId, preferredSlot = null, from = null) {
         return { success: false, error: t('equipment.alreadyEquipped', { item: template.name }) };
     }
 
-    // One drink at a time: a second is refused rather than swapped, unless dropped on the first.
-    const drinkSlot = rivalDrinkSlot(hero, itemId, preferredSlot);
+    // One drink and one scroll at a time: a second is refused rather than swapped, unless dropped on the first.
+    const drinkSlot = rivalSlot(hero, itemId, preferredSlot, drinkLike);
     if (drinkSlot !== null) {
         return { success: false, error: t('equipment.oneDrink', { hero: hero.name, item: itemName(getGrid(hero)[drinkSlot]) }) };
+    }
+    const scrollSlot = rivalSlot(hero, itemId, preferredSlot, scrollLike);
+    if (scrollSlot !== null) {
+        return { success: false, error: t('equipment.oneScroll', { hero: hero.name, item: itemName(getGrid(hero)[scrollSlot]) }) };
     }
 
     const copy = takesCopy(itemId);

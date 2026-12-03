@@ -30,6 +30,7 @@ export const ITEM_TYPES = {
     FOOD: 'food',
     DRINK: 'drink',
     POTION: 'potion',
+    SCROLL: 'scroll',
     CURRENCY: 'currency',
     DROP: 'drop'
 };

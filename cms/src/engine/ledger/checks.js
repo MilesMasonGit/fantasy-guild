@@ -100,7 +100,7 @@ export const CHECK_GROUP_TEXT = Object.freeze({ A: 'Integrity', B: 'Plan against
 export const SEVERITY_TEXT = Object.freeze({ block: 'Block', warn: 'Warn', info: 'Info' });
 
 /** Item types a player uses up or wears: one nothing else spends is still used. */
-const FINAL_TYPES = new Set(['consumable', 'treasure', 'food', 'drink', 'potion', 'weapon', 'armor', 'tool', 'fuel', 'drop']);
+const FINAL_TYPES = new Set(['consumable', 'treasure', 'food', 'drink', 'potion', 'scroll', 'weapon', 'armor', 'tool', 'fuel', 'drop']);
 
 /** The rules that make an item over and over (a Region's work, a recipe, Passive Production, a side drop). */
 const PRODUCING = new Set([HOW.WORK, HOW.CATCH, HOW.DROP, HOW.CRAFT, HOW.TRICKLE, HOW.UPGRADE, HOW.BONUS, HOW.USE]);

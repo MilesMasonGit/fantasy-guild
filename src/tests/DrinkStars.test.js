@@ -29,7 +29,7 @@ import * as LiveEffects from '../systems/effects/LiveEffects.js';
 import * as ConsumptionSystem from '../systems/hero/ConsumptionSystem.js';
 import * as CombatFormulas from '../systems/combat/CombatFormulas.js';
 import { carriedKindOf } from '../systems/hero/carriedKind.js';
-import { DOSE, DOSE_LENGTH, lastingDoseLength } from '../systems/core/consumableRule.js';
+import { DOSE, DOSE_LENGTH, BREW_DOSES, lastingDoseLength } from '../systems/core/consumableRule.js';
 import { DRINK_CYCLES, ELIXIR_FIGHTS } from '../config/loopConstants.js';
 import { strengthenStatement } from '../systems/effects/effectLibrary.js';
 import { getPaletteEntry, isDoseKindScope } from '../config/registries/modifierPalette.js';
@@ -547,7 +547,9 @@ describe('the rules are guild-only, narrowed by the kind of dose', () => {
 
     it('a dose kind is a carried kind, so one id names both', () => {
         expect([DOSE.DRINK, DOSE.POTION, DOSE.ELIXIR]).toEqual([CARRIED_KIND.DRINK, CARRIED_KIND.POTION, CARRIED_KIND.ELIXIR]);
-        expect(Object.keys(DOSE_LENGTH).sort()).toEqual([DOSE.DRINK, DOSE.ELIXIR, DOSE.POTION].sort());
+        // The drink stars name a drink's, a potion's or an elixir's dose; a scroll's is no brew.
+        expect([...BREW_DOSES].sort()).toEqual([DOSE.DRINK, DOSE.ELIXIR, DOSE.POTION].sort());
+        expect(BREW_DOSES.every(dose => DOSE_LENGTH[dose] > 0)).toBe(true);
         expect(['', undefined, 'drink', 'potion', 'elixir'].every(isDoseKindScope)).toBe(true);
         expect(['mining', 'food', 'ammo'].some(isDoseKindScope)).toBe(false);
     });

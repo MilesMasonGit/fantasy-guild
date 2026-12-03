@@ -15,7 +15,7 @@ import * as LiveEffects from '../effects/LiveEffects.js';
 import { workConfigOf } from './StationRecipe.js';
 import { toolNeedOf } from './toolNeed.js';
 import { getTokenType } from '../../config/registries/tokenRegistry.js';
-import { categoryOfItem, isConsumableCategory } from '../../config/registries/equipmentConstants.js';
+import { categoryOfItem, isConsumableCategory, isScrollCategory } from '../../config/registries/equipmentConstants.js';
 import { WORK_START, workSkillMatches, DOSE } from '../core/consumableRule.js';
 import { KEYWORD, rolledToFire } from '../effects/statements.js';
 import { EventBus } from '../core/EventBus.js';
@@ -41,7 +41,7 @@ import { BOARD_EVENTS } from './boardEvents.js';
  * ## A work cycle starting (`CYCLE_START`)
  * Its hero's rules on On Work Start (`WORK_START`) and on `CYCLE_START` fire, those naming a skill
  * only on a cycle of that skill. Before they do, whatever another Token's cycle left bound to the
- * hero "for the cycle" ends (a cycle left part-way). Drinks and work potions are drunk from their dose
+ * hero "for the cycle" ends (a cycle left part-way). Drinks, work potions and scrolls are used from their dose
  * (`ConsumptionSystem.startWorkDoses`) and their work rules fire from it, uncharged, as an
  * elixir's do on a fight. An effect applied "for the cycle" is bound to this Token's cycle and ends
  * with it (`init`'s `CYCLE_COMPLETE` subscription).
@@ -114,7 +114,7 @@ export function fire(instanceId, heroId, eventId, { resumed = false } = {}) {
     const poisons = fightStart ? ConsumptionSystem.startFightPoisons(heroId, instanceId, { resumed }) : [];
     const doses = fightStart ? [...elixirs, ...poisons]
         : workStart ? ConsumptionSystem.startWorkDoses(heroId, skill, instanceId) : [];
-    const isDoseItem = fightStart ? (id) => isConsumableCategory(categoryOfItem(id))
+    const isDoseItem = fightStart ? (id) => isConsumableCategory(categoryOfItem(id)) || isScrollCategory(categoryOfItem(id))
         : workStart ? ConsumptionSystem.isWorkDose : null;
     // ⚠️ A perk names no item, and `[].every` is true: without the length check a perk's own
     // On Work Start rule would be taken for a dose's and never fire.
@@ -125,7 +125,8 @@ export function fire(instanceId, heroId, eventId, { resumed = false } = {}) {
         ...HeroEffects.loadoutStatements(hero).filter(s => !fromDosesOnly(s)),
         // The tool used here, and only here (`HeroEffects.workToolStatements`).
         ...HeroEffects.workToolStatements(hero, toolNeedOf(BoardState.getTokenById(instanceId))),
-        ...elixirs.flatMap(id => dosedStatements(id, DOSE.ELIXIR)),
+        // A combat scroll is counted with the elixirs, and fires as its own kind of dose.
+        ...elixirs.flatMap(id => dosedStatements(id, ConsumptionSystem.fightDoseKindOf(id))),
         ...poisons.flatMap(id => dosedStatements(id, DOSE.POISON)),
         ...(workStart ? doses.flatMap(id => dosedStatements(id, ConsumptionSystem.workDoseKindOf(id))) : [])
     ];

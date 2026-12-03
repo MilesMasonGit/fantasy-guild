@@ -42,13 +42,13 @@ export function typeWordOf(item) {
 }
 
 /**
- * Where an item is used, by its kind: a drink or food by its slot, gear by its slot (and a weapon's
+ * Where an item is used, by its kind: a drink, a scroll or food by its slot, gear by its slot (and a weapon's
  * fighting skill), a material by the skills of the recipes that consume it (`full` names the
  * recipes too). A tool's lines are its own (`toolLines`).
  */
 function usedInLines(item, full) {
     const slot = item?.equipSlot;
-    if (slot === 'drink' || slot === 'food') return [line('slot', t(`itemInfo.${slot}`))];
+    if (slot === 'drink' || slot === 'food' || slot === 'scroll') return [line('slot', t(`itemInfo.${slot}`))];
     if (slot) {
         const label = getCategoryInfo(slot).label;
         const style = weaponStyleOf(item);

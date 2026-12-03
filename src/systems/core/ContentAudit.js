@@ -45,6 +45,7 @@ import { gearDefenceFindings } from './gearDefenceRule.js';
 import { effectStackFindings } from './effectStackRule.js';
 import { fightReachFindings } from './fightReachRule.js';
 import { thornsFindings } from './thornsRule.js';
+import { drinkScrollFindings, SCROLL_RULE } from './scrollRule.js';
 import { authoredEvents } from '../../config/registries/eventRegistry.js';
 import { eventProblems, EVENT_BIOMES } from '../../config/eventTable.js';
 import { worldTables } from '../../config/registries/worldTablesRegistry.js';
@@ -888,6 +889,18 @@ function auditThorns(out) {
     for (const f of thornsFindings({ effects: EFFECTS })) out.push(finding(`Effect "${f.entityName}"`, f.message));
 }
 
+/**
+ * A drink and a scroll giving the same effect, and a drink giving XP (`scrollRule.js`, shared with
+ * the CMS's pack check and ledger). ⚠️ A drink giving XP is allowed here until the content pack
+ * moving XP to the scrolls lands: the shipped drinks give it.
+ */
+function auditDrinksAndScrolls(out) {
+    for (const f of drinkScrollFindings({ items: ITEMS, effects: EFFECTS })) {
+        const allowed = f.rule === SCROLL_RULE.XP_DRINK ? '(allowed until the content pack lands) ' : '';
+        out.push(finding(`${f.entityType} "${f.entityId}"`, `${allowed}${f.message}`));
+    }
+}
+
 /** An item's Coin worth, a Shop Token's coins or an enemy's Coin drop the game cannot read, shared with the CMS Economy Audit. */
 function auditCoinWorth(out) {
     for (const f of coinWorthFindings({ items: ITEMS })) out.push(finding(`${f.entityType} "${f.entityId}"`, f.message));
@@ -922,7 +935,7 @@ export function auditContent({ starterCamp = null } = {}) {
     const out = [];
     const steps = [
         auditTokens, auditEffects, auditItems, auditItemEffects, auditLifecycle, auditUnknownRefs, auditTools, auditSpots, auditSummons, auditFish, auditCrime, auditPerks, auditMastery, auditHallStars,
-        auditGearDefence, auditEffectStacks, auditFightReach, auditThorns, auditCoinWorth, auditEvents, auditWorldBiomes,
+        auditGearDefence, auditEffectStacks, auditFightReach, auditThorns, auditDrinksAndScrolls, auditCoinWorth, auditEvents, auditWorldBiomes,
         (o) => auditStarterCamp(o, starterCamp)
     ];
     for (const step of steps) {

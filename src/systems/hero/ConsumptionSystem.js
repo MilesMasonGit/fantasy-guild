@@ -2,7 +2,7 @@ import { EventBus } from '../core/EventBus.js';
 import * as HeroManager from './HeroManager.js';
 import { InventoryManager } from '../inventory/InventoryManager.js';
 import { getItem } from '../../config/registries/itemRegistry.js';
-import { getEquippedEntries, isConsumableCategory } from '../../config/registries/equipmentConstants.js';
+import { getEquippedEntries, isConsumableCategory, isScrollCategory } from '../../config/registries/equipmentConstants.js';
 import { CONSUME_THRESHOLD } from '../../config/loopConstants.js';
 import * as HeroEffects from './HeroEffects.js';
 import { logger } from '../../utils/Logger.js';
@@ -10,7 +10,7 @@ import { ENGINE_EVENTS } from '../core/engineEvents.js';
 import { EFFECT_TYPES, TARGET_CATEGORIES } from '../effects/constants.js';
 import { getGlobalAggregator } from '../effects/GuildModifiers.js';
 import { roundHalfUp } from '../../config/FormulaRegistry.js';
-import { doseKindsOf, DOSE, DOSE_LENGTH, isWorkMoment, workSkillMatches, lastingDoseLength, exactDoseLength, doseLengthSpan, poisonAttacksOf } from '../core/consumableRule.js';
+import { doseKindsOf, DOSE, DOSE_LENGTH, isBrewDose, isWorkMoment, workSkillMatches, lastingDoseLength, exactDoseLength, doseLengthSpan, poisonAttacksOf } from '../core/consumableRule.js';
 import { CARRIED_KIND } from '../../config/registries/carriedKinds.js';
 import * as BoardState from '../board/BoardState.js';
 import * as CycleSavings from '../board/CycleSavings.js';
@@ -27,6 +27,9 @@ import { getHeroCombatStyle } from '../combat/CombatFormulas.js';
  * Elixirs are drunk as a fight starts and last `ELIXIR_FIGHTS` fights (`startFightElixirs`).
  * Poisons are taken as a fight starts by a hero with a Stealth weapon and last the attacks their
  * rule names, carried into later fights (`startFightPoisons`, `countPoisonAttack`).
+ * A scroll is read as a drink is drunk, from the same counts: a work scroll at a work cycle's start
+ * (`startWorkDoses`, `hero.drinkCycles`), a combat scroll at a fight's (`startFightElixirs`,
+ * `hero.elixirFights`); both counts are keyed by item, so a scroll's never mixes with a drink's.
  *
  * Consuming draws one unit from the Guild Bank; an equipped item with no stock
  * is skipped and the hero goes without. In a fight eating has no cooldown or limit (a meal costs a
@@ -172,6 +175,20 @@ export function isPoison(itemId) {
     return poisonAttacksOf(HeroEffects.itemStatements(itemId)) > 0;
 }
 
+/** Whether an item is a combat scroll: a scroll carrying a rule on the fight-start moment. */
+export function isFightScroll(itemId) {
+    const item = getItem(itemId);
+    if (!item || !isScrollCategory(item.equipSlot)) return false;
+    return HeroEffects.itemStatements(itemId).some(s => s?.when?.event === FIGHT_START);
+}
+
+/** The dose an item starts as a fight starts: `DOSE.ELIXIR`, `DOSE.FIGHT_SCROLL`, or null. */
+export function fightDoseKindOf(itemId) {
+    if (isFightElixir(itemId)) return DOSE.ELIXIR;
+    if (isFightScroll(itemId)) return DOSE.FIGHT_SCROLL;
+    return null;
+}
+
 /** How many attacks a fresh dose of poison `itemId` lasts, 0 for anything else. */
 export function poisonAttacksOfItem(itemId) {
     return isPoison(itemId) ? poisonAttacksOf(HeroEffects.itemStatements(itemId)) : 0;
@@ -213,6 +230,7 @@ export function doseLengthText(dose) {
 }
 
 function resolvedLength(dose, base) {
+    if (!isBrewDose(dose)) return base;
     return getGlobalAggregator().resolveAxis(EFFECT_TYPES.LONG_LASTING_BREWS, base, dose);
 }
 
@@ -222,13 +240,13 @@ function resolvedLength(dose, base) {
  * (`LoadoutMoments`). Draws nothing.
  */
 export function doseStrength(dose) {
-    if (!DOSE_LENGTH[dose]) return 1;
+    if (!DOSE_LENGTH[dose] || !isBrewDose(dose)) return 1;
     return Math.max(0, getGlobalAggregator().resolveAxis(EFFECT_TYPES.STRONG_DRINK, 1, dose));
 }
 
 /**
- * A fight is starting: count it on every equipped elixir type and drink a fresh one of each type
- * whose last dose has run out. One elixir lasts `ELIXIR_FIGHTS` fights, more with Long-lasting
+ * A fight is starting: count it on every equipped elixir type and combat scroll, and drink (or read)
+ * a fresh one of each whose last dose has run out. One elixir lasts `ELIXIR_FIGHTS` fights, more with Long-lasting
  * Brews ({@link rollDoseLength}), so the count left is stored on the hero (`hero.elixirFights`, saved
  * with them). An elixir with no dose left and none in the Bank sits out this fight. A Preservation
  * hit at `instanceId` (the enemy Token) starts the fresh dose without taking one from the Bank.
@@ -242,7 +260,10 @@ export function doseStrength(dose) {
  * has just run out and one that sat out both read 0.
  *
  * @param {{resumed?: boolean}} [options]
- * @returns {string[]} the elixir item ids working in this fight, in grid order
+ * A combat scroll is counted the same way, its own `SCROLL_FIGHTS`, said as a dose (`HERO_CONSUMED`
+ * with `dose`), never as an elixir.
+ *
+ * @returns {string[]} the elixir and combat scroll item ids working in this fight, in grid order
  */
 export function startFightElixirs(heroId, instanceId = null, { resumed = false } = {}) {
     const hero = HeroManager.getHero(heroId);
@@ -252,24 +273,26 @@ export function startFightElixirs(heroId, instanceId = null, { resumed = false }
         const noted = hero.fightElixirs;
         if (noted?.at !== instanceId || !Array.isArray(noted.items)) return [];
         const equipped = new Set(getEquippedEntries(hero).map(e => e.itemId));
-        return noted.items.filter(id => equipped.has(id) && isFightElixir(id));
+        return noted.items.filter(id => equipped.has(id) && fightDoseKindOf(id) !== null);
     }
 
     const active = [];
     const seen = new Set();
     for (const entry of getEquippedEntries(hero)) {
-        if (!isConsumableCategory(entry.category) || seen.has(entry.itemId)) continue;
+        if (!(isConsumableCategory(entry.category) || isScrollCategory(entry.category)) || seen.has(entry.itemId)) continue;
         seen.add(entry.itemId);
-        if (!isFightElixir(entry.itemId)) continue;
+        const dose = fightDoseKindOf(entry.itemId);
+        if (!dose) continue;
 
         let left = Number(hero.elixirFights?.[entry.itemId]) || 0;
         if (left <= 0) {
             if (!InventoryManager.hasItem(entry.itemId, 1)) continue;
-            const preserved = kept(instanceId, entry.itemId, CARRIED_KIND.ELIXIR);
+            const preserved = kept(instanceId, entry.itemId, dose === DOSE.ELIXIR ? CARRIED_KIND.ELIXIR : null);
             if (!preserved) InventoryManager.removeItem(entry.itemId, 1);
-            left = rollDoseLength(DOSE.ELIXIR);
+            left = rollDoseLength(dose);
             EventBus.publish(ENGINE_EVENTS.HERO_CONSUMED, {
-                heroId, itemId: entry.itemId, category: entry.category, amount: 0, elixir: true, ...(preserved ? { preserved } : {})
+                heroId, itemId: entry.itemId, category: entry.category, amount: 0,
+                ...(dose === DOSE.ELIXIR ? { elixir: true } : { dose }), ...(preserved ? { preserved } : {})
             });
             logger.debug('ConsumptionSystem', `${hero.name} drank ${entry.itemId}`);
         }
@@ -358,8 +381,8 @@ export function countPoisonAttack(hero, instanceId) {
 }
 
 /**
- * The dose an item starts as its hero starts work: `DOSE.DRINK`, `DOSE.POTION` (a work potion), or
- * null for anything else (`consumableRule.doseKindsOf`).
+ * The dose an item starts as its hero starts work: `DOSE.DRINK`, `DOSE.POTION` (a work potion),
+ * `DOSE.SCROLL`, or null for anything else (`consumableRule.doseKindsOf`).
  */
 export function workDoseKindOf(itemId) {
     const item = getItem(itemId);
@@ -367,6 +390,7 @@ export function workDoseKindOf(itemId) {
     const kinds = doseKindsOf(item.equipSlot, HeroEffects.itemStatements(itemId));
     if (kinds.includes(DOSE.DRINK)) return DOSE.DRINK;
     if (kinds.includes(DOSE.POTION)) return DOSE.POTION;
+    if (kinds.includes(DOSE.SCROLL)) return DOSE.SCROLL;
     return null;
 }
 
@@ -414,7 +438,7 @@ export function startWorkDoses(heroId, skill, instanceId = null) {
         let left = Number(hero.drinkCycles?.[entry.itemId]) || 0;
         if (left <= 0) {
             if (!InventoryManager.hasItem(entry.itemId, 1)) continue;
-            const preserved = kept(instanceId, entry.itemId, kind === DOSE.DRINK ? CARRIED_KIND.DRINK : CARRIED_KIND.POTION);
+            const preserved = kept(instanceId, entry.itemId, carriedKindOfDose(kind));
             if (!preserved) InventoryManager.removeItem(entry.itemId, 1);
             left = rollDoseLength(kind);
             EventBus.publish(ENGINE_EVENTS.HERO_CONSUMED, {
@@ -425,7 +449,7 @@ export function startWorkDoses(heroId, skill, instanceId = null) {
         }
         // ⚠️ A potion of one cycle keeps no count, as it never has: the save stays as it was
         // until a potion lasts longer, and from then on its count runs down to 0 like a drink's.
-        if (kind === DOSE.DRINK || left > 1 || counted) {
+        if (kind !== DOSE.POTION || left > 1 || counted) {
             if (!hero.drinkCycles) hero.drinkCycles = {};
             hero.drinkCycles[entry.itemId] = left - 1;
         }
@@ -434,7 +458,31 @@ export function startWorkDoses(heroId, skill, instanceId = null) {
     return active;
 }
 
-/** Whether an item is drunk at a work cycle's start (a drink or a work potion). */
+/**
+ * What a Preservation rule names a work dose by (`carriedKinds.js`): a drink, a potion. A scroll has
+ * no kind of its own there, so only a rule naming the scroll itself, or keeping everything, keeps one.
+ */
+function carriedKindOfDose(kind) {
+    if (kind === DOSE.DRINK) return CARRIED_KIND.DRINK;
+    if (kind === DOSE.POTION) return CARRIED_KIND.POTION;
+    return null;
+}
+
+/**
+ * How much of the dose a hero has under way of item `itemId` is left: `{ count, unit }`, the work
+ * cycles (`unit` 'cycle') or fights ('fight') it still lasts, or null when none is under way (never
+ * started, or run out). Draws nothing; what the loadout shows.
+ */
+export function doseLeftOf(hero, itemId) {
+    if (!hero || !itemId) return null;
+    const cycles = Number(hero.drinkCycles?.[itemId]) || 0;
+    if (cycles > 0 && workDoseKindOf(itemId)) return { count: cycles, unit: 'cycle' };
+    const fights = Number(hero.elixirFights?.[itemId]) || 0;
+    if (fights > 0 && fightDoseKindOf(itemId)) return { count: fights, unit: 'fight' };
+    return null;
+}
+
+/** Whether an item is drunk (or read) at a work cycle's start: a drink, a work potion, a scroll. */
 export function isWorkDose(itemId) {
     return workDoseKindOf(itemId) !== null;
 }

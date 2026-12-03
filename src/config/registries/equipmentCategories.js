@@ -20,11 +20,13 @@ export const GRID_SLOT_COUNT = 9;
  *   gear        — worn equipment; contributes stats, can be damaged/lost
  *   sustenance  — food, eaten on need (the 25% rule), and drink, a work buff
  *   consumable  — potions, elixirs, poisons, bait, arrows, Motes
+ *   scroll      — scrolls, read one at a time from the Bank's stack, beside the drink
  */
 export const CATEGORY_KINDS = {
     GEAR: 'gear',
     SUSTENANCE: 'sustenance',
-    CONSUMABLE: 'consumable'
+    CONSUMABLE: 'consumable',
+    SCROLL: 'scroll'
 };
 
 /** Unlimited — the `Consumable` class is deliberately uncapped. */
@@ -76,6 +78,15 @@ export const EQUIPMENT_CATEGORY_DEFS = [
         kind: CATEGORY_KINDS.CONSUMABLE,
         // Uncapped on purpose: a wall of potions and ammo is a legitimate build.
         cap: UNCAPPED
+    },
+    {
+        id: 'scroll',
+        label: 'Scroll',
+        icon: '📜',
+        kind: CATEGORY_KINDS.SCROLL,
+        cap: 1,
+        // ⚠️ One scroll always, as one drink: Loadout Slots never raises it.
+        fixedCap: true
     }
 ];
 
@@ -107,7 +118,7 @@ export function isEquipCategory(categoryId) {
     return byId().has(categoryId);
 }
 
-/** Whether a guild's Loadout Slots may raise this category's cap: never for Drink. */
+/** Whether a guild's Loadout Slots may raise this category's cap: never for Drink or Scroll. */
 export function isCapFixed(categoryId) {
     return getCategoryDef(categoryId)?.fixedCap === true;
 }
@@ -140,6 +151,11 @@ export function isSustenanceCategory(categoryId) {
 /** True when items of this category are Consumables: potions, bait, arrows and the like. */
 export function isConsumableCategory(categoryId) {
     return getCategoryDef(categoryId)?.kind === CATEGORY_KINDS.CONSUMABLE;
+}
+
+/** True when items of this category are scrolls. */
+export function isScrollCategory(categoryId) {
+    return getCategoryDef(categoryId)?.kind === CATEGORY_KINDS.SCROLL;
 }
 
 /** True when this category's items count as weapons for combat. */

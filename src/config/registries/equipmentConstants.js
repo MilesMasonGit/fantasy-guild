@@ -23,6 +23,7 @@ import {
     isGearCategory,
     isSustenanceCategory,
     isConsumableCategory,
+    isScrollCategory,
     getCategoryInfo,
     listCategoryIds,
     CATEGORY_KINDS
@@ -36,6 +37,7 @@ export {
     isGearCategory,
     isSustenanceCategory,
     isConsumableCategory,
+    isScrollCategory,
     getCategoryInfo,
     CATEGORY_KINDS
 };

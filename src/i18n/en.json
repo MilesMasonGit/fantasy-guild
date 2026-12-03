@@ -171,6 +171,17 @@
         "cannotEquip": "That cannot be equipped",
         "alreadyEquipped": "{item} is already equipped",
         "oneDrink": "{hero} already carries {item}: one drink at a time, and potions and elixirs count as drinks. Take it off first, or drop this one on it",
+        "oneScroll": "{hero} already carries {item}: one scroll at a time. Take it off first, or drop this one on it",
+        "doseLeft": {
+            "cycle": {
+                "one": "{item}: one cycle left",
+                "other": "{item}: {count} cycles left"
+            },
+            "fight": {
+                "one": "{item}: one fight left",
+                "other": "{item}: {count} fights left"
+            }
+        },
         "outOfStock": "Out of stock",
         "noFreeSlot": "No free slot in the loadout",
         "slotEmpty": "Slot is empty",
@@ -280,6 +291,7 @@
             "food": "Food",
             "drink": "Drink",
             "potion": "Potion",
+            "scroll": "Scroll",
             "currency": "Currency",
             "drop": "Loot"
         }
@@ -291,6 +303,7 @@
         "usedInRecipes": "Used in {skills} recipes",
         "usedInRecipesList": "Used in {skills} recipes: {list}",
         "drink": "Carried one at a time in the Drink slot",
+        "scroll": "Carried one at a time in the Scroll slot",
         "food": "Carried in the Food slot, eaten when HP runs low",
         "equipped": "Equipped in the {slot} slot",
         "equippedFor": "Equipped in the {slot} slot, for {skill}",
@@ -305,6 +318,7 @@
         "fuel": "Burned to keep a furnace or a fire going.",
         "food": "Heroes eat this to restore HP when their health runs low.",
         "drink": "A hero carries one drink at a time, potions and elixirs included; drunk as work starts, one lasts {cycles} work cycles. Drinks never heal.",
+        "scroll": "A hero carries one scroll at a time; read as a task or a fight starts, one lasts {scrollCycles} cycles or {scrollFights} fights.",
         "seafood": "Comes from the water.",
         "fish": "Caught by Fishing.",
         "raw": "Uncooked: Cooking makes it into a meal.",

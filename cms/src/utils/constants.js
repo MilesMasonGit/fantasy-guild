@@ -188,6 +188,8 @@ export { effectStackFindings } from '../../../src/systems/core/effectStackRule.j
 export { fightReachFindings, lentSide } from '../../../src/systems/core/fightReachRule.js';
 // Thorns off a status, or on a Thorns status that does not stack. The game's own rule and wording.
 export { thornsFindings } from '../../../src/systems/core/thornsRule.js';
+// Drinks and scrolls never give the same effect, and XP is a scroll's alone: the boot audit's rule.
+export { drinkScrollFindings, SCROLL_RULE } from '../../../src/systems/core/scrollRule.js';
 // Guild Hall stars that cannot open, name what is gone, or carry a rule the guild cannot hold (a retired Camp Reach star). The game's own rule and wording.
 export { hallStarFindings, hallRequiredFindings } from '../../../src/systems/core/hallStarRule.js';
 
@@ -244,7 +246,9 @@ export { isConsumableCategory } from '../../../src/config/registries/equipmentCa
 export {
   doseKindsOf,
   isDrinkLike,
+  isScroll,
   ONE_DRINK_WHY,
+  ONE_SCROLL_WHY,
   DOSE_WHY,
   noDoseWhy,
   isSpentCategory,

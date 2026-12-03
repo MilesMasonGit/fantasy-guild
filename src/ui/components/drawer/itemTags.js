@@ -15,12 +15,16 @@ export function tagKey(tag) {
 /**
  * What a tag does in the game, in one line; null when nobody has written one yet. A line may say
  * how long a drink (`{cycles}`) or an elixir (`{fights}`) lasts: the guild's now, Long-lasting
- * Brews included ("10–11" while a fresh one may last either). Draws nothing.
+ * Brews included ("10–11" while a fresh one may last either), or a scroll (`{scrollCycles}`,
+ * `{scrollFights}`). Draws nothing.
  */
 export function tagExplanation(tag) {
     const key = tagKey(tag);
     if (!key) return null;
     const path = `itemTags.${key}`;
-    const line = t(path, { cycles: doseLengthText(DOSE.DRINK), fights: doseLengthText(DOSE.ELIXIR) });
+    const line = t(path, {
+        cycles: doseLengthText(DOSE.DRINK), fights: doseLengthText(DOSE.ELIXIR),
+        scrollCycles: doseLengthText(DOSE.SCROLL), scrollFights: doseLengthText(DOSE.FIGHT_SCROLL)
+    });
     return line === path ? null : line;
 }
