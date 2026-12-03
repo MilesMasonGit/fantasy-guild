@@ -1,4 +1,5 @@
 import { getTokenType, tokenName } from '../../../config/registries/tokenRegistry.js';
+import { isNodeDef } from '../../../config/registries/tokenConstants.js';
 import { isEnemyDef } from '../../../config/registries/enemyProfile.js';
 import { getItem } from '../../../config/registries/itemRegistry.js';
 import * as BoardState from '../../../systems/board/BoardState.js';
@@ -21,7 +22,7 @@ import { FIND_CATEGORY } from '../../hooks/useMatFind.js';
 export const LIVE_FIND_READERS = Object.freeze({
     tokenName: (typeId) => tokenName(typeId),
     isEnemy: (typeId) => isEnemyDef(getTokenType(typeId)),
-    isNode: (typeId) => getTokenType(typeId)?.tokenType === 'resource',
+    isNode: (typeId) => isNodeDef(getTokenType(typeId)),
     itemName: (itemId) => getItem(itemId)?.name || itemId,
     madeItemIds
 });
