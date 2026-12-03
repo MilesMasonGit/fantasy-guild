@@ -416,12 +416,14 @@ describe('⭐ upkeep is paid per spawn, all or nothing (DP-5)', () => {
         expect(InventoryManager.getItemCount(TWINE)).toBe(2);
     });
 
-    it('a free spawner reports spawning with the time to its next attempt', () => {
+    it('a free spawner reports spawning with the time to its next attempt, of its whole interval', () => {
         const camp = placeAt('fixture_sp_camp', 800, 500);
         run(3000);
         expect(SpawnerSystem.spawnerStatus(camp.id)).toEqual({
-            state: 'spawning', nextInMs: 2000, count: 0, cap: 4, familyLabel: getTokenType('fixture_passive').name
+            state: 'spawning', nextInMs: 2000, intervalMs: SpawnerSystem.intervalOf(getTokenType('fixture_sp_camp')),
+            count: 0, cap: 4, familyLabel: getTokenType('fixture_passive').name
         });
+        expect(SpawnerSystem.spawnerStatus(camp.id).intervalMs).toBe(5000);
     });
 });
 

@@ -380,6 +380,8 @@ export function buildEncyclopedia(content = gameContent()) {
         entryOf: (key) => entries.get(key) ?? null,
         kindOfKey: (key) => entries.get(key)?.kind ?? null,
         nameOf: (key) => entries.get(key)?.name ?? world.names.get(key) ?? (key ? parseKey(key).id : ''),
+        /** The grove types that own a Token (a Stump: its Forest), worked out from the spawners; empty when none does. */
+        ownersOf: (key) => (key ? world.groves?.ownersOf(parseKey(key).id) ?? [] : []),
         sourcesOf: (key) => sources.get(key) || [],
         usesOf: (key) => uses.get(key) || [],
         givesOf: (key) => gives.get(key) || [],

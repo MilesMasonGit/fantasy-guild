@@ -143,7 +143,8 @@ describe('the banner', () => {
         const { instance } = EventClock.landNow(COMET.id);
         const [banner] = eventBanners();
         expect(banner).toMatchObject({ title: 'Special event! Copper Comet!', tone: 'milestone', subjects: [{ type: 'token', id: instance.id }] });
-        expect(banner.line).toBe('leaves in 1 h if unworked');
+        // It stays its time, worked or not (its row names none: the bridged hour).
+        expect(banner.line).toBe('for 1 h');
         expect(banner.sprite).toEqual({ kind: 'token', id: 'evs_comet' });
     });
 
@@ -367,19 +368,19 @@ describe('time left', () => {
         expect(tokenCardModel('evs_rain', instance.id).blocks.find(b => b.id === CARD_BLOCK.LIFECYCLE)).toBeUndefined();
     });
 
-    it('a rich node shows its charges and its leaving time, worked or not', () => {
+    it('a rich node shows no charges (it never runs out) and its leaving time, worked or not', () => {
         setEventsForTests(table(COMET, MYTHRIL));
         freshGame();
         fixtures.makeHeroes(1, { mining: 10 });
         const comet = EventClock.landNow(COMET.id).instance;
         const cometCard = tokenCardModel('evs_comet', comet.id);
-        expect(cometCard.blocks.find(b => b.id === CARD_BLOCK.CYCLE).uses).toBe(3);
+        expect(cometCard.blocks.find(b => b.id === CARD_BLOCK.CYCLE).uses).toBeNull();
         expect(cometCard.blocks.find(b => b.id === CARD_BLOCK.STATUS).strips[0]).toMatchObject({ line: 'Leaves the mat', time: '1:00:00' });
 
         BoardState.removeToken(comet.id);
         const mythril = EventClock.landNow(MYTHRIL.id).instance;
         const card = tokenCardModel('evs_mythril', mythril.id);
-        expect(card.blocks.find(b => b.id === CARD_BLOCK.CYCLE).uses).toBe(100);
+        expect(card.blocks.find(b => b.id === CARD_BLOCK.CYCLE).uses).toBeNull();
         expect(card.blocks.find(b => b.id === CARD_BLOCK.STATUS).strips[0]).toMatchObject({ line: 'Leaves the mat', time: '1:00:00' });
         expect(EventTokens.leavesInMs(mythril)).toBe(HOUR);
     });

@@ -13,7 +13,7 @@ import { baitSavingOf, lureOf } from '../../../config/registries/fishRules.js';
 import { lengthText, chanceFigure } from '../../../utils/Formatters.js';
 import { levelNeeds } from '../../../systems/core/levelNeed.js';
 import { EFFECTS } from '../../../config/registries/effectRegistry.js';
-import { effectRefsOf, effectTitle, statementsFromEntry } from '../../../systems/effects/effectLibrary.js';
+import { effectRefsOf, effectTitle, statementsFromEntry, statusHasStrength } from '../../../systems/effects/effectLibrary.js';
 import { renderSegments } from '../../../systems/effects/statementText.js';
 import { KEYWORD } from '../../../systems/effects/statements.js';
 import { carriedRuleNames } from '../dock/heroPerks.js';
@@ -111,13 +111,35 @@ export const levelNeedsOf = (item) => levelNeeds(gearRequirements(item));
 /** {@link levelNeedsOf} as plain words, for a native `title`: "Needs Melee 15". */
 export const needsLine = (item) => levelNeedsOf(item)?.text ?? null;
 
+/**
+ * What a status with a strength gives at a rule's tier, as the fight window shows it (`Thorns 2`):
+ * its Thorns added up. Null for any other effect.
+ */
+function strengthAt(entry, ref) {
+    if (!entry || !statusHasStrength(entry)) return null;
+    let sum = 0;
+    for (const s of statementsFromEntry(entry, ref)) {
+        if (s?.keyword === KEYWORD.PROVIDES && s.payload?.type === EFFECT_TYPES.THORNS) sum += Number(s.payload.value) || 0;
+    }
+    return Math.max(0, Math.floor(sum + 1e-9));
+}
+
+/** The names a rule line reads with: a status with a strength that it applies is named with it ("applies Thorns 2"). */
+function namesFor(statement, names) {
+    const id = statement?.keyword === KEYWORD.APPLIES ? statement.payload?.effectId : null;
+    const strength = id ? strengthAt(EFFECTS[id], { effectId: id, scale: statement.payload.scale }) : null;
+    if (strength == null) return names;
+    return { ...names, effect: (effectId) => (effectId === id ? `${EFFECTS[id].name || id} ${strength}` : names.effect(effectId)) };
+}
+
 /** One effect as the item lists it: its title, its rules as rule lines, and the statements behind them. */
 function effectRow(entry, ref, names, applied = false) {
     const statements = statementsFromEntry(entry, ref);
+    const strength = strengthAt(entry, ref);
     return {
         id: ref.effectId,
-        title: effectTitle(entry.name || ref.effectId, ref.scale),
-        lines: statements.map(statement => renderSegments(statement, names)),
+        title: strength != null ? `${entry.name || ref.effectId} ${strength}` : effectTitle(entry.name || ref.effectId, ref.scale),
+        lines: statements.map(statement => renderSegments(statement, namesFor(statement, names))),
         statements,
         ...(applied ? { applied: true } : {})
     };

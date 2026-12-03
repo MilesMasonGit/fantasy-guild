@@ -50,6 +50,8 @@ registerTokenTypes({
             outputs: [{ itemId: 'fixture_oak_wood', quantity: 1, chance: 100 }] }
     }),
     ho_stump: plain('ho_stump', 'HO Stump', { grows: { into: 'ho_sapling', afterMs: 5000 } }),
+    // It plants the Oak, so it owns the Oak and its Stump; it plants nothing within these tests.
+    ho_grove: plain('ho_grove', 'HO Grove', { tokenType: 'spawner', spawner: { spawns: [{ typeId: 'ho_tree', weight: 1 }], allowance: 1, intervalMs: 1e9 } }),
     ho_sapling: plain('ho_sapling', 'HO Sapling', { artSize: 'small', grows: { into: 'ho_tree', afterMs: 5000 } }),
     ho_vein: plain('ho_vein', 'HO Vein', {
         uses: 2, requiresHero: true, needsTool: { kind: 'pickaxe', minTier: 1 },
@@ -256,6 +258,8 @@ describe('⭐ when the job stops, the hero waits there', () => {
     it('⭐ a felled tree: the order follows it through Stump and Sapling, and they fell it again', () => {
         const [h] = newBoard();
         const tree = fixtures.placeAt('ho_tree', 400, 300);
+        // Its own Grove, out of the way: its Stump grows back only while that stands.
+        BoardState.setTether(tree, fixtures.placeAt('ho_grove', 1200, 800).id);
         Orders.orderAt(h.id, { x: tree.x, y: tree.y });
         run(6500);           // its first cycle: felled
         const stump = BoardState.tokensAtPoint(400, 300)[0];

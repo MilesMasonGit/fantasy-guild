@@ -158,7 +158,7 @@ export const BANNER_KINDS = Object.freeze({
             title: t('events.banner.title', { event: name }),
             line: kind === 'buff' && lastsMs > 0
                 ? t('events.banner.buffLine', { time: spanText(lastsMs) })
-                : kind === 'node' && leavesMs > 0 ? t('events.banner.nodeLine', { time: spanText(leavesMs) }) : ''
+                : kind === 'node' && leavesMs > 0 ? t('events.banner.buffLine', { time: spanText(leavesMs) }) : ''
         }),
         merge: null
     },

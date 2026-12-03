@@ -45,26 +45,23 @@ import { spotOf, arrivesByItself, spotRateOf } from '../../config/registries/fis
  * and its darts are the plain ones above, draw for draw.
  *
  * ## Leaving
- * - By chance per catch ({@link afterCatch}, from `BoardRunner.completeCycle`): one draw against the
- *   kind's `leaveChance` after each catch that landed, no counter.
- * - Unworked: `TimedChanges`' `spot_unworked` row, on `instance.clocks.spotMs`, held at zero while a
- *   hero works the spot, leaves once it reaches the kind's `unworkedMinutes`.
- *
- * Either way {@link leave} takes it off the mat with no loot; the heroes working it let go on their
- * next pass, as for any Token that leaves. A spot kind landed as an event (the Fish Shoal) leaves
- * the same ways and says so as an event (`EventTokens.leave`).
+ * A spot stays its kind's time ({@link stayMsOf}) from the moment it lands, worked or not, studied by
+ * a Laboratory or not: `TimedChanges`' `spot_time_up` row, on `instance.clocks.spotMs`. No catch
+ * moves it on. {@link leave} then takes it off the mat with no loot; the heroes working it let go on
+ * their next pass, as for any Token that leaves. A spot kind landed as an event (the Fish Shoal)
+ * stays its event's time instead and says so as an event (`EventTokens.leave`).
  *
  * Spots stand outside the Token cap (`MatCap.countsTowardCap`).
  */
 
-/** The key in `instance.clocks` the unworked clock counts on. */
+/** The key in `instance.clocks` a spot's stay counts on, from the moment it lands. */
 export const SPOT_CLOCK = 'spotMs';
 
 /** Random points tried on a kind's water before a landing is given up until its next wait. */
 export const LANDING_DARTS = 48;
 
-/** Why a spot left the mat (`BOARD_EVENTS.SPOT_LEFT`'s `reason`). */
-export const LEFT = Object.freeze({ MOVED_ON: 'moved_on', UNWORKED: 'unworked' });
+/** Why a spot left the mat (`BOARD_EVENTS.SPOT_LEFT`'s `reason`): its stay was up. */
+export const LEFT = Object.freeze({ TIME_UP: 'time_up' });
 
 // ---------------------------------------------------------------------------
 // The kinds
@@ -89,9 +86,9 @@ export function isSpot(instance) {
     return spotOf(getTokenType(instance?.typeId)) !== null;
 }
 
-/** How long a spot kind stays with nobody working it, in game ms (0: it never drifts off). */
-export function unworkedMsOf(def) {
-    return spotOf(def)?.unworkedMs || 0;
+/** How long a spot of this kind stays once it lands, worked or not, in game ms (0: it never leaves by itself). */
+export function stayMsOf(def) {
+    return spotOf(def)?.stayMs || 0;
 }
 
 // ---------------------------------------------------------------------------
@@ -324,30 +321,17 @@ export function landNow(typeId, random = Math.random) {
 // ---------------------------------------------------------------------------
 
 /**
- * Take a spot off the mat by itself (`reason`: {@link LEFT}): no loot. An event's spot says so as an
- * event. Returns whether it was on the mat and left.
+ * Take a spot off the mat by itself, its stay up (`reason`: {@link LEFT}): no loot. An event's spot
+ * says so as an event. Returns whether it was on the mat and left.
  */
-export function leave(instance, reason) {
+export function leave(instance, reason = LEFT.TIME_UP) {
     const token = BoardState.getTokenById(instance?.id);
     if (!token) return false;
-    if (EventTokens.isEventToken(token)) {
-        return EventTokens.leave(token, reason === LEFT.MOVED_ON ? EventTokens.ENDED.WORKED_OUT : EventTokens.ENDED.TIME_UP);
-    }
+    if (EventTokens.isEventToken(token)) return EventTokens.leave(token, EventTokens.ENDED.TIME_UP);
     const at = { x: token.x, y: token.y };
     BoardState.removeToken(token.id);
     EventBus.publish(BOARD_EVENTS.SPOT_LEFT, { instanceId: token.id, typeId: token.typeId, reason, ...at });
     EventBus.publish(BOARD_EVENTS.TILE_CHANGED, { instanceId: token.id, ...at, typeId: null });
     EventBus.publish(BOARD_EVENTS.ADJACENCY_DIRTY, { points: [at] });
     return true;
-}
-
-/**
- * After a catch landed at spot `instance` (type `def`): one draw against its `leaveChance`, and on a
- * hit it moves on. A kind with no chance draws nothing. Returns whether it left.
- */
-export function afterCatch(instance, def, random = Math.random) {
-    const spot = spotOf(def);
-    if (!spot || !(spot.leaveChance > 0)) return false;
-    if (!(random() * 100 < spot.leaveChance)) return false;
-    return leave(instance, LEFT.MOVED_ON);
 }

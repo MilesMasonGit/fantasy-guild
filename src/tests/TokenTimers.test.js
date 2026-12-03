@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
     timerLines, spawnLine, growthLine, respawnLine, leaveLine, demolitionLine,
-    produceLine, leftByRegrow, TIMER_KIND
+    produceLine, fieldTimerLine, litLine, leftByRegrow, TIMER_KIND, LINE_STATE
 } from '../ui/components/board/tokenTimers.js';
 import { cardLifecycle } from '../ui/components/board/tokenCard.js';
 
@@ -58,7 +58,7 @@ describe('the words', () => {
         const at = { id: 'v', typeId: 'vein' };
         expect(respawnLine(at, { mode: 'refill', resting: true, inMs: 240000 }, src()))
             .toMatchObject({ label: 'Recharging', text: '4m 0s', tip: `Depleted · recharges in 4m${NB}0s` });
-        expect(respawnLine(at, { mode: 'refill', resting: true, paused: true, needsNearby: ['orchard'] }, src()))
+        expect(respawnLine(at, { mode: 'refill', resting: true, paused: true, owners: ['orchard'] }, src()))
             .toMatchObject({ label: 'Recharging', text: '–', tip: 'Depleted · recharges only while its own Apple Orchard stands', tone: 'warning', alert: true });
     });
 
@@ -72,21 +72,24 @@ describe('the words', () => {
     it('what a used-up Token leaves regrows into the next stage; a plain growth grows; each line names what it becomes', () => {
         expect(leftByRegrow('stump', TYPES)).toBe(true);
         expect(leftByRegrow('sapling', TYPES)).toBe(false);
-        const growth = { inMs: 150000, into: 'sapling', cost: [], needsNearby: [] };
+        const growth = { inMs: 150000, into: 'sapling', cost: [], owners: [] };
         expect(growthLine({ id: 's', typeId: 'stump' }, growth, src()))
-            .toMatchObject({ kind: TIMER_KIND.GROW, icon: 'regrow', label: 'Regrowing into an Oak Sapling', text: '2m 30s', tip: `Regrows into Oak Sapling in 2m${NB}30s` });
-        const plain = growthLine({ id: 'p', typeId: 'sapling' }, { inMs: 30000, into: 'tree', cost: [], needsNearby: [] }, src());
-        expect(plain).toMatchObject({ icon: 'grow', label: 'Growing into an Oak Tree', text: '30s', tip: 'Grows into Oak Tree in 30s' });
+            .toMatchObject({ kind: TIMER_KIND.REGROW, icon: 'regrow', label: 'Regrowing into an Oak Sapling', text: '2m 30s', tip: `Regrows into Oak Sapling in 2m${NB}30s` });
+        const plain = growthLine({ id: 'p', typeId: 'sapling' }, { inMs: 30000, into: 'tree', cost: [], owners: [] }, src());
+        expect(plain).toMatchObject({ kind: TIMER_KIND.GROW, icon: 'grow', label: 'Growing into an Oak Tree', text: '30s', tip: 'Grows into Oak Tree in 30s' });
     });
 
     it('a growth waiting says why, with no time, and leaves the hover to its problem mark', () => {
         const at = { id: 's', typeId: 'stump' };
-        expect(growthLine(at, { inMs: 0, into: 'sapling', paused: true, needsNearby: ['forest'], cost: [] }, src()))
+        expect(growthLine(at, { inMs: 0, into: 'sapling', paused: true, owners: ['forest'], cost: [] }, src()))
             .toMatchObject({ text: '–', tip: 'Regrows into Oak Sapling only while its own Oak Forest stands', alert: true });
+        // A Stump whose tree no Forest plants never comes back.
+        expect(growthLine(at, { inMs: 0, into: 'sapling', paused: true, owners: [], cost: [] }, src()))
+            .toMatchObject({ text: '–', tip: 'Won’t regrow: no Forest or Orchard plants an Oak Sapling', alert: true });
         const cost = [{ itemId: 'item_seedling', quantity: 1 }];
-        expect(growthLine(at, { inMs: 0, into: 'sapling', stopped: true, short: ['item_seedling'], cost, needsNearby: [] }, src()))
+        expect(growthLine(at, { inMs: 0, into: 'sapling', stopped: true, short: ['item_seedling'], cost, owners: [] }, src()))
             .toMatchObject({ text: '–', tip: 'Stopped: needs 1 Oak Seedling to regrow into Oak Sapling', alert: true });
-        expect(growthLine(at, { inMs: 1000, into: 'sapling', cost, needsNearby: [] }, src()).tip)
+        expect(growthLine(at, { inMs: 1000, into: 'sapling', cost, owners: [] }, src()).tip)
             .toBe('Regrows into Oak Sapling in 1s, for 1 Oak Seedling from the Bank');
     });
 
@@ -156,10 +159,63 @@ describe('timerLines', () => {
         const at = { id: 's', typeId: 'stump' };
         const lines = timerLines(at, src({
             eventLeave: () => ({ inMs: 60000, buff: false }),
-            nextGrowth: () => ({ inMs: 3000, into: 'sapling', cost: [], needsNearby: [] }),
+            nextGrowth: () => ({ inMs: 3000, into: 'sapling', cost: [], owners: [] }),
             respawn: () => ({ mode: 'refill', resting: true, inMs: 2000 })
         }));
-        expect(lines.map(l => l.kind)).toEqual([TIMER_KIND.LEAVE, TIMER_KIND.GROW, TIMER_KIND.RESPAWN]);
+        expect(lines.map(l => l.kind)).toEqual([TIMER_KIND.LEAVE, TIMER_KIND.REGROW, TIMER_KIND.REFRESH]);
+    });
+});
+
+describe('⭐ every line carries its state and progress (the status strip reads them as they are)', () => {
+    const running = (inMs, totalMs) => ({ state: LINE_STATE.RUNNING, progress: { inMs, totalMs } });
+
+    it('a spawner: running toward its next spawn over its whole interval; waiting or stopped, no clock', () => {
+        const s = (state, extra = {}) => spawnLine(TYPES.forest, { state, count: 3, cap: 5, intervalMs: 20000, ...extra }, src());
+        expect(s('spawning', { nextInMs: 4000 })).toMatchObject({ ...running(4000, 20000), spawner: 'spawning' });
+        expect(s('at_cap')).toMatchObject({ state: LINE_STATE.WAITING, progress: null, spawner: 'at_cap' });
+        expect(s('needs_item', { needs: ['item_coal'] })).toMatchObject({ state: LINE_STATE.STOPPED, progress: null });
+        expect(s('no_room', { nextInMs: 1 })).toMatchObject({ state: LINE_STATE.WAITING, progress: null });
+        expect(s('mat_full')).toMatchObject({ state: LINE_STATE.WAITING, progress: null });
+    });
+
+    it('a growth: running, paused (its owner gone) or stopped (short of its cost), its clock as it stands', () => {
+        const at = { id: 's', typeId: 'stump' };
+        const g = (extra) => growthLine(at, { inMs: 20000, totalMs: 60000, into: 'tree', cost: [], owners: ['forest'], ...extra }, src());
+        expect(g({})).toMatchObject(running(20000, 60000));
+        expect(g({ paused: true })).toMatchObject({ state: LINE_STATE.PAUSED, progress: { inMs: 20000, totalMs: 60000 } });
+        expect(g({ stopped: true, inMs: 0, short: [] })).toMatchObject({ state: LINE_STATE.STOPPED, progress: { inMs: 0, totalMs: 60000 } });
+    });
+
+    it('a refill: running or paused over its whole rest; a description has no clock', () => {
+        const at = { id: 'v', typeId: 'vein' };
+        expect(respawnLine(at, { mode: 'refill', resting: true, inMs: 15000, totalMs: 60000 }, src())).toMatchObject(running(15000, 60000));
+        expect(respawnLine(at, { mode: 'refill', resting: true, paused: true, inMs: 15000, totalMs: 60000, owners: ['orchard'] }, src()))
+            .toMatchObject({ state: LINE_STATE.PAUSED, progress: { inMs: 15000, totalMs: 60000 } });
+        expect(respawnLine(at, { mode: 'refill', resting: false, afterMs: 60000 }, src())).toMatchObject({ progress: null, live: false });
+    });
+
+    it('leaving the mat, demolishing, the next loot and a crop growing run their clocks; a stopped Field and a shrine have none', () => {
+        expect(leaveLine({ inMs: 30000, totalMs: 120000, buff: false })).toMatchObject(running(30000, 120000));
+        const marked = { id: 'r', typeId: 'rock', demolish: true, cycleElapsedMs: 4000 };
+        expect(demolitionLine(marked, src({ workerOf: () => 'h1' }))).toMatchObject(running(6000, 10000));
+        expect(demolitionLine(marked, src())).toMatchObject({ state: LINE_STATE.WAITING, progress: null });
+        expect(produceLine(hallPassive()({ typeId: 'hall', clocks: { passiveMs: 100000 } }), src())).toMatchObject(running(200000, 300000));
+        expect(fieldTimerLine({ stage: 'growing', cropId: 'crop_wheat', inMs: 20000, totalMs: 80000 }, src())).toMatchObject(running(20000, 80000));
+        expect(fieldTimerLine({ stage: 'empty', stopped: true, pickId: 'crop_wheat', short: ['item_seed'] }, src())).toMatchObject({ state: LINE_STATE.STOPPED, progress: null });
+        expect(litLine({ lit: true, litMs: 30000, maxLitMs: 60000 })).toMatchObject({ progress: null });
+    });
+
+    it('every line timerLines gives carries both', () => {
+        const at = { id: 's', typeId: 'stump' };
+        const lines = timerLines(at, src({
+            eventLeave: () => ({ inMs: 60000, totalMs: 120000, buff: false }),
+            nextGrowth: () => ({ inMs: 3000, totalMs: 60000, into: 'sapling', cost: [], owners: ['forest'] }),
+            respawn: () => ({ mode: 'refill', resting: true, inMs: 2000, totalMs: 60000 })
+        }));
+        for (const line of lines) {
+            expect(Object.values(LINE_STATE)).toContain(line.state);
+            expect(line).toHaveProperty('progress');
+        }
     });
 });
 

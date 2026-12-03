@@ -649,6 +649,7 @@
 .gi-ff-white { color: var(--color-ui-white); }
 .gi-ff-red { color: var(--color-ui-red); }
 .gi-ff-green { color: var(--color-ui-green); }
+.gi-ff-thorns { color: var(--color-ui-red); }
 
 /* The fight window: an enemy's attack row flashes gold as it is used, in a few hard steps; the
    result band over the battle drops in once. */

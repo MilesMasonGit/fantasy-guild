@@ -1,0 +1,54 @@
+{
+ "shots": [
+  "th_heroThorns_window",
+  "th_heroThorns_status_hover",
+  "th_heroThorns_pane",
+  "th_heroThorns_mat",
+  "th_enemyThorns_window",
+  "th_enemyThorns_status_hover",
+  "th_enemyThorns_pane",
+  "th_enemyThorns_mat"
+ ],
+ "registered": {
+  "heroes": [
+   "hero_PlIyP1w0"
+  ]
+ },
+ "heroThorns": {
+  "scene": {
+   "heroId": "hero_PlIyP1w0",
+   "enemyId": "tok_1796307240546_3ymoh",
+   "landed": true,
+   "engaged": true
+  },
+  "windowSplash": true,
+  "statusRow": [
+   "hero: Thorns3"
+  ],
+  "logLines": [
+   "Sage's Thorns hurt Goblin−3",
+   "Thorns on Sage"
+  ],
+  "paneSplash": true,
+  "matSplash": true
+ },
+ "enemyThorns": {
+  "scene": {
+   "heroId": "hero_PlIyP1w0",
+   "enemyId": "tok_1796307245666_fvpi7",
+   "landed": true,
+   "engaged": true
+  },
+  "windowSplash": true,
+  "statusRow": [
+   "enemy: Thorns2"
+  ],
+  "logLines": [
+   "Goblin's Thorns hurt Sage−2",
+   "Goblin's Thorns hurt Sage−2",
+   "Thorns on Goblin"
+  ],
+  "paneSplash": true,
+  "matSplash": true
+ }
+}

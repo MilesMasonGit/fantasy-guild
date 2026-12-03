@@ -58,8 +58,8 @@ export function ruledMakes(row) {
  * the count that makes that the rule's work is {@link restRuleCharges}. `patch` holds the Token's
  * new `uses` (a retired `endChance` goes) and, for a refill that needs no owner, the rule's rest. A
  * regrow's rest is its Stump's regrowth, so `stump` is the Stump's new value (`{ id, value }`) with
- * `grows.afterMs` at the rule's rest and its needs (its Forest) as they are; the Forest's own
- * spawning is not the rest and is left alone. `unclear` says why the rest (or the whole of it) is not
+ * `grows.afterMs` at the rule's rest (a retired `grows.needsNearby` goes: its Forest is worked out
+ * from the spawners); the Forest's own spawning is not the rest and is left alone. `unclear` says why the rest (or the whole of it) is not
  * written: a gated refill rests only beside its owner, and a regrow into a Token with no growth has
  * nowhere to hold it.
  * ⚠️ Assumes a cycle spends one charge, which every gathering Token does today.
@@ -69,6 +69,7 @@ export function chargeTerms(record, cycleMs, workspace) {
     if (!back) return { patch: null, unclear: 'no respawn: it leaves the mat when spent (or never runs out), so there are no charges to give back and no rest to write' };
     const uses = restRuleCharges(cycleMs);
     const patch = { uses };
+    // ⚠️ A refill's owner (`respawn.needsNearby`, the Apple Tree's Orchard) is a bridge.
     if (back.mode === 'refill' && !back.needsNearby.length) {
         patch.respawn = { ...record.respawn, afterMs: REST_RULE.restMs };
         return { patch, unclear: null };
@@ -77,6 +78,7 @@ export function chargeTerms(record, cycleMs, workspace) {
     const stump = workspace?.tokens?.[back.into];
     if (stump?.grows && typeof stump.grows === 'object') {
         const value = { ...stump, grows: { ...stump.grows, afterMs: REST_RULE.restMs } };
+        delete value.grows.needsNearby;
         delete value.id;
         return { patch, unclear: null, stump: { id: back.into, value } };
     }
@@ -89,7 +91,6 @@ function growthOf(workspace, into) {
     if (!grows) return '';
     const bits = [];
     if (Number.isFinite(grows.afterMs)) bits.push(`${Math.round(grows.afterMs / 1000)} s`);
-    if (Array.isArray(grows.needsNearby) && grows.needsNearby.length) bits.push(`needing its ${grows.needsNearby.join(' or ')}`);
     if (Array.isArray(grows.cost) && grows.cost.length) bits.push('at a cost');
     return bits.length ? ` (${bits.join(', ')})` : '';
 }

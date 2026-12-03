@@ -14,10 +14,12 @@
  *   everyMinutes: 10,          // about how often one arrives on a mat (each wait is drawn from half to one
  *                              // and a half of it); 0: never by itself (an event or the QA panel only)
  *   most: 3,                   // the most of this kind on one mat at once
- *   leaveChance: 5,            // % chance it moves on after each catch (no counter)
- *   unworkedMinutes: 30        // it drifts off after this long with nobody working it; 0: never
+ *   stayMinutes: 20            // how long it stays once it lands, worked or not, before it leaves
  * }
  * ```
+ *
+ * ⚠️ Bridge until the content is re-authored: a spot with no `stayMinutes` stays its retired
+ * `unworkedMinutes`. The retired `leaveChance` is not read: nothing moves a spot on after a catch.
  *
  * All water is water: a spot lands on any of the mat's water, the sea, a lake, a river or a spring
  * alike, which differ only in how they look. What changes the fish is the area: a spot kind may keep to some
@@ -55,20 +57,24 @@ function wordList(raw) {
 
 function normalise(raw) {
     const everyMs = Math.round(nonNegative(raw.everyMinutes) * MINUTE_MS);
+    const stayMinutes = nonNegative(raw.stayMinutes) || nonNegative(raw.unworkedMinutes);
     return Object.freeze({
         biomes: Object.freeze(wordList(raw.biomes)),
         everyMs: everyMs > 0 ? Math.max(MIN_EVERY_MS, everyMs) : 0,
         most: Math.floor(nonNegative(raw.most)),
-        leaveChance: Math.min(100, nonNegative(raw.leaveChance)),
-        unworkedMs: Math.round(nonNegative(raw.unworkedMinutes) * MINUTE_MS)
+        stayMs: Math.round(stayMinutes * MINUTE_MS)
     });
 }
 
+/** The retired fields of a spot block: a change pack may not carry them, and the content check names them. */
+export const RETIRED_SPOT_FIELDS = Object.freeze(['leaveChance', 'unworkedMinutes']);
+
 /**
  * A Token type's spot block in one shape, or null when it is not a spot kind. Kept per definition
- * (the runner and the cap ask it every tick); a content reload registers new objects.
+ * (the runner and the cap ask it every tick); a content reload registers new objects. `stayMs`: how
+ * long it stays once it lands (0: it never leaves by itself, which the content check names).
  *
- * @returns {{biomes: string[], everyMs: number, most: number, leaveChance: number, unworkedMs: number}|null}
+ * @returns {{biomes: string[], everyMs: number, most: number, stayMs: number}|null}
  */
 export function spotOf(def) {
     const raw = def && typeof def === 'object' ? def.spot : null;

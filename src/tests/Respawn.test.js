@@ -97,6 +97,12 @@ registerTokenTypes({
         theme: 'fixture', uses: null, sprite: 's_nature',
         spawner: { spawns: [{ typeId: 'respawn_sapling', weight: 1 }], allowance: 1, intervalMs: 5000, upkeep: [] }
     },
+    /** It plants the Respawn Tree, so it owns the tree and its Sapling; it plants nothing within these tests. */
+    respawn_grove: {
+        id: 'respawn_grove', name: 'Respawn Grove', tokenType: 'spawner', rarity: 'common',
+        theme: 'fixture', uses: null, sprite: 's_nature',
+        spawner: { spawns: [{ typeId: 'respawn_tree', weight: 1 }], allowance: 1, intervalMs: 1e9, upkeep: [] }
+    },
     /** Spawns grown trees that regrow from a stump: only `respawn.into` puts the stump in the family. */
     stump_tree: {
         id: 'stump_tree', name: 'Stump Tree', tokenType: 'resource', rarity: 'common',
@@ -163,6 +169,16 @@ function place(tile, typeId, heroId = null, uses = undefined) {
 }
 
 const run = (ms, step = 100) => { for (let t = 0; t < ms; t += step) BoardRunner.tick(step); };
+
+/**
+ * Tie a tree to the Grove that plants its kind, as its planting does: what it leaves behind grows
+ * back only while that Grove stands. The Grove stands out of the way, placed after the tree.
+ */
+function owned(tree) {
+    const grove = place(17, 'respawn_grove');
+    BoardState.setTether(tree, grove.id);
+    return tree;
+}
 
 /** Tick until `done()` holds, at most `ms`; whether it did. */
 function runUntil(done, ms = 60000) {
@@ -389,7 +405,7 @@ describe('a refill Token rests where it stands and refills', () => {
 
 describe('a regrow Token becomes its `into`, which grows back into it', () => {
     it('at 0 it becomes the Sapling where it stood, which grows back into a full Tree', () => {
-        const tree = place(10, 'respawn_tree', 'hero_1');
+        const tree = owned(place(10, 'respawn_tree', 'hero_1'));
         const spot = { x: tree.x, y: tree.y };
         expect(runUntil(() => tree.usesRemaining === 0, 30000)).toBe(true);
         expect(BoardState.getTokenById(tree.id)).toBe(tree);
@@ -410,7 +426,7 @@ describe('a regrow Token becomes its `into`, which grows back into it', () => {
     });
 
     it('a map node keeps its fixture mark through the regrow and back', () => {
-        const tree = place(10, 'respawn_tree');
+        const tree = owned(place(10, 'respawn_tree'));
         Object.assign(tree, { fixture: true });
         const spot = { x: tree.x, y: tree.y };
         Charges.applyDelta(tree, -2);
@@ -486,13 +502,14 @@ describe('one big tick equals many small ones', () => {
     });
 
     it('a regrow: one 40 s tick turns the Tree into a Sapling and grows it back, as 400 small ones do', () => {
-        const tree = (() => { clearMat(); const t = place(10, 'respawn_tree'); Charges.applyDelta(t, -2); return t; });
+        const tree = (() => { clearMat(); const t = owned(place(10, 'respawn_tree')); Charges.applyDelta(t, -2); return t; });
+        const grown = () => BoardState.tokens().find(t => t.typeId !== 'respawn_grove');
         tree();
         TimedChanges.tick(40000);
-        const big = snapshot(BoardState.tokens()[0]);
+        const big = snapshot(grown());
         tree();
         for (let i = 0; i < 400; i++) TimedChanges.tick(100);
-        expect(snapshot(BoardState.tokens()[0])).toEqual(big);
+        expect(snapshot(grown())).toEqual(big);
         expect(big).toMatchObject({ typeId: 'respawn_tree', usesRemaining: 1 });
     });
 });

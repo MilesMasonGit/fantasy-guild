@@ -272,5 +272,4 @@ export const NO_LISTENER = Object.freeze({
     [ENGINE_EVENTS.STATE_CHANGED]: 'retired: every surface listens to a specific event and GAME_RESET; one Atlas publish remains',
     [ENGINE_EVENTS.ENEMY_DISCOVERED]: 'first-seen moment, for a future bestiary notice',
     [ENGINE_EVENTS.BGM_TRACK_CHANGED]: 'console affordance for the music system',
-    [ENGINE_EVENTS.COMBAT_THORNS]: 'the fight window\'s Thorns line and splash read it once they are built',
 });

@@ -218,7 +218,7 @@ export function laboratoriesOnMat() {
 
 /**
  * Whether a hero is studying `node` from a Laboratory now: one worked, set to its kind, studies it.
- * A Fishing Spot studied so counts as worked: it does not drift off unworked (`TimedChanges`).
+ * A studied Fishing Spot still leaves when its stay is up, like every spot (`TimedChanges`).
  */
 export function isStudied(node) {
     if (!node?.id) return false;

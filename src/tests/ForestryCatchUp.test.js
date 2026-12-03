@@ -46,14 +46,15 @@ class SilentAudio {
 
 const plain = (id, name, extra) => ({ id, name, tokenType: 'resource', rarity: 'common', theme: 'fixture', uses: null, sprite: 's_nature', ...extra });
 registerTokenTypes({
-    fcu_forest: plain('fcu_forest', 'FCU Oak Forest', { tokenType: 'buff' }),
+    // It plants the Oak, so it owns the Oak and its Stump; it plants nothing within these tests.
+    fcu_forest: plain('fcu_forest', 'FCU Oak Forest', { tokenType: 'spawner', spawner: { spawns: [{ typeId: 'fcu_oak', weight: 1 }], allowance: 1, intervalMs: 1e9 } }),
     fcu_oak: plain('fcu_oak', 'FCU Oak', {
         uses: 2, requiresHero: true, staysPut: true, respawn: { mode: 'regrow', into: 'fcu_stump' },
         config: { skill: 'forestry', skillRequired: 1, cycleTimeMs: 3000, xp: 1, inputs: [],
             outputs: [{ itemId: 'fixture_oak_wood', quantity: 1, chance: 100 }] }
     }),
     fcu_stump: plain('fcu_stump', 'FCU Oak Stump', {
-        grows: { into: 'fcu_sapling', afterMs: 20000, needsNearby: ['fcu_forest'], cost: [{ itemId: SEEDLING, quantity: 1 }] }
+        grows: { into: 'fcu_sapling', afterMs: 20000, cost: [{ itemId: SEEDLING, quantity: 1 }] }
     }),
     fcu_sapling: plain('fcu_sapling', 'FCU Oak Sapling', { artSize: 'small', grows: { into: 'fcu_oak', afterMs: 15000 } })
 });

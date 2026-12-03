@@ -10,7 +10,7 @@ import { ringStarsOf, ringOfStar } from '../../world/ringStars.js';
 import { expandBearer } from '../../effects/effectLibrary.js';
 import { stationSkillOf, stationKindOf, KEYWORD } from '../../effects/statements.js';
 import {
-    stationKindOffers, foundationTierMeets, growsTermsOf, respawnOf, spawnerUpkeepOf, cropTermsOf, fieldOf, outputRange, PASSIVE_LAP_BASE_MS
+    stationKindOffers, foundationTierMeets, growthCostOf, groveTieOf, respawnOf, spawnerUpkeepOf, cropTermsOf, fieldOf, outputRange, PASSIVE_LAP_BASE_MS
 } from '../../../config/registries/tokenConstants.js';
 import { catchPoolsOf, hasCatchPools, poolForTool, poolKeyOf, catchToolKinds, poolBites } from '../../../config/registries/catchPools.js';
 import { fishBait, fishCycleMs, fishLevel } from '../../../config/registries/fishRules.js';
@@ -323,9 +323,10 @@ export function isOneOff(def) {
  * @param {{ tierLevels?: {tier, level}[] }} [options]  the level each plan tier opens at (`plan.tierLevelsOf`;
  *   the ladder's when absent): what a world place of a later rung than its ring asks
  * @returns {{ items, tokens, recipes, rules, names, planned, worldTables: object|null, ringStars: Map<number, string[]>,
- *   rungs: Map<string, number>, ringRungs: Map<number, {first, last}>, tierLevels: {tier, level}[] }}
+ *   rungs: Map<string, number>, ringRungs: Map<number, {first, last}>, tierLevels: {tier, level}[], groves }}
  *   `rungs` the plan tier of each world origin's main material and each world camp's enemies
- *   ({@link worldRungs}); `ringRungs` each strict ring's first and last rung among the origins its tables list
+ *   ({@link worldRungs}); `ringRungs` each strict ring's first and last rung among the origins its tables list;
+ *   `groves` who owns which tree (`tokenConstants.groveTieOf`)
  */
 export function buildWorld(content = {}, { tierLevels = null } = {}) {
     const library = isObject(content.effects) ? content.effects : {};
@@ -418,6 +419,8 @@ export function buildWorld(content = {}, { tierLevels = null } = {}) {
     // where two kinds give a fish at the same tier, the one that drifts in every few minutes is the
     // path, not one an event lands now and then (reach keeps the first of equals).
     const spotCatches = [];
+    // Who owns which tree, worked out from the spawners (a Planned Forest owns nothing yet).
+    const groves = groveTieOf(Object.keys(tokens), typeId => tokens[typeId] || null);
     for (const [id, def] of Object.entries(tokens)) {
         const self = tokenKey(id);
         const isEnemy = isObject(def.enemy);
@@ -445,7 +448,7 @@ export function buildWorld(content = {}, { tierLevels = null } = {}) {
         if (isSpawner) {
             const spawns = list(def.spawner.spawns).filter(s => text(s.typeId) && weightOf(s) > 0);
             const total = spawns.reduce((sum, s) => sum + weightOf(s), 0);
-            const upkeep = inputsOf(spawnerUpkeepOf(def, typeId => tokens[typeId], id));
+            const upkeep = inputsOf(spawnerUpkeepOf(def, groves, id));
             if (spawns.length) {
                 add({
                     id: `spawn:${id}`, how: HOW.SPAWN, via: self, needs: [self, ...needKeys(upkeep)], inputs: upkeep,
@@ -455,11 +458,12 @@ export function buildWorld(content = {}, { tierLevels = null } = {}) {
             }
         }
 
-        // Growth, once its owner stands (a Stump's Forest, any one of those named), paying its cost.
-        if (isObject(def.grows) && text(def.grows.into)) {
-            const terms = growsTermsOf(def);
-            const cost = terms.cost.map(c => ({ key: itemKey(c.itemId), quantity: c.quantity }));
-            const nearby = terms.needsNearby.length ? terms.needsNearby : [null];
+        // Growth, once its owner stands (a Stump's Forest, any grove that owns it), paying its cost. A
+        // Stump of a tree no grove plants never grows back.
+        if (isObject(def.grows) && text(def.grows.into) && !(groves.needsGrove(id) && !groves.ownersOf(id).length)) {
+            const owners = groves.needsGrove(id) ? groves.ownersOf(id) : [];
+            const cost = growthCostOf(def, groves, id).map(c => ({ key: itemKey(c.itemId), quantity: c.quantity }));
+            const nearby = owners.length ? owners : [null];
             nearby.forEach((near, i) => add({
                 id: `grow:${id}:${i}`, how: HOW.GROW, via: self, needs: [self, ...(near ? [tokenKey(near)] : []), ...needKeys(cost)],
                 inputs: cost, gives: [{ key: tokenKey(def.grows.into), chance: 1 }]
@@ -772,7 +776,7 @@ export function buildWorld(content = {}, { tierLevels = null } = {}) {
 
     for (const [key, need] of toolNeeds) names.set(key, need.kinds ? need.kinds.join(' or ') : `${need.kind} ${need.minTier}+`);
 
-    return { items, tokens, recipes, rules, names, planned, worldTables: tables, ringStars, spots, rungs, ringRungs, tierLevels: levels };
+    return { items, tokens, recipes, rules, names, planned, worldTables: tables, ringStars, spots, rungs, ringRungs, tierLevels: levels, groves };
 }
 
 // ── fishing spots ───────────────────────────────────────────────────────────────────────────────

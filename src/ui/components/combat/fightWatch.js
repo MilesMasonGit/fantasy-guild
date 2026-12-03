@@ -41,8 +41,11 @@ const LATE_TICK_MS = 1500;
 /** What a log line's number says and its colour: a hit on the enemy, on the hero, a heal, nothing. */
 export const TONE = Object.freeze({ HIT: 'hit', HURT: 'hurt', HEAL: 'heal', MISS: 'miss', NOTE: 'note' });
 
-/** A moment's kind, for the mat's floating numbers: `move` is an enemy's move that does not hit (its name alone). */
-export const MOMENT = Object.freeze({ HIT: 'hit', CRIT: 'crit', MISS: 'miss', HEAL: 'heal', TICK: 'tick', MOVE: 'move' });
+/**
+ * A moment's kind, for the mat's floating numbers: `move` is an enemy's move that does not hit (its
+ * name alone); `thorns` the damage a striker takes from the Thorns of the side it hit, on the striker.
+ */
+export const MOMENT = Object.freeze({ HIT: 'hit', CRIT: 'crit', MISS: 'miss', HEAL: 'heal', TICK: 'tick', MOVE: 'move', THORNS: 'thorns' });
 
 /** How a fight ended. */
 export const OUTCOME = Object.freeze({ WON: 'won', LOST: 'lost', FLED: 'fled', LEFT: 'left' });
@@ -294,6 +297,24 @@ function onEnemySwing(p) {
     changed(record.heroId);
 }
 
+/**
+ * A striker pricked by the Thorns of the side it hit: a line naming whose Thorns, and a splash on
+ * the striker (`on`, the side hurt). It comes just after the hit's own event.
+ */
+function onThorns(p) {
+    const record = ensure(p?.heroId, p?.instanceId);
+    const on = p?.on === 'hero' ? 'hero' : p?.on === 'enemy' ? 'enemy' : null;
+    const damage = Math.round(Number(p?.damage) || 0);
+    if (!record || !on || damage <= 0) return;
+    const names = { hero: record.heroName, enemy: record.enemyName };
+    const bearer = on === 'hero' ? 'enemy' : 'hero';
+    say(record, { icon: 'thorn', tone: TONE.HURT, key: 'thorns', vars: { bearer: names[bearer], who: names[on] }, amount: `−${damage}` });
+    const left = Number(on === 'hero' ? p.heroHpRemaining : p.enemyHpRemaining);
+    if (Number.isFinite(left)) record.hp[on].cur = Math.max(0, left);
+    moment({ heroId: record.heroId, instanceId: record.instanceId, by: 'status', on, kind: MOMENT.THORNS, amount: damage, tone: 'thorns' });
+    changed(record.heroId);
+}
+
 function onAte(p) {
     const fight = BoardCombat.fightOfHero(p?.heroId);
     const record = fight ? ensure(p.heroId, fight.instanceId) : null;
@@ -519,10 +540,11 @@ function clearAll() {
     for (const heroId of heroes) changed(heroId);
 }
 
-/** The glyph a status's lines and ticks wear: a cracked shield for a Sunder, a flame for a burn, a drop for the rest. */
+/** The glyph a status's lines and ticks wear: a cracked shield for a Sunder, a thorn for Thorns, a flame for a burn, a drop for the rest. */
 export function statusIcon(statusId) {
     const name = `${statusId || ''} ${EFFECTS[statusId]?.name || ''}`;
     if (/sunder|crack|shatter/i.test(name)) return 'sunder';
+    if (/thorn/i.test(name)) return 'thorn';
     return /burn|fire|flame|scorch/i.test(name) ? 'flame' : 'drop';
 }
 
@@ -537,6 +559,7 @@ export function startFightWatch() {
             EventBus.subscribe(BOARD_EVENTS.COMBAT_ENGAGED, onEngaged, UI_LISTENER),
             EventBus.subscribe(ENGINE_EVENTS.COMBAT_HERO_ATTACK, onHeroSwing, UI_LISTENER),
             EventBus.subscribe(ENGINE_EVENTS.COMBAT_ENEMY_ATTACK, onEnemySwing, UI_LISTENER),
+            EventBus.subscribe(ENGINE_EVENTS.COMBAT_THORNS, onThorns, UI_LISTENER),
             EventBus.subscribe(ENGINE_EVENTS.COMBAT_HERO_ATE, onAte, UI_LISTENER),
             EventBus.subscribe(ENGINE_EVENTS.COMBAT_TRICK, onTrick, UI_LISTENER),
             EventBus.subscribe(ENGINE_EVENTS.HERO_CONSUMED, onConsumed, UI_LISTENER),

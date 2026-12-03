@@ -36,7 +36,7 @@ const dataStamp = () => fs.readdirSync(dataDir).filter((f) => f.endsWith('.json'
 let storedBefore;
 let dataBefore;
 
-const COMET = { id: 'event_comet', name: 'Copper Ore Comet', typeId: 'token_copper_comet', kind: 'node', weight: 10, ground: [], biomes: [] };
+const COMET = { id: 'event_comet', name: 'Copper Ore Comet', typeId: 'token_copper_comet', kind: 'node', weight: 10, ground: [], biomes: [], durationMinutes: 9 };
 const RAIN = { id: 'event_rain', name: 'Rainfall', typeId: 'token_rainfall', kind: 'buff', weight: 5, ground: ['grass'], biomes: ['meadow'], durationMinutes: 20 };
 const TABLE = { event_comet: COMET, event_rain: RAIN };
 const TOKENS = {
@@ -101,9 +101,13 @@ describe('Sync writes data/events.json', () => {
         expect(EVENTS_FILE).toBe('events.json');
         expect(syncFiles(workspace())[EVENTS_FILE]).toBeUndefined();
         expect(syncFiles(workspace({ events: {} }))[EVENTS_FILE]).toEqual({});
-        const written = syncFiles(workspace({ events: { event_comet: { ...COMET, durationMinutes: 9, note: 'scratch' }, event_rain: RAIN } }))[EVENTS_FILE];
-        // A node carries no time and nothing outside the shape is written.
+        const written = syncFiles(workspace({ events: { event_comet: { ...COMET, note: 'scratch' }, event_rain: RAIN } }))[EVENTS_FILE];
+        // A node carries its time as a buff does, and nothing outside the shape is written.
         expect(written).toEqual(TABLE);
+        expect(Object.keys(written.event_comet)).toEqual(['id', 'name', 'typeId', 'kind', 'weight', 'ground', 'biomes', 'durationMinutes']);
+        // A node row with no time yet is written as it was (the game reads the bridged hour).
+        const untimed = syncFiles(workspace({ events: { event_comet: { ...COMET, durationMinutes: undefined } } }))[EVENTS_FILE];
+        expect(untimed.event_comet).not.toHaveProperty('durationMinutes');
         expect(Object.keys(written.event_rain)).toEqual(['id', 'name', 'typeId', 'kind', 'weight', 'ground', 'biomes', 'durationMinutes']);
     });
 
@@ -169,6 +173,8 @@ describe('a change pack carries events', () => {
         expect(errors({ value: { ...COMET, typeId: '' } })).toMatch(/names no Token/);
         expect(errors({ value: { ...COMET, weight: 0 } })).toMatch(/weight of 0/);
         expect(errors({ value: { ...RAIN, id: COMET.id, durationMinutes: undefined } })).toMatch(/no time on the mat/);
+        // A rich node needs its time too: one with none stays the bridged hour, and a pack may not leave it out.
+        expect(errors({ value: { ...COMET, durationMinutes: undefined } })).toMatch(/Rich node "event_comet" has no time on the mat; it stays 60 minutes/);
         expect(errors({ value: { ...COMET, plan: { status: 'live' } } })).toMatch(/carry a "plan"/);
     });
 
@@ -209,7 +215,8 @@ describe('the Events page', () => {
         render(React.createElement(EventsPage));
         const row = document.querySelector('[data-event-row="event_rain"]');
         expect(document.querySelector('[data-event-problems]').textContent).toMatch(/"token_gone", which does not exist/);
-        expect(row.querySelector('[data-event-minutes]')).toBeNull();
+        // A rich node has its time on the mat too: none written, it stays the bridged hour.
+        expect(row.querySelector('[data-event-minutes]').getAttribute('placeholder')).toBe('60');
 
         fireEvent.change(row.querySelector('[data-event-token]'), { target: { value: 'token_rainfall' } });
         fireEvent.change(row.querySelector('[data-event-kind]'), { target: { value: 'buff' } });

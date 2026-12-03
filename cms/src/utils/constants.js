@@ -116,6 +116,9 @@ export {
 // A Token that comes back after it runs out: refill in place or regrow from another Token. The modes, the default rest and its floor, and its charges, are the game's.
 export { RESPAWN_MODES, RESPAWN_DEFAULTS, RESPAWN_MIN_MS, chargesOf } from '../../../src/config/registries/tokenConstants.js';
 
+// Who owns which tree (a Forest its trees and their Stumps), worked out from the spawners, as the game reads it.
+export { groveTieOf } from '../../../src/config/registries/tokenConstants.js';
+
 // A Field grows its own crop: its block's terms, and each crop recipe's grow time, load and ripe sprite with the game's defaults.
 export { fieldOf, cropTermsOf, CROP_DEFAULTS, CROP_MIN_GROW_MS } from '../../../src/config/registries/tokenConstants.js';
 

@@ -315,6 +315,9 @@ function refillNeedsOf(block) {
  * null on a refill. `needsNearby` is a refill's Token type ids its owner must be one of for its
  * rest to run (a Bare apple tree fruits again only while its own Orchard stands,
  * `Groves.ownGateMet`); empty when it needs none, and always on a regrow. The same array each ask.
+ *
+ * ⚠️ `needsNearby` is a bridge: the Apple Tree's refill gate, read until every fruit tree regrows
+ * into a Bare Token its Orchard owns ({@link groveTieOf}). Nothing else names an owner by hand.
  */
 export function respawnOf(def) {
     const block = def?.respawn;
@@ -351,20 +354,19 @@ export function chargesOf(def) {
     return null;
 }
 
-const NO_TERMS = Object.freeze({ needsNearby: Object.freeze([]), cost: Object.freeze([]) });
+const NO_COST = Object.freeze([]);
+const NO_TERMS = Object.freeze({ cost: NO_COST });
 const growsTermsMemo = new WeakMap();
 let lastGrowsBlock = null;
 let lastGrowsTerms = NO_TERMS;
 
 /**
- * What a `grows` block asks before its Token may grow, as `{ needsNearby, cost }`:
+ * What a `grows` block authors its Token to pay when it grows, as `{ cost }`: from the Bank and then
+ * the loot on the mat, summed by item as `[{ itemId, quantity }]`. A growth a grove owns pays none of
+ * it ({@link growthCostOf}).
  *
- * * `needsNearby` — Token type ids its owner must be one of for the growth's clock to run
- *   (`Groves.ownGateMet`): a Stump regrows only while its own Forest stands. Empty when it needs
- *   none.
- * * `cost` — what the growth pays when it happens, from the Bank and then the loot on the mat,
- *   summed by item as `[{ itemId, quantity }]`. Always empty on a growth that needs its owner: its
- *   Forest regrows it for free.
+ * ⚠️ A retired `grows.needsNearby` is not read: who owns a Stump is worked out from the spawners
+ * ({@link groveTieOf}).
  *
  * Kept per block object (frozen), so a growing Token asking every tick allocates nothing; a
  * content reload hands out new block objects.
@@ -381,25 +383,28 @@ export function growsTermsOf(def) {
         return terms;
     }
 
-    const nearby = Array.isArray(block.needsNearby)
-        ? [...new Set(block.needsNearby.filter(id => typeof id === 'string' && id.trim()).map(id => id.trim()))]
-        : [];
     const total = new Map();
     for (const line of Array.isArray(block.cost) ? block.cost : []) {
         const q = Math.floor(Number(line?.quantity));
         if (typeof line?.itemId !== 'string' || !line.itemId || !(q > 0)) continue;
         total.set(line.itemId, (total.get(line.itemId) || 0) + q);
     }
-    // A growth that needs its own Forest is the Forest's to give: free, whatever cost is authored.
-    if (nearby.length) total.clear();
-    terms = (!nearby.length && !total.size) ? NO_TERMS : Object.freeze({
-        needsNearby: Object.freeze(nearby),
+    terms = !total.size ? NO_TERMS : Object.freeze({
         cost: Object.freeze([...total].map(([itemId, quantity]) => Object.freeze({ itemId, quantity })))
     });
     growsTermsMemo.set(block, terms);
     lastGrowsBlock = block;
     lastGrowsTerms = terms;
     return terms;
+}
+
+/**
+ * What a growth pays when it happens: its authored cost ({@link growsTermsOf}), or nothing for what
+ * a regrow leaves behind (a Stump, `tie.needsGrove` from {@link groveTieOf}): its Forest regrows it
+ * for free.
+ */
+export function growthCostOf(def, tie, typeId = def?.id) {
+    return typeId && tie?.needsGrove(typeId) ? NO_COST : growsTermsOf(def).cost;
 }
 
 /**
@@ -628,45 +633,95 @@ export function expectedOutputQuantity(output) {
     return (min + max) / 2;
 }
 
+/** Whether a type's way back is a regrow the engine runs: never on an enemy, a spawner or a Foundation (`Respawn.respawnOf`). */
+function regrows(def) {
+    return !!def && !def.enemy && !def.spawner && !def.foundation && respawnOf(def)?.mode === 'regrow';
+}
+
 /**
- * The Token types a Token of this type needs as its owner to come back (`instance.tether`): what its
- * refill, or any growth on its way back, names in `needsNearby`, following a regrow's `into` and each
- * `grows.into` (a tree, its Stump, the tree again). A tree needs its Forest, a fruit tree its
- * Orchard; empty when it needs none. `lookup` maps a type id to its def.
+ * ⭐ **The grove tie, worked out from the spawners.** A **grove** (a Forest, an Orchard) is a spawner
+ * that is not an enemy, one of whose spawns regrows, or grows into one that does (a Sapling into its
+ * Oak). It owns that spawn and every type its life passes through: each `grows.into` and a regrow's
+ * `into` (the tree, its Stump, back to the tree).
+ *
+ * What a regrow leaves behind (`needsGrove`: a Stump, a regrow's `into`) grows only while its own
+ * grove stands (`instance.tether`, `Groves.ownGateMet`), for free ({@link growthCostOf}): a Stump
+ * whose Forest is gone stays a Stump, and one of a tree no grove plants never grows back. A later
+ * step of its way back (a Sapling) grows on by itself. A grove ties each spawn to itself, counts only
+ * its own against its allowance and plants for free (`SpawnerSystem`).
+ *
+ * ⚠️ Bridge: a refill's `respawn.needsNearby` (the Apple Tree's Orchard) still names owners, and a
+ * spawner one of whose spawns (or what it grows into) names it there is a grove, until every fruit
+ * tree regrows into a Bare Token its Orchard owns like this.
+ *
+ * Not memoised: a caller that asks often keeps the answer for its content (`Groves.groveTie` for
+ * the game's registry).
+ *
+ * @param {Iterable<string>} ids every Token type id of the content
+ * @param {(typeId: string) => object|null} lookup a type id's def
+ * @returns {{ ownersOf: (typeId: string) => string[], needsGrove: (typeId: string) => boolean,
+ *            isGrove: (typeId: string) => boolean }} `ownersOf` the grove types that own a type, in
+ *          spawner order (frozen, the same array each ask, empty when none); `needsGrove` whether a
+ *          type is what a regrow leaves behind; `isGrove` whether a spawner type is a grove
  */
-export function ownerTypesOf(def, lookup) {
-    const out = new Set();
-    const seen = new Set();
-    const stack = def ? [def] : [];
-    while (stack.length) {
-        const at = stack.pop();
-        if (!at || seen.has(at)) continue;
-        seen.add(at);
-        const respawn = respawnOf(at);
-        if (respawn) for (const id of respawn.needsNearby) out.add(id);
-        for (const id of growsTermsOf(at).needsNearby) out.add(id);
-        if (respawn?.mode === 'regrow') stack.push(lookup(respawn.into));
-        if (typeof at.grows?.into === 'string') stack.push(lookup(at.grows.into));
+export function groveTieOf(ids, lookup) {
+    const owners = new Map();
+    const groves = new Set();
+    const leftBehind = new Set();
+    const own = (typeId, groveId) => {
+        let set = owners.get(typeId);
+        if (!set) owners.set(typeId, (set = new Set()));
+        set.add(groveId);
+    };
+    /** Every type a Token's life passes through from `startId` (its growths and its regrow), `startId` first. */
+    const chainFrom = (startId) => {
+        const out = [];
+        const stack = [startId];
+        while (stack.length) {
+            const at = stack.pop();
+            if (!at || out.includes(at)) continue;
+            const step = lookup(at);
+            if (!step) continue;
+            out.push(at);
+            if (regrows(step)) stack.push(respawnOf(step).into);
+            if (typeof step.grows?.into === 'string') stack.push(step.grows.into.trim());
+        }
+        return out;
+    };
+    const all = [...ids];
+    const spawnIdsOf = (def) => (Array.isArray(def?.spawner?.spawns) ? def.spawner.spawns : [])
+        .map(s => (typeof s?.typeId === 'string' ? s.typeId.trim() : ''))
+        .filter(Boolean);
+
+    // ⚠️ The bridge (see above): the owners a refill names for itself.
+    const gateOf = (def) => (respawnOf(def)?.mode === 'refill' ? respawnOf(def).needsNearby : NO_IDS);
+
+    for (const id of all) {
+        const def = lookup(id);
+        if (regrows(def) && lookup(respawnOf(def).into)) leftBehind.add(respawnOf(def).into);
+        for (const owner of gateOf(def)) own(id, owner);
+        if (!def?.spawner || def.enemy) continue;
+        for (const spawnId of spawnIdsOf(def)) {
+            const chain = chainFrom(spawnId);
+            if (!chain.some(at => regrows(lookup(at)) || gateOf(lookup(at)).includes(id))) continue;
+            groves.add(id);
+            for (const at of chain) own(at, id);
+        }
     }
-    return [...out];
+
+    const lists = new Map([...owners].map(([typeId, set]) => [typeId, Object.freeze([...set])]));
+    return Object.freeze({
+        ownersOf: (typeId) => lists.get(typeId) || NO_IDS,
+        needsGrove: (typeId) => leftBehind.has(typeId),
+        isGrove: (typeId) => groves.has(typeId)
+    });
 }
 
 /**
- * Whether a spawner type owns what it spawns, a **Forest** or an **Orchard**: one of its spawns needs
- * it as its owner ({@link ownerTypesOf}). It counts only its own against its allowance, ties each
- * spawn to itself and plants for free (`SpawnerSystem`).
+ * What a spawner charges for one spawn, as authored (`spawner.upkeep`), or nothing for a grove (a
+ * Forest or an Orchard, `tie.isGrove` from {@link groveTieOf}): its seeds were paid once, to build it.
  */
-export function isGroveSpawnerDef(def, lookup, id = def?.id) {
-    const spawns = def?.spawner?.spawns;
-    if (!id || !Array.isArray(spawns)) return false;
-    return spawns.some(s => typeof s?.typeId === 'string' && ownerTypesOf(lookup(s.typeId), lookup).includes(id));
-}
-
-/**
- * What a spawner charges for one spawn, as authored (`spawner.upkeep`), or nothing for a Forest or an
- * Orchard ({@link isGroveSpawnerDef}): its seeds were paid once, to build it.
- */
-export function spawnerUpkeepOf(def, lookup, id = def?.id) {
-    if (isGroveSpawnerDef(def, lookup, id)) return [];
+export function spawnerUpkeepOf(def, tie, id = def?.id) {
+    if (id && tie?.isGrove(id)) return [];
     return Array.isArray(def?.spawner?.upkeep) ? def.spawner.upkeep : [];
 }

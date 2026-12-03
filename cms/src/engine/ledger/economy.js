@@ -111,7 +111,7 @@ export function economyFindings(ledger, content = {}, { book = null } = {}) {
     };
     for (const id of rates.tokenIds()) {
         const def = rates.token(id);
-        const upkeep = list(spawnerUpkeepOf(def, rates.token, id)).filter(u => typeof u?.itemId === 'string' && Number(u.quantity) > 0);
+        const upkeep = list(spawnerUpkeepOf(def, rates.groves(), id)).filter(u => typeof u?.itemId === 'string' && Number(u.quantity) > 0);
         const key = tokenKey(id);
         if (!upkeep.length || !counted(key) || !Number.isInteger(reach.get(key)?.tier)) continue;
         const cost = upkeep.map(u => ({ itemId: u.itemId, value: valueOf(u.itemId), quantity: Number(u.quantity) }));

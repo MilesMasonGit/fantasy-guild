@@ -119,7 +119,7 @@ describe('⭐ when a spot goes', () => {
         expect(Orders.orderAt('fisher', NEAR).success).toBe(true);
         run(300);
         expect(working('fisher')).toBe(spot.id);
-        FishingSpots.leave(spot, FishingSpots.LEFT.MOVED_ON);
+        FishingSpots.leave(spot, FishingSpots.LEFT.TIME_UP);
         run(300);
         expect(working('fisher')).toBeNull();
         expect(BoardState.flagOf('fisher')).toEqual(expect.objectContaining({ spot: true, needsJob: true }));
@@ -136,18 +136,18 @@ describe('⭐ when a spot goes', () => {
         run(300);
         expect(working('fisher')).toBe(near.id);
 
-        FishingSpots.leave(near, FishingSpots.LEFT.MOVED_ON);
+        FishingSpots.leave(near, FishingSpots.LEFT.TIME_UP);
         run(300);
         // Nearest from where the hero stands now, by the spot that left.
         expect(working('fisher')).toBe(mid.id);
         expect(BoardState.flagOf('fisher')?.pinnedTo).toBe(hut.id);
 
-        FishingSpots.leave(mid, FishingSpots.LEFT.UNWORKED);
+        FishingSpots.leave(mid, FishingSpots.LEFT.TIME_UP);
         run(300);
         expect(working('fisher')).toBe(far.id);
 
         // The last one in reach goes: the spot beyond the reach is never theirs.
-        FishingSpots.leave(far, FishingSpots.LEFT.MOVED_ON);
+        FishingSpots.leave(far, FishingSpots.LEFT.TIME_UP);
         run(300);
         expect(working('fisher')).toBeNull();
         expect(BoardState.flagOf('fisher')?.pinnedTo).toBe(hut.id);
@@ -169,7 +169,7 @@ describe('⭐ when a spot goes', () => {
         expect(Orders.orderAt('fisher', HUT).success).toBe(true);
         run(300);
         expect(working('fisher')).toBe(first.id);
-        FishingSpots.leave(first, FishingSpots.LEFT.MOVED_ON);
+        FishingSpots.leave(first, FishingSpots.LEFT.TIME_UP);
         run(300);
         expect(working('fisher')).toBe(fits.id);
     });
@@ -184,7 +184,7 @@ describe('⭐ when a spot goes', () => {
         expect(Orders.orderAt('fisher', HUT).success).toBe(true);
         run(300);
         expect(working('fisher')).toBe(first.id);
-        FishingSpots.leave(first, FishingSpots.LEFT.MOVED_ON);
+        FishingSpots.leave(first, FishingSpots.LEFT.TIME_UP);
         run(300);
         expect(working('fisher')).toBe(plain.id);
     });
@@ -203,7 +203,7 @@ describe('⭐ when a spot goes', () => {
         expect(bos).not.toBeNull();
         expect(bos).not.toBe(a.id);
 
-        FishingSpots.leave(a, FishingSpots.LEFT.MOVED_ON);
+        FishingSpots.leave(a, FishingSpots.LEFT.TIME_UP);
         run(300);
         expect(working('ana')).toBeNull();
         expect(working('bo')).toBe(bos);
@@ -238,7 +238,7 @@ describe('⭐ with no spot in reach', () => {
         const spot = placeAt('fh_spot', NEAR.x, NEAR.y);
         expect(Orders.orderAt('fisher', NEAR).success).toBe(true);
         run(300);
-        FishingSpots.leave(spot, FishingSpots.LEFT.MOVED_ON);
+        FishingSpots.leave(spot, FishingSpots.LEFT.TIME_UP);
         run(300);
         const status = Flags.statusOf('fisher');
         expect(status.needsJob).toBe(true);

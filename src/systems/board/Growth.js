@@ -1,26 +1,29 @@
 // what a growth needs before it happens, and what it says while it waits
 
 import { getTokenType, registryVersion } from '../../config/registries/tokenRegistry.js';
-import { growsTermsOf } from '../../config/registries/tokenConstants.js';
+import { growsTermsOf, growthCostOf } from '../../config/registries/tokenConstants.js';
 import { EventBus } from '../core/EventBus.js';
 import { ENGINE_EVENTS } from '../core/engineEvents.js';
 import { BOARD_EVENTS, ALERT } from './boardEvents.js';
 import * as BoardState from './BoardState.js';
 import * as Demolition from './Demolition.js';
 import * as InputAllocator from './InputAllocator.js';
-import { ownGateMet } from './Groves.js';
+import { ownGateMet, ownersOf, needsGrove, groveTie } from './Groves.js';
 
 /**
- * A `grows` block may ask two things before its Token grows (`tokenConstants.growsTermsOf`):
+ * A growth may wait for two things before its Token grows:
  *
- * * **its owner** (`needsNearby`): while its own Forest (`instance.tether`) is not one of those
- *   types standing on the mat, the growth's clock stands still where it is (`TimedChanges`' grows
- *   row): a Stump whose Forest is gone stays a Stump (`Groves.ownGateMet`). Such a growth is free.
- * * **a cost** (`cost`): paid when the growth happens, from the Bank and then the loot on the mat,
- *   only once the new Token has landed. Short of it, the growth is **stopped**: held at its finish
- *   and tried again every tick, as a growth with nowhere to stand is. ⚠️ What the Bank and the mat
- *   hold is read once per item per tick ({@link supplyChanged}), not once per Stump: a day away with
- *   every Stump stopped would otherwise count the floor's loot 86,400 times per Stump.
+ * * **its owner**: what a regrow leaves behind (a Stump; its Forest owns it, `Groves.ownersOf`,
+ *   worked out from the spawners) grows only while its own grove (`instance.tether`) stands on the
+ *   mat; without it the growth's clock stands still where it is (`TimedChanges`' grows row): a Stump
+ *   whose Forest is gone stays a Stump (`Groves.ownGateMet`), and so does one of a tree no grove
+ *   plants. Such a growth is free. A Sapling after it grows on by itself.
+ * * **a cost** (`grows.cost`, `tokenConstants.growthCostOf`): paid when the growth happens, from the
+ *   Bank and then the loot on the mat, only once the new Token has landed. Short of it, the growth is
+ *   **stopped**: held at its finish and tried again every tick, as a growth with nowhere to stand is.
+ *   ⚠️ What the Bank and the mat hold is read once per item per tick ({@link supplyChanged}), not
+ *   once per Stump: a day away with every Stump stopped would otherwise count the floor's loot
+ *   86,400 times per Stump.
  *
  * Either wait raises an alert on the Token, its own channel (`GROWTH_ALERT_CHANGED`), for the
  * problem mark and the "Needs Oak Seedling" callout. No hero is involved.
@@ -30,12 +33,28 @@ import { ownGateMet } from './Groves.js';
 
 export { growsTermsOf };
 
-/** Whether this growth's Token has the owner it needs standing; true when it needs none. */
-export function gateMet(instance, def = getTokenType(instance?.typeId)) {
-    return ownGateMet(instance, growsTermsOf(def).needsNearby);
+const NONE = Object.freeze([]);
+
+/**
+ * The grove types a growing Token needs one of as its own owner to grow (a Stump: its Forest;
+ * `Groves.ownersOf`), or null when its growth needs none (no regrow leaves it behind). An empty
+ * list: it needs one and no grove plants its tree, so it never grows.
+ */
+export function ownersOfGrowth(instance, def = getTokenType(instance?.typeId)) {
+    if (!def?.grows?.into || !instance?.typeId || !needsGrove(instance.typeId)) return null;
+    return ownersOf(instance.typeId);
 }
 
-const NONE = Object.freeze([]);
+/** Whether this growth's Token has the owner it needs standing; true when it needs none. */
+export function gateMet(instance, def = getTokenType(instance?.typeId)) {
+    const owners = ownersOfGrowth(instance, def);
+    return owners === null || (owners.length > 0 && ownGateMet(instance, owners));
+}
+
+/** What this Token's growth pays when it happens: its cost, or nothing for a Stump (what a regrow leaves behind). */
+export function costOf(instance, def = getTokenType(instance?.typeId)) {
+    return growthCostOf(def, groveTie(), instance?.typeId);
+}
 
 /**
  * What the Bank and the mat's loot hold, read at most once per item between two changes: item id →
@@ -68,12 +87,12 @@ function available(itemId) {
 const lastShort = new WeakMap();
 
 /**
- * The item ids of a growth's cost the Bank and the mat's loot cannot pay, in cost order; empty when
- * it can. While the answer stays the same it is the same array, so a stopped Stump's alert is
- * compared by identity, tick after tick.
+ * The item ids of a growth's cost ({@link costOf}) the Bank and the mat's loot cannot pay, in cost
+ * order; empty when it can. While the answer stays the same it is the same array, so a stopped
+ * Stump's alert is compared by identity, tick after tick.
  */
-export function shortOf(def) {
-    return shortOfCost(growsTermsOf(def).cost);
+export function shortOf(instance, def = getTokenType(instance?.typeId)) {
+    return shortOfCost(costOf(instance, def));
 }
 
 /**
@@ -94,9 +113,9 @@ export function shortOfCost(cost) {
     return short;
 }
 
-/** Pay a growth's cost (checked first, so it never half-pays). */
-export function payFor(def) {
-    payCost(growsTermsOf(def).cost);
+/** Pay a growth's cost ({@link costOf}; checked first, so it never half-pays). */
+export function payFor(instance, def = getTokenType(instance?.typeId)) {
+    payCost(costOf(instance, def));
 }
 
 /** Pay a cost list from the Bank, then the mat (checked first, so it never half-pays); false when short. */

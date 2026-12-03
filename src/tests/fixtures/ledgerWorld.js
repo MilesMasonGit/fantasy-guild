@@ -64,6 +64,8 @@ export const PLAN_TOKENS = {
     },
     token_oak_stump: { id: 'token_oak_stump', name: 'Oak Stump', grows: { into: 'token_oak_sapling', afterMs: 1000, cost: [{ itemId: 'item_seed', quantity: 1 }] } },
     token_oak_sapling: { id: 'token_oak_sapling', name: 'Oak Sapling', grows: { into: 'token_oak_tree', afterMs: 1000 } },
+    // It plants the Oak Trees, so it owns them and their Stumps: a Stump grows back only beside it, for free.
+    token_oak_grove: { id: 'token_oak_grove', name: 'Oak Grove', spawner: { spawns: [{ typeId: 'token_oak_tree', weight: 1 }], allowance: 2, intervalMs: 30000 } },
     token_furnace: { id: 'token_furnace', name: 'Furnace', statements: [station('smithing', FURNACE)], config: work('smithing', 1, 9000, []) },
     token_smithy: { id: 'token_smithy', name: 'Smithy', statements: [station('smithing', SMITHY)], config: work('smithing', 1, 9000, []) },
     token_idle_anvil: { id: 'token_idle_anvil', name: 'Idle Anvil', statements: [station('smithing', SMITHY)], config: null, shop: { price: [], section: 'general' } },
@@ -109,6 +111,7 @@ export const PLAN_STARTER_CAMP = {
         { typeId: 'token_coal_vein', x: 200, y: 100 },
         { typeId: 'token_oak_tree', x: 300, y: 100 },
         { typeId: 'token_oak_tree', x: 400, y: 100 },
+        { typeId: 'token_oak_grove', x: 350, y: 200 },
         { typeId: 'token_furnace', x: 500, y: 100 },
         { typeId: 'token_goblin_camp', x: 600, y: 100 },
         { typeId: 'token_coast', x: 700, y: 100 },

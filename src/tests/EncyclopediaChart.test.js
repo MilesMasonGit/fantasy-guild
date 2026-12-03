@@ -31,6 +31,13 @@ function threeWaysToIronOre() {
     return ws;
 }
 
+/** ...with no Grove planting the Oak Trees: the Starter Camp's trees belong to no one. */
+function withoutGrove(ws) {
+    delete ws.tokens.token_oak_grove;
+    ws.starterCamp.tokens = ws.starterCamp.tokens.filter(t => t.typeId !== 'token_oak_grove');
+    return ws;
+}
+
 /** ...with a second furnace and a second Foundation: recipes made at more than one station. */
 function twoOfEach() {
     const ws = threeWaysToIronOre();
@@ -39,7 +46,11 @@ function twoOfEach() {
     return ws;
 }
 
-/** ...with an Oak Forest that plants Oak Saplings, a Seed each. */
+/**
+ * ...with an Oak Forest that plants Oak Saplings. They grow into Oaks, which regrow, so the Forest
+ * owns them and their Stumps (`tokenConstants.groveTieOf`): it plants for free, whatever upkeep it
+ * authors, and a Stump grows back only beside it, for free.
+ */
 function withForest() {
     const ws = threeWaysToIronOre();
     ws.tokens.token_oak_forest = {
@@ -133,24 +144,29 @@ describe('growing stages fold into the line', () => {
         expect([T('token_oak_tree'), T('token_oak_forest'), I('item_seed')].map(k => isGrowingStage(book, k))).toEqual([false, false, false]);
     });
 
-    it('a tree comes from the forest that plants its saplings: through the sapling, with the forest\'s Seed', () => {
+    it('a tree comes from the forest that plants its saplings: through the sapling, for free (it owns them)', () => {
         const ways = waysIn(book, T('token_oak_tree'));
         expect(ways.some(w => w.from === T('token_oak_sapling') || w.from === T('token_oak_stump'))).toBe(false);
         const forest = ways.find(w => w.from === T('token_oak_forest'));
-        expect(forest).toMatchObject({ through: [T('token_oak_sapling')], inputs: [{ key: I('item_seed'), quantity: 1 }] });
+        expect(forest).toMatchObject({ through: [T('token_oak_sapling')], inputs: [] });
     });
 
-    it('a chopped tree\'s stump, fed a Seed, grows back: the Seed alone, marked as regrowing', () => {
+    it('a chopped tree\'s stump grows back beside its forest, for free: marked as regrowing', () => {
         const regrow = waysIn(book, T('token_oak_tree')).find(w => w.regrow);
-        expect(regrow).toMatchObject({ from: null, through: [T('token_oak_stump'), T('token_oak_sapling')], inputs: [{ key: I('item_seed'), quantity: 1 }] });
+        expect(regrow).toMatchObject({ from: null, through: [T('token_oak_stump'), T('token_oak_sapling')], inputs: [] });
     });
 
-    it('uses skip the stages too: the forest and the Seed go into Oak Trees', () => {
-        expect(waysOut(book, T('token_oak_forest')).map(w => [w.to, w.through])).toEqual([[T('token_oak_tree'), [T('token_oak_sapling')]]]);
-        const seed = waysOut(book, I('item_seed'));
-        expect(seed.map(w => w.to)).not.toContain(T('token_oak_stump'));
-        expect(seed.find(w => w.to === T('token_oak_tree'))).toMatchObject({ through: [T('token_oak_stump'), T('token_oak_sapling')] });
+    it('uses skip the stages too: the forest goes into Oak Trees, through the stump it regrows; no Seed is asked', () => {
+        expect(waysOut(book, T('token_oak_forest')).map(w => [w.to, w.through])).toEqual([[T('token_oak_tree'), [T('token_oak_stump'), T('token_oak_sapling')]]]);
+        expect(waysOut(book, I('item_seed'))).toEqual([]);
         expect(waysOut(book, T('token_oak_tree')).map(w => w.to)).not.toContain(T('token_oak_stump'));
+    });
+
+    it('a tree no forest plants never grows back: its only way in is the world', () => {
+        const lone = buildEncyclopedia(withoutGrove(threeWaysToIronOre()));
+        expect(waysIn(lone, T('token_oak_tree')).map(w => w.how)).toEqual([HOW.WORLD]);
+        // The fixture's Grove plants them, so they regrow beside it.
+        expect(waysIn(buildEncyclopedia(threeWaysToIronOre()), T('token_oak_tree')).map(w => w.how)).toEqual([HOW.SPAWN, HOW.REGROW, HOW.WORLD]);
     });
 
     it('a worked Token keeps its box: Oak Wood comes from the Oak Tree', () => {
@@ -647,9 +663,7 @@ describe('a word on every line that is not used up (the owner\'s pick C, 6 Novem
         expect(word(outWord(book, T('token_goblin'), I('item_bones')))).toBe('drops');
         expect(word(outWord(book, T('token_coast'), I('item_trout')))).toBe('catch');
         expect(word(outWord(book, T('token_oak_sapling'), T('token_oak_tree')))).toBe('grows');
-        const ws = withForest();
-        ws.tokens.token_oak_sapling.grows.needsNearby = ['token_oak_forest'];
-        expect(word(outWord(buildEncyclopedia(ws), T('token_oak_forest'), T('token_oak_tree')))).toBe('beside');
+        expect(word(outWord(buildEncyclopedia(withForest()), T('token_oak_forest'), T('token_oak_tree')))).toBe('beside');
     });
 
     it('used up stays the plain line: an ingredient, a seed planted, bait, a price', () => {
@@ -806,7 +820,7 @@ describe('a word on every line that is not used up (the owner\'s pick C, 6 Novem
 
     it('a way in with only its box, its word beside a grow mark with no room: above the mark, inside its band', () => {
         // A forest with no upkeep: "spawns" and the sapling's grow mark share the one line into the tree.
-        const ws = withForest();
+        const ws = withoutGrove(withForest());
         ws.tokens.token_oak_forest.spawner.upkeep = [];
         const forest = buildEncyclopedia(ws);
         // At the gap before times were spelled out, a long grow time leaves no room beside it.
