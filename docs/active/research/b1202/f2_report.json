@@ -1,0 +1,135 @@
+{
+ "shots": [
+  "5b_pane_close",
+  "5_pane_moved_splash",
+  "6_maximized_splash",
+  "7b_mat_splash_close",
+  "7_pane_closed_fight_on"
+ ],
+ "scene": {
+  "heroId": "hero_s_ofoUG3",
+  "enemy": "tok_1796281216244_7yhjo",
+  "order": true
+ },
+ "engaged": true,
+ "paneBefore": {
+  "x": 148,
+  "y": 916,
+  "w": 262,
+  "h": 92
+ },
+ "paneAfter": {
+  "x": 840,
+  "y": 188,
+  "w": 262,
+  "h": 92
+ },
+ "paneState": [
+  {
+   "minimized": true,
+   "tabX": 700,
+   "tabY": 124
+  }
+ ],
+ "paneSplash": true,
+ "panePixels": [
+  {
+   "where": "mat",
+   "text": "1",
+   "x": 1134.5,
+   "y": 568,
+   "whole": false
+  },
+  {
+   "where": "mat",
+   "text": "1",
+   "x": 1134.5,
+   "y": 568,
+   "whole": false
+  },
+  {
+   "where": "mat",
+   "text": "0",
+   "x": 1046.5,
+   "y": 570,
+   "whole": false
+  },
+  {
+   "where": "pane",
+   "text": "0",
+   "x": 852,
+   "y": 246,
+   "whole": true
+  }
+ ],
+ "maximized": true,
+ "windowSplash": true,
+ "windowPixels": [
+  {
+   "where": "mat",
+   "text": "1",
+   "x": 1134.5,
+   "y": 568,
+   "whole": false
+  },
+  {
+   "where": "mat",
+   "text": "2",
+   "x": 1133.5,
+   "y": 568,
+   "whole": false
+  },
+  {
+   "where": "mat",
+   "text": "1",
+   "x": 1047.5,
+   "y": 570,
+   "whole": false
+  },
+  {
+   "where": "window",
+   "text": "1",
+   "x": 862,
+   "y": 425,
+   "whole": true
+  }
+ ],
+ "paneAgain": {
+  "x": 840,
+  "y": 188,
+  "w": 262,
+  "h": 92
+ },
+ "closed": {
+  "windows": 0,
+  "pane": false
+ },
+ "matSplash": true,
+ "matPixels": [
+  {
+   "where": "mat",
+   "text": "1",
+   "x": 1134.5,
+   "y": 568,
+   "whole": false
+  },
+  {
+   "where": "mat",
+   "text": "Miss",
+   "x": 1031.5,
+   "y": 569,
+   "whole": false
+  }
+ ],
+ "fightGoesOn": {
+  "before": {
+   "id": 1,
+   "lines": 12
+  },
+  "now": {
+   "id": 1,
+   "lines": 14,
+   "live": true
+  }
+ }
+}

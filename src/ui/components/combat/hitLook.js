@@ -17,8 +17,39 @@ import { MOMENT, statusIcon } from './fightWatch.js';
  */
 export const HIT_ON_STRIKE_FRAME = true;
 
-/** How long what landed shows over its fighter, in ms. */
-export const LANDED_MS = 8 * FX_FRAME_MS;
+/** How long what landed shows over its fighter, in ms: sixteen effect frames, about a second. */
+export const LANDED_MS = 16 * FX_FRAME_MS;
+
+/**
+ * How a number splashes onto its fighter, in whole art pixels: dropped in two pixels high, a
+ * one-pixel bounce under its place, then still where it landed until `LANDED_MS` is up. It never
+ * rises.
+ */
+export const SPLASH_POSES = Object.freeze([
+    Object.freeze({ ms: FX_FRAME_MS, y: -2 }),
+    Object.freeze({ ms: FX_FRAME_MS, y: 1 }),
+    Object.freeze({ ms: LANDED_MS - 2 * FX_FRAME_MS, y: 0 })
+]);
+
+/** A splash drop's size, and how far past the number's corner it flies on each of its frames, in art pixels. */
+export const SPLASH_DROP_PX = 2;
+export const SPLASH_DROP_STEPS = Object.freeze([1, 3]);
+const SPLASH_CORNERS = Object.freeze([[-1, -1], [1, -1], [-1, 1], [1, 1]]);
+
+/**
+ * The splash's four drops, as held poses in art pixels from the number's middle (each drop's own
+ * middle), for a number `hw` × `hh` art pixels from its middle to its edge: none while it drops in,
+ * then out from its four corners a step a frame from the bounce on, and gone.
+ * @returns {Array<Array<{ms: number, x: number, y: number, visibility: string}>>}
+ */
+export function splashDropPoses(hw, hh) {
+    const w = Math.max(1, Math.round(hw));
+    const h = Math.max(1, Math.round(hh));
+    return SPLASH_CORNERS.map(([sx, sy]) => [
+        { ms: FX_FRAME_MS, x: 0, y: 0, visibility: 'hidden' },
+        ...SPLASH_DROP_STEPS.map(d => ({ ms: FX_FRAME_MS, x: sx * (w + d), y: sy * (h + d), visibility: 'visible' }))
+    ]);
+}
 
 /** How long an enemy's move by name shows in its bubble: as long as every bubble the mat says. */
 export const MOVE_MS = CALLOUT_MS;
@@ -35,8 +66,13 @@ export const LANDED_TONE = Object.freeze({
     green: Object.freeze({ css: 'var(--color-ui-green)', glyph: GLYPH_COLOUR.green, cls: 'gi-ff-green' })
 });
 
-/** A moment's tone: a heal green, a tick red on anyone, a blow red on the hero and white on the enemy. */
+/**
+ * A moment's tone: one it names itself (`m.tone`, one of `LANDED_TONE`'s, for a splash of its own
+ * kind on either side), else a heal green, a tick red on anyone, a blow red on the hero and white
+ * on the enemy.
+ */
 export function landedToneName(m) {
+    if (m?.tone && Object.prototype.hasOwnProperty.call(LANDED_TONE, m.tone)) return m.tone;
     if (m?.kind === MOMENT.HEAL) return 'green';
     if (m?.kind === MOMENT.TICK) return 'red';
     return m?.on === 'hero' ? 'red' : 'white';

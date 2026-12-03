@@ -614,11 +614,12 @@
 /* A Giant Harvest's "Giant!" (`matFx.giantHarvestCelebration`): gold, a step larger. */
 .gi-fx-number-giant { color: var(--color-ui-gold); font-size: var(--font-size-base); }
 
-/* A fight's floating numbers (`fx/fightFloats.js`): the kit's title size (a crit's number the
+/* A fight's splashed numbers (`fx/fightFloats.js`): the kit's title size (a crit's number the
    display size under a body-size gold "Crit!", a miss the body size), with a hard edge of two
    screen pixels: eight unblurred copies, never a soft shadow. Sized in `--fx-scale` (one screen
    pixel at the mat's 2× art, set by the effects layer), so they read the same at every fit.
-   Centred over the point by `translate`, so the rise's `transform` leaves it alone. */
+   Centred over the point by `translate`, set from the measured size on whole screen pixels, so
+   the splash's `transform` leaves it alone. */
 .gi-fight-float {
   --ff-e: calc(var(--fx-scale, 1) * 2px);
   --ff-n: calc(var(--ff-e) * -1);
@@ -631,13 +632,12 @@
   white-space: nowrap;
   pointer-events: none;
   font-variant-numeric: tabular-nums;
-  translate: -50% -100%;
   text-shadow:
     var(--ff-e) 0 0 #000, var(--ff-n) 0 0 #000, 0 var(--ff-e) 0 #000, 0 var(--ff-n) 0 #000,
     var(--ff-e) var(--ff-e) 0 #000, var(--ff-n) var(--ff-e) 0 #000,
     var(--ff-e) var(--ff-n) 0 #000, var(--ff-n) var(--ff-n) 0 #000;
 }
-.gi-fight-float-crit { flex-direction: column; gap: calc(var(--fx-scale, 1) * 2px); }
+.gi-fight-float-crit { flex-direction: column; align-items: flex-start; gap: calc(var(--fx-scale, 1) * 2px); }
 .gi-fight-float .gi-ff-crit-word { color: var(--color-ui-gold); font-size: calc(var(--font-size-xs) * var(--fx-scale, 1)); }
 .gi-fight-float .gi-ff-crit-number { font-size: calc(var(--font-size-xl) * var(--fx-scale, 1)); }
 .gi-fight-float-miss { font-size: calc(var(--font-size-xs) * var(--fx-scale, 1)); }
