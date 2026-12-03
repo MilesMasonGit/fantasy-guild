@@ -614,11 +614,12 @@
 /* A Giant Harvest's "Giant!" (`matFx.giantHarvestCelebration`): gold, a step larger. */
 .gi-fx-number-giant { color: var(--color-ui-gold); font-size: var(--font-size-base); }
 
-/* A fight's floating numbers (`fx/fightFloats.js`): the kit's title size (a crit's number the
+/* A fight's splashed numbers (`fx/fightFloats.js`): the kit's title size (a crit's number the
    display size under a body-size gold "Crit!", a miss the body size), with a hard edge of two
    screen pixels: eight unblurred copies, never a soft shadow. Sized in `--fx-scale` (one screen
    pixel at the mat's 2× art, set by the effects layer), so they read the same at every fit.
-   Centred over the point by `translate`, so the rise's `transform` leaves it alone. */
+   Centred over the point by `translate`, set from the measured size on whole screen pixels, so
+   the splash's `transform` leaves it alone. */
 .gi-fight-float {
   --ff-e: calc(var(--fx-scale, 1) * 2px);
   --ff-n: calc(var(--ff-e) * -1);
@@ -631,13 +632,12 @@
   white-space: nowrap;
   pointer-events: none;
   font-variant-numeric: tabular-nums;
-  translate: -50% -100%;
   text-shadow:
     var(--ff-e) 0 0 #000, var(--ff-n) 0 0 #000, 0 var(--ff-e) 0 #000, 0 var(--ff-n) 0 #000,
     var(--ff-e) var(--ff-e) 0 #000, var(--ff-n) var(--ff-e) 0 #000,
     var(--ff-e) var(--ff-n) 0 #000, var(--ff-n) var(--ff-n) 0 #000;
 }
-.gi-fight-float-crit { flex-direction: column; gap: calc(var(--fx-scale, 1) * 2px); }
+.gi-fight-float-crit { flex-direction: column; align-items: flex-start; gap: calc(var(--fx-scale, 1) * 2px); }
 .gi-fight-float .gi-ff-crit-word { color: var(--color-ui-gold); font-size: calc(var(--font-size-xs) * var(--fx-scale, 1)); }
 .gi-fight-float .gi-ff-crit-number { font-size: calc(var(--font-size-xl) * var(--fx-scale, 1)); }
 .gi-fight-float-miss { font-size: calc(var(--font-size-xs) * var(--fx-scale, 1)); }
@@ -649,6 +649,27 @@
 .gi-ff-white { color: var(--color-ui-white); }
 .gi-ff-red { color: var(--color-ui-red); }
 .gi-ff-green { color: var(--color-ui-green); }
+
+/* The fight window: an enemy's attack row flashes gold as it is used, in a few hard steps; the
+   result band over the battle drops in once. */
+@keyframes gi-fight-move-flash {
+  from { background: rgba(251, 191, 36, 0.45); box-shadow: inset 0 0 0 2px var(--color-ui-gold); }
+  to   { background: rgba(251, 191, 36, 0); box-shadow: inset 0 0 0 2px rgba(251, 191, 36, 0); }
+}
+.gi-fight-move-flash {
+  animation: gi-fight-move-flash 700ms steps(4, end) both;
+}
+@keyframes gi-fight-result-in {
+  from { opacity: 0; transform: scaleY(0.25); }
+  to   { opacity: 1; transform: scaleY(1); }
+}
+.gi-fight-result {
+  animation: gi-fight-result-in 240ms steps(3, end) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gi-fight-move-flash { animation-timing-function: steps(1, end); }
+  .gi-fight-result { animation: none; }
+}
 
 /* The "used" bubbles over a hero who ate, drank or drank an elixir (`matFx.usedBubble`), in a
    column over the head: oldest on top, the newest nearest the head, like the speech stack. Each

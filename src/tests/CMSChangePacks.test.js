@@ -81,6 +81,32 @@ describe('the change-pack format', () => {
         expect(validatePack('nope').errors[0]).toMatch(/one JSON object/);
         expect(validatePack({ ...goodPack(), entries: [] }).errors.join()).toMatch(/at least one entry/);
     });
+
+    it('refuses a Token that writes the retired chance to run out: a node holds Charges', () => {
+        const pack = goodPack();
+        pack.entries[1].value = { ...pack.entries[1].value, uses: 5, endChance: 40 };
+        pack.entries.push({ op: 'create', kind: 'token', id: 'token_new_vein', value: { name: 'New Vein', endChance: 40 }, note: 'x' });
+        const { ok, errors } = validatePack(pack, { fileName: 'pack-one.json' });
+        expect(ok).toBe(false);
+        expect(errors).toHaveLength(2);
+        expect(errors[0]).toMatch(/Entry 2 \(token_mill\): "value\.endChance" is retired.*"value\.uses"/);
+        expect(errors[1]).toMatch(/Entry 4 \(token_new_vein\): "value\.endChance" is retired/);
+        // The count alone passes; a delete carries no value to refuse.
+        const fixed = goodPack();
+        fixed.entries[1].value = { ...fixed.entries[1].value, uses: 5 };
+        expect(validatePack(fixed, { fileName: 'pack-one.json' })).toEqual({ ok: true });
+    });
+
+    it('refuses a crop that writes the retired load or chance to finish: a crop holds harvests', () => {
+        const pack = goodPack();
+        const crop = (block) => ({ op: 'create', kind: 'recipe', id: `recipe_${Object.keys(block).join('_')}`, value: { name: 'Wheat', skill: 'farming', crop: block }, note: 'x' });
+        pack.entries.push(crop({ growMs: 60000, load: 8 }), crop({ endChance: 12.5 }), crop({ growMs: 60000, harvests: 8 }));
+        const { ok, errors } = validatePack(pack, { fileName: 'pack-one.json' });
+        expect(ok).toBe(false);
+        expect(errors).toHaveLength(2);
+        expect(errors[0]).toMatch(/Entry 4 \(recipe_growMs_load\): "value\.crop\.load" is retired.*"value\.crop\.harvests"/);
+        expect(errors[1]).toMatch(/Entry 5 \(recipe_endChance\): "value\.crop\.endChance" is retired/);
+    });
 });
 
 describe('applying entries to a workspace', () => {

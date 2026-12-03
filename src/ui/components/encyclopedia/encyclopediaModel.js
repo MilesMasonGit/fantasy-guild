@@ -1,6 +1,9 @@
 // the encyclopedia's facts: every item, Token, enemy and recipe, where each comes from and what uses it
 
-import { buildLedger, HOW, itemKey, tokenKey, recipeKey, parseKey } from '../../../systems/progression/ledger/engine.js';
+import { buildLedger, HOW, COMBAT, itemKey, tokenKey, recipeKey, parseKey } from '../../../systems/progression/ledger/engine.js';
+import { isNodeDef } from '../../../config/registries/tokenConstants.js';
+import { ENEMY_STYLES } from '../../../config/registries/enemyProfile.js';
+import { getAllSkillIds, isSkillId, BAREHANDED_STYLE_ID } from '../../../config/registries/skillRegistry.js';
 import { getAllItems } from '../../../config/registries/itemRegistry.js';
 import { getAllTokenTypes } from '../../../config/registries/tokenRegistry.js';
 import { listRecipes } from '../../../config/registries/recipePoolRegistry.js';
@@ -35,6 +38,37 @@ const GUILD_HALL = 'token_guild_hall';
 
 /** The kinds in tab order. */
 export const KINDS = Object.freeze([KIND.ITEM, KIND.TOKEN, KIND.ENEMY, KIND.RECIPE]);
+
+/** What the opening page's chips pick, in their order: Tokens split into nodes and buildings (TERMS.md). */
+export const FILTER = Object.freeze({ ITEMS: 'items', NODES: 'nodes', BUILDINGS: 'buildings', ENEMIES: 'enemies', RECIPES: 'recipes' });
+export const FILTERS = Object.freeze([FILTER.ITEMS, FILTER.NODES, FILTER.BUILDINGS, FILTER.ENEMIES, FILTER.RECIPES]);
+
+/** Which chip an entry answers to: a Token is a node or a building by the mat's Find's rule. */
+export function filterKindOf(entry) {
+    if (entry?.kind === KIND.ITEM) return FILTER.ITEMS;
+    if (entry?.kind === KIND.ENEMY) return FILTER.ENEMIES;
+    if (entry?.kind === KIND.RECIPE) return FILTER.RECIPES;
+    if (entry?.kind === KIND.TOKEN) return isNodeDef(entry.def) ? FILTER.NODES : FILTER.BUILDINGS;
+    return null;
+}
+
+/** An enemy's own skill is its fighting style; an unknown one fights as melee, as in a fight. */
+function enemyStyleOf(def) {
+    const style = def?.enemy?.style;
+    return ENEMY_STYLES.includes(style) ? style : BAREHANDED_STYLE_ID;
+}
+
+/** The skill an entry names itself: a Token's work or Foundation, an enemy's style, a recipe's. */
+function ownSkillsOf(entry) {
+    const def = entry.def;
+    if (entry.kind === KIND.ENEMY) return [enemyStyleOf(def)];
+    if (entry.kind === KIND.RECIPE) return [def?.skill];
+    if (entry.kind === KIND.TOKEN) return [def?.config?.skill, def?.foundation?.skill];
+    return [];
+}
+
+/** Ways in whose levels are the price of a place on the world map, not work a skill does. */
+const PLACE_WAYS = new Set([HOW.WORLD, HOW.SETTLE]);
 
 const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 
@@ -130,6 +164,10 @@ function sortByName(list) {
  *   usesOf(key): {how, by, quantity?, nearby?}[],
  *   givesOf(key): {how, key, chance, perCycle, min, max, rare, slot, gates, tool, toolKind, bait, star, ranks}[],
  *   placeOf(key): {key, line, lineName, ring, gates}|null,
+ *   byFilter: Record<string, object[]>,
+ *   skillsOf(key): Set<string>,
+ *   find({term?, kinds?, skill?}): object[],
+ *   skills(): string[],
  *   search(term): object[]
  * }}
  */
@@ -280,9 +318,63 @@ export function buildEncyclopedia(content = gameContent()) {
         }, r => `${r.how}|${r.slot}`);
     }
 
+    // An entry's skills: its own (a Token's work, an enemy's style, a recipe's), those its ways in ask
+    // (a fight: the enemy's style; a recipe: the recipe's skill), and for a Token, those of the Tokens
+    // it spawns (a forest's trees). Worked out once, on first use.
+    const skillsByKey = new Map();
+    const skillsOf = (key) => {
+        if (skillsByKey.has(key)) return skillsByKey.get(key);
+        const entry = entries.get(key);
+        const out = new Set();
+        if (entry) {
+            const named = [...ownSkillsOf(entry)];
+            for (const row of sources.get(key) || []) {
+                if (PLACE_WAYS.has(row.how)) continue;
+                const via = entries.get(row.via);
+                if (via?.kind === KIND.RECIPE) named.push(...ownSkillsOf(via));
+                for (const g of row.gates || []) {
+                    if (g.skill !== COMBAT) named.push(g.skill);
+                    else if (via?.kind === KIND.ENEMY) named.push(enemyStyleOf(via.def));
+                }
+            }
+            if (entry.kind === KIND.TOKEN) {
+                for (const give of gives.get(key) || []) {
+                    const spawned = give.how === HOW.SPAWN ? entries.get(give.key) : null;
+                    if (spawned && spawned.kind !== KIND.ITEM) named.push(...ownSkillsOf(spawned));
+                }
+            }
+            for (const skill of named) if (isSkillId(skill)) out.add(skill);
+        }
+        skillsByKey.set(key, out);
+        return out;
+    };
+    const byFilter = Object.fromEntries(FILTERS.map(f => [f, []]));
+    for (const kind of KINDS) for (const entry of byKind[kind]) byFilter[filterKindOf(entry)].push(entry);
+    let bookSkills = null;
+
+    /**
+     * The entries a page lists: of the chosen chips' kinds (every kind when none), with `skill`
+     * among their skills when one is picked, and whose name's words start with the typed words.
+     * Chip order, then by name.
+     */
+    const find = ({ term = '', kinds = [], skill = null } = {}) => {
+        const wanted = new Set(kinds);
+        const words = String(term ?? '').trim();
+        return FILTERS.filter(f => !wanted.size || wanted.has(f)).flatMap(f => byFilter[f].filter(e =>
+            (!skill || skillsOf(e.key).has(skill)) && (!words || wordStartsMatch(e.name, words))));
+    };
+
     return {
         entries,
         byKind,
+        byFilter,
+        skillsOf,
+        find,
+        /** The skills some entry has, in the skill list's order: what the skill picker offers. */
+        skills: () => {
+            bookSkills ??= getAllSkillIds().filter(skill => [...entries.keys()].some(key => skillsOf(key).has(skill)));
+            return bookSkills;
+        },
         /** When `key` is first reachable, for ordering only: a tier is never shown. */
         reachOf: (key) => ledger.reach.get(key) ?? null,
         entryOf: (key) => entries.get(key) ?? null,
@@ -293,8 +385,8 @@ export function buildEncyclopedia(content = gameContent()) {
         givesOf: (key) => gives.get(key) || [],
         /** A world cell's place (`wedge:` keys only): its line, ring and the levels settling it asks. */
         placeOf,
-        /** Entries whose name has words starting with the typed words, in kind order then by name. */
-        search: (term) => KINDS.flatMap(k => byKind[k].filter(e => wordStartsMatch(e.name, term)))
+        /** Entries whose name has words starting with the typed words, in chip order then by name. */
+        search: (term) => find({ term })
     };
 }
 

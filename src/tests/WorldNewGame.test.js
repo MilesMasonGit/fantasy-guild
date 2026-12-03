@@ -55,14 +55,15 @@ afterEach(() => {
 });
 
 describe('⭐ a new game\'s world', () => {
-    it('⭐ is generated at a new game from the run seed, and kept in the save', () => {
+    it('⭐ is generated at a new game from the run seed, and kept in the save: the strict rings whole, nothing past them yet', () => {
         newGame();
         const world = World.currentWorld();
         expect(world).not.toBeNull();
         expect(GameState.state.world).toBe(world);
         expect(world.seed).toBe(World.runSeedOf(GameState.state));
         expect(world.cells[0]).toMatchObject({ id: '0,0', ring: 0 });
-        expect(world.cells.length).toBe(1 + 6 * (1 + 2 + 3) + 6 * (4 + 5 + 6));
+        expect(world.cells.length).toBe(1 + 6 * (1 + 2 + 3));
+        expect(world).toMatchObject({ rings: 6, wholeRings: 3 });
     });
 
     it('the Hall\'s cell holds the Starter Camp\'s origins', () => {
@@ -120,14 +121,18 @@ describe('⭐ a new game\'s world', () => {
         expect(World.currentWorld()).toBe(kept);
     });
 
-    it('in words: every ring, every cell, and what the checks found', () => {
+    it('in words: every ring, every cell held, and what the checks found', () => {
         newGame();
         const text = World.describeWorld(World.currentWorld());
-        expect(text).toMatch(/^World \d+ · 127 cells · rings 0–6 \(strict 1–3, wild 4–6\)/);
+        expect(text).toMatch(/^World \d+ · 37 cells · rings 0–6 \(strict 1–3, wild 4–6\)/);
         for (let n = 0; n <= 6; n++) expect(text).toContain(`Ring ${n}`);
         for (const cell of World.currentWorld().cells) expect(text).toContain(cell.id);
         expect(text).toContain('What the checks found:');
         expect(text).toContain('Copper Ore Vein');
+        // The wild rings not yet in sight are no finding.
+        expect(text).not.toMatch(/Ring \d has \d+ cells, not/);
+        // The whole world, as the new-game screen rolls it.
+        expect(World.describeWorld(World.previewWorld(World.currentWorld().seed))).toMatch(/^World \d+ · 127 cells/);
     });
 });
 

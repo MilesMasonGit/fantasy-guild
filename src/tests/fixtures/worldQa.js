@@ -1,5 +1,5 @@
 // World fixtures for tests: pay for the frontier without playing for it, the ring stars, and a
-// ring-1 place of any kit.
+// ring-1 place of any kit, and the whole world held.
 
 import * as World from '../../systems/world/World.js';
 import { CELL_STATE } from '../../systems/world/frontier.js';
@@ -14,8 +14,20 @@ import { worldTables } from '../../config/registries/worldTablesRegistry.js';
 import { authoredHallSky, registerHallSky } from '../../config/registries/hallStarRegistry.js';
 import { authoredStars, getUpgradeDef, getUpgradePrice, getUpgradeCoins } from '../../config/guildUpgrades.js';
 import { ringStarsOf } from '../../systems/world/ringStars.js';
+import { cellsWithin, cellId } from '../../systems/world/hex.js';
 import { getCoins, addCoins } from '../../systems/inventory/Coins.js';
 import { qaRingStarSky } from './qaRingStars.js';
+
+/**
+ * Every place of this game's world made and held, as a world from before the lazy world was: for
+ * tests that read every kind of place (a new game holds past the strict rings only what is in sight).
+ */
+export function holdWholeWorld() {
+    const world = World.currentWorld();
+    if (!world) return null;
+    World.ensureCells(cellsWithin(world.rings).map(c => cellId(c.q, c.r)), world);
+    return world;
+}
 
 /** The coins settling `cell` asks now (the world tables' price for its ring), 0 for none. */
 export const settleCoinsOf = (cell) => World.priceOf(cell).coins?.need || 0;

@@ -158,16 +158,17 @@ describe('pack numbers', () => {
         expect(byId.recipe_flax.value).toMatchObject({ skill: 'farming', levelRequirement: 3, xp: 2, durationMs: 6100, outputs: [out1('item_flax', 1)] });
     });
 
-    it('gives a gathering Token its uses and rest by the rest rule', () => {
+    it('gives a gathering Token its charges and rest by the rest rule', () => {
         const v = pack.entries.find((e) => e.id === 'token_bamboo_grove').value;
-        // 6.4 s a cycle: 42.7 % a cycle that it ends, about 15 s of work on average; back in a minute.
-        expect(v.endChance).toBe(42.7);
-        expect(6.4 * 100 / v.endChance).toBeCloseTo(15, 0);
-        expect('uses' in v).toBe(false);
+        // 6.4 s a cycle: 2 charges, about 15 s of work (12.8 s); back in a minute.
+        expect(v.uses).toBe(2);
+        expect(6.4 * v.uses).toBeCloseTo(15, -1);
+        expect('endChance' in v).toBe(false);
         expect(v.respawn).toEqual({ mode: 'refill', afterMs: 60000 });
-        // No respawn of its own: its end chance would do nothing, so nothing is written and it is listed.
+        // No respawn of its own: it leaves the mat when spent, so no charges are written and it is listed.
         const star = pack.entries.find((e) => e.id === 'token_fallen_star').value;
         expect('endChance' in star).toBe(false);
+        expect('uses' in star).toBe(false);
         expect(fs.readFileSync(f.unclearFile, 'utf8')).toMatch(/Fallen Star.*no respawn/);
     });
 

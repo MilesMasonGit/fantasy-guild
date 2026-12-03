@@ -18,7 +18,7 @@ export const MatFxLayer = memo(function MatFxLayer() {
     const ref = useRef(null);
     const unit = boardScaleAt(fit);
     useLayoutEffect(() => {
-        attachFxHost(ref.current, unit, plateUnit(fit || 1));
+        attachFxHost(ref.current, unit, plateUnit(fit || 1), fit || 1);
         return () => attachFxHost(null);
     }, [unit, fit]);
     useEffect(() => watchMatFx(), []);

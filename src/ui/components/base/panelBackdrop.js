@@ -16,7 +16,8 @@ export const PANEL_TONES = Object.freeze({
     hall: '#a855f7',      // purple, the Guild Hall bubble: the star panel
     hero: '#14b8a6',      // teal: the hero sheet, beside the gold Bank
     fight: '#f97316',     // rust: the fight windows
-    away: '#6366f1'       // indigo: the away summary
+    away: '#6366f1',      // indigo: the away summary
+    encyclopedia: '#84cc16' // lime, the Encyclopedia bubble: the book's two pages
 });
 
 /**

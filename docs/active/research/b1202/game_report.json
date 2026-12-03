@@ -1,0 +1,23 @@
+{
+ "shots": [
+  "1_mid_fight",
+  "2_move_flash",
+  "3_attack_hover",
+  "4_result"
+ ],
+ "scene": {
+  "heroId": "hero_VjEt39D_",
+  "enemy": "tok_1796275227948_392le",
+  "order": true
+ },
+ "engaged": true,
+ "midText": "PUDDLE VS GOBLIN\n14/15\n25/25\nMISS\nSHIV\n5\n5\n1\n1\n3S\n3S\n–\n–\nGOBLIN'S ATTACKS\nSLING STONE\n50%\nSHIV\n50%\nON PUDDLE\nNONE\nON GOBLIN\nNONE\nNO ELIXIRS\nLOG",
+ "flash": {
+  "swung": true,
+  "row": "Sling Stone",
+  "anims": 1
+ },
+ "tooltip": "SLING STONE\nCRUSH",
+ "ended": "won",
+ "endText": "PUDDLE VS GOBLIN\n2/15\n0/25\nWON\n5\n5\n1\n1\n3S\n3S\n–\n–\nGOBLIN'S ATTACKS\nSLING STONE\n50%\nSHIV\n50%\nON PUDDLE\nNONE\nON GOBLIN\nNONE\nNO ELIXIRS\nLOG"
+}

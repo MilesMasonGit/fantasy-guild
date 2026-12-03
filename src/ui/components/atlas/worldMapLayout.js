@@ -9,8 +9,8 @@ import { CELL_STATE } from '../../../systems/world/frontier.js';
  * `y = √3 (r + q / 2) R` from the Hall's cell, for a cell radius `R` (centre to corner) of
  * {@link HEX_R} art px, rounded to whole art pixels so every tile lands crisp.
  *
- * The three strict rings always show (they hold all of the game's content); a wild ring shows once
- * the guild can reach into it, and the world beyond the rings shown fades into fog.
+ * The three strict rings always show (they hold all of the game's content); past them only the
+ * places settled and the places beside them in open rings show, and the rest of the world is fog.
  */
 
 /** Screen px per art px: the UI's sprites draw at 2x. */
@@ -63,20 +63,33 @@ export function cellLook(cell, { ringOpen = () => true } = {}) {
 }
 
 /**
- * The rings the map shows: the strict rings always, and a wild ring once any of its cells is
- * settled or can be settled next.
+ * How far out the map reaches, in rings: the strict rings always, and past them the furthest ring
+ * holding a cell shown (`World.shownCellIds`). The painted world fades into fog past it.
  *
- * @param {{ rings: number, cells: object[] } | null} world
- * @param {Map<string, string>} states each cell's `CELL_STATE`, by id
+ * @param {{ rings: number } | null} world
+ * @param {Array<{ ring: number }>} shown the cells shown
  */
-export function shownRings(world, states) {
+export function shownRings(world, shown) {
     if (!world) return 0;
     let reach = STRICT_RINGS;
-    for (const cell of world.cells) {
-        const state = states.get(cell.id);
-        if ((state === CELL_STATE.SETTLED || state === CELL_STATE.FRONTIER) && cell.ring > reach) reach = cell.ring;
-    }
+    for (const cell of shown) if (cell.ring > reach) reach = cell.ring;
     return Math.min(world.rings, reach);
+}
+
+/**
+ * The ring the rope goes round: the furthest open ring, counting out from ring 1 (always open) while
+ * each next ring is open, but never past the furthest ring holding a cell shown (`reach`), where
+ * there would be nothing to draw it along.
+ *
+ * @param {number} worldRings the world's rings
+ * @param {(ring: number) => boolean} ringOpen whether the guild may settle a ring now
+ * @param {number} reach the furthest ring shown ({@link shownRings})
+ */
+export function ropeRing(worldRings, ringOpen, reach) {
+    if (!(worldRings >= 1)) return 0;
+    let open = 1;
+    while (open < worldRings && ringOpen(open + 1)) open++;
+    return Math.max(1, Math.min(open, reach));
 }
 
 /** A cell's middle from the Hall's, in whole art px. */

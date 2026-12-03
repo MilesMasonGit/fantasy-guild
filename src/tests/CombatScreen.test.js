@@ -37,7 +37,7 @@ import {
 import { LiveFightPanel } from '../ui/components/combat/FightPanel.jsx';
 import { fightPanelView, activeElixirsOf } from '../ui/components/combat/fightView.js';
 import * as MatFx from '../ui/components/board/fx/matFx.js';
-import { watchFightFloats } from '../ui/components/board/fx/fightFloats.js';
+import { watchFightFloats, playFloat } from '../ui/components/board/fx/fightFloats.js';
 import { STRIKE_DELAY_MS } from '../ui/components/board/hitAnimations.js';
 import { LANDED_MS } from '../ui/components/combat/hitLook.js';
 import { fightReach, fightBarShift, CHIP, CHIP_PX, MAT_BAR } from '../ui/components/board/healthBar.js';
@@ -362,7 +362,7 @@ describe('the panel, the plate and the floats read the real fight', () => {
         });
         afterEach(() => { MatFx.attachFxHost(null); host.remove(); restore(); });
 
-        it('⭐ rise over each fighter, under its bar: white on the enemy (on the strike frame), red on the hero', () => {
+        it('⭐ splash over the middle of the fighter they land on, still: white on the enemy (on the strike frame), red on the hero', () => {
             const { heroId, enemyId } = buildFight();
             const stop = watchFightFloats();
             runUntil(() => calls.some(c => c.el.getAttribute('data-fight-float-on') === 'hero')
@@ -372,15 +372,21 @@ describe('the panel, the plate and the floats read the real fight', () => {
             const body = HeroMotion.bodyView(heroId);
             const onEnemy = calls.find(c => c.el.getAttribute('data-fight-float-on') === 'enemy');
             const onHero = calls.find(c => c.el.getAttribute('data-fight-float-on') === 'hero');
-            // Over the fighter's middle, hung by its top just under the top of its art (64 over its point here).
-            expect(parseFloat(onEnemy.el.style.left)).toBe(enemy.x);
-            expect(parseFloat(onHero.el.style.left)).toBe(body.x);
+            // On the fighter's middle (the first splash on each side takes the middle lane), on whole
+            // screen pixels (the fit is 1 here), centred by its measured size, never a half-width percentage.
             for (const [c, at] of [[onEnemy, enemy], [onHero, body]]) {
-                const top = parseFloat(c.el.style.top);
-                expect(top).toBeGreaterThan(at.y - 64);
-                expect(top).toBeLessThan(at.y);
-                expect(c.el.style.translate).toBe('-50% 0');
+                expect(parseFloat(c.el.style.left)).toBe(Math.round(at.x));
+                expect(parseFloat(c.el.style.top)).toBe(Math.round(at.y));
+                expect(c.el.style.translate).toMatch(/^-?\d+px -?\d+px$/);
+                // It never rises: dropped in from two art pixels up, a pixel's bounce, then still on its spot.
+                const ys = c.keyframes.map(k => k.transform);
+                expect(ys).toEqual(['translate(0px, -4px)', 'translate(0px, 2px)', 'translate(0px, 0px)', 'translate(0px, 0px)']);
+                expect(c.keyframes.at(-1).visibility).toBe('hidden');
             }
+            // Four drops fly off each splash's corners, starting with it and gone well before it.
+            const drops = calls.filter(c => c.el.hasAttribute('data-fight-splash-drop'));
+            expect(drops.length).toBeGreaterThanOrEqual(8);
+            expect(drops.every(d => d.options.duration < LANDED_MS)).toBe(true);
             expect(onEnemy.el.className).toContain('gi-ff-white');
             expect(onEnemy.options.delay).toBe(STRIKE_DELAY_MS);
             expect(onEnemy.options.duration).toBe(LANDED_MS);
@@ -389,6 +395,26 @@ describe('the panel, the plate and the floats read the real fight', () => {
             expect(onHero.el.style.willChange).toBe('contents');
             // No damage types, verdicts or move names on the mat: the fight window and the bubbles say those.
             expect(calls.some(c => c.el.querySelector?.('[data-fight-float-type], .gi-ff-weak-word, .gi-ff-resisted-word, .gi-ff-move-word'))).toBe(false);
+        });
+
+        it('a splash that comes while another shows on the same fighter stands below it, a third above; then the middle again', () => {
+            const { heroId, enemyId } = buildFight();
+            watchFightFloats()(); // stopping clears the lanes
+            const enemy = BoardState.getTokenById(enemyId);
+            const m ={ heroId, instanceId: enemyId, kind: MOMENT.TICK, on: 'enemy', by: 'status', amount: 2, statusId: VENOM };
+            // Half a second apart: the first still shows, for the whole of its longer life.
+            const tops = [0, 500, 1000, 1000 + LANDED_MS].map(at => parseFloat(playFloat(m, at).el.style.top));
+            const y = Math.round(enemy.y);
+            expect(tops).toEqual([y, y + 24, y - 24, y]);
+        });
+
+        it('a Thorns-like splash: any side, its own tone', () => {
+            const { heroId, enemyId } = buildFight();
+            watchFightFloats()();
+            const body = HeroMotion.bodyView(heroId);
+            const a = playFloat({ heroId, instanceId: enemyId, kind: MOMENT.HIT, on: 'hero', by: 'enemy', amount: 3, tone: 'green' }, 0);
+            expect(a.el.className).toContain('gi-ff-green');
+            expect(parseFloat(a.el.style.left)).toBe(Math.round(body.x));
         });
 
         it('the matFx draw switch stops them', () => {
@@ -464,6 +490,41 @@ describe('the fight window belongs to its hero (owner, 2026-11-05)', () => {
         expect(container.querySelector('[data-fight-result]')).toBeNull();
         expect(fightsOf(heroId).last.enemyName).toBe('Screen Venomous');
         stop();
+    });
+
+    it('⭐ the minimized pane splashes the fight\'s hits on its faces; closing it only puts it away, the fight goes on', async () => {
+        const { FightTabStrip } = await import('../ui/components/combat/FightTab.jsx');
+        const store = await import('../ui/components/combat/fightPanelStore.js');
+        const { heroId } = buildFight();
+        const stop = startFightWatch();
+        try {
+            runUntil(() => (fightsOf(heroId).current?.log.length || 0) > 2, 20);
+            const { container } = render(React.createElement(FightTabStrip));
+            act(() => { store.openFightPanel(heroId); store.minimizeFightPanel(heroId); });
+            expect(container.querySelector(`[data-fight-tab="${heroId}"]`)).not.toBeNull();
+            // A second at a time, each drawn before the next, so the splash is seen while it shows.
+            for (let i = 0; i < 30 && !container.querySelector('[data-fight-tab] [data-fight-landed]'); i++) {
+                act(() => { GameLoop.runHandlers(1000); });
+            }
+            expect(container.querySelector('[data-fight-tab] [data-fight-landed]')).not.toBeNull();
+
+            const id = fightsOf(heroId).current.id;
+            const lines = fightsOf(heroId).current.log.length;
+            act(() => { fireEvent.click(container.querySelector(`[data-fight-tab-close="${heroId}"]`)); });
+            expect(store.fightWindows()).toEqual([]);
+            expect(container.querySelector('[data-fight-tab]')).toBeNull();
+            act(() => runUntil(() => {
+                const f = fightsOf(heroId);
+                return (f.current?.id === id ? f.current : f.last)?.log.length > lines;
+            }, 30));
+            const f = fightsOf(heroId);
+            const same = f.current?.id === id ? f.current : f.last;
+            expect(same.id).toBe(id);
+            expect(same.log.length).toBeGreaterThan(lines);
+        } finally {
+            stop();
+            store.resetFightPanels();
+        }
     });
 
     it('a minimized window tab shows both healths and draws again only when one of them changes', async () => {

@@ -5,7 +5,7 @@ import { getTokenType, tokenName } from '../../config/registries/tokenRegistry.j
 import { getItem } from '../../config/registries/itemRegistry.js';
 import { SKILLS } from '../../config/registries/skillRegistry.js';
 import { worldTables, isPlaceholderTables } from '../../config/registries/worldTablesRegistry.js';
-import { lineById } from '../../config/worldTablesShape.js';
+import { lineById, STRICT_RINGS } from '../../config/worldTablesShape.js';
 import { seedFromText, nextSeed } from '../atlas/seededRandom.js';
 import * as StarterCamp from '../atlas/StarterCamp.js';
 import { generateWorld } from './generate.js';
@@ -18,15 +18,17 @@ import { currentWorld } from './worldState.js';
 export { currentWorld };
 export {
     settleCell, writePlace, arriveAt, settledCellIds, cellStatesNow, priceOf, ringLockOf, outputsOf, regionIdOfCell,
-    activeCellId, cellName, placeName
+    activeCellId, cellName, placeName, shownCellIds, growWorld, ensureCells
 } from './Settling.js';
-export { placeGround } from './placeGround.js';
+export { placeGround, placePlan } from './placeGround.js';
 
 /**
  * Each run has one world (brief 330): a hex grid of cells around the Guild Hall, generated from the
- * run seed and the world tables when the game starts (`EngineBootstrap.createDefaultGameData`), and
- * kept whole in the save as `state.world`, so a later change to the tables never reshapes a world
- * already being played. Nothing reads it per tick.
+ * run seed and the world tables and kept in the save as `state.world`, so a later change to the
+ * tables never reshapes a place the world holds. A new game (`EngineBootstrap.createDefaultGameData`)
+ * makes the strict rings whole; past them a place is made, as the whole world would hold it, only
+ * once it comes into sight (`Settling.growWorld`). A save from before holds every ring, as it was
+ * made. Nothing reads it per tick.
  *
  * A save made before the world existed has `state.world` null: old saves are abandoned (owner,
  * 2026-10-30), so nothing is generated for them.
@@ -88,7 +90,8 @@ export function rollWorld(seed) {
 }
 
 /**
- * Generate this game's world and keep it in the save. Called once, at a new game.
+ * Generate this game's world, its strict rings whole, and keep it in the save. Called once, at a new
+ * game.
  *
  * @param {{seed?: number}} [options] the run seed; by default from when the game was created
  * @returns {object|null} the world, or null with no game
@@ -97,7 +100,9 @@ export function createWorld({ seed } = {}) {
     const state = GameState.state;
     if (!state) return null;
     const started = performance.now();
-    const world = generateWorld({ seed: Number.isFinite(seed) ? seed : runSeedOf(state), tables: worldTables(), ...lookups() });
+    const world = generateWorld({
+        seed: Number.isFinite(seed) ? seed : runSeedOf(state), tables: worldTables(), ...lookups(), wholeRings: STRICT_RINGS
+    });
     state.world = world;
     const ms = performance.now() - started;
     logger.debug('World', `World ${world.seed}: ${world.cells.length} cells in ${ms.toFixed(1)} ms, ${world.problems.length} problems`);

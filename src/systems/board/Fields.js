@@ -10,7 +10,6 @@ import * as Growth from './Growth.js';
 import { growTimeOf, resolveAxis, kindMayHaveChanged } from './TileModifiers.js';
 import * as EffectFeedback from './EffectFeedback.js';
 import * as SupportLinks from './supportLinks.js';
-import { endsNow } from './endRoll.js';
 import { sureOrRolled } from './CycleSavings.js';
 
 /**
@@ -27,20 +26,18 @@ import { sureOrRolled } from './CycleSavings.js';
  * * **Growing**: its clock (`clocks.fieldMs`, a row of `TimedChanges.HANDLERS`) counts up to the
  *   crop's grow time, shortened by Grow Time from Tokens in reach (a Well) down to the standard
  *   floor (`TileModifiers.growTimeOf`, cached per Token).
- * * **Ripe**: it is harvested until a harvest's roll finishes it: each harvest has a chance to be
- *   the last, one over the harvests it gives on average (the crop's `load`, plus Crop Load from
- *   Tokens in reach, a Composter, read once as it ripens), so there is no count. A Farming hero
- *   harvests it like any work: each cycle makes the crop's outputs; the first also takes the seed
- *   the crop was sown with, as any work cycle takes its inputs as it ends (it waits while the seed is
- *   gone); and **the last cycle sows again** with the pick ({@link harvested}, from `BoardRunner`),
- *   or stops without a seed.
+ * * **Ripe**: its harvests are its charges: it ripens holding the crop's `harvests` plus the Crop
+ *   Load from Tokens in reach (a Composter), read once as it ripens, and each harvest spends one. A
+ *   Farming hero harvests it like any work: each cycle makes the crop's outputs; the first also
+ *   takes the seed the crop was sown with, as any work cycle takes its inputs as it ends (it waits
+ *   while the seed is gone); and **the last harvest sows again** with the pick ({@link harvested},
+ *   from `BoardRunner`), or stops without a seed.
  *
- * Saved on the instance as `field: { cropId, ripe, full, seedOwed }`: `cropId` is the crop in the
- * ground (absent: empty), `ripe` true once it has ripened, `full` the harvests it gives on average
- * as it ripened (its end chance is `100 / full`), `seedOwed` true until the first harvest has paid
- * the seed.
- * ⚠️ An older save counted harvests: a `load` above 0 there reads as ripe, and its first harvest
- * drops the count.
+ * Saved on the instance as `field: { cropId, ripe, left, full, seedOwed }`: `cropId` is the crop in
+ * the ground (absent: empty), `ripe` true once it has ripened, `left` the harvests it still holds,
+ * `full` the harvests it ripened with, `seedOwed` true until the first harvest has paid the seed.
+ * ⚠️ Older saves: a ripe state with no `left` holds the harvests it ripened with (`full`, an average
+ * then, rounded); one older still counted them in `load`, which reads as ripe with that many left.
  * ⚠️ An absent `seedOwed` means nothing is owed: a crop saved while seeds were paid at sowing has
  * paid already, and a wild patch never pays for the crop it starts with. A change of pick while a crop grows or stands ripe applies at the next sowing: the crop in
  * the ground is not dug up.
@@ -49,7 +46,8 @@ import { sureOrRolled } from './CycleSavings.js';
  * `startsWith` a crop (a map's wild wheat patch), as ripe with that crop, which is also its pick.
  * The engine writes that state on its first change ({@link settle}); reading never writes.
  *
- * ⚠️ A Field never wears out (it is a station, `wearRule.js`): its load is not its charges.
+ * ⚠️ A Field never wears out (it is a station, `wearRule.js`): its harvests are kept here, never
+ * in `usesRemaining`.
  */
 
 export const STAGE = Object.freeze({ EMPTY: 'empty', GROWING: 'growing', RIPE: 'ripe' });
@@ -103,8 +101,8 @@ function stateOf(instance, def) {
     if (!wild) return EMPTY_STATE;
     let state = wildStates.get(wild);
     if (!state) {
-        const { load } = cropTermsOf(wild);
-        state = Object.freeze({ cropId: wild.id, ripe: true, full: load });
+        const { harvests } = cropTermsOf(wild);
+        state = Object.freeze({ cropId: wild.id, ripe: true, left: harvests, full: harvests });
         wildStates.set(wild, state);
     }
     return state;
@@ -186,28 +184,44 @@ export function growMsOf(instance, def = getTokenType(instance?.typeId)) {
 }
 
 /**
- * The harvests a crop ripens to give on average on this Field: its `load` with the Crop Load in
- * reach (a Composter), never under one. Not rounded: it sets the chance, not a count. Read once, as
- * it ripens.
+ * The harvests a crop ripens to hold on this Field: its `harvests` with the Crop Load in reach (a
+ * Composter), a whole number, never under one. Read once, as it ripens.
  */
-export function loadAtRipening(instance, def, crop) {
-    const base = cropTermsOf(crop).load;
+export function harvestsAtRipening(instance, def, crop) {
+    const base = cropTermsOf(crop).harvests;
     const skill = typeof def?.config?.skill === 'string' && def.config.skill ? def.config.skill : TARGET_CATEGORIES.ALL;
-    const load = resolveAxis(instance.id, EFFECT_TYPES.CROP_LOAD, base, skill);
-    return Number.isFinite(load) && load >= 1 ? load : 1;
+    const harvests = Math.round(resolveAxis(instance.id, EFFECT_TYPES.CROP_LOAD, base, skill));
+    return Number.isFinite(harvests) && harvests >= 1 ? harvests : 1;
+}
+
+/** A whole count of 0 or more from a saved number, or null when it holds none. */
+function wholeCount(value) {
+    const n = Number(value);
+    return Number.isFinite(n) && n >= 0 ? Math.round(n) : null;
 }
 
 /**
- * The chance in percent that the next harvest is a ripe Field's last: one over the harvests it
- * ripened to give on average, so the crop's own chance when nothing in reach added any. Null unless
- * it is ripe.
+ * The harvests a ripe Field still holds: as saved (`left`), else, from an older save, its old count
+ * (`load`) or the harvests it ripened with (`full`), else its crop's. Null unless it is ripe.
  */
-export function harvestEndChance(instance, def = getTokenType(instance?.typeId)) {
+export function harvestsLeft(instance, def = getTokenType(instance?.typeId)) {
     if (stageOf(instance, def) !== STAGE.RIPE) return null;
-    const terms = cropTermsOf(plantedCrop(instance, def));
-    const full = Number(stateOf(instance, def).full);
-    if (!(full >= 1) || full === terms.load) return terms.endChance;
-    return 100 / full;
+    const state = stateOf(instance, def);
+    const left = wholeCount(state.left);
+    if (left != null) return left;
+    const load = Math.floor(Number(state.load));
+    if (load >= 1) return load;
+    const full = wholeCount(state.full);
+    if (full >= 1) return full;
+    return cropTermsOf(plantedCrop(instance, def)).harvests;
+}
+
+/** The harvests a ripe Field ripened with, never below what it holds. Null unless it is ripe. */
+export function harvestsFull(instance, def = getTokenType(instance?.typeId)) {
+    const left = harvestsLeft(instance, def);
+    if (left == null) return null;
+    const full = wholeCount(stateOf(instance, def).full);
+    return Math.max(left, full >= 1 ? full : cropTermsOf(plantedCrop(instance, def)).harvests);
 }
 
 /**
@@ -256,16 +270,16 @@ function sow(instance, def, clockMs = 0, { free = false } = {}) {
     return instance;
 }
 
-/** A growing crop ripens: the Field holds its load. */
+/** A growing crop ripens: the Field holds its harvests. */
 function ripen(instance, def) {
     const crop = plantedCrop(instance, def);
     if (!crop) return null;
     const { seedOwed } = settle(instance, def);
-    const full = loadAtRipening(instance, def, crop);
-    instance.field = seedOwed ? { cropId: crop.id, ripe: true, full, seedOwed } : { cropId: crop.id, ripe: true, full };
+    const full = harvestsAtRipening(instance, def, crop);
+    instance.field = seedOwed ? { cropId: crop.id, ripe: true, left: full, full, seedOwed } : { cropId: crop.id, ripe: true, left: full, full };
     announce(instance);
-    // Harvests a Composter added on average pop over the Field as it ripens.
-    EffectFeedback.popBonus(instance.id, Math.round(full - cropTermsOf(crop).load),
+    // Harvests a Composter added pop over the Field as it ripens.
+    EffectFeedback.popBonus(instance.id, full - cropTermsOf(crop).harvests,
         () => SupportLinks.firstSupportOf(instance.id, EFFECT_TYPES.CROP_LOAD));
     return instance;
 }
@@ -313,28 +327,29 @@ export function clockFired(instance, def) {
 
 /**
  * A harvest cycle on this Field completed (`BoardRunner.completeCycle`, failed or not: a cycle
- * spent is a harvest spent). The cycle has paid its inputs by then, an owed seed among them. Its
- * roll at {@link harvestEndChance} decides whether it was the last; the last sows the pick again,
- * its growth counting from the moment the cycle ended (`overMs` of the tick after it), or stops the
- * Field without a seed. A `refreshed` harvest (Refresh hit) rolls nothing and stays ripe; the seed
- * it paid is still paid. A `preserved` harvest (Preservation hit) paid nothing, and a seed it owed
- * is never paid for this crop (owner, 2026-11-11): the next crop owes its own as usual.
+ * spent is a harvest spent). The cycle has paid its inputs by then, an owed seed among them. It
+ * spends one of the Field's harvests; the last sows the pick again, its growth counting from the
+ * moment the cycle ended (`overMs` of the tick after it), or stops the Field without a seed. A
+ * `refreshed` harvest (Refresh hit) spends nothing and stays ripe; the seed it paid is still paid.
+ * A `preserved` harvest (Preservation hit) paid nothing, and a seed it owed is never paid for this
+ * crop (owner, 2026-11-11): the next crop owes its own as usual.
  * Free Replant (Evergreen) reaching the harvest that ends it, for `heroId`, sows the crop just
  * harvested again with no seed, if it is still the pick ({@link replantsFree}).
  */
 export function harvested(instance, def, { overMs = 0, refreshed = false, heroId = null } = {}) {
     if (stageOf(instance, def) !== STAGE.RIPE) return;
-    const chance = harvestEndChance(instance, def);
+    const left = harvestsLeft(instance, def) - (refreshed ? 0 : 1);
+    const full = harvestsFull(instance, def);
     const cropId = plantedCrop(instance, def)?.id ?? null;
     const state = settle(instance, def);
     // Paid or, on a Preservation hit, forgiven: either way this crop owes nothing more.
     delete state.seedOwed;
-    if (refreshed) return;
-    if (!endsNow(chance)) {
-        if ('load' in state) {
-            delete state.load;
-            state.ripe = true;
-        }
+    if (left > 0) {
+        // An older save's state takes today's shape as it is first harvested.
+        delete state.load;
+        state.ripe = true;
+        state.left = left;
+        state.full = full;
         return;
     }
     const free = replantsFree(instance, def, cropId, heroId);
@@ -383,25 +398,24 @@ export function nextRipening(instance) {
 
 /**
  * What the card and the inspection say about a Field, or null for any other Token: `{ stage,
- * cropId, pickId, endChance, harvests, inMs, totalMs, stopped, short }`. `cropId` is the crop in
- * the ground, `pickId` the one the next sowing uses (they differ after a change of pick);
- * `endChance` the chance a ripe Field's next harvest is its last and `harvests` what it gives on
- * average (null unless ripe); `inMs`, `totalMs` count down a growing crop; `stopped` and `short`
- * (the item ids it lacks) an empty Field waiting for a seed.
+ * cropId, pickId, left, harvests, inMs, totalMs, stopped, short }`. `cropId` is the crop in the
+ * ground, `pickId` the one the next sowing uses (they differ after a change of pick); `left` the
+ * harvests a ripe Field still holds and `harvests` those it ripened with (both null unless ripe);
+ * `inMs`, `totalMs` count down a growing crop; `stopped` and `short` (the item ids it lacks) an
+ * empty Field waiting for a seed.
  */
 export function fieldState(instance) {
     const def = getTokenType(instance?.typeId);
     const stage = stageOf(instance, def);
     if (!stage) return null;
-    const state = stateOf(instance, def);
     const growing = stage === STAGE.GROWING ? nextRipening(instance) : null;
     const stopped = stage === STAGE.EMPTY && isStopped(instance);
     return {
         stage,
         cropId: plantedCrop(instance, def)?.id ?? null,
         pickId: pickOf(instance, def)?.id ?? null,
-        endChance: stage === STAGE.RIPE ? harvestEndChance(instance, def) : null,
-        harvests: stage === STAGE.RIPE ? (Number(state.full) >= 1 ? Number(state.full) : cropTermsOf(plantedCrop(instance, def)).load) : null,
+        left: harvestsLeft(instance, def),
+        harvests: harvestsFull(instance, def),
         inMs: growing ? growing.inMs : null,
         totalMs: growing ? growing.totalMs : null,
         stopped,

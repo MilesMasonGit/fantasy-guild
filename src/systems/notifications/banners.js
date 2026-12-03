@@ -127,6 +127,22 @@ export function withdraw(groupKey) {
     if (shown.length !== before) emit();
 }
 
+/**
+ * Turn the banner of `groupKey` into another kind in place, keeping its spot in the list: an
+ * event's arrival banner, once its Token has left, says so instead. Its subjects go, since
+ * there is nothing left to point to. Nothing when there is none.
+ * @returns {boolean} whether there was one
+ */
+export function convert(groupKey, { kind, parts = {}, groupKey: nextKey = groupKey } = {}) {
+    const def = BANNER_KINDS[kind];
+    const target = groupKey != null && def ? shown.find(b => b.groupKey === groupKey) : null;
+    if (!target) return false;
+    const next = { ...target, kind, tone: def.tone, parts, groupKey: nextKey, subjects: [], ...bannerText(kind, parts) };
+    shown = shown.map(b => (b === target ? next : b));
+    emit();
+    return true;
+}
+
 /** Whether any banner of `kind` is up. */
 export function hasKind(kind) {
     return shown.some(b => b.kind === kind);

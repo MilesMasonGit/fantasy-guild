@@ -1,4 +1,4 @@
-// Grove Felling: a falling tree fells the touching trees of its kind, each paid
+// Grove Felling: a falling tree fells the touching trees of its kind, each paid for what it held
 
 import { getTokenType } from '../../config/registries/tokenRegistry.js';
 import { artRadiusOf } from '../../config/matGeometry.js';
@@ -19,13 +19,14 @@ import { neighbourIds, centreOf, distanceSq } from './nearby.js';
 /**
  * Grove Feller (Forestry 99): when a tree a hero works falls (a Token that regrows into another
  * when it runs out: an Oak to its Stump), the trees of the same type whose drawn bodies touch it
- * fall too, not the whole reach. Each felled tree pays the hero one cycle's output and XP and rests
- * as the worked tree does, so the next tick turns it into its Stump, a Forest's own tree into that
- * Forest's Stump (the tether rides the change, `EffectActions.transformInstance`).
+ * fall too, not the whole reach. Each felled tree spends every charge it held and pays the hero for
+ * them at once ({@link cyclesPaidWhenFelled}), and rests as the worked tree does, so the next tick
+ * turns it into its Stump, a Forest's own tree into that Forest's Stump (the tether rides the
+ * change, `EffectActions.transformInstance`).
  *
  * Only the tree the hero works fells its neighbours: a felled tree fells nothing more.
  *
- * A felled tree's cycle is paid by the rules at the worked tree (the hero's perks and tool, the
+ * A felled tree's cycles are paid by the rules at the worked tree (the hero's perks and tool, the
  * buildings in its reach), as the worked tree's own cycle was: its item lines through Yield, Double
  * Loot and Double Item, and its rare table through Lucky (`OutputRules.landItemLine`,
  * `RareTables.rollRareTable`), landed where the felled tree stands; its XP through the XP rules.
@@ -37,6 +38,14 @@ import { neighbourIds, centreOf, distanceSq } from './nearby.js';
  * the felled trees' own drops draw.
  */
 
+/**
+ * ⚠️ The one place that says what a felled tree pays: every charge it had left, each a cycle's
+ * output and XP. The other reading on the table pays one cycle whatever it held (`() => 1`).
+ */
+export function cyclesPaidWhenFelled(chargesLeft) {
+    return chargesLeft;
+}
+
 /** Whether two Tokens' drawn bodies meet: centres no further apart than their two art radii. */
 function touching(a, b) {
     const pa = centreOf(a);
@@ -47,8 +56,8 @@ function touching(a, b) {
 }
 
 /**
- * The lasting trees of `tree`'s type touching it, in arrival order: on the mat, not in the player's
- * hand, holding the life a roll would end.
+ * The trees of `tree`'s type touching it, in arrival order: on the mat, not in the player's hand,
+ * holding a charge.
  */
 export function touchingKin(tree) {
     const out = [];
@@ -84,7 +93,8 @@ function payOneCycle(workedId, felled, def, io, heroId, skill) {
 /**
  * Tree `instance` (type `def`, worked with `io`) has just fallen at the end of a cycle hero `heroId`
  * worked (`BoardRunner.completeCycle`), `overMs` before the tick's end: on a Grove Felling hit, the
- * touching trees of its kind fall too, each paid, and rest from that same moment. Rolled once a fall.
+ * touching trees of its kind fall too, each paid for its charges, and rest from that same moment.
+ * Rolled once a fall.
  *
  * @returns {string[]} the instance ids felled with it
  */
@@ -96,8 +106,10 @@ export function afterFall(instance, def, io, heroId, skill, overMs = 0) {
     if (!kin.length || !CycleSavings.sureOrRolled(chance)) return [];
     const felled = [];
     for (const tree of kin) {
-        payOneCycle(instance.id, tree, getTokenType(tree.typeId) || def, io, heroId, skill);
-        if (Charges.spendLife(tree, { heroId })) {
+        const cycles = cyclesPaidWhenFelled(tree.usesRemaining);
+        const treeDef = getTokenType(tree.typeId) || def;
+        for (let i = 0; i < cycles; i++) payOneCycle(instance.id, tree, treeDef, io, heroId, skill);
+        if (Charges.spendAll(tree, { heroId }) > 0) {
             Respawn.restBeganEarlier(tree, overMs);
             felled.push(tree.id);
         }

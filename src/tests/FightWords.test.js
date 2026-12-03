@@ -171,7 +171,7 @@ describe('Defeated, for winning and losing', () => {
     });
 });
 
-describe('the fight window says the whole result on its own line', () => {
+describe('the fight window shows the result over the battle, and no result lines', () => {
     const noop = () => {};
     const panel = (fightsNow) => render(React.createElement(FightPanelView, {
         view: fightPanelView('h1', fightsNow), fights: fightsNow, onClose: noop, logOpen: false, onToggleLog: noop, tab: 'last', onTab: noop
@@ -183,26 +183,34 @@ describe('the fight window says the whole result on its own line', () => {
         record.endedAt = record.startedAt + ms;
         return fightsOf('h1');
     };
-    const lineOf = (container) => container.querySelector('[data-fight-result-line]');
+    const overlayOf = (c) => c.querySelector('[data-fight-result]');
 
-    it('a win: Defeated Goblin in 42s under the title bar, which still says Won', () => {
+    it('a win: Won over the battle in green; no Won in the title bar and no Defeated Goblin in 42s line', () => {
         const c = panel(finish('victory', 42_000));
-        expect(lineOf(c)?.textContent).toBe('Defeated Goblin in 42s');
-        expect(lineOf(c).getAttribute('data-fight-result-line')).toBe('won');
-        const bar = c.querySelector('[data-fight-titlebar]');
-        expect(bar.contains(lineOf(c))).toBe(false);
-        expect(bar.querySelector('[data-fight-result]').textContent).toBe('Won');
+        const over = overlayOf(c);
+        expect(over.getAttribute('data-fight-result')).toBe('won');
+        expect(over.textContent).toBe('Won');
+        expect(over.parentElement.querySelector('[data-fight-arena]')).not.toBeNull();
+        expect(over.querySelector('span').style.color).toBe('var(--color-ui-green)');
+        expect(over.className).toContain('pointer-events-none');
+        expect(c.querySelector('[data-fight-titlebar]').textContent).not.toContain('Won');
+        expect(c.querySelector('[data-fight-result-line]')).toBeNull();
+        expect(c.textContent).not.toContain('Defeated Goblin in 42s');
     });
 
-    it('a loss: Defeated by Goblin after 1m 5s, the title bar Lost', () => {
-        const c = panel(finish('defeat', 65_000));
-        expect(lineOf(c)?.textContent).toBe('Defeated by Goblin after 1m 5s');
-        expect(c.querySelector('[data-fight-titlebar] [data-fight-result]').textContent).toBe('Lost');
+    it('a loss reads Lost in red, a flight Fled in gold', () => {
+        const lost = overlayOf(panel(finish('defeat', 65_000)));
+        expect(lost.textContent).toBe('Lost');
+        expect(lost.querySelector('span').style.color).toBe('var(--color-ui-red)');
+        cleanup();
+        const fled = overlayOf(panel(finish('fled', 5_000)));
+        expect(fled.textContent).toBe('Fled');
+        expect(fled.querySelector('span').style.color).toBe('var(--color-ui-gold)');
     });
 
-    it('a fight under way has no result line', () => {
+    it('a fight under way has no result over it', () => {
         engage();
-        expect(lineOf(panel(fightsOf('h1')))).toBeNull();
+        expect(overlayOf(panel(fightsOf('h1')))).toBeNull();
     });
 
     it('the minimised tab keeps Won or Lost', () => {

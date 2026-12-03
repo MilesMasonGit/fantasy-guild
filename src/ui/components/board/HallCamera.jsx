@@ -218,10 +218,12 @@ export const HallCamera = ({ open, away = false, sky, hall, table, tableAnchor, 
                 {/* The mat first: mid-glide both sides are laid, and code that looks up the board
                     by its marker (`data-board-origin`, which the upgrade web carries too) finds the mat. */}
                 {matSide && children}
+                {/* ⚠️ Clipped up and down to its own box: the chart is taller than the screen, and
+                    mid-glide its overflow would draw over the mat. Sideways it runs on under the nav. */}
                 {skySide && (
                     <div
                         data-hall-stage
-                        className="absolute inset-x-0 flex"
+                        className="absolute inset-x-0 flex overflow-y-clip overflow-x-visible"
                         style={{ top: gliding ? '-100%' : 0, height: '100%' }}
                     >
                         {hall}

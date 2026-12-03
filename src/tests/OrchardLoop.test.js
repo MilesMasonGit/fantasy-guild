@@ -45,8 +45,8 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
  * older save's: on the first tick a tree joins the Orchard in its reach. The picker waits silently
  * on a Bare tree that is coming back, and idles beside one that is not.
  *
- * A fruit tree is picked empty by chance (`ChanceEnd.test.js`); these fixtures author a sure end
- * (`endChance: 100`), so one pick leaves them Bare and a refill gives back their one life.
+ * A fruit tree holds charges (`NodeCharges.test.js`); these fixtures carry the retired chance at
+ * 100 %, which reads as one charge, so one pick leaves them Bare and a refill gives it back.
  */
 
 const APPLE = 'item_apple';
@@ -293,17 +293,16 @@ describe('an Apple Tree from an old save, once the content pack makes it a fruit
         const tree = BoardState.getTokenById(saved.id);
         expect(FixedTokens.isFixed(tree)).toBe(true);
         Orders.orderAt('picker', TREE);
-        // Picked empty by chance: every roll under its chance, so its first pick is its last.
+        // Saved holding one charge, so its first pick is its last.
         // Run until it rests, for at most three of the shipped tree's cycles (its walk and its pick).
-        const rolls = vi.spyOn(Math, 'random').mockReturnValue(0);
         for (let t = 0; t < 3 * today.config.cycleTimeMs && !Respawn.isResting(tree); t += 100) BoardRunner.tick(100);
-        rolls.mockRestore();
         expect(BoardState.getTokenById(saved.id)).toBe(tree);
         expect(Respawn.isResting(tree)).toBe(true);
         expect(Respawn.nextRespawn(tree)).toMatchObject({ paused: false });
         run(20100);
+        // Back with every charge its type holds.
         expect(tree.usesRemaining).toBe(tokenStartingUses('token_apple_tree'));
-        expect(tree.usesRemaining).toBe(1);
+        expect(tree.usesRemaining).toBeGreaterThanOrEqual(1);
     });
 });
 
@@ -312,12 +311,12 @@ describe('what a Bare tree says', () => {
 
     it('with no Orchard of its own: no time, and its mark says it needs its own to respawn', () => {
         const tree = pickedBare({ orchard: false });
-        expect(cardLine(tree)).toMatchObject({ label: 'Exhausted', text: '–', tip: 'Exhausted · respawns only while its own Test Apple Orchard stands', tone: 'warning' });
+        expect(cardLine(tree)).toMatchObject({ label: 'Recharging', text: '–', tip: 'Depleted · recharges only while its own Test Apple Orchard stands', tone: 'warning' });
         expect(problemText({ kind: ALERT.GROW_NEEDS_NEARBY, needs: ['or_orchard'] }, tree.id)).toBe('Needs its own Test Apple Orchard to respawn');
     });
 
     it('with one: its countdown, as a resting vein says it', () => {
         const tree = pickedBare();
-        expect(cardLine(tree)).toMatchObject({ label: 'Exhausted', text: '10s', tip: 'Exhausted · respawns in 10s' });
+        expect(cardLine(tree)).toMatchObject({ label: 'Recharging', text: '10s', tip: 'Depleted · recharges in 10s' });
     });
 });

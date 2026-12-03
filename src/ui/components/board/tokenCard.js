@@ -8,7 +8,7 @@ import { hasCatchPools, catchPoolsOf } from '../../../config/registries/catchPoo
 import { rareTableOf, rareEntryChances } from '../../../config/registries/rareTables.js';
 import { enemyProfileOf } from '../../../config/registries/enemyProfile.js';
 import { kindView, hasFought } from '../combat/fightView.js';
-import { fieldOf, cropTermsOf, campOf, isWarCamp, endTermsOf } from '../../../config/registries/tokenConstants.js';
+import { fieldOf, cropTermsOf, campOf, isWarCamp, chargesOf } from '../../../config/registries/tokenConstants.js';
 import { getSkill } from '../../../config/registries/skillRegistry.js';
 import { stationSkillOf } from '../../../systems/effects/statements.js';
 import * as BoardState from '../../../systems/board/BoardState.js';
@@ -16,7 +16,7 @@ import * as BoardCombat from '../../../systems/board/BoardCombat.js';
 import * as StationRecipe from '../../../systems/board/StationRecipe.js';
 import * as SecondRecipe from '../../../systems/board/SecondRecipe.js';
 import * as Fields from '../../../systems/board/Fields.js';
-import * as Charges from '../../../systems/board/Charges.js';
+import * as NodeLife from '../../../systems/board/NodeLife.js';
 import * as Fishing from '../../../systems/board/Fishing.js';
 import * as Demolition from '../../../systems/board/Demolition.js';
 import * as RareTables from '../../../systems/board/RareTables.js';
@@ -30,7 +30,7 @@ import { GameState } from '../../../state/GameState.js';
 import { effectiveIO } from '../../../systems/board/RecipeResolver.js';
 import { availableOf } from '../../../systems/board/InputAllocator.js';
 import { resolveSpritePath } from '../../../utils/AssetManager.js';
-import { chanceFigure, chanceText, oneInText } from '../../../utils/Formatters.js';
+import { chanceFigure } from '../../../utils/Formatters.js';
 import { landmarkLines } from '../drawer/landmarkLines.js';
 import * as SupportLinks from '../../../systems/board/supportLinks.js';
 import { reachRadius } from '../../../systems/board/nearby.js';
@@ -47,6 +47,7 @@ import { studyBlockOf, nodeMasteryOf, campMasteryOf } from './laboratoryCard.js'
 import {
     liveTimerSources, demolitionLine, leaveLine, spawnLine, growthLine, fieldTimerLine, respawnLine, produceLine, litLine
 } from './tokenTimers.js';
+import { statusStrips } from './statusStrip.js';
 
 /**
  * The Token card's content as plain data: which blocks it shows, top to bottom, and what each
@@ -57,6 +58,7 @@ import {
 /** The card's blocks, in the order a Token's card shows them. */
 export const CARD_BLOCK = Object.freeze({
     NAME: 'name',
+    STATUS: 'status',
     HP: 'hp',
     COMBAT: 'combat',
     WORK: 'work',
@@ -216,9 +218,7 @@ export function liveCardSources() {
         selectedRecipe: StationRecipe.selectedRecipe,
         poolFor: StationRecipe.poolFor,
         fieldCrop: Fields.cropOf,
-        endChance: Charges.endChanceOf,
-        // Can't Run Out at the Token for its work's skill: a shrine in reach, the guild's stars, the hero on it.
-        keepChance: (instanceId, skill) => resolveAxis(instanceId, EFFECT_TYPES.NEVER_RUNS_OUT, 0, skill),
+        charges: NodeLife.chargesOf,
         recipeOf: getRecipe,
         fightOf: BoardCombat.getFight,
         fought: hasFought,
@@ -461,9 +461,9 @@ function itemsSpoken(lines, src) {
 }
 
 /**
- * A Field's card lines: its crop ripening or stopped for a seed (the timer writer's), ripe (its
- * chance to finish each harvest), or about to be sown; and, after a change of pick, what it sows
- * next.
+ * A Field's card lines: its crop ripening or stopped for a seed (the timer writer's), or about to
+ * be sown; and, after a change of pick, what it sows next. A ripe Field's harvests are its Charges
+ * cell.
  */
 function fieldCardLines(field, src) {
     const name = (id) => (id ? src.recipeName(id) : 'its crop');
@@ -471,18 +471,15 @@ function fieldCardLines(field, src) {
     const timer = fieldTimerLine(field, src);
     if (timer) {
         out.push(timer);
-    } else if (field.stage === 'ripe') {
-        const odds = oneInText(field.endChance);
-        out.push({ icon: 'grow', text: odds, tip: `${name(field.cropId)} ripe: each harvest has a ${odds} chance to be the last; the last sows it again` });
-    } else if (field.pickId) {
-        out.push({ icon: 'grow', text: '–', tip: `Sowing ${name(field.pickId)}` });
+    } else if (field.pickId && field.stage !== 'ripe') {
+        out.push({ icon: 'grow', label: `Sowing ${name(field.pickId)}`, text: '–', tip: `Sowing ${name(field.pickId)}` });
     }
     if (field.pickId && field.cropId && field.pickId !== field.cropId) {
-        out.push({ icon: 'grow', label: 'Next', text: name(field.pickId), tip: `Sows ${name(field.pickId)} next` });
+        out.push({ icon: 'grow', label: 'Sows next', text: name(field.pickId), tip: `Sows ${name(field.pickId)} next` });
     }
     const pick = field.pickId ? src.recipeOf?.(field.pickId) : null;
     const seeds = pick ? cropTermsOf(pick).seeds : [];
-    if (seeds.length) out.push({ icon: 'grow', label: 'Sowing', text: `${itemsSpoken(seeds, src)} per sowing`, tip: `Each sowing costs ${itemsSpoken(seeds, src)} from the Bank` });
+    if (seeds.length) out.push({ icon: 'grow', label: 'Each sowing costs', text: itemsSpoken(seeds, src), tip: `Each sowing costs ${itemsSpoken(seeds, src)} from the Bank` });
     return out;
 }
 
@@ -539,19 +536,28 @@ export function cardLifecycle(instance, def, src) {
     return out;
 }
 
-/** A spawner's card line: the timer writer's, with its family's count in front. */
+/** A spawner's family count: its own line, which stays in the Events while the next spawn is a strip. */
+export const FAMILY_LINE = 'family';
+
+/** What a spawner waiting on something says after its count; a full or spawning one says nothing more. */
+const SPAWN_HELD = { needs_item: 'needs items', no_room: 'no room', mat_full: 'mat full' };
+
+/** A spawner's card line, "Spawns Oak Tree: 3/4", with the timer writer's sentence as its hover. */
 function spawnCardLine(def, status, src) {
     const line = spawnLine(def, status, src);
-    const family = `${status.count}/${status.cap}`;
-    return { ...line, text: `${family} · ${status.state === 'spawning' ? `next ${line.text}` : line.text}` };
+    const names = (def.spawner?.spawns || []).filter(e => e?.typeId).map(e => src.tokenName(e.typeId)).join(' or ');
+    const held = SPAWN_HELD[status.state];
+    return {
+        ...line, kind: FAMILY_LINE, label: names ? `Spawns ${names}` : 'Spawns',
+        text: `${status.count}/${status.cap}${held ? ` · ${held}` : ''}`
+    };
 }
 
 /**
  * The card for one Token, as `{ enemy, name, art, blocks, effects }`. `blocks` is in display order
  * and holds only the blocks that apply; `effects` is the badges' breakdown, on the mat only.
  *
- * A Token's card: name; work (skill, level, XP); cycle (time, or the chance it runs out; a count of
- * charges reads among the lifecycle lines); the current recipe
+ * A Token's card: name; work (skill, level, XP); cycle (time, and the charges it holds); the current recipe
  * (needs, tools, makes, rare finds or a water's fish and catches, and a station's Change recipe), or a
  * Hideout's theft (its camp, what it steals, the odds of a catch, Change Target); lifecycle lines;
  * what it boosts.
@@ -561,18 +567,6 @@ function spawnCardLine(def, status, src) {
  * After them, `more`: what the card's layout has no block for yet (a landmark's challenge, a
  * buff, the stations a tool Token drives).
  */
-/**
- * The Ends cell of a Token that runs out by chance: the odds while they fit (`1 in 5`), else the
- * chance (`0.1%`), shortened by the rounds Can't Run Out keeps (`keeps`, percent); at 100 it never
- * runs out while it is so worked.
- */
-export function endsCellOf({ endChance, keeps = 0 }) {
-    if (keeps >= 100) return { text: 'Never', tip: "Won't run out while it is worked with Can't Run Out: no round of work spends it" };
-    const chance = endChance * (1 - Math.max(0, keeps) / 100);
-    const odds = oneInText(chance);
-    const kept = keeps > 0 ? ` (Can't Run Out keeps ${chanceText(keeps)} of rounds)` : '';
-    return { text: 100 / chance < 99.5 ? odds : chanceText(chance), tip: `Each round of work has a ${odds} chance to be its last${kept}` };
-}
 
 /**
  * A Token's work as its card reads it (not an enemy's): whether it is marked for demolition, a
@@ -620,6 +614,9 @@ export function tokenCardModel(typeId, instanceId = null, src = liveCardSources(
     const name = src.tokenName(typeId);
     const art = src.art(def);
     const blocks = [{ id: CARD_BLOCK.NAME, name }];
+    // What is under way over time, near the top; a line a strip carries leaves the Events.
+    const strips = instance ? (src.strips || statusStrips)(instance, src) : [];
+    if (strips.length) blocks.push({ id: CARD_BLOCK.STATUS, strips });
 
     const enemy = enemyProfileOf(def);
     if (enemy) {
@@ -655,15 +652,12 @@ export function tokenCardModel(typeId, instanceId = null, src = liveCardSources(
     const cycleMs = baseMs > 0 && instance && !marked && typeId !== GUILD_HALL && src.workTime
         ? Number(src.workTime(instance.id, baseMs, skillId)) || baseMs
         : baseMs;
-    // A Token that runs out by chance shows its chance, never a count.
-    const endChance = instance ? (src.endChance?.(instance) ?? null) : typeEndChance(def);
-    const uses = endChance != null ? null : instance ? (instance.usesRemaining ?? null) : (def.uses ?? null);
-    // The share of its rounds Can't Run Out keeps from spending, so from their end roll too.
-    const keeps = endChance != null && instance && src.keepChance
-        ? Math.min(100, Math.max(0, Number(src.keepChance(instance.id, skillId)) || 0))
-        : 0;
+    // A node that comes back holds a count and a full count; any other Token its own count, if any.
+    const charges = instance ? (src.charges?.(instance) ?? null) : typeCharges(def);
+    const uses = charges ? charges.left : instance ? (instance.usesRemaining ?? null) : (def.uses ?? null);
+    const full = charges ? charges.full : null;
     // A station with nothing chosen keeps its Charges cell: only the time goes.
-    if (cycleMs > 0 || uses != null || endChance != null || unchosen) blocks.push({ id: CARD_BLOCK.CYCLE, cycleMs, baseMs, uses, endChance, keeps });
+    if (cycleMs > 0 || uses != null || unchosen) blocks.push({ id: CARD_BLOCK.CYCLE, cycleMs, baseMs, uses, full });
 
     if (!marked) {
         // A crop's inputs are its seed, paid once per sowing (its lifecycle line says so), not per harvest.
@@ -709,14 +703,8 @@ export function tokenCardModel(typeId, instanceId = null, src = liveCardSources(
     // An enemy camp's card: the mastery of the enemies it sends.
     for (const kindMastery of src.campMastery?.(def) || []) blocks.push({ id: CARD_BLOCK.MASTERY, ...kindMastery });
 
-    const lifecycle = cardLifecycle(instance, def, src);
-    // A count of charges reads among the events; unlimited ones say nothing (the stat line has no Charges cell).
-    if (uses != null && endChance == null) {
-        lifecycle.push({
-            icon: 'charges', label: 'Charges', text: `${Number(uses).toLocaleString('en-US')} left`,
-            tip: `Charges: ${Number(uses).toLocaleString('en-US')} left. Each round of work uses one`
-        });
-    }
+    const carried = new Set(strips.map(s => s.kind));
+    const lifecycle = cardLifecycle(instance, def, src).filter(line => !carried.has(line.kind));
     if (lifecycle.length) blocks.push({ id: CARD_BLOCK.LIFECYCLE, lines: lifecycle });
 
     const support = instance ? supportBlock(src.supports?.(instance.id), src) : null;
@@ -774,10 +762,11 @@ function secondBlockOf(def, instance, src) {
     };
 }
 
-/** The chance a Token type runs out each cycle, off the mat (a shop, the Encyclopedia), or null. */
-function typeEndChance(def) {
+/** A node type's charges off the mat (a shop, the Encyclopedia), full, as `{ left, full }`, or null. */
+function typeCharges(def) {
     if (!def?.id || neverWearsOutType(def.id)) return null;
-    return endTermsOf(def)?.chance ?? null;
+    const full = chargesOf(def);
+    return full == null ? null : { left: full, full };
 }
 
 /** The effect badges' numbers for a Token on the mat (`effectBreakdown`), else null. */

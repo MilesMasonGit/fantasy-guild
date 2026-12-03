@@ -3,14 +3,15 @@ import { isHideout } from '../../../systems/board/Hideouts.js';
 import { isLaboratory } from '../../../systems/board/Laboratories.js';
 
 /**
- * The middle of a Token card per skill or kind, inside the one frame (owner 2026-11-29): the stat
- * line first, then the choice (recipe, crop, build, call, camp, kind), then the rest in the card's
+ * The middle of a Token card per skill or kind, inside the one frame: the status strips first,
+ * then the stat line, then the choice (recipe, crop, build, call, camp, kind), then the rest in the card's
  * usual order, the mastery dial last. Each layout names the order of its sections by key; a key
  * a card has no section for is skipped, and a section no layout names keeps its place after them.
  */
 
 /** The sections a card can show, by key. */
 export const CARD_SECTION = Object.freeze({
+    STATUS: 'status',
     STATS: 'stats',
     CHOICE: 'choice',
     PROBLEM: 'problem',
@@ -30,7 +31,7 @@ export const CARD_SECTION = Object.freeze({
 const S = CARD_SECTION;
 
 const STANDARD = Object.freeze([
-    S.STATS, S.CHOICE, S.PROBLEM, S.REQUIRES, S.LOOT, S.RARE, S.BONUS, S.FISH, S.CATCH, S.SECOND,
+    S.STATUS, S.STATS, S.CHOICE, S.PROBLEM, S.REQUIRES, S.LOOT, S.RARE, S.BONUS, S.FISH, S.CATCH, S.SECOND,
     S.LIFECYCLE, S.SUPPORT, S.MORE, S.MASTERY
 ]);
 

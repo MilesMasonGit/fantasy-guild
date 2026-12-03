@@ -152,40 +152,53 @@ describe('⭐ Charges on a station or a support', () => {
     it('a gathering node that leaves the mat keeps its Charges field', () => {
         const container = openEditor('token_copper_comet');
         expect(container.querySelector('[data-field="never-wears"]')).toBeNull();
-        expect(container.querySelector('[data-field="end-chance"]')).toBeNull();
+        expect(container.querySelector('[data-field="charges"]')).toBeNull();
         expect(container.textContent).toContain('Never depletes');
     });
 
-    it('a gathering node that comes back runs out by chance: its chance in place of Charges', () => {
-        // The shipped bush rests and refills and carries the rest rule's chance, shown as written.
-        const shippedChance = JSON.parse(raw['tokens.json']).token_blackberry_bush.endChance;
-        expect(Number.isFinite(shippedChance)).toBe(true);
-        expect(openEditor('token_blackberry_bush').querySelector('[data-field="end-chance"]').value).toBe(String(shippedChance));
-        cleanup();
-
-        // Fixture: the bush as it was before a chance was written, with 25 Charges: one in 25 a round.
-        useEntityStore.getState().updateToken('token_blackberry_bush', { uses: 25, endChance: undefined });
+    it('a gathering node that comes back holds Charges: a whole count, and what brings it back', () => {
+        // Fixture: the bush with 25 Charges, its retired chance gone.
+        useEntityStore.getState().updateToken('token_blackberry_bush', { uses: 25, endChance: undefined, respawn: { mode: 'refill', afterMs: 60000 } });
         const container = openEditor('token_blackberry_bush');
         expect(container.querySelector('[data-field="never-wears"]')).toBeNull();
+        // No "never" box: a node is made endless by removing its Respawns block.
         expect(container.textContent).not.toContain('Never depletes');
-        const input = container.querySelector('[data-field="end-chance"]');
-        expect(input.value).toBe('4');
-        expect(container.querySelector('[data-field="end-chance-note"]').textContent).toContain('about 1 in 25');
-        expect(container.querySelector('[data-field="end-chance-note"]').textContent).toContain('From its 25 Charges');
+        expect(container.textContent).not.toContain('Never runs out');
+        const input = container.querySelector('[data-field="charges"]');
+        expect(input.value).toBe('25');
+        expect(container.querySelector('[data-field="charges-note"]').textContent).toContain('Each round of work uses one. Refreshes after 60 s.');
 
-        fireEvent.change(input, { target: { value: '20' } });
-        const bush = useEntityStore.getState().tokens.token_blackberry_bush;
-        expect(bush.endChance).toBe(20);
-        expect(bush.uses).toBeUndefined();
-        expect(container.querySelector('[data-field="end-chance-note"]').textContent).toContain('about 1 in 5');
+        fireEvent.change(input, { target: { value: '10' } });
+        expect(useEntityStore.getState().tokens.token_blackberry_bush.uses).toBe(10);
+        // Nothing under 1 is written.
+        fireEvent.change(input, { target: { value: '0' } });
+        expect(useEntityStore.getState().tokens.token_blackberry_bush.uses).toBe(10);
         const synced = syncPayload()['tokens.json'].token_blackberry_bush;
-        expect(synced.endChance).toBe(20);
-        expect(JSON.parse(JSON.stringify(synced))).not.toHaveProperty('uses');
+        expect(synced.uses).toBe(10);
+        expect(JSON.parse(JSON.stringify(synced))).not.toHaveProperty('endChance');
+    });
 
-        fireEvent.click(container.querySelector('[data-field="end-chance"]').closest('div').parentElement.querySelector('input[type="checkbox"]'));
-        expect(useEntityStore.getState().tokens.token_blackberry_bush).toMatchObject({ uses: null });
-        expect(useEntityStore.getState().tokens.token_blackberry_bush.endChance).toBeUndefined();
-        expect(container.querySelector('[data-field="end-chance-note"]').textContent).toContain('never runs out');
+    it('the bridge: a node with only its retired chance shows the count the game reads, and a count typed replaces the chance', () => {
+        const shippedChance = JSON.parse(raw['tokens.json']).token_blackberry_bush.endChance;
+        expect(Number.isFinite(shippedChance)).toBe(true);
+        const container = openEditor('token_blackberry_bush');
+        const input = container.querySelector('[data-field="charges"]');
+        expect(input.value).toBe(String(Math.max(1, Math.round(100 / shippedChance))));
+        expect(container.querySelector('[data-field="charges-note"]').textContent).toContain(`From its old chance to run out (${shippedChance} %)`);
+
+        fireEvent.change(input, { target: { value: '12' } });
+        const bush = useEntityStore.getState().tokens.token_blackberry_bush;
+        expect(bush.uses).toBe(12);
+        expect(bush.endChance).toBeUndefined();
+        expect(container.querySelector('[data-field="charges-note"]').textContent).not.toContain('old chance');
+        expect(JSON.parse(JSON.stringify(syncPayload()['tokens.json'].token_blackberry_bush))).not.toHaveProperty('endChance');
+    });
+
+    it('a tree says what it falls to and how long that takes to grow back', () => {
+        const container = openEditor('token_oak_tree');
+        const stump = useEntityStore.getState().tokens.token_oak_stump;
+        expect(container.querySelector('[data-field="charges-note"]').textContent)
+            .toContain(`Regrows as ${stump.name} in ${Math.round(stump.grows.afterMs / 1000)} s.`);
     });
 
     it('the Economy Audit flags the ignored charges, as a warning', () => {

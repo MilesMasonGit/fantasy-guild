@@ -134,6 +134,25 @@ describe('the goodbye banner', () => {
         expect(goodbyes()[0]).toMatchObject({ title: 'Demolished: Rainfall', line: 'The clouds waft away in the breeze.' });
     });
 
+    it('the landing banner is changed in place, keeping its spot, id and sprite, and no second banner is raised', () => {
+        setEventsForTests(table(RAIN));
+        freshGame();
+        EventClock.landNow(RAIN.id);
+        const before = eventBanners()[0];
+        runFor(20 * MIN);
+        expect(Banners.getAll()).toHaveLength(1);
+        expect(goodbyes()[0]).toMatchObject({ id: before.id, sprite: before.sprite, subjects: [] });
+    });
+
+    it('with the landing banner already clicked away, nothing is raised when the event leaves', () => {
+        setEventsForTests(table(RAIN));
+        freshGame();
+        EventClock.landNow(RAIN.id);
+        Banners.dismiss(eventBanners()[0].id);
+        runFor(20 * MIN);
+        expect(Banners.getAll()).toEqual([]);
+    });
+
     it('the two words come from one place', () => {
         expect(EventTokens.endedWord(EventTokens.ENDED.DEMOLISHED)).toBe('Demolished');
         for (const reason of [EventTokens.ENDED.WORKED_OUT, EventTokens.ENDED.TIME_UP]) {

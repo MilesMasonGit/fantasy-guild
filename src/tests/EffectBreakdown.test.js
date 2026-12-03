@@ -435,7 +435,7 @@ describe('item badges sit on their item', () => {
         expect(badge(out, EFFECT_KEY.GROWTH)).toMatchObject({ base: 60000, final: TileModifiers.growTimeOf(field, 60000) });
         expect(badge(out, EFFECT_KEY.GROWTH).total).toBeCloseTo(50);
         expect(badge(out, EFFECT_KEY.ABUNDANCE)).toMatchObject({
-            unit: UNIT.COUNT, total: 2, base: cropTermsOf(crop).load, final: Fields.loadAtRipening(field, getTokenType(FIELD), crop)
+            unit: UNIT.COUNT, total: 2, base: cropTermsOf(crop).harvests, final: Fields.harvestsAtRipening(field, getTokenType(FIELD), crop)
         });
     });
 
@@ -447,8 +447,8 @@ describe('item badges sit on their item', () => {
         InventoryManager.addItem(SEED, 1);
         Fields.clockFired(field, fieldDef);
         Fields.clockFired(field, fieldDef);
-        const base = cropTermsOf(Fields.cropOf(field)).load;
-        expect(Fields.fieldState(field)).toMatchObject({ stage: 'ripe', harvests: base + 2 });
+        const base = cropTermsOf(Fields.cropOf(field)).harvests;
+        expect(Fields.fieldState(field)).toMatchObject({ stage: 'ripe', left: base + 2, harvests: base + 2 });
         const stored = { total: 2, base, final: base + 2 };
         expect(badge(effectBreakdown(field.id), EFFECT_KEY.ABUNDANCE)).toMatchObject(stored);
         // A second Composter placed after ripening changes nothing on the card.

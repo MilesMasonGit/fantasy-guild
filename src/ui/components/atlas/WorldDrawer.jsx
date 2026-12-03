@@ -17,7 +17,7 @@ import { Tooltip } from '../base/Tooltip.jsx';
 import { FlagMark } from '../board/FlagMark.jsx';
 import { onPoll } from '../board/frameClock.js';
 import { MapPreview } from './MapPreview.jsx';
-import { previewFit } from './mapPreview.js';
+import { previewFit, mapOnly } from './mapPreview.js';
 import { regionPlan } from './regionPreview.js';
 import { GroundDials } from './GroundDials.jsx';
 import { PriceRows, shortWords, lockWords } from './WorldPrice.jsx';
@@ -117,27 +117,47 @@ const PlaceName = ({ cell, region, onMessage }) => {
     );
 };
 
+/** The plan a place on the frontier would be written from, or null when it cannot be laid out. */
+function frontierPlan(cellId) {
+    try {
+        return World.placePlan(cellId);
+    } catch {
+        return null;
+    }
+}
+
 /**
- * A settled place's mat drawn small, its Tokens over the cap in the corner (`28/128`, no label):
- * the guild's cap, the same in every place (`Atlas.capStatusOf`).
+ * A place's mat drawn small, its map only (ground and water, no Tokens): a settled place's from its
+ * Region, with its Tokens over the cap in the corner (`28/128`, no label: the guild's cap, the same
+ * in every place, `Atlas.capStatusOf`); a place on the frontier's from the plan settling it would
+ * write, with no count.
  */
-const PlacePreview = ({ region, version }) => {
-    const record = Atlas.getRegion(region.id);
+const PlacePreview = ({ cell, region, version }) => {
+    const record = region ? Atlas.getRegion(region.id) : null;
     const activeId = Atlas.activeRegionId();
-    const plan = useMemo(() => regionPlan(record), [record, activeId]); // eslint-disable-line react-hooks/exhaustive-deps
+    // Drawn once the camera has arrived: drawing it mid-glide would stall the glide.
+    const arrived = useWorldArrived();
+    const settledPlan = useMemo(() => (record ? mapOnly(regionPlan(record)) : null), [record, activeId]); // eslint-disable-line react-hooks/exhaustive-deps
+    // ⚠️ A frontier place is laid out (about a tenth of a second, once per place) after the click
+    // has painted, and only once the camera rests, so neither the click nor the glide waits on it.
+    const [laid, setLaid] = useState(null);
+    useEffect(() => {
+        if (record || !arrived) return undefined;
+        const timer = setTimeout(() => setLaid({ id: cell.id, plan: mapOnly(frontierPlan(cell.id)) }), 0);
+        return () => clearTimeout(timer);
+    }, [record, arrived, cell.id]);
+    const plan = record ? settledPlan : (laid?.id === cell.id ? laid.plan : null);
     const wide = matW();
     const high = matH();
     const mat = useMemo(() => ({ w: wide, h: high }), [wide, high]);
     const [boxRef, boxW] = useBoxWidth(PREVIEW_FALLBACK_W);
     const fit = useMemo(() => previewFit(mat, boxW - 2 * PREVIEW_MARGIN_PX, PREVIEW_MAX_H), [mat, boxW]);
-    // Drawn once the camera has arrived: drawing it mid-glide would stall the glide.
-    const arrived = useWorldArrived();
     const count = useLiveRead(() => {
-        const status = Atlas.capStatusOf(region.id);
+        const status = region ? Atlas.capStatusOf(region.id) : null;
         return status ? `${status.count}/${status.cap}` : '';
-    }, `${region.id}|${version}`);
+    }, `${region?.id || cell.id}|${version}`);
     return (
-        <div ref={boxRef} data-world-facts={region.id} className="w-full">
+        <div ref={boxRef} data-world-facts={region?.id || cell.id} className="w-full">
             <div data-world-preview className="relative flex items-center justify-center overflow-hidden bg-black/40" style={{ height: fit.height + 2 * PREVIEW_MARGIN_PX }}>
                 {plan && arrived && <MapPreview plan={plan} mat={mat} fit={fit} />}
                 {count && (
@@ -166,9 +186,10 @@ const PlacePlaytime = ({ regionId }) => {
 /**
  * What the World Map drawer holds for the chosen place. Its header: the guild's flag when the guild
  * is there, the place's name (renamed behind the quill once settled), its land and line, the X that
- * closes the map. Then, once settled, its mat drawn small with its Token count over the cap in the corner; the three
- * ground dials (Water, Grass, Stone), settled or not; once settled, the time spent there; what it
- * yields; its price while not settled. At the foot a large Settle on the frontier (greyed with what
+ * closes the map. Then, settled or on the frontier, its mat drawn small, the map only (once settled
+ * with its Token count over the cap in the corner); the three ground dials (Water, Grass, Stone),
+ * settled or not; once settled, the time spent there; what it yields; its enemy camps, a boss's
+ * among them; its price while not settled. At the foot a large Settle on the frontier (greyed with what
  * is short, or the Guild Hall star its ring waits for) or Travel to a settled place elsewhere.
  *
  * @param {object} props
@@ -207,13 +228,19 @@ export const WorldDrawerBody = ({ cell, version, message, onMessage, onSettle, o
                                 {cell.state === CELL_STATE.BEYOND && (
                                     <p data-world-detail-state className="font-pixel ui-text-small text-white/60">{t('worldMap.beyond')}</p>
                                 )}
-                                {settled && region && <PlacePreview region={region} version={version} />}
+                                {((settled && region) || frontier) && <PlacePreview cell={cell} region={settled ? region : null} version={version} />}
                                 {shares && <GroundDials shares={shares} />}
                                 {settled && region && <PlacePlaytime regionId={region.id} />}
                                 {cell.outputs.length > 0 && (
                                     <div className="flex flex-col gap-1" data-world-yields>
                                         <h3 className={headingCls}>{t('worldMap.yields')}</h3>
                                         {cell.outputs.map(id => <EntityRibbon key={id} kind="item" id={id} size="sm" wrap />)}
+                                    </div>
+                                )}
+                                {cell.camps?.length > 0 && (
+                                    <div className="flex flex-col gap-1" data-world-enemies>
+                                        <h3 className={headingCls}>{t('worldMap.enemies')}</h3>
+                                        {cell.camps.map(id => <EntityRibbon key={id} kind="token" id={id} size="sm" wrap data-world-enemy={id} />)}
                                     </div>
                                 )}
                                 {!settled && (

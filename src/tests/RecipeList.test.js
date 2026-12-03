@@ -228,7 +228,7 @@ describe('RecipeList', () => {
             list_farm: [{
                 id: 'r_list_wheat', name: 'Wheat', levelRequirement: 1, durationMs: 3000, xp: 1,
                 inputs: [{ itemId: 'fixture_carrot', quantity: 1 }], outputs: [out('fixture_carrot')],
-                crop: { growMs: 150000, load: 12 }
+                crop: { growMs: 150000, harvests: 12 }
             }]
         });
         const field = {
@@ -238,9 +238,9 @@ describe('RecipeList', () => {
         const farmer = { ...hero('farmer', 5), skills: { list_farm: { level: 5, xp: 0 } } };
         render(React.createElement(RecipeList, { def: field, heroes: [farmer], onChoose: () => {} }));
         const crop = document.querySelector('[data-recipe-id="r_list_wheat"] [data-recipe-crop]');
-        // On average: a ripe Field finishes by chance, one in its load.
-        expect(crop.textContent).toBe('2m 30sabout 12 harvests');
-        expect(crop.querySelector('[data-recipe-harvests]').textContent).toBe('about 12 harvests');
+        // A count: a ripe Field gives exactly its harvests.
+        expect(crop.textContent).toBe('2m 30s12 harvests');
+        expect(crop.querySelector('[data-recipe-harvests]').textContent).toBe('12 harvests');
         cleanup();
         open();
         expect(document.querySelector('[data-recipe-crop]')).toBeNull();

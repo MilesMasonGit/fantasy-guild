@@ -37,6 +37,7 @@ import { getTokenType, registerTokenTypes } from '../config/registries/tokenRegi
 import { resetMatTuning } from '../config/matTuning.js';
 import { buildGroundPlan } from '../ui/components/board/terrain/TerrainSurface.js';
 import { resolveArtPixels } from '../ui/components/board/terrain/TerrainLattice.js';
+import { holdWholeWorld } from './fixtures/worldQa.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
     notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
@@ -87,6 +88,8 @@ function newGame() {
     SpriteLayer.init();
     EngineBootstrap.createDefaultGameData();
     World.createWorld({ seed: SEED });
+    // Every kind of place is read here, the wild ones too: the world holds them all.
+    holdWholeWorld();
 }
 const world = () => World.currentWorld();
 const skillOf = (typeId) => getTokenType(typeId)?.config?.skill || null;

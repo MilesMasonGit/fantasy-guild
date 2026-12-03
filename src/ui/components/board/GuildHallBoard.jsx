@@ -76,6 +76,14 @@ export function panLimit(board, view) {
     };
 }
 
+/**
+ * The pan that brings a point of the sky to the middle of its view, held inside the limit. The sky
+ * sits centred in the view, so its own middle needs no pan.
+ */
+export function panToCentre(point, board, limit) {
+    return clampPan({ x: board.w / 2 - point.x, y: board.h / 2 - point.y }, limit);
+}
+
 /** A pan held inside its limit. */
 export function clampPan(pan, limit) {
     return {
@@ -263,6 +271,7 @@ export const GuildHallBoard = ({
     const setViewRef = useCallback((el) => { viewRef.current = el; fitRef(el); }, [fitRef]);
     const [pan, setPan] = useState({ x: 0, y: 0 });
     const drag = useRef(null);
+    const [glide, setGlide] = useState(false);
     const limitNow = () => panLimit({ w: boardW, h: boardH }, {
         w: viewRef.current?.clientWidth || boardW, h: viewRef.current?.clientHeight || boardH
     });
@@ -271,6 +280,7 @@ export const GuildHallBoard = ({
     const pannable = limit.x > 0 || limit.y > 0;
     const onPanDown = (e) => {
         if (e.button !== 0 || e.target?.closest?.('button')) return;
+        setGlide(false);
         drag.current = { x: e.clientX, y: e.clientY, from: shown, moved: false, id: e.pointerId };
     };
     const onPanMove = (e) => {
@@ -288,6 +298,16 @@ export const GuildHallBoard = ({
     const onPanUp = (e) => {
         if (drag.current?.id === e.pointerId) drag.current = null;
     };
+    // A star picked centres the view on itself, as far as the pan allows. Read through a ref so the
+    // move happens once per pick, not again as titles are measured and stars nudged.
+    const centreRef = useRef(null);
+    centreRef.current = () => selectedUpgradeId
+        && setPan(panToCentre(at(selectedUpgradeId), { w: boardW, h: boardH }, limitNow()));
+    useEffect(() => {
+        if (!selectedUpgradeId) return;
+        setGlide(true);
+        centreRef.current();
+    }, [selectedUpgradeId]);
     const links = getUpgradeWebLinks();
     const hall = at(HALL_NODE);
     const hallPx = STAR_ART_PX * HALL_STAR_SCALE;
@@ -336,7 +356,7 @@ export const GuildHallBoard = ({
                     data-natural-height={size.h}
                     data-sky-scale={scale}
                     className="relative shrink-0"
-                    style={{ width: boardW, height: boardH, transform: shown.x || shown.y ? `translate(${shown.x}px, ${shown.y}px)` : undefined }}
+                    style={{ width: boardW, height: boardH, transform: shown.x || shown.y ? `translate(${shown.x}px, ${shown.y}px)` : undefined, transition: glide ? 'transform 300ms ease-out' : undefined }}
                 >
                     {/* Lines first, so the stars sit on top of them. */}
                     <svg
@@ -484,6 +504,14 @@ export const GuildHallBoard = ({
                                         style={{ width: starPx, height: starPx, imageRendering: 'pixelated' }}
                                     />
                                     {outline && <StarOutline src={outline} look={look} state={state} />}
+                                    {isSelected && (
+                                        <span
+                                            data-star-ring
+                                            aria-hidden="true"
+                                            className="absolute left-1/2 top-1/2 rounded-full border-2 border-[#fff1c4] pointer-events-none"
+                                            style={{ width: drawnPx + 16, height: drawnPx + 16, marginLeft: -(drawnPx + 16) / 2, marginTop: -(drawnPx + 16) / 2 }}
+                                        />
+                                    )}
                                 </button>
                                 {/* The title, under the star; its rank shows only while the star is hovered or focused (`.gi-star-rank`). */}
                                 <div

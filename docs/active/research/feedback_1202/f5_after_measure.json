@@ -1,0 +1,942 @@
+{
+ "tag": "after",
+ "sizes": [
+  {
+   "size": "1600x1000@1",
+   "mat": {
+    "x": 140.5,
+    "y": 105,
+    "r": 1599.7,
+    "b": 895.4
+   },
+   "btn": {
+    "x": 152,
+    "y": 936,
+    "r": 212,
+    "b": 996
+   },
+   "foot": {
+    "x": 152,
+    "y": 936,
+    "r": 1600,
+    "b": 1000
+   },
+   "dock": {
+    "x": 216,
+    "y": 936,
+    "r": 1600,
+    "b": 1000
+   },
+   "firstSlot": {
+    "x": 828,
+    "y": 936,
+    "r": 988,
+    "b": 1000
+   },
+   "nav": {
+    "x": 0,
+    "y": 0,
+    "r": 152,
+    "b": 1000
+   },
+   "btnVsMat": {
+    "leftOfMatLeft": -11.5,
+    "belowMatBottom": 40.6
+   },
+   "orbRest": [
+    {
+     "label": "Guild Hall",
+     "x": -8,
+     "r": 120,
+     "gapToMat": 20.5
+    },
+    {
+     "label": "Item Bank",
+     "x": -8,
+     "r": 120,
+     "gapToMat": 20.5
+    },
+    {
+     "label": "Shop",
+     "x": -8,
+     "r": 120,
+     "gapToMat": 20.5
+    },
+    {
+     "label": "Atlas",
+     "x": -8,
+     "r": 120,
+     "gapToMat": 20.5
+    },
+    {
+     "label": "Encyclopedia",
+     "x": -8,
+     "r": 120,
+     "gapToMat": 20.5
+    },
+    {
+     "label": "Limes",
+     "x": -8,
+     "r": 120,
+     "gapToMat": 20.5
+    },
+    {
+     "label": "Settings",
+     "x": -8,
+     "r": 120,
+     "gapToMat": 20.5
+    }
+   ],
+   "orbHovered": [
+    {
+     "label": "Guild Hall",
+     "x": 29,
+     "r": 157,
+     "overMat": 16.5
+    },
+    {
+     "label": "Item Bank",
+     "x": 29,
+     "r": 157,
+     "overMat": 16.5
+    },
+    {
+     "label": "Shop",
+     "x": 29,
+     "r": 157,
+     "overMat": 16.5
+    },
+    {
+     "label": "Atlas",
+     "x": 29,
+     "r": 157,
+     "overMat": 16.5
+    },
+    {
+     "label": "Encyclopedia",
+     "x": 29,
+     "r": 157,
+     "overMat": 16.5
+    },
+    {
+     "label": "Limes",
+     "x": 29,
+     "r": 157,
+     "overMat": 16.5
+    },
+    {
+     "label": "Settings",
+     "x": 29,
+     "r": 157,
+     "overMat": 16.5
+    }
+   ]
+  },
+  {
+   "size": "1600x1000@1.25",
+   "mat": {
+    "x": 140.5,
+    "y": 105,
+    "r": 1599.7,
+    "b": 895.4
+   },
+   "btn": {
+    "x": 152,
+    "y": 936,
+    "r": 212,
+    "b": 996
+   },
+   "foot": {
+    "x": 152,
+    "y": 936,
+    "r": 1600,
+    "b": 1000
+   },
+   "dock": {
+    "x": 216,
+    "y": 936,
+    "r": 1600,
+    "b": 1000
+   },
+   "firstSlot": {
+    "x": 828,
+    "y": 936,
+    "r": 988,
+    "b": 1000
+   },
+   "nav": {
+    "x": 0,
+    "y": 0,
+    "r": 152,
+    "b": 1000
+   },
+   "btnVsMat": {
+    "leftOfMatLeft": -11.5,
+    "belowMatBottom": 40.6
+   },
+   "orbRest": [
+    {
+     "label": "Guild Hall",
+     "x": -8,
+     "r": 120,
+     "gapToMat": 20.5
+    },
+    {
+     "label": "Item Bank",
+     "x": -8,
+     "r": 120,
+     "gapToMat": 20.5
+    },
+    {
+     "label": "Shop",
+     "x": -8,
+     "r": 120,
+     "gapToMat": 20.5
+    },
+    {
+     "label": "Atlas",
+     "x": -8,
+     "r": 120,
+     "gapToMat": 20.5
+    },
+    {
+     "label": "Encyclopedia",
+     "x": -8,
+     "r": 120,
+     "gapToMat": 20.5
+    },
+    {
+     "label": "Limes",
+     "x": -8,
+     "r": 120,
+     "gapToMat": 20.5
+    },
+    {
+     "label": "Settings",
+     "x": -8,
+     "r": 120,
+     "gapToMat": 20.5
+    }
+   ],
+   "orbHovered": [
+    {
+     "label": "Guild Hall",
+     "x": 29,
+     "r": 157,
+     "overMat": 16.5
+    },
+    {
+     "label": "Item Bank",
+     "x": 29,
+     "r": 157,
+     "overMat": 16.5
+    },
+    {
+     "label": "Shop",
+     "x": 29,
+     "r": 157,
+     "overMat": 16.5
+    },
+    {
+     "label": "Atlas",
+     "x": 29,
+     "r": 157,
+     "overMat": 16.5
+    },
+    {
+     "label": "Encyclopedia",
+     "x": 29,
+     "r": 157,
+     "overMat": 16.5
+    },
+    {
+     "label": "Limes",
+     "x": 29,
+     "r": 157,
+     "overMat": 16.5
+    },
+    {
+     "label": "Settings",
+     "x": 29,
+     "r": 157,
+     "overMat": 16.5
+    }
+   ]
+  },
+  {
+   "size": "1920x1080@1",
+   "mat": {
+    "x": 156.5,
+    "y": 67,
+    "r": 1903.7,
+    "b": 1013.4
+   },
+   "btn": {
+    "x": 157,
+    "y": 1016,
+    "r": 217,
+    "b": 1076
+   },
+   "foot": {
+    "x": 152,
+    "y": 1016,
+    "r": 1920,
+    "b": 1080
+   },
+   "dock": {
+    "x": 221,
+    "y": 1016,
+    "r": 1920,
+    "b": 1080
+   },
+   "firstSlot": {
+    "x": 990.5,
+    "y": 1016,
+    "r": 1150.5,
+    "b": 1080
+   },
+   "nav": {
+    "x": 0,
+    "y": 0,
+    "r": 152,
+    "b": 1080
+   },
+   "btnVsMat": {
+    "leftOfMatLeft": -0.5,
+    "belowMatBottom": 2.6
+   },
+   "orbRest": [
+    {
+     "label": "Guild Hall",
+     "x": -8,
+     "r": 120,
+     "gapToMat": 36.5
+    },
+    {
+     "label": "Item Bank",
+     "x": -8,
+     "r": 120,
+     "gapToMat": 36.5
+    },
+    {
+     "label": "Shop",
+     "x": -8,
+     "r": 120,
+     "gapToMat": 36.5
+    },
+    {
+     "label": "Atlas",
+     "x": -8,
+     "r": 120,
+     "gapToMat": 36.5
+    },
+    {
+     "label": "Encyclopedia",
+     "x": -8,
+     "r": 120,
+     "gapToMat": 36.5
+    },
+    {
+     "label": "Limes",
+     "x": -8,
+     "r": 120,
+     "gapToMat": 36.5
+    },
+    {
+     "label": "Settings",
+     "x": -8,
+     "r": 120,
+     "gapToMat": 36.5
+    }
+   ],
+   "orbHovered": [
+    {
+     "label": "Guild Hall",
+     "x": 45,
+     "r": 173,
+     "overMat": 16.5
+    },
+    {
+     "label": "Item Bank",
+     "x": 45,
+     "r": 173,
+     "overMat": 16.5
+    },
+    {
+     "label": "Shop",
+     "x": 45,
+     "r": 173,
+     "overMat": 16.5
+    },
+    {
+     "label": "Atlas",
+     "x": 45,
+     "r": 173,
+     "overMat": 16.5
+    },
+    {
+     "label": "Encyclopedia",
+     "x": 45,
+     "r": 173,
+     "overMat": 16.5
+    },
+    {
+     "label": "Limes",
+     "x": 45,
+     "r": 173,
+     "overMat": 16.5
+    },
+    {
+     "label": "Settings",
+     "x": 45,
+     "r": 173,
+     "overMat": 16.5
+    }
+   ]
+  },
+  {
+   "size": "1536x824@1.25",
+   "mat": {
+    "x": 188.5,
+    "y": 69,
+    "r": 1455.7,
+    "b": 755.4
+   },
+   "btn": {
+    "x": 189,
+    "y": 760,
+    "r": 249,
+    "b": 820
+   },
+   "foot": {
+    "x": 120,
+    "y": 760,
+    "r": 1536,
+    "b": 824
+   },
+   "dock": {
+    "x": 253,
+    "y": 760,
+    "r": 1536,
+    "b": 824
+   },
+   "firstSlot": {
+    "x": 814.5,
+    "y": 760,
+    "r": 974.5,
+    "b": 824
+   },
+   "nav": {
+    "x": 0,
+    "y": 0,
+    "r": 120,
+    "b": 824
+   },
+   "btnVsMat": {
+    "leftOfMatLeft": -0.5,
+    "belowMatBottom": 4.6
+   },
+   "orbRest": [
+    {
+     "label": "Guild Hall",
+     "x": -6,
+     "r": 90,
+     "gapToMat": 98.5
+    },
+    {
+     "label": "Item Bank",
+     "x": -6,
+     "r": 90,
+     "gapToMat": 98.5
+    },
+    {
+     "label": "Shop",
+     "x": -6,
+     "r": 90,
+     "gapToMat": 98.5
+    },
+    {
+     "label": "Atlas",
+     "x": -6,
+     "r": 90,
+     "gapToMat": 98.5
+    },
+    {
+     "label": "Encyclopedia",
+     "x": -6,
+     "r": 90,
+     "gapToMat": 98.5
+    },
+    {
+     "label": "Limes",
+     "x": -6,
+     "r": 90,
+     "gapToMat": 98.5
+    },
+    {
+     "label": "Settings",
+     "x": -6,
+     "r": 90,
+     "gapToMat": 98.5
+    }
+   ],
+   "orbHovered": [
+    {
+     "label": "Guild Hall",
+     "x": 107,
+     "r": 203,
+     "overMat": 14.5
+    },
+    {
+     "label": "Item Bank",
+     "x": 107,
+     "r": 203,
+     "overMat": 14.5
+    },
+    {
+     "label": "Shop",
+     "x": 107,
+     "r": 203,
+     "overMat": 14.5
+    },
+    {
+     "label": "Atlas",
+     "x": 107,
+     "r": 203,
+     "overMat": 14.5
+    },
+    {
+     "label": "Encyclopedia",
+     "x": 107,
+     "r": 203,
+     "overMat": 14.5
+    },
+    {
+     "label": "Limes",
+     "x": 107,
+     "r": 203,
+     "overMat": 14.5
+    },
+    {
+     "label": "Settings",
+     "x": 107,
+     "r": 203,
+     "overMat": 14.5
+    }
+   ]
+  },
+  {
+   "size": "2560x1440@1",
+   "mat": {
+    "x": 140.5,
+    "y": 65,
+    "r": 2559.7,
+    "b": 1375.4
+   },
+   "btn": {
+    "x": 152,
+    "y": 1376,
+    "r": 212,
+    "b": 1436
+   },
+   "foot": {
+    "x": 152,
+    "y": 1376,
+    "r": 2560,
+    "b": 1440
+   },
+   "dock": {
+    "x": 216,
+    "y": 1376,
+    "r": 2560,
+    "b": 1440
+   },
+   "firstSlot": {
+    "x": 1308,
+    "y": 1376,
+    "r": 1468,
+    "b": 1440
+   },
+   "nav": {
+    "x": 0,
+    "y": 0,
+    "r": 152,
+    "b": 1440
+   },
+   "btnVsMat": {
+    "leftOfMatLeft": -11.5,
+    "belowMatBottom": 0.6
+   },
+   "orbRest": [
+    {
+     "label": "Guild Hall",
+     "x": -8,
+     "r": 120,
+     "gapToMat": 20.5
+    },
+    {
+     "label": "Item Bank",
+     "x": -8,
+     "r": 120,
+     "gapToMat": 20.5
+    },
+    {
+     "label": "Shop",
+     "x": -8,
+     "r": 120,
+     "gapToMat": 20.5
+    },
+    {
+     "label": "Atlas",
+     "x": -8,
+     "r": 120,
+     "gapToMat": 20.5
+    },
+    {
+     "label": "Encyclopedia",
+     "x": -8,
+     "r": 120,
+     "gapToMat": 20.5
+    },
+    {
+     "label": "Limes",
+     "x": -8,
+     "r": 120,
+     "gapToMat": 20.5
+    },
+    {
+     "label": "Settings",
+     "x": -8,
+     "r": 120,
+     "gapToMat": 20.5
+    }
+   ],
+   "orbHovered": [
+    {
+     "label": "Guild Hall",
+     "x": 29,
+     "r": 157,
+     "overMat": 16.5
+    },
+    {
+     "label": "Item Bank",
+     "x": 29,
+     "r": 157,
+     "overMat": 16.5
+    },
+    {
+     "label": "Shop",
+     "x": 29,
+     "r": 157,
+     "overMat": 16.5
+    },
+    {
+     "label": "Atlas",
+     "x": 29,
+     "r": 157,
+     "overMat": 16.5
+    },
+    {
+     "label": "Encyclopedia",
+     "x": 29,
+     "r": 157,
+     "overMat": 16.5
+    },
+    {
+     "label": "Limes",
+     "x": 29,
+     "r": 157,
+     "overMat": 16.5
+    },
+    {
+     "label": "Settings",
+     "x": 29,
+     "r": 157,
+     "overMat": 16.5
+    }
+   ]
+  },
+  {
+   "size": "1280x720@1",
+   "mat": {
+    "x": 156.5,
+    "y": 69,
+    "r": 1231.7,
+    "b": 651.4
+   },
+   "btn": {
+    "x": 157,
+    "y": 656,
+    "r": 217,
+    "b": 716
+   },
+   "foot": {
+    "x": 120,
+    "y": 656,
+    "r": 1280,
+    "b": 720
+   },
+   "dock": {
+    "x": 221,
+    "y": 656,
+    "r": 1280,
+    "b": 720
+   },
+   "firstSlot": {
+    "x": 670.5,
+    "y": 656,
+    "r": 830.5,
+    "b": 720
+   },
+   "nav": {
+    "x": 0,
+    "y": 0,
+    "r": 120,
+    "b": 720
+   },
+   "btnVsMat": {
+    "leftOfMatLeft": -0.5,
+    "belowMatBottom": 4.6
+   },
+   "orbRest": [
+    {
+     "label": "Guild Hall",
+     "x": -6,
+     "r": 90,
+     "gapToMat": 66.5
+    },
+    {
+     "label": "Item Bank",
+     "x": -6,
+     "r": 90,
+     "gapToMat": 66.5
+    },
+    {
+     "label": "Shop",
+     "x": -6,
+     "r": 90,
+     "gapToMat": 66.5
+    },
+    {
+     "label": "Atlas",
+     "x": -6,
+     "r": 90,
+     "gapToMat": 66.5
+    },
+    {
+     "label": "Encyclopedia",
+     "x": -6,
+     "r": 90,
+     "gapToMat": 66.5
+    },
+    {
+     "label": "Limes",
+     "x": -6,
+     "r": 90,
+     "gapToMat": 66.5
+    },
+    {
+     "label": "Settings",
+     "x": -6,
+     "r": 90,
+     "gapToMat": 66.5
+    }
+   ],
+   "orbHovered": [
+    {
+     "label": "Guild Hall",
+     "x": 75,
+     "r": 171,
+     "overMat": 14.5
+    },
+    {
+     "label": "Item Bank",
+     "x": 75,
+     "r": 171,
+     "overMat": 14.5
+    },
+    {
+     "label": "Shop",
+     "x": 75,
+     "r": 171,
+     "overMat": 14.5
+    },
+    {
+     "label": "Atlas",
+     "x": 75,
+     "r": 171,
+     "overMat": 14.5
+    },
+    {
+     "label": "Encyclopedia",
+     "x": 75,
+     "r": 171,
+     "overMat": 14.5
+    },
+    {
+     "label": "Limes",
+     "x": 75,
+     "r": 171,
+     "overMat": 14.5
+    },
+    {
+     "label": "Settings",
+     "x": -6,
+     "r": 90,
+     "overMat": -66.5
+    }
+   ]
+  },
+  {
+   "size": "1024x700@1",
+   "mat": {
+    "x": 115,
+    "y": 105.5,
+    "r": 1017.4,
+    "b": 594.3
+   },
+   "btn": {
+    "x": 120,
+    "y": 636,
+    "r": 180,
+    "b": 696
+   },
+   "foot": {
+    "x": 120,
+    "y": 636,
+    "r": 1024,
+    "b": 700
+   },
+   "dock": {
+    "x": 184,
+    "y": 636,
+    "r": 1024,
+    "b": 700
+   },
+   "firstSlot": {
+    "x": 524,
+    "y": 636,
+    "r": 684,
+    "b": 700
+   },
+   "nav": {
+    "x": 0,
+    "y": 0,
+    "r": 120,
+    "b": 700
+   },
+   "btnVsMat": {
+    "leftOfMatLeft": -5,
+    "belowMatBottom": 41.7
+   },
+   "orbRest": [
+    {
+     "label": "Guild Hall",
+     "x": -6,
+     "r": 90,
+     "gapToMat": 25
+    },
+    {
+     "label": "Item Bank",
+     "x": -6,
+     "r": 90,
+     "gapToMat": 25
+    },
+    {
+     "label": "Shop",
+     "x": -6,
+     "r": 90,
+     "gapToMat": 25
+    },
+    {
+     "label": "Atlas",
+     "x": -6,
+     "r": 90,
+     "gapToMat": 25
+    },
+    {
+     "label": "Encyclopedia",
+     "x": -6,
+     "r": 90,
+     "gapToMat": 25
+    },
+    {
+     "label": "Limes",
+     "x": -6,
+     "r": 90,
+     "gapToMat": 25
+    },
+    {
+     "label": "Settings",
+     "x": -6,
+     "r": 90,
+     "gapToMat": 25
+    }
+   ],
+   "orbHovered": [
+    {
+     "label": "Guild Hall",
+     "x": 33,
+     "r": 129,
+     "overMat": 14
+    },
+    {
+     "label": "Item Bank",
+     "x": 33,
+     "r": 129,
+     "overMat": 14
+    },
+    {
+     "label": "Shop",
+     "x": 33,
+     "r": 129,
+     "overMat": 14
+    },
+    {
+     "label": "Atlas",
+     "x": 33,
+     "r": 129,
+     "overMat": 14
+    },
+    {
+     "label": "Encyclopedia",
+     "x": 33,
+     "r": 129,
+     "overMat": 14
+    },
+    {
+     "label": "Limes",
+     "x": 33,
+     "r": 129,
+     "overMat": 14
+    },
+    {
+     "label": "Settings",
+     "x": -6,
+     "r": 90,
+     "overMat": -25
+    }
+   ]
+  }
+ ],
+ "screens": {
+  "none": "visible",
+  "guild": "hidden",
+  "bank": "hidden",
+  "shop": "hidden",
+  "atlas": "hidden",
+  "encyclopedia": "hidden"
+ },
+ "panel": {
+  "x": 152,
+  "y": 581,
+  "r": 368,
+  "b": 928
+ },
+ "panelMat": {
+  "x": 140.5,
+  "y": 105,
+  "r": 1599.7,
+  "b": 895.4
+ }
+}

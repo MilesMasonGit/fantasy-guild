@@ -17,10 +17,10 @@ import { EventBus, UI_LISTENER } from '../../../systems/core/EventBus.js';
 import { CombatGlyph } from './CombatGlyph.jsx';
 import { GLYPH_COLOUR, damageTypeGlyph } from './combatGlyphs.js';
 import { fightsOf, subscribeFights, subscribeMoments, startFightWatch, TONE, OUTCOME, MOMENT } from './fightWatch.js';
-import { LANDED_MS, MOVE_MS, LANDED_TONE, landedDelayMs, landedIcon, landedToneName } from './hitLook.js';
+import { Splash, useLanded } from './Splash.jsx';
 import { HitParts, ResistChips, resistTip } from './CombatStatParts.jsx';
-import { fightPanelView, levelText, styleName, damageText, damageTypeName, TRICK_STATE } from './fightView.js';
-import { lengthText, elapsedText, chanceFigure } from '../../../utils/Formatters.js';
+import { fightPanelView, styleName, damageText, damageTypeName, TRICK_STATE } from './fightView.js';
+import { lengthText, elapsedText, chanceText } from '../../../utils/Formatters.js';
 import { t } from '../../../i18n/index.js';
 
 /**
@@ -80,91 +80,6 @@ function useLastSwingAt(heroId, live) {
 }
 
 /**
- * What just landed in this hero's fight, for the battle: the last moment on each side, and the
- * enemy's last named move, each shown when and for as long as the mat shows it (`hitLook.js`). Only
- * while the window is drawn and the fight is live, so a minimized window or a finished fight
- * listens to nothing.
- */
-function useLanded(heroId, live) {
-    const [landed, setLanded] = useState({ hero: null, enemy: null, move: null });
-    useEffect(() => {
-        if (!live || !heroId) return undefined;
-        const timers = new Map();
-        const waiting = new Set();
-        let n = 0;
-        const show = (slot, value, ms) => {
-            clearTimeout(timers.get(slot));
-            setLanded(prev => ({ ...prev, [slot]: value }));
-            timers.set(slot, setTimeout(() => setLanded(prev => (prev[slot] === value ? { ...prev, [slot]: null } : prev)), ms));
-        };
-        const off = subscribeMoments((m) => {
-            if (m?.heroId !== heroId) return;
-            if (m.move) show('move', { text: m.move, n: ++n }, MOVE_MS);
-            if (m.kind === MOMENT.MOVE) return;
-            const slot = m.on === 'hero' ? 'hero' : 'enemy';
-            const delay = landedDelayMs(m);
-            if (!delay) {
-                show(slot, m, LANDED_MS);
-                return;
-            }
-            const id = setTimeout(() => {
-                waiting.delete(id);
-                show(slot, m, LANDED_MS);
-            }, delay);
-            waiting.add(id);
-        });
-        return () => {
-            off();
-            for (const id of timers.values()) clearTimeout(id);
-            for (const id of waiting) clearTimeout(id);
-        };
-    }, [heroId, live]);
-    return live ? landed : { hero: null, enemy: null, move: null };
-}
-
-/**
- * A moment over its fighter, in the mat's colours and icons (`hitLook.js`): the number (or Miss,
- * or Crit! over it, or a tick's drop or flame before it), Weak! or Resisted, the hit's types.
- */
-const Landed = ({ m, cx, bottom }) => {
-    if (!m) return null;
-    const heal = m.kind === MOMENT.HEAL;
-    const look = LANDED_TONE[landedToneName(m)];
-    const colour = look.css;
-    const glyphColour = look.glyph;
-    const icon = landedIcon(m);
-    const verdict = m.verdict === 'weak' ? t('fight.float.weak') : m.verdict === 'resisted' ? t('fight.float.resisted') : null;
-    return (
-        <div
-            data-fight-landed={m.on}
-            data-fight-landed-kind={m.kind}
-            className="absolute flex flex-col items-center pointer-events-none font-bold leading-none whitespace-nowrap"
-            style={{ left: cx, bottom, transform: 'translateX(-50%)' }}
-        >
-            {m.kind === MOMENT.CRIT && <span className="ui-text-small" style={{ color: 'var(--color-ui-gold)' }}>{t('fight.float.crit')}</span>}
-            {verdict && (
-                <span className="ui-text-small" data-fight-landed-verdict={m.verdict} style={{ color: m.verdict === 'weak' ? 'var(--color-ui-gold)' : 'var(--color-ui-muted)' }}>
-                    {verdict}
-                </span>
-            )}
-            <span className="inline-flex items-center gap-1 ui-text-title" style={{ color: colour }}>
-                {icon && (
-                    <span className="inline-flex" data-fight-landed-icon={icon}>
-                        <CombatGlyph name={icon} colour={glyphColour} />
-                    </span>
-                )}
-                {m.kind === MOMENT.MISS ? t('fight.float.miss') : `${heal ? '+' : ''}${m.amount ?? ''}`}
-                {(m.types || []).map(type => (
-                    <span key={type} className="inline-flex" data-fight-landed-type={type}>
-                        <CombatGlyph name={damageTypeGlyph(type)} colour={glyphColour} />
-                    </span>
-                ))}
-            </span>
-        </div>
-    );
-};
-
-/**
  * The battle: the owner's battlefield picture at 2×, the hero at the left facing right and the
  * enemy at the right facing left, both at twice their art (an enemy drawn twice as large again at
  * 1×), each with its health bar and numbers over its head. The hero idles and swings once per
@@ -180,7 +95,6 @@ export const FightArena = ({ view }) => {
     const enemyPx = enemy.sheet ? FIGHTER_PX : artPx * enemyScale;
     const heroCx = HERO_X + FIGHTER_PX / 2;
     const barBottom = Math.max(FIGHTER_PX, enemyPx) + 4;
-    const landedBottom = FIGHTER_PX - 36;
     return (
         <div data-fight-arena className="relative overflow-hidden" style={{ width: PANEL_W, height: ARENA_H, background: '#1a1512' }}>
             <img
@@ -219,8 +133,8 @@ export const FightArena = ({ view }) => {
                     <VitalBar data-fight-hp="enemy" value={enemy.hp.cur} max={enemy.hp.max} height={BAR_H} />
                 </div>
             </Tooltip>
-            <Landed m={landed.hero} cx={heroCx} bottom={landedBottom} />
-            <Landed m={landed.enemy} cx={ENEMY_CX} bottom={landedBottom} />
+            <Splash m={landed.hero} cx={heroCx} cy={ARENA_H - 2 - FIGHTER_PX / 2} unit={FIGHTER_K} />
+            <Splash m={landed.enemy} cx={ENEMY_CX} cy={ARENA_H - 2 - Math.round(enemyPx / 2)} unit={FIGHTER_K} />
             {landed.move && (
                 <SpeechFrame
                     tail
@@ -288,16 +202,19 @@ const StatRow = ({ stat, icon, iconTip, hero, enemy }) => (
     </div>
 );
 
-/** A side's style and level; its own style's icon beside the level when it is not the one in the middle. */
-const StyleValue = ({ side, shown }) => {
+/** A level as a plain whole number: `20`, never `20/99`. */
+const levelFigure = (level) => String(Math.max(0, Math.round(Number(level) || 0)));
+
+/** A side's combat style as its icon, and its level. */
+const StyleValue = ({ side }) => {
     const style = styleName(side.style);
     return (
         <Value
-            tip={style ? t('fight.tip.level', { name: side.name, style, level: levelText(side.level) }) : null}
+            tip={style ? t('fight.tip.level', { name: side.name, style, level: levelFigure(side.level) }) : null}
             data-fight-style={side.style || 'none'}
         >
-            {side.style && side.style !== shown ? <SkillIcon skill={side.style} size={16} /> : null}
-            {side.style ? levelText(side.level) : '–'}
+            {side.style ? <SkillIcon skill={side.style} size={16} /> : null}
+            {side.style ? levelFigure(side.level) : '–'}
         </Value>
     );
 };
@@ -314,21 +231,20 @@ const ResistValue = ({ side, who }) => (
 
 /**
  * The stat block (owner's pick B, "the slim card"): one row per stat, its icon in a shared middle
- * column between the hero's value and the enemy's. The style row's icon is the hero's style (the
- * enemy's when the hero has none).
+ * column between the hero's value and the enemy's. Each side shows its own combat style's icon by
+ * its level, so both styles read even when they differ.
  */
 export const FightStats = ({ view }) => {
     const { hero, enemy } = view;
-    const shown = hero.style || enemy.style || null;
     const every = (side) => (side.attackEveryMs ? lengthText(side.attackEveryMs) : '–');
     return (
         <div data-fight-card className="flex flex-col gap-px">
             <StatRow
                 stat="style"
-                icon={shown ? <SkillIcon skill={shown} size={16} /> : <span className="text-gi-muted">–</span>}
-                iconTip={styleName(shown) || t('fight.panel.noStyle')}
-                hero={<StyleValue side={hero} shown={shown} />}
-                enemy={<StyleValue side={enemy} shown={shown} />}
+                icon={<CombatGlyph name="fight" colour={GLYPH_COLOUR.text} />}
+                iconTip={t('fight.card.style')}
+                hero={<StyleValue side={hero} />}
+                enemy={<StyleValue side={enemy} />}
             />
             <StatRow
                 stat="hit"
@@ -367,37 +283,76 @@ export const FightStats = ({ view }) => {
 // The enemy's attacks, the effects, the elixirs
 // ---------------------------------------------------------------------------------------------
 
-/** An attack: its type in a small dark tile (gold when it was the last one), its name, the type named. */
-const Attack = ({ m, last }) => (
-    <Tooltip
-        title={m.name}
-        lines={[m.hits ? damageTypeName(m.type) : t('fight.moves.noHit'), m.effect, m.share != null ? t('fight.moves.share', { n: chanceFigure(m.share) }) : null, last ? t('fight.moves.lastMove') : null]}
-    >
-        <div className="flex items-center gap-2 cursor-help" style={{ minHeight: 26 }} data-fight-move={m.name} data-fight-move-last={last ? 'true' : 'false'}>
+/** How long a used attack's row flashes, in ms. */
+export const MOVE_FLASH_MS = 700;
+
+/**
+ * Which attack the enemy just made, for its row's flash: `{ name, n }` for `MOVE_FLASH_MS` after
+ * each swing, `n` counting up so the same move twice flashes twice. A swing without a named move
+ * (an enemy with no moves) flashes its plain Strike. Only while the fight is live.
+ */
+function useMoveFlash(heroId, live) {
+    const [flash, setFlash] = useState(null);
+    useEffect(() => {
+        if (!live || !heroId) return undefined;
+        let n = 0;
+        let timer = null;
+        const off = subscribeMoments((m) => {
+            if (m?.heroId !== heroId) return;
+            const swing = m.by === 'enemy' && (m.kind === MOMENT.MOVE || m.kind === MOMENT.HIT || m.kind === MOMENT.CRIT || m.kind === MOMENT.MISS);
+            if (!swing) return;
+            const next = { name: m.move || t('fight.moves.unnamed'), n: ++n };
+            clearTimeout(timer);
+            setFlash(next);
+            timer = setTimeout(() => setFlash(prev => (prev === next ? null : prev)), MOVE_FLASH_MS);
+        });
+        return () => {
+            off();
+            clearTimeout(timer);
+        };
+    }, [heroId, live]);
+    return live ? flash : null;
+}
+
+/**
+ * An attack: its type's icon in a small dark tile, its name and its chance; what it hits with and
+ * what else it does on hover. `flash` (a count) restarts the row's gold flash each time it is used.
+ */
+const Attack = ({ m, flash }) => (
+    <Tooltip title={m.name} lines={[m.hits ? damageTypeName(m.type) : t('fight.moves.noHit'), m.effect]}>
+        <div
+            className="relative flex items-center gap-2 cursor-help"
+            style={{ minHeight: 26 }}
+            data-fight-move={m.name}
+            data-fight-move-flash={flash ? 'true' : 'false'}
+        >
+            {flash ? <span key={flash} aria-hidden="true" className="gi-fight-move-flash absolute inset-0 pointer-events-none" /> : null}
             <span
-                className="shrink-0 flex items-center justify-center"
-                style={{ width: 24, height: 24, background: '#241a12', boxShadow: `inset 0 0 0 2px ${last ? GLYPH_COLOUR.gold : 'var(--color-ui-frame)'}` }}
+                className="relative shrink-0 flex items-center justify-center"
+                style={{ width: 24, height: 24, background: '#241a12', boxShadow: 'inset 0 0 0 2px var(--color-ui-frame)' }}
             >
-                <CombatGlyph name={m.hits ? damageTypeGlyph(m.type) : 'star'} colour={last ? GLYPH_COLOUR.gold : GLYPH_COLOUR.text} />
+                <CombatGlyph name={m.hits ? damageTypeGlyph(m.type) : 'star'} colour={GLYPH_COLOUR.text} />
             </span>
-            <span className={`ui-text-body font-bold ${last ? 'text-white' : 'text-gi-text'}`}>{m.name}</span>
-            <span className="ui-text-small text-gi-muted">{m.hits ? damageTypeName(m.type) : t('fight.moves.noHit')}</span>
-            {m.chance && <span className="ui-text-small text-gi-muted" data-fight-move-chance>{m.chance}</span>}
-            {last && <span className="ml-auto ui-text-small" style={{ color: 'var(--color-ui-gold)' }}>{t('fight.window.justUsed')}</span>}
+            <span className="relative ui-text-body font-bold text-gi-text">{m.name}</span>
+            {m.chance && <span className="relative ml-auto ui-text-small font-bold tabular-nums text-gi-text" data-fight-move-chance>{m.chance}</span>}
         </div>
     </Tooltip>
 );
 
-/** The enemy's attacks, the one it made last marked; an enemy without moves has its one plain Strike. */
-export const AttackList = ({ enemy }) => {
+/**
+ * The enemy's attacks, each row flashing as it is used (`heroId` and `live` say whose fight to
+ * listen to); an enemy without moves has its one plain Strike, every attack.
+ */
+export const AttackList = ({ enemy, heroId = null, live = false }) => {
+    const flash = useMoveFlash(heroId, live);
     const moves = enemy.moves?.length
         ? enemy.moves
-        : [{ name: t('fight.moves.unnamed'), hits: true, type: enemy.hitType, effect: null, share: null }];
+        : [{ name: t('fight.moves.unnamed'), hits: true, type: enemy.hitType, effect: null, share: 100, chance: chanceText(100) }];
     return (
         <div data-fight-moves>
             <div className="ui-text-small text-gi-muted pb-0.5">{t('fight.window.attacks', { enemy: enemy.name })}</div>
             <div className="flex flex-col gap-0.5">
-                {moves.map((m, i) => <Attack key={`${m.name}-${i}`} m={m} last={!!enemy.lastMove && m.name === enemy.lastMove} />)}
+                {moves.map((m, i) => <Attack key={`${m.name}-${i}`} m={m} flash={flash && flash.name === m.name ? flash.n : 0} />)}
             </div>
             {enemy.kinds == null ? (
                 <div className="ui-text-small text-gi-muted pt-0.5" data-fight-kinds="unknown">{t('fight.panel.unknownKinds')}</div>
@@ -649,6 +604,22 @@ export function resultWord(outcome) {
     return null;
 }
 
+/**
+ * How the fight ended, over the battle: Won, Lost or Fled in its colour on a dark band, while the
+ * window shows a finished fight. Hovering goes through it to the health bars.
+ */
+export const FightResult = ({ ended }) => {
+    const result = ended ? resultWord(ended.outcome) : null;
+    if (!result) return null;
+    return (
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none" data-fight-result={ended.outcome}>
+            <div className="gi-fight-result w-full flex justify-center py-2" style={{ background: 'rgba(10, 8, 6, 0.72)' }}>
+                <span className="ui-text-display ui-text-outline-2 font-bold tracking-wide" style={{ color: result.colour }}>{result.text}</span>
+            </div>
+        </div>
+    );
+};
+
 /** "Kira vs Goblin": the two names, "vs" muted. */
 const Title = ({ hero, enemy }) => (
     <span className="min-w-0 ui-text-title font-bold tracking-wide text-gi-text whitespace-nowrap overflow-hidden" data-fight-title>
@@ -663,9 +634,6 @@ const BREAK = <div aria-hidden="true" className="h-0.5 bg-white/10" />;
  * `onDragStart(pointerEvent)` is handed the title bar's press, to move the window.
  */
 export const FightPanelView = ({ view, fights, onClose, onMinimize = null, onDragStart = null, logOpen, onToggleLog, tab, onTab }) => {
-    const result = view.ended ? resultWord(view.ended.outcome) : null;
-    // Between fights the view is drawn from the last fight, so its record says how that one ended.
-    const resultLine = view.ended ? endText(fights?.last) : null;
     return (
         <PixelFrame kind={FRAME_KIND.CHAMFER} backdrop="fight" data-fight-panel={view.heroId} data-fight-live={view.live ? 'true' : 'false'} style={{ width: PANEL_W + 12 }}>
             <div className="relative flex flex-col" style={{ width: PANEL_W }}>
@@ -677,22 +645,17 @@ export const FightPanelView = ({ view, fights, onClose, onMinimize = null, onDra
                 >
                     <Title hero={view.hero.name} enemy={view.enemy.name} />
                     <span className="flex-1" />
-                    {result && <span className="ui-text-small font-bold whitespace-nowrap" data-fight-result={view.ended.outcome} style={{ color: result.colour }}>{result.text}</span>}
                     {onMinimize && <MinimizeButton onClick={onMinimize} data-fight-minimize={view.heroId} />}
                     {onClose && <CloseX onClick={onClose} data-fight-close={view.heroId} />}
                 </div>
-                {resultLine && (
-                    <div className="ui-text-small font-bold pl-1 pb-1 whitespace-nowrap overflow-hidden" data-fight-result-line={view.ended.outcome} style={{ color: result?.colour }}>
-                        {resultLine}
-                    </div>
-                )}
                 <div className="relative">
                     <FightArena view={view} />
+                    <FightResult ended={view.ended} />
                 </div>
                 <div className="flex flex-col gap-1.5 px-1 pt-1.5 pb-0.5">
                     <FightStats view={view} />
                     {BREAK}
-                    <AttackList enemy={view.enemy} />
+                    <AttackList enemy={view.enemy} heroId={view.heroId} live={view.live} />
                     {BREAK}
                     <FightEffects view={view} />
                     {BREAK}

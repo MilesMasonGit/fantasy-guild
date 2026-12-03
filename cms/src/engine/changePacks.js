@@ -187,6 +187,27 @@ function masteryLadderErrors(value, label) {
 }
 
 /**
+ * A Token record's retired lifecycle fields, as sentences: a pack writes the new field instead. The
+ * shipped data may still hold them (the game reads them as a bridge); only a pack is refused.
+ */
+function retiredTokenFieldErrors(value, label) {
+    const out = [];
+    if (value.endChance !== undefined) {
+        out.push(`${label}: "value.endChance" is retired; a node that comes back holds Charges: write "value.uses", a whole number of 1 or more, and leave the chance out.`);
+    }
+    return out;
+}
+
+/** A recipe's retired crop fields, as sentences: a crop holds harvests, a whole count. */
+function retiredCropFieldErrors(value, label) {
+    const crop = isPlainObject(value.crop) ? value.crop : null;
+    if (!crop) return [];
+    return ['load', 'endChance']
+        .filter((field) => crop[field] !== undefined)
+        .map((field) => `${label}: "value.crop.${field}" is retired; a crop holds harvests: write "value.crop.harvests", a whole number of 1 or more, and leave the ${field === 'load' ? 'load' : 'chance'} out.`);
+}
+
+/**
  * Check a parsed pack. Returns `{ ok: true }` or `{ ok: false, errors: [...] }`, each error a
  * sentence an agent can act on. `fileName`, when given, must be `<pack id>.json`.
  */
@@ -258,6 +279,8 @@ export function validatePack(pack, { fileName } = {}) {
                 } else {
                     errors.push(...planErrors(value.plan, label, kind));
                 }
+                if (kind === 'token') errors.push(...retiredTokenFieldErrors(value, label));
+                if (kind === 'recipe') errors.push(...retiredCropFieldErrors(value, label));
             }
         }
         if (kind === 'skillPerks' && typeof id === 'string' && id && !isSkillId(id)) {

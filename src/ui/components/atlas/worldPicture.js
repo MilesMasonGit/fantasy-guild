@@ -175,7 +175,8 @@ const put = (data, i, c) => {
  * Paint the world beneath the tiles.
  *
  * @param {object} args
- * @param {Array<{q: number, r: number, ring: number, kit?: string}>} args.cells every cell of the world
+ * @param {Array<{q: number, r: number, ring: number, kit?: string}>} args.cells the cells shown: land
+ *   no cell covers is fog
  * @param {number} args.rings the rings shown: their tiles cast shadows, and the fog starts past them
  * @param {Record<string, {width: number, height: number, data: ArrayLike<number>}>} [args.symbols]
  *   the owner's 8 x 8 symbol per land, drawn in place of the code's
@@ -342,19 +343,20 @@ function edgeKind(a, b) {
 }
 
 /**
- * The ring lines: every edge where a shown cell meets a cell of a further ring (the outer edge of
- * the rings shown too), never round the Hall's cell; and the corners they meet at. In art px from
- * the Hall's middle, on the world (the rope is drawn lifted to the tiles' tops).
+ * The rope's line: the outer edge of one ring (`worldMapLayout.ropeRing`), each edge where a shown
+ * cell of that ring meets a cell further out, never round the Hall's cell; and the corners they
+ * meet at. In art px from the Hall's middle, on the world (the rope is drawn lifted to the tiles'
+ * tops).
  *
- * @param {Array<{q: number, r: number, ring: number}>} cells
- * @param {number} rings the rings shown
+ * @param {Array<{q: number, r: number, ring: number}>} cells the cells shown
+ * @param {number} ring the ring the rope goes round
  * @param {(cell: object) => {x: number, y: number}} centreOf a cell's middle in art px
  */
-export function ringEdges(cells, rings, centreOf) {
+export function ringEdges(cells, ring, centreOf) {
     const edges = [];
     const corners = new Map();
     for (const cell of cells) {
-        if (cell.ring === 0 || cell.ring > rings) continue;
+        if (cell.ring === 0 || cell.ring !== ring) continue;
         const o = centreOf(cell);
         for (const [dq, dr] of AXIAL) {
             if (ringOf(cell.q + dq, cell.r + dr) <= cell.ring) continue;

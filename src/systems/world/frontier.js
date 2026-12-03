@@ -1,11 +1,15 @@
 // which cells are settled, which can be settled next, and what a cell asks against what the guild has (pure)
 
-import { cellId, neighbours } from './hex.js';
+import { cellId, neighbours, ringCells, parseCellId, ringOf } from './hex.js';
+import { STRICT_RINGS } from '../../config/worldTablesShape.js';
 
 /**
  * The world map's reading of a world: each cell is **settled** (the guild has a Region there, the
  * Hall's cell always), **frontier** (not settled, beside a settled cell: the guild may settle it
  * now) or **beyond** (further out; its contents show, but it cannot be settled yet).
+ *
+ * The map shows the strict rings whole and, past them, only the settled cells and the cells beside
+ * them in rings the guild may settle ({@link shownIds}); a world holds at least those cells.
  *
  * A cell's price ({@link priceRows}) is its `requires` read against what the guild has: each item
  * against the Bank, each skill against the best level any hero has reached. Settling pays all of
@@ -18,12 +22,21 @@ export const HALL_CELL = cellId(0, 0);
 
 export const CELL_STATE = Object.freeze({ SETTLED: 'settled', FRONTIER: 'frontier', BEYOND: 'beyond' });
 
-/** The settled cells' ids: the Hall's, and each one a Region names (`region.cellId`). */
+/** Whether `id` names a cell of this world's grid, whether or not the world holds it yet. */
+function onGrid(world, id) {
+    const at = parseCellId(id);
+    return !!at && !!world && ringOf(at) <= world.rings;
+}
+
+/**
+ * The settled cells' ids: the Hall's, and each one a Region names (`region.cellId`) that the world
+ * holds or that lies on its grid (a place past the strict rings the world has not generated yet).
+ */
 export function settledIds(world, regions = []) {
     const ids = new Set([HALL_CELL]);
-    const exists = new Set((world?.cells || []).map(c => c.id));
+    const held = new Set((world?.cells || []).map(c => c.id));
     for (const r of regions) {
-        if (typeof r?.cellId === 'string' && exists.has(r.cellId)) ids.add(r.cellId);
+        if (typeof r?.cellId === 'string' && (held.has(r.cellId) || onGrid(world, r.cellId))) ids.add(r.cellId);
     }
     return ids;
 }
@@ -33,6 +46,31 @@ export function settledInRing(world, settled, ring, exceptId = null) {
     let n = 0;
     for (const cell of world?.cells || []) if (cell.ring === ring && cell.id !== exceptId && settled.has(cell.id)) n++;
     return n;
+}
+
+/**
+ * The cells the world map shows, by id: every cell of the strict rings, every settled cell, and past
+ * the strict rings each cell beside a settled one whose ring the guild may settle (`ringOpen`, its
+ * Guild Hall star lit). Only these are generated past the strict rings (`generate.generateFarCells`).
+ *
+ * @param {{rings: number}|null} world
+ * @param {Set<string>} settled the settled cells' ids ({@link settledIds})
+ * @param {(ring: number) => boolean} [ringOpen]
+ */
+export function shownIds(world, settled, ringOpen = () => true) {
+    const out = new Set();
+    if (!world) return out;
+    const strict = Math.min(STRICT_RINGS, world.rings);
+    for (let n = 0; n <= strict; n++) for (const c of ringCells(n)) out.add(cellId(c.q, c.r));
+    for (const id of settled) {
+        if (!onGrid(world, id)) continue;
+        out.add(id);
+        for (const n of neighbours(parseCellId(id))) {
+            const ring = ringOf(n);
+            if (ring > strict && ring <= world.rings && ringOpen(ring)) out.add(cellId(n.q, n.r));
+        }
+    }
+    return out;
 }
 
 /** Each cell's state, by id. */

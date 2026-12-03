@@ -42,12 +42,9 @@ withoutShippedPerks();
  *
  * Fights and refills, the same through the catch-up as in the plain loop's 1000 ms steps (the
  * combat catch-up's own standard): a hunter at an enemy camp whose goblins come one at a time, and
- * woodcutters waiting on trees that rest by chance and refill.
+ * woodcutters waiting on trees that rest once their charges are spent and refill.
  *
- * ⚠️ A ripe Field finishes by chance, and within one 1000 ms step the cycles that end in it roll in
- * the mat's order, not the order they ended in, so small and big steps would roll different numbers
- * for it: the crop here authors a sure end (`endChance: 100`), one harvest a sowing, to keep the
- * small and big steps comparable. The catch-up against 1000 ms steps rolls alike either way.
+ * The crop here gives one harvest a sowing, so its Field sows again after every cycle.
  */
 
 const NOW = 1_800_000_000_000;
@@ -73,7 +70,7 @@ registerRecipePools({
         id: CROP, name: 'CCU Wheat', levelRequirement: 1, durationMs: 1300, xp: 1, stationKinds: ['field'],
         inputs: [{ itemId: SEED, quantity: 1 }],
         outputs: [{ itemId: WHEAT, chance: 100, minQty: 1, maxQty: 1 }],
-        crop: { growMs: 6_570, endChance: 100 }
+        crop: { growMs: 6_570, harvests: 1 }
     }]
 });
 
@@ -90,7 +87,7 @@ registerTokenTypes({
     ccu_farmstead: camp('ccu_farmstead', 'CCU Farmstead', 'farming'),
     /** Used up in three cycles and gone. */
     ccu_tree: plain('ccu_tree', 'CCU Tree', { uses: 3, requiresHero: true, config: chop(2_300) }),
-    /** Rests by chance (one in three) and refills where it stands. */
+    /** Rests after its three charges and refills where it stands. */
     ccu_resting_tree: plain('ccu_resting_tree', 'CCU Resting Tree', {
         uses: 3, requiresHero: true, respawn: { mode: 'refill', afterMs: 9_500 }, config: chop(2_300)
     }),

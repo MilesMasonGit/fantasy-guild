@@ -571,9 +571,9 @@ export function buildWorld(content = {}, { tierLevels = null } = {}) {
         const crop = isObject(recipe.crop);
         const recipeGate = gate(recipe.skill, recipe.levelRequirement);
         const terms = crop ? cropTermsOf(recipe) : null;
-        // A crop's seed is paid once a sowing, which then gives `load` harvests.
+        // A crop's seed is paid once a sowing, which then gives its `harvests`.
         const inputs = crop
-            ? terms.seeds.map(s => ({ key: itemKey(s.itemId), quantity: s.quantity / terms.load }))
+            ? terms.seeds.map(s => ({ key: itemKey(s.itemId), quantity: s.quantity / terms.harvests }))
             : inputsOf(recipe.inputs);
 
         if (building) {

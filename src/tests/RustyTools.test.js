@@ -18,7 +18,7 @@ import * as HeroTools from '../systems/equipment/HeroTools.js';
 import { applyDefeatPenalties } from '../systems/combat/DefeatPenalties.js';
 import { BOARD_EVENTS } from '../systems/board/boardEvents.js';
 import { getItem } from '../config/registries/itemRegistry.js';
-import { getTokenType } from '../config/registries/tokenRegistry.js';
+import { getTokenType, tokenStartingUses } from '../config/registries/tokenRegistry.js';
 import { breakChanceOf } from '../config/registries/itemBreak.js';
 import { toolOf, neededToolOf } from '../config/registries/toolKinds.js';
 import { markHeld } from '../systems/equipment/heldCopies.js';
@@ -138,9 +138,8 @@ describe('⭐ a Rusty tool works like a copper one, and breaks only as a cycle e
         const run = listen();
         play(60_000);
         run.stop();
-        // The vein runs out by chance, one in five: this draw is under that, so its first cycle is its
-        // last; the pick's roll misses on it all the same.
-        expect(run.seen.cycles).toBe(1);
+        // The vein holds its charges, a cycle each, then rests; the pick's roll misses on every one.
+        expect(run.seen.cycles).toBe(tokenStartingUses('token_copper_ore_vein'));
         expect(Respawn.isResting(BoardState.getTokenById(ids.tokenId))).toBe(true);
         expect(landed(ORE)).toBeGreaterThanOrEqual(run.seen.cycles);
         expect(run.seen.breaks).toEqual([]);

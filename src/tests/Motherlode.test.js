@@ -23,7 +23,7 @@ import { registerTokenTypes } from '../config/registries/tokenRegistry.js';
 import { registerEffects } from '../config/registries/effectRegistry.js';
 import { registerSkillPerks } from '../config/registries/perkRegistry.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
-import { tokenCardModel, CARD_BLOCK, endsCellOf } from '../ui/components/board/tokenCard.js';
+import { tokenCardModel, CARD_BLOCK } from '../ui/components/board/tokenCard.js';
 import { effectBreakdown, EFFECT_KEY } from '../systems/board/EffectBreakdown.js';
 import { EFFECT_GLYPH } from '../ui/components/board/effectBadgeText.js';
 import { t } from '../i18n/index.js';
@@ -40,9 +40,9 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
  * ⭐ Motherlode (brief 800 P1, Mining 99): a vein worked by a hero holding it never rests. The perk
  * is Can't Run Out (`NEVER_RUNS_OUT`, one effect with Faith's blessing) narrowed to Mining, a chance
  * read once by the cycle before it spends (`CycleSavings.neverRunsOut`): on a hit the cycle spends
- * none of the vein's charges, so its end roll (860 R1) is never drawn. At 100 % that is every cycle
- * and draws nothing; below 100 it is one draw a cycle that would spend. A Token that counts down is
- * kept the same way, since what is skipped is the whole spend.
+ * none of the vein's charges, so it never runs down. At 100 % that is every cycle and draws nothing;
+ * below 100 it is one draw a cycle that would spend. A Token that leaves the mat when spent is kept
+ * the same way, since what is skipped is the whole spend.
  */
 
 const mining = {
@@ -190,10 +190,9 @@ describe('read once, before the cycle spends', () => {
         expect(CycleSavings.neverRunsOut(vein.id, 'mining')).toBe(true);
     });
 
-    it('a spend outside a cycle is not kept: the end roll itself reads no rule', () => {
+    it('a spend outside a cycle is not kept: the spend itself reads no rule', () => {
         const vein = worked('ml_vein', 'master');
-        rollsAt(0);
-        expect(Charges.applyDelta(vein, -1, { heroId: 'master' })).toMatchObject({ applied: -1, remaining: 0, depleted: true });
+        expect(Charges.applyDelta(vein, -vein.usesRemaining, { heroId: 'master' })).toMatchObject({ remaining: 0, depleted: true });
         expect(Respawn.isResting(vein)).toBe(true);
     });
 });
@@ -208,7 +207,7 @@ describe('on the mat', () => {
     }
     const ore = () => InventoryManager.getItemCount('fixture_copper_ore') + SpriteLayer.countOnBoard('fixture_copper_ore');
 
-    it('the master\'s vein never rests, every roll under its chance; the novice\'s rests each time', () => {
+    it('the master\'s vein never rests; the novice\'s rests once its charges are spent', () => {
         const FAR = { x: AT.x + 700, y: AT.y };
         const mastered = placeAt('ml_vein', AT.x, AT.y);
         const other = placeAt('ml_vein', FAR.x, FAR.y);
@@ -227,7 +226,7 @@ describe('on the mat', () => {
     });
 });
 
-describe('the card says a kept vein will not run out', () => {
+describe('the card\'s Charges cell: a kept vein holds its count', () => {
     function workedBy(heroId) {
         const vein = placeAt('ml_vein', AT.x, AT.y);
         TileModifiers.rebuildAround([AT]);
@@ -236,27 +235,23 @@ describe('the card says a kept vein will not run out', () => {
         expect(BoardState.workerOf(vein.id)).toBe(heroId);
         return vein;
     }
+    /** Two cycles' worth of ticks more. */
+    const workOn = () => { for (let t = 0; t < 2000; t += 100) BoardRunner.tick(100); };
     const cycleOf = (vein) => tokenCardModel('ml_vein', vein.id).blocks.find(b => b.id === CARD_BLOCK.CYCLE);
 
-    it('a Motherlode hero on it: the Ends cell says Never, while it is worked with Can\'t Run Out', () => {
-        const block = cycleOf(workedBy('master'));
-        expect(block).toMatchObject({ endChance: 20, keeps: 100 });
-        const cell = endsCellOf(block);
-        expect(cell.text).toBe('Never');
-        expect(cell.tip).toMatch(/won.t run out while it is worked/i);
-        expect(cell.tip).toContain('Can\'t Run Out');
+    it('a Motherlode hero on it: its five charges stay five, and the card says no chance', () => {
+        const vein = workedBy('master');
+        workOn();
+        const block = cycleOf(vein);
+        expect(block).toMatchObject({ uses: 5, full: 5 });
+        expect(block).not.toHaveProperty('endChance');
     });
 
-    it('a hero without it: 1 in 5, as before', () => {
-        const block = cycleOf(workedBy('novice'));
-        expect(block).toMatchObject({ endChance: 20, keeps: 0 });
-        expect(endsCellOf(block)).toEqual({ text: '1 in 5', tip: 'Each round of work has a 1 in 5 chance to be its last' });
-    });
-
-    it('a part chance shortens the odds by what it keeps: 1 in 5 kept half the time is 1 in 10', () => {
-        expect(endsCellOf({ endChance: 20, keeps: 50 })).toEqual({
-            text: '1 in 10', tip: 'Each round of work has a 1 in 10 chance to be its last (Can\'t Run Out keeps 50% of rounds)'
-        });
+    it('a hero without it: the count goes down a cycle at a time', () => {
+        const vein = workedBy('novice');
+        workOn();
+        expect(cycleOf(vein).uses).toBeLessThan(5);
+        expect(cycleOf(vein).full).toBe(5);
     });
 });
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Users, Trees, House, Skull, Gem, Search, SlidersHorizontal } from 'lucide-react';
 import { PixelFrame, FRAME_KIND } from '../base/PixelFrame.jsx';
 import { KitButton, KIT_BUTTON_TONE } from '../base/KitButton.jsx';
@@ -9,6 +9,7 @@ import { t } from '../../../i18n/index.js';
 import { EventBus } from '../../../systems/core/EventBus.js';
 import { ENGINE_EVENTS } from '../../../systems/core/engineEvents.js';
 import { DOCK_STRIP_PX } from '../dock/dockHeroView.js';
+import { useLiveMatEdges } from './MatFitContext.jsx';
 import { MAP_MODE, setMapMode } from '../../hooks/useMapMode.js';
 import {
     FIND_CATEGORY, useMatFind, useFindText, setFindCategory, setFindText, clearMatFind
@@ -36,6 +37,18 @@ export const FIND_BUTTONS = Object.freeze([
 export const CONTROLS_BUTTON_PX = DOCK_STRIP_PX - 4;
 /** The panel's width, px: the rows' words and the search box fit on one line each. */
 export const CONTROLS_PANEL_PX = 216;
+
+/**
+ * How far the Controls step in from the start of the screen's foot (`rowLeft`), px, so the button
+ * starts where the mat's drawn left edge does (`matLeft`). Never back past the row's start: a mat
+ * reaching under the bubbles' column leaves the button at the column's edge, still under the mat.
+ * ⚠️ A mat narrower than its column is centred in it, so its left edge is not the column's: pinned
+ * to the column, the button sat beside the bubbles, left of the mat.
+ */
+export function controlsShiftPx(matLeft, rowLeft) {
+    if (!Number.isFinite(matLeft) || !Number.isFinite(rowLeft)) return 0;
+    return Math.max(0, Math.round(matLeft - rowLeft));
+}
 
 const LIT_CLS = 'bg-black/50 border-[var(--color-ui-white)] text-white';
 const click = () => EventBus.publish(ENGINE_EVENTS.AUDIO_PLAY, { clip: 'button_click' });
@@ -120,8 +133,8 @@ const ControlsPanel = () => {
 };
 
 /**
- * The Controls button, under the mat at the left: the first thing in the hero bar's row, the
- * heroes starting after it. A kit button (`KitButton`). A click opens the panel upward over the
+ * The Controls button, under the mat's left end: the first thing in the hero bar's row, stepped in
+ * to start where the mat does (`controlsShiftPx`), the heroes starting after it. A kit button (`KitButton`). A click opens the panel upward over the
  * mat's corner: Demolish (the map mode), Search's Heroes, Nodes, Buildings, Enemies and Items (each
  * lights every match while hovered) and the search box (lights what it names while it has text;
  * `matFind.js` says what matches). A second click, Esc or a click outside closes it, and closing
@@ -160,14 +173,30 @@ export const MatControls = ({ away = false }) => {
     }, [away, close]);
     useEffect(() => () => clearMatFind(), []);
 
+    // Under the mat's left end, wherever the mat is centred.
+    const edges = useLiveMatEdges();
+    const [shift, setShift] = useState(0);
+    useLayoutEffect(() => {
+        const measure = () => {
+            const row = rootRef.current?.parentElement;
+            if (!row || !edges) return;
+            const next = controlsShiftPx(edges.left, row.getBoundingClientRect().left);
+            setShift(prev => (prev === next ? prev : next));
+        };
+        measure();
+        window.addEventListener('resize', measure);
+        return () => window.removeEventListener('resize', measure);
+    }, [edges]);
+
     const modeOn = mode === MAP_MODE.DEMOLISH;
     return (
         <div
             ref={rootRef}
             data-mat-controls
             data-away={away ? 'true' : undefined}
+            data-shift={shift}
             className="relative shrink-0 z-(--z-hero-bar) select-none pointer-events-auto"
-            style={{ width: DOCK_STRIP_PX, height: DOCK_STRIP_PX, visibility: away ? 'hidden' : undefined }}
+            style={{ width: DOCK_STRIP_PX, height: DOCK_STRIP_PX, marginLeft: shift || undefined, visibility: away ? 'hidden' : undefined }}
         >
             {open && !away && <ControlsPanel />}
             <div data-mat-controls-frame style={{ width: CONTROLS_BUTTON_PX, height: CONTROLS_BUTTON_PX }}>

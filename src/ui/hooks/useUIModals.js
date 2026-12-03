@@ -1,4 +1,5 @@
 import { useState, useCallback, useMemo } from 'react';
+import { getGuidebook, closeGuidebook } from '../components/limes/guidebookStore.js';
 
 /**
  * useUIModals
@@ -79,7 +80,21 @@ export const useUIModals = () => {
         }
     }, [fullscreenView, drawerState.panes, isSettingsOpen, isShopOpen]);
 
+    // Settings and the Guidebook are windows over the open screen, one at a time: Settings opens
+    // without closing the screen and replaces the Guidebook; any other bubble closes both, and
+    // the bubble of the screen already under them only uncovers it.
     const navToggle = useCallback((target) => {
+        const windowOpen = isSettingsOpen || getGuidebook().open;
+        if (target === 'settings' && !isSettingsOpen) {
+            closeGuidebook();
+            setIsSettingsOpen(true);
+            return;
+        }
+        if (target !== 'settings' && windowOpen) {
+            closeGuidebook();
+            setIsSettingsOpen(false);
+            if (isNavActive(target)) return;
+        }
         if (isNavActive(target)) {
             if (FULLSCREEN_TARGETS.has(target)) setFullscreenView(null);
             else if (DRAWER_TARGETS.has(target)) setDrawerState({ panes: [] });
@@ -87,9 +102,7 @@ export const useUIModals = () => {
             else if (target === 'settings') setIsSettingsOpen(false);
             return;
         }
-        // Close everything now, then open the target next frame. Settings is a Headless UI
-        // Dialog whose click-outside handling races a same-click switch, and the dialog never
-        // shows.
+        // Close everything now, then open the target next frame.
         setFullscreenView(null);
         setDrawerState({ panes: [] });
         setIsSettingsOpen(false);
@@ -101,10 +114,9 @@ export const useUIModals = () => {
                     ? { panes: [target] }
                     : { panes: [] }
             );
-            setIsSettingsOpen(target === 'settings');
             setIsShopOpen(target === SHOP_TARGET);
         });
-    }, [isNavActive]);
+    }, [isNavActive, isSettingsOpen]);
 
     const fullscreenOpen = useCallback((view) => setFullscreenView(view), []);
     const fullscreenClose = useCallback(() => setFullscreenView(null), []);

@@ -39,6 +39,23 @@ vi.mock('../systems/core/NotificationSystem.js', () => ({
 vi.mock('../systems/progression/RegistryManager.js', () => ({
     RegistryManager: { recordItemGain: vi.fn() }
 }));
+/**
+ * Sprite masks that load only when asked for (`preloadAlphaMask`), as a sprite's does in the game
+ * until the pointer is first tested against it. jsdom loads no images.
+ */
+const lateMasks = vi.hoisted(() => new Map());
+vi.mock('../ui/utils/alphaHitTest.js', async (importOriginal) => {
+    const actual = await importOriginal();
+    return {
+        ...actual,
+        preloadAlphaMask: (src) => {
+            const mask = lateMasks.get(src);
+            if (!mask) return actual.preloadAlphaMask(src);
+            actual.setAlphaMaskForTests(src, mask);
+            return Promise.resolve(mask);
+        }
+    };
+});
 /** Tokens the player may not move now, as an enemy in a fight is (`Movable.canPlayerMove`). */
 const refused = new Set();
 vi.mock('../systems/board/Movable.js', async (importOriginal) => {
@@ -72,6 +89,13 @@ registerTokenTypes({
     hm_foundation: {
         id: 'hm_foundation', name: 'HM Foundation', rarity: 'common', theme: 'fixture', uses: 1,
         sprite: 's_nature', foundation: { kind: 'wood', skill: 'hm_build' }
+    },
+    // Its own sprite, so its mask is cached by no other test.
+    hm_late_station: {
+        id: 'hm_late_station', name: 'HM Late Station', tokenType: 'station', rarity: 'common', theme: 'fixture', uses: null,
+        sprite: 's_hm_late_station',
+        config: { skill: 'hm_skill', skillRequired: 1, cycleTimeMs: 2000, xp: 1, inputs: [], outputs: [] },
+        statements: [{ id: 'stm_hm_late_station', keyword: KEYWORD.STATION, payload: { skill: 'hm_skill' } }]
     }
 });
 registerRecipePools({
@@ -252,7 +276,8 @@ describe('⭐ one moment at 0.4 s', () => {
         pointAt(root, t);
         later(RING_REST_MS);
         expect(FLOAT_PEAK_ART_PX).toBe(Math.max(...BOB_STOPS));
-        expect(speechOf(container, t.id).getAttribute('data-anchor')).toBe(String(artTop + 16 * ART - FLOAT_PEAK_ART_PX * ART));
+        // A Token waiting for a choice keeps its bubble on the resting top.
+        expect(speechOf(container, t.id).getAttribute('data-anchor')).toBe(String(artTop + 16 * ART));
         expect(parseFloat(nameOf(container, t.id).style.top)).toBe(artTop + 48 * ART);
     });
 });
@@ -276,6 +301,39 @@ describe('⭐ a choice waiting: "Pick Recipe" at rest, the skill icon in the cen
         expect(skillLineOf(container, s.id).textContent).toBe('hm_skill');
         expect(skillLineOf(container, s.id).hasAttribute('data-token-level')).toBe(false);
         expect(container.querySelector(BADGES)).toBeNull();
+    });
+
+    it('⭐ the "Pick Recipe" bubble stays where it rests when the hover lifts the art', () => {
+        const s = placeAt('hm_station', 600, 500);
+        const { container, root } = mount();
+        const rest = speechOf(container, s.id).getAttribute('data-anchor');
+        const restBottom = speechOf(container, s.id).style.bottom;
+        pointAt(root, s);
+        later(RING_REST_MS);
+        expect(lifted(container, s.id)).toBe(true);
+        expect(speechOf(container, s.id).getAttribute('data-anchor')).toBe(rest);
+        expect(speechOf(container, s.id).style.bottom).toBe(restBottom);
+    });
+
+    it('⭐ the bubble stands on the art\'s drawn top at rest, before the pointer has ever touched the art', async () => {
+        const src = tokenSpritePath('hm_late_station');
+        expect(src).toBeTruthy();
+        // The sprite's opaque part starts 3 art pixels down.
+        const mask = { width: 64, height: 64, data: new Uint8Array(64 * 64) };
+        for (let y = 3; y < 60; y++) for (let x = 4; x < 60; x++) mask.data[y * 64 + x] = 255;
+        lateMasks.set(src, mask);
+        const s = placeAt('hm_late_station', 600, 500);
+        const { container, root } = mount();
+        await act(async () => {});
+        const box = parseFloat(artBox(container, s.id).style.width);
+        const artTop = (box - 64 * ART) / 2;
+        const drawnTop = String(artTop + 3 * ART);
+        expect(speechOf(container, s.id).getAttribute('data-anchor')).toBe(drawnTop);
+        const restBottom = speechOf(container, s.id).style.bottom;
+        pointAt(root, s);
+        later(RING_REST_MS);
+        expect(speechOf(container, s.id).getAttribute('data-anchor')).toBe(drawnTop);
+        expect(speechOf(container, s.id).style.bottom).toBe(restBottom);
     });
 
     it('⭐ a Foundation says "Pick Building"; rested on, its build skill in its centre, its reach ring with the name', () => {

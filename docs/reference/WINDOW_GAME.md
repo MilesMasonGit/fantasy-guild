@@ -52,7 +52,7 @@ see [`TESTING.md`](TESTING.md), "Running the game for verification".)
 | `EventClock` | events landing on the mat every 45 to 75 minutes (brief 640) | `clockMs()`, `waitMs()`, `nextEventInMs()`, `eventTokenOnMat()`, `landNext()`, `landNow(eventId)`, `isEnabled()` |
 | `EnemyMotion` | enemies' camps (tethers) and their step to open space before a crowded fight | `isWalking`, `bodyOf`, `tetherOf` |
 | `Atlas` | Regions and travel | `list()`, `activeRegion()`, `travel(id)`, `devCreateEmptyRegion()`, `devPreview(names)`, `devSettle(names, seed)` |
-| `World` | the run's hex world, generated at a new game, and settling its places | `currentWorld()`, `cellStatesNow()`, `priceOf(cell)`, `settleCell(id)`, `writePlace(cell)`, `arriveAt(region, mat)`, `activeCellId()`, `previewWorld(seed)`, `describeWorld(world)`, `findingsOf(world)` |
+| `World` | the run's hex world, generated at a new game, and settling its places | `currentWorld()`, `cellStatesNow()`, `shownCellIds()`, `growWorld()`, `priceOf(cell)`, `settleCell(id)`, `writePlace(cell)`, `arriveAt(region, mat)`, `activeCellId()`, `previewWorld(seed)`, `describeWorld(world)`, `findingsOf(world)` |
 | `TimeManager` | the delta between ticks (no pause; the game's clock is `time.gameTimeMs` in the save) | `update()`, `consumeOverflow()` |
 | `GuildUpgradeManager` | the Guild Hall upgrade tree | `getRanks()`, `canAfford(...)`, `purchase(...)` |
 | `GameLoop` | the tick loop | `runHandlers(ms)`, `stop()`, `start()`, `getTickCount()` |

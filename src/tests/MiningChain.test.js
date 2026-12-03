@@ -5,7 +5,8 @@ import { familyOf } from '../systems/board/SpawnerSystem.js';
 import { auditLifecycleBlocks } from '../systems/core/lifecycleAudit.js';
 import { SKILLS } from '../config/registries/skillRegistry.js';
 import { expandBearer } from '../systems/effects/effectLibrary.js';
-import { REST_RULE, restRuleEndChance } from '../../cms/src/engine/balanceRules.js';
+import { REST_RULE, restRuleCharges } from '../../cms/src/engine/balanceRules.js';
+import { chargesOf } from '../config/registries/tokenConstants.js';
 import { BOOST_RULE } from '../../cms/src/engine/boostPack.js';
 
 /**
@@ -95,9 +96,9 @@ describe('The Mining chain in shipped data (7.2)', () => {
                 expect(vein.config.outputs[0].chance).toBe(100);
                 expect(vein.needsTool).toEqual({ kind: 'pickaxe', minTier: 1 });
                 expect(vein.acceptedTokens || []).toEqual([]);
-                // About 15 s of work, then back in about a minute (BALANCE_RULES section 2).
-                expect(vein.uses).toBeUndefined();
-                expect(vein.endChance).toBe(restRuleEndChance(vein.config.cycleTimeMs));
+                // About 15 s of work, then back in about a minute (BALANCE_RULES section 2): its charges
+                // (its retired chance bridged to a count until the numbers pack writes them).
+                expect(chargesOf(vein)).toBe(restRuleCharges(vein.config.cycleTimeMs));
                 expect(vein.staysPut).toBe(true);
                 expect(vein.respawn).toMatchObject({ mode: 'refill', afterMs: REST_RULE.restMs });
             });
@@ -110,8 +111,10 @@ describe('The Mining chain in shipped data (7.2)', () => {
 
     it('the lifecycle audit has no errors about the chain', () => {
         const ids = new Set(CHAIN.flatMap((c) => [c.mine, c.worked]));
+        // A retired chance still authored is the bridge's warning, gone once the numbers pack writes charges.
+        const bridged = (f) => f.severity === 'warning' && f.field === 'endChance';
         const findings = auditLifecycleBlocks({ tokens: expanded, items, recipes, skills: SKILLS })
-            .filter((f) => f.severity === 'error' || ids.has(f.entityId));
+            .filter((f) => (f.severity === 'error' || ids.has(f.entityId)) && !bridged(f));
         // Only the allowed "spawns for free" warning (decided per Token), and
         // only the Quarry still spawns.
         expect(findings.map((f) => [f.severity, f.entityId, f.field]).sort()).toEqual(

@@ -18,7 +18,8 @@ import {
 } from './encyclopediaChart.js';
 import { EntrySprite, Tick, heroHas, isCollected, unscroll, SPRITE_PX } from './encyclopediaParts.jsx';
 import { levelNeed } from '../../../systems/core/levelNeed.js';
-import { masteryLinesOf } from './encyclopediaMastery.js';
+import { entryMasteryOf } from './encyclopediaMastery.js';
+import { MasterySection } from '../board/LaboratoryCard.jsx';
 
 /**
  * The ink the chart's lines are drawn in on the parchment: `--color-ui-ink`'s value, written out.
@@ -100,6 +101,21 @@ export function oddsText(node) {
 const haveOf = (entry) => (entry?.kind === KIND.ITEM ? Math.floor(availableOf(entry.id) || 0) : null);
 const count = (n) => Number(n || 0).toLocaleString('en-US');
 
+/** A pan moved `dx` to the right. */
+const shifted = (view, dx) => (dx ? { x: view.x + dx, y: view.y } : view);
+
+/**
+ * The pan that keeps `target` (and `focus` in it) in `sight`, the part of the window `sight.shift`
+ * in from its left edge, moving `view` no further than it must.
+ */
+const keepInPart = (view, sight, target, focus = target) => shifted(keepInSight(shifted(view, -sight.shift), sight, target, focus), sight.shift);
+
+/**
+ * A box centred in the whole window, as with no pane, then out from under the pane: the chart stays
+ * where it always stands unless the pane would cover the box.
+ */
+const centreClear = (viewport, sight, box) => keepInPart(centreOn(viewport, box), sight, box);
+
 /** The box of a node in a layout, by id. */
 function boxOf(layout, id) {
     const n = layout.nodes.find(x => x.id === id);
@@ -109,8 +125,11 @@ function boxOf(layout, id) {
 /** How long the growing stages a mark folds take, end to end. */
 const growMsOf = (book, through) => (through || []).reduce((sum, k) => sum + (Number(book.entryOf(k)?.def?.grows?.afterMs) || 0), 0);
 
-/** The card a box shows while the pointer rests on it: what it is, what you have, this run's totals. */
-const EntryCard = ({ book, entry, node, have, startName, got, hint }) => {
+/**
+ * The card a box shows while the pointer rests on it: what it is, what you have, this run's totals;
+ * its mastery unless the inspection pane already shows it (`paneShows`).
+ */
+const EntryCard = ({ book, entry, node, have, startName, got, hint, paneShows }) => {
     const lines = [];
     if (have != null) {
         const need = node.side === 'in' ? needText(node.need) : null;
@@ -127,8 +146,7 @@ const EntryCard = ({ book, entry, node, have, startName, got, hint }) => {
     if (starts.length) lines.push(t('encyclopedia.alsoFrom', { ways: starts.map(w => t(`encyclopedia.via.${w}`)).join(', ') }));
     // A Guild Hall track's every rank, which its box has room only to sum up.
     if (node.ranks) lines.push(t('encyclopedia.hallRanks', { star: node.star ?? '', ranks: ranksText(node.ranks) }));
-    // A node kind's Science mastery: the guild's rank in it and the next buff.
-    lines.push(...masteryLinesOf(entry));
+    const mastery = paneShows ? null : entryMasteryOf(entry);
     return (
         <div data-codex-card={entry.key} className="flex flex-col gap-1">
             {entry.kind === KIND.ITEM && <ItemInfo item={entry.def} name={false} details />}
@@ -139,7 +157,8 @@ const EntryCard = ({ book, entry, node, have, startName, got, hint }) => {
                 <p className="text-white/85 leading-snug">{t('encyclopedia.stations', { count: entry.members.length, names: entry.members.map(k => book.nameOf(k)).join(', ') })}</p>
             )}
             {lines.map(line => <div key={line} className="text-white">{line}</div>)}
-            {hint && <div className="ui-text-small text-white/55">{hint}</div>}
+            {mastery && <MasterySection mastery={mastery} />}
+            {hint &&<div className="ui-text-small text-white/55">{hint}</div>}
         </div>
     );
 };
@@ -255,16 +274,16 @@ const LineWord = memo(function LineWord({ word, book }) {
  * when you have fewer), or how many its line gives ("×4 · 70% base", as the card: amount, then
  * odds); the collected tick. Resting the pointer on it shows its card.
  */
-const ChartNode = memo(function ChartNode({ book, box, entry, focused, collected, have, startName, got, onPick, onHover }) {
+const ChartNode = memo(function ChartNode({ book, box, entry, focused, collected, have, startName, got, paneShows, onPick, onHover }) {
     const node = box.node;
     const need = node.side === 'in' ? needText(node.need) : null;
     const short = need != null && have != null && have < need;
     const odds = oddsText(node);
     const gives = yieldsText(node);
     const grows = node.side === 'in' ? 'encyclopedia.growIn' : 'encyclopedia.growOut';
-    const hint = node.repeat ? t('encyclopedia.again') : (node.grown || node.farOpen) && node.side !== 'start' ? t('encyclopedia.fold') : node.canGrow ? t(grows) : null;
+    const hint = node.repeat ? null : (node.grown || node.farOpen) && node.side !== 'start' ? t('encyclopedia.fold') : node.canGrow ? t(grows) : null;
     return (
-        <Tooltip title={entry.name} content={<EntryCard book={book} entry={entry} node={node} have={have} startName={startName} got={got} hint={hint} />} maxWidth={300}>
+        <Tooltip title={entry.name} content={<EntryCard book={book} entry={entry} node={node} have={have} startName={startName} got={got} hint={hint} paneShows={paneShows} />} maxWidth={300}>
             <button
                 type="button"
                 data-codex-node={node.id}
@@ -288,7 +307,7 @@ const ChartNode = memo(function ChartNode({ book, box, entry, focused, collected
                 </span>
                 <span className="flex-1 min-w-0 flex flex-col">
                     <span className="ui-text-body font-bold text-white break-words" style={BODY_LINE}>{entry.name}</span>
-                    {(need != null || gives || odds || node.repeat) && (
+                    {(need != null || gives || odds) && (
                         <span className="ui-text-body tabular-nums flex flex-wrap gap-x-2" style={BODY_LINE}>
                             {need != null && (
                                 <span data-codex-need data-short={short ? 'true' : undefined} style={{ color: short ? 'var(--color-ui-red)' : 'rgba(255, 255, 255, 0.8)' }}>
@@ -297,7 +316,6 @@ const ChartNode = memo(function ChartNode({ book, box, entry, focused, collected
                             )}
                             {gives && <span data-codex-gives className="text-white">{odds ? `${gives} ·` : gives}</span>}
                             {odds && <span data-codex-chance className="text-white">{odds}</span>}
-                            {node.repeat && <span className="text-white/50">{t('encyclopedia.again')}</span>}
                         </span>
                     )}
                 </span>
@@ -358,10 +376,13 @@ const Links = memo(function Links({ layout, lit }) {
  * @param {object} props.chart       `chartOf(...)`
  * @param {{ kind: 'centre'|'keep', at: string, seq: number }} props.glide  a request to move the view
  * @param {string|null} props.focusAt  the node in focus
- * @param {{ left, top, width, height, reserveRight? }} props.rect  the window, in the book's pixels;
- *   `reserveRight` a strip on its right (under a panel) where the focus is never kept
+ * @param {{ left, top, width, height, reserveLeft?, reserveRight? }} props.rect  the window, in the
+ *   book's pixels; `reserveLeft` and `reserveRight` strips on its sides (under the inspection pane,
+ *   under a panel) where the focus is never kept
+ * @param {string|null} props.paneKey  the entry whose mastery dial the inspection pane's card shows:
+ *   its box's hover card leaves the dial out
  */
-export const ChartView = ({ book, chart, metrics, rect, focusAt, glide, got, heroes, startName, onNode, onStem }) => {
+export const ChartView = ({ book, chart, metrics, rect, focusAt, glide, got, heroes, startName, paneKey = null, onNode, onStem }) => {
     const growText = useCallback((label) => lengthText(growMsOf(book, label.through)), [book]);
     const layout = useMemo(() => layoutChart(chart, metrics, growText), [chart, metrics, growText]);
     // The box under the pointer, and what of the chart lies on its path to the start: no new layout.
@@ -371,9 +392,11 @@ export const ChartView = ({ book, chart, metrics, rect, focusAt, glide, got, her
         return { links: litLinks(layout, hoverAt) };
     }, [hoverAt, layout]);
     const viewport = { w: Math.max(0, rect.width), h: Math.max(0, rect.height) };
-    const sight = { w: Math.max(0, viewport.w - (rect.reserveRight || 0)), h: viewport.h };
+    // The part of the window the focus is kept in, `shift` in from its left edge.
+    const shift = Math.max(0, rect.reserveLeft || 0);
+    const sight = { w: Math.max(0, viewport.w - shift - (rect.reserveRight || 0)), h: viewport.h, shift };
     const startBox = boxOf(layout, ROOT);
-    const [view, setView] = useState(() => centreOn(sight, startBox));
+    const [view, setView] = useState(() => centreClear(viewport, sight, startBox));
     const [gliding, setGliding] = useState(false);
     const viewRef = useRef(view);
     viewRef.current = view;
@@ -390,11 +413,24 @@ export const ChartView = ({ book, chart, metrics, rect, focusAt, glide, got, her
         const vp = sightRef.current;
         const focus = boxOf(lay, glide.at) || boxOf(lay, ROOT);
         const next = glide.kind === 'centre'
-            ? centreOn(vp, focus)
-            : keepInSight(viewRef.current, vp, grownBox(lay, glide.at) || focus, focus);
+            ? centreClear(viewportRef.current, vp, focus)
+            : keepInPart(viewRef.current, vp, grownBox(lay, glide.at) || focus, focus);
         setGliding(!reducedMotion());
         setView(clampPan(next, viewportRef.current, lay.box));
     }, [glide]);
+
+    // The pane opened, closed or changed width: the focus moves out from under it, no further.
+    const focusRef = useRef(focusAt);
+    focusRef.current = focusAt;
+    const firstShift = useRef(true);
+    useLayoutEffect(() => {
+        if (firstShift.current) { firstShift.current = false; return; }
+        const lay = layoutRef.current;
+        const vp = sightRef.current;
+        const focus = boxOf(lay, focusRef.current) || boxOf(lay, ROOT);
+        setGliding(!reducedMotion());
+        setView(clampPan(keepInPart(viewRef.current, vp, focus), viewportRef.current, lay.box));
+    }, [shift]);
 
     // The window changes size with the screen: keep some of the chart in it.
     useEffect(() => {
@@ -478,6 +514,7 @@ export const ChartView = ({ book, chart, metrics, rect, focusAt, glide, got, her
                             have={haveOf(entry)}
                             startName={startName}
                             got={got}
+                            paneShows={entry.key === paneKey}
                             onPick={onNode}
                             onHover={setHoverAt}
                         />

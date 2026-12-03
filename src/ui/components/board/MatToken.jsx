@@ -21,7 +21,7 @@ import { TokenNameBadge } from './TokenBadges.jsx';
 import { FLOAT_PEAK_ART_PX, tokenSkillOf, drawnEdges, nameTopOf } from './hoverMoment.js';
 import { startBob } from './lootBob.js';
 import { skillLevelOf } from './tokenCard.js';
-import { opaqueBoundsOf } from '../../utils/alphaHitTest.js';
+import { opaqueBoundsOf, preloadAlphaMask } from '../../utils/alphaHitTest.js';
 import { gearStateOf } from './centreAlert.js';
 import { TokenHitArt } from './TokenHitArt.jsx';
 import { hitSkillOf, strikesLive } from './hitAnimations.js';
@@ -111,6 +111,23 @@ export function tokenBoxPx(typeId, artPx) {
 /** The Guild Hall taking in a flying item: it dips one art pixel for this many effect frames. */
 const HALL_DIP_FRAMES = 2;
 const AT_REST_STYLE = Object.freeze({ willChange: 'contents' });
+
+/**
+ * The opaque part of `src` (`opaqueBoundsOf`) while `wanted`, loading its mask if it is not cached.
+ * ⚠️ The mask is otherwise first read when the pointer is tested against the art, so a waiting
+ * "Pick ..." bubble placed by the art's whole box at rest dropped onto its drawn top on hover.
+ */
+function useOpaqueBounds(src, wanted) {
+    const [, loaded] = React.useReducer(n => n + 1, 0);
+    const bounds = wanted && src ? opaqueBoundsOf(src) : null;
+    React.useEffect(() => {
+        if (!wanted || !src || bounds) return undefined;
+        let live = true;
+        preloadAlphaMask(src).then((mask) => { if (live && mask) loaded(); });
+        return () => { live = false; };
+    }, [wanted, src, bounds]);
+    return bounds;
+}
 
 const SLIDE_MS = 220;
 const SLIDE_EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
@@ -432,10 +449,13 @@ export const MatToken = React.memo(function MatToken({
     // come from the sprite's alpha mask, cached since the sprite first drew; an animated enemy's
     // sheet has none, so its box edges stand in.
     const floating = floats || lifted;
-    const headroom = lifted ? FLOAT_PEAK_ART_PX * artScale : 0;
+    // ⚠️ A waiting "Pick ..." bubble never takes the headroom: it stands on the art's resting top, so it
+    // does not move when the hover lifts the art.
+    const headroom = lifted && !gear?.pulsing ? FLOAT_PEAK_ART_PX * artScale : 0;
     const artSrc = enemyAnimSrc ? null : tokenArtSrc(typeId, stateSprite);
     const spoken = isRested || !!gear?.pulsing;
-    const edges = spoken ? drawnEdges({ boxPx, artPx, unit: artScale, bounds: artSrc ? opaqueBoundsOf(artSrc) : null }) : null;
+    const artBounds = useOpaqueBounds(artSrc, spoken);
+    const edges = spoken ? drawnEdges({ boxPx, artPx, unit: artScale, bounds: artBounds }) : null;
     const nameTop = isRested ? nameTopOf({ boxPx, foot: edges.foot, barred, typeId, fit: fit || 1, unit: artScale }) : null;
     // Read as the rest begins, and again if what the card reads it from changes under it.
     const skillLine = React.useMemo(

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { useElementSize } from '../../hooks/useElementSize.js';
 import { motion } from 'framer-motion';
 import { t } from '../../../i18n/index.js';
@@ -12,14 +12,20 @@ import { ProgressBar } from '../base/ProgressBar.jsx';
 import { Tooltip } from '../base/Tooltip.jsx';
 import { TOME_ART, TOME_SCALE, COVER_ART, spreadSize, pageRects } from '../atlas/tomeArt.js';
 import { POP_UP_S, prefersReducedMotion } from '../atlas/AtlasTome.jsx';
-import { encyclopedia, KINDS, progressOf } from './encyclopediaModel.js';
+import { SkillIcon } from '../base/SkillIcon.jsx';
+import { MasteryDial } from '../board/MasteryDial.jsx';
+import { cn } from '../../utils/cn.js';
+import { getSkill } from '../../../config/registries/skillRegistry.js';
+import { encyclopedia, progressOf, FILTERS, filterKindOf, KIND } from './encyclopediaModel.js';
 import { chartOf, chartMetrics, within, farSideOf, ROOT } from './encyclopediaChart.js';
 import { takeLookUp, onLookUp } from './encyclopediaLink.js';
 import { noteViewed, recentlyViewed } from './encyclopediaRecent.js';
 import { ChartView } from './EncyclopediaChartView.jsx';
 import { InspectPanel } from './EncyclopediaPanel.jsx';
-import { SearchBox, EntryRow, EntrySprite, unscroll } from './encyclopediaParts.jsx';
-import { masteryPageOf } from './encyclopediaMastery.js';
+import { SearchBox, EntryRow, unscroll } from './encyclopediaParts.jsx';
+import { entryMasteryOf } from './encyclopediaMastery.js';
+import { EntryPane, paneEntryOf, paneShowsMastery } from './EncyclopediaPane.jsx';
+import { availableOf } from '../../../systems/board/InputAllocator.js';
 
 /**
  * The book's pictures: the Atlas's own for now. A recoloured Encyclopedia book replaces them here
@@ -37,7 +43,7 @@ const SETTLE_EASE = [0.34, 1.32, 0.64, 1];
 const SHOW_PANEL = false;
 
 /** The two pages the book shows. */
-export const PAGE = Object.freeze({ OPENING: 'opening', CHART: 'chart', MASTERY: 'mastery' });
+export const PAGE = Object.freeze({ OPENING: 'opening', CHART: 'chart' });
 
 /** The search bar's row over the chart, and the panel's width, at the default text size. */
 const TOOLBAR_H = 44;
@@ -123,7 +129,8 @@ function placeSpread(roomW, roomH) {
 /**
  * Where the opening page's two panels, and the chart page's bar, chart window and panel, lie on the
  * spread. The chart runs across both pages; the panel floats over its right end, and the view
- * keeps the focus clear of it (`chart.reserveRight`). The progress bars stand in a strip along the
+ * keeps the focus clear of it (`chart.reserveRight`). The inspection pane stands at the chart's
+ * left end, under the bar, as tall as the chart (`pane`); its width is its card's. The progress bars stand in a strip along the
  * pages' foot, under the left page's panel and under the chart, which ends above it on both
  * pages, so no box is ever drawn beneath them.
  */
@@ -152,7 +159,8 @@ export function bookLayout(visible, k = 1) {
             reserveRight: SHOW_PANEL ? panelW + GAP : 0
         },
         progress: { left: progressPage.left, top: foot, width: progressPage.width, height: progressH },
-        panel: { left: panelLeft, top, width: panelW, maxHeight: Math.max(0, bottom - top) }
+        panel: { left: panelLeft, top, width: panelW, maxHeight: Math.max(0, bottom - top) },
+        pane: { left: leftEdge, top: top + toolbarH + GAP, maxHeight: Math.max(0, foot - GAP - (top + toolbarH + GAP)) }
     };
 }
 
@@ -185,7 +193,7 @@ const ProgressStrip = ({ progress, rect, k }) => {
             {progress.map(({ kind, found, total }) => (
                 <Tooltip key={kind} title={t(`encyclopedia.kind.${kind}`)} lines={[t('encyclopedia.progressTip', { found, total }), t(`encyclopedia.progressWhat.${kind}`), t('encyclopedia.progressScope')]}>
                     <div data-codex-progress-kind={kind} data-found={found} data-total={total} className="flex flex-col gap-1" style={{ width: barW }}>
-                        <div className="flex items-baseline justify-between gap-1 ui-text-ink ui-text-small font-bold leading-none whitespace-nowrap">
+                        <div className="flex items-baseline justify-between gap-1 text-white ui-text-small font-bold leading-none whitespace-nowrap">
                             <span>{t(`encyclopedia.kind.${kind}`)}</span>
                             <span className="tabular-nums">{t('encyclopedia.progress', { found: found.toLocaleString('en-US'), total: total.toLocaleString('en-US') })}</span>
                         </div>
@@ -200,62 +208,110 @@ const ProgressStrip = ({ progress, rect, k }) => {
 const Heading = ({ children }) => <h3 className="ui-text-small font-bold gi-caps tracking-wider text-white/60 px-2 pt-1">{children}</h3>;
 const Muted = ({ children }) => <p className="ui-text-body text-white/60 px-2 py-1">{children}</p>;
 
-/** A mastery row's bar, at the default text size. */
-const MASTERY_BAR_W = 120;
-
-/**
- * One kind on the mastery page: its art, name and level, a bar of its progress to the next level,
- * and the next boost (or Fully mastered). Picking it opens its chart.
- */
-const MasteryRow = ({ row, k, onPick }) => {
-    const barW = Math.round(MASTERY_BAR_W * k / 2) * 2;
-    return (
-        <Tooltip title={row.name} lines={[row.progressText, t('encyclopedia.masteryPage.howTip')]}>
-            <button
-                type="button"
-                data-codex-mastery={row.kind}
-                data-level={row.level}
-                data-mastered={row.mastered ? 'true' : undefined}
-                onClick={() => onPick(row.key)}
-                className="w-full flex items-center gap-2 px-2 py-1 text-left ui-text-body cursor-pointer text-gi-text hover:bg-white/10 hover:text-white"
-            >
-                <span className="w-8 h-8 shrink-0 flex items-center justify-center"><EntrySprite entry={row.entry} /></span>
-                <span className="flex-1 min-w-0 flex flex-col gap-0.5">
-                    <span className="flex items-baseline justify-between gap-2">
-                        <span className="min-w-0 break-words">{row.name}</span>
-                        <span data-codex-mastery-level className="shrink-0 tabular-nums font-bold" style={row.mastered ? { color: 'var(--color-ui-gold)' } : undefined}>{row.levelText}</span>
-                    </span>
-                    <ProgressBar value={row.mastered ? 1 : row.intoLevel} max={row.mastered ? 1 : row.levelXp} width={barW} height={Math.round(8 * k / 2) * 2} />
-                    {row.nextText && <span data-codex-mastery-next className="ui-text-small text-white/60 break-words">{row.nextText}</span>}
-                </span>
-            </button>
-        </Tooltip>
-    );
-};
-
-/** One half of the mastery page: a heading and its kinds. */
-const MasteryList = ({ id, title, rows, k, onPick }) => (
-    <section data-codex-mastery-list={id} className="flex flex-col">
-        <Heading>{title}</Heading>
-        {rows.length
-            ? rows.map(row => <MasteryRow key={row.key} row={row} k={k} onPick={onPick} />)
-            : <Muted>{t('encyclopedia.masteryPage.none')}</Muted>}
-    </section>
+/** A chip or skill button: the frames' line, white on hover; gold, as a selected tab, when on. */
+const pickClass = (on) => cn(
+    'ui-pixel-edge cursor-pointer',
+    on ? 'bg-white/15 border-[var(--color-ui-gold)] text-[var(--color-ui-gold)]' : 'bg-black/40'
 );
 
-/** The search results, a heading per kind. */
-const Results = ({ results, got, onPick }) => {
-    if (!results.length) return <Muted>{t('encyclopedia.noResults')}</Muted>;
-    return KINDS.map(kind => {
-        const hits = results.filter(e => e.kind === kind);
+/** The kind chips: one or several on; none on lists every kind. */
+const KindChips = ({ kinds, onToggle }) => (
+    <div data-codex-chips className="flex flex-wrap gap-1">
+        {FILTERS.map(kind => {
+            const on = kinds.includes(kind);
+            return (
+                <Tooltip key={kind} lines={[t('encyclopedia.filter.chipTip', { kind: t(`encyclopedia.filter.${kind}`) })]}>
+                    <button
+                        type="button"
+                        data-codex-chip={kind}
+                        aria-pressed={on}
+                        onClick={() => onToggle(kind)}
+                        className={cn(pickClass(on), 'px-2 py-0.5 ui-text-small font-bold whitespace-nowrap', !on && 'text-white')}
+                    >
+                        {t(`encyclopedia.filter.${kind}`)}
+                    </button>
+                </Tooltip>
+            );
+        })}
+    </div>
+);
+
+/** The skill picker: one skill at a time narrows whatever the chips show; a second click lets it go. */
+const SkillPicker = ({ skills, skill, onPick }) => (
+    <div data-codex-skills className="flex flex-wrap gap-1">
+        {skills.map(id => {
+            const on = skill === id;
+            const name = getSkill(id)?.name || id;
+            return (
+                <Tooltip key={id} title={name} lines={[t(on ? 'encyclopedia.filter.skillOff' : 'encyclopedia.filter.skillTip', { skill: name })]}>
+                    <button
+                        type="button"
+                        data-codex-skill={id}
+                        aria-pressed={on}
+                        aria-label={name}
+                        onClick={() => onPick(on ? null : id)}
+                        className={cn(pickClass(on), 'p-0.5 flex items-center justify-center')}
+                    >
+                        <SkillIcon skillId={id} size={32} alt="" />
+                    </button>
+                </Tooltip>
+            );
+        })}
+    </div>
+);
+
+/** The listed entries, a heading per chip kind. */
+const Results = ({ results, emptyText, got, onPick }) => {
+    if (!results.length) return <Muted>{emptyText}</Muted>;
+    return FILTERS.map(kind => {
+        const hits = results.filter(e => filterKindOf(e) === kind);
         if (!hits.length) return null;
         return (
             <div key={kind} data-codex-group={kind}>
-                <Heading>{t(`encyclopedia.kind.${kind}`)}</Heading>
+                <Heading>{t(`encyclopedia.filter.${kind}`)}</Heading>
                 {hits.map(e => <EntryRow key={e.key} entry={e} got={got} onPick={onPick} />)}
             </div>
         );
     });
+};
+
+/**
+ * The chart's start's mastery, on the page beside the toolbar: the cards' dial, the kind's name and
+ * its XP into the level, or Fully mastered; the next step on hover, the steps held on the dial.
+ * White words with the hard outline, as the chart's marks on the parchment.
+ */
+const EntryMastery = ({ mastery }) => {
+    const held = mastery.held.map(s => `${s.level}: ${s.buff}`);
+    const heldTip = held.length
+        ? [t('science.card.held', { kind: mastery.name }), ...held]
+        : [t('science.card.noneHeld', { kind: mastery.name })];
+    const nextTip = mastery.next ? [`${t('science.card.next', { level: mastery.next.level })}${mastery.next.buff}`, ...mastery.next.lines] : [];
+    return (
+        <div data-codex-entry-mastery={mastery.kind} data-level={mastery.level} className="shrink-0 flex items-center gap-2 ui-text-outline-2 text-white">
+            <Tooltip lines={heldTip}>
+                <span className="cursor-help inline-flex"><MasteryDial mastery={mastery} /></span>
+            </Tooltip>
+            <Tooltip lines={mastery.mastered ? heldTip : nextTip}>
+                <span className="flex flex-col leading-tight cursor-help">
+                    <span data-codex-entry-mastery-name className="ui-text-body font-bold whitespace-nowrap">{t('science.card.name', { kind: mastery.name })}</span>
+                    {mastery.mastered ? (
+                        <span data-codex-entry-mastery-full className="ui-text-small font-bold whitespace-nowrap" style={{ color: 'var(--color-ui-gold)' }}>{t('science.card.full')}</span>
+                    ) : (
+                        <span className="ui-text-small font-bold tabular-nums whitespace-nowrap">
+                            <span data-codex-entry-mastery-xp>
+                                {t('science.card.xp', { into: Number(mastery.intoLevel || 0).toLocaleString('en-US'), need: Number(mastery.levelXp || 0).toLocaleString('en-US') })}
+                            </span>
+                            {mastery.next && (
+                                <span data-codex-entry-mastery-next={mastery.next.level}>
+                                    {' · '}{t('science.card.next', { level: mastery.next.level })}<span style={{ color: 'var(--color-ui-gold)' }}>{mastery.next.buff}</span>
+                                </span>
+                            )}
+                        </span>
+                    )}
+                </span>
+            </Tooltip>
+        </div>
+    );
 };
 
 /** A short list of entries, or a muted line when there is none. */
@@ -270,15 +326,17 @@ const RecentList = ({ id, title, entries, got, onPick }) => (
 
 /**
  * The Encyclopedia: a book (the Atlas's), search-first. Its **opening page** searches every item,
- * Token, enemy and recipe, and lists what was looked at lately; its Mastery button turns to the
- * **mastery page**: every kind of node and enemy with its mastery level, progress and next boost.
- * Picking one opens its **chart**: what it comes from flowing in from the left, what it goes into
+ * node, building, enemy and recipe, narrowed by kind chips (one or several) and a skill, and lists
+ * what was looked at lately. Picking one opens its **chart**, a node's or enemy's with its mastery
+ * dial by the toolbar: what it comes from flowing in from the left, what it goes into
  * flowing out to the right; a click grows the chart a step from that box and makes it the focus,
  * a second click folds it away again; the view glides to keep the focus in sight, drags to look
  * around, and goes back to the start. Each box says what it asks of a hero above it, and what you
  * have of it and this run's totals on its inspect mark. Everything is shown from the start; ticks
  * mark what this run has. It says what a thing comes from, never where on the world map. An item
- * toast clicked while the book is open turns to that item's chart.
+ * toast clicked while the book is open turns to that item's chart. Selecting an item, a Token or an
+ * enemy (a box, or an entry from the list) opens its info or card in a pane on the chart's left,
+ * as the mat shows it; the pane's X closes it until the next selection.
  *
  * Mounted only while open: everything it reads is built the first time it opens.
  */
@@ -290,6 +348,9 @@ export const EncyclopediaScreen = ({ onClose }) => {
     });
     const [page, setPage] = useState(() => (chart ? PAGE.CHART : PAGE.OPENING));
     const [term, setTerm] = useState('');
+    // The pane shows the focus while open; its X shuts it until the next selection.
+    const [paneOpen, setPaneOpen] = useState(true);
+    const [paneW, setPaneW] = useState(0);
 
     const chartRef = useRef(chart);
     chartRef.current = chart;
@@ -297,6 +358,7 @@ export const EncyclopediaScreen = ({ onClose }) => {
         if (!book.entryOf(key)) return;
         // The chart already open on this entry comes back as it was left.
         if (chartRef.current?.start !== key) dispatch({ type: 'start', key });
+        setPaneOpen(true);
         setTerm('');
         setPage(PAGE.CHART);
     }, [book]);
@@ -315,26 +377,50 @@ export const EncyclopediaScreen = ({ onClose }) => {
         if (value.trim()) setPage(PAGE.OPENING);
     };
     const searching = term.trim().length > 0;
-    const results = useMemo(() => (searching ? book.search(term) : []), [book, term, searching]);
+    // The chips and the skill stay as set while the book is open; search works inside them.
+    const [kinds, setKinds] = useState([]);
+    const [skill, setSkill] = useState(null);
+    const filtering = kinds.length > 0 || skill != null;
+    const toggleKind = (kind) => setKinds(on => (on.includes(kind) ? on.filter(k => k !== kind) : [...on, kind]));
+    const listing = searching || filtering;
+    const results = useMemo(() => (listing ? book.find({ term, kinds, skill }) : []), [book, term, kinds, skill, listing]);
+    const skills = useMemo(() => book.skills(), [book]);
     // Read when the page changes: the run moves on behind an open screen, and nothing here listens.
     const got = useMemo(() => collectedOf(), [page, focusKey, term]); // eslint-disable-line react-hooks/exhaustive-deps
     const heroes = GameState.heroes;
     // Read once as the book opens: a count moves when the book is opened again.
     const progress = useMemo(() => progressOf(book, collectedOf()), [book]);
-    // Read each time the page is turned to: studies go on behind an open book.
-    const mastery = useMemo(() => (page === PAGE.MASTERY ? masteryPageOf(book) : null), [book, page]);
+    // Read as the chart starts or the page turns: studies go on behind an open book.
+    const startMastery = useMemo(
+        () => (page === PAGE.CHART && chart ? entryMasteryOf(book.entryOf(chart.start)) : null),
+        [book, page, chart?.start] // eslint-disable-line react-hooks/exhaustive-deps
+    );
 
     const tree = useMemo(
         () => (chart ? chartOf(book, chart.start, { grown: chart.grown, far: chart.far, opened: chart.opened }) : null),
         [book, chart?.start, chart?.grown, chart?.far, chart?.opened] // eslint-disable-line react-hooks/exhaustive-deps
     );
 
-    const onNode = useCallback((node) => dispatch({ type: 'node', node }), []);
+    const onNode = useCallback((node) => {
+        setPaneOpen(true);
+        dispatch({ type: 'node', node });
+    }, []);
+    const paneEntry = page === PAGE.CHART && paneOpen && chart ? paneEntryOf(book, chart.focus.key) : null;
+    const closePane = useCallback(() => setPaneOpen(false), []);
+    // Read as the pane's entry changes: a box's hover card then leaves out the dial the pane shows.
+    const paneMastery = useMemo(() => paneShowsMastery(paneEntry), [paneEntry?.key]); // eslint-disable-line react-hooks/exhaustive-deps
     const onStem = useCallback((node, side) => dispatch({ type: 'stem', node, side }), []);
 
     // The room the book lies in, measured; the pane's own resize too (ResizeObserver can be silent).
     const stage = useRef(null);
     const room = useElementSize(stage);
+    // The book rises over the mat's top bar: the stage reaches up past its parent by the bar's height.
+    const [overBar, setOverBar] = useState(0);
+    useLayoutEffect(() => {
+        const mat = stage.current?.parentElement;
+        const bar = mat ? mat.offsetTop : 0;
+        setOverBar(prev => (prev === bar ? prev : bar));
+    }, [room.w, room.h]);
 
     const body = useMemo(() => cssPx('--font-size-xs', 16), []);
     const metrics = useMemo(() => chartMetrics(body), [body]);
@@ -361,16 +447,18 @@ export const EncyclopediaScreen = ({ onClose }) => {
             ref={stage}
             data-encyclopedia
             data-codex-page={page}
-            // ⚠️ A sibling of the Board inside the mat's area, under the item stubs and banners (z-30).
-            className="absolute inset-0 z-20 pointer-events-auto overflow-hidden"
-            onPointerDown={(e) => { if (e.target === e.currentTarget) onClose?.(); }}
+            // ⚠️ A sibling of the Board inside the mat's area, over the top bar and under the item stubs and banners (z-30).
+            className="absolute inset-x-0 bottom-0 z-20 pointer-events-none overflow-hidden"
+            style={{ top: -overBar }}
             onScroll={unscroll}
         >
+            {/* The empty room under the bar closes the book; the bar itself stays clickable. */}
+            <div data-codex-backdrop className="absolute inset-x-0 bottom-0 pointer-events-auto" style={{ top: overBar }} onPointerDown={() => onClose?.()} />
             <motion.section
                 role="dialog"
                 aria-label={t('encyclopedia.title')}
                 data-codex-book
-                className="absolute text-white"
+                className="absolute text-white pointer-events-auto"
                 style={{ left: spread.left, top: spread.top, width: spread.w, height: spread.h }}
                 initial={still ? false : { y: below }}
                 animate={{ y: 0 }}
@@ -380,43 +468,18 @@ export const EncyclopediaScreen = ({ onClose }) => {
                 <PageArt side="right" />
                 {page === PAGE.OPENING && (
                     <>
-                        <PixelFrame kind={FRAME_KIND.STUDS} data-codex-opening="search" className="absolute" style={at.left} frameClassName="h-full flex flex-col min-h-0 p-2 gap-2 bg-gi-surface/95">
-                            <div className="flex items-center justify-between gap-2">
-                                <h2 className="ui-text-title font-bold text-white">{t('encyclopedia.title')}</h2>
-                                <KitButton tone={KIT_BUTTON_TONE.PLAIN} className="shrink-0" buttonClassName="whitespace-nowrap" data-codex-open-mastery onClick={() => setPage(PAGE.MASTERY)} title={t('encyclopedia.masteryPage.openTip')}>
-                                    {t('encyclopedia.masteryPage.open')}
-                                </KitButton>
-                            </div>
+                        <PixelFrame kind={FRAME_KIND.STUDS} backdrop="encyclopedia" data-codex-opening="search" className="absolute" style={at.left} frameClassName="h-full flex flex-col min-h-0 p-2 gap-2 bg-gi-surface/95">
+                            <h2 className="ui-text-title font-bold text-white">{t('encyclopedia.title')}</h2>
                             <SearchBox value={term} onChange={onSearch} onEnter={pickFirst} focusOnMount />
-                            <ArrowScrollList step={160} compact className="flex-1 min-h-0" listProps={{ 'data-codex-list': searching ? 'search' : 'none' }}>
-                                {searching
-                                    ? <Results results={results} got={got} onPick={startChart} />
-                                    : <Muted>{t('encyclopedia.searchHint')}</Muted>}
+                            <KindChips kinds={kinds} onToggle={toggleKind} />
+                            <SkillPicker skills={skills} skill={skill} onPick={setSkill} />
+                            <ArrowScrollList step={160} compact className="flex-1 min-h-0" listProps={{ 'data-codex-list': searching ? 'search' : filtering ? 'filter' : 'none' }}>
+                                {listing && <Results results={results} emptyText={t(searching ? 'encyclopedia.noResults' : 'encyclopedia.filter.none')} got={got} onPick={startChart} />}
                             </ArrowScrollList>
                         </PixelFrame>
-                        <PixelFrame kind={FRAME_KIND.STUDS} data-codex-opening="recent" className="absolute" style={at.right} frameClassName="h-full flex flex-col min-h-0 p-2 gap-3 bg-gi-surface/95">
+                        <PixelFrame kind={FRAME_KIND.STUDS} backdrop="encyclopedia" data-codex-opening="recent" className="absolute" style={at.right} frameClassName="h-full flex flex-col min-h-0 p-2 gap-3 bg-gi-surface/95">
                             <ArrowScrollList step={160} compact className="flex-1 min-h-0">
                                 <RecentList id="viewed" title={t('encyclopedia.recentlyViewed')} entries={viewed} got={got} onPick={startChart} />
-                            </ArrowScrollList>
-                        </PixelFrame>
-                    </>
-                )}
-                {page === PAGE.MASTERY && mastery && (
-                    <>
-                        <PixelFrame kind={FRAME_KIND.STUDS} data-codex-opening="mastery-nodes" className="absolute" style={at.left} frameClassName="h-full flex flex-col min-h-0 p-2 gap-2 bg-gi-surface/95">
-                            <div className="flex items-center justify-between gap-2">
-                                <h2 className="ui-text-title font-bold text-white">{t('encyclopedia.masteryPage.title')}</h2>
-                                <KitButton tone={KIT_BUTTON_TONE.PLAIN} className="shrink-0" buttonClassName="whitespace-nowrap" data-codex-contents onClick={() => setPage(PAGE.OPENING)} title={t('encyclopedia.contentsTip')}>
-                                    {t('encyclopedia.contents')}
-                                </KitButton>
-                            </div>
-                            <ArrowScrollList step={160} compact className="flex-1 min-h-0">
-                                <MasteryList id="nodes" title={t('encyclopedia.masteryPage.nodes')} rows={mastery.nodes} k={k} onPick={startChart} />
-                            </ArrowScrollList>
-                        </PixelFrame>
-                        <PixelFrame kind={FRAME_KIND.STUDS} data-codex-opening="mastery-enemies" className="absolute" style={at.right} frameClassName="h-full flex flex-col min-h-0 p-2 gap-3 bg-gi-surface/95">
-                            <ArrowScrollList step={160} compact className="flex-1 min-h-0">
-                                <MasteryList id="enemies" title={t('encyclopedia.masteryPage.enemies')} rows={mastery.enemies} k={k} onPick={startChart} />
                             </ArrowScrollList>
                         </PixelFrame>
                     </>
@@ -427,7 +490,8 @@ export const EncyclopediaScreen = ({ onClose }) => {
                             book={book}
                             chart={tree}
                             metrics={metrics}
-                            rect={at.chart}
+                            rect={paneEntry && paneW > 0 ? { ...at.chart, reserveLeft: paneW + GAP } : at.chart}
+                            paneKey={paneMastery ? paneEntry.key : null}
                             focusAt={chart.focus.at}
                             glide={chart.glide}
                             got={got}
@@ -444,7 +508,17 @@ export const EncyclopediaScreen = ({ onClose }) => {
                             <KitButton tone={KIT_BUTTON_TONE.PLAIN} className="shrink-0" buttonClassName="whitespace-nowrap" data-codex-home onClick={() => dispatch({ type: 'home' })} title={t('encyclopedia.backToStartTip', { name: startName })}>
                                 {t('encyclopedia.backToStart')}
                             </KitButton>
+                            {startMastery && <EntryMastery mastery={startMastery} />}
                         </div>
+                        {paneEntry && (
+                            <EntryPane
+                                entry={paneEntry}
+                                have={paneEntry.kind === KIND.ITEM ? Math.floor(availableOf(paneEntry.id) || 0) : null}
+                                onClose={closePane}
+                                onWidth={setPaneW}
+                                style={at.pane}
+                            />
+                        )}
                         {SHOW_PANEL && (
                         <InspectPanel
                             book={book}

@@ -199,7 +199,7 @@ export const INITIAL_STATE = {
     //                 paid? { items: [{ itemId, quantity }], coins } what the guild paid for it: its Shop price as bought, a building's
     //                 Foundation and build materials as paid; a refund gives it back, Salvage a share of it (`BuildPrices.js`),
     //                 builtOn? '<typeId>' on a building raised on a Foundation: that Foundation's type, so it still counts as a copy of it in the Shop's price (`Shop.copiesHere`),
-    //                 field? { cropId?, load?, full?, seedOwed? } on a Field: the crop in its ground, the harvests left, the seed its first harvest still owes (`Fields.js`; its growth on clocks.fieldMs)
+    //                 field? { cropId?, ripe?, left?, full?, seedOwed? } on a Field: the crop in its ground, the harvests left and those it ripened with, the seed its first harvest still owes (`Fields.js`; its growth on clocks.fieldMs)
     //                 fightHp? { current, heroId?, restMs?, leftAt? } on a hurt enemy: its health (`BoardCombat.keepHp`); heroId while its fight is live (a reload goes on with that hero),
     //                 restMs the part second of healing out of a fight, leftAt (on a frozen Region's board) when the guild left, so the rest it missed is played on return; absent is whole
     //                 fortune? number   the Token's count toward Fortune's sure rare find, 0 to under 100 (`Fortune.js`); absent is 0
@@ -255,8 +255,9 @@ export const INITIAL_STATE = {
     },
 
     // === The world ===
-    // The run's hex world around the Hall, generated whole at a new game and kept as it was made
-    // (`world/World.js`; the shape is `world/generate.js`'s). Null in a save made before the world
+    // The run's hex world around the Hall: its strict rings generated at a new game, each place
+    // past them once it comes into sight, every cell kept as it was made (`world/World.js`; the
+    // shape is `world/generate.js`'s). Null in a save made before the world
     // existed: old saves are abandoned, so none is generated for them. ⚠️ Not in REQUIRED_KEYS:
     // a required section may not be null.
     world: null,

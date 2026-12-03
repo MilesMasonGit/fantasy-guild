@@ -35,7 +35,7 @@ afterEach(cleanup);
 
 describe('the panel colours', () => {
     it('each full panel has its own colour, and the bubbles\' ones start from their bubble', () => {
-        expect(Object.keys(PANEL_TONES).sort()).toEqual(['away', 'bank', 'fight', 'hall', 'hero', 'settings', 'shop', 'world']);
+        expect(Object.keys(PANEL_TONES).sort()).toEqual(['away', 'bank', 'encyclopedia', 'fight', 'hall', 'hero', 'settings', 'shop', 'world']);
         expect(new Set(Object.values(PANEL_TONES)).size).toBe(Object.keys(PANEL_TONES).length);
     });
 

@@ -20,6 +20,7 @@ import { registerItems } from '../config/registries/itemRegistry.js';
 import { registerEffects } from '../config/registries/effectRegistry.js';
 import { registerSkillPerks } from '../config/registries/perkRegistry.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
+import { cyclesPaidWhenFelled } from '../systems/board/GroveFelling.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
     notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
@@ -31,11 +32,12 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 
 /**
  * ⭐ Grove Feller (brief 800 P2, Forestry 99): when a tree this hero works falls (turns to its
- * Stump), the trees of the same kind touching it fall too, not the whole reach, each paying one
- * cycle's output and XP. Touching is the drawn bodies meeting (centres no further apart than the two
- * art radii). The felled trees fall as the worked one does: each rests and becomes its Stump on the
- * next tick, a Forest's own trees its own Stumps (860 R2). Only the tree the hero works fells its
- * neighbours: a felled tree fells nothing more. As a chance (Grove Felling), 100 % is the perk.
+ * Stump), the trees of the same kind touching it fall too, not the whole reach, each paying every
+ * charge it held at once: that many cycles' output and XP. Touching is the drawn bodies meeting
+ * (centres no further apart than the two art radii). The felled trees fall as the worked one does:
+ * each rests and becomes its Stump on the next tick, a Forest's own trees its own Stumps (860 R2).
+ * Only the tree the hero works fells its neighbours: a felled tree fells nothing more. As a chance
+ * (Grove Felling), 100 % is the perk.
  */
 
 const NEST = 'fixture_gf_nest';
@@ -103,23 +105,24 @@ const wood = () => InventoryManager.getItemCount('fixture_oak_wood') + SpriteLay
 const nests = () => InventoryManager.getItemCount(NEST) + SpriteLayer.countOnBoard(NEST);
 const xpOf = (id) => GameState.state.heroes.find(h => h.id === id).skills.forestry.xp;
 
-/** Work the tree at `AT` with `heroId` until it falls; every end roll under its chance once `fall` is set. */
-function workUntilFall(heroId) {
+/** Work the tree at `AT` with `heroId` until it has one charge left: its next cycle fells it. */
+function workToLastCharge(heroId) {
     Orders.orderAt(heroId, AT);
     const worked = BoardState.tokens().find(t => t.x === AT.x && t.y === AT.y);
-    // Every end roll misses until the hero is at work, then the next one fells it.
-    const spy = vi.spyOn(Math, 'random').mockReturnValue(0.99);
-    for (let t = 0; t < 20_000 && !(worked.cycleElapsedMs > 0); t += 100) BoardRunner.tick(100);
-    spy.mockReturnValue(0);
-    for (let t = 0; t < 5_000 && !Respawn.isResting(worked); t += 100) BoardRunner.tick(100);
-    expect(Respawn.isResting(worked)).toBe(true);
-    return { worked, spy };
+    for (let t = 0; t < 20_000 && worked.usesRemaining > 1; t += 100) BoardRunner.tick(100);
+    expect(worked.usesRemaining).toBe(1);
+    return worked;
 }
 
-/**
- * The next tick, on the seeded stream again: the resting trees become their Stumps. (A `Math.random`
- * held at one value would hand every new Stump made in one millisecond the same id.)
- */
+/** Work the tree at `AT` with `heroId` until it falls (its five charges spent). */
+function workUntilFall(heroId) {
+    const worked = workToLastCharge(heroId);
+    for (let t = 0; t < 5_000 && !Respawn.isResting(worked); t += 100) BoardRunner.tick(100);
+    expect(Respawn.isResting(worked)).toBe(true);
+    return worked;
+}
+
+/** The next tick: the resting trees become their Stumps. */
 function becomeStumps() {
     vi.restoreAllMocks();
     BoardRunner.tick(100);
@@ -179,31 +182,32 @@ describe('a falling tree fells the touching trees of its kind', () => {
         expect(typeAt(BIRCH)).toBe('gf_birch');
     });
 
-    it('each felled tree pays one cycle\'s output and XP: its logs, its rare find, its 3 XP', () => {
+    it('each felled tree pays every charge it held, at once: a full Oak, five cycles\' logs, rare finds and XP', () => {
         grove();
+        const worked = workToLastCharge('master');
         const before = { wood: wood(), nests: nests(), xp: xpOf('master') };
-        workUntilFall('master');
-        // Measured across the one cycle that fells: the worked tree's own cycle, and two felled.
-        const cycles = 3;
-        expect(wood() - before.wood).toBeGreaterThanOrEqual(2 * cycles);
-        expect(nests() - before.nests).toBeGreaterThanOrEqual(cycles);
-        expect(xpOf('master') - before.xp).toBeGreaterThanOrEqual(3 * cycles);
+        for (let t = 0; t < 5_000 && !Respawn.isResting(worked); t += 100) BoardRunner.tick(100);
+        // The worked tree's last cycle (2 logs, a nest, 3 XP), and the two felled Oaks five cycles each.
+        const cycles = 1 + 2 * 5;
+        expect(wood() - before.wood).toBe(2 * cycles);
+        expect(nests() - before.nests).toBe(cycles);
+        expect(xpOf('master') - before.xp).toBe(3 * cycles);
     });
 
-    it('the felled trees pay exactly one cycle each, beyond what the worked tree made', () => {
+    it('a neighbour already part worked pays only the charges it has left', () => {
         grove();
-        Orders.orderAt('master', AT);
-        const worked = BoardState.tokens().find(t => t.x === AT.x && t.y === AT.y);
-        vi.spyOn(Math, 'random').mockReturnValue(0.99);
-        for (let t = 0; t < 20_000 && !(worked.cycleElapsedMs > 0); t += 100) BoardRunner.tick(100);
-        // Let the cycle under way finish on a miss, so the next cycle starts from nothing.
-        for (let t = 0; t < 3_000 && worked.cycleElapsedMs > 0; t += 100) BoardRunner.tick(100);
-        const before = { wood: wood(), nests: nests(), xp: xpOf('master') };
-        Math.random.mockReturnValue(0);
+        BoardState.tokens().find(t => t.x === TOUCHING.x && t.y === TOUCHING.y).usesRemaining = 2;
+        const worked = workToLastCharge('master');
+        const before = { wood: wood(), xp: xpOf('master') };
         for (let t = 0; t < 5_000 && !Respawn.isResting(worked); t += 100) BoardRunner.tick(100);
-        expect(wood() - before.wood).toBe(2 * 3);
-        expect(nests() - before.nests).toBe(3);
-        expect(xpOf('master') - before.xp).toBe(3 * 3);
+        const cycles = 1 + 2 + 5;
+        expect(wood() - before.wood).toBe(2 * cycles);
+        expect(xpOf('master') - before.xp).toBe(3 * cycles);
+    });
+
+    it('what a felled tree pays is said in one place: every charge it had left', () => {
+        expect(cyclesPaidWhenFelled(5)).toBe(5);
+        expect(cyclesPaidWhenFelled(2)).toBe(2);
     });
 
     it('an Echo of the felling cycle repeats the worked tree\'s cycle, never the felling', () => {
@@ -211,18 +215,14 @@ describe('a falling tree fells the touching trees of its kind', () => {
         const shrine = placeAt('gf_echo_shrine', AT.x - 160, AT.y - 160);
         shrine.shrine = { litMs: 600_000 };
         TileModifiers.rebuildAll();
-        Orders.orderAt('master', AT);
-        const worked = BoardState.tokens().find(t => t.x === AT.x && t.y === AT.y);
-        vi.spyOn(Math, 'random').mockReturnValue(0.99);
-        for (let t = 0; t < 20_000 && !(worked.cycleElapsedMs > 0); t += 100) BoardRunner.tick(100);
-        for (let t = 0; t < 3_000 && worked.cycleElapsedMs > 0; t += 100) BoardRunner.tick(100);
+        const worked = workToLastCharge('master');
         const before = { wood: wood(), nests: nests(), xp: xpOf('master') };
-        Math.random.mockReturnValue(0);
         for (let t = 0; t < 5_000 && !Respawn.isResting(worked); t += 100) BoardRunner.tick(100);
-        // The worked tree's cycle twice (its own and the Echo), and each of the two felled once.
-        expect(wood() - before.wood).toBe(2 * 2 + 2 * 2);
-        expect(nests() - before.nests).toBe(2 + 2);
-        expect(xpOf('master') - before.xp).toBe(3 * 2 + 3 * 2);
+        // The worked tree's cycle twice (its own and the Echo), and each of the two felled five times.
+        const cycles = 2 + 2 * 5;
+        expect(wood() - before.wood).toBe(2 * cycles);
+        expect(nests() - before.nests).toBe(cycles);
+        expect(xpOf('master') - before.xp).toBe(3 * cycles);
         becomeStumps();
         expect(typeAt(TOUCHING)).toBe('gf_oak_stump');
         expect(typeAt(OTHER_SIDE)).toBe('gf_oak_stump');
@@ -268,13 +268,8 @@ describe('a falling tree fells the touching trees of its kind', () => {
         const resting = placeAt(BoardState.createTokenInstance('gf_oak', 0), TOUCHING.x, TOUCHING.y);
         TileModifiers.rebuildAll();
         expect(Respawn.isResting(resting)).toBe(true);
-        Orders.orderAt('master', AT);
-        const worked = BoardState.tokens().find(t => t.x === AT.x && t.y === AT.y);
-        vi.spyOn(Math, 'random').mockReturnValue(0.99);
-        for (let t = 0; t < 20_000 && !(worked.cycleElapsedMs > 0); t += 100) BoardRunner.tick(100);
-        for (let t = 0; t < 3_000 && worked.cycleElapsedMs > 0; t += 100) BoardRunner.tick(100);
+        const worked = workToLastCharge('master');
         const before = wood();
-        Math.random.mockReturnValue(0);
         for (let t = 0; t < 5_000 && !Respawn.isResting(worked); t += 100) BoardRunner.tick(100);
         expect(wood() - before).toBe(2);
     });
@@ -291,7 +286,9 @@ describe('a falling tree fells the touching trees of its kind', () => {
             TileModifiers.rebuildAll();
             Orders.orderAt(heroId, AT);
             const spy = vi.spyOn(Math, 'random').mockReturnValue(0.99);
-            for (let t = 0; t < 10_000; t += 100) BoardRunner.tick(100);
+            // Three of its five cycles: it stands.
+            for (let t = 0; t < 3_000; t += 100) BoardRunner.tick(100);
+            expect(BoardState.tokens().some(t => t.typeId === 'gf_oak_stump')).toBe(false);
             const n = spy.mock.calls.length;
             spy.mockRestore();
             return n;

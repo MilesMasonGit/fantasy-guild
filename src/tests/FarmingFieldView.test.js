@@ -115,9 +115,13 @@ describe('the card', () => {
         expect(recipe.recipeName).toBe('Wheat');
         expect(recipe.needs).toEqual([]);
         expect(recipe.change).toEqual({ label: 'Change crop', chosen: true, empty: 'No crop chosen' });
+        // The crop growing is a strip; the Events keep what a sowing costs.
+        expect(block(model, CARD_BLOCK.STATUS).strips).toEqual([expect.objectContaining({
+            kind: 'ripen', icon: 'grow', line: 'Growing Wheat', time: '0:40', tip: 'Wheat growing: ripe in 40s', state: 'running'
+        })]);
         const lines = block(model, CARD_BLOCK.LIFECYCLE).lines;
-        expect(lines[0]).toMatchObject({ icon: 'grow', text: '40s', tip: 'Wheat growing: ripe in 40s' });
-        expect(lines.at(-1)).toEqual({ icon: 'grow', label: 'Sowing', text: '1 View Wheat Seed per sowing', tip: 'Each sowing costs 1 View Wheat Seed from the Bank' });
+        expect(lines.map(l => l.kind)).not.toContain('ripen');
+        expect(lines.at(-1)).toEqual({ icon: 'grow', label: 'Each sowing costs', text: '1 View Wheat Seed', tip: 'Each sowing costs 1 View Wheat Seed from the Bank' });
     });
 
     it('nothing picked: says no crop is chosen, not that nothing is chosen to build', () => {
@@ -125,15 +129,17 @@ describe('the card', () => {
         expect(recipe.change).toEqual({ label: 'Change crop', chosen: false, empty: 'No crop chosen' });
     });
 
-    it('ripe: its chance to finish each harvest, no count; after a change of pick, what it sows next', () => {
+    it('ripe: its harvests in the Charges cell, no chance said; after a change of pick, what it sows next', () => {
         InventoryManager.addItem(SEED, 1);
         const field = arrive('fv_field');
         StationRecipe.setSelectedRecipe(field, WHEAT);
         tick(60100);
         StationRecipe.setSelectedRecipe(field, OATS);
-        const lines = block(card(field), CARD_BLOCK.LIFECYCLE).lines;
-        expect(lines[0]).toMatchObject({ text: '1 in 3', tip: 'Wheat ripe: each harvest has a 1 in 3 chance to be the last; the last sows it again' });
-        expect(lines[1]).toMatchObject({ text: 'Oats', tip: 'Sows Oats next' });
+        const model = card(field);
+        expect(block(model, CARD_BLOCK.CYCLE)).toMatchObject({ uses: 3, full: 3 });
+        const lines = block(model, CARD_BLOCK.LIFECYCLE).lines;
+        expect(lines[0]).toMatchObject({ label: 'Sows next', text: 'Oats', tip: 'Sows Oats next' });
+        expect(lines.some(l => /chance/i.test(`${l.label} ${l.tip}`))).toBe(false);
     });
 
     it('stopped: what it needs to sow', () => {
@@ -141,7 +147,7 @@ describe('the card', () => {
         StationRecipe.setSelectedRecipe(field, WHEAT);
         tick(200);
         const lines = block(card(field), CARD_BLOCK.LIFECYCLE).lines;
-        expect(lines[0]).toMatchObject({ text: '–', tip: 'Stopped: needs View Wheat Seed to sow Wheat', tone: 'warning' });
+        expect(lines[0]).toMatchObject({ label: 'Waiting to sow Wheat', text: '–', tip: 'Stopped: needs View Wheat Seed to sow Wheat', tone: 'warning' });
         // Its yellow mark says the same; a Stump's says it waits to grow.
         const problem = problemOf({ growth: Growth.growthAlertOf(field.id) });
         expect(problemText(problem, field.id)).toBe('Needs View Wheat Seed to sow');

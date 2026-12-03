@@ -44,10 +44,10 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 
 /**
  * Refresh (brief 590 P2): a chance a completed cycle spends none of the Token's charges, and a
- * Field's harvest none of its load. From a building's nearby rule and from a Hall star, aimed by the
- * rule's `to` and narrowed by skill. A failed cycle still burns its charge and never rolls; no rule,
- * no draw. The veins counted here keep a count (no way back); a Token that comes back runs out by
- * chance, and a refreshed cycle never rolls it (`rf_rest_vein`, a sure end, and the Field).
+ * Field's harvest none of its harvests. From a building's nearby rule and from a Hall star, aimed by
+ * the rule's `to` and narrowed by skill. A failed cycle still burns its charge and never rolls; no
+ * rule, no draw. The veins counted here keep a count (no way back); `rf_rest_vein` comes back and
+ * holds one charge, so a refreshed cycle is what keeps it working, as it keeps the Field ripe.
  */
 
 const ORE = 'fixture_rf_ore';
@@ -409,26 +409,25 @@ describe('Refresh on a Field', () => {
         return field;
     }
 
-    it('at 100 %, no harvest rolls to finish it, and the seed it owed is paid once', () => {
+    it('at 100 %, no harvest spends one, and the seed it owed is paid once', () => {
         const field = ripeField('rf_field_well');
-        expect(Fields.fieldState(field).harvests).toBe(3);
-        // Every roll under its chance: only Refresh keeps it ripe.
-        const rolls = vi.spyOn(Math, 'random').mockReturnValue(0);
+        expect(Fields.fieldState(field)).toMatchObject({ left: 3, harvests: 3 });
         run(6000);
-        rolls.mockRestore();
         expect(InventoryManager.getItemCount(WHEAT_ITEM) + SpriteLayer.countOnBoard(WHEAT_ITEM)).toBeGreaterThanOrEqual(4);
-        expect(Fields.fieldState(field)).toMatchObject({ stage: Fields.STAGE.RIPE, harvests: 3 });
+        expect(Fields.fieldState(field)).toMatchObject({ stage: Fields.STAGE.RIPE, left: 3, harvests: 3 });
         expect(field.field.seedOwed).toBeUndefined();
         expect(InventoryManager.getItemCount(SEED)).toBe(0);
     });
 
-    it('without it, a harvest under its chance finishes it and it sows again', () => {
+    it('without it, its three harvests are spent and it sows again', () => {
         const field = ripeField(null);
         // One seed for the first harvest's owed seed, one to sow again.
         InventoryManager.addItem(SEED, 1);
-        const rolls = vi.spyOn(Math, 'random').mockReturnValue(0);
-        run(1500);
-        rolls.mockRestore();
+        let harvests = 0;
+        const off = EventBus.subscribe(BOARD_EVENTS.CYCLE_COMPLETE, (p) => { if (p.instanceId === field.id) harvests++; });
+        for (let t = 0; t < 10000 && Fields.stageOf(field) === Fields.STAGE.RIPE; t += 100) BoardRunner.tick(100);
+        off();
+        expect(harvests).toBe(3);
         expect(Fields.stageOf(field)).toBe(Fields.STAGE.GROWING);
     });
 });

@@ -3,7 +3,7 @@
 import { catchPoolsOf, hasCatchPools, poolBites } from '../../../../src/config/registries/catchPools.js';
 import { fishBait } from '../../../../src/config/registries/fishRules.js';
 import { RETIRED_WATER_TOKENS } from '../../../../src/config/registries/fishingSpots.js';
-import { cropTermsOf, fieldOf, stationKindOffers, endTermsOf } from '../../../../src/config/registries/tokenConstants.js';
+import { cropTermsOf, fieldOf, stationKindOffers, chargesOf } from '../../../../src/config/registries/tokenConstants.js';
 import { stationSkillOf, stationKindOf } from '../../../../src/systems/effects/statements.js';
 import { itemUseDropsOf, itemUseSourceId } from '../../../../src/config/registries/itemUse.js';
 
@@ -18,11 +18,11 @@ export const DEFERRED_TOKEN_TYPES = Object.freeze([
 ]);
 
 /**
- * A Token's charges over one life: its `uses`, or for one that runs out by chance (one that comes back) the charges it spends on average, one over its chance (`tokenConstants.endTermsOf`).
+ * A Token's charges over one life: its `uses`, read for one that comes back through `tokenConstants.chargesOf` (which bridges a retired `endChance` to a count).
  * ⚠️ `uses` is the field; `charges` is never read. `tokenStartingUses` in `src/config/registries/tokenRegistry.js` is the game's only reader of the pool; the CMS cannot import it (it reads the game's registry singleton, not the CMS store), so the lifetime is worked out here from the same fields. Reading `charges` would not fail loudly, it would silently multiply some Tokens' lifetimes.
  */
 export function liveCharges(def) {
-    return endTermsOf(def)?.life ?? def?.uses ?? null;
+    return chargesOf(def) ?? def?.uses ?? null;
 }
 
 /**
@@ -186,14 +186,14 @@ export function adaptToken(def, id = def?.id, items = {}) {
 
 /**
  * A crop's inputs as one harvest cycle pays them: its seed (`cropTermsOf(...).seeds`, what one sowing
- * costs) divided by its load, since a ripe Field is harvested `load` times per sowing.
+ * costs) divided by its harvests, since a ripe Field is harvested that many times per sowing.
  * ⚠️ `crop.growMs` is not read: the harvest cycle is `durationMs`, and growing is waiting, which the
  * simulator does not value (as with any other timed growth). A Crop Load bonus in reach (a Composter)
- * is not counted either: the load is the crop's own.
+ * is not counted either: the harvests are the crop's own.
  */
 function cropInputs(def) {
-    const { seeds, load } = cropTermsOf(def);
-    return seeds.map(s => ({ itemId: s.itemId, quantity: s.quantity / load }));
+    const { seeds, harvests } = cropTermsOf(def);
+    return seeds.map(s => ({ itemId: s.itemId, quantity: s.quantity / harvests }));
 }
 
 /** `crop`: whether this recipe is grown on a Field (see `cropRecipeIds`). */

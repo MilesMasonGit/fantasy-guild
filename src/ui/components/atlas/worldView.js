@@ -6,59 +6,91 @@ import { cellMat } from '../../../systems/world/cellMat.js';
 import { HALL_TYPE_ID } from '../../../systems/atlas/Layout.js';
 import { worldTables } from '../../../config/registries/worldTablesRegistry.js';
 import { getTokenType } from '../../../config/registries/tokenRegistry.js';
-import { shownRings, cellLook } from './worldMapLayout.js';
+import { STRICT_RINGS } from '../../../config/worldTablesShape.js';
+import { shownRings, cellLook, ropeRing } from './worldMapLayout.js';
 
 /**
- * The Token that stands on each cell's tile: the one its mat holds most of (`cellMat`), the Guild
- * Hall on the Hall's cell. A world never changes, so it is read once per world.
+ * What the map reads off each cell's mat (`cellMat`): the Token that stands on its tile, the one
+ * its mat holds most of (the Guild Hall on the Hall's cell), and its enemy camps, a boss's among
+ * them. A cell never changes once made, so each is read once.
  */
-const tokenCache = new WeakMap();
-export function standingTokens(world) {
-    if (!world) return new Map();
-    const cached = tokenCache.get(world);
-    if (cached) return cached;
+const matCache = new WeakMap();
+function matReadings(world, cells) {
     const tables = worldTables();
     const hall = world.cells.find(c => c.ring === 0);
     const hallOrigins = (hall?.origins || []).map(o => o.id);
     const skillOf = (typeId) => getTokenType(typeId)?.config?.skill || null;
-    const out = new Map();
-    for (const cell of world.cells) {
-        if (cell.ring === 0) {
-            out.set(cell.id, HALL_TYPE_ID);
-            continue;
-        }
-        let best = null;
+    const read = (cell) => {
+        if (cell.ring === 0) return { token: HALL_TYPE_ID, camps: [] };
         try {
-            for (const node of cellMat(cell, tables, { skillOf, hallOrigins }).nodes) {
-                if (!best || node.count > best.count) best = node;
-            }
+            const mat = cellMat(cell, tables, { skillOf, hallOrigins });
+            let best = null;
+            for (const node of mat.nodes) if (!best || node.count > best.count) best = node;
+            return { token: best?.typeId ?? null, camps: mat.camps.map(c => c.typeId) };
         } catch {
-            best = null;
+            return { token: null, camps: [] };
         }
-        out.set(cell.id, best?.typeId ?? null);
+    };
+    const out = new Map();
+    for (const cell of cells) {
+        if (!matCache.has(cell)) matCache.set(cell, read(cell));
+        out.set(cell.id, matCache.get(cell));
     }
-    tokenCache.set(world, out);
+    return out;
+}
+
+/** The Token that stands on each cell's tile, by id. */
+export function standingTokens(world, cells = world?.cells || []) {
+    if (!world) return new Map();
+    const out = new Map();
+    for (const [id, { token }] of matReadings(world, cells)) out.set(id, token);
+    return out;
+}
+
+/** Each cell's enemy camps, by id: the camp Token types its mat stands, a boss's camp among them. */
+export function placeCamps(world, cells = world?.cells || []) {
+    if (!world) return new Map();
+    const out = new Map();
+    for (const [id, { camps }] of matReadings(world, cells)) out.set(id, camps);
     return out;
 }
 
 /**
- * Everything the world map shows about the world, read once per refresh: each cell with its state,
- * its look, its names, outputs and price against the Bank and the heroes now. Null with no world.
+ * What the painted world is drawn for: the world, the rings shown, the ring the rope goes round and
+ * the places shown past the strict rings. A new place coming into sight, or a ring opening, paints
+ * it again.
+ */
+export function pictureKeyOf(seed, rings, cells, rope = 1) {
+    const far = cells.filter(c => c.shown && c.ring > STRICT_RINGS).map(c => c.id).sort();
+    return `${seed}|${rings}|${rope}|${far.join(';')}`;
+}
+
+/**
+ * Everything the world map shows about the world, read once per refresh: each cell shown
+ * (`World.shownCellIds`: the strict rings whole, past them the settled places and the places beside
+ * them in open rings) with its state, its look, its names, outputs and price against the Bank and
+ * the heroes now, its enemy camps; and the ring the rope goes round (`worldMapLayout.ropeRing`).
+ * Null with no world. Reading it makes the places that have just come into sight
+ * (`World.growWorld`).
  *
  * A cell's `name` is the place's ("Elderfield": its Region's, which the player may have renamed,
  * or the name it will take); its `terrain` the kind of land and line ("Highland Ores"); its `lock`
  * the Guild Hall stars its ring waits for, or null (`World.ringLockOf`).
  */
 export function worldView() {
-    const world = World.currentWorld();
+    const world = World.growWorld();
     if (!world) return null;
     const settled = World.settledCellIds(world);
     const states = World.cellStatesNow(world);
+    const shownIds = World.shownCellIds(world);
     const here = World.activeCellId();
     const tables = worldTables();
-    const tokens = standingTokens(world);
-    const rings = shownRings(world, states);
-    const cells = world.cells.map(cell => {
+    const shown = world.cells.filter(c => shownIds.has(c.id));
+    const tokens = standingTokens(world, shown);
+    const camps = placeCamps(world, shown);
+    const rings = shownRings(world, shown);
+    const rope = ropeRing(world.rings, (ring) => !World.ringLockOf({ ring }), rings);
+    const cells = shown.map(cell => {
         const regionId = settled.has(cell.id) ? World.regionIdOfCell(cell.id) : null;
         const region = regionId ? Atlas.getRegion(regionId) : null;
         const shaped = {
@@ -72,15 +104,16 @@ export function worldView() {
             terrain: World.cellName(cell, tables),
             state: states.get(cell.id),
             here: cell.id === here,
-            shown: cell.ring <= rings,
+            shown: true,
             outputs: World.outputsOf(cell),
             price: World.priceOf(cell),
             lock: settled.has(cell.id) ? null : World.ringLockOf(cell),
             token: tokens.get(cell.id) ?? null,
+            camps: camps.get(cell.id) ?? [],
             regionId
         };
         shaped.look = cellLook(shaped, { ringOpen: () => !shaped.lock });
         return shaped;
     });
-    return { seed: world.seed, world, rings, cells, here };
+    return { seed: world.seed, world, rings, ropeRing: rope, cells, here, pictureKey: pictureKeyOf(world.seed, rings, cells, rope) };
 }

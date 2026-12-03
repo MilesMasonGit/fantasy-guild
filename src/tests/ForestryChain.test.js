@@ -5,7 +5,8 @@ import { familyOf } from '../systems/board/SpawnerSystem.js';
 import { auditLifecycleBlocks } from '../systems/core/lifecycleAudit.js';
 import { SKILLS } from '../config/registries/skillRegistry.js';
 import { expandBearer } from '../systems/effects/effectLibrary.js';
-import { REST_RULE, restRuleEndChance } from '../../cms/src/engine/balanceRules.js';
+import { REST_RULE, restRuleCharges } from '../../cms/src/engine/balanceRules.js';
+import { chargesOf } from '../config/registries/tokenConstants.js';
 
 /**
  * The Forestry chain, pinned from the SHIPPED data (authored through the CMS,
@@ -73,9 +74,9 @@ describe('The Forestry chain in shipped data (7.0, 7.1)', () => {
         const byItem = Object.fromEntries(tree.config.outputs.map((o) => [o.itemId, o]));
         expect(byItem.item_oak_wood.chance).toBe(100);
         expect(byItem.item_oak_seedling.chance).toBe(20);
-        // It runs out by chance, the rest rule's chance for its cycle (about 15 s of work), not by charges.
-        expect(tree.uses).toBeUndefined();
-        expect(tree.endChance).toBe(restRuleEndChance(tree.config.cycleTimeMs));
+        // It runs out after the rest rule's charges for its cycle (about 15 s of work): its retired chance
+        // bridged to a count until the numbers pack writes them.
+        expect(chargesOf(tree)).toBe(restRuleCharges(tree.config.cycleTimeMs));
     });
 
     it('no Token in the chain needs a tool nearby (TL-2)', () => {
@@ -92,8 +93,10 @@ describe('The Forestry chain in shipped data (7.0, 7.1)', () => {
         // Scoped to this chain: other chains carry allowed warnings (7.2's
         // free mines). Errors anywhere still fail.
         const ids = new Set(['token_oak_forest', 'token_oak_tree', 'token_oak_stump', 'token_guild_hall']);
+        // A retired chance still authored is the bridge's warning, gone once the numbers pack writes charges.
+        const bridged = (f) => f.severity === 'warning' && f.field === 'endChance';
         const findings = auditLifecycleBlocks({ tokens: expanded, items, recipes, skills: SKILLS })
-            .filter((f) => f.severity === 'error' || ids.has(f.entityId));
+            .filter((f) => (f.severity === 'error' || ids.has(f.entityId)) && !bridged(f));
         expect(findings).toEqual([]);
     });
 });

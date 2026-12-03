@@ -22,7 +22,7 @@ import { buildScreenPass } from '../ui/components/board/groundScreen.js';
 import { primeGroundSheets, resetGroundSheets, mutedSheet, drawnSheet } from '../ui/components/board/groundSheets.js';
 import {
     previewFit, previewTokens, shrinkArt, paintTokens, previewPicture, primePreviewArt, resetPreviewArt,
-    previewArtPaths, PREVIEW_ZOOM
+    previewArtPaths, mapOnly, PREVIEW_ZOOM
 } from '../ui/components/atlas/mapPreview.js';
 import { PREVIEW_SETTLE_MS } from '../ui/components/atlas/MapPreview.jsx';
 import { regionPlan } from '../ui/components/atlas/regionPreview.js';
@@ -263,6 +263,39 @@ describe('⭐ the picture is the mat\'s own', () => {
         expect(pixelAt(here, Math.round(Math.round(mat.w / 2) / fit.unit) - 20, Math.round(Math.round(mat.h / 2) / fit.unit))).not.toEqual([250, 0, 250, 255]);
     });
 
+    it('⭐ drawn as its map only, it is the ground and water alone: no Token, no Hall, no art to load', () => {
+        const { plan, region } = settled(4242);
+        const mat = { w: matW(), h: matH() };
+        const fit = previewFit(mat, 440, 400);
+        primePreviewArt(tokenSpritePath(HALL_TYPE_ID), solidArt(64, 64, [250, 0, 250]));
+        primePreviewArt(tokenSpritePath(OAK), solidArt(32, 32, [0, 250, 250]));
+        const withTokens = previewPicture({ ...plan, layout: { ...plan.layout, nodes: [{ typeId: OAK, x: 300, y: 300 }] } }, fit, mat);
+        expect(withTokens.tokens).toBe(2);
+        const only = previewPicture(mapOnly({ ...plan, layout: { ...plan.layout, nodes: [{ typeId: OAK, x: 300, y: 300 }] } }), fit, mat);
+        expect(only.tokens).toBe(0);
+        expect(Buffer.from(only.data).equals(Buffer.from(matPass(region, mat, fit).data))).toBe(true);
+        expect(previewArtPaths(mapOnly(plan))).toEqual([]);
+        expect(mapOnly(null)).toBeNull();
+    });
+
+    it('⭐ a place on the frontier is drawn from the plan settling it writes: the ground its Region gets', () => {
+        World.createWorld({ seed: 77 });
+        const id = '1,0';
+        const plan = World.placePlan(id);
+        expect(plan).toBeTruthy();
+        // Read once per place.
+        expect(World.placePlan(id)).toBe(plan);
+        expect(World.placePlan('0,0')).toBeNull();
+        const mat = { w: matW(), h: matH() };
+        const fit = previewFit(mat, 440, 400);
+        const before = previewPicture(mapOnly(plan), fit, mat);
+        const written = World.writePlace(World.currentWorld().cells.find(c => c.id === id), { cellId: id, save: false });
+        expect(written.success).toBe(true);
+        expect(World.placePlan(id)).toBeNull();
+        const after = previewPicture(mapOnly(regionPlan(Atlas.getRegion(written.region.id))), fit, mat);
+        expect(Buffer.from(before.data).equals(Buffer.from(after.data))).toBe(true);
+    });
+
     it('on a grown mat the Hall stands in the middle of that mat, where a travel lands it', () => {
         setMatTuning('matSteps', 14);
         const plan = Atlas.preview(recipes, { seed: 9 });
@@ -325,6 +358,34 @@ describe('⭐ the preview is drawn once per Region', () => {
         await settle();
         expect(plans).toHaveBeenCalledTimes(3);
         expect(canvas().getAttribute('data-preview-drawn')).toBe(String(two.seed));
+        view.unmount();
+    });
+
+    it('⭐ on the world map every preview is the map only: a settled place\'s and a frontier place\'s draw no Token, the Hall neither', async () => {
+        World.createWorld({ seed: 3 });
+        Atlas.settle({ ingredients: [DEV_MAPS.forest], seed: 5, cellId: '1,0' });
+        primePreviewArt(tokenSpritePath(HALL_TYPE_ID), solidArt(64, 64, [250, 0, 250]));
+        primePreviewArt(tokenSpritePath(OAK), solidArt(32, 32, [0, 250, 250]));
+        const view = render(React.createElement(
+            DeckDndContext.Provider, { value: { activePayload: null, isDragging: false } },
+            React.createElement(WorldScreen, { onClose: vi.fn() }),
+            React.createElement(WorldDrawer, { open: true, onClose: vi.fn() })
+        ));
+        const { container } = view;
+        const canvas = () => q(container, '[data-world-preview] canvas[data-map-preview]');
+        await settle();
+        expect(canvas().getAttribute('data-preview-drawn')).toBe(String(Atlas.activeRegion().seed));
+        expect(canvas().getAttribute('data-preview-tokens')).toBe('0');
+        fireEvent.click(q(container, '[data-world-cell="1,0"]'));
+        await settle();
+        expect(canvas().getAttribute('data-preview-tokens')).toBe('0');
+        const frontier = q(container, '[data-world-state="frontier"]').getAttribute('data-world-cell');
+        fireEvent.click(q(container, `[data-world-cell="${frontier}"]`));
+        // Laid out after the click, then drawn.
+        await settle();
+        await settle();
+        expect(canvas().getAttribute('data-preview-drawn')).toBe(String(World.placePlan(frontier).seed));
+        expect(canvas().getAttribute('data-preview-tokens')).toBe('0');
         view.unmount();
     });
 });

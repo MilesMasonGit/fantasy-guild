@@ -149,6 +149,10 @@ describe('a stub out of view: a copy pops out over the bottom stubs', () => {
         expect(b.copy).toBe(true);
     });
 
+    it('a copy lingers about three times its old 900 ms', () => {
+        expect(COPY_LINGER_MS).toBe(2700);
+    });
+
     it('the copy takes its landings, lingers, then slides back and goes', () => {
         vi.useFakeTimers();
         scrolledColumn();

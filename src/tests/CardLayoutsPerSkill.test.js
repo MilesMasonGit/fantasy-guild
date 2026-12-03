@@ -69,7 +69,6 @@ registerEffects({
 });
 const vein = {
     id: 'clp_vein', name: 'Layout Vein', tokenType: 'resource', rarity: 'common', uses: 5, sprite: 't_ore_vein_copper', requiresHero: true,
-    endChance: 0.000001,
     config: { skill: 'mining', skillRequired: 1, cycleTimeMs: 3000, xp: 1, inputs: [], outputs: [{ itemId: WHEAT, chance: 100, minQty: 1, maxQty: 1 }] }
 };
 registerTokenTypes({
@@ -222,14 +221,15 @@ describe('⭐ the stat line first, then the choice, on every kind of card; the d
         expect(middle(mount('clp_camp', camp.id)).at(-1)).toBe('mastery');
     });
 
-    it('every layout puts the stats first, the choice second and the dial last', () => {
+    it('every layout puts the status strips first, then the stats, the choice and the dial last', () => {
         for (const order of Object.values(CARD_LAYOUTS)) {
-            expect(order[0]).toBe(CARD_SECTION.STATS);
-            expect(order[1]).toBe(CARD_SECTION.CHOICE);
+            expect(order[0]).toBe(CARD_SECTION.STATUS);
+            expect(order[1]).toBe(CARD_SECTION.STATS);
+            expect(order[2]).toBe(CARD_SECTION.CHOICE);
             expect(order.at(-1)).toBe(CARD_SECTION.MASTERY);
         }
-        const keyed = [CARD_SECTION.MASTERY, CARD_SECTION.LOOT, CARD_SECTION.CHOICE, CARD_SECTION.STATS].map(key => ({ key }));
-        expect(inLayoutOrder(keyed).map(s => s.key)).toEqual([CARD_SECTION.STATS, CARD_SECTION.CHOICE, CARD_SECTION.LOOT, CARD_SECTION.MASTERY]);
+        const keyed = [CARD_SECTION.MASTERY, CARD_SECTION.LOOT, CARD_SECTION.CHOICE, CARD_SECTION.STATS, CARD_SECTION.STATUS].map(key => ({ key }));
+        expect(inLayoutOrder(keyed).map(s => s.key)).toEqual([CARD_SECTION.STATUS, CARD_SECTION.STATS, CARD_SECTION.CHOICE, CARD_SECTION.LOOT, CARD_SECTION.MASTERY]);
     });
 });
 
@@ -348,6 +348,19 @@ describe('⭐ the owner\u2019s look of 2026-11-30, second round', () => {
         expect(book.getAttribute('src')).toBe(bookIconSrc());
         expect(decodeURIComponent(bookIconSrc())).toContain("shape-rendering='crispEdges'");
         expect(Number(book.getAttribute('height'))).toBe(BOMB_ICON_PX - 2);
+    });
+
+    it('the book wears the band’s icon-button outline, as Demolish and the X do: the sprite itself is the button', () => {
+        const station = pickRecipe(fixtures.placeAt('fixture_kitchen', 400, 300), 'pooled_stew');
+        const band = mount('fixture_kitchen', station.id).querySelector('[data-card-block="name"]');
+        const buttons = ['[data-demolish]', '[data-card-look-up]', '[data-card-close]'].map(sel => band.querySelector(sel));
+        for (const b of buttons) {
+            const cls = b.className.split(/\s+/);
+            expect(cls, b.outerHTML).toContain('ui-icon-button');
+            expect(cls).toContain('bg-transparent');
+            // The outline is drawn on the button's own picture, its direct child.
+            expect(b.querySelector(':scope > img')).not.toBeNull();
+        }
     });
 
     it('the Hideout and the Laboratory read Change Target (Choose Target with nothing picked); headings Steals from and Studies', () => {

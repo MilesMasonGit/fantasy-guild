@@ -25,7 +25,7 @@ import { tokenCardModel, CARD_BLOCK } from '../ui/components/board/tokenCard.js'
 import { gearStateOf, isGearOnlyAlert } from '../ui/components/board/centreAlert.js';
 import { problemOf, problemText, SEVERITY } from '../ui/components/board/problemMark.js';
 import { tokenDetailOf } from '../ui/components/board/useTokenDetail.js';
-import { masteryLinesOf } from '../ui/components/encyclopedia/encyclopediaMastery.js';
+import { entryMasteryOf } from '../ui/components/encyclopedia/encyclopediaMastery.js';
 import { KIND } from '../ui/components/encyclopedia/encyclopediaModel.js';
 import { getTokenType } from '../config/registries/tokenRegistry.js';
 import * as fixtures from '../../bench/fixtures.mjs';
@@ -53,7 +53,7 @@ const STUMP = 'fixture_scu_stump';
 const LADDER = { curve: { firstLevelXp: 1, stepPct: 0 }, ladder: [{ level: 3, effectId: FX, scale: 1 }, { level: 6, effectId: FX2, scale: 1 }] };
 const vein = (id, name, level, extra = {}) => ({
     id, name, tokenType: 'resource', rarity: 'common', theme: 'fixture', sprite: 't_ore_vein_copper', requiresHero: true,
-    uses: 5, endChance: 0.000001, respawn: { mode: 'refill', afterMs: 30000 },
+    uses: 1000, respawn: { mode: 'refill', afterMs: 30000 },
     config: { skill: 'mining', skillRequired: level, cycleTimeMs: 3000, xp: 1, inputs: [], outputs: [{ itemId: 'item_copper_ore', chance: 100, minQty: 1, maxQty: 1 }] },
     ...extra
 });
@@ -216,13 +216,13 @@ describe('a step reached is a banner; the Encyclopedia says the level', () => {
         }
     });
 
-    it('the Encyclopedia: a Token entry\'s kind, level and next buff; full mastery; none for a kind with no mastery', () => {
-        expect(masteryLinesOf({ kind: KIND.TOKEN, id: VEIN })).toEqual(['Fixture Glow Vein mastery: level 1 of 99', 'Next, level 3: Keen Eye in 2 XP']);
-        expect(masteryLinesOf({ kind: KIND.TOKEN, id: STUMP })[0]).toBe('Fixture Glow Vein mastery: level 1 of 99');
+    it('the Encyclopedia: a Token entry\'s kind, level and next buff for its dial; full mastery; none for a kind with no mastery', () => {
+        expect(entryMasteryOf({ kind: KIND.TOKEN, id: VEIN })).toMatchObject({ kind: VEIN, name: 'Fixture Glow Vein', level: 1, maxLevel: 99, mastered: false, next: { level: 3, buff: 'Keen Eye', toGo: 2 } });
+        expect(entryMasteryOf({ kind: KIND.TOKEN, id: STUMP })).toMatchObject({ kind: VEIN, level: 1 });
         GameState.state.progress.mastery[VEIN] = 98;
-        expect(masteryLinesOf({ kind: KIND.TOKEN, id: VEIN })).toEqual(['Fixture Glow Vein mastery: level 99 of 99', 'Fully mastered']);
-        expect(masteryLinesOf({ kind: KIND.TOKEN, id: LAB })).toEqual([]);
-        expect(masteryLinesOf({ kind: KIND.ITEM, id: 'item_x' })).toEqual([]);
+        expect(entryMasteryOf({ kind: KIND.TOKEN, id: VEIN })).toMatchObject({ level: 99, mastered: true, next: null });
+        expect(entryMasteryOf({ kind: KIND.TOKEN, id: LAB })).toBeNull();
+        expect(entryMasteryOf({ kind: KIND.ITEM, id: 'item_x' })).toBeNull();
     });
 });
 
