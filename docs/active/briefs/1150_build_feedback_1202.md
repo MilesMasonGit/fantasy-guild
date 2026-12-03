@@ -1,7 +1,7 @@
 # Brief 1150 — Feedback on the newest build: nav Limes, Pick bubbles, hitbox rings, Token cards
 
 *Written 2026-12-02 by the planning agent from the owner's notes on the
-newest test build. Tickets T-894 to T-901. Fixes to pieces built by briefs
+newest test build. Tickets T-894 to T-903. Fixes to pieces built by briefs
 1050 (Limes), 1060 (Pick bubbles), 1020 (hitbox rings) and 970 P6 (card
 layouts): where a piece is still on an eye-check branch, fix it there before
 it merges.*
@@ -41,6 +41,17 @@ it merges.*
    patterns).
 9. **Level, XP, Time and Charges in a 2×2 grid** (T-901) on the card.
 
+### The mat's edges (owner, same day)
+10. **The mat controls are still not under the mat** (T-902): brief 1060 M1
+    is reported built on `eye/features-1128`, but in the owner's build they
+    sit where they were. Check the build against 1060 ruling 5 (below the mat,
+    on the left, in the hero bar's row; hidden with the Bank, Shop, Hall,
+    Atlas, Encyclopedia) and fix it; say what went wrong.
+11. **A hovered nav orb pops out just a touch over the playmat** (T-903),
+    barely onto its left edge, drawn above the mat. Amends 1060 N1 ("pop out
+    to today's position").
+12. The wider mat (1070 W0) stays where it is, after 1080 X2 (owner).
+
 ## Read first
 
 `CLAUDE.md`, `docs/reference/TESTING.md`, `docs/reference/ARCHITECTURE.md`,
@@ -60,6 +71,7 @@ refresh timers are coming: build the strip so the new timers drop in). Code:
 | F2 | T-896, T-897, T-898 | Hitbox rings: on top, smooth landing, near-contact arcs. **The drag bench runs** | builder | — |
 | F3 | T-899, T-901 | Card: no art gap, see-through modules, the 2×2 grid | builder-lite | — |
 | F4 | T-900 | Card: the status strip with progress bars, descriptive lines | builder | F3 |
+| F5 | T-902, T-903 | The mat controls under the mat; the nav orbs pop out a touch over it | builder-lite | F1 (same nav files) |
 
 F1, F2 and F3 touch different files and can run in parallel.
 
@@ -73,7 +85,8 @@ F1, F2 and F3 touch different files and can run in parallel.
   and the scene shows through its modules. An Oak Forest's card reads
   "Spawns Oak Tree: 3/3" with a strip for the next one. A Stump's strip reads
   "Regrowing into an Oak Tree" with a filling bar. Level, XP, Time and Charges
-  sit in a 2×2 grid.
+  sit in a 2×2 grid. The controls sit under the mat at the left, gone with the
+  Bank open; a hovered nav orb reaches just onto the mat.
 - **Eye-check: yes**, one short look.
 
 ## Owner CMS to-do
