@@ -48,9 +48,13 @@ registerTokenTypes({
     hba_axe_oak: plain('hba_axe_oak', 'Test Axe Oak', { config: felling, needsTool: { kind: 'woodaxe', minTier: 1 } }),
     hba_anvil: plain('hba_anvil', 'Test Anvil', { config: { ...felling, inputs: [{ itemId: 'item_oak_wood', quantity: 5 }] } }),
     hba_rest: plain('hba_rest', 'Test Berry', { uses: 1, staysPut: true, config: felling, respawn: { mode: 'refill', afterMs: 60000 } }),
-    hba_forest: plain('hba_forest', 'Test Forest', { tokenType: 'buff', requiresHero: false, config: null }),
+    // It plants the Tree, so it owns the Tree and its Stump; it plants nothing within these tests.
+    hba_forest: plain('hba_forest', 'Test Forest', {
+        tokenType: 'spawner', requiresHero: false, config: null,
+        spawner: { spawns: [{ typeId: 'hba_tree', weight: 1 }], allowance: 1, intervalMs: 1e9 }
+    }),
     hba_tree: plain('hba_tree', 'Test Tree', { uses: 1, staysPut: true, config: felling, respawn: { mode: 'regrow', into: 'hba_stump' } }),
-    hba_stump: plain('hba_stump', 'Test Stump', { requiresHero: false, grows: { into: 'hba_tree', afterMs: 20000, needsNearby: ['hba_forest'], cost: [{ itemId: 'item_oak_seedling', quantity: 1 }] } })
+    hba_stump: plain('hba_stump', 'Test Stump', { requiresHero: false, grows: { into: 'hba_tree', afterMs: 20000, cost: [{ itemId: 'item_oak_seedling', quantity: 1 }] } })
 });
 
 const hero = (id) => ({

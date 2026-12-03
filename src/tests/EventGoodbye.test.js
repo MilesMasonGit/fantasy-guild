@@ -17,7 +17,8 @@ import { setEventsForTests, resetEventsForTests } from '../config/registries/eve
 import { resetMatTuning } from '../config/matTuning.js';
 import * as Banners from '../systems/notifications/banners.js';
 import { wireNotifications, unwireNotifications } from '../systems/notifications/routing.js';
-import { EVENT_WAIT_MIN_MS, EVENT_WAIT_MAX_MS, EVENT_RETRY_MS, UNWORKED_LEAVE_MS } from '../config/eventTiming.js';
+import { EVENT_WAIT_MIN_MS, EVENT_WAIT_MAX_MS, EVENT_RETRY_MS } from '../config/eventTiming.js';
+import { DEFAULT_NODE_MINUTES } from '../config/eventTable.js';
 
 /** An event says goodbye: one banner with its own line (or the plain one), headed Expired or Demolished. */
 
@@ -103,11 +104,11 @@ describe('the goodbye banner', () => {
         expect(goodbyes()[0].subjects || []).toEqual([]);
     });
 
-    it('a rich node never worked says Expired when its hour is up, with the plain line where none is written', () => {
+    it('a rich node says Expired when its time is up (its row names none: the bridged hour), with the plain line where none is written', () => {
         setEventsForTests(table(COMET));
         freshGame();
         EventClock.landNow(COMET.id);
-        runFor(UNWORKED_LEAVE_MS);
+        runFor(DEFAULT_NODE_MINUTES * MIN);
         expect(goodbyes()).toHaveLength(1);
         expect(goodbyes()[0]).toMatchObject({ title: 'Expired: Copper Comet', line: 'Copper Comet has gone.' });
     });
@@ -170,7 +171,8 @@ describe('leftovers', () => {
         BoardState.removeToken(instance.id);
         Banners.reset();
         EventClock.landNow(COMET.id);
-        expect(eventBanners()[0].line).toBe('leaves in 1 h if unworked');
+        // A rich node stays its time, worked or not, as a buff does.
+        expect(eventBanners()[0].line).toBe('for 1 h');
     });
 
     it('the QA landings refuse while an event stands', () => {
@@ -182,10 +184,10 @@ describe('leftovers', () => {
         expect(BoardState.tokens().filter(EventTokens.isEventToken)).toHaveLength(1);
     });
 
-    it('the waits are named together', () => {
-        expect([EVENT_WAIT_MIN_MS, EVENT_WAIT_MAX_MS, EVENT_RETRY_MS, UNWORKED_LEAVE_MS]).toEqual([45 * MIN, 75 * MIN, 5 * MIN, 60 * MIN]);
+    it('the waits are named together; a rich node with no time of its own stays an hour', () => {
+        expect([EVENT_WAIT_MIN_MS, EVENT_WAIT_MAX_MS, EVENT_RETRY_MS]).toEqual([45 * MIN, 75 * MIN, 5 * MIN]);
         expect(EventClock.EVENT_WAIT_MIN_MS).toBe(EVENT_WAIT_MIN_MS);
-        expect(EventTokens.UNWORKED_LEAVE_MS).toBe(UNWORKED_LEAVE_MS);
+        expect(DEFAULT_NODE_MINUTES * MIN).toBe(60 * MIN);
     });
 });
 

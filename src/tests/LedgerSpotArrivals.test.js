@@ -31,7 +31,8 @@ const fish = (id, name, level, cycleMs, bait) => ({ id, name, type: 'food', fish
 const SPOT = Object.freeze({
     id: 'token_spot', name: 'Fishing Spot', tokenType: 'resource', uses: null, standsOn: ['water'],
     config: { skill: 'fishing', skillRequired: 1, cycleTimeMs: 8000, xp: 2, inputs: [], outputs: [] },
-    spot: { biomes: [], everyMinutes: 6, most: 3, leaveChance: 4, unworkedMinutes: 20 },
+    // It stays 2½ minutes, worked or not: 25 catches of a 6 s shrimp.
+    spot: { biomes: [], everyMinutes: 6, most: 3, stayMinutes: 2.5 },
     catchPools: [
         { tool: 'fishing_trap', bait: null, biomes: ['meadow'], catches: [{ itemId: 'item_spot_shrimp', weight: 100 }] },
         { tool: 'fishing_rod', bait: 'item_spot_bait', biomes: ['meadow'], catches: [{ itemId: 'item_spot_perch', weight: 60 }, { itemId: 'item_spot_pike', weight: 40 }] },
@@ -139,7 +140,7 @@ describe('a spot kind that arrives by itself, at the Starter Camp', () => {
 describe('its rate: how often a spot arrives and how long it stays', () => {
     it('with room for more than one, a hero fishes every arrival\'s catches: 10 an hour, 25 catches each', () => {
         const r = buildRateBook(spotContent()).rateOf({ token: 'token_spot', pool: poolOf(0) });
-        // One spot every 6 minutes on average; 100 / 4 % catches before it moves on; 6 s a shrimp.
+        // One spot every 6 minutes on average; it stays 2½ minutes, 25 catches of a 6 s shrimp.
         expect(r).toMatchObject({ ok: true, limitedBy: LIMIT.SUPPLY });
         expect(r.lifecycle).toMatchObject({ kind: LIFECYCLE.REFILL, cycles: 25 });
         expect(r.cyclesPerHour).toBeCloseTo(250);
@@ -148,9 +149,13 @@ describe('its rate: how often a spot arrives and how long it stays', () => {
     });
 
     it('with room for one, the next comes a whole wait after it leaves', () => {
-        const r = buildRateBook(spotContent({ spot: { most: 1, everyMinutes: 45, leaveChance: 8 } })).rateOf({ token: 'token_spot', pool: poolOf(0) });
-        const stay = 12.5 * 6000;
-        expect(r.cyclesPerHour).toBeCloseTo(3600000 * 12.5 / (stay + 45 * 60000));
+        const r = buildRateBook(spotContent({ spot: { most: 1, everyMinutes: 45, stayMinutes: 1.2 } })).rateOf({ token: 'token_spot', pool: poolOf(0) });
+        // It stays 72 s, worked or not: 12 whole catches, then a whole wait.
+        const stay = 72000;
+        expect(r.lifecycle).toMatchObject({ cycles: 12 });
+        expect(r.cyclesPerHour).toBeCloseTo(3600000 * 12 / (stay + 45 * 60000));
+        // A catch that would not finish in its stay is not counted.
+        expect(buildRateBook(spotContent({ spot: { stayMinutes: 2.55 } })).rateOf({ token: 'token_spot', pool: poolOf(0) }).lifecycle).toMatchObject({ cycles: 25 });
     });
 
     it('a spot-rate raiser among its supports brings them that much more often, its reach taken to cover the water', () => {
@@ -211,8 +216,9 @@ describe('its rate: how often a spot arrives and how long it stays', () => {
             inputs: [{ itemId: 'item_spot_pike', quantity: 1 }], outputs: [{ itemId: 'item_grilled_pike', chance: 100, minQty: 1, maxQty: 1 }]
         });
         const pace = buildPace(content, buildLedger(content), null);
-        // At Fishing 30 the meadow rod lands Pike 40 in 100: 250 catches an hour, 100 Pike.
-        expect(pace.supplyOf('item_spot_pike', PROFILE.BARE, 0).perHour).toBeCloseTo(100);
+        // At Fishing 30 the meadow rod's catch takes 10 s: a 2½ minute stay holds 15 catches, a spot every 6 minutes
+        // (the next on its way while one is fished) gives 150 an hour, and Pike are 40 in 100 of them: 60.
+        expect(pace.supplyOf('item_spot_pike', PROFILE.BARE, 0).perHour).toBeCloseTo(60);
         expect(Number.isFinite(pace.pathOf(itemKey('item_grilled_pike'), PROFILE.TYPICAL).hours)).toBe(true);
     });
 });

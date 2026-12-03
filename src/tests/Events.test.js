@@ -33,9 +33,9 @@ import * as fixtures from '../../bench/fixtures.mjs';
 
 /**
  * Events: the clock that lands one every 45 to 75 minutes of play, one at a time, drawn
- * among those that fit the place; a rich node that leaves at 0 charges or, when nobody can work
- * it, after an hour; a buff Token that leaves when its time is up, taking its boost with it; time
- * away; demolition.
+ * among those that fit the place; a rich node that lands with no charges, never runs out and leaves
+ * when its time is up, worked or not (its row's, or an hour while its row names none); a buff Token
+ * that leaves when its time is up, taking its boost with it; time away; demolition.
  */
 
 const MIN = 60_000;
@@ -208,9 +208,10 @@ describe('the clock', () => {
         runFor(1000);
         const [landed] = eventTokens();
         expect(landed?.typeId).toBe('ev_comet');
-        expect(landed.event).toMatchObject({ id: COMET.id, kind: 'node', name: 'Copper Comet' });
+        expect(landed.event).toMatchObject({ id: COMET.id, kind: 'node', name: 'Copper Comet', lastsMs: HOUR });
         expect(BoardState.originOf(landed)).toBe(BoardState.ORIGIN.SPAWNED);
-        expect(landed.usesRemaining).toBe(3);
+        // No charges: its Token's are not read.
+        expect(landed.usesRemaining).toBeNull();
         expect(EventClock.clockMs()).toBe(0);
         expect(EventClock.nextEventInMs()).toBeNull();
     });
@@ -435,19 +436,24 @@ describe('where an event lands', () => {
 });
 
 describe('a rich node', () => {
-    it('stays put, is worked like any node and leaves at 0 charges', () => {
-        setEventsForTests(table(COMET));
+    it('stays put, is worked like any node, never runs out, and leaves when its time is up, worked as it is', () => {
+        setEventsForTests(table({ ...COMET, durationMinutes: 5 }));
         freshGame();
         const ended = listenEnded();
         const [miner] = fixtures.makeHeroes(1, { mining: 10 });
         const { instance } = EventClock.landNow(COMET.id);
         expect(FixedTokens.isFixed(instance)).toBe(true);
+        expect(instance.event.lastsMs).toBe(5 * MIN);
         fixtures.orderAt(miner.id, { x: instance.x, y: instance.y });
 
-        runFor(5 * MIN, 100);
+        runFor(5 * MIN - 1000, 100);
+        expect(BoardState.getTokenById(instance.id)).toBe(instance);
+        expect(instance.usesRemaining).toBeNull();
+        // Far past its Token's 3 charges (6 ore a life before): it was worked the whole time.
+        expect(InventoryManager.getItemCount(ORE) + SpriteLayer.countOnBoard(ORE)).toBeGreaterThan(18);
+        runFor(1000, 100);
         expect(BoardState.getTokenById(instance.id)).toBeNull();
-        expect(InventoryManager.getItemCount(ORE) + SpriteLayer.countOnBoard(ORE)).toBe(18);
-        expect(ended.heard).toEqual([expect.objectContaining({ instanceId: instance.id, reason: EventTokens.ENDED.WORKED_OUT })]);
+        expect(ended.heard).toEqual([expect.objectContaining({ instanceId: instance.id, reason: EventTokens.ENDED.TIME_UP })]);
         ended.stop();
     });
 

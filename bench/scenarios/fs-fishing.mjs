@@ -3,7 +3,7 @@
 // Water is ground: the Region (a coast) stands on a stored terrain map with a sea along its foot and
 // a lake up on its left (`src/tests/fixtures/fishingWater.js`, the map the spot tests use), and
 // fishing spots arrive on it by themselves, on either water alike (all water is water), are fished,
-// move on by chance after a catch or drift off unworked, and arrive again. Two Fishing Huts (camps),
+// leave when their stay is up (worked or not), and arrive again. Two Fishing Huts (camps),
 // one by the sea and one by the lake, keep four heroes on whichever spots are in their reach; a hero
 // whose spot left walks to the next. A spot building on the shore beside the sea's Hut raises the
 // spot rate on the water in its reach.
@@ -11,8 +11,8 @@
 // What it exercises each tick: `FishingSpots.tick` (each kind's clock; a landing's darts and
 // placement test), the catch pools filtered by the Region's biome (`GroundRules.placeHere`,
 // `catchPools.poolsAt`: a pool for another area never fits, the coast's comes before the plain one)
-// through `Flags` and `WorkCheck` for every fisher, the catch and its bait, the move-on roll, and
-// the `spot_unworked` timed change, the raised rate's weighted landings, the catch rules (each fish's level, time and Bait; a lure on two
+// through `Flags` and `WorkCheck` for every fisher, the catch and its bait, and
+// the `spot_time_up` timed change, the raised rate's weighted landings, the catch rules (each fish's level, time and Bait; a lure on two
 // of the four heroes, picking the Cod and breaking now and then; the lureless roll at the longest
 // time). Rods, Bait and the lure are bench items; the catch is bench fish.
 //
@@ -62,7 +62,7 @@ registerTokenTypes({
     bench_spot: {
         id: 'bench_spot', name: 'Bench Fishing Spot', tokenType: 'resource', rarity: 'common', theme: 'fixture',
         sprite: 't_fish_spot', uses: null, requiresHero: true, standsOn: ['water'], staysPut: true, config: { ...WORK },
-        spot: { everyMinutes: 0.5, most: 6, leaveChance: 10, unworkedMinutes: 3 },
+        spot: { everyMinutes: 0.5, most: 6, stayMinutes: 3 },
         catchPools: [
             rodPool([{ itemId: 'bench_trout', weight: 3 }, { itemId: 'bench_cod', weight: 1 }], { biomes: ['meadow'] }),
             rodPool([{ itemId: 'bench_cod', weight: 3 }, { itemId: 'bench_oyster', weight: 1 }], { biomes: ['coast'] }),
@@ -73,7 +73,7 @@ registerTokenTypes({
     bench_rare_spot: {
         id: 'bench_rare_spot', name: 'Bench Oyster Bed', tokenType: 'resource', rarity: 'rare', theme: 'fixture',
         sprite: 't_fish_spot', uses: null, requiresHero: true, standsOn: ['water'], staysPut: true, config: { ...WORK },
-        spot: { biomes: ['coast'], everyMinutes: 3, most: 1, leaveChance: 5, unworkedMinutes: 5 },
+        spot: { biomes: ['coast'], everyMinutes: 3, most: 1, stayMinutes: 5 },
         catchPools: [rodPool([{ itemId: 'bench_oyster', weight: 1 }])]
     },
     /** A Fishing Hut: its heroes work the fishing Tokens in its reach, one each. */

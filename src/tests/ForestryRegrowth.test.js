@@ -20,9 +20,10 @@ import { clearMat, placeAt } from './fixtures/mat.js';
 /**
  * Forestry regrowth: a felled tree's Stump grows back only while its own Forest stands (its clock
  * stands still without it, and no other Forest takes it in), for free, in its time as the Grow Time
- * reaching it shortens it (owner 2026-11-24: Green Thumb speeds regrowth). A
- * growth that needs no Forest may still pay a cost from the Bank; with none it is stopped and says
- * so. A Sapling whose Forest goes finishes growing.
+ * reaching it shortens it (owner 2026-11-24: Green Thumb speeds regrowth). Its Forests are the
+ * spawners that plant its tree (`tokenConstants.groveTieOf`). A growth no regrow leaves behind may
+ * still pay a cost from the Bank; with none it is stopped and says so. A Sapling whose Forest goes
+ * finishes growing.
  */
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
@@ -44,25 +45,30 @@ registerItems({
 const plain = (id, extra) => ({
     id, name: id, tokenType: 'resource', rarity: 'common', theme: 'fixture', uses: null, sprite: 's_nature', ...extra
 });
+// The Forests plant nothing within these tests (their next spawn is far off): only what they own matters.
+const forestOf = (...spawns) => ({ spawns: spawns.map(typeId => ({ typeId, weight: 1 })), allowance: 1, intervalMs: 1e9 });
+const felling = { skill: 'forestry', skillRequired: 1, cycleTimeMs: 3000, xp: 1, inputs: [], outputs: [] };
 registerTokenTypes({
-    fo_forest: plain('fo_forest', { tokenType: 'buff' }),
+    fo_forest: plain('fo_forest', { tokenType: 'spawner', spawner: forestOf('fo_tree', 'fo_free_tree') }),
     fo_fast_forest: plain('fo_fast_forest', {
-        tokenType: 'buff',
+        tokenType: 'spawner', spawner: forestOf('fo_tree'),
         statements: [{ id: 'stm_fo_fast', keyword: 'provides', to: { mode: 'tag', value: 'FoOak' },
             payload: { type: EFFECT_TYPES.GROW_TIME, bucket: 'percentage', value: -0.5 } }]
     }),
-    fo_birch_forest: plain('fo_birch_forest', { tokenType: 'buff' }),
+    fo_birch_forest: plain('fo_birch_forest', { tokenType: 'spawner', spawner: forestOf('fo_birch') }),
+    // What the Oak leaves behind: both Forests that plant the Oak own it. Its seedling is never paid.
     fo_stump: plain('fo_stump', {
         tags: ['FoOak'],
-        grows: { into: 'fo_sapling', afterMs: 20000, needsNearby: ['fo_forest', 'fo_fast_forest'], cost: [{ itemId: SEEDLING, quantity: 1 }] }
+        grows: { into: 'fo_sapling', afterMs: 20000, cost: [{ itemId: SEEDLING, quantity: 1 }] }
     }),
-    fo_free_stump: plain('fo_free_stump', { tags: ['FoOak'], grows: { into: 'fo_sapling', afterMs: 20000, needsNearby: ['fo_forest'] } }),
+    fo_free_stump: plain('fo_free_stump', { tags: ['FoOak'], grows: { into: 'fo_sapling', afterMs: 20000 } }),
+    // No regrow leaves it behind: it pays its seedling.
     fo_paid_stump: plain('fo_paid_stump', { tags: ['FoOak'], grows: { into: 'fo_sapling', afterMs: 20000, cost: [{ itemId: SEEDLING, quantity: 1 }] } }),
     fo_sapling: plain('fo_sapling', { tags: ['FoOak'], grows: { into: 'fo_tree', afterMs: 10000 } }),
-    fo_tree: plain('fo_tree', {
-        tags: ['FoOak'], uses: 3,
-        config: { skill: 'forestry', skillRequired: 1, cycleTimeMs: 3000, xp: 1, inputs: [], outputs: [] }
-    })
+    fo_tree: plain('fo_tree', { tags: ['FoOak'], uses: 3, config: felling, respawn: { mode: 'regrow', into: 'fo_stump' } }),
+    fo_free_tree: plain('fo_free_tree', { tags: ['FoOak'], uses: 3, config: felling, respawn: { mode: 'regrow', into: 'fo_free_stump' } }),
+    fo_birch: plain('fo_birch', { uses: 3, config: felling, respawn: { mode: 'regrow', into: 'fo_birch_stump' } }),
+    fo_birch_stump: plain('fo_birch_stump', { grows: { into: 'fo_birch', afterMs: 20000 } })
 });
 
 const AT = { x: 800, y: 500 };
@@ -117,11 +123,11 @@ afterEach(() => {
 describe('the terms a growth asks', () => {
     it('nothing for a plain growth: the shared empty terms', () => {
         const terms = growsTermsOf({ grows: { into: 'x', afterMs: 1000 } });
-        expect(terms).toEqual({ needsNearby: [], cost: [] });
+        expect(terms).toEqual({ cost: [] });
         expect(growsTermsOf({})).toBe(terms);
     });
 
-    it('needs nearby: blanks dropped, duplicates once; its cost dropped (its Forest regrows it for free); kept per block', () => {
+    it('a retired needs list is not read: the authored cost stands (whether it is paid is the Forest tie), kept per block', () => {
         const def = {
             grows: {
                 into: 'x', afterMs: 1000, needsNearby: ['a', ' ', 'a', 'b', 7],
@@ -129,16 +135,16 @@ describe('the terms a growth asks', () => {
             }
         };
         const terms = growsTermsOf(def);
-        expect(terms).toEqual({ needsNearby: ['a', 'b'], cost: [] });
+        expect(terms).toEqual({ cost: [{ itemId: 's', quantity: 1 }] });
         expect(growsTermsOf(def)).toBe(terms);
-        expect(Object.isFrozen(terms.needsNearby)).toBe(true);
+        expect(Object.isFrozen(terms.cost)).toBe(true);
     });
 
-    it('a cost on a growth that needs no Forest: summed by item, bad lines dropped', () => {
+    it('a cost: summed by item, bad lines dropped', () => {
         const def = {
             grows: { into: 'x', afterMs: 1000, cost: [{ itemId: 's', quantity: 1 }, { itemId: 's', quantity: 2 }, { itemId: '', quantity: 1 }, { itemId: 't', quantity: 0 }] }
         };
-        expect(growsTermsOf(def)).toEqual({ needsNearby: [], cost: [{ itemId: 's', quantity: 3 }] });
+        expect(growsTermsOf(def)).toEqual({ cost: [{ itemId: 's', quantity: 3 }] });
     });
 });
 
@@ -164,7 +170,7 @@ describe('⭐ a Stump regrows only while its own Forest stands', () => {
         expect(seedlings()).toBe(3);
         expect(watch.log).toEqual([{ alert: ALERT.GROW_NEEDS_NEARBY, needs: ['fo_forest', 'fo_fast_forest'] }]);
         expect(Growth.growthAlertOf(stump.id)).toEqual({ alert: ALERT.GROW_NEEDS_NEARBY, needs: ['fo_forest', 'fo_fast_forest'] });
-        expect(TimedChanges.nextGrowth(stump)).toMatchObject({ paused: true, stopped: false, inMs: 20000, into: 'fo_sapling' });
+        expect(TimedChanges.nextGrowth(stump)).toMatchObject({ paused: true, stopped: false, inMs: 20000, into: 'fo_sapling', owners: ['fo_forest', 'fo_fast_forest'] });
     });
 
     it('a Forest of another species does not count as its own, nor one of its species that is not its own', () => {
@@ -240,7 +246,7 @@ describe('⭐ a Stump regrows only while its own Forest stands', () => {
     });
 });
 
-describe('a growth that needs no Forest may cost an item from the Bank', () => {
+describe('a growth no regrow leaves behind may cost an item from the Bank', () => {
     it('none in the Bank: stopped at its finish, says "needs" once, and grows the tick a seedling comes', () => {
         const stump = arrive('fo_paid_stump', AT.x, AT.y);
         tick(25000);

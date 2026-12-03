@@ -4,6 +4,8 @@ import { getTokenType } from '../../config/registries/tokenRegistry.js';
 import { chargesOf as typeChargesOf } from '../../config/registries/tokenConstants.js';
 import { isUnlimited } from './Charges.js';
 import * as Fields from './Fields.js';
+import * as EventTokens from './EventTokens.js';
+import { stayMsOf, SPOT_CLOCK } from './FishingSpots.js';
 
 /**
  * Read-only answers about a node's life, for the card and its status strips. Nothing here changes
@@ -28,4 +30,18 @@ export function chargesOf(instance) {
     if (full == null) return null;
     const left = Math.max(0, Number(instance.usesRemaining) || 0);
     return { left, full: Math.max(full, left) };
+}
+
+/**
+ * When a timed node leaves the mat, worked or not: `{ inMs, totalMs }`, its whole stay and what is
+ * left of it. An event Token's is its event's time (`EventTokens.lastsMsOf`), a fishing spot's its
+ * kind's stay from landing (`FishingSpots.stayMsOf`). Null for a Token that never leaves by itself.
+ */
+export function leaveOf(instance) {
+    if (!instance) return null;
+    const event = EventTokens.isEventToken(instance);
+    const totalMs = event ? EventTokens.lastsMsOf(instance) : stayMsOf(getTokenType(instance.typeId));
+    if (!(totalMs > 0)) return null;
+    const elapsed = Number(instance.clocks?.[event ? EventTokens.EVENT_CLOCK : SPOT_CLOCK]) || 0;
+    return { inMs: Math.max(0, totalMs - elapsed), totalMs };
 }

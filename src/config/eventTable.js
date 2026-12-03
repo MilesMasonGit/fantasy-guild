@@ -13,7 +13,7 @@
  *   weight,            // its share of the draw among the events that fit the place (0: never)
  *   ground: [],        // "Stands on" words it may land on (an old rock or sand is Stone); empty: wherever its Token may stand
  *   biomes: [],        // Region biomes it may land in; empty: any Region
- *   durationMinutes,   // a buff's time on the mat
+ *   durationMinutes,   // its time on the mat, worked or not (a rich node and a buff alike)
  *   goodbye            // the banner line when it leaves; empty: "{name} has gone."
  * }
  * ```
@@ -48,6 +48,15 @@ export const EVENT_BIOMES = Object.freeze([
 /** ⭐ Game value: a buff with no usable time stays this long (the audit names it). */
 export const DEFAULT_BUFF_MINUTES = 20;
 
+/**
+ * ⭐ Game value: a rich node with no usable time stays this long (the audit names it).
+ * ⚠️ A bridge: today's hour, until the content gives every node row its own time.
+ */
+export const DEFAULT_NODE_MINUTES = 60;
+
+/** The time a row of this kind stays when it names none. */
+const defaultMinutesOf = (kind) => (kind === EVENT_KIND.NODE ? DEFAULT_NODE_MINUTES : DEFAULT_BUFF_MINUTES);
+
 /** ⭐ Game value: the weight a row with none written gets. */
 export const DEFAULT_EVENT_WEIGHT = 10;
 
@@ -70,15 +79,16 @@ export function normaliseEvent(id, raw) {
     if (!key) return null;
     const weight = Number(raw.weight);
     const minutes = Number(raw.durationMinutes);
+    const kind = isKind(raw.kind) ? raw.kind : null;
     return {
         id: key,
         name: typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim() : key,
         typeId: typeof raw.typeId === 'string' ? raw.typeId.trim() : '',
-        kind: isKind(raw.kind) ? raw.kind : null,
+        kind,
         weight: Number.isFinite(weight) ? Math.max(0, weight) : DEFAULT_EVENT_WEIGHT,
         ground: words(raw.ground),
         biomes: words(raw.biomes),
-        durationMinutes: minutes > 0 ? minutes : DEFAULT_BUFF_MINUTES,
+        durationMinutes: minutes > 0 ? minutes : defaultMinutesOf(kind),
         goodbye: typeof raw.goodbye === 'string' ? raw.goodbye.trim() : ''
     };
 }
@@ -130,6 +140,9 @@ export function eventProblems(raw, { hasTokenType = null, groundWords = null, ol
         if (row.weight != null && !(weight > 0)) say(`Event "${key}" has a weight of ${row.weight}, so it never lands.`);
         if (row.kind === EVENT_KIND.BUFF && !(Number(row.durationMinutes) > 0)) {
             say(`Buff "${key}" has no time on the mat; it stays ${DEFAULT_BUFF_MINUTES} minutes.`);
+        }
+        if (row.kind === EVENT_KIND.NODE && !(Number(row.durationMinutes) > 0)) {
+            say(`Rich node "${key}" has no time on the mat; it stays ${DEFAULT_NODE_MINUTES} minutes.`);
         }
         if (groundWords) {
             for (const word of words(row.ground)) {

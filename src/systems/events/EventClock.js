@@ -225,14 +225,15 @@ function pickByWeight(events, random) {
 }
 
 /**
- * Put `event`'s Token on the mat at `spot`, as an event: `spawned`, carrying `instance.event`, with
- * a buff's time on it. Announced as `BOARD_EVENTS.EVENT_LANDED`.
+ * Put `event`'s Token on the mat at `spot`, as an event: `spawned`, carrying `instance.event` with
+ * its time on the mat (its row's). A rich node lands with no charges: it never runs out, and leaves
+ * when its time is up. Announced as `BOARD_EVENTS.EVENT_LANDED`.
  */
 function land(event, spot) {
     const typeId = event.typeId;
-    const instance = BoardState.createTokenInstance(typeId, tokenStartingUses(typeId), null, BoardState.ORIGIN.SPAWNED);
-    instance.event = { id: event.id, kind: event.kind, name: event.name };
-    if (event.kind === EVENT_KIND.BUFF) instance.event.lastsMs = Math.round(event.durationMinutes * 60 * 1000);
+    const uses = event.kind === EVENT_KIND.NODE ? null : tokenStartingUses(typeId);
+    const instance = BoardState.createTokenInstance(typeId, uses, null, BoardState.ORIGIN.SPAWNED);
+    instance.event = { id: event.id, kind: event.kind, name: event.name, lastsMs: Math.round(event.durationMinutes * 60 * 1000) };
     BoardState.addToken(instance, spot.x, spot.y);
     EventBus.publish(BOARD_EVENTS.TILE_CHANGED, { instanceId: instance.id, typeId });
     EventBus.publish(BOARD_EVENTS.ADJACENCY_DIRTY, { points: [{ x: spot.x, y: spot.y }] });

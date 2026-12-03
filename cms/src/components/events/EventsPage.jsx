@@ -5,13 +5,13 @@ import { Section } from '../shared/EditorLayout';
 import { STANDS_ON_CHOICES, OLD_STANDS_ON, standsOnWords } from '../../utils/constants';
 import { newEventRow } from '../../engine/events';
 import {
-  EVENT_KIND, EVENT_KIND_CHOICES, EVENT_BIOMES, DEFAULT_BUFF_MINUTES, eventProblems,
+  EVENT_KIND, EVENT_KIND_CHOICES, EVENT_BIOMES, DEFAULT_BUFF_MINUTES, DEFAULT_NODE_MINUTES, eventProblems,
 } from '../../../../src/config/eventTable.js';
 
 /**
  * The Events page: the events table (`engine/events.js`), as Sync writes it to `data/events.json`.
- * Each row names the Token type that lands, its kind (a rich node, or a buff with its time on the
- * mat), its weight in the draw, and where it may land: ground words and Region biomes, none of
+ * Each row names the Token type that lands, its kind (a rich node or a buff), its time on the mat,
+ * its weight in the draw, and where it may land: ground words and Region biomes, none of
  * either meaning anywhere its Token may stand. The game lands one every 45 to 75 minutes of play
  * (`src/systems/events/EventClock.js`). The checks below are the game's boot audit's
  * (`src/config/eventTable.js`).
@@ -103,13 +103,13 @@ export default function EventsPage() {
     <div className="h-full overflow-y-auto p-4 space-y-4" data-testid="events-page">
       <p className="text-[11px]" style={muted}>
         Every 45 to 75 minutes of play one event lands on the mat, drawn by weight among those that fit the place; the next comes
-        45 to 75 minutes after it ends (a fresh random wait each time). A rich node stays put and leaves when worked out, or after an hour if no hero can work it. A buff
-        Token can be moved and leaves when its time is up. Its Token is an ordinary Token: make it on the Token editor.
+        45 to 75 minutes after it ends (a fresh random wait each time). Every event stays its time on the mat, worked or not, then leaves: a rich node stays
+        put and never runs out (its Token's charges are not read), a buff Token can be moved. Its Token is an ordinary Token: make it on the Token editor.
       </p>
       <Section title={`Events (${rows.length})`} icon={<CloudLightning size={14} />}>
         <div className="space-y-2">
           {rows.map(([id, row]) => {
-            const buff = row.kind === EVENT_KIND.BUFF;
+            const timed = row.kind === EVENT_KIND.BUFF || row.kind === EVENT_KIND.NODE;
             const missing = row.typeId && !tokens?.[row.typeId];
             return (
               <div key={id} data-event-row={id} className="rounded-lg border border-white/10 bg-black/20 px-3 py-2 space-y-1.5">
@@ -152,13 +152,13 @@ export default function EventsPage() {
                       data-event-weight
                     />
                   </label>
-                  {buff && (
-                    <label className={label} style={labelStyle} title="How long the buff stays on the mat.">
+                  {timed && (
+                    <label className={label} style={labelStyle} title="How long it stays on the mat, worked or not.">
                       Minutes
                       <input
                         type="number" min={1} step={1}
                         value={row.durationMinutes ?? ''}
-                        placeholder={String(DEFAULT_BUFF_MINUTES)}
+                        placeholder={String(row.kind === EVENT_KIND.NODE ? DEFAULT_NODE_MINUTES : DEFAULT_BUFF_MINUTES)}
                         onChange={(e) => setEvent(id, { durationMinutes: Number(e.target.value) || undefined })}
                         className="w-16" style={{ fontSize: 11, padding: '1px 4px' }}
                         data-event-minutes

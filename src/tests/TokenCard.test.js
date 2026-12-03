@@ -303,17 +303,21 @@ describe('the blocks, top to bottom, per kind', () => {
         const types = { oak: { respawn: { mode: 'regrow', into: 'stump' } }, stump: { grows: { into: 'tree' } } };
         const growth = (extra) => ({
             inMs: 65000, totalMs: 120000, into: 'tree', paused: false, stopped: false,
-            needsNearby: ['forest'], cost: [{ itemId: 'seed', quantity: 1 }], short: [], ...extra
+            owners: ['forest'], cost: [{ itemId: 'seed', quantity: 1 }], short: [], ...extra
         });
         const line = (g, allTypes = () => types) => cardLifecycle({ id: 'st1', typeId: 'stump' }, { grows: { into: 'tree' } }, {
             tokenName: (id) => names[id] || id, itemName: (id) => names[id] || id, nextGrowth: () => g, allTypes
         })[0];
-        const base = { kind: 'grow', icon: 'regrow', label: 'Regrowing into an Oak Sapling' };
-        expect(line(growth())).toEqual({ ...base, text: '1m 5s', tip: 'Regrows into Oak Sapling in 1m\u00a05s, for 1 Oak Seedling from the Bank' });
-        expect(line(growth({ paused: true }))).toEqual({ ...base, text: '–', tip: 'Regrows into Oak Sapling only while its own Oak Forest stands', tone: 'warning', alert: true });
-        expect(line(growth({ stopped: true, inMs: 0, short: ['seed'] }))).toEqual({ ...base, text: '–', tip: 'Stopped: needs 1 Oak Seedling to regrow into Oak Sapling', tone: 'warning', alert: true });
+        // Each line carries its state and clock for the status strip; a Stump coming back is a regrow.
+        const base = { kind: 'regrow', icon: 'regrow', label: 'Regrowing into an Oak Sapling', progress: { inMs: 65000, totalMs: 120000 } };
+        expect(line(growth())).toEqual({ ...base, text: '1m 5s', tip: 'Regrows into Oak Sapling in 1m\u00a05s, for 1 Oak Seedling from the Bank', state: 'running' });
+        expect(line(growth({ paused: true }))).toEqual({ ...base, text: '–', tip: 'Regrows into Oak Sapling only while its own Oak Forest stands', tone: 'warning', alert: true, state: 'paused' });
+        expect(line(growth({ stopped: true, inMs: 0, short: ['seed'] }))).toEqual({ ...base, progress: { inMs: 0, totalMs: 120000 }, text: '–', tip: 'Stopped: needs 1 Oak Seedling to regrow into Oak Sapling', tone: 'warning', alert: true, state: 'stopped' });
         // A growth nothing used up left behind (a Sapling a Forest planted) grows.
-        expect(line(growth(), () => ({}))).toEqual({ kind: 'grow', icon: 'grow', label: 'Growing into an Oak Sapling', text: '1m 5s', tip: 'Grows into Oak Sapling in 1m\u00a05s, for 1 Oak Seedling from the Bank' });
+        expect(line(growth(), () => ({}))).toEqual({
+            kind: 'grow', icon: 'grow', label: 'Growing into an Oak Sapling', text: '1m 5s', tip: 'Grows into Oak Sapling in 1m\u00a05s, for 1 Oak Seedling from the Bank',
+            state: 'running', progress: { inMs: 65000, totalMs: 120000 }
+        });
     });
 
     it('a Shop card (no instance) shows the type: its charges, full, no recipe picker', () => {

@@ -218,7 +218,8 @@ describe('pack numbers --live', () => {
         expect(v.uses).toBe(3);
         expect('endChance' in v).toBe(false);
         expect(v.respawn).toEqual({ mode: 'regrow', into: 'token_oak_stump' });
-        expect(byId.token_oak_stump.value.grows).toEqual({ into: 'token_oak_tree', afterMs: 60000, needsNearby: ['token_oak_forest'] });
+        // Its retired needs list goes: its Forest is worked out, and a pack may not carry the list.
+        expect(byId.token_oak_stump.value.grows).toEqual({ into: 'token_oak_tree', afterMs: 60000 });
         expect(byId.token_oak_stump.fingerprint).toMatch(/^fp:[0-9a-f]{16}$/);
         const listed = fs.readFileSync(f.unclearFile, 'utf8');
         expect(listed).not.toMatch(/Oak Tree/);
@@ -247,7 +248,8 @@ describe('pack numbers --live', () => {
             next = { ...next, ...setValue(next, entry.kind, entry.id, proposedValue(entry)) };
         }
         expect(next.tokens.token_planned_vein).toEqual(ws.tokens.token_planned_vein);
-        expect(next.tokens.token_oak_stump).toEqual({ ...ws.tokens.token_oak_stump, grows: { ...ws.tokens.token_oak_stump.grows, afterMs: 60000 } });
+        const { needsNearby: _retired, ...stumpGrows } = ws.tokens.token_oak_stump.grows;
+        expect(next.tokens.token_oak_stump).toEqual({ ...ws.tokens.token_oak_stump, grows: { ...stumpGrows, afterMs: 60000 } });
         expect(next.recipePools.crafting.slice(1)).toEqual(ws.recipePools.crafting.slice(1));
         for (const entry of pack.entries) expect(entry.value.plan.status).toBe('live');
     });

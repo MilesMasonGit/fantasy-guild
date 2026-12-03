@@ -44,6 +44,26 @@
             "randomDraws"
           ]
         }
+      },
+      {
+        "ticket": "T-890",
+        "commit": "6e77f0437",
+        "branch": "feat/node-lifecycle",
+        "dirty": false,
+        "date": "2026-12-03T14:12:12.667Z",
+        "node": "v24.11.1",
+        "scenarios": {
+          "FS": [
+            "tokens",
+            "bankItems",
+            "heroXp",
+            "tokensHash",
+            "bankHash",
+            "heroHash",
+            "spriteHash",
+            "randomDraws"
+          ]
+        }
       }
     ]
   },
@@ -322,18 +342,18 @@
       "p50": 0.046199999999771535,
       "p99": 0.1659999999997126,
       "fingerprint": {
-        "tokens": 10,
+        "tokens": 9,
         "uses": 0,
-        "bankItems": 100891,
-        "heroXp": 49440,
+        "bankItems": 100671,
+        "heroXp": 49638,
         "sprites": 3,
         "gameTimeMs": 600000,
-        "tokensHash": "34282e7a",
-        "bankHash": "1d0bed43",
-        "heroHash": "167fd651",
-        "spriteHash": "90664eac",
+        "tokensHash": "f49431e1",
+        "bankHash": "436ded93",
+        "heroHash": "835eaae4",
+        "spriteHash": "1fb618a2",
         "binHash": "811c9dc5",
-        "randomDraws": 1763
+        "randomDraws": 1950
       },
       "fingerprintOptions": {
         "seed": 1

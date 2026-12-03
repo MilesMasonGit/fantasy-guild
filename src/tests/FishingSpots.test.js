@@ -13,6 +13,7 @@ import * as MatCap from '../systems/board/MatCap.js';
 import * as GroundRules from '../systems/board/GroundRules.js';
 import * as Fishing from '../systems/board/Fishing.js';
 import * as FishingSpots from '../systems/board/FishingSpots.js';
+import * as NodeLife from '../systems/board/NodeLife.js';
 import * as EventClock from '../systems/events/EventClock.js';
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import { registerTokenTypes, getTokenType } from '../config/registries/tokenRegistry.js';
@@ -39,9 +40,9 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 /**
  * ⭐ Fishing spots (brief 850 F1, plan points 16, 17, 20, 21). Water is ground: a **spot kind** (a
  * Token type with a `spot` block) arrives on its own on the mat's water, in a Region of its biomes,
- * about every so many minutes and never more than its most at once on a mat. It moves on by a
- * **chance per catch** (no counter), or drifts off after a while with nobody working it. It never
- * counts toward the Token cap. Its catch comes from the Region's biome (catch pools may name it); a
+ * about every so many minutes and never more than its most at once on a mat. It **stays a set time**
+ * from the moment it lands, worked or not, then leaves: no catch moves it on. It never counts toward
+ * the Token cap. Its catch comes from the Region's biome (catch pools may name it); a
  * rare kind's catch is fixed (pools that name none).
  *
  * ⭐ All water is water (owner, 2026-12-01: "There is no fresh water or sea water mechanic. All water
@@ -79,8 +80,11 @@ registerTokenTypes({
     fs_bed: kind('fs_bed', { biomes: ['coast'], everyMinutes: 10, most: 1 }, [
         rodPool([{ itemId: 'fs_oyster', weight: 1 }])
     ]),
-    fs_leaver: kind('fs_leaver', { leaveChance: 50 }, [rodPool([{ itemId: 'fs_cod', weight: 1 }])]),
+    // A retired chance to move on after half its catches: no longer read, so it stays its 2 minutes.
+    fs_leaver: kind('fs_leaver', { leaveChance: 50, stayMinutes: 2 }, [rodPool([{ itemId: 'fs_cod', weight: 1 }])]),
+    // No stay: it never leaves by itself (the content check names it).
     fs_stayer: kind('fs_stayer', {}, [rodPool([{ itemId: 'fs_cod', weight: 1 }])]),
+    // Old content: an unworked time and no stay, read as its stay (the bridge).
     fs_drifter: kind('fs_drifter', { unworkedMinutes: 2 }, [rodPool([{ itemId: 'fs_cod', weight: 1 }])]),
     // Old content, written while the water kinds narrowed things: a spot for fresh water only, a pool for the sea.
     fs_old: kind('fs_old', { water: ['fresh'], everyMinutes: 0.1, most: 12 }, [
@@ -135,14 +139,20 @@ beforeEach(() => {
 });
 
 describe('a spot kind, as content', () => {
-    it('reads its block: biomes, rate in minutes, most at once, leave chance, unworked time; an old water list is read and ignored', () => {
-        expect(spotOf(getTokenType('fs_bed'))).toEqual({ biomes: ['coast'], everyMs: 600000, most: 1, leaveChance: 0, unworkedMs: 0 });
-        expect(spotOf({ spot: { water: ['sea', 'lava', 'sea'], everyMinutes: -1, most: 2.7, leaveChance: 250, unworkedMinutes: 0.5 } })).toEqual({
-            biomes: [], everyMs: 0, most: 2, leaveChance: 100, unworkedMs: 30000
+    it('reads its block: biomes, rate in minutes, most at once, its stay; an old water list is read and ignored', () => {
+        expect(spotOf(getTokenType('fs_bed'))).toEqual({ biomes: ['coast'], everyMs: 600000, most: 1, stayMs: 0 });
+        expect(spotOf({ spot: { water: ['sea', 'lava', 'sea'], everyMinutes: -1, most: 2.7, stayMinutes: 0.5 } })).toEqual({
+            biomes: [], everyMs: 0, most: 2, stayMs: 30000
         });
-        expect(spotOf(getTokenType('fs_old'))).toEqual({ biomes: [], everyMs: 6000, most: 12, leaveChance: 0, unworkedMs: 0 });
+        expect(spotOf(getTokenType('fs_old'))).toEqual({ biomes: [], everyMs: 6000, most: 12, stayMs: 0 });
         expect(isSpotKind(getTokenType('fs_spot'))).toBe(true);
         expect(isSpotKind(getTokenType('fs_plain'))).toBe(false);
+    });
+
+    it('a retired chance to move on is not read; a retired unworked time is its stay until one is set (the bridge)', () => {
+        expect(spotOf({ spot: { leaveChance: 100 } })).toEqual({ biomes: [], everyMs: 0, most: 0, stayMs: 0 });
+        expect(spotOf({ spot: { unworkedMinutes: 20 } }).stayMs).toBe(20 * 60000);
+        expect(spotOf({ spot: { unworkedMinutes: 20, stayMinutes: 3 } }).stayMs).toBe(3 * 60000);
     });
 
     it('a catch pool may name the biomes it holds for; one naming none holds everywhere, on any water', () => {
@@ -287,22 +297,10 @@ describe('a spot\'s catch: the Region\'s biome, whatever water it sits on', () =
     });
 });
 
-describe('a spot moves on by chance per catch, with no counter', () => {
-    it('each catch rolls the spot\'s chance once: under it the spot goes, else it stays', () => {
-        const at = placeAt('fs_leaver', SEA_POINT.x, SEA_POINT.y);
-        const def = getTokenType('fs_leaver');
-        expect(FishingSpots.afterCatch(at, def, () => 0.5)).toBe(false);
-        expect(BoardState.getTokenById(at.id)).not.toBeNull();
-        expect(FishingSpots.afterCatch(at, def, () => 0.49)).toBe(true);
-        expect(BoardState.getTokenById(at.id)).toBeNull();
-        // A kind with no chance draws nothing.
-        const stayer = placeAt('fs_stayer', SEA_POINT.x, SEA_POINT.y);
-        expect(FishingSpots.afterCatch(stayer, getTokenType('fs_stayer'), () => { throw new Error('drew'); })).toBe(false);
-    });
-
-    it('worked, it goes after some catch (a different one by luck), and its hero\'s order lapses', () => {
-        const caughtBeforeLeaving = [];
-        for (const seed of [1, 2, 3, 4, 5, 6]) {
+describe('⭐ a spot stays its time, worked or not: no catch moves it on', () => {
+    it('fished its whole stay, one whose old content moved it on after half its catches stays to the end, catch after catch, and draws nothing for leaving', () => {
+        expect(FishingSpots.afterCatch).toBeUndefined();
+        for (const seed of [1, 2, 3]) {
             clearMat();
             GameState.state.heroes = [hero('fisher')];
             InventoryManager.addItem('fs_bait', 500);
@@ -314,22 +312,26 @@ describe('a spot moves on by chance per catch, with no counter', () => {
                 EventBus.subscribe(BOARD_EVENTS.SPOT_LEFT, (p) => left.push(p)),
                 EventBus.subscribe(BOARD_EVENTS.CYCLE_COMPLETE, (p) => { if (p.instanceId === spot.id && p.produced.length) catches++; })
             ];
-            const random = seeded(seed);
             const real = Math.random;
-            Math.random = random;
-            try { run(60000); } finally { Math.random = real; offs.forEach(off => off()); }
+            Math.random = seeded(seed);
+            try {
+                run(119900);
+                // Under the old chance it would have gone after its first or second catch.
+                expect(BoardState.getTokenById(spot.id)).not.toBeNull();
+                expect(catches).toBeGreaterThan(20);
+                run(200);
+            } finally { Math.random = real; offs.forEach(off => off()); }
             expect(BoardState.getTokenById(spot.id)).toBeNull();
-            expect(left).toEqual([expect.objectContaining({ instanceId: spot.id, typeId: 'fs_leaver', reason: FishingSpots.LEFT.MOVED_ON })]);
+            expect(left).toEqual([expect.objectContaining({ instanceId: spot.id, typeId: 'fs_leaver', reason: FishingSpots.LEFT.TIME_UP })]);
+            // Its hero's order lapses when it goes.
             run(200);
             const flag = BoardState.flagOf('fisher');
             expect(flag?.pinnedTo).toBeUndefined();
             expect(flag?.needsJob).toBe(true);
-            caughtBeforeLeaving.push(catches);
         }
-        expect(new Set(caughtBeforeLeaving).size).toBeGreaterThan(1);
     });
 
-    it('a spot with no chance stays however much is caught', () => {
+    it('a spot with no stay never leaves by itself, however much is caught', () => {
         GameState.state.heroes = [hero('fisher')];
         InventoryManager.addItem('fs_bait', 500);
         const spot = placeAt('fs_stayer', SEA_POINT.x, SEA_POINT.y);
@@ -339,8 +341,8 @@ describe('a spot moves on by chance per catch, with no counter', () => {
     });
 });
 
-describe('an unworked spot drifts off after a while', () => {
-    it('with nobody on it, it goes when its time is up', () => {
+describe('⭐ a spot\'s stay counts from landing, worked or not', () => {
+    it('with nobody on it, it goes when its stay is up', () => {
         const spot = placeAt('fs_drifter', SEA_POINT.x, SEA_POINT.y);
         const left = [];
         const off = EventBus.subscribe(BOARD_EVENTS.SPOT_LEFT, (p) => left.push(p));
@@ -350,20 +352,18 @@ describe('an unworked spot drifts off after a while', () => {
             run(200);
         } finally { off(); }
         expect(BoardState.getTokenById(spot.id)).toBeNull();
-        expect(left).toEqual([expect.objectContaining({ instanceId: spot.id, reason: FishingSpots.LEFT.UNWORKED })]);
+        expect(left).toEqual([expect.objectContaining({ instanceId: spot.id, reason: FishingSpots.LEFT.TIME_UP })]);
     });
 
-    it('worked, its clock holds at zero; let go, it counts from then', () => {
+    it('worked, its clock still runs: it goes at the same moment as one nobody works', () => {
         GameState.state.heroes = [hero('fisher')];
         InventoryManager.addItem('fs_bait', 5000);
         const spot = placeAt('fs_drifter', SEA_POINT.x, SEA_POINT.y);
         Orders.orderAt('fisher', SEA_POINT);
-        run(5 * 60000);
+        run(119900);
         expect(BoardState.getTokenById(spot.id)).not.toBeNull();
-        Orders.sendHome('fisher');
-        run(60000);
-        expect(BoardState.getTokenById(spot.id)).not.toBeNull();
-        run(61000);
+        expect(spot.clocks?.[FishingSpots.SPOT_CLOCK]).toBe(119900);
+        run(200);
         expect(BoardState.getTokenById(spot.id)).toBeNull();
     });
 });
@@ -378,16 +378,22 @@ describe('the QA landing and the event clock', () => {
         expect(FishingSpots.landNow('fs_plain').success).toBe(false);
     });
 
-    it('a spot kind landed as an event leaves as a spot does, and says so as an event', () => {
-        setEventsForTests({ ev_shoal: { id: 'ev_shoal', name: 'Shoal', typeId: 'fs_leaver', kind: 'node', weight: 10, ground: ['water'], biomes: [] } });
+    it('a spot kind landed as an event stays its event\'s time, not its own, and says so as an event', () => {
+        setEventsForTests({ ev_shoal: { id: 'ev_shoal', name: 'Shoal', typeId: 'fs_leaver', kind: 'node', weight: 10, ground: ['water'], biomes: [], durationMinutes: 5 } });
         EventClock.setEnabled(true);
         try {
             const landed = EventClock.landNow('ev_shoal', seeded(3));
             expect(landed.success).toBe(true);
             const ended = [];
             const off = EventBus.subscribe(BOARD_EVENTS.EVENT_ENDED, (p) => ended.push(p));
-            try { expect(FishingSpots.afterCatch(landed.instance, getTokenType('fs_leaver'), () => 0)).toBe(true); } finally { off(); }
-            expect(ended).toEqual([expect.objectContaining({ instanceId: landed.instance.id, eventId: 'ev_shoal' })]);
+            try {
+                // Past its kind's own 2 minutes: its spot clock is held, its event's runs.
+                run(5 * 60000 - 100);
+                expect(BoardState.getTokenById(landed.instance.id)).not.toBeNull();
+                expect(landed.instance.clocks?.[FishingSpots.SPOT_CLOCK] ?? 0).toBe(0);
+                run(200);
+            } finally { off(); }
+            expect(ended).toEqual([expect.objectContaining({ instanceId: landed.instance.id, eventId: 'ev_shoal', reason: 'time_up' })]);
             expect(EventClock.eventTokenOnMat()).toBeNull();
         } finally {
             EventClock.setEnabled(false);
@@ -418,5 +424,30 @@ describe('⭐ a kind lands on any water', () => {
         expect(old.every(onWater)).toBe(true);
         expect(old.some(inLake)).toBe(true);
         expect(old.some(p => !inLake(p))).toBe(true);
+    });
+});
+
+describe('⭐ when a timed node leaves (NodeLife.leaveOf, the card\'s and the strip\'s one reader)', () => {
+    it('a spot: its stay from landing, what is left of it; one with no stay and a plain node never leave', () => {
+        const spot = placeAt('fs_drifter', SEA_POINT.x, SEA_POINT.y);
+        expect(NodeLife.leaveOf(spot)).toEqual({ inMs: 120000, totalMs: 120000 });
+        run(30000);
+        expect(NodeLife.leaveOf(spot)).toEqual({ inMs: 90000, totalMs: 120000 });
+        expect(NodeLife.leaveOf(placeAt('fs_stayer', LAKE_POINT.x, LAKE_POINT.y))).toBeNull();
+        expect(NodeLife.leaveOf(placeAt('fs_plain', LAND_POINT.x, LAND_POINT.y))).toBeNull();
+        expect(NodeLife.leaveOf(null)).toBeNull();
+    });
+
+    it('an event: its event\'s time, not its kind\'s stay', () => {
+        setEventsForTests({ ev_shoal: { id: 'ev_shoal', name: 'Shoal', typeId: 'fs_drifter', kind: 'node', weight: 10, ground: ['water'], biomes: [], durationMinutes: 7 } });
+        EventClock.setEnabled(true);
+        try {
+            const { instance } = EventClock.landNow('ev_shoal', seeded(5));
+            expect(NodeLife.leaveOf(instance)).toEqual({ inMs: 7 * 60000, totalMs: 7 * 60000 });
+            run(60000);
+            expect(NodeLife.leaveOf(instance)).toEqual({ inMs: 6 * 60000, totalMs: 7 * 60000 });
+        } finally {
+            EventClock.setEnabled(false);
+        }
     });
 });

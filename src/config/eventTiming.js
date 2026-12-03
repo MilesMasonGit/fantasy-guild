@@ -8,6 +8,3 @@ export const EVENT_WAIT_MAX_MS = 75 * 60 * 1000;
 
 /** ⭐ Game value: when nothing could land, the time until the next try. */
 export const EVENT_RETRY_MS = 5 * 60 * 1000;
-
-/** ⭐ Game value: how long a rich node stays on the mat, worked or not. */
-export const UNWORKED_LEAVE_MS = 60 * 60 * 1000;

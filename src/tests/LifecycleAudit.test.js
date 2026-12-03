@@ -64,6 +64,11 @@ function clean() {
                 id: 'token_birch_tree', name: 'Birch Tree', uses: 5,
                 respawn: { mode: 'regrow', into: 'token_birch_sapling' },
             },
+            // It plants the Birch Tree, which regrows: so it owns the tree and what it leaves behind, for free.
+            token_birch_forest: {
+                id: 'token_birch_forest', name: 'Birch Forest',
+                spawner: { spawns: [{ typeId: 'token_birch_tree', weight: 1 }], allowance: 3, intervalMs: 20000, upkeep: [{ itemId: 'item_oak_seed', quantity: 1 }] },
+            },
             token_copper_vein: {
                 id: 'token_copper_vein', name: 'Copper Ore Vein', uses: 5,
                 respawn: { mode: 'refill', afterMs: 12000 },
@@ -180,22 +185,23 @@ describe('Lifecycle audit — errors: shape rules', () => {
         }, { id: 'token_oak_sapling', field: 'grows.into', includes: 'token_oak_sapling → token_oak_tree → token_oak_sapling' });
     });
 
-    describe('a growth needing its Forest and a seedling (brief 230 S2a)', () => {
-        it('accepts a Token in reach and a cost', () => {
+    describe('a growth: its Forest worked out, and its seedling', () => {
+        it('accepts a cost', () => {
             const w = clean();
-            w.tokens.token_oak_sapling.grows.needsNearby = ['token_oak_forest'];
             w.tokens.token_oak_sapling.grows.cost = [{ itemId: 'item_oak_seed', quantity: 1 }];
             expect(auditLifecycleBlocks(w)).toEqual([]);
         });
 
-        it('a Token in reach that does not exist', () => {
-            expectOne((w) => { w.tokens.token_oak_sapling.grows.needsNearby = ['token_ghost_forest']; },
-                { id: 'token_oak_sapling', field: 'grows.needsNearby[0]', includes: ['needs nearby', 'token_ghost_forest', 'does not exist'] });
+        it('a retired list of the Tokens it needs nearby warns, naming the Forest worked out from what plants its tree', () => {
+            expectOne((w) => { w.tokens.token_birch_sapling.grows.needsNearby = ['token_ghost_forest']; },
+                { severity: 'warning', id: 'token_birch_sapling', field: 'grows.needsNearby', includes: ['retired', 'Birch Forest (token_birch_forest)', 'Delete the list'] });
+            expectOne((w) => { w.tokens.token_oak_sapling.grows.needsNearby = ['token_oak_forest']; },
+                { severity: 'warning', id: 'token_oak_sapling', field: 'grows.needsNearby', includes: ['retired', 'worked out from what plants it'] });
         });
 
-        it('needing itself nearby', () => {
-            expectOne((w) => { w.tokens.token_oak_sapling.grows.needsNearby = ['token_oak_sapling']; },
-                { id: 'token_oak_sapling', field: 'grows.needsNearby[0]', includes: 'needs itself nearby' });
+        it('a tree no Forest or Orchard plants warns that what it leaves behind never grows back', () => {
+            expectOne((w) => { delete w.tokens.token_birch_forest; },
+                { severity: 'warning', id: 'token_birch_tree', field: 'respawn', includes: ['no Forest or Orchard plants it', 'Birch Sapling (token_birch_sapling)', 'never grows back'] });
         });
 
         it('a cost naming no real item, or no quantity', () => {
@@ -667,9 +673,13 @@ const bridgedChancesLeft = (tokens) => Object.entries(tokens)
 const bridgedCropsLeft = (recipes) => recipes.flatMap((r) => (r?.crop && typeof r.crop === 'object'
     ? ['load', 'endChance'].filter((f) => r.crop[f] !== undefined).map((f) => ['warning', r.id, `crop.${f}`])
     : []));
+/** A Stump still naming its Forest by hand: retired (the tie is worked out), a warning until the content pack deletes the list. */
+const retiredNeedsLeft = (tokens) => Object.entries(tokens)
+    .filter(([, def]) => def?.grows && typeof def.grows === 'object' && def.grows.needsNearby !== undefined)
+    .map(([id]) => ['warning', id, 'grows.needsNearby']);
 const shippedAllowed = (tokens, recipes) => [
     ...withAmbushLeft(tokens), ...retiredKindsLeft(tokens, recipes), ...lineTimesLeft(tokens), ...campReachLeft(tokens),
-    ...bridgedChancesLeft(tokens), ...bridgedCropsLeft(recipes)
+    ...bridgedChancesLeft(tokens), ...bridgedCropsLeft(recipes), ...retiredNeedsLeft(tokens)
 ].sort();
 
 describe('Lifecycle audit — reaches both audits', () => {

@@ -44,6 +44,8 @@ beforeAll(() => {
         [TREE]: base(TREE, { staysPut: true, uses: 1, respawn: { mode: 'regrow', into: STUMP } }),
         [STUMP]: base(STUMP, { artSize: 'small', staysPut: true, grows: { into: SAPLING, afterMs: 1000 } }),
         [SAPLING]: base(SAPLING, { artSize: 'small', grows: { into: TREE, afterMs: 1000 } }),
+        // It plants the Tree, so it owns the Tree and its Stump; it plants nothing within these tests.
+        os_grove: base('os_grove', { tokenType: 'spawner', spawner: { spawns: [{ typeId: TREE, weight: 1 }], allowance: 1, intervalMs: 1e9 } }),
         [BIG_TREE]: base(BIG_TREE, { staysPut: true, size: 2 }),
         [BIG_STUMP]: base(BIG_STUMP, { artSize: 'small', staysPut: true, grows: { into: BIG_TREE, afterMs: 1000 } }),
         [FURNACE]: base(FURNACE, { tokenType: 'station' }),
@@ -156,6 +158,8 @@ describe('⭐ a drop tight against a growing Token keeps its grown room', () => 
 describe('⭐ a tree that grows back stands exactly where it stood', () => {
     it('felled, a Stump, a Sapling, a Tree: every form on the same point, the Furnace beside it unmoved', () => {
         const tree = arrive(TREE, 800, 500);
+        // Its own Grove, out of the way: its Stump grows back only while that stands.
+        BoardState.setTether(tree, arrive('os_grove', 200, 200).id);
         const furnace = drop(FURNACE, { x: 850, y: 500 });
         expect(furnace.success).toBe(true);
         const furnaceAt = pointOf(only(FURNACE)[0]);

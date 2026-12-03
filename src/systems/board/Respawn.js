@@ -12,8 +12,8 @@ import { ownGateMet } from './Groves.js';
  * A Token type with a `respawn` block does not leave the mat when its charges run out: it rests.
  * - **refill**: it stays where it stands at 0 charges, nobody can work it, and after its rest
  *   ({@link restMsOf}) it refills to its starting charges all at once. A refill may need its owner
- *   (`needsNearby`, {@link gateMet}): without it its rest stands still (a Bare apple tree whose
- *   Orchard is gone stays Bare).
+ *   ({@link ownersOfRefill}, {@link gateMet}): without it its rest stands still (a Bare apple tree
+ *   whose Orchard is gone stays Bare).
  * - **regrow**: at 0 it becomes its `into` Token (an Oak Tree becomes an Oak Stump), whose own
  *   `grows` block brings it back.
  *
@@ -63,13 +63,27 @@ export function restMsOf(instance, def = getTokenType(instance?.typeId)) {
     return Math.max(RESPAWN_MIN_MS, growTimeOf(instance, afterMs));
 }
 
+const NO_OWNERS = Object.freeze([]);
+
 /**
- * Whether a refill's rest may run: it needs no owner (`respawn.needsNearby`), or its own one stands
+ * The owner types a refill's rest needs standing (an apple tree's Orchard); empty for a regrow, a
+ * refill that needs none, and a Token whose type does not respawn. The same array each ask.
+ *
+ * ⚠️ A bridge: it reads the refill's authored `respawn.needsNearby` until every fruit tree regrows
+ * into a Bare Token its Orchard owns (`tokenConstants.groveTieOf`).
+ */
+export function ownersOfRefill(def) {
+    const respawn = respawnOf(def);
+    return respawn?.mode === 'refill' ? respawn.needsNearby : NO_OWNERS;
+}
+
+/**
+ * Whether a refill's rest may run: it needs no owner ({@link ownersOfRefill}), or its own one stands
  * (an apple tree's Orchard, `Groves.ownGateMet`). Always true for a regrow, and for a Token whose
  * type does not respawn.
  */
 export function gateMet(instance, def = getTokenType(instance?.typeId)) {
-    return ownGateMet(instance, respawnOf(def)?.needsNearby);
+    return ownGateMet(instance, ownersOfRefill(def));
 }
 
 /**
@@ -163,10 +177,10 @@ export function regrown(from, into) {
 
 /**
  * What the inspection says about a Token's respawn: `{ mode, into, afterMs, resting, inMs,
- * restingSprite, paused, needsNearby }`, its type's way back and, while it rests, how long a
- * refill has left (`inMs`, null otherwise), the picture it is drawn as ({@link restingSpriteOf})
- * and whether its rest stands still for want of its owner. Null for a Token whose type
- * never respawns.
+ * totalMs, restingSprite, paused, owners }`, its type's way back and, while it rests, how long a
+ * refill has left of how long (`inMs` and `totalMs`, null otherwise), the picture it is drawn as
+ * ({@link restingSpriteOf}) and whether its rest stands still for want of its owner
+ * ({@link ownersOfRefill}). Null for a Token whose type never respawns.
  */
 export function respawnState(instance) {
     const def = getTokenType(instance?.typeId);
@@ -175,29 +189,29 @@ export function respawnState(instance) {
     const next = nextRespawn(instance);
     return {
         mode: respawn.mode, into: respawn.into, afterMs: restMsOf(instance, def),
-        resting: !!next, inMs: next ? next.inMs : null,
+        resting: !!next, inMs: next ? next.inMs : null, totalMs: next ? next.totalMs : null,
         restingSprite: restingSpriteOf(instance, def),
-        paused: !!next?.paused, needsNearby: respawn.needsNearby
+        paused: !!next?.paused, owners: ownersOfRefill(def)
     };
 }
 
 /**
  * A resting Token's way back, for the countdown bubble and the inspection lines: `{ mode, inMs,
- * totalMs, into, paused, needsNearby }`. A refill counts down its rest; a regrow happens on the
- * next tick (`inMs` 0), or on the drop while it is in the player's hand. `paused`: a refill that
- * needs an owner of `needsNearby` and has none standing, so its clock stands still. Null for a Token
- * that is not resting.
+ * totalMs, into, paused, owners }`. A refill counts down its rest; a regrow happens on the next tick
+ * (`inMs` 0), or on the drop while it is in the player's hand. `paused`: a refill that needs its own
+ * one of `owners` ({@link ownersOfRefill}) and has none standing, so its clock stands still. Null
+ * for a Token that is not resting.
  */
 export function nextRespawn(instance) {
     if (!instance) return null;
     const def = getTokenType(instance.typeId);
     if (!isResting(instance, def)) return null;
     const respawn = respawnOf(def);
-    if (respawn.mode === 'regrow') return { mode: 'regrow', inMs: 0, totalMs: 0, into: respawn.into, paused: false, needsNearby: respawn.needsNearby };
+    if (respawn.mode === 'regrow') return { mode: 'regrow', inMs: 0, totalMs: 0, into: respawn.into, paused: false, owners: NO_OWNERS };
     const totalMs = restMsOf(instance, def);
     const clockMs = Number(instance.clocks?.[CLOCK]) || 0;
     return {
         mode: 'refill', inMs: Math.max(0, totalMs - clockMs), totalMs, into: null,
-        paused: !gateMet(instance, def), needsNearby: respawn.needsNearby
+        paused: !gateMet(instance, def), owners: ownersOfRefill(def)
     };
 }

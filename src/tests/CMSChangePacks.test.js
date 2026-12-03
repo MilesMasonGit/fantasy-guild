@@ -107,6 +107,31 @@ describe('the change-pack format', () => {
         expect(errors[0]).toMatch(/Entry 4 \(recipe_growMs_load\): "value\.crop\.load" is retired.*"value\.crop\.harvests"/);
         expect(errors[1]).toMatch(/Entry 5 \(recipe_endChance\): "value\.crop\.endChance" is retired/);
     });
+
+    it('refuses a Token whose growth names its Forest by hand: the tie is worked out from what plants its tree', () => {
+        const pack = goodPack();
+        const stump = (grows) => ({ op: 'create', kind: 'token', id: `token_stump_${Object.keys(grows).length}`, value: { name: 'Stump', grows }, note: 'x' });
+        pack.entries.push(stump({ into: 'token_oak_tree', afterMs: 60000, needsNearby: ['token_oak_forest'] }), stump({ into: 'token_oak_tree' }));
+        const { ok, errors } = validatePack(pack, { fileName: 'pack-one.json' });
+        expect(ok).toBe(false);
+        expect(errors).toHaveLength(1);
+        expect(errors[0]).toMatch(/Entry 4 \(token_stump_3\): "value\.grows\.needsNearby" is retired/);
+        // A fishing spot's retired chance to move on and unworked time: a spot stays a set time.
+        const spots = goodPack();
+        spots.entries.push(
+            { op: 'create', kind: 'token', id: 'token_old_spot', value: { name: 'Spot', spot: { everyMinutes: 5, leaveChance: 3, unworkedMinutes: 20 } }, note: 'x' },
+            { op: 'create', kind: 'token', id: 'token_new_spot', value: { name: 'Spot', spot: { everyMinutes: 5, stayMinutes: 20 } }, note: 'x' }
+        );
+        const refused = validatePack(spots, { fileName: 'pack-one.json' });
+        expect(refused.errors).toEqual([
+            expect.stringMatching(/Entry 4 \(token_old_spot\): "value\.spot\.leaveChance" is retired.*"value\.spot\.stayMinutes"/),
+            expect.stringMatching(/Entry 4 \(token_old_spot\): "value\.spot\.unworkedMinutes" is retired/)
+        ]);
+        // A refill's owner is still read (the Apple Tree's Orchard, a bridge): a pack may carry it.
+        const gated = goodPack();
+        gated.entries.push({ op: 'create', kind: 'token', id: 'token_apple', value: { name: 'Apple', uses: 3, respawn: { mode: 'refill', afterMs: 60000, needsNearby: ['token_apple_orchard'] } }, note: 'x' });
+        expect(validatePack(gated, { fileName: 'pack-one.json' })).toEqual({ ok: true });
+    });
 });
 
 describe('applying entries to a workspace', () => {

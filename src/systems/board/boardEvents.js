@@ -225,7 +225,8 @@ export const BOARD_EVENTS = {
 
     /**
      * A growing Token's waiting alert changed: `{ instanceId, alert, needs }`, where `alert` is
-     * `ALERT.GROW_NEEDS_NEARBY` (`needs`: the Token type ids, one of which must stand in reach),
+     * `ALERT.GROW_NEEDS_NEARBY` (`needs`: the grove types, one of which must stand as its own owner;
+     * empty when no grove plants its tree),
      * `ALERT.GROW_NEEDS_ITEM` (`needs`: the item ids the Bank is short of) or null. Published by
      * `Growth.setGrowthAlert` on a change only. Its own channel for the reasons
      * `SPAWNER_ALERT_CHANGED` gives: no hero is involved.
@@ -500,8 +501,9 @@ export const ALERT = {
      */
     SPAWN_MAT_FULL: 'spawn_mat_full',
     /**
-     * A growth that needs a Token in reach (`grows.needsNearby`: a Stump needs a Forest of its
-     * species) has none, so its clock stands still. Carried by `GROWTH_ALERT_CHANGED`.
+     * A growth that needs its own grove (a Stump, its Forest: `Groves.ownersOf`), or a refill that
+     * needs its Orchard, has none standing, so its clock stands still. Carried by
+     * `GROWTH_ALERT_CHANGED`.
      */
     GROW_NEEDS_NEARBY: 'grow_needs_nearby',
     /**

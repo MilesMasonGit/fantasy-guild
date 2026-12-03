@@ -93,8 +93,9 @@ describe('The Forestry chain in shipped data (7.0, 7.1)', () => {
         // Scoped to this chain: other chains carry allowed warnings (7.2's
         // free mines). Errors anywhere still fail.
         const ids = new Set(['token_oak_forest', 'token_oak_tree', 'token_oak_stump', 'token_guild_hall']);
-        // A retired chance still authored is the bridge's warning, gone once the numbers pack writes charges.
-        const bridged = (f) => f.severity === 'warning' && f.field === 'endChance';
+        // A retired chance still authored is the bridge's warning, gone once the numbers pack writes charges;
+        // a Stump's retired needs list warns until the content pack deletes it.
+        const bridged = (f) => f.severity === 'warning' && (f.field === 'endChance' || f.field === 'grows.needsNearby');
         const findings = auditLifecycleBlocks({ tokens: expanded, items, recipes, skills: SKILLS })
             .filter((f) => (f.severity === 'error' || ids.has(f.entityId)) && !bridged(f));
         expect(findings).toEqual([]);

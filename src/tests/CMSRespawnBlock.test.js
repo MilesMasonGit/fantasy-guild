@@ -223,14 +223,14 @@ describe('authored in the editor, it round-trips through Sync', () => {
         expect(useEntityStore.getState().tokens[id].respawn).toEqual({ mode: 'refill', afterMs: 30000, restingSprite: 't_tree_oak' });
     });
 
-    it('renaming the Orchard a refill needs repoints it, and a growth needing it too', () => {
+    it('renaming the Orchard a refill needs repoints it; a growth\'s retired list, no longer read, is left as it was', () => {
         const store = useEntityStore.getState();
         const orchard = store.addToken({ name: 'Orchard Fixture' });
         const tree = store.addToken({ name: 'Apple Fixture', uses: 3, respawn: { mode: 'refill', afterMs: 12000, needsNearby: [orchard] } });
         const stump = store.addToken({ name: 'Stump Fixture', grows: { into: tree, afterMs: 5000, needsNearby: [orchard] } });
         useEntityStore.getState().renameEntityId(orchard, 'token_fixture_grove', 'token');
         expect(useEntityStore.getState().tokens[tree].respawn.needsNearby).toEqual(['token_fixture_grove']);
-        expect(useEntityStore.getState().tokens[stump].grows.needsNearby).toEqual(['token_fixture_grove']);
+        expect(useEntityStore.getState().tokens[stump].grows.needsNearby).toEqual([orchard]);
     });
 
     it('switching a refill to a regrow drops what it needed in reach', () => {

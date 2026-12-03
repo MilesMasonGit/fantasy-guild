@@ -2,7 +2,6 @@
 
 import { getTokenType, registryVersion } from '../../config/registries/tokenRegistry.js';
 import { isEnemyDef } from '../../config/registries/enemyProfile.js';
-import { isGroveSpawnerDef } from '../../config/registries/tokenConstants.js';
 import { PLACEMENT } from '../../config/registries/placementRegistry.js';
 import { logger } from '../../utils/Logger.js';
 import { EventBus } from '../core/EventBus.js';
@@ -18,6 +17,7 @@ import * as Respawn from './Respawn.js';
 import * as Demolition from './Demolition.js';
 import * as RoomWait from './RoomWait.js';
 import { neighbourIds, reachRadius } from './nearby.js';
+import { isGroveType } from './Groves.js';
 import { ENGINE_EVENTS } from '../core/engineEvents.js';
 
 /**
@@ -117,18 +117,12 @@ export function isEnemyCampType(spawnerTypeId) {
 
 /**
  * Whether a spawner type is a **Forest** or an **Orchard**: it owns what it spawns
- * (`tokenConstants.isGroveSpawnerDef`). Like an enemy camp it ties each spawn to itself and counts
- * only those against its allowance, so a lone tree of its species in its reach never fills it, and
- * it plants for free. Memoised with {@link familyOf}.
+ * (`Groves.isGroveType`, worked out from the spawners). Like an enemy camp it ties each spawn to
+ * itself and counts only those against its allowance, so a lone tree of its species in its reach
+ * never fills it, and it plants for free.
  */
 export function isGroveSpawnerType(spawnerTypeId) {
-    syncFamilyCaches();
-    let answer = groveCache.get(spawnerTypeId);
-    if (answer === undefined) {
-        answer = isGroveSpawnerDef(getTokenType(spawnerTypeId), getTokenType);
-        groveCache.set(spawnerTypeId, answer);
-    }
-    return answer;
+    return isGroveType(spawnerTypeId);
 }
 
 /** Whether a spawner counts what it spawned rather than what stands in its reach. */
@@ -196,7 +190,6 @@ function countsOf(instance, def) {
  */
 const familyCache = new Map();
 const enemyCampCache = new Map();
-const groveCache = new Map();
 let familyCacheRegVersion = -1;
 
 function syncFamilyCaches() {
@@ -204,7 +197,6 @@ function syncFamilyCaches() {
     if (regVersion === familyCacheRegVersion) return;
     familyCache.clear();
     enemyCampCache.clear();
-    groveCache.clear();
     familyCacheRegVersion = regVersion;
 }
 
@@ -421,7 +413,9 @@ function tryToSpawn(instance, def, random, ctx) {
  *
  * Checked in that order, which is the order an attempt checks them.
  *
- * @returns {{state: string, nextInMs?: number, needs?: string[], count: number,
+ * Every status carries `intervalMs`, the whole wait between two attempts ({@link intervalOf}).
+ *
+ * @returns {{state: string, nextInMs?: number, intervalMs: number, needs?: string[], count: number,
  *            cap: number, familyLabel: string}|null} null when it is not a spawner
  */
 export function spawnerStatus(instanceId) {
@@ -430,8 +424,8 @@ export function spawnerStatus(instanceId) {
     if (!instance || !isSpawner(def)) return null;
 
     const family = familyOf(instance.typeId);
-    const base = { ...countsOf(instance, def), familyLabel: familyLabel(family) };
     const interval = intervalOf(def);
+    const base = { ...countsOf(instance, def), familyLabel: familyLabel(family), intervalMs: interval };
     const clock = Number(instance.clocks?.spawnMs) || 0;
 
     if (base.count >= base.cap) return { state: SPAWNER_STATE.AT_CAP, ...base };

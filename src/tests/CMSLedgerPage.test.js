@@ -47,9 +47,13 @@ describe('the page, worked out', () => {
         expect(usesOf(l, itemKey('item_iron_ingot'))).toEqual([{ key: recipeKey('recipe_iron_pickaxe'), name: 'Iron Pickaxe', useText: 'an ingredient of' }]);
         // A tool's uses are the work it answers.
         expect(usesOf(l, itemKey('item_fishing_rod')).map((u) => u.name)).toContain('Coast');
-        // The Shop's price and a growth's cost are uses too.
+        // The Shop's price and a growth's cost are uses too: a Sapling's that no tree leaves behind (a
+        // Stump its Grove regrows pays none).
         expect(usesOf(l, itemKey('item_oak_wood')).map((u) => u.useText)).toContain('the price of');
-        expect(usesOf(l, itemKey('item_seed')).map((u) => u.useText)).toContain('paid to grow');
+        const paid = ledgerContent();
+        paid.tokens.token_oak_sapling.grows.cost = [{ itemId: 'item_seed', quantity: 1 }];
+        expect(usesOf(buildLedger(paid), itemKey('item_seed')).map((u) => u.useText)).toContain('paid to grow');
+        expect(usesOf(l, itemKey('item_seed')).map((u) => u.useText)).not.toContain('paid to grow');
     });
 
     it('lays the tree out in layers, the item first, origins last, ingredients from a later tier marked', () => {

@@ -151,7 +151,7 @@ function renameInEffects(effects, oldId, newId, entityType) {
     return touched ? next : effects;
 }
 
-/** Repoint the Token ids inside one Token's lifecycle blocks: a spawner's `spawns[].typeId`, `grows.into`, the `needsNearby` lists of a growth and a refill, `turns.into[].typeId` and a regrow's `respawn.into`. Those field names are not shared with an item slot, so they are named explicitly rather than walked. */
+/** Repoint the Token ids inside one Token's lifecycle blocks: a spawner's `spawns[].typeId`, `grows.into`, a refill's `needsNearby` list (a bridge), `turns.into[].typeId` and a regrow's `respawn.into`. Those field names are not shared with an item slot, so they are named explicitly rather than walked; a growth's retired `needsNearby` is not read, so it is left as it is. */
 function renameTokenInLifecycleBlocks(token, oldId, newId) {
     let touched = false;
     const next = { ...token };
@@ -174,10 +174,6 @@ function renameTokenInLifecycleBlocks(token, oldId, newId) {
     if (next.grows && next.grows.into === oldId) {
         next.grows = { ...next.grows, into: newId };
         touched = true;
-    }
-    if (next.grows && typeof next.grows === 'object') {
-        const needsNearby = remapIds(next.grows.needsNearby);
-        if (needsNearby !== next.grows.needsNearby) next.grows = { ...next.grows, needsNearby };
     }
     if (next.respawn && next.respawn.into === oldId) {
         next.respawn = { ...next.respawn, into: newId };

@@ -225,12 +225,12 @@ describe('the owner\'s craft counts', () => {
 });
 
 describe('live mode: a tree\'s rest', () => {
-    it('is its Stump\'s regrowth at 60 s, the Stump\'s needs and the Forest\'s spawning as they are', () => {
+    it('is its Stump\'s regrowth at 60 s (its retired needs list dropped: a pack may not carry it), the Forest\'s spawning as it is', () => {
         const ws = liveWorkspace();
         const { pack, restUnclear, stumps } = runLive(ws);
         const stump = pack.entries.find((e) => e.id === 'token_birch_stump');
         expect(stump).toMatchObject({ op: 'edit', kind: 'token' });
-        expect(stump.value.grows).toEqual({ into: 'token_birch_tree', afterMs: 60000, needsNearby: ['token_birch_forest'] });
+        expect(stump.value.grows).toEqual({ into: 'token_birch_tree', afterMs: 60000 });
         expect(pack.entries.some((e) => e.id === 'token_birch_forest')).toBe(false);
         expect(restUnclear.some((r) => r.id === 'token_birch_tree')).toBe(false);
         expect(stumps).toEqual([{ id: 'token_birch_stump', name: 'Birch Stump', tree: 'Birch Tree', afterMs: 60000 }]);
@@ -487,7 +487,7 @@ describe('Planned mode', () => {
     });
 
     it('gives a Planned Stump its tree\'s rest, and never a Live one', () => {
-        expect(byId.token_ash_stump.value.grows).toEqual({ into: 'token_ash_tree', afterMs: 60000, needsNearby: ['token_ash_forest'] });
+        expect(byId.token_ash_stump.value.grows).toEqual({ into: 'token_ash_tree', afterMs: 60000 });
         expect(byId.token_elm_stump).toBeUndefined();
         expect(result.restUnclear.find((r) => r.id === 'token_elm_tree').reason).toMatch(/Stump token_elm_stump is not Planned/);
         for (const e of result.pack.entries) expect(e.value.plan.status, e.id).toBe('planned');
