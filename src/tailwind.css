@@ -650,6 +650,27 @@
 .gi-ff-red { color: var(--color-ui-red); }
 .gi-ff-green { color: var(--color-ui-green); }
 
+/* The fight window: an enemy's attack row flashes gold as it is used, in a few hard steps; the
+   result band over the battle drops in once. */
+@keyframes gi-fight-move-flash {
+  from { background: rgba(251, 191, 36, 0.45); box-shadow: inset 0 0 0 2px var(--color-ui-gold); }
+  to   { background: rgba(251, 191, 36, 0); box-shadow: inset 0 0 0 2px rgba(251, 191, 36, 0); }
+}
+.gi-fight-move-flash {
+  animation: gi-fight-move-flash 700ms steps(4, end) both;
+}
+@keyframes gi-fight-result-in {
+  from { opacity: 0; transform: scaleY(0.25); }
+  to   { opacity: 1; transform: scaleY(1); }
+}
+.gi-fight-result {
+  animation: gi-fight-result-in 240ms steps(3, end) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gi-fight-move-flash { animation-timing-function: steps(1, end); }
+  .gi-fight-result { animation: none; }
+}
+
 /* The "used" bubbles over a hero who ate, drank or drank an elixir (`matFx.usedBubble`), in a
    column over the head: oldest on top, the newest nearest the head, like the speech stack. Each
    is the chamfer pixel frame (its picture set per item tint by matFx, the tint as its fill) with
