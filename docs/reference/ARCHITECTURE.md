@@ -367,7 +367,7 @@ board.
 
 The mat is a **free playmat**: Tokens stand at points in mat units, no grid, no snapping
 (`src/config/matGeometry.js:1-30`, `src/systems/board/MatPlacement.js` header). Its size is live
-(12 × 6.5 steps of 160 u, 1920 × 1040 u by default; resizable by the dev Mat Tuner), so code
+(13 × 6.5 steps of 160 u, 2080 × 1040 u by default; resizable by the dev Mat Tuner), so code
 must call `matW()`/`matH()` rather than cache them (`matGeometry.js:16-30`).
 
 A Token has two sizes. Its **drawn body** (`artRadiusOf`) is what is drawn, clicked and stood

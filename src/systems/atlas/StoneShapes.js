@@ -123,12 +123,18 @@ export function planStone(rules, random, mat, clear) {
     return shapes.length ? { v: STONE_VERSION, salt, shapes } : null;
 }
 
-/** A stored record read back: its shapes, or null for anything that is not one. */
+/**
+ * A stored record read back: its shapes, or null for anything that is not one. `dx`, as a water
+ * record's (`WaterShapes.WATER_VERSION`): how far right the mat has moved under it since it was
+ * made, the field read at `x - dx`.
+ */
 export function readStone(record) {
     if (!record || record.v !== STONE_VERSION || !Array.isArray(record.shapes)) return null;
     const shapes = record.shapes.filter(s => (s?.k === STONE_SHAPE.OUTCROP && s.rx > 0 && s.ry > 0)
         || (s?.k === STONE_SHAPE.RIDGE && s.hw > 0 && Array.isArray(s.pts) && s.pts.length >= 4));
-    return { salt: Number(record.salt) | 0, shapes };
+    const read = { salt: Number(record.salt) | 0, shapes };
+    if (Number.isFinite(record.dx) && record.dx !== 0) read.dx = record.dx;
+    return read;
 }
 
 /** Distance from a point to a segment. */
@@ -179,6 +185,7 @@ function shapeField(shape, index, salt, x, y) {
 export function stoneFieldAt(stone, x, y) {
     let best = -Infinity;
     if (!stone) return best;
+    x -= stone.dx || 0;
     stone.shapes.forEach((shape, i) => {
         const box = boxOf(shape);
         if (x < box.x0 || y < box.y0 || x > box.x1 || y > box.y1) return;
@@ -201,10 +208,11 @@ export function sampleStone(stone, grid, cell, keepOff = () => false) {
     const out = new Uint8Array(grid.cols * grid.rows);
     if (!stone?.shapes.length) return out;
     const boxes = stone.shapes.map(boxOf);
+    const dx = stone.dx || 0;
     for (let r = 0; r < grid.rows; r++) {
         for (let c = 0; c < grid.cols; c++) {
             const i = r * grid.cols + c;
-            const x0 = c * cell;
+            const x0 = c * cell - dx;
             const y0 = r * cell;
             const near = [];
             stone.shapes.forEach((shape, k) => {

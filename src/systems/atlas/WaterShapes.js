@@ -25,8 +25,14 @@
 /**
  * The stored form's version: a map whose water says another is drawn from its cells alone. A river
  * may also store a half-width at each point (`h`); one stored without it keeps its old banks, so a saved Region's water never changes.
+ * A record may also say how far right its mat has moved under it since it was made (`dx`, mat units:
+ * a Region widened on load, `MatWidening.js`): every reader takes the field at `x - dx`, so the water
+ * and its noise move together, exactly, and the cells sampled at the old points still agree with it.
  */
 export const WATER_VERSION = 1;
+
+/** A read record's `dx` (0 for none). */
+const shiftOf = (water) => (Number.isFinite(water?.dx) ? water.dx : 0);
 
 /** How a pixel of water is drawn, per pixel of the plan. */
 export const STYLE = Object.freeze({ NONE: 0, SEA: 1, LAKE: 2, SULPHUR: 3 });
@@ -819,6 +825,7 @@ function clearInto(out, lattice, record, L) {
  * @returns {{f: number, style: number}}
  */
 export function waterFieldAt(water, x, y) {
+    x -= shiftOf(water);
     const s = water.salt >>> 0;
     const n = (channel, cell) => noiseAt(x, y, cell, layerSalt(s, channel));
     let f = FAR;
@@ -933,7 +940,9 @@ export function readWater(record) {
             shapes.push({ k: s.k, side: s.side, step: s.step, d: s.d });
         }
     }
-    return { v: record.v, salt: record.salt, mat: record.mat, clear: record.clear, shapes };
+    const read = { v: record.v, salt: record.salt, mat: record.mat, clear: record.clear, shapes };
+    if (num(record.dx) && record.dx !== 0) read.dx = record.dx;
+    return read;
 }
 
 /**
@@ -952,6 +961,13 @@ export function rasterise(water, lattice, { bends = false } = {}) {
     const n = lattice.nx * lattice.ny;
     const out = { f: new Float64Array(n).fill(FAR), style: new Uint8Array(n), lattice };
     if (!water?.shapes.length) return out;
+    // A widened Region's water: its field worked out where it was, and handed back on the lattice asked for.
+    const dx = shiftOf(water);
+    if (dx) {
+        const moved = rasterise({ ...water, dx: 0 }, { ...lattice, x0: lattice.x0 - dx }, { bends });
+        moved.lattice = lattice;
+        return moved;
+    }
     const margin = 400;
     const box = {
         x0: lattice.x0 - margin, y0: lattice.y0 - margin,
@@ -989,6 +1005,7 @@ export const RIVER_CELL_SHARE = 0.25;
 function riverCells(water, grid, cell) {
     const out = new Uint8Array(grid.cols * grid.rows);
     const stride = cell / 4;
+    const dx = shiftOf(water);
     for (const shape of water?.shapes || []) {
         if (shape.k !== SHAPE.RIVER) continue;
         const pts = shape.points;
@@ -997,7 +1014,7 @@ function riverCells(water, grid, cell) {
             const [bx, by] = pts[k + 1];
             const steps = Math.max(1, Math.ceil(dist(ax, ay, bx, by) / stride));
             for (let q = 0; q <= steps; q++) {
-                const x = ax + (bx - ax) * q / steps;
+                const x = ax + (bx - ax) * q / steps + dx;
                 const y = ay + (by - ay) * q / steps;
                 const c = Math.floor(x / cell);
                 const r = Math.floor(y / cell);
