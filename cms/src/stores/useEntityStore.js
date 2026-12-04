@@ -26,7 +26,7 @@ import { emptyRenames, recordRename, forgetRenamesTo, settleSyncedRenames } from
  * Fields anywhere in an entity that hold an item id.
  * ⚠️ A field-name list rather than a list of paths, on purpose: a path-based walker missed every place an item id was later added (pooled recipes, upkeep costs, trigger watch-items, CONVERT lists); matching the name covers a new site the day it is added.
  */
-const ITEM_ID_FIELDS = new Set(['itemId', 'watchItemId', 'bait']);
+const ITEM_ID_FIELDS = new Set(['itemId', 'watchItemId', 'bait', 'nextTier']);
 
 /**
  * Deep-rewrite every item reference inside an arbitrary structure.
@@ -259,6 +259,13 @@ function renameInChests(items, oldId, newId) {
     );
 }
 
+/** Repoint every item whose next tier (`nextTier`, Transmute's link) names the renamed item. */
+function renameInNextTiers(items, oldId, newId) {
+    return Object.fromEntries(
+        Object.entries(items).map(([id, value]) => [id, value?.nextTier === oldId ? { ...value, nextTier: newId } : value])
+    );
+}
+
 /**
  * Move an entity to a new id and repoint everything that referenced it.
  *
@@ -282,7 +289,7 @@ function performRename(state, oldId, newId, entityType) {
         )
     );
     // A Treasure Chest's table names items inside the items collection itself.
-    if (entityType === 'item') renamed = renameInChests(renamed, oldId, newId);
+    if (entityType === 'item') renamed = renameInNextTiers(renameInChests(renamed, oldId, newId), oldId, newId);
 
     // A save holding the old id follows it to the new one, once a Sync has carried the rename to the game.
     const patch = { [collectionKey]: renamed, renames: recordRename(state.renames, collectionKey, oldId, newId) };

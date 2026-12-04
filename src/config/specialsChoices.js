@@ -1,4 +1,4 @@
-// the specials' open choices, each set to its recommended answer until the owner rules: the one place to change
+// the specials' choices the owner rules on (Golden Touch and Refine ruled; Berserk as recommended until ruled): the one place to change
 
 /**
  * Refine: raw loot lands as what its recipe makes, at the recipe's own rate (2 Copper Ore as 1
@@ -15,12 +15,12 @@ export const REFINE_CHOICE = Object.freeze({
 export const GOLDEN_TOUCH_SELLS = Object.freeze({ SURE: 'sure', ALL_BUT_RARE: 'all-but-rare', ALL: 'all' });
 
 /**
- * Golden Touch sells a cycle's sure loot only (its lines at 100 %): seeds, side finds and Rare Loot
- * stay items, so a Field never runs out of seed because of it.
+ * Golden Touch sells every line of a cycle's loot but Rare Loot (owner): seeds and side finds turn to
+ * coins too, so a Field worked under it may run out of seed; the Rare Loot find stays an item.
  */
 export const GOLDEN_TOUCH_CHOICE = Object.freeze({
-    sells: GOLDEN_TOUCH_SELLS.SURE,
-    says: 'Only the sure loot is sold (lines at 100%): seeds, side finds and Rare Loot stay items.'
+    sells: GOLDEN_TOUCH_SELLS.ALL_BUT_RARE,
+    says: 'Every line is sold, seeds and side finds too; Rare Loot stays an item.'
 });
 
 /** Whether Golden Touch sells one of a cycle's loot lines; `rare` says it is the Rare Loot find. */

@@ -10,6 +10,7 @@ import { isGuildHall } from './MatCap.js';
 import { ARRIVE_EPS, stepToward, randomOffset, randomPauseMs } from './walking.js';
 import { STAND_GAP, standingSpot } from './standing.js';
 import * as FightRoom from './FightRoom.js';
+import { walkFactorOf } from '../hero/doseSpecials.js';
 
 /**
  * Heroes live on the mat. `Flags.js` decides what a hero works; this file decides where the hero
@@ -390,8 +391,15 @@ function step(heroId, body, delta) {
         return false;
     }
 
-    const speed = walkSpeed() * (body.limp ? LIMP_FACTOR : body.potter ? STROLL_FACTOR : 1);
-    const reach = BoardState.isInstantArrival() ? Infinity : speed * Math.max(0, delta) / 1000;
+    let speed = walkSpeed() * (body.limp ? LIMP_FACTOR : body.potter ? STROLL_FACTOR : 1);
+    const instant = BoardState.isInstantArrival();
+    // Swift Feet speeds the plain walk alone, never a limp or a stroll. ⚠️ Read only for a hero with
+    // somewhere to go, and a factor of exactly 1 is skipped: a body's position is in the bench's hash.
+    if (!instant && !body.limp && !body.potter && (body.x !== dest.x || body.y !== dest.y)) {
+        const factor = walkFactorOf(heroId);
+        if (factor !== 1) speed *= factor;
+    }
+    const reach = instant ? Infinity : speed * Math.max(0, delta) / 1000;
     // The step itself is shared with enemies (`walking.js`).
     const moved = stepToward(body, dest, reach);
 

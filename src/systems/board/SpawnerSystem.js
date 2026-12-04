@@ -339,10 +339,14 @@ function landingOptions(instance) {
     return isEnemyCampType(instance.typeId) ? {} : { within: reachRadius() };
 }
 
-/** One attempt: {@link SPAWNED}, {@link MISSED} (nowhere to land) or {@link HELD}. */
+/**
+ * One attempt: {@link SPAWNED}, {@link MISSED} (nowhere to land) or {@link HELD}. In a new place's
+ * first opening (`ctx.opening`) no upkeep is asked or paid: the place comes with what it spawned.
+ */
 function tryToSpawn(instance, def, random, ctx) {
     const block = spawnerBlock(def);
     if (!block) return HELD;
+    const free = ctx?.opening === true;
 
     const { count, cap } = countsOf(instance, def);
     if (count >= cap) return HELD;                               // at cap: waits
@@ -350,7 +354,7 @@ function tryToSpawn(instance, def, random, ctx) {
         RoomWait.tell(instance.id, { source: RoomWait.SOURCE.SPAWNER, instanceId: instance.id, typeId: instance.typeId });
         return HELD;
     }
-    if (missingUpkeep(def).length) return HELD;                  // needs an item: waits
+    if (!free && missingUpkeep(def).length) return HELD;         // needs an item: waits
 
     const typeId = pickWeighted(block.spawns, random);
     if (!typeId) return HELD;
@@ -374,7 +378,7 @@ function tryToSpawn(instance, def, random, ctx) {
 
     // Paid only now that the Token is down; checked above, so this cannot fail part-way (the tick
     // is single-threaded). Bank first, then loot on the mat.
-    InputAllocator.consumeInputs(upkeepOf(def));
+    if (!free) InputAllocator.consumeInputs(upkeepOf(def));
 
     const spawned = BoardState.getTokenById(landed.instanceId);
     // Tethered to the spawner that made it (this instance, not its type), saved: an enemy potters by

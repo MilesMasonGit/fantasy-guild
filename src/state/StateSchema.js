@@ -93,6 +93,10 @@ export function createRegionRecord(id = null) {
         // Milliseconds the guild has spent here, time away included (`Atlas.addPlaytime`, every tick).
         // A Region from an older save has none and reads 0.
         playtimeMs: 0,
+        // True from the moment the map writes it (`Atlas.settle`) until the guild first arrives, when
+        // its own time runs once so it opens grown (`board/FirstOpening.js`). Absent in an older save:
+        // a place settled before opens as it stands.
+        unopened: false,
         // ⚠️ Null for the Region the guild is in: its board is the live `state.board`. Every other
         // Region keeps its whole board here, frozen, as a save would write it.
         board: null,

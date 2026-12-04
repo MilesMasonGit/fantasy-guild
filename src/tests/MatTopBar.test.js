@@ -12,7 +12,14 @@ import { BOARD_EVENTS, ALERT } from '../systems/board/boardEvents.js';
 import { registerTokenTypes } from '../config/registries/tokenRegistry.js';
 import { setMatTuning, resetMatTuning } from '../config/matTuning.js';
 import { summariseMat, rowLabel } from '../systems/board/MatSummary.js';
-import { MatTopBar, MAT_TOP_BAR_PX, MatLogo, MAT_LOGO_SLOT_PX, SHOW_MAT_COUNTS } from '../ui/components/board/MatTopBar.jsx';
+import {
+    MatTopBar, MAT_TOP_BAR_PX, MatLogo, SHOW_MAT_COUNTS, TOP_BAR_BOARD_PX, TOP_BAR_INNER_PX, TOP_BAR_WOOD,
+    TOP_BAR_GAP_PX, LOGO_WORDS_MIN_BAR_PX, CREST_SCALE, TOP_BAR_CREST_SRC, barSpanFromEdges, topBarWindowPx,
+    TOP_BAR_WINDOW_MIN_PX, TOP_BAR_WINDOW_SHARE, topBarWindowMaxPx
+} from '../ui/components/board/MatTopBar.jsx';
+import { MatCoinCount, COIN_SLOT_LINE_PX, COIN_SLOT_PAD_PX } from '../ui/components/board/MatCoinCount.jsx';
+import { wholePx } from '../ui/hooks/useWholeWidth.js';
+import { FRAME_BAND_PX } from '../ui/components/base/PixelFrame.jsx';
 import { hallCameraSides } from './fixtures/hallCameraSides.js';
 import { MatCapBadge, liveMatSummary } from '../ui/components/board/MatCapBadge.jsx';
 import * as SpawnerSystem from '../systems/board/SpawnerSystem.js';
@@ -25,8 +32,10 @@ import { MatUpkeepBadge } from '../ui/components/board/MatUpkeepBadge.jsx';
 import { HOVER_HIDE_DELAY_MS } from '../ui/hooks/useHoverOpen.js';
 import { MapModeBanner } from '../ui/components/board/MatModeControls.jsx';
 import { MAP_MODE, setMapMode } from '../ui/hooks/useMapMode.js';
-import { REGION_BANNER_PX, REGION_BANNER_SCALE } from '../ui/components/board/MatRegionName.jsx';
-import { setLiveMatFit } from '../ui/components/board/MatFitContext.jsx';
+import {
+    REGION_BANNER_SCALE, REGION_WINDOW_PX, REGION_WINDOW_LINE_PX, regionWindowNeedPx
+} from '../ui/components/board/MatRegionName.jsx';
+import { setLiveMatFit, setLiveMatEdges, resetLiveMatEdgesForTests } from '../ui/components/board/MatFitContext.jsx';
 import { matW } from '../config/matGeometry.js';
 import { PixelFrame } from '../ui/components/base/PixelFrame.jsx';
 import * as Atlas from '../systems/atlas/Atlas.js';
@@ -327,41 +336,133 @@ describe('⭐ Token Summary (MatCapBadge)', () => {
     });
 });
 
-describe('⭐ the bar without its frame (playmat declutter)', () => {
+describe('⭐ the bar as one signboard (top bar layout A)', () => {
     const regionBar = (c) => c.querySelector('[data-mat-region-name]');
 
-    it('⭐ has no frame and no fill of its own, and is the content row\'s height', () => {
+    beforeEach(() => resetLiveMatEdgesForTests());
+    afterEach(() => {
+        resetLiveMatEdgesForTests();
+        vi.restoreAllMocks();
+    });
+
+    /** jsdom lays nothing out: each part's drawn width by its data attribute. */
+    const fakeWidths = (widths) => {
+        vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function () {
+            const key = Object.keys(widths).find(k => this.hasAttribute(k));
+            const width = key ? widths[key] : 0;
+            return { left: 0, right: width, width, top: 0, bottom: 0, height: 0, x: 0, y: 0 };
+        });
+    };
+
+    it('⭐ one framed signboard the bar\'s 64 px tall: the studs frame round two hard bands of wood, its shadow under it', () => {
         const { container } = render(React.createElement(MatTopBar));
         const bar = container.querySelector('[data-mat-top-bar]');
-        expect(bar.hasAttribute('data-pixel-frame')).toBe(false);
-        expect(container.querySelector('[data-pixel-frame]')).toBeNull();
-        expect(container.querySelector('[class*="ui-frame-"]')).toBeNull();
-        expect(bar.className).not.toMatch(/\bbg-/);
         expect(MAT_TOP_BAR_PX).toBe(64);
+        expect(bar.style.height).toBe('64px');
+        const board = bar.querySelector('[data-mat-top-bar-board]');
+        expect(board.getAttribute('data-pixel-frame')).toBe('studs');
+        expect(board.style.height).toBe(`${TOP_BAR_BOARD_PX}px`);
+        // The frame's hard shadow (4 px down and right) fills the bar's foot.
+        expect(TOP_BAR_BOARD_PX + 4).toBe(MAT_TOP_BAR_PX);
+        expect(TOP_BAR_INNER_PX).toBe(TOP_BAR_BOARD_PX - 2 * FRAME_BAND_PX);
+        expect(board.querySelector('[data-pixel-frame-shadow]')).not.toBeNull();
+        // Its right-hand part is trimmed at the bar's end, the mat's edge; nothing is cut top or bottom.
+        expect(bar.className).toContain('[overflow-x:clip]');
+        expect(bar.className).not.toMatch(/\boverflow-hidden\b/);
+        // Hard bands: each colour stops where the next starts, no smooth gradient.
+        expect(TOP_BAR_WOOD).toBe('linear-gradient(#3b2414 0 50%, #331f11 50% 100%)');
+        expect(board.querySelector('[data-mat-top-bar-wood]').style.background).toContain('linear-gradient');
+        // The three parts stand inside the frame.
+        for (const end of ['left', 'middle', 'right']) {
+            expect(board.querySelector(`.ui-frame-studs [data-mat-top-bar-${end}]`)).not.toBeNull();
+        }
+    });
+
+    it('⭐ the bar stands on the mat\'s drawn edges, rounded to whole px: never a fixed width', () => {
+        const { container } = render(React.createElement(MatTopBar));
+        const bar = container.querySelector('[data-mat-top-bar]');
+        act(() => setLiveMatEdges(156.5, 1903.6875));
+        expect(barSpanFromEdges({ left: 156.5, right: 1903.6875 })).toEqual({ left: 157, width: 1747 });
+        expect(bar.style.width).toBe('1747px');
+        expect(bar.getAttribute('data-bar-width')).toBe('1747');
+        // jsdom's column starts at 0: the margin is the rounded edge.
+        expect(bar.style.marginLeft).toBe('157px');
+        expect(bar.className).toContain('self-start');
+        // A wider mat: the bar follows.
+        act(() => setLiveMatEdges(100.4, 2000.6));
+        expect(bar.style.width).toBe('1901px');
+        expect(bar.style.marginLeft).toBe('100px');
+        expect(barSpanFromEdges(null)).toBeNull();
     });
 
     const mountWholeBar = (fallback = null) => render(React.createElement(MatTopBar, {
-        left: React.createElement(MatLogo, { logoSrc: '/no-such-logo.png' }),
+        left: React.createElement(MatLogo, { logoSrc: '/no-such-logo.png', crestSrc: '/no-such-crest.png' }),
         middle: React.createElement(MapModeBanner, { fallback }),
         right: React.createElement(MatRegionName, { readName: () => ({ name: 'Elderfield', practical: 'Starter Camp' }), readBanner: () => 'b_village' })
     }));
 
-    it('⭐ left: the logo\'s words in the title screen\'s type, in a slot the logo\'s width; right: the Region name on its banner; middle: empty with no mode on', () => {
+    it('⭐ left: a crest and the game\'s name in the display type; right: the place\'s banner window; middle: empty with no mode on', () => {
         const { container } = mountWholeBar();
         const left = container.querySelector('[data-mat-top-bar-left]');
         const logo = left.querySelector('[data-mat-logo="text"]');
-        expect(logo.style.width).toBe(`${MAT_LOGO_SLOT_PX}px`);
+        const crest = logo.querySelector('svg[data-mat-logo-crest="code"]');
+        expect(crest.getAttribute('shape-rendering')).toBe('crispEdges');
+        // A whole multiple of its 12 x 15 art that fits inside the frame, on a whole pixel.
+        expect(CREST_SCALE).toBe(3);
+        expect([crest.getAttribute('width'), crest.getAttribute('height')]).toEqual(['36', '45']);
+        expect(crest.style.marginTop).toBe('1px');
         const words = logo.querySelector('[data-mat-logo-text]');
         expect(words.textContent).toBe('Tabletop Guild');
         expect(words.className).toContain('ui-text-display');
         expect(words.className).toContain('ui-text-outline-2');
         const right = container.querySelector('[data-mat-top-bar-right]');
         expect([...right.children].map(e => e.getAttribute('data-mat-region-banner'))).toEqual(['b_village']);
-        expect(right.style.minWidth).toBe(`${MAT_LOGO_SLOT_PX}px`);
         expect(container.querySelector('[data-mat-top-bar-middle]').children).toHaveLength(0);
         expect(container.querySelector('[data-mat-top-bar] [data-map-mode-toggle]')).toBeNull();
-        // The side columns are equal, so the centre sits on the mat's centre line.
-        expect(container.querySelector('[data-mat-top-bar]').className).toContain('grid-cols-[1fr_auto_1fr]');
+    });
+
+    it('⭐ on a narrow bar the name drops and the crest stays (a size query on the bar)', () => {
+        const { container } = mountWholeBar();
+        expect(container.querySelector('[data-mat-top-bar]').className).toMatch(/(^| )@container( |$)/);
+        const words = container.querySelector('[data-mat-logo-text]');
+        expect(words.className).toContain(`@max-[${LOGO_WORDS_MIN_BAR_PX}px]:hidden`);
+        expect(container.querySelector('[data-mat-logo-crest]').getAttribute('class') || '').not.toContain('hidden');
+    });
+
+    it('⭐ the middle sits on the mat\'s centre line, as wide as the wider end leaves on both sides, an even number of whole px', () => {
+        fakeWidths({ 'data-mat-top-bar-left': 400.2, 'data-mat-top-bar-right': 471 });
+        const { container } = render(React.createElement(MatTopBar, { width: 1747, left: 'L', right: 'R' }));
+        const middle = container.querySelector('[data-mat-top-bar-middle]');
+        // The wider end is the right's 471: side = 471 + 12 = 483; room = 1747 - 12 - 2 x 483 = 769, made even.
+        const side = 471 + TOP_BAR_GAP_PX;
+        expect(middle.style.left).toBe(`${side}px`);
+        expect(middle.style.width).toBe('768px');
+        // The window's share of the bar, whole px.
+        expect(container.querySelector('[data-mat-top-bar]').style.getPropertyValue('--top-bar-window')).toBe(`${topBarWindowPx(1747)}px`);
+        expect(topBarWindowPx(1747)).toBe(471);
+        expect(topBarWindowPx(600)).toBe(TOP_BAR_WINDOW_MIN_PX);
+        expect(topBarWindowPx(2400)).toBe(Math.floor(2400 * TOP_BAR_WINDOW_SHARE));
+    });
+
+    it('⭐ a measured width rounds up to whole px, and to even when asked', () => {
+        expect(wholePx(171.28)).toBe(172);
+        expect(wholePx(171.28, true)).toBe(172);
+        expect(wholePx(172.5, true)).toBe(174);
+        expect(wholePx(172, true)).toBe(172);
+        expect(wholePx(0)).toBe(0);
+        expect(wholePx(NaN)).toBe(0);
+    });
+
+    it('⭐ the coins sit in a sunk slot: the frames\' line outside, black inside, an even number of whole px wide', () => {
+        fakeWidths({ 'data-mat-coins-measure': 171.3 });
+        const { container } = render(React.createElement(MatCoinCount));
+        const slot = container.querySelector('[data-mat-coins-slot]');
+        expect(slot.querySelector('[data-mat-coins] [data-mat-coins-count]')).not.toBeNull();
+        expect(slot.style.border).toBe(`${COIN_SLOT_LINE_PX}px solid var(--color-ui-frame)`);
+        expect(slot.style.boxShadow).toContain(`inset 0 0 0 ${COIN_SLOT_LINE_PX}px`);
+        // 172 for the count, 2 x (2 + 6) for the lines and padding.
+        expect(slot.style.width).toBe(`${172 + 2 * (COIN_SLOT_LINE_PX + COIN_SLOT_PAD_PX)}px`);
+        expect(parseInt(slot.style.width, 10) % 2).toBe(0);
     });
 
     it('⭐ once the logo is drawn it stands in the slot, at a whole multiple that fits the bar', async () => {
@@ -377,10 +478,39 @@ describe('⭐ the bar without its frame (playmat declutter)', () => {
             const img = container.querySelector('[data-mat-logo="logo"] img');
             expect(img.getAttribute('src')).toBe('/logo.png');
             expect(img.getAttribute('alt')).toBe('Tabletop Guild');
-            // 288 / 120 = 2.4 and (64 - 8) / 24 = 2.33: twice its size.
+            // 288 / 120 = 2.4 and the frame's 48 / 24 = 2: twice its size, the crest and words gone.
             expect(img.style.width).toBe('240px');
             expect(img.style.height).toBe('48px');
             expect(img.style.imageRendering).toBe('pixelated');
+            expect(container.querySelector('[data-mat-logo-crest]')).toBeNull();
+            expect(container.querySelector('[data-mat-logo-text]')).toBeNull();
+        } finally {
+            globalThis.Image = OrigImage;
+        }
+    });
+
+    it('⭐ once the crest is drawn it replaces the one drawn in code, at a whole multiple inside the frame, the words kept', async () => {
+        const OrigImage = globalThis.Image;
+        globalThis.Image = class {
+            constructor() { this.naturalWidth = 0; this.naturalHeight = 0; }
+            set src(v) {
+                this._src = v;
+                if (v === '/crest.png') { this.naturalWidth = 14; this.naturalHeight = 20; }
+                setTimeout(() => this.onload?.(), 0);
+            }
+            get src() { return this._src; }
+        };
+        try {
+            const { container } = render(React.createElement(MatLogo, { logoSrc: '/no-logo.png', crestSrc: '/crest.png' }));
+            await act(async () => { await new Promise(r => setTimeout(r, 5)); });
+            const img = container.querySelector('img[data-mat-logo-crest="art"]');
+            expect(img.getAttribute('src')).toBe('/crest.png');
+            // 48 / 20 = 2.4: twice its size, standing 4 px down in the 48 px room.
+            expect([img.style.width, img.style.height, img.style.marginTop]).toEqual(['28px', '40px', '4px']);
+            expect(img.style.imageRendering).toBe('pixelated');
+            expect(container.querySelector('svg[data-mat-logo-crest]')).toBeNull();
+            expect(container.querySelector('[data-mat-logo-text]').textContent).toBe('Tabletop Guild');
+            expect(TOP_BAR_CREST_SRC).toBe('/assets/ui/u_top_bar_crest.png');
         } finally {
             globalThis.Image = OrigImage;
         }
@@ -392,16 +522,6 @@ describe('⭐ the bar without its frame (playmat declutter)', () => {
         expect(code).toMatch(/SHOW_MAT_COUNTS \? <><MatCapBadge \/><MatUpkeepBadge \/><\/> : <MatCoinCount \/>/);
         expect(code).toMatch(/left=\{<MatLogo \/>\}/);
         expect(code).toMatch(/right=\{<MatRegionName /);
-    });
-
-    it('⭐ the banner runs on under the middle and the logo: the bar is its size container, and they paint over it', () => {
-        const { container } = mountWholeBar();
-        expect(container.querySelector('[data-mat-top-bar]').className).toContain('[container-type:inline-size]');
-        for (const end of ['left', 'middle']) {
-            const cls = container.querySelector(`[data-mat-top-bar-${end}]`).className.split(' ');
-            expect(cls).toContain('relative');
-            expect(cls).toContain('z-10');
-        }
     });
 
     it('⭐ while a mode is on its banner takes the centre, and it empties after', () => {
@@ -423,7 +543,7 @@ describe('⭐ the bar without its frame (playmat declutter)', () => {
             : e.getAttribute('data-mat-upkeep-badge') !== null ? 'upkeep' : '?')).toEqual(['tokens', 'upkeep']);
     });
 
-    it('⭐ the bar is exactly as wide as the mat on screen, following the fit and the Mat Tuner', () => {
+    it('⭐ until the mat\'s edges are measured, the bar is as wide as the mat on screen, following the fit and the Mat Tuner', () => {
         try {
             act(() => setLiveMatFit(0.5));
             const { container } = render(React.createElement(MatTopBar));
@@ -441,24 +561,59 @@ describe('⭐ the bar without its frame (playmat declutter)', () => {
         }
     });
 
-    it('⭐ the Region banner: the Atlas banner at 3x, one picture wide but never past the bar, fading out to the left; a big name at the right; no badge, no icon', () => {
+    it('⭐ the place\'s banner in a framed window with hard edges: the Atlas banner at 3x filling it, no fade; a big name at its right; no badge, no icon', () => {
         const { container } = render(React.createElement(MatRegionName, {
             readName: () => ({ name: 'Elderfield', practical: 'Starter Camp' }), readBanner: () => 'b_village'
         }));
-        const slice = container.querySelector('[data-mat-region-banner]');
-        const art = slice.querySelector('[data-banner-art="b_village"]');
+        const win = container.querySelector('[data-mat-region-banner]');
+        const art = win.querySelector('[data-banner-art="b_village"]');
         expect(REGION_BANNER_SCALE).toBe(3);
-        expect(REGION_BANNER_PX).toBe(768);
-        expect(art.style.width).toBe('768px');
-        // The cap at the bar's far end (`max-width: 100cqw`) is checked in the browser: jsdom drops container units.
-        expect(slice.querySelector('img').getAttribute('data-banner-scale')).toBe('3');
-        expect(slice.querySelector('[data-mat-region-name-text]').className).toContain('ui-text-bar-name');
-        expect(art.style.maskImage || art.style.webkitMaskImage).toMatch(/linear-gradient\(to left/);
-        expect(art.style.left).toBe('auto');
-        expect(slice.className).toContain('justify-end');
-        expect(slice.querySelector('img').style.imageRendering).toBe('pixelated');
-        expect(slice.querySelector('[data-item-bar]')).toBeNull();
-        expect(slice.querySelectorAll('img').length).toBe(1);
+        expect(win.querySelector('img').getAttribute('data-banner-scale')).toBe('3');
+        expect(win.querySelector('img').style.imageRendering).toBe('pixelated');
+        // Inside the window, cut at its edges: no mask, no width of its own.
+        expect(art.className).toContain('inset-0');
+        expect(art.className).toContain('overflow-hidden');
+        expect(art.style.maskImage || art.style.webkitMaskImage || '').toBe('');
+        expect(art.style.width).toBe('');
+        // Two hard lines: the frames' line outside, black inside.
+        expect(win.style.border).toBe(`${REGION_WINDOW_LINE_PX}px solid var(--color-ui-frame)`);
+        expect(win.querySelector('[data-mat-region-window-line]').style.border).toBe(`${REGION_WINDOW_LINE_PX}px solid rgb(0, 0, 0)`);
+        expect(win.style.height).toBe(`${REGION_WINDOW_PX}px`);
+        expect(REGION_WINDOW_PX).toBeLessThanOrEqual(TOP_BAR_INNER_PX);
+        expect(win.querySelector('[data-mat-region-name-text]').className).toContain('ui-text-bar-name');
+        expect(win.className).toContain('justify-end');
+        expect(win.querySelector('[data-item-bar]')).toBeNull();
+        expect(win.querySelectorAll('img').length).toBe(1);
+    });
+
+    it('⭐ the window takes the bar\'s share of the mat, and widens for a long name, in whole px', () => {
+        fakeWidths({ 'data-mat-region-name-measure': 203.6 });
+        const { container } = render(React.createElement(MatRegionName, {
+            readName: () => ({ name: 'Elderfield', practical: '' }), readBanner: () => 'b_village'
+        }));
+        const need = regionWindowNeedPx(204);
+        expect(need).toBe(204 + 24 + 14 + 4 * REGION_WINDOW_LINE_PX);
+        const win = container.querySelector('[data-mat-region-banner]');
+        expect(win.style.width).toBe(`max(var(--top-bar-window, 256px), ${need}px)`);
+        // Never so wide the coins lose their room: the name shown is cut instead, measured from an unseen copy.
+        expect(win.style.maxWidth).toBe('var(--top-bar-window-max, none)');
+        expect(win.querySelector('[data-mat-region-name-text]').className).toContain('text-ellipsis');
+        expect(win.querySelector('[data-mat-region-name-measure]').className).toContain('invisible');
+        expect(win.querySelector('[data-mat-region-name-measure]').getAttribute('aria-hidden')).toBe('true');
+    });
+
+    it('⭐ the coin slot tells the bar its width, and the banner window gives way so the coins keep the centre', () => {
+        fakeWidths({ 'data-mat-coins-measure': 201.4 });
+        const { container, unmount } = render(React.createElement(MatTopBar, { width: 902, middle: React.createElement(MatCoinCount) }));
+        const bar = container.querySelector('[data-mat-top-bar]');
+        const slotW = 202 + 2 * (COIN_SLOT_LINE_PX + COIN_SLOT_PAD_PX);
+        // 902 - 12 = 890 inside; (890 - 218) / 2 - 12 - 4 = 320.
+        expect(topBarWindowMaxPx(890, slotW)).toBe(320);
+        expect(bar.style.getPropertyValue('--top-bar-window-max')).toBe('320px');
+        expect(topBarWindowMaxPx(890, 0)).toBeNull();
+        unmount();
+        const empty = render(React.createElement(MatTopBar, { width: 902 }));
+        expect(empty.container.querySelector('[data-mat-top-bar]').style.getPropertyValue('--top-bar-window-max')).toBe('none');
     });
 
     it('the Region name reads the Region the guild is in, and follows a rename', () => {

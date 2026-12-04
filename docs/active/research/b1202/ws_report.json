@@ -1,0 +1,363 @@
+[
+ {
+  "setup": {
+   "heroId": "hero_UJGBR-zw",
+   "name": "Nettle",
+   "heroes": 1,
+   "mining": 10,
+   "pickaxe": {
+    "success": true
+   },
+   "equipment": [
+    "item_copper_pickaxe",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "placed": {
+    "iron": {
+     "id": "tok_1796351375774_qg89c",
+     "typeId": "token_iron_ore_vein",
+     "x": 880,
+     "y": 230,
+     "placed": true
+    },
+    "refine": {
+     "id": "tok_1796351375775_n3qlx",
+     "typeId": "token_copper_ore_vein",
+     "x": 1130,
+     "y": 230,
+     "placed": true
+    },
+    "gold": {
+     "id": "tok_1796351375775_5zhs7",
+     "typeId": "token_copper_ore_vein",
+     "x": 880,
+     "y": 400,
+     "placed": true
+    },
+    "find": {
+     "id": "tok_1796351375776_6nwg3",
+     "typeId": "token_copper_ore_vein",
+     "x": 1250,
+     "y": 330,
+     "placed": true
+    }
+   }
+  }
+ },
+ {
+  "overreachWithout": {
+   "equipped": null,
+   "order": {
+    "success": false,
+    "reason": "Needs Mining 20 (Nettle: 10)"
+   }
+  }
+ },
+ {
+  "overreachWithoutState": {
+   "status": {
+    "state": "docked",
+    "instanceId": null,
+    "point": null,
+    "typeId": null,
+    "flag": null,
+    "order": null,
+    "needsJob": false,
+    "limping": false
+   },
+   "works": null,
+   "scroll": null,
+   "drinkCycles": null,
+   "mining": {
+    "xp": 0,
+    "level": 10
+   },
+   "onBoard": {
+    "copperOre": 0,
+    "ironOre": 0,
+    "copperIngot": 0,
+    "coins": 0,
+    "chest": 0
+   },
+   "coins": 0
+  }
+ },
+ {
+  "overreachWith": {
+   "equipped": {
+    "success": true
+   },
+   "order": {
+    "success": true,
+    "reason": null
+   }
+  }
+ },
+ {
+  "overreachCycles": [
+   [
+    "item_iron_ore"
+   ]
+  ]
+ },
+ {
+  "overreachWithState": {
+   "status": {
+    "state": "working",
+    "instanceId": "tok_1796351375774_qg89c",
+    "point": {
+     "x": 880,
+     "y": 230
+    },
+    "typeId": "token_iron_ore_vein",
+    "flag": {
+     "x": 880,
+     "y": 230,
+     "pinnedTo": "tok_1796351375774_qg89c",
+     "plantedAt": 0
+    },
+    "order": "token",
+    "needsJob": false,
+    "campId": null
+   },
+   "works": "tok_1796351375774_qg89c",
+   "scroll": "item_ws_scroll_reach",
+   "drinkCycles": {
+    "item_ws_scroll_reach": 23
+   },
+   "mining": {
+    "xp": 5,
+    "level": 10
+   },
+   "onBoard": {
+    "copperOre": 0,
+    "ironOre": 2,
+    "copperIngot": 0,
+    "coins": 0,
+    "chest": 0
+   },
+   "coins": 0
+  }
+ },
+ {
+  "scrollTip": "Scroll of Overreach: 23 cycles left"
+ },
+ {
+  "refineLink": "recipe_copper_ingot"
+ },
+ {
+  "refine": {
+   "equipped": {
+    "success": true
+   },
+   "order": {
+    "success": true,
+    "reason": null
+   }
+  }
+ },
+ {
+  "refineCycles": [
+   [],
+   [
+    "item_copper_ingot"
+   ],
+   [
+    "item_copper_ingot"
+   ],
+   [
+    "item_copper_ingot"
+   ],
+   [
+    "item_copper_ingot"
+   ]
+  ]
+ },
+ {
+  "refineState": {
+   "status": {
+    "state": "working",
+    "instanceId": "tok_1796351375775_n3qlx",
+    "point": {
+     "x": 1130,
+     "y": 230
+    },
+    "typeId": "token_copper_ore_vein",
+    "flag": {
+     "x": 1130,
+     "y": 230,
+     "pinnedTo": "tok_1796351375775_n3qlx",
+     "plantedAt": 1
+    },
+    "order": "token",
+    "needsJob": false,
+    "campId": null
+   },
+   "works": "tok_1796351375775_n3qlx",
+   "scroll": "item_ws_scroll_refine",
+   "drinkCycles": {
+    "item_ws_scroll_reach": 23,
+    "item_ws_scroll_refine": 19
+   },
+   "mining": {
+    "xp": 20,
+    "level": 10
+   },
+   "onBoard": {
+    "copperOre": 0,
+    "ironOre": 0,
+    "copperIngot": 4,
+    "coins": 0,
+    "chest": 0
+   },
+   "coins": 0
+  }
+ },
+ {
+  "gold": {
+   "equipped": {
+    "success": true
+   },
+   "order": {
+    "success": true,
+    "reason": null
+   }
+  }
+ },
+ {
+  "goldCycles": [
+   [
+    "item_coins"
+   ],
+   [
+    "item_coins"
+   ],
+   [
+    "item_coins"
+   ],
+   [
+    "item_coins"
+   ],
+   [
+    "item_coins"
+   ]
+  ]
+ },
+ {
+  "goldState": {
+   "status": {
+    "state": "working",
+    "instanceId": "tok_1796351375775_5zhs7",
+    "point": {
+     "x": 880,
+     "y": 400
+    },
+    "typeId": "token_copper_ore_vein",
+    "flag": {
+     "x": 880,
+     "y": 400,
+     "pinnedTo": "tok_1796351375775_5zhs7",
+     "plantedAt": 2
+    },
+    "order": "token",
+    "needsJob": false,
+    "campId": null
+   },
+   "works": "tok_1796351375775_5zhs7",
+   "scroll": "item_ws_scroll_gold",
+   "drinkCycles": {
+    "item_ws_scroll_reach": 23,
+    "item_ws_scroll_refine": 19,
+    "item_ws_scroll_gold": 19
+   },
+   "mining": {
+    "xp": 35,
+    "level": 10
+   },
+   "onBoard": {
+    "copperOre": 0,
+    "ironOre": 0,
+    "copperIngot": 0,
+    "coins": 14,
+    "chest": 0
+   },
+   "coins": 0
+  }
+ },
+ {
+  "find": {
+   "equipped": {
+    "success": true
+   },
+   "order": {
+    "success": true,
+    "reason": null
+   }
+  }
+ },
+ {
+  "findCycles": [
+   [
+    "item_copper_ore",
+    "item_ws_mining_chest"
+   ],
+   [
+    "item_copper_ore",
+    "item_ws_mining_chest"
+   ],
+   [
+    "item_copper_ore",
+    "item_ws_mining_chest"
+   ]
+  ]
+ },
+ {
+  "findState": {
+   "status": {
+    "state": "walking",
+    "instanceId": null,
+    "point": {
+     "x": 1250,
+     "y": 330
+    },
+    "typeId": null,
+    "flag": {
+     "x": 1250,
+     "y": 330,
+     "pinnedTo": "tok_1796351375776_6nwg3",
+     "plantedAt": 3
+    },
+    "order": "token",
+    "needsJob": false,
+    "campId": null
+   },
+   "works": null,
+   "scroll": "item_ws_scroll_find",
+   "drinkCycles": {
+    "item_ws_scroll_reach": 23,
+    "item_ws_scroll_refine": 19,
+    "item_ws_scroll_gold": 19,
+    "item_ws_scroll_find": 22
+   },
+   "mining": {
+    "xp": 44,
+    "level": 10
+   },
+   "onBoard": {
+    "copperOre": 4,
+    "ironOre": 0,
+    "copperIngot": 0,
+    "coins": 0,
+    "chest": 3
+   },
+   "coins": 14
+  }
+ }
+]

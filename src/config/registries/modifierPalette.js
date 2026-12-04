@@ -909,7 +909,6 @@ export const MODIFIER_PALETTE = [
     // Token, from the dose, their gear and perks and the guild's stars, never from a Token.
     {
         type: EFFECT_TYPES.OVERREACH,
-        pending: true,
         label: 'Overreach',
         explains: 'Tasks above the hero\'s level',
         when: 'never',
@@ -923,7 +922,6 @@ export const MODIFIER_PALETTE = [
     },
     {
         type: EFFECT_TYPES.TRANSMUTE,
-        pending: true,
         label: 'Transmute',
         explains: 'Loot comes one step up (Copper Ore as Iron Ore)',
         when: 'never',
@@ -938,7 +936,6 @@ export const MODIFIER_PALETTE = [
     },
     {
         type: EFFECT_TYPES.REFINE,
-        pending: true,
         label: 'Refine',
         explains: 'Raw loot arrives one step processed, without the station (Wheat as Flour)',
         when: 'never',
@@ -952,9 +949,8 @@ export const MODIFIER_PALETTE = [
     },
     {
         type: EFFECT_TYPES.GOLDEN_TOUCH,
-        pending: true,
         label: 'Golden Touch',
-        explains: 'Loot comes as coins, over its sell price',
+        explains: 'All loot but Rare Loot comes as coins, over its sell price',
         when: 'never',
         scales: 'value',
         buckets: ['flat'],
@@ -968,7 +964,6 @@ export const MODIFIER_PALETTE = [
     },
     {
         type: EFFECT_TYPES.TREASURE_FIND,
-        pending: true,
         label: 'Treasure Find',
         explains: 'A chance to find a Treasure Chest, opened from the Bank',
         when: 'never',
@@ -983,7 +978,6 @@ export const MODIFIER_PALETTE = [
     },
     {
         type: EFFECT_TYPES.WALK_SPEED,
-        pending: true,
         label: 'Swift Feet',
         explains: 'Faster walking',
         when: 'never',

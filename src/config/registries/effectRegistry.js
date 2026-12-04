@@ -76,6 +76,14 @@ export function registerEffects(entries) {
     for (const [effectId, entry] of Object.entries(entries || {})) {
         EFFECTS[effectId] = admit(entry);
     }
+    version++;
+}
+
+let version = 0;
+
+/** Bumped by every {@link registerEffects}: a reader keeping something worked out over the whole library redoes it. */
+export function effectsVersion() {
+    return version;
 }
 
 /** One entry, or null. */

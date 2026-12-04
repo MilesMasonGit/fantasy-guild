@@ -474,6 +474,9 @@ the Smithy.)
   loot stays raw. Fairest, but a hero's loot then depends on the Bank, and the player cannot see why
   one cycle refined and the next did not.
 
+**Ruled (owner, 4 Dec): Q1 A, as recommended. Q2 B: every line but Rare Loot (seeds and side finds
+too); an item with no coin worth still lands as itself.**
+
 **Q2. Golden Touch: which loot turns to coins?**
 - **A (recommended)**: the cycle's sure loot only (the ore, the wood, the crop). Seeds, side finds
   (Bird Nests, gems) and Rare Loot stay items. Measured: every seed is a side line, so a Field never
@@ -547,7 +550,41 @@ the Smithy.)
 - **The "never read" warning** counts what a work cycle gives as a node's lines, a water's catches, a
   non-enemy Token's rare table and every recipe's outputs.
 
-## 12. S3 as built (where it differs from the note)
+## 12. S2 as built (where it differs from the note)
+
+- **The standing-dose reader** (`src/systems/hero/doseSpecials.js`) adds the standing doses to the hero's
+  own axis in one three-bucket sum (`TileModifiers.resolveHeroAxis` gained an optional `extra`), with live
+  effects kept in rather than left out: a dose whose effect is on the hero at the Token is read as that
+  live effect and skipped as standing, so it counts once, and any other live effect still counts. A dose
+  rule counts when it is an On Work Start Applies aimed at the worker or the hero at a chance of 100. A
+  Token not yet worked is asked with `at` null (a cycle-bound effect elsewhere does not count there).
+- **Overreach at a water** widens the fish a hero may land, not only the gate: once any fish there is
+  above the hero's level, the level a fish may ask is the hero's plus their Overreach, and Better Catch's
+  "next fish up" reads that level too.
+- **Swift Feet** has a floor, 0.1 of a walk, so a drawback never stops a hero; walking reads it only for a
+  hero not yet at their spot.
+- **The loot landing**: `OutputRules.landItemLine` keeps returning the quantity that landed as an item and
+  takes an optional `settle(itemId, quantity)` after Double Item (Refine, then Golden Touch); the caller
+  learns the landed item from it. Transmute swaps the line before the call. `LootSpecials.forLanding`
+  returns null for a hero with none of the three (no further read, no draw); a cycle with no hero reads
+  none. Transmute's roll counts the cycle's own lines' links (not the rare table's); the rare find turns
+  on the same hit if linked. Golden Touch's coins are made whole per landing (a cycle, or its Echo).
+- **Golden Touch is on** at any total but 0, and pays (1 + points / 100) of the worth, never below 0.
+- **Treasure Find** (`chestChance.js`): no hero, no chance; a Guild Hall star counts.
+- **The CMS**: the Loot links block (`cms/src/components/editors/LootLinksBlock.jsx`), suggestions in
+  `cms/src/engine/lootLinkProposals.js` (rule C for the next tier with tag sets compared whole; the
+  lowest-level recipe taking the item first for Refined by, never one making a fishing Bait).
+- **Owner rulings (4 Dec)**: Q1 A (Refine at the recipe's rate, no other items, no XP), Q2 B (Golden
+  Touch sells every line but Rare Loot). Q3 is the S3 track's.
+- **A quick no for nobody**: `doseSpecials` answers 0 at once when no Guild Hall star holds the special
+  and no library entry provides it (`effectRegistry.effectsVersion`, bumped by `registerEffects`), so
+  walking, the level gate and each landing cost one look until content carries a special.
+- **Gone live (S2.5)**: the six work rows lost `pending`; the five loot and level specials joined the
+  ledger's `UNREAD_WORK_AXES` (Swift Feet is walking, which no rate reads). Golden Touch's hover
+  definition reads "All loot but Rare Loot comes as coins, over its sell price". The groundwork test's
+  pending examples moved to Pickpocket, held pending inside the test, so they outlive the S3 go-live.
+
+## 13. S3 as built (where it differs from the note)
 
 - **Berserk's open question** reads `BERSERK_CHOICE.doubles` through one function,
   `CombatFormulas.berserkTakenFactor(hero, source)`: an enemy's hit always doubles; Thorns
@@ -574,7 +611,7 @@ the Smithy.)
   lines around it. Only Vampiric, Pickpocket and Bounty Hunter declare one. TERMS's full layout (T-874)
   is not built: the item's own Used line stays where it was.
 - **Go live**: the five combat rows lost `pending`, the three with a moment line only once it shows on
-  an item; the six work rows keep it until S2.5.
+  an item. With S2.5 every one of the eleven rows is live.
 - **Not built**: the time-away summary counts a kill's loot (`LOOT_GENERATED`) but not a pick; the
   picked item does show in the Bank's gains once collected.
 - **QA scenes** (`src/ui/dev/combatSpecialsScene.js`, the Combat specials section): one Test elixir a

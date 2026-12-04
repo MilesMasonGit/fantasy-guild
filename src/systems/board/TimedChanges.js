@@ -103,10 +103,11 @@ export function nextGrowth(instance) {
  * stopped (null: held at its finish, tried again next tick) and says what it lacks; with nowhere to
  * stand it is held the same way and pays nothing, the cost being taken only once the new Token has
  * landed. A node that comes back (a Stump regrown to its tree) arrives full with the Abundance in
- * reach (`Respawn.fullChargesOf`).
+ * reach (`Respawn.fullChargesOf`). In a new place's first opening (`ctx.opening`) it costs nothing.
  */
-function growInto(instance, def) {
-    const short = Growth.shortOf(instance, def);
+function growInto(instance, def, random, ctx) {
+    const free = ctx?.opening === true;
+    const short = free ? [] : Growth.shortOf(instance, def);
     if (short.length) {
         Growth.setGrowthAlert(instance.id, ALERT.GROW_NEEDS_ITEM, short);
         return null;
@@ -114,7 +115,7 @@ function growInto(instance, def) {
     const next = EffectActions.transformInstance(instance, def.grows.into, { fixPlaced: true, cause: 'grow' });
     if (Growth.anyGrowthAlert()) Growth.setGrowthAlert(instance.id, null);
     if (next) {
-        Growth.payFor(instance, def);
+        if (!free) Growth.payFor(instance, def);
         const full = Respawn.fullChargesOf(next);
         if (full != null && full !== next.usesRemaining) next.usesRemaining = full;
     }
@@ -177,9 +178,10 @@ function ownerGone(instance, owners) {
  * * `applies(instance, def)` — whether this Token runs it;
  * * `dueMs(instance, def)` — when it fires;
  * * `fire(instance, def, random, ctx)` — what happens. `ctx` is
- *   `{ overMs, advance, arrived }`: how long ago it fell due, {@link advance}, so a
- *   Token a handler creates can live the rest of the tick, and `arrived(token, overMs)`,
- *   which says that Token came to stand there `overMs` ago ({@link arrivals}). Returns the instance that
+ *   `{ overMs, advance, arrived, opening }`: how long ago it fell due, {@link advance}, so a
+ *   Token a handler creates can live the rest of the tick, `arrived(token, overMs)`,
+ *   which says that Token came to stand there `overMs` ago ({@link arrivals}), and whether this is a
+ *   new place's first opening, where nothing is paid ({@link tick}). Returns the instance that
  *   now stands there (a new one after a transform, or the same one for a
  *   handler that acts without replacing), {@link REMOVED} when the Token left
  *   the mat, or null when it could not happen (the clock is held full and
@@ -405,7 +407,7 @@ export function advance(instance, delta, random = Math.random) {
             return;
         }
 
-        const next = due.h.fire(current, def, random, { overMs: due.over, advance, arrived: arrivedAt });
+        const next = due.h.fire(current, def, random, { overMs: due.over, advance, arrived: arrivedAt, opening });
         if (!next) {
             // Nowhere to stand (or nothing to become): held full, retried next tick.
             clocks[due.h.clock] = due.at;
@@ -452,34 +454,49 @@ export function arrivalsThisTick() {
     return arrivals;
 }
 
+/** Whether the {@link tick} under way is a new place's first opening: read by {@link advance}. */
+let opening = false;
+
 /**
  * Advance every Token on the mat. Called from `BoardRunner.tick` with the
  * tick's `delta`.
  *
+ * `opening`: a step of a new place's first opening (`FirstOpening`), before the guild sees it. Its
+ * clocks run as in any tick, but nothing is paid or given: no Passive Production (it only grants
+ * items), no growth cost and no spawner upkeep (the place comes with what grew). Its alerts are left
+ * to the first live tick.
+ *
  * @param {number} delta game ms since the last tick
  * @param {() => number} [random] for the weighted picks; tests pass a seeded one
+ * @param {{opening?: boolean}} [options]
  */
-export function tick(delta, random = Math.random) {
+export function tick(delta, random = Math.random, { opening: first = false } = {}) {
     arrivals.clear();
     if (!(delta > 0)) return;
     // A stopped growth reads what the Bank and the mat hold afresh each tick, once per item.
     Growth.supplyChanged();
-    for (const instance of BoardState.tokens()) {
-        // A Token taken off the mat earlier in this same pass is skipped.
-        if (!BoardState.getTokenById(instance.id)) continue;
-        // ⚠️ A Token marked for demolition stands still, its clocks held where they are: a growth
-        // would put a new, unmarked instance in its place, and a spawner, refill or Passive
-        // Production would keep working a Token the player asked to be rid of. What it was waiting
-        // for is no longer a problem, so its growth alert drops.
-        if (Demolition.isMarked(instance)) {
-            if (Growth.anyGrowthAlert()) Growth.setGrowthAlert(instance.id, null);
-            continue;
+    opening = first === true;
+    try {
+        for (const instance of BoardState.tokens()) {
+            // A Token taken off the mat earlier in this same pass is skipped.
+            if (!BoardState.getTokenById(instance.id)) continue;
+            // ⚠️ A Token marked for demolition stands still, its clocks held where they are: a growth
+            // would put a new, unmarked instance in its place, and a spawner, refill or Passive
+            // Production would keep working a Token the player asked to be rid of. What it was waiting
+            // for is no longer a problem, so its growth alert drops.
+            if (Demolition.isMarked(instance)) {
+                if (Growth.anyGrowthAlert()) Growth.setGrowthAlert(instance.id, null);
+                continue;
+            }
+            // Passive Production first: it only grants items, and a Token that changes below starts its
+            // new self with fresh clocks.
+            if (!opening) PassiveProduction.advance(instance, delta);
+            advance(instance, delta, random);
         }
-        // Passive Production first: it only grants items, and a Token that changes below starts its
-        // new self with fresh clocks.
-        PassiveProduction.advance(instance, delta);
-        advance(instance, delta, random);
+    } finally {
+        opening = false;
     }
+    if (first === true) return;
     // Spawners' on-mat alerts, once this tick's attempts are done; a growing Token's alert goes
     // with it when it leaves the mat.
     SpawnerSystem.syncAlerts();

@@ -129,6 +129,8 @@
             }
           }
         },
+        "nextTier": { "type": "string", "description": "The item a work cycle's line of this item lands as on a Transmute (src/config/registries/lootLinks.js nextTierOf, read by src/systems/board/LootSpecials.js). Set in cms/src/components/editors/LootLinksBlock.jsx; a rename of the item it names follows it (useEntityStore.js). Absent: never transmuted." },
+        "refinedBy": { "type": "string", "description": "The recipe (its id) this item lands as the first output of under Refine, at the recipe's own rate (src/config/registries/lootLinks.js refinedByOf, refineYieldOf; read by src/systems/board/LootSpecials.js). Set in cms/src/components/editors/LootLinksBlock.jsx. Absent: never refined." },
         "isRoot": { "type": "boolean", "description": "Read only by the CMS's connectivity audit (cms/src/engine/connectivityAuditor.js): a raw item nothing needs to produce. No game reader, no editor." },
         "plan": { "$ref": "common.schema.json#/$defs/plan" }
       }

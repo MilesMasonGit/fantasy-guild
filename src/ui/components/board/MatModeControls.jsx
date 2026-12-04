@@ -137,7 +137,8 @@ export const ModeBannerView = ({ mode }) => (
         <Tooltip title={MODE_BANNER_TEXT[mode]} maxWidth={360}>
             <span
                 data-map-mode-banner-text
-                className="ui-text-title min-w-0 leading-5 line-clamp-3 text-center"
+                // ⚠️ 16 px lines: three fill the signboard's 48 px room inside its frame, no more.
+                className="ui-text-title min-w-0 leading-4 line-clamp-3 text-center"
                 style={{ color: mode === MAP_MODE.DEMOLISH ? 'var(--color-ui-red)' : undefined }}
             >
                 {MODE_BANNER_TEXT[mode]}
