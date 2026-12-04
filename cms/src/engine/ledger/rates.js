@@ -72,12 +72,15 @@ const READ_AXES = new Set([
  * Faith's blessings too: a shrine's hold only while it is lit, which a rate cannot know. Build
  * Discount cuts a build's materials and its Foundation's price, which a build's rate does not take off.
  * Second Recipe (Many Hands) runs a second recipe beside the one rated, which a one-recipe rate cannot add.
+ * The scroll specials change what a cycle's loot lands as (Transmute, Refine, Golden Touch), add a
+ * chest (Treasure Find) or open work above the hero's level (Overreach).
  */
 const UNREAD_WORK_AXES = new Set([
     EFFECT_TYPES.REFRESH, EFFECT_TYPES.PRESERVATION, EFFECT_TYPES.ECHO,
     EFFECT_TYPES.FORTUNE, EFFECT_TYPES.WISDOM,
     EFFECT_TYPES.FREE_REPLANT, EFFECT_TYPES.GROVE_FELLING, EFFECT_TYPES.BETTER_CATCH,
-    EFFECT_TYPES.BUILD_DISCOUNT, EFFECT_TYPES.SECOND_RECIPE
+    EFFECT_TYPES.BUILD_DISCOUNT, EFFECT_TYPES.SECOND_RECIPE,
+    EFFECT_TYPES.OVERREACH, EFFECT_TYPES.TRANSMUTE, EFFECT_TYPES.REFINE, EFFECT_TYPES.GOLDEN_TOUCH, EFFECT_TYPES.TREASURE_FIND
 ]);
 
 /** The kinds of factor, as the switches name them. */

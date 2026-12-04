@@ -20,6 +20,7 @@ import * as Ammo from '../combat/Ammo.js';
 import { toolNeedOf } from './toolNeed.js';
 import { workConfigOf, LANE } from './StationRecipe.js';
 import * as SecondRecipe from './SecondRecipe.js';
+import { overreachOf } from '../hero/doseSpecials.js';
 
 /**
  * One answer to why a Token can't run, shared by the board runner (while a hero works a Token) and
@@ -74,7 +75,7 @@ export function heroReason(heroId, config, instance = null) {
     if (!config?.skill) return null;
     if (!heroId) return ALERT.UNSKILLED;
 
-    const failure = skillFailure(heroId, config);
+    const failure = skillFailure(heroId, config, instance?.id ?? null);
 
     if (failure === 'POSSESSION') return ALERT.UNSKILLED;
     if (failure === 'LEVEL') return ALERT.ACCESS;
@@ -85,12 +86,17 @@ export function heroReason(heroId, config, instance = null) {
 /**
  * {@link heroReason}'s level gate on its own: `'POSSESSION'`, `'LEVEL'`, or null when the hero
  * passes (and when `config` names no skill). The drag hints read each gate apart, through these.
+ *
+ * A hero short of the level passes when their Overreach for the skill at Token `at` covers the gap
+ * (`doseSpecials.overreachOf`; `at` as it reads it). ⚠️ Read only once the plain level fails, so a
+ * hero who qualifies, or one with no Overreach, gets the same answer by the same path.
  */
-export function skillFailure(heroId, config) {
-    return SkillSystem.requirementFailure(heroId, {
-        skill: config?.skill,
-        level: config?.skillRequired || 0
-    });
+export function skillFailure(heroId, config, at = null) {
+    const level = config?.skillRequired || 0;
+    const failure = SkillSystem.requirementFailure(heroId, { skill: config?.skill, level });
+    if (failure !== 'LEVEL') return failure;
+    const gap = level - (SkillSystem.getSkillLevel(heroId, config.skill) || 0);
+    return overreachOf(heroId, config.skill, at) >= gap ? null : failure;
 }
 
 /**

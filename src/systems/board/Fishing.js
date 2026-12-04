@@ -17,6 +17,7 @@ import * as GroundRules from './GroundRules.js';
 import { EFFECT_TYPES } from '../effects/constants.js';
 import { CARRIED_KIND } from '../../config/registries/carriedKinds.js';
 import { isSummoned } from '../hero/summoned.js';
+import { overreachOf } from '../hero/doseSpecials.js';
 
 /**
  * Fishing. A water Token (one with catch pools, `catchPools.js`) never runs out and makes no Outputs
@@ -130,7 +131,12 @@ function assess(def, heroId, instance) {
     if (!poolBites(pool)) return { ...out, why: WHY.NO_POOL };
     out.pool = pool;
     const hero = heroRecord(heroId);
-    const heroLevel = Number(hero?.skills?.[def.config?.skill]?.level) || 0;
+    const terms = new Map(pool.catches.map(c => [c, catchTerms(c, def)]));
+    // The level a fish may ask: the hero's own, and their Overreach on top only once a fish here
+    // asks more, so a hero every fish allows never reads it.
+    const ownLevel = Number(hero?.skills?.[def.config?.skill]?.level) || 0;
+    const above = pool.catches.some(c => terms.get(c).level > ownLevel);
+    const heroLevel = above && hero ? ownLevel + overreachOf(heroId, def.config?.skill, instance?.id ?? null) : ownLevel;
     out.heroLevel = heroLevel;
 
     let lured = null;
@@ -141,7 +147,6 @@ function assess(def, heroId, instance) {
             if (!out.absent) out.absent = { lureId: itemId, fish: lure.fish };
         }
     }
-    const terms = new Map(pool.catches.map(c => [c, catchTerms(c, def)]));
     if (lured) {
         if (terms.get(lured).level > heroLevel) return { ...out, why: WHY.LEVEL, level: terms.get(lured).level };
         out.catches = [lured];
