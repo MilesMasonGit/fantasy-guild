@@ -34,6 +34,17 @@ try {
     await page.mouse('mouseMoved', 1000, 600);
     await sleep(800);
     console.log('menu left', JSON.stringify(await page.evaluate(PROBE)));
+    // Settings opens beside the nav, past the furthest a hovered orb and its name reach.
+    const gear = await page.evaluate(`(() => { const b = [...document.querySelectorAll('[data-nav-bubble] [data-alpha-circle]')].find(o => o.getAttribute('aria-label') === 'Settings'); const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+    await page.click(gear.x, gear.y);
+    await sleep(1200);
+    console.log('settings', JSON.stringify(await page.evaluate(`(() => {
+        const m = document.querySelector('[data-beside-nav]');
+        const orbs = [...document.querySelectorAll('[data-nav-bubble] [data-alpha-circle]')].map(o => o.getBoundingClientRect().right);
+        return { windowLeft: m ? m.getBoundingClientRect().left : null, orbsRightmostNow: Math.max(...orbs) };
+    })()`)));
+    await page.click(gear.x, gear.y);
+    await sleep(800);
     await page.evaluate(`(async () => { const { SettingsManager } = await import('/src/systems/core/SettingsManager.js'); SettingsManager.set('ui.bubbleMenuRight', true); })()`);
     await sleep(1500);
     const right = await page.evaluate(`(() => {
