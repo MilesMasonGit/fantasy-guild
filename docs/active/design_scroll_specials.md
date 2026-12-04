@@ -583,3 +583,37 @@ too); an item with no coin worth still lands as itself.**
   ledger's `UNREAD_WORK_AXES` (Swift Feet is walking, which no rate reads). Golden Touch's hover
   definition reads "All loot but Rare Loot comes as coins, over its sell price". The groundwork test's
   pending examples moved to Pickpocket, held pending inside the test, so they outlive the S3 go-live.
+
+## 13. S3 as built (where it differs from the note)
+
+- **Berserk's open question** reads `BERSERK_CHOICE.doubles` through one function,
+  `CombatFormulas.berserkTakenFactor(hero, source)`: an enemy's hit always doubles; Thorns
+  (`CombatAttackProcessor.prick`) and a rule's damage on the hero (`DealDamage`, which a status tick
+  runs through) double only under `ALL_TAKEN`. The owner ruled hits only (3 Dec); a test mocks the
+  other answer to prove it is read from that one place. Dealt is hits only under either answer.
+- **Elemental Edge** with two sources: the highest value, then the first in `DAMAGE_TYPES`, as the note
+  says (the palette hint's "the first in the type list" holds while every Edge is a switch of 1). The
+  fight window's weapon line keeps the weapon's own type; the Edge has its own line.
+- **Vampiric** reads `heroVampiric` after the hit's event, before On Hit, guarded by the hero still
+  standing; the fraction is `tallies.vampiric` on `fight.combat.moments` (never saved, never present
+  without the special). **Pickpocket** checks the chance, then the lines, then rolls: no draw at 0, at
+  100, or with nothing to take. Both readers ask the hero's and the guild's aggregators `hasType` first.
+- **Bounty Hunter**: `LootSystem` reads `heroBounty` off the victor and passes it to
+  `CoinDrops.dropKillCoins(…, bounty)`; the drop line carries `bounty` only when there is one. The
+  Drops line appends "(n bounty)" (`fight.log.bounty`).
+- **The Vampiric heal splash** waits for the hero's strike frame, as Thorns on the hero does
+  (`hitLook.landedDelayMs`, a moment marked `fromBlow`): seen in the running game, a hero and an enemy
+  swinging at the same speed land in one engine step, and the enemy's hit took the hero's splash slot
+  before the heal was drawn. Heal on Defeat shows at once, as before.
+- **Moment lines on an item**: `ItemTip.effectRow` puts `momentLineOf`'s line ("Used on hit", "Used on
+  defeat") as a line of its own right above the effect line that has one, in the same effects part
+  `ItemInfo` draws (the Bank's tooltip, the Item drawer, the Encyclopedia); it is plain text, as the
+  lines around it. Only Vampiric, Pickpocket and Bounty Hunter declare one. TERMS's full layout (T-874)
+  is not built: the item's own Used line stays where it was.
+- **Go live**: the five combat rows lost `pending`, the three with a moment line only once it shows on
+  an item. With S2.5 every one of the eleven rows is live.
+- **Not built**: the time-away summary counts a kill's loot (`LOOT_GENERATED`) but not a pick; the
+  picked item does show in the Bank's gains once collected.
+- **QA scenes** (`src/ui/dev/combatSpecialsScene.js`, the Combat specials section): one Test elixir a
+  special (a Test scroll for Bounty Hunter), deleted with `CombatSpecialsScene.test.js` once the look
+  is accepted.

@@ -551,6 +551,8 @@
             "trickLastStand": "{trick}: {hero} holds on at 1 health",
             "trickTwinStrike": "{trick}: {hero} attacks again",
             "trickDodgeCrit": "{trick}: {hero}'s hit is a sure crit",
+            "trickVampiric": "{trick}: {hero} heals from the hit",
+            "trickPickpocket": "{trick}: {hero} takes {item} from {enemy}",
             "statusLands": "{status} on {who}",
             "statusBlocked": "{status} can't land on {who}",
             "statusHurts": "{status} hurts {who}",
@@ -559,6 +561,7 @@
             "heals": "{who} heals",
             "move": "{move}",
             "drops": "Drops {items}",
+            "bounty": "({n} bounty)",
             "won": "{hero} defeats {enemy}",
             "lost": "{hero} is defeated by {enemy}",
             "fled": "{hero} flees from {enemy}, losing nothing",
@@ -693,7 +696,11 @@
                 "other": "{count} ticks left"
             },
             "untilFightEnds": "Until the fight ends",
-            "thorns": "Attackers take {n} damage each hit"
+            "thorns": "Attackers take {n} damage each hit",
+            "berserk": "Berserk: twice the damage",
+            "edge": "Elemental Edge: every hit deals {type}",
+            "berserkTaken": "Berserk: hits on {name} deal twice the damage",
+            "berserkTakenAll": "Berserk: {name} takes twice the damage"
         },
         "card": {
             "level": "Level",

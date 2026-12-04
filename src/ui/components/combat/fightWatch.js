@@ -332,14 +332,20 @@ const TRICK_EFFECT = Object.freeze({
     [TRICK.KILL_HEAL]: EFFECT_TYPES.KILL_HEAL,
     [TRICK.LAST_STAND]: EFFECT_TYPES.LAST_STAND,
     [TRICK.TWIN_STRIKE]: EFFECT_TYPES.TWIN_STRIKE,
-    [TRICK.DODGE_CRIT]: EFFECT_TYPES.DODGE_CRIT
+    [TRICK.DODGE_CRIT]: EFFECT_TYPES.DODGE_CRIT,
+    [TRICK.VAMPIRIC]: EFFECT_TYPES.VAMPIRIC,
+    [TRICK.PICKPOCKET]: EFFECT_TYPES.PICKPOCKET
 });
 const TRICK_LINE = Object.freeze({
     [TRICK.KILL_HEAL]: 'trickKillHeal',
     [TRICK.LAST_STAND]: 'trickLastStand',
     [TRICK.TWIN_STRIKE]: 'trickTwinStrike',
-    [TRICK.DODGE_CRIT]: 'trickDodgeCrit'
+    [TRICK.DODGE_CRIT]: 'trickDodgeCrit',
+    [TRICK.VAMPIRIC]: 'trickVampiric',
+    [TRICK.PICKPOCKET]: 'trickPickpocket'
 });
+/** The tricks that heal the hero: a green line and a heal splash. */
+const TRICK_HEALS = new Set([TRICK.KILL_HEAL, TRICK.VAMPIRIC]);
 
 /** Whether a rule narrowed to `category` helps a fighter in `style`: none, every style, or that one. */
 function forStyle(category, style) {
@@ -370,15 +376,25 @@ function onTrick(p) {
     const instanceId = p?.instanceId ?? BoardCombat.fightOfHero(p?.heroId)?.instanceId;
     const record = key ? ensure(p?.heroId, instanceId) : null;
     if (!record) return;
-    const healed = p.trick === TRICK.KILL_HEAL ? Math.round(Number(p.amount) || 0) : 0;
+    const healed = TRICK_HEALS.has(p.trick) ? Math.round(Number(p.amount) || 0) : 0;
+    // A pick's own landing is its moment on the mat; the log names the item, with the bag.
+    const taken = p.trick === TRICK.PICKPOCKET && p.itemId ? p.itemId : null;
     say(record, {
-        icon: healed ? 'heart' : 'star', tone: healed ? TONE.HEAL : TONE.NOTE, key,
-        vars: { trick: trickName(record.heroId, p.trick), hero: record.heroName }, amount: healed > 0 ? `+${healed}` : null
+        icon: healed ? 'heart' : taken ? 'bag' : 'star', tone: healed ? TONE.HEAL : TONE.NOTE, key,
+        vars: {
+            trick: trickName(record.heroId, p.trick), hero: record.heroName,
+            ...(taken ? { item: itemName(taken), enemy: record.enemyName } : {})
+        },
+        amount: healed > 0 ? `+${healed}` : null,
+        ...(taken ? { itemId: taken } : {})
     });
     if (healed > 0) {
         const hero = HeroManager.getHero(record.heroId);
         if (hero?.hp) record.hp.hero = { cur: hero.hp.current, max: hero.hp.max };
-        moment({ heroId: record.heroId, instanceId: record.instanceId, by: 'hero', on: 'hero', kind: MOMENT.HEAL, amount: healed });
+        moment({
+            heroId: record.heroId, instanceId: record.instanceId, by: 'hero', on: 'hero', kind: MOMENT.HEAL, amount: healed,
+            ...(p.trick === TRICK.VAMPIRIC ? { fromBlow: true } : {})
+        });
     }
     changed(record.heroId);
 }
@@ -449,7 +465,11 @@ function onLoot(p) {
     const record = byHero.get(p?.heroId)?.current;
     const drops = (p?.drops || []).filter(d => d?.itemId && (Number(d.quantity) || 0) > 0);
     if (!record || !drops.length) return;
-    const items = drops.map(d => (d.quantity > 1 ? `${d.quantity} ${itemName(d.itemId)}` : itemName(d.itemId))).join(', ');
+    const items = drops.map((d) => {
+        const named = d.quantity > 1 ? `${d.quantity} ${itemName(d.itemId)}` : itemName(d.itemId);
+        // A Bounty Hunter's share of the coin pile is said beside it.
+        return d.bounty > 0 ? `${named} ${t('fight.log.bounty', { n: d.bounty })}` : named;
+    }).join(', ');
     say(record, { icon: 'bag', tone: TONE.NOTE, key: 'drops', vars: { items } });
     changed(record.heroId);
 }
