@@ -14,9 +14,9 @@ import { roundByChance } from '../../utils/RNG.js';
  * shrine's reach) gets the rule's share of it, in the skill it was earned in. Two shrines add up:
  * a hero both reach gets both shares, one only one of them reaches gets that one's.
  *
- * * **Earned**: a work cycle's XP (an Echo's again, a catch's), a kill's, and a Grove Felling's
- *   felled trees' (`BoardRunner.giveCycleXp`, `CombatResolutionProcessor.handleVictory`,
- *   `GroveFelling.payOneCycle`). A finished demolition's XP is not: its Token has left the mat.
+ * * **Earned**: a work cycle's XP (an Echo's again, a catch's) and a kill's
+ *   (`BoardRunner.giveCycleXp`, `CombatResolutionProcessor.handleVictory`). A finished
+ *   demolition's XP is not: its Token has left the mat.
  * * **Working or fighting**: a hero who has reached the Token their order claims
  *   (`BoardState.workTokenOf`), waiting at it for an input included. Walking, idling on a spot, at
  *   home or healing, none.

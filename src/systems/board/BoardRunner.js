@@ -19,7 +19,6 @@ import * as Flags from './Flags.js';
 import * as HeroMotion from './HeroMotion.js';
 import * as EnemyMotion from './EnemyMotion.js';
 import * as Groves from './Groves.js';
-import * as GroveFelling from './GroveFelling.js';
 import * as TimedChanges from './TimedChanges.js';
 import * as WorkCheck from './WorkCheck.js';
 import * as Foundations from './Foundations.js';
@@ -346,7 +345,7 @@ function landOutputs(made, { doubled, giant }) {
             if (kept.sold) giantLanded = giant;
             return kept;
         } : null;
-        const quantity = OutputRules.landItemLine(id, config.skill, line, times, note, id, settle);
+        const quantity = OutputRules.landItemLine(id, config.skill, line, times, note, settle);
         if (!quantity) return;
         produced.push(landedId);
         if (io.steal) noteStolen({ itemId: landedId, quantity });
@@ -627,17 +626,14 @@ function completeCycle(instance, def, io, heroId, config = def.config, overMs = 
     // a context Token never wears out, and a gathering node that helps its neighbours spends its
     // charges only on its own gathering (`Charges.planContextCharges`, `wearRule.js`).
     // Refresh: one roll for a cycle that would spend something, failed or not; on a hit nothing is
-    // spent, so at 100 a node never runs out, a tree it keeps never falls and Grove Felling below
-    // never hears of it. A cycle with nothing to spend never rolls.
+    // spent, so at 100 a node never runs out and a tree it keeps never falls. A cycle with nothing
+    // to spend never rolls.
     const isField = Fields.isField(def);
     const spends = chargePlan.debits.length > 0 || (isField && Fields.stageOf(instance, def) === Fields.STAGE.RIPE);
     const refreshed = spends && CycleSavings.rollRefresh(id, config.skill);
-    const ended = refreshed ? [] : Charges.commitPlan(chargePlan, { heroId });
+    if (!refreshed) Charges.commitPlan(chargePlan, { heroId });
     // Used up just now: its rest began when this cycle ended, `overMs` before the tick's end.
     Respawn.restBeganEarlier(instance, overMs);
-    // A tree felled by a cycle that worked may fell the touching trees of its kind (Grove Felling),
-    // whose rests begin at the same moment.
-    if (!failed && heroId && ended.includes(id)) GroveFelling.afterFall(instance, def, io, heroId, config.skill, overMs);
 
     // A Field spends one of its harvests; the last sows its crop again, growing from the moment
     // this cycle ended (`overMs` into the tick), or stops it without a seed (`Fields.js`).

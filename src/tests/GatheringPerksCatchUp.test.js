@@ -27,12 +27,12 @@ import { resetMatTuning } from '../config/matTuning.js';
 import * as fixtures from '../../bench/fixtures.mjs';
 
 /**
- * ⭐ The four gathering signature perks while the player is away (brief 800 P1 and P2): a catch-up
- * ends exactly where the same time played in 1000 ms steps ends, perks and all, and each perk acted
- * during it. Four masters at 99 on one mat: a miner on a vein that ends one in three (Motherlode:
- * it never rests), a farmer on a wild Field with no seed in the Bank (Evergreen: it replants crop
- * after crop), a forester on an Oak with two touching Oaks (Grove Feller: they fall with it, each
- * paid), and an angler on a lake whose lowest fish never lands (Master Angler).
+ * ⭐ The gathering signature perks while the player is away: a catch-up ends exactly where the same
+ * time played in 1000 ms steps ends, perks and all, and each perk acted during it. Four masters at
+ * 99 on one mat: a miner on a vein that ends one in three (Motherlode: it never rests), a farmer on a
+ * wild Field with no seed in the Bank (Evergreen: it replants crop after crop), a forester on an Oak
+ * (Forestry has no signature perk: its tree falls and regrows as it would), and an angler on a lake
+ * whose lowest fish never lands (Master Angler).
  */
 
 const NOW = 1_800_000_000_000;
@@ -102,15 +102,15 @@ const perk = (id, type, skill) => ({
 registerEffects({
     gp_motherlode: perk('gp_motherlode', EFFECT_TYPES.REFRESH, 'mining'),
     gp_evergreen: perk('gp_evergreen', EFFECT_TYPES.FREE_REPLANT, 'farming'),
-    gp_grove_feller: perk('gp_grove_feller', EFFECT_TYPES.GROVE_FELLING, 'forestry'),
     gp_master_angler: perk('gp_master_angler', EFFECT_TYPES.BETTER_CATCH, 'fishing')
 });
 
 function holdPerks(on) {
     const row = (effectId) => ({ perks: on ? [{ level: 99, effectId }] : [] });
     registerSkillPerks({
-        mining: row('gp_motherlode'), farming: row('gp_evergreen'),
-        forestry: row('gp_grove_feller'), fishing: row('gp_master_angler')
+        mining: row('gp_motherlode'), farming: row('gp_evergreen'), fishing: row('gp_master_angler'),
+        // The shipped Forestry table (Clean Felling's Double Loot) held off, so the Oak pays its own logs.
+        forestry: { perks: [] }
     });
 }
 
@@ -147,9 +147,6 @@ function buildBoard(withPerks = true) {
     const vein = fixtures.placeAt('gp_vein', VEIN.x, VEIN.y);
     const field = fixtures.placeAt('gp_field', FIELD.x, FIELD.y);
     const oak = fixtures.placeAt('gp_oak', OAK.x, OAK.y);
-    // Edges touching (128 u), the closest two Tokens may stand, so Grove Feller reaches them.
-    fixtures.placeAt('gp_oak', OAK.x + 128, OAK.y);
-    fixtures.placeAt('gp_oak', OAK.x, OAK.y + 128);
     const lake = fixtures.placeAt('gp_lake', LAKE.x, LAKE.y);
     fixtures.orderAt(miner.id, VEIN);
     fixtures.orderAt(farmer.id, FIELD);
@@ -248,10 +245,8 @@ describe('⭐ the gathering signature perks during time away', () => {
         expect(live.seen.replants).toBeGreaterThanOrEqual(3);
         expect(live.items.gp_seed).toBe(0);
         expect(without.stopped).toBe(true);
-        // Grove Feller: more Oak fell than were worked down, and every Oak felled paid its logs.
-        const oaksRested = (r) => r.seen.rested.filter(t => t === 'gp_oak').length;
-        expect(oaksRested(live)).toBeGreaterThan(oaksRested(without));
-        expect(live.items.gp_wood).toBeGreaterThan(live.seen.cycles.oak);
+        // No Forestry perk: the Oak pays its own cycles' logs and no more, perks held or not.
+        expect(live.items.gp_wood).toBe(live.seen.cycles.oak);
         expect(without.items.gp_wood).toBe(without.seen.cycles.oak);
         // Master Angler: no Trout ever landed; without it, Trout bite most often.
         expect(live.seen.caught.length).toBeGreaterThan(20);

@@ -194,29 +194,6 @@ describe('each cycle spends one charge, and nothing is drawn', () => {
     });
 });
 
-describe('spendAll: every charge left, at once', () => {
-    it('spends what it holds and rests it, answering how many', () => {
-        const vein = placeAt(BoardState.createTokenInstance('nc_vein', 3), AT.x, AT.y);
-        const changed = vi.fn();
-        const off = EventBus.subscribe(BOARD_EVENTS.TOKEN_CHARGES_CHANGED, changed);
-        expect(Charges.spendAll(vein)).toBe(3);
-        expect(vein.usesRemaining).toBe(0);
-        expect(Respawn.isResting(vein)).toBe(true);
-        expect(changed).toHaveBeenCalledWith(expect.objectContaining({ instanceId: vein.id, delta: -3, remaining: 0 }));
-        off();
-    });
-
-    it('a resting Token, an unlimited one and a station spend nothing', () => {
-        const resting = placeAt(BoardState.createTokenInstance('nc_vein', 0), AT.x, AT.y);
-        const endless = placeAt('nc_endless_vein', AT.x + 400, AT.y);
-        const station = placeAt(BoardState.createTokenInstance('nc_station', 7), AT.x, AT.y + 400);
-        expect(Charges.spendAll(resting)).toBe(0);
-        expect(Charges.spendAll(endless)).toBe(0);
-        expect(Charges.spendAll(station)).toBe(0);
-        expect(station.usesRemaining).toBe(7);
-    });
-});
-
 describe('on the mat', () => {
     /** Tick until `done()` holds, at most `ms`; whether it did. */
     function runUntil(done, ms) {

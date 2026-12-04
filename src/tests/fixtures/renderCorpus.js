@@ -17,10 +17,13 @@ import { registerStatusFixtures, VENOM, BURN } from './statusEffects.js';
 import { registerEffects } from '../../config/registries/effectRegistry.js';
 import { expandBearer } from '../../systems/effects/effectLibrary.js';
 import { toolNamer } from '../../systems/effects/toolNames.js';
-import { migrateStatementsIn } from '../../systems/effects/effectMigration.js';
+import { admitStatements } from '../../systems/effects/effectMigration.js';
 
-/** The shipped library as the game loads it (`effectRegistry`): a retired effect type read as the one it became. */
-const shippedEffects = migrateStatementsIn(authoredEffects);
+/**
+ * The shipped library as the game loads it (`effectRegistry`): a retired effect type read as the one
+ * it became, a rule of a type cut from the game dropped.
+ */
+const shippedEffects = Object.fromEntries(Object.entries(authoredEffects).map(([id, entry]) => [id, admitStatements(entry)]));
 
 /**
  * ⭐ **Every rules sentence the game can print, as a list of cases** (Rules Line

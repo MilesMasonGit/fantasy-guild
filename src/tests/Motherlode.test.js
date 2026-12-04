@@ -284,10 +284,9 @@ describe('the card badges the gathering perks', () => {
         expect(badge(workedBy('ml_vein', 'novice'), EFFECT_KEY.REFRESH)).toBeUndefined();
     });
 
-    it('the four perks each have a badge key, a name and a glyph (Motherlode\'s is Refresh)', () => {
+    it('the gathering perks each have a badge key, a name and a glyph (Motherlode\'s is Refresh)', () => {
         for (const [key, name] of [
-            [EFFECT_KEY.REFRESH, 'Refresh'], [EFFECT_KEY.FREE_REPLANT, 'Free Replant'],
-            [EFFECT_KEY.GROVE_FELLING, 'Grove Felling'], [EFFECT_KEY.BETTER_CATCH, 'Better Catch']
+            [EFFECT_KEY.REFRESH, 'Refresh'], [EFFECT_KEY.FREE_REPLANT, 'Free Replant'], [EFFECT_KEY.BETTER_CATCH, 'Better Catch']
         ]) {
             expect(key, name).toBeTruthy();
             expect(EFFECT_GLYPH[key], name).toBeTruthy();

@@ -108,7 +108,6 @@ export const EFFECT_KEY = Object.freeze({
     EFFICIENCY: 'efficiency',
     ABUNDANCE: 'abundance',
     FREE_REPLANT: 'freeReplant',
-    GROVE_FELLING: 'groveFelling',
     BETTER_CATCH: 'betterCatch'
 });
 
@@ -175,9 +174,8 @@ const ROWS = [
     { key: EFFECT_KEY.LUCKY, typeKey: 'LUCKY', unit: UNIT.PERCENT, sign: 1, measure: measureLucky },
     { key: EFFECT_KEY.ABUNDANCE, typeKey: 'CROP_LOAD', unit: UNIT.COUNT, sign: 1, measure: measureAbundance },
     // The other gathering perks, each where the engine asks it: a Field's last harvest (Free
-    // Replant), a tree's fall (Grove Felling), a water's bite (Better Catch).
+    // Replant), a water's bite (Better Catch).
     chanceRow(EFFECT_KEY.FREE_REPLANT, 'FREE_REPLANT', (ctx) => ctx.works && Fields.isField(ctx.def)),
-    chanceRow(EFFECT_KEY.GROVE_FELLING, 'GROVE_FELLING', (ctx) => ctx.works && Respawn.respawnOf(ctx.def)?.mode === 'regrow'),
     chanceRow(EFFECT_KEY.BETTER_CATCH, 'BETTER_CATCH', (ctx) => ctx.works && Fishing.isWater(ctx.def))
 ];
 
