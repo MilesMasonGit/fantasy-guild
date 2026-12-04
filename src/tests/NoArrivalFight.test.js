@@ -34,8 +34,8 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 
 /**
  * ⭐ A newly settled place is the guild's to work at once (owner): no arrival enemies are put down,
- * nothing holds the mat, and its camps run on their own clock. A new place opens grown (owner, later):
- * each camp already stands with its own enemies by it, as after waiting, and none comes to fight.
+ * nothing holds the mat, and its camps run on their own clock. A new place opens grown (owner): each
+ * camp already stands with its own enemies by it, as after waiting, and none comes to fight.
  */
 
 const SEED = 4242;
