@@ -21,7 +21,7 @@ import { cellMat } from '../systems/world/cellMat.js';
 import { EXTREME } from '../systems/world/generate.js';
 import { budget } from '../systems/atlas/Budget.js';
 import { layout, rolledShares, hallSpot, HALL_CLEARING } from '../systems/atlas/Layout.js';
-import { layoutOptions } from '../systems/atlas/layoutInputs.js';
+import { layoutOptions, shippedMat } from '../systems/atlas/layoutInputs.js';
 import { makeGround, rangesOf, rollGround, CODE, SAMPLES } from '../systems/atlas/GroundMaker.js';
 import { encodeFine, decodeFine, fineWaterField, FINE, FINE_LEGEND } from '../systems/atlas/FineGround.js';
 import { regionGround, regionGroundCounts } from '../systems/atlas/regionGround.js';
@@ -58,9 +58,13 @@ vi.setConfig({ testTimeout: 120000 });
  * place's odd layout and a place settled before keep the ground they were made with.
  */
 
-const MAT = Object.freeze({ w: 1920, h: 1040 });
+/** The mat of the prototype (`round2.mjs`) the port was checked against: its mats are pinned on it. */
+const PROTOTYPE_MAT = Object.freeze({ w: 1920, h: 1040 });
+/** The shipped mat, every place the game makes stands on. */
+const MAT = Object.freeze(shippedMat());
+const COLS = MAT.w / 32;
 const SEED = 4242;
-const NC = 60 * 33;
+const NC = COLS * Math.ceil(MAT.h / 32);
 const SRC = path.resolve(__dirname, '..');
 /** Places per biome the measurement makes: a sample in the suite, 400 with FG_GROUND_SAMPLES=400. */
 const SAMPLES_PER_BIOME = Number(process.env.FG_GROUND_SAMPLES) || 12;
@@ -162,7 +166,7 @@ describe('⭐ every place has its own mix, within its biome\'s ranges', () => {
         const got = {};
         for (const biome of Object.keys(BIOME_RECIPES)) {
             const r = BIOME_RECIPES[biome];
-            got[biome] = fingerprint(makeGround(r, rangesOf(r.shares, r.shares), 7001, MAT));
+            got[biome] = fingerprint(makeGround(r, rangesOf(r.shares, r.shares), 7001, PROTOTYPE_MAT));
         }
         expect(got).toEqual(PINNED);
     }, 120000);
@@ -224,8 +228,8 @@ describe('⭐ the cell rule: water at half its samples (a quarter on a river\'s 
                 const middle = g.ground === 'stone' ? CODE.STONE : CODE.GRASS;
                 const other = middle === CODE.STONE ? CODE.GRASS : CODE.STONE;
                 for (let c = 0; c < NC; c++) {
-                    const ci = c % 60;
-                    const cj = (c - ci) / 60;
+                    const ci = c % COLS;
+                    const cj = (c - ci) / COLS;
                     const n = [0, 0, 0];
                     for (let j = cj * SAMPLES; j < cj * SAMPLES + SAMPLES; j++) for (let i = ci * SAMPLES; i < ci * SAMPLES + SAMPLES; i++) n[g.samples[j * g.nx + i]]++;
                     const wet = n[CODE.WATER] >= 8 || (g.middles[c] && n[CODE.WATER] >= 4);
@@ -248,8 +252,8 @@ describe('⭐ the cell rule: water at half its samples (a quarter on a river\'s 
                 const other = middle === CODE.STONE ? CODE.GRASS : CODE.STONE;
                 mats++;
                 for (let c = 0; c < NC; c++) {
-                    const ci = c % 60;
-                    const cj = (c - ci) / 60;
+                    const ci = c % COLS;
+                    const cj = (c - ci) / COLS;
                     const n = [0, 0, 0];
                     for (let j = cj * SAMPLES; j < cj * SAMPLES + SAMPLES; j++) for (let i = ci * SAMPLES; i < ci * SAMPLES + SAMPLES; i++) n[g.samples[j * g.nx + i]]++;
                     if (g.cells[c] === CODE.WATER || n[other] >= 8 || n[other] <= n[middle]) continue;
@@ -432,7 +436,7 @@ describe('⭐ a place made by shares stores its cells, its fine map, its Hall an
             const t = World.writePlace(cell, { cellId: cell.id, save: false }).region.terrain;
             expect(t.recipe.v).toBe(2);
             const fine = decodeFine(t.fine);
-            expect(fine.cols).toBe(240);
+            expect(fine.cols).toBe(MAT.w / 8);
             expect(fine.rows).toBe(132);
             expect(fine.legend).toEqual([...FINE_LEGEND]);
             expect(encodeFine(fine.codes, fine.cols, fine.rows, fine.cell)).toEqual(t.fine);
@@ -480,7 +484,7 @@ describe('⭐ a place made by shares stores its cells, its fine map, its Hall an
             const hall = laid.terrain.hall;
             expect(laid.hall).toMatchObject(hall);
             const map = decodeTerrain(laid.terrain);
-            const at = (x, y) => map.legend[map.cells[Math.floor(y / 32) * 60 + Math.floor(x / 32)]];
+            const at = (x, y) => map.legend[map.cells[Math.floor(y / 32) * COLS + Math.floor(x / 32)]];
             for (let dy = -32; dy <= 32; dy += 32) for (let dx = -32; dx <= 32; dx += 32) expect(at(hall.x + dx, hall.y + dy)).not.toBe(TERRAIN.WATER);
             const mid = hallSpot(MAT);
             if (Math.abs(hall.x - mid.x) > 64 || Math.abs(hall.y - mid.y) > 64) moved++;
@@ -496,7 +500,7 @@ describe('⭐ a place made by shares stores its cells, its fine map, its Hall an
         const cell = strictCells().find(c => {
             const s = summaryOf(c);
             const h = layout(s, layoutOptions(s, c.seed >>> 0)).terrain.hall;
-            return h.x !== 960 || h.y !== 520;
+            return h.x !== MAT.w / 2 || h.y !== MAT.h / 2;
         });
         const region = World.writePlace(cell, { cellId: cell.id, save: false }).region;
         Atlas.travel(region.id, { save: false });
@@ -525,7 +529,7 @@ describe('⭐ a place made by shares stores its cells, its fine map, its Hall an
             unplaced += laid.unplaced.length;
             const map = decodeTerrain(laid.terrain);
             for (const n of laid.nodes) {
-                const word = map.legend[map.cells[Math.floor(n.y / 32) * 60 + Math.floor(n.x / 32)]];
+                const word = map.legend[map.cells[Math.floor(n.y / 32) * COLS + Math.floor(n.x / 32)]];
                 if (/ore|vein|outcrop|deposit/.test(n.typeId)) {
                     rock++;
                     if (word === TERRAIN.STONE) rockOnStone++;
@@ -550,7 +554,7 @@ describe('⭐ the drawing follows the new ground', () => {
             const region = World.writePlace(cell, { cellId: cell.id, save: false }).region;
             const ground = regionGround(region, MAT, { biomes: normaliseBiomeTable(undefined).biomes });
             expect(ground.cell).toBe(8);
-            expect(ground.fine.field.f.length).toBe(240 * 132);
+            expect(ground.fine.field.f.length).toBe((MAT.w / 8) * 132);
             expect(ground.hall).toEqual(region.terrain.hall);
             const pixels = resolveArtPixels(ground, false);
             expect(pixels.water.f.length).toBe(pixels.width * pixels.height);
