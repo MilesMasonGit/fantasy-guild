@@ -299,8 +299,10 @@ family count. Order per attempt: limit, upkeep, pick, land, then pay.
 **An enemy camp's clock stands at zero while the camp is full** (owner,
 2026-10-24), so a goblin or boss beaten in a full camp comes back one whole
 interval later; every other spawner keeps counting while full and replaces a
-loss on the next tick. A newly settled place's camps start on their clock the
-moment it is settled (owner 2026-11-30, T-816: no arrival fight).
+loss on the next tick. A newly settled place opens grown (owner 2026-12-05):
+its own clocks run before the guild first sees it, so its camps stand full and
+its Forests and Orchards with their trees (no arrival fight, owner 2026-11-30,
+T-816).
 - **One rule for no room** (owner 2026-11-20, T-598): nothing is paid or lost
   until a new Token lands. With no room it waits and retries, and the player is
   told once ("No room beside the Smithy."). Spawners, events, crafted Tokens
@@ -2246,10 +2248,18 @@ drawers**. The menu can be flipped to the right.
   Token) (owner). Its chests ride along; a wild cell
   has one origin almost everywhere (three quarters of its nodes) or an odd
   layout (islands, mostly water, a chasm of Stone, cramped). **No arrival
-  fight** (owner 2026-11-30, T-816): a settled place brings no enemies, its
-  mat is never held or drawn dark, and it is the guild's to work at once; its
-  camps start on their clock the moment it is settled, so its enemies come
-  from them. The world tables' old `arrival` block is read by nothing and
+  fight** (owner 2026-11-30, T-816): a settled place brings no arrival
+  enemies, its mat is never held or drawn dark, and it is the guild's to work
+  at once. **It opens grown** (owner 2026-12-05): the first time the guild
+  arrives, before anyone sees it, the place's own clocks run 15 minutes
+  (spawners, growths, fishing spots; no hero, fight, event, game time, pay or
+  gift), so each Forest and Orchard stands with its trees, each camp with its
+  own enemies by it, and the water with its Fishing Spots; the same place
+  opens the same whenever it is settled. **Room round every Token** (owner
+  2026-12-05): a place's Tokens are laid at least a mat step apart (160 u for
+  two standard Tokens), each Forest, Orchard and camp with the ring its
+  spawns land in kept clear, and its trees laid as one Forest for every
+  Forest and the trees it plants. The world tables' old `arrival` block is read by nothing and
   dropped by the CMS (an older save's held mat lets go as it loads). No fight
   starts by itself. Settling runs, in the owner's order, the gold banner, the place's
   title (§9), then the heroes walking in one after another from the mat's foot

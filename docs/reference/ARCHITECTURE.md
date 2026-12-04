@@ -293,7 +293,14 @@ A new game: `SaveManager.newGame` (claims the slot in memory, writes nothing) â†
 `createDefaultGameData` (opening Bank, starter tools, Starter Camp Region, world, first hero,
 modifier caches) â†’ its one save, the finished opening (`onSlotSelected`). Settling a place
 (`world/Settling.js` `settleCell`) likewise saves once, after the price is paid and the guild has
-moved there: `Atlas.settle` and `Atlas.travel` take `save: false` for it.
+moved there: `Atlas.settle` and `Atlas.travel` take `save: false` for it. A Region the map wrote is
+`unopened` until the guild first travels there: `Atlas.travel`, after `BOARD_SWAPPED`, then runs its
+own clocks once (`board/FirstOpening.js`: 15 minutes of `TimedChanges.tick` with `opening` and
+`FishingSpots.tick`, in 1 s steps, on a quiet bus, from a generator seeded by the Region's seed, the
+new Tokens named after the Region), so it opens with its spawners full. No hero, fight, event, game
+time, Passive Production, upkeep or growth cost runs in it. Its layout keeps a gap round every
+Token and a spawner's ring clear (`Layout`'s `room`, `layoutInputs.mapRoom`), its trees laid as the
+groves that plant them (`Cartography.withGroves`).
 
 ### 4.4 Catch-up after time away
 
