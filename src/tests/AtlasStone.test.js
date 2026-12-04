@@ -97,22 +97,37 @@ describe('⭐ a layout with Stone', () => {
         }
     });
 
+    // Rewritten when every Token came to keep a strip of ground round it (`layoutInputs.mapRoom`): an
+    // outcrop holds fewer veins a mat step apart than edges touching. Measured on these seeds: half the
+    // veins on Stone with the room, 63 % laid with none, the Stone a sixth of the mat. So the lean is
+    // measured against how much of the mat is Stone, and the layout with no room keeps the old bound.
     it('⭐ only ore and stone grow on it, and they lean to it', () => {
-        let onStone = 0;
-        let rockNodes = 0;
-        for (const seed of [11, 12, 13, 14, 15, 16]) {
-            const { result } = laidOut(recipe({ points: 40, stone: { outcrops: 10, ridge: true } }), seed);
-            for (const n of result.nodes) {
-                const ground = terrainAt(result.terrain, n.x, n.y);
-                if (kindOf(n.typeId) === AFFINITY.ROCK) {
-                    rockNodes++;
-                    if (ground === TERRAIN.STONE) onStone++;
-                } else {
-                    expect(ground, `${seed} ${n.typeId}`).not.toBe(TERRAIN.STONE);
+        const tally = (room) => {
+            let onStone = 0;
+            let rockNodes = 0;
+            let stone = 0;
+            let cells = 0;
+            for (const seed of [11, 12, 13, 14, 15, 16]) {
+                const summary = budget([recipe({ points: 40, stone: { outcrops: 10, ridge: true } })], { cap: 128 });
+                const options = layoutOptions(summary, seed);
+                const result = layout(summary, room ? options : { ...options, room: null });
+                for (const n of result.nodes) {
+                    const ground = terrainAt(result.terrain, n.x, n.y);
+                    if (kindOf(n.typeId) === AFFINITY.ROCK) {
+                        rockNodes++;
+                        if (ground === TERRAIN.STONE) onStone++;
+                    } else {
+                        expect(ground, `${seed} ${n.typeId}`).not.toBe(TERRAIN.STONE);
+                    }
                 }
+                stone += stoneCellsOf(result.terrain).length;
+                cells += result.terrain.cols * result.terrain.rows;
             }
-        }
-        expect(onStone / rockNodes).toBeGreaterThan(0.5);
+            return { share: onStone / rockNodes, stoneShare: stone / cells };
+        };
+        const spaced = tally(true);
+        expect(spaced.share).toBeGreaterThan(Math.max(0.4, 2.5 * spaced.stoneShare));
+        expect(tally(false).share).toBeGreaterThan(0.5);
     });
 
     it('⭐ a budget with no Stone lays out exactly as before: none asked is none drawn', () => {

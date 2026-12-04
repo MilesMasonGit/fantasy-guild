@@ -10,6 +10,7 @@ import * as BoardState from '../board/BoardState.js';
 import * as SpriteLayer from '../board/SpriteLayer.js';
 import * as MatPlacement from '../board/MatPlacement.js';
 import * as MatResize from '../board/MatResize.js';
+import { openPlace } from '../board/FirstOpening.js';
 import { isGuildHall, countsTowardCap, tokenCount, matCap } from '../board/MatCap.js';
 import { noteTokenHad } from '../progression/collectionLog.js';
 import { getItem } from '../../config/registries/itemRegistry.js';
@@ -42,6 +43,8 @@ export { recipeOf, preview } from './Cartography.js';
  * (`Cartography.js`) become its board, each node a fixture standing where the layout put it, around
  * a clearing at the centre where the Hall lands on arrival. The world map settles its places
  * through it (`world/Settling.js`), and a Region written for a world cell carries the cell's id.
+ * Such a Region is `unopened` until the guild first travels there: its own time then runs once
+ * (`FirstOpening`), after the Hall is down, so it opens with all it spawns already there.
  *
  * Nothing here draws from `Math.random`: settling, travelling or naming a Region never changes what
  * the game rolls next.
@@ -339,6 +342,8 @@ export function settle({ ingredients = [], seed, describe = null, cellId = null,
         board,
         cellId
     });
+    // Its own time runs the first time the guild arrives (`travel`), so it opens grown.
+    region.unopened = true;
     if (save) saveNow();
     return { success: true, region, preview: plan };
 }
@@ -500,6 +505,11 @@ export function travel(id, { save = true } = {}) {
     MatResize.fitToMat();
 
     EventBus.publish(ENGINE_EVENTS.BOARD_SWAPPED, { fromRegionId: from.id, toRegionId: to.id });
+    // A place the map wrote is opened grown, once, on the board every system has just taken up.
+    if (to.unopened === true) {
+        to.unopened = false;
+        openPlace(to);
+    }
     announce('travelled', to.id);
     EventBus.publish(ENGINE_EVENTS.GAME_RESET, { reason: 'travel' });
     EventBus.publish(ENGINE_EVENTS.STATE_CHANGED);

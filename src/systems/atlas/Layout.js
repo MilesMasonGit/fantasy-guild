@@ -73,7 +73,8 @@ import { recipeOfBiome, WATER_FORM } from '../../config/groundRecipe.js';
  * "Stands on"), and not refused by the optional `allows` hook (`layoutInputs.cannotCheck` asks the
  * game's `Cannot` rules). A grove or camp also starts on ground its Token may stand on.
  * Nodes are spaced more loosely than that when the budget leaves room ({@link COMFORT_GAP}),
- * packing tighter as a recipe writes more.
+ * packing tighter as a recipe writes more. Given `room` (every place the game makes), each Token
+ * also keeps a strip of ground round it, and a spawner the ring its spawns will land in ({@link TIER}).
  *
  * ⚠️ Determinism: every number comes from the seeded generator, whole-unit coordinates, and
  * arithmetic IEEE fixes exactly (+ − × ÷ sqrt). No trigonometry, no `Math.hypot`, no `**`: their
@@ -219,6 +220,33 @@ const GROW_DRAWS = 20;
 
 /** Grid spacing of the last-resort scan, in mat units (as `MatPlacement.findSpotAnywhere`). */
 const SCAN_STEP = 8;
+
+/**
+ * **The room a Token is laid with** (`options.room`; the game's is `layoutInputs.mapRoom`), so that
+ * nothing a place is made with stands directly beside anything else:
+ * - `gap`: the ground kept between two Tokens, art edge to art edge, in mat units;
+ * - `ringOf(typeId)`: a spawner's ring, `{ typeId, ring, art, count }`: what it spawns, how far from
+ *   its centre each one lands (the game's own gap between the two), that Token's art radius and how
+ *   many (its allowance), or null for a Token that spawns nothing. A spawner's room reaches to its
+ *   ring's outer edge: no other Token is laid within it and the gap round it, it keeps the whole
+ *   room out of the Hall's clearing, and it stands only where `count` of its ring's six spots
+ *   ({@link RING_SPOTS}) are on the mat, on ground its spawn may stand on and clear of every other
+ *   Token's room and the gap round it, so what it spawns once the place is opened has room beside it.
+ *
+ * Where room runs short a spot is looked for in steps, each only when the one before finds none:
+ * - `ROOM`: the whole room;
+ * - `GAP`: the gap round each Token's art, a spawner's own spots on its ring still kept clear;
+ * - `BARE`: the gap round each Token's art, a spawner's ring given way (a spawner only);
+ * - `TOUCHING`: the game's own gap, edges touching, rather than leaving a Token out.
+ * Without `room` the layout keeps its two steps of before: the comfortable gap, then the game's own.
+ */
+const TIER = Object.freeze({ ROOM: 0, GAP: 1, BARE: 2, TOUCHING: 3 });
+
+/** A spawner's ring's six spots: a sixth of a turn apart, from the east, as fixed cosines and sines. */
+const RING_SPOTS = Object.freeze([[1, 0], [0.5, HEX], [-0.5, HEX], [-1, 0], [-0.5, -HEX], [0.5, -HEX]]);
+
+/** How far along its ring either side of a spot must fit as well, in mat units (`ringFits`). */
+const RING_SLACK = 8;
 
 const ROLE_CAMP = 'camp';
 const ROLE_NODE = 'node';
@@ -412,6 +440,8 @@ export function groundCounts(summary, { seed, mat } = {}) {
  *   Stone; empty for any dry ground), read on a ground by shares only, where a camp is laid on it
  *   while there is room and on any dry ground when there is not; `layoutInputs.campGroundRule`
  *   reads each camp's from the Token registry
+ * @param {{gap: number, ringOf?: (typeId: string) => {typeId: string, ring: number, art: number, count: number}|null}} [options.room]
+ *   the room every Token is laid with ({@link TIER}'s comment); none by default
  * @param {string} [options.hallTypeId]
  * @returns {{seed: number, mat: {w: number, h: number}, hall: {typeId: string, x: number, y: number},
  *   nodes: {typeId: string, role: string, biome: string|null, x: number, y: number}[],
@@ -420,7 +450,7 @@ export function groundCounts(summary, { seed, mat } = {}) {
  */
 export function layout(summary, {
     seed, mat, crowding, artRadius, terrainAllows = (typeId, terrain) => terrain !== TERRAIN.WATER, allows = null, affinity = null,
-    nodeTerrain = null, campGround = null, hallTypeId = HALL_TYPE_ID
+    nodeTerrain = null, campGround = null, room = null, hallTypeId = HALL_TYPE_ID
 } = {}) {
     if (!mat || !(mat.w > 0) || !(mat.h > 0)) throw new TypeError('layout() needs the mat size: { mat: { w, h } }');
     if (!crowding || !Number.isFinite(crowding.hitboxPct) || !Number.isFinite(crowding.overlapPct)) {
@@ -433,12 +463,16 @@ export function layout(summary, {
     const { w, h } = mat;
     const factor = 1 - crowding.overlapPct / 100;
 
+    const roomGap = room && Number.isFinite(room.gap) ? Math.max(0, room.gap) : null;
+    const ringOf = roomGap !== null && typeof room.ringOf === 'function' ? room.ringOf : () => null;
     const bodies = new Map();
+    // `room`: how far its place reaches from its centre, its spawns' ring included.
     const bodyOf = (typeId) => {
         let body = bodies.get(typeId);
         if (!body) {
             const art = artRadius(typeId);
-            body = { art, hit: Math.round(art * crowding.hitboxPct / 100) };
+            const ring = ringOf(typeId);
+            body = { art, hit: Math.round(art * crowding.hitboxPct / 100), ring, room: ring ? Math.max(art, ring.ring + ring.art) : art };
             bodies.set(typeId, body);
         }
         return body;
@@ -500,13 +534,25 @@ export function layout(summary, {
     const minGap = (a, b) => (a.hit + b.hit) * factor;
     const prefGap = (a, aRole, b, bRole) => Math.max(minGap(a, b),
         spacing * (a.art + b.art) / (2 * STANDARD_ART) * (aRole === ROLE_CAMP || bRole === ROLE_CAMP ? CAMP_ROOM : 1));
+    /** The gap two bodies keep at a {@link TIER}, `pref` being the comfortable one of before. */
+    const tierGap = (a, b, tier, pref) => {
+        if (tier === TIER.TOUCHING || (roomGap === null && tier !== TIER.ROOM)) return minGap(a, b);
+        if (roomGap === null) return pref;
+        return tier === TIER.ROOM ? Math.max(pref, a.room + b.room + roomGap) : Math.max(minGap(a, b), a.art + b.art + roomGap);
+    };
 
     // Neighbours in square cells as wide as the widest gap any pair can ask for, so a spot only has
     // to look at the 3×3 cells round it.
     const hallBody = bodyOf(hallTypeId);
     let widest = hallBody;
-    for (const it of items) if (bodyOf(it.typeId).art > widest.art) widest = bodyOf(it.typeId);
-    const cell = Math.max(1, prefGap(widest, ROLE_CAMP, widest, ROLE_CAMP));
+    let roomiestBody = hallBody;
+    for (const it of items) {
+        const body = bodyOf(it.typeId);
+        if (body.art > widest.art) widest = body;
+        if (body.room > roomiestBody.room) roomiestBody = body;
+    }
+    const cell = Math.max(1, prefGap(widest, ROLE_CAMP, widest, ROLE_CAMP),
+        roomGap === null ? 0 : tierGap(roomiestBody, roomiestBody, TIER.ROOM, 0));
     const cols = Math.ceil(w / cell) + 1;
     const grid = new Map();
     const placed = [];
@@ -536,10 +582,10 @@ export function layout(summary, {
     };
 
     /**
-     * `scale` tightens the comfortable gap between two nodes (a grove's middle); `loose` keeps only
-     * the game's own gap (the last resort).
+     * `scale` tightens the comfortable gap between two nodes (a grove's middle); `tier` is the step
+     * of {@link TIER} looked at, the game's own gap being the last resort.
      */
-    const clearAt = (x, y, body, role, loose, scale = 1) => {
+    const clearAt = (x, y, body, role, tier, scale = 1) => {
         const cx = Math.floor(x / cell);
         const cy = Math.floor(y / cell);
         for (let iy = cy - 1; iy <= cy + 1; iy++) {
@@ -548,10 +594,13 @@ export function layout(summary, {
                 const bucket = grid.get(iy * cols + ix);
                 if (!bucket) continue;
                 for (const p of bucket) {
-                    let gap;
-                    if (loose) gap = minGap(body, p.body);
-                    else if (scale !== 1 && role === ROLE_NODE && p.role === ROLE_NODE) gap = Math.max(minGap(body, p.body), prefGap(body, role, p.body, p.role) * scale);
-                    else gap = prefGap(body, role, p.body, p.role);
+                    let pref = 0;
+                    if (tier === TIER.ROOM) {
+                        pref = scale !== 1 && role === ROLE_NODE && p.role === ROLE_NODE
+                            ? Math.max(minGap(body, p.body), prefGap(body, role, p.body, p.role) * scale)
+                            : prefGap(body, role, p.body, p.role);
+                    }
+                    const gap = tierGap(body, p.body, tier, pref);
                     const dx = x - p.x;
                     const dy = y - p.y;
                     if (dx * dx + dy * dy < gap * gap - EPS) return false;
@@ -569,15 +618,74 @@ export function layout(summary, {
     };
 
     /**
-     * `loose`: only the game's own gap, not the comfortable one (the last resort); `scale`: a
-     * grove's tighter gap between nodes. A node brings its own ground to its cell, so it is judged
-     * on its biome's terrain and may not share a cell with a node of another; a camp is
-     * judged on the ground already there.
+     * Whether a point a spawner's ring holds is on the mat and on ground its spawn may stand on, the
+     * drawn water judged as for any Token.
      */
-    const legal = (item, x, y, loose = false, scale = 1) => {
+    const ringPointFits = (typeId, art, x, y) => {
+        if (x < art || y < art || x > w - art || y > h - art) return false;
+        const i = cellAt(x, y);
+        if (drawnAt) {
+            const f = drawnAt(x, y);
+            if (water[i] === 1 ? f <= 0 : f > -DRY_GAP) return false;
+        }
+        const terrain = water[i] === 1 ? TERRAIN.WATER : stone[i] === 1 ? TERRAIN.STONE : groundAt(x, y).terrain;
+        return terrainAllows(typeId, terrainOfGround(terrain), isShore(i));
+    };
+
+    /** Whether a ring spot keeps out of the Hall's clearing and of every other Token's room and the gap round it. */
+    const ringSpotClear = (art, x, y) => {
+        if (!outsideRing(x, y, art)) return false;
+        const cx = Math.floor(x / cell);
+        const cy = Math.floor(y / cell);
+        for (let iy = cy - 1; iy <= cy + 1; iy++) {
+            for (let ix = cx - 1; ix <= cx + 1; ix++) {
+                if (ix < 0 || iy < 0 || ix >= cols) continue;
+                const bucket = grid.get(iy * cols + ix);
+                if (!bucket) continue;
+                for (const p of bucket) {
+                    const gap = art + p.body.room + roomGap;
+                    const dx = x - p.x;
+                    const dy = y - p.y;
+                    if (dx * dx + dy * dy < gap * gap - EPS) return false;
+                }
+            }
+        }
+        return true;
+    };
+
+    /**
+     * Whether `ring.count` of a spawner's ring spots round `(x, y)` fit ({@link RING_SPOTS}): on the
+     * mat, on ground its spawn may stand on, and clear ({@link ringSpotClear}). ⚠️ A spot counts only
+     * with {@link RING_SLACK} either way along the ring fitting too: the game plants by its own ring
+     * walk, whose spots fall a few units off these, and a spot at the very edge of the mat or the water
+     * would count here and hold nothing there.
+     */
+    const ringFits = (ring, x, y, need = ring.count) => {
+        let fit = 0;
+        for (let k = 0; k < RING_SPOTS.length; k++) {
+            const [ux, uy] = RING_SPOTS[k];
+            const sx = x + ux * ring.ring;
+            const sy = y + uy * ring.ring;
+            if (ringPointFits(ring.typeId, ring.art, sx, sy)
+                && ringPointFits(ring.typeId, ring.art, sx - uy * RING_SLACK, sy + ux * RING_SLACK)
+                && ringPointFits(ring.typeId, ring.art, sx + uy * RING_SLACK, sy - ux * RING_SLACK)
+                && ringSpotClear(ring.art, sx, sy)) fit++;
+            if (fit >= need) return true;
+            if (fit + RING_SPOTS.length - 1 - k < need) return false;
+        }
+        return false;
+    };
+
+    /**
+     * `tier`: the step of {@link TIER} looked at; `scale`: a grove's tighter gap between nodes. A
+     * node brings its own ground to its cell, so it is judged on its biome's terrain and may not share
+     * a cell with a node of another; a camp is judged on the ground already there.
+     */
+    const legal = (item, x, y, tier = TIER.ROOM, scale = 1, need = undefined) => {
         const body = bodyOf(item.typeId);
         if (x < body.art || y < body.art || x > w - body.art || y > h - body.art) return false;
-        if (!outsideRing(x, y, body.art)) return false;
+        const whole = tier === TIER.ROOM;
+        if (!outsideRing(x, y, whole ? body.room : body.art)) return false;
         // Camps keep to the outer band on every ground but one by shares, where they follow the terrain.
         if (item.role === ROLE_CAMP && !byShares && campBand({ x, y }, body.art, mat) < CAMP_BAND) return false;
         const i = cellAt(x, y);
@@ -601,8 +709,9 @@ export function layout(summary, {
             if (holder && holder.terrain !== here) return false;
         }
         if (here !== null && !terrainAllows(item.typeId, terrainOfGround(here), coast)) return false;
-        if (!clearAt(x, y, body, item.role, loose, scale)) return false;
+        if (!clearAt(x, y, body, item.role, tier, scale)) return false;
         if (here === null && !terrainAllows(item.typeId, terrainOfGround(groundAt(x, y).terrain), coast)) return false;
+        if (body.ring && tier <= TIER.GAP && !ringFits(body.ring, x, y, need)) return false;
         return !allows || allows(item.typeId, { x, y }, placed) === true;
     };
 
@@ -684,7 +793,7 @@ export function layout(summary, {
      * The nearest legal grid spot to `anchor` (and one `want` keeps, when given), walking out in
      * square rings and stopping once no further ring can hold anything nearer.
      */
-    const scan = (item, anchor, loose, want = null) => {
+    const scan = (item, anchor, tier, want = null, need = undefined) => {
         const { art } = bodyOf(item.typeId);
         const x0 = Math.ceil(art);
         const y0 = Math.ceil(art);
@@ -702,7 +811,7 @@ export function layout(summary, {
             const dx = x - anchor.x;
             const dy = y - anchor.y;
             const d = dx * dx + dy * dy;
-            if (d < bestD && (!want || want(x, y)) && legal(item, x, y, loose)) {
+            if (d < bestD && (!want || want(x, y)) && legal(item, x, y, tier, 1, need)) {
                 best = { x, y };
                 bestD = d;
             }
@@ -721,13 +830,15 @@ export function layout(summary, {
     /**
      * A spot for `item` as near `anchor` as the grove allows, else anywhere legal, else null. A
      * grove on the shore also leans towards the water, so it lines the beach. With `want`, a spot it
-     * keeps first (a node's own terrain), and any legal one only when none is.
+     * keeps first (a node's own terrain), and any legal one only when none is. With `room`, each
+     * step of the room ({@link TIER}) outranks the Token's own terrain: it is laid elsewhere with its
+     * whole room before it is packed tighter on its own ground.
      */
     const spotNear = (item, anchor, members, onShore = false, want = null) => {
         const wanted = (x, y) => !want || want(x, y);
         if (!members.length && wanted(anchor.x, anchor.y) && legal(item, anchor.x, anchor.y)) return { x: anchor.x, y: anchor.y };
         const body = bodyOf(item.typeId);
-        const gap = prefGap(body, item.role, body, item.role);
+        const gap = tierGap(body, body, TIER.ROOM, prefGap(body, item.role, body, item.role));
         for (const keep of want ? [wanted, null] : [null]) {
             for (let round = 0; round < GROW_ROUNDS; round++) {
                 const reach = gap * (1.6 + 0.8 * round);
@@ -751,11 +862,26 @@ export function layout(summary, {
             }
             // Packed to the game's own gap on its own terrain before it is left.
             if (keep) {
-                const found = scan(item, anchor, false, keep) || scan(item, anchor, true, keep);
+                const found = scan(item, anchor, TIER.ROOM, keep) || (roomGap === null && scan(item, anchor, TIER.TOUCHING, keep));
                 if (found) return found;
             }
         }
-        return scan(item, anchor, false) || scan(item, anchor, true);
+        if (roomGap === null) return scan(item, anchor, TIER.ROOM) || scan(item, anchor, TIER.TOUCHING);
+        // At `GAP` a spawner asks one spot of its ring fewer at a time before its ring gives way; a
+        // Token with no ring is laid the same at `GAP` and `BARE`.
+        const steps = [[TIER.ROOM]];
+        if (body.ring) {
+            for (let need = body.ring.count; need >= 1; need--) steps.push([TIER.GAP, need]);
+            steps.push([TIER.BARE]);
+        } else {
+            steps.push([TIER.GAP]);
+        }
+        steps.push([TIER.TOUCHING]);
+        for (const [tier, need] of steps) {
+            const found = (tier !== TIER.ROOM && want && scan(item, anchor, tier, wanted, need)) || scan(item, anchor, tier, null, need);
+            if (found) return found;
+        }
+        return null;
     };
 
     const nodes = [];
@@ -827,7 +953,7 @@ export function layout(summary, {
         }
         return {
             ...s, body, terrain, kind, leans, own,
-            gap: prefGap(body, ROLE_NODE, body, ROLE_NODE),
+            gap: tierGap(body, body, TIER.ROOM, prefGap(body, ROLE_NODE, body, ROLE_NODE)),
             onShore: Boolean(seaShore && shoreBiomes.has(s.biome)),
             rare: s.items.length <= RARE_COUNT && most > RARE_COUNT,
             byWater: kind === AFFINITY.WATER && nearWater !== null,
@@ -855,7 +981,7 @@ export function layout(summary, {
         const ux = tx / l;
         const uy = ty / l;
         const side = random() < 0.5 ? 1 : -1;
-        const r0 = prefGap(camp.body, ROLE_CAMP, s.body, ROLE_NODE);
+        const r0 = tierGap(camp.body, s.body, TIER.ROOM, prefGap(camp.body, ROLE_CAMP, s.body, ROLE_NODE));
         // Row by row, so the second row fills the gaps the first leaves: a crescent two trees deep.
         let got = 0;
         for (const f of WRAP_REACH) {
@@ -864,7 +990,7 @@ export function layout(summary, {
                 const x = Math.round(camp.x + (ux * c - uy * sn * side) * r0 * f);
                 const y = Math.round(camp.y + (ux * sn * side + uy * c) * r0 * f);
                 if (s.own && terrainHere(x, y) !== s.own) continue;
-                if (!legal(s.queue[0], x, y, false, TIGHT)) continue;
+                if (!legal(s.queue[0], x, y, TIER.ROOM, TIGHT)) continue;
                 place(s.queue.shift(), { x, y });
                 got++;
             }
@@ -899,7 +1025,7 @@ export function layout(summary, {
      * to the first `least` of them; null when none fits at all.
      */
     const groveSpot = (s, apart, check = null, least = 0) => {
-        const { art } = s.body;
+        const { art, room: reach } = s.body;
         const tests = [];
         if (s.own) tests.push({ own: true, ok: p => terrainHere(p.x, p.y) === s.own });
         // Ore and stone on the Region's Stone before all else: the outcrops are where mines go.
@@ -913,7 +1039,7 @@ export function layout(summary, {
                 const d = apart * step * s.gap;
                 for (let k = 0; k < CENTRE_DRAWS; k++) {
                     const p = onMat(art);
-                    if (!outsideRing(p.x, p.y, art) || !groundFits(s.items[0], p)) continue;
+                    if (!outsideRing(p.x, p.y, reach) || !groundFits(s.items[0], p)) continue;
                     if (s.onShore && seaShore[cellAt(p.x, p.y)] > SHORE_CELLS) continue;
                     if (!kept.every(t => t.ok(p)) || !clearOf(p, d)) continue;
                     if (check && !check(p)) continue;
@@ -926,7 +1052,7 @@ export function layout(summary, {
 
     /** Today's way to a grove's middle when no spot is clear enough: the roomiest, on its own terrain while one is. */
     const roomiestFor = (s) => {
-        const fits = (p) => outsideRing(p.x, p.y, s.body.art) && groundFits(s.items[0], p)
+        const fits = (p) => outsideRing(p.x, p.y, s.body.room) && groundFits(s.items[0], p)
             && (!s.onShore || seaShore[cellAt(p.x, p.y)] <= SHORE_CELLS);
         const from = [...placed, ...held];
         if (!s.own) return roomiest(s.body.art, GROVE_DRAWS, fits, from);
@@ -942,7 +1068,7 @@ export function layout(summary, {
         if (!s.own) return groveSpot(s, GROVE_APART) || roomiestFor(s);
         const onOwn = groveSpot(s, GROVE_APART, null, 1);
         if (onOwn) return onOwn;
-        const fits = (p) => outsideRing(p.x, p.y, s.body.art) && groundFits(s.items[0], p)
+        const fits = (p) => outsideRing(p.x, p.y, s.body.room) && groundFits(s.items[0], p)
             && (!s.onShore || seaShore[cellAt(p.x, p.y)] <= SHORE_CELLS) && terrainHere(p.x, p.y) === s.own;
         const roomy = roomiest(s.body.art, GROVE_DRAWS, fits, [...placed, ...held], null);
         return roomy ? { ...roomy, own: true } : (groveSpot(s, GROVE_APART) || roomiestFor(s));
@@ -976,7 +1102,7 @@ export function layout(summary, {
                 const x = Math.round(centre.x + u * dir.x - v * dir.y);
                 const y = Math.round(centre.y + u * dir.y + v * dir.x);
                 const scale = TIGHT + LOOSE * Math.min(RIM, Math.sqrt(a * a + b * b));
-                if (keep(x, y) && legal(item, x, y, false, scale)) spot = { x, y };
+                if (keep(x, y) && legal(item, x, y, TIER.ROOM, scale)) spot = { x, y };
             }
             const record = place(item, spot || spotNear(item, centre, grown, s.onShore, ownWant(s)));
             if (record) grown.push(record);
@@ -984,10 +1110,10 @@ export function layout(summary, {
     };
 
     // Biggest bodies first, as in any packing: a 2×2 placed last finds only the gaps small Tokens
-    // left, which on a dense mat are too small for it. Then shore species, before a forest takes
-    // the beach; a rare species before the edge fills; one that leans to another biome's ground
-    // after the species that bring it.
-    const order = species.slice().sort((a, b) => b.body.art - a.body.art
+    // left, which on a dense mat are too small for it; a spawner's room counts as its body. Then
+    // shore species, before a forest takes the beach; a rare species before the edge fills; one that
+    // leans to another biome's ground after the species that bring it.
+    const order = species.slice().sort((a, b) => b.body.room - a.body.room
         || (a.onShore ? 0 : 1) - (b.onShore ? 0 : 1)
         || (a.leans ? 1 : 0) - (b.leans ? 1 : 0)
         || (a.rare ? 0 : 1) - (b.rare ? 0 : 1));

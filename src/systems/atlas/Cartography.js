@@ -5,7 +5,6 @@ import { tokenStartingUses, getTokenType } from '../../config/registries/tokenRe
 import { RETIRED_WATER_TOKENS } from '../../config/registries/fishingSpots.js';
 import * as BoardState from '../board/BoardState.js';
 import { ownersOf } from '../board/Groves.js';
-import { reachRadius } from '../board/nearby.js';
 import { matCap } from '../board/MatCap.js';
 import { budget } from './Budget.js';
 import { layout } from './Layout.js';
@@ -15,7 +14,8 @@ import { nextSeed, seedFromText } from './seededRandom.js';
 /**
  * Writing a Region from recipes (`Budget.js`'s shape), up to the moment `Atlas.settle` makes it real:
  * - {@link recipeOf}: an ingredient checked to be a recipe;
- * - {@link preview}: the Node Summary and the layout a seed gives;
+ * - {@link preview}: the Node Summary and the layout a seed gives, its trees laid as the groves that
+ *   plant them ({@link withGroves});
  * - {@link regionBoard}: what a settled Region is made of.
  *
  * The world map's settling writes its Regions through here, and so do the dev tools. Nothing here
@@ -84,106 +84,43 @@ function allowanceOfShipped(typeId) {
 }
 
 /**
- * A layout's trees as the Forests and Orchards they grow from: a map lays no tree a grove plants.
- * A pure pass over the layout's nodes. The trees of one species that stand in a clump (each within
- * `reach` of another, chained) stand as that species' grove, on the clump's middle tree; a clump
- * with room for more than one grove and the trees each plants (its allowance plus one) stands as
- * that many, spread over it. A tree standing alone is left to its species' groves, unless its
- * species has no clump, when all its trees are one clump (a place's one Apple Tree is an Orchard).
- * The other trees are not laid: their places are the room the groves plant into once the place is
- * settled. A tree no grove plants is laid as it is. Coordinates and order never move, so the pass
- * keeps the layout's determinism and its ground; a grove takes a tree's spot, the two being the
- * same size.
+ * A budget's trees as the Forests and Orchards they grow from: a map lays no tree a grove plants.
+ * Each node entry of a tree a grove plants becomes that grove's: one grove for every grove and the
+ * trees it plants (its allowance plus one), rounded up, so a place's one Apple Tree is an Orchard
+ * and its ten Oak Trees two Oak Forests. Their trees grow in from them when the place is first
+ * opened (`FirstOpening`). A tree no grove plants, and every camp, stays as it was; entries keep
+ * their order. Pure and seedless, so the layout lays each grove with the room it plants into.
  *
- * @param {object[]} nodes  the layout's nodes, `{ typeId, x, y, ... }`, in its order
- * @param {{reach: number, groveOf?: (typeId: string) => string|null,
- *   allowanceOf?: (groveId: string) => number}} options  by default the game's Token types
- * @returns {object[]} copies of the nodes kept, a grove's with its type
+ * @param {object|object[]} summary  a `Budget.budget()` result, or its entries
+ * @param {{groveOf?: (typeId: string) => string|null, allowanceOf?: (groveId: string) => number}} [options]
+ *   by default the game's Token types
+ * @returns {object|object[]} the summary with those entries (the rest of it as it was), or the entries
  */
-export function mapForests(nodes, { reach, groveOf = groveOfShipped, allowanceOf = allowanceOfShipped }) {
-    const list = Array.isArray(nodes) ? nodes : [];
-    const reachSq = reach * reach;
-    const dSq = (i, j) => (list[i].x - list[j].x) ** 2 + (list[i].y - list[j].y) ** 2;
-
-    const bySpecies = new Map();
-    list.forEach((n, i) => {
-        const grove = groveOf(n.typeId);
-        if (!grove) return;
-        if (!bySpecies.has(n.typeId)) bySpecies.set(n.typeId, { grove, members: [] });
-        bySpecies.get(n.typeId).members.push(i);
-    });
-
-    const standsAs = new Map();
-    for (const { grove, members } of bySpecies.values()) {
-        const clumps = clumpsOf(members, (i, j) => dSq(i, j) <= reachSq).filter(c => c.length > 1);
-        if (!clumps.length) clumps.push(members);
-        const room = 1 + allowanceOf(grove);
-        for (const clump of clumps) {
-            for (const i of spotsIn(clump, Math.max(1, Math.floor(clump.length / room)), dSq)) standsAs.set(i, grove);
+export function withGroves(summary, { groveOf = groveOfShipped, allowanceOf = allowanceOfShipped } = {}) {
+    const entries = Array.isArray(summary) ? summary : (summary?.entries || []);
+    const out = [];
+    const groves = new Map();
+    for (const entry of entries) {
+        const grove = entry?.role === 'node' ? groveOf(entry.typeId) : null;
+        if (!grove) {
+            out.push(entry);
+            continue;
         }
-    }
-    return list.flatMap((n, i) => (standsAs.has(i) ? [{ ...n, typeId: standsAs.get(i) }]
-        : bySpecies.has(n.typeId) ? [] : [{ ...n }]));
-}
-
-/** `members` (ascending indices) in clumps chained by `near`, each ascending. */
-function clumpsOf(members, near) {
-    const clumps = [];
-    const left = new Set(members);
-    for (const first of members) {
-        if (!left.has(first)) continue;
-        left.delete(first);
-        const clump = [first];
-        for (let k = 0; k < clump.length; k++) {
-            for (const j of members) {
-                if (left.has(j) && near(clump[k], j)) {
-                    left.delete(j);
-                    clump.push(j);
-                }
-            }
+        let row = groves.get(grove);
+        if (!row) {
+            row = { entry: { ...entry, typeId: grove }, trees: 0 };
+            groves.set(grove, row);
+            out.push(row.entry);
         }
-        clumps.push(clump.sort((a, b) => a - b));
+        row.trees += Math.max(0, Math.floor(entry.count) || 0);
     }
-    return clumps;
-}
-
-/** The member of `group` nearest all the others (the lowest index on a tie). */
-function middleOf(group, dSq) {
-    let middle = group[0];
-    let best = Infinity;
-    for (const i of group) {
-        let sum = 0;
-        for (const j of group) sum += dSq(i, j);
-        if (sum < best) { best = sum; middle = i; }
-    }
-    return middle;
-}
-
-/**
- * `k` spots of a clump spread over it: its middle, then each time the member farthest from those
- * chosen, then each spot moved to the middle of the members nearest it until none moves.
- */
-function spotsIn(clump, k, dSq) {
-    const spots = [middleOf(clump, dSq)];
-    const nearest = (i) => spots.reduce((best, s, n) => (dSq(i, s) < dSq(i, spots[best]) ? n : best), 0);
-    while (spots.length < k) {
-        let far = clump[0];
-        for (const i of clump) if (dSq(i, spots[nearest(i)]) > dSq(far, spots[nearest(far)])) far = i;
-        spots.push(far);
-    }
-    for (let round = 0; round < 8 && k > 1; round++) {
-        const groups = spots.map(() => []);
-        for (const i of clump) groups[nearest(i)].push(i);
-        const moved = groups.map((g, n) => (g.length ? middleOf(g, dSq) : spots[n]));
-        if (moved.every((s, n) => s === spots[n])) break;
-        spots.splice(0, spots.length, ...moved);
-    }
-    return spots;
+    for (const [grove, row] of groves) row.entry.count = Math.ceil(row.trees / (1 + allowanceOf(grove)));
+    return Array.isArray(summary) ? out : { ...summary, entries: out };
 }
 
 function planOf(recipes, summary, seed) {
-    const laid = layout(summary, layoutOptions(summary, seed));
-    const result = { ...laid, nodes: mapForests(laid.nodes, { reach: reachRadius() }) };
+    const laying = withGroves(summary);
+    const result = layout(laying, layoutOptions(laying, seed));
     return {
         seed: result.seed,
         recipes,

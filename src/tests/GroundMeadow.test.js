@@ -255,9 +255,11 @@ describe('⭐ a meadow Region places exactly as before (decision 15)', () => {
  * when Tokens came to stand edges touching (hitbox 100%, no overlap), and when every Token became
  * one size (the small bush is now standard). Recorded again without the fixture's ruins when chests
  * left the game: the same print before and after the treasure placement went, so a Region without
- * chests lays out as it did.
+ * chests lays out as it did. Recorded again when every Token a place is made with came to keep a
+ * strip of ground round it (`layoutInputs.mapRoom`): new Regions are laid out with it, stored ones
+ * keep their layout (`SettleGrown.test.js` pins the room itself).
  */
-const LAYOUT_FINGERPRINT = 'cdebff8b';
+const LAYOUT_FINGERPRINT = 'f90c6196';
 
 registerTokenTypes({
     gm_oak: { id: 'gm_oak', name: 'GM Oak', tokenType: 'resource', size: 1, uses: 5, requiresHero: true, config: { skill: 'logging', skillRequired: 1, cycleTimeMs: 3000, inputs: [], outputs: [] } },
