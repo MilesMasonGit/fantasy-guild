@@ -155,6 +155,18 @@ export function heldOf(heroId, type, skill = null, at = undefined) {
 }
 
 /**
+ * What hero `heroId` holds of `type` for `skill` at Token `at` right now, standing doses left out:
+ * their gear, perks, the tool used there, the guild's stars and what is on them for that Token's
+ * cycle. What a finished cycle reads (`board/LootSpecials.js`): the dose's effect is on for it, and a
+ * dose that sat the cycle out gives it nothing. 0 for nobody. Draws nothing.
+ */
+export function heldAt(heroId, type, skill, at) {
+    const hero = heroId ? HeroManager.getHero(heroId) : null;
+    if (!hero || !mayHold(hero, type, at)) return 0;
+    return TileModifiers.resolveHeroAxis(at, type, 0, skill || TARGET_CATEGORIES.ALL, heroId);
+}
+
+/**
  * The levels hero `heroId` works `skill` tasks above their own at Token `at` (Overreach): never
  * below 0, and 0 with no skill. Read by the level gate only once the hero's own level falls short.
  */
