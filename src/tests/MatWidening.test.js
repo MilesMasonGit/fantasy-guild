@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { widenToShippedMat, widenShift, widenTerrain, savedMatSteps, OLD_MAT_STEPS } from '../systems/atlas/MatWidening.js';
 import { migrateState } from '../systems/core/SaveMigration.js';
 import { MAT_STEPS } from '../config/matSize.js';
-import { decodeTerrain, terrainAt, TERRAIN, TERRAIN_CELL } from '../systems/atlas/TerrainMap.js';
+import { decodeTerrain, encodeTerrain, terrainAt, TERRAIN, TERRAIN_CELL } from '../systems/atlas/TerrainMap.js';
 import { decodeFine, decodeMask, FINE } from '../systems/atlas/FineGround.js';
 import { readWater, sampleWater, waterFieldAt, rasterise } from '../systems/atlas/WaterShapes.js';
 import { readStone, stoneFieldAt, sampleStone } from '../systems/atlas/StoneShapes.js';
@@ -128,13 +128,15 @@ describe('a real save made on the 12-step mat, widened', () => {
 
     it('every Token stands on the ground it stood on', () => {
         const before = boardsOf(OLD);
+        const after = boardsOf(WIDE);
         let checked = 0;
         for (const [id, board] of Object.entries(before)) {
             if (!board) continue;
             const was = OLD.atlas.regions[id].terrain;
             const now = WIDE.atlas.regions[id].terrain;
-            for (const t of Object.values(board.tokens)) {
-                expect(terrainAt(now, t.x + DX, t.y)).toBe(terrainAt(was, t.x, t.y));
+            for (const [tid, t] of Object.entries(board.tokens)) {
+                const moved = after[id].tokens[tid];
+                expect(terrainAt(now, moved.x, moved.y), `${id} ${t.typeId}`).toBe(terrainAt(was, t.x, t.y));
                 checked++;
             }
         }
@@ -280,5 +282,58 @@ describe('a ground that does not read back whole', () => {
     it('is left as it is', () => {
         const broken = { cell: 32, cols: 60, rows: 33, legend: ['grass'], cells: 'xyz' };
         expect(widenTerrain(broken, DX, { w: 2080, h: 1040 })).toBe(broken);
+    });
+});
+
+describe('older grounds, as earlier versions stored them', () => {
+    const GROUND_V1 = JSON.parse(fs.readFileSync(new URL('./fixtures/groundV1.json', import.meta.url), 'utf8'));
+    const RIVERS = JSON.parse(fs.readFileSync(new URL('./fixtures/riversBefore370.json', import.meta.url), 'utf8'));
+
+    it('a ground by shares that stores its rivers apart (version 1): the rivers move with it and run on into the strips', () => {
+        for (const [kind, { region }] of Object.entries(GROUND_V1)) {
+            const was = region.terrain;
+            const now = widenTerrain(structuredClone(was), DX, { w: 2080, h: 1040 });
+            expect(now.rivers.dx, kind).toBe(DX);
+            const before = decodeTerrain(was);
+            const after = decodeTerrain(now);
+            for (let row = 0; row < 33; row++) {
+                for (let c = 0; c < 60; c++) expect(after.legend[after.cells[row * 65 + c + 2]]).toBe(before.legend[before.cells[row * 60 + c]]);
+            }
+            // The rivers' field read at the old points, exactly.
+            const oldRivers = readWater(was.rivers);
+            const newRivers = readWater(now.rivers);
+            for (let y = 8; y < 1040; y += 53) for (let x = -60; x < 1990; x += 47) expect(waterFieldAt(newRivers, x + DX, y)).toEqual(waterFieldAt(oldRivers, x, y));
+            // A strip cell is water wherever the moved rivers' cells are.
+            const river = sampleWater(newRivers, { cols: 65, rows: 33 }, 32).water;
+            let wet = 0;
+            for (const c of [0, 1, 62, 63, 64]) {
+                for (let row = 0; row < 33; row++) {
+                    if (!river[row * 65 + c]) continue;
+                    expect(after.legend[after.cells[row * 65 + c]], `${kind} ${c},${row}`).toBe(TERRAIN.WATER);
+                    wet++;
+                }
+            }
+            // Both of these rivers leave by a side edge, so the strips hold some of their water.
+            expect(wet, kind).toBeGreaterThan(0);
+        }
+    });
+
+    it('an older ground of cells and water shapes: rivers off both side edges carry into the strips where their field says', () => {
+        for (const { kind, record } of RIVERS.rivers) {
+            const read = readWater(record);
+            const sampled = sampleWater(read, { cols: 60, rows: 33 }, 32).water;
+            const words = [...sampled].map(w => (w ? TERRAIN.WATER : TERRAIN.GRASS));
+            const map = encodeTerrain({ cols: 60, rows: 33 }, words, record, null);
+            const now = widenTerrain(map, DX, { w: 2080, h: 1040 });
+            const after = decodeTerrain(now);
+            const field = sampleWater(readWater(now.water), { cols: 65, rows: 33 }, 32).water;
+            for (let row = 0; row < 33; row++) {
+                for (let c = 0; c < 65; c++) {
+                    const word = after.legend[after.cells[row * 65 + c]];
+                    if (c >= 2 && c < 62) expect(word).toBe(words[row * 60 + c - 2]);
+                    else expect(word === TERRAIN.WATER, `${kind} ${c},${row}`).toBe(field[row * 65 + c] === 1);
+                }
+            }
+        }
     });
 });
