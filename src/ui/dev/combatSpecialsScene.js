@@ -27,10 +27,11 @@ import { xpForLevel } from '../../utils/XPCurve.js';
  *   the sword's and says "Berserk: twice the damage"; the Post's hits on the hero land as 4 (8 on a crit).
  * - Elemental Edge: a Test Elixir of Flame at a QA Ice Golem (Slash resisted 100%, weak to Fire):
  *   the sword would do nothing; every hit is Fire and "Weak!".
- * - Vampiric: a Test Elixir of Blood (50%) on a hero at half health at the Sparring Post: the log's
- *   green "Test Bloodthirst: … heals from the hit" lines, health climbing.
+ * - Vampiric: a Test Elixir of Blood (100%) on a hero at half health at a QA Soft Dummy (barely
+ *   hits): the log's green "Vampiric: … heals from the hit" lines, health climbing.
  * - Pickpocket: a Test Elixir of Fingers (40%) at a QA Goblin Hoard (loot: Bones, Hide): an item
- *   pops out beside it on some hits ("Test Light Fingers: … takes Bones from QA Goblin Hoard").
+ *   pops out beside it on some hits ("Pickpocket: … takes Bones from QA Goblin Hoard").
+ * (An elixir's trick is named by the effect's own label in the log, as for any elixir's.)
  * - Bounty Hunter: a Test Scroll of Bounties (+5) at a QA Weak Camp (weaklings dropping 2 coins):
  *   each kill drops one pile of 7 coins, "Drops …, 7 Coins (5 bounty)".
  * - Antivenom: a Test Antivenom at a QA Spider whose Bite gives Venom: every Bite lands, its Venom
@@ -40,7 +41,7 @@ export const QA_CS = Object.freeze({
     RAGE: 'qa_cs_rage_elixir', FLAME: 'qa_cs_flame_elixir', BLOOD: 'qa_cs_blood_elixir', FINGERS: 'qa_cs_fingers_elixir',
     BOUNTY: 'qa_cs_bounty_scroll', ANTIVENOM: 'qa_cs_antivenom',
     SWORD: 'item_copper_sword', VENOM: 'effect_venom',
-    POST: 'qa_cs_post', GOLEM: 'qa_cs_ice_golem', HOARD: 'qa_cs_hoard', SPIDER: 'qa_cs_spider', WEAK: 'qa_cs_weak', CAMP: 'qa_cs_weak_camp'
+    POST: 'qa_cs_post', SOFT: 'qa_cs_soft_dummy', GOLEM: 'qa_cs_ice_golem', HOARD: 'qa_cs_hoard', SPIDER: 'qa_cs_spider', WEAK: 'qa_cs_weak', CAMP: 'qa_cs_weak_camp'
 });
 
 function register() {
@@ -63,7 +64,7 @@ function register() {
     registerEffects({
         qa_cs_rage: provides('qa_cs_rage', 'Test Rage', EFFECT_TYPES.BERSERK, 1),
         qa_cs_flame: provides('qa_cs_flame', 'Test Flame Edge', EFFECT_TYPES.ELEMENTAL_EDGE, 1, 'fire'),
-        qa_cs_blood: provides('qa_cs_blood', 'Test Bloodthirst', EFFECT_TYPES.VAMPIRIC, 50),
+        qa_cs_blood: provides('qa_cs_blood', 'Test Bloodthirst', EFFECT_TYPES.VAMPIRIC, 100),
         qa_cs_fingers: provides('qa_cs_fingers', 'Test Light Fingers', EFFECT_TYPES.PICKPOCKET, 40),
         qa_cs_bounty: provides('qa_cs_bounty', 'Test Bounty', EFFECT_TYPES.BOUNTY, 5),
         qa_cs_ward: provides('qa_cs_ward', 'Test Venom Ward', EFFECT_TYPES.STATUS_IMMUNITY, 1, QA_CS.VENOM),
@@ -93,6 +94,7 @@ function register() {
     const loot = (outputs) => ({ config: { skill: '', skillRequired: 1, cycleTimeMs: 5000, xp: 0, inputs: [], outputs } });
     registerTokenTypes({
         [QA_CS.POST]: enemy(QA_CS.POST, 'QA Sparring Post', {}),
+        [QA_CS.SOFT]: enemy(QA_CS.SOFT, 'QA Soft Dummy', { hit: 0.25 }),
         [QA_CS.GOLEM]: enemy(QA_CS.GOLEM, 'QA Ice Golem', { resistances: { slash: 100, fire: -50 } }),
         [QA_CS.HOARD]: enemy(QA_CS.HOARD, 'QA Goblin Hoard', {}, loot([
             { itemId: 'item_bones', chance: 100, minQty: 1, maxQty: 1 },
@@ -160,7 +162,7 @@ function scene({ name, dose, at, hp = { current: 400, max: 400 } }) {
 
 export const setUpBerserkScene = () => scene({ name: 'QA Berserker', dose: QA_CS.RAGE, at: QA_CS.POST });
 export const setUpEdgeScene = () => scene({ name: 'QA Flame Blade', dose: QA_CS.FLAME, at: QA_CS.GOLEM });
-export const setUpVampiricScene = () => scene({ name: 'QA Leech', dose: QA_CS.BLOOD, at: QA_CS.POST, hp: { current: 200, max: 400 } });
+export const setUpVampiricScene = () => scene({ name: 'QA Leech', dose: QA_CS.BLOOD, at: QA_CS.SOFT, hp: { current: 200, max: 400 } });
 export const setUpPickpocketScene = () => scene({ name: 'QA Pickpocket', dose: QA_CS.FINGERS, at: QA_CS.HOARD });
 export const setUpBountyScene = () => scene({ name: 'QA Bounty Hunter', dose: QA_CS.BOUNTY, at: QA_CS.CAMP });
 export const setUpAntivenomScene = () => scene({ name: 'QA Warded', dose: QA_CS.ANTIVENOM, at: QA_CS.SPIDER });

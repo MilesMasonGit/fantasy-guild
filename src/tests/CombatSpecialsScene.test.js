@@ -94,13 +94,14 @@ describe('the QA combat specials scenes', () => {
         expect(hits.every(h => h.types.join() === 'fire' && h.verdict === 'weak' && h.damage > 0)).toBe(true);
     });
 
-    it('Vampiric: the leech heals from its hits', () => {
+    it('Vampiric: the leech heals from its hits, its health climbing', () => {
         expect(setUpVampiricScene().ok).toBe(true);
         const hero = heroNamed('QA Leech');
         step(30_000);
         const heals = of(hero.id, 'trick', e => e.trick === TRICK.VAMPIRIC);
         expect(heals.length).toBeGreaterThan(3);
         expect(heals.every(h => h.amount > 0)).toBe(true);
+        expect(hero.hp.current).toBeGreaterThan(200);
     });
 
     it('Pickpocket: some hits on the Hoard take Bones or Hide', () => {
