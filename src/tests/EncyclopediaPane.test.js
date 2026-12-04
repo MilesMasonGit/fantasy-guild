@@ -61,6 +61,8 @@ const sectionsOf = (el) => qa(el, '[data-card-block]').map(s => s.getAttribute('
 /** The same Token's card as the mat opens it, on its own. */
 const matCard = (typeId) => {
     const { container, unmount } = render(React.createElement(TokenCard, { typeId, onClose: () => {} }));
+    // The mat's card carries a mastery section; the pane's does not (the toolbar holds the dial).
+    qa(container, '[data-card-block="mastery"]').forEach(el => el.remove());
     const out = { sections: sectionsOf(container), text: q(container, '[data-token-card]').textContent, kind: q(container, '[data-token-card]').getAttribute('data-token-card') };
     unmount();
     return out;
@@ -220,12 +222,12 @@ describe('the chart keeps its focus clear of the pane', () => {
     });
 });
 
-describe('mastery shows once beside the pane', () => {
-    it('the Oak\'s mastery: on the toolbar and in the pane\'s card, not again in its box\'s hover card; with the pane shut the hover card has it', () => {
+describe('mastery shows on the toolbar only', () => {
+    it('the Oak mastery: on the toolbar, not in the pane card nor in its box hover card, pane open or shut', () => {
         GameState.state.progress.mastery.token_oak_tree = xpForMasteryLevel(3, CURVE);
         const { container } = openAt(tokenKey('token_oak_tree'));
         expect(q(container, '[data-codex-toolbar] [data-codex-entry-mastery="token_oak_tree"]')).not.toBeNull();
-        expect(q(pane(container), '[data-card-block="mastery"]')).not.toBeNull();
+        expect(q(pane(container), '[data-card-block="mastery"]')).toBeNull();
         const box = q(container, '[data-codex-node][data-codex-side="start"]');
         fireEvent.pointerEnter(box, { pointerType: 'mouse', buttons: 0, clientX: 10, clientY: 10 });
         expect(document.body.querySelector('[role="tooltip"] [data-codex-card]')).not.toBeNull();
@@ -233,21 +235,7 @@ describe('mastery shows once beside the pane', () => {
         fireEvent.pointerLeave(box);
         fireEvent.click(q(pane(container), '[data-card-close]'));
         fireEvent.pointerEnter(box, { pointerType: 'mouse', buttons: 0, clientX: 10, clientY: 10 });
-        expect(document.body.querySelector('[role="tooltip"] [data-card-block="mastery"]')).not.toBeNull();
-    });
-
-    it('with no step on the ladder the card shows no dial, so the box\'s hover card keeps its own', () => {
-        resetMasteryLadder();
-        try {
-            GameState.state.progress.mastery.token_oak_tree = xpForMasteryLevel(3, CURVE);
-            const { container } = openAt(tokenKey('token_oak_tree'));
-            expect(paneKey(container)).toBe(tokenKey('token_oak_tree'));
-            expect(q(pane(container), '[data-card-block="mastery"]')).toBeNull();
-            const box = q(container, '[data-codex-node][data-codex-side="start"]');
-            fireEvent.pointerEnter(box, { pointerType: 'mouse', buttons: 0, clientX: 10, clientY: 10 });
-            expect(document.body.querySelector('[role="tooltip"] [data-card-block="mastery"]')).not.toBeNull();
-        } finally {
-            registerMasteryLadder({ curve: CURVE, ladder: [{ level: 5, effectId: FX, scale: 1 }] });
-        }
+        expect(document.body.querySelector('[role="tooltip"] [data-card-block="mastery"]')).toBeNull();
+        expect(q(container, '[data-codex-toolbar] [data-codex-entry-mastery="token_oak_tree"]')).not.toBeNull();
     });
 });

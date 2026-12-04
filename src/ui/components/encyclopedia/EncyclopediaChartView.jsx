@@ -20,8 +20,6 @@ import {
 } from './encyclopediaChart.js';
 import { EntrySprite, Tick, heroHas, isCollected, unscroll, SPRITE_PX } from './encyclopediaParts.jsx';
 import { levelNeed } from '../../../systems/core/levelNeed.js';
-import { entryMasteryOf } from './encyclopediaMastery.js';
-import { MasterySection } from '../board/LaboratoryCard.jsx';
 
 /**
  * The ink the chart's lines are drawn in on the parchment: `--color-ui-ink`'s value, written out.
@@ -129,10 +127,9 @@ function boxOf(layout, id) {
 const growMsOf = (book, through) => (through || []).reduce((sum, k) => sum + (Number(book.entryOf(k)?.def?.grows?.afterMs) || 0), 0);
 
 /**
- * The card a box shows while the pointer rests on it: what it is, what you have, this run's totals;
- * its mastery unless the inspection pane already shows it (`paneShows`).
+ * The card a box shows while the pointer rests on it: what it is, what you have, this run's totals.
  */
-const EntryCard = ({ book, entry, node, have, startName, got, hint, paneShows }) => {
+const EntryCard = ({ book, entry, node, have, startName, got, hint }) => {
     const lines = [];
     if (have != null) {
         const need = node.side === 'in' ? needText(node.need) : null;
@@ -149,7 +146,6 @@ const EntryCard = ({ book, entry, node, have, startName, got, hint, paneShows })
     if (starts.length) lines.push(t('encyclopedia.alsoFrom', { ways: starts.map(w => t(`encyclopedia.via.${w}`)).join(', ') }));
     // A Guild Hall track's every rank, which its box has room only to sum up.
     if (node.ranks) lines.push(t('encyclopedia.hallRanks', { star: node.star ?? '', ranks: ranksText(node.ranks) }));
-    const mastery = paneShows ? null : entryMasteryOf(entry);
     return (
         <div data-codex-card={entry.key} className="flex flex-col gap-1">
             {entry.kind === KIND.ITEM && <ItemInfo item={entry.def} name={false} details />}
@@ -160,7 +156,6 @@ const EntryCard = ({ book, entry, node, have, startName, got, hint, paneShows })
                 <p className="text-white/85 leading-snug">{t('encyclopedia.stations', { count: entry.members.length, names: entry.members.map(k => book.nameOf(k)).join(', ') })}</p>
             )}
             {lines.map(line => <div key={line} className="text-white">{line}</div>)}
-            {mastery && <MasterySection mastery={mastery} />}
             {hint &&<div className="ui-text-small text-white/55">{hint}</div>}
         </div>
     );
@@ -277,7 +272,7 @@ const LineWord = memo(function LineWord({ word, book }) {
  * when you have fewer), or how many its line gives ("×4 · 70% base", as the card: amount, then
  * odds); the collected tick. Resting the pointer on it shows its card.
  */
-const ChartNode = memo(function ChartNode({ book, box, entry, focused, collected, have, startName, got, paneShows, onPick, onHover }) {
+const ChartNode = memo(function ChartNode({ book, box, entry, focused, collected, have, startName, got, onPick, onHover }) {
     const node = box.node;
     const need = node.side === 'in' ? needText(node.need) : null;
     const short = need != null && have != null && have < need;
@@ -286,7 +281,7 @@ const ChartNode = memo(function ChartNode({ book, box, entry, focused, collected
     const grows = node.side === 'in' ? 'encyclopedia.growIn' : 'encyclopedia.growOut';
     const hint = node.repeat ? null : (node.grown || node.farOpen) && node.side !== 'start' ? t('encyclopedia.fold') : node.canGrow ? t(grows) : null;
     return (
-        <Tooltip title={entry.name} content={<EntryCard book={book} entry={entry} node={node} have={have} startName={startName} got={got} hint={hint} paneShows={paneShows} />} maxWidth={300}>
+        <Tooltip title={entry.name} content={<EntryCard book={book} entry={entry} node={node} have={have} startName={startName} got={got} hint={hint} />} maxWidth={300}>
             <button
                 type="button"
                 data-codex-node={node.id}
@@ -382,10 +377,8 @@ const Links = memo(function Links({ layout, lit }) {
  * @param {{ left, top, width, height, reserveLeft?, reserveRight? }} props.rect  the window, in the
  *   book's pixels; `reserveLeft` and `reserveRight` strips on its sides (under the inspection pane,
  *   under a panel) where the focus is never kept
- * @param {string|null} props.paneKey  the entry whose mastery dial the inspection pane's card shows:
- *   its box's hover card leaves the dial out
  */
-export const ChartView = ({ book, chart, metrics, rect, focusAt, glide, got, heroes, startName, paneKey = null, onNode, onStem }) => {
+export const ChartView = ({ book, chart, metrics, rect, focusAt, glide, got, heroes, startName, onNode, onStem }) => {
     const growText = useCallback((label) => lengthText(growMsOf(book, label.through)), [book]);
     const layout = useMemo(() => layoutChart(chart, metrics, growText), [chart, metrics, growText]);
     // The box under the pointer, and what of the chart lies on its path to the start: no new layout.
@@ -549,7 +542,6 @@ export const ChartView = ({ book, chart, metrics, rect, focusAt, glide, got, her
                             have={haveOf(entry)}
                             startName={startName}
                             got={got}
-                            paneShows={entry.key === paneKey}
                             onPick={onNode}
                             onHover={setHoverAt}
                         />

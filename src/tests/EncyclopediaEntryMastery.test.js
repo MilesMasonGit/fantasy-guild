@@ -122,16 +122,14 @@ describe('⭐ mastery on the Encyclopedia entry, no Mastery list', () => {
         expect(q(openAt(itemKey('item_iron_ore')).container, '[data-codex-entry-mastery]')).toBeNull();
     });
 
-    it('resting on the Oak\'s box shows its card with the same dial (with the pane shut: open, the pane shows it)', () => {
+    it('resting on the Oak box shows its card without the dial: the toolbar holds it', () => {
         setLevel(OAK, 7);
         const { container } = openAt(tokenKey(OAK));
         fireEvent.click(q(container, '[data-codex-pane] [data-card-close]'));
         const box = q(container, '[data-codex-node][data-codex-side="start"]');
         fireEvent.pointerEnter(box, { pointerType: 'mouse', buttons: 0, clientX: 10, clientY: 10 });
-        const card = document.body.querySelector(`[role="tooltip"] [data-card-block="mastery"][data-mastery-kind="${OAK}"]`);
-        expect(card).not.toBeNull();
-        expect(card.querySelector('[data-mastery-dial]').getAttribute('data-mastery-dial')).toBe('7');
-        // The old text lines are gone.
-        expect(document.body.querySelector('[role="tooltip"]').textContent).not.toMatch(/level 7 of 99/);
+        expect(document.body.querySelector('[role="tooltip"] [data-codex-card]')).not.toBeNull();
+        expect(document.body.querySelector('[role="tooltip"] [data-card-block="mastery"]')).toBeNull();
+        expect(q(container, `[data-codex-toolbar] [data-codex-entry-mastery="${OAK}"] [data-mastery-dial]`).getAttribute('data-mastery-dial')).toBe('7');
     });
 });
