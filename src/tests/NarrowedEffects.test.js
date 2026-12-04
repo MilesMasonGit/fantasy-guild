@@ -262,9 +262,8 @@ describe('the palette declares both, rather than inferring them', () => {
             // Quiet's (`Hideouts.caughtChanceAt`) the Hideout's skill, Crime only.
             EFFECT_TYPES.QUIET,
             // The other gathering signature perks' readers pass the worked Token's skill: Free
-            // Replant (`Fields.harvested`), Grove Felling (`GroveFelling.afterFall`) and Better Catch
-            // (`Fishing.catchOf`).
-            EFFECT_TYPES.FREE_REPLANT, EFFECT_TYPES.GROVE_FELLING, EFFECT_TYPES.BETTER_CATCH,
+            // Replant (`Fields.harvested`) and Better Catch (`Fishing.catchOf`).
+            EFFECT_TYPES.FREE_REPLANT, EFFECT_TYPES.BETTER_CATCH,
             // Second Recipe's (`SecondRecipe.holdsSecondRecipe`, the Many Hands perk) the station's work skill.
             EFFECT_TYPES.SECOND_RECIPE,
             // The work specials (pending until their readers are built) are read at the cycle's Token

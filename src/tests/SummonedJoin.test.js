@@ -44,8 +44,8 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
  * (870 C2): a Summoned worker works only at its own skills and never fights, so one with Crime robs a
  * Hideout (Crime work is no fight) but is refused the guard a catch sets and the camp it robs. Every
  * cycle it finishes spends one charge, whatever the cycle did: a theft, a caught theft, a theft's
- * Echo (none more), a tree whose fall fells its grove, a cycle Refresh keeps the Token's charges
- * for. Its stolen coins land as a hero's do.
+ * Echo (none more), a cycle its own trait or a building's Refresh keeps the Token's charges for.
+ * Its stolen coins land as a hero's do.
  *
  * The content keeps summons to gathering (content_summoning.md, ruling 2; the summon audit names a
  * Crime summon): the Rogue here pins what the engine does if one is ever written.
@@ -61,7 +61,7 @@ const provides = (id, type, value, extra = {}) => ({
     payload: { type, bucket: 'flat', value, ...extra }
 });
 registerEffects({
-    sj_grove_feller: { id: 'sj_grove_feller', name: 'SJ Grove Feller', statements: [provides('stm_sj_gf', EFFECT_TYPES.GROVE_FELLING, 100, { category: 'forestry' })] }
+    sj_evergreen_oak: { id: 'sj_evergreen_oak', name: 'SJ Evergreen Oak', statements: [provides('stm_sj_eo', EFFECT_TYPES.REFRESH, 100, { category: 'forestry' })] }
 });
 
 const works = (id) => ({ id: `stm_${id}_works`, keyword: KEYWORD.STATION, payload: { skill: 'crime', stationKind: HIDEOUT_KIND } });
@@ -118,7 +118,7 @@ registerTokenTypes({
     },
     sj_summoned_feller: {
         id: 'sj_summoned_feller', name: 'SJ Summoned Feller', rarity: 'common', theme: 'fixture', sprite: 's_occult',
-        summon: { of: 'sj_goblin', skills: { forestry: 99 }, trait: { effectId: 'sj_grove_feller', scale: 1 } }
+        summon: { of: 'sj_goblin', skills: { forestry: 99 }, trait: { effectId: 'sj_evergreen_oak', scale: 1 } }
     }
 });
 
@@ -126,9 +126,7 @@ const HIDEOUT_AT = { x: 800, y: 500 };
 const CAMP_AT = { x: 960, y: 500 };
 const CIRCLE_AT = { x: 300, y: 900 };
 const BESIDE_HIDEOUT = { x: 800, y: 660 };
-// A standard Token's art radius is 64: two trees touch at 128 apart or less.
 const OAK_AT = { x: 800, y: 500 };
-const OAK_TOUCHING = { x: 910, y: 500 };
 
 const coinsIn = () => SpriteLayer.countOnBoard(COIN_ITEM_ID) + (Number(GameState.state.progress.coins) || 0);
 
@@ -248,20 +246,19 @@ describe('⭐ a Summoned worker with Crime robs a Hideout: Crime work is no figh
 });
 
 describe('⭐ the gathering perks charge a Summoned worker one cycle a cycle', () => {
-    it('⭐ Grove Felling as its trait: the cycle whose fall fells the grove spends one charge, however many trees fall', () => {
-        // The worked tree holds its last charge, so the next cycle fells it; its neighbour is full.
+    it('⭐ Refresh as its trait: a tree on its last charge never falls, and every cycle still spends one of its own', () => {
+        // The worked tree holds its last charge: without the trait the next cycle would fell it.
         const worked = placeAt(BoardState.createTokenInstance('sj_oak', 1), OAK_AT.x, OAK_AT.y);
-        const kin = placeAt('sj_oak', OAK_TOUCHING.x, OAK_TOUCHING.y);
         TileModifiers.rebuildAll();
         const feller = summon('sj_summoned_feller');
         expect(Orders.orderAt(feller.id, OAK_AT).success).toBe(true);
         for (let ms = 0; ms < 20_000 && !(worked.cycleElapsedMs > 0); ms += 100) BoardRunner.tick(100);
         const before = feller.summon.charges;
-        const { done } = cyclesOf(feller.id, 1, 5000);
-        expect(done).toHaveLength(1);
-        expect(Respawn.isResting(worked)).toBe(true);
-        expect(Respawn.isResting(kin)).toBe(true);
-        expect(feller.summon.charges).toBe(before - 1);
+        const { done } = cyclesOf(feller.id, 2, 5000);
+        expect(done).toHaveLength(2);
+        expect(Respawn.isResting(worked)).toBe(false);
+        expect(worked.usesRemaining).toBe(1);
+        expect(feller.summon.charges).toBe(before - 2);
     });
 
     it('a cycle Refresh keeps the Token\'s charges for still spends the Summoned worker\'s', () => {

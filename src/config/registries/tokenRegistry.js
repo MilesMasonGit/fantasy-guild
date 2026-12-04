@@ -27,7 +27,7 @@ import { resolveSpritePath } from '../../utils/AssetManager.js';
 import { summonLook } from './summonLook.js';
 import { EFFECTS } from './effectRegistry.js';
 import { expandBearer } from '../../systems/effects/effectLibrary.js';
-import { migrateStatements } from '../../systems/effects/effectMigration.js';
+import { admitStatements } from '../../systems/effects/effectMigration.js';
 import { standsOnWords, campGroundWords } from '../../systems/atlas/TerrainMap.js';
 import { neverWearsOut, ENEMY_USES } from '../../systems/core/wearRule.js';
 import { RETIRED_WATER_TOKENS } from './fishingSpots.js';
@@ -49,9 +49,9 @@ function loadJsonTokens() {
                     if (RETIRED_WATER_TOKENS.includes(typeId)) continue;
                     if (!def.id) def.id = typeId;
                     // Library references become the statements the game runs on, once, here, so everything downstream keeps reading `def.statements`.
-                    // Inline statements lose the retired enemy flag and effect types here;
+                    // Inline statements lose the retired enemy flag and effect types, and the cut types, here;
                     // library statements already lost them in `effectRegistry`.
-                    tokens[typeId] = expandBearer(migrateStatements(def), EFFECTS);
+                    tokens[typeId] = expandBearer(admitStatements(def), EFFECTS);
                 }
             } catch (error) {
                 console.warn(`[TokenRegistry] Error loading token JSON from ${path}:`, error);
@@ -96,7 +96,7 @@ export function registerTokenTypes(definitions) {
     // `statements` (which most do, and which still work untouched) or an
     // `effects` reference into a fixture library registered beforehand.
     for (const [typeId, def] of Object.entries(definitions || {})) {
-        TOKENS[typeId] = expandBearer(migrateStatements(def), EFFECTS);
+        TOKENS[typeId] = expandBearer(admitStatements(def), EFFECTS);
     }
     tokenRegistryVersion++;
 }

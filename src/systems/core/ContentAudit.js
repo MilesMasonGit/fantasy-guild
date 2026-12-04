@@ -10,7 +10,8 @@ import { deriveTokenType } from '../../config/registries/tokenTypeDerivation.js'
 import { isOutputCurrency } from '../../config/registries/tokenConstants.js';
 import { getPaletteEntry } from '../../config/registries/modifierPalette.js';
 import { isEnemyDef, enemyProfileOf, LEFTOVER_ENEMY_FIELDS } from '../../config/registries/enemyProfile.js';
-import { EFFECTS, getEffect } from '../../config/registries/effectRegistry.js';
+import { EFFECTS, getEffect, cutRulesOf } from '../../config/registries/effectRegistry.js';
+import { CUT_EFFECT_TYPES } from '../effects/effectMigration.js';
 import { effectRefsOf, duplicateRefsOf, hasWorkingStatements, usedBy, statusBlockOf } from '../effects/effectLibrary.js';
 import { ITEMS, getItem } from '../../config/registries/itemRegistry.js';
 import { coinWorthFindings } from '../../config/registries/itemCoins.js';
@@ -365,6 +366,15 @@ function auditEffects(out) {
     const masteryEffects = new Set(masteryLadder().map(step => step.effectId));
     for (const [effectId, entry] of Object.entries(EFFECTS || {})) {
         const where = `Effect "${entry?.name || effectId}"`;
+
+        const cut = cutRulesOf(effectId);
+        if (cut.length) {
+            out.push(finding(where, `(allowed until the content pack lands) "${effectId}" carries ` +
+                `${cut.map(type => `a ${CUT_EFFECT_TYPES[type]} rule`).join(' and ')}, an effect cut from the game: ` +
+                'the rule gives nothing and is dropped as the game loads. Delete it in the CMS.'));
+            // Its only rules were cut: said once, above, not again as an empty name.
+            if (!statementsOf(entry).length) continue;
+        }
 
         if (!hasWorkingStatements(entry)) {
             out.push(finding(where,

@@ -1,17 +1,29 @@
 // Effect registry (loader)
 
 import { DatabaseManager } from '../DatabaseManager.js';
-import { migrateStatements } from '../../systems/effects/effectMigration.js';
+import { admitStatements, cutTypesIn } from '../../systems/effects/effectMigration.js';
+
+/** Each entry that arrived carrying a cut effect type, by id: the types its dropped rules had. */
+const CUT_RULES = new Map();
 
 /**
  * One entry on its way into the library, in the shape the game runs.
  *
- * ⚠️ The retired `target: 'enemy'` flag becomes the enemy role here, and a retired effect type the
- * type it was folded into (Can't Run Out is Refresh), on every entry — shipped and fixture alike — so
- * nothing downstream ever sees either. The CMS store runs the same function on its own copy.
+ * ⚠️ The retired `target: 'enemy'` flag becomes the enemy role here, a retired effect type the type
+ * it was folded into (Can't Run Out is Refresh), and a rule of a type cut from the game is dropped,
+ * on every entry — shipped and fixture alike — so nothing downstream ever sees any of them. What was
+ * dropped is kept by id for the boot audit to name ({@link cutRulesOf}).
  */
-function admit(entry) {
-    return migrateStatements(entry);
+function admit(effectId, entry) {
+    const cut = cutTypesIn(entry);
+    if (cut.length) CUT_RULES.set(effectId, cut);
+    else CUT_RULES.delete(effectId);
+    return admitStatements(entry);
+}
+
+/** The cut effect types entry `effectId` carried as authored, its rules dropped at load; none for most. */
+export function cutRulesOf(effectId) {
+    return CUT_RULES.get(effectId) || [];
 }
 
 /**
@@ -44,7 +56,7 @@ function loadJsonEffects() {
                     if (!entry.id) entry.id = effectId;
                 }
                 for (const [effectId, entry] of Object.entries(data)) {
-                    effects[effectId] = admit(entry);
+                    effects[effectId] = admit(effectId, entry);
                 }
             } catch (error) {
                 console.warn(`[EffectRegistry] Error loading effect JSON from ${path}:`, error);
@@ -74,7 +86,7 @@ export const EFFECTS = loadJsonEffects();
  */
 export function registerEffects(entries) {
     for (const [effectId, entry] of Object.entries(entries || {})) {
-        EFFECTS[effectId] = admit(entry);
+        EFFECTS[effectId] = admit(effectId, entry);
     }
     version++;
 }

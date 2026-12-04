@@ -112,7 +112,6 @@ the CMS, the Encyclopedia, Limes's lines and the docs. A source's own name
 | **Efficiency** | A recipe needs fewer of an input | `INPUT_COST` (a cost: negative is cheaper) | the recipe's input |
 | **Abundance** | A node comes back full with more charges: a vein refilled, a tree regrown, a Field ripe with more harvests (a brand-new node starts at its plain count) | `CROP_LOAD` | the Token |
 | **Free Replant** | A chance a Field's last harvest sows again with no seed (Farming perk) | `FREE_REPLANT` | the Token (a Field) |
-| **Grove Felling** | A chance a falling tree fells the touching trees of its kind (Forestry perk) | `GROVE_FELLING` | the Token (a tree) |
 | **Better Catch** | A chance a bite lands the next fish up (Fishing perk) | `BETTER_CATCH` | the Token (a water) |
 | **Recovery** | A defeated hero recovers sooner (owner, 2026-11-20) | `WOUND_TIME` (a time: negative is faster) | none: a Guild Hall star's rule |
 | **Lap Speed** | The Guild Hall's lap comes round sooner (owner, 2026-11-20) | `PASSIVE_LAP` (a time: negative is faster) | none: a Guild Hall star's rule |

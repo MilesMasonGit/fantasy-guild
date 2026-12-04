@@ -9,7 +9,7 @@ import { slotsOf } from '../../cms/src/engine/ledger/statementSlots.js';
 import { buildRateBook } from '../../cms/src/engine/ledger/rates.js';
 
 /**
- * ⭐ The four gathering signature perks as the CMS and the content agent meet them (brief 800 P1 and
+ * ⭐ The gathering signature perks as the CMS and the content agent meet them (brief 800 P1 and
  * P2): each a percent chance in the flat bucket with a skill to narrow to, in plain words on a Token,
  * on a hero and as a badge's tag; the perk audit asks for the skill when a perk leaves it out; and
  * the ledger's rate calculator lists each as an axis it does not model, never silently drops it.
@@ -19,7 +19,6 @@ import { buildRateBook } from '../../cms/src/engine/ledger/rates.js';
 const PERK_AXES = [
     { type: EFFECT_TYPES.REFRESH, label: 'Refresh', skill: 'mining' },
     { type: EFFECT_TYPES.FREE_REPLANT, label: 'Free Replant', skill: 'farming' },
-    { type: EFFECT_TYPES.GROVE_FELLING, label: 'Grove Felling', skill: 'forestry' },
     { type: EFFECT_TYPES.BETTER_CATCH, label: 'Better Catch', skill: 'fishing' }
 ];
 
@@ -58,8 +57,6 @@ describe('in plain words', () => {
             .toBe('A 100% chance a Mining cycle uses no charge.');
         expect(renderStatement(rule(EFFECT_TYPES.FREE_REPLANT, 100, { category: 'farming' }), { carried: true }))
             .toBe('A 100% chance a depleted Field replants itself, consuming no seeds.');
-        expect(renderStatement(rule(EFFECT_TYPES.GROVE_FELLING, 100, { category: 'forestry' }), { carried: true }))
-            .toBe('A 100% chance a falling tree fells the touching trees of its kind.');
         expect(renderStatement(rule(EFFECT_TYPES.BETTER_CATCH, 15, { category: 'fishing' }), { carried: true }))
             .toBe('A 15% chance a catch is the next fish up.');
         expect(effectTagText({ type: EFFECT_TYPES.BETTER_CATCH, bucket: 'flat', value: 15 })).toBe('Better Catch 15%');

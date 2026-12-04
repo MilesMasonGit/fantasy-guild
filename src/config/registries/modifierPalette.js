@@ -776,7 +776,7 @@ export const MODIFIER_PALETTE = [
         hint: 'A shrine\'s blessing: when a hero earns XP at a Token it reaches (a work cycle or a kill), every other hero working or fighting a Token in the same shrine\'s reach gets this many percent of it, in the same skill (a kill\'s, its combat style). A share is never shared again; heroes walking, idle or at home get none. Two shrines add up. In percent. Pick a skill to share only that work\'s XP. Only a Token\'s rule shares: on gear or a Hall star it does nothing.'
     },
 
-    // The gathering signature perks (Motherlode, Evergreen, Grove Feller, Master Angler): each a
+    // The gathering signature perks (Motherlode, Evergreen, Master Angler): each a
     // chance, so the perk is 100 and a star or gear may hold less. Read at the worked Token through
     // every scope, so a Token in reach may carry one too. Motherlode is Refresh, above.
     {
@@ -798,27 +798,6 @@ export const MODIFIER_PALETTE = [
         shape: MODIFIER_SHAPES.PROC,
         group: 'Support',
         hint: 'A chance that the harvest which ends a ripe Field sows the same crop again at once, owing no seed and needing none in the Bank: at 100% the Field replants itself every time. In percent. A Field whose pick the player has changed sows the new crop as usual.'
-    },
-    {
-        /**
-         * Read by `GroveFelling.afterFall` once per tree that falls to its Stump at the end of a
-         * successful cycle: on a hit, the lasting trees of its type whose drawn bodies touch it fall
-         * too, each paying one cycle's output and XP to the hero who felled the first.
-         */
-        type: EFFECT_TYPES.GROVE_FELLING,
-        reads: {
-            up: (n) => `have a ${n} chance a falling tree fells the touching trees of its kind`,
-            down: (n) => `have ${n} less chance a falling tree fells the touching trees of its kind`
-        },
-        label: 'Grove Felling',
-        explains: 'A chance a falling tree fells the touching trees of its kind, each paid',
-        when: 'never',
-        scales: 'value',
-        buckets: ['flat'],
-        categories: 'skill',
-        shape: MODIFIER_SHAPES.PROC,
-        group: 'Support',
-        hint: 'A chance that a tree falling to its Stump (a Token that regrows when it runs out) fells the trees of the same kind touching it, not the whole reach. Each felled tree pays the hero one cycle\'s output and XP and becomes its own Stump; a felled tree fells nothing more. In percent, rolled once a fall.'
     },
     {
         /**

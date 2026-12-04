@@ -25,6 +25,7 @@ import { chestFindings } from '../../../src/config/registries/chestTables.js';
 import { pendingRowsIn, pendingMessage } from '../../../src/systems/core/specialsRule.js';
 import { statementsOf } from '../../../src/systems/effects/statements.js';
 import { expandBearer } from '../../../src/systems/effects/effectLibrary.js';
+import { CUT_EFFECT_TYPES, cutTypesIn } from '../../../src/systems/effects/effectMigration.js';
 
 export const PACK_FORMAT = 'fantasy-guild-change-pack';
 export const PACK_VERSION = 1;
@@ -282,6 +283,18 @@ function packPendingErrors(entries) {
 }
 
 /**
+ * The rules an entry writes of an effect type cut from the game (`CUT_EFFECT_TYPES`), as sentences:
+ * an effect's, an item's or Token's own, a Guild Hall star's ranks'. The shipped data may still hold
+ * one until its own pack lands (the game drops it at load); a pack never writes one.
+ */
+function cutTypeErrors(kind, value, label) {
+    const statements = kind === 'hallStar'
+        ? (Array.isArray(value.ranks) ? value.ranks : []).flatMap((rank) => (Array.isArray(rank?.rules) ? rank.rules : []))
+        : statementsOf(value);
+    return cutTypesIn({ statements }).map((type) => `${label} carries a ${CUT_EFFECT_TYPES[type]} rule, an effect cut from the game: leave it out.`);
+}
+
+/**
  * Check a parsed pack. Returns `{ ok: true }` or `{ ok: false, errors: [...] }`, each error a
  * sentence an agent can act on. `fileName`, when given, must be `<pack id>.json`.
  */
@@ -361,6 +374,7 @@ export function validatePack(pack, { fileName } = {}) {
                 if (kind === 'item') errors.push(...(drinkScroll.get(id) || []).map((message) => `${label} ${message}`));
                 if (kind === 'item') errors.push(...(chests.get(id) || []).map((message) => `${label} ${message}`));
                 if (pending.has(`${kind}:${id}`)) errors.push(`${label} ${pending.get(`${kind}:${id}`)}.`);
+                if (['effect', 'item', 'token', 'hallStar'].includes(kind)) errors.push(...cutTypeErrors(kind, value, label));
             }
         }
         if (kind === 'skillPerks' && typeof id === 'string' && id && !isSkillId(id)) {
