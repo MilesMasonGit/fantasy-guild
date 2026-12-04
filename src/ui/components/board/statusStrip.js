@@ -17,7 +17,7 @@ const STATES = new Set(Object.values(STRIP_STATE));
 /** The kinds a strip can carry. A shrine's lit time is not one: it burns down rather than heads somewhere. */
 const STRIP_KINDS = new Set([
     TIMER_KIND.DEMOLITION, TIMER_KIND.LEAVE, TIMER_KIND.SPAWN, TIMER_KIND.GROW, TIMER_KIND.REGROW, TIMER_KIND.RIPEN,
-    TIMER_KIND.REFRESH, TIMER_KIND.PRODUCE
+    TIMER_KIND.REFRESH
 ]);
 
 /** Time left as a clock: `0:40`, `12:05`, `1:02:30`. */

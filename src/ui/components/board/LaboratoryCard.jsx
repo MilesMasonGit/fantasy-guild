@@ -1,3 +1,4 @@
+import { createContext, useContext } from 'react';
 import { Tooltip } from '../base/Tooltip.jsx';
 import { TargetChoice, TargetList } from './TargetSelector.jsx';
 import { Section, Heading } from './cardParts.jsx';
@@ -22,8 +23,12 @@ const kindTarget = (node, skillName) => ({ ...node, sub: node.level != null ? `$
  * its buff (its rules on hover), or that the kind is fully mastered. The steps held on hover over
  * the dial and the name. `title`: the section's heading.
  */
+/** Provided true around a card that must leave its mastery section out (the Encyclopedia's pane: its toolbar shows the dial). */
+export const MasteryHiddenContext = createContext(false);
+
 export const MasterySection = ({ mastery, title = 'Mastery' }) => {
-    if (!mastery) return null;
+    const hidden = useContext(MasteryHiddenContext);
+    if (!mastery || hidden) return null;
     const held = mastery.held.map(s => `${s.level}: ${s.buff}`);
     const heldTip = held.length
         ? [t('science.card.held', { kind: mastery.name }), ...held]
