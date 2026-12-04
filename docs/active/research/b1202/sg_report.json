@@ -1,0 +1,161 @@
+{
+ "shots": [
+  {
+   "name": "Hazel Glen",
+   "region": "region_2",
+   "cellId": "1,-1",
+   "unopened": false,
+   "count": 24,
+   "laid": 10,
+   "closestLaid": 214,
+   "spawners": [
+    "oak_forest 4/4",
+    "tide_pool 1/1",
+    "tide_pool 1/1",
+    "crab_rocks 3/3",
+    "toxic_pool 1/1"
+   ],
+   "byType": {
+    "token_oak_forest": 1,
+    "token_blueberry_bush": 1,
+    "token_coal_vein": 1,
+    "token_copper_ore_vein": 1,
+    "token_stone_outcrop": 1,
+    "token_wild_lavender": 1,
+    "token_tide_pool": 2,
+    "token_crab_rocks": 1,
+    "token_toxic_pool": 1,
+    "token_guild_hall": 1,
+    "token_oak_tree": 4,
+    "token_crab": 3,
+    "token_fishing_spot": 3,
+    "token_water_elemental": 2,
+    "token_toxic_frog": 1
+   }
+  },
+  {
+   "name": "Golden Meadow",
+   "region": "region_3",
+   "cellId": "0,-1",
+   "unopened": false,
+   "count": 29,
+   "laid": 14,
+   "closestLaid": 176,
+   "spawners": [
+    "apple_orchard 2/2",
+    "oak_forest 4/4",
+    "cow_pasture 3/3",
+    "queens_hive 1/1",
+    "smoking_crater 1/1"
+   ],
+   "byType": {
+    "token_iron_ore_vein": 4,
+    "token_apple_orchard": 1,
+    "token_blackberry_bush": 1,
+    "token_blueberry_bush": 1,
+    "token_cherry_tree": 1,
+    "token_clay_deposit": 1,
+    "token_grapevine": 1,
+    "token_oak_forest": 1,
+    "token_cow_pasture": 1,
+    "token_queens_hive": 1,
+    "token_smoking_crater": 1,
+    "token_guild_hall": 1,
+    "token_oak_tree": 4,
+    "token_apple_tree": 2,
+    "token_cow": 3,
+    "token_fishing_spot": 3,
+    "token_queen_bee": 1,
+    "token_fire_elemental_chief": 1
+   }
+  },
+  {
+   "name": "Honey Hill",
+   "region": "region_4",
+   "cellId": "-1,0",
+   "unopened": false,
+   "count": 25,
+   "laid": 8,
+   "closestLaid": 407,
+   "spawners": [
+    "fir_forest 4/4",
+    "oak_forest 4/4",
+    "alpha_den 1/1",
+    "basking_stone 1/1",
+    "ember_vents 3/3"
+   ],
+   "byType": {
+    "token_fir_forest": 1,
+    "token_oak_forest": 1,
+    "token_grapevine": 1,
+    "token_stone_outcrop": 1,
+    "token_wishing_well": 1,
+    "token_alpha_den": 1,
+    "token_basking_stone": 1,
+    "token_ember_vents": 1,
+    "token_guild_hall": 1,
+    "token_oak_tree": 4,
+    "token_fir_tree": 4,
+    "token_fire_elemental": 3,
+    "token_fishing_spot": 3,
+    "token_wolf_alpha": 1,
+    "token_big_lizard": 1
+   }
+  },
+  {
+   "name": "Foxglove Heath",
+   "region": "region_5",
+   "cellId": "1,0",
+   "unopened": false,
+   "count": 24,
+   "laid": 10,
+   "closestLaid": 181,
+   "spawners": [
+    "frog_pond 3/3",
+    "slime_pit 1/1",
+    "slime_puddle 3/3",
+    "thorn_thicket 3/3"
+   ],
+   "byType": {
+    "token_wild_lavender": 5,
+    "token_copper_ore_vein": 1,
+    "token_frog_pond": 1,
+    "token_slime_pit": 1,
+    "token_slime_puddle": 1,
+    "token_thorn_thicket": 1,
+    "token_guild_hall": 1,
+    "token_frog": 3,
+    "token_small_slime": 3,
+    "token_thorn_elemental": 3,
+    "token_fishing_spot": 3,
+    "token_greater_slime": 1
+   }
+  }
+ ],
+ "order": [
+  "1,-1",
+  "0,-1",
+  "-1,0",
+  "1,0",
+  "0,1",
+  "-1,1"
+ ],
+ "scenes": [
+  {
+   "ok": true,
+   "places": 6
+  },
+  {
+   "ok": true,
+   "places": 5
+  },
+  {
+   "ok": true,
+   "places": 4
+  },
+  {
+   "ok": true,
+   "places": 3
+  }
+ ]
+}
