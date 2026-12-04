@@ -67,7 +67,9 @@ const VIEWS = {
         close: async (page) => { await page.key('Escape', 'Escape', 27); }
     },
     codex: {
-        scope: '[data-codex-chart]', pan: '[data-codex-chart]', pick: '[data-codex-chart] button',
+        // The chart glides on a pick only when the box is out of sight: its glide is "Back to start"
+        // after the chart is dragged away (`home`).
+        scope: '[data-codex-chart]', pan: '[data-codex-chart]', pick: '[data-codex-chart] button', home: '[data-codex-home]',
         open: async (page) => {
             await clickText(page, 'encyclopedia');
             await sleep(1500);
@@ -101,20 +103,23 @@ function faultsOf(verdicts, rest = null) {
 /**
  * Run every moving case in a fresh tab of `chrome` on the server at `url`. Returns rows
  * `{ id, what, judged, faults, note }`; `judged` counts picture-frames (or shots, or spots).
+ * `app`: a page already open on a game in play (the desktop app, `bench/crispApp.mjs`): no new
+ * guild, the game left running, nothing that would change the game itself (no walk, no carried
+ * Token); every picture swapped for the judging is put back.
  */
-export async function runMovingCases(chrome, url, { dpr = 1, sharp, verbose = false, keep = null, only = null, log = console.log } = {}) {
+export async function runMovingCases(chrome, url, { dpr = 1, sharp, verbose = false, keep = null, only = null, log = console.log, app = null } = {}) {
     const rows = [];
-    const want = (id) => !only || only.includes(id);
-    const page = await chrome.newPage();
+    const want = (id) => (!only || only.includes(id)) && !(app && (id === 'walk' || id === 'drag'));
+    const page = app || await chrome.newPage();
     const judgeAll = async (shot, margin = 2) => {
         const boxes = await page.evaluate(CODED_BOXES);
         return boxes.map(box => ({ b: box.b, box, ...judgeCoded(shot, box, { dpr, margin }) }));
     };
     try {
-        await newGuild(page, url);
+        if (!app) await newGuild(page, url);
         const fit = await page.evaluate(`Number(document.querySelector('[data-board-scale]').dataset.boardScale)`);
-        log(`moving cases: a new guild, the mat at fit ${fit}, ${dpr} device px a CSS px`);
-        await page.evaluate('(window.__perf.game.GameLoop.stop(), true)');
+        log(`moving cases: ${app ? 'the game in play' : 'a new guild'}, the mat at fit ${fit}, ${dpr} device px a CSS px`);
+        if (!app) await page.evaluate('(window.__perf.game.GameLoop.stop(), true)');
         await page.send('LayerTree.enable');
         let layers = 0;
         page.on('LayerTree.layerTreeDidChange', (p) => { layers = (p.layers || []).filter(l => l.drawsContent).length; });
@@ -131,6 +136,18 @@ export async function runMovingCases(chrome, url, { dpr = 1, sharp, verbose = fa
             const t = tally(vs);
             const steps = [...new Set(vs.filter(v => v.verdict !== 'unseen').map(v => v.step))].sort((a, b) => a - b);
             rows.push({ id: 'rest', what: 'every picture on the mat at rest (Tokens, heroes, ground and life canvases): uneven counts, blended is said (a layer over the ground reads as one)', judged: t.judged, faults: t.uneven, note: `${t.exact} exact, ${t.uneven} uneven, ${t.blended} blended; device px a texel ${steps.join(', ')}; composited layers ${before} (${layers} coded)` });
+            await page.evaluate(CODED_OFF);
+            await sleep(400);
+        }
+
+        // heroes: every hero on the mat where it stands now, its art judged (nothing moved).
+        if (want('heroes')) {
+            await page.evaluate(CODED_ON({ scope: '[data-board-origin]', selector: '[data-board-hero] img' }));
+            await sleep(400);
+            const vs = await judgeAll(await grab(page, sharp, dpr), 0);
+            const t = tally(vs);
+            const at = await page.evaluate(`[...document.querySelectorAll('[data-board-hero]')].map(h => { const r = h.getBoundingClientRect(); return (r.left * devicePixelRatio % 1).toFixed(3) + ',' + (r.top * devicePixelRatio % 1).toFixed(3); })`);
+            rows.push({ id: 'heroes', what: 'every hero on the mat where it stands (nothing moved): figures not drawn pixel for texel', judged: t.judged, faults: t.uneven + t.blended, note: `${t.exact} exact, ${t.uneven} uneven, ${t.blended} blended; their boxes' device-px fractions ${at.join(' ')}` });
             await page.evaluate(CODED_OFF);
             await sleep(400);
         }
@@ -286,13 +303,13 @@ export async function runMovingCases(chrome, url, { dpr = 1, sharp, verbose = fa
                 const pictures = [...rest.values()].filter(q => q !== 'unseen').length;
                 rows.push({ id: `pan-${id}`, what: `the ${id === 'codex' ? 'Encyclopedia chart' : id === 'hall' ? 'Guild Hall star map' : 'Atlas'} dragged one device pixel a step, 16 steps: picture-frames not exact`, judged, faults, note: `${pictures} pictures judged at rest, ${[...rest.values()].filter(q => q === 'uneven').length} uneven there` });
             }
-            if (v.pick) rows.push(await glideCase(page, sharp, dpr, id, v, rest, judgeAll));
+            if (v.pick) rows.push(await glideCase(page, sharp, dpr, id, v, rest, judgeAll, at));
             await page.evaluate(CODED_OFF);
             await v.close(page);
             await sleep(1500);
         }
     } finally {
-        await page.close();
+        if (!app) await page.close();
     }
     if (verbose) for (const r of rows) log(JSON.stringify(r));
     return rows;
@@ -415,8 +432,18 @@ async function skyCase(page, sharp, dpr) {
 }
 
 /** A picked star or chart box glides into view: every picture judged in the shots taken mid-glide. */
-async function glideCase(page, sharp, dpr, id, v, rest, judgeAll) {
+async function glideCase(page, sharp, dpr, id, v, rest, judgeAll, ground) {
     const targets = await page.evaluate(`[...document.querySelectorAll(${JSON.stringify(v.pick)})].map(b => { const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }).filter(p => p.x > 150 && p.x < innerWidth - 150 && p.y > 150 && p.y < innerHeight - 150)`);
+    // The view dragged well away from where it starts, so the way back is a long glide.
+    const dragAway = async (k) => {
+        if (!ground) return;
+        const dx = (k % 2 ? -1 : 1) * 230, dy = 120;
+        await page.mouse('mouseMoved', ground.x, ground.y);
+        await page.mouse('mousePressed', ground.x, ground.y, { button: 'left', buttons: 1, clickCount: 1 });
+        for (let i = 1; i <= 12; i++) { await page.mouse('mouseMoved', ground.x + dx * i / 12, ground.y + dy * i / 12, { buttons: 1, button: 'left' }); await sleep(20); }
+        await page.mouse('mouseReleased', ground.x + dx, ground.y + dy, { button: 'left', buttons: 0, clickCount: 1 });
+        await sleep(400);
+    };
     let judged = 0, faults = 0;
     // The two farthest from the middle: the longest glides.
     const mid = await page.evaluate('({ x: innerWidth / 2, y: innerHeight / 2 })');
@@ -426,14 +453,16 @@ async function glideCase(page, sharp, dpr, id, v, rest, judgeAll) {
     // is made) or a script's Web Animation alike.
     await page.evaluate(`(() => {
         const inView = (el) => !!el?.closest?.(${JSON.stringify(v.scope)});
-        const slow = (a) => { try { a.playbackRate = 0.1; } catch { /* finished */ } };
+        const slow = (a) => { try { a.playbackRate = 0.1; window.__crispSlow.n++; } catch { /* finished */ } };
         const animate = Element.prototype.animate;
-        window.__crispSlow = { animate, run: (e) => { if (inView(e.target)) for (const a of e.target.getAnimations()) slow(a); } };
+        window.__crispSlow = { n: 0, animate, run: (e) => { if (inView(e.target)) for (const a of e.target.getAnimations()) slow(a); } };
         Element.prototype.animate = function (...args) { const a = animate.apply(this, args); if (inView(this)) slow(a); return a; };
         document.addEventListener('transitionrun', window.__crispSlow.run, true);
         return true;
     })()`);
-    for (const t of targets.slice(0, 2)) {
+    const home = v.home ? await page.evaluate(`(() => { const b = document.querySelector(${JSON.stringify(v.home)}); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`) : null;
+    for (const [k, t] of (home ? [home, home] : targets.slice(0, 2)).entries()) {
+        if (home) await dragAway(k);
         await page.click(t.x, t.y);
         await sleep(150);
         const t0 = Date.now();
@@ -444,6 +473,7 @@ async function glideCase(page, sharp, dpr, id, v, rest, judgeAll) {
         }
         await sleep(2000);
     }
-    await page.evaluate(`(() => { const s = window.__crispSlow; if (s) { Element.prototype.animate = s.animate; document.removeEventListener('transitionrun', s.run, true); delete window.__crispSlow; } return true; })()`);
-    return { id: `glide-${id}`, what: `the ${id === 'codex' ? 'chart' : 'star map'} gliding onto a picked ${id === 'codex' ? 'box' : 'star'} (two picks, the glide slowed to 3 s): picture-frames not exact mid-glide`, judged, faults, note: targets.length ? '' : 'nothing to pick: not judged' };
+    const glides = await page.evaluate(`(() => { const s = window.__crispSlow; if (!s) return 0; Element.prototype.animate = s.animate; document.removeEventListener('transitionrun', s.run, true); delete window.__crispSlow; return s.n; })()`);
+    const what = home ? 'the chart gliding back to its start after a drag away (twice' : 'the star map gliding onto a picked star (two picks';
+    return { id: `glide-${id}`, what: `${what}, the glide slowed tenfold): picture-frames not exact mid-glide`, judged, faults, note: home || targets.length ? `${glides} glide${glides === 1 ? '' : 's'} played` : 'nothing to pick: not judged' };
 }

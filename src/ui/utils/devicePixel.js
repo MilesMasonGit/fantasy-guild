@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+
 /**
  * Drawing on whole device pixels. The game's own positions stay exact; only what is drawn rounds.
  *
@@ -13,6 +15,22 @@
 export function devicePixelRatioNow() {
     const r = globalThis.devicePixelRatio;
     return Number.isFinite(r) && r > 0 ? r : 1;
+}
+
+/**
+ * The device pixel ratio, kept current: a window moved to a screen of another scale, or the scale
+ * changed, draws again (a `resolution` media query that stops matching says so).
+ */
+export function useDevicePixelRatio() {
+    const [ratio, setRatio] = useState(devicePixelRatioNow);
+    useEffect(() => {
+        const mq = typeof globalThis.matchMedia === 'function' ? globalThis.matchMedia(`(resolution: ${ratio}dppx)`) : null;
+        if (!mq?.addEventListener) return undefined;
+        const changed = () => setRatio(devicePixelRatioNow());
+        mq.addEventListener('change', changed);
+        return () => mq.removeEventListener('change', changed);
+    }, [ratio]);
+    return ratio;
 }
 
 /**

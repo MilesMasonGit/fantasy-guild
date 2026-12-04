@@ -759,13 +759,25 @@ layers of its own). Along every row and column a texel bounded by its two neighb
 picture's whole step in device pixels (`uneven` when not: a size that is not whole can be nothing
 else), and a colour no texel has is a blend (`blended`: a fault where the picture was exact at rest,
 since a translucent layer over a picture reads as a blend too). Cases, each a count of faults:
-`rest` (every picture on the mat, uneven only), `spots` (the hero on 48 sub-pixel phases), `walk` (the
-hero walking to far bare ground it was dropped on, 4 s), `drag` (a Token carried a device pixel a
+`rest` (every picture on the mat, uneven only), `heroes` (every hero where it stands, nothing moved),
+`spots` (the hero set down through the engine on 256 places: 16 phases a sixteenth of a device px
+apart on each axis, the half included, from four places, with an animation sheet and with a still
+portrait; the hero cases give the new guild's first hero an animation sheet, since a sheet's frame is
+moved inside the box by a transform of its own and a box on a half device px drew its rows 1 and 3 px
+tall, 2026-12-03), `walk` (the hero walking to far bare ground it was dropped on, 4 s), `drag` (a Token carried a device pixel a
 step: its ghost; how often the ghost jumps more than 2 px is said, not judged), `sky` (the Hall's
 drifting stars, 8 shots, by the share of pixels in the star tile's own colours), `pan-hall`,
 `pan-atlas`, `pan-codex` (each view dragged a device pixel a step, 16 steps) and `glide-hall`,
-`glide-codex` (the view gliding onto a picked star or box, slowed tenfold by a page style so the
-shots land in it). Before figures (2026-12-03, Chrome 158, `docs/active/design_pixel_perfect.md`):
+`glide-codex` (the sky gliding onto a picked star, the chart gliding back to its start after a drag
+away; every animation started in the view, transition or script, plays at a tenth of its rate so the
+shots land in it).
+
+**Inside the desktop app**: `node bench/crispApp.mjs --port=9333` attaches to a test build started
+with `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9333` and runs, on the game in
+play, the cases that change nothing in the game (`rest`, `heroes`, `spots` by moving the hero's box
+only, the sky, the pans and glides) plus `shift` (the Atlas and the chart dragged a pixel at a time
+must be the same picture moved, with the real looks); it prints the window's size and device pixel
+ratio first. The steps are at the top of the file. Before figures (2026-12-03, Chrome 158, `docs/active/design_pixel_perfect.md`):
 at 1920 × 1080, 100 %: `sky` 8 of 8, `glide-hall` 22 of 346, `glide-codex` 51 of 121, every other
 case 0; at 1536 × 864, 125 %: every case faults (`rest` 23 of 25, `pan-atlas` 1,308 of 1,376 …).
 Measured the same day: the stress board's `CHANGED` verdicts at the default window are the mat's

@@ -1,6 +1,7 @@
 
 import { ART_PX } from '../../../config/matGeometry.js';
-import { boardArtSteps } from '../base/TokenSprite.jsx';
+import { boardDeviceSteps } from '../base/TokenSprite.jsx';
+import { devicePixelRatioNow } from '../../utils/devicePixel.js';
 
 /**
  * The horizontal hero dock is a strip under the mat with the heroes standing in it. Each hero is drawn
@@ -49,11 +50,11 @@ export function dockLabelOverhangPx(artPx) {
  * heroes on at this fit (`boardArtSteps`), so a hero in the dock is exactly as big as the same
  * hero standing on the mat.
  */
-export function dockArtPx(fit = 1) {
+export function dockArtPx(fit = 1, ratio = devicePixelRatioNow()) {
     // Never below two whole steps (128 px): at a small mat fit the heroes shrank to 64 px and
     // only a 32 px sliver of each head showed above the strip's edge. Heroes are shown full
-    // size.
-    return ART_PX * Math.max(2, boardArtSteps(fit));
+    // size. Whole device pixels a texel, so at 125 % too.
+    return (ART_PX * Math.max(2, boardDeviceSteps(fit, ratio))) / ratio;
 }
 
 /**

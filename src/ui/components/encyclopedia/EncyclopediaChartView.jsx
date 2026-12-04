@@ -11,6 +11,8 @@ import { Tooltip } from '../base/Tooltip.jsx';
 import { ItemInfo } from '../drawer/ItemInfo.jsx';
 import { lengthText, chanceText } from '../../../utils/Formatters.js';
 import { panDrag } from '../../utils/panDrag.js';
+import { cubicBezier, playPixelGlide, shownTranslate } from '../board/fx/pixelGlide.js';
+import { devicePixelRatioNow } from '../../utils/devicePixel.js';
 import { KIND } from './encyclopediaModel.js';
 import {
     layoutChart, grownBox, keepInSight, centreOn, clampPan, needText, entryOfKey, oneOffWays, farSideOf,
@@ -67,8 +69,9 @@ const BODY_LINE = { lineHeight: 'calc(var(--font-size-xs) + 2px)' };
 /** How far the pointer moves before a press becomes a drag (and the click is dropped). */
 const DRAG_START_PX = 5;
 
-/** The glide to the focus. */
-const GLIDE = 'transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1)';
+/** The glide to the focus: its length and curve, played as held poses on whole device pixels. */
+const GLIDE_MS = 320;
+const GLIDE_EASE = cubicBezier(0.2, 0.8, 0.2, 1);
 
 const reducedMotion = () =>
     typeof window !== 'undefined' && typeof window.matchMedia === 'function'
@@ -432,6 +435,38 @@ export const ChartView = ({ book, chart, metrics, rect, focusAt, glide, got, her
         setView(clampPan(keepInPart(viewRef.current, vp, focus), viewportRef.current, lay.box));
     }, [shift]);
 
+    // The glide to a new view (`fx/pixelGlide.js`), from wherever the chart is drawn now. A drag or
+    // the wheel stops it at once.
+    const canvasRef = useRef(null);
+    const drawnView = useRef(view);
+    const glideAnim = useRef(null);
+    useLayoutEffect(() => {
+        const was = drawnView.current;
+        drawnView.current = view;
+        const el = canvasRef.current;
+        const moving = glideAnim.current;
+        if (!gliding || !el) {
+            moving?.cancel();
+            glideAnim.current = null;
+            return;
+        }
+        if (was.x === view.x && was.y === view.y) return;
+        const from = moving && moving.playState === 'running' ? (shownTranslate(el) ?? was) : was;
+        moving?.cancel();
+        const anim = playPixelGlide(el, from, view, { ms: GLIDE_MS, ease: GLIDE_EASE, ratio: devicePixelRatioNow() });
+        glideAnim.current = anim;
+        if (!anim) {
+            setGliding(false);
+            return;
+        }
+        anim.onfinish = () => {
+            if (glideAnim.current !== anim) return;
+            glideAnim.current = null;
+            setGliding(false);
+        };
+    }, [view.x, view.y, gliding]); // eslint-disable-line react-hooks/exhaustive-deps
+    useEffect(() => () => glideAnim.current?.cancel(), []);
+
     // The window changes size with the screen: keep some of the chart in it.
     useEffect(() => {
         setView(v => clampPan(v, viewportRef.current, layoutRef.current.box));
@@ -478,12 +513,12 @@ export const ChartView = ({ book, chart, metrics, rect, focusAt, glide, got, her
             onClickCapture={onClickCapture}
             onWheel={onWheel}
             onScroll={unscroll}
-            onTransitionEnd={() => setGliding(false)}
         >
             <div
+                ref={canvasRef}
                 data-codex-canvas
                 className="absolute left-0 top-0"
-                style={{ transform: `translate(${view.x}px, ${view.y}px)`, transition: gliding ? GLIDE : 'none' }}
+                style={{ transform: `translate(${view.x}px, ${view.y}px)` }}
             >
                 <Links layout={layout} lit={path?.links ?? null} />
                 {layout.captions.map(c => (

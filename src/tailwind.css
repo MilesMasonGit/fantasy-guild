@@ -1036,11 +1036,13 @@ body *:not(input):not(textarea):not(code) {
 /* The Guild Hall's night sky (`HallSky.jsx`, `GuildHallBoard.jsx`). The layers slide one
    1024 px tile (512 art pixels at 2×), the stars in ten minutes, the nearer clouds in five and on
    a different heading. Transforms only, so the browser moves painted layers and repaints nothing.
-   The glide is `--gi-sky-ease`: `linear` moves a little every frame, softening each star a touch
-   between pixels; `steps(1024, end)` moves one screen pixel at a time and `steps(512, end)` one
-   art pixel (the stars about every 1.2 s), both always crisp. */
+   The glide is `--gi-sky-ease`: `steps(1024, end)` moves one screen pixel at a time (the stars about
+   every 0.6 s), always crisp; `HallSky` sets the count for the screen's device pixels. `linear`
+   moves a little every frame and the compositor draws every star resampled between pixels
+   (measured: about 5 % of the sky's pixels in colours the stars do not have, in every shot);
+   `steps(512, end)` moves one art pixel. */
 [data-hall-sky] {
-  --gi-sky-ease: linear;
+  --gi-sky-ease: steps(1024, end);
 }
 
 @keyframes gi-sky-drift-stars {

@@ -3,7 +3,8 @@ import * as Shrines from '../../../systems/board/Shrines.js';
 import { getTokenType } from '../../../config/registries/tokenRegistry.js';
 import { STAND_GAP } from '../../../systems/board/HeroMotion.js';
 import { artRadiusOf } from '../../../config/matGeometry.js';
-import { tokenSizeFor, TOKEN_SURFACE, boardScaleAt, boardArtSteps } from '../base/TokenSprite.jsx';
+import { tokenSizeFor, TOKEN_SURFACE, boardScaleAt, boardDeviceSteps } from '../base/TokenSprite.jsx';
+import { devicePixelRatioNow } from '../../utils/devicePixel.js';
 
 /**
  * The marks under a worked Token, with no React: its progress bar and the time one cycle takes
@@ -14,12 +15,13 @@ import { tokenSizeFor, TOKEN_SURFACE, boardScaleAt, boardArtSteps } from '../bas
 
 /**
  * Mat units for one plate pixel at a mat fit: the mat's UI pixel (health bars, the fight button,
- * speech, the bar's time), whole screen pixels, half the art's steps, never below one (a 1× mat
+ * speech, the bar's time), whole device pixels, half the art's steps, never below one (a 1× mat
  * keeps them at their 2× size).
  */
 export function plateUnit(fit = 1) {
     const f = Number.isFinite(fit) && fit > 0 ? fit : 1;
-    return Math.max(1, Math.floor(boardArtSteps(f) / 2)) / f;
+    const ratio = devicePixelRatioNow();
+    return Math.max(1, Math.floor(boardDeviceSteps(f, ratio) / 2)) / ratio / f;
 }
 
 /**
