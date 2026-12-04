@@ -33,8 +33,9 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 }));
 
 /**
- * ⭐ A newly settled place is the guild's to work at once (owner, 2026-11-30): no enemies are put
- * down, nothing holds the mat, and its camps run on their clock from the moment it is settled.
+ * ⭐ A newly settled place is the guild's to work at once (owner): no arrival enemies are put down,
+ * nothing holds the mat, and its camps run on their own clock. A new place opens grown (owner, later):
+ * each camp already stands with its own enemies by it, as after waiting, and none comes to fight.
  */
 
 const SEED = 4242;
@@ -75,11 +76,22 @@ beforeEach(() => {
 });
 afterEach(() => vi.restoreAllMocks());
 
-describe('⭐ settling a place brings no enemies', () => {
-    it('⭐ no enemy stands on the new mat, and the board keeps no arrival', () => {
+describe('⭐ settling a place brings no arrival enemies', () => {
+    // Rewritten when new places began to open grown: a camp's own enemies now stand by it on arrival.
+    it('⭐ every enemy on the new mat is one of its camps\' own, the camp full; none is an arrival, and the board keeps no arrival', () => {
         settleFirst();
-        expect(enemies()).toEqual([]);
+        const camps = BoardState.tokens().filter(t => Camps.isEnemyCamp(t));
+        expect(camps.length, 'every kit writes a camp').toBeGreaterThan(0);
+        for (const e of enemies()) {
+            expect(camps.map(c => c.id), e.typeId).toContain(e.tether);
+            expect(e.arrival).toBeUndefined();
+        }
+        for (const camp of camps) {
+            const { count, cap } = SpawnerSystem.spawnerCounts(camp.id);
+            expect(count, camp.typeId).toBe(cap);
+        }
         expect(GameState.state.board.arrival).toBeUndefined();
+        for (const e of enemies()) expect(BoardCombat.getFight(e.id) ?? null).toBeNull();
     });
 
     it('⭐ the mat is the guild\'s to work at once: a hero may be sent at a node', () => {
@@ -92,13 +104,19 @@ describe('⭐ settling a place brings no enemies', () => {
         expect(Flags.orderRefusal(hero.id, node)?.reason).not.toBe('occupied');
     });
 
-    it('⭐ its camps start awake: one spawns an interval after the place is settled', () => {
+    // Rewritten with the one above: a full camp waits, and spawns again an interval after one of its own goes.
+    it('⭐ its camps are awake on their own clock: one of its enemies gone, the next comes an interval later', () => {
         settleFirst();
         const camp = BoardState.tokens().find(t => Camps.isEnemyCamp(t));
         expect(camp, 'every kit writes a camp').toBeTruthy();
+        expect(SpawnerSystem.spawnerStatus(camp.id).state).toBe(SpawnerSystem.SPAWNER_STATE.AT_CAP);
+        const own = () => BoardState.tokens().filter(t => t.tether === camp.id).length;
+        const full = own();
+        BoardState.removeToken(BoardState.tokens().find(t => t.tether === camp.id).id);
+        expect(own()).toBe(full - 1);
         expect(SpawnerSystem.spawnerStatus(camp.id).state).toBe(SpawnerSystem.SPAWNER_STATE.SPAWNING);
         run(SpawnerSystem.intervalOf(getTokenType(camp.typeId)) + 1000);
-        expect(BoardState.tokens().filter(t => t.tether === camp.id).length).toBeGreaterThan(0);
+        expect(own()).toBe(full);
     });
 });
 
