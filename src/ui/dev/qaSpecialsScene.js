@@ -96,7 +96,8 @@ function register() {
     });
     registerTokenTypes({
         [QA_SP.VEIN]: {
-            id: QA_SP.VEIN, name: 'QA Test Vein', tokenType: 'resource', rarity: 'common', theme: 'qa', uses: null, sprite: 's_nature', requiresHero: true,
+            id: QA_SP.VEIN, name: 'QA Test Vein', tokenType: 'resource', rarity: 'common', theme: 'qa', uses: null, sprite: 't_ore_vein_copper', requiresHero: true,
+            needsTool: { kind: 'pickaxe', minTier: 1 }, staysPut: true, respawn: { mode: 'refill', afterMs: 60000 },
             config: { skill: 'mining', skillRequired: 1, cycleTimeMs: 3000, xp: 5, inputs: [], outputs: [{ itemId: QA_SP.ORE, chance: 100, minQty: 1, maxQty: 1 }] }
         },
         [QA_SP.DUMMY]: {
