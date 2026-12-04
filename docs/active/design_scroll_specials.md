@@ -564,6 +564,10 @@ the Smithy.)
 - **Bounty Hunter**: `LootSystem` reads `heroBounty` off the victor and passes it to
   `CoinDrops.dropKillCoins(…, bounty)`; the drop line carries `bounty` only when there is one. The
   Drops line appends "(n bounty)" (`fight.log.bounty`).
+- **The Vampiric heal splash** waits for the hero's strike frame, as Thorns on the hero does
+  (`hitLook.landedDelayMs`, a moment marked `fromBlow`): seen in the running game, a hero and an enemy
+  swinging at the same speed land in one engine step, and the enemy's hit took the hero's splash slot
+  before the heal was drawn. Heal on Defeat shows at once, as before.
 - **Go live**: the five combat rows lost `pending`; the six work rows keep it until S2.5.
 - **Not built**: the time-away summary counts a kill's loot (`LOOT_GENERATED`) but not a pick; the
   picked item does show in the Bank's gains once collected.

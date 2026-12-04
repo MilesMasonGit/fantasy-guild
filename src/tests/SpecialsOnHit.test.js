@@ -32,6 +32,8 @@ import { EFFECT_TYPES } from '../systems/effects/constants.js';
 import { ELIXIR_FIGHTS } from '../config/loopConstants.js';
 import * as CF from '../systems/combat/CombatFormulas.js';
 import * as fightWatch from '../ui/components/combat/fightWatch.js';
+import { landedDelayMs } from '../ui/components/combat/hitLook.js';
+import { STRIKE_DELAY_MS } from '../ui/components/board/hitAnimations.js';
 import { t } from '../i18n/index.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
@@ -438,6 +440,12 @@ describe('the fight log and the splashes', () => {
         expect(said).toContainEqual({ text: 'Vampiric: Brea heals from the hit', amount: '+3', icon: 'heart' });
         expect(said.map(l => l.text)).toContain('Pickpocket: Brea takes Bone from so_post');
         expect(said.find(l => l.text.startsWith('Pickpocket'))).toMatchObject({ icon: 'bag', amount: null });
-        expect(moments.some(m => m.kind === fightWatch.MOMENT.HEAL && m.on === 'hero' && m.amount === 3)).toBe(true);
+        const heals = moments.filter(m => m.kind === fightWatch.MOMENT.HEAL && m.on === 'hero');
+        expect(heals.some(m => m.amount === 3)).toBe(true);
+        // From the hero's own blow, it splashes as the blow lands, as Thorns on the hero does, so an
+        // enemy's hit in the same step does not replace it unseen.
+        expect(heals.every(m => m.fromBlow === true)).toBe(true);
+        expect(heals.every(m => landedDelayMs(m) === STRIKE_DELAY_MS)).toBe(true);
+        expect(landedDelayMs({ kind: fightWatch.MOMENT.HEAL, by: 'hero', on: 'hero', amount: 3 })).toBe(0);
     });
 });

@@ -391,7 +391,10 @@ function onTrick(p) {
     if (healed > 0) {
         const hero = HeroManager.getHero(record.heroId);
         if (hero?.hp) record.hp.hero = { cur: hero.hp.current, max: hero.hp.max };
-        moment({ heroId: record.heroId, instanceId: record.instanceId, by: 'hero', on: 'hero', kind: MOMENT.HEAL, amount: healed });
+        moment({
+            heroId: record.heroId, instanceId: record.instanceId, by: 'hero', on: 'hero', kind: MOMENT.HEAL, amount: healed,
+            ...(p.trick === TRICK.VAMPIRIC ? { fromBlow: true } : {})
+        });
     }
     changed(record.heroId);
 }
