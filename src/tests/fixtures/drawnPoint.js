@@ -5,6 +5,14 @@
 export function drawnPoint(el) {
     const style = el.style;
     const t = translateOf(style.transform || '');
+    // The `translate` property moves a box as a translate in its transform does (a walker's down).
+    const [tx, ty] = (style.translate || '').trim().split(/\s+/);
+    for (const [v, axis] of [[tx, 'x'], [ty, 'y']]) {
+        const m = /^(-?\d*\.?\d+(?:e-?\d+)?)px$/.exec(v || '');
+        if (!m) continue;
+        t[axis] += parseFloat(m[1]);
+        t[axis === 'x' ? 'hasX' : 'hasY'] = true;
+    }
     const x = baseOf(style.left, t.hasX) + t.x;
     const y = baseOf(style.top, t.hasY) + t.y;
     return { x, y };

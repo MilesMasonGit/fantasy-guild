@@ -26,9 +26,10 @@ import { EventBus } from '../systems/core/EventBus.js';
 import { ENGINE_EVENTS } from '../systems/core/engineEvents.js';
 import { rosterFlagPayload } from '../ui/dnd/dragConstants.js';
 import { HeroBubbleLayer } from '../ui/components/board/HeroBubbleLayer.jsx';
-import { walkerGlide } from '../ui/components/board/walkerGlide.js';
+import { walkerGlide, walkerGlideAxes } from '../ui/components/board/walkerGlide.js';
 import { setDrawn } from '../ui/dev/perf/drawSwitches.js';
 import { walkHero } from './fixtures/walkHero.js';
+import { drawnPoint } from './fixtures/drawnPoint.js';
 import { clearMat } from './fixtures/mat.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
@@ -182,27 +183,56 @@ describe('(d) the limp filter fades on the main thread', () => {
 describe('⭐ (X2) a walking hero glides in whole screen pixels, on the main thread', () => {
     afterEach(() => { setDrawn('walkDraw', true); BoardState.setInstantArrival(true); clearMat(); });
 
-    it('every step: its box stepped by the screen pixels it covers, never a smooth glide; will-change: contents throughout', async () => {
+    it('every step: its box stepped by the device pixels it covers on each axis, never a smooth glide; will-change: contents throughout', async () => {
         const seen = new Set();
-        const { steps } = await walkHero({ fit: 1 }, (fig, dx, dy) => {
+        const { steps } = await walkHero({ fit: 1 }, (fig, dx, dy, drawn) => {
             expect(fig.style.willChange).toBe('contents');
-            expect(fig.style.transition).toBe(walkerGlide(dx, dy, 1));
+            expect(fig.style.transition).toBe(walkerGlideAxes(drawn.dx, drawn.dy, 1));
             expect(fig.style.transition).not.toMatch(/linear/);
             seen.add(fig.style.transition);
         });
         expect(steps).toBeGreaterThan(5);
-        // About 11 u a tick at this walk speed: eleven jumps of under a pixel at a fit of 1.
-        expect([...seen]).toContain('transform 100ms steps(11, start)');
+        // About 11 u a tick at this walk speed: eleven or twelve jumps of a whole pixel at a fit of 1.
+        expect([...seen].some(t => /^transform 100ms steps\((11|12), start\)/.test(t)), [...seen].join(' | ')).toBe(true);
     });
 
     it('at the mat\'s fit: a smaller mat takes fewer jumps', async () => {
         const seen = new Set();
-        const { steps } = await walkHero({ fit: 0.5 }, (fig, dx, dy) => {
-            expect(fig.style.transition).toBe(walkerGlide(dx, dy, 0.5));
+        const { steps } = await walkHero({ fit: 0.5 }, (fig, dx, dy, drawn) => {
+            expect(fig.style.transition).toBe(walkerGlideAxes(drawn.dx, drawn.dy, 0.5));
             seen.add(fig.style.transition);
         });
         expect(steps).toBeGreaterThan(5);
-        expect([...seen]).toContain('transform 100ms steps(6, start)');
+        expect([...seen].some(t => /^transform 100ms steps\((5|6), start\)/.test(t)), [...seen].join(' | ')).toBe(true);
+    });
+
+    it.each([[0.85, 1], [0.91, 1], [0.7, 1.25]])('its box stands on a whole device pixel at every step, never a half (fit %s, %s device px a CSS px)', async (fit, ratio) => {
+        const was = globalThis.devicePixelRatio;
+        globalThis.devicePixelRatio = ratio;
+        try {
+            const { steps } = await walkHero({ fit }, (fig, dx, dy, drawn) => {
+                const at = drawnPoint(fig);
+                for (const v of [at.x, at.y]) expect(Math.abs(v * fit * ratio - Math.round(v * fit * ratio))).toBeLessThan(1e-6);
+                expect(fig.style.transition).toBe(walkerGlideAxes(drawn.dx, drawn.dy, fit * ratio));
+            });
+            expect(steps).toBeGreaterThan(5);
+        } finally {
+            globalThis.devicePixelRatio = was;
+        }
+    });
+
+    it('standing on a spot whose box falls on a half device pixel, it is drawn on the nearest whole one', () => {
+        // At fit 0.85 a box corner of 870.588… u is 740 px across; 871.176… u is 740.5 px, the half
+        // that drew the art's rows 1 and 3 px. Each is drawn on a whole pixel, within half of its place.
+        for (const left of [870.5882352941177, 871.1764705882352, 871.17]) {
+            const { container, unmount } = render(h(DndContext, null, h(MatFitProvider, { value: 0.85 }, h(MatHero, { heroId: 'hs', name: 'hs', sprite: STILL_HERO, left, top: 560.5882352941177 }))));
+            const at = drawnPoint(container.querySelector('[data-board-hero="hs"]'));
+            expect(Math.abs(at.x * 0.85 - Math.round(at.x * 0.85))).toBeLessThan(1e-6);
+            expect(Math.abs(at.y * 0.85 - Math.round(at.y * 0.85))).toBeLessThan(1e-6);
+            expect(Math.abs(at.x - left) * 0.85).toBeLessThanOrEqual(0.5 + 1e-9);
+            expect(Math.abs(at.y - 560.5882352941177) * 0.85).toBeLessThanOrEqual(0.5 + 1e-9);
+            unmount();
+        }
     });
 
     it('standing, it carries will-change: contents too, and no glide', () => {
