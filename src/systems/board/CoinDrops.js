@@ -29,13 +29,16 @@ export function killCoins(instanceId, def, skill) {
 
 /**
  * Land a kill's coins as a pile where the enemy stood: the drop as the loot event lists it,
- * `{ itemId, quantity, coins: true }`, or null when it drops none.
+ * `{ itemId, quantity, coins: true, bounty? }`, or null when it drops none. `bounty` is the whole
+ * coins the victor's Bounty Hunter adds, after Coin Find (which raises only the enemy's own drop), so
+ * an enemy with no Coin drop lands a pile only for a Bounty Hunter.
  */
-export function dropKillCoins(instanceId, def, skill) {
-    const coins = killCoins(instanceId, def, skill);
+export function dropKillCoins(instanceId, def, skill, bounty = 0) {
+    const extra = bounty > 0 ? Math.floor(bounty) : 0;
+    const coins = killCoins(instanceId, def, skill) + extra;
     if (coins <= 0) return null;
     SpriteLayer.addSprite('item', COIN_ITEM_ID, coins, instanceId);
-    return { itemId: COIN_ITEM_ID, quantity: coins, coins: true };
+    return { itemId: COIN_ITEM_ID, quantity: coins, coins: true, ...(extra > 0 ? { bounty: extra } : {}) };
 }
 
 /**

@@ -289,14 +289,19 @@ export function heroEdgeType(hero) {
  * source for the style they fight in and the guild's, added, at most 100, never below 0.
  */
 export function heroVampiric(hero) {
-    if (!hero) return 0;
+    if (!hero || !heroOrGuildMayHold(hero, EFFECT_TYPES.VAMPIRIC)) return 0;
     return Math.min(100, Math.max(0, heroStyleAxis(hero, EFFECT_TYPES.VAMPIRIC)));
 }
 
 /** The percent chance a hero's landed hit takes an item from the enemy's loot (Pickpocket). */
 export function heroPickpocketChance(hero) {
-    if (!hero) return 0;
+    if (!hero || !heroOrGuildMayHold(hero, EFFECT_TYPES.PICKPOCKET)) return 0;
     return heroStyleAxis(hero, EFFECT_TYPES.PICKPOCKET);
+}
+
+/** Whether the hero or the guild (a Hall star) may hold `type`: read once a landed hit, so asked first. */
+function heroOrGuildMayHold(hero, type) {
+    return mayHold(hero, type) || mayHold({ aggregator: getGlobalAggregator() }, type);
 }
 
 /**

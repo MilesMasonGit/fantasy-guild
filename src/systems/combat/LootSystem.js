@@ -10,6 +10,7 @@ import * as OutputRules from '../board/OutputRules.js';
 import * as RareDrops from '../board/RareDrops.js';
 import * as RareTables from '../board/RareTables.js';
 import * as CoinDrops from '../board/CoinDrops.js';
+import * as CombatFormulas from './CombatFormulas.js';
 import * as BoardState from '../board/BoardState.js';
 import { getTokenType, rollOutputQuantity } from '../../config/registries/tokenRegistry.js';
 import { enemyDropsOf } from '../../config/registries/enemyProfile.js';
@@ -48,7 +49,8 @@ const LootSystem = {
         // then its rare table, then the nearby bonus drops (Double Loot doubles those too), which
         // land even when the enemy drops nothing of its own, as beside a station with no outputs.
         // Giant Harvest is work's alone, and a kill never fails.
-        const skill = OutputRules.killLootSkill(heroId ? HeroManager.getHero(heroId) : null, typeDef);
+        const victor = heroId ? HeroManager.getHero(heroId) : null;
+        const skill = OutputRules.killLootSkill(victor, typeDef);
         const doubled = OutputRules.rollDoubleLoot(instanceId, skill);
 
         // Every drop line rolls on its own `chance`, as a station's outputs do in
@@ -75,8 +77,9 @@ const LootSystem = {
         if (rareDrop) RareDrops.noteRareFind(SpriteLayer.addSprite('item', rareDrop.itemId, rareDrop.quantity, instanceId), find.chance, instanceId);
         const bonus = OutputRules.dropBonusGrants(instanceId, doubled ? 2 : 1);
         // Its coins last, a pile of their own: Double Loot and Yield are the items' rules, Coin
-        // Find the coins'.
-        const coins = CoinDrops.dropKillCoins(instanceId, typeDef, skill);
+        // Find the coins'. A Bounty Hunter's coins join the pile, read off the victor now, while a
+        // combat scroll's effect for this fight is still on them.
+        const coins = CoinDrops.dropKillCoins(instanceId, typeDef, skill, victor ? CombatFormulas.heroBounty(victor) : 0);
 
         // Everything that landed, the bonus drops too: the fight window's Drops line, the time-away
         // tally and the kill's cycle (`BoardCombat`, for On Neighbour Produces) all read this.

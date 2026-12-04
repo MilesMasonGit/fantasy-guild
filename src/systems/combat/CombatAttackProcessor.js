@@ -38,7 +38,9 @@ import { pickMove } from '../../config/registries/enemyMoves.js';
  *
  * The hero's combat tricks act here (`CombatTricks.js`): Twin Strike after the attack's own rules,
  * Last Stand on an enemy's landed blow before it can defeat, Crit After Dodge on an enemy's miss and
- * the hero's next landed hit. Each draws only where it can act, so a hero with none draws as before.
+ * the hero's next landed hit, Vampiric just after a landed hit's event, Pickpocket after the hit's
+ * On Hit rules and before the enemy's Thorns. Each draws only where it can act, so a hero with none
+ * draws as before.
  */
 
 /** Whether a hero is out of the fight: knocked out, or at 0 HP. */
@@ -139,14 +141,18 @@ function strike(fight, hero, enemy, shot, { twin = false } = {}) {
     const damage = CombatFormulas.rollFraction(blow.exact);
     const types = blow.parts.map(p => p.type);
     const verdict = CombatFormulas.blowVerdict(blow.parts);
-    fight.combat.enemyHp.current = Math.max(0, fight.combat.enemyHp.current - damage);
+    const hpBefore = fight.combat.enemyHp.current;
+    fight.combat.enemyHp.current = Math.max(0, hpBefore - damage);
 
     EventBus.publish(ENGINE_EVENTS.COMBAT_HERO_ATTACK, { cardId: fight.id, instanceId: fight.instanceId, heroId: hero.id, enemyId: enemy.id, damage, hit: true, crit: swing.crit, types, verdict, arrowId, ...spent, ...(sure ? { sureCrit: true } : {}), enemyHpRemaining: fight.combat.enemyHp.current });
+    // Vampiric heals off what the hit took, the defeating hit too, before anything can prick.
+    if (!isDown(hero)) CombatTricks.healFromHit(fight, hero, hpBefore - fight.combat.enemyHp.current, tallies);
 
     if (fight.combat.enemyHp.current > 0 && !isDown(hero)) {
         tallies.hits.hero += 1;
         fightMoment(fight, SIDE.HERO, FIGHT_MOMENT.HIT, tallies.hits.hero);
         // The enemy reacts after the hit's own rules, which may have ended the fight.
+        if (fight.combat.enemyHp.current > 0 && !isDown(hero)) CombatTricks.pickPocket(fight, hero);
         if (fight.combat.enemyHp.current > 0 && !isDown(hero)) {
             prick(fight, hero, SIDE.ENEMY);
             if (fight.combat.enemyHp.current > 0 && !isDown(hero)) {
