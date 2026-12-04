@@ -157,12 +157,22 @@ async function main() {
         const rows = [];
         const want = (id) => !args.cases || args.cases.includes(id);
         // The moving cases first: each opens and closes its own view.
-        const moving = ['rest', 'heroes', 'spots', 'pan-hall', 'glide-hall', 'pan-atlas', 'pan-codex', 'glide-codex'].filter(want);
-        if (moving.length) {
+        // One group at a time, so a case that stalls in this window costs only itself.
+        const groups = [['rest'], ['heroes'], ['spots'], ['pan-hall', 'glide-hall', 'sky'], ['pan-atlas'], ['pan-codex', 'glide-codex']];
+        for (const group of groups) {
+            const only = group.filter(want);
+            if (!only.length) continue;
+            if (only.includes('glide-hall') || only.includes('sky')) only.push('pan-hall');
+            if (only.includes('glide-codex')) only.push('pan-codex');
             try {
-                rows.push(...await runMovingCases(null, null, { dpr, sharp, verbose: args.verbose, keep: args.keep, only: [...moving, ...(want('sky') ? ['sky'] : [])], app: page }));
+                rows.push(...await runMovingCases(null, null, { dpr, sharp, verbose: args.verbose, keep: args.keep, only, app: page }));
             } catch (err) {
-                rows.push({ id: 'moving', what: 'the moving cases', judged: 0, faults: 0, note: `stopped: ${err.message}` });
+                rows.push({ id: only[0], what: `the moving case${only.length > 1 ? 's' : ''} ${only.join(', ')}`, judged: 0, faults: 0, note: `stopped: ${err.message}` });
+                await page.evaluate(`(() => { for (const w of (window.__codedWas || [])) { if (w.pixels) w.el.getContext('2d').putImageData(w.pixels, 0, 0); else w.el.setAttribute('src', w.src); w.el.removeAttribute('data-coded'); } window.__codedWas = []; document.getElementById('coded-plain')?.remove(); return true; })()`).catch(() => null);
+                await page.key('Escape', 'Escape', 27).catch(() => null);
+                await sleep(800);
+                await page.key('Escape', 'Escape', 27).catch(() => null);
+                await sleep(1500);
             }
         }
         for (const id of ['atlas', 'codex']) {

@@ -398,7 +398,7 @@ async function spotsCase(page, sharp, dpr, fit, { judgeAll, log, verbose, keep, 
     } else {
         await page.evaluate(`(() => { const h = document.querySelector('[data-board-hero]'); h.style.transform = ${JSON.stringify(box.transform || '')}; h.style.translate = ${JSON.stringify(box.translate || '')}; return true; })()`);
     }
-    const how = viaEngine ? 'set down through the engine, with an animation sheet and with a still portrait' : 'its box moved by the bench (no engine here: judges the renderer, not the game\'s placing)';
+    const how = viaEngine ? 'set down through the engine, with an animation sheet and with a still portrait' : 'its box moved by the bench past the game\'s own placing (no engine here): this judges the window\'s drawing, the halves expected to fault as in headless Chrome; the game itself never stands a hero there now (see heroes)';
     return { id: 'spots', what: `the hero on ${judged} spots, 16 phases a sixteenth of a device px apart on each axis from four places, ${how}`, judged, faults, note: bad.length ? `not exact at ${bad.join(', ')}` : '' };
 }
 
@@ -410,20 +410,30 @@ async function spotsCase(page, sharp, dpr, fit, { judgeAll, log, verbose, keep, 
 async function skyCase(page, sharp, dpr) {
     const src = await page.evaluate(`(() => { const l = document.querySelector('[data-hall-sky-layer="stars"]'); return l ? new URL(getComputedStyle(l).backgroundImage.replace(/^url\\("?|"?\\)$/g, ''), location.href).href : null; })()`);
     if (!src) return { id: 'sky', what: 'the Hall sky drifting', judged: 0, faults: 0, note: 'no star layer: not judged' };
-    // The tile's own colours, read in the page (the desktop app's pictures are not reachable from here).
-    const colours = await page.evaluate(`new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => {
-            const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
-            const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
-            const d = g.getImageData(0, 0, c.width, c.height).data; const set = new Set();
-            for (let q = 0; q < d.length; q += 4) set.add((d[q] << 16) | (d[q + 1] << 8) | d[q + 2]);
-            resolve([...set]);
-        };
-        img.onerror = () => resolve(null);
-        img.src = ${JSON.stringify(src)};
-    })`);
-    if (!colours) return { id: 'sky', what: 'the Hall sky drifting', judged: 0, faults: 0, note: 'its tile did not load: not judged' };
+    // The tile's own colours: fetched here, or read in the page where this side cannot reach the
+    // picture (the desktop app), given 5 s.
+    let colours;
+    try {
+        const res = await fetch(src);
+        const { data } = await sharp(Buffer.from(await res.arrayBuffer())).raw().ensureAlpha().toBuffer({ resolveWithObject: true });
+        const set = new Set();
+        for (let q = 0; q < data.length; q += 4) set.add((data[q] << 16) | (data[q + 1] << 8) | data[q + 2]);
+        colours = [...set];
+    } catch {
+        colours = await page.evaluate(`Promise.race([new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => {
+                const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+                const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+                const d = g.getImageData(0, 0, c.width, c.height).data; const set = new Set();
+                for (let q = 0; q < d.length; q += 4) set.add((d[q] << 16) | (d[q + 1] << 8) | d[q + 2]);
+                resolve([...set]);
+            };
+            img.onerror = () => resolve(null);
+            img.src = ${JSON.stringify(src)};
+        }), new Promise((resolve) => setTimeout(() => resolve(null), 5000))])`, { timeoutMs: 15000 }).catch(() => null);
+    }
+    if (!colours) return { id: 'sky', what: 'the Hall sky drifting', judged: 0, faults: 0, note: 'its tile could not be read: not judged' };
     const palette = new Set(colours);
     await page.evaluate(`(() => { const st = document.createElement('style'); st.id = 'crisp-sky-only'; st.textContent = '[data-guild-hall-board], [data-hall-sky-layer="clouds"] { visibility: hidden !important; }'; document.head.appendChild(st); return true; })()`);
     await sleep(600);

@@ -139,7 +139,7 @@ describe('⭐ on the mat (CR3-008)', () => {
                 quietRenders += renders.MatBoard - r0;
                 // ...and the boxes are where the engine says, all the same.
                 for (const el of [art(), overlay()]) {
-                    expect(drawnPoint(el)).toEqual({ x: enemy.x - half, y: enemy.y - half });
+                    expect(drawnPoint(el)).toEqual({ x: Math.round(enemy.x - half), y: Math.round(enemy.y - half) });
                 }
             }
         }
@@ -171,7 +171,8 @@ describe('⭐ on the mat (CR3-008)', () => {
             steps++;
             stepRenders += renders.MatBoard - r0;
             const at = heroBoxAt(HeroMotion.bodyView('h1'));
-            expect(drawnPoint(fig())).toEqual({ x: at.left, y: at.top });
+            // Where the engine says, on the nearest whole device pixel (fit 1: whole mat units).
+            expect(drawnPoint(fig())).toEqual({ x: Math.round(at.left), y: Math.round(at.top) });
         }
         expect(steps).toBeGreaterThan(5);
         expect(stepRenders).toBe(0);
