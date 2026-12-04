@@ -1,5 +1,7 @@
 // Live tuning for the free playmat's rules (developer tool).
 
+import { MAT_STEP_U, MAT_STEPS, MAT_ASPECT } from './matSize.js';
+
 /**
  * The numbers that decide how the mat *plays*, adjustable while the game runs in a dev or perf
  * build: the tests, the benches and the stress boards set them through {@link setMatTuning}.
@@ -15,28 +17,20 @@
  * ## ⚠️ Dev and perf builds only
  * A test or ship build has no tuning: every number reads its default there, never what a device
  * once stored, and nothing can set one. The mat's size is a game value owned by the game
- * (`MAT_STEPS` in `matGeometry.js`); its row here starts at that value
- * (`ShippedBuild.test.js` holds them in step) and is read through {@link tunedOr}.
+ * (`MAT_STEPS` and `MAT_ASPECT` in `matSize.js`); its rows here start at those values and are read
+ * through {@link tunedOr}.
  *
  * Read with `matTuning('key')` at the point of use, every time — capturing a
  * value into a module constant would freeze it at import.
  */
 
-/** Tile step in mat units, repeated here so this config file imports nothing. */
-const STEP_U = 160;
+const STEP_U = MAT_STEP_U;
+const ASPECT = MAT_ASPECT;
 
 /**
- * The mat's shipped height over its width (the Mat shape row's default), repeated here for the same reason.
- * Kept in step with `MAT_ASPECT` in `matGeometry.js` — which imports THIS file,
- * so the dependency may not run the other way.
- */
-const ASPECT = 13 / 24;
-
-/**
- * A 1×1 Token's art radius, repeated here for the same reason — this file
- * imports nothing, so the hints below can quote real numbers without dragging
- * `matGeometry` (and the Token registry behind it) into the config layer.
- * Kept in step with `ART_RADIUS_BY_SIZE[1]` in `matGeometry.js`.
+ * A 1×1 Token's art radius, repeated here because this file imports only the leaf `matSize.js`,
+ * so the hints below can quote real numbers without dragging `matGeometry` (and the Token registry
+ * behind it) into the config layer. Kept in step with `ART_RADIUS_BY_SIZE[1]` in `matGeometry.js`.
  */
 const ONE_ART_R = 64;
 
@@ -58,7 +52,7 @@ export const MAT_TUNABLES = Object.freeze([
         key: 'walkSpeed',
         group: 'Heroes',
         label: 'Walk speed',
-        hint: 'How fast heroes walk, in mat units a second. The mat is 1920 u wide at 12 steps, so 120 crosses it in 16 s. Walking costs work time: a job starts when the hero arrives.',
+        hint: `How fast heroes walk, in mat units a second. The mat is ${MAT_STEPS * STEP_U} u wide at ${MAT_STEPS} steps, so 120 crosses it in ${(MAT_STEPS * STEP_U / 120).toFixed(1)} s. Walking costs work time: a job starts when the hero arrives.`,
         min: 20, max: 600, step: 1, def: 120,
         format: (v) => `${Math.round(v)} u/s · ${(Math.round(matTuning('matSteps')) * STEP_U / v).toFixed(1)} s across`
     },
@@ -106,15 +100,15 @@ export const MAT_TUNABLES = Object.freeze([
         key: 'matSteps',
         group: 'The mat',
         label: 'Mat size',
-        hint: 'How wide the playmat itself is, in 160 u steps; its height is the width at the Mat shape below (the game value, MAT_STEPS, is 12; dev builds only). ⚠️ Shrinking it pulls Tokens that no longer fit back inside and spaces them apart; flags are only pulled in. Growing it moves nothing.',
-        min: 6, max: 20, step: 1, def: 12,
+        hint: `How wide the playmat itself is, in 160 u steps; its height is the width at the Mat shape below (the game value, MAT_STEPS, is ${MAT_STEPS}; dev builds only). ⚠️ Shrinking it pulls Tokens that no longer fit back inside and spaces them apart; flags are only pulled in. Growing it moves nothing.`,
+        min: 6, max: 20, step: 1, def: MAT_STEPS,
         format: (v) => `${Math.round(v)} steps · ${Math.round(v) * STEP_U} × ${Math.round(Math.round(v) * STEP_U * matTuning('matAspect'))} u`
     },
     {
         key: 'matAspect',
         group: 'The mat',
         label: 'Mat shape',
-        hint: 'How tall the playmat is for its width (the game value, MAT_ASPECT, is 13/24, 0.542: 1040 u, 6.5 steps, at 12 steps wide; dev builds only). Lower is wider and shorter. ⚠️ Shortening it pulls Tokens below the new edge back inside, as Mat size does.',
+        hint: `How tall the playmat is for its width (the game value, MAT_ASPECT, is ${ASPECT.toFixed(3)}: ${Math.round(MAT_STEPS * STEP_U * ASPECT)} u, ${MAT_STEPS * ASPECT} steps, at ${MAT_STEPS} steps wide; dev builds only). Lower is wider and shorter. ⚠️ Shortening it pulls Tokens below the new edge back inside, as Mat size does.`,
         min: 0.4, max: 0.8, step: 0.001, def: ASPECT,
         format: (v) => `${v.toFixed(3)} · ${Math.round(Math.round(matTuning('matSteps')) * STEP_U * v)} u tall · ${(Math.round(matTuning('matSteps')) * v).toFixed(2)} steps`
     },
@@ -145,7 +139,8 @@ const STORAGE_KEY = 'tabletop_guild_mat_tuning';
 const RETIRED_DEFAULTS = Object.freeze({
     hitboxPct: [80, 90],
     overlapPct: [40, 30],
-    matSteps: [11]
+    matSteps: [11, 12],
+    matAspect: [13 / 24]
 });
 
 /**

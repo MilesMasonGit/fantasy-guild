@@ -16,6 +16,7 @@ import * as World from '../systems/world/World.js';
 import { cellMat } from '../systems/world/cellMat.js';
 import { budget } from '../systems/atlas/Budget.js';
 import { layout, SHARE_GROUND_VERSION } from '../systems/atlas/Layout.js';
+import { shippedMat } from '../systems/atlas/layoutInputs.js';
 import { makeGround, rangesOf, squaredDistanceOn, CODE } from '../systems/atlas/GroundMaker.js';
 import { coursesOf, stretchesOf, layRivers, barsOf } from '../systems/atlas/RiverWater.js';
 import { decodeFine, fineWaterField, encodeMask, decodeMask, FINE, JOINED_VERSION } from '../systems/atlas/FineGround.js';
@@ -444,7 +445,8 @@ describe('⭐ the same place with its river: live, on load and in catch-up', () 
         written.forEach((r, k) => expect(JSON.stringify(Atlas.getRegion(r.id).terrain)).toBe(stored[k]));
         for (const r of written) {
             const rec = r.terrain.recipe;
-            const again = makeGround(recipeOfBiome(rec.biome), rec.ranges, rec.seed, MAT);
+            // Made again on the mat the game lays places on.
+            const again = makeGround(recipeOfBiome(rec.biome), rec.ranges, rec.seed, shippedMat());
             expect(again.rivers, rec.biome).toBeTruthy();
             expect(Array.from(again.cells).map(v => ['grass', 'stone', 'water'][v])).toEqual([...r.terrain.cells].map(ch => r.terrain.legend[parseInt(ch, 36)]));
         }

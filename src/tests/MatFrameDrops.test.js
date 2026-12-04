@@ -38,9 +38,9 @@ const big = (i) => ({ x: C(i).x + 80, y: C(i).y + 80 });
 describe('the mat frame (FP-92)', () => {
     afterEach(() => resetMatTuning());
 
-    it('is 12 steps of 160 u wide and 6.5 tall: 1920 × 1040 u', () => {
-        expect(matSteps()).toBe(12);
-        expect(matW()).toBe(1920);
+    it('is 13 steps of 160 u wide and 6.5 tall: 2080 × 1040 u', () => {
+        expect(matSteps()).toBe(13);
+        expect(matW()).toBe(2080);
         expect(matH()).toBe(1040);
     });
 
@@ -52,14 +52,14 @@ describe('the mat frame (FP-92)', () => {
         setMatTuning('matSteps', 6);
         expect(matSteps()).toBe(6);
         expect(matW()).toBe(960);
-        expect(matH()).toBe(520);
+        expect(matH()).toBe(480);
 
         setMatTuning('matSteps', 20);
         expect(matW()).toBe(3200);
-        expect(matH()).toBe(Math.round(3200 * 13 / 24));   // 1733
+        expect(matH()).toBe(1600);
 
         resetMatTuning();
-        expect(matW()).toBe(1920);
+        expect(matW()).toBe(2080);
     });
 
     it('⭐ a new game stands the Guild Hall in the MIDDLE of the mat, at any size', () => {
@@ -70,10 +70,10 @@ describe('the mat frame (FP-92)', () => {
             return { x: hall.x, y: hall.y };
         };
 
-        expect(hallAt()).toEqual({ x: 960, y: 520 });
+        expect(hallAt()).toEqual({ x: 1040, y: 520 });
 
         setMatTuning('matSteps', 6);
-        expect(hallAt()).toEqual({ x: 480, y: 260 });
+        expect(hallAt()).toEqual({ x: 480, y: 240 });
     });
 });
 

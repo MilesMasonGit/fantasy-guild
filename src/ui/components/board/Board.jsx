@@ -38,6 +38,12 @@ export function matZoomStyle(w, h, fit) {
     return { width: w, height: h, zoom: fit, isolation: 'isolate' };
 }
 
+/** The box the mat is fitted to: its column less the column's reach under the bubble menu, centred. */
+export const MAT_FIT_BOX_STYLE = Object.freeze({
+    width: 'calc(100% - var(--mat-reach, 0px))',
+    marginLeft: 'calc(var(--mat-reach, 0px) / 2)'
+});
+
 export const Board = ({ onInspectToken, onClearInspect, inspectedHeroId = null, inspectedTokenId = null }) => {
     // How big the mat is (the Mat Tuner can change it live), and how much it is then shrunk to
     // fit this window.
@@ -150,9 +156,12 @@ export const Board = ({ onInspectToken, onClearInspect, inspectedHeroId = null, 
         // padding, so it can overhang the padding a little, and a hidden box is still a scroll
         // container. Focus handed back to a flag or hero partly in the overhang scrolled it, and
         // the whole mat jumped up under the top bar.
+        // ⚠️ Narrower than the column by the column's reach under the bubble menu, and centred in
+        // it (`MAT_COLUMN_REACH_CLS`): the reach moves the mat over, the fit is the column's without it.
         <div
             ref={fit.ref}
-            className="w-full h-full min-w-0 min-h-0 flex items-center justify-center p-8 overflow-clip"
+            className="h-full min-w-0 min-h-0 flex items-center justify-center p-8 overflow-clip"
+            style={MAT_FIT_BOX_STYLE}
         >
             {/* Outer box reserves the mat's ON-SCREEN size, so the surrounding
                 layout centres the scaled mat rather than the natural one. */}

@@ -20,7 +20,7 @@ import { WORK_TERRAIN } from '../../config/groundRecipe.js';
  * travels there (`MatResize.fitToMat`).
  */
 
-/** The mat as the game ships it, in mat units (1920 × 1040: 12 steps by 6.5). */
+/** The mat as the game ships it, in mat units (2080 × 1040: 13 steps by 6.5). */
 export function shippedMat() {
     const w = MAT_STEPS * MAT_STEP_U;
     return { w, h: Math.round(w * MAT_ASPECT) };

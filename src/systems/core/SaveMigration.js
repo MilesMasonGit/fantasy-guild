@@ -3,6 +3,7 @@ import { logger } from '../../utils/Logger.js';
 import { currentSpriteName } from '../../utils/AssetManager.js';
 import { followRenames } from './followRenames.js';
 import { RETIRED_WATER_TOKENS } from '../../config/registries/fishingSpots.js';
+import { widenToShippedMat } from '../atlas/MatWidening.js';
 
 /**
  * Thrown when a save was created under an incompatible schema version. Reworks
@@ -36,6 +37,9 @@ export function migrateState(state, savedVersion) {
     // Flags and Work Permissions became orders: an old save's boards and heroes are brought over
     // before the backfill below, which would otherwise stamp its boards as already made for orders (`migrateStateToOrders`, below).
     let migrated = { ...migrateStateToOrders(state) };
+    // ⚠️ Before the backfill, which would otherwise stamp a save made on the narrower mat as made on
+    // this one, and it would never be widened.
+    migrated = widenToShippedMat(migrated);
     // ⚠️ Before the backfill, which would otherwise give a renamed field an empty value under its
     // new name and leave the save's counts under the old one.
     migrated = withRenamedFields(migrated);

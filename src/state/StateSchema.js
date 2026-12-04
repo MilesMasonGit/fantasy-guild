@@ -3,6 +3,7 @@
  */
 
 import { BANK_STARTING_SLOTS } from '../config/guildUpgrades.js';
+import { MAT_STEPS } from '../config/matSize.js';
 
 /**
  * Save schema version, deliberately decoupled from the app version in
@@ -116,7 +117,11 @@ export const INITIAL_STATE = {
         createdAt: null,       // Set on new game
         lastSavedAt: null,
         totalPlaytime: 0,      // Milliseconds: the guild's whole time, accepted away time included
-        guildName: null        // Named on the new-game screen (`GuildName.js`); null in an older save
+        guildName: null,       // Named on the new-game screen (`GuildName.js`); null in an older save
+        // The mat's width in steps that every point in the save stands on (Tokens, orders, loot,
+        // the Hall's spots, each Region's ground). A save without it was made on the 12-step mat
+        // and is widened once as it loads (`atlas/MatWidening.js`).
+        matSteps: MAT_STEPS
     },
 
     // No `settings` section: player settings are device-local, owned by

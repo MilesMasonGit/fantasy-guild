@@ -273,7 +273,10 @@ point** (`board.tokens`, `:56`), heroes' orders in `board.flags` (`:63`), floor 
    version is not exactly `GAME_VERSION` = `'0.8.2'` is refused** (`SaveMigration.js:28-30`,
    `StateSchema.js:40`); reworks break saves on purpose (`StateSchema.js:8-39`). The slot screen
    shows such a save as an older version, with no Load (`SaveSlotHelper.getSlotInfo`'s `outdated`). For a current
-   save it first moves a field an older save holds under an old name to its new one
+   save it first widens one made on the 12-step mat (no `meta.matSteps`) once, before the back-fill
+   would stamp it: every point (Tokens, orders, floor loot, the Hall's spots, Limes's) moves 64 u right
+   and each Region's stored ground grows by whole cells on both sides, its water and Stone records
+   saying how far they moved (`dx`) (`src/systems/atlas/MatWidening.js`). Then it moves a field an older save holds under an old name to its new one
    (`RENAMED_FIELDS`: `collection.cardUseCounts` is now `cyclesByTokenType`), then back-fills missing keys two levels deep from `INITIAL_STATE` (`:35-63`), converts
    old flags to orders, and drops retired fields (`currency`, `cartographer`, Vault/Tray board
    fields, retired upgrade ranks, old sprite names) (`:65-121`). Last, it follows the CMS's
@@ -367,7 +370,7 @@ board.
 
 The mat is a **free playmat**: Tokens stand at points in mat units, no grid, no snapping
 (`src/config/matGeometry.js:1-30`, `src/systems/board/MatPlacement.js` header). Its size is live
-(12 × 6.5 steps of 160 u, 1920 × 1040 u by default; resizable by the dev Mat Tuner), so code
+(13 × 6.5 steps of 160 u, 2080 × 1040 u by default; resizable by the dev Mat Tuner), so code
 must call `matW()`/`matH()` rather than cache them (`matGeometry.js:16-30`).
 
 A Token has two sizes. Its **drawn body** (`artRadiusOf`) is what is drawn, clicked and stood
@@ -384,7 +387,7 @@ mat units by `boardScaleAt(fit)`, lands on exactly its whole multiple of the art
 line up; under `transform: scale` Chrome rounded each sprite to whole mat units first and one art
 row came out a pixel thin or thick. Sprites keep whole-step sizes while only the distances between
 things shrink with the window, so reach and every rule are the same at any size.
-`isolation: isolate` keeps the mat a stacking context. Screen-to-mat conversions read the mat's
+`isolation: isolate` keeps the mat a stacking context. It stands centred in its column, which reaches under a left bubble menu to the resting orbs' drawn edge (`nav/Bubble.jsx` `MAT_COLUMN_REACH_CLS`), so the wood beside the orbs matches the screen's other edge, and is fitted to the column less that reach (`Board.MAT_FIT_BOX_STYLE`), so the reach moves it and never changes its fit; the menu's own box lets the pointer through to it. Screen-to-mat conversions read the mat's
 `getBoundingClientRect()` and divide by `rect.width / matW()` (`matPoint.js`), as before.
 `bench:crisp` checks every art pixel (`bench/browser/artPixels.mjs`).
 

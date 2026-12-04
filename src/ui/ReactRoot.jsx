@@ -30,6 +30,7 @@ import ArrivalCard from './components/atlas/ArrivalCard.jsx';
 import EncyclopediaScreen from './components/encyclopedia/EncyclopediaScreen.jsx';
 
 import BubbleMenu from './components/nav/BubbleMenu.jsx';
+import { MAT_COLUMN_REACH_CLS } from './components/nav/Bubble.jsx';
 import BottomHeroDock from './components/dock/BottomHeroDock.jsx';
 import HeroDrawer from './components/dock/HeroDrawer.jsx';
 import GuildHallBoard from './components/board/GuildHallBoard.jsx';
@@ -241,11 +242,11 @@ const ReactRoot = () => {
                      * nav (which is over this column) to the screen's edge.
                      * ⚠️ No layer of its own: the hero bar at its foot is drawn in the screen's
                      * layers, over the side drawers; everything else in it is in the `z-10` box.
-                     * It reaches under the bubbles' column's inner padding (`px-3` in `BubbleMenu`,
-                     * 12 px), so the mat, centred in it, leaves the same gap to the bubbles as to the
-                     * screen's other edge.
+                     * It reaches under the bubble menu to the resting orbs' drawn edge
+                     * (`MAT_COLUMN_REACH_CLS`), so the mat, centred in it, leaves the same wood beside
+                     * the orbs as at the screen's other edge.
                      */}
-                    <div className={cn('flex-1 min-w-0 relative flex flex-col overflow-y-clip', menuRight ? '-mr-3' : '-ml-3', isGuildView ? 'overflow-x-visible' : 'overflow-x-clip')}>
+                    <div className={cn('flex-1 min-w-0 relative flex flex-col overflow-y-clip', MAT_COLUMN_REACH_CLS[menuRight ? 'right' : 'left'], isGuildView ? 'overflow-x-visible' : 'overflow-x-clip')}>
                         <div className="flex-1 min-h-0 relative flex flex-col z-10">
                         <HallCamera
                             open={isGuildView}
@@ -341,11 +342,13 @@ const ReactRoot = () => {
                          */}
                         {/**
                          * The foot of the screen, one row: the Controls button (Demolish, Search),
-                         * the mat's only, then the hero bar in the rest. ⚠️ Margined back to the
-                         * column's own box (it reaches under the bubbles' padding above). The
-                         * Controls hide, keeping their room, under every screen that covers the mat.
+                         * the mat's only, then the hero bar in the rest. ⚠️ On the left it starts
+                         * where the column does, at the resting orbs' edge, so the Controls can line
+                         * up with the mat however near it comes; with the menu on the right it is
+                         * margined back to the menu's edge. The Controls hide, keeping their room,
+                         * under every screen that covers the mat.
                          */}
-                        <div data-screen-foot className={cn('relative shrink-0 flex items-end', menuRight ? 'mr-3' : 'ml-3')}>
+                        <div data-screen-foot className={cn('relative shrink-0 flex items-end', menuRight && 'mr-3')}>
                             <ErrorBoundary label="MatControls" corner="bottom-left">
                                 <MatControls away={isGuildView || isAtlasOpen || isBankOpen || isShopOpen || isEncyclopediaOpen} />
                             </ErrorBoundary>
