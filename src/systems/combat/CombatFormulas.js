@@ -13,7 +13,9 @@ import {
     NO_AMMO_DAMAGE_FACTOR,
     matchupMultiplier,
     SWING_TIME_FACTOR_RANGE,
+    BERSERK_FACTOR,
 } from '../../config/FormulaRegistry.js';
+import { BERSERK_CHOICE, BERSERK_DOUBLES } from '../../config/specialsChoices.js';
 import { COMBAT_SKILL_IDS, BAREHANDED_STYLE_ID } from '../../config/registries/skillRegistry.js';
 import { getItem } from '../../config/registries/itemRegistry.js';
 import { getEquippedEntries, getGrid, isWeaponCategory } from '../../config/registries/equipmentConstants.js';
@@ -225,6 +227,87 @@ export function heroDodgeCritChance(hero) {
 /** A sure crit's chance in percent: above the cap, so the roll always crits. */
 export const SURE_CRIT_CHANCE = 100;
 
+// --- The specials an elixir or a scroll carries (gear, perks and buildings in reach may too) ------
+
+/**
+ * Whether a fighter's aggregator may hold `type`: asked first, so a fighter without it is never
+ * queried for it (`ModifierAggregator.hasType`, kept until the aggregator changes).
+ */
+function mayHold(entity, type) {
+    const aggregator = entity?.aggregator;
+    if (!aggregator?.query) return false;
+    return typeof aggregator.hasType !== 'function' || aggregator.hasType(type);
+}
+
+/**
+ * Whether a hero carries Berserk: a switch on their own aggregator (gear, perks, a dose, a building
+ * lending it in reach). No style narrows it and no Guild Hall star reaches it.
+ */
+export function heroBerserk(hero) {
+    return mayHold(hero, EFFECT_TYPES.BERSERK) && hero.aggregator.query(EFFECT_TYPES.BERSERK) > 0;
+}
+
+/** Where damage landing on a hero comes from, for {@link berserkTakenFactor}. */
+export const DAMAGE_SOURCE = Object.freeze({ HIT: 'hit', THORNS: 'thorns', RULE: 'rule' });
+
+/** The factor on a hero's own hits: `BERSERK_FACTOR` with Berserk, else 1. */
+export function berserkDealtFactor(hero) {
+    return heroBerserk(hero) ? BERSERK_FACTOR : 1;
+}
+
+/**
+ * The factor on damage from `source` landing on a hero: with Berserk an enemy's hit always doubles;
+ * Thorns and a rule's damage (a status's tick is a rule's) only when the owner's choice says every
+ * damage taken (`specialsChoices.BERSERK_CHOICE`). 1 without Berserk.
+ */
+export function berserkTakenFactor(hero, source = DAMAGE_SOURCE.HIT, choice = BERSERK_CHOICE) {
+    if (source !== DAMAGE_SOURCE.HIT && choice?.doubles !== BERSERK_DOUBLES.ALL_TAKEN) return 1;
+    return heroBerserk(hero) ? BERSERK_FACTOR : 1;
+}
+
+/**
+ * The damage type an Elemental Edge turns every part of a hero's hits into, the arrow's too, or
+ * null: the type with the highest Edge, the first in `DAMAGE_TYPES` on a tie. Read off the hero's
+ * own aggregator (no star reaches it).
+ */
+export function heroEdgeType(hero) {
+    if (!mayHold(hero, EFFECT_TYPES.ELEMENTAL_EDGE)) return null;
+    let edge = null;
+    let best = 0;
+    for (const { id } of DAMAGE_TYPES) {
+        const value = hero.aggregator.query(EFFECT_TYPES.ELEMENTAL_EDGE, id);
+        if (value > best) {
+            edge = id;
+            best = value;
+        }
+    }
+    return edge;
+}
+
+/**
+ * The share of the health each landed hit takes off that a hero heals (Vampiric), in percent: every
+ * source for the style they fight in and the guild's, added, at most 100, never below 0.
+ */
+export function heroVampiric(hero) {
+    if (!hero) return 0;
+    return Math.min(100, Math.max(0, heroStyleAxis(hero, EFFECT_TYPES.VAMPIRIC)));
+}
+
+/** The percent chance a hero's landed hit takes an item from the enemy's loot (Pickpocket). */
+export function heroPickpocketChance(hero) {
+    if (!hero) return 0;
+    return heroStyleAxis(hero, EFFECT_TYPES.PICKPOCKET);
+}
+
+/**
+ * Whole coins a hero's defeat of an enemy gives the guild (Bounty Hunter), for the style they fight
+ * in: their own sources only (no Guild Hall star carries it), a fraction dropped, never below 0.
+ */
+export function heroBounty(hero) {
+    if (!mayHold(hero, EFFECT_TYPES.BOUNTY)) return 0;
+    return Math.max(0, Math.floor(axis(hero, EFFECT_TYPES.BOUNTY, getHeroCombatStyle(hero)) + WHOLE_EPSILON));
+}
+
 /**
  * The most stacks of status `statusId` (a status effect's id) that can build up on this fighter:
  * the status's own cap moved by what they carry for it (a Status Stack Limit of −1 on Venom: one
@@ -408,13 +491,15 @@ export function heroBaseDamage(hero) {
 
 /**
  * The parts of a hero's blow, each in its own type: the weapon (or fist) with the level step and
- * gear's flat Damage, and for a shot the arrow's own damage (`arrow`, `damageTypes.arrowOf`).
+ * gear's flat Damage, and for a shot the arrow's own damage (`arrow`, `damageTypes.arrowOf`). An
+ * Elemental Edge ({@link heroEdgeType}) turns every part into its type.
  * @param {{damage: number, damageType: string}|null} [arrow]
  * @returns {Array<{type: string, base: number, arrow?: boolean}>}
  */
 export function heroHitParts(hero, arrow = null) {
-    const parts = [{ type: heroDamageType(hero), base: heroBaseDamage(hero) }];
-    if (arrow) parts.push({ type: arrow.damageType, base: arrow.damage, arrow: true });
+    const edge = heroEdgeType(hero);
+    const parts = [{ type: edge || heroDamageType(hero), base: heroBaseDamage(hero) }];
+    if (arrow) parts.push({ type: edge || arrow.damageType, base: arrow.damage, arrow: true });
     return parts;
 }
 
@@ -444,13 +529,16 @@ function landedBlow(parts, multiplier, crit, boostOf, resistOf) {
  * A hero's landed blow on an enemy, before the fraction sub-roll. The multiplier holds the buffs, the
  * matchup and the cut their worn gear makes to the style they fight in ({@link styleCutFactor}), and
  * halves the blow when the weapon's ammo is out and the hero fights on (`short`: no Mote, the last
- * Kunai; `NO_AMMO_DAMAGE_FACTOR`, `Ammo.js`).
+ * Kunai; `NO_AMMO_DAMAGE_FACTOR`, `Ammo.js`), and doubles it under Berserk, apart from the Damage %
+ * bucket (Well Fed's +10 % makes 2.2×).
  * @param {{ crit?: boolean, arrow?: {damage: number, damageType: string}|null, short?: boolean }} [options]
  */
 export function heroBlow(hero, enemy, { crit = false, arrow = null, short = false } = {}) {
     const style = getHeroCombatStyle(hero);
-    const multiplier = heroDamageMultiplier(hero, style) * matchupMultiplier(style, enemy?.combatType) * styleCutFactor(hero, style)
+    let multiplier = heroDamageMultiplier(hero, style) * matchupMultiplier(style, enemy?.combatType) * styleCutFactor(hero, style)
         * (short ? NO_AMMO_DAMAGE_FACTOR : 1);
+    const berserk = berserkDealtFactor(hero);
+    if (berserk !== 1) multiplier *= berserk;
     return landedBlow(heroHitParts(hero, arrow), multiplier, crit,
         (type) => heroTypeDamageBoost(hero, type),
         (type) => enemyTypeResistance(enemy, type));
@@ -464,11 +552,14 @@ export function enemyBaseHit(enemy) {
 /**
  * An enemy's landed blow on a hero, before the fraction sub-roll: its hit plus any flat Damage lent
  * to it, in one type (its move's, `type`; a plain swing is Crush), × the matchup and any Damage
- * percentage (a heavy strike, an enrage), crit, then the hero's resistance to that type.
+ * percentage (a heavy strike, an enrage), doubled on a Berserk hero, crit, then the hero's resistance
+ * to that type.
  * @param {{ crit?: boolean, type?: string|null }} [options]
  */
 export function enemyBlow(enemy, hero, { crit = false, type = null } = {}) {
-    const multiplier = damageMultiplierOf(enemy) * matchupMultiplier(enemy?.combatType, getHeroCombatStyle(hero));
+    let multiplier = damageMultiplierOf(enemy) * matchupMultiplier(enemy?.combatType, getHeroCombatStyle(hero));
+    const berserk = berserkTakenFactor(hero);
+    if (berserk !== 1) multiplier *= berserk;
     const base = enemyBaseHit(enemy);
     return landedBlow([{ type: type || PLAIN_ENEMY_HIT_TYPE, base }], multiplier, crit,
         (type) => typeDamageBoost(enemy, type),

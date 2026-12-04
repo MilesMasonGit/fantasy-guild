@@ -219,11 +219,11 @@ const StyleValue = ({ side }) => {
     );
 };
 
-/** A side's resistances with their tooltip. */
+/** A side's resistances with their tooltip; a Berserk hero's tooltip also says what they take. */
 const ResistValue = ({ side, who }) => (
     <Value
         tip={who === 'hero' ? t('fight.tip.heroResists', { name: side.name }) : t('fight.tip.enemyResists', { name: side.name })}
-        lines={resistTip(side.resists || [])}
+        lines={[...resistTip(side.resists || []), ...(side.takenLines || [])]}
     >
         <ResistChips lines={side.resists || []} />
     </Value>

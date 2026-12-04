@@ -693,7 +693,11 @@
                 "other": "{count} ticks left"
             },
             "untilFightEnds": "Until the fight ends",
-            "thorns": "Attackers take {n} damage each hit"
+            "thorns": "Attackers take {n} damage each hit",
+            "berserk": "Berserk: twice the damage",
+            "edge": "Elemental Edge: every hit deals {type}",
+            "berserkTaken": "Berserk: hits on {name} deal twice the damage",
+            "berserkTakenAll": "Berserk: {name} takes twice the damage"
         },
         "card": {
             "level": "Level",

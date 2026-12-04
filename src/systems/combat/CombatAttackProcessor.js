@@ -90,15 +90,17 @@ export function checkHealth(fight, hero) {
  * @param {'hero'|'enemy'} struck the side the hit landed on
  */
 function prick(fight, hero, struck) {
-    const thorns = LiveEffects.thornsOf(struck === SIDE.HERO ? hero : fight);
+    let thorns = LiveEffects.thornsOf(struck === SIDE.HERO ? hero : fight);
     if (!(thorns > 0)) return;
-    const said = { cardId: fight.id, instanceId: fight.instanceId, heroId: hero.id, enemyId: fight.enemyId, by: struck, damage: thorns };
     if (struck === SIDE.HERO) {
         const hp = fight.combat.enemyHp;
         hp.current = Math.max(0, hp.current - thorns);
-        EventBus.publish(ENGINE_EVENTS.COMBAT_THORNS, { ...said, on: SIDE.ENEMY, enemyHpRemaining: hp.current });
+        EventBus.publish(ENGINE_EVENTS.COMBAT_THORNS, { cardId: fight.id, instanceId: fight.instanceId, heroId: hero.id, enemyId: fight.enemyId, by: struck, damage: thorns, on: SIDE.ENEMY, enemyHpRemaining: hp.current });
         return;
     }
+    // Thorns are no hit: Berserk doubles them only when the owner's choice says every damage taken.
+    thorns *= CombatFormulas.berserkTakenFactor(hero, CombatFormulas.DAMAGE_SOURCE.THORNS);
+    const said = { cardId: fight.id, instanceId: fight.instanceId, heroId: hero.id, enemyId: fight.enemyId, by: struck, damage: thorns };
     HeroManager.modifyHeroHp(hero.id, -thorns);
     EventBus.publish(ENGINE_EVENTS.COMBAT_THORNS, { ...said, on: SIDE.HERO, heroHpRemaining: hero.hp.current });
     if (hero.hp.current <= 0) handleHeroWounded(fight, hero.id);

@@ -308,6 +308,16 @@ function heroBuffs(hero) {
         .map(e => buffOf(e.effectId));
 }
 
+/**
+ * What a Berserk hero takes, for the tooltip on their resistances: one line saying hits on them
+ * double, or every damage when that is the owner's choice (`BERSERK_CHOICE`). None without it.
+ */
+export function berserkTakenLines(hero) {
+    if (CombatFormulas.berserkTakenFactor(hero) === 1) return [];
+    const all = CombatFormulas.berserkTakenFactor(hero, CombatFormulas.DAMAGE_SOURCE.RULE) !== 1;
+    return [t(all ? 'fight.tip.berserkTakenAll' : 'fight.tip.berserkTaken', { name: hero.name })];
+}
+
 /** The hero's side of the versus card, read live; against an enemy of kind `againstKind` when in a fight. */
 export function heroSide(hero, againstKind = null) {
     if (!hero) return null;
@@ -316,9 +326,11 @@ export function heroSide(hero, againstKind = null) {
     // The cut worn gear makes to this style (a mage in an iron chestplate) is in the hit shown.
     const cut = CombatFormulas.styleDamageCut(hero, style);
     const ammo = spentAmmoView(hero);
-    // A cast with no Mote, or a throw of the last Kunai, lands at half.
+    // A cast with no Mote, or a throw of the last Kunai, lands at half; Berserk doubles it.
+    const berserk = CombatFormulas.berserkDealtFactor(hero);
     const buffs = CombatFormulas.heroDamageMultiplier(hero, style) * CombatFormulas.styleCutFactor(hero, style)
-        * (ammo?.short ? NO_AMMO_DAMAGE_FACTOR : 1);
+        * (ammo?.short ? NO_AMMO_DAMAGE_FACTOR : 1) * berserk;
+    const edge = CombatFormulas.heroEdgeType(hero);
     const arrows = arrowsView(hero);
     const hitParts = CombatFormulas.heroHitParts(hero, arrows?.arrow || null)
         .map(p => ({ type: p.type, hit: Math.max(0, p.base * buffs), arrow: !!p.arrow }));
@@ -343,17 +355,20 @@ export function heroSide(hero, againstKind = null) {
         ammo,
         armed: !!weapon,
         hitLines: [
-            weapon ? t('fight.tip.weapon', { item: weapon.name, n: `${weaponDamage} ${damageTypeName(hitParts[0].type)}` }) : t('fight.tip.fist'),
+            weapon ? t('fight.tip.weapon', { item: weapon.name, n: `${weaponDamage} ${damageTypeName(CombatFormulas.heroDamageType(hero))}` }) : t('fight.tip.fist'),
             levelStep ? t('fight.tip.levelStep', { n: levelStep }) : null,
             more ? t('fight.tip.moreDamage', { n: `${more > 0 ? '+' : '−'}${damageText(Math.abs(more))}` }) : null,
             cut ? t('fight.tip.styleCut', { style: styleName(style), n: `−${damageText(cut)}%` }) : null,
             arrows?.arrow ? t('fight.tip.arrow', { item: arrows.name, n: damageText(arrows.arrow.damage), type: damageTypeName(arrows.arrow.damageType) }) : null,
             arrows ? t('fight.tip.arrowsLeft', { count: arrows.count }) : null,
             ammo ? (ammo.short ? t('fight.tip.ammoShort', { item: ammo.name }) : t(`fight.tip.${ammo.kind}Left`, { item: ammo.name, count: ammo.count })) : null,
+            edge ? t('fight.tip.edge', { type: damageTypeName(edge) }) : null,
+            berserk !== 1 ? t('fight.tip.berserk') : null,
             ...boosts.map(b => t('fight.tip.typeBoost', { type: damageTypeName(b.type), n: `${b.n > 0 ? '+' : ''}${b.n}%` })),
             hitParts.some(p => Math.abs(p.hit - Math.round(p.hit)) > 1e-9) ? t('fight.tip.fraction') : null
         ].filter(Boolean),
         resists: heroResistLines(hero),
+        takenLines: berserkTakenLines(hero),
         attackEveryMs,
         elixirs: activeElixirsOf(hero),
         poisons: activePoisonsOf(hero),
@@ -498,7 +513,7 @@ export function fightPanelView(heroId, fights) {
     const liveFight = fight && fight.assignedHeroId === heroId ? fight : null;
     const heroView = heroSide(hero, record.typeId) || {
         id: heroId, name: record.heroName, style: null, level: null, sprite: null, hp: record.hp.hero,
-        hit: 0, hitParts: [], arrows: null, ammo: null, hitLines: [], resists: [], attackEveryMs: 0, elixirs: [], poisons: [], tricks: [], statuses: [], buffs: []
+        hit: 0, hitParts: [], arrows: null, ammo: null, hitLines: [], resists: [], takenLines: [], attackEveryMs: 0, elixirs: [], poisons: [], tricks: [], statuses: [], buffs: []
     };
     const enemyView = enemySide(record.typeId, liveFight) || {
         typeId: record.typeId, name: record.enemyName, style: 'melee', level: null, hp: record.hp.enemy,
