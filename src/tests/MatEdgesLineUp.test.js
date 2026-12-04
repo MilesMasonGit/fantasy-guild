@@ -6,7 +6,7 @@ import { render, cleanup, act } from '@testing-library/react';
 vi.mock('../ui/components/board/MatBoard.jsx', () => ({ MatBoard: () => null }));
 
 import { DeckDndProvider } from '../ui/dnd/DndKit.jsx';
-import { Board } from '../ui/components/board/Board.jsx';
+import { Board, MAT_FIT_BOX_STYLE } from '../ui/components/board/Board.jsx';
 import {
     setLiveMatEdges, getLiveMatEdges, resetLiveMatEdgesForTests
 } from '../ui/components/board/MatFitContext.jsx';
@@ -131,9 +131,11 @@ describe('⭐ a hovered nav orb reaches just onto the mat', () => {
         // 2-art-pixel see-through rim: its drawn edge is the menu's padding twice and 4 art pixels in from
         // the menu's own edge, at each of the three art pixel sizes (`--px` 2, 4 and 3 px).
         expect(BUBBLE_TUCK_CLS.left).toBe('-translate-x-[calc(12px+2*var(--px))]');
-        const reach = { base: 12 + 12 + 4 * 2, md: 12 + 12 + 4 * 4, short: 12 + 12 + 4 * 3 };
+        // Past the padding: the tuck's 12 px and 2 art pixels, and the rim's 2 art pixels.
+        const reach = { base: 12 + 4 * 2, md: 12 + 4 * 4, short: 12 + 4 * 3 };
         expect(MAT_COLUMN_REACH_CLS.left.split(' ')).toEqual([
-            `-ml-${reach.base / 4}`, `md:-ml-${reach.md / 4}`, `md:[@media(max-height:900px)]:-ml-${reach.short / 4}`
+            `[--mat-reach:${reach.base}px]`, `md:[--mat-reach:${reach.md}px]`, `md:[@media(max-height:900px)]:[--mat-reach:${reach.short}px]`,
+            'ml-[calc(-12px-var(--mat-reach))]'
         ]);
         // On the right the banner corner and the stubs share the menu's edge: only its padding.
         expect(MAT_COLUMN_REACH_CLS.right).toBe('-mr-3');
@@ -143,6 +145,14 @@ describe('⭐ a hovered nav orb reaches just onto the mat', () => {
         const matLeft = 112 + (1808 - 1768) / 2;
         expect([matLeft - 112, 1920 - (matLeft + 1768)]).toEqual([20, 20]);
         expect(orbReachPx({ side: 'left', boxLeft: 12, boxWidth: 128, orbWidth: 128, matLeft, matRight: matLeft + 1768 })).toBe(0);
+    });
+
+    it('⭐ the mat is fitted to its column less the reach, centred: the reach moves it over, never grows it', () => {
+        expect(MAT_FIT_BOX_STYLE).toEqual({ width: 'calc(100% - var(--mat-reach, 0px))', marginLeft: 'calc(var(--mat-reach, 0px) / 2)' });
+        const { container } = render(h(DeckDndProvider, null, h(Board)));
+        const box = container.querySelector('[data-mat-footprint]').parentElement;
+        expect(box.style.width).toBe('calc(100% - var(--mat-reach, 0px))');
+        expect(box.style.marginLeft).toBe('calc(var(--mat-reach, 0px) / 2)');
     });
 
     it('⭐ the menu\'s own box lets the pointer through to the mat under it; only the bubbles take it', () => {

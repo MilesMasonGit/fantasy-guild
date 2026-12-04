@@ -59,6 +59,23 @@ const clickButton = (page, text) => page.evaluate(`(() => {
     return !!b;
 })()`);
 
+async function clickMiddle(page, selector) {
+    const at = await page.evaluate(`(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (!el) return null; const r = el.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) }; })()`);
+    if (!at) throw new Error(`nothing at ${selector}`);
+    await page.click(at.x, at.y);
+}
+
+async function openAtlas(page) {
+    // A real click on the orb: the menu's own box lets the pointer through, the bubble takes it.
+    await clickMiddle(page, '#atlas-bubble-target [data-alpha-circle]');
+    try {
+        await page.waitFor(`!!document.querySelector('[data-world-map][data-world-picture-ms]')`, { timeoutMs: 120000 });
+    } catch (err) {
+        await shot(page, 'atlas_failed');
+        throw err;
+    }
+}
+
 async function shot(page, name) {
     const { data } = await page.send('Page.captureScreenshot', { format: 'png' });
     fs.writeFileSync(out(`${name}.png`), Buffer.from(data, 'base64'));
@@ -119,8 +136,9 @@ try {
 
     // The Atlas: a frontier place's map preview, then the Starter Camp's place picture.
     const frontier = await page.evaluate(`(() => { const W = window.Game.World; const s = W.cellStatesNow(); const c = W.currentWorld().cells.find(c => c.ring === 1 && s.get(c.id) === 'frontier'); return c ? c.id : null; })()`);
-    await page.evaluate(`(() => document.querySelector('#atlas-bubble-target button')?.click())()`);
-    await page.waitFor(`!!document.querySelector('[data-world-map][data-world-picture-ms]')`, { timeoutMs: 60000 });
+    await page.mouse('mouseMoved', 1000, 600);
+    await sleep(500);
+    await openAtlas(page);
     await sleep(2000);
     await page.evaluate(`(() => { document.querySelector('[data-world-cell="${frontier}"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })); })()`);
     await sleep(3000);
@@ -134,8 +152,7 @@ try {
     // A place settled from the World Map, at arrival.
     await page.evaluate(`(async () => (await import('/src/ui/dev/settleScene.js')).setUpSettleScene())()`);
     await sleep(800);
-    await page.evaluate(`(() => document.querySelector('#atlas-bubble-target button')?.click())()`);
-    await page.waitFor(`!!document.querySelector('[data-world-map][data-world-picture-ms]')`, { timeoutMs: 60000 });
+    await openAtlas(page);
     await sleep(1800);
     await page.evaluate(`(() => { document.querySelector('[data-world-cell="${frontier}"]')?.dispatchEvent(new MouseEvent('click', { bubbles: true })); })()`);
     await sleep(2500);
