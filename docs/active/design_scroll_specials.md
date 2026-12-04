@@ -576,3 +576,10 @@ too); an item with no coin worth still lands as itself.**
   lowest-level recipe taking the item first for Refined by, never one making a fishing Bait).
 - **Owner rulings (4 Dec)**: Q1 A (Refine at the recipe's rate, no other items, no XP), Q2 B (Golden
   Touch sells every line but Rare Loot). Q3 is the S3 track's.
+- **A quick no for nobody**: `doseSpecials` answers 0 at once when no Guild Hall star holds the special
+  and no library entry provides it (`effectRegistry.effectsVersion`, bumped by `registerEffects`), so
+  walking, the level gate and each landing cost one look until content carries a special.
+- **Gone live (S2.5)**: the six work rows lost `pending`; the five loot and level specials joined the
+  ledger's `UNREAD_WORK_AXES` (Swift Feet is walking, which no rate reads). Golden Touch's hover
+  definition reads "All loot but Rare Loot comes as coins, over its sell price". The groundwork test's
+  pending examples moved to Pickpocket, held pending inside the test, so they outlive the S3 go-live.

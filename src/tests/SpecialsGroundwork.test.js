@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
@@ -56,20 +56,32 @@ const ROWS = {
     BOUNTY: { label: 'Bounty Hunter', shape: 'deterministic', scales: 'value', categories: 'combatStyle', heroOnly: true, fightSides: HERO, neverOnGuild: true, group: 'Combat' }
 };
 const TYPES = Object.keys(ROWS);
+/** The work specials, live since their readers were built (brief 1130 S2). */
+const LIVE = new Set(['OVERREACH', 'TRANSMUTE', 'REFINE', 'GOLDEN_TOUCH', 'TREASURE_FIND', 'WALK_SPEED']);
+/**
+ * A row held pending for one test, whichever rows are live by then: the rules about a pending row
+ * are read off the flag, so the example keeps working as the specials go live.
+ */
+function heldPending(type) {
+    const entry = getPaletteEntry(type);
+    const was = entry.pending;
+    entry.pending = true;
+    return () => { if (was) entry.pending = was; else delete entry.pending; };
+}
 const FLAGS = ['flag', 'scales', 'categories', 'heroOrGuild', 'heroOnly', 'fightSides', 'fromGuild', 'neverOnGuild', 'lentInReach', 'guildOnly', 'retired'];
 
 const provides = (type, value, extra = {}) => ({ ...makeStatement(KEYWORD.PROVIDES), payload: { type, bucket: 'flat', value, ...extra }, to: null });
 const line = (type, value, extra = {}, names = { carried: true }) => renderStatement(provides(type, value, extra), names);
 
-describe('⭐ the eleven rows exist, each pending', () => {
-    it('one row a type, shaped as the design note says, and pending', () => {
+describe('⭐ the eleven rows exist, the work rows live and the rest pending', () => {
+    it('one row a type, shaped as the design note says, pending until its reader is built', () => {
         for (const type of TYPES) {
             expect(EFFECT_TYPES[type], type).toBe(type);
             const entry = getPaletteEntry(type);
             expect(entry, type).toBeTruthy();
             expect(MODIFIER_PALETTE.filter(e => e.type === type), type).toHaveLength(1);
             const want = ROWS[type];
-            expect(entry.pending, type).toBe(true);
+            expect(entry.pending, type).toBe(LIVE.has(type) ? undefined : true);
             expect(entry.when, type).toBe('never');
             expect(entry.buckets, type).toEqual(['flat']);
             expect(entry.label, type).toBe(want.label);
@@ -80,7 +92,7 @@ describe('⭐ the eleven rows exist, each pending', () => {
     });
 
     it('no live row is pending', () => {
-        expect(MODIFIER_PALETTE.filter(e => e.pending).map(e => e.type).sort()).toEqual([...TYPES].sort());
+        expect(MODIFIER_PALETTE.filter(e => e.pending).map(e => e.type).sort()).toEqual(TYPES.filter(t => !LIVE.has(t)).sort());
     });
 
     it('a row that cannot reach the guild says why, as Coin Find does', () => {
@@ -90,44 +102,56 @@ describe('⭐ the eleven rows exist, each pending', () => {
 });
 
 describe('⭐ a pending row is never offered', () => {
-    it('the editor\'s effect list leaves every pending row out, on a Token and off one', () => {
-        for (const onToken of [false, true]) {
-            const offered = paletteForKeyword(KEYWORD.PROVIDES, undefined, { onToken }).map(e => e.type);
-            for (const type of TYPES) expect(offered, `${type} onToken=${onToken}`).not.toContain(type);
-            expect(offered).toContain('YIELD');
-        }
+    it('the editor\'s effect list leaves every pending row out, on a Token and off one; a live work special is offered on an item', () => {
+        const release = heldPending('PICKPOCKET');
+        try {
+            for (const onToken of [false, true]) {
+                const offered = paletteForKeyword(KEYWORD.PROVIDES, undefined, { onToken }).map(e => e.type);
+                for (const type of TYPES.filter(t => getPaletteEntry(t).pending)) expect(offered, `${type} onToken=${onToken}`).not.toContain(type);
+                expect(offered).not.toContain('PICKPOCKET');
+                expect(offered).toContain('YIELD');
+            }
+            const onItem = paletteForKeyword(KEYWORD.PROVIDES, undefined, { onToken: false }).map(e => e.type);
+            for (const type of LIVE) expect(onItem, type).toContain(type);
+        } finally { release(); }
     });
 
     it('a rule already holding one shows it, marked, so it can be seen and deleted', () => {
-        for (const onToken of [false, true]) {
-            const slot = slotsOf(provides('TRANSMUTE', 10), { onToken }).find(s => s.id === 'type');
-            const shown = slot.options.filter(o => o.id === 'TRANSMUTE');
-            expect(shown).toHaveLength(1);
-            expect(shown[0].label).toBe('Transmute (not in the game yet)');
-        }
+        const release = heldPending('PICKPOCKET');
+        try {
+            for (const onToken of [false, true]) {
+                const slot = slotsOf(provides('PICKPOCKET', 10), { onToken }).find(s => s.id === 'type');
+                const shown = slot.options.filter(o => o.id === 'PICKPOCKET');
+                expect(shown).toHaveLength(1);
+                expect(shown[0].label).toBe('Pickpocket (not in the game yet)');
+            }
+        } finally { release(); }
     });
 });
 
 describe('⭐ a pending row is refused wherever content is checked', () => {
-    const fx = { id: 'sg_fx_transmute', name: 'Transmuting', statements: [provides('TRANSMUTE', 10, { category: 'mining' })] };
+    let release;
+    beforeEach(() => { release = heldPending('PICKPOCKET'); });
+    afterEach(() => release());
+    const fx = { id: 'sg_fx_pickpocket', name: 'Light Fingers', statements: [provides('PICKPOCKET', 10, { category: 'melee' })] };
     const fxBerserk = { id: 'sg_fx_berserk', name: 'Raging', statements: [provides('BERSERK', 1)] };
-    const scroll = { id: 'sg_scroll', name: 'Scroll of Transmuting', type: 'consumable', equipSlot: 'scroll', effects: [{ effectId: fx.id }] };
+    const scroll = { id: 'sg_scroll', name: 'Scroll of Light Fingers', type: 'consumable', equipSlot: 'scroll', effects: [{ effectId: fx.id }] };
     const tower = { id: 'sg_tower', name: 'Rage Tower', tokenType: 'buff', rarity: 'common', theme: 'fixture', sprite: 's_occult', statements: [provides('BERSERK', 1, { side: 'hero' })] };
 
     it('names the rows a list of rules gives, through the effects it applies', () => {
         const applies = { ...makeStatement(KEYWORD.APPLIES), when: { event: 'WORK_START', scope: 'self' }, target: { role: 'actor' }, payload: { effectId: fx.id, forCycle: true, chance: 100 } };
-        expect(pendingRowsIn([applies], { [fx.id]: fx }).map(e => e.type)).toEqual(['TRANSMUTE']);
+        expect(pendingRowsIn([applies], { [fx.id]: fx }).map(e => e.type)).toEqual(['PICKPOCKET']);
         expect(pendingRowsIn([provides('YIELD', 0.1)], {})).toEqual([]);
     });
 
     it('the rule: on the effect, the item and the Token carrying it, and a Guild Hall star, each a Block', () => {
-        const sky = { constellations: {}, stars: { sg_star: { id: 'sg_star', name: 'Lucky Hands', constellation: 'c', links: ['hall'], ranks: [{ tier: 0, price: [], rules: [provides('TREASURE_FIND', 2)], lines: [] }] } } };
+        const sky = { constellations: {}, stars: { sg_star: { id: 'sg_star', name: 'Lucky Hands', constellation: 'c', links: ['hall'], ranks: [{ tier: 0, price: [], rules: [provides('PICKPOCKET', 2)], lines: [] }] } } };
         const found = specialsFindings({ effects: { [fx.id]: fx }, items: { [scroll.id]: scroll }, tokens: { [tower.id]: tower }, sky })
             .filter(f => f.rule === SPECIALS_RULE.PENDING);
         expect(found.map(f => [f.entityType, f.entityId, f.severity ?? 'block']).sort()).toEqual([
             ['Effect', fx.id, 'block'], ['Hall star', 'sg_star', 'block'], ['Item', scroll.id, 'block'], ['Token', tower.id, 'block']
         ]);
-        expect(found.find(f => f.entityId === scroll.id).message).toMatch(/Transmute.*not read yet/);
+        expect(found.find(f => f.entityId === scroll.id).message).toMatch(/Pickpocket.*not read yet/);
     });
 
     it('the boot audit: an error, never "(allowed)"', () => {
@@ -255,7 +279,7 @@ describe('⭐ every line renders as drafted', () => {
             OVERREACH: 'Tasks above the hero\'s level',
             TRANSMUTE: 'Loot comes one step up (Copper Ore as Iron Ore)',
             REFINE: 'Raw loot arrives one step processed, without the station (Wheat as Flour)',
-            GOLDEN_TOUCH: 'Loot comes as coins, over its sell price',
+            GOLDEN_TOUCH: 'All loot but Rare Loot comes as coins, over its sell price',
             TREASURE_FIND: 'A chance to find a Treasure Chest, opened from the Bank',
             WALK_SPEED: 'Faster walking',
             BERSERK: 'Double damage dealt and taken',
