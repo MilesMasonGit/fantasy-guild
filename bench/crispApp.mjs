@@ -156,6 +156,15 @@ async function main() {
         const dpr = win.dpr;
         const rows = [];
         const want = (id) => !args.cases || args.cases.includes(id);
+        // The moving cases first: each opens and closes its own view.
+        const moving = ['rest', 'heroes', 'spots', 'pan-hall', 'glide-hall', 'pan-atlas', 'pan-codex', 'glide-codex'].filter(want);
+        if (moving.length) {
+            try {
+                rows.push(...await runMovingCases(null, null, { dpr, sharp, verbose: args.verbose, keep: args.keep, only: [...moving, ...(want('sky') ? ['sky'] : [])], app: page }));
+            } catch (err) {
+                rows.push({ id: 'moving', what: 'the moving cases', judged: 0, faults: 0, note: `stopped: ${err.message}` });
+            }
+        }
         for (const id of ['atlas', 'codex']) {
             if (!want('shift') && !want(`shift-${id}`)) continue;
             try {
@@ -182,10 +191,6 @@ async function main() {
             await sleep(700);
             await page.key('Escape', 'Escape', 27);
             await sleep(1500);
-        }
-        const moving = ['rest', 'heroes', 'spots', 'pan-hall', 'glide-hall', 'pan-atlas', 'pan-codex', 'glide-codex'].filter(want);
-        if (moving.length) {
-            rows.push(...await runMovingCases(null, null, { dpr, sharp, verbose: args.verbose, keep: args.keep, only: [...moving, ...(want('sky') ? ['sky'] : [])], app: page }));
         }
         console.log('');
         console.log('case          faults   of judged   what');

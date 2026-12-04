@@ -303,7 +303,7 @@ export async function runMovingCases(chrome, url, { dpr = 1, sharp, verbose = fa
                 const pictures = [...rest.values()].filter(q => q !== 'unseen').length;
                 rows.push({ id: `pan-${id}`, what: `the ${id === 'codex' ? 'Encyclopedia chart' : id === 'hall' ? 'Guild Hall star map' : 'Atlas'} dragged one device pixel a step, 16 steps: picture-frames not exact`, judged, faults, note: `${pictures} pictures judged at rest, ${[...rest.values()].filter(q => q === 'uneven').length} uneven there` });
             }
-            if (v.pick) rows.push(await glideCase(page, sharp, dpr, id, v, rest, judgeAll, at));
+            if (v.pick) rows.push(await glideCase(page, sharp, dpr, id, v, rest, judgeAll, at, { verbose, log }));
             await page.evaluate(CODED_OFF);
             await v.close(page);
             await sleep(1500);
@@ -410,10 +410,21 @@ async function spotsCase(page, sharp, dpr, fit, { judgeAll, log, verbose, keep, 
 async function skyCase(page, sharp, dpr) {
     const src = await page.evaluate(`(() => { const l = document.querySelector('[data-hall-sky-layer="stars"]'); return l ? new URL(getComputedStyle(l).backgroundImage.replace(/^url\\("?|"?\\)$/g, ''), location.href).href : null; })()`);
     if (!src) return { id: 'sky', what: 'the Hall sky drifting', judged: 0, faults: 0, note: 'no star layer: not judged' };
-    const res = await fetch(src);
-    const { data } = await sharp(Buffer.from(await res.arrayBuffer())).raw().ensureAlpha().toBuffer({ resolveWithObject: true });
-    const palette = new Set();
-    for (let q = 0; q < data.length; q += 4) palette.add((data[q] << 16) | (data[q + 1] << 8) | data[q + 2]);
+    // The tile's own colours, read in the page (the desktop app's pictures are not reachable from here).
+    const colours = await page.evaluate(`new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+            const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+            const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+            const d = g.getImageData(0, 0, c.width, c.height).data; const set = new Set();
+            for (let q = 0; q < d.length; q += 4) set.add((d[q] << 16) | (d[q + 1] << 8) | d[q + 2]);
+            resolve([...set]);
+        };
+        img.onerror = () => resolve(null);
+        img.src = ${JSON.stringify(src)};
+    })`);
+    if (!colours) return { id: 'sky', what: 'the Hall sky drifting', judged: 0, faults: 0, note: 'its tile did not load: not judged' };
+    const palette = new Set(colours);
     await page.evaluate(`(() => { const st = document.createElement('style'); st.id = 'crisp-sky-only'; st.textContent = '[data-guild-hall-board], [data-hall-sky-layer="clouds"] { visibility: hidden !important; }'; document.head.appendChild(st); return true; })()`);
     await sleep(600);
     const sky = await page.evaluate(`(() => { const r = document.querySelector('[data-hall-sky]').getBoundingClientRect(); return { x: Math.round(r.left + r.width * 0.3), y: Math.round(r.top + r.height * 0.2), width: 400, height: 300 }; })()`);
@@ -432,7 +443,7 @@ async function skyCase(page, sharp, dpr) {
 }
 
 /** A picked star or chart box glides into view: every picture judged in the shots taken mid-glide. */
-async function glideCase(page, sharp, dpr, id, v, rest, judgeAll, ground) {
+async function glideCase(page, sharp, dpr, id, v, rest, judgeAll, ground, { verbose = false, log = console.log } = {}) {
     const targets = await page.evaluate(`[...document.querySelectorAll(${JSON.stringify(v.pick)})].map(b => { const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }).filter(p => p.x > 150 && p.x < innerWidth - 150 && p.y > 150 && p.y < innerHeight - 150)`);
     // The view dragged well away from where it starts, so the way back is a long glide.
     const dragAway = async (k) => {
@@ -470,6 +481,7 @@ async function glideCase(page, sharp, dpr, id, v, rest, judgeAll, ground) {
             const vs = await judgeAll(await grab(page, sharp, dpr), 40);
             judged += vs.filter(q => q.verdict !== 'unseen').length;
             faults += faultsOf(vs, rest);
+            if (verbose && faultsOf(vs, rest)) log(`glide-${id}: ${JSON.stringify(vs.filter(q => q.verdict === 'uneven' || (q.verdict === 'blended' && rest.get(q.b) !== 'blended')).map(q => [q.verdict, q.blendShare, Math.round(q.box.left), Math.round(q.box.top), Math.round(q.box.width)]))} drawer ${await page.evaluate(`(() => { const d = [...document.querySelectorAll('aside, [role=dialog], [data-drawer]')].map(e => e.getBoundingClientRect()).filter(r => r.width > 0)[0]; return d ? Math.round(d.left) + '..' + Math.round(d.right) : 'none'; })()`)}`);
         }
         await sleep(2000);
     }
