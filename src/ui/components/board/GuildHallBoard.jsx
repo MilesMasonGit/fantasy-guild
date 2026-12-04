@@ -383,7 +383,10 @@ export const GuildHallBoard = ({
                     data-natural-height={size.h}
                     data-sky-scale={scale}
                     className="relative shrink-0"
-                    style={{ width: boardW, height: boardH, transform: shown.x || shown.y ? `translate(${shown.x}px, ${shown.y}px)` : undefined }}
+                    // ⚠️ `will-change: contents`: the glide's poses are painted on the main thread.
+                    // On the compositor the sky's layer stood where flex centred it, often on half
+                    // a pixel, and was drawn resampled for the length of the glide.
+                    style={{ width: boardW, height: boardH, transform: shown.x || shown.y ? `translate(${shown.x}px, ${shown.y}px)` : undefined, willChange: 'contents' }}
                 >
                     {/* Lines first, so the stars sit on top of them. */}
                     <svg

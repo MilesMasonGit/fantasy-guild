@@ -125,7 +125,7 @@ export async function runMovingCases(chrome, url, { dpr = 1, sharp, verbose = fa
         page.on('LayerTree.layerTreeDidChange', (p) => { layers = (p.layers || []).filter(l => l.drawsContent).length; });
         await sleep(1500);
         // The hero cases draw a hero with an animation sheet, as most of a grown roster has.
-        if (await heroLook(page, HERO_LOOKS.sheet)) log('moving cases: the first hero given an animation sheet (a fighter)');
+        if (!app && await heroLook(page, HERO_LOOKS.sheet)) log('moving cases: the first hero given an animation sheet (a fighter)');
 
         // rest: every picture on the mat.
         if (want('rest')) {
@@ -147,7 +147,7 @@ export async function runMovingCases(chrome, url, { dpr = 1, sharp, verbose = fa
             const vs = await judgeAll(await grab(page, sharp, dpr), 0);
             const t = tally(vs);
             const at = await page.evaluate(`[...document.querySelectorAll('[data-board-hero]')].map(h => { const r = h.getBoundingClientRect(); return (r.left * devicePixelRatio % 1).toFixed(3) + ',' + (r.top * devicePixelRatio % 1).toFixed(3); })`);
-            rows.push({ id: 'heroes', what: 'every hero on the mat where it stands (nothing moved): figures not drawn pixel for texel', judged: t.judged, faults: t.uneven + t.blended, note: `${t.exact} exact, ${t.uneven} uneven, ${t.blended} blended; their boxes' device-px fractions ${at.join(' ')}` });
+            rows.push({ id: 'heroes', what: 'every hero on the mat where it stands (nothing moved): uneven counts, blended is said (a name or a mark over a figure reads as one)', judged: t.judged, faults: t.uneven, note: `${t.exact} exact, ${t.uneven} uneven, ${t.blended} blended; their boxes' device-px fractions ${at.join(' ')}` });
             await page.evaluate(CODED_OFF);
             await sleep(400);
         }
@@ -159,7 +159,7 @@ export async function runMovingCases(chrome, url, { dpr = 1, sharp, verbose = fa
         // by a transform of its own, and a box on a half device px puts the texel edges on the
         // pixel centres (2026-12-03: rows of 1 and 3 px). The new guild's first hero is a portrait.
         if (want('spots')) {
-            const spotRow = await spotsCase(page, sharp, dpr, fit, { judgeAll, log, verbose, keep });
+            const spotRow = await spotsCase(page, sharp, dpr, fit, { judgeAll, log, verbose, keep, app: !!app });
             rows.push(spotRow);
         }
 
@@ -339,8 +339,8 @@ async function heroLook(page, sprite) {
  * it; where the engine is not reachable (the desktop app), writes the box's transform instead,
  * which judges the renderer but not the game's own placing (said in the note).
  */
-async function spotsCase(page, sharp, dpr, fit, { judgeAll, log, verbose, keep }) {
-    const viaEngine = await page.evaluate('!!window.__perf?.game?.BoardState');
+async function spotsCase(page, sharp, dpr, fit, { judgeAll, log, verbose, keep, app = false }) {
+    const viaEngine = !app && await page.evaluate('!!window.__perf?.game?.BoardState');
     const id = viaEngine ? await page.evaluate('window.__perf.game.GameState.heroes[0].id') : null;
     // The box's corner in mat units, read from its style (a translate, or across and down apart).
     const box = await page.evaluate(`(() => {
