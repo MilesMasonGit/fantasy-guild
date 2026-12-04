@@ -172,9 +172,15 @@ name each source; a building's own Boosts list stays.
   the title size's default (18 px at the default Text size), read from the Text size setting.
 - **The Region name in the mat's top bar** uses the display size too
   (`ui-text-bar-name`, owner 2026-10-23), over its banner with a hard 2 px
-  black outline; nothing else in the bar does. The banner is drawn at 3× and
-  runs on under the bar's middle, fading out; the badges there keep their own
-  dark fill.
+  black outline; so does the game's name beside the crest at the bar's left.
+- **The top bar is one signboard** (owner's pick A, brief 1100): a studs frame
+  as wide as the mat's drawn edges (rounded to whole px, never a fixed width)
+  round two hard bands of wood, its hard shadow under it, 64 px in all. Logo
+  at the left (a crest and the game's name until the logo is drawn; the name
+  drops on a narrow bar), the coins in a sunk slot on the mat's centre line
+  (the frames' line outside, black inside), and the place's banner at 3× in a
+  framed window at the right end with hard edges, no fade, the name at its
+  right. Every box edge lands on a whole pixel.
 
 ## Colours
 
