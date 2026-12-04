@@ -59,6 +59,8 @@ export function landedDelayMs(m) {
     if (!HIT_ON_STRIKE_FRAME) return 0;
     // Thorns that prick the hero come from the hero's own blow: they show as it lands, not before.
     if (m?.kind === MOMENT.THORNS) return m.on === 'hero' ? STRIKE_DELAY_MS : 0;
+    // So does a heal from it (Vampiric), else an enemy's hit in the same step would replace it unseen.
+    if (m?.fromBlow) return STRIKE_DELAY_MS;
     return m?.by === 'hero' && m?.on === 'enemy' ? STRIKE_DELAY_MS : 0;
 }
 

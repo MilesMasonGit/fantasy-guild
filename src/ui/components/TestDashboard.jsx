@@ -18,6 +18,7 @@ import { openOldMatGuild } from '../dev/oldMatScene.js';
 import { ScienceDevSection } from '../dev/ScienceDevSection.jsx';
 import { CombatStylesDevSection } from '../dev/CombatStylesDevSection.jsx';
 import { CombatTricksDevSection } from '../dev/CombatTricksDevSection.jsx';
+import { CombatSpecialsDevSection } from '../dev/CombatSpecialsDevSection.jsx';
 import { saveLiveMatToCms, DEFAULT_CMS_URL } from '../dev/starterCampDev.js';
 import {
     PICKER_ROWS, itemChoices, tokenChoices, filterByName, giveAndSay, dropAndSay, devBankEveryKind, devFillBank, giveOldKitAndSay,
@@ -380,6 +381,7 @@ export const TestDashboard = /* @__PURE__ */ React.memo(() => {
 
                         <CombatTricksDevSection />
 
+                        <CombatSpecialsDevSection />
                         <div className="space-y-1" data-testid="qa-tools" data-qa-group>
                             <div className={labelClass}>Tools</div>
                             <div className="grid grid-cols-2 gap-1">

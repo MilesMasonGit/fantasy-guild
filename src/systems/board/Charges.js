@@ -77,23 +77,6 @@ export function maxChargesOf(instance) {
     return instance?.typeId ? Respawn.fullChargesOf(instance) : null;
 }
 
-/**
- * Spend every charge a Token holds, at once: it rests (a tree falls to its Stump) or, with no way
- * back, leaves the mat. For a rule that fells it outright (`GroveFelling`).
- *
- * @returns {number} the charges spent; 0, and nothing done, for an unlimited Token or one already at 0
- */
-export function spendAll(instance, { heroId = null } = {}) {
-    if (!instance || isUnlimited(instance) || !(instance.usesRemaining > 0)) return 0;
-    const spent = instance.usesRemaining;
-    instance.usesRemaining = 0;
-    EventBus.publish(BOARD_EVENTS.TOKEN_CHARGES_CHANGED, {
-        instanceId: instance.id, delta: -spent, remaining: 0, typeId: instance.typeId
-    });
-    destroyToken(instance, { heroId });
-    return spent;
-}
-
 /** Whether this Token can pay `amount` charges. Unlimited pays anything. */
 export function canAfford(instance, amount) {
     if (!instance) return false;

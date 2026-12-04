@@ -11,7 +11,7 @@ import {
 } from '../config/registries/chargeMomentRegistry.js';
 import { migrateBearers, provisionalName } from '../systems/effects/effectMigration.js';
 import { KEYWORD, makeStatement, statementsOf } from '../systems/effects/statements.js';
-import { EFFECTS } from '../config/registries/effectRegistry.js';
+import { EFFECTS, cutRulesOf } from '../config/registries/effectRegistry.js';
 import { TOKENS } from '../config/registries/tokenRegistry.js';
 
 /**
@@ -215,8 +215,10 @@ describe('the shipped library', () => {
     });
 
     it('holds no entry that is a name with nothing behind it (UE-10)', () => {
+        // An entry left empty only because its rules were of a type cut from the game is the boot
+        // audit's to name, allowed until the content pack deletes it; any other empty entry fails.
         const unbacked = Object.entries(EFFECTS)
-            .filter(([, entry]) => !hasWorkingStatements(entry))
+            .filter(([id, entry]) => !hasWorkingStatements(entry) && !(statementsOf(entry).length === 0 && cutRulesOf(id).length > 0))
             .map(([id]) => id);
         expect(unbacked).toEqual([]);
     });

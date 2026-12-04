@@ -90,6 +90,11 @@ describe('what shows', () => {
         expect(strips[0]).toMatchObject({ kind: TIMER_KIND.LEAVE, line: 'Leaves the mat', time: '1:00:00', fill: 0 });
     });
 
+    it('Passive Production gets no strip: its Next loot line stays in the Events block', () => {
+        const passive = () => ({ lines: [{ itemId: 'item_coal', quantity: 2 }], nextInMs: 5000, lapMs: 20000 });
+        expect(statusStrips({ id: 'h', typeId: 'hall' }, src({ passive }))).toEqual([]);
+    });
+
     it('a growing crop: "Growing Wheat" with its ripening', () => {
         const strips = statusStrips({ id: 'w', typeId: 'field' }, src({
             field: () => ({ stage: 'growing', cropId: 'crop_wheat', pickId: 'crop_wheat', inMs: 20000, totalMs: 80000 })

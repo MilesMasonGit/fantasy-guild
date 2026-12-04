@@ -177,9 +177,10 @@ export const ENGINE_EVENTS = Object.freeze({
     /** Payload: `{ cardId, heroId, itemId, healed }`. */
     COMBAT_HERO_ATE: 'combat_hero_ate',
     /**
-     * A hero's combat trick acted (`CombatTricks.TRICK`): a heal on a kill (`amount` healed), a
-     * defeating blow held at 1 health, an attack striking twice, a sure crit after a dodge.
-     * Payload: `{ cardId, instanceId, heroId, trick, amount? }` (`instanceId`: the enemy Token).
+     * A hero's combat trick acted (`CombatTricks.TRICK`): a heal on a kill or from a hit (`amount`
+     * healed), a defeating blow held at 1 health, an attack striking twice, a sure crit after a
+     * dodge, an item taken from the enemy's loot (`itemId`, landed beside it as a drop).
+     * Payload: `{ cardId, instanceId, heroId, trick, amount?, itemId? }` (`instanceId`: the enemy Token).
      */
     COMBAT_TRICK: 'combat_trick',
     /**

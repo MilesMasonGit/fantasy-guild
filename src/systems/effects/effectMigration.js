@@ -221,6 +221,42 @@ export function migrateRetiredType(statement) {
     return { ...statement, payload: { ...statement.payload, type: into } };
 }
 
+/**
+ * Effect types cut from the game outright, each by the name the boot audit and the pack check give
+ * it. A statement still carrying one gives nothing: the game's loaders drop it ({@link admitStatements}).
+ */
+export const CUT_EFFECT_TYPES = Object.freeze({ GROVE_FELLING: 'Grove Felling' });
+
+/** Whether `type` is an effect type cut from the game ({@link CUT_EFFECT_TYPES}). */
+export function isCutType(type) {
+    return typeof type === 'string' && Object.prototype.hasOwnProperty.call(CUT_EFFECT_TYPES, type);
+}
+
+/** The cut types one bearer's or library entry's statements carry, each once, in order. */
+export function cutTypesIn(def) {
+    const types = statementsOf(def).map(statement => statement?.payload?.type).filter(isCutType);
+    return [...new Set(types)];
+}
+
+/** `def` without the statements carrying a cut type; the same object when none does. */
+export function withoutCutStatements(def) {
+    const statements = statementsOf(def);
+    const kept = statements.filter(statement => !isCutType(statement?.payload?.type));
+    return kept.length === statements.length ? def : { ...def, statements: kept };
+}
+
+/**
+ * {@link migrateStatements}, then the cut types dropped: what the game's loaders (`effectRegistry`,
+ * `tokenRegistry`) run on everything they read. The same object when nothing changed.
+ *
+ * ⚠️ Game only. The CMS runs {@link migrateStatements} alone and keeps the authored rule, so the
+ * content pack that deletes it is stamped against what the workspace holds; a Sync writing it back
+ * is harmless, since the game drops it again. The pack check refuses a pack that writes one.
+ */
+export function admitStatements(def) {
+    return withoutCutStatements(migrateStatements(def));
+}
+
 /** One statement brought to today's shape: the retired `Applies` flag and the retired effect types. */
 export function migrateStatement(statement) {
     return migrateRetiredType(migrateAppliesTarget(statement));

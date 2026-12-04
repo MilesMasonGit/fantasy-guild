@@ -20,7 +20,7 @@ import { fightsOf, subscribeFights, subscribeMoments, startFightWatch, TONE, OUT
 import { Splash, useLanded } from './Splash.jsx';
 import { HitParts, ResistChips, resistTip } from './CombatStatParts.jsx';
 import { fightPanelView, styleName, damageText, damageTypeName, TRICK_STATE } from './fightView.js';
-import { lengthText, elapsedText, chanceText } from '../../../utils/Formatters.js';
+import { lengthText, chanceText } from '../../../utils/Formatters.js';
 import { t } from '../../../i18n/index.js';
 
 /**
@@ -219,11 +219,11 @@ const StyleValue = ({ side }) => {
     );
 };
 
-/** A side's resistances with their tooltip. */
+/** A side's resistances with their tooltip; a Berserk hero's tooltip also says what they take. */
 const ResistValue = ({ side, who }) => (
     <Value
         tip={who === 'hero' ? t('fight.tip.heroResists', { name: side.name }) : t('fight.tip.enemyResists', { name: side.name })}
-        lines={resistTip(side.resists || [])}
+        lines={[...resistTip(side.resists || []), ...(side.takenLines || [])]}
     >
         <ResistChips lines={side.resists || []} />
     </Value>
@@ -503,16 +503,6 @@ export const Elixirs = ({ elixirs, poisons = [] }) => (elixirs.length === 0 && p
 // The log
 // ---------------------------------------------------------------------------------------------
 
-/** What a finished fight's log heads with: how it ended and how long it took. */
-function endText(record) {
-    if (!record?.endedAt) return null;
-    const time = elapsedText(record.endedAt - record.startedAt);
-    if (record.outcome === OUTCOME.WON) return t('fight.panel.won', { enemy: record.enemyName, time });
-    if (record.outcome === OUTCOME.LOST) return t('fight.panel.lost', { enemy: record.enemyName, time });
-    if (record.outcome === OUTCOME.FLED) return t('fight.panel.fled', { enemy: record.enemyName, time });
-    return t('fight.panel.left', { time });
-}
-
 const LogLine = ({ line }) => (
     <div className="flex items-center gap-1.5" data-fight-log-line={line.key}>
         <CombatGlyph name={line.icon} colour={line.icon === 'star' ? GLYPH_COLOUR.gold : TONE_GLYPH[line.tone]} />
@@ -531,16 +521,15 @@ const LogLine = ({ line }) => (
     </div>
 );
 
-/** A record's log, newest first, scrolled with the arrow bars; its heading says how it ended. */
+/** A record's log, newest first, scrolled with the arrow bars. */
 const LogList = ({ record, empty }) => {
     if (!record) return <div className="ui-text-small text-gi-muted px-1 py-2 text-center" data-fight-log-empty>{empty}</div>;
     const lines = [...record.log].reverse();
-    const ended = endText(record);
     return (
         <div className="flex flex-col" data-fight-log-record={record.id}>
-            {(ended || record.joinedLate) && (
+            {record.joinedLate && (
                 <div className="ui-text-small text-gi-muted px-1 pb-0.5" data-fight-log-heading>
-                    {[ended, record.joinedLate ? t('fight.panel.joinedLate') : null].filter(Boolean).join(' · ')}
+                    {t('fight.panel.joinedLate')}
                 </div>
             )}
             <ArrowScrollList step={LOG_STEP_PX} compact className="max-h-44 flex flex-col gap-0.5 ui-text-small text-gi-text px-1">

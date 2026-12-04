@@ -48,9 +48,6 @@ export const EFFECT_TYPES = {
     // Free Replant: a chance that the harvest which ends a ripe Field sows the same crop again with
     // no seed; narrowed to the Field's skill — Fields.harvested.
     FREE_REPLANT: 'FREE_REPLANT',
-    // Grove Felling: a chance that a tree which falls to its Stump fells the touching trees of its
-    // kind too, each paying one cycle's output and XP; narrowed to the tree's skill — GroveFelling.js.
-    GROVE_FELLING: 'GROVE_FELLING',
     // Better Catch: a chance a catch is the next fish up the pool fished (the lowest Fishing level
     // above the one that bit, within the hero's level), spending the Bait of the one that bit;
     // narrowed to the water's skill — Fishing.catchOf.

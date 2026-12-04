@@ -9,7 +9,7 @@ import * as BoardState from './BoardState.js';
 import * as BoardCombat from './BoardCombat.js';
 import { countMatches } from './EffectActions.js';
 import { ENGINE_EVENTS } from '../core/engineEvents.js';
-import { heroTypeResistance, enemyTypeResistance, typeFactor } from '../combat/CombatFormulas.js';
+import { heroTypeResistance, enemyTypeResistance, typeFactor, berserkTakenFactor, DAMAGE_SOURCE } from '../combat/CombatFormulas.js';
 import { STATUS_DAMAGE_TYPES } from '../../config/registries/damageTypes.js';
 import { roundByChance } from '../../utils/RNG.js';
 
@@ -87,7 +87,10 @@ function heroTarget(heroId) {
             if (!hero) return 0;
 
             const cut = type ? typeFactor(0, heroTypeResistance(hero, type)) : 1;
-            const dealt = roundByChance(amount * cut);
+            // A rule's damage (a status's tick too) is no hit: Berserk doubles it only when the
+            // owner's choice says every damage taken.
+            const berserk = berserkTakenFactor(hero, DAMAGE_SOURCE.RULE);
+            const dealt = roundByChance(berserk !== 1 ? amount * cut * berserk : amount * cut);
             if (dealt <= 0) return 0;
 
             HeroManager.modifyHeroHp(heroId, -dealt);

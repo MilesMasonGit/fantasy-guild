@@ -3,7 +3,8 @@ import { useHeroHints } from './dragHints.js';
 import { getItem } from '../../../config/registries/itemRegistry.js';
 import { resolveSpritePath } from '../../../utils/AssetManager.js';
 import { skillArt } from '../base/SkillIcon.jsx';
-import { boardArtSteps } from '../base/TokenSprite.jsx';
+import { boardDeviceSteps } from '../base/TokenSprite.jsx';
+import { devicePixelRatioNow } from '../../utils/devicePixel.js';
 import { useSpriteFxVersion, outlineLayer, layerStyle } from '../../utils/spriteFx.js';
 import { SpeechFrame } from './SpeechFrame.jsx';
 
@@ -14,10 +15,11 @@ export const MARK_ART_PX = 32;
 export const MARK_SCREEN_PX = MARK_ART_PX;
 
 /**
- * Screen pixels per picture pixel for a mark on the mat at fit `fit`: half the Tokens' own step,
- * whole, never below 1. At the board's natural 2x (fit 1) the marks are 1x.
+ * CSS pixels per picture pixel for a mark on the mat at fit `fit`: half the Tokens' own step in
+ * whole device pixels, never below one device pixel. At the board's natural 2x (fit 1) the marks
+ * are 1x.
  */
-export const markArtSteps = (fit = 1) => Math.max(1, Math.floor(boardArtSteps(fit) / 2));
+export const markArtSteps = (fit = 1, ratio = devicePixelRatioNow()) => Math.max(1, Math.floor(boardDeviceSteps(fit, ratio) / 2)) / ratio;
 
 /** A mark's size in MAT UNITS at fit `fit`: through the mat's zoom, exactly `markArtSteps` x 32 screen px. */
 export const markMatPx = (fit = 1) => {

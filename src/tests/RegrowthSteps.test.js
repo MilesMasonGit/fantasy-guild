@@ -14,11 +14,8 @@ import { AudioSystem } from '../systems/core/AudioSystem.js';
 import { EventBus } from '../systems/core/EventBus.js';
 import { BOARD_EVENTS } from '../systems/board/boardEvents.js';
 import { EFFECT_TYPES } from '../systems/effects/constants.js';
-import { KEYWORD } from '../systems/effects/statements.js';
 import { getGlobalAggregator } from '../systems/effects/GuildModifiers.js';
 import { registerTokenTypes } from '../config/registries/tokenRegistry.js';
-import { registerEffects } from '../config/registries/effectRegistry.js';
-import { registerSkillPerks } from '../config/registries/perkRegistry.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import * as fixtures from '../../bench/fixtures.mjs';
 import { withoutShippedPerks } from './fixtures/noPerks.js';
@@ -63,19 +60,7 @@ registerTokenTypes({
     })
 });
 
-registerEffects({
-    rs_grove_feller: {
-        id: 'rs_grove_feller', name: 'rs_grove_feller',
-        statements: [{
-            id: 'stm_rs_grove_feller', keyword: KEYWORD.PROVIDES, to: { mode: 'all', value: '' }, reach: 'nearby',
-            payload: { type: EFFECT_TYPES.GROVE_FELLING, bucket: 'flat', value: 100, category: 'forestry' }
-        }]
-    }
-});
-
 const AT = { x: 700, y: 500 };
-// A standard Token's art radius is 64: two trees 110 apart touch.
-const KIN = { x: AT.x + 110, y: AT.y };
 const OWNER = { x: AT.x, y: AT.y + 150 };
 
 class SilentAudio {
@@ -88,20 +73,17 @@ class SilentAudio {
 
 /**
  * A board with a forester (or a farmer) ordered onto the tree at {@link AT}, its owner beside it.
- * `scene`: `oak` (one owned Oak), `grove` (two touching owned Oaks and a Grove Feller) or `apple`
- * (one owned apple tree).
+ * `scene`: `oak` (one owned Oak) or `apple` (one owned apple tree).
  */
 function buildBoard(scene, greenThumb) {
     resetMatTuning();
     GameState.initNew();
     InventoryManager.init();
     Growth.resetGrowthAlerts();
-    registerSkillPerks({ forestry: { perks: scene === 'grove' ? [{ level: 99, effectId: 'rs_grove_feller' }] : [] } });
     const [hero] = fixtures.makeHeroes(1, { forestry: 99, farming: 99 });
     const owner = fixtures.placeAt(scene === 'apple' ? 'rs_orchard' : 'rs_forest', OWNER.x, OWNER.y);
     const tree = scene === 'apple' ? 'rs_apple' : 'rs_oak';
     BoardState.setTether(fixtures.placeAt(tree, AT.x, AT.y), owner.id);
-    if (scene === 'grove') BoardState.setTether(fixtures.placeAt(tree, KIN.x, KIN.y), owner.id);
     if (greenThumb) getGlobalAggregator().addModifier({ ...GREEN_THUMB });
     fixtures.orderAt(hero.id, AT);
     TileModifiers.rebuildAll();
@@ -134,7 +116,7 @@ function played(scene, { step, ms, greenThumb = false }) {
     rolls.mockRestore();
     getGlobalAggregator().removeModifiersBySource(GREEN_THUMB.source);
     return {
-        ends, changes, here: standing(AT), kin: scene === 'grove' ? standing(KIN) : null,
+        ends, changes, here: standing(AT),
         wood: InventoryManager.getItemCount('fixture_oak_wood') + SpriteLayer.countOnBoard('fixture_oak_wood')
     };
 }
@@ -162,7 +144,6 @@ afterEach(() => {
 });
 
 afterAll(() => {
-    registerSkillPerks({ forestry: { perks: [] } });
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     resetMatTuning();
@@ -206,21 +187,5 @@ describe.each([
         expect(small.ends).toEqual(truth);
         expect(big.ends).toEqual(truth);
         expect(big).toEqual(small);
-    }, 60_000);
-});
-
-describe('Grove Felling: the touching Oak felled with the worked one', () => {
-    it('regrows from the moment it fell, in 100 ms and in 1000 ms steps alike', () => {
-        // Stopped while the touching Oak's Stump grows, again while its Sapling does, and once both
-        // Oaks stand again.
-        for (const ms of [12_000, 30_000, 39_000]) {
-            const small = played('grove', { step: 100, ms });
-            const big = played('grove', { step: 1000, ms });
-            expect(big).toEqual(small);
-        }
-        const small = played('grove', { step: 100, ms: 30_000 });
-        expect(small.kin.typeId).toBe('rs_sapling');
-        // Fell at 2.3 s: a Stump for 20 s, then a Sapling 7.7 s grown.
-        expect(small.kin.clocks.growMs).toBe(30_000 - CYCLE_MS - STUMP_MS);
     }, 60_000);
 });

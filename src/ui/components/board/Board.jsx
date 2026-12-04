@@ -10,6 +10,7 @@ import { ErrorBoundary } from '../base/ErrorBoundary.jsx';
 import { MatFitProvider, setLiveMatFit, setLiveMatEdges } from './MatFitContext.jsx';
 import * as BoardState from '../../../systems/board/BoardState.js';
 import { useEntityDrop } from '../../dnd/DndKit.jsx';
+import { useDevicePixelRatio, nudgeOntoDevicePixel } from '../../utils/devicePixel.js';
 import { DND_SURFACE, DROP_REFUSED } from '../../dnd/dragConstants.js';
 import { isShopPayload, pointerOverShopPanel } from '../drawer/ShopPanel.jsx';
 
@@ -50,6 +51,9 @@ export const Board = ({ onInspectToken, onClearInspect, inspectedHeroId = null, 
     const fit = useBoardScale(mat.w, mat.h);
     // The hero dock under the mat draws heroes at the mat's art size.
     useEffect(() => { setLiveMatFit(fit.scale); }, [fit.scale]);
+    // Every sprite's size and place on the mat is counted in device pixels: a new ratio (the
+    // window moved to another screen) draws the mat again.
+    const ratio = useDevicePixelRatio();
 
     // The mat's own element: every screen pointer is measured against it.
     const matRef = useRef(null);
@@ -57,10 +61,14 @@ export const Board = ({ onInspectToken, onClearInspect, inspectedHeroId = null, 
     // Where the mat is drawn on screen, for what lines up with its edges outside it. Centred in
     // its column, it moves without changing size when the column narrows or widens.
     const footprintRef = useRef(null);
+    // ⚠️ The mat's corner on a whole device pixel: centred in its column, it stood on a half whenever
+    // the space round it was odd, and every sprite's place on it carried that half.
+    const nudged = useRef({ x: 0, y: 0 });
     useLayoutEffect(() => {
         const el = footprintRef.current;
         if (!el) return undefined;
         const report = () => {
+            nudged.current = nudgeOntoDevicePixel(el, nudged.current, ratio);
             const r = el.getBoundingClientRect();
             setLiveMatEdges(r.left, r.right);
         };
@@ -72,7 +80,7 @@ export const Board = ({ onInspectToken, onClearInspect, inspectedHeroId = null, 
             ro?.disconnect();
             window.removeEventListener('resize', report);
         };
-    }, [fit.size, fit.height]);
+    }, [fit.size, fit.height, ratio]);
 
     /**
      * The whole mat is one drop target. There are no tiles to aim at, so a drop is a
@@ -121,7 +129,7 @@ export const Board = ({ onInspectToken, onClearInspect, inspectedHeroId = null, 
              * panel in this box only, rather than unmounting the whole app while
              * the engine keeps ticking and saving underneath it.
              */}
-            <ErrorBoundary label="MatBoard">
+            <ErrorBoundary key={ratio} label="MatBoard">
                 {/**
                  * Counts every React commit in the mat SUBTREE for the Perf HUD (a
                  * hero's frame step counts too; MatBoard's own renders are counted
@@ -138,7 +146,7 @@ export const Board = ({ onInspectToken, onClearInspect, inspectedHeroId = null, 
                 </PerfProfiler>
             </ErrorBoundary>
         </MatFitProvider>
-    ), [fit.scale, inspectedHeroId, inspectedTokenId, onInspectToken, onClearInspect, handleOpenRecipes]);
+    ), [fit.scale, ratio, inspectedHeroId, inspectedTokenId, onInspectToken, onClearInspect, handleOpenRecipes]);
 
     return (
         // `min-w-0` / `min-h-0` are load-bearing: without them this box grows to

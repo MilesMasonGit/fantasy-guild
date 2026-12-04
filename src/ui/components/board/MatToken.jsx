@@ -36,26 +36,33 @@ import { takeSettle, playSettle } from './fx/regionSettle.js';
 import { takeArrival, playEventArrival } from './fx/eventArrival.js';
 import { useSupportLit } from './supportLit.js';
 import { useOrderLit } from './orderLit.js';
-import { walkerGlide } from './walkerGlide.js';
+import { walkerGlideAxes } from './walkerGlide.js';
+import { devicePixelRatioNow, snapToDevice, walkerPlace } from '../../utils/devicePixel.js';
+
+/**
+ * A walker's box corner as its boxes are drawn, for point `(x, y)`: on whole device pixels
+ * (`utils/devicePixel.js`). Glides count the pixels between two of these, so each jump is whole.
+ */
+const drawnCorner = (x, y, half, unit) => ({ x: snapToDevice(x - half, unit), y: snapToDevice(y - half, unit) });
 
 /**
  * A walking enemy's boxes follow the engine without React. While `on`, each `ENEMIES_WALKED`
- * writes the Token's current point straight into both boxes' `transform` (the same `translate`
- * the render would write), with the glide for that step (`walkerGlide`: whole screen pixels at
- * `pxPerUnit`, or none while `still`). MatBoard re-renders only when the walker's place in the
- * stack changes, and any render writes the same live point and the same glide (returned here),
- * so React and this never disagree.
+ * writes the Token's current point straight into both boxes' `transform` and `translate` (what
+ * the render would write, on whole device pixels: `walkerPlace`), with the glide for that step
+ * (`walkerGlideAxes`: whole device pixels at `pxPerUnit` on each axis, or none while `still`).
+ * MatBoard re-renders only when the walker's place in the stack changes, and any render writes the
+ * same live point and the same glide (returned here), so React and this never disagree.
  */
 function useWalkerFollow({ on, id, boxHalf, pxPerUnit, still, px, py, artRef, overlayRef }) {
     const live = React.useRef(null);
     live.current = { boxHalf, pxPerUnit, still };
-    // Where the boxes were last sent, and the glide they carry for that step.
+    // Where the boxes were last sent (as drawn), and the glide they carry for that step.
     const sentTo = React.useRef(null);
     const glide = React.useRef(null);
     // What the steps last wrote on both boxes since the last render. A write equal to it is
     // skipped: each is a CSS parse and a restyle inside the tick, and a stroll keeps one glide for
     // many steps. Forgotten on every render, which writes the boxes itself.
-    const written = React.useRef({ transition: null, transform: null });
+    const written = React.useRef({ transition: null, transform: null, translate: null });
     // A layout effect, so it listens from the commit on, and catches up at once on any step
     // taken between the render and now.
     React.useLayoutEffect(() => {
@@ -65,20 +72,24 @@ function useWalkerFollow({ on, id, boxHalf, pxPerUnit, still, px, py, artRef, ov
             if (!t) return;
             const from = sentTo.current;
             const { boxHalf: half, pxPerUnit: unit } = live.current;
-            const transition = live.current.still || !from ? 'none' : walkerGlide(t.x - from.x, t.y - from.y, unit);
-            sentTo.current = { x: t.x, y: t.y };
+            const to = drawnCorner(t.x, t.y, half, unit);
+            const transition = live.current.still || !from ? 'none' : walkerGlideAxes(to.x - from.x, to.y - from.y, unit);
+            sentTo.current = to;
             glide.current = transition;
-            const transform = `translate(${t.x - half}px, ${t.y - half}px)`;
+            const place = walkerPlace(to.x, to.y, unit);
             const last = written.current;
             const newGlide = transition !== last.transition;
-            const newPlace = transform !== last.transform;
+            const newAcross = place.transform !== last.transform;
+            const newDown = place.translate !== last.translate;
             last.transition = transition;
-            last.transform = transform;
-            if (!newGlide && !newPlace) return;
+            last.transform = place.transform;
+            last.translate = place.translate;
+            if (!newGlide && !newAcross && !newDown) return;
             for (const el of [artRef.current, overlayRef.current]) {
                 if (!el) continue;
                 if (newGlide) el.style.transition = transition;
-                if (newPlace) el.style.transform = transform;
+                if (newAcross) el.style.transform = place.transform;
+                if (newDown) el.style.translate = place.translate;
             }
         };
         follow();
@@ -90,14 +101,16 @@ function useWalkerFollow({ on, id, boxHalf, pxPerUnit, still, px, py, artRef, ov
     }, [on, id, artRef, overlayRef]);
     // After the effect above, so a walk's first step glides from where the boxes stood.
     React.useLayoutEffect(() => {
-        sentTo.current = { x: px, y: py };
+        sentTo.current = drawnCorner(px, py, live.current.boxHalf, live.current.pxPerUnit);
         written.current.transition = null;
         written.current.transform = null;
+        written.current.translate = null;
     });
     if (!on) return null;
     if (glide.current != null) return glide.current;
     const from = sentTo.current;
-    return still || !from ? 'none' : walkerGlide(px - from.x, py - from.y, pxPerUnit);
+    const to = drawnCorner(px, py, boxHalf, pxPerUnit);
+    return still || !from ? 'none' : walkerGlideAxes(to.x - from.x, to.y - from.y, pxPerUnit);
 }
 
 /**
@@ -300,11 +313,12 @@ export const MatToken = React.memo(function MatToken({
     const [walker] = React.useState(() => !!def?.enemy);
     const artRef = React.useRef(null);
     const overlayRef = React.useRef(null);
+    const pxPerUnit = fit * devicePixelRatioNow();
     const walkGlide = useWalkerFollow({
         on: walker && walking && x == null,
         id,
         boxHalf,
-        pxPerUnit: fit * (globalThis.devicePixelRatio || 1),
+        pxPerUnit,
         still: still || !walkDrawn,
         px,
         py,
@@ -314,7 +328,7 @@ export const MatToken = React.memo(function MatToken({
     const boxStyle = walker ? {
         left: 0,
         top: 0,
-        transform: `translate(${left}px, ${top}px)`,
+        ...walkerPlace(left, top, pxPerUnit),
         willChange: 'contents',
         width: boxPx,
         height: boxPx,
@@ -322,7 +336,7 @@ export const MatToken = React.memo(function MatToken({
             ? 'none'
             : walking
                 ? (walkGlide ?? 'none')
-                : `transform ${SLIDE_MS}ms ${SLIDE_EASE}`
+                : `transform ${SLIDE_MS}ms ${SLIDE_EASE}, translate ${SLIDE_MS}ms ${SLIDE_EASE}`
     } : {
         left,
         top,

@@ -1,0 +1,82 @@
+{
+ "shots": [
+  "cs_berserk_window",
+  "cs_berserk_hit_tip",
+  "cs_berserk_resists_tip",
+  "cs_edge_window",
+  "cs_vampiric_window",
+  "cs_pickpocket_window",
+  "cs_bounty_window",
+  "cs_antivenom_window"
+ ],
+ "berserk": {
+  "status": "A QA Berserker with a Test Elixir of Rage at a QA Sparring Post: their hits and the Post's hits on them are twice as hard",
+  "heroId": "hero___t4QCOd",
+  "panelClosed": true,
+  "splash": true,
+  "hit": "4",
+  "log": [
+   "QA Sparring Post hits QA Berserker · Crush−4",
+   "QA Berserker crits QA Sparring Post · Slash8"
+  ]
+ },
+ "edge": {
+  "status": "A QA Flame Blade with a Test Elixir of Flame at a QA Ice Golem that shrugs off Slash: every hit is Fire, and Weak!",
+  "heroId": "hero_YXy_4w3F",
+  "panelClosed": true,
+  "splash": true,
+  "log": [
+   "QA Ice Golem hits QA Flame Blade · Crush−2",
+   "QA Flame Blade hits QA Ice Golem · Fire Weak!3",
+   "QA Ice Golem hits QA Flame Blade · Crush−2",
+   "QA Flame Blade hits QA Ice Golem · Fire Weak!3"
+  ]
+ },
+ "vampiric": {
+  "status": "A QA Leech at half health with a Test Elixir of Blood: each hit heals them what it took",
+  "heroId": "hero_194Po6Ad",
+  "panelClosed": true,
+  "splash": true,
+  "log": [
+   "Vampiric: QA Leech heals from the hit+2",
+   "Vampiric: QA Leech heals from the hit+2"
+  ],
+  "moments": [
+   "hit:enemy",
+   "heal:hero",
+   "hit:hero"
+  ],
+  "landedNow": [
+   "hero:heal",
+   "enemy:hit"
+  ]
+ },
+ "pickpocket": {
+  "status": "A QA Pickpocket with a Test Elixir of Fingers at a QA Goblin Hoard: some hits pop out Bones or Hide beside it",
+  "heroId": "hero_Eq2fl_3S",
+  "panelClosed": true,
+  "log": [
+   "Pickpocket: QA Pickpocket takes Bones from QA Goblin Hoard"
+  ]
+ },
+ "bounty": {
+  "status": "A QA Bounty Hunter with a Test Scroll of Bounties at a QA Weak Camp: each kill drops 7 coins, 5 of them the bounty",
+  "heroId": "hero_SoTouPKy",
+  "panelClosed": true,
+  "won": true,
+  "log": [
+   "Drops Bones, 7 Coins (5 bounty)"
+  ]
+ },
+ "antivenom": {
+  "status": "A QA hero with a Test Antivenom at a QA Spider: every Bite lands, its Venom never does",
+  "heroId": "hero_3Fd8p0qA",
+  "panelClosed": true,
+  "log": [
+   "Venom can't land on QA Warded",
+   "QA Spider's Bite crits QA Warded · Stab−2",
+   "Venom can't land on QA Warded",
+   "QA Spider's Bite hits QA Warded · Stab−1"
+  ]
+ }
+}

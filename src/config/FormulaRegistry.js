@@ -87,6 +87,14 @@ export function cappedCritChance(pct) {
     return clamp(Number(pct) || 0, 0, CRIT_CHANCE_CAP);
 }
 
+/**
+ * Berserk, a switch: the factor on a Berserk hero's hits, and on the hits landing on them (what else
+ * it doubles is the owner's open choice, `specialsChoices.BERSERK_CHOICE`). Applied with the matchup,
+ * before the crit and the type factor, so a Berserk crit is four times and a resistance cuts the
+ * doubled hit.
+ */
+export const BERSERK_FACTOR = 2;
+
 // --- Ammo -----------------------------------------------------------------------------------
 
 /**

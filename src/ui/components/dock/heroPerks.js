@@ -4,6 +4,7 @@ import { getItem } from '../../../config/registries/itemRegistry.js';
 import { tokenName, getAllTokenTypes } from '../../../config/registries/tokenRegistry.js';
 import { perksEarnedAt, perksReached, nextPerksAfter } from '../../../systems/hero/perkTable.js';
 import { effectTitle, statementsFromEntry } from '../../../systems/effects/effectLibrary.js';
+import { statementsOf } from '../../../systems/effects/statements.js';
 import { renderStatement, renderSegments } from '../../../systems/effects/statementText.js';
 import { toolNamer } from '../../../systems/effects/toolNames.js';
 
@@ -51,11 +52,25 @@ export function perkSegments(row) {
 const shown = (row) => ({ level: row.level, effectId: row.effectId, title: perkTitle(row) });
 
 /**
+ * One skill's perk rows as the player sees them: a perk whose effect is left with no rule (every rule
+ * it had was cut from the game and dropped at load) gives nothing, so it is not shown at all rather
+ * than as a name with nothing after it. A perk naming a missing effect still shows, by its id.
+ */
+function shownRowsFor(skillId) {
+    const rows = perkRowsFor(skillId);
+    const empty = (row) => {
+        const entry = EFFECTS[row.effectId];
+        return !!entry && statementsOf(entry).length === 0;
+    };
+    return rows.some(empty) ? rows.filter(row => !empty(row)) : rows;
+}
+
+/**
  * One skill's perks for a hero at `level`: those held, lowest first, and the next level's (several
  * when two share it), each `{ level, effectId, title }`. Both empty when the skill has no table.
  */
 export function skillPerkView(skillId, level) {
-    const rows = perkRowsFor(skillId);
+    const rows = shownRowsFor(skillId);
     if (!rows.length) return { earned: [], next: [] };
     return {
         earned: perksEarnedAt(rows, level).map(shown),
@@ -65,7 +80,7 @@ export function skillPerkView(skillId, level) {
 
 /** The perks a level-up from `fromLevel` to `toLevel` reached in one skill, lowest first. */
 export function perksReachedBy(skillId, fromLevel, toLevel) {
-    return perksReached(perkRowsFor(skillId), fromLevel, toLevel).map(shown);
+    return perksReached(shownRowsFor(skillId), fromLevel, toLevel).map(shown);
 }
 
 /**
@@ -73,6 +88,7 @@ export function perksReachedBy(skillId, fromLevel, toLevel) {
  * `earned` when a hero at `level` holds it. Empty when the skill has no table.
  */
 export function skillPerkTable(skillId, level) {
-    const held = new Set(perksEarnedAt(perkRowsFor(skillId), level));
-    return perkRowsFor(skillId).map(row => ({ ...shown(row), scale: row.scale, earned: held.has(row) }));
+    const rows = shownRowsFor(skillId);
+    const held = new Set(perksEarnedAt(rows, level));
+    return rows.map(row => ({ ...shown(row), scale: row.scale, earned: held.has(row) }));
 }

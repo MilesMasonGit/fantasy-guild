@@ -111,16 +111,13 @@ describe('Defeated, for winning and losing', () => {
         return fightsOf('h1');
     };
 
-    it('a win heads its log Defeated Goblin in 42s', () => {
+    it('a win or a loss puts no result line at the head of the log', () => {
         engage();
         resolve('victory');
-        expect(heading(timed(42_000))).toBe('Defeated Goblin in 42s');
-    });
-
-    it('a loss heads its log Defeated by Goblin after 1m 5s', () => {
-        engage();
-        resolve('defeat');
-        expect(heading(timed(65_000))).toBe('Defeated by Goblin after 1m 5s');
+        expect(heading(timed(42_000))).toBeUndefined();
+        engage('e2', 'Wolf');
+        resolve('defeat', 'e2');
+        expect(heading(timed(65_000))).toBeUndefined();
     });
 
     it('the log\'s last line says it the same way', async () => {
@@ -144,7 +141,7 @@ describe('Defeated, for winning and losing', () => {
         expect(record.outcome).toBe('fled');
         const last = record.log.at(-1);
         expect(t(`fight.log.${last.key}`, last.vars)).toBe('Kira flees from Goblin, losing nothing');
-        expect(heading(timed(65_000))).toBe('Fled from Goblin after 1m 5s');
+        expect(heading(timed(65_000))).toBeUndefined();
         expect(resultWord('fled').text).toBe('Fled');
         expect(bannerText('fled', { heroes: ['Kira'] })).toEqual({ title: 'Fled!', line: 'Kira fled the fight and went home to heal. Nothing was lost.' });
     });

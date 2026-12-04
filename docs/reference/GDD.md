@@ -801,7 +801,13 @@ Explore and the other v1 skills were dropped.
   short version, "Forestry 25: Clean Felling, +2 recipes" (owner 2026-11-20 and 2026-11-21, T-524),
   and the hero bar gives it an alert of its own which, clicked, lists the perk and each new recipe,
   Token and gear piece by name, and the Hero drawer's skill panel lists every perk of
-  the skill, those held in gold.
+  the skill, those held in gold. A perk whose effect has no rule left gives nothing and is not
+  shown anywhere.
+- **Grove Felling is cut** (owner 2026-12-03: it does not work with the layout rules): a falling
+  tree never fells the trees beside it. A rule still carrying it in `data/` gives nothing (the game
+  drops it as it loads, the boot audit names it until the content pack removes it, and a change
+  pack may not write one), so the Forestry 99 perk, Grove Feller, gives nothing and is not shown.
+  *(`effectMigration.CUT_EFFECT_TYPES`)*
 
 ### Classes and promotion — Retired (brief 270 K1, K5)
 The class jobs (Recruit, the basic and master classes), promotion, Promotion

@@ -972,7 +972,6 @@ const EFFECT_LINES = {
         placed: true,
         chance: (c) => segs(c.T('a depleted Field'), c.where, ' ', c.T('replants itself, consuming no seeds'))
     },
-    [EFFECT_TYPES.GROVE_FELLING]: { chance: (c) => c.T('a falling tree fells the touching trees of its kind') },
     [EFFECT_TYPES.BETTER_CATCH]: { chance: (c) => c.T('a catch is the next fish up') },
     [EFFECT_TYPES.SALVAGE]: {
         unit: () => 'percent',

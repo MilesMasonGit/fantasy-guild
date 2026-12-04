@@ -1,15 +1,22 @@
-// a hero's combat tricks: a heal on each kill, a defeating blow held at 1 health, an attack that strikes twice, a sure crit after a dodge
+// a hero's combat tricks: a heal on each kill, a defeating blow held at 1 health, an attack that strikes twice, a sure crit after a dodge, a heal from each hit, an item taken on a hit
 
 import * as HeroManager from '../hero/HeroManager.js';
 import { EventBus } from '../core/EventBus.js';
 import { ENGINE_EVENTS } from '../core/engineEvents.js';
 import { sureOrRolled } from '../board/CycleSavings.js';
+import * as SpriteLayer from '../board/SpriteLayer.js';
+import * as BoardState from '../board/BoardState.js';
 import * as CombatFormulas from './CombatFormulas.js';
+import { getTokenType } from '../../config/registries/tokenRegistry.js';
+import { enemyDropsOf } from '../../config/registries/enemyProfile.js';
+import { COIN_ITEM_ID } from '../../config/registries/coinCosts.js';
+import { WHOLE_EPSILON } from '../../utils/RNG.js';
 
 /**
- * Four effects (`EFFECT_TYPES.KILL_HEAL`, `LAST_STAND`, `TWIN_STRIKE`, `DODGE_CRIT`), read off the hero
- * for the style they fight in (`CombatFormulas`), from their gear, perks, lingering effects and the
- * guild's stars. Each says what it did with `ENGINE_EVENTS.COMBAT_TRICK`, for the fight log.
+ * Six effects (`EFFECT_TYPES.KILL_HEAL`, `LAST_STAND`, `TWIN_STRIKE`, `DODGE_CRIT`, `VAMPIRIC`,
+ * `PICKPOCKET`), read off the hero for the style they fight in (`CombatFormulas`), from their gear,
+ * perks, lingering effects and the guild's stars. Each says what it did with
+ * `ENGINE_EVENTS.COMBAT_TRICK`, for the fight log.
  *
  * What lasts a fight (Last Stand spent, a sure crit waiting) is noted on the hero, `hero.fightTricks
  * = { at, lastStand?, sureCrit? }`, `at` the enemy Token: saved with them, so a game saved and loaded
@@ -27,7 +34,9 @@ export const TRICK = Object.freeze({
     KILL_HEAL: 'killHeal',
     LAST_STAND: 'lastStand',
     TWIN_STRIKE: 'twinStrike',
-    DODGE_CRIT: 'dodgeCrit'
+    DODGE_CRIT: 'dodgeCrit',
+    VAMPIRIC: 'vampiric',
+    PICKPOCKET: 'pickpocket'
 });
 
 /** The key a fight's notes are kept under: its enemy Token (a bare fight in a test: its own id). */
@@ -135,4 +144,66 @@ export function lastStandSpent(fight, hero) {
 export function spendSureCrit(fight, hero) {
     unnote(hero, fight, 'sureCrit');
     announce(fight, hero, TRICK.DODGE_CRIT);
+}
+
+/**
+ * Vampiric: the hero's hit has landed and taken `taken` health off the enemy (after crit and
+ * resistance, never the overkill). They heal their share of it, never past their most. The fraction
+ * is carried on the fight's tallies (`tallies.vampiric`, lost with the fight) and paid whole once it
+ * adds up, so it draws nothing. Said only when it healed something.
+ * @returns {number} the health healed
+ */
+export function healFromHit(fight, hero, taken, tallies) {
+    if (!(taken > 0) || !hero?.hp) return 0;
+    const share = CombatFormulas.heroVampiric(hero);
+    if (!(share > 0)) return 0;
+    const owed = (tallies.vampiric || 0) + taken * share / 100;
+    const whole = Math.floor(owed + WHOLE_EPSILON);
+    tallies.vampiric = Math.max(0, owed - whole);
+    if (whole <= 0) return 0;
+    const before = hero.hp.current;
+    HeroManager.modifyHeroHp(hero.id, whole);
+    const healed = hero.hp.current - before;
+    if (healed > 0) announce(fight, hero, TRICK.VAMPIRIC, { amount: healed });
+    return healed;
+}
+
+/**
+ * The enemy's loot lines a hand can reach (`enemyDropsOf`, read afresh as the kill's are): every
+ * line that can give an item, never a coins line. Not its rare table.
+ */
+function pocketLinesOf(fight) {
+    const typeId = fight?.instanceId != null ? BoardState.getTokenById(fight.instanceId)?.typeId : null;
+    const def = typeId ? getTokenType(typeId) : null;
+    if (!def) return [];
+    return enemyDropsOf(def).filter(line => line.itemId !== COIN_ITEM_ID && line.chance > 0 && line.maxQty > 0);
+}
+
+/** One of `lines`, its chance its weight: no draw for one line. */
+function pickLine(lines) {
+    if (lines.length === 1) return lines[0];
+    const total = lines.reduce((sum, line) => sum + line.chance, 0);
+    let roll = Math.random() * total;
+    for (const line of lines) {
+        roll -= line.chance;
+        if (roll < 0) return line;
+    }
+    return lines[lines.length - 1];
+}
+
+/**
+ * Pickpocket: the hero's hit has landed and both still stand, after the hit's own rules. On the
+ * chance, one item of one of the enemy's loot lines lands beside it, as any drop does; the kill's own
+ * loot is untouched. With no chance, or nothing to take, it draws nothing.
+ * @returns {string|null} the item taken
+ */
+export function pickPocket(fight, hero) {
+    const chance = CombatFormulas.heroPickpocketChance(hero);
+    if (!(chance > 0)) return null;
+    const lines = pocketLinesOf(fight);
+    if (!lines.length || !sureOrRolled(chance)) return null;
+    const { itemId } = pickLine(lines);
+    SpriteLayer.addSprite('item', itemId, 1, fight.instanceId);
+    announce(fight, hero, TRICK.PICKPOCKET, { itemId });
+    return itemId;
 }

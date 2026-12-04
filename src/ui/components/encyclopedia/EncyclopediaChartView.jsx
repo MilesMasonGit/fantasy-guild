@@ -11,6 +11,8 @@ import { Tooltip } from '../base/Tooltip.jsx';
 import { ItemInfo } from '../drawer/ItemInfo.jsx';
 import { lengthText, chanceText } from '../../../utils/Formatters.js';
 import { panDrag } from '../../utils/panDrag.js';
+import { cubicBezier, playPixelGlide, shownTranslate } from '../board/fx/pixelGlide.js';
+import { devicePixelRatioNow } from '../../utils/devicePixel.js';
 import { KIND } from './encyclopediaModel.js';
 import {
     layoutChart, grownBox, keepInSight, centreOn, clampPan, needText, entryOfKey, oneOffWays, farSideOf,
@@ -18,8 +20,6 @@ import {
 } from './encyclopediaChart.js';
 import { EntrySprite, Tick, heroHas, isCollected, unscroll, SPRITE_PX } from './encyclopediaParts.jsx';
 import { levelNeed } from '../../../systems/core/levelNeed.js';
-import { entryMasteryOf } from './encyclopediaMastery.js';
-import { MasterySection } from '../board/LaboratoryCard.jsx';
 
 /**
  * The ink the chart's lines are drawn in on the parchment: `--color-ui-ink`'s value, written out.
@@ -67,8 +67,9 @@ const BODY_LINE = { lineHeight: 'calc(var(--font-size-xs) + 2px)' };
 /** How far the pointer moves before a press becomes a drag (and the click is dropped). */
 const DRAG_START_PX = 5;
 
-/** The glide to the focus. */
-const GLIDE = 'transform 320ms cubic-bezier(0.2, 0.8, 0.2, 1)';
+/** The glide to the focus: its length and curve, played as held poses on whole device pixels. */
+const GLIDE_MS = 320;
+const GLIDE_EASE = cubicBezier(0.2, 0.8, 0.2, 1);
 
 const reducedMotion = () =>
     typeof window !== 'undefined' && typeof window.matchMedia === 'function'
@@ -126,10 +127,9 @@ function boxOf(layout, id) {
 const growMsOf = (book, through) => (through || []).reduce((sum, k) => sum + (Number(book.entryOf(k)?.def?.grows?.afterMs) || 0), 0);
 
 /**
- * The card a box shows while the pointer rests on it: what it is, what you have, this run's totals;
- * its mastery unless the inspection pane already shows it (`paneShows`).
+ * The card a box shows while the pointer rests on it: what it is, what you have, this run's totals.
  */
-const EntryCard = ({ book, entry, node, have, startName, got, hint, paneShows }) => {
+const EntryCard = ({ book, entry, node, have, startName, got, hint }) => {
     const lines = [];
     if (have != null) {
         const need = node.side === 'in' ? needText(node.need) : null;
@@ -146,7 +146,6 @@ const EntryCard = ({ book, entry, node, have, startName, got, hint, paneShows })
     if (starts.length) lines.push(t('encyclopedia.alsoFrom', { ways: starts.map(w => t(`encyclopedia.via.${w}`)).join(', ') }));
     // A Guild Hall track's every rank, which its box has room only to sum up.
     if (node.ranks) lines.push(t('encyclopedia.hallRanks', { star: node.star ?? '', ranks: ranksText(node.ranks) }));
-    const mastery = paneShows ? null : entryMasteryOf(entry);
     return (
         <div data-codex-card={entry.key} className="flex flex-col gap-1">
             {entry.kind === KIND.ITEM && <ItemInfo item={entry.def} name={false} details />}
@@ -157,7 +156,6 @@ const EntryCard = ({ book, entry, node, have, startName, got, hint, paneShows })
                 <p className="text-white/85 leading-snug">{t('encyclopedia.stations', { count: entry.members.length, names: entry.members.map(k => book.nameOf(k)).join(', ') })}</p>
             )}
             {lines.map(line => <div key={line} className="text-white">{line}</div>)}
-            {mastery && <MasterySection mastery={mastery} />}
             {hint &&<div className="ui-text-small text-white/55">{hint}</div>}
         </div>
     );
@@ -274,7 +272,7 @@ const LineWord = memo(function LineWord({ word, book }) {
  * when you have fewer), or how many its line gives ("×4 · 70% base", as the card: amount, then
  * odds); the collected tick. Resting the pointer on it shows its card.
  */
-const ChartNode = memo(function ChartNode({ book, box, entry, focused, collected, have, startName, got, paneShows, onPick, onHover }) {
+const ChartNode = memo(function ChartNode({ book, box, entry, focused, collected, have, startName, got, onPick, onHover }) {
     const node = box.node;
     const need = node.side === 'in' ? needText(node.need) : null;
     const short = need != null && have != null && have < need;
@@ -283,7 +281,7 @@ const ChartNode = memo(function ChartNode({ book, box, entry, focused, collected
     const grows = node.side === 'in' ? 'encyclopedia.growIn' : 'encyclopedia.growOut';
     const hint = node.repeat ? null : (node.grown || node.farOpen) && node.side !== 'start' ? t('encyclopedia.fold') : node.canGrow ? t(grows) : null;
     return (
-        <Tooltip title={entry.name} content={<EntryCard book={book} entry={entry} node={node} have={have} startName={startName} got={got} hint={hint} paneShows={paneShows} />} maxWidth={300}>
+        <Tooltip title={entry.name} content={<EntryCard book={book} entry={entry} node={node} have={have} startName={startName} got={got} hint={hint} />} maxWidth={300}>
             <button
                 type="button"
                 data-codex-node={node.id}
@@ -379,10 +377,8 @@ const Links = memo(function Links({ layout, lit }) {
  * @param {{ left, top, width, height, reserveLeft?, reserveRight? }} props.rect  the window, in the
  *   book's pixels; `reserveLeft` and `reserveRight` strips on its sides (under the inspection pane,
  *   under a panel) where the focus is never kept
- * @param {string|null} props.paneKey  the entry whose mastery dial the inspection pane's card shows:
- *   its box's hover card leaves the dial out
  */
-export const ChartView = ({ book, chart, metrics, rect, focusAt, glide, got, heroes, startName, paneKey = null, onNode, onStem }) => {
+export const ChartView = ({ book, chart, metrics, rect, focusAt, glide, got, heroes, startName, onNode, onStem }) => {
     const growText = useCallback((label) => lengthText(growMsOf(book, label.through)), [book]);
     const layout = useMemo(() => layoutChart(chart, metrics, growText), [chart, metrics, growText]);
     // The box under the pointer, and what of the chart lies on its path to the start: no new layout.
@@ -432,6 +428,38 @@ export const ChartView = ({ book, chart, metrics, rect, focusAt, glide, got, her
         setView(clampPan(keepInPart(viewRef.current, vp, focus), viewportRef.current, lay.box));
     }, [shift]);
 
+    // The glide to a new view (`fx/pixelGlide.js`), from wherever the chart is drawn now. A drag or
+    // the wheel stops it at once.
+    const canvasRef = useRef(null);
+    const drawnView = useRef(view);
+    const glideAnim = useRef(null);
+    useLayoutEffect(() => {
+        const was = drawnView.current;
+        drawnView.current = view;
+        const el = canvasRef.current;
+        const moving = glideAnim.current;
+        if (!gliding || !el) {
+            moving?.cancel();
+            glideAnim.current = null;
+            return;
+        }
+        if (was.x === view.x && was.y === view.y) return;
+        const from = moving && moving.playState === 'running' ? (shownTranslate(el) ?? was) : was;
+        moving?.cancel();
+        const anim = playPixelGlide(el, from, view, { ms: GLIDE_MS, ease: GLIDE_EASE, ratio: devicePixelRatioNow() });
+        glideAnim.current = anim;
+        if (!anim) {
+            setGliding(false);
+            return;
+        }
+        anim.onfinish = () => {
+            if (glideAnim.current !== anim) return;
+            glideAnim.current = null;
+            setGliding(false);
+        };
+    }, [view.x, view.y, gliding]); // eslint-disable-line react-hooks/exhaustive-deps
+    useEffect(() => () => glideAnim.current?.cancel(), []);
+
     // The window changes size with the screen: keep some of the chart in it.
     useEffect(() => {
         setView(v => clampPan(v, viewportRef.current, layoutRef.current.box));
@@ -478,12 +506,12 @@ export const ChartView = ({ book, chart, metrics, rect, focusAt, glide, got, her
             onClickCapture={onClickCapture}
             onWheel={onWheel}
             onScroll={unscroll}
-            onTransitionEnd={() => setGliding(false)}
         >
             <div
+                ref={canvasRef}
                 data-codex-canvas
                 className="absolute left-0 top-0"
-                style={{ transform: `translate(${view.x}px, ${view.y}px)`, transition: gliding ? GLIDE : 'none' }}
+                style={{ transform: `translate(${view.x}px, ${view.y}px)` }}
             >
                 <Links layout={layout} lit={path?.links ?? null} />
                 {layout.captions.map(c => (
@@ -514,7 +542,6 @@ export const ChartView = ({ book, chart, metrics, rect, focusAt, glide, got, her
                             have={haveOf(entry)}
                             startName={startName}
                             got={got}
-                            paneShows={entry.key === paneKey}
                             onPick={onNode}
                             onHover={setHoverAt}
                         />

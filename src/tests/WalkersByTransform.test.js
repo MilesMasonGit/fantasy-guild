@@ -40,6 +40,9 @@ const mount = (el) => render(
     h(DndContext, null, el)
 );
 const translated = (el) => /translate\(\s*-?[\d.]+px,\s*-?[\d.]+px\)/.test(el.style.transform || '');
+// A walker's box: across by `transform`, down by the `translate` property, each on whole device
+// pixels so each can glide its own whole pixels (brief 1080).
+const walkerPlaced = (el) => /^translateX\(-?[\d.]+px\)$/.test(el.style.transform || '') && /^-?[\d.]+px -?[\d.]+px$/.test(el.style.translate || '');
 
 describe('⭐ a hero walks by transform', () => {
     afterEach(() => cleanup());
@@ -49,7 +52,7 @@ describe('⭐ a hero walks by transform', () => {
         const el = container.querySelector('[data-board-hero="hw"]');
         expect(el.style.left).toBe('0px');
         expect(el.style.top).toBe('0px');
-        expect(translated(el)).toBe(true);
+        expect(walkerPlaced(el)).toBe(true);
         expect(drawnPoint(el)).toEqual({ x: 120, y: 340 });
     });
 
@@ -62,7 +65,7 @@ describe('⭐ a hero walks by transform', () => {
         expect(el.style.transition).toBe('none');
         rerender(h(DndContext, null, h(MatHero, { ...props, moving: false })));
         expect(el.style.transition).toBe('none');
-        expect(translated(el)).toBe(true);
+        expect(walkerPlaced(el)).toBe(true);
     });
 });
 
@@ -107,9 +110,10 @@ describe('⭐ on the mat: enemy Tokens walk by transform, every other Token stan
         const half = parseFloat(art.style.width) / 2;
         for (const el of [art, overlay]) {
             expect(el.style.left).toBe('0px');
-            expect(translated(el)).toBe(true);
-            expect(drawnPoint(el)).toEqual({ x: 600 - half, y: 500 - half });
-            expect(el.style.transition).toMatch(/^transform /);
+            expect(walkerPlaced(el)).toBe(true);
+            // On the nearest whole device pixel (fit 1 here: whole mat units).
+            expect(drawnPoint(el)).toEqual({ x: Math.round(600 - half), y: Math.round(500 - half) });
+            expect(el.style.transition).toMatch(/^transform .*, translate /);
         }
     });
 
@@ -119,7 +123,7 @@ describe('⭐ on the mat: enemy Tokens walk by transform, every other Token stan
         const art = container.querySelector(`[data-token-id="${tok.id}"][data-token-art]`);
         const half = parseFloat(art.style.width) / 2;
         expect(art.style.left).toBe(`${600 - half}px`);
-        expect(translated(art)).toBe(false);
+        expect(translated(art) || walkerPlaced(art)).toBe(false);
         expect(art.style.transition).toMatch(/^left /);
     });
 });

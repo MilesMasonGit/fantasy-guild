@@ -6,6 +6,7 @@ import { resolveSpritePath } from '../../../utils/AssetManager.js';
 import { preloadAlphaMask } from '../../utils/alphaHitTest.js';
 import { useMatFit } from '../board/MatFitContext.jsx';
 import { startBob } from '../board/lootBob.js';
+import { devicePixelRatioNow } from '../../utils/devicePixel.js';
 import {
     useSpriteFxVersion, shadowLayer, outlineLayer, layerStyle
 } from '../../utils/spriteFx.js';
@@ -60,9 +61,9 @@ export const TOKEN_SCALE = {
  * smoothly. A sprite must not: at a fit of 0.21 a 128 u Token lands on screen as 26.88 px, a
  * fractional sample of 64 px art, which blurs. So the board's scale is chosen from the live
  * fit so that what the player sees is always a whole multiple of `ART_PX`.
- * `boardArtSteps` rounds the natural 2× times the fit to the nearest whole number, never below
- * 1. `boardScaleAt` divides that back by the fit, giving the size in MAT UNITS that the
- * zoom lands on exactly `steps × ART_PX` screen pixels.
+ * `boardDeviceSteps` rounds the natural 2× times the fit, in device pixels, to the nearest whole
+ * number, never below 1; `boardArtSteps` is that in CSS px. `boardScaleAt` divides it back by the
+ * fit, giving the size in MAT UNITS that the zoom lands on exactly `steps × ART_PX` device pixels.
  * ⚠️ The mat-unit scale is deliberately fractional. The whole-number contract is about the
  * rendered pixel size, not the mat-unit number: `boardScaleAt(0.21)` is ~4.76 mat units and
  * exactly 64 px on screen. At a fit of 1 it is 2, so every caller outside the mat's zoom
@@ -72,15 +73,26 @@ export const TOKEN_SCALE = {
  * drawing rule only; collision, `hitRadiusOf` and `minGap` are untouched, so what is drawn can
  * disagree with what the engine allows.
  */
-export const boardArtSteps = (fit = 1) => {
-    if (!Number.isFinite(fit) || fit <= 0) return TOKEN_SCALE[TOKEN_SURFACE.BOARD];
-    return Math.max(1, Math.round(TOKEN_SCALE[TOKEN_SURFACE.BOARD] * fit));
+export const boardDeviceSteps = (fit = 1, ratio = devicePixelRatioNow()) => {
+    const r = Number.isFinite(ratio) && ratio > 0 ? ratio : 1;
+    if (!Number.isFinite(fit) || fit <= 0) return TOKEN_SCALE[TOKEN_SURFACE.BOARD] * r;
+    return Math.max(1, Math.round(TOKEN_SCALE[TOKEN_SURFACE.BOARD] * fit * r));
+};
+
+/**
+ * The art step in CSS px: a whole number of DEVICE pixels a texel (`boardDeviceSteps`), so at
+ * Windows' 125 % a texel is 2 device px (1.6 CSS px), never 1.25 or 2.5. At 100 % it is the
+ * whole number it always was.
+ */
+export const boardArtSteps = (fit = 1, ratio = devicePixelRatioNow()) => {
+    const r = Number.isFinite(ratio) && ratio > 0 ? ratio : 1;
+    return boardDeviceSteps(fit, r) / r;
 };
 
 /** The BOARD surface's scale in MAT UNITS at a given mat fit (see above). */
-export const boardScaleAt = (fit = 1) => {
+export const boardScaleAt = (fit = 1, ratio = devicePixelRatioNow()) => {
     if (!Number.isFinite(fit) || fit <= 0) return TOKEN_SCALE[TOKEN_SURFACE.BOARD];
-    return boardArtSteps(fit) / fit;
+    return boardArtSteps(fit, ratio) / fit;
 };
 
 /**
