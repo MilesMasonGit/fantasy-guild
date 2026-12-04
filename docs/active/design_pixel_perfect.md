@@ -1,4 +1,4 @@
-Status: draft (brief 1080 X1, measured 2026-12-03; the art size waits for the owner's pick)
+Status: draft (brief 1080 X1 measured 2026-12-03; fixes built 2026-12-03, section 6)
 
 # Pixel-perfect drawing and movement: measurements and plan
 
@@ -295,6 +295,64 @@ land inside it.
 3. **The Atlas and the Encyclopedia: when does it shimmer?** (a) while you drag them; (b) right
    after a click, as the view slides to what you picked; (c) as the Atlas opens or closes.
    (Measured: only (b) resamples today; (c) was not measured.)
+
+## 6. As built: the fixes (2026-12-03, branch `feat/pixel-perfect-fixes`)
+
+**The owner's squashed hero, reproduced** (headless Chrome 158, 1920 × 1017 and 1920 × 1080, 100 %):
+a hero **with an animation sheet** (recruit, fighter, rogue, wizard, ranger) whose box's `translate`
+lands on **exactly half a device pixel** is drawn with rows or columns of 1 and 3 device px instead
+of 2 (`{1: 1746, 2: 11542, 3: 1746}` runs at y + 0.5; 0.49 and 0.51 exact; a still portrait exact
+at the half). The sheet's frame is moved inside the box by a transform of its own
+(`AnimatedHeroSprite.jsx:73`); with the box on a half every texel edge falls on a pixel centre.
+X1 missed it: the new guild's first hero is a still portrait, and its phases (eighths, from a
+random start) never hit the half. At fit 0.85 a box at whole mat units hits the half on one place
+in 20 per axis (0.85 × 10 = 8.5), at 0.91 one in 100 (reasoned from the arithmetic). Picture:
+`research/pixel_perfect/fix_hero_half_pixel_1017.png`. **Fix**: hero and walking-enemy boxes on
+whole device pixels (`src/ui/utils/devicePixel.js` `snapToDevice`, `walkerPlace`), the across on
+`transform` and the down on `translate`, each gliding its own whole pixels (`walkerGlide.js`
+`walkerGlideAxes`; one glide for both axes passed the shorter axis through fractions, halves among
+them); the mat's corner on a whole device pixel (`Board.jsx`, a `left`/`top` nudge).
+
+**The Atlas and Encyclopedia shimmer while dragged: not reproduced headless.** Coded pictures at
+1017 exact (1,344 and 64 picture-frames), and with the real looks (filters, text, lines, no coded
+pictures) every drag step is the view at rest moved, to the pixel: 0 of 24 steps at 1920 × 1009,
+1017, 1023 and 1040 (1 and 3 px steps). What is left is the app's own window: `bench/crispApp.mjs`
+runs the same checks inside a desktop test build (steps at the top of the file).
+
+**The sky**: `--gi-sky-ease: steps(1024 × dpr, end)` (`HallSky.jsx` `skyEase`), on; linear (the
+look of brief 210 D1) is the before, shown in `fix_sky_linear_vs_steps_1017.png`.
+**The glides**: held poses on whole device pixels on the same curves (`fx/pixelGlide.js`), the
+Hall's board painted on the main thread (`will-change: contents`). Picture: `fix_glides_1017.png`.
+**The device-pixel rule**: `boardDeviceSteps(fit, dpr)` = round(2 × fit × dpr) device px a texel
+(at 100 % unchanged; at 125 %, fit 0.70: 2, so a Token is 128 device px where it was 80 drawn
+uneven), `boardArtSteps` and `boardScaleAt` follow, and the hero bar's figures, the marks and the
+plates; the mat is drawn again when the ratio changes (`useDevicePixelRatio`).
+
+Faults / judged, `bench:crisp --moving-only`, perf build, before (the joined eye branch) and after,
+run back to back on this PC (the bench's cases as changed today: `spots` through the engine with a
+sheet hero, 256 places; `glide-codex` is the chart gliding back to its start after a drag away):
+
+| case | 1017 before | 1017 after | 1080 before | 1080 after | 125 % before | 125 % after |
+|---|---|---|---|---|---|---|
+| rest | 0/24 | 0/24 | 0/25 | 0/25 | 23/25 | 8/24 |
+| heroes (new) | | 0/1 | | 0/1 | | 0/1 |
+| spots | **2**/256 | 0/256 | **3**/256 | 0/256 | 256/256 | 0/256 |
+| walk | 0/50 | 0/96 | 0/49 | 0/99 | 85/85 | 0/96 |
+| drag | 0/32 | 0/32 | 0/32 | 0/32 | 32/32 | 32/32 |
+| sky | 8/8 | 0/8 | 8/8 | 0/8 | 8/8 | 8/8 |
+| pan-hall | 0/384 | 0/384 | 0/448 | 0/448 | 306/306 | 306/306 |
+| glide-hall | 15/219 | 15/438 | 15/231 | 0/462 | 149/149 | 222/222 |
+| pan-atlas | 0/1344 | 0/1344 | 0/1328 | 0/1376 | 1229/1366 | 1173/1368 |
+| pan-codex | 0/64 | 0/64 | 0/64 | 0/64 | 64/64 | 64/64 |
+| glide-codex | 82/86 | 0/112 | 79/83 | 0/116 | 112/112 | 107/107 |
+
+- `glide-hall` 15 at 1017 after: stars on the right half of the sky (x 1,100 to 1,540), partly
+  blended (5 to 29 % of their pixels), where the Upgrade drawer slides in over the sky on a pick;
+  one glide played (measured positions; that the drawer is what covers them is reasoned).
+- **Left at 125 %** (for X4 and a follow-up): the views' own art scales are CSS px constants
+  (`worldMapLayout.js` `ART_SCALE`, `HallSky.jsx` `SKY_SCALE`, `GuildHallBoard.jsx` star scales,
+  the Encyclopedia's icon sizes) and their pans round in CSS px; the carried Token's ghost (32/32);
+  `rest` 8 (a canvas at 3.999 device px a texel: the ground's step, `groundScreen.js`, not traced).
 
 ## Measured and reasoned
 

@@ -6,7 +6,8 @@ import { useEntityDrag } from '../../dnd/DndKit.jsx';
 import { DRAG_KIND, DND_SURFACE } from '../../dnd/dragConstants.js';
 import { tokenSizeFor, TOKEN_SURFACE, boardScaleAt, PixelArt } from '../base/TokenSprite.jsx';
 import { AnimatedHeroSprite } from './AnimatedHeroSprite.jsx';
-import { walkerGlide } from './walkerGlide.js';
+import { walkerGlideAxes } from './walkerGlide.js';
+import { devicePixelRatioNow, snapToDevice, walkerPlace } from '../../utils/devicePixel.js';
 
 /** A limping hero: drained of colour, a touch darker, and a slower walk cycle. */
 const LIMP_FILTER = 'grayscale(0.7) brightness(0.8) sepia(0.25)';
@@ -156,38 +157,49 @@ export function heroBoxAt(point) {
 }
 
 /**
+ * Where a hero's box is drawn for box corner `at` (mat units): on whole device pixels at
+ * `pxPerUnit` device px a mat unit (`walkerPlace`). Null for no corner.
+ */
+function drawnBox(at, pxPerUnit) {
+    if (!at) return null;
+    return { left: snapToDevice(at.left, pxPerUnit), top: snapToDevice(at.top, pxPerUnit) };
+}
+
+/**
  * A walking hero's box follows the engine without React, as a walking enemy's do
  * (`MatToken.useWalkerFollow`). While `on`, each `HEROES_WALKED` writes the hero's current box
- * corner straight into its `transform` (the same `translate` the render would write), with the
- * glide for that step (`walkerGlide`: whole screen pixels at `pxPerUnit`, or none while `still`).
- * Any render writes the same live point and the same glide (returned here), so React and this
- * never disagree.
+ * corner straight into its `transform` and `translate` (what the render would write, on whole
+ * device pixels), with the glide for that step (`walkerGlideAxes`: whole device pixels at
+ * `pxPerUnit` on each axis, or none while `still`). Any render writes the same live point and the
+ * same glide (returned here), so React and this never disagree.
  */
 function useHeroFollow({ on, heroId, pxPerUnit, still, boxRef, left, top }) {
     const live = useRef(null);
     live.current = { pxPerUnit, still };
-    // Where the box was last sent, and the glide it carries for that step.
+    // Where the box was last sent (as drawn), and the glide it carries for that step.
     const sentTo = useRef(null);
     const glide = useRef(null);
     // What the steps last wrote since the last render: an equal write is skipped (each is a CSS
     // parse and a restyle inside the tick). Forgotten on every render, which writes the box itself.
-    const written = useRef({ transition: null, transform: null });
+    const written = useRef({ transition: null, transform: null, translate: null });
     // A layout effect, so it is listening from the commit on, and it catches up at once on any
     // step taken between the render and now.
     useLayoutEffect(() => {
         if (!on) return undefined;
         const follow = () => {
-            const at = heroBoxAt(HeroMotion.bodyView(heroId));
+            const unit = live.current.pxPerUnit;
+            const at = drawnBox(heroBoxAt(HeroMotion.bodyView(heroId)), unit);
             const el = boxRef.current;
             if (!at || !el) return;
             const from = sentTo.current;
-            const transition = live.current.still || !from ? 'none' : walkerGlide(at.left - from.left, at.top - from.top, live.current.pxPerUnit);
+            const transition = live.current.still || !from ? 'none' : walkerGlideAxes(at.left - from.left, at.top - from.top, unit);
             sentTo.current = at;
             glide.current = transition;
-            const transform = `translate(${at.left}px, ${at.top}px)`;
+            const place = walkerPlace(at.left, at.top, unit);
             const last = written.current;
             if (transition !== last.transition) { el.style.transition = transition; last.transition = transition; }
-            if (transform !== last.transform) { el.style.transform = transform; last.transform = transform; }
+            if (place.transform !== last.transform) { el.style.transform = place.transform; last.transform = place.transform; }
+            if (place.translate !== last.translate) { el.style.translate = place.translate; last.translate = place.translate; }
         };
         follow();
         const unsubscribe = EventBus.subscribe(BOARD_EVENTS.HEROES_WALKED, follow, UI_LISTENER);
@@ -198,14 +210,16 @@ function useHeroFollow({ on, heroId, pxPerUnit, still, boxRef, left, top }) {
     }, [on, heroId, boxRef]);
     // After the effect above, so a walk's first step glides from where the box stood.
     useLayoutEffect(() => {
-        sentTo.current = { left, top };
+        sentTo.current = drawnBox({ left, top }, live.current.pxPerUnit);
         written.current.transition = null;
         written.current.transform = null;
+        written.current.translate = null;
     });
     if (!on) return null;
     if (glide.current != null) return glide.current;
     const from = sentTo.current;
-    return still || !from ? 'none' : walkerGlide(left - from.left, top - from.top, pxPerUnit);
+    const to = drawnBox({ left, top }, pxPerUnit);
+    return still || !from ? 'none' : walkerGlideAxes(to.left - from.left, to.top - from.top, pxPerUnit);
 }
 
 /**
@@ -284,15 +298,18 @@ const MatHeroBody = memo(function MatHeroBody({
     const boxTop = live ? live.top : (top ?? 0);
     const boxRef = useRef(null);
     const setBoxRef = useCallback((el) => { boxRef.current = el; dragRef?.(el); }, [dragRef]);
+    const pxPerUnit = fit * devicePixelRatioNow();
     const walkGlide = useHeroFollow({
         on: followsItself,
         heroId,
-        pxPerUnit: fit * (globalThis.devicePixelRatio || 1),
+        pxPerUnit,
         still: !walkDrawn,
         boxRef,
         left: boxLeft,
         top: boxTop
     });
+    const drawn = drawnBox({ left: boxLeft, top: boxTop }, pxPerUnit);
+    const place = walkerPlace(drawn.left, drawn.top, pxPerUnit);
 
     // In a fight, standing still, the bar draws in the fight layer over the loot; walking, it stays
     // on the figure. Decided in the same render as the fight, so it never shows twice.
@@ -323,18 +340,21 @@ const MatHeroBody = memo(function MatHeroBody({
             }}
             onMouseEnter={() => onHover?.(heroId)}
             onMouseLeave={() => onHover?.(null)}
-            // A walker moves by `transform`: a step costs no layout and the ground under the hero
-            // is not redrawn. Always this style, walking or not, so a box switching from left/top
-            // to a transform would not slide in from the mat corner.
+            // A walker moves by `transform` and `translate` (across and down, `walkerPlace`): a step
+            // costs no layout and the ground under the hero is not redrawn. Always this style,
+            // walking or not, so a box switching from left/top to a transform would not slide in
+            // from the mat corner. On whole device pixels: see `utils/devicePixel.js`.
             // ⚠️ `will-change: contents`, as an enemy's boxes: the glide and everything in the box
             // (the limp filter's fade, a flash) run on the main thread. On the compositor the
             // walking hero was drawn resampled, and everything drawn over it on layers of their
-            // own. So it glides in whole screen pixels (`walkerGlide`), or the main thread repaints
-            // on every frame of every step. Never `will-change: transform`: that measured 3× slower.
+            // own. So it glides in whole device pixels (`walkerGlideAxes`), or the main thread
+            // repaints on every frame of every step. Never `will-change: transform`: that measured
+            // 3× slower.
             style={{
                 left: 0,
                 top: 0,
-                transform: `translate(${boxLeft}px, ${boxTop}px)`,
+                transform: place.transform,
+                translate: place.translate,
                 width: HERO_HIT_PX,
                 height: HERO_BOX_PX,
                 zIndex: z,
@@ -391,7 +411,7 @@ const MatHeroBody = memo(function MatHeroBody({
                     artPx={artPx}
                     u={plateUnit(fit || 1)}
                     outward={facingLeft ? 1 : -1}
-                    at={{ left: boxLeft, top: boxTop }}
+                    at={drawn}
                     apart={fightApart}
                 />,
                 fightBarHost

@@ -15,6 +15,11 @@ import { EventBus, UI_LISTENER } from '../../../systems/core/EventBus.js';
 import { HallCeremony, ConstellationPicture } from './HallCeremony.jsx';
 import { ceremonyFor, constellationStars, STAR_CHIME, CONSTELLATION_CHIME } from './hallCeremony.js';
 import { staggerStars } from './hallStarStagger.js';
+import { EASE_OUT, playPixelGlide, shownTranslate } from './fx/pixelGlide.js';
+import { devicePixelRatioNow } from '../../utils/devicePixel.js';
+
+/** How long the sky takes to centre on a picked star. */
+export const HALL_GLIDE_MS = 300;
 
 /**
  * The web's natural space, in pixels. Upgrade node positions are unit coordinates centred on
@@ -308,6 +313,27 @@ export const GuildHallBoard = ({
         setGlide(true);
         centreRef.current();
     }, [selectedUpgradeId]);
+    // The glide to a new pan: held poses on whole device pixels (`fx/pixelGlide.js`), from wherever
+    // the sky is drawn now. A drag stops it at once.
+    const boardRef = useRef(null);
+    const drawnPan = useRef(shown);
+    const glideAnim = useRef(null);
+    useLayoutEffect(() => {
+        const was = drawnPan.current;
+        drawnPan.current = shown;
+        const el = boardRef.current;
+        const moving = glideAnim.current;
+        if (!glide || !el) {
+            moving?.cancel();
+            glideAnim.current = null;
+            return;
+        }
+        if (was.x === shown.x && was.y === shown.y) return;
+        const from = moving && moving.playState === 'running' ? (shownTranslate(el) ?? was) : was;
+        moving?.cancel();
+        glideAnim.current = playPixelGlide(el, from, shown, { ms: HALL_GLIDE_MS, ease: EASE_OUT, ratio: devicePixelRatioNow() });
+    }, [shown.x, shown.y, glide]); // eslint-disable-line react-hooks/exhaustive-deps
+    useEffect(() => () => glideAnim.current?.cancel(), []);
     const links = getUpgradeWebLinks();
     const hall = at(HALL_NODE);
     const hallPx = STAR_ART_PX * HALL_STAR_SCALE;
@@ -350,13 +376,17 @@ export const GuildHallBoard = ({
                 className={cn('flex-1 min-w-0 min-h-0 flex items-center justify-center', pannable && 'cursor-grab')}
             >
                 <div
+                    ref={boardRef}
                     data-board-origin
                     data-guild-hall-board="true"
                     data-natural-width={size.w}
                     data-natural-height={size.h}
                     data-sky-scale={scale}
                     className="relative shrink-0"
-                    style={{ width: boardW, height: boardH, transform: shown.x || shown.y ? `translate(${shown.x}px, ${shown.y}px)` : undefined, transition: glide ? 'transform 300ms ease-out' : undefined }}
+                    // ⚠️ `will-change: contents`: the glide's poses are painted on the main thread.
+                    // On the compositor the sky's layer stood where flex centred it, often on half
+                    // a pixel, and was drawn resampled for the length of the glide.
+                    style={{ width: boardW, height: boardH, transform: shown.x || shown.y ? `translate(${shown.x}px, ${shown.y}px)` : undefined, willChange: 'contents' }}
                 >
                     {/* Lines first, so the stars sit on top of them. */}
                     <svg

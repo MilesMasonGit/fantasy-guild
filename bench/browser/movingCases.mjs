@@ -2,8 +2,10 @@
 // they move. They run on a new guild made by real clicks (the shipped mat, at the window's own fit),
 // in a tab of their own:
 //   rest        every picture on the mat at rest (Tokens, heroes, the ground and life canvases)
-//   spots       the hero standing on 48 spots, every sub-pixel phase across two screen pixels
-//   walk        the hero really walking (the game running, its own glide), for 3 s of frames
+//   spots       the hero set down on 256 spots through the engine (sub-pixel phases, halves
+//               included), with an animation sheet and with a still portrait
+//   walk        the hero really walking (the game running, its own glide), for 4 s of frames
+// The hero cases draw the first hero with an animation sheet (the new guild's is a portrait).
 //   drag        a Token carried across the mat one device pixel a step (the carried ghost)
 //   pan-hall    the Guild Hall's star map dragged one device pixel a step; `sky` its drifting stars;
 //               `glide-hall` the glide onto a picked star
@@ -65,7 +67,9 @@ const VIEWS = {
         close: async (page) => { await page.key('Escape', 'Escape', 27); }
     },
     codex: {
-        scope: '[data-codex-chart]', pan: '[data-codex-chart]', pick: '[data-codex-chart] button',
+        // The chart glides on a pick only when the box is out of sight: its glide is "Back to start"
+        // after the chart is dragged away (`home`).
+        scope: '[data-codex-chart]', pan: '[data-codex-chart]', pick: '[data-codex-chart] button', home: '[data-codex-home]',
         open: async (page) => {
             await clickText(page, 'encyclopedia');
             await sleep(1500);
@@ -99,24 +103,29 @@ function faultsOf(verdicts, rest = null) {
 /**
  * Run every moving case in a fresh tab of `chrome` on the server at `url`. Returns rows
  * `{ id, what, judged, faults, note }`; `judged` counts picture-frames (or shots, or spots).
+ * `app`: a page already open on a game in play (the desktop app, `bench/crispApp.mjs`): no new
+ * guild, the game left running, nothing that would change the game itself (no walk, no carried
+ * Token); every picture swapped for the judging is put back.
  */
-export async function runMovingCases(chrome, url, { dpr = 1, sharp, verbose = false, keep = null, only = null, log = console.log } = {}) {
+export async function runMovingCases(chrome, url, { dpr = 1, sharp, verbose = false, keep = null, only = null, log = console.log, app = null } = {}) {
     const rows = [];
-    const want = (id) => !only || only.includes(id);
-    const page = await chrome.newPage();
+    const want = (id) => (!only || only.includes(id)) && !(app && (id === 'walk' || id === 'drag'));
+    const page = app || await chrome.newPage();
     const judgeAll = async (shot, margin = 2) => {
         const boxes = await page.evaluate(CODED_BOXES);
         return boxes.map(box => ({ b: box.b, box, ...judgeCoded(shot, box, { dpr, margin }) }));
     };
     try {
-        await newGuild(page, url);
+        if (!app) await newGuild(page, url);
         const fit = await page.evaluate(`Number(document.querySelector('[data-board-scale]').dataset.boardScale)`);
-        log(`moving cases: a new guild, the mat at fit ${fit}, ${dpr} device px a CSS px`);
-        await page.evaluate('(window.__perf.game.GameLoop.stop(), true)');
+        log(`moving cases: ${app ? 'the game in play' : 'a new guild'}, the mat at fit ${fit}, ${dpr} device px a CSS px`);
+        if (!app) await page.evaluate('(window.__perf.game.GameLoop.stop(), true)');
         await page.send('LayerTree.enable');
         let layers = 0;
         page.on('LayerTree.layerTreeDidChange', (p) => { layers = (p.layers || []).filter(l => l.drawsContent).length; });
         await sleep(1500);
+        // The hero cases draw a hero with an animation sheet, as most of a grown roster has.
+        if (!app && await heroLook(page, HERO_LOOKS.sheet)) log('moving cases: the first hero given an animation sheet (a fighter)');
 
         // rest: every picture on the mat.
         if (want('rest')) {
@@ -131,45 +140,35 @@ export async function runMovingCases(chrome, url, { dpr = 1, sharp, verbose = fa
             await sleep(400);
         }
 
-        // spots: the hero at rest on 48 sub-pixel phases.
-        if (want('spots')) {
-            await page.evaluate(CODED_ON({ scope: '[data-board-hero]', selector: 'img' }));
+        // heroes: every hero on the mat where it stands now, its art judged (nothing moved).
+        if (want('heroes')) {
+            await page.evaluate(CODED_ON({ scope: '[data-board-origin]', selector: '[data-board-hero] img' }));
             await sleep(400);
-            const base = await page.evaluate(`(() => { const h = document.querySelector('[data-board-hero]'); const m = new DOMMatrix(getComputedStyle(h).transform); return { x: m.e, y: m.f, was: h.style.transform }; })()`);
-            const restShot = await grab(page, sharp, dpr);
-            const rest = new Map((await judgeAll(restShot)).map(v => [v.b, v.verdict]));
-            let judged = 0, faults = 0;
-            const bad = [];
-            for (let i = 0; i < 16; i++) {
-                const ph = (2 * i) / 16;
-                for (const [px, py] of [[ph, 0], [0, ph], [ph, 1 - ph / 2]]) {
-                    const cell = await page.evaluate(`(() => {
-                        const h = document.querySelector('[data-board-hero]');
-                        h.style.transition = 'none';
-                        h.style.transform = 'translate(' + (${base.x} + ${px} / ${fit * dpr}) + 'px, ' + (${base.y} + ${py} / ${fit * dpr}) + 'px)';
-                        const r = h.getBoundingClientRect(); return { x: r.left - 80, y: r.top - 80, width: r.width + 160, height: r.height + 160 };
-                    })()`);
-                    await frame(page);
-                    const shot = await grab(page, sharp, dpr, cell);
-                    const vs = await judgeAll(shot, 0);
-                    judged++;
-                    if (verbose && judged === 1) {
-                        log(`spots: first spot ${JSON.stringify(cell)} ${JSON.stringify(vs.map(q => [q.verdict, q.step, q.pixels, q.blendShare, q.lengths]))}`);
-                        if (keep) (await import('node:fs')).writeFileSync(`${keep}/spots-first.png`, shot.png);
-                    }
-                    const f = faultsOf(vs, rest);
-                    if (f) { faults++; if (bad.length < 3) bad.push(`${px.toFixed(3)},${py.toFixed(3)}`); }
-                }
-            }
-            await page.evaluate(`(() => { const h = document.querySelector('[data-board-hero]'); h.style.transform = ${JSON.stringify(base.was)}; return true; })()`);
-            rows.push({ id: 'spots', what: 'the hero standing on 48 spots, every sub-pixel phase across two screen pixels', judged, faults, note: bad.length ? `not exact at phases ${bad.join(' ')}` : '' });
+            const vs = await judgeAll(await grab(page, sharp, dpr), 0);
+            const t = tally(vs);
+            const at = await page.evaluate(`[...document.querySelectorAll('[data-board-hero]')].map(h => { const r = h.getBoundingClientRect(); return (r.left * devicePixelRatio % 1).toFixed(3) + ',' + (r.top * devicePixelRatio % 1).toFixed(3); })`);
+            rows.push({ id: 'heroes', what: 'every hero on the mat where it stands (nothing moved): uneven counts, blended is said (a name or a mark over a figure reads as one)', judged: t.judged, faults: t.uneven, note: `${t.exact} exact, ${t.uneven} uneven, ${t.blended} blended; their boxes' device-px fractions ${at.join(' ')}` });
+            await page.evaluate(CODED_OFF);
+            await sleep(400);
+        }
+
+        // spots: the hero set down on 64 spots, as the game sets a hero down: its body moved in the
+        // engine, so the game's own drawing places it. 16 phases a sixteenth of a device px apart
+        // (the half included) on each axis, from four places, once with an animation sheet and once
+        // with a still portrait. ⚠️ The sheet is what goes uneven: its frame is moved inside the box
+        // by a transform of its own, and a box on a half device px puts the texel edges on the
+        // pixel centres (2026-12-03: rows of 1 and 3 px). The new guild's first hero is a portrait.
+        if (want('spots')) {
+            const spotRow = await spotsCase(page, sharp, dpr, fit, { judgeAll, log, verbose, keep, app: !!app });
+            rows.push(spotRow);
         }
 
         // walk: the hero dropped on far bare ground walks there, the game running.
         if (want('walk')) {
             await page.evaluate(CODED_ON({ scope: '[data-board-hero]', selector: 'img' }));
             await sleep(400);
-            const hero = await page.evaluate(`(() => { const h = document.querySelector('[data-board-hero] img'); const r = h.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * 0.6 }; })()`);
+            // The figure's middle: its box, not the picture (a sheet's picture is every frame at once).
+            const hero = await page.evaluate(`(() => { const h = document.querySelector('[data-board-hero]'); const r = h.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * 0.6 }; })()`);
             // The farthest bare ground on the mat: the hero's flag is planted there and it walks to it.
             const target = await page.evaluate(`(() => {
                 const m = document.querySelector('[data-board-origin]').getBoundingClientRect();
@@ -190,6 +189,16 @@ export async function runMovingCases(chrome, url, { dpr = 1, sharp, verbose = fa
             for (let i = 1; i <= 20; i++) { await page.mouse('mouseMoved', hero.x + (target.x - hero.x) * i / 20, hero.y + (target.y - hero.y) * i / 20, { buttons: 1, button: 'left' }); await sleep(30); }
             await sleep(200);
             await page.mouse('mouseReleased', target.x, target.y, { button: 'left', buttons: 0, clickCount: 1 });
+            // A drop that gave no order (it landed on something): the same order through the engine,
+            // as the drop gives it (`Orders.orderAt`), where the engine is reachable.
+            await sleep(300);
+            await page.evaluate(`(() => {
+                const g = window.__perf?.game; const h = g?.GameState?.heroes?.[0];
+                if (!g?.Orders || !h || /steps/.test(document.querySelector('[data-board-hero]')?.style.transition || '')) return false;
+                const m = document.querySelector('[data-board-origin]'); const r = m.getBoundingClientRect(); const k = Number(m.dataset.naturalWidth) / r.width;
+                g.Orders.orderAt(h.id, { x: (${target.x} - r.left) * k, y: (${target.y} - r.top) * k });
+                return true;
+            })()`);
             // From its first step (a stepped glide on its box), for 3 s.
             await page.waitFor(`/steps/.test(document.querySelector('[data-board-hero]')?.style.transition || '')`, { timeoutMs: 6000, intervalMs: 50, what: 'the hero to start walking' }).catch(() => null);
             let judged = 0, faults = 0, moved = 0, last = null;
@@ -294,16 +303,103 @@ export async function runMovingCases(chrome, url, { dpr = 1, sharp, verbose = fa
                 const pictures = [...rest.values()].filter(q => q !== 'unseen').length;
                 rows.push({ id: `pan-${id}`, what: `the ${id === 'codex' ? 'Encyclopedia chart' : id === 'hall' ? 'Guild Hall star map' : 'Atlas'} dragged one device pixel a step, 16 steps: picture-frames not exact`, judged, faults, note: `${pictures} pictures judged at rest, ${[...rest.values()].filter(q => q === 'uneven').length} uneven there` });
             }
-            if (v.pick) rows.push(await glideCase(page, sharp, dpr, id, v, rest, judgeAll));
+            if (v.pick) rows.push(await glideCase(page, sharp, dpr, id, v, rest, judgeAll, at, { verbose, log }));
             await page.evaluate(CODED_OFF);
             await v.close(page);
             await sleep(1500);
         }
     } finally {
-        await page.close();
+        if (!app) await page.close();
     }
     if (verbose) for (const r of rows) log(JSON.stringify(r));
     return rows;
+}
+
+/** A hero's still portrait and one with an animation sheet (`AssetManager.ANIMATION_MAP`). */
+const HERO_LOOKS = { sheet: 'hm_fighter_por', portrait: 'hn_adventure_por' };
+
+/**
+ * Give the first hero `sprite` (an engine field, so the game draws it as it draws any hero) and
+ * wait for the figure. False where the engine is not reachable (`__perf.game`: the perf build).
+ */
+async function heroLook(page, sprite) {
+    const done = await page.evaluate(`(() => {
+        const g = window.__perf?.game; const h = g?.GameState?.heroes?.[0];
+        if (!h) return false;
+        h.spriteId = ${JSON.stringify(sprite)};
+        g.EventBus.publish('heroes_updated', {});
+        return true;
+    })()`);
+    if (done) await sleep(1200);
+    return done;
+}
+
+/**
+ * The spots case (see the call). Moves the first hero's body in the engine and lets the game draw
+ * it; where the engine is not reachable (the desktop app), writes the box's transform instead,
+ * which judges the renderer but not the game's own placing (said in the note).
+ */
+async function spotsCase(page, sharp, dpr, fit, { judgeAll, log, verbose, keep, app = false }) {
+    const viaEngine = !app && await page.evaluate('!!window.__perf?.game?.BoardState');
+    const id = viaEngine ? await page.evaluate('window.__perf.game.GameState.heroes[0].id') : null;
+    // The box's corner in mat units, read from its style (a translate, or across and down apart).
+    const box = await page.evaluate(`(() => {
+        const h = document.querySelector('[data-board-hero]');
+        const n = (s) => (s || '').match(/-?[\\d.]+(?=px)/g)?.map(Number) || [];
+        const t = n(h.style.transform), d = n(h.style.translate);
+        return { w: h.offsetWidth, h: h.offsetHeight, x: (t[0] || 0) + (d[0] || 0), y: (t[1] || 0) + (d[1] || 0), transform: h.style.transform, translate: h.style.translate };
+    })()`);
+    const perUnit = fit * dpr;
+    const half = { x: box.w / 2, y: box.h / 2 };
+    // Where the box stands, in whole device px from the mat's corner: the phases below are then
+    // exact fractions of a device px, the half among them, whatever spot the guild started on.
+    const whole = { x: Math.floor(box.x * perUnit), y: Math.floor(box.y * perUnit) };
+    // Box corner (device px from the mat's corner) in, hero set down there.
+    const put = async (bx, by) => {
+        if (viaEngine) {
+            await page.evaluate(`(() => { const g = window.__perf.game; const b = g.BoardState.heroBodyOf(${JSON.stringify(id)}); b.x = ${bx / perUnit + half.x}; b.y = ${by / perUnit + half.y}; g.EventBus.publish('board:heroes_walked', {}); return true; })()`);
+        } else {
+            await page.evaluate(`(() => { const h = document.querySelector('[data-board-hero]'); h.style.transition = 'none'; h.style.translate = 'none'; h.style.transform = 'translate(' + ${bx / perUnit} + 'px, ' + ${by / perUnit} + 'px)'; return true; })()`);
+        }
+        await frame(page);
+        await frame(page);
+    };
+    let judged = 0, faults = 0;
+    const bad = [];
+    const looks = viaEngine ? Object.entries(HERO_LOOKS) : [['as it is', null]];
+    for (const [look, sprite] of looks) {
+        if (sprite) await heroLook(page, sprite);
+        await page.evaluate(CODED_ON({ scope: '[data-board-hero]', selector: 'img' }));
+        await sleep(400);
+        const rest = new Map((await judgeAll(await grab(page, sharp, dpr))).map(v => [v.b, v.verdict]));
+        for (const [bx, by] of [[0, 0], [37, -23], [-51, 14], [83, 41]]) {
+            for (const axis of ['x', 'y']) {
+                for (let k = 0; k < 16; k++) {
+                    const ph = k / 16;
+                    await put(whole.x + bx + (axis === 'x' ? ph : 0), whole.y + by + (axis === 'y' ? ph : 0));
+                    const cell = await page.evaluate(`(() => { const h = document.querySelector('[data-board-hero]'); const r = h.getBoundingClientRect(); return { x: r.left - 80, y: r.top - 80, width: r.width + 160, height: r.height + 160 }; })()`);
+                    const shot = await grab(page, sharp, dpr, cell);
+                    const vs = await judgeAll(shot, 0);
+                    judged++;
+                    if (verbose && vs.some(q => q.verdict === 'uneven')) log(`spots: ${look} ${axis} +${ph}: ${JSON.stringify(vs.map(q => [q.verdict, q.step, q.lengths]))}`);
+                    if (faultsOf(vs, rest)) {
+                        faults++;
+                        if (bad.length < 4) bad.push(`${look} ${axis} +${ph}`);
+                        if (keep && bad.length === 1) (await import('node:fs')).writeFileSync(`${keep}/spots-bad.png`, shot.png);
+                    }
+                }
+            }
+        }
+        await page.evaluate(CODED_OFF);
+    }
+    if (viaEngine) {
+        await put(box.x * perUnit, box.y * perUnit);
+        await heroLook(page, HERO_LOOKS.sheet);
+    } else {
+        await page.evaluate(`(() => { const h = document.querySelector('[data-board-hero]'); h.style.transform = ${JSON.stringify(box.transform || '')}; h.style.translate = ${JSON.stringify(box.translate || '')}; return true; })()`);
+    }
+    const how = viaEngine ? 'set down through the engine, with an animation sheet and with a still portrait' : 'its box moved by the bench past the game\'s own placing (no engine here): this judges the window\'s drawing, the halves expected to fault as in headless Chrome; the game itself never stands a hero there now (see heroes)';
+    return { id: 'spots', what: `the hero on ${judged} spots, 16 phases a sixteenth of a device px apart on each axis from four places, ${how}`, judged, faults, note: bad.length ? `not exact at ${bad.join(', ')}` : '' };
 }
 
 /**
@@ -314,10 +410,31 @@ export async function runMovingCases(chrome, url, { dpr = 1, sharp, verbose = fa
 async function skyCase(page, sharp, dpr) {
     const src = await page.evaluate(`(() => { const l = document.querySelector('[data-hall-sky-layer="stars"]'); return l ? new URL(getComputedStyle(l).backgroundImage.replace(/^url\\("?|"?\\)$/g, ''), location.href).href : null; })()`);
     if (!src) return { id: 'sky', what: 'the Hall sky drifting', judged: 0, faults: 0, note: 'no star layer: not judged' };
-    const res = await fetch(src);
-    const { data } = await sharp(Buffer.from(await res.arrayBuffer())).raw().ensureAlpha().toBuffer({ resolveWithObject: true });
-    const palette = new Set();
-    for (let q = 0; q < data.length; q += 4) palette.add((data[q] << 16) | (data[q + 1] << 8) | data[q + 2]);
+    // The tile's own colours: fetched here, or read in the page where this side cannot reach the
+    // picture (the desktop app), given 5 s.
+    let colours;
+    try {
+        const res = await fetch(src);
+        const { data } = await sharp(Buffer.from(await res.arrayBuffer())).raw().ensureAlpha().toBuffer({ resolveWithObject: true });
+        const set = new Set();
+        for (let q = 0; q < data.length; q += 4) set.add((data[q] << 16) | (data[q + 1] << 8) | data[q + 2]);
+        colours = [...set];
+    } catch {
+        colours = await page.evaluate(`Promise.race([new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => {
+                const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+                const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+                const d = g.getImageData(0, 0, c.width, c.height).data; const set = new Set();
+                for (let q = 0; q < d.length; q += 4) set.add((d[q] << 16) | (d[q + 1] << 8) | d[q + 2]);
+                resolve([...set]);
+            };
+            img.onerror = () => resolve(null);
+            img.src = ${JSON.stringify(src)};
+        }), new Promise((resolve) => setTimeout(() => resolve(null), 5000))])`, { timeoutMs: 15000 }).catch(() => null);
+    }
+    if (!colours) return { id: 'sky', what: 'the Hall sky drifting', judged: 0, faults: 0, note: 'its tile could not be read: not judged' };
+    const palette = new Set(colours);
     await page.evaluate(`(() => { const st = document.createElement('style'); st.id = 'crisp-sky-only'; st.textContent = '[data-guild-hall-board], [data-hall-sky-layer="clouds"] { visibility: hidden !important; }'; document.head.appendChild(st); return true; })()`);
     await sleep(600);
     const sky = await page.evaluate(`(() => { const r = document.querySelector('[data-hall-sky]').getBoundingClientRect(); return { x: Math.round(r.left + r.width * 0.3), y: Math.round(r.top + r.height * 0.2), width: 400, height: 300 }; })()`);
@@ -336,15 +453,37 @@ async function skyCase(page, sharp, dpr) {
 }
 
 /** A picked star or chart box glides into view: every picture judged in the shots taken mid-glide. */
-async function glideCase(page, sharp, dpr, id, v, rest, judgeAll) {
+async function glideCase(page, sharp, dpr, id, v, rest, judgeAll, ground, { verbose = false, log = console.log } = {}) {
     const targets = await page.evaluate(`[...document.querySelectorAll(${JSON.stringify(v.pick)})].map(b => { const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }).filter(p => p.x > 150 && p.x < innerWidth - 150 && p.y > 150 && p.y < innerHeight - 150)`);
+    // The view dragged well away from where it starts, so the way back is a long glide.
+    const dragAway = async (k) => {
+        if (!ground) return;
+        const dx = (k % 2 ? -1 : 1) * 230, dy = 120;
+        await page.mouse('mouseMoved', ground.x, ground.y);
+        await page.mouse('mousePressed', ground.x, ground.y, { button: 'left', buttons: 1, clickCount: 1 });
+        for (let i = 1; i <= 12; i++) { await page.mouse('mouseMoved', ground.x + dx * i / 12, ground.y + dy * i / 12, { buttons: 1, button: 'left' }); await sleep(20); }
+        await page.mouse('mouseReleased', ground.x + dx, ground.y + dy, { button: 'left', buttons: 0, clickCount: 1 });
+        await sleep(400);
+    };
     let judged = 0, faults = 0;
     // The two farthest from the middle: the longest glides.
     const mid = await page.evaluate('({ x: innerWidth / 2, y: innerHeight / 2 })');
     targets.sort((a, b) => Math.hypot(b.x - mid.x, b.y - mid.y) - Math.hypot(a.x - mid.x, a.y - mid.y));
-    // The glide in slow motion (its own path and easing, ten times as long), so shots land in it.
-    await page.evaluate(`(() => { const st = document.createElement('style'); st.id = 'crisp-slow-glide'; st.textContent = '[data-codex-canvas], [data-guild-hall-board] { transition-duration: 3000ms !important; }'; document.head.appendChild(st); return true; })()`);
-    for (const t of targets.slice(0, 2)) {
+    // The glide in slow motion (its own path and easing, ten times as long), so shots land in it:
+    // every animation started in the view plays at a tenth of its rate, a CSS transition (heard as it
+    // is made) or a script's Web Animation alike.
+    await page.evaluate(`(() => {
+        const inView = (el) => !!el?.closest?.(${JSON.stringify(v.scope)});
+        const slow = (a) => { try { a.playbackRate = 0.1; window.__crispSlow.n++; } catch { /* finished */ } };
+        const animate = Element.prototype.animate;
+        window.__crispSlow = { n: 0, animate, run: (e) => { if (inView(e.target)) for (const a of e.target.getAnimations()) slow(a); } };
+        Element.prototype.animate = function (...args) { const a = animate.apply(this, args); if (inView(this)) slow(a); return a; };
+        document.addEventListener('transitionrun', window.__crispSlow.run, true);
+        return true;
+    })()`);
+    const home = v.home ? await page.evaluate(`(() => { const b = document.querySelector(${JSON.stringify(v.home)}); if (!b) return null; const r = b.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`) : null;
+    for (const [k, t] of (home ? [home, home] : targets.slice(0, 2)).entries()) {
+        if (home) await dragAway(k);
         await page.click(t.x, t.y);
         await sleep(150);
         const t0 = Date.now();
@@ -352,9 +491,11 @@ async function glideCase(page, sharp, dpr, id, v, rest, judgeAll) {
             const vs = await judgeAll(await grab(page, sharp, dpr), 40);
             judged += vs.filter(q => q.verdict !== 'unseen').length;
             faults += faultsOf(vs, rest);
+            if (verbose && faultsOf(vs, rest)) log(`glide-${id}: ${JSON.stringify(vs.filter(q => q.verdict === 'uneven' || (q.verdict === 'blended' && rest.get(q.b) !== 'blended')).map(q => [q.verdict, q.blendShare, Math.round(q.box.left), Math.round(q.box.top), Math.round(q.box.width)]))} drawer ${await page.evaluate(`(() => { const d = [...document.querySelectorAll('aside, [role=dialog], [data-drawer]')].map(e => e.getBoundingClientRect()).filter(r => r.width > 0)[0]; return d ? Math.round(d.left) + '..' + Math.round(d.right) : 'none'; })()`)}`);
         }
         await sleep(2000);
     }
-    await page.evaluate(`(document.getElementById('crisp-slow-glide')?.remove(), true)`);
-    return { id: `glide-${id}`, what: `the ${id === 'codex' ? 'chart' : 'star map'} gliding onto a picked ${id === 'codex' ? 'box' : 'star'} (two picks, the glide slowed to 3 s): picture-frames not exact mid-glide`, judged, faults, note: targets.length ? '' : 'nothing to pick: not judged' };
+    const glides = await page.evaluate(`(() => { const s = window.__crispSlow; if (!s) return 0; Element.prototype.animate = s.animate; document.removeEventListener('transitionrun', s.run, true); delete window.__crispSlow; return s.n; })()`);
+    const what = home ? 'the chart gliding back to its start after a drag away (twice' : 'the star map gliding onto a picked star (two picks';
+    return { id: `glide-${id}`, what: `${what}, the glide slowed tenfold): picture-frames not exact mid-glide`, judged, faults, note: home || targets.length ? `${glides} glide${glides === 1 ? '' : 's'} played` : 'nothing to pick: not judged' };
 }

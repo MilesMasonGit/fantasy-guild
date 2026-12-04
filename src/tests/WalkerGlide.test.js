@@ -17,7 +17,8 @@ import { setMatTuning, resetMatTuning } from '../config/matTuning.js';
 import { TICK_INTERVAL_MS } from '../config/loopConstants.js';
 import { MatBoard } from '../ui/components/board/MatBoard.jsx';
 import { MatFitProvider } from '../ui/components/board/MatFitContext.jsx';
-import { walkerGlide } from '../ui/components/board/walkerGlide.js';
+import { walkerGlide, walkerGlideAxes } from '../ui/components/board/walkerGlide.js';
+import { snapToDevice } from '../ui/utils/devicePixel.js';
 import { setDrawn } from '../ui/dev/perf/drawSwitches.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
 import { drawnPoint } from './fixtures/drawnPoint.js';
@@ -91,6 +92,41 @@ describe('walkerGlide: one jump per screen pixel of the longer axis', () => {
     });
 });
 
+/**
+ * ⭐ **A walker's box glides a whole device pixel at a time on each axis** (brief 1080). One glide
+ * for both axes jumped whole pixels on the longer one only: the shorter passed through fractions, a
+ * half among them, where an animation sheet draws rows of 1 and 3 px. Across rides `transform`,
+ * down the `translate` property, each stepped by its own pixels.
+ */
+describe('walkerGlideAxes: each axis its own whole device pixels', () => {
+    const across = (n) => `transform ${TICK_INTERVAL_MS}ms steps(${n}, start)`;
+    const down = (n) => `translate ${TICK_INTERVAL_MS}ms steps(${n}, start)`;
+
+    it('counts each axis in device pixels between two drawn places', () => {
+        expect(walkerGlideAxes(5, 0, 1)).toBe(across(5));
+        expect(walkerGlideAxes(0, -7, 1)).toBe(down(7));
+        expect(walkerGlideAxes(9, 4, 1)).toBe(`${across(9)}, ${down(4)}`);
+        expect(walkerGlideAxes(10, 20 / 3, 0.3)).toBe(across(3) + ', ' + down(2));
+        expect(walkerGlideAxes(4, 3, 0.5 * 2)).toBe(`${across(4)}, ${down(3)}`);  // fit 0.5 at a ratio of 2
+    });
+
+    it('every jump on either axis is exactly one device pixel', () => {
+        for (const [dx, dy, unit] of [[9, 4, 1], [10 / 0.85, 3 / 0.85, 0.85], [8 / 1.0625, -5 / 1.0625, 0.85 * 1.25]]) {
+            const t = walkerGlideAxes(dx, dy, unit);
+            const n = (prop) => Number(new RegExp(`${prop} \\d+ms steps\\((\\d+)`).exec(t)?.[1] ?? 1);
+            expect(Math.abs(dx) * unit / n('transform')).toBeCloseTo(1, 9);
+            expect(Math.abs(dy) * unit / n('translate')).toBeCloseTo(1, 9);
+        }
+    });
+
+    it('an axis of a pixel or less lands; both, and it is none', () => {
+        expect(walkerGlideAxes(1, 6, 1)).toBe(down(6));
+        expect(walkerGlideAxes(6, 1, 1)).toBe(across(6));
+        expect(walkerGlideAxes(1, -1, 1)).toBe('none');
+        expect(walkerGlideAxes(NaN, 0, 1)).toBe('none');
+    });
+});
+
 registerTokenTypes({
     fixture_wg_camp: {
         id: 'fixture_wg_camp', name: 'Fixture WG Camp', tokenType: 'resource',
@@ -101,7 +137,7 @@ registerTokenTypes({
 
 const h = React.createElement;
 
-describe('⭐ on the mat: a walking enemy’s boxes glide in whole screen pixels', () => {
+describe('⭐ on the mat: a walking enemy’s boxes glide in whole device pixels, each axis its own', () => {
     beforeAll(() => Flags.init());
     afterAll(() => { Flags.teardown(); resetMatTuning(); });
     afterEach(() => { cleanup(); pacing.id = null; setDrawn('walkDraw', true); });
@@ -134,50 +170,64 @@ describe('⭐ on the mat: a walking enemy’s boxes glide in whole screen pixels
         let steps = 0;
         for (let i = 0; i < 300; i++) {
             const p0 = { x: enemy.x, y: enemy.y };
+            const d0 = art() ? drawnPoint(art()) : null;
             const walking0 = EnemyMotion.walkFacingOf(enemy.id) != null;
             const r0 = renders.MatBoard;
             await act(async () => { EnemyMotion.tick(100); });
             const moved = enemy.x !== p0.x || enemy.y !== p0.y;
             if (!moved || EnemyMotion.walkFacingOf(enemy.id) == null) continue;
             steps++;
-            check([art(), overlay()], enemy.x - p0.x, enemy.y - p0.y, enemy, walking0 && renders.MatBoard > r0);
+            const d1 = drawnPoint(art());
+            const drawn = d0 ? { dx: d1.x - d0.x, dy: d1.y - d0.y } : { dx: 0, dy: 0 };
+            check([art(), overlay()], enemy.x - p0.x, enemy.y - p0.y, enemy, walking0 && renders.MatBoard > r0, drawn);
         }
         return steps;
     }
 
-    it('every step, both boxes: stepped by the screen pixels it covers, never a smooth glide', async () => {
+    it('every step, both boxes: stepped by the device pixels it covers on each axis, never a smooth glide', async () => {
         const seen = new Set();
-        const steps = await walk(1, (boxes, dx, dy) => {
+        const steps = await walk(1, (boxes, dx, dy, enemy, rendered, drawn) => {
             for (const el of boxes) {
-                expect(el.style.transition).toBe(walkerGlide(dx, dy, 1));
+                expect(el.style.transition).toBe(walkerGlideAxes(drawn.dx, drawn.dy, 1));
                 expect(el.style.transition).not.toMatch(/linear/);
                 seen.add(el.style.transition);
             }
         });
         expect(steps).toBeGreaterThan(50);
-        // 100 u/s: 10 u a tick, so ten jumps of a pixel at a fit of 1.
-        expect([...seen].some(t => /steps\(10, start\)/.test(t))).toBe(true);
+        // 100 u/s on a slant of 560 by 240: about 9.2 u across and 3.9 down a tick, so nine or ten
+        // jumps across and three or four down at a fit of 1, each a whole pixel.
+        expect([...seen].some(t => /transform 100ms steps\((9|10), start\)/.test(t))).toBe(true);
+        expect([...seen].some(t => /translate 100ms steps\((3|4), start\)/.test(t))).toBe(true);
     });
 
     it('at the mat’s fit: a smaller mat takes fewer jumps', async () => {
         const fit = 0.3;
         const seen = new Set();
-        const steps = await walk(fit, (boxes, dx, dy) => {
+        const steps = await walk(fit, (boxes, dx, dy, enemy, rendered, drawn) => {
             for (const el of boxes) {
-                expect(el.style.transition).toBe(walkerGlide(dx, dy, fit));
+                expect(el.style.transition).toBe(walkerGlideAxes(drawn.dx, drawn.dy, fit));
                 seen.add(el.style.transition);
             }
         });
         expect(steps).toBeGreaterThan(50);
-        // 10 u at 0.3 is 3 screen pixels: three jumps.
-        expect(seen.has(`transform ${TICK_INTERVAL_MS}ms steps(3, start)`)).toBe(true);
+        // About 2.8 device px across a tick at 0.3: two or three jumps.
+        expect([...seen].some(t => /transform 100ms steps\(3, start\)/.test(t))).toBe(true);
     });
 
-    it('the boxes still stand where the engine says', async () => {
-        await walk(1, (boxes, dx, dy, enemy) => {
-            const half = parseFloat(boxes[0].style.width) / 2;
-            for (const el of boxes) expect(drawnPoint(el)).toEqual({ x: enemy.x - half, y: enemy.y - half });
-        });
+    it('the boxes stand where the engine says, on the nearest whole device pixel', async () => {
+        for (const fit of [1, 0.85]) {
+            await walk(fit, (boxes, dx, dy, enemy) => {
+                const half = parseFloat(boxes[0].style.width) / 2;
+                for (const el of boxes) {
+                    const at = drawnPoint(el);
+                    expect(at).toEqual({ x: snapToDevice(enemy.x - half, fit), y: snapToDevice(enemy.y - half, fit) });
+                    for (const v of [at.x, at.y]) expect(Math.abs(v * fit - Math.round(v * fit))).toBeLessThan(1e-6);
+                    expect(Math.abs(at.x - (enemy.x - half)) * fit).toBeLessThanOrEqual(0.5 + 1e-9);
+                    expect(Math.abs(at.y - (enemy.y - half)) * fit).toBeLessThanOrEqual(0.5 + 1e-9);
+                }
+            });
+            cleanup();
+        }
     });
 
     it('with the walk drawing switched off, a step simply lands', async () => {
@@ -193,10 +243,10 @@ describe('⭐ on the mat: a walking enemy’s boxes glide in whole screen pixels
         // back a glide of its own over the one the step set.
         placeAt('fixture_producer', 800, 540);
         let renderedSteps = 0;
-        await walk(1, (boxes, dx, dy, enemy, rendered) => {
+        await walk(1, (boxes, dx, dy, enemy, rendered, drawn) => {
             if (!rendered) return;
             renderedSteps++;
-            for (const el of boxes) expect(el.style.transition).toBe(walkerGlide(dx, dy, 1));
+            for (const el of boxes) expect(el.style.transition).toBe(walkerGlideAxes(drawn.dx, drawn.dy, 1));
         });
         expect(BoardState.tokens().length).toBe(3);
         expect(renderedSteps).toBeGreaterThan(2);
@@ -208,11 +258,11 @@ describe('⭐ on the mat: a walking enemy’s boxes glide in whole screen pixels
         const transformSet = vi.spyOn(CSSStyleDeclaration.prototype, 'transform', 'set');
         let artStyle = null;
         let walkingSteps = 0;
-        await walk(1, (boxes, dx, dy) => {
+        await walk(1, (boxes, dx, dy, enemy, rendered, drawn) => {
             artStyle = boxes[0].style;
             walkingSteps++;
             // What the boxes carry is unchanged: this step's glide, at the engine's point.
-            for (const el of boxes) expect(el.style.transition).toBe(walkerGlide(dx, dy, 1));
+            for (const el of boxes) expect(el.style.transition).toBe(walkerGlideAxes(drawn.dx, drawn.dy, 1));
         });
         const onArt = (spy) => spy.mock.contexts.filter(c => c === artStyle).length;
         expect(walkingSteps).toBeGreaterThan(50);

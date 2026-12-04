@@ -9,7 +9,7 @@ import { render, fireEvent, act } from '@testing-library/react';
 import {
     GuildHallBoard, STAR_SPRITES, STAR_SCALE, STAR_ART_PX, finishedConstellations, linkConstellation, starLook
 } from '../ui/components/board/GuildHallBoard.jsx';
-import { HallSky, SKY_TILE_PX, SKY_STARS_SRC, SKY_CLOUDS_SRC } from '../ui/components/board/HallSky.jsx';
+import { HallSky, SKY_TILE_PX, SKY_STARS_SRC, SKY_CLOUDS_SRC, skyEase } from '../ui/components/board/HallSky.jsx';
 import { GameState } from '../state/GameState.js';
 import { EventBus } from '../systems/core/EventBus.js';
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
@@ -302,14 +302,16 @@ describe('the Hall sky: the drifting backdrop', () => {
         expect(clouds.className).toContain('gi-sky-drift-clouds');
     });
 
-    it('glides linearly, the clouds twice as fast on another heading, by transform only', () => {
+    it('drifts a whole device pixel at a time, the clouds twice as fast on another heading, by transform only', () => {
         const css = src('../tailwind.css');
         const rule = (name) => css.match(new RegExp(`\\.${name}\\s*\\{[^}]*animation:\\s*${name}\\s+(\\d+)s\\s+var\\(--gi-sky-ease\\)\\s+infinite`));
         const frames = (name) => css.match(new RegExp(`@keyframes ${name}\\s*\\{([\\s\\S]*?)\\n\\}`))[1];
         const s = rule('gi-sky-drift-stars');
         const c = rule('gi-sky-drift-clouds');
-        // Both layers take their glide from one switch, set to linear.
-        expect(css).toMatch(/\[data-hall-sky\]\s*\{\s*--gi-sky-ease:\s*linear;\s*\}/);
+        // Both layers take their glide from one switch: a step per screen pixel of the tile's slide.
+        // Linear drew every star resampled between pixels (measured, brief 1080).
+        expect(css).toMatch(/\[data-hall-sky\]\s*\{\s*--gi-sky-ease:\s*steps\(1024, end\);\s*\}/);
+        expect(css).not.toMatch(/--gi-sky-ease:\s*linear/);
         expect(Number(s[1])).toBe(600);   // a tile in ten minutes
         expect(Number(c[1])).toBe(300);   // and in five
         expect(frames('gi-sky-drift-stars')).toContain('translate3d(-1024px, 0, 0)');
@@ -319,6 +321,20 @@ describe('the Hall sky: the drifting backdrop', () => {
         }
         // And stops under reduce motion.
         expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*\{\s*\.gi-sky-drift-stars,\s*\.gi-sky-drift-clouds\s*\{\s*animation: none;/);
+    });
+
+    it('steps one DEVICE pixel at a time: at 125 % the tile slides 1280 device px, so 1280 steps', () => {
+        expect(skyEase(1)).toBe('steps(1024, end)');
+        expect(skyEase(1.25)).toBe('steps(1280, end)');
+        expect(skyEase(1.5)).toBe('steps(1536, end)');
+        const was = globalThis.devicePixelRatio;
+        try {
+            globalThis.devicePixelRatio = 1.25;
+            const { container } = render(React.createElement(HallSky));
+            expect(container.querySelector('[data-hall-sky]').style.getPropertyValue('--gi-sky-ease')).toBe('steps(1280, end)');
+        } finally {
+            globalThis.devicePixelRatio = was;
+        }
     });
 
     // The item stubs are on the table side of the camera, which is gone while the camera rests on
