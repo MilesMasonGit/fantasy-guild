@@ -96,16 +96,24 @@ export function widenYield(instanceId, skill, rolled) {
  * Token `instanceId`; the sprite lands from `landAt` (that Token unless named), and `note` hears it.
  * A line naming no item lands nothing (its Yield and rounding still draw, as they always have).
  *
- * @returns {number} how many landed (a theft says it, `Thefts.afterTheft`); 0 when nothing did
+ * `settle`, a work cycle's under its hero's loot specials (`LootSpecials`), is handed the item and
+ * quantity once Double Item is done and says what lands as an item, `{ itemId, quantity }` (refined,
+ * or sold into coins); Grove Felling and a kill pass none.
+ *
+ * @returns {number} how many landed as an item (a theft says it, `Thefts.afterTheft`); 0 when none did
  */
-export function landItemLine(instanceId, skill, output, times = 1, note = null, landAt = instanceId) {
+export function landItemLine(instanceId, skill, output, times = 1, note = null, landAt = instanceId, settle = null) {
     const rolled = widenYield(instanceId, skill, rollOutputQuantity(output));
     const widened = rolled * times;
     const quantity = !output.itemId ? widened : doubleItemDrop(instanceId, output.itemId, widened);
     if (quantity <= 0 || !output.itemId) return 0;
-    const sprite = SpriteLayer.addSprite('item', output.itemId, quantity, landAt);
+    const kept = settle ? settle(output.itemId, quantity) : null;
+    const itemId = kept ? kept.itemId : output.itemId;
+    const landed = kept ? kept.quantity : quantity;
+    if (!(landed > 0)) return 0;
+    const sprite = SpriteLayer.addSprite('item', itemId, landed, landAt);
     note?.(sprite);
-    return quantity;
+    return landed;
 }
 
 /**

@@ -49,7 +49,7 @@ export function marksFor(heroId, instance) {
     const skill = {
         skillId: config.skill,
         level: SkillSystem.getSkillLevel(heroId, config.skill) ?? 0,
-        pass: WorkCheck.skillFailure(heroId, config) === null
+        pass: WorkCheck.skillFailure(heroId, config, instance?.id ?? null) === null
     };
     const need = WorkCheck.toolNeedOf(instance);
     let tool = null;

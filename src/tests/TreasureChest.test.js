@@ -165,7 +165,7 @@ describe('a chest, as authored', () => {
 });
 
 describe('⚠️ no chance, no draw and no drop', () => {
-    it('the shipped reader gives every hero 0', () => {
+    it('the shipped reader gives a hero with no Treasure Find, or no hero, 0', () => {
         expect(shippedChance).toBeTypeOf('function');
         return import('../systems/board/chestChance.js').then((m) => {
             expect(m.realChestChanceOf('miner', 'mining', 'anything')).toBe(0);
