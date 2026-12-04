@@ -42,6 +42,25 @@ export function snapToDevice(u, perUnit) {
     return Math.round(u * perUnit) / perUnit;
 }
 
+/**
+ * Move `el` (positioned, laid out where its parent puts it) by under half a device pixel with
+ * `left`/`top`, so its corner stands on a whole device pixel. `was` is the nudge it already wears
+ * (`{ x, y }` CSS px, from the last call); returns the nudge it wears now. No transform: one would
+ * change what the element's fixed descendants hang from.
+ */
+export function nudgeOntoDevicePixel(el, was, ratio = devicePixelRatioNow()) {
+    if (!el) return was;
+    const r = el.getBoundingClientRect();
+    const baseX = r.left - was.x;
+    const baseY = r.top - was.y;
+    const x = snapToDevice(baseX, ratio) - baseX;
+    const y = snapToDevice(baseY, ratio) - baseY;
+    if (Math.abs(x - was.x) < 1e-3 && Math.abs(y - was.y) < 1e-3) return was;
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    return { x, y };
+}
+
 /** The whole device pixels between two places already on whole device pixels. */
 export function devicePixelsBetween(from, to, perUnit) {
     if (!Number.isFinite(from) || !Number.isFinite(to) || !(perUnit > 0)) return 0;

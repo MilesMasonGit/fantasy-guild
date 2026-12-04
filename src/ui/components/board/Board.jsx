@@ -10,7 +10,7 @@ import { ErrorBoundary } from '../base/ErrorBoundary.jsx';
 import { MatFitProvider, setLiveMatFit, setLiveMatEdges } from './MatFitContext.jsx';
 import * as BoardState from '../../../systems/board/BoardState.js';
 import { useEntityDrop } from '../../dnd/DndKit.jsx';
-import { useDevicePixelRatio, snapToDevice } from '../../utils/devicePixel.js';
+import { useDevicePixelRatio, nudgeOntoDevicePixel } from '../../utils/devicePixel.js';
 import { DND_SURFACE, DROP_REFUSED } from '../../dnd/dragConstants.js';
 import { isShopPayload, pointerOverShopPanel } from '../drawer/ShopPanel.jsx';
 
@@ -55,25 +55,16 @@ export const Board = ({ onInspectToken, onClearInspect, inspectedHeroId = null, 
     // Where the mat is drawn on screen, for what lines up with its edges outside it. Centred in
     // its column, it moves without changing size when the column narrows or widens.
     const footprintRef = useRef(null);
-    // ⚠️ The mat's corner on a whole device pixel: centred by flex, it stood on a half whenever the
-    // space round it was odd, and every sprite's place on it carried that half (`utils/devicePixel.js`).
-    // Nudged by `left`/`top` (no transform, which would change what the mat's fixed parts hang from).
+    // ⚠️ The mat's corner on a whole device pixel: centred in its column, it stood on a half whenever
+    // the space round it was odd, and every sprite's place on it carried that half.
     const nudged = useRef({ x: 0, y: 0 });
     useLayoutEffect(() => {
         const el = footprintRef.current;
         if (!el) return undefined;
         const report = () => {
+            nudged.current = nudgeOntoDevicePixel(el, nudged.current, ratio);
             const r = el.getBoundingClientRect();
-            const was = nudged.current;
-            const x = snapToDevice(r.left - was.x, ratio) - (r.left - was.x);
-            const y = snapToDevice(r.top - was.y, ratio) - (r.top - was.y);
-            if (Math.abs(x - was.x) > 1e-3 || Math.abs(y - was.y) > 1e-3) {
-                nudged.current = { x, y };
-                el.style.left = `${x}px`;
-                el.style.top = `${y}px`;
-            }
-            const now = el.getBoundingClientRect();
-            setLiveMatEdges(now.left, now.right);
+            setLiveMatEdges(r.left, r.right);
         };
         report();
         const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(report);
