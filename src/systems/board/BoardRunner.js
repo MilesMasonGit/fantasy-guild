@@ -35,6 +35,8 @@ import * as EffectFeedback from './EffectFeedback.js';
 import * as RareDrops from './RareDrops.js';
 import * as RareTables from './RareTables.js';
 import * as TreasureChests from './TreasureChests.js';
+import * as LootSpecials from './LootSpecials.js';
+import { COIN_ITEM_ID } from '../../config/registries/coinCosts.js';
 import * as OutputRules from './OutputRules.js';
 import * as CycleSavings from './CycleSavings.js';
 import * as Fortune from './Fortune.js';
@@ -320,6 +322,9 @@ function landOutputs(made, { doubled, giant }) {
     }
     const times = (doubled ? 2 : 1) * (giant ? OutputRules.GIANT_HARVEST_TIMES : 1);
     let giantLanded = false;
+    // The hero's scroll specials on this landing (Transmute rolled here, once); null with none, so
+    // nothing below changes.
+    const loot = failed || building ? null : LootSpecials.forLanding(id, made.heroId, config.skill, outputs);
 
     // What a theft took, one line an item, so an Echo's second landing (or a rare find of a line's
     // item) adds up.
@@ -332,11 +337,19 @@ function landOutputs(made, { doubled, giant }) {
     // (`OutputRules.landItemLine`). Every drop lands this way, the rare table's too. `note` hears the
     // sprite (for the twinkle). A line naming no item pays nothing: the cycle still runs and still
     // takes its inputs.
-    const landLine = (output, note) => {
-        const quantity = OutputRules.landItemLine(id, config.skill, output, times, note);
+    const landLine = (output, note, rare = false) => {
+        const line = loot ? loot.turn(output) : output;
+        let landedId = line.itemId;
+        const settle = loot ? (itemId, q) => {
+            const kept = loot.keep(output, itemId, q, { rare });
+            landedId = kept.itemId;
+            if (kept.sold) giantLanded = giant;
+            return kept;
+        } : null;
+        const quantity = OutputRules.landItemLine(id, config.skill, line, times, note, id, settle);
         if (!quantity) return;
-        produced.push(output.itemId);
-        if (io.steal) noteStolen({ itemId: output.itemId, quantity });
+        produced.push(landedId);
+        if (io.steal) noteStolen({ itemId: landedId, quantity });
         giantLanded = giant;
     };
 
@@ -365,7 +378,13 @@ function landOutputs(made, { doubled, giant }) {
     if (!failed && !building) {
         const block = io.steal ? io.steal.table.block : def;
         const find = sure?.entry ? RareTables.sureFind(id, block, config.skill) : RareTables.rollRareTable(id, block, config.skill);
-        if (find) landLine(find.entry, (sprite) => RareDrops.noteRareFind(sprite, find.chance, id));
+        if (find) landLine(find.entry, (sprite) => RareDrops.noteRareFind(sprite, find.chance, id), true);
+        // Golden Touch's coins for what it sold of the lines above, one pile.
+        const sold = loot ? loot.landCoins(id) : 0;
+        if (sold) {
+            produced.push(COIN_ITEM_ID);
+            if (io.steal) noteStolen({ itemId: COIN_ITEM_ID, quantity: sold, coins: true });
+        }
         // The hero's chance at the skill's Treasure Chest: no chance, no draw.
         const chest = TreasureChests.dropChest(id, made.heroId, config.skill);
         if (chest) produced.push(chest);

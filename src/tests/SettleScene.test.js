@@ -17,6 +17,7 @@ import { EngineBootstrap } from '../systems/core/EngineBootstrap.js';
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import * as SpriteLayer from '../systems/board/SpriteLayer.js';
 import * as BoardState from '../systems/board/BoardState.js';
+import * as Camps from '../systems/board/Camps.js';
 import * as Atlas from '../systems/atlas/Atlas.js';
 import * as World from '../systems/world/World.js';
 import { CELL_STATE } from '../systems/world/frontier.js';
@@ -39,7 +40,8 @@ beforeEach(() => {
 afterEach(() => cleanup());
 
 describe('the QA panel\'s settle scene', () => {
-    it('meets every ring-1 place\'s price and settles nothing; each then settles with no enemies', () => {
+    // Rewritten when new places began to open grown: the only enemies are its camps' own.
+    it('meets every ring-1 place\'s price and settles nothing; each then settles with no arrival enemies', () => {
         const home = Atlas.activeRegionId();
         const view = render(React.createElement(TestDashboard));
         fireEvent.click(view.getByLabelText('Open QA Dashboard'));
@@ -51,6 +53,9 @@ describe('the QA panel\'s settle scene', () => {
         for (const cell of ringOne) expect(World.priceOf(cell).met, cell.id).toBe(true);
         const result = World.settleCell(ringOne[0].id);
         expect(result.success, result.reason).toBe(true);
-        expect(BoardState.tokens().filter(t => isEnemyDef(getTokenType(t.typeId)))).toEqual([]);
+        const camps = new Set(BoardState.tokens().filter(t => Camps.isEnemyCamp(t)).map(t => t.id));
+        const strays = BoardState.tokens().filter(t => isEnemyDef(getTokenType(t.typeId)) && !camps.has(t.tether));
+        expect(strays).toEqual([]);
+        expect(GameState.state.board.arrival).toBeUndefined();
     });
 });

@@ -1,6 +1,6 @@
 // the game's side of a layout: the shipped mat, Token bodies and Cannot rules
 
-import { MAT_STEP_U, MAT_STEPS, MAT_ASPECT, artRadiusOf } from '../../config/matGeometry.js';
+import { MAT_STEP_U, MAT_STEPS, MAT_ASPECT, artRadius, artRadiusOf } from '../../config/matGeometry.js';
 import { matTuningDefault } from '../../config/matTuning.js';
 import { getTokenType, standsOnOf, campGroundOf } from '../../config/registries/tokenRegistry.js';
 import { KEYWORD, statementsWith } from '../effects/statements.js';
@@ -98,28 +98,82 @@ export function kindOf(typeId) {
     return null;
 }
 
-/** A layout `affinity` seam that reads each Token's kind ({@link kindOf}) once per layout. */
+/**
+ * A layout `affinity` seam that reads each Token's kind ({@link kindOf}) once per layout; a spawner
+ * of no kind of its own (an Orchard) prefers what its spawn does.
+ */
 export function affinityRule() {
     const kinds = new Map();
     return (typeId) => {
-        if (!kinds.has(typeId)) kinds.set(typeId, kindOf(typeId));
+        if (!kinds.has(typeId)) {
+            const spawn = firstSpawnOf(getTokenType(typeId));
+            kinds.set(typeId, kindOf(typeId) ?? (spawn ? kindOf(spawn) : null));
+        }
         return kinds.get(typeId);
     };
 }
 
 /**
  * A layout `nodeTerrain` seam: the terrain a natural node stands on by its work skill
- * (`groundRecipe.WORK_TERRAIN`), null for a skill with none. Read once per type per layout.
+ * (`groundRecipe.WORK_TERRAIN`), null for a skill with none. A spawner of no skill of its own (a
+ * Forest) stands where what it spawns would. Read once per type per layout.
  */
 export function nodeTerrainRule() {
     const terrains = new Map();
     return (typeId) => {
         if (!terrains.has(typeId)) {
-            const skill = getTokenType(typeId)?.config?.skill;
+            const def = getTokenType(typeId);
+            const skill = def?.config?.skill || getTokenType(firstSpawnOf(def))?.config?.skill;
             terrains.set(typeId, (skill && Object.prototype.hasOwnProperty.call(WORK_TERRAIN, skill)) ? WORK_TERRAIN[skill] : null);
         }
         return terrains.get(typeId);
     };
+}
+
+/** What a spawner type spawns first (its `spawns` list's first Token that exists, weighed above 0), or null. */
+function firstSpawnOf(def) {
+    const spawns = Array.isArray(def?.spawner?.spawns) ? def.spawner.spawns : [];
+    return spawns.find(s => s?.typeId && getTokenType(s.typeId) && Number(s.weight) > 0)?.typeId || null;
+}
+
+/**
+ * ⭐ The ground kept between two Tokens a place is made with, art edge to art edge, in mat units (owner:
+ * Tokens are not placed directly next to each other): two standard Tokens stand at least one mat step
+ * apart, as the old tiles did.
+ */
+export const MAP_GAP = MAT_STEP_U - 2 * artRadius(1);
+
+/**
+ * A layout `room.ringOf` seam: each spawner's ring (`Layout`'s `room`), by the game's own spacing
+ * as shipped: its spawns land the hitbox gap between the two from its centre, so the ring's spots
+ * are that far out, each as wide as its spawn's art; one per spawn its allowance lets stand. The
+ * widest of its spawns counts. Null for a Token that spawns nothing. Read once per type per layout.
+ */
+export function ringRule(crowding = shippedCrowding()) {
+    const rings = new Map();
+    const hit = (typeId) => Math.round(artRadiusOf(typeId) * crowding.hitboxPct / 100);
+    const factor = 1 - crowding.overlapPct / 100;
+    return (typeId) => {
+        if (rings.has(typeId)) return rings.get(typeId);
+        const def = getTokenType(typeId);
+        const count = Math.floor(Number(def?.spawner?.allowance));
+        let ring = null;
+        if (Number.isFinite(count) && count > 0) {
+            for (const s of Array.isArray(def.spawner.spawns) ? def.spawner.spawns : []) {
+                if (!s?.typeId || !getTokenType(s.typeId) || !(Number(s.weight) > 0)) continue;
+                const art = artRadiusOf(s.typeId);
+                const out = (hit(typeId) + hit(s.typeId)) * factor;
+                if (!ring || out + art > ring.ring + ring.art) ring = { typeId: s.typeId, ring: out, art, count };
+            }
+        }
+        rings.set(typeId, ring);
+        return ring;
+    };
+}
+
+/** The room every Token a place is made with keeps (`Layout`'s `room`): {@link MAP_GAP}, and each spawner's ring. */
+export function mapRoom() {
+    return { gap: MAP_GAP, ringOf: ringRule() };
 }
 
 /** A layout `campGround` seam: each camp's fitting ground (`campGroundOf`), read once per type per layout. */
@@ -143,6 +197,7 @@ export function layoutOptions(summary, seed) {
         allows: cannotCheck(entries.map(e => e.typeId)),
         affinity: affinityRule(),
         nodeTerrain: nodeTerrainRule(),
-        campGround: campGroundRule()
+        campGround: campGroundRule(),
+        room: mapRoom()
     };
 }

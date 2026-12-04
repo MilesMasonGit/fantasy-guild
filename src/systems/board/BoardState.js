@@ -73,7 +73,26 @@ let whole = { board: null, tokens: null, flags: null, workClaims: null };
  * being null on all of them. Nothing reads the stamp today.
  */
 function newTokenId() {
+    if (naming) return `${naming.prefix}${naming.next++}`;
     return `tok_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+}
+
+/** While set ({@link namingTokens}), new Token ids are its prefix and a count. */
+let naming = null;
+
+/**
+ * Run `fn` with every Token it makes named `prefix` and a count from 0, in the order made: ids that
+ * read no clock and draw no random number, so a new place's first opening (`FirstOpening`) comes out
+ * the same whenever it runs. The prefix must be unused on any board.
+ */
+export function namingTokens(prefix, fn) {
+    const before = naming;
+    naming = { prefix: String(prefix), next: 0 };
+    try {
+        return fn();
+    } finally {
+        naming = before;
+    }
 }
 
 /**

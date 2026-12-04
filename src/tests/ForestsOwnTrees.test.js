@@ -383,55 +383,42 @@ describe('an older save: its trees join the Forest in their reach, once', () => 
     });
 });
 
+// Rewritten when the map began to lay its groves before the layout (so each is laid with the room it
+// plants into): the budget's trees become Forests by count, one for every Forest and the trees it plants.
 describe('⭐ a map lays Forests and Orchards, not the trees they plant', () => {
     const groveOf = (typeId) => ({ ot_tree: 'ot_forest', ot_apple: 'ot_orchard' })[typeId] || null;
     const allowanceOf = (typeId) => ({ ot_forest: 3, ot_orchard: 2 })[typeId] ?? 0;
-    const options = { groveOf, allowanceOf, reach: 240 };
+    const options = { groveOf, allowanceOf };
+    const node = (typeId, count, biome = 'forest') => ({ typeId, role: 'node', count, biome });
 
-    it('a clump of a species stands as its Forest on its middle tree; its other trees are not laid', () => {
-        const nodes = [
-            { typeId: 'ot_tree', x: 100, y: 100 }, { typeId: 'ot_tree', x: 200, y: 100 }, { typeId: 'ot_tree', x: 150, y: 180 },
-            { typeId: 'ot_rock', x: 400, y: 400 },
-            { typeId: 'ot_tree', x: 1500, y: 900 }, { typeId: 'ot_tree', x: 1600, y: 900 }
-        ];
-        const out = Cartography.mapForests(nodes, options);
-        expect(out).toEqual([
-            { typeId: 'ot_forest', x: 150, y: 180 },
-            { typeId: 'ot_rock', x: 400, y: 400 },
-            { typeId: 'ot_forest', x: 1500, y: 900 }
-        ]);
-        expect(nodes[0].typeId).toBe('ot_tree');
+    it('a species\' trees stand as its Forests: one for every Forest and the trees it plants, rounded up', () => {
+        // A Forest and its 3 trees take 4 places: 1 to 4 trees are one Forest, 5 to 8 two, 9 three.
+        for (const [trees, forests] of [[1, 1], [4, 1], [5, 2], [8, 2], [9, 3]]) {
+            expect(Cartography.withGroves([node('ot_tree', trees)], options), `${trees} trees`).toEqual([node('ot_forest', forests)]);
+        }
     });
 
-    it('a lone tree is left to the Forests of its species; a species with no clump is one, so a lone Apple Tree is an Orchard', () => {
-        const nodes = [
-            { typeId: 'ot_tree', x: 100, y: 100 }, { typeId: 'ot_tree', x: 200, y: 100 },
-            { typeId: 'ot_tree', x: 1500, y: 900 },
-            { typeId: 'ot_apple', x: 900, y: 500 }
+    it('a place\'s one Apple Tree is an Orchard; a tree no grove plants, a rock and every camp stay as they were, in order', () => {
+        const entries = [
+            node('ot_rock', 6), node('ot_apple', 1), node('ot_wild', 3), node('ot_tree', 7),
+            { typeId: 'ot_quarry', role: 'camp', count: 1, biome: null }
         ];
-        expect(Cartography.mapForests(nodes, options)).toEqual([
-            { typeId: 'ot_forest', x: 100, y: 100 },
-            { typeId: 'ot_orchard', x: 900, y: 500 }
+        expect(Cartography.withGroves(entries, options)).toEqual([
+            node('ot_rock', 6), node('ot_orchard', 1), node('ot_wild', 3), node('ot_forest', 2),
+            { typeId: 'ot_quarry', role: 'camp', count: 1, biome: null }
         ]);
     });
 
-    it('a clump with room for more than one Forest and the trees it plants stands as that many, spread apart', () => {
-        // Ten trees in a row, each in reach of the next: a Forest and its 3 trees take 4 places, so two Forests.
-        const row = Array.from({ length: 10 }, (_, i) => ({ typeId: 'ot_tree', x: 100 + 200 * i, y: 100 }));
-        const out = Cartography.mapForests(row, options);
-        expect(out.map(n => n.typeId)).toEqual(['ot_forest', 'ot_forest']);
-        expect(out.map(n => n.x)).toEqual([500, 1500]);
-    });
-
-    it('a tree no grove plants is laid as a tree', () => {
-        const nodes = [{ typeId: 'ot_wild', x: 100, y: 100 }, { typeId: 'ot_wild', x: 200, y: 100 }];
-        expect(Cartography.mapForests(nodes, options)).toEqual(nodes);
+    it('a summary keeps everything but its entries; nothing given is changed', () => {
+        const summary = { entries: [node('ot_tree', 2)], ground: { main: 'forest' }, biomes: { forest: 1 } };
+        const frozen = JSON.stringify(summary);
+        const out = Cartography.withGroves(summary, options);
+        expect(out).toEqual({ ...summary, entries: [node('ot_forest', 1)] });
+        expect(JSON.stringify(summary)).toBe(frozen);
     });
 
     it('a settled board holds the Forest untethered, and nothing is tied to it until it plants', () => {
-        const board = Cartography.regionBoard({ nodes: Cartography.mapForests([
-            { typeId: 'ot_tree', x: 100, y: 100 }, { typeId: 'ot_tree', x: 200, y: 100 }, { typeId: 'ot_tree', x: 150, y: 180 }
-        ], options) }, 'region_9');
+        const board = Cartography.regionBoard({ nodes: [{ typeId: 'ot_forest', x: 150, y: 180 }] }, 'region_9');
         const tokens = Object.values(board.tokens);
         expect(tokens.map(t => t.typeId)).toEqual(['ot_forest']);
         expect('tether' in tokens[0]).toBe(false);
