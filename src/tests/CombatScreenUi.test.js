@@ -212,7 +212,8 @@ describe('the fight panel', () => {
         const last = [...panel.querySelectorAll('[data-fight-log-line]')];
         expect(last).toHaveLength(KIT_LAST.log.length);
         expect(words(last[0])).toBe('Aela defeats Goblin Warlord');
-        expect(text(q(panel, '[data-fight-log-heading]'))).toBe('Defeated Goblin Warlord in 42s');
+        // The log opens with its first real event, not a result line.
+        expect(q(panel, '[data-fight-log-heading]')).toBeNull();
 
         act(() => { fireEvent.click(q(panel, '[data-fight-log-toggle]')); });
         expect(q(panel, '[data-fight-log-line]')).toBeNull();
