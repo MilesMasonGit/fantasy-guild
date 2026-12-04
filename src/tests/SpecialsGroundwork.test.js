@@ -294,13 +294,13 @@ describe('the loot links', () => {
         expect(refineProblemOf('ore', { ...ingot, outputs: [{ tokenId: 't', chance: 100 }] })).toBe(REFINE_PROBLEM.BUILD);
     });
 
-    it('the open choices are the recommended ones, each in one place', () => {
+    it('the open choices, each in one place: Refine as recommended, Golden Touch as the owner ruled', () => {
         expect(REFINE_CHOICE).toMatchObject({ takesOtherInputs: false, givesXp: false });
-        expect(GOLDEN_TOUCH_CHOICE.sells).toBe(GOLDEN_TOUCH_SELLS.SURE);
+        expect(GOLDEN_TOUCH_CHOICE.sells).toBe(GOLDEN_TOUCH_SELLS.ALL_BUT_RARE);
         expect(BERSERK_CHOICE.doubles).toBe(BERSERK_DOUBLES.HITS);
         expect(goldenTouchSells({ itemId: 'ore', chance: 100 })).toBe(true);
         expect(goldenTouchSells({ itemId: 'ore' })).toBe(true);
-        expect(goldenTouchSells({ itemId: 'seed', chance: 43 })).toBe(false);
+        expect(goldenTouchSells({ itemId: 'seed', chance: 43 })).toBe(true);
         expect(goldenTouchSells({ itemId: 'map', chance: 100 }, { rare: true })).toBe(false);
         expect(getPaletteEntry('REFINE').hint).toContain(REFINE_CHOICE.says);
         expect(getPaletteEntry('GOLDEN_TOUCH').hint).toContain(GOLDEN_TOUCH_CHOICE.says);

@@ -474,6 +474,9 @@ the Smithy.)
   loot stays raw. Fairest, but a hero's loot then depends on the Bank, and the player cannot see why
   one cycle refined and the next did not.
 
+**Ruled (owner, 4 Dec): Q1 A, as recommended. Q2 B: every line but Rare Loot (seeds and side finds
+too); an item with no coin worth still lands as itself.**
+
 **Q2. Golden Touch: which loot turns to coins?**
 - **A (recommended)**: the cycle's sure loot only (the ore, the wood, the crop). Seeds, side finds
   (Bird Nests, gems) and Rare Loot stay items. Measured: every seed is a side line, so a Field never
