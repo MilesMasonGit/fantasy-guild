@@ -33,8 +33,9 @@ export const BubbleMenu = ({ ui, side = 'left', limesScreens }) => {
         <nav
             className={cn(
                 // `relative` so the z-index below actually applies: it is what keeps the nav
-                // ABOVE the bank drawer.
-                'pointer-events-auto relative shrink-0 flex flex-col items-center gap-4 py-6 px-3 min-w-[80px] md:min-w-[150px] md:[@media(max-height:900px)]:gap-3 md:[@media(max-height:900px)]:py-4 md:[@media(max-height:900px)]:min-w-[116px]',
+                // ABOVE the bank drawer. ⚠️ The pointer passes through the menu's own box, which lies
+                // over the mat's edge (`MAT_COLUMN_REACH_CLS`): only the bubbles take it.
+                'pointer-events-none relative shrink-0 flex flex-col items-center gap-4 py-6 px-3 min-w-[80px] md:min-w-[150px] md:[@media(max-height:900px)]:gap-3 md:[@media(max-height:900px)]:py-4 md:[@media(max-height:900px)]:min-w-[116px]',
                 // The 32 px strip at a whole scale, never stretched to the menu's width: 2×, 4× from md.
                 'bg-[length:64px_64px] md:bg-[length:128px_128px] md:[@media(max-height:900px)]:bg-[length:96px_96px]',
                 'z-(--z-nav)'

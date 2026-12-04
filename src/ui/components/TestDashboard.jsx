@@ -14,6 +14,7 @@ import { setUpManyHandsScene } from '../dev/manyHandsScene.js';
 import { setUpNewGroundScene } from '../dev/newGroundScene.js';
 import { setUpSettleScene } from '../dev/settleScene.js';
 import { setUpFarPlacesScene } from '../dev/farPlacesScene.js';
+import { openOldMatGuild } from '../dev/oldMatScene.js';
 import { ScienceDevSection } from '../dev/ScienceDevSection.jsx';
 import { CombatStylesDevSection } from '../dev/CombatStylesDevSection.jsx';
 import { CombatTricksDevSection } from '../dev/CombatTricksDevSection.jsx';
@@ -324,6 +325,22 @@ export const TestDashboard = /* @__PURE__ */ React.memo(() => {
                                 }}
                             >
                                 Settle a path out to ring 4
+                            </button>
+                        </div>
+                        {/* ⚠️ Temporary: the wider mat's eye-check scene, deleted with its test and its save once the look is accepted. */}
+                        <div className="mb-3 pb-3 border-b border-gi-border space-y-1" data-testid="qa-old-mat-scene">
+                            <div className={labelClass}>Eye-check: Wider mat</div>
+                            <button
+                                type="button"
+                                data-qa-old-mat-scene
+                                data-tip="This game is saved first, then a guild saved on the 12-step mat opens in the first empty slot, widened"
+                                className={cn(buttonClass, 'w-full')}
+                                onClick={async () => {
+                                    const r = await openOldMatGuild();
+                                    if (!r.ok) say(r.error);
+                                }}
+                            >
+                                Open a guild saved on 12 steps
                             </button>
                         </div>
                         {/* ⚠️ Temporary: the coin costs and drops eye-check's scene, deleted with its test once the look is accepted. */}

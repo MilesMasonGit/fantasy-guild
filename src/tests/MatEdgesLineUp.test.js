@@ -12,7 +12,7 @@ import {
 } from '../ui/components/board/MatFitContext.jsx';
 import { MatControls, controlsShiftPx } from '../ui/components/board/MatControls.jsx';
 import { BubbleMenu } from '../ui/components/nav/BubbleMenu.jsx';
-import { ORB_MAT_OVERLAP_PX, ORB_POP_CLS, orbReachPx } from '../ui/components/nav/Bubble.jsx';
+import { ORB_MAT_OVERLAP_PX, ORB_POP_CLS, orbReachPx, BUBBLE_TUCK_CLS, MAT_COLUMN_REACH_CLS } from '../ui/components/nav/Bubble.jsx';
 
 /**
  * ⭐ **What lines up with the mat's edges** (brief 1150 F5): the Controls start under the mat's
@@ -125,6 +125,37 @@ describe('⭐ a hovered nav orb reaches just onto the mat', () => {
             expect(container.querySelector('[data-nav-limes] [data-bubble-slide]')).not.toBeNull();
         });
     }
+
+    it('⭐ the mat\'s column reaches under a left menu to the resting orbs\' drawn edge, so the wood beside them matches the screen\'s other edge', () => {
+        // The tuck slides a resting orb back by the menu's padding and 2 art pixels, and its picture has a
+        // 2-art-pixel see-through rim: its drawn edge is the menu's padding twice and 4 art pixels in from
+        // the menu's own edge, at each of the three art pixel sizes (`--px` 2, 4 and 3 px).
+        expect(BUBBLE_TUCK_CLS.left).toBe('-translate-x-[calc(12px+2*var(--px))]');
+        const reach = { base: 12 + 12 + 4 * 2, md: 12 + 12 + 4 * 4, short: 12 + 12 + 4 * 3 };
+        expect(MAT_COLUMN_REACH_CLS.left.split(' ')).toEqual([
+            `-ml-${reach.base / 4}`, `md:-ml-${reach.md / 4}`, `md:[@media(max-height:900px)]:-ml-${reach.short / 4}`
+        ]);
+        // On the right the banner corner and the stubs share the menu's edge: only its padding.
+        expect(MAT_COLUMN_REACH_CLS.right).toBe('-mr-3');
+        // At the owner's window (1920 x 1017, 128 px orbs): the menu 152 px wide, the orbs drawn to 112,
+        // the column from there, a 1768 px mat centred in its 1808: 20 px of wood each side, and a hovered
+        // orb slides 28 px to land 8 px on the mat.
+        const matLeft = 112 + (1808 - 1768) / 2;
+        expect([matLeft - 112, 1920 - (matLeft + 1768)]).toEqual([20, 20]);
+        expect(orbReachPx({ side: 'left', boxLeft: 12, boxWidth: 128, orbWidth: 128, matLeft, matRight: matLeft + 1768 })).toBe(0);
+    });
+
+    it('⭐ the menu\'s own box lets the pointer through to the mat under it; only the bubbles take it', () => {
+        Object.defineProperty(HTMLElement.prototype, 'offsetWidth', { configurable: true, get() { return 0; } });
+        const ui = { nav: { isActive: () => false, toggle: () => {} } };
+        const { container } = render(h(BubbleMenu, { ui, side: 'left' }));
+        const nav = container.querySelector('nav[data-bubble-menu-side]');
+        expect(nav.className.split(' ')).toContain('pointer-events-none');
+        expect(nav.className.split(' ')).not.toContain('pointer-events-auto');
+        const bubbles = [...container.querySelectorAll('[data-nav-bubble]')];
+        expect(bubbles).toHaveLength(7);
+        for (const b of bubbles) expect(b.className.split(' ')).toContain('pointer-events-auto');
+    });
 
     it('the pop-out adds the picture\'s see-through rim, toward the mat', () => {
         expect(ORB_POP_CLS.left.out).toBe('translate-x-[calc(var(--orb-reach)+2*var(--px))]');
