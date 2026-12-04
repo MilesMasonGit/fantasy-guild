@@ -1323,7 +1323,6 @@ export const MODIFIER_PALETTE = [
     // aggregator for the fight, from the dose, gear, perks and a building lending to heroes in reach.
     {
         type: EFFECT_TYPES.BERSERK,
-        pending: true,
         label: 'Berserk',
         explains: 'Double damage dealt and taken',
         when: 'never',
@@ -1337,7 +1336,6 @@ export const MODIFIER_PALETTE = [
     },
     {
         type: EFFECT_TYPES.ELEMENTAL_EDGE,
-        pending: true,
         label: 'Elemental Edge',
         explains: 'Hits deal one damage type',
         when: 'never',
@@ -1352,7 +1350,6 @@ export const MODIFIER_PALETTE = [
     },
     {
         type: EFFECT_TYPES.VAMPIRIC,
-        pending: true,
         label: 'Vampiric',
         explains: 'Healing from damage dealt',
         when: 'never',
@@ -1368,7 +1365,6 @@ export const MODIFIER_PALETTE = [
     },
     {
         type: EFFECT_TYPES.PICKPOCKET,
-        pending: true,
         label: 'Pickpocket',
         explains: 'A chance to take an item from the enemy\'s loot',
         when: 'never',
@@ -1385,7 +1381,6 @@ export const MODIFIER_PALETTE = [
     },
     {
         type: EFFECT_TYPES.BOUNTY,
-        pending: true,
         label: 'Bounty Hunter',
         explains: 'Coins on each defeat',
         when: 'never',

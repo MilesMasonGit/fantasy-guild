@@ -34,11 +34,12 @@ vi.mock('../systems/core/NotificationSystem.js', () => ({
 }));
 
 /**
- * The specials' groundwork: eleven new effect rows, every one `pending` (its reader is not built
- * yet), so nothing a player or an author can reach changes. A pending row is never offered by the
+ * The specials' groundwork: eleven new effect rows, each `pending` until its reader is built, so
+ * nothing a player or an author can reach changes before then. A pending row is never offered by the
  * editor, is refused in a pack and blocks the pack gate, and is an error in the boot audit. Their
  * lines, tags and hover definitions are in, as are the loot links Transmute and Refine follow and
- * the check on them.
+ * the check on them. The five combat specials are read now (`SpecialsBlow`, `SpecialsOnHit`,
+ * `SpecialsBounty`) and are live.
  */
 
 const HERO = ['hero'];
@@ -56,20 +57,23 @@ const ROWS = {
     BOUNTY: { label: 'Bounty Hunter', shape: 'deterministic', scales: 'value', categories: 'combatStyle', heroOnly: true, fightSides: HERO, neverOnGuild: true, group: 'Combat' }
 };
 const TYPES = Object.keys(ROWS);
+/** The rows whose readers are built: no longer pending. */
+const LIVE = new Set(['BERSERK', 'ELEMENTAL_EDGE', 'VAMPIRIC', 'PICKPOCKET', 'BOUNTY']);
+const PENDING = TYPES.filter(type => !LIVE.has(type));
 const FLAGS = ['flag', 'scales', 'categories', 'heroOrGuild', 'heroOnly', 'fightSides', 'fromGuild', 'neverOnGuild', 'lentInReach', 'guildOnly', 'retired'];
 
 const provides = (type, value, extra = {}) => ({ ...makeStatement(KEYWORD.PROVIDES), payload: { type, bucket: 'flat', value, ...extra }, to: null });
 const line = (type, value, extra = {}, names = { carried: true }) => renderStatement(provides(type, value, extra), names);
 
-describe('⭐ the eleven rows exist, each pending', () => {
-    it('one row a type, shaped as the design note says, and pending', () => {
+describe('⭐ the eleven rows exist, each pending until its reader is built', () => {
+    it('one row a type, shaped as the design note says; pending unless live', () => {
         for (const type of TYPES) {
             expect(EFFECT_TYPES[type], type).toBe(type);
             const entry = getPaletteEntry(type);
             expect(entry, type).toBeTruthy();
             expect(MODIFIER_PALETTE.filter(e => e.type === type), type).toHaveLength(1);
             const want = ROWS[type];
-            expect(entry.pending, type).toBe(true);
+            expect(entry.pending, type).toBe(LIVE.has(type) ? undefined : true);
             expect(entry.when, type).toBe('never');
             expect(entry.buckets, type).toEqual(['flat']);
             expect(entry.label, type).toBe(want.label);
@@ -80,7 +84,7 @@ describe('⭐ the eleven rows exist, each pending', () => {
     });
 
     it('no live row is pending', () => {
-        expect(MODIFIER_PALETTE.filter(e => e.pending).map(e => e.type).sort()).toEqual([...TYPES].sort());
+        expect(MODIFIER_PALETTE.filter(e => e.pending).map(e => e.type).sort()).toEqual([...PENDING].sort());
     });
 
     it('a row that cannot reach the guild says why, as Coin Find does', () => {
@@ -93,9 +97,18 @@ describe('⭐ a pending row is never offered', () => {
     it('the editor\'s effect list leaves every pending row out, on a Token and off one', () => {
         for (const onToken of [false, true]) {
             const offered = paletteForKeyword(KEYWORD.PROVIDES, undefined, { onToken }).map(e => e.type);
-            for (const type of TYPES) expect(offered, `${type} onToken=${onToken}`).not.toContain(type);
+            for (const type of PENDING) expect(offered, `${type} onToken=${onToken}`).not.toContain(type);
             expect(offered).toContain('YIELD');
         }
+    });
+
+    it('a live row is offered: on an item or an effect, and on a Token lending to heroes in reach', () => {
+        for (const onToken of [false, true]) {
+            const offered = paletteForKeyword(KEYWORD.PROVIDES, undefined, { onToken }).map(e => e.type);
+            for (const type of LIVE) expect(offered, `${type} onToken=${onToken}`).toContain(type);
+        }
+        const slot = slotsOf(provides('BERSERK', 1), { onToken: false }).find(s => s.id === 'type');
+        expect(slot.options.filter(o => o.id === 'BERSERK').map(o => o.label)).toEqual(['Berserk']);
     });
 
     it('a rule already holding one shows it, marked, so it can be seen and deleted', () => {
@@ -110,9 +123,12 @@ describe('⭐ a pending row is never offered', () => {
 
 describe('⭐ a pending row is refused wherever content is checked', () => {
     const fx = { id: 'sg_fx_transmute', name: 'Transmuting', statements: [provides('TRANSMUTE', 10, { category: 'mining' })] };
-    const fxBerserk = { id: 'sg_fx_berserk', name: 'Raging', statements: [provides('BERSERK', 1)] };
+    const fxSwift = { id: 'sg_fx_swift', name: 'Fleet', statements: [provides('WALK_SPEED', 200)] };
     const scroll = { id: 'sg_scroll', name: 'Scroll of Transmuting', type: 'consumable', equipSlot: 'scroll', effects: [{ effectId: fx.id }] };
-    const tower = { id: 'sg_tower', name: 'Rage Tower', tokenType: 'buff', rarity: 'common', theme: 'fixture', sprite: 's_occult', statements: [provides('BERSERK', 1, { side: 'hero' })] };
+    const tower = { id: 'sg_tower', name: 'Swift Tower', tokenType: 'buff', rarity: 'common', theme: 'fixture', sprite: 's_occult', statements: [provides('WALK_SPEED', 200)] };
+    // A live row is no finding, wherever it is carried.
+    const fxBerserk = { id: 'sg_fx_berserk', name: 'Raging', statements: [provides('BERSERK', 1)] };
+    const rageTower = { id: 'sg_rage_tower', name: 'Rage Tower', tokenType: 'buff', rarity: 'common', theme: 'fixture', sprite: 's_occult', statements: [provides('BERSERK', 1, { side: 'hero' })] };
 
     it('names the rows a list of rules gives, through the effects it applies', () => {
         const applies = { ...makeStatement(KEYWORD.APPLIES), when: { event: 'WORK_START', scope: 'self' }, target: { role: 'actor' }, payload: { effectId: fx.id, forCycle: true, chance: 100 } };
@@ -122,8 +138,9 @@ describe('⭐ a pending row is refused wherever content is checked', () => {
 
     it('the rule: on the effect, the item and the Token carrying it, and a Guild Hall star, each a Block', () => {
         const sky = { constellations: {}, stars: { sg_star: { id: 'sg_star', name: 'Lucky Hands', constellation: 'c', links: ['hall'], ranks: [{ tier: 0, price: [], rules: [provides('TREASURE_FIND', 2)], lines: [] }] } } };
-        const found = specialsFindings({ effects: { [fx.id]: fx }, items: { [scroll.id]: scroll }, tokens: { [tower.id]: tower }, sky })
-            .filter(f => f.rule === SPECIALS_RULE.PENDING);
+        const found = specialsFindings({
+            effects: { [fx.id]: fx, [fxBerserk.id]: fxBerserk }, items: { [scroll.id]: scroll }, tokens: { [tower.id]: tower, [rageTower.id]: rageTower }, sky
+        }).filter(f => f.rule === SPECIALS_RULE.PENDING);
         expect(found.map(f => [f.entityType, f.entityId, f.severity ?? 'block']).sort()).toEqual([
             ['Effect', fx.id, 'block'], ['Hall star', 'sg_star', 'block'], ['Item', scroll.id, 'block'], ['Token', tower.id, 'block']
         ]);
@@ -142,13 +159,15 @@ describe('⭐ a pending row is refused wherever content is checked', () => {
         const check = validatePack({
             format: 'fantasy-guild-change-pack', version: 1, id: 'sg-pending', createdAt: '2026-12-03T10:00:00Z', asked: 'specials',
             entries: [
-                { op: 'create', kind: 'effect', id: fxBerserk.id, value: fxBerserk, note: 'test' },
-                { op: 'create', kind: 'token', id: tower.id, value: tower, note: 'test' }
+                { op: 'create', kind: 'effect', id: fxSwift.id, value: fxSwift, note: 'test' },
+                { op: 'create', kind: 'token', id: tower.id, value: tower, note: 'test' },
+                { op: 'create', kind: 'effect', id: fxBerserk.id, value: fxBerserk, note: 'test' }
             ]
         });
         expect(check.ok).toBe(false);
-        expect(check.errors.join('\n')).toMatch(/Entry 1 \(sg_fx_berserk\).*Berserk.*not read yet/);
-        expect(check.errors.join('\n')).toMatch(/Entry 2 \(sg_tower\).*Berserk.*not read yet/);
+        expect(check.errors.join('\n')).toMatch(/Entry 1 \(sg_fx_swift\).*Swift Feet.*not read yet/);
+        expect(check.errors.join('\n')).toMatch(/Entry 2 \(sg_tower\).*Swift Feet.*not read yet/);
+        expect(check.errors.join('\n')).not.toMatch(/sg_fx_berserk/);
     });
 
     it('the agents\' pack tool refuses it too, in plain Node', () => {
@@ -157,19 +176,21 @@ describe('⭐ a pending row is refused wherever content is checked', () => {
         try {
             fs.writeFileSync(file, JSON.stringify({
                 format: 'fantasy-guild-change-pack', version: 1, id: 'sg-cli', createdAt: '2026-12-03T10:00:00Z', asked: 'specials',
-                entries: [{ op: 'create', kind: 'effect', id: fxBerserk.id, value: fxBerserk, note: 'test' }]
+                entries: [{ op: 'create', kind: 'effect', id: fxSwift.id, value: fxSwift, note: 'test' }]
             }));
             const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
             const r = spawnSync(process.execPath, [path.join(root, 'cms', 'changePackTool.mjs'), 'check', file], { encoding: 'utf8', timeout: 60000 });
             expect(r.status, r.stderr).not.toBe(0);
-            expect(r.stdout + r.stderr).toMatch(/Berserk, which the game does not read yet/);
+            expect(r.stdout + r.stderr).toMatch(/Swift Feet, which the game does not read yet/);
         } finally {
             fs.rmSync(dir, { recursive: true, force: true });
         }
     });
 
     it('the pack gate blocks it (the ledger\'s game rules), and the data tab calls it Critical', () => {
-        const state = { effects: { [fx.id]: fx }, items: { [scroll.id]: scroll }, tokens: { [tower.id]: tower }, recipePools: {} };
+        const state = {
+            effects: { [fx.id]: fx, [fxBerserk.id]: fxBerserk }, items: { [scroll.id]: scroll }, tokens: { [tower.id]: tower, [rageTower.id]: rageTower }, recipePools: {}
+        };
         const found = gameRuleFindings(state).filter(f => /not read yet/.test(f.message));
         expect(found.map(f => [f.key, f.severity]).sort()).toEqual([
             [`effect:${fx.id}`, 'block'], [`item:${scroll.id}`, 'block'], [`token:${tower.id}`, 'block']

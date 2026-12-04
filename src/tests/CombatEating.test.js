@@ -37,6 +37,11 @@ vi.mock('../systems/combat/CombatFormulas.js', () => ({
     heroLastStandChance: vi.fn(() => 0),
     heroDodgeCritChance: vi.fn(() => 0),
     heroKillHeal: vi.fn(() => 0),
+    // ...and no specials.
+    heroVampiric: vi.fn(() => 0),
+    heroPickpocketChance: vi.fn(() => 0),
+    berserkTakenFactor: vi.fn(() => 1),
+    DAMAGE_SOURCE: { HIT: 'hit', THORNS: 'thorns', RULE: 'rule' },
     SURE_CRIT_CHANCE: 100
 }));
 

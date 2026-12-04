@@ -546,3 +546,27 @@ the Smithy.)
   `BERSERK_CHOICE`); the palette's hints read their words from there, and the readers are to.
 - **The "never read" warning** counts what a work cycle gives as a node's lines, a water's catches, a
   non-enemy Token's rare table and every recipe's outputs.
+
+## 12. S3 as built (where it differs from the note)
+
+- **Berserk's open question** reads `BERSERK_CHOICE.doubles` through one function,
+  `CombatFormulas.berserkTakenFactor(hero, source)`: an enemy's hit always doubles; Thorns
+  (`CombatAttackProcessor.prick`) and a rule's damage on the hero (`DealDamage`, which a status tick
+  runs through) double only under `ALL_TAKEN`. The owner ruled hits only (3 Dec); a test mocks the
+  other answer to prove it is read from that one place. Dealt is hits only under either answer.
+- **Elemental Edge** with two sources: the highest value, then the first in `DAMAGE_TYPES`, as the note
+  says (the palette hint's "the first in the type list" holds while every Edge is a switch of 1). The
+  fight window's weapon line keeps the weapon's own type; the Edge has its own line.
+- **Vampiric** reads `heroVampiric` after the hit's event, before On Hit, guarded by the hero still
+  standing; the fraction is `tallies.vampiric` on `fight.combat.moments` (never saved, never present
+  without the special). **Pickpocket** checks the chance, then the lines, then rolls: no draw at 0, at
+  100, or with nothing to take. Both readers ask the hero's and the guild's aggregators `hasType` first.
+- **Bounty Hunter**: `LootSystem` reads `heroBounty` off the victor and passes it to
+  `CoinDrops.dropKillCoins(…, bounty)`; the drop line carries `bounty` only when there is one. The
+  Drops line appends "(n bounty)" (`fight.log.bounty`).
+- **Go live**: the five combat rows lost `pending`; the six work rows keep it until S2.5.
+- **Not built**: the time-away summary counts a kill's loot (`LOOT_GENERATED`) but not a pick; the
+  picked item does show in the Bank's gains once collected.
+- **QA scenes** (`src/ui/dev/combatSpecialsScene.js`, the Combat specials section): one Test elixir a
+  special (a Test scroll for Bounty Hunter), deleted with `CombatSpecialsScene.test.js` once the look
+  is accepted.

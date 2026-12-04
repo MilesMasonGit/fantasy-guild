@@ -103,6 +103,11 @@ const enemyType = (id, enemy = {}, extra = {}) => ({
     ...extra
 });
 registerTokenTypes({
+    // A building lending Berserk to the heroes fighting in its reach.
+    sb_rage_tower: {
+        id: 'sb_rage_tower', name: 'Rage Tower', tokenType: 'buff', rarity: 'common', theme: 'fixture', uses: null, sprite: 's_occult',
+        statements: [{ id: 'stm_sb_rage_tower', keyword: 'provides', to: { mode: 'all' }, payload: { type: EFFECT_TYPES.BERSERK, bucket: 'flat', value: 1, side: 'hero' } }]
+    },
     sb_post: enemyType('sb_post'),
     // Every hit it lands gives the hero Venom; its Thorns prick a striking hero.
     sb_venomous: enemyType('sb_venomous', { moves: [{ name: 'Bite', damageType: 'crush', effectId: VENOM }] }, { effects: [{ effectId: 'sb_thorny_hide', scale: 1 }] })
@@ -348,6 +353,23 @@ describe('⭐ in a fight, from an elixir or a combat scroll, counted in fights',
         expect(seen.heroHits.every(h => h.damage === (h.crit ? 12 : 6))).toBe(true);
         expect(seen.enemyHits.every(h => h.damage === (h.crit ? 8 : 4))).toBe(true);
         expect(hero.elixirFights).toEqual({ sb_rage_scroll: SCROLL_FIGHTS - 1 });
+    });
+
+    it('a building lending it to heroes fighting in its reach: doubled while the fight lasts, gone after', () => {
+        const hero = makeHero();
+        hero.equipment[0] = 'sb_sword';
+        const tower = BoardState.createTokenInstance('sb_rage_tower', tokenStartingUses('sb_rage_tower'));
+        Placement.placeTokenAt(tower, { x: 880, y: 360 });
+        const enemy = BoardState.createTokenInstance('sb_post', tokenStartingUses('sb_post'));
+        Placement.placeTokenAt(enemy, { x: 1040, y: 360 });
+        TileModifiers.rebuildAround([tower, enemy]);
+        Orders.orderAt(hero.id, { x: 1040, y: 360 });
+        const seen = play(20000);
+        expect(seen.heroHits.length).toBeGreaterThan(2);
+        expect(seen.heroHits.every(h => h.damage === (h.crit ? 12 : 6))).toBe(true);
+        expect(seen.enemyHits.every(h => h.damage === (h.crit ? 8 : 4))).toBe(true);
+        BoardCombat.clearAll();
+        expect(CF.heroBerserk(hero)).toBe(false);
     });
 
     it('without one: 3 or 6, and 2 or 4', () => {
