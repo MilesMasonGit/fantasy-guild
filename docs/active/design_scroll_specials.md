@@ -568,7 +568,13 @@ the Smithy.)
   (`hitLook.landedDelayMs`, a moment marked `fromBlow`): seen in the running game, a hero and an enemy
   swinging at the same speed land in one engine step, and the enemy's hit took the hero's splash slot
   before the heal was drawn. Heal on Defeat shows at once, as before.
-- **Go live**: the five combat rows lost `pending`; the six work rows keep it until S2.5.
+- **Moment lines on an item**: `ItemTip.effectRow` puts `momentLineOf`'s line ("Used on hit", "Used on
+  defeat") as a line of its own right above the effect line that has one, in the same effects part
+  `ItemInfo` draws (the Bank's tooltip, the Item drawer, the Encyclopedia); it is plain text, as the
+  lines around it. Only Vampiric, Pickpocket and Bounty Hunter declare one. TERMS's full layout (T-874)
+  is not built: the item's own Used line stays where it was.
+- **Go live**: the five combat rows lost `pending`, the three with a moment line only once it shows on
+  an item; the six work rows keep it until S2.5.
 - **Not built**: the time-away summary counts a kill's loot (`LOOT_GENERATED`) but not a pick; the
   picked item does show in the Bank's gains once collected.
 - **QA scenes** (`src/ui/dev/combatSpecialsScene.js`, the Combat specials section): one Test elixir a

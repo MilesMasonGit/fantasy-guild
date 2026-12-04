@@ -14,7 +14,7 @@ import { lengthText, chanceFigure } from '../../../utils/Formatters.js';
 import { levelNeeds } from '../../../systems/core/levelNeed.js';
 import { EFFECTS } from '../../../config/registries/effectRegistry.js';
 import { effectRefsOf, effectTitle, statementsFromEntry, statusHasStrength } from '../../../systems/effects/effectLibrary.js';
-import { renderSegments } from '../../../systems/effects/statementText.js';
+import { renderSegments, momentLineOf } from '../../../systems/effects/statementText.js';
 import { KEYWORD } from '../../../systems/effects/statements.js';
 import { carriedRuleNames } from '../dock/heroPerks.js';
 import { explainLinesOf, effectTypesOfStatements } from '../base/effectExplain.js';
@@ -132,14 +132,22 @@ function namesFor(statement, names) {
     return { ...names, effect: (effectId) => (effectId === id ? `${EFFECTS[id].name || id} ${strength}` : names.effect(effectId)) };
 }
 
-/** One effect as the item lists it: its title, its rules as rule lines, and the statements behind them. */
+/**
+ * One effect as the item lists it: its title, its rules as rule lines, and the statements behind
+ * them. An effect with a moment of its own sits under its moment line ("Used on hit"), a line of its
+ * own right above it, as TERMS.md lays an effect line out.
+ */
 function effectRow(entry, ref, names, applied = false) {
     const statements = statementsFromEntry(entry, ref);
     const strength = strengthAt(entry, ref);
     return {
         id: ref.effectId,
         title: strength != null ? `${entry.name || ref.effectId} ${strength}` : effectTitle(entry.name || ref.effectId, ref.scale),
-        lines: statements.map(statement => renderSegments(statement, namesFor(statement, names))),
+        lines: statements.flatMap((statement) => {
+            const line = renderSegments(statement, namesFor(statement, names));
+            const moment = momentLineOf(statement);
+            return moment ? [[{ text: moment, slot: 'moment' }], line] : [line];
+        }),
         statements,
         ...(applied ? { applied: true } : {})
     };
