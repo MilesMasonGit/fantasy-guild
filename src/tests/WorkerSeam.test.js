@@ -178,11 +178,12 @@ describe('⭐ nothing reads hero position except through the seam (Free Playmat 
 
     /**
      * `board.flags` is storage: `BoardState` owns it, `StateSchema` declares it
-     * and `SaveMigration` writes it while converting. Everything else asks
-     * `BoardState` or `Flags`.
+     * and the save's migrations write it while converting (`SaveMigration`, and
+     * `MatWidening`, which moves an older save's orders on the wider mat before
+     * anything reads them). Everything else asks `BoardState` or `Flags`.
      */
-    it('board.flags is read only in BoardState.js (declared in StateSchema, written by SaveMigration)', () => {
-        const allowed = new Set(['systems/board/BoardState.js', 'state/StateSchema.js', 'systems/core/SaveMigration.js']);
+    it('board.flags is read only in BoardState.js (declared in StateSchema, written by the save’s migrations)', () => {
+        const allowed = new Set(['systems/board/BoardState.js', 'state/StateSchema.js', 'systems/core/SaveMigration.js', 'systems/atlas/MatWidening.js']);
         const offenders = FILES
             .filter(f => !allowed.has(f.path))
             .filter(f => /\bboard\??\.flags\b|\.board\??\.flags\b/.test(stripComments(f.text)))

@@ -59,22 +59,22 @@ afterEach(() => {
 // ---------------------------------------------------------------------------
 
 describe('⭐ the mat size is the Mat Tuner’s, read live (slice 1.6d-3)', () => {
-    it('matW/matH follow matSteps at the game’s 13/24 aspect', () => {
-        expect(matSteps()).toBe(12);
-        expect(matW()).toBe(1920);
+    it('matW/matH follow matSteps at the game’s 1/2 aspect', () => {
+        expect(matSteps()).toBe(13);
+        expect(matW()).toBe(2080);
         expect(matH()).toBe(1040);
 
         setMatTuning('matSteps', 6);
         expect(matW()).toBe(960);
-        expect(matH()).toBe(520);
+        expect(matH()).toBe(480);
 
         setMatTuning('matSteps', 20);
         expect(matW()).toBe(3200);
-        expect(matH()).toBe(Math.round(3200 * 13 / 24));
+        expect(matH()).toBe(1600);
     });
 
-    it('the row is a real Mat Tuner row, 6–20, shipping at 12', () => {
-        expect(matTuning('matSteps')).toBe(12);
+    it('the row is a real Mat Tuner row, 6–20, shipping at 13', () => {
+        expect(matTuning('matSteps')).toBe(13);
         setMatTuning('matSteps', 99);
         expect(matSteps()).toBe(20);     // clamped to the row's max
         setMatTuning('matSteps', 1);
@@ -83,7 +83,7 @@ describe('⭐ the mat size is the Mat Tuner’s, read live (slice 1.6d-3)', () =
 
     /**
      * ⚠️ The whole point of the functions. A module that had captured the width
-     * at import would still answer 1920 here, and its edge would be in the wrong
+     * at import would still answer 2080 here, and its edge would be in the wrong
      * place for the rest of the session with nothing on screen to say so.
      */
     it('⭐ nothing caches the size: every edge rule sees the new mat at once', () => {
@@ -93,11 +93,11 @@ describe('⭐ the mat size is the Mat Tuner’s, read live (slice 1.6d-3)', () =
         expect(MatPlacement.isLegal('rs_small', nearOldEdge)).toBe(true);
         expect(clampToMat({ x: 1700, y: 1000 })).toEqual({ x: 1700, y: 1000 });
 
-        setMatTuning('matSteps', 6);     // 960 × 520
+        setMatTuning('matSteps', 6);     // 960 × 480
 
         expect(MatPlacement.insideMat('rs_small', nearOldEdge)).toBe(false);
         expect(MatPlacement.isLegal('rs_small', nearOldEdge)).toBe(false);
-        expect(clampToMat({ x: 1700, y: 1000 })).toEqual({ x: 960, y: 520 });
+        expect(clampToMat({ x: 1700, y: 1000 })).toEqual({ x: 960, y: 480 });
 
         // And a real drop out there is refused rather than landing off the mat.
         const inst = BoardState.createTokenInstance('rs_small', 10);
@@ -108,8 +108,8 @@ describe('⭐ the mat size is the Mat Tuner’s, read live (slice 1.6d-3)', () =
 
     it('clampInside puts the ART circle inside the edge, in whole units', () => {
         setMatTuning('matSteps', 6);
-        expect(MatPlacement.clampInside('rs_small', { x: 5000, y: 5000 })).toEqual({ x: 896, y: 456 });
-        expect(MatPlacement.clampInside('rs_large', { x: 5000, y: 5000 })).toEqual({ x: 816, y: 376 });
+        expect(MatPlacement.clampInside('rs_small', { x: 5000, y: 5000 })).toEqual({ x: 896, y: 416 });
+        expect(MatPlacement.clampInside('rs_large', { x: 5000, y: 5000 })).toEqual({ x: 816, y: 336 });
         // Already inside: untouched.
         expect(MatPlacement.clampInside('rs_small', { x: 400, y: 300 })).toEqual({ x: 400, y: 300 });
     });
@@ -127,7 +127,7 @@ describe('⭐ shrinking the mat pulls what no longer fits back inside (FP-98)', 
         const stranded = placeAt('rs_small', 1600, 400);
         const sitting = placeAt('rs_small', 890, 400);
 
-        setMatTuning('matSteps', 6);           // 960 × 520
+        setMatTuning('matSteps', 6);           // 960 × 480
         MatResize.fitToMat();
 
         const moved = BoardState.getTokenById(stranded.id);
@@ -157,8 +157,8 @@ describe('⭐ shrinking the mat pulls what no longer fits back inside (FP-98)', 
         // ⚠️ The wall is laid strictly INSIDE the legal box (a small Token's art
         // circle needs 64 u of clearance), so the only Token this resize has to
         // pull in is the stranded one below.
-        setMatTuning('matSteps', 6);                       // 960 × 520
-        for (let y = 64; y <= 456; y += 55) {
+        setMatTuning('matSteps', 6);                       // 960 × 480
+        for (let y = 64; y <= matH() - 64; y += 55) {
             for (let x = 64; x <= 896; x += 55) placeAt('rs_small', x, y);
         }
         // ...and one Token stranded off the edge, with nowhere to be pulled to.
@@ -192,7 +192,7 @@ describe('⭐ shrinking the mat pulls what no longer fits back inside (FP-98)', 
         const a = BoardState.flagOf('h1');
         const b = BoardState.flagOf('h2');
         // Clamped onto the mat's own edge — flags use the whole mat, not an art circle.
-        expect({ x: a.x, y: a.y }).toEqual({ x: 960, y: 520 });
+        expect({ x: a.x, y: a.y }).toEqual({ x: 960, y: 480 });
         // ⭐ two flags at one point both stand there. Neither was spaced.
         expect({ x: b.x, y: b.y }).toEqual({ x: a.x, y: a.y });
     });
@@ -304,9 +304,9 @@ describe('the Mat size row pulls Tokens in on its own', () => {
 // ---------------------------------------------------------------------------
 
 describe('the Mat shape row: the height follows the aspect, live', () => {
-    it('ships at the game’s 13/24, and is a real row clamped to its range', () => {
+    it('ships at the game’s 1/2, and is a real row clamped to its range', () => {
         expect(matTuningDefault('matAspect')).toBe(MAT_ASPECT);
-        expect(matAspect()).toBe(13 / 24);
+        expect(matAspect()).toBe(1 / 2);
         setMatTuning('matAspect', 0.1);
         expect(matAspect()).toBe(0.4);
         setMatTuning('matAspect', 2);
@@ -329,18 +329,18 @@ describe('the Mat shape row: the height follows the aspect, live', () => {
         const low = placeAt('rs_small', 800, 950);
         const high = placeAt('rs_small', 800, 300);
 
-        setMatTuning('matAspect', 0.45);                // 1920 × 864
+        setMatTuning('matAspect', 0.45);                // 2080 × 936
 
         const moved = BoardState.getTokenById(low.id);
         expect(MatPlacement.insideMat('rs_small', moved)).toBe(true);
-        expect(moved.y).toBeLessThanOrEqual(864 - 64);
+        expect(moved.y).toBeLessThanOrEqual(936 - 64);
         expect({ x: BoardState.getTokenById(high.id).x, y: BoardState.getTokenById(high.id).y })
             .toEqual({ x: 800, y: 300 });
     });
 
     it('a settled Region is still laid out on the shipped mat, whatever this device tuned', () => {
-        setMatTuning('matSteps', 13);
-        setMatTuning('matAspect', 0.5);
-        expect(shippedMat()).toEqual({ w: 1920, h: 1040 });
+        setMatTuning('matSteps', 12);
+        setMatTuning('matAspect', 13 / 24);
+        expect(shippedMat()).toEqual({ w: 2080, h: 1040 });
     });
 });

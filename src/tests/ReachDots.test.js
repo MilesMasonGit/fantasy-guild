@@ -14,6 +14,7 @@ import * as ReachDisplay from '../systems/board/reachDisplay.js';
 import { showsNearRing, reachTargets, reachDotsAt } from '../systems/board/reachDisplay.js';
 import { KEYWORD } from '../systems/effects/statements.js';
 import { STANDARD_REACH_U } from '../config/registries/reachRegistry.js';
+import { matW } from '../config/matGeometry.js';
 import { CampReachRing } from '../ui/components/board/CampReachRing.jsx';
 import { MatRings } from '../ui/components/board/MatRings.jsx';
 import { DeckDndContext, DragPointerContext } from '../ui/dnd/DndKit.jsx';
@@ -131,8 +132,10 @@ afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 /** Runs frames until a ring just shown has grown to its full radius. */
 const grow = () => frames.run(RING_GROW_MS + 32);
 
+/** The mat drawn at 11/12 of its size: the pointer points below were chosen at that scale. */
 function fakeMatEl() {
-    return { getBoundingClientRect: () => ({ left: 0, top: 0, width: 1760, height: 1126, right: 1760, bottom: 1126, x: 0, y: 0 }) };
+    const width = matW() * 11 / 12;
+    return { getBoundingClientRect: () => ({ left: 0, top: 0, width, height: 1126, right: width, bottom: 1126, x: 0, y: 0 }) };
 }
 
 /** MatRings mounted as the mat mounts it, with a drag (or none) and a hover (or none). */

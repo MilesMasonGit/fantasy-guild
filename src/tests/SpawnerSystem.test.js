@@ -470,6 +470,7 @@ describe('⭐ spawns push spawned Tokens but never placed ones (SP-46, SP-68)', 
 
     it('with nowhere to land it misses that spawn, reports no_room, pays nothing, and tries again a whole interval later (FP-46)', () => {
         setMatTuning('matSteps', 6);
+        setMatTuning('matAspect', 13 / 24);   // 960 × 520: the lattice below is laid on it
         setMatTuning('tokenCap', 2000);   // crowding is the point, not the Token cap
         give(SEED, 10);
         // On a point of the blockers' lattice, so they pack right up to it (128 u apart).
@@ -616,6 +617,7 @@ describe('⭐ a waiting spawner raises an on-mat alert, and drops it when fixed 
 
     it('no_room: up once an attempt finds nowhere to land, down at the next try that lands', () => {
         setMatTuning('matSteps', 6);
+        setMatTuning('matAspect', 13 / 24);   // 960 × 520: the lattice below is laid on it
         setMatTuning('tokenCap', 2000);   // crowding is the point, not the Token cap
         give(SEED, 10);
         // On a point of the blockers' lattice, so they pack right up to it (128 u apart).

@@ -48,6 +48,7 @@ const FOREST_AT = { x: 224, y: 196 };
  */
 function packedMat() {
     setMatTuning('matSteps', 6);
+    setMatTuning('matAspect', 13 / 24);   // 960 × 520: the lattice below is laid on it
     setMatTuning('tokenCap', 2000);   // crowding is the point, not the Token cap
     const gap = Math.ceil(MatPlacement.minGap('fixture_kitchen', 'fixture_kitchen'));
     const x0 = 64 + ((matW() - 128) % gap) / 2;

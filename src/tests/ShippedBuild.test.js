@@ -43,10 +43,10 @@ afterEach(() => {
 describe('the game values', () => {
     it('are today’s shipped numbers, and the Mat Tuner starts at them', async () => {
         const { tuning, geometry, reach } = await loadAs('development');
-        expect(geometry.MAT_STEPS).toBe(12);
+        expect(geometry.MAT_STEPS).toBe(13);
         expect(reach.STANDARD_REACH_U).toBe(240);
         expect(tuning.matTuningDefault('reach')).toBe(reach.STANDARD_REACH_U);
-        expect(geometry.MAT_ASPECT).toBe(13 / 24);
+        expect(geometry.MAT_ASPECT).toBe(1 / 2);
         expect(tuning.matTuningDefault('matSteps')).toBe(geometry.MAT_STEPS);
         expect(tuning.matTuningDefault('matAspect')).toBe(geometry.MAT_ASPECT);
     });
@@ -55,13 +55,13 @@ describe('the game values', () => {
 describe('a shipped build uses the game values whatever the tuner once stored', () => {
     it('the mat is MAT_STEPS, every other tuner number its default', async () => {
         const { tuning, geometry, reach, nearby } = await loadAs('ship');
-        expect(geometry.matSteps()).toBe(12);
-        expect(geometry.matW()).toBe(1920);
+        expect(geometry.matSteps()).toBe(13);
+        expect(geometry.matW()).toBe(2080);
         expect(geometry.matH()).toBe(1040);
         expect(tuning.matTuning('reach')).toBe(tuning.matTuningDefault('reach'));
         expect(nearby.reachRadius()).toBe(reach.STANDARD_REACH_U);
         expect(tuning.setMatTuning('matSteps', 8)).toBe(false);
-        expect(geometry.matSteps()).toBe(12);
+        expect(geometry.matSteps()).toBe(13);
     });
 
     it('a dev build still takes the tuner’s numbers', async () => {
@@ -79,9 +79,9 @@ describe('a shipped build uses the game values whatever the tuner once stored', 
 
     it('a test build (a plain vite build, the owner’s desktop builds) uses the game values too', async () => {
         const { tuning, geometry } = await loadAs('production');
-        expect(geometry.matSteps()).toBe(12);
+        expect(geometry.matSteps()).toBe(13);
         expect(tuning.setMatTuning('matSteps', 8)).toBe(false);
-        expect(geometry.matSteps()).toBe(12);
+        expect(geometry.matSteps()).toBe(13);
     });
 });
 

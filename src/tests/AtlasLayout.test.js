@@ -326,11 +326,11 @@ describe('the game\'s side of the layout (layoutInputs)', () => {
     afterEach(() => { clearMat(); resetMatTuning(); });
 
     it('lays out on the shipped mat, whatever this device\'s Mat Tuner says', () => {
-        expect(shippedMat()).toEqual({ w: 1920, h: 1040 });
+        expect(shippedMat()).toEqual({ w: 2080, h: 1040 });
         expect(shippedCrowding()).toEqual({ hitboxPct: 100, overlapPct: 0 });
         setMatTuning('matSteps', 7);
         setMatTuning('hitboxPct', 60);
-        expect(shippedMat()).toEqual({ w: 1920, h: 1040 });
+        expect(shippedMat()).toEqual({ w: 2080, h: 1040 });
         expect(shippedCrowding()).toEqual({ hitboxPct: 100, overlapPct: 0 });
     });
 

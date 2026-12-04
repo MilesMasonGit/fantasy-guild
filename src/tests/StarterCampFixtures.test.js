@@ -141,7 +141,8 @@ describe('⭐ a new game lays the Starter Camp down as fixtures', () => {
 
 describe('⭐ a camp Token moves, and stays the camp\'s', () => {
     it('by the engine and by a drop on the mat, keeping its mark, never pushed and never demolished', () => {
-        const spots = [{ x: 1500, y: 950 }, { x: 1500, y: 200 }];
+        // Right of the camp and below it, on its meadow: on the 13-step mat its pond lies at the top right.
+        const spots = [{ x: 1580, y: 950 }, { x: 1300, y: 800 }];
         campTokens().filter(c => !Landmarks.isLandmark(c)).forEach((t, i) => {
             expect(Placement.moveTokenTo(t.id, spots[i]), t.typeId).toMatchObject({ success: true });
             expect(pointOf(t), t.typeId).toEqual(spots[i]);

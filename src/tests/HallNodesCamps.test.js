@@ -17,7 +17,7 @@ import { cellMat, busyHeroes } from '../systems/world/cellMat.js';
 import { EXTREME } from '../systems/world/generate.js';
 import { budget } from '../systems/atlas/Budget.js';
 import { layout, hallSpot, campBand, HALL_CLEARING, RARE_KEEP, CAMP_BAND } from '../systems/atlas/Layout.js';
-import { layoutOptions } from '../systems/atlas/layoutInputs.js';
+import { layoutOptions, shippedMat } from '../systems/atlas/layoutInputs.js';
 import { makeGround, rangesOf } from '../systems/atlas/GroundMaker.js';
 import { decodeTerrain, TERRAIN } from '../systems/atlas/TerrainMap.js';
 import { mulberry32 } from '../systems/atlas/seededRandom.js';
@@ -47,9 +47,11 @@ vi.setConfig({ testTimeout: 180000 });
  * odd layout, keep today's Hall.
  */
 
-const MAT = Object.freeze({ w: 1920, h: 1040 });
-const COLS = 60;
-const ROWS = 33;
+/** The shipped mat, the places the game lays stand on: 2080 × 1040, 65 × 33 cells. */
+const MAT = Object.freeze(shippedMat());
+const COLS = MAT.w / 32;
+const ROWS = Math.ceil(MAT.h / 32);
+const MID = Object.freeze({ x: MAT.w / 2, y: MAT.h / 2 });
 const SEED = 4242;
 /** Places per biome the Hall's sample makes: a few in the suite, 200 with FG_HALL_SAMPLES=200. */
 const PER_BIOME = Number(process.env.FG_HALL_SAMPLES) || 16;
@@ -108,8 +110,8 @@ function nearestDry(cells, tx, ty, ok = () => true) {
             let d = true;
             for (let dj = -1; dj <= 1 && d; dj++) for (let di = -1; di <= 1 && d; di++) d = dry(i + di, j + dj);
             if (!d) continue;
-            const ex = ((i + 0.5) * 32 - 960) / 960 - tx;
-            const ey = ((j + 0.5) * 32 - 520) / 520 - ty;
+            const ex = ((i + 0.5) * 32 - MID.x) / MID.x - tx;
+            const ey = ((j + 0.5) * 32 - MID.y) / MID.y - ty;
             if (ex * ex + ey * ey < score) { score = ex * ex + ey * ey; best = j * COLS + i; }
         }
     }
@@ -171,7 +173,7 @@ describe('⭐ the Guild Hall roams: on Grass or Stone, leaning to the middle, ne
         expect(far / each.length).toBeGreaterThan(0.04);
         const d = all.map(p => Math.max(Math.abs(p.ex), Math.abs(p.ey)));
         // Off the middle by more than a Token's width in most places; beyond the wander only where no roomy dry cell lies nearer.
-        expect(all.filter(p => Math.abs(p.ex) * 960 > 64 || Math.abs(p.ey) * 520 > 64).length / all.length).toBeGreaterThan(0.6);
+        expect(all.filter(p => Math.abs(p.ex) * MID.x > 64 || Math.abs(p.ey) * MID.y > 64).length / all.length).toBeGreaterThan(0.6);
         expect(d.filter(v => v > RECIPE.hall.wander + 0.07).length / d.length).toBeLessThan(0.03);
     });
 
@@ -206,7 +208,7 @@ describe('⭐ the Guild Hall roams: on Grass or Stone, leaning to the middle, ne
             expect(hallClearOf({ hall: laid.terrain.hall, mat: MAT })).toBeNull();
         }
         // A ground with no Hall spot of its own (the Starter Camp, a place settled before) keeps the drawn lakes off the middle.
-        expect(hallClearOf({ hall: null, mat: MAT })).toEqual({ x: 960 / 2, y: 520 / 2, r: HALL_CLEARING / 2 });
+        expect(hallClearOf({ hall: null, mat: MAT })).toEqual({ x: MID.x / 2, y: MID.y / 2, r: HALL_CLEARING / 2 });
     });
 
     it('a wild odd layout, a dev map and a place settled before keep today\'s Hall at the middle', () => {
@@ -222,14 +224,15 @@ describe('⭐ the Guild Hall roams: on Grass or Stone, leaning to the middle, ne
         // round it are dry, its Tokens laid round that ring): travel lands it there, the map untouched.
         const dryMiddle = (terrain) => {
             const map = decodeTerrain(terrain);
-            for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) if (map.legend[map.cells[(16 + dj) * COLS + 30 + di]] === TERRAIN.WATER) return false;
+            const [mc, mr] = [Math.floor(MID.x / 32), Math.floor(MID.y / 32)];
+            for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) if (map.legend[map.cells[(mr + dj) * COLS + mc + di]] === TERRAIN.WATER) return false;
             return true;
         };
         const cellT2 = strictCells().find(c => { const s = summaryOf(c); return dryMiddle(layout(s, layoutOptions(s, c.seed >>> 0)).terrain); });
         const t2 = World.writePlace(cellT2, { cellId: cellT2.id, save: false }).region;
-        t2.terrain.hall = { x: 960, y: 520 };
+        t2.terrain.hall = { ...MID };
         for (const [id, t] of Object.entries(t2.board.tokens)) {
-            if ((t.x - 960) * (t.x - 960) + (t.y - 520) * (t.y - 520) < (HALL_CLEARING + 64) * (HALL_CLEARING + 64)) delete t2.board.tokens[id];
+            if ((t.x - MID.x) * (t.x - MID.x) + (t.y - MID.y) * (t.y - MID.y) < (HALL_CLEARING + 64) * (HALL_CLEARING + 64)) delete t2.board.tokens[id];
         }
         const kept = JSON.stringify(t2.terrain);
         const data = JSON.parse(GameState.serializeJson());
@@ -238,7 +241,7 @@ describe('⭐ the Guild Hall roams: on Grass or Stone, leaning to the middle, ne
         loadSavedState(state);
         expect(JSON.stringify(Atlas.getRegion(t2.id).terrain)).toBe(kept);
         Atlas.travel(t2.id, { save: false });
-        expect({ x: hallToken().x, y: hallToken().y }).toEqual({ x: 960, y: 520 });
+        expect({ x: hallToken().x, y: hallToken().y }).toEqual(MID);
         // A place settled before the shares (no Hall spot stored) lands it at the middle.
         const old = createRegionRecord('region_before');
         old.kind = 'settled';
@@ -254,8 +257,8 @@ describe('⭐ the Guild Hall roams: on Grass or Stone, leaning to the middle, ne
 
 describe('⭐ what was measured from the middle is measured from where the Hall stands', () => {
     it('the band "further out" is from the Hall: today\'s numbers with the Hall at the middle', () => {
-        const mid = { x: 960, y: 520 };
-        for (const p of [{ x: 100, y: 500 }, { x: 1800, y: 80 }, { x: 960, y: 1000 }, { x: 700, y: 300 }]) {
+        const mid = MID;
+        for (const p of [{ x: 100, y: 500 }, { x: 1800, y: 80 }, { x: MID.x, y: 1000 }, { x: 700, y: 300 }]) {
             expect(campBand(p, 64, MAT, mid)).toBe(campBand(p, 64, MAT));
         }
         const hall = { x: 400, y: 300 };
@@ -264,7 +267,7 @@ describe('⭐ what was measured from the middle is measured from where the Hall 
         expect(campBand({ x: 64, y: 300 }, 64, MAT, hall)).toBeCloseTo(1, 9);
         expect(campBand({ x: MAT.w - 64, y: 300 }, 64, MAT, hall)).toBeCloseTo(1, 9);
         expect(campBand({ x: 400, y: MAT.h - 64 }, 64, MAT, hall)).toBeCloseTo(1, 9);
-        expect(campBand({ x: 1100, y: 300 }, 64, MAT, hall)).toBeCloseTo(700 / (1920 - 400 - 64), 9);
+        expect(campBand({ x: 1100, y: 300 }, 64, MAT, hall)).toBeCloseTo(700 / (MAT.w - 400 - 64), 9);
     });
 
     it('on places by shares a rare node stands far out from its Hall, and nothing stands in the Hall\'s ring', () => {
@@ -296,7 +299,7 @@ describe('⭐ what was measured from the middle is measured from where the Hall 
         const cell = strictCells().find(c => {
             const s = summaryOf(c);
             const h = layout(s, layoutOptions(s, c.seed >>> 0)).terrain.hall;
-            return Math.abs(h.x - 960) > 200;
+            return Math.abs(h.x - MID.x) > 200;
         });
         const region = World.writePlace(cell, { cellId: cell.id, save: false }).region;
         Atlas.travel(region.id, { save: false });
@@ -347,7 +350,8 @@ describe('⭐ each natural node on its own terrain, any dry ground when it is sq
         const tally = { rule: { n: 0, on: 0 }, none: { n: 0, on: 0 } };
         let stoneCells = 0;
         let allCells = 0;
-        for (const cell of strictCells().slice(0, 16)) {
+        // 40 places: on 16 the rates wander a few points with the sample (veins neutered 0.49 at 12 steps, 0.60 at 13).
+        for (const cell of strictCells().slice(0, 40)) {
             const summary = summaryOf(cell);
             for (const [key, extra] of [['rule', {}], ['none', { nodeTerrain: () => null }]]) {
                 const laid = layout(summary, { ...layoutOptions(summary, cell.seed >>> 0), ...extra });
@@ -428,7 +432,8 @@ const shoreAt = (laid) => {
 describe('⭐ camps stand in their fitting ground, with no outer band; any dry ground when there is no room', () => {
     it('a camp that fits Stone, Grass or the Shore stands there on every place of the sample', () => {
         newGame();
-        const cells = strictCells().slice(0, 14);
+        // 40 places: on 14 one camp more or less off its ground moves the rate past the bar (Stone 0.93 at 12 steps, 0.89 at 13).
+        const cells = strictCells().slice(0, 40);
         for (const ground of [TERRAIN.STONE, TERRAIN.GRASS, 'shore']) {
             let camps = 0;
             let on = 0;
