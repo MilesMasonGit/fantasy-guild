@@ -5,12 +5,12 @@ import * as HeroEffects from './HeroEffects.js';
 import * as ConsumptionSystem from './ConsumptionSystem.js';
 import { InventoryManager } from '../inventory/InventoryManager.js';
 import { getItem } from '../../config/registries/itemRegistry.js';
-import { EFFECTS } from '../../config/registries/effectRegistry.js';
+import { EFFECTS, effectsVersion } from '../../config/registries/effectRegistry.js';
 import { getGrid } from '../../config/registries/equipmentConstants.js';
 import { ROLE } from '../../config/registries/roleRegistry.js';
 import { isWorkMoment, workSkillOf } from '../core/consumableRule.js';
 import { statementsFromEntry, strengthenStatement } from '../effects/effectLibrary.js';
-import { KEYWORD } from '../effects/statements.js';
+import { KEYWORD, statementsOf } from '../effects/statements.js';
 import { EFFECT_TYPES, TARGET_CATEGORIES } from '../effects/constants.js';
 import { getGlobalAggregator } from '../effects/GuildModifiers.js';
 import * as TileModifiers from '../board/TileModifiers.js';
@@ -57,21 +57,23 @@ function landsOnHero(statement) {
 }
 
 function keepDose(itemId) {
+    // The library entries it is built from, the item's own references and the ones its rules apply:
+    // kept beside it, so an entry registered again rebuilds it, a dose or not.
+    const ids = new Set((getItem(itemId)?.effects || []).map(r => (typeof r === 'string' ? r : r?.effectId)).filter(Boolean));
     const kind = ConsumptionSystem.workDoseKindOf(itemId);
-    if (!kind) return NONE;
     const rules = [];
-    for (const statement of HeroEffects.itemStatements(itemId)) {
+    for (const statement of kind ? HeroEffects.itemStatements(itemId) : []) {
         if (statement?.keyword !== KEYWORD.APPLIES || !isWorkMoment(statement.when?.event)) continue;
         const effectId = statement.payload?.effectId;
+        if (effectId) ids.add(effectId);
         const entry = effectId ? EFFECTS[effectId] : null;
         if (!entry || !landsOnHero(statement)) continue;
         const provides = statementsFromEntry(entry, { effectId, scale: statement.payload.scale })
             .filter(s => s?.keyword === KEYWORD.PROVIDES);
         if (provides.length) rules.push({ skill: workSkillOf(statement.when), effectId, entry, provides });
     }
-    // The library entries it was built from, the item's own references and the ones its rules apply.
-    const ids = [...new Set([...(getItem(itemId)?.effects || []).map(r => (typeof r === 'string' ? r : r?.effectId)).filter(Boolean), ...rules.map(r => r.effectId)])];
-    return { kind, rules, ids, entries: ids.map(id => EFFECTS[id]) };
+    const list = [...ids];
+    return { kind, rules, ids: list, entries: list.map(id => EFFECTS[id]) };
 }
 
 function doseOf(itemId) {
@@ -133,6 +135,27 @@ function provides(statements, type) {
     return types.has(type);
 }
 
+/** The axis types some library entry provides, worked out again when the library changes. */
+let libraryVersion = -1;
+let libraryTypes = new Set();
+
+/**
+ * Whether any hero could hold `type` at all: a Guild Hall star gives it, or some library entry
+ * provides it (a hero's gear, perks, tools, doses and live effects all read library entries). The
+ * usual answer for a special no content carries, at the cost of one look.
+ */
+function anyoneMayHold(type) {
+    if (getGlobalAggregator().hasType(type)) return true;
+    if (libraryVersion !== effectsVersion()) {
+        libraryVersion = effectsVersion();
+        libraryTypes = new Set();
+        for (const entry of Object.values(EFFECTS)) {
+            for (const statement of statementsOf(entry)) if (statement?.keyword === KEYWORD.PROVIDES) libraryTypes.add(statement.payload?.type);
+        }
+    }
+    return libraryTypes.has(type);
+}
+
 /** Whether anything but a standing dose could give `hero` some `type` at `at`: a cheap no for most heroes. */
 function mayHold(hero, type, at) {
     if (getGlobalAggregator().hasType(type)) return true;
@@ -147,6 +170,7 @@ function mayHold(hero, type, at) {
  * doses included (see the module's note). 0 for nobody. Draws nothing.
  */
 export function heldOf(heroId, type, skill = null, at = undefined) {
+    if (!anyoneMayHold(type)) return 0;
     const hero = heroId ? HeroManager.getHero(heroId) : null;
     if (!hero) return 0;
     const standing = standingStatements(hero, type, skill, at);
@@ -161,6 +185,7 @@ export function heldOf(heroId, type, skill = null, at = undefined) {
  * dose that sat the cycle out gives it nothing. 0 for nobody. Draws nothing.
  */
 export function heldAt(heroId, type, skill, at) {
+    if (!anyoneMayHold(type)) return 0;
     const hero = heroId ? HeroManager.getHero(heroId) : null;
     if (!hero || !mayHold(hero, type, at)) return 0;
     return TileModifiers.resolveHeroAxis(at, type, 0, skill || TARGET_CATEGORIES.ALL, heroId);

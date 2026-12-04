@@ -309,6 +309,16 @@ describe('⚠️ without it, nothing changes and nothing is drawn', () => {
         expect(looks).toBeGreaterThan(0);
     });
 
+    it('the quick no (no content gives it) sees an effect registered after it answered', () => {
+        // No fixture of this file gives Treasure Find: the quick no answers first.
+        expect(heldOf(hero.id, EFFECT_TYPES.TREASURE_FIND, 'mining', null)).toBe(0);
+        registerEffects({ ws_fx_late_find: { id: 'ws_fx_late_find', name: 'Late Find', statements: [provides(EFFECT_TYPES.TREASURE_FIND, 7, 'mining')] } });
+        registerItems({ ws_late_ring: item('ws_late_ring', 'trinket', 'ws_fx_late_find', { stackable: false }) });
+        hero.equipment[1] = 'ws_late_ring';
+        InventoryManager.addItem('ws_late_ring', 1);
+        expect(heldOf(hero.id, EFFECT_TYPES.TREASURE_FIND, 'mining', null)).toBe(7);
+    });
+
     it('a level that falls short with no Overreach falls short by the same answer, whatever is carried', () => {
         hero.equipment[0] = 'ws_drink_swift';
         InventoryManager.addItem('ws_drink_swift', 3);
