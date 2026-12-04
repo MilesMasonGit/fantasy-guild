@@ -268,9 +268,11 @@ export class Page {
 /**
  * Launch headless Chrome. GPU stays ON: round 3 measured with the real GPU, and the graphics
  * process was the S2 bottleneck, so a software-rendered number would measure something else.
+ * `dpr`: device pixels a CSS pixel in every page (1.25 is Windows' 125 %): the window is `width`
+ * × `height` CSS px, so `dpr` times that in device pixels, and screenshots come in device pixels.
  * @returns {Promise<{ cdp: Cdp, newPage: () => Promise<Page>, info: object, close: () => Promise<object> }>}
  */
-export async function launchChrome({ width = 1600, height = 1000, headless = true, extraArgs = [] } = {}) {
+export async function launchChrome({ width = 1600, height = 1000, headless = true, extraArgs = [], dpr = 1 } = {}) {
     const exe = findChrome();
     tidyOnce();
     const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), PROFILE_PREFIX));
@@ -278,7 +280,7 @@ export async function launchChrome({ width = 1600, height = 1000, headless = tru
         `--user-data-dir=${profileDir}`,
         '--remote-debugging-port=0',
         ...(headless ? ['--headless=new'] : []),
-        `--window-size=${width},${height}`,
+        `--window-size=${Math.round(width * dpr)},${Math.round(height * dpr)}`,
         '--force-device-scale-factor=1',
         '--disable-background-timer-throttling',
         '--disable-renderer-backgrounding',
@@ -352,7 +354,7 @@ export async function launchChrome({ width = 1600, height = 1000, headless = tru
         const page = new Page(cdp, targetId, sessionId);
         await page.send('Page.enable');
         await page.send('Runtime.enable');
-        await page.setViewport(width, height, 1);
+        await page.setViewport(width, height, dpr);
         return page;
     }
 
