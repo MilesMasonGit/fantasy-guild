@@ -28,7 +28,7 @@ import { MatBoard } from '../ui/components/board/MatBoard.jsx';
 import {
     TASK_AREA_LAYERS, TASK_FADE_STEPS, TASK_FADE_STEP_PX, TASK_RING_PAD_PX,
     taskRingOf, taskJobsOf, taskJobsKey, taskRingTarget, createTaskRingSet, diskRows, dimRuns,
-    erodeRuns, fadeBands, fadeStrength, runsPath
+    erodeRuns, fadeBands, fadeStrength, runsPath, ringGroups, createTaskShapes
 } from '../ui/components/board/taskRing.js';
 
 /**
@@ -360,6 +360,99 @@ describe('⭐ the edge fades in whole art-pixel steps, only at the merged shape\
     });
 });
 
+describe('⭐ the areas worked out group by group tone exactly what the merged shape did', () => {
+    /** Every rectangle of a path (`runsPath`'s form) as `y:x0:len`. */
+    const rectsOf = (d) => [...(d || '').matchAll(/M(-?\d+) (-?\d+)h(\d+)v1h-?\d+z/g)].map(([, x, y, len]) => `${y}:${x}:${len}`);
+    /** The merged shape's paths, worked out whole as before. */
+    const whole = (rings) => {
+        const { bands, core } = fadeBands(dimRuns(rings));
+        return [...bands.map(runsPath), runsPath(core)];
+    };
+    /** Every band's rectangles over all groups, sorted, beside the merged shape's. */
+    const compare = (rings) => {
+        const groups = createTaskShapes()(rings);
+        const want = whole(rings);
+        const got = want.map((_, k) => groups.flatMap(g => rectsOf(g.shapes[k])).sort());
+        return { groups, got, want: want.map(d => rectsOf(d).sort()) };
+    };
+    let seed = 7;
+    const rand = () => {
+        seed = (seed * 1103515245 + 12345) % 2147483648;
+        return seed / 2147483648;
+    };
+    const ring = (id, cx, cy, px) => ({ id, cx, cy, px });
+
+    it('⭐ rectangle for rectangle, band by band, for every spacing round where two areas touch', () => {
+        for (const [pa, pb] of [[1, 1], [3, 2], [12, 9], [30, 24], [50, 1]]) {
+            const reach = Math.max(1, pa) + Math.max(1, pb);
+            for (let gap = -reach; gap <= reach + 4; gap++) {
+                for (const dy of [0, 1, Math.floor(reach / 2)]) {
+                    const rings = [ring('a', 0, 0, pa), ring('b', gap, dy, pb)];
+                    const { got, want } = compare(rings);
+                    expect(got).toEqual(want);
+                }
+            }
+        }
+    });
+
+    it('⭐ rectangle for rectangle on many random boards, apart, touching and overlapping', () => {
+        let split = 0;
+        for (let n = 0; n < 300; n++) {
+            const count = 1 + Math.floor(rand() * 9);
+            const rings = Array.from({ length: count }, (_, i) => ring(`t${i}`,
+                Math.floor(rand() * 400), Math.floor(rand() * 260), 1 + Math.floor(rand() * 60)));
+            const { groups, got, want } = compare(rings);
+            expect(got).toEqual(want);
+            if (groups.length > 1) split += 1;
+        }
+        // The boards are spread enough that most fall into more than one group.
+        expect(split).toBeGreaterThan(150);
+    });
+
+    it('no cell of one group is in or next to a cell of another', () => {
+        let clashes = 0;
+        for (let n = 0; n < 40; n++) {
+            const rings = Array.from({ length: 6 }, (_, i) => ring(`t${i}`,
+                Math.floor(rand() * 200), Math.floor(rand() * 140), 1 + Math.floor(rand() * 20)));
+            const owner = new Map();
+            ringGroups(rings).forEach((g, i) => {
+                for (const r of g) {
+                    for (const k of cellsInside(r)) {
+                        if (owner.has(k) && owner.get(k) !== i) clashes += 1;
+                        owner.set(k, i);
+                    }
+                }
+            });
+            for (const [k, i] of owner) {
+                const [x, y] = k.split(',').map(Number);
+                for (const [dx, dy] of [[1, 0], [0, 1]]) {
+                    const j = owner.get(`${x + dx},${y + dy}`);
+                    if (j !== undefined && j !== i) clashes += 1;
+                }
+            }
+        }
+        expect(clashes).toBe(0);
+    });
+
+    it('one group hands back its own strings, in the order the merged shape had them', () => {
+        const rings = [ring('a', 100, 100, 40), ring('b', 150, 110, 36)];
+        const groups = createTaskShapes()(rings);
+        expect(groups.map(g => g.id)).toEqual(['a']);
+        expect(groups[0].shapes).toEqual(whole(rings));
+    });
+
+    it('⭐ a group none of whose rings changed hands back the very strings of the call before', () => {
+        const shapesOf = createTaskShapes();
+        const still = [ring('a', 100, 100, 40), ring('b', 150, 110, 36)];
+        const first = shapesOf([...still, ring('c', 400, 100, 10)]);
+        const next = shapesOf([...still, ring('c', 400, 100, 11)]);
+        expect(next.map(g => g.id)).toEqual(['a', 'c']);
+        expect(next[0].shapes).toBe(first[0].shapes);
+        expect(next[1].shapes).not.toBe(first[1].shapes);
+        expect(next[1].shapes).toEqual(whole([ring('c', 400, 100, 11)]));
+    });
+});
+
 describe('TaskRings: toned on the ground, grown and shrunk per job, still at rest', () => {
     /** `again(jobs, z, resets)`: the mat's next render; `resets` stays as last given unless named. */
     const mount = (jobs) => {
@@ -458,6 +551,24 @@ describe('TaskRings: toned on the ground, grown and shrunk per job, still at res
         expect(changes).toEqual([]);
         expect(container.querySelector('[data-task-area-layer] path')).toBe(path);
         expect(frames.pending()).toBe(0);
+    });
+
+    it('⭐ while one area grows, an area apart from it is not drawn again: its paths are never set', () => {
+        const { container, again } = mount(A);
+        const stillPaths = new Set(container.querySelectorAll('[data-task-area-layer] path'));
+        expect(stillPaths.size).toBeGreaterThan(0);
+        const changes = [];
+        const watch = new MutationObserver(list => changes.push(...list));
+        watch.observe(container, { subtree: true, attributes: true, childList: true });
+        again([...A, job('b', 1400, 400)]);
+        for (let i = 0; i < 20; i++) frames.frame(16);
+        changes.push(...watch.takeRecords());
+        watch.disconnect();
+        expect(pxIn(container, 'b')).toBe(48);
+        // The new area's paths were added and set, frame by frame; none of the standing one's.
+        expect(changes.filter(m => m.type === 'attributes' && m.attributeName === 'd').length).toBeGreaterThan(10);
+        for (const m of changes) expect(stillPaths.has(m.target)).toBe(false);
+        for (const p of stillPaths) expect(p.isConnected).toBe(true);
     });
 
     it('every layer at the z it is handed; the wrapper makes no stacking context', () => {

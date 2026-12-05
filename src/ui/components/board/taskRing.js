@@ -291,3 +291,67 @@ export function fadeBands(rows, steps = TASK_FADE_STEPS, stepPx = TASK_FADE_STEP
 
 /** How strong band `k` of {@link fadeBands} is, 0 to 1: even steps up to the core's 1. */
 export const fadeStrength = (k, steps = TASK_FADE_STEPS) => (k + 1) / (steps + 1);
+
+/**
+ * The rings (`{ cx, cy, px }`) in groups no two of which share or touch a cell (four-neighbours),
+ * each group in the rings' order. A cell's fade band hangs only on its four neighbours, so a
+ * group's bands worked out alone are the merged shape's bands there, rectangle for rectangle.
+ * Judged by the rings' boxes: two rings that only might touch are grouped too.
+ * @template {{cx: number, cy: number, px: number}} R
+ * @param {R[]} rings
+ * @returns {R[][]}
+ */
+export function ringGroups(rings) {
+    const n = rings.length;
+    const up = Array.from({ length: n }, (_, i) => i);
+    const root = (i) => {
+        while (up[i] !== i) i = up[i] = up[up[i]];
+        return i;
+    };
+    // `diskRows` keeps every cell within its radius of the centre on both axes.
+    const reach = rings.map(r => Math.max(1, Math.round(r.px)));
+    for (let i = 0; i < n; i++) {
+        for (let j = i + 1; j < n; j++) {
+            const near = reach[i] + reach[j] + 1;
+            if (Math.abs(rings[i].cx - rings[j].cx) > near || Math.abs(rings[i].cy - rings[j].cy) > near) continue;
+            const a = root(i);
+            const b = root(j);
+            if (a !== b) up[Math.max(a, b)] = Math.min(a, b);
+        }
+    }
+    const groups = new Map();
+    for (let i = 0; i < n; i++) {
+        const g = root(i);
+        if (!groups.has(g)) groups.set(g, []);
+        groups.get(g).push(rings[i]);
+    }
+    return [...groups.values()];
+}
+
+/** One group's paths: its fade bands, outermost first, then its core (`runsPath` each). */
+export function groupShapes(rings) {
+    const { bands, core } = fadeBands(dimRuns(rings));
+    return [...bands.map(runsPath), runsPath(core)];
+}
+
+/**
+ * The areas' paths, group by group (`ringGroups`): `shapesOf(rings)` → `[{ id, shapes }]`, `id` the
+ * group's first ring's, `shapes` its {@link groupShapes}. A group is worked out again only when one
+ * of its rings changes; the others hand back the very strings of the call before, so while one area
+ * grows nothing else is redone or redrawn.
+ */
+export function createTaskShapes() {
+    let last = new Map();
+    return (rings) => {
+        const next = new Map();
+        const out = [];
+        for (const group of ringGroups(rings)) {
+            const key = group.map(r => `${r.cx},${r.cy},${r.px}`).join(' ');
+            const shapes = last.get(key) ?? groupShapes(group);
+            next.set(key, shapes);
+            out.push({ id: group[0].id, shapes });
+        }
+        last = next;
+        return out;
+    };
+}

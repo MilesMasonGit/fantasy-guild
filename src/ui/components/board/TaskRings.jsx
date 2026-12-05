@@ -7,7 +7,7 @@ import { MAT_EDGE } from './groundScreen.js';
 import { onFrame, isDrawingPaused } from './frameClock.js';
 import { prefersReducedMotion } from './fx/pixelSteps.js';
 import {
-    TASK_AREA_LAYERS, NO_RINGS, createTaskRingSet, taskRingTarget, dimRuns, fadeBands, fadeStrength, runsPath
+    TASK_AREA_LAYERS, NO_RINGS, createTaskRingSet, createTaskShapes, taskRingTarget, fadeStrength
 } from './taskRing.js';
 
 const NO_JOBS = Object.freeze([]);
@@ -15,14 +15,18 @@ const NO_JOBS = Object.freeze([]);
 const svgStyle = (z, blend) => (blend ? { zIndex: z, mixBlendMode: blend } : { zIndex: z });
 
 /**
- * The paths the areas draw, in art pixels from the mat's corner: the merged shape's fade bands,
- * outermost first, then its core. Worked out again only when the areas change: once per frame
- * while one grows or shrinks, never at rest.
+ * One group of areas' paths in one layer, in art pixels from the mat's corner: its fade bands,
+ * outermost first, then its core. A group that did not change hands back the same strings, so it
+ * renders nothing and its paths are not set again (a path's `d` is parsed whole on every set).
+ * ⚠️ Groups never share or touch a cell (`ringGroups`), so their paths side by side tone exactly
+ * what one path per band did.
  */
-function shapesOf(rings) {
-    const { bands, core } = fadeBands(dimRuns(rings));
-    return [...bands.map(runsPath), runsPath(core)];
-}
+const GroupPaths = memo(function GroupPaths({ shapes, opacity }) {
+    const last = shapes.length - 1;
+    return shapes.map((d, k) => (d ? (
+        <path key={k} data-task-band={k === last ? 'core' : k} d={d} fillOpacity={opacity * (k === last ? 1 : fadeStrength(k))} />
+    ) : null));
+});
 
 /**
  * The job areas: the ground round every job in progress (`taskRing.taskJobsOf`) toned like old
@@ -79,10 +83,10 @@ export const TaskRings = memo(function TaskRings({ jobs = NO_JOBS, z = MAT_Z.STA
         };
     }, [jobs, resets, artScale, set]);
 
-    const shapes = useMemo(() => shapesOf(rings), [rings]);
+    const [shapesOf] = useState(createTaskShapes);
+    const groups = useMemo(() => shapesOf(rings), [rings, shapesOf]);
     if (!rings.length) return null;
     const scale = `scale(${artScale})`;
-    const last = shapes.length - 1;
     return (
         <div
             data-task-rings
@@ -102,9 +106,7 @@ export const TaskRings = memo(function TaskRings({ jobs = NO_JOBS, z = MAT_Z.STA
                     style={svgStyle(z, layer.blend)}
                 >
                     <g transform={scale} shapeRendering="crispEdges" fill={layer.fill}>
-                        {shapes.map((d, k) => (d ? (
-                            <path key={k} data-task-band={k === last ? 'core' : k} d={d} fillOpacity={layer.opacity * (k === last ? 1 : fadeStrength(k))} />
-                        ) : null))}
+                        {groups.map(g => <GroupPaths key={g.id} shapes={g.shapes} opacity={layer.opacity} />)}
                     </g>
                 </svg>
             ))}
