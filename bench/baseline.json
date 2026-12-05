@@ -1,9 +1,9 @@
 {
   "meta": {
-    "commit": "129fc418c",
-    "branch": "bench/retake-1127-1300",
+    "commit": "e831c8607",
+    "branch": "eye/features-1128",
     "dirty": false,
-    "date": "2026-11-27T20:05:22.875Z",
+    "date": "2026-12-05T12:14:40.971Z",
     "node": "v24.11.1",
     "machine": "DESKTOP-IEM8MOS",
     "cpu": "Intel(R) Core(TM) i7-8700 CPU @ 3.20GHz",
@@ -22,55 +22,12 @@
       "acceptWorkChange": null,
       "events": false
     },
-    "note": "Medians of the timing runs, and each scenario's work fingerprint. Re-take on a quiet machine: npm run bench -- --save-baseline",
-    "workChanges": [
-      {
-        "ticket": "T-695",
-        "commit": "af93df59a",
-        "branch": "eye/features-1128",
-        "dirty": false,
-        "date": "2026-11-30T08:32:34.777Z",
-        "node": "v24.11.1",
-        "scenarios": {
-          "FS": [
-            "tokens",
-            "bankItems",
-            "heroXp",
-            "sprites",
-            "tokensHash",
-            "bankHash",
-            "heroHash",
-            "spriteHash",
-            "randomDraws"
-          ]
-        }
-      },
-      {
-        "ticket": "T-890",
-        "commit": "6e77f0437",
-        "branch": "feat/node-lifecycle",
-        "dirty": false,
-        "date": "2026-12-03T14:12:12.667Z",
-        "node": "v24.11.1",
-        "scenarios": {
-          "FS": [
-            "tokens",
-            "bankItems",
-            "heroXp",
-            "tokensHash",
-            "bankHash",
-            "heroHash",
-            "spriteHash",
-            "randomDraws"
-          ]
-        }
-      }
-    ]
+    "note": "Medians of the timing runs, and each scenario's work fingerprint. Re-take on a quiet machine: npm run bench -- --save-baseline"
   },
   "scenarios": {
     "S1": {
-      "p50": 0.035099999999602005,
-      "p99": 0.07879999999977372,
+      "p50": 0.03660000000036234,
+      "p99": 0.12789999999995416,
       "fingerprint": {
         "tokens": 6,
         "uses": 22942,
@@ -90,8 +47,8 @@
       }
     },
     "S2": {
-      "p50": 0.2802999999998974,
-      "p99": 0.6189999999996871,
+      "p50": 0.3120000000003529,
+      "p99": 0.8317999999999302,
       "fingerprint": {
         "tokens": 100,
         "uses": 124894,
@@ -111,8 +68,8 @@
       }
     },
     "S3": {
-      "p50": 0.7225000000003092,
-      "p99": 1.835700000000088,
+      "p50": 0.7636999999999716,
+      "p99": 2.4835000000002765,
       "fingerprint": {
         "tokens": 302,
         "uses": 706151,
@@ -132,10 +89,10 @@
       }
     },
     "S4": {
-      "arrivalsWorst": 8.444100000000162,
-      "landedP50": 0.20469999999977517,
-      "refusedWorst": 0.6915999999996529,
-      "shrinkMs": 25.74929999999995,
+      "arrivalsWorst": 8.25669999999991,
+      "landedP50": 0.209400000000187,
+      "refusedWorst": 0.8125,
+      "shrinkMs": 26.9384,
       "fingerprint": {
         "tokens": 122,
         "uses": 181240,
@@ -166,8 +123,8 @@
       }
     },
     "S5": {
-      "p50": 0.30680000000029395,
-      "p99": 0.7251999999998588,
+      "p50": 0.32150000000001455,
+      "p99": 0.8278999999997723,
       "fingerprint": {
         "tokens": 102,
         "uses": 125001,
@@ -187,8 +144,8 @@
       }
     },
     "S6": {
-      "p50": 0.273099999999431,
-      "p99": 0.5628999999998996,
+      "p50": 0.2992000000003827,
+      "p99": 0.679599999999482,
       "fingerprint": {
         "tokens": 100,
         "uses": 124105,
@@ -209,8 +166,8 @@
       }
     },
     "S7": {
-      "p50": 0.2134000000000924,
-      "p99": 0.43100000000004,
+      "p50": 0.22139999999990323,
+      "p99": 0.5171000000000276,
       "fingerprint": {
         "tokens": 38,
         "uses": 31291,
@@ -230,7 +187,7 @@
       }
     },
     "S8": {
-      "runMs": 1683.0220999999997,
+      "runMs": 1936.8197,
       "fingerprint": {
         "tokens": 100,
         "uses": 123159,
@@ -297,8 +254,8 @@
       }
     },
     "C240": {
-      "p50": 0.5244999999999891,
-      "p99": 0.8064999999996871,
+      "p50": 0.5550999999995838,
+      "p99": 0.9068999999999505,
       "fingerprint": {
         "tokens": 241,
         "uses": 279740,
@@ -318,8 +275,8 @@
       }
     },
     "C256": {
-      "p50": 0.5478000000002794,
-      "p99": 1.3611000000000786,
+      "p50": 0.5859000000000378,
+      "p99": 1.6161000000001877,
       "fingerprint": {
         "tokens": 250,
         "uses": 298860,
@@ -339,8 +296,8 @@
       }
     },
     "FS": {
-      "p50": 0.046199999999771535,
-      "p99": 0.1659999999997126,
+      "p50": 0.12590000000000146,
+      "p99": 0.3752999999996973,
       "fingerprint": {
         "tokens": 9,
         "uses": 0,

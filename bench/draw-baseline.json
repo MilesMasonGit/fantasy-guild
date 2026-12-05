@@ -1,14 +1,14 @@
 {
   "meta": {
-    "commit": "129fc418c",
-    "branch": "bench/retake-1127-1300",
+    "commit": "e831c8607",
+    "branch": "eye/features-1128",
     "dirty": {
       "src": false,
       "data": false,
       "bench": true,
       "public": false
     },
-    "date": "2026-11-27T20:08:42.404Z",
+    "date": "2026-12-05T12:18:21.223Z",
     "node": "v24.11.1",
     "machine": "DESKTOP-IEM8MOS",
     "cpu": "Intel(R) Core(TM) i7-8700 CPU @ 3.20GHz",
@@ -40,9 +40,9 @@
       "switchOnly": null,
       "ask": null
     },
-    "perfBuildS": 18.033,
+    "perfBuildS": 21.154,
     "chrome": {
-      "product": "Chrome/158.0.8127.37",
+      "product": "Chrome/158.0.8127.108",
       "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
       "gpu": {
         "device": "NVIDIA GeForce RTX 3060",
@@ -58,7 +58,7 @@
     "chromeClosed": {
       "exited": true,
       "profileRemoved": true,
-      "profileDir": "C:\\Users\\16048\\AppData\\Local\\Temp\\fg-bench-chrome-bD34FX"
+      "profileDir": "C:\\Users\\16048\\AppData\\Local\\Temp\\fg-bench-chrome-hddNZv"
     },
     "note": "Medians per condition and scene. Machine-specific: re-take on the owner's PC, machine quiet: npm run bench:draw -- --save-baseline"
   },
@@ -75,149 +75,149 @@
   "conditions": {
     "perf@1x": {
       "S1": {
-        "fps": 165,
-        "workP50": 0.3,
-        "workP99": 2.9,
+        "fps": 165.1,
+        "workP50": 0.41,
+        "workP99": 2.31,
         "inBudgetPct": 99.97,
         "tokens": 6,
-        "domNodes": 310,
+        "domNodes": 344,
         "n": 3
       },
       "S2": {
-        "fps": 153.7,
-        "workP50": 0.8,
-        "workP99": 8.2,
-        "inBudgetPct": 96.49,
+        "fps": 149.9,
+        "workP50": 1.11,
+        "workP99": 8.31,
+        "inBudgetPct": 96.32,
         "tokens": 100,
-        "domNodes": 1412,
+        "domNodes": 1394,
         "n": 3
       },
       "S3": {
-        "fps": 155.2,
-        "workP50": 1.1,
-        "workP99": 11.81,
-        "inBudgetPct": 92.61,
+        "fps": 153.7,
+        "workP50": 1.61,
+        "workP99": 9.81,
+        "inBudgetPct": 93.04,
         "tokens": 304,
-        "domNodes": 3079,
+        "domNodes": 3074,
         "n": 3
       },
       "bank": {
-        "fps": 151.1,
-        "workP50": 0.81,
-        "workP99": 10.21,
-        "inBudgetPct": 94.84,
+        "fps": 149.1,
+        "workP50": 1.21,
+        "workP99": 8.41,
+        "inBudgetPct": 95.88,
         "tokens": 100,
-        "domNodes": 2241,
+        "domNodes": 2201,
         "n": 3
       },
       "shop": {
-        "fps": 155.5,
-        "workP50": 0.9,
+        "fps": 150,
+        "workP50": 1.21,
         "workP99": 8.5,
-        "inBudgetPct": 96.73,
+        "inBudgetPct": 96.04,
         "tokens": 100,
-        "domNodes": 1537,
+        "domNodes": 1524,
         "n": 3
       },
       "notify": {
-        "fps": 152.6,
-        "workP50": 0.81,
-        "workP99": 8.31,
-        "inBudgetPct": 96.53,
+        "fps": 150.6,
+        "workP50": 1.11,
+        "workP99": 8.2,
+        "inBudgetPct": 96.34,
         "tokens": 100,
-        "domNodes": 1411,
+        "domNodes": 1395,
         "n": 3
       },
       "loot": {
-        "fps": 150.2,
-        "workP50": 1.41,
-        "workP99": 11.31,
-        "inBudgetPct": 94.46,
+        "fps": 148.1,
+        "workP50": 1.71,
+        "workP99": 10.4,
+        "inBudgetPct": 93.38,
         "tokens": 100,
-        "domNodes": 1654,
+        "domNodes": 1642,
         "n": 3
       },
       "inspect": {
-        "fps": 152.8,
-        "workP50": 0.91,
-        "workP99": 9.2,
-        "inBudgetPct": 94.6,
+        "fps": 151.1,
+        "workP50": 1.1,
+        "workP99": 8.11,
+        "inBudgetPct": 96.12,
         "tokens": 100,
-        "domNodes": 1643,
+        "domNodes": 1619,
         "n": 3
       }
     },
     "perf@4x": {
       "S1": {
         "fps": 164.9,
-        "workP50": 0.7,
-        "workP99": 5,
-        "inBudgetPct": 99.7,
+        "workP50": 1.1,
+        "workP99": 5.8,
+        "inBudgetPct": 99.3,
         "tokens": 6,
-        "domNodes": 311,
+        "domNodes": 343,
         "n": 3
       },
       "S2": {
-        "fps": 143.8,
-        "workP50": 3.41,
-        "workP99": 39.5,
-        "inBudgetPct": 68.67,
+        "fps": 133.9,
+        "workP50": 4.91,
+        "workP99": 37.31,
+        "inBudgetPct": 59.19,
         "tokens": 100,
-        "domNodes": 1393,
+        "domNodes": 1383,
         "n": 3
       },
       "S3": {
-        "fps": 126.4,
-        "workP50": 5.4,
-        "workP99": 40.41,
-        "inBudgetPct": 54.1,
+        "fps": 104.6,
+        "workP50": 7.1,
+        "workP99": 47.71,
+        "inBudgetPct": 45.95,
         "tokens": 304,
-        "domNodes": 3083,
+        "domNodes": 3078,
         "n": 3
       },
       "bank": {
-        "fps": 141.7,
-        "workP50": 3.3,
-        "workP99": 39.5,
-        "inBudgetPct": 67.85,
+        "fps": 125.5,
+        "workP50": 5.21,
+        "workP99": 39.7,
+        "inBudgetPct": 56.75,
         "tokens": 100,
-        "domNodes": 2249,
+        "domNodes": 2229,
         "n": 3
       },
       "shop": {
-        "fps": 141.6,
-        "workP50": 3.71,
-        "workP99": 52.3,
-        "inBudgetPct": 66.04,
+        "fps": 132.1,
+        "workP50": 4.71,
+        "workP99": 45.71,
+        "inBudgetPct": 60.35,
         "tokens": 100,
-        "domNodes": 1523,
+        "domNodes": 1513,
         "n": 3
       },
       "notify": {
-        "fps": 144.3,
-        "workP50": 3.51,
-        "workP99": 40.71,
-        "inBudgetPct": 68.61,
+        "fps": 137.7,
+        "workP50": 4.2,
+        "workP99": 33.8,
+        "inBudgetPct": 62.6,
         "tokens": 100,
-        "domNodes": 1406,
+        "domNodes": 1394,
         "n": 3
       },
       "loot": {
-        "fps": 120.2,
-        "workP50": 6.4,
-        "workP99": 48.71,
-        "inBudgetPct": 47.84,
+        "fps": 107.5,
+        "workP50": 7.9,
+        "workP99": 53.01,
+        "inBudgetPct": 39.41,
         "tokens": 100,
-        "domNodes": 1707,
+        "domNodes": 1708,
         "n": 3
       },
       "inspect": {
-        "fps": 142.9,
-        "workP50": 3.2,
-        "workP99": 37.01,
-        "inBudgetPct": 69.43,
+        "fps": 128.4,
+        "workP50": 5.01,
+        "workP99": 40.51,
+        "inBudgetPct": 57.18,
         "tokens": 100,
-        "domNodes": 1641,
+        "domNodes": 1607,
         "n": 3
       }
     }
