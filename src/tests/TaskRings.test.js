@@ -28,7 +28,7 @@ import { MatBoard } from '../ui/components/board/MatBoard.jsx';
 import {
     TASK_AREA_LAYERS, TASK_FADE_STEPS, TASK_FADE_STEP_PX, TASK_RING_PAD_PX,
     taskRingOf, taskJobsOf, taskJobsKey, taskRingTarget, createTaskRingSet, diskRows, dimRuns,
-    erodeRuns, fadeBands, fadeStrength, runsPath, ringGroups, createTaskShapes, STILL_GROUPS
+    erodeRuns, fadeBands, fadeStrength, runsPath, ringGroups, createTaskShapes
 } from '../ui/components/board/taskRing.js';
 
 /**
@@ -368,12 +368,9 @@ describe('⭐ the areas worked out group by group tone exactly what the merged s
         const { bands, core } = fadeBands(dimRuns(rings));
         return [...bands.map(runsPath), runsPath(core)];
     };
-    /**
-     * Every band's rectangles over all the paths drawn, sorted, beside the merged shape's: with
-     * `moving` the ids of the rings growing or shrinking (every group alone when all are).
-     */
-    const compare = (rings, moving = new Set(rings.map(r => r.id))) => {
-        const groups = createTaskShapes()(rings, moving);
+    /** Every band's rectangles over all groups, sorted, beside the merged shape's. */
+    const compare = (rings) => {
+        const groups = createTaskShapes()(rings);
         const want = whole(rings);
         const got = want.map((_, k) => groups.flatMap(g => rectsOf(g.shapes[k])).sort());
         return { groups, got, want: want.map(d => rectsOf(d).sort()) };
@@ -407,9 +404,6 @@ describe('⭐ the areas worked out group by group tone exactly what the merged s
             const { groups, got, want } = compare(rings);
             expect(got).toEqual(want);
             if (groups.length > 1) split += 1;
-            // Some of them moving, the rest drawn as one: the same rectangles again.
-            const some = compare(rings, new Set(rings.filter(() => rand() < 0.4).map(r => r.id)));
-            expect(some.got).toEqual(want);
         }
         // The boards are spread enough that most fall into more than one group.
         expect(split).toBeGreaterThan(150);
@@ -440,42 +434,22 @@ describe('⭐ the areas worked out group by group tone exactly what the merged s
         expect(clashes).toBe(0);
     });
 
-    it('one group hands back its own strings, in the order the merged shape had them, moving or still', () => {
+    it('one group hands back its own strings, in the order the merged shape had them', () => {
         const rings = [ring('a', 100, 100, 40), ring('b', 150, 110, 36)];
-        const moving = createTaskShapes()(rings, new Set(['b']));
-        expect(moving.map(g => g.id)).toEqual(['a']);
-        expect(moving[0].shapes).toEqual(whole(rings));
-        const still = createTaskShapes()(rings);
-        expect(still.map(g => g.id)).toEqual([STILL_GROUPS]);
-        expect(still[0].shapes).toEqual(whole(rings));
+        const groups = createTaskShapes()(rings);
+        expect(groups.map(g => g.id)).toEqual(['a']);
+        expect(groups[0].shapes).toEqual(whole(rings));
     });
 
-    it('⭐ at rest every area is drawn in one path a band, as one shape was', () => {
-        const rings = [ring('a', 100, 100, 40), ring('b', 400, 100, 20), ring('c', 700, 300, 30)];
+    it('⭐ a group none of whose rings changed hands back the very strings of the call before', () => {
         const shapesOf = createTaskShapes();
-        expect(ringGroups(rings)).toHaveLength(3);
-        const out = shapesOf(rings);
-        expect(out.map(g => g.id)).toEqual([STILL_GROUPS]);
-        expect(out[0].shapes).toHaveLength(TASK_FADE_STEPS + 1);
-        // Asked again unchanged, the very same strings.
-        expect(shapesOf(rings)[0].shapes).toBe(out[0].shapes);
-    });
-
-    it('⭐ while one area grows, the areas at rest hand back the very strings of the call before', () => {
-        const shapesOf = createTaskShapes();
-        const still = [ring('a', 100, 100, 40), ring('b', 150, 110, 36), ring('d', 100, 400, 30)];
-        const grows = new Set(['c']);
-        const first = shapesOf([...still, ring('c', 400, 100, 10)], grows);
-        const next = shapesOf([...still, ring('c', 400, 100, 11)], grows);
-        expect(next.map(g => g.id)).toEqual([STILL_GROUPS, 'c']);
+        const still = [ring('a', 100, 100, 40), ring('b', 150, 110, 36)];
+        const first = shapesOf([...still, ring('c', 400, 100, 10)]);
+        const next = shapesOf([...still, ring('c', 400, 100, 11)]);
+        expect(next.map(g => g.id)).toEqual(['a', 'c']);
         expect(next[0].shapes).toBe(first[0].shapes);
-        expect(next[0].shapes).toEqual(whole(still).map((_, k) => whole(still.slice(0, 2))[k] + whole(still.slice(2))[k]));
         expect(next[1].shapes).not.toBe(first[1].shapes);
         expect(next[1].shapes).toEqual(whole([ring('c', 400, 100, 11)]));
-        // Once it has grown, it joins the areas at rest: one path a band again.
-        const done = shapesOf([...still, ring('c', 400, 100, 11)]);
-        expect(done.map(g => g.id)).toEqual([STILL_GROUPS]);
-        expect(rectsOf(done[0].shapes[0]).sort()).toEqual(rectsOf(whole([...still, ring('c', 400, 100, 11)])[0]).sort());
     });
 });
 
@@ -579,35 +553,22 @@ describe('TaskRings: toned on the ground, grown and shrunk per job, still at res
         expect(frames.pending()).toBe(0);
     });
 
-    it('⭐ while one area grows, an area apart from it is not drawn again; grown, it joins the one path a band', () => {
+    it('⭐ while one area grows, an area apart from it is not drawn again: its paths are never set', () => {
         const { container, again } = mount(A);
         const stillPaths = new Set(container.querySelectorAll('[data-task-area-layer] path'));
-        expect(stillPaths.size).toBe(TASK_AREA_LAYERS.length * (TASK_FADE_STEPS + 1));
+        expect(stillPaths.size).toBeGreaterThan(0);
         const changes = [];
         const watch = new MutationObserver(list => changes.push(...list));
         watch.observe(container, { subtree: true, attributes: true, childList: true });
         again([...A, job('b', 1400, 400)]);
-        for (let i = 0; i < 12; i++) frames.frame(16);
+        for (let i = 0; i < 20; i++) frames.frame(16);
         changes.push(...watch.takeRecords());
         watch.disconnect();
-        const mid = pxIn(container, 'b');
-        expect(mid).toBeGreaterThan(0);
-        expect(mid).toBeLessThan(48);
+        expect(pxIn(container, 'b')).toBe(48);
         // The new area's paths were added and set, frame by frame; none of the standing one's.
         expect(changes.filter(m => m.type === 'attributes' && m.attributeName === 'd').length).toBeGreaterThan(10);
         for (const m of changes) expect(stillPaths.has(m.target)).toBe(false);
         for (const p of stillPaths) expect(p.isConnected).toBe(true);
-
-        frames.run(RING_GROW_MS + 32);
-        expect(pxIn(container, 'b')).toBe(48);
-        expect(frames.pending()).toBe(0);
-        const jobs = [job('a', 400, 400), job('b', 1400, 400)].map(j => taskRingTarget(j, SCALE));
-        const { bands, core } = fadeBands(dimRuns(jobs));
-        for (const layer of TASK_AREA_LAYERS) {
-            const paths = [...container.querySelectorAll(`${layerSel(layer)} path`)];
-            expect(paths).toHaveLength(TASK_FADE_STEPS + 1);
-            [...bands, core].forEach((rows, k) => expect(pathCells(paths[k].getAttribute('d'))).toEqual(runCells(rows)));
-        }
     });
 
     it('every layer at the z it is handed; the wrapper makes no stacking context', () => {

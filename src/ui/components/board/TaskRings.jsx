@@ -11,17 +11,13 @@ import {
 } from './taskRing.js';
 
 const NO_JOBS = Object.freeze([]);
-const STILL_VIEW = Object.freeze({ rings: NO_RINGS, moving: NO_JOBS });
-
-const sameIds = (a, b) => a.length === b.length && a.every((id, i) => id === b[i]);
 
 const svgStyle = (z, blend) => (blend ? { zIndex: z, mixBlendMode: blend } : { zIndex: z });
 
 /**
- * One moving group of areas' paths in one layer, or every group at rest end to end, in art pixels
- * from the mat's corner: the fade bands, outermost first, then the core. Paths that did not change
- * come back as the same strings, so they render nothing and are not set again (a path's `d` is
- * parsed whole on every set, and the graphics process draws a changed path from scratch).
+ * One group of areas' paths in one layer, in art pixels from the mat's corner: its fade bands,
+ * outermost first, then its core. A group that did not change hands back the same strings, so it
+ * renders nothing and its paths are not set again (a path's `d` is parsed whole on every set).
  * ⚠️ Groups never share or touch a cell (`ringGroups`), so their paths side by side tone exactly
  * what one path per band did.
  */
@@ -59,9 +55,7 @@ export const TaskRings = memo(function TaskRings({ jobs = NO_JOBS, z = MAT_Z.STA
     const mat = useMatSize();
     const artScale = boardScaleAt(useMatFit());
     const [set] = useState(createTaskRingSet);
-    // The rings to draw and which of them are growing or shrinking.
-    const [view, setView] = useState(STILL_VIEW);
-    const rings = view.rings;
+    const [rings, setRings] = useState(NO_RINGS);
 
     // A reset's jobs jump instead of growing. ⚠️ `resets` must come in the same render as those jobs
     // (the mat reads both in one update): a reset seen in a render of its own is spent there.
@@ -71,18 +65,13 @@ export const TaskRings = memo(function TaskRings({ jobs = NO_JOBS, z = MAT_Z.STA
         const snap = seenResets.current !== resets || isDrawingPaused() || prefersReducedMotion();
         seenResets.current = resets;
         const now = performance.now();
-        const show = (t) => {
-            const next = set.at(t);
-            const moving = set.movingIds(t);
-            setView(v => (v.rings === next && sameIds(v.moving, moving) ? v : { rings: next, moving }));
-        };
         set.aim(jobs.map(j => taskRingTarget(j, artScale)), now, snap);
-        show(now);
+        setRings(set.at(now));
         if (!set.moving(now)) return undefined;
         // `performance.now()`, as the reach ring: the tweens started on it.
         let stop = onFrame(() => {
             const t = performance.now();
-            show(t);
+            setRings(set.at(t));
             if (!set.moving(t) && stop) {
                 stop();
                 stop = null;
@@ -95,7 +84,7 @@ export const TaskRings = memo(function TaskRings({ jobs = NO_JOBS, z = MAT_Z.STA
     }, [jobs, resets, artScale, set]);
 
     const [shapesOf] = useState(createTaskShapes);
-    const groups = useMemo(() => shapesOf(view.rings, new Set(view.moving)), [view, shapesOf]);
+    const groups = useMemo(() => shapesOf(rings), [rings, shapesOf]);
     if (!rings.length) return null;
     const scale = `scale(${artScale})`;
     return (

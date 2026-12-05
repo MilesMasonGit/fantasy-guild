@@ -144,12 +144,6 @@ export function createTaskRingSet() {
         moving(now) {
             for (const r of rings.values()) if (r.tween.ms > 0 && now < r.tween.at + r.tween.ms) return true;
             return false;
-        },
-        /** The ids of the rings still growing or shrinking at `now`, in the set's order. */
-        movingIds(now) {
-            const out = [];
-            for (const r of rings.values()) if (r.tween.ms > 0 && now < r.tween.at + r.tween.ms) out.push(r.id);
-            return out;
         }
     };
 }
@@ -340,41 +334,24 @@ export function groupShapes(rings) {
     return [...bands.map(runsPath), runsPath(core)];
 }
 
-/** The id {@link createTaskShapes} gives the paths of every group at rest; never a Token's. */
-export const STILL_GROUPS = '~still';
-
-const NO_IDS = Object.freeze(new Set());
-
 /**
- * The areas' paths, group by group (`ringGroups`): `shapesOf(rings, moving)` → `[{ id, shapes }]`,
- * `shapes` the group's {@link groupShapes}. Every group none of whose rings is in `moving` (ids of
- * rings growing or shrinking) is drawn as one, `id` {@link STILL_GROUPS}, its paths theirs end to
- * end; each moving group stands alone, `id` its first ring's. A group is worked out again only when
- * one of its rings changes, and the still paths only when the still groups do, so while one area
- * grows only its own paths change; at rest there is one path a band, as many as one shape had.
+ * The areas' paths, group by group (`ringGroups`): `shapesOf(rings)` → `[{ id, shapes }]`, `id` the
+ * group's first ring's, `shapes` its {@link groupShapes}. A group is worked out again only when one
+ * of its rings changes; the others hand back the very strings of the call before, so while one area
+ * grows nothing else is redone or redrawn.
  */
 export function createTaskShapes() {
     let last = new Map();
-    let still = { key: null, shapes: null };
-    return (rings, moving = NO_IDS) => {
+    return (rings) => {
         const next = new Map();
         const out = [];
-        const rest = [];
         for (const group of ringGroups(rings)) {
             const key = group.map(r => `${r.cx},${r.cy},${r.px}`).join(' ');
             const shapes = last.get(key) ?? groupShapes(group);
             next.set(key, shapes);
-            if (group.some(r => moving.has(r.id))) out.push({ id: group[0].id, shapes });
-            else rest.push({ key, shapes });
+            out.push({ id: group[0].id, shapes });
         }
         last = next;
-        if (rest.length) {
-            const key = rest.map(g => g.key).join('|');
-            if (key !== still.key) {
-                still = { key, shapes: rest[0].shapes.map((_, k) => rest.map(g => g.shapes[k]).join('')) };
-            }
-            out.unshift({ id: STILL_GROUPS, shapes: still.shapes });
-        }
         return out;
     };
 }
