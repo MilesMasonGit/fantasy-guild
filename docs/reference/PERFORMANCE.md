@@ -1699,3 +1699,55 @@ and the gate's 20 % is crossed only together with the machine's own 7 to 14 %; t
 **Still open.** S2's style passes restyle about 18 % more elements a second than the control's (1,364
 against 1,152 at 1×, one window each), unexplained; the two-axis walker glide is the first suspect.
 
+
+### Job areas worked out group by group (same night, 6548383cb)
+
+**What it cost.** While any job area grew or shrank (a job starting or ending: 250 ms, a step most
+frames), and whenever an area moved or resized, the whole merged shape of every area was worked
+out again (`fadeBands`: twelve erosions of every row) and each of the four tone layers' seven band
+paths was set again whole: 28 path strings of about 20 KB each on S2. Chrome parses a path's `d`
+whole on every set, and the graphics process draws a changed path from scratch. On S3 at 1×, of the
+main thread's 340 ms a second, `taskRing.js` took 17 to 19, `setAttribute` 11 to 13 and React's
+commit about 13; the graphics process's main thread was busy 550 ms a second.
+
+**The change.** The areas split into groups no two of which share or touch a cell (`ringGroups`,
+judged by the rings' boxes; a cell's band hangs only on its four neighbours, so a group's bands
+worked out alone are the merged shape's, rectangle for rectangle). Each group's band strings are
+kept (`createTaskShapes`) and worked out again only when one of its rings changes; the strings are
+joined end to end into one path a band, as before. Tests: the joined rectangles equal the merged
+shape's band by band, for two areas swept through every spacing round touching and for 300 random
+boards; no two groups touch; a group whose rings did not change hands back the same strings; on the
+mat, one path a band tones exactly the merged shape while an area grows beside another. Neutered
+(groups split one cell too eagerly, never grouped, always one group, or only the first group drawn):
+each fails.
+
+**Pixels.** One path a band of the same rectangles in another order draws the same pixels: 32 pages
+(8 random boards with a pair one art pixel apart, at fits 0.68, 0.74, 0.85 and 1, art scale 2, the
+four blended layers over a patterned ground) screenshot in Chrome 158 on the real GPU, the old
+paths against the joined ones, every one byte for byte the same.
+
+**Numbers, same night against 048652104** (`bench:draw --ab`, A B B A, medians; frame work, ms):
+
+| | S2 1×: p50, p99 | S3 1×: p50, p99 | S2 4×: p50, p99 | S3 4×: p50, p99 |
+|---|---|---|---|---|
+| job areas by group | 1.06, 7.80 | 1.40, 10.00 | 4.46, 35.1 | 6.50, 43.9 |
+| before | 1.10, 8.91 | 1.40, 10.20 | 4.60, 43.1 | 6.65, 56.7 |
+
+fps level (S2 150 against 152 at 1×, S3 154 against 154). `bench:profile`, S3 at 1×, A B B A, ms a
+second: main thread busy 327, 318 against 341, 344; script 72, 65 against 93, 93; `taskRing.js`
+0.9, 1.6 against 17.8, 19.0; React 5, 10 against 13, 17. `setAttribute` (11 to 13) and the graphics
+process (547 to 572) unchanged: every band is still set whole while an area moves.
+
+**An owner option: one path a group (4be50ff23, reverted by 6548383cb).** Drawing each group in
+paths of its own means a growing area sets and redraws only its own small paths, the others none.
+Same night against 048652104: no frames dropped at 1× (S2 164 fps against 152, S3 164 against 154;
+frame work p99 5.96 against 8.71 and 9.30 against 10.76, p50 level), at 4× S2 p99 26.5 against
+48.0, S3 42.4 against 57.9 (S3's p50 read 8.26 and 7.25 against 6.60 and 6.75 in two runs, inside
+the throttle's spread); S3 1× profile: script 63, 61 against 95, 90 ms a second, the graphics
+process's main thread 362, 304 against 553, 551. But Chrome draws a band's edge a pixel differently
+when its rectangles come in a smaller path: in 6 of 32 pages above, 3 to 7 screen pixels differ by
+up to 23 levels in 255 (inside one small area, at fits 0.68 to 0.85; none at fit 1). Not visible as
+such, but not the same pixels, so it is not built. A middle way was measured and dropped: groups at
+rest joined in one path a band, moving groups alone (05441bcc7, reverted by a2c682f64): an area that
+moves or resizes without growing re-sets the joined paths, and it dropped frames again (157.6 fps
+against 164.2 for one path a group, S2 1×).
