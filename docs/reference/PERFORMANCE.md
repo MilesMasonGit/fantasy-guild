@@ -1690,7 +1690,11 @@ on S2, 1.6 on S3): it now lands where the frame lays out anyway.
 0.882 ms a tick. The control itself reads 2.0–2.2 against the baseline's 1.84: most of the rise is the
 machine. The 3 % the profile finds is spread thin over the new features' checks (the spawners' counts and
 alerts, timed changes, the tile modifiers' hero contributions, the auto picks at 0.005 ms a tick), none
-above 0.01 ms a tick: nothing to fix there.
+above 0.01 ms a tick: nothing to fix there. `npm run bench -- --compare` back to back, the branch with the
+fix and then the control with the same `baseline.json`, p99 against the baseline: S2 1.22 and 1.07, S3
+1.26 and 1.08, S5 1.25 and 1.13, S6 1.28 and 1.14, S7 1.26 and 1.28, S1 1.85 and 1.28 (0.146 and 0.101
+ms); p50 within 1.09 on both. The branch's p99 is 10 to 17 % over the control's on the busy scenarios
+and the gate's 20 % is crossed only together with the machine's own 7 to 14 %; the work is the same.
 
 **Still open.** S2's style passes restyle about 18 % more elements a second than the control's (1,364
 against 1,152 at 1×, one window each), unexplained; the two-axis walker glide is the first suspect.
