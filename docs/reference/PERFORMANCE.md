@@ -1628,3 +1628,159 @@ and 0–0.4 ms; `workPlate` off 1.5 and 0.6; `dock` off 1.8 and 1.7 (at 1× on `
 each way, none of it above the noise); `walkDraw` off 1.8 and 3.0; `heroAnim` off 0.5 and 0.8.
 
 **T-287's safe parts** (director, 2026-11-03 16:40; `bench:draw --only=enemies80 --cpu=3.2 --slowdown-target=4 --ab`, A B B A, a8245248 against 02167383, engine work the same): one clean pair, 48.6 fps and 19.10 ms after, 48.3 fps and 18.61 ms before; the other pair is throttle drift (4.4–5× delivered on the after side, 3.6–4.1× on the before side), so its median of 36.3 and 39.6 fps says nothing. The census's gain is the count, about 2,830 Token visits a tick to 0 for that question, too small to show in a frame on this board. The loot flight alone against the census alone: 36.4 fps both ways.
+
+## The frame-cost check (2026-12-05)
+
+The director's draw bench of 4 Dec read the typical frame's work up 20 to 50 % on every scene against
+the baseline of 27 Nov (129fc418c), with the engine doing the same work. An engineer's night on a quiet
+PC (no other agents, the owner asleep): the baseline's commit built in its own worktree and served
+beside the eye branch (dd9161f70), `bench:draw --ab`, A B B A, Chrome 158.0.8127.108, 1600 × 1000.
+
+**The rise in the typical frame is drift, not code.** Frame work p50, ms, medians of A B B A:
+
+| Scene | 1×: baseline (27 Nov) | 1×: control tonight | 1×: eye branch | 4×: baseline | 4×: control | 4×: eye branch |
+|---|---|---|---|---|---|---|
+| S1 quiet | 0.30 | 0.41 | 0.30 | 0.70 | 1.01 | 1.00 |
+| S2 realistic | 0.80 | 1.01 | 1.06 | 3.41 | 4.41 | 4.11 |
+| S3 torture | 1.10 | 1.41 | 1.25 | 5.40 | 6.00 | 7.46 |
+| S2 + Bank | 0.81 | 1.16 | 1.31 | 3.30 | 4.00 | 4.90 |
+| S2 + Shop | 0.90 | 1.10 | 1.25 | 3.71 | 4.11 | 4.65 |
+| S2 + notifications | 0.81 | 1.10 | 1.10 | 3.51 | 4.75 | 4.81 |
+| S2 + loot | 1.41 | 1.85 | 1.76 | 6.40 | 7.51 | 7.96 |
+| S2 + hero sheet | 0.91 | 1.30 | 1.20 | 3.20 | 4.86 | 4.56 |
+
+The baseline's own commit reads as high tonight as the eye branch: Chrome has updated twice since the
+baseline (158.0.8127.37 then, .89 on 4 Dec, .108 tonight). At 1× every scene is level with the
+control; at 4× S3 and the Bank read higher on the eye branch in this run (the next run read S3 at 4×
+7.55 fixed against 8.10 unfixed), which stays unproven. A draw baseline taken tonight would compare
+like with like again; that is the director's call.
+
+**The real regression was the engine tick inside the page.** The Perf HUD's tick p99 was two to three
+times the control's on every S2-based scene and S3, in every window, at both rates (1× S2 3.6 against
+1.7 ms, S3 6.3 against 2.5; 4× S3 30 against 10), the p50 the same. `bench:profile` named it: layout
+forced inside the game's timer task, 1.21 ms a second on S2 and 2.47 on S3, none on the control, and a
+CPU profile's slow ticks ran `fightWatch` → `fightFloats.playFloat` → `placeSplashLines` →
+`getBoundingClientRect` (2.45 ms of one 3.65 ms tick at 1× on S2). Each fight splash measured its own
+lines in the tick that played it, so every hit laid the whole page out on top of the frame's own
+layout; it came with the splashes set on whole screen pixels by measure (b313c3d9e, 3 Dec).
+
+**The fix** (d59c7ddad): the splashes a tick plays are measured in the next frame, all together, every
+line read before any block is sized (`placeSplashBatch`); their drops go on the layer in the tick,
+hidden, and start in that frame, which is the frame that first draws the splash (an animation made in a
+task and one made in the next frame's callbacks start at the same time: 20 of 20 in Chrome). The same
+night, A = the fix, B = dd9161f70, A B B A, the Perf HUD's tick p99 per window, ms:
+
+| Scene | 1×: fix | 1×: before | 4×: fix | 4×: before |
+|---|---|---|---|---|
+| S2 realistic | 2.4, 1.7 | 3.7, 4.7 | 9.1, 8.6 | 19.2, 18.7 |
+| S3 torture | 2.4, 2.4 | 7.0, 5.7 | 13.3, 13.8 | 39.5, 33.8 |
+| `fights8` (8 fights on the 128 board) | 2.7, 1.7 | 7.3, 12.7 | 8.1, 6.9 | 34.8, 36.4 |
+
+The control's was 1.6, 1.8 (S2) and 2.7, 2.3 (S3) at 1×, 7.5, 9.8 and 10.5, 10.0 at 4×: back to its
+level. Frame work p99 (medians): `fights8` 5.96 against 7.41 ms at 1×, 25.7 against 34.5 at 4×; S3
+9.41 against 11.85 at 1×, 64.0 against 72.8 at 4×; S2 level. Frame work p50 level everywhere (within
+±0.5 ms at 4×, both ways). One profile window each, S3 at 1×: layout 24.3 → 20.7 ms a second, 39.2 →
+29.3 layouts a second. The read itself still costs a layout in the frame's callbacks (1.2 ms a second
+on S2, 1.6 on S3): it now lands where the frame lays out anyway.
+
+**The engine bench** (`npm run bench -- --only=S1,S3`, five runs a side, A B B A, then `--only=S3
+--cpu-prof`, A B B A): the same work exactly (every fingerprint, 8.9 events a tick). S1 level (p99 0.108,
+0.129 against 0.130, 0.104 ms). S3 p99 2.36, 2.22, 2.41, 2.30 against the control's 2.01, 2.17, 2.16,
+2.16 ms (about 8 % up, under the 20 % gate), p50 1–3 % up, `board_runner` 0.919, 0.901 against 0.886,
+0.882 ms a tick. The control itself reads 2.0–2.2 against the baseline's 1.84: most of the rise is the
+machine. The 3 % the profile finds is spread thin over the new features' checks (the spawners' counts and
+alerts, timed changes, the tile modifiers' hero contributions, the auto picks at 0.005 ms a tick), none
+above 0.01 ms a tick: nothing to fix there. `npm run bench -- --compare` back to back, the branch with the
+fix and then the control with the same `baseline.json`, p99 against the baseline: S2 1.22 and 1.07, S3
+1.26 and 1.08, S5 1.25 and 1.13, S6 1.28 and 1.14, S7 1.26 and 1.28, S1 1.85 and 1.28 (0.146 and 0.101
+ms); p50 within 1.09 on both. The branch's p99 is 10 to 17 % over the control's on the busy scenarios
+and the gate's 20 % is crossed only together with the machine's own 7 to 14 %; the work is the same.
+
+**Still open then.** S2's style passes restyled about 18 % more elements a second than the control's
+(1,364 against 1,152 at 1×, one window each); the two-axis walker glide was the first suspect. Not the
+glide, and within one window's spread: see "S2's restyled elements" below.
+
+
+### Job areas worked out group by group (same night, 6548383cb)
+
+**What it cost.** While any job area grew or shrank (a job starting or ending: 250 ms, a step most
+frames), and whenever an area moved or resized, the whole merged shape of every area was worked
+out again (`fadeBands`: twelve erosions of every row) and each of the four tone layers' seven band
+paths was set again whole: 28 path strings of about 20 KB each on S2. Chrome parses a path's `d`
+whole on every set, and the graphics process draws a changed path from scratch. On S3 at 1×, of the
+main thread's 340 ms a second, `taskRing.js` took 17 to 19, `setAttribute` 11 to 13 and React's
+commit about 13; the graphics process's main thread was busy 550 ms a second.
+
+**The change.** The areas split into groups no two of which share or touch a cell (`ringGroups`,
+judged by the rings' boxes; a cell's band hangs only on its four neighbours, so a group's bands
+worked out alone are the merged shape's, rectangle for rectangle). Each group's band strings are
+kept (`createTaskShapes`) and worked out again only when one of its rings changes; the strings are
+joined end to end into one path a band, as before. Tests: the joined rectangles equal the merged
+shape's band by band, for two areas swept through every spacing round touching and for 300 random
+boards; no two groups touch; a group whose rings did not change hands back the same strings; on the
+mat, one path a band tones exactly the merged shape while an area grows beside another. Neutered
+(groups split one cell too eagerly, never grouped, always one group, or only the first group drawn):
+each fails.
+
+**Pixels.** One path a band of the same rectangles in another order draws the same pixels: 32 pages
+(8 random boards with a pair one art pixel apart, at fits 0.68, 0.74, 0.85 and 1, art scale 2, the
+four blended layers over a patterned ground) screenshot in Chrome 158 on the real GPU, the old
+paths against the joined ones, every one byte for byte the same.
+
+**Numbers, same night against 048652104** (`bench:draw --ab`, A B B A, medians; frame work, ms):
+
+| | S2 1×: p50, p99 | S3 1×: p50, p99 | S2 4×: p50, p99 | S3 4×: p50, p99 |
+|---|---|---|---|---|
+| job areas by group | 1.06, 7.80 | 1.40, 10.00 | 4.46, 35.1 | 6.50, 43.9 |
+| before | 1.10, 8.91 | 1.40, 10.20 | 4.60, 43.1 | 6.65, 56.7 |
+
+fps level (S2 150 against 152 at 1×, S3 154 against 154). `bench:profile`, S3 at 1×, A B B A, ms a
+second: main thread busy 327, 318 against 341, 344; script 72, 65 against 93, 93; `taskRing.js`
+0.9, 1.6 against 17.8, 19.0; React 5, 10 against 13, 17. `setAttribute` (11 to 13) and the graphics
+process (547 to 572) unchanged: every band is still set whole while an area moves.
+
+**An owner option: one path a group (4be50ff23, reverted by 6548383cb).** Drawing each group in
+paths of its own means a growing area sets and redraws only its own small paths, the others none.
+Same night against 048652104: no frames dropped at 1× (S2 164 fps against 152, S3 164 against 154;
+frame work p99 5.96 against 8.71 and 9.30 against 10.76, p50 level), at 4× S2 p99 26.5 against
+48.0, S3 42.4 against 57.9 (S3's p50 read 8.26 and 7.25 against 6.60 and 6.75 in two runs, inside
+the throttle's spread); S3 1× profile: script 63, 61 against 95, 90 ms a second, the graphics
+process's main thread 362, 304 against 553, 551. But Chrome draws a band's edge a pixel differently
+when its rectangles come in a smaller path: in 6 of 32 pages above, 3 to 7 screen pixels differ by
+up to 23 levels in 255 (inside one small area, at fits 0.68 to 0.85; none at fit 1). Not visible as
+such, but not the same pixels, so it is not built. A middle way was measured and dropped: groups at
+rest joined in one path a band, moving groups alone (05441bcc7, reverted by a2c682f64): an area that
+moves or resizes without growing re-sets the joined paths, and it dropped frames again (157.6 fps
+against 164.2 for one path a group, S2 1×).
+
+### Forced layouts left as they are (same night)
+
+All of them together are small: on S3 at 1× (6548383cb) Chrome was made to work out style and layout
+early for 4.3 ms a second of the main thread's 320, on S2 2.7. By where it was asked for (ms a second,
+S3 then S2):
+
+- **The fight splashes' measuring** (`splashPlace.placeSplashBatch` in the frame clock): 1.6, 1.2.
+  Upper bound measured on fights8 at 1× (A B B A, the reads replaced by fixed sizes, an experiment
+  only): forced style and layout 6.3 and 5.8 ms a second fell to 0, but layout fell only 24.1, 23.6 to
+  21.5, 21.6 and style 36.5, 34.8 to 35.0, 34.4: the frame works most of it out anyway, a few
+  milliseconds earlier. Main thread busy 242, 220 against 225, 228: inside the noise. A cache of sizes
+  by text, style and fit would win those 2 to 3 ms a second on the busiest fight board, but it must
+  follow the fonts loading, the font setting, the root font size, `--fx-scale`, the device pixel ratio
+  and the glyph pictures, or a splash lands a pixel off. Not built.
+- **React's commits** (the scheduler's task and the commit's microtasks): 2.1, 1.0. Mostly the item
+  stub column: its glide reads every stub's place on each render (`useStubGlide`, first-last-invert-play
+  needs that read) and `measure` reads the column's height. No case where the read can go without
+  changing how the stubs move. Not built.
+- **The loot flights' landing spots** (`ParticleOverlay` loop: `stubLanding.placeFlights`,
+  `_readNotice`): 0.6, 0.5. Keeping the spots between frames could land a flight on a stub that has
+  moved. Not built.
+
+### S2's restyled elements (same night)
+
+`bench:profile` S2 at 1×, A B B A, A = 1646ad0f3^ (one transition a box, jumping on the longer axis),
+B = 1646ad0f3 (the two-axis walker glide), elements restyled a second: A 1,150 and 1,481, B 1,467 and
+1,308; style passes 151, 132 against 131, 142; style 29.2, 28.9 against 28.7, 27.7 ms a second. No
+difference between the two: the spread from one 6-second window to the next (1,150 to 1,481) is wider
+than the 18 % first seen. It follows what the window holds: the two windows with about twice the job
+area work (`taskRing.js` 9.8 and 10.0 ms a second, against 5.4 and 4.7) restyled 1,467 and 1,481.
+Nothing to fix; a restyle count from S2 needs several windows each side before it means anything.

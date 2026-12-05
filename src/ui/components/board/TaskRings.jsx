@@ -7,7 +7,7 @@ import { MAT_EDGE } from './groundScreen.js';
 import { onFrame, isDrawingPaused } from './frameClock.js';
 import { prefersReducedMotion } from './fx/pixelSteps.js';
 import {
-    TASK_AREA_LAYERS, NO_RINGS, createTaskRingSet, taskRingTarget, dimRuns, fadeBands, fadeStrength, runsPath
+    TASK_AREA_LAYERS, NO_RINGS, createTaskRingSet, createTaskShapes, taskRingTarget, fadeStrength
 } from './taskRing.js';
 
 const NO_JOBS = Object.freeze([]);
@@ -16,12 +16,16 @@ const svgStyle = (z, blend) => (blend ? { zIndex: z, mixBlendMode: blend } : { z
 
 /**
  * The paths the areas draw, in art pixels from the mat's corner: the merged shape's fade bands,
- * outermost first, then its core. Worked out again only when the areas change: once per frame
- * while one grows or shrinks, never at rest.
+ * outermost first, then its core, one path a band. Worked out group by group (`createTaskShapes`):
+ * while one area grows or shrinks, only its group is worked out again, the others' strings reused.
+ * ⚠️ One path a band, every group's rectangles end to end, never a path per group: Chrome draws a
+ * band's edge a pixel differently when the same rectangles come in a smaller path (measured: a few
+ * pixels, up to 23 levels in 255, at fits of 0.68 to 0.85), and one path a band is pixel for pixel
+ * what the merged shape drew.
  */
-function shapesOf(rings) {
-    const { bands, core } = fadeBands(dimRuns(rings));
-    return [...bands.map(runsPath), runsPath(core)];
+function joinGroups(groups) {
+    if (groups.length === 1) return groups[0].shapes;
+    return groups.length ? groups[0].shapes.map((_, k) => groups.map(g => g.shapes[k]).join('')) : [];
 }
 
 /**
@@ -79,7 +83,8 @@ export const TaskRings = memo(function TaskRings({ jobs = NO_JOBS, z = MAT_Z.STA
         };
     }, [jobs, resets, artScale, set]);
 
-    const shapes = useMemo(() => shapesOf(rings), [rings]);
+    const [shapesOf] = useState(createTaskShapes);
+    const shapes = useMemo(() => joinGroups(shapesOf(rings)), [rings, shapesOf]);
     if (!rings.length) return null;
     const scale = `scale(${artScale})`;
     const last = shapes.length - 1;

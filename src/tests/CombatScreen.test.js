@@ -345,6 +345,15 @@ describe('the panel, the plate and the floats read the real fight', () => {
         let calls;
         let restore;
         let host;
+        // Animation frames only when the test runs one (`frame()`): a splash is measured and
+        // centred in the frame after the tick that played it.
+        let frames;
+        let restoreFrames;
+        const frame = () => {
+            const due = [...frames.values()];
+            frames.clear();
+            for (const cb of due) cb(performance.now());
+        };
         beforeEach(() => {
             calls = [];
             const proto = window.Element.prototype;
@@ -356,17 +365,36 @@ describe('the panel, the plate and the floats read the real fight', () => {
                 return a;
             };
             restore = () => { if (had) proto.animate = original; else delete proto.animate; };
+            // Pausing drawing cancels any frame the clock asked of the page's own clock; resuming asks
+            // again, of these.
+            setDrawingPaused(true);
+            frames = new Map();
+            let nextFrame = 0;
+            const { requestAnimationFrame: raf, cancelAnimationFrame: caf } = globalThis;
+            globalThis.requestAnimationFrame = (cb) => { frames.set(++nextFrame, cb); return nextFrame; };
+            globalThis.cancelAnimationFrame = (id) => { frames.delete(id); };
+            restoreFrames = () => { globalThis.requestAnimationFrame = raf; globalThis.cancelAnimationFrame = caf; };
+            setDrawingPaused(false);
             host = document.createElement('div');
             document.body.appendChild(host);
             MatFx.attachFxHost(host, 2);
         });
-        afterEach(() => { MatFx.attachFxHost(null); host.remove(); restore(); });
+        afterEach(() => {
+            frame();
+            setDrawingPaused(true);
+            restoreFrames();
+            setDrawingPaused(false);
+            MatFx.attachFxHost(null);
+            host.remove();
+            restore();
+        });
 
         it('⭐ splash over the middle of the fighter they land on, still: white on the enemy (on the strike frame), red on the hero', () => {
             const { heroId, enemyId } = buildFight();
             const stop = watchFightFloats();
             runUntil(() => calls.some(c => c.el.getAttribute('data-fight-float-on') === 'hero')
                 && calls.some(c => c.el.getAttribute('data-fight-float-on') === 'enemy'), 60);
+            frame();
             stop();
             const enemy = BoardState.getTokenById(enemyId);
             const body = HeroMotion.bodyView(heroId);
@@ -430,8 +458,70 @@ describe('the panel, the plate and the floats read the real fight', () => {
             const onEnemy = playFloat({ heroId, instanceId: enemyId, kind: MOMENT.THORNS, on: 'enemy', by: 'status', amount: 2, tone: 'thorns' }, 0);
             expect(parseFloat(onEnemy.el.style.left)).toBe(Math.round(enemy.x));
             expect(onEnemy.options.delay).toBe(0);
+            frame();
             const drops = calls.filter(c => c.el.hasAttribute('data-fight-splash-drop'));
             expect(drops).toHaveLength(8);
+        });
+
+        it('⭐ a splash reads no size in the tick that plays it: the next frame measures every splash before sizing any, centres them and starts their drops', () => {
+            const { heroId, enemyId } = buildFight();
+            watchFightFloats()();
+            const reads = [];
+            const sizedFloats = () => [...host.querySelectorAll('[data-fight-float]')].filter(f => f.style.width !== '').length;
+            const spy = vi.spyOn(window.Element.prototype, 'getBoundingClientRect').mockImplementation(function rect() {
+                reads.push({ el: this, sized: sizedFloats() });
+                let width = 10.4;
+                if (this.classList.contains('gi-ff-crit-word')) width = 9;
+                else if (this.classList.contains('gi-ff-crit-number')) width = 13;
+                return { x: 0, y: 0, top: 0, left: 0, right: width, bottom: 7, width, height: 7 };
+            });
+            try {
+                const hit = playFloat({ heroId, instanceId: enemyId, kind: MOMENT.HIT, on: 'enemy', by: 'hero', amount: 3 }, 0);
+                const crit = playFloat({ heroId, instanceId: enemyId, kind: MOMENT.CRIT, on: 'enemy', by: 'hero', amount: 9 }, 0);
+                const tick = playFloat({ heroId, instanceId: enemyId, kind: MOMENT.TICK, on: 'hero', by: 'status', amount: 2, statusId: VENOM }, 0);
+                // The tick reads nothing and starts no drop; each splash's drops stand just after it, hidden.
+                expect(reads).toHaveLength(0);
+                expect(calls.filter(c => c.el.hasAttribute('data-fight-splash-drop'))).toHaveLength(0);
+                const order = [...host.children];
+                for (const s of [hit, crit, tick]) {
+                    expect(s.el.style.translate).toBe('');
+                    const at = order.indexOf(s.el);
+                    const after = order.slice(at + 1, at + 5);
+                    expect(after.every(d => d.hasAttribute('data-fight-splash-drop') && d.style.visibility === 'hidden')).toBe(true);
+                }
+                frame();
+                // Every line's width before any block is sized, then one height each.
+                expect(reads.map(r => r.sized)).toEqual([0, 0, 0, 0, 3, 3, 3]);
+                expect(hit.el.style.width).toBe('11px');
+                expect(hit.el.style.translate).toBe('-6px -4px');
+                expect(tick.el.style.translate).toBe('-6px -4px');
+                expect(crit.el.style.width).toBe('13px');
+                expect(crit.el.style.translate).toBe('-7px -4px');
+                expect([...crit.el.children].map(c => c.style.marginLeft)).toEqual(['2px', '0px']);
+                const drops = calls.filter(c => c.el.hasAttribute('data-fight-splash-drop'));
+                expect(drops).toHaveLength(12);
+                expect(drops.every(d => d.options.delay === STRIKE_DELAY_MS || d.options.delay === 0)).toBe(true);
+                expect(drops.filter(d => d.options.delay === 0)).toHaveLength(4);
+            } finally {
+                spy.mockRestore();
+            }
+        });
+
+        it('stopping before the frame takes the waiting splashes\' drops away, and nothing is measured', () => {
+            const { heroId, enemyId } = buildFight();
+            const stop = watchFightFloats();
+            const spy = vi.spyOn(window.Element.prototype, 'getBoundingClientRect');
+            try {
+                playFloat({ heroId, instanceId: enemyId, kind: MOMENT.HIT, on: 'enemy', by: 'hero', amount: 3 }, 0);
+                expect(host.querySelectorAll('[data-fight-splash-drop]')).toHaveLength(4);
+                stop();
+                expect(host.querySelectorAll('[data-fight-splash-drop]')).toHaveLength(0);
+                frame();
+                expect(spy).not.toHaveBeenCalled();
+                expect(calls.filter(c => c.el.hasAttribute('data-fight-splash-drop'))).toHaveLength(0);
+            } finally {
+                spy.mockRestore();
+            }
         });
 
         it('the matFx draw switch stops them', () => {
