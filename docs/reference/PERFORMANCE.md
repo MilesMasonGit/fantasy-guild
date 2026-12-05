@@ -1628,3 +1628,70 @@ and 0–0.4 ms; `workPlate` off 1.5 and 0.6; `dock` off 1.8 and 1.7 (at 1× on `
 each way, none of it above the noise); `walkDraw` off 1.8 and 3.0; `heroAnim` off 0.5 and 0.8.
 
 **T-287's safe parts** (director, 2026-11-03 16:40; `bench:draw --only=enemies80 --cpu=3.2 --slowdown-target=4 --ab`, A B B A, a8245248 against 02167383, engine work the same): one clean pair, 48.6 fps and 19.10 ms after, 48.3 fps and 18.61 ms before; the other pair is throttle drift (4.4–5× delivered on the after side, 3.6–4.1× on the before side), so its median of 36.3 and 39.6 fps says nothing. The census's gain is the count, about 2,830 Token visits a tick to 0 for that question, too small to show in a frame on this board. The loot flight alone against the census alone: 36.4 fps both ways.
+
+## The frame-cost check (2026-12-05)
+
+The director's draw bench of 4 Dec read the typical frame's work up 20 to 50 % on every scene against
+the baseline of 27 Nov (129fc418c), with the engine doing the same work. An engineer's night on a quiet
+PC (no other agents, the owner asleep): the baseline's commit built in its own worktree and served
+beside the eye branch (dd9161f70), `bench:draw --ab`, A B B A, Chrome 158.0.8127.108, 1600 × 1000.
+
+**The rise in the typical frame is drift, not code.** Frame work p50, ms, medians of A B B A:
+
+| Scene | 1×: baseline (27 Nov) | 1×: control tonight | 1×: eye branch | 4×: baseline | 4×: control | 4×: eye branch |
+|---|---|---|---|---|---|---|
+| S1 quiet | 0.30 | 0.41 | 0.30 | 0.70 | 1.01 | 1.00 |
+| S2 realistic | 0.80 | 1.01 | 1.06 | 3.41 | 4.41 | 4.11 |
+| S3 torture | 1.10 | 1.41 | 1.25 | 5.40 | 6.00 | 7.46 |
+| S2 + Bank | 0.81 | 1.16 | 1.31 | 3.30 | 4.00 | 4.90 |
+| S2 + Shop | 0.90 | 1.10 | 1.25 | 3.71 | 4.11 | 4.65 |
+| S2 + notifications | 0.81 | 1.10 | 1.10 | 3.51 | 4.75 | 4.81 |
+| S2 + loot | 1.41 | 1.85 | 1.76 | 6.40 | 7.51 | 7.96 |
+| S2 + hero sheet | 0.91 | 1.30 | 1.20 | 3.20 | 4.86 | 4.56 |
+
+The baseline's own commit reads as high tonight as the eye branch: Chrome has updated twice since the
+baseline (158.0.8127.37 then, .89 on 4 Dec, .108 tonight). At 1× every scene is level with the
+control; at 4× S3 and the Bank read higher on the eye branch in this run (the next run read S3 at 4×
+7.55 fixed against 8.10 unfixed), which stays unproven. A draw baseline taken tonight would compare
+like with like again; that is the director's call.
+
+**The real regression was the engine tick inside the page.** The Perf HUD's tick p99 was two to three
+times the control's on every S2-based scene and S3, in every window, at both rates (1× S2 3.6 against
+1.7 ms, S3 6.3 against 2.5; 4× S3 30 against 10), the p50 the same. `bench:profile` named it: layout
+forced inside the game's timer task, 1.21 ms a second on S2 and 2.47 on S3, none on the control, and a
+CPU profile's slow ticks ran `fightWatch` → `fightFloats.playFloat` → `placeSplashLines` →
+`getBoundingClientRect` (2.45 ms of one 3.65 ms tick at 1× on S2). Each fight splash measured its own
+lines in the tick that played it, so every hit laid the whole page out on top of the frame's own
+layout; it came with the splashes set on whole screen pixels by measure (b313c3d9e, 3 Dec).
+
+**The fix** (d59c7ddad): the splashes a tick plays are measured in the next frame, all together, every
+line read before any block is sized (`placeSplashBatch`); their drops go on the layer in the tick,
+hidden, and start in that frame, which is the frame that first draws the splash (an animation made in a
+task and one made in the next frame's callbacks start at the same time: 20 of 20 in Chrome). The same
+night, A = the fix, B = dd9161f70, A B B A, the Perf HUD's tick p99 per window, ms:
+
+| Scene | 1×: fix | 1×: before | 4×: fix | 4×: before |
+|---|---|---|---|---|
+| S2 realistic | 2.4, 1.7 | 3.7, 4.7 | 9.1, 8.6 | 19.2, 18.7 |
+| S3 torture | 2.4, 2.4 | 7.0, 5.7 | 13.3, 13.8 | 39.5, 33.8 |
+| `fights8` (8 fights on the 128 board) | 2.7, 1.7 | 7.3, 12.7 | 8.1, 6.9 | 34.8, 36.4 |
+
+The control's was 1.6, 1.8 (S2) and 2.7, 2.3 (S3) at 1×, 7.5, 9.8 and 10.5, 10.0 at 4×: back to its
+level. Frame work p99 (medians): `fights8` 5.96 against 7.41 ms at 1×, 25.7 against 34.5 at 4×; S3
+9.41 against 11.85 at 1×, 64.0 against 72.8 at 4×; S2 level. Frame work p50 level everywhere (within
+±0.5 ms at 4×, both ways). One profile window each, S3 at 1×: layout 24.3 → 20.7 ms a second, 39.2 →
+29.3 layouts a second. The read itself still costs a layout in the frame's callbacks (1.2 ms a second
+on S2, 1.6 on S3): it now lands where the frame lays out anyway.
+
+**The engine bench** (`npm run bench -- --only=S1,S3`, five runs a side, A B B A, then `--only=S3
+--cpu-prof`, A B B A): the same work exactly (every fingerprint, 8.9 events a tick). S1 level (p99 0.108,
+0.129 against 0.130, 0.104 ms). S3 p99 2.36, 2.22, 2.41, 2.30 against the control's 2.01, 2.17, 2.16,
+2.16 ms (about 8 % up, under the 20 % gate), p50 1–3 % up, `board_runner` 0.919, 0.901 against 0.886,
+0.882 ms a tick. The control itself reads 2.0–2.2 against the baseline's 1.84: most of the rise is the
+machine. The 3 % the profile finds is spread thin over the new features' checks (the spawners' counts and
+alerts, timed changes, the tile modifiers' hero contributions, the auto picks at 0.005 ms a tick), none
+above 0.01 ms a tick: nothing to fix there.
+
+**Still open.** S2's style passes restyle about 18 % more elements a second than the control's (1,364
+against 1,152 at 1×, one window each), unexplained; the two-axis walker glide is the first suspect.
+
