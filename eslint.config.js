@@ -25,6 +25,7 @@ export default [
         ignores: [
             'dist/**',
             'dist-perf/**',
+            'dist-perf-prof/**',
             'node_modules/**',
             'cms/**',
             'archive/**',

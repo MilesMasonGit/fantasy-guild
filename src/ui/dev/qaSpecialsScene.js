@@ -2,7 +2,7 @@
 // ⚠️ QA BUILDS ONLY, and temporary: wired to QA panel buttons for the owner's look, then deleted with
 // its test once that eye-check is accepted (or once the content pack brings the real ones).
 
-import { EventBus } from '../../systems/core/EventBus.js';
+import { EventBus, UI_LISTENER } from '../../systems/core/EventBus.js';
 import { ENGINE_EVENTS } from '../../systems/core/engineEvents.js';
 import { BOARD_EVENTS } from '../../systems/board/boardEvents.js';
 import * as BoardState from '../../systems/board/BoardState.js';
@@ -185,7 +185,7 @@ function thornsScene(bearer) {
             if (instanceId !== dummy.id) return;
             off();
             LiveEffects.applyTo(BoardCombat.enemyBearerOfToken(dummy.id), { effectId: QA_SP.THORNS, scale: 3 });
-        });
+        }, UI_LISTENER);
     }
     TileModifiers.rebuildAll();
     const order = Orders.orderAt(hero.id, { x: dummy.x, y: dummy.y });
