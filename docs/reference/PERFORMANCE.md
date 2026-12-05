@@ -1696,8 +1696,9 @@ fix and then the control with the same `baseline.json`, p99 against the baseline
 ms); p50 within 1.09 on both. The branch's p99 is 10 to 17 % over the control's on the busy scenarios
 and the gate's 20 % is crossed only together with the machine's own 7 to 14 %; the work is the same.
 
-**Still open.** S2's style passes restyle about 18 % more elements a second than the control's (1,364
-against 1,152 at 1×, one window each), unexplained; the two-axis walker glide is the first suspect.
+**Still open then.** S2's style passes restyled about 18 % more elements a second than the control's
+(1,364 against 1,152 at 1×, one window each); the two-axis walker glide was the first suspect. Not the
+glide, and within one window's spread: see "S2's restyled elements" below.
 
 
 ### Job areas worked out group by group (same night, 6548383cb)
@@ -1751,3 +1752,35 @@ such, but not the same pixels, so it is not built. A middle way was measured and
 rest joined in one path a band, moving groups alone (05441bcc7, reverted by a2c682f64): an area that
 moves or resizes without growing re-sets the joined paths, and it dropped frames again (157.6 fps
 against 164.2 for one path a group, S2 1×).
+
+### Forced layouts left as they are (same night)
+
+All of them together are small: on S3 at 1× (6548383cb) Chrome was made to work out style and layout
+early for 4.3 ms a second of the main thread's 320, on S2 2.7. By where it was asked for (ms a second,
+S3 then S2):
+
+- **The fight splashes' measuring** (`splashPlace.placeSplashBatch` in the frame clock): 1.6, 1.2.
+  Upper bound measured on fights8 at 1× (A B B A, the reads replaced by fixed sizes, an experiment
+  only): forced style and layout 6.3 and 5.8 ms a second fell to 0, but layout fell only 24.1, 23.6 to
+  21.5, 21.6 and style 36.5, 34.8 to 35.0, 34.4: the frame works most of it out anyway, a few
+  milliseconds earlier. Main thread busy 242, 220 against 225, 228: inside the noise. A cache of sizes
+  by text, style and fit would win those 2 to 3 ms a second on the busiest fight board, but it must
+  follow the fonts loading, the font setting, the root font size, `--fx-scale`, the device pixel ratio
+  and the glyph pictures, or a splash lands a pixel off. Not built.
+- **React's commits** (the scheduler's task and the commit's microtasks): 2.1, 1.0. Mostly the item
+  stub column: its glide reads every stub's place on each render (`useStubGlide`, first-last-invert-play
+  needs that read) and `measure` reads the column's height. No case where the read can go without
+  changing how the stubs move. Not built.
+- **The loot flights' landing spots** (`ParticleOverlay` loop: `stubLanding.placeFlights`,
+  `_readNotice`): 0.6, 0.5. Keeping the spots between frames could land a flight on a stub that has
+  moved. Not built.
+
+### S2's restyled elements (same night)
+
+`bench:profile` S2 at 1×, A B B A, A = 1646ad0f3^ (one transition a box, jumping on the longer axis),
+B = 1646ad0f3 (the two-axis walker glide), elements restyled a second: A 1,150 and 1,481, B 1,467 and
+1,308; style passes 151, 132 against 131, 142; style 29.2, 28.9 against 28.7, 27.7 ms a second. No
+difference between the two: the spread from one 6-second window to the next (1,150 to 1,481) is wider
+than the 18 % first seen. It follows what the window holds: the two windows with about twice the job
+area work (`taskRing.js` 9.8 and 10.0 ms a second, against 5.4 and 4.7) restyled 1,467 and 1,481.
+Nothing to fix; a restyle count from S2 needs several windows each side before it means anything.
