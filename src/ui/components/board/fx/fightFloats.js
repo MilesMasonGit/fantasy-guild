@@ -2,9 +2,9 @@ import * as BoardState from '../../../../systems/board/BoardState.js';
 import * as HeroMotion from '../../../../systems/board/HeroMotion.js';
 import { isDrawn } from '../../../dev/perf/drawSwitches.js';
 import { heldPoses } from './pixelSteps.js';
-import { playAt, fxArtUnit, fxSnap, fxFit } from './matFx.js';
-import { placeSplashLines } from '../../combat/splashPlace.js';
-import { isDrawingPaused } from '../frameClock.js';
+import { playAt, placeAt, playPlaced, fxArtUnit, fxSnap, fxFit } from './matFx.js';
+import { placeSplashBatch } from '../../combat/splashPlace.js';
+import { isDrawingPaused, onFrame } from '../frameClock.js';
 import { startFightWatch, subscribeMoments, MOMENT } from '../../combat/fightWatch.js';
 import { glyphSrc } from '../../combat/combatGlyphs.js';
 import {
@@ -118,11 +118,56 @@ function buildDrop(css, unit) {
     return el;
 }
 
+/** How many drops fly off a splash: one a corner, whatever its size. */
+const DROP_COUNT = splashDropPoses(1, 1).length;
+
+/** Splashes played since the last frame, measured and placed in the next ({@link placeWaiting}). */
+let waiting = [];
+let stopWaiting = null;
+
+/**
+ * Size and centre every splash played since the last frame, all measured before any is written
+ * (`placeSplashBatch`), then start each one's drops. In the frame that first draws them, so no
+ * splash is ever drawn unplaced, and its drops start with it: an animation made in a task and one
+ * made in the next frame's callbacks both start at that frame's time.
+ * ⚠️ Not in the tick that plays them: a moment comes from inside the engine's tick, and a size read
+ * there laid the whole page out on top of the frame's own layout (1 to 3 ms a hit at 1× on the busy
+ * boards, 10 to 30 ms at 4×).
+ */
+function placeWaiting() {
+    stopWaiting?.();
+    stopWaiting = null;
+    const batch = [];
+    for (const p of waiting) {
+        if (p.el.isConnected) batch.push(p);
+        else forgetDrops(p);
+    }
+    waiting = [];
+    if (!batch.length) return;
+    const sizes = placeSplashBatch(batch);
+    batch.forEach((p, i) => {
+        const { w, h, dx, dy } = sizes[i];
+        p.el.style.translate = `${dx}px ${dy}px`;
+        splashDropPoses(w / 2 / p.unit, h / 2 / p.unit).forEach((poses, n) => {
+            const el = p.drops[n];
+            if (!el?.isConnected) return;
+            const drop = heldPoses(poses, { unit: p.unit, rest: { visibility: 'hidden' } });
+            playPlaced(el, drop.keyframes, drop.duration, p.delay);
+        });
+    });
+}
+
+/** A waiting splash's drops that will never play, taken off the layer. */
+function forgetDrops(p) {
+    for (const el of p.drops) el.remove();
+}
+
 /**
  * Play one moment's splash on the fighter it lands on: dropped onto their middle, a one-pixel
  * bounce, four drops off its corners (none for a miss: nothing landed), then still until
  * `LANDED_MS` is up. Its middle and every
- * step on whole screen pixels (`fxSnap`, the art unit).
+ * step on whole screen pixels (`fxSnap`, the art unit). Its size, its centring and its drops come
+ * in the next frame ({@link placeWaiting}).
  * @returns {Animation|null}
  */
 export function playFloat(m, now = performance.now()) {
@@ -145,14 +190,18 @@ export function playFloat(m, now = performance.now()) {
     );
     const anim = playAt(el, x, y, keyframes, duration, delay);
     if (!anim) return null;
-    const { w, h, dx, dy } = placeSplashLines(el, fxFit(), m.kind === MOMENT.CRIT);
-    el.style.translate = `${dx}px ${dy}px`;
-    if (m.kind === MOMENT.MISS) return anim;
-    const css = LANDED_TONE[landedToneName(m)].css;
-    for (const poses of splashDropPoses(w / 2 / unit, h / 2 / unit)) {
-        const drop = heldPoses(poses, { unit, rest: { visibility: 'hidden' } });
-        playAt(buildDrop(css, unit), x, y, drop.keyframes, drop.duration, delay);
+    // The drops go on the layer now, hidden, so they stand just after their splash as before; they
+    // play once the splash is measured.
+    const drops = [];
+    if (m.kind !== MOMENT.MISS) {
+        const css = LANDED_TONE[landedToneName(m)].css;
+        for (let n = 0; n < DROP_COUNT; n++) {
+            const drop = buildDrop(css, unit);
+            if (placeAt(drop, x, y)) drops.push(drop);
+        }
     }
+    waiting.push({ el, fit: fxFit(), column: m.kind === MOMENT.CRIT, unit, delay, drops });
+    if (!stopWaiting) stopWaiting = onFrame(placeWaiting);
     return anim;
 }
 
@@ -170,5 +219,9 @@ export function watchFightFloats() {
         off();
         stopWatch();
         lanes.clear();
+        stopWaiting?.();
+        stopWaiting = null;
+        waiting.forEach(forgetDrops);
+        waiting = [];
     };
 }

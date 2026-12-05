@@ -62,7 +62,16 @@ export function fxSnap(v) {
 
 /** Put `el` on the mat at (`x`, `y`), play it, take it away at the end. */
 export function playAt(el, x, y, keyframes, duration, delay = 0) {
-    if (!host || !el || typeof el.animate !== 'function') return null;
+    if (!placeAt(el, x, y)) return null;
+    return playPlaced(el, keyframes, duration, delay);
+}
+
+/**
+ * {@link playAt}'s first half: `el` put on the mat at (`x`, `y`), last in the layer, not yet
+ * played. False when there is no layer to put it in.
+ */
+export function placeAt(el, x, y) {
+    if (!host || !el || typeof el.animate !== 'function') return false;
     el.style.position = 'absolute';
     el.style.left = `${x}px`;
     el.style.top = `${y}px`;
@@ -70,6 +79,11 @@ export function playAt(el, x, y, keyframes, duration, delay = 0) {
     // after it on layers of their own, drawn soft (tailwind.css, at `.gi-token-land`).
     el.style.willChange = 'contents';
     host.appendChild(el);
+    return true;
+}
+
+/** {@link playAt}'s second half: play `el`, already placed ({@link placeAt}), and take it away at the end. */
+export function playPlaced(el, keyframes, duration, delay = 0) {
     const anim = animateFx(el, keyframes, { duration, delay, fill: 'none' });
     if (!anim) {
         el.remove();
