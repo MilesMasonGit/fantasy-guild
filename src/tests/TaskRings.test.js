@@ -553,22 +553,30 @@ describe('TaskRings: toned on the ground, grown and shrunk per job, still at res
         expect(frames.pending()).toBe(0);
     });
 
-    it('⭐ while one area grows, an area apart from it is not drawn again: its paths are never set', () => {
+    it('⭐ while one area grows beside another apart from it, one path a band tones exactly the merged shape', () => {
         const { container, again } = mount(A);
-        const stillPaths = new Set(container.querySelectorAll('[data-task-area-layer] path'));
-        expect(stillPaths.size).toBeGreaterThan(0);
-        const changes = [];
-        const watch = new MutationObserver(list => changes.push(...list));
-        watch.observe(container, { subtree: true, attributes: true, childList: true });
-        again([...A, job('b', 1400, 400)]);
-        for (let i = 0; i < 20; i++) frames.frame(16);
-        changes.push(...watch.takeRecords());
-        watch.disconnect();
+        const both = [...A, job('b', 1400, 400)];
+        again(both);
+        const check = () => {
+            const rings = ringsIn(container);
+            const targets = both.map(j => taskRingTarget(j, SCALE));
+            const drawn = rings.map(r => ({ ...targets.find(t => t.id === r.id), px: r.px }));
+            const { bands, core } = fadeBands(dimRuns(drawn));
+            for (const layer of TASK_AREA_LAYERS) {
+                const paths = [...container.querySelectorAll(`${layerSel(layer)} path`)];
+                const want = [...bands, core].filter(rows => rows.size);
+                expect(paths).toHaveLength(want.length);
+                want.forEach((rows, k) => expect(pathCells(paths[k].getAttribute('d'))).toEqual(runCells(rows)));
+            }
+        };
+        for (let i = 0; i < 6; i++) {
+            frames.frame(16);
+            check();
+        }
+        expect(pxIn(container, 'b')).toBeLessThan(48);
+        frames.run(RING_GROW_MS + 32);
         expect(pxIn(container, 'b')).toBe(48);
-        // The new area's paths were added and set, frame by frame; none of the standing one's.
-        expect(changes.filter(m => m.type === 'attributes' && m.attributeName === 'd').length).toBeGreaterThan(10);
-        for (const m of changes) expect(stillPaths.has(m.target)).toBe(false);
-        for (const p of stillPaths) expect(p.isConnected).toBe(true);
+        check();
     });
 
     it('every layer at the z it is handed; the wrapper makes no stacking context', () => {

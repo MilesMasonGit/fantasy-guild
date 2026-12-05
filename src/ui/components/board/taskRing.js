@@ -338,7 +338,7 @@ export function groupShapes(rings) {
  * The areas' paths, group by group (`ringGroups`): `shapesOf(rings)` → `[{ id, shapes }]`, `id` the
  * group's first ring's, `shapes` its {@link groupShapes}. A group is worked out again only when one
  * of its rings changes; the others hand back the very strings of the call before, so while one area
- * grows nothing else is redone or redrawn.
+ * grows nothing else is worked out again.
  */
 export function createTaskShapes() {
     let last = new Map();
