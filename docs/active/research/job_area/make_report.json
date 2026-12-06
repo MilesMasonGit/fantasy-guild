@@ -1,0 +1,49 @@
+{
+ "mode": "make",
+ "prefix": "make",
+ "scenes": [
+  {
+   "name": "starter_camp",
+   "hero": "hero_0_TjppEJ",
+   "job": {
+    "id": "tok_1796515830878_md3g8",
+    "typeId": "token_scrap_heap",
+    "x": 1180,
+    "y": 430
+   },
+   "moved": {
+    "id": "tok_1796515830878_teurc",
+    "typeId": "token_redberry_bush",
+    "to": {
+     "x": 1255,
+     "y": 360
+    }
+   },
+   "ring": "tok_1796515830878_md3g8@57"
+  },
+  {
+   "name": "highland",
+   "hero": "hero_0_TjppEJ",
+   "job": {
+    "id": "tok_region_2_9",
+    "typeId": "token_wishing_well",
+    "x": 1764,
+    "y": 422
+   },
+   "moved": {
+    "id": "tok_region_2_8",
+    "typeId": "token_wild_lavender",
+    "to": {
+     "x": 1839,
+     "y": 352
+    }
+   },
+   "ring": "tok_region_2_9@57"
+  }
+ ],
+ "highland": {
+  "kind": "Highland Ores",
+  "name": "Old Oak Meadow",
+  "regionId": "region_2"
+ }
+}

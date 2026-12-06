@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useMatSize } from '../../hooks/useMatSize.js';
-import { MAT_Z, createMatStack, heroZ, walkerSortY, taskRingZ } from './matLayers.js';
+import { MAT_Z, createMatStack, heroZ, walkerSortY } from './matLayers.js';
 import { createStackWriter } from './stackWriter.js';
 import { pointerToMat } from './matPoint.js';
 import { installPressRouting } from './pressRouting.js';
@@ -551,8 +551,6 @@ export const MatBoard = React.memo(function MatBoard({
     // layout effect: written in the same commit, before anything is painted.
     const stack = useMemo(() => createStackWriter(), []);
     useLayoutEffect(() => { stack.apply(order.tokenZ, hoveredId, inspectedTokenId); }, [stack, order, hoveredId, inspectedTokenId]);
-    // The job areas: over the Tokens at rest, under the worked ones.
-    const ringZ = useMemo(() => taskRingZ(order.tokenZ, workedBy.keys()), [order, workedBy]);
 
     return (
         <div
@@ -594,12 +592,8 @@ export const MatBoard = React.memo(function MatBoard({
              */}
             <AmbientLife pictures={ground ? groundPictures : null} tokens={tokens} workedBy={workedBy} carriedId={carriedId} />
 
-            {/**
-              * At `taskRingZ`: an area round every job in progress, over the Tokens at rest, the
-              * ground and those Tokens toned inside it. ⚠️ Before the Tokens and heroes: they win a
-              * tie of z.
-              */}
-            {ringsDrawn && <TaskRings jobs={taskJobs} z={ringZ} resets={resets} />}
+            {/* `MAT_Z.TASK_AREA`: an area round every job in progress, the ground muted inside it, under every Token. */}
+            {ringsDrawn && <TaskRings jobs={taskJobs} resets={resets} />}
 
             {/**
              * The stack (`MAT_Z.TOKEN_BASE` up): Tokens and what is written on them; flags sort in

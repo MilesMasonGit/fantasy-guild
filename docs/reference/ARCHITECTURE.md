@@ -394,7 +394,7 @@ things shrink with the window, so reach and every rule are the same at any size.
 `MatBoard.jsx` (`src/ui/components/board/MatBoard.jsx:62-…`, memoised) draws every Token
 (`MatToken.jsx`), hero (`MatHero.jsx`) and flag (`FlagLayer.jsx`) as **positioned DOM elements**
 keyed by instance id, in the z-layers set out in `matLayers.js` (`MAT_Z`: surface, ground,
-ground fx, grid, Tokens, job areas, worked Tokens, heroes, sky, rings, loot, work plate). One `pointermove` on the mat asks
+ground fx, job areas, grid, Tokens, worked Tokens, heroes, sky, rings, loot, work plate). One `pointermove` on the mat asks
 the engine which Token is under the pointer (`MatBoard.jsx:62-75`). Other screens: the Guild
 Hall's star web (`GuildHallBoard.jsx`, `HallSky.jsx`) and the Atlas with the hex world map
 (`src/ui/components/atlas/`).
@@ -406,16 +406,17 @@ figure (`taskRingOf`, pure maths in the engine's `systems/board/jobArea.js`, bec
 on the same edge: `SpriteLayer.landingAreaOf`). The Token a hero stands beside is their work
 Token's **site** (`BoardState.workSiteOf`, the claim's `siteId` from `Flags.siteIdOf`): itself,
 but a Hideout's thief stands at the camp it robs, so the area, the work bar and the loot are there. No line, working or stuck: the "!" tells a stuck job. All the areas are **one** shape
-(`dimRuns`, the union), toned like old parchment by the layers of `TASK_AREA_LAYERS` (a grey in
-`mix-blend-mode: saturation`, a tan in `color`, a paper glow in `soft-light`, a touch of black),
+(`dimRuns`, the union), the ground in it muted by the layers of `TASK_AREA_LAYERS` (a grey in
+`mix-blend-mode: saturation` at `TASK_AREA_DRAIN`, then a faint black at `TASK_AREA_SHADE`),
 so overlaps are toned once; its outer edge fades in `TASK_FADE_STEPS` bands of
 `TASK_FADE_STEP_PX` art pixels (`fadeBands`: each cell's four-neighbour distance from the ground
 outside, by repeated `erodeRuns`), each layer drawing a band at that layer's opacity times the
-band's strength. Every layer shares one z (`matLayers.taskRingZ`), the lowest worked Token's:
-worked Tokens stand above every resting one in the stack, so the tone lies over the ground and
-every Token at rest (the part of one inside an area toned) and under the worked Tokens and the
-heroes, who win the tie by coming after them. Drawn when a job starts or ends; nothing runs at
-rest. A worked Token and its hero have no outline of their own any more (`spriteOutline.js`).
+band's strength. The areas are worked out and drawn group by group (`ringGroups`: groups that
+never share or touch a cell; `createTaskShapes` keeps each group's strings), each group in paths
+of its own, so a growing area sets only its own paths. Every layer sits at `MAT_Z.TASK_AREA`, over
+the ground and its ambient life and under every Token (at rest or worked), flag, hero and the
+loot, so only the ground is muted and everything standing on it keeps its colour. Drawn when a job
+starts or ends; nothing runs at rest. A worked Token and its hero have no outline of their own any more (`spriteOutline.js`).
 
 ### 5.2 What moves and how
 
