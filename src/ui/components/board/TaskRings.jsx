@@ -31,29 +31,29 @@ const GroupPaths = memo(function GroupPaths({ id, shapes, opacity }) {
 
 /**
  * The job areas: the ground round every job in progress (`taskRing.taskJobsOf`) muted a little
- * ({@link TASK_AREA_LAYERS}: part of its colour drained, a faint shade), so the work on it stands
- * out against a quieter patch of the same ground. Only the ground: every Token, hero, shadow and
- * loot inside an area keeps its full colour. No line, working or stuck: a stuck job is told by its
- * "!" and its bubble.
+ * ({@link TASK_AREA_LAYERS}: part of its colour drained, a faint shade), the ground and every Token
+ * at rest inside it alike, so the work on it, the worked Token and its heroes, stands out against a
+ * quieter patch. A Token half inside an area is muted on that half only. No line, working or stuck:
+ * a stuck job is told by its "!" and its bubble.
  * * **Areas that overlap tone once** (`dimRuns`), and only the merged shape's outer edge fades, in
  * `TASK_FADE_STEPS` whole-art-pixel steps (`fadeBands`), each weaker toward the outside. Each layer
  * of the tone is one SVG, its blend reaching everything below it; a band is that layer at its own
  * strength. Drawn group by group (`ringGroups`), each group in paths of its own.
- * * **Every layer at `z`** (`MAT_Z.TASK_AREA`): over the ground and its ambient life, under every
- * Token, flag, hero and the loot on the floor.
+ * * **Every layer at `z`** (`matLayers.taskRingZ`): over the ground and the Tokens at rest, under
+ * the worked Tokens and the heroes, as the action the area frames.
  * * **Drawn only when a job starts or ends** (a hero joins one, its Token moves, the mat's fit
  * changes): at rest there is no clock, no frame and no render. An area grows when its job starts
  * and shrinks when it ends, on the frame clock only while some area is moving. While drawing is
  * paused, under reduced motion, on mounting and after a reset (a load, a catch-up, travel:
  * `resets` counts them) every area jumps to its end, so a stall or a catch-up replays nothing.
  * Clipped to the mat's rounded edge, like the reach ring; never in the pointer's way.
- * ⚠️ Every layer here is a direct stacking sibling of the ground (the wrapper has no z-index): a
- * stacking context between them would cut the blend off from what it tones.
+ * ⚠️ Every layer here is a direct stacking sibling of the ground and the Tokens (the wrapper has
+ * no z-index): a stacking context between them would cut the blend off from what it tones.
  * @param {{jobs?: {id: string, x: number, y: number, r: number}[], z?: number, resets?: number}} props
  *   the jobs in mat units, the same array while they are the same; the areas' z; how many resets
  *   the mat has heard
  */
-export const TaskRings = memo(function TaskRings({ jobs = NO_JOBS, z = MAT_Z.TASK_AREA, resets = 0 }) {
+export const TaskRings = memo(function TaskRings({ jobs = NO_JOBS, z = MAT_Z.STANDING_HERO, resets = 0 }) {
     const mat = useMatSize();
     const artScale = boardScaleAt(useMatFit());
     const [set] = useState(createTaskRingSet);

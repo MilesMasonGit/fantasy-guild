@@ -1754,7 +1754,7 @@ moves or resizes without growing re-sets the joined paths, and it dropped frames
 against 164.2 for one path a group, S2 1×).
 
 **Built with the muted look (feat/job-area-muted).** Once the owner's new look for the areas (the
-ground muted under every Token, a shorter fade) changed their pixels anyway, the pixel-for-pixel
+two-layer muted tone, a shorter fade) changed their pixels anyway, the pixel-for-pixel
 reason was gone: the areas are now drawn one path a group (`TaskRings.jsx` `GroupPaths`), so a
 growing area sets only its own paths. Not benched on this branch yet.
 
