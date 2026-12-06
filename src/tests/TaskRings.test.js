@@ -22,7 +22,7 @@ import { manualFrames } from './fixtures/manualFrames.js';
 import { RING_GROW_MS } from '../ui/components/board/growRing.js';
 import { setDrawingPaused } from '../ui/components/board/frameClock.js';
 import { pixelRingCells } from '../ui/components/board/pixelRing.js';
-import { MAT_Z, placeZ, heroZ } from '../ui/components/board/matLayers.js';
+import { MAT_Z, heroZ, taskRingZ, createMatStack } from '../ui/components/board/matLayers.js';
 import { TaskRings } from '../ui/components/board/TaskRings.jsx';
 import { MatBoard } from '../ui/components/board/MatBoard.jsx';
 import {
@@ -32,8 +32,8 @@ import {
 } from '../ui/components/board/taskRing.js';
 
 /**
- * ⭐ The job areas (brief 830 D4, the owner's pick E): the ground round every job in progress toned
- * like old parchment by one shared shape, so overlapping areas tone the ground once, its outer edge
+ * ⭐ The job areas (brief 830 D4, the owner's pick E): the ground round every job in progress muted
+ * a little by one shared shape, so overlapping areas tone the ground once, its outer edge
  * fading in whole art-pixel steps. No line, working or stuck: the "!" tells a stuck job. Each area
  * is centred between its Token and its heroes, grows when a job starts and shrinks when it ends; at
  * rest nothing runs; a pause, a load or a catch-up jumps every area to its end instead of replaying
@@ -617,8 +617,8 @@ describe('TaskRings: toned on the ground, grown and shrunk per job, still at res
         const wrapper = container.querySelector('[data-task-rings]');
         expect(wrapper.style.zIndex).toBe('');
         const zs = () => [...container.querySelectorAll('[data-task-area-layer]')].map(el => Number(el.style.zIndex));
-        // With no z handed, the mat's own slot for the areas.
-        expect(zs()).toEqual(TASK_AREA_LAYERS.map(() => MAT_Z.TASK_AREA));
+        // With no z handed (no Token worked), over every Token, under the heroes.
+        expect(zs()).toEqual(TASK_AREA_LAYERS.map(() => MAT_Z.STANDING_HERO));
         again(A, 1234);
         expect(zs()).toEqual(TASK_AREA_LAYERS.map(() => 1234));
         expect(wrapper.className).toContain('pointer-events-none');
@@ -704,7 +704,9 @@ describe('on the mat: an area for every hero at work, from the game itself', () 
         expect(frames.pending()).toBe(0);
     });
 
-    it('⭐ the tone lies on the ground, under every Token (worked or at rest), their shadows and every hero', async () => {
+    // The owner's eye-check, 22 Nov: a Token at rest half inside an area is toned on that half; the
+    // worked Token and the heroes stand over it.
+    it('⭐ the tone lies over the Tokens at rest and under the worked one and every hero; a Token half inside is toned on that half only', async () => {
         const worked = placeAt('fixture_producer', 600, 400);
         const near = placeAt('fixture_producer_alt', 600, 530);
         const far = placeAt('fixture_producer_alt', 1400, 400);
@@ -714,17 +716,20 @@ describe('on the mat: an area for every hero at work, from the game itself', () 
         expect(Flags.statusOf('h1').state).toBe('working');
 
         const layers = [...container.querySelectorAll('[data-task-area-layer]')];
-        expect(layers.length).toBe(TASK_AREA_LAYERS.length);
-        for (const el of layers) expect(Number(el.style.zIndex)).toBe(MAT_Z.TASK_AREA);
+        const ringZ = Number(layers[0].style.zIndex);
+        for (const el of layers) expect(Number(el.style.zIndex)).toBe(ringZ);
         const art = (t) => container.querySelector(`[data-token-art][data-token-id="${t.id}"]`);
         const zOf = (el) => Number(el.style.zIndex);
-        // Every Token, the worked one too, over the tone; a Token's shadow is drawn inside its box
-        // (`TokenSprite`), so it is over the tone with it.
-        for (const t of [worked, near, far]) expect(zOf(art(t))).toBeGreaterThan(MAT_Z.TASK_AREA);
+        const after = (a, b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+        // The Tokens at rest, their art and what is written on them, under the tone.
+        for (const t of [near, far]) expect(zOf(art(t)) + 1).toBeLessThan(ringZ);
+        // The worked Token over it: its z is the tone's, and it comes after it, so it wins.
+        expect(zOf(art(worked))).toBeGreaterThanOrEqual(ringZ);
+        expect(after(layers.at(-1), art(worked))).toBe(true);
         // Every hero over it.
-        expect(zOf(container.querySelector('[data-board-hero="h1"]'))).toBeGreaterThan(MAT_Z.TASK_AREA);
+        expect(zOf(container.querySelector('[data-board-hero="h1"]'))).toBeGreaterThan(ringZ);
 
-        // The tone is cut to the area: the ground under the near Token's top part is in, the rest out.
+        // The tone is cut to the area, not to whole Tokens: the near one's top part is in, the rest out.
         const toned = new Set();
         for (const p of layers[0].querySelectorAll('path')) for (const k of pathCells(p.getAttribute('d'))) toned.add(k);
         const footprint = (t) => {
@@ -741,15 +746,25 @@ describe('on the mat: an area for every hero at work, from the game itself', () 
         expect(footprint(far).filter(k => toned.has(k))).toEqual([]);
     });
 
-    it('⭐ in the mat\'s order the tone sits over the ground and its life, under every Token, flag, hero and the loot', () => {
-        expect(MAT_Z.TASK_AREA).toBeGreaterThan(MAT_Z.SURFACE);
-        expect(MAT_Z.TASK_AREA).toBeGreaterThan(MAT_Z.GROUND);
-        expect(MAT_Z.TASK_AREA).toBeGreaterThan(MAT_Z.GROUND_FX);
-        expect(MAT_Z.TASK_AREA).toBeLessThan(MAT_Z.TOKEN_BASE);
-        expect(MAT_Z.TASK_AREA).toBeLessThan(placeZ(0));
-        expect(MAT_Z.TASK_AREA).toBeLessThan(heroZ({ y: 0 }));
-        expect(MAT_Z.TASK_AREA).toBeLessThan(heroZ({ moving: true }));
-        expect(MAT_Z.TASK_AREA).toBeLessThan(MAT_Z.LOOT);
+    it('the areas\' z: the lowest worked Token\'s, over every Token at rest; with none worked, over every Token', () => {
+        const z = new Map([['a', 40], ['b', 60], ['c', 90]]);
+        expect(taskRingZ(z, ['c', 'b'])).toBe(60);
+        expect(taskRingZ(z, new Map([['c', 'h1']]).keys())).toBe(90);
+        expect(taskRingZ(z, [])).toBe(MAT_Z.STANDING_HERO);
+        expect(taskRingZ(z, ['gone'])).toBe(MAT_Z.STANDING_HERO);
+    });
+
+    it('⭐ in the mat\'s order the tone sits over the ground, the placing grid and every Token at rest, under the worked Tokens and every hero', () => {
+        const order = createMatStack().order({
+            tokens: [{ id: 'rest', y: 900 }, { id: 'busy', y: 100 }], workedIds: ['busy']
+        });
+        const z = taskRingZ(order.tokenZ, ['busy']);
+        expect(z).toBeGreaterThan(MAT_Z.GROUND_FX);
+        expect(z).toBeGreaterThan(MAT_Z.GROUND_GRID);
+        expect(z).toBeGreaterThan(order.tokenZ.get('rest') + 1);
+        expect(z).toBeLessThanOrEqual(order.tokenZ.get('busy'));
+        expect(z).toBeLessThan(heroZ({ y: 0 }));
+        expect(z).toBeLessThan(MAT_Z.LOOT);
     });
 
     it('the "!" said on the bus changes nothing in the area', async () => {

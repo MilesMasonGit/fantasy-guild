@@ -39,11 +39,6 @@ export const MAT_Z = Object.freeze({
     GROUND: 1,
     /** The ground's ambient life (`AmbientLife`: water shimmer, gusts, the lava's pulse): on the ground. */
     GROUND_FX: 2,
-    /**
-     * The job areas (`TaskRings`): the ground's tone round every job in progress, over the ground
-     * and its life, under every Token, hero, shadow and loot, so only the ground is muted.
-     */
-    TASK_AREA: 3,
     /** The grid while placing (`TerrainGridOverlay`): over the ground, under every Token. */
     GROUND_GRID: 5,
     /** Tokens, flags and Token badges: `TOKEN_BASE + place * 2`. */
@@ -96,6 +91,28 @@ export const MAT_Z = Object.freeze({
 /** The z of a Token or flag at `place` in the stack. A Token's badges are +1. */
 export function placeZ(place) {
     return MAT_Z.TOKEN_BASE + place * 2;
+}
+
+/**
+ * The z of the job areas (`TaskRings`): over the ground and every Token and flag at rest, under
+ * every worked Token and hero. So the part of a resting Token inside an area is toned with the
+ * ground, while the jobs themselves, the action the area frames, stay bright. Every worked Token
+ * stands above every resting one in the stack ({@link stackSequence}), so the lowest worked z is
+ * the line between them: the areas take it, and are written before the Tokens, so the worked Token
+ * wins the tie. With no Token worked (a last area shrinking away), over every Token, under the
+ * heroes, who also win the tie.
+ * ⚠️ The tone's blend reaches only what is drawn below it in the mat's one stacking context, so the
+ * layers stay direct stacking siblings of the Tokens (no wrapper with a z-index).
+ * @param {Map<string, number>} tokenZ the stack's (`createMatStack`)
+ * @param {Iterable<string>} workedIds every Token a hero works
+ */
+export function taskRingZ(tokenZ, workedIds) {
+    let z = Infinity;
+    for (const id of workedIds) {
+        const at = tokenZ.get(id);
+        if (at != null && at < z) z = at;
+    }
+    return z === Infinity ? MAT_Z.STANDING_HERO : z;
 }
 
 /** Back to front: higher on the mat first; a Token before a flag on the same line; then placing order. */

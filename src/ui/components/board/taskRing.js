@@ -14,8 +14,8 @@ export const TASK_AREA_DRAIN = 0.5;
 export const TASK_AREA_SHADE = 0.08;
 
 /**
- * The muted tone, as layers drawn bottom to top over the ground under the area: part of its colour
- * drained, then a faint shade. Each is `{ blend, fill, opacity }`, `blend` a CSS `mix-blend-mode`
+ * The muted tone, as layers drawn bottom to top over everything under the area (the ground and the
+ * Tokens at rest): part of its colour drained, then a faint shade. Each is `{ blend, fill, opacity }`, `blend` a CSS `mix-blend-mode`
  * (null: plain over).
  */
 export const TASK_AREA_LAYERS = Object.freeze([
