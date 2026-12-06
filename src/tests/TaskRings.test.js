@@ -22,11 +22,11 @@ import { manualFrames } from './fixtures/manualFrames.js';
 import { RING_GROW_MS } from '../ui/components/board/growRing.js';
 import { setDrawingPaused } from '../ui/components/board/frameClock.js';
 import { pixelRingCells } from '../ui/components/board/pixelRing.js';
-import { MAT_Z, taskRingZ } from '../ui/components/board/matLayers.js';
+import { MAT_Z, placeZ, heroZ } from '../ui/components/board/matLayers.js';
 import { TaskRings } from '../ui/components/board/TaskRings.jsx';
 import { MatBoard } from '../ui/components/board/MatBoard.jsx';
 import {
-    TASK_AREA_LAYERS, TASK_FADE_STEPS, TASK_FADE_STEP_PX, TASK_RING_PAD_PX,
+    TASK_AREA_LAYERS, TASK_AREA_DRAIN, TASK_AREA_SHADE, TASK_FADE_STEPS, TASK_FADE_STEP_PX, TASK_RING_PAD_PX,
     taskRingOf, taskJobsOf, taskJobsKey, taskRingTarget, createTaskRingSet, diskRows, dimRuns,
     erodeRuns, fadeBands, fadeStrength, runsPath, ringGroups, createTaskShapes
 } from '../ui/components/board/taskRing.js';
@@ -301,8 +301,8 @@ describe('⭐ the edge fades in whole art-pixel steps, only at the merged shape\
     const a = { cx: 100, cy: 100, px: 40 };
     const b = { cx: 150, cy: 110, px: 36 };
 
-    it('the owner\'s wider fade: six steps of two art pixels, twelve in all, each stronger inward, the core whole', () => {
-        expect(TASK_FADE_STEPS).toBe(6);
+    it('the fade: four steps of two art pixels, eight in all, each stronger inward, the core whole', () => {
+        expect(TASK_FADE_STEPS).toBe(4);
         expect(TASK_FADE_STEP_PX).toBe(2);
         const s = Array.from({ length: TASK_FADE_STEPS }, (_, k) => fadeStrength(k));
         for (let k = 1; k < s.length; k++) expect(s[k]).toBeGreaterThan(s[k - 1]);
@@ -503,7 +503,7 @@ describe('TaskRings: toned on the ground, grown and shrunk per job, still at res
         expect(frames.pending()).toBe(0);
     });
 
-    it('⭐ the parchment tone: one SVG per layer, in order, each the fade bands and the core at the layer\'s strength', () => {
+    it('⭐ the muted tone: one SVG per layer, in order, each the fade bands and the core at the layer\'s strength', () => {
         const jobs = [job('a', 400, 400), job('b', 520, 410)];
         const { container } = mount(jobs);
         const { bands, core } = fadeBands(dimRuns(jobs.map(j => taskRingTarget(j, SCALE))));
@@ -521,8 +521,19 @@ describe('TaskRings: toned on the ground, grown and shrunk per job, still at res
                 expect(Number(p.getAttribute('fill-opacity'))).toBeCloseTo(layer.opacity * strength);
             });
         });
-        expect(TASK_AREA_LAYERS.map(l => l.blend)).toEqual(['saturation', 'color', 'soft-light', null]);
         expect(ringsIn(container).map(r => r.id)).toEqual(['a', 'b']);
+    });
+
+    it('⭐ muted, not another material: part of the colour drained and a faint shade, no tint and no glow', () => {
+        expect(TASK_AREA_LAYERS.map(l => l.blend)).toEqual(['saturation', null]);
+        expect(TASK_AREA_LAYERS.map(l => l.opacity)).toEqual([TASK_AREA_DRAIN, TASK_AREA_SHADE]);
+        expect(TASK_AREA_LAYERS[0].fill).toBe('#808080');
+        expect(TASK_AREA_LAYERS[1].fill).toBe('#000');
+        // Only part drained, so the patch still reads as the same ground; the shade barely there.
+        expect(TASK_AREA_DRAIN).toBeGreaterThan(0);
+        expect(TASK_AREA_DRAIN).toBeLessThan(1);
+        expect(TASK_AREA_SHADE).toBeGreaterThan(0);
+        expect(TASK_AREA_SHADE).toBeLessThanOrEqual(0.1);
     });
 
     it('⭐ no line: the tone covers the whole union, edge cells too, each cell once', () => {
@@ -553,8 +564,15 @@ describe('TaskRings: toned on the ground, grown and shrunk per job, still at res
         expect(frames.pending()).toBe(0);
     });
 
-    it('⭐ while one area grows beside another apart from it, one path a band tones exactly the merged shape', () => {
+    it('⭐ while one area grows beside another apart from it, only its own paths are set; together they tone exactly the merged shape', () => {
         const { container, again } = mount(A);
+        const stillPaths = () => [...container.querySelectorAll('path[data-task-group="a"]')];
+        const before = stillPaths();
+        const beforeD = before.map(p => p.getAttribute('d'));
+        expect(before.length).toBe(TASK_AREA_LAYERS.length * (TASK_FADE_STEPS + 1));
+        const changes = [];
+        const watch = new MutationObserver(list => changes.push(...list));
+        for (const p of before) watch.observe(p, { attributes: true });
         const both = [...A, job('b', 1400, 400)];
         again(both);
         const check = () => {
@@ -562,11 +580,20 @@ describe('TaskRings: toned on the ground, grown and shrunk per job, still at res
             const targets = both.map(j => taskRingTarget(j, SCALE));
             const drawn = rings.map(r => ({ ...targets.find(t => t.id === r.id), px: r.px }));
             const { bands, core } = fadeBands(dimRuns(drawn));
+            const want = [...bands, core];
             for (const layer of TASK_AREA_LAYERS) {
                 const paths = [...container.querySelectorAll(`${layerSel(layer)} path`)];
-                const want = [...bands, core].filter(rows => rows.size);
-                expect(paths).toHaveLength(want.length);
-                want.forEach((rows, k) => expect(pathCells(paths[k].getAttribute('d'))).toEqual(runCells(rows)));
+                want.forEach((rows, k) => {
+                    const band = k === want.length - 1 ? 'core' : String(k);
+                    const cells = new Set();
+                    for (const p of paths.filter(q => q.getAttribute('data-task-band') === band)) {
+                        for (const c of pathCells(p.getAttribute('d'))) {
+                            expect(cells.has(c)).toBe(false);
+                            cells.add(c);
+                        }
+                    }
+                    expect(cells).toEqual(runCells(rows));
+                });
             }
         };
         for (let i = 0; i < 6; i++) {
@@ -577,6 +604,12 @@ describe('TaskRings: toned on the ground, grown and shrunk per job, still at res
         frames.run(RING_GROW_MS + 32);
         expect(pxIn(container, 'b')).toBe(48);
         check();
+        watch.disconnect();
+        // The still area's paths: the very same elements, never set again.
+        expect(changes).toEqual([]);
+        expect(stillPaths()).toEqual(before);
+        expect(stillPaths().map(p => p.getAttribute('d'))).toEqual(beforeD);
+        expect(container.querySelectorAll('path[data-task-group="b"]').length).toBeGreaterThan(0);
     });
 
     it('every layer at the z it is handed; the wrapper makes no stacking context', () => {
@@ -584,8 +617,8 @@ describe('TaskRings: toned on the ground, grown and shrunk per job, still at res
         const wrapper = container.querySelector('[data-task-rings]');
         expect(wrapper.style.zIndex).toBe('');
         const zs = () => [...container.querySelectorAll('[data-task-area-layer]')].map(el => Number(el.style.zIndex));
-        // With no z handed (no Token worked), over every Token, under the heroes.
-        expect(zs()).toEqual(TASK_AREA_LAYERS.map(() => MAT_Z.STANDING_HERO));
+        // With no z handed, the mat's own slot for the areas.
+        expect(zs()).toEqual(TASK_AREA_LAYERS.map(() => MAT_Z.TASK_AREA));
         again(A, 1234);
         expect(zs()).toEqual(TASK_AREA_LAYERS.map(() => 1234));
         expect(wrapper.className).toContain('pointer-events-none');
@@ -671,9 +704,7 @@ describe('on the mat: an area for every hero at work, from the game itself', () 
         expect(frames.pending()).toBe(0);
     });
 
-    // The owner's eye-check, 22 Nov: a Token at rest half inside an area is toned on that half; the
-    // worked Token and the heroes stand over it.
-    it('⭐ the tone lies over the Tokens at rest and under the worked one and every hero; a Token half inside is toned on that half only', async () => {
+    it('⭐ the tone lies on the ground, under every Token (worked or at rest), their shadows and every hero', async () => {
         const worked = placeAt('fixture_producer', 600, 400);
         const near = placeAt('fixture_producer_alt', 600, 530);
         const far = placeAt('fixture_producer_alt', 1400, 400);
@@ -683,20 +714,17 @@ describe('on the mat: an area for every hero at work, from the game itself', () 
         expect(Flags.statusOf('h1').state).toBe('working');
 
         const layers = [...container.querySelectorAll('[data-task-area-layer]')];
-        const ringZ = Number(layers[0].style.zIndex);
-        for (const el of layers) expect(Number(el.style.zIndex)).toBe(ringZ);
+        expect(layers.length).toBe(TASK_AREA_LAYERS.length);
+        for (const el of layers) expect(Number(el.style.zIndex)).toBe(MAT_Z.TASK_AREA);
         const art = (t) => container.querySelector(`[data-token-art][data-token-id="${t.id}"]`);
         const zOf = (el) => Number(el.style.zIndex);
-        const after = (a, b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-        // The Tokens at rest, their art and what is written on them, under the tone.
-        for (const t of [near, far]) expect(zOf(art(t)) + 1).toBeLessThan(ringZ);
-        // The worked Token over it: its z is the tone's, and it comes after it, so it wins.
-        expect(zOf(art(worked))).toBeGreaterThanOrEqual(ringZ);
-        expect(after(layers.at(-1), art(worked))).toBe(true);
+        // Every Token, the worked one too, over the tone; a Token's shadow is drawn inside its box
+        // (`TokenSprite`), so it is over the tone with it.
+        for (const t of [worked, near, far]) expect(zOf(art(t))).toBeGreaterThan(MAT_Z.TASK_AREA);
         // Every hero over it.
-        expect(zOf(container.querySelector('[data-board-hero="h1"]'))).toBeGreaterThan(ringZ);
+        expect(zOf(container.querySelector('[data-board-hero="h1"]'))).toBeGreaterThan(MAT_Z.TASK_AREA);
 
-        // The tone is cut to the area, not to whole Tokens: the near one's top part is in, the rest out.
+        // The tone is cut to the area: the ground under the near Token's top part is in, the rest out.
         const toned = new Set();
         for (const p of layers[0].querySelectorAll('path')) for (const k of pathCells(p.getAttribute('d'))) toned.add(k);
         const footprint = (t) => {
@@ -713,12 +741,15 @@ describe('on the mat: an area for every hero at work, from the game itself', () 
         expect(footprint(far).filter(k => toned.has(k))).toEqual([]);
     });
 
-    it('the areas\' z: the lowest worked Token\'s, over every Token at rest; with none worked, over every Token', () => {
-        const z = new Map([['a', 40], ['b', 60], ['c', 90]]);
-        expect(taskRingZ(z, ['c', 'b'])).toBe(60);
-        expect(taskRingZ(z, new Map([['c', 'h1']]).keys())).toBe(90);
-        expect(taskRingZ(z, [])).toBe(MAT_Z.STANDING_HERO);
-        expect(taskRingZ(z, ['gone'])).toBe(MAT_Z.STANDING_HERO);
+    it('⭐ in the mat\'s order the tone sits over the ground and its life, under every Token, flag, hero and the loot', () => {
+        expect(MAT_Z.TASK_AREA).toBeGreaterThan(MAT_Z.SURFACE);
+        expect(MAT_Z.TASK_AREA).toBeGreaterThan(MAT_Z.GROUND);
+        expect(MAT_Z.TASK_AREA).toBeGreaterThan(MAT_Z.GROUND_FX);
+        expect(MAT_Z.TASK_AREA).toBeLessThan(MAT_Z.TOKEN_BASE);
+        expect(MAT_Z.TASK_AREA).toBeLessThan(placeZ(0));
+        expect(MAT_Z.TASK_AREA).toBeLessThan(heroZ({ y: 0 }));
+        expect(MAT_Z.TASK_AREA).toBeLessThan(heroZ({ moving: true }));
+        expect(MAT_Z.TASK_AREA).toBeLessThan(MAT_Z.LOOT);
     });
 
     it('the "!" said on the bus changes nothing in the area', async () => {

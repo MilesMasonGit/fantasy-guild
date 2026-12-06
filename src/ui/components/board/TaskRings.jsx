@@ -15,43 +15,45 @@ const NO_JOBS = Object.freeze([]);
 const svgStyle = (z, blend) => (blend ? { zIndex: z, mixBlendMode: blend } : { zIndex: z });
 
 /**
- * The paths the areas draw, in art pixels from the mat's corner: the merged shape's fade bands,
- * outermost first, then its core, one path a band. Worked out group by group (`createTaskShapes`):
- * while one area grows or shrinks, only its group is worked out again, the others' strings reused.
- * ⚠️ One path a band, every group's rectangles end to end, never a path per group: Chrome draws a
- * band's edge a pixel differently when the same rectangles come in a smaller path (measured: a few
- * pixels, up to 23 levels in 255, at fits of 0.68 to 0.85), and one path a band is pixel for pixel
- * what the merged shape drew.
+ * One group of areas' paths in one layer, in art pixels from the mat's corner: its fade bands,
+ * outermost first, then its core. A group that did not change hands back the same strings
+ * (`createTaskShapes`), so it renders nothing and its paths are not set again: while one area grows
+ * or shrinks only its own small paths are set (a path's `d` is parsed whole on every set).
+ * Groups never share or touch a cell (`ringGroups`), so side by side they tone what the merged
+ * shape would, each cell once.
  */
-function joinGroups(groups) {
-    if (groups.length === 1) return groups[0].shapes;
-    return groups.length ? groups[0].shapes.map((_, k) => groups.map(g => g.shapes[k]).join('')) : [];
-}
+const GroupPaths = memo(function GroupPaths({ id, shapes, opacity }) {
+    const last = shapes.length - 1;
+    return shapes.map((d, k) => (d ? (
+        <path key={k} data-task-group={id} data-task-band={k === last ? 'core' : k} d={d} fillOpacity={opacity * (k === last ? 1 : fadeStrength(k))} />
+    ) : null));
+});
 
 /**
- * The job areas: the ground round every job in progress (`taskRing.taskJobsOf`) toned like old
- * parchment ({@link TASK_AREA_LAYERS}), the ground and every Token at rest inside it, never the
- * worked Tokens or a hero. No line, working or stuck: a stuck job is told by its "!" and its bubble.
- * * **One shape for all the areas** (`dimRuns`), so where areas overlap everything is toned once,
- * and only the merged shape's outer edge fades, in `TASK_FADE_STEPS` whole-art-pixel steps
- * (`fadeBands`), each weaker toward the outside. Each layer of the tone is one SVG, its blend
- * reaching everything below it; a band is that layer at its own strength. A Token half inside an
- * area is toned on that half only.
- * * **Every layer at `z`** (`matLayers.taskRingZ`): over the ground and the Tokens at rest, under
- * the worked Tokens and the heroes, as the action the area frames.
+ * The job areas: the ground round every job in progress (`taskRing.taskJobsOf`) muted a little
+ * ({@link TASK_AREA_LAYERS}: part of its colour drained, a faint shade), so the work on it stands
+ * out against a quieter patch of the same ground. Only the ground: every Token, hero, shadow and
+ * loot inside an area keeps its full colour. No line, working or stuck: a stuck job is told by its
+ * "!" and its bubble.
+ * * **Areas that overlap tone once** (`dimRuns`), and only the merged shape's outer edge fades, in
+ * `TASK_FADE_STEPS` whole-art-pixel steps (`fadeBands`), each weaker toward the outside. Each layer
+ * of the tone is one SVG, its blend reaching everything below it; a band is that layer at its own
+ * strength. Drawn group by group (`ringGroups`), each group in paths of its own.
+ * * **Every layer at `z`** (`MAT_Z.TASK_AREA`): over the ground and its ambient life, under every
+ * Token, flag, hero and the loot on the floor.
  * * **Drawn only when a job starts or ends** (a hero joins one, its Token moves, the mat's fit
  * changes): at rest there is no clock, no frame and no render. An area grows when its job starts
  * and shrinks when it ends, on the frame clock only while some area is moving. While drawing is
  * paused, under reduced motion, on mounting and after a reset (a load, a catch-up, travel:
  * `resets` counts them) every area jumps to its end, so a stall or a catch-up replays nothing.
  * Clipped to the mat's rounded edge, like the reach ring; never in the pointer's way.
- * ⚠️ Every layer here is a direct stacking sibling of the ground and the Tokens (the wrapper has
- * no z-index): a stacking context between them would cut the blend off from what it tones.
+ * ⚠️ Every layer here is a direct stacking sibling of the ground (the wrapper has no z-index): a
+ * stacking context between them would cut the blend off from what it tones.
  * @param {{jobs?: {id: string, x: number, y: number, r: number}[], z?: number, resets?: number}} props
  *   the jobs in mat units, the same array while they are the same; the areas' z; how many resets
  *   the mat has heard
  */
-export const TaskRings = memo(function TaskRings({ jobs = NO_JOBS, z = MAT_Z.STANDING_HERO, resets = 0 }) {
+export const TaskRings = memo(function TaskRings({ jobs = NO_JOBS, z = MAT_Z.TASK_AREA, resets = 0 }) {
     const mat = useMatSize();
     const artScale = boardScaleAt(useMatFit());
     const [set] = useState(createTaskRingSet);
@@ -84,10 +86,9 @@ export const TaskRings = memo(function TaskRings({ jobs = NO_JOBS, z = MAT_Z.STA
     }, [jobs, resets, artScale, set]);
 
     const [shapesOf] = useState(createTaskShapes);
-    const shapes = useMemo(() => joinGroups(shapesOf(rings)), [rings, shapesOf]);
+    const groups = useMemo(() => shapesOf(rings), [rings, shapesOf]);
     if (!rings.length) return null;
     const scale = `scale(${artScale})`;
-    const last = shapes.length - 1;
     return (
         <div
             data-task-rings
@@ -107,9 +108,7 @@ export const TaskRings = memo(function TaskRings({ jobs = NO_JOBS, z = MAT_Z.STA
                     style={svgStyle(z, layer.blend)}
                 >
                     <g transform={scale} shapeRendering="crispEdges" fill={layer.fill}>
-                        {shapes.map((d, k) => (d ? (
-                            <path key={k} data-task-band={k === last ? 'core' : k} d={d} fillOpacity={layer.opacity * (k === last ? 1 : fadeStrength(k))} />
-                        ) : null))}
+                        {groups.map(g => <GroupPaths key={g.id} id={g.id} shapes={g.shapes} opacity={layer.opacity} />)}
                     </g>
                 </svg>
             ))}

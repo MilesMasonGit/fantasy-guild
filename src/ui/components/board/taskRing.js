@@ -1,5 +1,5 @@
-// The job areas: the ground round every job in progress toned like old parchment, fading out at
-// the edge in whole art-pixel steps. No line is drawn: the area alone marks a job.
+// The job areas: the ground round every job in progress toned down a little, fading out at the edge
+// in whole art-pixel steps. No line is drawn: the area alone marks a job.
 
 import { taskRingOf } from '../../../systems/board/jobArea.js';
 import { ringTween, ringPxAt } from './growRing.js';
@@ -7,20 +7,24 @@ import { pixelRingCells } from './pixelRing.js';
 
 export { taskRingOf, TASK_RING_PAD_PX } from '../../../systems/board/jobArea.js';
 
+/** How much of the ground's colour the area drains, 0 (none) to 1 (grey). */
+export const TASK_AREA_DRAIN = 0.5;
+
+/** How dark the area's plain shade is, 0 (none) to 1 (black). */
+export const TASK_AREA_SHADE = 0.08;
+
 /**
- * The parchment tone, as layers drawn bottom to top over everything under the area: the colour
- * drained, a warm tint, a paper glow, a touch of shade. Each is `{ blend, fill, opacity }`, `blend`
- * a CSS `mix-blend-mode` (null: plain over).
+ * The muted tone, as layers drawn bottom to top over the ground under the area: part of its colour
+ * drained, then a faint shade. Each is `{ blend, fill, opacity }`, `blend` a CSS `mix-blend-mode`
+ * (null: plain over).
  */
 export const TASK_AREA_LAYERS = Object.freeze([
-    Object.freeze({ blend: 'saturation', fill: '#808080', opacity: 1 }),
-    Object.freeze({ blend: 'color', fill: '#b8925a', opacity: 0.75 }),
-    Object.freeze({ blend: 'soft-light', fill: '#f3e2bf', opacity: 0.5 }),
-    Object.freeze({ blend: null, fill: '#000', opacity: 0.1 })
+    Object.freeze({ blend: 'saturation', fill: '#808080', opacity: TASK_AREA_DRAIN }),
+    Object.freeze({ blend: null, fill: '#000', opacity: TASK_AREA_SHADE })
 ]);
 
 /** How many steps the area's edge fades in over, each weaker toward the outside. */
-export const TASK_FADE_STEPS = 6;
+export const TASK_FADE_STEPS = 4;
 
 /** How wide each fade step is, in whole art pixels. */
 export const TASK_FADE_STEP_PX = 2;
