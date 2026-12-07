@@ -266,3 +266,45 @@ swapping a picture in for one is a small code change.
 | Piece | Status | Notes |
 |---|---|---|
 | A short fanfare for settling a place | **NEW** (when ready) | About two seconds, under the place's title. Save it as `public/assets/audio/sfx/settle_fanfare.ogg`; one line in `AudioSystem.js` (`settle_fanfare`) then points at it. Stand-in until then: Kenney's `doorOpen_1.ogg` |
+
+## 11. Plain line icons to redraw as pixel art (brief 1180 K1, T-925)
+
+Today these are thin line icons from an icon library (Lucide), not pixel art. Each
+keeps working as it is until its picture arrives. Sizes: "on screen" is what the
+game shows today; "art" is the file to draw, at the UI's usual 2× (the nav
+bubbles follow their orb's 2×, 3× or 4×). Single colour (white or light) on a
+transparent ground unless noted, so the game can tint them.
+
+| Icon | Where it is used | On screen | Art | Status |
+|---|---|---|---|---|
+| Select (dotted box) | Bank toolbar, the Select / Done button | 11 px | 6 × 6 (or 8 × 8, the button grows a little) | **NEW** |
+| Sort (two arrows, up and down) | Bank toolbar, the Sort button | 11 px | 6 × 6 (or 8 × 8) | **NEW** |
+| Clear search (small x) | The Bank's and the Encyclopedia's search boxes, while something is typed | 12 px | 6 × 6 | **NEW** |
+| Tick | A Bank tile picked in Select mode (top-right corner, white on green) | 11 px | 6 × 6 | **NEW** |
+| Empty Bank (bank building) | The Bank grid when there is nothing in it or on that tab | 32 px | 16 × 16 | **NEW** |
+| Slot mark: hand (tool or weapon) | Hero panel equipment slots, an empty slot's mark | 16 px | 8 × 8 | **NEW** |
+| Slot mark: hat | same | 16 px | 8 × 8 | **NEW** |
+| Slot mark: chest (shirt) | same | 16 px | 8 × 8 | **NEW** |
+| Slot mark: gloves (fist) | same | 16 px | 8 × 8 | **NEW** |
+| Slot mark: boots | same | 16 px | 8 × 8 | **NEW** |
+| Slot mark: cape (wind) | same | 16 px | 8 × 8 | **NEW** |
+| Slot mark: trinket (gem) | same | 16 px | 8 × 8 | **NEW** |
+| Slot mark: food (drumstick) | same | 16 px | 8 × 8 | **NEW** |
+| Slot mark: drink (cup) | same | 16 px | 8 × 8 | **NEW** |
+| Slot mark: potion (flask) | same | 16 px | 8 × 8 | **NEW** |
+| Slot mark: scroll | same | 16 px | 8 × 8 | **NEW** |
+| Slot mark: unknown ("?") | same, for a slot kind with no mark of its own | 16 px | 8 × 8 | **NEW** |
+| Edit (quill) | Hero panel, beside the X (edit name and look); the same quill renames a place in the Atlas drawer | 16 px | 8 × 8 | **NEW** (one drawing, both places) |
+| Nav: Guild Hall (castle) | Nav bubble on the purple orb | 24 / 36 / 48 px | 12 × 12 | **NEW** |
+| Nav: Item Bank (bank building) | Nav bubble on the gold orb (the Empty Bank icon above can be the same drawing, larger) | 24 / 36 / 48 px | 12 × 12 | **NEW** |
+| Nav: Shop (folded map) | Nav bubble on the green orb | 24 / 36 / 48 px | 12 × 12 | **NEW** |
+| Nav: Atlas (compass) | Nav bubble on the blue orb | 24 / 36 / 48 px | 12 × 12 | **NEW** |
+| Nav: Encyclopedia (open book) | Nav bubble on the lime orb | 24 / 36 / 48 px | 12 × 12 | **NEW** |
+| Nav: Settings (cog) | Nav bubble on the red orb | 24 / 36 / 48 px | 12 × 12 | **NEW** |
+| XP sparkles | A reward row that gives XP, in the Atlas drawer and the Guild Hall's effects list | 20 px | 10 × 10 | **NEW**, low priority (gold) |
+
+Also line icons, but on the mat rather than the side screens (for when you get to
+them): the mat's Find button and its five kinds (magnifier 18 px; heroes, trees,
+house, skull, gem), the mat settings button (sliders, 28 px), and the place flag
+(drawn from a line flag). The padlock on locked Bank tabs and the scroll arrows are
+already pixel art.
