@@ -1,0 +1,317 @@
+{
+ "cells": {
+  "work_today": {
+   "bar": {
+    "x": 731.625,
+    "y": 462,
+    "width": 106.75,
+    "height": 22
+   }
+  },
+  "work_A": {
+   "bar": {
+    "x": 753,
+    "y": 462,
+    "width": 63.984375,
+    "height": 13.984375
+   },
+   "made": {
+    "a": 2.35294,
+    "font": "calc(var(--font-size-xxs, 14px) * 1.1764705882352942)",
+    "cells": 30,
+    "fillCells": 18
+   }
+  },
+  "work_B": {
+   "bar": {
+    "x": 753,
+    "y": 462,
+    "width": 63.984375,
+    "height": 13.984375
+   },
+   "made": {
+    "a": 2.35294,
+    "font": "calc(var(--font-size-xxs, 14px) * 1.1764705882352942)",
+    "cells": 30,
+    "fillCells": 18
+   }
+  },
+  "work_C": {
+   "bar": {
+    "x": 753,
+    "y": 462,
+    "width": 63.984375,
+    "height": 15.984375
+   },
+   "made": {
+    "a": 2.35294,
+    "font": "calc(var(--font-size-xxs, 14px) * 1.1764705882352942)",
+    "cells": 30,
+    "fillCells": 18
+   }
+  },
+  "vein_today": {
+   "bar": {
+    "x": 962.625,
+    "y": 394,
+    "width": 106.75,
+    "height": 22
+   }
+  },
+  "vein_D": {
+   "bar": {
+    "x": 984,
+    "y": 394,
+    "width": 63.984375,
+    "height": 13.984375
+   },
+   "made": {
+    "a": 2.35294,
+    "font": "calc(var(--font-size-xxs, 14px) * 1.1764705882352942)",
+    "cells": 30,
+    "fillCells": 17
+   }
+  },
+  "vein_E": {
+   "bar": {
+    "x": 984,
+    "y": 394,
+    "width": 63.984375,
+    "height": 13.984375
+   },
+   "made": {
+    "a": 2.35294,
+    "font": "calc(var(--font-size-xxs, 14px) * 1.1764705882352942)",
+    "cells": 30,
+    "fillCells": 17
+   }
+  },
+  "vein_F": {
+   "bar": {
+    "x": 984,
+    "y": 394,
+    "width": 63.984375,
+    "height": 13.984375
+   },
+   "made": {
+    "a": 2.35294,
+    "font": "calc(var(--font-size-xxs, 14px) * 1.1764705882352942)",
+    "cells": 30,
+    "fillCells": 17
+   }
+  },
+  "vein_G": {
+   "bar": {
+    "x": 984,
+    "y": 394,
+    "width": 63.984375,
+    "height": 13.984375
+   },
+   "made": {
+    "a": 2.35294,
+    "font": "calc(var(--font-size-xxs, 14px) * 1.1764705882352942)",
+    "cells": 30,
+    "fillCells": 17
+   }
+  },
+  "comet_today": {
+   "bar": {
+    "x": 1229.375,
+    "y": 462,
+    "width": 117.25,
+    "height": 22
+   }
+  },
+  "comet_D": {
+   "bar": {
+    "x": 1246,
+    "y": 462,
+    "width": 83.984375,
+    "height": 13.984375
+   },
+   "made": {
+    "a": 2.35294,
+    "font": "calc(var(--font-size-xxs, 14px) * 1.1764705882352942)",
+    "cells": 40,
+    "fillCells": 16
+   }
+  },
+  "comet_E": {
+   "bar": {
+    "x": 1246,
+    "y": 462,
+    "width": 83.984375,
+    "height": 13.984375
+   },
+   "made": {
+    "a": 2.35294,
+    "font": "calc(var(--font-size-xxs, 14px) * 1.1764705882352942)",
+    "cells": 40,
+    "fillCells": 16
+   }
+  },
+  "comet_F": {
+   "bar": {
+    "x": 1246,
+    "y": 462,
+    "width": 83.984375,
+    "height": 13.984375
+   },
+   "made": {
+    "a": 2.35294,
+    "font": "calc(var(--font-size-xxs, 14px) * 1.1764705882352942)",
+    "cells": 40,
+    "fillCells": 16
+   }
+  },
+  "comet_G": {
+   "bar": {
+    "x": 1246,
+    "y": 462,
+    "width": 83.984375,
+    "height": 13.984375
+   },
+   "made": {
+    "a": 2.35294,
+    "font": "calc(var(--font-size-xxs, 14px) * 1.1764705882352942)",
+    "cells": 40,
+    "fillCells": 16
+   }
+  },
+  "card_today": {
+   "bar": {
+    "x": 864,
+    "y": 484,
+    "width": 304,
+    "height": 24
+   },
+   "blk": {
+    "x": 856,
+    "y": 450,
+    "width": 320,
+    "height": 64
+   }
+  },
+  "card_D": {
+   "bar": {
+    "x": 864,
+    "y": 484,
+    "width": 304,
+    "height": 20
+   },
+   "blk": {
+    "x": 856,
+    "y": 450,
+    "width": 320,
+    "height": 60
+   },
+   "made": {
+    "a": 2,
+    "h": 10,
+    "fontPx": 16,
+    "cells": 150,
+    "fillCells": 85
+   }
+  },
+  "card_E": {
+   "bar": {
+    "x": 864,
+    "y": 484,
+    "width": 304,
+    "height": 20
+   },
+   "blk": {
+    "x": 856,
+    "y": 450,
+    "width": 320,
+    "height": 60
+   },
+   "made": {
+    "a": 2,
+    "h": 10,
+    "fontPx": 16,
+    "cells": 150,
+    "fillCells": 85
+   }
+  },
+  "card_F": {
+   "bar": {
+    "x": 864,
+    "y": 484,
+    "width": 304,
+    "height": 20
+   },
+   "blk": {
+    "x": 856,
+    "y": 450,
+    "width": 320,
+    "height": 60
+   },
+   "made": {
+    "a": 2,
+    "h": 10,
+    "fontPx": 16,
+    "cells": 150,
+    "fillCells": 85
+   }
+  },
+  "card_G": {
+   "bar": {
+    "x": 864,
+    "y": 484,
+    "width": 304,
+    "height": 20
+   },
+   "blk": {
+    "x": 856,
+    "y": 450,
+    "width": 320,
+    "height": 60
+   },
+   "made": {
+    "a": 2,
+    "h": 10,
+    "fontPx": 16,
+    "cells": 150,
+    "fillCells": 85
+   }
+  }
+ },
+ "scene": {
+  "ok": true,
+  "worked": "tok_1796625368715_402pf",
+  "spent": "tok_1796625368716_4jret",
+  "comet": "tok_1796625368744_nqmtm",
+  "why": null,
+  "cometMoved": [
+   320,
+   -170
+  ],
+  "sent": "hero_BqKr52HU",
+  "hall": {
+   "x": 1040,
+   "y": 520
+  }
+ },
+ "clocks": {
+  "vein": {
+   "kind": "refresh",
+   "inMs": 33984,
+   "totalMs": 60000
+  },
+  "comet": {
+   "kind": "leave",
+   "inMs": 1436984,
+   "totalMs": 3600000
+  }
+ },
+ "texts": {
+  "work": "5.7s",
+  "vein": "34s",
+  "comet": "23m 57s"
+ },
+ "page": {
+  "w": 2120,
+  "h": 2102
+ }
+}
