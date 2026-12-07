@@ -1062,8 +1062,8 @@ less micromanagement than area flags).
   words for it, always "Needs" and the item ("Needs Copper Arrow", "Needs Worm
   Bait", "Needs Wheat Seed"; owner 2026-11-21): one rule (T-573, T-623,
   T-629). **A Token gone for good** (used up, removed, demolished, or become
-  work they can't do) leaves the hero where it stood with a yellow **"needs a
-  job"** mark, and they say "I need a job."
+  work they can't do) leaves the hero where it stood with no task: a gold
+  **"Idle"** bubble at rest, as any hero with no task wears (brief 1160 P2)
 - **One hero per link** (owner): a hero no longer mines and then smelts on
   their own. A miner feeds the Bank and the Furnace's hero draws from it.
 - **Sticky**: a hero never leaves mid-cycle. A new order, a stop or a recall
@@ -1113,8 +1113,11 @@ less micromanagement than area flags).
 - **Speech bubbles** are for moments (going idle, a job gone, a Token used
   up). Max 3 per hero. A bubble for something that needs the player ("Needs
   Coal", "My axe broke!") waits until hovered or clicked or until the need is
-  met; hovering dismisses it, and the Token's "!" stays until it is fixed (owner
-  2026-11-21, T-496, T-497). Lines: [`speech_bubble_lines.md`](speech_bubble_lines.md).
+  met; hovering dismisses it, and the Token's reason bubble stays until it is
+  fixed (owner 2026-11-21, T-496, T-497). **A stuck Token says why** in one
+  reason bubble at rest, gold while it will clear by itself, red while only the
+  player can clear it; while a hero stands at it the Token speaks for both
+  (owner 2026-12-06, T-910, T-911). Lines: [`speech_bubble_lines.md`](speech_bubble_lines.md).
 - *(`Flags.js`, the orders and the claims; `Orders.js`, the drop and the stop;
   `rightClickOrders.js`, the right-click; `Camps.js`)*
 
@@ -1197,11 +1200,10 @@ less micromanagement than area flags).
   highest-tier fitting tool in the hands, the one the cycle used; a failed cycle
   counts), a **weapon** at each **kill** (a fight's cycle), the weapon swung.
   A broken item is gone from the hero's hands for good, and nothing takes its
-  place. The hero says "Rusty Woodaxe broke!" (gold) and stops with the yellow
-  alert: with a broken **tool** they keep their order and wait by the Token
+  place. The hero says "Rusty Woodaxe broke!" (red) and stops: with a broken **tool** they keep their order and wait by the Token
   ("Oak: Needs Woodaxe"; a second fitting tool in the other hand keeps them
   working), working again once handed a new one; with a broken **weapon**
-  their order ends where they stand ("Needs a job"), since anyone may fight
+  their order ends where they stand ("Idle"), since anyone may fight
   barehanded and a kept order would punch on. **One random draw per such
   cycle**, after everything else that cycle drew, and **none** for an item
   with no chance, so time away breaks the same item on the same cycle as live
@@ -2427,7 +2429,7 @@ the Token count.
 | **Order / job** | Where the player sent a hero: a Token (they work only it), a camp (they work its kind of Token in its reach), a spot (they wait there) or home. |
 | **Job flag** | The small flag in the hero's colour marking their job, behind the top-left of the job's Token (or on the spot). Dragging it gives the hero a new job. |
 | **Camp** | A Token built on a Foundation that names a skill: a hero sent to it works every Token of that skill within the standard reach, one at a time. An enemy camp is a spawner of enemies; a hero sent to it hunts them. |
-| **Needs a job** | A hero whose job's Token is gone for good, waiting where it stood for a new order. |
+| **Idle** | A hero with no task: at the Guild Hall, at a spot, or their job's Token gone for good. Wears a gold "Idle" bubble at rest. |
 | **Rules (Token) / effect / statement** | A Token's behaviours, written as sentences in the CMS. |
 | **Bank** | The guild's item store; one slot per kind. |
 | **Loot** | Items lying on the mat, collected by hovering. |

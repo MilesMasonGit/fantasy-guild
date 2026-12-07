@@ -16,7 +16,7 @@ import { EventBus, UI_LISTENER } from '../../../systems/core/EventBus.js';
 import { ENGINE_EVENTS } from '../../../systems/core/engineEvents.js';
 import { GameState } from '../../../state/GameState.js';
 
-/** ownerId → Map(key → { key, text, holds, checkOn, at, dismissed }) */
+/** ownerId → Map(key → { key, text, holds, checkOn, tone, about, reason, at, dismissed }) */
 const owners = new Map();
 /** eventName → { off, count } */
 const watched = new Map();
@@ -68,11 +68,11 @@ function stands(entry) {
     }
 }
 
-function put(ownerId, { key, text, holds, checkOn = [], tone = null }, { keepExisting }) {
+function put(ownerId, { key, text, holds, checkOn = [], tone = null, about = null, reason = null, tokenText = null }, { keepExisting }) {
     if (!ownerId || !key || !text || typeof holds !== 'function') return false;
     const existing = owners.get(ownerId)?.get(key);
     if (existing && keepExisting) return false;
-    const entry = { key, text, holds, checkOn: [...new Set(checkOn)], tone, at: stamp(), dismissed: false };
+    const entry = { key, text, holds, checkOn: [...new Set(checkOn)], tone, about, reason, tokenText, at: stamp(), dismissed: false };
     if (!stands(entry)) return false;
     if (existing) drop(ownerId, existing);
     if (!owners.has(ownerId)) owners.set(ownerId, new Map());
@@ -88,8 +88,11 @@ function put(ownerId, { key, text, holds, checkOn = [], tone = null }, { keepExi
  * dismissed. Nothing is raised when `holds()` is already false.
  *
  * @param {string} ownerId
- * @param {{key: string, text: string, holds: () => boolean, checkOn?: string[], tone?: string}} spec
- *   `holds` is true while the need stands; `checkOn` the EventBus events on which it is asked again.
+ * @param {{key: string, text: string, holds: () => boolean, checkOn?: string[], tone?: string|(() => string), about?: string, reason?: string}} spec
+ *   `holds` is true while the need stands; `checkOn` the EventBus events on which it is asked again;
+ *   `tone` a speech tone, or a function read each time the bubble is drawn; `about` the Token
+ *   instance the need is about and `reason` its `ALERT` kind, for a need that Token says too
+ *   ({@link needsAbout}), in `tokenText` when its words differ from the hero's.
  * @param {{keepExisting?: boolean}} [options] `keepExisting`: a bubble already up under `key`
  *   (drawn or dismissed) is left as it is, for a need the engine says again and again while it stands.
  * @returns {boolean} whether a bubble was raised
@@ -120,12 +123,37 @@ export function recheck(eventName = null) {
     changed();
 }
 
-/** The bubbles drawn over `ownerId`, oldest first, as `{ key, text, at, tone }`. */
+const toneNow = (entry) => {
+    if (typeof entry.tone !== 'function') return entry.tone;
+    try {
+        return entry.tone();
+    } catch {
+        return null;
+    }
+};
+
+/** The bubbles drawn over `ownerId`, oldest first, as `{ key, text, at, tone, about }`. */
 export function bubblesOf(ownerId) {
     const list = owners.get(ownerId);
     if (!list) return [];
     const out = [];
-    for (const e of list.values()) if (!e.dismissed) out.push({ key: e.key, text: e.text, at: e.at, tone: e.tone });
+    for (const e of list.values()) if (!e.dismissed) out.push({ key: e.key, text: e.text, at: e.at, tone: toneNow(e), about: e.about });
+    return out.sort((a, b) => a.at - b.at);
+}
+
+/**
+ * The needs heroes have raised about Token `instanceId` whose need stands, drawn or dismissed (the
+ * Token says it until it is met, whatever the hero's bubble does), oldest first, as
+ * `[{ heroId, key, text, tone, reason }]`.
+ */
+export function needsAbout(instanceId) {
+    if (!instanceId) return [];
+    const out = [];
+    for (const [heroId, list] of owners) {
+        for (const e of list.values()) {
+            if (e.about === instanceId && e.reason) out.push({ heroId, key: e.key, text: e.tokenText || e.text, tone: toneNow(e), reason: e.reason, at: e.at });
+        }
+    }
     return out.sort((a, b) => a.at - b.at);
 }
 

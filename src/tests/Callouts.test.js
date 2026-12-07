@@ -218,7 +218,8 @@ describe('a hero left with no work in range', () => {
     it('says "Nothing to work here." once, over their head, and it goes by itself', () => {
         const { container, rerender } = render(h(HeroBubbleLayer, { heroes }));
         later();
-        const idle = heroes.map(x => (x.heroId === 'h1' ? { ...x, state: 'idle' } : x));
+        // Still by the Token their order names: not a hero with no task.
+        const idle = heroes.map(x => (x.heroId === 'h1' ? { ...x, state: 'idle', jobId: 'job_1' } : x));
         rerender(h(HeroBubbleLayer, { heroes: idle }));
         expect(stackOf(container, 'h1')).toEqual(['Nothing to work here.']);
         expect(stackOf(container, 'h2')).toEqual([]);

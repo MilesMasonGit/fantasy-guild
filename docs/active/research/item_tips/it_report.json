@@ -1,0 +1,112 @@
+{
+ "shots": [
+  "1_encyclopedia_new_game",
+  "2_hero_drink_slot",
+  "3_unfought_enemy_card",
+  "4_card_loot_row",
+  "5_enemy_inspection_panel",
+  "6_fight_window_elixir",
+  "7_shop_price",
+  "8_recipe_list_ingredient",
+  "9_recipe_list_locked_rows"
+ ],
+ "checks": {
+  "encyclopedia": {
+   "rows": 948,
+   "total": 948,
+   "collectedItems": 8,
+   "hidden": false
+  },
+  "slotSetup": {
+   "heroId": "hero_Fvk8xfuC",
+   "drink": true,
+   "elixir": true,
+   "equipment": [
+    "item_limeade",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  "drinkSlot": {
+   "item": "item_limeade",
+   "text": "LimeadeDrinkCarried one at a time in the Drink slotOn Work Start: applies Sharp Eye to the hero for the cycle.Increases Mining node loot by 20% per cycle.Limeade: 4 cycles left"
+  },
+  "goblin": {
+   "id": "tok_1796627794868_ylkas",
+   "fought": false
+  },
+  "card": {
+   "kinds": "Kinds: Swift",
+   "button": true,
+   "loot": [
+    "item_game_meat",
+    "item_hide",
+    "item_bones",
+    "item_wolf_banner"
+   ]
+  },
+  "lootRow": {
+   "item": "item_game_meat",
+   "text": "Game MeatMeatUsed in Cooking recipes"
+  },
+  "inspect": {
+   "typeId": "token_wolf",
+   "title": "Wolf",
+   "hero": false,
+   "log": false,
+   "kinds": [
+    "Swift"
+   ]
+  },
+  "fight": {
+   "heroId": "hero_Fvk8xfuC",
+   "off": {
+    "success": true
+   },
+   "on": {
+    "success": true
+   },
+   "equipment": [
+    "item_elixir_of_valor",
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "fighting": true
+  },
+  "elixir": {
+   "item": "item_elixir_of_valor",
+   "text": "Elixir of ValorPotion27Carried in the Consumable slotWhen this hero's fight starts: applies Valor to the hero for the fight.Increases the hero's damage by 1 per hit.Elixir of Valor: 6 fights left"
+  },
+  "shopPill": {
+   "item": "item_oak_wood",
+   "text": "Oak WoodWood1Used in Smithing, Crafting, Construction and Faith recipes"
+  },
+  "station": {
+   "typeId": "token_cooking_pot",
+   "id": "tok_1796627808089_tr8mz"
+  },
+  "recipeList": {
+   "rows": 11,
+   "locked": [
+    "12Honey Bread",
+    "13Beer"
+   ]
+  },
+  "recipeInput": {
+   "item": "item_raw_shrimp",
+   "text": "Raw ShrimpSeafoodUsed in Cooking and Fishing recipesHave 0, need 1Click to open its page in the EncyclopediaClose the book to come back here"
+  }
+ }
+}

@@ -7,7 +7,7 @@ import { tokenName } from '../../config/registries/tokenRegistry.js';
 
 /**
  * One list per station, sorted by required level, with a hero-face divider at the level of each
- * hero holding the skill and the next locked recipes as "???" silhouettes. "Can run" is the whole
+ * hero holding the skill and the next locked recipes, named but not choosable. "Can run" is the whole
  * roster's best level. Pure: every engine read is the def and the hero records passed in, so a
  * test can pin the list without a mat.
  */
@@ -18,7 +18,7 @@ export const ENTRY = Object.freeze({
     LOCKED: 'locked'
 });
 
-/** How many recipes past the guild's reach show as "???" (concept_knowledge: a step or two ahead). */
+/** How many recipes past the guild's reach the list shows, locked (concept_knowledge: a step or two ahead). */
 export const SPOILER_COUNT = 2;
 
 /** The skill whose recipes a Token chooses between: a Foundation's own, else its `Works as`. */
@@ -79,9 +79,9 @@ export function matchesSearch(recipe, query, names = defaultNames) {
  *
  * Entries: `recipe` rows (level ascending, ties in content order); a `heroes` divider after the
  * last row each permitted hero can run, carrying every permitted hero at that point (a hero who
- * can run none of the rows gets no face); then up to {@link SPOILER_COUNT} `locked` silhouettes
+ * can run none of the rows gets no face); then up to {@link SPOILER_COUNT} `locked` rows
  * for the next levels past the whole roster. With a search, rows that do not match drop out,
- * silhouettes always drop out, and the dividers stay. Dividers with no row between them are one
+ * locked rows always drop out, and the dividers stay. Dividers with no row between them are one
  * line: two lines in a row would say nothing the faces on one line don't.
  *
  * @param {object} def        the station or Foundation type

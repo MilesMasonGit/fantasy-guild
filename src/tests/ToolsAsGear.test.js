@@ -31,11 +31,10 @@ import {
     TOOL_KINDS, HANDS, toolOf, neededToolOf, toolMeets, handsOf, toolNeedPhrase, toolItemFor, starterToolIds
 } from '../config/registries/toolKinds.js';
 import { toolFindings } from '../systems/core/toolRule.js';
-import { problemText, PROBLEM_SEVERITY, SEVERITY } from '../ui/components/board/problemMark.js';
+import { problemText, problemShort, PROBLEM_SEVERITY, SEVERITY } from '../ui/components/board/problemMark.js';
 import { blockedText } from '../ui/components/board/heroBubbles.js';
 import { SKIP_HINT, skipHint } from '../ui/components/board/boardConstants.js';
 import { skipLine } from '../ui/components/board/flagText.js';
-import { calloutText, dueAgain, TOOL_CALLOUT_GAP_MS } from '../ui/components/board/callouts.js';
 import { planeWorld, startersMissing } from './fixtures/planeReach.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
@@ -429,19 +428,13 @@ describe('the old tool Tokens are retired', () => {
     });
 });
 
-describe('the words: the bubble, the mark, the flag\'s hover', () => {
-    it('the callout says the kind the Token needs, now and then', () => {
-        expect(calloutText.needsTool('Pickaxe')).toBe('Needs Pickaxe');
-        expect(dueAgain(null, 0)).toBe(true);
-        expect(dueAgain(1000, 1000 + TOOL_CALLOUT_GAP_MS - 1)).toBe(false);
-        expect(dueAgain(1000, 1000 + TOOL_CALLOUT_GAP_MS)).toBe(true);
-    });
-
-    it('the problem mark is a can\'t, and its hover names the tool', () => {
+describe('the words: the bubble, the reason, the flag\'s hover', () => {
+    it('⭐ the reason is a can\'t, and names the tool, on the mat and on the card', () => {
         expect(PROBLEM_SEVERITY[ALERT.NO_TOOL]).toBe(SEVERITY.CANT);
         const vein = put('fx_vein', VEIN);
         const deep = put('fx_deep_vein', TREE);
         expect(problemText({ kind: ALERT.NO_TOOL }, vein.id)).toBe('Needs Pickaxe');
+        expect(problemShort({ kind: ALERT.NO_TOOL }, vein.id)).toBe('Needs Pickaxe');
         expect(problemText({ kind: ALERT.NO_TOOL }, deep.id)).toBe('Needs Fixture Iron Pickaxe or better');
     });
 

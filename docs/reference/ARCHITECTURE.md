@@ -405,7 +405,7 @@ working hero's, its radius reaching the farthest corner of the Token's body and 
 figure (`taskRingOf`, pure maths in the engine's `systems/board/jobArea.js`, because loot lands
 on the same edge: `SpriteLayer.landingAreaOf`). The Token a hero stands beside is their work
 Token's **site** (`BoardState.workSiteOf`, the claim's `siteId` from `Flags.siteIdOf`): itself,
-but a Hideout's thief stands at the camp it robs, so the area, the work bar and the loot are there. No line, working or stuck: the "!" tells a stuck job. All the areas are **one** shape
+but a Hideout's thief stands at the camp it robs, so the area, the work bar and the loot are there. No line, working or stuck: the Token's reason bubble tells a stuck job. All the areas are **one** shape
 (`dimRuns`, the union), the ground and the Tokens at rest in it muted alike by the layers of `TASK_AREA_LAYERS` (a grey in
 `mix-blend-mode: saturation` at `TASK_AREA_DRAIN`, then a faint black at `TASK_AREA_SHADE`),
 so overlaps are toned once; its outer edge fades in `TASK_FADE_STEPS` bands of

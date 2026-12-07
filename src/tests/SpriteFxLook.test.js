@@ -163,11 +163,12 @@ describe('a dragged Token and floating loot cast the hard shadow', () => {
 
 describe('state → outline colour', () => {
     // Working has no outline of its own: the job area (`TaskRings`) frames a worked Token and its heroes.
-    it('Tokens: gold while its card is open, white hovered, then red alert; working is no outline', () => {
+    // A stuck Token draws no outline of its own: its reason bubble says it.
+    it('Tokens: gold while its card is open, white hovered; working and stuck are no outline', () => {
         expect(tokenOutline({})).toBeNull();
         expect(tokenOutline({ working: true })).toBeNull();
-        expect(tokenOutline({ working: true, alert: true })).toBe('alert');
-        expect(tokenOutline({ alert: true })).toBe('alert');
+        expect(tokenOutline({ working: true, alert: true })).toBeNull();
+        expect(tokenOutline({ alert: true })).toBeNull();
         expect(tokenOutline({ alert: true, hovered: true })).toBe('hover');
         expect(tokenOutline({ working: true, selected: true })).toBe('select');
         expect(tokenOutline({ selected: true, hovered: true, alert: true })).toBe('select');
@@ -340,7 +341,7 @@ describe('on the mat: no shadow at rest; outlines from the game’s own state', 
         expect(filtersIn(art)).toEqual([]);
     });
 
-    it('worked: no outline on the Token or its hero, a job area instead; in alert: red on the Token, the area unchanged; its card open: gold, brought forward', () => {
+    it('worked: no outline on the Token or its hero, a job area instead; in alert: still no outline, the area unchanged; its card open: gold, brought forward', () => {
         const t = put(TOKEN, 'fixture_producer');
         Orders.orderAt('h1', TOKEN);
         const first = mount(h(MatBoard));
@@ -355,9 +356,9 @@ describe('on the mat: no shadow at rest; outlines from the game’s own state', 
 
         t.alert = ALERT.INPUTS;
         const alerted = mount(h(MatBoard)).container;
-        expect(alerted.querySelector(`[data-token-art][data-token-id="${t.id}"]`).getAttribute('data-outline')).toBe('alert');
+        expect(alerted.querySelector(`[data-token-art][data-token-id="${t.id}"]`).getAttribute('data-outline')).toBeNull();
         expect(alerted.querySelector('[data-board-hero="h1"]').getAttribute('data-outline')).toBeNull();
-        // The owner, 23 Nov: a stuck job keeps its area exactly as it was; its "!" tells it.
+        // A stuck job keeps its area exactly as it was; its reason bubble tells it.
         expect(alerted.querySelector(`[data-task-jobs*="${t.id}@"]`).outerHTML).toBe(areaHtml);
         cleanup();
 

@@ -429,7 +429,7 @@ export const MatToken = React.memo(function MatToken({
         }, UI_LISTENER);
     }, [isHall]);
 
-    // A sharp coloured outline: gold while its card is open, white hovered, red in alert
+    // A sharp coloured outline: gold while its card is open, white hovered
     // (`spriteOutline.js`); a worked Token has its task ring instead. It is a generated picture
     // under the art, not a filter.
     // In a map mode the hovered Token takes the mode's colour, or muted grey where the mode cannot
@@ -440,7 +440,7 @@ export const MatToken = React.memo(function MatToken({
     const orderLit = useOrderLit(id);
     const outline = orderLit === 'workable' && !isHovered
         ? 'work'
-        : tokenOutline({ hovered: isHovered, selected, lit: lit || orderLit === 'job' || found === 'match', alert: !!alert, mode: mapMode, unavailable: modeUnavailable });
+        : tokenOutline({ hovered: isHovered, selected, lit: lit || orderLit === 'job' || found === 'match', mode: mapMode, unavailable: modeUnavailable });
     const gearState = gearStateOf(detail || {});
     const gear = React.useMemo(
         () => (gearState.show ? {

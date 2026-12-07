@@ -626,8 +626,6 @@
             "noLastFight": "No fight before this one yet",
             "joinedLate": "seen from partway through",
             "trimmed": "Earlier lines dropped",
-            "unknownKinds": "? fight one to learn",
-            "noKinds": "None",
             "fightIcon": "Fight: {hero} vs {enemy}",
             "openHint": "Click to open the fight panel"
         },
@@ -711,18 +709,11 @@
             "berserkTakenAll": "Berserk: {name} takes twice the damage"
         },
         "card": {
-            "level": "Level",
             "style": "Style",
             "styleTip": "It fights in {style}",
-            "health": "Health",
-            "hit": "Hit",
             "resists": "Resists",
             "weakTo": "Weak to",
-            "noResists": "Nothing",
-            "attacks": "Attacks",
             "kinds": "Kinds",
-            "moves": "Moves",
-            "every": "every {time}",
             "step": "{type} {n}%"
         },
         "kinds": {
@@ -840,7 +831,6 @@
         "waitingFor": "Waiting for {token}",
         "campIdle": "Nothing to work near {camp}",
         "warCampIdle": "Nothing to fight near {camp}",
-        "needsJob": "Needs a job",
         "idle": "Idle",
         "hurt": "Hurt",
         "busy": "Busy",
@@ -1092,8 +1082,7 @@
         "waiting": "Waiting for {enemy}.",
         "arrived": "Working at {token}.",
         "idleWork": "Nothing to work here.",
-        "idleFight": "Nothing to fight here.",
-        "needsJob": "I need a job."
+        "idleFight": "Nothing to fight here."
     },
     "hoverMoment": {
         "pick": {
@@ -1109,8 +1098,7 @@
         "spawned": "! Spawned {name}",
         "demolished": "Demolished {name}",
         "refunded": "Refunded {lines}",
-        "refundedNone": "Refunded",
-        "needsTool": "Needs {tool}"
+        "refundedNone": "Refunded"
     },
     "problemMark": {
         "joinOr": "{list} or {last}",
@@ -1147,7 +1135,12 @@
         "needsOwner": "Needs its owner to {what}",
         "needsToDo": "Needs {items} to {what}",
         "needsItemsToDo": "Needs items to {what}",
-        "noRoomSpawn": "No room to spawn"
+        "noRoomSpawn": "No room to spawn",
+        "short": {
+            "noRoom": "No room",
+            "guarded": "Guarded",
+            "mastered": "Fully mastered"
+        }
     },
     "tokenTimers": {
         "and": " and ",
@@ -1292,6 +1285,8 @@
         "charges": "Charges",
         "xpTip": "{xp} {skill} XP each time a round of work finishes",
         "xpBeatenTip": "{xp} XP for each one beaten",
+        "fightStats": "Fight stats",
+        "fightStatsTip": "Shows this enemy's damage, attacks and resistances in the fight window",
         "cycleTip": "One round of work takes this long",
         "cycleTipFaster": "One round of work takes this long: {base} before speed-ups",
         "cycleTipSlower": "One round of work takes this long: {base} before slow-downs",

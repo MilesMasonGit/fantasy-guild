@@ -200,6 +200,8 @@ describe('the blocks, top to bottom, per kind', () => {
         const { container } = mount(h(TokenCard, { typeId: 'card_vein', instanceId: vein.id }));
         const need = container.querySelector('[data-card-needs] [data-item-bar]');
         expect(need.textContent).toContain('1/3');
+        // A Requires row hovers with its item's full tooltip.
+        expect(need.getAttribute('data-item-tip')).toBe('fixture_oak_wood');
         expect(need.className).toContain('border-gi-danger/40');
     });
 

@@ -34,6 +34,7 @@ import { TokenSprite, TOKEN_SURFACE } from '../base/TokenSprite.jsx';
 import { lookUpRibbon, lookUpToken, lookUpRecipe, lookUpItem } from '../encyclopedia/encyclopediaLink.js';
 import { t } from '../../../i18n/index.js';
 import { onPoll } from './frameClock.js';
+import { openEnemyInspect } from '../combat/fightPanelStore.js';
 import { EffectBadgeGrid, EffectChip, ItemBadges } from './EffectBadges.jsx';
 import { chanceBreakdownText, effectTagOf, TONE_COLOUR as BADGE_COLOUR } from './effectBadgeText.js';
 import { EFFECT_KEY } from '../../../systems/board/EffectBreakdown.js';
@@ -41,7 +42,8 @@ import { STAR_COLOUR } from './fx/rareTwinkle.js';
 import { levelNeed, skillLevel } from '../../../systems/core/levelNeed.js';
 import * as SpawnerSystem from '../../../systems/board/SpawnerSystem.js';
 import * as Growth from '../../../systems/board/Growth.js';
-import { problemOf, problemText, PROBLEM_COLOUR, PROBLEM_SPRITE } from './problemMark.js';
+import { problemOf, problemText, PROBLEM_COLOUR, PROBLEM_SPRITE, severityOfTone } from './problemMark.js';
+import { needsAbout } from './speechBubbles.js';
 import { TheftSection, StealsSection, CampList } from './HideoutCard.jsx';
 import * as Hideouts from '../../../systems/board/Hideouts.js';
 import { StudySection, MasterySection, NodeList } from './LaboratoryCard.jsx';
@@ -90,8 +92,8 @@ const Stat = ({ icon, text, tip, tone, ...rest }) => (
 );
 
 /**
- * What is wrong with the Token, said once: the reason behind its '!' on the mat (the mat itself
- * has no tooltips), in the mark's colour, read each time the card redraws. Nothing when nothing is
+ * What is wrong with the Token, said once: its reason bubble's on the mat, in full, in the same
+ * tone (gold waiting, red can't), read each time the card redraws. Nothing when nothing is
  * wrong; a choice waiting is the recipe list the card opens on.
  */
 export const ProblemLine = ({ instanceId }) => {
@@ -100,7 +102,9 @@ export const ProblemLine = ({ instanceId }) => {
     const problem = problemOf({
         alert: instance.alert || null,
         spawner: SpawnerSystem.spawnerAlertOf(instanceId),
-        growth: Growth.growthAlertOf(instanceId)
+        growth: Growth.growthAlertOf(instanceId),
+        heroNeeds: needsAbout(instanceId).map(n => ({ kind: n.reason, severity: severityOfTone(n.tone), text: n.text })),
+        typeId: instance.typeId
     });
     const text = problem ? problemText(problem, instanceId) : '';
     if (!text) return null;
@@ -250,10 +254,27 @@ const itemBadges = (lines, itemId) => {
 };
 
 /**
- * The basic information in one block: as many cells to a row as fit, the HP bar across the top,
- * the effect badges under them.
+ * An enemy's card keeps it light: this button opens the fight window on the enemy at rest, where
+ * its whole fight numbers are.
  */
-const StatsSection = ({ blocks, effects }) => {
+const FightStatsButton = ({ typeId }) => (
+    <button
+        type="button"
+        data-card-fight-stats={typeId}
+        data-tip={t('tokenCardView.fightStatsTip')}
+        onClick={(e) => { e.stopPropagation(); openEnemyInspect(typeId, e.currentTarget.getBoundingClientRect()); }}
+        className="ui-frame-chamfer self-start px-3 py-1 ui-text-body font-bold cursor-pointer"
+        style={{ color: 'var(--color-ui-gold)' }}
+    >
+        {t('tokenCardView.fightStats')}
+    </button>
+);
+
+/**
+ * The basic information in one block: as many cells to a row as fit, the HP bar across the top,
+ * the effect badges under them; on an enemy's card from the mat, the button to its fight numbers.
+ */
+const StatsSection = ({ blocks, effects, fightStatsOf = null }) => {
     const hp = blocks.find(b => b.id === CARD_BLOCK.HP);
     const combat = blocks.find(b => b.id === CARD_BLOCK.COMBAT);
     const cells = blocks.filter(b => b.id !== CARD_BLOCK.HP && !(b.id === CARD_BLOCK.WORK && b.level == null && !(b.xp > 0)));
@@ -274,6 +295,7 @@ const StatsSection = ({ blocks, effects }) => {
                 <span data-card-kinds className="ui-text-small text-gi-muted">{t('fight.card.kinds')}: <span className="text-gi-text">{combat.kinds.join(', ')}</span></span>
             )}
             <EffectBadgeGrid breakdown={effects} heroDef={effects?.heroId ? (GameState.state?.heroes || []).find(h => h?.id === effects.heroId) : null} />
+            {combat && fightStatsOf && <FightStatsButton typeId={fightStatsOf} />}
         </Section>
     );
 };
@@ -1011,7 +1033,7 @@ export const TokenCard = ({ typeId, instanceId = null, onClose = null, onViewCha
             default: return [];
         }
     }).filter(Boolean);
-    if (stats.length > 0) keyed.unshift(at(K.STATS, <StatsSection key="stats" blocks={stats} effects={effects} />));
+    if (stats.length > 0) keyed.unshift(at(K.STATS, <StatsSection key="stats" blocks={stats} effects={effects} fightStatsOf={onClose ? typeId : null} />));
     if (instanceId != null) keyed.push(at(K.PROBLEM, <ProblemLine key="problem" instanceId={instanceId} />));
     const sections = inLayoutOrder(keyed, layoutOf(def, activityOf(def))).map(s => s.node);
 

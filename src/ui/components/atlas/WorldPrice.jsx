@@ -5,6 +5,7 @@ import { SKILLS } from '../../../config/registries/skillRegistry.js';
 import { formatCompact } from '../../../utils/Formatters.js';
 import { cn } from '../../utils/cn.js';
 import { ItemIcon } from '../base/ItemIcon.jsx';
+import { itemTipProps } from '../base/Tooltip.jsx';
 import { SkillIcon } from '../base/SkillIcon.jsx';
 import { coinsText } from '../base/coinsText.js';
 import { COIN_ITEM_ID } from '../../../config/registries/coinCosts.js';
@@ -86,9 +87,9 @@ const PriceRowList = ({ price }) => {
     );
     return (
         <div className="flex flex-col gap-0.5">
-            {price.items.map(r => row(r.itemId, { 'data-world-price-item': r.itemId }, <ItemIcon item={r.itemId} size={32} title={null} />, itemName(r.itemId), haveNeed(r.have, r.need), r.short))}
+            {price.items.map(r => row(r.itemId, { 'data-world-price-item': r.itemId, ...itemTipProps(r.itemId) }, <ItemIcon item={r.itemId} size={32} title={null} />, itemName(r.itemId), haveNeed(r.have, r.need), r.short))}
             {price.skills.map(r => row(r.skill, { 'data-world-price-skill': r.skill }, <SkillIcon skillId={r.skill} size={32} />, skillName(r.skill), `${r.have}/${r.need}`, r.short))}
-            {price.coins && row('coins', { 'data-world-price-coins': true }, <ItemIcon item={COIN_ITEM_ID} size={32} title={null} />, t('matTopBar.coins'), haveNeed(price.coins.have, price.coins.need), price.coins.short)}
+            {price.coins && row('coins', { 'data-world-price-coins': true, ...itemTipProps(COIN_ITEM_ID) }, <ItemIcon item={COIN_ITEM_ID} size={32} title={null} />, t('matTopBar.coins'), haveNeed(price.coins.have, price.coins.need), price.coins.short)}
         </div>
     );
 };

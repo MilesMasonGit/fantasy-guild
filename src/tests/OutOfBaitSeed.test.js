@@ -134,7 +134,8 @@ function saidWhile(fn) {
 
 const bubbles = (container, id) => [...container.querySelectorAll(`[data-hero-bubble-stack="${id}"] [data-hero-bubble]`)]
     .map(n => n.textContent);
-const onMat = (id) => ({ heroId: id, state: 'idle', x: AT.x, y: AT.y, moving: false, tokenId: null, alert: null });
+// Ordered onto a Token elsewhere: away from the water, so the hero says its need themselves.
+const onMat = (id) => ({ heroId: id, state: 'idle', x: AT.x, y: AT.y, moving: false, tokenId: null, jobId: 'job_elsewhere', alert: null });
 function mount(heroIds) {
     const view = render(h(HeroBubbleLayer, { heroes: heroIds.map(onMat) }));
     act(() => { vi.advanceTimersByTime(10); });

@@ -20,8 +20,8 @@ import { registerTokenTypes, tokenStartingUses } from '../config/registries/toke
 import { resetMatTuning } from '../config/matTuning.js';
 import { flagStatusLine, dockStatusLine, waitingTypeOf } from '../ui/components/board/flagText.js';
 import { idleMomentOf, momentText } from '../ui/components/board/heroSpeech.js';
-import { calloutText, INPUT_CALLOUT_GAP_MS } from '../ui/components/board/callouts.js';
 import { HeroBubbleLayer } from '../ui/components/board/HeroBubbleLayer.jsx';
+import { TokenBubbles } from '../ui/components/board/TokenBubbles.jsx';
 import { CalloutLayer } from '../ui/components/board/CalloutLayer.jsx';
 import { barPlace } from '../ui/components/board/matMarks.js';
 import { matH } from '../config/matGeometry.js';
@@ -38,8 +38,9 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
  * Brief 230 S1b (owner rulings 2026-10-24):
  * - a gatherer with nothing ready in reach waits silently: no bubble, no idle mark, "Waiting for
  *   Copper Vein" on the flag and in the Dock, and works the node the moment it is back;
- * - a station out of an input stops and says what is missing ("Needs Coal", the "Needs Pickaxe"
- *   callout's look); its hero waits there unless other work in the flag's reach can run.
+ * - a station out of an input stops and says what is missing ("Needs Coal"), in its reason bubble,
+ *   gold (the guild may make more); its hero waits there unless other work in the flag's reach can
+ *   run, and says nothing of it while standing there (brief 1160 P2).
  *
  * The veins run out by chance; these author a sure end (`endChance: 100`), so each cycle rests them.
  */
@@ -192,7 +193,6 @@ describe('a station out of an input', () => {
         expect(said[0]).toEqual({ instanceId: furnace.id, heroId: 'smith', itemId: 'item_coal', needed: 1 });
         // A reminder, not a flood: the flag looks again about once a second.
         expect(said.length).toBeLessThanOrEqual(8);
-        expect(calloutText.needsInput('Coal')).toBe('Needs Coal');
     });
 
     it('one hero per link: the smith stays at the furnace while a miner on the vein feeds it', () => {
@@ -220,24 +220,40 @@ describe('the mat says it', () => {
     beforeEach(() => vi.useFakeTimers());
     afterEach(() => { cleanup(); vi.useRealTimers(); });
 
-    it('"Needs Coal" is a waiting bubble over the hero, in the "Needs Pickaxe" red; the station says nothing', () => {
+    it('⭐ "Needs Coal": the station says it in gold; its hero, standing there, says nothing; no callout', () => {
         const furnace = put('sw_furnace', 800, 500);
-        const heroes = [{ heroId: 'smith', state: 'working', x: 800, y: 500, moving: false, tokenId: furnace.id, alert: null }];
-        const { container } = render(h('div', null, h(CalloutLayer), h(HeroBubbleLayer, { heroes })));
+        const heroes = [{ heroId: 'smith', state: 'working', x: 800, y: 500, moving: false, tokenId: furnace.id, jobId: furnace.id, alert: null }];
+        const token = { typeId: furnace.typeId, instanceId: furnace.id, heroId: 'smith', alert: null };
+        const { container } = render(h('div', null,
+            h(CalloutLayer), h(HeroBubbleLayer, { heroes }), h(TokenBubbles, { instanceId: furnace.id, token })));
         act(() => { vi.advanceTimersByTime(10); });
         const say = () => act(() => {
             EventBus.publish(BOARD_EVENTS.INPUT_NEEDED, { instanceId: furnace.id, heroId: 'smith', itemId: 'item_coal', needed: 1 });
         });
         say();
-        const bubble = container.querySelector('[data-hero-bubble-stack="smith"] [data-hero-bubble]');
-        expect(bubble.textContent).toBe('Needs Coal');
-        expect(bubble.getAttribute('data-speech-tone')).toBe('cant');
+        const reason = container.querySelector('[data-token-speech] [data-problem-mark]');
+        expect(reason.textContent).toBe('Needs Coal');
+        expect(reason.getAttribute('data-speech-tone')).toBe('attention');
+        expect(container.querySelector('[data-hero-bubble-stack="smith"]')).toBeNull();
         expect(container.querySelector('[data-callout]')).toBeNull();
         // Said again and again by the engine, it stays one bubble.
-        act(() => { vi.advanceTimersByTime(INPUT_CALLOUT_GAP_MS * 2); });
+        act(() => { vi.advanceTimersByTime(20000); });
         say();
-        expect([...container.querySelectorAll('[data-hero-bubble-stack="smith"] [data-hero-bubble]')].map(n => n.textContent)).toEqual(['Needs Coal']);
-        expect(calloutText.needsInput('Coal')).toBe('Needs Coal');
+        expect(container.querySelectorAll('[data-problem-mark]')).toHaveLength(1);
+        expect(container.querySelector('[data-callout]')).toBeNull();
+    });
+
+    it('⭐ away from the station, the hero says "Needs Coal" too, in the same gold', () => {
+        const furnace = put('sw_furnace', 800, 500);
+        const heroes = [{ heroId: 'smith', state: 'walking', x: 300, y: 500, moving: false, tokenId: null, jobId: furnace.id, alert: null }];
+        const { container } = render(h(HeroBubbleLayer, { heroes }));
+        act(() => { vi.advanceTimersByTime(10); });
+        act(() => {
+            EventBus.publish(BOARD_EVENTS.INPUT_NEEDED, { instanceId: furnace.id, heroId: 'smith', itemId: 'item_coal', needed: 1 });
+        });
+        const bubble = container.querySelector('[data-hero-bubble-stack="smith"] [data-hero-bubble]');
+        expect(bubble.textContent).toBe('Needs Coal');
+        expect(bubble.getAttribute('data-speech-tone')).toBe('attention');
     });
 
     it('near the foot of the mat, where the work bar rides over the station, a callout over it goes above the bar', () => {
@@ -264,8 +280,8 @@ describe('the mat says it', () => {
         run(6000);
         expect(Flags.waitingOf('miner')?.instanceId).toBe(vein.id);
         const busy = [
-            { heroId: 'miner', state: 'working', x: 300, y: 500, moving: false, tokenId: null, alert: null },
-            { heroId: 'smith', state: 'working', x: 700, y: 500, moving: false, tokenId: null, alert: null }
+            { heroId: 'miner', state: 'working', x: 300, y: 500, moving: false, tokenId: null, jobId: vein.id, alert: null },
+            { heroId: 'smith', state: 'working', x: 700, y: 500, moving: false, tokenId: null, jobId: 'job_s', alert: null }
         ];
         const { container, rerender } = render(h(HeroBubbleLayer, { heroes: busy }));
         act(() => { vi.advanceTimersByTime(10); });

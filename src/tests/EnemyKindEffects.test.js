@@ -28,7 +28,7 @@ import { enemyAtRest, enemyFightNumbers, isKindCandidate, kindResistances } from
 import { findUnknownRefs } from '../systems/core/unknownRefRule.js';
 import { auditContent } from '../systems/core/ContentAudit.js';
 import { tokenCardModel, liveCardSources } from '../ui/components/board/tokenCard.js';
-import { enemyCardView, kindView } from '../ui/components/combat/fightView.js';
+import { enemyInspectView, kindView } from '../ui/components/combat/fightView.js';
 import { registerStatusFixtures, providesPct, providesFlat, VENOM } from './fixtures/statusEffects.js';
 
 /**
@@ -360,7 +360,7 @@ describe('the card and the fight window read the kinds\' numbers', () => {
             }
         });
         GameState.initNew();
-        const card = enemyCardView('ek_card_crab');
+        const card = enemyInspectView('ek_card_crab').enemy;
         expect(card.resists).toEqual([{ id: 'slash', value: 50 }, { id: 'crush', value: -50 }, { id: 'stab', value: 50 }]);
         expect(card.attackEveryMs).toBe(4000);
         expect(card.hit).toBe(1);

@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import './fixtures/testTokens.js';
 import { GameState } from '../state/GameState.js';
 import { EventBus } from '../systems/core/EventBus.js';
-import { BOARD_EVENTS, ALERT } from '../systems/board/boardEvents.js';
+import { BOARD_EVENTS } from '../systems/board/boardEvents.js';
 import { ENGINE_EVENTS } from '../systems/core/engineEvents.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
 import * as MatFx from '../ui/components/board/fx/matFx.js';
@@ -225,27 +225,26 @@ describe('nothing is made while drawing is paused', () => {
         expect(rec.calls).toHaveLength(5);
     });
 
-    it('the mat\'s callouts ("Needs Coal", a spawn, a rule\'s name): none is said, and no reminder is used up', () => {
+    it('the mat\'s callouts (a spawn, a rule\'s name): none is said while paused', () => {
         vi.useFakeTimers();
         GameState.initNew();
         clearMat();
         const station = placeAt('fixture_producer', 600, 500);
         const { container } = render(React.createElement(CalloutLayer));
         try {
-            const needs = () => act(() => {
-                EventBus.publish(BOARD_EVENTS.GROWTH_ALERT_CHANGED, { instanceId: station.id, alert: ALERT.GROW_NEEDS_ITEM, needs: ['item_coal'] });
+            const rule = () => act(() => {
+                EventBus.publish(BOARD_EVENTS.EFFECT_FIRED, { instanceId: station.id, title: 'Boost' });
             });
             setDrawingPaused(true);
-            needs();
             act(() => {
                 EventBus.publish(BOARD_EVENTS.EFFECT_FIRED, { instanceId: station.id, title: 'Boost' });
                 EventBus.publish(BOARD_EVENTS.TOKEN_SPAWNED, { spawnerId: station.id, instanceId: 'tok_new', typeId: 'x', name: 'Oak Tree' });
             });
             act(() => { vi.advanceTimersByTime(SPAWN_MS); });
             expect(container.querySelector('[data-callout]')).toBeNull();
-            // Visible again: the station says it at once, not a reminder's gap later.
+            // Visible again: the next one is said at once.
             setDrawingPaused(false);
-            needs();
+            rule();
             expect(container.querySelector('[data-callout]')).not.toBeNull();
         } finally {
             cleanup();

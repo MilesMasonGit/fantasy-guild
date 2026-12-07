@@ -371,7 +371,7 @@ describe('⭐ a choice waiting: "Pick Recipe" at rest, the skill icon in the cen
         expect(skillLineOf(container, s.id).textContent).toBe('hm_skill 7');
     });
 
-    it('⭐ a real problem keeps its "!": a red one beside the waiting bubble, a yellow one on a plain Token', () => {
+    it('⭐ a real problem keeps its reason: a red one beside the waiting bubble, a gold one on a plain Token', () => {
         const s = placeAt('hm_station', 600, 500);
         s.alert = ALERT.NO_ROOM;
         const p = placeAt('fixture_producer', 1000, 500);
@@ -382,7 +382,7 @@ describe('⭐ a choice waiting: "Pick Recipe" at rest, the skill icon in the cen
         expect(overlay(container, p.id).querySelector('[data-problem-mark]').getAttribute('data-problem-mark')).toBe(ALERT.INPUTS);
     });
 
-    it('an engine "choose a recipe" alert draws no "!" while the bubble says it', () => {
+    it('an engine "choose a recipe" alert draws no reason while the Pick bubble says it', () => {
         const s = placeAt('hm_station', 600, 500);
         s.alert = ALERT.CHOOSE_RECIPE;
         const { container } = mount();

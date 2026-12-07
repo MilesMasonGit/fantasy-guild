@@ -71,7 +71,7 @@ export const GUIDEBOOK_TEXT = Object.freeze({
             ] },
             { p: 'The recipe consumes its items from the Bank, then from loot on the mat. Items are consumed only when a cycle finishes. If an item is missing, the station shows "Needs Coal" and waits.' },
             { list: [
-                'The recipe list shows what your best hero can make, plus the next two as "???".',
+                'The recipe list shows what your best hero can make, plus the next two, greyed until a hero reaches their level.',
                 'Smithing has a **Smelter** and a **Blacksmith**; Cooking a **Kitchen** and a **Brewery**. Other skills have one station each.',
                 '**Some buildings make nothing**: they reduce cycle time at stations in their reach.',
                 '**Many Hands**: a hero with it runs a second recipe on the same station, each with its own cycle.',

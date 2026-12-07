@@ -38,9 +38,10 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 /**
  * ⭐ **Outlines mean something** (brief 970 P3, concept_polish_pass §1): a Token at rest wears no
  * outline unless it is telling the player something. Every Token in the game, laid on the mat and
- * left alone, has none; each outline that means something still draws when its reason is there: the
- * red alert, a workable Token while a hero is carried (green), a booster lighting up, the Token
- * Summary's and a Limes step's gold attention, a hovered banner's subject. (Hover, the card's gold,
+ * left alone, has none; each outline that means something still draws when its reason is there: a
+ * workable Token while a hero is carried (green), a booster lighting up, the Token Summary's and a
+ * Limes step's gold attention, a hovered banner's subject. A stuck Token draws none: its reason
+ * bubble says it. (Hover, the card's gold,
  * Find matches and the appear flash: `HoverMoment`, `MapModes`, `MatControlsFind`, `HitAnimations`.)
  */
 
@@ -102,7 +103,7 @@ describe('⭐ at rest: no outline on any Token', () => {
 });
 
 describe('⭐ each outline that means something still draws', () => {
-    it('⭐ a problem: the red alert outline, gone with the problem', async () => {
+    it('⭐ a problem draws no outline: its reason bubble says it', async () => {
         const t = placeAt('token_copper_ore_vein', 600, 500);
         const { container } = mount();
         expect(outlineOf(container, t.id)).toBeNull();
@@ -110,7 +111,7 @@ describe('⭐ each outline that means something still draws', () => {
             BoardState.getTokenById(t.id).alert = ALERT.INPUTS;
             EventBus.publish(BOARD_EVENTS.ALERT_CHANGED, { instanceId: t.id, alert: ALERT.INPUTS });
         });
-        expect(outlineOf(container, t.id)).toBe('alert');
+        expect(outlineOf(container, t.id)).toBeNull();
         await act(async () => {
             BoardState.getTokenById(t.id).alert = null;
             EventBus.publish(BOARD_EVENTS.ALERT_CHANGED, { instanceId: t.id, alert: null });

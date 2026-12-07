@@ -102,13 +102,15 @@ const SPEECH_GAP_PLATE_PX = 2;
 /**
  * TokenSpeech: what a Token says over its art, standing on its drawn top edge (`anchor`, mat units
  * down from the box's top): `pick`, the words of a choice still waiting ("Pick Recipe"), gold, at
- * rest and hovered; and under it `drop` (the Token's most likely drop, `dropBubble.js`), hovered.
+ * rest and hovered; `reason` (`{ text, kind, severity, tone }`), why it is stopped ("Needs Copper
+ * Ore"), in its tone, at rest and hovered; and under them `drop` (the Token's most likely drop,
+ * `dropBubble.js`), hovered.
  * The lowest bubble carries the tail down onto the art. Drawn in plate pixels (`u`, `plateUnit`).
  * Placed by `bottom`, never a transform. Takes no pointer, and draws nothing with nothing to say.
  * `dropProps` (data attributes) go on the drop's box.
  */
-export function TokenSpeech({ instanceId, pick = null, drop = null, dropProps = null, anchor, boxPx, u = 1 }) {
-    if (!pick && !drop) return null;
+export function TokenSpeech({ instanceId, pick = null, reason = null, drop = null, dropProps = null, anchor, boxPx, u = 1 }) {
+    if (!pick && !reason && !drop) return null;
     const foot = anchor - speechTailDrop(u);
     return (
         <div
@@ -118,8 +120,21 @@ export function TokenSpeech({ instanceId, pick = null, drop = null, dropProps = 
             style={{ left: 0, width: boxPx, bottom: boxPx - foot, gap: SPEECH_GAP_PLATE_PX * u }}
         >
             {pick && (
-                <SpeechFrame data-pick={pick} tone={SPEECH_TONE.ATTENTION} u={u} tail={!drop} className="pointer-events-none">
+                <SpeechFrame data-pick={pick} tone={SPEECH_TONE.ATTENTION} u={u} tail={!reason && !drop} className="pointer-events-none">
                     <span className="ui-text-name block whitespace-nowrap font-bold leading-tight">{pick}</span>
+                </SpeechFrame>
+            )}
+            {reason && (
+                <SpeechFrame
+                    data-problem-mark={reason.kind}
+                    data-problem-severity={reason.severity}
+                    data-reason={reason.text}
+                    tone={reason.tone}
+                    u={u}
+                    tail={!drop}
+                    className="pointer-events-none"
+                >
+                    <span className="ui-text-name block whitespace-nowrap font-bold leading-tight">{reason.text}</span>
                 </SpeechFrame>
             )}
             {drop && (

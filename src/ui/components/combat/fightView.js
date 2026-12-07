@@ -23,15 +23,14 @@ import { rulesLinesOf } from '../../../systems/effects/statementText.js';
 import { carriedRuleNames } from '../dock/heroPerks.js';
 import { explainLinesOf, effectTypesOfStatements } from '../base/effectExplain.js';
 import { statementsOf } from '../../../systems/effects/statements.js';
-import { GameState } from '../../../state/GameState.js';
 import { resolveAnimationPath, resolveSpritePath, resolveEnemyAnimationPath } from '../../../utils/AssetManager.js';
 import { statusIcon, trickName } from './fightWatch.js';
 import { t } from '../../../i18n/index.js';
 
 /**
  * What the combat screen shows, as plain values read from the engine: both fighters' numbers for
- * the fight panel's versus card, the enemy card, the hero's elixirs for the bubble row. No React:
- * the views here are handed to components (`FightPanel.jsx`, `EnemyCard.jsx`, `FightLayer.jsx`),
+ * the fight panel's versus card, an enemy at rest for its inspection, the hero's elixirs for the
+ * bubble row. No React: the views here are handed to components (`FightPanel.jsx`, `FightLayer.jsx`),
  * which a test can also feed a fixture.
  * The numbers are the ones the fight uses (`CombatFormulas`), before the other side's resistances
  * and the matchup: the player does the sums (no forecast).
@@ -109,11 +108,6 @@ export const levelText = (level) => `${Math.max(0, Math.round(Number(level) || 0
 
 /** A combat style's name (`Melee`), or null. */
 export const styleName = (style) => (style ? getSkill(style)?.name || style : null);
-
-/** Whether the guild has fought this enemy (its kinds are then shown). */
-export function hasFought(typeId) {
-    return !!(typeId && GameState.state?.collection?.discoveredEnemies?.[typeId]);
-}
 
 /** Whether a hero is in a fight with an enemy that has stepped up (not resting between kills). */
 function engaged(hero) {
@@ -404,7 +398,6 @@ export function enemySide(typeId, fight = null) {
     const live = !!fight;
     const subject = live ? profile : enemyAtRest(profile);
     const { hit, resists, attackEveryMs } = enemyNumbers(subject);
-    const known = hasFought(typeId);
     const hitTypes = enemyHitTypes(profile.moves);
     const boosts = hitTypes.map(type => ({ type, n: CombatFormulas.typeDamageBoost(subject, type) })).filter(b => b.n);
     return {
@@ -423,7 +416,7 @@ export function enemySide(typeId, fight = null) {
         moves: movesView(profile.moves),
         resists,
         attackEveryMs,
-        kinds: known ? (profile.kinds || []).map(kindView).filter(Boolean) : null,
+        kinds: (profile.kinds || []).map(kindView).filter(Boolean),
         statuses: live ? statusesView(fight) : [],
         buffs: live ? enemyBuffs(fight) : []
     };
@@ -467,24 +460,14 @@ function kindNumbersText(id) {
     return parts.join('; ');
 }
 
-/** The enemy card's rows for an enemy Token type, or null. */
-export function enemyCardView(typeId) {
+/**
+ * The fight window's inspection of an enemy Token type at rest, opened from its card: its side
+ * filled in as before any fight, no hero and no log. Null for a type that is no enemy.
+ */
+export function enemyInspectView(typeId) {
     const side = enemySide(typeId, null);
     if (!side) return null;
-    return {
-        typeId,
-        name: side.name,
-        level: side.level,
-        style: side.style,
-        hp: side.hp.max,
-        hit: side.hit,
-        hitType: side.hitType,
-        hitTypes: side.hitTypes,
-        moves: side.moves,
-        resists: side.resists,
-        attackEveryMs: side.attackEveryMs,
-        kinds: side.kinds
-    };
+    return { typeId, enemy: { ...side, sheet: enemySheet(typeId), lastMove: null } };
 }
 
 /** The pictures a fighter is drawn with on the panel's strip. */
@@ -517,7 +500,7 @@ export function fightPanelView(heroId, fights) {
     };
     const enemyView = enemySide(record.typeId, liveFight) || {
         typeId: record.typeId, name: record.enemyName, style: 'melee', level: null, hp: record.hp.enemy,
-        hit: 0, hitType: PLAIN_ENEMY_HIT_TYPE, hitTypes: [PLAIN_ENEMY_HIT_TYPE], moves: null, resists: [], attackEveryMs: 0, kinds: null, statuses: [], buffs: []
+        hit: 0, hitType: PLAIN_ENEMY_HIT_TYPE, hitTypes: [PLAIN_ENEMY_HIT_TYPE], moves: null, resists: [], attackEveryMs: 0, kinds: [], statuses: [], buffs: []
     };
     if (!live) {
         heroView.hp = { ...record.hp.hero };

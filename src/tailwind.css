@@ -199,6 +199,26 @@
   --color-item-tint-potion: #352242;
 }
 
+/* The two greys, the only ones a thing wears to say it is not in play (`ui/utils/greys.js` names
+   them for inline styles). Rest: a warm faded grey for what is resting or recovering and comes
+   back by itself (a spent node, a limping hero). Off: a darker cold blue-grey for what can't be
+   used now (a locked star, a Shop row the guild can't pay for, a Token Demolish can't take, a far
+   map place, an item worn below its level). Filters only, never a fade: the ground must not show
+   through. The job area's grey is its own (`taskRing.js`). */
+:root {
+  --grey-rest: grayscale(0.8) sepia(0.35) brightness(0.9);
+  --grey-off: grayscale(1) sepia(0.6) hue-rotate(170deg) saturate(1.4) brightness(0.55);
+}
+.gi-grey-rest { filter: var(--grey-rest); }
+.gi-grey-off { filter: var(--grey-off); }
+
+/* The pops' two colours (`.gi-pop`): the gold of Crit!, Rare! and Giant!, the green of every gain.
+   Brighter than the kit's gold and green, to read over any ground. */
+:root {
+  --color-pop-gold: #ffd84a;
+  --color-pop-green: #6ee7b7;
+}
+
 /* The screen's layers, back to front: every z-index above the mat is one of these, written as
    `z-(--z-name)` (or `var(--z-name)` in a style). The mat's own order is `MAT_Z` in
    `board/matLayers.js`; the board is a stacking context, so its numbers stay inside it.
@@ -392,17 +412,16 @@
   .gi-token-land { animation: none; }
 }
 
-/* A resting Token (out of charges, waiting to refill): greyed and dimmed. A
+/* A resting Token (out of charges, waiting to refill) wears the rest grey. A
  * filter is affordable here, unlike on the landing hop, because only the few
  * Tokens resting at any moment carry it. */
 .gi-token-resting {
-  filter: grayscale(0.85) brightness(0.7);
-  opacity: 0.85;
+  filter: var(--grey-rest);
 }
 
-/* Demolish mode: a Token the engine will not let go is dimmed, so what can go reads at a glance. */
+/* Demolish mode: a Token the engine will not let go wears the off grey, so what can go reads at a glance. */
 .gi-token-protected {
-  filter: grayscale(0.6) brightness(0.45);
+  filter: var(--grey-off);
 }
 
 /* A map mode's cursor over a Token (`mapModeCursor.js`, handed down by the mat), and the
@@ -587,66 +606,52 @@
   will-change: contents;
 }
 
-/* A number rising off a Token on the mat (`fx/matFx.js`): a hit's damage, a rule's +1. The pixel
-   font with a hard one-pixel black edge, four unblurred copies a screen pixel out (`--fx-px`, set
-   by the effects layer from the mat's fit), never a soft shadow. Centred over its point by the
-   separate `translate` property, so the rise's `transform` leaves it alone. */
-.gi-fx-number {
+/* The pops on the mat, one family: a fight's splashes (`fx/fightFloats.js`) and the pops rising
+   off a working Token (`fx/matFx.js`). One font at one size, one font pixel an art pixel
+   (`--fx-scale` is one screen pixel at the mat's 2× art, set by the effects layer); only a crit's
+   number is twice that. Every pop wears the same hard black edge: one art pixel all round and one
+   more below it, unblurred copies, never a soft shadow. Gold for Crit!, Rare! and Giant!, the pops'
+   green for every gain, a hit white on an enemy and red on a hero. Each is placed on whole screen
+   pixels once measured (`fx/popPlace.js`), never by a percentage.
+   ⚠️ The edge needs `!important` on the pop and everything in it: the global retro outline sets
+   every text shadow with `!important` and would put its own thin one on the pop's words. */
+.gi-pop {
+  --pop-ap: calc(var(--fx-scale, 1) * 2px);
+  --pop-an: calc(var(--pop-ap) * -1);
   font-weight: 700;
-  font-size: var(--font-size-sm);
-  line-height: 1;
-  white-space: nowrap;
-  pointer-events: none;
-  translate: -50% -100%;
-  text-shadow:
-    var(--fx-px, 1px) 0 0 #000,
-    calc(var(--fx-px, 1px) * -1) 0 0 #000,
-    0 var(--fx-px, 1px) 0 #000,
-    0 calc(var(--fx-px, 1px) * -1) 0 #000;
-}
-.gi-fx-number-damage { color: #ff5a5a; }
-.gi-fx-number-gain { color: #6ee7b7; }
-/* A rare find's "Rare!" (`matFx`, off a rare drop table): the palette's gold. */
-.gi-fx-number-rare { color: var(--color-ui-gold); }
-/* A Giant Harvest's "Giant!" (`matFx.giantHarvestCelebration`): gold, a step larger. */
-.gi-fx-number-giant { color: var(--color-ui-gold); font-size: var(--font-size-base); }
-
-/* A fight's splashed numbers (`fx/fightFloats.js`): the kit's title size (a crit's number the
-   display size under a body-size gold "Crit!", a miss the body size), with a hard edge of two
-   screen pixels: eight unblurred copies, never a soft shadow. Sized in `--fx-scale` (one screen
-   pixel at the mat's 2× art, set by the effects layer), so they read the same at every fit.
-   Centred over the point by `translate`, set from the measured size on whole screen pixels, so
-   the splash's `transform` leaves it alone. */
-.gi-fight-float {
-  --ff-e: calc(var(--fx-scale, 1) * 2px);
-  --ff-n: calc(var(--ff-e) * -1);
-  display: flex;
-  align-items: center;
-  gap: calc(var(--fx-scale, 1) * 4px);
-  font-weight: 700;
-  font-size: calc(var(--font-size-sm) * var(--fx-scale, 1));
+  font-size: calc(var(--fx-scale, 1) * 16px);
   line-height: 1;
   white-space: nowrap;
   pointer-events: none;
   font-variant-numeric: tabular-nums;
+}
+.gi-pop, .gi-pop * {
   text-shadow:
-    var(--ff-e) 0 0 #000, var(--ff-n) 0 0 #000, 0 var(--ff-e) 0 #000, 0 var(--ff-n) 0 #000,
-    var(--ff-e) var(--ff-e) 0 #000, var(--ff-n) var(--ff-e) 0 #000,
-    var(--ff-e) var(--ff-n) 0 #000, var(--ff-n) var(--ff-n) 0 #000;
+    var(--pop-ap) 0 0 #000, var(--pop-an) 0 0 #000, 0 var(--pop-ap) 0 #000, 0 var(--pop-an) 0 #000,
+    var(--pop-ap) var(--pop-ap) 0 #000, var(--pop-an) var(--pop-ap) 0 #000,
+    var(--pop-ap) var(--pop-an) 0 #000, var(--pop-an) var(--pop-an) 0 #000,
+    var(--pop-an) calc(var(--pop-ap) * 2) 0 #000, 0 calc(var(--pop-ap) * 2) 0 #000,
+    var(--pop-ap) calc(var(--pop-ap) * 2) 0 #000 !important;
+}
+.gi-pop-big { font-size: calc(var(--fx-scale, 1) * 32px); }
+.gi-pop-gold { color: var(--color-pop-gold); }
+.gi-pop-green { color: var(--color-pop-green); }
+.gi-pop-white { color: var(--color-ui-white); }
+.gi-pop-red { color: var(--color-ui-red); }
+
+/* A fight's splash lays its pieces out: a crit's gold word over its number, a tick's or a prick's
+   glyph before its number. */
+.gi-fight-float {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--fx-scale, 1) * 4px);
 }
 .gi-fight-float-crit { flex-direction: column; align-items: flex-start; gap: calc(var(--fx-scale, 1) * 2px); }
-.gi-fight-float .gi-ff-crit-word { color: var(--color-ui-gold); font-size: calc(var(--font-size-xs) * var(--fx-scale, 1)); }
-.gi-fight-float .gi-ff-crit-number { font-size: calc(var(--font-size-xl) * var(--fx-scale, 1)); }
-.gi-fight-float-miss { font-size: calc(var(--font-size-xs) * var(--fx-scale, 1)); }
 .gi-fight-float .gi-ff-icon {
   width: calc(var(--fx-scale, 1) * 20px);
   height: calc(var(--fx-scale, 1) * 20px);
   image-rendering: pixelated;
 }
-.gi-ff-white { color: var(--color-ui-white); }
-.gi-ff-red { color: var(--color-ui-red); }
-.gi-ff-green { color: var(--color-ui-green); }
-.gi-ff-thorns { color: var(--color-ui-red); }
 
 /* The fight window: an enemy's attack row flashes gold as it is used, in a few hard steps; the
    result band over the battle drops in once. */
@@ -1126,6 +1131,13 @@ body[data-paused] .gi-name-shimmer::after {
 .gi-star-btn:hover .gi-star-img,
 .gi-star-btn:focus-visible .gi-star-img {
   filter: drop-shadow(var(--star-px) 0 0 #fff) drop-shadow(calc(-1 * var(--star-px)) 0 0 #fff)
+          drop-shadow(0 var(--star-px) 0 #fff) drop-shadow(0 calc(-1 * var(--star-px)) 0 #fff);
+}
+/* A locked star keeps the off grey under the pointer, its outline still white. */
+.gi-star-btn:hover .gi-star-img.gi-grey-off,
+.gi-star-btn:focus-visible .gi-star-img.gi-grey-off {
+  filter: var(--grey-off)
+          drop-shadow(var(--star-px) 0 0 #fff) drop-shadow(calc(-1 * var(--star-px)) 0 0 #fff)
           drop-shadow(0 var(--star-px) 0 #fff) drop-shadow(0 calc(-1 * var(--star-px)) 0 #fff);
 }
 

@@ -57,8 +57,8 @@ afterEach(() => {
 describe('the speech family wears the pixel frame', () => {
     it('a hero speaks in a chamfer frame with a pixel tail: gold going idle, bronze for news', () => {
         const heroes = [
-            { heroId: 'h1', state: 'working', x: 300, y: 500, moving: false, tokenId: null, alert: null },
-            { heroId: 'h2', state: 'working', x: 700, y: 500, moving: false, tokenId: null, alert: null }
+            { heroId: 'h1', state: 'working', x: 300, y: 500, moving: false, tokenId: null, jobId: 'job_1', alert: null },
+            { heroId: 'h2', state: 'working', x: 700, y: 500, moving: false, tokenId: null, jobId: 'job_2', alert: null }
         ];
         const view = render(h(HeroBubbleLayer, { heroes }));
         act(() => { vi.advanceTimersByTime(10); });

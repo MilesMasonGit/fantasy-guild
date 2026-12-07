@@ -11,7 +11,7 @@ import { EventBus } from '../../../systems/core/EventBus.js';
 import { BOARD_EVENTS } from '../../../systems/board/boardEvents.js';
 import { AnimatedHeroSprite } from '../board/AnimatedHeroSprite.jsx';
 import { PixelArt } from '../base/TokenSprite.jsx';
-import { rosterStateOf, rosterAlertOf, rosterBubbleLine, ROSTER_ALERT } from '../board/flagText.js';
+import { rosterStateOf, rosterAlertOf, rosterBubbleOf } from '../board/flagText.js';
 import { setRosterHover } from '../board/orderLit.js';
 import { VitalBar } from '../base/VitalBar.jsx';
 import { useDragSettleHover } from './useDragSettleHover.js';
@@ -39,7 +39,8 @@ import { t } from '../../../i18n/index.js';
  * The idle sprite the mat uses (`AnimatedHeroSprite`), at the mat's art size, cut off at the
  * waist by the strip's bottom edge. The name and HP bar sit above the head at the same height for
  * every hero; the art lifts on hover. No flag and no alert mark: what they are doing is a speech
- * bubble while hovered, toned by `rosterAlertOf` (gold when the player must act, red for a wound);
+ * bubble while hovered, in the tone of what it says (`rosterBubbleOf`: gold for waiting or idle, red
+ * for what only the player can clear);
  * what an equip drop did is one for about three seconds (`equipBubbles.js`).
  * The sprite writes its frames straight to the element (the shared sprite clock), so an idle
  * frame re-renders nothing: not this figure, and not the slot, whose reorder animation would
@@ -331,7 +332,7 @@ const DockHeroFigureBody = memo(function DockHeroFigureBody({
                         className="absolute inset-x-0 flex flex-col items-center gap-1.5 pointer-events-none"
                         style={{ bottom: labelBottom + DOCK_LABEL_PX }}
                     >
-                        {lifted && <StatusBubble heroId={heroId} alert={roster.alert} tail={bubbles.length === 0 && !equipSaid} />}
+                        {lifted && <StatusBubble heroId={heroId} tail={bubbles.length === 0 && !equipSaid} />}
                         {bubbles.length > 0 && <BarBubbles heroId={heroId} bubbles={bubbles} tailLast={!equipSaid} />}
                         {equipSaid && <EquipBubble heroId={heroId} said={equipSaid} />}
                     </div>
@@ -341,8 +342,6 @@ const DockHeroFigureBody = memo(function DockHeroFigureBody({
     );
 });
 
-const BUBBLE_TONE = { [ROSTER_ALERT.WOUNDED]: SPEECH_TONE.CANT, [ROSTER_ALERT.ACT]: SPEECH_TONE.ATTENTION };
-
 /** The hover bubble's words come from the engine: a look each second keeps them true (a heal's clock, a change of work). */
 const STATUS_BUBBLE_REFRESH_MS = 1000;
 
@@ -351,15 +350,19 @@ const STATUS_BUBBLE_REFRESH_MS = 1000;
  * ⚠️ Mounted only while the hero is hovered: bubbles are the largest drawing cost per hero. It may
  * be wider than a slot, since only one hero is hovered at a time and that hero stands on top.
  */
-const StatusBubble = ({ heroId, alert, tail }) => {
-    const [line, setLine] = useState(() => rosterBubbleLine(heroId));
+const StatusBubble = ({ heroId, tail }) => {
+    const [said, setSaid] = useState(() => rosterBubbleOf(heroId));
     useEffect(() => {
-        return onPoll(() => setLine(rosterBubbleLine(heroId)), STATUS_BUBBLE_REFRESH_MS);
+        return onPoll(() => setSaid(prev => {
+            const next = rosterBubbleOf(heroId);
+            return next.line === prev.line && next.tone === prev.tone ? prev : next;
+        }), STATUS_BUBBLE_REFRESH_MS);
     }, [heroId]);
+    const { line, tone } = said;
     return (
         <SpeechFrame
             data-dock-status-bubble={heroId}
-            tone={BUBBLE_TONE[alert] || SPEECH_TONE.PLAIN}
+            tone={tone || SPEECH_TONE.PLAIN}
             tail={tail}
             className="w-max max-w-[220px] ui-text-body font-bold leading-tight text-center"
         >

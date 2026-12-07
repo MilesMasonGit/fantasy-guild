@@ -8,12 +8,12 @@ import { tokenSizeFor, TOKEN_SURFACE, boardScaleAt, PixelArt } from '../base/Tok
 import { AnimatedHeroSprite } from './AnimatedHeroSprite.jsx';
 import { walkerGlideAxes } from './walkerGlide.js';
 import { devicePixelRatioNow, snapToDevice, walkerPlace } from '../../utils/devicePixel.js';
+import { GREY_REST } from '../../utils/greys.js';
 
-/** A limping hero: drained of colour, a touch darker, and a slower walk cycle. */
-const LIMP_FILTER = 'grayscale(0.7) brightness(0.8) sepia(0.25)';
+/** A limping hero: the rest grey, and a slower walk cycle. */
 const LIMP_FRAME_MS = 250;
 const ART_STYLE = Object.freeze({ pointerEvents: 'none' });
-const LIMP_ART_STYLE = Object.freeze({ ...ART_STYLE, filter: LIMP_FILTER });
+const LIMP_ART_STYLE = Object.freeze({ ...ART_STYLE, filter: GREY_REST });
 import { resolveSpritePath, resolveAnimationPath } from '../../../utils/AssetManager.js';
 import { isElementOpaqueAtPoint, onFigurePart } from '../../utils/alphaHitTest.js';
 import { restingOutline } from '../../utils/spriteFx.js';
@@ -32,10 +32,6 @@ import { heroBarPlace, fightBarShift } from './healthBar.js';
 import { TokenNameBadge } from './TokenBadges.jsx';
 import { barNameDrop, plateUnit } from './matMarks.js';
 import { speechTailDrop } from './SpeechFrame.jsx';
-import { PROBLEM_SPRITE, PROBLEM_MARK_ART_PX, SEVERITY } from './problemMark.js';
-import { useAlertBob } from './alertBob.js';
-import { Tooltip } from '../base/Tooltip.jsx';
-import { t } from '../../../i18n/index.js';
 import { HeroDragMarks, markMatPx } from './DragMarks.jsx';
 
 /**
@@ -114,39 +110,10 @@ function useLastAttackAt(heroId, listening) {
  * A hero standing on the mat: working a Token, waiting by it, idle at a spot, or at home by the
  * Guild Hall. **Dragging the hero gives them an order**: the payload is `DRAG_KIND.FLAG`, as if
  * their flag were picked up, and the drop decides the order (`Orders.orderAt`). The hero stays
- * drawn where they are while carried. A hero whose ordered Token is gone for good wears the
- * "needs a job" mark over their head.
+ * drawn where they are while carried. A hero with no task says so in a gold "Idle" bubble
+ * (`HeroBubbleLayer`).
  */
 
-/**
- * The "needs a job" mark: the yellow "!" over the hero's head, at the hero's art-pixel size,
- * bobbing as a Token's does (`alertBob.js`), its hover saying so. Placeholder art (the Token problem mark's).
- */
-const NeedsJobMark = ({ artPx, artScale }) => {
-    const size = PROBLEM_MARK_ART_PX * artScale;
-    const ref = useRef(null);
-    useAlertBob(ref, artScale);
-    return (
-        <Tooltip content={t('orders.needsJob')}>
-            <img
-                ref={ref}
-                data-needs-job-mark
-                src={PROBLEM_SPRITE[SEVERITY.WAITING]}
-                alt={t('orders.needsJob')}
-                draggable={false}
-                className="absolute pointer-events-auto select-none"
-                style={{
-                    left: (HERO_HIT_PX - size) / 2,
-                    top: (HERO_BOX_PX - artPx) / 2 - size / 2,
-                    width: size,
-                    height: size,
-                    imageRendering: 'pixelated',
-                    filter: `drop-shadow(${artScale}px ${artScale}px 0 #000)`
-                }}
-            />
-        </Tooltip>
-    );
-};
 /**
  * Where a hero's 64 × 128 box goes for a point, in mat units: centred on it. Null for no
  * point. `MatBoard.heroPlacement` is this.
@@ -263,7 +230,6 @@ const MatHeroBody = memo(function MatHeroBody({
     plated = false,
     fightBarHost = null,
     fightApart = null,
-    needsJob = false,
     found = null,
     dragRef,
     dragProps
@@ -416,14 +382,13 @@ const MatHeroBody = memo(function MatHeroBody({
                 />,
                 fightBarHost
             )}
-            {/* While a hero is carried over a Token, this hero's marks over the head; the "needs a job" mark steps aside. */}
+            {/* While a hero is carried over a Token, this hero's marks over the head. */}
             <HeroDragMarks
                 heroId={heroId}
                 size={markMatPx(fit)}
                 u={plateUnit(fit || 1)}
                 className="absolute"
                 style={{ left: HERO_HIT_PX / 2, bottom: HERO_BOX_PX - (HERO_BOX_PX - artPx) / 2 + speechTailDrop(plateUnit(fit || 1)), transform: 'translateX(-50%)' }}
-                fallback={needsJob && !moving ? <NeedsJobMark artPx={artPx} artScale={artScale} /> : null}
             />
             {/* Under the feet: the art reaches past the hero's box by half their difference. */}
             <TokenNameBadge name={name} shown={rested} below offset={(artPx - HERO_BOX_PX) / 2 + (plated ? barNameDrop(fit) : 0)} />

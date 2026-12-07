@@ -14,7 +14,7 @@ import { registerTokenTypes } from '../config/registries/tokenRegistry.js';
 import { markHeld } from '../systems/equipment/heldCopies.js';
 import { HeroBubbleLayer } from '../ui/components/board/HeroBubbleLayer.jsx';
 import {
-    raiseBubble, dismissBubble, bubblesOf, hasBubble, recheck, rebuild, registerRebuild, clearBubbles
+    raiseBubble, dismissBubble, bubblesOf, hasBubble, recheck, rebuild, registerRebuild, clearBubbles, needsAbout
 } from '../ui/components/board/speechBubbles.js';
 import { addMoment, stackOf, MAX_BUBBLES, MOMENT_TTL_MS } from '../ui/components/board/heroSpeech.js';
 import { GEAR_BROKE_KEY, gearBrokeSpec, gearBrokeSpecOf } from '../ui/components/board/heroNeeds.js';
@@ -153,8 +153,8 @@ describe('the stack: never more than three, a waiting bubble never gives way to 
 
 describe('gear broke: a waiting bubble over the hero', () => {
     const busy = [
-        { heroId: 'kira', state: 'working', x: 300, y: 500, moving: false, tokenId: null, alert: null },
-        { heroId: 'bram', state: 'working', x: 700, y: 500, moving: false, tokenId: null, alert: null }
+        { heroId: 'kira', state: 'working', x: 300, y: 500, moving: false, tokenId: null, jobId: 'job_k', alert: null },
+        { heroId: 'bram', state: 'working', x: 700, y: 500, moving: false, tokenId: null, jobId: 'job_b', alert: null }
     ];
     const stack = (container, id) => [...container.querySelectorAll(`[data-hero-bubble-stack="${id}"] [data-hero-bubble]`)]
         .map(n => ({ text: n.textContent, kind: n.getAttribute('data-hero-bubble-kind'), tone: n.getAttribute('data-speech-tone') }));
@@ -167,10 +167,10 @@ describe('gear broke: a waiting bubble over the hero', () => {
         EventBus.publish(BOARD_EVENTS.GEAR_BROKE, { heroId, itemId: AXE, use: 'work' });
     });
 
-    it('"My Test Brittle Axe broke!" in gold, still there long after a moment would have gone', () => {
+    it('"My Test Brittle Axe broke!" in red (only the player can give a tool), still there long after a moment would have gone', () => {
         const { container } = mount();
         breakAxe();
-        expect(stack(container, 'kira')).toEqual([{ text: 'My Test Brittle Axe broke!', kind: 'waiting', tone: SPEECH_TONE.ATTENTION }]);
+        expect(stack(container, 'kira')).toEqual([{ text: 'My Test Brittle Axe broke!', kind: 'waiting', tone: SPEECH_TONE.CANT }]);
         act(() => { vi.advanceTimersByTime(MOMENT_TTL_MS * 4); });
         expect(stack(container, 'kira').map(b => b.text)).toEqual(['My Test Brittle Axe broke!']);
     });
@@ -245,7 +245,8 @@ describe('gear broke: a waiting bubble over the hero', () => {
 });
 
 describe('rebuilt on a load, not saved', () => {
-    const working = [{ heroId: 'kira', state: 'idle', x: 300, y: 500, moving: false, tokenId: null, alert: null }];
+    // Walking back to the Token: away from it, so the hero says it themselves.
+    const working = [{ heroId: 'kira', state: 'walking', x: 300, y: 500, moving: false, tokenId: null, jobId: null, alert: null }];
     const texts = (container) => [...container.querySelectorAll('[data-hero-bubble-stack="kira"] [data-hero-bubble]')].map(n => n.textContent);
     const orderOnAxeOak = () => {
         const oak = placeAt('sb_axe_oak', 600, 600);
@@ -259,6 +260,14 @@ describe('rebuilt on a load, not saved', () => {
         const { container } = render(h(HeroBubbleLayer, { heroes: working }));
         act(() => { vi.advanceTimersByTime(10); });
         expect(texts(container)).toEqual(['My Woodaxe broke!']);
+    });
+
+    it('⭐ standing at that Token, the hero says nothing: the Token says what it needs, in red', () => {
+        const oak = orderOnAxeOak();
+        const { container } = render(h(HeroBubbleLayer, { heroes: [{ ...working[0], state: 'idle', jobId: oak.id }] }));
+        act(() => { vi.advanceTimersByTime(10); });
+        expect(texts(container)).toEqual([]);
+        expect(needsAbout(oak.id).map(n => [n.text, n.reason, n.tone])).toEqual([['Needs Woodaxe', 'no_tool', SPEECH_TONE.CANT]]);
     });
 
     it('a load forgets the game before and rebuilds; a catch-up keeps a dismissed bubble dismissed', () => {

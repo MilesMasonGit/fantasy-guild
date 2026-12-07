@@ -9,20 +9,20 @@ import { GameState } from '../state/GameState.js';
 import { registerTokenTypes } from '../config/registries/tokenRegistry.js';
 import { CombatKit } from './fixtures/CombatKit.jsx';
 import { KIT_CURRENT, KIT_LAST, kitPanelView } from './fixtures/combatKit.js';
-import { FightPanelView } from '../ui/components/combat/FightPanel.jsx';
+import { FightPanelView, EnemyInspectPanel } from '../ui/components/combat/FightPanel.jsx';
 import { buildFloat } from '../ui/components/board/fx/fightFloats.js';
 import { MOMENT, statusIcon } from '../ui/components/combat/fightWatch.js';
-import { EnemyCardRows } from '../ui/components/combat/EnemyCard.jsx';
-import { enemyCardView } from '../ui/components/combat/fightView.js';
+import { enemyInspectView } from '../ui/components/combat/fightView.js';
 import { plateUnit } from '../ui/components/board/matMarks.js';
 import { MAT_BAR, CHIP, CHIP_PX, fightBarShift, fightButtonPlace } from '../ui/components/board/healthBar.js';
 import { panelPlace } from '../ui/components/combat/FightPanelPopup.jsx';
 import { t } from '../i18n/index.js';
+import { lengthText } from '../utils/Formatters.js';
 
 /**
  * The combat screen's pieces drawn (brief 220, C6b; owner's picks 2026-10-24/25): the floats' look,
  * the fight panel (the versus card, the log closed until asked for, This fight / Last fight), the
- * enemy card fought and never fought, the fight button's place between the two bars, the panel's
+ * window on an enemy at rest, the fight button's place between the two bars, the panel's
  * place beside it, and the style sheet's entry drawn by the real components.
  */
 
@@ -39,11 +39,11 @@ describe('floats: what each says and its colour', () => {
 
     it('a hit: white on the enemy, red on the hero, the number alone', () => {
         const onEnemy = float({ kind: MOMENT.HIT, on: 'enemy', amount: 4 });
-        expect(onEnemy.className).toContain('gi-ff-white');
+        expect(onEnemy.className).toContain('gi-pop-white');
         expect(onEnemy.textContent).toBe('4');
         const onHero = float({ kind: MOMENT.HIT, on: 'hero', amount: 1 });
-        expect(onHero.className).toContain('gi-ff-red');
-        expect(onHero.className).not.toContain('gi-ff-white');
+        expect(onHero.className).toContain('gi-pop-red');
+        expect(onHero.className).not.toContain('gi-pop-white');
     });
 
     it('a crit: a gold "Crit!" over a big number, in the side\'s colour', () => {
@@ -51,23 +51,23 @@ describe('floats: what each says and its colour', () => {
         expect(el.className).toContain('gi-fight-float-crit');
         expect(q(el, '.gi-ff-crit-word').textContent).toBe(t('fight.float.crit'));
         expect(q(el, '.gi-ff-crit-number').textContent).toBe('8');
-        expect(float({ kind: MOMENT.CRIT, on: 'hero', amount: 4 }).className).toContain('gi-ff-red');
+        expect(float({ kind: MOMENT.CRIT, on: 'hero', amount: 4 }).className).toContain('gi-pop-red');
     });
 
     it('a miss says Miss; a heal is green with its plus', () => {
         expect(float({ kind: MOMENT.MISS, on: 'hero', amount: null }).textContent).toBe('Miss');
         const heal = float({ kind: MOMENT.HEAL, on: 'hero', amount: 5 });
-        expect(heal.className).toContain('gi-ff-green');
+        expect(heal.className).toContain('gi-pop-green');
         expect(heal.textContent).toBe('+5');
     });
 
     it('⭐ venom and burn ticks are red with a drop or a flame (no colour of their own)', () => {
         const poison = float({ kind: MOMENT.TICK, on: 'hero', amount: 2, statusId: 'effect_venom' });
-        expect(poison.className).toContain('gi-ff-red');
+        expect(poison.className).toContain('gi-pop-red');
         expect(q(poison, '[data-glyph="drop"]')).not.toBeNull();
         expect(poison.textContent).toBe('2');
         const burn = float({ kind: MOMENT.TICK, on: 'enemy', amount: 1, statusId: 'effect_burn' });
-        expect(burn.className).toContain('gi-ff-red');
+        expect(burn.className).toContain('gi-pop-red');
         expect(q(burn, '[data-glyph="flame"]')).not.toBeNull();
         expect(statusIcon('qa_fx_burn')).toBe('flame');
         expect(statusIcon('effect_venom')).toBe('drop');
@@ -79,7 +79,8 @@ describe('floats: what each says and its colour', () => {
     it('a Thorns prick is red with a thorn, on either side (its own tone, the kit\'s red)', () => {
         for (const on of ['hero', 'enemy']) {
             const el = float({ kind: MOMENT.THORNS, on, amount: 3, tone: 'thorns' });
-            expect(el.className).toContain('gi-ff-thorns');
+            expect(el.className).toContain('gi-pop-red');
+            expect(el.getAttribute('data-fight-float-tone')).toBe('thorns');
             expect(q(el, '[data-glyph="thorn"]')).not.toBeNull();
             expect(el.textContent).toBe('3');
         }
@@ -93,13 +94,13 @@ describe('floats: what each says and its colour', () => {
         expect(q(resisted, '.gi-ff-crit-word').textContent).toBe(t('fight.float.crit'));
         expect(q(resisted, '.gi-ff-crit-number').textContent).toBe('0');
         expect(resisted.querySelector('.gi-ff-resisted-word, .gi-ff-move-word')).toBeNull();
-        expect(resisted.className).toContain('gi-ff-red');
+        expect(resisted.className).toContain('gi-pop-red');
         expect(float({ kind: MOMENT.MOVE, on: 'enemy', amount: null, move: 'Flutter' })).toBeNull();
     });
 
     it('a miss is in its side\'s colour: white on the enemy, red on the hero', () => {
-        expect(float({ kind: MOMENT.MISS, on: 'enemy', amount: null }).className).toContain('gi-ff-white');
-        expect(float({ kind: MOMENT.MISS, on: 'hero', amount: null }).className).toContain('gi-ff-red');
+        expect(float({ kind: MOMENT.MISS, on: 'enemy', amount: null }).className).toContain('gi-pop-white');
+        expect(float({ kind: MOMENT.MISS, on: 'hero', amount: null }).className).toContain('gi-pop-red');
     });
 
     it('starts hidden: it shows only while it rises', () => {
@@ -173,6 +174,9 @@ describe('the fight panel', () => {
         // The hero's elixirs with the fights each has left; statuses with stacks in two columns; the enemy's kinds.
         expect(text(q(panel, '[data-fight-elixir="item_elixir_of_valor"]'))).toBe('7');
         expect(text(q(panel, '[data-fight-elixir="item_elixir_of_ironskin"]'))).toBe('3');
+        // An elixir hovers with its item's full tooltip, its fights left under it.
+        expect(q(panel, '[data-fight-elixir="item_elixir_of_valor"]').getAttribute('data-item-tip')).toBe('item_elixir_of_valor');
+        expect(q(panel, '[data-fight-elixir="item_elixir_of_valor"]').getAttribute('data-item-note')).toBe(t('fight.tip.elixir', { item: 'Elixir of Valor', count: 7 }));
         expect(words(q(panel, '[data-fight-effects="hero"] [data-fight-status="effect_venom"]'))).toBe('Venom ×2');
         expect(words(q(panel, '[data-fight-effects="enemy"]'))).toBe('On Goblin Warlord None');
         expect([...panel.querySelectorAll('[data-fight-kind]')].map(text)).toEqual(['Brute', 'Armoured']);
@@ -229,7 +233,7 @@ describe('the fight panel', () => {
     });
 });
 
-describe('the enemy card', () => {
+describe('the fight window on an enemy at rest (from its card)', () => {
     registerTokenTypes({
         cs_ui_brute: {
             id: 'cs_ui_brute', name: 'Card Brute', tokenType: 'enemy', rarity: 'common', theme: 'fixture', uses: 5, sprite: 's_crime',
@@ -238,34 +242,53 @@ describe('the enemy card', () => {
         }
     });
 
-    it('⭐ shows its kinds only once the guild has fought it', () => {
+    it('⭐ shows its kinds before the guild has ever fought it', () => {
         GameState.initNew();
-        const unknown = enemyCardView('cs_ui_brute');
-        expect(unknown.kinds).toBeNull();
-        let root = render(React.createElement(EnemyCardRows, { card: unknown })).container;
-        expect(q(root, '[data-enemy-card-kinds]').getAttribute('data-enemy-card-kinds')).toBe('unknown');
-        expect(text(q(root, '[data-enemy-card-kinds]'))).toBe(t('fight.panel.unknownKinds'));
-        cleanup();
+        expect(GameState.state.collection.discoveredEnemies.cs_ui_brute).toBeUndefined();
+        expect(enemyInspectView('cs_ui_brute').enemy.kinds.map(k => k.id)).toEqual(['effect_brute', 'effect_nimble']);
+        const root = render(React.createElement(EnemyInspectPanel, { typeId: 'cs_ui_brute', onClose: () => {} })).container;
+        expect(q(root, '[data-fight-kinds="unknown"]')).toBeNull();
+        expect([...root.querySelectorAll('[data-fight-kind]')].map(e => e.getAttribute('data-fight-kind'))).toEqual(['effect_brute', 'effect_nimble']);
+    });
 
-        GameState.state.collection.discoveredEnemies.cs_ui_brute = true;
-        const known = enemyCardView('cs_ui_brute');
-        root = render(React.createElement(EnemyCardRows, { card: known })).container;
-        expect([...root.querySelectorAll('[data-enemy-card-kind]')].map(e => e.getAttribute('data-enemy-card-kind'))).toEqual(['effect_brute', 'effect_nimble']);
-        expect(text(q(root, '[data-enemy-card-kind="effect_brute"]'))).toBe('Brute Hits +33%; attacks every 4s');
+    it('⭐ its side filled in, with no hero and no log', () => {
+        GameState.initNew();
+        const root = render(React.createElement(EnemyInspectPanel, { typeId: 'cs_ui_brute', onClose: () => {} })).container;
+        expect(q(root, '[data-fight-inspect]').getAttribute('data-fight-inspect')).toBe('cs_ui_brute');
+        expect(text(q(root, '[data-fight-title]'))).toBe('Card Brute');
+        // The battle: the enemy and its bar, no hero.
+        expect(q(root, '[data-fight-fighter="enemy"]')).not.toBeNull();
+        expect(q(root, '[data-fight-fighter="hero"]')).toBeNull();
+        expect(q(root, '[data-fight-hp="hero"]')).toBeNull();
+        expect(q(root, '[data-fight-hp="enemy"]')).not.toBeNull();
+        // The stat block: the enemy's side filled, the hero's empty.
+        const rows = [...root.querySelectorAll('[data-fight-stat]')];
+        expect(rows.map(r => r.getAttribute('data-fight-stat'))).toEqual(['style', 'hit', 'attackEvery', 'resists']);
+        for (const row of rows) {
+            expect(text(q(row, '[data-fight-side="hero"]'))).toBe('');
+            expect(q(row, '[data-fight-side="enemy"]').children.length).toBeGreaterThan(0);
+        }
+        expect(text(q(root, '[data-fight-stat="attackEvery"] [data-fight-side="enemy"]'))).toBe(lengthText(4000));
+        expect(q(root, '[data-fight-moves]')).not.toBeNull();
+        // No log, no elixirs, no effects, no minimize: only the close X.
+        expect(q(root, '[data-fight-log]')).toBeNull();
+        expect(q(root, '[data-fight-log-toggle]')).toBeNull();
+        expect(q(root, '[data-fight-elixirs]')).toBeNull();
+        expect(q(root, '[data-fight-effects]')).toBeNull();
+        expect(q(root, '[data-fight-minimize]')).toBeNull();
+        expect(q(root, '[data-fight-close]')).not.toBeNull();
     });
 
     // Brute's Damage +33 % on the level's hit of 2, rolled each hit: no floor of one above the level.
-    it('its numbers are the level table\'s and the kinds\' (level 20 Brute: 40 health, hits 2 × 4/3 every 4s)', () => {
+    it("its numbers are the level table's and the kinds' (level 20 Brute: 40 HP, hits 2 × 4/3 every 4s)", () => {
         GameState.initNew();
-        const card = enemyCardView('cs_ui_brute');
-        expect(card).toMatchObject({ level: 20, style: 'melee', hp: 40, hitType: 'crush', resists: [], attackEveryMs: 4000 });
-        expect(card.hit).toBeCloseTo(8 / 3, 9);
-        const root = render(React.createElement(EnemyCardRows, { card })).container;
-        expect(text(q(root, '[data-enemy-card-level]'))).toBe('20/99');
-        expect(q(root, '[data-enemy-card-resists="none"]')).not.toBeNull();
-        expect(q(root, '[data-enemy-card-armour]')).toBeNull();
-        expect(text(q(root, '[data-enemy-card-attack-every]'))).toBe('every 4s');
-        expect(root.textContent).toContain('Attacksevery 4s');
+        const { enemy } = enemyInspectView('cs_ui_brute');
+        expect(enemy).toMatchObject({ level: 20, style: 'melee', hp: { cur: 40, max: 40 }, hitType: 'crush', resists: [], attackEveryMs: 4000 });
+        expect(enemy.hit).toBeCloseTo(8 / 3, 9);
+    });
+
+    it('is no window for a Token that is no enemy', () => {
+        expect(enemyInspectView('no_such_token')).toBeNull();
     });
 });
 
@@ -315,12 +338,11 @@ describe('the combat screen as a whole', () => {
         expect(root.querySelectorAll('[data-kit-combat="mat"] [data-health-bar]')).toHaveLength(2);
         expect(root.querySelectorAll('[data-kit-float]')).toHaveLength(9);
         expect(root.querySelectorAll('[data-fight-panel]')).toHaveLength(2);
-        expect(root.querySelectorAll('[data-enemy-card]')).toHaveLength(2);
     });
 
     it('every line of the log and the screen has its words in the strings file', () => {
         const src = ['ui/components/combat/fightWatch.js', 'ui/components/combat/FightPanel.jsx', 'ui/components/combat/fightView.js',
-            'ui/components/combat/EnemyCard.jsx', 'ui/components/board/callouts.js', 'ui/components/board/FightLayer.jsx',
+            'ui/components/board/callouts.js', 'ui/components/board/FightLayer.jsx',
             'ui/components/board/fx/fightFloats.js', 'ui/components/hud/CatchUpOverlay.jsx']
             .map(f => readFileSync(path.join(HERE, '..', f), 'utf8')).join('\n');
         const keys = new Set([...src.matchAll(/t\('((?:fight|catchUp)\.[\w.]+)'/g)].map(m => m[1]));

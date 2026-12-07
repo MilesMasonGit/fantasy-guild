@@ -25,11 +25,6 @@ export const calloutText = {
     // A Foundation handed back to the Shop: what came back, "Refunded 20 Oak Wood, 5 Stone".
     refunded: (lines) => (lines.length ? t('callouts.refunded', { lines: lines.join(', ') }) : t('callouts.refundedNone')),
     effect: (title) => title,
-    // Over a Token a hero would work but holds no tool for: "Needs Pickaxe".
-    needsTool: (tool) => t('callouts.needsTool', { tool }),
-    // Over a Token stopped for want of an item: "Needs Oak Seedling". A hero stopped so says it
-    // in a waiting bubble in the same words (`heroNeeds.js`).
-    needsInput: (item) => t('messages.needs', { item }),
     // A Token run dry and resting, said over it: "Copper Vein exhausted".
     exhausted: (name) => t('messages.exhausted', { token: name }),
     // A Token that has just become another, said over it: its new name, or "Sawmill built".
@@ -48,21 +43,6 @@ export const calloutText = {
 /** Whether a fired effect's title names a status: in a fight its landing is said over whoever it lands on instead. */
 export function namesStatus(title) {
     return Object.values(EFFECTS).some(e => e?.status && e.name && (title === e.name || title.startsWith(`${e.name} `)));
-}
-
-/**
- * How long a Token waits before saying "Needs Pickaxe" again. A flag with nothing else to do looks
- * again every second, and each look is a reason to say it; once in this long reminds the player
- * without a bubble that never goes away.
- */
-export const TOOL_CALLOUT_GAP_MS = 8000;
-
-/** How long a Stump waits before saying "Needs Oak Seedling" again: the same reminder as the tool's. */
-export const INPUT_CALLOUT_GAP_MS = TOOL_CALLOUT_GAP_MS;
-
-/** Whether a reminder last said at `lastAt` (or never: null) may be said again at `now`. */
-export function dueAgain(lastAt, now, gapMs = TOOL_CALLOUT_GAP_MS) {
-    return lastAt == null || now - lastAt >= gapMs;
 }
 
 /** Where a callout is said: over a Token (by id), or over a bare mat point. */
