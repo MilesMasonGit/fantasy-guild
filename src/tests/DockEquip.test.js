@@ -65,9 +65,9 @@ describe('equip bubbles: the words', () => {
         expect(refusalIconOf("Can't equip x. Out of stock.", 'Out of stock', { skill: 'melee' })).toBeNull();
     });
 
-    it('a success names the item, and a stack linked to the Bank its short count', () => {
+    it('a success names the item, and a stack linked to the Bank its count', () => {
         expect(equipSuccessText('tool_iron_woodaxe', world)).toBe('Equipped Iron Woodaxe');
-        expect(equipSuccessText('food_shrimp', world)).toBe('Equipped Shrimp x4.6k');
+        expect(equipSuccessText('food_shrimp', world)).toBe('Equipped Shrimp ×4,600');
     });
 });
 
@@ -126,7 +126,7 @@ describe('equipOrAnnounce speaks over the hero on the bar', () => {
         const equipment = { equipItem: vi.fn(() => ({ success: true })) };
         equipOrAnnounce(equipment, 'h1', 'tool_iron_woodaxe', null, null, world);
         equipOrAnnounce(equipment, 'h1', 'food_shrimp', null, null, world);
-        expect(equipBubbleOf('h1').text).toBe('Equipped Shrimp x4.6k');
+        expect(equipBubbleOf('h1').text).toBe('Equipped Shrimp ×4,600');
         vi.advanceTimersByTime(EQUIP_BUBBLE_MS - EQUIP_BUBBLE_FADE_MS);
         expect(equipBubbleOf('h1').fading).toBe(true);
         vi.advanceTimersByTime(EQUIP_BUBBLE_FADE_MS);

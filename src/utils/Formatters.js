@@ -103,6 +103,33 @@ export function formatCompact(num, precision = 1) {
 }
 
 /**
+ * The one rule for counts. A tile, badge or price pill reads {@link countShort} with the full number on
+ * hover; anywhere with room reads {@link countFull}; copies are always `×N` ({@link copiesText}); have
+ * and need are always `have/need` ({@link haveNeedText}).
+ */
+
+/** The short form for a tile, badge or pill: `999`, `1.2k`, `-1.2k`. */
+export function countShort(n) {
+    return formatCompact(Math.trunc(Number(n) || 0), 1);
+}
+
+/** The full number with commas, for anywhere with room: `1,234`. */
+export function countFull(n) {
+    return Math.trunc(Number(n) || 0).toLocaleString('en-US');
+}
+
+/** Copies as `×3`; `short` is the tile form (`×1.2k`), otherwise the full number. */
+export function copiesText(n, short = false) {
+    return `×${short ? countShort(n) : countFull(n)}`;
+}
+
+/** Have and need as `have/need`; `short` is the pill form (`1.2k/5k`), otherwise the full numbers. */
+export function haveNeedText(have, need, short = false) {
+    const f = short ? countShort : countFull;
+    return `${f(have)}/${f(need)}`;
+}
+
+/**
  * Format a timestamp as relative time ago
  * @param {number} timestamp - Unix timestamp in milliseconds
  * @returns {string} Relative time (e.g., "5 minutes ago", "2 hours ago")

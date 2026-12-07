@@ -8,7 +8,7 @@ import { getUpgradePrice, getUpgradeCoins, getLockDetail, LOCK_KIND } from '../.
 import { getCoins } from '../../../systems/inventory/Coins.js';
 import { COIN_ITEM_ID } from '../../../config/registries/coinCosts.js';
 import { starSentence, starAmount } from '../../../systems/progression/hallStarText.js';
-import { formatCompact, toRoman } from '../../../utils/Formatters.js';
+import { countFull, haveNeedText, toRoman } from '../../../utils/Formatters.js';
 import { EntityRibbon } from '../base/EntityRibbon.jsx';
 import { ArrowScrollList } from '../base/ArrowScrollList.jsx';
 import { KitButton } from '../base/KitButton.jsx';
@@ -43,9 +43,6 @@ function iconScale(w, h, max = DRAWER_ICON_MAX_PX) {
     const side = Math.max(w || 0, h || 0);
     return side > 0 ? Math.max(1, Math.floor(max / side)) : 1;
 }
-
-/** "3.6k/30": a Bank count against a price, both in the inventory's short numbers. */
-const haveOfPrice = (have, needed) => `${formatCompact(have, 1)}/${formatCompact(needed, 1)}`;
 
 /** A rank badge: its Roman numeral, the Arabic number while its row is under the pointer. */
 const RankBadge = ({ rank }) => (
@@ -222,7 +219,7 @@ export const GuildUpgradeInspection = ({ upgradeDef, onClose = null }) => {
                                                 key={p.coins ? 'coins' : p.itemId}
                                                 kind="item"
                                                 id={p.itemId}
-                                                countText={<span data-price-count className={short ? 'text-gi-danger font-semibold' : undefined}>{haveOfPrice(have, p.quantity)}</span>}
+                                                countText={<span data-price-count data-tip={haveNeedText(have, p.quantity)} className={short ? 'text-gi-danger font-semibold' : undefined}>{haveNeedText(have, p.quantity, true)}</span>}
                                                 className={short ? 'bg-[#221316] border-gi-danger/40' : undefined}
                                                 size="md"
                                                 wrap
@@ -265,7 +262,7 @@ export const GuildUpgradeInspection = ({ upgradeDef, onClose = null }) => {
                         {shortfall.length > 0 && (
                             <div data-upgrade-short className="ui-text-small text-center" style={{ color: 'var(--color-ui-red)' }}>
                                 {t('guildHall.shortBy', {
-                                    items: shortfall.map(s => `${formatCompact(s.needed - s.have, 1)} ${s.name}`).join(', ')
+                                    items: shortfall.map(s => `${countFull(s.needed - s.have)} ${s.name}`).join(', ')
                                 })}
                             </div>
                         )}

@@ -9,7 +9,7 @@ import { PixelGlyph } from '../base/PixelGlyph.jsx';
 import { SkillIcon } from '../base/SkillIcon.jsx';
 import { Tooltip } from '../base/Tooltip.jsx';
 import { ItemInfo } from '../drawer/ItemInfo.jsx';
-import { lengthText, chanceText } from '../../../utils/Formatters.js';
+import { lengthText, chanceText, countFull, copiesText } from '../../../utils/Formatters.js';
 import { panDrag } from '../../utils/panDrag.js';
 import { cubicBezier, playPixelGlide, shownTranslate } from '../board/fx/pixelGlide.js';
 import { devicePixelRatioNow } from '../../utils/devicePixel.js';
@@ -79,7 +79,7 @@ const reducedMotion = () =>
 export function amountText(q) {
     const n = Number(q) || 0;
     const shown = Number.isInteger(n) ? n : Math.round(n * 10) / 10;
-    return `×${shown.toLocaleString('en-US')}`;
+    return Number.isInteger(n) ? copiesText(n) : `×${shown}`;
 }
 
 /**
@@ -100,7 +100,6 @@ export function oddsText(node) {
 }
 
 const haveOf = (entry) => (entry?.kind === KIND.ITEM ? Math.floor(availableOf(entry.id) || 0) : null);
-const count = (n) => Number(n || 0).toLocaleString('en-US');
 
 /** A pan moved `dx` to the right. */
 const shifted = (view, dx) => (dx ? { x: view.x + dx, y: view.y } : view);
@@ -134,13 +133,13 @@ const EntryCard = ({ book, entry, node, have, startName, got, hint }) => {
     if (have != null) {
         const need = node.side === 'in' ? needText(node.need) : null;
         lines.push(need != null
-            ? t('encyclopedia.haveNeed', { have: count(have), need: count(need), name: startName })
-            : t('encyclopedia.have', { count: count(have) }));
+            ? t('encyclopedia.haveNeed', { have: countFull(have), need: countFull(need), name: startName })
+            : t('encyclopedia.have', { count: countFull(have) }));
     }
     const totals = lifetimeOf(entry.key);
-    if (entry.kind === KIND.ITEM) lines.push(t('encyclopedia.collectedCount', { count: count(totals.collected) }));
-    if (entry.kind === KIND.TOKEN) lines.push(t('encyclopedia.builtCount', { count: count(totals.built) }));
-    if (entry.kind === KIND.ENEMY) lines.push(t('encyclopedia.killedCount', { count: count(totals.killed) }));
+    if (entry.kind === KIND.ITEM) lines.push(t('encyclopedia.collectedCount', { count: countFull(totals.collected) }));
+    if (entry.kind === KIND.TOKEN) lines.push(t('encyclopedia.builtCount', { count: countFull(totals.built) }));
+    if (entry.kind === KIND.ENEMY) lines.push(t('encyclopedia.killedCount', { count: countFull(totals.killed) }));
     if (entry.kind === KIND.RECIPE) lines.push(t(isCollected(got, entry) ? 'encyclopedia.made' : 'encyclopedia.notMade'));
     const starts = oneOffWays(book, entry.key);
     if (starts.length) lines.push(t('encyclopedia.alsoFrom', { ways: starts.map(w => t(`encyclopedia.via.${w}`)).join(', ') }));

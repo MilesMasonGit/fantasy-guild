@@ -11,7 +11,7 @@ import { recipeRowOf } from './recipeRows.js';
 import { skillLevelText } from '../dock/heroPanelSkills.js';
 import { resolveSpritePath } from '../../../utils/AssetManager.js';
 import { fieldOf, cropTermsOf } from '../../../config/registries/tokenConstants.js';
-import { lengthText, chanceText } from '../../../utils/Formatters.js';
+import { lengthText, chanceText, countFull, haveNeedText } from '../../../utils/Formatters.js';
 import { t } from '../../../i18n/index.js';
 import { levelNeed } from '../../../systems/core/levelNeed.js';
 import { SkillIconText } from '../base/SkillIconText.jsx';
@@ -60,7 +60,7 @@ const OutputTip = ({ out, note = null, children }) => (out.tokenId
 const InputPill = ({ input, onLookUp, onHover }) => {
     const [hover, setHover] = useState(false);
     const lit = (on) => { setHover(on); onHover?.(on); };
-    const have = `Have ${input.have.toLocaleString('en-US')}, need ${input.need.toLocaleString('en-US')}`;
+    const have = haveNeedText(input.have, input.need);
     return (
         <span
             {...itemTipProps(input.itemId, onLookUp ? [have, t('encyclopedia.ingredientTip'), t('encyclopedia.ingredientBack')] : [have])}
@@ -76,7 +76,7 @@ const InputPill = ({ input, onLookUp, onHover }) => {
             style={onLookUp && hover ? { outline: `2px solid ${WHITE}`, outlineOffset: 0 } : undefined}
         >
             <ItemIcon item={input.itemId} size={32} title={null} />
-            <span style={{ color: input.short ? RED : undefined }}>{input.have.toLocaleString('en-US')}/{input.need.toLocaleString('en-US')}</span>
+            <span style={{ color: input.short ? RED : undefined }}>{haveNeedText(input.have, input.need, true)}</span>
         </span>
     );
 };
@@ -121,7 +121,7 @@ const Byproduct = ({ out }) => (
 
 /** A crop's grow time and how many harvests it gives once ripe. */
 const CropTerms = ({ crop }) => {
-    const harvests = `${crop.harvests.toLocaleString('en-US')} ${crop.harvests === 1 ? 'harvest' : 'harvests'}`;
+    const harvests = `${countFull(crop.harvests)} ${crop.harvests === 1 ? 'harvest' : 'harvests'}`;
     return (
         <Tooltip title="Once sown" lines={[`Grows for ${lengthText(crop.growMs)}, then gives ${harvests}`]}>
             <span data-recipe-crop className="inline-flex items-center gap-1 ui-text-small text-gi-muted tabular-nums">
@@ -184,7 +184,7 @@ const RecipeRow = ({ row, skill, crop = null, selected, onChoose, onLookUp }) =>
             {row.byproducts.map(b => <Byproduct key={b.itemId || b.tokenId} out={b} />)}
             <span className="flex-1" />
             {crop && <CropTerms crop={crop} />}
-            {row.xp > 0 && <span data-recipe-xp className="ui-text-small text-gi-muted tabular-nums">+{row.xp.toLocaleString('en-US')} XP</span>}
+            {row.xp > 0 && <span data-recipe-xp className="ui-text-small text-gi-muted tabular-nums">+{countFull(row.xp)} XP</span>}
             {row.durationMs > 0 && <RecipeTime row={row} />}
         </button>
     );

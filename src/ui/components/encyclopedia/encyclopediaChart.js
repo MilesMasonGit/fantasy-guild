@@ -4,6 +4,7 @@ import { HOW, COMBAT, itemKey, tokenKey, recipeKey, parseKey } from '../../../sy
 import { stationSkillOf } from '../../../systems/effects/statements.js';
 import { getSkill, isCombatSkill } from '../../../config/registries/skillRegistry.js';
 import { t } from '../../../i18n/index.js';
+import { copiesText, countFull } from '../../../utils/Formatters.js';
 import { KIND, EVENT_WAY } from './encyclopediaModel.js';
 import { usedItemOfSource } from '../../../config/registries/itemUse.js';
 import { withArticle } from '../../../systems/effects/toolNames.js';
@@ -194,7 +195,7 @@ function rowFacts(book, row) {
 /** An amount as a box shows it: "×6", "×2–4", as the card's. */
 export function yieldText(yields) {
     if (!yields) return null;
-    return yields.min === yields.max ? `×${yields.min}` : `×${yields.min}–${yields.max}`;
+    return yields.min === yields.max ? copiesText(yields.min) : `${copiesText(yields.min)}–${countFull(yields.max)}`;
 }
 
 /** Ranks whose amount moves: the first, then each that pays a different amount from the one before. */
@@ -211,7 +212,7 @@ function rankSteps(ranks) {
  */
 export function ranksText(ranks, { short = false } = {}) {
     const steps = rankSteps(ranks);
-    const amount = (r) => `×${r.quantity.toLocaleString('en-US')}`;
+    const amount = (r) => copiesText(r.quantity);
     const named = (r) => t('encyclopedia.rankAmount', { rank: r.rank, amount: amount(r) });
     if (!short) return steps.map(named).join(', ');
     if (!steps.length) return '';
