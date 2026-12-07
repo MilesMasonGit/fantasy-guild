@@ -28,15 +28,26 @@ export const CloseX = ({ onClick, label = 'Close', className, ...rest }) => (
 );
 
 /**
- * The one panel header: the title on the left (with an optional sprite), anything extra, then the
- * close X top right. Small floating pop-ups (tooltips) have no header.
+ * The side screens' title (UI_STYLE "Panel headers"): gold capitals, spaced out. Every screen's
+ * name wears it, in a `PanelHeader` or in a header of the screen's own.
  */
-export const PanelHeader = ({ title, sprite = null, onClose, closeLabel = 'Close', className, children }) => (
-    <div data-panel-header className={cn('shrink-0 flex items-center gap-2', className)}>
+export const PANEL_TITLE_CLASS = 'ui-text-title font-bold uppercase tracking-[0.12em] text-gi-gold';
+
+/** The title strip under it: a line along its foot, tall enough for the X. */
+export const PANEL_STRIP_CLASS = 'border-b border-gi-border/40 min-h-[44px] py-1.5';
+
+/**
+ * The one panel header: the title on the left (with an optional sprite), anything extra, then the
+ * close X top right. A screen's search box is its last child, so it stands just left of the X.
+ * Small floating pop-ups (tooltips) have no header. `titleProps` and `closeProps` carry `data-*`
+ * hooks to the title and the X.
+ */
+export const PanelHeader = ({ title, sprite = null, onClose, closeLabel = 'Close', className, children, titleProps, closeProps }) => (
+    <div data-panel-header className={cn('shrink-0 flex items-center gap-2', PANEL_STRIP_CLASS, className)}>
         {sprite}
-        <span className="min-w-0 ui-text-title font-bold tracking-wide text-gi-text">{title}</span>
+        <span data-panel-title {...titleProps} className={cn('min-w-0', PANEL_TITLE_CLASS)}>{title}</span>
         <span className="flex-1" />
         {children}
-        {onClose && <CloseX onClick={onClose} label={closeLabel} />}
+        {onClose && <CloseX onClick={onClose} label={closeLabel} {...closeProps} />}
     </div>
 );

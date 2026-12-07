@@ -11,7 +11,8 @@ import { SideDrawer } from '../base/SideDrawer.jsx';
 import { ArrowScrollList } from '../base/ArrowScrollList.jsx';
 import { EntityRibbon } from '../base/EntityRibbon.jsx';
 import { KitButton, KIT_BUTTON_TONE } from '../base/KitButton.jsx';
-import { CloseX } from '../base/CloseX.jsx';
+import { CloseX, PANEL_TITLE_CLASS, PANEL_STRIP_CLASS } from '../base/CloseX.jsx';
+import { cn } from '../../utils/cn.js';
 import { PixelGlyph } from '../base/PixelGlyph.jsx';
 import { Tooltip } from '../base/Tooltip.jsx';
 import { FlagMark } from '../board/FlagMark.jsx';
@@ -99,7 +100,7 @@ const PlaceName = ({ cell, region, onMessage }) => {
     }
     return (
         <div className="min-w-0 flex items-start gap-1">
-            <h2 data-world-name className="min-w-0 font-pixel ui-text-title font-bold text-white break-words">{cell.name}</h2>
+            <h2 data-world-name data-panel-title className={cn('min-w-0 m-0 font-pixel break-words', PANEL_TITLE_CLASS)}>{cell.name}</h2>
             {region && (
                 <button
                     type="button"
@@ -211,7 +212,7 @@ export const WorldDrawerBody = ({ cell, version, message, onMessage, onSettle, o
     useEscapeLayer(askingHere, () => setAsking(null));
     return (
         <>
-            <header className="shrink-0 flex items-start gap-2 px-3 pt-3">
+            <header data-panel-header className={cn('shrink-0 flex items-start gap-2 px-3', PANEL_STRIP_CLASS)}>
                 {cell?.here && (
                     <span data-world-detail-here className="shrink-0">
                         <FlagMark size={HERE_FLAG_PX} alt={t('worldMap.here')} />
@@ -220,7 +221,7 @@ export const WorldDrawerBody = ({ cell, version, message, onMessage, onSettle, o
                 <div className="min-w-0 flex-1 flex flex-col">
                     {cell
                         ? <PlaceName cell={cell} region={settled ? region : null} onMessage={onMessage} />
-                        : <h2 className="font-pixel ui-text-title font-bold text-white">{t('worldMap.label')}</h2>}
+                        : <h2 data-panel-title className={cn('m-0 font-pixel', PANEL_TITLE_CLASS)}>{t('worldMap.label')}</h2>}
                     {cell && <div data-world-terrain className="font-pixel ui-text-body text-white/70">{cell.terrain}</div>}
                 </div>
                 <CloseX data-world-close onClick={onClose} label={SCREEN_TEXT.CLOSE} />

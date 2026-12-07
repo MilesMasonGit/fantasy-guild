@@ -329,7 +329,7 @@ const ShopContents = memo(function ShopContents({ isOpen, onClose, menuRight }) 
                 title={t('shop.title')}
                 onClose={onClose}
                 closeLabel={t('shop.close')}
-                className="gi-drawer-pad-x py-1.5 border-b border-gi-border/40 min-h-[44px] gap-4"
+                className="gi-drawer-pad-x gap-4"
             >
                 <span className="ui-text-small text-gi-muted">{t('shop.hint')}</span>
                 <span data-shop-cap className="ui-text-small font-semibold text-gi-muted tabular-nums">
@@ -340,6 +340,7 @@ const ShopContents = memo(function ShopContents({ isOpen, onClose, menuRight }) 
             <div className="flex min-w-0 gi-drawer-pad-x">
                 <ArrowScrollList
                     axis="x"
+                    compact
                     step={SHOP_SCROLL_STEP_PX}
                     // ⚠️ The nav's side on the right by the first card's auto margin, not `justify-end`:
                     // an auto margin drops to nothing once the row overflows, so its start stays

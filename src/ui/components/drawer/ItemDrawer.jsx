@@ -15,7 +15,8 @@ import { ENGINE_EVENTS } from '../../../systems/core/engineEvents.js';
 import { getItem } from '../../../config/registries/itemRegistry.js';
 import * as EquipmentManager from '../../../systems/equipment/EquipmentManager.js';
 import { unequipOrAnnounce } from '../dock/dockEquip.js';
-import { CloseX } from '../base/CloseX.jsx';
+import { CloseX, PANEL_TITLE_CLASS, PANEL_STRIP_CLASS } from '../base/CloseX.jsx';
+import { cn } from '../../utils/cn.js';
 import { useClosing, CLOSES, pressedOn } from '../../utils/closing.js';
 import { lifetimeOf } from '../../../systems/progression/collectionLog.js';
 import { itemKey } from '../../../systems/progression/ledger/engine.js';
@@ -171,8 +172,8 @@ export const ItemDrawerBody = ({ entry, lastUse = null, onUsed = null, onClose =
     return (
         <>
             {/* 1. The name, and the book in the top corner. */}
-            <header data-item-drawer-header className="shrink-0 flex items-start gap-2 px-3 pt-3">
-                <h3 className="flex-1 min-w-0 ui-text-title font-bold text-gi-gold break-words leading-tight">{template.name}</h3>
+            <header data-item-drawer-header data-panel-header className={cn('shrink-0 flex items-center gap-2 px-3', PANEL_STRIP_CLASS)}>
+                <h3 data-panel-title className={cn('flex-1 min-w-0 m-0 break-words leading-tight', PANEL_TITLE_CLASS)}>{template.name}</h3>
                 <button
                     type="button"
                     data-item-drawer-look-up

@@ -102,16 +102,18 @@ describe('the Bank has no inspect column; its search is in its header', () => {
         expect(read('ui/components/drawer/BankDrawer.jsx')).not.toMatch(/InspectionPanel/);
     });
 
-    it('the search box sits between Select and the slot count, and searches', () => {
+    it('the search box sits in the title strip, just left of the X, and searches', () => {
         InventoryManager.addItem('fixture_tile_pick', 1);
         InventoryManager.addItem('fixture_tile_ore', 1);
-        const view = mountBank();
+        const view = render(h(DeckDndProvider, null, h(BankTab, { title: 'Bank', onClose: () => {} })));
         const search = view.container.querySelector('input[data-bank-search]');
         expect(search).not.toBeNull();
+        const strip = search.closest('[data-panel-header]');
+        expect(strip).not.toBeNull();
+        expect(strip.lastElementChild.hasAttribute('data-close-x')).toBe(true);
+        expect(strip.lastElementChild.previousElementSibling.contains(search)).toBe(true);
         const select = [...view.container.querySelectorAll('button')].find(b => b.textContent.trim() === 'Select');
-        const count = [...view.container.querySelectorAll('span')].find(s => /^\d+\/\d+$/.test(s.textContent.trim()));
-        expect(select.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-        expect(search.compareDocumentPosition(count) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(strip.contains(select)).toBe(false);
 
         fireEvent.change(search, { target: { value: 'pick' } });
         expect(tile(view, 'fixture_tile_pick')).not.toBeNull();

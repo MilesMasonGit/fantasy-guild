@@ -7,7 +7,7 @@ import { cn } from '../../utils/cn.js';
 import { EntityRibbon } from '../base/EntityRibbon.jsx';
 import { PixelFrame, FRAME_KIND } from '../base/PixelFrame.jsx';
 import { KitButton, KIT_BUTTON_TONE } from '../base/KitButton.jsx';
-import { CloseX } from '../base/CloseX.jsx';
+import { CloseX, PANEL_TITLE_CLASS } from '../base/CloseX.jsx';
 import { ArrowScrollList } from '../base/ArrowScrollList.jsx';
 import { PixelGlyph } from '../base/PixelGlyph.jsx';
 import SkillIcon from '../base/SkillIcon.jsx';
@@ -321,7 +321,7 @@ function Summary({ result, asking, restoring, undoFailed, onClose, onAsk, onCanc
                     onClick={() => { if (!restoring) onAsk('return'); }}
                     className="absolute top-1.5 right-1.5"
                 />
-                <div role="heading" aria-level={2} className="ui-text-title font-bold text-gi-gold">{t('catchUp.title')}</div>
+                <div role="heading" aria-level={2} data-panel-title className={PANEL_TITLE_CLASS}>{t('catchUp.title')}</div>
                 <div data-summary-away>{t('catchUp.away', { time: view.awayText })}</div>
                 {view.droppedText && <div data-summary-dropped className="text-white/60">{view.droppedText}</div>}
                 {result.again && <div data-summary-again className="text-white/60">{t('catchUp.offeredAgain')}</div>}

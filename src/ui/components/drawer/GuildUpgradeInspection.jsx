@@ -12,7 +12,7 @@ import { countFull, haveNeedText, toRoman } from '../../../utils/Formatters.js';
 import { EntityRibbon } from '../base/EntityRibbon.jsx';
 import { ArrowScrollList } from '../base/ArrowScrollList.jsx';
 import { KitButton } from '../base/KitButton.jsx';
-import { CloseX } from '../base/CloseX.jsx';
+import { CloseX, PANEL_TITLE_CLASS } from '../base/CloseX.jsx';
 import { outlineSrc } from '../board/hallStarOutline.js';
 import { ENGINE_EVENTS, UI_EVENTS } from '../../../systems/core/engineEvents.js';
 import { t } from '../../../i18n/index.js';
@@ -147,7 +147,7 @@ export const GuildUpgradeInspection = ({ upgradeDef, onClose = null }) => {
 
             <header data-card-block="name" className="shrink-0 flex flex-col items-center gap-1 px-3 pt-3 pb-2 text-center">
                 {icon && <DrawerIcon src={icon} />}
-                <h3 className="ui-text-display font-bold text-white leading-tight">{upgradeDef.name}</h3>
+                <h3 data-panel-title className={cn('m-0 leading-tight', PANEL_TITLE_CLASS)}>{upgradeDef.name}</h3>
                 <p data-star-sentence data-tip={upgradeDef.description || undefined} className="ui-text-body leading-snug">{starSentence(upgradeDef)}</p>
                 {lockReason && (
                     <p className="ui-text-body leading-snug" style={{ color: 'var(--color-ui-red)' }}>{lockReason}</p>

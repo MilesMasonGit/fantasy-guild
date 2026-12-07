@@ -11,8 +11,12 @@ import { DRAG_KIND, DND_SURFACE } from '../../dnd/dragConstants.js';
 import { ItemIcon } from '../base/ItemIcon.jsx';
 import { Tooltip } from '../base/Tooltip.jsx';
 import { countShort } from '../../../utils/Formatters.js';
-import { Landmark, Check, BoxSelect, X, ArrowDownUp } from 'lucide-react';
+import { Landmark, Check, BoxSelect, ArrowDownUp } from 'lucide-react';
 import { PixelGlyph } from '../base/PixelGlyph.jsx';
+import { PanelHeader } from '../base/CloseX.jsx';
+import { KitSearch } from '../base/KitSearch.jsx';
+import { KitTab } from '../base/KitTab.jsx';
+import { ArrowScrollList } from '../base/ArrowScrollList.jsx';
 import { ENGINE_EVENTS, UI_EVENTS } from '../../../systems/core/engineEvents.js';
 import { EventBus } from '../../../systems/core/EventBus.js';
 import { BANK_TAB_SLOTS, BANK_TAB_CAP, BANK_STARTING_SLOTS, homeTabOf, bankTabLayout, reorderTabIds } from '../../../systems/inventory/bankTabs.js';
@@ -33,9 +37,9 @@ import { useHeroDrawerCover } from '../dock/heroDrawerCover.js';
  * tiles to put it between them), onto a tab
  * to file it there, onto a hero to equip (payload kind 'item'). Search matches ALL tabs. A
  * tile's hover tooltip names the item; a click shows it in the Item drawer (`ItemDrawer`), which
- * opens with the Bank.
+ * opens with the Bank. The pane draws the Bank's title strip, with the search box beside the X.
  */
-export const BankTab = () => {
+export const BankTab = ({ title, onClose, closeLabel }) => {
     const [activeTabId, setActiveTabId] = useState(null);
     const [searchQuery, setSearchQuery] = useState('');
     // Select mode: multi-select stacks to drag-move between tabs, or to sell at once.
@@ -207,6 +211,15 @@ export const BankTab = () => {
     return (
         <div className="h-full min-h-0 flex flex-row">
             <div className="flex-1 flex flex-col min-w-0">
+            <PanelHeader title={title} onClose={onClose} closeLabel={closeLabel} className="gi-drawer-pad-x">
+                <KitSearch
+                    value={searchQuery}
+                    onChange={setSearchQuery}
+                    placeholder={t('bank.searchPlaceholder')}
+                    clearLabel={t('bank.clearSearch')}
+                    inputProps={{ 'data-bank-search': true }}
+                />
+            </PanelHeader>
             <div className="shrink-0 flex items-center gap-2 gi-drawer-pad-x py-2 border-b border-gi-border/40 flex-wrap">
                 <BankTabStrip
                     tabs={tabs}
@@ -244,7 +257,6 @@ export const BankTab = () => {
                     </button>
                     </Tooltip>
                 )}
-                <BankSearch value={searchQuery} onChange={setSearchQuery} />
                 <Tooltip lines={searching
                     ? [t('bank.countSearch', { total: bank.maxSlots })]
                     : [t('bank.countTab', { slots: BANK_TAB_SLOTS }), t('bank.countBank', { used: stocked.length, total: bank.maxSlots })]}>
@@ -276,55 +288,63 @@ export const BankTab = () => {
              */}
             {/* Compact reorderable list — the list is the "append here" target;
                 tiles are reorder targets nested inside it. */}
-            <DropTarget
-                id={`bank-list-${currentTabId}`}
-                surface={DND_SURFACE.DRAWER}
-                accepts={p => p.kind === DRAG_KIND.ITEM && (canReorder || p.fromHeroId != null)}
-                onDrop={handleListDrop}
-                acceptClassName=""
-                rejectClassName=""
-                // A scrolling list: a tile scrolled out of it is no drop target (`DndKit`).
-                data-scroll-list
-                data-bank-list
-                className="flex-1 overflow-y-auto custom-scrollbar gi-drawer-pad-x py-3"
+            {/* The game's arrows, not a scrollbar; a tile scrolled out of the list is no drop target (`DndKit`). */}
+            <ArrowScrollList
+                step={BANK_SCROLL_STEP_PX}
+                compact
+                className="flex-1 min-h-0"
                 // The Hero drawer drawn over the list's foot: room to scroll its last items above it.
-                style={coverPad ? { paddingBottom: coverPad } : undefined}
+                listProps={{ 'data-bank-list': true, style: coverPad ? { paddingBottom: coverPad } : undefined }}
             >
-                {searching && (
-                    <div className="mb-2 text-(length:--font-size-xs) text-gi-muted italic">{t('bank.searchingAll')}</div>
-                )}
-                {visible.length > 0 ? (
-                    <div ref={gridRef} className="grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-3">
-                        {visible.map(entry => (
-                            <ItemTile
-                                key={entry.id}
-                                entry={entry}
-                                onPick={selectMode ? toggleSelected : pickInspected}
-                                checked={selectMode && selectedIds.has(entry.id)}
-                                inspected={!selectMode && entry.id === inspectedId}
-                                selectMode={selectMode}
-                                selectionIds={selectedIds}
-                                canReorder={canReorder}
-                                onReorderDrop={handleTileDrop}
-                            />
-                        ))}
-                    </div>
-                ) : (
-                    <div className="h-full flex flex-col items-center justify-center gap-3 text-gi-muted/40">
-                        <Landmark size={32} />
-                        <span className="text-xs uppercase tracking-widest font-bold">
-                            {stocked.length === 0 ? t('bank.emptyBank') : t('bank.noItemsHere')}
-                        </span>
-                        {!searching && stocked.length > 0 && (
-                            <span className="text-(length:--font-size-xs) normal-case">{t('bank.dragHint')}</span>
-                        )}
-                    </div>
-                )}
-            </DropTarget>
+                <DropTarget
+                    id={`bank-list-${currentTabId}`}
+                    surface={DND_SURFACE.DRAWER}
+                    accepts={p => p.kind === DRAG_KIND.ITEM && (canReorder || p.fromHeroId != null)}
+                    onDrop={handleListDrop}
+                    acceptClassName=""
+                    rejectClassName=""
+                    // The whole room under the tiles takes a drop, however few there are.
+                    className="min-h-full flex flex-col gi-drawer-pad-x py-3"
+                >
+                    {searching && (
+                        <div className="mb-2 text-(length:--font-size-xs) text-gi-muted italic">{t('bank.searchingAll')}</div>
+                    )}
+                    {visible.length > 0 ? (
+                        <div ref={gridRef} className="grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-3">
+                            {visible.map(entry => (
+                                <ItemTile
+                                    key={entry.id}
+                                    entry={entry}
+                                    onPick={selectMode ? toggleSelected : pickInspected}
+                                    checked={selectMode && selectedIds.has(entry.id)}
+                                    inspected={!selectMode && entry.id === inspectedId}
+                                    selectMode={selectMode}
+                                    selectionIds={selectedIds}
+                                    canReorder={canReorder}
+                                    onReorderDrop={handleTileDrop}
+                                />
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="flex-1 flex flex-col items-center justify-center gap-3 text-gi-muted/40">
+                            <Landmark size={32} />
+                            <span className="text-xs uppercase tracking-widest font-bold">
+                                {stocked.length === 0 ? t('bank.emptyBank') : t('bank.noItemsHere')}
+                            </span>
+                            {!searching && stocked.length > 0 && (
+                                <span className="text-(length:--font-size-xs) normal-case">{t('bank.dragHint')}</span>
+                            )}
+                        </div>
+                    )}
+                </DropTarget>
+            </ArrowScrollList>
             </div>
         </div>
     );
 };
+
+/** An arrow press scrolls about two rows of tiles. */
+const BANK_SCROLL_STEP_PX = 220;
 
 /** The list's own foot padding (Tailwind's py-3), kept under the last row above the Hero drawer. */
 const LIST_PAD_PX = 12;
@@ -466,7 +486,7 @@ const BankTabStrip = ({ tabs, activeId, onSelect, firstItemByTab, onDropToTab })
             ))}
             {Array.from({ length: Math.max(0, BANK_TAB_CAP - tabs.length) }, (_, i) => (
                 <Tooltip key={`locked-${i}`} lines={[t('bank.tabLocked')]}>
-                    <div data-bank-tab-locked className="ui-slot-empty w-10 h-10 flex items-center justify-center text-gi-muted/40 shrink-0">
+                    <div data-bank-tab-locked className="ui-pixel-edge bg-black/40 w-10 h-10 flex items-center justify-center text-gi-muted/40 shrink-0">
                         <PixelGlyph name="lock" />
                     </div>
                 </Tooltip>
@@ -501,21 +521,22 @@ const BankTabButton = ({ tab, index, first, active, onSelect, onDropToTab }) => 
 // end and change of target; the tab is memoised on what it draws.
 const BankTabButtonBody = memo(function BankTabButtonBody({ tab, index, first, active, onSelect, cue, dropRef, droppableProps }) {
     return (
-        <button
+        <KitTab
             ref={dropRef}
+            on={active}
             onClick={() => onSelect(tab.id)}
             {...droppableProps}
+            data-bank-tab={tab.id}
             data-tip={first ? t('bank.tabNamed', { n: index + 1, item: first.name }) : t('bank.tabEmpty', { n: index + 1 })}
             className={cn(
-                'ui-slot-empty w-10 h-10 flex items-center justify-center transition-colors shrink-0 cursor-pointer',
-                active && 'border-[var(--color-ui-gold)]',
+                'w-10 h-10 flex items-center justify-center transition-colors shrink-0',
                 cue && 'ring-2 ring-gi-primary border-gi-primary'
             )}
         >
             {first
                 ? <ItemIcon item={first} size={32} className="pointer-events-none" />
-                : <span className="text-(length:--font-size-xs) font-bold text-gi-muted">{index + 1}</span>}
-        </button>
+                : <span className="text-(length:--font-size-xs) font-bold">{index + 1}</span>}
+        </KitTab>
     );
 });
 
@@ -557,31 +578,5 @@ export const BankSortButton = ({ onSortTab, onSortAll }) => {
         </div>
     );
 };
-
-// ⚠️ Inline, because the unlayered input reset in `styles/main.css` outranks Tailwind classes.
-const SEARCH_INPUT_STYLE = { padding: 0, border: 'none', background: 'transparent', fontSize: 'var(--font-size-xs)' };
-
-/** The Bank's search box, in its header: it searches every tab. */
-const BankSearch = ({ value, onChange }) => (
-    <div className="ui-pixel-edge flex items-center gap-1 px-2 py-1 w-44">
-        <input
-            data-bank-search
-            value={value}
-            onChange={e => onChange(e.target.value)}
-            placeholder={t('bank.searchPlaceholder')}
-            style={SEARCH_INPUT_STYLE}
-            className="outline-none text-gi-text w-full min-w-0 leading-normal placeholder:text-gi-muted/60"
-        />
-        {value ? (
-            <button
-                onClick={() => onChange('')}
-                aria-label={t('bank.clearSearch')}
-                className="text-gi-muted hover:text-gi-text p-0.5 cursor-pointer shrink-0"
-            >
-                <X size={12} />
-            </button>
-        ) : null}
-    </div>
-);
 
 export default BankTab;
