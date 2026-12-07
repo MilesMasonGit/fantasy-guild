@@ -33,7 +33,7 @@ import { animateFx, whenOver } from '../board/fx/oneShot.js';
  * out from under the icon with one small overshoot, and a milestone gets one pass of the shine.
  * Each stays until clicked, and a click sends it off to the right and dismisses it. The list fades
  * out at its top and bottom edge, so a banner moving past one is never cut hard. Hovering a banner about a hero or a Token
- * outlines it on the mat (gold; red for a problem). A kind that `pointsTo` its Token (an event's)
+ * marks it on the mat with the "look here" outline. A kind that `pointsTo` its Token (an event's)
  * also asks, as it is clicked, for that Token to be shown on the mat (`UI_EVENTS.SHOW_ON_MAT`):
  * from the World Map or the Guild Hall back to the mat, then a short gold pulse on it.
  *
@@ -206,7 +206,7 @@ export const Banner = memo(function Banner({ banner, tucking = false, waiting = 
             data-banner-waiting={waiting ? 'true' : undefined}
             className={cn('gi-banner pointer-events-auto block text-left cursor-pointer shrink-0', waiting && 'invisible pointer-events-none')}
             style={{ width: BANNER_WIDTH_PX }}
-            onMouseEnter={() => banner.subjects.length && outlineSubjects(banner.subjects, problem ? 'red' : 'gold')}
+            onMouseEnter={() => banner.subjects.length && outlineSubjects(banner.subjects)}
             onMouseLeave={() => outlineSubjects([])}
             onClick={() => {
                 if (leaving || tucking) return;

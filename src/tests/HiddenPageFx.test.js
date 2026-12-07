@@ -186,7 +186,7 @@ describe('nothing is made while drawing is paused', () => {
         document.body.appendChild(wrapper);
         setDrawingPaused(true);
         expect(playIn(wrapper, document.createElement('span'), [{}, {}], { duration: 120 })).toBeNull();
-        for (const fx of ['blink', 'hide', 'hit', 'flash', 'cycle', 'echo']) playTokenFx(wrapper, { fx }, { unit: 2 });
+        for (const fx of ['blink', 'hide', 'hit', 'flash']) playTokenFx(wrapper, { fx }, { unit: 2 });
         expect(rec.calls).toHaveLength(0);
         expect(wrapper.children).toHaveLength(0);
         setDrawingPaused(false);

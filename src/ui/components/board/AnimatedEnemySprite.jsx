@@ -5,6 +5,7 @@ import { ENEMY_SHEET_GRID } from '../../../config/spriteFx.js';
 import { useSpriteFxVersion, sheetOutlineLayer, sheetCellPosition } from '../../utils/spriteFx.js';
 import { isDrawn } from '../../dev/perf/drawSwitches.js';
 import { onDue } from './frameClock.js';
+import { RingCopies } from '../base/RingCopies.jsx';
 
 /**
  * Renders a 64px enemy sprite sheet, 4 columns × 4 rows: rows 0–1 are the **idle** cycle (8
@@ -154,7 +155,9 @@ export const AnimatedEnemySprite = ({
                     imageRendering: 'pixelated',
                     transform: flip
                 }}
-            />
+            >
+                {ring && <RingCopies thick={ring.thick} unit={ring.unit} />}
+            </div>
             {/**
              * A separate element from the one `className` lands on: MatToken's own
              * landing-bounce animation (`gi-token-land`) sets `transform` too, and a CSS

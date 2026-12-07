@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react';
 import { isDrawn } from '../dev/perf/drawSwitches.js';
 import {
     SPRITE_FX_DIR, shadowScreenPx, outlineFolder, silhouetteFolder, tintFolder, ditherFolder, isDissolved,
-    SUMMON_LOOK, summonLookSource
+    summonLookSource, outlineKindOf
 } from '../../config/spriteFx.js';
 
 /**
@@ -115,27 +115,31 @@ export function shadowLayer(src, size, fit = 1) {
 }
 
 /**
- * The outline for a single sprite drawn `size` CSS px wide, in `colour`
- * (`work` | `hover` | `alert`): its url, and how far it reaches past the
- * sprite on every side — exactly one art pixel at the size it is drawn
- * (`size / art width`). The image is drawn `pad` up-left of the sprite and
- * `size + 2·pad` across, so it is scaled exactly like the art and every
- * outline pixel lands on the art's grid. Null if this sprite has no outlines.
+ * The outline for a single sprite drawn `size` CSS px wide, of outline kind `kind`
+ * (`OUTLINE_KINDS`, or a bare colour of `OUTLINE_COLOURS`): its url, how far it reaches past the
+ * sprite on every side — exactly one art pixel at the size it is drawn (`size / art width`) — and
+ * its thickness in art pixels (`thick`; see `ringShifts`). The image is drawn `pad` up-left of the
+ * sprite and `size + 2·pad` across, so it is scaled exactly like the art and every outline pixel
+ * lands on the art's grid. Null if this sprite has no outlines.
  */
-export function outlineLayer(src, size, colour) {
+export function outlineLayer(src, size, kind) {
     if (!isDrawn('spriteFx')) return null;
     const entry = spriteFxEntry(src);
-    if (!entry || !entry.outlined || entry.cols || !colour || !(size > 0)) return null;
-    if (colour === SUMMON_LOOK.ring && !entry.summon) return null;
-    return { url: url(outlineFolder(colour), entry.key), pad: size / entry.w };
+    const look = outlineKindOf(kind);
+    if (!entry || !entry.outlined || entry.cols || !look || !(size > 0)) return null;
+    return { url: url(outlineFolder(look.colour), entry.key), pad: size / entry.w, thick: look.thick };
 }
 
+const ONE_PIXEL = Object.freeze([]);
+const ONE_MORE = Object.freeze([[0, -1], [1, 0], [0, 1], [-1, 0]]);
+
 /**
- * The outline a sprite wears while nothing else outlines it: a summon's ring on its borrowed look's
- * copy (`SUMMON_LOOK`), else null. Not the manifest's say: `outlineLayer` checks that.
+ * The extra copies that thicken a one-pixel ring to `thick` art pixels: the ring again one art
+ * pixel up, right, down and left (`[dx, dy]`, in art pixels). Outside the art their union is
+ * exactly the plus-shaped ring two pixels out; inside it the art covers them.
  */
-export function restingOutline(src) {
-    return typeof src === 'string' && summonLookSource(src.split(/[?#]/)[0]) ? SUMMON_LOOK.ring : null;
+export function ringShifts(thick) {
+    return thick > 1 ? ONE_MORE : ONE_PIXEL;
 }
 
 /**
@@ -148,14 +152,17 @@ export function restingOutline(src) {
  * A manifest from before the padding has no `ringPad`: `pad` 0, `cell` = size.
  * Null if none.
  */
-export function sheetOutlineLayer(src, colour, size) {
+export function sheetOutlineLayer(src, kind, size) {
     if (!isDrawn('spriteFx')) return null;
     const entry = spriteFxEntry(src);
-    if (!entry || !entry.outlined || !entry.cols || !colour || !(size > 0)) return null;
+    const look = outlineKindOf(kind);
+    if (!entry || !entry.outlined || !entry.cols || !look || !(size > 0)) return null;
     const pad = (size * (entry.ringPad || 0)) / (entry.w / entry.cols);
     return {
-        url: url(outlineFolder(colour), entry.key),
+        url: url(outlineFolder(look.colour), entry.key),
         pad,
+        thick: look.thick,
+        unit: size / (entry.w / entry.cols),
         cell: size + 2 * pad,
         cols: entry.cols,
         rows: entry.rows

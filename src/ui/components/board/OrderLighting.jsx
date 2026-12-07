@@ -41,7 +41,7 @@ export const OrderLighting = memo(function OrderLighting() {
 /**
  * Light one hero's job on the mat, or none with null: the Token their order names, in the white
  * hover outline (`orderLit.js`). `MatBoard` calls it as a hero, their flag or their roster tab
- * is hovered, or their sheet is open.
+ * is hovered.
  */
 export function lightHeroJob(heroId) {
     setJob(heroId ? Orders.jobTokenOf(heroId)?.id ?? null : null);

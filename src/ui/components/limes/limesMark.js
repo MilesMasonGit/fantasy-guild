@@ -1,7 +1,10 @@
+import { setLookHere, LOOK_SOURCE } from '../board/lookHere.js';
+
 /**
- * The hard gold outline on whatever a Limes step names: the attention outline the Token Summary
- * already draws (`components.css`), put on by one attribute. Kept on while a step names a target
- * and re-put as the screen redraws (a drawer opening, a Token placed); nothing runs when no step
+ * The "look here" outline on whatever a Limes step names. A Token on the mat wears it as its own
+ * outline (`lookHere.js`, drawn like every other outline); anything else (a nav bubble, a Bank
+ * tile, a Hall star) by one attribute a CSS rule draws (`components.css`), kept on while a step
+ * names a target and re-put as the screen redraws (a drawer opening). Nothing runs when no step
  * names one.
  */
 
@@ -54,6 +57,11 @@ export function applyLimesMark(selector, root = typeof document === 'undefined' 
  * to the page's elements (one pass per frame at most).
  */
 export function watchLimesMark(target) {
+    const onMat = target?.id != null && (target.kind === LIMES_TARGET.TOKEN || target.kind === LIMES_TARGET.TOKEN_TYPE);
+    if (onMat) {
+        setLookHere(LOOK_SOURCE.LIMES, target.kind === LIMES_TARGET.TOKEN ? { tokenIds: [target.id] } : { tokenTypes: [target.id] });
+        return () => setLookHere(LOOK_SOURCE.LIMES, {});
+    }
     if (typeof document === 'undefined') return () => {};
     const selector = limesTargetSelector(target);
     applyLimesMark(selector);

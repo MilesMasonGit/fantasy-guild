@@ -5,6 +5,7 @@ import { HERO_SHEET_GRID } from '../../../config/spriteFx.js';
 import { useSpriteFxVersion, sheetOutlineLayer, sheetCellPosition } from '../../utils/spriteFx.js';
 import { isDrawn } from '../../dev/perf/drawSwitches.js';
 import { onDue } from './frameClock.js';
+import { RingCopies } from '../base/RingCopies.jsx';
 
 /** The sheet's row for each state the clock can ask for. */
 const ROW_INDEX = { attack: 0, walk: 1, idle: 2 };
@@ -19,7 +20,7 @@ const ROW_INDEX = { attack: 0, walk: 1, idle: 2 };
  * second cost no React commits. React renders this only when its props change; none of the
  * per-frame values appear in the JSX, so a re-render never writes over a frame the clock has
  * already moved on. Which frame shows is pinned in `SpriteFrameSequence.test.js`.
- * **Outline** (`outline`: `'work'` | `'hover'` | `'alert'`): a generated outline sheet in the
+ * **Outline** (`outline`, an outline kind: `OUTLINE_KINDS`): a generated outline sheet in the
  * same grid as the art, its cells padded one art pixel a side (`sheetOutlineLayer`), under it
  * and moved by the same frame step, so it follows every frame with no filter. It is always in
  * the tree (an empty layer when off); the step moves it only while it is on, and it takes the
@@ -120,7 +121,9 @@ export const AnimatedHeroSprite = ({
                     imageRendering: 'pixelated',
                     transform: flip
                 }}
-            />
+            >
+                {ring && <RingCopies thick={ring.thick} unit={ring.unit} />}
+            </span>
             <div className="absolute inset-0 overflow-hidden">
                 <div className="absolute inset-0" style={{ transform: flip }}>
                     <img

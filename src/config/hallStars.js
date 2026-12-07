@@ -30,8 +30,9 @@ import { coinsOf } from './registries/coinCosts.js';
  *   XP star lists +30 %. `rules` are statements in the Rules grammar (GDD §7), held guild-wide while
  *   the rank is held (`hallModifiers.js`); `lines` are Passive Production lines the Guild Hall pays
  *   every lap (the Wishing Well's Water is one).
- * - `outline` picks the item whose outline the sky draws over the star: an item id or a sprite name.
- *   Left out, the sky picks one by the star's kind (`hallStarOutline.js`).
+ * - `outline` picks the item the star stands for (its icon in the Upgrade drawer when it has no
+ *   `sprite`): an item id or a sprite name. Left out, one is picked by the star's kind
+ *   (`hallStarOutline.js`). The sky draws no outline over a star.
  * - `opensRing` makes it a ring star: once its first rank is bought the guild may settle that ring of
  *   the world map (a whole number from 2; ring 1 is always open). See `systems/world/ringStars.js`.
  * - `tier` is the tier the owner gives the rank (the ledger prices by it); `price` is what the rank

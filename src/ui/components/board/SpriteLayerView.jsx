@@ -205,7 +205,7 @@ const LootSprite = React.memo(function LootSprite({
     // One art pixel of the item, in mat units: the bubble stands clear of the bob's top.
     const artUnit = spriteSize / ITEM_ART_PX;
     const u = plateUnit(fit || 1);
-    const outline = isHovered || found === 'match' ? 'hover' : null;
+    const outline = isHovered ? 'hover' : null;
 
     return (
         <button
