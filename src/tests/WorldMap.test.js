@@ -257,7 +257,7 @@ describe('⭐ the world map screen', () => {
         }
     });
 
-    it('⭐ draws the strict rings as tiles, the Hall settled with the guild\'s flag, ring 1 on the frontier, the rest black and white', () => {
+    it('⭐ draws the strict rings as tiles, the Hall settled with the guild\'s flag, ring 1 on the frontier, the rest in the off grey', () => {
         const { container } = screen();
         expect(container.querySelectorAll('[data-world-cell]')).toHaveLength(1 + 6 + 12 + 18);
         expect(container.querySelectorAll('[data-world-tile]')).toHaveLength(37);
@@ -266,7 +266,7 @@ describe('⭐ the world map screen', () => {
             const want = cell.ring === 0 ? CELL_LOOK.SETTLED : cell.ring === 1 ? CELL_LOOK.DARK : CELL_LOOK.GREY;
             expect(lookOf(cell.id), cell.id).toBe(want);
         }
-        expect(q(container, `[data-world-tile="${World.currentWorld().cells.find(c => c.ring === 3).id}"]`).style.filter).toContain('grayscale');
+        expect(q(container, `[data-world-tile="${World.currentWorld().cells.find(c => c.ring === 3).id}"]`).style.filter).toBe('var(--grey-off)');
         expect(q(container, '[data-world-here] [data-flag-mark]').style.width).toBe('48px');
         // The Hall's place is shown first, settled, with no Settle.
         expect(q(container, '[data-world-detail="0,0"]')).toBeTruthy();

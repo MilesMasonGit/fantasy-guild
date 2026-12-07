@@ -1,0 +1,116 @@
+{
+ "built": [
+  {
+   "ground": "grass",
+   "key": "crit",
+   "x": 667,
+   "y": 175,
+   "w": 46,
+   "h": 50
+  },
+  {
+   "ground": "grass",
+   "key": "rare",
+   "x": 776,
+   "y": 172,
+   "w": 52,
+   "h": 16
+  },
+  {
+   "ground": "grass",
+   "key": "hit",
+   "x": 908,
+   "y": 192,
+   "w": 12,
+   "h": 16
+  },
+  {
+   "ground": "grass",
+   "key": "heal",
+   "x": 677,
+   "y": 274,
+   "w": 26,
+   "h": 16
+  },
+  {
+   "ground": "grass",
+   "key": "plus",
+   "x": 790,
+   "y": 254,
+   "w": 24,
+   "h": 16
+  },
+  {
+   "ground": "grass",
+   "key": "miss",
+   "x": 892,
+   "y": 274,
+   "w": 44,
+   "h": 16
+  },
+  {
+   "ground": "grass",
+   "key": "giant",
+   "x": 884,
+   "y": 328,
+   "w": 60,
+   "h": 16
+  },
+  {
+   "ground": "dark",
+   "key": "crit",
+   "x": 332,
+   "y": 575,
+   "w": 46,
+   "h": 50
+  },
+  {
+   "ground": "dark",
+   "key": "rare",
+   "x": 441,
+   "y": 572,
+   "w": 52,
+   "h": 16
+  },
+  {
+   "ground": "dark",
+   "key": "hit",
+   "x": 573,
+   "y": 592,
+   "w": 12,
+   "h": 16
+  },
+  {
+   "ground": "dark",
+   "key": "heal",
+   "x": 342,
+   "y": 674,
+   "w": 26,
+   "h": 16
+  },
+  {
+   "ground": "dark",
+   "key": "plus",
+   "x": 455,
+   "y": 654,
+   "w": 24,
+   "h": 16
+  },
+  {
+   "ground": "dark",
+   "key": "miss",
+   "x": 557,
+   "y": 674,
+   "w": 44,
+   "h": 16
+  },
+  {
+   "ground": "dark",
+   "key": "giant",
+   "x": 549,
+   "y": 728,
+   "w": 60,
+   "h": 16
+  }
+ ]
+}
