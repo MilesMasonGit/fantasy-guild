@@ -37,11 +37,11 @@ describe('the surfaces inside windows wear the pixel kit, not soft boxes (UI_STY
         expect(soft, file).toEqual([]);
     });
 
-    it('Bank tiles and filled loadout slots are item tiles; empty slots and Bank tabs are wells', () => {
+    it('Bank tiles and filled loadout slots are item tiles; empty slots are wells; Bank tabs are chips of the side kit', () => {
         const bank = src('ui/components/drawer/BankTab.jsx');
         const slots = src('ui/components/dock/DockEquipmentGrid.jsx');
         expect(bank).toMatch(/'ui-item-tile /);
-        expect(bank).toMatch(/'ui-slot-empty /);
+        expect(bank).toMatch(/<KitTab\b/);
         expect(slots).toMatch(/'ui-item-tile /);
         expect(slots).toMatch(/'ui-slot-empty'/);
         // No border utilities that would override the tile's own line and white hover.

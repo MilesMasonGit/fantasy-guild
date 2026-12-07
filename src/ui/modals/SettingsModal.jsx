@@ -84,7 +84,7 @@ export const SettingsModal = ({ isOpen, onClose }) => {
                             on={activeTab === tab.id}
                             data-settings-tab={tab.id}
                             onClick={() => setActiveTab(tab.id)}
-                            className="flex items-center gap-3 w-full px-4 py-3 text-sm font-bold uppercase tracking-wider"
+                            className="flex items-center gap-3 w-full px-4 py-3 text-left text-sm font-bold uppercase tracking-wider"
                         >
                             {tab.icon} {tab.label}
                         </KitTab>

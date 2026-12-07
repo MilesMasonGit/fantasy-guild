@@ -527,6 +527,14 @@ item held.
   drawer and modal. Small floating pop-ups (tooltips) have no header and no X.
   **One exception**: the Hero drawer's close and edit stand at the top left of
   its hero block (brief 570 D2).
+- **The side screens' kit** (the owner's pick, kit C, 7 Dec; brief 1180 K4): the
+  **title** in gold capitals, spaced out (`PANEL_TITLE_CLASS`), on a **strip with a
+  line under it** (`PanelHeader`, `PANEL_STRIP_CLASS`); a screen's **search box** is
+  one small box (`KitSearch`, 176 px) in that strip, just left of the X. Every
+  screen's name wears the title: Bank, Shop, Encyclopedia, Guidebook, Settings and
+  every window (`GIModal`), the Item, Atlas and Hall star drawers' names, the away
+  summary. The Encyclopedia's X stays on its book's corner; the Guidebook's strip
+  keeps the book's wood and Limes.
 
 ## Buttons
 
@@ -538,8 +546,15 @@ Two kinds, nothing else:
 
 ## Tabs
 
-- A row of **sprite + word** tabs. The open one has a 1-art-pixel **gold line**
-  under it and bright text; the others are muted. Tabs are never boxed.
+- **On the side screens** (Bank, Encyclopedia, Guidebook, Settings; `KitTab`): a
+  **chip** with the frames' line, white on hover. **The open one is filled gold
+  with dark words, and those words have no outline** (the owner, 7 Dec: black
+  letters with a black outline on gold are hard to read; `.ui-kit-tab-on`). The
+  others keep the game's outlined white words on a dark well. A Bank tab is a
+  chip holding its first item's picture.
+- Elsewhere (the hero panel's Skills / Combat, the fight window): a row of
+  **sprite + word** tabs. The open one has a 1-art-pixel **gold line** under it
+  and bright text; the others are muted.
 
 ## Lists and scrolling
 
@@ -556,6 +571,9 @@ Two kinds, nothing else:
     the **mouse wheel** works as normal.
   - **A row of cards** (the Shop) is the same piece on its side: the arrows stand
     left and right (`ArrowScrollList axis="x"`). *New, unapproved.*
+  - **The side screens use the thin bars** (`compact`, 20 px): the Bank's grid,
+    the Shop's row, the Encyclopedia, the Guidebook's topics and page, Settings,
+    the drawers and the away summary.
 
 ## Helper text
 
