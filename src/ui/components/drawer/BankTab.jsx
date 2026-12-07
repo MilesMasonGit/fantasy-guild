@@ -417,8 +417,9 @@ const ItemTileBody = memo(function ItemTileBody({ entry, onPick, checked, inspec
             style={itemTintStyle(template)}
             className={cn(
                 'ui-item-tile relative flex flex-col items-center justify-center p-3 transition-colors cursor-grab active:cursor-grabbing text-center min-w-0 min-h-0 aspect-square',
-                checked && 'border-[var(--color-ui-white)] bg-gi-primary/15',
-                inspected && 'border-[var(--color-ui-white)]',
+                // Picked (selected to sell, or open beside the Bank): gold, under the pointer's white.
+                (checked || inspected) && 'border-[var(--color-ui-gold)] hover:border-[var(--color-ui-white)]',
+                checked && 'bg-gi-primary/15',
                 cue && 'ring-2 ring-gi-primary border-gi-primary',
                 held && 'opacity-40'
             )}

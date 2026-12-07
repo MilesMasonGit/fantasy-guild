@@ -166,11 +166,11 @@ describe('the Hall sky: stars by state', () => {
         for (const rank of container.querySelectorAll('[data-node-rank]')) expect(rank.classList.contains('gi-star-rank')).toBe(true);
     });
 
-    it('draws an item\'s outline over every star of a kind with a pick, and none on the Hall', () => {
+    it('draws no item outline over any star', () => {
         const { container } = renderWeb();
-        expect(container.querySelector('[data-hall-node="roster_size"] [data-star-outline]').getAttribute('data-star-outline')).toContain('t_bunk_bed');
-        expect(container.querySelector('[data-hall-node="wishing_well"] [data-star-outline]').getAttribute('data-star-outline')).toContain('i_water');
-        expect(container.querySelector(`[data-hall-node="${HALL_NODE}"] [data-star-outline]`)).toBeNull();
+        // Nothing is outlined by itself: no star wears its item's outline.
+        expect(container.querySelector('[data-star-outline]')).toBeNull();
+        expect(container.querySelectorAll('[data-hall-node] canvas')).toHaveLength(0);
     });
 
     it('makes the Hall a labelled pole star with no Hall sprite', () => {

@@ -26,6 +26,7 @@ import { gearStateOf } from './centreAlert.js';
 import { TokenHitArt } from './TokenHitArt.jsx';
 import { hitSkillOf, strikesLive } from './hitAnimations.js';
 import { tokenOutline } from './spriteOutline.js';
+import { useTokenLook } from './lookHere.js';
 import * as TokenGlows from '../../../systems/board/TokenGlows.js';
 import { TICK_INTERVAL_MS } from '../../../config/loopConstants.js';
 import { UI_EVENTS } from '../../../systems/core/engineEvents.js';
@@ -429,18 +430,22 @@ export const MatToken = React.memo(function MatToken({
         }, UI_LISTENER);
     }, [isHall]);
 
-    // A sharp coloured outline: gold while its card is open, white hovered
-    // (`spriteOutline.js`); a worked Token has its task ring instead. It is a generated picture
-    // under the art, not a filter.
-    // In a map mode the hovered Token takes the mode's colour, or muted grey where the mode cannot
-    // act on it.
+    // One outline, by `spriteOutline.js`: look here, white hovered or pointed to, gold while its
+    // card is open. It is a generated picture under the art, not a filter.
     const modeUnavailable = isHovered && mapMode ? demolishProtected : false;
     const lit = useSupportLit(id);
     // A carried hero could be ordered here (green), or the hovered hero's job is this (white).
     const orderLit = useOrderLit(id);
-    const outline = orderLit === 'workable' && !isHovered
-        ? 'work'
-        : tokenOutline({ hovered: isHovered, selected, lit: lit || orderLit === 'job' || found === 'match', mode: mapMode, unavailable: modeUnavailable });
+    const look = useTokenLook(id, typeId);
+    const outline = tokenOutline({
+        hovered: isHovered,
+        selected,
+        lit: lit || orderLit === 'job',
+        workable: orderLit === 'workable',
+        look: !!look,
+        mode: mapMode,
+        unavailable: modeUnavailable
+    });
     const gearState = gearStateOf(detail || {});
     const gear = React.useMemo(
         () => (gearState.show ? {
@@ -537,6 +542,7 @@ export const MatToken = React.memo(function MatToken({
                 data-tile-alert={alert || undefined}
                 data-tile-staffed={staffed ? 'true' : undefined}
                 data-outline={outline || undefined}
+                data-look-pulse={look === 'pulse' ? 'true' : undefined}
                 data-tile-has-token="true"
                 data-tile-finite-token={isFiniteToken ? 'true' : undefined}
                 data-token-resting={resting ? 'true' : undefined}

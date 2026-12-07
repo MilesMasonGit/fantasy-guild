@@ -40,6 +40,7 @@ import { matW } from '../config/matGeometry.js';
 import { PixelFrame } from '../ui/components/base/PixelFrame.jsx';
 import * as Atlas from '../systems/atlas/Atlas.js';
 import { ENGINE_EVENTS } from '../systems/core/engineEvents.js';
+import { tokenLookOf } from '../ui/components/board/lookHere.js';
 
 /**
  * Token Lifecycle feedback **B2.1** — the mat's top bar and the Token cap
@@ -291,29 +292,19 @@ describe('⭐ Token Summary (MatCapBadge)', () => {
         vi.restoreAllMocks();
     });
 
-    it('hovering a row highlights that type on the mat and leaving clears it', () => {
+    it('hovering a row marks that type on the mat "look here" and leaving clears it', () => {
         placeAt('fixture_mb_oak', 160, 160);
-        const art = (typeId) => {
-            const el = document.createElement('div');
-            el.setAttribute('data-token-art', 'true');
-            el.setAttribute('data-token-type', typeId);
-            document.body.appendChild(el);
-            return el;
-        };
-        const a = art('fixture_mb_oak');
-        const b = art('fixture_mb_oak');
-        const c = art('fixture_mb_tree');
+        const marks = () => [tokenLookOf('a', 'fixture_mb_oak'), tokenLookOf('b', 'fixture_mb_oak'), tokenLookOf('c', 'fixture_mb_tree')];
         const { container } = render(React.createElement(MatCapBadge));
         fireEvent.mouseEnter(badgeOf(container));
         const rowEl = panel().querySelector('[data-token-summary-row="fixture_mb_oak"]');
         fireEvent.mouseEnter(rowEl);
-        expect([a, b, c].map(e => e.hasAttribute('data-summary-highlight'))).toEqual([true, true, false]);
+        expect(marks()).toEqual(['look', 'look', null]);
         fireEvent.mouseLeave(rowEl);
-        expect([a, b, c].some(e => e.hasAttribute('data-summary-highlight'))).toBe(false);
+        expect(marks()).toEqual([null, null, null]);
         fireEvent.mouseEnter(rowEl);
         fireEvent.keyDown(document, { key: 'Escape' });
-        expect(a.hasAttribute('data-summary-highlight')).toBe(false);
-        [a, b, c].forEach(e => e.remove());
+        expect(marks()).toEqual([null, null, null]);
     });
 
     it('the open summary redraws when a Tokens problem clears', () => {

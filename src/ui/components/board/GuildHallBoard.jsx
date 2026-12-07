@@ -9,8 +9,6 @@ import { useBoardScale } from '../../hooks/useBoardScale.js';
 import { ENGINE_EVENTS } from '../../../systems/core/engineEvents.js';
 import { useEscapeLayer } from '../../utils/escapeLayers.js';
 import { GuildHallEffectsPopover } from './GuildHallEffectsPopover.jsx';
-import { StarOutline } from './StarOutline.jsx';
-import { outlineSrc, OUTLINE_PX } from './hallStarOutline.js';
 import { EventBus, UI_LISTENER } from '../../../systems/core/EventBus.js';
 import { HallCeremony, ConstellationPicture } from './HallCeremony.jsx';
 import { ceremonyFor, constellationStars, STAR_CHIME, CONSTELLATION_CHIME } from './hallCeremony.js';
@@ -182,8 +180,8 @@ export function tagPlacement(box, starPx) {
 /**
  * GuildHallBoard: the Guild Hall upgrades as a night sky.
  *
- * Every upgrade is a pixel star whose sprite and size say its state, with its item's outline over
- * it (`hallStarOutline.js`) and its title under it; its rank shows only under the pointer. The Hall
+ * Every upgrade is a pixel star whose sprite and size say its state, with its title under it; its
+ * rank shows only under the pointer. Nothing outlines a star at rest. The Hall
  * is the pole star in the middle that every constellation starts from. Lines are faint until both
  * ends are lit. The sky behind is `HallSky` and the Upgrade drawer slides over one side of it, both
  * in `ReactRoot`; the web runs on under the panel and the nav.
@@ -262,7 +260,7 @@ export const GuildHallBoard = ({
     }));
     const nudges = staggerStars(GUILD_UPGRADES.filter(def => measured.has(def.id)).map(def => {
         const p = placed(def.id);
-        return { id: def.id, x: p.x, y: p.y, px: drawnStarPx(def, nodeState(def.id, ranks)), ...measured.get(def.id) };
+        return { id: def.id, x: p.x, y: p.y, px: drawnStarPx(nodeState(def.id, ranks)), ...measured.get(def.id) };
     }));
     const at = (nodeId) => {
         const p = placed(nodeId);
@@ -503,8 +501,7 @@ export const GuildHallBoard = ({
                         const scale = STAR_SCALE[state];
                         const starPx = STAR_ART_PX * scale;
                         const box = Math.max(starPx, HIT_PX);
-                        const outline = outlineSrc(def);
-                        const drawnPx = drawnStarPx(def, state);
+                        const drawnPx = drawnStarPx(state);
                         return (
                             <div
                                 key={def.id}
@@ -532,12 +529,11 @@ export const GuildHallBoard = ({
                                         className={cn('gi-star-img', state === 'locked' && 'gi-grey-off')}
                                         style={{ width: starPx, height: starPx, imageRendering: 'pixelated' }}
                                     />
-                                    {outline && <StarOutline src={outline} look={look} state={state} />}
                                     {isSelected && (
                                         <span
                                             data-star-ring
                                             aria-hidden="true"
-                                            className="absolute left-1/2 top-1/2 rounded-full border-2 border-[#fff1c4] pointer-events-none"
+                                            className="absolute left-1/2 top-1/2 rounded-full border-2 border-[var(--color-ui-gold)] pointer-events-none"
                                             style={{ width: drawnPx + 16, height: drawnPx + 16, marginLeft: -(drawnPx + 16) / 2, marginTop: -(drawnPx + 16) / 2 }}
                                         />
                                     )}
@@ -585,17 +581,14 @@ function centreOf(points) {
     return { x: Math.round(sum.x / points.length), y: Math.round(sum.y / points.length) };
 }
 
-/** A star's drawn size in its state: the star, or its item outline when that is bigger. */
-function drawnStarPx(def, state) {
-    const starPx = STAR_ART_PX * STAR_SCALE[state];
-    return outlineSrc(def) ? Math.max(starPx, OUTLINE_PX) : starPx;
+/** A star's drawn size in its state. */
+function drawnStarPx(state) {
+    return STAR_ART_PX * STAR_SCALE[state];
 }
 
 /** A star's drawn half-size, bought or not: where the ceremony's light leaves it or reaches it. */
 function starRadius(id, bought) {
-    const def = getUpgradeDef(id);
-    const starPx = STAR_ART_PX * STAR_SCALE[bought ? 'bought' : 'buyable'];
-    return Math.round((def && outlineSrc(def) ? Math.max(starPx, OUTLINE_PX) : starPx) / 2);
+    return Math.round(drawnStarPx(bought ? 'bought' : 'buyable') / 2);
 }
 
 export default GuildHallBoard;

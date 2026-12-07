@@ -34,7 +34,7 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 /**
  * ⭐ **The Controls strip's Search** (playmat declutter §9, brief 1060 M1): Heroes, Nodes, Buildings,
  * Enemies and Items light every match while hovered; the search box lights names and Tokens that make the item named while
- * it has text. Matches wear the white outline; everything else fades a little.
+ * it has text. A match stays as it is, with no outline; everything else fades a little.
  */
 
 const h = React.createElement;
@@ -251,7 +251,7 @@ describe('⭐ the Controls button and its panel', () => {
 
 // --- On the mat --------------------------------------------------------------------------------
 
-describe('⭐ matches on the mat: a white outline, the rest faded', () => {
+describe('⭐ matches on the mat: no outline, the rest faded', () => {
     beforeAll(() => Flags.init());
     afterAll(() => Flags.teardown());
     beforeEach(() => {
@@ -267,7 +267,7 @@ describe('⭐ matches on the mat: a white outline, the rest faded', () => {
     const art = (c, id) => c.querySelector(`[data-token-art][data-token-id="${id}"]`);
     const hero = (c, id) => c.querySelector(`[data-board-hero="${id}"]`);
 
-    it('⭐ Nodes: every node outlined white, the hero faded; no find, neither', () => {
+    it('⭐ Nodes: every node bright with no outline, the hero faded; no find, neither', () => {
         const vein = placeAt('fixture_find_vein', 300, 300);
         const tree = placeAt('fixture_find_tree', 900, 300);
         GameState.state.heroes.push({ id: 'h1', name: 'Coppelia', spriteId: 'recruit', status: 'idle', level: 5, skills: {}, hp: { current: 100, max: 100 } });
@@ -279,13 +279,14 @@ describe('⭐ matches on the mat: a white outline, the rest faded', () => {
         act(() => setFindCategory(FIND_CATEGORY.NODES));
         for (const t of [vein, tree]) {
             expect(art(container, t.id).getAttribute('data-find')).toBe('match');
-            expect(art(container, t.id).getAttribute('data-outline')).toBe('hover');
+            expect(art(container, t.id).hasAttribute('data-outline')).toBe(false);
+            expect(art(container, t.id).querySelector('[data-sprite-ring]')).toBeNull();
         }
         expect(hero(container, 'h1').getAttribute('data-find')).toBe('dim');
 
         act(() => setFindCategory(FIND_CATEGORY.HEROES));
         expect(hero(container, 'h1').getAttribute('data-find')).toBe('match');
-        expect(hero(container, 'h1').getAttribute('data-outline')).toBe('hover');
+        expect(hero(container, 'h1').hasAttribute('data-outline')).toBe(false);
         expect(art(container, vein.id).getAttribute('data-find')).toBe('dim');
         expect(art(container, vein.id).hasAttribute('data-outline')).toBe(false);
 

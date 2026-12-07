@@ -6,8 +6,8 @@
  * - **Hard shadow:** a solid black silhouette of the sprite, 2 art-pixels down
  *   and to the right, shown ONLY on a Token being dragged and on floating loot.
  *   A Token resting on the board has no shadow.
- * - **Outlines replace the glow:** green = working, white = hovered or
- *   selected, red = alert. They sit around the art's own 1-px black outline.
+ * - **Outlines replace the glow:** what each colour means is `OUTLINE_KINDS`.
+ *   They sit around the art's own 1-px black outline.
  *
  * Both are generated from the sprite PNGs by `scripts/spriteFx.mjs` (a Vite
  * plugin: on `npm run dev` and `npm run build`, and again whenever a sprite is
@@ -22,7 +22,7 @@
 export const SPRITE_FX_DIR = '_gen/sprite-fx';
 
 /** Bump to make every machine regenerate everything on its next start. */
-export const SPRITE_FX_VERSION = 5;
+export const SPRITE_FX_VERSION = 6;
 
 /**
  * The outline colours, as RGB. `work` is `--color-gi-success` (#09b554);
@@ -38,6 +38,35 @@ export const OUTLINE_COLOURS = Object.freeze({
     danger: [255, 45, 85],
     select: [251, 191, 36]
 });
+
+/**
+ * ⭐ **The outline kinds, defined once.** Each names the generated picture it draws
+ * (`OUTLINE_COLOURS`), how many art pixels thick it is, and its `rank`: where several apply to one
+ * sprite, the highest rank is the one drawn.
+ * - `hover`: white, what is under the pointer and what it points to (a hovered hero's Token, a
+ *   booster link while a support is carried).
+ * - `select`: gold, what is open or picked.
+ * - `look`: the thicker gold, "look here": the tutorial's target, a hovered Token Summary row's
+ *   Tokens, a hovered banner's subjects. Above hover and selection.
+ * - `work`, `danger`, `muted`: a carried hero's workable Tokens (green), and a map mode's hover
+ *   (Demolish red, or muted grey where the mode cannot act).
+ * A thicker kind is the one-pixel ring drawn again one art pixel up, down, left and right, so it
+ * needs no picture of its own and every pixel of it stays on the art's grid.
+ */
+export const OUTLINE_KINDS = Object.freeze({
+    look: Object.freeze({ colour: 'select', thick: 2, rank: 4 }),
+    hover: Object.freeze({ colour: 'hover', thick: 1, rank: 3 }),
+    danger: Object.freeze({ colour: 'danger', thick: 1, rank: 3 }),
+    muted: Object.freeze({ colour: 'muted', thick: 1, rank: 3 }),
+    work: Object.freeze({ colour: 'work', thick: 1, rank: 2 }),
+    select: Object.freeze({ colour: 'select', thick: 1, rank: 1 }),
+    alert: Object.freeze({ colour: 'alert', thick: 1, rank: 0 })
+});
+
+/** The generated picture an outline kind draws, and its thickness in art pixels. */
+export function outlineKindOf(kind) {
+    return OUTLINE_KINDS[kind] || (OUTLINE_COLOURS[kind] ? { colour: kind, thick: 1, rank: 0 } : null);
+}
 
 /**
  * ⭐ **The outline is one art pixel, on the art's own grid, cardinal only**. An outline pixel sits
@@ -136,8 +165,7 @@ export function ditherKeeps(x, y, share) {
  * The look a summon wears while it borrows its enemy's art, so it reads as the guild's and not a
  * hostile copy: **spectral blue**. Every art pixel is turned toward `hue` at its own lightness (its
  * saturation kept, never below `minSat`) and mixed in at `strength`; the art's near-black outline
- * (lightness under `keepDarkBelow`) stays as it is. While it rests it wears a 1-art-pixel `ring` in
- * `ringRgb` (#7dd3fc), the outline rule's ring; hover's white outline replaces it.
+ * (lightness under `keepDarkBelow`) stays as it is. At rest it wears no outline, like any sprite.
  * The numbers are the ones the owner picked from `docs/active/research/summon_look/` (look A).
  */
 export const SUMMON_LOOK = Object.freeze({
@@ -145,13 +173,11 @@ export const SUMMON_LOOK = Object.freeze({
     hue: 200,
     minSat: 0.45,
     strength: 0.6,
-    keepDarkBelow: 0.1,
-    ring: 'summon',
-    ringRgb: Object.freeze([125, 211, 252])
+    keepDarkBelow: 0.1
 });
 
 /**
- * Which sprites get a summon-look copy and ring: the enemies' single sprites, the only art a summon
+ * Which sprites get a summon-look copy: the enemies' single sprites, the only art a summon
  * borrows (its figure is a still; a sheet animates an enemy Token, never a summon).
  */
 export function isSummonBorrowable(rel) {

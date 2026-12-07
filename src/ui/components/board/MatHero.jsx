@@ -16,7 +16,8 @@ const ART_STYLE = Object.freeze({ pointerEvents: 'none' });
 const LIMP_ART_STYLE = Object.freeze({ ...ART_STYLE, filter: GREY_REST });
 import { resolveSpritePath, resolveAnimationPath } from '../../../utils/AssetManager.js';
 import { isElementOpaqueAtPoint, onFigurePart } from '../../utils/alphaHitTest.js';
-import { restingOutline } from '../../utils/spriteFx.js';
+import { strongestOutline } from './spriteOutline.js';
+import { useHeroLook } from './lookHere.js';
 import { EventBus, UI_LISTENER } from '../../../systems/core/EventBus.js';
 import { useMatFit } from './MatFitContext.jsx';
 import { isRealAttack } from './hitAnimations.js';
@@ -218,7 +219,7 @@ const MatHeroBody = memo(function MatHeroBody({
     left,
     top,
     z,
-    outline = null,
+    outline: givenOutline = null,
     onHover,
     animationState = 'idle',
     moving = false,
@@ -237,6 +238,9 @@ const MatHeroBody = memo(function MatHeroBody({
 
     const animArt = sprite ? resolveAnimationPath(sprite) : null;
     const staticArt = sprite ? resolveSpritePath(sprite) : null;
+    // A hovered banner about this hero (or its pulse) puts "look here" over the board's outline.
+    const look = useHeroLook(heroId);
+    const outline = strongestOutline(look && 'look', givenOutline);
     // A bar drawn in the fight layer is no part of the figure's box, but a press on it is the hero's.
     const opaque = (e) => !e.currentTarget || onFigurePart(e.currentTarget, e.target) || onOwnBar(e.target, heroId)
         || isElementOpaqueAtPoint(e.currentTarget, e.clientX, e.clientY);
@@ -294,6 +298,7 @@ const MatHeroBody = memo(function MatHeroBody({
             data-board-hero={heroId}
             data-hero-limp={limp ? 'true' : undefined}
             data-outline={outline || undefined}
+            data-look-pulse={look === 'pulse' ? 'true' : undefined}
             data-find={found || undefined}
             aria-label={name || 'Hero'}
             // A right-click on a drawn pixel opens the hero's drawer; through a see-through one it
@@ -359,8 +364,7 @@ const MatHeroBody = memo(function MatHeroBody({
                             src={staticArt}
                             alt={name || 'Hero'}
                             size={artPx}
-                            // A summon borrowing its enemy's art wears its ring at rest; hover's outline replaces it.
-                            outline={outline || restingOutline(staticArt)}
+                            outline={outline}
                             className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
                             style={{ transform: facingLeft ? 'scaleX(-1)' : 'none' }}
                         />

@@ -79,14 +79,27 @@ gi-slot-label {
     .order-reason-bubble { animation: none; }
 }
 
-/* The Token Summary lights every Token of the hovered type, and a Limes step its target
-   (`limesMark.js`): the gold attention outline. */
-[data-summary-highlight="true"], [data-limes-mark] {
-    filter: drop-shadow(2px 0 0 #facc15) drop-shadow(-2px 0 0 #facc15) drop-shadow(0 2px 0 #facc15) drop-shadow(0 -2px 0 #facc15);
+/* "Look here" (`OUTLINE_KINDS.look`) on a Limes step's target off the mat (`limesMark.js`): a nav
+   bubble, a Bank tile, a Hall star. On the mat a Token wears it as its own outline. */
+[data-limes-mark] {
+    filter: drop-shadow(2px 0 0 var(--color-ui-gold)) drop-shadow(-2px 0 0 var(--color-ui-gold)) drop-shadow(0 2px 0 var(--color-ui-gold)) drop-shadow(0 -2px 0 var(--color-ui-gold));
 }
 
-/* The Controls strip's Find (`matFind.js`): what is not a match fades a little while a find is on;
-   a match wears the white outline, drawn by its own sprite. */
+/* A clicked banner's pulse on the mat (`bannerHighlight.js`): the "look here" outline swaps with a
+   darker gold three times, held, never moving or resizing. Only while the pulse lasts. */
+@keyframes gi-look-pulse {
+    0%, 33%, 67%, 100% { filter: none; }
+    17%, 50%, 83% { filter: brightness(0.8); }
+}
+[data-look-pulse="true"] [data-sprite-ring="look"] {
+    animation: gi-look-pulse 1200ms steps(1, end) both;
+}
+@media (prefers-reduced-motion: reduce) {
+    [data-look-pulse="true"] [data-sprite-ring="look"] { animation: none; }
+}
+
+/* The Controls strip's Find (`matFind.js`): what is not a match fades while a find is on. That is
+   the whole signal: a match stays as it is, with no outline. */
 [data-find="dim"] {
     opacity: 0.45;
 }

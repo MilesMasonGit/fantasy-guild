@@ -327,7 +327,7 @@ describe('TokenHitArt', () => {
             anim.restore();
         }
     });
-    it('draws no hit, cycle blink or echo while drawing is paused (a hidden window), and does again after', () => {
+    it('draws no hit while drawing is paused (a hidden window), and does again after; a cycle or a rule fired draws no outline', () => {
         setSpriteFxManifest({ sprites: { [SPRITE_KEY]: { w: 64, h: 64, outlined: true, hash: 'x' } } });
         const anim = stubAnimate();
         const art = () => h('span', null, h('span', null, h('img', { src: `/${SPRITE_KEY}`, style: { width: 128, height: 128 } })));
@@ -345,8 +345,8 @@ describe('TokenHitArt', () => {
             expect(anim.calls).toHaveLength(0);
             setDrawingPaused(false);
             all();
-            // The knockback, the blink's ring and the echo's four rings.
-            expect(anim.calls).toHaveLength(6);
+            // The knockback only: a finished cycle and a rule fired draw nothing on the outline.
+            expect(anim.calls).toHaveLength(1);
         } finally {
             setDrawingPaused(false);
             anim.restore();

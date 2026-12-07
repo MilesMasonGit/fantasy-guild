@@ -4,8 +4,8 @@ import { useSyncExternalStore } from 'react';
  * The Tokens a hero's order lights on the mat:
  * - **workable**, while a hero is carried: every Token they could be ordered onto, in the green
  * "ready" outline (`OrderLighting`), so the player sees where a drop works before letting go;
- * - **job**, while a hero or their roster tab is hovered (or their sheet is open): the Token their
- * order names, in the white hover outline.
+ * - **job**, while a hero or their roster tab is hovered: the Token their order names, in the white
+ * hover outline.
  * Changed only when a set changes, so a Token redraws only as it lights or goes out.
  */
 
