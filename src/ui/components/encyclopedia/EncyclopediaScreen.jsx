@@ -15,7 +15,6 @@ import { TOME_ART, TOME_SCALE, COVER_ART, spreadSize, pageRects } from '../atlas
 import { POP_UP_S, prefersReducedMotion } from '../atlas/AtlasTome.jsx';
 import { SkillIcon } from '../base/SkillIcon.jsx';
 import { MasteryDial } from '../board/MasteryDial.jsx';
-import { cn } from '../../utils/cn.js';
 import { getSkill } from '../../../config/registries/skillRegistry.js';
 import { encyclopedia, progressOf, FILTERS, filterKindOf, KIND } from './encyclopediaModel.js';
 import { chartOf, chartMetrics, within, farSideOf, ROOT } from './encyclopediaChart.js';
@@ -23,7 +22,10 @@ import { takeLookUp, onLookUp } from './encyclopediaLink.js';
 import { noteViewed, recentlyViewed } from './encyclopediaRecent.js';
 import { ChartView } from './EncyclopediaChartView.jsx';
 import { InspectPanel } from './EncyclopediaPanel.jsx';
-import { SearchBox, EntryRow, unscroll } from './encyclopediaParts.jsx';
+import { EntryRow, unscroll } from './encyclopediaParts.jsx';
+import { KitSearch } from '../base/KitSearch.jsx';
+import { KitTab } from '../base/KitTab.jsx';
+import { PanelHeader } from '../base/CloseX.jsx';
 import { entryMasteryOf } from './encyclopediaMastery.js';
 import { EntryPane, paneEntryOf } from './EncyclopediaPane.jsx';
 import { availableOf } from '../../../systems/board/InputAllocator.js';
@@ -209,10 +211,21 @@ const ProgressStrip = ({ progress, rect, k }) => {
 const Heading = ({ children }) => <h3 className="ui-text-small font-bold gi-caps tracking-wider text-white/60 px-2 pt-1">{children}</h3>;
 const Muted = ({ children }) => <p className="ui-text-body text-white/60 px-2 py-1">{children}</p>;
 
-/** A chip or skill button: the frames' line, white on hover; gold, as a selected tab, when on. */
-const pickClass = (on) => cn(
-    'ui-pixel-edge cursor-pointer',
-    on ? 'bg-white/15 border-[var(--color-ui-gold)] text-[var(--color-ui-gold)]' : 'bg-black/40'
+/**
+ * The search box, the same on the opening page and over the chart: typing lists, Enter charts the
+ * first hit.
+ */
+const BookSearch = ({ value, onChange, onEnter, focusOnMount = false, className }) => (
+    <KitSearch
+        value={value}
+        onChange={onChange}
+        onEnter={onEnter}
+        focusOnMount={focusOnMount}
+        className={className}
+        placeholder={t('encyclopedia.searchPlaceholder')}
+        clearLabel={t('encyclopedia.clearSearch')}
+        inputProps={{ 'data-codex-search': true }}
+    />
 );
 
 /** The kind chips: one or several on; none on lists every kind. */
@@ -222,15 +235,14 @@ const KindChips = ({ kinds, onToggle }) => (
             const on = kinds.includes(kind);
             return (
                 <Tooltip key={kind} lines={[t('encyclopedia.filter.chipTip', { kind: t(`encyclopedia.filter.${kind}`) })]}>
-                    <button
-                        type="button"
+                    <KitTab
+                        on={on}
                         data-codex-chip={kind}
-                        aria-pressed={on}
                         onClick={() => onToggle(kind)}
-                        className={cn(pickClass(on), 'px-2 py-0.5 ui-text-small font-bold whitespace-nowrap', !on && 'text-white')}
+                        className="px-2 py-0.5 ui-text-small font-bold whitespace-nowrap"
                     >
                         {t(`encyclopedia.filter.${kind}`)}
-                    </button>
+                    </KitTab>
                 </Tooltip>
             );
         })}
@@ -245,16 +257,15 @@ const SkillPicker = ({ skills, skill, onPick }) => (
             const name = getSkill(id)?.name || id;
             return (
                 <Tooltip key={id} title={name} lines={[t(on ? 'encyclopedia.filter.skillOff' : 'encyclopedia.filter.skillTip', { skill: name })]}>
-                    <button
-                        type="button"
+                    <KitTab
+                        on={on}
                         data-codex-skill={id}
-                        aria-pressed={on}
                         aria-label={name}
                         onClick={() => onPick(on ? null : id)}
-                        className={cn(pickClass(on), 'p-0.5 flex items-center justify-center')}
+                        className="p-0.5 flex items-center justify-center"
                     >
                         <SkillIcon skillId={id} size={32} alt="" />
-                    </button>
+                    </KitTab>
                 </Tooltip>
             );
         })}
@@ -468,8 +479,10 @@ export const EncyclopediaScreen = ({ onClose }) => {
                 {page === PAGE.OPENING && (
                     <>
                         <PixelFrame kind={FRAME_KIND.STUDS} backdrop="encyclopedia" data-codex-opening="search" className="absolute" style={at.left} frameClassName="h-full flex flex-col min-h-0 p-2 gap-2 bg-gi-surface/95">
-                            <h2 className="ui-text-title font-bold text-white">{t('encyclopedia.title')}</h2>
-                            <SearchBox value={term} onChange={onSearch} onEnter={pickFirst} focusOnMount />
+                            {/* The X stands on the book's cover corner, not in this strip. */}
+                            <PanelHeader title={t('encyclopedia.title')} titleProps={{ role: 'heading', 'aria-level': 2 }}>
+                                <BookSearch value={term} onChange={onSearch} onEnter={pickFirst} focusOnMount />
+                            </PanelHeader>
                             <KindChips kinds={kinds} onToggle={toggleKind} />
                             <SkillPicker skills={skills} skill={skill} onPick={setSkill} />
                             <ArrowScrollList step={160} compact className="flex-1 min-h-0" listProps={{ 'data-codex-list': searching ? 'search' : filtering ? 'filter' : 'none' }}>
@@ -499,7 +512,7 @@ export const EncyclopediaScreen = ({ onClose }) => {
                             onStem={onStem}
                         />
                         <div data-codex-toolbar className="absolute flex items-center gap-2" style={at.toolbar}>
-                            <SearchBox value={term} onChange={onSearch} onEnter={pickFirst} className="flex-1 min-w-32 max-w-64" />
+                            <BookSearch value={term} onChange={onSearch} onEnter={pickFirst} />
                             <KitButton tone={KIT_BUTTON_TONE.PLAIN} className="shrink-0" buttonClassName="whitespace-nowrap" data-codex-contents onClick={() => setPage(PAGE.OPENING)} data-tip={t('encyclopedia.contentsTip')}>
                                 {t('encyclopedia.contents')}
                             </KitButton>

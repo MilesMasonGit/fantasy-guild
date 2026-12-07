@@ -301,6 +301,7 @@ transparent ground unless noted, so the game can tint them.
 | Nav: Atlas (compass) | Nav bubble on the blue orb | 24 / 36 / 48 px | 12 × 12 | **NEW** |
 | Nav: Encyclopedia (open book) | Nav bubble on the lime orb | 24 / 36 / 48 px | 12 × 12 | **NEW** |
 | Nav: Settings (cog) | Nav bubble on the red orb | 24 / 36 / 48 px | 12 × 12 | **NEW** |
+| Settings tabs: Display (screen), Game (floppy disk), Audio (speaker), Dev tools (wrench) | Settings, beside each tab's word (dark on the gold open tab) | 16 px | 8 × 8 each | **NEW** |
 | XP sparkles | A reward row that gives XP, in the Atlas drawer and the Guild Hall's effects list | 20 px | 10 × 10 | **NEW**, low priority (gold) |
 
 Also line icons, but on the mat rather than the side screens (for when you get to

@@ -925,6 +925,12 @@
   text-shadow: none !important;
 }
 
+/* The open tab of a side screen (`KitTab.jsx`): dark words on the gold fill, with no outline (the
+   global retro outline blurs dark letters on gold). The other tabs keep it. */
+.ui-kit-tab-on, .ui-kit-tab-on * {
+  text-shadow: none !important;
+}
+
 /* The kit's pixel frames (UI_STYLE "Pixel frames"; PixelFrame.jsx wears them). A 7×7 nine-slice
    picture at 2×: 3 art-pixel corners make a 6 px band, `fill` paints the panel colour from the
    picture's centre. The shadow classes are the same shape in solid black, for a layer behind the

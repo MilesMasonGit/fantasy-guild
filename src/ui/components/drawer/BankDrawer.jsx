@@ -2,7 +2,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '../../utils/cn.js';
 import BankTab from './BankTab.jsx';
 import { columnWidthCss, NOTIFICATION_COLUMN } from '../board/boardConstants.js';
-import { PanelHeader } from '../base/CloseX.jsx';
 import { PixelFrame, FRAME_KIND } from '../base/PixelFrame.jsx';
 import { prefersReducedMotion } from '../board/fx/pixelSteps.js';
 import { DOCK_STRIP_PX } from '../dock/dockHeroView.js';
@@ -13,7 +12,7 @@ import { t } from '../../../i18n/index.js';
 /**
  * BankDrawer: slides in from the side and holds the item Bank.
  * One pane: the item Bank (the Shop has its own panel from the bottom, `ShopPanel`).
- * Per-pane header: title + Close. Opening/closing is driven by the BubbleMenu (via `ui.nav`);
+ * Each pane draws its own title strip (title, search, Close). Opening/closing is driven by the BubbleMenu (via `ui.nav`);
  * state lives in useUIModals (`ui.drawer.panes`). The Item drawer (`ItemDrawer`) opens and closes
  * with it, in the column it leaves free on the far side.
  */
@@ -61,17 +60,10 @@ export const BankDrawer = ({ drawer, menuRight = false }) => {
                             const label = t(labelKey);
                             return (
                                 <section key={key} className="flex-1 min-w-0 flex flex-col border-r border-gi-border/50 last:border-r-0">
-                                    <PanelHeader
-                                        title={label}
-                                        onClose={() => drawer.closePane(key)}
-                                        closeLabel={t('bankDrawer.close', { label })}
-                                        className="gi-drawer-pad-x py-1.5 border-b border-gi-border/40 min-h-[44px]"
-                                    >
-                                    </PanelHeader>
-
+                                    {/* The pane draws its own title strip: its search box stands in it. */}
                                     {/* Clear of the hero bar's strip, which is drawn over the drawer. */}
                                     <div className="flex-1 min-h-0" style={{ paddingBottom: DOCK_STRIP_PX }}>
-                                        <Component />
+                                        <Component title={label} onClose={() => drawer.closePane(key)} closeLabel={t('bankDrawer.close', { label })} />
                                     </div>
                                 </section>
                             );

@@ -3,7 +3,7 @@ import { Dialog, Transition } from '@headlessui/react';
 import { cn } from '../../utils/cn.js';
 import { useClosing, CLOSES } from '../../utils/closing.js';
 import { useBesideNav } from '../../hooks/useBesideNav.js';
-import { CloseX } from './CloseX.jsx';
+import { CloseX, PANEL_TITLE_CLASS, PANEL_STRIP_CLASS } from './CloseX.jsx';
 import { PixelFrame, FRAME_KIND } from './PixelFrame.jsx';
 
 /**
@@ -85,9 +85,10 @@ export const GIModal = ({
                         >
                             <PixelFrame kind={FRAME_KIND.CHAMFER} backdrop={backdrop} frameClassName="flex flex-col overflow-hidden">
                                 {(title || canClose) && (
-                                    <div className="flex items-center justify-between p-6 border-b border-gi-border/50 bg-gi-surface/30 shrink-0">
+                                    // The side screens' title strip (`PanelHeader`'s look), on the window's own tint.
+                                    <div data-panel-header className={cn('flex items-center justify-between gap-2 px-6 bg-gi-surface/30 shrink-0', PANEL_STRIP_CLASS)}>
                                         {title && (
-                                            <Title {...(besideNav ? {} : { as: 'h3' })} className="text-xl font-bold text-gi-primary tracking-wide uppercase">
+                                            <Title {...(besideNav ? {} : { as: 'h3' })} data-panel-title className={cn('m-0', PANEL_TITLE_CLASS)}>
                                                 {title}
                                             </Title>
                                         )}

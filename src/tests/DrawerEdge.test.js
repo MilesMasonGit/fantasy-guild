@@ -40,7 +40,8 @@ describe('the drawers reach the screen edge under the nav, as one panel', () => 
         expect(classes(el)).toEqual(expect.arrayContaining(['left-0', '[--nav-inset-l:84px]', 'md:[--nav-inset-l:152px]']));
         // The drawer itself is not padded (that left a bare strip under the orbs); its rows are.
         expect(el.className).not.toMatch(/(^| )(md:)?p[lrx]-/);
-        expect(el.querySelector('[data-panel-header]').className).toContain('gi-drawer-pad-x');
+        // The pane draws the title strip (its search box stands in it), padded like the other rows.
+        expect(fs.readFileSync(`${SRC}/ui/components/drawer/BankTab.jsx`, 'utf8')).toMatch(/<PanelHeader\b[^>]*className="gi-drawer-pad-x"/);
     });
 
     it('the Bank, nav on the right: the same, mirrored', () => {

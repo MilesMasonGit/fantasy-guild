@@ -4,17 +4,21 @@ import { SettingsManager, isDevBuild, autoSaveChoices } from '../../systems/core
 // Static: SaveManager is already in the main chunk (main.jsx and the slot screen import it),
 // so a dynamic import here would split nothing.
 import { SaveManager } from '../../systems/core/SaveManager.js';
-import { cn } from '../utils/cn.js';
 import { Monitor, Volume2, Wrench, Save, Type, Sliders } from 'lucide-react';
 import { TypographyScaleModal } from './TypographyScaleModal.jsx';
 import { SaveFolderButton } from '../components/title/SaveFolderButton.jsx';
 import { KitButton, KIT_BUTTON_TONE, PixelToggle } from '../components/base/KitButton.jsx';
+import { KitTab } from '../components/base/KitTab.jsx';
+import { ArrowScrollList } from '../components/base/ArrowScrollList.jsx';
 import { t } from '../../i18n/index.js';
 import { DEV_BUILD_NAME, versionLine } from '../../config/buildName.js';
 import { GUILD_NAME_MAX, guildNameOf, renameGuild } from '../../systems/core/GuildName.js';
 import { GameState } from '../../state/GameState.js';
 import { lessonsOn, setLessons } from '../../systems/quests/LimesGuide.js';
 import { hasLessons, startLessons } from '../../systems/quests/LimesLessons.js';
+
+/** An arrow press scrolls about two settings. */
+const SETTINGS_STEP_PX = 120;
 
 const AUTO_SAVE_LABEL = { 1: 'settings.autoSave1', 10: 'settings.autoSave10', 60: 'settings.autoSave60', 0: 'settings.autoSaveOff' };
 
@@ -75,17 +79,15 @@ export const SettingsModal = ({ isOpen, onClose }) => {
             <div className="flex flex-col md:flex-row gap-4 h-full min-h-[400px]">
                 <div className="w-full md:w-48 flex flex-col gap-2 border-r border-white/10 pr-4">
                     {tabs.map(tab => (
-                        <button
+                        <KitTab
                             key={tab.id}
+                            on={activeTab === tab.id}
                             data-settings-tab={tab.id}
                             onClick={() => setActiveTab(tab.id)}
-                            className={cn(
-                                "flex items-center gap-3 w-full px-4 py-3 text-sm font-bold uppercase tracking-wider transition-colors cursor-pointer",
-                                activeTab === tab.id ? "text-white border-l-2 border-[var(--color-ui-gold)]" : "text-gray-500 hover:text-white border-l-2 border-transparent"
-                            )}
+                            className="flex items-center gap-3 w-full px-4 py-3 text-left text-sm font-bold uppercase tracking-wider"
                         >
                             {tab.icon} {tab.label}
-                        </button>
+                        </KitTab>
                     ))}
                     {/**
                      * Injected by Vite's `define` (the version from package.json, so it cannot be
@@ -96,7 +98,8 @@ export const SettingsModal = ({ isOpen, onClose }) => {
                     </div>
                 </div>
 
-                <div className="flex-1 flex flex-col pt-2 h-[450px] overflow-y-auto custom-scrollbar px-2 pb-2">
+                <div className="flex-1 flex flex-col h-[450px] min-h-0">
+                <ArrowScrollList step={SETTINGS_STEP_PX} compact className="flex-1 min-h-0 flex flex-col pt-2 px-2 pb-2">
                     {activeTab === 'display' && (
                         <div className="flex flex-col gap-3 animate-in fade-in duration-300">
                             <div className="py-1.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -170,6 +173,7 @@ export const SettingsModal = ({ isOpen, onClose }) => {
                             <SettingToggle label={t('settings.debugMode')} {...bind('debugMode')} />
                         </div>
                     )}
+                </ArrowScrollList>
                 </div>
             </div>
 
