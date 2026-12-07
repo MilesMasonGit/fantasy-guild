@@ -1,0 +1,74 @@
+{
+ "scene": {
+  "ids": [
+   "hero_rhjPbpIU",
+   "hero_CJYE9Vpc",
+   "hero_eUx5QAzK",
+   "hero_L8pE7OXT",
+   "hero_iHvTxdpw"
+  ],
+  "worker": "hero_rhjPbpIU",
+  "tree": "tok_1796666084408_erdoa",
+  "treeType": "token_redberry_bush",
+  "enemy": "tok_1796666084410_4gjnt",
+  "enemyType": "token_goblin_chief",
+  "fighter": "hero_CJYE9Vpc",
+  "fight": {
+   "success": true,
+   "pinnedTo": "tok_1796666084410_4gjnt"
+  },
+  "idler": "hero_eUx5QAzK"
+ },
+ "working": "Working: Redberry Bush",
+ "fightState": {
+  "state": "working",
+  "instanceId": "tok_1796666084410_4gjnt",
+  "point": {
+   "x": 912,
+   "y": 487
+  },
+  "typeId": "token_goblin_chief",
+  "flag": {
+   "x": 912,
+   "y": 487,
+   "pinnedTo": "tok_1796666084410_4gjnt",
+   "plantedAt": 1
+  },
+  "order": "token",
+  "needsJob": false,
+  "campId": null
+ },
+ "fightCoveredTries": 2,
+ "fighting": "Fighting: Goblin Chief",
+ "idle": "Idle",
+ "nameAt200ms": false,
+ "nameAt600ms": true,
+ "enemyHp": {
+  "current": 11,
+  "max": 32
+ },
+ "hurtBar": "13/32",
+ "enemyCard": {
+  "kind": "enemy",
+  "bomb": false,
+  "hp": "15/32",
+  "tone": "amber"
+ },
+ "treeCard": {
+  "badges": [],
+  "heroChip": false,
+  "bomb": true
+ },
+ "ko": "wounded",
+ "koId": "hero_eUx5QAzK",
+ "limping": "Limping home",
+ "healing": "Healing 4m 27s",
+ "healingLater": "Healing 4m 26s",
+ "heroIds": [
+  "hero_rhjPbpIU",
+  "hero_CJYE9Vpc",
+  "hero_eUx5QAzK",
+  "hero_L8pE7OXT",
+  "hero_iHvTxdpw"
+ ]
+}

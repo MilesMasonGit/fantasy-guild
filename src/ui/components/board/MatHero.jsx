@@ -89,7 +89,7 @@ function HeroDoingLine({ heroId }) {
     return (
         <span
             data-hero-doing={heroId}
-            className="ui-text-name gi-name-backing w-max max-w-[240px] shrink-0 text-white leading-tight tracking-tight"
+            className="ui-text-name gi-name-backing w-max shrink-0 whitespace-nowrap text-white leading-tight tracking-tight"
         >
             {line}
         </span>
