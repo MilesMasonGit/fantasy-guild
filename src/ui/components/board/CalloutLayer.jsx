@@ -11,7 +11,7 @@ import { isEnemyDef } from '../../../config/registries/enemyProfile.js';
 import { MAT_Z } from './matLayers.js';
 import { CALLOUT_MS, addCallout, anchorKeyOf, calloutText, namesStatus } from './callouts.js';
 import { getItem } from '../../../config/registries/itemRegistry.js';
-import { columnPlace, heroColumnAt, heroColumnsVersion, subscribeHeroColumns } from './speechColumns.js';
+import { columnPlace, heroColumnAt, tokenSpeechAt, heroColumnsVersion, subscribeHeroColumns } from './speechColumns.js';
 import { SPAWN_MS } from './spawnMotion.js';
 import { useMatFit } from './MatFitContext.jsx';
 import { SpeechFrame, speechTailDrop, tailInset } from './SpeechFrame.jsx';
@@ -72,13 +72,15 @@ const NO_SUBSCRIPTION = () => () => {};
  * A Token used up is said here, where it stood ("Oak Forest used up"); an enemy beaten and
  * level-ups are not: the hero says those (`HeroBubbleLayer`).
  * Over a Token whose hero is speaking, the callouts go on top of the hero's stack, one column
- * (`speechColumns.js`). Only while a callout is up does a change to that stack redraw this.
+ * (`speechColumns.js`); over a Token saying something itself ("Pick ...", a reason, its hover
+ * bubble), above that. Only while a callout is up does a change to either redraw this.
  */
 export const CalloutLayer = memo(function CalloutLayer() {
     const [callouts, setCallouts] = useState([]);
     const timers = useRef(new Map());
     const layerRef = useRef(null);
     const sizesRef = useRef(new Map());     // group key → its measured {w, h}
+    const speechRef = useRef(new Map());    // anchor Token id → where its own speech stands {x, top}
     const [, remeasured] = useReducer(n => n + 1, 0);
 
     useEffect(() => {
@@ -198,7 +200,7 @@ export const CalloutLayer = memo(function CalloutLayer() {
         };
     }, []);
 
-    useSyncExternalStore(callouts.length ? subscribeHeroColumns : NO_SUBSCRIPTION, heroColumnsVersion);
+    const columnsVersion = useSyncExternalStore(callouts.length ? subscribeHeroColumns : NO_SUBSCRIPTION, heroColumnsVersion);
     const fit = useMatFit() || 1;
     const u = plateUnit(fit);
     const mat = useMatSize();
@@ -209,7 +211,7 @@ export const CalloutLayer = memo(function CalloutLayer() {
     useLayoutEffect(() => {
         const root = layerRef.current;
         const sizes = sizesRef.current;
-        if (!root) { sizes.clear(); return; }
+        if (!root) { sizes.clear(); speechRef.current.clear(); return; }
         let changed = false;
         const seen = new Set();
         for (const el of root.querySelectorAll('[data-callout-group]')) {
@@ -224,8 +226,20 @@ export const CalloutLayer = memo(function CalloutLayer() {
             }
         }
         for (const key of [...sizes.keys()]) if (!seen.has(key)) sizes.delete(key);
+        // The anchors' own speech, read in the same pass as the groups' sizes.
+        const speech = speechRef.current;
+        const anchors = new Set(callouts.map(c => c.anchorId).filter(Boolean));
+        for (const id of [...speech.keys()]) if (!anchors.has(id)) { speech.delete(id); changed = true; }
+        for (const id of anchors) {
+            const now = tokenSpeechAt(id);
+            const old = speech.get(id) ?? null;
+            if (now?.x === old?.x && now?.top === old?.top) continue;
+            if (now) speech.set(id, now); else speech.delete(id);
+            changed = true;
+        }
         if (changed) remeasured();
-    }, [measureKey]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [measureKey, columnsVersion]);
 
     if (!callouts.length) return null;
     const inset = tailInset(u);
@@ -248,7 +262,8 @@ export const CalloutLayer = memo(function CalloutLayer() {
                 const ownTop = calloutTopOf(list[0], { fit, matH: mat.h, u });
                 const column = columnPlace(
                     { x: ownX, top: ownTop },
-                    anchorId ? heroColumnAt(anchorId) : null
+                    anchorId ? heroColumnAt(anchorId) : null,
+                    anchorId ? speechRef.current.get(anchorId) ?? null : null
                 );
                 const size = sizesRef.current.get(key) || guessCalloutSize(list.map(c => c.text));
                 const { x, top, dx, below } = keepInMat({ ...column, ...size, belowTop: calloutBelowOf(list[0]) }, mat);

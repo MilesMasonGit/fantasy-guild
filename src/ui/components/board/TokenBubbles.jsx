@@ -11,7 +11,7 @@ import { Bubble } from './Bubble.jsx';
 import { HealthBar } from './HealthBar.jsx';
 import { enemyBarPlace, fightBarShift } from './healthBar.js';
 import { BubbleSprites, hasBubbleSprite } from './RecipeBubble.jsx';
-import { dropBubbleOf } from './dropBubble.js';
+import { hoverBubbleOf } from './dropBubble.js';
 import { isCapSeen, seeCap, capAlertNow } from './capSeen.js';
 import { TokenSpeech, PickSkill, MarkedBadge } from './TokenBadges.jsx';
 import { pickWordsOf } from './hoverMoment.js';
@@ -55,7 +55,8 @@ const PLATE_POINTER = 'var(--plate-pointer, auto)';
  *   a build, a crop, a camp, a node) says so at all times, "Pick Recipe" (`pickWordsOf`); a Token
  *   stopped says why at all times, in its one reason bubble ("Needs Copper Ore", "No room"), gold
  *   while it will clear by itself and red while only the player can clear it (`problemMark.js`);
- *   while the pointer rests on a Token, its most likely drop (`dropBubble.js`).
+ *   while the pointer rests on a Token, what it works toward (a Hideout's camp, a Laboratory's
+ *   kind, a Foundation's building, a shrine's prayer), else its most likely drop (`dropBubble.js`).
  *   The reason is the worst of the engine's alert, a spawner's stuck alert (`SPAWNER_ALERT_CHANGED`,
  *   read once on mount), a growing Token's (a Stump that needs its Forest or a seedling:
  *   `GROWTH_ALERT_CHANGED`, likewise) and what heroes stopped at it need (bait, arrows, a level:
@@ -85,6 +86,7 @@ export const TokenBubbles = ({
     artPx = null,
     artUnit = 2,
     x = null,
+    y = null,
     gear = null,
     skill = null,
     speechAnchor = null,
@@ -242,11 +244,12 @@ export const TokenBubbles = ({
     // Read once as the rest begins (and again if its hero or recipe changes under it), never per frame.
     const heroId = token?.heroId ?? null;
     const gearRecipe = gear?.recipe ?? null;
-    const dropId = useMemo(() => {
+    const gearPulsing = !!gear?.pulsing;
+    const dropIds = useMemo(() => {
         if (!isHovered || marked || !instanceId) return null;
-        return dropBubbleOf(instanceId, typeId, gear);
+        return hoverBubbleOf(instanceId, typeId, gear);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isHovered, marked, instanceId, typeId, heroId, gearRecipe, gear?.show, gear?.isField]);
+    }, [isHovered, marked, instanceId, typeId, heroId, gearRecipe, gear?.show, gear?.isField, gearPulsing]);
 
     if (isDragging) return null;
 
@@ -265,10 +268,9 @@ export const TokenBubbles = ({
     const waiting = !!gear?.show && !!gear.pulsing && !marked;
     const pick = waiting ? pickWordsOf(gear, skill) : null;
     const pickSkill = waiting && isHovered && skill ? skill : null;
-    // Resting on a Token that drops items: its most likely drop (`dropBubble.js`).
-    const dropIds = dropId ? [dropId] : null;
+    // Resting on a Token: what it works toward, else its most likely drop (`dropBubble.js`).
     const dropShown = !!dropIds && hasBubbleSprite(dropIds);
-    const dropProps = dropShown ? { 'data-drop-bubble': dropId } : null;
+    const dropProps = dropShown ? { 'data-drop-bubble': dropIds.join(' ') } : null;
 
     return (
         <>
@@ -306,6 +308,8 @@ export const TokenBubbles = ({
                 anchor={anchor}
                 boxPx={boxPx}
                 u={barUnit}
+                x={x}
+                y={y}
             />
 
             {(marked || pickSkill) && (

@@ -7,7 +7,7 @@ import * as BoardState from '../../../systems/board/BoardState.js';
 import * as Fields from '../../../systems/board/Fields.js';
 import * as Fishing from '../../../systems/board/Fishing.js';
 import { isHideout } from '../../../systems/board/Hideouts.js';
-import { isLaboratory } from '../../../systems/board/Laboratories.js';
+import { isLaboratory, pickedKindOf, candidatesOf } from '../../../systems/board/Laboratories.js';
 import { resolveAxis } from '../../../systems/board/TileModifiers.js';
 
 /**
@@ -22,7 +22,8 @@ import { resolveAxis } from '../../../systems/board/TileModifiers.js';
  *   (or a hero whose hands catch nothing here), the most likely catch of the first pool that bites
  *   where it stands, in the order its card lists them.
  * - None on an enemy, a spawner, a camp, a Hideout (a thief's camp: its takings are the robbed
- *   camp's), a Laboratory, a Foundation, or a station or Field with nothing chosen.
+ *   camp's), a Laboratory, a Foundation, or a station or Field with nothing chosen. Those with a
+ *   choice made show what they work toward instead ({@link worksTowardOf}).
  */
 
 const chanceOf = (o) => (o?.chance == null ? 100 : Math.max(0, Number(o.chance) || 0));
@@ -81,7 +82,9 @@ export const LIVE_DROP_READERS = Object.freeze({
     isWater: Fishing.isWater,
     fishingOf: Fishing.fishingOf,
     poolsHere: Fishing.poolsHere,
-    catchWeight: (instanceId, itemId, weight) => resolveAxis(instanceId, EFFECT_TYPES.CATCH_WEIGHT, weight, itemId)
+    catchWeight: (instanceId, itemId, weight) => resolveAxis(instanceId, EFFECT_TYPES.CATCH_WEIGHT, weight, itemId),
+    labKind: pickedKindOf,
+    labCandidates: candidatesOf
 });
 
 /**
@@ -107,4 +110,56 @@ export function dropBubbleOf(instanceId, typeId, gear = null, readers = LIVE_DRO
         return recipe ? mostLikelyDrop(recipe.outputs) : null;
     }
     return mostLikelyDrop(def.config?.outputs);
+}
+
+/** What a building recipe makes: its anchored output's Token, else its first's. */
+function builtBy(recipe) {
+    const outputs = Array.isArray(recipe?.outputs) ? recipe.outputs : [];
+    const main = outputs.find(o => o?.anchor) || outputs[0] || null;
+    return main?.tokenId || null;
+}
+
+/** A prayer: a recipe that lights a shrine rather than makes anything. */
+const isPrayer = (recipe) => !!recipe && (!!recipe.offering || recipe.skill === 'faith');
+
+/**
+ * What a Token works toward, as the sprite ids its hover bubble shows, or null for nothing chosen:
+ * a Hideout's chosen camp (its Token, while it stands on the mat), a Laboratory's kind (the kind's
+ * own art, or the Token a crop grows in), a Foundation's building, a shrine's prayer (what it
+ * offers, as a prayer makes nothing).
+ */
+export function worksTowardOf(instanceId, typeId, gear = null, readers = LIVE_DROP_READERS) {
+    if (!gear?.show || gear.pulsing) return null;
+    const instance = instanceId ? readers.instanceOf(instanceId) : null;
+    if (gear.isHideout) {
+        const camp = typeof instance?.stealFrom === 'string' ? readers.instanceOf(instance.stealFrom) : null;
+        return camp?.typeId ? [camp.typeId] : null;
+    }
+    if (gear.isLaboratory) {
+        const kind = instance ? readers.labKind(instance) : null;
+        if (!kind) return null;
+        if (getTokenType(kind)) return [kind];
+        const seen = readers.labCandidates(instance).find(c => c.kind === kind);
+        return [seen?.typeId || kind];
+    }
+    if (gear.isFoundation) {
+        const built = builtBy(gear.recipe);
+        return built ? [built] : null;
+    }
+    if (isPrayer(gear.recipe)) {
+        const offered = (gear.recipe.inputs || []).map(i => i?.itemId).filter(Boolean);
+        return offered.length ? offered : null;
+    }
+    return null;
+}
+
+/**
+ * The sprite ids a Token's hover bubble shows, or null: what it works toward ({@link worksTowardOf}),
+ * else its most likely drop ({@link dropBubbleOf}).
+ */
+export function hoverBubbleOf(instanceId, typeId, gear = null, readers = LIVE_DROP_READERS) {
+    const toward = worksTowardOf(instanceId, typeId, gear, readers);
+    if (toward) return toward;
+    const drop = dropBubbleOf(instanceId, typeId, gear, readers);
+    return drop ? [drop] : null;
 }

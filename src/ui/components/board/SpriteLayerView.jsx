@@ -20,6 +20,18 @@ import { isDrawn } from '../../dev/perf/drawSwitches.js';
 import { LOOT_RARE_TWINKLE, LOOT_PILE_PULSE } from '../../utils/lootEffects.js';
 import { useMatFind } from '../../hooks/useMatFind.js';
 import { foundOnMat, findMarkOf } from './matFind.js';
+import { LOOT_NAME_REST_MS } from './hoverRest.js';
+import { FLOAT_PEAK_ART_PX } from './hoverMoment.js';
+import { NameTag } from './TokenBadges.jsx';
+import { SpeechFrame, speechTailDrop } from './SpeechFrame.jsx';
+import { SPEECH_TONE } from './speechTone.js';
+import { plateUnit } from './matMarks.js';
+import { t } from '../../../i18n/index.js';
+
+/** An item's art is drawn from this many pixels across. */
+const ITEM_ART_PX = 32;
+/** How far past the pile's sides its name and bubble may reach while staying centred on it, in mat units. */
+const LOOT_TEXT_REACH = 200;
 
 /**
  * SpriteLayerView: item loot floating **above** the mat. An absolutely-positioned overlay over
@@ -28,8 +40,9 @@ import { foundOnMat, findMarkOf } from './matFind.js';
  * The gestures:
  * | Gesture | Result |
  * | :-- | :-- |
- * | Hover an item | Collected on the way in: banked, and flies to the **Guild Hall** |
- * | Click it | Same as hovering |
+ * | Hover an item | White outline; its name once the pointer rests; "Bank full" in red when the Bank would refuse it |
+ * | Move off it | Collected on the way out: banked, and flies to the **Guild Hall** (a pile the Bank refuses stays) |
+ * | Click it | Collected at once |
  * Items only: a Token a recipe makes stands on the mat beside its station.
  */
 export const SpriteLayerView = () => {
@@ -157,12 +170,31 @@ const LootSprite = React.memo(function LootSprite({
     // Hall draws at this same on-screen size.
     const spriteSize = lootSpriteMatPx(fit);
 
-    const handlePointerMove = () => {
-        if (!elementRef.current) return;
-        if (!isHovered) {
-            setIsHovered(true);
-            if (!isAnyDragging) onCollect(id);
-        }
+    // Hover: the white outline at once, the name once the pointer rests (the hover moment), and a
+    // pile the Bank would refuse says so. The flight starts as the pointer leaves, so a sweep across
+    // the floor still collects everything it crosses.
+    const hoveredRef = React.useRef(false);
+    const restTimer = React.useRef(null);
+    const [named, setNamed] = React.useState(false);
+    const [refused, setRefused] = React.useState(false);
+    React.useEffect(() => () => clearTimeout(restTimer.current), []);
+
+    const enter = () => {
+        if (hoveredRef.current || isAnyDragging) return;
+        hoveredRef.current = true;
+        setIsHovered(true);
+        setRefused(!!SpriteLayer.refusalOfSprite(id));
+        clearTimeout(restTimer.current);
+        restTimer.current = setTimeout(() => setNamed(true), LOOT_NAME_REST_MS);
+    };
+    const leave = () => {
+        if (!hoveredRef.current) return;
+        hoveredRef.current = false;
+        clearTimeout(restTimer.current);
+        setIsHovered(false);
+        setNamed(false);
+        setRefused(false);
+        if (!isAnyDragging) onCollect(id);
     };
 
     const handleClick = (e) => {
@@ -170,19 +202,23 @@ const LootSprite = React.memo(function LootSprite({
         onCollect(id);
     };
 
+    // One art pixel of the item, in mat units: the bubble stands clear of the bob's top.
+    const artUnit = spriteSize / ITEM_ART_PX;
+    const u = plateUnit(fit || 1);
+    const outline = isHovered ? 'hover' : null;
+
     return (
         <button
             ref={elementRef}
             data-item-sprite="true"
+            data-loot-id={id}
             data-find={found || undefined}
+            data-loot-hovered={isHovered ? 'true' : undefined}
             type="button"
             onClick={handleClick}
-            onMouseEnter={() => {
-                setIsHovered(true);
-                if (!isAnyDragging) onCollect(id);
-            }}
-            onMouseMove={handlePointerMove}
-            onMouseLeave={() => setIsHovered(false)}
+            onMouseEnter={enter}
+            onMouseMove={enter}
+            onMouseLeave={leave}
             className={cn(
                 'absolute -translate-x-1/2 -translate-y-1/2',
                 'flex items-center justify-center',
@@ -194,7 +230,7 @@ const LootSprite = React.memo(function LootSprite({
                 width: spriteSize,
                 height: spriteSize,
                 borderRadius: '50%',
-                zIndex: 50
+                zIndex: isHovered ? 51 : 50
             }}
         >
             <div
@@ -203,11 +239,30 @@ const LootSprite = React.memo(function LootSprite({
                     isAbsorbingPulse && 'brightness-125 saturate-125'
                 )}
             >
-                <PixelArt src={art} alt={label} size={spriteSize} hovering outline={found === 'match' ? 'hover' : null} />
+                <PixelArt src={art} alt={label} size={spriteSize} hovering outline={outline} />
             </div>
             {quantity > 1 && (
                 <span className="absolute -bottom-1 -right-1 px-1 rounded-full bg-black/85 ui-text-body font-bold text-white tabular-nums">
                     {quantity}
+                </span>
+            )}
+            {refused && (
+                <span
+                    className="absolute flex justify-center pointer-events-none"
+                    style={{ left: -LOOT_TEXT_REACH, right: -LOOT_TEXT_REACH, bottom: spriteSize + FLOAT_PEAK_ART_PX * artUnit + speechTailDrop(u) }}
+                >
+                    <SpeechFrame data-loot-bank-full={id} tone={SPEECH_TONE.CANT} u={u} tail className="pointer-events-none">
+                        <span className="ui-text-name block whitespace-nowrap font-bold leading-tight">{t('hoverMoment.lootBankFull')}</span>
+                    </SpeechFrame>
+                </span>
+            )}
+            {named && (
+                <span
+                    data-loot-name={label}
+                    className="absolute flex justify-center pointer-events-none select-none"
+                    style={{ left: -LOOT_TEXT_REACH, right: -LOOT_TEXT_REACH, top: spriteSize }}
+                >
+                    <NameTag name={label} />
                 </span>
             )}
         </button>

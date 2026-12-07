@@ -307,7 +307,7 @@ describe('⭐ matches on the mat: no outline, the rest faded', () => {
         expect(art(container, vein.id).getAttribute('data-find')).toBe('dim');
     });
 
-    it('⭐ Items: floor loot outlined white; any other find fades it', () => {
+    it('⭐ Items: floor loot stays bright; any other find fades it', () => {
         SpriteLayer.addSprite('item', 'fixture_oak_wood', 2, { centre: { x: 400, y: 400 } });
         const { container } = render(h(MatFitProvider, { value: 1 }, h(SpriteLayerView)));
         const loot = () => container.querySelector('[data-item-sprite]');
