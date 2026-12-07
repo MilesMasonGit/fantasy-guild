@@ -8,7 +8,7 @@ import { ItemIcon } from '../base/ItemIcon.jsx';
 import { itemTipProps } from '../base/Tooltip.jsx';
 import { getItem } from '../../../config/registries/itemRegistry.js';
 import { SLOT_ORDER, categoryOfItem, getCategoryInfo, CATEGORY_KINDS } from '../../../config/registries/equipmentConstants.js';
-import { formatCompact } from '../../../utils/Formatters.js';
+import { countShort } from '../../../utils/Formatters.js';
 import { EventBus, UI_LISTENER } from '../../../systems/core/EventBus.js';
 import { equipOrAnnounce, unequipOrAnnounce } from './dockEquip.js';
 import { ENGINE_EVENTS } from '../../../systems/core/engineEvents.js';
@@ -264,7 +264,7 @@ const EquipSlotBody = memo(function EquipSlotBody({ heroId, slot, itemId, quanti
                     'ui-text-body font-bold leading-none tabular-nums flex items-center justify-center',
                     quantity === 0 && 'bg-gi-danger text-white'
                 )}>
-                    {formatCompact(quantity, 1)}
+                    {countShort(quantity)}
                 </span>
             )}
         </div>

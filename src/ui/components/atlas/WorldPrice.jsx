@@ -2,7 +2,7 @@ import { t } from '../../../i18n/index.js';
 import { CELL_STATE } from '../../../systems/world/frontier.js';
 import { getItem } from '../../../config/registries/itemRegistry.js';
 import { SKILLS } from '../../../config/registries/skillRegistry.js';
-import { formatCompact } from '../../../utils/Formatters.js';
+import { countFull, haveNeedText } from '../../../utils/Formatters.js';
 import { cn } from '../../utils/cn.js';
 import { ItemIcon } from '../base/ItemIcon.jsx';
 import { itemTipProps } from '../base/Tooltip.jsx';
@@ -17,7 +17,7 @@ const countCls = (short) => cn('tabular-nums', short ? 'text-[var(--color-ui-red
 /** What a cell's price lacks, as words for the disabled Settle: "Short of 3 Copper Ore, Mining 5". */
 export function shortWords(price) {
     const parts = [
-        ...price.items.filter(r => r.short).map(r => `${(r.need - r.have).toLocaleString('en-US')} ${itemName(r.itemId)}`),
+        ...price.items.filter(r => r.short).map(r => `${countFull(r.need - r.have)} ${itemName(r.itemId)}`),
         ...price.skills.filter(r => r.short).map(r => `${skillName(r.skill)} ${r.need}`),
         ...(price.coins?.short ? [coinsText(price.coins.need - price.coins.have)] : [])
     ];
@@ -29,9 +29,6 @@ export function lockWords(lock) {
     if (!lock?.stars?.length) return null;
     return t('worldMap.ringLocked', { star: lock.stars.map(s => s.name).join(' or ') });
 }
-
-/** A have/need count in the 9.9k shorthand. */
-const haveNeed = (have, need) => `${formatCompact(have)}/${formatCompact(need)}`;
 
 /** The items a price names that the game no longer has, said once under the price; null with none. */
 const DroppedNote = ({ price, className }) => {
@@ -49,19 +46,19 @@ const PricePillRow = ({ price }) => {
             {price.items.map(r => (
                 <span key={r.itemId} data-world-price-item={r.itemId} className="flex items-center gap-1">
                     <ItemIcon item={r.itemId} size={32} title={null} />
-                    <span className={countCls(r.short)}>{haveNeed(r.have, r.need)}</span>
+                    <span className={countCls(r.short)}>{haveNeedText(r.have, r.need, true)}</span>
                 </span>
             ))}
             {price.skills.map(r => (
                 <span key={r.skill} data-world-price-skill={r.skill} className="flex items-center gap-1">
                     <SkillIcon skillId={r.skill} size={32} />
-                    <span className={countCls(r.short)}>{r.have}/{r.need}</span>
+                    <span className={countCls(r.short)}>{haveNeedText(r.have, r.need, true)}</span>
                 </span>
             ))}
             {price.coins && (
                 <span data-world-price-coins className="flex items-center gap-1">
                     <ItemIcon item={COIN_ITEM_ID} size={32} title={null} />
-                    <span className={countCls(price.coins.short)}>{haveNeed(price.coins.have, price.coins.need)}</span>
+                    <span className={countCls(price.coins.short)}>{haveNeedText(price.coins.have, price.coins.need, true)}</span>
                 </span>
             )}
         </div>
@@ -87,9 +84,9 @@ const PriceRowList = ({ price }) => {
     );
     return (
         <div className="flex flex-col gap-0.5">
-            {price.items.map(r => row(r.itemId, { 'data-world-price-item': r.itemId, ...itemTipProps(r.itemId) }, <ItemIcon item={r.itemId} size={32} title={null} />, itemName(r.itemId), haveNeed(r.have, r.need), r.short))}
-            {price.skills.map(r => row(r.skill, { 'data-world-price-skill': r.skill }, <SkillIcon skillId={r.skill} size={32} />, skillName(r.skill), `${r.have}/${r.need}`, r.short))}
-            {price.coins && row('coins', { 'data-world-price-coins': true, ...itemTipProps(COIN_ITEM_ID) }, <ItemIcon item={COIN_ITEM_ID} size={32} title={null} />, t('matTopBar.coins'), haveNeed(price.coins.have, price.coins.need), price.coins.short)}
+            {price.items.map(r => row(r.itemId, { 'data-world-price-item': r.itemId, ...itemTipProps(r.itemId) }, <ItemIcon item={r.itemId} size={32} title={null} />, itemName(r.itemId), haveNeedText(r.have, r.need), r.short))}
+            {price.skills.map(r => row(r.skill, { 'data-world-price-skill': r.skill }, <SkillIcon skillId={r.skill} size={32} />, skillName(r.skill), haveNeedText(r.have, r.need), r.short))}
+            {price.coins && row('coins', { 'data-world-price-coins': true, ...itemTipProps(COIN_ITEM_ID) }, <ItemIcon item={COIN_ITEM_ID} size={32} title={null} />, t('matTopBar.coins'), haveNeedText(price.coins.have, price.coins.need), price.coins.short)}
         </div>
     );
 };
