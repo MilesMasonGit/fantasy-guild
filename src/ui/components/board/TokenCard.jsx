@@ -42,7 +42,8 @@ import { STAR_COLOUR } from './fx/rareTwinkle.js';
 import { levelNeed, skillLevel } from '../../../systems/core/levelNeed.js';
 import * as SpawnerSystem from '../../../systems/board/SpawnerSystem.js';
 import * as Growth from '../../../systems/board/Growth.js';
-import { problemOf, problemText, PROBLEM_COLOUR, PROBLEM_SPRITE } from './problemMark.js';
+import { problemOf, problemText, PROBLEM_COLOUR, PROBLEM_SPRITE, severityOfTone } from './problemMark.js';
+import { needsAbout } from './speechBubbles.js';
 import { TheftSection, StealsSection, CampList } from './HideoutCard.jsx';
 import * as Hideouts from '../../../systems/board/Hideouts.js';
 import { StudySection, MasterySection, NodeList } from './LaboratoryCard.jsx';
@@ -91,8 +92,8 @@ const Stat = ({ icon, text, tip, tone, ...rest }) => (
 );
 
 /**
- * What is wrong with the Token, said once: the reason behind its '!' on the mat (the mat itself
- * has no tooltips), in the mark's colour, read each time the card redraws. Nothing when nothing is
+ * What is wrong with the Token, said once: its reason bubble's on the mat, in full, in the same
+ * tone (gold waiting, red can't), read each time the card redraws. Nothing when nothing is
  * wrong; a choice waiting is the recipe list the card opens on.
  */
 export const ProblemLine = ({ instanceId }) => {
@@ -101,7 +102,9 @@ export const ProblemLine = ({ instanceId }) => {
     const problem = problemOf({
         alert: instance.alert || null,
         spawner: SpawnerSystem.spawnerAlertOf(instanceId),
-        growth: Growth.growthAlertOf(instanceId)
+        growth: Growth.growthAlertOf(instanceId),
+        heroNeeds: needsAbout(instanceId).map(n => ({ kind: n.reason, severity: severityOfTone(n.tone), text: n.text })),
+        typeId: instance.typeId
     });
     const text = problem ? problemText(problem, instanceId) : '';
     if (!text) return null;

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { BOARD_EVENTS, ALERT } from '../../../systems/board/boardEvents.js';
 import * as SpawnerSystem from '../../../systems/board/SpawnerSystem.js';
@@ -15,8 +15,9 @@ import { dropBubbleOf } from './dropBubble.js';
 import { isCapSeen, seeCap, capAlertNow } from './capSeen.js';
 import { TokenSpeech, PickSkill, MarkedBadge } from './TokenBadges.jsx';
 import { pickWordsOf } from './hoverMoment.js';
-import { ProblemMark } from './ProblemMark.jsx';
-import { problemOf, centreMarkPx } from './problemMark.js';
+import { problemOf, problemShort, centreMarkPx, severityOfTone, toneOfSeverity } from './problemMark.js';
+import { needsAbout, subscribeBubbles } from './speechBubbles.js';
+import { EventBus, UI_LISTENER } from '../../../systems/core/EventBus.js';
 import { isGearOnlyAlert } from './centreAlert.js';
 import { createWorkBar, shareWorkBar } from './workBar.js';
 import { shareCycle } from './cycleShare.js';
@@ -33,6 +34,12 @@ function keptHealth(instanceId) {
     return hp && hp.current < hp.max ? { cur: hp.current, max: hp.max } : null;
 }
 
+/** What heroes need of Token `instanceId`, as one comparable string ('' for nothing). */
+function needsKeyOf(instanceId) {
+    if (!instanceId) return '';
+    return needsAbout(instanceId).map(n => `${n.reason}:${n.tone}:${n.text}`).join('|');
+}
+
 /** A bar in the fight layer takes the pointer as the fight's plate does (`FightBarHost`). */
 const PLATE_POINTER = 'var(--plate-pointer, auto)';
 
@@ -45,17 +52,17 @@ const PLATE_POINTER = 'var(--plate-pointer, auto)';
  * the shared step clock; empty again on `CYCLE_COMPLETE`. Any engine alert on the worked Token
  * stops the cycle, so the bar holds there, grey.
  * - **The speech** over the art (`TokenSpeech`): a Token still waiting for its choice (a recipe,
- *   a build, a crop, a camp, a node) says so at all times, "Pick Recipe" (`pickWordsOf`); while
- *   the pointer rests on a Token, its most likely drop (`dropBubble.js`).
- * - **The centre** holds one thing at a time:
- *   - a Token marked for demolition: its demolition badge, the whole time (over any '!');
- *   - otherwise its problem mark (`ProblemMark`), still: one, yellow while it waits (items, a
- *   Token beside it, charges, a full Token cap) or red when it can't (no room, a hero who can't
- *   do the work). From the engine's alert, a spawner's stuck alert (`SPAWNER_ALERT_CHANGED`, read
- *   once on mount), or a growing Token's (a Stump that needs its Forest or a seedling:
- *   `GROWTH_ALERT_CHANGED`, likewise). A choice waiting is its speech's, never a '!'. A spawner's
- *   full-cap '!' goes once the pointer has rested on it (`capSeen.js`);
- *   - otherwise, rested on a Token still waiting for its choice: its skill icon.
+ *   a build, a crop, a camp, a node) says so at all times, "Pick Recipe" (`pickWordsOf`); a Token
+ *   stopped says why at all times, in its one reason bubble ("Needs Copper Ore", "No room"), gold
+ *   while it will clear by itself and red while only the player can clear it (`problemMark.js`);
+ *   while the pointer rests on a Token, its most likely drop (`dropBubble.js`).
+ *   The reason is the worst of the engine's alert, a spawner's stuck alert (`SPAWNER_ALERT_CHANGED`,
+ *   read once on mount), a growing Token's (a Stump that needs its Forest or a seedling:
+ *   `GROWTH_ALERT_CHANGED`, likewise) and what heroes stopped at it need (bait, arrows, a level:
+ *   `speechBubbles.needsAbout`). A spawner's full-cap reason goes once the pointer has rested on it
+ *   (`capSeen.js`).
+ * - **The centre** holds one thing at a time: a Token marked for demolition, its demolition badge;
+ *   otherwise, rested on a Token still waiting for its choice, its skill icon.
  * - **Enemy health bar** (above the box): in a fight, and while an enemy is hovered. In a fight
  * the mat hands it `fightBar` (`{ host, left, top }`: the fight layer's node and this box's
  * corner in mat units) and the bar draws there, over the loot (`FightBarHost`).
@@ -216,11 +223,19 @@ export const TokenBubbles = ({
     }, [isHovered, capFull, instanceId]);
     const spawner = capFull && capSeen ? null : stuck;
 
-    // A choice waiting is said by its speech, not by a '!'.
+    // What heroes stopped at this Token need, from their bubbles: read as one string, so only a
+    // change to this Token's needs redraws it.
+    const needsKey = useSyncExternalStore(subscribeBubbles, useCallback(() => needsKeyOf(instanceId), [instanceId]));
+    const heroNeeds = useMemo(() => (needsKey ? needsAbout(instanceId).map(n => ({ kind: n.reason, severity: severityOfTone(n.tone), text: n.text })) : null), [needsKey, instanceId]);
+
+    // A choice waiting is said by its "Pick ..." speech, not as a reason.
     const shown = alert && gear?.show && isGearOnlyAlert(alert) ? null : alert;
-    const problem = useMemo(() => problemOf({ alert: shown, spawner, growth }), [shown, spawner, growth]);
-    // A choice waiting (a recipe, a build, a camp, a node): a click on its mark opens the card.
-    const problemClick = problem && isGearOnlyAlert(problem.kind) ? gear?.onClick ?? null : null;
+    const problem = useMemo(() => problemOf({ alert: shown, spawner, growth, heroNeeds, typeId }), [shown, spawner, growth, heroNeeds, typeId]);
+
+    // What an item shortage names changes with the Bank, under the same alert: read again then.
+    const [, reread] = useReducer(n => n + 1, 0);
+    const readsBank = problem?.kind === ALERT.INPUTS || problem?.kind === ALERT.NO_RECIPE;
+    useEffect(() => (readsBank ? EventBus.subscribe(ENGINE_EVENTS.INVENTORY_UPDATED, reread, UI_LISTENER) : undefined), [readsBank]);
 
     const barUnit = plateUnit(useMatFit() || 1);
 
@@ -239,16 +254,17 @@ export const TokenBubbles = ({
     // The bar's numbers: the fight's, else a full enemy (an enemy nobody fights is whole).
     const barHp = hp ?? (enemyHp ? { cur: enemyHp, max: enemyHp } : null);
     const showHp = (fight || (isHovered && !!enemyHp)) && !!barHp && barHp.max > 0;
-    // The centre holds one thing: the demolition badge, else the '!'. The '!' no longer shares the
-    // space over the art with an enemy's health bar.
-    const showProblem = !!problem && !fight && !marked;
+    const reasonText = problem && !fight && !marked ? problemShort(problem, instanceId) : '';
+    const reason = reasonText
+        ? { text: reasonText, kind: problem.kind, severity: problem.severity, tone: toneOfSeverity(problem.severity) }
+        : null;
     const centreStyle = { left: 0, width: boxPx, top: boxPx / 2, transform: 'translateY(-50%)', gap: ROW_GAP_U };
     // The art's top edge in the box (the art is centred in it), while its drawn edge is not known.
     const anchor = speechAnchor ?? (boxPx - (artPx ?? boxPx)) / 2;
     // A marked Token runs no recipe, so it waits for no choice.
     const waiting = !!gear?.show && !!gear.pulsing && !marked;
     const pick = waiting ? pickWordsOf(gear, skill) : null;
-    const pickSkill = waiting && isHovered && !showProblem && skill ? skill : null;
+    const pickSkill = waiting && isHovered && skill ? skill : null;
     // Resting on a Token that drops items: its most likely drop (`dropBubble.js`).
     const dropIds = dropId ? [dropId] : null;
     const dropShown = !!dropIds && hasBubbleSprite(dropIds);
@@ -284,6 +300,7 @@ export const TokenBubbles = ({
             <TokenSpeech
                 instanceId={instanceId}
                 pick={pick}
+                reason={reason}
                 drop={dropShown ? <BubbleSprites ids={dropIds} u={barUnit} /> : null}
                 dropProps={dropProps}
                 anchor={anchor}
@@ -291,7 +308,7 @@ export const TokenBubbles = ({
                 u={barUnit}
             />
 
-            {(showProblem || marked || pickSkill) && (
+            {(marked || pickSkill) && (
                 <div
                     data-bubble-row="centre"
                     className="absolute z-20 flex items-center justify-center pointer-events-none"
@@ -301,8 +318,6 @@ export const TokenBubbles = ({
                         <Bubble of={instanceId} kind="marked" inline dragProps={dragProps}>
                             <MarkedBadge />
                         </Bubble>
-                    ) : showProblem ? (
-                        <ProblemMark problem={problem} artUnit={artUnit} dragProps={dragProps} onClick={problemClick} />
                     ) : (
                         <PickSkill skill={pickSkill} px={centreMarkPx(artUnit)} artUnit={artUnit} />
                     )}

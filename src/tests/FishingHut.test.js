@@ -15,7 +15,7 @@ import { registerTokenTypes } from '../config/registries/tokenRegistry.js';
 import { registerItems, getAllItems } from '../config/registries/itemRegistry.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
-import { idleMomentOf, momentText } from '../ui/components/board/heroSpeech.js';
+import { idleMomentOf } from '../ui/components/board/heroSpeech.js';
 import { standOnWater } from './fixtures/fishingWater.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
@@ -233,7 +233,7 @@ describe('⭐ with no spot in reach', () => {
         expect(working('fisher')).toBe(fresh.id);
     });
 
-    it('a hero ordered onto a spot by hand still needs a job when it goes', () => {
+    it('a hero ordered onto a spot by hand has no task when it goes, and says nothing of it (their Idle bubble does)', () => {
         GameState.state.heroes = [hero('fisher')];
         const spot = placeAt('fh_spot', NEAR.x, NEAR.y);
         expect(Orders.orderAt('fisher', NEAR).success).toBe(true);
@@ -243,6 +243,6 @@ describe('⭐ with no spot in reach', () => {
         const status = Flags.statusOf('fisher');
         expect(status.needsJob).toBe(true);
         expect(idleMomentOf(null, null, { order: status.order, needsJob: status.needsJob, waitsForSpot: !!status.campId }))
-            .toMatchObject({ text: momentText.needsJob() });
+            .toBeNull();
     });
 });

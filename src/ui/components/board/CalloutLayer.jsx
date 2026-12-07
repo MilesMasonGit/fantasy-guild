@@ -1,6 +1,6 @@
 import { memo, useEffect, useLayoutEffect, useReducer, useRef, useState, useSyncExternalStore } from 'react';
 import { EventBus, UI_LISTENER } from '../../../systems/core/EventBus.js';
-import { BOARD_EVENTS, ALERT } from '../../../systems/board/boardEvents.js';
+import { BOARD_EVENTS } from '../../../systems/board/boardEvents.js';
 import { UI_EVENTS, ENGINE_EVENTS } from '../../../systems/core/engineEvents.js';
 import * as BoardCombat from '../../../systems/board/BoardCombat.js';
 import { startFightWatch, subscribeMoments } from '../combat/fightWatch.js';
@@ -9,9 +9,8 @@ import { artRadiusOf } from '../../../config/matGeometry.js';
 import { getTokenType, tokenName } from '../../../config/registries/tokenRegistry.js';
 import { isEnemyDef } from '../../../config/registries/enemyProfile.js';
 import { MAT_Z } from './matLayers.js';
-import { CALLOUT_MS, INPUT_CALLOUT_GAP_MS, TOOL_CALLOUT_GAP_MS, addCallout, anchorKeyOf, calloutText, dueAgain, namesStatus } from './callouts.js';
-import { getAllItems, getItem } from '../../../config/registries/itemRegistry.js';
-import { toolNeedPhrase } from '../../../config/registries/toolKinds.js';
+import { CALLOUT_MS, addCallout, anchorKeyOf, calloutText, namesStatus } from './callouts.js';
+import { getItem } from '../../../config/registries/itemRegistry.js';
 import { columnPlace, heroColumnAt, heroColumnsVersion, subscribeHeroColumns } from './speechColumns.js';
 import { SPAWN_MS } from './spawnMotion.js';
 import { useMatFit } from './MatFitContext.jsx';
@@ -60,13 +59,13 @@ const NO_SUBSCRIPTION = () => () => {};
 
 /**
  * Quick popups over the mat, in the speech family's frame (`SpeechFrame`), red for a refusal: "! Spawned Oak Tree" over the spawner, an effect's name
- * over the Token it fired on, "Needs Pickaxe" over a Token a hero passed over for want of the tool, "Needs Oak Seedling" over a Stump as it stops
- * for want of one, "Copper Vein exhausted" over a Token run dry and resting, a Token's new name
+ * over the Token it fired on, "Copper Vein exhausted" over a Token run dry and resting, a Token's new name
  * ("Oak Tree", "Sawmill built") over it as it becomes it, "+3 Oak mastery" over a Token a Laboratory has just studied,
  * "Demolished Oak Tree" where a demolished Token stood, "Summoned Small Slime is spent" where a
  * Summoned worker out of charges stood, and the reason
  * for a refused action (a drop, a shrink that left a Token crowded) over the spot or
- * Token involved. Refusals are never notifications.
+ * Token involved. Refusals are never notifications. A Token stopped says
+ * why in its own reason bubble, at rest (`TokenSpeech`), never here.
  * They appear, hold for a moment and fade (`callout-pop` in `components.css`); nothing to click,
  * and the pointer passes straight through. One layer and one subscription per event for the
  * whole mat, however many Tokens are drawn.
@@ -84,19 +83,6 @@ export const CalloutLayer = memo(function CalloutLayer() {
 
     useEffect(() => {
         const pending = timers.current;
-        const toolSaidAt = new Map();   // instanceId → when "Needs Pickaxe" was last said over it
-        const growthSaidAt = new Map(); // instanceId → when "Needs Oak Seedling" was last said over it
-        /** Whether a reminder over `instanceId` is due; if so, noted as said now. Never while drawing is paused. */
-        const remind = (saidAt, instanceId, gapMs) => {
-            if (isDrawingPaused()) return false;
-            const now = Date.now();
-            if (!dueAgain(saidAt.get(instanceId) ?? null, now, gapMs)) return false;
-            if (saidAt.size > 256) {
-                for (const [id, at] of saidAt) if (dueAgain(at, now, gapMs)) saidAt.delete(id);
-            }
-            saidAt.set(instanceId, now);
-            return true;
-        };
         // ⚠️ Nothing is said while drawing is paused (a hidden window): a bubble's `callout-pop`
         // animation, once a layout read in the hidden page has started it, keeps the bubble alive
         // after its timer takes it away, until the page draws again.
@@ -137,12 +123,6 @@ export const CalloutLayer = memo(function CalloutLayer() {
             EventBus.subscribe(ENGINE_EVENTS.STATUS_APPLIED, (p) => {
                 if (p?.targetType === 'enemy' && p.targetId != null && p.statusId) say({ anchorId: p.targetId, text: calloutText.statusLands(p.statusId) });
             }, UI_LISTENER),
-            // A flag passed this Token over for want of a tool: the Token says which, now and then.
-            EventBus.subscribe(BOARD_EVENTS.TOOL_NEEDED, (p) => {
-                if (!p?.instanceId || !p.kind) return;
-                if (!remind(toolSaidAt, p.instanceId, TOOL_CALLOUT_GAP_MS)) return;
-                say({ anchorId: p.instanceId, text: calloutText.needsTool(toolNeedPhrase(p, getAllItems())), tone: SPEECH_TONE.CANT });
-            }, UI_LISTENER),
             // A Token run dry that rests and comes back: said over it as it rests.
             EventBus.subscribe(BOARD_EVENTS.TOKEN_RESTING, (p) => {
                 if (!p?.instanceId || !p.typeId) return;
@@ -172,12 +152,6 @@ export const CalloutLayer = memo(function CalloutLayer() {
             EventBus.subscribe(BOARD_EVENTS.TOKEN_TRANSFORMED, (p) => {
                 if (!p?.instanceId || !p.typeId) return;
                 say({ anchorId: p.instanceId, text: calloutText.became(tokenName(p.typeId), p.cause) });
-            }, UI_LISTENER),
-            // A Stump stops for want of its seedling: it says which as it stops, in the same look.
-            EventBus.subscribe(BOARD_EVENTS.GROWTH_ALERT_CHANGED, (p) => {
-                if (!p?.instanceId || p.alert !== ALERT.GROW_NEEDS_ITEM || !p.needs?.length) return;
-                if (!remind(growthSaidAt, p.instanceId, INPUT_CALLOUT_GAP_MS)) return;
-                say({ anchorId: p.instanceId, text: calloutText.needsInput(p.needs.map(id => getItem(id)?.name || id).join(', ')), tone: SPEECH_TONE.CANT });
             }, UI_LISTENER),
             // The Token is gone by now: said where it stood, over where its art was.
             EventBus.subscribe(BOARD_EVENTS.TOKEN_DEMOLISHED, (p) => {

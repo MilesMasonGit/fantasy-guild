@@ -278,7 +278,9 @@ export const MatBoard = React.memo(function MatBoard({
                     // The Token their order names (waiting beside it stands in front of it), and
                     // whether that Token is gone for good.
                     jobId: status.order === 'token' ? (status.flag?.pinnedTo ?? null) : null,
-                    needsJob: !!status.needsJob
+                    needsJob: !!status.needsJob,
+                    // Healing: not idle, though at home with nothing to do.
+                    wounded: hero?.status === 'wounded'
                 });
             }
             return out;
@@ -667,7 +669,6 @@ export const MatBoard = React.memo(function MatBoard({
                         plated={h.tokenId != null && plated.has(h.tokenId)}
                         fightBarHost={fighters.heroes.has(h.heroId) ? fightBarHost : null}
                         fightApart={fighters.apart.get(h.heroId) ?? null}
-                        needsJob={h.needsJob}
                     />
                 );
             })}

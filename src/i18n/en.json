@@ -831,7 +831,6 @@
         "waitingFor": "Waiting for {token}",
         "campIdle": "Nothing to work near {camp}",
         "warCampIdle": "Nothing to fight near {camp}",
-        "needsJob": "Needs a job",
         "idle": "Idle",
         "hurt": "Hurt",
         "busy": "Busy",
@@ -1083,8 +1082,7 @@
         "waiting": "Waiting for {enemy}.",
         "arrived": "Working at {token}.",
         "idleWork": "Nothing to work here.",
-        "idleFight": "Nothing to fight here.",
-        "needsJob": "I need a job."
+        "idleFight": "Nothing to fight here."
     },
     "hoverMoment": {
         "pick": {
@@ -1100,8 +1098,7 @@
         "spawned": "! Spawned {name}",
         "demolished": "Demolished {name}",
         "refunded": "Refunded {lines}",
-        "refundedNone": "Refunded",
-        "needsTool": "Needs {tool}"
+        "refundedNone": "Refunded"
     },
     "problemMark": {
         "joinOr": "{list} or {last}",
@@ -1138,7 +1135,12 @@
         "needsOwner": "Needs its owner to {what}",
         "needsToDo": "Needs {items} to {what}",
         "needsItemsToDo": "Needs items to {what}",
-        "noRoomSpawn": "No room to spawn"
+        "noRoomSpawn": "No room to spawn",
+        "short": {
+            "noRoom": "No room",
+            "guarded": "Guarded",
+            "mastered": "Fully mastered"
+        }
     },
     "tokenTimers": {
         "and": " and ",

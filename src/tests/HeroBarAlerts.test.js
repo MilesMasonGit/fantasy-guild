@@ -23,7 +23,7 @@ import { DeckDndProvider } from '../ui/dnd/DndKit.jsx';
 import { BottomHeroDock } from '../ui/components/dock/BottomHeroDock.jsx';
 import { clearAllHeroBubbles } from '../ui/components/dock/heroBarBubbles.js';
 import { setLiveMatFit } from '../ui/components/board/MatFitContext.jsx';
-import { rosterAlertOf, rosterBubbleLine, ROSTER_ALERT } from '../ui/components/board/flagText.js';
+import { rosterAlertOf, rosterBubbleLine, rosterBubbleOf, ROSTER_ALERT } from '../ui/components/board/flagText.js';
 import { SPEECH_TONE } from '../ui/components/board/speechTone.js';
 import { PROBLEM_SPRITE, SEVERITY } from '../ui/components/board/problemMark.js';
 
@@ -207,6 +207,51 @@ describe('who wears an alert', () => {
     });
 });
 
+describe('⭐ the hover line’s tone: gold for waiting or idle, red for what only the player can clear', () => {
+    const tone = (id) => rosterBubbleOf(id).tone;
+
+    it('no order: gold "Idle"', () => {
+        expect(rosterBubbleOf('a')).toEqual({ line: 'Idle', tone: SPEECH_TONE.ATTENTION });
+    });
+
+    it('working: plain', () => {
+        const oak = put('hba_oak', 600, 600);
+        send('a', oak);
+        run(30000);
+        expect(rosterBubbleOf('a')).toEqual({ line: 'Working: Test Oak', tone: SPEECH_TONE.PLAIN });
+    });
+
+    it('⭐ a missing tool: red', () => {
+        const oak = put('hba_axe_oak', 600, 600);
+        BoardState.setFlag('a', { x: oak.x, y: oak.y, pinnedTo: oak.id, plantedAt: 1 });
+        run(1200);
+        expect(tone('a')).toBe(SPEECH_TONE.CANT);
+    });
+
+    it('⭐ missing ingredients: gold (the guild may make them)', () => {
+        const anvil = put('hba_anvil', 600, 600);
+        send('a', anvil);
+        run(1200);
+        expect(rosterBubbleLine('a')).toMatch(/^Test Anvil: Needs /);
+        expect(tone('a')).toBe(SPEECH_TONE.ATTENTION);
+    });
+
+    it('waiting for a Token to come back, or healing: gold', () => {
+        send('a', put('hba_rest', 600, 600));
+        run(30000);
+        expect(rosterBubbleOf('a')).toEqual({ line: 'Waiting for Test Berry', tone: SPEECH_TONE.ATTENTION });
+        GameState.state.heroes[1].status = 'wounded';
+        GameState.state.heroes[1].woundedRemainingMs = 65000;
+        expect(rosterBubbleOf('b')).toEqual({ line: 'Healing 1m 5s', tone: SPEECH_TONE.ATTENTION });
+    });
+
+    it('a Stump with no Forest of its own: red (a Forest must be placed)', () => {
+        send('a', put('hba_tree', 600, 600));
+        run(30000);
+        expect(tone('a')).toBe(SPEECH_TONE.CANT);
+    });
+});
+
 describe('the hero bar’s words for a hero at work (the flag has no tooltip: brief 830 D3)', () => {
     it('a Token stuck under its hero: what it needs, not Working', () => {
         const anvil = put('hba_anvil', 600, 600);
@@ -227,7 +272,7 @@ describe('the hero bar’s words for a hero at work (the flag has no tooltip: br
 });
 
 describe('on the bar', () => {
-    it('draws no alert mark, for no order or a wound alike: the hover bubble’s tone says it', () => {
+    it('draws no alert mark, for no order or a wound alike: the hover bubble’s tone says it (a wound heals by itself: gold)', () => {
         GameState.state.heroes[1].status = 'wounded';
         GameState.state.heroes[1].woundedRemainingMs = 1000;
         const view = mountBar();
@@ -240,7 +285,7 @@ describe('on the bar', () => {
             expect(srcs).not.toContain(PROBLEM_SPRITE[SEVERITY.CANT]);
         }
         fireEvent.mouseEnter(figure(view, 'b'));
-        expect(figure(view, 'b').querySelector('[data-dock-status-bubble]').getAttribute('data-speech-tone')).toBe(SPEECH_TONE.CANT);
+        expect(figure(view, 'b').querySelector('[data-dock-status-bubble]').getAttribute('data-speech-tone')).toBe(SPEECH_TONE.ATTENTION);
         expect(figure(view, 'b').querySelector('[data-dock-name]').textContent).toBe('b');
     });
 

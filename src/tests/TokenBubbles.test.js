@@ -25,7 +25,7 @@ import { WorkBarTrack } from '../ui/components/board/WorkBarLayer.jsx';
 import { BAR } from '../ui/components/board/matMarks.js';
 import { bubbleOutputOf } from '../ui/components/board/RecipeBubble.jsx';
 import { isCapSeen, resetCapSeen } from '../ui/components/board/capSeen.js';
-import { PROBLEM_SPRITE, SEVERITY } from '../ui/components/board/problemMark.js';
+import { SEVERITY } from '../ui/components/board/problemMark.js';
 import { STEP_MS } from '../ui/components/board/frameClock.js';
 import { boardScaleAt } from '../ui/components/base/TokenSprite.jsx';
 import { restHover } from './fixtures/hoverRest.js';
@@ -135,9 +135,10 @@ describe('⭐ at rest: the marks, nothing else', () => {
         expect(drawn(container)).toEqual([]);
     });
 
-    it('⭐ a worked Token with a problem: one mark in its centre, as nobody working it would', () => {
+    it('⭐ a worked Token with a problem: one reason bubble over its art, as nobody working it would', () => {
         const { container } = mount(bub({ token: worked({ alert: ALERT.INPUTS }) }));
-        expect(container.querySelectorAll('[data-bubble-row="centre"] [data-problem-mark]')).toHaveLength(1);
+        expect(container.querySelectorAll('[data-token-speech] [data-problem-mark]')).toHaveLength(1);
+        expect(centre(container)).toBeNull();
     });
 
     it('nothing while the Token is dragged', () => {
@@ -250,31 +251,29 @@ describe('⭐ the centre: one thing at a time', () => {
     const unset = (extra = {}) => ({ show: true, pulsing: true, recipe: null, onClick: vi.fn(), ...extra });
     const chosen = (extra = {}) => ({ show: true, pulsing: false, recipe: { name: 'R', outputs: [{ itemId: 'fixture_glowcap' }] }, onClick: vi.fn(), ...extra });
 
-    it('⭐ the \'!\' is in the Token\'s centre, still, at the Token\'s art-pixel size, with a hard shadow', () => {
+    it('⭐ no \'!\' in the Token\'s centre: the reason is a bubble over the art, still, its tail on the art', () => {
         vi.useFakeTimers();
         const { container } = mount(bub({ token: worked({ heroId: null, alert: ALERT.INPUTS }), artUnit: 2 }));
-        const row = centre(container);
-        expect(parseFloat(row.style.width)).toBe(128);
-        expect(parseFloat(row.style.top)).toBe(64);
-        expect(row.style.transform).toContain('translateY(-50%)');
-        expect(row.firstElementChild).toBe(mark(container));
-        expect(mark(container).style.width).toBe('32px');
-        expect(mark(container).style.filter).toBe('drop-shadow(2px 2px 0 #000)');
+        expect(centre(container)).toBeNull();
+        const m = mark(container);
+        expect(m.closest('[data-token-speech]')).not.toBeNull();
+        expect(m.querySelector('[data-speech-tail]')).not.toBeNull();
+        expect(m.className).toContain('pointer-events-none');
         // Still: nothing moves it, and nothing is scheduled to.
         advance(3000);
-        expect(mark(container).style.transform).toBe('');
+        expect(m.style.transform).toBe('');
         expect(vi.getTimerCount()).toBe(0);
         expect(container.querySelector('[data-bubble-row="above"]')).toBeNull();
     });
 
-    it('⭐ a pick missing is said over the Token at rest and at the rest, never in the centre; a real problem keeps its "!"', () => {
+    it('⭐ a pick missing is said over the Token at rest and at the rest, never in the centre; a real problem keeps its reason', () => {
         for (const [gear, alert] of [[unset(), null], [unset({ isFoundation: true }), null], [chosen(), ALERT.INPUTS], [chosen(), ALERT.NO_ROOM], [chosen(), null]]) {
             const token = worked({ heroId: null, alert });
             const { container, rerender } = mount(bub({ token, gear, artUnit: 2, skill: 'mining' }));
             const picks = () => container.querySelectorAll('[data-token-speech] [data-pick]');
             expect(centre(container)?.querySelector('[data-pick]') ?? null).toBeNull();
             expect(picks()).toHaveLength(gear.pulsing ? 1 : 0);
-            // A choice waiting draws no '!': its bubble says it alone.
+            // A choice waiting draws no reason: its Pick bubble says it alone.
             expect(mark(container)?.getAttribute('data-problem-mark') ?? null).toBe(alert);
             rerender(tree(bub({ token, gear, artUnit: 2, skill: 'mining', isHovered: true })));
             expect(picks()).toHaveLength(gear.pulsing ? 1 : 0);
@@ -297,13 +296,13 @@ describe('⭐ the centre: one thing at a time', () => {
         }
     });
 
-    it('a real problem takes the centre from the skill icon', () => {
+    it('a real problem is said over the art and leaves the centre to the skill icon', () => {
         const { container } = mount(bub({ token: worked({ heroId: null, alert: ALERT.NO_ROOM }), gear: unset(), skill: 'mining', isHovered: true }));
         expect(mark(container).getAttribute('data-problem-mark')).toBe(ALERT.NO_ROOM);
-        expect(container.querySelector('[data-pick-skill]')).toBeNull();
+        expect(centre(container).querySelector('[data-pick-skill="mining"]')).not.toBeNull();
     });
 
-    it('⭐ marked for demolition: its badge in the centre the whole time, over any \'!\', and no pick', () => {
+    it('⭐ marked for demolition: its badge in the centre the whole time, no reason, and no pick', () => {
         const { container, rerender } = mount(bub({ token: worked({ heroId: null, alert: ALERT.NO_ROOM }), marked: true, gear: unset() }));
         expect(centre(container).querySelector('[data-demolish-badge]')).not.toBeNull();
         expect(mark(container)).toBeNull();
@@ -314,7 +313,7 @@ describe('⭐ the centre: one thing at a time', () => {
         expect(container.querySelector('[data-demolish-badge]')).toBeNull();
     });
 
-    it('⭐ an enemy’s health bar and its \'!\' show together: the bar no longer hides the mark', () => {
+    it('⭐ an enemy’s health bar and its reason show together', () => {
         const enemy = { typeId: 'fixture_enemy', instanceId: 'tok_r', heroId: null, alert: ALERT.NO_ROOM, usesRemaining: 3 };
         const { container } = mount(bub({ token: enemy, isHovered: true, artUnit: 2 }));
         expect(container.querySelector('[data-health-bar="enemy"]')).not.toBeNull();
@@ -327,7 +326,7 @@ describe('⭐ the centre: one thing at a time', () => {
     });
 });
 
-describe('⭐ the problem mark on a Token', () => {
+describe('⭐ the reason bubble on a Token', () => {
     beforeAll(() => {
         registerItems({
             fixture_stuck_seed: { id: 'fixture_stuck_seed', name: 'Fixture Seed', type: 'resource' },
@@ -335,7 +334,7 @@ describe('⭐ the problem mark on a Token', () => {
         });
     });
 
-    it('⭐ no tooltip: hovering the mark shows nothing', () => {
+    it('⭐ no tooltip: hovering the bubble shows nothing', () => {
         const { container } = mount(bub({ token: worked({ heroId: null, alert: ALERT.NO_ROOM }) }));
         fireEvent.pointerEnter(mark(container));
         fireEvent.mouseEnter(mark(container));
@@ -344,22 +343,24 @@ describe('⭐ the problem mark on a Token', () => {
         expect(mark(container).getAttribute('title')).toBeNull();
     });
 
-    it('a spawner short of items: a yellow mark; red with no room; yellow at a full Token cap', () => {
+    it('⭐ a spawner short of items: gold, naming them; red with no room; gold at a full Token cap', () => {
         const { container } = mount(bub({ token: worked({ heroId: null }) }));
         expect(mark(container)).toBeNull();
         say(ALERT.SPAWN_NEEDS_ITEM, ['fixture_stuck_seed', 'fixture_stuck_water']);
         expect(mark(container).getAttribute('data-problem-severity')).toBe(SEVERITY.WAITING);
-        expect(mark(container).getAttribute('src')).toBe(PROBLEM_SPRITE[SEVERITY.WAITING]);
+        expect(mark(container).getAttribute('data-speech-tone')).toBe('attention');
+        expect(mark(container).textContent).toBe('Needs Fixture Seed and Fixture Water');
         say(ALERT.SPAWN_NO_ROOM);
-        expect(mark(container).getAttribute('src')).toBe(PROBLEM_SPRITE[SEVERITY.CANT]);
+        expect(mark(container).getAttribute('data-speech-tone')).toBe('cant');
+        expect(mark(container).textContent).toBe('No room');
         say(ALERT.SPAWN_MAT_FULL);
         expect(mark(container).getAttribute('data-problem-severity')).toBe(SEVERITY.WAITING);
-        expect(mark(container).getAttribute('src')).toBe(PROBLEM_SPRITE[SEVERITY.WAITING]);
+        expect(mark(container).getAttribute('data-speech-tone')).toBe('attention');
         say(null);
         expect(mark(container)).toBeNull();
     });
 
-    it('⭐ a full Token cap’s \'!\' goes once the pointer rests on that spawner, and comes back only after the cap frees and fills again', () => {
+    it('⭐ a full Token cap’s reason goes once the pointer rests on that spawner, and comes back only after the cap frees and fills again', () => {
         const props = { token: worked({ heroId: null }) };
         const { container, rerender } = mount(bub(props));
         say(ALERT.SPAWN_MAT_FULL);
@@ -398,20 +399,22 @@ describe('⭐ the problem mark on a Token', () => {
         expect(mark(container).getAttribute('data-problem-mark')).toBe(ALERT.SPAWN_NEEDS_ITEM);
     });
 
-    it('⭐ a Stump with no Forest in reach, or stopped for want of a seedling: a yellow mark (brief 230 S2a)', () => {
+    it('⭐ a Stump with no Forest in reach: red (a Forest must be placed); stopped for want of a seedling: gold, naming it', () => {
         const grow = (alert, needs = []) => act(() => {
             EventBus.publish(BOARD_EVENTS.GROWTH_ALERT_CHANGED, { instanceId: 'tok_r', alert, needs });
         });
         const { container } = mount(bub({ token: worked({ heroId: null }) }));
         grow(ALERT.GROW_NEEDS_NEARBY, ['fixture_b13_forest']);
-        expect(mark(container).getAttribute('data-problem-severity')).toBe(SEVERITY.WAITING);
+        expect(mark(container).getAttribute('data-problem-severity')).toBe(SEVERITY.CANT);
         grow(ALERT.GROW_NEEDS_ITEM, ['fixture_stuck_seed']);
         expect(mark(container).getAttribute('data-problem-mark')).toBe(ALERT.GROW_NEEDS_ITEM);
+        expect(mark(container).getAttribute('data-problem-severity')).toBe(SEVERITY.WAITING);
+        expect(mark(container).textContent).toBe('Needs Fixture Seed');
         grow(null);
         expect(mark(container)).toBeNull();
     });
 
-    it('⭐ an unset station, shrine, Field, Foundation, Hideout or Laboratory: no "!"; a gold bubble says what to pick', () => {
+    it('⭐ an unset station, shrine, Field, Foundation, Hideout or Laboratory: no reason; a gold bubble says what to pick', () => {
         const cases = [
             [{}, 'smithing', 'Pick Recipe'],
             [{}, 'faith', 'Pick Prayer'],
@@ -435,20 +438,13 @@ describe('⭐ the problem mark on a Token', () => {
         expect(container.querySelector('[data-token-speech]')).toBeNull();
     });
 
-    it('a mark a click does not fix does nothing on click but still grabs the Token on a press', () => {
-        const grab = vi.fn();
-        const onClick = vi.fn();
-        const { container } = mount(bub({
-            token: worked({ heroId: null, alert: ALERT.NO_ROOM }), dragProps: { onPointerDown: grab },
-            gear: { show: true, pulsing: false, recipe: { name: 'R' }, onClick }
-        }));
-        fireEvent.click(mark(container));
-        expect(onClick).not.toHaveBeenCalled();
-        fireEvent.pointerDown(mark(container));
-        expect(grab).toHaveBeenCalledTimes(1);
+    it('the reason bubble takes no pointer: a press goes through to the Token beneath', () => {
+        const { container } = mount(bub({ token: worked({ heroId: null, alert: ALERT.NO_ROOM }) }));
+        expect(mark(container).className).toContain('pointer-events-none');
+        expect(mark(container).closest('[data-token-speech]').className).toContain('pointer-events-none');
     });
 
-    it('a can’t beats a waiting: one mark, red', () => {
+    it('⭐ one bubble, the worst: a can’t beats a waiting, red', () => {
         const { container } = mount(bub({ token: worked({ heroId: null, alert: ALERT.INPUTS }) }));
         say(ALERT.SPAWN_NO_ROOM);
         expect(container.querySelectorAll('[data-problem-mark]')).toHaveLength(1);
@@ -501,19 +497,15 @@ describe('no charge number floats', () => {
 });
 
 describe('⭐ no tooltips, and grabbing', () => {
-    it('⭐ hovering the demolition mark shows no tooltip; pressing it or the mark reaches the Token’s drag handle', () => {
+    it('⭐ hovering the demolition mark shows no tooltip; pressing it reaches the Token’s drag handle', () => {
         const onPointerDown = vi.fn();
-        const { container, rerender } = mount(bub({ token: worked({ heroId: null }), marked: true, dragProps: { onPointerDown } }));
+        const { container } = mount(bub({ token: worked({ heroId: null }), marked: true, dragProps: { onPointerDown } }));
         const badge = container.querySelector('[data-bubble="marked"]');
         fireEvent.pointerEnter(badge);
         expect(document.body.querySelector('[data-bubble-tip]')).toBeNull();
         expect(document.body.querySelector('[data-tooltip]')).toBeNull();
         expect(container.querySelector('[title]')).toBeNull();
         fireEvent.pointerDown(badge);
-        expect(onPointerDown).toHaveBeenCalledTimes(1);
-        rerender(tree(bub({ token: worked({ heroId: null, alert: ALERT.INPUTS }), dragProps: { onPointerDown } })));
-        onPointerDown.mockClear();
-        fireEvent.pointerDown(mark(container));
         expect(onPointerDown).toHaveBeenCalledTimes(1);
     });
 
@@ -587,16 +579,16 @@ describe('on the mat (MatToken)', () => {
         expect(label.className).toContain('gi-name-shimmer');
     });
 
-    it('⭐ the mark is drawn in the centre at the Token’s own art-pixel size', () => {
+    it('⭐ a station out of an input says what it needs, in gold, over its art, at rest', () => {
         const station = put('fixture_consumer');
         station.alert = ALERT.INPUTS;
         const { container } = mount(h(MatBoard));
         const o = container.querySelector(`[data-token-overlay="${station.id}"]`);
-        const m = o.querySelector('[data-bubble-row="centre"] [data-problem-mark]');
+        const m = o.querySelector('[data-token-speech] [data-problem-mark]');
         expect(m.getAttribute('data-problem-severity')).toBe(SEVERITY.WAITING);
-        expect(parseFloat(m.style.width)).toBe(16 * boardScaleAt(1));
-        expect(parseFloat(m.style.height)).toBe(16 * boardScaleAt(1));
-        expect(m.style.imageRendering).toBe('pixelated');
+        expect(m.getAttribute('data-speech-tone')).toBe('attention');
+        expect(m.textContent).toMatch(/^Needs /);
+        expect(o.querySelector('[data-bubble-row="centre"]')).toBeNull();
     });
 
     it('⭐ resting on a Token: no title text and no tooltip anywhere on the mat', () => {

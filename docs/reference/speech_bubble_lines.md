@@ -12,7 +12,7 @@ becomes "Oak Tree". The game shows bubble text in capitals if the all-caps setti
 - **Dropped (FB-21)** — the hero no longer says it. The wording is still in the game, so any
   dropped line can be switched back on with a one-line change.
 - **Retired (information layers)** — heroes no longer speak about a Token's problems: the
-  Token's problem mark (yellow while it waits, red when it can't) and the mark's hover say what is
+  Token's reason bubble (gold while it waits, red when it can't, brief 1160 P2) says what is
   wrong ([concept_info_layers.md](../active/concept_info_layers.md)). The wording is kept in
   code as a record (`blockedText` in `heroBubbles.js`).
 - **Unsure — owner to decide** — kept for now; we'd like your call.
@@ -27,8 +27,9 @@ live in the game data (`data/*.json`); they are all in code.
 ## 1. The hero is stuck on a Token (problem lines) — all retired
 
 These used to show while the problem lasted. Since the information layers (brief 120) the
-Token's problem mark says each of these instead, and its hover gives the exact reason
-(`problemText` in `src/ui/components/board/problemMark.js`).
+Token says each of these instead; since brief 1160 P2 in a reason bubble over its art at rest
+(`problemShort`), and the card's line in full (`problemText`, both in
+`src/ui/components/board/problemMark.js`).
 
 | # | Line | When it appears | Status |
 |---|---|---|---|
@@ -43,27 +44,37 @@ Token's problem mark says each of these instead, and its hover gives the exact r
 | 9 | Choose a recipe for {token}. | A hero is on a station that has no recipe chosen. *(The Q1 line.)* | **Dropped (FB-21)** — after Q1 you ruled that an unset station shows only its gear, with no alert: it is waiting, not broken. The hero now keeps quiet too, to match. Rare anyway: heroes don't go to unset stations, so this only happened if a recipe was cleared while a hero was working. **Retired** with the rest: the yellow mark says "Choose a recipe". |
 | 10 | Choose what to build on {token}. | The same for a Foundation with nothing chosen. | **Dropped (FB-21)** — the same ruling covered Foundations ("Choose what to build" alert replaced by the gear), so we treated it the same way. **Retired** with the rest: the yellow mark says "Choose what to build". |
 
-### What the problem mark's hover says instead
+### What the Token's reason bubble says instead
 
-One mark per Token, at its centre. Its hover says exactly what, read the moment the pointer
-arrives. A red problem beats a yellow one when a Token has both.
+One bubble per Token, over its art, at rest, until the problem is solved: the worst of its
+problems (a red one beats a gold one). **Gold** waits: it clears by itself. **Red** can't: it
+stays until the player acts. While a hero stands at the Token, the Token speaks for both. The
+card's line says the same in full, in the same colour.
 
-| Problem | Mark | Hover |
+| Problem | Tone | Bubble (the card's line in full) |
 |---|---|---|
-| Out of the items it uses (line 1, 2) | yellow | Needs {items} (or "Needs items") |
-| A Token it needs is not beside it (3, 4) | yellow | Needs {a Pickaxe and an Anvil} nearby (or "Nothing to make") |
-| Too few charges for a cycle (5) | yellow | Too few charges left / Too few charges on the {Tag} nearby |
-| Nothing chosen on a station (9) | yellow | Choose a recipe (a click opens the recipe list) |
-| Nothing chosen on a Foundation (10) | yellow | Choose what to build (a click opens the list) |
-| A spawner short of an item | yellow | Needs {items} to spawn |
-| What it makes has nowhere to go (6) | red | No room for what it makes / Token cap full / No room to build here (a Foundation) |
-| The hero's level is too low (7) | red | Needs {Skill} {level}/99 |
+| Out of the items it uses (line 1, 2) | gold | Needs {items} |
+| A Token it needs is not beside it (3, 4) | red | Needs {a Pickaxe and an Anvil} nearby (or "Nothing to make") |
+| Too few charges for a cycle (5) | red | Too few charges left |
+| Nothing chosen on a station, Foundation, Hideout, Laboratory (9, 10) | gold | the "Pick ..." bubble (brief 1060), not a reason |
+| A spawner short of an item | gold | Needs {items} (Needs {items} to spawn) |
+| A Stump or Field short of a seedling or seed | gold | Needs {items} (Needs {items} to grow / to sow) |
+| A Stump with no Forest of its own | red | Needs its own {Forest} to grow |
+| A camp guarded | gold | Guarded (Guarded: beat the {guard} on {camp} to rob it again) |
+| A Laboratory's kind fully mastered | red | Fully mastered (… choose another kind) |
+| A Foundation set to build what cannot stand there | red | Can’t be built here |
+| What it makes has nowhere to go (6) | red | No room (No room for what it makes / No room to build here) |
+| A station at the mat's Token cap (clears as Tokens leave) | gold | Token cap full |
+| A spawner with nowhere to put a spawn | red | No room (No room to spawn) |
+| A spawner at the mat's Token cap | gold | Token cap full |
+| The hero's level is too low (7) | red | Needs {Skill} {level} |
 | The hero lacks the skill (8) | red | Needs the {Skill} skill |
-| The hero on it holds no tool for it (a pickaxe put down mid-work; the hero then lets go) | red | Needs {Pickaxe} / Needs {Iron Pickaxe or better} |
-| A spawner with nowhere to put a spawn | red | No room to spawn |
-| A spawner at the mat's Token cap | red | Token cap full |
+| The hero holds no tool for it | red | Needs {Pickaxe} / Needs {Iron Pickaxe or better} |
+| A hero at a water above their fishing level | red | Needs {Skill} {level} |
+| Bait or arrows: the hero carries some, the Bank is out | gold | Needs {item} |
+| Bait or arrows the hero does not carry | red | Needs {item} |
 
-Every problem the engine raises has a mark. A resting Token is not a problem: it is drawn greyed, with no mark.
+A resting Token is not a problem: it is drawn greyed, with no bubble.
 
 ## 2. Moments (things that happened)
 
@@ -78,13 +89,13 @@ once; the oldest moment gives way.
 | 14 | *(retired)* | Was said when a hero's flag, dropped on a Token they could not work, stood there as an area flag instead. Since hero orders (brief 260) such a drop is **refused**: the hero keeps the order they had, and the reason shows as callout C3 over the Token ("Needs Pickaxe", "Mining level too low (needs 25)", "Nothing to work here"); while you drag, the same words show in a red bubble over the Token under the pointer. | **Retired** (hero orders) |
 | 15 | *(a popup now)* {token} used up | **No longer a hero line**: a Token that runs out of charges and leaves the mat says "Oak Forest used up" as a popup where it stood, whoever spent it, hero or not (brief 795 M1). An enemy still gets line 17. | **Moved to a popup** |
 | 16 | Waiting for {enemy}. | Said instead of line 12 when the hero goes idle because the fight they were sent to is another hero's: every fight is one-on-one (brief 220 C5), so they wait beside the enemy and take it the moment it is free. | Kept |
-| 16a | I need a job. | Said instead of line 12 when the Token the hero was ordered onto is gone for good (used up with nothing coming back, removed or demolished): they idle at its last spot with the "needs a job" mark until given a new order (brief 260 O1). A hero sent to a spot says nothing on arriving. "Waiting for {Token}." (line 16) is also said by a hero ordered onto a Token another hero works. | Kept |
+| 16a | *(retired)* | Was "I need a job.", said when the Token the hero was ordered onto is gone for good. Since brief 1160 P2 a hero with no task (at the Guild Hall, at a spot, their job gone) wears a gold **Idle** bubble at rest instead, until given a new order. A hero sent to a spot says nothing on arriving. "Waiting for {Token}." (line 16) is also said by a hero ordered onto a Token another hero works. | **Retired** |
 | 16b | *(nothing)* | A gatherer whose node is resting (a vein refilling, a tree growing back) goes quiet instead of saying line 12: they wait silently and work it the moment it is back; the job flag's hover and the roster say "Waiting for Copper Vein" (brief 230 S1b, owner 2026-10-24). | **Silent by ruling** |
 | 17 | {enemy} Beaten | The hero who beat an enemy says it (brief 220 C5). Shows for **3 seconds**, one line per kind. | Kept |
 | 18 | {status}! | A status lands on the hero in a fight ("Venom!"), over their health bar (brief 360 C3). Shows for about **2 seconds**, one line per status, so stacks landing hit after hit keep one bubble. | Kept |
-| 19 | My {item} broke! | The tool or weapon in the hero's hands broke as a cycle ended ("My Rusty Woodaxe broke!"; brief 480 L1, brief 795 M1), in the gold "look here" frame: the hero stops. A **waiting bubble**: it stays until you hover or click it, or until the hero holds a working tool of that kind again (any weapon, for a weapon) or is given another job; the Token's "!" stays until it is fixed. It stands for line 12 or 16a. A waiting bubble never gives way to a timed line. Not saved: a load brings it back for a hero still ordered onto work they now lack the tool for, worded with the tool's kind ("My Woodaxe broke!"). Not said during time away (the summary's news lists it), but it stands once the summary is closed. | Kept |
+| 19 | My {item} broke! | The tool or weapon in the hero's hands broke as a cycle ended ("My Rusty Woodaxe broke!"; brief 480 L1, brief 795 M1), in the red "can't" frame: the hero stops. A **waiting bubble**: it stays until you hover or click it, or until the hero holds a working tool of that kind again (any weapon, for a weapon) or is given another job; the Token says "Needs {tool}" in red until it is fixed, and while the hero stands at it only the Token speaks. It stands for line 12 or 16a. A waiting bubble never gives way to a timed line. Not saved: a load brings it back for a hero still ordered onto work they now lack the tool for, worded with the tool's kind ("My Woodaxe broke!"). Not said during time away (the summary's news lists it), but it stands once the summary is closed. | Kept |
 | 20 | Recovered, ready to work! | A hero back from a wound (brief 795 M2), in the gold "look here" frame. A **waiting bubble**: it stays until you hover or click it, or until the hero starts work again (or is wounded again). Not rebuilt on a load: it is news of a moment. | Kept |
-| 21 | Needs {item} | The hero's work stops for want of an item: a station out of Coal or Food, run dry or never stocked ("Needs Coal"; brief 795 M2), in the red "can't" frame. One line per item. A **waiting bubble**: it stays until you hover or click it, or until the Bank (or loot on the floor) holds as many as the work takes, or the hero is given another job or sent home (a knock-out too); the Token's "!" stays until it is fixed. A hero who leaves for other work does not say it. Not saved: a load brings it back for a hero still ordered onto a station short of it. Arrows, bait and seed will say it the same way when their work stops for them. | Kept |
+| 21 | Needs {item} | The hero's work stops for want of an item: a station out of Coal or Food, run dry or never stocked ("Needs Coal"; brief 795 M2), in the gold "waiting" frame (red for bait or arrows the hero does not carry). One line per item. A **waiting bubble**: it stays until you hover or click it, or until the Bank (or loot on the floor) holds as many as the work takes, or the hero is given another job or sent home (a knock-out too); the Token says it too until it is fixed, and while the hero stands at it only the Token speaks. A hero who leaves for other work does not say it. Not saved: a load brings it back for a hero still ordered onto a station short of it. Arrows, bait and seed will say it the same way when their work stops for them. | Kept |
 
 ## 3. Callouts (not speech bubbles)
 
@@ -111,6 +122,6 @@ charges corner.
 
 No exclamation marks pop up for a spawned Token, a Token that ran dry or a restock.
 "Hero went elsewhere" (a notification when a hero left a Token with a fixable problem) is gone
-too, with no speech line either: the hero just moves on. A stuck Token shows its red outline,
-its work bar held grey, and one problem mark (yellow waiting, red can't) whose hover says what
-is wrong; nobody speaks lines 1-8.
+too, with no speech line either: the hero just moves on. A stuck Token shows its work bar held
+grey and one reason bubble (gold waiting, red can't) saying what is wrong; nobody speaks lines
+1-8. The "Needs Pickaxe" and "Needs Oak Seedling" callouts said every 8 seconds are gone too.

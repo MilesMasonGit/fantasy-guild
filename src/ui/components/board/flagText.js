@@ -14,7 +14,9 @@ import { skipHint } from './boardConstants.js';
 import { ALERT } from '../../../systems/board/boardEvents.js';
 import { workConfigOf } from '../../../systems/board/StationRecipe.js';
 import { levelNeed, heroLevel } from '../../../systems/core/levelNeed.js';
-import { problemOf, problemText } from './problemMark.js';
+import { problemOf, problemText, toneOfSeverity } from './problemMark.js';
+import { SPEECH_TONE } from './speechTone.js';
+import { bubblesOf } from './speechBubbles.js';
 import { t } from '../../../i18n/index.js';
 import { countdownText } from '../../../utils/Formatters.js';
 
@@ -144,30 +146,60 @@ export function rosterAlertOf(heroId) {
     return playerMustAct(heroId) ? ROSTER_ALERT.ACT : null;
 }
 
-/** "Iron Forge: Needs Coal": a Token and exactly what it lacks, or null when it is no such problem. */
+/**
+ * "Iron Forge: Needs Coal": a Token and exactly what it lacks, in its tone, or null when it is no
+ * such problem.
+ */
 function stuckLine(typeId, instanceId, stuck) {
-    const problem = problemOf(stuck);
-    return problem ? `${tokenName(typeId)}: ${problemText(problem, instanceId)}` : null;
+    const problem = problemOf({ ...stuck, typeId });
+    return problem ? { line: `${tokenName(typeId)}: ${problemText(problem, instanceId)}`, tone: toneOfSeverity(problem.severity) } : null;
+}
+
+const plain = (line) => ({ line, tone: SPEECH_TONE.PLAIN });
+const gold = (line) => ({ line, tone: SPEECH_TONE.ATTENTION });
+
+/**
+ * {@link flagStatusLine} in its tone: gold for a hero with no task, waiting or healing (all clear
+ * by themselves, or are "Idle"), plain for one at work, walking or heading home.
+ */
+function statusBubble(heroId, s) {
+    const line = flagStatusLine(heroId);
+    if (healingLeftMs(heroId) != null) return gold(line);
+    if (s.state === 'working' || s.state === 'walking' || s.state === 'returning') return plain(line);
+    return gold(line);
 }
 
 /**
- * What the hover bubble says: {@link flagStatusLine}, except where that would only say "Idle" or
- * "Working" of a hero who is stuck, where it says what is in the way. Read live.
+ * What the hover bubble says, and its tone: {@link flagStatusLine}, except where that would only
+ * say "Idle" or "Working" of a hero who is stuck, where it says what is in the way, gold while it
+ * will clear by itself and red while only the player can clear it. Read live.
+ * @returns {{line: string, tone: string}}
  */
-export function rosterBubbleLine(heroId) {
+export function rosterBubbleOf(heroId) {
     const s = Flags.statusOf(heroId);
-    if (healingLeftMs(heroId) != null || s.order !== 'token') return flagStatusLine(heroId);
+    if (healingLeftMs(heroId) != null || s.order !== 'token') return statusBubble(heroId, s);
     if (s.instanceId) {
         const instance = BoardState.getTokenById(s.instanceId);
-        return (instance && stuckLine(instance.typeId, instance.id, { alert: instance.alert })) || flagStatusLine(heroId);
+        return (instance && stuckLine(instance.typeId, instance.id, { alert: instance.alert })) || statusBubble(heroId, s);
     }
-    if (Flags.waitingOf(heroId)) return flagStatusLine(heroId);
+    if (Flags.waitingOf(heroId)) return statusBubble(heroId, s);
     const skip = Flags.skipsOfHero(heroId).find(sk => sk.reason !== Flags.SKIP.CLAIMED);
-    if (skip) return stuckLine(skip.typeId, skip.instanceId, { alert: skip.reason }) || skipLine(skip);
+    if (skip) {
+        const stuck = stuckLine(skip.typeId, skip.instanceId, { alert: skip.reason });
+        if (stuck) return stuck;
+        // Bait, arrows, a fishing level: the hero's own need says how bad it is.
+        const said = bubblesOf(heroId).find(b => b.about === skip.instanceId);
+        return { line: skipLine(skip), tone: said?.tone === SPEECH_TONE.ATTENTION ? SPEECH_TONE.ATTENTION : SPEECH_TONE.CANT };
+    }
     const pinned = s.campId ? null : Flags.pinnedTokenOf(heroId);
-    if (!pinned) return flagStatusLine(heroId);
+    if (!pinned) return statusBubble(heroId, s);
     return stuckLine(pinned.typeId, pinned.id, { growth: Growth.growthAlertOf(pinned.id) })
-        || t('orders.nothingAt', { token: tokenName(pinned.typeId) });
+        || gold(t('orders.nothingAt', { token: tokenName(pinned.typeId) }));
+}
+
+/** The words of {@link rosterBubbleOf}. Read live. */
+export function rosterBubbleLine(heroId) {
+    return rosterBubbleOf(heroId).line;
 }
 
 /**

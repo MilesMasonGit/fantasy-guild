@@ -179,7 +179,7 @@ describe('⭐ no hover tooltip on the mat (guard)', () => {
     /** What the mat draws on and over its Tokens, heroes aside (off the mat panels keep theirs). */
     const MAT_FILES = [
         'ui/components/board/MatBoard.jsx', 'ui/components/board/MatToken.jsx', 'ui/components/board/TokenBubbles.jsx',
-        'ui/components/board/TokenBadges.jsx', 'ui/components/board/ProblemMark.jsx', 'ui/components/board/Bubble.jsx',
+        'ui/components/board/TokenBadges.jsx', 'ui/components/board/Bubble.jsx',
         'ui/components/board/FlagLayer.jsx', 'ui/components/board/WorkBarLayer.jsx', 'ui/components/board/RecipeBubble.jsx',
         'ui/components/board/CampReachRing.jsx'
     ];

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { MAT_Z } from './matLayers.js';
-import { addMoment, liveMoments, stackOf, momentText, speaksMoment, idleMomentOf, BEATEN_TTL_MS } from './heroSpeech.js';
+import { addMoment, liveMoments, heroLinesOf, momentText, speaksMoment, idleMomentOf, BEATEN_TTL_MS } from './heroSpeech.js';
 import { raiseBubble, dismissBubble, bubblesOf, registerRebuild, startSpeechBubbles, subscribeBubbles, bubblesVersion } from './speechBubbles.js';
 import { gearBrokeSpecOf, rebuildGearBroke, recoveredSpec, raiseNeedsItem, rebuildNeedsItem, saysWhyStopped, raiseNeedsLevel, raiseNoFish } from './heroNeeds.js';
 import { floatsOf, anyFloats, subscribeFloats } from './levelUpFloats.js';
@@ -27,6 +27,7 @@ import { momentTone } from './speechTone.js';
 import { plateUnit } from './matMarks.js';
 import { subscribeHints, hintsShowing } from './dragHints.js';
 import { onPoll } from './frameClock.js';
+import { t as tr } from '../../../i18n/index.js';
 
 /** How often lines are re-read and expired ones cleared. */
 const REFRESH_MS = 500;
@@ -60,10 +61,11 @@ const guessSize = (stack, floats, unit) => {
  * A hero who has just levelled a skill has its icon and number floating at the top of their
  * stack (`levelUpFloats.js`, `LevelUpFloat.jsx`), drawn with the speech so it follows the hero
  * and is kept off the other stacks the same way.
- * Heroes speak of **moments** (going idle, a job gone for good, an enemy the hero beat), timed and
- * gone by themselves (`heroSpeech.js`), and of what waits for the player (gear that broke, back
- * from a wound, a station out of Coal: `heroNeeds.js`), until hovered, clicked or no longer needed. A Token's problem is never spoken: its problem
- * mark and the mark's hover say it. Routine moments are filtered out by `speaksMoment`,
+ * Heroes speak of **moments** (going idle, an enemy the hero beat), timed and gone by themselves
+ * (`heroSpeech.js`), and of what waits for the player (gear that broke, back from a wound, a
+ * station out of Coal: `heroNeeds.js`), until hovered, clicked or no longer needed. A need about
+ * the Token a hero stands at is that Token's reason bubble's to say, so the hero says it only away
+ * from it. A hero with no task wears a gold "Idle" bubble at rest. Routine moments are filtered out by `speaksMoment`,
  * and every line with its status is listed in `docs/reference/speech_bubble_lines.md`.
  * Stacks are kept off each other and inside the mat (`bubbleLayout.js`); a nudged stack's
  * little tail still points at its hero.
@@ -135,7 +137,7 @@ export const HeroBubbleLayer = ({ heroes }) => {
             }, UI_LISTENER),
             // Their station is out of an input: they say which until it is back in the Bank.
             EventBus.subscribe(BOARD_EVENTS.INPUT_NEEDED, (p) => {
-                if (p?.heroId && p.itemId) raiseNeedsItem(p.heroId, p.itemId, { quantity: p.needed, carried: p.carried === true, leftFrom: p.left ? p.instanceId : null });
+                if (p?.heroId && p.itemId) raiseNeedsItem(p.heroId, p.itemId, { quantity: p.needed, carried: p.carried === true, leftFrom: p.left ? p.instanceId : null, about: p.instanceId ?? null });
             }, UI_LISTENER),
             // The fish at their water are above them: they say the level they need.
             EventBus.subscribe(BOARD_EVENTS.CATCH_NEEDS_LEVEL, (p) => { raiseNeedsLevel(p); }, UI_LISTENER),
@@ -156,8 +158,7 @@ export const HeroBubbleLayer = ({ heroes }) => {
             const idle = h.state === 'idle';
             next.set(h.heroId, idle);
             if (prev && prev.get(h.heroId) === false && idle) {
-                // A hero whose gear broke, or whose work lacks an item, has said why they stop, and
-                // the "!" says it after.
+                // A hero whose gear broke, or whose work lacks an item, has said why they stop.
                 if (saysWhyStopped(h.heroId)) continue;
                 // Waiting for another hero's fight or Token says so; waiting for a resting node,
                 // or standing at a spot they were sent to, says nothing; a job gone asks for one.
@@ -188,7 +189,7 @@ export const HeroBubbleLayer = ({ heroes }) => {
     const speechAt = (list, t) => {
         const out = [];
         for (const h of list) {
-            const stack = stackOf(momentsRef.current.get(h.heroId) || [], t, bubblesOf(h.heroId));
+            const stack = heroLinesOf(h, momentsRef.current.get(h.heroId) || [], t, bubblesOf(h.heroId), tr('orders.idle'));
             const floats = floatsOf(h.heroId, t);
             if (!stack.length && !floats.length) continue;
             // The tail sits just above the head, read from the art's real size at this mat scale
