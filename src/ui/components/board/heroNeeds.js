@@ -1,6 +1,9 @@
 /**
  * The waiting speech bubbles a hero raises (`speechBubbles.js`), each with the condition that
  * clears it: gear that broke, a hero back from a wound, and running out of what the work needs.
+ * A need names the Token it is about (`about`): that Token says it too, in its reason bubble, and
+ * while the hero stands at it the Token speaks for both (`HeroBubbleLayer`). Its tone is the
+ * problem's: gold while it will clear by itself, red while only the player can clear it.
  */
 
 import { GameState } from '../../../state/GameState.js';
@@ -46,7 +49,7 @@ function jobOf(heroId) {
  * The bubble for `heroId`'s broken gear: a tool of `kind` (or a weapon, `kind` null), worded with
  * `name`. It stands while the hero holds nothing working of that kind and keeps the job they had.
  */
-export function gearBrokeSpec(heroId, { kind, name }) {
+export function gearBrokeSpec(heroId, { kind, name, about = null }) {
     const job = jobOf(heroId);
     const holds = () => {
         const hero = heroRecord(heroId);
@@ -57,18 +60,19 @@ export function gearBrokeSpec(heroId, { kind, name }) {
     return {
         key: GEAR_BROKE_KEY,
         text: t('messages.gearBroke', { item: name }),
-        tone: SPEECH_TONE.ATTENTION,
+        tone: SPEECH_TONE.CANT,
+        about,
         holds,
         checkOn: GEAR_CHECK_ON
     };
 }
 
 /** The bubble for a `GEAR_BROKE` payload, or null. */
-export function gearBrokeSpecOf({ heroId, itemId, use } = {}) {
+export function gearBrokeSpecOf({ heroId, itemId, use, instanceId = null } = {}) {
     if (!heroId || !itemId) return null;
     const item = getItem(itemId);
     const tool = use === 'fight' ? null : toolOf(item);
-    return gearBrokeSpec(heroId, { kind: tool?.kind ?? null, name: item?.name || itemId });
+    return gearBrokeSpec(heroId, { kind: tool?.kind ?? null, name: item?.name || itemId, about: instanceId });
 }
 
 /**
@@ -85,7 +89,7 @@ export function rebuildGearBroke(raise) {
         if (refusal?.reason !== ALERT.NO_TOOL) continue;
         const need = neededToolOf(getTokenType((refusal.on || ordered).typeId));
         if (!need) continue;
-        raise(heroId, gearBrokeSpec(heroId, { kind: need.kind, name: toolKindLabel(need.kind) }));
+        raise(heroId, gearBrokeSpec(heroId, { kind: need.kind, name: toolKindLabel(need.kind), about: ordered.id }));
     }
 }
 
@@ -141,7 +145,19 @@ const NEEDS_CHECK_ON = Object.freeze([
 
 /** Whether the hero carries `itemId` in a consumable cell, as bait is carried. */
 function carries(hero, itemId) {
+    if (!hero) return false;
     return getGrid(hero).some(id => id === itemId && isConsumableCategory(categoryOfItem(id)));
+}
+
+/**
+ * Which problem a need for an item is, by the Token it is about: arrows at an enemy, bait carried
+ * to a water, a seed a Field let go for, else an input.
+ */
+function itemReasonOf(about, { carried, leftFrom }) {
+    if (getTokenType(BoardState.getTokenById(about)?.typeId)?.enemy) return ALERT.NO_AMMO;
+    if (carried) return ALERT.NO_BAIT;
+    if (leftFrom) return ALERT.GROW_NEEDS_ITEM;
+    return ALERT.INPUTS;
 }
 
 /**
@@ -150,14 +166,20 @@ function carries(hero, itemId) {
  * (and, when it must be `carried`, as bait is, until the hero carries it too), or the hero is given
  * another job (or none), as broken gear's does. A hero who let go of Token `leftFrom` for it is past
  * the need once they work that Token again (a Trap taken up in place of a rod needs no bait).
+ * Gold while the guild only has to make more of it; red while the hero must be given it to carry.
+ * `about` is the Token the need is for.
  */
-export function needsItemSpec(heroId, itemId, { quantity = 1, carried = false, leftFrom = null } = {}) {
+export function needsItemSpec(heroId, itemId, { quantity = 1, carried = false, leftFrom = null, about = leftFrom } = {}) {
     const needed = Math.max(1, Number(quantity) || 1);
     const job = jobOf(heroId);
     return {
         key: needsItemKey(itemId),
         text: t('messages.needs', { item: getItem(itemId)?.name || itemId }),
-        tone: SPEECH_TONE.CANT,
+        tone: carried
+            ? () => (carries(heroRecord(heroId), itemId) ? SPEECH_TONE.ATTENTION : SPEECH_TONE.CANT)
+            : SPEECH_TONE.ATTENTION,
+        about,
+        reason: about ? itemReasonOf(about, { carried, leftFrom }) : null,
         holds: () => {
             const hero = heroRecord(heroId);
             if (!hero || jobOf(heroId) !== job) return false;
@@ -186,6 +208,8 @@ export function needsLevelSpec(heroId, { instanceId, skill, level }) {
         key: needsLevelKey(skill, level),
         text: t('messages.needsLevel', { skill: skillName(skill), level }),
         tone: SPEECH_TONE.CANT,
+        about: instanceId,
+        reason: ALERT.FISH_LEVEL,
         holds: () => {
             if (!heroRecord(heroId) || jobOf(heroId) !== job) return false;
             if (BoardState.workTokenOf(heroId) === instanceId) return false;
@@ -247,14 +271,15 @@ export function saysWhyStopped(heroId) {
  *
  * @param {string} heroId
  * @param {string} itemId
- * @param {{quantity?: number, carried?: boolean, leftFrom?: string|null}} [options] how many the
- *   work takes at once (default 1); `carried` when the hero must carry it in a consumable cell as
- *   well (bait); `leftFrom`, the Token the hero let go of for it
+ * @param {{quantity?: number, carried?: boolean, leftFrom?: string|null, about?: string|null}} [options]
+ *   how many the work takes at once (default 1); `carried` when the hero must carry it in a
+ *   consumable cell as well (bait); `leftFrom`, the Token the hero let go of for it; `about`, the
+ *   Token the need is for (default `leftFrom`)
  * @returns {boolean} whether a bubble was raised
  */
-export function raiseNeedsItem(heroId, itemId, { quantity = 1, carried = false, leftFrom = null } = {}) {
+export function raiseNeedsItem(heroId, itemId, { quantity = 1, carried = false, leftFrom = null, about = leftFrom } = {}) {
     if (!heroId || !itemId) return false;
-    return raiseBubble(heroId, needsItemSpec(heroId, itemId, { quantity, carried, leftFrom }), { keepExisting: true });
+    return raiseBubble(heroId, needsItemSpec(heroId, itemId, { quantity, carried, leftFrom, about }), { keepExisting: true });
 }
 
 /**
@@ -273,6 +298,6 @@ export function rebuildNeedsItem(raise) {
         if (found.reason !== ALERT.INPUTS) continue;
         const missing = found.inputCheck?.missing?.[0];
         if (!missing?.itemId) continue;
-        raise(hero.id, needsItemSpec(hero.id, missing.itemId, { quantity: missing.needed }));
+        raise(hero.id, needsItemSpec(hero.id, missing.itemId, { quantity: missing.needed, about: at.id }));
     }
 }

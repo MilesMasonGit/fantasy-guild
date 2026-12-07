@@ -18,50 +18,55 @@ import { withArticle } from '../../../systems/effects/toolNames.js';
 import { neededToolOf, toolNeedPhrase } from '../../../config/registries/toolKinds.js';
 import { joinNames } from './heroBubbles.js';
 import { t } from '../../../i18n/index.js';
+import { SPEECH_TONE } from './speechTone.js';
 
 /**
- * A Token's one problem mark: which problem it shows, how bad it is, and what the Token card
- * says of it. **Waiting** (yellow) is a Token that needs something given to it or waits for room:
- * items, a Token beside it, charges, a choice, a full Token cap (a spawner's: the cap frees as
- * Tokens leave). **Can't** (red) is one that cannot go on however it is fed: no room, a hero who
- * cannot do the work.
+ * A Token's one problem: which it shows, how bad it is, and what it says of it. It is said in a
+ * reason bubble over the Token at rest (`TokenSpeech`), in the same tone on the hero's bubble, the
+ * hero bar's hover line and the card's line.
+ * **Waiting** (gold) clears by itself, with no player action: an input the guild still makes, a
+ * spawner's upkeep, a seed, a guard the thief fights, a Token cap that frees as Tokens leave.
+ * **Can't** (red) stays until the player acts: no room, no tool, a level or skill too low, a Token
+ * that must be moved, charges that never come back.
  */
 
 export const SEVERITY = Object.freeze({ WAITING: 'waiting', CANT: 'cant' });
 
-/** Each problem's severity. A problem missing here draws no mark. */
+/** Each problem's severity. A problem missing here is not said. */
 export const PROBLEM_SEVERITY = Object.freeze({
     [ALERT.INPUTS]: SEVERITY.WAITING,
-    [ALERT.NO_RECIPE]: SEVERITY.WAITING,
-    [ALERT.CHARGES]: SEVERITY.WAITING,
+    [ALERT.NO_RECIPE]: SEVERITY.CANT,
+    [ALERT.CHARGES]: SEVERITY.CANT,
+    // A choice waiting is said by the Token's "Pick ..." bubble, gold (brief 1060), not as a reason.
     [ALERT.CHOOSE_RECIPE]: SEVERITY.WAITING,
     [ALERT.CHOOSE_BUILD]: SEVERITY.WAITING,
     [ALERT.CHOOSE_CAMP]: SEVERITY.WAITING,
-    [ALERT.GUARDED]: SEVERITY.WAITING,
     [ALERT.CHOOSE_NODE]: SEVERITY.WAITING,
-    [ALERT.NODE_MASTERED]: SEVERITY.WAITING,
+    [ALERT.GUARDED]: SEVERITY.WAITING,
+    [ALERT.NODE_MASTERED]: SEVERITY.CANT,
     [ALERT.SPAWN_NEEDS_ITEM]: SEVERITY.WAITING,
-    [ALERT.GROW_NEEDS_NEARBY]: SEVERITY.WAITING,
+    [ALERT.GROW_NEEDS_NEARBY]: SEVERITY.CANT,
     [ALERT.GROW_NEEDS_ITEM]: SEVERITY.WAITING,
     [ALERT.NO_ROOM]: SEVERITY.CANT,
     [ALERT.BUILD_SITE]: SEVERITY.CANT,
     [ALERT.ACCESS]: SEVERITY.CANT,
     [ALERT.UNSKILLED]: SEVERITY.CANT,
     [ALERT.NO_TOOL]: SEVERITY.CANT,
+    [ALERT.FISH_LEVEL]: SEVERITY.CANT,
     [ALERT.SPAWN_NO_ROOM]: SEVERITY.CANT,
     [ALERT.SPAWN_MAT_FULL]: SEVERITY.WAITING
 });
 
-/** The mark's picture for each severity: placeholders until the owner draws the problem mark. */
+/** The card line's small picture for each severity. */
 export const PROBLEM_SPRITE = Object.freeze({
     [SEVERITY.WAITING]: '/assets/ui/u_alert_yellow.png',
     [SEVERITY.CANT]: '/assets/ui/u_alert_red.png'
 });
 
-/** The mark's art size: its sprite's own pixels, drawn at the Token's art-pixel size. */
+/** The art size of a mark in a Token's centre, in art pixels. */
 export const PROBLEM_MARK_ART_PX = 16;
 
-/** Anything else in a Token's centre (a waiting Token's skill icon), in mat units: the mark's own size. */
+/** Anything in a Token's centre (a waiting Token's skill icon), in mat units. */
 export const centreMarkPx = (artUnit = 2) => PROBLEM_MARK_ART_PX * artUnit;
 
 /** The reason's colour on the Token card for each severity (UI_STYLE colours). */
@@ -70,23 +75,31 @@ export const PROBLEM_COLOUR = Object.freeze({
     [SEVERITY.CANT]: 'var(--color-ui-red)'
 });
 
+/** A severity's speech tone: gold for waiting, red for can't. */
+export const toneOfSeverity = (severity) => (severity === SEVERITY.CANT ? SPEECH_TONE.CANT : SPEECH_TONE.ATTENTION);
+
+/** A speech tone's severity: red is a can't, anything else a wait. */
+export const severityOfTone = (tone) => (tone === SPEECH_TONE.CANT ? SEVERITY.CANT : SEVERITY.WAITING);
+
 /** The mark of each `choose` but a recipe's (`problemOf`). */
 const CHOOSE_ALERT = Object.freeze({ build: ALERT.CHOOSE_BUILD, camp: ALERT.CHOOSE_CAMP, node: ALERT.CHOOSE_NODE });
 
 /**
- * The one problem a Token shows, or null.
+ * The one problem a Token shows, or null: the worst of what stops it.
  * - `alert`: the engine's `instance.alert` (a worked Token's block, or a fixable reason a flag
  * passed it over for);
  * - `spawner`: a spawner's `{ alert, needs }` (`SpawnerSystem.spawnerAlertOf`);
  * - `growth`: a growing Token's `{ alert, needs }` (`Growth.growthAlertOf`: a Stump with no Forest
  * in reach, or stopped for want of a seedling);
+ * - `heroNeeds`: what heroes stopped at it say they need and the engine keeps on no Token (bait,
+ * arrows, a fishing level: `speechBubbles.needsAbout`), as `[{ kind, severity, text }]`;
  * - `choose`: `'recipe'`, `'build'`, `'camp'` or `'node'` while a station, a Foundation, a Hideout
  * or a Laboratory has nothing chosen.
- * A can't beats a waiting; otherwise the work alert first, then the spawner's, the growth's, then
- * the choice.
- * @returns {{kind: string, severity: string, needs?: string[]}|null}
+ * A can't beats a waiting; otherwise the work alert first, then the spawner's, the growth's, the
+ * heroes', then the choice.
+ * @returns {{kind: string, severity: string, needs?: string[], text?: string}|null}
  */
-export function problemOf({ alert = null, spawner = null, growth = null, choose = null } = {}) {
+export function problemOf({ alert = null, spawner = null, growth = null, heroNeeds = null, choose = null } = {}) {
     const found = [];
     if (alert && PROBLEM_SEVERITY[alert]) found.push({ kind: alert, severity: PROBLEM_SEVERITY[alert] });
     for (const stuck of [spawner, growth]) {
@@ -94,11 +107,50 @@ export function problemOf({ alert = null, spawner = null, growth = null, choose 
             found.push({ kind: stuck.alert, severity: PROBLEM_SEVERITY[stuck.alert], needs: stuck.needs || [] });
         }
     }
+    for (const need of heroNeeds || []) {
+        if (need?.kind && need.text) found.push({ kind: need.kind, severity: need.severity === SEVERITY.CANT ? SEVERITY.CANT : SEVERITY.WAITING, text: need.text });
+    }
     if (choose) {
         const kind = CHOOSE_ALERT[choose] || ALERT.CHOOSE_RECIPE;
         found.push({ kind, severity: PROBLEM_SEVERITY[kind] });
     }
     return found.find(p => p.severity === SEVERITY.CANT) || found[0] || null;
+}
+
+/**
+ * The reason bubble's words: short, the reason alone ("Needs Copper Ore", "No room"). The card's
+ * line says more ({@link problemText}).
+ */
+export function problemShort(problem, instanceId, lane = undefined) {
+    if (!problem) return '';
+    if (problem.text) return problem.text;
+    const instance = BoardState.getTokenById(instanceId);
+    switch (problem.kind) {
+        case ALERT.GUARDED:
+            return t('problemMark.short.guarded');
+        case ALERT.NODE_MASTERED:
+            return t('problemMark.short.mastered');
+        case ALERT.BUILD_SITE:
+            return t('problemMark.cantBuildHere');
+        case ALERT.NO_ROOM:
+            return MatCap.canPlaceMore(1) || getTokenType(instance?.typeId)?.foundation ? t('problemMark.short.noRoom') : t('problemMark.capFull');
+        case ALERT.SPAWN_NO_ROOM:
+            return t('problemMark.short.noRoom');
+        case ALERT.ACCESS: {
+            const skill = instance ? skillNeeded(instance, lane) : { id: null };
+            return skill.id ? levelNeed(skill.id, skill.level).text.replace(/\s+/g, ' ').trim() : t('problemMark.levelTooLow');
+        }
+        case ALERT.SPAWN_NEEDS_ITEM: {
+            const names = (problem.needs || []).map(id => getItem(id)?.name || id);
+            return names.length ? t('problemMark.needs', { items: joinNames(names) }) : t('problemMark.needsItems');
+        }
+        case ALERT.GROW_NEEDS_ITEM: {
+            const names = (problem.needs || []).map(id => getItem(id)?.name || id);
+            return names.length ? t('problemMark.needs', { items: joinNames(names) }) : t('problemMark.needsItems');
+        }
+        default:
+            return problemText(problem, instanceId, lane);
+    }
 }
 
 /** "an Oak Forest", "an Oak Forest or a Wild Oak Forest": any one of them will do. */
@@ -131,6 +183,7 @@ function workerHero(instance) {
  */
 export function problemText(problem, instanceId, lane = undefined) {
     if (!problem) return '';
+    if (problem.text) return problem.text;
     const instance = BoardState.getTokenById(instanceId);
     switch (problem.kind) {
         case ALERT.INPUTS: {

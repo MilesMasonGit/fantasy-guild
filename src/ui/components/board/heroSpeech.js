@@ -2,13 +2,15 @@
  * What a hero has up above their head, as plain data: **moments**, events that happened (going
  * idle, an enemy the hero beat), each living for `MOMENT_TTL_MS`, then gone by itself, and the
  * **waiting bubbles** of `speechBubbles.js` (gear that broke), which stay until hovered, clicked
- * or no longer needed. A Token's problem is not a line: its problem mark says it.
+ * or no longer needed. A Token's problem is the Token's to say, in its reason bubble: a hero
+ * standing at it says nothing of it ({@link standsAt}).
  * Everything here is pure, so the rules (cap, replace, expire, order) are tested without a
  * screen.
  */
 
 import { calloutText } from './callouts.js';
 import { t } from '../../../i18n/index.js';
+import { SPEECH_TONE } from './speechTone.js';
 
 /** Bubbles above one head at once. */
 export const MAX_BUBBLES = 3;
@@ -46,12 +48,50 @@ export function liveMoments(list, now) {
  * @returns {{id: string, text: string, kind: 'moment'|'waiting', at: number, tone?: string}[]}
  */
 export function stackOf(moments, now, waiting = []) {
-    const kept = waiting.slice(-MAX_BUBBLES).map(b => ({ id: b.key, text: b.text, kind: 'waiting', at: b.at, tone: b.tone ?? null }));
+    const kept = waiting.slice(-MAX_BUBBLES).map(b => ({ id: b.key, text: b.text, kind: 'waiting', at: b.at, tone: b.tone ?? null, about: b.about ?? null }));
     const room = MAX_BUBBLES - kept.length;
     const said = room > 0
         ? liveMoments(moments, now).slice(-room).map(m => ({ id: m.key, text: m.text, kind: 'moment', at: m.at ?? (m.until - MOMENT_TTL_MS) }))
         : [];
     return [...kept, ...said].sort((a, b) => a.at - b.at);
+}
+
+/** The key of the gold "Idle" bubble a hero with no task wears at rest. */
+export const IDLE_KEY = 'idleNoTask';
+
+/**
+ * The Token a hero on the mat stands at, as the mat lists them (`MatBoard`): the one they work, or,
+ * idle by the Token their order names, that one. Null walking, at a spot or at home. A camp order
+ * names the camp, which no need is ever about.
+ */
+export function standsAt(h) {
+    if (!h || h.moving) return null;
+    if (h.tokenId) return h.tokenId;
+    return h.state === 'idle' ? h.jobId ?? null : null;
+}
+
+/**
+ * Whether a hero on the mat has no task: at home, at a spot, or their ordered Token gone for good
+ * (`jobId` null: the order is a spot then). Not while healing, walking, or by a Token their order
+ * names.
+ */
+export function hasNoTask(h) {
+    if (!h || h.moving || h.wounded) return false;
+    return h.state === 'docked' || (h.state === 'idle' && h.jobId == null);
+}
+
+/**
+ * What hero `h` says at `now`: their moments and waiting bubbles ({@link stackOf}) less every need
+ * about the Token they stand at (that Token's reason bubble speaks for both), then their gold
+ * "Idle" bubble when they have no task (`idleText`), nearest the head. At most {@link MAX_BUBBLES}.
+ */
+export function heroLinesOf(h, moments, now, waiting = [], idleText = '') {
+    const at = standsAt(h);
+    const said = at ? waiting.filter(b => b.about !== at) : waiting;
+    const idle = hasNoTask(h) && idleText;
+    const lines = stackOf(moments, now, said);
+    if (idle) lines.push({ id: IDLE_KEY, text: idleText, kind: 'idle', at: Infinity, tone: SPEECH_TONE.ATTENTION });
+    return lines.slice(-MAX_BUBBLES);
 }
 
 /** The lines for each moment. Plain and factual. */
@@ -62,8 +102,6 @@ export const momentText = {
     // Going idle because the fight they were sent to is taken: every fight is one-on-one. Also the
     // Token an order names, which another hero is working.
     waiting: (enemy) => t('heroSpeech.waiting', { enemy }),
-    // The Token an order named is gone for good: a new order is wanted.
-    needsJob: () => t('heroSpeech.needsJob'),
     // An enemy leaving: the hero who defeated it says so. A Token used up is a popup over it instead.
     beaten: (enemy) => t('heroSpeech.beaten', { enemy }),
     // A status landing on the hero in a fight, said as a callout over an enemy is: "Venom!".
@@ -74,8 +112,8 @@ export const momentText = {
  * What a hero says on going idle, given what they wait for (`Flags.waitingOf`), its name and
  * their order (`Flags.statusOf`'s `order` and `needsJob`): `{ kind, key, text }`, or null to say
  * nothing.
- * * their ordered Token is gone for good: "I need a job.";
- * * arrived at a spot they were sent to: nothing (idle by choice);
+ * * their ordered Token is gone for good, or arrived at a spot they were sent to: nothing. They have
+ * no task, and wear the gold "Idle" bubble at rest (`HeroBubbleLayer`);
  * * a fight another hero holds, or their Token another hero works: "Waiting for Goblin.";
  * * a node that is resting or growing back, or an enemy camp's next spawn: nothing. They wait
  * silently and work it when it is back; the flag's hover and the roster say "Waiting for Copper
@@ -85,8 +123,7 @@ export const momentText = {
  * * otherwise: "Nothing to work here.", or at a War Camp (`fights`) "Nothing to fight here."
  */
 export function idleMomentOf(waiting, name = null, { order = null, needsJob = false, fights = false, waitsForSpot = false } = {}) {
-    if (needsJob) return { kind: 'needsJob', key: 'idle', text: momentText.needsJob() };
-    if (order === 'spot') return null;
+    if (needsJob || order === 'spot') return null;
     if (waiting?.kind === 'node' || waiting?.kind === 'spawn') return null;
     if (waitsForSpot && !waiting) return null;
     if (waiting?.kind === 'fight' || waiting?.kind === 'busy') return { kind: 'waiting', key: 'idle', text: momentText.waiting(name) };
@@ -116,7 +153,6 @@ export const MOMENT_SPOKEN = Object.freeze({
     idle: true,
     waiting: true,
     beaten: true,
-    needsJob: true,
     statusLands: true
 });
 
