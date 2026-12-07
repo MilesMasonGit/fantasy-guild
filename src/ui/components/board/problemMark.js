@@ -17,6 +17,7 @@ import { getItem, getAllItems } from '../../../config/registries/itemRegistry.js
 import { withArticle } from '../../../systems/effects/toolNames.js';
 import { neededToolOf, toolNeedPhrase } from '../../../config/registries/toolKinds.js';
 import { joinNames } from './heroBubbles.js';
+import { t } from '../../../i18n/index.js';
 
 /**
  * A Token's one problem mark: which problem it shows, how bad it is, and what the Token card
@@ -101,7 +102,7 @@ export function problemOf({ alert = null, spawner = null, growth = null, choose 
 }
 
 /** "an Oak Forest", "an Oak Forest or a Wild Oak Forest": any one of them will do. */
-const joinOr = (names) => (names.length < 2 ? names[0] || '' : `${names.slice(0, -1).join(', ')} or ${names[names.length - 1]}`);
+const joinOr = (names) => (names.length < 2 ? names[0] || '' : t('problemMark.joinOr', { list: names.slice(0, -1).join(', '), last: names[names.length - 1] }));
 
 /** The skill the Token's work needs, by id and name, and the level it asks for. */
 function skillNeeded(instance, lane) {
@@ -135,76 +136,76 @@ export function problemText(problem, instanceId, lane = undefined) {
         case ALERT.INPUTS: {
             const missing = instance ? getMissingRequirements(instanceId, instance, lane) : null;
             const items = missing?.type === 'items' ? missing.items : [];
-            return items.length ? `Needs ${joinNames(items)}` : 'Needs items';
+            return items.length ? t('problemMark.needs', { items: joinNames(items) }) : t('problemMark.needsItems');
         }
         case ALERT.NO_RECIPE: {
             const missing = instance ? getMissingRequirements(instanceId, instance, lane) : null;
             const tokens = missing?.type === 'tokens' ? missing.items : [];
-            return tokens.length ? `Needs ${joinNames(tokens.map(withArticle))} nearby` : 'Nothing to make';
+            return tokens.length ? t('problemMark.needsNearby', { tokens: joinNames(tokens.map(withArticle)) }) : t('problemMark.nothingToMake');
         }
         case ALERT.CHARGES:
-            return 'Too few charges left';
+            return t('problemMark.tooFewCharges');
         case ALERT.CHOOSE_RECIPE:
-            return 'Choose a recipe';
+            return t('problemMark.chooseRecipe');
         case ALERT.CHOOSE_BUILD:
-            return 'Choose what to build';
+            return t('problemMark.chooseBuild');
         case ALERT.CHOOSE_CAMP:
-            return 'Choose a camp to rob';
+            return t('problemMark.chooseCamp');
         case ALERT.GUARDED: {
             const camp = instance ? Hideouts.targetOf(instance) : null;
             const guard = camp ? Hideouts.guardOf(camp) : null;
             return camp && guard
-                ? `Guarded: beat the ${getTokenType(guard.typeId)?.name || 'guard'} on ${getTokenType(camp.typeId)?.name || 'the camp'} to rob it again`
-                : 'Guarded: beat the guard to rob it again';
+                ? t('problemMark.guarded', { guard: getTokenType(guard.typeId)?.name || t('problemMark.guardFallback'), camp: getTokenType(camp.typeId)?.name || t('problemMark.campFallback') })
+                : t('problemMark.guardedPlain');
         }
         case ALERT.CHOOSE_NODE:
-            return 'Choose a kind to study';
+            return t('problemMark.chooseKind');
         case ALERT.NODE_MASTERED: {
             const kind = instance ? Laboratories.pickedKindOf(instance) : null;
             const name = kind ? Mastery.kindName(kind) : null;
-            return name ? `${name} is fully mastered: choose another kind` : 'Fully mastered: choose another kind';
+            return name ? t('problemMark.masteredNamed', { name }) : t('problemMark.mastered');
         }
         case ALERT.BUILD_SITE: {
             // The build's own sentence: Needs stone., Needs a Leyline nearby.
             const built = instance ? siteTypeOf(instance) : null;
-            return (built && buildRefusal(instance, built)) || 'Can’t be built here';
+            return (built && buildRefusal(instance, built)) || t('problemMark.cantBuildHere');
         }
         case ALERT.NO_ROOM: {
-            if (getTokenType(instance?.typeId)?.foundation) return 'No room to build here';
-            return MatCap.canPlaceMore(1) ? 'No room for what it makes' : 'Token cap full';
+            if (getTokenType(instance?.typeId)?.foundation) return t('problemMark.noRoomBuild');
+            return MatCap.canPlaceMore(1) ? t('problemMark.noRoomMakes') : t('problemMark.capFull');
         }
         case ALERT.ACCESS: {
             const skill = instance ? skillNeeded(instance, lane) : { name: null };
-            return skill.id ? levelNeed(skill.id, skill.level, heroLevel(workerHero(instance), skill.id)).text : 'Hero’s level is too low';
+            return skill.id ? levelNeed(skill.id, skill.level, heroLevel(workerHero(instance), skill.id)).text : t('problemMark.levelTooLow');
         }
         case ALERT.UNSKILLED: {
             const skill = instance ? skillNeeded(instance, lane) : { name: null };
-            return skill.name ? `Needs the ${skill.name} skill` : 'Hero lacks the skill';
+            return skill.name ? t('problemMark.needsSkill', { skill: skill.name }) : t('problemMark.lacksSkill');
         }
         case ALERT.NO_TOOL: {
             const need = neededToolOf(getTokenType(instance?.typeId));
-            return need ? `Needs ${toolNeedPhrase(need, getAllItems())}` : 'Needs a tool in hand';
+            return need ? t('problemMark.needsTool', { tool: toolNeedPhrase(need, getAllItems()) }) : t('problemMark.needsToolInHand');
         }
         case ALERT.SPAWN_NEEDS_ITEM: {
             const names = (problem.needs || []).map(id => getItem(id)?.name || id);
-            return names.length ? `Needs ${joinNames(names)} to spawn` : 'Needs items to spawn';
+            return names.length ? t('problemMark.needsToSpawn', { items: joinNames(names) }) : t('problemMark.needsItemsToSpawn');
         }
         case ALERT.GROW_NEEDS_NEARBY: {
             const names = (problem.needs || []).map(id => getTokenType(id)?.name || id);
             // The same wait on an exhausted Token (a Bare apple tree whose Orchard is gone) is for its respawn.
-            const what = Respawn.isResting(instance) ? 'respawn' : 'grow';
-            return names.length ? `Needs its own ${joinOr(names)} to ${what}` : `Needs its owner to ${what}`;
+            const what = t(Respawn.isResting(instance) ? 'problemMark.verbRespawn' : 'problemMark.verbGrow');
+            return names.length ? t('problemMark.needsOwn', { names: joinOr(names), what }) : t('problemMark.needsOwner', { what });
         }
         case ALERT.GROW_NEEDS_ITEM: {
             const names = (problem.needs || []).map(id => getItem(id)?.name || id);
             // The same stop on a Field is for want of its seed: it waits to sow.
-            const what = fieldOf(getTokenType(instance?.typeId)) ? 'sow' : 'grow';
-            return names.length ? `Needs ${joinNames(names)} to ${what}` : `Needs items to ${what}`;
+            const what = t(fieldOf(getTokenType(instance?.typeId)) ? 'problemMark.verbSow' : 'problemMark.verbGrow');
+            return names.length ? t('problemMark.needsToDo', { items: joinNames(names), what }) : t('problemMark.needsItemsToDo', { what });
         }
         case ALERT.SPAWN_NO_ROOM:
-            return 'No room to spawn';
+            return t('problemMark.noRoomSpawn');
         case ALERT.SPAWN_MAT_FULL:
-            return 'Token cap full';
+            return t('problemMark.capFull');
         default:
             return '';
     }

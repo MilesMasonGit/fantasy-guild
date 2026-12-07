@@ -8,6 +8,7 @@ import { prefersReducedMotion } from '../board/fx/pixelSteps.js';
 import { DOCK_STRIP_PX } from '../dock/dockHeroView.js';
 import { SIDE_DRAWER_TRANSITION } from '../base/SideDrawer.jsx';
 import { ItemDrawer } from './ItemDrawer.jsx';
+import { t } from '../../../i18n/index.js';
 
 /**
  * BankDrawer: slides in from the side and holds the item Bank.
@@ -19,7 +20,7 @@ import { ItemDrawer } from './ItemDrawer.jsx';
 
 // Heroes live in the always-visible Hero Dock, not a drawer pane.
 const PANES = [
-    { key: 'bank', label: 'Item Bank', Component: BankTab }
+    { key: 'bank', labelKey: 'bankDrawer.title', Component: BankTab }
 ];
 
 export const BankDrawer = ({ drawer, menuRight = false }) => {
@@ -56,13 +57,14 @@ export const BankDrawer = ({ drawer, menuRight = false }) => {
                     }}
                 >
                     <PixelFrame kind={FRAME_KIND.STUDS} backdrop="bank" className="h-full" frameClassName="flex overflow-hidden">
-                        {shownPanes.map(({ key, label, Component }) => {
+                        {shownPanes.map(({ key, labelKey, Component }) => {
+                            const label = t(labelKey);
                             return (
                                 <section key={key} className="flex-1 min-w-0 flex flex-col border-r border-gi-border/50 last:border-r-0">
                                     <PanelHeader
                                         title={label}
                                         onClose={() => drawer.closePane(key)}
-                                        closeLabel={`Close ${label}`}
+                                        closeLabel={t('bankDrawer.close', { label })}
                                         className="gi-drawer-pad-x py-1.5 border-b border-gi-border/40 min-h-[44px]"
                                     >
                                     </PanelHeader>

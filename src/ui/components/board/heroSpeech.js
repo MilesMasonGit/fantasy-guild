@@ -56,14 +56,14 @@ export function stackOf(moments, now, waiting = []) {
 
 /** The lines for each moment. Plain and factual. */
 export const momentText = {
-    arrived: (token) => `Working at ${token}.`,
+    arrived: (token) => t('heroSpeech.arrived', { token }),
     // At a War Camp (`fights`), whose work is fights, the same moment in its own words.
-    idle: (fights = false) => (fights ? 'Nothing to fight here.' : 'Nothing to work here.'),
+    idle: (fights = false) => t(fights ? 'heroSpeech.idleFight' : 'heroSpeech.idleWork'),
     // Going idle because the fight they were sent to is taken: every fight is one-on-one. Also the
     // Token an order names, which another hero is working.
     waiting: (enemy) => t('heroSpeech.waiting', { enemy }),
     // The Token an order named is gone for good: a new order is wanted.
-    needsJob: () => 'I need a job.',
+    needsJob: () => t('heroSpeech.needsJob'),
     // An enemy leaving: the hero who defeated it says so. A Token used up is a popup over it instead.
     beaten: (enemy) => t('heroSpeech.beaten', { enemy }),
     // A status landing on the hero in a fight, said as a callout over an enemy is: "Venom!".

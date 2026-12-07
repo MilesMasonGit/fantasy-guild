@@ -18,15 +18,15 @@ export const MAX_TOTAL = 24;
 
 /** The words for each kind. */
 export const calloutText = {
-    spawned: (name) => `! Spawned ${name}`,
-    demolished: (name) => `Demolished ${name}`,
+    spawned: (name) => t('callouts.spawned', { name }),
+    demolished: (name) => t('callouts.demolished', { name }),
     // A Token that ran out of charges and left the mat, said where it stood: "Oak Forest used up".
     usedUp: (name) => t('messages.usedUp', { token: name }),
     // A Foundation handed back to the Shop: what came back, "Refunded 20 Oak Wood, 5 Stone".
-    refunded: (lines) => (lines.length ? `Refunded ${lines.join(', ')}` : 'Refunded'),
+    refunded: (lines) => (lines.length ? t('callouts.refunded', { lines: lines.join(', ') }) : t('callouts.refundedNone')),
     effect: (title) => title,
     // Over a Token a hero would work but holds no tool for: "Needs Pickaxe".
-    needsTool: (tool) => `Needs ${tool}`,
+    needsTool: (tool) => t('callouts.needsTool', { tool }),
     // Over a Token stopped for want of an item: "Needs Oak Seedling". A hero stopped so says it
     // in a waiting bubble in the same words (`heroNeeds.js`).
     needsInput: (item) => t('messages.needs', { item }),

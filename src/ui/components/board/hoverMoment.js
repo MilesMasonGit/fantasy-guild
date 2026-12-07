@@ -1,5 +1,6 @@
 import { nameFootOf, barNameDrop } from './matMarks.js';
 import { BOB_STOPS } from './lootBob.js';
+import { t } from '../../../i18n/index.js';
 
 /**
  * The hover moment's geometry and words, pure: where the speech over a Token and the name below
@@ -25,12 +26,12 @@ export function tokenSkillOf(def) {
  */
 export function pickWordsOf(gear, skill = null) {
     if (!gear) return null;
-    if (gear.isFoundation) return 'Pick Building';
-    if (gear.isField) return 'Pick Crop';
-    if (gear.isLaboratory) return 'Pick Research';
-    if (gear.isHideout) return 'Pick Target';
-    if (skill === 'faith') return 'Pick Prayer';
-    return 'Pick Recipe';
+    if (gear.isFoundation) return t('hoverMoment.pick.building');
+    if (gear.isField) return t('hoverMoment.pick.crop');
+    if (gear.isLaboratory) return t('hoverMoment.pick.research');
+    if (gear.isHideout) return t('hoverMoment.pick.target');
+    if (skill === 'faith') return t('hoverMoment.pick.prayer');
+    return t('hoverMoment.pick.recipe');
 }
 
 /**

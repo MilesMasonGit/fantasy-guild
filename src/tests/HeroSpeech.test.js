@@ -69,7 +69,7 @@ describe('the hero speech words live in the strings file', () => {
     it('Defeated and Waiting for are read from en.json, their text kept', async () => {
         const { setLanguage, registerLanguage } = await import('../i18n/index.js');
         const en = (await import('../i18n/en.json')).default;
-        expect(en.heroSpeech).toEqual({ beaten: '{enemy} Defeated', waiting: 'Waiting for {enemy}.' });
+        expect(en.heroSpeech).toMatchObject({ beaten: '{enemy} Defeated', waiting: 'Waiting for {enemy}.' });
         registerLanguage('xx', { ...en, heroSpeech: { beaten: 'B {enemy}', waiting: 'W {enemy}' } });
         try {
             setLanguage('xx');

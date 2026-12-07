@@ -154,7 +154,7 @@ const NameBlock = ({ name, onClose, onLookUp, instanceId, overArt, className }) 
 const WorkCells = ({ skillId, level, xp }) => (
     <>
         {level != null && (
-            <StatCell caption="Level" className="col-start-1 row-start-1">
+            <StatCell caption={t('tokenCardView.level')} className="col-start-1 row-start-1">
                 <Stat
                     icon={<SkillIcon skillId={skillId} size={16} />}
                     text={level}
@@ -164,8 +164,8 @@ const WorkCells = ({ skillId, level, xp }) => (
             </StatCell>
         )}
         {xp > 0 && (
-            <StatCell caption="XP" className="col-start-2 row-start-1">
-                <Stat text={`+${xp.toLocaleString('en-US')}`} tip={`${xp.toLocaleString('en-US')} ${skillName(skillId)} XP each time a round of work finishes`} />
+            <StatCell caption={t('tokenCardView.xp')} className="col-start-2 row-start-1">
+                <Stat text={`+${xp.toLocaleString('en-US')}`} tip={t('tokenCardView.xpTip', { xp: xp.toLocaleString('en-US'), skill: skillName(skillId) })} />
             </StatCell>
         )}
     </>
@@ -175,29 +175,29 @@ const WorkCells = ({ skillId, level, xp }) => (
 const cycleTip = (cycleMs, baseMs) => {
     const shown = lengthText(cycleMs);
     const base = lengthText(baseMs);
-    if (!baseMs || shown === base) return 'One round of work takes this long';
-    return `One round of work takes this long: ${base} ${cycleMs < baseMs ? 'before speed-ups' : 'before slow-downs'}`;
+    if (!baseMs || shown === base) return t('tokenCardView.cycleTip');
+    return t(cycleMs < baseMs ? 'tokenCardView.cycleTipFaster' : 'tokenCardView.cycleTipSlower', { base });
 };
 
 /** "8 of 10 left" for a node that comes back full, "8 left" for one with no full count. */
 const chargesText = (uses, full) => {
     const left = Number(uses).toLocaleString('en-US');
-    return full != null ? `${left} of ${Number(full).toLocaleString('en-US')} left` : `${left} left`;
+    return full != null ? t('tokenCardView.chargesOf', { left, full: Number(full).toLocaleString('en-US') }) : t('tokenCardView.chargesLeft', { left });
 };
 
 const CycleCells = ({ cycleMs, baseMs, uses, full }) => (
     <>
         {cycleMs > 0 && (
-            <StatCell caption="Time" className="col-start-1 row-start-2">
+            <StatCell caption={t('tokenCardView.time')} className="col-start-1 row-start-2">
                 <Stat icon={<PixelGlyph name="clock" />} text={lengthText(cycleMs)} tip={cycleTip(cycleMs, baseMs)} data-card-cycle />
             </StatCell>
         )}
         {uses != null && (
-            <StatCell caption="Charges" className="col-start-2 row-start-2">
+            <StatCell caption={t('tokenCardView.charges')} className="col-start-2 row-start-2">
                 <Stat
                     icon={<PixelGlyph name="charges" />}
                     text={chargesText(uses, full)}
-                    tip={`Charges: ${chargesText(uses, full)}. Each round of work uses one`}
+                    tip={t('tokenCardView.chargesTip', { charges: chargesText(uses, full) })}
                     data-card-charges
                 />
             </StatCell>
@@ -215,7 +215,7 @@ const CombatCells = ({ skillId, level, xp }) => (
                 data-card-style={skillId}
             />
         </StatCell>
-        <StatCell caption="Level">
+        <StatCell caption={t('tokenCardView.level')}>
             <Stat
                 icon={<SkillIcon skillId={skillId} size={16} />}
                 text={level}
@@ -223,8 +223,8 @@ const CombatCells = ({ skillId, level, xp }) => (
                 data-card-skill={skillId}
             />
         </StatCell>
-        <StatCell caption="XP">
-            <Stat text={`+${Number(xp).toLocaleString('en-US')}`} tip={`${Number(xp).toLocaleString('en-US')} XP for each one beaten`} />
+        <StatCell caption={t('tokenCardView.xp')}>
+            <Stat text={`+${Number(xp).toLocaleString('en-US')}`} tip={t('tokenCardView.xpBeatenTip', { xp: Number(xp).toLocaleString('en-US') })} />
         </StatCell>
     </>
 );
@@ -304,9 +304,9 @@ const SecondProgress = ({ instanceId, elapsedMs, cycleMs }) => {
 const SecondRecipeSection = ({ block, instanceId, onChange }) => (
     <Section data-card-block="second" data-card-second-open={block.open ? 'true' : 'false'}>
         <div className="flex items-baseline justify-between gap-2">
-            <Heading>Second recipe</Heading>
+            <Heading>{t('tokenCardView.secondRecipe')}</Heading>
             {block.cycleMs > 0 && (
-                <Stat icon={<PixelGlyph name="clock" />} text={lengthText(block.cycleMs)} tip="One round of the second recipe takes this long" data-card-second-cycle />
+                <Stat icon={<PixelGlyph name="clock" />} text={lengthText(block.cycleMs)} tip={t('tokenCardView.secondCycleTip')} data-card-second-cycle />
             )}
         </div>
         {block.recipeId ? (
@@ -352,7 +352,7 @@ const RequiresSection = ({ block, effects, second = false }) => {
     if (!block.needs.length && !block.tools.length) return null;
     return (
         <Section data-card-block={second ? 'second-requires' : 'requires'}>
-            <Heading>Requires</Heading>
+            <Heading>{t('tokenCardView.requires')}</Heading>
             {block.tools.length > 0 && (
                 <div data-card-tools className="flex flex-col gap-1">
                     {block.tools.map(tool => (
@@ -364,7 +364,7 @@ const RequiresSection = ({ block, effects, second = false }) => {
                             size="sm"
                             wrap
                             countText=""
-                            title={tool.inHand ? `A Hero needs ${withArticle(tool.name)} in hand to work this` : `Needs a ${tool.name} nearby`}
+                            title={tool.inHand ? t('tokenCardView.toolInHand', { tool: withArticle(tool.name) }) : t('tokenCardView.toolNearby', { tool: tool.name })}
                             data-card-tool={tool.typeId || tool.itemId || tool.tag}
                             className="bg-transparent border-white/40"
                             onInspect={tool.typeId || tool.itemId ? lookUpRibbon : undefined}
@@ -411,7 +411,7 @@ const LootRow = ({ row, badge }) => (
 /** What a Token drops, as the Loot section: a Token's makes and an enemy's drops read the same. */
 const LootSection = ({ rows, effects, blockId = 'makes' }) => (
     <Section data-card-block={blockId}>
-        <Heading>Loot</Heading>
+        <Heading>{t('tokenCardView.loot')}</Heading>
         <div data-card-makes className="flex flex-col gap-1">
             {rows.map(m => <LootRow key={m.itemId} row={m} badge={itemBadges(effects?.outputs, m.itemId)} />)}
         </div>
@@ -495,24 +495,24 @@ const CatchSection = ({ catches: { heroName, setup, unable, groups }, effects })
     <Section data-card-block="catch">
         {setup && (
             <div data-card-catch-setup className="flex flex-col gap-1">
-                <Heading>{heroName} catches</Heading>
+                <Heading>{t('tokenCardView.catches', { hero: heroName })}</Heading>
                 <span data-card-catch-gear className="ui-text-small text-gi-muted">
-                    {setup.baitName ? `${setup.toolName} with ${setup.baitName}` : `${setup.toolName}, no bait`}
+                    {setup.baitName ? t('tokenCardView.toolWithBait', { tool: setup.toolName, bait: setup.baitName }) : t('tokenCardView.toolNoBait', { tool: setup.toolName })}
                 </span>
                 <CatchRibbons catches={setup.catches} outputs={effects?.outputs} />
             </div>
         )}
         {unable && (
             <span data-card-catch-unable className="ui-text-body" style={{ color: 'var(--color-ui-gold)' }}>
-                {heroName} holds nothing that fishes here
+                {t('tokenCardView.holdsNothing', { hero: heroName })}
             </span>
         )}
-        {groups.length > 0 && <Heading>{setup ? 'With other gear' : 'Catches'}</Heading>}
+        {groups.length > 0 && <Heading>{setup ? t('tokenCardView.otherGear') : t('tokenCardView.catchesHeading')}</Heading>}
         {groups.map(group => (
             <Collapsed key={group.tool} label={group.label} data-card-catch-tool={group.tool}>
                 {group.pools.map(pool => (
                     <div key={pool.bait || 'plain'} data-card-catch-pool={pool.bait || 'plain'} className="flex flex-col gap-1">
-                        <span className="ui-text-small text-gi-muted">{pool.baitName ? `With ${pool.baitName}` : 'No bait'}</span>
+                        <span className="ui-text-small text-gi-muted">{pool.baitName ? t('tokenCardView.withBait', { bait: pool.baitName }) : t('tokenCardView.noBait')}</span>
                         <CatchRibbons catches={pool.catches} />
                     </div>
                 ))}
@@ -573,18 +573,18 @@ const FishSection = ({ fish: { skillId, best, rows } }) => {
 };
 
 /** What a lifecycle line's icon reads as in the Events section, unless the line names itself. */
-const EVENT_LABEL = { grow: 'Grows', regrow: 'Regrows', spawn: 'Spawns', clock: 'Timer', reach: 'Reach' };
+const EVENT_LABEL_KEY = { grow: 'tokenCardView.eventGrows', regrow: 'tokenCardView.eventRegrows', spawn: 'tokenCardView.eventSpawns', clock: 'tokenCardView.eventTimer', reach: 'tokenCardView.eventReach' };
 
 /** Each line as one sentence that names what it is about: "Spawns Oak Tree: 3/4". */
 const EventsSection = ({ lines }) => (
     <Section data-card-block="lifecycle" className="ui-text-body text-gi-text">
-        <Heading>Events</Heading>
+        <Heading>{t('tokenCardView.events')}</Heading>
         {lines.map((line, i) => (
             <Tooltip key={i} title={line.tip}>
                 <div data-card-life={line.icon} className="flex items-center gap-1.5 cursor-help" style={line.tone ? { color: TONE_COLOUR[line.tone] } : undefined}>
                     <PixelGlyph name={line.icon} />
                     <span className="min-w-0">
-                        <span className={line.tone ? undefined : 'text-gi-muted'}>{line.label || EVENT_LABEL[line.icon]}:</span>{' '}
+                        <span className={line.tone ? undefined : 'text-gi-muted'}>{line.label || (EVENT_LABEL_KEY[line.icon] ? t(EVENT_LABEL_KEY[line.icon]) : undefined)}:</span>{' '}
                         <span className="tabular-nums font-bold">{line.text}</span>
                     </span>
                 </div>
@@ -641,7 +641,7 @@ const StatusSection = ({ strips }) => (
  * tag wraps instead of being cut off.
  */
 export const SupportRow = ({ row }) => (
-    <Tooltip title={`This gives ${row.name} ${row.tags.map(tag => tag.text).join(', ')}`} lines={explainLinesOf(row.tags.map(tag => tag.type))}>
+    <Tooltip title={t('tokenCardView.supportGives', { name: row.name, tags: row.tags.map(tag => tag.text).join(', ') })} lines={explainLinesOf(row.tags.map(tag => tag.type))}>
         <div
             data-card-support="to"
             data-card-support-tags={row.tags.map(tag => tag.text).join('|')}
@@ -663,7 +663,7 @@ export const SupportRow = ({ row }) => (
 const SupportSection = ({ boosts }) => (
     <Section data-card-block="support">
         <div data-card-boosts className="flex flex-col gap-1">
-            <Heading>Boosts</Heading>
+            <Heading>{t('tokenCardView.boosts')}</Heading>
             {boosts.map(r => <SupportRow key={r.id} row={r} />)}
         </div>
     </Section>
@@ -714,7 +714,7 @@ export const MoreBlock = ({ typeId }) => {
             <LandmarkBlock def={def} />
             {def.buff && (
                 <Section className="ui-text-body text-gi-text">
-                    <Heading>Buffs {def.buff.target === 'hero' ? 'the hero on it' : 'nearby Tokens'}</Heading>
+                    <Heading>{t(def.buff.target === 'hero' ? 'tokenCardView.buffsHero' : 'tokenCardView.buffsNearby')}</Heading>
                     {def.buff.modifiers.map((m, i) => {
                         const tag = effectTagOf(m);
                         return (
@@ -736,9 +736,9 @@ const DrivesLine = ({ def }) => {
     if (!driven.length) return null;
     return (
         <Section className="ui-text-body text-gi-text">
-            <Tooltip title="Serves every nearby station, and wears once per cycle it serves">
+            <Tooltip title={t('tokenCardView.drivesTip')}>
                 <span className="cursor-help">
-                    <Heading>{def.isTool ? 'Tool for' : 'Drives'}</Heading>{' '}
+                    <Heading>{def.isTool ? t('tokenCardView.toolFor') : t('tokenCardView.drives')}</Heading>{' '}
                     {driven.map(tokenName).join(', ')}
                 </span>
             </Tooltip>
@@ -1023,7 +1023,7 @@ export const TokenCard = ({ typeId, instanceId = null, onClose = null, onViewCha
                 onChoose={chooseSecond}
                 onBack={() => setView('card')}
                 onClear={instance.secondRecipeId ? clearSecond : undefined}
-                clearLabel="No second recipe"
+                clearLabel={t('tokenCardView.noSecondRecipe')}
                 onLookUp={onClose ? (itemId) => lookUpItem(itemId, { back: { recipesOf: instanceId } }) : undefined}
             />
         </div>
