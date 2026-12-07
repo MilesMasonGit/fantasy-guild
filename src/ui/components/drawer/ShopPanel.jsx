@@ -467,7 +467,7 @@ const ShopCardBody = memo(function ShopCardBody({ item, chosen, ok, onPick, held
                     </div>
                     <div
                         data-shop-art
-                        className={cn('relative shrink-0 self-center flex items-center justify-center pointer-events-none', !ok && 'opacity-40')}
+                        className={cn('relative shrink-0 self-center flex items-center justify-center pointer-events-none', !ok && 'gi-grey-off')}
                         style={{ width: SHOP_ART_PX, height: SHOP_ART_PX }}
                     >
                         <TokenSprite typeId={chosen.typeId} surface={TOKEN_SURFACE.CARRY} size={SHOP_ART_PX} alt={chosen.name} />

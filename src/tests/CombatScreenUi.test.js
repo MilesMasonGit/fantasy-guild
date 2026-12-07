@@ -39,11 +39,11 @@ describe('floats: what each says and its colour', () => {
 
     it('a hit: white on the enemy, red on the hero, the number alone', () => {
         const onEnemy = float({ kind: MOMENT.HIT, on: 'enemy', amount: 4 });
-        expect(onEnemy.className).toContain('gi-ff-white');
+        expect(onEnemy.className).toContain('gi-pop-white');
         expect(onEnemy.textContent).toBe('4');
         const onHero = float({ kind: MOMENT.HIT, on: 'hero', amount: 1 });
-        expect(onHero.className).toContain('gi-ff-red');
-        expect(onHero.className).not.toContain('gi-ff-white');
+        expect(onHero.className).toContain('gi-pop-red');
+        expect(onHero.className).not.toContain('gi-pop-white');
     });
 
     it('a crit: a gold "Crit!" over a big number, in the side\'s colour', () => {
@@ -51,23 +51,23 @@ describe('floats: what each says and its colour', () => {
         expect(el.className).toContain('gi-fight-float-crit');
         expect(q(el, '.gi-ff-crit-word').textContent).toBe(t('fight.float.crit'));
         expect(q(el, '.gi-ff-crit-number').textContent).toBe('8');
-        expect(float({ kind: MOMENT.CRIT, on: 'hero', amount: 4 }).className).toContain('gi-ff-red');
+        expect(float({ kind: MOMENT.CRIT, on: 'hero', amount: 4 }).className).toContain('gi-pop-red');
     });
 
     it('a miss says Miss; a heal is green with its plus', () => {
         expect(float({ kind: MOMENT.MISS, on: 'hero', amount: null }).textContent).toBe('Miss');
         const heal = float({ kind: MOMENT.HEAL, on: 'hero', amount: 5 });
-        expect(heal.className).toContain('gi-ff-green');
+        expect(heal.className).toContain('gi-pop-green');
         expect(heal.textContent).toBe('+5');
     });
 
     it('⭐ venom and burn ticks are red with a drop or a flame (no colour of their own)', () => {
         const poison = float({ kind: MOMENT.TICK, on: 'hero', amount: 2, statusId: 'effect_venom' });
-        expect(poison.className).toContain('gi-ff-red');
+        expect(poison.className).toContain('gi-pop-red');
         expect(q(poison, '[data-glyph="drop"]')).not.toBeNull();
         expect(poison.textContent).toBe('2');
         const burn = float({ kind: MOMENT.TICK, on: 'enemy', amount: 1, statusId: 'effect_burn' });
-        expect(burn.className).toContain('gi-ff-red');
+        expect(burn.className).toContain('gi-pop-red');
         expect(q(burn, '[data-glyph="flame"]')).not.toBeNull();
         expect(statusIcon('qa_fx_burn')).toBe('flame');
         expect(statusIcon('effect_venom')).toBe('drop');
@@ -79,7 +79,8 @@ describe('floats: what each says and its colour', () => {
     it('a Thorns prick is red with a thorn, on either side (its own tone, the kit\'s red)', () => {
         for (const on of ['hero', 'enemy']) {
             const el = float({ kind: MOMENT.THORNS, on, amount: 3, tone: 'thorns' });
-            expect(el.className).toContain('gi-ff-thorns');
+            expect(el.className).toContain('gi-pop-red');
+            expect(el.getAttribute('data-fight-float-tone')).toBe('thorns');
             expect(q(el, '[data-glyph="thorn"]')).not.toBeNull();
             expect(el.textContent).toBe('3');
         }
@@ -93,13 +94,13 @@ describe('floats: what each says and its colour', () => {
         expect(q(resisted, '.gi-ff-crit-word').textContent).toBe(t('fight.float.crit'));
         expect(q(resisted, '.gi-ff-crit-number').textContent).toBe('0');
         expect(resisted.querySelector('.gi-ff-resisted-word, .gi-ff-move-word')).toBeNull();
-        expect(resisted.className).toContain('gi-ff-red');
+        expect(resisted.className).toContain('gi-pop-red');
         expect(float({ kind: MOMENT.MOVE, on: 'enemy', amount: null, move: 'Flutter' })).toBeNull();
     });
 
     it('a miss is in its side\'s colour: white on the enemy, red on the hero', () => {
-        expect(float({ kind: MOMENT.MISS, on: 'enemy', amount: null }).className).toContain('gi-ff-white');
-        expect(float({ kind: MOMENT.MISS, on: 'hero', amount: null }).className).toContain('gi-ff-red');
+        expect(float({ kind: MOMENT.MISS, on: 'enemy', amount: null }).className).toContain('gi-pop-white');
+        expect(float({ kind: MOMENT.MISS, on: 'hero', amount: null }).className).toContain('gi-pop-red');
     });
 
     it('starts hidden: it shows only while it rises', () => {

@@ -18,6 +18,7 @@ import * as BoardCombat from '../../../../systems/board/BoardCombat.js';
 import * as HeroManager from '../../../../systems/hero/HeroManager.js';
 import { isDrawingPaused } from '../frameClock.js';
 import { animateFx, whenOver } from './oneShot.js';
+import { placePop } from './popPlace.js';
 import { t as i18n } from '../../../../i18n/index.js';
 
 /**
@@ -123,9 +124,13 @@ const NUMBER_RISE = Object.freeze({
     ])
 });
 
+/** Each work pop's colour in the pops' family (`.gi-pop`). */
+const WORK_POP_COLOUR = Object.freeze({ damage: 'gi-pop-red', gain: 'gi-pop-green', rare: 'gi-pop-gold', giant: 'gi-pop-gold' });
+
 /**
- * A number rising off the top of a Token and gone: `tone` `damage` (red, a hit) or `gain` (green, a
- * rule's +1). The pixel font with a hard one-pixel black edge (`.gi-fx-number`), no soft shadow.
+ * A pop rising off the top of a Token and gone: `tone` `damage` (red, a hit), `gain` (green, a
+ * rule's +1, Echo!, Fortune!), `rare` or `giant` (gold, Rare! and Giant!). One of the pops' family
+ * (`.gi-pop`), its foot on the Token's top on whole screen pixels once measured (`popPlace.js`).
  * @returns {Animation|null}
  */
 export function floatNumber(instanceId, text, tone = 'gain', { delay = 0 } = {}) {
@@ -134,11 +139,13 @@ export function floatNumber(instanceId, text, tone = 'gain', { delay = 0 } = {})
     const el = document.createElement('div');
     el.setAttribute('aria-hidden', 'true');
     el.setAttribute('data-fx-number', tone);
-    el.className = `gi-fx-number gi-fx-number-${tone}`;
+    el.className = `gi-pop ${WORK_POP_COLOUR[tone] || WORK_POP_COLOUR.gain}`;
     el.textContent = String(text);
     el.style.visibility = 'hidden';
     const { keyframes, duration } = heldPoses(shown(NUMBER_RISE[tone] || NUMBER_RISE.gain), { unit, rest: { visibility: 'hidden' } });
-    return playAt(el, t.x, t.y - artRadiusOf(t.typeId), keyframes, duration, delay);
+    const anim = playAt(el, fxSnap(t.x), fxSnap(t.y - artRadiusOf(t.typeId)), keyframes, duration, delay);
+    if (anim) placePop({ el, fit: fitK, rise: true });
+    return anim;
 }
 
 /** How many hops a neighbour's spark takes from the giving Token to the one it reaches. */

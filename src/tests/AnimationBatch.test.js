@@ -336,7 +336,7 @@ describe('effects standing on the mat', () => {
         const floats = host.querySelectorAll('[data-fx-number="rare"]');
         expect(floats).toHaveLength(1);
         expect(floats[0].textContent).toBe('Rare!');
-        expect(floats[0].className).toContain('gi-fx-number-rare');
+        expect(floats[0].className.split(' ')).toEqual(['gi-pop', 'gi-pop-gold']);
         expect(rec.calls).toHaveLength(1);
     });
 

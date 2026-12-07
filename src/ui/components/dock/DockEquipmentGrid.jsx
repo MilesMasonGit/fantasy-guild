@@ -233,7 +233,7 @@ const EquipSlotBody = memo(function EquipSlotBody({ heroId, slot, itemId, quanti
                 <span
                     style={{ imageRendering: 'pixelated' }}
                     data-equip-unmet={unmet ? '' : undefined}
-                    className={cn('ui-loadout-item flex items-center justify-center pointer-events-none', unmet && 'opacity-50 grayscale')}
+                    className={cn('ui-loadout-item flex items-center justify-center pointer-events-none', unmet && 'gi-grey-off')}
                 >
                     <ItemIcon item={item} size={64} />
                 </span>

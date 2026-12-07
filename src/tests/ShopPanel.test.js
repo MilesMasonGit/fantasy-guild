@@ -479,7 +479,7 @@ describe('the Shop panel', () => {
         expect(r.getAttribute('data-shop-affordable')).toBe('false');
         // The card itself is not dimmed; its Token is.
         expect(r.className).not.toMatch(/opacity-/);
-        expect(r.querySelector('[data-shop-art]').className).toContain('opacity-40');
+        expect(r.querySelector('[data-shop-art]').className).toContain('gi-grey-off');
         expect(r.className).toContain('cursor-not-allowed');
         expect(r.querySelector('[data-shop-missing]')).toBeNull();
         expect(r.textContent).not.toMatch(/Need/);
@@ -492,7 +492,7 @@ describe('the Shop panel', () => {
     it('an affordable card keeps its Token bright and no red', () => {
         InventoryManager.addItem(WOOD, 10);
         const r = row(mountDrawer(), 'fixture_sp_forest');
-        expect(r.querySelector('[data-shop-art]').className).not.toContain('opacity-40');
+        expect(r.querySelector('[data-shop-art]').className).not.toContain('gi-grey-off');
         expect(r.querySelector('.text-gi-danger')).toBeNull();
     });
 

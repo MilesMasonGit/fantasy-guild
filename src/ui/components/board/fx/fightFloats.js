@@ -3,8 +3,8 @@ import * as HeroMotion from '../../../../systems/board/HeroMotion.js';
 import { isDrawn } from '../../../dev/perf/drawSwitches.js';
 import { heldPoses } from './pixelSteps.js';
 import { playAt, placeAt, playPlaced, fxArtUnit, fxSnap, fxFit } from './matFx.js';
-import { placeSplashBatch } from '../../combat/splashPlace.js';
-import { isDrawingPaused, onFrame } from '../frameClock.js';
+import { placePop, forgetWaitingPops } from './popPlace.js';
+import { isDrawingPaused } from '../frameClock.js';
 import { startFightWatch, subscribeMoments, MOMENT } from '../../combat/fightWatch.js';
 import { glyphSrc } from '../../combat/combatGlyphs.js';
 import {
@@ -51,24 +51,27 @@ export function buildFloat(m) {
         s.textContent = text;
         return s;
     };
-    const look = LANDED_TONE[landedToneName(m)];
-    const tone = look.cls;
+    const toneName = landedToneName(m);
+    el.setAttribute('data-fight-float-tone', toneName);
+    const look = LANDED_TONE[toneName];
+    // One of the pops' family (`.gi-pop`): its font, size, edge and colours.
+    const pop = `gi-pop gi-fight-float ${look.cls}`;
     switch (m.kind) {
         case MOMENT.CRIT:
-            el.className = `gi-fight-float gi-fight-float-crit ${tone}`;
-            el.append(span('gi-ff-crit-word', t('fight.float.crit')), span('gi-ff-crit-number', String(m.amount)));
+            el.className = `${pop} gi-fight-float-crit`;
+            el.append(span('gi-ff-crit-word gi-pop-gold', t('fight.float.crit')), span('gi-ff-crit-number gi-pop-big', String(m.amount)));
             break;
         case MOMENT.MISS:
-            el.className = `gi-fight-float gi-fight-float-miss ${tone}`;
+            el.className = `${pop} gi-fight-float-miss`;
             el.appendChild(span('gi-ff-word', t('fight.float.miss')));
             break;
         case MOMENT.HEAL:
-            el.className = `gi-fight-float ${tone}`;
+            el.className = pop;
             el.appendChild(span('gi-ff-number', `+${m.amount}`));
             break;
         case MOMENT.TICK:
         case MOMENT.THORNS: {
-            el.className = `gi-fight-float ${tone}`;
+            el.className = pop;
             const icon = document.createElement('img');
             const name = landedIcon(m);
             icon.src = glyphSrc(name, look.glyph, true);
@@ -81,7 +84,7 @@ export function buildFloat(m) {
             break;
         }
         default:
-            el.className = `gi-fight-float ${tone}`;
+            el.className = pop;
             el.appendChild(span('gi-ff-number', String(m.amount)));
     }
     el.style.visibility = 'hidden';
@@ -121,45 +124,18 @@ function buildDrop(css, unit) {
 /** How many drops fly off a splash: one a corner, whatever its size. */
 const DROP_COUNT = splashDropPoses(1, 1).length;
 
-/** Splashes played since the last frame, measured and placed in the next ({@link placeWaiting}). */
-let waiting = [];
-let stopWaiting = null;
-
 /**
- * Size and centre every splash played since the last frame, all measured before any is written
- * (`placeSplashBatch`), then start each one's drops. In the frame that first draws them, so no
- * splash is ever drawn unplaced, and its drops start with it: an animation made in a task and one
- * made in the next frame's callbacks both start at that frame's time.
- * ⚠️ Not in the tick that plays them: a moment comes from inside the engine's tick, and a size read
- * there laid the whole page out on top of the frame's own layout (1 to 3 ms a hit at 1× on the busy
- * boards, 10 to 30 ms at 4×).
+ * A placed splash's drops started off its corners (`popPlace.js` places it in the frame after it is
+ * played). An animation made in a task and one made in the next frame's callbacks both start at
+ * that frame's time, so the drops start with their splash.
  */
-function placeWaiting() {
-    stopWaiting?.();
-    stopWaiting = null;
-    const batch = [];
-    for (const p of waiting) {
-        if (p.el.isConnected) batch.push(p);
-        else forgetDrops(p);
-    }
-    waiting = [];
-    if (!batch.length) return;
-    const sizes = placeSplashBatch(batch);
-    batch.forEach((p, i) => {
-        const { w, h, dx, dy } = sizes[i];
-        p.el.style.translate = `${dx}px ${dy}px`;
-        splashDropPoses(w / 2 / p.unit, h / 2 / p.unit).forEach((poses, n) => {
-            const el = p.drops[n];
-            if (!el?.isConnected) return;
-            const drop = heldPoses(poses, { unit: p.unit, rest: { visibility: 'hidden' } });
-            playPlaced(el, drop.keyframes, drop.duration, p.delay);
-        });
+function startDrops(drops, unit, delay, { w, h }) {
+    splashDropPoses(w / 2 / unit, h / 2 / unit).forEach((poses, n) => {
+        const el = drops[n];
+        if (!el?.isConnected) return;
+        const drop = heldPoses(poses, { unit, rest: { visibility: 'hidden' } });
+        playPlaced(el, drop.keyframes, drop.duration, delay);
     });
-}
-
-/** A waiting splash's drops that will never play, taken off the layer. */
-function forgetDrops(p) {
-    for (const el of p.drops) el.remove();
 }
 
 /**
@@ -167,7 +143,7 @@ function forgetDrops(p) {
  * bounce, four drops off its corners (none for a miss: nothing landed), then still until
  * `LANDED_MS` is up. Its middle and every
  * step on whole screen pixels (`fxSnap`, the art unit). Its size, its centring and its drops come
- * in the next frame ({@link placeWaiting}).
+ * in the next frame (`popPlace.js`).
  * @returns {Animation|null}
  */
 export function playFloat(m, now = performance.now()) {
@@ -194,14 +170,19 @@ export function playFloat(m, now = performance.now()) {
     // play once the splash is measured.
     const drops = [];
     if (m.kind !== MOMENT.MISS) {
-        const css = LANDED_TONE[landedToneName(m)].css;
+        const css = LANDED_TONE[landedToneName(m)].popCss;
         for (let n = 0; n < DROP_COUNT; n++) {
             const drop = buildDrop(css, unit);
             if (placeAt(drop, x, y)) drops.push(drop);
         }
     }
-    waiting.push({ el, fit: fxFit(), column: m.kind === MOMENT.CRIT, unit, delay, drops });
-    if (!stopWaiting) stopWaiting = onFrame(placeWaiting);
+    placePop({
+        el,
+        fit: fxFit(),
+        column: m.kind === MOMENT.CRIT,
+        placed: (size) => startDrops(drops, unit, delay, size),
+        forget: () => drops.forEach(d => d.remove())
+    });
     return anim;
 }
 
@@ -219,9 +200,6 @@ export function watchFightFloats() {
         off();
         stopWatch();
         lanes.clear();
-        stopWaiting?.();
-        stopWaiting = null;
-        waiting.forEach(forgetDrops);
-        waiting = [];
+        forgetWaitingPops();
     };
 }
