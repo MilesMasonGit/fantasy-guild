@@ -142,6 +142,9 @@ describe('the card as drawn', () => {
         }
         expect(root.textContent).not.toContain('Peck');
         expect(root.querySelectorAll('[data-card-block="drops"] [data-item-bar]')).toHaveLength(2);
+        // Each Loot row hovers with its item's full tooltip.
+        expect([...root.querySelectorAll('[data-card-block="drops"] [data-item-bar]')].map(r => r.getAttribute('data-item-tip')))
+            .toEqual(['item_bones', 'item_copper_ore']);
     });
 
     it('⭐ its kinds are one short line of names, before one has ever been fought', () => {

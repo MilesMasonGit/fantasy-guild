@@ -23,8 +23,6 @@ import { t } from '../i18n/index.js';
  * with or does.
  */
 
-const q = (root, sel) => root.querySelector(sel);
-const text = (el) => el?.textContent.replace(/\s+/g, ' ').trim();
 /** An element's words as read: each leaf's text, joined by a space. */
 const words = (el) => [...el.querySelectorAll('*')].filter(n => !n.children.length).map(n => n.textContent.trim()).filter(Boolean).join(' ');
 

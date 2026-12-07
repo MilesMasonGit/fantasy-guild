@@ -173,6 +173,9 @@ describe('the fight panel', () => {
         // The hero's elixirs with the fights each has left; statuses with stacks in two columns; the enemy's kinds.
         expect(text(q(panel, '[data-fight-elixir="item_elixir_of_valor"]'))).toBe('7');
         expect(text(q(panel, '[data-fight-elixir="item_elixir_of_ironskin"]'))).toBe('3');
+        // An elixir hovers with its item's full tooltip, its fights left under it.
+        expect(q(panel, '[data-fight-elixir="item_elixir_of_valor"]').getAttribute('data-item-tip')).toBe('item_elixir_of_valor');
+        expect(q(panel, '[data-fight-elixir="item_elixir_of_valor"]').getAttribute('data-item-note')).toBe(t('fight.tip.elixir', { item: 'Elixir of Valor', count: 7 }));
         expect(words(q(panel, '[data-fight-effects="hero"] [data-fight-status="effect_venom"]'))).toBe('Venom ×2');
         expect(words(q(panel, '[data-fight-effects="enemy"]'))).toBe('On Goblin Warlord None');
         expect([...panel.querySelectorAll('[data-fight-kind]')].map(text)).toEqual(['Brute', 'Armoured']);

@@ -226,6 +226,8 @@ describe('"While you were away"', () => {
         const ids = [...column('items').querySelectorAll('[data-item-bar]')].map(r => r.getAttribute('data-item-id'));
         // Gains biggest first, then losses.
         expect(ids).toEqual(['fixture_cu_ore', 'fixture_cu_log', 'fixture_cu_pelt', 'fixture_cu_seed']);
+        // Each row hovers with its item's full tooltip.
+        expect([...column('items').querySelectorAll('[data-item-bar]')].map(r => r.getAttribute('data-item-tip'))).toEqual(ids);
         // Gained 5,900 and spent 400: one row, +5,500.
         expect(barText(itemRow('fixture_cu_ore'))).toEqual({ name: 'Fixture Ore', short: '+5.5k', exact: '+5,500' });
         // The Bank's 55 (more than announced) less the 3 that left the mat for it.
