@@ -20,7 +20,7 @@ import { fightsOf, subscribeFights, subscribeMoments, startFightWatch, TONE, OUT
 import { Splash, useLanded } from './Splash.jsx';
 import { HitParts, ResistChips, resistTip } from './CombatStatParts.jsx';
 import { fightPanelView, enemyInspectView, styleName, damageText, damageTypeName, TRICK_STATE } from './fightView.js';
-import { lengthText, chanceText } from '../../../utils/Formatters.js';
+import { lengthText, chanceText, copiesText } from '../../../utils/Formatters.js';
 import { t } from '../../../i18n/index.js';
 
 /**
@@ -380,7 +380,7 @@ export const AttackList = ({ enemy, heroId = null, live = false }) => {
  */
 const StatusRow = ({ s }) => {
     const strong = s.strength != null;
-    const count = strong ? `${s.strength}` : `×${s.stacks}`;
+    const count = strong ? `${s.strength}` : copiesText(s.stacks);
     return (
         <Tooltip
             title={`${s.name} ${count}`}

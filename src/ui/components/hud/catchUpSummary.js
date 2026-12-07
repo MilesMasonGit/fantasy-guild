@@ -7,7 +7,7 @@ import { COIN_ITEM_ID } from '../../../config/registries/coinCosts.js';
 import { CATCH_UP } from '../../../config/loopConstants.js';
 import * as BoardState from '../../../systems/board/BoardState.js';
 import * as EventTokens from '../../../systems/board/EventTokens.js';
-import { countdownText, elapsedText, lengthText } from '../../../utils/Formatters.js';
+import { countdownText, elapsedText, lengthText, copiesText } from '../../../utils/Formatters.js';
 import { t } from '../../../i18n/index.js';
 
 const MINUTE = 60 * 1000;
@@ -146,7 +146,7 @@ function eventRows(summaryEvents, live) {
         const countText = row.count === 1
             ? leavesText || word
             : [
-                `×${row.count}`,
+                copiesText(row.count),
                 row.expired ? EventTokens.endedCountText(EventTokens.ENDED.TIME_UP, row.expired) : null,
                 row.demolished ? EventTokens.endedCountText(EventTokens.ENDED.DEMOLISHED, row.demolished) : null,
                 row.here ? t('catchUp.news.eventState.hereCount', { n: row.here }) : null

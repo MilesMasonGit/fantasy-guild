@@ -224,7 +224,7 @@ describe('RecipeList', () => {
         expect(row.querySelector('[data-recipe-input="item_blueberry"]').dataset.short).toBe('true');
         // Its ingredients and what it makes hover with their items' full tooltips, have and need under an ingredient's.
         expect(row.querySelector('[data-recipe-input="item_blueberry"]').getAttribute('data-item-tip')).toBe('item_blueberry');
-        expect(row.querySelector('[data-recipe-input="item_blueberry"]').getAttribute('data-item-note')).toMatch(/^Have \d+, need \d+/);
+        expect(row.querySelector('[data-recipe-input="item_blueberry"]').getAttribute('data-item-note')).toMatch(/^[\d,]+\/[\d,]+/);
         expect(row.querySelector('[data-recipe-output]').closest('[data-item-tip]').getAttribute('data-item-tip')).toBe('item_blueberry_pie');
         expect(row.querySelector('[data-recipe-xp]').textContent).toBe('+12 XP');
         expect(row.querySelector('[data-recipe-time]').textContent).toBe('6s');
