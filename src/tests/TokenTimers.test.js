@@ -105,7 +105,7 @@ describe('the words', () => {
         expect(s('at_cap')).toMatchObject({ text: 'full', held: 'Family full', tone: 'warning', tip: 'Spawns Oak Sapling. Its family is full: it waits for room.' });
         expect(s('needs_item', { needs: ['item_coal'] })).toMatchObject({ text: 'needs items', held: 'Needs Coal', tone: 'warning', tip: 'Spawns Oak Sapling. Waiting for Coal.', alert: true });
         expect(s('no_room', { nextInMs: 1 })).toMatchObject({ text: 'no room', held: 'No room', tone: 'danger', alert: true });
-        expect(s('mat_full')).toMatchObject({ text: 'mat full', held: 'Mat full', tone: 'danger', tip: 'Spawns Oak Sapling. The mat is full.', alert: true });
+        expect(s('mat_full')).toMatchObject({ text: 'mat full', held: 'Mat full', tone: 'warning', tip: 'Spawns Oak Sapling. The mat is full.', alert: true });
         for (const state of ['spawning', 'at_cap', 'needs_item', 'no_room', 'mat_full']) {
             expect(s(state, { nextInMs: 1, needs: [] }).tip).not.toMatch(/3/);
         }

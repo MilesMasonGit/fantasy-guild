@@ -155,7 +155,16 @@ describe('⭐ the work bar steps on one shared clock', () => {
         expect(writing.length).toBeGreaterThanOrEqual(2);
     });
 
-    it('⭐ the shimmer moves a whole art pixel a step, every running bar to the same place in the same frame', () => {
+    it('the shimmer loops in 5.6 s as the names do, a whole art pixel at a time, never skipping one', () => {
+        const at = Array.from({ length: 57 }, (_, k) => shimmerStep(k * 100));
+        expect(at[0]).toBe(0);
+        expect(at[56]).toBe(0);
+        expect(new Set(at.slice(0, 56)).size).toBe(SHIMMER_LOOP);
+        for (let k = 1; k < 56; k++) expect(at[k] - at[k - 1]).toBeGreaterThanOrEqual(0);
+        for (let k = 1; k < 56; k++) expect(at[k] - at[k - 1]).toBeLessThanOrEqual(1);
+    });
+
+    it('⭐ the shimmer moves in whole art pixels, every running bar to the same place in the same frame', () => {
         const { container } = render(rows(['ra', 'rb']));
         progress('ra', 0, 4000);
         progress('rb', 1700, 4000);

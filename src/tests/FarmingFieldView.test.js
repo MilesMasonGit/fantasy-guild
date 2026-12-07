@@ -117,7 +117,7 @@ describe('the card', () => {
         expect(recipe.change).toEqual({ label: 'Change crop', chosen: true, empty: 'No crop chosen' });
         // The crop growing is a strip; the Events keep what a sowing costs.
         expect(block(model, CARD_BLOCK.STATUS).strips).toEqual([expect.objectContaining({
-            kind: 'ripen', icon: 'grow', line: 'Growing Wheat', time: '0:40', tip: 'Wheat growing: ripe in 40s', state: 'running'
+            kind: 'ripen', icon: 'grow', line: 'Growing Wheat', time: '40s', tip: 'Wheat growing: ripe in 40 s', state: 'running'
         })]);
         const lines = block(model, CARD_BLOCK.LIFECYCLE).lines;
         expect(lines.map(l => l.kind)).not.toContain('ripen');
@@ -146,8 +146,10 @@ describe('the card', () => {
         const field = arrive('fv_field');
         StationRecipe.setSelectedRecipe(field, WHEAT);
         tick(200);
-        const lines = block(card(field), CARD_BLOCK.LIFECYCLE).lines;
-        expect(lines[0]).toMatchObject({ label: 'Waiting to sow Wheat', text: '–', tip: 'Stopped: needs View Wheat Seed to sow Wheat', tone: 'warning' });
+        // A held wait: a bar on the card saying what it needs, in gold, not an Events line.
+        const model = card(field);
+        expect(block(model, CARD_BLOCK.STATUS).strips[0]).toMatchObject({ line: 'Waiting to sow Wheat', held: true, time: 'Needs View Wheat Seed', tip: 'Needs View Wheat Seed to sow Wheat', tone: 'warning' });
+        expect((block(model, CARD_BLOCK.LIFECYCLE)?.lines || []).map(l => l.kind)).not.toContain('field');
         // Its yellow mark says the same; a Stump's says it waits to grow.
         const problem = problemOf({ growth: Growth.growthAlertOf(field.id) });
         expect(problemText(problem, field.id)).toBe('Needs View Wheat Seed to sow');

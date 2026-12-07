@@ -58,7 +58,7 @@ const progressOf = (inMs, totalMs) => (Number(totalMs) > 0 ? { inMs: Math.max(0,
 
 /**
  * The two tones a held wait says why in: WAITING clears by itself (an item arriving, a hero coming,
- * a spawned Token taken), CANT holds until the player acts. Their colours are the card's warning
+ * a spawned Token taken, Tokens leaving a full mat), CANT holds until the player acts. Their colours are the card's warning
  * and danger text (`TokenCard.jsx`'s `TONE_COLOUR`: gold and red).
  */
 export const HELD_TONE = Object.freeze({ WAITING: 'warning', CANT: 'danger' });
@@ -169,7 +169,7 @@ export function spawnLine(def, status, src) {
         case 'no_room':
             return line(t('tokenTimers.noRoom'), t('tokenTimers.noRoomTip'), { tone: HELD_TONE.CANT, alert: true, held: t('tokenTimers.heldNoRoom') });
         case 'mat_full':
-            return line(t('tokenTimers.matFull'), t('tokenTimers.matFullTip'), { tone: HELD_TONE.CANT, alert: true, held: t('tokenTimers.heldMatFull') });
+            return line(t('tokenTimers.matFull'), t('tokenTimers.matFullTip'), { tone: HELD_TONE.WAITING, alert: true, held: t('tokenTimers.heldMatFull') });
         default:
             return line(countdownText(status.nextInMs), t('tokenTimers.nextIn', { time: timeIn(status.nextInMs) }), {
                 state: LINE_STATE.RUNNING, progress: progressOf(status.nextInMs, status.intervalMs)

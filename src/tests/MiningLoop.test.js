@@ -166,14 +166,14 @@ describe('a resting vein shows the shared empty rock', () => {
         expect(Respawn.respawnState(vein)).toMatchObject({ mode: 'refill', resting: true, inMs: 42000, restingSprite: EMPTY_ROCK });
 
         const line = cardLifecycle(vein, getTokenType('mine_vein'), liveCardSources()).find(l => l.icon === 'regrow');
-        expect(line).toMatchObject({ label: 'Recharging', text: '42s', tip: 'Depleted · recharges in 42s' });
+        expect(line).toMatchObject({ label: 'Recharging', text: '42s', tip: 'Depleted · recharges in 42 s' });
     });
 
     it('a resting Token without one reads the same', () => {
         const t = placeAt('mine_plain_refill', VEIN.x, VEIN.y);
         t.usesRemaining = 0;
         const line = cardLifecycle(t, getTokenType('mine_plain_refill'), liveCardSources()).find(l => l.icon === 'regrow');
-        expect(line.tip).toBe('Depleted · recharges in 12s');
+        expect(line.tip).toBe('Depleted · recharges in 12 s');
     });
 });
 

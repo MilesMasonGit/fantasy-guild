@@ -744,8 +744,8 @@
 }
 
 /* Working: white with the names' shimmer (`.gi-name-shimmer`'s seven bands, six pixels each),
-   moved a pixel a step by the bar's model on the shared step clock (`--bar-shimmer`, in pixels),
-   never by an animation of its own. Grey and still while the Token is blocked. */
+   a loop in 5.6 s as the names', moved by the bar's model on the shared step clock
+   (`--bar-shimmer`, in whole pixels), never by an animation of its own. Grey and still while the Token is blocked. */
 .gi-bar-work .gi-bar-track::after {
   background-image:
     linear-gradient(to bottom, rgba(255, 255, 255, 0.7) 0 var(--bar-u), transparent var(--bar-u) calc(100% - var(--bar-u)), rgba(0, 0, 0, 0.22) calc(100% - var(--bar-u))),

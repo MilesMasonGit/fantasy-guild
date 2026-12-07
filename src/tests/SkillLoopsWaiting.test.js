@@ -241,7 +241,7 @@ describe('the mat says it', () => {
     });
 
     it('near the foot of the mat, where the work bar rides over the station, a callout over it goes above the bar', () => {
-        const y = matH() - 80;
+        const y = matH() - 64;
         const furnace = put('sw_furnace', 800, y);
         InventoryManager.addItem('item_coal', 10);
         Orders.orderAt('smith', { x: 800, y });

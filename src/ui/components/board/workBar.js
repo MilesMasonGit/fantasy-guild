@@ -19,11 +19,15 @@ export const WORK_BAR_ART_W = 40;
 /** How far the work bar's shimmer moves before it repeats, in art pixels: seven bands of six. */
 export const SHIMMER_LOOP = 42;
 
+/** One shimmer loop, as long as the names' sweep (`gi-name-sweep`, tailwind.css). */
+export const SHIMMER_LOOP_MS = 5600;
+
 /**
- * Where the shimmer stands at step-clock time `t`, in art pixels: one a step, every bar the same,
- * so all of them move in the same frame (the names' sweep, on the step clock).
+ * Where the shimmer stands at step-clock time `t`, in whole art pixels, every bar the same so all
+ * of them move in the same frame. It keeps the names' pace (a pixel every 133 ms); read on the
+ * 100 ms step clock, one step in four holds still.
  */
-export const shimmerStep = (t) => Math.floor((Number(t) || 0) / STEP_MS + 1e-9) % SHIMMER_LOOP;
+export const shimmerStep = (t) => Math.floor(Math.floor((Number(t) || 0) / STEP_MS + 1e-9) * STEP_MS * SHIMMER_LOOP / SHIMMER_LOOP_MS + 1e-9) % SHIMMER_LOOP;
 
 let motionQuery = null;
 let motionFrom = null;
