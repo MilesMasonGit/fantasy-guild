@@ -6,7 +6,7 @@ import { TokenSprite, TOKEN_SURFACE } from '../base/TokenSprite.jsx';
 import { ItemIcon } from '../base/ItemIcon.jsx';
 import { SkillIcon } from '../base/SkillIcon.jsx';
 import { ArrowScrollList } from '../base/ArrowScrollList.jsx';
-import { Tooltip } from '../base/Tooltip.jsx';
+import { Tooltip, itemTipProps } from '../base/Tooltip.jsx';
 import * as Shop from '../../../systems/board/Shop.js';
 import { getSkill } from '../../../config/registries/skillRegistry.js';
 import { onMatTuningChanged } from '../../../config/matTuning.js';
@@ -467,7 +467,7 @@ const ShopCardBody = memo(function ShopCardBody({ item, chosen, ok, onPick, held
                     </div>
                     <div
                         data-shop-art
-                        className={cn('relative shrink-0 self-center flex items-center justify-center pointer-events-none', !ok && 'opacity-40')}
+                        className={cn('relative shrink-0 self-center flex items-center justify-center pointer-events-none', !ok && 'gi-grey-off')}
                         style={{ width: SHOP_ART_PX, height: SHOP_ART_PX }}
                     >
                         <TokenSprite typeId={chosen.typeId} surface={TOKEN_SURFACE.CARRY} size={SHOP_ART_PX} alt={chosen.name} />
@@ -524,20 +524,19 @@ const MorePill = ({ lines }) => {
     );
 };
 
-/** One price line as a pill (UI_STYLE "Item references"): the item and have / need in the shorthand counts, red when short; the name on hover. */
+/** One price line as a pill (UI_STYLE "Item references"): the item and have / need in the shorthand counts, red when short; the item's tooltip on hover. */
 const PricePill = ({ line }) => (
-    <Tooltip title={line.name}>
-        <span
-            data-shop-pill={line.itemId}
-            data-short={line.enough ? undefined : 'true'}
-            className="min-w-0 inline-flex items-center gap-1 tabular-nums"
-        >
-            <ItemIcon item={line.itemId} size={ICON_PX} title={null} />
-            <span className={cn('ui-text-small font-bold whitespace-nowrap', line.enough ? 'text-gi-text' : 'text-gi-danger')}>
-                {formatCompact(line.have, 1)}/{formatCompact(line.need, 1)}
-            </span>
+    <span
+        {...itemTipProps(line.itemId)}
+        data-shop-pill={line.itemId}
+        data-short={line.enough ? undefined : 'true'}
+        className="min-w-0 inline-flex items-center gap-1 tabular-nums"
+    >
+        <ItemIcon item={line.itemId} size={ICON_PX} title={null} />
+        <span className={cn('ui-text-small font-bold whitespace-nowrap', line.enough ? 'text-gi-text' : 'text-gi-danger')}>
+            {formatCompact(line.have, 1)}/{formatCompact(line.need, 1)}
         </span>
-    </Tooltip>
+    </span>
 );
 
 export default ShopPanel;

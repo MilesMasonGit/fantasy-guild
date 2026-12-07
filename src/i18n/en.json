@@ -626,8 +626,6 @@
             "noLastFight": "No fight before this one yet",
             "joinedLate": "seen from partway through",
             "trimmed": "Earlier lines dropped",
-            "unknownKinds": "? fight one to learn",
-            "noKinds": "None",
             "fightIcon": "Fight: {hero} vs {enemy}",
             "openHint": "Click to open the fight panel"
         },
@@ -711,18 +709,11 @@
             "berserkTakenAll": "Berserk: {name} takes twice the damage"
         },
         "card": {
-            "level": "Level",
             "style": "Style",
             "styleTip": "It fights in {style}",
-            "health": "Health",
-            "hit": "Hit",
             "resists": "Resists",
             "weakTo": "Weak to",
-            "noResists": "Nothing",
-            "attacks": "Attacks",
             "kinds": "Kinds",
-            "moves": "Moves",
-            "every": "every {time}",
             "step": "{type} {n}%"
         },
         "kinds": {
@@ -1287,6 +1278,8 @@
         "charges": "Charges",
         "xpTip": "{xp} {skill} XP each time a round of work finishes",
         "xpBeatenTip": "{xp} XP for each one beaten",
+        "fightStats": "Fight stats",
+        "fightStatsTip": "Shows this enemy's damage, attacks and resistances in the fight window",
         "cycleTip": "One round of work takes this long",
         "cycleTipFaster": "One round of work takes this long: {base} before speed-ups",
         "cycleTipSlower": "One round of work takes this long: {base} before slow-downs",

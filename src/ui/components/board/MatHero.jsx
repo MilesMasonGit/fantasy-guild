@@ -8,12 +8,12 @@ import { tokenSizeFor, TOKEN_SURFACE, boardScaleAt, PixelArt } from '../base/Tok
 import { AnimatedHeroSprite } from './AnimatedHeroSprite.jsx';
 import { walkerGlideAxes } from './walkerGlide.js';
 import { devicePixelRatioNow, snapToDevice, walkerPlace } from '../../utils/devicePixel.js';
+import { GREY_REST } from '../../utils/greys.js';
 
-/** A limping hero: drained of colour, a touch darker, and a slower walk cycle. */
-const LIMP_FILTER = 'grayscale(0.7) brightness(0.8) sepia(0.25)';
+/** A limping hero: the rest grey, and a slower walk cycle. */
 const LIMP_FRAME_MS = 250;
 const ART_STYLE = Object.freeze({ pointerEvents: 'none' });
-const LIMP_ART_STYLE = Object.freeze({ ...ART_STYLE, filter: LIMP_FILTER });
+const LIMP_ART_STYLE = Object.freeze({ ...ART_STYLE, filter: GREY_REST });
 import { resolveSpritePath, resolveAnimationPath } from '../../../utils/AssetManager.js';
 import { isElementOpaqueAtPoint, onFigurePart } from '../../utils/alphaHitTest.js';
 import { restingOutline } from '../../utils/spriteFx.js';

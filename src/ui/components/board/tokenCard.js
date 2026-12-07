@@ -7,7 +7,7 @@ import { neededToolOf, toolNeedPhrase, toolItemFor, toolKindLabel } from '../../
 import { hasCatchPools, catchPoolsOf } from '../../../config/registries/catchPools.js';
 import { rareTableOf, rareEntryChances } from '../../../config/registries/rareTables.js';
 import { enemyProfileOf } from '../../../config/registries/enemyProfile.js';
-import { kindView, hasFought } from '../combat/fightView.js';
+import { kindView } from '../combat/fightView.js';
 import { fieldOf, cropTermsOf, campOf, isWarCamp, chargesOf } from '../../../config/registries/tokenConstants.js';
 import { getSkill } from '../../../config/registries/skillRegistry.js';
 import { stationSkillOf } from '../../../systems/effects/statements.js';
@@ -186,12 +186,10 @@ function summonSkillsText(typeId, src) {
 }
 
 /**
- * ⚠️ The card's one read of an enemy's kinds, each with its name and what it does; null until the
- * guild has fought one of this enemy (the card then says to fight one). A change to how kinds are
- * authored changes this reader alone.
+ * ⚠️ The card's one read of an enemy's kinds, each with its name and what it does, shown from the
+ * start. A change to how kinds are authored changes this reader alone.
  */
-export function enemyKindsOnCard(profile, fought) {
-    if (!fought) return null;
+export function enemyKindsOnCard(profile) {
     return (profile?.kinds || []).map(kindView).filter(Boolean);
 }
 
@@ -222,7 +220,6 @@ export function liveCardSources() {
         charges: NodeLife.chargesOf,
         recipeOf: getRecipe,
         fightOf: BoardCombat.getFight,
-        fought: hasFought,
         supports: (instanceId) => ({ boosts: SupportLinks.boosts(instanceId) }),
         // The engine's own list (`OutputRules.dropBonusGrants`), less a grant whose item has run out:
         // that one would not land.
@@ -562,7 +559,7 @@ function spawnCardLine(def, status, src) {
  * (needs, tools, makes, rare finds or a water's fish and catches, and a station's Change recipe), or a
  * Hideout's theft (its camp, what it steals, the odds of a catch, Change Target); lifecycle lines;
  * what it boosts.
- * An enemy's card: name; HP; combat (style, level, XP a kill, its kinds' names once fought); drops
+ * An enemy's card: name; HP; combat (style, level, XP a kill, its kinds' names); drops
  * and rare finds; its kind's mastery. Its fight numbers are the fight window's.
  * The card draws `hp`, `combat`, `work` and `cycle` together as its stat block.
  * After them, `more`: what the card's layout has no block for yet (a landmark's challenge, a
@@ -629,8 +626,8 @@ export function tokenCardModel(typeId, instanceId = null, src = liveCardSources(
         blocks.push({ id: CARD_BLOCK.HP, cur, max: hp ? hp.max : enemy.hp });
         // Its combat numbers (hit, moves, resistances, speed) are the fight window's, not the card's
         // (owner 2026-11-29): the card keeps its style, level, XP and its kinds' names.
-        const kinds = enemyKindsOnCard(enemy, !!src.fought?.(typeId));
-        blocks.push({ id: CARD_BLOCK.COMBAT, skillId: enemy.combatType, level: enemy.level, xp: enemy.xpAwarded, kinds: kinds ? kinds.map(k => k.name) : null });
+        const kinds = enemyKindsOnCard(enemy);
+        blocks.push({ id: CARD_BLOCK.COMBAT, skillId: enemy.combatType, level: enemy.level, xp: enemy.xpAwarded, kinds: kinds.map(k => k.name) });
         const drops = dropsOf(def.config?.outputs);
         const rare = rareBlockOf(def, instance, src, def.config?.skill || '');
         if (drops.length || rare) blocks.push({ id: CARD_BLOCK.DROPS, drops, rare });

@@ -178,6 +178,7 @@ describe('the Upgrade drawer reads a star', () => {
         const total = GuildUpgradeManager.getRanksCost('qa_mining_xp', 3);
         for (const p of total) {
             expect(price.querySelector(`[data-upgrade-price-item="${p.itemId}"]`).textContent).toContain(`0/${p.quantity}`);
+            expect(price.querySelector(`[data-upgrade-price-item="${p.itemId}"]`).getAttribute('data-item-tip')).toBe(p.itemId);
         }
         fireEvent.mouseLeave(c.querySelector('[data-upgrade-hover]'));
         expect(c.querySelector('[data-card-block="price"]').getAttribute('data-price-shows')).toBe('rank');

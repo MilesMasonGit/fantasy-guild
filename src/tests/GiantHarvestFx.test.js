@@ -91,7 +91,7 @@ describe('the celebration on the mat', () => {
         expect(stars).toHaveLength(8);
         expect(float.el.textContent).toBe('Giant!');
         expect(float.el.getAttribute('data-fx-number')).toBe('giant');
-        expect(float.el.className).toContain('gi-fx-number-giant');
+        expect(float.el.className.split(' ')).toEqual(['gi-pop', 'gi-pop-gold']);
         // Over the Token's top.
         expect(float.el.style.top).toBe(`${500 - artRadiusOf('ghfx_vein')}px`);
         // Each star: the twinkle's five-pixel plus in gold over a black one a pixel wider, from the

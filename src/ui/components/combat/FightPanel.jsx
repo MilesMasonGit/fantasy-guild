@@ -5,7 +5,7 @@ import { KitButton, KIT_BUTTON_TONE } from '../base/KitButton.jsx';
 import { ArrowScrollList, PixelTriangle } from '../base/ArrowScrollList.jsx';
 import { SkillIcon } from '../base/SkillIcon.jsx';
 import { ItemIcon } from '../base/ItemIcon.jsx';
-import { Tooltip } from '../base/Tooltip.jsx';
+import { Tooltip, itemTipProps } from '../base/Tooltip.jsx';
 import { VitalBar } from '../base/VitalBar.jsx';
 import { TokenSprite, TOKEN_SURFACE, tokenSizeFor } from '../base/TokenSprite.jsx';
 import { AnimatedHeroSprite } from '../board/AnimatedHeroSprite.jsx';
@@ -19,7 +19,7 @@ import { GLYPH_COLOUR, damageTypeGlyph } from './combatGlyphs.js';
 import { fightsOf, subscribeFights, subscribeMoments, startFightWatch, TONE, OUTCOME, MOMENT } from './fightWatch.js';
 import { Splash, useLanded } from './Splash.jsx';
 import { HitParts, ResistChips, resistTip } from './CombatStatParts.jsx';
-import { fightPanelView, styleName, damageText, damageTypeName, TRICK_STATE } from './fightView.js';
+import { fightPanelView, enemyInspectView, styleName, damageText, damageTypeName, TRICK_STATE } from './fightView.js';
 import { lengthText, chanceText } from '../../../utils/Formatters.js';
 import { t } from '../../../i18n/index.js';
 
@@ -34,6 +34,8 @@ import { t } from '../../../i18n/index.js';
  * marked; what is on each fighter in two columns, then the tricks the hero holds with a badge
  * saying ready or spent; the hero's elixirs with the fights each has left and poisons with their attacks
  * left; and the log, closed until asked for. Held by `FightPanelPopup`, one per hero.
+ * An enemy's card opens the same window on that enemy at rest (`EnemyInspectPanel`): its side
+ * alone, as before any fight, with no hero and no log.
  */
 
 /** The window's width inside its frame, and the battle's size. */
@@ -104,13 +106,13 @@ export const FightArena = ({ view }) => {
                 className="absolute select-none pointer-events-none"
                 style={{ left: -60, top: ARENA_H - BATTLEFIELD_PX, width: BATTLEFIELD_PX, height: BATTLEFIELD_PX, maxWidth: 'none', imageRendering: 'pixelated' }}
             />
-            <div data-fight-fighter="hero" className="absolute" style={{ left: HERO_X, bottom: 2, width: FIGHTER_PX, height: FIGHTER_PX }}>
+            {hero && <div data-fight-fighter="hero" className="absolute" style={{ left: HERO_X, bottom: 2, width: FIGHTER_PX, height: FIGHTER_PX }}>
                 {hero.art?.sheet ? (
                     <AnimatedHeroSprite src={hero.art.sheet} heroId={view.heroId} alt={hero.name} size={FIGHTER_PX} animationState={live ? 'combat' : 'idle'} attackAt={attackAt} />
                 ) : hero.art?.still ? (
                     <img src={hero.art.still} alt={hero.name} draggable={false} style={{ width: FIGHTER_PX, height: FIGHTER_PX, maxWidth: 'none', imageRendering: 'pixelated' }} />
                 ) : null}
-            </div>
+            </div>}
             <div
                 data-fight-fighter="enemy"
                 data-fight-enemy-moves={enemy.sheet ? 'true' : 'false'}
@@ -123,17 +125,19 @@ export const FightArena = ({ view }) => {
                     <TokenSprite typeId={enemy.typeId} surface={TOKEN_SURFACE.INSPECT} size={enemyPx} />
                 )}
             </div>
-            <Tooltip title={t('fight.tip.hp', { name: hero.name, cur: hero.hp.cur, max: hero.hp.max })}>
-                <div className="absolute cursor-help" style={{ left: heroCx - BAR_W / 2, bottom: barBottom, width: BAR_W }}>
-                    <VitalBar data-fight-hp="hero" value={hero.hp.cur} max={hero.hp.max} height={BAR_H} />
-                </div>
-            </Tooltip>
+            {hero && (
+                <Tooltip title={t('fight.tip.hp', { name: hero.name, cur: hero.hp.cur, max: hero.hp.max })}>
+                    <div className="absolute cursor-help" style={{ left: heroCx - BAR_W / 2, bottom: barBottom, width: BAR_W }}>
+                        <VitalBar data-fight-hp="hero" value={hero.hp.cur} max={hero.hp.max} height={BAR_H} />
+                    </div>
+                </Tooltip>
+            )}
             <Tooltip title={t('fight.tip.hp', { name: enemy.name, cur: enemy.hp.cur, max: enemy.hp.max })}>
                 <div className="absolute cursor-help" style={{ left: ENEMY_CX - BAR_W / 2, bottom: barBottom, width: BAR_W }}>
                     <VitalBar data-fight-hp="enemy" value={enemy.hp.cur} max={enemy.hp.max} height={BAR_H} />
                 </div>
             </Tooltip>
-            <Splash m={landed.hero} cx={heroCx} cy={ARENA_H - 2 - FIGHTER_PX / 2} unit={FIGHTER_K} />
+            {hero && <Splash m={landed.hero} cx={heroCx} cy={ARENA_H - 2 - FIGHTER_PX / 2} unit={FIGHTER_K} />}
             <Splash m={landed.enemy} cx={ENEMY_CX} cy={ARENA_H - 2 - Math.round(enemyPx / 2)} unit={FIGHTER_K} />
             {landed.move && (
                 <SpeechFrame
@@ -237,24 +241,26 @@ const ResistValue = ({ side, who }) => (
 export const FightStats = ({ view }) => {
     const { hero, enemy } = view;
     const every = (side) => (side.attackEveryMs ? lengthText(side.attackEveryMs) : '–');
+    // An enemy inspected at rest has no hero: its side alone is filled in.
+    const ofHero = (draw) => (hero ? draw(hero) : null);
     return (
         <div data-fight-card className="flex flex-col gap-px">
             <StatRow
                 stat="style"
                 icon={<CombatGlyph name="fight" colour={GLYPH_COLOUR.text} />}
                 iconTip={t('fight.card.style')}
-                hero={<StyleValue side={hero} />}
+                hero={ofHero(h => <StyleValue side={h} />)}
                 enemy={<StyleValue side={enemy} />}
             />
             <StatRow
                 stat="hit"
                 icon={<CombatGlyph name="hit" colour={GLYPH_COLOUR.text} />}
                 iconTip={t('fight.window.hit')}
-                hero={(
-                    <Value tip={t('fight.tip.heroHit', { hit: damageText(hero.hit) })} lines={hero.hitLines}>
-                        {hero.hitParts?.length ? <HitParts parts={hero.hitParts} /> : damageText(hero.hit)}
+                hero={ofHero(h => (
+                    <Value tip={t('fight.tip.heroHit', { hit: damageText(h.hit) })} lines={h.hitLines}>
+                        {h.hitParts?.length ? <HitParts parts={h.hitParts} /> : damageText(h.hit)}
                     </Value>
-                )}
+                ))}
                 enemy={(
                     <Value tip={t('fight.tip.enemyHit', { hit: damageText(enemy.hit) })} lines={enemyHitTip(enemy)}>
                         <EnemyHit enemy={enemy} />
@@ -265,14 +271,14 @@ export const FightStats = ({ view }) => {
                 stat="attackEvery"
                 icon={<CombatGlyph name="clock" colour={GLYPH_COLOUR.text} />}
                 iconTip={t('fight.window.attackEvery')}
-                hero={<Value tip={t('fight.tip.attackEvery', { time: every(hero) })}>{every(hero)}</Value>}
+                hero={ofHero(h => <Value tip={t('fight.tip.attackEvery', { time: every(h) })}>{every(h)}</Value>)}
                 enemy={<Value tip={t('fight.tip.attackEvery', { time: every(enemy) })}>{every(enemy)}</Value>}
             />
             <StatRow
                 stat="resists"
                 icon={<CombatGlyph name="shield" colour={GLYPH_COLOUR.text} />}
                 iconTip={t('fight.window.resist')}
-                hero={<ResistValue side={hero} who="hero" />}
+                hero={ofHero(h => <ResistValue side={h} who="hero" />)}
                 enemy={<ResistValue side={enemy} who="enemy" />}
             />
         </div>
@@ -354,9 +360,7 @@ export const AttackList = ({ enemy, heroId = null, live = false }) => {
             <div className="flex flex-col gap-0.5">
                 {moves.map((m, i) => <Attack key={`${m.name}-${i}`} m={m} flash={flash && flash.name === m.name ? flash.n : 0} />)}
             </div>
-            {enemy.kinds == null ? (
-                <div className="ui-text-small text-gi-muted pt-0.5" data-fight-kinds="unknown">{t('fight.panel.unknownKinds')}</div>
-            ) : enemy.kinds.length > 0 && (
+            {enemy.kinds?.length > 0 && (
                 <div className="flex flex-wrap gap-x-3 pt-0.5 ui-text-small" data-fight-kinds="known">
                     <span className="text-gi-muted">{t('fight.card.kinds')}</span>
                     {enemy.kinds.map(k => (
@@ -469,22 +473,18 @@ export const FightEffects = ({ view }) => {
 
 /** An elixir: its icon and how many fights it has left, the one under way counted. */
 const ElixirChip = ({ e }) => (
-    <Tooltip title={e.name} lines={[t('fight.tip.elixir', { item: e.name, count: e.count })]}>
-        <span className="inline-flex items-center gap-0.5 cursor-help" data-fight-elixir={e.itemId}>
-            <ItemIcon item={e.itemId} size={32} title={null} />
-            <span className="ui-text-small font-bold tabular-nums text-white">{e.count}</span>
-        </span>
-    </Tooltip>
+    <span {...itemTipProps(e.itemId, t('fight.tip.elixir', { item: e.name, count: e.count }))} className="inline-flex items-center gap-0.5 cursor-help" data-fight-elixir={e.itemId}>
+        <ItemIcon item={e.itemId} size={32} title={null} />
+        <span className="ui-text-small font-bold tabular-nums text-white">{e.count}</span>
+    </span>
 );
 
 /** A poison: its icon and how many attacks it has left. */
 const PoisonChip = ({ p }) => (
-    <Tooltip title={p.name} lines={[t('fight.tip.poison', { item: p.name, count: p.count })]}>
-        <span className="inline-flex items-center gap-0.5 cursor-help" data-fight-poison={p.itemId}>
-            <ItemIcon item={p.itemId} size={32} title={null} />
-            <span className="ui-text-small font-bold tabular-nums text-white" data-fight-poison-count>{p.count}</span>
-        </span>
-    </Tooltip>
+    <span {...itemTipProps(p.itemId, t('fight.tip.poison', { item: p.name, count: p.count }))} className="inline-flex items-center gap-0.5 cursor-help" data-fight-poison={p.itemId}>
+        <ItemIcon item={p.itemId} size={32} title={null} />
+        <span className="ui-text-small font-bold tabular-nums text-white" data-fight-poison-count>{p.count}</span>
+    </span>
 );
 
 /** The elixirs with their fights left, then the poisons with their attacks left. */
@@ -702,5 +702,38 @@ export const LiveFightPanel = ({ heroId, onClose, onMinimize = null, onDragStart
             tab={tab}
             onTab={setTab}
         />
+    );
+};
+
+/**
+ * The fight window on an enemy at rest, opened from its card: its name, the battle with the enemy
+ * alone, its side of the stat block and its attacks and kinds, as before any fight. No hero, no
+ * effects, no elixirs, no log.
+ */
+export const EnemyInspectPanel = ({ typeId, onClose, onDragStart = null }) => {
+    const view = useMemo(() => enemyInspectView(typeId), [typeId]);
+    if (!view) return null;
+    const key = `enemy:${typeId}`;
+    return (
+        <PixelFrame kind={FRAME_KIND.CHAMFER} backdrop="fight" data-fight-panel={key} data-fight-inspect={typeId} data-fight-live="false" style={{ width: PANEL_W + 12 }}>
+            <div className="relative flex flex-col" style={{ width: PANEL_W }}>
+                <div
+                    data-fight-titlebar
+                    className="flex items-center gap-1 pl-1 pb-1 select-none"
+                    style={{ cursor: onDragStart ? 'move' : undefined, touchAction: 'none' }}
+                    onPointerDown={onDragStart ? (e) => { if (!e.target.closest('button')) onDragStart(e); } : undefined}
+                >
+                    <span className="min-w-0 ui-text-title font-bold tracking-wide text-gi-text whitespace-nowrap overflow-hidden" data-fight-title>{view.enemy.name}</span>
+                    <span className="flex-1" />
+                    {onClose && <CloseX onClick={onClose} data-fight-close={key} />}
+                </div>
+                <FightArena view={{ heroId: null, live: false, hero: null, enemy: view.enemy }} />
+                <div className="flex flex-col gap-1.5 px-1 pt-1.5 pb-0.5">
+                    <FightStats view={{ hero: null, enemy: view.enemy }} />
+                    {BREAK}
+                    <AttackList enemy={view.enemy} />
+                </div>
+            </div>
+        </PixelFrame>
     );
 };

@@ -6,6 +6,9 @@ import { useSyncExternalStore } from 'react';
  * between fights, until it is closed. A window is open (drawn over the mat, where it was put or
  * dragged) or minimized (only then a tab in the strip above the hero bar). UI state only.
  *
+ * An enemy's card opens one more kind: the window on that enemy at rest (`openEnemyInspect`),
+ * keyed `enemy:<typeId>` in place of a hero and carrying `enemyTypeId`; it is never minimized.
+ *
  * Each window: `{ heroId, minimized, x, y, anchor, away, z, tabAt, tabX, tabY }`. `x`/`y` stay null
  * until the window has been placed beside the button that opened it (`anchor`, on its `away` side);
  * `z` orders the open windows (the highest on top); `tabAt` orders the tabs (the latest at the
@@ -44,6 +47,26 @@ export function openFightPanel(heroId, anchor = null, away = 1) {
     set([...windows, {
         heroId, minimized: false, x: null, y: null, anchor: boxOf(anchor), away: away === -1 ? -1 : 1, z: ++seq, tabAt: null,
         tabX: spot ? spot.x : null, tabY: spot ? spot.y : null
+    }]);
+}
+
+/** The key an enemy's window at rest goes by, where a fight's window has its hero's id. */
+export const enemyInspectKey = (typeId) => `enemy:${typeId}`;
+
+/**
+ * Open the fight window on enemy type `typeId` at rest (from its card), or bring it to the top;
+ * placed as a fight's window is, beside `anchor` on its `away` side.
+ */
+export function openEnemyInspect(typeId, anchor = null, away = 1) {
+    if (!typeId) return;
+    const key = enemyInspectKey(typeId);
+    if (find(key)) {
+        replace(key, { minimized: false, z: ++seq, tabAt: null });
+        return;
+    }
+    set([...windows, {
+        heroId: key, enemyTypeId: typeId, minimized: false, x: null, y: null, anchor: boxOf(anchor),
+        away: away === -1 ? -1 : 1, z: ++seq, tabAt: null, tabX: null, tabY: null
     }]);
 }
 

@@ -2,6 +2,7 @@
 
 import { STRICT_RINGS } from '../../../config/worldTablesShape.js';
 import { CELL_STATE } from '../../../systems/world/frontier.js';
+import { GREY_OFF } from '../../utils/greys.js';
 
 /**
  * The map draws flat-topped hexes as board tiles over a painted world, on an art grid: one art
@@ -37,7 +38,7 @@ export const MAX_ICONS = 3;
 
 const SQRT3 = Math.sqrt(3);
 
-/** How a cell looks: lit, can be settled now, darkened, or black and white. */
+/** How a cell looks: lit, can be settled now, darkened, or the off grey. */
 export const CELL_LOOK = Object.freeze({ SETTLED: 'settled', READY: 'ready', DARK: 'dark', GREY: 'grey' });
 
 /** The CSS filter of each look; the pointer over a cell shows it in full colour. */
@@ -45,12 +46,12 @@ export const LOOK_FILTER = Object.freeze({
     [CELL_LOOK.SETTLED]: 'none',
     [CELL_LOOK.READY]: 'none',
     [CELL_LOOK.DARK]: 'brightness(0.5)',
-    [CELL_LOOK.GREY]: 'grayscale(1) brightness(0.8)'
+    [CELL_LOOK.GREY]: GREY_OFF
 });
 
 /**
  * How a cell looks. Settled: lit. On the frontier: ready (it pulses) when the guild can pay and
- * its ring is open, else darkened. Further out: black and white.
+ * its ring is open, else darkened. Further out: the off grey.
  *
  * @param {{ state: string, price?: { met: boolean } }} cell
  * @param {{ ringOpen?: (cell: object) => boolean }} [options] whether the guild may settle the

@@ -142,6 +142,18 @@ describe('⭐ the filters on the opening page', () => {
         expect(rows(container)).toEqual([]);
     });
 
+    it('⭐ a new game lists every entry: all five chips show the whole book, though nothing is collected yet', () => {
+        expect(GameState.state.collection.discoveredItems).toEqual({});
+        expect(GameState.state.collection.discoveredEnemies).toEqual({});
+        const { container } = open();
+        for (const f of FILTERS) fireEvent.click(chip(container, f));
+        const all = FILTERS.flatMap(f => keysOf(book.byFilter[f]));
+        expect(all.length).toBe(Object.values(book.byKind).reduce((n, list) => n + list.length, 0));
+        expect(rows(container)).toEqual(all);
+        expect(container.textContent).not.toContain('???');
+        expect(q(container, '[data-item-unknown]')).toBeNull();
+    });
+
     it('one chip lists its kind under its heading; clicking it again lets it go', () => {
         const { container } = open();
         fireEvent.click(chip(container, FILTER.ENEMIES));

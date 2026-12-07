@@ -38,7 +38,6 @@ describe('the words', () => {
         expect(t('itemTip.stat.attackEvery')).toBe('Attacks every');
         expect(t('fight.window.attackEvery')).toBe('Attacks every');
         expect(t('fight.tip.attackEvery', { time: '3s' })).toBe('Attacks every 3s');
-        expect(`${t('fight.card.attacks')} ${t('fight.card.every', { time: '3s' })}`).toBe('Attacks every 3s');
     });
 
     it('a move with no name is a Strike', () => {

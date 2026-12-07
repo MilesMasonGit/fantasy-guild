@@ -5,6 +5,7 @@ import * as EquipmentManager from '../../../systems/equipment/EquipmentManager.j
 import { useEntityDrag, useEntityDrop, mergeRefs } from '../../dnd/DndKit.jsx';
 import { DRAG_KIND, DND_SURFACE } from '../../dnd/dragConstants.js';
 import { ItemIcon } from '../base/ItemIcon.jsx';
+import { itemTipProps } from '../base/Tooltip.jsx';
 import { getItem } from '../../../config/registries/itemRegistry.js';
 import { SLOT_ORDER, categoryOfItem, getCategoryInfo, CATEGORY_KINDS } from '../../../config/registries/equipmentConstants.js';
 import { formatCompact } from '../../../utils/Formatters.js';
@@ -214,9 +215,11 @@ const EquipSlotBody = memo(function EquipSlotBody({ heroId, slot, itemId, quanti
                     unequipOrAnnounce(EquipmentManager, heroId, slot);
                 }
             }}
-            data-tip={missing ? t('equipment.missing', { item: itemId })
-                : unmet ? t('equipment.unmet', { item: item.name, needs: needsLine(item) })
-                    : doseCount ? slotDoseTip(item.name, { count: doseCount, unit: doseUnit }) : undefined}
+            // The item's full tooltip, with what this slot adds under it: unmet needs, or the dose left.
+            {...(missing ? { 'data-tip': t('equipment.missing', { item: itemId }) }
+                : item ? itemTipProps(itemId, unmet ? t('equipment.unmet', { item: item.name, needs: needsLine(item) })
+                    : doseCount ? slotDoseTip(item.name, { count: doseCount, unit: doseUnit }) : null)
+                    : {})}
             style={item ? itemTintStyle(item) : undefined}
             className={cn(
                 'relative aspect-square flex items-center justify-center overflow-visible transition-colors select-none',
@@ -233,9 +236,9 @@ const EquipSlotBody = memo(function EquipSlotBody({ heroId, slot, itemId, quanti
                 <span
                     style={{ imageRendering: 'pixelated' }}
                     data-equip-unmet={unmet ? '' : undefined}
-                    className={cn('ui-loadout-item flex items-center justify-center pointer-events-none', unmet && 'opacity-50 grayscale')}
+                    className={cn('ui-loadout-item flex items-center justify-center pointer-events-none', unmet && 'gi-grey-off')}
                 >
-                    <ItemIcon item={item} size={64} />
+                    <ItemIcon item={item} size={64} title={null} />
                 </span>
             ) : missing ? (
                 <span data-equip-missing className="px-1 text-center ui-text-small font-semibold leading-tight break-all text-gi-danger pointer-events-none">

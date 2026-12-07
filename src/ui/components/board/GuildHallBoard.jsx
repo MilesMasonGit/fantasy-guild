@@ -529,7 +529,7 @@ export const GuildHallBoard = ({
                                     <img
                                         src={STAR_SPRITES[look]}
                                         alt={def.name}
-                                        className={cn('gi-star-img', state === 'locked' && 'opacity-60')}
+                                        className={cn('gi-star-img', state === 'locked' && 'gi-grey-off')}
                                         style={{ width: starPx, height: starPx, imageRendering: 'pixelated' }}
                                     />
                                     {outline && <StarOutline src={outline} look={look} state={state} />}

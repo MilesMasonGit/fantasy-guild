@@ -170,7 +170,7 @@ describe('(d) the limp filter fades on the main thread', () => {
         cleanup();
         const limping = draw(true);
         expect(limping.style.willChange).toBe('contents');
-        expect(limping.querySelector(':scope > div.w-full.h-full').style.filter).toBe('grayscale(0.7) brightness(0.8) sepia(0.25)');
+        expect(limping.querySelector(':scope > div.w-full.h-full').style.filter).toBe('var(--grey-rest)');
     });
 });
 
