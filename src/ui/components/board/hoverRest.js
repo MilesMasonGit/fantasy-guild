@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 
-/** How long the pointer rests on a Token or hero before its name comes up, in ms. */
+/** The shortest rest {@link useHoverRest} counts, in ms: a Token's and a hero's moment wait {@link RING_REST_MS}. */
 export const HOVER_REST_MS = 150;
 
 /**
- * How long the pointer rests on a Token or hero before a reach ring comes up (the Token's own, or
- * the camp ring lit through a hero), in ms: longer than the name's, so a slow sweep across the mat
- * reads names and pops no rings. A Token in the hand shows its ring at once.
+ * How long the pointer rests on a Token or hero before its moment comes up (its name, a Token's
+ * reach ring or the camp ring lit through a hero), in ms, so a sweep across the mat mounts nothing
+ * but outlines. A Token in the hand shows its ring at once.
  */
 export const RING_REST_MS = 400;
 

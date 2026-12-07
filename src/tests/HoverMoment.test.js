@@ -31,6 +31,7 @@ import { nameFootOf, barNameDrop } from '../ui/components/board/matMarks.js';
 import { boardScaleAt } from '../ui/components/base/TokenSprite.jsx';
 import { setAlphaMaskForTests } from '../ui/utils/alphaHitTest.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
+import { flagStatusLine } from '../ui/components/board/flagText.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
     notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
@@ -76,7 +77,7 @@ vi.mock('../systems/board/Movable.js', async (importOriginal) => {
  * A Token the player may not move gets the name, never the float. A Token still waiting for a
  * choice says so at rest in a gold speech bubble ("Pick Recipe"), and rested on, shows its skill
  * icon in its centre; the yellow '!' no longer says it twice; a real problem keeps its '!'.
- * Heroes keep their own name at 150 ms.
+ * Heroes take the same moment: their name, and under it what they are doing (the hero bar's line).
  */
 
 registerTokenTypes({
@@ -426,19 +427,71 @@ describe('a worked Token, heroes, and a drag', () => {
         expect(top).toBeGreaterThan(parseFloat(nameOf(container, idle.id).style.top));
     });
 
-    it('⭐ heroes keep their name at 150 ms, under their feet, with no skill line', () => {
+    const heroFigure = (c, id = 'h1') => c.querySelector(`[data-board-hero="${id}"]`);
+    const doingOf = (c, id = 'h1') => heroFigure(c, id).querySelector(`[data-token-name] [data-hero-doing="${id}"]`);
+
+    it('⭐ a hero takes the same 0.4 s moment: the name under their feet, what they are doing under it', () => {
         GameState.state.heroes = [hero('h1', 'Aela')];
         Orders.orderAt('h1', { x: 600, y: 400 });
         const { container } = mount();
-        const figure = container.querySelector('[data-board-hero="h1"]');
-        const name = () => figure.querySelector('[data-token-name]');
-        fireEvent.mouseEnter(figure);
-        later(HOVER_REST_MS - 10);
+        const name = () => heroFigure(container).querySelector('[data-token-name]');
+        fireEvent.mouseEnter(heroFigure(container));
+        later(RING_REST_MS - 10);
         expect(name()).toBeNull();
         later(10);
-        expect(name().textContent).toBe('Aela');
+        expect(name().firstElementChild.textContent).toBe('Aela');
         expect(name().querySelector('[data-token-skill]')).toBeNull();
         expect(name().style.top).toContain('100%');
+        expect(doingOf(container).textContent).toBe(flagStatusLine('h1'));
+        fireEvent.mouseLeave(heroFigure(container));
+        expect(name()).toBeNull();
+    });
+
+    it('⭐ the line is the hero bar\'s own: Working, and something else once the job is gone', () => {
+        const job = placeAt('fixture_producer', 900, 500);
+        GameState.state.heroes = [hero('h1', 'Aela')];
+        Orders.orderAt('h1', { x: job.x, y: job.y });
+        expect(Flags.statusOf('h1')).toMatchObject({ state: 'working', instanceId: job.id });
+        const { container } = mount();
+        fireEvent.mouseEnter(heroFigure(container));
+        later(RING_REST_MS);
+        expect(doingOf(container).textContent).toBe('Working: Fixture Producer');
+        // Read again each second while rested on: the job goes, the line follows.
+        act(() => { Orders.sendHome('h1'); });
+        later(1000);
+        expect(doingOf(container).textContent).toBe(flagStatusLine('h1'));
+        expect(doingOf(container).textContent).not.toBe('Working: Fixture Producer');
+    });
+
+    it('⭐ a healing hero says so with the time left, and the clock runs while rested on', () => {
+        GameState.state.heroes = [hero('h1', 'Aela')];
+        Orders.orderAt('h1', { x: 600, y: 400 });
+        Object.assign(GameState.state.heroes[0], { status: 'wounded', woundedRemainingMs: 192000, hp: { current: 20, max: 100 } });
+        const { container } = mount();
+        fireEvent.mouseEnter(heroFigure(container));
+        later(RING_REST_MS);
+        expect(doingOf(container).textContent).toBe('Healing 3m 12s');
+        act(() => { GameState.state.heroes[0].woundedRemainingMs = 191000; });
+        later(1000);
+        expect(doingOf(container).textContent).toBe('Healing 3m 11s');
+    });
+
+    it('⭐ resting on a hero redraws that hero alone, once; the old 150 ms rest redraws nothing', () => {
+        placeAt('fixture_producer', 900, 500);
+        GameState.state.heroes = [hero('h1', 'Aela'), hero('h2', 'Bryn')];
+        Orders.orderAt('h1', { x: 600, y: 400 });
+        Orders.orderAt('h2', { x: 300, y: 400 });
+        const { container } = mount();
+        fireEvent.mouseEnter(heroFigure(container));
+        renders.start();
+        later(HOVER_REST_MS);
+        renders.stop();
+        expect(renders.of('MatHeroBody'), JSON.stringify(renders.all())).toBe(0);
+        renders.start();
+        later(RING_REST_MS - HOVER_REST_MS);
+        renders.stop();
+        expect(renders.of('MatHeroBody'), JSON.stringify(renders.all())).toBe(1);
+        expect(renders.of('MatToken')).toBe(0);
     });
 
     it('⭐ a drag starting clears the moment', () => {

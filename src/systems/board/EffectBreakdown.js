@@ -90,8 +90,6 @@ import { eventOf } from './EventTokens.js';
  * @property {EffectBadge[]} effects  the Token's badge row, in UI_STYLE order, none at zero
  * @property {Array<{itemId: string, effects: EffectBadge[]}>} outputs Double Item, per made or dropped item
  * @property {Array<{itemId: string, quantity: number, effects: EffectBadge[]}>} inputs Efficiency, per need
- * @property {{heroId: string, name: string, sources: Array<EffectSource & {effect: string, itemId?: string}>}|null} hero
- *           the working hero's own sources across every badge above (the Hero Effects badge), or null
  */
 
 /** The named effects, in UI_STYLE's order. */
@@ -408,8 +406,7 @@ export function effectBreakdown(instanceId) {
 
     return {
         instanceId, typeId: instance.typeId, enemy: ctx.enemy, heroId: ctx.heroId,
-        effects, outputs, inputs,
-        hero: heroBlock(ctx, effects, outputs, inputs)
+        effects, outputs, inputs
     };
 }
 
@@ -548,18 +545,3 @@ function heroSource(c) {
     };
 }
 
-/** The working hero's own sources across every badge: what the Hero Effects badge lists. */
-function heroBlock(ctx, effects, outputs, inputs) {
-    if (!ctx.heroId) return null;
-    const heroKinds = new Set([SOURCE_KIND.GEAR, SOURCE_KIND.PERK, SOURCE_KIND.CARRIED]);
-    const sources = [];
-    const take = (badge) => {
-        for (const source of badge.sources) {
-            if (heroKinds.has(source.kind)) sources.push({ ...source, effect: badge.key, ...(badge.itemId ? { itemId: badge.itemId } : {}) });
-        }
-    };
-    effects.forEach(take);
-    for (const line of [...outputs, ...inputs]) line.effects.forEach(take);
-    if (!sources.length) return null;
-    return { heroId: ctx.heroId, name: ctx.hero?.name || ctx.heroId, sources };
-}

@@ -34,6 +34,8 @@ import { TokenNameBadge } from './TokenBadges.jsx';
 import { barNameDrop, plateUnit } from './matMarks.js';
 import { speechTailDrop } from './SpeechFrame.jsx';
 import { HeroDragMarks, markMatPx } from './DragMarks.jsx';
+import { flagStatusLine } from './flagText.js';
+import { onPoll } from './frameClock.js';
 
 /**
  * A hero's health bar, just over their figure's head, the number above it. Reads the hero's HP
@@ -66,6 +68,31 @@ function HeroHealthBar({ heroId, artPx, u, outward, at = null, apart = null }) {
             outward={outward}
             style={at ? { ...place, left: at.left + place.left, top: at.top + place.top, pointerEvents: PLATE_POINTER } : place}
         />
+    );
+}
+
+/** The line under a hovered hero's name is read again each second: a heal's clock, a change of work. */
+const DOING_REFRESH_MS = 1000;
+
+/**
+ * What a hero is doing, under their name while the pointer rests on them: the hero bar's own line
+ * ("Working: Oak Tree", "Healing 3m 12s", "Idle", `flagText.flagStatusLine`).
+ * ⚠️ Mounted only while the hero is rested on; it redraws only when the words change.
+ */
+function HeroDoingLine({ heroId }) {
+    const [line, setLine] = useState(() => flagStatusLine(heroId));
+    useEffect(() => {
+        setLine(flagStatusLine(heroId));
+        return onPoll(() => setLine(flagStatusLine(heroId)), DOING_REFRESH_MS);
+    }, [heroId]);
+    if (!line) return null;
+    return (
+        <span
+            data-hero-doing={heroId}
+            className="ui-text-name gi-name-backing w-max shrink-0 whitespace-nowrap text-white leading-tight tracking-tight"
+        >
+            {line}
+        </span>
     );
 }
 
@@ -395,7 +422,9 @@ const MatHeroBody = memo(function MatHeroBody({
                 style={{ left: HERO_HIT_PX / 2, bottom: HERO_BOX_PX - (HERO_BOX_PX - artPx) / 2 + speechTailDrop(plateUnit(fit || 1)), transform: 'translateX(-50%)' }}
             />
             {/* Under the feet: the art reaches past the hero's box by half their difference. */}
-            <TokenNameBadge name={name} shown={rested} below offset={(artPx - HERO_BOX_PX) / 2 + (plated ? barNameDrop(fit) : 0)} />
+            <TokenNameBadge name={name} shown={rested} below offset={(artPx - HERO_BOX_PX) / 2 + (plated ? barNameDrop(fit) : 0)}>
+                {rested && <HeroDoingLine heroId={heroId} />}
+            </TokenNameBadge>
         </button>
     );
 });

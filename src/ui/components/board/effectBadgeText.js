@@ -117,28 +117,6 @@ export function badgeTip(badge) {
 }
 
 /**
- * The Hero Effects badge's hover lines: each of the working hero's own sources, with the effect it
- * feeds and its amount there, from the breakdown's `hero` block.
- * @param {{name: string, sources: Array<{key: string, name: string, effect: string, amount: number, itemId?: string}>}} hero
- * @param {(badgeKey: string, itemId?: string) => object|null} badgeOf the badge a source belongs to (for its unit)
- * @param {(itemId: string) => string} [itemName] names an item badge's item
- */
-export function heroTipLines(hero, badgeOf, itemName = (id) => id) {
-    return (hero?.sources || []).map(s => {
-        const badge = badgeOf(s.effect, s.itemId) || { key: s.effect, unit: UNIT.PERCENT };
-        return {
-            key: `${s.effect}:${s.itemId || ''}:${s.key}`,
-            name: s.name,
-            effect: s.itemId
-                ? t('effectBadges.card.onItem', { effect: t(`effectBadges.effect.${s.effect}`), item: itemName(s.itemId) })
-                : t(`effectBadges.effect.${s.effect}`),
-            amount: badgeAmountText(badge, s.amount, s.rules),
-            value: s.amount
-        };
-    });
-}
-
-/**
  * A live chance's hover when a bonus counts in it: the base, each bonus with its source, then the
  * result (`1% base · Lucky ×1.2 (Ana's Ring) · = 1.2%`), from the badge that moves it, so the
  * hover and the number on the card are the breakdown's own sums. Null with no badge: a chance

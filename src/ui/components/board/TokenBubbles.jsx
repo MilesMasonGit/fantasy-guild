@@ -64,7 +64,8 @@ const PLATE_POINTER = 'var(--plate-pointer, auto)';
  *   (`capSeen.js`).
  * - **The centre** holds one thing at a time: a Token marked for demolition, its demolition badge;
  *   otherwise, rested on a Token still waiting for its choice, its skill icon.
- * - **Enemy health bar** (above the box): in a fight, and while an enemy is hovered. In a fight
+ * - **Enemy health bar** (above the box): in a fight, while an enemy is below full health (its
+ * resting heal says each step, `BoardCombat.rest`), and while an enemy is hovered. In a fight
  * the mat hands it `fightBar` (`{ host, left, top }`: the fight layer's node and this box's
  * corner in mat units) and the bar draws there, over the loot (`FightBarHost`).
  * `isHovered` is the mat's rest (the hover moment, `useHoverRest`), not the bare hover: the
@@ -256,7 +257,9 @@ export const TokenBubbles = ({
     const fight = hasHero && combat;
     // The bar's numbers: the fight's, else a full enemy (an enemy nobody fights is whole).
     const barHp = hp ?? (enemyHp ? { cur: enemyHp, max: enemyHp } : null);
-    const showHp = (fight || (isHovered && !!enemyHp)) && !!barHp && barHp.max > 0;
+    // A hurt enemy shows its bar at rest until it has healed, as a hurt hero does.
+    const hurt = !!hp && hp.cur < hp.max;
+    const showHp = (fight || hurt || (isHovered && !!enemyHp)) && !!barHp && barHp.max > 0;
     const reasonText = problem && !fight && !marked ? problemShort(problem, instanceId) : '';
     const reason = reasonText
         ? { text: reasonText, kind: problem.kind, severity: problem.severity, tone: toneOfSeverity(problem.severity) }
