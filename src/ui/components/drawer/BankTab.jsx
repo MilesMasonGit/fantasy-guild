@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useGameState } from '../../hooks/useGameState.js';
 import { cn } from '../../utils/cn.js';
 import { getItem } from '../../../config/registries/itemRegistry.js';
@@ -20,7 +20,7 @@ import { t } from '../../../i18n/index.js';
 import { ItemInfo } from './ItemInfo.jsx';
 import { itemTintName, itemTintStyle } from '../base/itemTint.js';
 import { bankSearchMatches, sortForBank } from './bankSort.js';
-import { useEscapeLayer } from '../../utils/escapeLayers.js';
+import { useClosing, CLOSES } from '../../utils/closing.js';
 import { pickBankItem, useBankPick, chooseShownEntry, setShownBankEntry } from './bankInspection.js';
 import { dropIndexAt } from './bankDropIndex.js';
 import { useHeroDrawerCover } from '../dock/heroDrawerCover.js';
@@ -366,8 +366,9 @@ function moveOrAnnounce(itemId, tabId, targetIndex = -1) {
 
 /** One banked item — a native drag source (kind 'item') and a reorder drop target.
  *  In select mode a checked tile drags the WHOLE selection (payload.selection).
- *  A click picks it (selects it, or shows it in the Item drawer); a press that moves 8 px is a
- *  drag instead, and dnd-kit swallows the click that ends it (`SENSOR_OPTIONS` in DndKit). */
+ *  A click picks it (selects it, or shows it in the Item drawer); a right-click always shows it
+ *  there; a press that moves 8 px is a drag instead, and dnd-kit swallows the click that ends it
+ *  (`SENSOR_OPTIONS` in DndKit). */
 const ItemTile = ({ entry, onPick, checked = false, inspected = false, selectMode = false, selectionIds = null, canReorder = false, onReorderDrop }) => {
     const drag = useEntityDrag({
         id: `item-src-${entry.id}`,
@@ -411,6 +412,11 @@ const ItemTileBody = memo(function ItemTileBody({ entry, onPick, checked, inspec
             data-bank-item={template.id}
             data-bank-item-inspected={inspected || undefined}
             onClick={() => onPick?.(template.id)}
+            // A right-click always shows the item in the Item drawer, in Select mode too.
+            onContextMenu={(e) => {
+                e.preventDefault();
+                pickBankItem(template.id);
+            }}
             {...handleProps}
             {...droppableProps}
             data-item-tint={itemTintName(template)}
@@ -520,13 +526,7 @@ const BankTabButtonBody = memo(function BankTabButtonBody({ tab, index, first, a
 export const BankSortButton = ({ onSortTab, onSortAll }) => {
     const [open, setOpen] = useState(false);
     const box = useRef(null);
-    useEscapeLayer(open, () => setOpen(false));
-    useEffect(() => {
-        if (!open) return undefined;
-        const away = (e) => { if (!box.current?.contains(e.target)) setOpen(false); };
-        document.addEventListener('pointerdown', away, true);
-        return () => document.removeEventListener('pointerdown', away, true);
-    }, [open]);
+    useClosing(open, () => setOpen(false), { kind: CLOSES.SMALL, boxes: [box] });
     const choose = (fn) => { setOpen(false); fn(); };
     const option = 'block w-full text-left px-2 py-1 whitespace-nowrap text-gi-muted hover:text-gi-text hover:bg-white/10 cursor-pointer';
     return (

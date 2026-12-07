@@ -1,7 +1,7 @@
 import { Fragment, forwardRef } from 'react';
 import { Dialog, Transition } from '@headlessui/react';
 import { cn } from '../../utils/cn.js';
-import { useEscapeLayer } from '../../utils/escapeLayers.js';
+import { useClosing, CLOSES } from '../../utils/closing.js';
 import { useBesideNav } from '../../hooks/useBesideNav.js';
 import { CloseX } from './CloseX.jsx';
 import { PixelFrame, FRAME_KIND } from './PixelFrame.jsx';
@@ -47,7 +47,7 @@ export const GIModal = ({
     // control (so the un-dismissable boot screen shows no X).
     const canClose = !hideClose && typeof onClose === 'function';
     // A window with no X still holds its layer, so Escape closes nothing under it.
-    useEscapeLayer(!!isOpen, canClose ? onClose : null);
+    useClosing(!!isOpen, canClose ? onClose : null, { kind: CLOSES.BIG });
     const layerCls = layer === 'inner' ? 'z-(--z-modal-inner)' : 'z-(--z-modal)';
     const Panel = besideNav ? 'div' : Dialog.Panel;
     const Title = besideNav ? 'h3' : Dialog.Title;

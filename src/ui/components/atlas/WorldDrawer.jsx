@@ -190,7 +190,8 @@ const PlacePlaytime = ({ regionId }) => {
  * with its Token count over the cap in the corner); the three ground dials (Water, Grass, Stone),
  * settled or not; once settled, the time spent there; what it yields; its enemy camps, a boss's
  * among them; its price while not settled. At the foot a large Settle on the frontier (greyed with what
- * is short, or the Guild Hall star its ring waits for) or Travel to a settled place elsewhere.
+ * is short, or the Guild Hall star its ring waits for), which asks to confirm in its place before
+ * it settles, or Travel to a settled place elsewhere, which does not ask.
  *
  * @param {object} props
  * @param {object|null} props.cell a `worldView()` cell
@@ -202,6 +203,12 @@ export const WorldDrawerBody = ({ cell, version, message, onMessage, onSettle, o
     const locked = frontier && !!cell.lock;
     const short = frontier ? (lockWords(cell.lock) || shortWords(cell.price)) : null;
     const shares = useMemo(() => (cell ? World.placeGround(cell.id) : null), [cell?.id, version]); // eslint-disable-line react-hooks/exhaustive-deps
+    // Settling asks first: the place Settle was pressed for, or null. Another place drops the question.
+    const [asking, setAsking] = useState(null);
+    useEffect(() => { setAsking(null); }, [cell?.id]);
+    const askingHere = frontier && asking === cell.id && !locked && cell.price.met;
+    // The question is on top: Escape takes it back first, the map on the next press.
+    useEscapeLayer(askingHere, () => setAsking(null));
     return (
         <>
             <header className="shrink-0 flex items-start gap-2 px-3 pt-3">
@@ -259,13 +266,38 @@ export const WorldDrawerBody = ({ cell, version, message, onMessage, onSettle, o
             </div>
             {cell && (frontier || (settled && !cell.here && cell.regionId) || message) && (
                 <footer className="shrink-0 px-3 pt-2 pb-3 flex flex-col gap-1">
-                    {frontier && (
+                    {askingHere && (
+                        <div data-world-settle-confirm={cell.id} role="alertdialog" aria-label={t('worldMap.settle')} className="flex flex-col gap-1.5">
+                            <p className="font-pixel ui-text-small text-amber-200 leading-snug">{t('worldMap.settleConfirm', { place: cell.name })}</p>
+                            <div className="flex items-center gap-2">
+                                <KitButton
+                                    tone={KIT_BUTTON_TONE.MAIN}
+                                    data-world-settle-yes={cell.id}
+                                    onClick={() => { setAsking(null); onSettle?.(cell.id); }}
+                                    className="flex-1"
+                                    buttonClassName="font-pixel ui-text-body py-1.5"
+                                >
+                                    {t('common.confirm')}
+                                </KitButton>
+                                <KitButton
+                                    tone={KIT_BUTTON_TONE.PLAIN}
+                                    data-world-settle-no={cell.id}
+                                    onClick={() => setAsking(null)}
+                                    className="flex-1"
+                                    buttonClassName="font-pixel ui-text-body py-1.5"
+                                >
+                                    {t('common.cancel')}
+                                </KitButton>
+                            </div>
+                        </div>
+                    )}
+                    {frontier && !askingHere && (
                         <KitButton
                             tone={KIT_BUTTON_TONE.MAIN}
                             data-world-settle={cell.id}
                             data-world-settle-locked={locked || undefined}
                             disabled={locked || !cell.price.met}
-                            onClick={() => onSettle?.(cell.id)}
+                            onClick={() => setAsking(cell.id)}
                             className="w-full"
                             buttonClassName="font-pixel ui-text-title py-2"
                         >

@@ -23,7 +23,7 @@ import { carriedPreservation } from '../../../systems/board/EffectBreakdown.js';
 import { meetsGearRequirements } from '../../../config/registries/weaponStyles.js';
 import { toolOf } from '../../../config/registries/toolKinds.js';
 import { needsLine } from '../drawer/ItemTip.jsx';
-import { inspectFromHero } from '../drawer/bankInspection.js';
+import { inspectFromHero, inspectItem } from '../drawer/bankInspection.js';
 import { t } from '../../../i18n/index.js';
 
 /**
@@ -62,9 +62,11 @@ export const EQUIP_SHINE_MS = 400;
 /**
  * DockEquipmentGrid: the pinned card's loadout grid: NINE flexible slots in 3 rows of 3, as
  * 64px item sprites. Gear and consumables share the grid, and any item may sit in any slot.
- * Supports drag-to-equip directly onto any slot, right-click to unequip back to bank, drag
- * to another slot (moves or swaps), another hero or the Bank, and, with the Bank open, a click to
- * show the item in the Item drawer.
+ * Supports drag-to-equip directly onto any slot; drag to another slot (moves or swaps), another
+ * hero or the Bank; dragged off the panel and let go where nothing takes it, the item comes off
+ * into the Bank. A right-click shows the item in the Item drawer (the Bank's, or the drawer on
+ * its own with the Bank closed), where its Unequip button takes it off; with the drawer open a
+ * click shows it there too.
  */
 export const DockEquipmentGrid = ({ heroId }) => {
     // The slot an item just landed in, and a count so a second landing in the same slot plays again.
@@ -150,12 +152,24 @@ export const DockEquipmentGrid = ({ heroId }) => {
     );
 };
 
-/** One slot: right-click to unequip, drag to another slot, another hero or the Bank, drop to equip. */
+/**
+ * Let go where nothing took it: off the hero panel the item comes off into the Bank and the ghost
+ * vanishes where it was let go; over the panel (its own slot, a gap) it springs back.
+ */
+export function slotDragMiss(payload, { pointer } = {}) {
+    if (!pointer || typeof document === 'undefined') return null;
+    const under = typeof document.elementFromPoint === 'function' ? document.elementFromPoint(pointer.x, pointer.y) : null;
+    if (under?.closest?.('[data-hero-panel]')) return null;
+    if (!unequipOrAnnounce(EquipmentManager, payload.fromHeroId, payload.fromSlot)) return null;
+    return { x: pointer.x, y: pointer.y };
+}
+
+/** One slot: right-click to inspect, drag to another slot, another hero, the Bank or off the panel, drop to equip. */
 const EquipSlotCell = ({ heroId, slot, itemId, quantity, unmet = false, doseLeft = null, shineKey = null }) => {
     const drag = useEntityDrag({
         id: `dock-equip-${heroId}-${slot}`,
         kind: DRAG_KIND.ITEM,
-        payload: { itemId, fromHeroId: heroId, fromSlot: slot },
+        payload: { itemId, fromHeroId: heroId, fromSlot: slot, onMiss: slotDragMiss },
         sourceSurface: DND_SURFACE.DRAWER,
         disabled: !itemId
     });
@@ -206,14 +220,15 @@ const EquipSlotBody = memo(function EquipSlotBody({ heroId, slot, itemId, quanti
         <div
             ref={nodeRef}
             data-equip-slot={slot}
-            // With the Bank open, a click shows the item in the Item drawer; a drag swallows its click.
-            onClick={item ? () => inspectFromHero(itemId) : undefined}
+            // With the Item drawer open, a click shows the item there; a drag swallows its click.
+            onClick={item ? () => inspectFromHero(itemId, { heroId, slot }) : undefined}
+            // A right-click always shows the item in its drawer, the Bank open or not. An item gone
+            // from the game has nothing to show: its right-click clears the slot, as its tip says.
             onContextMenu={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                if (itemId) {
-                    unequipOrAnnounce(EquipmentManager, heroId, slot);
-                }
+                if (item) inspectItem(itemId, { heroId, slot });
+                else if (missing) unequipOrAnnounce(EquipmentManager, heroId, slot);
             }}
             // The item's full tooltip, with what this slot adds under it: unmet needs, or the dose left.
             {...(missing ? { 'data-tip': t('equipment.missing', { item: itemId }) }

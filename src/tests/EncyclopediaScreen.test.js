@@ -73,14 +73,16 @@ describe('the opening page', () => {
         expect(counts.className.split(' ')).not.toContain('ui-text-ink');
     });
 
-    it('the book is clipped by the stage that reaches over the top bar, and only the room under the bar closes it', () => {
+    it('the book is clipped by the stage that reaches over the top bar; a big screen: a click outside the book never closes it, the X does', () => {
         let closed = 0;
         const { container } = render(React.createElement(EncyclopediaScreen, { onClose: () => { closed++; } }));
         const stage = q(container, '[data-encyclopedia]');
         expect(stage.className).toMatch(/pointer-events-none/);
         fireEvent.pointerDown(stage);
-        expect(closed).toBe(0);
         fireEvent.pointerDown(q(container, '[data-codex-backdrop]'));
+        fireEvent.click(q(container, '[data-codex-backdrop]'));
+        expect(closed).toBe(0);
+        fireEvent.click(q(container, '[data-codex-close]'));
         expect(closed).toBe(1);
     });
 

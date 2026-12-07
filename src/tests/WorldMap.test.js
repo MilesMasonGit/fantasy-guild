@@ -409,7 +409,8 @@ describe('⭐ the world map screen', () => {
         // The place the whole world holds for this seed, to the price.
         expect(cellOf(far)).toEqual(World.previewWorld(World.currentWorld().seed).cells.find(c => c.id === far));
         act(() => payFor(far));
-        await act(async () => { fireEvent.click(q(container, `[data-world-settle="${far}"]`)); });
+        act(() => { fireEvent.click(q(container, `[data-world-settle="${far}"]`)); });
+        await act(async () => { fireEvent.click(q(container, `[data-world-settle-yes="${far}"]`)); });
         expect(onClose).toHaveBeenCalledTimes(1);
         expect(World.activeCellId()).toBe(far);
     });
@@ -574,7 +575,17 @@ describe('⭐ the world map screen', () => {
         const pulse = q(container, '[data-world-pulse="1,0"]');
         expect(pulse.getAttribute('stroke-width')).toBe('4');
         expect(q(pulse, 'animate').getAttribute('values')).toBe('#fbbf24;#fde68a');
-        await act(async () => { fireEvent.click(settle()); });
+        // Settling asks first: Cancel leaves everything as it was, Confirm settles.
+        act(() => { fireEvent.click(settle()); });
+        expect(onClose).not.toHaveBeenCalled();
+        expect(World.activeCellId()).not.toBe('1,0');
+        expect(q(container, '[data-world-settle-confirm="1,0"]').textContent).toContain(q(container, '[data-world-name]').textContent);
+        expect(settle()).toBeNull();
+        act(() => { fireEvent.click(q(container, '[data-world-settle-no="1,0"]')); });
+        expect(q(container, '[data-world-settle-confirm]')).toBeNull();
+        expect(World.activeCellId()).not.toBe('1,0');
+        act(() => { fireEvent.click(settle()); });
+        await act(async () => { fireEvent.click(q(container, '[data-world-settle-yes="1,0"]')); });
         expect(onClose).toHaveBeenCalledTimes(1);
         expect(World.activeCellId()).toBe('1,0');
         // The place keeps the name the map showed.
