@@ -351,19 +351,19 @@ describe('time left', () => {
     it('a buff counts down in the card’s words: Expires in', () => {
         const buff = leaveLine({ inMs: 125_000, buff: true });
         expect(buff).toMatchObject({ icon: 'clock', text: '2m 5s' });
-        expect(buff.tip).toBe('Expires in 2m\u00a05s');
-        expect(leaveLine({ inMs: 60_000, buff: false }).tip).toBe('Expires in 1m\u00a00s, worked or not');
+        expect(buff.tip).toBe('Expires in 2\u00a0min\u00a05\u00a0s');
+        expect(leaveLine({ inMs: 60_000, buff: false }).tip).toBe('Expires in 1\u00a0min, worked or not');
     });
 
-    it('the card\'s strip says "Leaves the mat · 20:00" for a buff, its bar filling as it ticks down', () => {
+    it('the card\'s strip says "Leaves the mat" with 20m 0s on a bar for a buff, draining as it ticks down', () => {
         setEventsForTests(table(RAIN));
         freshGame();
         const { instance } = EventClock.landNow(RAIN.id);
         const strip = () => tokenCardModel('evs_rain', instance.id).blocks.find(b => b.id === CARD_BLOCK.STATUS)?.strips?.[0];
-        expect(strip()).toMatchObject({ kind: 'leave', icon: 'clock', line: 'Leaves the mat', time: '20:00', fill: 0 });
+        expect(strip()).toMatchObject({ kind: 'leave', icon: 'clock', line: 'Leaves the mat', time: '20m 0s', fill: 1 });
         runFor(5 * MIN + 30_000);
-        expect(strip()).toMatchObject({ time: '14:30' });
-        expect(strip().fill).toBeCloseTo(5.5 / 20, 5);
+        expect(strip()).toMatchObject({ time: '14m 30s' });
+        expect(strip().fill).toBeCloseTo(14.5 / 20, 5);
         // The strip carries it: the Events do not say it twice.
         expect(tokenCardModel('evs_rain', instance.id).blocks.find(b => b.id === CARD_BLOCK.LIFECYCLE)).toBeUndefined();
     });
@@ -375,13 +375,13 @@ describe('time left', () => {
         const comet = EventClock.landNow(COMET.id).instance;
         const cometCard = tokenCardModel('evs_comet', comet.id);
         expect(cometCard.blocks.find(b => b.id === CARD_BLOCK.CYCLE).uses).toBeNull();
-        expect(cometCard.blocks.find(b => b.id === CARD_BLOCK.STATUS).strips[0]).toMatchObject({ line: 'Leaves the mat', time: '1:00:00' });
+        expect(cometCard.blocks.find(b => b.id === CARD_BLOCK.STATUS).strips[0]).toMatchObject({ line: 'Leaves the mat', time: '1h 0m' });
 
         BoardState.removeToken(comet.id);
         const mythril = EventClock.landNow(MYTHRIL.id).instance;
         const card = tokenCardModel('evs_mythril', mythril.id);
         expect(card.blocks.find(b => b.id === CARD_BLOCK.CYCLE).uses).toBeNull();
-        expect(card.blocks.find(b => b.id === CARD_BLOCK.STATUS).strips[0]).toMatchObject({ line: 'Leaves the mat', time: '1:00:00' });
+        expect(card.blocks.find(b => b.id === CARD_BLOCK.STATUS).strips[0]).toMatchObject({ line: 'Leaves the mat', time: '1h 0m' });
         expect(EventTokens.leavesInMs(mythril)).toBe(HOUR);
     });
 });

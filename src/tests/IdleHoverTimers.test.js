@@ -28,9 +28,9 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 }));
 
 /**
- * The idle hover is gone (brief 830 D3, concept_playmat_declutter §15.3): resting on an unworked
- * Token shows no refresh, regrow, spawn or demolition timer on the mat; the card keeps each one in
- * its own sentence (one writer, `tokenTimers.js`).
+ * The idle hover's plate is gone: resting on an unworked Token shows no timer cells on the mat; a
+ * running wait shows as its wait bar, a held one (a full spawner, a demolition) nothing; the card
+ * keeps each one in its own sentence (one writer, `tokenTimers.js`).
  */
 
 registerTokenTypes({
@@ -88,8 +88,8 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
-describe('the card says it; the mat shows no timer, hovered or not', () => {
-    it('an exhausted Token: its countdown on the card alone', () => {
+describe('the card says it; the mat shows a running wait only as the hovered Token\'s wait bar', () => {
+    it('an exhausted Token: hovered, its recharge as a wait bar; the sentence on the card', () => {
         const vein = put('iht_vein');
         vein.usesRemaining = 0;
         vein.clocks = { [Respawn.CLOCK]: 18000 };
@@ -97,7 +97,8 @@ describe('the card says it; the mat shows no timer, hovered or not', () => {
         hover(container, vein);
         expect(timerCells(container, vein)).toEqual([]);
         expect(container.querySelector('[data-idle-plate]')).toBeNull();
-        expect(cardTips(vein)).toContain('Depleted · recharges in 42s');
+        expect(container.querySelector(`[data-wait-time="${vein.id}"]`).textContent).toBe('42s');
+        expect(cardTips(vein)).toContain('Depleted · recharges in 42 s');
     });
 
     it('a full spawner: full, on the card alone', () => {
@@ -107,6 +108,7 @@ describe('the card says it; the mat shows no timer, hovered or not', () => {
         const { container } = mount();
         hover(container, forest);
         expect(timerCells(container, forest)).toEqual([]);
+        expect(container.querySelector('[data-wait-bar]')).toBeNull();
         expect(cardTips(forest)).toContain('Spawns IHT Sapling. Its family is full: it waits for room.');
     });
 
@@ -116,6 +118,7 @@ describe('the card says it; the mat shows no timer, hovered or not', () => {
         const { container } = mount();
         hover(container, vein);
         expect(timerCells(container, vein)).toEqual([]);
+        expect(container.querySelector('[data-wait-bar]')).toBeNull();
         expect(cardTips(vein)).toEqual(['Marked for demolition: waiting for a hero with Construction']);
     });
 });

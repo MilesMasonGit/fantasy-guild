@@ -51,11 +51,11 @@ describe('a marked Token reads as demolition work', () => {
         Demolition.mark(t.id);
         const src = { ...liveTimerSources(), workerOf: () => null };
         expect(timerLines(t, src)).toEqual([expect.objectContaining({
-            kind: 'demolition', text: '–', tip: 'Marked for demolition: waiting for a hero with Construction', tone: 'warning'
+            kind: 'demolition', text: '–', tip: 'Marked for demolition: waiting for a hero with Construction', held: 'Waiting for a hero', tone: 'warning'
         })]);
         t.cycleElapsedMs = Demolition.DEMOLISH_MS - 6000;
         expect(timerLines(t, { ...src, workerOf: () => 'h1' })).toEqual([expect.objectContaining({
-            kind: 'demolition', text: '6s', tip: 'Marked for demolition: gone in 6s', tone: 'warning'
+            kind: 'demolition', text: '6s', tip: 'Marked for demolition: gone in 6\u00a0s', tone: 'warning'
         })]);
     });
 

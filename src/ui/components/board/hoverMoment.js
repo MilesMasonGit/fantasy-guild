@@ -48,7 +48,7 @@ export function drawnEdges({ boxPx, artPx, unit, bounds = null }) {
 
 /**
  * Where the name's top stands in the box, in mat units: under the art's drawn foot; a Token with a
- * work bar under it, under the bar, a strip's height clear of it.
+ * work bar under it, under the bar, a bar's height clear of it.
  */
 export function nameTopOf({ boxPx, foot, barred = false, typeId, fit = 1, unit }) {
     if (!barred) return foot;

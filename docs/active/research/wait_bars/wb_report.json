@@ -1,0 +1,239 @@
+{
+ "shots": {
+  "scene_full": {
+   "x": 0,
+   "y": 0,
+   "width": 1920,
+   "height": 1080,
+   "scale": 1
+  },
+  "work_bar": {
+   "x": 662,
+   "y": 331,
+   "width": 420,
+   "height": 300,
+   "scale": 1
+  },
+  "work_bar_crop": {
+   "x": 876,
+   "y": 513,
+   "width": 72,
+   "height": 22,
+   "scale": 1
+  },
+  "work_bar_crop_later": {
+   "x": 876,
+   "y": 513,
+   "width": 72,
+   "height": 22,
+   "scale": 1
+  },
+  "work_bar_variant_plate": {
+   "x": 662,
+   "y": 331,
+   "width": 420,
+   "height": 300,
+   "scale": 1
+  },
+  "work_bar_variant_plate_crop": {
+   "x": 876,
+   "y": 513,
+   "width": 72,
+   "height": 22,
+   "scale": 1
+  },
+  "vein_rest": {
+   "x": 635,
+   "y": 436,
+   "width": 420,
+   "height": 300,
+   "scale": 1
+  },
+  "vein_hover": {
+   "x": 635,
+   "y": 436,
+   "width": 420,
+   "height": 300,
+   "scale": 1
+  },
+  "vein_bar_crop": {
+   "x": 809,
+   "y": 618,
+   "width": 72,
+   "height": 22,
+   "scale": 1
+  },
+  "comet_hover": {
+   "x": 1258,
+   "y": 199,
+   "width": 420,
+   "height": 300,
+   "scale": 1
+  },
+  "comet_bar_crop": {
+   "x": 1422,
+   "y": 381,
+   "width": 92,
+   "height": 22,
+   "scale": 1
+  },
+  "field_hover": {
+   "x": 556,
+   "y": 358,
+   "width": 420,
+   "height": 300,
+   "scale": 1
+  },
+  "field_bar_crop": {
+   "x": 720,
+   "y": 540,
+   "width": 92,
+   "height": 22,
+   "scale": 1
+  },
+  "spawner_hover": {
+   "x": 587,
+   "y": 252,
+   "width": 420,
+   "height": 300,
+   "scale": 1
+  },
+  "spawner_bar_crop": {
+   "x": 761,
+   "y": 434,
+   "width": 72,
+   "height": 22,
+   "scale": 1
+  },
+  "hall_hover": {
+   "x": 806,
+   "y": 420,
+   "width": 420,
+   "height": 300,
+   "scale": 1
+  },
+  "hall_bar_crop": {
+   "x": 975,
+   "y": 602,
+   "width": 82,
+   "height": 22,
+   "scale": 1
+  },
+  "card_held": {
+   "x": 737,
+   "y": 52,
+   "width": 336,
+   "height": 223,
+   "scale": 1
+  },
+  "card_held_bar_crop": {
+   "x": 749,
+   "y": 132,
+   "width": 312,
+   "height": 28,
+   "scale": 1
+  },
+  "card_running": {
+   "x": 677,
+   "y": 53,
+   "width": 336,
+   "height": 431,
+   "scale": 1
+  },
+  "card_running_bar_crop": {
+   "x": 689,
+   "y": 133,
+   "width": 312,
+   "height": 28,
+   "scale": 1
+  }
+ },
+ "scene": {
+  "ok": true,
+  "worked": "tok_1796659509829_txs4d",
+  "spent": "tok_1796659509830_9lx17",
+  "field": "tok_1796659509831_7zzqp",
+  "forest": "tok_1796659509832_s6qdd",
+  "marked": "tok_1796659509832_ebw3v",
+  "hall": "tok_1796659504699_ey64a",
+  "comet": "tok_1796659509863_tfasp",
+  "sent": "hero_ReZ2XNKp"
+ },
+ "clocks": {
+  "vein": {
+   "kind": "refresh",
+   "inMs": 34500,
+   "totalMs": 60000
+  },
+  "field": {
+   "kind": "ripen",
+   "inMs": 1728000,
+   "totalMs": 2880000
+  },
+  "forest": {
+   "kind": "spawn",
+   "inMs": 17893.19999998808,
+   "totalMs": 20000
+  },
+  "hall": {
+   "kind": "produce",
+   "inMs": 592893.1000000238,
+   "totalMs": 600000
+  },
+  "comet": {
+   "kind": "leave",
+   "inMs": 3597893.199999988,
+   "totalMs": 3600000
+  }
+ },
+ "panelClosed": true,
+ "work": {
+  "time": "5.7s",
+  "bar": {
+   "x": 880,
+   "y": 517,
+   "width": 64,
+   "height": 14
+  }
+ },
+ "veinAtRest": false,
+ "vein": {
+  "bar": true,
+  "time": "28s"
+ },
+ "comet": {
+  "bar": true,
+  "time": "59m 49s"
+ },
+ "field": {
+  "bar": true,
+  "time": "28m 37s"
+ },
+ "spawner": {
+  "bar": true,
+  "time": "4s"
+ },
+ "hall": {
+  "bar": true,
+  "time": "9m 37s"
+ },
+ "card_held": [
+  {
+   "kind": "demolition",
+   "held": "true",
+   "line": "Marked for demolition",
+   "time": "Waiting for a hero",
+   "colour": "var(--color-ui-gold)"
+  }
+ ],
+ "card_running": [
+  {
+   "kind": "refresh",
+   "held": null,
+   "line": "Recharging",
+   "time": "13s",
+   "colour": null
+  }
+ ],
+ "clockOnScreen": false
+}

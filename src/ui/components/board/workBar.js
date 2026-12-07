@@ -1,8 +1,8 @@
-import { onStep } from './frameClock.js';
+import { onStep, STEP_MS } from './frameClock.js';
 
 /**
  * The work bar: a bar that fills once each work cycle, in whole art pixels. It is drawn under the
- * Token and its hero (`WorkBarLayer`), beside the time one cycle takes; the model behind it is the
+ * Token and its hero (`WorkBarLayer`), the time one cycle takes on it; the model behind it is the
  * Token's own: `TokenBubbles` keeps it and feeds it the engine's events, and shares it by id
  * ({@link shareWorkBar}) for the layer to draw.
  * ⚠️ A running bar is written on the shared step clock (`frameClock.onStep`: ten steps a second,
@@ -15,6 +15,35 @@ import { onStep } from './frameClock.js';
 
 /** How many steps a model fills in until an element is attached with its own length. */
 export const WORK_BAR_ART_W = 40;
+
+/** How far the work bar's shimmer moves before it repeats, in art pixels: seven bands of six. */
+export const SHIMMER_LOOP = 42;
+
+/** One shimmer loop, as long as the names' sweep (`gi-name-sweep`, tailwind.css). */
+export const SHIMMER_LOOP_MS = 5600;
+
+/**
+ * Where the shimmer stands at step-clock time `t`, in whole art pixels, every bar the same so all
+ * of them move in the same frame. It keeps the names' pace (a pixel every 133 ms); read on the
+ * 100 ms step clock, one step in four holds still.
+ */
+export const shimmerStep = (t) => Math.floor(Math.floor((Number(t) || 0) / STEP_MS + 1e-9) * STEP_MS * SHIMMER_LOOP / SHIMMER_LOOP_MS + 1e-9) % SHIMMER_LOOP;
+
+let motionQuery = null;
+let motionFrom = null;
+/**
+ * Whether the player asks for less motion: the shimmer then holds still, as the names' does. One
+ * media query, asked once and read live (`matches` follows the setting).
+ */
+function reducedMotion() {
+    const ask = globalThis.matchMedia;
+    if (typeof ask !== 'function') return false;
+    if (ask !== motionFrom) {
+        motionFrom = ask;
+        motionQuery = ask.call(globalThis, '(prefers-reduced-motion: reduce)');
+    }
+    return !!motionQuery?.matches;
+}
 
 /** How many of `steps` art pixels a fraction fills. */
 export const filledSteps = (fraction, steps) => Math.floor(Math.max(0, Math.min(1, Number(fraction) || 0)) * steps + 1e-9);
@@ -35,8 +64,9 @@ export function createWorkBar(now = () => performance.now()) {
     let stamp = 0;
     let fraction = 0;
     let drawn = null;
+    let shimmer = null;
     let offStep = null;
-    // Who hears the cycle's length change (the bar's time beside it).
+    // Who hears the cycle's length change (the bar's time on it).
     const lengthWatchers = new Set();
     const setLength = (ms) => {
         if (ms === cycleMs) return;
@@ -46,15 +76,26 @@ export function createWorkBar(now = () => performance.now()) {
 
     const elapsedAt = (t) => (running && cycleMs ? Math.min(cycleMs, elapsed + Math.max(0, t - stamp)) : elapsed);
 
-    /** Write the bar, only when its filled length changed (or the element is new). */
+    /**
+     * Write the bar, only when its filled length changed (or the element is new), and while it
+     * runs its shimmer, a pixel a step.
+     */
     const paint = (t) => {
         if (!el) return;
         if (cycleMs) fraction = elapsedAt(t) / cycleMs;
         const n = filledSteps(fraction, steps);
-        if (n === drawn) return;
-        drawn = n;
-        el.style.setProperty('--work-bar-fill', String(n / steps));
-        el.setAttribute('data-work-bar-fill', String(n));
+        if (n !== drawn) {
+            drawn = n;
+            el.style.setProperty('--work-bar-fill', String(n / steps));
+            el.setAttribute('data-work-bar-fill', String(n));
+        }
+        if (running && !reducedMotion()) {
+            const s = shimmerStep(t);
+            if (s !== shimmer) {
+                shimmer = s;
+                el.style.setProperty('--bar-shimmer', String(s));
+            }
+        }
     };
 
     // On the step clock only while it runs AND something shows it: a model with no element costs
@@ -83,6 +124,7 @@ export function createWorkBar(now = () => performance.now()) {
             el = next || null;
             steps = length;
             drawn = null;
+            shimmer = null;
             paint(now());
             listen();
         },

@@ -124,18 +124,15 @@
   --color-error: var(--color-gi-danger);
   --color-hp: var(--color-gi-hp);
   --color-xp: #9f7aea;
-  /* The work bar under a worked Token: the work green, a lighter top row and a darker foot row;
-     grey while blocked. */
-  --color-work-bar: var(--color-gi-success);
-  --color-work-bar-hi: color-mix(in srgb, var(--color-gi-success) 45%, #fff);
-  --color-work-bar-lo: color-mix(in srgb, var(--color-gi-success) 65%, #000);
+  /* A worked Token's bar held by a problem: grey, a lighter top row and a darker foot row. */
   --color-work-bar-blocked: #8a8a8a;
   --color-work-bar-blocked-hi: #c4c4c4;
   --color-work-bar-blocked-lo: #646464;
-  /* A shrine's lit bar: candle gold, draining as its lit time runs down. */
-  --color-shrine-bar: var(--color-gi-gold);
-  --color-shrine-bar-hi: color-mix(in srgb, var(--color-gi-gold) 45%, #fff);
-  --color-shrine-bar-lo: color-mix(in srgb, var(--color-gi-gold) 65%, #000);
+  /* Every wait bar (mat and card): violet, draining, clear of the work bar's white, the health
+     bar's tones and the gold of the waiting tone. */
+  --color-wait-bar: #8a5fd6;
+  --color-wait-bar-hi: #b99bf0;
+  --color-wait-bar-lo: #5a3a9c;
   /* The see-through dark strip behind a name, the work bar and round a reach dot (look A). */
   --color-mat-backing: rgba(10, 8, 6, 0.58);
 
@@ -711,30 +708,75 @@
   white-space: nowrap;
 }
 
-/* The work bar under a worked Token (`WorkBarLayer`, `workBar.js`): a dark track, and its
-   fill as the track's own `::after`, scaled to `--work-bar-fill` (whole art pixels,
-   written on the shared step clock). The track is four art pixels tall (`matMarks.BAR.H`), so
-   each quarter is one art-pixel row: a light top row, two of the green, a dark foot row. Grey and
-   still while the Token is blocked. */
-.gi-work-bar {
-  background: rgba(10, 8, 6, 0.72);
+/* The bars with their time on them: the work bar under a worked Token, the wait bar a hovered
+   Token shows and every wait on a card (`WorkBarLayer`, `TokenCard`). `--bar-u` is one of the
+   bar's pixels (an art pixel on the mat, the card's own pixel on a card). A black edge one pixel
+   all round with stepped corners (the mat health bar's), the dark inside, and the fill as the
+   inside's own `::after`, clipped to `--work-bar-fill` (whole pixels: the mat's models write
+   whole steps, a card rounds down to its pixel), a light top row and a dark foot row over it.
+   The time is written on the bar, centred. */
+.gi-bar {
+  --bar-u: 2px;
+  position: relative;
+  background: #000;
+  clip-path: polygon(var(--bar-u) 0, calc(100% - var(--bar-u)) 0, calc(100% - var(--bar-u)) var(--bar-u), 100% var(--bar-u), 100% calc(100% - var(--bar-u)), calc(100% - var(--bar-u)) calc(100% - var(--bar-u)), calc(100% - var(--bar-u)) 100%, var(--bar-u) 100%, var(--bar-u) calc(100% - var(--bar-u)), 0 calc(100% - var(--bar-u)), 0 var(--bar-u), var(--bar-u) var(--bar-u));
 }
 
-.gi-work-bar::after {
+.gi-bar-track {
+  position: absolute;
+  inset: var(--bar-u);
+  background: #0d0a08;
+  overflow: hidden;
+}
+
+.gi-bar-track::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, var(--color-work-bar-hi) 0 25%, var(--color-work-bar) 25% 75%, var(--color-work-bar-lo) 75% 100%);
-  transform-origin: left center;
-  transform: scaleX(var(--work-bar-fill, 0));
+  clip-path: inset(0 calc((1 - var(--work-bar-fill, 0)) * 100%) 0 0);
 }
 
-.gi-work-bar[data-work-bar-blocked]::after {
-  background: linear-gradient(to bottom, var(--color-work-bar-blocked-hi) 0 25%, var(--color-work-bar-blocked) 25% 75%, var(--color-work-bar-blocked-lo) 75% 100%);
+/* A card's bar is as wide as the card: its fill rounds down to the card's pixel. */
+@supports (width: round(down, 10%, 2px)) {
+  .gi-bar-track[data-bar-round]::after {
+    clip-path: inset(0 calc(100% - round(down, calc(var(--work-bar-fill, 0) * 100%), var(--bar-u))) 0 0);
+  }
 }
 
-.gi-work-bar[data-shrine-bar]::after {
-  background: linear-gradient(to bottom, var(--color-shrine-bar-hi) 0 25%, var(--color-shrine-bar) 25% 75%, var(--color-shrine-bar-lo) 75% 100%);
+/* Waiting: violet, draining. */
+.gi-bar-wait .gi-bar-track::after {
+  background: linear-gradient(to bottom, var(--color-wait-bar-hi) 0 var(--bar-u), var(--color-wait-bar) var(--bar-u) calc(100% - var(--bar-u)), var(--color-wait-bar-lo) calc(100% - var(--bar-u)));
+}
+
+/* Working: white with the names' shimmer (`.gi-name-shimmer`'s seven bands, six pixels each),
+   a loop in 5.6 s as the names', moved by the bar's model on the shared step clock
+   (`--bar-shimmer`, in whole pixels), never by an animation of its own. Grey and still while the Token is blocked. */
+.gi-bar-work .gi-bar-track::after {
+  background-image:
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.7) 0 var(--bar-u), transparent var(--bar-u) calc(100% - var(--bar-u)), rgba(0, 0, 0, 0.22) calc(100% - var(--bar-u))),
+    linear-gradient(90deg, #ffc1c1 0 14.2857%, #ffe0bb 14.2857% 28.5714%, #fff7c1 28.5714% 42.8571%, #c1ffd0 42.8571% 57.1429%, #c1f1ff 57.1429% 71.4286%, #d2cbff 71.4286% 85.7143%, #ffc6f3 85.7143%);
+  background-size: 100% 100%, calc(var(--bar-u) * 42) 100%;
+  background-repeat: no-repeat, repeat-x;
+  background-position: 0 0, calc(var(--bar-shimmer, 0) * var(--bar-u)) 0;
+}
+
+.gi-bar-work .gi-bar-track[data-work-bar-blocked]::after {
+  background: linear-gradient(to bottom, var(--color-work-bar-blocked-hi) 0 var(--bar-u), var(--color-work-bar-blocked) var(--bar-u) calc(100% - var(--bar-u)), var(--color-work-bar-blocked-lo) calc(100% - var(--bar-u)));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gi-bar-work .gi-bar-track::after { background-position: 0 0, 0 0; }
+}
+
+.gi-bar-time {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  line-height: 1;
+  pointer-events: none;
 }
 
 /* A name on the mat (`TokenNameBadge`) on the see-through dark strip, hard-cornered (look A). */

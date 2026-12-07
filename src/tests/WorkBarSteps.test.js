@@ -7,7 +7,7 @@ import './fixtures/testTokens.js';
 import { EventBus } from '../systems/core/EventBus.js';
 import { BOARD_EVENTS, ALERT } from '../systems/board/boardEvents.js';
 import { TokenBubbles } from '../ui/components/board/TokenBubbles.jsx';
-import { filledSteps } from '../ui/components/board/workBar.js';
+import { filledSteps, shimmerStep, SHIMMER_LOOP } from '../ui/components/board/workBar.js';
 import { WorkBarTrack } from '../ui/components/board/WorkBarLayer.jsx';
 import { BAR } from '../ui/components/board/matMarks.js';
 
@@ -146,10 +146,50 @@ describe('⭐ the work bar steps on one shared clock', () => {
     it('a slow cycle writes only when it moves a whole art pixel', () => {
         const { container } = render(rows(['ra']));
         progress('ra', 0, FILL * 1000);                 // one art pixel a second
-        watch(container);
-        const writing = frames(500).filter(s => s.size > 0);   // 3 s
+        // Its fill alone: the shimmer moves a pixel every step (below).
+        const fills = new MutationObserver(() => {});
+        fills.observe(container, { attributes: true, attributeFilter: ['data-work-bar-fill'], subtree: true });
+        const writing = Array.from({ length: 500 }, () => { frame(); return fills.takeRecords().length; }).filter(n => n > 0);   // 3 s
+        fills.disconnect();
         expect(writing.length).toBeLessThanOrEqual(4);
         expect(writing.length).toBeGreaterThanOrEqual(2);
+    });
+
+    it('the shimmer loops in 5.6 s as the names do, a whole art pixel at a time, never skipping one', () => {
+        const at = Array.from({ length: 57 }, (_, k) => shimmerStep(k * 100));
+        expect(at[0]).toBe(0);
+        expect(at[56]).toBe(0);
+        expect(new Set(at.slice(0, 56)).size).toBe(SHIMMER_LOOP);
+        for (let k = 1; k < 56; k++) expect(at[k] - at[k - 1]).toBeGreaterThanOrEqual(0);
+        for (let k = 1; k < 56; k++) expect(at[k] - at[k - 1]).toBeLessThanOrEqual(1);
+    });
+
+    it('⭐ the shimmer moves in whole art pixels, every running bar to the same place in the same frame', () => {
+        const { container } = render(rows(['ra', 'rb']));
+        progress('ra', 0, 4000);
+        progress('rb', 1700, 4000);
+        watch(container);
+        const shimmerOf = (id) => barOf(container, id).style.getPropertyValue('--bar-shimmer');
+        untilWrite();
+        const first = shimmerOf('ra');
+        expect(first).toBe(String(shimmerStep(clock)));
+        expect(shimmerOf('rb')).toBe(first);
+        frames(70);
+        untilWrite();
+        expect(shimmerOf('ra')).toBe(String(shimmerStep(clock)));
+        expect(shimmerOf('rb')).toBe(shimmerOf('ra'));
+        expect(Number(shimmerOf('ra'))).toBeLessThan(SHIMMER_LOOP);
+    });
+
+    it('the shimmer holds still for a player who asks for less motion, and while the bar is blocked', () => {
+        vi.stubGlobal('matchMedia', (query) => ({ matches: query === '(prefers-reduced-motion: reduce)' }));
+        const { container } = render(rows(['ra', 'rb'], { rb: { alert: 'no_room' } }));
+        progress('ra', 0, 4000);
+        watch(container);
+        frames(60);
+        expect(Number(barOf(container, 'ra').getAttribute('data-work-bar-fill'))).toBeGreaterThan(0);
+        expect(barOf(container, 'ra').style.getPropertyValue('--bar-shimmer')).toBe('');
+        expect(barOf(container, 'rb').style.getPropertyValue('--bar-shimmer')).toBe('');
     });
 
     it('⭐ the bar shows the cycle as it stands at the step: the start, half way, the end, and again after CYCLE_COMPLETE', () => {

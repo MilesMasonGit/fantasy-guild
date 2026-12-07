@@ -296,7 +296,7 @@ describe('the card: the Charges cell, never a chance', () => {
         const model = tokenCardModel('nc_vein', vein.id);
         expect(model.blocks.find(b => b.id === CARD_BLOCK.CYCLE)).toMatchObject({ uses: null, full: null });
         const strips = model.blocks.find(b => b.id === CARD_BLOCK.STATUS).strips;
-        expect(strips).toEqual([expect.objectContaining({ kind: 'refresh', line: 'Recharging', time: '0:05', state: 'running' })]);
+        expect(strips).toEqual([expect.objectContaining({ kind: 'refresh', line: 'Recharging', time: '5s', state: 'running' })]);
     });
 });
 

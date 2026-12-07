@@ -1,12 +1,15 @@
-import { timerLines, liveTimerSources, TIMER_KIND, LINE_STATE } from './tokenTimers.js';
+import { timerLines, liveTimerSources, LINE_STATE } from './tokenTimers.js';
+import { countdownText } from '../../../utils/Formatters.js';
 
 /**
- * The Token card's status strips: one per thing under way over time (regrowing, recharging, the
- * next spawn, leaving the mat, a crop growing), each its timer line's words, the time left as a
- * clock and how far along it is. Nothing for a node that is simply ready.
+ * The Token card's status strips: one per wait a Token has, running or held (regrowing,
+ * recharging, the next spawn, leaving the mat, a crop growing or waiting to sow, the next loot, a
+ * shrine's lit time, a demolition), each its timer line's words over a draining wait bar with the
+ * time left written on it. A held wait's bar holds where it stands and says why in words, in its
+ * tone. Nothing for a node that is simply ready.
  *
- * A strip reads a timer line (`timerLines`) as it is: its `state` and its `progress`
- * (`{ inMs, totalMs } | null`, null when nothing counts down).
+ * A strip reads a timer line (`timerLines`) as it is: its `state`, its `progress` (`{ inMs, totalMs }
+ * | null`, null when nothing counts down) and, held, its `held` words.
  */
 
 /** Where a strip stands: a timer line's own state. */
@@ -14,42 +17,27 @@ export const STRIP_STATE = LINE_STATE;
 
 const STATES = new Set(Object.values(STRIP_STATE));
 
-/** The kinds a strip can carry. A shrine's lit time is not one: it burns down rather than heads somewhere. */
-const STRIP_KINDS = new Set([
-    TIMER_KIND.DEMOLITION, TIMER_KIND.LEAVE, TIMER_KIND.SPAWN, TIMER_KIND.GROW, TIMER_KIND.REGROW, TIMER_KIND.RIPEN,
-    TIMER_KIND.REFRESH
-]);
-
-/** Time left as a clock: `0:40`, `12:05`, `1:02:30`. */
-export function clockText(ms) {
-    const total = Math.max(0, Math.ceil((Number(ms) || 0) / 1000));
-    const h = Math.floor(total / 3600);
-    const m = Math.floor((total % 3600) / 60);
-    const s = String(total % 60).padStart(2, '0');
-    return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
-}
-
 /**
- * One timer line as a strip, or null when nothing counts down. `fill` is how far along it is, 0
- * to 1; `time` the clock, or the word for a clock that stands still.
+ * One timer line as a strip, or null for a line that is no wait. `fill` is how much of the wait is
+ * left, 0 to 1 (the bar drains); `time` the time left, compact, or for a held wait the words for why.
  */
 export function stripOf(line) {
-    if (!line || !STRIP_KINDS.has(line.kind)) return null;
-    const progress = line.progress;
-    if (!progress || !(progress.totalMs > 0)) return null;
+    if (!line || !line.kind) return null;
     const state = STATES.has(line.state) ? line.state : STRIP_STATE.RUNNING;
-    const inMs = Math.max(0, Math.min(progress.totalMs, Number(progress.inMs) || 0));
-    const held = state === STRIP_STATE.PAUSED || state === STRIP_STATE.STOPPED;
+    const progress = line.progress && line.progress.totalMs > 0 ? line.progress : null;
+    const running = state === STRIP_STATE.RUNNING && !!progress;
+    const inMs = progress ? Math.max(0, Math.min(progress.totalMs, Number(progress.inMs) || 0)) : 0;
     return {
         kind: line.kind,
         icon: line.icon,
         line: line.label || '',
-        time: state === STRIP_STATE.RUNNING ? clockText(inMs) : state,
+        time: running ? countdownText(inMs) : (line.held || line.text || ''),
         tip: line.tip,
-        tone: line.tone || (held ? 'warning' : undefined),
-        state,
-        progress: { inMs, totalMs: progress.totalMs },
-        fill: 1 - inMs / progress.totalMs
+        tone: line.tone,
+        state: running ? STRIP_STATE.RUNNING : state === STRIP_STATE.RUNNING ? STRIP_STATE.WAITING : state,
+        held: !running,
+        progress: progress ? { inMs, totalMs: progress.totalMs } : null,
+        fill: progress ? inMs / progress.totalMs : 0
     };
 }
 

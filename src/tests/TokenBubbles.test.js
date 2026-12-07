@@ -220,14 +220,28 @@ describe('the work bar', () => {
         expect(fillOf(container)).toBeGreaterThanOrEqual(Math.floor(0.9 * W));
     });
 
-    it('⭐ the bar is the work green with a lighter top row and a darker foot row; grey while blocked (tailwind.css)', async () => {
+    it('⭐ the work bar is white with the names\' shimmer bands under a light top row and a dark foot row; grey while blocked; the wait bar violet (tailwind.css)', async () => {
         const fs = await import('fs');
         const path = await import('path');
         const css = fs.readFileSync(path.resolve(__dirname, '../tailwind.css'), 'utf8');
-        expect(css).toMatch(/--color-work-bar: var\(--color-gi-success\);/);
-        expect(css).toMatch(/\.gi-work-bar::after\s*\{[^}]*linear-gradient\(to bottom, var\(--color-work-bar-hi\) 0 25%, var\(--color-work-bar\) 25% 75%, var\(--color-work-bar-lo\) 75% 100%\)/);
-        expect(css).toMatch(/\.gi-work-bar\[data-work-bar-blocked\]::after\s*\{\s*background: linear-gradient\(to bottom, var\(--color-work-bar-blocked-hi\)/);
-        expect(css).toMatch(/\.gi-work-bar::after\s*\{[^}]*transform: scaleX\(var\(--work-bar-fill, 0\)\);/);
+        const rule = (sel) => new RegExp(`${sel.replace(/[.[\]()]/g, '\\$&')}\\s*\\{([^}]*)\\}`).exec(css)?.[1] ?? '';
+        const work = rule('.gi-bar-work .gi-bar-track::after');
+        expect(work).toMatch(/rgba\(255, 255, 255, 0\.7\) 0 var\(--bar-u\)/);
+        expect(work).toMatch(/rgba\(0, 0, 0, 0\.22\) calc\(100% - var\(--bar-u\)\)/);
+        for (const band of ['#ffc1c1', '#ffe0bb', '#fff7c1', '#c1ffd0', '#c1f1ff', '#d2cbff', '#ffc6f3']) expect(work).toContain(band);
+        expect(work).toMatch(/background-size: 100% 100%, calc\(var\(--bar-u\) \* 42\) 100%;/);
+        expect(work).toMatch(/background-position: 0 0, calc\(var\(--bar-shimmer, 0\) \* var\(--bar-u\)\) 0;/);
+        expect(work).not.toMatch(/animation/);
+        expect(rule('.gi-bar-work .gi-bar-track[data-work-bar-blocked]::after')).toMatch(/var\(--color-work-bar-blocked-hi\)/);
+        expect(css).toMatch(/--color-wait-bar: #8a5fd6;/);
+        expect(css).toMatch(/--color-wait-bar-hi: #b99bf0;/);
+        expect(css).toMatch(/--color-wait-bar-lo: #5a3a9c;/);
+        expect(rule('.gi-bar-wait .gi-bar-track::after')).toMatch(/var\(--color-wait-bar-hi\) 0 var\(--bar-u\), var\(--color-wait-bar\)/);
+        expect(rule('.gi-bar-track::after')).toMatch(/clip-path: inset\(0 calc\(\(1 - var\(--work-bar-fill, 0\)\) \* 100%\) 0 0\);/);
+        expect(rule('.gi-bar-track')).toMatch(/background: #0d0a08;/);
+        expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.gi-bar-work \.gi-bar-track::after \{ background-position: 0 0, 0 0; \}/);
+        // No green work bar and no gold shrine bar left.
+        expect(css).not.toMatch(/--color-work-bar:|--color-shrine-bar|\.gi-work-bar/);
     });
 
     it('⭐ in a fight: no bar; the enemy health bar instead', () => {

@@ -1,10 +1,9 @@
 import * as BoardState from '../../../systems/board/BoardState.js';
-import * as Shrines from '../../../systems/board/Shrines.js';
-import { getTokenType } from '../../../config/registries/tokenRegistry.js';
 import { STAND_GAP } from '../../../systems/board/HeroMotion.js';
 import { artRadiusOf } from '../../../config/matGeometry.js';
 import { tokenSizeFor, TOKEN_SURFACE, boardScaleAt, boardDeviceSteps } from '../base/TokenSprite.jsx';
 import { devicePixelRatioNow } from '../../utils/devicePixel.js';
+import { lengthText } from '../../../utils/Formatters.js';
 
 /**
  * The marks under a worked Token, with no React: its progress bar and the time one cycle takes
@@ -25,24 +24,29 @@ export function plateUnit(fit = 1) {
 }
 
 /**
- * The bar in the Token's art pixels: `W` × `H` inside a one-art-pixel black outline, with a hard
- * black shadow one art pixel down-right, on the see-through dark strip the names wear (`PAD_X`,
- * `PAD_Y` round it, `GAP` before the time). It fills in whole art-pixel steps, one per art pixel
- * of `W`.
+ * A bar on the mat (the work bar, a wait bar), in the Token's art pixels: inside at least `W`
+ * wide and `H` tall, in a black `EDGE` all round with stepped corners, its time written on it. It
+ * fills in whole art-pixel steps, one per art pixel of its inside; a time too wide for it widens it
+ * in whole art pixels to the time plus `TEXT_PAD` each side.
  */
 export const BAR = Object.freeze({
-    W: 24,
-    H: 4,
-    OUTLINE: 1,
-    PAD_X: 3,
-    PAD_Y: 2,
-    GAP: 3,
-    /** How far below the name's foot line the strip's top stands. */
+    W: 30,
+    H: 5,
+    EDGE: 1,
+    TEXT_PAD: 3,
+    /** How far below the name's foot line the bar's top stands. */
     DROP: 2
 });
 
-/** How tall the strip is, in art pixels: the bar, its outline and shadow, and the padding. */
-export const BAR_STRIP_ART = BAR.H + 2 * BAR.OUTLINE + 1 + 2 * BAR.PAD_Y;
+/** How tall a bar is outside, in art pixels. */
+export const BAR_STRIP_ART = BAR.H + 2 * BAR.EDGE;
+
+/** A bar's outside width in art pixels for a time `textArt` art pixels wide: never narrower than `W` inside. */
+export function barCells(textArt) {
+    const w = Number(textArt);
+    const need = Number.isFinite(w) && w > 0 ? Math.ceil(w - 1e-6) + 2 * BAR.TEXT_PAD : 0;
+    return Math.max(BAR.W + 2 * BAR.EDGE, need);
+}
 
 /** How far the marks under the art tuck up under its foot (the art's last rows are its shadow), in plate pixels. */
 const TUCK = 2;
@@ -60,7 +64,7 @@ export function nameFootOf(typeId, fit = 1) {
     return artOf(typeId, fit) / 2 - TUCK * plateUnit(fit);
 }
 
-/** The strip's height in mat units. */
+/** A bar's height in mat units. */
 export const barStripH = (fit = 1) => BAR_STRIP_ART * boardScaleAt(fit);
 
 /**
@@ -83,16 +87,16 @@ export function barPlace({ x, y, typeId, side = 1, fit = 1, matH = Infinity, wid
 
 /**
  * How much further down a hero's name below them goes while their Token's bar shows, in mat
- * units: past the strip.
+ * units: past the bar.
  */
 export function barNameDrop(fit = 1) {
     return barStripH(fit) + BAR.DROP * boardScaleAt(fit);
 }
 
-/** The time one cycle takes, as the bar says it: `3.0s`, `12.5s`; null with no cycle known. */
+/** The time one cycle takes, as the bar says it (compact): `3s`, `12.5s`; null with no cycle known. */
 export function cycleText(ms) {
     if (!Number.isFinite(ms) || ms <= 0) return null;
-    return `${(ms / 1000).toFixed(1)}s`;
+    return lengthText(ms);
 }
 
 /**
@@ -112,41 +116,5 @@ export function workBarOf(id) {
         heroId,
         side: BoardState.heroBodyOf(heroId)?.side === -1 ? -1 : 1,
         blocked: !!instance.alert
-    };
-}
-
-/** Whether Token type `typeId` is a shrine: its bar on the mat is its lit time, not a cycle's. */
-export function isShrineType(typeId) {
-    return Shrines.isShrine(getTokenType(typeId));
-}
-
-/**
- * Whether a rested Token's name goes under a work bar at it (`barIds`, the Tokens a bar slot stands
- * under). ⚠️ Every shrine has a slot, but its strip draws only while it is lit or tended: an
- * unlit one's name would hang a strip's height below its art over nothing.
- */
-export function nameUnderBar(id, typeId, barIds) {
-    if (!barIds.has(id)) return false;
-    return !isShrineType(typeId) || shrineBarOf(id) != null;
-}
-
-/**
- * What a shrine's lit bar needs, as a flat projection (`useTokenState`'s contract), or null when it
- * is out and nobody tends it, or is no shrine. `litMs` is as the engine last said it; the bar runs it
- * down from there.
- * @returns {{typeId: string, heroId: string|null, side: number, litMs: number, maxLitMs: number}|null}
- */
-export function shrineBarOf(id) {
-    const instance = BoardState.getTokenById(id);
-    const state = instance ? Shrines.shrineState(instance) : null;
-    if (!state) return null;
-    const heroId = BoardState.workerOf(id) || null;
-    if (!state.lit && !heroId) return null;
-    return {
-        typeId: instance.typeId,
-        heroId,
-        side: heroId ? (BoardState.heroBodyOf(heroId)?.side === -1 ? -1 : 1) : 0,
-        litMs: state.litMs,
-        maxLitMs: state.maxLitMs
     };
 }

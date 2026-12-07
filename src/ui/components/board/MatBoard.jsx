@@ -25,8 +25,7 @@ import { HitboxRings } from './HitboxRings.jsx';
 import { heroOutline } from './spriteOutline.js';
 import { SpriteLayerView } from './SpriteLayerView.jsx';
 import { WorkBarLayer } from './WorkBarLayer.jsx';
-import { isShrineType, nameUnderBar } from './matMarks.js';
-import { useNodeCountdowns } from './nodeCountdown.js';
+import { nodeWaitOf } from './nodeCountdown.js';
 import { FightLayer, FightBarHost } from './FightLayer.jsx';
 import { TerrainCanvas } from './TerrainCanvas.jsx';
 import { AmbientLife, createGroundPictures } from './AmbientLife.jsx';
@@ -442,31 +441,25 @@ export const MatBoard = React.memo(function MatBoard({
 
     /**
      * A work bar for each hero at work, not in a fight, its Token not in the hand, under the Token
-     * they stand beside (a Hideout's thief: the camp); every shrine
-     * not in the hand, worked or not, whose bar is its lit time (`ShrineBar` hides it while out);
-     * and every node counting down that no work bar stands under (`countdown`: `NodeTimerBar`).
+     * they stand beside (a Hideout's thief: the camp); and, for the Token the pointer rests on
+     * (the hover moment) while a wait runs on it, its wait bar (`wait`) in place of any work bar
+     * under it. Waits show nowhere else on the mat.
      */
-    const countdowns = useNodeCountdowns(tokens);
     const bars = useMemo(() => {
         const byId = new Map(tokens.map(t => [t.id, t]));
+        const hovered = restedId && restedId !== carriedId ? byId.get(restedId) : null;
+        const waiting = hovered && hovered.x != null && nodeWaitOf(BoardState.getTokenById(restedId)) ? hovered : null;
         const out = [];
         for (const h of heroes) {
             const at = h.siteId ?? h.tokenId;
-            if (!h.tokenId || h.combat || h.tokenId === carriedId || at === carriedId) continue;
+            if (!h.tokenId || h.combat || h.tokenId === carriedId || at === carriedId || (waiting && at === waiting.id)) continue;
             const t = byId.get(at);
             if (!t || t.x == null) continue;
             out.push({ tokenId: h.tokenId, atId: at, heroId: h.heroId, typeId: t.typeId, x: t.x, y: t.y });
         }
-        for (const t of tokens) {
-            if (t.x == null || t.id === carriedId || !isShrineType(t.typeId) || out.some(b => b.tokenId === t.id)) continue;
-            out.push({ tokenId: t.id, atId: t.id, heroId: null, typeId: t.typeId, x: t.x, y: t.y });
-        }
-        for (const t of tokens) {
-            if (!countdowns.has(t.id) || t.x == null || t.id === carriedId || out.some(b => b.atId === t.id)) continue;
-            out.push({ tokenId: t.id, atId: t.id, heroId: null, typeId: t.typeId, x: t.x, y: t.y, countdown: true });
-        }
+        if (waiting) out.push({ tokenId: waiting.id, atId: waiting.id, heroId: null, typeId: waiting.typeId, x: waiting.x, y: waiting.y, wait: true });
         return out;
-    }, [heroes, tokens, carriedId, countdowns]);
+    }, [heroes, tokens, carriedId, restedId]);
     /** Each fight: the hero and the enemy Token they are fighting, its Token not in the hand. */
     const fights = useMemo(() => {
         const byId = new Map(tokens.map(t => [t.id, t]));
@@ -619,7 +612,7 @@ export const MatBoard = React.memo(function MatBoard({
                     isHovered={hoveredId === t.id}
                     isRested={restedId === t.id}
                     lifted={liftedId === t.id}
-                    barred={restedId === t.id && nameUnderBar(t.id, t.typeId, barred)}
+                    barred={restedId === t.id && barred.has(t.id)}
                     selected={inspectedTokenId != null && inspectedTokenId === t.id}
                     hasHero={workedBy.has(t.id)}
                     onInspectToken={onInspectToken}

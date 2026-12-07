@@ -311,12 +311,12 @@ describe('what a Bare tree says', () => {
 
     it('with no Orchard of its own: no time, and its mark says it needs its own to respawn', () => {
         const tree = pickedBare({ orchard: false });
-        expect(cardLine(tree)).toMatchObject({ label: 'Won’t recharge: no Test Apple Orchard', text: '–', tip: 'Depleted · recharges only while its own Test Apple Orchard stands', tone: 'warning' });
+        expect(cardLine(tree)).toMatchObject({ label: 'Won’t recharge: no Test Apple Orchard', text: '–', tip: 'Depleted · recharges only while its own Test Apple Orchard stands', held: 'Needs Test Apple Orchard', tone: 'danger' });
         expect(problemText({ kind: ALERT.GROW_NEEDS_NEARBY, needs: ['or_orchard'] }, tree.id)).toBe('Needs its own Test Apple Orchard to respawn');
     });
 
     it('with one: its countdown, as a resting vein says it', () => {
         const tree = pickedBare();
-        expect(cardLine(tree)).toMatchObject({ label: 'Recharging', text: '10s', tip: 'Depleted · recharges in 10s' });
+        expect(cardLine(tree)).toMatchObject({ label: 'Recharging', text: '10s', tip: 'Depleted · recharges in 10 s' });
     });
 });

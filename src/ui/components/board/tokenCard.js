@@ -528,7 +528,7 @@ export function cardLifecycle(instance, def, src) {
     const produce = produceLine(src.passive?.(instance), src);
     if (produce) out.push(produce);
 
-    // A shrine: how long it stays lit, or that it is out (its bar on the mat shows the same time).
+    // A shrine: how long it stays lit, or that it is out (its wait bar on the card and on hover).
     const shrine = src.shrine?.(instance);
     if (shrine) out.push(litLine(shrine));
     return out;
