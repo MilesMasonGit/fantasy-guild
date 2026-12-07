@@ -525,7 +525,7 @@ describe('the enemy card', () => {
         const { container } = mount(h(TokenCard, { typeId: 'card_enemy', instanceId: goblin.id }));
         expect(container.querySelector('[data-token-card]').getAttribute('data-token-card')).toBe('enemy');
         expect(domOrder(container)).toEqual(['name', 'stats', 'drops']);
-        expect(container.querySelector('[data-card-hp-text]').textContent).toBe(`${hp.max}/${hp.max}`);
+        expect(container.querySelector('[data-card-hp] [data-hp-numbers]').textContent).toBe(`${hp.max}/${hp.max}`);
         expect(container.querySelectorAll('[data-card-block="drops"] [data-item-bar]')).toHaveLength(2);
     });
 

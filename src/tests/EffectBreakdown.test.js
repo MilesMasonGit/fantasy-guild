@@ -306,14 +306,14 @@ describe('each source kind gets its own line, named for the hover', () => {
 });
 
 describe('a hero\'s gear counts only while they work the Token', () => {
-    it('joins the total, names the gear and makes the Hero Effects block; gone once they leave', () => {
+    it('joins the total and names the gear; gone once they leave', () => {
         hire();
         const vein = arrive(VEIN);
         arrive('eb_cart', NEAR);
 
         const before = effectBreakdown(vein.id);
         expect(badge(before, EFFECT_KEY.SPEED).total).toBeCloseTo(15);
-        expect(before.hero).toBeNull();
+        expect(before.heroId).toBeNull();
 
         expect(Orders.orderAt(HERO, AT).success).toBe(true);
         const working = effectBreakdown(vein.id);
@@ -322,13 +322,13 @@ describe('a hero\'s gear counts only while they work the Token', () => {
         expect(speed.total).toBeCloseTo(20);
         expect(speed.sources.at(-1)).toMatchObject({ kind: SOURCE_KIND.GEAR, name: 'Mira\'s Gloves', heroId: HERO, itemIds: [GLOVES] });
         expect(speed.sources.at(-1).amount).toBeCloseTo(5);
-        expect(working.hero).toMatchObject({ heroId: HERO, name: 'Mira' });
-        expect(working.hero.sources.map(s => [s.effect, s.name])).toEqual([[EFFECT_KEY.SPEED, 'Mira\'s Gloves']]);
+        // The hero's sources count in the badges; there is no hero block of their own.
+        expect(working).not.toHaveProperty('hero');
 
         Orders.sendHome(HERO);
         const after = effectBreakdown(vein.id);
         expect(badge(after, EFFECT_KEY.SPEED).total).toBeCloseTo(15);
-        expect(after.hero).toBeNull();
+        expect(after.heroId).toBeNull();
     });
 
     it('a carried rule narrowed to a kind reaches a read that names the item and its kind', () => {
@@ -590,7 +590,7 @@ describe('the badges are what the engine does', () => {
 describe('nothing at zero', () => {
     it('a Token nothing boosts has no badges; sources that cancel show nothing', () => {
         const vein = arrive(VEIN);
-        expect(effectBreakdown(vein.id)).toMatchObject({ effects: [], outputs: [], inputs: [], hero: null });
+        expect(effectBreakdown(vein.id)).toMatchObject({ effects: [], outputs: [], inputs: [] });
         arrive('eb_plus', NEAR);
         arrive('eb_minus', NEAR2);
         expect(badge(effectBreakdown(vein.id), EFFECT_KEY.YIELD)).toBeNull();

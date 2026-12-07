@@ -18,7 +18,7 @@ import { CARD_BLOCK, tokenCardModel, drivenBy, activityOf } from './tokenCard.js
 import { CARD_SECTION, inLayoutOrder, layoutOf } from './cardLayouts.js';
 import { Section, Heading } from './cardParts.jsx';
 import { RecipeChoice } from './RecipeSelector.jsx';
-import { lengthText, chanceText, countFull, haveNeedText } from '../../../utils/Formatters.js';
+import { lengthText, chanceText, countFull } from '../../../utils/Formatters.js';
 import { ArrowScrollList, PixelTriangle } from '../base/ArrowScrollList.jsx';
 import { withArticle } from '../../../systems/effects/toolNames.js';
 import { BOARD_EVENTS } from '../../../systems/board/boardEvents.js';
@@ -30,6 +30,7 @@ import { RecipeList } from './RecipeList.jsx';
 import { takeRecipeListRequest, onRecipeListRequest } from './recipeFlip.js';
 import { CloseX } from '../base/CloseX.jsx';
 import { StatCell } from '../base/StatCell.jsx';
+import { VitalBar } from '../base/VitalBar.jsx';
 import { TokenSprite, TOKEN_SURFACE } from '../base/TokenSprite.jsx';
 import { lookUpRibbon, lookUpToken, lookUpRecipe, lookUpItem } from '../encyclopedia/encyclopediaLink.js';
 import { inspectItem } from '../drawer/bankInspection.js';
@@ -138,7 +139,7 @@ const LookUpButton = ({ onClick }) => (
  * the book and the X at its right. Over a scene the band is a see-through dark strip, so the scene
  * runs behind it (owner 2026-11-29); the name keeps the words' hard black outline.
  */
-const NameBlock = ({ name, onClose, onLookUp, instanceId, overArt, className }) => (
+const NameBlock = ({ name, onClose, onLookUp, instanceId, overArt, enemy = false, className }) => (
     <header
         data-card-block="name"
         data-card-band={overArt ? 'scene' : 'plain'}
@@ -147,7 +148,7 @@ const NameBlock = ({ name, onClose, onLookUp, instanceId, overArt, className }) 
         <h3 data-card-title data-tip={name} className="flex-1 min-w-0 ui-text-title font-bold text-white leading-tight select-text whitespace-nowrap overflow-hidden text-ellipsis">
             <span data-card-title-text>{name}</span>
         </h3>
-        {onClose && instanceId != null && <DemolishButton instanceId={instanceId} />}
+        {onClose && instanceId != null && !enemy && <DemolishButton instanceId={instanceId} />}
         {onLookUp && <LookUpButton onClick={onLookUp} />}
         {onClose && (
             <CloseX data-card-close onClick={(e) => { e.stopPropagation(); onClose(); }} />
@@ -234,19 +235,13 @@ const CombatCells = ({ skillId, level, xp }) => (
     </>
 );
 
-const HpBar = ({ cur, max }) => {
-    const pct = Math.max(0, Math.min(100, (cur / Math.max(1, max)) * 100));
-    return (
-        <div className="flex items-center gap-2">
-            <div className="h-1.5 flex-1 bg-black/60 overflow-hidden">
-                <div data-card-hp-fill className="h-full bg-gi-hp" style={{ width: `${pct}%` }} />
-            </div>
-            <span data-card-hp-text className="shrink-0 ui-text-body tabular-nums text-white/90">
-                {haveNeedText(Math.round(cur), Math.round(max))}
-            </span>
-        </div>
-    );
-};
+/** The enemy's health bar on its card, in screen px: the fight window's. */
+const CARD_HP_BAR_PX = 14;
+
+/** An enemy's health, as every other health bar: green, amber or red, the number on the bar. */
+const HpBar = ({ cur, max }) => (
+    <VitalBar data-card-hp value={Math.round(cur)} max={Math.round(max)} height={CARD_HP_BAR_PX} />
+);
 
 /** The item line's badges for `itemId` in a breakdown's `outputs` or `inputs`, or nothing. */
 const itemBadges = (lines, itemId) => {
@@ -295,7 +290,7 @@ const StatsSection = ({ blocks, effects, fightStatsOf = null }) => {
             {combat?.kinds?.length > 0 && (
                 <span data-card-kinds className="ui-text-small text-gi-muted">{t('fight.card.kinds')}: <span className="text-gi-text">{combat.kinds.join(', ')}</span></span>
             )}
-            <EffectBadgeGrid breakdown={effects} heroDef={effects?.heroId ? (GameState.state?.heroes || []).find(h => h?.id === effects.heroId) : null} />
+            <EffectBadgeGrid breakdown={effects} />
             {combat && fightStatsOf && <FightStatsButton typeId={fightStatsOf} />}
         </Section>
     );
@@ -1047,7 +1042,7 @@ export const TokenCard = ({ typeId, instanceId = null, onClose = null, onViewCha
     if (instanceId != null) keyed.push(at(K.PROBLEM, <ProblemLine key="problem" instanceId={instanceId} />));
     const sections = inLayoutOrder(keyed, layoutOf(def, activityOf(def))).map(s => s.node);
 
-    const header = <NameBlock name={model.name} onClose={onClose} onLookUp={onClose ? () => lookUpToken(typeId) : null} instanceId={instanceId} overArt={!!art} />;
+    const header = <NameBlock name={model.name} onClose={onClose} onLookUp={onClose ? () => lookUpToken(typeId) : null} instanceId={instanceId} overArt={!!art} enemy={!!model.enemy} />;
     const panel = secondListing ? (
         <div className="p-1.5">
             {/* The first recipe is not offered: the two are always different. */}

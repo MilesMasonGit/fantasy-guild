@@ -32,8 +32,8 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 /**
  * ⭐ **Hover, in two steps** (docs/active/concept_info_layers.md, "Hover"). The white outline
  * comes at once; only after the pointer rests do the name and (on a hero or an enemy) the HP bar
- * come up: a Token's at its hover moment (`RING_REST_MS`, with its float and its skill and level under the name), a
- * hero's after about 150 ms. Sweeping the pointer across the mat mounts nothing but outlines, and
+ * come up at the hover moment (`RING_REST_MS`): a Token's with its float and its skill and level
+ * under the name, a hero's with what they are doing under it. Sweeping the pointer across the mat mounts nothing but outlines, and
  * a rest redraws the rested Token alone.
  */
 
@@ -233,9 +233,13 @@ describe('⭐ resting on a hero or an enemy adds the HP bar', () => {
         expect(bar()).toBeNull();
         expect(name()).toBeNull();
 
+        // The same moment as a Token's.
         later(HOVER_REST_MS);
+        expect(bar()).toBeNull();
+        expect(name()).toBeNull();
+        later(RING_REST_MS - HOVER_REST_MS);
         expect(bar()).not.toBeNull();
-        expect(name().textContent).toBe('Aela');
+        expect(name().firstElementChild.textContent).toBe('Aela');
         // Under the feet, as a Token's name is under its box.
         expect(name().style.top).toContain('100%');
         expect(name().style.bottom).toBe('');
