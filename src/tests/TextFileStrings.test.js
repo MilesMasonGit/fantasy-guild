@@ -11,7 +11,7 @@ setScanTimeout();
 
 const FILES = [
     'hoverMoment.js', 'problemMark.js', 'tokenTimers.js', 'tokenCard.js', 'TokenCard.jsx', 'HideoutCard.jsx',
-    'LaboratoryCard.jsx', 'callouts.js', 'heroSpeech.js', 'BankTab.jsx', 'BankDrawer.jsx'
+    'LaboratoryCard.jsx', 'callouts.js', 'heroSpeech.js', 'BankTab.jsx', 'BankDrawer.jsx', 'SpriteLayerView.jsx'
 ];
 const GROUPS = [
     'hoverMoment', 'problemMark', 'tokenTimers', 'tokenCard', 'tokenCardView', 'hideoutCard', 'laboratoryCard',

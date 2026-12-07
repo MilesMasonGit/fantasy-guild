@@ -165,7 +165,7 @@ function drawnSpriteOf(instanceId) {
  * refusal over them. Where a callout would be lifted clear of a work bar or a fight's bars, the
  * column is too, and it stands above the Token's own speech, never on it.
  */
-function AimedLabel({ heroId, instance, reason, icons, fit, mat }) {
+export function AimedLabel({ heroId, instance, reason, icons, fit, mat }) {
     const f = fit || 1;
     const u = plateUnit(f);
     const markPx = markMatPx(f);
