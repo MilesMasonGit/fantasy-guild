@@ -21,7 +21,7 @@ import { resetMatTuning } from '../config/matTuning.js';
 import { MatBoard } from '../ui/components/board/MatBoard.jsx';
 import { WorkBarLayer } from '../ui/components/board/WorkBarLayer.jsx';
 import { MAT_Z } from '../ui/components/board/matLayers.js';
-import { BAR, barPlace, barStripH, cycleText, nameFootOf, plateUnit, workBarOf } from '../ui/components/board/matMarks.js';
+import { BAR, barCells, barPlace, barStripH, cycleText, nameFootOf, plateUnit, workBarOf } from '../ui/components/board/matMarks.js';
 import { createWorkBar, shareWorkBar } from '../ui/components/board/workBar.js';
 import { setDrawn, resetDrawSwitches } from '../ui/dev/perf/drawSwitches.js';
 
@@ -75,10 +75,12 @@ beforeEach(() => {
 afterEach(() => { cleanup(); resetDrawSwitches(); vi.useRealTimers(); });
 
 describe('the rules, pure', () => {
-    it('the cycle time reads to a tenth of a second, and nothing with no cycle known', () => {
-        expect(cycleText(3000)).toBe('3.0s');
+    it('the cycle time reads compact, one decimal under a minute, and nothing with no cycle known', () => {
+        expect(cycleText(3000)).toBe('3s');
         expect(cycleText(4200)).toBe('4.2s');
-        expect(cycleText(12000)).toBe('12.0s');
+        expect(cycleText(2500)).toBe('2.5s');
+        expect(cycleText(12000)).toBe('12s');
+        expect(cycleText(90000)).toBe('1m 30s');
         expect(cycleText(null)).toBeNull();
         expect(cycleText(0)).toBeNull();
     });
@@ -90,8 +92,14 @@ describe('the rules, pure', () => {
         expect(plateUnit(2) * 2).toBe(2);
     });
 
-    it('the bar is 24 art pixels by 4, in a one-pixel outline', () => {
-        expect(BAR).toMatchObject({ W: 24, H: 4, OUTLINE: 1 });
+    it('the bar is 32 art pixels by 7 outside, in a one-pixel edge; a wider time widens it in whole art pixels, three each side', () => {
+        expect(BAR).toMatchObject({ W: 30, H: 5, EDGE: 1, TEXT_PAD: 3 });
+        expect(barStripH(1)).toBe(7 * 2);
+        expect(barCells(0)).toBe(32);
+        expect(barCells(14.2)).toBe(32);
+        expect(barCells(26)).toBe(32);
+        expect(barCells(26.5)).toBe(33);
+        expect(barCells(34)).toBe(40);
     });
 
     it('stands on the seam on the hero’s side just under the name’s foot; at the mat’s foot it goes over the heads', () => {
@@ -151,7 +159,7 @@ describe('⭐ on the mat', () => {
         expect(stripOf(container, t.id)).toBeNull();
     });
 
-    it('⭐ the bar and the cycle time on the see-through strip; no plate, no charges, no cells', async () => {
+    it('⭐ bar B: white with the shimmer, the cycle time on it; no strip behind, no plate, no charges, no cells', async () => {
         const t = put('fixture_producer', AT, 12);
         Orders.orderAt('h1', AT);
         run(200);
@@ -160,15 +168,18 @@ describe('⭐ on the mat', () => {
         run(1000);
         await flush();
         const strip = stripOf(container, t.id);
-        expect(strip.style.background).toBe('var(--color-mat-backing)');
+        expect(strip.style.background).toBe('');
         const track = strip.querySelector(`[data-work-bar="${t.id}"]`);
-        expect(track.className).toContain('gi-work-bar');
-        expect(track.style.width).toBe(`${BAR.W * 2}px`);
-        expect(track.style.height).toBe(`${BAR.H * 2}px`);
-        expect(strip.querySelector(`[data-work-cycle="${t.id}"]`).textContent).toBe('12.0s');
+        expect(track.className).toContain('gi-bar-track');
+        const outer = track.closest('.gi-bar');
+        expect(outer.className).toContain('gi-bar-work');
+        expect(outer.style.width).toBe(`${32 * 2}px`);
+        expect(outer.style.height).toBe(`${7 * 2}px`);
+        expect(outer.style.getPropertyValue('--bar-u')).toBe('2px');
+        expect(strip.querySelector(`[data-work-cycle="${t.id}"]`).textContent).toBe('12s');
         expect(container.querySelector('[data-work-plate]')).toBeNull();
         expect(container.querySelector('[data-plate-cell]')).toBeNull();
-        expect(strip.textContent).toBe('12.0s');
+        expect(strip.textContent).toBe('12s');
     });
 
     it('blocked: the bar is held grey', async () => {
@@ -212,7 +223,7 @@ describe('the layer on its own', () => {
         await act(async () => { bar.progress({ elapsedMs: 0, cycleTimeMs: 4200 }, false); });
         expect(container.querySelector('[data-work-cycle]').textContent).toBe('4.2s');
         await act(async () => { bar.progress({ elapsedMs: 0, cycleTimeMs: 3000 }, false); });
-        expect(container.querySelector('[data-work-cycle]').textContent).toBe('3.0s');
+        expect(container.querySelector('[data-work-cycle]').textContent).toBe('3s');
         stop();
     });
 });

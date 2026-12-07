@@ -241,9 +241,9 @@ describe('⭐ every reader of the lap follows it', () => {
         const hall = placeAt('fixture_lap_hall', 800, 500);
         const src = liveTimerSources();
         const rowFor = () => produceLine(src.passive(hall), { itemName: (id) => id });
-        expect(rowFor()).toMatchObject({ text: '10m 0s', tip: expect.stringMatching(/next in 10m\s0s$/) });
+        expect(rowFor()).toMatchObject({ text: '10m 0s', tip: expect.stringMatching(/next in 10\smin$/) });
         holdLap(3);
-        expect(rowFor()).toMatchObject({ text: '5m 0s', tip: expect.stringMatching(/next in 5m\s0s$/) });
+        expect(rowFor()).toMatchObject({ text: '5m 0s', tip: expect.stringMatching(/next in 5\smin$/) });
     });
 
     it('the Upkeep Summary nets income at the lap now', () => {

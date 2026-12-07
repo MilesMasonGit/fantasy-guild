@@ -70,14 +70,14 @@ afterAll(() => Flags.teardown());
 describe('the timer lines (FB-14)', () => {
     it('a growth says what it grows into and when, as the card words it', () => {
         const line = growthLine({ id: 's', typeId: 'fixture_q8_sapling' }, { inMs: 34000, totalMs: 60000, into: 'fixture_q8_tree' }, liveTimerSources());
-        expect(line).toMatchObject({ text: '34s', icon: 'grow', tip: 'Grows into Fixture Q8 Tree in 34s' });
+        expect(line).toMatchObject({ text: '34s', icon: 'grow', tip: 'Grows into Fixture Q8 Tree in 34\u00a0s' });
     });
 
     it('a resting Token’s line says when it refills', () => {
         const line = respawnLine({ id: 'v', typeId: 'fixture_q8_tree' }, { mode: 'refill', resting: true, inMs: 125000 }, liveTimerSources());
         expect(line.text).toBe('2m 5s');
         // Non-breaking between a time's parts, so the sentence never splits them.
-        expect(line.tip).toBe('Depleted · recharges in 2m 5s');
+        expect(line.tip).toBe('Depleted · recharges in 2\u00a0min\u00a05\u00a0s');
     });
 });
 

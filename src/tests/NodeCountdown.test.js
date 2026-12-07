@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach, vi } from 'vitest';
 import React from 'react';
-import { render, cleanup, act } from '@testing-library/react';
+import { render, cleanup, act, fireEvent } from '@testing-library/react';
 import { DndContext } from '@dnd-kit/core';
 import './fixtures/testTokens.js';
 import { GameState } from '../state/GameState.js';
@@ -19,8 +19,11 @@ import { registerTokenTypes, getTokenType } from '../config/registries/tokenRegi
 import { resetMatTuning } from '../config/matTuning.js';
 import { MatBoard } from '../ui/components/board/MatBoard.jsx';
 import { BAR } from '../ui/components/board/matMarks.js';
+
 import { TIMER_KIND } from '../ui/components/board/tokenTimers.js';
-import { countsDownType, countsDown, nodeCountdownOf } from '../ui/components/board/nodeCountdown.js';
+import { nodeWaitOf, MAT_WAIT_KINDS } from '../ui/components/board/nodeCountdown.js';
+import { RING_REST_MS } from '../ui/components/board/hoverRest.js';
+import { matW, matH } from '../config/matGeometry.js';
 import { resetDrawSwitches } from '../ui/dev/perf/drawSwitches.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
@@ -32,10 +35,10 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 }));
 
 /**
- * The mat shows a node's depleted look and its countdown (owner, the node lifecycle): a depleted
- * vein's recharge, a Stump's regrowth, a fishing spot's or an event's time until it leaves, as a
- * bar on the work bar's strip with the card strip's clock. Nothing for a ready node, and no charge
- * count on the mat.
+ * A wait on the mat shows only with the hover moment: a violet bar draining as the time runs out,
+ * the time left on it, compact. At rest a waiting node shows nothing; a worked one keeps its work
+ * bar. Which waits: leaving, recharging, regrowing, a shrine's lit time, a Field's crop, a
+ * spawner's next spawn, the next loot; never a growing Sapling or a held wait.
  */
 
 const h = React.createElement;
@@ -52,7 +55,8 @@ registerTokenTypes({
     cd_tree: resource('cd_tree', { uses: 4, config: mining, respawn: { mode: 'regrow', into: 'cd_stump' } }),
     cd_stump: resource('cd_stump', { uses: null, config: null, grows: { into: 'cd_tree', afterMs: 60000 } }),
     cd_sapling: resource('cd_sapling', { uses: null, config: null, grows: { into: 'cd_tree', afterMs: 60000 } }),
-    cd_spot: resource('cd_spot', { uses: null, standsOn: ['water'], spot: { everyMinutes: 1, most: 1, stayMinutes: 2 }, config: mining })
+    cd_spot: resource('cd_spot', { uses: null, standsOn: ['water'], spot: { everyMinutes: 1, most: 1, stayMinutes: 2 }, config: mining }),
+    cd_forest: resource('cd_forest', { uses: null, config: null, spawner: { spawns: [{ typeId: 'cd_sapling', weight: 1 }], allowance: 3, intervalMs: 20000 } })
 });
 
 /** The engine's reads, stubbed: each test says what is running. */
@@ -61,57 +65,76 @@ function src(overrides = {}) {
         typeOf: getTokenType,
         allTypes: () => ({ cd_tree: getTokenType('cd_tree'), cd_stump: getTokenType('cd_stump') }),
         tokenName: (id) => id,
+        itemName: (id) => id,
+        recipeName: (id) => id,
+        workerOf: () => null,
         eventLeave: () => null,
+        spawnerStatus: () => null,
         nextGrowth: () => null,
+        field: () => null,
         respawn: () => null,
+        passive: () => null,
+        shrine: () => null,
         ...overrides
     };
 }
 
-describe('which nodes count down, pure', () => {
-    it('a node that recharges in place, a Stump and a fishing spot can; a plain node, a Sapling and a tree cannot', () => {
-        expect(countsDownType(getTokenType('cd_vein'))).toBe(true);
-        expect(countsDownType(getTokenType('cd_stump'))).toBe(true);
-        expect(countsDownType(getTokenType('cd_spot'))).toBe(true);
-        expect(countsDownType(getTokenType('cd_plain'))).toBe(false);
-        expect(countsDownType(getTokenType('cd_sapling'))).toBe(false);
-        expect(countsDownType(getTokenType('cd_tree'))).toBe(false);
-        expect(countsDownType(null)).toBe(false);
+describe('which waits show on the mat, pure', () => {
+    it('the seven: leaving, recharging, regrowing, lit, a crop, the next spawn, the next loot', () => {
+        expect([...MAT_WAIT_KINDS].sort()).toEqual([
+            TIMER_KIND.LEAVE, TIMER_KIND.REFRESH, TIMER_KIND.REGROW, TIMER_KIND.LIT, TIMER_KIND.RIPEN, TIMER_KIND.SPAWN, TIMER_KIND.PRODUCE
+        ].sort());
+        expect(MAT_WAIT_KINDS).not.toContain(TIMER_KIND.GROW);
+        expect(MAT_WAIT_KINDS).not.toContain(TIMER_KIND.DEMOLITION);
     });
 
-    it('any Token that landed as an event can', () => {
-        expect(countsDown({ id: 'e', typeId: 'cd_plain', event: { id: 'ev', kind: 'node' } })).toBe(true);
-        expect(countsDown({ id: 'p', typeId: 'cd_plain' })).toBe(false);
-    });
-
-    it('a depleted vein: its recharge, filling', () => {
+    it('a depleted vein: its recharge; ready or held, nothing', () => {
         const at = { id: 'v', typeId: 'cd_vein' };
         const resting = { mode: 'refill', resting: true, paused: false, inMs: 20000, totalMs: 60000, afterMs: 60000, owners: [] };
-        expect(nodeCountdownOf(at, src({ respawn: () => resting }))).toEqual({ kind: TIMER_KIND.REFRESH, inMs: 20000, totalMs: 60000 });
-        // Ready, or held for want of its own Orchard: nothing on the mat (the '!' says why).
-        expect(nodeCountdownOf(at, src({ respawn: () => ({ ...resting, resting: false }) }))).toBeNull();
-        expect(nodeCountdownOf(at, src({ respawn: () => ({ ...resting, paused: true, owners: ['cd_orchard'] }) }))).toBeNull();
+        expect(nodeWaitOf(at, src({ respawn: () => resting }))).toEqual({ kind: TIMER_KIND.REFRESH, inMs: 20000, totalMs: 60000 });
+        expect(nodeWaitOf(at, src({ respawn: () => ({ ...resting, resting: false }) }))).toBeNull();
+        expect(nodeWaitOf(at, src({ respawn: () => ({ ...resting, paused: true, owners: ['cd_orchard'] }) }))).toBeNull();
     });
 
     it('a Stump regrowing; not one held by no Forest, and not a Sapling growing', () => {
         const stump = { id: 's', typeId: 'cd_stump' };
         const growth = { inMs: 30000, totalMs: 60000, into: 'cd_tree', cost: [], owners: [] };
-        expect(nodeCountdownOf(stump, src({ nextGrowth: () => growth }))).toEqual({ kind: TIMER_KIND.REGROW, inMs: 30000, totalMs: 60000 });
-        expect(nodeCountdownOf(stump, src({ nextGrowth: () => ({ ...growth, paused: true }) }))).toBeNull();
-        expect(nodeCountdownOf({ id: 'p', typeId: 'cd_sapling' }, src({ nextGrowth: () => growth }))).toBeNull();
+        expect(nodeWaitOf(stump, src({ nextGrowth: () => growth }))).toEqual({ kind: TIMER_KIND.REGROW, inMs: 30000, totalMs: 60000 });
+        expect(nodeWaitOf(stump, src({ nextGrowth: () => ({ ...growth, paused: true }) }))).toBeNull();
+        expect(nodeWaitOf({ id: 'p', typeId: 'cd_sapling' }, src({ nextGrowth: () => growth }))).toBeNull();
     });
 
     it('a timed node until it leaves, worked or not; nothing while marked for demolition', () => {
         const spot = { id: 'f', typeId: 'cd_spot' };
         const leave = { inMs: 90000, totalMs: 120000, buff: false };
-        expect(nodeCountdownOf(spot, src({ eventLeave: () => leave }))).toEqual({ kind: TIMER_KIND.LEAVE, inMs: 90000, totalMs: 120000 });
-        expect(nodeCountdownOf({ ...spot, demolish: true }, src({ eventLeave: () => leave }))).toBeNull();
-        expect(nodeCountdownOf(null, src())).toBeNull();
+        expect(nodeWaitOf(spot, src({ eventLeave: () => leave }))).toEqual({ kind: TIMER_KIND.LEAVE, inMs: 90000, totalMs: 120000 });
+        expect(nodeWaitOf({ ...spot, demolish: true }, src({ eventLeave: () => leave }))).toBeNull();
+        expect(nodeWaitOf(null, src())).toBeNull();
+    });
+
+    it('new: a Field\'s crop, a spawner\'s next spawn, the Guild Hall\'s next loot, a shrine\'s lit time', () => {
+        const at = { id: 'x', typeId: 'cd_forest' };
+        expect(nodeWaitOf(at, src({ spawnerStatus: () => ({ state: 'spawning', count: 1, cap: 3, nextInMs: 5000, intervalMs: 20000 }) })))
+            .toEqual({ kind: TIMER_KIND.SPAWN, inMs: 5000, totalMs: 20000 });
+        expect(nodeWaitOf(at, src({ spawnerStatus: () => ({ state: 'at_cap', count: 3, cap: 3 }) }))).toBeNull();
+        expect(nodeWaitOf({ id: 'w', typeId: 'cd_plain' }, src({ field: () => ({ stage: 'growing', cropId: 'c', pickId: 'c', inMs: 20000, totalMs: 80000 }) })))
+            .toEqual({ kind: TIMER_KIND.RIPEN, inMs: 20000, totalMs: 80000 });
+        expect(nodeWaitOf({ id: 'h', typeId: 'cd_plain' }, src({ passive: () => ({ lines: [{ itemId: 'i', quantity: 1 }], nextInMs: 300000, lapMs: 600000 }) })))
+            .toEqual({ kind: TIMER_KIND.PRODUCE, inMs: 300000, totalMs: 600000 });
+        expect(nodeWaitOf({ id: 's', typeId: 'cd_plain' }, src({ shrine: () => ({ lit: true, litMs: 30000, maxLitMs: 60000 }) })))
+            .toEqual({ kind: TIMER_KIND.LIT, inMs: 30000, totalMs: 60000 });
+        expect(nodeWaitOf({ id: 's', typeId: 'cd_plain' }, src({ shrine: () => ({ lit: false, litMs: 0, maxLitMs: 60000 }) }))).toBeNull();
     });
 });
 
-describe('on the mat', () => {
-    const mount = () => render(h(DndContext, null, h(MatBoard, {})));
+describe('on the mat: only with the hover moment', () => {
+    const later = (ms) => act(() => { vi.advanceTimersByTime(ms); });
+    const mount = () => {
+        const view = render(h(DndContext, null, h(MatBoard, {})));
+        const root = view.container.querySelector('[data-mat-board]');
+        root.getBoundingClientRect = () => ({ left: 0, top: 0, width: matW(), height: matH(), right: matW(), bottom: matH(), x: 0, y: 0 });
+        return { ...view, root };
+    };
     const put = (typeId, point = AT) => {
         const instance = BoardState.createTokenInstance(typeId, 5);
         expect(Placement.placeTokenAt(instance, point).success).toBe(true);
@@ -121,6 +144,7 @@ describe('on the mat', () => {
     beforeAll(() => Flags.init());
     afterAll(() => { Flags.teardown(); resetMatTuning(); });
     beforeEach(() => {
+        vi.useFakeTimers();
         resetMatTuning();
         GameState.initNew();
         InventoryManager.init();
@@ -129,29 +153,47 @@ describe('on the mat', () => {
         TileModifiers.clearAll();
         GameState.state.heroes = [];
     });
-    afterEach(() => { cleanup(); resetDrawSwitches(); });
+    afterEach(() => { cleanup(); resetDrawSwitches(); vi.useRealTimers(); });
 
-    it('a ready vein has no countdown; spent, it shows its recharge as a bar and a clock; recharged, none again', async () => {
+    it('a resting vein shows nothing at rest; hovered for the moment, a violet bar draining with its time on it; away, gone', () => {
         const vein = put('cd_vein');
-        const { container } = mount();
-        const time = () => container.querySelector(`[data-node-timer-time="${vein.id}"]`);
-        expect(time()).toBeNull();
-        expect(container.querySelector(`[data-node-timer="${vein.id}"]`)).toBeNull();
+        const { container, root } = mount();
+        const bar = () => container.querySelector(`[data-wait-bar="${vein.id}"]`);
+        const time = () => container.querySelector(`[data-wait-time="${vein.id}"]`);
 
         act(() => { Charges.applyDelta(vein, -5); });
         expect(Respawn.isResting(vein)).toBe(true);
-        expect(time().textContent).toBe('1:00');
-        expect(container.querySelector(`[data-node-timer="${vein.id}"]`).getAttribute('data-work-bar-fill')).toBe('0');
-        // No charge count anywhere on the mat.
-        expect(container.querySelector(`[data-node-timer-slot="${vein.id}"]`).textContent).toBe('1:00');
+        later(2000);
+        // At rest: no bar, no time, nothing counting down anywhere on the mat.
+        expect(bar()).toBeNull();
+        expect(container.querySelector('[data-wait-bar-slot]')).toBeNull();
+
+        act(() => { fireEvent.pointerMove(root, { clientX: AT.x, clientY: AT.y }); });
+        later(RING_REST_MS - 50);
+        expect(bar()).toBeNull();
+        later(100);
+        expect(bar()).not.toBeNull();
+        expect(bar().closest('.gi-bar').className).toContain('gi-bar-wait');
+        expect(time().textContent).toBe('1m 0s');
+        // Draining: full as the wait starts.
+        expect(Number(bar().getAttribute('data-wait-bar-fill'))).toBe(BAR.W);
 
         act(() => { for (let t = 0; t < 30000; t += 1000) BoardRunner.tick(1000); });
-        await act(async () => { await new Promise(r => setTimeout(r, 1100)); });
-        expect(time().textContent).toBe('0:30');
-        expect(container.querySelector(`[data-node-timer="${vein.id}"]`).getAttribute('data-work-bar-fill')).toBe(String(BAR.W / 2));
+        later(1000);
+        expect(time().textContent).toBe('30s');
+        expect(Number(bar().getAttribute('data-wait-bar-fill'))).toBe(BAR.W / 2);
+        expect(time().textContent).not.toMatch(/\d:\d/);
 
-        act(() => { for (let t = 0; t < 31000; t += 1000) BoardRunner.tick(1000); });
-        expect(Respawn.isResting(vein)).toBe(false);
-        expect(container.querySelector(`[data-node-timer-slot="${vein.id}"]`)).toBeNull();
+        act(() => { fireEvent.pointerMove(root, { clientX: 5, clientY: 5 }); });
+        later(RING_REST_MS);
+        expect(bar()).toBeNull();
+    });
+
+    it('a ready vein hovered has no wait bar', () => {
+        const vein = put('cd_vein');
+        const { container, root } = mount();
+        act(() => { fireEvent.pointerMove(root, { clientX: AT.x, clientY: AT.y }); });
+        later(RING_REST_MS + 50);
+        expect(container.querySelector(`[data-wait-bar="${vein.id}"]`)).toBeNull();
     });
 });

@@ -304,7 +304,7 @@ describe('the blocks, top to bottom, per kind', () => {
         const model = tokenCardModel('card_sapling', sapling.id);
         expect(ids(model)).toEqual([CARD_BLOCK.NAME, CARD_BLOCK.STATUS]);
         expect(model.blocks[1].strips).toEqual([
-            expect.objectContaining({ icon: 'grow', line: 'Growing into a Card Vein', time: '2:05', fill: 0, tip: expect.stringContaining('Grows into Card Vein') })
+            expect.objectContaining({ icon: 'grow', line: 'Growing into a Card Vein', time: '2m 5s', fill: 1, tip: expect.stringContaining('Grows into Card Vein') })
         ]);
     });
 
@@ -321,13 +321,13 @@ describe('the blocks, top to bottom, per kind', () => {
         })[0];
         // Each line carries its state and clock for the status strip; a Stump coming back is a regrow.
         const base = { kind: 'regrow', icon: 'regrow', label: 'Regrowing into an Oak Sapling', progress: { inMs: 65000, totalMs: 120000 } };
-        expect(line(growth())).toEqual({ ...base, text: '1m 5s', tip: 'Regrows into Oak Sapling in 1m\u00a05s, for 1 Oak Seedling from the Bank', state: 'running' });
+        expect(line(growth())).toEqual({ ...base, text: '1m 5s', tip: 'Regrows into Oak Sapling in 1\u00a0min\u00a05\u00a0s, for 1 Oak Seedling from the Bank', state: 'running' });
         // Its own Forest gone, it never comes back, and the line says so.
-        expect(line(growth({ paused: true }))).toEqual({ ...base, label: 'Won’t regrow: no Oak Forest', text: '–', tip: 'Regrows into Oak Sapling only while its own Oak Forest stands', tone: 'warning', alert: true, state: 'paused' });
-        expect(line(growth({ stopped: true, inMs: 0, short: ['seed'] }))).toEqual({ ...base, progress: { inMs: 0, totalMs: 120000 }, text: '–', tip: 'Stopped: needs 1 Oak Seedling to regrow into Oak Sapling', tone: 'warning', alert: true, state: 'stopped' });
+        expect(line(growth({ paused: true }))).toEqual({ ...base, label: 'Won’t regrow: no Oak Forest', text: '–', tip: 'Regrows into Oak Sapling only while its own Oak Forest stands', held: 'Needs Oak Forest', tone: 'danger', alert: true, state: 'paused' });
+        expect(line(growth({ stopped: true, inMs: 0, short: ['seed'] }))).toEqual({ ...base, progress: { inMs: 0, totalMs: 120000 }, text: '–', tip: 'Needs 1 Oak Seedling to regrow into Oak Sapling', held: 'Needs Oak Seedling', tone: 'warning', alert: true, state: 'stopped' });
         // A growth nothing used up left behind (a Sapling a Forest planted) grows.
         expect(line(growth(), () => ({}))).toEqual({
-            kind: 'grow', icon: 'grow', label: 'Growing into an Oak Sapling', text: '1m 5s', tip: 'Grows into Oak Sapling in 1m\u00a05s, for 1 Oak Seedling from the Bank',
+            kind: 'grow', icon: 'grow', label: 'Growing into an Oak Sapling', text: '1m 5s', tip: 'Grows into Oak Sapling in 1\u00a0min\u00a05\u00a0s, for 1 Oak Seedling from the Bank',
             state: 'running', progress: { inMs: 65000, totalMs: 120000 }
         });
     });
@@ -740,7 +740,7 @@ describe('the sections', () => {
         expect(container.querySelector('[data-card-block="status"]')).toBeNull();
     });
 
-    it('a growing Token: its strip near the top, the words and the time left, a bar that has started to fill', () => {
+    it('a growing Token: its strip near the top, the words, and a violet bar draining with the time left on it', () => {
         const sapling = put('card_sapling');
         sapling.clocks = { ...(sapling.clocks || {}), growMs: 25000 };
         const { container } = mount(h(TokenCard, { typeId: 'card_sapling', instanceId: sapling.id }));
@@ -748,25 +748,45 @@ describe('the sections', () => {
         expect(domOrder(container)[1]).toBe('status');
         const strip = container.querySelector('[data-card-strip="grow"]');
         expect(strip.dataset.cardStripState).toBe('running');
+        expect(strip.dataset.cardStripHeld).toBeUndefined();
         expect(strip.querySelector('[data-card-strip-line]').textContent).toBe('Growing into a Card Vein');
-        expect(strip.querySelector('[data-card-strip-time]').textContent).toBe('1:40');
-        expect(strip.textContent).toBe('Growing into a Card Vein1:40');
-        expect(strip.querySelector('[data-card-strip-fill]').style.width).toBe('20%');
+        const bar = strip.querySelector('[data-card-strip-bar]');
+        expect(bar.className).toContain('gi-bar-wait');
+        expect(bar.style.getPropertyValue('--bar-u')).toBe('2px');
+        expect(bar.style.height).toBe('20px');
+        // The time is on the bar.
+        expect(bar.querySelector('[data-card-strip-time]').textContent).toBe('1m 40s');
+        expect(strip.textContent).toBe('Growing into a Card Vein1m 40s');
+        const fill = strip.querySelector('[data-card-strip-fill]');
+        expect(fill.style.getPropertyValue('--work-bar-fill')).toBe('0.8');
+        expect(fill.hasAttribute('data-bar-round')).toBe(true);
     });
 
-    it('the strip moves with the card’s once-a-second redraw, gliding over that second rather than redrawing each frame', () => {
+    it('the bar moves with the card’s once-a-second redraw, in steps, never gliding', () => {
         vi.useFakeTimers();
         const sapling = put('card_sapling');
         const { container } = mount(h(TokenCard, { typeId: 'card_sapling', instanceId: sapling.id }));
         const fill = () => container.querySelector('[data-card-strip-fill]');
-        expect(fill().style.width).toBe('0%');
+        expect(fill().style.getPropertyValue('--work-bar-fill')).toBe('1');
         sapling.clocks = { ...(sapling.clocks || {}), growMs: 62500 };
         act(() => { vi.advanceTimersByTime(1100); });
-        expect(fill().style.width).toBe('50%');
-        expect(fill().style.transition).toContain('width');
-        expect(container.querySelector('[data-card-strip-time]').textContent).toBe('1:03');
+        expect(fill().style.getPropertyValue('--work-bar-fill')).toBe('0.5');
+        expect(fill().style.transition).toBe('');
+        expect(container.querySelector('[data-card-strip-time]').textContent).toBe('1m 3s');
     });
 
+    it('a held wait is a bar too: it says why on the bar in its tone, never paused or stopped, and Events keeps no clock', () => {
+        const vein = put('card_vein');
+        vein.demolish = true;
+        const { container } = mount(h(TokenCard, { typeId: 'card_vein', instanceId: vein.id }));
+        const strip = container.querySelector('[data-card-strip="demolition"]');
+        expect(strip.dataset.cardStripHeld).toBe('true');
+        const time = strip.querySelector('[data-card-strip-bar] [data-card-strip-time]');
+        expect(time.textContent).toBe('Waiting for a hero');
+        expect(time.style.color).toBe('var(--color-ui-gold)');
+        expect(container.textContent).not.toMatch(/paused|stopped|\d:\d\d/i);
+        expect(container.querySelector('[data-card-block="lifecycle"]')).toBeNull();
+    });
     it('a card with nothing for a section leaves it out', () => {
         const tree = put('card_tree');
         const a = mount(h(TokenCard, { typeId: 'card_tree', instanceId: tree.id }));

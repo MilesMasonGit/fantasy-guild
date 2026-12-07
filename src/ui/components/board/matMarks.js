@@ -64,7 +64,7 @@ export function nameFootOf(typeId, fit = 1) {
     return artOf(typeId, fit) / 2 - TUCK * plateUnit(fit);
 }
 
-/** The strip's height in mat units. */
+/** A bar's height in mat units. */
 export const barStripH = (fit = 1) => BAR_STRIP_ART * boardScaleAt(fit);
 
 /**
@@ -87,7 +87,7 @@ export function barPlace({ x, y, typeId, side = 1, fit = 1, matH = Infinity, wid
 
 /**
  * How much further down a hero's name below them goes while their Token's bar shows, in mat
- * units: past the strip.
+ * units: past the bar.
  */
 export function barNameDrop(fit = 1) {
     return barStripH(fit) + BAR.DROP * boardScaleAt(fit);

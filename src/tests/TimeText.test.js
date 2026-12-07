@@ -123,6 +123,37 @@ describe('in a sentence: the terms guide, units after a space, zero parts droppe
     });
 });
 
+describe('no clock is left in the game\'s code', () => {
+    it('no source file writes a clock (m:ss) or keeps a clock writer', async () => {
+        const fs = await import('fs');
+        const path = await import('path');
+        const root = path.resolve(__dirname, '..');
+        const files = [];
+        const walk = (dir) => {
+            for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+                const at = path.join(dir, e.name);
+                if (e.isDirectory()) { if (e.name !== 'tests') walk(at); } else if (/\.(js|jsx)$/.test(e.name)) files.push(at);
+            }
+        };
+        walk(root);
+        expect(files.length).toBeGreaterThan(100);
+        const clockish = [
+            /\bclockText\b/,
+            // `${m}:${s}` with a padded seconds part: a clock's spelling.
+            /\}:\$\{[^}]*padStart\(2/,
+            /:\$\{String\([^)]*%\s*60\)/
+        ];
+        const found = [];
+        for (const f of files) {
+            const text = fs.readFileSync(f, 'utf8');
+            for (const re of clockish) if (re.test(text)) found.push(`${path.relative(root, f)}: ${re}`);
+        }
+        expect(found).toEqual([]);
+        const strings = fs.readFileSync(path.join(root, 'i18n', 'en.json'), 'utf8');
+        expect(strings).not.toMatch(/\{\w+\}:\{\w+\}/);
+    });
+});
+
 describe('no clock is left in player text', () => {
     it('no writer ever writes m:ss', () => {
         const samples = [0, 999, 34 * S, 4 * M + 57 * S, 75 * M, H + 4 * M + 5 * S, 2 * D];

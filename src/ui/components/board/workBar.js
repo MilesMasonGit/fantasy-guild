@@ -2,7 +2,7 @@ import { onStep, STEP_MS } from './frameClock.js';
 
 /**
  * The work bar: a bar that fills once each work cycle, in whole art pixels. It is drawn under the
- * Token and its hero (`WorkBarLayer`), beside the time one cycle takes; the model behind it is the
+ * Token and its hero (`WorkBarLayer`), the time one cycle takes on it; the model behind it is the
  * Token's own: `TokenBubbles` keeps it and feeds it the engine's events, and shares it by id
  * ({@link shareWorkBar}) for the layer to draw.
  * ⚠️ A running bar is written on the shared step clock (`frameClock.onStep`: ten steps a second,
@@ -25,13 +25,18 @@ export const SHIMMER_LOOP = 42;
  */
 export const shimmerStep = (t) => Math.floor((Number(t) || 0) / STEP_MS + 1e-9) % SHIMMER_LOOP;
 
-let motionQuery;
-/** Whether the player asks for less motion: the shimmer then holds still, as the names' does. */
+let motionQuery = null;
+let motionFrom = null;
+/**
+ * Whether the player asks for less motion: the shimmer then holds still, as the names' does. One
+ * media query, asked once and read live (`matches` follows the setting).
+ */
 function reducedMotion() {
-    if (motionQuery === undefined) {
-        motionQuery = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-            ? window.matchMedia('(prefers-reduced-motion: reduce)')
-            : null;
+    const ask = globalThis.matchMedia;
+    if (typeof ask !== 'function') return false;
+    if (ask !== motionFrom) {
+        motionFrom = ask;
+        motionQuery = ask.call(globalThis, '(prefers-reduced-motion: reduce)');
     }
     return !!motionQuery?.matches;
 }
@@ -57,7 +62,7 @@ export function createWorkBar(now = () => performance.now()) {
     let drawn = null;
     let shimmer = null;
     let offStep = null;
-    // Who hears the cycle's length change (the bar's time beside it).
+    // Who hears the cycle's length change (the bar's time on it).
     const lengthWatchers = new Set();
     const setLength = (ms) => {
         if (ms === cycleMs) return;
