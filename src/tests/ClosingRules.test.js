@@ -2,7 +2,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import React from 'react';
 import fs from 'node:fs';
-import { render, renderHook, cleanup, fireEvent, act } from '@testing-library/react';
+import { render, cleanup, fireEvent, act } from '@testing-library/react';
 import { DndContext } from '@dnd-kit/core';
 import './fixtures/testTokens.js';
 import { GameState } from '../state/GameState.js';
@@ -298,6 +298,18 @@ describe('right-click on an item opens its drawer; the slot no longer unequips o
         expect(lastPickedBankItem()).toMatchObject({ id: 'cr_sword', heroId: 'cr_hero' });
         expect(q('[data-item-drawer]').getAttribute('data-item-drawer')).toBe('cr_sword');
         expect(q('[data-item-drawer-unequip]')).not.toBeNull();
+    });
+
+    it('a hero slot, then a Bank tile: each right-click shows its own item', async () => {
+        dress();
+        InventoryManager.addItem('cr_ore', 3);
+        mount(OPEN);
+        act(() => { fireEvent.contextMenu(q(`[data-equip-slot="${slotOfSword()}"]`)); });
+        expect(q('[data-item-drawer]').getAttribute('data-item-drawer')).toBe('cr_sword');
+        act(() => { fireEvent.contextMenu(q('button[data-bank-item="cr_ore"]')); });
+        await act(async () => { await new Promise(r => setTimeout(r, 0)); });
+        expect(q('[data-item-drawer]').getAttribute('data-item-drawer')).toBe('cr_ore');
+        expect(q('[data-item-drawer-unequip]')).toBeNull();
     });
 
     it('a hero slot with the Bank closed: right-click opens the item\'s drawer on its own with its X and Unequip; Unequip takes it off', async () => {

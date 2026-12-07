@@ -161,9 +161,12 @@ export const ItemDrawerBody = ({ entry, lastUse = null, onUsed = null, onClose =
     const inBank = count > 0;
     const footRef = useRef(null);
     const coverPad = useHeroDrawerPad(footRef);
-    const worn = useStillWorn(entry.id, wornAt);
-    const heroName = useHeroName(worn ? wornAt.heroId : null);
-    const unequip = () => unequipOrAnnounce(EquipmentManager, wornAt.heroId, wornAt.slot);
+    // ⚠️ The store hands back its last answer for one draw after `wornAt` changes: read it only
+    // while there is a hero and slot to read it for.
+    const where = wornAt?.heroId != null && wornAt?.slot != null ? wornAt : null;
+    const worn = useStillWorn(entry.id, where) && where != null;
+    const heroName = useHeroName(worn ? where.heroId : null);
+    const unequip = () => unequipOrAnnounce(EquipmentManager, where.heroId, where.slot);
     return (
         <>
             {/* 1. The name, and the book in the top corner. */}
@@ -208,7 +211,7 @@ export const ItemDrawerBody = ({ entry, lastUse = null, onUsed = null, onClose =
                             onClick={unequip}
                             buttonClassName="py-1 px-3 text-xs"
                             data-tip={t('bank.drawer.unequipTip', { item: template.name, hero: heroName })}
-                            data-item-drawer-unequip={wornAt.slot}
+                            data-item-drawer-unequip={where.slot}
                         >
                             {t('bank.drawer.unequip')}
                         </KitButton>
