@@ -238,7 +238,7 @@ export function liveCardSources() {
         takesSecond: StationRecipe.takesSecondRecipe,
         secondOpen: SecondRecipe.isOpenNow,
         secondProblem: (instance) => {
-            const problem = problemOf({ alert: instance.secondAlert || null });
+            const problem = problemOf({ alert: instance.secondAlert || null, typeId: instance.typeId });
             return problem ? { kind: problem.kind, severity: problem.severity, text: problemText(problem, instance.id, StationRecipe.LANE.SECOND) } : null;
         }
     };

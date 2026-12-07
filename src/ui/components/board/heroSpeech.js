@@ -61,22 +61,23 @@ export const IDLE_KEY = 'idleNoTask';
 
 /**
  * The Token a hero on the mat stands at, as the mat lists them (`MatBoard`): the one they work, or,
- * idle by the Token their order names, that one. Null walking, at a spot or at home. A camp order
- * names the camp, which no need is ever about.
+ * idle by the Token their order names, that one, strolling about it too (`moving` while idle), so
+ * their bubbles do not come and go with each stroll. Null walking, at a spot or at home. A camp
+ * order names the camp, which no need is ever about.
  */
 export function standsAt(h) {
-    if (!h || h.moving) return null;
+    if (!h) return null;
     if (h.tokenId) return h.tokenId;
     return h.state === 'idle' ? h.jobId ?? null : null;
 }
 
 /**
  * Whether a hero on the mat has no task: at home, at a spot, or their ordered Token gone for good
- * (`jobId` null: the order is a spot then). Not while healing, walking, or by a Token their order
- * names.
+ * (`jobId` null: the order is a spot then), strolling there too. Not while healing, walking, or by
+ * a Token their order names.
  */
 export function hasNoTask(h) {
-    if (!h || h.moving || h.wounded) return false;
+    if (!h || h.wounded) return false;
     return h.state === 'docked' || (h.state === 'idle' && h.jobId == null);
 }
 

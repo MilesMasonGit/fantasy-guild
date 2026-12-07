@@ -217,6 +217,16 @@ describe('⭐ the reason bubble’s words: short, the reason alone', () => {
     afterEach(() => vi.restoreAllMocks());
     const short = (kind, id, extra = {}) => problemShort({ kind, ...extra }, id);
 
+    it('⭐ the Token cap full is gold, a station as a spawner; a cramped spot and a Foundation stay red', () => {
+        const station = put('fixture_consumer');
+        const foundation = put('fixture_pm_foundation', { x: AT.x + 300, y: AT.y });
+        expect(problemOf({ alert: ALERT.NO_ROOM, typeId: station.typeId }).severity).toBe(SEVERITY.CANT);
+        vi.spyOn(MatCap, 'canPlaceMore').mockReturnValue(false);
+        expect(problemOf({ alert: ALERT.NO_ROOM, typeId: station.typeId }).severity).toBe(SEVERITY.WAITING);
+        expect(problemOf({ spawner: { alert: ALERT.SPAWN_MAT_FULL } }).severity).toBe(SEVERITY.WAITING);
+        expect(problemOf({ alert: ALERT.NO_ROOM, typeId: foundation.typeId }).severity).toBe(SEVERITY.CANT);
+    });
+
     it('an input names what is missing, as the card does', () => {
         const station = put('fixture_consumer');
         expect(short(ALERT.INPUTS, station.id)).toBe('Needs Fixture Oak Wood');

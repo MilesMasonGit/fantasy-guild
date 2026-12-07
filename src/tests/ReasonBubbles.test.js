@@ -56,11 +56,11 @@ afterEach(() => {
 });
 
 describe('which Token a hero stands at, and who has no task (pure)', () => {
-    it('the Token worked, or idle by the Token the order names; nothing walking, at a spot or at home', () => {
+    it('the Token worked, or idle by the Token the order names (strolling too); nothing walking, at a spot or at home', () => {
         expect(standsAt(hero('a', { state: 'working', tokenId: 't1', jobId: 't1' }))).toBe('t1');
         expect(standsAt(hero('a', { jobId: 't2' }))).toBe('t2');
         expect(standsAt(hero('a', { state: 'walking', jobId: 't2' }))).toBeNull();
-        expect(standsAt(hero('a', { jobId: 't2', moving: true }))).toBeNull();
+        expect(standsAt(hero('a', { jobId: 't2', moving: true }))).toBe('t2');
         expect(standsAt(hero('a'))).toBeNull();
         expect(standsAt(hero('a', { state: 'docked' }))).toBeNull();
     });
@@ -73,7 +73,8 @@ describe('which Token a hero stands at, and who has no task (pure)', () => {
         expect(hasNoTask(hero('a', { state: 'walking' }))).toBe(false);
         expect(hasNoTask(hero('a', { state: 'returning' }))).toBe(false);
         expect(hasNoTask(hero('a', { state: 'docked', wounded: true }))).toBe(false);
-        expect(hasNoTask(hero('a', { moving: true }))).toBe(false);
+        // Strolling at a spot is still no task: the bubble does not blink with each stroll.
+        expect(hasNoTask(hero('a', { moving: true }))).toBe(true);
     });
 
     it('⭐ a need about the Token the hero stands at is dropped from their lines; others stay', () => {

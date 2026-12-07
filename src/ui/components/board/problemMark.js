@@ -47,6 +47,7 @@ export const PROBLEM_SEVERITY = Object.freeze({
     [ALERT.SPAWN_NEEDS_ITEM]: SEVERITY.WAITING,
     [ALERT.GROW_NEEDS_NEARBY]: SEVERITY.CANT,
     [ALERT.GROW_NEEDS_ITEM]: SEVERITY.WAITING,
+    // A cramped spot; with the mat's Token cap full it waits instead ({@link severityOf}).
     [ALERT.NO_ROOM]: SEVERITY.CANT,
     [ALERT.BUILD_SITE]: SEVERITY.CANT,
     [ALERT.ACCESS]: SEVERITY.CANT,
@@ -81,6 +82,15 @@ export const toneOfSeverity = (severity) => (severity === SEVERITY.CANT ? SPEECH
 /** A speech tone's severity: red is a can't, anything else a wait. */
 export const severityOfTone = (tone) => (tone === SPEECH_TONE.CANT ? SEVERITY.CANT : SEVERITY.WAITING);
 
+/**
+ * A problem's severity on Token type `typeId`. A station's "no room" while the mat's Token cap is
+ * full waits, as a spawner's does: it clears as Tokens leave. A Foundation's is its own spot.
+ */
+export function severityOf(kind, typeId = null) {
+    if (kind === ALERT.NO_ROOM && !MatCap.canPlaceMore(1) && !getTokenType(typeId)?.foundation) return SEVERITY.WAITING;
+    return PROBLEM_SEVERITY[kind];
+}
+
 /** The mark of each `choose` but a recipe's (`problemOf`). */
 const CHOOSE_ALERT = Object.freeze({ build: ALERT.CHOOSE_BUILD, camp: ALERT.CHOOSE_CAMP, node: ALERT.CHOOSE_NODE });
 
@@ -94,14 +104,15 @@ const CHOOSE_ALERT = Object.freeze({ build: ALERT.CHOOSE_BUILD, camp: ALERT.CHOO
  * - `heroNeeds`: what heroes stopped at it say they need and the engine keeps on no Token (bait,
  * arrows, a fishing level: `speechBubbles.needsAbout`), as `[{ kind, severity, text }]`;
  * - `choose`: `'recipe'`, `'build'`, `'camp'` or `'node'` while a station, a Foundation, a Hideout
- * or a Laboratory has nothing chosen.
+ * or a Laboratory has nothing chosen;
+ * - `typeId`: the Token's type, for a severity that hangs on it ({@link severityOf}).
  * A can't beats a waiting; otherwise the work alert first, then the spawner's, the growth's, the
  * heroes', then the choice.
  * @returns {{kind: string, severity: string, needs?: string[], text?: string}|null}
  */
-export function problemOf({ alert = null, spawner = null, growth = null, heroNeeds = null, choose = null } = {}) {
+export function problemOf({ alert = null, spawner = null, growth = null, heroNeeds = null, choose = null, typeId = null } = {}) {
     const found = [];
-    if (alert && PROBLEM_SEVERITY[alert]) found.push({ kind: alert, severity: PROBLEM_SEVERITY[alert] });
+    if (alert && PROBLEM_SEVERITY[alert]) found.push({ kind: alert, severity: severityOf(alert, typeId) });
     for (const stuck of [spawner, growth]) {
         if (stuck?.alert && PROBLEM_SEVERITY[stuck.alert]) {
             found.push({ kind: stuck.alert, severity: PROBLEM_SEVERITY[stuck.alert], needs: stuck.needs || [] });

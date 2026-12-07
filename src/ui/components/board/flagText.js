@@ -151,7 +151,7 @@ export function rosterAlertOf(heroId) {
  * such problem.
  */
 function stuckLine(typeId, instanceId, stuck) {
-    const problem = problemOf(stuck);
+    const problem = problemOf({ ...stuck, typeId });
     return problem ? { line: `${tokenName(typeId)}: ${problemText(problem, instanceId)}`, tone: toneOfSeverity(problem.severity) } : null;
 }
 

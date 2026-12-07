@@ -102,7 +102,8 @@ export const ProblemLine = ({ instanceId }) => {
         alert: instance.alert || null,
         spawner: SpawnerSystem.spawnerAlertOf(instanceId),
         growth: Growth.growthAlertOf(instanceId),
-        heroNeeds: needsAbout(instanceId).map(n => ({ kind: n.reason, severity: severityOfTone(n.tone), text: n.text }))
+        heroNeeds: needsAbout(instanceId).map(n => ({ kind: n.reason, severity: severityOfTone(n.tone), text: n.text })),
+        typeId: instance.typeId
     });
     const text = problem ? problemText(problem, instanceId) : '';
     if (!text) return null;

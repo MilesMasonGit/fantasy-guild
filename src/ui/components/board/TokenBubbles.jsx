@@ -230,7 +230,7 @@ export const TokenBubbles = ({
 
     // A choice waiting is said by its "Pick ..." speech, not as a reason.
     const shown = alert && gear?.show && isGearOnlyAlert(alert) ? null : alert;
-    const problem = useMemo(() => problemOf({ alert: shown, spawner, growth, heroNeeds }), [shown, spawner, growth, heroNeeds]);
+    const problem = useMemo(() => problemOf({ alert: shown, spawner, growth, heroNeeds, typeId }), [shown, spawner, growth, heroNeeds, typeId]);
 
     // What an item shortage names changes with the Bank, under the same alert: read again then.
     const [, reread] = useReducer(n => n + 1, 0);

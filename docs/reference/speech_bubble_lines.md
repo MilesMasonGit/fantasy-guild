@@ -63,7 +63,8 @@ card's line says the same in full, in the same colour.
 | A camp guarded | gold | Guarded (Guarded: beat the {guard} on {camp} to rob it again) |
 | A Laboratory's kind fully mastered | red | Fully mastered (… choose another kind) |
 | A Foundation set to build what cannot stand there | red | Can’t be built here |
-| What it makes has nowhere to go (6) | red | No room / Token cap full (No room for what it makes / No room to build here) |
+| What it makes has nowhere to go (6) | red | No room (No room for what it makes / No room to build here) |
+| A station at the mat's Token cap (clears as Tokens leave) | gold | Token cap full |
 | A spawner with nowhere to put a spawn | red | No room (No room to spawn) |
 | A spawner at the mat's Token cap | gold | Token cap full |
 | The hero's level is too low (7) | red | Needs {Skill} {level} |
