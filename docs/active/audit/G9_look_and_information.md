@@ -273,6 +273,31 @@ resting sprite replaces the grey; card art replaces the skill's scene).
 - **Waits that get a hover bar**: recharging, regrowing, leaving, a shrine's lit time, and added: **a Field's crop, a spawner's next spawn, the Guild Hall's next loot**.
 - **On the card every wait is a bar** in the one block, running or held; a held one says why in words in its tone, never "paused" or "stopped". Events keeps only facts with no clock.
 - **A new bar style, picked from a screenshot page first** (owner: "I think we need a better style for timer bars. Showing the time overtop of the bar is preferable." and "I'd like a chroma on white effect for work bars").
+- **The bar page shows**: the work bar as a **white bar with the rainbow shimmer** the mat's names have; **the time on the bar, for every bar with a time** (as health bars carry 19/24); candidate colours for the draining wait bar.
+
+### Topic 3: outlines
+
+- **White means pointing**: the thing under the mouse and what it points to (a hovered hero's Token, a booster link).
+- **A Search match has no outline**: matches stay bright, the rest dims.
+- **Gold means open or picked, everywhere**: Tokens, heroes, Bank tiles, map places.
+- **Nothing is outlined or flashes by itself.** The summoned worker's blue ring, the Hall stars' item outlines and the white blink each cycle (with the echo ring) all go.
+- **One "look here" outline** for the tutorial's target, a hovered Token Summary row and a hovered banner: the thicker gold line, drawn by the same method as the others, above hover and selection.
+- **Two shared greys**, picked from a screenshot page: one for resting or recovering (it comes back), one darker for can't be used now (locked, unaffordable, protected, unmet). The job area's grey is not part of this.
+
+### Topic 4: hovering
+
+- **Heroes on the mat take the same 0.4 s moment as Tokens**; panels stay instant.
+- **Under a hovered hero's name: what they are doing**, the hero bar's own line ("Working: Oak Tree", "Healing 3m 12s", "Idle").
+- **A hurt enemy shows its health bar at rest** until healed, like a hero.
+- **The full item tooltip everywhere an item is drawn** in a panel or card, a hero's slots included (with the slot's own note added). Loot on the mat keeps the name-on-rest of topic 1.
+
+### Topics 5 and 6: cards and bubbles
+
+- **No hero row on the card, and the face chip goes** (owner: "I don't even see the face chip, don't need it"). A hero's effects stay as ordinary effect badges.
+- **Nothing about enemies, loot or Tokens is hidden** (owner: "Full enemy stats are always shown. We no longer have hidden information about enemies, drops, or tokens."). Ends: an enemy's kinds hidden until fought; locked recipes shown as "???"; and the Encyclopedia shows every entry from the start.
+- **The fight window opens for any enemy**, in a fight or not, from a button on its card (its side filled in, no hero, no log). The card itself stays light (the 29 Nov ruling stands). The unused old enemy card is removed.
+- **The hover bubble shows what a Token is working toward**: a Hideout's camp, a Laboratory's kind, a Foundation's building, a shrine's prayer, as well as a producer's most likely loot.
+- **Pops on the mat are one family with two motions**: one font, sizes and colours for fights and work (gold for Crit!, Rare!, Giant!; one green for a gain); fights splash, work rises. From a screenshot page.
 
 ## What it became
 
