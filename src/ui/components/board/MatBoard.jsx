@@ -102,12 +102,11 @@ export const MatBoard = React.memo(function MatBoard({
 
     const [hoveredId, setHoveredId] = useState(null);
     const [hoverHeroId, setHoverHeroId] = useState(null);
-    // The outline follows the hover at once. A Token's moment waits for the pointer to rest
-    // `RING_REST_MS` (`ringRest`): its float, its name and skill line below, its reach ring, the
-    // recipe bubble and the HP bar all come together, so a sweep across the mat mounts nothing but
-    // outlines and the moment redraws that Token alone. A hero's name keeps the shorter rest
-    // (`rest`), timed on the hero alone.
-    const rest = useHoverRest(null, hoverHeroId);
+    // The outline follows the hover at once. A Token's or hero's moment waits for the pointer to
+    // rest `RING_REST_MS` (`ringRest`): a Token's float, its name and skill line below, its reach
+    // ring, the recipe bubble and the HP bar all come together; a hero's name with what they are
+    // doing under it, and their bar. A sweep across the mat mounts nothing but outlines, and the
+    // moment redraws that Token or hero alone.
     const ringRest = useHoverRest(hoveredId, hoverHeroId, RING_REST_MS);
     const restedId = ringRest.tokenId;
     // Only a Token the player may move lifts (an enemy in a fight does not), read as the rest lands.
@@ -657,7 +656,7 @@ export const MatBoard = React.memo(function MatBoard({
                         limp={h.limp}
                         fighting={h.combat}
                         hurt={h.hurt}
-                        rested={rest.heroId === h.heroId}
+                        rested={ringRest.heroId === h.heroId}
                         plated={h.tokenId != null && plated.has(h.tokenId)}
                         fightBarHost={fighters.heroes.has(h.heroId) ? fightBarHost : null}
                         fightApart={fighters.apart.get(h.heroId) ?? null}

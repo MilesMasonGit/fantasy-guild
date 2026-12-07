@@ -17,6 +17,9 @@ import { MatBoard } from '../ui/components/board/MatBoard.jsx';
 import * as Flags from '../systems/board/Flags.js';
 import * as Orders from '../systems/board/Orders.js';
 import * as SpriteLayer from '../systems/board/SpriteLayer.js';
+import * as BoardState from '../systems/board/BoardState.js';
+import * as BoardCombat from '../systems/board/BoardCombat.js';
+import * as Placement from '../systems/board/Placement.js';
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import { restHover } from './fixtures/hoverRest.js';
@@ -31,8 +34,8 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 
 /**
  * Health bars show only when they say something (brief 120): over a hero who is hurt, fighting
- * or hovered; over an enemy in a fight (the only time it is hurt: a fight that ends heals it) or
- * hovered. Full health and nothing going on: no bar. The numbers are written on the bar, `17/30`,
+ * or hovered; over an enemy in a fight, hurt (it keeps its damage after a fight and heals back at
+ * rest) or hovered. Full health and nothing going on: no bar. The numbers are written on the bar, `17/30`,
  * a small edition of the hero bar (owner's pick F, 2026-11-05).
  */
 
@@ -105,11 +108,23 @@ describe('the enemy bar', () => {
         expect(container.querySelector('[data-ring="hp"]')).toBeNull();
     });
 
-    it('leaves when the fight ends (the hero goes), though the enemy is not hovered', () => {
+    it('a whole enemy\'s bar leaves when the fight ends (the hero goes), though the enemy is not hovered', () => {
         const { container, rerender } = mount(h(TokenBubbles, props()));
         fightProgress(20);
         expect(bar(container, 'enemy')).not.toBeNull();
         rerender(tree(h(TokenBubbles, props({ token: idle }))));
+        expect(bar(container, 'enemy')).toBeNull();
+    });
+
+    it('⭐ a hurt enemy keeps its bar at rest, not hovered, healing step by step, until it is whole', () => {
+        const { container } = mount(h(TokenBubbles, props({ token: idle })));
+        expect(bar(container, 'enemy')).toBeNull();
+        // Its resting heal says each step (`BoardCombat.rest`).
+        progress({ percent: 60, combat: true, resting: true, enemyHp: 20, enemyMaxHp: 50 });
+        expect(bar(container, 'enemy').getAttribute('data-health-text')).toBe('20/50');
+        progress({ percent: 30, combat: true, resting: true, enemyHp: 35, enemyMaxHp: 50 });
+        expect(bar(container, 'enemy').getAttribute('data-health-text')).toBe('35/50');
+        progress({ percent: 0, combat: true, resting: true, enemyHp: 50, enemyMaxHp: 50 });
         expect(bar(container, 'enemy')).toBeNull();
     });
 
@@ -278,6 +293,32 @@ describe('the hero bar', () => {
             cleanup();
             host.remove();
         }
+    });
+});
+
+describe('⭐ on the mat: a hurt enemy shows its bar at rest', () => {
+    beforeAll(() => Flags.init());
+    afterAll(() => { Flags.teardown(); resetMatTuning(); });
+    beforeEach(() => {
+        resetMatTuning();
+        GameState.initNew();
+        InventoryManager.init();
+        SpriteLayer.init();
+        BoardCombat.clearAll();
+        GameState.state.heroes = [];
+    });
+
+    it('one hurt between fights shows its bar with nothing hovered; a whole one shows none', () => {
+        const hurt = BoardState.createTokenInstance('fixture_hb_bear', 20);
+        Placement.placeTokenAt(hurt, { x: 400, y: 300 });
+        const whole = BoardState.createTokenInstance('fixture_hb_bear', 20);
+        Placement.placeTokenAt(whole, { x: 900, y: 300 });
+        const max = BoardCombat.enemyHealthOf(hurt).max;
+        hurt.fightHp = { current: Math.ceil(max / 2) };
+        const { container } = mount(h(MatBoard));
+        const bars = [...container.querySelectorAll('[data-health-bar="enemy"]')];
+        expect(bars.map(b => b.getAttribute('data-health-of'))).toEqual([hurt.id]);
+        expect(bars[0].getAttribute('data-health-text')).toBe(`${Math.ceil(max / 2)}/${max}`);
     });
 });
 

@@ -226,22 +226,17 @@ describe('the badge row', () => {
         expect(document.querySelector('[data-badge-tip-limit]').textContent).toBe('Held at the limit: +80% of +95% counts');
     });
 
-    it('a hero with Speed gear working it: the total grows, the hover names the gear, the Hero Effects chip comes last', () => {
+    it('a hero with Speed gear working it: the total grows and the hover names the gear; no hero face chip', () => {
         hire();
         const vein = arrive(VEIN);
         arrive('bc_cart', NEAR);
         expect(Orders.orderAt(HERO, AT).success).toBe(true);
         const { container } = mount({ typeId: VEIN, instanceId: vein.id });
-        expect(chips(container)).toEqual([EFFECT_KEY.SPEED, EFFECT_KEY.XP, 'hero']);
+        expect(chips(container)).toEqual([EFFECT_KEY.SPEED, EFFECT_KEY.XP]);
+        expect(container.querySelector('[data-effect-badge="hero"]')).toBeNull();
         expect(container.querySelector('[data-effect-badge="speed"]').textContent).toBe('+20%');
         hover(container.querySelector('[data-effect-badge="speed"]'));
         expect(tipText()).toContain('Mira\'s Gloves');
-        fireEvent.pointerLeave(container.querySelector('[data-effect-badge="speed"]'));
-        hover(container.querySelector('[data-effect-badge="hero"]'));
-        const tip = document.querySelector('[data-badge-tip="hero"]');
-        expect(tipText()).toContain('Hero effects');
-        expect(tip.textContent).toContain('What Mira has that works here');
-        expect([...tip.querySelectorAll('[data-badge-tip-source]')].map(el => el.textContent)).toEqual(['Mira\'s GlovesSpeed +5%']);
     });
 
     it('the row follows the mat while the card is open: a building placed adds its badge', () => {

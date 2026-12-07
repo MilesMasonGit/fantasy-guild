@@ -50,10 +50,11 @@ export const NameTag = ({ name, className }) => (
  * name's top on that line: a Token's name sits under its art's drawn foot, or under its work bar
  * (`hoverMoment.nameTopOf`). `foot` stands the name's bottom on its line instead. Otherwise just
  * below the box (`below`) or just above it, `offset` further out past whatever hangs off that
- * edge: a health bar, a hero's art reaching past its box. Memoised: its Token redraws far more
- * often than any of these change.
+ * edge: a health bar, a hero's art reaching past its box. `children` go under the name in place
+ * of a skill line (a hero's: what they are doing). Memoised: its Token redraws far more often than
+ * any of these change, so pass `children` only while `shown`.
  */
-export const TokenNameBadge = memo(function TokenNameBadge({ name, isDragging, shown = false, below = false, offset = 0, foot = null, top = null, skill = null }) {
+export const TokenNameBadge = memo(function TokenNameBadge({ name, isDragging, shown = false, below = false, offset = 0, foot = null, top = null, skill = null, children = null }) {
     if (!name || isDragging || !shown) return null;
     const at = top != null;
 
@@ -76,6 +77,7 @@ export const TokenNameBadge = memo(function TokenNameBadge({ name, isDragging, s
         >
             <NameTag name={name} />
             {skill?.skillId && <SkillLine skillId={skill.skillId} level={skill.level} />}
+            {children}
         </div>
     );
 });

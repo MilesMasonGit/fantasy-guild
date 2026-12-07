@@ -134,7 +134,7 @@ describe('the card as drawn', () => {
             .toEqual(['name', 'stats', 'drops']);
         expect(text(q(root, '[data-card-style]'))).toBe('Ranged');
         expect(text(q(root, '[data-card-skill="ranged"]'))).toBe('4');
-        expect(text(q(root, '[data-card-hp-text]'))).toBe(`${profile.hp}/${profile.hp}`);
+        expect(text(q(root, '[data-card-hp] [data-hp-numbers]'))).toBe(`${profile.hp}/${profile.hp}`);
         expect(q(root, '[data-card-block="fight"]')).toBeNull();
         expect(q(root, '[data-enemy-card]')).toBeNull();
         for (const sel of ['[data-enemy-card-hit]', '[data-enemy-card-move]', '[data-enemy-card-resists]', '[data-enemy-card-weak]', '[data-enemy-card-attack-every]']) {
@@ -174,6 +174,26 @@ describe('the card as drawn', () => {
         // The card stays light: the numbers are the window's alone.
         expect(q(root, '[data-card-block="stats"]').textContent).not.toContain('Peck');
         resetFightPanels();
+    });
+
+    it('⭐ its health bar is every other health bar: green, amber or red by health, the number on the bar', () => {
+        const hen = put('etc_hen');
+        const max = getEnemyProfile('etc_hen').hp;
+        const bar = () => q(mountCard(hen.id).container, '[data-card-hp]');
+        expect(bar().getAttribute('data-hp-tone')).toBe('green');
+        // The number sits inside the bar, not beside it.
+        expect(bar().querySelector('[data-hp-numbers]')).not.toBeNull();
+        cleanup();
+        hen.fightHp = { current: Math.max(1, Math.floor(max * 0.2)) };
+        expect(bar().getAttribute('data-hp-tone')).toBe('red');
+        expect(text(bar().querySelector('[data-hp-numbers]'))).toBe(`${Math.max(1, Math.floor(max * 0.2))}/${max}`);
+    });
+
+    it('⭐ an enemy card from the mat has no Demolish bomb, not even a greyed one', () => {
+        const hen = put('etc_hen');
+        const root = render(h(DndContext, null, h(TokenCard, { typeId: 'etc_hen', instanceId: hen.id, onClose: () => {} }))).container;
+        expect(q(root, '[data-card-close]')).not.toBeNull();
+        expect(q(root, '[data-demolish], [data-demolish-refusal], [data-demolish-icon]')).toBeNull();
     });
 
     it('the button is only on a card opened from the mat', () => {

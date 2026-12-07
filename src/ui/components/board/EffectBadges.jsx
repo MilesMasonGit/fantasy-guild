@@ -1,13 +1,11 @@
 import { cn } from '../../utils/cn.js';
 import { Tooltip } from '../base/Tooltip.jsx';
 import { PixelGlyph } from '../base/PixelGlyph.jsx';
-import { getItem } from '../../../config/registries/itemRegistry.js';
-import { resolveSpritePath } from '../../../utils/AssetManager.js';
 import { EFFECT_KEY, UNIT } from '../../../systems/board/EffectBreakdown.js';
 import { t } from '../../../i18n/index.js';
 import { explainOf } from '../base/effectExplain.js';
 import {
-    EFFECT_GLYPH, TONE_COLOUR, badgeText, badgeTone, badgeTip, heroTipLines, amountColour, effectAmountText
+    EFFECT_GLYPH, TONE_COLOUR, badgeText, badgeTone, badgeTip, amountColour, effectAmountText
 } from './effectBadgeText.js';
 
 /**
@@ -21,13 +19,6 @@ export const BADGE_COLUMNS = 3;
 
 /** A chip inside a ribbon keeps the ribbon's click (its Encyclopedia link) to itself. */
 const stop = (e) => e.stopPropagation();
-
-const itemName = (id) => getItem(id)?.name || id;
-
-const faceOf = (hero) => {
-    const path = resolveSpritePath(hero?.icon || 'hn_recruit_icon_por') || resolveSpritePath(hero?.spriteId || 'hn_recruit_por');
-    return path ? (path.startsWith('/') ? path : `/${path}`) : null;
-};
 
 /** One hover line: a name on the left, its amount on the right. */
 const TipLine = ({ name, amount, colour, ...rest }) => (
@@ -57,23 +48,11 @@ const BadgeTipBody = ({ badge, extra }) => {
     );
 };
 
-const TipTitle = ({ glyph, face, children }) => (
+const TipTitle = ({ glyph, children }) => (
     <span className="inline-flex items-center gap-1.5">
-        {face ? <Face src={face} /> : <PixelGlyph name={glyph} />}
+        <PixelGlyph name={glyph} />
         {children}
     </span>
-);
-
-const Face = ({ src }) => (
-    <img
-        src={src}
-        alt=""
-        width={16}
-        height={16}
-        draggable={false}
-        className="block shrink-0 bg-black"
-        style={{ imageRendering: 'pixelated', width: 16, height: 16, maxWidth: 'none', outline: '1px solid rgba(255,255,255,0.25)' }}
-    />
 );
 
 /** Lucky's hover adds the rare table's chance before and with it. */
@@ -111,50 +90,14 @@ export const EffectChip = ({ badge, small = false, className }) => {
     );
 };
 
-/** The Hero Effects chip: the working hero's face; its hover lists what they have that works here. */
-const HeroChip = ({ hero, heroDef, badgeOf }) => {
-    const face = faceOf(heroDef);
-    const lines = heroTipLines(hero, badgeOf, itemName);
-    const content = (
-        <div className="flex flex-col" data-badge-tip="hero">
-            <span className="ui-text-small text-white/70">{t('effectBadges.card.heroSub', { hero: hero.name })}</span>
-            {lines.map(line => (
-                <TipLine key={line.key} name={line.name} amount={`${line.effect} ${line.amount}`} colour={amountColour(line.value)} data-badge-tip-source={line.key} />
-            ))}
-        </div>
-    );
-    return (
-        <Tooltip title={<TipTitle face={face} glyph="unknown">{t('effectBadges.card.heroTitle')}</TipTitle>} content={content} maxWidth={360}>
-            <span
-                data-effect-badge="hero"
-                data-effect-badge-hero={hero.heroId}
-                data-tip=""
-                onClick={stop}
-                className="inline-flex items-center justify-self-start self-start px-0.5 py-px bg-black/65 border-2 border-white/20 cursor-help"
-            >
-                {face ? <Face src={face} /> : <PixelGlyph name="unknown" className="text-white" />}
-            </span>
-        </Tooltip>
-    );
-};
-
-/** Finds the badge a hero source counts in, for its unit. */
-const badgeFinder = (breakdown) => (key, itemId) => {
-    if (itemId) {
-        const lines = key === EFFECT_KEY.EFFICIENCY ? breakdown.inputs : breakdown.outputs;
-        return lines.find(l => l.itemId === itemId)?.effects.find(b => b.key === key) || null;
-    }
-    return breakdown.effects.find(b => b.key === key) || null;
-};
-
 /**
- * The badge row under the stats line: the Token's badges in the Effect names list's order, then
- * the Hero Effects chip. Nothing when nothing boosts the Token.
+ * The badge row under the stats line: the Token's badges in the Effect names list's order. A
+ * working hero's gear, perks and carried effects count in them like any other source. Nothing
+ * when nothing boosts the Token.
  */
-export const EffectBadgeGrid = ({ breakdown, heroDef }) => {
-    if (!breakdown) return null;
-    const { effects, hero } = breakdown;
-    if (!effects.length && !hero) return null;
+export const EffectBadgeGrid = ({ breakdown }) => {
+    if (!breakdown?.effects?.length) return null;
+    const { effects } = breakdown;
     return (
         <div
             data-effect-badges
@@ -162,7 +105,6 @@ export const EffectBadgeGrid = ({ breakdown, heroDef }) => {
             style={{ gridTemplateColumns: `repeat(${BADGE_COLUMNS}, minmax(0, 1fr))` }}
         >
             {effects.map(badge => <EffectChip key={badge.key} badge={badge} />)}
-            {hero && <HeroChip hero={hero} heroDef={heroDef} badgeOf={badgeFinder(breakdown)} />}
         </div>
     );
 };
