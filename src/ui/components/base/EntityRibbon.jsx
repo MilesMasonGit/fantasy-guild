@@ -3,7 +3,7 @@ import { getItem } from '../../../config/registries/itemRegistry.js';
 import { getTokenType, tokenName } from '../../../config/registries/tokenRegistry.js';
 import { ItemIcon } from './ItemIcon.jsx';
 import { TokenSprite, TOKEN_SURFACE } from './TokenSprite.jsx';
-import { formatCompact, chanceText } from '../../../utils/Formatters.js';
+import { countShort, countFull, copiesText, haveNeedText, chanceText } from '../../../utils/Formatters.js';
 import { Sparkles } from 'lucide-react';
 import { PixelGlyph } from './PixelGlyph.jsx';
 import { itemTipProps } from './Tooltip.jsx';
@@ -91,12 +91,12 @@ export const EntityRibbon = ({
 
     let qtyDisplay = null;
     if (have !== undefined && required !== undefined) {
-        qtyDisplay = `${have}/${required}`;
+        qtyDisplay = haveNeedText(have, required);
     } else if (minQty !== undefined && maxQty !== undefined) {
         qtyDisplay = minQty === maxQty ? `×${minQty}` : `×${minQty}–${maxQty}`;
     } else if (quantity !== undefined && quantity !== null) {
         if (typeof quantity === 'number') {
-            qtyDisplay = `×${formatCompact(quantity, 1)}`;
+            qtyDisplay = copiesText(quantity, true);
         } else {
             qtyDisplay = String(quantity).startsWith('×') || String(quantity).startsWith('x') || String(quantity).startsWith('+')
                 ? quantity
@@ -250,13 +250,13 @@ export const EntityRibbon = ({
                             data-item-bar-count
                             className={cn(sizeConfig.text, 'col-start-1 row-start-1 font-bold tracking-tight transition-all duration-200 group-hover:opacity-0 group-hover:-translate-y-1', countClassName || 'text-gi-text')}
                         >
-                            {sign}{formatCompact(amount, 1)}
+                            {sign}{countShort(amount)}
                         </span>
                         <span
                             data-item-bar-count-exact
                             className={cn(sizeConfig.text, 'col-start-1 row-start-1 font-bold tracking-tight opacity-0 translate-y-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-y-0', countClassName || 'text-white')}
                         >
-                            {sign}{Math.round(amount).toLocaleString('en-US')}
+                            {sign}{countFull(Math.round(amount))}
                         </span>
                     </div>
                 ) : countText != null ? (

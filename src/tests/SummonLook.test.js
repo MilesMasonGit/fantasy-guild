@@ -5,7 +5,7 @@ import { render, cleanup } from '@testing-library/react';
 import { DndContext } from '@dnd-kit/core';
 import { summonLook, BORROWED_LOOK } from '../config/registries/summonLook.js';
 import { SUMMON_LOOK, summonLookPath } from '../config/spriteFx.js';
-import { setSpriteFxManifest, restingOutline, assetKey } from '../ui/utils/spriteFx.js';
+import { setSpriteFxManifest, assetKey } from '../ui/utils/spriteFx.js';
 import { MatHero } from '../ui/components/board/MatHero.jsx';
 import { registerTokenTypes, getTokenType, tokenSpritePath } from '../config/registries/tokenRegistry.js';
 import { rehydrateHero } from '../systems/hero/logic/HeroRehydration.js';
@@ -78,10 +78,9 @@ describe('a summon is drawn as its enemy until its own sprite is drawn', () => {
         expect(summonLook(getTokenType('t768_mote'), getTokenType))
             .toEqual({ sprite: SPECTRAL_SLIME, borrowed: true, look: 'spectral' });
         expect(summonLook(getTokenType('t768_bare'), getTokenType).sprite).toBe(SPECTRAL_SLIME);
-        // Its path is drawn as it is, and wears the ring at rest, outlined from the slime's own art.
+        // Its path is drawn as it is; its outlines are made from the slime's own art.
         expect(resolveSpritePath(SPECTRAL_SLIME)).toBe(SPECTRAL_SLIME);
         expect(resolveSpritePath({ spriteId: SPECTRAL_SLIME })).toBe(SPECTRAL_SLIME);
-        expect(restingOutline(`/${SPECTRAL_SLIME}`)).toBe('summon');
         expect(assetKey(`/${SPECTRAL_SLIME}`)).toBe(SLIME);
     });
 
@@ -94,7 +93,6 @@ describe('a summon is drawn as its enemy until its own sprite is drawn', () => {
         expect(summonLook(getTokenType('t768_drawn'), getTokenType))
             .toEqual({ sprite: 'e_bee', borrowed: false, look: null });
         expect(tokenSpritePath('t768_drawn')).toBe(`/${resolveSpritePath('e_bee')}`);
-        expect(restingOutline(tokenSpritePath('t768_drawn'))).toBeNull();
     });
 
     it('its Token art (a recipe output, the Encyclopedia) is the enemy\'s, in the look', () => {
@@ -106,7 +104,6 @@ describe('a summon is drawn as its enemy until its own sprite is drawn', () => {
         expect(summonLook(getTokenType('t768_slime'), getTokenType)).toBeNull();
         expect(tokenSpritePath('t768_slime')).toBe(`/${resolveSpritePath('e_slime_green_smol')}`);
         expect(tokenSpritePath('t768_rock')).toBe(`/${resolveSpritePath('e_cow')}`);
-        expect(restingOutline(tokenSpritePath('t768_slime'))).toBeNull();
     });
 
     it('an unknown or non-enemy `summon.of` draws nothing, as before, and the audit names it', () => {
@@ -147,7 +144,7 @@ describe('a summon is drawn as its enemy until its own sprite is drawn', () => {
     });
 });
 
-describe('a borrowing summon on the mat wears its ring at rest', () => {
+describe('a borrowing summon on the mat wears no ring at rest', () => {
     const h = React.createElement;
     afterEach(() => { cleanup(); setSpriteFxManifest(null); });
     const manifest = (summon) => setSpriteFxManifest({
@@ -160,14 +157,14 @@ describe('a borrowing summon on the mat wears its ring at rest', () => {
         h(MatHero, { heroId: 'm1', name: 'm1', sprite, left: 0, top: 0, outline }))).container;
     const rings = (c) => [...c.querySelectorAll('[data-sprite-ring]')].map(e => [e.getAttribute('data-sprite-ring'), e.style.backgroundImage]);
 
-    it('the tinted picture is drawn, with the pale blue ring under it', () => {
+    it('the tinted picture is drawn, with no outline of its own', () => {
         manifest(true);
         const c = draw(SPECTRAL_SLIME);
         expect(c.querySelector('[data-board-hero="m1"] img').getAttribute('src')).toBe(SPECTRAL_SLIME);
-        expect(rings(c)).toEqual([['summon', `url("/_gen/sprite-fx/ol-summon/${SLIME}")`]]);
+        expect(rings(c)).toEqual([]);
     });
 
-    it('hover\'s white outline replaces the ring while hovered', () => {
+    it('hovered, it wears the white outline like any hero', () => {
         manifest(true);
         expect(rings(draw(SPECTRAL_SLIME, 'hover'))).toEqual([['hover', `url("/_gen/sprite-fx/ol-hover/${SLIME}")`]]);
     });

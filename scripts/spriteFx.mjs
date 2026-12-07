@@ -28,7 +28,6 @@
 //   summon-<look>/<path>             the art recoloured in a summon's look,
 //                                    at its own size (enemies' single
 //                                    sprites only: what a summon borrows)
-//   ol-summon/<path>                 that look's resting ring, as ol-*
 //   manifest.json                    what exists, and each source's hash
 import fs from 'fs';
 import path from 'path';
@@ -209,7 +208,7 @@ function outputsOf(rel, entry) {
         if (isDissolved(rel)) {
             for (const share of DITHER_STEPS) files.push(`${ditherFolder(share)}/${rel}`, `${ditherFolder(share, TRAIL_TINT)}/${rel}`);
         }
-        if (entry.summon) files.push(`${summonLookFolder()}/${rel}`, `${outlineFolder(SUMMON_LOOK.ring)}/${rel}`);
+        if (entry.summon) files.push(`${summonLookFolder()}/${rel}`);
     }
     return files;
 }
@@ -245,11 +244,6 @@ async function generateOne(root, outDir, rel, hash) {
         }
         if (summon) {
             jobs.push(writeArtPng(path.join(outDir, summonLookFolder(), rel), summonLookRgba(data, w, h), w, h));
-            jobs.push(writePng(
-                path.join(outDir, outlineFolder(SUMMON_LOOK.ring), rel),
-                colourRgba(ring.mask, ring.width, ring.height, SUMMON_LOOK.ringRgb),
-                ring.width, ring.height
-            ));
         }
     }
     await Promise.all(jobs);

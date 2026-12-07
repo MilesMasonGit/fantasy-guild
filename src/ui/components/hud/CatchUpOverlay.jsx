@@ -16,7 +16,7 @@ import { CombatGlyph } from '../combat/CombatGlyph.jsx';
 import { GLYPH_COLOUR } from '../combat/combatGlyphs.js';
 import { t } from '../../../i18n/index.js';
 import { summaryView, catchUpTitle } from './catchUpSummary.js';
-import { elapsedText } from '../../../utils/Formatters.js';
+import { countFull, copiesText, elapsedText } from '../../../utils/Formatters.js';
 
 /**
  * While a catch-up plays (`CatchUp.run`, a closed game's time away or a sleeping PC), a loading
@@ -226,9 +226,9 @@ function ItemRows({ rows, enter }) {
     return rows.map(row => {
         const e = enter();
         const lines = [
-            row.gained > 0 && t('catchUp.items.gained', { count: row.gained.toLocaleString() }),
-            row.spent > 0 && t('catchUp.items.spent', { count: row.spent.toLocaleString() }),
-            row.onMat > 0 && t('catchUp.items.onMat', { count: row.onMat.toLocaleString() })
+            row.gained > 0 && t('catchUp.items.gained', { count: countFull(row.gained) }),
+            row.spent > 0 && t('catchUp.items.spent', { count: countFull(row.spent) }),
+            row.onMat > 0 && t('catchUp.items.onMat', { count: countFull(row.onMat) })
         ];
         return (
             <Tooltip key={row.itemId} title={row.name} lines={lines}>
@@ -356,7 +356,7 @@ function Summary({ result, asking, restoring, undoFailed, onClose, onAsk, onCanc
                                         icon={<CombatGlyph name="down" colour={GLYPH_COLOUR.red} />}
                                         name={k.heroName}
                                         subtitle={k.lost.length ? t('catchUp.news.lost', { items: k.lost.join(', ') }) : (k.fled ? t('catchUp.news.fled') : null)}
-                                        countText={`×${k.times}`}
+                                        countText={copiesText(k.times)}
                                         size="sm"
                                         className={e.className}
                                         style={e.style}
@@ -399,7 +399,7 @@ function Summary({ result, asking, restoring, undoFailed, onClose, onAsk, onCanc
                                         id={b.itemId}
                                         name={b.name}
                                         subtitle={t('catchUp.news.brokeStopped', { hero: b.heroName })}
-                                        countText={b.times > 1 ? `×${b.times}` : null}
+                                        countText={b.times > 1 ? copiesText(b.times) : null}
                                         size="sm"
                                         className={e.className}
                                         style={e.style}

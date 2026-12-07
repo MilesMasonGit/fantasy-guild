@@ -3,6 +3,7 @@ import { ItemInfo } from './ItemInfo.jsx';
 import { useHeroDrawerCover } from '../dock/heroDrawerCover.js';
 import { DOCK_STRIP_PX } from '../dock/dockHeroView.js';
 import { t } from '../../../i18n/index.js';
+import { countFull } from '../../../utils/Formatters.js';
 import { ItemIcon } from '../base/ItemIcon.jsx';
 import { PixelBook } from '../base/PixelBook.jsx';
 import { ArrowScrollList } from '../base/ArrowScrollList.jsx';
@@ -223,7 +224,7 @@ export const ItemDrawerBody = ({ entry, lastUse = null, onUsed = null, onClose =
                         <>
                             <p data-item-drawer-sell-confirm className="w-full ui-text-small text-amber-200 leading-snug">
                                 {t(sellingAll ? 'bank.drawer.sellConfirmAll' : 'bank.drawer.sellConfirm', {
-                                    count: sale.count.toLocaleString('en-US'), item: template.name, pay: coinsText(sale.coins)
+                                    count: countFull(sale.count), item: template.name, pay: coinsText(sale.coins)
                                 })}
                                 {sellingAll && <> {t('bank.sellNote')}</>}
                             </p>
@@ -241,27 +242,27 @@ export const ItemDrawerBody = ({ entry, lastUse = null, onUsed = null, onClose =
                                     tone={KIT_BUTTON_TONE.MAIN}
                                     onClick={use}
                                     buttonClassName="py-1 px-3 text-xs"
-                                    data-tip={t('bank.drawer.useTip', { count: takeCount.toLocaleString('en-US'), item: template.name })}
+                                    data-tip={t('bank.drawer.useTip', { count: countFull(takeCount), item: template.name })}
                                     data-item-drawer-use
                                 >
-                                    {t('bank.drawer.use', { count: takeCount.toLocaleString('en-US') })}
+                                    {t('bank.drawer.use', { count: countFull(takeCount) })}
                                 </KitButton>
                             )}
                             <KitButton
                                 tone={KIT_BUTTON_TONE.MAIN}
                                 onClick={() => setConfirming(takeCount)}
                                 buttonClassName="py-1 px-3 text-xs"
-                                data-tip={t('bank.drawer.sellTip', { count: takeCount.toLocaleString('en-US'), item: template.name })}
+                                data-tip={t('bank.drawer.sellTip', { count: countFull(takeCount), item: template.name })}
                                 data-item-drawer-sell
                             >
-                                {t('bank.drawer.sell', { count: takeCount.toLocaleString('en-US') })}
+                                {t('bank.drawer.sell', { count: countFull(takeCount) })}
                             </KitButton>
                         </>
                     )}
                 </div>}
                 {lastUse && !sale && <ItemUseResult result={lastUse} />}
                 <div data-item-drawer-collected className="ui-text-small text-gi-muted tabular-nums">
-                    {t('bank.drawer.collected', { count: collected.toLocaleString('en-US') })}
+                    {t('bank.drawer.collected', { count: countFull(collected) })}
                 </div>
             </footer>
         </>

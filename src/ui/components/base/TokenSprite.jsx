@@ -5,6 +5,7 @@ import { tokenName, tokenSpritePath, getTokenType } from '../../../config/regist
 import { resolveSpritePath } from '../../../utils/AssetManager.js';
 import { preloadAlphaMask } from '../../utils/alphaHitTest.js';
 import { useMatFit } from '../board/MatFitContext.jsx';
+import { RingCopies } from './RingCopies.jsx';
 import { startBob } from '../board/lootBob.js';
 import { devicePixelRatioNow } from '../../utils/devicePixel.js';
 import {
@@ -115,9 +116,9 @@ export const tokenSizeFor = (surface, typeIdOrSize = 1, scale = TOKEN_SCALE[surf
  * - **A sprite at rest has no shadow at all.**
  * - **A held Token (`lifted`) and floating loot (`hovering`) cast a hard shadow**: a solid
  * black silhouette of the art, 2 art pixels down and to the right, pixel-crisp.
- * - **`outline`** (`'work'` green, `'hover'` white, `'alert'` red; `'muted'` grey and `'danger'` red in the map modes) draws a sharp coloured
- * line, one art pixel thick and on the art's own grid, around the art's own black outline. Its
- * pixels touch the art edge to edge only (`src/config/spriteFx.js`).
+ * - **`outline`** (an outline kind, `OUTLINE_KINDS`: what each colour means and how thick) draws a
+ * sharp coloured line on the art's own grid, around the art's own black outline. Its pixels touch
+ * the art edge to edge only (`src/config/spriteFx.js`).
  * Both are images made from the art by `scripts/spriteFx.mjs` and drawn as plain layers
  * (`src/ui/utils/spriteFx.js`), with no live filter. A sprite the generator has not seen draws
  * without them, never broken.
@@ -153,7 +154,7 @@ const spriteImgStyle = (size, extra) => ({
  * @param {boolean} hovering  floating loot (and an unbuilt Foundation): hard shadow on the ground, art bobbing
  * @param {number}  [bobUnit] the bob's art pixel in this sprite's own units; defaults to the mat's
  * (`boardScaleAt(fit)`). A sprite drawn outside the mat (the drag ghost) passes its own.
- * @param {'work'|'hover'|'alert'|'muted'|'danger'|null} [outline]
+ * @param {'look'|'hover'|'select'|'work'|'alert'|'muted'|'danger'|null} [outline] an `OUTLINE_KINDS` kind
  */
 export const PixelArt = (props) => {
     if (!props.src) return null;
@@ -226,7 +227,9 @@ function LayeredPixelArt({ src, alt, size, lifted = false, hovering = false, bob
                         aria-hidden="true"
                         data-sprite-ring={outline}
                         style={layerStyle(ring.url, -ring.pad, -ring.pad, size + 2 * ring.pad, size + 2 * ring.pad)}
-                    />
+                    >
+                        <RingCopies thick={ring.thick} unit={ring.pad} />
+                    </span>
                 )}
                 <img
                     src={src}
@@ -259,7 +262,7 @@ export function tokenArtSrc(typeId, sprite = null) {
  * pixel value.
  * @param {boolean} lifted    Held by the cursor: hard shadow, art offset up. The size does not
  * change.
- * @param {string}  outline   `'work'` | `'hover'` | `'alert'` | `'muted'` | `'danger'` | null: the coloured outline.
+ * @param {string}  outline   an outline kind (`OUTLINE_KINDS`) or null: the coloured outline.
  * Mat callers always pass it; elsewhere leave it out.
  * @param {string}  alt       Overrides the registry name, for callers that already have a
  * label.

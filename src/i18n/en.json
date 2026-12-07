@@ -864,7 +864,7 @@
     },
     "heroBar": {
         "equipped": "Equipped {item}",
-        "equippedStack": "Equipped {item} x{count}",
+        "equippedStack": "Equipped {item} ×{count}",
         "unequipped": "Unequipped {item}",
         "cantEquip": "Can't equip {item}. {reason}"
     },
@@ -1097,7 +1097,8 @@
             "target": "Pick Target",
             "prayer": "Pick Prayer",
             "recipe": "Pick Recipe"
-        }
+        },
+        "lootBankFull": "Bank full"
     },
     "callouts": {
         "spawned": "! Spawned {name}",

@@ -128,34 +128,12 @@ function makeRingCopy(sprite, colour) {
 }
 
 /**
- * The outline turns `colour` for `frames` effect frames: a cycle finishing (white over the green
- * for one), a Token that has just become another (white for three).
+ * The outline turns `colour` for `frames` effect frames: a Token that has just become another
+ * (white for three).
  * @returns {Animation|null}
  */
 export function ringBlink(wrapper, colour, { frames = 1 } = {}) {
     const el = makeRingCopy(spriteOf(wrapper), colour);
     if (!el) return null;
     return playIn(wrapper, el, SHOWN, { duration: frames * FX_FRAME_MS });
-}
-
-const ECHO_DIRS = Object.freeze([[0, -1], [1, 0], [0, 1], [-1, 0]]);
-
-/**
- * Echo ring: the outline copied 1, 2 and then 3 art pixels out, up, right, down and left, one
- * effect frame each, behind the art: a pulse without any scaling. A rule firing on the Token.
- * @returns {Animation[]}
- */
-export function echoRing(wrapper, colour = 'hover', { unit = 1 } = {}) {
-    const sprite = spriteOf(wrapper);
-    const out = [];
-    for (const [dx, dy] of ECHO_DIRS) {
-        const el = makeRingCopy(sprite, colour);
-        if (!el) return out;
-        const poses = [1, 2, 3].map(n => ({ ms: FX_FRAME_MS, x: dx * n, y: dy * n, visibility: 'visible' }));
-        const { keyframes, duration } = heldPoses(poses, { unit, rest: { visibility: 'hidden' } });
-        // Under the art: where a shifted ring crosses the sprite, the sprite stays in front.
-        const anim = playIn(wrapper, el, keyframes, { duration }, { under: true });
-        if (anim) out.push(anim);
-    }
-    return out;
 }

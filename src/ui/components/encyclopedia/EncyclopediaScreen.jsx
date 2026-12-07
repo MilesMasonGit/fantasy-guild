@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, u
 import { useElementSize } from '../../hooks/useElementSize.js';
 import { motion } from 'framer-motion';
 import { t } from '../../../i18n/index.js';
+import { countFull } from '../../../utils/Formatters.js';
 import { GameState } from '../../../state/GameState.js';
 import { collectedOf } from '../../../systems/progression/collectionLog.js';
 import { PixelFrame, FRAME_KIND } from '../base/PixelFrame.jsx';
@@ -195,7 +196,7 @@ const ProgressStrip = ({ progress, rect, k }) => {
                     <div data-codex-progress-kind={kind} data-found={found} data-total={total} className="flex flex-col gap-1" style={{ width: barW }}>
                         <div className="flex items-baseline justify-between gap-1 text-white ui-text-small font-bold leading-none whitespace-nowrap">
                             <span>{t(`encyclopedia.kind.${kind}`)}</span>
-                            <span className="tabular-nums">{t('encyclopedia.progress', { found: found.toLocaleString('en-US'), total: total.toLocaleString('en-US') })}</span>
+                            <span className="tabular-nums">{t('encyclopedia.progress', { found: countFull(found), total: countFull(total) })}</span>
                         </div>
                         <ProgressBar value={found} max={total} width={barW} height={Math.round(PROGRESS_BAR_H * k / 2) * 2} />
                     </div>
@@ -299,7 +300,7 @@ const EntryMastery = ({ mastery }) => {
                     ) : (
                         <span className="ui-text-small font-bold tabular-nums whitespace-nowrap">
                             <span data-codex-entry-mastery-xp>
-                                {t('science.card.xp', { into: Number(mastery.intoLevel || 0).toLocaleString('en-US'), need: Number(mastery.levelXp || 0).toLocaleString('en-US') })}
+                                {t('science.card.xp', { into: countFull(mastery.intoLevel), need: countFull(mastery.levelXp) })}
                             </span>
                             {mastery.next && (
                                 <span data-codex-entry-mastery-next={mastery.next.level}>

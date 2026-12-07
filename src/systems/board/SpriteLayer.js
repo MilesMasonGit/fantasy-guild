@@ -522,6 +522,15 @@ function bankRefusal(sprite) {
     return InventoryManager.refusalOf(sprite.refId);
 }
 
+/**
+ * Why the Bank would refuse floor pile `id` now (`'slots'` or `'stack'`), or null when it would take
+ * some of it (or there is no such pile). Read live, so room made any way is seen at once.
+ */
+export function refusalOfSprite(id) {
+    const sprite = getSprites().find(s => s.id === id);
+    return sprite ? bankRefusal(sprite) : null;
+}
+
 /** {@link collectSprite}, skipping a pile the Bank would refuse. For the sweeps. */
 function sweepOne(sprite) {
     const refusal = bankRefusal(sprite);

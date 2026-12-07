@@ -27,7 +27,8 @@ import { leaveLine } from '../ui/components/board/tokenTimers.js';
 import {
     watchEventArrivals, takeArrival, resetEventArrivals, nodeFallPoses, buffDriftPoses, NODE_FALL
 } from '../ui/components/board/fx/eventArrival.js';
-import { pulseSubjects, BANNER_PULSE_ATTR, PULSE_MS } from '../ui/components/notifications/bannerHighlight.js';
+import { pulseSubjects, PULSE_MS } from '../ui/components/notifications/bannerHighlight.js';
+import { tokenLookOf, clearLookHere } from '../ui/components/board/lookHere.js';
 import { useShowOnMat } from '../ui/hooks/useShowOnMat.js';
 import { BannerStack, slidesBetween } from '../ui/components/notifications/BannerStack.jsx';
 import { MAT_TOP_BAR_PX } from '../ui/components/board/MatTopBar.jsx';
@@ -281,69 +282,51 @@ describe('the banner on screen', () => {
         expect(eventBanners()).toEqual([]);
     });
 
-    it('hovering an event\'s banner outlines its Token in gold', () => {
+    it('hovering an event\'s banner marks its Token with "look here"', () => {
         setEventsForTests(table(RAIN));
         freshGame();
         const { instance } = EventClock.landNow(RAIN.id);
-        const art = document.createElement('div');
-        art.setAttribute('data-token-art', 'true');
-        art.setAttribute('data-token-id', instance.id);
-        document.body.appendChild(art);
         const view = render(createElement(BannerStack));
         fireEvent.mouseEnter(view.container.querySelector('[data-banner="event"]'));
-        expect(art.getAttribute('data-banner-outline')).toBe('gold');
+        expect(tokenLookOf(instance.id)).toBe('look');
         fireEvent.mouseLeave(view.container.querySelector('[data-banner="event"]'));
-        expect(art.hasAttribute('data-banner-outline')).toBe(false);
-        art.remove();
+        expect(tokenLookOf(instance.id)).toBeNull();
     });
 });
 
 describe('the pulse', () => {
-    it('outlines the Token after the delay, for a short while, then clears', () => {
+    afterEach(() => clearLookHere());
+
+    it('pulses the Token after the delay, for a short while, then clears', () => {
         vi.useFakeTimers();
         try {
-            const art = document.createElement('div');
-            art.setAttribute('data-token-art', 'true');
-            art.setAttribute('data-token-id', 'tok_1');
-            document.body.appendChild(art);
             pulseSubjects([{ type: 'token', id: 'tok_1' }], { delayMs: 500 });
-            expect(art.hasAttribute(BANNER_PULSE_ATTR)).toBe(false);
+            expect(tokenLookOf('tok_1')).toBeNull();
             vi.advanceTimersByTime(500);
-            expect(art.getAttribute(BANNER_PULSE_ATTR)).toBe('gold');
+            expect(tokenLookOf('tok_1')).toBe('pulse');
             vi.advanceTimersByTime(PULSE_MS);
-            expect(art.hasAttribute(BANNER_PULSE_ATTR)).toBe(false);
-            art.remove();
+            expect(tokenLookOf('tok_1')).toBeNull();
         } finally {
             vi.useRealTimers();
         }
     });
 
     it('asked with the Encyclopedia open, the book closes and the Token pulses at once', () => {
-        const art = document.createElement('div');
-        art.setAttribute('data-token-art', 'true');
-        art.setAttribute('data-token-id', 'tok_1');
-        document.body.appendChild(art);
         const backToMat = vi.fn();
         const Probe = () => { useShowOnMat({ awayOpen: false, bookOpen: true, backToMat }); return null; };
         render(createElement(Probe));
         EventBus.publish(UI_EVENTS.SHOW_ON_MAT, { subjects: [{ type: 'token', id: 'tok_1' }] });
         expect(backToMat).toHaveBeenCalledTimes(1);
-        expect(art.getAttribute(BANNER_PULSE_ATTR)).toBe('gold');
-        art.remove();
+        expect(tokenLookOf('tok_1')).toBe('pulse');
     });
 
     it('asked on the mat, nothing closes and the Token pulses at once', () => {
-        const art = document.createElement('div');
-        art.setAttribute('data-token-art', 'true');
-        art.setAttribute('data-token-id', 'tok_1');
-        document.body.appendChild(art);
         const backToMat = vi.fn();
         const Probe = () => { useShowOnMat({ awayOpen: false, bookOpen: false, backToMat }); return null; };
         render(createElement(Probe));
         EventBus.publish(UI_EVENTS.SHOW_ON_MAT, { subjects: [{ type: 'token', id: 'tok_1' }] });
         expect(backToMat).not.toHaveBeenCalled();
-        expect(art.getAttribute(BANNER_PULSE_ATTR)).toBe('gold');
-        art.remove();
+        expect(tokenLookOf('tok_1')).toBe('pulse');
     });
 });
 

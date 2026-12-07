@@ -3,7 +3,7 @@ import { UI_EVENTS } from '../../../systems/core/engineEvents.js';
 import { getItem } from '../../../config/registries/itemRegistry.js';
 import { InventoryManager } from '../../../systems/inventory/InventoryManager.js';
 import { takesCopy } from '../../../systems/equipment/heldCopies.js';
-import { formatCompact } from '../../../utils/Formatters.js';
+import { countFull } from '../../../utils/Formatters.js';
 import { t } from '../../../i18n/index.js';
 import { shiftIcons } from '../../../systems/core/levelNeed.js';
 import { announceEquip } from './equipBubbles.js';
@@ -38,11 +38,11 @@ export function refusalIconOf(text, error, need) {
     return reasonAt >= 0 ? shiftIcons([icon], reasonAt)[0] : null;
 }
 
-/** "Equipped Iron Woodaxe"; a stack linked to the Bank with its short count, "Equipped Shrimp x4.6k". */
+/** "Equipped Iron Woodaxe"; a stack linked to the Bank with its count, "Equipped Shrimp ×4,600". */
 export function equipSuccessText(itemId, game = GAME) {
     const item = game.itemOf(itemId)?.name || itemId;
     return game.isStack(itemId)
-        ? t('heroBar.equippedStack', { item, count: formatCompact(game.bankCount(itemId), 1) })
+        ? t('heroBar.equippedStack', { item, count: countFull(game.bankCount(itemId)) })
         : t('heroBar.equipped', { item });
 }
 

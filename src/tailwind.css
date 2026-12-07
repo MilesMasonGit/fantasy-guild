@@ -1043,17 +1043,15 @@ body.gi-dnd-active :is([data-item-stubs], [data-banners]) .pointer-events-auto {
   padding-right: calc(var(--nav-inset-r, 0px) + 0.75rem);
 }
 
-/* Hovering a banner about a hero or a Token outlines it: gold, red for a problem. Set only while
-   the banner is hovered (bannerHighlight.js), so it costs nothing otherwise. */
+/* Hovering a banner about a hero marks the hero's picture in the dock with "look here"
+   (`OUTLINE_KINDS.look`); on the mat the hero and its Tokens wear it as their own outline. Set
+   only while the banner is hovered (bannerHighlight.js), so it costs nothing otherwise. */
 [data-banner-outline="gold"] {
-  filter: drop-shadow(2px 0 0 #facc15) drop-shadow(-2px 0 0 #facc15) drop-shadow(0 2px 0 #facc15) drop-shadow(0 -2px 0 #facc15);
+  filter: drop-shadow(2px 0 0 var(--color-ui-gold)) drop-shadow(-2px 0 0 var(--color-ui-gold)) drop-shadow(0 2px 0 var(--color-ui-gold)) drop-shadow(0 -2px 0 var(--color-ui-gold));
 }
-[data-banner-outline="red"] {
-  filter: drop-shadow(2px 0 0 #dc2626) drop-shadow(-2px 0 0 #dc2626) drop-shadow(0 2px 0 #dc2626) drop-shadow(0 -2px 0 #dc2626);
-}
-/* A clicked banner that points to a Token (an event's) pulses it: the gold outline swaps with a
-   darker gold three times, held, never moving or resizing (bannerHighlight.js, `PULSE_MS`). Only
-   while the pulse lasts. */
+/* A clicked banner pulses its hero's picture in the dock: the gold outline swaps with a darker
+   gold three times, held, never moving or resizing (bannerHighlight.js, `PULSE_MS`). Only while
+   the pulse lasts. */
 @keyframes gi-banner-pulse {
   0%, 33%, 67% { filter: drop-shadow(2px 0 0 #facc15) drop-shadow(-2px 0 0 #facc15) drop-shadow(0 2px 0 #facc15) drop-shadow(0 -2px 0 #facc15); }
   17%, 50%, 83% { filter: drop-shadow(2px 0 0 #ca8a04) drop-shadow(-2px 0 0 #ca8a04) drop-shadow(0 2px 0 #ca8a04) drop-shadow(0 -2px 0 #ca8a04); }

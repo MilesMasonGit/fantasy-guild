@@ -10,7 +10,7 @@ import { useEntityDrag, useEntityDrop, DropTarget, mergeRefs } from '../../dnd/D
 import { DRAG_KIND, DND_SURFACE } from '../../dnd/dragConstants.js';
 import { ItemIcon } from '../base/ItemIcon.jsx';
 import { Tooltip } from '../base/Tooltip.jsx';
-import { formatCompact } from '../../../utils/Formatters.js';
+import { countShort } from '../../../utils/Formatters.js';
 import { Landmark, Check, BoxSelect, X, ArrowDownUp } from 'lucide-react';
 import { PixelGlyph } from '../base/PixelGlyph.jsx';
 import { ENGINE_EVENTS, UI_EVENTS } from '../../../systems/core/engineEvents.js';
@@ -423,8 +423,9 @@ const ItemTileBody = memo(function ItemTileBody({ entry, onPick, checked, inspec
             style={itemTintStyle(template)}
             className={cn(
                 'ui-item-tile relative flex flex-col items-center justify-center p-3 transition-colors cursor-grab active:cursor-grabbing text-center min-w-0 min-h-0 aspect-square',
-                checked && 'border-[var(--color-ui-white)] bg-gi-primary/15',
-                inspected && 'border-[var(--color-ui-white)]',
+                // Picked (selected to sell, or open beside the Bank): gold, under the pointer's white.
+                (checked || inspected) && 'border-[var(--color-ui-gold)] hover:border-[var(--color-ui-white)]',
+                checked && 'bg-gi-primary/15',
                 cue && 'ring-2 ring-gi-primary border-gi-primary',
                 held && 'opacity-40'
             )}
@@ -436,7 +437,7 @@ const ItemTileBody = memo(function ItemTileBody({ entry, onPick, checked, inspec
             )}
             <ItemIcon item={template} size={64} className="shrink-0" title={null} />
             <span className="text-xs md:leading-[calc(1.25/0.875)] font-bold text-gi-text mt-1.5 tabular-nums">
-                {formatCompact(count, 1)}
+                {countShort(count)}
             </span>
         </button>
         </Tooltip>

@@ -1,4 +1,4 @@
-// The item outline drawn over each Guild Hall star, so stars read apart in the sky.
+// The item a Guild Hall star stands for: its icon in the Upgrade drawer when it has no sprite of its own.
 
 import { CONSTELLATIONS, rankEffectOf } from '../../../config/guildUpgrades.js';
 import { getItem } from '../../../config/registries/itemRegistry.js';
@@ -49,8 +49,8 @@ const SLOT_BY_KIND = {
 };
 
 /**
- * Which sprite a star's outline is drawn from: the star's own `outline` (an item id or a sprite
- * name) when it names one, else one picked by the star's kind from its first rank, or null for a
+ * The sprite a star stands for: the star's own `outline` (an item id or a sprite name) when it
+ * names one, else one picked by the star's kind from its first rank, or null for a
  * kind with no pick (a plain star).
  */
 export function outlineSpriteName(def) {
@@ -75,93 +75,11 @@ export function outlineSpriteName(def) {
     }
 }
 
-/** The outline's picture as a URL: an item id goes through its item's sprite. */
+/** That sprite as a URL: an item id goes through its item's sprite. */
 export function outlineSrc(def) {
     const name = outlineSpriteName(def);
     if (!name) return null;
     const path = resolveSpritePath(getItem(name) || name);
     if (!path) return null;
     return path.startsWith('/') ? path : `/${path}`;
-}
-
-/** The silhouette is read on a grid this many art pixels square (a bigger sprite is fitted to it). */
-export const OUTLINE_GRID = 32;
-/** One art pixel of dark edge around the bright line, each side. */
-export const OUTLINE_ART_PX = OUTLINE_GRID + 2;
-/** The outline draws at 2×, the sky's art pixel. */
-export const OUTLINE_SCALE = 2;
-export const OUTLINE_PX = OUTLINE_ART_PX * OUTLINE_SCALE;
-
-const COLOUR = { grey: [170, 178, 200], blue: [138, 180, 255], gold: [255, 216, 74] };
-const ALPHA = { locked: 0.32, buyable: 0.6, bought: 0.85, maxed: 1 };
-const DARK = 'rgba(8,6,26,0.9)';
-
-/** The bright line's colour for a star's look and state. */
-export function outlineColour(look, state) {
-    const c = COLOUR[look] || COLOUR.grey;
-    return `rgba(${c[0]},${c[1]},${c[2]},${Math.max(0.55, ALPHA[state] ?? 0.5)})`;
-}
-
-/**
- * The edge of a silhouette: its filled cells with an empty 4-neighbour, as `[x, y]` pairs.
- * `filled(x, y)` says whether a cell is filled; outside the grid is empty.
- */
-export function edgeCells(filled, n = OUTLINE_GRID) {
-    const at = (x, y) => x >= 0 && y >= 0 && x < n && y < n && filled(x, y);
-    const out = [];
-    for (let y = 0; y < n; y++) {
-        for (let x = 0; x < n; x++) {
-            if (at(x, y) && (!at(x - 1, y) || !at(x + 1, y) || !at(x, y - 1) || !at(x, y + 1))) out.push([x, y]);
-        }
-    }
-    return out;
-}
-
-const edgeCache = new Map();
-
-/** A sprite's edge cells, read once per sprite for the session; null when it cannot be read. */
-function edgeOf(src) {
-    if (!edgeCache.has(src)) {
-        edgeCache.set(src, new Promise((resolve) => {
-            const img = new Image();
-            img.onload = () => {
-                const canvas = document.createElement('canvas');
-                canvas.width = OUTLINE_GRID;
-                canvas.height = OUTLINE_GRID;
-                const ctx = canvas.getContext('2d', { willReadFrequently: true });
-                if (!ctx) { resolve(null); return; }
-                ctx.imageSmoothingEnabled = false;
-                const s = Math.min(OUTLINE_GRID / img.width, OUTLINE_GRID / img.height);
-                const w = Math.round(img.width * s);
-                const h = Math.round(img.height * s);
-                ctx.drawImage(img, Math.floor((OUTLINE_GRID - w) / 2), Math.floor((OUTLINE_GRID - h) / 2), w, h);
-                const data = ctx.getImageData(0, 0, OUTLINE_GRID, OUTLINE_GRID).data;
-                resolve(edgeCells((x, y) => data[(y * OUTLINE_GRID + x) * 4 + 3] > 96));
-            };
-            img.onerror = () => resolve(null);
-            img.src = src;
-        }));
-    }
-    return edgeCache.get(src);
-}
-
-/**
- * Draw a star's outline on its canvas (`OUTLINE_ART_PX` square): a dark edge one art pixel round
- * the bright line, so it reads over the star and the sky alike.
- */
-export async function drawOutline(canvas, src, colour) {
-    const edge = await edgeOf(src);
-    const ctx = canvas?.getContext?.('2d');
-    if (!edge || !ctx) return false;
-    ctx.clearRect(0, 0, OUTLINE_ART_PX, OUTLINE_ART_PX);
-    ctx.fillStyle = DARK;
-    for (const [x, y] of edge) {
-        ctx.fillRect(x + 1, y, 1, 1);
-        ctx.fillRect(x, y + 1, 1, 1);
-        ctx.fillRect(x + 2, y + 1, 1, 1);
-        ctx.fillRect(x + 1, y + 2, 1, 1);
-    }
-    ctx.fillStyle = colour;
-    for (const [x, y] of edge) ctx.fillRect(x + 1, y + 1, 1, 1);
-    return true;
 }

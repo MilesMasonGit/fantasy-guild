@@ -398,16 +398,15 @@ export const MatBoard = React.memo(function MatBoard({
     useEffect(() => watchRegionSettle(), []);
     useEffect(() => watchEventArrivals(), []);
 
-    // A hero hovered on the mat or on their roster tab: outlined, and their job lights (their
-    // sheet's, when none is hovered).
+    // A hero hovered on the mat or on their roster tab: outlined, and their job lights. An open
+    // sheet outlines its hero in gold but lights nothing: white is only what the pointer is on.
     const rosterHover = useRosterHover();
     const litHeroId = hoverHeroId || rosterHover || null;
-    const jobHeroId = litHeroId || inspectedHeroId || null;
     useEffect(() => {
-        lightHeroJob(jobHeroId);
-        if (!jobHeroId) return undefined;
-        return EventBus.subscribe(BOARD_EVENTS.HERO_MOVED, () => lightHeroJob(jobHeroId), UI_LISTENER);
-    }, [jobHeroId]);
+        lightHeroJob(litHeroId);
+        if (!litHeroId) return undefined;
+        return EventBus.subscribe(BOARD_EVENTS.HERO_MOVED, () => lightHeroJob(litHeroId), UI_LISTENER);
+    }, [litHeroId]);
 
     // A click on a Token in Demolish mode marks or unmarks it; an engine refusal is said over the
     // Token.
@@ -647,7 +646,7 @@ export const MatBoard = React.memo(function MatBoard({
                         top={place.top}
                         z={heroZ(h)}
                         outline={heroOutline({
-                            hovered: litHeroId === h.heroId || (h.tokenId != null && hoveredId === h.tokenId) || heroFound === 'match',
+                            hovered: litHeroId === h.heroId || (h.tokenId != null && hoveredId === h.tokenId),
                             selected: inspectedHeroId === h.heroId
                         })}
                         found={heroFound}

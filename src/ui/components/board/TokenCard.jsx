@@ -18,7 +18,7 @@ import { CARD_BLOCK, tokenCardModel, drivenBy, activityOf } from './tokenCard.js
 import { CARD_SECTION, inLayoutOrder, layoutOf } from './cardLayouts.js';
 import { Section, Heading } from './cardParts.jsx';
 import { RecipeChoice } from './RecipeSelector.jsx';
-import { lengthText, chanceText } from '../../../utils/Formatters.js';
+import { lengthText, chanceText, countFull, haveNeedText } from '../../../utils/Formatters.js';
 import { ArrowScrollList, PixelTriangle } from '../base/ArrowScrollList.jsx';
 import { withArticle } from '../../../systems/effects/toolNames.js';
 import { BOARD_EVENTS } from '../../../systems/board/boardEvents.js';
@@ -170,7 +170,7 @@ const WorkCells = ({ skillId, level, xp }) => (
         )}
         {xp > 0 && (
             <StatCell caption={t('tokenCardView.xp')} className="col-start-2 row-start-1">
-                <Stat text={`+${xp.toLocaleString('en-US')}`} tip={t('tokenCardView.xpTip', { xp: xp.toLocaleString('en-US'), skill: skillName(skillId) })} />
+                <Stat text={`+${countFull(xp)}`} tip={t('tokenCardView.xpTip', { xp: countFull(xp), skill: skillName(skillId) })} />
             </StatCell>
         )}
     </>
@@ -186,8 +186,8 @@ const cycleTip = (cycleMs, baseMs) => {
 
 /** "8 of 10 left" for a node that comes back full, "8 left" for one with no full count. */
 const chargesText = (uses, full) => {
-    const left = Number(uses).toLocaleString('en-US');
-    return full != null ? t('tokenCardView.chargesOf', { left, full: Number(full).toLocaleString('en-US') }) : t('tokenCardView.chargesLeft', { left });
+    const left = countFull(uses);
+    return full != null ? t('tokenCardView.chargesOf', { left, full: countFull(full) }) : t('tokenCardView.chargesLeft', { left });
 };
 
 const CycleCells = ({ cycleMs, baseMs, uses, full }) => (
@@ -229,7 +229,7 @@ const CombatCells = ({ skillId, level, xp }) => (
             />
         </StatCell>
         <StatCell caption={t('tokenCardView.xp')}>
-            <Stat text={`+${Number(xp).toLocaleString('en-US')}`} tip={t('tokenCardView.xpBeatenTip', { xp: Number(xp).toLocaleString('en-US') })} />
+            <Stat text={`+${countFull(xp)}`} tip={t('tokenCardView.xpBeatenTip', { xp: countFull(xp) })} />
         </StatCell>
     </>
 );
@@ -242,7 +242,7 @@ const HpBar = ({ cur, max }) => {
                 <div data-card-hp-fill className="h-full bg-gi-hp" style={{ width: `${pct}%` }} />
             </div>
             <span data-card-hp-text className="shrink-0 ui-text-body tabular-nums text-white/90">
-                {`${Math.round(cur).toLocaleString('en-US')}/${Math.round(max).toLocaleString('en-US')}`}
+                {haveNeedText(Math.round(cur), Math.round(max))}
             </span>
         </div>
     );

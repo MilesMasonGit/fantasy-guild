@@ -16,7 +16,7 @@ import { registerHallSky } from '../config/registries/hallStarRegistry.js';
 import { qaHallSky } from './fixtures/qaHallSky.js';
 import { withRequiredThree } from './fixtures/hallSky.js';
 import { starSentence, starAmount } from '../systems/progression/hallStarText.js';
-import { outlineSpriteName, outlineSrc, edgeCells } from '../ui/components/board/hallStarOutline.js';
+import { outlineSpriteName, outlineSrc } from '../ui/components/board/hallStarOutline.js';
 import { GuildHallEffectsList } from '../ui/components/board/GuildHallEffectsPopover.jsx';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
@@ -107,7 +107,7 @@ describe('a star\'s brief numbers', () => {
     });
 });
 
-describe('the item outline over each star', () => {
+describe('the item each star stands for', () => {
     it('picks an item by the star\'s kind, the skill\'s own for speed and yield', () => {
         expect(outlineSpriteName(def('qa_mining_speed'))).toBe('i_pick_copper');
         expect(outlineSpriteName(def('qa_mining_yield'))).toBe('i_ore_copper');
@@ -129,14 +129,6 @@ describe('the item outline over each star', () => {
         registerHallSky({ ...qaHallSky(), stars: { ...qaHallSky().stars, qa_mining_xp: raw } });
         expect(outlineSpriteName(def('qa_mining_xp'))).toBe('item_coal');
         expect(outlineSrc(def('qa_mining_xp'))).toMatch(/i_coal\.png$/);
-    });
-
-    it('draws the silhouette\'s edge only: a filled cell beside an empty one', () => {
-        // A 3 x 3 square on a 5 x 5 grid: its middle cell is inside, the other eight are edge.
-        const filled = (x, y) => x >= 1 && x <= 3 && y >= 1 && y <= 3;
-        const edge = edgeCells(filled, 5);
-        expect(edge).toHaveLength(8);
-        expect(edge).not.toContainEqual([2, 2]);
     });
 });
 
