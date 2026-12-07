@@ -415,11 +415,11 @@ describe('the panel, the plate and the floats read the real fight', () => {
             const drops = calls.filter(c => c.el.hasAttribute('data-fight-splash-drop'));
             expect(drops.length).toBeGreaterThanOrEqual(8);
             expect(drops.every(d => d.options.duration < LANDED_MS)).toBe(true);
-            expect(onEnemy.el.className).toContain('gi-ff-white');
+            expect(onEnemy.el.className).toContain('gi-pop-white');
             expect(onEnemy.options.delay).toBe(STRIKE_DELAY_MS);
             expect(onEnemy.options.duration).toBe(LANDED_MS);
             expect(onHero.options.duration).toBe(LANDED_MS);
-            if (onHero.el.getAttribute('data-fight-float') !== MOMENT.HEAL) expect(onHero.el.className).toContain('gi-ff-red');
+            if (onHero.el.getAttribute('data-fight-float') !== MOMENT.HEAL) expect(onHero.el.className).toContain('gi-pop-red');
             expect(onHero.el.style.willChange).toBe('contents');
             // No damage types, verdicts or move names on the mat: the fight window and the bubbles say those.
             expect(calls.some(c => c.el.querySelector?.('[data-fight-float-type], .gi-ff-weak-word, .gi-ff-resisted-word, .gi-ff-move-word'))).toBe(false);
@@ -441,7 +441,7 @@ describe('the panel, the plate and the floats read the real fight', () => {
             watchFightFloats()();
             const body = HeroMotion.bodyView(heroId);
             const a = playFloat({ heroId, instanceId: enemyId, kind: MOMENT.HIT, on: 'hero', by: 'enemy', amount: 3, tone: 'green' }, 0);
-            expect(a.el.className).toContain('gi-ff-green');
+            expect(a.el.className).toContain('gi-pop-green');
             expect(parseFloat(a.el.style.left)).toBe(Math.round(body.x));
         });
 
@@ -451,7 +451,8 @@ describe('the panel, the plate and the floats read the real fight', () => {
             const body = HeroMotion.bodyView(heroId);
             const enemy = BoardState.getTokenById(enemyId);
             const onHero = playFloat({ heroId, instanceId: enemyId, kind: MOMENT.THORNS, on: 'hero', by: 'status', amount: 3, tone: 'thorns' }, 0);
-            expect(onHero.el.className).toContain('gi-ff-thorns');
+            expect(onHero.el.className).toContain('gi-pop-red');
+            expect(onHero.el.getAttribute('data-fight-float-tone')).toBe('thorns');
             expect(onHero.el.querySelector('[data-glyph="thorn"]')).not.toBeNull();
             expect(parseFloat(onHero.el.style.left)).toBe(Math.round(body.x));
             expect(onHero.options.delay).toBe(STRIKE_DELAY_MS);

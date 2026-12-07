@@ -65,15 +65,16 @@ export function landedDelayMs(m) {
 }
 
 /**
- * Each tone as a CSS colour, a glyph colour and the mat float's class. Thorns is the kit's red on
+ * Each tone as the fight window's CSS colour, a glyph colour, and the mat splash's colour class and
+ * CSS colour (the pops' family, `.gi-pop`: a gain in the pops' green). Thorns is the kit's red on
  * either side, as a status's tick is: its thorn glyph tells it apart (a sixth colour needs the
  * owner's OK).
  */
 export const LANDED_TONE = Object.freeze({
-    white: Object.freeze({ css: 'var(--color-ui-white)', glyph: GLYPH_COLOUR.white, cls: 'gi-ff-white' }),
-    red: Object.freeze({ css: 'var(--color-ui-red)', glyph: GLYPH_COLOUR.red, cls: 'gi-ff-red' }),
-    green: Object.freeze({ css: 'var(--color-ui-green)', glyph: GLYPH_COLOUR.green, cls: 'gi-ff-green' }),
-    thorns: Object.freeze({ css: 'var(--color-ui-red)', glyph: GLYPH_COLOUR.red, cls: 'gi-ff-thorns' })
+    white: Object.freeze({ css: 'var(--color-ui-white)', glyph: GLYPH_COLOUR.white, cls: 'gi-pop-white', popCss: 'var(--color-ui-white)' }),
+    red: Object.freeze({ css: 'var(--color-ui-red)', glyph: GLYPH_COLOUR.red, cls: 'gi-pop-red', popCss: 'var(--color-ui-red)' }),
+    green: Object.freeze({ css: 'var(--color-ui-green)', glyph: GLYPH_COLOUR.green, cls: 'gi-pop-green', popCss: 'var(--color-pop-green)' }),
+    thorns: Object.freeze({ css: 'var(--color-ui-red)', glyph: GLYPH_COLOUR.red, cls: 'gi-pop-red', popCss: 'var(--color-ui-red)' })
 });
 
 /**

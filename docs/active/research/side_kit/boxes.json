@@ -1,0 +1,442 @@
+{
+ "today_bank": {
+  "panel": {
+   "x": 0,
+   "y": 0,
+   "w": 1092.8125,
+   "h": 768
+  },
+  "title": {
+   "x": 166,
+   "y": 10.5,
+   "w": 122.3125,
+   "h": 35
+  },
+  "tabs": {
+   "x": 166,
+   "y": 55,
+   "w": 224,
+   "h": 48
+  },
+  "search": {
+   "x": 166,
+   "y": 103,
+   "w": 184,
+   "h": 44
+  },
+  "scroll": {
+   "x": 1058.8125,
+   "y": 152,
+   "w": 28,
+   "h": 180
+  },
+  "scrollKind": "scrollbar",
+  "scrollFrom": "today_bank.png"
+ },
+ "today_shop": {
+  "panel": {
+   "x": 0,
+   "y": 303,
+   "w": 1366,
+   "h": 465
+  },
+  "title": {
+   "x": 166,
+   "y": 313.5,
+   "w": 63.8125,
+   "h": 35
+  },
+  "tabs": null,
+  "search": null,
+  "scroll": {
+   "x": 972,
+   "y": 442,
+   "w": 40,
+   "h": 120
+  },
+  "scrollKind": "arrows",
+  "scrollFrom": "today_shop_1024.png"
+ },
+ "today_atlas": {
+  "panel": {
+   "x": 1092.8125,
+   "y": 0,
+   "w": 273.1875,
+   "h": 768
+  },
+  "title": {
+   "x": 1162.8125,
+   "y": 14,
+   "w": 149.1875,
+   "h": 86
+  },
+  "tabs": null,
+  "search": null,
+  "scroll": null,
+  "scrollKind": "none",
+  "scrollFrom": "today_atlas.png"
+ },
+ "today_encyclopedia": {
+  "panel": {
+   "x": 92,
+   "y": 8,
+   "w": 553,
+   "h": 642
+  },
+  "title": {
+   "x": 102,
+   "y": 18,
+   "w": 533,
+   "h": 35
+  },
+  "tabs": {
+   "x": 102,
+   "y": 97,
+   "w": 348.5,
+   "h": 37
+  },
+  "search": {
+   "x": 102,
+   "y": 53,
+   "w": 533,
+   "h": 44
+  },
+  "scroll": {
+   "x": 298.5,
+   "y": 610,
+   "w": 140,
+   "h": 32
+  },
+  "scrollKind": "arrows",
+  "scrollFrom": "today_encyclopedia.png"
+ },
+ "today_hall": {
+  "panel": {
+   "x": 1092.8125,
+   "y": 0,
+   "w": 273.1875,
+   "h": 768
+  },
+  "title": {
+   "x": 1121.40625,
+   "y": 82,
+   "w": 216,
+   "h": 48
+  },
+  "tabs": null,
+  "search": null,
+  "scroll": {
+   "x": 1159.40625,
+   "y": 438,
+   "w": 140,
+   "h": 32
+  },
+  "scrollKind": "arrows",
+  "scrollFrom": "today_hall.png"
+ },
+ "today_guidebook": {
+  "panel": {
+   "x": 196.5,
+   "y": 24,
+   "w": 1120,
+   "h": 720
+  },
+  "title": {
+   "x": 200.5,
+   "y": 28,
+   "w": 1112,
+   "h": 56
+  },
+  "tabs": {
+   "x": 196.5,
+   "y": 88,
+   "w": 326,
+   "h": 116
+  },
+  "search": null,
+  "scroll": {
+   "x": 502.5,
+   "y": 84,
+   "w": 28,
+   "h": 180
+  },
+  "scrollKind": "scrollbar",
+  "scrollFrom": "today_guidebook.png"
+ },
+ "A_bank": {
+  "panel": {
+   "x": 0,
+   "y": 0,
+   "w": 1092.8125,
+   "h": 768
+  },
+  "title": {
+   "x": 166,
+   "y": 10.5,
+   "w": 122.3125,
+   "h": 35
+  },
+  "tabs": {
+   "x": 166,
+   "y": 55,
+   "w": 224,
+   "h": 48
+  },
+  "search": {
+   "x": 166,
+   "y": 103,
+   "w": 184,
+   "h": 44
+  },
+  "scroll": {
+   "x": 476.40625,
+   "y": 664,
+   "w": 140,
+   "h": 40
+  },
+  "scrollKind": "arrows",
+  "scrollFrom": "A_bank.png"
+ },
+ "A_shop": {
+  "panel": {
+   "x": 0,
+   "y": 303,
+   "w": 1366,
+   "h": 465
+  },
+  "title": {
+   "x": 166,
+   "y": 313.5,
+   "w": 63.8125,
+   "h": 35
+  },
+  "tabs": null,
+  "search": null,
+  "scroll": {
+   "x": 972,
+   "y": 442,
+   "w": 40,
+   "h": 120
+  },
+  "scrollKind": "arrows",
+  "scrollFrom": "A_shop_1024.png"
+ },
+ "A_encyclopedia": {
+  "panel": {
+   "x": 92,
+   "y": 8,
+   "w": 553,
+   "h": 642
+  },
+  "title": {
+   "x": 102,
+   "y": 19,
+   "w": 166.40625,
+   "h": 35
+  },
+  "tabs": {
+   "x": 102,
+   "y": 62,
+   "w": 348.5,
+   "h": 48
+  },
+  "search": {
+   "x": 102,
+   "y": 110,
+   "w": 184,
+   "h": 44
+  },
+  "scroll": {
+   "x": 298.5,
+   "y": 602,
+   "w": 140,
+   "h": 40
+  },
+  "scrollKind": "arrows",
+  "scrollFrom": "A_encyclopedia.png"
+ },
+ "B_bank": {
+  "panel": {
+   "x": 0,
+   "y": 0,
+   "w": 1092.8125,
+   "h": 768
+  },
+  "title": {
+   "x": 166,
+   "y": 10.5,
+   "w": 118.25,
+   "h": 35
+  },
+  "tabs": {
+   "x": 166,
+   "y": 94,
+   "w": 224,
+   "h": 48
+  },
+  "search": {
+   "x": 166,
+   "y": 50,
+   "w": 912.8125,
+   "h": 44
+  },
+  "scroll": {
+   "x": 476.40625,
+   "y": 672,
+   "w": 140,
+   "h": 32
+  },
+  "scrollKind": "arrows",
+  "scrollFrom": "B_bank.png"
+ },
+ "B_shop": {
+  "panel": {
+   "x": 0,
+   "y": 304,
+   "w": 1366,
+   "h": 464
+  },
+  "title": {
+   "x": 166,
+   "y": 314.5,
+   "w": 62,
+   "h": 35
+  },
+  "tabs": null,
+  "search": null,
+  "scroll": {
+   "x": 980,
+   "y": 442,
+   "w": 32,
+   "h": 120
+  },
+  "scrollKind": "arrows",
+  "scrollFrom": "B_shop_1024.png"
+ },
+ "B_encyclopedia": {
+  "panel": {
+   "x": 92,
+   "y": 8,
+   "w": 553,
+   "h": 642
+  },
+  "title": {
+   "x": 102,
+   "y": 18,
+   "w": 533,
+   "h": 35
+  },
+  "tabs": {
+   "x": 102,
+   "y": 97,
+   "w": 348.5,
+   "h": 37
+  },
+  "search": {
+   "x": 102,
+   "y": 53,
+   "w": 533,
+   "h": 44
+  },
+  "scroll": {
+   "x": 298.5,
+   "y": 610,
+   "w": 140,
+   "h": 32
+  },
+  "scrollKind": "arrows",
+  "scrollFrom": "B_encyclopedia.png"
+ },
+ "C_bank": {
+  "panel": {
+   "x": 0,
+   "y": 0,
+   "w": 1092.8125,
+   "h": 768
+  },
+  "title": {
+   "x": 166,
+   "y": 12.5,
+   "w": 137.703125,
+   "h": 35
+  },
+  "tabs": {
+   "x": 166,
+   "y": 59,
+   "w": 224,
+   "h": 48
+  },
+  "search": {
+   "x": 854.8125,
+   "y": 8,
+   "w": 184,
+   "h": 44
+  },
+  "scroll": {
+   "x": 476.40625,
+   "y": 672,
+   "w": 140,
+   "h": 32
+  },
+  "scrollKind": "arrows",
+  "scrollFrom": "C_bank.png"
+ },
+ "C_shop": {
+  "panel": {
+   "x": 0,
+   "y": 303,
+   "w": 1366,
+   "h": 465
+  },
+  "title": {
+   "x": 166,
+   "y": 313.5,
+   "w": 70.640625,
+   "h": 35
+  },
+  "tabs": null,
+  "search": null,
+  "scroll": {
+   "x": 980,
+   "y": 442,
+   "w": 32,
+   "h": 120
+  },
+  "scrollKind": "arrows",
+  "scrollFrom": "C_shop_1024.png"
+ },
+ "C_encyclopedia": {
+  "panel": {
+   "x": 92,
+   "y": 8,
+   "w": 553,
+   "h": 642
+  },
+  "title": {
+   "x": 102,
+   "y": 22.5,
+   "w": 186.921875,
+   "h": 35
+  },
+  "tabs": {
+   "x": 102,
+   "y": 69,
+   "w": 348.5,
+   "h": 37
+  },
+  "search": {
+   "x": 451,
+   "y": 18,
+   "w": 184,
+   "h": 44
+  },
+  "scroll": {
+   "x": 298.5,
+   "y": 610,
+   "w": 140,
+   "h": 32
+  },
+  "scrollKind": "arrows",
+  "scrollFrom": "C_encyclopedia.png"
+ }
+}
