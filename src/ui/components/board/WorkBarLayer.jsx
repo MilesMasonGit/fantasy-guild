@@ -2,55 +2,117 @@ import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { MAT_Z } from './matLayers.js';
 import { useMatFit } from './MatFitContext.jsx';
 import { useTokenState } from './tokenEvents.js';
-import { watchWorkBar, filledSteps } from './workBar.js';
-import { createLitBar } from './litBar.js';
-import { nodeCountdownOf, COUNTDOWN_POLL_MS } from './nodeCountdown.js';
-import { clockText } from './statusStrip.js';
+import { watchWorkBar } from './workBar.js';
+import { nodeWaitOf, COUNTDOWN_POLL_MS } from './nodeCountdown.js';
 import { onPoll } from './frameClock.js';
 import * as BoardState from '../../../systems/board/BoardState.js';
-import { BAR, barPlace, cycleText, plateUnit, workBarOf, shrineBarOf, isShrineType } from './matMarks.js';
+import { BAR, barCells, barPlace, cycleText, plateUnit, workBarOf } from './matMarks.js';
 import { boardScaleAt } from '../base/TokenSprite.jsx';
 import { BOARD_EVENTS } from '../../../systems/board/boardEvents.js';
 import { ENGINE_EVENTS } from '../../../systems/core/engineEvents.js';
 import { useMatSize } from '../../hooks/useMatSize.js';
+import { countdownText } from '../../../utils/Formatters.js';
 
-/** The slot the strip is centred in, in mat units: wider than any strip, so it never wraps. */
+/** The slot a bar is centred in, in mat units: wider than any bar, so it never wraps. */
 const SLOT_W = 200;
 
+/** How many art pixels of a bar's inside a wait `left` of `total` fills: rounded up, so it empties only at the end. */
+export const drainSteps = (left, total, steps) => (total > 0 ? Math.ceil(Math.max(0, Math.min(1, left / total)) * steps - 1e-9) : 0);
+
 /**
- * The bar itself, at `art` mat units an art pixel: the track (`.gi-work-bar`) in its black
- * outline with a hard shadow, its fill painted by the Token's own work bar model (`TokenBubbles`
- * keeps it and feeds it the engine's events) on the shared step clock. Grey while `blocked`.
+ * Widen a bar to its time in whole art pixels when the time is wider than it (`barCells`), heard
+ * from a ResizeObserver on the time: the size comes after the browser's own layout, never read by
+ * a frame of ours, and only when the time's width changes. `onCells(cells)` hears the outside width.
  */
-export const WorkBarTrack = memo(function WorkBarTrack({ instanceId, blocked = false, art = 2 }) {
-    const elRef = useRef(null);
+function useBarCells(outerRef, textRef, art, onCells) {
+    const hear = useRef(onCells);
+    hear.current = onCells;
     useLayoutEffect(() => {
-        let held = null;
+        const outer = outerRef.current;
+        const text = textRef.current;
+        if (!outer || !text || typeof ResizeObserver !== 'function') return undefined;
+        let cells = barCells(0);
+        const ro = new ResizeObserver((entries) => {
+            const box = entries[entries.length - 1]?.contentRect;
+            const next = barCells(box ? box.width / art : 0);
+            if (next === cells) return;
+            cells = next;
+            outer.style.width = `${cells * art}px`;
+            hear.current?.(cells);
+        });
+        ro.observe(text);
+        return () => ro.disconnect();
+    }, [outerRef, textRef, art]);
+}
+
+/**
+ * One bar on the mat at `art` mat units an art pixel (`kind` `work` or `wait`): the stepped black
+ * edge, the dark inside (`trackRef`, whose fill its owner writes) and the time on it (`textRef`, or
+ * `text`), in the mat's small bold type at plate unit `u`. `onCells` hears its outside width when
+ * the time widens it.
+ */
+const MatBar = memo(function MatBar({ kind, art, u, trackRef, textRef, text = null, onCells, outerProps, trackProps, textProps }) {
+    const outerRef = useRef(null);
+    const ownText = useRef(null);
+    const timeRef = textRef || ownText;
+    useBarCells(outerRef, timeRef, art, onCells);
+    return (
+        <div
+            ref={outerRef}
+            className={kind === 'work' ? 'gi-bar gi-bar-work shrink-0' : 'gi-bar gi-bar-wait shrink-0'}
+            style={{ '--bar-u': `${art}px`, width: barCells(0) * art, height: (BAR.H + 2 * BAR.EDGE) * art }}
+            {...outerProps}
+        >
+            <div ref={trackRef} aria-hidden="true" className="gi-bar-track" {...trackProps} />
+            <span
+                className="gi-bar-time font-bold tabular-nums text-white"
+                // The kit's small size, counter-scaled so the pixel font lands on whole screen pixels.
+                style={{ fontSize: `calc(var(--font-size-xxs, 14px) * ${u})` }}
+            >
+                <span ref={timeRef} {...textProps}>{text}</span>
+            </span>
+        </div>
+    );
+});
+
+/**
+ * The work bar itself, at `art` mat units an art pixel: white with the names' shimmer, its fill
+ * painted by the Token's own work bar model (`TokenBubbles` keeps it and feeds it the engine's
+ * events) on the shared step clock, the time one cycle takes (`time`) written on it. Grey while
+ * `blocked`.
+ */
+export const WorkBarTrack = memo(function WorkBarTrack({ instanceId, blocked = false, art = 2, u = 1, time = null }) {
+    const elRef = useRef(null);
+    const steps = useRef(BAR.W);
+    const held = useRef(null);
+    useLayoutEffect(() => {
         const stop = watchWorkBar(instanceId, (bar) => {
-            held?.attach(null);
-            held = bar;
-            bar?.attach(elRef.current, BAR.W);
+            held.current?.attach(null);
+            held.current = bar;
+            bar?.attach(elRef.current, steps.current);
         });
         return () => {
             stop();
-            held?.attach(null);
+            held.current?.attach(null);
+            held.current = null;
         };
     }, [instanceId]);
+    const onCells = (cells) => {
+        steps.current = cells - 2 * BAR.EDGE;
+        held.current?.attach(elRef.current, steps.current);
+    };
     return (
-        <div
-            data-work-bar-outline
-            className="relative shrink-0"
-            style={{ padding: BAR.OUTLINE * art, background: '#000', boxShadow: `${art}px ${art}px 0 #000` }}
-        >
-            <div
-                ref={elRef}
-                data-work-bar={instanceId}
-                data-work-bar-blocked={blocked ? 'true' : undefined}
-                aria-hidden="true"
-                className="gi-work-bar relative"
-                style={{ width: BAR.W * art, height: BAR.H * art }}
-            />
-        </div>
+        <MatBar
+            kind="work"
+            art={art}
+            u={u}
+            trackRef={elRef}
+            text={time}
+            onCells={onCells}
+            outerProps={{ 'data-work-bar-outline': '' }}
+            trackProps={{ 'data-work-bar': instanceId, 'data-work-bar-blocked': blocked ? 'true' : undefined }}
+            textProps={time ? { 'data-work-cycle': instanceId } : undefined}
+        />
     );
 });
 
@@ -77,9 +139,9 @@ const BAR_ROUTES = Object.freeze([
 ]);
 
 /**
- * One worked Token's strip: the bar and, beside it, the time one cycle takes ("3.0s"), on the
- * see-through dark strip the names wear. Read only on the events about that Token. Takes no
- * pointer: nothing on it is a button, and it has no tooltip (the Token's card says the rest).
+ * One worked Token's work bar, the time one cycle takes on it ("3s"). Read only on the events
+ * about that Token. Takes no pointer: nothing on it is a button, and it has no tooltip (the
+ * Token's card says the rest).
  */
 const WorkBar = memo(function WorkBar({ tokenId, heroId, x, y, typeId, fit, matH }) {
     const bar = useTokenState(tokenId, () => workBarOf(tokenId), () => ({
@@ -90,178 +152,76 @@ const WorkBar = memo(function WorkBar({ tokenId, heroId, x, y, typeId, fit, matH
     const ms = useCycleLength(tokenId);
     if (!bar || x == null) return null;
     const art = boardScaleAt(fit);
-    const u = plateUnit(fit);
     const place = barPlace({ x, y, typeId: bar.typeId || typeId, side: bar.side, fit, matH, width: SLOT_W });
-    const time = cycleText(ms);
     return (
         <div
             data-work-bar-slot={tokenId}
             className="absolute flex justify-center pointer-events-none"
             style={{ left: place.left, top: place.top, width: place.width }}
         >
-            <div
-                data-work-strip={tokenId}
-                className="flex items-center"
-                style={{
-                    gap: BAR.GAP * art,
-                    padding: `${BAR.PAD_Y * art}px ${BAR.PAD_X * art}px`,
-                    background: 'var(--color-mat-backing)'
-                }}
-            >
-                <WorkBarTrack instanceId={tokenId} blocked={bar.blocked} art={art} />
-                {time && (
-                    <span
-                        data-work-cycle={tokenId}
-                        className="font-bold tabular-nums leading-none text-white whitespace-nowrap"
-                        // The kit's small size, counter-scaled so the pixel font lands on whole screen pixels.
-                        style={{ fontSize: `calc(var(--font-size-xxs, 14px) * ${u})` }}
-                    >
-                        {time}
-                    </span>
-                )}
+            <div data-work-strip={tokenId} className="flex">
+                <WorkBarTrack instanceId={tokenId} blocked={bar.blocked} art={art} u={plateUnit(fit)} time={cycleText(ms)} />
             </div>
         </div>
     );
 });
 
-const SHRINE_ROUTES = Object.freeze([
-    BOARD_EVENTS.SHRINE_LIT,                // an offering landed, or it went out
-    BOARD_EVENTS.HERO_MOVED                 // its tender arrived, or left
-]);
-
 /**
- * A shrine's strip: its lit bar, draining as its lit time runs down, and the time left beside it,
- * on the same see-through dark strip as a work bar and in its place, worked or not (brief 810 K3:
- * no plates on the mat, the shrine's timer on its bar). Hidden while it is out and untended.
+ * A hovered Token's wait (`nodeCountdown.js` says which): a violet bar draining as its time runs
+ * out, the time left on it ("34s"), centred under the Token. Re-read from the engine once a second
+ * on the poll clock and written only when the filled length or the time shown changes; mounted
+ * only for the Token the pointer rests on.
  */
-const ShrineBar = memo(function ShrineBar({ tokenId, x, y, typeId, fit, matH }) {
-    // `HERO_MOVED` names the Token a hero goes to: its tender leaving is heard by the tender's id.
-    const bar = useTokenState(tokenId, () => shrineBarOf(tokenId), (state) => ({
-        byId: SHRINE_ROUTES,
-        byKey: [{ event: BOARD_EVENTS.HERO_MOVED, field: 'heroId', key: state?.heroId ?? null }],
-        broadcast: [ENGINE_EVENTS.GAME_RESET]
-    }));
-    const [model] = useState(() => createLitBar());
+const WaitBar = memo(function WaitBar({ tokenId, x, y, typeId, fit, matH }) {
     const trackRef = useRef(null);
     const textRef = useRef(null);
-    useLayoutEffect(() => {
-        model.attach(trackRef.current, textRef.current, BAR.W);
-        return () => model.attach(null, null, BAR.W);
-    }, [model, bar != null]); // eslint-disable-line react-hooks/exhaustive-deps
-    useLayoutEffect(() => {
-        if (bar) model.set(bar);
-    }, [model, bar]);
-    useEffect(() => () => model.dispose(), [model]);
-    if (!bar || x == null) return null;
+    const steps = useRef(BAR.W);
+    const repaint = useRef(null);
     const art = boardScaleAt(fit);
-    const u = plateUnit(fit);
-    const place = barPlace({ x, y, typeId: bar.typeId || typeId, side: bar.side, fit, matH, width: SLOT_W });
-    return (
-        <div
-            data-shrine-bar-slot={tokenId}
-            className="absolute flex justify-center pointer-events-none"
-            style={{ left: place.left, top: place.top, width: place.width }}
-        >
-            <div
-                data-work-strip={tokenId}
-                className="flex items-center"
-                style={{
-                    gap: BAR.GAP * art,
-                    padding: `${BAR.PAD_Y * art}px ${BAR.PAD_X * art}px`,
-                    background: 'var(--color-mat-backing)'
-                }}
-            >
-                <div
-                    data-work-bar-outline
-                    className="relative shrink-0"
-                    style={{ padding: BAR.OUTLINE * art, background: '#000', boxShadow: `${art}px ${art}px 0 #000` }}
-                >
-                    <div
-                        ref={trackRef}
-                        data-shrine-bar={tokenId}
-                        aria-hidden="true"
-                        className="gi-work-bar relative"
-                        style={{ width: BAR.W * art, height: BAR.H * art }}
-                    />
-                </div>
-                <span
-                    ref={textRef}
-                    data-shrine-lit={tokenId}
-                    className="font-bold tabular-nums leading-none text-white whitespace-nowrap"
-                    style={{ fontSize: `calc(var(--font-size-xxs, 14px) * ${u})` }}
-                />
-            </div>
-        </div>
-    );
-});
-
-/**
- * A node's countdown: a bar filling as its time runs and the time left beside it (`2:10`), the
- * same clock as its card's status strip, on the work bar's strip and in its place, centred on the
- * Token (`nodeCountdown.js` says which nodes). Re-read from the engine once a second and written
- * only when the filled length or the time shown changes.
- */
-const NodeTimerBar = memo(function NodeTimerBar({ tokenId, x, y, typeId, fit, matH }) {
-    const trackRef = useRef(null);
-    const textRef = useRef(null);
     useLayoutEffect(() => {
         let fill = null;
         let words = null;
-        const paint = () => {
-            const at = nodeCountdownOf(BoardState.getTokenById(tokenId));
-            const n = at ? filledSteps(1 - at.inMs / at.totalMs, BAR.W) : 0;
-            const text = at ? clockText(at.inMs) : '';
+        const paint = (force = false) => {
+            const at = nodeWaitOf(BoardState.getTokenById(tokenId));
+            const n = at ? drainSteps(at.inMs, at.totalMs, steps.current) : 0;
+            const text = at ? countdownText(at.inMs) : '';
             const bar = trackRef.current;
-            if (bar && n !== fill) {
+            if (bar && (force || n !== fill)) {
                 fill = n;
-                bar.style.setProperty('--work-bar-fill', String(n / BAR.W));
-                bar.setAttribute('data-work-bar-fill', String(n));
+                bar.style.setProperty('--work-bar-fill', String(n / steps.current));
+                bar.setAttribute('data-wait-bar-fill', String(n));
             }
             if (textRef.current && text !== words) {
                 words = text;
                 textRef.current.textContent = text;
             }
         };
+        repaint.current = () => paint(true);
         paint();
         return onPoll(paint, COUNTDOWN_POLL_MS);
     }, [tokenId]);
+    const onCells = (cells) => {
+        steps.current = cells - 2 * BAR.EDGE;
+        repaint.current?.();
+    };
     if (x == null) return null;
-    const art = boardScaleAt(fit);
-    const u = plateUnit(fit);
     const place = barPlace({ x, y, typeId, side: 0, fit, matH, width: SLOT_W });
     return (
         <div
-            data-node-timer-slot={tokenId}
+            data-wait-bar-slot={tokenId}
             className="absolute flex justify-center pointer-events-none"
             style={{ left: place.left, top: place.top, width: place.width }}
         >
-            <div
-                data-work-strip={tokenId}
-                className="flex items-center"
-                style={{
-                    gap: BAR.GAP * art,
-                    padding: `${BAR.PAD_Y * art}px ${BAR.PAD_X * art}px`,
-                    background: 'var(--color-mat-backing)'
-                }}
-            >
-                <div
-                    data-work-bar-outline
-                    className="relative shrink-0"
-                    style={{ padding: BAR.OUTLINE * art, background: '#000', boxShadow: `${art}px ${art}px 0 #000` }}
-                >
-                    <div
-                        ref={trackRef}
-                        data-node-timer={tokenId}
-                        aria-hidden="true"
-                        className="gi-work-bar relative"
-                        style={{ width: BAR.W * art, height: BAR.H * art }}
-                    />
-                </div>
-                <span
-                    ref={textRef}
-                    data-node-timer-time={tokenId}
-                    className="font-bold tabular-nums leading-none text-white whitespace-nowrap"
-                    style={{ fontSize: `calc(var(--font-size-xxs, 14px) * ${u})` }}
+            <div data-work-strip={tokenId} className="flex">
+                <MatBar
+                    kind="wait"
+                    art={art}
+                    u={plateUnit(fit)}
+                    trackRef={trackRef}
+                    textRef={textRef}
+                    onCells={onCells}
+                    trackProps={{ 'data-wait-bar': tokenId }}
+                    textProps={{ 'data-wait-time': tokenId }}
                 />
             </div>
         </div>
@@ -269,11 +229,11 @@ const NodeTimerBar = memo(function NodeTimerBar({ tokenId, x, y, typeId, fit, ma
 });
 
 /**
- * The work bars, one per hero at work (not in a fight), in one layer over the floor loot
- * (`MAT_Z.WORK_BAR`): in a Token's own box the loot lying at its feet covered it. `bars` are
- * `{ tokenId, heroId, typeId, x, y }`; a shrine's is its lit bar (`ShrineBar`), worked or not; a
- * node counting down (`countdown`) its `NodeTimerBar`. The
- * layer takes no pointer: a press goes to whatever is under the bar.
+ * The bars on the mat, in one layer over the floor loot (`MAT_Z.WORK_BAR`): in a Token's own box
+ * the loot lying at its feet covered it. `bars` are `{ tokenId, heroId, typeId, x, y, wait? }`: a
+ * work bar for each hero at work (not in a fight), and the wait bar of the Token the pointer rests
+ * on (`wait`), which stands in its work bar's place for the hover. The layer takes no pointer: a
+ * press goes to whatever is under the bar.
  * A fight has none: its button stands between the two fighters' health bars (`FightLayer`).
  */
 export const WorkBarLayer = memo(function WorkBarLayer({ bars }) {
@@ -285,19 +245,9 @@ export const WorkBarLayer = memo(function WorkBarLayer({ bars }) {
             className="absolute left-0 top-0 w-0 h-0 pointer-events-none"
             style={{ zIndex: MAT_Z.WORK_BAR }}
         >
-            {bars.map(b => (b.countdown ? (
-                <NodeTimerBar
-                    key={b.tokenId}
-                    tokenId={b.tokenId}
-                    typeId={b.typeId}
-                    x={b.x}
-                    y={b.y}
-                    fit={fit}
-                    matH={mat.h}
-                />
-            ) : isShrineType(b.typeId) ? (
-                <ShrineBar
-                    key={b.tokenId}
+            {bars.map(b => (b.wait ? (
+                <WaitBar
+                    key={`wait-${b.tokenId}`}
                     tokenId={b.tokenId}
                     typeId={b.typeId}
                     x={b.x}

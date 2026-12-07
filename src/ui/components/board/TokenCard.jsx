@@ -593,36 +593,43 @@ const EventsSection = ({ lines }) => (
     </Section>
 );
 
+/** A card's wait bar, in the card's own pixels (2 px): as tall as the body type plus an edge each side. */
+const CARD_BAR = Object.freeze({ U: 2, H: 10 });
+
 /**
- * One thing under way: its icon and words, the time left, and a bar that fills as it goes. The
- * card redraws each second (`useCardClock`); the bar glides to each new width over that second
- * rather than redrawing every frame, and jumps when it starts again from empty.
+ * One wait, running or held: its icon and words, and under them a violet bar draining as the time
+ * runs out with the time left written on it. A held wait's bar holds where it stands and says why
+ * in words, in its tone (gold for waiting, red for can't). The card redraws each second
+ * (`useCardClock`); the fill steps in the card's whole pixels.
  */
 const StatusStrip = ({ strip }) => {
-    const last = useRef(strip.fill);
-    const glide = strip.state === 'running' && strip.fill >= last.current;
-    useEffect(() => { last.current = strip.fill; });
     const colour = strip.tone ? TONE_COLOUR[strip.tone] : undefined;
+    const fill = Math.max(0, Math.min(1, Number(strip.fill) || 0));
     return (
         <Tooltip title={strip.tip}>
-            <div data-card-strip={strip.kind} data-card-strip-state={strip.state} className="flex flex-col gap-1 cursor-help">
+            <div data-card-strip={strip.kind} data-card-strip-state={strip.state} data-card-strip-held={strip.held ? 'true' : undefined} className="flex flex-col gap-1 cursor-help">
                 <span className="flex items-center gap-1.5 ui-text-body text-gi-text" style={colour ? { color: colour } : undefined}>
                     <PixelGlyph name={strip.icon} />
                     <span data-card-strip-line className="min-w-0">{strip.line}</span>
                 </span>
-                <span className="flex items-center gap-2">
-                    <span className="flex-1 h-1.5 bg-black/60 overflow-hidden">
-                        <span
-                            data-card-strip-fill
-                            className={cn('block h-full', colour ? undefined : 'bg-gi-gold')}
-                            style={{
-                                width: `${Math.round(Math.max(0, Math.min(1, strip.fill)) * 1000) / 10}%`,
-                                background: colour,
-                                transition: glide ? `width ${CARD_REFRESH_MS}ms linear` : 'none'
-                            }}
-                        />
+                <span
+                    data-card-strip-bar
+                    className="gi-bar gi-bar-wait block w-full"
+                    style={{ '--bar-u': `${CARD_BAR.U}px`, height: CARD_BAR.H * CARD_BAR.U }}
+                >
+                    <span
+                        data-card-strip-fill={Math.round(fill * 1000) / 1000}
+                        data-bar-round=""
+                        className="gi-bar-track"
+                        style={{ '--work-bar-fill': String(fill) }}
+                    />
+                    <span
+                        data-card-strip-time
+                        className="gi-bar-time ui-text-body tabular-nums font-bold text-white"
+                        style={colour ? { color: colour } : undefined}
+                    >
+                        {strip.time}
                     </span>
-                    <span data-card-strip-time className="shrink-0 ui-text-body tabular-nums font-bold text-gi-text" style={colour ? { color: colour } : undefined}>{strip.time}</span>
                 </span>
             </div>
         </Tooltip>

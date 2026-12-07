@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { countdownText, elapsedText, lengthText } from '../utils/Formatters.js';
+import { countdownText, elapsedText, lengthText, countdownWords, lengthWords } from '../utils/Formatters.js';
 
 const S = 1000;
 const M = 60 * S;
@@ -84,11 +84,50 @@ describe('counting up: rounded down like a stopwatch', () => {
     });
 });
 
+describe('in a sentence: the terms guide, units after a space, zero parts dropped', () => {
+    it.each([
+        ['34 s', 34 * S],
+        ['9 s', 8.1 * S],
+        ['1 s', 1],
+        ['0 s', 0],
+        ['1 min', 59.2 * S],
+        ['4 min 57 s', 4 * M + 56.1 * S],
+        ['5 min', 5 * M],
+        ['1 h', H],
+        ['1 h 15 min', H + 15 * M],
+        ['1 d', D],
+        ['1 d 4 h', D + 3 * H + 10 * M]
+    ])('a countdown reads %s', (text, ms) => {
+        expect(countdownWords(ms)).toBe(text);
+    });
+
+    it.each([
+        ['2.5 s', 2.5 * S],
+        ['0.5 s', 500],
+        ['9.9 s', 9.9 * S],
+        ['4 s', 4 * S],
+        ['54 s', 54 * S],
+        ['2 min', 2 * M],
+        ['1 min 30 s', 90 * S],
+        ['1 h', H],
+        ['1 h 15 min', H + 15 * M],
+        ['3 d 7 h', 3 * D + 7 * H]
+    ])('a length reads %s', (text, ms) => {
+        expect(lengthWords(ms)).toBe(text);
+    });
+
+    it('never the compact spelling', () => {
+        for (const ms of [500, 34 * S, 4 * M + 57 * S, 2 * H]) {
+            for (const write of [countdownWords, lengthWords]) expect(write(ms)).not.toMatch(/\d[smhd]\b/);
+        }
+    });
+});
+
 describe('no clock is left in player text', () => {
     it('no writer ever writes m:ss', () => {
         const samples = [0, 999, 34 * S, 4 * M + 57 * S, 75 * M, H + 4 * M + 5 * S, 2 * D];
         for (const ms of samples) {
-            for (const write of [countdownText, elapsedText, lengthText]) expect(write(ms)).not.toMatch(/\d:\d/);
+            for (const write of [countdownText, elapsedText, lengthText, countdownWords, lengthWords]) expect(write(ms)).not.toMatch(/\d:\d/);
         }
     });
 });

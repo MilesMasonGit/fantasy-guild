@@ -13,15 +13,16 @@ import * as EventTokens from '../../../systems/board/EventTokens.js';
 import * as NodeLife from '../../../systems/board/NodeLife.js';
 import * as Shrines from '../../../systems/board/Shrines.js';
 import { t } from '../../../i18n/index.js';
-import { countdownText, lengthText } from '../../../utils/Formatters.js';
+import { countdownText, countdownWords, lengthText, lengthWords } from '../../../utils/Formatters.js';
 import { withArticle } from '../../../systems/effects/toolNames.js';
 
 /**
  * A Token's timer sentences, written once, for the Token card's status strips and Events lines.
- * Each line is `{ kind, icon, label?, text, tip, tone?, alert?, state, progress }`: `label` names
- * what it is about (`Regrowing into an Oak Tree`), `text` the short figure (`4m 57s`, `3/4`), `tip`
- * the sentence. `alert` marks a stuck reason the Token's problem mark also carries (a spawner short
- * of items or room, a growth or refill waiting).
+ * Each line is `{ kind, icon, label?, text, tip, tone?, held?, alert?, state, progress }`: `label`
+ * names what it is about (`Regrowing into an Oak Tree`), `text` the short figure (`4m 57s`, `3/4`),
+ * `tip` the sentence, `held` why a wait that is not running holds, in words (`Needs Oak Seed`), in
+ * its `tone` ({@link HELD_TONE}). `alert` marks a stuck reason the Token's problem mark also carries
+ * (a spawner short of items or room, a growth or refill waiting).
  *
  * The status strip reads `state` and `progress` as they are (`statusStrip.js`):
  * - `state`: {@link LINE_STATE}: running; paused (its Forest or Orchard is gone, never back);
@@ -55,9 +56,16 @@ export const LINE_STATE = Object.freeze({ RUNNING: 'running', PAUSED: 'paused', 
 /** A clock's progress, or null when it has no whole to count down. */
 const progressOf = (inMs, totalMs) => (Number(totalMs) > 0 ? { inMs: Math.max(0, Number(inMs) || 0), totalMs: Number(totalMs) } : null);
 
-/** A time inside a sentence: non-breaking, so a tooltip never wraps between its parts. */
-const timeIn = (ms) => countdownText(ms).replace(/ /g, ' ');
-const lengthIn = (ms) => lengthText(ms).replace(/ /g, ' ');
+/**
+ * The two tones a held wait says why in: WAITING clears by itself (an item arriving, a hero coming,
+ * a spawned Token taken), CANT holds until the player acts. Their colours are the card's warning
+ * and danger text (`TokenCard.jsx`'s `TONE_COLOUR`: gold and red).
+ */
+export const HELD_TONE = Object.freeze({ WAITING: 'warning', CANT: 'danger' });
+
+/** A time inside a sentence, in the sentence spelling: non-breaking, so a tooltip never wraps between its parts. */
+const timeIn = (ms) => countdownWords(ms).replace(/ /g, ' ');
+const lengthIn = (ms) => lengthWords(ms).replace(/ /g, ' ');
 
 /** The live readers the timer lines take. */
 export function liveTimerSources() {
@@ -124,7 +132,7 @@ export function demolitionLine(instance, src) {
     const left = (Number(src.demolishMs) || 0) - (Number(instance.cycleElapsedMs) || 0);
     return worked
         ? { kind: TIMER_KIND.DEMOLITION, icon: 'clock', label: t('tokenTimers.demolishing'), text: countdownText(left), tip: t('tokenTimers.demolishingTip', { time: timeIn(left) }), tone: 'warning', state: LINE_STATE.RUNNING, progress: progressOf(left, src.demolishMs) }
-        : { kind: TIMER_KIND.DEMOLITION, icon: 'clock', label: t('tokenTimers.marked'), text: '–', tip: t('tokenTimers.markedTip'), tone: 'warning', state: LINE_STATE.WAITING, progress: null };
+        : { kind: TIMER_KIND.DEMOLITION, icon: 'clock', label: t('tokenTimers.marked'), text: '–', tip: t('tokenTimers.markedTip'), held: t('tokenTimers.heldHero'), tone: HELD_TONE.WAITING, state: LINE_STATE.WAITING, progress: null };
 }
 
 /** A timed node's time until it leaves the mat, worked or not: an event's time, a fishing spot's stay. */
@@ -151,13 +159,17 @@ export function spawnLine(def, status, src) {
     });
     switch (status.state) {
         case 'at_cap':
-            return line(t('tokenTimers.full'), t('tokenTimers.fullTip'), { tone: 'warning' });
-        case 'needs_item':
-            return line(t('tokenTimers.needsItems'), t('tokenTimers.waitingFor', { items: (status.needs || []).map(src.itemName).join(', ') }), { tone: 'danger', alert: true, state: LINE_STATE.STOPPED });
+            return line(t('tokenTimers.full'), t('tokenTimers.fullTip'), { tone: HELD_TONE.WAITING, held: t('tokenTimers.heldFull') });
+        case 'needs_item': {
+            const items = (status.needs || []).map(src.itemName).join(', ');
+            return line(t('tokenTimers.needsItems'), t('tokenTimers.waitingFor', { items }), {
+                tone: HELD_TONE.WAITING, alert: true, state: LINE_STATE.STOPPED, held: items ? t('tokenTimers.heldNeeds', { what: items }) : t('tokenTimers.heldNeedsItems')
+            });
+        }
         case 'no_room':
-            return line(t('tokenTimers.noRoom'), t('tokenTimers.noRoomTip'), { tone: 'warning', alert: true });
+            return line(t('tokenTimers.noRoom'), t('tokenTimers.noRoomTip'), { tone: HELD_TONE.CANT, alert: true, held: t('tokenTimers.heldNoRoom') });
         case 'mat_full':
-            return line(t('tokenTimers.matFull'), t('tokenTimers.matFullTip'), { tone: 'warning', alert: true });
+            return line(t('tokenTimers.matFull'), t('tokenTimers.matFullTip'), { tone: HELD_TONE.CANT, alert: true, held: t('tokenTimers.heldMatFull') });
         default:
             return line(countdownText(status.nextInMs), t('tokenTimers.nextIn', { time: timeIn(status.nextInMs) }), {
                 state: LINE_STATE.RUNNING, progress: progressOf(status.nextInMs, status.intervalMs)
@@ -184,12 +196,18 @@ export function growthLine(instance, growth, src) {
         const tip = growth.owners?.length
             ? t('tokenTimers.ownerOnly', { verb, owner })
             : t(respawns ? 'tokenTimers.wontRegrowNoPlants' : 'tokenTimers.wontGrowNoPlants', { into: withArticle(into) });
-        return { ...base, label: t(respawns ? 'tokenTimers.wontRegrow' : 'tokenTimers.wontGrow', { owner }), text: '–', tip, tone: 'warning', alert: true, state: LINE_STATE.PAUSED };
+        return {
+            ...base, label: t(respawns ? 'tokenTimers.wontRegrow' : 'tokenTimers.wontGrow', { owner }), text: '–', tip,
+            held: t('tokenTimers.heldNeeds', { what: owner }), tone: HELD_TONE.CANT, alert: true, state: LINE_STATE.PAUSED
+        };
     }
     if (growth.stopped) {
         const short = (growth.cost || []).filter(c => (growth.short || []).includes(c.itemId));
         const goal = t(respawns ? 'tokenTimers.goalRegrow' : 'tokenTimers.goalGrow', { into });
-        return { ...base, text: '–', tip: t('tokenTimers.stoppedNeeds', { items: itemsSpoken(short, src), goal }), tone: 'warning', alert: true, state: LINE_STATE.STOPPED };
+        return {
+            ...base, text: '–', tip: t('tokenTimers.stoppedNeeds', { items: itemsSpoken(short, src), goal }),
+            held: t('tokenTimers.heldNeeds', { what: short.map(c => src.itemName(c.itemId)).join(t('tokenTimers.and')) }), tone: HELD_TONE.WAITING, alert: true, state: LINE_STATE.STOPPED
+        };
     }
     const cost = growth.cost?.length ? itemsSpoken(growth.cost, src) : null;
     return { ...base, text: countdownText(growth.inMs), tip: t(cost ? 'tokenTimers.growsInCost' : 'tokenTimers.growsIn', { verb, time: timeIn(growth.inMs), cost }), state: LINE_STATE.RUNNING };
@@ -207,7 +225,8 @@ export function fieldTimerLine(field, src) {
     if (field.stage !== 'ripe' && field.stopped) {
         const seeds = (field.short || []).map(id => src.itemName(id)).join(t('tokenTimers.and'));
         return {
-            kind: TIMER_KIND.FIELD, icon: 'grow', label: t('tokenTimers.waitingToSow', { crop: name(field.pickId) }), text: '–', tip: t('tokenTimers.sowStopped', { seeds, crop: name(field.pickId) }), tone: 'warning', alert: true,
+            kind: TIMER_KIND.FIELD, icon: 'grow', label: t('tokenTimers.waitingToSow', { crop: name(field.pickId) }), text: '–', tip: t('tokenTimers.sowStopped', { seeds, crop: name(field.pickId) }),
+            held: seeds ? t('tokenTimers.heldNeeds', { what: seeds }) : t('tokenTimers.heldNeedsItems'), tone: HELD_TONE.WAITING, alert: true,
             state: LINE_STATE.STOPPED, progress: null
         };
     }
@@ -223,7 +242,11 @@ export function respawnLine(instance, r, src) {
     if (r.mode === 'refill') {
         const rest = progressOf(r.inMs, r.totalMs ?? r.afterMs);
         if (r.resting && r.paused) {
-            return { ...base, label: t('tokenTimers.wontRecharge', { owner: anyOf(r.owners, src) }), text: '–', tip: t('tokenTimers.rechargeOwnerOnly', { owner: anyOf(r.owners, src) }), tone: 'warning', alert: true, state: LINE_STATE.PAUSED, progress: rest };
+            const owner = anyOf(r.owners, src);
+            return {
+                ...base, label: t('tokenTimers.wontRecharge', { owner }), text: '–', tip: t('tokenTimers.rechargeOwnerOnly', { owner }),
+                held: t('tokenTimers.heldNeeds', { what: owner }), tone: HELD_TONE.CANT, alert: true, state: LINE_STATE.PAUSED, progress: rest
+            };
         }
         if (r.resting) return { ...base, label: t('tokenTimers.recharging'), text: countdownText(r.inMs), tip: t('tokenTimers.rechargesIn', { time: timeIn(r.inMs) }), state: LINE_STATE.RUNNING, progress: rest };
         return { ...base, label: t('tokenTimers.rechargesAfter'), text: lengthText(r.afterMs), tip: t('tokenTimers.rechargesAfterTip', { time: lengthIn(r.afterMs) }), live: false };
@@ -250,10 +273,10 @@ export function produceLine(passive, src) {
  * another offering, so its hero waits.
  */
 export function litLine(state) {
-    // A shrine's lit time burns down rather than heads somewhere: no progress, so no strip.
-    const base = { kind: TIMER_KIND.LIT, icon: 'clock', progress: null };
+    // Its progress is the lit time left of its most: every wait bar drains, so a shrine's reads as any other.
+    const base = { kind: TIMER_KIND.LIT, icon: 'clock', progress: progressOf(state.litMs, state.maxLitMs) };
     if (!state.lit) {
-        return { ...base, label: t('tokenTimers.out'), text: '–', tip: t('tokenTimers.outTip'), tone: 'warning', state: LINE_STATE.WAITING };
+        return { ...base, label: t('tokenTimers.out'), text: '–', tip: t('tokenTimers.outTip'), held: t('tokenTimers.heldOffering'), tone: HELD_TONE.WAITING, state: LINE_STATE.WAITING, progress: null };
     }
     const tail = state.full
         ? t('tokenTimers.litFull', { max: lengthIn(state.maxLitMs) })

@@ -134,7 +134,8 @@ const DAY_S = 86400;
 const seconds = (ms) => Math.max(0, Number(ms) || 0) / 1000;
 
 /**
- * A whole-second span in the game's one time spelling: `34s`, `4m 57s`, `1h 15m`, `1d 4h`.
+ * A whole-second span in the compact spelling anything ticking or on a bar reads (sentences take
+ * {@link countdownWords} and {@link lengthWords}): `34s`, `4m 57s`, `1h 15m`, `1d 4h`.
  * `round` rounds to the smallest unit shown, so a countdown can round up at every size.
  * Zero parts are kept: a ticking time keeps its width (`5m 0s`).
  */
@@ -185,6 +186,28 @@ export function lengthText(ms) {
     }
     const h = Math.round(total / HOUR_S);
     return `${Math.floor(h / 24)}d ${h % 24}h`;
+}
+
+const SENTENCE_UNIT = Object.freeze({ s: 's', m: 'min', h: 'h', d: 'd' });
+
+/**
+ * A compact time as a sentence spells it (the terms guide): units after a space, minutes as
+ * `min`, zero parts dropped: `4m 57s` → `4 min 57 s`, `5m 0s` → `5 min`, `2.5s` → `2.5 s`.
+ */
+function inWords(compact) {
+    const parts = compact.split(' ').map(p => /^([\d.]+)([smhd])$/.exec(p)).filter(Boolean);
+    const kept = parts.filter(([, n]) => Number(n) !== 0);
+    return (kept.length ? kept : parts.slice(-1)).map(([, n, u]) => `${n} ${SENTENCE_UNIT[u]}`).join(' ');
+}
+
+/** Time left on a running timer, in a sentence: `34 s`, `4 min 57 s`, `5 min`, `1 h 15 min`. */
+export function countdownWords(ms) {
+    return inWords(countdownText(ms));
+}
+
+/** A fixed length, in a sentence: `2.5 s`, `54 s`, `2 min`, `1 min 30 s`, `1 h`. */
+export function lengthWords(ms) {
+    return inWords(lengthText(ms));
 }
 
 /**
