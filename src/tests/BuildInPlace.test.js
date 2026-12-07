@@ -222,7 +222,7 @@ describe('the level gate is the recipe’s (SP-49)', () => {
         expect(Flags.orderRefusal('h1', f)).toEqual({ reason: ALERT.ACCESS });
     });
 
-    it('the list shows the recipe as a locked silhouette, with its level', () => {
+    it('the list shows the recipe as a locked row, with its level', () => {
         const f = put('fixture_bip_stone_foundation');
         const def = { id: f.typeId, foundation: { kind: 'stone', skill: 'construction' } };
         const list = recipeListFor(def, { heroes: GameState.state.heroes });

@@ -18,7 +18,7 @@ import { t } from '../../../i18n/index.js';
 export const RecipeOutput = ({ out }) => {
     if (!out) return null;
     if (out.typeId) return <TokenSprite typeId={out.typeId} surface={TOKEN_SURFACE.INSPECT} size={CHOICE_PICTURE_PX} alt="" />;
-    return <ItemIcon item={out.itemId} size={CHOICE_PICTURE_PX} title={null} />;
+    return <ItemIcon item={out.itemId} size={CHOICE_PICTURE_PX} />;
 };
 
 /** The recipe picked, on one line, as a link to its Encyclopedia page, with a line under it (what a summon works). */

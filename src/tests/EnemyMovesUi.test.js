@@ -11,9 +11,8 @@ import { registerEffects } from '../config/registries/effectRegistry.js';
 import { enemyMovesOf, isSpecialMove } from '../config/registries/enemyMoves.js';
 import { buildFloat } from '../ui/components/board/fx/fightFloats.js';
 import { startFightWatch, resetFightWatch, fightsOf, subscribeMoments, MOMENT } from '../ui/components/combat/fightWatch.js';
-import { FightPanelView, MOVE_FLASH_MS } from '../ui/components/combat/FightPanel.jsx';
-import { EnemyCardRows } from '../ui/components/combat/EnemyCard.jsx';
-import { enemyCardView, movesView, moveEffectText, enemyHitTypes } from '../ui/components/combat/fightView.js';
+import { FightPanelView, EnemyInspectPanel, MOVE_FLASH_MS } from '../ui/components/combat/FightPanel.jsx';
+import { enemyInspectView, movesView, moveEffectText, enemyHitTypes } from '../ui/components/combat/fightView.js';
 import { kitPanelView, KIT_CURRENT } from './fixtures/combatKit.js';
 import { t } from '../i18n/index.js';
 
@@ -24,8 +23,6 @@ import { t } from '../i18n/index.js';
  * with or does.
  */
 
-const q = (root, sel) => root.querySelector(sel);
-const text = (el) => el?.textContent.replace(/\s+/g, ' ').trim();
 /** An element's words as read: each leaf's text, joined by a space. */
 const words = (el) => [...el.querySelectorAll('*')].filter(n => !n.children.length).map(n => n.textContent.trim()).filter(Boolean).join(' ');
 
@@ -166,18 +163,16 @@ describe('what the screen lists', () => {
         expect(moveEffectText(enemyMovesOf({ moves: [{ name: 'X', effectId: 'emu_flutter' }] })[0])).toBe('Flutter on the hero, for the fight');
     });
 
-    it('the enemy card: the hit with each type\'s glyph, and a Moves row', () => {
+    it('the enemy at rest (from its card): the hit with each type\'s glyph, and its attacks', () => {
         GameState.initNew();
-        const card = enemyCardView('emu_chicken');
-        expect(card.hitTypes).toEqual(['stab', 'slash']);
-        const root = render(React.createElement(EnemyCardRows, { card })).container;
-        expect([...root.querySelectorAll('[data-enemy-card-hit] [data-glyph]')].length).toBe(2);
-        expect([...root.querySelectorAll('[data-enemy-card-move]')].map(words)).toEqual([
-            '33.3% Peck Stab', '33.3% Scratch Slash', '33.3% Flutter Flutter on itself, for one attack'
-        ]);
+        expect(enemyInspectView('emu_chicken').enemy.hitTypes).toEqual(['stab', 'slash']);
+        const root = render(React.createElement(EnemyInspectPanel, { typeId: 'emu_chicken', onClose: () => {} })).container;
+        expect(root.querySelectorAll('[data-fight-stat="hit"] [data-fight-side="enemy"] [data-glyph]')).toHaveLength(2);
+        expect([...root.querySelectorAll('[data-fight-move]')].map(e => e.getAttribute('data-fight-move'))).toEqual(['Peck', 'Scratch', 'Flutter']);
+        expect([...root.querySelectorAll('[data-fight-move-chance]')].map(e => e.textContent)).toEqual(['33.3%', '33.3%', '33.3%']);
     });
 
-    it('chances: three moves add to 100, a single move reads 100%, the card and the window say the same', () => {
+    it('chances: three moves add to 100, a single move reads 100%, and the window says so', () => {
         const three = movesView(enemyMovesOf({ moves: [{ name: 'A', weight: 2 }, { name: 'B', weight: 1 }, { name: 'C', weight: 1 }] }));
         expect(three.map(m => m.chance)).toEqual(['50%', '25%', '25%']);
         expect(three.reduce((sum, m) => sum + m.share, 0)).toBe(100);
@@ -188,20 +183,8 @@ describe('what the screen lists', () => {
         const win = render(React.createElement(FightPanelView, {
             view, fights: { current: KIT_CURRENT, last: null }, onClose: () => {}, logOpen: false, onToggleLog: () => {}, tab: 'this', onTab: () => {}
         })).container;
-        const card = render(React.createElement(EnemyCardRows, { card: { ...enemyCardView('emu_chicken'), moves: three } })).container;
         const chances = (root, sel) => [...root.querySelectorAll(sel)].map(e => e.textContent);
         expect(chances(win, '[data-fight-move-chance]')).toEqual(['50%', '25%', '25%']);
-        expect(chances(card, '[data-enemy-card-move-chance]')).toEqual(['50%', '25%', '25%']);
-    });
-
-    it('an enemy without moves keeps its card as it was: one Crush glyph and its name, no Moves row', () => {
-        GameState.initNew();
-        const card = enemyCardView('token_goblin') || enemyCardView('emu_chicken');
-        const plain = { ...card, hitType: 'crush', hitTypes: ['crush'], moves: null };
-        const root = render(React.createElement(EnemyCardRows, { card: plain })).container;
-        expect(text(q(root, '[data-enemy-card-hit]'))).toBe(`${plain.hit}Crush`);
-        expect(root.querySelectorAll('[data-enemy-card-hit] [data-glyph]')).toHaveLength(1);
-        expect(q(root, '[data-enemy-card-moves]')).toBeNull();
     });
 
     it('the window: each attack reads icon, name and chance only, no type and no just used; its hit shows each type', () => {
@@ -304,7 +287,7 @@ describe('what the screen lists', () => {
         for (const key of ['fight.log.enemyMoveHits', 'fight.log.enemyMoveCrits', 'fight.log.enemyMoveMisses', 'fight.log.enemyUsesMove',
             'fight.moves.unnamed', 'fight.moves.selfAttack', 'fight.moves.selfThisAttack', 'fight.moves.selfFight', 'fight.moves.selfStatus',
             'fight.moves.heroAttack', 'fight.moves.heroThisAttack', 'fight.moves.heroFight', 'fight.moves.heroStatus', 'fight.moves.noHit',
-            'fight.moves.share', 'fight.moves.lastMove', 'fight.tip.enemyMoves', 'fight.card.moves']) {
+            'fight.moves.share', 'fight.moves.lastMove', 'fight.tip.enemyMoves']) {
             expect(t(key, { n: 1 }), key).not.toBe(key);
         }
     });

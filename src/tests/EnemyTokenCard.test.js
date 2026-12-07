@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeAll, afterAll, afterEach, beforeEach, vi } from 'vitest';
 import React from 'react';
-import { render, cleanup } from '@testing-library/react';
+import { render, cleanup, fireEvent } from '@testing-library/react';
 import { DndContext } from '@dnd-kit/core';
 import { GameState } from '../state/GameState.js';
 import * as BoardState from '../systems/board/BoardState.js';
@@ -19,6 +19,8 @@ import { registerEffects } from '../config/registries/effectRegistry.js';
 import { getEnemyProfile } from '../config/registries/enemyProfile.js';
 import { TokenCard } from '../ui/components/board/TokenCard.jsx';
 import { tokenCardModel, CARD_BLOCK, enemyKindsOnCard } from '../ui/components/board/tokenCard.js';
+import { fightWindows, resetFightPanels, enemyInspectKey } from '../ui/components/combat/fightPanelStore.js';
+import { FightPanelPopup } from '../ui/components/combat/FightPanelPopup.jsx';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
     notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
@@ -30,8 +32,8 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 
 /**
  * An enemy's Token card (owner 2026-11-29): level, style, health, XP, Loot and Rare Loot, its kinds'
- * names once the guild has fought one of it, the dial last. Its hit, moves, resistances and attack
- * speed are the fight window's, never the card's.
+ * names from the start, the dial last. Its hit, moves, resistances and attack speed are the fight
+ * window's, never the card's: a button on the card opens that window on the enemy at rest.
  */
 
 registerEffects({ etc_flutter: { id: 'etc_flutter', name: 'Flutter', statements: [] } });
@@ -110,15 +112,16 @@ describe('the model: every field, read from the enemy', () => {
         expect(drops.map(d => [d.itemId, d.min, d.max, d.chance])).toEqual([['item_bones', 1, 2, 100], ['item_copper_ore', 1, 1, 30]]);
     });
 
-    it('⭐ kinds are hidden until one has been fought, then named', () => {
-        expect(combatBlock().kinds).toBeNull();
+    it('⭐ kinds are named from the start, before one has ever been fought', () => {
+        expect(GameState.state.collection.discoveredEnemies.etc_hen).toBeUndefined();
+        expect(combatBlock().kinds).toEqual(['Brute', 'Nimble']);
         fightOne();
         expect(combatBlock().kinds).toEqual(['Brute', 'Nimble']);
     });
 
-    it('an enemy with no kinds, fought, says it has none (an empty list, not hidden)', () => {
-        expect(enemyKindsOnCard({ kinds: [] }, true)).toEqual([]);
-        expect(enemyKindsOnCard({ kinds: ['effect_brute'] }, false)).toBeNull();
+    it('an enemy with no kinds says it has none (an empty list, not hidden)', () => {
+        expect(enemyKindsOnCard({ kinds: [] })).toEqual([]);
+        expect(enemyKindsOnCard({ kinds: ['effect_brute'] }).map(k => k.name)).toEqual(['Brute']);
     });
 });
 
@@ -139,15 +142,43 @@ describe('the card as drawn', () => {
         }
         expect(root.textContent).not.toContain('Peck');
         expect(root.querySelectorAll('[data-card-block="drops"] [data-item-bar]')).toHaveLength(2);
+        // Each Loot row hovers with its item's full tooltip.
+        expect([...root.querySelectorAll('[data-card-block="drops"] [data-item-bar]')].map(r => r.getAttribute('data-item-tip')))
+            .toEqual(['item_bones', 'item_copper_ore']);
     });
 
-    it('⭐ its kinds are one short line of names once one has been fought, nothing before', () => {
+    it('⭐ its kinds are one short line of names, before one has ever been fought', () => {
         const hen = put('etc_hen');
         const first = mountCard(hen.id);
-        expect(q(first.container, '[data-card-kinds]')).toBeNull();
-        fightOne();
-        first.rerender(h(DndContext, null, h(TokenCard, { typeId: 'etc_hen', instanceId: hen.id })));
         expect(text(q(first.container, '[data-card-kinds]'))).toBe('Kinds: Brute, Nimble');
+    });
+
+    it('⭐ its Fight stats button opens the fight window on the enemy at rest: its side, no hero, no log', () => {
+        resetFightPanels();
+        const hen = put('etc_hen');
+        const root = render(h(React.Fragment, null,
+            h(DndContext, null, h(TokenCard, { typeId: 'etc_hen', instanceId: hen.id, onClose: () => {} })),
+            h(FightPanelPopup))).container;
+        const button = q(root, '[data-card-fight-stats]');
+        expect(button.getAttribute('data-card-fight-stats')).toBe('etc_hen');
+        expect(q(root, '[data-fight-panel]')).toBeNull();
+        fireEvent.click(button);
+        expect(fightWindows().map(w => [w.heroId, w.enemyTypeId])).toEqual([[enemyInspectKey('etc_hen'), 'etc_hen']]);
+        const panel = document.querySelector('[data-fight-inspect="etc_hen"]');
+        expect(panel).not.toBeNull();
+        expect(panel.querySelector('[data-fight-fighter="hero"]')).toBeNull();
+        expect(panel.querySelector('[data-fight-log]')).toBeNull();
+        expect(panel.querySelector('[data-fight-log-toggle]')).toBeNull();
+        expect([...panel.querySelectorAll('[data-fight-move]')].map(e => e.getAttribute('data-fight-move'))).toEqual(['Peck', 'Flutter']);
+        expect([...panel.querySelectorAll('[data-fight-kind]')].map(e => e.getAttribute('data-fight-kind'))).toEqual(['effect_brute', 'effect_nimble']);
+        // The card stays light: the numbers are the window's alone.
+        expect(q(root, '[data-card-block="stats"]').textContent).not.toContain('Peck');
+        resetFightPanels();
+    });
+
+    it('the button is only on a card opened from the mat', () => {
+        const hen = put('etc_hen');
+        expect(q(mountCard(hen.id).container, '[data-card-fight-stats]')).toBeNull();
     });
 
     it('off the mat (no instance) the card shows no fight rows either', () => {

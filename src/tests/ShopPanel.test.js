@@ -485,6 +485,8 @@ describe('the Shop panel', () => {
         expect(r.textContent).not.toMatch(/Need/);
         const pill = r.querySelector('[data-shop-pill="item_oak_wood"]');
         expect(pill.getAttribute('data-short')).toBe('true');
+        // A price hovers with its item's full tooltip.
+        expect(pill.getAttribute('data-item-tip')).toBe('item_oak_wood');
         expect(pill.textContent).toBe('3/10');
         expect(pill.querySelector('.text-gi-danger')).not.toBeNull();
     });

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import React from 'react';
-import { render, cleanup } from '@testing-library/react';
+import { render, cleanup, fireEvent } from '@testing-library/react';
 import { GameState } from '../state/GameState.js';
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import { generateHero } from '../systems/hero/HeroGenerator.js';
@@ -15,6 +15,8 @@ import { itemInfoFacts } from '../ui/components/drawer/ItemInfo.jsx';
 import { itemTypeLabel } from '../ui/components/drawer/ItemTip.jsx';
 import { tagExplanation } from '../ui/components/drawer/itemTags.js';
 import { slotDoseTip } from '../ui/components/dock/slotDoseTip.js';
+import { TipLayer } from '../ui/components/base/Tooltip.jsx';
+import { ItemHoverTip } from '../ui/components/drawer/ItemHoverTip.jsx';
 import { SCROLL_CYCLES, SCROLL_FIGHTS } from '../config/loopConstants.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
@@ -67,16 +69,25 @@ describe('the loadout grid shows the scroll beside the drink', () => {
         expect(slot.textContent).toContain('7');
     });
 
-    it('hovering a scroll under way says how many cycles it has left', () => {
+    it('⭐ hovering a scroll under way shows the item\'s full tooltip, with how many cycles it has left under it', () => {
         hero.equipment[1] = 'ui_sc_scroll';
         hero.drinkCycles = { ui_sc_scroll: 18 };
         InventoryManager.addItem('ui_sc_scroll', 2);
-        const { container } = render(h(DeckDndProvider, null, h(DockEquipmentGrid, { heroId: hero.id })));
-        expect(container.querySelector('[data-equip-slot="1"]').getAttribute('data-tip')).toBe('Scroll of Forestry: 18 cycles left');
-        // No dose under way, no tip: the slot reads as it did.
+        const { container } = render(h(React.Fragment, null, h(TipLayer, { itemTip: ItemHoverTip }),
+            h(DeckDndProvider, null, h(DockEquipmentGrid, { heroId: hero.id }))));
+        const slot = container.querySelector('[data-equip-slot="1"]');
+        expect(slot.getAttribute('data-item-tip')).toBe('ui_sc_scroll');
+        expect(slot.getAttribute('data-item-note')).toBe('Scroll of Forestry: 18 cycles left');
+        fireEvent.pointerOver(slot.querySelector('img') || slot);
+        const tip = document.querySelector('[data-item-tip-layer="ui_sc_scroll"]');
+        expect(tip.querySelector('[data-item-info-name]').textContent).toBe('Scroll of Forestry');
+        expect(tip.querySelector('[data-item-tip-note]').textContent).toBe('Scroll of Forestry: 18 cycles left');
+        // No dose under way: the item's tooltip alone.
         hero.drinkCycles = { ui_sc_scroll: 0 };
         cleanup();
         const again = render(h(DeckDndProvider, null, h(DockEquipmentGrid, { heroId: hero.id }))).container;
+        expect(again.querySelector('[data-equip-slot="1"]').getAttribute('data-item-tip')).toBe('ui_sc_scroll');
+        expect(again.querySelector('[data-equip-slot="1"]').hasAttribute('data-item-note')).toBe(false);
         expect(again.querySelector('[data-equip-slot="1"]').hasAttribute('data-tip')).toBe(false);
     });
 });

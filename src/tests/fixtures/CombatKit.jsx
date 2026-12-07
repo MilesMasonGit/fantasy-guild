@@ -9,12 +9,10 @@ import { SpeechFrame } from '../../ui/components/board/SpeechFrame.jsx';
 import { CHIP, CHIP_PX, MAT_BAR } from '../../ui/components/board/healthBar.js';
 import { buildFloat } from '../../ui/components/board/fx/fightFloats.js';
 import { FightPanelView } from '../../ui/components/combat/FightPanel.jsx';
-import { EnemyCardRows } from '../../ui/components/combat/EnemyCard.jsx';
 import { FightTabView } from '../../ui/components/combat/FightTab.jsx';
 import { placeSplashLines } from '../../ui/components/combat/splashPlace.js';
-import { PixelFrame, FRAME_KIND } from '../../ui/components/base/PixelFrame.jsx';
 import { glyphSrc, GLYPH_COLOUR } from '../../ui/components/combat/combatGlyphs.js';
-import { KIT_FIGHTS, KIT_FLOATS, KIT_CARDS, KIT_TABS, kitPanelView } from './combatKit.js';
+import { KIT_FIGHTS, KIT_FLOATS, KIT_TABS, kitPanelView } from './combatKit.js';
 
 /** What is splashed on each tab's faces: a hit on the enemy mid-fight, nothing after the win. */
 const KIT_TAB_LANDED = Object.freeze([
@@ -86,22 +84,9 @@ const Panels = () => {
     );
 };
 
-/** The enemy card, fought (its kinds) and never fought. */
-const Cards = () => (
-    <div className="flex flex-wrap items-start gap-4" data-kit-combat="cards">
-        {KIT_CARDS.map(card => (
-            <PixelFrame key={card.typeId} kind={FRAME_KIND.CHAMFER} frameClassName="p-0.5 leading-snug text-white" style={{ width: 280 }}>
-                <div className="ui-text-title font-bold text-gi-gold">{card.name}</div>
-                <EnemyCardRows card={card} />
-            </PixelFrame>
-        ))}
-    </div>
-);
-
 export const CombatKit = () => (
     <div className="flex flex-col gap-3" data-kit-combat-screen>
         <MatPieces />
         <Panels />
-        <Cards />
     </div>
 );

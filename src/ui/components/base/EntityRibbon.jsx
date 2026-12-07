@@ -6,6 +6,7 @@ import { TokenSprite, TOKEN_SURFACE } from './TokenSprite.jsx';
 import { formatCompact, chanceText } from '../../../utils/Formatters.js';
 import { Sparkles } from 'lucide-react';
 import { PixelGlyph } from './PixelGlyph.jsx';
+import { itemTipProps } from './Tooltip.jsx';
 
 /**
  * EntityRibbon: standard minimalist ribbon row for items, tokens and loot.
@@ -19,6 +20,7 @@ import { PixelGlyph } from './PixelGlyph.jsx';
  * given. `icon` replaces the sprite (a skill's icon). `badge` stands just before the count (a
  * small mark). `wrap` lets a long name run onto a second line instead of being cut off (a narrow
  * card); the subtitle is always cut off, with the full text in the hover tip (`title`).
+ * An item's row hovers with the item's full tooltip (`itemTipProps`), `title` as its note under it.
  * Other props (data attributes, `style`) go on the bar.
  */
 export const EntityRibbon = ({
@@ -39,6 +41,7 @@ export const EntityRibbon = ({
     isDiscovered = true,
     // Optional game tooltip on hover (`data-tip`). Defaults to the entity's name (a long one is
     // cut off); pass a sentence when the row needs explaining rather than naming, or `null` for none.
+    // On an item's row the item's full tooltip shows instead, with a sentence here as its note.
     title,
     size = 'md',
     onClick,
@@ -117,6 +120,9 @@ export const EntityRibbon = ({
 
     const isInteractive = Boolean(onClick || onInspect);
 
+    const itemTip = itemDef && isDiscovered && !icon ? itemTipProps(itemDef.id, typeof title === 'string' ? title : null) : null;
+    const tip = itemTip || { 'data-tip': title === null ? undefined : (title || displayName || undefined) };
+
     // Always enable the hover chance transition if chance is provided (even for 100% /
     // guaranteed drops).
     const hasHoverChance = chance !== undefined && chance !== null && qtyDisplay !== null;
@@ -179,7 +185,7 @@ export const EntityRibbon = ({
                 isInteractive && 'cursor-pointer hover:bg-[#201b18] active:scale-[0.99]',
                 className
             )}
-            data-tip={title === null ? undefined : (title || displayName || undefined)}
+            {...tip}
         >
             {/**
              * Sprite Box: 32px base, smoothly scales to 64px (scale-[2]) overflowing the

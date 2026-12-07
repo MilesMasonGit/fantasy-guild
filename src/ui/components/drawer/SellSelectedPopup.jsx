@@ -54,7 +54,7 @@ const SellSelectedBody = ({ entries, onClose, onSold }) => {
                         return (
                             <div key={e.id} data-bank-sell-line={e.id} className="flex flex-col gap-1 pt-2 border-t border-gi-border/40">
                                 <div className="flex items-center gap-2">
-                                    <ItemIcon item={e.template} size={32} title={null} />
+                                    <ItemIcon item={e.template} size={32} />
                                     <span className="flex-1 min-w-0 truncate font-bold text-white">{e.template?.name || e.id}</span>
                                     <span className="ui-text-small text-gi-muted tabular-nums">{t('bank.sellPopup.held', { count: e.count.toLocaleString('en-US') })}</span>
                                     <span data-bank-sell-line-pay className="ui-text-small text-[var(--color-ui-gold)] tabular-nums">{coinsText(stackWorth(e.template, n))}</span>

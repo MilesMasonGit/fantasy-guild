@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { useEscapeLayer } from '../../utils/escapeLayers.js';
-import { LiveFightPanel, PANEL_W } from './FightPanel.jsx';
+import { LiveFightPanel, EnemyInspectPanel, PANEL_W } from './FightPanel.jsx';
 import {
     closeFightPanel, minimizeFightPanel, moveFightPanel, raiseFightPanel,
     useFightWindows, openFightWindows, fightWindows
@@ -110,12 +110,16 @@ const FightWindow = memo(function FightWindow({ win, z }) {
             style={{ left: placed ? win.x : -9999, top: placed ? win.y : -9999, zIndex: z, visibility: placed ? 'visible' : 'hidden' }}
             onPointerDownCapture={() => raiseFightPanel(heroId)}
         >
-            <LiveFightPanel
-                heroId={heroId}
-                onClose={() => closeFightPanel(heroId)}
-                onMinimize={() => minimizeFightPanel(heroId)}
-                onDragStart={onDragStart}
-            />
+            {win.enemyTypeId ? (
+                <EnemyInspectPanel typeId={win.enemyTypeId} onClose={() => closeFightPanel(heroId)} onDragStart={onDragStart} />
+            ) : (
+                <LiveFightPanel
+                    heroId={heroId}
+                    onClose={() => closeFightPanel(heroId)}
+                    onMinimize={() => minimizeFightPanel(heroId)}
+                    onDragStart={onDragStart}
+                />
+            )}
         </div>
     );
 });
@@ -142,7 +146,7 @@ export const FightPanelPopup = ({ onOpened = null }) => {
     useEffect(() => {
         if (!watched) return undefined;
         return onPoll(() => {
-            for (const w of fightWindows()) if (!reconcile(w.heroId)) adopt(w.heroId);
+            for (const w of fightWindows()) if (!w.enemyTypeId && !reconcile(w.heroId)) adopt(w.heroId);
         }, WINDOW_CHECK_MS);
     }, [watched]);
 

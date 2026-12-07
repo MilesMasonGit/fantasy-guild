@@ -15,7 +15,7 @@ import { levelNeed } from '../systems/core/levelNeed.js';
 
 /**
  * The recipe list a station's card flips to: level-sorted rows, hero-face dividers for permitted
- * heroes, the next two locked recipes as "???", and a search that never finds a silhouette.
+ * heroes, the next two locked recipes by name (not choosable), and a search that never finds a locked one.
  */
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
@@ -118,7 +118,7 @@ describe('recipeListFor', () => {
         expect(kinds(entries).join(' ')).not.toContain('novice');
     });
 
-    it('with nobody able to run anything, the list is the two silhouettes', () => {
+    it('with nobody able to run anything, the list is the two locked recipes', () => {
         const { entries } = recipeListFor(STATION(), { heroes: [] });
         expect(kinds(entries)).toEqual(['???2', '???10']);
     });
@@ -146,7 +146,7 @@ describe('search', () => {
         expect(kinds(entries)).toEqual(['[cook]', 'r_pie', '[chef]']);
     });
 
-    it('never matches a silhouette, even one whose output it names', () => {
+    it('never matches a locked recipe, even one whose output it names', () => {
         const { entries } = recipeListFor(STATION(), { heroes: [hero('cook', 2)], query: 'stew' });
         expect(kinds(entries)).toEqual(['r_broth', '[cook]']);
         expect(entries.some(e => e.kind === ENTRY.LOCKED)).toBe(false);
@@ -202,13 +202,16 @@ describe('RecipeList', () => {
     };
     const rowIds = () => [...document.querySelectorAll('[data-recipe-id]')].map(r => r.dataset.recipeId);
 
-    it('draws rows, dividers with faces (the worker ringed) and silhouettes, with no bands or banners', () => {
+    it('draws rows, dividers with faces (the worker ringed) and the locked recipes by name, with no bands or banners', () => {
         open();
         expect(rowIds()).toEqual(['r_broth', 'r_pie', 'r_roast']);
         expect([...document.querySelectorAll('[data-recipe-divider]')].map(d => d.dataset.recipeDivider)).toEqual(['2', '12']);
         expect(document.querySelector('[data-recipe-face="cook"]').dataset.worker).toBe('true');
         expect(document.querySelector('[data-recipe-face="chef"]').dataset.worker).toBeUndefined();
-        expect([...document.querySelectorAll('[data-recipe-locked]')].map(d => d.textContent)).toEqual(['30???', '40???']);
+        // Nothing hidden: a locked recipe reads its name, never "???".
+        expect([...document.querySelectorAll('[data-recipe-locked]')].map(d => d.textContent)).toEqual(['30Banquet', '40Feast']);
+        expect(document.body.textContent).not.toContain('???');
+        expect(document.querySelector('[data-recipe-locked="30"] [data-item-tip]').getAttribute('data-item-tip')).toBe('item_blueberry_pie');
         expect(document.querySelector('[data-threshold]')).toBeNull();
         expect(document.body.textContent).not.toContain('more skilled');
     });
@@ -219,6 +222,10 @@ describe('RecipeList', () => {
         expect(row.textContent).toContain('Blueberry Pie');
         expect(row.textContent).not.toMatch(/\bPie\b.*\bPie\b.*\bPie\b/);
         expect(row.querySelector('[data-recipe-input="item_blueberry"]').dataset.short).toBe('true');
+        // Its ingredients and what it makes hover with their items' full tooltips, have and need under an ingredient's.
+        expect(row.querySelector('[data-recipe-input="item_blueberry"]').getAttribute('data-item-tip')).toBe('item_blueberry');
+        expect(row.querySelector('[data-recipe-input="item_blueberry"]').getAttribute('data-item-note')).toMatch(/^Have \d+, need \d+/);
+        expect(row.querySelector('[data-recipe-output]').closest('[data-item-tip]').getAttribute('data-item-tip')).toBe('item_blueberry_pie');
         expect(row.querySelector('[data-recipe-xp]').textContent).toBe('+12 XP');
         expect(row.querySelector('[data-recipe-time]').textContent).toBe('6s');
     });
@@ -286,12 +293,12 @@ describe('RecipeList', () => {
         expect(onChoose).toHaveBeenCalledWith('r_pie');
     });
 
-    it('silhouettes are not buttons', () => {
+    it('locked recipes are not buttons', () => {
         open();
         for (const el of document.querySelectorAll('[data-recipe-locked]')) expect(el.tagName).not.toBe('BUTTON');
     });
 
-    it('the search box filters rows and drops the silhouettes', () => {
+    it('the search box filters rows and drops the locked recipes', () => {
         open();
         fireEvent.change(document.querySelector('[data-recipe-search]'), { target: { value: 'carrot' } });
         expect(rowIds()).toEqual(['r_broth', 'r_roast']);
@@ -320,7 +327,7 @@ describe('RecipeList', () => {
 });
 
 describe('a recipe row’s level', () => {
-    it('hovers with the level writer’s words and icon, on a row and on a silhouette', () => {
+    it('hovers with the level writer’s words and icon, on a row and on a locked recipe', () => {
         GameState.state.heroes = [hero('cook', 2)];
         render(React.createElement(RecipeList, { def: STATION(), heroes: GameState.state.heroes, workerId: 'cook', onChoose: () => {} }));
         fireEvent.pointerEnter(document.querySelector('[data-recipe-level]'), { clientX: 10, clientY: 10 });

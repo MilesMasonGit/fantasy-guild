@@ -4,6 +4,7 @@ import { cn } from '../../utils/cn.js';
 import { getItem } from '../../../config/registries/itemRegistry.js';
 import { getTokenType } from '../../../config/registries/tokenRegistry.js';
 import { PixelGlyph } from './PixelGlyph.jsx';
+import { itemTipProps } from './Tooltip.jsx';
 
 /**
  * ItemIcon Component
@@ -14,8 +15,9 @@ import { PixelGlyph } from './PixelGlyph.jsx';
  * @param {number} props.size - Pixel size (default 32)
  * @param {boolean} props.isDiscovered - Whether the item is discovered (default true)
  * @param {string} props.className - Additional classes
- * @param {string|null} [props.title] - The game tooltip on hover (`data-tip`), the item's name by
- *   default; `null` for none, where the name is written beside it or a Tooltip around it says it.
+ * @param {string|null} [props.title] - The tooltip on hover: by default an item's full tooltip
+ *   (`itemTipProps`, the Bank tile's), or the name of anything else; a string for a plain line
+ *   (`data-tip`); `null` for none, where what holds the icon carries the item's tooltip itself.
  */
 export const ItemIcon = ({ item, size = 32, isDiscovered = true, className, title }) => {
     const [hasError, setHasError] = useState(false);
@@ -60,11 +62,17 @@ export const ItemIcon = ({ item, size = 32, isDiscovered = true, className, titl
         name = resolvedItem;
     }
 
+    const itemId = typeof resolvedItem === 'object' && resolvedItem?.id && getItem(resolvedItem.id) ? resolvedItem.id : null;
+    const tip = title === null ? {}
+        : title ? { 'data-tip': title }
+            : itemId ? itemTipProps(itemId)
+                : { 'data-tip': name || undefined };
+
     if (!spritePath || hasError) {
         return (
             <div
                 className={cn("flex items-center justify-center select-none bg-black/20 text-gray-500", sizeClass, className)}
-                data-tip={title === null ? undefined : (title || name || undefined)}
+                {...tip}
             >
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ width: '50%', height: '50%', opacity: 0.4 }}>
                     <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
@@ -78,7 +86,7 @@ export const ItemIcon = ({ item, size = 32, isDiscovered = true, className, titl
     return (
         <div
             className={cn("relative flex items-center justify-center overflow-hidden", sizeClass, className)}
-            data-tip={title === null ? undefined : (title || name || undefined)}
+            {...tip}
         >
             <img
                 src={spritePath}

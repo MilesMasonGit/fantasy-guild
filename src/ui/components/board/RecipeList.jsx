@@ -3,7 +3,7 @@ import { useEscapeLayer } from '../../utils/escapeLayers.js';
 import { cn } from '../../utils/cn.js';
 import { ItemIcon } from '../base/ItemIcon.jsx';
 import { TokenSprite, TOKEN_SURFACE } from '../base/TokenSprite.jsx';
-import { Tooltip } from '../base/Tooltip.jsx';
+import { Tooltip, itemTipProps } from '../base/Tooltip.jsx';
 import { PixelGlyph } from '../base/PixelGlyph.jsx';
 import { recipeListFor, ENTRY } from '../../../systems/board/RecipeList.js';
 import { skillLabel } from './recipeText.js';
@@ -15,10 +15,12 @@ import { lengthText, chanceText } from '../../../utils/Formatters.js';
 import { t } from '../../../i18n/index.js';
 import { levelNeed } from '../../../systems/core/levelNeed.js';
 import { SkillIconText } from '../base/SkillIconText.jsx';
+import { getItem } from '../../../config/registries/itemRegistry.js';
+import { tokenName } from '../../../config/registries/tokenRegistry.js';
 
 /**
  * The recipe list a station's or Foundation's card flips to: one row per recipe, level first,
- * a hero-face divider at each permitted hero's level, the next locked recipes as "???", and a
+ * a hero-face divider at each permitted hero's level, the next locked recipes named but greyed, and a
  * search over inputs and outputs. One click on a row chooses it, except on an ingredient: that is
  * its own target (its own white outline, the row's goes out) and opens the ingredient's page in the
  * Encyclopedia, when the card gives `onLookUp`. Rows never wrap or cut off: the card grows to the
@@ -45,33 +47,37 @@ const OutputIcon = ({ out, dim = false }) => (
         : <ItemIcon item={out.itemId} size={32} title={null} className={dim ? 'opacity-60' : undefined} />
 );
 
+/** An output's hover: an item's full tooltip with `note` under it, else a built Token's name and `note`. */
+const OutputTip = ({ out, note = null, children }) => (out.tokenId
+    ? <Tooltip title={out.name} lines={note ? [note] : undefined}>{children}</Tooltip>
+    : <span {...itemTipProps(out.itemId, note)} className="inline-flex">{children}</span>);
+
 /**
- * An input: sprite and have/need, red when short; its hover names it. With `onLookUp` it is a link
- * of its own inside the row: hovering it outlines it and not the row, and a click opens its page
- * without choosing the recipe.
+ * An input: sprite and have/need, red when short; its hover is the item's tooltip with the have
+ * and need under it. With `onLookUp` it is a link of its own inside the row: hovering it outlines
+ * it and not the row, and a click opens its page without choosing the recipe.
  */
 const InputPill = ({ input, onLookUp, onHover }) => {
     const [hover, setHover] = useState(false);
     const lit = (on) => { setHover(on); onHover?.(on); };
     const have = `Have ${input.have.toLocaleString('en-US')}, need ${input.need.toLocaleString('en-US')}`;
     return (
-        <Tooltip title={input.name} lines={onLookUp ? [have, t('encyclopedia.ingredientTip'), t('encyclopedia.ingredientBack')] : [have]}>
-            <span
-                data-recipe-input={input.itemId}
-                data-short={input.short ? 'true' : undefined}
-                data-recipe-input-link={onLookUp ? 'true' : undefined}
-                role={onLookUp ? 'link' : undefined}
-                aria-label={onLookUp ? `${input.name}: ${t('encyclopedia.ingredientTip')}` : undefined}
-                onClick={onLookUp ? (e) => { e.stopPropagation(); onLookUp(input.itemId); } : undefined}
-                onPointerEnter={onLookUp ? () => lit(true) : undefined}
-                onPointerLeave={onLookUp ? () => lit(false) : undefined}
-                className="inline-flex items-center gap-0.5 tabular-nums"
-                style={onLookUp && hover ? { outline: `2px solid ${WHITE}`, outlineOffset: 0 } : undefined}
-            >
-                <ItemIcon item={input.itemId} size={32} title={null} />
-                <span style={{ color: input.short ? RED : undefined }}>{input.have.toLocaleString('en-US')}/{input.need.toLocaleString('en-US')}</span>
-            </span>
-        </Tooltip>
+        <span
+            {...itemTipProps(input.itemId, onLookUp ? [have, t('encyclopedia.ingredientTip'), t('encyclopedia.ingredientBack')] : [have])}
+            data-recipe-input={input.itemId}
+            data-short={input.short ? 'true' : undefined}
+            data-recipe-input-link={onLookUp ? 'true' : undefined}
+            role={onLookUp ? 'link' : undefined}
+            aria-label={onLookUp ? `${input.name}: ${t('encyclopedia.ingredientTip')}` : undefined}
+            onClick={onLookUp ? (e) => { e.stopPropagation(); onLookUp(input.itemId); } : undefined}
+            onPointerEnter={onLookUp ? () => lit(true) : undefined}
+            onPointerLeave={onLookUp ? () => lit(false) : undefined}
+            className="inline-flex items-center gap-0.5 tabular-nums"
+            style={onLookUp && hover ? { outline: `2px solid ${WHITE}`, outlineOffset: 0 } : undefined}
+        >
+            <ItemIcon item={input.itemId} size={32} title={null} />
+            <span style={{ color: input.short ? RED : undefined }}>{input.have.toLocaleString('en-US')}/{input.need.toLocaleString('en-US')}</span>
+        </span>
     );
 };
 
@@ -94,23 +100,23 @@ const RequirementBar = ({ req }) => {
 };
 
 const OutputHeadline = ({ out }) => (
-    <Tooltip title={out.name}>
+    <OutputTip out={out}>
         <span data-recipe-output={out.itemId || out.tokenId} className="inline-flex items-center gap-1 font-bold text-white">
             <OutputIcon out={out} />
             <span className="tabular-nums">{qtyText(out.min, out.max)}</span>
             <span>{out.name}</span>
         </span>
-    </Tooltip>
+    </OutputTip>
 );
 
 const Byproduct = ({ out }) => (
-    <Tooltip title={out.name} lines={out.chance != null ? [`${chanceText(out.chance)} base chance each craft`] : undefined}>
+    <OutputTip out={out} note={out.chance != null ? `${chanceText(out.chance)} base chance each craft` : null}>
         <span data-recipe-byproduct={out.itemId || out.tokenId} className="inline-flex items-center gap-0.5 ui-text-small text-gi-muted">
             <OutputIcon out={out} dim />
             <span>{out.name}</span>
             {out.chance != null && <span className="tabular-nums">{chanceText(out.chance)} base</span>}
         </span>
-    </Tooltip>
+    </OutputTip>
 );
 
 /** A crop's grow time and how many harvests it gives once ripe. */
@@ -194,22 +200,22 @@ const RecipeLevel = ({ level, skill, children }) => {
     );
 };
 
-/** A recipe no one in the guild can run yet: its level and a "???" silhouette. Not choosable. */
+/** A recipe no one in the guild can run yet: its level, what it makes and its name, greyed. Not choosable. */
 const LockedRow = ({ entry, skill }) => {
     const out = (entry.recipe?.outputs || []).find(o => o?.itemId || o?.tokenId);
+    const outName = out ? (out.tokenId ? tokenName(out.tokenId) : getItem(out.itemId)?.name) : null;
+    const name = entry.recipe?.name || outName || entry.recipe?.id || '';
     return (
         <div data-recipe-locked={entry.level} aria-disabled="true" className="flex items-center gap-2 px-1.5 py-0.5 whitespace-nowrap ui-text-body text-gi-muted">
             <RecipeLevel level={entry.level} skill={skill}>
                 <span className="w-6 shrink-0 text-right tabular-nums font-bold">{entry.level}</span>
             </RecipeLevel>
             {out && (
-                <span style={{ filter: 'brightness(0)', opacity: 0.7 }} className="inline-flex">
-                    {out.tokenId
-                        ? <TokenSprite typeId={out.tokenId} surface={TOKEN_SURFACE.CATALOGUE} alt="" />
-                        : <ItemIcon item={out.itemId} size={32} title={null} />}
-                </span>
+                <OutputTip out={{ ...out, name: outName || '' }}>
+                    <OutputIcon out={out} dim />
+                </OutputTip>
             )}
-            <span className="font-bold">???</span>
+            <span data-recipe-locked-name className="font-bold">{name}</span>
         </div>
     );
 };

@@ -63,7 +63,7 @@ describe('a worn piece the hero is below the level of', () => {
         const view = grid();
         const sword = view.container.querySelector('[data-equip-slot="0"]');
         expect(sword.querySelector('[data-equip-unmet]')).not.toBeNull();
-        expect(sword.getAttribute('data-tip')).toMatch(/Melee 15/);
+        expect(sword.getAttribute('data-item-note')).toMatch(/Melee 15/);
         expect(view.container.querySelector('[data-equip-slot="1"] [data-equip-unmet]')).toBeNull();
     });
 

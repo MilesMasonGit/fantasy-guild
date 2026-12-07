@@ -3,7 +3,6 @@ import { EntityRibbon } from '../base/EntityRibbon.jsx';
 import { ItemIcon } from '../base/ItemIcon.jsx';
 import { TargetChoice, TargetList } from './TargetSelector.jsx';
 import { Section, Heading } from './cardParts.jsx';
-import { getItem } from '../../../config/registries/itemRegistry.js';
 import { chanceText } from '../../../utils/Formatters.js';
 import { lookUpRibbon } from '../encyclopedia/encyclopediaLink.js';
 import { t } from '../../../i18n/index.js';
@@ -16,7 +15,6 @@ import { t } from '../../../i18n/index.js';
  */
 
 const GOLD = 'var(--color-ui-gold)';
-const itemName = (id) => getItem(id)?.name || id;
 
 /** A camp as the target selector shows it: its name and the Crime level a thief is measured against. */
 const campTarget = (camp) => ({ ...camp, sub: camp.crimeLevel != null ? t('hideoutCard.crimeLevel', { level: camp.crimeLevel }) : null });
@@ -97,7 +95,7 @@ export const CampList = ({ block, onChoose, onBack }) => (
                 <>
                     {o.guarded && <span data-camp-guarded className="ui-text-small" style={{ color: GOLD }}>{t('hideoutCard.guarded')}</span>}
                     <span className="flex items-center gap-0.5">
-                        {o.steals.map(id => <ItemIcon key={id} item={id} size={24} title={itemName(id)} />)}
+                        {o.steals.map(id => <ItemIcon key={id} item={id} size={24} />)}
                     </span>
                 </>
             )

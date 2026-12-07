@@ -132,33 +132,60 @@ const TipBox = forwardRef(function TipBox({ title, lines = [], content, maxWidth
 /** The attribute that gives a plain element a one-line game tooltip (`TipLayer`). */
 export const TIP_ATTR = 'data-tip';
 
+/** The attribute that gives an element an item's full tooltip, by the item's id (`TipLayer`). */
+export const ITEM_TIP_ATTR = 'data-item-tip';
+/** Lines under an item's tooltip, one to a line break: the place's own note ("3 cycles left"). */
+export const ITEM_NOTE_ATTR = 'data-item-note';
+
 /**
- * The element whose `data-tip` speaks for `target`: the nearest one up its tree. An empty
- * `data-tip` stops the search, so a control can keep an outer element's tip off itself.
+ * The one way to give an element an item's full tooltip (the Bank tile's): spread these on it.
+ * `note` is a line or a list of lines shown under the item's own; empty ones are left out.
  */
-export function tipOwner(target) {
-    const el = target?.closest?.(`[${TIP_ATTR}]`);
-    return el && el.getAttribute(TIP_ATTR) ? el : null;
+export function itemTipProps(itemId, note = null) {
+    if (!itemId) return {};
+    const lines = (Array.isArray(note) ? note : [note]).filter(Boolean);
+    return lines.length
+        ? { [ITEM_TIP_ATTR]: itemId, [ITEM_NOTE_ATTR]: lines.join('\n') }
+        : { [ITEM_TIP_ATTR]: itemId };
 }
 
 /**
- * The one listener behind every `data-tip`: the game's tooltip, at once, for whatever plain
- * element under the pointer carries one, so a control needs one attribute where it used to need
- * a browser `title`. Mounted once at the root. Like `Tooltip`: never for touch, hidden while a
- * button is held, and after a press it stays hidden until the pointer moves to another element.
+ * The element whose `data-tip` or `data-item-tip` speaks for `target`: the nearest one up its
+ * tree. An empty `data-tip` stops the search, so a control can keep an outer element's tip off itself.
  */
-export const TipLayer = () => {
+export function tipOwner(target) {
+    const el = target?.closest?.(`[${TIP_ATTR}],[${ITEM_TIP_ATTR}]`);
+    return el && (el.getAttribute(ITEM_TIP_ATTR) || el.getAttribute(TIP_ATTR)) ? el : null;
+}
+
+/** What an owner's tip says, as one string that changes when the tip does. */
+const tipKey = (el) => (el ? `${el.getAttribute(ITEM_TIP_ATTR) || ''}|${el.getAttribute(ITEM_NOTE_ATTR) || ''}|${el.getAttribute(TIP_ATTR) || ''}` : null);
+
+/**
+ * The one listener behind every `data-tip` and `data-item-tip`: the game's tooltip, at once, for
+ * whatever plain element under the pointer carries one, so a control needs one attribute where it
+ * used to need a browser `title`. Mounted once at the root. Like `Tooltip`: never for touch, hidden
+ * while a button is held, and after a press it stays hidden until the pointer moves to another element.
+ * `itemTip` draws an item's tooltip (`{ itemId, note }`); it is handed in from the root because the
+ * item's layout sits above this file. Without it an item's tip falls back to its plain `data-tip`.
+ */
+export const TipLayer = ({ itemTip: ItemTipContent = null }) => {
     const [tip, setTip] = useState(null);
     useEffect(() => {
         let current = null;
         let currentText = null;
         let pressed = null;
         const show = (el) => {
-            const text = el ? el.getAttribute(TIP_ATTR) : null;
+            const text = tipKey(el);
             if (el === current && text === currentText) return;
             current = el;
             currentText = text;
-            setTip(el ? { el, text } : null);
+            setTip(el ? {
+                el,
+                text: el.getAttribute(TIP_ATTR),
+                itemId: el.getAttribute(ITEM_TIP_ATTR),
+                note: el.getAttribute(ITEM_NOTE_ATTR)
+            } : null);
         };
         const onMove = (e) => {
             if (e.pointerType === 'touch' || e.buttons) { show(null); return; }
@@ -184,6 +211,17 @@ export const TipLayer = () => {
     // An element removed under a still pointer leaves its tip up until the pointer moves; a press,
     // the usual way a control goes, has already hidden it.
     if (!tip || !tip.el.isConnected) return null;
+    if (tip.itemId && ItemTipContent) {
+        return (
+            <FloatingTip
+                content={<ItemTipContent itemId={tip.itemId} note={tip.note ? tip.note.split('\n') : null} />}
+                maxWidth={300}
+                anchor={tip.el}
+                tipProps={{ 'data-tip-layer': true, 'data-item-tip-layer': tip.itemId }}
+            />
+        );
+    }
+    if (!tip.text) return null;
     return <FloatingTip title={tip.text} anchor={tip.el} tipProps={{ 'data-tip-layer': true }} />;
 };
 
