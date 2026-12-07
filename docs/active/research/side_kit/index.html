@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Side screens: one kit</title>
+<style>
+  body { margin: 0; padding: 28px 32px; background: #15120d; color: #eee6d2; font: 18px/1.45 'Segoe UI', Arial, sans-serif; width: 2240px; }
+  h1 { font-size: 34px; margin: 0 0 6px; }
+  .lead { font-size: 20px; color: #cfc4a8; margin: 0 0 22px; max-width: 1900px; }
+  section { border: 3px solid #5a4a2a; padding: 18px 22px 22px; margin: 0 0 30px; background: #1d1912; }
+  h2 { font-size: 28px; margin: 0 0 8px; display: flex; align-items: center; gap: 14px; }
+  h3 { font-size: 20px; margin: 18px 0 8px; color: #e8c766; }
+  .letter { display: inline-block; background: #e8c766; color: #1a1206; width: 46px; height: 46px; text-align: center; line-height: 46px; font-size: 32px; font-weight: 800; }
+  ul { margin: 0 0 14px; padding-left: 22px; } li { margin: 2px 0; }
+  .screens { display: flex; gap: 22px; align-items: flex-start; margin: 8px 0; }
+  figure { margin: 0; } figcaption { font-size: 16px; color: #cfc4a8; margin-bottom: 4px; }
+  img { display: block; image-rendering: pixelated; }
+  table.pieces { border-collapse: collapse; }
+  .pieces th { text-align: left; font-size: 18px; color: #e8c766; padding: 4px 12px; }
+  .pieces td { vertical-align: top; padding: 8px 12px; border-top: 1px solid #3a3020; }
+  .pieces td.rowname { font-weight: 700; width: 190px; }
+  .pieces td:not(.rowname) { width: 500px; }
+  .cap { font-size: 15px; color: #cfc4a8; margin-top: 5px; max-width: 500px; }
+  .none { color: #8a7f68; font-style: italic; }
+  .today h2 { color: #f0a080; }
+</style></head>
+<body>
+<h1>Side screens: one kit. Pick A, B or C</h1>
+<p class="lead">The ruling: every side screen gets one title style, one tab style, one search box, and the game's own scroll arrows (the Bank's browser scrollbar goes).
+Each kit below is made only of looks the game already has, shown in the real game on the Bank, the Shop and the Encyclopedia at 1366 x 768 (a small laptop screen, where the lists overflow so the scrolling shows).
+Once you pick, the same kit goes on the Atlas, the Guild Hall and the Guidebook too. The item tiles, the cards and the page backgrounds do not change.</p>
+
+<section class="today" data-look="today">
+  <h2>Today: six screens, each its own way (2x)</h2>
+  
+<table class="pieces">
+  <tr><th></th><th>Title</th><th>Tabs</th><th>Search</th><th>Scrolling</th></tr>
+  <tr><td class="rowname">Bank</td><td><img src="cells/today_bank_title.png"><div class="cap">small white title on a strip with a line under it</div></td><td><img src="cells/today_bank_tabs.png"><div class="cap">square slots with the first item's picture; the open one has a gold edge</div></td><td><img src="cells/today_bank_search.png"><div class="cap">small box in the toolbar row</div></td><td><img src="cells/today_bank_scroll.png"><div class="cap">the browser's own scrollbar (thin bar on the right)</div></td></tr><tr><td class="rowname">Shop</td><td><img src="cells/today_shop_title.png"><div class="cap">same as the Bank</div></td><td><span class="none">none on this screen</span></td><td><span class="none">none on this screen</span></td><td><img src="cells/today_shop_scroll.png"><div class="cap">the game's arrows, left and right (only when the row is longer than the screen). Shown from a 1024-wide window: at 1366 the six cards fit, so no arrows</div></td></tr><tr><td class="rowname">Atlas</td><td><img src="cells/today_atlas_title.png"><div class="cap">the place's name in white with its flag and kind under it</div></td><td><span class="none">none on this screen</span></td><td><span class="none">none on this screen</span></td><td><span class="none">none on this screen</span><div class="cap">the game's arrows (only when the list is long; not here)</div></td></tr><tr><td class="rowname">Encyclopedia</td><td><img src="cells/today_encyclopedia_title.png"><div class="cap">white title, no strip</div></td><td><img src="cells/today_encyclopedia_tabs.png"><div class="cap">word chips; the one on has a gold edge and gold words</div></td><td><img src="cells/today_encyclopedia_search.png"><div class="cap">wide box on its own row</div></td><td><img src="cells/today_encyclopedia_scroll.png"><div class="cap">the game's arrows, thin bars</div></td></tr><tr><td class="rowname">Guild Hall (a star picked)</td><td><img src="cells/today_hall_title.png"><div class="cap">big white name, centred, under the star's picture</div></td><td><span class="none">none on this screen</span></td><td><span class="none">none on this screen</span></td><td><img src="cells/today_hall_scroll.png"><div class="cap">the game's arrows, thin bars</div></td></tr><tr><td class="rowname">Guidebook</td><td><img src="cells/today_guidebook_title.png"><div class="cap">gold capitals, spaced out, beside Limes, on a darker strip</div></td><td><img src="cells/today_guidebook_tabs.png"><div class="cap">a list down the left; the open one filled gold</div></td><td><span class="none">none on this screen</span></td><td><img src="cells/today_guidebook_scroll.png"><div class="cap">the browser's own scrollbar (in the topic list)</div></td></tr>
+</table>
+</section>
+
+<section class="kit" data-look="A">
+  <h2><span class="letter">A</span> the Bank's look on every screen</h2>
+  <ul><li><b>Title:</b> the Bank's: small white title on a strip with a line under it, X at the right</li><li><b>Tabs:</b> the Bank's square slots (40 px tall), the open one with a gold edge; word tabs (Encyclopedia) sit in the same slot boxes</li><li><b>Search:</b> the Bank's small box, in the row with the tabs</li><li><b>Scrolling:</b> the game's arrows, in their thicker bars</li></ul>
+  <div class="screens">
+    <figure><figcaption>Bank, real size</figcaption><img src="cells/A_bank_panel.png"></figure>
+    <figure><figcaption>Encyclopedia (left page), real size</figcaption><img src="cells/A_encyclopedia_panel.png"></figure>
+  </div>
+  <div class="screens">
+    <figure><figcaption>Shop, real size</figcaption><img src="cells/A_shop_panel.png"></figure>
+  </div>
+  <h3>The four pieces, 2x</h3>
+  
+<table class="pieces">
+  <tr><th></th><th>Title</th><th>Tabs</th><th>Search</th><th>Scrolling</th></tr>
+  <tr><td class="rowname">Bank</td><td><img src="cells/A_bank_title.png"></td><td><img src="cells/A_bank_tabs.png"></td><td><img src="cells/A_bank_search.png"></td><td><img src="cells/A_bank_scroll.png"></td></tr><tr><td class="rowname">Shop</td><td><img src="cells/A_shop_title.png"></td><td><span class="none">none on this screen</span></td><td><span class="none">none on this screen</span></td><td><img src="cells/A_shop_scroll.png"><div class="cap">Shown from a 1024-wide window: at 1366 the six cards fit, so no arrows</div></td></tr><tr><td class="rowname">Encyclopedia</td><td><img src="cells/A_encyclopedia_title.png"></td><td><img src="cells/A_encyclopedia_tabs.png"></td><td><img src="cells/A_encyclopedia_search.png"></td><td><img src="cells/A_encyclopedia_scroll.png"></td></tr>
+</table>
+</section>
+<section class="kit" data-look="B">
+  <h2><span class="letter">B</span> the Encyclopedia's look on every screen</h2>
+  <ul><li><b>Title:</b> the Encyclopedia's: white title, no strip or line under it</li><li><b>Tabs:</b> the Encyclopedia's chips: dark boxes, the open one with a gold edge and gold words; the Bank's tabs become chips with the item picture</li><li><b>Search:</b> the Encyclopedia's wide box, on its own row under the title</li><li><b>Scrolling:</b> the game's arrows, in their thin bars</li></ul>
+  <div class="screens">
+    <figure><figcaption>Bank, real size</figcaption><img src="cells/B_bank_panel.png"></figure>
+    <figure><figcaption>Encyclopedia (left page), real size</figcaption><img src="cells/B_encyclopedia_panel.png"></figure>
+  </div>
+  <div class="screens">
+    <figure><figcaption>Shop, real size</figcaption><img src="cells/B_shop_panel.png"></figure>
+  </div>
+  <h3>The four pieces, 2x</h3>
+  
+<table class="pieces">
+  <tr><th></th><th>Title</th><th>Tabs</th><th>Search</th><th>Scrolling</th></tr>
+  <tr><td class="rowname">Bank</td><td><img src="cells/B_bank_title.png"></td><td><img src="cells/B_bank_tabs.png"></td><td><img src="cells/B_bank_search.png"></td><td><img src="cells/B_bank_scroll.png"></td></tr><tr><td class="rowname">Shop</td><td><img src="cells/B_shop_title.png"></td><td><span class="none">none on this screen</span></td><td><span class="none">none on this screen</span></td><td><img src="cells/B_shop_scroll.png"><div class="cap">Shown from a 1024-wide window: at 1366 the six cards fit, so no arrows</div></td></tr><tr><td class="rowname">Encyclopedia</td><td><img src="cells/B_encyclopedia_title.png"></td><td><img src="cells/B_encyclopedia_tabs.png"></td><td><img src="cells/B_encyclopedia_search.png"></td><td><img src="cells/B_encyclopedia_scroll.png"></td></tr>
+</table>
+</section>
+<section class="kit" data-look="C">
+  <h2><span class="letter">C</span> a blend (recommended)</h2>
+  <ul><li><b>Title:</b> the Guidebook's gold spaced capitals, on the Bank's strip with the line under it</li><li><b>Tabs:</b> the Encyclopedia's chip shape, the open one filled gold like the Guidebook's open topic</li><li><b>Search:</b> the Bank's small box, moved up into the title strip beside the X, so it sits in the same corner on every screen</li><li><b>Scrolling:</b> the game's arrows, in their thin bars</li></ul>
+  <div class="screens">
+    <figure><figcaption>Bank, real size</figcaption><img src="cells/C_bank_panel.png"></figure>
+    <figure><figcaption>Encyclopedia (left page), real size</figcaption><img src="cells/C_encyclopedia_panel.png"></figure>
+  </div>
+  <div class="screens">
+    <figure><figcaption>Shop, real size</figcaption><img src="cells/C_shop_panel.png"></figure>
+  </div>
+  <h3>The four pieces, 2x</h3>
+  
+<table class="pieces">
+  <tr><th></th><th>Title</th><th>Tabs</th><th>Search</th><th>Scrolling</th></tr>
+  <tr><td class="rowname">Bank</td><td><img src="cells/C_bank_title.png"></td><td><img src="cells/C_bank_tabs.png"></td><td><img src="cells/C_bank_search.png"></td><td><img src="cells/C_bank_scroll.png"></td></tr><tr><td class="rowname">Shop</td><td><img src="cells/C_shop_title.png"></td><td><span class="none">none on this screen</span></td><td><span class="none">none on this screen</span></td><td><img src="cells/C_shop_scroll.png"><div class="cap">Shown from a 1024-wide window: at 1366 the six cards fit, so no arrows</div></td></tr><tr><td class="rowname">Encyclopedia</td><td><img src="cells/C_encyclopedia_title.png"></td><td><img src="cells/C_encyclopedia_tabs.png"></td><td><img src="cells/C_encyclopedia_search.png"></td><td><img src="cells/C_encyclopedia_scroll.png"></td></tr>
+</table>
+</section>
+<section data-look="why">
+  <h2>Recommendation: C</h2>
+  <ul>
+    <li>The gold spaced title is the most "game" of the three and reads at once as "this is a screen's name"; white titles look like any other line.</li>
+    <li>A gold-filled open tab is the clearest "you are here" of the three (A and B only change the edge).</li>
+    <li>The search sits in the same top-right corner on every screen, beside the X, instead of moving between rows.</li>
+    <li>B is closest to the Encyclopedia as it is and costs least to build; A changes the least on the Bank. Either is a fine second choice.</li>
+  </ul>
+</section>
+</body></html>
