@@ -250,7 +250,29 @@ resting sprite replaces the grey; card art replaces the skill's scene).
 10. **Closing.** Open the Bank, Shop, hero panel, Encyclopedia and a Token
     card; click on the mat each time. Which ones close?
 
-## Owner feedback (date)
+## Owner feedback (2026-12-06, interviewed topic by topic)
+
+### Topic 1: when something is wrong
+
+- **No problem outline.** The red alert outline goes; an outline is never how a problem is told.
+- **The reason stands in a speech bubble on the Token, at rest**, like "Pick Recipe" (owner: "We have the speech bubble that will verbalize it. Needs Ore, Pick Prayer, etc."). The wordless "!" goes.
+- **Every reason that stops work is told the same way** (inputs, tool, level, skill, bait, arrows, seed, room, charges).
+- **Tokens with no hero there** (a spawner needing items or room, a Stump with no seedling or Forest, a Field with no seed, a Token a flag skipped for a tool) wear the same bubble. The 8-second repeating callout goes.
+- **One bubble, on the Token**, while the hero stands at it; the hero speaks alone only when away from the Token.
+- **It stays until solved.** No dismissing, one bubble a Token (the worst problem).
+- **Two tones everywhere** (bubble, hero bubble, hero bar, card line): gold for waiting (clears by itself when something arrives), red for can't (nothing happens until the player acts).
+- **An idle hero wears a gold "Idle" bubble** at rest until given a task. "Needs a job", "I need a job." and the hero's "!" go.
+- **The hero bar stays hover-only**; its tone follows the problem's own.
+- **A full Bank**: loot drops on the mat; **hovering that loot pops a "Bank full" bubble**.
+- **Floor loot, changed** (owner): hovering gives the loot a **white outline**; resting 0.4 s shows **its name**; the **flight to the Bank starts when the pointer leaves**.
+
+### Topic 2: waiting for time
+
+- **Time spelling**: anything ticking or beside a bar is compact (`4m 57s`, `34s`, `2.5s`); sentences and item lines follow the terms guide ("54 s", "2 min"). **Clocks (`2:10`) leave the game.**
+- **Wait bars on the mat show only on hover** (with the 0.4 s moment), in **their own colour, draining**. The green work bar stays at rest, with the cycle time beside it as today.
+- **Waits that get a hover bar**: recharging, regrowing, leaving, a shrine's lit time, and added: **a Field's crop, a spawner's next spawn, the Guild Hall's next loot**.
+- **On the card every wait is a bar** in the one block, running or held; a held one says why in words in its tone, never "paused" or "stopped". Events keeps only facts with no clock.
+- **A new bar style, picked from a screenshot page first** (owner: "I think we need a better style for timer bars. Showing the time overtop of the bar is preferable." and "I'd like a chroma on white effect for work bars").
 
 ## What it became
 
