@@ -48,7 +48,8 @@ try {
         const list = [...B.tokens()];
         const hall = list.find(t => t.typeId === 'token_guild_hall') || list[0];
         const ring = [];
-        for (let r = 240; r <= 700; r += 110) for (let a = 0; a < 16; a++) ring.push([Math.round(Math.cos(a / 16 * 2 * Math.PI) * r), Math.round(Math.sin(a / 16 * 2 * Math.PI) * r * 0.62)]);
+        // Above the Hall only: the mat's foot is under the skills panel at this window size.
+        for (let r = 240; r <= 700; r += 110) for (let a = 10; a <= 14; a++) ring.push([Math.round(Math.cos(a / 16 * 2 * Math.PI) * r), Math.round(Math.sin(a / 16 * 2 * Math.PI) * r * 0.62)]);
         const put = (typeId) => {
             const inst = B.createTokenInstance(typeId, R.tokenStartingUses(typeId));
             for (const [dx, dy] of ring) {
@@ -80,6 +81,9 @@ try {
         field.clocks = { ...(field.clocks || {}), fieldMs: 0 };
         D.mark(marked.id);
         const landed = EC.landNow('event_copper_comet');
+        const cometId = landed?.instance?.id;
+        // Away from the worked vein, where its hero would stand over it.
+        if (cometId) for (const [dx, dy] of [...ring].reverse()) { const m = P.moveTokenTo(cometId, { x: hall.x + dx, y: hall.y + dy }); if (m?.success || m === true) break; }
         return { ok: true, worked: worked.id, spent: spent.id, field: field.id, forest: forest.id, marked: marked.id, hall: hall.id, comet: landed?.instance?.id ?? null, sent };
     })()`);
     console.log('scene', report.scene);
@@ -108,7 +112,16 @@ try {
     const away = async () => { await mouse(W - 30, Math.round(H * 0.55)); await sleep(800); };
     const hover = async (id) => {
         const b = await tokenBox(id);
-        await mouse(Math.round(b.x + b.width / 2), Math.round(b.y + b.height / 2));
+        // A point the Token itself is top at: a hero working it may stand over its middle.
+        const p = await page.evaluate(`(() => {
+            const b = ${JSON.stringify(b)};
+            for (const fy of [0.35, 0.5, 0.25, 0.6, 0.45]) for (const fx of [0.5, 0.65, 0.35, 0.75, 0.25]) {
+                const x = Math.round(b.x + b.width * fx), y = Math.round(b.y + b.height * fy);
+                if (document.elementFromPoint(x, y)?.closest('[data-token-id]')?.getAttribute('data-token-id') === '${id}') return { x, y };
+            }
+            return { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height * 0.35) };
+        })()`);
+        await mouse(p.x, p.y);
         await sleep(1100);
     };
     const shot = async (clip, name) => {
@@ -132,10 +145,22 @@ try {
 
     // 1. A hero working: bar B with the cycle time on it.
     await away();
+    // The order opened the hero's panel over the mat's foot: close it.
+    report.panelClosed = await page.evaluate(`(() => { const b = [...document.querySelectorAll('button')].find(b => /close/i.test((b.getAttribute('aria-label') || '') + ' ' + (b.title || ''))); b?.click(); return !!b; })()`);
+    await sleep(800);
+    await shot({ x: 0, y: 0, width: W, height: H }, 'scene_full');
     await around(worked, 'work_bar');
     report.work = { time: await read(`[data-work-cycle="${worked}"]`), bar: await barShot(`[data-work-strip="${worked}"] .gi-bar`, 'work_bar_crop') };
     await sleep(450);
     await barShot(`[data-work-strip="${worked}"] .gi-bar`, 'work_bar_crop_later');
+    // A variant for the owner to compare, not built: the inside's dark under the digits, the
+    // smallest change that keeps white time readable over the pale bands.
+    await page.evaluate(`(() => { const s = document.createElement('style'); s.id = 'wb-variant'; s.textContent = '.gi-bar-work .gi-bar-time > span { background: #0d0a08; padding: 0 var(--bar-u); line-height: calc(var(--bar-u) * 5); }'; document.head.appendChild(s); })()`);
+    await sleep(400);
+    await around(worked, 'work_bar_variant_plate');
+    await barShot(`[data-work-strip="${worked}"] .gi-bar`, 'work_bar_variant_plate_crop');
+    await page.evaluate(`document.getElementById('wb-variant')?.remove()`);
+    await sleep(300);
 
     // 2. The resting vein: nothing at rest; hovered, the violet bar with its time.
     await around(spent, 'vein_rest');
@@ -156,18 +181,25 @@ try {
         await sleep(300);
         const b = await tokenBox(id);
         const x = b.x + b.width / 2;
-        const y = b.y + b.height / 2;
+        // Below the middle: a marked Token's demolition mark sits on its middle.
+        const y = b.y + b.height * 0.62;
         for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) {
             await page.send('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' ? 'none' : 'right', clickCount: 1 });
             await sleep(60);
         }
         await sleep(1400);
     };
-    for (const [what, id] of [['card_running', spent], ['card_held', marked]]) {
+    for (const [what, id] of [['card_held', marked], ['card_running', spent]]) {
         await away();
         await openCard(id);
         const card = await box('[data-token-card]');
-        if (!card) throw new Error(`${what}: no card`);
+        if (!card) {
+            report.debug = await page.evaluate(`(async () => { ${mods}
+                const at = (id) => { const t = B.getTokenById(id); const el = document.querySelector('[data-token-id="' + id + '"]'); const r = el?.getBoundingClientRect(); return t ? { x: t.x, y: t.y, typeId: t.typeId, box: r ? [r.x, r.y, r.width, r.height] : null } : null; };
+                return { target: at('${id}'), comet: at('${comet}'), hall: at('${hall}') };
+            })()`);
+            throw new Error(`${what}: no card ${JSON.stringify(report.debug)}`);
+        }
         await shot({ x: card.x - 8, y: card.y - 8, width: card.width + 16, height: Math.min(card.height + 16, H - card.y + 8) }, what);
         await barShot('[data-token-card] [data-card-strip-bar]', `${what}_bar_crop`);
         report[what] = await page.evaluate(`[...document.querySelectorAll('[data-token-card] [data-card-strip]')].map(s => ({ kind: s.dataset.cardStrip, held: s.dataset.cardStripHeld || null, line: s.querySelector('[data-card-strip-line]')?.textContent, time: s.querySelector('[data-card-strip-time]')?.textContent, colour: s.querySelector('[data-card-strip-time]')?.style.color || null }))`);
@@ -183,6 +215,7 @@ try {
     const has = (n) => !!report.shots[n];
     const cells = [
         cell('work_bar', `A hero working a Copper Vein: bar B, ${report.work.time} on it`, 'work_bar_crop'),
+        cell('work_bar_variant_plate', 'Variant to compare (not built): a dark plate under the digits', 'work_bar_variant_plate_crop'),
         cell('vein_rest', 'The spent vein at rest: no bar'),
         cell('vein_hover', `Hovered: the wait bar, ${report.vein.time}`, has('vein_bar_crop') ? 'vein_bar_crop' : null),
         cell('comet_hover', `An event hovered: ${report.comet.time}`, has('comet_bar_crop') ? 'comet_bar_crop' : null),
