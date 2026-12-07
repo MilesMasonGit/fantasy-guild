@@ -7,11 +7,9 @@ import {
 } from './hitAnimations.js';
 import { ENGINE_EVENTS, UI_EVENTS } from '../../../systems/core/engineEvents.js';
 import { prefersReducedMotion } from './fx/pixelSteps.js';
-import { flashTint, afterimages, later, ringBlink, echoRing } from './fx/tokenFx.js';
-import { BOARD_EVENTS } from '../../../systems/board/boardEvents.js';
+import { flashTint, afterimages, later, ringBlink } from './fx/tokenFx.js';
 import { isDrawn } from '../../dev/perf/drawSwitches.js';
 import { playTokenFx } from './fx/tokenFxPlay.js';
-import { SPARK_MS } from './fx/matFx.js';
 import { startStrikeChips } from './fx/strikeChips.js';
 import { loopPoses } from './fx/clockPoses.js';
 import { isDrawingPaused } from './frameClock.js';
@@ -22,9 +20,6 @@ export const COMBAT_ATTACK_EVENT = ENGINE_EVENTS.COMBAT_HERO_ATTACK;
 
 /** How many effect frames a landed hit turns the enemy white. */
 export const HIT_FLASH_FRAMES = 2;
-
-/** A finished cycle: the outline white for this many effect frames. */
-export const CYCLE_BLINK_FRAMES = 1;
 
 /** A Token that has just become another: its outline white for this many effect frames. */
 export const TRANSFORM_FLASH_FRAMES = 3;
@@ -42,8 +37,7 @@ export const TRANSFORM_FLASH_FRAMES = 3;
  * ({@link STRIKE_DELAY_MS}: the hero plays its attack row once from that same event), the enemy
  * turns white for {@link HIT_FLASH_FRAMES} frames and is knocked back away from the hero who
  * struck, two white afterimages trailing it. A miss plays nothing.
- * * **A cycle finished** by a hero: the outline blinks white ({@link CYCLE_BLINK_FRAMES}).
- * * **A rule fired** on it: an echo of its outline ripples out (`echoRing`).
+ * A finished cycle and a rule firing on it draw no outline: nothing is outlined by itself.
  * * **Just became this Token** (`flashOnMount`): the outline white for {@link TRANSFORM_FLASH_FRAMES}.
  * The mat's other one-off effects on this Token (`fx/tokenFxPlay.js`) play inside it too.
  * Reduced motion: no movement; combat keeps its white flash.
@@ -119,17 +113,6 @@ export function TokenHitArt({ instanceId, skill, heroId = null, active = false, 
     });
     React.useEffect(() => stopHit, []);
 
-    useTokenEvent(BOARD_EVENTS.CYCLE_COMPLETE, onAttack ? null : instanceId, (p) => {
-        if (p?.failed || !p?.heroId || !isDrawn('tokenFx') || isDrawingPaused()) return;
-        ringBlink(ref.current, 'hover', { frames: CYCLE_BLINK_FRAMES });
-    });
-    useTokenEvent(BOARD_EVENTS.EFFECT_FIRED, instanceId, (p) => {
-        if (!isDrawn('tokenFx') || isDrawingPaused()) return;
-        const echo = () => echoRing(ref.current, 'hover', { unit: unitRef.current });
-        // A neighbour's rule: the echo waits for its spark to land (`matFx.spark`).
-        if (p?.fromTokenId && p.fromTokenId !== instanceId) later(SPARK_MS, echo);
-        else echo();
-    });
     React.useLayoutEffect(() => {
         if (flashOnMount && isDrawn('tokenFx')) ringBlink(ref.current, 'hover', { frames: TRANSFORM_FLASH_FRAMES });
     }, []);   // eslint-disable-line react-hooks/exhaustive-deps

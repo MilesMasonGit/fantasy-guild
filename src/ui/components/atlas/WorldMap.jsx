@@ -282,7 +282,10 @@ const RopeArt = ({ edges }) => {
     );
 };
 
-/** The outlines on the tiles' tops: white under the pointer and on the chosen cell, gold pulsing on a cell ready now. */
+/**
+ * The outlines on the tiles' tops: white under the pointer, gold on the picked cell (under the
+ * pointer's white), gold pulsing on a cell ready now.
+ */
 const Outlines = ({ cells, hoverId, selectedId }) => {
     const still = prefersReducedMotion();
     return (
@@ -290,8 +293,9 @@ const Outlines = ({ cells, hoverId, selectedId }) => {
             {cells.map(cell => {
                 const { x, y } = cellMiddle(cell);
                 const ready = cell.look === CELL_LOOK.READY;
-                const white = cell.id === hoverId || cell.id === selectedId;
-                if (!ready && !white) return null;
+                const hovered = cell.id === hoverId;
+                const line = hovered ? '#ffffff' : (cell.id === selectedId ? GOLD : null);
+                if (!ready && !line) return null;
                 return (
                     <g key={cell.id} transform={`translate(${x} ${y})`}>
                         {ready && (
@@ -299,11 +303,16 @@ const Outlines = ({ cells, hoverId, selectedId }) => {
                                 {!still && <animate attributeName="stroke" values={`${GOLD};${GOLD_PALE}`} dur={`${PULSE_S}s`} calcMode="discrete" repeatCount="indefinite" />}
                             </polygon>
                         )}
-                        {white && !ready && (
-                            <polygon data-world-outline={cell.id} points={tilePoints({ inset: 5 })} fill="none" stroke="#ffffff" strokeWidth={2} shapeRendering="crispEdges" />
-                        )}
-                        {white && ready && (
-                            <polygon data-world-outline={cell.id} points={tilePoints({ inset: 9 })} fill="none" stroke="#ffffff" strokeWidth={2} shapeRendering="crispEdges" />
+                        {line && (
+                            <polygon
+                                data-world-outline={cell.id}
+                                data-world-outline-kind={hovered ? 'hover' : 'select'}
+                                points={tilePoints({ inset: ready ? 9 : 5 })}
+                                fill="none"
+                                stroke={line}
+                                strokeWidth={2}
+                                shapeRendering="crispEdges"
+                            />
                         )}
                     </g>
                 );

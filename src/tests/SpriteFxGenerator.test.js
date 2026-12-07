@@ -323,7 +323,7 @@ describe('generateSpriteFx — files on disk, kept current', () => {
     });
 });
 
-describe('a summon borrowing an enemy\'s art: its recoloured copy and resting ring', () => {
+describe('a summon borrowing an enemy\'s art: its recoloured copy, and no resting ring', () => {
     let root;
     const out = () => path.join(root, 'public', SPRITE_FX_DIR);
     /** A 4 × 3 enemy: three coloured pixels, one near-black outline pixel. */
@@ -355,17 +355,18 @@ describe('a summon borrowing an enemy\'s art: its recoloured copy and resting ri
     // Look A of the pick page (`docs/active/research/summon_look/make_looks.mjs`), as the owner picked it.
     it('uses the numbers the owner picked: look A of the pick page', () => {
         expect(SUMMON_LOOK).toMatchObject({ hue: 200, minSat: 0.45, strength: 0.6, keepDarkBelow: 0.1 });
-        expect('#' + SUMMON_LOOK.ringRgb.map(v => v.toString(16).padStart(2, '0')).join('')).toBe('#7dd3fc');
+        expect(SUMMON_LOOK.ring).toBeUndefined();
+        expect(SUMMON_LOOK.ringRgb).toBeUndefined();
     });
 
-    it('only an enemy\'s single sprite gets the copy and the ring, marked in the manifest', () => {
+    it('only an enemy\'s single sprite gets the copy, marked in the manifest; none gets a resting ring', () => {
         const manifest = JSON.parse(fs.readFileSync(path.join(out(), 'manifest.json'), 'utf8'));
         expect(manifest.sprites['assets/enemies/test/e_test.png'].summon).toBe(true);
         expect(manifest.sprites['assets/enemies/test/e_test_sheet.png'].summon).toBeUndefined();
         expect(manifest.sprites['assets/tokens/test/t_test.png'].summon).toBeUndefined();
         const has = (folder, rel) => fs.existsSync(path.join(out(), folder, rel));
         expect(has(summonLookFolder(), 'assets/enemies/test/e_test.png')).toBe(true);
-        expect(has('ol-summon', 'assets/enemies/test/e_test.png')).toBe(true);
+        expect(has('ol-summon', 'assets/enemies/test/e_test.png')).toBe(false);
         for (const rel of ['assets/enemies/test/e_test_sheet.png', 'assets/tokens/test/t_test.png']) {
             expect(has(summonLookFolder(), rel)).toBe(false);
             expect(has('ol-summon', rel)).toBe(false);
@@ -387,15 +388,4 @@ describe('a summon borrowing an enemy\'s art: its recoloured copy and resting ri
         expect([...summonLookRgba(src.data, 4, 3)]).toEqual([...copy.data]);
     });
 
-    it('the ring is the outline rule\'s ring in the look\'s pale blue', async () => {
-        const src = await read(path.join(root, 'public', 'assets/enemies/test/e_test.png'));
-        const img = await read(path.join(out(), 'ol-summon', 'assets/enemies/test/e_test.png'));
-        expect([img.w, img.h]).toEqual([6, 5]);
-        const ring = outlineMask(alphaMask(src.data, 4, 3), 4, 3);
-        for (let i = 0; i < img.w * img.h; i++) {
-            const px = [...img.data.subarray(i * 4, i * 4 + 4)];
-            if (ring.mask[i]) expect(px).toEqual([...SUMMON_LOOK.ringRgb, 255]);
-            else expect(px[3]).toBe(0);
-        }
-    });
 });

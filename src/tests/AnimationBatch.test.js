@@ -21,7 +21,7 @@ import { TINT_COLOURS, DITHER_STEPS, ditherKeeps, isDissolved } from '../config/
 import { heldPoses, FX_FRAME_MS } from '../ui/components/board/fx/pixelSteps.js';
 import { fxNoise, fxInt, seedOf } from '../ui/components/board/fx/fxRandom.js';
 import { spriteOf, makeCopy } from '../ui/components/board/fx/spriteCopy.js';
-import { flashTint, afterimages, ringBlink, echoRing } from '../ui/components/board/fx/tokenFx.js';
+import { flashTint, afterimages, ringBlink } from '../ui/components/board/fx/tokenFx.js';
 import * as MatFx from '../ui/components/board/fx/matFx.js';
 import { startStrikeChips, CHIP_COUNT } from '../ui/components/board/fx/strikeChips.js';
 import { setDrawingPaused } from '../ui/components/board/frameClock.js';
@@ -129,7 +129,6 @@ describe('visual randomness never touches the game’s random numbers', () => {
             flashTint(w, 'white');
             afterimages(w, [{ ms: 60, x: 3 }, { ms: 60, x: 1 }]);
             ringBlink(w, 'hover');
-            echoRing(w, 'hover');
             const stop = startStrikeChips(w, { skill: 'mining', firstStrike: 0, periodMs: 1000, dir: () => 1, seed: 'tok_1' });
             stop.strike();
             stop.strike();
@@ -229,7 +228,7 @@ describe('effects on a Token’s art leave nothing behind', () => {
         expect(rec.calls).toHaveLength(0);
     });
 
-    it('cycle blink (effect 3): the white outline, one frame, over the green one', () => {
+    it('the transform flash: the white outline for its frames', () => {
         const w = stillWrapper(128);
         ringBlink(w, 'hover', { frames: 1 });
         const ring = w.lastChild;
@@ -240,20 +239,9 @@ describe('effects on a Token’s art leave nothing behind', () => {
         expect(rec.calls[0].options.duration).toBe(FX_FRAME_MS);
     });
 
-    it('echo ring: four outline copies under the art, 1, 2 and 3 art pixels out, no scaling', () => {
-        const w = stillWrapper();
-        echoRing(w, 'hover', { unit: 2 });
-        expect(rec.calls).toHaveLength(4);
-        expect(w.firstChild.getAttribute('data-fx-ring')).toBe('hover');
-        const up = rec.calls.find(a => a.keyframes[0].transform === 'translate(0px, -2px)');
-        expect(up.keyframes.map(k => k.transform)).toEqual(['translate(0px, -2px)', 'translate(0px, -4px)', 'translate(0px, -6px)', 'translate(0px, 0px)']);
-        expect(rec.calls.every(a => a.keyframes.every(k => !/scale/.test(k.transform)))).toBe(true);
-    });
-
-    it('a sheet (an enemy) has no outline copy: its blink and echo play nothing', () => {
+    it('a sheet (an enemy) has no outline copy: its flash plays nothing', () => {
         const w = sheetWrapper();
         expect(ringBlink(w, 'hover')).toBeNull();
-        expect(echoRing(w, 'hover')).toEqual([]);
     });
 });
 

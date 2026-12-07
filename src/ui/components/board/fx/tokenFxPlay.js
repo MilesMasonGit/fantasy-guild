@@ -1,5 +1,5 @@
 import { HIT_ANIMATIONS, buildHitKeyframes } from '../hitAnimations.js';
-import { flashTint, afterimages, ringBlink, echoRing } from './tokenFx.js';
+import { flashTint, afterimages, ringBlink } from './tokenFx.js';
 import { FX_FRAME_MS, heldPoses } from './pixelSteps.js';
 import { animateFx } from './oneShot.js';
 
@@ -28,14 +28,8 @@ export function playTokenFx(wrapper, payload, { unit = 1 } = {}) {
             afterimages(wrapper, anim.poses.map(q => ({ ms: q.ms, x: (q.x || 0) * dir, y: q.y || 0 })), { unit });
             break;
         }
-        case 'cycle':
-            ringBlink(wrapper, 'hover', { frames: 1 });
-            break;
         case 'transform':
             ringBlink(wrapper, 'hover', { frames: 3 });
-            break;
-        case 'echo':
-            echoRing(wrapper, 'hover', { unit });
             break;
         case 'blink': {
             const { keyframes, duration } = heldPoses(BLINK.map(v => ({ ms: FX_FRAME_MS, visibility: v })), { rest: { visibility: 'visible' } });

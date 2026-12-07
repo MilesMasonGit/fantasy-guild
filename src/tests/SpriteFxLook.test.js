@@ -164,28 +164,29 @@ describe('a dragged Token and floating loot cast the hard shadow', () => {
 describe('state → outline colour', () => {
     // Working has no outline of its own: the job area (`TaskRings`) frames a worked Token and its heroes.
     // A stuck Token draws no outline of its own: its reason bubble says it.
-    it('Tokens: gold while its card is open, white hovered; working and stuck are no outline', () => {
+    it('Tokens: white hovered over gold while its card is open; working and stuck are no outline', () => {
         expect(tokenOutline({})).toBeNull();
         expect(tokenOutline({ working: true })).toBeNull();
         expect(tokenOutline({ working: true, alert: true })).toBeNull();
         expect(tokenOutline({ alert: true })).toBeNull();
         expect(tokenOutline({ alert: true, hovered: true })).toBe('hover');
         expect(tokenOutline({ working: true, selected: true })).toBe('select');
-        expect(tokenOutline({ selected: true, hovered: true, alert: true })).toBe('select');
+        expect(tokenOutline({ selected: true, hovered: true, alert: true })).toBe('hover');
         expect(tokenOutline({ selected: true, hovered: true, mode: 'demolish' })).toBe('danger');
     });
 
-    it('heroes: white hovered or inspected; working is no outline', () => {
+    it('heroes: white hovered, gold inspected; working is no outline', () => {
         expect(heroOutline({ working: true })).toBeNull();
         expect(heroOutline({ working: true, stuck: true })).toBeNull();
         expect(heroOutline({ working: true, hovered: true })).toBe('hover');
-        expect(heroOutline({ selected: true })).toBe('hover');
+        expect(heroOutline({ selected: true })).toBe('select');
         expect(heroOutline({})).toBeNull();
     });
 
-    it('flags: white while hovered or inspected; nothing while carried', () => {
+    it('flags: white while hovered, gold inspected; nothing while carried', () => {
         expect(flagOutline({ hovered: true })).toBe('hover');
-        expect(flagOutline({ selected: true })).toBe('hover');
+        expect(flagOutline({ selected: true })).toBe('select');
+        expect(flagOutline({ hovered: true, selected: true })).toBe('hover');
         expect(flagOutline({ hovered: true, carried: true })).toBeNull();
         expect(flagOutline({})).toBeNull();
     });
@@ -369,8 +370,8 @@ describe('on the mat: no shadow at rest; outlines from the game’s own state', 
         // Over the hero working it.
         expect(Number(pickedArt.style.zIndex)).toBe(MAT_Z.INSPECTED_TOKEN);
         expect(Number(pickedArt.style.zIndex)).toBeGreaterThan(Number(picked.querySelector('[data-board-hero="h1"]').style.zIndex));
-        // An inspected hero keeps the white.
-        expect(picked.querySelector('[data-board-hero="h1"]').getAttribute('data-outline')).toBe('hover');
+        // An inspected hero is gold too, and lights nothing: white is only what the pointer is on.
+        expect(picked.querySelector('[data-board-hero="h1"]').getAttribute('data-outline')).toBe('select');
     });
 });
 
