@@ -1,10 +1,11 @@
-import { memo } from 'react';
+import { memo, useLayoutEffect, useRef } from 'react';
 import { cn } from '../../utils/cn.js';
 import { SkillIcon } from '../base/SkillIcon.jsx';
 import { getSkill, DEMOLITION_SKILL_ID } from '../../../config/registries/skillRegistry.js';
 import { skillLevel } from '../../../systems/core/levelNeed.js';
 import { SpeechFrame, speechTailDrop } from './SpeechFrame.jsx';
 import { SPEECH_TONE } from './speechTone.js';
+import { measureTokenSpeech, forgetTokenSpeech } from './speechMeasure.js';
 
 /**
  * The small things drawn on a Token: its name under its art with its skill and level, the speech
@@ -108,12 +109,28 @@ const SPEECH_GAP_PLATE_PX = 2;
  * The lowest bubble carries the tail down onto the art. Drawn in plate pixels (`u`, `plateUnit`).
  * Placed by `bottom`, never a transform. Takes no pointer, and draws nothing with nothing to say.
  * `dropProps` (data attributes) go on the drop's box.
+ * `x`, `y`: the Token's point, mat units (null while it walks). Where its speech stands is published
+ * from them (`speechMeasure.js`), so callouts and drag marks stand clear of it.
  */
-export function TokenSpeech({ instanceId, pick = null, reason = null, drop = null, dropProps = null, anchor, boxPx, u = 1 }) {
-    if (!pick && !reason && !drop) return null;
+export function TokenSpeech({ instanceId, pick = null, reason = null, drop = null, dropProps = null, anchor, boxPx, u = 1, x = null, y = null }) {
+    const boxRef = useRef(null);
+    const says = !!(pick || reason || drop);
     const foot = anchor - speechTailDrop(u);
+    const dropKey = dropProps ? Object.values(dropProps).join(' ') : (drop ? 'drop' : '');
+    useLayoutEffect(() => {
+        if (!instanceId) return undefined;
+        if (says && boxRef.current && Number.isFinite(x) && Number.isFinite(y)) {
+            measureTokenSpeech(instanceId, boxRef.current, x, y - boxPx / 2 + foot);
+        } else {
+            forgetTokenSpeech(instanceId);
+        }
+        return undefined;
+    }, [instanceId, says, pick, reason?.text, dropKey, x, y, boxPx, foot]);
+    useLayoutEffect(() => (instanceId ? () => forgetTokenSpeech(instanceId) : undefined), [instanceId]);
+    if (!says) return null;
     return (
         <div
+            ref={boxRef}
             data-token-speech={instanceId}
             data-anchor={anchor}
             className="absolute z-30 flex flex-col items-center justify-end pointer-events-none"

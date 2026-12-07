@@ -4,6 +4,8 @@
  * reads. The hero's stack never moves for a callout: it is the long-lived one and already laid
  * out against the other heroes and the mat's edges, while a callout is up for two seconds and
  * drifts upward as it fades, away from the stack beneath it.
+ * Each Token's own speech is kept here too (`speechMeasure.js` writes it): callouts and the drag
+ * marks over a Token stand above it, never on it.
  */
 
 /** The space between two stacked bubbles: Tailwind `gap-1`, as both layers use. */
@@ -28,6 +30,31 @@ export function publishHeroColumns(list) {
     for (const fn of listeners) fn();
 }
 
+/** Token id → `{x, top}`: the centre and top edge of the Token's own speech, mat units. */
+let tokenSpeech = new Map();
+
+/**
+ * Where Token `tokenId`'s own speech stands (its "Pick ...", reason or hover bubble), or null when it
+ * says nothing. Listeners hear only a real change.
+ * @param {string} tokenId
+ * @param {{x: number, top: number}|null} place
+ */
+export function publishTokenSpeech(tokenId, place) {
+    const old = tokenSpeech.get(tokenId) ?? null;
+    if (!place && !old) return;
+    if (place && old && old.x === place.x && old.top === place.top) return;
+    tokenSpeech = new Map(tokenSpeech);
+    if (place) tokenSpeech.set(tokenId, { x: place.x, top: place.top });
+    else tokenSpeech.delete(tokenId);
+    version += 1;
+    for (const fn of listeners) fn();
+}
+
+/** Token `tokenId`'s own speech, or null. */
+export function tokenSpeechAt(tokenId) {
+    return tokenSpeech.get(tokenId) ?? null;
+}
+
 /** The hero stack over Token `tokenId`, or null. */
 export function heroColumnAt(tokenId) {
     return columns.get(tokenId) ?? null;
@@ -45,13 +72,18 @@ export function subscribeHeroColumns(fn) {
 }
 
 /**
- * Where a group of callouts goes: on top of the hero's column when there is one (centred on
- * it, its bottom edge the standard gap above the column's top), otherwise its own place.
+ * Where a group of callouts (or the drag marks) goes: on top of the hero's column when there is one
+ * (centred on it, its bottom edge the standard gap above the column's top), otherwise its own place;
+ * either way never lower than the standard gap above the Token's own speech (`speech`), so nothing
+ * covers a "Pick ...", reason or hover bubble.
  * @param {{x: number, top: number}} own  centre and bottom edge, over the Token
  * @param {{x: number, top: number}|null} column
+ * @param {{x: number, top: number}|null} [speech]
  * @returns {{x: number, top: number}} centre and bottom edge
  */
-export function columnPlace(own, column) {
-    if (!column) return own;
-    return { x: column.x, top: column.top - STACK_GAP_PX };
+export function columnPlace(own, column, speech = null) {
+    const place = column ? { x: column.x, top: column.top - STACK_GAP_PX } : own;
+    if (!speech) return place;
+    const clear = speech.top - STACK_GAP_PX;
+    return clear < place.top ? { x: place.x, top: clear } : place;
 }

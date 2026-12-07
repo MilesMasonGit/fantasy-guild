@@ -1,4 +1,4 @@
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useActiveDrag, snapshotDndRegions, surfaceWithinRegions } from '../../dnd/DndKit.jsx';
 import { DRAG_KIND, DND_SURFACE } from '../../dnd/dragConstants.js';
 import { useMatSize } from '../../hooks/useMatSize.js';
@@ -17,6 +17,7 @@ import { SPEECH_TONE } from './speechTone.js';
 import { plateUnit } from './matMarks.js';
 import { calloutTopOf } from './CalloutLayer.jsx';
 import { setHintTarget } from './dragHints.js';
+import { columnPlace, tokenSpeechAt, subscribeHeroColumns } from './speechColumns.js';
 import { HeroDragMarks, markMatPx } from './DragMarks.jsx';
 import { opaqueBoundsOf } from '../../utils/alphaHitTest.js';
 import { onFrame } from './frameClock.js';
@@ -162,13 +163,15 @@ function drawnSpriteOf(instanceId) {
  * Over the Token under the pointer, worked out once as it is entered: the carried hero's drag hint
  * marks centred just above its sprite and, when the hero cannot be sent there, the drop's own
  * refusal over them. Where a callout would be lifted clear of a work bar or a fight's bars, the
- * column is too.
+ * column is too, and it stands above the Token's own speech, never on it.
  */
 function AimedLabel({ heroId, instance, reason, icons, fit, mat }) {
     const f = fit || 1;
     const u = plateUnit(f);
     const markPx = markMatPx(f);
     const matH = mat.h;
+    // The Token's own speech ("Pick ...", a reason, its hover bubble): the column stands above it.
+    const speech = useSyncExternalStore(subscribeHeroColumns, useCallback(() => tokenSpeechAt(instance.id), [instance.id]));
     const place = useMemo(() => {
         const artPx = tokenSizeFor(TOKEN_SURFACE.BOARD, instance.typeId, boardScaleAt(f));
         const sprite = spriteTopMiddle(instance, artPx, opaqueBoundsOf(drawnSpriteOf(instance.id)));
@@ -178,8 +181,9 @@ function AimedLabel({ heroId, instance, reason, icons, fit, mat }) {
         const plain = calloutTopOf(at, { fit: f, matH, u });
         // The marks' bubbles hang their tails down to the sprite.
         const top = sprite.top - markPx / 8 - speechTailDrop(u);
-        return { x: sprite.x, top: lifted < plain ? Math.min(top, lifted) : top, belowTop: instance.y + artPx / 2 + markPx / 8 };
-    }, [instance, f, matH, u, markPx]);
+        const own = { x: sprite.x, top: lifted < plain ? Math.min(top, lifted) : top };
+        return { ...columnPlace(own, null, speech), belowTop: instance.y + artPx / 2 + markPx / 8 };
+    }, [instance, f, matH, u, markPx, speech]);
     // Measured as the reason changes, so the column is kept inside the mat as a callout is.
     const columnRef = useRef(null);
     const [size, setSize] = useState(null);

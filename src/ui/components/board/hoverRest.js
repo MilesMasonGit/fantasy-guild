@@ -10,6 +10,9 @@ export const HOVER_REST_MS = 150;
  */
 export const RING_REST_MS = 400;
 
+/** How long the pointer rests on floor loot before its name comes up: the Token's hover moment. */
+export const LOOT_NAME_REST_MS = RING_REST_MS;
+
 const NONE = Object.freeze({ tokenId: null, heroId: null, tokenTurn: 0, heroTurn: 0 });
 
 /**

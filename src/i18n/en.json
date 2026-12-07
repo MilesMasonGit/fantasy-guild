@@ -1092,7 +1092,8 @@
             "target": "Pick Target",
             "prayer": "Pick Prayer",
             "recipe": "Pick Recipe"
-        }
+        },
+        "lootBankFull": "Bank full"
     },
     "callouts": {
         "spawned": "! Spawned {name}",

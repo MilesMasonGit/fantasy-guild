@@ -11,7 +11,7 @@ import { isEnemyDef } from '../../../config/registries/enemyProfile.js';
 import { MAT_Z } from './matLayers.js';
 import { CALLOUT_MS, addCallout, anchorKeyOf, calloutText, namesStatus } from './callouts.js';
 import { getItem } from '../../../config/registries/itemRegistry.js';
-import { columnPlace, heroColumnAt, heroColumnsVersion, subscribeHeroColumns } from './speechColumns.js';
+import { columnPlace, heroColumnAt, tokenSpeechAt, heroColumnsVersion, subscribeHeroColumns } from './speechColumns.js';
 import { SPAWN_MS } from './spawnMotion.js';
 import { useMatFit } from './MatFitContext.jsx';
 import { SpeechFrame, speechTailDrop, tailInset } from './SpeechFrame.jsx';
@@ -72,7 +72,8 @@ const NO_SUBSCRIPTION = () => () => {};
  * A Token used up is said here, where it stood ("Oak Forest used up"); an enemy beaten and
  * level-ups are not: the hero says those (`HeroBubbleLayer`).
  * Over a Token whose hero is speaking, the callouts go on top of the hero's stack, one column
- * (`speechColumns.js`). Only while a callout is up does a change to that stack redraw this.
+ * (`speechColumns.js`); over a Token saying something itself ("Pick ...", a reason, its hover
+ * bubble), above that. Only while a callout is up does a change to either redraw this.
  */
 export const CalloutLayer = memo(function CalloutLayer() {
     const [callouts, setCallouts] = useState([]);
@@ -248,7 +249,8 @@ export const CalloutLayer = memo(function CalloutLayer() {
                 const ownTop = calloutTopOf(list[0], { fit, matH: mat.h, u });
                 const column = columnPlace(
                     { x: ownX, top: ownTop },
-                    anchorId ? heroColumnAt(anchorId) : null
+                    anchorId ? heroColumnAt(anchorId) : null,
+                    anchorId ? tokenSpeechAt(anchorId) : null
                 );
                 const size = sizesRef.current.get(key) || guessCalloutSize(list.map(c => c.text));
                 const { x, top, dx, below } = keepInMat({ ...column, ...size, belowTop: calloutBelowOf(list[0]) }, mat);
