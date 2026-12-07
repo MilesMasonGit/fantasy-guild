@@ -3,7 +3,8 @@
 // in the running game. A new guild; on its mat a pile of loot (hovered: outline, then its name, then
 // left: it flies), a pile the full Bank refuses ("Bank full"), a Hideout set on a camp, a Laboratory
 // set on a kind, a Foundation set on a building, a shrine set on a prayer (each rested on), and a
-// callout said over a Token wearing its "Pick ..." bubble. Writes the shots beside this file.
+// callout said over a Token wearing its "Pick ..." bubble, a hover bubble coming up under a callout,
+// and the drag marks of a carried hero over a Token wearing its "Pick ...". Writes the shots beside this file.
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -206,6 +207,72 @@ try {
         const c = document.querySelector('[data-callout]')?.getBoundingClientRect();
         return pick && c ? { pickTop: pick.top, calloutBottom: c.bottom, clear: c.bottom <= pick.top } : { pick: !!pick, callout: !!c };
     })()`);
+    // 5. A hover bubble coming up under a callout already showing lifts it.
+    await away();
+    await sleep(2600);
+    const vein = await page.evaluate(`(async () => {
+        ${mods}
+        const hall = B.getTokenById('${hall}');
+        const toks = B.tokens();
+        const inst = B.createTokenInstance('token_copper_ore_vein', R.tokenStartingUses('token_copper_ore_vein'));
+        for (let r = 220; r <= 760; r += 60) for (let a = 0; a < 16; a++) {
+            const p = { x: hall.x + Math.round(Math.cos(a / 16 * 2 * Math.PI) * r), y: hall.y - Math.abs(Math.round(Math.sin(a / 16 * 2 * Math.PI) * r * 0.5)) - 60 };
+            if (toks.some(t => Math.hypot(t.x - p.x, t.y - p.y) < 220)) continue;
+            if (P.placeTokenAt(inst, p).success) return inst.id;
+        }
+        return null;
+    })()`);
+    if (!vein) throw new Error('no spot for the vein');
+    await sleep(1200);
+    const fire = (id) => page.evaluate(`(async () => {
+        const { EventBus } = await import('/src/systems/core/EventBus.js');
+        const { BOARD_EVENTS } = await import('/src/systems/board/boardEvents.js');
+        EventBus.publish(BOARD_EVENTS.EFFECT_FIRED, { instanceId: '${id}', title: 'Lucky Strike' });
+    })()`);
+    const calloutVsSpeech = (id) => page.evaluate(`(() => {
+        const s = document.querySelector('[data-token-speech="${id}"]')?.getBoundingClientRect();
+        const c = document.querySelector('[data-callout="Lucky Strike"]')?.getBoundingClientRect();
+        return { calloutBottom: c ? c.bottom : null, speechTop: s ? s.top : null, clear: !!(c && (!s || c.bottom <= s.top)) };
+    })()`);
+    await fire(vein);
+    await sleep(250);
+    const vb = await tokenBox(vein);
+    report.beforeHover = await calloutVsSpeech(vein);
+    await around(vb, 'callout_before_hover', 360, 320);
+    await hover(vein);
+    report.afterHover = await calloutVsSpeech(vein);
+    await around(vb, 'callout_lifted_by_hover', 360, 320);
+    await away();
+
+    // 6. The drag marks over a Token wearing its "Pick ..." bubble: a hero carried onto the station.
+    await sleep(2600);
+    const heroEl = await box('[data-board-hero]');
+    const sb = await tokenBox(station);
+    report.drag = { hero: !!heroEl };
+    if (heroEl) {
+        const hx = Math.round(heroEl.x + heroEl.width / 2), hy = Math.round(heroEl.y + heroEl.height * 0.6);
+        const tx = Math.round(sb.x + sb.width / 2), ty = Math.round(sb.y + sb.height * 0.55);
+        await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: hx, y: hy, button: 'none' });
+        await sleep(100);
+        await page.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: hx, y: hy, button: 'left', clickCount: 1 });
+        for (let i = 1; i <= 20; i++) {
+            await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: Math.round(hx + (tx - hx) * i / 20), y: Math.round(hy + (ty - hy) * i / 20), button: 'left', buttons: 1 });
+            await sleep(40);
+        }
+        await sleep(900);
+        report.drag = await page.evaluate(`(() => {
+            const s = document.querySelector('[data-token-speech="${station}"]')?.getBoundingClientRect();
+            const m = document.querySelector('[data-order-aim="${station}"] > div')?.getBoundingClientRect();
+            return { marksBottom: m ? m.bottom : null, speechTop: s ? s.top : null, clear: !!(m && s && m.bottom <= s.top) };
+        })()`);
+        await around(sb, 'drag_marks_over_pick', 360, 340);
+        // Let go back where the hero was: no order given.
+        for (let i = 19; i >= 0; i--) {
+            await page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: Math.round(hx + (tx - hx) * i / 20), y: Math.round(hy + (ty - hy) * i / 20), button: 'left', buttons: 1 });
+            await sleep(15);
+        }
+        await page.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: hx, y: hy, button: 'left', clickCount: 1 });
+    }
     if (page.consoleErrors?.length) report.consoleErrors = page.consoleErrors.slice(0, 20);
     await page.close();
 } finally {

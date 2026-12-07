@@ -36,22 +36,22 @@
    "scale": 1
   },
   "loot_hover_outline": {
-   "x": 1249,
-   "y": 332,
+   "x": 1113,
+   "y": 504,
    "width": 260,
    "height": 200,
    "scale": 1
   },
   "loot_hover_name": {
-   "x": 1249,
-   "y": 332,
+   "x": 1113,
+   "y": 504,
    "width": 260,
    "height": 200,
    "scale": 1
   },
   "loot_bank_full": {
-   "x": 1162,
-   "y": 490,
+   "x": 1035,
+   "y": 426,
    "width": 300,
    "height": 240,
    "scale": 1
@@ -62,22 +62,43 @@
    "width": 360,
    "height": 300,
    "scale": 1
+  },
+  "callout_before_hover": {
+   "x": 836,
+   "y": 119,
+   "width": 360,
+   "height": 320,
+   "scale": 1
+  },
+  "callout_lifted_by_hover": {
+   "x": 836,
+   "y": 119,
+   "width": 360,
+   "height": 320,
+   "scale": 1
+  },
+  "drag_marks_over_pick": {
+   "x": 651,
+   "y": 170,
+   "width": 360,
+   "height": 340,
+   "scale": 1
   }
  },
  "scene": {
-  "hall": "tok_1796661851792_9woq2",
-  "hideout": "tok_1796661857059_7pkjz",
-  "camp": "tok_1796661857060_gukx7",
+  "hall": "tok_1796663642550_iq77a",
+  "hideout": "tok_1796663647703_pb0dt",
+  "camp": "tok_1796663647704_efds3",
   "campType": "token_goblin_camp",
   "hideoutSet": true,
-  "lab": "tok_1796661857061_yd7c0",
+  "lab": "tok_1796663647705_nmbrc",
   "kind": "token_small_slime",
   "labSet": true,
-  "foundation": "tok_1796661857064_zjmui",
+  "foundation": "tok_1796663647708_7mg3i",
   "building": "token_wheat_field",
-  "shrine": "tok_1796661857066_n98he",
+  "shrine": "tok_1796663647711_11vx6",
   "prayer": "recipe_offer_oak_charcoal",
-  "station": "tok_1796661857067_ft5eb",
+  "station": "tok_1796663647712_5z3n0",
   "stationType": "token_workbench",
   "ok": true
  },
@@ -86,19 +107,34 @@
  "lab": "token_small_slime",
  "foundation": "token_wheat_field",
  "shrine": "item_oak_wood item_charcoal",
- "lootId": "sprite_mxdi37nj_1",
+ "lootId": "sprite_mxdj5kyr_1",
  "lootOutline": "true",
  "lootNameEarly": false,
  "lootName": "Copper Ore",
  "stillOnFloor": true,
  "goneAfterLeave": true,
  "fullItem": "item_copper_ingot",
- "fullId": "sprite_mxdi3b80_2",
+ "fullId": "sprite_mxdj5oii_2",
  "bankFull": "Bank full",
  "fullStays": true,
  "callout": {
   "pickTop": 285.03125,
-  "calloutBottom": 280.1335144042969,
+  "calloutBottom": 280.238525390625,
+  "clear": true
+ },
+ "beforeHover": {
+  "calloutBottom": 259.2765808105469,
+  "speechTop": null,
+  "clear": true
+ },
+ "afterHover": {
+  "calloutBottom": 214.36102294921875,
+  "speechTop": 223,
+  "clear": true
+ },
+ "drag": {
+  "marksBottom": 281.30291748046875,
+  "speechTop": 285.03125,
   "clear": true
  }
 }
