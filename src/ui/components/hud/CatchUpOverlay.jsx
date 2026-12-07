@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useEscapeLayer } from '../../utils/escapeLayers.js';
+import { useClosing, CLOSES } from '../../utils/closing.js';
 import { EventBus, UI_LISTENER } from '../../../systems/core/EventBus.js';
 import { ENGINE_EVENTS, UI_EVENTS } from '../../../systems/core/engineEvents.js';
 import * as CatchUp from '../../../systems/core/CatchUp.js';
@@ -7,6 +7,7 @@ import { cn } from '../../utils/cn.js';
 import { EntityRibbon } from '../base/EntityRibbon.jsx';
 import { PixelFrame, FRAME_KIND } from '../base/PixelFrame.jsx';
 import { KitButton, KIT_BUTTON_TONE } from '../base/KitButton.jsx';
+import { CloseX } from '../base/CloseX.jsx';
 import { ArrowScrollList } from '../base/ArrowScrollList.jsx';
 import { PixelGlyph } from '../base/PixelGlyph.jsx';
 import SkillIcon from '../base/SkillIcon.jsx';
@@ -100,9 +101,9 @@ export function CatchUpOverlay() {
 
     // Esc is Return to the Guild's key, so it asks the same question; while a question is asked,
     // Esc only cancels it. Nothing underneath hears it.
-    useEscapeLayer(!!result && !run, () => {
+    useClosing(!!result && !run, () => {
         if (!restoring) setAsking(a => (a ? null : 'return'));
-    });
+    }, { kind: CLOSES.BIG });
 
     if (!run && !result) return null;
 
@@ -312,7 +313,14 @@ function Summary({ result, asking, restoring, undoFailed, onClose, onAsk, onCanc
             className="w-[54rem] max-w-full"
             frameClassName="max-h-[85vh] flex flex-col ui-text-title leading-snug text-white"
         >
-            <div data-summary-header className="px-3 pt-2.5 pb-1.5 shrink-0 text-center">
+            <div data-summary-header className="relative px-3 pt-2.5 pb-1.5 shrink-0 text-center">
+                {/* The X asks what Return to the Guild (and Escape) asks. */}
+                <CloseX
+                    data-summary-x
+                    label={t('catchUp.buttons.return')}
+                    onClick={() => { if (!restoring) onAsk('return'); }}
+                    className="absolute top-1.5 right-1.5"
+                />
                 <div role="heading" aria-level={2} className="ui-text-title font-bold text-gi-gold">{t('catchUp.title')}</div>
                 <div data-summary-away>{t('catchUp.away', { time: view.awayText })}</div>
                 {view.droppedText && <div data-summary-dropped className="text-white/60">{view.droppedText}</div>}

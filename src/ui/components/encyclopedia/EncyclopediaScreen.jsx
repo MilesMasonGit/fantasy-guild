@@ -450,8 +450,8 @@ export const EncyclopediaScreen = ({ onClose }) => {
             style={{ top: -overBar }}
             onScroll={unscroll}
         >
-            {/* The empty room under the bar closes the book; the bar itself stays clickable. */}
-            <div data-codex-backdrop className="absolute inset-x-0 bottom-0 pointer-events-auto" style={{ top: overBar }} onPointerDown={() => onClose?.()} />
+            {/* A big screen: the empty room under the bar takes a stray click and closes nothing (the X and Escape do); the bar itself stays clickable. */}
+            <div data-codex-backdrop className="absolute inset-x-0 bottom-0 pointer-events-auto" style={{ top: overBar }} />
             <motion.section
                 role="dialog"
                 aria-label={t('encyclopedia.title')}

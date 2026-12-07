@@ -7,7 +7,7 @@ import {
 import { GuildUpgradeManager } from '../../../systems/progression/GuildUpgradeManager.js';
 import { useBoardScale } from '../../hooks/useBoardScale.js';
 import { ENGINE_EVENTS } from '../../../systems/core/engineEvents.js';
-import { useEscapeLayer } from '../../utils/escapeLayers.js';
+import { useClosing, CLOSES } from '../../utils/closing.js';
 import { GuildHallEffectsPopover } from './GuildHallEffectsPopover.jsx';
 import { StarOutline } from './StarOutline.jsx';
 import { outlineSrc, OUTLINE_PX } from './hallStarOutline.js';
@@ -347,18 +347,10 @@ export const GuildHallBoard = ({
         if (effectsPinned) setEffectsHovered(false);
         setEffectsPinned(p => !p);
     };
-    useEscapeLayer(effectsPinned, () => { setEffectsPinned(false); setEffectsHovered(false); });
-    useEffect(() => {
-        if (!effectsPinned) return undefined;
-        const onDown = (e) => {
-            const path = typeof e.composedPath === 'function' ? e.composedPath() : [];
-            const within = (el) => el && (path.includes(el) || el.contains(e.target));
-            if (within(effectsRef.current) || within(hallRef.current)) return;
-            setEffectsPinned(false);
-        };
-        window.addEventListener('pointerdown', onDown, true);
-        return () => window.removeEventListener('pointerdown', onDown, true);
-    }, [effectsPinned]);
+    // A pinned list is a small floating thing: Escape or a press outside it (and the Hall) unpins it.
+    useClosing(effectsPinned, () => { setEffectsPinned(false); setEffectsHovered(false); }, {
+        kind: CLOSES.SMALL, boxes: [effectsRef, hallRef]
+    });
 
     return (
         // ⚠️ Nothing here clips: the web runs on under the nav and the Upgrade drawer to the screen's

@@ -6,9 +6,17 @@ import { useEffect, useSyncExternalStore } from 'react';
 
 /**
  * The last item the player clicked, kept for the session (the Bank closing keeps it):
- * `{ id, fromHero }`, `fromHero` when it was clicked in a hero's inventory, or null.
+ * `{ id, fromHero, heroId, slot }`, `fromHero` when it was clicked in a hero's inventory (then
+ * `heroId` and `slot` say where it is worn, for the drawer's Unequip), or null.
  */
 let lastPick = null;
+/**
+ * Whether the Item drawer is open on its own, without the Bank: a right-click on a hero's slot or
+ * a card's loot row opens it there (`inspectItem`). The Bank opening takes it over.
+ */
+let loneOpen = false;
+const loneListeners = new Set();
+const emitLone = () => { for (const fn of [...loneListeners]) fn(); };
 /** What the drawer shows now: `{ id, count, template }`, or null for the calm empty state. */
 let shown = null;
 /** How many Bank lists are mounted: a hero's item is inspected only while the Bank is open. */
@@ -20,8 +28,8 @@ const emit = () => { for (const fn of [...listeners]) fn(); };
 const emitPick = () => { for (const fn of [...pickListeners]) fn(); };
 
 /** Remember a click on an item: the drawer shows it while the Bank holds it (or, from a hero, at all). */
-export function pickBankItem(id, { fromHero = false } = {}) {
-    lastPick = id ? { id, fromHero: !!fromHero } : null;
+export function pickBankItem(id, { fromHero = false, heroId = null, slot = null } = {}) {
+    lastPick = id ? { id, fromHero: !!fromHero, heroId: fromHero ? heroId : null, slot: fromHero ? slot : null } : null;
     emitPick();
 }
 
@@ -31,13 +39,52 @@ export function lastPickedBankItem() {
 }
 
 /**
- * A click on an item a hero carries: with the Bank open, the drawer shows it, as a click on a Bank
- * tile does. @returns {boolean} whether the Bank was open to take it
+ * A click on an item a hero carries: with the Bank (or the drawer on its own) open, the drawer
+ * shows it, as a click on a Bank tile does. `where` is the hero and slot it is worn in.
+ * @returns {boolean} whether the drawer was open to take it
  */
-export function inspectFromHero(id) {
-    if (openLists === 0 || !id) return false;
-    pickBankItem(id, { fromHero: true });
+export function inspectFromHero(id, where = {}) {
+    if ((openLists === 0 && !loneOpen) || !id) return false;
+    pickBankItem(id, { fromHero: true, heroId: where.heroId ?? null, slot: where.slot ?? null });
     return true;
+}
+
+/**
+ * A right-click on an item anywhere (a hero's slot, a card's loot row): the Item drawer shows it,
+ * in the Bank's drawer while the Bank is open, else in the drawer opened on its own. `where` is
+ * the hero and slot it is worn in, for a hero's item.
+ */
+export function inspectItem(id, where = null) {
+    if (!id) return;
+    if (where?.heroId != null) pickBankItem(id, { fromHero: true, heroId: where.heroId, slot: where.slot ?? null });
+    else pickBankItem(id, { fromHero: true });
+    if (openLists === 0 && !loneOpen) {
+        loneOpen = true;
+        emitLone();
+    }
+}
+
+/** Close the drawer opened on its own (its X, Escape, a press outside, the Bank taking it over). */
+export function closeLoneItem() {
+    if (!loneOpen) return;
+    loneOpen = false;
+    emitLone();
+}
+
+/** Whether the Item drawer is open on its own. */
+export function isLoneItemOpen() {
+    return loneOpen;
+}
+
+const subscribeLone = (fn) => {
+    loneListeners.add(fn);
+    return () => loneListeners.delete(fn);
+};
+const loneSnapshot = () => loneOpen;
+
+/** Whether the Item drawer is open on its own, kept current. */
+export function useLoneItemOpen() {
+    return useSyncExternalStore(subscribeLone, loneSnapshot, loneSnapshot);
 }
 
 /**
@@ -78,6 +125,11 @@ const subscribePick = (fn) => {
     return () => pickListeners.delete(fn);
 };
 
+/** The last pick, kept current (without counting the Bank open). */
+export function usePickedItem() {
+    return useSyncExternalStore(subscribePick, lastPickedBankItem, lastPickedBankItem);
+}
+
 /** The Bank's list: the last pick, kept current, and the Bank counted open while it is mounted. */
 export function useBankPick() {
     useEffect(() => {
@@ -91,6 +143,8 @@ export function useBankPick() {
 export function resetBankInspection() {
     lastPick = null;
     shown = null;
+    loneOpen = false;
     emit();
     emitPick();
+    emitLone();
 }

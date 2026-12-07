@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { useEscapeLayer } from '../../utils/escapeLayers.js';
+import { useClosing, CLOSES } from '../../utils/closing.js';
 import { createPortal } from 'react-dom';
 import { EventBus, UI_LISTENER } from '../../../systems/core/EventBus.js';
 import { BOARD_EVENTS, ALERT } from '../../../systems/board/boardEvents.js';
@@ -230,18 +230,9 @@ export const MatCapBadge = ({ readSummary = liveMatSummary }) => {
 
     useEffect(() => {
         if (!open) return undefined;
-        const onDown = (e) => {
-            if (panelRef.current?.contains(e.target) || ref.current?.contains(e.target)) return;
-            close();
-        };
-        const stopPoll = onPoll(() => tickRefresh(n => n + 1), PANEL_REFRESH_MS);
-        document.addEventListener('pointerdown', onDown, true);
-        return () => {
-            stopPoll();
-            document.removeEventListener('pointerdown', onDown, true);
-        };
-    }, [open, close]);
-    useEscapeLayer(open, close);
+        return onPoll(() => tickRefresh(n => n + 1), PANEL_REFRESH_MS);
+    }, [open]);
+    useClosing(open, close, { kind: CLOSES.SMALL, boxes: [panelRef, ref] });
 
     const count = MatCap.tokenCount();
     const cap = MatCap.matCap();

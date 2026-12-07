@@ -9,7 +9,8 @@ import { render, renderHook, cleanup, fireEvent, act } from '@testing-library/re
 import { GameState } from '../state/GameState.js';
 import { useUIModals } from '../ui/hooks/useUIModals.js';
 import { useGuidebookReplacesSettings } from '../ui/hooks/useGuidebookReplacesSettings.js';
-import { useEscapeLayer, escapeLayerCount } from '../ui/utils/escapeLayers.js';
+import { escapeLayerCount } from '../ui/utils/escapeLayers.js';
+import { useViewClosing } from '../ui/hooks/useViewClosing.js';
 import { getGuidebook, openGuidebook, resetGuidebook } from '../ui/components/limes/guidebookStore.js';
 import { Guidebook } from '../ui/components/limes/Guidebook.jsx';
 import { SettingsModal } from '../ui/modals/SettingsModal.jsx';
@@ -145,13 +146,11 @@ describe('one window at a time: the newer replaces the older', () => {
     });
 });
 
-/** ReactRoot's own shape: the open view's Escape layer, then the nav, Settings and the Guidebook. */
-const NAV_VIEWS = ['guild', 'bank', 'shop', 'atlas', 'encyclopedia'];
+/** ReactRoot's own shape: the open view's closing (its own hook), then the nav, Settings and the Guidebook. */
 function Harness({ uiOut }) {
     const ui = useHarnessUi();
     uiOut.current = ui;
-    const openView = NAV_VIEWS.find(v => ui.nav.isActive(v)) || null;
-    useEscapeLayer(!!openView, () => ui.nav.toggle(openView), openView);
+    useViewClosing({ isNavActive: ui.nav.isActive, navToggle: ui.nav.toggle, closeHall: ui.fullscreen.close });
     return h(React.Fragment, null,
         h(BubbleMenu, { ui, side: 'left', limesScreens: {} }),
         h(Guidebook),

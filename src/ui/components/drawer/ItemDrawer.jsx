@@ -8,7 +8,14 @@ import { PixelBook } from '../base/PixelBook.jsx';
 import { ArrowScrollList } from '../base/ArrowScrollList.jsx';
 import { SideDrawer } from '../base/SideDrawer.jsx';
 import { itemTintName, itemTintStyle } from '../base/itemTint.js';
-import { useShownBankEntry } from './bankInspection.js';
+import { useShownBankEntry, useLoneItemOpen, usePickedItem, closeLoneItem } from './bankInspection.js';
+import { useGameState } from '../../hooks/useGameState.js';
+import { ENGINE_EVENTS } from '../../../systems/core/engineEvents.js';
+import { getItem } from '../../../config/registries/itemRegistry.js';
+import * as EquipmentManager from '../../../systems/equipment/EquipmentManager.js';
+import { unequipOrAnnounce } from '../dock/dockEquip.js';
+import { CloseX } from '../base/CloseX.jsx';
+import { useClosing, CLOSES, pressedOn } from '../../utils/closing.js';
 import { lifetimeOf } from '../../../systems/progression/collectionLog.js';
 import { itemKey } from '../../../systems/progression/ledger/engine.js';
 import { bankSaleWorth, sellFromBank } from '../../../systems/inventory/Coins.js';
@@ -25,9 +32,19 @@ import { coinsText } from '../base/coinsText.js';
 export const DRAWER_SPRITE_PX = 128;
 
 /**
+ * Presses that keep the drawer open on its own: the drawer itself, and what opens it or shows
+ * another item in it (the hero panel and bar, a Token's card), a tooltip, a window over it.
+ */
+const LONE_KEEPS = '[data-item-drawer], [data-hero-panel], [data-bottom-hero-dock], [data-token-card-popup], [data-tooltip], [data-gi-modal]';
+const keepLoneOpen = (e) => pressedOn(e, LONE_KEEPS);
+
+/**
  * The Item drawer: the side drawer (`SideDrawer`) in the Bank's gold, opened and closed with the
- * Bank, so it has no X. It shows the item last clicked in the Bank or a hero's inventory this
- * session, else the open tab's first item, else a calm empty line (`bankInspection.js` picks). Top
+ * Bank, where it has no X. A right-click on an item elsewhere (a hero's slot, a card's loot row)
+ * opens it on its own, the Bank closed: then it has its X and closes as a small floating thing
+ * (Escape, a press outside), and the Bank opening takes it over. With the Bank it shows the item
+ * last clicked in the Bank or a hero's inventory this session, else the open tab's first item,
+ * else a calm empty line (`bankInspection.js` picks); on its own, the item right-clicked. Top
  * to bottom: the name with the book to its Encyclopedia page, the sprite at 4×, the item-info parts
  * as the Bank's tooltip shows them (`ItemInfo`) and its details, then how many to take (shared by
  * Use and Sell, starting on half the stack), the actions (Use, for an item that has one, and Sell;
@@ -39,8 +56,18 @@ export const DRAWER_SPRITE_PX = 128;
  * @param {{ open: boolean, menuRight?: boolean }} props
  */
 export const ItemDrawer = ({ open, menuRight = false }) => {
-    const entry = useShownBankEntry();
+    const lone = useLoneItemOpen();
+    const bankEntry = useShownBankEntry();
+    const pick = usePickedItem();
+    const loneEntry = useLoneEntry(lone && !open ? pick?.id ?? null : null);
+    const alone = lone && !open;
+    const entry = alone ? loneEntry : bankEntry;
     const id = entry?.id ?? null;
+    // The Bank opening takes the drawer over: it goes on showing the pick, now as the Bank's.
+    useEffect(() => {
+        if (open && lone) closeLoneItem();
+    }, [open, lone]);
+    useClosing(alone, closeLoneItem, { kind: CLOSES.SMALL, keepOpen: keepLoneOpen });
     // `movedTo`: the item the drawer moved on to once the Use took the whole stack.
     const [lastUse, setLastUse] = useState(null);
     useEffect(() => {
@@ -56,14 +83,61 @@ export const ItemDrawer = ({ open, menuRight = false }) => {
     }, [id]);
     const shownUse = lastUse && (lastUse.itemId === id || lastUse.movedTo === id) ? lastUse : null;
     return (
-        <SideDrawer open={open} menuRight={menuRight} backdrop="bank" label={t('bank.drawer.label')} data-item-drawer={entry?.id || ''}>
-            {entry ? <ItemDrawerBody key={entry.id} entry={entry} lastUse={shownUse} onUsed={setLastUse} /> : <ItemDrawerEmpty />}
+        <SideDrawer open={open || lone} menuRight={menuRight} backdrop="bank" label={t('bank.drawer.label')} data-item-drawer={entry?.id || ''} data-item-drawer-alone={alone || undefined}>
+            {entry
+                ? <ItemDrawerBody key={entry.id} entry={entry} lastUse={shownUse} onUsed={setLastUse} onClose={alone ? closeLoneItem : null} wornAt={pick?.id === entry.id ? pick : null} />
+                : <ItemDrawerEmpty />}
         </SideDrawer>
     );
 };
 
-/** The drawer's parts for one Bank entry `{ id, count, template }`. */
-export const ItemDrawerBody = ({ entry, lastUse = null, onUsed = null }) => {
+/** The entry the drawer shows on its own for `id`: the Bank's count, kept current, and the item. */
+function useLoneEntry(id) {
+    const count = useGameState(
+        state => (id ? (state.inventory?.items?.[id]?.quantity ?? 0) : 0),
+        [ENGINE_EVENTS.INVENTORY_UPDATED, ENGINE_EVENTS.GAME_RESET],
+        null,
+        { deps: [id] }
+    );
+    const template = id ? getItem(id) : null;
+    return template ? { id, count, template } : null;
+}
+
+/**
+ * Whether the hero `wornAt` names still wears `itemId` in that slot, kept current: the drawer's
+ * Unequip shows only then.
+ */
+function useStillWorn(itemId, wornAt) {
+    const heroId = wornAt?.heroId ?? null;
+    const slot = wornAt?.slot ?? null;
+    return useGameState(
+        state => {
+            if (heroId == null || slot == null) return false;
+            const hero = (state.heroes || []).find(h => h.id === heroId);
+            return hero?.equipment?.[slot] === itemId;
+        },
+        [ENGINE_EVENTS.HEROES_UPDATED, ENGINE_EVENTS.HERO_EQUIPMENT_CHANGED, ENGINE_EVENTS.GAME_RESET],
+        null,
+        { deps: [itemId, heroId, slot] }
+    );
+}
+
+/** The hero's name for the Unequip tip. */
+function useHeroName(heroId) {
+    return useGameState(
+        state => (heroId == null ? '' : (state.heroes || []).find(h => h.id === heroId)?.name || ''),
+        [ENGINE_EVENTS.HEROES_UPDATED, ENGINE_EVENTS.GAME_RESET],
+        null,
+        { deps: [heroId] }
+    );
+}
+
+/**
+ * The drawer's parts for one Bank entry `{ id, count, template }`. `onClose`: the drawer is open
+ * on its own and shows its X. `wornAt`: the hero and slot the item was right-clicked in, for the
+ * Unequip button while that hero still wears it there.
+ */
+export const ItemDrawerBody = ({ entry, lastUse = null, onUsed = null, onClose = null, wornAt = null }) => {
     const { template, count } = entry;
     const collected = lifetimeOf(itemKey(entry.id)).collected || 0;
     // The count being confirmed, fixed when Sell was pressed, or null: what is confirmed is what sells.
@@ -87,6 +161,9 @@ export const ItemDrawerBody = ({ entry, lastUse = null, onUsed = null }) => {
     const inBank = count > 0;
     const footRef = useRef(null);
     const coverPad = useHeroDrawerPad(footRef);
+    const worn = useStillWorn(entry.id, wornAt);
+    const heroName = useHeroName(worn ? wornAt.heroId : null);
+    const unequip = () => unequipOrAnnounce(EquipmentManager, wornAt.heroId, wornAt.slot);
     return (
         <>
             {/* 1. The name, and the book in the top corner. */}
@@ -102,6 +179,7 @@ export const ItemDrawerBody = ({ entry, lastUse = null, onUsed = null }) => {
                 >
                     <PixelBook />
                 </button>
+                {onClose && <CloseX data-item-drawer-close onClick={onClose} label={t('bank.drawer.close')} />}
             </header>
             {/* The arrow bars are siblings of the list: this column holds all three. */}
             <div className="flex-1 min-h-0 flex flex-col">
@@ -123,6 +201,19 @@ export const ItemDrawerBody = ({ entry, lastUse = null, onUsed = null }) => {
             </div>
             {/* 4. The actions (Use, Sell) and, the drawer's last line, Lifetime Collected. */}
             <footer ref={footRef} className="shrink-0 flex flex-col gap-2 px-3 pt-2 pb-3 border-t border-gi-border/40" style={coverPad ? { marginBottom: coverPad } : undefined}>
+                {worn && !sale && (
+                    <div className="flex flex-wrap items-center gap-2">
+                        <KitButton
+                            tone={KIT_BUTTON_TONE.MAIN}
+                            onClick={unequip}
+                            buttonClassName="py-1 px-3 text-xs"
+                            data-tip={t('bank.drawer.unequipTip', { item: template.name, hero: heroName })}
+                            data-item-drawer-unequip={wornAt.slot}
+                        >
+                            {t('bank.drawer.unequip')}
+                        </KitButton>
+                    </div>
+                )}
                 {inBank && !sale && <ItemAmounts count={count} amount={takeCount} onAmount={setAmount} />}
                 {inBank && <div data-item-drawer-actions className="flex flex-wrap items-center gap-2">
                     {sale ? (

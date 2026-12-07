@@ -1,5 +1,5 @@
 import { useRef, useLayoutEffect, useState, useEffect, useCallback } from 'react';
-import { useEscapeLayer } from '../../utils/escapeLayers.js';
+import { useClosing, CLOSES, pressedOn } from '../../utils/closing.js';
 import { cn } from '../../utils/cn.js';
 import { TokenCard, CARD_WIDTH_PX } from './TokenCard.jsx';
 import { PixelFrame, FRAME_KIND, FRAME_BAND_PX } from '../base/PixelFrame.jsx';
@@ -21,6 +21,8 @@ import { tailPlacement } from './cardTail.js';
 
 /** Long enough for `MatToken`'s left/top transition to have settled. */
 const MOVE_SETTLE_MS = 280;
+
+const keepCardOpen = (e) => pressedOn(e, '[data-token-id], [data-item-drawer]');
 
 export const TokenInspectPopup = ({ typeId, instanceId = null, anchorRect, onClose }) => {
     const popupRef = useRef(null);
@@ -151,27 +153,9 @@ export const TokenInspectPopup = ({ typeId, instanceId = null, anchorRect, onClo
         requestAnimationFrame(() => setIsVisible(true));
     }, [targetRect, typeId, layoutTick, minWidth]);
 
-    useEffect(() => {
-        const handleGlobalClick = (e) => {
-            // The path as dispatched: a click that flips the card (Change recipe, a recipe row)
-            // has already removed its own target by the time the click reaches the window.
-            const path = typeof e.composedPath === 'function' ? e.composedPath() : [];
-            const inside = popupRef.current && (path.includes(popupRef.current) || popupRef.current.contains(e.target));
-            if (popupRef.current && !inside) {
-                // Clicking another Token just moves the inspection to it.
-                const onToken = e.target.closest('[data-token-id]');
-                if (!onToken) {
-                    onClose();
-                }
-            }
-        };
-
-        const timer = setTimeout(() => window.addEventListener('click', handleGlobalClick), 50);
-        return () => {
-            clearTimeout(timer);
-            window.removeEventListener('click', handleGlobalClick);
-        };
-    }, [onClose]);
+    // A small floating thing: a click outside closes it, Escape too. Clicking another Token just
+    // moves the inspection to it; the item drawer a loot row opened is the card's own.
+    useClosing(true, onClose, { kind: CLOSES.SMALL, boxes: [popupRef], keepOpen: keepCardOpen, event: 'click' });
 
     // Read by the window's right-click listener, which is set once: re-adding it on every render
     // could drop the very right-click that re-rendered the card.
@@ -197,8 +181,6 @@ export const TokenInspectPopup = ({ typeId, instanceId = null, anchorRect, onClo
         window.addEventListener('contextmenu', handleRightClick, true);
         return () => window.removeEventListener('contextmenu', handleRightClick, true);
     }, []);
-
-    useEscapeLayer(true, onClose);
 
     const tail = tailPlacement(coords.dir, coords, targetRect);
 

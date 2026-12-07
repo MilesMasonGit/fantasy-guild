@@ -11,7 +11,7 @@ import { setFullscreenViewOpen } from './hooks/useFullscreenViewLock.js';
 
 import { useUIModals } from './hooks/useUIModals.js';
 import { useGuidebookReplacesSettings } from './hooks/useGuidebookReplacesSettings.js';
-import { useEscapeLayer } from './utils/escapeLayers.js';
+import { useViewClosing } from './hooks/useViewClosing.js';
 import { useInspectTokenHandlers } from './hooks/useInspectTokenHandlers.js';
 import { useInspectFollowsToken } from './hooks/useInspectFollowsToken.js';
 import { useEncyclopediaBack } from './hooks/useEncyclopediaBack.js';
@@ -35,6 +35,7 @@ import BottomHeroDock from './components/dock/BottomHeroDock.jsx';
 import HeroDrawer from './components/dock/HeroDrawer.jsx';
 import GuildHallBoard from './components/board/GuildHallBoard.jsx';
 import HallSky from './components/board/HallSky.jsx';
+import HallCloseX from './components/board/HallCloseX.jsx';
 import HallCamera from './components/board/HallCamera.jsx';
 import { HallUpgradeDrawer, HERO_BAR_CLEAR_PX } from './components/drawer/HallUpgradeDrawer.jsx';
 import { getUpgradeDef } from '../config/guildUpgrades.js';
@@ -70,9 +71,6 @@ import SettingsModal from './modals/SettingsModal.jsx';
 import SlotSelectionModal from './modals/SlotSelectionModal.jsx';
 import HeroEditModal from './modals/HeroEditModal.jsx';
 import { ENGINE_EVENTS, UI_EVENTS } from '../systems/core/engineEvents.js';
-
-/** The nav's views that Escape closes; Settings is a window and closes itself. */
-const NAV_VIEWS = ['guild', 'bank', 'shop', 'atlas', 'encyclopedia'];
 
 /**
  * ReactRoot: the entry point for the React UI layer. Manages the top-level layout, provides
@@ -176,13 +174,7 @@ const ReactRoot = () => {
     }, [ui.fullscreen]);
     const closeHallStar = useCallback(() => setHallStarId(null), []);
 
-    // Escape closes the open view (the Guild Hall, the Bank, the Shop, the Atlas, the Encyclopedia) as one layer;
-    // a stray click never does.
-    const openView = NAV_VIEWS.find(view => isNavActive(view)) || null;
-    useEscapeLayer(!!openView, () => {
-        if (openView === 'guild') handleCloseGuildHall();
-        else if (openView) navToggle(openView);
-    }, openView);
+    const openView = useViewClosing({ isNavActive, navToggle, closeHall: handleCloseGuildHall });
 
     // A book opened from a Token's recipe list brings that card back as it closes.
     useEncyclopediaBack(isEncyclopediaOpen, !!openView && openView !== 'encyclopedia', onInspectToken);
@@ -376,6 +368,7 @@ const ReactRoot = () => {
                             onClose={closeHallStar}
                         />
                     </ErrorBoundary>
+                    {isGuildView && <HallCloseX menuRight={menuRight} drawerOpen={!!hallStarId} onClose={handleCloseGuildHall} />}
                     {/**
                      * Loot flying off the mat: over the mat, under the drawers, the hero panel and
                      * the nav. ⚠️ Inside this overlay so its layer is compared with theirs; outside
