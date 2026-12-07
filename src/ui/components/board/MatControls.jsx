@@ -5,6 +5,7 @@ import { KitButton, KIT_BUTTON_TONE } from '../base/KitButton.jsx';
 import { Tooltip } from '../base/Tooltip.jsx';
 import { cn } from '../../utils/cn.js';
 import { useEscapeLayer } from '../../utils/escapeLayers.js';
+import { useClosing, CLOSES } from '../../utils/closing.js';
 import { t } from '../../../i18n/index.js';
 import { EventBus } from '../../../systems/core/EventBus.js';
 import { ENGINE_EVENTS } from '../../../systems/core/engineEvents.js';
@@ -154,17 +155,8 @@ export const MatControls = ({ away = false }) => {
         clearMatFind();
     }, []);
 
-    useEscapeLayer(open, close);
-
-    // A press anywhere outside the button and its panel closes it.
-    useEffect(() => {
-        if (!open) return undefined;
-        const onDown = (e) => {
-            if (rootRef.current && !rootRef.current.contains(e.target)) close();
-        };
-        document.addEventListener('pointerdown', onDown, true);
-        return () => document.removeEventListener('pointerdown', onDown, true);
-    }, [open, close]);
+    // A menu: Escape or a press anywhere outside the button and its panel closes it.
+    useClosing(open, close, { kind: CLOSES.SMALL, boxes: [rootRef] });
 
     useEffect(() => {
         if (!away) return;

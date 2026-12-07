@@ -1,0 +1,212 @@
+{
+  "url": "http://localhost:5403",
+  "at": "2026-12-07T17:04:50.968Z",
+  "screens": [
+    {
+      "screen": "Guild Hall",
+      "opened": true,
+      "hasX": true,
+      "outsidePress": "div",
+      "openAfterOutsidePress": true,
+      "openAfterEscape": false,
+      "openAfterX": false,
+      "pass": true
+    },
+    {
+      "screen": "Bank",
+      "opened": true,
+      "hasX": true,
+      "outsidePress": "div[data-bank-tab-locked]",
+      "openAfterOutsidePress": true,
+      "openAfterEscape": false,
+      "pass": true
+    },
+    {
+      "screen": "Shop",
+      "opened": true,
+      "hasX": true,
+      "outsidePress": "div",
+      "openAfterOutsidePress": true,
+      "openAfterEscape": false,
+      "pass": true
+    },
+    {
+      "screen": "Atlas",
+      "opened": true,
+      "hasX": true,
+      "outsidePress": "div",
+      "openAfterOutsidePress": true,
+      "openAfterEscape": false,
+      "pass": true
+    },
+    {
+      "screen": "Encyclopedia",
+      "opened": true,
+      "hasX": true,
+      "outsidePress": "div",
+      "openAfterOutsidePress": true,
+      "openAfterEscape": false,
+      "pass": true
+    },
+    {
+      "screen": "Guidebook",
+      "opened": true,
+      "hasX": true,
+      "outsidePress": "div[data-guidebook,data-beside-nav]",
+      "openAfterOutsidePress": true,
+      "openAfterEscape": false,
+      "pass": true
+    },
+    {
+      "screen": "Settings (window)",
+      "opened": true,
+      "hasX": true,
+      "outsidePress": "div",
+      "openAfterOutsidePress": true,
+      "openAfterEscape": false,
+      "pass": true
+    }
+  ],
+  "escapeOrder": [
+    {
+      "case": "Settings over the Atlas",
+      "open": {
+        "settings": true,
+        "atlas": true
+      },
+      "afterFirstEscape": {
+        "settings": false,
+        "atlas": true
+      },
+      "afterSecondEscape": {
+        "settings": false,
+        "atlas": false
+      },
+      "pass": true
+    },
+    {
+      "case": "hero panel opened, then the Bank (recorded, not judged)",
+      "before": {
+        "panel": true,
+        "bank": true
+      },
+      "afterFirstEscape": {
+        "panel": true,
+        "bank": false
+      }
+    }
+  ],
+  "small": [
+    {
+      "thing": "Token card (right-click a Token)",
+      "opened": true,
+      "outsidePress": "div",
+      "openAfterOutsidePress": false,
+      "reopened": true,
+      "openAfterEscape": false,
+      "pass": true
+    },
+    {
+      "thing": "hero panel (click, then right-click a hero on the bar)",
+      "opened": true,
+      "outsidePress": "div",
+      "openAfterOutsidePress": false,
+      "openedByRightClick": true,
+      "openAfterEscape": false,
+      "pass": true
+    },
+    {
+      "thing": "menu (the mat Controls)",
+      "opened": true,
+      "outsidePress": "div",
+      "openAfterOutsidePress": false,
+      "reopened": true,
+      "openAfterEscape": false,
+      "pass": true
+    },
+    {
+      "thing": "item drawer on its own",
+      "opened": true,
+      "outsidePress": "div",
+      "openAfterOutsidePress": false,
+      "pass": true
+    }
+  ],
+  "rightClick": [
+    {
+      "thing": "hero slot, Bank closed",
+      "drawerShows": "item_copper_sword",
+      "alone": true,
+      "unequipButton": true,
+      "hasX": true,
+      "stillWorn": true,
+      "afterFirstEscape": {
+        "drawer": false,
+        "panel": true
+      },
+      "afterSecondEscape": {
+        "panel": false
+      },
+      "pass": true
+    },
+    {
+      "thing": "the drawer's Unequip button",
+      "wornAfter": false,
+      "buttonGone": true,
+      "inBank": 1,
+      "pass": true
+    },
+    {
+      "thing": "dragged off the hero panel, let go on bare mat",
+      "droppedOn": "div",
+      "wornAfter": false,
+      "pass": true
+    },
+    {
+      "thing": "hero slot, Bank open",
+      "drawerShows": "item_copper_sword",
+      "alone": false,
+      "unequipButton": true,
+      "stillWorn": true,
+      "pass": true
+    },
+    {
+      "thing": "Bank tile",
+      "tile": "item_oak_wood",
+      "drawerShows": "item_oak_wood",
+      "pass": true
+    },
+    {
+      "thing": "a card's loot row",
+      "item": "item_oak_wood",
+      "drawerShows": "item_oak_wood",
+      "alone": true,
+      "cardStillOpen": true,
+      "afterFirstEscape": {
+        "drawer": false,
+        "card": true
+      },
+      "afterSecondEscape": {
+        "card": false
+      },
+      "pass": true
+    }
+  ],
+  "settle": {
+    "cell": "1,0",
+    "before": "0,0",
+    "asked": true,
+    "words": "Settle Golden Heath? The guild pays the price and moves there.ConfirmCancel",
+    "afterCancel": {
+      "asked": false,
+      "active": "0,0",
+      "atlasOpen": true
+    },
+    "afterConfirm": {
+      "active": "1,0",
+      "atlasOpen": false
+    },
+    "pass": true
+  },
+  "errors": []
+}

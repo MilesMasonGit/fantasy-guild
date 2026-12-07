@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import { cn } from '../../utils/cn.js';
-import { useEscapeLayer } from '../../utils/escapeLayers.js';
+import { useClosing, CLOSES } from '../../utils/closing.js';
 import { useBesideNav } from '../../hooks/useBesideNav.js';
 import { CloseX } from '../base/CloseX.jsx';
 import { GUIDEBOOK_TEXT } from '../../../systems/quests/guidebookText.js';
@@ -53,7 +53,7 @@ export function GuidebookPage({ page }) {
  */
 export function Guidebook() {
     const { open, topic } = useGuidebook();
-    useEscapeLayer(open, closeGuidebook);
+    useClosing(open, closeGuidebook, { kind: CLOSES.BIG });
     const inset = useBesideNav(open);
     if (!open) return null;
     const shown = GUIDEBOOK_TEXT.topics.find(t => t.id === topic) || GUIDEBOOK_TEXT.topics[0];

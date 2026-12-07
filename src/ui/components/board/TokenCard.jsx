@@ -33,6 +33,7 @@ import { StatCell } from '../base/StatCell.jsx';
 import { VitalBar } from '../base/VitalBar.jsx';
 import { TokenSprite, TOKEN_SURFACE } from '../base/TokenSprite.jsx';
 import { lookUpRibbon, lookUpToken, lookUpRecipe, lookUpItem } from '../encyclopedia/encyclopediaLink.js';
+import { inspectItem } from '../drawer/bankInspection.js';
 import { t } from '../../../i18n/index.js';
 import { onPoll } from './frameClock.js';
 import { openEnemyInspect } from '../combat/fightPanelStore.js';
@@ -410,11 +411,20 @@ const RequiresSection = ({ block, effects, second = false }) => {
     );
 };
 
-/** One loot row, spelled the same on every card: its quantity and, when under 100 %, its chance. */
+/**
+ * One loot row, spelled the same on every card: its quantity and, when under 100 %, its chance. A
+ * right-click shows the item in its drawer (the card stays open).
+ */
 const LootRow = ({ row, badge }) => (
     <EntityRibbon
         kind="item"
         id={row.itemId}
+        data-card-loot-row={row.itemId}
+        onContextMenu={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            inspectItem(row.itemId);
+        }}
         minQty={row.min}
         maxQty={row.max}
         chance={row.chance != null && row.chance < 100 ? chanceText(row.chance) : undefined}

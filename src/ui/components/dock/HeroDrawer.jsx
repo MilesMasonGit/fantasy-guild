@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { cn } from '../../utils/cn.js';
-import { useEscapeLayer } from '../../utils/escapeLayers.js';
+import { useClosing, CLOSES, pressedOn } from '../../utils/closing.js';
 import { useEntityDrop } from '../../dnd/DndKit.jsx';
 import { DND_SURFACE, DRAG_KIND } from '../../dnd/dragConstants.js';
 import { HeroInspectionSheet } from '../drawer/HeroInspectionSheet.jsx';
@@ -20,6 +20,24 @@ const DRAWER_CLOSE_MS = 300;
 
 /** The room kept between the header's HP bar and the corner's controls, in screen px. */
 const CONTROLS_GAP_PX = 12;
+
+/**
+ * Presses that keep the drawer open: the bar's own click picks or toggles a hero; a hero is
+ * dressed from the Bank (its drawer, tiles, tabs and button); an item's drawer shows what a slot
+ * holds; a window over the drawer (Edit Hero) is worked in with it open; a tooltip's own box
+ * (never under the pointer, but a test may press it).
+ */
+const HERO_DRAWER_KEEPS = [
+    '[data-bottom-hero-dock]',
+    '[data-dnd-surface="drawer"]',
+    '[data-dnd-region="drawer"]',
+    '[data-item-id]',
+    '[data-bank-tab]',
+    '#bank-bubble-target',
+    '[data-item-drawer]',
+    '[data-gi-modal]',
+    '[data-tooltip]'
+].join(', ');
 
 /** Where the drawer stands: up when open, wholly below the screen's edge (behind the bar) when closed. */
 export const heroDrawerY = (open) => (open ? 0 : '100%');
@@ -55,38 +73,14 @@ export const HeroDrawer = ({
         return () => clearTimeout(timer);
     }, [selectedHeroId]);
 
-    useEffect(() => {
-        if (!selectedHeroId) return undefined;
-
-        const handlePointerDown = (e) => {
-            if (asideRef.current && asideRef.current.contains(e.target)) return;
-            // A click on this hero on the mat selects them and keeps their drawer: only a click
-            // of something else closes it.
-            if (e.target.closest?.('[data-board-hero]')?.getAttribute('data-board-hero') === selectedHeroId) return;
-            if (
-                // The bar's own click picks or toggles a hero.
-                e.target.closest('[data-bottom-hero-dock]') ||
-                e.target.closest('[data-dnd-surface="drawer"]') ||
-                e.target.closest('[data-dnd-region="drawer"]') ||
-                e.target.closest('[data-item-id]') ||
-                e.target.closest('[data-bank-tab]') ||
-                // Opening the Bank keeps the drawer: a hero is dressed from the Bank.
-                e.target.closest('#bank-bubble-target') ||
-                // A window over the drawer (Edit Hero) is worked in with the drawer still open.
-                e.target.closest('[data-gi-modal]') ||
-                // A tooltip's own box (never under the pointer, but a test may press it).
-                e.target.closest('[data-tooltip]')
-            ) {
-                return;
-            }
-            onCloseHero?.();
-        };
-
-        document.addEventListener('pointerdown', handlePointerDown);
-        return () => document.removeEventListener('pointerdown', handlePointerDown);
-    }, [selectedHeroId, onCloseHero]);
-
-    useEscapeLayer(!!selectedHeroId, () => onCloseHero?.());
+    // A small floating thing: Escape or a press outside closes it.
+    const keepOpen = (e) => {
+        // A click on this hero on the mat selects them and keeps their drawer: only a click
+        // of something else closes it.
+        if (e.target?.closest?.('[data-board-hero]')?.getAttribute('data-board-hero') === selectedHeroId) return true;
+        return pressedOn(e, HERO_DRAWER_KEEPS);
+    };
+    useClosing(!!selectedHeroId, () => onCloseHero?.(), { kind: CLOSES.SMALL, boxes: [asideRef], keepOpen });
 
     // The header's HP bar runs to the blocks' right edge, but stops short of the corner's X and
     // quill where the blocks reach that far (a narrow window). Measured after every draw and on a

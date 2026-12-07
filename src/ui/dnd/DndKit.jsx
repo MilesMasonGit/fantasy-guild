@@ -601,7 +601,7 @@ export const DeckDndProvider = ({ children }) => {
             sfx(clip || DRAG_SFX.dropByKind[payload.kind] || DRAG_SFX.dropDefault);
         } else {
             if (payload.onMiss && !said) {
-                const target = payload.onMiss(payload);
+                const target = payload.onMiss(payload, { pointer: pointerRef.current });
                 if (target) glideTargetRef.current = target;
                 else glideTargetRef.current = null;
                 sfx(DRAG_SFX.dropDefault);
