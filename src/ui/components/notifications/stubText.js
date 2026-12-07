@@ -1,4 +1,4 @@
-import { formatCompact } from '../../../utils/Formatters.js';
+import { countShort } from '../../../utils/Formatters.js';
 
 /** A stub's colour: green for a net gain, red for a net loss, the normal text colour for even. */
 export function toneOf(net) {
@@ -13,11 +13,11 @@ export const TONE_COLOUR = Object.freeze({
     even: 'inherit'
 });
 
-/** "+12", "-4", "+0"; thousands compacted ("+1.2K"). */
+/** "+12", "-4", "+0"; thousands short ("+1.2k"). */
 export function signedAmount(n) {
     const v = Math.round(Number(n) || 0);
     if (v === 0) return '+0';
-    const body = Math.abs(v) < 1000 ? Math.abs(v).toLocaleString('en-US') : formatCompact(Math.abs(v), 1);
+    const body = countShort(Math.abs(v));
     return `${v > 0 ? '+' : '-'}${body}`;
 }
 

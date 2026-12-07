@@ -1,11 +1,12 @@
 import { t } from '../../../i18n/index.js';
+import { countFull } from '../../../utils/Formatters.js';
 import { getItem } from '../../../config/registries/itemRegistry.js';
 
 /** What a Use gave, in words: "7 Wheat Seed, 2 Oak Seedling and 4 more", at most three named. */
 function gotText(paid) {
-    const named = paid.slice(0, 3).map(({ itemId, quantity }) => `${quantity.toLocaleString('en-US')} ${getItem(itemId)?.name || itemId}`);
+    const named = paid.slice(0, 3).map(({ itemId, quantity }) => `${countFull(quantity)} ${getItem(itemId)?.name || itemId}`);
     const list = named.join(', ');
-    return paid.length > 3 ? t('bank.drawer.usedMore', { list, more: (paid.length - 3).toLocaleString('en-US') }) : list;
+    return paid.length > 3 ? t('bank.drawer.usedMore', { list, more: countFull(paid.length - 3) }) : list;
 }
 
 /**
@@ -15,7 +16,7 @@ function gotText(paid) {
  */
 export const ItemUseResult = ({ result }) => {
     const item = getItem(result.itemId)?.name || result.itemId;
-    const count = result.used.toLocaleString('en-US');
+    const count = countFull(result.used);
     return (
         <div data-item-use-result={result.itemId} className="flex flex-col gap-0.5 ui-text-small leading-snug">
             <p className="text-white/85">

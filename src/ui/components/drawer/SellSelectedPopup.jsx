@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { t } from '../../../i18n/index.js';
+import { countFull } from '../../../utils/Formatters.js';
 import { GIModal } from '../base/GIModal.jsx';
 import { ItemIcon } from '../base/ItemIcon.jsx';
 import { KitButton, KIT_BUTTON_TONE } from '../base/KitButton.jsx';
@@ -56,7 +57,7 @@ const SellSelectedBody = ({ entries, onClose, onSold }) => {
                                 <div className="flex items-center gap-2">
                                     <ItemIcon item={e.template} size={32} />
                                     <span className="flex-1 min-w-0 truncate font-bold text-white">{e.template?.name || e.id}</span>
-                                    <span className="ui-text-small text-gi-muted tabular-nums">{t('bank.sellPopup.held', { count: e.count.toLocaleString('en-US') })}</span>
+                                    <span className="ui-text-small text-gi-muted tabular-nums">{t('bank.sellPopup.held', { count: countFull(e.count) })}</span>
                                     <span data-bank-sell-line-pay className="ui-text-small text-[var(--color-ui-gold)] tabular-nums">{coinsText(stackWorth(e.template, n))}</span>
                                 </div>
                                 <ItemAmounts
@@ -72,8 +73,8 @@ const SellSelectedBody = ({ entries, onClose, onSold }) => {
             <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-gi-border/40">
                 <p data-bank-sell-confirm className="w-full ui-text-small text-amber-200 leading-snug">
                     {t('bank.sellSelectedConfirm', {
-                        stacks: t('bank.stacks', { count: sale.stacks, amount: sale.stacks.toLocaleString('en-US') }),
-                        items: t('bank.items', { count: sale.count, amount: sale.count.toLocaleString('en-US') }),
+                        stacks: t('bank.stacks', { count: sale.stacks, amount: countFull(sale.stacks) }),
+                        items: t('bank.items', { count: sale.count, amount: countFull(sale.count) }),
                         pay: coinsText(sale.coins)
                     })}
                     {sellingAll && <> {t('bank.sellNote')}</>}

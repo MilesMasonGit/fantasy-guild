@@ -1,4 +1,5 @@
 import { t } from '../../../i18n/index.js';
+import { countFull } from '../../../utils/Formatters.js';
 import { cn } from '../../utils/cn.js';
 import { RuleLine } from '../base/EffectName.jsx';
 import { SkillIconText } from '../base/SkillIconText.jsx';
@@ -136,7 +137,7 @@ const COIN_SRC = '/assets/ui/u_coin_small.png';
 const ItemWorth = ({ worth }) => (
     <span data-item-info-worth className="mt-1 shrink-0 inline-flex items-center gap-0.5 tabular-nums font-bold text-white">
         <img src={COIN_SRC} alt="" width={32} height={32} className="-my-2 -ml-1.5 shrink-0" style={{ imageRendering: 'pixelated' }} />
-        {worth.toLocaleString('en-US')}
+        {countFull(worth)}
     </span>
 );
 
@@ -164,7 +165,7 @@ export const ItemInfo = ({ item, count = null, name = true, full = false, hover 
                         {name && <span data-item-info-name className="ui-text-title font-bold text-gi-gold">{item.name}</span>}
                         {count != null && (
                             <span data-item-info-count className="tabular-nums font-bold text-white">
-                                {t('itemTip.count', { count: count.toLocaleString('en-US') })}
+                                {t('itemTip.count', { count: countFull(count) })}
                             </span>
                         )}
                     </div>

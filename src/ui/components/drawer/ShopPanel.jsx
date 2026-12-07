@@ -10,7 +10,7 @@ import { Tooltip, itemTipProps } from '../base/Tooltip.jsx';
 import * as Shop from '../../../systems/board/Shop.js';
 import { getSkill } from '../../../config/registries/skillRegistry.js';
 import { onMatTuningChanged } from '../../../config/matTuning.js';
-import { formatCompact } from '../../../utils/Formatters.js';
+import { haveNeedText } from '../../../utils/Formatters.js';
 import { t } from '../../../i18n/index.js';
 import { useEntityDrag, useActiveDrag, interceptDrops } from '../../dnd/DndKit.jsx';
 import { DRAG_KIND, DND_SURFACE, DRAG_SFX } from '../../dnd/dragConstants.js';
@@ -508,7 +508,7 @@ const MorePill = ({ lines }) => {
     return (
         <Tooltip
             title={t('shop.more', { count: lines.length })}
-            lines={lines.map(l => `${l.name} ${formatCompact(l.have, 1)}/${formatCompact(l.need, 1)}`)}
+            lines={lines.map(l => `${l.name} ${haveNeedText(l.have, l.need)}`)}
         >
             <span
                 data-shop-more
@@ -527,14 +527,14 @@ const MorePill = ({ lines }) => {
 /** One price line as a pill (UI_STYLE "Item references"): the item and have / need in the shorthand counts, red when short; the item's tooltip on hover. */
 const PricePill = ({ line }) => (
     <span
-        {...itemTipProps(line.itemId)}
+        {...itemTipProps(line.itemId, haveNeedText(line.have, line.need))}
         data-shop-pill={line.itemId}
         data-short={line.enough ? undefined : 'true'}
         className="min-w-0 inline-flex items-center gap-1 tabular-nums"
     >
         <ItemIcon item={line.itemId} size={ICON_PX} title={null} />
         <span className={cn('ui-text-small font-bold whitespace-nowrap', line.enough ? 'text-gi-text' : 'text-gi-danger')}>
-            {formatCompact(line.have, 1)}/{formatCompact(line.need, 1)}
+            {haveNeedText(line.have, line.need, true)}
         </span>
     </span>
 );
