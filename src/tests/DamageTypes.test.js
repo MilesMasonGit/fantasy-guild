@@ -35,7 +35,7 @@ import {
     resistanceFor, RESISTANCE_STEPS, DEFAULT_DAMAGE_TYPE_BY_STYLE, BAREHANDED_DAMAGE_TYPE
 } from '../config/registries/damageTypes.js';
 import { nextArrowOf } from '../systems/combat/Ammo.js';
-import { heroSide, enemyCardView, heroResistLines } from '../ui/components/combat/fightView.js';
+import { heroSide, enemyInspectView, heroResistLines } from '../ui/components/combat/fightView.js';
 import { itemTipFacts } from '../ui/components/drawer/ItemTip.jsx';
 
 /**
@@ -517,8 +517,8 @@ describe('what the screen shows', () => {
         expect(itemTipFacts({ id: 'x', equipSlot: 'hat' })).toMatchObject({ stats: null, arrow: null });
     });
 
-    it('the enemy card: its hit\'s type and its lines by type, the Crab still weak to Crush', () => {
-        const card = enemyCardView('dt_crab');
+    it('the enemy at rest: its hit\'s type and its lines by type, the Crab still weak to Crush', () => {
+        const card = enemyInspectView('dt_crab').enemy;
         expect(card.hitType).toBe('crush');
         expect(card.resists).toEqual([{ id: 'slash', value: 50 }, { id: 'crush', value: -50 }, { id: 'stab', value: 50 }]);
         expect(card).not.toHaveProperty('armour');

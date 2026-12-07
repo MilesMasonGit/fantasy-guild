@@ -88,8 +88,3 @@ export const KIT_FLOATS = Object.freeze([
     { kind: MOMENT.TICK, on: 'hero', amount: 1, statusId: 'effect_burn', caption: 'Burn tick' }
 ]);
 
-/** The enemy card's two states: fought (its kinds show) and never fought. */
-export const KIT_CARDS = Object.freeze([
-    { typeId: 'token_goblin_chief', name: 'Goblin Warlord', level: 20, style: 'melee', hp: 40, hit: 3, hitType: 'crush', resists: [{ id: 'slash', value: 50 }, { id: 'crush', value: -50 }, { id: 'stab', value: 50 }], attackEveryMs: 4000, kinds: ['effect_brute', 'effect_armoured'].map(kindView) },
-    { typeId: 'token_goblin', name: 'Goblin Scout', level: 5, style: 'melee', hp: 25, hit: 1, hitType: 'crush', resists: [], attackEveryMs: 2000, kinds: null }
-]);
