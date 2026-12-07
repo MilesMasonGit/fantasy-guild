@@ -15,7 +15,7 @@ import { MasteryDial } from './MasteryDial.jsx';
 const GOLD = 'var(--color-ui-gold)';
 
 /** A kind as the target selector shows it: its name and the level a study of it asks in Science. */
-const kindTarget = (node, skillName) => ({ ...node, sub: node.level != null ? `${skillName} ${node.level}` : null });
+const kindTarget = (node, skillName) => ({ ...node, sub: node.level != null ? t('laboratoryCard.kindLevel', { skill: skillName, level: node.level }) : null });
 
 /**
  * A kind's mastery (the owner's pick A): the dial, its level in the middle and a ring of gold to the
@@ -26,7 +26,7 @@ const kindTarget = (node, skillName) => ({ ...node, sub: node.level != null ? `$
 /** Provided true around a card that must leave its mastery section out (the Encyclopedia's pane: its toolbar shows the dial). */
 export const MasteryHiddenContext = createContext(false);
 
-export const MasterySection = ({ mastery, title = 'Mastery' }) => {
+export const MasterySection = ({ mastery, title = t('laboratoryCard.mastery') }) => {
     const hidden = useContext(MasteryHiddenContext);
     if (!mastery || hidden) return null;
     const held = mastery.held.map(s => `${s.level}: ${s.buff}`);
@@ -71,29 +71,29 @@ export const StudySection = ({ block, onChangeNode }) => (
     <TargetChoice
         mark="node"
         block="study"
-        heading="Studies"
+        heading={t('laboratoryCard.studies')}
         // No level under the kind: the stat line's level is the kind's (`laboratoryCard.js`).
         chosen={block.node || null}
         chosenAttr={block.node ? { 'data-card-study-node': block.node.typeId } : null}
-        noneText={block.lost ? 'It cannot study its kind' : 'No kind chosen'}
+        noneText={block.lost ? t('laboratoryCard.cannotStudy') : t('laboratoryCard.noKind')}
         noneAttr={{ 'data-card-study-none': '' }}
         changeLabel={block.change?.label}
         onChange={onChangeNode}
     >
         {block.away && (
             <span data-card-study-away className="ui-text-small text-gi-muted">
-                {block.node?.inReach ? `No ${block.node.name} in reach is ready: the study waits for one` : `No ${block.node?.name || 'Token of its kind'} in reach: the study waits for one`}
+                {block.node?.inReach ? t('laboratoryCard.awayReady', { name: block.node.name }) : t('laboratoryCard.away', { name: block.node?.name || t('laboratoryCard.ofItsKind') })}
             </span>
         )}
         {block.hero && block.hero.level < block.hero.needs && (
             <span data-card-study-short className="ui-text-small" style={{ color: GOLD }}>
-                {block.hero.name}&apos;s {block.skillName} {block.hero.level} is below its {block.hero.needs}
+                {t('laboratoryCard.heroShort', { name: block.hero.name, skill: block.skillName, level: block.hero.level, needs: block.hero.needs })}
             </span>
         )}
     </TargetChoice>
 );
 
-const REFUSAL_TEXT = Object.freeze({ level: 'Needs a higher Laboratory', mastered: 'Mastered' });
+const REFUSAL_KEY = Object.freeze({ level: 'laboratoryCard.refusalLevel', mastered: 'laboratoryCard.refusalMastered' });
 
 /**
  * The kinds in reach a Laboratory can study, nearest first (the target selector's list): one click
@@ -103,14 +103,14 @@ const REFUSAL_TEXT = Object.freeze({ level: 'Needs a higher Laboratory', mastere
 export const NodeList = ({ block, onChoose, onBack }) => (
     <TargetList
         mark="node"
-        title="Kinds in reach"
+        title={t('laboratoryCard.kindsInReach')}
         options={block.options.map(o => ({
             ...kindTarget(o, block.skillName),
-            refusalText: o.refusal ? REFUSAL_TEXT[o.refusal] : null,
-            aside: <span className="ui-text-small text-gi-muted tabular-nums">Mastery {o.masteryLevel}</span>
+            refusalText: o.refusal && REFUSAL_KEY[o.refusal] ? t(REFUSAL_KEY[o.refusal]) : null,
+            aside: <span className="ui-text-small text-gi-muted tabular-nums">{t('laboratoryCard.masteryLevel', { level: o.masteryLevel })}</span>
         }))}
         selectedId={block.node?.id}
-        emptyText="Nothing in reach to study. Set the Laboratory near a vein, a tree, a bush, a Field, a Fishing Spot or an enemy."
+        emptyText={t('laboratoryCard.nothingInReach')}
         onChoose={onChoose}
         onBack={onBack}
     />

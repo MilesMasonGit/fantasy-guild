@@ -40,6 +40,7 @@ import { byLikelihood, mostLikelyDrop } from './dropBubble.js';
 import { summonOf } from '../../../config/registries/summonRules.js';
 import { hasAsset } from '../../../systems/core/AssetPreloader.js';
 import { isHideout } from '../../../systems/board/Hideouts.js';
+import { t } from '../../../i18n/index.js';
 import { theftBlockOf } from './hideoutCard.js';
 import { isLaboratory } from '../../../systems/board/Laboratories.js';
 import { problemOf, problemText } from './problemMark.js';
@@ -181,7 +182,7 @@ export function mainOutputOf(outputs) {
 /** The skills a summon works, as its choice's line: "Farming 10". */
 function summonSkillsText(typeId, src) {
     const skills = summonOf(src.typeOf(typeId))?.skills || {};
-    return Object.entries(skills).map(([id, level]) => `${getSkill(id)?.name || id} ${level}`).join(', ') || null;
+    return Object.entries(skills).map(([id, level]) => t('tokenCard.skillLevel', { skill: getSkill(id)?.name || id, level })).join(', ') || null;
 }
 
 /**
@@ -432,7 +433,7 @@ function catchBlockOf(def, instance, src) {
         }
         group.pools.push({ bait: pool.bait, baitName: pool.bait ? src.itemName(pool.bait) : null, catches: catchRows(pool.catches) });
     }
-    return { heroName: heroId ? (src.heroName?.(heroId) || 'This hero') : null, setup: setup || null, unable: !!heroId && !plan, groups };
+    return { heroName: heroId ? (src.heroName?.(heroId) || t('tokenCard.thisHero')) : null, setup: setup || null, unable: !!heroId && !plan, groups };
 }
 
 /**
@@ -457,7 +458,7 @@ function fishBlockOf(def, instance, src) {
 
 /** "1 Oak Seedling", "1 Oak Seedling and 2 Resin". */
 function itemsSpoken(lines, src) {
-    return lines.map(l => `${l.quantity} ${src.itemName(l.itemId)}`).join(' and ');
+    return lines.map(l => `${l.quantity} ${src.itemName(l.itemId)}`).join(t('tokenCard.and'));
 }
 
 /**
@@ -466,20 +467,20 @@ function itemsSpoken(lines, src) {
  * cell.
  */
 function fieldCardLines(field, src) {
-    const name = (id) => (id ? src.recipeName(id) : 'its crop');
+    const name = (id) => (id ? src.recipeName(id) : t('tokenCard.itsCrop'));
     const out = [];
     const timer = fieldTimerLine(field, src);
     if (timer) {
         out.push(timer);
     } else if (field.pickId && field.stage !== 'ripe') {
-        out.push({ icon: 'grow', label: `Sowing ${name(field.pickId)}`, text: '–', tip: `Sowing ${name(field.pickId)}` });
+        out.push({ icon: 'grow', label: t('tokenCard.sowing', { crop: name(field.pickId) }), text: '–', tip: t('tokenCard.sowing', { crop: name(field.pickId) }) });
     }
     if (field.pickId && field.cropId && field.pickId !== field.cropId) {
-        out.push({ icon: 'grow', label: 'Sows next', text: name(field.pickId), tip: `Sows ${name(field.pickId)} next` });
+        out.push({ icon: 'grow', label: t('tokenCard.sowsNext'), text: name(field.pickId), tip: t('tokenCard.sowsNextTip', { crop: name(field.pickId) }) });
     }
     const pick = field.pickId ? src.recipeOf?.(field.pickId) : null;
     const seeds = pick ? cropTermsOf(pick).seeds : [];
-    if (seeds.length) out.push({ icon: 'grow', label: 'Each sowing costs', text: itemsSpoken(seeds, src), tip: `Each sowing costs ${itemsSpoken(seeds, src)} from the Bank` });
+    if (seeds.length) out.push({ icon: 'grow', label: t('tokenCard.sowingCosts'), text: itemsSpoken(seeds, src), tip: t('tokenCard.sowingCostsTip', { seeds: itemsSpoken(seeds, src) }) });
     return out;
 }
 
@@ -509,15 +510,15 @@ export function cardLifecycle(instance, def, src) {
     if (camp && isWarCamp(def)) {
         const reach = Math.round(reachRadius());
         out.push({
-            icon: 'reach', label: 'War Camp', text: `Enemies · ${reach} u`,
-            tip: `A War Camp: heroes sent here fight every enemy within ${reach} u, one at a time, each in their own style`
+            icon: 'reach', label: t('tokenCard.warCamp'), text: t('tokenCard.warCampReach', { reach }),
+            tip: t('tokenCard.warCampTip', { reach })
         });
     } else if (camp) {
         const skill = getSkill(camp.skill)?.name || camp.skill;
         const reach = Math.round(reachRadius());
         out.push({
-            icon: 'reach', label: 'Camp', text: `${skill} · ${reach} u`,
-            tip: `A camp: heroes sent here work the ${skill} Tokens within ${reach} u, one hero each`
+            icon: 'reach', label: t('tokenCard.camp'), text: t('tokenCard.campReach', { skill, reach }),
+            tip: t('tokenCard.campTip', { skill, reach })
         });
     }
 
@@ -540,16 +541,16 @@ export function cardLifecycle(instance, def, src) {
 export const FAMILY_LINE = 'family';
 
 /** What a spawner waiting on something says after its count; a full or spawning one says nothing more. */
-const SPAWN_HELD = { needs_item: 'needs items', no_room: 'no room', mat_full: 'mat full' };
+const SPAWN_HELD = { needs_item: 'tokenCard.heldNeedsItems', no_room: 'tokenCard.heldNoRoom', mat_full: 'tokenCard.heldMatFull' };
 
 /** A spawner's card line, "Spawns Oak Tree: 3/4", with the timer writer's sentence as its hover. */
 function spawnCardLine(def, status, src) {
     const line = spawnLine(def, status, src);
-    const names = (def.spawner?.spawns || []).filter(e => e?.typeId).map(e => src.tokenName(e.typeId)).join(' or ');
+    const names = (def.spawner?.spawns || []).filter(e => e?.typeId).map(e => src.tokenName(e.typeId)).join(t('tokenCard.or'));
     const held = SPAWN_HELD[status.state];
     return {
-        ...line, kind: FAMILY_LINE, label: names ? `Spawns ${names}` : 'Spawns',
-        text: `${status.count}/${status.cap}${held ? ` · ${held}` : ''}`
+        ...line, kind: FAMILY_LINE, label: names ? t('tokenCard.spawnsNames', { names }) : t('tokenCard.spawns'),
+        text: held ? t('tokenCard.familyHeld', { count: status.count, cap: status.cap, held: t(held) }) : t('tokenCard.family', { count: status.count, cap: status.cap })
     };
 }
 
@@ -677,15 +678,15 @@ export function tokenCardModel(typeId, instanceId = null, src = liveCardSources(
         const rare = def.foundation || isHideout(def) ? null : rareBlockOf(def, instance, src, def.config?.skill);
         const change = isStation && instance
             ? {
-                label: def.foundation ? (recipe ? 'Change building' : 'Choose what to build') : isField ? 'Change crop' : 'Change recipe',
+                label: def.foundation ? (recipe ? t('tokenCard.changeBuilding') : t('tokenCard.chooseBuild')) : isField ? t('tokenCard.changeCrop') : t('tokenCard.changeRecipe'),
                 chosen: !!recipe,
-                empty: def.foundation ? 'Nothing chosen to build' : isField ? 'No crop chosen' : 'No recipe chosen'
+                empty: def.foundation ? t('tokenCard.noBuild') : isField ? t('tokenCard.noCrop') : t('tokenCard.noRecipe')
             }
             : null;
         const catches = water ? catchBlockOf(def, instance, src) : null;
         const fish = water ? fishBlockOf(def, instance, src) : null;
         const out = recipe ? mainOutputOf(recipe.outputs) : null;
-        const heading = def.foundation ? 'Builds' : isField ? 'Crop' : def.summonCircle ? 'Summon' : 'Recipe';
+        const heading = def.foundation ? t('tokenCard.headingBuilds') : isField ? t('tokenCard.headingCrop') : def.summonCircle ? t('tokenCard.headingSummon') : t('tokenCard.headingRecipe');
         const sub = out?.typeId ? summonSkillsText(out.typeId, src) : null;
         if (needs.length || tools.length || makes.length || bonus.length || rare || change || catches || fish) {
             blocks.push({ id: CARD_BLOCK.RECIPE, recipeName: recipe?.name || null, recipeId: recipe?.id || null, heading, out, sub, needs, tools, makes, bonus, rare, change, catches, fish });
@@ -739,7 +740,7 @@ function secondBlockOf(def, instance, src) {
     const baseMs = Number(recipe?.durationMs ?? def.config?.cycleTimeMs) || 0;
     const cycleMs = recipe && baseMs > 0 && src.workTime ? Number(src.workTime(instance.id, baseMs, skillId)) || baseMs : (recipe ? baseMs : 0);
     const problem = !open
-        ? { kind: SECOND_CLOSED, severity: 'waiting', text: 'Runs only while a hero with Second Recipe works here' }
+        ? { kind: SECOND_CLOSED, severity: 'waiting', text: t('tokenCard.secondClosed') }
         : (recipe ? src.secondProblem?.(instance) ?? null : null);
     return {
         id: CARD_BLOCK.SECOND,
@@ -757,9 +758,9 @@ function secondBlockOf(def, instance, src) {
         elapsedMs: Number(instance.secondElapsedMs) || 0,
         problem,
         change: {
-            label: recipe ? 'Change second recipe' : 'Choose a second recipe',
+            label: recipe ? t('tokenCard.changeSecond') : t('tokenCard.chooseSecond'),
             chosen: !!recipe,
-            empty: 'No second recipe chosen'
+            empty: t('tokenCard.noSecond')
         }
     };
 }

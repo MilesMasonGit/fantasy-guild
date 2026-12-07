@@ -93,7 +93,7 @@ export const BankTab = () => {
         return Object.fromEntries(Object.entries(layout).map(([gid, ids]) => [gid, ids.map(id => byId[id])]));
     }, [stocked, layoutInv]);
 
-    const tabs = bank.groupOrder.map(id => ({ id, title: bank.titles[id] || 'Tab' }));
+    const tabs = bank.groupOrder.map(id => ({ id, title: bank.titles[id] || t('bank.tabFallback') }));
     const currentTabId = bank.groupOrder.includes(activeTabId) ? activeTabId : bank.groupOrder[0];
 
     const activeSearch = (searchQuery || '').trim();
@@ -215,7 +215,7 @@ export const BankTab = () => {
                     firstItemByTab={Object.fromEntries(bank.groupOrder.map(gid => [gid, tabItems[gid]?.[0]?.template || null]))}
                     onDropToTab={handleTabDrop}
                 />
-                <Tooltip lines={[selectMode ? 'Exit select mode' : 'Select multiple items to move or sell']}>
+                <Tooltip lines={[selectMode ? t('bank.selectExit') : t('bank.selectTip')]}>
                 <button
                     onClick={() => (selectMode ? exitSelectMode() : setSelectMode(true))}
                     className={cn(
@@ -225,7 +225,7 @@ export const BankTab = () => {
                             : 'text-gi-muted hover:text-gi-text'
                     )}
                 >
-                    <BoxSelect size={11} /> {selectMode ? 'Done' : 'Select'}
+                    <BoxSelect size={11} /> {selectMode ? t('bank.selectDone') : t('bank.select')}
                 </button>
                 </Tooltip>
                 <BankSortButton
@@ -291,7 +291,7 @@ export const BankTab = () => {
                 style={coverPad ? { paddingBottom: coverPad } : undefined}
             >
                 {searching && (
-                    <div className="mb-2 text-(length:--font-size-xs) text-gi-muted italic">Searching all tabs — sorting is paused.</div>
+                    <div className="mb-2 text-(length:--font-size-xs) text-gi-muted italic">{t('bank.searchingAll')}</div>
                 )}
                 {visible.length > 0 ? (
                     <div ref={gridRef} className="grid grid-cols-[repeat(auto-fill,minmax(6rem,1fr))] gap-3">
@@ -313,10 +313,10 @@ export const BankTab = () => {
                     <div className="h-full flex flex-col items-center justify-center gap-3 text-gi-muted/40">
                         <Landmark size={32} />
                         <span className="text-xs uppercase tracking-widest font-bold">
-                            {stocked.length === 0 ? 'Bank empty' : 'No items here'}
+                            {stocked.length === 0 ? t('bank.emptyBank') : t('bank.noItemsHere')}
                         </span>
                         {!searching && stocked.length > 0 && (
-                            <span className="text-(length:--font-size-xs) normal-case">Drag items onto this tab to file them here.</span>
+                            <span className="text-(length:--font-size-xs) normal-case">{t('bank.dragHint')}</span>
                         )}
                     </div>
                 )}
@@ -458,7 +458,7 @@ const BankTabStrip = ({ tabs, activeId, onSelect, firstItemByTab, onDropToTab })
                 />
             ))}
             {Array.from({ length: Math.max(0, BANK_TAB_CAP - tabs.length) }, (_, i) => (
-                <Tooltip key={`locked-${i}`} lines={['Locked — unlock more tabs via Guild Hall upgrades']}>
+                <Tooltip key={`locked-${i}`} lines={[t('bank.tabLocked')]}>
                     <div data-bank-tab-locked className="ui-slot-empty w-10 h-10 flex items-center justify-center text-gi-muted/40 shrink-0">
                         <PixelGlyph name="lock" />
                     </div>
@@ -498,7 +498,7 @@ const BankTabButtonBody = memo(function BankTabButtonBody({ tab, index, first, a
             ref={dropRef}
             onClick={() => onSelect(tab.id)}
             {...droppableProps}
-            data-tip={first ? `Tab ${index + 1} — ${first.name}` : `Tab ${index + 1} (empty)`}
+            data-tip={first ? t('bank.tabNamed', { n: index + 1, item: first.name }) : t('bank.tabEmpty', { n: index + 1 })}
             className={cn(
                 'ui-slot-empty w-10 h-10 flex items-center justify-center transition-colors shrink-0 cursor-pointer',
                 active && 'border-[var(--color-ui-gold)]',
