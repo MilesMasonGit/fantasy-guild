@@ -61,7 +61,10 @@ export function gearBrokeSpec(heroId, { kind, name, about = null }) {
         key: GEAR_BROKE_KEY,
         text: t('messages.gearBroke', { item: name }),
         tone: SPEECH_TONE.CANT,
-        about,
+        // The Token says what it now needs, not what broke.
+        about: kind ? about : null,
+        reason: kind && about ? ALERT.NO_TOOL : null,
+        tokenText: kind ? t('problemMark.needsTool', { tool: toolKindLabel(kind) }) : null,
         holds,
         checkOn: GEAR_CHECK_ON
     };

@@ -1,7 +1,4 @@
-// @vitest-environment jsdom
 import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach, vi } from 'vitest';
-import React from 'react';
-import { render, cleanup, fireEvent } from '@testing-library/react';
 import './fixtures/testTokens.js';
 import { GameState } from '../state/GameState.js';
 import * as BoardState from '../systems/board/BoardState.js';
@@ -20,9 +17,9 @@ import { registerItems } from '../config/registries/itemRegistry.js';
 import { getSkill } from '../config/registries/skillRegistry.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import {
-    problemOf, problemText, PROBLEM_SEVERITY, PROBLEM_SPRITE, PROBLEM_COLOUR, SEVERITY
+    problemOf, problemText, problemShort, toneOfSeverity, severityOfTone, PROBLEM_SEVERITY, PROBLEM_SPRITE, PROBLEM_COLOUR, SEVERITY
 } from '../ui/components/board/problemMark.js';
-import { ProblemMark } from '../ui/components/board/ProblemMark.jsx';
+import { SPEECH_TONE } from '../ui/components/board/speechTone.js';
 import { pickRecipe } from './fixtures/stations.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
@@ -34,9 +31,11 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 }));
 
 /**
- * ⭐ One problem mark per Token: yellow while it waits (it needs something given to it), red when
- * it can't (no room, the cap, a hero who cannot do the work), and a hover that says exactly
- * what, read from the engine when the pointer arrives.
+ * ⭐ One problem per Token, said in its reason bubble: gold while it waits (it clears by itself:
+ * an input the guild still makes, a spawner's upkeep, a seed, a guard the thief fights, a cap that
+ * frees), red when it can't (nothing happens until the player acts: no room, no tool, a level, a
+ * Token to move, charges that never come back). Short on the mat, in full on the card, read from
+ * the engine.
  */
 
 registerTokenTypes({
@@ -60,21 +59,30 @@ function put(typeId, point = AT) {
 
 const text = (kind, id, extra = {}) => problemText({ kind, ...extra }, id);
 
-describe('which problems are yellow and which red', () => {
-    it('⭐ waiting (yellow): items, a Token beside it, charges, a choice, a spawner short of items, a full Token cap', () => {
-        for (const kind of [ALERT.INPUTS, ALERT.NO_RECIPE, ALERT.CHARGES, ALERT.CHOOSE_RECIPE, ALERT.CHOOSE_BUILD, ALERT.SPAWN_NEEDS_ITEM, ALERT.SPAWN_MAT_FULL]) {
+describe('which problems are gold (waiting) and which red (can’t)', () => {
+    it('⭐ waiting: an input, a spawner’s upkeep, a seed, a guard, a full Token cap, a choice (the Pick bubble)', () => {
+        for (const kind of [ALERT.INPUTS, ALERT.SPAWN_NEEDS_ITEM, ALERT.GROW_NEEDS_ITEM, ALERT.GUARDED, ALERT.SPAWN_MAT_FULL,
+            ALERT.CHOOSE_RECIPE, ALERT.CHOOSE_BUILD, ALERT.CHOOSE_CAMP, ALERT.CHOOSE_NODE]) {
             expect(PROBLEM_SEVERITY[kind], kind).toBe(SEVERITY.WAITING);
         }
     });
 
-    it('⭐ can’t (red): no room, the hero’s level or skill', () => {
-        for (const kind of [ALERT.NO_ROOM, ALERT.ACCESS, ALERT.UNSKILLED, ALERT.SPAWN_NO_ROOM]) {
+    it('⭐ can’t: no room, no tool, the hero’s level or skill, a Token to move or place, charges, a kind mastered', () => {
+        for (const kind of [ALERT.NO_ROOM, ALERT.SPAWN_NO_ROOM, ALERT.NO_TOOL, ALERT.ACCESS, ALERT.UNSKILLED, ALERT.FISH_LEVEL,
+            ALERT.NO_RECIPE, ALERT.BUILD_SITE, ALERT.GROW_NEEDS_NEARBY, ALERT.CHARGES, ALERT.NODE_MASTERED]) {
             expect(PROBLEM_SEVERITY[kind], kind).toBe(SEVERITY.CANT);
         }
     });
 
-    it('every alert the engine can raise has a mark, except resting, a Field’s growing crop, no bait, no arrows, a fish above the hero, a full shrine and a Laboratory’s node away, which are not problems', () => {
-        const notProblems = [ALERT.RESTING, ALERT.GROWING, ALERT.NO_BAIT, ALERT.NO_AMMO, ALERT.FISH_LEVEL, ALERT.SHRINE_FULL, ALERT.NODE_AWAY];
+    it('⭐ the tones: gold for waiting, red for can’t, and back', () => {
+        expect(toneOfSeverity(SEVERITY.WAITING)).toBe(SPEECH_TONE.ATTENTION);
+        expect(toneOfSeverity(SEVERITY.CANT)).toBe(SPEECH_TONE.CANT);
+        expect(severityOfTone(SPEECH_TONE.CANT)).toBe(SEVERITY.CANT);
+        expect(severityOfTone(SPEECH_TONE.ATTENTION)).toBe(SEVERITY.WAITING);
+    });
+
+    it('every alert the engine can raise has a severity, except resting, a Field’s growing crop, a full shrine and a Laboratory’s node away, which are waits, and bait and arrows, whose tone the hero’s need gives', () => {
+        const notProblems = [ALERT.RESTING, ALERT.GROWING, ALERT.NO_BAIT, ALERT.NO_AMMO, ALERT.SHRINE_FULL, ALERT.NODE_AWAY];
         for (const kind of Object.values(ALERT)) {
             if (notProblems.includes(kind)) expect(PROBLEM_SEVERITY[kind]).toBeUndefined();
             else expect(PROBLEM_SEVERITY[kind], kind).toBeDefined();
@@ -101,6 +109,17 @@ describe('problemOf: one mark, the worst first', () => {
             .toEqual({ kind: ALERT.SPAWN_NEEDS_ITEM, severity: SEVERITY.WAITING, needs: ['x'] });
         expect(problemOf({ choose: 'recipe' })).toEqual({ kind: ALERT.CHOOSE_RECIPE, severity: SEVERITY.WAITING });
         expect(problemOf({ choose: 'build' })).toEqual({ kind: ALERT.CHOOSE_BUILD, severity: SEVERITY.WAITING });
+    });
+
+    it('⭐ what heroes stopped at it need (bait, arrows, a level), with their own words and tone', () => {
+        const bait = { kind: ALERT.NO_BAIT, severity: SEVERITY.WAITING, text: 'Needs Worm' };
+        expect(problemOf({ heroNeeds: [bait] })).toEqual(bait);
+        // The engine's own alert first between equals; a can't from a hero beats a waiting alert.
+        expect(problemOf({ alert: ALERT.INPUTS, heroNeeds: [bait] }).kind).toBe(ALERT.INPUTS);
+        const level = { kind: ALERT.FISH_LEVEL, severity: SEVERITY.CANT, text: 'Needs Fishing 40' };
+        expect(problemOf({ alert: ALERT.INPUTS, heroNeeds: [bait, level] })).toEqual(level);
+        expect(problemText(level, 'x')).toBe('Needs Fishing 40');
+        expect(problemShort(level, 'x')).toBe('Needs Fishing 40');
     });
 
     it('a can’t beats a waiting; between equals, the work alert, then the spawner’s, then the choice', () => {
@@ -187,25 +206,41 @@ describe('⭐ the card says exactly what, from the engine', () => {
     });
 });
 
-describe('the mark itself', () => {
-    afterEach(cleanup);
+describe('⭐ the reason bubble’s words: short, the reason alone', () => {
+    beforeEach(() => {
+        resetMatTuning();
+        GameState.initNew();
+        InventoryManager.init();
+        SpriteLayer.init();
+        GameState.state.heroes = [];
+    });
+    afterEach(() => vi.restoreAllMocks());
+    const short = (kind, id, extra = {}) => problemShort({ kind, ...extra }, id);
 
-    it('⭐ has no tooltip: hovering it shows nothing (the card says what is wrong: brief 830 D3)', () => {
-        const { container } = render(React.createElement(ProblemMark, { problem: { kind: ALERT.INPUTS, severity: SEVERITY.WAITING }, artUnit: 2 }));
-        const img = container.querySelector('[data-problem-mark]');
-        fireEvent.pointerEnter(img);
-        fireEvent.mouseEnter(img);
-        expect(document.querySelector('[data-tooltip]')).toBeNull();
-        expect(img.getAttribute('title')).toBeNull();
+    it('an input names what is missing, as the card does', () => {
+        const station = put('fixture_consumer');
+        expect(short(ALERT.INPUTS, station.id)).toBe('Needs Fixture Oak Wood');
     });
 
-    it('one element, crisp, 16 art pixels at the Token’s art size, with a hard shadow', () => {
-        const { container } = render(React.createElement(ProblemMark, { problem: { kind: ALERT.NO_ROOM, severity: SEVERITY.CANT }, artUnit: 3 }));
-        expect(container.querySelectorAll('*')).toHaveLength(1);
-        const img = container.querySelector('img');
-        expect(img.getAttribute('src')).toBe(PROBLEM_SPRITE[SEVERITY.CANT]);
-        expect(img.style.width).toBe('48px');
-        expect(img.style.imageRendering).toBe('pixelated');
-        expect(img.style.filter).toBe('drop-shadow(3px 3px 0 #000)');
+    it('⭐ no room, the cap, a guard, a mastered kind, a site: a few words', () => {
+        const station = put('fixture_consumer');
+        expect(short(ALERT.NO_ROOM, station.id)).toBe('No room');
+        expect(short(ALERT.SPAWN_NO_ROOM, 'x')).toBe('No room');
+        expect(short(ALERT.GUARDED, 'x')).toBe('Guarded');
+        expect(short(ALERT.NODE_MASTERED, 'x')).toBe('Fully mastered');
+        expect(short(ALERT.BUILD_SITE, 'x')).toBe('Can’t be built here');
+        vi.spyOn(MatCap, 'canPlaceMore').mockReturnValue(false);
+        expect(short(ALERT.NO_ROOM, station.id)).toBe('Token cap full');
+    });
+
+    it('a level too low: the skill and level, without the hero', () => {
+        const gated = put('fixture_gated');
+        const mining = getSkill('mining')?.name || 'mining';
+        expect(short(ALERT.ACCESS, gated.id)).toBe(`Needs ${mining} 25`);
+    });
+
+    it('a spawner’s upkeep and a seed: just what is needed', () => {
+        expect(short(ALERT.SPAWN_NEEDS_ITEM, 'x', { needs: ['fixture_pm_seed'] })).toBe('Needs Fixture PM Seed');
+        expect(short(ALERT.GROW_NEEDS_ITEM, 'x', { needs: ['fixture_pm_seed'] })).toBe('Needs Fixture PM Seed');
     });
 });

@@ -38,7 +38,7 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
-describe('a Token with an alert: no words, one mark in its centre, worked or not (the card has the words)', () => {
+describe('a Token with an alert: one reason bubble over its art, worked or not', () => {
     const row = (alert, extra = {}) => React.createElement(TokenBubbles, { instanceId: 'tok_1', token: worked(alert, extra) });
     /** A worked Token's bubbles and its work bar, held grey while it has an alert. */
     const withFill = (alert) => React.createElement(React.Fragment, null,
@@ -46,7 +46,7 @@ describe('a Token with an alert: no words, one mark in its centre, worked or not
         React.createElement(WorkBarTrack, { instanceId: 'tok_1', blocked: !!alert }));
     const bar = (container) => container.querySelector('[data-work-bar]');
 
-    it.each(TOKEN_ALERTS)('nobody working it: no label, one %s mark', (alert) => {
+    it.each(TOKEN_ALERTS)('nobody working it: no label, one %s reason', (alert) => {
         const { container } = render(tree(row(alert, { heroId: null })));
         expect(container.querySelector('[data-tile-alert-hint]')).toBeNull();
         const marks = container.querySelectorAll('[data-problem-mark]');
@@ -54,15 +54,16 @@ describe('a Token with an alert: no words, one mark in its centre, worked or not
         expect(marks[0].getAttribute('data-problem-severity')).toBe(PROBLEM_SEVERITY[alert]);
     });
 
-    it.each(TOKEN_ALERTS)('worked: no label, one %s mark in the centre', (alert) => {
+    it.each(TOKEN_ALERTS)('worked: no label, one %s reason over the art', (alert) => {
         const { container } = render(tree(row(alert)));
         expect(container.querySelector('[data-tile-alert-hint]')).toBeNull();
-        const marks = container.querySelectorAll('[data-bubble-row="centre"] [data-problem-mark]');
+        expect(container.querySelector('[data-bubble-row="centre"]')).toBeNull();
+        const marks = container.querySelectorAll('[data-token-speech] [data-problem-mark]');
         expect(marks).toHaveLength(1);
         expect(marks[0].getAttribute('data-problem-severity')).toBe(PROBLEM_SEVERITY[alert]);
     });
 
-    it('nothing chosen, nobody working it: a yellow mark, not a fault', () => {
+    it('nothing chosen, nobody working it (no gear to pick from): a gold reason, not a fault', () => {
         for (const alert of GEAR_ONLY_ALERTS) {
             const { container, unmount } = render(tree(row(alert, { heroId: null })));
             expect(container.querySelector('[data-problem-mark]').getAttribute('data-problem-severity')).toBe('waiting');

@@ -24,7 +24,7 @@ import { resetMatTuning } from '../config/matTuning.js';
 import { HeroBubbleLayer } from '../ui/components/board/HeroBubbleLayer.jsx';
 import { CalloutLayer } from '../ui/components/board/CalloutLayer.jsx';
 import { CALLOUT_MS } from '../ui/components/board/callouts.js';
-import { clearBubbles, dismissBubble, hasBubble, bubblesOf } from '../ui/components/board/speechBubbles.js';
+import { clearBubbles, dismissBubble, hasBubble, bubblesOf, needsAbout } from '../ui/components/board/speechBubbles.js';
 import {
     RECOVERED_KEY, recoveredSpec, needsItemKey, needsItemSpec, raiseNeedsItem
 } from '../ui/components/board/heroNeeds.js';
@@ -90,7 +90,8 @@ const run = (ms) => { for (let t = 0; t < ms; t += 100) BoardRunner.tick(100); }
 const callouts = (container) => [...container.querySelectorAll('[data-callout]')].map(n => n.textContent);
 const stack = (container, id) => [...container.querySelectorAll(`[data-hero-bubble-stack="${id}"] [data-hero-bubble]`)]
     .map(n => n.textContent);
-const onMat = (id, x = 800, y = 500) => ({ heroId: id, state: 'idle', x, y, moving: false, tokenId: null, alert: null });
+// Ordered onto a Token elsewhere: a hero with a task, so no "Idle" bubble joins their lines.
+const onMat = (id, x = 800, y = 500) => ({ heroId: id, state: 'idle', x, y, moving: false, tokenId: null, jobId: 'job_elsewhere', alert: null });
 
 beforeAll(() => Flags.init());
 afterAll(() => { Flags.teardown(); resetMatTuning(); });
@@ -283,7 +284,7 @@ describe('running out of what the work needs: "Needs {item}" waits over the hero
         expect(stack(container, 'miner')).toEqual(['Nothing to work here.']);
     });
 
-    it('a station run dry: the hero at it says "Needs Coal"', () => {
+    it('a station run dry: the hero at it says nothing of it; the station says "Needs Coal" for both', () => {
         const furnace = put('sm_furnace', 800, 500);
         InventoryManager.addItem('item_coal', 2);
         const { container } = render(h(HeroBubbleLayer, { heroes: [{ ...onMat('smith'), state: 'working', tokenId: furnace.id }] }));
@@ -293,10 +294,11 @@ describe('running out of what the work needs: "Needs {item}" waits over the hero
         });
         expect(BoardState.workerOf(furnace.id)).toBe('smith');
         expect(InventoryManager.getItemCount('item_coal')).toBe(0);
-        expect(stack(container, 'smith')).toEqual(['Needs Coal']);
+        expect(stack(container, 'smith')).toEqual([]);
+        expect(needsAbout(furnace.id).map(n => n.text)).toEqual(['Needs Coal']);
     });
 
-    it('a station never stocked: the hero says "Needs Coal", red, hover hides it, Coal in the Bank clears it', () => {
+    it('a station never stocked: the hero away from it says "Needs Coal", gold, hover hides it, Coal in the Bank clears it', () => {
         put('sm_furnace', 800, 500);
         const { container } = render(h(HeroBubbleLayer, { heroes: [onMat('smith')] }));
         act(() => {
@@ -305,7 +307,7 @@ describe('running out of what the work needs: "Needs {item}" waits over the hero
         });
         const bubble = container.querySelector('[data-hero-bubble="needs:item_coal"]');
         expect(bubble.textContent).toBe('Needs Coal');
-        expect(bubble.getAttribute('data-speech-tone')).toBe(SPEECH_TONE.CANT);
+        expect(bubble.getAttribute('data-speech-tone')).toBe(SPEECH_TONE.ATTENTION);
         fireEvent.pointerEnter(bubble);
         expect(stack(container, 'smith')).toEqual([]);
         // Still stopped, the engine says it again: the dismissed bubble stays dismissed.

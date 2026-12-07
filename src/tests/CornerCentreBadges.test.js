@@ -241,17 +241,18 @@ describe('on the mat', () => {
         expect(o.querySelector('button')).toBeNull();
     });
 
-    it('a blocked Token draws one red mark and no words; worked, the same mark (its plate has the words)', () => {
+    it('⭐ a blocked Token says why in one red reason bubble; worked, the same bubble', () => {
         const bench = put('fixture_q2_bench');
         const token = (alert, heroId) => ({ typeId: bench.typeId, instanceId: bench.id, heroId, alert });
         const idle = mount(h(TokenBubbles, { instanceId: bench.id, token: token(ALERT.NO_ROOM, null) })).container;
-        expect(idle.textContent).not.toContain('No room');
+        expect(idle.querySelector('[data-token-speech]').textContent).toBe('No room');
         expect(idle.querySelector('[data-alert-kind]')).toBeNull();
         expect(idle.querySelectorAll('[data-problem-mark]')).toHaveLength(1);
         expect(idle.querySelector('[data-problem-mark]').getAttribute('data-problem-severity')).toBe('cant');
+        expect(idle.querySelector('[data-problem-mark]').getAttribute('data-speech-tone')).toBe('cant');
         cleanup();
         const worked = mount(h(TokenBubbles, { instanceId: bench.id, token: token(ALERT.NO_ROOM, 'h1') })).container;
-        expect(worked.textContent).not.toContain('No room');
+        expect(worked.querySelector('[data-token-speech]').textContent).toBe('No room');
         expect(worked.querySelectorAll('[data-problem-mark]')).toHaveLength(1);
         expect(worked.querySelector('[data-problem-mark]').getAttribute('data-problem-severity')).toBe('cant');
         expect(worked.querySelector('[data-work-bar]')).toBeNull();
@@ -333,7 +334,7 @@ describe('on the mat', () => {
         expect(o.querySelector('[data-spawner-count]')).toBeNull();
     });
 
-    it('a spawner that needs an item draws one yellow problem mark in its centre, and nothing else', () => {
+    it('⭐ a spawner that needs an item says so in one gold reason bubble over its art, and nothing else', () => {
         vi.useFakeTimers();
         const forest = put('fixture_q2_forest');
         SpawnerSystem.syncAlerts();
@@ -341,13 +342,15 @@ describe('on the mat', () => {
         expect(SpawnerSystem.spawnerAlertOf(forest.id)?.alert).toBe(ALERT.SPAWN_NEEDS_ITEM);
         expect(container.querySelector('[data-spawner-alert], [data-worked-alert], [data-alert-kind], [data-token-notice]')).toBeNull();
         const o = container.querySelector(`[data-token-overlay="${forest.id}"]`);
-        const mark = o.querySelector('[data-bubble-row="centre"] [data-problem-mark]');
+        const mark = o.querySelector('[data-token-speech] [data-problem-mark]');
         expect(mark.getAttribute('data-problem-mark')).toBe(ALERT.SPAWN_NEEDS_ITEM);
-        expect(mark.getAttribute('src')).toContain('u_alert_yellow');
-        expect(container.querySelectorAll('img[src*="u_alert"]').length).toBe(1);
-        // Hovered: the same one mark, and no plate (brief 830 D3).
+        expect(mark.getAttribute('data-speech-tone')).toBe('attention');
+        expect(mark.textContent).toMatch(/^Needs /);
+        expect(container.querySelectorAll('[data-problem-mark]').length).toBe(1);
+        expect(container.querySelectorAll('img[src*="u_alert"]').length).toBe(0);
+        // Hovered: the same one bubble, and no plate (brief 830 D3).
         hoverAt(container, forest);
         expect(container.querySelector('[data-idle-plate], [data-plate-cell]')).toBeNull();
-        expect(o.querySelector('[data-bubble-row="centre"] [data-problem-mark]')).toBe(mark);
+        expect(o.querySelectorAll('[data-token-speech] [data-problem-mark]')).toHaveLength(1);
     });
 });

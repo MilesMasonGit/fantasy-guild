@@ -29,10 +29,11 @@ export const LIMES_INK = '#14290a';
 export const speechFillOf = (tone) => (tone === SPEECH_TONE.LIMES ? LIMES_FILL_FOOT : SPEECH_FILL);
 
 /**
- * A hero's moment by its key (`heroSpeech.js`): going idle (or waiting for a fight) and a broken
- * tool ask the player to give them work or a new tool; the rest are plain news.
+ * A hero's line by its key (`heroSpeech.js`): going idle (or waiting for a fight) asks the player
+ * to look; a broken tool is a can't, only a new one mends it; the rest are plain news.
  */
 export function momentTone(key) {
-    if (key === 'idle' || key === 'gearBroke') return SPEECH_TONE.ATTENTION;
+    if (key === 'idle') return SPEECH_TONE.ATTENTION;
+    if (key === 'gearBroke') return SPEECH_TONE.CANT;
     return SPEECH_TONE.PLAIN;
 }

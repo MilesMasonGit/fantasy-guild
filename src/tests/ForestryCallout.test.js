@@ -9,8 +9,8 @@ import { EventBus } from '../systems/core/EventBus.js';
 import { BOARD_EVENTS, ALERT } from '../systems/board/boardEvents.js';
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import { registerTokenTypes, tokenStartingUses } from '../config/registries/tokenRegistry.js';
-import { INPUT_CALLOUT_GAP_MS } from '../ui/components/board/callouts.js';
 import { CalloutLayer } from '../ui/components/board/CalloutLayer.jsx';
+import { TokenBubbles } from '../ui/components/board/TokenBubbles.jsx';
 import { clearMat } from './fixtures/mat.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
@@ -19,9 +19,9 @@ vi.mock('../systems/core/NotificationSystem.js', () => ({
 }));
 
 /**
- * A Stump stopped for want of its seedling says so over itself (brief 230 S2a), in S1b's "Needs
- * Coal" look: the red "can't" callout, said as it stops and no more often than "Needs Coal". One
- * waiting for its Forest says nothing out loud; its mark says it.
+ * ⭐ A Stump stopped for want of its seedling says so in its own reason bubble, at rest, gold (the
+ * guild may make one), until it can grow: no callout over it, and none repeated. One waiting for
+ * its Forest says so in red (a Forest must be placed).
  */
 
 registerTokenTypes({
@@ -51,27 +51,32 @@ const say = (id, alert, needs) => act(() => {
 });
 
 describe('⭐ "Needs Oak Seedling" over a stopped Stump', () => {
-    it('said as it stops, red, spaced like "Needs Coal"', () => {
-        const s = stump();
-        const { container } = render(h(CalloutLayer));
-        say(s.id, ALERT.GROW_NEEDS_ITEM, ['item_oak_seedling']);
-        const bubble = container.querySelector('[data-callout]');
-        expect(bubble.textContent).toBe('Needs Oak Seedling');
-        expect(bubble.getAttribute('data-speech-tone')).toBe('cant');
+    const mount = (s) => render(h('div', null,
+        h(CalloutLayer),
+        h(TokenBubbles, { instanceId: s.id, token: { typeId: s.typeId, instanceId: s.id, heroId: null, alert: null } })));
 
-        act(() => { vi.advanceTimersByTime(3000); });
-        say(s.id, null, []);
+    it('said in its gold reason bubble while it stands, never as a callout', () => {
+        const s = stump();
+        const { container } = mount(s);
         say(s.id, ALERT.GROW_NEEDS_ITEM, ['item_oak_seedling']);
         expect(container.querySelector('[data-callout]')).toBeNull();
-        act(() => { vi.advanceTimersByTime(INPUT_CALLOUT_GAP_MS); });
+        const reason = container.querySelector('[data-problem-mark]');
+        expect(reason.textContent).toBe('Needs Oak Seedling');
+        expect(reason.getAttribute('data-speech-tone')).toBe('attention');
+        // Still there long after, said once, not again and again.
+        act(() => { vi.advanceTimersByTime(30000); });
         say(s.id, ALERT.GROW_NEEDS_ITEM, ['item_oak_seedling']);
-        expect(container.querySelector('[data-callout]').textContent).toBe('Needs Oak Seedling');
+        expect(container.querySelector('[data-callout]')).toBeNull();
+        expect(container.querySelectorAll('[data-problem-mark]')).toHaveLength(1);
+        say(s.id, null, []);
+        expect(container.querySelector('[data-problem-mark]')).toBeNull();
     });
 
-    it('a Stump waiting for its Forest says nothing out loud', () => {
+    it('a Stump waiting for its Forest: red, and no callout either', () => {
         const s = stump();
-        const { container } = render(h(CalloutLayer));
+        const { container } = mount(s);
         say(s.id, ALERT.GROW_NEEDS_NEARBY, ['token_oak_forest']);
         expect(container.querySelector('[data-callout]')).toBeNull();
+        expect(container.querySelector('[data-problem-mark]').getAttribute('data-speech-tone')).toBe('cant');
     });
 });
