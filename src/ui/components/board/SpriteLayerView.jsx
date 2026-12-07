@@ -211,6 +211,7 @@ const LootSprite = React.memo(function LootSprite({
         <button
             ref={elementRef}
             data-item-sprite="true"
+            data-loot-id={id}
             data-find={found || undefined}
             data-loot-hovered={isHovered ? 'true' : undefined}
             type="button"

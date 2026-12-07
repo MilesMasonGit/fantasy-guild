@@ -1,0 +1,104 @@
+{
+ "shots": {
+  "scene_full": {
+   "x": 0,
+   "y": 0,
+   "width": 1920,
+   "height": 1080,
+   "scale": 1
+  },
+  "toward_hideout": {
+   "x": 602,
+   "y": 287,
+   "width": 420,
+   "height": 320,
+   "scale": 1
+  },
+  "toward_lab": {
+   "x": 601,
+   "y": 396,
+   "width": 420,
+   "height": 320,
+   "scale": 1
+  },
+  "toward_foundation": {
+   "x": 502,
+   "y": 329,
+   "width": 420,
+   "height": 320,
+   "scale": 1
+  },
+  "toward_shrine": {
+   "x": 517,
+   "y": 219,
+   "width": 420,
+   "height": 320,
+   "scale": 1
+  },
+  "loot_hover_outline": {
+   "x": 1249,
+   "y": 332,
+   "width": 260,
+   "height": 200,
+   "scale": 1
+  },
+  "loot_hover_name": {
+   "x": 1249,
+   "y": 332,
+   "width": 260,
+   "height": 200,
+   "scale": 1
+  },
+  "loot_bank_full": {
+   "x": 1162,
+   "y": 490,
+   "width": 300,
+   "height": 240,
+   "scale": 1
+  },
+  "callout_over_pick": {
+   "x": 651,
+   "y": 190,
+   "width": 360,
+   "height": 300,
+   "scale": 1
+  }
+ },
+ "scene": {
+  "hall": "tok_1796661851792_9woq2",
+  "hideout": "tok_1796661857059_7pkjz",
+  "camp": "tok_1796661857060_gukx7",
+  "campType": "token_goblin_camp",
+  "hideoutSet": true,
+  "lab": "tok_1796661857061_yd7c0",
+  "kind": "token_small_slime",
+  "labSet": true,
+  "foundation": "tok_1796661857064_zjmui",
+  "building": "token_wheat_field",
+  "shrine": "tok_1796661857066_n98he",
+  "prayer": "recipe_offer_oak_charcoal",
+  "station": "tok_1796661857067_ft5eb",
+  "stationType": "token_workbench",
+  "ok": true
+ },
+ "panelClosed": true,
+ "hideout": "token_goblin_camp",
+ "lab": "token_small_slime",
+ "foundation": "token_wheat_field",
+ "shrine": "item_oak_wood item_charcoal",
+ "lootId": "sprite_mxdi37nj_1",
+ "lootOutline": "true",
+ "lootNameEarly": false,
+ "lootName": "Copper Ore",
+ "stillOnFloor": true,
+ "goneAfterLeave": true,
+ "fullItem": "item_copper_ingot",
+ "fullId": "sprite_mxdi3b80_2",
+ "bankFull": "Bank full",
+ "fullStays": true,
+ "callout": {
+  "pickTop": 285.03125,
+  "calloutBottom": 280.1335144042969,
+  "clear": true
+ }
+}
