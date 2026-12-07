@@ -299,7 +299,45 @@ resting sprite replaces the grey; card art replaces the skill's scene).
 - **The hover bubble shows what a Token is working toward**: a Hideout's camp, a Laboratory's kind, a Foundation's building, a shrine's prayer, as well as a producer's most likely loot.
 - **Pops on the mat are one family with two motions**: one font, sizes and colours for fights and work (gold for Crit!, Rare!, Giant!; one green for a gain); fights splash, work rises. From a screenshot page.
 
+### Topics 7 to 9: side screens, unseen states, wording
+
+- **Closing**: every screen has the X at top right and closes on Esc; small floating things (a Token card, the hero panel, a menu) also close on a click outside; big screens (Bank, Shop, Atlas, Hall, Encyclopedia, Guidebook) do not.
+- **Right-click always inspects**: Token card, hero panel, an item's drawer. Left-click keeps its own job per place; a slot's right-click unequip moves.
+- **One kit for all screens** (titles, tabs, search, scroll arrows), from a screenshot page; the plain line icons go on the owner's art list.
+- **Counts**: short on tiles and pills with the full number on hover; full with commas where there is room; copies `×3`; have and need `have/need`.
+- **Confirming**: settling a place asks first. Demolish, Hall stars, unequip and travel stay as built.
+- **States with no sign on the mat**: none added. The card and the fight window are enough.
+- **Wording**: the list goes to the writer, after the director moves the typed strings into the text file. Nothing ruled on words here.
+- **Small calls accepted**: the enemy card's health bar matches the others; the Demolish bomb is hidden on enemy cards; callouts and drag marks stay clear of a Token's bubble.
+- **Fully explored** (owner: "Yes: file it").
+
 ## What it became
+
+All blocked on the audit group "look and information", for the planning
+agent to brief together.
+
+- **T-910**: a problem speaks in a reason bubble on the Token; the "!", the red alert outline and the repeating callout go.
+- **T-911**: two tones for a problem everywhere; a gold "Idle" bubble on a hero with no task.
+- **T-912**: floor loot on hover (white outline, name at 0.4 s, flies on leave, "Bank full").
+- **T-913**: time compact on counters, the terms guide in lines; clocks leave.
+- **T-914**: waits on hover in their own draining bar (Field crop, next spawn, Hall loot added); on the card every wait is a bar.
+- **T-915**: the bar screenshot page (white shimmer work bar, time on the bar, wait colours).
+- **T-916**: outlines: white points, gold is open, one look-here outline, nothing by itself.
+- **T-917**: two shared greys, from a screenshot page.
+- **T-918**: heroes at 0.4 s with what they are doing under the name; a hurt enemy's bar at rest.
+- **T-919**: the full item tooltip everywhere an item is drawn.
+- **T-920**: nothing hidden; the fight window opens for any enemy; the unused enemy card removed.
+- **T-921**: card small fixes (face chip, enemy health bar, bomb on enemy cards).
+- **T-922**: the hover bubble shows what a Token works toward; nothing covers a Token's bubble.
+- **T-923**: pops one family, two motions, from a screenshot page.
+- **T-924**: closing rule, right-click inspects, Settle confirms.
+- **T-925**: one kit for the side screens, from a screenshot page; icons to the art list.
+- **T-926**: one rule for counts.
+- **T-927**: the mat's and card's typed strings move into the text file.
+- **T-928** (writer): the wording list.
+- **Fine as is**: a drop-bubble tie shows the first item written; a Token with only a rare table shows no bubble; reach is a number on camps only; no new mat signs for the unseen states; demolish, Hall stars, unequip and travel do not confirm; the work bar keeps the cycle time.
+- **Left to the eye-check** (`wave-1204`): where the card's bars sit against the numbers; the job area's grey.
+- **For the planning agent when briefing**: T-910 amends T-799 and replaces T-505's hover reasons; T-914 amends 1140 L3; T-913 settles T-488 against TERMS.md (note it there); T-920 extends the 29 Nov card ruling (the card stays light, the stats open from it); screenshot pages come first for T-915, T-917, T-923, T-925.
 
 ## Evidence
 
