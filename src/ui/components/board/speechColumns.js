@@ -4,7 +4,7 @@
  * reads. The hero's stack never moves for a callout: it is the long-lived one and already laid
  * out against the other heroes and the mat's edges, while a callout is up for two seconds and
  * drifts upward as it fades, away from the stack beneath it.
- * Each Token's own speech is kept here too (`speechMeasure.js` writes it): callouts and the drag
+ * Each Token's own speech is kept here too (`TokenSpeech` writes it): callouts and the drag
  * marks over a Token stand above it, never on it.
  */
 
@@ -30,29 +30,37 @@ export function publishHeroColumns(list) {
     for (const fn of listeners) fn();
 }
 
-/** Token id → `{x, top}`: the centre and top edge of the Token's own speech, mat units. */
+/** Token id → `{ el, x, foot, key }`: the box of the Token's own speech, its centre and foot (mat units), what it says. */
 let tokenSpeech = new Map();
 
 /**
- * Where Token `tokenId`'s own speech stands (its "Pick ...", reason or hover bubble), or null when it
- * says nothing. Listeners hear only a real change.
+ * Token `tokenId`'s own speech (its "Pick ...", reason or hover bubble): its box `el`, its centre
+ * `x` and bottom edge `foot` in mat units, and `key`, what it says; null when it says nothing.
+ * Nothing is measured here and no frame is asked for: the size is read only by whoever stands
+ * above it, when it needs it ({@link tokenSpeechAt}). Listeners hear only a real change.
  * @param {string} tokenId
- * @param {{x: number, top: number}|null} place
+ * @param {{el: {offsetHeight: number, isConnected: boolean}, x: number, foot: number, key?: string}|null} speech
  */
-export function publishTokenSpeech(tokenId, place) {
+export function publishTokenSpeech(tokenId, speech) {
     const old = tokenSpeech.get(tokenId) ?? null;
-    if (!place && !old) return;
-    if (place && old && old.x === place.x && old.top === place.top) return;
+    if (!speech && !old) return;
+    if (speech && old && old.el === speech.el && old.x === speech.x && old.foot === speech.foot && old.key === (speech.key ?? '')) return;
     tokenSpeech = new Map(tokenSpeech);
-    if (place) tokenSpeech.set(tokenId, { x: place.x, top: place.top });
+    if (speech) tokenSpeech.set(tokenId, { el: speech.el, x: speech.x, foot: speech.foot, key: speech.key ?? '' });
     else tokenSpeech.delete(tokenId);
     version += 1;
     for (const fn of listeners) fn();
 }
 
-/** Token `tokenId`'s own speech, or null. */
+/**
+ * Where Token `tokenId`'s own speech stands, `{x, top}` in mat units, or null.
+ * ⚠️ Reads its box's size: call it only from a layout effect that already measures (a callout
+ * group's, the drag marks'), never in a render or from the engine's tick.
+ */
 export function tokenSpeechAt(tokenId) {
-    return tokenSpeech.get(tokenId) ?? null;
+    const s = tokenSpeech.get(tokenId);
+    if (!s || !s.el?.isConnected) return null;
+    return { x: s.x, top: s.foot - s.el.offsetHeight };
 }
 
 /** The hero stack over Token `tokenId`, or null. */

@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useActiveDrag, snapshotDndRegions, surfaceWithinRegions } from '../../dnd/DndKit.jsx';
 import { DRAG_KIND, DND_SURFACE } from '../../dnd/dragConstants.js';
 import { useMatSize } from '../../hooks/useMatSize.js';
@@ -17,7 +17,7 @@ import { SPEECH_TONE } from './speechTone.js';
 import { plateUnit } from './matMarks.js';
 import { calloutTopOf } from './CalloutLayer.jsx';
 import { setHintTarget } from './dragHints.js';
-import { columnPlace, tokenSpeechAt, subscribeHeroColumns } from './speechColumns.js';
+import { columnPlace, tokenSpeechAt, subscribeHeroColumns, heroColumnsVersion } from './speechColumns.js';
 import { HeroDragMarks, markMatPx } from './DragMarks.jsx';
 import { opaqueBoundsOf } from '../../utils/alphaHitTest.js';
 import { onFrame } from './frameClock.js';
@@ -171,7 +171,13 @@ export function AimedLabel({ heroId, instance, reason, icons, fit, mat }) {
     const markPx = markMatPx(f);
     const matH = mat.h;
     // The Token's own speech ("Pick ...", a reason, its hover bubble): the column stands above it.
-    const speech = useSyncExternalStore(subscribeHeroColumns, useCallback(() => tokenSpeechAt(instance.id), [instance.id]));
+    const columnsVersion = useSyncExternalStore(subscribeHeroColumns, heroColumnsVersion);
+    const [speech, setSpeech] = useState(null);
+    // Read before paint, as the column's own size is: never in a render.
+    useLayoutEffect(() => {
+        const now = tokenSpeechAt(instance.id);
+        setSpeech(old => (old?.x === now?.x && old?.top === now?.top ? old : now));
+    }, [instance.id, columnsVersion]);
     const place = useMemo(() => {
         const artPx = tokenSizeFor(TOKEN_SURFACE.BOARD, instance.typeId, boardScaleAt(f));
         const sprite = spriteTopMiddle(instance, artPx, opaqueBoundsOf(drawnSpriteOf(instance.id)));

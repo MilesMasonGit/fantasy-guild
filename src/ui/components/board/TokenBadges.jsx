@@ -5,7 +5,7 @@ import { getSkill, DEMOLITION_SKILL_ID } from '../../../config/registries/skillR
 import { skillLevel } from '../../../systems/core/levelNeed.js';
 import { SpeechFrame, speechTailDrop } from './SpeechFrame.jsx';
 import { SPEECH_TONE } from './speechTone.js';
-import { measureTokenSpeech, forgetTokenSpeech } from './speechMeasure.js';
+import { publishTokenSpeech } from './speechColumns.js';
 
 /**
  * The small things drawn on a Token: its name under its art with its skill and level, the speech
@@ -110,23 +110,20 @@ const SPEECH_GAP_PLATE_PX = 2;
  * Placed by `bottom`, never a transform. Takes no pointer, and draws nothing with nothing to say.
  * `dropProps` (data attributes) go on the drop's box.
  * `x`, `y`: the Token's point, mat units (null while it walks). Where its speech stands is published
- * from them (`speechMeasure.js`), so callouts and drag marks stand clear of it.
+ * from them (`speechColumns.publishTokenSpeech`, nothing measured), so callouts and drag marks stand clear of it.
  */
 export function TokenSpeech({ instanceId, pick = null, reason = null, drop = null, dropProps = null, anchor, boxPx, u = 1, x = null, y = null }) {
     const boxRef = useRef(null);
     const says = !!(pick || reason || drop);
     const foot = anchor - speechTailDrop(u);
     const dropKey = dropProps ? Object.values(dropProps).join(' ') : (drop ? 'drop' : '');
+    const key = `${pick || ''}|${reason?.text || ''}|${dropKey}`;
     useLayoutEffect(() => {
-        if (!instanceId) return undefined;
-        if (says && boxRef.current && Number.isFinite(x) && Number.isFinite(y)) {
-            measureTokenSpeech(instanceId, boxRef.current, x, y - boxPx / 2 + foot);
-        } else {
-            forgetTokenSpeech(instanceId);
-        }
-        return undefined;
-    }, [instanceId, says, pick, reason?.text, dropKey, x, y, boxPx, foot]);
-    useLayoutEffect(() => (instanceId ? () => forgetTokenSpeech(instanceId) : undefined), [instanceId]);
+        if (!instanceId) return;
+        const placed = says && boxRef.current && Number.isFinite(x) && Number.isFinite(y);
+        publishTokenSpeech(instanceId, placed ? { el: boxRef.current, x, foot: y - boxPx / 2 + foot, key } : null);
+    }, [instanceId, says, key, x, y, boxPx, foot]);
+    useLayoutEffect(() => (instanceId ? () => publishTokenSpeech(instanceId, null) : undefined), [instanceId]);
     if (!says) return null;
     return (
         <div

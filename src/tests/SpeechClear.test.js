@@ -11,15 +11,18 @@ import { AimedLabel } from '../ui/components/board/OrderDragLine.jsx';
 import { TokenSpeech } from '../ui/components/board/TokenBadges.jsx';
 import { speechTailDrop } from '../ui/components/board/SpeechFrame.jsx';
 import { columnPlace, publishTokenSpeech, tokenSpeechAt, STACK_GAP_PX } from '../ui/components/board/speechColumns.js';
-import { flushSpeechMeasures } from '../ui/components/board/speechMeasure.js';
 import { SPEECH_TONE } from '../ui/components/board/speechTone.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
 
 /**
  * ⭐ **Nothing covers a Token's bubble** (owner 2026-12-06): a Token's own speech (its "Pick ...",
  * its reason, its hover bubble) publishes where it stands, and the timed callouts and the drag
- * marks over that Token stand above it, the standard gap apart.
+ * marks over that Token stand above it, the standard gap apart. Publishing measures nothing and
+ * asks for no frame: the size is read by the callouts and the marks as they place themselves.
  */
+
+/** A published speech box of height `h` whose foot stands at `foot`. */
+const speechBox = (x, foot, h = SPEECH_H) => ({ el: { isConnected: true, offsetHeight: h }, x, foot });
 
 const h = React.createElement;
 const SPEECH_H = 30;
@@ -62,20 +65,21 @@ describe('the place, pure', () => {
 });
 
 describe('⭐ a Token\'s speech says where it stands', () => {
-    it('measured in the frame after it is drawn: its centre and top edge, mat units; gone when it says nothing', () => {
+    it('its centre and top edge, mat units, read from its box; gone when it says nothing; no frame asked for', () => {
+        const raf = vi.fn(() => 1);
+        vi.stubGlobal('requestAnimationFrame', raf);
         const props = { instanceId: 't1', anchor: 40, boxPx: 128, u: 1, x: 500, y: 400 };
         const view = render(h(TokenSpeech, { ...props, pick: 'Pick Recipe' }));
-        expect(tokenSpeechAt('t1')).toBeNull();
-        act(() => flushSpeechMeasures());
         const foot = 400 - 128 / 2 + 40 - speechTailDrop(1);
         expect(tokenSpeechAt('t1')).toEqual({ x: 500, top: foot - SPEECH_H });
         view.rerender(h(TokenSpeech, props));
         expect(tokenSpeechAt('t1')).toBeNull();
         view.rerender(h(TokenSpeech, { ...props, reason: { text: 'Needs Copper Ore', kind: 'inputs', severity: 'wait', tone: SPEECH_TONE.ATTENTION } }));
-        act(() => flushSpeechMeasures());
         expect(tokenSpeechAt('t1')).not.toBeNull();
         view.unmount();
         expect(tokenSpeechAt('t1')).toBeNull();
+        expect(raf).not.toHaveBeenCalled();
+        vi.unstubAllGlobals();
     });
 });
 
@@ -93,7 +97,7 @@ describe('⭐ callouts stand clear of a Token\'s speech', () => {
         cleanup();
 
         const speechTop = alone.y - 40;
-        publishTokenSpeech(token.id, { x: 600, top: speechTop });
+        publishTokenSpeech(token.id, speechBox(600, speechTop + SPEECH_H));
         const again = render(h(CalloutLayer));
         say(token);
         expect(pointOf(group(again.container))).toEqual({ x: alone.x, y: speechTop - STACK_GAP_PX });
@@ -104,7 +108,7 @@ describe('⭐ callouts stand clear of a Token\'s speech', () => {
         const { container } = render(h(CalloutLayer));
         say(token);
         const alone = pointOf(group(container));
-        act(() => publishTokenSpeech(token.id, { x: 600, top: alone.y - 40 }));
+        act(() => publishTokenSpeech(token.id, speechBox(600, alone.y - 40 + SPEECH_H)));
         expect(pointOf(group(container)).y).toBe(alone.y - 40 - STACK_GAP_PX);
         act(() => publishTokenSpeech(token.id, null));
         expect(pointOf(group(container))).toEqual(alone);
@@ -122,7 +126,7 @@ describe('⭐ the drag marks stand clear of a Token\'s speech', () => {
         cleanup();
 
         const speechTop = alone.y - 50;
-        publishTokenSpeech(token.id, { x: 600, top: speechTop });
+        publishTokenSpeech(token.id, speechBox(600, speechTop + SPEECH_H));
         const lifted = render(h(AimedLabel, { heroId: 'h1', instance: token, reason: null, icons: null, fit: 1, mat }));
         expect(pointOf(column(lifted.container)).y).toBe(speechTop - STACK_GAP_PX);
         publishTokenSpeech(token.id, null);
