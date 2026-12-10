@@ -8,9 +8,11 @@
 
 **Open (tag `audit-build`, 1c04f5f6, 2026-11-19).** Build: `_builds/2026-11-19-audit-build/Fantasy Guild.exe` (desktop test build of main, QA panel included).
 
+**Group 9: open (tag `audit-build-2`, 19270360, 2026-12-06; owner asked for it 2026-12-06, the director made it).** Build: `_builds/2026-12-06-queue-wave/Tabletop Guild.exe` (desktop test build of the eye-check branch `eye/features-1128` at `eye1206-01`, the same commit; QA panel included; holds the whole polish pass 970 and the owner's queue of 30 Nov; **not yet on `main`**, and the owner's eye-check tab `wave-1204` is still open on it, so a look may still change). Groups 1 to 8 were read at `audit-build`.
+
 ## Sessions
 
-In the order the owner approved on 2026-11-19 (S0's proposal). **Every system is audited (2026-11-21).** All eight groups are ready to brief; the planning agent briefs them group by group. **Every audit ticket says who takes it** (owner, 2026-11-20): *For: director* (code), *For: content agent* (CMS content, change packs), *For: planning agent* (concept docs, the GDD), or a mix naming each part. Group 8, Telling the player, was interviewed early by topic (owner, 2026-11-19/20) and is ready to brief.
+In the order the owner approved on 2026-11-19 (S0's proposal). **Every system is audited (2026-11-21); group 9, the look audit, is done too (2026-12-06): the audit is complete.** All eight groups are ready to brief; the planning agent briefs them group by group. **Every audit ticket says who takes it** (owner, 2026-11-20): *For: director* (code), *For: content agent* (CMS content, change packs), *For: planning agent* (concept docs, the GDD), or a mix naming each part. Group 8, Telling the player, was interviewed early by topic (owner, 2026-11-19/20) and is ready to brief.
 "From S0" lists what the sweep saw in that system, for its session to start
 from (details in [S0_sweep.md](S0_sweep.md)).
 
@@ -76,4 +78,4 @@ tickets together.
 | 6 | Heroes and the guild | A26, A30, A36, A38, A39 | **briefed 2026-11-21** (briefs 780)|
 | 7 | Specialist skills | A19 to A25 | **briefed 2026-11-21** (briefs 780 (T-644 waits on concept_skill_identities))|
 | 8 | Telling the player | A42, A43 | **briefed 2026-11-21** (briefs 790, 795)|
-| 9 | Look and information consistency (owner 2026-11-28) | every Token and screen: outlines, output bubbles, when and where information shows; starting rules in [concept_polish_pass.md](../concept_polish_pass.md) section 1 | **to run** (after brief 970 is built, so the audit sees the new rules; owner confirmed 2026-11-28: wait for 970 and a new tagged test build, no early start). The planning agent's brief for it (2026-11-28): every Token and screen (outlines, bubbles, hover info, card sections, wording and order, badges, Bank and item drawers); starting rules in concept_polish_pass.md section 1; read topic_hover_vs_card, topic_chances, topic_effect_wording, topic_time_display, topic_wording_drift first; list what 970 covers as covered by 970 Pn, file only what it misses; ask the owner where a finding would change a 970 ruling |
+| 9 | Look and information consistency (owner 2026-11-28) | every Token and screen: outlines, bubbles, hover, cards, bars, side screens; card [G9_look_and_information.md](G9_look_and_information.md), read at `audit-build-2` | **briefed 2026-12-06** (briefs 1160, 1170, 1180; T-928 to the writer): 19 tickets (T-910 to T-928; T-928 for the writer), 0 concept docs, 0 design pass notes; interviewed in nine topics the same day. Screenshot pages first for T-915, T-917, T-923, T-925. Two looks left to the eye-check `wave-1204` (the card's bar placement, the job area's grey) |

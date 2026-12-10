@@ -1,0 +1,383 @@
+{
+ "shots": {
+  "1_qualifies_mat": {
+   "x": 505,
+   "y": 200,
+   "width": 651,
+   "height": 532,
+   "scale": 1
+  },
+  "1_qualifies_bar": {
+   "x": 0,
+   "y": 846,
+   "width": 1920,
+   "height": 234,
+   "scale": 1
+  },
+  "1_qualifies_full": {
+   "x": 0,
+   "y": 0,
+   "width": 1920,
+   "height": 1080,
+   "scale": 1
+  },
+  "2_level_too_low_mat": {
+   "x": 505,
+   "y": 200,
+   "width": 699,
+   "height": 523,
+   "scale": 1
+  },
+  "2_level_too_low_bar": {
+   "x": 0,
+   "y": 846,
+   "width": 1920,
+   "height": 234,
+   "scale": 1
+  },
+  "2_level_too_low_full": {
+   "x": 0,
+   "y": 0,
+   "width": 1920,
+   "height": 1080,
+   "scale": 1
+  },
+  "3_needs_tool_mat": {
+   "x": 673,
+   "y": 129,
+   "width": 577,
+   "height": 594,
+   "scale": 1
+  },
+  "3_needs_tool_bar": {
+   "x": 0,
+   "y": 846,
+   "width": 1920,
+   "height": 234,
+   "scale": 1
+  },
+  "3_needs_tool_full": {
+   "x": 0,
+   "y": 0,
+   "width": 1920,
+   "height": 1080,
+   "scale": 1
+  },
+  "4_recipe_level_mat": {
+   "x": 829,
+   "y": 21,
+   "width": 519,
+   "height": 702,
+   "scale": 1
+  },
+  "4_recipe_level_bar": {
+   "x": 0,
+   "y": 846,
+   "width": 1920,
+   "height": 234,
+   "scale": 1
+  },
+  "4_recipe_level_full": {
+   "x": 0,
+   "y": 0,
+   "width": 1920,
+   "height": 1080,
+   "scale": 1
+  }
+ },
+ "scene": {
+  "heroes": [
+   {
+    "id": "hero_HLCGz6eX",
+    "name": "Zane"
+   },
+   {
+    "id": "hero_HTWDj9No",
+    "name": "Lark"
+   },
+   {
+    "id": "hero_qr-ObBKQ",
+    "name": "Willow"
+   }
+  ],
+  "pick": "item_copper_pickaxe",
+  "equipGood": true,
+  "equipWeak": true,
+  "hall": "tok_1796887326856_vsz0z",
+  "copper": "tok_1796887333255_wsx4q",
+  "gated": "tok_1796887333256_gbqtx",
+  "gatedType": "token_quartz_deposit",
+  "gatedLevel": 12,
+  "candidates": 1,
+  "station": "tok_1796887333276_t1k0e",
+  "stationType": "token_furnace",
+  "stationSkill": "smithing",
+  "stationTokenLevel": 1,
+  "recipe": "recipe_copper_shield",
+  "recipeLevel": 12,
+  "weakStationLevel": 3,
+  "ok": true
+ },
+ "1_qualifies": {
+  "early": {
+   "req": [
+    "Req. Mining 12, Pickaxe"
+   ],
+   "reason": [],
+   "heroBubbles": [
+    "hero_HLCGz6eX"
+   ],
+   "heroLevel": [
+    "12"
+   ],
+   "heroMarks": [
+    "tool:true",
+    "skill:true"
+   ],
+   "bubblesInHero": 1,
+   "bar": []
+  },
+  "rested": {
+   "req": [
+    "Req. Mining 12, Pickaxe"
+   ],
+   "reason": [],
+   "heroBubbles": [
+    "hero_HLCGz6eX"
+   ],
+   "heroLevel": [
+    "12"
+   ],
+   "heroMarks": [
+    "tool:true",
+    "skill:true"
+   ],
+   "bubblesInHero": 1,
+   "bar": [
+    {
+     "hero": "hero_HLCGz6eX",
+     "pass": "true",
+     "text": ""
+    },
+    {
+     "hero": "hero_HTWDj9No",
+     "pass": "false",
+     "text": "Mining 12"
+    },
+    {
+     "hero": "hero_qr-ObBKQ",
+     "pass": "false",
+     "text": "Pickaxe"
+    }
+   ]
+  },
+  "after": {
+   "req": [],
+   "reason": [],
+   "heroBubbles": [],
+   "heroLevel": [],
+   "heroMarks": [],
+   "bubblesInHero": 0,
+   "bar": []
+  }
+ },
+ "2_level_too_low": {
+  "early": {
+   "req": [
+    "Req. Mining 12, Pickaxe"
+   ],
+   "reason": [
+    "Needs Mining 12 (Lark: 4)"
+   ],
+   "heroBubbles": [
+    "hero_HTWDj9No"
+   ],
+   "heroLevel": [
+    "12"
+   ],
+   "heroMarks": [
+    "tool:true",
+    "skill:false"
+   ],
+   "bubblesInHero": 1,
+   "bar": []
+  },
+  "rested": {
+   "req": [
+    "Req. Mining 12, Pickaxe"
+   ],
+   "reason": [
+    "Needs Mining 12 (Lark: 4)"
+   ],
+   "heroBubbles": [
+    "hero_HTWDj9No"
+   ],
+   "heroLevel": [
+    "12"
+   ],
+   "heroMarks": [
+    "tool:true",
+    "skill:false"
+   ],
+   "bubblesInHero": 1,
+   "bar": [
+    {
+     "hero": "hero_HLCGz6eX",
+     "pass": "true",
+     "text": ""
+    },
+    {
+     "hero": "hero_HTWDj9No",
+     "pass": "false",
+     "text": "Mining 12"
+    },
+    {
+     "hero": "hero_qr-ObBKQ",
+     "pass": "false",
+     "text": "Pickaxe"
+    }
+   ]
+  },
+  "after": {
+   "req": [],
+   "reason": [],
+   "heroBubbles": [],
+   "heroLevel": [],
+   "heroMarks": [],
+   "bubblesInHero": 0,
+   "bar": []
+  }
+ },
+ "3_needs_tool": {
+  "early": {
+   "req": [
+    "Req. Mining 1, Pickaxe"
+   ],
+   "reason": [
+    "Needs Pickaxe"
+   ],
+   "heroBubbles": [
+    "hero_qr-ObBKQ"
+   ],
+   "heroLevel": [
+    "1"
+   ],
+   "heroMarks": [
+    "tool:false",
+    "skill:true"
+   ],
+   "bubblesInHero": 1,
+   "bar": []
+  },
+  "rested": {
+   "req": [
+    "Req. Mining 1, Pickaxe"
+   ],
+   "reason": [
+    "Needs Pickaxe"
+   ],
+   "heroBubbles": [
+    "hero_qr-ObBKQ"
+   ],
+   "heroLevel": [
+    "1"
+   ],
+   "heroMarks": [
+    "tool:false",
+    "skill:true"
+   ],
+   "bubblesInHero": 1,
+   "bar": [
+    {
+     "hero": "hero_HLCGz6eX",
+     "pass": "true",
+     "text": ""
+    },
+    {
+     "hero": "hero_HTWDj9No",
+     "pass": "true",
+     "text": ""
+    },
+    {
+     "hero": "hero_qr-ObBKQ",
+     "pass": "false",
+     "text": "Pickaxe"
+    }
+   ]
+  },
+  "after": {
+   "req": [],
+   "reason": [],
+   "heroBubbles": [],
+   "heroLevel": [],
+   "heroMarks": [],
+   "bubblesInHero": 0,
+   "bar": []
+  }
+ },
+ "4_recipe_level": {
+  "early": {
+   "req": [
+    "Req. Smithing 12"
+   ],
+   "reason": [
+    "Needs Smithing 12 (Lark: 3)"
+   ],
+   "heroBubbles": [
+    "hero_HTWDj9No"
+   ],
+   "heroLevel": [
+    "12"
+   ],
+   "heroMarks": [
+    "skill:false"
+   ],
+   "bubblesInHero": 1,
+   "bar": []
+  },
+  "rested": {
+   "req": [
+    "Req. Smithing 12"
+   ],
+   "reason": [
+    "Needs Smithing 12 (Lark: 3)"
+   ],
+   "heroBubbles": [
+    "hero_HTWDj9No"
+   ],
+   "heroLevel": [
+    "12"
+   ],
+   "heroMarks": [
+    "skill:false"
+   ],
+   "bubblesInHero": 1,
+   "bar": [
+    {
+     "hero": "hero_HLCGz6eX",
+     "pass": "true",
+     "text": ""
+    },
+    {
+     "hero": "hero_HTWDj9No",
+     "pass": "false",
+     "text": "Smithing 12"
+    },
+    {
+     "hero": "hero_qr-ObBKQ",
+     "pass": "false",
+     "text": "Smithing 12"
+    }
+   ]
+  },
+  "after": {
+   "req": [],
+   "reason": [],
+   "heroBubbles": [],
+   "heroLevel": [],
+   "heroMarks": [],
+   "bubblesInHero": 0,
+   "bar": []
+  }
+ }
+}

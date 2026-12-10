@@ -213,10 +213,10 @@ describe('⭐ Overreach: a level-10 hero works a level-18 node', () => {
 
     it('the drag hint passes the hero it lets work', () => {
         const vein = place('ws_vein_18');
-        expect(marksFor(hero.id, vein).skill).toMatchObject({ level: 10, pass: false });
+        expect(marksFor(hero.id, vein).skill).toMatchObject({ level: 18, pass: false });
         hero.equipment[0] = 'ws_scroll_reach';
         InventoryManager.addItem('ws_scroll_reach', 1);
-        expect(marksFor(hero.id, vein).skill).toMatchObject({ level: 10, pass: true });
+        expect(marksFor(hero.id, vein).skill).toMatchObject({ level: 18, pass: true });
     });
 });
 
