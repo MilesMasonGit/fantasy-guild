@@ -33,7 +33,7 @@ works.
 
 ## Rulings (owner 2026-11-30)
 
-1. **Banners leave to the right** (T-832). **Only whole banners show**. The
+1. ⚠️ *Amended 2026-12-09 (owner, brief 1200): hero banners rise from under their hero over the mat; guild and event banners at the top centre.* Was: **Banners leave to the right** (T-832). **Only whole banners show**. The
    rest wait behind a small "+N more" and move up as others leave. Where the
    list meets its top and bottom edges, banners **fade out** as they scroll
    off, never a hard cut.

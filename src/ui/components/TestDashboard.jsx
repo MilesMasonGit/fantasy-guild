@@ -11,15 +11,9 @@ import { FaithDevSection } from '../dev/FaithDevSection.jsx';
 import { setUpCrimeScene } from '../dev/crimeScene.js';
 import { setUpCoinScene } from '../dev/coinScene.js';
 import { setUpManyHandsScene } from '../dev/manyHandsScene.js';
-import { setUpNewGroundScene } from '../dev/newGroundScene.js';
-import { setUpSettleScene } from '../dev/settleScene.js';
-import { setUpFarPlacesScene } from '../dev/farPlacesScene.js';
-import { openOldMatGuild } from '../dev/oldMatScene.js';
 import { ScienceDevSection } from '../dev/ScienceDevSection.jsx';
 import { CombatStylesDevSection } from '../dev/CombatStylesDevSection.jsx';
 import { CombatTricksDevSection } from '../dev/CombatTricksDevSection.jsx';
-import { CombatSpecialsDevSection } from '../dev/CombatSpecialsDevSection.jsx';
-import { QaSpecialsDevSection } from '../dev/QaSpecialsDevSection.jsx';
 import { saveLiveMatToCms, DEFAULT_CMS_URL } from '../dev/starterCampDev.js';
 import {
     PICKER_ROWS, itemChoices, tokenChoices, filterByName, giveAndSay, dropAndSay, devBankEveryKind, devFillBank, giveOldKitAndSay,
@@ -284,67 +278,6 @@ export const TestDashboard = /* @__PURE__ */ React.memo(() => {
                                 Set up a Hideout scene
                             </button>
                         </div>
-                        {/* ⚠️ Temporary: the new ground's eye-check scene, deleted with its test once the look is accepted. */}
-                        <div className="mb-3 pb-3 border-b border-gi-border space-y-1" data-testid="qa-new-ground-scene">
-                            <div className={labelClass}>Eye-check: New ground</div>
-                            <button
-                                type="button"
-                                data-qa-new-ground-scene
-                                className={cn(buttonClass, 'w-full')}
-                                onClick={() => {
-                                    const r = setUpNewGroundScene();
-                                    say(r.ok ? `${r.settled.length} places settled for free: travel to each from the Atlas or the World Map` : r.error);
-                                }}
-                            >
-                                Settle three places of each kind
-                            </button>
-                        </div>
-                        {/* ⚠️ Temporary: the no-arrival-fight eye-check's scene, deleted with its test once the look is accepted. */}
-                        <div className="mb-3 pb-3 border-b border-gi-border space-y-1" data-testid="qa-settle-scene">
-                            <div className={labelClass}>Eye-check: Settling</div>
-                            <button
-                                type="button"
-                                data-qa-settle-scene
-                                className={cn(buttonClass, 'w-full')}
-                                onClick={() => {
-                                    const r = setUpSettleScene();
-                                    say(r.ok ? `Every ring-1 place's price is met (${r.places}): settle one from the World Map` : r.error);
-                                }}
-                            >
-                                Meet a ring-1 place's price
-                            </button>
-                        </div>
-                        {/* ⚠️ Temporary: the far places' eye-check scene, deleted with its test once the look is accepted. */}
-                        <div className="mb-3 pb-3 border-b border-gi-border space-y-1" data-testid="qa-far-places-scene">
-                            <div className={labelClass}>Eye-check: Far places</div>
-                            <button
-                                type="button"
-                                data-qa-far-places-scene
-                                className={cn(buttonClass, 'w-full')}
-                                onClick={() => {
-                                    const r = setUpFarPlacesScene();
-                                    say(r.ok ? `Ring stars lit (${r.stars}) and ${r.settled.length} places settled out to ring 4 (${r.far}): open the World Map` : r.error);
-                                }}
-                            >
-                                Settle a path out to ring 4
-                            </button>
-                        </div>
-                        {/* ⚠️ Temporary: the wider mat's eye-check scene, deleted with its test and its save once the look is accepted. */}
-                        <div className="mb-3 pb-3 border-b border-gi-border space-y-1" data-testid="qa-old-mat-scene">
-                            <div className={labelClass}>Eye-check: Wider mat</div>
-                            <button
-                                type="button"
-                                data-qa-old-mat-scene
-                                data-tip="This game is saved first, then a guild saved on the 12-step mat opens in the first empty slot, widened"
-                                className={cn(buttonClass, 'w-full')}
-                                onClick={async () => {
-                                    const r = await openOldMatGuild();
-                                    if (!r.ok) say(r.error);
-                                }}
-                            >
-                                Open a guild saved on 12 steps
-                            </button>
-                        </div>
                         {/* ⚠️ Temporary: the coin costs and drops eye-check's scene, deleted with its test once the look is accepted. */}
                         <div className="mb-3 pb-3 border-b border-gi-border space-y-1" data-testid="qa-coin-scene">
                             <div className={labelClass}>Eye-check: Coins</div>
@@ -381,10 +314,6 @@ export const TestDashboard = /* @__PURE__ */ React.memo(() => {
                         <CombatStylesDevSection />
 
                         <CombatTricksDevSection />
-
-                        <CombatSpecialsDevSection />
-
-                        <QaSpecialsDevSection />
 
                         <div className="space-y-1" data-testid="qa-tools" data-qa-group>
                             <div className={labelClass}>Tools</div>

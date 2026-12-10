@@ -66,6 +66,8 @@ marked *(lifecycle)* and are rewritten after that session.
 
 ## Numbers
 
+- **Time** (owner 2026-12-06, T-913; settles T-488): anything ticking or on a bar reads compact (`4m 57s`, `34s`, `2.5s`); sentences and item lines read "54 s", "2 min". Never the clock spelling (`2:10`).
+
 - **Verb first, then what, then the number**: "Increases Forestry node loot
   by 20% per cycle." "Decreases the chance to be caught by 10 points."
 - **increases / decreases / reduces**, never raises, lowers, more, less,

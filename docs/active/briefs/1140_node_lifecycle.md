@@ -31,7 +31,7 @@ All in the concept. The ones a builder could get wrong:
    no charge"); Abundance gives more charges to every kind-3 node; Growth
    shortens the refresh timer and Stump regrowth; Free Replant refreshes a
    Field without a seed.
-7. **Charges show on the card only** ("8 of 10 charges left", "Refreshes in
+7. *(Amended 2026-12-06, T-914, brief 1160 P3: a wait shows on the mat only with the hover moment, as a draining bar; the countdown at rest goes.)* **Charges show on the card only** ("8 of 10 charges left", "Refreshes in
    2:10", "Won't regrow: no Forest"); the mat shows the depleted look and the
    countdown.
 8. Old saves are not protected (start fresh).
