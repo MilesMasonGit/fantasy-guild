@@ -13,8 +13,8 @@ import { boardScaleAt, boardDeviceSteps } from '../ui/components/base/TokenSprit
  * ⭐ **An animation that opts in (`devicePixelSteps`) moves one device pixel at a time**: the same
  * path and the same times, each art-pixel step taken as steps of one device pixel sharing its time.
  * A one-texel pattern moved a whole art pixel turns inside out at once and shimmers; moved a device
- * pixel at a time it is seen to slide. Only the farming sway opts in; every other animation plays
- * its poses as before.
+ * pixel at a time it is seen to slide. The farming sway, the fishing bob, the cooking pulse and the
+ * construction thump opt in; every other animation plays its poses as before.
  */
 
 const translateOf = (css) => {
@@ -65,9 +65,12 @@ describe('the wiggle on whole device pixels', () => {
         }
     });
 
-    it('the farming sway is one of them (the Redberry Bush), and the only one that opts in', () => {
+    it('the farming sway, fishing bob, cooking pulse and construction thump opt in, and no other', () => {
         expect(HIT_ANIMATIONS[SKILL_HIT.farming]).toBe(HIT_ANIMATIONS.sway);
-        expect(OPTED.map(([name]) => name)).toEqual(['sway']);
+        expect(HIT_ANIMATIONS[SKILL_HIT.fishing]).toBe(HIT_ANIMATIONS.bob);
+        expect(HIT_ANIMATIONS[SKILL_HIT.cooking]).toBe(HIT_ANIMATIONS.pulse);
+        expect(HIT_ANIMATIONS[SKILL_HIT.construction]).toBe(HIT_ANIMATIONS.thump);
+        expect(OPTED.map(([name]) => name).sort()).toEqual(['bob', 'pulse', 'sway', 'thump']);
     });
 
     it('an animation that does not opt in plays its own poses, each its art pixels times the device step', () => {
