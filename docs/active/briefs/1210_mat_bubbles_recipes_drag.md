@@ -62,6 +62,12 @@ it says "Beaten" and misses several lines).
 - **Bug** (T-944): the Token's requirement bubble shows the hero's level. It
   must show **the selected recipe's** skill and level.
 
+### One hover at a time (T-946, owner, same day)
+- When two hoverable things overlap (loot lying on a Token), **only the top
+  one shows its hover**.
+- **The hover target changes only when the cursor moves**: a hero idling
+  across a Token you're hovering doesn't take the hover from it.
+
 ### Moiré in the wiggle (T-942)
 - The side-wiggle animation of Tokens like the Redberry Bush shows moiré.
   Find whether brief 1080's one-pixel rounding is skipped in that animation,
@@ -87,6 +93,7 @@ the recipe list (`RecipeList` in `TokenCard.jsx`), `OrderDragLine.jsx`,
 | Q2 | T-935, T-936 | **The icon Pick bubble; the output-first recipe card** with its side panel | builder | 1160 P2, P4 (bubble files) |
 | Q3 | T-934 | **Loot's simple hover title** | builder-lite | 1160 P4 |
 | Q4 | T-943, T-944 | **Drag requirements**: one bubble, the hero bar's marks at 0.4 s, the Token's row, the recipe's level. The drag bench runs | builder | — |
+| Q6 | T-946 | **One hover at a time**: the top item wins; the target re-picked only on pointer moves (heroes, loot and Tokens alike) | builder-lite | 1170 O3 (heroes' hover) |
 | Q5 | T-942 | **The wiggle's moiré**, found and fixed; the crisp bench judges it | builder | — |
 
 Q4 and Q5 can start at once; Q1 to Q3 after brief 1160's phases they touch.
@@ -101,7 +108,7 @@ Q4 and Q5 can start at once; Q1 to Q3 after brief 1160's phases they touch.
   a small white title above it. Dragging a hero over a vein shows "Req. Mining
   50, Pickaxe" on the vein, one bubble on the hero, and green and red marks
   on the bar after 0.4 s. A recipe needing Smithing 20 shows 20, not the
-  hero's level. The Redberry Bush wiggles without moiré.
+  hero's level. The Redberry Bush wiggles without moiré. Hovering loot on a Token shows only the loot's title; a hero walking across a hovered Token leaves the hover on the Token.
 - **Eye-check: yes**, one look.
 
 ## Owner CMS to-do

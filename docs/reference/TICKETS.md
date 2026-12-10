@@ -26,7 +26,7 @@ here.
 - **Before closing a batch**: the merge gate in
   [`docs/reference/TESTING.md`](TESTING.md) (tests, bench, cycles).
 
-**Next free number: T-946**
+**Next free number: T-947**
 
 ---
 
@@ -320,6 +320,7 @@ The findings' full write-ups are in `docs/active/review/D1_the_mat.md` to `D4_sc
 | T-943 | P2 | open (brief 1210) | *For: director.* **Hero-drag requirements, less noise** (to interview): the requirement bubble shows on the dragged hero only, not every hero; after holding over a Token a little while, the requirements pop up on the hero bar; the requirements show on the Token in a row with icons, 'Req. Mining 50, Pickaxe'; on the hero, one bubble, not two (tool and skill). Amends brief 1060 D1 (T-839: a bubble per mark). | owner 2026-12-09 (feedback batch) |
 | T-944 | P1 | open (brief 1210) | *For: director.* **Bug: the Token's requirement bubble shows the hero's level**, not the selected recipe's skill requirement. | owner 2026-12-09 (feedback batch) |
 | T-945 | P2 | open | *For: content agent.* **One content review page** (to interview): one central page listing every item, recipe and Token, where the owner gives feedback on what to change, locks in settled theming, and which serves as the list of art to draw. **Owner 2026-12-09: grow the Guild Art Board into it**: recipes join, a feedback note per entry, filters (skill, kind, locked, needs art), an art list view; the existing locks carry over. | owner 2026-12-09 (feedback batch) |
+| T-946 | P2 | open (brief 1210) | *For: director.* **One hover at a time, and it only moves with the cursor** (owner 2026-12-09): when loot lies over a Token (or any two hoverable things overlap), only the top one shows its hover; and the hover target changes **only when the cursor moves**, so a hero idling across a hovered Token doesn't steal the hover. | owner 2026-12-09 (feedback) |
 | T-929 | P2 | open (brief 1190) | *For: director.* **While you were away: the layout**: three columns, with level-ups and fights in their own column in the centre; level-ups grouped under a subheader per hero who levelled. | owner 2026-12-09 (feedback batch) |
 | T-930 | P2 | open (brief 1190) | *For: director.* **While you were away: time away**: read '24H', not '1D 0H' (no '0H'); a ring that fills with the time accumulated. | owner 2026-12-09 (feedback batch) |
 | T-931 | P3 | open (brief 1190) | *For: director.* **While you were away: items**: the 2×2 box icon on Items gained goes (it serves no purpose); an item's tooltip there drops 'X still waiting on the map' and the regular item tooltip. | owner 2026-12-09 (feedback batch) |
