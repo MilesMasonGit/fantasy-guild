@@ -1,0 +1,433 @@
+[
+ {
+  "letter": "A",
+  "file": "today_A.png",
+  "sha256": "820faaf9b4d54c96b8281da985083a7d81aad7f1113765aa9816d8cc3b94542b",
+  "shares": {
+   "meadow": 79.1,
+   "forest": 0,
+   "water": 10.4,
+   "stone": 10.5,
+   "grassTotal": 79.1
+  },
+  "unit": 4,
+  "palette": [
+   "grass",
+   "stone",
+   "water",
+   "water:lake",
+   "water:sulphur",
+   "margin:mud",
+   "margin:scree"
+  ],
+  "looks": [
+   "meadow",
+   "stone",
+   "sea",
+   "lake",
+   "sulphur",
+   "mud",
+   "scree"
+  ],
+  "blendPairs": [
+   {
+    "soft": "meadow",
+    "hard": "stone",
+    "style": "band"
+   },
+   {
+    "soft": "meadow",
+    "hard": "mud",
+    "style": "band"
+   },
+   {
+    "soft": "meadow",
+    "hard": "scree",
+    "style": "fingers"
+   },
+   {
+    "soft": "mud",
+    "hard": "stone",
+    "style": "fade"
+   },
+   {
+    "soft": "scree",
+    "hard": "stone",
+    "style": "islands"
+   },
+   {
+    "soft": "mud",
+    "hard": "scree",
+    "style": "fingers"
+   }
+  ]
+ },
+ {
+  "letter": "B",
+  "file": "today_B.png",
+  "sha256": "5aaa38af9204d7645a7c939513d6d282e27e0dc248b8ed78c3f320e96bee4d20",
+  "shares": {
+   "meadow": 74.1,
+   "forest": 0,
+   "water": 13.1,
+   "stone": 12.7,
+   "grassTotal": 74.1
+  },
+  "unit": 4,
+  "palette": [
+   "grass",
+   "stone",
+   "water",
+   "water:lake",
+   "water:sulphur",
+   "margin:gravel",
+   "margin:sand",
+   "margin:mud",
+   "margin:scree"
+  ],
+  "looks": [
+   "meadow",
+   "stone",
+   "sea",
+   "lake",
+   "sulphur",
+   "gravel",
+   "bar_sand",
+   "mud",
+   "scree"
+  ],
+  "blendPairs": [
+   {
+    "soft": "meadow",
+    "hard": "stone",
+    "style": "islands"
+   },
+   {
+    "soft": "meadow",
+    "hard": "bar_sand",
+    "style": "islands"
+   },
+   {
+    "soft": "meadow",
+    "hard": "mud",
+    "style": "band"
+   },
+   {
+    "soft": "meadow",
+    "hard": "scree",
+    "style": "fingers"
+   },
+   {
+    "soft": "gravel",
+    "hard": "stone",
+    "style": "fingers"
+   },
+   {
+    "soft": "bar_sand",
+    "hard": "stone",
+    "style": "islands"
+   },
+   {
+    "soft": "mud",
+    "hard": "stone",
+    "style": "band"
+   },
+   {
+    "soft": "scree",
+    "hard": "stone",
+    "style": "fingers"
+   },
+   {
+    "soft": "bar_sand",
+    "hard": "gravel",
+    "style": "band"
+   },
+   {
+    "soft": "mud",
+    "hard": "gravel",
+    "style": "islands"
+   },
+   {
+    "soft": "gravel",
+    "hard": "scree",
+    "style": "islands"
+   },
+   {
+    "soft": "mud",
+    "hard": "bar_sand",
+    "style": "fingers"
+   },
+   {
+    "soft": "bar_sand",
+    "hard": "scree",
+    "style": "band"
+   },
+   {
+    "soft": "mud",
+    "hard": "scree",
+    "style": "fade"
+   }
+  ]
+ },
+ {
+  "letter": "C",
+  "file": "today_C.png",
+  "sha256": "497c739ff426bfadf86c0a8dc1b02b8c71b530123e2a94f8632267658b18cf5f",
+  "shares": {
+   "meadow": 76.9,
+   "forest": 0,
+   "water": 11.8,
+   "stone": 11.4,
+   "grassTotal": 76.9
+  },
+  "unit": 4,
+  "palette": [
+   "grass",
+   "stone",
+   "water",
+   "water:lake",
+   "water:sulphur",
+   "margin:mud",
+   "margin:scree"
+  ],
+  "looks": [
+   "meadow",
+   "stone",
+   "sea",
+   "lake",
+   "sulphur",
+   "mud",
+   "scree"
+  ],
+  "blendPairs": [
+   {
+    "soft": "meadow",
+    "hard": "stone",
+    "style": "fingers"
+   },
+   {
+    "soft": "meadow",
+    "hard": "mud",
+    "style": "band"
+   },
+   {
+    "soft": "meadow",
+    "hard": "scree",
+    "style": "band"
+   },
+   {
+    "soft": "mud",
+    "hard": "stone",
+    "style": "fade"
+   },
+   {
+    "soft": "scree",
+    "hard": "stone",
+    "style": "islands"
+   },
+   {
+    "soft": "mud",
+    "hard": "scree",
+    "style": "band"
+   }
+  ]
+ },
+ {
+  "letter": "D",
+  "file": "today_D.png",
+  "sha256": "2573ad0f426cb406493c94f270157f864f9f3aa81b9cdebcf44a1fb2f3cdc722",
+  "shares": {
+   "meadow": 68.9,
+   "forest": 0,
+   "water": 18.6,
+   "stone": 12.5,
+   "grassTotal": 68.9
+  },
+  "unit": 4,
+  "palette": [
+   "grass",
+   "stone",
+   "water",
+   "water:lake",
+   "water:sulphur",
+   "margin:sand",
+   "margin:mud",
+   "margin:scree"
+  ],
+  "looks": [
+   "meadow",
+   "stone",
+   "sea",
+   "lake",
+   "sulphur",
+   "bar_sand",
+   "mud",
+   "scree"
+  ],
+  "blendPairs": [
+   {
+    "soft": "meadow",
+    "hard": "stone",
+    "style": "islands"
+   },
+   {
+    "soft": "meadow",
+    "hard": "bar_sand",
+    "style": "fade"
+   },
+   {
+    "soft": "meadow",
+    "hard": "mud",
+    "style": "fingers"
+   },
+   {
+    "soft": "meadow",
+    "hard": "scree",
+    "style": "band"
+   },
+   {
+    "soft": "mud",
+    "hard": "stone",
+    "style": "band"
+   },
+   {
+    "soft": "scree",
+    "hard": "stone",
+    "style": "fingers"
+   },
+   {
+    "soft": "mud",
+    "hard": "bar_sand",
+    "style": "fingers"
+   },
+   {
+    "soft": "mud",
+    "hard": "scree",
+    "style": "fade"
+   }
+  ]
+ },
+ {
+  "letter": "E",
+  "file": "today_E.png",
+  "sha256": "41b8deecda58fdd10e0f6f1ee17472a8d6233098b849686c6cfb6301489263f4",
+  "shares": {
+   "meadow": 74.7,
+   "forest": 0,
+   "water": 15.1,
+   "stone": 10.2,
+   "grassTotal": 74.7
+  },
+  "unit": 4,
+  "palette": [
+   "grass",
+   "stone",
+   "water",
+   "water:lake",
+   "water:sulphur",
+   "margin:sand",
+   "margin:mud",
+   "margin:scree"
+  ],
+  "looks": [
+   "meadow",
+   "stone",
+   "sea",
+   "lake",
+   "sulphur",
+   "bar_sand",
+   "mud",
+   "scree"
+  ],
+  "blendPairs": [
+   {
+    "soft": "meadow",
+    "hard": "stone",
+    "style": "fingers"
+   },
+   {
+    "soft": "meadow",
+    "hard": "bar_sand",
+    "style": "band"
+   },
+   {
+    "soft": "meadow",
+    "hard": "mud",
+    "style": "islands"
+   },
+   {
+    "soft": "meadow",
+    "hard": "scree",
+    "style": "islands"
+   },
+   {
+    "soft": "scree",
+    "hard": "stone",
+    "style": "fingers"
+   },
+   {
+    "soft": "mud",
+    "hard": "bar_sand",
+    "style": "fade"
+   },
+   {
+    "soft": "mud",
+    "hard": "scree",
+    "style": "band"
+   }
+  ]
+ },
+ {
+  "letter": "F",
+  "file": "today_F.png",
+  "sha256": "49d498b319e5b8ade211afd01a251adfbedfcf5c37ca3abebf1ac9f591041550",
+  "shares": {
+   "meadow": 78.2,
+   "forest": 0,
+   "water": 10.9,
+   "stone": 10.9,
+   "grassTotal": 78.2
+  },
+  "unit": 4,
+  "palette": [
+   "grass",
+   "stone",
+   "water",
+   "water:lake",
+   "water:sulphur",
+   "margin:mud",
+   "margin:scree"
+  ],
+  "looks": [
+   "meadow",
+   "stone",
+   "sea",
+   "lake",
+   "sulphur",
+   "mud",
+   "scree"
+  ],
+  "blendPairs": [
+   {
+    "soft": "meadow",
+    "hard": "stone",
+    "style": "band"
+   },
+   {
+    "soft": "meadow",
+    "hard": "mud",
+    "style": "band"
+   },
+   {
+    "soft": "meadow",
+    "hard": "scree",
+    "style": "fade"
+   },
+   {
+    "soft": "scree",
+    "hard": "stone",
+    "style": "fade"
+   }
+  ]
+ }
+]
