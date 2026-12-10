@@ -30,6 +30,8 @@ Status: approved 2026-10-09 (brief after the crunch)
 
 ## The title screen's live diorama (parked)
 
+*Taken up 2026-12-10: now [concept_landing_screen.md](concept_landing_screen.md), brief 1240 (no dragon set piece; any node or enemy).*
+
 *Owner interview, 2026-10-13 (refinement pass §6); parked until the title,
 new-game and load menus are built.*
 
