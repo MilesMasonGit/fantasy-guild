@@ -9,19 +9,19 @@ import { PixelFrame, FRAME_KIND } from '../base/PixelFrame.jsx';
 import { KitButton, KIT_BUTTON_TONE } from '../base/KitButton.jsx';
 import { CloseX, PANEL_TITLE_CLASS } from '../base/CloseX.jsx';
 import { ArrowScrollList } from '../base/ArrowScrollList.jsx';
-import { PixelGlyph } from '../base/PixelGlyph.jsx';
 import SkillIcon from '../base/SkillIcon.jsx';
-import { Tooltip } from '../base/Tooltip.jsx';
 import { CombatGlyph } from '../combat/CombatGlyph.jsx';
 import { GLYPH_COLOUR } from '../combat/combatGlyphs.js';
 import { t } from '../../../i18n/index.js';
 import { summaryView, catchUpTitle } from './catchUpSummary.js';
-import { countFull, copiesText, elapsedText } from '../../../utils/Formatters.js';
+import { countFull, copiesText, elapsedText, awayWords } from '../../../utils/Formatters.js';
+import { CATCH_UP } from '../../../config/loopConstants.js';
 
 /**
  * While a catch-up plays (`CatchUp.run`, a closed game's time away or a sleeping PC), a loading
- * bar covers the game; when it ends, "While you were away" says what happened, in two columns: the
- * items on the left, the news on the right. Only catch-ups long enough to `show`; a silent one
+ * bar covers the game; when it ends, "While you were away" says what happened, in three columns:
+ * the time away as a ring and the items on the left, level-ups and fights by hero in the centre,
+ * the events on the right. Only catch-ups long enough to `show`; a silent one
  * shows nothing. Each of its two buttons asks first: "Return to the Guild" (or Esc) keeps the
  * catch-up, "Load as I left it" turns it down (`CatchUp.undoLast`); if that write fails the
  * summary stays, says so, and can try again. When the undo goes back past an earlier time away (a
@@ -216,50 +216,101 @@ function CountBars({ rows, idKey, idAttr, kind, sign, enter, tip }) {
 
 const netSign = (n) => (n > 0 ? '+' : n < 0 ? '−' : '±');
 const netColour = (n) => (n > 0 ? 'text-gi-success' : n < 0 ? 'text-gi-danger' : 'text-gi-muted');
+/** The hover's amount: copies for a gain, the minus kept for a loss so it never reads as gained. */
+const tipAmount = (n) => (n > 0 ? copiesText(n) : `${netSign(n)}${countFull(Math.abs(n))}`);
 
 /**
- * The left column: each item once, its net change in green or red, gained and spent on hover.
- * An item with more lying on the mat than before carries the mat mark, and its hover says how
- * many (`itemChanges` says how the mat and the Bank add up).
+ * The items, each once, its net change in green or red (`itemChanges` says how the mat and the
+ * Bank add up). The hover is just the name and the amount, not the item's full tooltip.
  */
 function ItemRows({ rows, enter }) {
     return rows.map(row => {
         const e = enter();
-        const lines = [
-            row.gained > 0 && t('catchUp.items.gained', { count: countFull(row.gained) }),
-            row.spent > 0 && t('catchUp.items.spent', { count: countFull(row.spent) }),
-            row.onMat > 0 && t('catchUp.items.onMat', { count: countFull(row.onMat) })
-        ];
         return (
-            <Tooltip key={row.itemId} title={row.name} lines={lines}>
-                <EntityRibbon
-                    data-item-id={row.itemId}
-                    data-summary-net={row.net}
-                    data-summary-gained={row.gained}
-                    data-summary-spent={row.spent}
-                    kind="item"
-                    id={row.itemId}
-                    name={row.name}
-                    amount={Math.abs(row.net)}
-                    sign={netSign(row.net)}
-                    countClassName={netColour(row.net)}
-                    badge={row.onMat > 0 && (
-                        <PixelGlyph
-                            name="mat"
-                            data-summary-on-mat
-                            role="img"
-                            aria-label={t('catchUp.items.onMatMark')}
-                            className="text-gi-muted"
-                        />
-                    )}
-                    size="sm"
-                    title={null}
-                    className={e.className}
-                    style={e.style}
-                />
-            </Tooltip>
+            <EntityRibbon
+                key={row.itemId}
+                data-item-id={row.itemId}
+                data-summary-net={row.net}
+                kind="item"
+                id={row.itemId}
+                name={row.name}
+                amount={Math.abs(row.net)}
+                sign={netSign(row.net)}
+                countClassName={netColour(row.net)}
+                size="sm"
+                fullItemTip={false}
+                title={t('catchUp.items.tip', { name: row.name, amount: tipAmount(row.net) })}
+                className={e.className}
+                style={e.style}
+            />
         );
     });
+}
+
+/** The ring's measures, in CSS pixels. */
+const RING = Object.freeze({ SIZE: 104, STROKE: 9 });
+
+/**
+ * The time away as a ring that fills up to the limit of time caught up (a full ring is the whole
+ * limit), the time in its middle; under it, any time past the limit that was skipped.
+ */
+function AwayRing({ view }) {
+    const r = (RING.SIZE - RING.STROKE) / 2;
+    const round = 2 * Math.PI * r;
+    const fraction = Math.min(1, Math.max(0, view.awayFraction || 0));
+    return (
+        <div data-summary-ring={Math.round(fraction * 1000) / 1000} className="flex flex-col items-center gap-1 pb-2">
+            <div
+                role="img"
+                aria-label={t('catchUp.away', { time: view.awayText })}
+                data-tip={t('catchUp.ringTip', { limit: awayWords(CATCH_UP.CAP_MS) })}
+                className="relative"
+                style={{ width: RING.SIZE, height: RING.SIZE }}
+            >
+                <svg width={RING.SIZE} height={RING.SIZE} viewBox={`0 0 ${RING.SIZE} ${RING.SIZE}`} aria-hidden="true">
+                    <circle cx={RING.SIZE / 2} cy={RING.SIZE / 2} r={r} fill="rgba(0,0,0,0.35)" stroke="rgba(255,255,255,0.12)" strokeWidth={RING.STROKE} />
+                    {fraction > 0 && (
+                        <circle
+                            data-summary-ring-fill
+                            cx={RING.SIZE / 2}
+                            cy={RING.SIZE / 2}
+                            r={r}
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth={RING.STROKE}
+                            strokeDasharray={round}
+                            strokeDashoffset={round * (1 - fraction)}
+                            transform={`rotate(-90 ${RING.SIZE / 2} ${RING.SIZE / 2})`}
+                            className="text-gi-gold"
+                        />
+                    )}
+                </svg>
+                <div data-summary-away className="absolute inset-0 flex items-center justify-center ui-text-title font-bold text-white">
+                    {view.awayText}
+                </div>
+            </div>
+            {view.droppedText && <div data-summary-dropped className="px-1 text-center ui-text-body text-white/60">{view.droppedText}</div>}
+        </div>
+    );
+}
+
+/** One hero's rows under their name, inside a section. A group with no hero has no name. */
+function HeroGroup({ heroId, heroName, enter, children }) {
+    const e = heroId != null ? enter() : null;
+    return (
+        <div data-summary-hero-group={heroId ?? ''} className="flex flex-col gap-1">
+            {e && (
+                <div
+                    data-summary-hero-head
+                    style={e.style}
+                    className={cn('px-1 pt-0.5 ui-text-body font-bold text-gi-gold', e.className)}
+                >
+                    {heroName}
+                </div>
+            )}
+            {children}
+        </div>
+    );
 }
 
 /** A column: our arrow bars when it runs past the panel's height, never a scroll bar. */
@@ -310,7 +361,7 @@ function Summary({ result, asking, restoring, undoFailed, onClose, onAsk, onCanc
             data-catch-up-summary
             role="dialog"
             aria-label={t('catchUp.title')}
-            className="w-[54rem] max-w-full"
+            className="w-[64rem] max-w-full"
             frameClassName="max-h-[85vh] flex flex-col ui-text-title leading-snug text-white"
         >
             <div data-summary-header className="relative px-3 pt-2.5 pb-1.5 shrink-0 text-center">
@@ -322,68 +373,107 @@ function Summary({ result, asking, restoring, undoFailed, onClose, onAsk, onCanc
                     className="absolute top-1.5 right-1.5"
                 />
                 <div role="heading" aria-level={2} data-panel-title className={PANEL_TITLE_CLASS}>{t('catchUp.title')}</div>
-                <div data-summary-away>{t('catchUp.away', { time: view.awayText })}</div>
-                {view.droppedText && <div data-summary-dropped className="text-white/60">{view.droppedText}</div>}
                 {result.again && <div data-summary-again className="text-white/60">{t('catchUp.offeredAgain')}</div>}
                 {reach && <div data-summary-undo-since className="text-white/60">{t('catchUp.undoSince', { time: reach })}</div>}
                 {result.again && !undoable && <div data-summary-undo-gone className="text-white/60">{t('catchUp.undoGone')}</div>}
             </div>
 
-            <div data-summary-body className="min-h-0 grid grid-cols-2 grid-rows-[minmax(0,1fr)] border-t border-white/10 pt-1.5">
+            <div data-summary-body className="min-h-0 grid grid-cols-3 grid-rows-[minmax(0,1fr)] border-t border-white/10 pt-1.5">
                 <Column id="items">
+                    <AwayRing view={view} />
                     <Section id="items" title={t('catchUp.items.title')} enter={enter}>
                         {view.items.length > 0
                             ? <ItemRows rows={view.items} enter={enter} />
                             : <Empty>{t('catchUp.items.empty')}</Empty>}
                     </Section>
+                    {view.finds.length > 0 && (
+                        <Section id="finds" title={t('catchUp.news.finds')} enter={enter}>
+                            <CountBars rows={view.finds} idKey="itemId" idAttr="data-item-id" kind="item" sign="+" enter={enter} />
+                        </Section>
+                    )}
+                    {['bankFull', 'stackFull'].map(id => view[id].length > 0 && (
+                        <Section key={id} id={id} title={t(`catchUp.news.${id}`)} enter={enter}>
+                            {view[id].map(r => {
+                                const e = enter();
+                                return (
+                                    <EntityRibbon
+                                        key={r.itemId}
+                                        data-item-id={r.itemId}
+                                        kind="item"
+                                        id={r.itemId}
+                                        name={r.name}
+                                        size="sm"
+                                        className={e.className}
+                                        style={e.style}
+                                    />
+                                );
+                            })}
+                        </Section>
+                    ))}
                 </Column>
 
-                <Column id="news">
-                    {!view.hasNews && (
-                        <Section id="news" title={t('catchUp.news.title')} enter={enter}>
-                            <Empty>{t('catchUp.news.empty')}</Empty>
+                <Column id="heroes">
+                    {view.levelUps.length === 0 && view.fights.length === 0 && view.broken.length === 0
+                        && view.recipes.length === 0 && view.mastery.length === 0 && (
+                        <Section id="heroes" title={t('catchUp.news.levelUps')} enter={enter}>
+                            <Empty>{t('catchUp.news.heroesEmpty')}</Empty>
                         </Section>
                     )}
-                    {/* Defeats lead the news. */}
-                    {view.knockouts.length > 0 && (
-                        <Section id="knockouts" title={t('catchUp.news.knockouts')} enter={enter}>
-                            {view.knockouts.map(k => {
-                                const e = enter();
-                                return (
-                                    <EntityRibbon
-                                        key={k.heroId}
-                                        data-hero-id={k.heroId}
-                                        icon={<CombatGlyph name="down" colour={GLYPH_COLOUR.red} />}
-                                        name={k.heroName}
-                                        subtitle={k.lost.length ? t('catchUp.news.lost', { items: k.lost.join(', ') }) : (k.fled ? t('catchUp.news.fled') : null)}
-                                        countText={copiesText(k.times)}
-                                        size="sm"
-                                        className={e.className}
-                                        style={e.style}
-                                    />
-                                );
-                            })}
+                    {view.levelUps.length > 0 && (
+                        <Section id="levels" title={t('catchUp.news.levelUps')} enter={enter}>
+                            {view.levelUps.map(hero => (
+                                <HeroGroup key={hero.heroId} heroId={hero.heroId} heroName={hero.heroName} enter={enter}>
+                                    {hero.skills.map(s => {
+                                        const e = enter();
+                                        return (
+                                            <EntityRibbon
+                                                key={s.skillId}
+                                                data-summary-hero={hero.heroId}
+                                                data-skill-id={s.skillId}
+                                                icon={<SkillIcon skill={s.skillId} size={32} alt="" />}
+                                                name={s.skillName}
+                                                countText={`${s.from} → ${s.to}`}
+                                                size="sm"
+                                                className={e.className}
+                                                style={e.style}
+                                            />
+                                        );
+                                    })}
+                                </HeroGroup>
+                            ))}
                         </Section>
                     )}
-                    {view.events.length > 0 && (
-                        <Section id="events" title={t('catchUp.news.events')} enter={enter}>
-                            {view.events.map(ev => {
-                                const e = enter();
-                                return (
-                                    <EntityRibbon
-                                        key={ev.key}
-                                        data-event-kind={ev.key}
+                    {view.fights.length > 0 && (
+                        <Section id="fights" title={t('catchUp.news.kills')} enter={enter}>
+                            {view.fights.map(group => (
+                                <HeroGroup key={group.heroId ?? ''} heroId={group.heroId} heroName={group.heroName} enter={enter}>
+                                    <CountBars
+                                        rows={group.kills}
+                                        idKey="enemyId"
+                                        idAttr="data-type-id"
                                         kind="token"
-                                        id={ev.typeId}
-                                        name={ev.name}
-                                        subtitle={ev.count > 1 ? ev.leavesText : null}
-                                        countText={ev.countText}
-                                        size="sm"
-                                        className={e.className}
-                                        style={e.style}
+                                        sign="×"
+                                        enter={enter}
+                                        tip={r => t('catchUp.news.killTip', { enemy: r.name, count: r.count })}
                                     />
-                                );
-                            })}
+                                    {group.knockout && (() => {
+                                        const e = enter();
+                                        const k = group.knockout;
+                                        return (
+                                            <EntityRibbon
+                                                data-summary-knockout={group.heroId}
+                                                icon={<CombatGlyph name="down" colour={GLYPH_COLOUR.red} />}
+                                                name={t('catchUp.news.knockedOut')}
+                                                subtitle={k.lost.length ? t('catchUp.news.lost', { items: k.lost.join(', ') }) : (k.fled ? t('catchUp.news.fled') : null)}
+                                                countText={copiesText(k.times)}
+                                                size="sm"
+                                                className={e.className}
+                                                style={e.style}
+                                            />
+                                        );
+                                    })()}
+                                </HeroGroup>
+                            ))}
                         </Section>
                     )}
                     {view.broken.length > 0 && (
@@ -408,25 +498,6 @@ function Summary({ result, asking, restoring, undoFailed, onClose, onAsk, onCanc
                             })}
                         </Section>
                     )}
-                    {['bankFull', 'stackFull'].map(id => view[id]?.length > 0 && (
-                        <Section key={id} id={id} title={t(`catchUp.news.${id}`)} enter={enter}>
-                            {view[id].map(r => {
-                                const e = enter();
-                                return (
-                                    <EntityRibbon
-                                        key={r.itemId}
-                                        data-item-id={r.itemId}
-                                        kind="item"
-                                        id={r.itemId}
-                                        name={r.name}
-                                        size="sm"
-                                        className={e.className}
-                                        style={e.style}
-                                    />
-                                );
-                            })}
-                        </Section>
-                    ))}
                     {view.recipes.length > 0 && (
                         <Section id="recipes" title={t('catchUp.news.recipes')} enter={enter}>
                             {view.recipes.map(r => {
@@ -445,31 +516,6 @@ function Summary({ result, asking, restoring, undoFailed, onClose, onAsk, onCanc
                                     />
                                 );
                             })}
-                        </Section>
-                    )}
-                    {view.finds.length > 0 && (
-                        <Section id="finds" title={t('catchUp.news.finds')} enter={enter}>
-                            <CountBars rows={view.finds} idKey="itemId" idAttr="data-item-id" kind="item" sign="+" enter={enter} />
-                        </Section>
-                    )}
-                    {view.levelUps.length > 0 && (
-                        <Section id="levels" title={t('catchUp.news.levelUps')} enter={enter}>
-                            {view.levelUps.flatMap(hero => hero.skills.map(s => {
-                                const e = enter();
-                                return (
-                                    <EntityRibbon
-                                        key={`${hero.heroId}|${s.skillId}`}
-                                        data-summary-hero={hero.heroId}
-                                        data-skill-id={s.skillId}
-                                        icon={<SkillIcon skill={s.skillId} size={32} alt="" />}
-                                        name={`${hero.heroName} ${s.skillName}`}
-                                        countText={`${s.from} → ${s.to}`}
-                                        size="sm"
-                                        className={e.className}
-                                        style={e.style}
-                                    />
-                                );
-                            }))}
                         </Section>
                     )}
                     {view.mastery.length > 0 && (
@@ -491,22 +537,38 @@ function Summary({ result, asking, restoring, undoFailed, onClose, onAsk, onCanc
                             })}
                         </Section>
                     )}
+                </Column>
+
+                <Column id="events">
+                    {view.ongoingEvents.length === 0 && view.pastEvents.length === 0 && view.depleted.length === 0 && (
+                        <Section id="events" title={t('catchUp.news.events')} enter={enter}>
+                            <Empty>{t('catchUp.news.eventsEmpty')}</Empty>
+                        </Section>
+                    )}
+                    {[['ongoing', view.ongoingEvents], ['past', view.pastEvents]].map(([id, rows]) => rows.length > 0 && (
+                        <Section key={id} id={`${id}Events`} title={t(`catchUp.news.${id}Events`)} enter={enter}>
+                            {rows.map(ev => {
+                                const e = enter();
+                                return (
+                                    <EntityRibbon
+                                        key={ev.key}
+                                        data-event-kind={ev.key}
+                                        kind="token"
+                                        id={ev.typeId}
+                                        name={ev.name}
+                                        amount={ev.count}
+                                        sign="×"
+                                        size="sm"
+                                        className={e.className}
+                                        style={e.style}
+                                    />
+                                );
+                            })}
+                        </Section>
+                    ))}
                     {view.depleted.length > 0 && (
                         <Section id="depleted" title={t('catchUp.news.depleted')} enter={enter}>
                             <CountBars rows={view.depleted} idKey="typeId" idAttr="data-type-id" kind="token" sign="×" enter={enter} />
-                        </Section>
-                    )}
-                    {view.kills.length > 0 && (
-                        <Section id="kills" title={t('catchUp.news.kills')} enter={enter}>
-                            <CountBars
-                                rows={view.kills}
-                                idKey="enemyId"
-                                idAttr="data-type-id"
-                                kind="token"
-                                sign="×"
-                                enter={enter}
-                                tip={r => t('catchUp.news.killTip', { enemy: r.name, count: r.count })}
-                            />
                         </Section>
                     )}
                 </Column>

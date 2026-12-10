@@ -43,11 +43,13 @@ export const SettingsModal = ({ isOpen, onClose }) => {
     const [settings, setSettings] = useState({});
     const [isTypographyOpen, setIsTypographyOpen] = useState(false);
     const [saveResult, setSaveResult] = useState(null);
+    const [leaving, setLeaving] = useState(false);
 
     useEffect(() => {
         if (isOpen) {
             setSettings({ ...SettingsManager.settings });
             setSaveResult(null);
+            setLeaving(false);
         }
     }, [isOpen]);
 
@@ -56,11 +58,19 @@ export const SettingsModal = ({ isOpen, onClose }) => {
         setSettings(SettingsManager.getAll());
     };
 
-    const saveNow = async () => {
-        const ok = await SaveManager.saveAndConfirm();
+    /** Save, Main menu and Quit: each saves first; the two that leave stay put if the save fails. */
+    const saveNow = async (then = 'stay') => {
+        if (leaving) return;
+        setLeaving(then !== 'stay');
+        const ok = then === 'title' ? await SaveManager.saveAndReturnToTitle()
+            : then === 'quit' ? await SaveManager.saveAndQuit()
+            : await SaveManager.saveAndConfirm();
+        if (then !== 'stay' && ok) return;
+        setLeaving(false);
         setSaveResult(ok);
         setTimeout(() => setSaveResult(null), 2500);
     };
+    const inGame = SaveManager.getCurrentSlot() !== null;
 
     if (!isOpen) return null;
 
@@ -89,6 +99,39 @@ export const SettingsModal = ({ isOpen, onClose }) => {
                             {tab.icon} {tab.label}
                         </KitTab>
                     ))}
+                    {inGame && (
+                        <div data-settings-leave className="mt-4 pt-4 border-t border-white/10 flex flex-col gap-2">
+                            <KitButton
+                                data-settings-save
+                                onClick={() => saveNow()}
+                                disabled={leaving}
+                                className="w-full"
+                                buttonClassName="gap-2 py-1.5 text-sm uppercase tracking-wider"
+                            >
+                                {saveResult === null ? t('settings.save') : t(saveResult ? 'settings.saveNowDone' : 'settings.saveNowFailed')}
+                            </KitButton>
+                            <KitButton
+                                tone={KIT_BUTTON_TONE.PLAIN}
+                                data-settings-main-menu
+                                onClick={() => saveNow('title')}
+                                disabled={leaving}
+                                className="w-full"
+                                buttonClassName="py-1.5 text-sm uppercase tracking-wider"
+                            >
+                                {t('settings.mainMenu')}
+                            </KitButton>
+                            <KitButton
+                                tone={KIT_BUTTON_TONE.PLAIN}
+                                data-settings-quit
+                                onClick={() => saveNow('quit')}
+                                disabled={leaving}
+                                className="w-full"
+                                buttonClassName="py-1.5 text-sm uppercase tracking-wider"
+                            >
+                                {t('settings.quit')}
+                            </KitButton>
+                        </div>
+                    )}
                     {/**
                      * Injected by Vite's `define` (the version from package.json, so it cannot be
                      * forgotten at a bump; the name from `FG_BUILD_NAME` at build time).
@@ -147,16 +190,7 @@ export const SettingsModal = ({ isOpen, onClose }) => {
                                 options={autoSaveChoices().map(min => ({ value: min, label: t(AUTO_SAVE_LABEL[min]) }))}
                                 {...bind('gameplay.autoSaveIntervalMinutes')}
                             />
-                            <div className="pt-4 border-t border-white/10">
-                                <KitButton
-                                    onClick={saveNow}
-                                    className="w-full"
-                                    buttonClassName="gap-2 py-2 uppercase tracking-widest"
-                                >
-                                    <Save className="w-4 h-4" /> {saveResult === null ? t('settings.saveNow') : t(saveResult ? 'settings.saveNowDone' : 'settings.saveNowFailed')}
-                                </KitButton>
-                                <SaveFolderButton className="w-full mt-3" buttonClassName="py-2 text-sm tracking-widest" />
-                            </div>
+                            <SaveFolderButton className="w-full mt-3" buttonClassName="py-2 text-sm tracking-widest" />
                         </div>
                     )}
 

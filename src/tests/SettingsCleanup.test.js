@@ -54,7 +54,8 @@ describe('the settings window has three tabs, and Dev Tools in a dev build', () 
         expect(document.body.textContent).toContain('Typography scale');
         openTab('game');
         expect(settingKeys()).toEqual(['gameplay.autoSaveIntervalMinutes']);
-        expect(document.body.textContent).toContain('Save game now');
+        // Saving moved beside the tabs (Save, Main menu, Quit), shown only with a game open.
+        expect(document.body.textContent).not.toContain('Save game now');
         openTab('audio');
         expect(settingKeys()).toEqual(['audio.masterVolume', 'audio.musicVolume', 'audio.sfxVolume']);
         openTab('dev');

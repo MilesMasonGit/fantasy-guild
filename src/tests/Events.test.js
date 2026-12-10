@@ -579,38 +579,30 @@ describe('time away', () => {
             expect.objectContaining({ eventId: RAIN.id, typeId: 'ev_rain', name: 'Rainfall', landed: true, ended: EventTokens.ENDED.TIME_UP })
         ]);
         const view = summaryView(result);
-        expect(view.hasNews).toBe(true);
-        // One line per kind of event: both Rainfalls on it, both expired.
-        expect(view.events.map(e => [e.name, e.count, e.expired, e.countText])).toEqual([
-            ['Rainfall', 2, 2, '×2 · 2 expired']
-        ]);
+        // One line per kind of event: both Rainfalls on it, both gone, so Past.
+        expect(view.pastEvents.map(e => [e.name, e.count])).toEqual([['Rainfall', 2]]);
+        expect(view.ongoingEvents).toEqual([]);
     }, 60_000);
 
-    it('an event still standing at the end is reported as still here', async () => {
+    it('an event still standing at the end is reported as ongoing', async () => {
         setEventsForTests(table(COMET));
         freshGame();
         fixtures.makeHeroes(1, { mining: 10 });
         const result = await CatchUp.run({ savedAt: NOW - 85 * MIN, now: NOW, save: false, yieldFn: () => Promise.resolve() });
         expect(result.summary.events).toEqual([expect.objectContaining({ eventId: COMET.id, landed: true, ended: null })]);
-        const [row] = summaryView(result).events;
-        expect(row).toMatchObject({ count: 1, here: 1 });
-        // Its hour runs even though a miner can work it.
-        expect(row.leavesInMs).toBeGreaterThan(0);
-        expect(row.leavesText).toMatch(/^Leaves in /);
-        expect(row.countText).toBe(row.leavesText);
+        const view = summaryView(result);
+        expect(view.ongoingEvents).toEqual([expect.objectContaining({ typeId: 'ev_comet', count: 1 })]);
+        expect(view.pastEvents).toEqual([]);
     }, 60_000);
 
-    it('an event that stood through the whole time away is listed with its time left', async () => {
+    it('an event that stood through the whole time away is listed as ongoing', async () => {
         setEventsForTests(table(MYTHRIL, RAIN));
         freshGame();
         const mythril = EventClock.landNow(MYTHRIL.id).instance;
         const result = await CatchUp.run({ savedAt: NOW - 10 * MIN, now: NOW, save: false, yieldFn: () => Promise.resolve() });
         expect(result.summary.events).toEqual([]);
         const view = summaryView(result);
-        expect(view.events).toEqual([expect.objectContaining({
-            key: mythril.typeId, name: 'Mythril Comet', count: 1, here: 1, leavesInMs: 50 * MIN, leavesText: 'Leaves in 50m 0s'
-        })]);
-        expect(view.hasNews).toBe(true);
+        expect(view.ongoingEvents).toEqual([{ key: mythril.typeId, typeId: mythril.typeId, name: 'Mythril Comet', count: 1 }]);
     }, 60_000);
 
     it('a catch-up counts to the saved wait, never a fresh one', async () => {
@@ -654,20 +646,8 @@ describe('time away', () => {
         }
     }, 60_000);
 
-    it('a buff that landed while away and is still here says how long it has left', () => {
-        const live = { standing: () => [], leavesInMs: (id) => (id === 'tok_rain' ? 7 * MIN + 30_000 : null) };
-        const view = summaryView({ summary: { events: [
-            { instanceId: 'tok_rain', typeId: 'ev_rain', name: 'Rainfall', landed: true, ended: null },
-            { instanceId: 'tok_gone', typeId: 'ev_rain', name: 'Rainfall', landed: true, ended: EventTokens.ENDED.TIME_UP }
-        ] } }, live);
-        expect(view.events).toEqual([expect.objectContaining({
-            key: 'ev_rain', count: 2, expired: 1, here: 1,
-            countText: '×2 · 1 expired · 1 still here', leavesText: 'Leaves in 7m 30s'
-        })]);
-    });
-
-    it('the summary lists events one line per kind: how many came, expired, demolished, still here', () => {
-        const live = { standing: () => [], leavesInMs: () => null };
+    it('the summary splits events into ongoing and past, one line per kind, each with just its count', () => {
+        const live = { standing: () => [] };
         const shoal = (id, ended) => ({ instanceId: id, typeId: 'ev_shoal', name: 'Fish Shoal', landed: true, ended });
         const view = summaryView({ summary: { events: [
             shoal('a', EventTokens.ENDED.TIME_UP),
@@ -676,18 +656,8 @@ describe('time away', () => {
             shoal('c', null),
             shoal('d', EventTokens.ENDED.DEMOLISHED)
         ] } }, live);
-        expect(view.events.map(e => [e.name, e.countText])).toEqual([
-            ['Fish Shoal', '×4 · 2 expired · 1 demolished · 1 still here'],
-            ['Rainfall', 'Demolished']
-        ]);
-    });
-
-    it('every way an event goes by itself says Expired; a demolition says Demolished', () => {
-        const live = { standing: () => [], leavesInMs: () => null };
-        const one = (ended) => summaryView({ summary: { events: [{ instanceId: 'x', typeId: 'ev_x', name: 'X', landed: true, ended }] } }, live).events[0].countText;
-        expect(one(EventTokens.ENDED.TIME_UP)).toBe('Expired');
-        expect(one(EventTokens.ENDED.WORKED_OUT)).toBe('Expired');
-        expect(one(EventTokens.ENDED.DEMOLISHED)).toBe('Demolished');
-        expect(one(null)).toBe('Still here');
+        expect(view.ongoingEvents.map(e => [e.name, e.count])).toEqual([['Fish Shoal', 1]]);
+        // However an event left, by itself or demolished, it is past.
+        expect(view.pastEvents.map(e => [e.name, e.count])).toEqual([['Fish Shoal', 3], ['Rainfall', 1]]);
     });
 });

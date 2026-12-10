@@ -193,6 +193,25 @@ export function elapsedText(ms) {
 }
 
 /**
+ * Time away, rounded down, which never turns into days: hours and minutes from an hour up (`24h`,
+ * `3h 12m`, `30h`), minutes and seconds under it (`45m`, `4m 57s`), seconds under a minute;
+ * zero parts dropped, so a full day reads `24h`, never `1d 0h`.
+ */
+export function awayText(ms) {
+    const s = Math.floor(seconds(ms));
+    if (s < MINUTE_S) return `${s}s`;
+    const [big, small, units] = s < HOUR_S
+        ? [Math.floor(s / MINUTE_S), s % MINUTE_S, ['m', 's']]
+        : [Math.floor(s / HOUR_S), Math.floor((s % HOUR_S) / MINUTE_S), ['h', 'm']];
+    return small ? `${big}${units[0]} ${small}${units[1]}` : `${big}${units[0]}`;
+}
+
+/** Time away in a sentence: `24 h`, `3 h 12 min`. */
+export function awayWords(ms) {
+    return inWords(awayText(ms));
+}
+
+/**
  * A fixed length (a grow time, a rest, a lap, a cycle, a swing, a speed bonus): one decimal under
  * a minute (`2.5s`, `4s`), whole seconds from a minute up, zero parts dropped (`8m`, `1h`) so it
  * reads like the timer it starts (`8m` then `8m 0s`). Past a day it is days and hours (`1d 0h`).
