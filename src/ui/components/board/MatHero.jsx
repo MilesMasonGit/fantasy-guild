@@ -413,7 +413,7 @@ const MatHeroBody = memo(function MatHeroBody({
                 />,
                 fightBarHost
             )}
-            {/* While a hero is carried over a Token, this hero's marks over the head. */}
+            {/* While this hero is carried over a Token, their one bubble of marks over the head. */}
             <HeroDragMarks
                 heroId={heroId}
                 size={markMatPx(fit)}

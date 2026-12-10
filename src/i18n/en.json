@@ -819,6 +819,7 @@
     },
     "orders": {
         "needs": "Needs {what}",
+        "req": "Req. {list}",
         "nothing": "Nothing to work here",
         "healing": "{hero} is healing: {time}",
         "noHero": "No hero",
