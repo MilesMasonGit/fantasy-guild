@@ -83,7 +83,11 @@ describe('a kill during time away', () => {
         });
 
         expect(BoardState.tokens().some(t => t.typeId === 'killsonce_enemy')).toBe(false);
-        expect(summary.fightsWon).toEqual({ total: 1, byEnemy: { killsonce_enemy: 1 } });
+        // The win is the fighter's too, for the summary's fights by hero.
+        expect(summary.fightsWon).toEqual({
+            total: 1, byEnemy: { killsonce_enemy: 1 },
+            byHero: [{ heroId: fighter.id, heroName: fighter.name, byEnemy: { killsonce_enemy: 1 } }]
+        });
         expect(summary.depleted).toEqual({ total: 0, byType: {} });
     }, 30_000);
 });

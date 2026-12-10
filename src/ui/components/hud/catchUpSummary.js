@@ -7,7 +7,7 @@ import { COIN_ITEM_ID } from '../../../config/registries/coinCosts.js';
 import { CATCH_UP } from '../../../config/loopConstants.js';
 import * as BoardState from '../../../systems/board/BoardState.js';
 import * as EventTokens from '../../../systems/board/EventTokens.js';
-import { countdownText, elapsedText, lengthText, copiesText } from '../../../utils/Formatters.js';
+import { awayText } from '../../../utils/Formatters.js';
 import { t } from '../../../i18n/index.js';
 
 const MINUTE = 60 * 1000;
@@ -89,25 +89,16 @@ export function itemChanges(items = {}) {
     return out.sort((a, b) => top(a) - top(b) || rank(a) - rank(b) || Math.abs(b.net) - Math.abs(a.net) || a.name.localeCompare(b.name));
 }
 
-/**
- * The event Tokens on the mat now and how long until each leaves (`EventTokens.leavesInMs`, null
- * only for a Token that is no event). A seam for tests.
- */
+/** The event Tokens on the mat now. A seam for tests. */
 export const LIVE_EVENTS = Object.freeze({
-    standing: () => BoardState.tokens().filter(EventTokens.isEventToken),
-    leavesInMs: (instanceId) => {
-        const instance = BoardState.getTokenById(instanceId);
-        return instance ? EventTokens.leavesInMs(instance) : null;
-    }
+    standing: () => BoardState.tokens().filter(EventTokens.isEventToken)
 });
 
 /**
- * The return report's events, one row per kind of event (its Token type), in the order each kind
- * first came, any that stood through the whole time away first: `{ key, typeId, name, count,
- * expired, demolished, here, countText, leavesInMs, leavesText }`. `countText` is the row's line:
- * for one event its word (Expired, Demolished, Still here) or, still here with its clock running,
- * how long it has left; for several, `×3 · 2 expired · 1 still here`, with `leavesText` the
- * soonest of those still here to leave.
+ * The return report's events in two lists, one row per kind of event (its Token type), each with
+ * just its count: `ongoing`, those on the mat now (any that stood through the whole time away
+ * first), and `past`, those that left while away, however they left. Each row is `{ key, typeId,
+ * name, count }`, in the order each kind first came; a kind can be in both.
  */
 function eventRows(summaryEvents, live) {
     const seen = new Set(summaryEvents.map(e => e.instanceId));
@@ -117,50 +108,46 @@ function eventRows(summaryEvents, live) {
             instanceId: instance.id, typeId: instance.typeId,
             name: EventTokens.eventOf(instance)?.name, ended: null
         }));
-    const kinds = new Map();
+    const ongoing = new Map();
+    const past = new Map();
     for (const e of [...before, ...summaryEvents]) {
+        const kinds = e.ended ? past : ongoing;
         const key = e.typeId || e.name || e.instanceId;
-        if (!kinds.has(key)) {
-            kinds.set(key, {
-                key, typeId: e.typeId, name: e.name || tokenName(e.typeId),
-                count: 0, expired: 0, demolished: 0, here: 0, leavesInMs: null, word: null
-            });
-        }
-        const row = kinds.get(key);
-        row.count++;
-        if (!e.ended) {
-            row.here++;
-            const ms = live.leavesInMs(e.instanceId);
-            if (ms != null && (row.leavesInMs == null || ms < row.leavesInMs)) row.leavesInMs = ms;
-            row.word = t('catchUp.news.eventState.here');
-        } else if (e.ended === EventTokens.ENDED.DEMOLISHED) {
-            row.demolished++;
-            row.word = EventTokens.endedWord(e.ended);
-        } else {
-            row.expired++;
-            row.word = EventTokens.endedWord(e.ended);
-        }
+        if (!kinds.has(key)) kinds.set(key, { key, typeId: e.typeId, name: e.name || tokenName(e.typeId), count: 0 });
+        kinds.get(key).count++;
     }
-    return [...kinds.values()].map(({ word, ...row }) => {
-        const leavesText = row.leavesInMs == null ? null : t('catchUp.news.leavesIn', { time: countdownText(row.leavesInMs) });
-        const countText = row.count === 1
-            ? leavesText || word
-            : [
-                copiesText(row.count),
-                row.expired ? EventTokens.endedCountText(EventTokens.ENDED.TIME_UP, row.expired) : null,
-                row.demolished ? EventTokens.endedCountText(EventTokens.ENDED.DEMOLISHED, row.demolished) : null,
-                row.here ? t('catchUp.news.eventState.hereCount', { n: row.here }) : null
-            ].filter(Boolean).join(' · ');
-        return { ...row, countText, leavesText };
-    });
+    return { ongoing: [...ongoing.values()], past: [...past.values()] };
 }
 
 /**
- * The "While you were away" panel's content, from a catch-up's result (`CatchUp.run`), in two
- * columns. `items` is the left one (`itemChanges`). The right one is the news, in this order:
- * `knockouts` (the defeats), `events`, `broken`, `bankFull`, `stackFull`, `recipes`, `finds`, `levelUps`, `mastery`, `depleted`, `kills`. Every list is
- * empty when there is nothing to say, so the panel can leave that section out; `hasNews` says
- * whether the right column has anything at all. The news the banners and stubs also get once it
+ * The fights, one group per hero: `{ heroId, heroName, kills, knockout }`, `kills` each enemy
+ * beaten with how many times (most first), `knockout` `{ times, fled, lost }` or null. Heroes in the
+ * order they first won, then those only knocked out. A summary recorded before the catch-up
+ * counted wins by hero has one group with no hero (`heroId` null) for every kill.
+ */
+function fightGroups(fightsWon, knockouts) {
+    const groups = new Map();
+    const group = (heroId, heroName) => {
+        if (!groups.has(heroId)) groups.set(heroId, { heroId, heroName, kills: [], knockout: null });
+        return groups.get(heroId);
+    };
+    if (Array.isArray(fightsWon?.byHero)) {
+        for (const row of fightsWon.byHero) group(row.heroId, row.heroName).kills = rows(row.byEnemy, tokenName, 'enemyId');
+    } else {
+        const kills = rows(fightsWon?.byEnemy, tokenName, 'enemyId');
+        if (kills.length) group(null, null).kills = kills;
+    }
+    for (const k of knockouts) group(k.heroId, k.heroName).knockout = { times: k.times, fled: k.fled, lost: k.lost };
+    return [...groups.values()];
+}
+
+/**
+ * The "While you were away" panel's content, from a catch-up's result (`CatchUp.run`), in three
+ * columns. Left: the time away (`awayText`, `awayFraction` of the limit, `droppedText`) and the
+ * items (`items`, `finds`, `bankFull`, `stackFull`). Centre: `levelUps` (one group per hero who
+ * levelled), `fights` (one group per hero, `fightGroups`), then `broken`, `recipes`, `mastery`.
+ * Right: `ongoingEvents`, `pastEvents`, `depleted`. Every list is empty when there is nothing to
+ * say, so the panel can leave that section out. The news the banners and stubs also get once it
  * closes (`summary.news`) are the knock-outs, `bankFull`, `stackFull`, `recipes`, `finds` and `mastery`.
  */
 export function summaryView(result, live = LIVE_EVENTS) {
@@ -176,14 +163,18 @@ export function summaryView(result, live = LIVE_EVENTS) {
     const knockouts = (news.knockouts?.length ? news.knockouts : summary.wounded || [])
         .filter(w => w.times > 0)
         .map(w => ({ heroId: w.heroId, heroName: w.heroName, times: w.times, fled: w.fled || 0, lost: w.lost || [] }));
-    const view = {
-        awayText: elapsedText(result?.awayMs),
+    const awayMs = Math.max(0, Number(result?.awayMs) || 0);
+    const caughtUpMs = Math.min(awayMs, CATCH_UP.CAP_MS);
+    const events = eventRows(summary.events || [], live);
+    return {
+        /** The time caught up, the ring's middle: never more than the limit. */
+        awayText: awayText(caughtUpMs),
+        /** How full the ring is: the time caught up over the limit. */
+        awayFraction: caughtUpMs / CATCH_UP.CAP_MS,
         droppedText: result?.droppedMs >= MINUTE
-            ? `${elapsedText(result.droppedMs)} past the ${lengthText(CATCH_UP.CAP_MS)} limit was skipped.`
+            ? `${awayText(result.droppedMs)} past the ${awayText(CATCH_UP.CAP_MS)} limit was skipped.`
             : null,
         items: itemChanges(summary.items),
-        /** Heroes knocked out: `{ heroId, heroName, times, fled, lost }`, `lost` the gear it cost, `fled` how often Valiant let them flee. */
-        knockouts,
         /** Tools and weapons that broke, each stopping its hero: `{ key, heroId, heroName, itemId, name, times }`. */
         broken: (summary.broken || []).map(b => ({
             key: `${b.heroId}|${b.itemId}`, heroId: b.heroId, heroName: b.heroName, itemId: b.itemId, name: itemName(b.itemId), times: b.times || 1
@@ -199,19 +190,19 @@ export function summaryView(result, live = LIVE_EVENTS) {
         /** Items found for the first time, in the order found, with how many came in. */
         finds: (news.finds || []).map(f => ({ itemId: f.itemId, name: itemName(f.itemId), count: f.count })),
         levelUps: [...levelUps.values()],
+        /** The fights, by hero: enemies beaten and knock-outs (`fightGroups`). */
+        fights: fightGroups(summary.fightsWon, knockouts),
         /** Science mastery steps reached, one row a kind at its highest: `{ kind, spriteId, name, buff }`. */
         mastery: (news.mastery || []).map(masteryRow),
         depleted: rows(summary.depleted?.byType, tokenName, 'typeId'),
-        /** The fights: each enemy beaten, with how many times. */
-        kills: rows(summary.fightsWon?.byEnemy, tokenName, 'enemyId'),
-        /** Events that landed or left while away, and those still on the mat, one row per kind (`eventRows`). */
-        events: eventRows(summary.events || [], live)
+        /** Events on the mat now, one row per kind with how many. */
+        ongoingEvents: events.ongoing,
+        /** Events that left while away, one row per kind with how many. */
+        pastEvents: events.past
     };
-    view.hasNews = ['knockouts', 'events', 'broken', 'bankFull', 'stackFull', 'recipes', 'finds', 'levelUps', 'mastery', 'depleted', 'kills'].some(k => view[k].length > 0);
-    return view;
 }
 
 /** The loading bar's title: `Catching up on 3h 12m away`. */
 export function catchUpTitle(awayMs) {
-    return `Catching up on ${elapsedText(awayMs)} away`;
+    return `Catching up on ${awayText(awayMs)} away`;
 }
