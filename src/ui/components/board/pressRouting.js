@@ -14,22 +14,27 @@ const routed = new WeakSet();
 const heroOf = (el) => el?.closest?.('[data-alpha-test]') ?? null;
 
 /**
- * Where a press on the mat really lands, before the Token step below: a hero figure takes a press
- * only on a pixel drawn at that moment. Which hero boxes let the pointer through is set on each
- * pointer move (`alphaHitTest`), but a figure animates under a still pointer, so the press can
- * land on a box whose pixel there has since gone see-through (nothing would start), or pass
- * through one that has since turned solid. The pass-through is brought up to date for this
- * press, and the browser asked again what is on top.
- * @returns {Element} the element the press belongs to
+ * What is drawn on top at a point of the mat, where the browser found `target`: a hero figure
+ * holds the point only on a pixel drawn at that moment. Which hero boxes let the pointer through
+ * is set after each pointer move has been handled (`alphaHitTest`), and a figure animates under a
+ * still pointer, so the browser can hand a pointer event to a box whose pixel there is
+ * see-through, or pass it through one drawn solid. The pass-through is brought up to date for
+ * this point, and the browser asked again what is on top.
+ * @returns {Element} the element drawn on top there
  */
-function throughHeroes(e, matEl) {
-    const target = e.target;
-    if (e.type !== 'pointerdown' || typeof document === 'undefined' || typeof document.elementFromPoint !== 'function') return target;
-    if (!updateAlphaPointerEvents(e.clientX, e.clientY)) return target;
-    const top = document.elementFromPoint(e.clientX, e.clientY);
+export function drawnTarget(target, clientX, clientY, matEl) {
+    if (typeof document === 'undefined' || typeof document.elementFromPoint !== 'function') return target;
+    if (!updateAlphaPointerEvents(clientX, clientY)) return target;
+    const top = document.elementFromPoint(clientX, clientY);
     if (!top || top === target || !matEl.contains(top)) return target;
     if (top.contains?.(target) || target?.contains?.(top)) return target;
     return heroOf(target) || heroOf(top) ? top : target;
+}
+
+/** Where a press on the mat really lands, before the Token step below ({@link drawnTarget}). */
+function throughHeroes(e, matEl) {
+    if (e.type !== 'pointerdown') return e.target;
+    return drawnTarget(e.target, e.clientX, e.clientY, matEl);
 }
 
 /**

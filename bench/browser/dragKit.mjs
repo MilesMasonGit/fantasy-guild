@@ -53,7 +53,7 @@ export function installDragKit() {
         probe.downAt = performance.now();
         probe.downPt = { x: e.clientX, y: e.clientY };
         // What the browser hit at the press itself: the bench's read before it is a few frames older.
-        probe.downOn = e.target instanceof Element ? identityOf(e.target) : null;
+        probe.downOn = e.target?.nodeType === 1 ? identityOf(e.target) : null;
     }, true);
     window.addEventListener('pointerup', () => { if (probe.downAt != null) probe.upAt = performance.now(); }, true);
     window.addEventListener('pointermove', (e) => {
