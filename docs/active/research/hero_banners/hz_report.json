@@ -1,0 +1,865 @@
+{
+ "shots": {
+  "h1_1_middle_hero": {
+   "x": 0,
+   "y": 520,
+   "width": 1920,
+   "height": 560,
+   "scale": 1
+  },
+  "h1_3_two_heroes_at_once": {
+   "x": 0,
+   "y": 520,
+   "width": 1920,
+   "height": 560,
+   "scale": 1
+  },
+  "h1_4_guild_and_event_top_centre": {
+   "x": 0,
+   "y": 0,
+   "width": 1920,
+   "height": 360,
+   "scale": 1
+  },
+  "h1_5_top_centre_after_6s_gone": {
+   "x": 0,
+   "y": 0,
+   "width": 1920,
+   "height": 360,
+   "scale": 1
+  },
+  "h1_6_rise_040": {
+   "x": 560,
+   "y": 560,
+   "width": 800,
+   "height": 520,
+   "scale": 1
+  },
+  "h1_6_rise_120": {
+   "x": 560,
+   "y": 560,
+   "width": 800,
+   "height": 520,
+   "scale": 1
+  },
+  "h1_6_rise_200": {
+   "x": 560,
+   "y": 560,
+   "width": 800,
+   "height": 520,
+   "scale": 1
+  },
+  "h1_6_rise_320": {
+   "x": 560,
+   "y": 560,
+   "width": 800,
+   "height": 520,
+   "scale": 1
+  },
+  "h1_6_rise_500": {
+   "x": 560,
+   "y": 560,
+   "width": 800,
+   "height": 520,
+   "scale": 1
+  },
+  "h1_7_sink_000": {
+   "x": 560,
+   "y": 560,
+   "width": 800,
+   "height": 520,
+   "scale": 1
+  },
+  "h1_7_sink_080": {
+   "x": 560,
+   "y": 560,
+   "width": 800,
+   "height": 520,
+   "scale": 1
+  },
+  "h1_7_sink_160": {
+   "x": 560,
+   "y": 560,
+   "width": 800,
+   "height": 520,
+   "scale": 1
+  },
+  "h1_7_sink_240": {
+   "x": 560,
+   "y": 560,
+   "width": 800,
+   "height": 520,
+   "scale": 1
+  },
+  "h1_2_both_ends_nudged": {
+   "x": 0,
+   "y": 300,
+   "width": 1100,
+   "height": 500,
+   "scale": 1
+  },
+  "h2_1_unlock_banners_risen": {
+   "x": 0,
+   "y": 520,
+   "width": 1920,
+   "height": 560,
+   "scale": 1
+  },
+  "h2_2_bubble_single": {
+   "x": 760,
+   "y": 700,
+   "width": 600,
+   "height": 380,
+   "scale": 1
+  },
+  "h2_3_bubble_stacked": {
+   "x": 760,
+   "y": 700,
+   "width": 600,
+   "height": 380,
+   "scale": 1
+  },
+  "h2_4_glass_brings_them_back": {
+   "x": 0,
+   "y": 520,
+   "width": 1920,
+   "height": 560,
+   "scale": 1
+  },
+  "h2_6_unlockRecipe": {
+   "x": 891,
+   "y": 571,
+   "width": 336,
+   "height": 111,
+   "scale": 1
+  },
+  "h2_6_unlockTask": {
+   "x": 891,
+   "y": 769,
+   "width": 336,
+   "height": 111,
+   "scale": 1
+  },
+  "h2_5_second_click_clears": {
+   "x": 0,
+   "y": 520,
+   "width": 1920,
+   "height": 560,
+   "scale": 1
+  },
+  "h2_6_unlockGear": {
+   "x": 1211,
+   "y": 629,
+   "width": 336,
+   "height": 111,
+   "scale": 1
+  },
+  "h2_8_gear_level_up": {
+   "x": 0,
+   "y": 520,
+   "width": 1920,
+   "height": 560,
+   "scale": 1
+  },
+  "h2_7_lost_fight_rises_from_its_hero": {
+   "x": 0,
+   "y": 520,
+   "width": 1920,
+   "height": 560,
+   "scale": 1
+  }
+ },
+ "read": {
+  "middle": {
+   "columns": [
+    {
+     "hero": "hero_pzFCDgJ6",
+     "left": 898,
+     "right": 1218,
+     "top": 855,
+     "bottom": 974,
+     "banners": [
+      "knockout:Defeated!Pike was carried home, injured. Lost: Copper Ore."
+     ]
+    }
+   ],
+   "slots": [
+    {
+     "hero": "hero_Ln3QDnwQ",
+     "centre": 578
+    },
+    {
+     "hero": "hero_yp9iURw7",
+     "centre": 738
+    },
+    {
+     "hero": "hero_JjrMi1h8",
+     "centre": 898
+    },
+    {
+     "hero": "hero_pzFCDgJ6",
+     "centre": 1058
+    },
+    {
+     "hero": "hero_Ce9TszFV",
+     "centre": 1218
+    },
+    {
+     "hero": "hero_WptwRqdc",
+     "centre": 1378
+    },
+    {
+     "hero": "hero_teV0_vnS",
+     "centre": 1538
+    }
+   ],
+   "top": [],
+   "bubbles": []
+  },
+  "two": {
+   "columns": [
+    {
+     "hero": "hero_JjrMi1h8",
+     "left": 738,
+     "right": 1058,
+     "top": 855,
+     "bottom": 974,
+     "banners": [
+      "knockout:Defeated!Talon was carried home, injured. Lost: Copper Ore."
+     ]
+    },
+    {
+     "hero": "hero_pzFCDgJ6",
+     "left": 898,
+     "right": 1218,
+     "top": 765,
+     "bottom": 849,
+     "banners": [
+      "hero:New hero!Pike joined the guild"
+     ]
+    }
+   ],
+   "slots": [
+    {
+     "hero": "hero_Ln3QDnwQ",
+     "centre": 578
+    },
+    {
+     "hero": "hero_yp9iURw7",
+     "centre": 738
+    },
+    {
+     "hero": "hero_JjrMi1h8",
+     "centre": 898
+    },
+    {
+     "hero": "hero_pzFCDgJ6",
+     "centre": 1058
+    },
+    {
+     "hero": "hero_Ce9TszFV",
+     "centre": 1218
+    },
+    {
+     "hero": "hero_WptwRqdc",
+     "centre": 1378
+    },
+    {
+     "hero": "hero_teV0_vnS",
+     "centre": 1538
+    }
+   ],
+   "top": [],
+   "bubbles": []
+  },
+  "top": {
+   "columns": [],
+   "slots": [
+    {
+     "hero": "hero_Ln3QDnwQ",
+     "centre": 578
+    },
+    {
+     "hero": "hero_yp9iURw7",
+     "centre": 738
+    },
+    {
+     "hero": "hero_JjrMi1h8",
+     "centre": 898
+    },
+    {
+     "hero": "hero_pzFCDgJ6",
+     "centre": 1058
+    },
+    {
+     "hero": "hero_Ce9TszFV",
+     "centre": 1218
+    },
+    {
+     "hero": "hero_WptwRqdc",
+     "centre": 1378
+    },
+    {
+     "hero": "hero_teV0_vnS",
+     "centre": 1538
+    }
+   ],
+   "top": [
+    {
+     "kind": "event",
+     "left": 776,
+     "right": 1256,
+     "top": 80,
+     "text": "Special event! Wandering Merchant!for 10 min"
+    },
+    {
+     "kind": "settled",
+     "left": 776,
+     "right": 1256,
+     "top": 184,
+     "text": "New place settled!The guild settled Mossy Hollow"
+    }
+   ],
+   "bubbles": []
+  },
+  "topAfter": {
+   "columns": [],
+   "slots": [
+    {
+     "hero": "hero_Ln3QDnwQ",
+     "centre": 578
+    },
+    {
+     "hero": "hero_yp9iURw7",
+     "centre": 738
+    },
+    {
+     "hero": "hero_JjrMi1h8",
+     "centre": 898
+    },
+    {
+     "hero": "hero_pzFCDgJ6",
+     "centre": 1058
+    },
+    {
+     "hero": "hero_Ce9TszFV",
+     "centre": 1218
+    },
+    {
+     "hero": "hero_WptwRqdc",
+     "centre": 1378
+    },
+    {
+     "hero": "hero_teV0_vnS",
+     "centre": 1538
+    }
+   ],
+   "top": [],
+   "bubbles": []
+  },
+  "sunk": {
+   "columns": [],
+   "slots": [
+    {
+     "hero": "hero_Ln3QDnwQ",
+     "centre": 578
+    },
+    {
+     "hero": "hero_yp9iURw7",
+     "centre": 738
+    },
+    {
+     "hero": "hero_JjrMi1h8",
+     "centre": 898
+    },
+    {
+     "hero": "hero_pzFCDgJ6",
+     "centre": 1058
+    },
+    {
+     "hero": "hero_Ce9TszFV",
+     "centre": 1218
+    },
+    {
+     "hero": "hero_WptwRqdc",
+     "centre": 1378
+    },
+    {
+     "hero": "hero_teV0_vnS",
+     "centre": 1538
+    }
+   ],
+   "top": [],
+   "bubbles": []
+  },
+  "knockIds": [
+   7,
+   8
+  ],
+  "endsNarrow": {
+   "columns": [
+    {
+     "hero": "hero_Ln3QDnwQ",
+     "left": 92,
+     "right": 412,
+     "top": 575,
+     "bottom": 694,
+     "banners": [
+      "knockout:Defeated!Cleave was carried home, injured. Lost: Copper Ore."
+     ]
+    },
+    {
+     "hero": "hero_teV0_vnS",
+     "left": 772,
+     "right": 1092,
+     "top": 575,
+     "bottom": 694,
+     "banners": [
+      "knockout:Defeated!Cedric was carried home, injured. Lost: Copper Ore."
+     ]
+    }
+   ],
+   "slots": [
+    {
+     "hero": "hero_Ln3QDnwQ",
+     "centre": 241
+    },
+    {
+     "hero": "hero_yp9iURw7",
+     "centre": 372
+    },
+    {
+     "hero": "hero_JjrMi1h8",
+     "centre": 503
+    },
+    {
+     "hero": "hero_pzFCDgJ6",
+     "centre": 634
+    },
+    {
+     "hero": "hero_Ce9TszFV",
+     "centre": 765
+    },
+    {
+     "hero": "hero_WptwRqdc",
+     "centre": 896
+    },
+    {
+     "hero": "hero_teV0_vnS",
+     "centre": 1027
+    }
+   ],
+   "top": [],
+   "bubbles": []
+  },
+  "endsStore": [
+   [
+    "knockout",
+    "hero_teV0_vnS",
+    true
+   ],
+   [
+    "knockout",
+    "hero_Ln3QDnwQ",
+    true
+   ]
+  ],
+  "endsDom": {
+   "layer": true,
+   "html": "<div data-hero-banner-layer=\"true\" class=\"absolute inset-0 overflow-hidden pointer-events-none z-30\"><div data-hero-banners=\"hero_Ln3QDnwQ\" class=\"absolute flex flex-col items-center gap-1\" data-hero-banners-left=\"8\" data-hero-banners-bottom=\"42\" style=\"width: 320px; left: 8px; bottom: 42px; --gi-rise: 161px;\"><div class=\"flex flex-col items-center gap-1\"><button type=\"button\" data-banner=\"knockout\" data-banner-slot=\"7\" data-banner-tone=\"problem\" data-banner-hero=\"hero_Ln3QDnwQ\" class=\"gi-hero-banner block text-left cursor-pointer shrink-0 pointer-events-auto\" style=\"width: 320px;\"><div class=",
+   "err": []
+  },
+  "levelUp": {
+   "ok": true,
+   "skill": "farming",
+   "from": 1,
+   "to": 4,
+   "kinds": 2,
+   "n": 3
+  },
+  "unlocks": {
+   "columns": [
+    {
+     "hero": "hero_pzFCDgJ6",
+     "left": 899,
+     "right": 1219,
+     "top": 637,
+     "bottom": 930,
+     "banners": [
+      "unlockRecipe:New recipe!Pike can now make Potato",
+      "unlockRecipe:New recipe!Pike can now make Wheat",
+      "unlockTask:New task!Pike can now work the Ripe Wheat"
+     ]
+    }
+   ],
+   "slots": [
+    {
+     "hero": "hero_Ln3QDnwQ",
+     "centre": 579
+    },
+    {
+     "hero": "hero_yp9iURw7",
+     "centre": 739
+    },
+    {
+     "hero": "hero_JjrMi1h8",
+     "centre": 899
+    },
+    {
+     "hero": "hero_pzFCDgJ6",
+     "centre": 1059
+    },
+    {
+     "hero": "hero_Ce9TszFV",
+     "centre": 1219
+    },
+    {
+     "hero": "hero_WptwRqdc",
+     "centre": 1379
+    },
+    {
+     "hero": "hero_teV0_vnS",
+     "centre": 1539
+    }
+   ],
+   "top": [],
+   "bubbles": [
+    {
+     "hero": "hero_pzFCDgJ6",
+     "text": "4 Farming",
+     "open": null,
+     "glass": true
+    }
+   ]
+  },
+  "single": {
+   "columns": [],
+   "slots": [
+    {
+     "hero": "hero_Ln3QDnwQ",
+     "centre": 579
+    },
+    {
+     "hero": "hero_yp9iURw7",
+     "centre": 739
+    },
+    {
+     "hero": "hero_JjrMi1h8",
+     "centre": 899
+    },
+    {
+     "hero": "hero_pzFCDgJ6",
+     "centre": 1059
+    },
+    {
+     "hero": "hero_Ce9TszFV",
+     "centre": 1219
+    },
+    {
+     "hero": "hero_WptwRqdc",
+     "centre": 1379
+    },
+    {
+     "hero": "hero_teV0_vnS",
+     "centre": 1539
+    }
+   ],
+   "top": [],
+   "bubbles": [
+    {
+     "hero": "hero_pzFCDgJ6",
+     "text": "4 Farming",
+     "open": null,
+     "glass": true
+    }
+   ]
+  },
+  "second": {
+   "skill": "mining",
+   "to": 4
+  },
+  "stacked": {
+   "columns": [],
+   "slots": [
+    {
+     "hero": "hero_Ln3QDnwQ",
+     "centre": 579
+    },
+    {
+     "hero": "hero_yp9iURw7",
+     "centre": 739
+    },
+    {
+     "hero": "hero_JjrMi1h8",
+     "centre": 899
+    },
+    {
+     "hero": "hero_pzFCDgJ6",
+     "centre": 1059
+    },
+    {
+     "hero": "hero_Ce9TszFV",
+     "centre": 1219
+    },
+    {
+     "hero": "hero_WptwRqdc",
+     "centre": 1379
+    },
+    {
+     "hero": "hero_teV0_vnS",
+     "centre": 1539
+    }
+   ],
+   "top": [],
+   "bubbles": [
+    {
+     "hero": "hero_pzFCDgJ6",
+     "text": "4 Farming, 4 Mining",
+     "open": null,
+     "glass": true
+    }
+   ]
+  },
+  "opened": {
+   "columns": [
+    {
+     "hero": "hero_pzFCDgJ6",
+     "left": 899,
+     "right": 1219,
+     "top": 579,
+     "bottom": 872,
+     "banners": [
+      "unlockRecipe:New recipe!Pike can now make Potato",
+      "unlockRecipe:New recipe!Pike can now make Wheat",
+      "unlockTask:New task!Pike can now work the Ripe Wheat"
+     ]
+    }
+   ],
+   "slots": [
+    {
+     "hero": "hero_Ln3QDnwQ",
+     "centre": 579
+    },
+    {
+     "hero": "hero_yp9iURw7",
+     "centre": 739
+    },
+    {
+     "hero": "hero_JjrMi1h8",
+     "centre": 899
+    },
+    {
+     "hero": "hero_pzFCDgJ6",
+     "centre": 1059
+    },
+    {
+     "hero": "hero_Ce9TszFV",
+     "centre": 1219
+    },
+    {
+     "hero": "hero_WptwRqdc",
+     "centre": 1379
+    },
+    {
+     "hero": "hero_teV0_vnS",
+     "centre": 1539
+    }
+   ],
+   "top": [],
+   "bubbles": [
+    {
+     "hero": "hero_pzFCDgJ6",
+     "text": "4 Farming, 4 Mining",
+     "open": "true",
+     "glass": true
+    }
+   ]
+  },
+  "cleared": {
+   "columns": [],
+   "slots": [
+    {
+     "hero": "hero_Ln3QDnwQ",
+     "centre": 579
+    },
+    {
+     "hero": "hero_yp9iURw7",
+     "centre": 739
+    },
+    {
+     "hero": "hero_JjrMi1h8",
+     "centre": 899
+    },
+    {
+     "hero": "hero_pzFCDgJ6",
+     "centre": 1059
+    },
+    {
+     "hero": "hero_Ce9TszFV",
+     "centre": 1219
+    },
+    {
+     "hero": "hero_WptwRqdc",
+     "centre": 1379
+    },
+    {
+     "hero": "hero_teV0_vnS",
+     "centre": 1539
+    }
+   ],
+   "top": [],
+   "bubbles": []
+  },
+  "gearLevel": {
+   "ok": true,
+   "skill": "melee",
+   "from": 19,
+   "to": 20,
+   "n": 3
+  },
+  "gear": {
+   "columns": [
+    {
+     "hero": "hero_WptwRqdc",
+     "left": 1219,
+     "right": 1539,
+     "top": 637,
+     "bottom": 930,
+     "banners": [
+      "unlockGear:New gear!Basil can now equip Iron Sword",
+      "unlockGear:New gear!Basil can now equip Iron Cleaver",
+      "unlockGear:New gear!Basil can now equip Iron Mace"
+     ]
+    }
+   ],
+   "slots": [
+    {
+     "hero": "hero_Ln3QDnwQ",
+     "centre": 579
+    },
+    {
+     "hero": "hero_yp9iURw7",
+     "centre": 739
+    },
+    {
+     "hero": "hero_JjrMi1h8",
+     "centre": 899
+    },
+    {
+     "hero": "hero_pzFCDgJ6",
+     "centre": 1059
+    },
+    {
+     "hero": "hero_Ce9TszFV",
+     "centre": 1219
+    },
+    {
+     "hero": "hero_WptwRqdc",
+     "centre": 1379
+    },
+    {
+     "hero": "hero_teV0_vnS",
+     "centre": 1539
+    }
+   ],
+   "top": [],
+   "bubbles": [
+    {
+     "hero": "hero_WptwRqdc",
+     "text": "20 Melee",
+     "open": null,
+     "glass": true
+    }
+   ]
+  },
+  "ko": {
+   "ok": true,
+   "name": "Cleave"
+  },
+  "koRead": {
+   "columns": [
+    {
+     "hero": "hero_Ln3QDnwQ",
+     "left": 419,
+     "right": 739,
+     "top": 855,
+     "bottom": 974,
+     "banners": [
+      "knockout:Defeated!Cleave was carried home, injured. Nothing was lost."
+     ]
+    }
+   ],
+   "slots": [
+    {
+     "hero": "hero_Ln3QDnwQ",
+     "centre": 579
+    },
+    {
+     "hero": "hero_yp9iURw7",
+     "centre": 739
+    },
+    {
+     "hero": "hero_JjrMi1h8",
+     "centre": 899
+    },
+    {
+     "hero": "hero_pzFCDgJ6",
+     "centre": 1059
+    },
+    {
+     "hero": "hero_Ce9TszFV",
+     "centre": 1219
+    },
+    {
+     "hero": "hero_WptwRqdc",
+     "centre": 1379
+    },
+    {
+     "hero": "hero_teV0_vnS",
+     "centre": 1539
+    }
+   ],
+   "top": [],
+   "bubbles": [
+    {
+     "hero": "hero_WptwRqdc",
+     "text": "20 Melee",
+     "open": null,
+     "glass": true
+    }
+   ]
+  }
+ },
+ "scene": {
+  "heroes": [
+   {
+    "id": "hero_Ln3QDnwQ",
+    "name": "Cleave"
+   },
+   {
+    "id": "hero_yp9iURw7",
+    "name": "Tank"
+   },
+   {
+    "id": "hero_JjrMi1h8",
+    "name": "Talon"
+   },
+   {
+    "id": "hero_pzFCDgJ6",
+    "name": "Pike"
+   },
+   {
+    "id": "hero_Ce9TszFV",
+    "name": "Axel"
+   },
+   {
+    "id": "hero_WptwRqdc",
+    "name": "Basil"
+   },
+   {
+    "id": "hero_teV0_vnS",
+    "name": "Cedric"
+   }
+  ]
+ }
+}

@@ -518,25 +518,6 @@
   .gi-lvl-roll { animation-duration: 1ms !important; animation-delay: 0ms !important; }
 }
 
-/* The hero bar's level-up alerts turning a page: the new page slides a few whole pixels in from
-   the side it came from (older from above, newer from below), in stepped jumps. */
-@keyframes gi-bar-slide-older {
-  from { transform: translateY(-6px); }
-  to   { transform: translateY(0); }
-}
-
-@keyframes gi-bar-slide-newer {
-  from { transform: translateY(6px); }
-  to   { transform: translateY(0); }
-}
-
-.gi-bar-slide-older { animation: gi-bar-slide-older 150ms steps(3, end) both; }
-.gi-bar-slide-newer { animation: gi-bar-slide-newer 150ms steps(3, end) both; }
-
-@media (prefers-reduced-motion: reduce) {
-  .gi-bar-slide-older, .gi-bar-slide-newer { animation: none; }
-}
-
 /* An icon button (UI_STYLE "Buttons"): the bare sprite, a 1-art-pixel white outline on hover.
    Hard drop shadows, no blur. */
 .ui-icon-button:hover:not(:disabled) > img {

@@ -40,21 +40,26 @@ function knockoutLosses({ heroes = [], lost = [], losses } = {}) {
     return heroes.slice(0, 1).map(hero => ({ hero, lost: Array.isArray(lost) ? lost : [] }));
 }
 
-/** "Cider", "Cider, Apple Pie", "3 recipes: Cider, Apple Pie, ..." */
-function recipeList(recipes) {
-    if (recipes.length <= 2) return recipes.join(', ');
-    return `${recipes.length} recipes: ${recipes[0]}, ${recipes[1]}, ...`;
-}
-
 export const BANNER_KINDS = Object.freeze({
-    recipe: {
+    // One thing a hero's level-up unlocked: `{ hero, name }`, the hero's name and the recipe's,
+    // the Token's or the item's. Each its own banner (a `groupKey` per thing keeps it one).
+    unlockRecipe: {
         tone: TONE.MILESTONE,
         aboutHero: true,
-        text: ({ heroes = [], recipes = [] }) => ({
-            title: t(recipes.length > 1 ? 'bannerTitle.recipes' : 'bannerTitle.recipe'),
-            line: `${nameList(heroes)} unlocked ${recipeList(recipes)}`
-        }),
-        merge: (a, b) => ({ heroes: union(a.heroes, b.heroes), recipes: union(a.recipes, b.recipes) })
+        text: ({ hero = '', name = '' }) => ({ title: t('bannerTitle.unlockRecipe'), line: t('banners.unlock.recipe', { hero, name }) }),
+        merge: null
+    },
+    unlockTask: {
+        tone: TONE.MILESTONE,
+        aboutHero: true,
+        text: ({ hero = '', name = '' }) => ({ title: t('bannerTitle.unlockTask'), line: t('banners.unlock.task', { hero, name }) }),
+        merge: null
+    },
+    unlockGear: {
+        tone: TONE.MILESTONE,
+        aboutHero: true,
+        text: ({ hero = '', name = '' }) => ({ title: t('bannerTitle.unlockGear'), line: t('banners.unlock.gear', { hero, name }) }),
+        merge: null
     },
     hero: {
         tone: TONE.MILESTONE,

@@ -136,11 +136,17 @@
         "join": ", "
     },
     "banners": {
-        "more": "+{count} more"
+        "more": "+{count} more",
+        "unlock": {
+            "recipe": "{hero} can now make {name}",
+            "task": "{hero} can now work the {name}",
+            "gear": "{hero} can now equip {name}"
+        }
     },
     "bannerTitle": {
-        "recipe": "New recipe!",
-        "recipes": "New recipes!",
+        "unlockRecipe": "New recipe!",
+        "unlockTask": "New task!",
+        "unlockGear": "New gear!",
         "hero": "New hero!",
         "heroes": "New heroes!",
         "upgrade": "Guild upgrade!",
@@ -841,15 +847,10 @@
             "recipes": { "one": "+{count} recipe", "other": "+{count} recipes" },
             "tokens": { "one": "+{count} Token", "other": "+{count} Tokens" },
             "gear": { "one": "+{count} gear", "other": "+{count} gear" }
-        },
-        "group": {
-            "perks": { "one": "Perk", "other": "Perks" },
-            "recipes": { "one": "Recipe", "other": "Recipes" },
-            "tokens": { "one": "Token", "other": "Tokens" },
-            "gear": { "one": "Gear", "other": "Gear" }
         }
     },
     "heroBar": {
+        "levelUpOpen": "{levels}: show what the levels unlocked",
         "equipped": "Equipped {item}",
         "equippedStack": "Equipped {item} ×{count}",
         "unequipped": "Unequipped {item}",

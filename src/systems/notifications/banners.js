@@ -160,11 +160,12 @@ function schedule() {
  * Raise a banner, or fold it into one it belongs with.
  * @param {{kind: string, parts?: object, groupKey?: string, sprite?: object,
  *   subjects?: {type: 'hero'|'token', id: string}[]}} input
- * @param {{silent?: boolean}} [options] `silent`: no sound; a hero's banner goes straight into
- *   that hero's list without rising (a banner put back, or news the summary already told)
+ * @param {{silent?: boolean, mute?: boolean}} [options] `silent`: no sound; a hero's banner goes
+ *   straight into that hero's list without rising (a banner put back, or news the summary already
+ *   told). `mute`: no sound, but raised as news (one of several raised at once, the first sounding)
  * @returns {number|null} the id of the banner that now says it
  */
-export function push(input, { silent = false } = {}) {
+export function push(input, { silent = false, mute = false } = {}) {
     const def = BANNER_KINDS[input?.kind];
     if (!def) return null;
     const now = Date.now();
@@ -184,7 +185,7 @@ export function push(input, { silent = false } = {}) {
     }
 
     const b = build(input, silent, now);
-    show(b, silent);
+    show(b, silent || mute);
     emit();
     return b.id;
 }
