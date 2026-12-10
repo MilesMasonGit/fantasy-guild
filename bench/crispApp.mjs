@@ -2,8 +2,9 @@
 // window (WebView2), which headless Chrome is not. It attaches to the app's debugging port, says
 // what the window is (its size, its device pixel ratio, the browser, the graphics card), checks
 // that a dragged view is drawn as the same picture moved (`shift`, with the real looks), and runs
-// the moving cases that leave the game as it was (`rest`, `heroes`, `spots`, the Hall's `sky`,
-// the pans and glides). It never starts a game, never moves a hero or a Token and never saves:
+// the moving cases that leave the game as it was (`rest`, `heroes`, `spots`, `wiggle` on a Token a
+// hero already works, the Hall's `sky`, the pans and glides). It never starts a game, never moves a
+// hero or a Token and never saves:
 // the pictures it swaps for judging are put back, a view it opens it closes.
 //
 // Run (the director, on the owner's PC, with a desktop TEST build):
@@ -12,9 +13,10 @@
 //                   & '<the test build folder>\Tabletop Guild.exe'
 //      (the variable reaches only the program started from that same window)
 //   3. In the game: load a guild with at least one hero on the mat who has an animation sheet (a
-//      recruit, fighter, rogue, wizard or ranger), close any open panel, leave the window maximised.
+//      recruit, fighter, rogue, wizard or ranger) and a hero working a Redberry Bush (for `wiggle`),
+//      close any open panel, leave the window maximised.
 //   4. Another PowerShell, in the worktree:  node bench/crispApp.mjs --port=9333
-//      Options: --cases=rest,heroes,spots,shift,sky,pan-hall,glide-hall,pan-atlas,pan-codex,glide-codex
+//      Options: --cases=rest,heroes,spots,wiggle,shift,sky,pan-hall,glide-hall,pan-atlas,pan-codex,glide-codex
 //               --keep=<folder> (screenshots of faults)
 //   5. Close the game; clear the variable ($env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = $null).
 // Exit 0 all crisp, 1 a case found faults, 3 the script failed (no app on the port, no game).
@@ -158,7 +160,7 @@ async function main() {
         const want = (id) => !args.cases || args.cases.includes(id);
         // The moving cases first: each opens and closes its own view.
         // One group at a time, so a case that stalls in this window costs only itself.
-        const groups = [['rest'], ['heroes'], ['spots'], ['pan-hall', 'glide-hall', 'sky'], ['pan-atlas'], ['pan-codex', 'glide-codex']];
+        const groups = [['rest'], ['heroes'], ['spots'], ['wiggle'], ['pan-hall', 'glide-hall', 'sky'], ['pan-atlas'], ['pan-codex', 'glide-codex']];
         for (const group of groups) {
             const only = group.filter(want);
             if (!only.length) continue;

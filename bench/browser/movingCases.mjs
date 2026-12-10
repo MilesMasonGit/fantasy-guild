@@ -7,6 +7,7 @@
 //   walk        the hero really walking (the game running, its own glide), for 4 s of frames
 // The hero cases draw the first hero with an animation sheet (the new guild's is a portrait).
 //   drag        a Token carried across the mat one device pixel a step (the carried ghost)
+//   wiggle      a worked Token's hit loop (the Redberry Bush's sway), the game running
 //   pan-hall    the Guild Hall's star map dragged one device pixel a step; `sky` its drifting stars;
 //               `glide-hall` the glide onto a picked star
 //   pan-atlas   the Atlas dragged one device pixel a step
@@ -258,6 +259,9 @@ export async function runMovingCases(chrome, url, { dpr = 1, sharp, verbose = fa
             await sleep(1200);
         }
 
+        // wiggle: a worked Token's hit loop, the game running.
+        if (want('wiggle')) rows.push(await wiggleCase(page, sharp, dpr, { judgeAll, app: !!app }));
+
         // The pannable views.
         for (const id of ['hall', 'atlas', 'codex']) {
             if (!want(`pan-${id}`)) continue;
@@ -313,6 +317,55 @@ export async function runMovingCases(chrome, url, { dpr = 1, sharp, verbose = fa
     }
     if (verbose) for (const r of rows) log(JSON.stringify(r));
     return rows;
+}
+
+/**
+ * The wiggle case (brief 1210 Q5): the first hero ordered onto a Redberry Bush (its farming sway,
+ * the finest art that wiggles) through the engine and the game run until the bush's hit loop is
+ * live; in the app, whichever Token a hero already works. Its picture is coded and shot as fast as
+ * shots come for 4 s, the game running (the hero swinging, chips flying): a shot is a fault when the
+ * picture is not drawn pixel for texel. The poses seen are counted, so a run that never caught the
+ * Token mid-wiggle says so.
+ */
+async function wiggleCase(page, sharp, dpr, { judgeAll, app = false }) {
+    const none = (note) => ({ id: 'wiggle', what: 'a worked Token wiggling', judged: 0, faults: 0, note });
+    if (!app) {
+        const ordered = await page.evaluate(`(() => {
+            const g = window.__perf?.game; const h = g?.GameState?.heroes?.[0];
+            const el = document.querySelector('[data-token-art="true"][data-token-type="token_redberry_bush"]');
+            if (!g?.Orders || !h || !el) return false;
+            const t = g.BoardState.getTokenById(el.dataset.tokenId);
+            return !!g.Orders.orderAt(h.id, { x: t.x, y: t.y }).success;
+        })()`);
+        if (!ordered) return none('no Redberry Bush the first hero could be ordered onto: not judged');
+        await page.evaluate('(window.__perf.game.GameLoop.start(), true)');
+        const live = await page.waitFor(`!!document.querySelector('[data-hit-art][data-token-hit-live="true"]')`, { timeoutMs: 30000, intervalMs: 100, what: 'the bush to be worked' }).catch(() => false);
+        if (!live) {
+            await page.evaluate('(window.__perf.game.GameLoop.stop(), true)');
+            return none('the hero never started work on the bush: not judged');
+        }
+    }
+    const worked = await page.evaluate(`(() => { const el = document.querySelector('[data-hit-art][data-token-hit-live="true"]'); return el ? { id: el.dataset.hitArt, hit: el.dataset.tokenHit, type: el.closest('[data-token-type]')?.dataset.tokenType } : null; })()`);
+    if (!worked) return none('no Token is being worked: not judged');
+    const wrap = `document.querySelector('[data-hit-art="${worked.id}"]')`;
+    await page.evaluate(CODED_ON({ scope: `[data-hit-art="${worked.id}"]`, selector: 'img' }));
+    await sleep(300);
+    let judged = 0, faults = 0;
+    const poses = new Set();
+    try {
+        const until = Date.now() + 4000;
+        while (Date.now() < until) {
+            const cell = await page.evaluate(`(() => { const el = ${wrap}; const r = el.querySelector('img').getBoundingClientRect(); return { x: r.left - 16, y: r.top - 16, width: r.width + 32, height: r.height + 32, pose: el.style.transform }; })()`);
+            const vs = await judgeAll(await grab(page, sharp, dpr, cell), 2);
+            judged++;
+            poses.add(cell.pose);
+            if (faultsOf(vs)) faults++;
+        }
+    } finally {
+        await page.evaluate(CODED_OFF);
+        if (!app) await page.evaluate('(window.__perf.game.GameLoop.stop(), true)');
+    }
+    return { id: 'wiggle', what: `a worked ${worked.type} wiggling (${worked.hit}), the game running, 4 s: shots with its art not exact`, judged, faults, note: `${poses.size} poses seen (${[...poses].map(p => p || 'none').join(' | ')})` };
 }
 
 /** A hero's still portrait and one with an animation sheet (`AssetManager.ANIMATION_MAP`). */
