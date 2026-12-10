@@ -26,7 +26,7 @@ import * as BoardState from '../../../systems/board/BoardState.js';
 import * as StationRecipe from '../../../systems/board/StationRecipe.js';
 import * as Summons from '../../../systems/board/Summons.js';
 import { GameState } from '../../../state/GameState.js';
-import { RecipeList } from './RecipeList.jsx';
+import { RecipeList, RECIPE_LIST_MIN_PX, RECIPE_PANEL_PX } from './RecipeList.jsx';
 import { takeRecipeListRequest, onRecipeListRequest } from './recipeFlip.js';
 import { CloseX } from '../base/CloseX.jsx';
 import { StatCell } from '../base/StatCell.jsx';
@@ -63,6 +63,8 @@ export const CARD_WIDTH_PX = 320;
  * Past it a title is cut with an ellipsis, its hover the whole name.
  */
 export const CARD_MAX_WIDTH_PX = 440;
+/** The recipe card's least width: its list and the panel beside it, the gap and the card's padding. Wider than any other card. */
+export const RECIPE_CARD_MIN_PX = RECIPE_LIST_MIN_PX + RECIPE_PANEL_PX + 6 + 12;
 
 /** How dark the panel over the scene is: low enough that the scene shows, high enough for the text. */
 const CARD_PANEL_TINT = 'bg-black/55';
@@ -946,6 +948,8 @@ export const TokenCard = ({ typeId, instanceId = null, onClose = null, onViewCha
     // A Many Hands station's second picker: the recipe list again, for its second recipe.
     const secondBlock = model?.blocks.find(b => b.id === CARD_BLOCK.SECOND) || null;
     const secondListing = view === 'second' && !!secondBlock && !!instance;
+    // A recipe list (not a camp or a kind to study) has its panel beside it: the wide card.
+    const recipeFace = secondListing || (listing && !theft && !study);
     const cardRef = useRef(null);
     const [titleWidth, setTitleWidth] = useState(CARD_WIDTH_PX);
     // The card as wide as its widest title on one line needs: the card's width less the room the
@@ -1105,7 +1109,9 @@ export const TokenCard = ({ typeId, instanceId = null, onClose = null, onViewCha
             data-card-view={secondListing ? 'second' : listing ? 'recipes' : 'card'}
             ref={cardRef}
             className="relative overflow-hidden flex flex-col max-h-[75vh]"
-            style={listing || secondListing ? { width: 'max-content', minWidth: CARD_WIDTH_PX, maxWidth: 'calc(100vw - 48px)' } : { width: titleWidth }}
+            style={listing || secondListing
+                ? { width: 'max-content', minWidth: recipeFace ? RECIPE_CARD_MIN_PX : CARD_WIDTH_PX, maxWidth: 'calc(100vw - 48px)' }
+                : { width: titleWidth }}
         >
             <CardBody art={art} header={header} panel={panel} />
         </div>

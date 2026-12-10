@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useBoardScale } from '../../hooks/useBoardScale.js';
 import { useMatSize } from '../../hooks/useMatSize.js';
 import { dropOnMat, matAccepts } from './dropOnMat.js';
+import { requestRecipeList } from './recipeFlip.js';
 import { pointerToMat } from './matPoint.js';
 import { dropPointFor } from './dragLanding.js';
 import { MatBoard } from './MatBoard.jsx';
@@ -108,11 +109,11 @@ export const Board = ({ onInspectToken, onClearInspect, inspectedHeroId = null, 
         matDrop.setNodeRef(node);
     }, [matDrop.setNodeRef]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    // The recipe gear does what a right-click does: it opens the Token's card, which opens on its
-    // recipe list while nothing is chosen.
+    // A Pick bubble opens the Token's card straight onto its list (recipes, a camp, a kind).
     const handleOpenRecipes = useCallback((id) => {
         const instance = BoardState.getTokenById(id);
         if (!instance) return;
+        requestRecipeList(id);
         const rect = document.querySelector(`[data-token-id="${id}"]`)?.getBoundingClientRect() || null;
         onInspectToken?.(instance.typeId, rect, id);
     }, [onInspectToken]);
