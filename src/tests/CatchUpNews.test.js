@@ -213,7 +213,7 @@ describe('the catch-up hears the news its quiet bus keeps from the banners', () 
         // Told once: the summary was their record, so closing it raises no recipe or knock-out again.
         EventBus.publish(UI_EVENTS.CATCH_UP_SUMMARY_CLOSED);
         const kinds = Banners.getAll().map(b => b.kind);
-        expect(kinds).not.toContain('recipe');
+        expect(kinds.some(k => k.startsWith('unlock'))).toBe(false);
         expect(kinds).not.toContain('knockout');
         expect(ItemStubs.getStub(find)).toMatchObject({ isNew: true });
     }, 60_000);
@@ -224,7 +224,8 @@ describe('the catch-up hears the news its quiet bus keeps from the banners', () 
         // Under the minute that brings up the summary, in short steps so the news falls inside it.
         const r = await run({ savedAt: NOW - 50_000, now: NOW, save: false, stepMs: 50 });
         expect(r.show).toBe(false);
-        expect(Banners.getAll().map(b => b.kind)).toContain('recipe');
+        // A level-up's unlocks rise from the hero bar (LevelUpUnlocks.test.js); the knock-out is the routing's.
+        expect(Banners.getAll().map(b => b.kind)).toContain('knockout');
         expect(ItemStubs.getStub(find)).toMatchObject({ isNew: true });
     }, 60_000);
 

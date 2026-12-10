@@ -1,24 +1,36 @@
 import { BANNER_KINDS, bannerText } from './bannerKinds.js';
 
 /**
- * The banners: what the player must not miss. A milestone stays until clicked; a problem goes
- * when clicked or once its owner finds it fixed ({@link revise}). Every banner up is in one list,
- * newest first, with no limit: the corner (`BannerStack.jsx`) lists them all or tucks them away.
+ * The banners: what the player must not miss. Every banner is in one list, newest first.
  *
- * Two banners from one moment (the recipes a single level-up unlocks, said over several level
- * events) share a `groupKey` and are always one banner; a lasting condition (`mergeShown`, the
- * Bank full) folds into the one up. A moment kind (a knock-out) raised while one is up is a banner
- * of its own, as two on screen always were.
+ * Two places show them. A banner about a hero (`aboutHero` kinds: a level-up's unlocks, a fight
+ * lost, a hero joining) rises over that hero in the hero bar, stays up for {@link UP_MS} (longer
+ * while hovered, {@link hold}) and sinks back, staying in the list as that hero's: the hero's
+ * level-up bubble brings them all up again ({@link recallHero}) and clears them
+ * ({@link clearHero}). Any other banner sits at the top centre: a milestone (a place settled, an
+ * event arriving) leaves the list once its time is up, with no history; a problem stays until
+ * clicked or until its owner finds it fixed ({@link revise}).
  *
- * Pure: the sound a banner makes as it is raised is a hook ({@link setOnShow}).
+ * Two banners from one moment share a `groupKey` and are always one banner; a lasting condition
+ * (`mergeShown`, the Bank full) folds into the one in the list. A merge raises the banner again.
+ *
+ * The sound a banner makes as it is raised is a hook ({@link setOnShow}).
  */
 
+/** How long a banner stays up by itself before it sinks back or leaves. */
+export const UP_MS = 5000;
+/** How long a banner stays up once the pointer leaves it. */
+export const LINGER_MS = 1500;
+
 let nextId = 1;
-/** Every banner up, newest first. */
+/** Every banner in the list, newest first. */
 let shown = [];
 let version = 0;
 const listeners = new Set();
 let onShow = null;
+let timer = null;
+/** `getView`'s last answer, kept while the list is the same. */
+let view = null;
 
 /** Called with each banner as it is raised (not for one put back silently). */
 export function setOnShow(fn) {
@@ -27,6 +39,7 @@ export function setOnShow(fn) {
 
 function emit() {
     version++;
+    schedule();
     for (const fn of [...listeners]) fn();
 }
 
@@ -47,29 +60,57 @@ function unionSubjects(a = [], b = []) {
     return [...seen.values()];
 }
 
-/** `quiet`: put back, not news, so the corner does not pop it out. */
-function build({ kind, parts = {}, groupKey = null, sprite = null, subjects = [] }, quiet = false) {
+/** The hero a banner rises from: its first hero subject, for a kind about a hero. */
+function heroOfBanner(kind, subjects) {
+    if (!BANNER_KINDS[kind]?.aboutHero) return null;
+    return subjects.find(s => s?.type === 'hero')?.id ?? null;
+}
+
+/**
+ * Whether a banner leaves by itself once its time is up: a hero's sinks back, a milestone at the
+ * top centre goes; a problem there stays until clicked or fixed.
+ */
+const timed = (b) => b.heroId != null || b.tone !== 'problem';
+
+/**
+ * `quiet`: put back, not news. A hero's waits sunk in that hero's list; any other is up at once,
+ * without its sound.
+ */
+function build({ kind, parts = {}, groupKey = null, sprite = null, subjects = [] }, quiet = false, now = Date.now()) {
     const def = BANNER_KINDS[kind];
-    return {
+    const who = unionSubjects(subjects);
+    const heroId = heroOfBanner(kind, who);
+    const b = {
         id: nextId++,
         kind,
         tone: def.tone,
         parts,
         groupKey,
         sprite,
-        subjects: unionSubjects(subjects),
+        subjects: who,
+        heroId,
         quiet,
+        up: !(quiet && heroId != null),
+        upUntil: null,
+        held: false,
+        recalled: false,
         ...bannerText(kind, parts)
     };
+    if (b.up && timed(b)) b.upUntil = now + UP_MS;
+    return b;
 }
 
-function mergeInto(old, incoming) {
+function mergeInto(old, incoming, now) {
     const def = BANNER_KINDS[old.kind];
     const parts = def.merge ? def.merge(old.parts, incoming.parts || {}) : { ...old.parts, ...(incoming.parts || {}) };
+    const subjects = unionSubjects(old.subjects, incoming.subjects);
     return {
         ...old,
         parts,
-        subjects: unionSubjects(old.subjects, incoming.subjects),
+        subjects,
+        heroId: old.heroId ?? heroOfBanner(old.kind, subjects),
+        up: true,
+        upUntil: timed(old) && !old.recalled ? now + UP_MS : old.upUntil,
         ...bannerText(old.kind, parts)
     };
 }
@@ -81,30 +122,70 @@ function show(b, silent = false) {
     if (!silent) onShow?.(b);
 }
 
+/** What time is up at `now`: a hero's banner sinks, any other leaves. */
+function expire(now) {
+    let changed = false;
+    const next = [];
+    for (const b of shown) {
+        if (!b.up || b.held || b.recalled || b.upUntil == null || b.upUntil > now) {
+            next.push(b);
+            continue;
+        }
+        changed = true;
+        if (b.heroId != null) next.push({ ...b, up: false, upUntil: null });
+    }
+    if (!changed) return;
+    shown = next;
+    emit();
+}
+
+/** One timer for the next banner whose time runs out. */
+function schedule() {
+    if (timer) clearTimeout(timer);
+    timer = null;
+    let due = Infinity;
+    for (const b of shown) {
+        if (b.up && !b.held && !b.recalled && b.upUntil != null && b.upUntil < due) due = b.upUntil;
+    }
+    if (due === Infinity || typeof setTimeout === 'undefined') return;
+    timer = setTimeout(() => {
+        timer = null;
+        expire(Date.now());
+    }, Math.max(0, due - Date.now()));
+    // A headless run never waits on a banner.
+    timer?.unref?.();
+}
+
 /**
  * Raise a banner, or fold it into one it belongs with.
  * @param {{kind: string, parts?: object, groupKey?: string, sprite?: object,
  *   subjects?: {type: 'hero'|'token', id: string}[]}} input
- * @param {{silent?: boolean}} [options] `silent`: no sound and no pop-out (a banner put back, not
- *   news)
+ * @param {{silent?: boolean, mute?: boolean}} [options] `silent`: no sound; a hero's banner goes
+ *   straight into that hero's list without rising (a banner put back, or news the summary already
+ *   told). `mute`: no sound, but raised as news (one of several raised at once, the first sounding)
  * @returns {number|null} the id of the banner that now says it
  */
-export function push(input, { silent = false } = {}) {
+export function push(input, { silent = false, mute = false } = {}) {
     const def = BANNER_KINDS[input?.kind];
     if (!def) return null;
+    const now = Date.now();
 
     const sameGroup = (b) => input.groupKey != null && b.groupKey === input.groupKey;
     const target = shown.find(sameGroup) || (def.mergeShown ? shown.find(b => b.kind === input.kind) : null);
 
     if (target) {
-        const next = mergeInto(target, input);
+        const next = mergeInto(target, input, now);
+        if (silent && !target.up) {
+            next.up = false;
+            next.upUntil = null;
+        }
         shown = shown.map(b => (b === target ? next : b));
         emit();
         return next.id;
     }
 
-    const b = build(input, silent);
-    show(b, silent);
+    const b = build(input, silent, now);
+    show(b, silent || mute);
     emit();
     return b.id;
 }
@@ -113,6 +194,43 @@ export function push(input, { silent = false } = {}) {
 export function dismiss(id) {
     const before = shown.length;
     shown = shown.filter(b => b.id !== id);
+    if (shown.length !== before) emit();
+}
+
+/**
+ * The pointer on a banner (`on`) keeps it up; off it, the banner stays {@link LINGER_MS} more
+ * (or what was left of its time, if longer).
+ */
+export function hold(id, on) {
+    const target = shown.find(b => b.id === id);
+    if (!target || target.held === !!on) return;
+    const next = { ...target, held: !!on };
+    if (!on && next.up && timed(next)) next.upUntil = Math.max(next.upUntil ?? 0, Date.now() + LINGER_MS);
+    shown = shown.map(b => (b === target ? next : b));
+    emit();
+}
+
+/** Every banner of one hero, newest first, up or sunk. */
+export function heroBanners(heroId) {
+    return shown.filter(b => b.heroId != null && b.heroId === heroId);
+}
+
+/** Bring every banner of `heroId` back up, to stay until {@link clearHero}. @returns how many */
+export function recallHero(heroId) {
+    let n = 0;
+    shown = shown.map(b => {
+        if (b.heroId == null || b.heroId !== heroId) return b;
+        n++;
+        return { ...b, up: true, recalled: true, upUntil: null };
+    });
+    if (n) emit();
+    return n;
+}
+
+/** Clear every banner of `heroId`, up or sunk. */
+export function clearHero(heroId) {
+    const before = shown.length;
+    shown = shown.filter(b => b.heroId == null || b.heroId !== heroId);
     if (shown.length !== before) emit();
 }
 
@@ -129,7 +247,7 @@ export function withdraw(groupKey) {
 
 /**
  * Turn the banner of `groupKey` into another kind in place, keeping its spot in the list: an
- * event's arrival banner, once its Token has left, says so instead. Its subjects go, since
+ * event's arrival banner, still up when its Token leaves, says so instead. Its subjects go, since
  * there is nothing left to point to. Nothing when there is none.
  * @returns {boolean} whether there was one
  */
@@ -174,9 +292,21 @@ export function revise(kind, fn) {
     emit();
 }
 
-/** What the corner draws: every banner up (newest first), and whether a problem is among them. */
+/**
+ * What is on screen: `shown` every banner in the list (newest first), `top` those up at the top
+ * centre, `heroes` each hero's banners up (by hero id, newest first), and whether a problem is
+ * among them all. The same object until the list changes.
+ */
 export function getView() {
-    return { shown, problem: shown.some(isProblem) };
+    if (view?.of === shown) return view;
+    const top = [];
+    const heroes = new Map();
+    for (const b of shown) {
+        if (b.heroId == null) top.push(b);
+        else if (b.up) heroes.set(b.heroId, [...(heroes.get(b.heroId) || []), b]);
+    }
+    view = { of: shown, shown, top, heroes, problem: shown.some(isProblem) };
+    return view;
 }
 
 /** Every banner up (tests and the dev page). */

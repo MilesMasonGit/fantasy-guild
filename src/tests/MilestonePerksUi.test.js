@@ -24,7 +24,7 @@ import { DeckDndProvider } from '../ui/dnd/DndKit.jsx';
 import { HeroDrawer } from '../ui/components/dock/HeroDrawer.jsx';
 import { HeroBubbleLayer } from '../ui/components/board/HeroBubbleLayer.jsx';
 import { setLiveMatFit } from '../ui/components/board/MatFitContext.jsx';
-import { bubblesOf, clearAllHeroBubbles, addLevelUp } from '../ui/components/dock/heroBarBubbles.js';
+import { clearAllHeroBubbles } from '../ui/components/dock/heroBarBubbles.js';
 import { addFloat, clearAllFloats } from '../ui/components/board/levelUpFloats.js';
 import { skillPerkView, perksReachedBy, perkTitle, perkLines } from '../ui/components/dock/heroPerks.js';
 import { xpForLevel } from '../utils/XPCurve.js';
@@ -34,8 +34,8 @@ import { withoutShippedPerks } from './fixtures/noPerks.js';
 withoutShippedPerks();
 
 /**
- * The milestone perk on screen: the level-up float names it under the number, the hero bar's level
- * alert carries it, and the Hero drawer's skill panel lists every perk, those held lit.
+ * The milestone perk on screen: the level-up float names it under the number, and the Hero
+ * drawer's skill panel lists every perk, those held lit.
  */
 
 const h = React.createElement;
@@ -96,36 +96,6 @@ describe('a perk named for the screen', () => {
         expect(skillPerkView('forestry', 30).next).toEqual([]);
         expect(skillPerkView('mining', 50)).toEqual({ earned: [], next: [] });
         expect(perksReachedBy('forestry', 5, 30).map(p => p.level)).toEqual([10, 25]);
-    });
-});
-
-describe('the hero bar names a perk the level-up reached', () => {
-    const perksOf = (heroId) => bubblesOf(heroId).map(b => [b.text, b.unlocks?.perks || []]);
-
-    it('rides on the skill level alert, kept when the skill levels again', () => {
-        level('h1', 'forestry', 'Forestry', 9, 10);
-        expect(perksOf('h1')).toEqual([['10 Forestry!', ['Clean Felling']]]);
-        level('h1', 'forestry', 'Forestry', 10, 11);
-        expect(perksOf('h1')).toEqual([['11 Forestry!', ['Clean Felling']]]);
-        level('h1', 'mining', 'Mining', 12, 13);
-        expect(perksOf('h1')).toEqual([['11 Forestry!', ['Clean Felling']], ['13 Mining!', []]]);
-    });
-
-    it('names every perk a catch-up passed, read off its summary', () => {
-        act(() => {
-            EventBus.publish(ENGINE_EVENTS.CATCH_UP_FINISHED, {
-                summary: { levelUps: [{ heroId: 'h1', skillId: 'forestry', skillName: 'Forestry', from: 5, to: 30 }] }, show: false
-            });
-            EventBus.publish(ENGINE_EVENTS.GAME_RESET, { reason: 'catch_up' });
-        });
-        expect(perksOf('h1')).toEqual([['30 Forestry!', ['Clean Felling', 'Seed Finder II']]]);
-    });
-
-    it('adds the same perk once', () => {
-        const unlocks = { perks: ['Clean Felling'], recipes: [], tokens: [], gear: [] };
-        const once = addLevelUp([], { skillName: 'Forestry', newLevel: 10, unlocks });
-        const twice = addLevelUp(once, { skillName: 'Forestry', newLevel: 11, unlocks });
-        expect(twice.map(b => b.unlocks.perks)).toEqual([['Clean Felling']]);
     });
 });
 

@@ -518,25 +518,6 @@
   .gi-lvl-roll { animation-duration: 1ms !important; animation-delay: 0ms !important; }
 }
 
-/* The hero bar's level-up alerts turning a page: the new page slides a few whole pixels in from
-   the side it came from (older from above, newer from below), in stepped jumps. */
-@keyframes gi-bar-slide-older {
-  from { transform: translateY(-6px); }
-  to   { transform: translateY(0); }
-}
-
-@keyframes gi-bar-slide-newer {
-  from { transform: translateY(6px); }
-  to   { transform: translateY(0); }
-}
-
-.gi-bar-slide-older { animation: gi-bar-slide-older 150ms steps(3, end) both; }
-.gi-bar-slide-newer { animation: gi-bar-slide-newer 150ms steps(3, end) both; }
-
-@media (prefers-reduced-motion: reduce) {
-  .gi-bar-slide-older, .gi-bar-slide-newer { animation: none; }
-}
-
 /* An icon button (UI_STYLE "Buttons"): the bare sprite, a 1-art-pixel white outline on hover.
    Hard drop shadows, no blur. */
 .ui-icon-button:hover:not(:disabled) > img {
@@ -1006,24 +987,40 @@ body.gi-dnd-active :is([data-item-stubs], [data-banners]) .pointer-events-auto {
   animation: ui-shine-sweep 420ms steps(7, end) 1;
 }
 
-/* Banners (BannerStack.jsx): they drop from behind the top bar with one small overshoot, and leave
-   to the right when clicked. The list fades at its top and bottom edge (the 8 px of padding there
-   keeps resting banners clear of it). A milestone gets one pass of the shine after it lands. */
+/* Banners at the top centre (BannerStack.jsx): they drop from behind the top bar with one small
+   overshoot, and lift away when they go. The list fades at its top and bottom edge (the 8 px of
+   padding there keeps resting banners clear of it). A milestone gets one pass of the shine after it
+   lands. A hero's banners (HeroBannerLayer.jsx) rise from behind the hero bar with the same small
+   overshoot and sink back behind it: `--gi-rise` is how far below its place the bar's edge is. */
 @keyframes gi-banner-drop {
   0%   { transform: translateY(-120%); }
   70%  { transform: translateY(6px); }
   100% { transform: translateY(0); }
 }
-@keyframes gi-banner-leave {
-  from { transform: translateX(0); opacity: 1; }
-  to   { transform: translateX(120%); opacity: 0; }
+@keyframes gi-banner-lift {
+  from { transform: translateY(0); opacity: 1; }
+  to   { transform: translateY(-60%); opacity: 0; }
+}
+@keyframes gi-hero-banner-rise {
+  0%   { transform: translateY(var(--gi-rise, 120px)); }
+  70%  { transform: translateY(-6px); }
+  100% { transform: translateY(0); }
+}
+@keyframes gi-hero-banner-sink {
+  from { transform: translateY(0); }
+  to   { transform: translateY(var(--gi-rise, 120px)); }
 }
 .gi-banner-clip {
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 8px, #000 calc(100% - 8px), transparent);
   mask-image: linear-gradient(to bottom, transparent, #000 8px, #000 calc(100% - 8px), transparent);
 }
 .gi-banner { animation: gi-banner-drop 420ms ease-out both; }
-.gi-banner[data-banner-leaving="true"] { animation: gi-banner-leave 200ms ease-in both; }
+.gi-banner[data-banner-leaving="true"] { animation: gi-banner-lift 260ms ease-in both; }
+.gi-hero-banner { animation: gi-hero-banner-rise 420ms ease-out both; }
+.gi-hero-banner[data-banner-leaving="true"] { animation: gi-hero-banner-sink 260ms ease-in both; }
+/* The banners' gradient faces, over the frame's fill and under the words. */
+.gi-banner-face { background: linear-gradient(to bottom, #4a3412 0%, #24180a 55%, #120c06 100%); }
+.gi-banner-face-problem { background: linear-gradient(to bottom, #4a1414 0%, #260a0a 55%, #120505 100%); }
 .gi-banner-shine::before {
   content: '';
   position: absolute;
@@ -1036,6 +1033,7 @@ body.gi-dnd-active :is([data-item-stubs], [data-banners]) .pointer-events-auto {
 }
 @media (prefers-reduced-motion: reduce) {
   .gi-banner, .gi-banner[data-banner-leaving="true"] { animation: none; }
+  .gi-hero-banner, .gi-hero-banner[data-banner-leaving="true"] { animation: none; }
   .gi-banner-shine::before, .gi-stub-new::before { animation: none; }
   .gi-stub, .gi-stub-open, .gi-stub[data-stub-snap="true"] { transition: none; }
   .gi-stub[data-stub-arriving="true"] { animation: none; }

@@ -184,37 +184,19 @@ describe('the banner', () => {
 });
 
 describe('the banner on screen', () => {
-    it('over the World Map or the Hall only the banners that point to a Token show', () => {
-        Banners.push({ kind: 'hero', parts: { heroes: ['Aela'] } });
+    it('one stack for every view: the event banner and the guild\'s others at the top centre, a hero\'s never there', () => {
+        Banners.push({ kind: 'hero', parts: { heroes: ['Aela'] }, subjects: [{ type: 'hero', id: 'h1' }] });
+        Banners.push({ kind: 'upgrade', parts: { upgrades: ['Bank'] } });
         Banners.push({ kind: 'event', parts: { name: 'Rainfall', kind: 'buff', minutes: 20 }, groupKey: 'event:x' });
-        const mat = render(createElement(BannerStack));
-        expect([...mat.container.querySelectorAll('[data-banner]')].map(b => b.dataset.banner)).toEqual(['event', 'hero']);
-        mat.unmount();
-        const away = render(createElement(BannerStack, { away: true }));
-        expect([...away.container.querySelectorAll('[data-banner]')].map(b => b.dataset.banner)).toEqual(['event']);
-        expect(away.container.querySelector('[data-banners]').dataset.banners).toBe('away');
-    });
-
-    it('the view changing keeps the same event banner on screen (no drop again) and only hides the others', () => {
-        Banners.push({ kind: 'hero', parts: { heroes: ['Aela'] } });
-        Banners.push({ kind: 'event', parts: { name: 'Rainfall' }, groupKey: 'event:x' });
-        const view = render(createElement(BannerStack, { away: false }));
-        const before = view.container.querySelector('[data-banner="event"]');
-        view.rerender(createElement(BannerStack, { away: true }));
-        expect(view.container.querySelector('[data-banner="event"]')).toBe(before);
-        expect(view.container.querySelector('[data-banner="hero"]')).toBeNull();
-        view.rerender(createElement(BannerStack, { away: false }));
-        expect(view.container.querySelector('[data-banner="event"]')).toBe(before);
-        expect(view.container.querySelector('[data-banner="hero"]')).not.toBeNull();
+        const view = render(createElement(BannerStack));
+        expect([...view.container.querySelectorAll('[data-banner]')].map(b => b.dataset.banner)).toEqual(['event', 'upgrade']);
+        expect(view.container.querySelector('[data-banners]').dataset.banners).toBe('top');
     });
 
     it('sits just under where the mat\'s top bar is, whatever the view', () => {
         Banners.push({ kind: 'event', parts: { name: 'Rainfall' }, groupKey: 'event:x' });
-        for (const away of [false, true]) {
-            const view = render(createElement(BannerStack, { away }));
-            expect(view.container.firstChild.style.top).toBe(`${MAT_TOP_BAR_PX}px`);
-            view.unmount();
-        }
+        const view = render(createElement(BannerStack));
+        expect(view.container.firstChild.style.top).toBe(`${MAT_TOP_BAR_PX}px`);
     });
 
     it('a banner that stays slides from its old place to its new one; a new one has no old place', () => {
