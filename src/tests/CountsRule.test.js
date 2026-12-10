@@ -58,7 +58,7 @@ describe('the counts rule: every screen uses it', () => {
         'base/coinsText.js': 'countFull',
         'base/EntityRibbon.jsx': 'copiesText',
         'hud/CatchUpOverlay.jsx': 'countFull',
-        'hud/catchUpSummary.js': 'copiesText',
+        'hud/catchUpSummary.js': 'awayText',
         'notifications/stubText.js': 'countShort',
         'dock/dockEquip.js': 'countFull',
         'encyclopedia/encyclopediaChart.js': 'copiesText',

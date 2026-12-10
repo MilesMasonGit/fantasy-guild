@@ -720,7 +720,6 @@ describe('mastery through a save and time away', () => {
         expect(Mastery.masteryLevelOf(LASTING_VEIN)).toBeGreaterThanOrEqual(25);
         expect(result.summary.news.mastery).toEqual([expect.objectContaining({ kind: LASTING_VEIN, kindName: 'Fixture Lasting Vein', level: 25, effectId: SPEED_FX })]);
         const view = summaryView(result);
-        expect(view.hasNews).toBe(true);
         expect(view.mastery).toEqual([expect.objectContaining({ kind: LASTING_VEIN, spriteId: LASTING_VEIN, name: 'Fixture Lasting Vein mastery 25' })]);
         expect(view.mastery[0].buff).toBeTruthy();
     });

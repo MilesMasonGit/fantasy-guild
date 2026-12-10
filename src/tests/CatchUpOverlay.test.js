@@ -66,7 +66,13 @@ const fullResult = () => ({
         ],
         depleted: { total: 3, byType: { fixture_cu_rock: 3 } },
         wounded: [{ heroId: 'h2', heroName: 'Bram', times: 2 }],
-        fightsWon: { total: 11, byEnemy: { fixture_cu_wolf: 9, fixture_cu_rock: 2 } },
+        fightsWon: {
+            total: 11, byEnemy: { fixture_cu_wolf: 9, fixture_cu_rock: 2 },
+            byHero: [
+                { heroId: 'h2', heroName: 'Bram', byEnemy: { fixture_cu_wolf: 7 } },
+                { heroId: 'h1', heroName: 'Aela', byEnemy: { fixture_cu_rock: 2, fixture_cu_wolf: 2 } }
+            ]
+        },
         combat: {
             food: { fixture_cu_meal: 14 },
             elixirs: { fixture_cu_elixir: 2 },
@@ -180,54 +186,89 @@ describe('"While you were away"', () => {
     const sectionsIn = (id) => [...column(id).querySelectorAll('[data-summary-section]')].map(s => s.getAttribute('data-summary-section'));
     const itemRow = (id) => q(`[data-summary-section="items"] [data-item-id="${id}"]`);
 
-    it('two columns: the items on the left, the news on the right', () => {
-        start();
-        finish(fullResult());
-        const body = q('[data-summary-body]');
-        expect(body.className).toMatch(/\bgrid-cols-2\b/);
-        expect([...body.children].map(c => c.getAttribute('data-summary-column'))).toEqual(['items', 'news']);
-        expect(sectionsIn('items')).toEqual(['items']);
-    });
-
-    it('the news in the GDD\'s order: defeats and items lost first, then events, recipes, finds, level-ups, Tokens used up, fights', () => {
+    it('three columns: time away and items on the left, level-ups and fights in the centre, events on the right', () => {
         start();
         const result = fullResult();
         result.summary.events = [{ instanceId: 'ev1', typeId: 'fixture_cu_rock', name: 'Fixture Fair', ended: 'time_up' }];
         finish(result);
-        expect(sectionsIn('news')).toEqual(['knockouts', 'events', 'bankFull', 'recipes', 'finds', 'levels', 'depleted', 'kills']);
-        const headings = [...column('news').querySelectorAll('[data-summary-heading]')].map(h => h.textContent);
-        expect(headings).toEqual(['Defeats', 'Events', 'Bank full: waiting on the mat', 'New recipes', 'First finds', 'Level-ups', 'Tokens used up', 'Fights']);
+        const body = q('[data-summary-body]');
+        expect(body.className).toMatch(/\bgrid-cols-3\b/);
+        expect([...body.children].map(c => c.getAttribute('data-summary-column'))).toEqual(['items', 'heroes', 'events']);
+        expect(column('items').querySelector('[data-summary-ring]')).not.toBeNull();
+        expect(sectionsIn('items')).toEqual(['items', 'finds', 'bankFull']);
+        expect(sectionsIn('heroes')).toEqual(['levels', 'fights', 'recipes']);
+        expect(sectionsIn('events')).toEqual(['pastEvents', 'depleted']);
+        const headings = (id) => [...column(id).querySelectorAll('[data-summary-heading]')].map(h => h.textContent);
+        expect(headings('items')).toEqual(['Items', 'First finds', 'Bank full: waiting on the mat']);
+        expect(headings('heroes')).toEqual(['Level-ups', 'Fights', 'New recipes']);
+        expect(headings('events')).toEqual(['Past events', 'Tokens used up']);
     });
 
-    it('mastery steps reached while away follow the level-ups: the kind, the step\'s level and its buff', () => {
+    it('mastery steps reached while away follow in the centre: the kind, the step\'s level and its buff', () => {
         start();
         const result = fullResult();
         result.summary.news.mastery = [{ kind: 'fixture_cu_rock', kindName: 'Fixture Rock', level: 25, effectId: null, scale: 1 }];
         finish(result);
-        expect(sectionsIn('news')).toEqual(['knockouts', 'bankFull', 'recipes', 'finds', 'levels', 'mastery', 'depleted', 'kills']);
+        expect(sectionsIn('heroes')).toEqual(['levels', 'fights', 'recipes', 'mastery']);
         const row = q('[data-summary-section="mastery"] [data-mastery-kind="fixture_cu_rock"]');
         expect(row).not.toBeNull();
         expect(text('[data-summary-section="mastery"] [data-summary-heading]')).toBe('Mastery');
         expect(row.textContent).toContain('Fixture Rock mastery 25');
     });
 
-    it('the heading is centred: While you were away, then how long', () => {
+    it('the heading is centred; the time away sits in the middle of a ring filled to the 24 h limit', () => {
         start();
         finish(fullResult());
         expect(q('[data-summary-header]').className).toMatch(/\btext-center\b/);
         expect(text('[data-catch-up-summary] [role="heading"]')).toBe('While you were away');
-        expect(text('[data-summary-away]')).toBe('You were away 3h 12m');
+        expect(text('[data-summary-away]')).toBe('3h 12m');
+        expect(q('[data-summary-ring] [data-summary-away]')).not.toBeNull();
+        expect(q('[data-summary-ring] [role="img"]').getAttribute('aria-label')).toBe('You were away 3h 12m');
+        expect(q('[data-summary-ring] [role="img"]').getAttribute('data-tip')).toBe('A full ring is 24 h away, the most time that is caught up');
         expect(q('[data-summary-dropped]')).toBeNull();
+    });
+
+    describe('the ring fills with the time away, up to the limit', () => {
+        const ringAt = (awayMs, droppedMs = 0) => {
+            start(awayMs);
+            finish({ ...emptyResult(), awayMs, simulatedMs: awayMs - droppedMs, droppedMs });
+            const fill = q('[data-summary-ring-fill]');
+            const round = fill ? Number(fill.getAttribute('stroke-dasharray')) : null;
+            return {
+                time: text('[data-summary-away]'),
+                fraction: Number(q('[data-summary-ring]').getAttribute('data-summary-ring')),
+                drawn: fill ? 1 - Number(fill.getAttribute('stroke-dashoffset')) / round : 0
+            };
+        };
+        it.each([
+            [5 * MIN, '5m', 5 / 1440],
+            [45 * MIN + 30 * 1000, '45m 30s', 45.5 / 1440],
+            [3 * HOUR + 12 * MIN, '3h 12m', 192 / 1440],
+            [12 * HOUR, '12h', 0.5],
+            [23 * HOUR + 59 * MIN, '23h 59m', 1439 / 1440],
+            [24 * HOUR, '24h', 1]
+        ])('%d ms away reads %s, the ring %f full', (ms, time, fraction) => {
+            const ring = ringAt(ms);
+            expect(ring.time).toBe(time);
+            expect(ring.fraction).toBeCloseTo(fraction, 3);
+            expect(ring.drawn).toBeCloseTo(fraction, 3);
+        });
+
+        it('past 24 hours: a full ring, 24h in it, never days, and the time skipped under it', () => {
+            const ring = ringAt(30 * HOUR, 6 * HOUR);
+            expect(ring).toEqual({ time: '24h', fraction: 1, drawn: 1 });
+            expect(document.body.textContent).not.toMatch(/\d+d\b/);
+            expect(text('[data-summary-dropped]')).toBe('6h past the 24h limit was skipped.');
+            expect(q('[data-summary-ring] [data-summary-dropped]')).not.toBeNull();
+        });
     });
 
     it('each item once, its net in green or red: the Bank and the mat together', () => {
         start();
         finish(fullResult());
-        const ids = [...column('items').querySelectorAll('[data-item-bar]')].map(r => r.getAttribute('data-item-id'));
+        const ids = [...column('items').querySelectorAll('[data-summary-section="items"] [data-item-bar]')].map(r => r.getAttribute('data-item-id'));
         // Gains biggest first, then losses.
         expect(ids).toEqual(['fixture_cu_ore', 'fixture_cu_log', 'fixture_cu_pelt', 'fixture_cu_seed']);
-        // Each row hovers with its item's full tooltip.
-        expect([...column('items').querySelectorAll('[data-item-bar]')].map(r => r.getAttribute('data-item-tip'))).toEqual(ids);
         // Gained 5,900 and spent 400: one row, +5,500.
         expect(barText(itemRow('fixture_cu_ore'))).toEqual({ name: 'Fixture Ore', short: '+5.5k', exact: '+5,500' });
         // The Bank's 55 (more than announced) less the 3 that left the mat for it.
@@ -240,39 +281,31 @@ describe('"While you were away"', () => {
         expect(colour('fixture_cu_seed')).not.toContain('text-gi-text');
     });
 
-    it('hovering an item says what was gained and spent, and how many wait on the mat', () => {
+    it('hovering an item says just its name and amount: no full item tooltip, no gained, spent or waiting on the mat', () => {
         start();
         finish(fullResult());
-        const tipOf = (id) => {
-            act(() => { fireEvent.pointerEnter(itemRow(id), { clientX: 10, clientY: 10 }); });
-            const tip = [...q('[data-tooltip]').querySelectorAll('.ui-text-title, .ui-text-body')].map(d => d.textContent);
-            act(() => { fireEvent.pointerLeave(itemRow(id)); });
-            return tip;
-        };
-        expect(tipOf('fixture_cu_ore')).toEqual(['Fixture Ore', 'Gained 5,900', 'Spent 400']);
-        expect(tipOf('fixture_cu_seed')).toEqual(['Fixture Seed', 'Spent 12']);
-        expect(tipOf('fixture_cu_pelt')).toEqual(['Fixture Pelt', 'Gained 7', '7 still waiting on the mat']);
-        // No browser tip on top of ours.
-        expect(itemRow('fixture_cu_ore').getAttribute('data-tip')).toBeNull();
-    });
-
-    it('an item still waiting on the mat keeps a small mark; the others have none', () => {
-        start();
-        finish(fullResult());
-        expect(itemRow('fixture_cu_pelt').querySelector('[data-summary-on-mat]')).not.toBeNull();
-        expect(itemRow('fixture_cu_pelt').querySelector('[data-summary-on-mat]').getAttribute('aria-label')).toBe('Waiting on the mat');
-        for (const id of ['fixture_cu_ore', 'fixture_cu_log', 'fixture_cu_seed']) {
-            expect(itemRow(id).querySelector('[data-summary-on-mat]'), id).toBeNull();
+        const tip = (id) => itemRow(id).getAttribute('data-tip');
+        expect(tip('fixture_cu_ore')).toBe('Fixture Ore ×5,500');
+        expect(tip('fixture_cu_pelt')).toBe('Fixture Pelt ×7');
+        // A loss keeps its minus, so it never reads as gained.
+        expect(tip('fixture_cu_seed')).toBe('Fixture Seed −12');
+        for (const id of ['fixture_cu_ore', 'fixture_cu_log', 'fixture_cu_pelt', 'fixture_cu_seed']) {
+            expect(itemRow(id).getAttribute('data-item-tip'), id).toBeNull();
+            expect(itemRow(id).closest('[data-item-tip]'), id).toBeNull();
         }
+        expect(q('[data-catch-up-summary]').textContent).not.toMatch(/still waiting|Gained|Spent/);
     });
 
-    it('knock-outs say how many times and what they cost; the Bank refusing items, recipes and first finds as before', () => {
+    it('no item carries the mat mark (the small box) any more', () => {
         start();
         finish(fullResult());
-        const ko = q('[data-summary-section="knockouts"] [data-hero-id="h2"]');
-        expect(barText(ko)).toEqual({ name: 'Bram', short: '×2', exact: null });
-        expect(ko.textContent).toContain('Lost: Copper Sword');
-        expect(ko.querySelector('[data-glyph="down"]')).not.toBeNull();
+        expect(q('[data-summary-on-mat]')).toBeNull();
+        expect(column('items').querySelector('[data-glyph="mat"]')).toBeNull();
+    });
+
+    it('the Bank refusing items, recipes and first finds as before', () => {
+        start();
+        finish(fullResult());
         const recipe = (id) => barText(q(`[data-summary-section="recipes"] [data-recipe-id="${id}"]`));
         expect(recipe('r_cu_bar')).toEqual({ name: 'Fixture Bar', short: 'Aela', exact: null });
         expect(recipe('r_cu_plank')).toEqual({ name: 'Fixture Plank', short: 'Aela', exact: null });
@@ -280,49 +313,106 @@ describe('"While you were away"', () => {
         expect(bar('bankFull', 'data-item-id', 'fixture_cu_log')).toEqual({ name: 'Fixture Log', short: null, exact: null });
     });
 
+    const groupsIn = (section) => [...q(`[data-summary-section="${section}"]`).querySelectorAll('[data-summary-hero-group]')]
+        .map(g => [g.querySelector('[data-summary-hero-head]')?.textContent ?? null, [...g.querySelectorAll('[data-item-bar]')].map(barText)]);
+
+    it('level-ups are grouped under a heading per hero who levelled', () => {
+        start();
+        finish(fullResult());
+        expect(groupsIn('levels')).toEqual([
+            ['Aela', [
+                { name: 'Mining', short: '50 → 51', exact: null },
+                { name: 'Logging', short: '12 → 15', exact: null }
+            ]],
+            ['Bram', [{ name: 'Melee', short: '3 → 4', exact: null }]]
+        ]);
+        const row = q('[data-summary-hero="h1"][data-skill-id="mining"]');
+        expect(row.closest('[data-summary-hero-group]').getAttribute('data-summary-hero-group')).toBe('h1');
+    });
+
+    it('fights are grouped by hero: each enemy beaten with its count, most first, then the knock-outs and what they cost', () => {
+        start();
+        finish(fullResult());
+        expect(groupsIn('fights')).toEqual([
+            ['Bram', [
+                { name: 'Fixture Wolf', short: '×7', exact: '×7' },
+                { name: 'Knocked out', short: '×2', exact: null }
+            ]],
+            ['Aela', [
+                { name: 'Fixture Rock', short: '×2', exact: '×2' },
+                { name: 'Fixture Wolf', short: '×2', exact: '×2' }
+            ]]
+        ]);
+        const wolf = q('[data-summary-hero-group="h2"] [data-type-id="fixture_cu_wolf"]');
+        expect(wolf.getAttribute('data-tip')).toBe('Defeated Fixture Wolf 7 times');
+        expect(wolf.querySelector('[data-item-bar-sprite] img')).not.toBeNull();
+        const ko = q('[data-summary-knockout="h2"]');
+        expect(ko.textContent).toContain('Lost: Copper Sword');
+        expect(ko.querySelector('[data-glyph="down"]')).not.toBeNull();
+        const panel = q('[data-catch-up-summary]').textContent;
+        for (const gone of ['won', 'lost ·', 'Used', 'Drops', 'Fixture Meal', 'Fixture Elixir', 'Defeats']) expect(panel).not.toContain(gone);
+    });
+
     it('a knock-out the news did not hear still shows, from the fights\' own count', () => {
         start();
         const r = emptyResult();
         r.summary.wounded = [{ heroId: 'h1', heroName: 'Aela', times: 1 }];
         finish(r);
-        expect(barText(q('[data-summary-section="knockouts"] [data-hero-id="h1"]'))).toEqual({ name: 'Aela', short: '×1', exact: null });
-        expect(sectionsIn('news')).toEqual(['knockouts']);
+        expect(sectionsIn('heroes')).toEqual(['fights']);
+        expect(groupsIn('fights')).toEqual([['Aela', [{ name: 'Knocked out', short: '×1', exact: null }]]]);
     });
 
-    it('level-ups and Tokens used up', () => {
+    it('a summary recorded before wins were counted by hero lists its fights under no hero', () => {
+        start();
+        const r = fullResult();
+        r.summary.fightsWon = { total: 11, byEnemy: { fixture_cu_wolf: 9, fixture_cu_rock: 2 } };
+        finish(r);
+        expect(groupsIn('fights')).toEqual([
+            [null, [{ name: 'Fixture Wolf', short: '×9', exact: '×9' }, { name: 'Fixture Rock', short: '×2', exact: '×2' }]],
+            ['Bram', [{ name: 'Knocked out', short: '×2', exact: null }]]
+        ]);
+    });
+
+    it('Tokens used up stand under the events', () => {
         start();
         finish(fullResult());
-        const level = (hero, skill) => barText(q(`[data-summary-hero="${hero}"][data-skill-id="${skill}"]`));
-        expect(level('h1', 'mining')).toEqual({ name: 'Aela Mining', short: '50 → 51', exact: null });
-        expect(level('h1', 'logging')).toEqual({ name: 'Aela Logging', short: '12 → 15', exact: null });
-        expect(level('h2', 'melee')).toEqual({ name: 'Bram Melee', short: '3 → 4', exact: null });
         expect(bar('depleted', 'data-type-id', 'fixture_cu_rock')).toEqual({ name: 'Fixture Rock', short: '×3', exact: '×3' });
     });
 
-    it('the fights are only each enemy and its kill count, most first; won, lost, used and drops are gone', () => {
+    it('events: Ongoing and Past, one row per kind with just its count', () => {
         start();
-        finish(fullResult());
-        const kills = [...q('[data-summary-section="kills"]').querySelectorAll('[data-item-bar]')];
-        expect(kills.map(barText)).toEqual([
-            { name: 'Fixture Wolf', short: '×9', exact: '×9' },
-            { name: 'Fixture Rock', short: '×2', exact: '×2' }
+        const r = fullResult();
+        r.summary.events = [
+            { instanceId: 'a', typeId: 'fixture_cu_rock', name: 'Fixture Fair', ended: 'time_up' },
+            { instanceId: 'b', typeId: 'fixture_cu_rock', name: 'Fixture Fair', ended: 'time_up' },
+            { instanceId: 'c', typeId: 'fixture_cu_rock', name: 'Fixture Fair', ended: 'demolished' },
+            { instanceId: 'd', typeId: 'fixture_cu_rock', name: 'Fixture Fair', ended: null },
+            { instanceId: 'e', typeId: 'fixture_cu_wolf', name: 'Fixture Raid', ended: null }
+        ];
+        finish(r);
+        expect(sectionsIn('events')).toEqual(['ongoingEvents', 'pastEvents', 'depleted']);
+        const rowsOf = (id) => [...q(`[data-summary-section="${id}"]`).querySelectorAll('[data-item-bar]')].map(barText);
+        expect(text('[data-summary-section="ongoingEvents"] [data-summary-heading]')).toBe('Ongoing events');
+        expect(text('[data-summary-section="pastEvents"] [data-summary-heading]')).toBe('Past events');
+        expect(rowsOf('ongoingEvents')).toEqual([
+            { name: 'Fixture Fair', short: '×1', exact: '×1' },
+            { name: 'Fixture Raid', short: '×1', exact: '×1' }
         ]);
-        expect(kills[0].getAttribute('data-tip')).toBe('Defeated Fixture Wolf 9 times');
-        expect(kills[0].querySelector('[data-item-bar-sprite] img')).not.toBeNull();
+        expect(rowsOf('pastEvents')).toEqual([{ name: 'Fixture Fair', short: '×3', exact: '×3' }]);
         const panel = q('[data-catch-up-summary]').textContent;
-        for (const gone of ['won', 'lost ·', 'Used', 'Drops', 'Fixture Meal', 'Fixture Elixir']) expect(panel).not.toContain(gone);
-        expect(q('[data-summary-fight-tally]')).toBeNull();
-        expect(q('[data-summary-pill]')).toBeNull();
+        for (const gone of ['expired', 'Expired', 'demolished', 'still here', 'Leaves in']) expect(panel).not.toContain(gone);
     });
 
-    it('a return with nothing to say: both columns say so in one muted line, and no zeros', () => {
+    it('a return with nothing to say: each column says so in one muted line, and no zeros', () => {
         start(45 * MIN);
         finish(emptyResult());
-        expect(text('[data-summary-away]')).toBe('You were away 45m 0s');
+        expect(text('[data-summary-away]')).toBe('45m');
         expect(sectionsIn('items')).toEqual(['items']);
-        expect(sectionsIn('news')).toEqual(['news']);
+        expect(sectionsIn('heroes')).toEqual(['heroes']);
+        expect(sectionsIn('events')).toEqual(['events']);
         expect(text('[data-summary-column="items"] [data-summary-empty]')).toBe('No items gained or spent.');
-        expect(text('[data-summary-column="news"] [data-summary-empty]')).toBe('No other news.');
+        expect(text('[data-summary-column="heroes"] [data-summary-empty]')).toBe('No level-ups or fights.');
+        expect(text('[data-summary-column="events"] [data-summary-empty]')).toBe('No events.');
         expect(q('[data-catch-up-summary] [data-item-bar]')).toBeNull();
         expect(q('[data-catch-up-summary]').textContent).not.toMatch(/\b0\b/);
     });
@@ -332,14 +422,7 @@ describe('"While you were away"', () => {
         const r = emptyResult();
         r.summary.levelUps = [{ heroId: 'h1', heroName: 'Aela', skillId: 'mining', skillName: 'Mining', from: 3, to: 4 }];
         finish(r);
-        expect(sectionsIn('news')).toEqual(['levels']);
-    });
-
-    it('says how much past the 24 h cap was not played', () => {
-        start(30 * HOUR);
-        finish({ ...emptyResult(), awayMs: 30 * HOUR, simulatedMs: 24 * HOUR, droppedMs: 6 * HOUR });
-        expect(text('[data-summary-away]')).toBe('You were away 1d 6h');
-        expect(text('[data-summary-dropped]')).toBe('6h 0m past the 1d 0h limit was skipped.');
+        expect(sectionsIn('heroes')).toEqual(['levels']);
     });
 
     it('nothing else closes it: a click on the backdrop or the panel leaves it', () => {
@@ -356,7 +439,7 @@ describe('"While you were away"', () => {
         finish(fullResult());
         start(90 * 1000, false);
         finish({ ...emptyResult(), awayMs: 90 * 1000, show: false });
-        expect(text('[data-summary-away]')).toBe('You were away 3h 12m');
+        expect(text('[data-summary-away]')).toBe('3h 12m');
     });
 });
 
@@ -371,10 +454,14 @@ describe('the summary\'s Item Bars and columns', () => {
             const list = section.querySelector('[data-summary-list]');
             expect(list.className, id).not.toMatch(/\bgrid\b/);
             expect(list.children.length, id).toBeGreaterThan(0);
-            for (const child of list.children) expect(child.hasAttribute('data-item-bar'), id).toBe(true);
+            // A bar, or a hero's group of bars under their name.
+            const rowsOf = (el) => (el.hasAttribute('data-summary-hero-group')
+                ? [...el.children].filter(c => !c.hasAttribute('data-summary-hero-head'))
+                : [el]);
+            for (const child of [...list.children].flatMap(rowsOf)) expect(child.hasAttribute('data-item-bar'), id).toBe(true);
         }
-        // 4 items; 1 knock-out, 1 Bank full, 2 recipes, 1 first find, 3 level-ups, 1 used up, 2 enemies.
-        expect(bars()).toHaveLength(15);
+        // 4 items, 1 first find, 1 Bank full; 3 level-ups, 3 enemies by hero and 1 knock-out, 2 recipes; 1 used up.
+        expect(bars()).toHaveLength(16);
     });
 
     it('an item\'s bar is the Token inspection\'s: its sprite zooms on hover, its count is short until hovered', () => {
@@ -398,11 +485,11 @@ describe('the summary\'s Item Bars and columns', () => {
         finish(fullResult());
         const panel = q('[data-catch-up-summary]');
         const width = Number(panel.className.match(/\bw-\[(\d+)rem\]/)?.[1]);
-        // Two columns of about the old one's width, and under 1366 px wide at 16 px a rem.
-        expect(width).toBeGreaterThanOrEqual(48);
+        // Three columns, and under 1366 px wide at 16 px a rem.
+        expect(width).toBeGreaterThanOrEqual(60);
         expect(width * 16).toBeLessThan(1366 - 32);
         expect(panel.className).toContain('max-w-full');
-        for (const id of ['items', 'news']) {
+        for (const id of ['items', 'heroes', 'events']) {
             const list = q(`[data-summary-column="${id}"] [data-scroll-list]`);
             expect(list, id).not.toBeNull();
             expect(list.className, id).toContain('[scrollbar-width:none]');
@@ -419,15 +506,15 @@ describe('the summary\'s Item Bars and columns', () => {
         start();
         finish(fullResult());
         const animated = () => document.querySelectorAll('[data-catch-up-summary] .catch-up-row-in');
-        // The bars and the 8 headings.
-        expect(animated().length).toBe(bars().length + 8);
+        // The bars, the 7 headings and the 4 hero names (2 over level-ups, 2 over fights).
+        expect(animated().length).toBe(bars().length + 7 + 4);
         const delays = bars().map(r => parseFloat(r.style.animationDelay));
         expect(delays[1]).toBeGreaterThan(delays[0]);
         expect(delays[2]).toBeGreaterThan(delays[1]);
         act(() => { vi.advanceTimersByTime(5000); });
         expect(animated().length).toBe(0);
         expect(bars().every(r => !r.style.animationDelay)).toBe(true);
-        expect(bars()).toHaveLength(15);
+        expect(bars()).toHaveLength(16);
     });
 });
 
@@ -631,7 +718,7 @@ describe('a second time away while the summary is open', () => {
         vi.mocked(CatchUp.undoSince).mockReturnValue(Date.now() - 5 * HOUR - 30_000);
         start();
         finish({ ...fullResult(), awayMs: 2 * HOUR, savedAt: began });
-        expect(text('[data-summary-away]')).toBe('You were away 2h 0m');
+        expect(text('[data-summary-away]')).toBe('2h');
         expect(text('[data-summary-undo-since]')).toBe('Load as I left it goes back 5h 0m, to before an earlier time away.');
         act(() => { fireEvent.click(q('[data-summary-undo]')); });
         expect(text('[data-summary-confirm="undo"]')).toContain('Load the game as you left it 5h 0m ago? Everything since then is lost.');
@@ -700,16 +787,18 @@ describe('how an item\'s net is reckoned (itemChanges)', () => {
 });
 
 describe('the wording of time away', () => {
-    it('counts up like a stopwatch, in the one time spelling', () => {
+    it('counts up like a stopwatch, in hours and never days, zero parts dropped', () => {
         expect(catchUpTitle(45 * MIN + 59 * 1000)).toBe('Catching up on 45m 59s away');
         expect(catchUpTitle(3 * HOUR + 12 * MIN + 59 * 1000)).toBe('Catching up on 3h 12m away');
-        expect(catchUpTitle(30 * HOUR)).toBe('Catching up on 1d 6h away');
+        expect(catchUpTitle(24 * HOUR)).toBe('Catching up on 24h away');
+        expect(catchUpTitle(30 * HOUR)).toBe('Catching up on 30h away');
         expect(catchUpTitle(20 * 1000)).toBe('Catching up on 20s away');
     });
 
     it('the capped case', () => {
         expect(summaryView({ awayMs: 30 * HOUR, droppedMs: 6 * HOUR, summary: null }).droppedText)
-            .toBe('6h 0m past the 1d 0h limit was skipped.');
+            .toBe('6h past the 24h limit was skipped.');
+        expect(summaryView({ awayMs: 30 * HOUR, droppedMs: 6 * HOUR, summary: null }).awayText).toBe('24h');
         expect(summaryView({ awayMs: 3 * HOUR, droppedMs: 0, summary: null }).droppedText).toBeNull();
     });
 });
@@ -720,7 +809,7 @@ describe('a summary the game was closed on, offered again', () => {
     it('shows the same summary with both choices, and says why it is back', () => {
         offerAgain();
         expect(q('[data-catch-up-summary]')).not.toBeNull();
-        expect(text('[data-summary-away]')).toBe('You were away 3h 12m');
+        expect(text('[data-summary-away]')).toBe('3h 12m');
         expect(text('[data-summary-again]')).toBe('You closed the game before choosing, so here it is again.');
         expect(q('[data-summary-close]')).not.toBeNull();
         expect(q('[data-summary-undo]')).not.toBeNull();
@@ -740,7 +829,7 @@ describe('a summary the game was closed on, offered again', () => {
         expect(q('[data-catch-up-summary]')).toBeNull();
         expect(q('[data-catch-up-bar]')).not.toBeNull();
         finish({ ...fullResult(), awayMs: HOUR });
-        expect(text('[data-summary-away]')).toBe('You were away 1h 0m');
+        expect(text('[data-summary-away]')).toBe('1h');
         expect(q('[data-summary-again]')).toBeNull();
     });
 

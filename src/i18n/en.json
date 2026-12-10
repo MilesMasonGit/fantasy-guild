@@ -733,18 +733,15 @@
     "catchUp": {
         "title": "While you were away",
         "away": "You were away {time}",
+        "ringTip": "A full ring is {limit} away, the most time that is caught up",
         "items": {
             "title": "Items",
             "empty": "No items gained or spent.",
-            "gained": "Gained {count}",
-            "spent": "Spent {count}",
-            "onMat": "{count} still waiting on the mat",
-            "onMatMark": "Waiting on the mat"
+            "tip": "{name} {amount}"
         },
         "news": {
-            "title": "News",
-            "empty": "No other news.",
-            "knockouts": "Defeats",
+            "heroesEmpty": "No level-ups or fights.",
+            "knockedOut": "Knocked out",
             "lost": "Lost: {items}",
             "fled": "Fled, losing nothing",
             "broken": "Broken",
@@ -757,11 +754,9 @@
             "mastery": "Mastery",
             "depleted": "Tokens used up",
             "events": "Events",
-            "leavesIn": "Leaves in {time}",
-            "eventState": {
-                "here": "Still here",
-                "hereCount": "{n} still here"
-            },
+            "eventsEmpty": "No events.",
+            "ongoingEvents": "Ongoing events",
+            "pastEvents": "Past events",
             "kills": "Fights",
             "killTip": {
                 "one": "Defeated {enemy} once",

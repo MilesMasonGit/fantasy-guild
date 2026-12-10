@@ -468,7 +468,6 @@ describe('⭐ time away: a hero whose tool breaks just stops, and the summary sa
         expect(view.broken).toEqual([{
             key: `${ids.heroId}|${AXE}`, heroId: ids.heroId, heroName: heroRec(ids.heroId).name, itemId: AXE, name: 'Test Brittle Axe', times: 1
         }]);
-        expect(view.hasNews).toBe(true);
         expect(InventoryManager.getItemCount(WOOD) + SpriteLayer.countOnBoard(WOOD)).toBe(1);
         expect(rosterAlertOf(ids.heroId)).toBe(ROSTER_ALERT.ACT);
     });
