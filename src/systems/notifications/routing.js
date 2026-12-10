@@ -404,7 +404,8 @@ export function deliverCatchUpNews(news) {
         const fled = row.times > 0 && row.fled === row.times;
         Banners.push({
             kind: fled ? 'fled' : 'knockout',
-            groupKey: `catch_up_${fled ? 'fled' : 'knockouts'}:${batch}`,
+            // One per hero: each rises over its own hero.
+            groupKey: `catch_up_${fled ? 'fled' : 'knockouts'}:${batch}:${row.heroId}`,
             parts: fled ? { heroes: [row.heroName] } : { heroes: [row.heroName], lost: row.lost || [] },
             sprite: heroSprite(row.heroId),
             subjects: row.heroId ? [{ type: 'hero', id: row.heroId }] : []

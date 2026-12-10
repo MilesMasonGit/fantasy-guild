@@ -39,10 +39,19 @@ export function addLevelUp(list, { skillName, newLevel, unlocks = null }) {
 const NONE = Object.freeze([]);
 let byHero = new Map();
 const listeners = new Set();
+let version = 0;
 
 function emit() {
+    version++;
     for (const l of listeners) l();
 }
+
+/** Every change to anyone's bubbles, for what stands over them (the hero banners). */
+export function subscribeHeroBarBubbles(listener) {
+    return subscribe(listener);
+}
+
+export const heroBarBubblesVersion = () => version;
 
 /** One hero's bubbles, oldest first (the same array until it changes). */
 export function bubblesOf(heroId) {

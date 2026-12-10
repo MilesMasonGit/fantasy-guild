@@ -10,6 +10,8 @@
  * `pointsTo`: a kind whose click takes the player to its Token on the mat and pulses its outline
  * (from the World Map or the Guild Hall, back to the mat first), and which also shows on those two
  * screens (`BannerStack`'s `away`).
+ * `aboutHero`: a kind about one hero, which rises over that hero in the hero bar and sinks back
+ * into that hero's list (`banners.js`); every other kind sits at the top centre.
  * `kept`: a kind the save keeps while it is unclicked, shown again at the next start (`ui.banners`).
  * A save problem is not kept: it speaks of the run that raised it.
  * A Bank-full or stack-full banner carries its items' ids (`itemIds`) beside their names, so it can
@@ -47,6 +49,7 @@ function recipeList(recipes) {
 export const BANNER_KINDS = Object.freeze({
     recipe: {
         tone: TONE.MILESTONE,
+        aboutHero: true,
         text: ({ heroes = [], recipes = [] }) => ({
             title: t(recipes.length > 1 ? 'bannerTitle.recipes' : 'bannerTitle.recipe'),
             line: `${nameList(heroes)} unlocked ${recipeList(recipes)}`
@@ -55,6 +58,7 @@ export const BANNER_KINDS = Object.freeze({
     },
     hero: {
         tone: TONE.MILESTONE,
+        aboutHero: true,
         text: ({ heroes = [] }) => ({
             title: t(heroes.length > 1 ? 'bannerTitle.heroes' : 'bannerTitle.hero'),
             line: `${nameList(heroes)} joined the guild`
@@ -92,6 +96,7 @@ export const BANNER_KINDS = Object.freeze({
     // list cannot say who lost what.
     knockout: {
         tone: TONE.PROBLEM,
+        aboutHero: true,
         kept: true,
         text: (parts) => {
             const { heroes = [] } = parts;
@@ -122,6 +127,7 @@ export const BANNER_KINDS = Object.freeze({
     // Valiant: a hero brought down where a shrine's Valiant reached fled instead, losing nothing.
     fled: {
         tone: TONE.PROBLEM,
+        aboutHero: true,
         kept: true,
         text: ({ heroes = [] }) => ({
             title: t('bannerTitle.fled'),

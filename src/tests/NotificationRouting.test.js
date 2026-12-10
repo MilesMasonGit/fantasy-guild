@@ -446,7 +446,7 @@ describe('after time away: the catch-up\'s news, handed over', () => {
         expect(sounds).toEqual([BANNER_SOUND.milestone, BANNER_SOUND.problem, BANNER_SOUND.problem]);
     });
 
-    it('⭐ two heroes knocked out in a short absence share one banner that says what each lost', () => {
+    it('⭐ two heroes knocked out in a short absence get a banner each, rising over their own hero', () => {
         finished(news({
             recipes: [],
             knockouts: [
@@ -457,11 +457,13 @@ describe('after time away: the catch-up\'s news, handed over', () => {
             finds: []
         }), false);
         const knockouts = Banners.getAll().filter(b => b.kind === 'knockout');
-        expect(knockouts).toHaveLength(1);
-        expect(knockouts[0].line).toBe('Aela and Bram were defeated and carried home. Aela lost: Iron Sword. Bram lost: 3 Shrimp.');
+        expect(knockouts.map(b => [b.heroId, b.line])).toEqual([
+            ['h1', 'Bram was carried home, injured. Lost: 3 Shrimp.'],
+            ['h0', 'Aela was carried home, injured. Lost: Iron Sword.']
+        ]);
     });
 
-    it('a long absence with no summary stays merged: one banner per kind, and no wall of stubs', () => {
+    it('a long absence with no summary stays merged: one banner per kind (a knock-out per hero), and no wall of stubs', () => {
         bankFull();
         const heroes = ['Aela', 'Bram', 'Cara', 'Dov', 'Eli'];
         const finds = Array.from({ length: 15 }, (_, i) => ({ itemId: `item_find_${i}`, count: i + 1 }));
@@ -471,9 +473,9 @@ describe('after time away: the catch-up\'s news, handed over', () => {
             bankFull: ['item_oak', 'item_stone', 'item_copper_ore'],
             finds
         }), false);
-        expect(kinds().sort()).toEqual(['bankFull', 'knockout', 'recipe']);
+        expect([...new Set(kinds())].sort()).toEqual(['bankFull', 'knockout', 'recipe']);
         expect(Banners.getAll().find(b => b.kind === 'recipe').line).toBe('Aela, Bram and 3 more unlocked 5 recipes: Dish 0, Dish 1, ...');
-        expect(Banners.getAll().find(b => b.kind === 'knockout').line).toBe('Aela, Bram and 3 more were defeated and carried home. Nothing was lost.');
+        expect(Banners.getAll().filter(b => b.kind === 'knockout').map(b => b.heroId).sort()).toEqual(['h0', 'h1', 'h2', 'h3', 'h4']);
         ItemStubs.flush();
         expect(ItemStubs.getStubs()).toHaveLength(MAX_FIND_STUBS);
         expect(ItemStubs.getStubs().every(s => s.isNew)).toBe(true);
