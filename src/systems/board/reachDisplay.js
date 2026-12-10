@@ -18,9 +18,11 @@ import { isEnemyCampType } from './SpawnerSystem.js';
 import * as BoardState from './BoardState.js';
 
 /**
- * Whether a Token shows the reach ring (and its dots) when hovered or dragged: an unbuilt
- * Foundation, a work camp, or a Token that acts on or depends on what is near it. A plain resource, a Map or the Guild Hall shows none, and nor does an enemy
- * camp (a spawner of enemies), whatever its rules: no enemy acts on what is near its camp.
+ * Whether a Token shows the reach ring (and its dots) when hovered or dragged: a work camp, or a
+ * Token that acts on or depends on what is near it. A plain resource, a Map or the Guild Hall shows
+ * none, and nor does an enemy camp (a spawner of enemies), whatever its rules: no enemy acts on what
+ * is near its camp. Nor does a Foundation: any Token can be moved anywhere, so where it stands
+ * decides nothing a ring could show.
  *
  * Three places say a Token cares, because content carries two generations of fields:
  * 1. its rules (`caresAboutNeighbours`)
@@ -29,9 +31,9 @@ import * as BoardState from './BoardState.js';
  */
 export function showsNearRing(typeId) {
     const def = getTokenType(typeId);
-    if (!def || isEnemyCampType(typeId)) return false;
-    // A Foundation shows the reach of whatever it will become; a work camp hands out work in it.
-    if (def.foundation || campOf(def)) return true;
+    if (!def || def.foundation || isEnemyCampType(typeId)) return false;
+    // A work camp hands out work in its reach.
+    if (campOf(def)) return true;
     if (caresAboutNeighbours(def)) return true;
     if (Object.keys(getProvidedTagsWithTiers(def)).length > 0) return true;
     return recipesForToken(def).some(recipe => contextTagsOf(recipe).length > 0);

@@ -13,8 +13,8 @@ const NEAR_RING_ATTRS = Object.freeze({ 'data-near-ring': 'true' });
 
 /**
  * The reach ring and its dots: **hitboxes are never drawn**, so a Token at rest is just its art.
- * The one standard ring appears only for a Token that uses reach (`showsNearRing`: a Foundation,
- * a work camp, a Token whose rules involve its neighbours), and only while the player is doing
+ * The one standard ring appears only for a Token that uses reach (`showsNearRing`: a work camp,
+ * a Token whose rules involve its neighbours; never a Foundation), and only while the player is doing
  * something with it:
  * * **resting** on one (`hoverRest.RING_REST_MS`, longer than the name's rest, so a sweep across
  * the mat brings up no rings): the ring sits on that Token's centre;

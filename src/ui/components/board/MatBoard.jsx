@@ -427,8 +427,8 @@ export const MatBoard = React.memo(function MatBoard({
 
 
 
-    // Only a Token that uses reach shows a ring (`showsNearRing`): a Foundation, a camp, a Token
-    // that acts on or depends on its neighbours.
+    // Only a Token that uses reach shows a ring (`showsNearRing`): a camp, a Token that acts on or
+    // depends on its neighbours.
     const hoveredCentre = useMemo(() => {
         const t = ringRest.tokenId ? tokens.find(k => k.id === ringRest.tokenId) : null;
         if (!t || !showsNearRing(t.typeId)) return null;
