@@ -32,6 +32,7 @@ import { boardScaleAt } from '../ui/components/base/TokenSprite.jsx';
 import { setAlphaMaskForTests } from '../ui/utils/alphaHitTest.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
 import { flagStatusLine } from '../ui/components/board/flagText.js';
+import { pointerOn, pointerOff, matOf } from './fixtures/matHover.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
     notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
@@ -437,7 +438,7 @@ describe('a worked Token, heroes, and a drag', () => {
         Orders.orderAt('h1', { x: 600, y: 400 });
         const { container } = mount();
         const name = () => heroFigure(container).querySelector('[data-token-name]');
-        fireEvent.mouseEnter(heroFigure(container));
+        pointerOn(heroFigure(container));
         later(RING_REST_MS - 10);
         expect(name()).toBeNull();
         later(10);
@@ -445,7 +446,7 @@ describe('a worked Token, heroes, and a drag', () => {
         expect(name().querySelector('[data-token-skill]')).toBeNull();
         expect(name().style.top).toContain('100%');
         expect(doingOf(container).textContent).toBe(flagStatusLine('h1'));
-        fireEvent.mouseLeave(heroFigure(container));
+        pointerOff(matOf(container));
         expect(name()).toBeNull();
     });
 
@@ -455,7 +456,7 @@ describe('a worked Token, heroes, and a drag', () => {
         Orders.orderAt('h1', { x: job.x, y: job.y });
         expect(Flags.statusOf('h1')).toMatchObject({ state: 'working', instanceId: job.id });
         const { container } = mount();
-        fireEvent.mouseEnter(heroFigure(container));
+        pointerOn(heroFigure(container));
         later(RING_REST_MS);
         expect(doingOf(container).textContent).toBe('Working: Fixture Producer');
         // Read again each second while rested on: the job goes, the line follows.
@@ -470,7 +471,7 @@ describe('a worked Token, heroes, and a drag', () => {
         Orders.orderAt('h1', { x: 600, y: 400 });
         Object.assign(GameState.state.heroes[0], { status: 'wounded', woundedRemainingMs: 192000, hp: { current: 20, max: 100 } });
         const { container } = mount();
-        fireEvent.mouseEnter(heroFigure(container));
+        pointerOn(heroFigure(container));
         later(RING_REST_MS);
         expect(doingOf(container).textContent).toBe('Healing 3m 12s');
         act(() => { GameState.state.heroes[0].woundedRemainingMs = 191000; });
@@ -484,7 +485,7 @@ describe('a worked Token, heroes, and a drag', () => {
         Orders.orderAt('h1', { x: 600, y: 400 });
         Orders.orderAt('h2', { x: 300, y: 400 });
         const { container } = mount();
-        fireEvent.mouseEnter(heroFigure(container));
+        pointerOn(heroFigure(container));
         renders.start();
         later(HOVER_REST_MS);
         renders.stop();

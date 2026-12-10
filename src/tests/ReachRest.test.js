@@ -18,6 +18,7 @@ import { MatFitProvider } from '../ui/components/board/MatFitContext.jsx';
 import { MatBoard } from '../ui/components/board/MatBoard.jsx';
 import { HOVER_REST_MS, RING_REST_MS } from '../ui/components/board/hoverRest.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
+import { pointerOn } from './fixtures/matHover.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
     notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
@@ -155,7 +156,7 @@ describe('a camp ring lit through a hero on the mat', () => {
         const figure = container.querySelector('[data-board-hero="h1"]');
         const campRing = () => container.querySelector(`[data-camp-ring="${camp.id}"]`);
 
-        fireEvent.mouseEnter(figure);
+        pointerOn(figure);
         expect(campRing()).toBeNull();
         later(HOVER_REST_MS);
         expect(campRing()).toBeNull();

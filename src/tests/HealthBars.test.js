@@ -23,6 +23,7 @@ import * as Placement from '../systems/board/Placement.js';
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import { restHover } from './fixtures/hoverRest.js';
+import { pointerOn, pointerOff, matOf } from './fixtures/matHover.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
     notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
@@ -357,11 +358,11 @@ describe('⭐ on the mat: the hero bar follows the hero’s health and the point
 
         vi.useFakeTimers();
         try {
-            fireEvent.mouseEnter(figure);
+            pointerOn(figure);
             expect(bar(container, 'hero')).toBeNull();
             restHover();
             expect(bar(container, 'hero')).not.toBeNull();
-            fireEvent.mouseLeave(figure);
+            pointerOff(matOf(container));
             expect(bar(container, 'hero')).toBeNull();
         } finally { vi.useRealTimers(); }
     });

@@ -1,13 +1,20 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach, vi } from 'vitest';
 import React from 'react';
-import { render, cleanup, act, fireEvent } from '@testing-library/react';
+import { render, cleanup, act } from '@testing-library/react';
+import { DndContext } from '@dnd-kit/core';
 import './fixtures/testTokens.js';
 import { GameState } from '../state/GameState.js';
 import * as SpriteLayer from '../systems/board/SpriteLayer.js';
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import { getItem } from '../config/registries/itemRegistry.js';
-import { SpriteLayerView, LOOT_TITLE_CLS } from '../ui/components/board/SpriteLayerView.jsx';
+import * as Flags from '../systems/board/Flags.js';
+import { matW, matH } from '../config/matGeometry.js';
+import { resetMatTuning } from '../config/matTuning.js';
+import { LOOT_TITLE_CLS } from '../ui/components/board/SpriteLayerView.jsx';
+import { MatBoard } from '../ui/components/board/MatBoard.jsx';
+import { clearMat } from './fixtures/mat.js';
+import { pointerOn, pointerOff, matOf } from './fixtures/matHover.js';
 import { LOOT_NAME_REST_MS, RING_REST_MS } from '../ui/components/board/hoverRest.js';
 import { t } from '../i18n/index.js';
 import { SPEECH_TONE } from '../ui/components/board/speechTone.js';
@@ -42,13 +49,28 @@ const nameOf = (id) => getItem(id)?.name || id;
 const at = (x, y) => ({ centre: { x, y } });
 const pileEl = (c) => c.querySelector('[data-item-sprite]');
 const piles = () => SpriteLayer.getSprites().filter(s => s.kind !== 'token');
+/** The mat drawn, its box the mat's own size, so a move onto bare mat is a point on it. */
+function mountMat() {
+    const view = render(h(DndContext, null, h(MatBoard)));
+    const root = matOf(view.container);
+    root.getBoundingClientRect = () => ({ left: 0, top: 0, width: matW(), height: matH(), right: matW(), bottom: matH(), x: 0, y: 0 });
+    return { ...view, root };
+}
+/** The pointer moves off the pile onto bare mat. */
+const moveOff = (container) => act(() => { pointerOff(matOf(container)); });
+const moveOn = (el) => act(() => { pointerOn(el); });
 
+beforeAll(() => Flags.init());
+afterAll(() => { Flags.teardown(); resetMatTuning(); });
 beforeEach(() => {
     vi.useFakeTimers();
+    resetMatTuning();
     GameState.initNew();
     InventoryManager.init();
     SpriteLayer.init();
     GameState.state.board.sprites = [];
+    clearMat();
+    GameState.state.heroes = [];
     outlines.clear();
     HTMLElement.prototype.animate = function () { return { cancel() {}, finished: Promise.resolve() }; };
 });
@@ -62,7 +84,7 @@ afterEach(() => {
 /** One pile of ore on the floor, drawn. */
 function onePile(qty = 2) {
     act(() => { SpriteLayer.addSprite('item', ORE, qty, at(400, 400)); });
-    const view = render(h(SpriteLayerView));
+    const view = mountMat();
     expect(pileEl(view.container)).not.toBeNull();
     return view;
 }
@@ -83,7 +105,7 @@ describe('⭐ floor loot on hover', () => {
     it('⭐ hovered: a white outline at once; nothing collected while the pointer stays', () => {
         const { container } = onePile();
         expect(outlines.get(nameOf(ORE))).toBeNull();
-        act(() => { fireEvent.mouseEnter(pileEl(container)); });
+        moveOn(pileEl(container));
         expect(outlines.get(nameOf(ORE))).toBe('hover');
         expect(pileEl(container).getAttribute('data-loot-hovered')).toBe('true');
         act(() => { vi.advanceTimersByTime(5000); });
@@ -93,7 +115,7 @@ describe('⭐ floor loot on hover', () => {
 
     it('⭐ its name after resting 0.4 s, not before', () => {
         const { container } = onePile();
-        act(() => { fireEvent.mouseEnter(pileEl(container)); });
+        moveOn(pileEl(container));
         act(() => { vi.advanceTimersByTime(LOOT_NAME_REST_MS - 1); });
         expect(container.querySelector('[data-loot-name]')).toBeNull();
         act(() => { vi.advanceTimersByTime(1); });
@@ -104,7 +126,7 @@ describe('⭐ floor loot on hover', () => {
 
     it('⭐ the title is small and plain: white, smaller than a Token name, no backing, no shimmer, above the pile', () => {
         const { container } = onePile();
-        act(() => { fireEvent.mouseEnter(pileEl(container)); });
+        moveOn(pileEl(container));
         act(() => { vi.advanceTimersByTime(LOOT_NAME_REST_MS); });
         const name = container.querySelector('[data-loot-name]');
         const cls = name.className;
@@ -124,7 +146,7 @@ describe('⭐ floor loot on hover', () => {
     it('a full Bank: the red bubble stands above the title, both shown', () => {
         fillBank();
         const { container } = onePile();
-        act(() => { fireEvent.mouseEnter(pileEl(container)); });
+        moveOn(pileEl(container));
         act(() => { vi.advanceTimersByTime(LOOT_NAME_REST_MS); });
         const bubble = container.querySelector('[data-loot-bank-full]');
         const name = container.querySelector('[data-loot-name]');
@@ -135,9 +157,9 @@ describe('⭐ floor loot on hover', () => {
     it('⭐ the flight starts as the pointer leaves: banked, gone from the floor, the outline and name with it', () => {
         const { container } = onePile(2);
         const el = pileEl(container);
-        act(() => { fireEvent.mouseEnter(el); });
+        moveOn(el);
         act(() => { vi.advanceTimersByTime(LOOT_NAME_REST_MS); });
-        act(() => { fireEvent.mouseLeave(el); });
+        moveOff(container);
         expect(piles()).toHaveLength(0);
         expect(InventoryManager.getItemCount(ORE)).toBe(2);
         expect(container.querySelector('[data-loot-name]')).toBeNull();
@@ -148,15 +170,14 @@ describe('⭐ floor loot on hover', () => {
             SpriteLayer.addSprite('item', ORE, 1, at(300, 300));
             SpriteLayer.addSprite('item', 'fixture_oak_wood', 1, at(900, 300));
         });
-        const { container } = render(h(SpriteLayerView));
+        const { container } = mountMat();
         const els = [...container.querySelectorAll('[data-item-sprite]')];
         expect(els).toHaveLength(2);
-        for (const el of els) {
-            act(() => {
-                fireEvent.mouseEnter(el);
-                fireEvent.mouseLeave(el);
-            });
-        }
+        // Straight from one pile onto the next, then off onto the mat.
+        act(() => {
+            for (const el of els) pointerOn(el);
+            pointerOff(matOf(container));
+        });
         expect(piles()).toHaveLength(0);
         expect(InventoryManager.getItemCount(ORE)).toBe(1);
         expect(InventoryManager.getItemCount('fixture_oak_wood')).toBe(1);
@@ -168,7 +189,7 @@ describe('⭐ floor loot on hover', () => {
         fillBank();
         const { container } = onePile();
         expect(container.querySelector('[data-loot-bank-full]')).toBeNull();
-        act(() => { fireEvent.mouseEnter(pileEl(container)); });
+        moveOn(pileEl(container));
         const bubble = container.querySelector('[data-loot-bank-full]');
         expect(bubble).not.toBeNull();
         expect(bubble.textContent).toBe(t('hoverMoment.lootBankFull'));
@@ -176,14 +197,14 @@ describe('⭐ floor loot on hover', () => {
         // The reason bubbles' red: the speech family's "can't" tone, the chamfer frame's red edition.
         expect(bubble.getAttribute('data-speech-tone')).toBe(SPEECH_TONE.CANT);
         expect(bubble.querySelector('.ui-frame-chamfer-red')).not.toBeNull();
-        act(() => { fireEvent.mouseLeave(pileEl(container)); });
+        moveOff(container);
         expect(piles()).toHaveLength(1);
         expect(container.querySelector('[data-loot-bank-full]')).toBeNull();
     });
 
     it('a pile the Bank can take says nothing of room', () => {
         const { container } = onePile();
-        act(() => { fireEvent.mouseEnter(pileEl(container)); });
+        moveOn(pileEl(container));
         expect(container.querySelector('[data-loot-bank-full]')).toBeNull();
     });
 });
