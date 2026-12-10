@@ -31,7 +31,6 @@ import { deriveTokenType } from '../config/registries/tokenTypeDerivation.js';
 import { TOKEN_TYPES } from '../config/registries/tokenConstants.js';
 import { STANDARD_REACH_U } from '../config/registries/reachRegistry.js';
 import { flagStatusLine, dockStatusLine } from '../ui/components/board/flagText.js';
-import { idleMomentOf } from '../ui/components/board/heroSpeech.js';
 import * as fixtures from '../../bench/fixtures.mjs';
 
 /**
@@ -331,7 +330,6 @@ describe('⭐ waiting at a camp', () => {
         expect(Flags.waitingOf(h.id)).toMatchObject({ instanceId: berry.id, kind: 'node' });
         expect(BoardRunner.isHeroIdle(h.id)).toBe(false);
         expect(flagStatusLine(h.id)).toBe('Waiting for HC Berry');
-        expect(idleMomentOf(Flags.waitingOf(h.id), 'HC Berry', { order: 'token' })).toBe(null);
         run(5000);
         expect(BoardState.workTokenOf(h.id)).toBe(berry.id);
     });
@@ -422,7 +420,6 @@ describe('⭐ an enemy camp: the hero hunts what it spawns', () => {
             expect(waited).toMatchObject({ instanceId: den.id, kind: 'spawn', typeId: 'hc_goblin' });
             expect(BoardRunner.isHeroIdle(h.id)).toBe(false);
             expect(flagStatusLine(h.id)).toBe('Waiting for HC Goblin');
-            expect(idleMomentOf(waited, 'HC Den', { order: 'token' })).toBe(null);
         }
         // The camp's clock starts once it has room: one whole interval later, the next.
         run(3500);

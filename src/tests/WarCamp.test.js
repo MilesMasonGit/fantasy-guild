@@ -29,7 +29,6 @@ import { resetMatTuning } from '../config/matTuning.js';
 import React from 'react';
 import { render, cleanup, act } from '@testing-library/react';
 import { flagStatusLine, rosterAlertOf } from '../ui/components/board/flagText.js';
-import { idleMomentOf, momentText } from '../ui/components/board/heroSpeech.js';
 import { HeroBubbleLayer } from '../ui/components/board/HeroBubbleLayer.jsx';
 import { cardLifecycle } from '../ui/components/board/tokenCard.js';
 import { marksFor } from '../ui/components/board/dragHints.js';
@@ -612,17 +611,8 @@ describe('⭐ between two fights a hero is never idle', () => {
     });
 });
 
-describe('⭐ what a War Camp hero says on going idle', () => {
-    it('"Nothing to fight here." at a War Camp; "Nothing to work here." anywhere else', () => {
-        expect(momentText.idle(true)).toBe('Nothing to fight here.');
-        expect(momentText.idle()).toBe('Nothing to work here.');
-        expect(idleMomentOf(null, null, { order: 'token', fights: true })).toMatchObject({ kind: 'idle', text: 'Nothing to fight here.' });
-        expect(idleMomentOf(null, null, { order: 'token' })).toMatchObject({ kind: 'idle', text: 'Nothing to work here.' });
-        // Waiting for another hero's fight is said the same at a War Camp.
-        expect(idleMomentOf({ kind: 'fight' }, 'WC Goblin', { order: 'token', fights: true }).text).toBe('Waiting for WC Goblin.');
-    });
-
-    it('through the mat speech layer: the War Camp hand says it once the reach is clear, never at a kill', () => {
+describe('⭐ a War Camp hero going idle says nothing', () => {
+    it('through the mat speech layer: nothing at a kill, nor once the reach is clear', () => {
         const [h] = newBoard();
         fixtures.placeAt('wc_war', CAMP.x, CAMP.y);
         const ids = [placeEnemy('wc_goblin', CAMP.x + 120, CAMP.y), placeEnemy('wc_goblin', CAMP.x, CAMP.y + 160)].map(t => t.id);
@@ -639,12 +629,12 @@ describe('⭐ what a War Camp hero says on going idle', () => {
         for (let t = 0; t < 180_000 && ids.some(id => BoardState.getTokenById(id)); t += 100) {
             GameLoop.runHandlers(100);
             act(() => { view.rerender(React.createElement(HeroBubbleLayer, { heroes: row() })); });
-            if (!early && /Nothing to (fight|work) here/.test(said())) early = said();
+            if (!early && /Nothing to (fight|work) here|Waiting for|Defeated/.test(said())) early = said();
         }
         expect(early).toBe(null);
         GameLoop.runHandlers(100);
         act(() => { view.rerender(React.createElement(HeroBubbleLayer, { heroes: row() })); });
-        expect(said()).toContain('Nothing to fight here.');
-        expect(said()).not.toContain('Nothing to work here.');
+        expect(ids.some(id => BoardState.getTokenById(id))).toBe(false);
+        expect(said()).not.toMatch(/Nothing to (fight|work) here|Waiting for|Defeated/);
     });
 });

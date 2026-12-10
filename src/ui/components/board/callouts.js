@@ -20,8 +20,6 @@ export const MAX_TOTAL = 24;
 export const calloutText = {
     spawned: (name) => t('callouts.spawned', { name }),
     demolished: (name) => t('callouts.demolished', { name }),
-    // A Token that ran out of charges and left the mat, said where it stood: "Oak Forest used up".
-    usedUp: (name) => t('messages.usedUp', { token: name }),
     // A Foundation handed back to the Shop: what came back, "Refunded 20 Oak Wood, 5 Stone".
     refunded: (lines) => (lines.length ? t('callouts.refunded', { lines: lines.join(', ') }) : t('callouts.refundedNone')),
     effect: (title) => title,
@@ -31,13 +29,8 @@ export const calloutText = {
     became: (name, cause) => t(cause === 'build' ? 'messages.built' : 'messages.became', { token: name }),
     // A status landing on a fighter, over their bar: "Venom!".
     statusLands: (statusId) => t('fight.float.lands', { status: EFFECTS[statusId]?.name || statusId }),
-    // A theft, over the camp robbed: "Stole 2 Wheat, 1 Milk from Cow Pasture", or the catch over its guard.
-    stole: (items, camp) => (items.length ? t('crime.stole', { items: items.join(', '), camp }) : t('crime.stoleNothing', { camp })),
-    caught: (camp) => t('crime.caught', { camp }),
     // A Laboratory's study, over the Token studied: "+3 Oak mastery".
-    studied: (xp, kind) => t('science.studied', { xp, kind }),
-    // A Summoned worker gone at no charges, said where it stood: "Summoned Small Slime is spent".
-    summonSpent: (name) => t('messages.summonSpent', { name })
+    studied: (xp, kind) => t('science.studied', { xp, kind })
 };
 
 /** Whether a fired effect's title names a status: in a fight its landing is said over whoever it lands on instead. */

@@ -392,7 +392,7 @@ function tryToSpawn(instance, def, random, ctx) {
     if (spawned && typeof ctx.arrived === 'function') ctx.arrived(spawned, ctx.overMs);
     if (spawned && ctx.overMs > 0 && typeof ctx.advance === 'function') ctx.advance(spawned, ctx.overMs, random);
 
-    // "! Spawned Oak Tree", said from the spawner.
+    // "Spawned Oak Tree!", said from the spawner.
     if (BoardState.getTokenById(landed.instanceId)) {
         EventBus.publish(BOARD_EVENTS.TOKEN_SPAWNED, {
             spawnerId: instance.id,

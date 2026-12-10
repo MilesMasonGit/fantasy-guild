@@ -423,7 +423,7 @@ describe('Bait is a Fishing recipe', () => {
 });
 
 describe('what the hero says', () => {
-    it('"Needs Fishing 20" for a lure above them, "No Cod here" for a lure the spot lacks', () => {
+    it('"Needs Fishing 20" for a lure above them; a lure the spot lacks says nothing', () => {
         vi.useFakeTimers();
         try {
             put('rc_lake');
@@ -433,11 +433,13 @@ describe('what the hero says', () => {
             InventoryManager.addItem('rc_cod_lure', 1);
             const { container } = render(h(HeroBubbleLayer, { heroes: ['high', 'absent'].map(onMat) }));
             act(() => { vi.advanceTimersByTime(10); });
-            Orders.orderAt('high', AT);
-            Orders.orderAt('absent', AT);
+            act(() => {
+                Orders.orderAt('high', AT);
+                Orders.orderAt('absent', AT);
+            });
             act(() => run(8_000));
             expect(bubbles(container, 'high')).toEqual(['Needs Fishing 20']);
-            expect(bubbles(container, 'absent')).toEqual(['No Cod here']);
+            expect(bubbles(container, 'absent')).toEqual([]);
         } finally {
             vi.useRealTimers();
         }

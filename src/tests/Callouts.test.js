@@ -12,12 +12,12 @@ import { HeroBubbleLayer } from '../ui/components/board/HeroBubbleLayer.jsx';
 import { CalloutLayer } from '../ui/components/board/CalloutLayer.jsx';
 import { CALLOUT_MS, calloutText, addCallout, MAX_PER_ANCHOR, MAX_TOTAL } from '../ui/components/board/callouts.js';
 import { SPAWN_MS } from '../ui/components/board/spawnMotion.js';
-import { BEATEN_TTL_MS } from '../ui/components/board/heroSpeech.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
 
 /**
- * Callouts instead of alerts: the quick popups (spawn, effect, refused drop), and what a hero
- * says (depletion, level-ups).
+ * Callouts instead of alerts: the quick popups (spawn, refund, refused drop), and the moments
+ * that say nothing (a Token used up, an enemy defeated, a Summoned worker spent, going idle,
+ * level-ups).
  */
 
 const h = React.createElement;
@@ -58,7 +58,7 @@ describe('the refund callout', () => {
 });
 
 describe('the spawn callout', () => {
-    it('says "! Spawned {name}" over the spawner as the new Token lands, and fades on its own', () => {
+    it('says "Spawned {name}!" over the spawner as the new Token lands, and fades on its own', () => {
         const forest = placeAt('fixture_producer', 600, 500);
         const { container } = render(h(CalloutLayer));
         act(() => {
@@ -69,8 +69,8 @@ describe('the spawn callout', () => {
         expect(container.querySelector('[data-callout]')).toBeNull();
         act(() => { vi.advanceTimersByTime(1); });
         const bubble = container.querySelector('[data-callout]');
-        expect(bubble.textContent).toBe('! Spawned Oak Tree');
-        expect(calloutText.spawned('Oak Tree')).toBe('! Spawned Oak Tree');
+        expect(bubble.textContent).toBe('Spawned Oak Tree!');
+        expect(calloutText.spawned('Oak Tree')).toBe('Spawned Oak Tree!');
         act(() => { vi.advanceTimersByTime(CALLOUT_MS + 50); });
         expect(container.querySelector('[data-callout]')).toBeNull();
     });
@@ -119,25 +119,16 @@ describe('callout stacking', () => {
     });
 });
 
-describe('a Summoned worker spent: a popup where it stood', () => {
-    it('"{name} is spent" over where it stood, gone by itself; one replaced on its Circle says nothing', () => {
+describe('a Summoned worker spent says nothing', () => {
+    it('no popup where it stood, whatever the reason it left', () => {
         const { container } = render(h(CalloutLayer));
-        act(() => {
-            EventBus.publish(BOARD_EVENTS.SUMMON_CHANGED, { heroId: 's1', typeId: 'k5_slime', change: 'left', reason: 'replaced', name: 'Summoned Small Slime', x: 300, y: 400 });
-        });
+        for (const reason of ['replaced', 'spent']) {
+            act(() => {
+                EventBus.publish(BOARD_EVENTS.SUMMON_CHANGED, { heroId: 's1', typeId: 'k5_slime', change: 'left', reason, name: 'Summoned Small Slime', x: 300, y: 400 });
+            });
+        }
         expect(container.querySelector('[data-callout]')).toBeNull();
-        act(() => {
-            EventBus.publish(BOARD_EVENTS.SUMMON_CHANGED, { heroId: 's1', typeId: 'k5_slime', change: 'spent', charges: 0, name: 'Summoned Small Slime' });
-        });
-        expect(container.querySelector('[data-callout]')).toBeNull();
-        act(() => {
-            EventBus.publish(BOARD_EVENTS.SUMMON_CHANGED, { heroId: 's1', typeId: 'k5_slime', change: 'left', reason: 'spent', name: 'Summoned Small Slime', x: 300, y: 400 });
-        });
-        const bubble = container.querySelector('[data-callout]');
-        expect(bubble.textContent).toBe('Summoned Small Slime is spent');
-        expect(bubble.parentElement.style.transform).toContain('translate(300px');
-        act(() => { vi.advanceTimersByTime(CALLOUT_MS + 50); });
-        expect(container.querySelector('[data-callout]')).toBeNull();
+        expect(calloutText.summonSpent).toBeUndefined();
     });
 });
 
@@ -163,41 +154,27 @@ describe('a Token used up: a popup where it stood', () => {
         expect(seen[0].exhaustedBy).toBeNull();
     });
 
-    it('a Token used up is a popup where it stood, "{name} used up", and no hero says it', () => {
+    it('a Token used up says nothing: no popup where it stood, and no hero says it', () => {
         const { container } = render(h('div', null, h(CalloutLayer), h(HeroBubbleLayer, { heroes })));
         later();
         act(() => {
             EventBus.publish(BOARD_EVENTS.TOKEN_DEPLETED, { instanceId: 'o', x: 420, y: 300, typeId: 'fixture_producer', exhaustedBy: 'h2' });
+            EventBus.publish(BOARD_EVENTS.TOKEN_DEPLETED, { instanceId: 'p', x: 520, y: 300, typeId: 'fixture_producer', exhaustedBy: null });
         });
-        const bubble = container.querySelector('[data-callout]');
-        expect(bubble.textContent).toBe('Fixture Producer used up');
-        expect(bubble.parentElement.style.transform).toContain('translate(420px');
-        expect(stackOf(container, 'h2')).toEqual([]);
-        expect(calloutText.usedUp('Oak Forest')).toBe('Oak Forest used up');
-        act(() => { vi.advanceTimersByTime(CALLOUT_MS + 50); });
-        expect(container.querySelector('[data-callout]')).toBeNull();
-    });
-
-    it('is said even when no hero used it up', () => {
-        const { container } = render(h('div', null, h(CalloutLayer), h(HeroBubbleLayer, { heroes })));
         later();
-        act(() => {
-            EventBus.publish(BOARD_EVENTS.TOKEN_DEPLETED, { instanceId: 'o', x: 420, y: 300, typeId: 'fixture_producer', exhaustedBy: null });
-        });
-        expect(container.querySelector('[data-callout]').textContent).toBe('Fixture Producer used up');
+        expect(container.querySelector('[data-callout]')).toBeNull();
         expect(container.querySelector('[data-hero-bubble]')).toBeNull();
+        expect(calloutText.usedUp).toBeUndefined();
     });
 
-    it('an enemy is not used up: the hero who beat it says "{name} Defeated", and it goes by itself', () => {
+    it('an enemy defeated says nothing either: no popup, and the hero who beat it is quiet', () => {
         const { container } = render(h('div', null, h(CalloutLayer), h(HeroBubbleLayer, { heroes })));
         later();
         act(() => {
             EventBus.publish(BOARD_EVENTS.TOKEN_DEPLETED, { instanceId: 'e', x: 420, y: 300, typeId: 'fixture_enemy', exhaustedBy: 'h2' });
         });
+        later();
         expect(container.querySelector('[data-callout]')).toBeNull();
-        expect(stackOf(container, 'h2')).toEqual(['Fixture Enemy Defeated']);
-        expect(stackOf(container, 'h1')).toEqual([]);
-        act(() => { vi.advanceTimersByTime(BEATEN_TTL_MS + 600); });
         expect(stackOf(container, 'h2')).toEqual([]);
     });
 });
@@ -215,15 +192,14 @@ describe('level-ups on the mat', () => {
 });
 
 describe('a hero left with no work in range', () => {
-    it('says "Nothing to work here." once, over their head, and it goes by itself', () => {
+    it('says nothing on going idle: no "Nothing to work here."', () => {
         const { container, rerender } = render(h(HeroBubbleLayer, { heroes }));
         later();
-        // Still by the Token their order names: not a hero with no task.
+        // Still by the Token their order names: not a hero with no task, so no Idle bubble either.
         const idle = heroes.map(x => (x.heroId === 'h1' ? { ...x, state: 'idle', jobId: 'job_1' } : x));
         rerender(h(HeroBubbleLayer, { heroes: idle }));
-        expect(stackOf(container, 'h1')).toEqual(['Nothing to work here.']);
-        expect(stackOf(container, 'h2')).toEqual([]);
-        act(() => { vi.advanceTimersByTime(5000 + 600); });
+        later();
         expect(stackOf(container, 'h1')).toEqual([]);
+        expect(stackOf(container, 'h2')).toEqual([]);
     });
 });

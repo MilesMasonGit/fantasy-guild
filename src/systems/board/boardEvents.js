@@ -235,7 +235,7 @@ export const BOARD_EVENTS = {
 
     /**
      * A spawner put a new Token on the mat. Payload: `{
-     * spawnerId, instanceId, typeId, name }`: the callout "! Spawned {name}" is said from the
+     * spawnerId, instanceId, typeId, name }`: the callout "Spawned {name}!" is said from the
      * spawner. A thief's catch says its guard's arrival on top of the camp with no `name`: it hops
      * out of the camp, and the catch is said once, as the theft (`Thefts.setGuard`).
      */

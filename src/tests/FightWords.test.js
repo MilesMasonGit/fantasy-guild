@@ -146,10 +146,10 @@ describe('Defeated, for winning and losing', () => {
         expect(bannerText('fled', { heroes: ['Kira'] })).toEqual({ title: 'Fled!', line: 'Kira fled the fight and went home to heal. Nothing was lost.' });
     });
 
-    it('the banner and the hero who won say Defeated', () => {
+    it('the banner says Defeated; the hero who won says nothing', () => {
         expect(bannerText('knockout', { heroes: ['Aela'], lost: [] }).title).toBe('Defeated!');
         expect(bannerText('knockout', { heroes: ['Aela', 'Bram'], losses: [] }).line).toBe('Aela and Bram were defeated and carried home. Nothing was lost.');
-        expect(momentText.beaten('Goblin')).toBe('Goblin Defeated');
+        expect(momentText.beaten).toBeUndefined();
     });
 
     it('⚠️ no player-facing string says knock-out or knocked out', () => {

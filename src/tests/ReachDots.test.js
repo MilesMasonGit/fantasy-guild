@@ -157,8 +157,8 @@ const dotsOf = (self) => reachDotsAt(self, reachTargets(self.typeId, self)).map(
 const ids = (...tokens) => tokens.map(t => t.id).sort();
 
 describe('which Tokens use reach', () => {
-    it('an unbuilt Foundation and a work camp show the ring', () => {
-        expect(showsNearRing('rdot_foundation')).toBe(true);
+    it('a work camp shows the ring; a Foundation never does', () => {
+        expect(showsNearRing('rdot_foundation')).toBe(false);
         expect(showsNearRing('rdot_camp')).toBe(true);
         expect(showsNearRing('rdot_tree')).toBe(false);
     });
@@ -334,12 +334,12 @@ describe('MatRings: the ring and its dots', () => {
         expect(targets).toHaveBeenCalledTimes(1);
     });
 
-    it('carrying a Foundation from the Shop: its ring shows, and no dots, since no building is chosen yet', () => {
+    it('carrying a Foundation from the Shop: no ring and no dots', () => {
         placeAt('rdot_tree', 500, 500);
         const payload = { kind: DRAG_KIND.TOKEN, typeId: 'rdot_foundation', from: null };
         const { container } = rings({ payload, pointer: { x: 450, y: 500 } });
         grow();
-        expect(container.querySelector('[data-near-ring]')).not.toBeNull();
+        expect(container.querySelector('[data-near-ring]')).toBeNull();
         expect(dotIds(container)).toEqual([]);
     });
 
