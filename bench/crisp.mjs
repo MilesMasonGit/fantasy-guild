@@ -21,14 +21,15 @@
 //                                        every judgement is in device pixels. At a dpr other than 1
 //                                        only the art-pixel check and the moving cases run
 //   --moving-only, --no-moving           only the moving cases (brief 1080), or none of them;
-//   --moving=walk,pan-atlas              only these moving cases (rest, spots, walk, drag, pan-hall
-//                                        with sky and glide-hall, pan-atlas, pan-codex with glide-codex)
+//   --moving=walk,pan-atlas              only these moving cases (rest, spots, walk, drag, wiggle,
+//                                        pan-hall with sky and glide-hall, pan-atlas, pan-codex with
+//                                        glide-codex)
 //   --off=ambientBirds,ambientClouds     drawing switches off on the stress board (`?off=`), to
 //                                        tell a case's change from the mat's own life passing by
 //
 // The moving cases (`browser/movingCases.mjs`, brief 1080) run last, on a new guild made by real
 // clicks (the shipped mat): every picture at rest, the hero on 48 sub-pixel spots, the hero
-// walking, a Token carried a device pixel a step, the Hall's star map, the Atlas and the
+// walking, a Token carried a device pixel a step, a worked Redberry Bush wiggling, the Hall's star map, the Atlas and the
 // Encyclopedia chart dragged a device pixel a step, the Hall's drifting sky and the two glides.
 // Each is a count of faults (a texel drawn thin or thick, or resampled) to drive to zero.
 //

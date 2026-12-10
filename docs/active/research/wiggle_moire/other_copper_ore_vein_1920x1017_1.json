@@ -1,0 +1,411 @@
+{
+  "args": {
+    "width": 1920,
+    "height": 1017,
+    "dpr": 1,
+    "label": "other_copper_ore_vein",
+    "type": "token_copper_ore_vein",
+    "phases": false,
+    "port": 5409,
+    "keepHero": false,
+    "fits": [],
+    "tool": "item_copper_pickaxe"
+  },
+  "tag": "other_copper_ore_vein_1920x1017_1",
+  "chrome": "Chrome/158.0.8127.109",
+  "live": {
+    "seen": [
+      {
+        "t": 0,
+        "v": "translate(-2.35294px, -2.35294px)"
+      },
+      {
+        "t": 13,
+        "v": "translate(2.35294px, 2.35294px)"
+      },
+      {
+        "t": 68,
+        "v": "translate(-2.35294px, 0px)"
+      },
+      {
+        "t": 116,
+        "v": "translate(2.35294px, 0px)"
+      },
+      {
+        "t": 307,
+        "v": "translate(0px, 0px)"
+      },
+      {
+        "t": 867,
+        "v": "translate(-2.35294px, 2.35294px)"
+      },
+      {
+        "t": 909,
+        "v": "translate(2.35294px, -2.35294px)"
+      },
+      {
+        "t": 964,
+        "v": "translate(-2.35294px, -2.35294px)"
+      },
+      {
+        "t": 1012,
+        "v": "translate(2.35294px, 2.35294px)"
+      },
+      {
+        "t": 1062,
+        "v": "translate(-2.35294px, 0px)"
+      },
+      {
+        "t": 1109,
+        "v": "translate(2.35294px, 0px)"
+      },
+      {
+        "t": 1164,
+        "v": "translate(0px, 0px)"
+      },
+      {
+        "t": 1861,
+        "v": "translate(-2.35294px, 2.35294px)"
+      },
+      {
+        "t": 1915,
+        "v": "translate(2.35294px, -2.35294px)"
+      },
+      {
+        "t": 1964,
+        "v": "translate(-2.35294px, -2.35294px)"
+      },
+      {
+        "t": 2012,
+        "v": "translate(2.35294px, 2.35294px)"
+      },
+      {
+        "t": 2061,
+        "v": "translate(-2.35294px, 0px)"
+      },
+      {
+        "t": 2109,
+        "v": "translate(2.35294px, 0px)"
+      },
+      {
+        "t": 2170,
+        "v": "translate(0px, 0px)"
+      },
+      {
+        "t": 2867,
+        "v": "translate(-2.35294px, 2.35294px)"
+      },
+      {
+        "t": 2916,
+        "v": "translate(2.35294px, -2.35294px)"
+      },
+      {
+        "t": 2964,
+        "v": "translate(-2.35294px, -2.35294px)"
+      }
+    ],
+    "willChange": "contents",
+    "hit": "jitter",
+    "unit": null
+  },
+  "liveShots": {
+    "tally": {
+      "exact": 121
+    },
+    "byPose": {
+      "x0.000": {
+        "exact": 84
+      },
+      "x-2.353": {
+        "exact": 22
+      },
+      "x2.353": {
+        "exact": 15
+      }
+    }
+  },
+  "fit": 0.85,
+  "step": 2,
+  "art": {
+    "left": 1308.140625,
+    "top": 166.1875,
+    "width": 128,
+    "height": 128,
+    "nw": 64,
+    "src": "/assets/tokens/ore/t_ore_vein_copper.png",
+    "boxLeft": "1383.71px",
+    "boxTop": "116.706px",
+    "frac": 0.140625,
+    "fracY": 0.1875
+  },
+  "natural": {
+    "label": "natural place",
+    "frac": [
+      0.1406,
+      0.1875
+    ],
+    "boxLeft": "1383.71px",
+    "real": [
+      {
+        "pose": "rest",
+        "transform": "",
+        "devicePx": 0,
+        "exact": 1,
+        "off": 0,
+        "opaque": 8100,
+        "at": [
+          12,
+          12
+        ],
+        "movedPx": [
+          0,
+          0
+        ],
+        "diffFromRestMoved": 0,
+        "changedInPlace": 0
+      },
+      {
+        "pose": "x-2.353",
+        "transform": "translate(-2.35294px, -2.35294px)",
+        "devicePx": -2,
+        "exact": 1,
+        "off": 0,
+        "opaque": 8100,
+        "at": [
+          10,
+          10
+        ],
+        "movedPx": [
+          -2,
+          -2
+        ],
+        "diffFromRestMoved": 0,
+        "changedInPlace": 0.6602
+      },
+      {
+        "pose": "x-2.353",
+        "transform": "translate(-2.35294px, 0px)",
+        "devicePx": -2,
+        "exact": 1,
+        "off": 0,
+        "opaque": 8100,
+        "at": [
+          10,
+          12
+        ],
+        "movedPx": [
+          -2,
+          0
+        ],
+        "diffFromRestMoved": 0,
+        "changedInPlace": 0.5773
+      },
+      {
+        "pose": "x-2.353",
+        "transform": "translate(-2.35294px, 2.35294px)",
+        "devicePx": -2,
+        "exact": 1,
+        "off": 0,
+        "opaque": 8100,
+        "at": [
+          10,
+          14
+        ],
+        "movedPx": [
+          -2,
+          2
+        ],
+        "diffFromRestMoved": 0,
+        "changedInPlace": 0.5931
+      },
+      {
+        "pose": "x0.000",
+        "transform": "translate(0px, 0px)",
+        "devicePx": 0,
+        "exact": 1,
+        "off": 0,
+        "opaque": 8100,
+        "at": [
+          12,
+          12
+        ],
+        "movedPx": [
+          0,
+          0
+        ],
+        "diffFromRestMoved": 0,
+        "changedInPlace": 0
+      },
+      {
+        "pose": "x2.353",
+        "transform": "translate(2.35294px, 2.35294px)",
+        "devicePx": 2,
+        "exact": 1,
+        "off": 0,
+        "opaque": 8100,
+        "at": [
+          14,
+          14
+        ],
+        "movedPx": [
+          2,
+          2
+        ],
+        "diffFromRestMoved": 0,
+        "changedInPlace": 0.6602
+      },
+      {
+        "pose": "x2.353",
+        "transform": "translate(2.35294px, 0px)",
+        "devicePx": 2,
+        "exact": 1,
+        "off": 0,
+        "opaque": 8100,
+        "at": [
+          14,
+          12
+        ],
+        "movedPx": [
+          2,
+          0
+        ],
+        "diffFromRestMoved": 0,
+        "changedInPlace": 0.5773
+      },
+      {
+        "pose": "x2.353",
+        "transform": "translate(2.35294px, -2.35294px)",
+        "devicePx": 2,
+        "exact": 1,
+        "off": 0,
+        "opaque": 8100,
+        "at": [
+          14,
+          10
+        ],
+        "movedPx": [
+          2,
+          -2
+        ],
+        "diffFromRestMoved": 0,
+        "changedInPlace": 0.5931
+      }
+    ],
+    "coded": [
+      {
+        "pose": "rest",
+        "verdict": "exact",
+        "runs": 15624,
+        "faults": 0,
+        "blendShare": 0,
+        "lengths": {
+          "2": 15624
+        }
+      },
+      {
+        "pose": "x-2.353",
+        "verdict": "exact",
+        "runs": 15624,
+        "faults": 0,
+        "blendShare": 0,
+        "lengths": {
+          "2": 15624
+        }
+      },
+      {
+        "pose": "x-2.353",
+        "verdict": "exact",
+        "runs": 15624,
+        "faults": 0,
+        "blendShare": 0,
+        "lengths": {
+          "2": 15624
+        }
+      },
+      {
+        "pose": "x-2.353",
+        "verdict": "exact",
+        "runs": 15624,
+        "faults": 0,
+        "blendShare": 0,
+        "lengths": {
+          "2": 15624
+        }
+      },
+      {
+        "pose": "x0.000",
+        "verdict": "exact",
+        "runs": 15624,
+        "faults": 0,
+        "blendShare": 0,
+        "lengths": {
+          "2": 15624
+        }
+      },
+      {
+        "pose": "x2.353",
+        "verdict": "exact",
+        "runs": 15624,
+        "faults": 0,
+        "blendShare": 0,
+        "lengths": {
+          "2": 15624
+        }
+      },
+      {
+        "pose": "x2.353",
+        "verdict": "exact",
+        "runs": 15624,
+        "faults": 0,
+        "blendShare": 0,
+        "lengths": {
+          "2": 15624
+        }
+      },
+      {
+        "pose": "x2.353",
+        "verdict": "exact",
+        "runs": 15624,
+        "faults": 0,
+        "blendShare": 0,
+        "lengths": {
+          "2": 15624
+        }
+      }
+    ]
+  },
+  "loop": [
+    {
+      "v": "translate(0px, 0px)",
+      "ms": 560
+    },
+    {
+      "v": "translate(-2.35294px, 2.35294px)",
+      "ms": 42
+    },
+    {
+      "v": "translate(2.35294px, -2.35294px)",
+      "ms": 55
+    },
+    {
+      "v": "translate(-2.35294px, -2.35294px)",
+      "ms": 48
+    },
+    {
+      "v": "translate(2.35294px, 2.35294px)",
+      "ms": 50
+    },
+    {
+      "v": "translate(-2.35294px, 0px)",
+      "ms": 47
+    },
+    {
+      "v": "translate(2.35294px, 0px)",
+      "ms": 55
+    }
+  ],
+  "groundArtAt": [
+    12,
+    12
+  ]
+}

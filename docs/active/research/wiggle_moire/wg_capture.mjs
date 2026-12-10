@@ -16,8 +16,15 @@
 //     (`exact`), or not (`uneven`: runs of other lengths), or resampled (`blended`).
 // The box is then stood on 16 phases a sixteenth of a device px apart across (and 16 down), as a
 // Token's fractional place on the mat puts it, and every pose judged again.
-// Heroes, the work bar and the chips are hidden while capturing (they stand over the bush's edges).
-// Writes `<label>_<window>_<dpr>_strip.png` (rest and each pose, 4x, nearest) and `.json` here.
+// Before that, `live`: the coded bush shot as fast as shots come for 4 s with the game running.
+// `--fits=WxH,…` then resizes the window to each size and judges every pose again at that fit.
+// `--type=token_oak_tree --tool=item_copper_woodaxe`: another Token, the hero given the tool first.
+// `--no-phases` skips the phases.
+// Heroes, the work bar, the chips and the bush's bubbles are hidden while capturing (they stand over
+// the bush's edges). Writes here: `<label>_<window>_<dpr>_strip.png` (rest and each pose, 4x,
+// nearest), `_wiggle_1x.gif` / `_4x.gif` (one loop of the captured frames at the game's timing),
+// `_rest.png`, `_ground.png` (the bush hidden) and `.json`.
+// Inside the desktop app: `node bench/crispApp.mjs --cases=wiggle` (its `wiggle` case).
 // ⚠️ Pixels compare only within one run. Starts its own dev server (port 5409) and headless Chrome,
 // and stops both on any way out.
 
@@ -48,6 +55,7 @@ function parseArgs(argv) {
         else if (k === 'port') a.port = Number(v);
         else if (k === 'keep-hero') a.keepHero = true;
         else if (k === 'fits') a.fits = v.split(',').filter(Boolean);
+        else if (k === 'tool') a.tool = v;
         else throw new Error(`unknown option --${k}`);
     }
     return a;
@@ -130,6 +138,37 @@ const parseTranslate = (s) => {
     return m ? { x: Number(m[1]), y: Number(m[2] || 0) } : { x: 0, y: 0 };
 };
 
+/**
+ * Live: the game running as the player sees it (hero swinging, chips flying), the worked Token's
+ * picture coded, shot as fast as shots come for `ms`; each shot judged, with the pose read just
+ * before it. The picture is put back after. Reads the page only: works inside the desktop app.
+ */
+async function liveShots(page, dpr, id, ms = 4000) {
+    const wrap = `document.querySelector('[data-hit-art="${id}"]')`;
+    await page.evaluate(CODED_ON({ scope: `[data-hit-art="${id}"]`, selector: 'img' }));
+    await sleep(200);
+    const tally = {};
+    const byPose = {};
+    let shots = 0;
+    try {
+        const until = Date.now() + ms;
+        while (Date.now() < until) {
+            const at = await page.evaluate(`(() => { const r = ${wrap}.querySelector('img').getBoundingClientRect(); return { x: r.left - 16, y: r.top - 16, width: r.width + 32, height: r.height + 32, v: ${wrap}.style.transform }; })()`);
+            const s = await grab(page, dpr, at);
+            const boxes = await page.evaluate(CODED_BOXES);
+            const v = judgeCoded(s, boxes[0], { dpr, margin: 2 });
+            shots++;
+            tally[v.verdict] = (tally[v.verdict] || 0) + 1;
+            const k = `x${parseTranslate(at.v).x.toFixed(3)}`;
+            byPose[k] = byPose[k] || {};
+            byPose[k][v.verdict] = (byPose[k][v.verdict] || 0) + 1;
+        }
+    } finally {
+        await page.evaluate(CODED_OFF);
+    }
+    return { shots, tally, byPose };
+}
+
 async function main() {
     const args = parseArgs(process.argv.slice(2));
     const tag = `${args.label}_${args.width}x${args.height}_${args.dpr}`;
@@ -151,6 +190,7 @@ async function main() {
             const id = els[0].dataset.tokenId;
             const t = g.BoardState.getTokenById(id);
             const hero = g.GameState.heroes[0];
+            ${args.tool ? `g.InventoryManager.addItem(${JSON.stringify(args.tool)}, 1); g.EquipmentManager.equipItem(hero.id, ${JSON.stringify(args.tool)});` : ''}
             const r = g.Orders.orderAt(hero.id, { x: t.x, y: t.y });
             return { id, x: t.x, y: t.y, hero: hero.id, order: r };
         })()`);
@@ -173,30 +213,8 @@ async function main() {
         console.log(`hit loop "${live.hit}", will-change ${live.willChange}; transforms written: ${distinct.join(' | ')}`);
         console.log(`timeline (ms): ${live.seen.map(s => `${s.t}:${parseTranslate(s.v).x.toFixed(3)}`).join(' ')}`);
 
-        // Live: the game running as the player sees it (hero swinging, chips flying), the bush coded,
-        // shot as fast as shots come for 4 s; each shot judged, with the pose read just before it.
-        {
-            await page.evaluate(CODED_ON({ scope: `[data-hit-art="${pick.id}"]`, selector: 'img' }));
-            await sleep(200);
-            const tally = {};
-            const byPose = {};
-            let shots = 0;
-            const until = Date.now() + 4000;
-            while (Date.now() < until) {
-                const at = await page.evaluate(`(() => { const r = ${wrap}.querySelector('img').getBoundingClientRect(); return { x: r.left - 16, y: r.top - 16, width: r.width + 32, height: r.height + 32, v: ${wrap}.style.transform }; })()`);
-                const s = await grab(page, args.dpr, at);
-                const boxes = await page.evaluate(CODED_BOXES);
-                const v = judgeCoded(s, boxes[0], { dpr: args.dpr, margin: 2 });
-                shots++;
-                tally[v.verdict] = (tally[v.verdict] || 0) + 1;
-                const k = `x${parseTranslate(at.v).x.toFixed(3)}`;
-                byPose[k] = byPose[k] || {};
-                byPose[k][v.verdict] = (byPose[k][v.verdict] || 0) + 1;
-            }
-            await page.evaluate(CODED_OFF);
-            out.liveShots = { shots, tally, byPose };
-            console.log(`live, the game running (hero, chips): ${shots} shots of the coded bush: ${JSON.stringify(tally)}; by the pose read before each: ${JSON.stringify(byPose)}`);
-        }
+        out.liveShots = await liveShots(page, args.dpr, pick.id);
+        console.log(`live, the game running (hero, chips): ${out.liveShots.shots} shots of the coded bush: ${JSON.stringify(out.liveShots.tally)}; by the pose read before each: ${JSON.stringify(out.liveShots.byPose)}`);
 
         // Freeze: the game, then every drawing clock, so nothing writes the wrapper but us.
         await page.evaluate(`(async () => {
@@ -205,7 +223,7 @@ async function main() {
             fc.setDrawingPaused(true);
             return true;
         })()`);
-        await page.evaluate(`(() => { const st = document.createElement('style'); st.id = 'wg-hide'; st.textContent = '${args.keepHero ? '' : '[data-board-hero], '}[data-work-bars], [data-work-bar-slot], [data-fx-chip] { visibility: hidden !important; }'; document.head.appendChild(st); return true; })()`);
+        await page.evaluate(`(() => { const st = document.createElement('style'); st.id = 'wg-hide'; st.textContent = '${args.keepHero ? '' : '[data-board-hero], '}[data-work-bars], [data-work-bar-slot], [data-fx-chip], [data-token-overlay="${pick.id}"] { visibility: hidden !important; }'; document.head.appendChild(st); return true; })()`);
         await sleep(600);
 
         // Poses: no transform at all (the bush at rest, unworked), then each transform the loop wrote,
@@ -300,6 +318,32 @@ async function main() {
         await sharp({ create: { width: W, height: H, channels: 4, background: { r: 24, g: 24, b: 28, alpha: 1 } } }).composite(comps).png().toFile(stripFile);
         console.log(`\nstrip: ${stripFile}`);
 
+        // The wiggle as the game plays it: one loop of the recorded timeline (from one rest to the
+        // next), each pose its captured frame, at 1x (as the screen shows it) and 4x.
+        const zeros = live.seen.map((s, i) => (parseTranslate(s.v).x === 0 && s.v ? i : -1)).filter(i => i >= 0);
+        if (zeros.length >= 2) {
+            const [i0, i1] = zeros;
+            const seq = [];
+            for (let k = i0; k < i1; k++) seq.push({ v: live.seen[k].v, ms: live.seen[k + 1].t - live.seen[k].t });
+            const shotOf = (v) => natural.shots.find(s => s.pose.v === v) || natural.shots[0];
+            for (const z of [1, 4]) {
+                const pngs = await Promise.all(seq.map(q => { const s = shotOf(q.v).shot; return sharp(s.png).resize({ width: s.width * z, height: s.height * z, kernel: 'nearest' }).png().toBuffer(); }));
+                const gif = path.join(here, `${tag}_wiggle_${z}x.gif`);
+                await sharp(pngs, { join: { animated: true } }).gif({ delay: seq.map(q => q.ms), loop: 0, effort: 10, dither: 0 }).toFile(gif);
+                console.log(`gif: ${gif} (${seq.map(q => `${parseTranslate(q.v).x.toFixed(2)}:${q.ms}ms`).join(' ')})`);
+            }
+            out.loop = seq;
+        }
+
+        // The ground under the bush with the bush hidden, for drawing other wiggles over it.
+        await page.evaluate(`(${wrap}.style.visibility = 'hidden', true)`);
+        await frames(page, 3);
+        const ground = await grab(page, args.dpr, clip);
+        fs.writeFileSync(path.join(here, `${tag}_ground.png`), ground.png);
+        await page.evaluate(`(${wrap}.style.visibility = '', true)`);
+        await frames(page, 2);
+        out.groundArtAt = [natural.shots[0].placed.ox, natural.shots[0].placed.oy];
+
         // Phases: the box stood a sixteenth of a device px at a time across, then down.
         if (args.phases) {
             const box = `document.querySelector('[data-token-art="true"][data-token-id="${pick.id}"]')`;
@@ -370,4 +414,4 @@ async function main() {
     }
 }
 
-main().then(() => process.exit(0), (err) => { console.error(err); process.exit(3); });
+main().then((code) => process.exit(code || 0), (err) => { console.error(err); process.exit(3); });

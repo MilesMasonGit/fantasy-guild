@@ -765,7 +765,12 @@ apart on each axis, the half included, from four places, with an animation sheet
 portrait; the hero cases give the new guild's first hero an animation sheet, since a sheet's frame is
 moved inside the box by a transform of its own and a box on a half device px drew its rows 1 and 3 px
 tall, 2026-12-03), `walk` (the hero walking to far bare ground it was dropped on, 4 s), `drag` (a Token carried a device pixel a
-step: its ghost; how often the ghost jumps more than 2 px is said, not judged), `sky` (the Hall's
+step: its ghost; how often the ghost jumps more than 2 px is said, not judged), `wiggle` (the first
+hero ordered onto a Redberry Bush and the game run until its hit loop plays, the farming sway on
+the finest art that wiggles; the bush shot as fast as shots come for 4 s with the hero swinging and
+the chips flying, a shot a fault when the bush is not drawn pixel for texel; the poses caught are
+said. In the app, a Token a hero already works. Brief 1210 Q5, 2026-12-10: 0 at 1920 × 1017, every
+pose, 32 sub-pixel places and 14 window sizes, and at 125 %, `docs/active/research/wiggle_moire/`), `sky` (the Hall's
 drifting stars, 8 shots, by the share of pixels in the star tile's own colours), `pan-hall`,
 `pan-atlas`, `pan-codex` (each view dragged a device pixel a step, 16 steps) and `glide-hall`,
 `glide-codex` (the sky gliding onto a picked star, the chart gliding back to its start after a drag

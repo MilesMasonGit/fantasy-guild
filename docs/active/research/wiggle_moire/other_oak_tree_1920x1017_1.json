@@ -1,0 +1,345 @@
+{
+  "args": {
+    "width": 1920,
+    "height": 1017,
+    "dpr": 1,
+    "label": "other_oak_tree",
+    "type": "token_oak_tree",
+    "phases": false,
+    "port": 5409,
+    "keepHero": false,
+    "fits": [],
+    "tool": "item_copper_woodaxe"
+  },
+  "tag": "other_oak_tree_1920x1017_1",
+  "chrome": "Chrome/158.0.8127.109",
+  "live": {
+    "seen": [
+      {
+        "t": 0,
+        "v": "translate(2.35294px, 0px)"
+      },
+      {
+        "t": 26,
+        "v": "translate(-2.35294px, 0px)"
+      },
+      {
+        "t": 277,
+        "v": "translate(0px, 0px)"
+      },
+      {
+        "t": 789,
+        "v": "translate(-4.70588px, 0px)"
+      },
+      {
+        "t": 843,
+        "v": "translate(4.70588px, 0px)"
+      },
+      {
+        "t": 904,
+        "v": "translate(-4.70588px, 0px)"
+      },
+      {
+        "t": 964,
+        "v": "translate(2.35294px, 0px)"
+      },
+      {
+        "t": 1025,
+        "v": "translate(-2.35294px, 0px)"
+      },
+      {
+        "t": 1086,
+        "v": "translate(0px, 0px)"
+      },
+      {
+        "t": 1783,
+        "v": "translate(-4.70588px, 0px)"
+      },
+      {
+        "t": 1843,
+        "v": "translate(4.70588px, 0px)"
+      },
+      {
+        "t": 1904,
+        "v": "translate(-4.70588px, 0px)"
+      },
+      {
+        "t": 1964,
+        "v": "translate(2.35294px, 0px)"
+      },
+      {
+        "t": 2025,
+        "v": "translate(-2.35294px, 0px)"
+      },
+      {
+        "t": 2092,
+        "v": "translate(0px, 0px)"
+      },
+      {
+        "t": 2789,
+        "v": "translate(-4.70588px, 0px)"
+      },
+      {
+        "t": 2849,
+        "v": "translate(4.70588px, 0px)"
+      },
+      {
+        "t": 2904,
+        "v": "translate(-4.70588px, 0px)"
+      },
+      {
+        "t": 2964,
+        "v": "translate(2.35294px, 0px)"
+      }
+    ],
+    "willChange": "contents",
+    "hit": "shake",
+    "unit": null
+  },
+  "liveShots": {
+    "tally": {
+      "exact": 113
+    },
+    "byPose": {
+      "x0.000": {
+        "exact": 78
+      },
+      "x-4.706": {
+        "exact": 16
+      },
+      "x4.706": {
+        "exact": 6
+      },
+      "x2.353": {
+        "exact": 6
+      },
+      "x-2.353": {
+        "exact": 7
+      }
+    }
+  },
+  "fit": 0.85,
+  "step": 2,
+  "art": {
+    "left": 280.5,
+    "top": 96.5,
+    "width": 128,
+    "height": 128,
+    "nw": 64,
+    "src": "/assets/tokens/forest/t_tree_oak.png",
+    "boxLeft": "174.706px",
+    "boxTop": "34.7059px",
+    "frac": 0.5,
+    "fracY": 0.5
+  },
+  "natural": {
+    "label": "natural place",
+    "frac": [
+      0.5,
+      0.5
+    ],
+    "boxLeft": "174.706px",
+    "real": [
+      {
+        "pose": "rest",
+        "transform": "",
+        "devicePx": 0,
+        "exact": 1,
+        "off": 0,
+        "opaque": 3416,
+        "at": [
+          13,
+          13
+        ],
+        "movedPx": [
+          0,
+          0
+        ],
+        "diffFromRestMoved": 0,
+        "changedInPlace": 0
+      },
+      {
+        "pose": "x-4.706",
+        "transform": "translate(-4.70588px, 0px)",
+        "devicePx": -4,
+        "exact": 1,
+        "off": 0,
+        "opaque": 3416,
+        "at": [
+          9,
+          13
+        ],
+        "movedPx": [
+          -4,
+          0
+        ],
+        "diffFromRestMoved": 0,
+        "changedInPlace": 0.5714
+      },
+      {
+        "pose": "x-2.353",
+        "transform": "translate(-2.35294px, 0px)",
+        "devicePx": -2,
+        "exact": 1,
+        "off": 0,
+        "opaque": 3416,
+        "at": [
+          11,
+          13
+        ],
+        "movedPx": [
+          -2,
+          0
+        ],
+        "diffFromRestMoved": 0,
+        "changedInPlace": 0.4801
+      },
+      {
+        "pose": "x0.000",
+        "transform": "translate(0px, 0px)",
+        "devicePx": 0,
+        "exact": 1,
+        "off": 0,
+        "opaque": 3416,
+        "at": [
+          13,
+          13
+        ],
+        "movedPx": [
+          0,
+          0
+        ],
+        "diffFromRestMoved": 0,
+        "changedInPlace": 0
+      },
+      {
+        "pose": "x2.353",
+        "transform": "translate(2.35294px, 0px)",
+        "devicePx": 2,
+        "exact": 1,
+        "off": 0,
+        "opaque": 3416,
+        "at": [
+          15,
+          13
+        ],
+        "movedPx": [
+          2,
+          0
+        ],
+        "diffFromRestMoved": 0,
+        "changedInPlace": 0.4801
+      },
+      {
+        "pose": "x4.706",
+        "transform": "translate(4.70588px, 0px)",
+        "devicePx": 4,
+        "exact": 1,
+        "off": 0,
+        "opaque": 3416,
+        "at": [
+          17,
+          13
+        ],
+        "movedPx": [
+          4,
+          0
+        ],
+        "diffFromRestMoved": 0,
+        "changedInPlace": 0.5714
+      }
+    ],
+    "coded": [
+      {
+        "pose": "rest",
+        "verdict": "exact",
+        "runs": 15624,
+        "faults": 0,
+        "blendShare": 0,
+        "lengths": {
+          "2": 15624
+        }
+      },
+      {
+        "pose": "x-4.706",
+        "verdict": "exact",
+        "runs": 15624,
+        "faults": 0,
+        "blendShare": 0,
+        "lengths": {
+          "2": 15624
+        }
+      },
+      {
+        "pose": "x-2.353",
+        "verdict": "exact",
+        "runs": 15624,
+        "faults": 0,
+        "blendShare": 0,
+        "lengths": {
+          "2": 15624
+        }
+      },
+      {
+        "pose": "x0.000",
+        "verdict": "exact",
+        "runs": 15624,
+        "faults": 0,
+        "blendShare": 0,
+        "lengths": {
+          "2": 15624
+        }
+      },
+      {
+        "pose": "x2.353",
+        "verdict": "exact",
+        "runs": 15624,
+        "faults": 0,
+        "blendShare": 0,
+        "lengths": {
+          "2": 15624
+        }
+      },
+      {
+        "pose": "x4.706",
+        "verdict": "exact",
+        "runs": 15624,
+        "faults": 0,
+        "blendShare": 0,
+        "lengths": {
+          "2": 15624
+        }
+      }
+    ]
+  },
+  "loop": [
+    {
+      "v": "translate(0px, 0px)",
+      "ms": 512
+    },
+    {
+      "v": "translate(-4.70588px, 0px)",
+      "ms": 54
+    },
+    {
+      "v": "translate(4.70588px, 0px)",
+      "ms": 61
+    },
+    {
+      "v": "translate(-4.70588px, 0px)",
+      "ms": 60
+    },
+    {
+      "v": "translate(2.35294px, 0px)",
+      "ms": 61
+    },
+    {
+      "v": "translate(-2.35294px, 0px)",
+      "ms": 61
+    }
+  ],
+  "groundArtAt": [
+    13,
+    13
+  ]
+}
