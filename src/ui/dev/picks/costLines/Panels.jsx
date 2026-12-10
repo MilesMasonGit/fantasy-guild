@@ -9,9 +9,9 @@ export const ITEM_ROWS = [
     { itemId: 'item_coins', need: 300, have: 2450 }
 ];
 export const SKILL_ROWS = [
-    { skillId: 'mining', name: 'Mining', need: 12, best: 15 },
-    { skillId: 'logging', name: 'Logging', need: 8, best: 5 },
-    { skillId: 'smithing', name: 'Smithing', need: 20, best: 12 }
+    { skillId: 'mining', need: 12, best: 15 },
+    { skillId: 'forestry', need: 8, best: 5 },
+    { skillId: 'smithing', need: 20, best: 12 }
 ];
 
 const headingCls = 'font-pixel ui-text-small uppercase tracking-wide text-white/60';
