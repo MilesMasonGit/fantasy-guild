@@ -61,7 +61,7 @@ export const HIT_ANIMATIONS = Object.freeze({
     bob: moves([
         { ms: 125, y: -1 }, { ms: 250, y: -2 }, { ms: 125, y: -1 }, { ms: 125, y: 0 },
         { ms: 125, y: 1 }, { ms: 125, y: 0 }
-    ]),
+    ], { devicePixelSteps: true }),
     sway: moves([
         { ms: 100, x: 1 }, { ms: 150, x: 2 }, { ms: 100, x: 1 }, { ms: 100, x: -1 },
         { ms: 150, x: -2 }, { ms: 100, x: -1 }
@@ -75,10 +75,10 @@ export const HIT_ANIMATIONS = Object.freeze({
     ]),
     pulse: moves([
         { ms: 90, y: -1 }, { ms: 90, y: 0 }, { ms: 90, y: -1 }
-    ]),
+    ], { devicePixelSteps: true }),
     thump: moves([
         { ms: 55, y: 1 }, { ms: 55, y: 2 }, { ms: 80, y: 1 }, { ms: 80, y: -1 }
-    ]),
+    ], { devicePixelSteps: true }),
     rustle: moves([
         { ms: 150, x: -1 }, { ms: 150, x: 1 }, { ms: 150, x: -1 }, { ms: 150, x: 0 }
     ]),
