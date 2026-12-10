@@ -68,6 +68,11 @@ it says "Beaten" and misses several lines).
 - **The hover target changes only when the cursor moves**: a hero idling
   across a Token you're hovering doesn't take the hover from it.
 
+### No radius circle on Foundations (T-947, owner 2026-12-10)
+- Since any Token can be moved anywhere, a **Foundation shows no reach
+  ring** (at rest, on hover or while dragged). Buildings that work or boost
+  in a reach keep theirs.
+
 ### Moiré in the wiggle (T-942)
 - The side-wiggle animation of Tokens like the Redberry Bush shows moiré.
   Find whether brief 1080's one-pixel rounding is skipped in that animation,
@@ -94,6 +99,7 @@ the recipe list (`RecipeList` in `TokenCard.jsx`), `OrderDragLine.jsx`,
 | Q3 | T-934 | **Loot's simple hover title** | builder-lite | 1160 P4 |
 | Q4 | T-943, T-944 | **Drag requirements**: one bubble, the hero bar's marks at 0.4 s, the Token's row, the recipe's level. The drag bench runs | builder | — |
 | Q6 | T-946 | **One hover at a time**: the top item wins; the target re-picked only on pointer moves (heroes, loot and Tokens alike) | builder-lite | 1170 O3 (heroes' hover) |
+| Q7 | T-947 | **No Foundation ring** (`MatRings.jsx` `showsNearRing`) | builder-lite | — |
 | Q5 | T-942 | **The wiggle's moiré**, found and fixed; the crisp bench judges it | builder | — |
 
 Q4 and Q5 can start at once; Q1 to Q3 after brief 1160's phases they touch.
