@@ -4,7 +4,7 @@ import { artRadiusOf } from '../../../config/matGeometry.js';
 import { getTokenType, tokenName } from '../../../config/registries/tokenRegistry.js';
 import { useDraggable } from '@dnd-kit/core';
 import { DRAG_KIND, DND_SURFACE } from '../../dnd/dragConstants.js';
-import { TokenSprite, TOKEN_SURFACE, boardScaleAt, tokenSizeFor, tokenArtSrc } from '../base/TokenSprite.jsx';
+import { TokenSprite, TOKEN_SURFACE, boardScaleAt, boardDeviceSteps, tokenSizeFor, tokenArtSrc } from '../base/TokenSprite.jsx';
 import { AnimatedEnemySprite } from './AnimatedEnemySprite.jsx';
 import { resolveEnemyAnimationPath } from '../../../utils/AssetManager.js';
 import { useMatFit } from './MatFitContext.jsx';
@@ -208,6 +208,7 @@ export const MatToken = React.memo(function MatToken({
      */
     const fit = useMatFit();
     const artScale = boardScaleAt(fit);
+    const deviceStep = boardDeviceSteps(fit);
     const artPx = tokenSizeFor(TOKEN_SURFACE.BOARD, typeId, artScale);
     const boxPx = tokenBoxPx(typeId, artPx);
     const boxHalf = boxPx / 2;
@@ -504,6 +505,7 @@ export const MatToken = React.memo(function MatToken({
                 active={strikes}
                 tokenX={x}
                 unit={artScale}
+                deviceStep={deviceStep}
                 flashOnMount={flashOnMount}
             >
                 {enemyAnimSrc ? (
@@ -530,7 +532,7 @@ export const MatToken = React.memo(function MatToken({
                 )}
             </TokenHitArt>
         );
-    }, [id, hitSkill, heroId, strikes, x, flashOnMount, enemyAnimSrc, walkFacing, label, artPx, outline, landing, typeId, artScale, stateSprite, floating]);
+    }, [id, hitSkill, heroId, strikes, x, flashOnMount, enemyAnimSrc, walkFacing, label, artPx, outline, landing, typeId, artScale, deviceStep, stateSprite, floating]);
 
     return (
         <>

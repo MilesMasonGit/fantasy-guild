@@ -3,7 +3,7 @@ import { cn } from '../../utils/cn.js';
 import * as BoardState from '../../../systems/board/BoardState.js';
 import { useTokenEvent } from './tokenEvents.js';
 import {
-    HIT_PERIOD_MS, STRIKE_DELAY_MS, buildHitKeyframes, hitAnimationFor, hitsOnAttack, knockbackDir, strikeStartTime
+    HIT_PERIOD_MS, STRIKE_DELAY_MS, buildHitKeyframes, hitAnimationFor, hitPoses, hitsOnAttack, knockbackDir, strikeStartTime
 } from './hitAnimations.js';
 import { ENGINE_EVENTS, UI_EVENTS } from '../../../systems/core/engineEvents.js';
 import { prefersReducedMotion } from './fx/pixelSteps.js';
@@ -28,7 +28,8 @@ export const TRANSFORM_FLASH_FRAMES = 3;
  * The Token's art, reacting to its hero's blows.
  * A wrapper round the sprite and nothing else, so only the art moves: the Token's point, its
  * round hit area (the box around this), its badges and its drag are untouched. Transforms in
- * whole art pixels (`unit` mat units each): no React render per hit.
+ * whole art pixels (`unit` mat units each), or whole device pixels for an animation that moves
+ * one at a time (`deviceStep` of them an art pixel, `hitPoses`): no React render per hit.
  * * **Work** (`skill` a work skill): while `heroId` works it and nothing is wrong (`active`),
  * poses looping on the shared sprite clock (`fx/clockPoses.js`), every loop starting on the hero's
  * strike frame (`strikeStartTime`), and a few chips in the colour of what is worked popping off
@@ -42,7 +43,7 @@ export const TRANSFORM_FLASH_FRAMES = 3;
  * The mat's other one-off effects on this Token (`fx/tokenFxPlay.js`) play inside it too.
  * Reduced motion: no movement; combat keeps its white flash.
  */
-export function TokenHitArt({ instanceId, skill, heroId = null, active = false, tokenX = null, unit = 1, flashOnMount = false, className, children }) {
+export function TokenHitArt({ instanceId, skill, heroId = null, active = false, tokenX = null, unit = 1, deviceStep = null, flashOnMount = false, className, children }) {
     const ref = React.useRef(null);
     const anim = React.useMemo(() => hitAnimationFor(skill), [skill]);
     const onAttack = !!anim && hitsOnAttack(skill);
@@ -57,7 +58,8 @@ export function TokenHitArt({ instanceId, skill, heroId = null, active = false, 
         const el = ref.current;
         if (!el || !anim || onAttack || !heroId || !active || prefersReducedMotion()) return undefined;
         const startAt = strikeStartTime(performance.now(), heroId);
-        const stopLoop = loopPoses(el, anim.poses, { startAt, periodMs: HIT_PERIOD_MS, unit });
+        const { poses, per } = hitPoses(anim, { step: deviceStep, periodMs: HIT_PERIOD_MS });
+        const stopLoop = loopPoses(el, poses, { startAt, periodMs: HIT_PERIOD_MS, unit: unit / per });
         const stopChips = isDrawn('tokenFx')
             ? startStrikeChips(el, {
                 skill,
@@ -75,7 +77,7 @@ export function TokenHitArt({ instanceId, skill, heroId = null, active = false, 
             stopLoop();
             stopChips?.();
         };
-    }, [anim, onAttack, heroId, active, unit, skill, instanceId]);
+    }, [anim, onAttack, heroId, active, unit, deviceStep, skill, instanceId]);
 
     // Combat: one flash and knockback per landed hit, on the hero's strike frame.
     const lastHit = React.useRef(null);
