@@ -101,11 +101,15 @@ function SkillLine({ skillId, level }) {
 
 /** The gap between two bubbles stacked over a Token, in plate pixels. */
 const SPEECH_GAP_PLATE_PX = 2;
+/** The skill icon in a Pick bubble, in plate pixels: its 16 art pixels at 2×, a drop bubble's sprite size. */
+export const PICK_ICON_PLATE_PX = 32;
 
 /**
  * TokenSpeech: what a Token says over its art, standing on its drawn top edge (`anchor`, mat units
- * down from the box's top): `pick`, the words of a choice still waiting ("Pick Recipe"), gold, at
- * rest and hovered; `reason` (`{ text, kind, severity, tone }`), why it is stopped ("Needs Copper
+ * down from the box's top): `pick` (`{ skill, words }`), a choice still waiting: the skill's icon
+ * and no words in a gold bubble, at rest and hovered, the one bubble here that takes the pointer
+ * (`onPick`, which opens the card on its list, and `onPickMenu` for a right-click, as on its Token;
+ * `words` are only its accessible name); `reason` (`{ text, kind, severity, tone }`), why it is stopped ("Needs Copper
  * Ore"), in its tone, at rest and hovered; and under them `drop` (the Token's most likely drop,
  * `dropBubble.js`), hovered.
  * The lowest bubble carries the tail down onto the art. Drawn in plate pixels (`u`, `plateUnit`).
@@ -114,12 +118,12 @@ const SPEECH_GAP_PLATE_PX = 2;
  * `x`, `y`: the Token's point, mat units (null while it walks). Where its speech stands is published
  * from them (`speechColumns.publishTokenSpeech`, nothing measured), so callouts and drag marks stand clear of it.
  */
-export function TokenSpeech({ instanceId, pick = null, reason = null, drop = null, dropProps = null, anchor, boxPx, u = 1, x = null, y = null }) {
+export function TokenSpeech({ instanceId, pick = null, onPick = null, onPickMenu = null, reason = null, drop = null, dropProps = null, anchor, boxPx, u = 1, x = null, y = null }) {
     const boxRef = useRef(null);
     const says = !!(pick || reason || drop);
     const foot = anchor - speechTailDrop(u);
     const dropKey = dropProps ? Object.values(dropProps).join(' ') : (drop ? 'drop' : '');
-    const key = `${pick || ''}|${reason?.text || ''}|${dropKey}`;
+    const key = `${pick?.skill || ''}${pick ? '*' : ''}|${reason?.text || ''}|${dropKey}`;
     useLayoutEffect(() => {
         if (!instanceId) return;
         const placed = says && boxRef.current && Number.isFinite(x) && Number.isFinite(y);
@@ -136,8 +140,19 @@ export function TokenSpeech({ instanceId, pick = null, reason = null, drop = nul
             style={{ left: 0, width: boxPx, bottom: boxPx - foot, gap: SPEECH_GAP_PLATE_PX * u }}
         >
             {pick && (
-                <SpeechFrame data-pick={pick} tone={SPEECH_TONE.ATTENTION} u={u} tail={!reason && !drop} className="pointer-events-none">
-                    <span className="ui-text-name block whitespace-nowrap font-bold leading-tight">{pick}</span>
+                <SpeechFrame
+                    data-pick={pick.skill || ''}
+                    role="button"
+                    aria-label={pick.words}
+                    tone={SPEECH_TONE.ATTENTION}
+                    u={u}
+                    tail={!reason && !drop}
+                    className="pointer-events-auto cursor-pointer leading-none"
+                    onClick={(e) => { e.stopPropagation(); onPick?.(); }}
+                    // A right-click on it is a right-click on its Token: the card, here on its list.
+                    onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); onPickMenu?.(); }}
+                >
+                    <SkillIcon skillId={pick.skill} size={PICK_ICON_PLATE_PX * u} />
                 </SpeechFrame>
             )}
             {reason && (

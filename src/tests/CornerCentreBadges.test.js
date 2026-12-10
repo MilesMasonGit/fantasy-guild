@@ -224,21 +224,29 @@ describe('on the mat', () => {
         expect(container.querySelector('img[src*="u_add_"]')).toBeNull();
     });
 
-    it('an unset station says "Pick Recipe" at rest, in gold, and no "!"; its only words until the pointer rests on it', () => {
+    it('⭐ an unset station shows its skill icon in a gold bubble at rest, no words and no "!"; a click on it opens its card', () => {
         vi.useFakeTimers();
         const bench = put('fixture_q2_bench');
-        const { container } = mount(h(MatBoard));
+        const onOpenRecipes = vi.fn();
+        const { container } = mount(h(MatBoard, { onOpenRecipes }));
         const o = overlay(container, bench.id);
 
         expect(o.querySelector('[data-problem-mark]')).toBeNull();
-        expect(pickOf(o).getAttribute('data-pick')).toBe('Pick Recipe');
+        expect(pickOf(o).getAttribute('data-pick')).toBe('fixture_q2_skill');
         expect(pickOf(o).getAttribute('data-speech-tone')).toBe('attention');
+        expect(pickOf(o).querySelector('img')).not.toBeNull();
         expect(o.querySelector('[data-alert-kind]')).toBeNull();
         expect(o.querySelector('[data-token-name]')).toBeNull();
-        expect(o.textContent).toBe('Pick Recipe');
-        // It takes no pointer: the card opens from the Token, by right-click.
+        expect(o.textContent).toBe('');
+        // The bubble alone takes the pointer; the rest of the speech lets it through to the Token.
         expect(o.querySelector('[data-token-speech]').className).toContain('pointer-events-none');
-        expect(o.querySelector('button')).toBeNull();
+        expect(pickOf(o).className).toContain('pointer-events-auto');
+        expect(pickOf(o).getAttribute('role')).toBe('button');
+        fireEvent.click(pickOf(o));
+        expect(onOpenRecipes).toHaveBeenCalledWith(bench.id);
+        // A right-click on it is a right-click on its Token: the card too.
+        fireEvent.contextMenu(pickOf(o));
+        expect(onOpenRecipes).toHaveBeenCalledTimes(2);
     });
 
     it('⭐ a blocked Token says why in one red reason bubble; worked, the same bubble', () => {
@@ -258,14 +266,14 @@ describe('on the mat', () => {
         expect(worked.querySelector('[data-work-bar]')).toBeNull();
     });
 
-    it('⭐ a Foundation: "Pick Building" at rest and through the rest, the same bubble; off the Token it stays, the name goes', () => {
+    it('⭐ a Foundation: its build skill icon at rest and through the rest, the same bubble; off the Token it stays, the name goes', () => {
         vi.useFakeTimers();
         const f = put('fixture_q2_foundation');
         const { container } = mount(h(MatBoard));
         const o = overlay(container, f.id);
         expect(o.querySelector('[data-problem-mark]')).toBeNull();
         const pick = pickOf(o);
-        expect(pick.getAttribute('data-pick')).toBe('Pick Building');
+        expect(pick.getAttribute('data-pick')).toBe('fixture_q2_build');
         hoverAt(container, f);
         expect(pickOf(o)).toBe(pick);
         expect(o.querySelector('[data-token-name]')).not.toBeNull();

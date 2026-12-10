@@ -52,7 +52,8 @@ const PLATE_POINTER = 'var(--plate-pointer, auto)';
  * the shared step clock; empty again on `CYCLE_COMPLETE`. Any engine alert on the worked Token
  * stops the cycle, so the bar holds there, grey.
  * - **The speech** over the art (`TokenSpeech`): a Token still waiting for its choice (a recipe,
- *   a build, a crop, a camp, a node) says so at all times, "Pick Recipe" (`pickWordsOf`); a Token
+ *   a build, a crop, a camp, a node) shows its skill's icon in a gold bubble at all times, a click on
+ *   it opening the card on its list (`gear.onClick`); a Token
  *   stopped says why at all times, in its one reason bubble ("Needs Copper Ore", "No room"), gold
  *   while it will clear by itself and red while only the player can clear it (`problemMark.js`);
  *   while the pointer rests on a Token, what it works toward (a Hideout's camp, a Laboratory's
@@ -269,7 +270,7 @@ export const TokenBubbles = ({
     const anchor = speechAnchor ?? (boxPx - (artPx ?? boxPx)) / 2;
     // A marked Token runs no recipe, so it waits for no choice.
     const waiting = !!gear?.show && !!gear.pulsing && !marked;
-    const pick = waiting ? pickWordsOf(gear, skill) : null;
+    const pick = waiting ? { skill, words: pickWordsOf(gear, skill) } : null;
     const pickSkill = waiting && isHovered && skill ? skill : null;
     // Resting on a Token: what it works toward, else its most likely drop (`dropBubble.js`).
     const dropShown = !!dropIds && hasBubbleSprite(dropIds);
@@ -305,6 +306,8 @@ export const TokenBubbles = ({
             <TokenSpeech
                 instanceId={instanceId}
                 pick={pick}
+                onPick={gear?.onClick}
+                onPickMenu={gear?.onMenu}
                 reason={reason}
                 drop={dropShown ? <BubbleSprites ids={dropIds} u={barUnit} /> : null}
                 dropProps={dropProps}

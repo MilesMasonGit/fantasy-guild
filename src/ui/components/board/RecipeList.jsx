@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
+import { ArrowScrollList } from '../base/ArrowScrollList.jsx';
 import { useEscapeLayer } from '../../utils/escapeLayers.js';
 import { cn } from '../../utils/cn.js';
 import { ItemIcon } from '../base/ItemIcon.jsx';
@@ -17,14 +18,17 @@ import { levelNeed } from '../../../systems/core/levelNeed.js';
 import { SkillIconText } from '../base/SkillIconText.jsx';
 import { getItem } from '../../../config/registries/itemRegistry.js';
 import { tokenName } from '../../../config/registries/tokenRegistry.js';
+import { GREY_OFF } from '../../utils/greys.js';
 
 /**
- * The recipe list a station's or Foundation's card flips to: one row per recipe, level first,
- * a hero-face divider at each permitted hero's level, the next locked recipes named but greyed, and a
- * search over inputs and outputs. One click on a row chooses it, except on an ingredient: that is
- * its own target (its own white outline, the row's goes out) and opens the ingredient's page in the
- * Encyclopedia, when the card gives `onLookUp`. Rows never wrap or cut off: the card grows to the
- * widest row, and the card's scroller takes the height.
+ * The recipe list a station's or Foundation's card flips to, output first: one row per recipe, its
+ * level, what it makes and that name; a hero-face divider at each permitted hero's level; the next
+ * locked recipes greyed with their level; a search over inputs and outputs. A click on a row picks
+ * it (gold) and the panel beside the list shows it: what it makes, what it consumes (have/need),
+ * what it requires, XP, cycle time and the Choose button, which chooses it. A locked recipe shows
+ * there too, its button greyed with the level it needs. An ingredient in the panel is its own link
+ * to its Encyclopedia page when the card gives `onLookUp`. The list scrolls by the thin arrows; the
+ * panel stays beside it.
  */
 
 const WHITE = 'var(--color-ui-white)';
@@ -33,6 +37,13 @@ const RED = 'var(--color-ui-red)';
 
 /** A hero's face: the 16 px head shot at 2×. */
 const FACE_PX = 32;
+/** The list column's least width, and the side panel's, in px: the recipe card is wider than the others. */
+export const RECIPE_LIST_MIN_PX = 220;
+export const RECIPE_PANEL_PX = 300;
+/** How tall the list column may grow before it scrolls by its arrows. */
+const LIST_MAX_HEIGHT = 'min(420px, 50vh)';
+/** One press of the list's arrows: about three rows. */
+const LIST_STEP_PX = 108;
 
 const qtyText = (min, max) => (min === max ? `${min}` : `${min}–${max}`);
 
@@ -41,11 +52,13 @@ const faceOf = (hero) => {
     return path ? (path.startsWith('/') ? path : `/${path}`) : null;
 };
 
-const OutputIcon = ({ out, dim = false }) => (
-    out.tokenId
-        ? <TokenSprite typeId={out.tokenId} surface={TOKEN_SURFACE.CATALOGUE} alt="" className={dim ? 'opacity-60' : undefined} />
-        : <ItemIcon item={out.itemId} size={32} title={null} className={dim ? 'opacity-60' : undefined} />
-);
+const OutputIcon = ({ out, dim = false, off = false }) => {
+    const cls = dim ? 'opacity-60' : undefined;
+    const icon = out.tokenId
+        ? <TokenSprite typeId={out.tokenId} surface={TOKEN_SURFACE.CATALOGUE} alt="" className={cls} />
+        : <ItemIcon item={out.itemId} size={32} title={null} className={cls} />;
+    return off ? <span data-grey="off" className="inline-flex shrink-0" style={{ filter: GREY_OFF }}>{icon}</span> : icon;
+};
 
 /** An output's hover: an item's full tooltip with `note` under it, else a built Token's name and `note`. */
 const OutputTip = ({ out, note = null, children }) => (out.tokenId
@@ -99,19 +112,19 @@ const RequirementBar = ({ req }) => {
     );
 };
 
-const OutputHeadline = ({ out }) => (
+const OutputHeadline = ({ out, off = false }) => (
     <OutputTip out={out}>
-        <span data-recipe-output={out.itemId || out.tokenId} className="inline-flex items-center gap-1 font-bold text-white">
-            <OutputIcon out={out} />
-            <span className="tabular-nums">{qtyText(out.min, out.max)}</span>
-            <span>{out.name}</span>
+        <span data-recipe-output={out.itemId || out.tokenId} className={cn('inline-flex items-center gap-1 font-bold', off ? 'text-gi-muted' : 'text-white')}>
+            <OutputIcon out={out} off={off} />
+            {(out.min !== 1 || out.max !== 1) && <span className="tabular-nums">{qtyText(out.min, out.max)}</span>}
+            <span className="whitespace-normal">{out.name}</span>
         </span>
     </OutputTip>
 );
 
 const Byproduct = ({ out }) => (
     <OutputTip out={out} note={out.chance != null ? `${chanceText(out.chance)} base chance each craft` : null}>
-        <span data-recipe-byproduct={out.itemId || out.tokenId} className="inline-flex items-center gap-0.5 ui-text-small text-gi-muted">
+        <span data-recipe-byproduct={out.itemId || out.tokenId} className="inline-flex items-center gap-1 ui-text-small text-gi-muted">
             <OutputIcon out={out} dim />
             <span>{out.name}</span>
             {out.chance != null && <span className="tabular-nums">{chanceText(out.chance)} base</span>}
@@ -155,38 +168,116 @@ const RecipeTime = ({ row }) => {
     );
 };
 
-const RecipeRow = ({ row, skill, crop = null, selected, onChoose, onLookUp }) => {
+/** A row's main output, read from the recipe as the panel reads it. */
+const mainOutputOf = (recipe) => {
+    const out = (recipe?.outputs || []).filter(o => (o?.itemId || o?.tokenId) && !o.currency);
+    const main = out.find(o => o?.chance == null || Number(o.chance) >= 100) || out[0] || null;
+    if (!main) return null;
+    return { itemId: main.tokenId ? null : main.itemId, tokenId: main.tokenId || null, name: main.tokenId ? tokenName(main.tokenId) : (getItem(main.itemId)?.name || main.itemId) };
+};
+
+/**
+ * One row of the list: the level, what it makes, its name. `picked`: shown in the panel (gold);
+ * `current`: the recipe the Token runs now (its level in gold). `locked`: no one in the guild can
+ * run it yet, greyed; it can still be picked to read it.
+ */
+const RecipeRow = ({ recipe, level, skill, picked, current = false, locked = false, onPick }) => {
     const [hover, setHover] = useState(false);
-    // The pointer on an ingredient link: the link is outlined, not the row.
-    const [onLink, setOnLink] = useState(false);
-    const rowLit = hover && !onLink;
+    const out = mainOutputOf(recipe);
+    const name = out?.name || recipe?.name || recipe?.id || '';
     return (
         <button
             type="button"
-            data-recipe-id={row.id}
-            data-recipe-selected={selected ? 'true' : undefined}
-            onClick={(e) => { e.stopPropagation(); onChoose(row.id); }}
+            data-recipe-id={locked ? undefined : recipe?.id}
+            data-recipe-locked={locked ? level : undefined}
+            data-recipe-row={recipe?.id}
+            data-recipe-picked={picked ? 'true' : undefined}
+            data-recipe-selected={current ? 'true' : undefined}
+            onClick={(e) => { e.stopPropagation(); onPick(); }}
             onPointerEnter={() => setHover(true)}
-            onPointerLeave={() => { setHover(false); setOnLink(false); }}
-            className={cn('flex items-center gap-2 px-1.5 py-0.5 text-left whitespace-nowrap cursor-pointer ui-text-body text-gi-text', selected && 'bg-gi-gold/15')}
+            onPointerLeave={() => setHover(false)}
+            className={cn(
+                'flex items-center gap-2 px-1.5 py-0.5 text-left whitespace-nowrap cursor-pointer ui-text-body',
+                locked ? 'text-gi-muted' : 'text-gi-text',
+                picked && 'bg-gi-gold/15'
+            )}
             style={{
-                outline: rowLit ? `2px solid ${WHITE}` : (selected ? `2px solid ${GOLD}` : 'none'),
+                outline: hover ? `2px solid ${WHITE}` : (picked ? `2px solid ${GOLD}` : 'none'),
                 outlineOffset: -2
             }}
         >
-            <RecipeLevel level={row.level} skill={skill}>
-                <span data-recipe-level className="w-6 shrink-0 text-right tabular-nums font-bold" style={selected ? { color: GOLD } : undefined}>{row.level}</span>
+            <RecipeLevel level={level} skill={skill}>
+                <span data-recipe-level className="w-6 shrink-0 text-right tabular-nums font-bold" style={current ? { color: GOLD } : undefined}>{level}</span>
             </RecipeLevel>
-            {row.inputs.map(i => <InputPill key={i.itemId} input={i} onLookUp={onLookUp} onHover={setOnLink} />)}
-            {row.requirements.map(r => <RequirementBar key={r.key} req={r} />)}
-            {(row.inputs.length > 0 || row.requirements.length > 0) && <span className="text-gi-muted">→</span>}
-            {row.main && <OutputHeadline out={row.main} />}
-            {row.byproducts.map(b => <Byproduct key={b.itemId || b.tokenId} out={b} />)}
-            <span className="flex-1" />
-            {crop && <CropTerms crop={crop} />}
-            {row.xp > 0 && <span data-recipe-xp className="ui-text-small text-gi-muted tabular-nums">+{countFull(row.xp)} XP</span>}
-            {row.durationMs > 0 && <RecipeTime row={row} />}
+            {out ? (
+                <OutputTip out={out}>
+                    <OutputIcon out={out} off={locked} />
+                </OutputTip>
+            ) : <span className="w-8 shrink-0" />}
+            <span data-recipe-name className="font-bold">{name}</span>
         </button>
+    );
+};
+
+/** A small caption over a part of the panel. */
+const PanelCaption = ({ children }) => (
+    <span className="ui-text-small text-gi-muted uppercase tracking-wide">{children}</span>
+);
+
+/**
+ * The panel beside the list: the picked recipe's specifics and its Choose button. `locked`: no one
+ * in the guild can run it yet; the button is greyed with the level it needs.
+ */
+const RecipePanel = ({ pickedEntry, row, skill, crop, current, locked, onChoose, onLookUp }) => {
+    const need = locked && skill ? levelNeed(skill, pickedEntry.level) : null;
+    return (
+        <div data-recipe-panel={row.id} data-recipe-panel-locked={locked ? 'true' : undefined} className="flex flex-col gap-2 p-2 bg-black/65 ui-text-body text-gi-text" style={{ width: RECIPE_PANEL_PX }}>
+            {row.main && <OutputHeadline out={row.main} off={locked} />}
+            {row.byproducts.length > 0 && (
+                <div className="flex flex-wrap gap-x-2 gap-y-1">
+                    {row.byproducts.map(b => <Byproduct key={b.itemId || b.tokenId} out={b} />)}
+                </div>
+            )}
+            {row.inputs.length > 0 && (
+                <div data-recipe-panel-inputs className="flex flex-col gap-1">
+                    <PanelCaption>{t('tokenCardView.recipeConsumes')}</PanelCaption>
+                    <div className="flex flex-wrap gap-x-2 gap-y-1">
+                        {row.inputs.map(i => <InputPill key={i.itemId} input={i} onLookUp={onLookUp} />)}
+                    </div>
+                </div>
+            )}
+            {row.requirements.length > 0 && (
+                <div data-recipe-panel-requires className="flex flex-col gap-1">
+                    <PanelCaption>{t('tokenCardView.requires')}</PanelCaption>
+                    <div className="flex flex-wrap gap-1">
+                        {row.requirements.map(r => <RequirementBar key={r.key} req={r} />)}
+                    </div>
+                </div>
+            )}
+            {(crop || row.xp > 0 || row.durationMs > 0) && (
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    {row.xp > 0 && <span data-recipe-xp className="ui-text-small text-gi-muted tabular-nums">+{countFull(row.xp)} XP</span>}
+                    {row.durationMs > 0 && <RecipeTime row={row} />}
+                    {crop && <CropTerms crop={crop} />}
+                </div>
+            )}
+            <button
+                type="button"
+                data-recipe-choose={row.id}
+                disabled={locked || current}
+                onClick={(e) => { e.stopPropagation(); onChoose(row.id); }}
+                className={cn(
+                    'self-stretch px-2 py-1 ui-text-body font-bold border',
+                    locked || current
+                        ? 'bg-black/40 border-white/20 text-gi-muted cursor-default'
+                        : 'bg-gi-gold/20 border-gi-gold/70 text-gi-gold hover:text-white cursor-pointer'
+                )}
+            >
+                {need
+                    ? <SkillIconText text={need.text} icons={need.icons} />
+                    : t(current ? 'tokenCardView.recipeChosen' : 'tokenCardView.recipeChoose')}
+            </button>
+        </div>
     );
 };
 
@@ -197,26 +288,6 @@ const RecipeLevel = ({ level, skill, children }) => {
         <Tooltip content={words ? <SkillIconText text={words.text} icons={words.icons} /> : null}>
             {children}
         </Tooltip>
-    );
-};
-
-/** A recipe no one in the guild can run yet: its level, what it makes and its name, greyed. Not choosable. */
-const LockedRow = ({ entry, skill }) => {
-    const out = (entry.recipe?.outputs || []).find(o => o?.itemId || o?.tokenId);
-    const outName = out ? (out.tokenId ? tokenName(out.tokenId) : getItem(out.itemId)?.name) : null;
-    const name = entry.recipe?.name || outName || entry.recipe?.id || '';
-    return (
-        <div data-recipe-locked={entry.level} aria-disabled="true" className="flex items-center gap-2 px-1.5 py-0.5 whitespace-nowrap ui-text-body text-gi-muted">
-            <RecipeLevel level={entry.level} skill={skill}>
-                <span className="w-6 shrink-0 text-right tabular-nums font-bold">{entry.level}</span>
-            </RecipeLevel>
-            {out && (
-                <OutputTip out={{ ...out, name: outName || '' }}>
-                    <OutputIcon out={out} dim />
-                </OutputTip>
-            )}
-            <span data-recipe-locked-name className="font-bold">{name}</span>
-        </div>
     );
 };
 
@@ -275,11 +346,18 @@ export const RecipeList = ({ def, instanceId = null, selectedRecipeId = null, ex
     // The skill the card's Time cell narrows Work Time rules to, so a row and the card agree.
     const workSkill = def?.config?.skill || def?.foundation?.skill || null;
 
-    // Opens scrolled to the current recipe, in whichever arrow-bar list holds the card.
+    // The recipe the panel shows: the one the Token runs, else the first in the list. Kept as the
+    // entry itself, so a search that hides its row leaves the panel as it is.
+    const [picked, setPicked] = useState(() => {
+        const choosable = entries.filter(e => e.kind === ENTRY.RECIPE || e.kind === ENTRY.LOCKED);
+        return choosable.find(e => e.recipe?.id === selectedRecipeId) || choosable[0] || null;
+    });
+
+    // Opens scrolled to the current recipe, in the list's own arrow-bar scroller.
     useLayoutEffect(() => {
         const root = rootRef.current;
         const row = root?.querySelector('[data-recipe-selected="true"]');
-        const scroller = root?.closest('[data-scroll-list]');
+        const scroller = row?.closest('[data-scroll-list]');
         if (!row || !scroller) return;
         const r = row.getBoundingClientRect();
         const s = scroller.getBoundingClientRect();
@@ -290,6 +368,8 @@ export const RecipeList = ({ def, instanceId = null, selectedRecipeId = null, ex
     useEscapeLayer(!!onBack, () => onBack?.());
 
     const hasRecipes = entries.some(e => e.kind === ENTRY.RECIPE || e.kind === ENTRY.LOCKED);
+    const pickedLocked = picked?.kind === ENTRY.LOCKED;
+    const pickedRow = picked ? recipeRowOf(picked.recipe, picked.level, instanceId, undefined, workSkill) : null;
 
     return (
         <div ref={rootRef} data-recipe-list className="flex flex-col gap-1.5">
@@ -324,23 +404,50 @@ export const RecipeList = ({ def, instanceId = null, selectedRecipeId = null, ex
                     </button>
                 )}
             </div>
-            <div className="bg-black/65 py-1 flex flex-col">
-                {!hasRecipes && !query && (
-                    <div data-recipe-empty className="px-2 py-3 ui-text-body text-gi-muted">
-                        No {skillLabel(skill)} recipes yet.
-                    </div>
+            <div className="flex items-start gap-1.5">
+                <div data-recipe-column className="flex flex-col flex-1 min-h-0 overflow-hidden bg-black/65" style={{ minWidth: RECIPE_LIST_MIN_PX, maxHeight: LIST_MAX_HEIGHT }}>
+                    <ArrowScrollList step={LIST_STEP_PX} compact className="flex-1 min-h-0 py-1 flex flex-col">
+                        {!hasRecipes && !query && (
+                            <div data-recipe-empty className="px-2 py-3 ui-text-body text-gi-muted">
+                                No {skillLabel(skill)} recipes yet.
+                            </div>
+                        )}
+                        {query && !entries.some(e => e.kind === ENTRY.RECIPE) && (
+                            <div data-recipe-no-match className="px-2 py-1 ui-text-body text-gi-muted">Nothing matches.</div>
+                        )}
+                        {entries.map(entry => {
+                            if (entry.kind === ENTRY.HEROES) {
+                                return <HeroDivider key={`h${entry.level}`} entry={entry} heroesById={heroesById} skill={skill} />;
+                            }
+                            const id = entry.recipe?.id;
+                            const locked = entry.kind === ENTRY.LOCKED;
+                            return (
+                                <RecipeRow
+                                    key={locked ? `l${entry.key}` : id}
+                                    recipe={entry.recipe}
+                                    level={entry.level}
+                                    skill={skill}
+                                    locked={locked}
+                                    current={!locked && id === selectedRecipeId}
+                                    picked={picked?.recipe?.id === id}
+                                    onPick={() => setPicked(entry)}
+                                />
+                            );
+                        })}
+                    </ArrowScrollList>
+                </div>
+                {pickedRow && (
+                    <RecipePanel
+                        pickedEntry={picked}
+                        row={pickedRow}
+                        skill={skill}
+                        crop={isField ? cropTermsOf(picked.recipe) : null}
+                        current={!pickedLocked && pickedRow.id === selectedRecipeId}
+                        locked={pickedLocked}
+                        onChoose={onChoose}
+                        onLookUp={onLookUp}
+                    />
                 )}
-                {query && !entries.some(e => e.kind === ENTRY.RECIPE) && (
-                    <div data-recipe-no-match className="px-2 py-1 ui-text-body text-gi-muted">Nothing matches.</div>
-                )}
-                {entries.map(entry => {
-                    if (entry.kind === ENTRY.HEROES) {
-                        return <HeroDivider key={`h${entry.level}`} entry={entry} heroesById={heroesById} skill={skill} />;
-                    }
-                    if (entry.kind === ENTRY.LOCKED) return <LockedRow key={`l${entry.key}`} entry={entry} skill={skill} />;
-                    const row = recipeRowOf(entry.recipe, entry.level, instanceId, undefined, workSkill);
-                    return <RecipeRow key={row.id} row={row} skill={skill} crop={isField ? cropTermsOf(entry.recipe) : null} selected={row.id === selectedRecipeId} onChoose={onChoose} onLookUp={onLookUp} />;
-                })}
             </div>
         </div>
     );

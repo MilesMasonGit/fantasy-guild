@@ -75,7 +75,7 @@ vi.mock('../systems/board/Movable.js', async (importOriginal) => {
  * motion), its name shows below it with its skill and level under it ("Forestry 1"), and its
  * reach ring shows. No badge frame, no gear, no skill badge. A sweep mounts nothing but outlines.
  * A Token the player may not move gets the name, never the float. A Token still waiting for a
- * choice says so at rest in a gold speech bubble ("Pick Recipe"), and rested on, shows its skill
+ * choice says so at rest in a gold speech bubble holding its skill icon (no words), and rested on, shows its skill
  * icon in its centre; the yellow '!' no longer says it twice; a real problem keeps its '!'.
  * Heroes take the same moment: their name, and under it what they are doing (the hero bar's line).
  */
@@ -283,11 +283,12 @@ describe('⭐ one moment at 0.4 s', () => {
     });
 });
 
-describe('⭐ a choice waiting: "Pick Recipe" at rest, the skill icon in the centre on the rest', () => {
-    it('⭐ a station with no recipe: "Pick Recipe" in gold at rest, no "!"; rested on, its skill icon in the centre and its skill with no level', () => {
+describe('⭐ a choice waiting: its skill icon in the Pick bubble at rest, and in the centre on the rest', () => {
+    it('⭐ a station with no recipe: its skill icon in a gold bubble at rest, no "!"; rested on, its skill icon in the centre and its skill with no level', () => {
         const s = placeAt('hm_station', 600, 500);
         const { container, root } = mount();
-        expect(pickOf(container, s.id).getAttribute('data-pick')).toBe('Pick Recipe');
+        expect(pickOf(container, s.id).getAttribute('data-pick')).toBe('hm_skill');
+        expect(pickOf(container, s.id).textContent).toBe('');
         expect(pickOf(container, s.id).getAttribute('data-speech-tone')).toBe('attention');
         expect(centreSkillOf(container, s.id)).toBeNull();
         expect(overlay(container, s.id).querySelector('[data-problem-mark]')).toBeNull();
@@ -295,7 +296,7 @@ describe('⭐ a choice waiting: "Pick Recipe" at rest, the skill icon in the cen
 
         pointAt(root, s);
         later(RING_REST_MS);
-        expect(pickOf(container, s.id).getAttribute('data-pick')).toBe('Pick Recipe');
+        expect(pickOf(container, s.id).getAttribute('data-pick')).toBe('hm_skill');
         expect(centreSkillOf(container, s.id).getAttribute('data-pick-skill')).toBe('hm_skill');
         expect(overlay(container, s.id).querySelector('[data-problem-mark]')).toBeNull();
         // Nothing chosen, no level yet: the card shows none either.
@@ -304,7 +305,7 @@ describe('⭐ a choice waiting: "Pick Recipe" at rest, the skill icon in the cen
         expect(container.querySelector(BADGES)).toBeNull();
     });
 
-    it('⭐ the "Pick Recipe" bubble stays where it rests when the hover lifts the art', () => {
+    it('⭐ the Pick bubble stays where it rests when the hover lifts the art', () => {
         const s = placeAt('hm_station', 600, 500);
         const { container, root } = mount();
         const rest = speechOf(container, s.id).getAttribute('data-anchor');
@@ -337,10 +338,10 @@ describe('⭐ a choice waiting: "Pick Recipe" at rest, the skill icon in the cen
         expect(speechOf(container, s.id).style.bottom).toBe(restBottom);
     });
 
-    it('⭐ a Foundation says "Pick Building"; rested on, its build skill in its centre with the name, and no reach ring', () => {
+    it('⭐ a Foundation shows its build skill in its Pick bubble; rested on, its build skill in its centre with the name, and no reach ring', () => {
         const f = placeAt('hm_foundation', 600, 500);
         const { container, root } = mount();
-        expect(pickOf(container, f.id).getAttribute('data-pick')).toBe('Pick Building');
+        expect(pickOf(container, f.id).getAttribute('data-pick')).toBe('hm_build');
         pointAt(root, f);
         later(RING_REST_MS - 10);
         expect(ring(container)).toBeNull();
@@ -349,7 +350,7 @@ describe('⭐ a choice waiting: "Pick Recipe" at rest, the skill icon in the cen
         // Any Token can be moved anywhere, so a Foundation's reach decides nothing: no ring.
         expect(ring(container)).toBeNull();
         expect(nameText(container, f.id)).toBe('HM Foundation');
-        expect(pickOf(container, f.id).getAttribute('data-pick')).toBe('Pick Building');
+        expect(pickOf(container, f.id).getAttribute('data-pick')).toBe('hm_build');
         expect(centreSkillOf(container, f.id).getAttribute('data-pick-skill')).toBe('hm_build');
         fireEvent.pointerLeave(root);
         expect(ring(container)).toBeNull();
@@ -392,7 +393,7 @@ describe('⭐ a choice waiting: "Pick Recipe" at rest, the skill icon in the cen
         expect(pickOf(container, s.id)).not.toBeNull();
     });
 
-    it('the words, by what is waited for', () => {
+    it('the words, by what is waited for: the Pick bubble accessible name', () => {
         expect(pickWordsOf(null)).toBeNull();
         expect(pickWordsOf({ show: true }, 'smithing')).toBe('Pick Recipe');
         expect(pickWordsOf({ show: true }, 'faith')).toBe('Pick Prayer');

@@ -428,7 +428,7 @@ describe('⭐ the reason bubble on a Token', () => {
         expect(mark(container)).toBeNull();
     });
 
-    it('⭐ an unset station, shrine, Field, Foundation, Hideout or Laboratory: no reason; a gold bubble says what to pick', () => {
+    it('⭐ an unset station, shrine, Field, Foundation, Hideout or Laboratory: no reason; a gold bubble holds its skill icon, no words; a click opens its card', () => {
         const cases = [
             [{}, 'smithing', 'Pick Recipe'],
             [{}, 'faith', 'Pick Prayer'],
@@ -438,13 +438,19 @@ describe('⭐ the reason bubble on a Token', () => {
             [{ isLaboratory: true }, 'science', 'Pick Research']
         ];
         for (const [kind, skill, words] of cases) {
-            const { container } = mount(bub({ token: worked({ heroId: null }), skill, gear: { show: true, pulsing: true, recipe: null, ...kind } }));
+            const onClick = vi.fn();
+            const { container } = mount(bub({ token: worked({ heroId: null }), skill, gear: { show: true, pulsing: true, recipe: null, onClick, ...kind } }));
             expect(mark(container)).toBeNull();
             const pick = container.querySelector('[data-token-speech] [data-pick]');
-            expect(pick.getAttribute('data-pick')).toBe(words);
-            expect(pick.textContent).toBe(words);
+            expect(pick.getAttribute('data-pick')).toBe(skill);
+            expect(pick.textContent).toBe('');
+            expect(pick.querySelector(`img[data-skill-id="${skill}"], img`)).not.toBeNull();
+            // The words are only its accessible name.
+            expect(pick.getAttribute('aria-label')).toBe(words);
             expect(pick.getAttribute('data-speech-tone')).toBe('attention');
             expect(pick.querySelector('[data-speech-tail]')).not.toBeNull();
+            fireEvent.click(pick);
+            expect(onClick).toHaveBeenCalledTimes(1);
             cleanup();
         }
         const { container } = mount(bub({ token: worked({ heroId: null }), gear: { show: true, pulsing: false, recipe: { name: 'R' } } }));

@@ -1307,7 +1307,10 @@
         "drivesTip": "Serves every nearby station, and wears once per cycle it serves",
         "toolFor": "Tool for",
         "drives": "Drives",
-        "noSecondRecipe": "No second recipe"
+        "noSecondRecipe": "No second recipe",
+        "recipeConsumes": "Consumes",
+        "recipeChoose": "Choose",
+        "recipeChosen": "Chosen"
     },
     "bankDrawer": {
         "title": "Item Bank",

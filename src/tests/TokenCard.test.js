@@ -17,7 +17,7 @@ import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import { registerTokenTypes, tokenStartingUses, getTokenType } from '../config/registries/tokenRegistry.js';
 import { registerItems, getAllItems } from '../config/registries/itemRegistry.js';
 import { resolveSpritePath } from '../utils/AssetManager.js';
-import { TokenCard, coverScale, artPlacement, CARD_WIDTH_PX } from '../ui/components/board/TokenCard.jsx';
+import { TokenCard, coverScale, artPlacement, CARD_WIDTH_PX, CARD_MAX_WIDTH_PX, RECIPE_CARD_MIN_PX } from '../ui/components/board/TokenCard.jsx';
 import { requestRecipeList } from '../ui/components/board/recipeFlip.js';
 import { TokenInspectPopup } from '../ui/components/board/TokenInspectPopup.jsx';
 import { levelNeed } from '../systems/core/levelNeed.js';
@@ -223,7 +223,7 @@ describe('the blocks, top to bottom, per kind', () => {
         expect(tool.querySelector('[data-item-bar-count]').textContent).toBe('');
     });
 
-    it('Change recipe flips the card to its list on the same art; a click on a row chooses it and flips back', () => {
+    it('Change recipe flips the card to its list on the same art; a click on a row picks it, Choose chooses it and flips back', () => {
         GameState.state.heroes = [{ id: 'smith', name: 'Smith', skills: { fixture_station_skill: { level: 10, xp: 0 } } }];
         const station = pickRecipe(put('fixture_station'), 'recipe_a');
         const { container } = mount(h(TokenCard, { typeId: 'fixture_station', instanceId: station.id }));
@@ -236,8 +236,29 @@ describe('the blocks, top to bottom, per kind', () => {
         expect(container.querySelector('[data-card-block="name"] h3').textContent).toBe('Fixture Station');
 
         fireEvent.click(container.querySelector('[data-recipe-id="recipe_b"]'));
+        fireEvent.click(container.querySelector('[data-recipe-choose="recipe_b"]'));
         expect(BoardState.getTokenById(station.id).selectedRecipeId).toBe('recipe_b');
         expect(card().dataset.cardView).toBe('card');
+    });
+
+    it('⭐ the recipe card is wider than any other card, its panel beside the list', () => {
+        GameState.state.heroes = [{ id: 'smith', name: 'Smith', skills: { fixture_station_skill: { level: 10, xp: 0 } } }];
+        const station = pickRecipe(put('fixture_station'), 'recipe_a');
+        const { container } = mount(h(TokenCard, { typeId: 'fixture_station', instanceId: station.id }));
+        const card = () => container.querySelector('[data-token-card]');
+        expect(card().style.minWidth).toBe('');
+        fireEvent.click(container.querySelector('[data-card-change-recipe]'));
+        expect(RECIPE_CARD_MIN_PX).toBeGreaterThan(CARD_MAX_WIDTH_PX);
+        expect(card().style.minWidth).toBe(`${RECIPE_CARD_MIN_PX}px`);
+        expect(card().querySelector('[data-recipe-panel="recipe_a"]')).not.toBeNull();
+    });
+
+    it('⭐ asked for its list (the Pick bubble), the card opens straight onto it, chosen or not', () => {
+        GameState.state.heroes = [{ id: 'smith', name: 'Smith', skills: { fixture_station_skill: { level: 10, xp: 0 } } }];
+        const station = pickRecipe(put('fixture_station'), 'recipe_a');
+        requestRecipeList(station.id);
+        const { container } = mount(h(TokenCard, { typeId: 'fixture_station', instanceId: station.id }));
+        expect(container.querySelector('[data-token-card]').dataset.cardView).toBe('recipes');
     });
 
     it('the list covers the card with the art at a whole multiple', () => {
@@ -261,6 +282,7 @@ describe('the blocks, top to bottom, per kind', () => {
         expect(again.container.querySelector('[data-token-card]').dataset.cardView).toBe('recipes');
         // Choosing one flips it to the card, and the next opening is the card with Change.
         fireEvent.click(again.container.querySelector('[data-recipe-id="recipe_a"]'));
+        fireEvent.click(again.container.querySelector('[data-recipe-choose="recipe_a"]'));
         expect(again.container.querySelector('[data-token-card]').dataset.cardView).toBe('card');
         cleanup();
         const chosen = mount(h(TokenCard, { typeId: 'fixture_station', instanceId: station.id }));
@@ -412,7 +434,7 @@ describe('what the card says', () => {
         expect(container.querySelector('[data-card-cycle]').textContent).toBe('3.6s');
     });
 
-    it('a recipe row shows the recipe’s time with the time at this station beside it, the card’s number', () => {
+    it('a recipe’s panel shows the recipe’s time with the time at this station beside it, the card’s number', () => {
         GameState.state.heroes = [{ id: 'cook', name: 'Cook', skills: { cooking: { level: 30, xp: 0 } } }];
         const kitchen = pickRecipe(put('fixture_kitchen', 400, 300), 'pooled_stew');
         const speed = put('fixture_buff_speed', 450, 300);
@@ -422,18 +444,18 @@ describe('what the card says', () => {
         expect(cardTime).toBe('9s');
 
         fireEvent.click(container.querySelector('[data-card-change-recipe]'));
-        const time = container.querySelector('[data-recipe-id="pooled_stew"] [data-recipe-time]');
+        const time = container.querySelector('[data-recipe-panel="pooled_stew"] [data-recipe-time]');
         expect(time.querySelector('[data-recipe-time-base]').textContent).toBe('10s');
         expect(time.querySelector('[data-recipe-time-here]').textContent).toBe(cardTime);
         expect(time.textContent).toBe('10s→9s');
     });
 
-    it('a recipe row with nothing changing its time still shows both times', () => {
+    it('a recipe’s panel with nothing changing its time still shows both times', () => {
         GameState.state.heroes = [{ id: 'cook', name: 'Cook', skills: { cooking: { level: 30, xp: 0 } } }];
         const kitchen = pickRecipe(put('fixture_kitchen', 400, 300), 'pooled_stew');
         const { container } = mount(h(TokenCard, { typeId: 'fixture_kitchen', instanceId: kitchen.id }));
         fireEvent.click(container.querySelector('[data-card-change-recipe]'));
-        const time = container.querySelector('[data-recipe-id="pooled_stew"] [data-recipe-time]');
+        const time = container.querySelector('[data-recipe-panel="pooled_stew"] [data-recipe-time]');
         expect(time.textContent).toBe('10s→10s');
         expect(time.querySelector('[data-recipe-time-here]').textContent).toBe('10s');
     });
@@ -669,6 +691,7 @@ describe('one card at a time', () => {
 
         fireEvent.click(document.querySelector('[data-card-change-recipe]'));
         fireEvent.click(document.querySelector('[data-recipe-id="recipe_b"]'));
+        fireEvent.click(document.querySelector('[data-recipe-choose="recipe_b"]'));
         expect(view()).toBe('card');
         expect(onClose).not.toHaveBeenCalled();
         // In the browser the flip has already removed the clicked element when the click

@@ -159,6 +159,7 @@ describe('the recipe choice lives in the card', () => {
         const first = render(React.createElement(TokenCard, { typeId: 'tail_foundation', instanceId: found.id }));
         expect(first.container.querySelector('[data-token-card]').dataset.cardView).toBe('recipes');
         fireEvent.click(first.container.querySelector('[data-recipe-id="tail_build_cabin"]'));
+        fireEvent.click(first.container.querySelector('[data-recipe-choose="tail_build_cabin"]'));
         expect(BoardState.getTokenById(found.id).selectedRecipeId).toBe('tail_build_cabin');
         expect(first.container.querySelector('[data-token-card]').dataset.cardView).toBe('card');
         cleanup();

@@ -1,0 +1,431 @@
+{
+ "shots": {
+  "scene_full": {
+   "x": 0,
+   "y": 0,
+   "width": 1920,
+   "height": 1080,
+   "scale": 1
+  },
+  "pick_workbench": {
+   "x": 632,
+   "y": 287,
+   "width": 360,
+   "height": 300,
+   "scale": 1
+  },
+  "pick_field": {
+   "x": 741,
+   "y": 287,
+   "width": 360,
+   "height": 300,
+   "scale": 1
+  },
+  "pick_shrine": {
+   "x": 631,
+   "y": 396,
+   "width": 360,
+   "height": 300,
+   "scale": 1
+  },
+  "card_from_bubble": {
+   "x": 529,
+   "y": 107,
+   "width": 566,
+   "height": 314,
+   "scale": 1
+  },
+  "card_from_bubble_full": {
+   "x": 0,
+   "y": 0,
+   "width": 1920,
+   "height": 1080,
+   "scale": 1
+  },
+  "card_second_row_picked": {
+   "x": 529,
+   "y": 107,
+   "width": 566,
+   "height": 314,
+   "scale": 1
+  },
+  "many_list": {
+   "x": 778,
+   "y": 254,
+   "width": 650,
+   "height": 550,
+   "scale": 1
+  },
+  "many_single_output": {
+   "x": 778,
+   "y": 254,
+   "width": 650,
+   "height": 550,
+   "scale": 1
+  },
+  "many_locked_recipe": {
+   "x": 778,
+   "y": 254,
+   "width": 650,
+   "height": 550,
+   "scale": 1
+  },
+  "many_scrolled": {
+   "x": 778,
+   "y": 254,
+   "width": 650,
+   "height": 550,
+   "scale": 1
+  },
+  "several_outputs": {
+   "x": 444,
+   "y": 485,
+   "width": 566,
+   "height": 390,
+   "scale": 1
+  },
+  "drag_marks_over_pick": {
+   "x": 622,
+   "y": 257,
+   "width": 380,
+   "height": 360,
+   "scale": 1
+  },
+  "loot_title": {
+   "x": 1252,
+   "y": 453,
+   "width": 260,
+   "height": 200,
+   "scale": 1
+  }
+ },
+ "scene": {
+  "multiType": "token_windmill",
+  "multiRecipe": "recipe_wheat",
+  "multiSkill": "farming",
+  "multiLevel": 4,
+  "hall": "tok_1796891926001_xpi49",
+  "benchType": "token_workbench",
+  "fieldType": "token_wheat_field",
+  "shrineType": "token_nature_shrine",
+  "manyType": "token_cooking_pot",
+  "manyCount": 87,
+  "bench": "tok_1796891930902_u9x6w",
+  "field": "tok_1796891930903_sfxkn",
+  "shrine": "tok_1796891930904_jzrhv",
+  "many": "tok_1796891930904_zywg4",
+  "multi": "tok_1796891930905_jujdt",
+  "skill": "cooking",
+  "heroLevel": 93,
+  "ok": true
+ },
+ "picks": {
+  "workbench": {
+   "skill": "crafting",
+   "text": "",
+   "img": true,
+   "label": "Pick Recipe"
+  },
+  "field": {
+   "skill": "farming",
+   "text": "",
+   "img": true,
+   "label": "Pick Crop"
+  },
+  "shrine": {
+   "skill": "faith",
+   "text": "",
+   "img": true,
+   "label": "Pick Prayer"
+  }
+ },
+ "card_from_bubble": {
+  "view": "recipes",
+  "width": 538,
+  "rows": [
+   "1Charcoal",
+   "2Oak Plank",
+   "3Fishing Rod"
+  ],
+  "panel": {
+   "id": "recipe_muily2pf",
+   "locked": false,
+   "text": "CharcoalConsumes10/1+5 XP11.9s→11.9sChoose"
+  },
+  "arrows": 0
+ },
+ "card_second_row_picked": {
+  "view": "recipes",
+  "width": 538,
+  "rows": [
+   "1Charcoal",
+   "2Oak Plank",
+   "3Fishing Rod"
+  ],
+  "panel": {
+   "id": "recipe_oak_plank",
+   "locked": true,
+   "text": "Oak PlankConsumes10/2+3 XP8.7s→8.7sNeeds Crafting 2"
+  },
+  "arrows": 0
+ },
+ "many_list": {
+  "view": "recipes",
+  "width": 622,
+  "rows": [
+   "1Shrimp",
+   "2Baked Potato",
+   "3Roast Meat",
+   "4Dough",
+   "5Cooked Trout",
+   "6Apple Juice",
+   "7Bread",
+   "8Cooked Crab",
+   "9Carrot Soup",
+   "10Redberry Tea",
+   "11Plain Stew",
+   "12Honey Bread",
+   "13Beer",
+   "14Blackberry Pie",
+   "15Apple Pie",
+   "16Mirepoix",
+   "17Steak",
+   "18Onion Soup",
+   "19Grape Juice",
+   "20Butter",
+   "21Buttered Potato",
+   "22Blueberry Pie",
+   "23Hot Milk",
+   "24Cherry Cordial",
+   "26Cheese",
+   "27Trout and Leek",
+   "28Cheese Bread",
+   "29Cherry Pie",
+   "30Cooked Tropical Fish",
+   "31Beef and Carrot Stew",
+   "32Strawberry Milk",
+   "33Potato Leek Stew",
+   "34Stout",
+   "35Strawberry Tart",
+   "36Blueberry Tonic",
+   "37Steak and Onions",
+   "38Builder's Brew",
+   "40Cooked Salmon",
+   "42Lemonade",
+   "43Garden Stew"
+  ],
+  "panel": {
+   "id": "recipe_shrimp",
+   "locked": false,
+   "text": "ShrimpConsumes0/1+4 XP11.9s→11.9sChoose"
+  },
+  "arrows": 2
+ },
+ "kinds": {
+  "single": "recipe_shrimp",
+  "locked": "recipe_void_stew"
+ },
+ "many_single_output": {
+  "view": "recipes",
+  "width": 622,
+  "rows": [
+   "1Shrimp",
+   "2Baked Potato",
+   "3Roast Meat",
+   "4Dough",
+   "5Cooked Trout",
+   "6Apple Juice",
+   "7Bread",
+   "8Cooked Crab",
+   "9Carrot Soup",
+   "10Redberry Tea",
+   "11Plain Stew",
+   "12Honey Bread",
+   "13Beer",
+   "14Blackberry Pie",
+   "15Apple Pie",
+   "16Mirepoix",
+   "17Steak",
+   "18Onion Soup",
+   "19Grape Juice",
+   "20Butter",
+   "21Buttered Potato",
+   "22Blueberry Pie",
+   "23Hot Milk",
+   "24Cherry Cordial",
+   "26Cheese",
+   "27Trout and Leek",
+   "28Cheese Bread",
+   "29Cherry Pie",
+   "30Cooked Tropical Fish",
+   "31Beef and Carrot Stew",
+   "32Strawberry Milk",
+   "33Potato Leek Stew",
+   "34Stout",
+   "35Strawberry Tart",
+   "36Blueberry Tonic",
+   "37Steak and Onions",
+   "38Builder's Brew",
+   "40Cooked Salmon",
+   "42Lemonade",
+   "43Garden Stew"
+  ],
+  "panel": {
+   "id": "recipe_shrimp",
+   "locked": false,
+   "text": "ShrimpConsumes0/1+4 XP11.9s→11.9sChoose"
+  },
+  "arrows": 2
+ },
+ "many_locked_recipe": {
+  "view": "recipes",
+  "width": 622,
+  "rows": [
+   "1Shrimp",
+   "2Baked Potato",
+   "3Roast Meat",
+   "4Dough",
+   "5Cooked Trout",
+   "6Apple Juice",
+   "7Bread",
+   "8Cooked Crab",
+   "9Carrot Soup",
+   "10Redberry Tea",
+   "11Plain Stew",
+   "12Honey Bread",
+   "13Beer",
+   "14Blackberry Pie",
+   "15Apple Pie",
+   "16Mirepoix",
+   "17Steak",
+   "18Onion Soup",
+   "19Grape Juice",
+   "20Butter",
+   "21Buttered Potato",
+   "22Blueberry Pie",
+   "23Hot Milk",
+   "24Cherry Cordial",
+   "26Cheese",
+   "27Trout and Leek",
+   "28Cheese Bread",
+   "29Cherry Pie",
+   "30Cooked Tropical Fish",
+   "31Beef and Carrot Stew",
+   "32Strawberry Milk",
+   "33Potato Leek Stew",
+   "34Stout",
+   "35Strawberry Tart",
+   "36Blueberry Tonic",
+   "37Steak and Onions",
+   "38Builder's Brew",
+   "40Cooked Salmon",
+   "42Lemonade",
+   "43Garden Stew"
+  ],
+  "panel": {
+   "id": "recipe_void_stew",
+   "locked": true,
+   "text": "Void StewConsumes0/10/10/1+89 XP23.1s→23.1sNeeds Cooking 94"
+  },
+  "arrows": 2
+ },
+ "listArrows": true,
+ "many_scrolled": {
+  "view": "recipes",
+  "width": 622,
+  "rows": [
+   "1Shrimp",
+   "2Baked Potato",
+   "3Roast Meat",
+   "4Dough",
+   "5Cooked Trout",
+   "6Apple Juice",
+   "7Bread",
+   "8Cooked Crab",
+   "9Carrot Soup",
+   "10Redberry Tea",
+   "11Plain Stew",
+   "12Honey Bread",
+   "13Beer",
+   "14Blackberry Pie",
+   "15Apple Pie",
+   "16Mirepoix",
+   "17Steak",
+   "18Onion Soup",
+   "19Grape Juice",
+   "20Butter",
+   "21Buttered Potato",
+   "22Blueberry Pie",
+   "23Hot Milk",
+   "24Cherry Cordial",
+   "26Cheese",
+   "27Trout and Leek",
+   "28Cheese Bread",
+   "29Cherry Pie",
+   "30Cooked Tropical Fish",
+   "31Beef and Carrot Stew",
+   "32Strawberry Milk",
+   "33Potato Leek Stew",
+   "34Stout",
+   "35Strawberry Tart",
+   "36Blueberry Tonic",
+   "37Steak and Onions",
+   "38Builder's Brew",
+   "40Cooked Salmon",
+   "42Lemonade",
+   "43Garden Stew"
+  ],
+  "panel": {
+   "id": "recipe_void_stew",
+   "locked": true,
+   "text": "Void StewConsumes0/10/10/1+89 XP23.1s→23.1sNeeds Cooking 94"
+  },
+  "arrows": 2
+ },
+ "multiCard": {
+  "view": "recipes",
+  "rows": [
+   "recipe_flour",
+   "recipe_potato",
+   "recipe_wheat",
+   "recipe_lavender",
+   "recipe_carrot"
+  ]
+ },
+ "multiBox": {
+  "x": 663.046875,
+  "y": 355.3125,
+  "width": 128,
+  "height": 128
+ },
+ "several_outputs": {
+  "view": "recipes",
+  "width": 538,
+  "rows": [
+   "1Flour",
+   "2Potato",
+   "4Wheat",
+   "5Lavender",
+   "9Carrot"
+  ],
+  "panel": {
+   "id": "recipe_wheat",
+   "locked": false,
+   "text": "1–2WheatWheat Seed43% baseWorm10% baseConsumes5/1+3 XP5.5s→5.5sChoose"
+  },
+  "arrows": 0
+ },
+ "drag": {
+  "marksBottom": 375.70001220703125,
+  "speechTop": 379.296875,
+  "clear": true
+ },
+ "lootTitle": {
+  "text": "Copper Ore",
+  "fontSize": "16px",
+  "color": "rgb(255, 255, 255)",
+  "shadow": "rgb(0, 0, 0) -1px -1px 0px, rgb(0, 0, 0) 1px -1px 0px, rgb(0",
+  "above": true
+ },
+ "tokenNameFont": "18px"
+}
