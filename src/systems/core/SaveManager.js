@@ -398,6 +398,32 @@ export const SaveManager = {
     },
 
     /**
+     * Settings' Main menu: save, then back to the title (the page reloads to the slot screen).
+     * False, staying in the game, when the save could not be written.
+     */
+    async saveAndReturnToTitle() {
+        if (!(await this.saveAndConfirm())) return false;
+        this.reloadPage();
+        return true;
+    },
+
+    /**
+     * Settings' Quit: save, then close the desktop app; a browser cannot close its own tab, so
+     * there it goes back to the title. False, staying in the game, when the save could not be
+     * written.
+     */
+    async saveAndQuit() {
+        if (!(await this.saveAndConfirm())) return false;
+        if (SaveFiles.isActive()) {
+            await SaveFiles.flush();
+            await SaveFiles.closeWindow();
+        } else {
+            this.reloadPage();
+        }
+        return true;
+    },
+
+    /**
      * Load game state from a specific slot
      * @param {number} slotIndex 
      * @returns {boolean} Success
