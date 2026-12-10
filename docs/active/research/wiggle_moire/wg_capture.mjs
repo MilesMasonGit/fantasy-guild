@@ -19,11 +19,16 @@
 // Before that, `live`: the coded bush shot as fast as shots come for 4 s with the game running.
 // `--fits=WxH,…` then resizes the window to each size and judges every pose again at that fit.
 // `--type=token_oak_tree --tool=item_copper_woodaxe`: another Token, the hero given the tool first.
-// `--no-phases` skips the phases.
+// `--no-phases` skips the phases. `--out=<dir>` writes there instead of here.
+// Also measured: the transforms written one after another (how far each moved from the last, in
+// device px, and the shortest pose), and round one captured loop, frame to frame, how far the
+// picture moved and the share of its pixels that changed colour (as `wg_options.mjs` measures).
 // Heroes, the work bar, the chips and the bush's bubbles are hidden while capturing (they stand over
-// the bush's edges). Writes here: `<label>_<window>_<dpr>_strip.png` (rest and each pose, 4x,
-// nearest), `_wiggle_1x.gif` / `_4x.gif` (one loop of the captured frames at the game's timing),
-// `_rest.png`, `_ground.png` (the bush hidden) and `.json`.
+// the bush's edges); the ambient sky and loot on the floor (a leaf, or a pile the bush dropped, can
+// lie on the art) are hidden throughout, the live shots too. Writes here:
+// `<label>_<window>_<dpr>_strip.png` (rest and each pose, 4x, nearest), `_wiggle_1x.gif` / `_4x.gif`
+// (one loop of the captured frames at the game's timing), `_rest.png`, `_ground.png` (the bush
+// hidden) and `.json`.
 // Inside the desktop app: `node bench/crispApp.mjs --cases=wiggle` (its `wiggle` case).
 // ⚠️ Pixels compare only within one run. Starts its own dev server (port 5409) and headless Chrome,
 // and stops both on any way out.
@@ -56,6 +61,7 @@ function parseArgs(argv) {
         else if (k === 'keep-hero') a.keepHero = true;
         else if (k === 'fits') a.fits = v.split(',').filter(Boolean);
         else if (k === 'tool') a.tool = v;
+        else if (k === 'out') a.out = path.resolve(v);
         else throw new Error(`unknown option --${k}`);
     }
     return a;
@@ -139,12 +145,63 @@ const parseTranslate = (s) => {
 };
 
 /**
+ * The transforms the loop wrote, one after another (`{t, v}`, the first one where the recording
+ * began): each in device px (`perUnit` a mat unit), how far each write moved from the one before,
+ * and how long the shortest pose stood. Each write is drawn in a frame of its own.
+ */
+function timelineJumps(seen, perUnit) {
+    const px = seen.filter(s => s.v).map(s => ({ t: s.t, ...parseTranslate(s.v) })).map(s => ({ t: s.t, x: s.x * perUnit, y: s.y * perUnit }));
+    const offGrid = px.filter(p => Math.abs(p.x - Math.round(p.x)) > 1e-3 || Math.abs(p.y - Math.round(p.y)) > 1e-3).length;
+    const jumps = [];
+    for (let i = 1; i < px.length; i++) jumps.push(Math.max(Math.abs(Math.round(px[i].x - px[i - 1].x)), Math.abs(Math.round(px[i].y - px[i - 1].y))));
+    const held = [];
+    for (let i = 1; i < px.length - 1; i++) held.push(px[i + 1].t - px[i].t);
+    const tally = {};
+    for (const j of jumps) tally[j] = (tally[j] || 0) + 1;
+    return { writes: px.length, offGrid, largestJumpDevicePx: jumps.length ? Math.max(...jumps) : 0, jumps: tally, shortestHeldMs: held.length ? Math.min(...held) : null };
+}
+
+/**
+ * Share of the art's pixels (where either shot draws it, `atA` / `atB` its origins) that hold
+ * another colour in `b` than in `a`, read in place: what the eye sees change between two frames.
+ */
+function changedBetween(a, b, art, step, atA, atB) {
+    const mask = new Uint8Array(a.width * a.height);
+    for (const at of [atA, atB]) {
+        for (let ty = 0; ty < art.h; ty++) for (let tx = 0; tx < art.w; tx++) {
+            if (art.data[(ty * art.w + tx) * 4 + 3] < 255) continue;
+            for (let sy = at.oy + Math.round(ty * step); sy < at.oy + Math.round((ty + 1) * step); sy++) {
+                for (let sx = at.ox + Math.round(tx * step); sx < at.ox + Math.round((tx + 1) * step); sx++) {
+                    if (sx >= 0 && sy >= 0 && sx < a.width && sy < a.height) mask[sy * a.width + sx] = 1;
+                }
+            }
+        }
+    }
+    let n = 0, d = 0;
+    for (let i = 0; i < mask.length; i++) {
+        if (!mask[i]) continue;
+        n++;
+        const p = i * 4;
+        if (a.raw[p] !== b.raw[p] || a.raw[p + 1] !== b.raw[p + 1] || a.raw[p + 2] !== b.raw[p + 2]) d++;
+    }
+    return n ? d / n : 0;
+}
+
+/**
+ * The mat's ambient sky (leaves, petals, birds, cloud shadows: `AmbientLife`) and the loot on the
+ * floor hidden: both are drawn over Tokens, and a leaf or a dropped pile standing on the art reads as
+ * a fault of the art's drawing.
+ */
+const SKY_OFF = `(() => { if (!document.getElementById('wg-sky')) { const st = document.createElement('style'); st.id = 'wg-sky'; st.textContent = '[data-ambient-sky], [data-loot-id] { visibility: hidden !important; }'; document.head.appendChild(st); } return true; })()`;
+
+/**
  * Live: the game running as the player sees it (hero swinging, chips flying), the worked Token's
  * picture coded, shot as fast as shots come for `ms`; each shot judged, with the pose read just
  * before it. The picture is put back after. Reads the page only: works inside the desktop app.
  */
 async function liveShots(page, dpr, id, ms = 4000) {
     const wrap = `document.querySelector('[data-hit-art="${id}"]')`;
+    await page.evaluate(SKY_OFF);
     await page.evaluate(CODED_ON({ scope: `[data-hit-art="${id}"]`, selector: 'img' }));
     await sleep(200);
     const tally = {};
@@ -172,6 +229,8 @@ async function liveShots(page, dpr, id, ms = 4000) {
 async function main() {
     const args = parseArgs(process.argv.slice(2));
     const tag = `${args.label}_${args.width}x${args.height}_${args.dpr}`;
+    const outDir = args.out || here;
+    fs.mkdirSync(outDir, { recursive: true });
     let server = null, chrome = null;
     const out = { args, tag };
     try {
@@ -212,6 +271,8 @@ async function main() {
         const distinct = [...new Set(live.seen.map(s => s.v))];
         console.log(`hit loop "${live.hit}", will-change ${live.willChange}; transforms written: ${distinct.join(' | ')}`);
         console.log(`timeline (ms): ${live.seen.map(s => `${s.t}:${parseTranslate(s.v).x.toFixed(3)}`).join(' ')}`);
+        out.liveJumps = timelineJumps(live.seen, fit * args.dpr);
+        console.log(`written one after another: ${JSON.stringify(out.liveJumps)}`);
 
         out.liveShots = await liveShots(page, args.dpr, pick.id);
         console.log(`live, the game running (hero, chips): ${out.liveShots.shots} shots of the coded bush: ${JSON.stringify(out.liveShots.tally)}; by the pose read before each: ${JSON.stringify(out.liveShots.byPose)}`);
@@ -296,6 +357,15 @@ async function main() {
             const c = natural.coded[k];
             console.log(`${r.pose.padEnd(15)} ${String(r.devicePx).padStart(9)}   ${(r.exact * 100).toFixed(2).padStart(9)} %  ${String(r.off).padStart(6)}   ${r.movedPx.join(',').padStart(5)}   ${String(r.diffFromRestMoved).padStart(14)}   ${(r.changedInPlace * 100).toFixed(1).padStart(14)} %   ${c.verdict.padEnd(13)} ${String(c.runs).padStart(5)} ${String(c.faults).padStart(6)}  ${JSON.stringify(c.lengths)}`);
         }
+        // Each pose drawn exactly where its transform says, and as the art moved whole (nothing else changed).
+        out.naturalSummary = {
+            poses: natural.real.length,
+            notExact: natural.real.filter(q => q.exact < 0.995).length,
+            codedNotExact: natural.coded.filter(q => q.verdict !== 'exact').length,
+            notWhereWritten: natural.real.filter(q => q.movedPx[0] !== Math.round(q.devicePx) || q.movedPx[1] !== 0).length,
+            changedApartFromMoving: natural.real.reduce((t, q) => t + q.diffFromRestMoved, 0)
+        };
+        console.log(`natural place: ${JSON.stringify(out.naturalSummary)}`);
 
         // The strip: each pose's clip, 4x nearest, side by side, labelled.
         const Z = 4;
@@ -313,33 +383,60 @@ async function main() {
             comps.push({ input: Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${t.w}" height="${head}"><text x="4" y="20" font-family="Consolas, monospace" font-size="18" fill="#fff">${t.name}</text></svg>`), left: x, top: 0 });
             x += t.w + gap;
         }
-        fs.writeFileSync(path.join(here, `${tag}_rest.png`), natural.shots[0].shot.png);
-        const stripFile = path.join(here, `${tag}_strip.png`);
+        fs.writeFileSync(path.join(outDir, `${tag}_rest.png`), natural.shots[0].shot.png);
+        const stripFile = path.join(outDir, `${tag}_strip.png`);
         await sharp({ create: { width: W, height: H, channels: 4, background: { r: 24, g: 24, b: 28, alpha: 1 } } }).composite(comps).png().toFile(stripFile);
         console.log(`\nstrip: ${stripFile}`);
 
         // The wiggle as the game plays it: one loop of the recorded timeline (from one rest to the
-        // next), each pose its captured frame, at 1x (as the screen shows it) and 4x.
-        const zeros = live.seen.map((s, i) => (parseTranslate(s.v).x === 0 && s.v ? i : -1)).filter(i => i >= 0);
+        // next), each pose its captured frame, at 1x (as the screen shows it) and 4x. A rest is a pose
+        // at home held long: a wiggle may also pass home on its way across.
+        const zeros = live.seen.map((s, i) => {
+            const p = parseTranslate(s.v);
+            const held = i + 1 < live.seen.length ? live.seen[i + 1].t - s.t : 0;
+            return p.x === 0 && p.y === 0 && s.v && held >= 150 ? i : -1;
+        }).filter(i => i >= 0);
         if (zeros.length >= 2) {
-            const [i0, i1] = zeros;
+            // The last whole loop recorded: the first can carry a stall from just before recording.
+            const [i0, i1] = zeros.slice(-2);
             const seq = [];
             for (let k = i0; k < i1; k++) seq.push({ v: live.seen[k].v, ms: live.seen[k + 1].t - live.seen[k].t });
             const shotOf = (v) => natural.shots.find(s => s.pose.v === v) || natural.shots[0];
             for (const z of [1, 4]) {
                 const pngs = await Promise.all(seq.map(q => { const s = shotOf(q.v).shot; return sharp(s.png).resize({ width: s.width * z, height: s.height * z, kernel: 'nearest' }).png().toBuffer(); }));
-                const gif = path.join(here, `${tag}_wiggle_${z}x.gif`);
+                const gif = path.join(outDir, `${tag}_wiggle_${z}x.gif`);
                 await sharp(pngs, { join: { animated: true } }).gif({ delay: seq.map(q => q.ms), loop: 0, effort: 10, dither: 0 }).toFile(gif);
                 console.log(`gif: ${gif} (${seq.map(q => `${parseTranslate(q.v).x.toFixed(2)}:${q.ms}ms`).join(' ')})`);
             }
             out.loop = seq;
+            // Frame to frame round the loop, as captured: how far the picture moved (its measured
+            // place, device px), whether by an odd number of art px (a one-texel pattern turns
+            // inside out), and the share of its pixels that changed colour in place.
+            const steps = [];
+            for (let k = 0; k < seq.length; k++) {
+                const a = shotOf(seq[k].v), b = shotOf(seq[(k + 1) % seq.length].v);
+                const dx = b.placed.ox - a.placed.ox, dy = b.placed.oy - a.placed.oy;
+                const jump = Math.max(Math.abs(dx), Math.abs(dy));
+                if (!jump) continue;
+                const art2 = jump / step;
+                steps.push({ from: a.pose.name, to: b.pose.name, moved: [dx, dy], jump, oneTexel: Math.abs(art2 - Math.round(art2)) < 1e-6 && Math.round(art2) % 2 === 1, changed: +changedBetween(a.shot, b.shot, art, step, a.placed, b.placed).toFixed(4) });
+            }
+            out.steps = {
+                steps: steps.length,
+                largestJumpDevicePx: Math.max(...steps.map(s => s.jump)),
+                oneTexelSteps: steps.filter(s => s.oneTexel).length,
+                meanChanged: +(steps.reduce((t, s) => t + s.changed, 0) / steps.length).toFixed(3),
+                changedPerLoop: +steps.reduce((t, s) => t + s.changed, 0).toFixed(2),
+                each: steps
+            };
+            console.log(`frame to frame round one loop: ${steps.length} steps, largest ${out.steps.largestJumpDevicePx} device px, ${out.steps.oneTexelSteps} one-texel steps, mean ${(out.steps.meanChanged * 100).toFixed(1)} % of the picture changes colour a step, ${out.steps.changedPerLoop} pictures a loop`);
         }
 
         // The ground under the bush with the bush hidden, for drawing other wiggles over it.
         await page.evaluate(`(${wrap}.style.visibility = 'hidden', true)`);
         await frames(page, 3);
         const ground = await grab(page, args.dpr, clip);
-        fs.writeFileSync(path.join(here, `${tag}_ground.png`), ground.png);
+        fs.writeFileSync(path.join(outDir, `${tag}_ground.png`), ground.png);
         await page.evaluate(`(${wrap}.style.visibility = '', true)`);
         await frames(page, 2);
         out.groundArtAt = [natural.shots[0].placed.ox, natural.shots[0].placed.oy];
@@ -381,18 +478,21 @@ async function main() {
                 await page.setViewport(w, h, args.dpr);
                 await sleep(1500);
                 fit = await page.evaluate(`Number(document.querySelector('[data-board-scale]').dataset.boardScale)`);
-                const seen = await page.evaluate(`(async () => {
+                const timeline = await page.evaluate(`(async () => {
                     const fc = await import('/src/ui/components/board/frameClock.js');
                     const el = ${wrap};
-                    const seen = new Set([el.style.transform]);
-                    const mo = new MutationObserver(() => seen.add(el.style.transform));
+                    const t0 = performance.now();
+                    const seen = [{ t: 0, v: el.style.transform }];
+                    const mo = new MutationObserver(() => { const v = el.style.transform; if (v !== seen[seen.length - 1].v) seen.push({ t: Math.round(performance.now() - t0), v }); });
                     mo.observe(el, { attributes: true, attributeFilter: ['style'] });
                     fc.setDrawingPaused(false);
-                    await new Promise(r => setTimeout(r, 1200));
+                    await new Promise(r => setTimeout(r, 2200));
                     fc.setDrawingPaused(true);
                     mo.disconnect();
-                    return [...seen];
+                    return seen;
                 })()`);
+                const seen = [...new Set(timeline.map(s => s.v))];
+                const jumps = timelineJumps(timeline.slice(1), fit * args.dpr);
                 poses = [{ name: 'rest', v: '' }, ...seen.filter(v => v).sort((p, q) => parseTranslate(p).x - parseTranslate(q).x).map(v => ({ name: `x${parseTranslate(v).x.toFixed(3)}`, v }))];
                 await setPose('');
                 const g = await geom();
@@ -402,11 +502,12 @@ async function main() {
                 const r = await pass(`${wh}`);
                 const realBad = r.real.filter(q => q.exact < 0.995).map(q => `${q.pose}:${(q.exact * 100).toFixed(1)}%`);
                 const codedBad = r.coded.filter(q => q.verdict !== 'exact').map(q => `${q.pose}:${q.verdict}${JSON.stringify(q.lengths)}`);
-                out.fits.push({ window: wh, fit, step, frac: r.frac, poses: poses.map(p => p.v), real: r.real.map(q => q.exact), coded: r.coded.map(q => [q.verdict, q.lengths]), changedInPlace: r.real.map(q => q.changedInPlace) });
-                console.log(`${wh}: fit ${fit}, ${step.toFixed(4)} device px a texel, box frac ${r.frac.join(', ')}, ${poses.length - 1} poses: real not exact ${realBad.length} ${realBad.join(' ')}; coded faults ${codedBad.length} ${codedBad.join(' ')}`);
+                const misplaced = r.real.filter(q => q.movedPx[0] !== Math.round(q.devicePx) || q.movedPx[1] !== 0).map(q => q.pose);
+                out.fits.push({ window: wh, fit, step, frac: r.frac, poses: poses.map(p => p.v), real: r.real.map(q => q.exact), coded: r.coded.map(q => [q.verdict, q.lengths]), changedInPlace: r.real.map(q => q.changedInPlace), moved: r.real.map(q => q.movedPx), misplaced, jumps });
+                console.log(`${wh}: fit ${fit}, ${step.toFixed(4)} device px a texel, box frac ${r.frac.join(', ')}, ${poses.length - 1} poses: real not exact ${realBad.length} ${realBad.join(' ')}; coded faults ${codedBad.length} ${codedBad.join(' ')}; not where written ${misplaced.length}; written one after another ${JSON.stringify(jumps)}`);
             }
         }
-        fs.writeFileSync(path.join(here, `${tag}.json`), JSON.stringify(out, (k, v) => (k === 'shots' ? undefined : v), 2));
+        fs.writeFileSync(path.join(outDir, `${tag}.json`), JSON.stringify(out, (k, v) => (k === 'shots' ? undefined : v), 2));
         await page.close();
     } finally {
         if (chrome) await chrome.close();
