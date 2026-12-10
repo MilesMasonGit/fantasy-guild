@@ -1,0 +1,129 @@
+{
+  "shots": [
+    "1_loot_on_bush_hovered",
+    "2_hero_in_front_of_token_hovered",
+    "3a_still_pointer_token_keeps_hover",
+    "3b_moved_one_pixel_hero_takes_hover"
+  ],
+  "bush": {
+    "bush": "tok_1796894221586_7lpip",
+    "pile": "sprite_mxhcfaxf_1",
+    "at": {
+      "x": 673.250944615677,
+      "y": 611.1533561290504
+    }
+  },
+  "lootOnBush": {
+    "raised": [],
+    "tokenNamed": [],
+    "heroHovered": [],
+    "heroNamed": [],
+    "lootHovered": [
+      "sprite_mxhcfaxf_1"
+    ],
+    "lootNamed": [
+      "Copper Ore"
+    ],
+    "bushSpeech": false
+  },
+  "offPileOntoBush_point": {
+    "x": 704,
+    "y": 643
+  },
+  "offPileOntoBush": {
+    "raised": [
+      "tok_1796894221586_7lpip"
+    ],
+    "tokenNamed": [
+      "tok_1796894221586_7lpip"
+    ],
+    "heroHovered": [],
+    "heroNamed": [],
+    "lootHovered": [],
+    "lootNamed": [],
+    "pileGone": true
+  },
+  "work": {
+    "hero": "hero_kcwMN8YP",
+    "spot": {
+      "x": 833,
+      "y": 271
+    },
+    "ordered": true,
+    "ids": [
+      "hero_kcwMN8YP",
+      "hero_SMiu4HeO",
+      "hero_70YvGqCy",
+      "hero_JbL4Wu0a",
+      "hero_uLlgVk_d"
+    ],
+    "status": "idle"
+  },
+  "still": {
+    "token": "tok_1796894230215_79qon",
+    "typeId": "token_oak_tree",
+    "placedAt": {
+      "x": 942,
+      "y": 313
+    },
+    "point": {
+      "x": 937,
+      "y": 311
+    },
+    "walkerGoneFromPoint": true,
+    "beforeWalk": {
+      "raised": [
+        "tok_1796894230215_79qon"
+      ],
+      "tokenNamed": [
+        "tok_1796894230215_79qon"
+      ],
+      "heroHovered": [],
+      "heroNamed": [],
+      "lootHovered": [],
+      "lootNamed": []
+    },
+    "samples": 150,
+    "heroWasUnderPointer": true,
+    "walkerEverHovered": false,
+    "tokenKeptHover": true,
+    "afterWalk": {
+      "raised": [
+        "tok_1796894230215_79qon"
+      ],
+      "tokenNamed": [
+        "tok_1796894230215_79qon"
+      ],
+      "heroHovered": [],
+      "heroNamed": [],
+      "lootHovered": [],
+      "lootNamed": [],
+      "heroUnderPointer": "hero_kcwMN8YP"
+    },
+    "afterMove": {
+      "raised": [],
+      "tokenNamed": [],
+      "heroHovered": [
+        "hero_kcwMN8YP"
+      ],
+      "heroNamed": [
+        "hero_kcwMN8YP"
+      ],
+      "lootHovered": [],
+      "lootNamed": []
+    }
+  },
+  "heroOnToken": {
+    "raised": [],
+    "tokenNamed": [],
+    "heroHovered": [
+      "hero_kcwMN8YP"
+    ],
+    "heroNamed": [
+      "hero_kcwMN8YP"
+    ],
+    "lootHovered": [],
+    "lootNamed": []
+  },
+  "consoleErrors": []
+}
