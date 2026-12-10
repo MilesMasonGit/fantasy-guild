@@ -124,7 +124,7 @@ const OutputHeadline = ({ out, off = false }) => (
 
 const Byproduct = ({ out }) => (
     <OutputTip out={out} note={out.chance != null ? `${chanceText(out.chance)} base chance each craft` : null}>
-        <span data-recipe-byproduct={out.itemId || out.tokenId} className="inline-flex items-center gap-0.5 ui-text-small text-gi-muted">
+        <span data-recipe-byproduct={out.itemId || out.tokenId} className="inline-flex items-center gap-1 ui-text-small text-gi-muted">
             <OutputIcon out={out} dim />
             <span>{out.name}</span>
             {out.chance != null && <span className="tabular-nums">{chanceText(out.chance)} base</span>}
@@ -405,8 +405,8 @@ export const RecipeList = ({ def, instanceId = null, selectedRecipeId = null, ex
                 )}
             </div>
             <div className="flex items-start gap-1.5">
-                <div data-recipe-column className="flex flex-col flex-1 bg-black/65" style={{ minWidth: RECIPE_LIST_MIN_PX, maxHeight: LIST_MAX_HEIGHT }}>
-                    <ArrowScrollList step={LIST_STEP_PX} compact className="min-h-0 py-1 flex flex-col">
+                <div data-recipe-column className="flex flex-col flex-1 min-h-0 overflow-hidden bg-black/65" style={{ minWidth: RECIPE_LIST_MIN_PX, maxHeight: LIST_MAX_HEIGHT }}>
+                    <ArrowScrollList step={LIST_STEP_PX} compact className="flex-1 min-h-0 py-1 flex flex-col">
                         {!hasRecipes && !query && (
                             <div data-recipe-empty className="px-2 py-3 ui-text-body text-gi-muted">
                                 No {skillLabel(skill)} recipes yet.

@@ -108,7 +108,8 @@ export const PICK_ICON_PLATE_PX = 32;
  * TokenSpeech: what a Token says over its art, standing on its drawn top edge (`anchor`, mat units
  * down from the box's top): `pick` (`{ skill, words }`), a choice still waiting: the skill's icon
  * and no words in a gold bubble, at rest and hovered, the one bubble here that takes the pointer
- * (`onPick`, which opens the card on its list; `words` are only its accessible name); `reason` (`{ text, kind, severity, tone }`), why it is stopped ("Needs Copper
+ * (`onPick`, which opens the card on its list, and `onPickMenu` for a right-click, as on its Token;
+ * `words` are only its accessible name); `reason` (`{ text, kind, severity, tone }`), why it is stopped ("Needs Copper
  * Ore"), in its tone, at rest and hovered; and under them `drop` (the Token's most likely drop,
  * `dropBubble.js`), hovered.
  * The lowest bubble carries the tail down onto the art. Drawn in plate pixels (`u`, `plateUnit`).
@@ -117,7 +118,7 @@ export const PICK_ICON_PLATE_PX = 32;
  * `x`, `y`: the Token's point, mat units (null while it walks). Where its speech stands is published
  * from them (`speechColumns.publishTokenSpeech`, nothing measured), so callouts and drag marks stand clear of it.
  */
-export function TokenSpeech({ instanceId, pick = null, onPick = null, reason = null, drop = null, dropProps = null, anchor, boxPx, u = 1, x = null, y = null }) {
+export function TokenSpeech({ instanceId, pick = null, onPick = null, onPickMenu = null, reason = null, drop = null, dropProps = null, anchor, boxPx, u = 1, x = null, y = null }) {
     const boxRef = useRef(null);
     const says = !!(pick || reason || drop);
     const foot = anchor - speechTailDrop(u);
@@ -148,6 +149,8 @@ export function TokenSpeech({ instanceId, pick = null, onPick = null, reason = n
                     tail={!reason && !drop}
                     className="pointer-events-auto cursor-pointer leading-none"
                     onClick={(e) => { e.stopPropagation(); onPick?.(); }}
+                    // A right-click on it is a right-click on its Token: the card, here on its list.
+                    onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); onPickMenu?.(); }}
                 >
                     <SkillIcon skillId={pick.skill} size={PICK_ICON_PLATE_PX * u} />
                 </SpeechFrame>

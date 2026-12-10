@@ -457,7 +457,9 @@ export const MatToken = React.memo(function MatToken({
             isHideout: !!detail?.isHideout,
             isLaboratory: !!detail?.isLaboratory,
             // A mark in the middle of the Token stands over it, so in a map mode it is the Token's click.
-            onClick: () => (mapMode ? onModeClick?.(id) : onOpenRecipes?.(id))
+            onClick: () => (mapMode ? onModeClick?.(id) : onOpenRecipes?.(id)),
+            // A right-click opens the card, as on the Token; in a map mode it does nothing, as there.
+            onMenu: mapMode ? null : () => onOpenRecipes?.(id)
         } : null),
         [gearState.show, gearState.pulsing, detail?.recipe, detail?.isFoundation, detail?.isField, detail?.isHideout, detail?.isLaboratory, mapMode, onModeClick, onOpenRecipes, id]
     );

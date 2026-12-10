@@ -307,6 +307,7 @@ export const TokenBubbles = ({
                 instanceId={instanceId}
                 pick={pick}
                 onPick={gear?.onClick}
+                onPickMenu={gear?.onMenu}
                 reason={reason}
                 drop={dropShown ? <BubbleSprites ids={dropIds} u={barUnit} /> : null}
                 dropProps={dropProps}

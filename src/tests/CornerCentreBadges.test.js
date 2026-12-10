@@ -244,6 +244,9 @@ describe('on the mat', () => {
         expect(pickOf(o).getAttribute('role')).toBe('button');
         fireEvent.click(pickOf(o));
         expect(onOpenRecipes).toHaveBeenCalledWith(bench.id);
+        // A right-click on it is a right-click on its Token: the card too.
+        fireEvent.contextMenu(pickOf(o));
+        expect(onOpenRecipes).toHaveBeenCalledTimes(2);
     });
 
     it('⭐ a blocked Token says why in one red reason bubble; worked, the same bubble', () => {
