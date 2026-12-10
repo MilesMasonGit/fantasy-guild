@@ -100,7 +100,7 @@ top folders by import count from `npm run depcruise` (JSON output, 604 modules, 
     `tempoBands`) moved to `cms/src/engine/ledger/`; game tests still import some of them
     (`statementSlots` above all), but nothing under `src/` outside `src/tests/` does.
   - Loaded another way: `src/ui/components/atlas/worldPicture.worker.js` (a Worker made with
-    `new URL(…)`, `src/ui/components/atlas/WorldMap.jsx:100`).
+    `new URL(…)`, `src/ui/components/atlas/WorldMap.jsx:124`).
     Candidates for the review, not verdicts.
 
 ---
@@ -447,7 +447,7 @@ runs at rest. A worked Token and its hero have no outline of their own any more 
 | Ground picture | Only when the Region's ground, a tuning slider or the fit changes (fit after 250 ms still); never per tick or frame. Built from a plan by `terrain/TerrainSurface.js` and a screen pass. Kept in the mat's own compositing layer on purpose (`willReadFrequently`, no transform). | `TerrainCanvas.jsx:13-40` |
 | Ambient life (water, grass gusts, lava; clouds, leaves, birds) | `onDue` at 8 a second, small boxes only; off under reduced motion. | `AmbientLife.jsx:15-29,304` |
 | Loot particles | `requestAnimationFrame` only while particles fly; sleeps after. | `ParticleOverlay.jsx:150-193` |
-| World map picture | Painted in a Web Worker on a new world or a new place in sight (the view's `pictureKey`). | `atlas/worldPicture.worker.js`, `WorldMap.jsx:143-176` |
+| World map picture | Painted in a Web Worker on a new world, a new place in sight (the view's `pictureKey`), or a window grown past the frame already painted; never on a pan. The ground covers all the window can scroll to (`worldMapLayout.mapReach`), each cell's land read ahead from the seed where no place is made yet (`worldView.groundCells`, `world/generate.js` `peekKits`), without making one. | `atlas/worldPicture.worker.js`, `WorldMap.jsx:153-199` |
 | Map previews, star outlines, hit-testing | On demand. | `atlas/mapPreview.js`, `StarOutline.jsx`, `ui/utils/alphaHitTest.js` |
 
 The ground-picture pipeline lives in **`src/ui/components/board/terrain/`** (9 files, ~4,400 lines:
