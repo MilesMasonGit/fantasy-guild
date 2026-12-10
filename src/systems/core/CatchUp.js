@@ -47,7 +47,8 @@ import { logger } from '../../utils/Logger.js';
  * - `wounded`: `[{ heroId, heroName, times }]`: heroes defeated and carried home.
  * - `broken`: `[{ heroId, heroName, itemId, times }]`: tools and weapons that broke in a hero's
  *   hands (`Breakage.js`), in the order they broke; each such hero stopped there.
- * - `fightsWon`: `{ total, byEnemy: { enemyId: count } }`.
+ * - `fightsWon`: `{ total, byEnemy: { enemyId: count }, byHero: [{ heroId, heroName, byEnemy }] }`,
+ *   `byHero` in the order each hero first won (every fight is one hero's).
  * - `combat`: `{ food, elixirs, poisons, ammo, drops }`, each `{ itemId: count }`: meals eaten in
  *   fights, elixirs drunk and poisons taken as fights started, the arrows, Motes and Kunai spent
  *   (Preservation's kept ones not counted), and what kills dropped (fights lost are `wounded`).
@@ -276,6 +277,8 @@ function startSummary({ news: withNews = true } = {}) {
     /** `heroId|itemId` → row, in the order they broke. */
     const broken = new Map();
     const fightsWon = { total: 0, byEnemy: {} };
+    /** heroId → { enemyId: count }, in the order first heard. */
+    const winsByHero = new Map();
     const combat = { food: {}, elixirs: {}, poisons: {}, ammo: {}, drops: {} };
     /** instanceId → row, in the order first heard. */
     const events = new Map();
@@ -321,9 +324,12 @@ function startSummary({ news: withNews = true } = {}) {
             if (row) row.times++;
             else broken.set(key, { heroId, heroName: name || heroName(heroId), itemId, times: 1 });
         }),
-        EventBus.subscribe(ENGINE_EVENTS.COMBAT_VICTORY, ({ enemyId } = {}) => {
+        EventBus.subscribe(ENGINE_EVENTS.COMBAT_VICTORY, ({ enemyId, heroId } = {}) => {
             fightsWon.total++;
             add(fightsWon.byEnemy, enemyId || 'unknown');
+            if (!heroId) return;
+            if (!winsByHero.has(heroId)) winsByHero.set(heroId, {});
+            add(winsByHero.get(heroId), enemyId || 'unknown');
         }),
         EventBus.subscribe(ENGINE_EVENTS.COMBAT_HERO_ATE, ({ itemId } = {}) => {
             if (itemId) add(combat.food, itemId);
@@ -367,7 +373,10 @@ function startSummary({ news: withNews = true } = {}) {
                 depleted,
                 wounded: [...wounded.entries()].map(([heroId, times]) => ({ heroId, heroName: heroName(heroId), times })),
                 broken: [...broken.values()],
-                fightsWon,
+                fightsWon: {
+                    ...fightsWon,
+                    byHero: [...winsByHero.entries()].map(([heroId, byEnemy]) => ({ heroId, heroName: heroName(heroId), byEnemy }))
+                },
                 combat,
                 events: [...events.values()],
                 news: heard

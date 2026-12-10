@@ -206,7 +206,10 @@ describe('the second picker', () => {
         expect(offered).not.toContain(CHARCOAL);
         // Nothing set yet: no way to clear.
         expect(root.querySelector('[data-recipe-clear]')).toBeNull();
+        // A click on the row picks it; Choose in the panel beside the list sets it.
         act(() => { fireEvent.click(root.querySelector(`[data-recipe-id="${ROPE}"]`)); });
+        expect(token.secondRecipeId).toBeUndefined();
+        act(() => { fireEvent.click(root.querySelector(`[data-recipe-choose="${ROPE}"]`)); });
         expect(token.secondRecipeId).toBe(ROPE);
         expect(token.selectedRecipeId).toBe(CHARCOAL);
         expect(root.querySelector('[data-token-card]').getAttribute('data-card-view')).toBe('card');

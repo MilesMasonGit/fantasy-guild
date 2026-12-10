@@ -20,7 +20,8 @@ import { itemTipProps } from './Tooltip.jsx';
  * given. `icon` replaces the sprite (a skill's icon). `badge` stands just before the count (a
  * small mark). `wrap` lets a long name run onto a second line instead of being cut off (a narrow
  * card); the subtitle is always cut off, with the full text in the hover tip (`title`).
- * An item's row hovers with the item's full tooltip (`itemTipProps`), `title` as its note under it.
+ * An item's row hovers with the item's full tooltip (`itemTipProps`), `title` as its note under it;
+ * with `fullItemTip` false it hovers with `title` alone, as any other row.
  * Other props (data attributes, `style`) go on the bar.
  */
 export const EntityRibbon = ({
@@ -53,6 +54,7 @@ export const EntityRibbon = ({
     icon,
     badge,
     wrap = false,
+    fullItemTip = true,
     className,
     ...rest
 }) => {
@@ -120,7 +122,7 @@ export const EntityRibbon = ({
 
     const isInteractive = Boolean(onClick || onInspect);
 
-    const itemTip = itemDef && isDiscovered && !icon ? itemTipProps(itemDef.id, typeof title === 'string' ? title : null) : null;
+    const itemTip = itemDef && isDiscovered && !icon && fullItemTip ? itemTipProps(itemDef.id, typeof title === 'string' ? title : null) : null;
     const tip = itemTip || { 'data-tip': title === null ? undefined : (title || displayName || undefined) };
 
     // Always enable the hover chance transition if chance is provided (even for 100% /

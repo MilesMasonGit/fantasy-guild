@@ -111,10 +111,10 @@ describe('"While you were away" lists what broke', () => {
         }
     });
 
-    it('a section of its own, after the knock-outs and before the Bank: each item, and whose hands it broke in', () => {
+    it('a section of its own in the centre, after the fights: each item, and whose hands it broke in', () => {
         act(() => { EventBus.publish(ENGINE_EVENTS.CATCH_UP_FINISHED, result()); });
-        const sections = [...document.querySelectorAll('[data-summary-column="news"] [data-summary-section]')].map(s => s.getAttribute('data-summary-section'));
-        expect(sections).toEqual(['knockouts', 'broken', 'bankFull']);
+        const sections = [...document.querySelectorAll('[data-summary-column="heroes"] [data-summary-section]')].map(s => s.getAttribute('data-summary-section'));
+        expect(sections).toEqual(['fights', 'broken']);
         const section = document.querySelector('[data-summary-section="broken"]');
         expect(section.querySelector('[data-summary-heading]').textContent).toBe('Broken');
         const rows = [...section.querySelectorAll('[data-broken-item]')];

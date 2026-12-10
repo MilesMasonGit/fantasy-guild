@@ -42,7 +42,7 @@ export const GUIDEBOOK_TEXT = Object.freeze({
                 '**Hover** anything: its name, its skill and level, its reach, and its most likely loot.',
                 '**Reach**: a ring round a node or building. Building effects, camps, Forests and shrines work only on what is inside it. Everything inside the ring wears a small dot.',
                 '**Move** anything by dragging it. It is drawn where it will land. Only an enemy in a fight can\'t be moved.',
-                '**A speech bubble** like "Pick Recipe" means it is waiting for your choice. Click it.',
+                '**A gold speech bubble with a skill icon** means it is waiting for your choice. Click it to choose.',
                 '**Demolish**: mark a node or building on its card, or with Demolish in the top bar. A Construction hero removes it. Nothing is refunded.',
                 'A place holds at most **128 nodes, buildings and enemies**. Events and fishing spots don\'t count.'
             ] }
@@ -66,7 +66,7 @@ export const GUIDEBOOK_TEXT = Object.freeze({
             { steps: [
                 '**Buy a Foundation** in the Shop and drag it onto the mat.',
                 '**Pick a building** on it, then send a **Construction** hero to build it.',
-                '**Pick a recipe** on the station ("Pick Recipe").',
+                '**Pick a recipe**: click the station\'s gold bubble, pick what to make, then Choose.',
                 '**Send a hero** with the skill level the recipe asks.'
             ] },
             { p: 'The recipe consumes its items from the Bank, then from loot on the mat. Items are consumed only when a cycle finishes. If an item is missing, the station shows "Needs Coal" and waits.' },

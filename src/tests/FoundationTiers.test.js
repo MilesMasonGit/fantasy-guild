@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import React from 'react';
-import { render, cleanup } from '@testing-library/react';
+import { render, cleanup, fireEvent } from '@testing-library/react';
 import './fixtures/testTokens.js';
 import { GameState } from '../state/GameState.js';
 import { registerTokenTypes, getTokenType } from '../config/registries/tokenRegistry.js';
@@ -142,9 +142,12 @@ describe('the recipe list', () => {
         expect(offered('fixture_tier_3')).toEqual([CABIN, HALL]);
     });
 
-    it('a row that needs more than tier 1 says so; a tier-1 row does not', () => {
+    it('a recipe that needs more than tier 1 says so in its panel; a tier-1 one does not', () => {
         list('fixture_tier_3');
-        const row = (id) => document.body.querySelector(`[data-recipe-id="${id}"]`).textContent;
+        const row = (id) => {
+            fireEvent.click(document.body.querySelector(`[data-recipe-row="${id}"]`));
+            return document.body.querySelector(`[data-recipe-panel="${id}"]`).textContent;
+        };
         expect(row(HALL)).toContain('fixture_tier_2 or better');
         expect(row(CABIN)).not.toContain('or better');
     });

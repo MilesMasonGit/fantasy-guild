@@ -7,7 +7,7 @@ import { GameState } from '../state/GameState.js';
 import * as SpriteLayer from '../systems/board/SpriteLayer.js';
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import { getItem } from '../config/registries/itemRegistry.js';
-import { SpriteLayerView } from '../ui/components/board/SpriteLayerView.jsx';
+import { SpriteLayerView, LOOT_TITLE_CLS } from '../ui/components/board/SpriteLayerView.jsx';
 import { LOOT_NAME_REST_MS, RING_REST_MS } from '../ui/components/board/hoverRest.js';
 import { t } from '../i18n/index.js';
 import { SPEECH_TONE } from '../ui/components/board/speechTone.js';
@@ -29,8 +29,9 @@ vi.mock('../ui/components/base/TokenSprite.jsx', async (orig) => {
 });
 
 /**
- * ⭐ **Floor loot answers the hover** (owner 2026-12-06): a white outline at once; its name once the
- * pointer rests the hover moment (0.4 s); the flight to the Bank starts as the pointer leaves, so
+ * ⭐ **Floor loot answers the hover** (owner 2026-12-06): a white outline at once; a small plain title above it
+ * once the pointer rests the hover moment (0.4 s; owner 2026-12-09: white, outlined, smaller than a
+ * Token's name, no shimmer); the flight to the Bank starts as the pointer leaves, so
  * a sweep across the floor still collects. A pile the Bank cannot take says "Bank full" in the
  * reason bubbles' red on hover, and stays.
  */
@@ -99,6 +100,36 @@ describe('⭐ floor loot on hover', () => {
         const name = container.querySelector('[data-loot-name]');
         expect(name).not.toBeNull();
         expect(name.textContent).toBe(nameOf(ORE));
+    });
+
+    it('⭐ the title is small and plain: white, smaller than a Token name, no backing, no shimmer, above the pile', () => {
+        const { container } = onePile();
+        act(() => { fireEvent.mouseEnter(pileEl(container)); });
+        act(() => { vi.advanceTimersByTime(LOOT_NAME_REST_MS); });
+        const name = container.querySelector('[data-loot-name]');
+        const cls = name.className;
+        expect(cls).toContain('text-white');
+        expect(cls).toContain('ui-text-body');
+        expect(cls).not.toContain('ui-text-name');
+        expect(cls).not.toContain('gi-name-backing');
+        expect(cls).not.toContain('gi-name-shimmer');
+        expect(name.hasAttribute('data-text')).toBe(false);
+        expect(LOOT_TITLE_CLS).toBe(cls);
+        // Above the pile: its box is anchored by its bottom, clear of the pile's top.
+        const box = name.parentElement;
+        expect(box.style.bottom).not.toBe('');
+        expect(box.style.top).toBe('');
+    });
+
+    it('a full Bank: the red bubble stands above the title, both shown', () => {
+        fillBank();
+        const { container } = onePile();
+        act(() => { fireEvent.mouseEnter(pileEl(container)); });
+        act(() => { vi.advanceTimersByTime(LOOT_NAME_REST_MS); });
+        const bubble = container.querySelector('[data-loot-bank-full]');
+        const name = container.querySelector('[data-loot-name]');
+        expect(bubble.parentElement).toBe(name.parentElement);
+        expect(bubble.compareDocumentPosition(name) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
     it('⭐ the flight starts as the pointer leaves: banked, gone from the floor, the outline and name with it', () => {

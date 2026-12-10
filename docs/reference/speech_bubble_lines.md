@@ -62,8 +62,9 @@ The "-1" / "+50" charge number is not a popup: it rises from the Token's charges
   act). "Needs Copper Ore", "Needs Pickaxe", "Needs Mining 50", "No room", "Token cap full",
   "Guarded", "Fully mastered", "Can't be built here", "Too few charges left". The Token card's line
   says the same in full. A resting Token is drawn greyed, with no bubble.
-- **The Pick bubble**: a station, Foundation, Hideout or Laboratory with nothing chosen
-  ("Pick Recipe", "Pick Building", ...; brief 1210 Q2 turns it into the skill's icon).
+- **The Pick bubble**: a station, shrine, Field, Foundation, Hideout or Laboratory with nothing
+  chosen shows its skill's icon in a gold bubble, no words ("Pick Recipe", "Pick Building", ...
+  remain only as its accessible name). Clicking it opens the card on its list.
 - **The hover bubble**: resting on a Token with a recipe chosen shows its output; loot on the mat
   says "Bank full" when the Bank cannot take it.
 

@@ -84,6 +84,7 @@ describe('⭐ a Summoning Circle\'s card', () => {
     it('picking another summon warns first, and Keep leaves the Summoned worker and the pick as they were', () => {
         const { container } = openList();
         fireEvent.click(container.querySelector('[data-recipe-id="recipe_k5v_digger"]'));
+        fireEvent.click(container.querySelector('[data-recipe-choose="recipe_k5v_digger"]'));
         const warning = container.querySelector(`[data-summon-dismiss="${summon.id}"]`);
         expect(warning.textContent).toContain('Summoned Card Slime will be dismissed (3 charges left).');
         fireEvent.click(container.querySelector('[data-summon-dismiss-keep]'));
@@ -95,11 +96,13 @@ describe('⭐ a Summoning Circle\'s card', () => {
     it('Change picks it and dismisses the Summoned worker; the same summon asks nothing', () => {
         const { container } = openList();
         fireEvent.click(container.querySelector('[data-recipe-id="recipe_k5v_slime"]'));
+        fireEvent.click(container.querySelector('[data-recipe-choose="recipe_k5v_slime"]'));
         expect(container.querySelector('[data-summon-dismiss]')).toBeNull();
         expect(Summons.summonOfCircle(circle.id)?.id).toBe(summon.id);
 
         const again = openList();
         fireEvent.click(again.container.querySelector('[data-recipe-id="recipe_k5v_digger"]'));
+        fireEvent.click(again.container.querySelector('[data-recipe-choose="recipe_k5v_digger"]'));
         act(() => { fireEvent.click(again.container.querySelector('[data-summon-dismiss-confirm]')); });
         expect(circle.selectedRecipeId).toBe('recipe_k5v_digger');
         expect(Summons.summonOfCircle(circle.id)).toBeNull();

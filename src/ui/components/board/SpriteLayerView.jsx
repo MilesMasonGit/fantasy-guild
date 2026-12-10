@@ -22,7 +22,6 @@ import { useMatFind } from '../../hooks/useMatFind.js';
 import { foundOnMat, findMarkOf } from './matFind.js';
 import { LOOT_NAME_REST_MS } from './hoverRest.js';
 import { FLOAT_PEAK_ART_PX } from './hoverMoment.js';
-import { NameTag } from './TokenBadges.jsx';
 import { SpeechFrame, speechTailDrop } from './SpeechFrame.jsx';
 import { SPEECH_TONE } from './speechTone.js';
 import { plateUnit } from './matMarks.js';
@@ -32,6 +31,8 @@ import { t } from '../../../i18n/index.js';
 const ITEM_ART_PX = 32;
 /** How far past the pile's sides its name and bubble may reach while staying centred on it, in mat units. */
 const LOOT_TEXT_REACH = 200;
+/** Loot's title on hover: plain white in the global black outline, a step smaller than a Token's name, no backing, no shimmer. */
+export const LOOT_TITLE_CLS = 'ui-text-body block whitespace-nowrap font-bold text-white leading-tight';
 
 /**
  * SpriteLayerView: item loot floating **above** the mat. An absolutely-positioned overlay over
@@ -40,7 +41,7 @@ const LOOT_TEXT_REACH = 200;
  * The gestures:
  * | Gesture | Result |
  * | :-- | :-- |
- * | Hover an item | White outline; its name once the pointer rests; "Bank full" in red when the Bank would refuse it |
+ * | Hover an item | White outline; its plain title above it once the pointer rests; "Bank full" in red when the Bank would refuse it |
  * | Move off it | Collected on the way out: banked, and flies to the **Guild Hall** (a pile the Bank refuses stays) |
  * | Click it | Collected at once |
  * Items only: a Token a recipe makes stands on the mat beside its station.
@@ -170,7 +171,7 @@ const LootSprite = React.memo(function LootSprite({
     // Hall draws at this same on-screen size.
     const spriteSize = lootSpriteMatPx(fit);
 
-    // Hover: the white outline at once, the name once the pointer rests (the hover moment), and a
+    // Hover: the white outline at once, the title once the pointer rests (the hover moment), and a
     // pile the Bank would refuse says so. The flight starts as the pointer leaves, so a sweep across
     // the floor still collects everything it crosses.
     const hoveredRef = React.useRef(false);
@@ -246,23 +247,19 @@ const LootSprite = React.memo(function LootSprite({
                     {quantity}
                 </span>
             )}
-            {refused && (
+            {(refused || named) && (
                 <span
-                    className="absolute flex justify-center pointer-events-none"
-                    style={{ left: -LOOT_TEXT_REACH, right: -LOOT_TEXT_REACH, bottom: spriteSize + FLOAT_PEAK_ART_PX * artUnit + speechTailDrop(u) }}
+                    className="absolute flex flex-col items-center pointer-events-none select-none"
+                    style={{ left: -LOOT_TEXT_REACH, right: -LOOT_TEXT_REACH, bottom: spriteSize + FLOAT_PEAK_ART_PX * artUnit }}
                 >
-                    <SpeechFrame data-loot-bank-full={id} tone={SPEECH_TONE.CANT} u={u} tail className="pointer-events-none">
-                        <span className="ui-text-name block whitespace-nowrap font-bold leading-tight">{t('hoverMoment.lootBankFull')}</span>
-                    </SpeechFrame>
-                </span>
-            )}
-            {named && (
-                <span
-                    data-loot-name={label}
-                    className="absolute flex justify-center pointer-events-none select-none"
-                    style={{ left: -LOOT_TEXT_REACH, right: -LOOT_TEXT_REACH, top: spriteSize }}
-                >
-                    <NameTag name={label} />
+                    {refused && (
+                        <SpeechFrame data-loot-bank-full={id} tone={SPEECH_TONE.CANT} u={u} tail className="pointer-events-none" style={{ marginBottom: speechTailDrop(u) }}>
+                            <span className="ui-text-name block whitespace-nowrap font-bold leading-tight">{t('hoverMoment.lootBankFull')}</span>
+                        </SpeechFrame>
+                    )}
+                    {named && (
+                        <span data-loot-name={label} className={LOOT_TITLE_CLS}>{label}</span>
+                    )}
                 </span>
             )}
         </button>

@@ -69,7 +69,9 @@ describe('⭐ a Token\'s speech says where it stands', () => {
         const raf = vi.fn(() => 1);
         vi.stubGlobal('requestAnimationFrame', raf);
         const props = { instanceId: 't1', anchor: 40, boxPx: 128, u: 1, x: 500, y: 400 };
-        const view = render(h(TokenSpeech, { ...props, pick: 'Pick Recipe' }));
+        // The Pick bubble is an icon and no words: it still publishes its box.
+        const view = render(h(TokenSpeech, { ...props, pick: { skill: 'mining', words: 'Pick Recipe' } }));
+        expect(view.container.querySelector('[data-pick="mining"] img')).not.toBeNull();
         const foot = 400 - 128 / 2 + 40 - speechTailDrop(1);
         expect(tokenSpeechAt('t1')).toEqual({ x: 500, top: foot - SPEECH_H });
         view.rerender(h(TokenSpeech, props));

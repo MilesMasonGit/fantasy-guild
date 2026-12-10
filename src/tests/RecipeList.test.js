@@ -10,12 +10,14 @@ import {
     recipeListFor, permittedHeroes, permitsSkill, heroSkillLevel, matchesSearch, ENTRY, SPOILER_COUNT
 } from '../systems/board/RecipeList.js';
 import { recipeRowOf } from '../ui/components/board/recipeRows.js';
-import { RecipeList } from '../ui/components/board/RecipeList.jsx';
+import { RecipeList, RECIPE_PANEL_PX } from '../ui/components/board/RecipeList.jsx';
 import { levelNeed } from '../systems/core/levelNeed.js';
 
 /**
- * The recipe list a station's card flips to: level-sorted rows, hero-face dividers for permitted
- * heroes, the next two locked recipes by name (not choosable), and a search that never finds a locked one.
+ * The recipe list a station's card flips to: level-sorted rows, output first (owner 2026-12-09: the
+ * level, the output's sprite and name), hero-face dividers for permitted heroes, the next two locked
+ * recipes greyed with their level (not choosable), a search that never finds a locked one, and a
+ * panel beside the list with the picked recipe's specifics and its Choose button.
  */
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
@@ -202,35 +204,72 @@ describe('RecipeList', () => {
     };
     const rowIds = () => [...document.querySelectorAll('[data-recipe-id]')].map(r => r.dataset.recipeId);
 
-    it('draws rows, dividers with faces (the worker ringed) and the locked recipes by name, with no bands or banners', () => {
+    const panel = () => document.querySelector('[data-recipe-panel]');
+    const pickRow = (id) => fireEvent.click(document.querySelector(`[data-recipe-row="${id}"]`));
+
+    it('draws rows, dividers with faces (the worker ringed) and the locked recipes greyed with their level, with no bands or banners', () => {
         open();
         expect(rowIds()).toEqual(['r_broth', 'r_pie', 'r_roast']);
         expect([...document.querySelectorAll('[data-recipe-divider]')].map(d => d.dataset.recipeDivider)).toEqual(['2', '12']);
         expect(document.querySelector('[data-recipe-face="cook"]').dataset.worker).toBe('true');
         expect(document.querySelector('[data-recipe-face="chef"]').dataset.worker).toBeUndefined();
-        // Nothing hidden: a locked recipe reads its name, never "???".
-        expect([...document.querySelectorAll('[data-recipe-locked]')].map(d => d.textContent)).toEqual(['30Banquet', '40Feast']);
+        // Nothing hidden: a locked recipe reads its level and what it makes, never "???".
+        expect([...document.querySelectorAll('[data-recipe-locked]')].map(d => d.textContent)).toEqual(['30Blueberry Pie', '40Leek & Potato Stew']);
         expect(document.body.textContent).not.toContain('???');
-        expect(document.querySelector('[data-recipe-locked="30"] [data-item-tip]').getAttribute('data-item-tip')).toBe('item_blueberry_pie');
+        const locked = document.querySelector('[data-recipe-locked="30"]');
+        expect(locked.querySelector('[data-item-tip]').getAttribute('data-item-tip')).toBe('item_blueberry_pie');
+        expect(locked.className).toContain('text-gi-muted');
+        // The cannot-be-used-now grey on its sprite.
+        expect(locked.querySelector('[data-grey="off"]').style.filter).toBe('var(--grey-off)');
         expect(document.querySelector('[data-threshold]')).toBeNull();
         expect(document.body.textContent).not.toContain('more skilled');
     });
 
-    it('names a recipe once, by its main output', () => {
+    it('⭐ output first: a row is the level, the output sprite and the output name, and nothing else', () => {
         open();
         const row = document.querySelector('[data-recipe-id="r_pie"]');
-        expect(row.textContent).toContain('Blueberry Pie');
-        expect(row.textContent).not.toMatch(/\bPie\b.*\bPie\b.*\bPie\b/);
-        expect(row.querySelector('[data-recipe-input="item_blueberry"]').dataset.short).toBe('true');
-        // Its ingredients and what it makes hover with their items' full tooltips, have and need under an ingredient's.
-        expect(row.querySelector('[data-recipe-input="item_blueberry"]').getAttribute('data-item-tip')).toBe('item_blueberry');
-        expect(row.querySelector('[data-recipe-input="item_blueberry"]').getAttribute('data-item-note')).toMatch(/^[\d,]+\/[\d,]+/);
-        expect(row.querySelector('[data-recipe-output]').closest('[data-item-tip]').getAttribute('data-item-tip')).toBe('item_blueberry_pie');
-        expect(row.querySelector('[data-recipe-xp]').textContent).toBe('+12 XP');
-        expect(row.querySelector('[data-recipe-time]').textContent).toBe('6s');
+        const parts = [...row.children];
+        expect(parts[0].querySelector('[data-recipe-level]') || parts[0].matches('[data-recipe-level]')).toBeTruthy();
+        expect(parts[0].textContent).toBe('10');
+        expect(parts[1].getAttribute('data-item-tip')).toBe('item_blueberry_pie');
+        expect(parts[1].querySelector('img')).not.toBeNull();
+        expect(parts[2].matches('[data-recipe-name]')).toBe(true);
+        expect(parts[2].textContent).toBe('Blueberry Pie');
+        expect(parts).toHaveLength(3);
+        expect(row.textContent).toBe('10Blueberry Pie');
+        // Inputs, XP and time are the panel's.
+        expect(row.querySelector('[data-recipe-input], [data-recipe-xp], [data-recipe-time]')).toBeNull();
+        // A recipe named after something else still reads by what it makes: Roast makes Fish.
+        expect(document.querySelector('[data-recipe-id="r_roast"] [data-recipe-name]').textContent).toBe('Fish');
     });
 
-    it('a Field crop shows how long it grows and how many harvests it gives; a station row does not', () => {
+    it('⭐ the panel beside the list shows the picked recipe: what it makes, what it consumes (have/need), XP, time and Choose', () => {
+        open();
+        // Nothing chosen yet: the first recipe is picked.
+        expect(panel().dataset.recipePanel).toBe('r_broth');
+        expect(document.querySelector('[data-recipe-row="r_broth"]').dataset.recipePicked).toBe('true');
+        pickRow('r_pie');
+        expect(panel().dataset.recipePanel).toBe('r_pie');
+        expect(document.querySelector('[data-recipe-row="r_pie"]').dataset.recipePicked).toBe('true');
+        expect(document.querySelector('[data-recipe-row="r_broth"]').dataset.recipePicked).toBeUndefined();
+        const p = panel();
+        expect(p.querySelector('[data-recipe-output]').closest('[data-item-tip]').getAttribute('data-item-tip')).toBe('item_blueberry_pie');
+        const input = p.querySelector('[data-recipe-input="item_blueberry"]');
+        expect(input.dataset.short).toBe('true');
+        expect(input.textContent).toMatch(/^[\d,.k]+\/4$/);
+        expect(input.getAttribute('data-item-tip')).toBe('item_blueberry');
+        expect(input.getAttribute('data-item-note')).toMatch(/^[\d,]+\/[\d,]+/);
+        expect(p.querySelector('[data-recipe-xp]').textContent).toBe('+12 XP');
+        expect(p.querySelector('[data-recipe-time]').textContent).toBe('6s');
+        expect(p.querySelector('[data-recipe-choose]').textContent).toBe('Choose');
+        expect(p.style.width).toBe(`${RECIPE_PANEL_PX}px`);
+        // Byproducts and a requirement show there too: Roast needs a pie tin and may give a Carrot.
+        pickRow('r_roast');
+        expect(panel().querySelector('[data-recipe-byproduct="fixture_carrot"]')).not.toBeNull();
+        expect(panel().querySelector('[data-recipe-requirement]')).not.toBeNull();
+    });
+
+    it('a Field crop shows how long it grows and how many harvests it gives in the panel; a station does not', () => {
         registerRecipePools({
             list_farm: [{
                 id: 'r_list_wheat', name: 'Wheat', levelRequirement: 1, durationMs: 3000, xp: 1,
@@ -244,7 +283,7 @@ describe('RecipeList', () => {
         };
         const farmer = { ...hero('farmer', 5), skills: { list_farm: { level: 5, xp: 0 } } };
         render(React.createElement(RecipeList, { def: field, heroes: [farmer], onChoose: () => {} }));
-        const crop = document.querySelector('[data-recipe-id="r_list_wheat"] [data-recipe-crop]');
+        const crop = document.querySelector('[data-recipe-panel="r_list_wheat"] [data-recipe-crop]');
         // A count: a ripe Field gives exactly its harvests.
         expect(crop.textContent).toBe('2m 30s12 harvests');
         expect(crop.querySelector('[data-recipe-harvests]').textContent).toBe('12 harvests');
@@ -253,49 +292,65 @@ describe('RecipeList', () => {
         expect(document.querySelector('[data-recipe-crop]')).toBeNull();
     });
 
-    it('marks the current recipe and chooses another with one click', () => {
+    it('⭐ a click on a row picks it and chooses nothing; Choose in the panel chooses it', () => {
         const onChoose = vi.fn();
         open({ selectedRecipeId: 'r_pie', onChoose });
+        // The current recipe: its level in gold, picked on opening, its button says so.
         expect(document.querySelector('[data-recipe-selected="true"]').dataset.recipeId).toBe('r_pie');
-        fireEvent.click(document.querySelector('[data-recipe-id="r_roast"]'));
+        expect(panel().dataset.recipePanel).toBe('r_pie');
+        expect(panel().querySelector('[data-recipe-choose]').disabled).toBe(true);
+        expect(panel().querySelector('[data-recipe-choose]').textContent).toBe('Chosen');
+        pickRow('r_roast');
+        expect(onChoose).not.toHaveBeenCalled();
+        fireEvent.click(panel().querySelector('[data-recipe-choose]'));
         expect(onChoose).toHaveBeenCalledWith('r_roast');
     });
 
-    it('an ingredient is its own link: a click on it opens its page and does not choose the recipe; the rest of the row still chooses', () => {
+    it('an ingredient in the panel is its own link: a click on it opens its page and chooses nothing', () => {
         const onChoose = vi.fn();
         const onLookUp = vi.fn();
         open({ onChoose, onLookUp });
-        const row = document.querySelector('[data-recipe-id="r_pie"]');
-        const pill = row.querySelector('[data-recipe-input="item_blueberry"]');
+        pickRow('r_pie');
+        const pill = panel().querySelector('[data-recipe-input="item_blueberry"]');
         expect(pill.dataset.recipeInputLink).toBe('true');
-        // Hovering the ingredient outlines it, not the row.
-        fireEvent.pointerEnter(row);
-        expect(row.style.outline).toContain('2px solid');
         fireEvent.pointerEnter(pill);
         expect(pill.style.outline).toContain('2px solid');
-        expect(row.style.outline).toBe('none');
         fireEvent.pointerLeave(pill);
         expect(pill.style.outline).toBe('');
         fireEvent.click(pill);
         expect(onLookUp).toHaveBeenCalledWith('item_blueberry');
         expect(onChoose).not.toHaveBeenCalled();
-        fireEvent.click(row.querySelector('[data-recipe-xp]'));
-        expect(onChoose).toHaveBeenCalledWith('r_pie');
-        expect(onLookUp).toHaveBeenCalledTimes(1);
     });
 
-    it('without a link (no card to come back to) an ingredient is part of the row and chooses it', () => {
+    it('without a link (no card to come back to) an ingredient is no link', () => {
         const onChoose = vi.fn();
         open({ onChoose });
-        const pill = document.querySelector('[data-recipe-id="r_pie"] [data-recipe-input="item_blueberry"]');
+        pickRow('r_pie');
+        const pill = panel().querySelector('[data-recipe-input="item_blueberry"]');
         expect(pill.dataset.recipeInputLink).toBeUndefined();
         fireEvent.click(pill);
-        expect(onChoose).toHaveBeenCalledWith('r_pie');
+        expect(onChoose).not.toHaveBeenCalled();
     });
 
-    it('locked recipes are not buttons', () => {
+    it('⭐ a locked recipe can be read: picked, the panel shows it, its button greyed with the level it needs', () => {
+        const onChoose = vi.fn();
+        open({ onChoose });
+        pickRow('r_banquet');
+        expect(panel().dataset.recipePanel).toBe('r_banquet');
+        expect(panel().dataset.recipePanelLocked).toBe('true');
+        const button = panel().querySelector('[data-recipe-choose]');
+        expect(button.disabled).toBe(true);
+        expect(button.textContent).toBe(levelNeed('list_skill', 30).text);
+        fireEvent.click(button);
+        expect(onChoose).not.toHaveBeenCalled();
+    });
+
+    it('⭐ a long list scrolls by the thin arrows in its own column; the panel stays beside it', () => {
         open();
-        for (const el of document.querySelectorAll('[data-recipe-locked]')) expect(el.tagName).not.toBe('BUTTON');
+        const column = document.querySelector('[data-recipe-column]');
+        expect(column.querySelector('[data-scroll-list]')).not.toBeNull();
+        expect(panel().closest('[data-scroll-list]')).toBe(document.querySelector('[data-recipe-list]').closest('[data-scroll-list]'));
+        expect(column.contains(panel())).toBe(false);
     });
 
     it('the search box filters rows and drops the locked recipes', () => {

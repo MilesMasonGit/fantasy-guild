@@ -21,6 +21,7 @@ import { dropOnMat } from '../ui/components/board/dropOnMat.js';
 import { DRAG_KIND } from '../ui/dnd/dragConstants.js';
 import { setMapMode, MAP_MODE } from '../ui/hooks/useMapMode.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
+import { takeRecipeListRequest } from '../ui/components/board/recipeFlip.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
     notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
@@ -250,5 +251,21 @@ describe('⭐ dragging still orders', () => {
         const result = dropOnMat(heroPayload('h1'), { x: -40, y: 300 });
         expect(result).toMatchObject({ success: false, offMat: true, flyBack: true });
         expect(Flags.pinnedIdOf('h1')).toBe(t.id);
+    });
+});
+
+describe('⭐ a left click on a Token\'s Pick bubble opens its card on its list', () => {
+    it('the bubble asks for the list and opens the card; the Token itself still takes no left click', () => {
+        const station = placeAt('fixture_station', 600, 500);
+        const onInspectToken = vi.fn();
+        setLiveMatFit(1);
+        const view = render(h(DeckDndProvider, null, h(Board, { onInspectToken, onClearInspect: () => {} })));
+        const pick = view.container.querySelector(`[data-token-overlay="${station.id}"] [data-token-speech] [data-pick]`);
+        expect(pick).not.toBeNull();
+        act(() => { fireEvent.click(pick); });
+        expect(onInspectToken).toHaveBeenCalledTimes(1);
+        expect(onInspectToken.mock.calls[0][0]).toBe('fixture_station');
+        expect(onInspectToken.mock.calls[0][2]).toBe(station.id);
+        expect(takeRecipeListRequest(station.id)).toBe(true);
     });
 });
