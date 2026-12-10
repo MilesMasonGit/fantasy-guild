@@ -8,7 +8,6 @@ import { PixelArt } from '../base/TokenSprite.jsx';
 import { lootSpriteMatPx } from '../../utils/lootFlight.js';
 import { getItem } from '../../../config/registries/itemRegistry.js';
 import { resolveSpritePath } from '../../../utils/AssetManager.js';
-import { useActiveDrag } from '../../dnd/DndKit.jsx';
 import * as SpriteLayer from '../../../systems/board/SpriteLayer.js';
 import { playLootArc, playAbsorptionSlide, HOP_POSES, HOP_POSE_MS } from '../../utils/lootArc.js';
 import { watchRareDrops, takeRareDrop, playRareTwinkle } from './fx/rareTwinkle.js';
@@ -21,6 +20,7 @@ import { LOOT_RARE_TWINKLE, LOOT_PILE_PULSE } from '../../utils/lootEffects.js';
 import { useMatFind } from '../../hooks/useMatFind.js';
 import { foundOnMat, findMarkOf } from './matFind.js';
 import { LOOT_NAME_REST_MS } from './hoverRest.js';
+import { useLootHoverTurn, dropLootHover } from './hoverPick.js';
 import { FLOAT_PEAK_ART_PX } from './hoverMoment.js';
 import { SpeechFrame, speechTailDrop } from './SpeechFrame.jsx';
 import { SPEECH_TONE } from './speechTone.js';
@@ -43,6 +43,8 @@ export const LOOT_TITLE_CLS = 'ui-text-body block whitespace-nowrap font-bold te
  * | :-- | :-- |
  * | Hover an item | White outline; its plain title above it once the pointer rests; "Bank full" in red when the Bank would refuse it |
  * | Move off it | Collected on the way out: banked, and flies to the **Guild Hall** (a pile the Bank refuses stays) |
+ * The hover itself is the mat's to pick (`MatBoard`, `hoverPick.js`): one thing at a time, the top
+ * one, re-picked only as the pointer moves.
  * | Click it | Collected at once |
  * Items only: a Token a recipe makes stands on the mat beside its station.
  */
@@ -113,8 +115,6 @@ const justThrown = (bornAt) => Date.now() - (bornAt ?? 0) < THROW_WINDOW_MS;
 const LootSprite = React.memo(function LootSprite({
     id, refId, quantity, x, y, fromX, fromY, bornAt, targetStackId, parentX, parentY, found = null, onCollect
 }) {
-    const { isDragging: isAnyDragging } = useActiveDrag();
-    const [isHovered, setIsHovered] = React.useState(false);
     const [isAbsorbingPulse, setIsAbsorbingPulse] = React.useState(false);
     const elementRef = React.useRef(null);
     const fit = useMatFit();
@@ -172,31 +172,20 @@ const LootSprite = React.memo(function LootSprite({
     const spriteSize = lootSpriteMatPx(fit);
 
     // Hover: the white outline at once, the title once the pointer rests (the hover moment), and a
-    // pile the Bank would refuse says so. The flight starts as the pointer leaves, so a sweep across
-    // the floor still collects everything it crosses.
-    const hoveredRef = React.useRef(false);
-    const restTimer = React.useRef(null);
-    const [named, setNamed] = React.useState(false);
-    const [refused, setRefused] = React.useState(false);
-    React.useEffect(() => () => clearTimeout(restTimer.current), []);
-
-    const enter = () => {
-        if (hoveredRef.current || isAnyDragging) return;
-        hoveredRef.current = true;
-        setIsHovered(true);
-        setRefused(!!SpriteLayer.refusalOfSprite(id));
-        clearTimeout(restTimer.current);
-        restTimer.current = setTimeout(() => setNamed(true), LOOT_NAME_REST_MS);
-    };
-    const leave = () => {
-        if (!hoveredRef.current) return;
-        hoveredRef.current = false;
-        clearTimeout(restTimer.current);
-        setIsHovered(false);
-        setNamed(false);
-        setRefused(false);
-        if (!isAnyDragging) onCollect(id);
-    };
+    // pile the Bank would refuse says so. The mat collects a pile as the pointer moves off it, so a
+    // sweep across the floor still collects everything it crosses. The rest is counted per hover
+    // (its turn), so leaving costs one draw and coming back waits again.
+    const hoverTurn = useLootHoverTurn(id);
+    const isHovered = hoverTurn !== 0;
+    const [namedTurn, setNamedTurn] = React.useState(0);
+    React.useEffect(() => {
+        if (!hoverTurn) return undefined;
+        const timer = setTimeout(() => setNamedTurn(hoverTurn), LOOT_NAME_REST_MS);
+        return () => clearTimeout(timer);
+    }, [hoverTurn]);
+    React.useEffect(() => () => dropLootHover(id), [id]);
+    const named = isHovered && namedTurn === hoverTurn;
+    const refused = React.useMemo(() => hoverTurn !== 0 && !!SpriteLayer.refusalOfSprite(id), [hoverTurn, id]);
 
     const handleClick = (e) => {
         e.stopPropagation();
@@ -217,9 +206,6 @@ const LootSprite = React.memo(function LootSprite({
             data-loot-hovered={isHovered ? 'true' : undefined}
             type="button"
             onClick={handleClick}
-            onMouseEnter={enter}
-            onMouseMove={enter}
-            onMouseLeave={leave}
             className={cn(
                 'absolute -translate-x-1/2 -translate-y-1/2',
                 'flex items-center justify-center',

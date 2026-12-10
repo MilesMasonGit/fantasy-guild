@@ -324,7 +324,7 @@ describe('on the mat', () => {
             expect(zOfToken(container, behind.id)).toBeLessThan(MAT_Z.STANDING_HERO);
         });
 
-        it('⭐ the pointer on a hero\'s drawn pixel lights no Token behind them, only their own', () => {
+        it('⭐ the pointer on a hero hovers the hero alone: no Token behind them, not even their own', () => {
             const job = placeAt('fixture_producer', 900, 500);
             const other = placeAt('fixture_producer', 1300, 500);
             Orders.orderAt('h1', { x: job.x, y: job.y });
@@ -338,11 +338,17 @@ describe('on the mat', () => {
             fireEvent.pointerMove(heroEl, { clientX: other.x, clientY: other.y });
             expect(outline(other)).not.toBe('hover');
 
-            fireEvent.pointerMove(root, { clientX: other.x, clientY: other.y });
+            // A hovered Token's badges come up over the heroes.
+            const raised = (t) => container.querySelector(`[data-token-overlay="${t.id}"]`).style.zIndex === String(MAT_Z.HOVERED_BADGES);
+            fireEvent.pointerMove(root, { clientX: other.x + 1, clientY: other.y });
             expect(outline(other)).toBe('hover');
+            expect(raised(other)).toBe(true);
 
+            // Their own Token is lit as their job (white), not hovered.
             fireEvent.pointerMove(heroEl, { clientX: job.x, clientY: job.y });
-            expect(outline(job)).toBe('hover');
+            expect(raised(job)).toBe(false);
+            expect(raised(other)).toBe(false);
+            expect(heroEl.getAttribute('data-outline')).toBe('hover');
         });
     });
 });

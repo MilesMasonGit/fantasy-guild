@@ -15,6 +15,7 @@ import { resetMatTuning } from '../config/matTuning.js';
 import { matW, matH } from '../config/matGeometry.js';
 import { MatBoard } from '../ui/components/board/MatBoard.jsx';
 import { placeAt, clearMat } from './fixtures/mat.js';
+import { pointerOn, pointerOff } from './fixtures/matHover.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
     notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
@@ -80,16 +81,16 @@ describe('hovering a hero mid-drag does not show its reach ring (CR3-410)', () =
         expect(heroEl).not.toBeNull();
 
         // Control: hovering the hero with NO drag live does highlight it.
-        fireEvent.mouseEnter(heroEl);
+        pointerOn(heroEl);
         expect(heroEl.getAttribute('data-outline')).toBe('hover');
-        fireEvent.mouseLeave(heroEl);
+        pointerOff(root);
         expect(heroEl.getAttribute('data-outline')).not.toBe('hover');
 
         // Now drag the Token (far from the flag's reach) and hover the hero again.
         act(() => startRealTokenDrag(container, token.id));
         expect(document.body.classList.contains('gi-dnd-active')).toBe(true);
 
-        fireEvent.mouseEnter(heroEl);
+        pointerOn(heroEl);
         expect(heroEl.getAttribute('data-outline')).not.toBe('hover');
         expect(container.querySelector(`[data-flag-ring="h1"]`)).toBeNull();
     });

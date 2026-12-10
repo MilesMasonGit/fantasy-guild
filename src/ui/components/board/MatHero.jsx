@@ -247,7 +247,6 @@ const MatHeroBody = memo(function MatHeroBody({
     top,
     z,
     outline: givenOutline = null,
-    onHover,
     animationState = 'idle',
     moving = false,
     facing = 1,
@@ -336,8 +335,6 @@ const MatHeroBody = memo(function MatHeroBody({
                 e.stopPropagation();
                 EventBus.publish(UI_EVENTS.INSPECT_HERO, { heroId });
             }}
-            onMouseEnter={() => onHover?.(heroId)}
-            onMouseLeave={() => onHover?.(null)}
             // A walker moves by `transform` and `translate` (across and down, `walkerPlace`): a step
             // costs no layout and the ground under the hero is not redrawn. Always this style,
             // walking or not, so a box switching from left/top to a transform would not slide in

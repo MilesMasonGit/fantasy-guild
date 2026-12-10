@@ -20,6 +20,7 @@ import { matW, matH } from '../config/matGeometry.js';
 import { MatBoard } from '../ui/components/board/MatBoard.jsx';
 import { HOVER_REST_MS, RING_REST_MS } from '../ui/components/board/hoverRest.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
+import { pointerOn, pointerOff, matOf } from './fixtures/matHover.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
     notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
@@ -228,7 +229,7 @@ describe('⭐ resting on a hero or an enemy adds the HP bar', () => {
         const bar = () => figure.querySelector('[data-health-bar="hero"]');
         const name = () => figure.querySelector('[data-token-name]');
 
-        fireEvent.mouseEnter(figure);
+        pointerOn(figure);
         expect(figure.getAttribute('data-outline')).toBe('hover');
         expect(bar()).toBeNull();
         expect(name()).toBeNull();
@@ -244,7 +245,7 @@ describe('⭐ resting on a hero or an enemy adds the HP bar', () => {
         expect(name().style.top).toContain('100%');
         expect(name().style.bottom).toBe('');
 
-        fireEvent.mouseLeave(figure);
+        pointerOff(matOf(container));
         expect(bar()).toBeNull();
         expect(name()).toBeNull();
     });

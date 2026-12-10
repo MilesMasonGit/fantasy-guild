@@ -6,6 +6,7 @@ import { pointerToMat } from './matPoint.js';
 import { installPressRouting } from './pressRouting.js';
 import { flagClothOver } from './flagCloth.js';
 import { useHoverRest, RING_REST_MS } from './hoverRest.js';
+import { topHover, HOVER_KIND, hoveredLootId, setHoveredLoot } from './hoverPick.js';
 import { MatToken, MatTokenGrab } from './MatToken.jsx';
 import { MatHero, heroBoxAt } from './MatHero.jsx';
 import { MatRings } from './MatRings.jsx';
@@ -48,6 +49,7 @@ import * as Movable from '../../../systems/board/Movable.js';
 import * as HeroMotion from '../../../systems/board/HeroMotion.js';
 import * as EnemyMotion from '../../../systems/board/EnemyMotion.js';
 import * as Camps from '../../../systems/board/Camps.js';
+import * as SpriteLayer from '../../../systems/board/SpriteLayer.js';
 import { OrderLighting, lightHeroJob } from './OrderLighting.jsx';
 import { useRosterHover } from './orderLit.js';
 import { showsNearRing } from '../../../systems/board/reachDisplay.js';
@@ -172,14 +174,6 @@ export const MatBoard = React.memo(function MatBoard({
         if (isDragging) { setHoveredId(null); setFlagsYield(false); setHoverHeroId(null); }
     }
 
-    // A no-op while dragging, so a hero/flag crossing mid-drag does not reinstate a stray
-    // hover ring (and the commit it would cost). Read from the page rather than `isDragging`, so
-    // the handler stays the same and no hero or flag is redrawn for a new one at each drag.
-    const handleHoverHero = useCallback((id) => {
-        if (typeof document !== 'undefined' && document.body.classList.contains('gi-dnd-active')) return;
-        setHoverHeroId(id);
-    }, []);
-
     /**
      * Every Token on the mat: where it is, and nothing about how it is doing.
      * ⚠️ A walking enemy's steps do not redraw the mat. For a Token that is walking this tick,
@@ -295,6 +289,16 @@ export const MatBoard = React.memo(function MatBoard({
     );
     const heroes = useMemo(() => heroesRaw || [], [heroesRaw]);
 
+    // A Token or hero gone from the mat takes its hover with it, and nothing else takes it before
+    // the pointer moves. A hero lit through their flag keeps it while the flag stands.
+    if (hoveredId != null && !tokens.some(t => t.id === hoveredId)) {
+        setHoveredId(null);
+        setFlagsYield(false);
+    }
+    if (hoverHeroId != null && !heroes.some(h => h.heroId === hoverHeroId) && !BoardState.flagOf(hoverHeroId)) {
+        setHoverHeroId(null);
+    }
+
     // The Controls strip's Find: worked out once per change of the find or of who is on the mat,
     // and handed to each Token and hero as a word, so no find costs anything per frame.
     const find = useMatFind();
@@ -347,42 +351,71 @@ export const MatBoard = React.memo(function MatBoard({
     const [groundPictures] = useState(createGroundPictures);
 
 
+    /**
+     * The one pointer-move handler of the mat, and the only place a hover is picked: the top thing
+     * under the pointer (`topHover`), loot, hero, Token or flag alike, and nothing else. Picked
+     * only when the pointer really moves: a hero walking under a still pointer, or a pile landing
+     * there, takes no hover from what it is on, and leaving loot for anything else collects it.
+     * ⚠️ The same point twice is no move: a browser may repeat one as things move under it.
+     */
+    const lastPointRef = useRef(null);
     const handlePointerMove = useCallback((e) => {
         if (typeof document !== 'undefined' && document.body.classList.contains('gi-dnd-active')) return;
         const el = rootRef.current;
         if (!el) return;
+        const last = lastPointRef.current;
+        if (last && last.x === e.clientX && last.y === e.clientY) return;
+        lastPointRef.current = { x: e.clientX, y: e.clientY };
+        const target = e.target;
+        const lootId = target?.closest?.('[data-loot-id]')?.getAttribute('data-loot-id') ?? null;
+        const heroId = target?.closest?.('[data-board-hero]')?.getAttribute('data-board-hero') ?? null;
         /**
          * Flags have no hitbox over Tokens, except their cloth. A point on a Token's art circle
          * is that Token's, even when a flag is drawn in front of it: the Token is hovered, and
-         * every flag lets the pointer through until it leaves the circle. Only the cloth of a flag drawn in front of that Token keeps the pointer, so a
-         * flag standing among Tokens can always be picked up by its banner.
+         * every flag lets the pointer through until it leaves the circle. Only the cloth of a flag
+         * drawn in front of that Token keeps the pointer, so a flag standing among Tokens can
+         * always be picked up by its banner.
          */
-        const point = pointerToMat({ x: e.clientX, y: e.clientY }, el.getBoundingClientRect());
-        let id = point ? (Flags.tokenAtPoint(point)?.id ?? null) : null;
-        if (id && flagClothOver(el, e.clientX, e.clientY, id)) {
-            setFlagsYield(prev => (prev === false ? prev : false));
-            setHoveredId(prev => (prev === null ? prev : null));
-            return;
-        }
-        // On a hero's drawn pixel a press is the hero's, so no Token behind them lights as if it
-        // would take it. Their own Token stays lit: hero and Token read as one there.
-        const heroId = e.target?.closest?.('[data-board-hero]')?.getAttribute('data-board-hero');
-        if (heroId && id && Flags.statusOf(heroId).instanceId !== id) id = null;
-        const onToken = !!id;
-        setFlagsYield(prev => (prev === onToken ? prev : onToken));
-        if (!id) {
-            // A flag in front keeps the pointer (it is grabbable).
-            if (e.target?.closest?.('[data-flag]')) {
-                setHoveredId(prev => (prev === null ? prev : null));
-                return;
+        let tokenId = null;
+        let flagHeroId = null;
+        if (lootId == null && heroId == null) {
+            const point = pointerToMat({ x: e.clientX, y: e.clientY }, el.getBoundingClientRect());
+            tokenId = point ? (Flags.tokenAtPoint(point)?.id ?? null) : null;
+            const cloth = tokenId ? flagClothOver(el, e.clientX, e.clientY, tokenId) : null;
+            if (cloth) {
+                tokenId = null;
+                flagHeroId = cloth.getAttribute('data-flag');
+            } else if (!tokenId) {
+                flagHeroId = target?.closest?.('[data-flag]')?.getAttribute('data-flag') ?? null;
+                // Outside every art circle, but perhaps on a mark that reaches past one.
+                if (flagHeroId == null) tokenId = target?.closest?.('[data-token-id]')?.getAttribute('data-token-id') || null;
             }
-            // Outside every art circle, but perhaps on a mark that reaches past one.
-            id = e.target?.closest?.('[data-token-id]')?.getAttribute('data-token-id') || null;
         }
-        setHoveredId(prev => (prev === id ? prev : id));
+        const top = topHover({ loot: lootId, hero: heroId, token: tokenId, flag: flagHeroId });
+        const onToken = top.kind === HOVER_KIND.TOKEN;
+        setFlagsYield(prev => (prev === onToken ? prev : onToken));
+        const nextToken = onToken ? top.id : null;
+        setHoveredId(prev => (prev === nextToken ? prev : nextToken));
+        // A flag lights its hero, as the hero would.
+        const nextHero = top.kind === HOVER_KIND.HERO || top.kind === HOVER_KIND.FLAG ? top.id : null;
+        setHoverHeroId(prev => (prev === nextHero ? prev : nextHero));
+        hoverLoot(top.kind === HOVER_KIND.LOOT ? top.id : null, true);
     }, []);
 
-    const clearHover = useCallback(() => { setHoveredId(null); setFlagsYield(false); }, []);
+    // Loot's hover lives outside the mat's render; a pile hovered as a drag starts is not collected.
+    useEffect(() => {
+        if (!isDragging) return;
+        lastPointRef.current = null;
+        hoverLoot(null, false);
+    }, [isDragging]);
+
+    const clearHover = useCallback(() => {
+        lastPointRef.current = null;
+        setHoveredId(null);
+        setHoverHeroId(null);
+        setFlagsYield(false);
+        hoverLoot(null, !document.body.classList.contains('gi-dnd-active'));
+    }, []);
 
     // A press where two Tokens' circles overlap goes to the one hovering would pick, even when no
     // pointer move has lit it yet.
@@ -649,7 +682,6 @@ export const MatBoard = React.memo(function MatBoard({
                             selected: inspectedHeroId === h.heroId
                         })}
                         found={heroFound}
-                        onHover={handleHoverHero}
                         animationState={animState}
                         moving={h.moving}
                         facing={h.facing}
@@ -706,7 +738,6 @@ export const MatBoard = React.memo(function MatBoard({
                 inspectedHeroId={inspectedHeroId}
                 hoverHeroId={litHeroId}
                 hoveredTokenId={hoveredId}
-                onHoverHero={handleHoverHero}
                 matRef={rootRef}
                 yieldToTokens={flagsYield}
             />
@@ -741,6 +772,13 @@ export const MatBoard = React.memo(function MatBoard({
 });
 
 const NO_JOBS = Object.freeze([]);
+
+/** Hovers pile `id` (null: none); the pile the pointer left is collected when `collect`. */
+function hoverLoot(id, collect) {
+    const left = hoveredLootId();
+    if (!setHoveredLoot(id)) return;
+    if (left != null && collect) SpriteLayer.collectSprite(left);
+}
 
 /** A map mode's edge: above the speech bubbles. */
 const MODE_EDGE_Z = MAT_Z.HERO_BUBBLE + 40;
