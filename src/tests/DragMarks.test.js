@@ -11,8 +11,9 @@ import { boardArtSteps } from '../ui/components/base/TokenSprite.jsx';
 import { spriteTopMiddle } from '../ui/components/board/OrderDragLine.jsx';
 
 /**
- * ⭐ How the drag hint marks are drawn: 1x art, the skill icon over its level, a failing mark
- * much darker, and the carried hero's marks centred over the Token's drawn sprite.
+ * ⭐ How the drag hint marks are drawn: 1x art, the skill icon over the level the work asks, a
+ * failing mark much darker, all in one bubble on the carried hero; the Token's row centred over its
+ * drawn sprite.
  */
 
 registerItems({
@@ -50,17 +51,17 @@ describe('the marks', () => {
         expect(markArtSteps(2)).toBe(2);
     });
 
-    it('the skill mark is its icon with the level under it; a failing mark is drawn darker', () => {
+    it('the skill mark is its icon with the level the Token asks under it (not the hero\'s); a failing mark is drawn darker', () => {
         GameState.state.heroes = [hero('a', 3, ['dm_pick'])];
         const { container } = render(h(HeroDragMarks, { heroId: 'a', size: MARK_SCREEN_PX }));
         expect(container.querySelector('[data-drag-marks]')).toBeNull();
-        act(() => setHintTarget({ id: 'v1', typeId: 'dm_vein', x: 0, y: 0 }));
+        act(() => setHintTarget({ id: 'v1', typeId: 'dm_vein', x: 0, y: 0 }, 'a'));
 
         const skill = container.querySelector('[data-drag-mark-skill]');
         const [icon, level] = skill.children;
         expect(icon.getAttribute('data-drag-mark')).toBe('skill');
         expect(level.hasAttribute('data-drag-mark-level')).toBe(true);
-        expect(level.textContent).toBe('3');
+        expect(level.textContent).toBe('20');
         expect(skill.className).toContain('flex-col');
 
         for (const mark of container.querySelectorAll('[data-drag-mark]')) {
@@ -74,28 +75,35 @@ describe('the marks', () => {
         expect(tool.querySelector('img').style.filter).toBe('');
     });
 
-    it('each mark sits in its own small speech bubble, in a row, with its tail down', () => {
+    it('⭐ the tool and the skill share ONE speech bubble, its tail down', () => {
         GameState.state.heroes = [hero('a', 3, ['dm_pick'])];
         const { container } = render(h(HeroDragMarks, { heroId: 'a', size: MARK_SCREEN_PX }));
-        act(() => setHintTarget({ id: 'v1', typeId: 'dm_vein', x: 0, y: 0 }));
+        act(() => setHintTarget({ id: 'v1', typeId: 'dm_vein', x: 0, y: 0 }, 'a'));
 
-        const row = container.querySelector('[data-drag-marks]');
-        const bubbles = [...row.children];
-        expect(bubbles.length).toBe(2);
-        for (const b of bubbles) {
-            expect(b.hasAttribute('data-drag-bubble')).toBe(true);
-            expect(b.querySelectorAll('[data-drag-mark]').length).toBe(1);
-            expect(b.querySelector('[data-speech-tail]')).not.toBeNull();
-        }
+        const bubbles = container.querySelectorAll('[data-drag-bubble]');
+        expect(bubbles.length).toBe(1);
+        expect(bubbles[0].querySelectorAll('[data-drag-mark]').length).toBe(2);
         expect(bubbles[0].querySelector('[data-drag-mark="tool"]')).not.toBeNull();
-        expect(bubbles[1].querySelector('[data-drag-mark-level]').textContent).toBe('3');
+        expect(bubbles[0].querySelector('[data-drag-mark-level]').textContent).toBe('20');
+        expect(container.querySelectorAll('[data-speech-tail]').length).toBe(1);
+    });
+
+    it('⭐ every other hero shows no bubble', () => {
+        GameState.state.heroes = [hero('a', 3, ['dm_pick']), hero('b', 30, ['dm_pick'])];
+        const { container } = render(h('div', null,
+            h(HeroDragMarks, { heroId: 'a', size: MARK_SCREEN_PX }),
+            h(HeroDragMarks, { heroId: 'b', size: MARK_SCREEN_PX })));
+        act(() => setHintTarget({ id: 'v1', typeId: 'dm_vein', x: 0, y: 0 }, 'a'));
+        expect(container.querySelectorAll('[data-drag-marks]').length).toBe(1);
+        expect(container.querySelector('[data-drag-marks="a"]')).not.toBeNull();
+        expect(container.querySelector('[data-drag-marks="b"]')).toBeNull();
     });
 
     it('said below the Token, the bubbles have no tail', () => {
         GameState.state.heroes = [hero('a', 3, ['dm_pick'])];
         const { container } = render(h(HeroDragMarks, { heroId: 'a', size: MARK_SCREEN_PX, tail: false }));
-        act(() => setHintTarget({ id: 'v1', typeId: 'dm_vein', x: 0, y: 0 }));
-        expect(container.querySelectorAll('[data-drag-bubble]').length).toBe(2);
+        act(() => setHintTarget({ id: 'v1', typeId: 'dm_vein', x: 0, y: 0 }, 'a'));
+        expect(container.querySelectorAll('[data-drag-bubble]').length).toBe(1);
         expect(container.querySelector('[data-speech-tail]')).toBeNull();
     });
 });
