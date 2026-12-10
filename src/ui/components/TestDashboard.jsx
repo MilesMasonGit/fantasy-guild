@@ -7,13 +7,6 @@ import { CloseX } from './base/CloseX.jsx';
 import { AnimationStudioModal } from './dev/AnimationStudioModal.jsx';
 import { PerfDevSection } from '../dev/perf/PerfDevSection.jsx';
 import { EventsDevSection } from '../dev/EventsDevSection.jsx';
-import { FaithDevSection } from '../dev/FaithDevSection.jsx';
-import { setUpCrimeScene } from '../dev/crimeScene.js';
-import { setUpCoinScene } from '../dev/coinScene.js';
-import { setUpManyHandsScene } from '../dev/manyHandsScene.js';
-import { ScienceDevSection } from '../dev/ScienceDevSection.jsx';
-import { CombatStylesDevSection } from '../dev/CombatStylesDevSection.jsx';
-import { CombatTricksDevSection } from '../dev/CombatTricksDevSection.jsx';
 import { saveLiveMatToCms, DEFAULT_CMS_URL } from '../dev/starterCampDev.js';
 import {
     PICKER_ROWS, itemChoices, tokenChoices, filterByName, giveAndSay, dropAndSay, devBankEveryKind, devFillBank, giveOldKitAndSay,
@@ -261,59 +254,6 @@ export const TestDashboard = /* @__PURE__ */ React.memo(() => {
                         </div>
 
                         <EventsDevSection />
-
-                        <FaithDevSection />
-                        {/* ⚠️ Temporary: the Crime eye-check's scene (brief 810 K4), deleted with its test once the look is accepted. */}
-                        <div className="mb-3 pb-3 border-b border-gi-border space-y-1" data-testid="qa-crime-scene">
-                            <div className={labelClass}>Eye-check: Crime</div>
-                            <button
-                                type="button"
-                                data-qa-crime-scene
-                                className={cn(buttonClass, 'w-full')}
-                                onClick={() => {
-                                    const r = setUpCrimeScene();
-                                    say(r.ok ? 'A QA Pasture, two Hideouts, a QA Thief on one, a QA Fighter and a QA Weak Thief at home, a QA Summoned Thief by its Circle' : r.error);
-                                }}
-                            >
-                                Set up a Hideout scene
-                            </button>
-                        </div>
-                        {/* ⚠️ Temporary: the coin costs and drops eye-check's scene, deleted with its test once the look is accepted. */}
-                        <div className="mb-3 pb-3 border-b border-gi-border space-y-1" data-testid="qa-coin-scene">
-                            <div className={labelClass}>Eye-check: Coins</div>
-                            <button
-                                type="button"
-                                data-qa-coin-scene
-                                className={cn(buttonClass, 'w-full')}
-                                onClick={() => {
-                                    const r = setUpCoinScene();
-                                    say(r.ok ? 'Two QA Coin Camps (one by a QA Counting House), two Shop Tokens and a Hall star that ask coins, a QA Fighter at home' : r.error);
-                                }}
-                            >
-                                Set up a coin scene
-                            </button>
-                        </div>
-                        {/* ⚠️ Temporary: the Many Hands eye-check's scene (brief 800 P3), deleted with its test once the look is accepted. */}
-                        <div className="mb-3 pb-3 border-b border-gi-border space-y-1" data-testid="qa-many-hands-scene">
-                            <div className={labelClass}>Eye-check: Many Hands</div>
-                            <button
-                                type="button"
-                                data-qa-many-hands-scene
-                                className={cn(buttonClass, 'w-full')}
-                                onClick={() => {
-                                    const r = setUpManyHandsScene();
-                                    say(r.ok ? 'A Workshop set to Charcoal and Leather, a QA Crafter holding Test Many Hands on it; 4 Hide, so the Leather runs dry after two' : r.error);
-                                }}
-                            >
-                                Set up a Many Hands scene
-                            </button>
-                        </div>
-
-                        <ScienceDevSection />
-
-                        <CombatStylesDevSection />
-
-                        <CombatTricksDevSection />
 
                         <div className="space-y-1" data-testid="qa-tools" data-qa-group>
                             <div className={labelClass}>Tools</div>

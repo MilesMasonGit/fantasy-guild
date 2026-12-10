@@ -16,9 +16,9 @@ import { keepInMat, guessCalloutSize } from './calloutPlace.js';
 import { SPEECH_TONE } from './speechTone.js';
 import { plateUnit } from './matMarks.js';
 import { calloutTopOf } from './CalloutLayer.jsx';
-import { setHintTarget } from './dragHints.js';
+import { setHintTarget, requirementOf, requirementWords } from './dragHints.js';
 import { columnPlace, tokenSpeechAt, subscribeHeroColumns, heroColumnsVersion } from './speechColumns.js';
-import { HeroDragMarks, markMatPx } from './DragMarks.jsx';
+import { NeedWords, markMatPx } from './DragMarks.jsx';
 import { opaqueBoundsOf } from '../../utils/alphaHitTest.js';
 import { onFrame } from './frameClock.js';
 import { createGhostSnap, snapShift } from './ghostSnap.js';
@@ -37,8 +37,9 @@ const carriesHero = (payload) => !!payload?.heroId && payload.kind === DRAG_KIND
  * While a hero is carried to a new job, a dashed line from where they stand on the mat to the
  * point they would be sent to (the pointer: the drop's own point), its dashes marching towards it.
  * Over a Token the hero can work, the carried flag and the line's end snap to the Token's centre;
- * over one they cannot, a red bubble over it says why ("Needs Pickaxe"), as the drop would. Over any
- * Token the carried hero's drag hint marks stand centred over its sprite, under that bubble.
+ * over one they cannot, a red bubble over it says why ("Needs Pickaxe"), as the drop would. Over a
+ * Token that asks a skill, what it asks ("Req. Mining 50, Pickaxe") stands centred over its sprite,
+ * under that bubble; the carried hero's own marks stand over their head (`MatHero`).
  * Nothing is mounted at rest; while carried, one `<svg>` whose two paths are rewritten once per
  * animation frame (`frameClock.onFrame`, paused with the drawing), and the ghost moved, never
  * through React: only the bubble and marks are React's, redrawn as the Token under the pointer
@@ -89,8 +90,8 @@ function MarchingLine({ heroId, session, matRef }) {
             if (aimNow !== aimed) {
                 aimed = aimNow;
                 setTarget(aimed.instance ? { instance: aimed.instance, reason: aimed.reason, icons: aimed.icons } : null);
-                // Every hero's marks, worked out once per Token entered (`dragHints.js`).
-                setHintTarget(aimed.instance);
+                // The carried hero's marks, worked out once per Token entered; the bar's at the rest (`dragHints.js`).
+                setHintTarget(aimed.instance, heroId);
             }
             const to = aimed.snap ? { x: aimed.instance.x, y: aimed.instance.y } : at;
             if (aimed.snap && rect) {
@@ -133,7 +134,7 @@ function MarchingLine({ heroId, session, matRef }) {
                 <path ref={goldRef} d="" transform={`scale(${artScale})`} fill={LINE_GOLD} />
             </g>
         </svg>
-        {target && <AimedLabel heroId={heroId} instance={target.instance} reason={target.reason} icons={target.icons} fit={fit} mat={mat} />}
+        {target && <AimedLabel instance={target.instance} reason={target.reason} icons={target.icons} fit={fit} mat={mat} />}
         </>
     );
 }
@@ -160,16 +161,18 @@ function drawnSpriteOf(instanceId) {
 }
 
 /**
- * Over the Token under the pointer, worked out once as it is entered: the carried hero's drag hint
- * marks centred just above its sprite and, when the hero cannot be sent there, the drop's own
- * refusal over them. Where a callout would be lifted clear of a work bar or a fight's bars, the
- * column is too, and it stands above the Token's own speech, never on it.
+ * Over the Token under the pointer, worked out once as it is entered: what its work asks of any
+ * hero ("Req. Mining 50, Pickaxe", `dragHints.requirementOf`) centred just above its sprite and,
+ * when the hero cannot be sent there, the drop's own refusal over it. Where a callout would be
+ * lifted clear of a work bar or a fight's bars, the column is too, and it stands above the Token's
+ * own speech, never on it.
  */
-export function AimedLabel({ heroId, instance, reason, icons, fit, mat }) {
+export function AimedLabel({ instance, reason, icons, fit, mat }) {
     const f = fit || 1;
     const u = plateUnit(f);
     const markPx = markMatPx(f);
     const matH = mat.h;
+    const req = useMemo(() => requirementWords(requirementOf(instance)), [instance]);
     // The Token's own speech ("Pick ...", a reason, its hover bubble): the column stands above it.
     const columnsVersion = useSyncExternalStore(subscribeHeroColumns, heroColumnsVersion);
     const [speech, setSpeech] = useState(null);
@@ -185,7 +188,7 @@ export function AimedLabel({ heroId, instance, reason, icons, fit, mat }) {
         // A callout over this Token is lifted above a work bar or a fight's bars: so is the column.
         const lifted = calloutTopOf({ ...at, anchorId: instance.id }, { fit: f, matH, u });
         const plain = calloutTopOf(at, { fit: f, matH, u });
-        // The marks' bubbles hang their tails down to the sprite.
+        // The bubbles hang their tails down to the sprite.
         const top = sprite.top - markPx / 8 - speechTailDrop(u);
         const own = { x: sprite.x, top: lifted < plain ? Math.min(top, lifted) : top };
         return { ...columnPlace(own, null, speech), belowTop: instance.y + artPx / 2 + markPx / 8 };
@@ -197,9 +200,10 @@ export function AimedLabel({ heroId, instance, reason, icons, fit, mat }) {
         const el = columnRef.current;
         const next = el && el.offsetWidth && el.offsetHeight ? { w: el.offsetWidth, h: el.offsetHeight } : null;
         setSize(old => (old && next && Math.abs(old.w - next.w) <= 1 && Math.abs(old.h - next.h) <= 1 ? old : next));
-    }, [instance.id, reason, markPx]);
-    const guess = guessCalloutSize(reason ? [reason] : []);
-    const { x, top, dx, below } = keepInMat({ ...place, ...(size || { w: reason ? guess.w : markPx, h: (reason ? guess.h : 0) + markPx }) }, mat);
+    }, [instance.id, reason, req]);
+    const said = [reason, req?.text].filter(Boolean);
+    const guess = guessCalloutSize(said);
+    const { x, top, dx, below } = keepInMat({ ...place, ...(size || { w: said.length ? guess.w : markPx, h: said.length ? guess.h : markPx }) }, mat);
     const inset = tailInset(u);
     return (
         <div
@@ -209,7 +213,7 @@ export function AimedLabel({ heroId, instance, reason, icons, fit, mat }) {
         >
             <div
                 ref={columnRef}
-                // Said below the Token, the marks stay next to it and the reason goes under them.
+                // Said below the Token, the row stays next to it and the reason goes under it.
                 className={below ? 'absolute flex flex-col-reverse items-center' : 'absolute flex flex-col items-center'}
                 style={{ left: 0, top: 0, gap: markPx / 4, transform: `translate(${x}px, ${top}px) translate(-50%, -100%)` }}
             >
@@ -226,7 +230,19 @@ export function AimedLabel({ heroId, instance, reason, icons, fit, mat }) {
                         </SpeechFrame>
                     </div>
                 )}
-                <HeroDragMarks heroId={heroId} size={markPx} u={u} tail={!below} />
+                {req && (
+                    <div data-order-req={instance.id}>
+                        <SpeechFrame
+                            tone={SPEECH_TONE.PLAIN}
+                            u={u}
+                            tail={!below}
+                            tailLeft={`clamp(${inset}px, calc(50% - ${dx}px), calc(100% - ${inset}px))`}
+                            className="order-req-bubble whitespace-nowrap ui-text-title font-bold"
+                        >
+                            <NeedWords words={req} />
+                        </SpeechFrame>
+                    </div>
+                )}
             </div>
         </div>
     );

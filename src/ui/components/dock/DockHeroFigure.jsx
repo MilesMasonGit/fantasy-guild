@@ -29,7 +29,7 @@ import {
     dockArtOffset, hpPercent
 } from './dockHeroView.js';
 import { ENGINE_EVENTS, UI_EVENTS } from '../../../systems/core/engineEvents.js';
-import { HeroDragMarks, MARK_SCREEN_PX } from '../board/DragMarks.jsx';
+import { HeroBarMark } from '../board/DragMarks.jsx';
 import { onPoll } from '../board/frameClock.js';
 import { isSummoned } from '../../../systems/hero/summoned.js';
 import { t } from '../../../i18n/index.js';
@@ -320,10 +320,9 @@ const DockHeroFigureBody = memo(function DockHeroFigureBody({
              * The level-ups keep their place over the name; the hover's bubble takes the top of
              * the same column, so it stands above them and never moves or covers one.
              */}
-            {/* While a hero is carried over a Token, this hero's marks stand where the bubbles do; the bubbles step aside until it leaves. */}
-            <HeroDragMarks
+            {/* Once a carried hero has rested on a Token, whether this hero qualifies stands where the bubbles do; the bubbles step aside until it leaves. */}
+            <HeroBarMark
                 heroId={heroId}
-                size={MARK_SCREEN_PX}
                 className="absolute left-1/2 -translate-x-1/2"
                 style={{ bottom: labelBottom + DOCK_LABEL_PX }}
                 fallback={(lifted || bubbles.length > 0 || equipSaid) ? (
