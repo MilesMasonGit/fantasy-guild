@@ -175,14 +175,15 @@ describe('the map\'s geometry and looks (pure)', () => {
 describe('the world picture (pure)', () => {
     const world = () => World.currentWorld();
 
-    it('paints every pixel, the fog past the rings shown, and is the size its frame says', () => {
+    it('paints every pixel, the backdrop where it is handed no ground, and is the size its frame says', () => {
         const frame = pictureFrame(3);
         const picture = paintWorld({ cells: world().cells, rings: 3 });
         expect([picture.width, picture.height]).toEqual([frame.width, frame.height]);
         const alpha = new Set();
         for (let i = 3; i < picture.data.length; i += 4) alpha.add(picture.data[i]);
         expect([...alpha]).toEqual([255]);
-        // A corner is all fog (give or take its dither); the Hall's middle is painted land.
+        // A corner lies past every cell handed (the strict rings): the backdrop, give or take its
+        // dither; the Hall's middle is painted land.
         const at = (x, y) => [...picture.data.slice((y * picture.width + x) * 4, (y * picture.width + x) * 4 + 3)];
         const [r, g, b] = at(0, 0);
         expect(r - FOG_RGB[0]).toBeGreaterThanOrEqual(0);

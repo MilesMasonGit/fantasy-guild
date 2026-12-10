@@ -3,6 +3,8 @@
 import * as World from '../../../systems/world/World.js';
 import * as Atlas from '../../../systems/atlas/Atlas.js';
 import { cellMat } from '../../../systems/world/cellMat.js';
+import { peekKits } from '../../../systems/world/generate.js';
+import { cellId, cellsWithin } from '../../../systems/world/hex.js';
 import { HALL_TYPE_ID } from '../../../systems/atlas/Layout.js';
 import { worldTables } from '../../../config/registries/worldTablesRegistry.js';
 import { getTokenType } from '../../../config/registries/tokenRegistry.js';
@@ -53,6 +55,25 @@ export function placeCamps(world, cells = world?.cells || []) {
     const out = new Map();
     for (const [id, { camps }] of matReadings(world, cells)) out.set(id, camps);
     return out;
+}
+
+/**
+ * The ground the map paints out to ring `upTo`: each cell's kit, the world's own where it holds the
+ * place, else read ahead from the run seed (`generate.peekKits`), the kit the place will take when
+ * it is made; and whether its tile is shown. Reading ahead makes no place and changes nothing.
+ *
+ * @param {object} world
+ * @param {number} upTo
+ * @param {Set<string>} shown the ids of the cells shown
+ * @returns {Array<{q: number, r: number, ring: number, kit: string|null, shown: boolean}>}
+ */
+export function groundCells(world, upTo, shown) {
+    const held = new Map(world.cells.map(c => [c.id, c]));
+    const peeked = peekKits({ world, tables: worldTables(), upTo });
+    return cellsWithin(upTo).map(({ q, r, ring }) => {
+        const id = cellId(q, r);
+        return { q, r, ring, kit: held.has(id) ? held.get(id).kit : (peeked.get(id) ?? null), shown: shown.has(id) };
+    });
 }
 
 /**

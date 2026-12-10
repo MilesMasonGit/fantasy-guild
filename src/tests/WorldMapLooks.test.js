@@ -30,10 +30,13 @@ const fixtureCells = (kits = KITS) => {
 };
 const hashOf = (d) => createHash('sha256').update(Buffer.from(d.buffer, d.byteOffset, d.byteLength)).digest('hex').slice(0, 16);
 
-/** The painter's output before kits could name their looks (taken from the painter as it was). */
+/**
+ * The painter's output with the built-in looks: the tiles' as before kits could name their looks,
+ * the ground's as it is painted on past the tiles shown.
+ */
 const BEFORE = Object.freeze({
-    world3: '819be0b1afb530be',
-    world2: 'd72f31856332a1b2',
+    world3: 'ab263fb189cf769e',
+    world2: '452866d4a5a7db47',
     tiles: { highland: '1ac68a9e18a5db22', woodland: '5b1f3067af0b7f8e', plains: '9eec61989fc1fa32', wetland: 'febb38cdc5515859', riverside: 'eb9b7346267325a5', hall: '29f8a7057dec9136', ashland: '9eec61989fc1fa32' }
 });
 
@@ -50,7 +53,7 @@ const PICKED_SYMBOLS_HASH = '67dc60017d4594fd';
 describe('the world map draws every biome', () => {
     const realLooks = resolveWorldLooks(normaliseWorldTables(worldJson));
 
-    it('draws today\'s five lands pixel for pixel as before, with no looks given and with the real tables\' looks', () => {
+    it('draws today\'s five lands pixel for pixel the same, with no looks given and with the real tables\' looks', () => {
         for (const looks of [undefined, realLooks]) {
             expect(hashOf(paintWorld({ cells: fixtureCells(), rings: 3, looks }).data)).toBe(BEFORE.world3);
             expect(hashOf(paintWorld({ cells: fixtureCells(), rings: 2, looks }).data)).toBe(BEFORE.world2);
