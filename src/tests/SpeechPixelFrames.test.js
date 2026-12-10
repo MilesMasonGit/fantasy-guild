@@ -113,7 +113,7 @@ describe('the speech family wears the pixel frame', () => {
 
     it('the hero bar\'s level-up alerts are gold chamfer frames, with no soft look', () => {
         const src = readFileSync('src/ui/components/dock/DockHeroFigure.jsx', 'utf8');
-        const bar = src.slice(src.indexOf('const BarBubbles'));
+        const bar = src.slice(src.indexOf('const LevelUpBubble'));
         expect(bar).toContain('<SpeechFrame');
         expect(bar).toContain('tone={SPEECH_TONE.ATTENTION}');
         const classes = [...bar.matchAll(/className=(?:"([^"]*)"|\{cn\(([\s\S]*?)\)\})/g)]
