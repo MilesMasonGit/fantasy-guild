@@ -47,11 +47,13 @@ export function installDragKit() {
     const DROP_TAIL_MS = 300;
 
     // ---- Pickup probe: press time, the move that crossed the 8 px threshold, drag start ----
-    const probe = { downAt: null, downPt: null, activateAt: null, startAt: null, upAt: null, carryEndAt: null, notes: [], sounds: [] };
+    const probe = { downAt: null, downPt: null, downOn: null, activateAt: null, startAt: null, upAt: null, carryEndAt: null, notes: [], sounds: [] };
     kit.probe = probe;
     window.addEventListener('pointerdown', (e) => {
         probe.downAt = performance.now();
         probe.downPt = { x: e.clientX, y: e.clientY };
+        // What the browser hit at the press itself: the bench's read before it is a few frames older.
+        probe.downOn = e.target instanceof Element ? identityOf(e.target) : null;
     }, true);
     window.addEventListener('pointerup', () => { if (probe.downAt != null) probe.upAt = performance.now(); }, true);
     window.addEventListener('pointermove', (e) => {
@@ -78,7 +80,7 @@ export function installDragKit() {
     // no target took it; `drop` = flown back; a kind's own clip = a target accepted it.
     G.EventBus.subscribe('audio:play', (p) => { if (probe.downAt != null) probe.sounds.push(p?.clip); });
     kit.resetProbe = () => {
-        probe.downAt = null; probe.downPt = null; probe.activateAt = null; probe.startAt = null; probe.upAt = null; probe.carryEndAt = null; probe.notes = []; probe.sounds = [];
+        probe.downAt = null; probe.downPt = null; probe.downOn = null; probe.activateAt = null; probe.startAt = null; probe.upAt = null; probe.carryEndAt = null; probe.notes = []; probe.sounds = [];
     };
     /**
      * The frames of one drag, in three phases that share no frame:
@@ -101,6 +103,7 @@ export function installDragKit() {
     };
     kit.readProbe = () => ({
         pickedUp: probe.startAt != null,
+        pressedOn: probe.downOn,
         frames: dragFrames(),
         pressToStartMs: probe.startAt != null && probe.downAt != null ? probe.startAt - probe.downAt : null,
         thresholdToStartMs: probe.startAt != null && probe.activateAt != null ? Math.max(0, probe.startAt - probe.activateAt) : null,
@@ -133,6 +136,7 @@ export function installDragKit() {
     // ---- Naming what is under the pointer ----
     const IDENT = ['data-token-id', 'data-board-hero', 'data-flag', 'data-flag-gear', 'data-dock-hero', 'data-shop-row',
         'data-ring-row', 'data-ring', 'data-callouts', 'data-callout', 'data-hero-bubbles',
+        'data-banner', 'data-hero-banners', 'data-hero-banner-layer', 'data-banners',
         'data-perf-hud', 'data-mat-top-bar', 'data-bottom-hero-dock', 'data-shop-drawer', 'data-board-origin', 'data-dnd-region'];
     function reactNames(el) {
         const key = el && Object.keys(el).find(k => k.startsWith('__reactFiber$'));
@@ -830,24 +834,37 @@ export function installDragKit() {
     };
 
     // ---- The overlay pass: speech bubbles over every hero, again and again ----
+    const heroBannersUp = () => document.querySelectorAll('[data-hero-banners] button[data-banner]').length;
     kit.startOverlays = () => {
         kit.stopOverlays();
         const say = () => {
             kit.lastBurstAt = performance.now();
+            const before = new Set(G.Banners?.getAll?.() || []);
             for (const h of G.GameState.state.heroes || []) {
                 G.EventBus.publish('hero_leveled', { heroId: h.id, heroName: h.name, skillId: 'mining', skillName: 'Mining', newLevel: 2 + Math.floor(Math.random() * 50), oldLevel: 1 });
+            }
+            // ⚠️ Set-up, as a player clicking them away: the banners these level-ups raised over the
+            // mat go at once. A level-up's unlocks rise as banners above their hero and take presses
+            // until they sink, by design, and each burst raises them again: eight heroes' columns
+            // stood over 60 % of the mat for the whole pass, and the flag and Token kinds skipped
+            // most drags (2026-12-10). The level-up over every hero and the hero bar's bubbles stay.
+            // A banner the burst did not raise or raise again (a fight lost, a real level-up) stays.
+            for (const b of G.Banners?.getAll?.() || []) {
+                if (b.heroId != null && !before.has(b)) G.Banners.dismiss(b.id);
             }
         };
         say();
         kit.overlayTimer = setInterval(say, 2500);
         return {
             bubbles: document.querySelectorAll('[data-hero-bubbles] *').length,
-            alerts: document.querySelectorAll('[data-callout]').length
+            alerts: document.querySelectorAll('[data-callout]').length,
+            heroBanners: heroBannersUp()
         };
     };
     kit.overlayCounts = () => ({
         bubbles: document.querySelector('[data-hero-bubbles]')?.childElementCount ?? 0,
-        alerts: document.querySelectorAll('[data-callout]').length
+        alerts: document.querySelectorAll('[data-callout]').length,
+        heroBanners: heroBannersUp()
     });
     kit.stopOverlays = () => { if (kit.overlayTimer) clearInterval(kit.overlayTimer); kit.overlayTimer = null; kit.lastBurstAt = null; };
 

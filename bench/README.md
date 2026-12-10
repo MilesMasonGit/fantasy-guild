@@ -992,8 +992,15 @@ an arrival taking the spot).
 | Bank item → dock hero | an equippable Bank item → a hero who can wear it, on their figure in the hero bar or their portrait tab beside the Bank, where that is drawn on top at its centre (a figure the open Bank covers takes no drop, by design) | the hero wears it (their gear is cleared first), and one item, one hero holds: a gear copy left the Bank (one fewer there), a shared item (food, drink, potions) took no copy (its count is not checked: working heroes eat and drink from it meanwhile) |
 
 Every kind runs twice: a **plain** pass, and an **overlays** pass with speech
-bubbles over every hero (a level-up event for each hero every 2.5 s, which also
-fills the notification column) on top of any callouts S2 is showing. In both, every drag
+bubbles over every hero (a level-up event for each hero every 2.5 s: the level
+rolling over each hero on the mat and the hero bar's level-up bubbles) on top of
+any callouts S2 is showing. The unlock banners those level-ups raise over the mat
+are dismissed at once, as a player clicking them away (`startOverlays`): a banner
+takes presses by design, and every burst raised them all again, so on 2026-12-10
+eight heroes' columns stood over 59–68 % of the mat for the whole pass and the
+flag and Token kinds skipped 30 and 34 of their 50 drags. A banner the bursts did
+not raise or raise again (a fight lost, a hero's real level-up) stays, as in the
+plain pass; `meta.overlays.heroBanners` counts the hero banners up. In both, every drag
 must also pick up the right thing. The Perf HUD is hidden first (it is the
 harness's own overlay and would cover the Shop's lower rows). Set-up is done
 through the game's functions, never as a drag: Bank stock for the Shop's prices
@@ -1076,7 +1083,11 @@ p50/p95, **frame stalls** per drag phase and the grouped **failure causes**:
   level-up bursts add stalls of their own.
 - a failure is one of: *never picked up* (with what `document.elementFromPoint`
   found at the press point after the hover: the nearest element with an
-  identifying `data-` attribute, and in the dev build the React component names),
+  identifying `data-` attribute, a banner by its kind (`[data-banner=unlockRecipe]`),
+  and in the dev build the React component names; when the press itself landed on
+  something else, what took it, read in the page at the press (`pressedOn`): "the
+  press landed on [data-banner=…] instead" is a banner that rose or slid over the
+  source in the few frames between, not a game fault),
   *picked up the wrong thing* (what was in the hand, read from what each source
   draws while carried), *dropped, refused by the game* (the warning it raised, or
   the reason it said on the mat: a refused drop is said as a callout there, never
