@@ -24,7 +24,6 @@ import { registerItems } from '../config/registries/itemRegistry.js';
 import { registerRecipePools } from '../config/registries/recipePoolRegistry.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import { flagStatusLine } from '../ui/components/board/flagText.js';
-import { idleMomentOf } from '../ui/components/board/heroSpeech.js';
 import { skipHint } from '../ui/components/board/boardConstants.js';
 import { highRolls } from './fixtures/rolls.js';
 
@@ -162,7 +161,6 @@ describe('⭐ a farmer harvests until its harvests are spent, the last cycle sow
         expect(Flags.waitingOf('farmer')).toEqual({ instanceId: field.id, kind: 'node' });
         expect(flagStatusLine('farmer')).toBe('Waiting for Test Field');
         expect(BoardRunner.isHeroIdle('farmer')).toBe(false);
-        expect(idleMomentOf(Flags.waitingOf('farmer'), 'Test Field')).toBeNull();
         expect(field.alert ?? null).toBeNull();
         expect(skipHint(ALERT.GROWING)).toMatch(/growing/);
 

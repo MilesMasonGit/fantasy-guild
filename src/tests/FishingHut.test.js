@@ -15,7 +15,6 @@ import { registerTokenTypes } from '../config/registries/tokenRegistry.js';
 import { registerItems, getAllItems } from '../config/registries/itemRegistry.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
-import { idleMomentOf } from '../ui/components/board/heroSpeech.js';
 import { standOnWater } from './fixtures/fishingWater.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
@@ -226,7 +225,6 @@ describe('⭐ with no spot in reach', () => {
         const status = Flags.statusOf('fisher');
         expect(status).toMatchObject({ order: 'token', needsJob: false });
         expect(BoardRunner.isHeroIdle('fisher')).toBe(true);
-        expect(idleMomentOf(null, null, { order: status.order, needsJob: status.needsJob, waitsForSpot: !!status.campId })).toBeNull();
 
         const fresh = arrive('fh_spot', NEAR);
         run(300);
@@ -242,7 +240,5 @@ describe('⭐ with no spot in reach', () => {
         run(300);
         const status = Flags.statusOf('fisher');
         expect(status.needsJob).toBe(true);
-        expect(idleMomentOf(null, null, { order: status.order, needsJob: status.needsJob, waitsForSpot: !!status.campId }))
-            .toBeNull();
     });
 });

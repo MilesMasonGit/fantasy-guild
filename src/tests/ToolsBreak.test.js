@@ -18,7 +18,7 @@ import { AudioSystem } from '../systems/core/AudioSystem.js';
 import { EventBus } from '../systems/core/EventBus.js';
 import { ENGINE_EVENTS } from '../systems/core/engineEvents.js';
 import * as CatchUp from '../systems/core/CatchUp.js';
-import { BOARD_EVENTS } from '../systems/board/boardEvents.js';
+import { BOARD_EVENTS, ALERT } from '../systems/board/boardEvents.js';
 import { registerTokenTypes } from '../config/registries/tokenRegistry.js';
 import { registerItems, getItem } from '../config/registries/itemRegistry.js';
 import { breakChanceOf, canBreak, breakChanceProblem } from '../config/registries/itemBreak.js';
@@ -287,6 +287,8 @@ describe('⭐ a tool breaks only as a work cycle completes', () => {
         expect(rosterAlertOf(ids.heroId)).toBe(ROSTER_ALERT.ACT);
         expect(BoardRunner.isHeroIdle(ids.heroId)).toBe(true);
         expect(rosterBubbleLine(ids.heroId)).toMatch(/^Test Oak: Needs .*axe/i);
+        // The Oak itself says what it needs, in red: the hero has no line of their own for a break.
+        expect(BoardState.getTokenById(ids.oakId).alert).toBe(ALERT.NO_TOOL);
         // Nothing equips the spare: orders never equip anything.
         expect(heroRec(ids.heroId).equipment.includes(AXE)).toBe(false);
         expect(InventoryManager.getItemCount(AXE)).toBe(1);

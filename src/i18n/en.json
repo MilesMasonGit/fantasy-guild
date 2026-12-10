@@ -787,11 +787,6 @@
         "offeredAgain": "You closed the game before choosing, so here it is again.",
         "undoGone": "The save from before your time away is gone, so Load as I left it cannot be offered."
     },
-    "crime": {
-        "stole": "Stole {items} from {camp}",
-        "stoleNothing": "Found nothing to steal at {camp}",
-        "caught": "Caught at {camp}! A guard stands on it"
-    },
     "science": {
         "stepReached": "{kind} mastery {level}: {buff} on every {kind}",
         "stepReachedPlain": "{kind} mastery {level}",
@@ -806,16 +801,11 @@
         }
     },
     "messages": {
-        "usedUp": "{token} used up",
-        "gearBroke": "My {item} broke!",
         "exhausted": "{token} exhausted",
         "built": "{token} built",
         "became": "{token}",
-        "recovered": "Recovered, ready to work!",
         "needs": "Needs {item}",
-        "needsLevel": "Needs {skill} {level}",
-        "summonSpent": "{name} is spent",
-        "noFishHere": "No {fish} here"
+        "needsLevel": "Needs {skill} {level}"
     },
     "orders": {
         "needs": "Needs {what}",
@@ -1080,11 +1070,7 @@
         }
     },
     "heroSpeech": {
-        "beaten": "{enemy} Defeated",
-        "waiting": "Waiting for {enemy}.",
-        "arrived": "Working at {token}.",
-        "idleWork": "Nothing to work here.",
-        "idleFight": "Nothing to fight here."
+        "arrived": "Working at {token}."
     },
     "hoverMoment": {
         "pick": {
@@ -1098,7 +1084,7 @@
         "lootBankFull": "Bank full"
     },
     "callouts": {
-        "spawned": "! Spawned {name}",
+        "spawned": "Spawned {name}!",
         "demolished": "Demolished {name}",
         "refunded": "Refunded {lines}",
         "refundedNone": "Refunded"

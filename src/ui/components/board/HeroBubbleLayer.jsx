@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { MAT_Z } from './matLayers.js';
-import { addMoment, liveMoments, heroLinesOf, momentText, speaksMoment, idleMomentOf, BEATEN_TTL_MS } from './heroSpeech.js';
-import { raiseBubble, dismissBubble, bubblesOf, registerRebuild, startSpeechBubbles, subscribeBubbles, bubblesVersion } from './speechBubbles.js';
-import { gearBrokeSpecOf, rebuildGearBroke, recoveredSpec, raiseNeedsItem, rebuildNeedsItem, saysWhyStopped, raiseNeedsLevel, raiseNoFish } from './heroNeeds.js';
+import { addMoment, liveMoments, heroLinesOf, momentText, speaksMoment } from './heroSpeech.js';
+import { dismissBubble, bubblesOf, registerRebuild, startSpeechBubbles, subscribeBubbles, bubblesVersion } from './speechBubbles.js';
+import { raiseNeedsItem, rebuildNeedsItem, raiseNeedsLevel } from './heroNeeds.js';
 import { floatsOf, anyFloats, subscribeFloats } from './levelUpFloats.js';
 import { LevelUpFloats } from './LevelUpFloat.jsx';
 import { useMatFit } from './MatFitContext.jsx';
@@ -11,19 +11,14 @@ import { EventBus, UI_LISTENER } from '../../../systems/core/EventBus.js';
 import { BOARD_EVENTS } from '../../../systems/board/boardEvents.js';
 import { ENGINE_EVENTS } from '../../../systems/core/engineEvents.js';
 import { CALLOUT_MS } from './callouts.js';
-import * as BoardState from '../../../systems/board/BoardState.js';
 import * as HeroMotion from '../../../systems/board/HeroMotion.js';
-import * as Flags from '../../../systems/board/Flags.js';
-import { getTokenType, tokenName } from '../../../config/registries/tokenRegistry.js';
-import { isEnemyDef } from '../../../config/registries/enemyProfile.js';
-import { isWarCamp, campOf } from '../../../config/registries/tokenConstants.js';
 import { layoutStacks, bubbleAnchorY } from './bubbleLayout.js';
 import { useMatSize } from '../../hooks/useMatSize.js';
 import { walkerGlide } from './walkerGlide.js';
 import { publishHeroColumns } from './speechColumns.js';
 import { SpeechFrame, tailInset, speechTailDrop } from './SpeechFrame.jsx';
 import { clearOfFight } from './healthBar.js';
-import { momentTone } from './speechTone.js';
+import { SPEECH_TONE } from './speechTone.js';
 import { plateUnit } from './matMarks.js';
 import { subscribeHints, hintsShowing } from './dragHints.js';
 import { onPoll } from './frameClock.js';
@@ -61,9 +56,9 @@ const guessSize = (stack, floats, unit) => {
  * A hero who has just levelled a skill has its icon and number floating at the top of their
  * stack (`levelUpFloats.js`, `LevelUpFloat.jsx`), drawn with the speech so it follows the hero
  * and is kept off the other stacks the same way.
- * Heroes speak of **moments** (going idle, an enemy the hero beat), timed and gone by themselves
- * (`heroSpeech.js`), and of what waits for the player (gear that broke, back from a wound, a
- * station out of Coal: `heroNeeds.js`), until hovered, clicked or no longer needed. A need about
+ * Heroes speak of **moments** (a status landing on them in a fight), timed and gone by themselves
+ * (`heroSpeech.js`), and of what waits for the player (a station out of Coal, fish above their
+ * level: `heroNeeds.js`), until hovered, clicked or no longer needed. A need about
  * the Token a hero stands at is that Token's reason bubble's to say, so the hero says it only away
  * from it. A hero with no task wears a gold "Idle" bubble at rest. Routine moments are filtered out by `speaksMoment`,
  * and every line with its status is listed in `docs/reference/speech_bubble_lines.md`.
@@ -84,7 +79,6 @@ export const HeroBubbleLayer = ({ heroes }) => {
     // The frames' unit: one screen pixel in mat units, as the work plate's.
     const u = plateUnit(fit || 1);
     const inset = tailInset(u);
-    const wasIdleRef = useRef(null);        // heroId → was idle last render (null until the first look)
 
     // `kind` is the moment's entry in `MOMENT_SPOKEN`: routine ones stay
     // silent.
@@ -105,75 +99,28 @@ export const HeroBubbleLayer = ({ heroes }) => {
     // The waiting bubbles: kept in step with the game while the mat is drawn, rebuilt on a load.
     useSyncExternalStore(subscribeBubbles, bubblesVersion);
     useEffect(() => {
-        const unregister = [registerRebuild(rebuildGearBroke), registerRebuild(rebuildNeedsItem)];
+        const unregister = [registerRebuild(rebuildNeedsItem)];
         const stop = startSpeechBubbles();
         return () => { stop(); unregister.forEach(u => u()); };
     }, []);
 
-    // Beaten enemies, status landings, broken gear, recoveries and missing inputs arrive as events.
+    // Status landings, missing inputs and fish above a hero arrive as events.
     useEffect(() => {
         const unsubs = [
-            // The hero who beat an enemy says so. A Token used up is a popup over it (`CalloutLayer`).
-            EventBus.subscribe(BOARD_EVENTS.TOKEN_DEPLETED, (p) => {
-                if (!p?.exhaustedBy || !p.typeId) return;
-                const def = getTokenType(p.typeId);
-                if (!isEnemyDef(def)) return;
-                const name = def?.name || tokenName(p.typeId) || p.typeId;
-                sayRef.current(p.exhaustedBy, 'beaten', { key: `beaten:${p.typeId}`, text: momentText.beaten(name) }, BEATEN_TTL_MS);
-            }, UI_LISTENER),
             // A status landing on a fighting hero ("Venom!"), over their bar, as briefly as a callout.
             EventBus.subscribe(ENGINE_EVENTS.STATUS_APPLIED, (p) => {
                 if (p?.targetType !== 'hero' || !p.targetId || !p.statusId) return;
                 sayRef.current(p.targetId, 'statusLands', { key: `status:${p.statusId}`, text: momentText.statusLands(p.statusId) }, CALLOUT_MS);
-            }, UI_LISTENER),
-            // The tool or weapon in their hands broke: they say so until it is answered, and stop.
-            EventBus.subscribe(BOARD_EVENTS.GEAR_BROKE, (p) => {
-                const spec = gearBrokeSpecOf(p);
-                if (spec) raiseBubble(p.heroId, spec);
-            }, UI_LISTENER),
-            // Back from a wound: they say so until they start work again.
-            EventBus.subscribe(ENGINE_EVENTS.HERO_RECOVERED, (p) => {
-                if (p?.heroId) raiseBubble(p.heroId, recoveredSpec(p.heroId));
             }, UI_LISTENER),
             // Their station is out of an input: they say which until it is back in the Bank.
             EventBus.subscribe(BOARD_EVENTS.INPUT_NEEDED, (p) => {
                 if (p?.heroId && p.itemId) raiseNeedsItem(p.heroId, p.itemId, { quantity: p.needed, carried: p.carried === true, leftFrom: p.left ? p.instanceId : null, about: p.instanceId ?? null });
             }, UI_LISTENER),
             // The fish at their water are above them: they say the level they need.
-            EventBus.subscribe(BOARD_EVENTS.CATCH_NEEDS_LEVEL, (p) => { raiseNeedsLevel(p); }, UI_LISTENER),
-            // Their lure's fish is not at this spot: they say so once and fish as with no lure.
-            EventBus.subscribe(BOARD_EVENTS.LURE_FISH_ABSENT, (p) => { raiseNoFish(p); }, UI_LISTENER)
+            EventBus.subscribe(BOARD_EVENTS.CATCH_NEEDS_LEVEL, (p) => { raiseNeedsLevel(p); }, UI_LISTENER)
         ];
         return () => unsubs.forEach(u => u());
     }, []);
-
-    // Going idle is a change of state rather than an event: a hero who was busy
-    // (walking to a job, working) and now stands at their job with nothing to
-    // do. Judged on `state` alone — an idle hero strolling about (`moving`) has
-    // not gone idle again.
-    useEffect(() => {
-        const prev = wasIdleRef.current;
-        const next = new Map();
-        for (const h of heroes) {
-            const idle = h.state === 'idle';
-            next.set(h.heroId, idle);
-            if (prev && prev.get(h.heroId) === false && idle) {
-                // A hero whose gear broke, or whose work lacks an item, has said why they stop.
-                if (saysWhyStopped(h.heroId)) continue;
-                // Waiting for another hero's fight or Token says so; waiting for a resting node,
-                // or standing at a spot they were sent to, says nothing; a job gone asks for one.
-                const waiting = Flags.waitingOf(h.heroId);
-                const busy = BoardState.getTokenById(waiting?.instanceId);
-                const name = busy ? (getTokenType(busy.typeId)?.name || tokenName(busy.typeId) || busy.typeId) : null;
-                const status = Flags.statusOf(h.heroId);
-                const fights = !!status.campId && isWarCamp(getTokenType(BoardState.getTokenById(status.campId)?.typeId));
-                const waitsForSpot = !!status.campId && campOf(getTokenType(BoardState.getTokenById(status.campId)?.typeId))?.skill === 'fishing';
-                const moment = idleMomentOf(busy ? waiting : null, name, { order: status.order, needsJob: status.needsJob, fights, waitsForSpot });
-                if (moment) sayRef.current(h.heroId, moment.kind, { key: moment.key, text: moment.text });
-            }
-        }
-        wasIdleRef.current = next;
-    }, [heroes]);
 
     // Forget heroes who have left the mat, and lapsed moments.
     const t = Math.max(now, Date.now());
@@ -339,7 +286,7 @@ export const HeroBubbleLayer = ({ heroes }) => {
                                 key={b.id}
                                 data-hero-bubble={b.id}
                                 data-hero-bubble-kind={b.kind}
-                                tone={b.tone || momentTone(b.id)}
+                                tone={b.tone || SPEECH_TONE.PLAIN}
                                 u={u}
                                 tail={i === stack.length - 1}
                                 tailLeft={`clamp(${inset}px, calc(50% - ${dx}px), calc(100% - ${inset}px))`}

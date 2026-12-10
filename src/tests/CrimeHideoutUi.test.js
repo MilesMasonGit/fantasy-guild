@@ -181,10 +181,9 @@ describe('the mat\'s marks and the hero\'s words', () => {
         expect(blockedText(ALERT.CHOOSE_CAMP, { token: 'UI Hideout' })).toBe('Choose a camp for UI Hideout to rob.');
     });
 
-    it('a theft is said over the Hideout: what was taken, or the catch', () => {
-        expect(calloutText.stole(['2 Wheat', '1 Milk'], 'Cow Pasture')).toBe('Stole 2 Wheat, 1 Milk from Cow Pasture');
-        expect(calloutText.stole([], 'Cow Pasture')).toBe('Found nothing to steal at Cow Pasture');
-        expect(calloutText.caught('Cow Pasture')).toBe('Caught at Cow Pasture! A guard stands on it');
+    it('a theft says nothing on the mat: no words for what was taken, or the catch', () => {
+        expect(calloutText.stole).toBeUndefined();
+        expect(calloutText.caught).toBeUndefined();
     });
 });
 

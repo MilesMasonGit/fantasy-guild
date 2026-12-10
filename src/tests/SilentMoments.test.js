@@ -25,9 +25,7 @@ import { HeroBubbleLayer } from '../ui/components/board/HeroBubbleLayer.jsx';
 import { CalloutLayer } from '../ui/components/board/CalloutLayer.jsx';
 import { CALLOUT_MS } from '../ui/components/board/callouts.js';
 import { clearBubbles, dismissBubble, hasBubble, bubblesOf, needsAbout } from '../ui/components/board/speechBubbles.js';
-import {
-    RECOVERED_KEY, recoveredSpec, needsItemKey, needsItemSpec, raiseNeedsItem
-} from '../ui/components/board/heroNeeds.js';
+import { needsItemKey, needsItemSpec, raiseNeedsItem } from '../ui/components/board/heroNeeds.js';
 import { SPEECH_TONE } from '../ui/components/board/speechTone.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
@@ -39,10 +37,10 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 }));
 
 /**
- * The moments that were silent speak: a hero back from a wound (a waiting bubble until they start
- * work), a Token run dry and resting (a popup over it), a Token that has just become another (its
- * new name over it, with the glow), and a hero whose work stops for want of an item ("Needs Coal",
- * a waiting bubble until it is within reach again, rebuilt on a load while the need stands).
+ * The moments that speak: a Token run dry and resting (a popup over it), a Token that has just
+ * become another (its new name over it, with the glow), and a hero whose work stops for want of
+ * an item ("Needs Coal", a waiting bubble until it is within reach again, rebuilt on a load while
+ * the need stands). A hero back from a wound says nothing.
  */
 
 registerTokenTypes({
@@ -121,63 +119,18 @@ afterEach(() => {
     vi.useRealTimers();
 });
 
-describe('back from a wound: "Recovered, ready to work!" waits over the hero', () => {
-    const mount = () => {
-        const view = render(h(HeroBubbleLayer, { heroes: [onMat('miner')] }));
+describe('back from a wound says nothing', () => {
+    it('no bubble over the hero, live or after a load', () => {
+        const { container } = render(h(HeroBubbleLayer, { heroes: [onMat('miner')] }));
         act(() => { vi.advanceTimersByTime(10); });
-        return view;
-    };
-    const recover = () => act(() => {
-        EventBus.publish(ENGINE_EVENTS.HERO_RECOVERED, { heroId: 'miner', heroName: 'miner', recoveredHp: 50 });
-    });
-
-    it('in gold, still there long after a moment would have gone', () => {
-        const { container } = mount();
-        recover();
-        const bubble = container.querySelector('[data-hero-bubble="recovered"]');
-        expect(bubble.textContent).toBe('Recovered, ready to work!');
-        expect(bubble.getAttribute('data-hero-bubble-kind')).toBe('waiting');
-        expect(bubble.getAttribute('data-speech-tone')).toBe(SPEECH_TONE.ATTENTION);
-        act(() => { vi.advanceTimersByTime(60 * 1000); });
-        expect(stack(container, 'miner')).toEqual(['Recovered, ready to work!']);
-    });
-
-    it('hovering or clicking it dismisses it', () => {
-        const { container } = mount();
-        recover();
-        fireEvent.pointerEnter(container.querySelector('[data-hero-bubble="recovered"]'));
+        act(() => {
+            EventBus.publish(ENGINE_EVENTS.HERO_RECOVERED, { heroId: 'miner', heroName: 'miner', recoveredHp: 50 });
+        });
+        act(() => { vi.advanceTimersByTime(10); });
         expect(stack(container, 'miner')).toEqual([]);
-        recover();
-        fireEvent.click(container.querySelector('[data-hero-bubble="recovered"]'));
+        expect(bubblesOf('miner')).toEqual([]);
+        act(() => { EventBus.publish(ENGINE_EVENTS.GAME_RESET, { reason: 'load' }); });
         expect(stack(container, 'miner')).toEqual([]);
-    });
-
-    it('clears itself once the hero starts work', () => {
-        put('sm_vein', 800, 500);
-        const { container } = mount();
-        recover();
-        expect(stack(container, 'miner')).toEqual(['Recovered, ready to work!']);
-        let started = false;
-        const off = EventBus.subscribe(BOARD_EVENTS.CYCLE_START, (p) => { if (p?.heroId === 'miner') started = true; });
-        try {
-            act(() => {
-                Orders.orderAt('miner', { x: 800, y: 500 });
-                run(1500);
-            });
-        } finally { off(); }
-        expect(started).toBe(true);
-        expect(hasBubble('miner', RECOVERED_KEY)).toBe(false);
-        expect(stack(container, 'miner')).toEqual([]);
-    });
-
-    it('stands while the hero is not working; gone if they are wounded again or leave', () => {
-        const spec = recoveredSpec('miner');
-        expect(spec.holds()).toBe(true);
-        GameState.state.heroes[0].status = 'wounded';
-        expect(spec.holds()).toBe(false);
-        GameState.state.heroes[0].status = 'idle';
-        GameState.state.heroes = GameState.state.heroes.filter(x => x.id !== 'miner');
-        expect(spec.holds()).toBe(false);
     });
 });
 
@@ -274,14 +227,14 @@ describe('running out of what the work needs: "Needs {item}" waits over the hero
         expect(hasBubble('miner', needsItemKey('item_coal'))).toBe(false);
     });
 
-    it('going idle with "Needs Coal" up says nothing more', () => {
+    it('going idle says nothing, with "Needs Coal" up or not', () => {
         const busy = [{ ...onMat('smith'), state: 'working' }, { ...onMat('miner', 300, 500), state: 'working' }];
         const { container, rerender } = render(h(HeroBubbleLayer, { heroes: busy }));
         act(() => { vi.advanceTimersByTime(10); });
         act(() => { raiseNeedsItem('smith', 'item_coal'); });
         rerender(h(HeroBubbleLayer, { heroes: busy.map(x => ({ ...x, state: 'idle' })) }));
         expect(stack(container, 'smith')).toEqual(['Needs Coal']);
-        expect(stack(container, 'miner')).toEqual(['Nothing to work here.']);
+        expect(stack(container, 'miner')).toEqual([]);
     });
 
     it('a station run dry: the hero at it says nothing of it; the station says "Needs Coal" for both', () => {
@@ -344,12 +297,5 @@ describe('"Needs Coal" rebuilt on a load, not saved', () => {
         InventoryManager.addItem('item_coal', 2);
         act(() => { EventBus.publish(ENGINE_EVENTS.GAME_RESET, { reason: 'load' }); });
         expect(stack(container, 'smith')).toEqual([]);
-    });
-
-    it('a recovery is not rebuilt: it is news of a moment', () => {
-        const { container } = render(h(HeroBubbleLayer, { heroes: [onMat('miner')] }));
-        act(() => { vi.advanceTimersByTime(10); });
-        act(() => { EventBus.publish(ENGINE_EVENTS.GAME_RESET, { reason: 'load' }); });
-        expect(stack(container, 'miner')).toEqual([]);
     });
 });

@@ -1,8 +1,8 @@
 /**
- * What a hero has up above their head, as plain data: **moments**, events that happened (going
- * idle, an enemy the hero beat), each living for `MOMENT_TTL_MS`, then gone by itself, and the
- * **waiting bubbles** of `speechBubbles.js` (gear that broke), which stay until hovered, clicked
- * or no longer needed. A Token's problem is the Token's to say, in its reason bubble: a hero
+ * What a hero has up above their head, as plain data: **moments**, events that happened (a status
+ * landing on them in a fight), each living for `MOMENT_TTL_MS` or less, then gone by itself, and
+ * the **waiting bubbles** of `speechBubbles.js` (an item their work needs), which stay until
+ * hovered, clicked or no longer needed. A Token's problem is the Token's to say, in its reason bubble: a hero
  * standing at it says nothing of it ({@link standsAt}).
  * Everything here is pure, so the rules (cap, replace, expire, order) are tested without a
  * screen.
@@ -18,11 +18,8 @@ export const MAX_BUBBLES = 3;
 /** How long a moment stays up. */
 export const MOMENT_TTL_MS = 5000;
 
-/** How long "{enemy} Defeated" stays up: a hero at a camp says it after every kill. */
-export const BEATEN_TTL_MS = 3000;
-
 /**
- * Add a moment. One line per `key`: a repeat (the same Token used up again) replaces its
+ * Add a moment. One line per `key`: a repeat (the same status landing again) replaces its
  * earlier line rather than stacking a second copy. Oldest first.
  *
  * @returns a new list; the input is untouched
@@ -98,62 +95,21 @@ export function heroLinesOf(h, moments, now, waiting = [], idleText = '') {
 /** The lines for each moment. Plain and factual. */
 export const momentText = {
     arrived: (token) => t('heroSpeech.arrived', { token }),
-    // At a War Camp (`fights`), whose work is fights, the same moment in its own words.
-    idle: (fights = false) => t(fights ? 'heroSpeech.idleFight' : 'heroSpeech.idleWork'),
-    // Going idle because the fight they were sent to is taken: every fight is one-on-one. Also the
-    // Token an order names, which another hero is working.
-    waiting: (enemy) => t('heroSpeech.waiting', { enemy }),
-    // An enemy leaving: the hero who defeated it says so. A Token used up is a popup over it instead.
-    beaten: (enemy) => t('heroSpeech.beaten', { enemy }),
     // A status landing on the hero in a fight, said as a callout over an enemy is: "Venom!".
     statusLands: (statusId) => calloutText.statusLands(statusId)
 };
 
 /**
- * What a hero says on going idle, given what they wait for (`Flags.waitingOf`), its name and
- * their order (`Flags.statusOf`'s `order` and `needsJob`): `{ kind, key, text }`, or null to say
- * nothing.
- * * their ordered Token is gone for good, or arrived at a spot they were sent to: nothing. They have
- * no task, and wear the gold "Idle" bubble at rest (`HeroBubbleLayer`);
- * * a fight another hero holds, or their Token another hero works: "Waiting for Goblin.";
- * * a node that is resting or growing back, or an enemy camp's next spawn: nothing. They wait
- * silently and work it when it is back; the flag's hover and the roster say "Waiting for Copper
- * Vein" ("Waiting for Goblin");
- * * a camp of Fishing (`waitsForSpot`) with no spot in its reach: nothing. They wait for the next
- * spot to arrive, the idle mark still showing;
- * * otherwise: "Nothing to work here.", or at a War Camp (`fights`) "Nothing to fight here."
- */
-export function idleMomentOf(waiting, name = null, { order = null, needsJob = false, fights = false, waitsForSpot = false } = {}) {
-    if (needsJob || order === 'spot') return null;
-    if (waiting?.kind === 'node' || waiting?.kind === 'spawn') return null;
-    if (waitsForSpot && !waiting) return null;
-    if (waiting?.kind === 'fight' || waiting?.kind === 'busy') return { kind: 'waiting', key: 'idle', text: momentText.waiting(name) };
-    return { kind: 'idle', key: 'idle', text: momentText.idle(fights) };
-}
-
-/**
- * Which moments a hero actually says: bubbles are for unusual events, not the everyday.
- * Arriving at a job happens every few seconds on a busy mat, so it is silent; the wording
- * above stays so it can be turned back on here. The full list of every line, with its status,
- * is `docs/reference/speech_bubble_lines.md`; keep the two in step.
- * * `arrived`: dropped (routine).
- * * `idle`: kept: a hero with nothing to do is worth knowing, but it also fires whenever the
- * last Token in a camp's reach runs out.
- * A level-up is not a line: it floats over the hero as the skill's icon and number
- * (`levelUpFloats.js`), and the hero bar keeps the lasting alert.
- * * `waiting`: kept: said instead of `idle` when the hero goes idle because the enemy they would
- * fight is another hero's fight (every fight is one-on-one); they take it the moment it is free.
- * A gatherer whose node is resting says nothing at all ({@link idleMomentOf}).
- * * `beaten`: kept: the hero who beat an enemy says so.
- * * `statusLands`: kept: a status landing on a fighting hero ("Venom!"), over their health bar.
- * A Token used up is not a line: it is a popup over the Token (`CalloutLayer`). Gear that broke
- * is a waiting bubble (`heroNeeds.js`), not a moment.
+ * Which moments a hero actually says: bubbles are for unusual events, not the everyday. The full
+ * list of every line is `docs/reference/speech_bubble_lines.md`; keep the two in step.
+ * * `arrived`: dropped (routine: arriving at a job happens every few seconds on a busy mat); the
+ * wording stays so it can be turned back on here.
+ * * `statusLands`: a status landing on a fighting hero ("Venom!"), over their health bar.
+ * Going idle says nothing: a hero with no task wears the Idle bubble at rest. A level-up is not a
+ * line: it floats over the hero as the skill's icon and number (`levelUpFloats.js`).
  */
 export const MOMENT_SPOKEN = Object.freeze({
     arrived: false,
-    idle: true,
-    waiting: true,
-    beaten: true,
     statusLands: true
 });
 

@@ -11,7 +11,6 @@ import { registerItems } from '../config/registries/itemRegistry.js';
 import { itemTipFacts } from '../ui/components/drawer/ItemTip.jsx';
 import { ItemInfo } from '../ui/components/drawer/ItemInfo.jsx';
 import { HeroBubbleLayer } from '../ui/components/board/HeroBubbleLayer.jsx';
-import { momentTone, SPEECH_TONE } from '../ui/components/board/speechTone.js';
 import { CatchUpOverlay } from '../ui/components/hud/CatchUpOverlay.jsx';
 
 // The summary's undo button asks the catch-up driver; here it is a stand-in.
@@ -25,8 +24,8 @@ vi.mock('../systems/core/CatchUp.js', () => ({
 /**
  * Brief 480 L1, tools that break, as the player reads it: the item's tooltip (the Bank's hover, its
  * window and the Encyclopedia's card all draw `ItemInfo`) says the chance; a hero whose tool
- * breaks says so, in the gold "look here" frame, and that line stands for the idle line after it;
- * the "While you were away" news lists what broke, right after the knock-outs.
+ * breaks says nothing over their head (the Token they stopped at says what it needs); the "While
+ * you were away" news lists what broke, right after the knock-outs.
  */
 
 const h = React.createElement;
@@ -57,7 +56,7 @@ describe('the tooltip says the chance', () => {
     });
 });
 
-describe('the hero says it, and that is the line for stopping', () => {
+describe('the hero says nothing of it', () => {
     beforeAll(() => Flags.init());
     afterAll(() => Flags.teardown());
     beforeEach(() => {
@@ -73,21 +72,23 @@ describe('the hero says it, and that is the line for stopping', () => {
     const stack = (container, id) => [...container.querySelectorAll(`[data-hero-bubble-stack="${id}"] [data-hero-bubble]`)]
         .map(n => ({ text: n.textContent, tone: n.getAttribute('data-speech-tone') }));
 
-    it('"My Test Brittle Axe broke!" in red over the hero; going idle after adds nothing, while a hero with no break says the idle line', () => {
-        expect(momentTone('gearBroke')).toBe(SPEECH_TONE.CANT);
+    it('a broken tool or weapon puts no line over the hero, and going idle after adds none either', () => {
         const busy = [
             { heroId: 'kira', state: 'working', x: 300, y: 500, moving: false, tokenId: null, jobId: 'job_k', alert: null },
             { heroId: 'bram', state: 'working', x: 700, y: 500, moving: false, tokenId: null, jobId: 'job_b', alert: null }
         ];
         const { container, rerender } = render(h(HeroBubbleLayer, { heroes: busy }));
         act(() => { vi.advanceTimersByTime(10); });
-        act(() => { EventBus.publish(BOARD_EVENTS.GEAR_BROKE, { heroId: 'kira', itemId: AXE, use: 'work' }); });
-        expect(stack(container, 'kira')).toEqual([{ text: 'My Test Brittle Axe broke!', tone: SPEECH_TONE.CANT }]);
-
+        act(() => {
+            EventBus.publish(BOARD_EVENTS.GEAR_BROKE, { heroId: 'kira', itemId: AXE, use: 'work' });
+            EventBus.publish(BOARD_EVENTS.GEAR_BROKE, { heroId: 'bram', itemId: SWORD, use: 'fight' });
+        });
         act(() => { vi.advanceTimersByTime(300); });
+        expect(stack(container, 'kira')).toEqual([]);
+        expect(stack(container, 'bram')).toEqual([]);
         rerender(h(HeroBubbleLayer, { heroes: busy.map(x => ({ ...x, state: 'idle' })) }));
-        expect(stack(container, 'kira').map(b => b.text)).toEqual(['My Test Brittle Axe broke!']);
-        expect(stack(container, 'bram').map(b => b.text)).toEqual(['Nothing to work here.']);
+        act(() => { vi.advanceTimersByTime(10); });
+        expect(container.textContent).not.toMatch(/broke|Nothing to work here/);
     });
 });
 
