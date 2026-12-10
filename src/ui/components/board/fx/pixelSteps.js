@@ -49,6 +49,44 @@ export function heldPoses(poses, { unit = 1, rest = null } = {}) {
 }
 
 /**
+ * Held poses taken one device pixel at a time: the steps from one pose to the next share that
+ * pose's time equally, so the path, the reach and the time spent on the way to each pose are the
+ * same, and nothing jumps more than one device pixel. After the last pose the way home keeps the
+ * last step's pace and takes its time out of `restMs`.
+ * ⚠️ Why: a one-texel pattern (a dither, a speckle) moved a whole art pixel turns inside out in one
+ * frame and shimmers; moved a device pixel at a time it slides. Each pose is still a whole number
+ * of device pixels: the picture is moved, never resampled.
+ * @param {Array<{ms: number, x?: number, y?: number}>} poses in whole art pixels, from home
+ * @param {number} step device pixels an art pixel
+ * @param {{restMs?: number}} [options] the still time after the poses, home
+ * @returns {Array<{ms: number, x: number, y: number}>} in DEVICE pixels
+ */
+export function devicePixelPoses(poses, step, { restMs = 0 } = {}) {
+    const s = Math.max(1, Math.round(step) || 1);
+    const out = [];
+    let at = { x: 0, y: 0 };
+    let pace = 0;
+    // `+ 0`: no -0 in a pose.
+    const between = (from, to, k, n) => ({
+        x: from.x + Math.round((k * (to.x - from.x)) / n) + 0,
+        y: from.y + Math.round((k * (to.y - from.y)) / n) + 0
+    });
+    for (const p of (poses || []).filter(q => q && q.ms > 0)) {
+        const to = { x: Math.round(p.x || 0) * s, y: Math.round(p.y || 0) * s };
+        const n = Math.max(1, Math.abs(to.x - at.x), Math.abs(to.y - at.y));
+        pace = p.ms / n;
+        for (let k = 1; k <= n; k++) out.push({ ms: pace, ...between(at, to, k, n) });
+        at = to;
+    }
+    const back = Math.max(Math.abs(at.x), Math.abs(at.y));
+    if (back > 1 && restMs > 0) {
+        const ms = Math.min(pace, restMs / back);
+        for (let k = 1; k < back; k++) out.push({ ms, ...between(at, { x: 0, y: 0 }, k, back) });
+    }
+    return out;
+}
+
+/**
  * Play held poses on an element. One-shot; nothing is held after the end.
  * @returns {Animation|null} null where the browser cannot animate or drawing is paused (`animateFx`)
  */

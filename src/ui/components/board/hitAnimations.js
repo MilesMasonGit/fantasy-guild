@@ -1,7 +1,7 @@
 
 import { stationSkillOf } from '../../../systems/effects/statements.js';
 import { isCombatSkill } from '../../../config/registries/skillRegistry.js';
-import { heldPoses } from './fx/pixelSteps.js';
+import { heldPoses, devicePixelPoses } from './fx/pixelSteps.js';
 
 /**
  * The Token reacts each time its hero strikes it, one animation per skill.
@@ -15,7 +15,8 @@ import { heldPoses } from './fx/pixelSteps.js';
  * play-through's strike frame ({@link STRIKE_DELAY_MS}).
  * {@link HIT_ANIMATIONS} is data: a skill names an animation, and an animation is a list of held
  * poses, `x`/`y` in whole art pixels, each held for its `ms` and then jumped from
- * (`fx/pixelSteps.js`), the way the landing hop moves.
+ * (`fx/pixelSteps.js`), the way the landing hop moves. One marked `devicePixelSteps` takes each
+ * jump one device pixel at a time on the mat instead (`hitPoses`).
  * ⚠️ No scale and no rotation: either resamples the pixel art and blurs it (the rule in
  * `tailwind.css` above the landing keyframes). A squash, a sway or a pulse is sold by whole-pixel
  * movement alone.
@@ -46,6 +47,8 @@ const moves = (poses, extra = {}) => Object.freeze({
 
 /**
  * skill to animation, in art pixels. `directional` animations point their `x` away from the hero.
+ * `devicePixelSteps` animations move one device pixel at a time where the mat says how many make
+ * an art pixel (`fx/pixelSteps.devicePixelPoses`).
  */
 export const HIT_ANIMATIONS = Object.freeze({
     shake: moves([
@@ -62,7 +65,7 @@ export const HIT_ANIMATIONS = Object.freeze({
     sway: moves([
         { ms: 100, x: 1 }, { ms: 150, x: 2 }, { ms: 100, x: 1 }, { ms: 100, x: -1 },
         { ms: 150, x: -2 }, { ms: 100, x: -1 }
-    ]),
+    ], { devicePixelSteps: true }),
     squash: moves([
         { ms: 40, y: 1 }, { ms: 80, y: 2 }, { ms: 80, y: -1 }
     ]),
@@ -140,6 +143,27 @@ export function knockbackDir(tokenX, heroX, heroSide = null) {
 }
 
 /**
+ * The poses one animation plays, and their unit. Art pixels (`per` 1), except an animation marked
+ * `devicePixelSteps` given the mat's device step: then device pixels (`per` = `step`), the way home
+ * taken out of the rest of the loop. Both the work loop and {@link buildHitKeyframes} read this.
+ * @param {object} anim an entry of {@link HIT_ANIMATIONS} (or {@link hitAnimationFor})
+ * @param {object} [options]
+ * @param {number} [options.dir] +1 / -1, for a directional animation
+ * @param {number} [options.step] device pixels an art pixel on the mat (`boardDeviceSteps`)
+ * @param {number} [options.periodMs] the loop's length, for the way home; omit for a one-shot
+ * @returns {{poses: Array<{ms: number, x: number, y: number}>, per: number}} `per`: the poses'
+ * units in an art pixel
+ */
+export function hitPoses(anim, { dir = 1, step = null, periodMs = null } = {}) {
+    const d = anim.directional ? (dir < 0 ? -1 : 1) : 1;
+    const poses = anim.poses.map(p => ({ ms: p.ms, x: (p.x || 0) * d, y: p.y || 0 }));
+    if (!anim.devicePixelSteps || !(step >= 1)) return { poses, per: 1 };
+    const per = Math.round(step);
+    const restMs = periodMs ? Math.max(0, periodMs - anim.ms) : 0;
+    return { poses: devicePixelPoses(poses, per, { restMs }), per };
+}
+
+/**
  * Web Animations keyframes for one animation.
  * @param {object} anim an entry of {@link HIT_ANIMATIONS} (or {@link hitAnimationFor})
  * @param {object} [options]
@@ -148,14 +172,15 @@ export function knockbackDir(tokenX, heroX, heroSide = null) {
  * holding still for the rest; omit for a one-shot
  * @param {boolean} [options.reducedMotion] no movement, so nothing to play
  * @param {number} [options.unit] mat units (CSS px) per art pixel
+ * @param {number} [options.step] device pixels an art pixel ({@link hitPoses})
  * @returns {Array<object>} keyframes (empty when there is nothing to play)
  */
-export function buildHitKeyframes(anim, { dir = 1, periodMs = null, reducedMotion = false, unit = 1 } = {}) {
+export function buildHitKeyframes(anim, { dir = 1, periodMs = null, reducedMotion = false, unit = 1, step = null } = {}) {
     if (!anim?.poses?.length || reducedMotion) return [];
-    const d = anim.directional ? (dir < 0 ? -1 : 1) : 1;
-    const poses = anim.poses.map(p => ({ ms: p.ms, x: (p.x || 0) * d, y: p.y || 0 }));
-    if (periodMs && periodMs > anim.ms) poses.push({ ms: periodMs - anim.ms, x: 0, y: 0 });
-    return heldPoses(poses, { unit }).keyframes;
+    const { poses, per } = hitPoses(anim, { dir, step, periodMs });
+    const moving = poses.reduce((sum, p) => sum + p.ms, 0);
+    if (periodMs && periodMs > moving) poses.push({ ms: periodMs - moving, x: 0, y: 0 });
+    return heldPoses(poses, { unit: unit / per }).keyframes;
 }
 
 

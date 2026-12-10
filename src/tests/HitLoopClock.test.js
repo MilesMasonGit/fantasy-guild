@@ -167,6 +167,26 @@ describe('⭐ a worked Token', () => {
         expect(values.has('translate(0px, 0px)')).toBe(true);
     });
 
+    it('⭐ a sway, on a mat that draws an art pixel as two device pixels, moves one device pixel at a time', () => {
+        const xsOf = (props) => {
+            cleanup();
+            const { container } = render(worked({ skill: 'farming', unit: 2, ...props }));
+            const el = container.querySelector('[data-token-hit="sway"]');
+            const seen = [];
+            for (let i = 0; i < 400; i++) {
+                frame();
+                if (seen[seen.length - 1] !== el.style.transform) seen.push(el.style.transform);
+            }
+            return seen.map(v => Number(/^translate\((-?[\d.]+)px, 0px\)$/.exec(v)[1]));
+        };
+        const stepped = xsOf({ deviceStep: 2 });
+        for (let i = 1; i < stepped.length; i++) expect(Math.abs(stepped[i] - stepped[i - 1]), `${stepped}`).toBe(1);
+        expect([...new Set(stepped)].sort((a, b) => a - b)).toEqual([-4, -3, -2, -1, 0, 1, 2, 3, 4]);
+        // With no device step known it plays its art-pixel poses.
+        const whole = xsOf({});
+        expect([...new Set(whole)].sort((a, b) => a - b)).toEqual([-4, -2, 0, 2, 4]);
+    });
+
     it('with reduced motion it stays still and asks for no frame', () => {
         vi.stubGlobal('matchMedia', (q) => ({ matches: /reduce/.test(q) }));
         const { container } = render(worked());
