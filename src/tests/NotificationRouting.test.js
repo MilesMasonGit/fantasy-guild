@@ -76,7 +76,6 @@ describe('the routing table', () => {
             [ENGINE_EVENTS.INVENTORY_UPDATED]: 'stub',
             [ENGINE_EVENTS.COINS_UPDATED]: 'stub:coins',
             [ENGINE_EVENTS.ITEM_DISCOVERED]: 'stub:new',
-            [ENGINE_EVENTS.HERO_LEVELED]: 'banner:recipe',
             [ENGINE_EVENTS.HERO_RECRUITED]: 'banner:hero',
             [ENGINE_EVENTS.GUILD_UPGRADES_UPDATED]: 'banner:upgrade',
             [ENGINE_EVENTS.MASTERY_STEP_REACHED]: 'banner:mastery',
@@ -172,7 +171,7 @@ describe('items go to the stubs', () => {
     });
 });
 
-describe('level-ups stay on the hero; a recipe unlock is a banner', () => {
+describe('level-ups stay on the hero: their unlocks rise from the hero bar, not from here', () => {
     it('a level-up that unlocks nothing raises nothing', () => {
         GameState.heroes.push(heroWith('h1', 'Aela', 3));
         leveled('h1', 'Aela', 2, 3);
@@ -180,27 +179,10 @@ describe('level-ups stay on the hero; a recipe unlock is a banner', () => {
         expect(toasts).toEqual([]);
     });
 
-    it('one level-up that unlocks several gives one banner', () => {
+    it('a level-up that unlocks recipes raises no guild banner (each unlock is the hero\'s own: LevelUpUnlocks.test.js)', () => {
         GameState.heroes.push(heroWith('h1', 'Aela', 6));
         leveled('h1', 'Aela', 4, 6);
-        const all = Banners.getAll();
-        expect(all).toHaveLength(1);
-        expect(all[0].line).toBe('Aela unlocked 3 recipes: Cider, Apple Pie, ...');
-        expect(all[0].sprite).toEqual({ kind: 'item', id: 'item_cider' });
-        expect(all[0].subjects).toEqual([{ type: 'hero', id: 'h1' }]);
-    });
-
-    it('only the first time anyone in the guild can run it', () => {
-        GameState.heroes.push(heroWith('h1', 'Aela', 5), heroWith('h2', 'Bram', 6));
-        leveled('h1', 'Aela', 4, 5);
         expect(Banners.getAll()).toEqual([]);
-    });
-
-    it('two level-ups are two banners', () => {
-        GameState.heroes.push(heroWith('h1', 'Aela', 6));
-        leveled('h1', 'Aela', 4, 5);
-        leveled('h1', 'Aela', 5, 6);
-        expect(Banners.getAll()).toHaveLength(2);
     });
 
     it('recipesUnlockedBy counts every recipe of the skill above the guild\'s best', () => {
@@ -430,7 +412,7 @@ describe('after time away: the catch-up\'s news, handed over', () => {
     it('a short catch-up with no summary raises them at once', () => {
         bankFull();
         finished(news(), false);
-        expect(kinds().sort()).toEqual(['bankFull', 'knockout', 'recipe']);
+        expect(kinds().sort()).toEqual(['bankFull', 'knockout']);
         expect(ItemStubs.getStub('item_copper').isNew).toBe(true);
     });
 
@@ -443,10 +425,10 @@ describe('after time away: the catch-up\'s news, handed over', () => {
         } finally {
             off();
         }
-        expect(sounds).toEqual([BANNER_SOUND.milestone, BANNER_SOUND.problem, BANNER_SOUND.problem]);
+        expect(sounds).toEqual([BANNER_SOUND.problem, BANNER_SOUND.problem]);
     });
 
-    it('⭐ two heroes knocked out in a short absence share one banner that says what each lost', () => {
+    it('⭐ two heroes knocked out in a short absence get a banner each, rising over their own hero', () => {
         finished(news({
             recipes: [],
             knockouts: [
@@ -457,11 +439,13 @@ describe('after time away: the catch-up\'s news, handed over', () => {
             finds: []
         }), false);
         const knockouts = Banners.getAll().filter(b => b.kind === 'knockout');
-        expect(knockouts).toHaveLength(1);
-        expect(knockouts[0].line).toBe('Aela and Bram were defeated and carried home. Aela lost: Iron Sword. Bram lost: 3 Shrimp.');
+        expect(knockouts.map(b => [b.heroId, b.line])).toEqual([
+            ['h1', 'Bram was carried home, injured. Lost: 3 Shrimp.'],
+            ['h0', 'Aela was carried home, injured. Lost: Iron Sword.']
+        ]);
     });
 
-    it('a long absence with no summary stays merged: one banner per kind, and no wall of stubs', () => {
+    it('a long absence with no summary stays merged: one banner per kind (a knock-out per hero, no recipes: those are the hero bar\'s), and no wall of stubs', () => {
         bankFull();
         const heroes = ['Aela', 'Bram', 'Cara', 'Dov', 'Eli'];
         const finds = Array.from({ length: 15 }, (_, i) => ({ itemId: `item_find_${i}`, count: i + 1 }));
@@ -471,9 +455,8 @@ describe('after time away: the catch-up\'s news, handed over', () => {
             bankFull: ['item_oak', 'item_stone', 'item_copper_ore'],
             finds
         }), false);
-        expect(kinds().sort()).toEqual(['bankFull', 'knockout', 'recipe']);
-        expect(Banners.getAll().find(b => b.kind === 'recipe').line).toBe('Aela, Bram and 3 more unlocked 5 recipes: Dish 0, Dish 1, ...');
-        expect(Banners.getAll().find(b => b.kind === 'knockout').line).toBe('Aela, Bram and 3 more were defeated and carried home. Nothing was lost.');
+        expect([...new Set(kinds())].sort()).toEqual(['bankFull', 'knockout']);
+        expect(Banners.getAll().filter(b => b.kind === 'knockout').map(b => b.heroId).sort()).toEqual(['h0', 'h1', 'h2', 'h3', 'h4']);
         ItemStubs.flush();
         expect(ItemStubs.getStubs()).toHaveLength(MAX_FIND_STUBS);
         expect(ItemStubs.getStubs().every(s => s.isNew)).toBe(true);

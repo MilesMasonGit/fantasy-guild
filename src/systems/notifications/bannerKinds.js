@@ -10,6 +10,8 @@
  * `pointsTo`: a kind whose click takes the player to its Token on the mat and pulses its outline
  * (from the World Map or the Guild Hall, back to the mat first), and which also shows on those two
  * screens (`BannerStack`'s `away`).
+ * `aboutHero`: a kind about one hero, which rises over that hero in the hero bar and sinks back
+ * into that hero's list (`banners.js`); every other kind sits at the top centre.
  * `kept`: a kind the save keeps while it is unclicked, shown again at the next start (`ui.banners`).
  * A save problem is not kept: it speaks of the run that raised it.
  * A Bank-full or stack-full banner carries its items' ids (`itemIds`) beside their names, so it can
@@ -38,23 +40,30 @@ function knockoutLosses({ heroes = [], lost = [], losses } = {}) {
     return heroes.slice(0, 1).map(hero => ({ hero, lost: Array.isArray(lost) ? lost : [] }));
 }
 
-/** "Cider", "Cider, Apple Pie", "3 recipes: Cider, Apple Pie, ..." */
-function recipeList(recipes) {
-    if (recipes.length <= 2) return recipes.join(', ');
-    return `${recipes.length} recipes: ${recipes[0]}, ${recipes[1]}, ...`;
-}
-
 export const BANNER_KINDS = Object.freeze({
-    recipe: {
+    // One thing a hero's level-up unlocked: `{ hero, name }`, the hero's name and the recipe's,
+    // the Token's or the item's. Each its own banner (a `groupKey` per thing keeps it one).
+    unlockRecipe: {
         tone: TONE.MILESTONE,
-        text: ({ heroes = [], recipes = [] }) => ({
-            title: t(recipes.length > 1 ? 'bannerTitle.recipes' : 'bannerTitle.recipe'),
-            line: `${nameList(heroes)} unlocked ${recipeList(recipes)}`
-        }),
-        merge: (a, b) => ({ heroes: union(a.heroes, b.heroes), recipes: union(a.recipes, b.recipes) })
+        aboutHero: true,
+        text: ({ hero = '', name = '' }) => ({ title: t('bannerTitle.unlockRecipe'), line: t('banners.unlock.recipe', { hero, name }) }),
+        merge: null
+    },
+    unlockTask: {
+        tone: TONE.MILESTONE,
+        aboutHero: true,
+        text: ({ hero = '', name = '' }) => ({ title: t('bannerTitle.unlockTask'), line: t('banners.unlock.task', { hero, name }) }),
+        merge: null
+    },
+    unlockGear: {
+        tone: TONE.MILESTONE,
+        aboutHero: true,
+        text: ({ hero = '', name = '' }) => ({ title: t('bannerTitle.unlockGear'), line: t('banners.unlock.gear', { hero, name }) }),
+        merge: null
     },
     hero: {
         tone: TONE.MILESTONE,
+        aboutHero: true,
         text: ({ heroes = [] }) => ({
             title: t(heroes.length > 1 ? 'bannerTitle.heroes' : 'bannerTitle.hero'),
             line: `${nameList(heroes)} joined the guild`
@@ -92,6 +101,7 @@ export const BANNER_KINDS = Object.freeze({
     // list cannot say who lost what.
     knockout: {
         tone: TONE.PROBLEM,
+        aboutHero: true,
         kept: true,
         text: (parts) => {
             const { heroes = [] } = parts;
@@ -122,6 +132,7 @@ export const BANNER_KINDS = Object.freeze({
     // Valiant: a hero brought down where a shrine's Valiant reached fled instead, losing nothing.
     fled: {
         tone: TONE.PROBLEM,
+        aboutHero: true,
         kept: true,
         text: ({ heroes = [] }) => ({
             title: t('bannerTitle.fled'),

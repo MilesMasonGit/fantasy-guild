@@ -59,7 +59,7 @@ withoutShippedPerks();
 /**
  * XP for Everyone's level-ups show as ordinary level-ups do (owner, 2026-11-12: the existing
  * level-up animations are enough): a purchase shows exactly what the same XP earned working shows,
- * each skill that rose with its own float and hero-bar alert and the usual recipe banners, and no
+ * each skill that rose with its own float and hero-bar alert and each hero's unlock banners, and no
  * float or alert of its own. The level-up sound plays once for the purchase. A recruit arriving with
  * the gift is not a level-up.
  */
@@ -184,20 +184,19 @@ describe('a purchase shows what the same XP earned working shows', () => {
         for (const hero of GameState.heroes) {
             const texts = bubblesOf(hero.id).map(b => b.text);
             expect(texts).toHaveLength(HERO_SKILL_IDS.length);
-            expect(texts).toContain(`${REACHED} Mining!`);
+            expect(texts).toContain(`${REACHED} Mining`);
             expect(texts.some(t => /levels?!/.test(t))).toBe(false);
         }
     });
 
-    it('the usual recipe banner: the first hero to reach a recipe\'s level unlocks it for the guild', () => {
+    it('each hero\'s new recipes are banners of their own, rising from that hero', () => {
         act(() => { expect(GuildUpgradeManager.purchase('xp_all').success).toBe(true); });
-        const recipes = Banners.getAll().filter(b => b.kind === 'recipe');
-        expect(recipes.flatMap(b => b.parts.recipes).sort()).toEqual(['Apple Pie', 'Copper Bar', 'Copper Pin']);
-        // Each hero's level-ups are said before the next hero is given theirs, so the first hero
-        // reaches level 3 first and the others find it already reached.
-        const first = GameState.heroes[0];
-        expect(recipes.flatMap(b => b.parts.heroes)).toEqual(recipes.map(() => first.name));
-        expect(recipes.flatMap(b => b.subjects.map(s => s.id))).toEqual(recipes.map(() => first.id));
+        const recipes = Banners.getAll().filter(b => b.kind === 'unlockRecipe');
+        for (const hero of GameState.heroes) {
+            const own = recipes.filter(b => b.heroId === hero.id);
+            expect(own.map(b => b.parts.name).sort()).toEqual(['Apple Pie', 'Copper Bar', 'Copper Pin']);
+            expect(own.every(b => b.subjects.length === 1 && b.subjects[0].id === hero.id)).toBe(true);
+        }
     });
 });
 

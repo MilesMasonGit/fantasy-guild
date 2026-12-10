@@ -341,12 +341,12 @@ describe('the Hall sky: the drifting backdrop', () => {
     // the sky (HallCamera.test.js); mid-glide they go down with the mat. The banners are one stack
     // outside the cameras: over the Hall and the World Map it shows only those that point to a
     // Token on the mat (an event's), so the Token can be reached from there.
-    it('shows no item stubs over it, and of the banners only those that point to a Token on the mat', () => {
+    it('shows no item stubs over it; the banners stand over every view', () => {
         const { code, mat } = hallCameraSides();
         expect([...code.matchAll(/<ItemStubColumn\b/g)]).toHaveLength(1);
         expect(mat).toMatch(/<ErrorBoundary label="Notifications" corner="top-right">\s*<ItemStubColumn \/>\s*<\/ErrorBoundary>/);
         expect([...code.matchAll(/<BannerStack\b/g)]).toHaveLength(1);
-        expect(code).toContain('<BannerStack away={isGuildView || isAtlasOpen} />');
+        expect(code).toContain('<BannerStack />');
     });
 
     // The camera lays the sky only while it is off the mat (HallCamera.test.js).

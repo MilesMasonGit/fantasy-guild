@@ -1,5 +1,4 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { PixelTriangle } from '../base/ArrowScrollList.jsx';
 import { cn } from '../../utils/cn.js';
 import { useGameState } from '../../hooks/useGameState.js';
 import { HERO_HP_EVENTS, movesHeroHp } from '../../hooks/heroHpEvents.js';
@@ -16,8 +15,8 @@ import { setRosterHover } from '../board/orderLit.js';
 import { VitalBar } from '../base/VitalBar.jsx';
 import { useDragSettleHover } from './useDragSettleHover.js';
 import { equipOrAnnounce } from './dockEquip.js';
-import { useHeroBarBubbles, clearHeroBubbles, clearHeroBubble, BAR_BUBBLES_SHOWN, BAR_BUBBLE_FADE_MS } from './heroBarBubbles.js';
-import { unlockSummary, unlockGroups } from './levelUnlocks.js';
+import { useHeroBarBubbles, useHeroBubbleOpen, openHeroBubble, clearHeroBubbles, barBubbleText, BAR_BUBBLE_FADE_MS } from './heroBarBubbles.js';
+import * as Banners from '../../../systems/notifications/banners.js';
 import { useEquipBubble, EQUIP_BUBBLE_FADE_MS } from './equipBubbles.js';
 import { BubbleText } from '../board/BubbleText.jsx';
 import { SpeechFrame } from '../board/SpeechFrame.jsx';
@@ -207,12 +206,10 @@ const DockHeroFigureBody = memo(function DockHeroFigureBody({
             data-dock-art-offset={offset}
             onClick={() => {
                 if (justDroppedRef.current) return;
-                clearHeroBubbles(heroId);
                 onOpen?.(heroId);
             }}
             onContextMenu={(e) => {
                 e.preventDefault();
-                clearHeroBubbles(heroId);
                 onOpen?.(heroId);
             }}
             onMouseEnter={() => { onHoverChange(true); setRosterHover(heroId); }}
@@ -332,7 +329,7 @@ const DockHeroFigureBody = memo(function DockHeroFigureBody({
                         style={{ bottom: labelBottom + DOCK_LABEL_PX }}
                     >
                         {lifted && <StatusBubble heroId={heroId} tail={bubbles.length === 0 && !equipSaid} />}
-                        {bubbles.length > 0 && <BarBubbles heroId={heroId} bubbles={bubbles} tailLast={!equipSaid} />}
+                        {bubbles.length > 0 && <LevelUpBubble heroId={heroId} bubbles={bubbles} tail={!equipSaid} />}
                         {equipSaid && <EquipBubble heroId={heroId} said={equipSaid} />}
                     </div>
                 ) : null}
@@ -391,162 +388,95 @@ const EquipBubble = ({ heroId, said }) => (
     </SpeechFrame>
 );
 
-/** A wheel turn this soon after the last one is the same flick: one page per flick. */
-const WHEEL_GAP_MS = 200;
+/** A magnifying glass drawn as whole art pixels (placeholder until the owner's sprite). */
+const GLASS_ROWS = Object.freeze([
+    '.XXXX...',
+    'X....X..',
+    'X....X..',
+    'X....X..',
+    'X....X..',
+    '.XXXX...',
+    '.....XX.',
+    '......XX'
+]);
+const GLASS_PX = 2;
+
+const PixelGlass = () => (
+    <svg
+        data-pixel-glass
+        width={8 * GLASS_PX}
+        height={8 * GLASS_PX}
+        viewBox="0 0 8 8"
+        shapeRendering="crispEdges"
+        aria-hidden="true"
+        className="block shrink-0"
+    >
+        {GLASS_ROWS.flatMap((row, y) => [...row].map((c, x) => (c === 'X' ? <rect key={`${x}:${y}`} x={x} y={y} width={1} height={1} fill="currentColor" /> : null)))}
+    </svg>
+);
 
 /**
- * A hero's level-up alerts, standing over the name: newest nearest the head, at most
- * `BAR_BUBBLES_SHOWN` at a time, with arrows (or the mouse wheel) paging back through older ones;
- * each page slides a few pixels in from the side it came from. Never wider than the hero's slot;
- * a line may wrap to two. An alert whose levels unlocked something says it short under its words;
- * a click opens it to the whole list (each perk, recipe, Token and gear piece by name), and the
- * next click clears it. A click on any other alert fades out and clears it. Neither opens the
- * hero; they let the pointer through while something is being dragged.
+ * A hero's level-ups, standing over the name: one bubble for every skill that levelled ("52
+ * Mining, 30 Smithing"), with a magnifying glass. It stays until opened. A click brings up the
+ * banners of what those levels unlocked (and the hero's other banners), standing until the next
+ * click, which clears them and the bubble; with nothing to bring up the first click clears it.
+ * Never wider than the hero's slot; the words may wrap. It never opens the hero, and lets the
+ * pointer through while something is being dragged.
  */
-const BarBubbles = ({ heroId, bubbles, tailLast = true }) => {
+const LevelUpBubble = ({ heroId, bubbles, tail = true }) => {
     const { isDragging: passive } = useActiveDrag();
-    const [page, setPage] = useState(0);
-    const [slide, setSlide] = useState(null);
-    const lastWheelRef = useRef(-Infinity);
-    const [fading, setFading] = useState(() => new Set());
-    const [open, setOpen] = useState(() => new Set());
-    const pages = Math.max(1, Math.ceil(bubbles.length / BAR_BUBBLES_SHOWN));
-    const shownPage = Math.min(page, pages - 1);
-    const end = bubbles.length - shownPage * BAR_BUBBLES_SHOWN;
-    const shown = bubbles.slice(Math.max(0, end - BAR_BUBBLES_SHOWN), end);
-
-    const fadeOut = (key) => {
-        setFading(prev => new Set(prev).add(key));
-        setTimeout(() => {
-            clearHeroBubble(heroId, key);
-            setOpen(prev => {
-                if (!prev.has(key)) return prev;
-                const next = new Set(prev);
-                next.delete(key);
-                return next;
-            });
-            setFading(prev => {
-                if (!prev.has(key)) return prev;
-                const next = new Set(prev);
-                next.delete(key);
-                return next;
-            });
+    const open = useHeroBubbleOpen(heroId);
+    const [fading, setFading] = useState(false);
+    const timer = useRef(null);
+    useEffect(() => () => clearTimeout(timer.current), []);
+    const stop = e => e.stopPropagation();
+    const clear = () => {
+        setFading(true);
+        timer.current = setTimeout(() => {
+            setFading(false);
+            clearHeroBubbles(heroId);
         }, BAR_BUBBLE_FADE_MS);
     };
-    const stop = e => e.stopPropagation();
-    const go = (delta) => {
-        const next = Math.max(0, Math.min(pages - 1, shownPage + delta));
-        if (next === shownPage) return;
-        setPage(next);
-        setSlide(delta > 0 ? 'older' : 'newer');
-    };
-    const turn = (delta) => (e) => {
-        e.stopPropagation();
-        go(delta);
-    };
-    // Wheel up for older, down for newer, as the arrows stand.
-    const onWheel = (e) => {
-        e.stopPropagation();
-        if (pages <= 1 || !e.deltaY) return;
-        const now = Date.now();
-        const flick = now - lastWheelRef.current < WHEEL_GAP_MS;
-        lastWheelRef.current = now;
-        if (!flick) go(e.deltaY < 0 ? 1 : -1);
-    };
-
+    const text = barBubbleText(bubbles);
     return (
         <div
             data-bar-bubbles={heroId}
-            className={cn(
-                'relative w-full flex flex-col items-center gap-0.5 px-0.5',
-                passive ? 'pointer-events-none' : 'pointer-events-auto'
-            )}
+            className={cn('relative w-full flex flex-col items-center px-0.5', passive ? 'pointer-events-none' : 'pointer-events-auto')}
             style={{ maxWidth: '100%' }}
             // ⚠️ Stops the press reaching the hero's drag handle: a bubble is clicked, not dragged.
             onPointerDown={stop}
             onClick={stop}
-            onWheel={onWheel}
         >
-            {pages > 1 && (
-                <div
-                    data-bar-bubble-pager
-                    className="flex items-center gap-0.5 ui-text-body font-bold leading-none text-yellow-100"
-                >
-                    <button
-                        type="button"
-                        data-bar-bubble-older
-                        aria-label="Older level-ups"
-                        disabled={shownPage >= pages - 1}
-                        onClick={turn(1)}
-                        className="p-0.5 bg-black/60 enabled:hover:text-gi-gold enabled:cursor-pointer disabled:opacity-30"
-                    >
-                        <PixelTriangle dir="up" />
-                    </button>
-                    <span data-bar-bubble-page className="tabular-nums">{`${shownPage + 1}/${pages}`}</span>
-                    <button
-                        type="button"
-                        data-bar-bubble-newer
-                        aria-label="Newer level-ups"
-                        disabled={shownPage === 0}
-                        onClick={turn(-1)}
-                        className="p-0.5 bg-black/60 enabled:hover:text-gi-gold enabled:cursor-pointer disabled:opacity-30"
-                    >
-                        <PixelTriangle dir="down" />
-                    </button>
-                </div>
-            )}
-            <div
-                key={shownPage}
-                data-bar-bubble-slide={slide || undefined}
-                className={cn('flex flex-col items-center gap-0.5 max-w-full', slide && `gi-bar-slide-${slide}`)}
+            <SpeechFrame
+                data-bar-bubble={heroId}
+                data-bar-bubble-open={open ? 'true' : undefined}
+                data-bar-bubble-fading={fading ? 'true' : undefined}
+                aria-pressed={open}
+                aria-label={t('heroBar.levelUpOpen', { levels: text })}
+                onClick={(e) => {
+                    e.stopPropagation();
+                    if (fading) return;
+                    if (!open && Banners.recallHero(heroId) > 0) {
+                        openHeroBubble(heroId);
+                        return;
+                    }
+                    Banners.clearHero(heroId);
+                    clear();
+                }}
+                tone={SPEECH_TONE.ATTENTION}
+                tail={tail}
+                className={cn(
+                    'max-w-full ui-text-body font-bold leading-tight text-center cursor-pointer transition-opacity ease-out',
+                    fading ? 'opacity-0' : 'opacity-100',
+                    open && 'brightness-125'
+                )}
+                style={{ transitionDuration: `${BAR_BUBBLE_FADE_MS}ms` }}
             >
-                {shown.map((b, i) => {
-                    const isFading = fading.has(b.key);
-                    const summary = unlockSummary(b.unlocks);
-                    const isOpen = !!summary && open.has(b.key);
-                    return (
-                        <SpeechFrame
-                            key={b.key}
-                            data-bar-bubble={b.key}
-                            data-bar-bubble-fading={isFading ? 'true' : undefined}
-                            data-bar-bubble-open={isOpen ? 'true' : undefined}
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                if (isFading) return;
-                                if (summary && !isOpen) setOpen(prev => new Set(prev).add(b.key));
-                                else fadeOut(b.key);
-                            }}
-                            tone={SPEECH_TONE.ATTENTION}
-                            tail={tailLast && i === shown.length - 1}
-                            className={cn(
-                                'max-w-full ui-text-body font-bold leading-tight text-center cursor-pointer transition-opacity ease-out',
-                                isFading ? 'opacity-0' : 'opacity-100'
-                            )}
-                            style={{ transitionDuration: `${BAR_BUBBLE_FADE_MS}ms` }}
-                        >
-                            <span data-bar-bubble-text><BubbleText text={b.text} /></span>
-                            {summary && !isOpen && (
-                                <span data-bar-bubble-summary className="block text-gi-gold">{summary}</span>
-                            )}
-                            {isOpen && (
-                                // A long list (hours away) scrolls inside the alert; the wheel there scrolls it rather than paging.
-                                <span
-                                    data-bar-bubble-unlocks
-                                    className="block max-h-48 overflow-y-auto text-left"
-                                    onWheel={e => e.stopPropagation()}
-                                >
-                                    {unlockGroups(b.unlocks).map(g => (
-                                        <span key={g.kind} data-bar-bubble-group={g.kind} className="block">
-                                            <span className="block text-gi-gold">{g.label}</span>
-                                            {g.names.map(name => <span key={name} data-bar-bubble-unlock className="block pl-1">{name}</span>)}
-                                        </span>
-                                    ))}
-                                </span>
-                            )}
-                        </SpeechFrame>
-                    );
-                })}
-            </div>
+                <span className="inline-flex items-center gap-1">
+                    <span data-bar-bubble-text><BubbleText text={text} /></span>
+                    <span data-bar-bubble-glass className={open ? 'text-gi-gold' : 'text-yellow-100'}><PixelGlass /></span>
+                </span>
+            </SpeechFrame>
         </div>
     );
 };

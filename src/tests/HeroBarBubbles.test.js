@@ -17,7 +17,8 @@ import { ENGINE_EVENTS } from '../systems/core/engineEvents.js';
 import { DeckDndProvider } from '../ui/dnd/DndKit.jsx';
 import { BottomHeroDock } from '../ui/components/dock/BottomHeroDock.jsx';
 import { DOCK_SLOT_PX } from '../ui/components/dock/dockHeroView.js';
-import { addLevelUp, barLevelUpText, clearAllHeroBubbles, clearHeroBubble, BAR_BUBBLES_SHOWN, BAR_BUBBLE_FADE_MS } from '../ui/components/dock/heroBarBubbles.js';
+import { addLevelUp, barLevelUpText, barBubbleText, clearAllHeroBubbles, bubblesOf, isHeroBubbleOpen, BAR_BUBBLE_FADE_MS } from '../ui/components/dock/heroBarBubbles.js';
+import * as Banners from '../systems/notifications/banners.js';
 import { MOMENT_TTL_MS } from '../ui/components/board/heroSpeech.js';
 import { setLiveMatFit } from '../ui/components/board/MatFitContext.jsx';
 import { withoutShippedPerks } from './fixtures/noPerks.js';
@@ -26,9 +27,9 @@ import { withoutShippedPerks } from './fixtures/noPerks.js';
 withoutShippedPerks();
 
 /**
- * The hero bar's level-up bubbles: the mat's words, but they stay until the player clears
- * them (a click on one bubble clears it, a click on the hero clears them all), so a long AFK
- * session can be read off the bar.
+ * The hero bar's level-up bubble: one per hero, every skill that levelled in it ("52 Mining, 30
+ * Smithing"), with a magnifying glass and no counts. It stays until opened: a click brings the
+ * hero's banners up, the next clears them and the bubble.
  */
 
 const h = React.createElement;
@@ -41,43 +42,47 @@ function mount(props = {}) {
 }
 
 const figure = (view, id) => view.container.querySelector(`[data-dock-hero="${id}"]`);
+const bubble = (view, id) => view.container.querySelector(`[data-bar-bubbles="${id}"] [data-bar-bubble]`);
 const bubbles = (view, id) =>
     [...view.container.querySelectorAll(`[data-bar-bubbles="${id}"] [data-bar-bubble] [data-bar-bubble-text]`)].map(n => n.textContent);
 const level = (heroId, skillName, oldLevel, newLevel) =>
     act(() => { EventBus.publish(ENGINE_EVENTS.HERO_LEVELED, { heroId, heroName: heroId, skillId: skillName.toLowerCase(), skillName, oldLevel, newLevel }); });
+const knockout = (id) => ({ kind: 'knockout', parts: { heroes: [id], lost: [] }, subjects: [{ type: 'hero', id }] });
 
 beforeEach(() => {
     vi.useFakeTimers();
     STATUS.clear();
     clearAllHeroBubbles();
+    Banners.reset();
     GameState.initNew();
     GameState.state.heroes = [hero('h1', 'Aldric'), hero('h2', 'Brenna')];
     setLiveMatFit(1);
 });
-afterEach(() => { cleanup(); vi.useRealTimers(); vi.clearAllMocks(); });
+afterEach(() => { cleanup(); Banners.reset(); vi.useRealTimers(); vi.clearAllMocks(); });
 
 describe('level-up wording on the bar', () => {
-    it('reads [level] [skill]!, the level the skill reached, one alert per skill', () => {
+    it('reads [level] [skill], the level the skill reached, one entry per skill, stacked into one line', () => {
         let list = addLevelUp([], { skillName: 'Mining', oldLevel: 24, newLevel: 25 });
-        expect(list.map(b => b.text)).toEqual(['25 Mining!']);
+        expect(list.map(b => b.text)).toEqual(['25 Mining']);
         list = addLevelUp(list, { skillName: 'Mining', oldLevel: 25, newLevel: 26 });
-        expect(list.map(b => b.text)).toEqual(['26 Mining!']);
-        expect(barLevelUpText('Stealth', 50)).toBe('50 Stealth!');
+        expect(list.map(b => b.text)).toEqual(['26 Mining']);
+        expect(barLevelUpText('Stealth', 50)).toBe('50 Stealth');
         list = addLevelUp(list, { skillName: 'Forestry', oldLevel: 3, newLevel: 4 });
         list = addLevelUp(list, { skillName: 'Mining', oldLevel: 26, newLevel: 29 });
-        expect(list.map(b => b.text)).toEqual(['4 Forestry!', '29 Mining!']);
+        expect(list.map(b => b.text)).toEqual(['4 Forestry', '29 Mining']);
+        expect(barBubbleText(list)).toBe('4 Forestry, 29 Mining');
     });
 });
 
-describe('the hero bar level-up bubbles', () => {
-    it('appear over the hero who levelled, and only that hero', () => {
+describe('the hero bar level-up bubble', () => {
+    it('appears over the hero who levelled, and only that hero', () => {
         const view = mount();
         level('h1', 'Mining', 24, 25);
-        expect(bubbles(view, 'h1')).toEqual(['25 Mining!']);
+        expect(bubbles(view, 'h1')).toEqual(['25 Mining']);
         expect(bubbles(view, 'h2')).toEqual([]);
     });
 
-    it('persist across ticks long after the mat bubble would have gone', async () => {
+    it('persists across ticks long after the mat bubble would have gone', async () => {
         const view = mount();
         level('h1', 'Mining', 24, 25);
         for (let i = 0; i < 20; i++) {
@@ -87,159 +92,77 @@ describe('the hero bar level-up bubbles', () => {
                 await Promise.resolve();
             });
         }
-        expect(bubbles(view, 'h1')).toEqual(['25 Mining!']);
+        expect(bubbles(view, 'h1')).toEqual(['25 Mining']);
     });
 
-    it('merge levels of one skill into one alert with the newest level', () => {
+    it('several level-ups stack into one bubble, a skill\'s newest level once', () => {
         const view = mount();
         for (let l = 21; l <= 25; l++) level('h1', 'Mining', l - 1, l);
-        level('h1', 'Forestry', 3, 4);
-        expect(bubbles(view, 'h1')).toEqual(['25 Mining!', '4 Forestry!']);
+        level('h1', 'Smithing', 29, 30);
+        expect(view.container.querySelectorAll('[data-bar-bubbles="h1"] [data-bar-bubble]')).toHaveLength(1);
+        expect(bubbles(view, 'h1')).toEqual(['25 Mining, 30 Smithing']);
     });
 
-    it('clicking a bubble fades it out and clears that one bubble only, without opening the hero', () => {
-        const onOpenHero = vi.fn();
-        const view = mount({ onOpenHero });
-        level('h1', 'Mining', 24, 25);
-        level('h1', 'Forestry', 3, 4);
-        level('h2', 'Fishing', 9, 10);
-        const mining = view.container.querySelector('[data-bar-bubbles="h1"] [data-bar-bubble="level:Mining"]');
-        fireEvent.click(mining);
-        // Still drawn while it fades, marked as fading.
-        expect(bubbles(view, 'h1')).toEqual(['25 Mining!', '4 Forestry!']);
-        expect(mining.getAttribute('data-bar-bubble-fading')).toBe('true');
-        act(() => { vi.advanceTimersByTime(BAR_BUBBLE_FADE_MS + 10); });
-        expect(bubbles(view, 'h1')).toEqual(['4 Forestry!']);
-        expect(bubbles(view, 'h2')).toEqual(['10 Fishing!']);
-        expect(onOpenHero).not.toHaveBeenCalled();
-    });
-
-    it('clearHeroBubble removes one skill\'s bubble and leaves the rest', () => {
-        const view = mount();
-        level('h1', 'Mining', 24, 25);
-        level('h1', 'Forestry', 3, 4);
-        act(() => clearHeroBubble('h1', 'level:Forestry'));
-        expect(bubbles(view, 'h1')).toEqual(['25 Mining!']);
-        act(() => clearHeroBubble('h1', 'level:Mining'));
-        expect(view.container.querySelector('[data-bar-bubbles="h1"]')).toBeNull();
-    });
-
-    it('draws the numbers in their own colour', () => {
+    it('carries a magnifying glass drawn in whole pixels, and no counts of what was unlocked', () => {
         const view = mount();
         for (let l = 2; l <= 50; l++) level('h1', 'Melee', l - 1, l);
-        const b = view.container.querySelector('[data-bar-bubble="level:Melee"]');
-        // Shipped gear opens at those levels, so the bubble may also say what it unlocks ("+5 gear").
-        expect(b.textContent).toMatch(/^50 Melee!/);
+        const b = bubble(view, 'h1');
+        expect(b.querySelector('[data-bar-bubble-glass] [data-pixel-glass]')).not.toBeNull();
+        expect(b.textContent).toBe('50 Melee');
         expect([...b.querySelectorAll('[data-bubble-num]')].map(n => n.textContent)).toEqual(['50']);
     });
 
-    it('clicking the hero clears their bubbles and still opens them', () => {
+    it('stays until opened: clicking the hero opens the hero and leaves the bubble', () => {
         const onOpenHero = vi.fn();
         const view = mount({ onOpenHero });
         level('h1', 'Mining', 24, 25);
-        level('h2', 'Fishing', 9, 10);
         fireEvent.click(figure(view, 'h1'));
+        fireEvent.contextMenu(figure(view, 'h1'));
         expect(onOpenHero).toHaveBeenCalledWith('h1');
-        expect(bubbles(view, 'h1')).toEqual([]);
-        expect(bubbles(view, 'h2')).toEqual(['10 Fishing!']);
+        act(() => { vi.advanceTimersByTime(BAR_BUBBLE_FADE_MS * 10); });
+        expect(bubbles(view, 'h1')).toEqual(['25 Mining']);
     });
 
-    it('a cleared skill counts afresh from its next level-up', () => {
-        const view = mount();
-        level('h1', 'Mining', 24, 25);
-        level('h1', 'Mining', 25, 26);
-        fireEvent.click(figure(view, 'h1'));
-        level('h1', 'Mining', 26, 27);
-        expect(bubbles(view, 'h1')).toEqual(['27 Mining!']);
-    });
-
-    it(`shows the newest ${BAR_BUBBLES_SHOWN} and pages through the rest with arrows`, () => {
-        const view = mount();
-        ['Mining', 'Forestry', 'Fishing', 'Cooking', 'Smithing'].forEach((s, i) => level('h1', s, i, i + 1));
-        const q = (sel) => view.container.querySelector(`[data-bar-bubbles="h1"] ${sel}`);
-        expect(bubbles(view, 'h1')).toEqual([
-            '3 Fishing!', '4 Cooking!', '5 Smithing!'
-        ]);
-        expect(view.container.querySelector('[data-bar-bubble-more]')).toBeNull();
-        expect(q('[data-bar-bubble-page]').textContent).toBe('1/2');
-        expect(q('[data-bar-bubble-newer]').disabled).toBe(true);
-
-        fireEvent.click(q('[data-bar-bubble-older]'));
-        expect(bubbles(view, 'h1')).toEqual(['1 Mining!', '2 Forestry!']);
-        expect(q('[data-bar-bubble-page]').textContent).toBe('2/2');
-        expect(q('[data-bar-bubble-older]').disabled).toBe(true);
-
-        fireEvent.click(q('[data-bar-bubble-newer]'));
-        expect(bubbles(view, 'h1')).toEqual([
-            '3 Fishing!', '4 Cooking!', '5 Smithing!'
-        ]);
-    });
-
-    it('paging clears nothing and opens nothing', () => {
+    it('a click brings up that hero\'s banners and keeps them up; the next clears them and the bubble', () => {
         const onOpenHero = vi.fn();
         const view = mount({ onOpenHero });
-        ['Mining', 'Forestry', 'Fishing', 'Cooking'].forEach((s, i) => level('h1', s, i, i + 1));
-        fireEvent.click(view.container.querySelector('[data-bar-bubbles="h1"] [data-bar-bubble-older]'));
-        act(() => { vi.advanceTimersByTime(BAR_BUBBLE_FADE_MS * 4); });
-        expect(bubbles(view, 'h1')).toEqual(['1 Mining!']);
+        level('h1', 'Mining', 24, 25);
+        Banners.push(knockout('h1'));
+        Banners.push(knockout('h2'));
+        act(() => { vi.advanceTimersByTime(Banners.UP_MS); });
+        expect(Banners.getView().heroes.size).toBe(0);
+
+        fireEvent.click(bubble(view, 'h1'));
+        expect(Banners.getView().heroes.get('h1')).toHaveLength(1);
+        expect(Banners.getView().heroes.has('h2')).toBe(false);
+        expect(isHeroBubbleOpen('h1')).toBe(true);
+        expect(bubble(view, 'h1').getAttribute('data-bar-bubble-open')).toBe('true');
+        act(() => { vi.advanceTimersByTime(Banners.UP_MS * 10); });
+        expect(Banners.getView().heroes.get('h1')).toHaveLength(1);
+
+        fireEvent.click(bubble(view, 'h1'));
+        expect(Banners.heroBanners('h1')).toEqual([]);
+        expect(Banners.heroBanners('h2')).toHaveLength(1);
+        expect(bubble(view, 'h1').getAttribute('data-bar-bubble-fading')).toBe('true');
+        act(() => { vi.advanceTimersByTime(BAR_BUBBLE_FADE_MS + 10); });
+        expect(bubbles(view, 'h1')).toEqual([]);
+        expect(isHeroBubbleOpen('h1')).toBe(false);
         expect(onOpenHero).not.toHaveBeenCalled();
     });
 
-    it('the mouse wheel pages like the arrows, one page per flick, sliding in from its side', () => {
+    it('with nothing to bring up, the first click clears it', () => {
         const view = mount();
-        ['Mining', 'Forestry', 'Fishing', 'Cooking', 'Smithing', 'Crafting', 'Logging'].forEach((s, i) => level('h1', s, i, i + 1));
-        const box = () => view.container.querySelector('[data-bar-bubbles="h1"]');
-        const page = () => box().querySelector('[data-bar-bubble-page]').textContent;
-        const slide = () => box().querySelector('[data-bar-bubble-slide]')?.getAttribute('data-bar-bubble-slide') ?? null;
-        expect(page()).toBe('1/3');
-        expect(slide()).toBeNull();
-
-        fireEvent.wheel(box(), { deltaY: -100 });
-        expect(page()).toBe('2/3');
-        expect(bubbles(view, 'h1')).toEqual(['2 Forestry!', '3 Fishing!', '4 Cooking!']);
-        expect(slide()).toBe('older');
-        // The rest of the same flick is not another page.
-        fireEvent.wheel(box(), { deltaY: -100 });
-        expect(page()).toBe('2/3');
-
-        act(() => { vi.advanceTimersByTime(300); });
-        fireEvent.wheel(box(), { deltaY: -100 });
-        expect(page()).toBe('3/3');
-        expect(bubbles(view, 'h1')).toEqual(['1 Mining!']);
-
-        act(() => { vi.advanceTimersByTime(300); });
-        fireEvent.wheel(box(), { deltaY: 100 });
-        expect(page()).toBe('2/3');
-        expect(slide()).toBe('newer');
-        expect(box().querySelector('[data-bar-bubble-slide]').className).toContain('gi-bar-slide-newer');
-
-        // Past the newest page the wheel does nothing.
-        act(() => { vi.advanceTimersByTime(300); });
-        fireEvent.wheel(box(), { deltaY: 100 });
-        act(() => { vi.advanceTimersByTime(300); });
-        fireEvent.wheel(box(), { deltaY: 100 });
-        expect(page()).toBe('1/3');
-    });
-
-    it('the arrows are pixel triangles drawn in code', () => {
-        const view = mount();
-        ['Mining', 'Forestry', 'Fishing', 'Cooking'].forEach((s, i) => level('h1', s, i, i + 1));
-        const box = view.container.querySelector('[data-bar-bubbles="h1"]');
-        expect(box.querySelector('[data-bar-bubble-older] [data-pixel-triangle="up"]')).not.toBeNull();
-        expect(box.querySelector('[data-bar-bubble-newer] [data-pixel-triangle="down"]')).not.toBeNull();
-    });
-
-    it('shows no arrows with three bubbles or fewer', () => {
-        const view = mount();
-        ['Mining', 'Forestry', 'Fishing'].forEach((s, i) => level('h1', s, i, i + 1));
-        expect(view.container.querySelector('[data-bar-bubbles="h1"] [data-bar-bubble-older]')).toBeNull();
+        level('h1', 'Mining', 24, 25);
+        fireEvent.click(bubble(view, 'h1'));
+        act(() => { vi.advanceTimersByTime(BAR_BUBBLE_FADE_MS + 10); });
+        expect(bubblesOf('h1')).toEqual([]);
     });
 
     it('a new or loaded game empties them; a dev time-skip does not', () => {
         const view = mount();
         level('h1', 'Mining', 24, 25);
         act(() => { EventBus.publish(ENGINE_EVENTS.GAME_RESET, { reason: 'dev_time_skip' }); });
-        expect(bubbles(view, 'h1')).toEqual(['25 Mining!']);
+        expect(bubbles(view, 'h1')).toEqual(['25 Mining']);
         act(() => { EventBus.publish(ENGINE_EVENTS.GAME_RESET, { reason: 'load' }); });
         expect(bubbles(view, 'h1')).toEqual([]);
     });
@@ -248,7 +171,7 @@ describe('the hero bar level-up bubbles', () => {
         const view = mount();
         level('h1', 'Mining', 24, 25);
         act(() => { EventBus.publish(ENGINE_EVENTS.GAME_RESET, { reason: 'travel' }); });
-        expect(bubbles(view, 'h1')).toEqual(['25 Mining!']);
+        expect(bubbles(view, 'h1')).toEqual(['25 Mining']);
     });
 });
 

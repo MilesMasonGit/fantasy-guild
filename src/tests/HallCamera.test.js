@@ -459,12 +459,15 @@ describe('the camera in the game\'s layout', () => {
             expect(count(mat, tag), tag).toBe(1);
             expect(count(code, tag), tag).toBe(1);
         }
-        // One banner stack, outside both cameras, so a banner holds still on screen while the view
-        // glides; it follows the view only to choose what it shows.
-        expect(count(mat, 'BannerStack')).toBe(0);
-        expect(count(code, 'BannerStack')).toBe(1);
+        // One banner stack and one hero banner layer, outside both cameras, so a banner holds still
+        // on screen while the view glides.
+        for (const tag of ['BannerStack', 'HeroBannerLayer']) {
+            expect(count(mat, tag), tag).toBe(0);
+            expect(count(code, tag), tag).toBe(1);
+        }
         const afterCamera = code.slice(code.indexOf('</HallCamera>'));
-        expect(afterCamera).toMatch(/<ErrorBoundary label="Banners" corner="top-right"><BannerStack away=\{isGuildView \|\| isAtlasOpen\} \/><\/ErrorBoundary>/);
+        expect(afterCamera).toMatch(/<ErrorBoundary label="Banners" corner="top-center"><BannerStack \/><\/ErrorBoundary>/);
+        expect(afterCamera).toMatch(/<ErrorBoundary label="HeroBanners" corner="bottom-center"><HeroBannerLayer \/><\/ErrorBoundary>/);
         // Drawn as on the mat while the camera glides away and back: nothing on the table side
         // follows the open view, or the mat would change size and be drawn again mid-glide. The
         // one exception is the world map's own camera (`WorldCamera`), whose job is to follow the

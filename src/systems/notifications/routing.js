@@ -7,14 +7,11 @@ import { getTokenType } from '../../config/registries/tokenRegistry.js';
 import { isMajorMasteryLevel } from '../../config/registries/mastery.js';
 import { effectName } from '../../config/registries/effectRegistry.js';
 import { effectTitle } from '../effects/effectLibrary.js';
-import { listRecipes } from '../../config/registries/recipePoolRegistry.js';
 import { getUpgradeDef } from '../../config/guildUpgrades.js';
 import { resolveSpritePath } from '../../utils/AssetManager.js';
 import * as ItemStubs from './itemStubs.js';
 import * as Banners from './banners.js';
 import { TONE } from './bannerKinds.js';
-import { recipesUnlockedByLevelUp } from './recipeUnlocks.js';
-import { guildHeroes } from '../hero/summoned.js';
 import { hasNews } from './catchUpNews.js';
 import * as Atlas from '../atlas/Atlas.js';
 import { defaultBannerFor } from '../../config/areaBanners.js';
@@ -27,8 +24,9 @@ import { COIN_ITEM_ID } from '../../config/registries/coinCosts.js';
 
 /**
  * Where every game event goes (the owner's audit): items to the stubs, what must not be missed to
- * a banner. Level-ups stay on the hero (the level-up moment and speech), refusals are callouts on
- * the mat, and the rest says nothing; none of those is wired here.
+ * a banner. Level-ups stay on the hero (the level-up moment, the hero bar's bubble and the banners
+ * of what each unlocked, `heroBarBubbles.js`), refusals are callouts on the mat, and the rest says
+ * nothing; none of those is wired here.
  *
  * Every route is a `UI_LISTENER`: a catch-up's quiet bus skips them. The catch-up hears that news
  * itself (`summary.news`, `catchUpNews.js`). With no summary it is handed over here at once
@@ -113,22 +111,6 @@ export const ROUTES = [
     {
         event: ENGINE_EVENTS.ITEM_DISCOVERED, to: 'stub:new',
         handle: ({ itemId } = {}) => ItemStubs.markNew(itemId)
-    },
-    {
-        event: ENGINE_EVENTS.HERO_LEVELED, to: 'banner:recipe',
-        handle: ({ heroId, heroName, skillId, oldLevel, newLevel, startLevel } = {}) => {
-            const unlocked = recipesUnlockedByLevelUp(listRecipes(), guildHeroes(GameState.heroes), { heroId, skillId, oldLevel, newLevel });
-            if (!unlocked.length) return;
-            const name = heroName || heroOf(heroId)?.name || 'A hero';
-            Banners.push({
-                kind: 'recipe',
-                // One level-up said as several level events (5 to 6, 6 to 7) is one banner.
-                groupKey: `recipe:${heroId}:${skillId}:${startLevel ?? oldLevel}`,
-                parts: { heroes: [name], recipes: unlocked.map(r => r.name || r.id) },
-                sprite: itemSprite(unlocked[0].outputs?.[0]?.itemId),
-                subjects: heroId ? [{ type: 'hero', id: heroId }] : []
-            });
-        }
     },
     {
         event: ENGINE_EVENTS.HERO_RECRUITED, to: 'banner:hero',
@@ -383,28 +365,20 @@ export const MAX_FIND_STUBS = 6;
 
 /**
  * Hand the news of a catch-up that showed no summary (`summary.news`) to the banners and stubs,
- * merged as live play merges them: one banner each for its recipes, its knock-outs, its mastery steps and the Bank
- * refusing items, and a gold "New!" stub for each first find (at most {@link MAX_FIND_STUBS}).
+ * merged as live play merges them: a banner per hero knocked out, one for its mastery steps and the Bank
+ * refusing items (a level-up's unlocks are the hero bar's, `heroBarBubbles.js`), and a gold "New!" stub for each first find (at most {@link MAX_FIND_STUBS}).
  * Milestones go first, so the problems drop in on top; a refusal already fixed is not raised.
  */
 export function deliverCatchUpNews(news) {
     if (!hasNews(news)) return;
     const batch = ++newsBatches;
-    for (const row of news.recipes || []) {
-        Banners.push({
-            kind: 'recipe',
-            groupKey: `catch_up_recipes:${batch}`,
-            parts: { heroes: [row.heroName], recipes: row.recipes.map(r => r.name) },
-            sprite: itemSprite(row.recipes[0]?.itemId),
-            subjects: row.heroId ? [{ type: 'hero', id: row.heroId }] : []
-        });
-    }
     for (const row of news.knockouts || []) {
         // A hero who only ever fled (Valiant) is told as Fled; one Defeated even once, as Defeated.
         const fled = row.times > 0 && row.fled === row.times;
         Banners.push({
             kind: fled ? 'fled' : 'knockout',
-            groupKey: `catch_up_${fled ? 'fled' : 'knockouts'}:${batch}`,
+            // One per hero: each rises over its own hero.
+            groupKey: `catch_up_${fled ? 'fled' : 'knockouts'}:${batch}:${row.heroId}`,
             parts: fled ? { heroes: [row.heroName] } : { heroes: [row.heroName], lost: row.lost || [] },
             sprite: heroSprite(row.heroId),
             subjects: row.heroId ? [{ type: 'hero', id: row.heroId }] : []

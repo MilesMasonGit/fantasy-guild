@@ -51,6 +51,7 @@ import { ParticleOverlay } from './components/base/ParticleOverlay.jsx';
 import { ErrorBoundary } from './components/base/ErrorBoundary.jsx';
 import { ItemStubColumn } from './components/notifications/ItemStubColumn.jsx';
 import { BannerStack } from './components/notifications/BannerStack.jsx';
+import { HeroBannerLayer } from './components/notifications/HeroBannerLayer.jsx';
 import { ScreenCalloutLayer } from './components/notifications/ScreenCalloutLayer.jsx';
 import TestDashboard from './components/TestDashboard.jsx';
 import CatchUpOverlay from './components/hud/CatchUpOverlay.jsx';
@@ -322,11 +323,12 @@ const ReactRoot = () => {
                         </div>
                         </HallCamera>
                         {/**
-                         * The banner corner, top right under where the mat's top bar sits: outside
-                         * the cameras, so it holds still on screen as the view glides. Over the World
-                         * Map and the Hall only banners that point to a Token on the mat (an event's).
+                         * The banners: a hero's rise over that hero from the hero bar below, the
+                         * guild's stand at the top centre under where the mat's top bar sits. Outside
+                         * the cameras, so they hold still on screen as the view glides.
                          */}
-                        <ErrorBoundary label="Banners" corner="top-right"><BannerStack away={isGuildView || isAtlasOpen} /></ErrorBoundary>
+                        <ErrorBoundary label="HeroBanners" corner="bottom-center"><HeroBannerLayer /></ErrorBoundary>
+                        <ErrorBoundary label="Banners" corner="top-center"><BannerStack /></ErrorBoundary>
                         <ErrorBoundary label="ArrivalCard" corner="bottom-center"><ArrivalCard /></ErrorBoundary>
                         </div>
                         {/**

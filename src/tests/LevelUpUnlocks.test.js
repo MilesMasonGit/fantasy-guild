@@ -20,8 +20,10 @@ import { registerTokenTypes } from '../config/registries/tokenRegistry.js';
 import { registerItems } from '../config/registries/itemRegistry.js';
 import { EFFECT_TYPES } from '../systems/effects/constants.js';
 import { KEYWORD } from '../systems/effects/statements.js';
-import { unlocksBetween, levelUpUnlocks, unlockSummary, unlockGroups, mergeUnlocks } from '../ui/components/dock/levelUnlocks.js';
+import { unlocksBetween, levelUpUnlocks, unlockSummary, mergeUnlocks } from '../ui/components/dock/levelUnlocks.js';
 import { bubblesOf, clearAllHeroBubbles } from '../ui/components/dock/heroBarBubbles.js';
+import * as Banners from '../systems/notifications/banners.js';
+import { HeroBannerLayer } from '../ui/components/notifications/HeroBannerLayer.jsx';
 import { floatsOf, clearAllFloats } from '../ui/components/board/levelUpFloats.js';
 import { HeroBubbleLayer } from '../ui/components/board/HeroBubbleLayer.jsx';
 import { setLiveMatFit } from '../ui/components/board/MatFitContext.jsx';
@@ -33,7 +35,7 @@ import { xpForLevel } from '../utils/XPCurve.js';
  * A level-up is shown with what it unlocks: the perk reached, the recipes the hero can now make,
  * the Tokens they can now work and the gear they can now wear, read off the rules the game runs
  * (a recipe's level, a Token's skill requirement, gear's level requirements). The float says it
- * short; the hero bar's alert, clicked, lists each by name.
+ * short; each new recipe, task and piece of gear gets its own banner, rising from the hero.
  */
 
 const h = React.createElement;
@@ -79,6 +81,7 @@ beforeEach(() => {
     vi.useFakeTimers();
     clearAllHeroBubbles();
     clearAllFloats();
+    Banners.reset();
     GameState.initNew();
     GameState.state.heroes = [hero('h1', 25)];
     setLiveMatFit(1);
@@ -128,16 +131,12 @@ describe('what a level-up unlocks, by the rules the game runs', () => {
         expect(u.gear).toEqual([]);
     });
 
-    it('says it short and lists it whole', () => {
+    it('says it short', () => {
         const u = levelUpUnlocks('h1', SKILL, 24, 25);
         expect(u).toEqual({ perks: ['Clean Felling'], recipes: ['Birch Plank'], tokens: ['Birch Grove'], gear: ['Birch Axe'] });
         expect(unlockSummary(u)).toBe('Clean Felling, +1 recipe, +1 Token, +1 gear');
         expect(unlockSummary({ perks: ['Clean Felling'], recipes: ['A', 'B'], tokens: [], gear: [] })).toBe('Clean Felling, +2 recipes');
         expect(unlockSummary({ perks: [], recipes: [], tokens: [], gear: [] })).toBe('');
-        expect(unlockGroups(u).map(g => [g.label, g.names])).toEqual([
-            ['Perk', ['Clean Felling']], ['Recipe', ['Birch Plank']], ['Token', ['Birch Grove']], ['Gear', ['Birch Axe']]
-        ]);
-        expect(unlockGroups({ perks: [], recipes: ['A', 'B'], tokens: [], gear: [] }).map(g => g.label)).toEqual(['Recipes']);
     });
 
     it('merges two level-ups\' unlocks, each name once', () => {
@@ -170,45 +169,71 @@ describe('the level-up float says it short', () => {
     });
 });
 
-describe('the hero bar alert, clicked, lists each unlock by name', () => {
-    const dock = () => render(h(DeckDndProvider, null, h(BottomHeroDock, {})));
+describe('one banner per unlock, rising from the hero', () => {
+    const unlockBanners = () => Banners.getAll().filter(b => b.kind.startsWith('unlock')).reverse().map(b => [b.kind, b.heroId, b.title, b.line]);
 
-    it('is one alert per skill, with the short version, that opens to the list and closes on the next click', () => {
+    it('each new recipe, task and item to equip is its own banner, about the hero; the bubble counts nothing', () => {
         level('h1', 24, 25);
-        const [b] = bubblesOf('h1');
-        expect(bubblesOf('h1')).toHaveLength(1);
-        expect(b.text).toBe('25 Woodcraft!');
-        const r = dock();
-        const el = r.container.querySelector(`[data-bar-bubble="${b.key}"]`);
-        expect(el.querySelector('[data-bar-bubble-summary]').textContent).toBe('Clean Felling, +1 recipe, +1 Token, +1 gear');
-        expect(el.querySelector('[data-bar-bubble-unlocks]')).toBeNull();
-        fireEvent.click(el);
-        const list = el.querySelector('[data-bar-bubble-unlocks]');
-        expect([...list.children].map(n => n.textContent)).toEqual(['PerkClean Felling', 'RecipeBirch Plank', 'TokenBirch Grove', 'GearBirch Axe']);
-        expect([...list.querySelectorAll('[data-bar-bubble-unlock]')].map(n => n.textContent)).toEqual(['Clean Felling', 'Birch Plank', 'Birch Grove', 'Birch Axe']);
-        expect(bubblesOf('h1')).toHaveLength(1);
-        fireEvent.click(el);
-        act(() => { vi.advanceTimersByTime(1000); });
-        expect(bubblesOf('h1')).toHaveLength(0);
+        expect(unlockBanners()).toEqual([
+            ['unlockRecipe', 'h1', 'New recipe!', 'h1 can now make Birch Plank'],
+            ['unlockTask', 'h1', 'New task!', 'h1 can now work the Birch Grove'],
+            ['unlockGear', 'h1', 'New gear!', 'h1 can now equip Birch Axe']
+        ]);
+        expect(Banners.getView().heroes.get('h1')).toHaveLength(3);
+        expect(bubblesOf('h1').map(b => b.text)).toEqual(['25 Woodcraft']);
+        expect(bubblesOf('h1')[0].unlocks).toBeUndefined();
     });
 
-    it('clears a plain level-up\'s alert on the first click, as before', () => {
-        level('h1', 30, 31);
-        const [b] = bubblesOf('h1');
-        const r = dock();
-        const el = r.container.querySelector(`[data-bar-bubble="${b.key}"]`);
-        expect(el.querySelector('[data-bar-bubble-summary]')).toBeNull();
-        fireEvent.click(el);
-        act(() => { vi.advanceTimersByTime(1000); });
-        expect(bubblesOf('h1')).toHaveLength(0);
-    });
-
-    it('keeps everything the skill unlocked since the alert was last cleared', () => {
+    it('two recipes in one level-up are two banners; a level told twice raises each once', () => {
+        GameState.state.heroes = [hero('h1', 25)];
         level('h1', 9, 10);
+        level('h1', 23, 24);
+        level('h1', 23, 24);
+        const recipes = unlockBanners().filter(r => r[0] === 'unlockRecipe').map(r => r[3]);
+        expect(recipes).toEqual(['h1 can now make Pine Plank', 'h1 can now make Oak Plank']);
+    });
+
+    it('a level that unlocks nothing raises no banner, and only the first of a level-up\'s banners chimes', () => {
+        const sound = vi.fn();
+        Banners.setOnShow(sound);
+        try {
+            level('h1', 30, 31);
+            expect(unlockBanners()).toEqual([]);
+            level('h1', 24, 25);
+            expect(sound).toHaveBeenCalledTimes(1);
+        } finally {
+            Banners.setOnShow(null);
+        }
+    });
+
+    it('after time away with a summary they wait sunk, for the bubble\'s glass; with none they rise', () => {
+        act(() => {
+            EventBus.publish(ENGINE_EVENTS.CATCH_UP_FINISHED, { summary: { levelUps: [{ heroId: 'h1', skillId: SKILL, skillName: 'Woodcraft', from: 24, to: 25 }] }, show: true });
+            EventBus.publish(ENGINE_EVENTS.GAME_RESET, { reason: 'catch_up' });
+        });
+        expect(Banners.heroBanners('h1').map(b => b.up)).toEqual([false, false, false]);
+        Banners.reset();
+        act(() => {
+            EventBus.publish(ENGINE_EVENTS.CATCH_UP_FINISHED, { summary: { levelUps: [{ heroId: 'h1', skillId: SKILL, skillName: 'Woodcraft', from: 24, to: 25 }] }, show: false });
+            EventBus.publish(ENGINE_EVENTS.GAME_RESET, { reason: 'catch_up' });
+        });
+        expect(Banners.heroBanners('h1').map(b => b.up)).toEqual([true, true, true]);
+    });
+
+    it('on screen: the bubble\'s glass brings them back up over the hero, the next click clears them', () => {
+        const r = render(h(DeckDndProvider, null, h(BottomHeroDock, {}), h(HeroBannerLayer)));
         level('h1', 24, 25);
-        const [b] = bubblesOf('h1');
-        expect(b.text).toBe('25 Woodcraft!');
-        expect(b.unlocks.recipes).toEqual(['Pine Plank', 'Birch Plank']);
-        expect(b.unlocks.perks).toEqual(['Clean Felling']);
+        expect(r.container.querySelectorAll('[data-hero-banners="h1"] [data-banner]')).toHaveLength(3);
+        act(() => { vi.advanceTimersByTime(Banners.UP_MS); });
+        act(() => { vi.advanceTimersByTime(1000); });
+        expect(r.container.querySelectorAll('[data-hero-banners="h1"] [data-banner]')).toHaveLength(0);
+        const glass = r.container.querySelector('[data-bar-bubbles="h1"] [data-bar-bubble]');
+        fireEvent.click(glass);
+        expect([...r.container.querySelectorAll('[data-hero-banners="h1"] [data-banner]')].map(b => b.dataset.banner)).toEqual(['unlockRecipe', 'unlockTask', 'unlockGear']);
+        fireEvent.click(glass);
+        act(() => { vi.advanceTimersByTime(1000); });
+        act(() => { vi.advanceTimersByTime(1000); });
+        expect(r.container.querySelectorAll('[data-banner]')).toHaveLength(0);
+        expect(bubblesOf('h1')).toEqual([]);
     });
 });

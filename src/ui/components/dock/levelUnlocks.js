@@ -10,11 +10,11 @@ import { perksReachedBy } from './heroPerks.js';
 import { t } from '../../../i18n/index.js';
 
 /**
- * What one hero's level-up unlocks, as the level-up float and the hero bar's alert show it: the
+ * What one hero's level-up unlocks, as the level-up float and the hero's unlock banners show it: the
  * perks reached, the recipes they can now make, the Tokens they can now work and the gear they can
  * now wear. Read off the rules the game itself runs (a recipe's `levelRequirement`, a Token's work
  * config, gear's level requirements), never a table of its own, so content changes need nothing here.
- * Counted on the hero's own level, not the guild's best: the guild's "New Recipe!" banner is that.
+ * Counted on the hero's own level, not the guild's best.
  */
 
 const NONE = Object.freeze([]);
@@ -62,15 +62,27 @@ export function unlocksBetween({ skillId, fromLevel, toLevel, hero = null }, { r
 const uniqueNames = (names) => [...new Set(names.filter(Boolean))];
 
 /**
+ * What a hero's level-up from `fromLevel` to `toLevel` unlocks, as the rows the game runs:
+ * `{ recipes, tokens, gear }` (recipe records, Token types, items), lowest level first, and the
+ * level it was counted from.
+ */
+export function levelUpUnlockRows(heroId, skillId, fromLevel, toLevel) {
+    const reachedFrom = Number.isFinite(fromLevel) ? fromLevel : toLevel - 1;
+    return {
+        reachedFrom,
+        ...unlocksBetween(
+            { skillId, fromLevel: reachedFrom, toLevel, hero: heroId ? getHero(heroId) : null },
+            { recipes: listRecipes(), tokenTypes: getAllTokenTypes(), items: getAllItems() }
+        )
+    };
+}
+
+/**
  * What a hero's level-up unlocks, by name: `{ perks, recipes, tokens, gear }`, each a list of
  * names, lowest level first.
  */
 export function levelUpUnlocks(heroId, skillId, fromLevel, toLevel) {
-    const reachedFrom = Number.isFinite(fromLevel) ? fromLevel : toLevel - 1;
-    const u = unlocksBetween(
-        { skillId, fromLevel: reachedFrom, toLevel, hero: heroId ? getHero(heroId) : null },
-        { recipes: listRecipes(), tokenTypes: getAllTokenTypes(), items: getAllItems() }
-    );
+    const { reachedFrom, ...u } = levelUpUnlockRows(heroId, skillId, fromLevel, toLevel);
     return {
         perks: uniqueNames(perksReachedBy(skillId, reachedFrom, toLevel).map(p => p.title)),
         recipes: uniqueNames(u.recipes.map(r => r.name || r.id)),
@@ -100,15 +112,4 @@ export function unlockSummary(u) {
         if (count) parts.push(t(`levelUp.count.${kind}`, { count }));
     }
     return parts.join(', ');
-}
-
-/**
- * The whole list, grouped: `[{ kind, label, names }]` for the perks, recipes, Tokens and gear, in
- * that order, each kind that has any. The label is counted ("Recipe", "Recipes").
- */
-export function unlockGroups(u) {
-    if (!hasUnlocks(u)) return [];
-    return ['perks', 'recipes', 'tokens', 'gear']
-        .filter(kind => u[kind]?.length)
-        .map(kind => ({ kind, label: t(`levelUp.group.${kind}`, { count: u[kind].length }), names: u[kind] }));
 }

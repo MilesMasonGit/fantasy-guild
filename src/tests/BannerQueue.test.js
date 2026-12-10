@@ -54,14 +54,13 @@ describe('the stack', () => {
     });
 
     it('one moment (a groupKey) is one banner, on screen or waiting', () => {
-        const recipe = (name) => ({ kind: 'recipe', groupKey: 'lvl:aela:cooking:4', parts: { heroes: ['Aela'], recipes: [name] } });
+        const recipe = (name) => ({ kind: 'unlockRecipe', groupKey: 'unlockRecipe:aela:cider', parts: { hero: 'Aela', name }, subjects: [{ type: 'hero', id: 'aela' }] });
         Banners.push(recipe('Cider'));
-        Banners.push(recipe('Apple Pie'));
-        Banners.push(recipe('Stew'));
+        Banners.push(recipe('Cider'));
         const view = Banners.getView();
         expect(view.shown).toHaveLength(1);
-        expect(view.shown[0].title).toBe('New recipes!');
-        expect(view.shown[0].line).toBe('Aela unlocked 3 recipes: Cider, Apple Pie, ...');
+        expect(view.shown[0].title).toBe('New recipe!');
+        expect(view.shown[0].line).toBe('Aela can now make Cider');
     });
 
     it('a lasting problem (the Bank full) folds into the one on screen', () => {
@@ -106,8 +105,9 @@ describe('the words', () => {
     });
 
     it('says each kind', () => {
-        expect(bannerText('recipe', { heroes: ['Aela'], recipes: ['Cider'] })).toEqual({ title: 'New recipe!', line: 'Aela unlocked Cider' });
-        expect(bannerText('recipe', { heroes: ['Aela'], recipes: ['Cider', 'Apple Pie'] }).line).toBe('Aela unlocked Cider, Apple Pie');
+        expect(bannerText('unlockRecipe', { hero: 'Aela', name: 'Cider' })).toEqual({ title: 'New recipe!', line: 'Aela can now make Cider' });
+        expect(bannerText('unlockTask', { hero: 'Aela', name: 'Oak Tree' })).toEqual({ title: 'New task!', line: 'Aela can now work the Oak Tree' });
+        expect(bannerText('unlockGear', { hero: 'Aela', name: 'Iron Sword' })).toEqual({ title: 'New gear!', line: 'Aela can now equip Iron Sword' });
         expect(bannerText('knockout', { heroes: ['Aela'], lost: ['Iron Sword'] }).line).toBe('Aela was carried home, injured. Lost: Iron Sword.');
         expect(bannerText('knockout', { heroes: ['Aela'], lost: [] }).line).toBe('Aela was carried home, injured. Nothing was lost.');
     });
