@@ -19,7 +19,6 @@ import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import { registerTokenTypes, tokenStartingUses } from '../config/registries/tokenRegistry.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import { flagStatusLine, dockStatusLine, waitingTypeOf } from '../ui/components/board/flagText.js';
-import { idleMomentOf, momentText } from '../ui/components/board/heroSpeech.js';
 import { HeroBubbleLayer } from '../ui/components/board/HeroBubbleLayer.jsx';
 import { TokenBubbles } from '../ui/components/board/TokenBubbles.jsx';
 import { CalloutLayer } from '../ui/components/board/CalloutLayer.jsx';
@@ -133,11 +132,6 @@ describe('a gatherer whose only vein rests waits silently', () => {
         expect(BoardRunner.isHeroIdle('miner')).toBe(false);
     });
 
-    it('says nothing over their head', () => {
-        const vein = restedVein();
-        expect(idleMomentOf(Flags.waitingOf('miner'), vein.typeId)).toBeNull();
-    });
-
     it('works the vein again the moment it refills', () => {
         const vein = restedVein();
         const restLeft = 20000 - vein.clocks.respawnMs;
@@ -164,12 +158,6 @@ describe('a gatherer whose only vein rests waits silently', () => {
         expect(Flags.waitingOf('miner')).toBeNull();
         expect(BoardRunner.isHeroIdle('miner')).toBe(true);
         expect(flagStatusLine('miner')).toBe('Idle');
-        expect(idleMomentOf(null)).toEqual({ kind: 'idle', key: 'idle', text: momentText.idle() });
-    });
-
-    it('a busy fight still says "Waiting for Goblin." out loud (combat C5 is unchanged)', () => {
-        expect(idleMomentOf({ instanceId: 'x', kind: 'fight' }, 'Goblin'))
-            .toEqual({ kind: 'waiting', key: 'idle', text: 'Waiting for Goblin.' });
     });
 });
 
@@ -274,7 +262,7 @@ describe('the mat says it', () => {
         expect(top).toBeLessThan(plateTop);
     });
 
-    it('a waiting miner going idle says nothing; a hero with nothing in reach still does', () => {
+    it('going idle says nothing over a hero, waiting for a vein or with nothing in reach', () => {
         const vein = put('sw_vein', 800, 500);
         Orders.orderAt('miner', { x: 800, y: 500 });
         run(6000);
@@ -288,6 +276,6 @@ describe('the mat says it', () => {
         rerender(h(HeroBubbleLayer, { heroes: busy.map(x => ({ ...x, state: 'idle' })) }));
         const stack = (id) => [...container.querySelectorAll(`[data-hero-bubble-stack="${id}"] [data-hero-bubble]`)].map(n => n.textContent);
         expect(stack('miner')).toEqual([]);
-        expect(stack('smith')).toEqual(['Nothing to work here.']);
+        expect(stack('smith')).toEqual([]);
     });
 });

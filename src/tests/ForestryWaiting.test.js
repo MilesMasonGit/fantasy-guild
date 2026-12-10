@@ -15,7 +15,6 @@ import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import { registerTokenTypes, tokenStartingUses } from '../config/registries/tokenRegistry.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import { flagStatusLine } from '../ui/components/board/flagText.js';
-import { idleMomentOf } from '../ui/components/board/heroSpeech.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
     notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
@@ -107,7 +106,6 @@ describe('⭐ a forester waits silently for the felled Oak to grow back', () => 
         expect(Flags.waitingOf('forester')).toEqual({ instanceId: stump.id, kind: 'node' });
         expect(flagStatusLine('forester')).toBe('Waiting for Test Oak Stump');
         expect(BoardRunner.isHeroIdle('forester')).toBe(false);
-        expect(idleMomentOf(Flags.waitingOf('forester'), 'Test Oak Stump')).toBeNull();
         // Read when asked, not recorded on the flag's pass: the pennant lists no skip for it.
         expect(Flags.skipsOfHero('forester').some(sk => sk.instanceId === stump.id)).toBe(false);
     });

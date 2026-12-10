@@ -1,6 +1,6 @@
 /**
- * Speech bubbles that wait: a hero's line for something stopped, gone or needing the player ("My
- * Rusty Woodaxe broke!"). Unlike a moment (`heroSpeech.js`), it has no timer: it stays until the
+ * Speech bubbles that wait: a hero's line for something stopped or needing the player ("Needs
+ * Coal"). Unlike a moment (`heroSpeech.js`), it has no timer: it stays until the
  * player hovers or clicks it, or until its need is met, whichever comes first. A dismissed bubble
  * is no longer drawn but is still watched, so a later rebuild does not bring it back while its
  * need stands; once the need is met it is forgotten.

@@ -1054,7 +1054,7 @@ less micromanagement than area flags).
 - **When the job stops, the hero waits there** with the words for why: a resting
   vein, a regrowing tree, a growing Field, a station out of an input ("Needs
   Coal" over the station), an enemy waiting to respawn ("Waiting for Copper
-  Vein", said silently; "Waiting for Goblin.", said out loud). A felled tree is
+  Vein" on the hero bar, nothing said over the hero). A felled tree is
   followed through its Stump and felled again when it stands. **A Token that
   becomes another** (a Foundation built, a Token grown or changed) keeps its
   hero if the new Token is work they can do (T-608). **A missing input the hero
@@ -1110,10 +1110,11 @@ less micromanagement than area flags).
 - **Returning to a Region**, heroes take up their jobs there again. An old
   save's flags load as orders: a flag on a Token becomes a job on it, an area
   flag a hero waiting where it stood.
-- **Speech bubbles** are for moments (going idle, a job gone, a Token used
-  up). Max 3 per hero. A bubble for something that needs the player ("Needs
-  Coal", "My axe broke!") waits until hovered or clicked or until the need is
-  met; hovering dismisses it, and the Token's reason bubble stays until it is
+- **Speech bubbles** are few (owner 2026-12-09, T-941: the mat talks less):
+  going idle, a defeat, a break, a recovery, a Token used up and a theft say
+  nothing; a hero with no task wears the Idle bubble. Max 3 per hero. A bubble
+  for something that needs the player ("Needs Coal", "Needs Fishing 30") waits
+  until hovered or clicked or until the need is met; hovering dismisses it, and the Token's reason bubble stays until it is
   fixed (owner 2026-11-21, T-496, T-497). **A stuck Token says why** in one
   reason bubble at rest, gold while it will clear by itself, red while only the
   player can clear it; while a hero stands at it the Token speaks for both
@@ -1377,7 +1378,7 @@ Their resistances, weaknesses and moves are authored (the combat content pack).
 - **Every fight is one-on-one**, bosses included: a Token holds one hero's
   claim. A second hero sent to a busy enemy waits beside it and takes it within
   a second of it coming free, as it stands (it keeps its damage, healing 5 % a
-  second). No random roll. The waiting hero says "Waiting for {enemy}.", their
+  second). No random roll. The waiting hero says nothing over their head; their
   job flag's hover reads "{enemy} — {hero} is fighting it", and the roster line
   says "Waiting for {enemy}". A save holding two heroes on one enemy loads into
   one fight (the second waits).
@@ -1406,8 +1407,8 @@ Their resistances, weaknesses and moves are authored (the combat content pack).
   Orders). Hovering or dragging one shows no ring (its enemies stand where
   they spawned, and nothing it does reaches its neighbours). Lure buildings
   are parked.
-- **A beaten enemy**: the hero who beat it says "{enemy} Defeated" (a Token used
-  up says "{token} Depleted").
+- **A beaten enemy** says nothing on the mat (owner 2026-12-09, T-941); the
+  fight's banner says Defeated.
 
 ### The fight — Built
 - **Attacks.** A hero **Attacks every** 2 s (fast), 3 s (normal) or 4 s (slow),

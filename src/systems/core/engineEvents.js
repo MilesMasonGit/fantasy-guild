@@ -273,4 +273,5 @@ export const NO_LISTENER = Object.freeze({
     [ENGINE_EVENTS.STATE_CHANGED]: 'retired: every surface listens to a specific event and GAME_RESET; one Atlas publish remains',
     [ENGINE_EVENTS.ENEMY_DISCOVERED]: 'first-seen moment, for a future bestiary notice',
     [ENGINE_EVENTS.BGM_TRACK_CHANGED]: 'console affordance for the music system',
+    [ENGINE_EVENTS.HERO_RECOVERED]: 'a hero back from a wound says nothing on the mat; kept for a banner or sound',
 });

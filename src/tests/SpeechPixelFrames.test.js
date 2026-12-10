@@ -11,7 +11,8 @@ import { UI_EVENTS } from '../systems/core/engineEvents.js';
 import { HeroBubbleLayer } from '../ui/components/board/HeroBubbleLayer.jsx';
 import { CalloutLayer } from '../ui/components/board/CalloutLayer.jsx';
 import { ScreenCalloutLayer } from '../ui/components/notifications/ScreenCalloutLayer.jsx';
-import { SPEECH_TONE, momentTone } from '../ui/components/board/speechTone.js';
+import { SPEECH_TONE } from '../ui/components/board/speechTone.js';
+import { ENGINE_EVENTS } from '../systems/core/engineEvents.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
 
 /**
@@ -55,7 +56,7 @@ afterEach(() => {
 });
 
 describe('the speech family wears the pixel frame', () => {
-    it('a hero speaks in a chamfer frame with a pixel tail: gold going idle, bronze for news', () => {
+    it('a hero speaks in a chamfer frame with a pixel tail: gold for the Idle bubble, bronze for news', () => {
         const heroes = [
             { heroId: 'h1', state: 'working', x: 300, y: 500, moving: false, tokenId: null, jobId: 'job_1', alert: null },
             { heroId: 'h2', state: 'working', x: 700, y: 500, moving: false, tokenId: null, jobId: 'job_2', alert: null }
@@ -63,15 +64,16 @@ describe('the speech family wears the pixel frame', () => {
         const view = render(h(HeroBubbleLayer, { heroes }));
         act(() => { vi.advanceTimersByTime(10); });
         act(() => {
-            EventBus.publish(BOARD_EVENTS.TOKEN_DEPLETED, { instanceId: 'o', x: 1, y: 1, typeId: 'fixture_enemy', exhaustedBy: 'h1' });
+            EventBus.publish(ENGINE_EVENTS.STATUS_APPLIED, { targetType: 'hero', targetId: 'h1', statusId: 'venom' });
         });
         // The layer re-reads on a changed clock; frozen fake time would never change it.
         act(() => { vi.advanceTimersByTime(10); });
-        view.rerender(h(HeroBubbleLayer, { heroes: heroes.map(x => (x.heroId === 'h1' ? { ...x, state: 'idle' } : x)) }));
+        // Their order gone: a hero with no task wears the Idle bubble.
+        view.rerender(h(HeroBubbleLayer, { heroes: heroes.map(x => (x.heroId === 'h1' ? { ...x, state: 'idle', jobId: null } : x)) }));
         const bubbles = [...view.container.querySelectorAll('[data-hero-bubble]')];
         expect(bubbles.map(b => [b.getAttribute('data-hero-bubble'), b.getAttribute('data-speech-tone')])).toEqual([
-            ['beaten:fixture_enemy', SPEECH_TONE.PLAIN],
-            ['idle', SPEECH_TONE.ATTENTION]
+            ['status:venom', SPEECH_TONE.PLAIN],
+            ['idleNoTask', SPEECH_TONE.ATTENTION]
         ]);
         for (const b of bubbles) expect(framed(b)).toMatchObject({ frame: true, shadow: true });
         // The tail only on the bubble nearest the head.
@@ -126,11 +128,5 @@ describe('the speech family wears the pixel frame', () => {
         const pop = css.slice(css.indexOf('@keyframes callout-pop'), css.indexOf('/* The Token Summary'));
         expect(pop).toContain('translateY');
         expect(pop).not.toMatch(/scale/);
-    });
-
-    it('a moment\'s tone: idle asks to be looked at, the rest are plain news', () => {
-        expect(momentTone('idle')).toBe(SPEECH_TONE.ATTENTION);
-        expect(momentTone('depleted:token_oak')).toBe(SPEECH_TONE.PLAIN);
-        expect(momentTone('arrived')).toBe(SPEECH_TONE.PLAIN);
     });
 });

@@ -30,6 +30,13 @@ registerTokenTypes({
         id: 'rd_grove', name: 'Grove', statements: [provides('nearby')],
         spawner: { spawns: [{ typeId: 'fixture_producer', weight: 1 }], allowance: 2, intervalMs: 1000, upkeep: [] }
     },
+    // A Foundation that cares about its neighbours: still no ring, any Token can be moved anywhere.
+    rd_foundation: { id: 'rd_foundation', name: 'Foundation', foundation: { kind: 'wood', skill: 'construction' } },
+    rd_foundation_rules: {
+        id: 'rd_foundation_rules', name: 'Ruled Foundation', foundation: { kind: 'stone', skill: 'construction' },
+        statements: [provides('nearby')]
+    },
+    rd_work_camp: { id: 'rd_work_camp', name: 'Work Camp', camp: { skill: 'mining' } },
     rd_applies_role: {
         id: 'rd_applies_role', name: 'Role applier',
         statements: [{ keyword: KEYWORD.APPLIES, reach: 'nearby', target: { role: 'worker' }, payload: {} }]
@@ -73,6 +80,13 @@ describe('showsNearRing — which Tokens show their reach', () => {
     it('an enemy camp never does, whatever its rules; a spawner of anything else still may', () => {
         expect(showsNearRing('rd_enemy_camp')).toBe(false);
         expect(showsNearRing('rd_grove')).toBe(true);
+    });
+
+    it('a Foundation never does, even one whose rules reach nearby; a work camp and a reaching building still do', () => {
+        expect(showsNearRing('rd_foundation')).toBe(false);
+        expect(showsNearRing('rd_foundation_rules')).toBe(false);
+        expect(showsNearRing('rd_work_camp')).toBe(true);
+        expect(showsNearRing('rd_buff_near')).toBe(true);
     });
 
     it('an unknown Token does not', () => {

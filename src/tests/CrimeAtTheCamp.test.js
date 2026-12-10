@@ -600,7 +600,7 @@ describe('what the mat draws at the camp', () => {
         expect(jobs.map(j => j.id)).toEqual([goblins.id]);
     });
 
-    it('a theft is said over the camp, and the catch over its guard', () => {
+    it('a theft says nothing over the camp, nor the catch over its guard', () => {
         vi.useFakeTimers();
         try {
             const { hide, goblins, heroId } = build({ typeId: LOUD });
@@ -611,12 +611,11 @@ describe('what the mat draws at the camp', () => {
                     caught: false, guardId: null, items: [{ itemId: LOOT, quantity: 1 }]
                 });
             });
-            expect(container.querySelector(`[data-callout-group="t:${goblins.id}"]`)?.textContent).toMatch(/Fixture Loot/);
+            expect(container.querySelector('[data-callout]')).toBeNull();
             act(() => { step(THEFT_MS + 100); });
             const [guard] = guardsOf(goblins);
             expect(guard).toBeTruthy();
-            expect(container.querySelector(`[data-callout-group="t:${guard.id}"]`)).not.toBeNull();
-            expect(container.querySelector(`[data-callout-group="t:${hide.id}"]`)).toBeNull();
+            expect(container.querySelector('[data-callout]')).toBeNull();
         } finally {
             vi.useRealTimers();
         }

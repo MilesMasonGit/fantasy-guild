@@ -11,20 +11,18 @@ import * as BoardState from '../systems/board/BoardState.js';
 import * as Flags from '../systems/board/Flags.js';
 import { registerItems } from '../config/registries/itemRegistry.js';
 import { registerTokenTypes } from '../config/registries/tokenRegistry.js';
-import { markHeld } from '../systems/equipment/heldCopies.js';
 import { HeroBubbleLayer } from '../ui/components/board/HeroBubbleLayer.jsx';
 import {
     raiseBubble, dismissBubble, bubblesOf, hasBubble, recheck, rebuild, registerRebuild, clearBubbles, needsAbout
 } from '../ui/components/board/speechBubbles.js';
 import { addMoment, stackOf, MAX_BUBBLES, MOMENT_TTL_MS } from '../ui/components/board/heroSpeech.js';
-import { GEAR_BROKE_KEY, gearBrokeSpec, gearBrokeSpecOf } from '../ui/components/board/heroNeeds.js';
 import { SPEECH_TONE } from '../ui/components/board/speechTone.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
 
 /**
  * Two kinds of message: a moment goes by itself; a waiting speech bubble stays until hovered,
  * clicked or no longer needed, is never pushed out by a moment, and is rebuilt on a load from the
- * game's state where its need still stands. Gear that broke is the first waiting bubble.
+ * game's state where its need still stands. Gear that broke raises none.
  */
 
 const h = React.createElement;
@@ -48,14 +46,6 @@ const heroRecord = (id) => ({
     id, name: id, status: 'idle', hp: { current: 10, max: 10 }, equipment: [null, null],
     skills: { forestry: { level: 10, xp: 0 } }
 });
-const hero = (id) => GameState.state.heroes.find(x => x.id === id);
-/** Put a copy of `itemId` in `id`'s first hand and say so, as equipping does. */
-function equip(id, itemId) {
-    hero(id).equipment[0] = itemId;
-    markHeld(hero(id), 0, true);
-    EventBus.publish(ENGINE_EVENTS.HERO_EQUIPMENT_CHANGED, { heroId: id, slot: 0, itemId, action: 'equip' });
-}
-
 beforeAll(() => Flags.init());
 afterAll(() => Flags.teardown());
 beforeEach(() => {
@@ -151,7 +141,7 @@ describe('the stack: never more than three, a waiting bubble never gives way to 
     });
 });
 
-describe('gear broke: a waiting bubble over the hero', () => {
+describe('a waiting bubble over the hero', () => {
     const busy = [
         { heroId: 'kira', state: 'working', x: 300, y: 500, moving: false, tokenId: null, jobId: 'job_k', alert: null },
         { heroId: 'bram', state: 'working', x: 700, y: 500, moving: false, tokenId: null, jobId: 'job_b', alert: null }
@@ -163,141 +153,97 @@ describe('gear broke: a waiting bubble over the hero', () => {
         act(() => { vi.advanceTimersByTime(10); });
         return view;
     };
-    const breakAxe = (heroId = 'kira') => act(() => {
-        EventBus.publish(BOARD_EVENTS.GEAR_BROKE, { heroId, itemId: AXE, use: 'work' });
+    let need = true;
+    const ask = (heroId = 'kira') => act(() => {
+        need = true;
+        raiseBubble(heroId, { key: 'needs:x', text: 'Needs Coal', tone: SPEECH_TONE.ATTENTION, holds: () => need, checkOn: [TEST_EVENT] });
     });
 
-    it('"My Test Brittle Axe broke!" in red (only the player can give a tool), still there long after a moment would have gone', () => {
+    it('stays long after a moment would have gone, in its own tone', () => {
         const { container } = mount();
-        breakAxe();
-        expect(stack(container, 'kira')).toEqual([{ text: 'My Test Brittle Axe broke!', kind: 'waiting', tone: SPEECH_TONE.CANT }]);
+        ask();
+        expect(stack(container, 'kira')).toEqual([{ text: 'Needs Coal', kind: 'waiting', tone: SPEECH_TONE.ATTENTION }]);
         act(() => { vi.advanceTimersByTime(MOMENT_TTL_MS * 4); });
-        expect(stack(container, 'kira').map(b => b.text)).toEqual(['My Test Brittle Axe broke!']);
+        expect(stack(container, 'kira').map(b => b.text)).toEqual(['Needs Coal']);
     });
 
-    it('hovering it dismisses it, while the need stands (going idle after still says nothing)', () => {
-        const { container, rerender } = mount();
-        breakAxe();
-        fireEvent.pointerEnter(container.querySelector('[data-hero-bubble="gearBroke"]'));
+    it('hovering it dismisses it, while the need stands', () => {
+        const { container } = mount();
+        ask();
+        fireEvent.pointerEnter(container.querySelector('[data-hero-bubble="needs:x"]'));
         expect(stack(container, 'kira')).toEqual([]);
-        expect(hasBubble('kira', GEAR_BROKE_KEY)).toBe(true);
-        rerender(h(HeroBubbleLayer, { heroes: busy.map(x => ({ ...x, state: 'idle' })) }));
-        expect(stack(container, 'kira')).toEqual([]);
-        expect(stack(container, 'bram').map(b => b.text)).toEqual(['Nothing to work here.']);
+        expect(hasBubble('kira', 'needs:x')).toBe(true);
     });
 
     it('clicking it dismisses it too', () => {
         const { container } = mount();
-        breakAxe();
-        fireEvent.click(container.querySelector('[data-hero-bubble="gearBroke"]'));
+        ask();
+        fireEvent.click(container.querySelector('[data-hero-bubble="needs:x"]'));
         expect(stack(container, 'kira')).toEqual([]);
     });
 
-    it('a moment is not clickable; a waiting bubble takes the pointer', () => {
+    it('a waiting bubble takes the pointer', () => {
         const { container } = mount();
-        breakAxe();
-        expect(container.querySelector('[data-hero-bubble="gearBroke"]').className).toContain('pointer-events-auto');
+        ask();
+        expect(container.querySelector('[data-hero-bubble="needs:x"]').className).toContain('pointer-events-auto');
     });
 
-    it('clears itself once the hero holds a working tool of that kind again', () => {
+    it('clears itself once its need is met', () => {
         const { container } = mount();
-        breakAxe();
-        act(() => { equip('kira', SWORD); });
-        expect(stack(container, 'kira').map(b => b.text)).toEqual(['My Test Brittle Axe broke!']);
-        act(() => { equip('kira', AXE); });
+        ask();
+        act(() => { need = false; EventBus.publish(TEST_EVENT, {}); });
         expect(stack(container, 'kira')).toEqual([]);
-        expect(hasBubble('kira', GEAR_BROKE_KEY)).toBe(false);
-    });
-
-    it('clears itself once the hero is given another job, or sent home', () => {
-        BoardState.setFlag('kira', { x: 10, y: 10, spot: true, plantedAt: 1 });
-        BoardState.setFlag('bram', { x: 10, y: 10, spot: true, plantedAt: 2 });
-        const { container } = mount();
-        breakAxe('kira');
-        breakAxe('bram');
-        act(() => {
-            BoardState.setFlag('kira', { x: 20, y: 20, spot: true, plantedAt: 3 });
-            EventBus.publish(ENGINE_EVENTS.HERO_DEPLOYED, { heroId: 'kira', instanceId: null, typeId: null });
-        });
-        expect(stack(container, 'kira')).toEqual([]);
-        act(() => {
-            BoardState.setFlag('bram', null);
-            EventBus.publish(BOARD_EVENTS.HERO_MOVED, { heroId: 'bram', instanceId: null, reason: 'home' });
-        });
-        expect(stack(container, 'bram')).toEqual([]);
-    });
-
-    it('a broken weapon is answered by any weapon in hand', () => {
-        const spec = gearBrokeSpecOf({ heroId: 'kira', itemId: SWORD, use: 'fight' });
-        expect(spec.text).toBe('My Test Brittle Sword broke!');
-        expect(spec.holds()).toBe(true);
-        hero('kira').equipment[0] = SWORD;
-        markHeld(hero('kira'), 0, true);
-        expect(spec.holds()).toBe(false);
-    });
-
-    it('a hero who leaves the guild has nothing left to say', () => {
-        const spec = gearBrokeSpec('kira', { kind: 'woodaxe', name: 'Woodaxe' });
-        expect(spec.holds()).toBe(true);
-        GameState.state.heroes = GameState.state.heroes.filter(x => x.id !== 'kira');
-        expect(spec.holds()).toBe(false);
+        expect(hasBubble('kira', 'needs:x')).toBe(false);
     });
 });
 
 describe('rebuilt on a load, not saved', () => {
-    // Walking back to the Token: away from it, so the hero says it themselves.
     const working = [{ heroId: 'kira', state: 'walking', x: 300, y: 500, moving: false, tokenId: null, jobId: null, alert: null }];
     const texts = (container) => [...container.querySelectorAll('[data-hero-bubble-stack="kira"] [data-hero-bubble]')].map(n => n.textContent);
-    const orderOnAxeOak = () => {
-        const oak = placeAt('sb_axe_oak', 600, 600);
-        // An order is refused without the tool: this is the order they had when it broke.
-        BoardState.setFlag('kira', { x: oak.x, y: oak.y, pinnedTo: oak.id, plantedAt: 1 });
-        return oak;
-    };
-
-    it('a hero still ordered onto work they lack the tool for says so again, worded with the tool kind', () => {
-        orderOnAxeOak();
-        const { container } = render(h(HeroBubbleLayer, { heroes: working }));
-        act(() => { vi.advanceTimersByTime(10); });
-        expect(texts(container)).toEqual(['My Woodaxe broke!']);
+    let stands = false;
+    let off = null;
+    beforeEach(() => {
+        stands = false;
+        off = registerRebuild((raise) => raise('kira', { key: 'needs:y', text: 'Needs Ore', holds: () => stands }));
     });
-
-    it('⭐ standing at that Token, the hero says nothing: the Token says what it needs, in red', () => {
-        const oak = orderOnAxeOak();
-        const { container } = render(h(HeroBubbleLayer, { heroes: [{ ...working[0], state: 'idle', jobId: oak.id }] }));
-        act(() => { vi.advanceTimersByTime(10); });
-        expect(texts(container)).toEqual([]);
-        expect(needsAbout(oak.id).map(n => [n.text, n.reason, n.tone])).toEqual([['Needs Woodaxe', 'no_tool', SPEECH_TONE.CANT]]);
-    });
+    afterEach(() => off?.());
 
     it('a load forgets the game before and rebuilds; a catch-up keeps a dismissed bubble dismissed', () => {
         const { container } = render(h(HeroBubbleLayer, { heroes: working }));
         act(() => { vi.advanceTimersByTime(10); });
         expect(texts(container)).toEqual([]);
-        orderOnAxeOak();
+        stands = true;
         act(() => { EventBus.publish(ENGINE_EVENTS.GAME_RESET, { reason: 'load' }); });
-        expect(texts(container)).toEqual(['My Woodaxe broke!']);
-        act(() => { dismissBubble('kira', GEAR_BROKE_KEY); });
+        expect(texts(container)).toEqual(['Needs Ore']);
+        act(() => { dismissBubble('kira', 'needs:y'); });
         act(() => { EventBus.publish(ENGINE_EVENTS.GAME_RESET, { reason: 'catch_up' }); });
         expect(texts(container)).toEqual([]);
         act(() => { EventBus.publish(ENGINE_EVENTS.GAME_RESET, { reason: 'load' }); });
-        expect(texts(container)).toEqual(['My Woodaxe broke!']);
-    });
-
-    it('nothing is rebuilt where the need no longer stands (the hero holds an axe)', () => {
-        orderOnAxeOak();
-        hero('kira').equipment[0] = AXE;
-        markHeld(hero('kira'), 0, true);
-        const { container } = render(h(HeroBubbleLayer, { heroes: working }));
-        act(() => { vi.advanceTimersByTime(10); });
-        expect(texts(container)).toEqual([]);
+        expect(texts(container)).toEqual(['Needs Ore']);
     });
 
     it('nothing of the bubbles is written into the save', () => {
-        orderOnAxeOak();
+        stands = true;
         render(h(HeroBubbleLayer, { heroes: working }));
         act(() => { vi.advanceTimersByTime(10); });
-        expect(hasBubble('kira', GEAR_BROKE_KEY)).toBe(true);
-        expect(JSON.stringify(GameState.state)).not.toContain('broke!');
+        expect(hasBubble('kira', 'needs:y')).toBe(true);
+        expect(JSON.stringify(GameState.state)).not.toContain('Needs Ore');
+    });
+});
+
+describe('gear that broke says nothing over the hero', () => {
+    it('a broken tool or weapon raises no bubble, live or on a load; the Token says what it needs', () => {
+        const oak = placeAt('sb_axe_oak', 600, 600);
+        BoardState.setFlag('kira', { x: oak.x, y: oak.y, pinnedTo: oak.id, plantedAt: 1 });
+        const { container } = render(h(HeroBubbleLayer, { heroes: [{ heroId: 'kira', state: 'walking', x: 300, y: 500, moving: false, tokenId: null, jobId: null, alert: null }] }));
+        act(() => { vi.advanceTimersByTime(10); });
+        act(() => {
+            EventBus.publish(BOARD_EVENTS.GEAR_BROKE, { heroId: 'kira', itemId: AXE, use: 'work', instanceId: oak.id });
+            EventBus.publish(BOARD_EVENTS.GEAR_BROKE, { heroId: 'bram', itemId: SWORD, use: 'fight' });
+        });
+        act(() => { EventBus.publish(ENGINE_EVENTS.GAME_RESET, { reason: 'load' }); });
+        expect(container.querySelector('[data-hero-bubble]')).toBeNull();
+        expect(bubblesOf('kira')).toEqual([]);
+        expect(needsAbout(oak.id)).toEqual([]);
     });
 });

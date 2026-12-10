@@ -27,13 +27,3 @@ export const LIMES_INK = '#14290a';
 
 /** The fill a tone's tail is drawn in: the frame's own, or the foot of Limes's gradient. */
 export const speechFillOf = (tone) => (tone === SPEECH_TONE.LIMES ? LIMES_FILL_FOOT : SPEECH_FILL);
-
-/**
- * A hero's line by its key (`heroSpeech.js`): going idle (or waiting for a fight) asks the player
- * to look; a broken tool is a can't, only a new one mends it; the rest are plain news.
- */
-export function momentTone(key) {
-    if (key === 'idle') return SPEECH_TONE.ATTENTION;
-    if (key === 'gearBroke') return SPEECH_TONE.CANT;
-    return SPEECH_TONE.PLAIN;
-}

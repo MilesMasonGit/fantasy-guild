@@ -337,7 +337,7 @@ describe('⭐ a choice waiting: "Pick Recipe" at rest, the skill icon in the cen
         expect(speechOf(container, s.id).style.bottom).toBe(restBottom);
     });
 
-    it('⭐ a Foundation says "Pick Building"; rested on, its build skill in its centre, its reach ring with the name', () => {
+    it('⭐ a Foundation says "Pick Building"; rested on, its build skill in its centre with the name, and no reach ring', () => {
         const f = placeAt('hm_foundation', 600, 500);
         const { container, root } = mount();
         expect(pickOf(container, f.id).getAttribute('data-pick')).toBe('Pick Building');
@@ -346,7 +346,8 @@ describe('⭐ a choice waiting: "Pick Recipe" at rest, the skill icon in the cen
         expect(ring(container)).toBeNull();
         expect(centreSkillOf(container, f.id)).toBeNull();
         later(10);
-        expect(ring(container)).not.toBeNull();
+        // Any Token can be moved anywhere, so a Foundation's reach decides nothing: no ring.
+        expect(ring(container)).toBeNull();
         expect(nameText(container, f.id)).toBe('HM Foundation');
         expect(pickOf(container, f.id).getAttribute('data-pick')).toBe('Pick Building');
         expect(centreSkillOf(container, f.id).getAttribute('data-pick-skill')).toBe('hm_build');

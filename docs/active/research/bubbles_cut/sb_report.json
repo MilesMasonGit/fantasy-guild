@@ -1,0 +1,247 @@
+{
+ "shots": {
+  "1_busy_mat": {
+   "x": 0,
+   "y": 0,
+   "width": 1920,
+   "height": 1080,
+   "scale": 1
+  },
+  "2_fight_lines": {
+   "x": 517,
+   "y": 231,
+   "width": 568,
+   "height": 428,
+   "scale": 1
+  },
+  "3_spawned": {
+   "x": 460,
+   "y": 571,
+   "width": 568,
+   "height": 428,
+   "scale": 1
+  },
+  "4_exhausted": {
+   "x": 870,
+   "y": 343,
+   "width": 568,
+   "height": 428,
+   "scale": 1
+  },
+  "5_popups": {
+   "x": 0,
+   "y": 0,
+   "width": 1920,
+   "height": 1080,
+   "scale": 1
+  },
+  "6_equip_lines": {
+   "x": 0,
+   "y": 846,
+   "width": 1920,
+   "height": 234,
+   "scale": 1
+  },
+  "7_foundation_hovered_no_ring": {
+   "x": 109,
+   "y": 235,
+   "width": 648,
+   "height": 468,
+   "scale": 1
+  },
+  "8_camp_hovered_ring": {
+   "x": 1315,
+   "y": 252,
+   "width": 728,
+   "height": 508,
+   "scale": 1
+  },
+  "9_mat_after": {
+   "x": 0,
+   "y": 0,
+   "width": 1920,
+   "height": 1080,
+   "scale": 1
+  }
+ },
+ "said": {
+  "busy": {
+   "hero": [
+    "idleNoTask=Idle"
+   ],
+   "callouts": [
+    "Thorns"
+   ],
+   "reasons": [
+    "Needs Coal",
+    "Needs Fishing 5"
+   ],
+   "rings": 0
+  },
+  "fight": {
+   "hero": [
+    "status:effect_venom=Venom!",
+    "idleNoTask=Idle"
+   ],
+   "callouts": [
+    "Thorns",
+    "Burn!"
+   ],
+   "reasons": [
+    "Needs Coal",
+    "Needs Fishing 5"
+   ],
+   "rings": 0
+  },
+  "spawn": {
+   "hero": [
+    "status:effect_venom=Venom!",
+    "idleNoTask=Idle",
+    "idleNoTask=Idle"
+   ],
+   "callouts": [
+    "Burn!",
+    "Copper Ore Vein exhausted",
+    "Spawned Goblin!"
+   ],
+   "reasons": [
+    "Needs Coal",
+    "Needs Fishing 5"
+   ],
+   "rings": 0
+  },
+  "exhausted": {
+   "hero": [
+    "status:effect_venom=Venom!",
+    "idleNoTask=Idle",
+    "idleNoTask=Idle"
+   ],
+   "callouts": [
+    "Burn!",
+    "Copper Ore Vein exhausted",
+    "Copper Ore Vein exhausted",
+    "Spawned Goblin!"
+   ],
+   "reasons": [
+    "Needs Coal",
+    "Needs Fishing 5"
+   ],
+   "rings": 0
+  },
+  "popups": {
+   "hero": [
+    "idleNoTask=Idle",
+    "idleNoTask=Idle"
+   ],
+   "callouts": [
+    "Blacksmith built",
+    "Copper Ore Vein",
+    "Bountiful",
+    "Demolished Blacksmith",
+    "Refunded 2 Oak Wood"
+   ],
+   "reasons": [
+    "Needs Coal",
+    "Needs Fishing 5"
+   ],
+   "rings": 0
+  },
+  "equip": [
+   "Equipped Leather Hat",
+   "Can't equip Iron Dagger. Needs Stealth 20 (Hilda: 1)"
+  ],
+  "hoverFoundation": {
+   "hero": [
+    "idleNoTask=Idle",
+    "idleNoTask=Idle"
+   ],
+   "callouts": [
+    "Spawned Goblin!"
+   ],
+   "reasons": [
+    "Needs Coal",
+    "Needs Fishing 5"
+   ],
+   "rings": 0
+  },
+  "hoverCamp": {
+   "hero": [
+    "idleNoTask=Idle",
+    "idleNoTask=Idle"
+   ],
+   "callouts": [
+    "Spawned Goblin!"
+   ],
+   "reasons": [
+    "Needs Coal",
+    "Needs Fishing 5"
+   ],
+   "rings": 1
+  }
+ },
+ "scene": {
+  "heroes": [
+   {
+    "id": "hero_SMY2UyrG",
+    "name": "Vesper"
+   },
+   {
+    "id": "hero_GISiC8cz",
+    "name": "Hilda"
+   },
+   {
+    "id": "hero_ceCwQRGb",
+    "name": "Luna"
+   },
+   {
+    "id": "hero__ASjT5U1",
+    "name": "Orla"
+   },
+   {
+    "id": "hero_XzpWBJYQ",
+    "name": "Wolf"
+   }
+  ],
+  "equipMiner": true,
+  "equipFisher": true,
+  "vein": "tok_1796889573922_f0km9",
+  "enemy": "tok_1796889573927_nh1hl",
+  "enemyType": "token_thorn_elemental",
+  "idleSpot": {
+   "x": 520,
+   "y": 850
+  },
+  "station": "tok_1796889573928_y913s",
+  "stationType": "token_furnace",
+  "recipe": "recipe_copper_ingot",
+  "water": "tok_1796889573931_e7c3n",
+  "waterType": "token_fish_shoal",
+  "waterLevel": 5,
+  "ok": true
+ },
+ "spawn": {
+  "campId": "tok_1796889577830_l2n1u",
+  "seen": {
+   "spawnerId": "tok_1796889567549_zuzwl",
+   "instanceId": "tok_1796889577867_jnz5z",
+   "typeId": "token_goblin",
+   "name": "Goblin"
+  }
+ },
+ "rest": {
+  "instanceId": "tok_1796889573922_f0km9",
+  "typeId": "token_copper_ore_vein"
+ },
+ "equip": {
+  "hat": "item_leather_hat",
+  "heavy": "item_iron_dagger",
+  "okA": true,
+  "okB": false
+ },
+ "hover": {
+  "foundation": "tok_1796889585993_0chuh",
+  "foundationType": "token_farmland",
+  "camp": "tok_1796889585995_v6et2",
+  "campType": "token_logging_camp"
+ }
+}

@@ -35,19 +35,16 @@ describe('A hero’s stack of speech bubbles', () => {
 
     it('words the moments plainly', () => {
         expect(momentText.arrived('Campfire')).toBe('Working at Campfire.');
-        expect(momentText.idle()).toBe('Nothing to work here.');
-        expect(momentText.beaten('Goblin')).toBe('Goblin Defeated');
-        expect(momentText.waiting('Goblin')).toBe('Waiting for Goblin.');
+        expect(momentText.statusLands('venom')).toBe('venom!');
     });
 
-    it('says only unusual moments: arriving at a job is routine and silent (FB-21)', () => {
+    it('says only unusual moments: arriving at a job is routine and silent; going idle, waiting and a defeat say nothing', () => {
         expect(speaksMoment('arrived')).toBe(false);
-        expect(speaksMoment('idle')).toBe(true);
-        // A level-up is not a spoken line any more: it floats as an icon and number.
-        expect(speaksMoment('levelUp')).toBe(false);
-        expect(momentText.levelUp).toBeUndefined();
-        expect(speaksMoment('depleted')).toBe(false);
-        expect(speaksMoment('gearBroke')).toBe(false);
+        expect(speaksMoment('statusLands')).toBe(true);
+        for (const gone of ['idle', 'waiting', 'beaten', 'levelUp', 'depleted', 'gearBroke']) {
+            expect(speaksMoment(gone), gone).toBe(false);
+            expect(momentText[gone], gone).toBeUndefined();
+        }
         expect(speaksMoment('something_new')).toBe(false);
         expect(Object.keys(MOMENT_SPOKEN).sort()).toEqual(Object.keys(momentText).sort());
     });
@@ -66,19 +63,17 @@ describe('bubble numbers', () => {
 });
 
 describe('the hero speech words live in the strings file', () => {
-    it('Defeated and Waiting for are read from en.json, their text kept', async () => {
+    it('only the dropped arrival line is left in heroSpeech, read from en.json', async () => {
         const { setLanguage, registerLanguage } = await import('../i18n/index.js');
         const en = (await import('../i18n/en.json')).default;
-        expect(en.heroSpeech).toMatchObject({ beaten: '{enemy} Defeated', waiting: 'Waiting for {enemy}.' });
-        registerLanguage('xx', { ...en, heroSpeech: { beaten: 'B {enemy}', waiting: 'W {enemy}' } });
+        expect(en.heroSpeech).toEqual({ arrived: 'Working at {token}.' });
+        registerLanguage('xx', { ...en, heroSpeech: { arrived: 'A {token}' } });
         try {
             setLanguage('xx');
-            expect(momentText.beaten('Goblin')).toBe('B Goblin');
-            expect(momentText.waiting('Goblin')).toBe('W Goblin');
+            expect(momentText.arrived('Oak')).toBe('A Oak');
         } finally {
             setLanguage('en');
         }
-        expect(momentText.beaten('Goblin')).toBe('Goblin Defeated');
-        expect(momentText.waiting('Goblin')).toBe('Waiting for Goblin.');
+        expect(momentText.arrived('Oak')).toBe('Working at Oak.');
     });
 });
