@@ -741,7 +741,7 @@
         },
         "news": {
             "heroesEmpty": "No level-ups or fights.",
-            "knockedOut": "Knocked out",
+            "knockedOut": "Defeated",
             "lost": "Lost: {items}",
             "fled": "Fled, losing nothing",
             "broken": "Broken",

@@ -336,7 +336,7 @@ describe('"While you were away"', () => {
         expect(groupsIn('fights')).toEqual([
             ['Bram', [
                 { name: 'Fixture Wolf', short: '×7', exact: '×7' },
-                { name: 'Knocked out', short: '×2', exact: null }
+                { name: 'Defeated', short: '×2', exact: null }
             ]],
             ['Aela', [
                 { name: 'Fixture Rock', short: '×2', exact: '×2' },
@@ -359,7 +359,7 @@ describe('"While you were away"', () => {
         r.summary.wounded = [{ heroId: 'h1', heroName: 'Aela', times: 1 }];
         finish(r);
         expect(sectionsIn('heroes')).toEqual(['fights']);
-        expect(groupsIn('fights')).toEqual([['Aela', [{ name: 'Knocked out', short: '×1', exact: null }]]]);
+        expect(groupsIn('fights')).toEqual([['Aela', [{ name: 'Defeated', short: '×1', exact: null }]]]);
     });
 
     it('a summary recorded before wins were counted by hero lists its fights under no hero', () => {
@@ -369,7 +369,7 @@ describe('"While you were away"', () => {
         finish(r);
         expect(groupsIn('fights')).toEqual([
             [null, [{ name: 'Fixture Wolf', short: '×9', exact: '×9' }, { name: 'Fixture Rock', short: '×2', exact: '×2' }]],
-            ['Bram', [{ name: 'Knocked out', short: '×2', exact: null }]]
+            ['Bram', [{ name: 'Defeated', short: '×2', exact: null }]]
         ]);
     });
 
