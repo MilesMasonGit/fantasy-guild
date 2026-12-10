@@ -3,7 +3,7 @@ import { useMatSize } from '../../hooks/useMatSize.js';
 import { MAT_Z, createMatStack, heroZ, walkerSortY, taskRingZ } from './matLayers.js';
 import { createStackWriter } from './stackWriter.js';
 import { pointerToMat } from './matPoint.js';
-import { installPressRouting } from './pressRouting.js';
+import { installPressRouting, drawnTarget } from './pressRouting.js';
 import { flagClothOver } from './flagCloth.js';
 import { useHoverRest, RING_REST_MS } from './hoverRest.js';
 import { topHover, HOVER_KIND, hoveredLootId, setHoveredLoot } from './hoverPick.js';
@@ -366,7 +366,8 @@ export const MatBoard = React.memo(function MatBoard({
         const last = lastPointRef.current;
         if (last && last.x === e.clientX && last.y === e.clientY) return;
         lastPointRef.current = { x: e.clientX, y: e.clientY };
-        const target = e.target;
+        // ⚠️ Not `e.target`: a hero's see-through pixel would keep the hover under a still pointer.
+        const target = drawnTarget(e.target, e.clientX, e.clientY, el);
         const lootId = target?.closest?.('[data-loot-id]')?.getAttribute('data-loot-id') ?? null;
         const heroId = target?.closest?.('[data-board-hero]')?.getAttribute('data-board-hero') ?? null;
         /**

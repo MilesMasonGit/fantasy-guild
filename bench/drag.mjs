@@ -150,7 +150,7 @@ async function attempt(page, kind) {
     const check = await page.evaluate(`window.__dragKit.check(${JSON.stringify(pick.expect)})`);
     return {
         source: pick.source, target: roomAtRelease === undefined ? pick.target : { ...pick.target, roomAtRelease }, tokens, under, inHand, wrongThing: !!inHand && inHand !== pick.source.hand,
-        pickedUp: probe.pickedUp, pressToStartMs: probe.pressToStartMs, thresholdToStartMs: probe.thresholdToStartMs, frames: probe.frames,
+        pickedUp: probe.pickedUp, pressedOn: probe.pressedOn, pressToStartMs: probe.pressToStartMs, thresholdToStartMs: probe.thresholdToStartMs, frames: probe.frames,
         notes: probe.notes, stuck, dropSound: probe.dropSound, underTarget, msSinceOverlayBurst: probe.msSinceOverlayBurst,
         ok: !!check.ok && probe.pickedUp && inHand === pick.source.hand, detail: check.detail
     };

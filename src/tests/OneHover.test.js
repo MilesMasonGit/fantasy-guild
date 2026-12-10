@@ -22,6 +22,7 @@ import { RING_REST_MS } from '../ui/components/board/hoverRest.js';
 import { topHover, HOVER_KIND } from '../ui/components/board/hoverPick.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
 import { pointerOn, matOf } from './fixtures/matHover.js';
+import { setAlphaMaskForTests } from '../ui/utils/alphaHitTest.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
     notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
@@ -205,6 +206,72 @@ describe('the hover is picked again only when the pointer moves', () => {
         expect(tokenName(container, next.id)).toBeNull();
         act(() => { pointerOn(root, { x: next.x + 1, y: next.y }); });
         expect(raised(container, next.id)).toBe(true);
+    });
+
+    describe('⭐ where a hero is drawn see-through, the hover is what is drawn beneath', () => {
+        let realElementFromPoint;
+        beforeEach(() => { realElementFromPoint = document.elementFromPoint; });
+        afterEach(() => {
+            if (realElementFromPoint) document.elementFromPoint = realElementFromPoint; else delete document.elementFromPoint;
+        });
+
+        /**
+         * A hero whose box stands over Token `t`, its art solid or see-through everywhere, and the
+         * browser's own hit test there: the hero's box while it takes the pointer, else the Token's circle.
+         */
+        function heroOverToken(container, t, solid) {
+            const fig = heroEl(container);
+            const img = fig.querySelector('img');
+            setAlphaMaskForTests(img.getAttribute('src'), { width: 8, height: 3, data: new Uint8Array(24).fill(solid ? 255 : 0) });
+            const box = { left: t.x - 30, top: t.y - 60, right: t.x + 30, bottom: t.y + 60, width: 60, height: 120, x: t.x - 30, y: t.y - 60 };
+            fig.getBoundingClientRect = () => box;
+            img.getBoundingClientRect = () => box;
+            const hit = container.querySelector(`[data-token-hit="${t.id}"]`);
+            document.elementFromPoint = () => (fig.style.pointerEvents !== 'none' ? fig : hit);
+            return fig;
+        }
+
+        it('the pointer arriving from afar on a see-through pixel hovers the Token beneath, not the hero', () => {
+            const t = placeAt('fixture_producer', 600, 500);
+            GameState.state.heroes = [hero('h1', 'Aela')];
+            Orders.orderAt('h1', { x: 250, y: 200 });
+            const { container } = mount();
+            const fig = heroOverToken(container, t, false);
+            // The last move was elsewhere, so the browser hands this one to the hero's box.
+            act(() => { fireEvent.pointerMove(fig, { clientX: t.x, clientY: t.y }); });
+            expect(fig.getAttribute('data-outline')).toBeNull();
+            expect(raised(container, t.id)).toBe(true);
+            later(RING_REST_MS);
+            expect(heroName(container)).toBeNull();
+            expect(tokenName(container, t.id)).not.toBeNull();
+        });
+
+        it('a box the last move saw through, drawn solid at the next one, gives the hero the hover', () => {
+            const t = placeAt('fixture_producer', 600, 500);
+            GameState.state.heroes = [hero('h1', 'Aela')];
+            Orders.orderAt('h1', { x: 250, y: 200 });
+            const { container } = mount();
+            const fig = heroOverToken(container, t, false);
+            const hit = container.querySelector(`[data-token-hit="${t.id}"]`);
+            act(() => { fireEvent.pointerMove(fig, { clientX: t.x, clientY: t.y }); });
+            expect(fig.style.pointerEvents).toBe('none');
+            heroOverToken(container, t, true);
+            // The browser still lets this move through the box, as the last one left it.
+            act(() => { fireEvent.pointerMove(hit, { clientX: t.x + 1, clientY: t.y }); });
+            expect(fig.getAttribute('data-outline')).toBe('hover');
+            expect(raised(container, t.id)).toBe(false);
+        });
+
+        it('where the hero is drawn solid, the hero has it', () => {
+            const t = placeAt('fixture_producer', 600, 500);
+            GameState.state.heroes = [hero('h1', 'Aela')];
+            Orders.orderAt('h1', { x: 250, y: 200 });
+            const { container } = mount();
+            const fig = heroOverToken(container, t, true);
+            act(() => { fireEvent.pointerMove(fig, { clientX: t.x, clientY: t.y }); });
+            expect(fig.getAttribute('data-outline')).toBe('hover');
+            expect(raised(container, t.id)).toBe(false);
+        });
     });
 
     it('a pile collected or gone takes its hover with it', async () => {

@@ -65,7 +65,7 @@ export function parseArgs(argv) {
 export function failureCause(a) {
     if (a.skipped) return `skipped: ${a.skipped}`;
     if (a.error) return `bench error: ${a.error}`;
-    const why = flagPressWhy(a);
+    const why = pressTakenBy(a) ?? flagPressWhy(a);
     const tail = why ? ` · ${why}` : '';
     if (!a.pickedUp) return `never picked up · under the pointer: ${a.under?.identity ?? '?'}${tail}`;
     if (a.wrongThing) return `picked up the wrong thing (${String(a.inHand).split(' ')[0]}) · under the pointer: ${a.under?.identity ?? '?'}${tail}`;
@@ -90,6 +90,19 @@ export function roomNote(target) {
     const said = (r) => (r == null ? '?' : r.fits ? 'room' : 'no room');
     if (target?.room == null && target?.roomAtRelease == null) return '';
     return ` · at the aim: ${said(target.room)} at the pick, ${said(target.roomAtRelease)} at the release`;
+}
+
+/**
+ * What took the press, when it is not what the bench read under the pointer just before it
+ * (`a.pressedOn`, the element the browser hit at the press, `dragKit`'s probe): something that rose
+ * or slid over the source in between, such as a banner. Null when the press found what the read
+ * did, or the flag itself; then the reading at the press ({@link flagPressWhy}) stands.
+ */
+export function pressTakenBy(a) {
+    const on = a.pressedOn;
+    if (!on || on === a.under?.identity) return null;
+    if (a.source?.heroId != null && on === `[data-flag=${a.source.heroId}]`) return null;
+    return `the press landed on ${on} instead`;
 }
 
 /** A hero figure takes a press where its art's alpha is at least this (`alphaHitTest.js`). */
@@ -169,7 +182,7 @@ export function summarise(attempts) {
         const c = failureCause(a);
         const entry = causes.get(c) || { cause: c, count: 0, example: null };
         entry.count++;
-        if (!entry.example) entry.example = { source: a.source, under: a.under, inHand: a.inHand, notes: a.notes, detail: a.detail };
+        if (!entry.example) entry.example = { source: a.source, under: a.under, pressedOn: a.pressedOn, inHand: a.inHand, notes: a.notes, detail: a.detail };
         causes.set(c, entry);
     }
     return {

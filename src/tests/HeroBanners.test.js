@@ -227,6 +227,30 @@ describe('on screen', () => {
         }
     });
 
+    it('only a banner\'s own face takes a press: the layer, the columns, the "+N more" and a sinking banner let it through to the mat', () => {
+        fakeBar(['h1', 'h2']);
+        const restore = layerBox();
+        const takesPress = (el) => /\bpointer-events-auto\b/.test(el.getAttribute('class') || '') || ['auto', 'all'].includes(el.style.pointerEvents);
+        try {
+            for (let i = 0; i < HERO_COLUMN_SHOWN + 1; i++) Banners.push(knockout('h1', `N${i}`));
+            Banners.push(knockout('h2'));
+            const view = render(createElement(HeroBannerLayer));
+            const layer = view.container.querySelector('[data-hero-banner-layer]');
+            expect(layer.className).toMatch(/\bpointer-events-none\b/);
+            expect(layer.querySelector('[data-hero-banners-more]')).not.toBeNull();
+            const takers = [...layer.querySelectorAll('*')].filter(takesPress);
+            expect(takers.length).toBe(HERO_COLUMN_SHOWN + 1);
+            for (const el of takers) expect(el.matches('button[data-banner]:not([data-banner-leaving])')).toBe(true);
+            act(() => { vi.advanceTimersByTime(Banners.UP_MS); });
+            const sinking = [...layer.querySelectorAll('button[data-banner-leaving="true"]')];
+            expect(sinking.length).toBeGreaterThanOrEqual(HERO_COLUMN_SHOWN + 1);
+            for (const el of sinking) expect(el.className).toMatch(/\bpointer-events-none\b/);
+            expect([...layer.querySelectorAll('*')].filter(takesPress)).toEqual([]);
+        } finally {
+            restore();
+        }
+    });
+
     it(`shows at most ${HERO_COLUMN_SHOWN} at once, newest nearest the hero, with a "+N more" over them`, () => {
         fakeBar(['h1']);
         const restore = layerBox();

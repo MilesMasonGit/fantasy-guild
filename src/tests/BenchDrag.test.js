@@ -101,6 +101,22 @@ describe('summarising attempts', () => {
             .toMatch(/^picked up the wrong thing \(Token\) · under the pointer: .* · on Token t9's body, not there at the pick$/);
         expect(failureCause({ pickedUp: false, under: { identity: '[data-callout]' } })).toBe('never picked up · under the pointer: [data-callout]');
     });
+
+    it('a press that landed on something else than the read before it found says what took it', () => {
+        const scene = { flagZ: 100, flagYields: false, flagOnTop: true, own: null, others: [], engineToken: null, drawnTokens: [] };
+        const flagMiss = (pressedOn) => ({
+            pickedUp: false, pressedOn, under: { identity: '[data-flag=h1]', press: scene },
+            source: { heroId: 'h1', scene: { atPick: scene } }
+        });
+        // A banner rose over the flag between the read and the press: no game fault.
+        expect(failureCause(flagMiss('[data-banner=unlockRecipe]')))
+            .toBe('never picked up · under the pointer: [data-flag=h1] · the press landed on [data-banner=unlockRecipe] instead');
+        // The press found the flag itself: the reading at the press stands.
+        expect(failureCause(flagMiss('[data-flag=h1]'))).toMatch(/the flag on top, nothing over it: a game fault$/);
+        expect(failureCause(flagMiss(undefined))).toMatch(/the flag on top, nothing over it: a game fault$/);
+        expect(failureCause({ pickedUp: false, pressedOn: '[data-banner=unlockTask]', under: { identity: '[data-token-id=t1]' } }))
+            .toBe('never picked up · under the pointer: [data-token-id=t1] · the press landed on [data-banner=unlockTask] instead');
+    });
 });
 
 describe('frame stalls per drag phase', () => {
