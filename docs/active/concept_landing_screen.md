@@ -9,7 +9,8 @@ Status: briefed 2026-12-10 (approved 2026-12-10; brief [1240](briefs/1240_landin
 ## Rulings (owner)
 
 1. **A live mat behind the title.**
-   - It is **randomly generated each launch** by the real generator, and **a few heroes work it on autopilot** in the real engine.
+   - It is **randomly generated each launch** by the normal generator (a biome, then Tokens), and **a few heroes work it on autopilot** in the real engine.
+   - **Heroes and some buildings stand in reasonable places**, so it looks like **a player's mat after a while of play** (owner, 2026-12-10).
    - **Now and then a hero switches task**: fighting an enemy on the mat, or working another node.
    - It is a tease of what the game holds. Any enemy or node can show up: the October dragon was only an example, not a set piece.
 2. **Look only.** No clicking, no dragging and **no hover tips** on the scene. It is a moving picture.

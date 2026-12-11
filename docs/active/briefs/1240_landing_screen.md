@@ -7,7 +7,8 @@
 ## Rulings (owner)
 
 1. **The live mat** (T-955).
-   - **A random mat each launch** from the real generator.
+   - **A random mat each launch**, made as every place is: the normal generator picks a biome and lays out the Tokens.
+   - **Plus heroes and some buildings in reasonable places** (owner, 2026-12-10), so it **looks like a player's mat after a while of play**.
    - **A few heroes on autopilot** in the real engine, **now and then switching task**: working a node, or fighting an enemy on the mat. Any node or enemy can appear: no set piece.
 2. **Look only.** No clicks, no drags, **no hover tips** on the scene.
 3. **Nothing is saved.** The scene never writes to a slot, and the real game's state is untouched when the player continues or loads.
@@ -30,7 +31,7 @@
 
 | Phase | Ticket | What | Tier | Needs |
 |---|---|---|---|---|
-| L1 | T-955 | **The throwaway scene.** A random small mat from the generator, a few heroes with autopilot task switching (nodes and enemies), no saves, capped speed, paused when hidden. It is torn down fully before Continue, Load or New game, and a load afterwards matches a load without the scene. Measure its cost | engineer | — |
+| L1 | T-955 | **The throwaway scene.** A random small mat from the normal generator (a biome, then Tokens), with a few buildings set where a player would put them, a few heroes with autopilot task switching (nodes and enemies), no saves, capped speed, paused when hidden. It is torn down fully before Continue, Load or New game, and a load afterwards matches a load without the scene. Measure its cost | engineer | — |
 | L2 | T-956 | **The panel pick page**, two or three looks | builder-lite | — |
 | L3 | T-956 | **The menu panel** in the picked look over L1's scene. Continue, Load, New game, Settings, Credits (if present), Quit. Main menu returns here | builder | L1, L2 picked, 1190 |
 

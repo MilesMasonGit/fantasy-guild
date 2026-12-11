@@ -16,7 +16,7 @@ The game has moved on since then. Ground generation is richer, the node lifecycl
    - The builder generates **4 to 6 candidate start places** with today's ground and terrain system and shows them on a **pick page**.
    - The owner picks one, then places the Tokens on it with the existing **"Save this mat as the Starter Camp"** QA button and a CMS Sync.
 2. **What kind of place.**
-   - Mostly **meadow**, with a **Forest edge** on one side, a **stream or pond** and a **Stone patch**.
+   - A **Meadow from the normal generator**, made the way every place is made. **Amended 2026-12-10:** no Forest edge and no new forest-floor ground. Forest is an existing biome colour, and Forests stand on it as Tokens. The made ground is stored, so a later generator change leaves the start place alone.
    - It should feel like a gentle home that covers the first skills: Woodcutting, Mining, Fishing and Farming.
    - It meets the 10 % terrain floor (it replaces T-812).
 3. **The Tokens: the content agent replans them** by today's rules:
