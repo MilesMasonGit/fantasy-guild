@@ -9,6 +9,7 @@ import { itemTipProps } from '../base/Tooltip.jsx';
 import { SkillIcon, skillArt } from '../base/SkillIcon.jsx';
 import { resolveSpritePath } from '../../../utils/AssetManager.js';
 import { useSpriteFxVersion, outlineLayer, layerStyle } from '../../utils/spriteFx.js';
+import { FLOOR_ITEM_PX } from '../../utils/lootFlight.js';
 import { coinsText } from '../base/coinsText.js';
 import { COIN_ITEM_ID } from '../../../config/registries/coinCosts.js';
 
@@ -67,8 +68,8 @@ export const PriceRows = ({ price }) => (
     </>
 );
 
-/** Item and skill art in the hover, at 1x. */
-const TIP_PX = 32;
+/** Every sprite in the hover is as big as loot lying on the mat at its natural size; skill icons match. */
+const TIP_PX = FLOOR_ITEM_PX;
 
 /** The outline's stand-in for art the outline generator has not drawn (`spriteFx.js`). */
 const FALLBACK_RING = { work: 'var(--color-gi-success)', alert: 'rgb(239, 68, 68)' };
@@ -89,7 +90,7 @@ const TipSprite = ({ id, src, met }) => {
             data-world-tip-sprite={id}
             data-world-tip-outline={outline || undefined}
             className="relative inline-block shrink-0"
-            style={{ width: TIP_PX, height: TIP_PX, outline: fallback ? `1px solid ${fallback}` : undefined }}
+            style={{ width: TIP_PX, height: TIP_PX, outline: fallback ? `2px solid ${fallback}` : undefined }}
         >
             {ring && <span aria-hidden="true" style={layerStyle(ring.url, -ring.pad, -ring.pad, TIP_PX + 2 * ring.pad, TIP_PX + 2 * ring.pad)} />}
             {src && (

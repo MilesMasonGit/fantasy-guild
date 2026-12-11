@@ -9,6 +9,8 @@ import { HALL_TYPE_ID } from '../../../systems/atlas/Layout.js';
 import { worldTables } from '../../../config/registries/worldTablesRegistry.js';
 import { getTokenType } from '../../../config/registries/tokenRegistry.js';
 import { isNodeDef } from '../../../config/registries/tokenConstants.js';
+import { withGroves } from '../../../systems/atlas/Cartography.js';
+import { isGroveType } from '../../../systems/board/Groves.js';
 import { STRICT_RINGS } from '../../../config/worldTablesShape.js';
 import { shownRings, cellLook, ropeRing } from './worldMapLayout.js';
 
@@ -17,14 +19,17 @@ export const NODES_SHOWN = 3;
 
 /**
  * The nodes a hex shows: of a mat's nodes (`cellMat().nodes`), the `NODES_SHOWN` it holds most
- * copies of, the most first; a tie keeps the mat's own order. Enemies and buildings are left out.
+ * copies of, the most first; a tie keeps the mat's own order. A tree a Forest or Orchard plants
+ * stands as that grove, counted as the groves the place's map lays for its trees
+ * (`Cartography.withGroves`). Enemies and buildings are left out.
  *
  * @param {{typeId: string, count: number}[]} nodes
  * @returns {string[]} Token type ids
  */
 export function commonNodes(nodes, shown = NODES_SHOWN) {
-    return (nodes || [])
-        .filter(n => n.count > 0 && isNodeDef(getTokenType(n.typeId)))
+    const laid = withGroves((nodes || []).map(n => ({ role: 'node', typeId: n.typeId, count: n.count })));
+    return laid
+        .filter(n => n.count > 0 && (isNodeDef(getTokenType(n.typeId)) || isGroveType(n.typeId)))
         .map((n, i) => ({ ...n, i }))
         .sort((a, b) => b.count - a.count || a.i - b.i)
         .slice(0, shown)

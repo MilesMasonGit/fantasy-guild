@@ -1,6 +1,7 @@
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { t } from '../../../i18n/index.js';
-import { TokenSprite, TOKEN_SURFACE } from '../base/TokenSprite.jsx';
+import { TokenSprite, TOKEN_SURFACE, tokenArtSrc } from '../base/TokenSprite.jsx';
+import { opaqueBoundsOf, preloadAlphaMask } from '../../utils/alphaHitTest.js';
 import { Tooltip } from '../base/Tooltip.jsx';
 import { FlagMark } from '../board/FlagMark.jsx';
 import { prefersReducedMotion } from '../board/fx/pixelSteps.js';
@@ -9,7 +10,7 @@ import { getTokenType } from '../../../config/registries/tokenRegistry.js';
 import { worldTables } from '../../../config/registries/worldTablesRegistry.js';
 import { resolveWorldLooks } from '../../../config/biomeLook.js';
 import {
-    ART_SCALE, HEX_R, TILE_LIFT, TILE_W, TILE_H, TILE_MID, NODE_PX, nodeSpots, CELL_LOOK, LOOK_FILTER,
+    ART_SCALE, HEX_R, TILE_LIFT, TILE_W, TILE_H, TILE_MID, NODE_PX, nodeBoxes, CELL_LOOK, LOOK_FILTER,
     cellMiddle, cellCentreArt, tilePoints, mapBounds, mapReach, clampView, viewOn
 } from './worldMapLayout.js';
 import {
@@ -38,6 +39,8 @@ const PULSE_S = 1;
 /** How far the pointer moves before a press becomes a drag (and the click is dropped). */
 const DRAG_START_PX = 5;
 const HERE_FLAG_PX = 48;
+/** The hover's width: five of its 64 px sprites to a row. */
+const CELL_TIP_MAX_PX = 376;
 const NO_RESERVE = Object.freeze({});
 const LIFT_PX = TILE_LIFT * ART_SCALE;
 
@@ -341,32 +344,47 @@ const Outlines = ({ cells, hoverId, selectedId }) => {
 /** A big Token (a tree two cells wide) stands at half size, so every Token fits its tile. */
 const tokenScale = (typeId) => ((getTokenType(typeId)?.size || 1) >= 2 ? 0.5 : 1);
 
-/** Where a node's sprite foot stands below the tile's middle, in screen px. */
-const NODE_FOOT_PX = 6;
-
 /**
- * What stands on each tile: its place's most common nodes (`worldView.commonNodes`), layered at
- * `nodeSpots`, the most common drawn last so it stands in front.
+ * Where the art of each of `srcs` is drawn in its box (`opaqueBoundsOf`), null until its picture
+ * is read; the masks are read once, and the group redrawn when they arrive.
  */
+function useArtBounds(srcs) {
+    const [, loaded] = useReducer(n => n + 1, 0);
+    const bounds = srcs.map(src => (src ? opaqueBoundsOf(src) : null));
+    const waiting = srcs.filter((src, i) => src && !bounds[i]).join('|');
+    useEffect(() => {
+        if (!waiting) return undefined;
+        let live = true;
+        Promise.all(waiting.split('|').map(preloadAlphaMask)).then(() => { if (live) loaded(); });
+        return () => { live = false; };
+    }, [waiting]);
+    return bounds;
+}
+
+/** One tile's nodes at `nodeBoxes`, the most common drawn last so it stands in front. */
+const NodeGroup = ({ nodes }) => {
+    const bounds = useArtBounds(nodes.map(typeId => tokenArtSrc(typeId)));
+    const boxes = nodeBoxes(nodes.length, bounds);
+    return nodes.map((typeId, rank) => ({ typeId, rank, ...boxes[rank] })).reverse().map(({ typeId, rank, left, top }) => (
+        <div
+            key={typeId}
+            data-world-node={typeId}
+            data-world-node-rank={rank}
+            className="absolute flex items-end justify-center"
+            style={{ left, top, width: NODE_PX, height: NODE_PX }}
+        >
+            <TokenSprite typeId={typeId} surface={TOKEN_SURFACE.INSPECT} scale={tokenScale(typeId)} alt="" />
+        </div>
+    ));
+};
+
+/** What stands on each tile: its place's most common nodes (`worldView.commonNodes`), centred on its middle. */
 const Contents = memo(function Contents({ cells, hoverId }) {
     return cells.map(cell => {
         const { x, y } = cellMiddle(cell);
-        const nodes = cell.nodes || [];
-        const spots = nodeSpots(nodes.length);
-        const drawn = nodes.map((typeId, rank) => ({ typeId, rank, ...spots[rank] })).reverse();
         return (
             <div key={cell.id} data-world-contents={cell.id} className="absolute pointer-events-none" style={{ left: x, top: y - LIFT_PX, width: 0, height: 0, filter: lookFilter(cell, hoverId) }}>
-                {drawn.map(({ typeId, rank, dx, dy }) => (
-                    <div
-                        key={typeId}
-                        data-world-node={typeId}
-                        data-world-node-rank={rank}
-                        className="absolute flex items-end justify-center"
-                        style={{ left: dx - NODE_PX / 2, top: NODE_FOOT_PX - NODE_PX + dy, width: NODE_PX, height: NODE_PX }}
-                    >
-                        <TokenSprite typeId={typeId} surface={TOKEN_SURFACE.INSPECT} scale={tokenScale(typeId)} alt="" />
-                    </div>
-                ))}
+                <NodeGroup nodes={cell.nodes || []} />
             </div>
         );
     });
@@ -389,7 +407,7 @@ const HitAreas = ({ cells, onSelect, onHover, dropClick }) => (
         {cells.map(cell => {
             const { x, y } = cellMiddle(cell);
             return (
-                <Tooltip key={cell.id} title={cell.name} content={<CellTip cell={cell} />} maxWidth={320}>
+                <Tooltip key={cell.id} title={cell.name} content={<CellTip cell={cell} />} maxWidth={CELL_TIP_MAX_PX}>
                     <polygon
                         role="button"
                         aria-label={cell.name}

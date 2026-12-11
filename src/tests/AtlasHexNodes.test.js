@@ -20,6 +20,10 @@ import { resetMatTuning } from '../config/matTuning.js';
 import { t } from '../i18n/index.js';
 import { worldView, placeNodes, commonNodes, NODES_SHOWN } from '../ui/components/atlas/worldView.js';
 import { WorldMap } from '../ui/components/atlas/WorldMap.jsx';
+import { nodeBoxes, NODE_PX } from '../ui/components/atlas/worldMapLayout.js';
+import { withGroves } from '../systems/atlas/Cartography.js';
+import { isGroveType, ownersOf } from '../systems/board/Groves.js';
+import { FLOOR_ITEM_PX } from '../ui/utils/lootFlight.js';
 import { CellTip } from '../ui/components/atlas/WorldPrice.jsx';
 import { COIN_ITEM_ID } from '../config/registries/coinCosts.js';
 
@@ -48,6 +52,11 @@ function newGame(seed = 77) {
 }
 
 const ofType = (type) => Object.keys(TOKENS).filter(id => getTokenType(id)?.tokenType === type);
+/** Nodes no Forest or Orchard plants: they stand as themselves. */
+const loneNodes = () => {
+    const planted = new Set(Object.values(TOKENS).flatMap(d => (d.spawner?.spawns || []).map(s => s.typeId)));
+    return ofType('resource').filter(id => !planted.has(id));
+};
 
 beforeAll(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});
@@ -63,7 +72,7 @@ afterAll(() => {
 });
 
 describe('which nodes a hex shows (pure)', () => {
-    const [a, b, c, d] = ofType('resource');
+    const [a, b, c, d] = loneNodes();
     const enemy = ofType('enemy')[0];
     const building = ofType('station')[0];
     const camp = ofType('camp')[0];
@@ -93,6 +102,67 @@ describe('which nodes a hex shows (pure)', () => {
     });
 });
 
+describe('a tree shows its Forest (pure)', () => {
+    const forest = Object.keys(TOKENS).find(id => (getTokenType(id)?.tags || []).includes('Forest') && getTokenType(id)?.spawner?.spawns?.length === 1);
+    const tree = getTokenType(forest)?.spawner?.spawns?.[0]?.typeId;
+    const perGrove = 1 + Number(getTokenType(forest)?.spawner?.allowance || 0);
+    const other = loneNodes()[0];
+
+    it('has a Forest, its tree and a node no grove plants', () => {
+        expect([forest, tree, other].every(Boolean)).toBe(true);
+        expect(getTokenType(forest).sprite).toBeTruthy();
+    });
+
+    it('a tree kind stands as its Forest, its copies counted as the Forests the mat lays', () => {
+        // perGrove * 2 trees are two Forests: fewer than three of the other node.
+        expect(commonNodes([{ typeId: tree, count: perGrove * 2 }, { typeId: other, count: 3 }])).toEqual([other, forest]);
+        // perGrove * 4 trees are four Forests: more than three.
+        expect(commonNodes([{ typeId: other, count: 3 }, { typeId: tree, count: perGrove * 4 }])).toEqual([forest, other]);
+        // A few trees are still one Forest, never none.
+        expect(commonNodes([{ typeId: tree, count: 1 }])).toEqual([forest]);
+    });
+
+    it('a node no grove plants stays itself', () => {
+        expect(commonNodes([{ typeId: other, count: 2 }])).toEqual([other]);
+    });
+});
+
+describe('where a hex\'s nodes stand (pure)', () => {
+    const groupOf = (boxes, bounds) => {
+        const parts = boxes.map((b, i) => {
+            const f = bounds[i] || { left: 0, top: 0, right: 1, bottom: 1 };
+            return { l: b.left + f.left * NODE_PX, t: b.top + f.top * NODE_PX, r: b.left + f.right * NODE_PX, b: b.top + f.bottom * NODE_PX };
+        });
+        return {
+            midX: (Math.min(...parts.map(p => p.l)) + Math.max(...parts.map(p => p.r))) / 2,
+            midY: (Math.min(...parts.map(p => p.t)) + Math.max(...parts.map(p => p.b))) / 2
+        };
+    };
+    const bottomHeavy = { left: 0.25, top: 0.5, right: 0.75, bottom: 1 };
+    const tall = { left: 0.1, top: 0.05, right: 0.9, bottom: 0.95 };
+
+    it('centres the drawn art of the group on the hex\'s middle, within a pixel, on whole pixels', () => {
+        for (const n of [1, 2, 3]) {
+            for (const bounds of [[], Array(n).fill(bottomHeavy), [tall, bottomHeavy, tall].slice(0, n)]) {
+                const boxes = nodeBoxes(n, bounds);
+                expect(boxes).toHaveLength(n);
+                for (const b of boxes) expect(Number.isInteger(b.left) && Number.isInteger(b.top)).toBe(true);
+                const { midX, midY } = groupOf(boxes, bounds);
+                expect(Math.abs(midX), `${n} x`).toBeLessThanOrEqual(1);
+                expect(Math.abs(midY), `${n} y`).toBeLessThanOrEqual(1);
+            }
+        }
+        expect(nodeBoxes(0)).toEqual([]);
+    });
+
+    it('keeps the most common in front and lowest, the others a little behind it', () => {
+        const [front, ...back] = nodeBoxes(3, Array(3).fill(bottomHeavy));
+        for (const b of back) expect(b.top).toBeLessThan(front.top);
+        expect(back[0].left).toBeLessThan(front.left);
+        expect(back[1].left).toBeGreaterThan(front.left);
+    });
+});
+
 describe('a hex\'s nodes in the world', () => {
     it('every shown place\'s nodes are its mat\'s three most common nodes; ring 0 is the Guild Hall', () => {
         const world = World.currentWorld();
@@ -103,12 +173,11 @@ describe('a hex\'s nodes in the world', () => {
         expect(nodes.get('0,0')).toEqual([HALL_TYPE_ID]);
         for (const cell of world.cells.filter(c => c.ring > 0)) {
             const mat = cellMat(cell, tables, { skillOf, hallOrigins });
-            const want = mat.nodes.filter(n => getTokenType(n.typeId)?.tokenType === 'resource')
+            const laid = withGroves(mat.nodes.map(n => ({ role: 'node', typeId: n.typeId, count: n.count })));
+            const want = laid.filter(n => n.count > 0 && (getTokenType(n.typeId)?.tokenType === 'resource' || isGroveType(n.typeId)))
                 .sort((x, y) => y.count - x.count).slice(0, 3).map(n => n.typeId);
             expect(nodes.get(cell.id), cell.id).toEqual(want);
-            for (const id of nodes.get(cell.id)) expect(getTokenType(id).tokenType).toBe('resource');
-            const counts = nodes.get(cell.id).map(id => mat.nodes.find(n => n.typeId === id).count);
-            expect([...counts].sort((x, y) => y - x)).toEqual(counts);
+            for (const id of nodes.get(cell.id)) expect(ownersOf(id), `${cell.id} shows a tree, not its grove`).toEqual([]);
         }
     });
 
@@ -136,10 +205,13 @@ describe('a hex\'s nodes in the world', () => {
                 expect(p.w).toBe(64);
             }
             if (!at.length) continue;
-            // Centred: the group's middle on the hex's middle.
+            // Centred (no art read on a test page, so on the boxes): the group's middle on the hex's middle.
             const lo = Math.min(...at.map(p => p.left));
             const hi = Math.max(...at.map(p => p.left + p.w));
-            expect(lo + hi).toBe(0);
+            expect(Math.abs(lo + hi)).toBeLessThanOrEqual(1);
+            const top = Math.min(...at.map(p => p.top));
+            const bottom = Math.max(...at.map(p => p.top + p.w));
+            expect(Math.abs(top + bottom)).toBeLessThanOrEqual(1);
             // The front one is drawn last and stands lowest.
             const front = at[at.length - 1];
             for (const p of at.slice(0, -1)) expect(p.top).toBeLessThan(front.top);
@@ -165,6 +237,19 @@ describe('⭐ the hover box: sprites, not numbers', () => {
         const paid = [...cell.price.items.map(r => r.itemId), ...(cell.price.coins ? [COIN_ITEM_ID] : [])];
         expect([...tip.querySelectorAll('[data-world-tip-price] [data-world-tip-sprite]')].map(el => el.getAttribute('data-world-tip-sprite')))
             .toEqual(paid);
+    });
+
+    it('item and coin sprites are as big as loot on the mat at its natural size; skill sprites match them', () => {
+        const cell = frontier();
+        const { container } = render(React.createElement(CellTip, { cell }));
+        expect(FLOOR_ITEM_PX).toBe(64);
+        const sprites = [...container.querySelectorAll('[data-world-tip-sprite]')];
+        expect(sprites.length).toBeGreaterThan(0);
+        for (const el of sprites) {
+            expect(el.style.width, el.getAttribute('data-world-tip-sprite')).toBe(`${FLOOR_ITEM_PX}px`);
+            expect(el.style.height).toBe(`${FLOOR_ITEM_PX}px`);
+            expect(el.querySelector('img').style.width).toBe(`${FLOOR_ITEM_PX}px`);
+        }
     });
 
     it('no names and no amounts: only the terrain line and the section words are text', () => {
