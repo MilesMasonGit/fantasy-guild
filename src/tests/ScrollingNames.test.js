@@ -161,6 +161,13 @@ describe('⭐ the cut titles carry no name tooltip: they scroll', () => {
     it('the Load slots\' guild names scroll on the slot\'s hover', () => {
         expect(read('ui/modals/SlotSelectionModal.jsx')).toMatch(/<ScrollingName[^>]*hoverOn="\[data-save-slot\]"/);
     });
+
+    it('the Atlas panel\'s place name is one scrolling line, never broken mid-word', () => {
+        const src = read('ui/components/atlas/WorldDrawer.jsx');
+        expect(src).toMatch(/<ScrollingName as="h2" data-world-name data-panel-title className=\{cn\('m-0 font-pixel', PANEL_TITLE_CLASS\)\}>/);
+        expect(src).not.toMatch(/data-world-name[^>]*break-words/);
+        expect(src).not.toMatch(/data-world-name[^>]*data-tip/);
+    });
 });
 
 describe('⭐ the hovers kept after the last pass are gone', () => {

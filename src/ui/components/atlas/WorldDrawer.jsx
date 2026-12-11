@@ -10,6 +10,7 @@ import { elapsedText } from '../../../utils/Formatters.js';
 import { SideDrawer } from '../base/SideDrawer.jsx';
 import { ArrowScrollList } from '../base/ArrowScrollList.jsx';
 import { EntityRibbon } from '../base/EntityRibbon.jsx';
+import { ScrollingName } from '../base/ScrollingName.jsx';
 import { KitButton, KIT_BUTTON_TONE } from '../base/KitButton.jsx';
 import { CloseX, PANEL_TITLE_CLASS, PANEL_STRIP_CLASS } from '../base/CloseX.jsx';
 import { cn } from '../../utils/cn.js';
@@ -100,7 +101,7 @@ const PlaceName = ({ cell, region, onMessage }) => {
     }
     return (
         <div className="min-w-0 flex items-start gap-1">
-            <h2 data-world-name data-panel-title className={cn('min-w-0 m-0 font-pixel break-words', PANEL_TITLE_CLASS)}>{cell.name}</h2>
+            <ScrollingName as="h2" data-world-name data-panel-title className={cn('m-0 font-pixel', PANEL_TITLE_CLASS)}>{cell.name}</ScrollingName>
             {region && (
                 <button
                     type="button"
