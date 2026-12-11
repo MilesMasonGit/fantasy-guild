@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { cn } from '../../utils/cn.js';
+import { animateFx } from '../board/fx/oneShot.js';
 
 /**
  * One line of text that may be cut short: at rest it is cut with an ellipsis; while hovered, and
@@ -8,7 +9,7 @@ import { cn } from '../../utils/cn.js';
  * element whose hover starts it (the bar or row the name titles), the text itself when left out.
  * With less motion asked for, the hover shows the end at once, without sliding.
  *
- * The slide is one Web Animation on the inner span, made on the hover and cancelled on leaving;
+ * The slide is one Web Animation on the inner span (`animateFx`), made on the hover and cancelled on leaving;
  * it moves in whole pixels. `textProps` go on that inner span, the rest on the outer element.
  */
 
@@ -90,14 +91,13 @@ function useScrollOnHover(ref, hoverOn) {
             // The ellipsis would ride along with the text; a transform needs a box to move.
             el.style.textOverflow = 'clip';
             text.style.display = 'inline-block';
-            const over = plan.keyframes[2].transform;
-            if (lessMotion() || typeof text.animate !== 'function') {
-                text.style.transform = over;
-                el.dataset.scrollName = 'still';
+            anim = lessMotion() ? null : animateFx(text, plan.keyframes, { duration: plan.duration, iterations: Infinity });
+            if (anim) {
+                el.dataset.scrollName = 'moving';
                 return;
             }
-            anim = text.animate(plan.keyframes, { duration: plan.duration, iterations: Infinity });
-            el.dataset.scrollName = 'moving';
+            text.style.transform = plan.keyframes[2].transform;
+            el.dataset.scrollName = 'still';
         };
         target.addEventListener('pointerenter', begin);
         target.addEventListener('pointerleave', stop);
