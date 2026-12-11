@@ -139,18 +139,19 @@ describe('the map\'s geometry and looks (pure)', () => {
         expect(ropeRing(0, openTo(1), 0)).toBe(0);
     });
 
-    it('⭐ three looks: settled in full colour, ready (on the frontier, paid for, its ring open) in half colour, any other in the off grey', () => {
+    it('⭐ three looks: settled in full colour, in reach (on the frontier, paid for or not, its ring open or not) in half colour, any other in the off grey', () => {
         const met = { met: true };
         const short = { met: false };
-        expect(Object.values(CELL_LOOK).sort()).toEqual(['grey', 'ready', 'settled']);
+        expect(Object.values(CELL_LOOK).sort()).toEqual(['grey', 'reach', 'settled']);
         expect(cellLook({ state: CELL_STATE.SETTLED, price: short })).toBe(CELL_LOOK.SETTLED);
-        expect(cellLook({ state: CELL_STATE.FRONTIER, price: met })).toBe(CELL_LOOK.READY);
-        expect(cellLook({ state: CELL_STATE.FRONTIER, price: short })).toBe(CELL_LOOK.GREY);
-        // A ring the guild may not settle yet (the Hall's ring stars) greys a cell it could pay for.
-        expect(cellLook({ state: CELL_STATE.FRONTIER, price: met }, { ringOpen: () => false })).toBe(CELL_LOOK.GREY);
+        expect(cellLook({ state: CELL_STATE.FRONTIER, price: met })).toBe(CELL_LOOK.REACH);
+        // Half colour means in reach, not affordable: the price does not grey a place beside the guild's land.
+        expect(cellLook({ state: CELL_STATE.FRONTIER, price: short })).toBe(CELL_LOOK.REACH);
+        // Nor does a ring the guild may not settle yet (the Hall's ring stars): the hover says what is missing.
+        expect(cellLook({ state: CELL_STATE.FRONTIER, price: short, lock: { ring: 2, stars: [] } })).toBe(CELL_LOOK.REACH);
         expect(cellLook({ state: CELL_STATE.BEYOND, price: met })).toBe(CELL_LOOK.GREY);
         expect(LOOK_FILTER[CELL_LOOK.SETTLED]).toBe('none');
-        expect(LOOK_FILTER[CELL_LOOK.READY]).toBe(HALF_COLOUR);
+        expect(LOOK_FILTER[CELL_LOOK.REACH]).toBe(HALF_COLOUR);
         expect(LOOK_FILTER[CELL_LOOK.GREY]).toBe('var(--grey-off)');
     });
 
@@ -272,15 +273,17 @@ describe('⭐ the world map screen', () => {
         }
     });
 
-    it('⭐ draws the strict rings as tiles, the Hall settled and glowing, the rest in the off grey until the guild can settle them', () => {
+    it('⭐ draws the strict rings as tiles, the Hall settled and glowing, the ring beside it in half colour though nothing is paid for, the rest in the off grey', () => {
         const { container } = screen();
         expect(container.querySelectorAll('[data-world-cell]')).toHaveLength(1 + 6 + 12 + 18);
         expect(container.querySelectorAll('[data-world-tile]')).toHaveLength(37);
         const lookOf = (id) => q(container, `[data-world-cell="${id}"]`).getAttribute('data-world-look');
         for (const cell of World.currentWorld().cells.filter(c => c.ring <= STRICT_RINGS)) {
-            const want = cell.ring === 0 ? CELL_LOOK.SETTLED : CELL_LOOK.GREY;
+            const want = cell.ring === 0 ? CELL_LOOK.SETTLED : cell.ring === 1 ? CELL_LOOK.REACH : CELL_LOOK.GREY;
             expect(lookOf(cell.id), cell.id).toBe(want);
         }
+        expect(World.priceOf(World.currentWorld().cells.find(c => c.id === '1,0')).met).toBe(false);
+        expect(q(container, '[data-world-tile="1,0"]').style.filter).toBe(HALF_COLOUR);
         expect(q(container, `[data-world-tile="${World.currentWorld().cells.find(c => c.ring === 3).id}"]`).style.filter).toBe('var(--grey-off)');
         expect(q(container, '[data-world-here]').getAttribute('data-world-here')).toBe('0,0');
         expect(q(container, '[data-world-map] [data-flag-mark]')).toBeNull();
@@ -598,7 +601,7 @@ describe('⭐ the world map screen', () => {
         expect(q(container, '[data-world-detail="1,0"]')).toBeTruthy();
     });
 
-    it('Settle greys out and says what is short until the guild can pay; then the cell turns half colour, settles, and the map closes', async () => {
+    it('Settle greys out and says what is short until the guild can pay, the cell in half colour all along; then it settles, and the map closes', async () => {
         const onClose = vi.fn();
         const { container } = screen({ onClose });
         pickCell(container, '1,0');
@@ -606,13 +609,14 @@ describe('⭐ the world map screen', () => {
         expect(settle().disabled).toBe(true);
         const price = World.priceOf(cellOf('1,0'));
         expect(q(container, '[data-world-message]').textContent).toBe(shortWords(price));
-        expect(q(container, '[data-world-tile="1,0"]').style.filter).toBe('var(--grey-off)');
-        expect(q(container, '[data-world-contents="1,0"]').style.filter).toBe('var(--grey-off)');
+        expect(q(container, '[data-world-cell="1,0"]').getAttribute('data-world-reach')).toBe('true');
+        expect(q(container, '[data-world-tile="1,0"]').style.filter).toBe(HALF_COLOUR);
+        expect(q(container, '[data-world-contents="1,0"]').style.filter).toBe(HALF_COLOUR);
 
         act(() => payFor('1,0'));
         expect(settle().disabled).toBe(false);
         expect(q(container, '[data-world-message]')).toBeNull();
-        expect(q(container, '[data-world-cell="1,0"]').getAttribute('data-world-ready')).toBe('true');
+        expect(q(container, '[data-world-cell="1,0"]').getAttribute('data-world-reach')).toBe('true');
         expect(q(container, '[data-world-tile="1,0"]').style.filter).toBe(HALF_COLOUR);
         expect(q(container, '[data-world-contents="1,0"]').style.filter).toBe(HALF_COLOUR);
         expect(container.querySelectorAll('[data-world-map] animate')).toHaveLength(1);

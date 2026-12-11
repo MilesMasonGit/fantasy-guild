@@ -93,6 +93,11 @@ export const SaveManager = {
     /** The save text the last load read, until the catch-up on load takes it (`takeLoadedJson`). */
     loadedJson: null,
     /**
+     * The slot's backup as the last load found it (null when there was none or it could not be
+     * read), until the catch-up on load takes it (`takeLoadedBackup`): the away page's X puts it back.
+     */
+    loadedBackup: null,
+    /**
      * The slot whose damaged save was loaded from its backup: its next save keeps that backup
      * instead of rolling the damaged save over it.
      */
@@ -146,24 +151,28 @@ export const SaveManager = {
     },
 
     /**
-     * A loaded save's mark, and its copy: the slot's backup when it is the save the mark names,
-     * else null. A save loaded from the backup has none: its own backup is not kept.
+     * A loaded save's mark, and its copy: the slot's backup (`backup`, as read) when it is the save
+     * the mark names, else null. A save loaded from the backup has none: its own backup is not kept.
      */
-    async readUnanswered(slotIndex, data, { fromBackup }) {
+    readUnanswered(slotIndex, data, { fromBackup, backup }) {
         const mark = fromBackup ? null : readMark(data);
         if (!mark) return null;
         let copy = null;
-        if (mark.check) {
-            try {
-                copy = SaveFiles.isActive()
-                    ? await SaveFiles.readSave(slotIndex, { backup: true })
-                    : localStorage.getItem(SlotHelper.getBackupKey(slotIndex));
-            } catch (err) {
-                console.error(`[SaveManager] Slot ${slotIndex}'s backup could not be read:`, err);
-            }
-            if (typeof copy !== 'string' || fingerprint(copy) !== mark.check) copy = null;
-        }
+        if (mark.check && typeof backup === 'string' && fingerprint(backup) === mark.check) copy = backup;
         return { slot: slotIndex, mark: copy ? mark : { ...mark, check: null }, copy };
+    },
+
+    /** The slot's backup as it is now, or null when there is none or it cannot be read. */
+    async readBackup(slotIndex) {
+        try {
+            const text = SaveFiles.isActive()
+                ? await SaveFiles.readSave(slotIndex, { backup: true })
+                : localStorage.getItem(SlotHelper.getBackupKey(slotIndex));
+            return typeof text === 'string' ? text : null;
+        } catch (err) {
+            console.error(`[SaveManager] Slot ${slotIndex}'s backup could not be read:`, err);
+            return null;
+        }
     },
 
     /** Refuse every save (autosave, closing the window, a button) until `resumeSaving`. */
@@ -481,7 +490,9 @@ export const SaveManager = {
                 console.error(`[SaveManager] ${which} failed validation:`, validation.errors);
                 return this.loadDamaged(slotIndex, { fromBackup, catchUp });
             }
-            const unanswered = await this.readUnanswered(slotIndex, data, { fromBackup });
+            // ⚠️ Read before anything is saved: the catch-up's end save rolls the game as left over it.
+            const backup = fromBackup ? null : await this.readBackup(slotIndex);
+            const unanswered = this.readUnanswered(slotIndex, data, { fromBackup, backup });
 
             loadSavedState(state);
             // Before anything plays, the catch-up included: an older save's heroes sharing one copy
@@ -494,6 +505,7 @@ export const SaveManager = {
             this.keepBackupSlot = null;
             this.loadedSavedAt = catchUp ? (Number(data.savedAt) || null) : null;
             this.loadedJson = catchUp ? json : null;
+            this.loadedBackup = catchUp ? backup : null;
             // Held from the load on, so every save carries the mark until the player answers.
             this.loadedUnanswered = unanswered;
             this.unanswered = unanswered && {
@@ -557,6 +569,13 @@ export const SaveManager = {
         return json;
     },
 
+    /** The slot's backup as the last load found it, once, or null; kept with the undo. */
+    takeLoadedBackup() {
+        const backup = this.loadedBackup;
+        this.loadedBackup = null;
+        return backup;
+    },
+
     /**
      * "Load as I left it": write `json` (a whole save, as stored) back to `slotIndex`, dated now so
      * the next load does not catch the same time up again, and reload the page, which opens that
@@ -599,10 +618,12 @@ export const SaveManager = {
      * `slotIndex` exactly as it was, its date kept, so the time away is played again on the next
      * load, then reload to the title. Nothing is saved after this, as in `restoreAndReload`.
      * The backup is never rolled: it holds the game as left or an older save, never the caught-up one.
+     * Given `backup` (the slot's backup as the load found it), the backup is put back too, so the
+     * older save the load's catch-up rolled away is kept.
      * @returns {Promise<boolean>} whether it was written (the page is reloading); false if it could
      *          not be (the page stays, and the game saves again)
      */
-    async restoreAndReturnToTitle(slotIndex, json) {
+    async restoreAndReturnToTitle(slotIndex, json, { backup = null } = {}) {
         try {
             let text = json;
             const data = JSON.parse(json);
@@ -610,7 +631,7 @@ export const SaveManager = {
                 delete data[MARK_KEY];
                 text = JSON.stringify(data);
             }
-            const writing = this.writeBack(slotIndex, text, { rollBackup: false });
+            const writing = this.writeBack(slotIndex, text, { rollBackup: false, backup });
             if (writing) await writing;
         } catch (err) {
             console.error('[SaveManager] Could not put the save from before the catch-up back:', err);
@@ -625,24 +646,29 @@ export const SaveManager = {
     /**
      * Stop every later save, then write `text` to `slotIndex`. A browser writes before this returns
      * (null) and throws when it cannot; the desktop build returns the write, which rejects when the
-     * file is not written. ⚠️ Not async: a browser's write and the reload after it stay in one go.
+     * file is not written. With `backup` (a save's text), the slot's backup becomes it first.
+     * ⚠️ Not async: a browser's write and the reload after it stay in one go.
      */
-    writeBack(slotIndex, text, { rollBackup }) {
+    writeBack(slotIndex, text, { rollBackup, backup = null }) {
         this.suspendSaving();
         if (this.autoSaveTimer) {
             clearInterval(this.autoSaveTimer);
             this.autoSaveTimer = null;
         }
         if (SaveFiles.isActive()) {
-            return SaveFiles.writeSave(slotIndex, text, { rollBackup }).then(({ ok, error }) => {
+            const write = typeof backup === 'string'
+                ? SaveFiles.writeSaveAndBackup(slotIndex, text, backup)
+                : SaveFiles.writeSave(slotIndex, text, { rollBackup });
+            return write.then(({ ok, error }) => {
                 if (!ok) throw error ?? new Error('the save file was not written');
             });
         }
         const slotKey = this.getSlotKey(slotIndex);
         const previous = localStorage.getItem(slotKey);
-        if (previous && rollBackup) {
+        const nextBackup = typeof backup === 'string' ? backup : (rollBackup ? previous : null);
+        if (nextBackup) {
             try {
-                localStorage.setItem(SlotHelper.getBackupKey(slotIndex), previous);
+                localStorage.setItem(SlotHelper.getBackupKey(slotIndex), nextBackup);
             } catch {
                 // Backup is best-effort, as in `save`.
             }
@@ -698,6 +724,7 @@ export const SaveManager = {
         this.keepBackupSlot = null;
         this.loadedSavedAt = null;
         this.loadedJson = null;
+        this.loadedBackup = null;
         this.loadedUnanswered = null;
         this.unanswered = null;
         localStorage.setItem(LAST_SLOT_KEY, slotIndex);

@@ -400,7 +400,7 @@ describe('⭐ the owner\u2019s look of 2026-11-30, second round', () => {
         expect(mount('clp_hideout', hide.id).querySelector('[data-choice-face="camp"]').textContent).toContain('Crime');
     });
 
-    it('the two titles keep one line: no wrap, an ellipsis past the cap, the whole name on hover', () => {
+    it('the two titles keep one line: no wrap, an ellipsis past the cap, sliding to their end on hover (no tooltip)', () => {
         const station = pickRecipe(fixtures.placeAt('fixture_kitchen', 400, 300), 'pooled_stew');
         const root = mount('fixture_kitchen', station.id);
         const titles = root.querySelectorAll('[data-card-title]');
@@ -408,7 +408,8 @@ describe('⭐ the owner\u2019s look of 2026-11-30, second round', () => {
         for (const title of titles) {
             expect(title.className).toContain('whitespace-nowrap');
             expect(title.className).toContain('text-ellipsis');
-            expect(title.getAttribute('data-tip')).toBeTruthy();
+            expect(title.hasAttribute('data-scroll-name-box')).toBe(true);
+            expect(title.getAttribute('data-tip')).toBeNull();
             expect(title.hasAttribute('title')).toBe(false);
             expect(title.querySelector('[data-card-title-text]')).not.toBeNull();
         }

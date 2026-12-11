@@ -2205,9 +2205,9 @@ drawers**. The menu can be flipped to the right.
   three strict rings show from the start; past them a place shows once it is
   settled or beside a settled place in a ring whose star is lit (settling one
   place in ring 5 never shows all of ring 6). **Ring lines** are a rope with knots where
-  rings meet, no numbers. **Cell looks**: settled and settle-able in full
-  colour; a cell the guild can settle now pulses gold; a frontier cell too dear
-  or behind a ring star darkened; a cell further out black and white;
+  rings meet, no numbers. **Cell looks**: settled in full colour; a cell in
+  reach (beside a settled one, whether or not the guild can pay or its ring
+  star is lit) in half colour; a cell further out in the off grey;
   the pointer over any cell shows it in full colour with a white outline. The
   map is dragged around (or scrolled with the wheel). **The hover** names the
   place ("Elderfield": a name from its cell's seed, which its Region takes on

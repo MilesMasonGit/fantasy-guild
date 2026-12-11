@@ -227,11 +227,12 @@ export const EngineBootstrap = {
         const savedAt = SaveManager.loadedSavedAt;
         // The untouched save, for "Load as I left it"; taken either way so it is not held on to.
         const before = SaveManager.takeLoadedJson();
+        const backupBefore = SaveManager.takeLoadedBackup();
         // A summary the game was closed on is offered again first, so this catch-up keeps its undo.
         CatchUp.slotLoaded(SaveManager.takeLoadedUnanswered());
         if (!savedAt) return null;
         try {
-            return await CatchUp.run({ savedAt, reset: false, before, minAwayMs: CATCH_UP.SHOW_GAP_MS });
+            return await CatchUp.run({ savedAt, reset: false, before, backupBefore, minAwayMs: CATCH_UP.SHOW_GAP_MS });
         } catch (err) {
             console.error('[Engine] Catching up the time away failed', err);
             return null;

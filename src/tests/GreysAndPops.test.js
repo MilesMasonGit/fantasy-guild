@@ -48,11 +48,11 @@ describe('the two greys', () => {
         expect(protectedToken).not.toContain('opacity');
     });
 
-    it('a map place the guild cannot settle yet wears the off grey; one it can settle now, half colour', () => {
+    it('a map place beyond the guild\'s reach wears the off grey; one beside its land, half colour', () => {
         expect(LOOK_FILTER[CELL_LOOK.GREY]).toBe(GREY_OFF);
-        expect(LOOK_FILTER[CELL_LOOK.READY]).toBe(HALF_COLOUR);
+        expect(LOOK_FILTER[CELL_LOOK.REACH]).toBe(HALF_COLOUR);
         expect(HALF_COLOUR).toMatch(/^saturate\(0\.\d+\)$/);
-        expect(Object.keys(LOOK_FILTER).sort()).toEqual([CELL_LOOK.GREY, CELL_LOOK.READY, CELL_LOOK.SETTLED].sort());
+        expect(Object.keys(LOOK_FILTER).sort()).toEqual([CELL_LOOK.GREY, CELL_LOOK.REACH, CELL_LOOK.SETTLED].sort());
     });
 
     // Each place the two greys replaced: it names the shared grey and greys by nothing of its own.

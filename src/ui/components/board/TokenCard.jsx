@@ -2,7 +2,6 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { cn } from '../../utils/cn.js';
 import { getTokenType, tokenName } from '../../../config/registries/tokenRegistry.js';
 import { getSkill } from '../../../config/registries/skillRegistry.js';
-import { getItem } from '../../../config/registries/itemRegistry.js';
 import { EntityRibbon } from '../base/EntityRibbon.jsx';
 import { ItemCostLine } from '../base/CostLine.jsx';
 import { SkillIcon } from '../base/SkillIcon.jsx';
@@ -17,11 +16,11 @@ import { useTokenDetail } from './useTokenDetail.js';
 import { subscribeToken } from './tokenEvents.js';
 import { CARD_BLOCK, tokenCardModel, drivenBy, activityOf } from './tokenCard.js';
 import { CARD_SECTION, inLayoutOrder, layoutOf } from './cardLayouts.js';
-import { Section, Heading } from './cardParts.jsx';
+import { Section, Heading, CARD_TITLE_TEXT } from './cardParts.jsx';
+import { ScrollingName } from '../base/ScrollingName.jsx';
 import { RecipeChoice } from './RecipeSelector.jsx';
 import { lengthText, chanceText, countFull } from '../../../utils/Formatters.js';
 import { ArrowScrollList, PixelTriangle } from '../base/ArrowScrollList.jsx';
-import { withArticle } from '../../../systems/effects/toolNames.js';
 import { BOARD_EVENTS } from '../../../systems/board/boardEvents.js';
 import * as BoardState from '../../../systems/board/BoardState.js';
 import * as StationRecipe from '../../../systems/board/StationRecipe.js';
@@ -61,7 +60,7 @@ export const CARD_WIDTH_PX = 320;
 /**
  * The widest the card grows so its two titles (the name, the choice's name) stay on one line
  * (owner 2026-11-30): with its frame and tail it still stands beside a Token on a 1280 px window.
- * Past it a title is cut with an ellipsis, its hover the whole name.
+ * Past it a title is cut with an ellipsis, and slides to its end while hovered (`ScrollingName`).
  */
 export const CARD_MAX_WIDTH_PX = 440;
 /** The recipe card's least width: its list and the panel beside it, the gap and the card's padding. Wider than any other card. */
@@ -148,9 +147,9 @@ const NameBlock = ({ name, onClose, onLookUp, instanceId, overArt, enemy = false
         data-card-band={overArt ? 'scene' : 'plain'}
         className={cn('flex items-center gap-1 pl-2 pr-1 py-1 border-b-2 border-white/30', overArt ? 'bg-black/45' : 'bg-black/80', className)}
     >
-        <h3 data-card-title data-tip={name} className="flex-1 min-w-0 ui-text-title font-bold text-white leading-tight select-text whitespace-nowrap overflow-hidden text-ellipsis">
-            <span data-card-title-text>{name}</span>
-        </h3>
+        <ScrollingName as="h3" data-card-title textProps={CARD_TITLE_TEXT} className="flex-1 ui-text-title font-bold text-white leading-tight select-text">
+            {name}
+        </ScrollingName>
         {onClose && instanceId != null && !enemy && <DemolishButton instanceId={instanceId} />}
         {onLookUp && <LookUpButton onClick={onLookUp} />}
         {onClose && (
@@ -385,7 +384,6 @@ const RequiresSection = ({ block, effects, second = false }) => {
                             size="sm"
                             wrap
                             countText=""
-                            title={tool.inHand ? t('tokenCardView.toolInHand', { tool: withArticle(tool.name) }) : t('tokenCardView.toolNearby', { tool: tool.name })}
                             data-card-tool={tool.typeId || tool.itemId || tool.tag}
                             className="bg-transparent border-white/40"
                             onInspect={tool.typeId || tool.itemId ? lookUpRibbon : undefined}
@@ -551,19 +549,11 @@ const CatchSection = ({ catches: { heroName, setup, unable, groups }, effects })
 /** "Fishing Rod or Harpoon". */
 const toolsSpoken = (names) => names.join(t('fishing.card.toolsJoin'));
 
-/** A fish row's hover: what catches it, at what level, whether a hero has it yet, which lure picks it. */
-function fishTip(row, skill, best, fishName) {
-    const vars = { fish: fishName, tools: toolsSpoken(row.toolNames), skill, level: row.level, best };
-    const caught = t(row.reachable ? 'fishing.card.tip' : 'fishing.card.tipOut', vars);
-    return row.lureNames.length ? `${caught} ${t('fishing.card.tipLure', { lure: row.lureNames.join(', ') })}` : caught;
-}
-
 /**
  * A water's fish: every fish it can give where it stands, each with the tool that catches it, its
  * Fishing level (greyed while no hero has it) and the lure that picks it.
  */
-const FishSection = ({ fish: { skillId, best, rows } }) => {
-    const skill = skillName(skillId);
+const FishSection = ({ fish: { skillId, rows } }) => {
     return (
         <Section data-card-block="fish">
             <Heading>{t('fishing.card.heading')}</Heading>
@@ -583,7 +573,6 @@ const FishSection = ({ fish: { skillId, best, rows } }) => {
                                 kind="item"
                                 id={row.itemId}
                                 subtitle={toolsSpoken(row.toolNames)}
-                                title={fishTip(row, skill, best, getItem(row.itemId)?.name || row.itemId)}
                                 badge={<SkillIcon skillId={skillId} size={16} />}
                                 countText={String(row.level)}
                                 size="sm"

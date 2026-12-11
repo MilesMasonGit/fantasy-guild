@@ -16,8 +16,7 @@
     },
     "matTopBar": {
         "logoText": "Tabletop Guild",
-        "coins": "Coins",
-        "coinsTip": "The guild's coins. Sell items from the Bank to earn them."
+        "coins": "Coins"
     },
     "coins": {
         "amount": { "one": "{amount} coin", "other": "{amount} coins" }
@@ -449,7 +448,6 @@
         },
         "progressScope": "Counts what this world can give",
         "ingredientTip": "Click to open its page in the Encyclopedia",
-        "ingredientBack": "Close the book to come back here",
         "line": {
             "madeAt": "made at",
             "builtOn": "built on",
@@ -1049,10 +1047,7 @@
         "card": {
             "heading": "Fish here",
             "toolsJoin": " or ",
-            "lure": "Lure: {lure}",
-            "tip": "{fish}: caught with a {tools} at {skill} {level}.",
-            "tipOut": "{fish}: caught with a {tools} at {skill} {level}. No hero has {skill} {level} yet (best {best}).",
-            "tipLure": "The {lure} picks it."
+            "lure": "Lure: {lure}"
         }
     },
     "heroSpeech": {
@@ -1270,8 +1265,6 @@
         "secondRecipe": "Second recipe",
         "secondCycleTip": "One round of the second recipe takes this long",
         "requires": "Requires",
-        "toolInHand": "A Hero needs {tool} in hand to work this",
-        "toolNearby": "Needs a {tool} nearby",
         "loot": "Loot",
         "catches": "{hero} catches",
         "toolWithBait": "{tool} with {bait}",

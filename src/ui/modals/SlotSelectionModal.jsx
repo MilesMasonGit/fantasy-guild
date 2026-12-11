@@ -11,6 +11,7 @@ import { useClosing } from '../utils/closing.js';
 import { Play, Plus, Trash2, AlertTriangle, Users, Clock, Save } from 'lucide-react';
 import { KitButton, KIT_BUTTON_TONE } from '../components/base/KitButton.jsx';
 import { PANEL_TITLE_CLASS } from '../components/base/CloseX.jsx';
+import { ScrollingName } from '../components/base/ScrollingName.jsx';
 import { LandingPanel, LandingButton } from '../components/title/LandingPanel.jsx';
 import { continueSlot, firstEmptySlot } from '../components/title/continueSlot.js';
 import { NewGameScreen } from '../components/title/NewGameScreen.jsx';
@@ -272,9 +273,9 @@ export const SlotSelectionModal = ({ isOpen, onSelect, onOpenSettings }) => {
                 <div className="flex-1 min-w-0 flex flex-col gap-1.5">
                     <div className="flex items-center gap-3">
                         <div className="flex-1 flex flex-col min-w-0">
-                            <span className={`text-white font-bold tracking-widest text-sm ${SLOT_NAME_LINE} group-hover:text-gi-primary transition-colors truncate`}>
+                            <ScrollingName hoverOn="[data-save-slot]" className={`text-white font-bold tracking-widest text-sm ${SLOT_NAME_LINE} group-hover:text-gi-primary transition-colors`}>
                                 {guildName ? <span data-slot-guild-name>{guildName}</span> : t('titleScreen.slot', { n: slotNumber })}
-                            </span>
+                            </ScrollingName>
                             <span className="flex flex-wrap items-center gap-x-2 gap-y-1 ui-text-body text-gray-400 uppercase tracking-tighter">
                                 {guildName && <span className="whitespace-nowrap">{t('titleScreen.slot', { n: slotNumber })}</span>}
                                 <span className="whitespace-nowrap">{t('titleScreen.version', { version })}</span>

@@ -171,6 +171,23 @@ describe('the file layer', () => {
         expect(disk.main(0)).toBe('{"n":4}');
     });
 
+    it('a write with its backup sets both, and still does when a newer write replaces it', async () => {
+        await SaveFiles.writeSave(0, '{"n":1}');
+        await SaveFiles.writeSave(0, '{"caughtUp":1}');
+        expect(await SaveFiles.writeSaveAndBackup(0, '{"asLeft":1}', '{"older":1}')).toEqual({ ok: true });
+        expect(disk.main(0)).toBe('{"asLeft":1}');
+        expect(disk.backup(0)).toBe('{"older":1}');
+
+        const release = disk.holdWrites();
+        SaveFiles.writeSave(0, '{"n":2}');
+        SaveFiles.writeSaveAndBackup(0, '{"asLeft":2}', '{"older":2}');
+        SaveFiles.writeSave(0, '{"n":3}', { rollBackup: false });
+        release();
+        await SaveFiles.flush();
+        expect(disk.main(0)).toBe('{"n":3}');
+        expect(disk.backup(0)).toBe('{"older":2}');
+    });
+
     it('re-reading the folder tells the slot screen only when a file changed', async () => {
         const heard = vi.fn();
         const off = SaveFiles.onChange(heard);

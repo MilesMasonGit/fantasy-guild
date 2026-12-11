@@ -7,6 +7,8 @@ import { ENGINE_EVENTS } from '../../../systems/core/engineEvents.js';
 import * as Summons from '../../../systems/board/Summons.js';
 import { lookUpRecipe } from '../encyclopedia/encyclopediaLink.js';
 import { t } from '../../../i18n/index.js';
+import { CARD_TITLE_TEXT } from './cardParts.jsx';
+import { ScrollingName } from '../base/ScrollingName.jsx';
 
 /**
  * The recipe selector's card face, the sibling of the target selector's (`TargetSelector.jsx`): the
@@ -25,20 +27,22 @@ export const RecipeOutput = ({ out }) => {
 export const RecipeName = ({ recipeId, name, sub }) => (
     <span className="flex flex-col min-w-0 leading-tight">
         {recipeId ? (
-            <button
+            <ScrollingName
+                as="button"
                 type="button"
                 data-card-recipe-link={recipeId}
                 data-card-title
-                data-tip={`${name}: ${t('encyclopedia.lookUp')}`}
+                aria-label={`${name}: ${t('encyclopedia.lookUp')}`}
+                textProps={CARD_TITLE_TEXT}
                 onClick={(e) => { e.stopPropagation(); lookUpRecipe(recipeId); }}
-                className="self-stretch min-w-0 ui-text-body font-bold text-white hover:underline cursor-pointer text-left whitespace-nowrap overflow-hidden text-ellipsis"
+                className="self-stretch ui-text-body font-bold text-white hover:underline cursor-pointer text-left"
             >
-                <span data-card-title-text>{name}</span>
-            </button>
+                {name}
+            </ScrollingName>
         ) : (
-            <span data-card-title data-tip={name} className="min-w-0 ui-text-body font-bold text-white whitespace-nowrap overflow-hidden text-ellipsis">
-                <span data-card-title-text>{name}</span>
-            </span>
+            <ScrollingName data-card-title textProps={CARD_TITLE_TEXT} className="ui-text-body font-bold text-white">
+                {name}
+            </ScrollingName>
         )}
         {sub && <span data-card-recipe-sub className="ui-text-small text-gi-muted">{sub}</span>}
     </span>

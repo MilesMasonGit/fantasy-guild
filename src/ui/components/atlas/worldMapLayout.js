@@ -75,30 +75,29 @@ export function nodeBoxes(n, bounds = []) {
 
 const SQRT3 = Math.sqrt(3);
 
-/** How a cell looks: settled, can be settled now, or not yet. */
-export const CELL_LOOK = Object.freeze({ SETTLED: 'settled', READY: 'ready', GREY: 'grey' });
+/** How a cell looks: settled, in reach (beside the guild's land), or beyond reach. */
+export const CELL_LOOK = Object.freeze({ SETTLED: 'settled', REACH: 'reach', GREY: 'grey' });
 
-/** A cell the guild can settle now: its colours muted, between settled and the off grey (picked by eye: at 0.5 it read as settled). */
+/** A cell in reach (beside the guild's land): its colours muted, between settled and the off grey (picked by eye: at 0.5 it read as settled). */
 export const HALF_COLOUR = 'saturate(0.4)';
 
 /** The CSS filter of each look; the pointer over a cell shows it in full colour. */
 export const LOOK_FILTER = Object.freeze({
     [CELL_LOOK.SETTLED]: 'none',
-    [CELL_LOOK.READY]: HALF_COLOUR,
+    [CELL_LOOK.REACH]: HALF_COLOUR,
     [CELL_LOOK.GREY]: GREY_OFF
 });
 
 /**
- * How a cell looks. Settled: full colour. On the frontier, its ring open and the guild able to pay
- * its whole price (items, coins and skill levels): ready, in half colour. Anything else: the off grey.
+ * How a cell looks. Settled: full colour. On the frontier (beside a settled cell): in reach, in half
+ * colour, whether or not the guild can pay its price or may settle its ring yet; the hover says what
+ * is missing. Anything else: the off grey.
  *
- * @param {{ state: string, price?: { met: boolean } }} cell
- * @param {{ ringOpen?: (cell: object) => boolean }} [options] whether the guild may settle the
- *   cell's ring at all: its Guild Hall ring star held (open when left out)
+ * @param {{ state: string }} cell
  */
-export function cellLook(cell, { ringOpen = () => true } = {}) {
+export function cellLook(cell) {
     if (cell.state === CELL_STATE.SETTLED) return CELL_LOOK.SETTLED;
-    if (cell.state === CELL_STATE.FRONTIER && cell.price?.met && ringOpen(cell)) return CELL_LOOK.READY;
+    if (cell.state === CELL_STATE.FRONTIER) return CELL_LOOK.REACH;
     return CELL_LOOK.GREY;
 }
 
