@@ -116,13 +116,37 @@ export function undoSince() {
  * @returns {Promise<boolean>}
  */
 export function undoLast() {
-    if (!restoring) restoring = writeUndoBack().finally(() => { restoring = null; });
+    if (!restoring) restoring = writeUndoBack(() => SaveManager.restoreAndReload(undo.slot, undo.json)).finally(() => { restoring = null; });
     return restoring;
 }
 
-async function writeUndoBack() {
+/**
+ * Leave the last shown catch-up for later (the summary's X): the save from before it goes back to
+ * its slot as it was stored, date and all, and the page reloads to the title, so loading the slot
+ * again plays the time away again (`SaveManager.restoreAndReturnToTitle`). With nothing to put
+ * back, the catch-up is kept and saved, and the page still goes to the title. Resolves true once
+ * the page is reloading, false when the write failed (it can be tried again); a call while one is
+ * being written gets that one's answer.
+ * @returns {Promise<boolean>}
+ */
+export function leaveForLater() {
+    if (!restoring) {
+        restoring = (undo
+            ? writeUndoBack(() => SaveManager.restoreAndReturnToTitle(undo.slot, undo.json))
+            : keepAndLeave()
+        ).finally(() => { restoring = null; });
+    }
+    return restoring;
+}
+
+async function keepAndLeave() {
+    keepCatchUp();
+    return SaveManager.saveAndReturnToTitle();
+}
+
+async function writeUndoBack(write) {
     if (!undo) return false;
-    const written = await SaveManager.restoreAndReload(undo.slot, undo.json);
+    const written = await write();
     if (written) forgetUndo();
     return written;
 }

@@ -119,8 +119,8 @@
         "heroes": "Heroes",
         "playtime": "Total playtime",
         "lastSaved": "Last saved",
-        "awayTip": "Time away, played when you load (last saved {ago})",
-        "awayMax": "{time} (max)",
+        "awayTip": "Time away, played when you load, up to {limit} (last saved {ago})",
+        "awayUnderMinute": "<1m",
         "unknown": "Unknown",
         "openSavesFolder": "Open saves folder",
         "savesFolderTip": "Each save is a file here: {path}"
@@ -731,12 +731,9 @@
     },
     "catchUp": {
         "title": "While you were away",
-        "away": "You were away {time}",
-        "ringTip": "A full ring is {limit} away, the most time that is caught up",
         "items": {
             "title": "Items",
-            "empty": "No items gained or spent.",
-            "tip": "{name} {amount}"
+            "empty": "No items gained or spent."
         },
         "news": {
             "heroesEmpty": "No level-ups or fights.",
@@ -756,11 +753,7 @@
             "eventsEmpty": "No events.",
             "ongoingEvents": "Ongoing events",
             "pastEvents": "Past events",
-            "kills": "Fights",
-            "killTip": {
-                "one": "Defeated {enemy} once",
-                "other": "Defeated {enemy} {count} times"
-            }
+            "kills": "Fights"
         },
         "buttons": {
             "return": "Return to the Guild",
@@ -780,6 +773,7 @@
         },
         "undoSince": "Load as I left it goes back {time}, to before an earlier time away.",
         "undoFailed": "Could not load the game as you left it. You can try again.",
+        "leaveFailed": "Could not go back to the main menu. You can try again.",
         "offeredAgain": "You closed the game before choosing, so here it is again.",
         "undoGone": "The save from before your time away is gone, so Load as I left it cannot be offered."
     },

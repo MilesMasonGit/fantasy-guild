@@ -1,19 +1,23 @@
-// The time away a save slot has built up, in the away summary's own words.
+// The time away a save slot has built up, as the away summary's ring showed it.
 
-import { elapsedText, lengthText } from '../../../utils/Formatters.js';
+import { awayText } from '../../../utils/Formatters.js';
 import { CATCH_UP } from '../../../config/loopConstants.js';
 import { t } from '../../../i18n/index.js';
 
 /**
- * How long since slot `info` was saved, as the summary says it (`3h 12m`), or null for an
- * empty or damaged slot or one with no save time. ⚠️ Only `CATCH_UP.CAP_MS` is ever played, so
- * past it the slot reads the cap with "(max)", which is what loading it gives.
+ * How long since slot `info` was saved, as loading it would catch up: `{ ms, fraction, text }`,
+ * `ms` never past `CATCH_UP.CAP_MS` (only that much is ever played), `fraction` of that limit (the
+ * ring's fill), `text` in the summary's words (`3h 12m`, `24h`). Under `CATCH_UP.SHOW_GAP_MS` a
+ * load plays nothing, and it reads `<1m`. Null for an empty or damaged slot or one with no save time.
  */
-export function slotAwayText(info, now = Date.now()) {
+export function slotAway(info, now = Date.now()) {
     if (!info || info.damaged) return null;
     const savedAt = Number(info.lastSavedAt);
     if (!(savedAt > 0)) return null;
-    const away = Math.max(0, now - savedAt);
-    if (away > CATCH_UP.CAP_MS) return t('titleScreen.awayMax', { time: lengthText(CATCH_UP.CAP_MS) });
-    return elapsedText(away);
+    const ms = Math.min(CATCH_UP.CAP_MS, Math.max(0, now - savedAt));
+    return {
+        ms,
+        fraction: ms / CATCH_UP.CAP_MS,
+        text: ms < CATCH_UP.SHOW_GAP_MS ? t('titleScreen.awayUnderMinute') : awayText(ms)
+    };
 }

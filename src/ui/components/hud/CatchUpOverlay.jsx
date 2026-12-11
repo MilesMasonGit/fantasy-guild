@@ -14,17 +14,17 @@ import { CombatGlyph } from '../combat/CombatGlyph.jsx';
 import { GLYPH_COLOUR } from '../combat/combatGlyphs.js';
 import { t } from '../../../i18n/index.js';
 import { summaryView, catchUpTitle } from './catchUpSummary.js';
-import { countFull, copiesText, elapsedText, awayWords } from '../../../utils/Formatters.js';
-import { CATCH_UP } from '../../../config/loopConstants.js';
+import { copiesText, elapsedText } from '../../../utils/Formatters.js';
 
 /**
  * While a catch-up plays (`CatchUp.run`, a closed game's time away or a sleeping PC), a loading
  * bar covers the game; when it ends, "While you were away" says what happened, in three columns:
- * the time away as a ring and the items on the left, level-ups and fights by hero in the centre,
- * the events on the right. Only catch-ups long enough to `show`; a silent one
- * shows nothing. Each of its two buttons asks first: "Return to the Guild" (or Esc) keeps the
- * catch-up, "Load as I left it" turns it down (`CatchUp.undoLast`); if that write fails the
- * summary stays, says so, and can try again. When the undo goes back past an earlier time away (a
+ * level-ups and fights by hero on the left, the items in the centre, the events on the right. The
+ * time away itself shows on the title's save slots. Only catch-ups long enough to `show`; a silent
+ * one shows nothing. Each of its two buttons asks first: "Return to the Guild" keeps the catch-up,
+ * "Load as I left it" turns it down (`CatchUp.undoLast`); if that write fails the summary stays,
+ * says so, and can try again. The X (and Esc) asks nothing, since it loses nothing: it leaves the
+ * catch-up for later and goes to the title (`CatchUp.leaveForLater`). When the undo goes back past an earlier time away (a
  * second absence while the summary was open), the summary says how far. Closing the game is not an
  * answer: the next start shows the same summary again (`CATCH_UP_OFFERED_AGAIN`), and says so.
  *
@@ -41,6 +41,8 @@ export function CatchUpOverlay() {
     const [restoring, setRestoring] = useState(false);
     /** The last "Load as I left it" could not write the save back; it can be tried again. */
     const [undoFailed, setUndoFailed] = useState(false);
+    /** The last X could not put the save back for later; it can be tried again. */
+    const [leaveFailed, setLeaveFailed] = useState(false);
 
     useEffect(() => {
         const offStart = EventBus.subscribe(ENGINE_EVENTS.CATCH_UP_STARTED, ({ awayMs, show } = {}) => {
@@ -48,6 +50,7 @@ export function CatchUpOverlay() {
             setResult(null);
             setAsking(null);
             setUndoFailed(false);
+            setLeaveFailed(false);
             setRun({ awayMs, fraction: 0 });
         }, UI_LISTENER);
         const offProgress = EventBus.subscribe(ENGINE_EVENTS.CATCH_UP_PROGRESS, ({ fraction, show } = {}) => {
@@ -59,6 +62,7 @@ export function CatchUpOverlay() {
             setRun(null);
             setAsking(null);
             setUndoFailed(false);
+            setLeaveFailed(false);
             setResult(finished);
         }, UI_LISTENER);
         const offAgain = EventBus.subscribe(ENGINE_EVENTS.CATCH_UP_OFFERED_AGAIN, ({ result: again } = {}) => {
@@ -66,6 +70,7 @@ export function CatchUpOverlay() {
             setRun(null);
             setAsking(null);
             setUndoFailed(false);
+            setLeaveFailed(false);
             setResult({ ...again, again: true });
         }, UI_LISTENER);
         return () => { offStart(); offProgress(); offFinish(); offAgain(); };
@@ -99,10 +104,28 @@ export function CatchUpOverlay() {
         setUndoFailed(true);
     };
 
-    // Esc is Return to the Guild's key, so it asks the same question; while a question is asked,
-    // Esc only cancels it. Nothing underneath hears it.
+    const leave = async () => {
+        if (restoring) return;
+        setRestoring(true);
+        setAsking(null);
+        setUndoFailed(false);
+        setLeaveFailed(false);
+        let gone = false;
+        try {
+            gone = await CatchUp.leaveForLater();
+        } catch (err) {
+            console.error('[CatchUpOverlay] Leaving for the main menu failed', err);
+        }
+        if (gone) return;                          // the page reloads to the title
+        setRestoring(false);
+        setLeaveFailed(true);
+    };
+
+    // Esc is the X's key; while a question is asked, Esc only cancels it. Nothing underneath hears it.
     useClosing(!!result && !run, () => {
-        if (!restoring) setAsking(a => (a ? null : 'return'));
+        if (restoring) return;
+        if (asking) setAsking(null);
+        else leave();
     }, { kind: CLOSES.BIG });
 
     if (!run && !result) return null;
@@ -120,6 +143,8 @@ export function CatchUpOverlay() {
                         asking={asking}
                         restoring={restoring}
                         undoFailed={undoFailed}
+                        leaveFailed={leaveFailed}
+                        onLeave={leave}
                         onClose={close}
                         onAsk={setAsking}
                         onCancel={() => setAsking(null)}
@@ -193,7 +218,7 @@ function Section({ id, title, enter, children }) {
 }
 
 /** One Item Bar (the Token inspection's) per `{ [idKey]: id, name, count }`. */
-function CountBars({ rows, idKey, idAttr, kind, sign, enter, tip }) {
+function CountBars({ rows, idKey, idAttr, kind, sign, enter }) {
     return rows.map(row => {
         const e = enter();
         return (
@@ -206,7 +231,6 @@ function CountBars({ rows, idKey, idAttr, kind, sign, enter, tip }) {
                 amount={row.count}
                 sign={sign}
                 size="sm"
-                title={tip?.(row)}
                 className={e.className}
                 style={e.style}
             />
@@ -216,12 +240,10 @@ function CountBars({ rows, idKey, idAttr, kind, sign, enter, tip }) {
 
 const netSign = (n) => (n > 0 ? '+' : n < 0 ? '−' : '±');
 const netColour = (n) => (n > 0 ? 'text-gi-success' : n < 0 ? 'text-gi-danger' : 'text-gi-muted');
-/** The hover's amount: copies for a gain, the minus kept for a loss so it never reads as gained. */
-const tipAmount = (n) => (n > 0 ? copiesText(n) : `${netSign(n)}${countFull(Math.abs(n))}`);
 
 /**
  * The items, each once, its net change in green or red (`itemChanges` says how the mat and the
- * Bank add up). The hover is just the name and the amount, not the item's full tooltip.
+ * Bank add up).
  */
 function ItemRows({ rows, enter }) {
     return rows.map(row => {
@@ -238,59 +260,11 @@ function ItemRows({ rows, enter }) {
                 sign={netSign(row.net)}
                 countClassName={netColour(row.net)}
                 size="sm"
-                title={t('catchUp.items.tip', { name: row.name, amount: tipAmount(row.net) })}
                 className={e.className}
                 style={e.style}
             />
         );
     });
-}
-
-/** The ring's measures, in CSS pixels. */
-const RING = Object.freeze({ SIZE: 104, STROKE: 9 });
-
-/**
- * The time away as a ring that fills up to the limit of time caught up (a full ring is the whole
- * limit), the time in its middle; under it, any time past the limit that was skipped.
- */
-function AwayRing({ view }) {
-    const r = (RING.SIZE - RING.STROKE) / 2;
-    const round = 2 * Math.PI * r;
-    const fraction = Math.min(1, Math.max(0, view.awayFraction || 0));
-    return (
-        <div data-summary-ring={Math.round(fraction * 1000) / 1000} className="flex flex-col items-center gap-1 pb-2">
-            <div
-                role="img"
-                aria-label={t('catchUp.away', { time: view.awayText })}
-                data-tip={t('catchUp.ringTip', { limit: awayWords(CATCH_UP.CAP_MS) })}
-                className="relative"
-                style={{ width: RING.SIZE, height: RING.SIZE }}
-            >
-                <svg width={RING.SIZE} height={RING.SIZE} viewBox={`0 0 ${RING.SIZE} ${RING.SIZE}`} aria-hidden="true">
-                    <circle cx={RING.SIZE / 2} cy={RING.SIZE / 2} r={r} fill="rgba(0,0,0,0.35)" stroke="rgba(255,255,255,0.12)" strokeWidth={RING.STROKE} />
-                    {fraction > 0 && (
-                        <circle
-                            data-summary-ring-fill
-                            cx={RING.SIZE / 2}
-                            cy={RING.SIZE / 2}
-                            r={r}
-                            fill="none"
-                            stroke="currentColor"
-                            strokeWidth={RING.STROKE}
-                            strokeDasharray={round}
-                            strokeDashoffset={round * (1 - fraction)}
-                            transform={`rotate(-90 ${RING.SIZE / 2} ${RING.SIZE / 2})`}
-                            className="text-gi-gold"
-                        />
-                    )}
-                </svg>
-                <div data-summary-away className="absolute inset-0 flex items-center justify-center ui-text-title font-bold text-white">
-                    {view.awayText}
-                </div>
-            </div>
-            {view.droppedText && <div data-summary-dropped className="px-1 text-center ui-text-body text-white/60">{view.droppedText}</div>}
-        </div>
-    );
 }
 
 /** One hero's rows under their name, inside a section. A group with no hero has no name. */
@@ -343,7 +317,7 @@ function undoReachMs(result) {
     return Math.max(0, Date.now() - since);
 }
 
-function Summary({ result, asking, restoring, undoFailed, onClose, onAsk, onCancel, onUndo }) {
+function Summary({ result, asking, restoring, undoFailed, leaveFailed, onLeave, onClose, onAsk, onCancel, onUndo }) {
     const view = summaryView(result);
     const enter = useRowEntrance();
     const undoable = CatchUp.canUndo();
@@ -358,59 +332,29 @@ function Summary({ result, asking, restoring, undoFailed, onClose, onAsk, onCanc
             kind={FRAME_KIND.CHAMFER}
             backdrop="away"
             data-catch-up-summary
+            data-summary-away={view.awayText}
             role="dialog"
             aria-label={t('catchUp.title')}
             className="w-[64rem] max-w-full"
             frameClassName="max-h-[85vh] flex flex-col ui-text-title leading-snug text-white"
         >
             <div data-summary-header className="relative px-3 pt-2.5 pb-1.5 shrink-0 text-center">
-                {/* The X asks what Return to the Guild (and Escape) asks. */}
                 <CloseX
                     data-summary-x
-                    label={t('catchUp.buttons.return')}
-                    onClick={() => { if (!restoring) onAsk('return'); }}
+                    label={t('settings.mainMenu')}
+                    onClick={onLeave}
+                    disabled={restoring}
                     className="absolute top-1.5 right-1.5"
                 />
                 <div role="heading" aria-level={2} data-panel-title className={PANEL_TITLE_CLASS}>{t('catchUp.title')}</div>
                 {result.again && <div data-summary-again className="text-white/60">{t('catchUp.offeredAgain')}</div>}
                 {reach && <div data-summary-undo-since className="text-white/60">{t('catchUp.undoSince', { time: reach })}</div>}
                 {result.again && !undoable && <div data-summary-undo-gone className="text-white/60">{t('catchUp.undoGone')}</div>}
+                {view.droppedText && <div data-summary-dropped className="text-white/60">{view.droppedText}</div>}
+                {leaveFailed && <div data-summary-leave-failed role="alert" className="text-gi-danger">{t('catchUp.leaveFailed')}</div>}
             </div>
 
             <div data-summary-body className="min-h-0 grid grid-cols-3 grid-rows-[minmax(0,1fr)] border-t border-white/10 pt-1.5">
-                <Column id="items">
-                    <AwayRing view={view} />
-                    <Section id="items" title={t('catchUp.items.title')} enter={enter}>
-                        {view.items.length > 0
-                            ? <ItemRows rows={view.items} enter={enter} />
-                            : <Empty>{t('catchUp.items.empty')}</Empty>}
-                    </Section>
-                    {view.finds.length > 0 && (
-                        <Section id="finds" title={t('catchUp.news.finds')} enter={enter}>
-                            <CountBars rows={view.finds} idKey="itemId" idAttr="data-item-id" kind="item" sign="+" enter={enter} />
-                        </Section>
-                    )}
-                    {['bankFull', 'stackFull'].map(id => view[id].length > 0 && (
-                        <Section key={id} id={id} title={t(`catchUp.news.${id}`)} enter={enter}>
-                            {view[id].map(r => {
-                                const e = enter();
-                                return (
-                                    <EntityRibbon
-                                        key={r.itemId}
-                                        data-item-id={r.itemId}
-                                        kind="item"
-                                        id={r.itemId}
-                                        name={r.name}
-                                        size="sm"
-                                        className={e.className}
-                                        style={e.style}
-                                    />
-                                );
-                            })}
-                        </Section>
-                    ))}
-                </Column>
-
                 <Column id="heroes">
                     {view.levelUps.length === 0 && view.fights.length === 0 && view.broken.length === 0
                         && view.recipes.length === 0 && view.mastery.length === 0 && (
@@ -453,7 +397,6 @@ function Summary({ result, asking, restoring, undoFailed, onClose, onAsk, onCanc
                                         kind="token"
                                         sign="×"
                                         enter={enter}
-                                        tip={r => t('catchUp.news.killTip', { enemy: r.name, count: r.count })}
                                     />
                                     {group.knockout && (() => {
                                         const e = enter();
@@ -536,6 +479,38 @@ function Summary({ result, asking, restoring, undoFailed, onClose, onAsk, onCanc
                             })}
                         </Section>
                     )}
+                </Column>
+
+                <Column id="items">
+                    <Section id="items" title={t('catchUp.items.title')} enter={enter}>
+                        {view.items.length > 0
+                            ? <ItemRows rows={view.items} enter={enter} />
+                            : <Empty>{t('catchUp.items.empty')}</Empty>}
+                    </Section>
+                    {view.finds.length > 0 && (
+                        <Section id="finds" title={t('catchUp.news.finds')} enter={enter}>
+                            <CountBars rows={view.finds} idKey="itemId" idAttr="data-item-id" kind="item" sign="+" enter={enter} />
+                        </Section>
+                    )}
+                    {['bankFull', 'stackFull'].map(id => view[id].length > 0 && (
+                        <Section key={id} id={id} title={t(`catchUp.news.${id}`)} enter={enter}>
+                            {view[id].map(r => {
+                                const e = enter();
+                                return (
+                                    <EntityRibbon
+                                        key={r.itemId}
+                                        data-item-id={r.itemId}
+                                        kind="item"
+                                        id={r.itemId}
+                                        name={r.name}
+                                        size="sm"
+                                        className={e.className}
+                                        style={e.style}
+                                    />
+                                );
+                            })}
+                        </Section>
+                    ))}
                 </Column>
 
                 <Column id="events">

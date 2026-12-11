@@ -3,21 +3,30 @@ import { SaveManager } from '../../systems/core/SaveManager.js';
 import { EventBus, UI_LISTENER } from '../../systems/core/EventBus.js';
 import { ENGINE_EVENTS } from '../../systems/core/engineEvents.js';
 import * as NotificationSystem from '../../systems/core/NotificationSystem.js';
-import { formatTimeAgo, elapsedText } from '../../utils/Formatters.js';
+import { formatTimeAgo, elapsedText, awayWords } from '../../utils/Formatters.js';
+import { CATCH_UP } from '../../config/loopConstants.js';
 import { cn } from '../utils/cn.js';
 import { useEscapeLayer } from '../utils/escapeLayers.js';
 import { useClosing } from '../utils/closing.js';
-import { Play, Plus, Trash2, AlertTriangle, Users, Clock, Save, Hourglass } from 'lucide-react';
+import { Play, Plus, Trash2, AlertTriangle, Users, Clock, Save } from 'lucide-react';
 import { KitButton, KIT_BUTTON_TONE } from '../components/base/KitButton.jsx';
 import { PANEL_TITLE_CLASS } from '../components/base/CloseX.jsx';
 import { LandingPanel, LandingButton } from '../components/title/LandingPanel.jsx';
 import { continueSlot, firstEmptySlot } from '../components/title/continueSlot.js';
 import { NewGameScreen } from '../components/title/NewGameScreen.jsx';
 import { LandingSceneLayer } from '../components/title/LandingSceneLayer.jsx';
-import { slotAwayText } from '../components/title/slotAway.js';
+import { slotAway } from '../components/title/slotAway.js';
+import { AwayRing } from '../components/title/AwayRing.jsx';
 import { SaveFolderButton, useSaveFilesWatch } from '../components/title/SaveFolderButton.jsx';
 import { t } from '../../i18n/index.js';
 import { onPoll } from '../components/board/frameClock.js';
+
+/**
+ * A slot's name line, a whole pixel tall: `text-sm`'s own line height at the game's 18 px is
+ * 25.7 px, which left the Load panel's foot between pixels. The slot buttons' `text-xs` gets
+ * `leading-[22px]` for the same reason (21.3 px), so their frames sit on whole pixels.
+ */
+const SLOT_NAME_LINE = 'leading-[26px]';
 
 /** A save slot's row: no box (UI_STYLE "rows are never boxed"); the list draws faint lines between. */
 const ROW = 'relative flex items-center px-2 py-3 w-full';
@@ -43,9 +52,12 @@ function useSlotMessage(active) {
 
 /**
  * Whether a slot's time away replaces its last-saved stat (true) or stands beside it (false). The
- * two say the same span in different words; replaced, the away stat's tip keeps the last save.
+ * two say the same span in different words; replaced, the away ring's tip keeps the last save.
  */
 export const AWAY_REPLACES_LAST_SAVED = true;
+
+/** A slot's away ring, whole CSS pixels: as tall as the slot's two lines of words and its stats. */
+export const SLOT_RING = Object.freeze({ SIZE: 52, STROKE: 5 });
 
 /** The panel's two views: the menu, and the three slots (Load). */
 const VIEW = Object.freeze({ MENU: 'menu', LOAD: 'load' });
@@ -162,17 +174,17 @@ export const SlotSelectionModal = ({ isOpen, onSelect, onOpenSettings }) => {
                     <div className="text-red-400 ui-text-body font-bold uppercase tracking-widest flex items-center gap-1 mr-1">
                         <AlertTriangle size={14} /> {t('titleScreen.deleteConfirm')}
                     </div>
-                    <KitButton tone={KIT_BUTTON_TONE.DANGER} onClick={() => handleDelete(index)} buttonClassName="py-1 px-3 text-xs">
+                    <KitButton tone={KIT_BUTTON_TONE.DANGER} onClick={() => handleDelete(index)} buttonClassName="py-1 px-3 text-xs leading-[22px]">
                         {t('common.confirm')}
                     </KitButton>
-                    <KitButton tone={KIT_BUTTON_TONE.PLAIN} onClick={() => setDeleteAttemptIndex(null)} className="ml-1 mr-1" buttonClassName="py-1 px-3 text-xs">
+                    <KitButton tone={KIT_BUTTON_TONE.PLAIN} onClick={() => setDeleteAttemptIndex(null)} className="ml-1 mr-1" buttonClassName="py-1 px-3 text-xs leading-[22px]">
                         {t('common.cancel')}
                     </KitButton>
                 </>
             ) : (
                 <>
                     {load && (
-                        <KitButton onClick={() => handleSelect(index)} buttonClassName="gap-2 py-1.5 px-5 tracking-widest uppercase text-xs">
+                        <KitButton onClick={() => handleSelect(index)} buttonClassName="gap-2 py-1.5 px-5 tracking-widest uppercase text-xs leading-[22px]">
                             <Play size={14} /> {t('titleScreen.load')}
                         </KitButton>
                     )}
@@ -200,10 +212,10 @@ export const SlotSelectionModal = ({ isOpen, onSelect, onOpenSettings }) => {
             return (
                 <div key={index} data-save-slot={slotNumber} data-slot-state="empty" className={cn(ROW, 'gap-3', HOVER_ROW)}>
                     <div className="flex flex-col min-w-0">
-                        <span className="text-gray-400 font-bold uppercase tracking-widest text-sm">{t('titleScreen.slotEmpty', { n: slotNumber })}</span>
+                        <span className={`text-gray-400 font-bold uppercase tracking-widest text-sm ${SLOT_NAME_LINE}`}>{t('titleScreen.slotEmpty', { n: slotNumber })}</span>
                         <span className="ui-text-body text-gray-500 uppercase tracking-widest">{t('titleScreen.noSave')}</span>
                     </div>
-                    <KitButton onClick={() => setNewGameSlot(index)} className="ml-auto mr-1 shrink-0" buttonClassName="gap-2 py-1.5 px-4 tracking-widest uppercase text-xs" data-slot-new-game>
+                    <KitButton onClick={() => setNewGameSlot(index)} className="ml-auto mr-1 shrink-0" buttonClassName="gap-2 py-1.5 px-4 tracking-widest uppercase text-xs leading-[22px]" data-slot-new-game>
                         <Plus size={16} /> {t('titleScreen.newGame')}
                     </KitButton>
                 </div>
@@ -214,7 +226,7 @@ export const SlotSelectionModal = ({ isOpen, onSelect, onOpenSettings }) => {
             return (
                 <div key={index} data-save-slot={slotNumber} data-slot-state="damaged" className={cn(ROW, 'gap-3', rowLook)}>
                     <div className="flex flex-col min-w-0">
-                        <span className="text-red-400 font-bold uppercase tracking-widest text-sm">{t('titleScreen.slotDamaged', { n: slotNumber })}</span>
+                        <span className={`text-red-400 font-bold uppercase tracking-widest text-sm ${SLOT_NAME_LINE}`}>{t('titleScreen.slotDamaged', { n: slotNumber })}</span>
                         <span className="ui-text-body text-gray-400">{t('titleScreen.damagedHint')}</span>
                     </div>
                     {slotButtons(index, isPendingDelete)}
@@ -227,7 +239,7 @@ export const SlotSelectionModal = ({ isOpen, onSelect, onOpenSettings }) => {
                 <div key={index} data-save-slot={slotNumber} data-slot-state="outdated" className={cn(ROW, 'flex-col items-stretch gap-1', rowLook)}>
                     <div className="flex items-center gap-3">
                         <div className="flex flex-col min-w-0">
-                            <span className="text-red-400 font-bold uppercase tracking-widest text-sm">{t('titleScreen.slotOutdated', { n: slotNumber })}</span>
+                            <span className={`text-red-400 font-bold uppercase tracking-widest text-sm ${SLOT_NAME_LINE}`}>{t('titleScreen.slotOutdated', { n: slotNumber })}</span>
                             <span className="ui-text-body text-gray-400">
                                 {slotInfo.guildName && <span data-slot-guild-name className="mr-2">{slotInfo.guildName}</span>}
                                 <span className="uppercase tracking-tighter text-gray-500">{t('titleScreen.version', { version: slotInfo.version })}</span>
@@ -242,36 +254,46 @@ export const SlotSelectionModal = ({ isOpen, onSelect, onOpenSettings }) => {
 
         const { guildName, heroCount, playtime, lastSavedAt, version, isLastActive } = slotInfo;
         const timeAgo = lastSavedAt ? formatTimeAgo(lastSavedAt) : t('titleScreen.unknown');
-        const away = slotAwayText(slotInfo, now);
+        const away = slotAway(slotInfo, now);
+        const awayTip = t('titleScreen.awayTip', { ago: timeAgo, limit: awayWords(CATCH_UP.CAP_MS) });
 
         return (
-            <div key={index} data-save-slot={slotNumber} data-slot-state="filled" className={cn(ROW, 'flex-col items-stretch gap-1.5 group', rowLook)}>
-                <div className="flex items-center gap-3">
-                    <div className="flex-1 flex flex-col min-w-0">
-                        <span className="text-white font-bold tracking-widest text-sm group-hover:text-gi-primary transition-colors truncate">
-                            {guildName ? <span data-slot-guild-name>{guildName}</span> : t('titleScreen.slot', { n: slotNumber })}
-                        </span>
-                        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 ui-text-body text-gray-400 uppercase tracking-tighter">
-                            {guildName && <span className="whitespace-nowrap">{t('titleScreen.slot', { n: slotNumber })}</span>}
-                            <span className="whitespace-nowrap">{t('titleScreen.version', { version })}</span>
-                            {isLastActive && !isPendingDelete && (
-                                <span className="bg-gi-primary text-black px-1.5 ui-text-small font-bold uppercase tracking-widest whitespace-nowrap">
-                                    {t('titleScreen.lastPlayed')}
-                                </span>
-                            )}
-                        </span>
+            <div key={index} data-save-slot={slotNumber} data-slot-state="filled" className={cn(ROW, 'gap-2 group', rowLook)}>
+                {away && (
+                    <AwayRing
+                        away={away}
+                        size={SLOT_RING.SIZE}
+                        stroke={SLOT_RING.STROKE}
+                        label={awayTip}
+                        tip={awayTip}
+                        textClassName="ui-text-small"
+                    />
+                )}
+                <div className="flex-1 min-w-0 flex flex-col gap-1.5">
+                    <div className="flex items-center gap-3">
+                        <div className="flex-1 flex flex-col min-w-0">
+                            <span className={`text-white font-bold tracking-widest text-sm ${SLOT_NAME_LINE} group-hover:text-gi-primary transition-colors truncate`}>
+                                {guildName ? <span data-slot-guild-name>{guildName}</span> : t('titleScreen.slot', { n: slotNumber })}
+                            </span>
+                            <span className="flex flex-wrap items-center gap-x-2 gap-y-1 ui-text-body text-gray-400 uppercase tracking-tighter">
+                                {guildName && <span className="whitespace-nowrap">{t('titleScreen.slot', { n: slotNumber })}</span>}
+                                <span className="whitespace-nowrap">{t('titleScreen.version', { version })}</span>
+                                {isLastActive && !isPendingDelete && (
+                                    <span className="bg-gi-primary text-black px-1.5 ui-text-small font-bold uppercase tracking-widest whitespace-nowrap">
+                                        {t('titleScreen.lastPlayed')}
+                                    </span>
+                                )}
+                            </span>
+                        </div>
+                        {slotButtons(index, isPendingDelete)}
                     </div>
-                    {slotButtons(index, isPendingDelete)}
-                </div>
-                <div className="flex items-center gap-4 ui-text-body text-gray-300">
-                    <SlotStat stat="heroes" icon={Users} label={t('titleScreen.heroes')}>{heroCount || 0}</SlotStat>
-                    <SlotStat stat="playtime" icon={Clock} label={t('titleScreen.playtime')}>{elapsedText(playtime)}</SlotStat>
-                    {(!AWAY_REPLACES_LAST_SAVED || !away) && (
-                        <SlotStat stat="saved" icon={Save} label={t('titleScreen.lastSaved')}>{timeAgo}</SlotStat>
-                    )}
-                    {away && (
-                        <SlotStat stat="away" icon={Hourglass} label={t('titleScreen.awayTip', { ago: timeAgo })}>{away}</SlotStat>
-                    )}
+                    <div className="flex items-center gap-4 ui-text-body text-gray-300">
+                        <SlotStat stat="heroes" icon={Users} label={t('titleScreen.heroes')}>{heroCount || 0}</SlotStat>
+                        <SlotStat stat="playtime" icon={Clock} label={t('titleScreen.playtime')}>{elapsedText(playtime)}</SlotStat>
+                        {(!AWAY_REPLACES_LAST_SAVED || !away) && (
+                            <SlotStat stat="saved" icon={Save} label={t('titleScreen.lastSaved')}>{timeAgo}</SlotStat>
+                        )}
+                    </div>
                 </div>
             </div>
         );

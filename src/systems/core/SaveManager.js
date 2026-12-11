@@ -583,26 +583,8 @@ export const SaveManager = {
             // ⚠️ The backup is the copy being written back: rolled first, a write that then fails
             // would leave it nowhere but in memory, and the next start could not offer it.
             const keepBackup = this.hasUnanswered(slotIndex) && this.unanswered.backup === 'keep';
-            this.suspendSaving();
-            if (this.autoSaveTimer) {
-                clearInterval(this.autoSaveTimer);
-                this.autoSaveTimer = null;
-            }
-            if (SaveFiles.isActive()) {
-                const { ok, error } = await SaveFiles.writeSave(slotIndex, JSON.stringify(data), { rollBackup: !keepBackup });
-                if (!ok) throw error ?? new Error('the save file was not written');
-            } else {
-                const slotKey = this.getSlotKey(slotIndex);
-                const previous = localStorage.getItem(slotKey);
-                if (previous && !keepBackup) {
-                    try {
-                        localStorage.setItem(SlotHelper.getBackupKey(slotIndex), previous);
-                    } catch {
-                        // Backup is best-effort, as in `save`.
-                    }
-                }
-                localStorage.setItem(slotKey, JSON.stringify(data));
-            }
+            const writing = this.writeBack(slotIndex, JSON.stringify(data), { rollBackup: !keepBackup });
+            if (writing) await writing;
             sessionStorage.setItem(RESUME_SLOT_KEY, String(slotIndex));
         } catch (err) {
             this.restoreFailed(err);
@@ -610,6 +592,63 @@ export const SaveManager = {
         }
         this.reloadPage();
         return true;
+    },
+
+    /**
+     * The away summary's X: write `json` (the save from before the catch-up, as stored) back to
+     * `slotIndex` exactly as it was, its date kept, so the time away is played again on the next
+     * load, then reload to the title. Nothing is saved after this, as in `restoreAndReload`.
+     * The backup is never rolled: it holds the game as left or an older save, never the caught-up one.
+     * @returns {Promise<boolean>} whether it was written (the page is reloading); false if it could
+     *          not be (the page stays, and the game saves again)
+     */
+    async restoreAndReturnToTitle(slotIndex, json) {
+        try {
+            let text = json;
+            const data = JSON.parse(json);
+            if (data && typeof data === 'object' && MARK_KEY in data) {
+                delete data[MARK_KEY];
+                text = JSON.stringify(data);
+            }
+            const writing = this.writeBack(slotIndex, text, { rollBackup: false });
+            if (writing) await writing;
+        } catch (err) {
+            console.error('[SaveManager] Could not put the save from before the catch-up back:', err);
+            this.resumeSaving();
+            this.startAutoSave();
+            return false;
+        }
+        this.reloadPage();
+        return true;
+    },
+
+    /**
+     * Stop every later save, then write `text` to `slotIndex`. A browser writes before this returns
+     * (null) and throws when it cannot; the desktop build returns the write, which rejects when the
+     * file is not written. ⚠️ Not async: a browser's write and the reload after it stay in one go.
+     */
+    writeBack(slotIndex, text, { rollBackup }) {
+        this.suspendSaving();
+        if (this.autoSaveTimer) {
+            clearInterval(this.autoSaveTimer);
+            this.autoSaveTimer = null;
+        }
+        if (SaveFiles.isActive()) {
+            return SaveFiles.writeSave(slotIndex, text, { rollBackup }).then(({ ok, error }) => {
+                if (!ok) throw error ?? new Error('the save file was not written');
+            });
+        }
+        const slotKey = this.getSlotKey(slotIndex);
+        const previous = localStorage.getItem(slotKey);
+        if (previous && rollBackup) {
+            try {
+                localStorage.setItem(SlotHelper.getBackupKey(slotIndex), previous);
+            } catch {
+                // Backup is best-effort, as in `save`.
+            }
+        }
+        localStorage.setItem(slotKey, text);
+        return null;
     },
 
     /** "Load as I left it" could not write the save back: the game goes on, saving again. */
