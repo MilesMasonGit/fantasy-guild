@@ -129,7 +129,7 @@ describe('⭐ the drawers', () => {
         expect(renders.of('ShopContents')).toBe(0);
         expect(renders.of('ShopCardBody')).toBe(0);
         expect(renders.of('ArrowScrollList')).toBe(0);
-        expect(renders.of('PricePill')).toBe(0);
+        expect(renders.of('ItemCostLine')).toBe(0);
     });
 
     it('the Bank: a drag elsewhere redraws no item tile and no tab', () => {

@@ -1,0 +1,36 @@
+{
+  "1920x1080": {
+    "drawerTop": 453,
+    "drawerHeight": 627,
+    "windowHeight": 1080,
+    "coveredPct": 58.1,
+    "listWidth": 1732,
+    "cards": 6,
+    "card": {
+      "width": 220,
+      "height": 442
+    },
+    "fullyVisible": 6,
+    "problems": [],
+    "nameLines": 2,
+    "costLineHeight": 73.5,
+    "maxLines": 3
+  },
+  "1366x768": {
+    "drawerTop": 141,
+    "drawerHeight": 627,
+    "windowHeight": 768,
+    "coveredPct": 81.6,
+    "listWidth": 1138,
+    "cards": 6,
+    "card": {
+      "width": 220,
+      "height": 442
+    },
+    "fullyVisible": 5,
+    "problems": [],
+    "nameLines": 2,
+    "costLineHeight": 73.5,
+    "maxLines": 3
+  }
+}

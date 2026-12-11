@@ -472,7 +472,7 @@ describe('the Shop panel', () => {
         expect(matAccepts(payload)).toBe(true);
     });
 
-    it('an unaffordable card: the Token dimmed, only the short counts red, no Need line, and it cannot be picked up', () => {
+    it('an unaffordable card: the Token dimmed, the short line outlined red, no Need line, and it cannot be picked up', () => {
         InventoryManager.addItem(WOOD, 3);
         const view = mountDrawer();
         const r = row(view, 'fixture_sp_forest');
@@ -483,12 +483,12 @@ describe('the Shop panel', () => {
         expect(r.className).toContain('cursor-not-allowed');
         expect(r.querySelector('[data-shop-missing]')).toBeNull();
         expect(r.textContent).not.toMatch(/Need/);
-        const pill = r.querySelector('[data-shop-pill="item_oak_wood"]');
-        expect(pill.getAttribute('data-short')).toBe('true');
+        const line = r.querySelector('[data-cost-item="item_oak_wood"]');
+        expect(line.getAttribute('data-cost-enough')).toBe('false');
         // A price hovers with its item's full tooltip.
-        expect(pill.getAttribute('data-item-tip')).toBe('item_oak_wood');
-        expect(pill.textContent).toBe('3/10');
-        expect(pill.querySelector('.text-gi-danger')).not.toBeNull();
+        expect(line.querySelector('[data-item-bar]').getAttribute('data-item-tip')).toBe('item_oak_wood');
+        expect(line.querySelector('[data-item-bar-count]').textContent).toBe('×10');
+        expect(line.querySelector('[data-cost-under="bank"]').textContent).toBe('In bank: 3');
     });
 
     it('an affordable card keeps its Token bright and no red', () => {
@@ -496,6 +496,7 @@ describe('the Shop panel', () => {
         const r = row(mountDrawer(), 'fixture_sp_forest');
         expect(r.querySelector('[data-shop-art]').className).not.toContain('gi-grey-off');
         expect(r.querySelector('.text-gi-danger')).toBeNull();
+        expect(r.querySelector('[data-cost-enough="false"]')).toBeNull();
     });
 
     it('a card over the mat cap is gated, and keeps its cap message', () => {
@@ -579,17 +580,25 @@ describe('Shop layout', () => {
         fireEvent.pointerLeave(wood.querySelector('[data-shop-face]'));
     });
 
-    it('shows the price in the shorthand counts', () => {
+    it('shows what the Bank holds in the shorthand counts, under the amount needed', () => {
         InventoryManager.addItem(WOOD, 12500);
         const r = row(mountDrawer(), 'fixture_sp_forest');
-        expect(r.querySelector('[data-shop-pill="item_oak_wood"]').textContent).toBe('12.5k/10');
+        expect(r.querySelector('[data-cost-item="item_oak_wood"] [data-cost-under="bank"]').textContent).toBe('In bank: 12.5k');
     });
 
-    it('lays the price out as a two-column grid', () => {
+    it('lays the price out as one column of full cost lines, no pills', () => {
         const view = mountDrawer();
         const price = view.container.querySelector('[data-shop-row="fixture_sp_forest"] [data-shop-price]');
-        expect(price.className).toContain('grid');
-        expect(price.className).toContain('grid-cols-2');
+        expect(price.className).toContain('flex-col');
+        expect(price.className).not.toContain('grid');
+        expect(price.querySelectorAll(':scope > [data-cost-line="item"]')).toHaveLength(1);
+        expect(view.container.querySelector('[data-shop-pill]')).toBeNull();
+    });
+
+    it('is sized for three cost lines under the Token: wider and taller than the old pill card', () => {
+        expect(SHOP_CARD_W).toBe(220);
+        expect(SHOP_CARD_H).toBe(442);
+        expect(Number.isInteger(SHOP_CARD_W) && Number.isInteger(SHOP_CARD_H)).toBe(true);
     });
 
     it('has arrow buttons left and right, and no visible scrollbar', () => {
@@ -626,7 +635,7 @@ describe('Shop groups', () => {
         expect([...select.options].map(o => o.value)).toEqual(['fixture_pnl_small', 'fixture_pnl_big']);
         expect(select.value).toBe('fixture_pnl_small');
         expect(r.getAttribute('data-shop-row')).toBe('fixture_pnl_small');
-        expect(r.querySelector('[data-shop-price]').textContent).toContain('30/4');
+        expect(r.querySelector('[data-cost-item="item_oak_wood"] [data-item-bar-count]').textContent).toBe('×4');
         // An ungrouped card has no dropdown.
         expect(row(view, 'fixture_sp_forest').querySelector('[data-shop-select]')).toBeNull();
     });
@@ -637,7 +646,7 @@ describe('Shop groups', () => {
         fireEvent.change(groupRow(view).querySelector('[data-shop-select]'), { target: { value: 'fixture_pnl_big' } });
         const r = groupRow(view);
         expect(r.getAttribute('data-shop-row')).toBe('fixture_pnl_big');
-        expect(r.querySelector('[data-shop-price]').textContent).toContain('30/20');
+        expect(r.querySelector('[data-cost-item="item_oak_wood"] [data-item-bar-count]').textContent).toBe('×20');
         expect(r.className).toContain('cursor-grab');
         expect(r.hasAttribute('tabindex')).toBe(false);
     });
@@ -649,7 +658,7 @@ describe('Shop groups', () => {
         fireEvent.change(groupRow(view).querySelector('[data-shop-select]'), { target: { value: 'fixture_pnl_big' } });
         const r = groupRow(view);
         expect(r.getAttribute('data-shop-affordable')).toBe('false');
-        expect(r.querySelector('[data-shop-pill="item_oak_wood"]').getAttribute('data-short')).toBe('true');
+        expect(r.querySelector('[data-cost-item="item_oak_wood"]').getAttribute('data-cost-enough')).toBe('false');
         expect(r.className).toContain('cursor-not-allowed');
     });
 });
@@ -663,26 +672,26 @@ describe('Shop card prices', () => {
         affordability: success ? { success: true } : { success: false, reason: 'Need 3× Oak Wood' }
     });
 
-    it('draws each price line as a pill, have / need, red when short, at most two by two', () => {
+    it('draws each price line as the shared cost line, red when short, green when met, coins as an item', () => {
         const line = (itemId, need, have) => ({ itemId, name: itemId, need, have, enough: have >= need });
         const view = render(h(DeckDndProvider, null, h(ShopCard, {
-            item: item([
-                line('item_oak_wood', 5, 2), line('item_stone', 1, 4), line('item_a', 1, 1), line('item_b', 1, 1), line('item_c', 1, 1)
-            ], false)
+            item: item([line('item_oak_wood', 5, 2), line('item_stone', 1, 4), line('item_coins', 250, 0)], false)
         })));
         const price = view.container.querySelector('[data-shop-price]');
-        expect(price.className).toContain('grid-cols-2');
-        expect(price.children).toHaveLength(4);
-        expect(price.textContent).toContain('2/5');
-        expect(price.textContent).toContain('4/1');
-        const [short, met] = price.querySelectorAll('[data-shop-pill]');
-        expect(short.getAttribute('data-short')).toBe('true');
-        expect(met.getAttribute('data-short')).toBeNull();
-        expect(met.querySelector('.text-gi-danger')).toBeNull();
+        expect(price.children).toHaveLength(3);
+        const [short, met, coins] = price.querySelectorAll('[data-cost-line="item"]');
+        expect(short.getAttribute('data-cost-enough')).toBe('false');
+        expect(short.querySelector('[data-item-bar-count]').textContent).toBe('×5');
+        expect(short.querySelector('[data-cost-under="bank"]').textContent).toBe('In bank: 2');
+        expect(met.getAttribute('data-cost-enough')).toBe('true');
+        expect(met.querySelector('[data-cost-under="bank"]').textContent).toBe('In bank: 4');
+        expect(coins.getAttribute('data-cost-item')).toBe('item_coins');
+        expect(coins.querySelector('[data-item-bar-count]').textContent).toBe('×250');
+        expect(price.querySelector('[data-shop-pill]')).toBeNull();
     });
 });
 
-describe('a Shop price of more than four lines', () => {
+describe('a Shop price of more than three lines', () => {
     const LINES = [WOOD, 'fixture_oak_wood', 'fixture_charcoal', 'fixture_copper_ore', 'fixture_control_item'];
     const priced = (id, n) => registerTokenTypes({
         [id]: {
@@ -690,7 +699,8 @@ describe('a Shop price of more than four lines', () => {
             shop: { price: LINES.slice(0, n).map(itemId => ({ itemId, quantity: 2 })), section: 'forestry' }
         }
     });
-    const pills = (r) => [...r.querySelectorAll('[data-shop-price] > *')];
+    const slots = (r) => [...r.querySelectorAll('[data-shop-price] > *')];
+    const shown = (r) => [...r.querySelectorAll('[data-cost-line]')].map(l => l.getAttribute('data-cost-item'));
 
     it('shows the line the Bank is short of, on a card the same size', () => {
         priced('fixture_sp_five', 5);
@@ -698,23 +708,30 @@ describe('a Shop price of more than four lines', () => {
         const r = row(mountDrawer(), 'fixture_sp_five');
         expect(r.getAttribute('data-shop-affordable')).toBe('false');
         expect(r.style.height).toBe(`${SHOP_CARD_H}px`);
-        expect(pills(r).length).toBe(4);
-        const short = r.querySelector('[data-shop-pill="fixture_control_item"]');
-        expect(short).not.toBeNull();
-        expect(short.getAttribute('data-short')).toBe('true');
-        expect(r.querySelector('[data-shop-more]').textContent).toBe('+2');
+        expect(slots(r).length).toBe(3);
+        expect(shown(r)).toEqual(['fixture_control_item', WOOD]);
+        expect(r.querySelector('[data-cost-item="fixture_control_item"]').getAttribute('data-cost-enough')).toBe('false');
+        expect(r.querySelector('[data-shop-more]').textContent).toBe('+3');
         expect(r.querySelector('[data-shop-more] .text-gi-danger')).toBeNull();
     });
 
-    it('a fourth pill counts the lines not shown, red when one of them is short too', () => {
+    it('a third slot counts the lines not shown, red when one of them is short too', () => {
         priced('fixture_sp_six', 5);
         const r = row(mountDrawer(), 'fixture_sp_six');
-        expect(pills(r).length).toBe(4);
-        expect([...r.querySelectorAll('[data-shop-pill]')].length).toBe(3);
+        expect(slots(r).length).toBe(3);
+        expect(shown(r)).toHaveLength(2);
         const more = r.querySelector('[data-shop-more]');
-        expect(more.textContent).toBe('+2');
+        expect(more.textContent).toBe('+3');
         expect(more.getAttribute('data-short')).toBe('true');
         expect(more.querySelector('.text-gi-danger')).not.toBeNull();
+    });
+
+    it('a price of four lines shows two and counts the other two', () => {
+        priced('fixture_sp_four', 4);
+        for (const itemId of LINES.slice(0, 4)) InventoryManager.addItem(itemId, 5);
+        const r = row(mountDrawer(), 'fixture_sp_four');
+        expect(shown(r)).toEqual(LINES.slice(0, 2));
+        expect(r.querySelector('[data-shop-more]').textContent).toBe('+2');
     });
 
     it('names the lines not shown on hover', () => {
@@ -727,10 +744,10 @@ describe('a Shop price of more than four lines', () => {
         fireEvent.pointerLeave(more);
     });
 
-    it('four lines or fewer show as before, in their order', () => {
-        priced('fixture_sp_four', 4);
-        const r = row(mountDrawer(), 'fixture_sp_four');
-        expect([...r.querySelectorAll('[data-shop-pill]')].map(p => p.getAttribute('data-shop-pill'))).toEqual(LINES.slice(0, 4));
+    it('three lines or fewer show as authored, in their order', () => {
+        priced('fixture_sp_three', 3);
+        const r = row(mountDrawer(), 'fixture_sp_three');
+        expect(shown(r)).toEqual(LINES.slice(0, 3));
         expect(r.querySelector('[data-shop-more]')).toBeNull();
     });
 });

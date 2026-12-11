@@ -3,10 +3,10 @@ import { cn } from '../../utils/cn.js';
 import { EventBus, UI_LISTENER } from '../../../systems/core/EventBus.js';
 import { BOARD_EVENTS } from '../../../systems/board/boardEvents.js';
 import { TokenSprite, TOKEN_SURFACE } from '../base/TokenSprite.jsx';
-import { ItemIcon } from '../base/ItemIcon.jsx';
+import { ItemCostLine } from '../base/CostLine.jsx';
 import { SkillIcon } from '../base/SkillIcon.jsx';
 import { ArrowScrollList } from '../base/ArrowScrollList.jsx';
-import { Tooltip, itemTipProps } from '../base/Tooltip.jsx';
+import { Tooltip } from '../base/Tooltip.jsx';
 import * as Shop from '../../../systems/board/Shop.js';
 import { getSkill } from '../../../config/registries/skillRegistry.js';
 import { onMatTuningChanged } from '../../../config/matTuning.js';
@@ -361,20 +361,28 @@ const ShopContents = memo(function ShopContents({ isOpen, onClose, menuRight }) 
 
 /** The Token on a card: 128 px, the card's centre. */
 export const SHOP_ART_PX = 128;
-/** Skill icons and price pills: 16 px art at 2×. */
+/** Skill icons: 16 px art at 2×. */
 const ICON_PX = 32;
-/** Every card is exactly this size: five skill icons wide; name, Token, icons and two rows of pills tall. */
-export const SHOP_CARD_W = ICON_PX * 5 + 4 * 2 + 16;
-export const SHOP_CARD_H = 24 + SHOP_ART_PX + ICON_PX + (ICON_PX * 2 + 4) + 3 * 4 + 16;
+/** At most three price lines, one under another: the longest price any Token asks. */
+const MAX_PRICE_LINES = 3;
+/**
+ * One cost line on a card: its bar with the name run onto a second row (54 px) and its In bank line
+ * under it. A card is 204 px inside, so a name over 82 px (Oak Wood) takes two rows.
+ */
+const COST_LINE_PX = 74;
+/**
+ * Every card is exactly this size: wide enough for a cost line's name to break between words, not
+ * inside one; tall enough for the name, the Token, the skill icons and three cost lines.
+ */
+export const SHOP_CARD_W = 220;
+export const SHOP_CARD_H = 24 + SHOP_ART_PX + ICON_PX + (COST_LINE_PX * MAX_PRICE_LINES + 4 * (MAX_PRICE_LINES - 1)) + 3 * 4 + 16;
 /** How far an arrow press scrolls the row: two cards and their gaps. */
 const SHOP_SCROLL_STEP_PX = (SHOP_CARD_W + 8) * 2;
-/** At most four price lines, two by two. */
-const MAX_PRICE_LINES = 4;
 
 /**
- * The price as the card shows it in its four cells. A longer price shows its short lines first and
- * gives the last cell to a count of the lines left out, so a card that cannot be bought always shows
- * why; four lines or fewer show as authored.
+ * The price as the card shows it in its three slots. A longer price shows its short lines first and
+ * gives the last slot to a count of the lines left out, so a card that cannot be bought always shows
+ * why; three lines or fewer show as authored.
  */
 function shownPrice(price) {
     if (price.length <= MAX_PRICE_LINES) return { lines: price, hidden: [] };
@@ -496,8 +504,8 @@ const ShopCardBody = memo(function ShopCardBody({ item, chosen, ok, onPick, held
 const PriceGrid = ({ price }) => {
     const { lines, hidden } = shownPrice(price);
     return (
-        <div data-shop-price className="grid grid-cols-2 gap-1 content-start min-h-0">
-            {lines.map(p => <PricePill key={p.itemId} line={p} />)}
+        <div data-shop-price className="flex flex-col gap-1 min-h-0">
+            {lines.map(p => <ItemCostLine key={p.itemId} itemId={p.itemId} need={p.need} have={p.have} />)}
             {hidden.length > 0 && <MorePill lines={hidden} />}
         </div>
     );
@@ -524,20 +532,5 @@ const MorePill = ({ lines }) => {
         </Tooltip>
     );
 };
-
-/** One price line as a pill (UI_STYLE "Item references"): the item and have / need in the shorthand counts, red when short; the item's tooltip on hover. */
-const PricePill = ({ line }) => (
-    <span
-        {...itemTipProps(line.itemId, haveNeedText(line.have, line.need))}
-        data-shop-pill={line.itemId}
-        data-short={line.enough ? undefined : 'true'}
-        className="min-w-0 inline-flex items-center gap-1 tabular-nums"
-    >
-        <ItemIcon item={line.itemId} size={ICON_PX} title={null} />
-        <span className={cn('ui-text-small font-bold whitespace-nowrap', line.enough ? 'text-gi-text' : 'text-gi-danger')}>
-            {haveNeedText(line.have, line.need, true)}
-        </span>
-    </span>
-);
 
 export default ShopPanel;

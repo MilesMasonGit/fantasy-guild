@@ -89,7 +89,7 @@ describe('⭐ a purchase drop: the Shop\'s prices and the item stubs follow the 
 
         expect(BoardState.tokens().some(t => t.typeId === 'fixture_da_grove')).toBe(true);
         // The Shop has redrawn its prices: 30 Oak Wood less the 5 paid.
-        expect(view.container.querySelector('[data-shop-row="fixture_da_grove"] [data-shop-pill="item_oak_wood"]').textContent).toBe('25/5');
+        expect(view.container.querySelector('[data-shop-row="fixture_da_grove"] [data-cost-item="item_oak_wood"] [data-cost-under="bank"]').textContent).toBe('In bank: 25');
         const commits = renders.commits();
         const drop = commits.findIndex(c => c.has('DeckDndProvider'));
         expect(drop).toBeGreaterThanOrEqual(0);
