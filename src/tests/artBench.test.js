@@ -31,10 +31,15 @@ describe('art bench stays out of the game build', () => {
     const config = viteConfig({ mode: 'production', command: 'build' });
     const plugins = config.plugins.flat(Infinity).filter(Boolean);
 
-    it('the build has no extra inputs: only index.html, which never mentions the bench', () => {
-        expect(config.build?.rollupOptions?.input).toBeUndefined();
-        const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf-8');
-        expect(html).not.toMatch(/art-bench/i);
+    it('the build has no extra inputs: the game and the title\'s live mat, neither mentioning the bench', () => {
+        const input = config.build?.rollupOptions?.input;
+        expect(Object.keys(input).sort()).toEqual(['landing', 'main']);
+        expect(path.relative(ROOT, input.main)).toBe('index.html');
+        expect(path.relative(ROOT, input.landing)).toBe('landing.html');
+        for (const page of ['index.html', 'landing.html']) {
+            const html = fs.readFileSync(path.join(ROOT, page), 'utf-8');
+            expect(html).not.toMatch(/art-bench/i);
+        }
     });
 
     it('the page lives outside public/ (Vite copies all of public/ into the build)', () => {

@@ -11,6 +11,8 @@ import * as Atlas from '../systems/atlas/Atlas.js';
 import * as HeroManager from '../systems/hero/HeroManager.js';
 import { currentWorld } from '../systems/world/worldState.js';
 import { getTokenType } from '../config/registries/tokenRegistry.js';
+import * as Camps from '../systems/board/Camps.js';
+import { stationSkillOf } from '../systems/effects/statements.js';
 import { resolveAnimationPath } from '../utils/AssetManager.js';
 import { mulberry32 } from '../systems/atlas/seededRandom.js';
 import {
@@ -64,8 +66,12 @@ describe('the scene is made as every place is', () => {
         for (const seed of [1, 2, 3]) {
             const info = buildScene({ random: mulberry32(seed), warmUpMs: 0 });
             expect(info.buildings.length).toBeGreaterThan(0);
-            expect(info.buildings.length).toBeLessThanOrEqual(SCENE.CAMPS + SCENE.STATIONS);
-            for (const id of info.buildings) expect(early.has(id)).toBe(true);
+            expect(info.buildings.length).toBeLessThanOrEqual(SCENE.CAMPS + SCENE.HALL_BUILDINGS);
+            for (const id of info.buildings) {
+                expect(early.has(id)).toBe(true);
+                // Round the Hall only what waits for no choice: no "pick" bubble on the title.
+                if (!Camps.campOf(getTokenType(id))) expect(stationSkillOf(getTokenType(id))).toBe(null);
+            }
             for (const t of BoardState.tokens().filter(x => info.buildings.includes(x.typeId))) {
                 expect(BoardState.originOf(t)).toBe(BoardState.ORIGIN.PLACED);
             }

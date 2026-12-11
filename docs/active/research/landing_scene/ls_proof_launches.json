@@ -1,0 +1,235 @@
+{
+ "launches": [
+  {
+   "place": {
+    "cellId": "1,-1",
+    "ring": 1,
+    "kit": "woodland",
+    "regionId": "region_2"
+   },
+   "buildings": [
+    "token_timber_yard",
+    "token_ore_market",
+    "token_copper_mine",
+    "token_coal_mine",
+    "token_chum_station"
+   ],
+   "tokens": 38,
+   "buildMs": 894,
+   "ticks": 48,
+   "refused": {
+    "count": 1,
+    "keys": [
+     "setItem:tabletop_guild_dev_mute_applied"
+    ]
+   },
+   "heroes": [
+    {
+     "spriteId": "hn_range_por",
+     "doing": "fighting",
+     "at": "token_fire_elemental"
+    },
+    {
+     "spriteId": "hn_recruit_por",
+     "doing": "fighting",
+     "at": "token_wolf_alpha"
+    },
+    {
+     "spriteId": "hm_wizard_por",
+     "doing": "idle",
+     "at": null
+    },
+    {
+     "spriteId": "hm_fighter_por",
+     "doing": "working",
+     "at": "token_wishing_well"
+    }
+   ]
+  },
+  {
+   "place": {
+    "cellId": "-1,1",
+    "ring": 1,
+    "kit": "plains",
+    "regionId": "region_2"
+   },
+   "buildings": [
+    "token_farmstead",
+    "token_mining_camp",
+    "token_university",
+    "token_copper_ore_minecart",
+    "token_composter"
+   ],
+   "tokens": 28,
+   "buildMs": 462,
+   "ticks": 49,
+   "refused": {
+    "count": 1,
+    "keys": [
+     "setItem:tabletop_guild_dev_mute_applied"
+    ]
+   },
+   "heroes": [
+    {
+     "spriteId": "hm_wizard_por",
+     "doing": "fighting",
+     "at": "token_cow"
+    },
+    {
+     "spriteId": "hn_recruit_por",
+     "doing": "fighting",
+     "at": "token_bee"
+    },
+    {
+     "spriteId": "hn_sneak_por",
+     "doing": "fighting",
+     "at": "token_big_lizard"
+    },
+    {
+     "spriteId": "hn_range_por",
+     "doing": "walking",
+     "at": "token_wishing_well"
+    }
+   ]
+  },
+  {
+   "place": {
+    "cellId": "1,2",
+    "ring": 3,
+    "kit": "riverside",
+    "regionId": "region_2"
+   },
+   "buildings": [
+    "token_sawmill",
+    "token_ore_market",
+    "token_counting_house",
+    "token_copper_mine",
+    "token_coal_mine"
+   ],
+   "tokens": 30,
+   "buildMs": 523,
+   "ticks": 49,
+   "refused": {
+    "count": 1,
+    "keys": [
+     "setItem:tabletop_guild_dev_mute_applied"
+    ]
+   },
+   "heroes": [
+    {
+     "spriteId": "hn_sneak_por",
+     "doing": "fighting",
+     "at": "token_crab"
+    },
+    {
+     "spriteId": "hn_range_por",
+     "doing": "fighting",
+     "at": "token_crab"
+    },
+    {
+     "spriteId": "hm_fighter_por",
+     "doing": "working",
+     "at": "token_cedar_tree"
+    },
+    {
+     "spriteId": "hn_recruit_por",
+     "doing": "working",
+     "at": "token_adamantium_ore"
+    }
+   ]
+  },
+  {
+   "place": {
+    "cellId": "-1,-1",
+    "ring": 2,
+    "kit": "woodland",
+    "regionId": "region_2"
+   },
+   "buildings": [
+    "token_barn",
+    "token_farmers_market",
+    "token_composter",
+    "token_chum_station",
+    "token_coal_mine"
+   ],
+   "tokens": 30,
+   "buildMs": 692,
+   "ticks": 49,
+   "refused": {
+    "count": 1,
+    "keys": [
+     "setItem:tabletop_guild_dev_mute_applied"
+    ]
+   },
+   "heroes": [
+    {
+     "spriteId": "hm_wizard_por",
+     "doing": "working",
+     "at": "token_grapevine"
+    },
+    {
+     "spriteId": "hn_recruit_por",
+     "doing": "working",
+     "at": "token_giant_mushroom"
+    },
+    {
+     "spriteId": "hn_range_por",
+     "doing": "walking",
+     "at": "token_giant_mushroom"
+    },
+    {
+     "spriteId": "hn_sneak_por",
+     "doing": "working",
+     "at": "token_marble_vein"
+    }
+   ]
+  },
+  {
+   "place": {
+    "cellId": "-2,1",
+    "ring": 2,
+    "kit": "highland",
+    "regionId": "region_2"
+   },
+   "buildings": [
+    "token_pier",
+    "token_mine_head",
+    "token_well",
+    "token_coal_mine",
+    "token_copper_ore_minecart"
+   ],
+   "tokens": 37,
+   "buildMs": 483,
+   "ticks": 49,
+   "refused": {
+    "count": 1,
+    "keys": [
+     "setItem:tabletop_guild_dev_mute_applied"
+    ]
+   },
+   "heroes": [
+    {
+     "spriteId": "hm_fighter_por",
+     "doing": "walking",
+     "at": "token_blue_drake"
+    },
+    {
+     "spriteId": "hm_wizard_por",
+     "doing": "fighting",
+     "at": "token_blue_drake"
+    },
+    {
+     "spriteId": "hn_range_por",
+     "doing": "working",
+     "at": "token_giant_mushroom"
+    },
+    {
+     "spriteId": "hn_recruit_por",
+     "doing": "idle",
+     "at": null
+    }
+   ]
+  }
+ ],
+ "pageErrors": []
+}

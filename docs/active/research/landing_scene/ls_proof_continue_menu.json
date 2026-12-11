@@ -1,0 +1,150 @@
+{
+ "continue": {
+  "runs": [
+   {
+    "label": "A without",
+    "sceneBefore": null,
+    "storageEvents": 0,
+    "frameGoneAtLoad": true,
+    "frameGoneAtReset": true,
+    "after": {
+     "documents": 10,
+     "nodes": 1465,
+     "listeners": 1939,
+     "heapMB": 23.9
+    },
+    "saveChars": 30738
+   },
+   {
+    "label": "B with",
+    "sceneBefore": {
+     "ticks": 82,
+     "refused": {
+      "count": 1,
+      "keys": [
+       "setItem:tabletop_guild_dev_mute_applied"
+      ]
+     },
+     "place": {
+      "cellId": "3,-1",
+      "ring": 3,
+      "kit": "plains",
+      "regionId": "region_2"
+     }
+    },
+    "storageEvents": 0,
+    "frameGoneAtLoad": true,
+    "frameGoneAtReset": true,
+    "after": {
+     "documents": 10,
+     "nodes": 1465,
+     "listeners": 1939,
+     "heapMB": 23.3
+    },
+    "saveChars": 30738
+   },
+   {
+    "label": "C without",
+    "sceneBefore": null,
+    "storageEvents": 0,
+    "frameGoneAtLoad": true,
+    "frameGoneAtReset": true,
+    "after": {
+     "documents": 10,
+     "nodes": 1465,
+     "listeners": 1939,
+     "heapMB": 23.1
+    },
+    "saveChars": 30738
+   },
+   {
+    "label": "D with",
+    "sceneBefore": {
+     "ticks": 77,
+     "refused": {
+      "count": 1,
+      "keys": [
+       "setItem:tabletop_guild_dev_mute_applied"
+      ]
+     },
+     "place": {
+      "cellId": "1,-1",
+      "ring": 1,
+      "kit": "woodland",
+      "regionId": "region_2"
+     }
+    },
+    "storageEvents": 0,
+    "frameGoneAtLoad": true,
+    "frameGoneAtReset": true,
+    "after": {
+     "documents": 10,
+     "nodes": 1465,
+     "listeners": 1939,
+     "heapMB": 23.1
+    },
+    "saveChars": 30738
+   }
+  ],
+  "atLoad": {
+   "AvsC": [],
+   "AvsB": [],
+   "AvsD": [],
+   "identical": true
+  },
+  "atReset": {
+   "AvsC": [],
+   "AvsB": [],
+   "AvsD": [],
+   "identical": true
+  }
+ },
+ "menu": [
+  {
+   "place": {
+    "cellId": "1,-1",
+    "ring": 1,
+    "kit": "plains",
+    "regionId": "region_2"
+   },
+   "ticks": 31,
+   "counters": {
+    "documents": 12,
+    "nodes": 2566,
+    "listeners": 3682,
+    "heapMB": 30.8
+   }
+  },
+  {
+   "place": {
+    "cellId": "0,3",
+    "ring": 3,
+    "kit": "woodland",
+    "regionId": "region_2"
+   },
+   "ticks": 28,
+   "counters": {
+    "documents": 12,
+    "nodes": 2617,
+    "listeners": 3710,
+    "heapMB": 31.2
+   }
+  },
+  {
+   "place": {
+    "cellId": "2,-1",
+    "ring": 2,
+    "kit": "wetland",
+    "regionId": "region_2"
+   },
+   "ticks": 31,
+   "counters": {
+    "documents": 12,
+    "nodes": 2562,
+    "listeners": 3691,
+    "heapMB": 31.3
+   }
+  }
+ ],
+ "pageErrors": []
+}

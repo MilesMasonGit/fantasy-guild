@@ -23,6 +23,7 @@ import * as WorkCheck from '../board/WorkCheck.js';
 import * as HeroMotion from '../board/HeroMotion.js';
 import * as TileModifiers from '../board/TileModifiers.js';
 import { toolNeedOf } from '../board/toolNeed.js';
+import { stationSkillOf } from '../effects/statements.js';
 import { getTokenType, tokenStartingUses } from '../../config/registries/tokenRegistry.js';
 import { getAllItems } from '../../config/registries/itemRegistry.js';
 import { listRecipes } from '../../config/registries/recipePoolRegistry.js';
@@ -42,7 +43,7 @@ import { ALERT } from '../board/boardEvents.js';
  * ⚠️ Run only in the title's own page (`landing.html`): it takes over `GameState` and the loop.
  * That page has its own copy of every module, so the player's game never shares one with it, and
  * it is thrown away whole when the title goes. Nothing here saves: no slot is ever claimed, and
- * the page refuses every storage write besides (`landing.jsx`).
+ * the page refuses every storage write besides (`landingGuard.js`).
  */
 export const SCENE = Object.freeze({
     /** Heroes on the mat. */
@@ -65,7 +66,7 @@ export const SCENE = Object.freeze({
     HEAL_MS: 20_000,
     /** Buildings set down besides the Guild Hall: at most this many camps, and of other buildings. */
     CAMPS: 2,
-    STATIONS: 3,
+    HALL_BUILDINGS: 3,
     /** Only buildings a guild builds early: their Construction recipe asks at most this level. */
     BUILD_LEVEL_MAX: 20,
     /** A cell is tried this many times before the scene settles for the Starter Camp. */
@@ -112,7 +113,7 @@ function sceneCells() {
     return (World.currentWorld()?.cells || []).filter(c => c.ring >= 1);
 }
 
-/** Write a random cell's place and take the guild there; false when none could be written. */
+/** Write a random cell's place and take the guild there; null when none could be (the Starter Camp stays). */
 function travelToRandomCell() {
     const cells = sceneCells();
     for (let i = 0; i < SCENE.CELL_TRIES && cells.length; i++) {
@@ -220,7 +221,9 @@ const HALL_RING_U = 220;
 
 /**
  * A few buildings where a player would have put them: camps by the nodes they hand out, the other
- * buildings round the Guild Hall.
+ * buildings round the Guild Hall. Only buildings with nothing to choose stand round the Hall: a
+ * station, Field, Hideout or Laboratory would wear its gold "pick" bubble for ever, as no player
+ * leaves one.
  * @returns {string[]} the type ids set down
  */
 function setDownBuildings() {
@@ -242,8 +245,9 @@ function setDownBuildings() {
         placed.push(id);
         campsLeft--;
     }
-    let othersLeft = SCENE.STATIONS;
-    for (const id of shuffled(choices.filter(c => !Camps.campOf(getTokenType(c))))) {
+    let othersLeft = SCENE.HALL_BUILDINGS;
+    const nothingToChoose = (id) => !Camps.campOf(getTokenType(id)) && !stationSkillOf(getTokenType(id));
+    for (const id of shuffled(choices.filter(nothingToChoose))) {
         if (othersLeft <= 0) break;
         if (setDown(id, aimsRoundHall())) {
             placed.push(id);
