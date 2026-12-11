@@ -35,20 +35,36 @@ export const TILE_MID = Object.freeze({ x: HEX_R, y: 36 });
 export const NODE_PX = 64;
 
 /**
- * Where each node on a tile stands, the most common first, as screen px from the tile's middle
- * (`dy` up is negative): the most common in front and lowest, the others a little behind it, the
- * group centred. Whole pixels only, so the art stays crisp.
+ * Where each node on a tile stands, the most common first: the top-left corner of its `NODE_PX`
+ * box, in screen px from the tile's middle. The most common stands in front and lowest, the others
+ * a little behind it, and the group is shifted so the middle of what is drawn (each sprite's
+ * opaque part, `bounds`) sits on the tile's middle: art is bottom-heavy, so centring the boxes
+ * would leave it high. Whole pixels only, so the art stays crisp.
  *
  * @param {number} n how many nodes stand on the tile
- * @returns {{dx: number, dy: number}[]}
+ * @param {Array<{left: number, top: number, right: number, bottom: number}|null>} [bounds] each
+ *   sprite's opaque part as fractions of its box (`opaqueBoundsOf`); the whole box where unknown
+ * @returns {{left: number, top: number}[]}
  */
-export function nodeSpots(n) {
+export function nodeBoxes(n, bounds = []) {
     const STEP = 34;
     const RISE = 8;
-    if (n <= 0) return [];
-    if (n === 1) return [{ dx: 0, dy: 0 }];
-    if (n === 2) return [{ dx: -STEP / 2, dy: 0 }, { dx: STEP / 2, dy: -RISE }];
-    return [{ dx: 0, dy: 0 }, { dx: -STEP, dy: -RISE }, { dx: STEP, dy: -RISE }];
+    if (!(n > 0)) return [];
+    const spots = n === 1 ? [{ dx: 0, dy: 0 }]
+        : n === 2 ? [{ dx: -STEP / 2, dy: 0 }, { dx: STEP / 2, dy: -RISE }]
+            : [{ dx: 0, dy: 0 }, { dx: -STEP, dy: -RISE }, { dx: STEP, dy: -RISE }];
+    const boxes = spots.slice(0, n).map(({ dx, dy }) => ({ left: dx - NODE_PX / 2, top: dy - NODE_PX / 2 }));
+    let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
+    boxes.forEach((box, i) => {
+        const f = bounds[i] || { left: 0, top: 0, right: 1, bottom: 1 };
+        l = Math.min(l, box.left + f.left * NODE_PX);
+        t = Math.min(t, box.top + f.top * NODE_PX);
+        r = Math.max(r, box.left + f.right * NODE_PX);
+        b = Math.max(b, box.top + f.bottom * NODE_PX);
+    });
+    const sx = Math.round(-(l + r) / 2);
+    const sy = Math.round(-(t + b) / 2);
+    return boxes.map(box => ({ left: box.left + sx, top: box.top + sy }));
 }
 
 const SQRT3 = Math.sqrt(3);
