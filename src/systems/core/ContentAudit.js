@@ -18,6 +18,7 @@ import { coinWorthFindings } from '../../config/registries/itemCoins.js';
 import { itemUseDropsOf, itemUseProblem } from '../../config/registries/itemUse.js';
 import { coinCostFindings } from '../../config/registries/coinCosts.js';
 import { STANDS_ON_CHOICES, OLD_STANDS_ON, isStandsOnWord, standsOnWord } from '../atlas/TerrainMap.js';
+import { START_GROUND_ID } from '../atlas/StartGround.js';
 import { listPooledSkillIds, runsNoRecipe } from '../../config/registries/recipePoolRegistry.js';
 import { SPRITE_MANIFEST } from '../../config/registries/sprite-manifest.js';
 import { currentSpriteName } from '../../utils/AssetManager.js';
@@ -734,6 +735,9 @@ function auditStarterCamp(out, camp) {
     });
     for (const itemId of Object.keys(camp.bank || {})) {
         checkRef(out, where, 'item', itemId, 'Its Bank');
+    }
+    if (camp.ground && camp.ground !== START_GROUND_ID) {
+        out.push(finding(where, `was laid out on a ground the game does not have ("${camp.ground}"), so a new game grows a ground of its own round the camp instead`));
     }
 }
 

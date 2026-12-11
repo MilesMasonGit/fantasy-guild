@@ -468,7 +468,7 @@ function WorldDiff({ before, after, ws }) {
 
 const at = (p) => `${p.x}, ${p.y}`;
 
-/** The Starter Camp's before / after: Tokens added, moved and removed, Bank lines, the Hall, mat and banner. */
+/** The Starter Camp's before / after: Tokens added, moved and removed, Bank lines, the Hall, mat, banner and ground. */
 function CampDiff({ before, after, ws }) {
   const diff = starterCampDiff(before, after);
   const tokenName = (id) => ws.tokens?.[id]?.name || id;

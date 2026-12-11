@@ -1,4 +1,4 @@
-// The QA panel's Starter Camp tool: save the live mat to the CMS.
+// The QA panel's Starter Camp tools: open the start ground, save the live mat to the CMS.
 // ⚠️ QA BUILDS ONLY: reached from `TestDashboard`, which a ship build drops (`QA_TOOLS`).
 
 import * as StarterCamp from '../../systems/atlas/StarterCamp.js';

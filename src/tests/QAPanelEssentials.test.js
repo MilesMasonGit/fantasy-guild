@@ -21,6 +21,10 @@ import * as HeroManager from '../systems/hero/HeroManager.js';
 import { registerItems } from '../config/registries/itemRegistry.js';
 import { registerTokenTypes } from '../config/registries/tokenRegistry.js';
 import { openingBank } from '../systems/atlas/StarterCamp.js';
+import * as Atlas from '../systems/atlas/Atlas.js';
+import { isStartGround } from '../systems/atlas/StartGround.js';
+import { EngineBootstrap } from '../systems/core/EngineBootstrap.js';
+import { matW, matH } from '../config/matGeometry.js';
 import { placeAt } from './fixtures/mat.js';
 import './fixtures/testTokens.js';
 
@@ -225,5 +229,19 @@ describe('only the essentials', () => {
         expect([...body.querySelectorAll('[data-qa-group]')].map(g => g.textContent).join(' ')).not.toMatch(/dev only/i);
         expect(view.getByText('Animation Studio')).toBeTruthy();
         expect(view.getByText('Save camp to CMS')).toBeTruthy();
+    });
+
+    it('Open the start ground takes the guild to a new place on the start ground, empty but for the Hall', () => {
+        GameState.initNew();
+        InventoryManager.init();
+        SpriteLayer.init();
+        EngineBootstrap.createDefaultGameData();
+        const home = Atlas.activeRegionId();
+        const view = openPanel();
+        fireEvent.click(view.getByText('Open the start ground'));
+        expect(view.getByRole('status').textContent).toMatch(/^The start ground is open/);
+        expect(Atlas.activeRegionId()).not.toBe(home);
+        expect(isStartGround(Atlas.activeRegion().terrain, { w: matW(), h: matH() })).toBe(true);
+        expect(BoardState.tokens().map(t => t.typeId)).toEqual(['token_guild_hall']);
     });
 });
