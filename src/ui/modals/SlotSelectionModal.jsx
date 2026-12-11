@@ -247,15 +247,15 @@ export const SlotSelectionModal = ({ isOpen, onSelect, onOpenSettings }) => {
         return (
             <div key={index} data-save-slot={slotNumber} data-slot-state="filled" className={cn(ROW, 'flex-col items-stretch gap-1.5 group', rowLook)}>
                 <div className="flex items-center gap-3">
-                    <div className="flex flex-col min-w-0">
+                    <div className="flex-1 flex flex-col min-w-0">
                         <span className="text-white font-bold tracking-widest text-sm group-hover:text-gi-primary transition-colors truncate">
                             {guildName ? <span data-slot-guild-name>{guildName}</span> : t('titleScreen.slot', { n: slotNumber })}
                         </span>
-                        <span className="flex items-center gap-2 ui-text-body text-gray-400 uppercase tracking-tighter">
-                            {guildName && <span>{t('titleScreen.slot', { n: slotNumber })}</span>}
-                            <span>{t('titleScreen.version', { version })}</span>
+                        <span className="flex flex-wrap items-center gap-x-2 gap-y-1 ui-text-body text-gray-400 uppercase tracking-tighter">
+                            {guildName && <span className="whitespace-nowrap">{t('titleScreen.slot', { n: slotNumber })}</span>}
+                            <span className="whitespace-nowrap">{t('titleScreen.version', { version })}</span>
                             {isLastActive && !isPendingDelete && (
-                                <span className="bg-gi-primary text-black px-1.5 ui-text-small font-bold uppercase tracking-widest">
+                                <span className="bg-gi-primary text-black px-1.5 ui-text-small font-bold uppercase tracking-widest whitespace-nowrap">
                                     {t('titleScreen.lastPlayed')}
                                 </span>
                             )}
@@ -293,7 +293,7 @@ export const SlotSelectionModal = ({ isOpen, onSelect, onOpenSettings }) => {
         {scene}
         <LandingPanel view={view}>
             {view === VIEW.MENU ? (
-                <div className="flex flex-col gap-5 px-10 py-8">
+                <div className="flex flex-col gap-4 px-10 py-8">
                     {resume !== null && (
                         <LandingButton id="continue" main onClick={() => handleSelect(resume)}>{t('titleScreen.continue')}</LandingButton>
                     )}

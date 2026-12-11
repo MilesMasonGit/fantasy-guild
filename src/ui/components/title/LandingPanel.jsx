@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useOptionalImage } from '../../hooks/useOptionalImage.js';
 import { PixelFrame, FRAME_KIND, FRAME_BAND_PX } from '../base/PixelFrame.jsx';
 import { KitButton, KIT_BUTTON_TONE } from '../base/KitButton.jsx';
@@ -66,33 +67,62 @@ export const LandingButton = ({ id, main = false, onClick, children }) => (
 );
 
 /**
- * The title's panel over the live mat: the logo, then `children` (the menu, or the slots). It
- * blocks nothing but itself: the mat around it takes no pointer of its own.
+ * The panel's top, px: centred down the screen and rounded down to a whole pixel (a half-pixel
+ * top blurs the frame's pixel art), never nearer the top than the margin.
  */
-export const LandingPanel = ({ view, children }) => (
-    <div
-        data-title-screen
-        data-title-over-scene
-        className="fixed inset-0 z-(--z-modal) text-white overflow-y-auto bg-transparent"
-    >
+export function landingPanelTop(viewportHeight, panelHeight) {
+    return Math.max(LANDING_PANEL.marginPx, Math.floor((viewportHeight - panelHeight) / 2));
+}
+
+/** {@link landingPanelTop} for the panel in `ref`, kept current as the window or the panel changes size. */
+function useWholePixelTop(ref) {
+    const [top, setTop] = useState(LANDING_PANEL.marginPx);
+    useLayoutEffect(() => {
+        const el = ref.current;
+        if (!el) return undefined;
+        const measure = () => setTop(landingPanelTop(window.innerHeight, Math.ceil(el.getBoundingClientRect().height)));
+        measure();
+        const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+        observer?.observe(el);
+        window.addEventListener('resize', measure);
+        return () => {
+            observer?.disconnect();
+            window.removeEventListener('resize', measure);
+        };
+    }, [ref]);
+    return top;
+}
+
+/**
+ * The title's panel over the live mat: the logo, then `children` (the menu, or the slots). The
+ * screen-wide layer under it takes the pointer, so nothing reaches the mat; on a screen too short
+ * for the panel it scrolls.
+ */
+export const LandingPanel = ({ view, children }) => {
+    const panelRef = useRef(null);
+    const top = useWholePixelTop(panelRef);
+    return (
         <div
-            className="min-h-full flex items-center"
-            style={{ paddingLeft: LANDING_PANEL.leftPx, paddingTop: LANDING_PANEL.marginPx, paddingBottom: LANDING_PANEL.marginPx }}
+            data-title-screen
+            data-title-over-scene
+            className="fixed inset-0 z-(--z-modal) text-white overflow-y-auto bg-transparent"
         >
-            <PixelFrame
-                kind={FRAME_KIND.CHAMFER}
-                backdrop="bank"
-                data-landing-panel
-                data-landing-view={view}
-                className="shrink-0"
-                style={{ width: LANDING_PANEL.widthPx }}
-                frameClassName="flex flex-col"
-            >
-                <div className="pt-8 pb-6 border-b border-gi-border/40" style={{ paddingLeft: LANDING_PANEL.padXPx, paddingRight: LANDING_PANEL.padXPx }}>
-                    <LandingLogo />
-                </div>
-                {children}
-            </PixelFrame>
+            <div style={{ paddingLeft: LANDING_PANEL.leftPx, paddingTop: top, paddingBottom: LANDING_PANEL.marginPx }}>
+                <PixelFrame
+                    ref={panelRef}
+                    kind={FRAME_KIND.CHAMFER}
+                    backdrop="bank"
+                    data-landing-panel
+                    data-landing-view={view}
+                    style={{ width: LANDING_PANEL.widthPx }}
+                    frameClassName="flex flex-col"
+                >
+                    <div className="pt-8 pb-6 border-b border-gi-border/40" style={{ paddingLeft: LANDING_PANEL.padXPx, paddingRight: LANDING_PANEL.padXPx }}>
+                        <LandingLogo />
+                    </div>
+                    {children}
+                </PixelFrame>
+            </div>
         </div>
-    </div>
-);
+    );
+};

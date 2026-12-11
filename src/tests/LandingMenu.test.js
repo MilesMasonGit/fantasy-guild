@@ -9,6 +9,7 @@ import { SlotSelectionModal } from '../ui/modals/SlotSelectionModal.jsx';
 import { SaveManager } from '../systems/core/SaveManager.js';
 import * as NotificationSystem from '../systems/core/NotificationSystem.js';
 import { continueSlot, firstEmptySlot } from '../ui/components/title/continueSlot.js';
+import { landingPanelTop, LANDING_PANEL } from '../ui/components/title/LandingPanel.jsx';
 import { GAME_VERSION } from '../state/StateSchema.js';
 
 const h = React.createElement;
@@ -57,6 +58,14 @@ describe('the menu', () => {
         const logo = document.querySelector('[data-landing-panel] [data-title-name]');
         expect(logo.textContent).toBe('Tabletop Guild');
         expect(logo.closest('[data-landing-logo]')).not.toBeNull();
+    });
+});
+
+describe('the panel\'s place', () => {
+    it('centred down the screen on a whole pixel, never nearer the top than its margin', () => {
+        expect(landingPanelTop(768, 705)).toBe(31);
+        expect(landingPanelTop(1080, 705)).toBe(187);
+        expect(landingPanelTop(600, 705)).toBe(LANDING_PANEL.marginPx);
     });
 });
 
