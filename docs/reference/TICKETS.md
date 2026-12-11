@@ -26,7 +26,7 @@ here.
 - **Before closing a batch**: the merge gate in
   [`docs/reference/TESTING.md`](TESTING.md) (tests, bench, cycles).
 
-**Next free number: T-994**
+**Next free number: T-995**
 
 ---
 
@@ -367,6 +367,7 @@ The findings' full write-ups are in `docs/active/review/D1_the_mat.md` to `D4_sc
 | T-991 | P3 | built at eye1210-24 (the X restores the slot and its older backup; on desktop two queued writes, see T-992) | *For: director.* **The slot's backup after the away page's X** (director 2026-12-11): it holds the same save as the slot instead of the older one. Keep the older save as the backup. | owner/director 2026-12-11 |
 | T-992 | P4 | open | *For: director.* **A one-step backup write when the away page's X restores a save** (director 2026-12-11): on desktop the slot and its backup are two queued file writes, so a power cut between them leaves the slot with the older save and the backup with the as-left one. A one-step version needs a backup-only write on the Rust side. Also noted: after Return to the Guild the backup is the catch-up's marked save, not the as-left save, as before. | director 2026-12-11 |
 | T-993 | P3 | open | *For: planning agent (ask the owner).* **Information no longer shown anywhere** (director 2026-12-11, side effect of T-988): whether a needed tool must be in a hero's hand or only nearby; the best hero's Fishing level on a fish row; the coin count's sentence. Decide whether any of it belongs on the card itself. | director 2026-12-11 |
+| T-994 | P3 | open (brief 1220) | *For: director.* **Grey behind a locked ring** (owner 2026-12-11; overrules the director's call in T-989): a frontier place behind a ring star not yet bought stays grey until the star is bought. Half colour is only for places next to the guild's land inside open rings. | owner 2026-12-11 |
 | T-946 | P2 | open (brief 1210) | *For: director.* **One hover at a time, and it only moves with the cursor** (owner 2026-12-09): when loot lies over a Token (or any two hoverable things overlap), only the top one shows its hover; and the hover target changes **only when the cursor moves**, so a hero idling across a hovered Token doesn't steal the hover. | owner 2026-12-09 (feedback) |
 | T-929 | P2 | open (brief 1190) | *For: director.* **While you were away: the layout**: three columns, with level-ups and fights in their own column in the centre; level-ups grouped under a subheader per hero who levelled. | owner 2026-12-09 (feedback batch) |
 | T-930 | P2 | open (brief 1190) | *For: director.* **While you were away: time away**: read '24H', not '1D 0H' (no '0H'); a ring that fills with the time accumulated. | owner 2026-12-09 (feedback batch) |
