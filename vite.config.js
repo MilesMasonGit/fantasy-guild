@@ -111,9 +111,18 @@ export default defineConfig(({ mode }) => ({
         port: Number(process.env.PORT) || 5173,
         watch: { ignored: [inNestedWorktree] }
     },
-    // Perf mode (`npm run build:perf`) is the production build plus the measuring harness; its own
-    // folder means it never overwrites the shipped `dist/`.
-    build: mode === 'perf' ? { outDir: 'dist-perf' } : {},
+    build: {
+        // Perf mode (`npm run build:perf`) is the production build plus the measuring harness; its
+        // own folder means it never overwrites the shipped `dist/`.
+        ...(mode === 'perf' ? { outDir: 'dist-perf' } : {}),
+        // Two pages: the game, and the live mat the title shows in a frame behind it (`landing.jsx`).
+        rollupOptions: {
+            input: {
+                main: path.resolve(__dirname, 'index.html'),
+                landing: path.resolve(__dirname, 'landing.html')
+            }
+        }
+    },
     define: {
         __APP_VERSION__: JSON.stringify(packageVersion),
         __BUILD_NAME__: JSON.stringify(stampedBuildName(process.env.FG_BUILD_NAME, mode))

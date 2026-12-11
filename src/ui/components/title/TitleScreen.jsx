@@ -81,8 +81,9 @@ export const TITLE_WIDE_PANEL_PX = 1040;
  * is the owner's logo once `TITLE_LOGO_SRC` exists, else written out (`titleArt.js`). `panelPx` widens
  * the window under the name; `showName: false` leaves the name and its picture out and the window
  * fills the screen's height (the new-game screen, which must fit a 1366 x 768 screen whole).
+ * `overScene` leaves the dark out, for the live mat laid beneath (`LandingSceneLayer`).
  */
-export const TitleScreen = ({ look = DEFAULT_TITLE_LOOK, panelPx = TITLE_PANEL_PX, showName = true, children }) => {
+export const TitleScreen = ({ look = DEFAULT_TITLE_LOOK, panelPx = TITLE_PANEL_PX, showName = true, overScene = false, children }) => {
     const viewport = useViewport();
     const painting = useOptionalImage(TITLE_PAINTING_SRC);
     const logo = useOptionalImage(TITLE_LOGO_SRC);
@@ -135,7 +136,11 @@ export const TitleScreen = ({ look = DEFAULT_TITLE_LOOK, panelPx = TITLE_PANEL_P
     }
 
     return (
-        <div data-title-screen className="fixed inset-0 z-(--z-modal) bg-[#0a0a0a] text-white overflow-y-auto">
+        <div
+            data-title-screen
+            data-title-over-scene={overScene || undefined}
+            className={cn('fixed inset-0 z-(--z-modal) text-white overflow-y-auto', overScene ? 'bg-transparent' : 'bg-[#0a0a0a]')}
+        >
             {look === TITLE_LOOK.BACKDROP && (
                 <>
                     <CoverPicture art={picture} box={viewport} focusY={0.6} className="fixed" />

@@ -78,6 +78,8 @@ const BUILDING_TYPES = new Set(['station', 'camp', 'buff', 'market']);
 let random = Math.random;
 let timer = null;
 let paused = false;
+/** Ticks played live (after the warm-up), for the checks run on the page. */
+let liveTicks = 0;
 /** The autopilot's clocks, in game ms. */
 let clock = 0;
 let untilSwitch = 0;
@@ -441,7 +443,7 @@ export function buildScene({ random: rnd = Math.random, warmUpMs = SCENE.WARM_UP
 
     // Played as a catch-up plays: the rules that compare moments see the time pass.
     const steps = Math.max(0, Math.round(warmUpMs / TICK_INTERVAL_MS));
-    GameClock.begin(Date.now() - steps * TICK_INTERVAL_MS);
+    GameClock.begin(GameClock.now() - steps * TICK_INTERVAL_MS);
     try {
         for (let i = 0; i < steps; i++) {
             GameClock.advance(TICK_INTERVAL_MS);
@@ -472,7 +474,9 @@ export function sceneSummary() {
 export function startScene() {
     if (timer) return;
     timer = setInterval(() => {
-        if (!paused) sceneTick(TICK_INTERVAL_MS);
+        if (paused) return;
+        liveTicks++;
+        sceneTick(TICK_INTERVAL_MS);
     }, TICK_INTERVAL_MS);
 }
 
@@ -493,4 +497,8 @@ export function isScenePaused() {
 
 export function isSceneRunning() {
     return timer !== null;
+}
+
+export function sceneTicks() {
+    return liveTicks;
 }

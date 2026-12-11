@@ -60,8 +60,9 @@ const WorldPreview = ({ view }) => (
  * @param {number} props.slotIndex
  * @param {(setup: {guildName: string, worldSeed: number, lessons: boolean, hero: object}) => void} props.onBegin
  * @param {() => void} props.onBack
+ * @param {boolean} [props.overScene] over the live mat (`TitleScreen`)
  */
-export const NewGameScreen = ({ slotIndex, onBegin, onBack }) => {
+export const NewGameScreen = ({ slotIndex, onBegin, onBack, overScene = false }) => {
     const [guildName, setGuildName] = useState('');
     const [world, setWorld] = useState(() => roll(World.freshWorldSeed(Date.now())));
     const [heroName, setHeroName] = useState(() => getRandomName());
@@ -84,7 +85,7 @@ export const NewGameScreen = ({ slotIndex, onBegin, onBack }) => {
     const view = useMemo(() => world.view, [world]);
 
     return (
-        <TitleScreen panelPx={TITLE_WIDE_PANEL_PX} showName={false}>
+        <TitleScreen panelPx={TITLE_WIDE_PANEL_PX} showName={false} overScene={overScene}>
             {/* One screen, whole on a 1366 x 768 screen: the header and the footer (Back, Begin)
                 stay put, the world and the portraits take the height left between them. */}
             <PixelFrame kind={FRAME_KIND.CHAMFER} className="h-full" frameClassName="flex flex-col" data-new-game-screen={slotIndex + 1}>
