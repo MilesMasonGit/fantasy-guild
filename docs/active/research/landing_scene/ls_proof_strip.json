@@ -1,0 +1,113 @@
+{
+ "strip": [
+  {
+   "t": 0,
+   "heroes": [
+    "hn_sneak:fighting@wolf",
+    "hm_fighter:walking",
+    "hn_range:idle",
+    "hn_recruit:working@wishing_well"
+   ]
+  },
+  {
+   "t": 2,
+   "heroes": [
+    "hn_sneak:fighting@wolf",
+    "hm_fighter:walking@silver_ore_vein",
+    "hn_range:walking@silver_ore_vein",
+    "hn_recruit:working@wishing_well"
+   ]
+  },
+  {
+   "t": 4,
+   "heroes": [
+    "hn_sneak:fighting@wolf",
+    "hm_fighter:walking@silver_ore_vein",
+    "hn_range:walking@silver_ore_vein",
+    "hn_recruit:working@wishing_well"
+   ]
+  },
+  {
+   "t": 6,
+   "heroes": [
+    "hn_sneak:fighting@wolf",
+    "hm_fighter:walking@giant_mushroom",
+    "hn_range:walking@silver_ore_vein",
+    "hn_recruit:working@wishing_well"
+   ]
+  },
+  {
+   "t": 8,
+   "heroes": [
+    "hn_sneak:idle",
+    "hm_fighter:working@giant_mushroom",
+    "hn_range:walking@silver_ore_vein",
+    "hn_recruit:working@wishing_well"
+   ]
+  },
+  {
+   "t": 10,
+   "heroes": [
+    "hn_sneak:fighting@wolf",
+    "hm_fighter:working@giant_mushroom",
+    "hn_range:walking@silver_ore_vein",
+    "hn_recruit:working@wishing_well"
+   ]
+  },
+  {
+   "t": 12,
+   "heroes": [
+    "hn_sneak:fighting@wolf",
+    "hm_fighter:working@giant_mushroom",
+    "hn_range:walking@silver_ore_vein",
+    "hn_recruit:working@wishing_well"
+   ]
+  },
+  {
+   "t": 14,
+   "heroes": [
+    "hn_sneak:fighting@wolf",
+    "hm_fighter:working@giant_mushroom",
+    "hn_range:working@silver_ore_vein",
+    "hn_recruit:working@wishing_well"
+   ]
+  },
+  {
+   "t": 16,
+   "heroes": [
+    "hn_sneak:fighting@wolf",
+    "hm_fighter:working@giant_mushroom",
+    "hn_range:working@silver_ore_vein",
+    "hn_recruit:working@wishing_well"
+   ]
+  },
+  {
+   "t": 18,
+   "heroes": [
+    "hn_sneak:fighting@wolf",
+    "hm_fighter:working@giant_mushroom",
+    "hn_range:working@silver_ore_vein",
+    "hn_recruit:working@wishing_well"
+   ]
+  },
+  {
+   "t": 20,
+   "heroes": [
+    "hn_sneak:fighting@wolf",
+    "hm_fighter:working@giant_mushroom",
+    "hn_range:working@silver_ore_vein",
+    "hn_recruit:working@wishing_well"
+   ]
+  },
+  {
+   "t": 22,
+   "heroes": [
+    "hn_sneak:fighting@wolf",
+    "hm_fighter:idle",
+    "hn_range:working@silver_ore_vein",
+    "hn_recruit:working@wishing_well"
+   ]
+  }
+ ],
+ "pageErrors": []
+}

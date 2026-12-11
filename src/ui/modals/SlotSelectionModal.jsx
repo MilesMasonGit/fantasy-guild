@@ -11,6 +11,7 @@ import { KitButton, KIT_BUTTON_TONE } from '../components/base/KitButton.jsx';
 import { PixelFrame, FRAME_KIND } from '../components/base/PixelFrame.jsx';
 import { TitleScreen } from '../components/title/TitleScreen.jsx';
 import { NewGameScreen } from '../components/title/NewGameScreen.jsx';
+import { LandingSceneLayer } from '../components/title/LandingSceneLayer.jsx';
 import { slotAwayText } from '../components/title/slotAway.js';
 import { SaveFolderButton, useSaveFilesWatch } from '../components/title/SaveFolderButton.jsx';
 import { t } from '../../i18n/index.js';
@@ -73,6 +74,9 @@ export const SlotSelectionModal = ({ isOpen, onSelect }) => {
     const [slots, setSlots] = useState([]);
     const [deleteAttemptIndex, setDeleteAttemptIndex] = useState(null);
     const [newGameSlot, setNewGameSlot] = useState(null);
+    // The live mat is taken away as a slot starts (`ReactRoot`); a start refused leaves the title
+    // up, and a new mat is made under it.
+    const [sceneEpoch, setSceneEpoch] = useState(0);
     const message = useSlotMessage(!!isOpen);
     const now = useMinuteClock(!!isOpen);
     // Nothing lies under the title screen for Escape to close.
@@ -92,9 +96,13 @@ export const SlotSelectionModal = ({ isOpen, onSelect }) => {
     // The desktop build's save files, read again as they change.
     useSaveFilesWatch(!!isOpen, refreshSlots);
 
-    const handleSelect = (index) => {
-        if (onSelect) onSelect(index);
+    const select = (index, options) => {
+        if (!onSelect) return;
+        Promise.resolve(onSelect(index, options)).then((opened) => {
+            if (opened === false) setSceneEpoch(n => n + 1);
+        });
     };
+    const handleSelect = (index) => select(index);
 
     const handleDelete = (index) => {
         SaveManager.deleteSlot(index);
@@ -103,13 +111,19 @@ export const SlotSelectionModal = ({ isOpen, onSelect }) => {
 
     if (!isOpen) return null;
 
+    const scene = <LandingSceneLayer key={sceneEpoch} />;
+
     if (newGameSlot !== null) {
         return (
-            <NewGameScreen
-                slotIndex={newGameSlot}
-                onBack={() => setNewGameSlot(null)}
-                onBegin={(setup) => onSelect?.(newGameSlot, { setup })}
-            />
+            <>
+                {scene}
+                <NewGameScreen
+                    slotIndex={newGameSlot}
+                    onBack={() => setNewGameSlot(null)}
+                    onBegin={(setup) => select(newGameSlot, { setup })}
+                    overScene
+                />
+            </>
         );
     }
 
@@ -237,7 +251,9 @@ export const SlotSelectionModal = ({ isOpen, onSelect }) => {
     };
 
     return (
-        <TitleScreen>
+        <>
+        {scene}
+        <TitleScreen overScene>
             <PixelFrame kind={FRAME_KIND.CHAMFER} frameClassName="flex flex-col">
                 <div className="px-6 pt-5 pb-3 border-b border-gi-border/50">
                     <h2 className="m-0 ui-text-title font-bold text-gi-primary tracking-wide uppercase">{t('titleScreen.chooseSave')}</h2>
@@ -259,6 +275,7 @@ export const SlotSelectionModal = ({ isOpen, onSelect }) => {
                 </div>
             </PixelFrame>
         </TitleScreen>
+        </>
     );
 };
 

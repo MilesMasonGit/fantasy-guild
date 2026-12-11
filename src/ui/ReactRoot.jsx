@@ -70,6 +70,7 @@ import { useDrawn } from './dev/perf/drawSwitches.js';
 
 import SettingsModal from './modals/SettingsModal.jsx';
 import SlotSelectionModal from './modals/SlotSelectionModal.jsx';
+import { stopLandingScene } from './components/title/landingSceneHost.js';
 import HeroEditModal from './modals/HeroEditModal.jsx';
 import { ENGINE_EVENTS, UI_EVENTS } from '../systems/core/engineEvents.js';
 
@@ -89,8 +90,12 @@ const ReactRoot = () => {
 
     // A refused save (incompatible or corrupted) leaves the slot screen up; the notification
     // says why. `setup` is the new-game screen's choices, for an empty slot.
-    const handleSlotSelect = (index, { catchUp = true, setup } = {}) =>
-        EngineBootstrap.startSlot(index, { catchUp, setup, onOpened: ui.slotSelection.close });
+    // ⚠️ The title's live mat goes first, whole, before anything of the slot is read: it is a game
+    // of its own, and none of it may still be running as the player's opens.
+    const handleSlotSelect = (index, { catchUp = true, setup } = {}) => {
+        stopLandingScene();
+        return EngineBootstrap.startSlot(index, { catchUp, setup, onOpened: ui.slotSelection.close });
+    };
 
     // "Load as I left it" reloads the page into the slot it put back: open it at once, as it was.
     const resumeRef = React.useRef(handleSlotSelect);

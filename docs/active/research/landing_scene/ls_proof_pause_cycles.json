@@ -1,0 +1,47 @@
+{
+ "pause": {
+  "running": 30,
+  "minimisedPaused": true,
+  "minimised": 0,
+  "drawingQuiet": true,
+  "restored": 30,
+  "hiddenState": {
+   "top": "hidden",
+   "frame": "hidden",
+   "paused": true
+  },
+  "hidden": 0,
+  "back": 30
+ },
+ "cycles": {
+  "N": 10,
+  "withScene": {
+   "documents": 8,
+   "nodes": 2503,
+   "listeners": 3681,
+   "heapMB": 31.8
+  },
+  "stopped": {
+   "documents": 7,
+   "nodes": 1210,
+   "listeners": 1744,
+   "heapMB": 21.7,
+   "frames": 0
+  },
+  "afterCycles": {
+   "documents": 7,
+   "nodes": 1211,
+   "listeners": 1744,
+   "heapMB": 21.7,
+   "frames": 0
+  },
+  "sceneAgain": {
+   "documents": 8,
+   "nodes": 2423,
+   "listeners": 3541,
+   "heapMB": 41.2,
+   "frames": 1
+  }
+ },
+ "pageErrors": []
+}

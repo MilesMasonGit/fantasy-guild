@@ -1,0 +1,140 @@
+{
+ "cost": {
+  "runs": [
+   {
+    "scene": false,
+    "taskMsPerSec": 29.3,
+    "scriptMsPerSec": 3.7,
+    "layoutMsPerSec": 0,
+    "styleMsPerSec": 0.7,
+    "frames": 2475,
+    "frameMsMedian": 6.1,
+    "frameMsP95": 6.2,
+    "frameMsMax": 6.2,
+    "longTasks": 0,
+    "longestTaskMs": 0,
+    "documents": 3,
+    "nodes": 1194,
+    "listeners": 1746,
+    "heapMB": 17.7
+   },
+   {
+    "scene": true,
+    "taskMsPerSec": 211.1,
+    "scriptMsPerSec": 51,
+    "layoutMsPerSec": 2.4,
+    "styleMsPerSec": 34,
+    "frames": 2436,
+    "frameMsMedian": 6.1,
+    "frameMsP95": 6.2,
+    "frameMsMax": 60.6,
+    "longTasks": 0,
+    "longestTaskMs": 0,
+    "documents": 6,
+    "nodes": 2549,
+    "listeners": 3565,
+    "heapMB": 31.5
+   },
+   {
+    "scene": false,
+    "taskMsPerSec": 31.3,
+    "scriptMsPerSec": 3.4,
+    "layoutMsPerSec": 0,
+    "styleMsPerSec": 1.1,
+    "frames": 2475,
+    "frameMsMedian": 6.1,
+    "frameMsP95": 6.2,
+    "frameMsMax": 6.2,
+    "longTasks": 0,
+    "longestTaskMs": 0,
+    "documents": 6,
+    "nodes": 1208,
+    "listeners": 1746,
+    "heapMB": 17.7
+   },
+   {
+    "scene": true,
+    "taskMsPerSec": 224.9,
+    "scriptMsPerSec": 63.1,
+    "layoutMsPerSec": 3.3,
+    "styleMsPerSec": 33.9,
+    "frames": 2474,
+    "frameMsMedian": 6.1,
+    "frameMsP95": 6.2,
+    "frameMsMax": 6.2,
+    "longTasks": 0,
+    "longestTaskMs": 0,
+    "documents": 7,
+    "nodes": 2494,
+    "listeners": 3705,
+    "heapMB": 31.5
+   },
+   {
+    "scene": false,
+    "taskMsPerSec": 30.8,
+    "scriptMsPerSec": 3.7,
+    "layoutMsPerSec": 0,
+    "styleMsPerSec": 0.6,
+    "frames": 2475,
+    "frameMsMedian": 6.1,
+    "frameMsP95": 6.2,
+    "frameMsMax": 6.2,
+    "longTasks": 0,
+    "longestTaskMs": 0,
+    "documents": 7,
+    "nodes": 1210,
+    "listeners": 1746,
+    "heapMB": 17.7
+   },
+   {
+    "scene": true,
+    "taskMsPerSec": 201.4,
+    "scriptMsPerSec": 50.3,
+    "layoutMsPerSec": 2.5,
+    "styleMsPerSec": 30.7,
+    "frames": 2473,
+    "frameMsMedian": 6.1,
+    "frameMsP95": 6.2,
+    "frameMsMax": 6.2,
+    "longTasks": 0,
+    "longestTaskMs": 0,
+    "documents": 7,
+    "nodes": 2565,
+    "listeners": 3724,
+    "heapMB": 32.4
+   }
+  ],
+  "boot": [
+   {
+    "navToMatShownMs": 3112,
+    "buildMs": 614,
+    "longTasksDuringBoot": [
+     141,
+     125,
+     117,
+     178,
+     219,
+     51,
+     159,
+     285
+    ]
+   },
+   {
+    "navToMatShownMs": 2866,
+    "buildMs": 587,
+    "longTasksDuringBoot": [
+     97,
+     51,
+     83,
+     109,
+     153,
+     193,
+     71,
+     147,
+     293
+    ]
+   }
+  ]
+ },
+ "pageErrors": []
+}
