@@ -1,0 +1,40 @@
+# In-game checks of brief 1230 A2 (headless Chrome, dev server on the branch, sandboxed CMS; never Synced)
+## QA panel: open the start ground, lay Tokens, save to the CMS
+today {"worldSeed":3372019235,"worldKits":"a4f7b22c534c","region":"region_1","kind":"starter","name":"Elderfield","seed":1,"ground":null,"biome":null,"terrainSha":"d025dd694bd11eef1c1b8168b198c81a129f77b481abca4dcb6a3e840dd699c5","cols":65,"rows":33,"tokens":18}
+shot 01_new_game_today_camp_unchanged.png
+open start ground status: The start ground is open, empty but for the Guild Hall. Place the Tokens, set the Bank, then press Save camp to CMS.
+opened {"worldSeed":3372019235,"worldKits":"a4f7b22c534c","region":"region_2","kind":"settled","name":"Old Oak Meadow","seed":265,"ground":{"main":"meadow","terrains":{"meadow":"grass"},"recipe":{"biome":"meadow","shares":{"grass":[0.6,0.75],"stone":[0.1,0.15],"water":[0.12,0.25]},"seed":265}},"biome":{"meadow":1},"terrainSha":"325465ae78dc3b91043f95f3eb02fcaf28f00e5a18459264dee9d12cd783cf69","cols":65,"rows":33,"tokens":["token_guild_hall@912,688"]}
+opened is the shipped start ground: true
+shot 02_qa_open_start_ground_panel.png
+shot 03_start_ground_empty_but_the_hall.png
+placed oak forest -> Oak Forest | Placed Oak Forest
+placed redberry bush -> Redberry Bush | Placed Redberry Bush
+placed copper ore vein -> Copper Ore Vein | Placed Copper Ore Vein
+placed stone outcrop -> Stone Outcrop | Placed Stone Outcrop
+save status: Saved 4 Tokens, the Guild Hall and 8 Bank items, laid out on the start ground, to the CMS. Open its Starter Camp page to review it, then Sync to Game.
+shot 04_camp_laid_on_start_ground_saved.png
+laid ["token_guild_hall@912,688","token_oak_forest@1040,688","token_redberry_bush@973,800","token_copper_ore_vein@843,796","token_stone_outcrop@784,679"]
+cms got ground: meadow_265 tokens: 4 mat: {"w":2080,"h":1040}
+shot 05_cms_starter_camp_page_layout_waiting.png
+cms page ground line: Laid out on the start ground (meadow_265): a new game opens on that ground.
+shot 06_cms_starter_camp_page_on_start_ground.png
+page errors: []
+## Three new games on the saved camp, three world seeds
+camp seam set, ground: meadow_265
+game rerolls=0 {"worldSeed":888899320,"worldKits":"70f300eb4b8f","region":"region_1","kind":"starter","name":"Elderfield","seed":265,"ground":{"main":"meadow","terrains":{"meadow":"grass"},"recipe":{"biome":"meadow","shares":{"grass":[0.6,0.75],"stone":[0.1,0.15],"water":[0.12,0.25]},"seed":265}},"biome":{"meadow":1},"terrainSha":"325465ae78dc3b91043f95f3eb02fcaf28f00e5a18459264dee9d12cd783cf69","cols":65,"rows":33,"tokens":5}
+  start ground is the shipped one: true | Tokens stand as laid: true
+shot 07_new_game_on_start_ground_world_888899320.png
+shot 08_atlas_round_the_start_world_888899320.png
+camp seam set, ground: meadow_265
+game rerolls=1 {"worldSeed":1167303275,"worldKits":"99b4d8bab655","region":"region_1","kind":"starter","name":"Elderfield","seed":265,"ground":{"main":"meadow","terrains":{"meadow":"grass"},"recipe":{"biome":"meadow","shares":{"grass":[0.6,0.75],"stone":[0.1,0.15],"water":[0.12,0.25]},"seed":265}},"biome":{"meadow":1},"terrainSha":"325465ae78dc3b91043f95f3eb02fcaf28f00e5a18459264dee9d12cd783cf69","cols":65,"rows":33,"tokens":5}
+  start ground is the shipped one: true | Tokens stand as laid: true
+shot 07_new_game_on_start_ground_world_1167303275.png
+shot 08_atlas_round_the_start_world_1167303275.png
+camp seam set, ground: meadow_265
+game rerolls=3 {"worldSeed":2315738858,"worldKits":"c39372a1e57f","region":"region_1","kind":"starter","name":"Elderfield","seed":265,"ground":{"main":"meadow","terrains":{"meadow":"grass"},"recipe":{"biome":"meadow","shares":{"grass":[0.6,0.75],"stone":[0.1,0.15],"water":[0.12,0.25]},"seed":265}},"biome":{"meadow":1},"terrainSha":"325465ae78dc3b91043f95f3eb02fcaf28f00e5a18459264dee9d12cd783cf69","cols":65,"rows":33,"tokens":5}
+  start ground is the shipped one: true | Tokens stand as laid: true
+shot 07_new_game_on_start_ground_world_2315738858.png
+shot 08_atlas_round_the_start_world_2315738858.png
+same start ground in every game: true
+different worlds: true true
+page errors: []
