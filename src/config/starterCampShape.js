@@ -7,11 +7,15 @@
  * { version: 1, savedAt: '2026-10-09T14:02:00.000Z', mat: { w: 1760, h: 1126 },
  *   hall: { x: 880, y: 563 },
  *   tokens: [{ typeId: 'token_oak_forest', x: 560, y: 563 }, ...],
- *   bank: { item_oak_seedling: 3, item_oak_wood: 10 }, banner: 'b_village' }
+ *   bank: { item_oak_seedling: 3, item_oak_wood: 10 }, banner: 'b_village', ground: 'meadow_265' }
  * ```
  *
  * `banner` (optional) is the area banner the Starter Camp shows (`areaBanners.js`), picked on the
  * CMS's Starter Camp page; without one the game picks by its biome.
+ *
+ * `ground` (optional) is the id of the stored ground the camp was laid out on (the game's start
+ * ground, `systems/atlas/StartGround.js`), written by the game's save of the mat: a new game lays
+ * the camp on that ground. A camp without one gets a ground grown round its Tokens.
  *
  * Points are mat units on the mat it was saved from (`mat`); the game moves the whole layout so its
  * centre lands on the centre of the mat it opens on. `tokens` never holds the Guild Hall (that is
@@ -38,7 +42,7 @@ function pointOf(raw) {
  *
  * @returns {{version: number, savedAt: string|null, mat: {w: number, h: number}|null,
  *          hall: {x: number, y: number}|null, tokens: {typeId: string, x: number, y: number}[],
- *          bank: Record<string, number>, banner?: string}|null}
+ *          bank: Record<string, number>, banner?: string, ground?: string}|null}
  */
 export function normaliseStarterCamp(raw) {
     if (!isObject(raw)) return null;
@@ -63,6 +67,7 @@ export function normaliseStarterCamp(raw) {
         ? { w: Math.round(raw.mat.w), h: Math.round(raw.mat.h) }
         : null;
     const banner = typeof raw.banner === 'string' ? raw.banner.trim() : '';
+    const ground = typeof raw.ground === 'string' ? raw.ground.trim() : '';
     return {
         version: STARTER_CAMP_VERSION,
         savedAt: typeof raw.savedAt === 'string' ? raw.savedAt : null,
@@ -70,7 +75,8 @@ export function normaliseStarterCamp(raw) {
         hall,
         tokens,
         bank,
-        ...(banner ? { banner } : {})
+        ...(banner ? { banner } : {}),
+        ...(ground ? { ground } : {})
     };
 }
 

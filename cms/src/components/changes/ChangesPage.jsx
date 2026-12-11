@@ -481,6 +481,7 @@ function CampDiff({ before, after, ws }) {
     ...(diff.hall ? [{ key: 'hall', color: 'var(--color-info)', text: `Guild Hall: ${diff.hall.from ? at(diff.hall.from) : 'none'} → ${diff.hall.to ? at(diff.hall.to) : 'none'}` }] : []),
     ...(diff.mat ? [{ key: 'mat', color: 'var(--color-text-secondary)', text: `Saved on a mat of ${diff.mat.to ? `${diff.mat.to.w} × ${diff.mat.to.h}` : 'no size'} (was ${diff.mat.from ? `${diff.mat.from.w} × ${diff.mat.from.h}` : 'none'})` }] : []),
     ...(diff.banner ? [{ key: 'banner', color: 'var(--color-text-secondary)', text: `Banner: ${diff.banner.from || 'by biome'} → ${diff.banner.to || 'by biome'}` }] : []),
+    ...(diff.ground ? [{ key: 'ground', color: 'var(--color-info)', text: `Ground: ${diff.ground.from || 'grown round the Tokens'} → ${diff.ground.to || 'grown round the Tokens'}` }] : []),
   ];
   return (
     <div className="text-xs space-y-0.5" data-testid="camp-diff">
