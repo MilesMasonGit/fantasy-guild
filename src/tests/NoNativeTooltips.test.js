@@ -9,7 +9,11 @@ import { fileURLToPath } from 'node:url';
  */
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 let eslint;
-beforeAll(() => { eslint = new ESLint({ cwd: ROOT }); });
+// The first lint loads the config and its plugins, seconds on a busy PC: paid once here, not in a test.
+beforeAll(async () => {
+    eslint = new ESLint({ cwd: ROOT });
+    await eslint.lintText('', { filePath: `${ROOT}src/ui/components/Sample.jsx` });
+}, 20000);
 
 async function flagged(code, file = 'src/ui/components/Sample.jsx') {
     const [result] = await eslint.lintText(code, { filePath: `${ROOT}${file}` });

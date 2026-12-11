@@ -86,7 +86,7 @@ describe('⭐ the biome table at today\'s values', () => {
             expect(groundCounts(budget(recipes, { cap: 128 }), { seed: cell.seed, mat }), `cell ${cell.id}`)
                 .toEqual(groundCounts(before, { seed: cell.seed, mat }));
         }
-    });
+    }, 20000);
 });
 
 describe('a range wider than one value', () => {

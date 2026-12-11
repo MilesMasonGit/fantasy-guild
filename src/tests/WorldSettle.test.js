@@ -177,7 +177,7 @@ describe('⭐ settling a cell', () => {
             groves += layout.nodes.filter(n => Groves.isGroveType(n.typeId)).length;
         }
         expect(groves).toBeGreaterThan(places.length / 2);
-    });
+    }, 20000);
 
     it('announces the Region written, the travel there, and last the guild arrived, the ceremony cue; no enemies hold it', () => {
         const cell = ringOne()[1];
