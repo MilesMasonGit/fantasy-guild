@@ -602,10 +602,13 @@ describe('Shop layout', () => {
         expect(Number.isInteger(SHOP_CARD_W) && Number.isInteger(SHOP_CARD_H)).toBe(true);
     });
 
-    it('a price line keeps its name on one row: cut short, never run onto a second', () => {
+    it('a price line keeps its name on one row: cut short (sliding to its end on hover), never run onto a second', () => {
         const view = mountDrawer();
         for (const line of view.container.querySelectorAll('[data-shop-price] [data-cost-line="item"]')) {
-            expect(line.querySelector('[data-item-bar-name]').className).toContain('truncate');
+            const name = line.querySelector('[data-item-bar-name]');
+            expect(name.className).toContain('whitespace-nowrap');
+            expect(name.className).toContain('text-ellipsis');
+            expect(name.hasAttribute('data-scroll-name-box')).toBe(true);
             expect(line.querySelector('[data-item-bar-name]').className).not.toContain('break-words');
         }
         expect(view.container.querySelectorAll('[data-shop-price] [data-cost-line="item"]').length).toBeGreaterThan(0);

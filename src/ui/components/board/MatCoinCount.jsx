@@ -48,7 +48,6 @@ export const MatCoinCount = () => {
                     data-mat-coins
                     size="xs"
                     name={t('matTopBar.coins')}
-                    title={t('matTopBar.coinsTip')}
                     icon={<TopBarIcon src={TOP_BAR_ICON.COINS} />}
                     countText={<span data-mat-coins-count className="tabular-nums">{countFull(coins)}</span>}
                     className="whitespace-nowrap cursor-default"

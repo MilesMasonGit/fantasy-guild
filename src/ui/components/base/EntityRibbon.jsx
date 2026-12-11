@@ -6,6 +6,7 @@ import { TokenSprite, TOKEN_SURFACE } from './TokenSprite.jsx';
 import { countShort, countFull, copiesText, haveNeedText, chanceText } from '../../../utils/Formatters.js';
 import { Sparkles } from 'lucide-react';
 import { PixelGlyph } from './PixelGlyph.jsx';
+import { ScrollingName } from './ScrollingName.jsx';
 
 /**
  * EntityRibbon: standard minimalist ribbon row for items, tokens and loot.
@@ -18,7 +19,8 @@ import { PixelGlyph } from './PixelGlyph.jsx';
  * (`+5,900`) on hover, coloured by `countClassName` when given; a count whose short and exact
  * forms read the same stands still. `countText` shows its text as given. `icon` replaces the
  * sprite (a skill's icon). `badge` stands just before the count (a small mark). `wrap` lets a long
- * name run onto a second line instead of being cut off (a narrow card); the subtitle is always cut off.
+ * name run onto a second line instead of being cut off (a narrow card); a cut name slides to its
+ * end while the bar is hovered (`ScrollingName`). The subtitle is always cut off.
  * A bar has no tooltip of its own, not even the item's: everything it names is on it. `title` (a
  * line or lines) is for a sentence that adds what the bar cannot show.
  * Other props (data attributes, `style`) go on the bar.
@@ -170,6 +172,13 @@ export const EntityRibbon = ({
         pad: 'p-2 gap-2.5'
     };
 
+    const nameClass = cn(
+        sizeConfig.text,
+        'font-bold leading-tight transition-colors group-hover:text-white',
+        wrap && 'break-words',
+        !isDiscovered ? 'text-gi-muted/60 italic' : 'text-gi-text'
+    );
+
     return (
         <div
             data-item-bar
@@ -219,17 +228,15 @@ export const EntityRibbon = ({
             </div>
 
             <div className="flex-1 min-w-0 flex flex-col justify-center">
-                <span
-                    data-item-bar-name
-                    className={cn(
-                        sizeConfig.text,
-                        'font-bold leading-tight transition-colors group-hover:text-white',
-                        wrap ? 'break-words' : 'truncate',
-                        !isDiscovered ? 'text-gi-muted/60 italic' : 'text-gi-text'
-                    )}
-                >
-                    {displayName}
-                </span>
+                {wrap ? (
+                    <span data-item-bar-name className={nameClass}>
+                        {displayName}
+                    </span>
+                ) : (
+                    <ScrollingName data-item-bar-name hoverOn="[data-item-bar]" className={nameClass}>
+                        {displayName}
+                    </ScrollingName>
+                )}
                 {subLabel && (
                     // ⚠️ The subtitle never wraps, even with `wrap`: a second line makes the row taller than its neighbours.
                     <span className={cn(sizeConfig.sub, 'text-gi-muted truncate leading-tight mt-0.5')}>

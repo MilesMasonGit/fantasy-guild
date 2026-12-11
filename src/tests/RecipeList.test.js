@@ -334,9 +334,9 @@ describe('RecipeList', () => {
         const line = panel().querySelector('[data-recipe-input="item_blueberry"]');
         expect(line.dataset.recipeInputLink).toBe('true');
         expect(line.getAttribute('role')).toBe('link');
-        // Its hover is the look-up words alone, not the item's tooltip.
+        // No hover at all: not the item's tooltip, not the look-up words.
         expect(line.querySelector('[data-item-bar]').hasAttribute('data-item-tip')).toBe(false);
-        expect(line.querySelector('[data-item-bar]').getAttribute('data-tip')).toContain('Encyclopedia');
+        expect(line.querySelector('[data-item-bar]').getAttribute('data-tip')).toBe('');
         fireEvent.click(line.querySelector('[data-item-bar]'));
         expect(onLookUp).toHaveBeenCalledWith('item_blueberry');
         expect(onChoose).not.toHaveBeenCalled();

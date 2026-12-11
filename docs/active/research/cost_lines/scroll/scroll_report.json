@@ -1,0 +1,51 @@
+{
+  "tokenType": "token_oak_tree",
+  "token_card_title": {
+    "overPx": 391,
+    "rest": {
+      "scroll": null,
+      "transform": "none",
+      "tip": false
+    },
+    "mid": {
+      "scroll": "moving",
+      "transform": "matrix(1, 0, 0, 1, -197, 0)",
+      "tip": false
+    },
+    "end": {
+      "scroll": "moving",
+      "transform": "matrix(1, 0, 0, 1, -391, 0)",
+      "tip": false
+    },
+    "afterLeaving": {
+      "scroll": null,
+      "transform": "none",
+      "tip": false
+    }
+  },
+  "shopItem": "item_oak_wood",
+  "shop_cost_line": {
+    "overPx": 330,
+    "rest": {
+      "scroll": null,
+      "transform": "none",
+      "tip": false
+    },
+    "mid": {
+      "scroll": "moving",
+      "transform": "matrix(1, 0, 0, 1, -167, 0)",
+      "tip": false
+    },
+    "end": {
+      "scroll": "moving",
+      "transform": "matrix(1, 0, 0, 1, -330, 0)",
+      "tip": false
+    },
+    "afterLeaving": {
+      "scroll": null,
+      "transform": "none",
+      "tip": false
+    }
+  },
+  "errors": []
+}

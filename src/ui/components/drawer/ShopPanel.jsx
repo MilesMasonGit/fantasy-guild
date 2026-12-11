@@ -17,6 +17,7 @@ import { DRAG_KIND, DND_SURFACE, DRAG_SFX } from '../../dnd/dragConstants.js';
 import { dropOnShop } from '../board/dropOnMat.js';
 import { ENGINE_EVENTS } from '../../../systems/core/engineEvents.js';
 import { PanelHeader } from '../base/CloseX.jsx';
+import { ScrollingName } from '../base/ScrollingName.jsx';
 import { PixelFrame, FRAME_KIND } from '../base/PixelFrame.jsx';
 import { useLiveMatFit } from '../board/MatFitContext.jsx';
 import { DOCK_STRIP_PX, dockArtPx, dockLabelOverhangPx } from '../dock/dockHeroView.js';
@@ -473,7 +474,7 @@ const ShopCardBody = memo(function ShopCardBody({ item, chosen, ok, onPick, held
                                 {options.map(o => <option key={o.typeId} value={o.typeId}>{o.name}</option>)}
                             </select>
                         ) : (
-                            <span className="ui-text-body font-bold text-gi-text truncate">{chosen.name}</span>
+                            <ScrollingName hoverOn="[data-shop-row]" className="ui-text-body font-bold text-gi-text">{chosen.name}</ScrollingName>
                         )}
                     </div>
                     <div

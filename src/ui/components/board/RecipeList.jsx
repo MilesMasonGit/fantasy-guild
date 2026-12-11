@@ -78,7 +78,6 @@ const InputLine = ({ input, onLookUp }) => (
         itemId={input.itemId}
         need={input.need}
         have={input.have}
-        note={onLookUp ? [t('encyclopedia.ingredientTip'), t('encyclopedia.ingredientBack')] : undefined}
         onClick={onLookUp ? (e) => { e.stopPropagation(); onLookUp(input.itemId); } : undefined}
         data-recipe-input={input.itemId}
         data-short={input.short ? 'true' : undefined}

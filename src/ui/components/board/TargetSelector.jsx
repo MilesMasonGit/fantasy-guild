@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useEscapeLayer } from '../../utils/escapeLayers.js';
 import { cn } from '../../utils/cn.js';
 import { TokenSprite, TOKEN_SURFACE } from '../base/TokenSprite.jsx';
-import { Section, Heading } from './cardParts.jsx';
+import { Section, Heading, CARD_TITLE_TEXT } from './cardParts.jsx';
+import { ScrollingName } from '../base/ScrollingName.jsx';
 
 /**
  * The target selector: the one card part a station uses to pick a target in its reach (a Hideout
@@ -34,11 +35,11 @@ export const TargetName = ({ target, art = true }) => (
         )}
         <span className="flex flex-col min-w-0 flex-1 leading-tight">
             {art
-                ? <span className="ui-text-body font-bold text-white truncate">{target.name}</span>
+                ? <ScrollingName className="ui-text-body font-bold text-white">{target.name}</ScrollingName>
                 : (
-                    <span data-card-title data-tip={target.name} className="ui-text-body font-bold text-white whitespace-nowrap overflow-hidden text-ellipsis">
-                        <span data-card-title-text>{target.name}</span>
-                    </span>
+                    <ScrollingName data-card-title textProps={CARD_TITLE_TEXT} className="ui-text-body font-bold text-white">
+                        {target.name}
+                    </ScrollingName>
                 )}
             {target.sub && <span className="ui-text-small text-gi-muted">{target.sub}</span>}
         </span>
