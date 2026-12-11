@@ -15,8 +15,8 @@ import {
     TITLE_LOGO_SRC, TITLE_PAINTING_SRC, TITLE_BANNER, coverScale, fitScale
 } from '../ui/components/title/titleArt.js';
 import { areaBannerSrc } from '../config/areaBanners.js';
-import { slotAwayText } from '../ui/components/title/slotAway.js';
-import { AWAY_REPLACES_LAST_SAVED } from '../ui/modals/SlotSelectionModal.jsx';
+import { slotAway } from '../ui/components/title/slotAway.js';
+import { AWAY_REPLACES_LAST_SAVED, SLOT_RING } from '../ui/modals/SlotSelectionModal.jsx';
 import { CATCH_UP } from '../config/loopConstants.js';
 import { GAME_VERSION } from '../state/StateSchema.js';
 
@@ -66,8 +66,7 @@ describe('the slots', () => {
         const stat = (name) => row(1).querySelector(`[data-slot-stat="${name}"]`);
         expect(stat('heroes').textContent.trim()).toBe('3');
         expect(stat('playtime').textContent.trim()).toBe('2h 5m');
-        expect(stat('away').textContent.trim()).toBe('3h 0m');
-        for (const name of ['heroes', 'playtime', 'away']) {
+        for (const name of ['heroes', 'playtime']) {
             expect(stat(name).querySelector('svg.lucide'), name).not.toBeNull();
         }
         expect(document.body.textContent).not.toMatch(EMOJI);
@@ -209,49 +208,72 @@ describe('whole-pixel scales', () => {
     });
 });
 
-describe('each slot shows the time away it has built up', () => {
+describe('each slot shows the time away it has built up, as the away summary\'s ring did', () => {
     const MIN = 60 * 1000;
     const now = 1_800_000_000_000;
     const info = (ago) => ({ slotIndex: 0, lastSavedAt: now - ago });
+    const ringOf = (n) => row(n).querySelector('[data-away-ring]');
 
-    it('in the away summary wording', () => {
-        expect(slotAwayText(info(20 * 1000), now)).toBe('20s');
-        expect(slotAwayText(info(45 * MIN), now)).toBe('45m 0s');
-        expect(slotAwayText(info(3 * HOUR + 12 * MIN), now)).toBe('3h 12m');
-        expect(slotAwayText(info(24 * HOUR), now)).toBe('1d 0h');
+    it('the time a load would catch up, in the summary\'s words, and the ring\'s fill of the 24 h limit', () => {
+        expect(slotAway(info(45 * MIN + 30 * 1000), now)).toEqual({ ms: 45 * MIN + 30 * 1000, fraction: 45.5 / 1440, text: '45m 30s' });
+        expect(slotAway(info(3 * HOUR + 12 * MIN), now)).toMatchObject({ fraction: 192 / 1440, text: '3h 12m' });
+        expect(slotAway(info(12 * HOUR), now)).toMatchObject({ fraction: 0.5, text: '12h' });
+        expect(slotAway(info(24 * HOUR), now)).toMatchObject({ fraction: 1, text: '24h' });
     });
 
-    it('past the 24 hours a load plays, it reads 1d 0h (max)', () => {
+    it('past the 24 hours a load plays: a full ring and 24h, never days', () => {
         expect(CATCH_UP.CAP_MS).toBe(24 * HOUR);
-        expect(slotAwayText(info(24 * HOUR + MIN), now)).toBe('1d 0h (max)');
-        expect(slotAwayText(info(30 * HOUR), now)).toBe('1d 0h (max)');
-        expect(slotAwayText(info(40 * 24 * HOUR), now)).toBe('1d 0h (max)');
+        for (const ago of [24 * HOUR + MIN, 30 * HOUR, 40 * 24 * HOUR]) {
+            expect(slotAway(info(ago), now)).toEqual({ ms: 24 * HOUR, fraction: 1, text: '24h' });
+        }
+    });
+
+    it('played moments ago (under a minute, which a load does not catch up), or a save time ahead of the clock: <1m', () => {
+        expect(slotAway(info(20 * 1000), now)).toMatchObject({ fraction: 20 / 86400, text: '<1m' });
+        expect(slotAway(info(0), now)).toMatchObject({ fraction: 0, text: '<1m' });
+        expect(slotAway(info(-5 * MIN), now)).toMatchObject({ ms: 0, fraction: 0, text: '<1m' });
+        expect(slotAway(info(MIN), now).text).toBe('1m');
     });
 
     it('nothing for an empty or damaged slot, or one with no save time', () => {
-        expect(slotAwayText(null, now)).toBeNull();
-        expect(slotAwayText({ slotIndex: 2, damaged: true }, now)).toBeNull();
-        expect(slotAwayText({ slotIndex: 0, lastSavedAt: null }, now)).toBeNull();
+        expect(slotAway(null, now)).toBeNull();
+        expect(slotAway({ slotIndex: 2, damaged: true }, now)).toBeNull();
+        expect(slotAway({ slotIndex: 0, lastSavedAt: null }, now)).toBeNull();
     });
 
-    it('a save time a little ahead of the clock reads 0s', () => {
-        expect(slotAwayText(info(-5 * MIN), now)).toBe('0s');
-    });
-
-    it('on the screen: the away stat replaces last saved, whose time moves to its tip; none on empty or damaged slots', () => {
+    it('on the screen: each used slot leads with the ring, which replaces last saved, whose time moves to its tip; none on empty or damaged slots', () => {
         expect(AWAY_REPLACES_LAST_SAVED).toBe(true);
         plantSlots();
         localStorage.setItem('tabletop_guild_slot_1', slotSave(1, Date.now() - 30 * HOUR));
         openSlots();
-        const away = row(1).querySelector('[data-slot-stat="away"]');
-        expect(away.textContent.trim()).toBe('3h 0m');
-        expect(away.getAttribute('data-tip')).toContain('last saved 3 hours ago');
+        const ring = ringOf(1);
+        expect(row(1).firstElementChild).toBe(ring);
+        expect(ring.querySelector('[data-away-ring-time]').textContent).toBe('3h');
+        expect(Number(ring.getAttribute('data-away-ring'))).toBeCloseTo(3 / 24, 3);
+        expect(ring.getAttribute('data-tip')).toBe('Time away, played when you load, up to 24 h (last saved 3 hours ago)');
+        expect(ring.getAttribute('role')).toBe('img');
         expect(row(1).querySelector('[data-slot-stat="saved"]')).toBeNull();
-        expect(row(2).querySelector('[data-slot-stat="away"]').textContent.trim()).toBe('1d 0h (max)');
+        expect(row(1).querySelector('[data-slot-stat="away"]')).toBeNull();
+        expect(ringOf(2).querySelector('[data-away-ring-time]').textContent).toBe('24h');
+        expect(ringOf(2).getAttribute('data-away-ring')).toBe('1');
         localStorage.removeItem('tabletop_guild_slot_1');
         cleanup();
         openSlots();
+        expect(ringOf(2)).toBeNull();
+        expect(ringOf(3)).toBeNull();
         expect(row(2).querySelector('[data-slot-stat]')).toBeNull();
         expect(row(3).querySelector('[data-slot-stat]')).toBeNull();
+    });
+
+    it('the ring is drawn in whole pixels, and fills its share of the round', () => {
+        expect(Number.isInteger(SLOT_RING.SIZE) && Number.isInteger(SLOT_RING.STROKE)).toBe(true);
+        localStorage.setItem('tabletop_guild_slot_0', slotSave(1, Date.now() - 6 * HOUR));
+        openSlots();
+        const ring = ringOf(1);
+        expect(ring.style.width).toBe(`${SLOT_RING.SIZE}px`);
+        expect(ring.style.height).toBe(`${SLOT_RING.SIZE}px`);
+        const fill = ring.querySelector('[data-away-ring-fill]');
+        const round = Number(fill.getAttribute('stroke-dasharray'));
+        expect(1 - Number(fill.getAttribute('stroke-dashoffset')) / round).toBeCloseTo(0.25, 3);
     });
 });

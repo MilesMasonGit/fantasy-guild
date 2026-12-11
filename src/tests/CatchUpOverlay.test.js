@@ -15,6 +15,7 @@ vi.mock('../systems/core/CatchUp.js', () => ({
     canUndo: vi.fn(() => true),
     undoSince: vi.fn(() => null),
     undoLast: vi.fn(() => Promise.resolve(true)),
+    leaveForLater: vi.fn(() => Promise.resolve(true)),
     keepCatchUp: vi.fn()
 }));
 
@@ -128,6 +129,8 @@ afterEach(() => {
     vi.mocked(CatchUp.undoLast).mockClear();
     vi.mocked(CatchUp.undoLast).mockImplementation(() => Promise.resolve(true));
     vi.mocked(CatchUp.keepCatchUp).mockClear();
+    vi.mocked(CatchUp.leaveForLater).mockClear();
+    vi.mocked(CatchUp.leaveForLater).mockImplementation(() => Promise.resolve(true));
 });
 
 describe('the catch-up loading bar', () => {
@@ -186,15 +189,14 @@ describe('"While you were away"', () => {
     const sectionsIn = (id) => [...column(id).querySelectorAll('[data-summary-section]')].map(s => s.getAttribute('data-summary-section'));
     const itemRow = (id) => q(`[data-summary-section="items"] [data-item-id="${id}"]`);
 
-    it('three columns: time away and items on the left, level-ups and fights in the centre, events on the right', () => {
+    it('three columns: level-ups and fights on the left, items in the centre, events on the right', () => {
         start();
         const result = fullResult();
         result.summary.events = [{ instanceId: 'ev1', typeId: 'fixture_cu_rock', name: 'Fixture Fair', ended: 'time_up' }];
         finish(result);
         const body = q('[data-summary-body]');
         expect(body.className).toMatch(/\bgrid-cols-3\b/);
-        expect([...body.children].map(c => c.getAttribute('data-summary-column'))).toEqual(['items', 'heroes', 'events']);
-        expect(column('items').querySelector('[data-summary-ring]')).not.toBeNull();
+        expect([...body.children].map(c => c.getAttribute('data-summary-column'))).toEqual(['heroes', 'items', 'events']);
         expect(sectionsIn('items')).toEqual(['items', 'finds', 'bankFull']);
         expect(sectionsIn('heroes')).toEqual(['levels', 'fights', 'recipes']);
         expect(sectionsIn('events')).toEqual(['pastEvents', 'depleted']);
@@ -216,51 +218,22 @@ describe('"While you were away"', () => {
         expect(row.textContent).toContain('Fixture Rock mastery 25');
     });
 
-    it('the heading is centred; the time away sits in the middle of a ring filled to the 24 h limit', () => {
+    it('the heading is centred; the time away ring is not on the page (it sits on the title\'s save slots)', () => {
         start();
         finish(fullResult());
         expect(q('[data-summary-header]').className).toMatch(/\btext-center\b/);
         expect(text('[data-catch-up-summary] [role="heading"]')).toBe('While you were away');
-        expect(text('[data-summary-away]')).toBe('3h 12m');
-        expect(q('[data-summary-ring] [data-summary-away]')).not.toBeNull();
-        expect(q('[data-summary-ring] [role="img"]').getAttribute('aria-label')).toBe('You were away 3h 12m');
-        expect(q('[data-summary-ring] [role="img"]').getAttribute('data-tip')).toBe('A full ring is 24 h away, the most time that is caught up');
+        expect(q('[data-catch-up-summary] [data-away-ring]')).toBeNull();
+        expect(q('[data-catch-up-summary] svg circle')).toBeNull();
         expect(q('[data-summary-dropped]')).toBeNull();
     });
 
-    describe('the ring fills with the time away, up to the limit', () => {
-        const ringAt = (awayMs, droppedMs = 0) => {
-            start(awayMs);
-            finish({ ...emptyResult(), awayMs, simulatedMs: awayMs - droppedMs, droppedMs });
-            const fill = q('[data-summary-ring-fill]');
-            const round = fill ? Number(fill.getAttribute('stroke-dasharray')) : null;
-            return {
-                time: text('[data-summary-away]'),
-                fraction: Number(q('[data-summary-ring]').getAttribute('data-summary-ring')),
-                drawn: fill ? 1 - Number(fill.getAttribute('stroke-dashoffset')) / round : 0
-            };
-        };
-        it.each([
-            [5 * MIN, '5m', 5 / 1440],
-            [45 * MIN + 30 * 1000, '45m 30s', 45.5 / 1440],
-            [3 * HOUR + 12 * MIN, '3h 12m', 192 / 1440],
-            [12 * HOUR, '12h', 0.5],
-            [23 * HOUR + 59 * MIN, '23h 59m', 1439 / 1440],
-            [24 * HOUR, '24h', 1]
-        ])('%d ms away reads %s, the ring %f full', (ms, time, fraction) => {
-            const ring = ringAt(ms);
-            expect(ring.time).toBe(time);
-            expect(ring.fraction).toBeCloseTo(fraction, 3);
-            expect(ring.drawn).toBeCloseTo(fraction, 3);
-        });
-
-        it('past 24 hours: a full ring, 24h in it, never days, and the time skipped under it', () => {
-            const ring = ringAt(30 * HOUR, 6 * HOUR);
-            expect(ring).toEqual({ time: '24h', fraction: 1, drawn: 1 });
-            expect(document.body.textContent).not.toMatch(/\d+d\b/);
-            expect(text('[data-summary-dropped]')).toBe('6h past the 24h limit was skipped.');
-            expect(q('[data-summary-ring] [data-summary-dropped]')).not.toBeNull();
-        });
+    it('past 24 hours: the time skipped is said under the heading, never in days', () => {
+        start(30 * HOUR);
+        finish({ ...emptyResult(), awayMs: 30 * HOUR, simulatedMs: 24 * HOUR, droppedMs: 6 * HOUR });
+        expect(text('[data-summary-dropped]')).toBe('6h past the 24h limit was skipped.');
+        expect(q('[data-summary-header] [data-summary-dropped]')).not.toBeNull();
+        expect(document.body.textContent).not.toMatch(/\d+d\b/);
     });
 
     it('each item once, its net in green or red: the Bank and the mat together', () => {
@@ -281,15 +254,11 @@ describe('"While you were away"', () => {
         expect(colour('fixture_cu_seed')).not.toContain('text-gi-text');
     });
 
-    it('hovering an item says just its name and amount: no full item tooltip, no gained, spent or waiting on the mat', () => {
+    it('an item bar has no hover tooltip: no name and amount, no full item tooltip, no gained, spent or waiting on the mat', () => {
         start();
         finish(fullResult());
-        const tip = (id) => itemRow(id).getAttribute('data-tip');
-        expect(tip('fixture_cu_ore')).toBe('Fixture Ore ×5,500');
-        expect(tip('fixture_cu_pelt')).toBe('Fixture Pelt ×7');
-        // A loss keeps its minus, so it never reads as gained.
-        expect(tip('fixture_cu_seed')).toBe('Fixture Seed −12');
         for (const id of ['fixture_cu_ore', 'fixture_cu_log', 'fixture_cu_pelt', 'fixture_cu_seed']) {
+            expect(itemRow(id).getAttribute('data-tip') || null, id).toBeNull();
             expect(itemRow(id).getAttribute('data-item-tip'), id).toBeNull();
             expect(itemRow(id).closest('[data-item-tip]'), id).toBeNull();
         }
@@ -344,7 +313,8 @@ describe('"While you were away"', () => {
             ]]
         ]);
         const wolf = q('[data-summary-hero-group="h2"] [data-type-id="fixture_cu_wolf"]');
-        expect(wolf.getAttribute('data-tip')).toBe('Defeated Fixture Wolf 7 times');
+        // No hover: the bar already says the enemy and the count.
+        expect(wolf.getAttribute('data-tip') || null).toBeNull();
         expect(wolf.querySelector('[data-item-bar-sprite] img')).not.toBeNull();
         const ko = q('[data-summary-knockout="h2"]');
         expect(ko.textContent).toContain('Lost: Copper Sword');
@@ -406,7 +376,7 @@ describe('"While you were away"', () => {
     it('a return with nothing to say: each column says so in one muted line, and no zeros', () => {
         start(45 * MIN);
         finish(emptyResult());
-        expect(text('[data-summary-away]')).toBe('45m');
+        expect(q('[data-summary-away]').getAttribute('data-summary-away')).toBe('45m');
         expect(sectionsIn('items')).toEqual(['items']);
         expect(sectionsIn('heroes')).toEqual(['heroes']);
         expect(sectionsIn('events')).toEqual(['events']);
@@ -439,7 +409,7 @@ describe('"While you were away"', () => {
         finish(fullResult());
         start(90 * 1000, false);
         finish({ ...emptyResult(), awayMs: 90 * 1000, show: false });
-        expect(text('[data-summary-away]')).toBe('3h 12m');
+        expect(q('[data-summary-section="items"] [data-item-id="fixture_cu_ore"]')).not.toBeNull();
     });
 });
 
@@ -598,21 +568,62 @@ describe('"Return to the Guild" asks first, in plain words', () => {
         }
     });
 
-    it('Esc asks the same as Return; a second Esc cancels the question', () => {
-        start();
-        finish(fullResult());
-        escape();
-        expect(q('[data-catch-up-summary]')).not.toBeNull();
-        expect(q('[data-summary-confirm="return"]')).not.toBeNull();
-        expect(CatchUp.keepCatchUp).not.toHaveBeenCalled();
+    it('while Return\'s question is asked, Esc only cancels it', () => {
+        askToReturn();
         escape();
         expect(q('[data-summary-confirm]')).toBeNull();
         expect(q('[data-catch-up-summary]')).not.toBeNull();
-        // Esc, then Return confirms it.
-        escape();
-        act(() => { fireEvent.click(q('[data-summary-confirm-yes]')); });
-        expect(q('[data-catch-up-summary]')).toBeNull();
+        expect(CatchUp.keepCatchUp).not.toHaveBeenCalled();
+        expect(CatchUp.leaveForLater).not.toHaveBeenCalled();
+    });
+});
+
+describe('the X (and Esc) leaves the time away for later and goes to the main menu', () => {
+    const ready = () => { start(); finish(fullResult()); };
+
+    it.each([
+        ['the X', () => act(async () => { fireEvent.click(q('[data-summary-x]')); })],
+        ['Esc', () => act(async () => { fireEvent.keyDown(window, { key: 'Escape' }); })]
+    ])('%s asks nothing: it leaves the catch-up for later, keeps nothing and loads nothing', async (_how, press) => {
+        ready();
+        await press();
+        expect(CatchUp.leaveForLater).toHaveBeenCalledTimes(1);
+        expect(CatchUp.keepCatchUp).not.toHaveBeenCalled();
         expect(CatchUp.undoLast).not.toHaveBeenCalled();
+        expect(q('[data-summary-confirm]')).toBeNull();
+        // Written: the page reloads to the title, and the summary stays as it is until it does.
+        expect(q('[data-catch-up-summary]')).not.toBeNull();
+    });
+
+    it('the X says where it goes', () => {
+        ready();
+        expect(q('[data-summary-x]').getAttribute('aria-label')).toBe('Main menu');
+    });
+
+    it('while it is written, nothing can be pressed twice', async () => {
+        let answer;
+        vi.mocked(CatchUp.leaveForLater).mockImplementation(() => new Promise(r => { answer = r; }));
+        ready();
+        act(() => { fireEvent.click(q('[data-summary-x]')); });
+        expect(q('[data-summary-x]').disabled).toBe(true);
+        act(() => { fireEvent.click(q('[data-summary-x]')); });
+        escape();
+        expect(CatchUp.leaveForLater).toHaveBeenCalledTimes(1);
+        await act(async () => { answer(true); });
+    });
+
+    it('a write that fails keeps the page, says so, and the X can be tried again', async () => {
+        vi.mocked(CatchUp.leaveForLater).mockImplementation(() => Promise.resolve(false));
+        ready();
+        await act(async () => { fireEvent.click(q('[data-summary-x]')); });
+        expect(q('[data-catch-up-summary]')).not.toBeNull();
+        expect(text('[data-summary-leave-failed]')).toBe('Could not go back to the main menu. You can try again.');
+        expect(q('[data-summary-x]').disabled).toBe(false);
+        expect(CatchUp.keepCatchUp).not.toHaveBeenCalled();
+        vi.mocked(CatchUp.leaveForLater).mockImplementation(() => Promise.resolve(true));
+        await act(async () => { fireEvent.click(q('[data-summary-x]')); });
+        expect(CatchUp.leaveForLater).toHaveBeenCalledTimes(2);
+        expect(q('[data-summary-leave-failed]')).toBeNull();
     });
 });
 
@@ -718,7 +729,7 @@ describe('a second time away while the summary is open', () => {
         vi.mocked(CatchUp.undoSince).mockReturnValue(Date.now() - 5 * HOUR - 30_000);
         start();
         finish({ ...fullResult(), awayMs: 2 * HOUR, savedAt: began });
-        expect(text('[data-summary-away]')).toBe('2h');
+        expect(q('[data-summary-away]').getAttribute('data-summary-away')).toBe('2h');
         expect(text('[data-summary-undo-since]')).toBe('Load as I left it goes back 5h 0m, to before an earlier time away.');
         act(() => { fireEvent.click(q('[data-summary-undo]')); });
         expect(text('[data-summary-confirm="undo"]')).toContain('Load the game as you left it 5h 0m ago? Everything since then is lost.');
@@ -809,7 +820,7 @@ describe('a summary the game was closed on, offered again', () => {
     it('shows the same summary with both choices, and says why it is back', () => {
         offerAgain();
         expect(q('[data-catch-up-summary]')).not.toBeNull();
-        expect(text('[data-summary-away]')).toBe('3h 12m');
+        expect(q('[data-summary-away]').getAttribute('data-summary-away')).toBe('3h 12m');
         expect(text('[data-summary-again]')).toBe('You closed the game before choosing, so here it is again.');
         expect(q('[data-summary-close]')).not.toBeNull();
         expect(q('[data-summary-undo]')).not.toBeNull();
@@ -829,7 +840,7 @@ describe('a summary the game was closed on, offered again', () => {
         expect(q('[data-catch-up-summary]')).toBeNull();
         expect(q('[data-catch-up-bar]')).not.toBeNull();
         finish({ ...fullResult(), awayMs: HOUR });
-        expect(text('[data-summary-away]')).toBe('1h');
+        expect(q('[data-summary-away]').getAttribute('data-summary-away')).toBe('1h');
         expect(q('[data-summary-again]')).toBeNull();
     });
 
