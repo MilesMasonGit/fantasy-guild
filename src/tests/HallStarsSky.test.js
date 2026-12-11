@@ -177,8 +177,11 @@ describe('the Upgrade drawer reads a star', () => {
         expect(price.textContent).toContain('Total, ranks I to III');
         const total = GuildUpgradeManager.getRanksCost('qa_mining_xp', 3);
         for (const p of total) {
-            expect(price.querySelector(`[data-upgrade-price-item="${p.itemId}"]`).textContent).toContain(`0/${p.quantity}`);
-            expect(price.querySelector(`[data-upgrade-price-item="${p.itemId}"]`).getAttribute('data-item-tip')).toBe(p.itemId);
+            const line = price.querySelector(`[data-upgrade-price-item="${p.itemId}"]`);
+            expect(line.getAttribute('data-cost-line')).toBe('item');
+            expect(line.querySelector('[data-item-bar-count-exact]').textContent).toBe(`×${p.quantity.toLocaleString('en-US')}`);
+            expect(line.querySelector('[data-cost-under="bank"]').textContent).toBe('In bank: 0');
+            expect(line.querySelector('[data-item-bar]').getAttribute('data-item-tip')).toBe(p.itemId);
         }
         fireEvent.mouseLeave(c.querySelector('[data-upgrade-hover]'));
         expect(c.querySelector('[data-card-block="price"]').getAttribute('data-price-shows')).toBe('rank');
@@ -195,8 +198,10 @@ describe('the Upgrade drawer reads a star', () => {
     it('buys every rank up to the chosen one at once, and chooses the next rank after', async () => {
         for (const p of GuildUpgradeManager.getRanksCost('qa_mining_xp', 2)) InventoryManager.addItem(p.itemId, p.quantity + 3600);
         const c = sheet('qa_mining_xp');
-        // Short numbers: thousands read "3.6k".
-        expect(c.querySelector('[data-price-count]').textContent).toMatch(/^3\.\dk\//);
+        // Short numbers under the bar: thousands read "3.6k", the exact number on hover.
+        const under = c.querySelector('[data-cost-under="bank"]');
+        expect(under.textContent).toMatch(/^In bank: 3\.\dk$/);
+        expect(under.getAttribute('data-tip')).toMatch(/^In bank: 3,\d{3}$/);
         fireEvent.click(c.querySelector('[data-rank-row="2"]'));
         expect(c.querySelector('#guild-upgrade-button').disabled).toBe(false);
         const heard = [];

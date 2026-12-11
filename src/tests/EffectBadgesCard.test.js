@@ -277,8 +277,9 @@ describe('item badges, Rare finds and the Needs cost', () => {
         expect(needs.querySelector(`[data-effect-badge="efficiency"][data-effect-badge-item="${COAL}"]`).textContent).toBe('+12%');
         // 10 Coal at -12 % is 8.8: a cycle can take 9, and the Bank's 9 is enough.
         expect(exactInputQuantity(vein.id, 10, 'mining')).toBeCloseTo(8.8);
-        expect(needs.textContent).toContain('9/9');
-        expect(needs.querySelector('[data-item-bar]').className).not.toMatch(/danger/);
+        expect(needs.querySelector('[data-item-bar-count]').textContent).toBe('×9');
+        expect(needs.querySelector('[data-cost-under="bank"]').textContent).toBe('In bank: 9');
+        expect(needs.querySelector('[data-cost-line]').getAttribute('data-cost-enough')).toBe('true');
         expect(tokenCardModel(VEIN, vein.id).blocks.find(b => b.id === CARD_BLOCK.RECIPE).needs).toEqual([{ itemId: COAL, need: 9, have: 9 }]);
         // Off the mat (the Encyclopedia), the recipe's own cost.
         expect(tokenCardModel(VEIN).blocks.find(b => b.id === CARD_BLOCK.RECIPE).needs[0].need).toBe(10);

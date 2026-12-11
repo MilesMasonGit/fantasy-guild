@@ -22,6 +22,11 @@
     "coins": {
         "amount": { "one": "{amount} coin", "other": "{amount} coins" }
     },
+    "costLine": {
+        "inBank": "In bank: {amount}",
+        "level": "Lv {level}",
+        "bestHero": "Best hero: {amount}"
+    },
     "matControls": {
         "label": "Controls",
         "button": "Controls",

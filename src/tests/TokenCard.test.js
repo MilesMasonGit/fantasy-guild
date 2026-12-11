@@ -194,15 +194,18 @@ describe('the blocks, top to bottom, per kind', () => {
         expect(card.querySelector('[data-card-charges]').textContent).toBe('10 left');
     });
 
-    it('needs read have/need, red when short', () => {
+    it('needs read as the item-cost line: the amount on the bar, In bank under it, red when short', () => {
         const vein = put('card_vein');
         InventoryManager.addItem('fixture_oak_wood', 1);
         const { container } = mount(h(TokenCard, { typeId: 'card_vein', instanceId: vein.id }));
-        const need = container.querySelector('[data-card-needs] [data-item-bar]');
-        expect(need.textContent).toContain('1/3');
+        const line = container.querySelector('[data-card-needs] [data-cost-line="item"]');
+        const need = line.querySelector('[data-item-bar]');
+        expect(need.querySelector('[data-item-bar-count]').textContent).toBe('×3');
+        expect(line.querySelector('[data-cost-under="bank"]').textContent).toBe('In bank: 1');
         // A Requires row hovers with its item's full tooltip.
         expect(need.getAttribute('data-item-tip')).toBe('fixture_oak_wood');
-        expect(need.className).toContain('border-gi-danger/40');
+        expect(line.getAttribute('data-cost-enough')).toBe('false');
+        expect(need.style.borderColor).toBe('var(--color-ui-red)');
     });
 
     it('a station: the current recipe only, with Change recipe', () => {
@@ -756,7 +759,8 @@ describe('the sections', () => {
         const vein = put('card_vein');
         const { container } = mount(h(TokenCard, { typeId: 'card_vein', instanceId: vein.id }));
         const requires = container.querySelector('[data-card-block="requires"]');
-        expect(requires.querySelector('[data-card-needs] [data-item-bar]').textContent).toContain('0/3');
+        expect(requires.querySelector('[data-card-needs] [data-item-bar-count]').textContent).toBe('×3');
+        expect(requires.querySelector('[data-card-needs] [data-cost-under="bank"]').textContent).toBe('In bank: 0');
         expect(container.querySelectorAll('[data-card-block="makes"] [data-item-bar]')).toHaveLength(2);
         const events = container.querySelector('[data-card-block="lifecycle"]');
         expect(events.textContent).toContain('Events');
