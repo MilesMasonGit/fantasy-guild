@@ -138,7 +138,9 @@ describe('every full cost list uses the shared lines', () => {
     it.each([
         ['board/TokenCard.jsx', 'ItemCostLine'],
         ['drawer/GuildUpgradeInspection.jsx', 'ItemCostLine'],
-        ['atlas/WorldPrice.jsx', 'SkillNeedLine']
+        ['atlas/WorldPrice.jsx', 'SkillNeedLine'],
+        ['board/RecipeList.jsx', 'ItemCostLine'],
+        ['board/RecipeList.jsx', 'SkillNeedLine']
     ])('%s builds its costs from %s', (file, line) => {
         expect(read(file)).toContain(`<${line}`);
     });
