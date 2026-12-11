@@ -1,8 +1,7 @@
 // Start area (brief 1230 A1): a candidate ground drawn by the game's own painters, as the playmat draws a Region
 // (TerrainCanvas.jsx): `regionGround` over the stored record, `buildGroundPlan`, then the screen pass over the muted
 // sheets at a fit of 1, each ground pixel shown as `unit` mat units square (the canvas's `image-rendering: pixelated`).
-// The one step the game does not have: the Forest edge's cells handed to the painters as a second grass word.
-import { candidateGround, FOREST_WORD, FOREST_LOOK, MAT } from './startGround.mjs';
+import { candidateGround, MAT } from './startGround.mjs';
 import { regionGround } from '/src/systems/atlas/regionGround.js';
 import { buildGroundPlan } from '/src/ui/components/board/terrain/TerrainSurface.js';
 import { buildScreenPass, screenGrid, groundPixel } from '/src/ui/components/board/groundScreen.js';
@@ -14,21 +13,10 @@ import { boardScaleAt } from '/src/ui/components/base/TokenSprite.jsx';
 const groundSheet = (id) => mutedSheet(sheetPath(id));
 const propSheet = (id, asDrawn) => (asDrawn ? drawnSheet(propSheetPath(id)) : mutedSheet(propSheetPath(id)));
 
-/** The candidate's ground as the painters read it, the Forest edge laid in when it has one. */
+/** The candidate's ground as the painters read it: a Meadow Region over the stored record. */
 function groundOf(candidate, made) {
     const region = { seed: candidate.drawSeed >>> 0, ground: { main: 'meadow', terrains: { meadow: 'grass' } }, terrain: made.terrain };
-    const ground = regionGround(region, MAT);
-    if (!candidate.forest) return ground;
-    // The drawn cells cover the mat in whole cells; the fine map runs on to whole 32-unit cells (a row or two more).
-    const id = ground.terrains.length;
-    const cells = ground.cells.slice();
-    for (let r = 0; r < ground.rows; r++) {
-        for (let c = 0; c < ground.cols; c++) {
-            const f = Math.min(r, made.fine.rows - 1) * made.fine.cols + Math.min(c, made.fine.cols - 1);
-            if (made.forest[f]) cells[r * ground.cols + c] = id;
-        }
-    }
-    return { ...ground, terrains: [...ground.terrains, FOREST_WORD], cells, looks: { ...ground.looks, [FOREST_WORD]: FOREST_LOOK } };
+    return regionGround(region, MAT);
 }
 
 /** Draws one candidate at the real mat size; returns the picture as a PNG data URL with its shares. */

@@ -1,39 +1,33 @@
-// Start area (brief 1230 A1): writes candidates.json, every candidate's seed and settings with its shares and the
-// fingerprints of the ground they make, and `today.json`, the same candidates without the Forest edge (what the game
-// makes from those settings today). Nothing here changes the game.
+// Start area (brief 1230 A1): writes candidates.json, every candidate's seed and settings with its shares, what the
+// game's own checks said of it, and the fingerprints of the ground it makes. Nothing here changes the game.
 //
 //     node docs/active/research/start_area/make_candidates.mjs
 import { writeFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { candidateGround, MAT, FOREST_WORD, FOREST_LOOK } from './startGround.mjs';
+import { candidateGround, MAT, BIOME } from './startGround.mjs';
 import { fingerprints } from './remake.mjs';
+import { FLOOR } from '../../../../src/config/groundRecipe.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-/**
- * The picks, best first. `recipe` is the biome recipe the water and Stone are shaped by (the meadow's makes a
- * river, the forest's ponds); every candidate's grass is drawn as meadow. `forest` is the Forest edge's layer.
- */
+/** The picks, best first: Meadow seeds chosen from scan.mjs's read of seeds 1 to 800. */
 const PICKS = [
-    { letter: 'A', recipe: 'forest', seed: 384, side: 'E',
-        description: 'Forest edge on the east, two joined ponds top left, a Stone patch bottom left, and the whole middle open meadow.',
-        why: 'The most open middle for placing Tokens, each of the four grounds in its own corner, and no stream crossing the mat that the world around it would have to line up with.' },
-    { letter: 'B', recipe: 'meadow', seed: 628, side: 'W',
-        description: 'Forest edge on the west, a stream from the top right winding down into a lake at the bottom, a Stone patch bottom right beside it, open meadow in the middle and the north.' },
-    { letter: 'C', recipe: 'forest', seed: 77, side: 'N',
-        description: 'Forest edge along the north, a big pond bottom right and a smaller one in the middle, a Stone patch bottom left, open meadow round the middle pond.' },
-    { letter: 'D', recipe: 'meadow', seed: 156, side: 'E',
-        description: 'Forest edge on the east, a big lake on the west with a stream running from it along the top, Stone along the bottom left, wide open middle.' },
-    { letter: 'E', recipe: 'meadow', seed: 196, side: 'S',
-        description: 'Forest edge along the south, a pond top left with a stream running from it down to the south, a Stone patch on the east, open middle.' },
-    { letter: 'F', recipe: 'forest', seed: 462, side: 'S',
-        description: 'Forest edge along the south, a pond top right with two small ones below it, a Stone patch top left, wide open middle.' }
+    { letter: 'A', seed: 196,
+        description: 'A lake in the top left with a stream running from it down the west side, a Stone patch on the east, and the whole middle open meadow.',
+        why: 'The water and the Stone keep to opposite edges, so the middle is one wide open meadow for the Hall, the Forests and the other Tokens, with fishing and mining a short walk either way.' },
+    { letter: 'B', seed: 628,
+        description: 'A stream from the right edge winding into a lake at the bottom, a Stone patch bottom right beside it, and the west half all open meadow.' },
+    { letter: 'C', seed: 9,
+        description: 'A stream down the east side feeding a lake at the bottom middle, Stone along the west edge, and an open middle between them.' },
+    { letter: 'D', seed: 156,
+        description: 'A big lake on the west with a stream running from it along the top, a Stone patch along the bottom, and a wide open middle.' },
+    { letter: 'E', seed: 644,
+        description: 'A stream that splits in two across the top, a lake on the bottom of the east edge, Stone down the west side, and an open middle.' },
+    { letter: 'F', seed: 265,
+        description: 'A big lake along the east side fed by a short stream at the top edge, a pond top left, a Stone patch bottom left, and the most open middle of all.' }
 ];
-
-const across = (side) => side === 'W' || side === 'E';
-const forestOf = ({ seed, side }) => ({ side, depth: across(side) ? 300 : 210, wander: across(side) ? 110 : 80, salt: seed, cells: [320, 110] });
 
 const generator = execSync('git log -1 --format=%H -- src/systems/atlas src/config/groundRecipe.js', { cwd: here }).toString().trim();
 
@@ -44,29 +38,34 @@ const candidates = PICKS.map((p) => {
         description: p.description,
         ...(p.why ? { recommended: true, why: p.why } : {}),
         mat: { ...MAT },
-        ground: { recipe: p.recipe, seed: p.seed },
-        drawSeed: p.seed,
-        forest: forestOf(p)
+        ground: { biome: BIOME, seed: p.seed },
+        drawSeed: p.seed
     };
     const made = candidateGround(candidate);
+    const r = made.terrain.recipe;
+    const floor = Object.values(made.shares).every(v => v >= FLOOR * 100);
+    if (!r.ok || !floor) throw new Error(`${p.letter} (seed ${p.seed}) misses the generator's checks or the floor`);
     return {
         ...candidate,
         shares: made.shares,
-        made: { feature: made.terrain.recipe.feature, rolled: made.terrain.recipe.shares, ranges: made.terrain.recipe.ranges, ok: made.terrain.recipe.ok, hall: made.terrain.hall },
+        checks: { generatorOk: r.ok, meetsFloor: floor, feature: r.feature, rolled: r.shares, ranges: r.ranges, attempt: r.attempt, fixups: r.fixups },
         fingerprints: fingerprints(made)
     };
 });
 
 const out = {
-    about: 'Start area candidates (brief 1230 A1). Each remakes from its settings alone: storedGround({recipe, seed}) is a '
-        + 'settled place made by shares with no Tokens (Layout.layout over GroundMaker.makeGround, the recipe\'s built-in '
-        + 'ranges, the mat below); forestEdge(fine, forest) lays the Forest edge on its grass (research only); drawSeed is '
-        + 'the Region seed the picture is drawn with, its grass drawn in the meadow look, the Forest edge as a second grass '
-        + `word (${FOREST_WORD}) in the ${FOREST_LOOK} look. Shares are percent of the 32-unit cells.`,
+    about: 'Start area candidates (brief 1230 A1): plain Meadow places from the normal generator, nothing added. Each remakes '
+        + 'from its settings alone: startGround.storedGround({seed}) is what Layout.layout stores for a Meadow world place with no '
+        + 'Tokens (GroundMaker.makeGround with the meadow recipe and its built-in ranges, the world tables authoring none, '
+        + 'on the mat below); drawSeed is the Region seed the picture is drawn with (the grass and scatter only). Shares are '
+        + 'percent of the 32-unit cells; checks.generatorOk is the ground maker\'s own judge (floor, ranges, a six-Token '
+        + 'region of each terrain, a dry spot for the Hall).',
+    forPhaseA2: 'Owner ruling 2026-12-10: the start place stores the made ground itself (the stored terrain record, as '
+        + 'storedGround returns it), plus the seed and settings it came from, so a later change to the generator does not '
+        + 'change every game\'s start place. The fingerprints below hold for the generator at generatorCommit.',
     generatorCommit: generator,
-    floor: 'Every terrain (Grass, Stone, Water) at least 10 % of the mat: groundRecipe.FLOOR, StarterCamp.CAMP_FLOOR.',
+    floor: `Every terrain (Grass, Stone, Water) at least ${FLOOR * 100} % of the mat: groundRecipe.FLOOR, StarterCamp.CAMP_FLOOR.`,
     candidates
 };
 writeFileSync(path.join(here, 'candidates.json'), `${JSON.stringify(out, null, 1)}\n`);
-writeFileSync(path.join(here, 'today.json'), `${JSON.stringify({ candidates: candidates.map(c => ({ ...c, forest: null })) }, null, 1)}\n`);
-for (const c of candidates) console.log(c.letter, c.ground.recipe, c.ground.seed, c.forest.side, JSON.stringify(c.shares), c.made.feature);
+for (const c of candidates) console.log(c.letter, c.ground.seed, JSON.stringify(c.shares), c.checks.feature, c.checks.generatorOk);
