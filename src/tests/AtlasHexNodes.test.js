@@ -21,7 +21,6 @@ import { t } from '../i18n/index.js';
 import { worldView, placeNodes, commonNodes, NODES_SHOWN } from '../ui/components/atlas/worldView.js';
 import { WorldMap } from '../ui/components/atlas/WorldMap.jsx';
 import { nodeBoxes, NODE_PX } from '../ui/components/atlas/worldMapLayout.js';
-import { withGroves } from '../systems/atlas/Cartography.js';
 import { isGroveType, ownersOf } from '../systems/board/Groves.js';
 import { FLOOR_ITEM_PX } from '../ui/utils/lootFlight.js';
 import { CellTip } from '../ui/components/atlas/WorldPrice.jsx';
@@ -113,11 +112,15 @@ describe('a tree shows its Forest (pure)', () => {
         expect(getTokenType(forest).sprite).toBeTruthy();
     });
 
-    it('a tree kind stands as its Forest, its copies counted as the Forests the mat lays', () => {
-        // perGrove * 2 trees are two Forests: fewer than three of the other node.
-        expect(commonNodes([{ typeId: tree, count: perGrove * 2 }, { typeId: other, count: 3 }])).toEqual([other, forest]);
-        // perGrove * 4 trees are four Forests: more than three.
-        expect(commonNodes([{ typeId: other, count: 3 }, { typeId: tree, count: perGrove * 4 }])).toEqual([forest, other]);
+    it('a tree kind stands as its Forest, ranked by its trees, not by the Forests the mat lays', () => {
+        // Many trees are only two Forests, yet they outrank three of the other node.
+        expect(perGrove * 2).toBeGreaterThan(3);
+        expect(commonNodes([{ typeId: other, count: 3 }, { typeId: tree, count: perGrove * 2 }])).toEqual([forest, other]);
+        // One more of the other node than there are trees ranks it first.
+        expect(commonNodes([{ typeId: tree, count: 6 }, { typeId: other, count: 7 }])).toEqual([other, forest]);
+        // A tie keeps the mat's own order.
+        expect(commonNodes([{ typeId: tree, count: 5 }, { typeId: other, count: 5 }])).toEqual([forest, other]);
+        expect(commonNodes([{ typeId: other, count: 5 }, { typeId: tree, count: 5 }])).toEqual([other, forest]);
         // A few trees are still one Forest, never none.
         expect(commonNodes([{ typeId: tree, count: 1 }])).toEqual([forest]);
     });
@@ -173,9 +176,14 @@ describe('a hex\'s nodes in the world', () => {
         expect(nodes.get('0,0')).toEqual([HALL_TYPE_ID]);
         for (const cell of world.cells.filter(c => c.ring > 0)) {
             const mat = cellMat(cell, tables, { skillOf, hallOrigins });
-            const laid = withGroves(mat.nodes.map(n => ({ role: 'node', typeId: n.typeId, count: n.count })));
-            const want = laid.filter(n => n.count > 0 && (getTokenType(n.typeId)?.tokenType === 'resource' || isGroveType(n.typeId)))
-                .sort((x, y) => y.count - x.count).slice(0, 3).map(n => n.typeId);
+            // Each tree's trees go to the grove that plants it; a grove ranks by those trees.
+            const ranked = new Map();
+            for (const n of mat.nodes) {
+                const id = ownersOf(n.typeId).find(g => getTokenType(g)?.spawner?.spawns?.some(s => s?.typeId === n.typeId)) || n.typeId;
+                ranked.set(id, (ranked.get(id) || 0) + n.count);
+            }
+            const want = [...ranked].filter(([id, count]) => count > 0 && (getTokenType(id)?.tokenType === 'resource' || isGroveType(id)))
+                .sort((x, y) => y[1] - x[1]).slice(0, 3).map(([id]) => id);
             expect(nodes.get(cell.id), cell.id).toEqual(want);
             for (const id of nodes.get(cell.id)) expect(ownersOf(id), `${cell.id} shows a tree, not its grove`).toEqual([]);
         }

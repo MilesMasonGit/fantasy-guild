@@ -20,14 +20,15 @@ export const NODES_SHOWN = 3;
 /**
  * The nodes a hex shows: of a mat's nodes (`cellMat().nodes`), the `NODES_SHOWN` it holds most
  * copies of, the most first; a tie keeps the mat's own order. A tree a Forest or Orchard plants
- * stands as that grove, counted as the groves the place's map lays for its trees
- * (`Cartography.withGroves`). Enemies and buildings are left out.
+ * stands as that grove (`Cartography.withGroves`), ranked by the trees it stands for, not by the
+ * fewer groves the place's map lays for them. Enemies and buildings are left out.
  *
  * @param {{typeId: string, count: number}[]} nodes
  * @returns {string[]} Token type ids
  */
 export function commonNodes(nodes, shown = NODES_SHOWN) {
-    const laid = withGroves((nodes || []).map(n => ({ role: 'node', typeId: n.typeId, count: n.count })));
+    // An allowance of none makes each grove's count its trees.
+    const laid = withGroves((nodes || []).map(n => ({ role: 'node', typeId: n.typeId, count: n.count })), { allowanceOf: () => 0 });
     return laid
         .filter(n => n.count > 0 && (isNodeDef(getTokenType(n.typeId)) || isGroveType(n.typeId)))
         .map((n, i) => ({ ...n, i }))
