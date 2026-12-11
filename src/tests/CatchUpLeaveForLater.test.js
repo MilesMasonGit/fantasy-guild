@@ -52,6 +52,7 @@ const BUILDS = {
         main: () => localStorage.getItem(SaveManager.getSlotKey(0)),
         backup: () => localStorage.getItem(SlotHelper.getBackupKey(0)),
         plant: (text) => localStorage.setItem(SaveManager.getSlotKey(0), text),
+        plantBackup: (text) => localStorage.setItem(SlotHelper.getBackupKey(0), text),
         close: () => window.dispatchEvent(new Event('beforeunload')),
         failWrites: () => {
             const setItem = Storage.prototype.setItem;
@@ -72,6 +73,7 @@ const BUILDS = {
         main: () => disk.main(0),
         backup: () => disk.backup(0),
         plant: (text) => disk.files.set('slot1.json', text),
+        plantBackup: (text) => disk.files.set('slot1.backup.json', text),
         close: () => window.dispatchEvent(new CustomEvent(SaveFiles.CLOSE_REQUESTED_EVENT)),
         failWrites: () => {
             disk.failWrites(new Error('The device is not ready.'));
@@ -254,6 +256,142 @@ describe.each(Object.entries(BUILDS))('with %s', (_name, build) => {
         await SaveFiles.flush();
         expect(build.main()).toBe(asLeft);
         expect(reloadPage).toHaveBeenCalledTimes(1);
+    });
+});
+
+/**
+ * ⭐ The slot's backup after each way off the away page (T-991). Loading rolls the game as left into
+ * the backup (where an unanswered summary keeps it); the X puts the backup from before the load
+ * back with the slot, so the older save the backup held is not lost. Every other way off the page
+ * leaves the backup as it did before.
+ */
+describe.each(Object.entries(BUILDS))('the backup, with %s', (_name, build) => {
+    const answer = async (button) => {
+        await act(async () => { fireEvent.click(q(button)); });
+        await act(async () => { fireEvent.click(q('[data-summary-confirm-yes]')); });
+        await SaveFiles.flush();
+    };
+
+    /** Slot 1 holds the game left 3 h ago, its backup an older save; loaded now. */
+    async function loadOverOlderBackup() {
+        await build.open();
+        const older = saveText(9 * HOUR);
+        const asLeft = saveText(3 * HOUR);
+        build.plant(asLeft);
+        build.plantBackup(older);
+        if (SaveFiles.isActive()) await SaveFiles.refreshAll();
+        await start(NOW);
+        expect(q('[data-catch-up-summary]')).not.toBeNull();
+        // While the page is up the backup holds the game as left: a crash keeps "Load as I left it".
+        expect(build.backup()).toBe(asLeft);
+        return { older, asLeft };
+    }
+
+    it.each([['the X', pressX], ['Escape', pressEscape]])('%s leaves the slot and its backup both as they were before the load', async (_how, press) => {
+        const { older, asLeft } = await loadOverOlderBackup();
+        await press();
+        await SaveFiles.flush();
+        expect(reloadPage).toHaveBeenCalledTimes(1);
+        expect(build.main()).toBe(asLeft);
+        expect(build.backup()).toBe(older);
+
+        // Loading again plays the time away again, over the same older backup.
+        await reload();
+        await start(NOW + HOUR);
+        expect(q('[data-catch-up-summary]')).not.toBeNull();
+        expect(build.backup()).toBe(asLeft);
+        await pressX();
+        await SaveFiles.flush();
+        expect(build.main()).toBe(asLeft);
+        expect(build.backup()).toBe(older);
+    });
+
+    it('with no backup before the load, the X leaves the game as left in the backup, as before', async () => {
+        await build.open();
+        const asLeft = saveText(3 * HOUR);
+        build.plant(asLeft);
+        if (SaveFiles.isActive()) await SaveFiles.refreshAll();
+        await start(NOW);
+        await pressX();
+        await SaveFiles.flush();
+        expect(build.main()).toBe(asLeft);
+        expect(build.backup()).toBe(asLeft);
+    });
+
+    it('Return to the Guild: the backup is the catch-up end save, as before', async () => {
+        await loadOverOlderBackup();
+        const endSave = build.main();
+        await answer('[data-summary-close]');
+        expect(played(build.main())).toBe(PLAYED_BEFORE + 3 * HOUR);
+        expect(JSON.parse(build.main())[MARK_KEY]).toBeUndefined();
+        expect(build.backup()).toBe(endSave);
+    });
+
+    it('Load as I left it: the backup keeps the game as left, as before', async () => {
+        const { asLeft } = await loadOverOlderBackup();
+        await answer('[data-summary-undo]');
+        expect(reloadPage).toHaveBeenCalledTimes(1);
+        expect(played(build.main())).toBe(PLAYED_BEFORE);
+        expect(build.backup()).toBe(asLeft);
+    });
+
+    it('closing the window on the page keeps the game as left in the backup; the X offered again puts that backup back', async () => {
+        const { asLeft } = await loadOverOlderBackup();
+        build.close();
+        await SaveFiles.flush();
+        expect(build.backup()).toBe(asLeft);
+        expect(JSON.parse(build.main())[MARK_KEY]).toBeDefined();
+
+        await reload();
+        await start(NOW + 30 * SEC);
+        expect(q('[data-summary-again]')).not.toBeNull();
+        await pressX();
+        await SaveFiles.flush();
+        expect(build.main()).toBe(asLeft);
+        // The backup from before this load: the game as left, kept there since the window closed.
+        expect(build.backup()).toBe(asLeft);
+    });
+});
+
+describe('the backup, with the desktop files, the X cut off part-way', () => {
+    it('the first of its two writes done, the second failed: the game as left stays in the backup, and the X works again', async () => {
+        await BUILDS['the desktop files'].open();
+        const older = saveText(9 * HOUR);
+        const asLeft = saveText(3 * HOUR);
+        disk.files.set('slot1.json', asLeft);
+        disk.files.set('slot1.backup.json', older);
+        await SaveFiles.refreshAll();
+        await start(NOW);
+
+        const write = disk.write;
+        let writes = 0;
+        disk.write = async (...args) => {
+            writes++;
+            if (writes === 2) throw new Error('The device is not ready.');
+            return write(...args);
+        };
+        try {
+            await pressX();
+            await SaveFiles.flush();
+        } finally {
+            disk.write = write;
+        }
+        expect(reloadPage).not.toHaveBeenCalled();
+        expect(q('[data-summary-leave-failed]')).not.toBeNull();
+        expect(disk.main(0)).toBe(older);
+        expect(disk.backup(0)).toBe(asLeft);
+
+        // The window closed now: the game is saved over the slot, the game as left kept in the backup.
+        window.dispatchEvent(new CustomEvent(SaveFiles.CLOSE_REQUESTED_EVENT));
+        await SaveFiles.flush();
+        expect(JSON.parse(disk.main(0))[MARK_KEY]).toBeDefined();
+        expect(disk.backup(0)).toBe(asLeft);
+
+        await pressX();
+        await SaveFiles.flush();
+        expect(reloadPage).toHaveBeenCalledTimes(1);
+        expect(disk.main(0)).toBe(asLeft);
+        expect(disk.backup(0)).toBe(older);
     });
 });
 
