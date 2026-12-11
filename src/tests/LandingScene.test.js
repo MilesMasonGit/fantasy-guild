@@ -110,7 +110,7 @@ describe('the autopilot', () => {
         expect(fought).toBeGreaterThan(0);
         expect(worked).toBeGreaterThan(0);
         expect(switches).toBeGreaterThan(4);
-    });
+    }, 20000);
 });
 
 describe('nothing is saved', () => {

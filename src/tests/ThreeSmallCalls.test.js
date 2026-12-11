@@ -36,7 +36,7 @@ beforeEach(() => {
     GameState.initNew();
     clearMat();
 });
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); SaveManager.currentSlot = null; });
 
 describe('a place\'s own Tokens stand outside the cap', () => {
     it('a map\'s nodes and the camp\'s Tokens do not count; a Token the player adds does', () => {
@@ -93,6 +93,7 @@ describe('Settings holds a Lessons switch', () => {
 
     it('off hides the lessons, on brings them back at the first step not yet done, saved with the game', () => {
         GameState.state.meta = { guildName: 'Test' };
+        SaveManager.currentSlot = 0;
         LimesLessons.startLessons();
         LimesGuide.setLessons(true);
         const first = allSteps()[0];
@@ -142,6 +143,7 @@ describe('Settings holds a Lessons switch', () => {
 
     it('shows in a game with no lessons (a save from before them), off; on starts them at the first step', () => {
         GameState.state.meta = { guildName: 'Test' };
+        SaveManager.currentSlot = 0;
         GameState.state.guide = { limesSpot: null, lessons: true };
         expect(LimesLessons.hasLessons()).toBe(false);
         render(h(SettingsModal, { isOpen: true, onClose: () => {} }));
@@ -157,5 +159,32 @@ describe('Settings holds a Lessons switch', () => {
 
         fireEvent.click(button);
         expect(LimesGuide.lessonsOn()).toBe(false);
+    });
+});
+
+describe('Settings from the title shows no guild options', () => {
+    const openGame = () => fireEvent.click(document.querySelector('[data-settings-tab="game"]'));
+    const shown = (key) => document.querySelector(`[data-setting="${key}"]`) !== null;
+
+    it('with no guild loaded, as the title\'s scene leaves it, the guild name and lessons are hidden; the rest stays', () => {
+        GameState.state.meta = { guildName: 'Test' };
+        LimesLessons.startLessons();
+        expect(SaveManager.getCurrentSlot()).toBeNull();
+        render(h(SettingsModal, { isOpen: true, onClose: () => {}, besideNav: false }));
+        openGame();
+        expect(shown('guildName')).toBe(false);
+        expect(shown('lessons')).toBe(false);
+        expect(shown('gameplay.autoSaveIntervalMinutes')).toBe(true);
+    });
+
+    it('in a game, the guild name and lessons show', () => {
+        GameState.state.meta = { guildName: 'Test' };
+        LimesLessons.startLessons();
+        SaveManager.currentSlot = 0;
+        render(h(SettingsModal, { isOpen: true, onClose: () => {} }));
+        openGame();
+        expect(shown('guildName')).toBe(true);
+        expect(shown('lessons')).toBe(true);
+        expect(shown('gameplay.autoSaveIntervalMinutes')).toBe(true);
     });
 });
