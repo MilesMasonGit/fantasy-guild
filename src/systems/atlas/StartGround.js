@@ -1,4 +1,4 @@
-// the start ground: the stored Meadow the Starter Camp stands on, fitted to the mat a game is played on
+// The start ground: the stored Meadow the Starter Camp stands on, fitted to the mat a game is played on
 
 import { START_GROUND } from '../../config/startGround.js';
 import { widenTerrain } from './MatWidening.js';
