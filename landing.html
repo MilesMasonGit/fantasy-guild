@@ -4,8 +4,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- The page may connect to its own origin only: every call to the desktop app travels as a
+       connection elsewhere (ipc.localhost), and this throwaway game may make none (src/landingGuard.js). -->
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'self'" />
   <title>Tabletop Guild</title>
-  <!-- The live mat behind the title screen, shown in a frame there (src/ui/components/title/LandingScene.jsx). -->
+  <!-- The live mat behind the title screen, shown in a frame there (src/ui/components/title/landingSceneHost.js). -->
 </head>
 
 <body style="margin: 0; background: #0a0a0a; overflow: hidden;">
