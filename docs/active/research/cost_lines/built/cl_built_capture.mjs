@@ -142,6 +142,7 @@ try {
             TileModifiers.rebuildAll();
             InventoryManager.addItem('item_carrot', 12345);
             InventoryManager.addItem('item_water', 1);
+            InventoryManager.addItem('item_raw_shrimp', 2500);
             return { id: t.id, typeId: found.def.id, recipe: found.r.id, inputs: found.r.inputs, placed: placed?.success !== false, x: t.x, y: t.y };
         `);
         report.station = station;

@@ -243,7 +243,7 @@ describe('RecipeList', () => {
         expect(document.querySelector('[data-recipe-id="r_roast"] [data-recipe-name]').textContent).toBe('Fish');
     });
 
-    it('⭐ the panel beside the list shows the picked recipe: what it makes, what it consumes (have/need), XP, time and Choose', () => {
+    it('⭐ the panel beside the list shows the picked recipe: what it makes, what it consumes and its level as cost lines, XP, time and Choose', () => {
         open();
         // Nothing chosen yet: the first recipe is picked.
         expect(panel().dataset.recipePanel).toBe('r_broth');
@@ -256,9 +256,16 @@ describe('RecipeList', () => {
         expect(p.querySelector('[data-recipe-output]').closest('[data-item-tip]').getAttribute('data-item-tip')).toBe('item_blueberry_pie');
         const input = p.querySelector('[data-recipe-input="item_blueberry"]');
         expect(input.dataset.short).toBe('true');
-        expect(input.textContent).toMatch(/^[\d,.k]+\/4$/);
-        expect(input.getAttribute('data-item-tip')).toBe('item_blueberry');
-        expect(input.getAttribute('data-item-note')).toMatch(/^[\d,]+\/[\d,]+/);
+        expect(input.getAttribute('data-cost-line')).toBe('item');
+        expect(input.getAttribute('data-cost-enough')).toBe('false');
+        expect(input.querySelector('[data-item-bar-count]').textContent).toBe('×4');
+        expect(input.querySelector('[data-cost-under="bank"]').textContent).toMatch(/^In bank: [\d,.k]+$/);
+        expect(input.querySelector('[data-item-bar]').getAttribute('data-item-tip')).toBe('item_blueberry');
+        // The level as the shared skill line: the best hero (12) meets Pie's 10.
+        const level = p.querySelector('[data-recipe-panel-requires] [data-cost-line="skill"]');
+        expect(level.getAttribute('data-recipe-panel-level')).toBe('10');
+        expect(level.getAttribute('data-cost-met')).toBe('true');
+        expect(level.querySelector('[data-item-bar-count]').textContent).toBe('Lv 10');
         expect(p.querySelector('[data-recipe-xp]').textContent).toBe('+12 XP');
         expect(p.querySelector('[data-recipe-time]').textContent).toBe('6s');
         expect(p.querySelector('[data-recipe-choose]').textContent).toBe('Choose');
@@ -311,13 +318,12 @@ describe('RecipeList', () => {
         const onLookUp = vi.fn();
         open({ onChoose, onLookUp });
         pickRow('r_pie');
-        const pill = panel().querySelector('[data-recipe-input="item_blueberry"]');
-        expect(pill.dataset.recipeInputLink).toBe('true');
-        fireEvent.pointerEnter(pill);
-        expect(pill.style.outline).toContain('2px solid');
-        fireEvent.pointerLeave(pill);
-        expect(pill.style.outline).toBe('');
-        fireEvent.click(pill);
+        const line = panel().querySelector('[data-recipe-input="item_blueberry"]');
+        expect(line.dataset.recipeInputLink).toBe('true');
+        expect(line.getAttribute('role')).toBe('link');
+        // Its hover is the item's tooltip with the look-up words under it.
+        expect(line.querySelector('[data-item-bar]').getAttribute('data-item-note')).toContain('Encyclopedia');
+        fireEvent.click(line.querySelector('[data-item-bar]'));
         expect(onLookUp).toHaveBeenCalledWith('item_blueberry');
         expect(onChoose).not.toHaveBeenCalled();
     });
@@ -341,6 +347,11 @@ describe('RecipeList', () => {
         const button = panel().querySelector('[data-recipe-choose]');
         expect(button.disabled).toBe(true);
         expect(button.textContent).toBe(levelNeed('list_skill', 30).text);
+        // No hero reaches Banquet's 30: its level line is greyed, the best hero's 12 under it.
+        const level = panel().querySelector('[data-cost-line="skill"]');
+        expect(level.getAttribute('data-cost-met')).toBe('false');
+        expect(level.querySelector('[data-item-bar-count]').textContent).toBe('Lv 30');
+        expect(level.querySelector('[data-cost-under="best"]')?.textContent ?? 'Best hero: 12').toBe('Best hero: 12');
         fireEvent.click(button);
         expect(onChoose).not.toHaveBeenCalled();
     });

@@ -53,7 +53,7 @@ describe('the counts rule: every screen uses it', () => {
         'drawer/GuildUpgradeInspection.jsx': 'countFull',
         'atlas/WorldPrice.jsx': 'countFull',
         'base/CostLine.jsx': 'countShort',
-        'board/RecipeList.jsx': 'haveNeedText',
+        'board/RecipeList.jsx': 'countFull',
         'board/TokenCard.jsx': 'countFull',
         'board/MatCoinCount.jsx': 'countFull',
         'base/coinsText.js': 'countFull',

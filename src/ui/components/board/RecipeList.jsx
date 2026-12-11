@@ -12,21 +12,22 @@ import { recipeRowOf } from './recipeRows.js';
 import { skillLevelText } from '../dock/heroPanelSkills.js';
 import { resolveSpritePath } from '../../../utils/AssetManager.js';
 import { fieldOf, cropTermsOf } from '../../../config/registries/tokenConstants.js';
-import { lengthText, chanceText, countFull, haveNeedText } from '../../../utils/Formatters.js';
+import { lengthText, chanceText, countFull } from '../../../utils/Formatters.js';
 import { t } from '../../../i18n/index.js';
 import { levelNeed } from '../../../systems/core/levelNeed.js';
 import { SkillIconText } from '../base/SkillIconText.jsx';
 import { getItem } from '../../../config/registries/itemRegistry.js';
 import { tokenName } from '../../../config/registries/tokenRegistry.js';
 import { GREY_OFF } from '../../utils/greys.js';
+import { ItemCostLine, SkillNeedLine } from '../base/CostLine.jsx';
 
 /**
  * The recipe list a station's or Foundation's card flips to, output first: one row per recipe, its
  * level, what it makes and that name; a hero-face divider at each permitted hero's level; the next
  * locked recipes greyed with their level; a search over inputs and outputs. A click on a row picks
- * it (gold) and the panel beside the list shows it: what it makes, what it consumes (have/need),
- * what it requires, XP, cycle time and the Choose button, which chooses it. A locked recipe shows
- * there too, its button greyed with the level it needs. An ingredient in the panel is its own link
+ * it (gold) and the panel beside the list shows it: what it makes, what it consumes (the shared
+ * item-cost lines), the level and anything else it requires, XP, cycle time and the Choose button,
+ * which chooses it. A locked recipe shows there too, its button greyed with the level it needs. An ingredient in the panel is its own link
  * to its Encyclopedia page when the card gives `onLookUp`. The list scrolls by the thin arrows; the
  * panel stays beside it.
  */
@@ -66,33 +67,23 @@ const OutputTip = ({ out, note = null, children }) => (out.tokenId
     : <span {...itemTipProps(out.itemId, note)} className="inline-flex">{children}</span>);
 
 /**
- * An input: sprite and have/need, red when short; its hover is the item's tooltip with the have
- * and need under it. With `onLookUp` it is a link of its own inside the row: hovering it outlines
- * it and not the row, and a click opens its page without choosing the recipe.
+ * An input as the shared item-cost line. With `onLookUp` it is a link of its own inside the panel:
+ * a click opens its page without choosing the recipe.
  */
-const InputPill = ({ input, onLookUp, onHover }) => {
-    const [hover, setHover] = useState(false);
-    const lit = (on) => { setHover(on); onHover?.(on); };
-    const have = haveNeedText(input.have, input.need);
-    return (
-        <span
-            {...itemTipProps(input.itemId, onLookUp ? [have, t('encyclopedia.ingredientTip'), t('encyclopedia.ingredientBack')] : [have])}
-            data-recipe-input={input.itemId}
-            data-short={input.short ? 'true' : undefined}
-            data-recipe-input-link={onLookUp ? 'true' : undefined}
-            role={onLookUp ? 'link' : undefined}
-            aria-label={onLookUp ? `${input.name}: ${t('encyclopedia.ingredientTip')}` : undefined}
-            onClick={onLookUp ? (e) => { e.stopPropagation(); onLookUp(input.itemId); } : undefined}
-            onPointerEnter={onLookUp ? () => lit(true) : undefined}
-            onPointerLeave={onLookUp ? () => lit(false) : undefined}
-            className="inline-flex items-center gap-0.5 tabular-nums"
-            style={onLookUp && hover ? { outline: `2px solid ${WHITE}`, outlineOffset: 0 } : undefined}
-        >
-            <ItemIcon item={input.itemId} size={32} title={null} />
-            <span style={{ color: input.short ? RED : undefined }}>{haveNeedText(input.have, input.need, true)}</span>
-        </span>
-    );
-};
+const InputLine = ({ input, onLookUp }) => (
+    <ItemCostLine
+        itemId={input.itemId}
+        need={input.need}
+        have={input.have}
+        note={onLookUp ? [t('encyclopedia.ingredientTip'), t('encyclopedia.ingredientBack')] : undefined}
+        onClick={onLookUp ? (e) => { e.stopPropagation(); onLookUp(input.itemId); } : undefined}
+        data-recipe-input={input.itemId}
+        data-short={input.short ? 'true' : undefined}
+        data-recipe-input-link={onLookUp ? 'true' : undefined}
+        role={onLookUp ? 'link' : undefined}
+        aria-label={onLookUp ? `${input.name}: ${t('encyclopedia.ingredientTip')}` : undefined}
+    />
+);
 
 /** A tool, beside-it Token, Foundation rung or the ground a build needs: the card's hollow bar, red when unmet. */
 const RequirementBar = ({ req }) => {
@@ -228,7 +219,7 @@ const PanelCaption = ({ children }) => (
  * The panel beside the list: the picked recipe's specifics and its Choose button. `locked`: no one
  * in the guild can run it yet; the button is greyed with the level it needs.
  */
-const RecipePanel = ({ pickedEntry, row, skill, crop, current, locked, onChoose, onLookUp }) => {
+const RecipePanel = ({ pickedEntry, row, skill, bestLevel, crop, current, locked, onChoose, onLookUp }) => {
     const need = locked && skill ? levelNeed(skill, pickedEntry.level) : null;
     return (
         <div data-recipe-panel={row.id} data-recipe-panel-locked={locked ? 'true' : undefined} className="flex flex-col gap-2 p-2 bg-black/65 ui-text-body text-gi-text" style={{ width: RECIPE_PANEL_PX }}>
@@ -241,17 +232,20 @@ const RecipePanel = ({ pickedEntry, row, skill, crop, current, locked, onChoose,
             {row.inputs.length > 0 && (
                 <div data-recipe-panel-inputs className="flex flex-col gap-1">
                     <PanelCaption>{t('tokenCardView.recipeConsumes')}</PanelCaption>
-                    <div className="flex flex-wrap gap-x-2 gap-y-1">
-                        {row.inputs.map(i => <InputPill key={i.itemId} input={i} onLookUp={onLookUp} />)}
+                    <div className="flex flex-col gap-1">
+                        {row.inputs.map(i => <InputLine key={i.itemId} input={i} onLookUp={onLookUp} />)}
                     </div>
                 </div>
             )}
-            {row.requirements.length > 0 && (
+            {(skill || row.requirements.length > 0) && (
                 <div data-recipe-panel-requires className="flex flex-col gap-1">
                     <PanelCaption>{t('tokenCardView.requires')}</PanelCaption>
-                    <div className="flex flex-wrap gap-1">
-                        {row.requirements.map(r => <RequirementBar key={r.key} req={r} />)}
-                    </div>
+                    {skill && <SkillNeedLine skillId={skill} need={pickedEntry.level} best={bestLevel} data-recipe-panel-level={pickedEntry.level} />}
+                    {row.requirements.length > 0 && (
+                        <div className="flex flex-wrap gap-1">
+                            {row.requirements.map(r => <RequirementBar key={r.key} req={r} />)}
+                        </div>
+                    )}
                 </div>
             )}
             {(crop || row.xp > 0 || row.durationMs > 0) && (
@@ -441,6 +435,7 @@ export const RecipeList = ({ def, instanceId = null, selectedRecipeId = null, ex
                         pickedEntry={picked}
                         row={pickedRow}
                         skill={skill}
+                        bestLevel={listed.guildLevel}
                         crop={isField ? cropTermsOf(picked.recipe) : null}
                         current={!pickedLocked && pickedRow.id === selectedRecipeId}
                         locked={pickedLocked}
