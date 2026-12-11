@@ -485,8 +485,9 @@ describe('the Shop panel', () => {
         expect(r.textContent).not.toMatch(/Need/);
         const line = r.querySelector('[data-cost-item="item_oak_wood"]');
         expect(line.getAttribute('data-cost-enough')).toBe('false');
-        // A price hovers with its item's full tooltip.
-        expect(line.querySelector('[data-item-bar]').getAttribute('data-item-tip')).toBe('item_oak_wood');
+        // A price is an item bar: no tooltip, not even its item's.
+        expect(line.querySelector('[data-item-bar]').hasAttribute('data-item-tip')).toBe(false);
+        expect(line.querySelector('[data-item-bar]').getAttribute('data-tip')).toBe('');
         expect(line.querySelector('[data-item-bar-count]').textContent).toBe('×10');
         expect(line.querySelector('[data-cost-under="bank"]').textContent).toBe('In bank: 3');
     });

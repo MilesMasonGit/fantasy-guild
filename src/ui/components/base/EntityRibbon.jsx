@@ -6,7 +6,6 @@ import { TokenSprite, TOKEN_SURFACE } from './TokenSprite.jsx';
 import { countShort, countFull, copiesText, haveNeedText, chanceText } from '../../../utils/Formatters.js';
 import { Sparkles } from 'lucide-react';
 import { PixelGlyph } from './PixelGlyph.jsx';
-import { itemTipProps } from './Tooltip.jsx';
 
 /**
  * EntityRibbon: standard minimalist ribbon row for items, tokens and loot.
@@ -16,12 +15,12 @@ import { itemTipProps } from './Tooltip.jsx';
  * Layout: [ Sprite (32px, scales to 64px on hover overflowing) | Name + Subtitle | Quantity /
  * Chance (crossfades on hover) ]
  * `amount` shows a count abbreviated (`+5.9k`, after `sign`) that crossfades to the exact number
- * (`+5,900`) on hover, coloured by `countClassName` when given; `countText` shows its text as
- * given. `icon` replaces the sprite (a skill's icon). `badge` stands just before the count (a
- * small mark). `wrap` lets a long name run onto a second line instead of being cut off (a narrow
- * card); the subtitle is always cut off, with the full text in the hover tip (`title`).
- * An item's row hovers with the item's full tooltip (`itemTipProps`), `title` (a line or lines) as its note under it;
- * with `fullItemTip` false it hovers with `title` alone, as any other row.
+ * (`+5,900`) on hover, coloured by `countClassName` when given; a count whose short and exact
+ * forms read the same stands still. `countText` shows its text as given. `icon` replaces the
+ * sprite (a skill's icon). `badge` stands just before the count (a small mark). `wrap` lets a long
+ * name run onto a second line instead of being cut off (a narrow card); the subtitle is always cut off.
+ * A bar has no tooltip of its own, not even the item's: everything it names is on it. `title` (a
+ * line or lines) is for a sentence that adds what the bar cannot show.
  * Other props (data attributes, `style`) go on the bar.
  */
 export const EntityRibbon = ({
@@ -40,9 +39,6 @@ export const EntityRibbon = ({
     have,
     required,
     isDiscovered = true,
-    // Optional game tooltip on hover (`data-tip`). Defaults to the entity's name (a long one is
-    // cut off); pass a sentence when the row needs explaining rather than naming, or `null` for none.
-    // On an item's row the item's full tooltip shows instead, with a sentence here as its note.
     title,
     size = 'md',
     onClick,
@@ -54,7 +50,6 @@ export const EntityRibbon = ({
     icon,
     badge,
     wrap = false,
-    fullItemTip = true,
     className,
     ...rest
 }) => {
@@ -122,13 +117,15 @@ export const EntityRibbon = ({
 
     const isInteractive = Boolean(onClick || onInspect);
 
-    const itemTip = itemDef && isDiscovered && !icon && fullItemTip ? itemTipProps(itemDef.id, typeof title === 'string' || Array.isArray(title) ? title : null) : null;
-    const tip = itemTip || { 'data-tip': title === null ? undefined : (title || displayName || undefined) };
+    // ⚠️ An empty `data-tip` rather than none: it keeps a tip on whatever holds the bar off it too.
+    const tipText = Array.isArray(title) ? title.filter(Boolean).join(' ') : (typeof title === 'string' ? title : '');
 
     // Always enable the hover chance transition if chance is provided (even for 100% /
     // guaranteed drops).
     const hasHoverChance = chance !== undefined && chance !== null && qtyDisplay !== null;
     const hasAmount = typeof amount === 'number' && Number.isFinite(amount);
+    const shortCount = hasAmount ? `${sign}${countShort(amount)}` : null;
+    const fullCount = hasAmount ? `${sign}${countFull(Math.round(amount))}` : null;
 
     // xs is the top bar's compact bar: no count column at all when there is no count.
     const compact = size === 'xs';
@@ -187,7 +184,7 @@ export const EntityRibbon = ({
                 isInteractive && 'cursor-pointer hover:bg-[#201b18] active:scale-[0.99]',
                 className
             )}
-            {...tip}
+            data-tip={tipText}
         >
             {/**
              * Sprite Box: 32px base, smoothly scales to 64px (scale-[2]) overflowing the
@@ -245,20 +242,24 @@ export const EntityRibbon = ({
 
             {(!compact || hasCount) && (
             <div className={cn('relative flex flex-col items-end justify-center shrink-0 tabular-nums', !compact && 'min-w-[3.5rem]')}>
-                {hasAmount ? (
+                {hasAmount && shortCount === fullCount ? (
+                    <span data-item-bar-count data-item-bar-count-still className={cn(sizeConfig.text, 'font-bold tracking-tight', countClassName || 'text-gi-text')}>
+                        {shortCount}
+                    </span>
+                ) : hasAmount ? (
                     // Both counts share one grid cell, so the column is as wide as the longer one.
                     <div className="grid justify-items-end">
                         <span
                             data-item-bar-count
                             className={cn(sizeConfig.text, 'col-start-1 row-start-1 font-bold tracking-tight transition-all duration-200 group-hover:opacity-0 group-hover:-translate-y-1', countClassName || 'text-gi-text')}
                         >
-                            {sign}{countShort(amount)}
+                            {shortCount}
                         </span>
                         <span
                             data-item-bar-count-exact
                             className={cn(sizeConfig.text, 'col-start-1 row-start-1 font-bold tracking-tight opacity-0 translate-y-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-y-0', countClassName || 'text-white')}
                         >
-                            {sign}{countFull(Math.round(amount))}
+                            {fullCount}
                         </span>
                     </div>
                 ) : countText != null ? (

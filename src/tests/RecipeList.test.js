@@ -260,7 +260,7 @@ describe('RecipeList', () => {
         expect(input.getAttribute('data-cost-enough')).toBe('false');
         expect(input.querySelector('[data-item-bar-count]').textContent).toBe('×4');
         expect(input.querySelector('[data-cost-under="bank"]').textContent).toMatch(/^In bank: [\d,.k]+$/);
-        expect(input.querySelector('[data-item-bar]').getAttribute('data-item-tip')).toBe('item_blueberry');
+        expect(input.querySelector('[data-item-bar]').hasAttribute('data-item-tip')).toBe(false);
         // The level as the shared skill line: the best hero (12) meets Pie's 10.
         const level = p.querySelector('[data-recipe-panel-requires] [data-cost-line="skill"]');
         expect(level.getAttribute('data-recipe-panel-level')).toBe('10');
@@ -321,8 +321,9 @@ describe('RecipeList', () => {
         const line = panel().querySelector('[data-recipe-input="item_blueberry"]');
         expect(line.dataset.recipeInputLink).toBe('true');
         expect(line.getAttribute('role')).toBe('link');
-        // Its hover is the item's tooltip with the look-up words under it.
-        expect(line.querySelector('[data-item-bar]').getAttribute('data-item-note')).toContain('Encyclopedia');
+        // Its hover is the look-up words alone, not the item's tooltip.
+        expect(line.querySelector('[data-item-bar]').hasAttribute('data-item-tip')).toBe(false);
+        expect(line.querySelector('[data-item-bar]').getAttribute('data-tip')).toContain('Encyclopedia');
         fireEvent.click(line.querySelector('[data-item-bar]'));
         expect(onLookUp).toHaveBeenCalledWith('item_blueberry');
         expect(onChoose).not.toHaveBeenCalled();

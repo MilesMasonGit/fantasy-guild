@@ -1,7 +1,7 @@
 import { EntityRibbon } from './EntityRibbon.jsx';
 import { SkillIcon } from './SkillIcon.jsx';
 import { getSkill } from '../../../config/registries/skillRegistry.js';
-import { countShort, countFull } from '../../../utils/Formatters.js';
+import { countShort } from '../../../utils/Formatters.js';
 import { t } from '../../../i18n/index.js';
 import { GREY_OFF } from '../../utils/greys.js';
 
@@ -52,13 +52,13 @@ const WordsWithNumber = ({ text, mark, number }) => {
     );
 };
 
-/** The plain line under a bar: words and a short number, the exact number in the game's tooltip unless `tip` is false. */
-const UnderLine = ({ textKey, short, exact, kind, tip = true }) => {
+/** The plain line under a bar: words and a short number. No tooltip, as the bar has none. */
+const UnderLine = ({ textKey, short, kind }) => {
     const mark = '\u0001';
     return (
         <div
             data-cost-under={kind}
-            data-tip={tip ? t(textKey, { amount: exact }) : undefined}
+            data-tip=""
             className="ui-text-small leading-tight pt-0.5 tabular-nums"
             style={{ color: COST_UNDER_WORDS, paddingLeft: UNDER_INDENT_PX }}
         >
@@ -69,8 +69,9 @@ const UnderLine = ({ textKey, short, exact, kind, tip = true }) => {
 
 /**
  * An item cost: sprite, name and the amount needed (short, exact on hover), outlined green when the
- * Bank has enough and red when not; "In bank: 1k" under it. Its hover is the item's tooltip, `note`
- * under it. `onInspect` and `onClick` as the bar's. Coins are an item like any other here.
+ * Bank has enough and red when not; "In bank: 1k" under it. `note` is the bar's hover sentence, for
+ * what the line cannot show (a click's hint). `onInspect` and `onClick` as the bar's. Coins are an
+ * item like any other here.
  */
 export const ItemCostLine = ({ itemId, need, have, note, onInspect, onClick, badge, ...rest }) => {
     const enough = have >= need;
@@ -90,7 +91,7 @@ export const ItemCostLine = ({ itemId, need, have, note, onInspect, onClick, bad
                 onClick={onClick}
                 style={barStyle(look)}
             />
-            <UnderLine textKey="costLine.inBank" kind="bank" short={countShort(have)} exact={countFull(have)} />
+            <UnderLine textKey="costLine.inBank" kind="bank" short={countShort(have)} />
         </div>
     );
 };
@@ -98,10 +99,9 @@ export const ItemCostLine = ({ itemId, need, have, note, onInspect, onClick, bad
 /**
  * A skill requirement: the skill's icon and name and the level needed, outlined blue when a hero
  * meets it and greyed when not; "Best hero: 12" under it while `SHOW_BEST_HERO`. `best` is the
- * highest level among the heroes who count. `tips` false drops its hovers, for a line inside a
- * hover box.
+ * highest level among the heroes who count. No hovers: the line says it all.
  */
-export const SkillNeedLine = ({ skillId, need, best, tips = true, ...rest }) => {
+export const SkillNeedLine = ({ skillId, need, best, ...rest }) => {
     const met = best >= need;
     const look = met ? COST_LOOK.met : COST_LOOK.unmet;
     const name = getSkill(skillId)?.name || skillId;
@@ -113,13 +113,12 @@ export const SkillNeedLine = ({ skillId, need, best, tips = true, ...rest }) => 
                 name={met ? name : <span style={{ color: look.name }}>{name}</span>}
                 icon={met ? icon : <span data-grey="off" className="inline-flex" style={{ filter: GREY_OFF }}>{icon}</span>}
                 countText={<span style={{ color: COST_NUMBER }}>{t('costLine.level', { level: need })}</span>}
-                title={tips ? name : null}
                 size="sm"
                 wrap
                 style={barStyle(look)}
             />
             {SHOW_BEST_HERO && (
-                <UnderLine textKey="costLine.bestHero" kind="best" short={countShort(best)} exact={countFull(best)} tip={tips} />
+                <UnderLine textKey="costLine.bestHero" kind="best" short={countShort(best)} />
             )}
         </div>
     );
