@@ -20,6 +20,10 @@
    - **Store the made ground itself**, not only its seed and settings. A later change to the generator must not change every game's start place.
    - The generated world around it blends into its edge without a hard seam.
 
+## Pick (owner 2026-12-10)
+
+**Candidate F** (seed 265): a big lake along the east, a pond top left, Stone bottom left. Meadow 66.1 %, Water 23.1 %, Stone 10.8 %.
+
 ## Read first
 
 - **Project docs:** `CLAUDE.md`, `docs/reference/TESTING.md`, `docs/reference/ARCHITECTURE.md`.

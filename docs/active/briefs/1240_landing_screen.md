@@ -18,6 +18,10 @@
    - Settings' **Main menu** (T-933) returns here.
 6. **Look first.** A screenshot page of two or three panel looks over a still of the scene; the owner picks, then only that one is built.
 
+## Pick (owner 2026-12-10)
+
+**Panel look A**, the game's own framed panel, made larger.
+
 ## Read first
 
 - **Project docs:** `CLAUDE.md`, `docs/reference/TESTING.md`, `docs/reference/ARCHITECTURE.md`, `concept_landing_screen.md`, brief 1190 (Main menu, Save and Quit).

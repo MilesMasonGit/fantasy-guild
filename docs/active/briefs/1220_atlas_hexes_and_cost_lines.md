@@ -26,6 +26,7 @@ day. Tickets T-948 to T-952.*
    - Enemies and buildings are left out.
    - A place with fewer kinds shows fewer.
    - Ring 0 keeps the Guild Hall.
+   - **Owner, after G2 (2026-12-10):** the sprites sit on the hex's centre line, and tree nodes show their **Forest**, not single trees.
 3. **The hover box shows sprites, not numbers** (T-950), in this order:
    1. **Requirements:** the skill levels needed, as skill sprites.
    2. **Yields:** item sprites.
@@ -33,6 +34,7 @@ day. Tickets T-948 to T-952.*
 
    - Requirement and price sprites are **outlined green** when the guild has enough and **red** when not.
    - No names or amounts: the exact costs and names are in the side panel.
+   - **Owner, after G2 (2026-12-10):** the sprites are the same size as loot drops on the mat.
    - The terrain line and the ring-lock and beyond notes stay as they are.
    - The green and red here are an icon's own outline inside a tooltip. Check them against brief 1170 O2's outline meanings and say if they clash.
 
@@ -58,6 +60,11 @@ day. Tickets T-948 to T-952.*
    - The builder makes one pick page with two or three looks of each line: the shade of the green, red, blue and grey; a tinted bar or a coloured edge; the under-line's size.
    - Each look is shown in a real panel at real size.
    - Use the greys the owner picked (brief 1170 O5) where a grey is needed.
+
+## Picks (owner 2026-12-10)
+
+- **Cost line: look C.** A dark bar with a full bright outline in the game's green and red, and the In bank line under the name. The amount (x5) and the In bank number are in **white**, for legibility.
+- **Skill line: look C.** A bright blue outline, grey when unmet, with the level text in white. Built with the Best hero line under it; the owner rules on that line at the look.
 
 ## Read first
 
