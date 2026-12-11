@@ -99,11 +99,11 @@ describe('the words', () => {
         expect(slotDoseTip('Scroll of Valor', null)).toBe('Scroll of Valor');
     });
 
-    it('the item lines: Scroll, and carried one at a time in the Scroll slot', () => {
+    it('the item lines: Scroll, and no line on the slot it is carried in', () => {
         const scroll = { id: 'ui_sc_scroll', name: 'Scroll of Forestry', type: 'scroll', equipSlot: 'scroll', tags: ['Scroll'] };
         expect(itemTypeLabel(scroll)).toBe('Scroll');
         const facts = itemInfoFacts(scroll);
-        expect(facts.used.map(l => l.text)).toContain('Carried one at a time in the Scroll slot');
+        expect(facts.used).toEqual([]);
         expect(tagExplanation('Scroll')).toBe(`A hero carries one scroll at a time; read as a task or a fight starts, one lasts ${SCROLL_CYCLES} cycles or ${SCROLL_FIGHTS} fights.`);
     });
 });

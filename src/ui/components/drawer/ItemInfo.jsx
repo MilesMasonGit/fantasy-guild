@@ -4,35 +4,21 @@ import { cn } from '../../utils/cn.js';
 import { RuleLine } from '../base/EffectName.jsx';
 import { SkillIconText } from '../base/SkillIconText.jsx';
 import { toolOf, toolKindLabel, neededToolOf, toolMeets } from '../../../config/registries/toolKinds.js';
-import { getAllTokenTypes, tokenName } from '../../../config/registries/tokenRegistry.js';
+import { getAllTokenTypes } from '../../../config/registries/tokenRegistry.js';
 import { stackWorth } from '../../../config/registries/itemCoins.js';
-import { listRecipes } from '../../../config/registries/recipePoolRegistry.js';
 import { getSkill } from '../../../config/registries/skillRegistry.js';
 import { weaponStyleOf } from '../../../config/registries/weaponStyles.js';
-import { getCategoryInfo, isGearCategory, isWeaponCategory } from '../../../config/registries/equipmentCategories.js';
 import { itemTipFacts, itemTypeLabel, ItemDetailLines } from './ItemTip.jsx';
 
 const skillName = (id) => getSkill(id)?.name || id;
 
-/** One Used in line: what it says, and its kind (`slot`, `recipes`, `used-at`, `bait-saving`, `breaks`, `restores`). */
+/** One line on how an item is used: what it says, and its kind (`bait-saving`, `breaks`, `restores`). */
 const line = (kind, text) => ({ kind, text });
 
 /** "A, B and C" */
 function listText(names) {
     if (names.length < 2) return names[0] || '';
     return t('itemInfo.and', { list: names.slice(0, -1).join(', '), last: names[names.length - 1] });
-}
-
-/** The recipes that consume an item, and their skills, each once. */
-function recipesConsuming(itemId) {
-    const names = [];
-    const skills = [];
-    for (const recipe of listRecipes()) {
-        if (!recipe?.inputs?.some(i => i?.itemId === itemId)) continue;
-        if (recipe.name && !names.includes(recipe.name)) names.push(recipe.name);
-        if (recipe.skill && !skills.includes(recipe.skill)) skills.push(recipe.skill);
-    }
-    return { names, skills };
 }
 
 /** What it is in a word or two: "Sword", "Ore", "Drink". A weapon's first tag is "Weapon"; its second names the kind. */
@@ -42,86 +28,46 @@ export function typeWordOf(item) {
     return tags[0] || itemTypeLabel(item);
 }
 
-/**
- * Where an item is used, by its kind: a drink, a scroll or food by its slot, gear by its slot (and a weapon's
- * fighting skill), a material by the skills of the recipes that consume it (`full` names the
- * recipes too). A tool's lines are its own (`toolLines`).
- */
-function usedInLines(item, full) {
-    const slot = item?.equipSlot;
-    if (slot === 'drink' || slot === 'food' || slot === 'scroll') return [line('slot', t(`itemInfo.${slot}`))];
-    if (slot) {
-        const label = getCategoryInfo(slot).label;
-        const style = weaponStyleOf(item);
-        if (style) return [line('slot', t('itemInfo.equippedFor', { slot: label, skill: skillName(style) }))];
-        return [line('slot', t(isGearCategory(slot) || isWeaponCategory(slot) ? 'itemInfo.equipped' : 'itemInfo.carried', { slot: label }))];
-    }
-    const { names, skills } = recipesConsuming(item?.id);
-    if (!skills.length) return [];
-    const skillsText = listText(skills.map(skillName));
-    return [line('recipes', full && names.length
-        ? t('itemInfo.usedInRecipesList', { skills: skillsText, list: listText(names) })
-        : t('itemInfo.usedInRecipes', { skills: skillsText }))];
-}
-
-/** How many places a tool's Used in line names on hover; the drawer names them all. */
-export const PLACES_ON_HOVER = 3;
-
-/** The nodes a tool lets a hero work, by the work check's own rule, and the skills they are worked by. */
-function toolPlaces(tool) {
-    const places = [];
+/** The skills of the nodes a tool lets a hero work, by the work check's own rule, each once. */
+function toolSkills(tool) {
     const skills = [];
-    for (const [id, def] of Object.entries(getAllTokenTypes())) {
+    for (const def of Object.values(getAllTokenTypes())) {
         const need = neededToolOf(def);
         if (!need || !toolMeets(tool, need)) continue;
-        const name = def?.name || tokenName(id);
-        if (!places.includes(name)) places.push(name);
         const skill = def?.config?.skill;
         if (skill && !skills.includes(skill)) skills.push(skill);
     }
-    return { places, skills };
+    return skills;
 }
 
-/**
- * A tool's lines, skill and tier first, then its details: "Used in Fishing at: Fish Shoal, Fishing
- * Spot and Coral Reef" (the first few on hover, all of them with `full`), the Bait it saves, its
- * chance to break. The level it needs follows them all.
- */
-function toolLines(tip, places, full) {
-    const out = [];
-    if (places.places.length) {
-        const skill = listText(places.skills.map(skillName));
-        const shown = full ? places.places : places.places.slice(0, PLACES_ON_HOVER);
-        const more = places.places.length - shown.length;
-        out.push(line('used-at', more > 0
-            ? t('itemInfo.usedAtMore', { skill, list: shown.join(', '), n: more })
-            : t('itemInfo.usedAt', { skill, list: listText(shown) })));
-    }
-    return [...out, line('bait-saving', tip.baitSaving), line('breaks', tip.breaks)].filter(l => l.text);
+/** A tool's own lines past its type word: the Bait it saves, its chance to break. */
+function toolLines(tip) {
+    return [line('bait-saving', tip.baitSaving), line('breaks', tip.breaks)].filter(l => l.text);
 }
 
 /** "Tier 3 Fishing tool": a tool's tier and the skill of the nodes it works (its kind's name for none). */
-function toolTypeWord(tool, places) {
-    const skill = places.skills.length ? listText(places.skills.map(skillName)) : toolKindLabel(tool.kind);
+function toolTypeWord(tool) {
+    const skills = toolSkills(tool);
+    const skill = skills.length ? listText(skills.map(skillName)) : toolKindLabel(tool.kind);
     return t('itemInfo.toolType', { tier: tool.tier, skill });
 }
 
 /**
- * The item-info parts as plain facts: the type word, the Used in lines (a tool's own lines, what a
- * food restores), the level it needs, and the effect lines (each effect's rules only: no title, no
- * explanation line). `full` is the drawer's longer Used in. `tip` is everything else the item says.
+ * The item-info parts as plain facts: the type word, the lines on its use (a tool's Bait saving, a
+ * break chance, what a food restores), the level it needs, and the effect lines (each effect's
+ * rules only: no title, no explanation line). No list of where it is used and no line on the slot
+ * it is carried in: the type word says what it is. `tip` is everything else the item says.
  */
-export function itemInfoFacts(item, { full = false } = {}) {
+export function itemInfoFacts(item) {
     const tip = itemTipFacts(item);
     const tool = toolOf(item);
-    const places = tool ? toolPlaces(tool) : null;
-    const used = tool ? toolLines(tip, places, full) : usedInLines(item, full);
+    const used = tool ? toolLines(tip) : [];
     // A weapon breaks at a defeat, a lure at a catch.
     if (!tool && tip.breaks) used.push(line('breaks', tip.breaks));
     if (tip.restores != null) used.push(line('restores', t('itemTip.restores', { amount: tip.restores })));
     return {
         tip,
-        type: tool ? toolTypeWord(tool, places) : typeWordOf(item),
+        type: tool ? toolTypeWord(tool) : typeWordOf(item),
         used,
         needs: tip.needs,
         effects: tip.effects.rows.map(row => ({ id: row.id, applied: !!row.applied, lines: row.lines })),
@@ -147,15 +93,14 @@ const Part = ({ children, ...rest }) => (
 
 /**
  * What an item is, one layout wherever it is shown (the Bank's tooltip, the Item drawer, the
- * Encyclopedia): its name and count, what it is, where it is used, its effect lines; `details`
+ * Encyclopedia): its name and count, what it is, the lines on its use, its effect lines; `details`
  * adds the rest (a weapon's stats, resists, its description).
  * - `name={false}` where a header already says the name (the drawer, the Encyclopedia).
- * - `full`: the drawer's longer Used in lines.
  * - `hover`: effect names explain themselves on hover. ⚠️ Never inside a tooltip: its box follows
  *   the pointer, so nothing in it can be hovered.
  */
-export const ItemInfo = ({ item, count = null, name = true, full = false, hover = false, details = false }) => {
-    const facts = itemInfoFacts(item, { full });
+export const ItemInfo = ({ item, count = null, name = true, hover = false, details = false }) => {
+    const facts = itemInfoFacts(item);
     const lines = facts.effects.filter(r => r.lines.length);
     return (
         <div data-item-info className="flex flex-col gap-1.5 text-left self-stretch">
@@ -195,7 +140,7 @@ export const ItemInfo = ({ item, count = null, name = true, full = false, hover 
     );
 };
 
-/** The details past the parts; what a food restores is already in its Used in. */
+/** The details past the parts; what a food restores is already among the lines on its use. */
 const DetailPart = ({ tip }) => {
     const shown = { ...tip, restores: null };
     const any = shown.stats || shown.arrow || shown.ammo || shown.offHand || shown.resists.length || shown.cuts.length || shown.description;

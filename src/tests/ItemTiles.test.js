@@ -67,12 +67,12 @@ describe('the Bank tile tooltip is the item-info layout', () => {
         expect(text).not.toContain('A sturdy pick.');
     });
 
-    it('food: its type, its slot and what it restores', () => {
+    it('food: its type and what it restores, no slot line', () => {
         InventoryManager.addItem('fixture_tile_bread', 3);
         const view = mountBank();
         hover(tile(view, 'fixture_tile_bread'));
         expect(document.querySelector('[data-tooltip] [data-item-info-type]').textContent).toBe('Food');
-        expect(tipText()).toContain('Carried in the Food slot, eaten when HP runs low');
+        expect(tipText()).not.toMatch(/slot|Carried/);
         expect(tipText()).toContain('Restores 7 HP');
     });
 
