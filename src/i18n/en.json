@@ -1227,7 +1227,6 @@
         "itsCrop": "its crop",
         "sowing": "Sowing {crop}",
         "sowsNext": "Sows next",
-        "sowsNextTip": "Sows {crop} next",
         "sowingCosts": "Each sowing costs",
         "sowingCostsTip": "Each sowing costs {seeds} from the Bank",
         "warCamp": "War Camp",

@@ -572,8 +572,8 @@ describe('Shop layout', () => {
         const view = mountDrawer();
         const r = row(view, 'fixture_sp_forest');
         fireEvent.pointerEnter(r.querySelector('[data-shop-face]'), { pointerType: 'mouse', clientX: 5, clientY: 5 });
-        // Not a Foundation: its name only.
-        expect(document.querySelector('[data-tooltip]').textContent).toBe('Fixture Sp Forest');
+        // Not a Foundation: no tooltip, as its name alone is on the card already.
+        expect(document.querySelector('[data-tooltip]')).toBeNull();
         fireEvent.pointerLeave(r.querySelector('[data-shop-face]'));
         const wood = row(view, 'token_wood_foundation');
         fireEvent.pointerEnter(wood.querySelector('[data-shop-face]'), { pointerType: 'mouse', clientX: 5, clientY: 5 });

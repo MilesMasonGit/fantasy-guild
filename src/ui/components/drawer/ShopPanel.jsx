@@ -440,6 +440,7 @@ const ShopCardBody = memo(function ShopCardBody({ item, chosen, ok, onPick, held
     const builds = useMemo(() => Shop.buildsOf(chosen.typeId), [chosen.typeId]);
     const capFull = !!chosen.affordability?.capFull;
     const skills = chosen.skills || [];
+    const tipLines = cardTipLines(chosen, builds);
     return (
         <div
             ref={dragRef}
@@ -455,7 +456,8 @@ const ShopCardBody = memo(function ShopCardBody({ item, chosen, ok, onPick, held
                 held && 'opacity-30'
             )}
         >
-            <Tooltip title={chosen.name} lines={cardTipLines(chosen, builds)}>
+            {/* The name alone is on the card already: the tip shows only with lines to add. */}
+            <Tooltip title={chosen.name} lines={tipLines} disabled={!tipLines.length}>
                 <div data-shop-face data-shop-copy={chosen.rises ? chosen.copy : undefined} className="shrink-0 flex flex-col gap-1">
                     <div className="h-6 shrink-0 flex items-center min-w-0">
                         {options ? (

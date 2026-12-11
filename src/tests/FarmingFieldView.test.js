@@ -124,6 +124,16 @@ describe('the card', () => {
         expect(lines.at(-1)).toEqual({ icon: 'grow', label: 'Each sowing costs', text: '1 View Wheat Seed', tip: 'Each sowing costs 1 View Wheat Seed from the Bank' });
     });
 
+    it('about to be sown: the line names the crop, with no hover that repeats it', () => {
+        InventoryManager.addItem(SEED, 1);
+        const field = arrive('fv_field');
+        StationRecipe.setSelectedRecipe(field, WHEAT);
+        const lines = block(card(field), CARD_BLOCK.LIFECYCLE).lines;
+        const sowing = lines.find(l => l.label === 'Sowing Wheat');
+        expect(sowing).toBeDefined();
+        expect(sowing.tip).toBeUndefined();
+    });
+
     it('nothing picked: says no crop is chosen, not that nothing is chosen to build', () => {
         const recipe = block(card(arrive('fv_field')), CARD_BLOCK.RECIPE);
         expect(recipe.change).toEqual({ label: 'Change crop', chosen: false, empty: 'No crop chosen' });
@@ -138,7 +148,9 @@ describe('the card', () => {
         const model = card(field);
         expect(block(model, CARD_BLOCK.CYCLE)).toMatchObject({ uses: 3, full: 3 });
         const lines = block(model, CARD_BLOCK.LIFECYCLE).lines;
-        expect(lines[0]).toMatchObject({ label: 'Sows next', text: 'Oats', tip: 'Sows Oats next' });
+        expect(lines[0]).toMatchObject({ label: 'Sows next', text: 'Oats' });
+        // The line says it all: no hover that repeats it.
+        expect(lines[0].tip).toBeUndefined();
         expect(lines.some(l => /chance/i.test(`${l.label} ${l.tip}`))).toBe(false);
     });
 

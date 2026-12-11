@@ -608,7 +608,7 @@ const EventsSection = ({ lines }) => (
         <Heading>{t('tokenCardView.events')}</Heading>
         {lines.map((line, i) => (
             <Tooltip key={i} title={line.tip}>
-                <div data-card-life={line.icon} className="flex items-center gap-1.5 cursor-help" style={line.tone ? { color: TONE_COLOUR[line.tone] } : undefined}>
+                <div data-card-life={line.icon} className={cn('flex items-center gap-1.5', line.tip && 'cursor-help')} style={line.tone ? { color: TONE_COLOUR[line.tone] } : undefined}>
                     <PixelGlyph name={line.icon} />
                     <span className="min-w-0">
                         <span className={line.tone ? undefined : 'text-gi-muted'}>{line.label || (EVENT_LABEL_KEY[line.icon] ? t(EVENT_LABEL_KEY[line.icon]) : undefined)}:</span>{' '}

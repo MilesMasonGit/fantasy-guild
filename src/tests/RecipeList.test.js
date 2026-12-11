@@ -313,6 +313,19 @@ describe('RecipeList', () => {
         expect(onChoose).toHaveBeenCalledWith('r_roast');
     });
 
+    it('a built Token\'s output has no hover of its name, which stands beside it', () => {
+        registerRecipePools({
+            list_build: [{ id: 'r_list_build', name: 'Producer', levelRequirement: 1, inputs: [], outputs: [{ tokenId: 'fixture_producer', minQty: 1, maxQty: 1, chance: 100 }], durationMs: 3000, xp: 1 }]
+        });
+        const builder = { id: 'list_builder', name: 'List Builder', statements: [{ id: 'stm_build', keyword: KEYWORD.STATION, payload: { skill: 'list_build' } }] };
+        GameState.state.heroes = [{ ...hero('cook', 5), skills: { list_build: { level: 5, xp: 0 } } }];
+        render(React.createElement(RecipeList, { def: builder, heroes: GameState.state.heroes, workerId: 'cook', onChoose: () => {} }));
+        const output = panel().querySelector('[data-recipe-output="fixture_producer"]');
+        expect(output.querySelector('.whitespace-normal').textContent.length).toBeGreaterThan(0);
+        fireEvent.pointerEnter(output, { pointerType: 'mouse', clientX: 5, clientY: 5 });
+        expect(document.querySelector('[data-tooltip]')).toBeNull();
+    });
+
     it('an ingredient in the panel is its own link: a click on it opens its page and chooses nothing', () => {
         const onChoose = vi.fn();
         const onLookUp = vi.fn();
