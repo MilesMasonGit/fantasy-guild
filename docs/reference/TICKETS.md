@@ -26,7 +26,7 @@ here.
 - **Before closing a batch**: the merge gate in
   [`docs/reference/TESTING.md`](TESTING.md) (tests, bench, cycles).
 
-**Next free number: T-973**
+**Next free number: T-980**
 
 ---
 
@@ -346,6 +346,13 @@ The findings' full write-ups are in `docs/active/review/D1_the_mat.md` to `D4_sc
 | T-970 | P4 | open | *For: director.* **The hint 'Hover loot to collect it' is out of date** (director, 7 Dec look): loot now collects on a sweep. Change or retire the hint, with the writer's wording. | director 2026-12-10 |
 | T-971 | P3 | open | *For: director.* **Quit from Settings is proven only by a stand-in test** (director 2026-12-10, brief 1190): add a real-window test, or a line in the eye-check, showing that it closes the desktop window. | director 2026-12-10 |
 | T-972 | P4 | open | *For: writer.* **'Yields' heads a row in the Atlas** (director 2026-12-10): the hex hover box (brief 1220) and the side panel both head a row 'Yields', which TERMS lists under never-say as a noun. Pick the word. | director 2026-12-10 |
+| T-973 | P4 | open | *For: director (owner decides).* **The title painting is no longer drawn** (director 2026-12-10, brief 1240): the live mat replaced `b_title_painting`, but the old picture code in `TitleScreen.jsx` is still there. The owner chooses: keep the art for another use, or drop it from the art list and remove the code. | director 2026-12-10 |
+| T-974 | P3 | open | *For: director.* **Five slow tests time out under load** (director 2026-12-10): BiomeTerrain (same ground from the same seed), LandingScene (autopilot), TokenSpacing (random mat), WorldPlaceFacts (ground dial shares) and WorldSettle (rings 1 and 2) hit the 5 s limit when the PC is busy, and pass alone. Give them room or make them cheaper. | director 2026-12-10 |
+| T-975 | P4 | open | *For: writer.* **New strings to review** (director 2026-12-10, briefs 1220 and 1240): `titleScreen.continue` (Continue), `titleScreen.slotsFull` (All three slots hold a guild. Delete one to start a new guild.), `costLine.inBank` (In bank: {amount}), `costLine.level` (Lv {level}), `costLine.bestHero` (Best hero: {amount}). | director 2026-12-10 |
+| T-976 | P4 | open | *For: director.* **Two Shop card cost-line edges** (director 2026-12-10): a price over three lines shows two and '+N', a rule carried over from four pills; no content hits it today. A cost line's sprite loses about 1 px at the card's left edge when it grows on hover. | director 2026-12-10 |
+| T-977 | P4 | open | *For: director.* **The title panel's Load view is 629.1 px tall** (director 2026-12-10), so its bottom edge lands between pixels. Snap it to a whole pixel. | director 2026-12-10 |
+| T-978 | P3 | open | *For: director.* **Settings opened from the title shows guild options** (director 2026-12-10): the Game tab still offers the guild name and Limes's lessons when no guild is loaded. Hide them there. | director 2026-12-10 |
+| T-979 | P3 | open | *For: director.* **Retire the grow-around-Tokens start ground after the owner's Sync** (director 2026-12-10, brief 1230 A2 follow-up): ground F is stored, but new games keep today's grown start until the owner's re-laid camp is Synced, because 7 of today's 17 starter Tokens would stand in water on F. After that Sync, remove `starterCampTerrain` and the old path. | director 2026-12-10 |
 | T-946 | P2 | open (brief 1210) | *For: director.* **One hover at a time, and it only moves with the cursor** (owner 2026-12-09): when loot lies over a Token (or any two hoverable things overlap), only the top one shows its hover; and the hover target changes **only when the cursor moves**, so a hero idling across a hovered Token doesn't steal the hover. | owner 2026-12-09 (feedback) |
 | T-929 | P2 | open (brief 1190) | *For: director.* **While you were away: the layout**: three columns, with level-ups and fights in their own column in the centre; level-ups grouped under a subheader per hero who levelled. | owner 2026-12-09 (feedback batch) |
 | T-930 | P2 | open (brief 1190) | *For: director.* **While you were away: time away**: read '24H', not '1D 0H' (no '0H'); a ring that fills with the time accumulated. | owner 2026-12-09 (feedback batch) |

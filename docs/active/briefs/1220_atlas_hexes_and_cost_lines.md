@@ -26,7 +26,7 @@ day. Tickets T-948 to T-952.*
    - Enemies and buildings are left out.
    - A place with fewer kinds shows fewer.
    - Ring 0 keeps the Guild Hall.
-   - **Owner, after G2 (2026-12-10):** the sprites sit on the hex's centre line, and tree nodes show their **Forest**, not single trees.
+   - **Owner, after G2 (2026-12-10):** the sprites sit on the hex's centre line, and tree nodes show their **Forest**, not single trees. A Forest or Orchard keeps its grove picture and **ranks among the place's nodes by its tree count**.
 3. **The hover box shows sprites, not numbers** (T-950), in this order:
    1. **Requirements:** the skill levels needed, as skill sprites.
    2. **Yields:** item sprites.
@@ -65,6 +65,11 @@ day. Tickets T-948 to T-952.*
 
 - **Cost line: look C.** A dark bar with a full bright outline in the game's green and red, and the In bank line under the name. The amount (x5) and the In bank number are in **white**, for legibility.
 - **Skill line: look C.** A bright blue outline, grey when unmet, with the level text in white. Built with the Best hero line under it; the owner rules on that line at the look.
+
+**Later rulings (owner 2026-12-10, evening):**
+- **Shop and Foundation cards may grow** taller or wider to fit cost lines. They were built at 220 × 442 (from 184 × 280).
+- **Recipe card ingredients are full cost lines**, and the ingredient pills there are gone.
+- **The Best hero line** under a skill requirement is **kept**.
 
 ## Read first
 
