@@ -33,13 +33,18 @@ export const TILE_MID = Object.freeze({ x: HEX_R, y: 36 });
 
 /** A node on a tile: Token art at 1x, 64 screen px (a big Token at its exact half). */
 export const NODE_PX = 64;
+/** How far apart the nodes' columns and rows stand on a tile, in screen px: less than `NODE_PX`, so four fit in the hex. */
+export const NODE_STEP_X = 40;
+export const NODE_STEP_Y = 30;
 
 /**
  * Where each node on a tile stands, the most common first: the top-left corner of its `NODE_PX`
- * box, in screen px from the tile's middle. The most common stands in front and lowest, the others
- * a little behind it, and the group is shifted so the middle of what is drawn (each sprite's
- * opaque part, `bounds`) sits on the tile's middle: art is bottom-heavy, so centring the boxes
- * would leave it high. Whole pixels only, so the art stays crisp.
+ * box, in screen px from the tile's middle. Up to four stand 2 x 2, overlapping a little so the
+ * group stays inside the hex: two in a row; three with the most common in front and the next two
+ * behind it; four with the two most common in front. A front row stands lower, so a sprite drawn
+ * later stands over the one behind. The group is shifted so the middle of what is drawn (each
+ * sprite's opaque part, `bounds`) sits on the tile's middle: art is bottom-heavy, so centring the
+ * boxes would leave it high. Whole pixels only, so the art stays crisp.
  *
  * @param {number} n how many nodes stand on the tile
  * @param {Array<{left: number, top: number, right: number, bottom: number}|null>} [bounds] each
@@ -47,12 +52,13 @@ export const NODE_PX = 64;
  * @returns {{left: number, top: number}[]}
  */
 export function nodeBoxes(n, bounds = []) {
-    const STEP = 34;
-    const RISE = 8;
+    const X = NODE_STEP_X / 2;
+    const Y = NODE_STEP_Y / 2;
     if (!(n > 0)) return [];
     const spots = n === 1 ? [{ dx: 0, dy: 0 }]
-        : n === 2 ? [{ dx: -STEP / 2, dy: 0 }, { dx: STEP / 2, dy: -RISE }]
-            : [{ dx: 0, dy: 0 }, { dx: -STEP, dy: -RISE }, { dx: STEP, dy: -RISE }];
+        : n === 2 ? [{ dx: -X, dy: 0 }, { dx: X, dy: 0 }]
+            : n === 3 ? [{ dx: 0, dy: Y }, { dx: -X, dy: -Y }, { dx: X, dy: -Y }]
+                : [{ dx: -X, dy: Y }, { dx: X, dy: Y }, { dx: -X, dy: -Y }, { dx: X, dy: -Y }];
     const boxes = spots.slice(0, n).map(({ dx, dy }) => ({ left: dx - NODE_PX / 2, top: dy - NODE_PX / 2 }));
     let l = Infinity, t = Infinity, r = -Infinity, b = -Infinity;
     boxes.forEach((box, i) => {
@@ -69,20 +75,22 @@ export function nodeBoxes(n, bounds = []) {
 
 const SQRT3 = Math.sqrt(3);
 
-/** How a cell looks: lit, can be settled now, darkened, or the off grey. */
-export const CELL_LOOK = Object.freeze({ SETTLED: 'settled', READY: 'ready', DARK: 'dark', GREY: 'grey' });
+/** How a cell looks: settled, can be settled now, or not yet. */
+export const CELL_LOOK = Object.freeze({ SETTLED: 'settled', READY: 'ready', GREY: 'grey' });
+
+/** A cell the guild can settle now: its colours muted, between settled and the off grey (picked by eye: at 0.5 it read as settled). */
+export const HALF_COLOUR = 'saturate(0.4)';
 
 /** The CSS filter of each look; the pointer over a cell shows it in full colour. */
 export const LOOK_FILTER = Object.freeze({
     [CELL_LOOK.SETTLED]: 'none',
-    [CELL_LOOK.READY]: 'none',
-    [CELL_LOOK.DARK]: 'brightness(0.5)',
+    [CELL_LOOK.READY]: HALF_COLOUR,
     [CELL_LOOK.GREY]: GREY_OFF
 });
 
 /**
- * How a cell looks. Settled: lit. On the frontier: ready (it pulses) when the guild can pay and
- * its ring is open, else darkened. Further out: the off grey.
+ * How a cell looks. Settled: full colour. On the frontier, its ring open and the guild able to pay
+ * its whole price (items, coins and skill levels): ready, in half colour. Anything else: the off grey.
  *
  * @param {{ state: string, price?: { met: boolean } }} cell
  * @param {{ ringOpen?: (cell: object) => boolean }} [options] whether the guild may settle the
@@ -90,7 +98,7 @@ export const LOOK_FILTER = Object.freeze({
  */
 export function cellLook(cell, { ringOpen = () => true } = {}) {
     if (cell.state === CELL_STATE.SETTLED) return CELL_LOOK.SETTLED;
-    if (cell.state === CELL_STATE.FRONTIER) return cell.price?.met && ringOpen(cell) ? CELL_LOOK.READY : CELL_LOOK.DARK;
+    if (cell.state === CELL_STATE.FRONTIER && cell.price?.met && ringOpen(cell)) return CELL_LOOK.READY;
     return CELL_LOOK.GREY;
 }
 

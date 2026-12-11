@@ -32,13 +32,17 @@ import { WorldDrawer } from '../ui/components/atlas/WorldDrawer.jsx';
 import { shortWords } from '../ui/components/atlas/WorldPrice.jsx';
 import { NOTIFICATION_COLUMN, columnWidthAt } from '../ui/components/board/boardConstants.js';
 import * as MatCap from '../systems/board/MatCap.js';
-import { elapsedText } from '../utils/Formatters.js';
+import { elapsedText, countShort } from '../utils/Formatters.js';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
     shownRings, ropeRing, cellLook, CELL_LOOK, cellMiddle, cellCentre, mapSize, hexPoints, cellCentreArt, clampView, viewOn, mapBounds, PAN_KEEP_PX,
-    HEX_R, TILE_W, TILE_H, ART_SCALE
+    HEX_R, TILE_W, TILE_H, ART_SCALE, LOOK_FILTER, HALF_COLOUR
 } from '../ui/components/atlas/worldMapLayout.js';
 import { paintWorld, paintRope, ringEdges, pictureFrame, tileStandIn, FOG_RGB } from '../ui/components/atlas/worldPicture.js';
 import { worldView } from '../ui/components/atlas/worldView.js';
+import { WorldMap } from '../ui/components/atlas/WorldMap.jsx';
 import { getTokenType } from '../config/registries/tokenRegistry.js';
 import { cellMat } from '../systems/world/cellMat.js';
 import { meetFrontierPrices, stockSettleCoins } from './fixtures/worldQa.js';
@@ -135,15 +139,26 @@ describe('the map\'s geometry and looks (pure)', () => {
         expect(ropeRing(0, openTo(1), 0)).toBe(0);
     });
 
-    it('a cell is lit when settled, ready when on the frontier and paid for in an open ring, else darkened; further out black and white', () => {
+    it('⭐ three looks: settled in full colour, ready (on the frontier, paid for, its ring open) in half colour, any other in the off grey', () => {
         const met = { met: true };
         const short = { met: false };
+        expect(Object.values(CELL_LOOK).sort()).toEqual(['grey', 'ready', 'settled']);
         expect(cellLook({ state: CELL_STATE.SETTLED, price: short })).toBe(CELL_LOOK.SETTLED);
         expect(cellLook({ state: CELL_STATE.FRONTIER, price: met })).toBe(CELL_LOOK.READY);
-        expect(cellLook({ state: CELL_STATE.FRONTIER, price: short })).toBe(CELL_LOOK.DARK);
-        // A ring the guild may not settle yet (the Hall's ring stars) darkens a cell it could pay for.
-        expect(cellLook({ state: CELL_STATE.FRONTIER, price: met }, { ringOpen: () => false })).toBe(CELL_LOOK.DARK);
+        expect(cellLook({ state: CELL_STATE.FRONTIER, price: short })).toBe(CELL_LOOK.GREY);
+        // A ring the guild may not settle yet (the Hall's ring stars) greys a cell it could pay for.
+        expect(cellLook({ state: CELL_STATE.FRONTIER, price: met }, { ringOpen: () => false })).toBe(CELL_LOOK.GREY);
         expect(cellLook({ state: CELL_STATE.BEYOND, price: met })).toBe(CELL_LOOK.GREY);
+        expect(LOOK_FILTER[CELL_LOOK.SETTLED]).toBe('none');
+        expect(LOOK_FILTER[CELL_LOOK.READY]).toBe(HALF_COLOUR);
+        expect(LOOK_FILTER[CELL_LOOK.GREY]).toBe('var(--grey-off)');
+    });
+
+    it('⭐ a place the guild could settle no longer pulses, and the map draws no flag', () => {
+        const src = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../ui/components/atlas/WorldMap.jsx'), 'utf8');
+        expect(src).not.toMatch(/data-world-pulse|FlagMark|HereFlag|setInterval|requestAnimationFrame/);
+        // The one animation left is the glow on the place the guild is in.
+        expect(src.match(/<animate /g)).toHaveLength(1);
     });
 
     it('puts flat-topped neighbours side by side on whole art pixels, drawn at 2x', () => {
@@ -257,17 +272,18 @@ describe('⭐ the world map screen', () => {
         }
     });
 
-    it('⭐ draws the strict rings as tiles, the Hall settled with the guild\'s flag, ring 1 on the frontier, the rest in the off grey', () => {
+    it('⭐ draws the strict rings as tiles, the Hall settled and glowing, the rest in the off grey until the guild can settle them', () => {
         const { container } = screen();
         expect(container.querySelectorAll('[data-world-cell]')).toHaveLength(1 + 6 + 12 + 18);
         expect(container.querySelectorAll('[data-world-tile]')).toHaveLength(37);
         const lookOf = (id) => q(container, `[data-world-cell="${id}"]`).getAttribute('data-world-look');
         for (const cell of World.currentWorld().cells.filter(c => c.ring <= STRICT_RINGS)) {
-            const want = cell.ring === 0 ? CELL_LOOK.SETTLED : cell.ring === 1 ? CELL_LOOK.DARK : CELL_LOOK.GREY;
+            const want = cell.ring === 0 ? CELL_LOOK.SETTLED : CELL_LOOK.GREY;
             expect(lookOf(cell.id), cell.id).toBe(want);
         }
         expect(q(container, `[data-world-tile="${World.currentWorld().cells.find(c => c.ring === 3).id}"]`).style.filter).toBe('var(--grey-off)');
-        expect(q(container, '[data-world-here] [data-flag-mark]').style.width).toBe('48px');
+        expect(q(container, '[data-world-here]').getAttribute('data-world-here')).toBe('0,0');
+        expect(q(container, '[data-world-map] [data-flag-mark]')).toBeNull();
         // The Hall's place is shown first, settled, with no Settle.
         expect(q(container, '[data-world-detail="0,0"]')).toBeTruthy();
         expect(q(container, '[data-world-settle]')).toBeNull();
@@ -420,11 +436,11 @@ describe('⭐ the world map screen', () => {
         expect(q(container, '[data-world-contents="1,0"] [data-world-plate]')).toBeNull();
         const nodes = [...container.querySelectorAll('[data-world-contents="1,0"] [data-world-node]')];
         expect(nodes.length).toBeGreaterThan(0);
-        expect(nodes.length).toBeLessThanOrEqual(3);
+        expect(nodes.length).toBeLessThanOrEqual(4);
         expect(q(container, '[data-world-contents="0,0"] img')).toBeTruthy();
     });
 
-    it('⭐ the hover names the place and its land, and gives its requirements and price as sprites, red when short', () => {
+    it('⭐ the hover names the place and its land, gives its skills as skill lines and its costs as sprites with amounts, red when short', () => {
         const cell = cellOf('1,0');
         const [first] = cell.requires.items;
         InventoryManager.addItem(first.itemId, 12345);
@@ -434,15 +450,43 @@ describe('⭐ the world map screen', () => {
         expect(box.textContent).toContain(flavourName(cell.seed >>> 0));
         const tip = box.querySelector('[data-world-tip="1,0"]');
         expect(q(tip, '[data-world-tip-terrain]').textContent).toBe(World.cellName(cell));
-        // No ring, and no amounts: those are the panel's.
         expect(tip.textContent).not.toMatch(/Ring/);
-        expect(tip.textContent).not.toMatch(/\d/);
         expect(tip.querySelectorAll('[data-world-tip-price] [data-world-tip-sprite] img').length)
             .toBe(cell.requires.items.length + (World.priceOf(cell).coins ? 1 : 0));
-        expect(q(tip, `[data-world-tip-price] [data-world-tip-sprite="${first.itemId}"]`).getAttribute('data-world-tip-outline')).toBe('work');
+        const cost = q(tip, `[data-world-tip-price] [data-world-tip-sprite="${first.itemId}"]`);
+        expect(cost.getAttribute('data-world-tip-outline')).toBe('work');
+        expect(q(cost, '[data-world-tip-amount]').textContent).toBe(countShort(World.priceOf(cell).items[0].need));
         const skill = cell.requires.skills[0];
         // The new game's first hero, at level 1 in everything.
-        expect(q(tip, `[data-world-tip-requires] [data-world-tip-sprite="${skill.skill}"]`).getAttribute('data-world-tip-outline')).toBe('alert');
+        expect(q(tip, `[data-world-tip-requires] [data-cost-skill="${skill.skill}"]`).getAttribute('data-cost-met')).toBe('false');
+    });
+
+    it('⭐ the place the guild is in glows, the glow of old, and it moves when the guild moves', async () => {
+        const glowOf = (container) => {
+            const glows = [...container.querySelectorAll('[data-world-here]')];
+            expect(glows).toHaveLength(1);
+            expect(container.querySelectorAll('animate')).toHaveLength(1);
+            const animate = q(glows[0], 'animate');
+            expect(animate.getAttribute('values')).toBe('#fbbf24;#fde68a');
+            expect(animate.getAttribute('dur')).toBe('1s');
+            expect(animate.getAttribute('calcMode')).toBe('discrete');
+            expect(glows[0].getAttribute('stroke-width')).toBe('4');
+            expect(container.querySelector('[data-flag-mark]')).toBeNull();
+            return glows[0].getAttribute('data-world-here');
+        };
+        const first = render(React.createElement(WorldMap, { view: worldView(), onSelect: () => {} }));
+        expect(glowOf(first.container)).toBe('0,0');
+        cleanup();
+        meetFrontierPrices();
+        expect(World.settleCell('1,0').success).toBe(true);
+        const view = worldView();
+        expect(view.cells.find(c => c.id === '1,0').here).toBe(true);
+        const moved = render(React.createElement(WorldMap, { view, onSelect: () => {}, selectedId: '1,0' }));
+        expect(glowOf(moved.container)).toBe('1,0');
+        // A picked place the guild is in keeps its gold line inside the glow, so both read.
+        const line = q(moved.container, '[data-world-outline="1,0"]');
+        expect(line.getAttribute('data-world-outline-kind')).toBe('select');
+        expect(line.getAttribute('points')).not.toBe(q(moved.container, '[data-world-here]').getAttribute('points'));
     });
 
     it('the pointer over a cell shows it in full colour with a white outline', () => {
@@ -554,7 +598,7 @@ describe('⭐ the world map screen', () => {
         expect(q(container, '[data-world-detail="1,0"]')).toBeTruthy();
     });
 
-    it('Settle greys out and says what is short until the guild can pay; then the cell pulses gold, settles, and the map closes', async () => {
+    it('Settle greys out and says what is short until the guild can pay; then the cell turns half colour, settles, and the map closes', async () => {
         const onClose = vi.fn();
         const { container } = screen({ onClose });
         pickCell(container, '1,0');
@@ -562,15 +606,17 @@ describe('⭐ the world map screen', () => {
         expect(settle().disabled).toBe(true);
         const price = World.priceOf(cellOf('1,0'));
         expect(q(container, '[data-world-message]').textContent).toBe(shortWords(price));
-        expect(q(container, '[data-world-pulse="1,0"]')).toBeNull();
+        expect(q(container, '[data-world-tile="1,0"]').style.filter).toBe('var(--grey-off)');
+        expect(q(container, '[data-world-contents="1,0"]').style.filter).toBe('var(--grey-off)');
 
         act(() => payFor('1,0'));
         expect(settle().disabled).toBe(false);
         expect(q(container, '[data-world-message]')).toBeNull();
         expect(q(container, '[data-world-cell="1,0"]').getAttribute('data-world-ready')).toBe('true');
-        const pulse = q(container, '[data-world-pulse="1,0"]');
-        expect(pulse.getAttribute('stroke-width')).toBe('4');
-        expect(q(pulse, 'animate').getAttribute('values')).toBe('#fbbf24;#fde68a');
+        expect(q(container, '[data-world-tile="1,0"]').style.filter).toBe(HALF_COLOUR);
+        expect(q(container, '[data-world-contents="1,0"]').style.filter).toBe(HALF_COLOUR);
+        expect(container.querySelectorAll('[data-world-map] animate')).toHaveLength(1);
+        expect(q(container, '[data-world-here]').getAttribute('data-world-here')).toBe('0,0');
         // Settling asks first: Cancel leaves everything as it was, Confirm settles.
         act(() => { fireEvent.click(settle()); });
         expect(onClose).not.toHaveBeenCalled();

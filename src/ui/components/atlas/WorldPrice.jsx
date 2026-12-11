@@ -2,9 +2,8 @@ import { t } from '../../../i18n/index.js';
 import { CELL_STATE } from '../../../systems/world/frontier.js';
 import { getItem } from '../../../config/registries/itemRegistry.js';
 import { SKILLS } from '../../../config/registries/skillRegistry.js';
-import { countFull } from '../../../utils/Formatters.js';
+import { countFull, countShort } from '../../../utils/Formatters.js';
 import { cn } from '../../utils/cn.js';
-import { skillArt } from '../base/SkillIcon.jsx';
 import { ItemCostLine, SkillNeedLine } from '../base/CostLine.jsx';
 import { resolveSpritePath } from '../../../utils/AssetManager.js';
 import { useSpriteFxVersion, outlineLayer, layerStyle } from '../../utils/spriteFx.js';
@@ -59,21 +58,21 @@ export const PriceRows = ({ price }) => (
     </>
 );
 
-/** Every sprite in the hover is as big as loot lying on the mat at its natural size; skill icons match. */
+/** Every sprite in the hover is as big as loot lying on the mat at its natural size. */
 const TIP_PX = FLOOR_ITEM_PX;
 
 /** The outline's stand-in for art the outline generator has not drawn (`spriteFx.js`). */
-const FALLBACK_RING = { work: 'var(--color-gi-success)', alert: 'rgb(239, 68, 68)' };
+const FALLBACK_RING = { work: 'var(--color-gi-success)', alert: 'rgb(239, 68, 68)', hover: '#ffffff' };
 
 const itemSrc = (id) => resolveSpritePath(getItem(id));
 
 /**
- * One sprite in the hover, with no name and no amount: `met` outlines it green (`work`) when the
- * guild has enough and red (`alert`) when not; left out, it has no outline.
+ * One sprite in the hover, with no name: outlined `outline` (`spriteFx` kinds: `work` green,
+ * `alert` red, `hover` white), or none; `amount`, when given, stands in white at its foot, where a
+ * loot pile on the mat shows its count.
  */
-const TipSprite = ({ id, src, met }) => {
+const TipSprite = ({ id, src, outline = null, amount }) => {
     useSpriteFxVersion();
-    const outline = met === undefined ? null : (met ? 'work' : 'alert');
     const ring = outline && src ? outlineLayer(src, TIP_PX, outline) : null;
     const fallback = outline && !ring ? FALLBACK_RING[outline] : null;
     return (
@@ -87,28 +86,34 @@ const TipSprite = ({ id, src, met }) => {
             {src && (
                 <img src={src} alt="" draggable={false} className="absolute left-0 top-0 select-none" style={{ width: TIP_PX, height: TIP_PX, maxWidth: 'none', imageRendering: 'pixelated' }} />
             )}
+            {amount !== undefined && (
+                <span data-world-tip-amount className="absolute -bottom-1 -right-1 ui-text-body ui-text-outline-2 font-bold leading-none tabular-nums text-white">
+                    {countShort(amount)}
+                </span>
+            )}
         </span>
     );
 };
 
-/** One section of the hover: a small heading over a row of sprites; nothing when it has none. */
-const TipSection = ({ kind, heading, children }) => {
-    const sprites = (Array.isArray(children) ? children.flat() : [children]).filter(Boolean);
-    if (!sprites.length) return null;
+/** One section of the hover: a small heading over its rows or sprites; nothing when it has none. */
+const TipSection = ({ kind, heading, column = false, children }) => {
+    const parts = (Array.isArray(children) ? children.flat() : [children]).filter(Boolean);
+    if (!parts.length) return null;
     return (
         <div {...{ [`data-world-tip-${kind}`]: true }} className="flex flex-col gap-0.5">
             <div className="ui-text-small text-white/55">{heading}</div>
-            <div className="flex flex-wrap gap-1.5 py-px pl-px">{sprites}</div>
+            <div className={column ? 'flex flex-col gap-1' : 'flex flex-wrap gap-1.5 py-px pl-px pb-1'}>{parts}</div>
         </div>
     );
 };
 
 /**
- * The hover over a cell (its title is the place's name, `Tooltip`'s): the kind of land under it,
- * then sprites only, the names and amounts being the side panel's: for a place not yet settled
- * the skill levels it requires, then what it yields, then the items and coins it costs, each
- * requirement and cost outlined green when the guild has enough and red when not; then why it
- * cannot be settled when it is out of reach or its ring waits for a Guild Hall star.
+ * The hover over a cell (its title is the place's name, `Tooltip`'s), top to bottom: the kind of
+ * land under it; for a place not yet settled, the skill levels it requires as the shared skill
+ * lines, then its settling costs as sprites, each with the amount at its foot and outlined green
+ * when the guild has enough and red when not; why it cannot be settled when it is out of reach or
+ * its ring waits for a Guild Hall star; and last what it yields, outlined white. Nothing in it has
+ * a hover of its own.
  */
 export const CellTip = ({ cell }) => {
     const price = cell.state !== CELL_STATE.SETTLED ? cell.price : null;
@@ -116,21 +121,21 @@ export const CellTip = ({ cell }) => {
         <div data-world-tip={cell.id} className="flex flex-col gap-1">
             <div data-world-tip-terrain className="text-white/70">{cell.terrain}</div>
             {price && (
-                <TipSection kind="requires" heading={t('worldMap.requires')}>
-                    {price.skills.map(r => <TipSprite key={r.skill} id={r.skill} src={skillArt(r.skill).spritePath} met={!r.short} />)}
+                <TipSection kind="requires" heading={t('worldMap.requires')} column>
+                    {price.skills.map(r => <SkillNeedLine key={r.skill} skillId={r.skill} need={r.need} best={r.have} tips={false} data-world-tip-skill={r.skill} />)}
                 </TipSection>
             )}
-            <TipSection kind="yields" heading={t('worldMap.yields')}>
-                {(cell.outputs || []).map(id => <TipSprite key={id} id={id} src={itemSrc(id)} />)}
-            </TipSection>
             {price && (
                 <TipSection kind="price" heading={t('worldMap.price')}>
-                    {price.items.map(r => <TipSprite key={r.itemId} id={r.itemId} src={itemSrc(r.itemId)} met={!r.short} />)}
-                    {price.coins && <TipSprite key="coins" id={COIN_ITEM_ID} src={itemSrc(COIN_ITEM_ID)} met={!price.coins.short} />}
+                    {price.items.map(r => <TipSprite key={r.itemId} id={r.itemId} src={itemSrc(r.itemId)} outline={r.short ? 'alert' : 'work'} amount={r.need} />)}
+                    {price.coins && <TipSprite key="coins" id={COIN_ITEM_ID} src={itemSrc(COIN_ITEM_ID)} outline={price.coins.short ? 'alert' : 'work'} amount={price.coins.need} />}
                 </TipSection>
             )}
             {cell.state === CELL_STATE.BEYOND && <div className="ui-text-small text-white/55">{t('worldMap.beyond')}</div>}
             {cell.lock && <div data-world-tip-lock className="ui-text-small text-white/70">{lockWords(cell.lock)}</div>}
+            <TipSection kind="yields" heading={t('worldMap.yields')}>
+                {(cell.outputs || []).map(id => <TipSprite key={id} id={id} src={itemSrc(id)} outline="hover" />)}
+            </TipSection>
         </div>
     );
 };

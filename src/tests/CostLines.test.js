@@ -127,12 +127,13 @@ describe('every full cost list uses the shared lines', () => {
         expect(c.querySelector('[data-world-price-coins]').getAttribute('data-cost-item')).toBe(COIN_ITEM_ID);
     });
 
-    it('the hex hover box keeps sprites only', () => {
+    it('the hex hover box: its skills as skill lines with no hovers, its costs and yields as sprites', () => {
         const cell = { id: 'c1', state: CELL_STATE.FRONTIER, terrain: 'Meadow', outputs: ['item_copper_ore'], price };
         const c = one(h(CellTip, { cell }));
-        expect(c.querySelector('[data-cost-line]')).toBeNull();
-        expect(c.querySelector('[data-item-bar]')).toBeNull();
-        expect(c.querySelectorAll('[data-world-tip-sprite]')).toHaveLength(2 + 1 + 3);
+        expect(c.querySelector('[data-cost-line="item"]')).toBeNull();
+        expect([...c.querySelectorAll('[data-cost-line="skill"]')].map(el => el.getAttribute('data-cost-met'))).toEqual(['true', 'false']);
+        expect(c.querySelector('[data-tip], [data-item-tip]')).toBeNull();
+        expect(c.querySelectorAll('[data-world-tip-sprite]')).toHaveLength(2 + 1 + 1);
     });
 
     it.each([
