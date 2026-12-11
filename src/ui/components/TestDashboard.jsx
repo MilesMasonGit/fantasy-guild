@@ -8,6 +8,7 @@ import { AnimationStudioModal } from './dev/AnimationStudioModal.jsx';
 import { PerfDevSection } from '../dev/perf/PerfDevSection.jsx';
 import { EventsDevSection } from '../dev/EventsDevSection.jsx';
 import { saveLiveMatToCms, DEFAULT_CMS_URL } from '../dev/starterCampDev.js';
+import { settleNextPlaceOut } from '../dev/atlasGroundScene.js';
 import {
     PICKER_ROWS, itemChoices, tokenChoices, filterByName, giveAndSay, dropAndSay, devBankEveryKind, devFillBank, giveOldKitAndSay,
     hireHero, spawnParty, levelAllHeroes, healEveryone, knockOutAHero, devPlaceToken, clearBoard, toggleQaRegenStar
@@ -254,6 +255,23 @@ export const TestDashboard = /* @__PURE__ */ React.memo(() => {
                         </div>
 
                         <EventsDevSection />
+
+                        {/* ⚠️ Temporary: the Atlas ground's eye-check scene, deleted with its test once the look is accepted. */}
+                        <div className={sectionClass} data-testid="qa-atlas-ground-scene">
+                            <div className={labelClass}>Eye-check: Atlas ground</div>
+                            <button
+                                type="button"
+                                data-qa-atlas-ground-scene
+                                className={cn(buttonClass, 'w-full')}
+                                data-tip="Settles for free the next place out along one line from the Hall; open the Atlas before and after to see it land on the ground shown there"
+                                onClick={() => {
+                                    const r = settleNextPlaceOut();
+                                    say(r.ok ? `Settled ${r.settled.join(', ')}, out to ring ${r.ring}: open the Atlas` : r.error);
+                                }}
+                            >
+                                Settle the next place out
+                            </button>
+                        </div>
 
                         <div className="space-y-1" data-testid="qa-tools" data-qa-group>
                             <div className={labelClass}>Tools</div>

@@ -11,7 +11,8 @@ import { GREY_OFF } from '../../utils/greys.js';
  * {@link HEX_R} art px, rounded to whole art pixels so every tile lands crisp.
  *
  * The three strict rings always show (they hold all of the game's content); past them only the
- * places settled and the places beside them in open rings show, and the rest of the world is fog.
+ * places settled and the places beside them in open rings stand as tiles. The painted ground runs
+ * on under everything the window can show ({@link mapReach}).
  */
 
 /** Screen px per art px: the UI's sprites draw at 2x. */
@@ -65,7 +66,7 @@ export function cellLook(cell, { ringOpen = () => true } = {}) {
 
 /**
  * How far out the map reaches, in rings: the strict rings always, and past them the furthest ring
- * holding a cell shown (`World.shownCellIds`). The painted world fades into fog past it.
+ * holding a cell shown (`World.shownCellIds`).
  *
  * @param {{ rings: number } | null} world
  * @param {Array<{ ring: number }>} shown the cells shown
@@ -172,6 +173,25 @@ export function clampView(view, sight, bounds) {
     const x = Math.min(sight.w - keep - bounds.minX, Math.max(keep - bounds.maxX, view.x));
     const y = Math.min(sight.h - keep - bounds.minY, Math.max(keep - bounds.maxY, view.y));
     return { x: Math.round(x), y: Math.round(y) };
+}
+
+/**
+ * Everything the window can show of the map over every view {@link clampView} allows, in screen px
+ * from the Hall's middle: the window is the sight and the strips along its edges.
+ *
+ * @param {{minX: number, maxX: number, minY: number, maxY: number}} bounds
+ * @param {{w: number, h: number}} sight
+ * @param {{left: number, top: number, right: number, bottom: number}} edge
+ */
+export function mapReach(bounds, sight, edge) {
+    const furthest = clampView({ x: Infinity, y: Infinity }, sight, bounds);
+    const nearest = clampView({ x: -Infinity, y: -Infinity }, sight, bounds);
+    return {
+        minX: -furthest.x - edge.left,
+        minY: -furthest.y - edge.top,
+        maxX: sight.w + edge.right - nearest.x,
+        maxY: sight.h + edge.bottom - nearest.y
+    };
 }
 
 /** The view with cell `cell`'s middle in the middle of the sight. */

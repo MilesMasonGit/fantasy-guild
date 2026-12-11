@@ -9,8 +9,9 @@ import { standingTokens, pictureKeyOf } from './worldView.js';
 
 /**
  * What `WorldMap` draws for a world no game holds yet (`worldView`'s shape): the strict rings in
- * full colour round the Hall's cell, where the guild starts, and fog past them, as in play until
- * the guild reaches them. Nothing here reads a game: there is none yet.
+ * full colour round the Hall's cell, where the guild starts, and past them the ground with no tile
+ * standing on it, as in play until the guild reaches them. Nothing here reads a game: there is
+ * none yet.
  *
  * @param {object} world a `generateWorld` result
  */
