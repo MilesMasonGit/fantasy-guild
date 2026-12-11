@@ -75,6 +75,8 @@ export const SettingsModal = ({ isOpen, onClose, besideNav = true }) => {
         setTimeout(() => setSaveResult(null), 2500);
     };
     const inGame = SaveManager.getCurrentSlot() !== null;
+    // ⚠️ The title's playing scene has a state with a meta too, so a meta alone is no guild.
+    const guildLoaded = inGame && !!GameState.state?.meta;
 
     if (!isOpen) return null;
 
@@ -187,8 +189,8 @@ export const SettingsModal = ({ isOpen, onClose, besideNav = true }) => {
 
                     {activeTab === 'game' && (
                         <div className="flex flex-col gap-3 animate-in fade-in duration-300">
-                            {GameState.state?.meta && <GuildNameSetting />}
-                            {GameState.state?.meta && <LessonsSetting />}
+                            {guildLoaded && <GuildNameSetting />}
+                            {guildLoaded && <LessonsSetting />}
                             <SettingSelect
                                 label={t('settings.autoSave')}
                                 options={autoSaveChoices().map(min => ({ value: min, label: t(AUTO_SAVE_LABEL[min]) }))}
