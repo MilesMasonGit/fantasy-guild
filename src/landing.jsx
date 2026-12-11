@@ -14,7 +14,7 @@ import { loadSpriteFxManifest } from './ui/utils/spriteFx.js';
 import { installDrawingPause, WINDOW_MINIMISED_EVENT } from './ui/drawingPause.js';
 import { LandingMat } from './ui/components/title/LandingMat.jsx';
 import { LANDING_READY_EVENT } from './ui/components/title/landingSceneHost.js';
-import { buildScene, startScene, stopScene, setScenePaused, isScenePaused, sceneTicks } from './systems/landing/LandingScene.js';
+import { buildSceneInSteps, startScene, stopScene, setScenePaused, isScenePaused, sceneTicks, sceneHeroes } from './systems/landing/LandingScene.js';
 
 /**
  * A copy of the whole game, apart from the player's: this page loads every module afresh, so the
@@ -22,6 +22,21 @@ import { buildScene, startScene, stopScene, setScenePaused, isScenePaused, scene
  * frame. No `SaveManager.init`, no save files, no sound, no events: only the engine's rules, the
  * scene's throwaway game and the mat drawing it.
  */
+/**
+ * Wait for the next turn of the event loop. A message, not a timer: a hidden page's timers are
+ * slowed to one a second, and the mat would take minutes to make.
+ */
+function nextTurn() {
+    return new Promise((resolve) => {
+        const channel = new MessageChannel();
+        channel.port1.onmessage = () => {
+            channel.port1.close();
+            resolve();
+        };
+        channel.port2.postMessage(null);
+    });
+}
+
 async function boot() {
     const artReady = preloadGameArt();
     const fxReady = loadSpriteFxManifest();
@@ -41,8 +56,9 @@ async function boot() {
         quiet();
     });
 
+    // Made in steps, the title's page drawing and answering clicks between them: one page, one thread.
     const started = performance.now();
-    const summary = buildScene();
+    const summary = await buildSceneInSteps(undefined, nextTurn);
     const buildMs = Math.round(performance.now() - started);
 
     await Promise.all([artReady, fxReady]);
@@ -54,7 +70,7 @@ async function boot() {
     // What the page made and refused, for the checks run on it (nothing reads it in play).
     window.__landingScene = {
         summary, buildMs, refusedWrites,
-        paused: isScenePaused, ticks: sceneTicks,
+        paused: isScenePaused, ticks: sceneTicks, heroes: sceneHeroes,
         stop: () => {
             stopScene();
             root.unmount();

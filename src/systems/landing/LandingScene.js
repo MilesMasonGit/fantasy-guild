@@ -407,16 +407,22 @@ export function sceneTick(delta = TICK_INTERVAL_MS) {
     autopilot(delta);
 }
 
+/** Warm-up ticks played between two of {@link sceneSteps}' pauses (a few milliseconds' work). */
+const WARM_UP_SLICE = 25;
+
 /**
  * Make the scene: a new game in memory, a random place of its world travelled to, the buildings,
  * the heroes and their first jobs, then {@link SCENE.WARM_UP_MS} of play on a stepped game clock.
  * The engine's subscriptions and tick handlers must be in already (`EngineBootstrap.init`).
  *
+ * A generator: it pauses after each heavy part and every few warm-up ticks, so a page can let
+ * its other work through between them ({@link buildSceneInSteps}); {@link buildScene} runs it at once.
+ *
  * @param {{random?: () => number, warmUpMs?: number}} [options] `random` for the scene's own
  *        choices (a test seeds it); the engine's rules draw `Math.random` as ever
- * @returns {object} what was made, for the page's report
+ * @returns {Generator<void, object>} what was made, for the page's report, once done
  */
-export function buildScene({ random: rnd = Math.random, warmUpMs = SCENE.WARM_UP_MS } = {}) {
+export function* sceneSteps({ random: rnd = Math.random, warmUpMs = SCENE.WARM_UP_MS } = {}) {
     random = rnd;
     clock = 0;
     idleSince.clear();
@@ -435,11 +441,14 @@ export function buildScene({ random: rnd = Math.random, warmUpMs = SCENE.WARM_UP
         lessons: false,
         hero: looks.length ? { spriteId: pick(looks) } : {}
     });
+    yield;
     const place = travelToRandomCell();
+    yield;
     hireHeroes(looks);
     const buildings = setDownBuildings();
     TileModifiers.rebuildAll();
     firstOrders();
+    yield;
 
     // Played as a catch-up plays: the rules that compare moments see the time pass.
     const steps = Math.max(0, Math.round(warmUpMs / TICK_INTERVAL_MS));
@@ -448,6 +457,7 @@ export function buildScene({ random: rnd = Math.random, warmUpMs = SCENE.WARM_UP
         for (let i = 0; i < steps; i++) {
             GameClock.advance(TICK_INTERVAL_MS);
             sceneTick(TICK_INTERVAL_MS);
+            if ((i + 1) % WARM_UP_SLICE === 0) yield;
         }
     } finally {
         GameClock.end();
@@ -460,6 +470,41 @@ export function buildScene({ random: rnd = Math.random, warmUpMs = SCENE.WARM_UP
         tokens: BoardState.tokens().length
     };
     return sceneInfo;
+}
+
+/** {@link sceneSteps} run to the end at once. @returns {object} what was made */
+export function buildScene(options) {
+    const steps = sceneSteps(options);
+    let step = steps.next();
+    while (!step.done) step = steps.next();
+    return step.value;
+}
+
+/**
+ * {@link sceneSteps} with `nextTurn()` awaited at each pause, so the page draws and answers
+ * between them. @returns {Promise<object>} what was made
+ */
+export async function buildSceneInSteps(options, nextTurn) {
+    const steps = sceneSteps(options);
+    let step = steps.next();
+    while (!step.done) {
+        await nextTurn();
+        step = steps.next();
+    }
+    return step.value;
+}
+
+/** Each hero now: their look, what they do and at what (for the checks run on the page). */
+export function sceneHeroes() {
+    return HeroManager.getAllHeroes().map((hero) => {
+        const status = Flags.statusOf(hero.id);
+        const fighting = !!BoardCombat.fightOfHero(hero.id);
+        return {
+            spriteId: hero.spriteId,
+            doing: hero.status === 'wounded' ? 'wounded' : fighting ? 'fighting' : status.state,
+            at: status.typeId || null
+        };
+    });
 }
 
 /** What {@link buildScene} made, or null. */
