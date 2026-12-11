@@ -450,8 +450,9 @@ const ReactRoot = () => {
             {/* The fight panel over the playmat; always mounted, so every fight's log is kept from its start. */}
             <FightPanelPopup onOpened={onClearInspect} />
             <Guidebook />
-            <SettingsModal isOpen={ui.settings.isOpen} onClose={ui.settings.close} />
-            <SlotSelectionModal isOpen={ui.slotSelection.isOpen} onSelect={handleSlotSelect} />
+            <SlotSelectionModal isOpen={ui.slotSelection.isOpen} onSelect={handleSlotSelect} onOpenSettings={ui.settings.open} />
+            {/* After the title: opened from its menu, Settings lies over it. */}
+            <SettingsModal isOpen={ui.settings.isOpen} onClose={ui.settings.close} besideNav={!ui.slotSelection.isOpen} />
             {ui.dock.editHeroId && (
                 <HeroEditModal
                     heroId={ui.dock.editHeroId}

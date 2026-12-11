@@ -1,0 +1,98 @@
+import { useOptionalImage } from '../../hooks/useOptionalImage.js';
+import { PixelFrame, FRAME_KIND, FRAME_BAND_PX } from '../base/PixelFrame.jsx';
+import { KitButton, KIT_BUTTON_TONE } from '../base/KitButton.jsx';
+import { t } from '../../../i18n/index.js';
+import { TITLE_LOGO_SRC, fitScale } from './titleArt.js';
+
+/**
+ * The menu panel's measures, px. The panel stands at the left over the live mat, centred down the
+ * screen, and leaves the mat's middle clear.
+ */
+export const LANDING_PANEL = Object.freeze({
+    widthPx: 480,
+    leftPx: 64,
+    /** Room the panel keeps from the screen's top and foot; on a short screen the panel scrolls. */
+    marginPx: 24,
+    /** The logo's box: the name written out now, the owner's picture later, the same height. */
+    logoHeightPx: 128,
+    padXPx: 40
+});
+
+/** The logo box's inner width: the panel's, less its frame and its side room. */
+const LOGO_WIDTH_PX = LANDING_PANEL.widthPx - 2 * FRAME_BAND_PX - 2 * LANDING_PANEL.padXPx;
+
+/**
+ * The game's name at the panel's head: the owner's logo (`TITLE_LOGO_SRC`) once that file exists,
+ * at the largest whole multiple that fits its box; until then the name written in the font's
+ * largest step. The box keeps one height either way, so the picture drops in with nothing moving.
+ */
+const LandingLogo = () => {
+    const logo = useOptionalImage(TITLE_LOGO_SRC);
+    const scale = logo ? fitScale(logo, { width: LOGO_WIDTH_PX, height: LANDING_PANEL.logoHeightPx }) : 1;
+    return (
+        <div data-landing-logo className="flex items-center justify-center" style={{ height: LANDING_PANEL.logoHeightPx }}>
+            {logo ? (
+                <h1 data-title-name="logo" className="m-0">
+                    <img
+                        src={logo.src}
+                        alt={t('titleScreen.gameName')}
+                        draggable={false}
+                        style={{ width: logo.width * scale, height: logo.height * scale, maxWidth: 'none', imageRendering: 'pixelated' }}
+                    />
+                </h1>
+            ) : (
+                <h1 data-title-name="text" className="m-0 text-2xl leading-tight ui-text-outline-2 font-bold text-white tracking-widest text-center">
+                    {t('titleScreen.gameName')}
+                </h1>
+            )}
+        </div>
+    );
+};
+
+/**
+ * One of the panel's big buttons: the kit's button across the panel, its word in the display
+ * size. `main` is the gold one (Continue).
+ */
+export const LandingButton = ({ id, main = false, onClick, children }) => (
+    <KitButton
+        tone={main ? KIT_BUTTON_TONE.MAIN : KIT_BUTTON_TONE.PLAIN}
+        data-landing-item={id}
+        onClick={onClick}
+        className="w-full"
+        buttonClassName="py-3 ui-text-display leading-tight tracking-widest uppercase"
+    >
+        {children}
+    </KitButton>
+);
+
+/**
+ * The title's panel over the live mat: the logo, then `children` (the menu, or the slots). It
+ * blocks nothing but itself: the mat around it takes no pointer of its own.
+ */
+export const LandingPanel = ({ view, children }) => (
+    <div
+        data-title-screen
+        data-title-over-scene
+        className="fixed inset-0 z-(--z-modal) text-white overflow-y-auto bg-transparent"
+    >
+        <div
+            className="min-h-full flex items-center"
+            style={{ paddingLeft: LANDING_PANEL.leftPx, paddingTop: LANDING_PANEL.marginPx, paddingBottom: LANDING_PANEL.marginPx }}
+        >
+            <PixelFrame
+                kind={FRAME_KIND.CHAMFER}
+                backdrop="bank"
+                data-landing-panel
+                data-landing-view={view}
+                className="shrink-0"
+                style={{ width: LANDING_PANEL.widthPx }}
+                frameClassName="flex flex-col"
+            >
+                <div className="pt-8 pb-6 border-b border-gi-border/40" style={{ paddingLeft: LANDING_PANEL.padXPx, paddingRight: LANDING_PANEL.padXPx }}>
+                    <LandingLogo />
+                </div>
+                {children}
+            </PixelFrame>
+        </div>
+    </div>
+);
