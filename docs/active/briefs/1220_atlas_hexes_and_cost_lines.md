@@ -72,7 +72,7 @@ day. Tickets T-948 to T-952.*
 - **The Best hero line** under a skill requirement is **kept**.
 
 **Owner, after the eye1210-19 build (2026-12-10, late):**
-- **Three hex states:** settled in full colour; could be settled at half colour; cannot be settled in greyscale. The flashing on could-be-settled hexes goes.
+- **Three hex states:** settled in full colour; could be settled at half colour; cannot be settled in greyscale. The flashing on could-be-settled hexes goes. **The glow moves to the current place** (owner, same night; T-986): the hex the guild is on glows in place of today's flag, and the flag goes.
 - **Up to four node sprites** on a hex, in a 2 × 2 layout (this amends ruling 2's three).
 - **The hover box** (this amends ruling 3):
   - **Requires** becomes **Requires Skill**, drawn with the skill-requirement bar.
