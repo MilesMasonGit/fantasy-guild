@@ -2,11 +2,10 @@ import { t } from '../../../i18n/index.js';
 import { CELL_STATE } from '../../../systems/world/frontier.js';
 import { getItem } from '../../../config/registries/itemRegistry.js';
 import { SKILLS } from '../../../config/registries/skillRegistry.js';
-import { countFull, haveNeedText } from '../../../utils/Formatters.js';
+import { countFull } from '../../../utils/Formatters.js';
 import { cn } from '../../utils/cn.js';
-import { ItemIcon } from '../base/ItemIcon.jsx';
-import { itemTipProps } from '../base/Tooltip.jsx';
-import { SkillIcon, skillArt } from '../base/SkillIcon.jsx';
+import { skillArt } from '../base/SkillIcon.jsx';
+import { ItemCostLine, SkillNeedLine } from '../base/CostLine.jsx';
 import { resolveSpritePath } from '../../../utils/AssetManager.js';
 import { useSpriteFxVersion, outlineLayer, layerStyle } from '../../utils/spriteFx.js';
 import { FLOOR_ITEM_PX } from '../../utils/lootFlight.js';
@@ -15,7 +14,6 @@ import { COIN_ITEM_ID } from '../../../config/registries/coinCosts.js';
 
 const skillName = (id) => SKILLS[id]?.name || (id ? id.charAt(0).toUpperCase() + id.slice(1) : '');
 const itemName = (id) => getItem(id)?.name || id;
-const countCls = (short) => cn('tabular-nums', short ? 'text-[var(--color-ui-red)]' : 'text-white');
 
 /** What a cell's price lacks, as words for the disabled Settle: "Short of 3 Copper Ore, Mining 5". */
 export function shortWords(price) {
@@ -44,23 +42,16 @@ const asksNothing = (price) => !price.items.length && !price.skills.length && !p
 
 const PriceRowList = ({ price }) => {
     if (asksNothing(price)) return <div className="font-pixel ui-text-body text-white/60">{t('worldMap.nothingAsked')}</div>;
-    const row = (key, attrs, icon, name, count, short) => (
-        <div key={key} {...attrs} className="flex items-center gap-1.5 font-pixel ui-text-body">
-            {icon}
-            <span className="min-w-0 flex-1 text-white/85 break-words">{name}</span>
-            <span className={cn('pl-2', countCls(short))}>{count}</span>
-        </div>
-    );
     return (
-        <div className="flex flex-col gap-0.5">
-            {price.items.map(r => row(r.itemId, { 'data-world-price-item': r.itemId, ...itemTipProps(r.itemId) }, <ItemIcon item={r.itemId} size={32} title={null} />, itemName(r.itemId), haveNeedText(r.have, r.need), r.short))}
-            {price.skills.map(r => row(r.skill, { 'data-world-price-skill': r.skill }, <SkillIcon skillId={r.skill} size={32} />, skillName(r.skill), haveNeedText(r.have, r.need), r.short))}
-            {price.coins && row('coins', { 'data-world-price-coins': true, ...itemTipProps(COIN_ITEM_ID) }, <ItemIcon item={COIN_ITEM_ID} size={32} title={null} />, t('matTopBar.coins'), haveNeedText(price.coins.have, price.coins.need), price.coins.short)}
+        <div className="flex flex-col gap-1">
+            {price.items.map(r => <ItemCostLine key={r.itemId} itemId={r.itemId} need={r.need} have={r.have} data-world-price-item={r.itemId} />)}
+            {price.skills.map(r => <SkillNeedLine key={r.skill} skillId={r.skill} need={r.need} best={r.have} data-world-price-skill={r.skill} />)}
+            {price.coins && <ItemCostLine itemId={COIN_ITEM_ID} need={price.coins.need} have={price.coins.have} data-world-price-coins />}
         </div>
     );
 };
 
-/** The price as rows (sprite, name, have/need), the drawer's. */
+/** The price as the shared cost lines, the drawer's. */
 export const PriceRows = ({ price }) => (
     <>
         <PriceRowList price={price} />

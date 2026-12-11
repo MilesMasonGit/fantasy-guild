@@ -8,8 +8,8 @@ import { getUpgradePrice, getUpgradeCoins, getLockDetail, LOCK_KIND } from '../.
 import { getCoins } from '../../../systems/inventory/Coins.js';
 import { COIN_ITEM_ID } from '../../../config/registries/coinCosts.js';
 import { starSentence, starAmount } from '../../../systems/progression/hallStarText.js';
-import { countFull, haveNeedText, toRoman } from '../../../utils/Formatters.js';
-import { EntityRibbon } from '../base/EntityRibbon.jsx';
+import { countFull, toRoman } from '../../../utils/Formatters.js';
+import { ItemCostLine } from '../base/CostLine.jsx';
 import { ArrowScrollList } from '../base/ArrowScrollList.jsx';
 import { KitButton } from '../base/KitButton.jsx';
 import { CloseX, PANEL_TITLE_CLASS } from '../base/CloseX.jsx';
@@ -211,18 +211,12 @@ export const GuildUpgradeInspection = ({ upgradeDef, onClose = null }) => {
                                 <div className="flex flex-col gap-1" data-upgrade-bank-check>
                                     {shownPrice.map(p => {
                                         const have = p.coins ? getCoins() : InventoryManager.getItemCount(p.itemId);
-                                        const short = have < p.quantity;
-                                        // The ribbon's own have/required count is unshortened: the
-                                        // count is given here in short numbers, with its short look.
                                         return (
-                                            <EntityRibbon
+                                            <ItemCostLine
                                                 key={p.coins ? 'coins' : p.itemId}
-                                                kind="item"
-                                                id={p.itemId}
-                                                countText={<span data-price-count data-tip={haveNeedText(have, p.quantity)} className={short ? 'text-gi-danger font-semibold' : undefined}>{haveNeedText(have, p.quantity, true)}</span>}
-                                                className={short ? 'bg-[#221316] border-gi-danger/40' : undefined}
-                                                size="md"
-                                                wrap
+                                                itemId={p.itemId}
+                                                need={p.quantity}
+                                                have={have}
                                                 data-upgrade-price-item={p.itemId}
                                             />
                                         );

@@ -37,8 +37,12 @@ const BACKGROUND_OPTIONS = [
     { value: 'u_table_forest', label: 'Forest' }
 ];
 
-/** The settings window: three tabs, Display, Game and Audio, and Dev Tools in dev builds only. */
-export const SettingsModal = ({ isOpen, onClose }) => {
+/**
+ * The settings window: three tabs, Display, Game and Audio, and Dev Tools in dev builds only.
+ * `besideNav: false` over the title, where no bubble menu shows: the window then covers the whole
+ * screen, the title's panel included.
+ */
+export const SettingsModal = ({ isOpen, onClose, besideNav = true }) => {
     const [activeTab, setActiveTab] = useState('display');
     const [settings, setSettings] = useState({});
     const [isTypographyOpen, setIsTypographyOpen] = useState(false);
@@ -85,7 +89,7 @@ export const SettingsModal = ({ isOpen, onClose }) => {
     const bind = (path) => ({ settingKey: path, value: getVal(path), onChange: (v) => handleSettingChange(path, v) });
 
     return (
-        <GIModal isOpen={isOpen} onClose={onClose} title={t('settings.title')} backdrop="settings" besideNav className="w-full max-w-3xl text-white">
+        <GIModal isOpen={isOpen} onClose={onClose} title={t('settings.title')} backdrop="settings" besideNav={besideNav} className="w-full max-w-3xl text-white">
             <div className="flex flex-col md:flex-row gap-4 h-full min-h-[400px]">
                 <div className="w-full md:w-48 flex flex-col gap-2 border-r border-white/10 pr-4">
                     {tabs.map(tab => (

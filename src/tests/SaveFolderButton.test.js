@@ -14,6 +14,8 @@ import { fakeSaveDisk } from './fixtures/fakeSaveDisk.js';
 import { GAME_VERSION } from '../state/StateSchema.js';
 
 const h = React.createElement;
+/** The title opens on its menu; the slots are behind its Load. */
+const openLoad = () => fireEvent.click(document.querySelector('button[data-landing-item="load"]'));
 const folderButton = () => document.querySelector('[data-save-folder]');
 const row = (n) => document.querySelector(`[data-save-slot="${n}"]`);
 const save = JSON.stringify({ version: GAME_VERSION, savedAt: 1, state: { heroes: [], meta: { totalPlaytime: 0 } } });
@@ -33,6 +35,7 @@ afterEach(() => {
 describe('in a browser or a dev build', () => {
     it('neither the slots nor Game settings show the button', () => {
         render(h(SlotSelectionModal, { isOpen: true, onSelect: () => {} }));
+        openLoad();
         expect(row(1)).not.toBeNull();
         expect(folderButton()).toBeNull();
         cleanup();
@@ -52,6 +55,7 @@ describe('in the desktop build', () => {
 
     it('the slots show it, its tip gives the folder, and a click opens the folder', () => {
         render(h(SlotSelectionModal, { isOpen: true, onSelect: () => {} }));
+        openLoad();
         expect(folderButton().textContent).toContain('Open saves folder');
         expect(folderButton().getAttribute('data-tip')).toContain(disk.folderPath);
         fireEvent.click(folderButton());
@@ -68,6 +72,7 @@ describe('in the desktop build', () => {
 
     it('a save copied into the folder shows on its slot once the window regains focus', async () => {
         render(h(SlotSelectionModal, { isOpen: true, onSelect: () => {} }));
+        openLoad();
         expect(row(2).getAttribute('data-slot-state')).toBe('empty');
         disk.files.set('slot2.json', save);
         await act(async () => {

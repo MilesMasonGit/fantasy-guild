@@ -4,6 +4,7 @@ import { getTokenType, tokenName } from '../../../config/registries/tokenRegistr
 import { getSkill } from '../../../config/registries/skillRegistry.js';
 import { getItem } from '../../../config/registries/itemRegistry.js';
 import { EntityRibbon } from '../base/EntityRibbon.jsx';
+import { ItemCostLine } from '../base/CostLine.jsx';
 import { SkillIcon } from '../base/SkillIcon.jsx';
 import { Tooltip } from '../base/Tooltip.jsx';
 import { EffectName } from '../base/EffectName.jsx';
@@ -395,15 +396,12 @@ const RequiresSection = ({ block, effects, second = false }) => {
             {block.needs.length > 0 && (
                 <div data-card-needs className="flex flex-col gap-1">
                     {block.needs.map(n => (
-                        <EntityRibbon
+                        <ItemCostLine
                             key={n.itemId}
-                            kind="item"
-                            id={n.itemId}
+                            itemId={n.itemId}
+                            need={n.need}
                             have={n.have}
-                            required={n.need}
                             badge={itemBadges(effects?.inputs, n.itemId)}
-                            size="sm"
-                            wrap
                             onInspect={lookUpRibbon}
                         />
                     ))}
