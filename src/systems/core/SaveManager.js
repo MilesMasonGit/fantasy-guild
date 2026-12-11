@@ -414,13 +414,22 @@ export const SaveManager = {
      */
     async saveAndQuit() {
         if (!(await this.saveAndConfirm())) return false;
+        await this.closeGame();
+        return true;
+    },
+
+    /**
+     * Quit with nothing to save first (the title's Quit, and Settings' Quit once it has saved):
+     * close the desktop app once its file writes are done; a browser cannot close its own tab, so
+     * there it goes back to the title.
+     */
+    async closeGame() {
         if (SaveFiles.isActive()) {
             await SaveFiles.flush();
             await SaveFiles.closeWindow();
         } else {
             this.reloadPage();
         }
-        return true;
     },
 
     /**

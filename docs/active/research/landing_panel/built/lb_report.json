@@ -1,0 +1,160 @@
+{
+  "1920x1080": {
+    "nosave": {
+      "panel": {
+        "x": 64,
+        "y": 233,
+        "w": 480,
+        "h": 613
+      },
+      "logo": {
+        "x": 110,
+        "y": 271,
+        "w": 388,
+        "h": 128
+      },
+      "logoFont": "48px",
+      "button": {
+        "x": 116,
+        "y": 462,
+        "w": 376,
+        "h": 64
+      },
+      "buttonFont": "32px",
+      "items": [
+        "load",
+        "new",
+        "settings",
+        "quit"
+      ],
+      "scrolls": false,
+      "wholePixelTop": true
+    },
+    "newGameOpened": true,
+    "frameGoneInGame": true,
+    "mainMenuBack": {
+      "panel": {
+        "x": 64,
+        "y": 187,
+        "w": 480,
+        "h": 705
+      },
+      "logo": {
+        "x": 110,
+        "y": 225,
+        "w": 388,
+        "h": 128
+      },
+      "logoFont": "48px",
+      "button": {
+        "x": 116,
+        "y": 508,
+        "w": 376,
+        "h": 64
+      },
+      "buttonFont": "32px",
+      "items": [
+        "continue",
+        "load",
+        "new",
+        "settings",
+        "quit"
+      ],
+      "scrolls": false,
+      "wholePixelTop": true
+    },
+    "load": {
+      "rows": [
+        "filled",
+        "empty",
+        "empty"
+      ],
+      "panelH": 629.109375,
+      "scrolls": false
+    },
+    "escapeBack": true,
+    "settingsOnTop": true,
+    "settingsCoversPanel": true,
+    "continueOpened": true,
+    "loadOpened": true
+  },
+  "1366x768": {
+    "nosave": {
+      "panel": {
+        "x": 64,
+        "y": 77,
+        "w": 480,
+        "h": 613
+      },
+      "logo": {
+        "x": 110,
+        "y": 115,
+        "w": 388,
+        "h": 128
+      },
+      "logoFont": "48px",
+      "button": {
+        "x": 116,
+        "y": 306,
+        "w": 376,
+        "h": 64
+      },
+      "buttonFont": "32px",
+      "items": [
+        "load",
+        "new",
+        "settings",
+        "quit"
+      ],
+      "scrolls": false,
+      "wholePixelTop": true
+    },
+    "newGameOpened": true,
+    "frameGoneInGame": true,
+    "mainMenuBack": {
+      "panel": {
+        "x": 64,
+        "y": 31,
+        "w": 480,
+        "h": 705
+      },
+      "logo": {
+        "x": 110,
+        "y": 69,
+        "w": 388,
+        "h": 128
+      },
+      "logoFont": "48px",
+      "button": {
+        "x": 116,
+        "y": 352,
+        "w": 376,
+        "h": 64
+      },
+      "buttonFont": "32px",
+      "items": [
+        "continue",
+        "load",
+        "new",
+        "settings",
+        "quit"
+      ],
+      "scrolls": false,
+      "wholePixelTop": true
+    },
+    "load": {
+      "rows": [
+        "filled",
+        "empty",
+        "empty"
+      ],
+      "panelH": 629.109375,
+      "scrolls": false
+    },
+    "escapeBack": true,
+    "settingsOnTop": true,
+    "settingsCoversPanel": true,
+    "continueOpened": true,
+    "loadOpened": true
+  }
+}

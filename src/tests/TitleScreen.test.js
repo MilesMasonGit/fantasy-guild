@@ -1,11 +1,14 @@
 // @vitest-environment jsdom
-// The title screen: the game's name over a picture, the three save slots beneath in the kit, the
-// slot stats as Lucide marks; load, delete and its confirm and the slot messages keep working; the
-// owner's logo and painting replace the stand-ins when their files exist.
+// The title screen: the game's name heads the menu panel over the live mat, and the panel's Load
+// shows the three save slots in the kit, the slot stats as Lucide marks; load, delete and its
+// confirm and the slot messages keep working; the owner's logo replaces the name once its file
+// exists. The title's picture frame (`TitleScreen`) keeps its painting stand-in.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import React from 'react';
 import { render, cleanup, fireEvent, act } from '@testing-library/react';
 import { SlotSelectionModal } from '../ui/modals/SlotSelectionModal.jsx';
+import { TitleScreen } from '../ui/components/title/TitleScreen.jsx';
+import { LANDING_PANEL } from '../ui/components/title/LandingPanel.jsx';
 import { SaveManager } from '../systems/core/SaveManager.js';
 import * as NotificationSystem from '../systems/core/NotificationSystem.js';
 import {
@@ -25,6 +28,12 @@ const slotSave = (heroes, savedAt) => JSON.stringify({
 });
 
 const row = (n) => document.querySelector(`[data-save-slot="${n}"]`);
+/** The title opens on its menu; the slots are behind its Load. */
+const openSlots = (props = {}) => {
+    const out = render(h(SlotSelectionModal, { isOpen: true, onSelect: () => {}, ...props }));
+    fireEvent.click(document.querySelector('button[data-landing-item="load"]'));
+    return out;
+};
 const EMOJI = /\p{Extended_Pictographic}/u;
 
 function plantSlots() {
@@ -42,7 +51,7 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 describe('the slots', () => {
     it('shows a filled, an empty and a damaged slot for what each holds', () => {
         plantSlots();
-        render(h(SlotSelectionModal, { isOpen: true, onSelect: () => {} }));
+        openSlots();
         expect(row(1).getAttribute('data-slot-state')).toBe('filled');
         expect(row(2).getAttribute('data-slot-state')).toBe('empty');
         expect(row(3).getAttribute('data-slot-state')).toBe('damaged');
@@ -53,7 +62,7 @@ describe('the slots', () => {
 
     it('a filled slot\'s stats are Lucide marks with their values, and no emoji shows anywhere', () => {
         plantSlots();
-        render(h(SlotSelectionModal, { isOpen: true, onSelect: () => {} }));
+        openSlots();
         const stat = (name) => row(1).querySelector(`[data-slot-stat="${name}"]`);
         expect(stat('heroes').textContent.trim()).toBe('3');
         expect(stat('playtime').textContent.trim()).toBe('2h 5m');
@@ -67,7 +76,7 @@ describe('the slots', () => {
     it('Load hands the slot to the game; New Game opens the new-game screen, whose Begin hands it over', () => {
         plantSlots();
         const onSelect = vi.fn();
-        render(h(SlotSelectionModal, { isOpen: true, onSelect }));
+        openSlots({ onSelect });
         fireEvent.click([...row(1).querySelectorAll('button')].find(b => b.textContent.includes('Load')));
         fireEvent.click([...row(2).querySelectorAll('button')].find(b => b.textContent.includes('New game')));
         expect(onSelect.mock.calls.map(c => c[0])).toEqual([0]);
@@ -82,7 +91,7 @@ describe('the slots', () => {
         const named = JSON.parse(slotSave(1, Date.now()));
         named.state.meta.guildName = 'The Lantern Company';
         localStorage.setItem('tabletop_guild_slot_1', JSON.stringify(named));
-        render(h(SlotSelectionModal, { isOpen: true, onSelect: () => {} }));
+        openSlots();
         expect(row(2).querySelector('[data-slot-guild-name]').textContent).toBe('The Lantern Company');
         expect(row(2).textContent).toContain('Slot 2');
         expect(row(1).querySelector('[data-slot-guild-name]')).toBeNull();
@@ -91,7 +100,7 @@ describe('the slots', () => {
 
     it('delete asks first; Cancel keeps the save, Confirm removes it and says so', () => {
         plantSlots();
-        render(h(SlotSelectionModal, { isOpen: true, onSelect: () => {} }));
+        openSlots();
         fireEvent.click(row(1).querySelector('[data-slot-delete]'));
         expect(row(1).textContent).toContain('Delete forever?');
         fireEvent.click([...row(1).querySelectorAll('button')].find(b => b.textContent.includes('Cancel')));
@@ -107,7 +116,7 @@ describe('the slots', () => {
 
     it('a damaged slot can be deleted, which frees it', () => {
         plantSlots();
-        render(h(SlotSelectionModal, { isOpen: true, onSelect: () => {} }));
+        openSlots();
         fireEvent.click(row(3).querySelector('[data-slot-delete]'));
         fireEvent.click([...row(3).querySelectorAll('button')].find(b => b.textContent.includes('Confirm')));
         expect(localStorage.getItem('tabletop_guild_slot_2')).toBeNull();
@@ -115,7 +124,7 @@ describe('the slots', () => {
     });
 
     it('a refused load\'s message shows red under the slots', () => {
-        render(h(SlotSelectionModal, { isOpen: true, onSelect: () => {} }));
+        openSlots();
         act(() => { NotificationSystem.notify('This save appears to be damaged and could not be loaded.', 'error'); });
         const line = document.querySelector('[data-slot-message]');
         expect(line.textContent).toContain('damaged');
@@ -130,49 +139,59 @@ describe('the slots', () => {
 });
 
 describe('the title', () => {
-    it('the game\'s name in the display size over the banner picture, until the owner\'s art exists', () => {
+    const fakeImages = (sizes) => class FakeImage {
+        set src(v) {
+            this._src = v;
+            const size = sizes[v];
+            if (size) {
+                [this.naturalWidth, this.naturalHeight] = size;
+                queueMicrotask(() => this.onload?.());
+            } else {
+                queueMicrotask(() => this.onerror?.());
+            }
+        }
+        get src() { return this._src; }
+    };
+
+    it('the game\'s name heads the panel in the font\'s largest step, with no picture over the live mat', () => {
         render(h(SlotSelectionModal, { isOpen: true, onSelect: () => {} }));
         const name = document.querySelector('[data-title-name]');
         expect(name.getAttribute('data-title-name')).toBe('text');
         expect(name.textContent).toBe('Tabletop Guild');
-        expect(name.className).toContain('ui-text-display');
-        expect(document.querySelector('[data-title-picture]').getAttribute('data-title-picture')).toBe(areaBannerSrc(TITLE_BANNER));
+        expect(name.className).toContain('text-2xl');
+        expect(name.closest('[data-landing-panel]')).not.toBeNull();
+        expect(document.querySelector('[data-title-picture]')).toBeNull();
     });
 
-    it('the owner\'s logo and painting replace the name and the banner once their files load', async () => {
-        const sizes = { [TITLE_LOGO_SRC]: [200, 60], [TITLE_PAINTING_SRC]: [480, 270] };
-        class FakeImage {
-            set src(v) {
-                this._src = v;
-                const size = sizes[v];
-                if (size) {
-                    [this.naturalWidth, this.naturalHeight] = size;
-                    queueMicrotask(() => this.onload?.());
-                } else {
-                    queueMicrotask(() => this.onerror?.());
-                }
-            }
-            get src() { return this._src; }
-        }
-        vi.stubGlobal('Image', FakeImage);
+    it('the owner\'s logo replaces the name once its file loads, at a whole multiple, in the same box', async () => {
+        vi.stubGlobal('Image', fakeImages({ [TITLE_LOGO_SRC]: [200, 60] }));
         render(h(SlotSelectionModal, { isOpen: true, onSelect: () => {} }));
         await act(async () => { await Promise.resolve(); });
         const name = document.querySelector('[data-title-name]');
         expect(name.getAttribute('data-title-name')).toBe('logo');
         const logo = name.querySelector('img');
         expect(logo.getAttribute('src')).toBe(TITLE_LOGO_SRC);
-        // Drawn at a whole multiple of its size.
         expect(parseInt(logo.style.width) % 200).toBe(0);
-        expect(document.querySelector('[data-title-picture]').getAttribute('data-title-picture')).toBe(TITLE_PAINTING_SRC);
+        expect(parseInt(logo.style.height)).toBeLessThanOrEqual(LANDING_PANEL.logoHeightPx);
+        expect(name.closest('[data-landing-logo]').style.height).toBe(`${LANDING_PANEL.logoHeightPx}px`);
     });
 
-    it('a missing logo or painting keeps the stand-ins', async () => {
+    it('a missing logo keeps the name', async () => {
         class MissingImage { set src(v) { queueMicrotask(() => this.onerror?.()); } }
         vi.stubGlobal('Image', MissingImage);
         render(h(SlotSelectionModal, { isOpen: true, onSelect: () => {} }));
         await act(async () => { await Promise.resolve(); });
         expect(document.querySelector('[data-title-name]').getAttribute('data-title-name')).toBe('text');
+    });
+
+    it('the title\'s picture frame: the banner stand-in, and the owner\'s painting once its file loads', async () => {
+        render(h(TitleScreen, {}));
         expect(document.querySelector('[data-title-picture]').getAttribute('data-title-picture')).toBe(areaBannerSrc(TITLE_BANNER));
+        cleanup();
+        vi.stubGlobal('Image', fakeImages({ [TITLE_PAINTING_SRC]: [480, 270] }));
+        render(h(TitleScreen, {}));
+        await act(async () => { await Promise.resolve(); });
+        expect(document.querySelector('[data-title-picture]').getAttribute('data-title-picture')).toBe(TITLE_PAINTING_SRC);
     });
 });
 
@@ -223,7 +242,7 @@ describe('each slot shows the time away it has built up', () => {
         expect(AWAY_REPLACES_LAST_SAVED).toBe(true);
         plantSlots();
         localStorage.setItem('tabletop_guild_slot_1', slotSave(1, Date.now() - 30 * HOUR));
-        render(h(SlotSelectionModal, { isOpen: true, onSelect: () => {} }));
+        openSlots();
         const away = row(1).querySelector('[data-slot-stat="away"]');
         expect(away.textContent.trim()).toBe('3h 0m');
         expect(away.getAttribute('data-tip')).toContain('last saved 3 hours ago');
@@ -231,7 +250,7 @@ describe('each slot shows the time away it has built up', () => {
         expect(row(2).querySelector('[data-slot-stat="away"]').textContent.trim()).toBe('1d 0h (max)');
         localStorage.removeItem('tabletop_guild_slot_1');
         cleanup();
-        render(h(SlotSelectionModal, { isOpen: true, onSelect: () => {} }));
+        openSlots();
         expect(row(2).querySelector('[data-slot-stat]')).toBeNull();
         expect(row(3).querySelector('[data-slot-stat]')).toBeNull();
     });

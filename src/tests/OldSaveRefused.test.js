@@ -15,6 +15,8 @@ import { GAME_VERSION } from '../state/StateSchema.js';
  */
 
 const h = React.createElement;
+/** The title opens on its menu; the slots are behind its Load. */
+const openLoad = () => fireEvent.click(document.querySelector('button[data-landing-item="load"]'));
 const row = (n) => document.querySelector(`[data-save-slot="${n}"]`);
 const REFUSED = 'This save is from a previous version and cannot be loaded. Please start a new game.';
 
@@ -70,6 +72,7 @@ describe('⭐ the slot screen says so', () => {
         localStorage.setItem('tabletop_guild_slot_0', oldSave());
         localStorage.setItem('tabletop_guild_slot_1', oldSave(GAME_VERSION));
         render(h(SlotSelectionModal, { isOpen: true, onSelect: () => {} }));
+        openLoad();
 
         expect(row(1).getAttribute('data-slot-state')).toBe('outdated');
         expect(row(1).textContent).toContain('Slot 1 — older version');
@@ -87,6 +90,7 @@ describe('⭐ the slot screen says so', () => {
     it('deleting it asks first, then frees the slot for a new guild', () => {
         localStorage.setItem('tabletop_guild_slot_0', oldSave());
         render(h(SlotSelectionModal, { isOpen: true, onSelect: () => {} }));
+        openLoad();
         fireEvent.click(row(1).querySelector('[data-slot-delete]'));
         expect(row(1).textContent).toContain('Delete forever?');
         expect(localStorage.getItem('tabletop_guild_slot_0')).not.toBeNull();

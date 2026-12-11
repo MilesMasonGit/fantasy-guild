@@ -1,0 +1,24 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Landing panel: pick A beside the built panel</title>
+<style>
+  body { margin: 0; background: #111; color: #eee; font: bold 20px/1 monospace; }
+  .row { display: flex; gap: 24px; }
+  .cap { height: 56px; display: flex; align-items: center; padding-left: 12px; }
+  img { display: block; image-rendering: pixelated; }
+</style></head>
+<body>
+<div class="row" id="caps"></div>
+<div class="row" id="imgs"></div>
+<script>
+  const q = new URLSearchParams(location.search);
+  const w = +q.get('w'), h = +q.get('h');
+  for (const [key, label] of [['a', 'Pick: look A'], ['b', 'Built: look A, larger']]) {
+    const cap = document.createElement('div');
+    cap.className = 'cap'; cap.style.width = w + 'px'; cap.textContent = `${label} (${w} x ${h})`;
+    document.getElementById('caps').appendChild(cap);
+    const img = document.createElement('img');
+    img.src = q.get(key); img.width = w; img.height = h;
+    document.getElementById('imgs').appendChild(img);
+  }
+</script>
+</body></html>

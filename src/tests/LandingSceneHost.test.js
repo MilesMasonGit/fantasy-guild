@@ -103,8 +103,32 @@ describe('the title', () => {
         version: GAME_VERSION, savedAt: Date.now() - 60_000,
         state: { heroes: [{ id: 'h0' }], meta: { guildName: 'The Lantern Company', totalPlaytime: 1000, version: GAME_VERSION } }
     });
-    const loadButton = () => [...document.querySelector('[data-save-slot="1"]').querySelectorAll('button')]
-        .find(b => /load|continue/i.test(b.textContent));
+    const menuButton = (id) => document.querySelector(`button[data-landing-item="${id}"]`);
+    const slotLoadButton = () => [...document.querySelector('[data-save-slot="1"]').querySelectorAll('button')]
+        .find(b => /load/i.test(b.textContent));
+    /** Stands in for ReactRoot's handleSlotSelect: the mat goes first, then the slot opens or is refused. */
+    const handOff = (opened) => vi.fn(() => {
+        const stoppedFirst = stopLandingScene();
+        return Promise.resolve(stoppedFirst && opened);
+    });
+
+    /** Each way into a game from the title: Continue, a slot's Load, and New game's Begin. */
+    const ways = {
+        continue: async () => { await act(async () => { fireEvent.click(menuButton('continue')); }); },
+        load: async () => {
+            fireEvent.click(menuButton('load'));
+            await act(async () => { fireEvent.click(slotLoadButton()); });
+        },
+        'new game': async () => {
+            fireEvent.click(menuButton('new'));
+            await act(async () => { fireEvent.click(document.querySelector('button[data-new-game-begin]')); });
+        }
+    };
+
+    beforeEach(() => {
+        localStorage.setItem('tabletop_guild_slot_0', save());
+        localStorage.setItem('tabletop_guild_last_slot', '0');
+    });
 
     it('lays the live mat beneath it, with its own dark left out', () => {
         render(h(SlotSelectionModal, { isOpen: true, onSelect: () => {} }));
@@ -112,30 +136,39 @@ describe('the title', () => {
         expect(document.querySelector('[data-title-screen]').getAttribute('data-title-over-scene')).toBe('true');
     });
 
-    it('makes a new mat when a start is refused and the title stays up', async () => {
-        localStorage.setItem('tabletop_guild_slot_0', save());
-        const onSelect = vi.fn(() => {
-            stopLandingScene();
-            return Promise.resolve(false);
+    for (const [way, go] of Object.entries(ways)) {
+        it(`${way} hands the slot to the one hand-off, which takes the mat away first; none is made when the slot opens`, async () => {
+            const onSelect = handOff(true);
+            render(h(SlotSelectionModal, { isOpen: true, onSelect }));
+            const first = frames()[0];
+            await go();
+            expect(onSelect).toHaveBeenCalledTimes(1);
+            await expect(onSelect.mock.results[0].value).resolves.toBe(true);
+            expect(first.isConnected).toBe(false);
+            expect(frames()).toHaveLength(0);
         });
-        render(h(SlotSelectionModal, { isOpen: true, onSelect }));
-        const first = frames()[0];
-        await act(async () => { fireEvent.click(loadButton()); });
-        expect(onSelect).toHaveBeenCalledTimes(1);
-        expect(first.isConnected).toBe(false);
-        expect(frames()).toHaveLength(1);
-        expect(frames()[0]).not.toBe(first);
-    });
 
-    it('makes none when the slot opens', async () => {
-        localStorage.setItem('tabletop_guild_slot_0', save());
-        const onSelect = vi.fn(() => {
-            stopLandingScene();
-            return Promise.resolve(true);
+        it(`${way} refused leaves the title up over a new mat`, async () => {
+            const onSelect = handOff(false);
+            render(h(SlotSelectionModal, { isOpen: true, onSelect }));
+            const first = frames()[0];
+            await go();
+            expect(onSelect).toHaveBeenCalledTimes(1);
+            expect(first.isConnected).toBe(false);
+            expect(frames()).toHaveLength(1);
+            expect(frames()[0]).not.toBe(first);
+            // The screen it was chosen from stays up: the panel, or the new-game screen with its choices.
+            expect(document.querySelector('[data-landing-panel], [data-new-game-screen]')).not.toBeNull();
         });
-        render(h(SlotSelectionModal, { isOpen: true, onSelect }));
-        await act(async () => { fireEvent.click(loadButton()); });
-        expect(frames()).toHaveLength(0);
+    }
+
+    it('Settings and Quit leave the mat playing', async () => {
+        const onOpenSettings = vi.fn();
+        render(h(SlotSelectionModal, { isOpen: true, onSelect: () => {}, onOpenSettings }));
+        const first = frames()[0];
+        fireEvent.click(menuButton('settings'));
+        expect(onOpenSettings).toHaveBeenCalledTimes(1);
+        expect(first.isConnected).toBe(true);
     });
 });
 
@@ -147,6 +180,14 @@ describe('the game\'s own page', () => {
         const start = handler.indexOf('EngineBootstrap.startSlot(');
         expect(stop).toBeGreaterThan(-1);
         expect(start).toBeGreaterThan(stop);
+    });
+
+    it('the title opens no slot itself: every way in goes through its onSelect', () => {
+        const modal = codeOf(readSource(`${SRC}/ui/modals/SlotSelectionModal.jsx`));
+        for (const call of ['startSlot(', 'loadSlot(', 'newGame(', 'stopLandingScene(']) {
+            expect(modal.includes(call), call).toBe(false);
+        }
+        expect(modal).toMatch(/onSelect\(index, options\)/);
     });
 
     it('never loads the scene\'s engine: the player\'s game does the same work as before', () => {

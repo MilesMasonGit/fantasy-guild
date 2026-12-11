@@ -114,6 +114,8 @@
         "delete": "Delete save file",
         "deleteConfirm": "Delete forever?",
         "lastPlayed": "Last played",
+        "continue": "Continue",
+        "slotsFull": "All three slots hold a guild. Delete one to start a new guild.",
         "heroes": "Heroes",
         "playtime": "Total playtime",
         "lastSaved": "Last saved",

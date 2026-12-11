@@ -107,6 +107,11 @@ export default function StarterCampPage() {
             {camp.mat ? ` on a ${camp.mat.w} × ${camp.mat.h} mat` : ''}.
             {camp.hall ? ` The Guild Hall stands at (${camp.hall.x}, ${camp.hall.y}).` : ' The Guild Hall stands in the middle.'}
           </p>
+          <p data-camp-ground className="text-xs text-gray-500">
+            {camp.ground
+              ? `Laid out on the start ground (${camp.ground}): a new game opens on that ground.`
+              : 'Not laid out on the start ground: a new game grows a pond and a Stone patch round its Tokens.'}
+          </p>
           <Section title="Layout" icon={<MapIcon size={14} />}>
             <MiniMap camp={camp} tokens={tokens} />
           </Section>

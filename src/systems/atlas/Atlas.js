@@ -20,7 +20,8 @@ import { TEXT, FLAVOUR_NAME_MAX, practicalName, flavourName } from './regionName
 import { describe as describeSummary } from './Budget.js';
 import { recipeOf, preview, regionBoard } from './Cartography.js';
 import { DEV_MAPS, asciiLayout } from './devMaps.js';
-import { layOnLiveBoard, starterCampTerrain, campGroundShortfall, CAMP_FLOOR } from './StarterCamp.js';
+import { layOnLiveBoard, starterCampTerrain, campGroundShortfall, CAMP_FLOOR, isOnStartGround } from './StarterCamp.js';
+import { startGroundTerrain, startRegionGround, START_GROUND_DRAW_SEED } from './StartGround.js';
 
 export { recipeOf, preview } from './Cartography.js';
 
@@ -220,9 +221,12 @@ export function list() {
 
 /**
  * The Region a new game opens in: the live board, the Starter Camp. Given a camp
- * (`StarterCamp.starterCamp()`) and an empty mat, its Tokens are stood on the mat first, and the
- * camp gets its pond and Stone patch (`StarterCamp.starterCampTerrain`). Idempotent. A Starter Camp made any other
- * way (an older save, a board built without a camp) keeps no stored ground: all meadow.
+ * (`StarterCamp.starterCamp()`) and an empty mat, its Tokens are stood on the mat first. A camp laid
+ * out on the start ground opens on it (`StartGround.js`): the same stored ground in every game,
+ * drawn with its own seed, a Meadow as a world place of that biome is. Any other camp gets a pond
+ * and a Stone patch grown round its Tokens (`StarterCamp.starterCampTerrain`). Idempotent. A
+ * Starter Camp made any other way (an older save, a board built without a camp) keeps no stored
+ * ground: all meadow.
  */
 export function createStarterRegion(camp = null) {
     const laid = Boolean(camp && GameState.state?.board && BoardState.tokens().length === 0);
@@ -230,14 +234,35 @@ export function createStarterRegion(camp = null) {
     ensureState();
     const region = activeRegion();
     if (laid && region?.kind === REGION_KIND.STARTER && !region.terrain) {
+        const mat = { w: matW(), h: matH() };
+        if (isOnStartGround(camp)) {
+            region.terrain = startGroundTerrain(mat);
+            Object.assign(region, startRegionGround());
+            // Drawn as the pick page showed it; the name stays the one the Region was given.
+            region.seed = START_GROUND_DRAW_SEED;
+            return region;
+        }
         const standing = BoardState.tokens().map(t => ({ typeId: t.typeId, x: t.x, y: t.y }));
-        region.terrain = starterCampTerrain(standing, { w: matW(), h: matH() }, region.seed);
+        region.terrain = starterCampTerrain(standing, mat, region.seed);
         const short = campGroundShortfall(region.terrain);
         if (short.length) {
             logger.warn('Atlas', `The Starter Camp's ground has under ${CAMP_FLOOR * 100} % ${short.join(' and ')}: its Tokens leave no room for it (spread them on the CMS's Starter Camp page).`);
         }
     }
     return region;
+}
+
+/**
+ * QA: a Region on the start ground with nothing on it, to lay a Starter Camp out on
+ * (`ui/dev/starterCampDev.js`). The guild stays where it is; travelling there is the caller's step.
+ */
+export function createStartGroundRegion() {
+    const { region } = createRegion({
+        seed: START_GROUND_DRAW_SEED,
+        terrain: startGroundTerrain({ w: matW(), h: matH() }),
+        ...startRegionGround()
+    });
+    return region || null;
 }
 
 /** How an ingredient reads in a practical name: the item's name without a trailing "Map". */
