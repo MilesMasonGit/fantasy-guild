@@ -376,7 +376,12 @@ function addSpecialtyOrigins(ctx, n) {
     }
 }
 
-/** 6. Kits by the line's lean. */
+/**
+ * 6. Kits by the line's lean.
+ *
+ * ⚠️ The world map paints a ring's ground before its places are made ({@link peekKits}): a kit
+ * must come from the ring's own stream and the cell's wedge alone, never from what a cell holds.
+ */
 function dealKits(ctx, n) {
     const { tables } = ctx;
     const kitIds = tables.kits.map(k => k.id);
@@ -544,6 +549,32 @@ export function generateWorld({ seed, tables, materialsOf = () => [], hallOrigin
     const world = { version: WORLD_VERSION, seed: runSeed, strictRings: STRICT_RINGS, rings, wedges, cells, problems };
     if (made < rings) world.wholeRings = made;
     return world;
+}
+
+/**
+ * The kit each cell of rings 1 to `upTo` is dealt, read ahead without making a place: the world
+ * map paints a place's ground before the place is made. A ring's kits come from its own stream, one
+ * draw per cell in walking order, by the lean of the cell's wedge ({@link dealKits}, the step itself),
+ * so a place made later, alone or with its whole ring, takes the kit read here. Past the world's
+ * last ring the reading goes on the same way, for ground no place stands on. The world is read,
+ * never changed.
+ *
+ * @param {object} options
+ * @param {{seed: number, wedges: string[]}} options.world
+ * @param {object} options.tables normalised world tables
+ * @param {number} options.upTo the furthest ring read
+ * @returns {Map<string, string|null>} each cell's kit by id, the Hall's cell left out
+ */
+export function peekKits({ world, tables, upTo }) {
+    const runSeed = world?.seed >>> 0;
+    const wedges = world?.wedges || [];
+    const out = new Map();
+    for (let n = 1; n <= upTo; n++) {
+        const ring = ringCells(n).map(c => ({ id: cellId(c.q, c.r), ring: n, wedge: wedges[c.side], kit: null }));
+        dealKits({ runSeed, tables, ringOf: () => ring }, n);
+        for (const cell of ring) out.set(cell.id, cell.kit);
+    }
+    return out;
 }
 
 /**

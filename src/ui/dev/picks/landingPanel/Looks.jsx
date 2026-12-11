@@ -60,9 +60,9 @@ const DeleteBtn = ({ bright = false }) => (
 
 const GOLD = 'text-[var(--color-ui-gold)]';
 
-/** One slot in the Load view. `gold` swaps the kit button for gold words (look B). */
-const SlotRow = ({ s, i, gold = false, showSlot = true }) => {
-    const act = (label) => gold
+/** One slot in the Load view. `words` swaps the kit button for gold words (look B). */
+const SlotRow = ({ s, i, words = false, showSlot = true }) => {
+    const act = (label) => words
         ? <button type="button" className={`bg-transparent border-0 cursor-pointer font-bold uppercase tracking-widest ui-text-title ui-text-outline-2 ${GOLD} hover:text-white`}>{label}</button>
         : <KitButton buttonClassName="py-1 px-3 tracking-widest uppercase text-xs">{label}</KitButton>;
     return (
@@ -80,7 +80,7 @@ const SlotRow = ({ s, i, gold = false, showSlot = true }) => {
                     )}
                 </div>
                 {act(s ? t('titleScreen.load') : t('titleScreen.newGame'))}
-                {s && <DeleteBtn bright={gold} />}
+                {s && <DeleteBtn bright={words} />}
             </div>
             {s ? slotStats(s) : <span className="ui-text-body text-gray-600 uppercase tracking-widest">{t('titleScreen.noSave')}</span>}
         </div>
@@ -153,7 +153,7 @@ const PanelB = ({ view, hasSave, credits }) => {
                 <div className="flex flex-col gap-1">
                     <h2 className={`m-0 mb-2 ${PANEL_TITLE_CLASS}`}>{t('titleScreen.chooseSave')}</h2>
                     <div className="flex flex-col divide-y divide-white/15 border-t border-white/15">
-                        {SAMPLE_SLOTS.map((s, i) => <SlotRow key={i} s={s} i={i} gold />)}
+                        {SAMPLE_SLOTS.map((s, i) => <SlotRow key={i} s={s} i={i} words />)}
                     </div>
                     <div className="border-t border-white/15 pt-3">
                         <WordB id="back">{t('common.back')}</WordB>

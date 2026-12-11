@@ -20,8 +20,6 @@
   .bar { display: flex; height: 14px; margin: 12px 0 6px; border-radius: 4px; overflow: hidden; }
   .shares { display: flex; gap: 22px; list-style: none; padding: 0; margin: 0; font-size: 17px; }
   .shares i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
-  details { margin-top: 12px; color: #c9c4b8; }
-  details img { margin-top: 8px; width: 50%; }
   .seed { font-size: 12px; color: #8d8879; margin: 10px 0 0; }
 </style>
 </head>
@@ -29,97 +27,72 @@
 <main>
   <h1>Pick the start place</h1>
   <div class="intro">
-    <p>Six grounds for the place every new game opens on: mostly meadow, a Forest edge on one side, water, and a Stone patch. No Tokens yet: once you pick one, you place the Tokens on it yourself.</p>
+    <p>Six grounds for the place every new game opens on. Each is a plain Meadow, made the way the game makes every Meadow place: grass, a stream or lake, and Stone. No Tokens yet: once you pick one, you place the Tokens on it yourself, Forests included.</p>
     <ul>
       <li>Each picture is the whole mat at its real size, drawn by the game's own ground painter.</li>
-      <li>Every candidate keeps at least a tenth of the mat as Water and a tenth as Stone (and far more as grass), so it meets the 10 % floor every place meets.</li>
-      <li>One thing to know: today the game can draw only one kind of grass in a place, so the darker forest floor along one side is a sketch made by a small extra step. Building that step into the game is part of the next phase. Under each picture you can open the same ground without it.</li>
+      <li>Every candidate has at least a tenth of the mat as Water and a tenth as Stone, so it meets the 10 % floor every place meets.</li>
       <li>The recommended one is first. Tell the planning agent or the director the letter you like, or what to change.</li>
     </ul>
   </div>
 
   <section class="card best">
     <h2><span class="letter">A</span><span class="tag">Recommended</span></h2>
-    <p class="why">Why first: The most open middle for placing Tokens, each of the four grounds in its own corner, and no stream crossing the mat that the world around it would have to line up with.</p>
-    <p class="desc">Forest edge on the east, two joined ponds top left, a Stone patch bottom left, and the whole middle open meadow.</p>
+    <p class="why">Why first: The water and the Stone keep to opposite edges, so the middle is one wide open meadow for the Hall, the Forests and the other Tokens, with fishing and mining a short walk either way.</p>
+    <p class="desc">A lake in the top left with a stream running from it down the west side, a Stone patch on the east, and the whole middle open meadow.</p>
     <img src="candidate_A.png" width="1920" height="1040" alt="Candidate A">
-    <div class="bar"><span style="width:63.6%;background:#8fbf4a"></span><span style="width:15.6%;background:#3f7a3a"></span><span style="width:10.4%;background:#3f86a8"></span><span style="width:10.5%;background:#9c968c"></span></div>
-      <ul class="shares"><li><i style="background:#8fbf4a"></i>Meadow 63.6 %</li><li><i style="background:#3f7a3a"></i>Forest 15.6 %</li><li><i style="background:#3f86a8"></i>Water 10.4 %</li><li><i style="background:#9c968c"></i>Stone 10.5 %</li></ul>
-    <details><summary>The same ground without the Forest edge (what the game draws from these settings today)</summary>
-      <img class="today" src="today_A.png" width="1920" height="1040" alt="Candidate A without the Forest edge">
-    </details>
-    <p class="seed">Remake: forest shapes, seed 384, drawn with seed 384;
-      Forest edge on the east, 300 deep, wandering 110, seed 384. Mat 1920 × 1040.</p>
+    <div class="bar"><span style="width:74.7%;background:#8fbf4a"></span><span style="width:15.1%;background:#3f86a8"></span><span style="width:10.2%;background:#9c968c"></span></div>
+      <ul class="shares"><li><i style="background:#8fbf4a"></i>Meadow 74.7 %</li><li><i style="background:#3f86a8"></i>Water 15.1 %</li><li><i style="background:#9c968c"></i>Stone 10.2 %</li></ul>
+    <p class="seed">Remake: Meadow, seed 196, drawn with seed 196. Mat 1920 × 1040.</p>
   </section>
 
   <section class="card">
     <h2><span class="letter">B</span></h2>
     
-    <p class="desc">Forest edge on the west, a stream from the top right winding down into a lake at the bottom, a Stone patch bottom right beside it, open meadow in the middle and the north.</p>
+    <p class="desc">A stream from the right edge winding into a lake at the bottom, a Stone patch bottom right beside it, and the west half all open meadow.</p>
     <img src="candidate_B.png" width="1920" height="1040" alt="Candidate B">
-    <div class="bar"><span style="width:60.1%;background:#8fbf4a"></span><span style="width:14%;background:#3f7a3a"></span><span style="width:13.1%;background:#3f86a8"></span><span style="width:12.7%;background:#9c968c"></span></div>
-      <ul class="shares"><li><i style="background:#8fbf4a"></i>Meadow 60.1 %</li><li><i style="background:#3f7a3a"></i>Forest 14 %</li><li><i style="background:#3f86a8"></i>Water 13.1 %</li><li><i style="background:#9c968c"></i>Stone 12.7 %</li></ul>
-    <details><summary>The same ground without the Forest edge (what the game draws from these settings today)</summary>
-      <img class="today" src="today_B.png" width="1920" height="1040" alt="Candidate B without the Forest edge">
-    </details>
-    <p class="seed">Remake: meadow shapes, seed 628, drawn with seed 628;
-      Forest edge on the west, 300 deep, wandering 110, seed 628. Mat 1920 × 1040.</p>
+    <div class="bar"><span style="width:74.1%;background:#8fbf4a"></span><span style="width:13.1%;background:#3f86a8"></span><span style="width:12.7%;background:#9c968c"></span></div>
+      <ul class="shares"><li><i style="background:#8fbf4a"></i>Meadow 74.1 %</li><li><i style="background:#3f86a8"></i>Water 13.1 %</li><li><i style="background:#9c968c"></i>Stone 12.7 %</li></ul>
+    <p class="seed">Remake: Meadow, seed 628, drawn with seed 628. Mat 1920 × 1040.</p>
   </section>
 
   <section class="card">
     <h2><span class="letter">C</span></h2>
     
-    <p class="desc">Forest edge along the north, a big pond bottom right and a smaller one in the middle, a Stone patch bottom left, open meadow round the middle pond.</p>
+    <p class="desc">A stream down the east side feeding a lake at the bottom middle, Stone along the west edge, and an open middle between them.</p>
     <img src="candidate_C.png" width="1920" height="1040" alt="Candidate C">
-    <div class="bar"><span style="width:57.2%;background:#8fbf4a"></span><span style="width:19.6%;background:#3f7a3a"></span><span style="width:11.8%;background:#3f86a8"></span><span style="width:11.4%;background:#9c968c"></span></div>
-      <ul class="shares"><li><i style="background:#8fbf4a"></i>Meadow 57.2 %</li><li><i style="background:#3f7a3a"></i>Forest 19.6 %</li><li><i style="background:#3f86a8"></i>Water 11.8 %</li><li><i style="background:#9c968c"></i>Stone 11.4 %</li></ul>
-    <details><summary>The same ground without the Forest edge (what the game draws from these settings today)</summary>
-      <img class="today" src="today_C.png" width="1920" height="1040" alt="Candidate C without the Forest edge">
-    </details>
-    <p class="seed">Remake: forest shapes, seed 77, drawn with seed 77;
-      Forest edge on the north, 210 deep, wandering 80, seed 77. Mat 1920 × 1040.</p>
+    <div class="bar"><span style="width:73%;background:#8fbf4a"></span><span style="width:12.8%;background:#3f86a8"></span><span style="width:14.2%;background:#9c968c"></span></div>
+      <ul class="shares"><li><i style="background:#8fbf4a"></i>Meadow 73 %</li><li><i style="background:#3f86a8"></i>Water 12.8 %</li><li><i style="background:#9c968c"></i>Stone 14.2 %</li></ul>
+    <p class="seed">Remake: Meadow, seed 9, drawn with seed 9. Mat 1920 × 1040.</p>
   </section>
 
   <section class="card">
     <h2><span class="letter">D</span></h2>
     
-    <p class="desc">Forest edge on the east, a big lake on the west with a stream running from it along the top, Stone along the bottom left, wide open middle.</p>
+    <p class="desc">A big lake on the west with a stream running from it along the top, a Stone patch along the bottom, and a wide open middle.</p>
     <img src="candidate_D.png" width="1920" height="1040" alt="Candidate D">
-    <div class="bar"><span style="width:56%;background:#8fbf4a"></span><span style="width:13%;background:#3f7a3a"></span><span style="width:18.6%;background:#3f86a8"></span><span style="width:12.5%;background:#9c968c"></span></div>
-      <ul class="shares"><li><i style="background:#8fbf4a"></i>Meadow 56 %</li><li><i style="background:#3f7a3a"></i>Forest 13 %</li><li><i style="background:#3f86a8"></i>Water 18.6 %</li><li><i style="background:#9c968c"></i>Stone 12.5 %</li></ul>
-    <details><summary>The same ground without the Forest edge (what the game draws from these settings today)</summary>
-      <img class="today" src="today_D.png" width="1920" height="1040" alt="Candidate D without the Forest edge">
-    </details>
-    <p class="seed">Remake: meadow shapes, seed 156, drawn with seed 156;
-      Forest edge on the east, 300 deep, wandering 110, seed 156. Mat 1920 × 1040.</p>
+    <div class="bar"><span style="width:68.9%;background:#8fbf4a"></span><span style="width:18.6%;background:#3f86a8"></span><span style="width:12.5%;background:#9c968c"></span></div>
+      <ul class="shares"><li><i style="background:#8fbf4a"></i>Meadow 68.9 %</li><li><i style="background:#3f86a8"></i>Water 18.6 %</li><li><i style="background:#9c968c"></i>Stone 12.5 %</li></ul>
+    <p class="seed">Remake: Meadow, seed 156, drawn with seed 156. Mat 1920 × 1040.</p>
   </section>
 
   <section class="card">
     <h2><span class="letter">E</span></h2>
     
-    <p class="desc">Forest edge along the south, a pond top left with a stream running from it down to the south, a Stone patch on the east, open middle.</p>
+    <p class="desc">A stream that splits in two across the top, a lake on the bottom of the east edge, Stone down the west side, and an open middle.</p>
     <img src="candidate_E.png" width="1920" height="1040" alt="Candidate E">
-    <div class="bar"><span style="width:57.4%;background:#8fbf4a"></span><span style="width:17.3%;background:#3f7a3a"></span><span style="width:15.1%;background:#3f86a8"></span><span style="width:10.2%;background:#9c968c"></span></div>
-      <ul class="shares"><li><i style="background:#8fbf4a"></i>Meadow 57.4 %</li><li><i style="background:#3f7a3a"></i>Forest 17.3 %</li><li><i style="background:#3f86a8"></i>Water 15.1 %</li><li><i style="background:#9c968c"></i>Stone 10.2 %</li></ul>
-    <details><summary>The same ground without the Forest edge (what the game draws from these settings today)</summary>
-      <img class="today" src="today_E.png" width="1920" height="1040" alt="Candidate E without the Forest edge">
-    </details>
-    <p class="seed">Remake: meadow shapes, seed 196, drawn with seed 196;
-      Forest edge on the south, 210 deep, wandering 80, seed 196. Mat 1920 × 1040.</p>
+    <div class="bar"><span style="width:72.9%;background:#8fbf4a"></span><span style="width:14.9%;background:#3f86a8"></span><span style="width:12.2%;background:#9c968c"></span></div>
+      <ul class="shares"><li><i style="background:#8fbf4a"></i>Meadow 72.9 %</li><li><i style="background:#3f86a8"></i>Water 14.9 %</li><li><i style="background:#9c968c"></i>Stone 12.2 %</li></ul>
+    <p class="seed">Remake: Meadow, seed 644, drawn with seed 644. Mat 1920 × 1040.</p>
   </section>
 
   <section class="card">
     <h2><span class="letter">F</span></h2>
     
-    <p class="desc">Forest edge along the south, a pond top right with two small ones below it, a Stone patch top left, wide open middle.</p>
+    <p class="desc">A big lake along the east side fed by a short stream at the top edge, a pond top left, a Stone patch bottom left, and the most open middle of all.</p>
     <img src="candidate_F.png" width="1920" height="1040" alt="Candidate F">
-    <div class="bar"><span style="width:57.6%;background:#8fbf4a"></span><span style="width:20.6%;background:#3f7a3a"></span><span style="width:10.9%;background:#3f86a8"></span><span style="width:10.9%;background:#9c968c"></span></div>
-      <ul class="shares"><li><i style="background:#8fbf4a"></i>Meadow 57.6 %</li><li><i style="background:#3f7a3a"></i>Forest 20.6 %</li><li><i style="background:#3f86a8"></i>Water 10.9 %</li><li><i style="background:#9c968c"></i>Stone 10.9 %</li></ul>
-    <details><summary>The same ground without the Forest edge (what the game draws from these settings today)</summary>
-      <img class="today" src="today_F.png" width="1920" height="1040" alt="Candidate F without the Forest edge">
-    </details>
-    <p class="seed">Remake: forest shapes, seed 462, drawn with seed 462;
-      Forest edge on the south, 210 deep, wandering 80, seed 462. Mat 1920 × 1040.</p>
+    <div class="bar"><span style="width:66.1%;background:#8fbf4a"></span><span style="width:23.1%;background:#3f86a8"></span><span style="width:10.8%;background:#9c968c"></span></div>
+      <ul class="shares"><li><i style="background:#8fbf4a"></i>Meadow 66.1 %</li><li><i style="background:#3f86a8"></i>Water 23.1 %</li><li><i style="background:#9c968c"></i>Stone 10.8 %</li></ul>
+    <p class="seed">Remake: Meadow, seed 265, drawn with seed 265. Mat 1920 × 1040.</p>
   </section>
 </main>
 </body>

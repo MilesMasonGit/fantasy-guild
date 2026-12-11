@@ -3,16 +3,38 @@
 import * as World from '../../../systems/world/World.js';
 import * as Atlas from '../../../systems/atlas/Atlas.js';
 import { cellMat } from '../../../systems/world/cellMat.js';
+import { peekKits } from '../../../systems/world/generate.js';
+import { cellId, cellsWithin } from '../../../systems/world/hex.js';
 import { HALL_TYPE_ID } from '../../../systems/atlas/Layout.js';
 import { worldTables } from '../../../config/registries/worldTablesRegistry.js';
 import { getTokenType } from '../../../config/registries/tokenRegistry.js';
+import { isNodeDef } from '../../../config/registries/tokenConstants.js';
 import { STRICT_RINGS } from '../../../config/worldTablesShape.js';
 import { shownRings, cellLook, ropeRing } from './worldMapLayout.js';
 
+/** How many nodes a hex shows. */
+export const NODES_SHOWN = 3;
+
 /**
- * What the map reads off each cell's mat (`cellMat`): the Token that stands on its tile, the one
- * its mat holds most of (the Guild Hall on the Hall's cell), and its enemy camps, a boss's among
- * them. A cell never changes once made, so each is read once.
+ * The nodes a hex shows: of a mat's nodes (`cellMat().nodes`), the `NODES_SHOWN` it holds most
+ * copies of, the most first; a tie keeps the mat's own order. Enemies and buildings are left out.
+ *
+ * @param {{typeId: string, count: number}[]} nodes
+ * @returns {string[]} Token type ids
+ */
+export function commonNodes(nodes, shown = NODES_SHOWN) {
+    return (nodes || [])
+        .filter(n => n.count > 0 && isNodeDef(getTokenType(n.typeId)))
+        .map((n, i) => ({ ...n, i }))
+        .sort((a, b) => b.count - a.count || a.i - b.i)
+        .slice(0, shown)
+        .map(n => n.typeId);
+}
+
+/**
+ * What the map reads off each cell's mat (`cellMat`, as the place is written from it): the nodes
+ * that stand on its tile (`commonNodes`; the Guild Hall on the Hall's cell), and its enemy camps,
+ * a boss's among them. A cell never changes once made, so each is read once.
  */
 const matCache = new WeakMap();
 function matReadings(world, cells) {
@@ -21,14 +43,12 @@ function matReadings(world, cells) {
     const hallOrigins = (hall?.origins || []).map(o => o.id);
     const skillOf = (typeId) => getTokenType(typeId)?.config?.skill || null;
     const read = (cell) => {
-        if (cell.ring === 0) return { token: HALL_TYPE_ID, camps: [] };
+        if (cell.ring === 0) return { nodes: [HALL_TYPE_ID], camps: [] };
         try {
             const mat = cellMat(cell, tables, { skillOf, hallOrigins });
-            let best = null;
-            for (const node of mat.nodes) if (!best || node.count > best.count) best = node;
-            return { token: best?.typeId ?? null, camps: mat.camps.map(c => c.typeId) };
+            return { nodes: commonNodes(mat.nodes), camps: mat.camps.map(c => c.typeId) };
         } catch {
-            return { token: null, camps: [] };
+            return { nodes: [], camps: [] };
         }
     };
     const out = new Map();
@@ -39,11 +59,11 @@ function matReadings(world, cells) {
     return out;
 }
 
-/** The Token that stands on each cell's tile, by id. */
-export function standingTokens(world, cells = world?.cells || []) {
+/** The nodes that stand on each cell's tile, by id (`commonNodes`). */
+export function placeNodes(world, cells = world?.cells || []) {
     if (!world) return new Map();
     const out = new Map();
-    for (const [id, { token }] of matReadings(world, cells)) out.set(id, token);
+    for (const [id, { nodes }] of matReadings(world, cells)) out.set(id, nodes);
     return out;
 }
 
@@ -53,6 +73,25 @@ export function placeCamps(world, cells = world?.cells || []) {
     const out = new Map();
     for (const [id, { camps }] of matReadings(world, cells)) out.set(id, camps);
     return out;
+}
+
+/**
+ * The ground the map paints out to ring `upTo`: each cell's kit, the world's own where it holds the
+ * place, else read ahead from the run seed (`generate.peekKits`), the kit the place will take when
+ * it is made; and whether its tile is shown. Reading ahead makes no place and changes nothing.
+ *
+ * @param {object} world
+ * @param {number} upTo
+ * @param {Set<string>} shown the ids of the cells shown
+ * @returns {Array<{q: number, r: number, ring: number, kit: string|null, shown: boolean}>}
+ */
+export function groundCells(world, upTo, shown) {
+    const held = new Map(world.cells.map(c => [c.id, c]));
+    const peeked = peekKits({ world, tables: worldTables(), upTo });
+    return cellsWithin(upTo).map(({ q, r, ring }) => {
+        const id = cellId(q, r);
+        return { q, r, ring, kit: held.has(id) ? held.get(id).kit : (peeked.get(id) ?? null), shown: shown.has(id) };
+    });
 }
 
 /**
@@ -68,7 +107,7 @@ export function pictureKeyOf(seed, rings, cells, rope = 1) {
 /**
  * Everything the world map shows about the world, read once per refresh: each cell shown
  * (`World.shownCellIds`: the strict rings whole, past them the settled places and the places beside
- * them in open rings) with its state, its look, its names, outputs and price against the Bank and
+ * them in open rings) with its state, its look, its names, the nodes on its tile, outputs and price against the Bank and
  * the heroes now, its enemy camps; and the ring the rope goes round (`worldMapLayout.ropeRing`).
  * Null with no world. Reading it makes the places that have just come into sight
  * (`World.growWorld`).
@@ -86,7 +125,7 @@ export function worldView() {
     const here = World.activeCellId();
     const tables = worldTables();
     const shown = world.cells.filter(c => shownIds.has(c.id));
-    const tokens = standingTokens(world, shown);
+    const nodes = placeNodes(world, shown);
     const camps = placeCamps(world, shown);
     const rings = shownRings(world, shown);
     const rope = ropeRing(world.rings, (ring) => !World.ringLockOf({ ring }), rings);
@@ -108,7 +147,7 @@ export function worldView() {
             outputs: World.outputsOf(cell),
             price: World.priceOf(cell),
             lock: settled.has(cell.id) ? null : World.ringLockOf(cell),
-            token: tokens.get(cell.id) ?? null,
+            nodes: nodes.get(cell.id) ?? [],
             camps: camps.get(cell.id) ?? [],
             regionId
         };

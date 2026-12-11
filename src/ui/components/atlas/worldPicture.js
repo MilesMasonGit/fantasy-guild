@@ -10,21 +10,30 @@ import { BUILT_IN_LOOKS, resolveLook } from '../../../config/biomeLook.js';
  * **The painted world** ({@link paintWorld}) is a colour field per kind of land, read from each
  * cell's kit alone: wobbly borders (each art pixel takes the land of a point nudged by smooth
  * noise), a darker ink line where two lands meet, sand on the shores of the Riverside's water,
- * tiny pixel symbols (trees, peaks, field rows, reeds, waves), the tiles' shadows, and fog past the
- * rings shown.
+ * tiny pixel symbols (trees, peaks, field rows, reeds, waves) and the shadows of the tiles shown.
+ * It runs on past the tiles to the picture's edge: the map hands it the ground of every cell its
+ * window can show (`worldView.groundCells`).
  */
 
 const SQRT3 = Math.sqrt(3);
 
-/** The fog the world fades into past the rings shown, and the colour beyond the picture's edge. */
+/** The colour where no ground is given, and the map's backdrop while its picture is painted. */
 export const FOG_RGB = Object.freeze([22, 27, 38]);
 export const FOG_CSS = `rgb(${FOG_RGB.join(' ')})`;
 
-/** How many rings past the rings shown the picture reaches; the fog is whole by its edge. */
+/** How many rings past the rings shown a picture painted for them alone reaches ({@link pictureFrame}). */
 export const PICTURE_RINGS_PAST = 2.4;
-/** The fog starts half a ring past the rings shown and is whole this many rings further out (give or take its wobble). */
-const FOG_RAMP = 1.5;
-const FOG_WOBBLE = 0.35;
+
+/** A picture's edges lie on a grid of this many art px, so a window resized a little keeps its picture. */
+const FRAME_STEP = 64;
+
+/** How far the wobbly borders nudge a point, at most, in art px, and how wide their wobble is. */
+const WARP = 14;
+const WOBBLE = 34;
+
+/** The symbols' jittered grid: a spot every so many art px, nudged up to this far. */
+const SYMBOL_GAP = 9;
+const SYMBOL_JITTER = 6;
 
 /** The built-in lands' three tones, light to dark, and earth; the Riverside is water. */
 export const PAINT = Object.freeze(Object.fromEntries(Object.entries(BUILT_IN_LOOKS).map(([land, l]) => [land, Object.freeze({
@@ -117,14 +126,14 @@ function ringsOut(x, y) {
 
 const ringOf = (q, r) => Math.max(Math.abs(q), Math.abs(r), Math.abs(q + r));
 
-/** A lookup of each cell's land index by axial coordinates, -1 off the world. */
-function landGrid(cells, looks, lands) {
+/** A lookup by axial coordinates of a value per cell, `empty` where no cell is given. */
+function cellGrid(cells, valueOf, empty) {
     let reach = 1;
     for (const c of cells) reach = Math.max(reach, Math.abs(c.q), Math.abs(c.r));
     const size = 2 * reach + 1;
-    const grid = new Int8Array(size * size).fill(-1);
-    for (const c of cells) grid[(c.q + reach) * size + (c.r + reach)] = lands.indexOf(landOf(c, looks));
-    return (q, r) => (Math.abs(q) > reach || Math.abs(r) > reach ? -1 : grid[(q + reach) * size + (r + reach)]);
+    const grid = new Int8Array(size * size).fill(empty);
+    for (const c of cells) grid[(c.q + reach) * size + (c.r + reach)] = valueOf(c);
+    return (q, r) => (Math.abs(q) > reach || Math.abs(r) > reach ? empty : grid[(q + reach) * size + (r + reach)]);
 }
 
 /** The picture's size and where the Hall's middle lies in it, for `rings` rings shown. */
@@ -135,20 +144,60 @@ export function pictureFrame(rings) {
     return { width: 2 * halfW, height: 2 * halfH, originX: halfW, originY: halfH };
 }
 
+/**
+ * The frame of a picture covering a box (art px from the Hall's middle, the Hall's middle in it),
+ * its edges rounded out onto {@link FRAME_STEP}.
+ *
+ * @param {{minX: number, maxX: number, minY: number, maxY: number}} box
+ */
+export function frameOf({ minX, maxX, minY, maxY }) {
+    const out = (v) => Math.max(1, Math.ceil(Math.max(0, v) / FRAME_STEP)) * FRAME_STEP;
+    const left = out(-minX);
+    const top = out(-minY);
+    return { width: left + out(maxX), height: top + out(maxY), originX: left, originY: top };
+}
+
+/** Whether the frame `outer` holds all of `inner` (both placed by the Hall's middle). */
+export function frameCovers(outer, inner) {
+    return outer.originX >= inner.originX && outer.originY >= inner.originY
+        && outer.width - outer.originX >= inner.width - inner.originX
+        && outer.height - outer.originY >= inner.height - inner.originY;
+}
+
+/**
+ * The furthest ring whose ground can show in a frame: its corners' (the distance in rings is a
+ * norm, so a box's furthest point is a corner), a ring more for the cell round a point, and the
+ * wobbly borders' nudge.
+ */
+export function frameRings({ width, height, originX, originY }) {
+    let out = 0;
+    for (const x of [-originX, width - originX]) for (const y of [-originY, height - originY]) out = Math.max(out, ringsOut(x, y));
+    return Math.ceil(out + 1 + 2 * WARP / HEX_R);
+}
+
 // ------------------------------------------------------------------ the painted world
 
 /**
- * A slow smooth field sampled every `step` pixels (a power of two) and read back between, so the
- * noise is not worked out for every pixel.
+ * A slow smooth field sampled every `step` art px (a power of two) and read back between, so the
+ * noise is not worked out for every pixel. Read by the picture's pixel; worked out at points of the
+ * world (`fn(x, y)` from the Hall's middle) on a grid laid from the Hall's middle, so two frames
+ * read the same field.
  */
-function coarseField(width, height, step, fn) {
-    const cols = Math.ceil(width / step) + 2;
-    const rows = Math.ceil(height / step) + 2;
+function coarseField({ width, height, originX, originY }, step, fn) {
+    const firstX = Math.floor(-originX / step) * step;
+    const firstY = Math.floor(-originY / step) * step;
+    // The picture's first pixel lies this far past the first sample.
+    const dx = -originX - firstX;
+    const dy = -originY - firstY;
+    const cols = Math.ceil((width + dx) / step) + 2;
+    const rows = Math.ceil((height + dy) / step) + 2;
     const values = new Float32Array(cols * rows);
-    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) values[j * cols + i] = fn(i * step, j * step);
+    for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) values[j * cols + i] = fn(firstX + i * step, firstY + j * step);
     const shift = Math.log2(step);
     const mask = step - 1;
-    return (x, y) => {
+    return (px, py) => {
+        const x = px + dx;
+        const y = py + dy;
         const i = x >> shift;
         const j = y >> shift;
         const tx = (x & mask) / step;
@@ -174,21 +223,28 @@ const put = (data, i, c) => {
 /**
  * Paint the world beneath the tiles.
  *
+ * ⚠️ Every noise, dither and symbol spot is read at a point of the world (art px from the Hall's
+ * middle), never of the picture: a picture painted again in another frame (a bigger window, a place
+ * come into sight) shows the same ground where the two overlap.
+ *
  * @param {object} args
- * @param {Array<{q: number, r: number, ring: number, kit?: string}>} args.cells the cells shown: land
- *   no cell covers is fog
- * @param {number} args.rings the rings shown: their tiles cast shadows, and the fog starts past them
+ * @param {Array<{q: number, r: number, ring: number, kit?: string, shown?: boolean}>} args.cells the
+ *   ground: each cell's land, and whether its tile is shown (its tile casts a shadow, and no symbol
+ *   lies under it); a cell that does not say is shown when it lies within `rings`. Land no cell
+ *   covers is the backdrop's colour.
+ * @param {number} [args.rings] the rings shown, for a cell that does not say and the frame left out
+ * @param {{width: number, height: number, originX: number, originY: number}} [args.frame] the picture's
+ *   frame ({@link frameOf}); {@link pictureFrame} of `rings` when left out
  * @param {Record<string, {width: number, height: number, data: ArrayLike<number>}>} [args.symbols]
  *   the owner's 8 x 8 symbol per land, drawn in place of the code's
  * @param {Record<string, object>} [args.looks] each land's look (`biomeLook.resolveWorldLooks`); the
  *   built-in six when left out
  * @returns {{width: number, height: number, originX: number, originY: number, data: Uint8ClampedArray}}
  */
-export function paintWorld({ cells, rings, symbols = {}, looks = DEFAULT_LOOKS }) {
+export function paintWorld({ cells, rings = 0, frame = pictureFrame(rings), symbols = {}, looks = DEFAULT_LOOKS }) {
     const all = looks.plains && looks.hall ? looks : { ...DEFAULT_LOOKS, ...looks };
     const LANDS = Object.keys(all);
     const LOOK = LANDS.map(l => prepared(all[l]));
-    const frame = pictureFrame(rings);
     const { width, height, originX, originY } = frame;
     const n = width * height;
     const data = new Uint8ClampedArray(n * 4);
@@ -201,39 +257,33 @@ export function paintWorld({ cells, rings, symbols = {}, looks = DEFAULT_LOOKS }
     const sandOf = DIMS.map(k => pack(SAND, k));
     const shoreOf = DIMS.map(k => pack(SHORE_WATER, k));
 
-    const landAt = landGrid(cells, all, LANDS);
-    const warp = 14;
-    const wobble = 34;
-    const warpX = coarseField(width, height, 4, (x, y) => (fbm(x / wobble, y / wobble, 1) - 0.5) * 2 * warp);
-    const warpY = coarseField(width, height, 4, (x, y) => (fbm(x / wobble, y / wobble, 2) - 0.5) * 2 * warp);
-    const fogNoise = coarseField(width, height, 4, (x, y) => (fbm(x / 30, y / 30, 8) - 0.5) * 2 * FOG_WOBBLE);
-    const toneNoise = coarseField(width, height, 4, (x, y) => fbm(x / 9, y / 9, 5));
+    const landAt = cellGrid(cells, c => LANDS.indexOf(landOf(c, all)), -1);
+    const isShown = (c) => (c.shown ?? c.ring <= rings);
+    const shownAt = cellGrid(cells, c => (isShown(c) ? 1 : 0), 0);
+    let shownOut = -1;
+    for (const c of cells) if (isShown(c)) shownOut = Math.max(shownOut, c.ring);
+    const warpX = coarseField(frame, 4, (x, y) => (fbm(x / WOBBLE, y / WOBBLE, 1) - 0.5) * 2 * WARP);
+    const warpY = coarseField(frame, 4, (x, y) => (fbm(x / WOBBLE, y / WOBBLE, 2) - 0.5) * 2 * WARP);
+    const toneNoise = coarseField(frame, 4, (x, y) => fbm(x / 9, y / 9, 5));
     const isWater = Uint8Array.from(LOOK, l => (l.water ? 1 : 0));
-    const fogFrom = rings + 0.5 - FOG_WOBBLE;
-    const fogAll = rings + 0.5 + FOG_RAMP + FOG_WOBBLE;
 
     // Each art pixel's land, from a point nudged by the warp: the wobbly borders. Beside it, whether
-    // the unnudged point lies under a shown tile, for the shadows. Past the fog, nothing.
+    // the unnudged point lies under a shown tile, for the shadows.
     const land = new Int8Array(n).fill(-1);
     const under = new Uint8Array(n);
     const wet = new Uint8Array(n);
-    const near = new Float32Array(n);
     for (let y = 0; y < height; y++) {
         const py = y - originY + 0.5;
         for (let x = 0; x < width; x++) {
             const i = y * width + x;
             const px = x - originX + 0.5;
-            const out = ringsOut(px, py);
-            near[i] = out;
-            if (out > fogAll) continue;
             let at = hexAt(px + warpX(x, y), py + warpY(x, y));
             const k = landAt(at.q, at.r);
             land[i] = k;
             if (k >= 0 && isWater[k]) wet[i] = 1;
-            if (out < rings - 0.7) under[i] = 1;
-            else if (out <= rings + 0.7) {
+            if (shownOut >= 0 && ringsOut(px, py) <= shownOut + 0.7) {
                 at = hexAt(px, py);
-                if (ringOf(at.q, at.r) <= rings && landAt(at.q, at.r) >= 0) under[i] = 1;
+                if (shownAt(at.q, at.r)) under[i] = 1;
             }
         }
     }
@@ -249,27 +299,16 @@ export function paintWorld({ cells, rings, symbols = {}, looks = DEFAULT_LOOKS }
         }
     }
 
-    const fog = FOG_RGB;
-    /** How far into the fog an art pixel lies, 0 to 1. */
-    const fogT = (x, y, i) => (near[i] < fogFrom ? 0 : Math.min(1, Math.max(0, (near[i] + fogNoise(x, y) - (rings + 0.5)) / FOG_RAMP)));
-    const fogged = (x, y, i, c) => {
-        const t = fogT(x, y, i);
-        if (t <= 0) return c;
-        const f0 = fog[0] + hash(x, y, 11) * 6;
-        const r = c & 255;
-        const g = (c >>> 8) & 255;
-        const b = (c >>> 16) & 255;
-        return ((255 << 24) | (Math.round(b + (fog[2] - b) * t) << 16) | (Math.round(g + (fog[1] - g) * t) << 8) | Math.round(r + (f0 - r) * t)) >>> 0;
-    };
-    const FOGS = [0, 1, 2, 3, 4, 5, 6].map(d => pack([fog[0] + d, fog[1], fog[2]]));
-    const fogPixel = (x, y) => FOGS[Math.floor(hash(x, y, 11) * 7)];
+    const BACKDROP = [0, 1, 2, 3, 4, 5, 6].map(d => pack([FOG_RGB[0] + d, FOG_RGB[1], FOG_RGB[2]]));
 
     for (let y = 0; y < height; y++) {
+        const wy = y - originY;
         for (let x = 0; x < width; x++) {
             const i = y * width + x;
+            const wx = x - originX;
             const k = land[i];
             if (k < 0) {
-                out32[i] = fogPixel(x, y);
+                out32[i] = BACKDROP[Math.floor(hash(wx, wy, 11) * 7)];
                 continue;
             }
             const right = x + 1 < width ? land[i + 1] : -1;
@@ -290,26 +329,27 @@ export function paintWorld({ cells, rings, symbols = {}, looks = DEFAULT_LOOKS }
                 c = null;
             }
             if (c === null) {
-                const tone = toneNoise(x, y) + (hash(x, y, 9) - 0.5) * 0.18;
+                const tone = toneNoise(x, y) + (hash(wx, wy, 9) - 0.5) * 0.18;
                 const ink = !isWater[k] && ((right >= 0 && right !== k) || (below >= 0 && below !== k)) ? 1 : 0;
                 c = toneOf[k][tone < 0.42 ? 2 : tone < 0.6 ? 1 : 0][ink + shade];
             }
-            out32[i] = near[i] < fogFrom ? c : fogged(x, y, i, c);
+            out32[i] = c;
         }
     }
 
-    // The small symbols, on a jittered grid, kept off the shores and out from under the tiles.
+    // The small symbols, on a jittered grid laid from the Hall's middle, kept off the shores and out
+    // from under the tiles.
     const landNear = (x, y) => (x < 0 || y < 0 || x >= width || y >= height ? -1 : land[y * width + x]);
     const water = (k) => k >= 0 && isWater[k] === 1;
-    const stamp = (px, py, c) => {
-        if (px < 0 || py < 0 || px >= width || py >= height) return;
-        const i = py * width + px;
-        out32[i] = fogged(px, py, i, pack(c));
+    const stamp = (x, y, c) => {
+        if (x < 0 || y < 0 || x >= width || y >= height) return;
+        out32[y * width + x] = pack(c);
     };
-    for (let gy = 4; gy < height; gy += 9) {
-        for (let gx = 4; gx < width; gx += 9) {
-            const x = Math.round(gx + hash(gx, gy, 3) * 6);
-            const y = Math.round(gy + hash(gx, gy, 4) * 6);
+    const firstSpot = (origin) => Math.floor((-origin - SYMBOL_JITTER) / SYMBOL_GAP) * SYMBOL_GAP + 4;
+    for (let gy = firstSpot(originY); gy < height - originY; gy += SYMBOL_GAP) {
+        for (let gx = firstSpot(originX); gx < width - originX; gx += SYMBOL_GAP) {
+            const x = Math.round(gx + hash(gx, gy, 3) * SYMBOL_JITTER) + originX;
+            const y = Math.round(gy + hash(gx, gy, 4) * SYMBOL_JITTER) + originY;
             const k = landNear(x, y);
             if (k < 0 || under[y * width + x]) continue;
             const name = LANDS[k];

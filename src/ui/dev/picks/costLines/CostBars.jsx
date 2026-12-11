@@ -12,7 +12,7 @@ const UnderLine = ({ look, text, exact, tint }) => {
         <div
             data-cl-under
             data-tip={exact}
-            className={cn('font-pixel leading-tight pt-0.5 tabular-nums', u.cls)}
+            className={cn(' leading-tight pt-0.5 tabular-nums', u.cls)}
             style={{ color: tint || u.colour, paddingLeft: u.indent ? 50 : 4 }}
         >
             {text}

@@ -208,6 +208,7 @@ describe('what gets outlines, and the sheet grids the game draws with', () => {
         expect(isOutlined('assets/heroes/hn_fighter_sheet.png')).toBe(true);
         expect(isOutlined('assets/enemies/animal/e_cow_sheet.png')).toBe(true);
         expect(isOutlined('assets/ui/u_flag_base.png')).toBe(true);
+        expect(isOutlined('assets/ui/u_coin_med.png')).toBe(true);
         expect(isOutlined('assets/playmat/props/p_tree_oak.png')).toBe(true);
         expect(isOutlined('assets/items/ore/i_ore_copper.png')).toBe(true);
         expect(isOutlined('assets/skills/s_mining.png')).toBe(true);

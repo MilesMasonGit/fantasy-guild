@@ -1,6 +1,5 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { t } from '../../../i18n/index.js';
-import { ItemIcon } from '../base/ItemIcon.jsx';
 import { TokenSprite, TOKEN_SURFACE } from '../base/TokenSprite.jsx';
 import { Tooltip } from '../base/Tooltip.jsx';
 import { FlagMark } from '../board/FlagMark.jsx';
@@ -10,18 +9,23 @@ import { getTokenType } from '../../../config/registries/tokenRegistry.js';
 import { worldTables } from '../../../config/registries/worldTablesRegistry.js';
 import { resolveWorldLooks } from '../../../config/biomeLook.js';
 import {
-    ART_SCALE, HEX_R, TILE_LIFT, TILE_W, TILE_H, TILE_MID, ICON_PX, MAX_ICONS, CELL_LOOK, LOOK_FILTER,
-    cellMiddle, cellCentreArt, tilePoints, mapBounds, clampView, viewOn
+    ART_SCALE, HEX_R, TILE_LIFT, TILE_W, TILE_H, TILE_MID, NODE_PX, nodeSpots, CELL_LOOK, LOOK_FILTER,
+    cellMiddle, cellCentreArt, tilePoints, mapBounds, mapReach, clampView, viewOn
 } from './worldMapLayout.js';
-import { paintWorld, paintRope, ringEdges, tileStandIn, pictureFrame, landOf, FOG_CSS } from './worldPicture.js';
+import {
+    paintWorld, paintRope, ringEdges, tileStandIn, pictureFrame, frameOf, frameCovers, frameRings, landOf, FOG_CSS
+} from './worldPicture.js';
+import { groundCells } from './worldView.js';
 import { CellTip } from './WorldPrice.jsx';
 import { panDrag } from '../../utils/panDrag.js';
 
 /**
  * The world map: the painted world (`worldPicture.js`) with the shown cells standing on it as
- * board tiles, each with the Token its place holds most of and a plate of what it yields, one rope
- * along the tiles' edges round the furthest open ring, and the guild's flag on the place it is in. Drawn once per
- * world and places shown; a drag or the wheel moves it around.
+ * board tiles, each with the nodes its place holds most of, one rope
+ * along the tiles' edges round the furthest open ring, and the guild's flag on the place it is in.
+ * The ground and water run on past the tiles to every edge the window can be dragged to; out there
+ * no tile, Token or name stands. Drawn once per world, places shown and window size; a drag or the
+ * wheel moves it around.
  *
  * Cell looks (`worldMapLayout.cellLook`): settled and settle-able in full colour, a cell the guild
  * can settle now pulsing gold, a frontier cell it cannot pay for darkened, a cell further out in
@@ -88,7 +92,7 @@ function mapLooks() {
     if (looksOf.tables !== tables) {
         looksOf = { tables, looks: resolveWorldLooks(tables) };
         standIns.clear();
-        pictures.clear();
+        pictures.length = 0;
     }
     return looksOf.looks;
 }
@@ -147,50 +151,63 @@ const ropeRingOf = (view) => view.ropeRing ?? 1;
 
 /**
  * The painted world and the rope for one world and the places shown, as canvases: built once and
- * kept (the last few), so opening the map again costs nothing. The time each took is kept with
- * them. Only the places shown are painted: the land past them is fog until the guild sees it.
+ * kept (the last two), so opening the map again costs nothing. The time each took is kept with
+ * them. The ground is painted for a frame covering all the window can show (`mapReach`), every
+ * cell's land in it read from the world or, where no place is made yet, ahead from its seed
+ * (`worldView.groundCells`); a picture painted for a bigger window serves a smaller one.
  */
-const pictures = new Map();
-const PICTURES_KEPT = 3;
-async function worldPictures(view) {
+const pictures = [];
+const PICTURES_KEPT = 2;
+function worldPictures(view, frame) {
     const looks = mapLooks();
     const key = pictureKeyOfView(view);
-    if (pictures.has(key)) return pictures.get(key);
-    const shownCells = view.cells.filter(c => c.shown).map(({ q, r, ring, kit }) => ({ q, r, ring, kit }));
+    const kept = pictures.find(p => p.key === key && frameCovers(p.frame, frame));
+    if (kept) return kept.made;
+    const made = paintPictures(view, key, frame, looks);
+    pictures.push({ key, frame, made });
+    while (pictures.length > PICTURES_KEPT) pictures.shift();
+    return made;
+}
+
+async function paintPictures(view, key, frame, looks) {
+    const shown = view.cells.filter(c => c.shown);
     const symbols = {};
     for (const land of SYMBOL_LANDS) {
         const img = await loadArt(symbolArt(land));
         if (img) symbols[land] = pixelsOf(img);
     }
-    const frame = pictureFrame(view.rings);
     if (!canvasOf(1, 1)) return null;
+    const cells = view.world
+        ? groundCells(view.world, frameRings(frame), new Set(shown.map(c => c.id)))
+        : shown.map(({ q, r, ring, kit }) => ({ q, r, ring, kit, shown: true }));
     const started = performance.now();
-    const args = { cells: shownCells, rings: view.rings, symbols, looks };
+    const args = { cells, rings: view.rings, frame, symbols, looks };
     const pixels = (await paintOffThread(args)) || paintWorld(args);
-    if (pictures.has(key)) return pictures.get(key);
-    const world = putPixels(canvasOf(frame.width, frame.height), pixels);
     const painted = performance.now();
-    const edges = ringEdges(shownCells, ropeRingOf(view), cellCentreArt);
+    const world = putPixels(canvasOf(frame.width, frame.height), pixels);
+    const put = performance.now();
+    // The rope runs round the places shown: a picture of their size, not the ground's.
+    const ropeFrame = pictureFrame(view.rings);
+    const edges = ringEdges(shown, ropeRingOf(view), cellCentreArt);
     const drawnRope = ['flat', 'rise', 'fall'].filter(kind => ropeArt(kind));
-    const rope = putPixels(canvasOf(frame.width, frame.height), paintRope(edges, frame, { skip: drawnRope, skipKnots: !!ropeArt('knot') }));
-    const out = { frame, world, rope, edges, ms: { world: painted - started, rope: performance.now() - painted } };
-    pictures.set(key, out);
-    while (pictures.size > PICTURES_KEPT) pictures.delete(pictures.keys().next().value);
-    return out;
+    const rope = putPixels(canvasOf(ropeFrame.width, ropeFrame.height), paintRope(edges, ropeFrame, { skip: drawnRope, skipKnots: !!ropeArt('knot') }));
+    return {
+        key, seed: view.seed, frame, world, ropeFrame, rope, edges,
+        ms: { world: painted - started, put: put - painted, rope: performance.now() - put }
+    };
 }
 
 /** A canvas showing one of the kept pictures at the art scale, its Hall's middle at the map's origin. */
-const PictureCanvas = ({ picture, which, ...rest }) => {
+const PictureCanvas = ({ canvas, frame, ...rest }) => {
     const ref = useRef(null);
     useLayoutEffect(() => {
         const el = ref.current;
         const ctx = el?.getContext?.('2d');
-        if (!ctx || !picture) return;
+        if (!ctx || !canvas) return;
         ctx.clearRect(0, 0, el.width, el.height);
-        ctx.drawImage(picture[which], 0, 0);
-    }, [picture, which]);
-    if (!picture) return null;
-    const { frame } = picture;
+        ctx.drawImage(canvas, 0, 0);
+    }, [canvas]);
+    if (!canvas || !frame) return null;
     return (
         <canvas
             ref={ref}
@@ -324,26 +341,32 @@ const Outlines = ({ cells, hoverId, selectedId }) => {
 /** A big Token (a tree two cells wide) stands at half size, so every Token fits its tile. */
 const tokenScale = (typeId) => ((getTokenType(typeId)?.size || 1) >= 2 ? 0.5 : 1);
 
-/** What stands on each tile: its Token, and a plate of what it yields. */
+/** Where a node's sprite foot stands below the tile's middle, in screen px. */
+const NODE_FOOT_PX = 6;
+
+/**
+ * What stands on each tile: its place's most common nodes (`worldView.commonNodes`), layered at
+ * `nodeSpots`, the most common drawn last so it stands in front.
+ */
 const Contents = memo(function Contents({ cells, hoverId }) {
     return cells.map(cell => {
         const { x, y } = cellMiddle(cell);
-        const top = y - LIFT_PX;
-        const icons = cell.outputs.slice(0, MAX_ICONS);
-        const more = cell.outputs.length - icons.length;
+        const nodes = cell.nodes || [];
+        const spots = nodeSpots(nodes.length);
+        const drawn = nodes.map((typeId, rank) => ({ typeId, rank, ...spots[rank] })).reverse();
         return (
-            <div key={cell.id} data-world-contents={cell.id} className="absolute pointer-events-none" style={{ left: x, top, width: 0, height: 0, filter: lookFilter(cell, hoverId) }}>
-                {cell.token && (
-                    <div className="absolute flex items-end justify-center" style={{ left: -64, width: 128, bottom: -6 }}>
-                        <TokenSprite typeId={cell.token} surface={TOKEN_SURFACE.INSPECT} scale={tokenScale(cell.token)} alt="" />
+            <div key={cell.id} data-world-contents={cell.id} className="absolute pointer-events-none" style={{ left: x, top: y - LIFT_PX, width: 0, height: 0, filter: lookFilter(cell, hoverId) }}>
+                {drawn.map(({ typeId, rank, dx, dy }) => (
+                    <div
+                        key={typeId}
+                        data-world-node={typeId}
+                        data-world-node-rank={rank}
+                        className="absolute flex items-end justify-center"
+                        style={{ left: dx - NODE_PX / 2, top: NODE_FOOT_PX - NODE_PX + dy, width: NODE_PX, height: NODE_PX }}
+                    >
+                        <TokenSprite typeId={typeId} surface={TOKEN_SURFACE.INSPECT} scale={tokenScale(typeId)} alt="" />
                     </div>
-                )}
-                {icons.length > 0 && (
-                    <div data-world-plate className="absolute flex items-center gap-0.5 px-[3px] py-[3px]" style={{ top: 14, left: 0, transform: 'translateX(-50%)', background: 'rgba(14, 10, 6, 0.82)' }}>
-                        {icons.map(id => <ItemIcon key={id} item={id} size={ICON_PX} title={null} />)}
-                        {more > 0 && <span className="font-pixel ui-text-small text-white/90 pl-0.5 pr-1">{t('worldMap.more', { count: more })}</span>}
-                    </div>
-                )}
+                ))}
             </div>
         );
     });
@@ -413,15 +436,6 @@ export const WorldMap = ({ view, selectedId = null, onSelect, reserve = NO_RESER
         [view]
     );
     const bounds = useMemo(() => mapBounds(shown), [shown]);
-    const [picture, setPicture] = useState(null);
-    useEffect(() => {
-        let live = true;
-        // A new world drops the last one's ground at once, rather than show it under the new tiles.
-        setPicture(null);
-        worldPictures(view).then(p => { if (live) setPicture(p); });
-        return () => { live = false; };
-    }, [pictureKeyOfView(view)]); // eslint-disable-line react-hooks/exhaustive-deps
-
     const rootRef = useRef(null);
     const [room, setRoom] = useState({ w: 0, h: 0 });
     useLayoutEffect(() => {
@@ -441,6 +455,25 @@ export const WorldMap = ({ view, selectedId = null, onSelect, reserve = NO_RESER
     }, []);
     const edge = { left: reserve.left || 0, top: reserve.top || 0, right: reserve.right || 0, bottom: reserve.bottom || 0 };
     const sight = { w: Math.max(0, room.w - edge.left - edge.right), h: Math.max(0, room.h - edge.top - edge.bottom) };
+
+    // The ground is painted for everything the window can be dragged to show.
+    const reach = mapReach(bounds, sight, edge);
+    const need = frameOf({ minX: reach.minX / ART_SCALE, maxX: reach.maxX / ART_SCALE, minY: reach.minY / ART_SCALE, maxY: reach.maxY / ART_SCALE });
+    const needKey = `${need.width}x${need.height}@${need.originX},${need.originY}`;
+    const key = pictureKeyOfView(view);
+    const measured = room.w > 0;
+    const [picture, setPicture] = useState(null);
+    useEffect(() => {
+        // The room is measured just after the first drawing: paint for it, not for no room at all.
+        if (!measured && rootRef.current?.clientWidth > 0) return undefined;
+        if (picture?.key === key && frameCovers(picture.frame, need)) return undefined;
+        let live = true;
+        // A new world drops the last one's ground at once, rather than show it under the new tiles;
+        // the same world keeps its ground until the new picture is painted.
+        if (picture && picture.seed !== view.seed) setPicture(null);
+        worldPictures(view, need).then(p => { if (live && p) setPicture(p); });
+        return () => { live = false; };
+    }, [key, needKey, measured]); // eslint-disable-line react-hooks/exhaustive-deps
 
     // Where the Hall's middle stands in the window: on the guild's place at first, then dragged.
     const [view0, setView] = useState(null);
@@ -483,15 +516,16 @@ export const WorldMap = ({ view, selectedId = null, onSelect, reserve = NO_RESER
             data-world-rope-ring={ropeRingOf(view)}
             data-world-view={`${at.x},${at.y}`}
             data-world-picture-ms={picture ? Math.round(picture.ms.world) : undefined}
+            data-world-picture-size={picture ? `${picture.frame.width}x${picture.frame.height}` : undefined}
             className="absolute inset-0 overflow-hidden select-none cursor-grab active:cursor-grabbing"
             style={{ background: FOG_CSS }}
             onPointerDown={onPointerDown}
             onWheel={onWheel}
         >
             <div className="absolute left-0 top-0" style={{ transform: `translate3d(${at.x + edge.left}px, ${at.y + edge.top}px, 0)` }}>
-                <PictureCanvas picture={picture} which="world" data-world-picture />
+                <PictureCanvas canvas={picture?.world} frame={picture?.frame} data-world-picture />
                 <Tiles cells={shown} hoverId={hoverId} />
-                <PictureCanvas picture={picture} which="rope" data-world-rope />
+                <PictureCanvas canvas={picture?.rope} frame={picture?.ropeFrame} data-world-rope />
                 {picture && <RopeArt edges={picture.edges} />}
                 {!readOnly && <Outlines cells={shown} hoverId={hoverId} selectedId={selectedId} />}
                 <Contents cells={shown} hoverId={hoverId} />
@@ -508,7 +542,7 @@ const DEMO_CELLS = [
     { id: 'demo_dark', q: 4, kit: 'plains', look: CELL_LOOK.DARK, outputs: ['item_wheat'] },
     { id: 'demo_grey', q: 6, kit: 'riverside', look: CELL_LOOK.GREY, outputs: ['item_iron_ore', 'item_fir_wood'] },
     { id: 'demo_hover', q: 8, kit: 'wetland', look: CELL_LOOK.GREY, outputs: ['item_iron_ore'] }
-].map(c => ({ ...c, r: -c.q / 2, ring: 1, token: null, name: c.kit, terrain: c.kit, price: { items: [], skills: [], met: true } }));
+].map(c => ({ ...c, r: -c.q / 2, ring: 1, nodes: [], name: c.kit, terrain: c.kit, price: { items: [], skills: [], met: true } }));
 
 /** The style sheet's sample: settled with the flag, ready (pulsing), darkened, black and white, and one under the pointer. */
 export const WorldCellDemo = () => {
