@@ -12,9 +12,9 @@ import { ItemHoverTip } from '../ui/components/drawer/ItemHoverTip.jsx';
  * The Bank tile's tooltip on every item icon in a panel or card (brief 1170, ruling 4): one shared
  * way to attach it (`itemTipProps`), drawn by the root's tip layer as the item's own layout
  * (`ItemInfo`) with the place's note under it. The places are checked in their own files: a hero's
- * slots (ScrollSlotUi), a card's Loot and Requires rows (EnemyTokenCard, TokenCard), recipe lists
- * (RecipeList), Shop prices (ShopPanel), Hall prices (HallStarsSky), the fight window
- * (CombatScreenUi), the away summary (CatchUpOverlay).
+ * slots (ScrollSlotUi), recipe lists' outputs and pills (RecipeList), the fight window
+ * (CombatScreenUi). An item bar (a cost line, a card's Loot and Requires rows, a Shop or Hall
+ * price, the away summary's rows) is the exception: it has no tooltip at all (owner 2026-12-10).
  */
 
 registerItems({
@@ -87,23 +87,32 @@ describe('an item icon and an item row', () => {
         expect(render(h(ItemIcon, { item: { sprite: 'x' } })).container.firstChild.hasAttribute('data-item-tip')).toBe(false);
     });
 
-    it('⭐ an item\'s row hovers with the item\'s tooltip, a sentence given as its note; a Token\'s row keeps its name', () => {
-        const row = (props) => render(h(EntityRibbon, props)).container.querySelector('[data-item-bar]');
+    it('⭐ an item bar has no tooltip at all, not its item\'s and not its name; a sentence given is a plain line', () => {
+        const row = (props) => render(h(React.Fragment, null, h(TipLayer, { itemTip: ItemHoverTip }), h(EntityRibbon, props)))
+            .container.querySelector('[data-item-bar]');
         const plain = row({ kind: 'item', id: 'itx_ore', quantity: 3 });
-        expect(plain.getAttribute('data-item-tip')).toBe('itx_ore');
-        expect(plain.hasAttribute('data-item-note')).toBe(false);
-        expect(plain.hasAttribute('data-tip')).toBe(false);
-        // The sprite inside does not speak over the row.
+        expect(plain.hasAttribute('data-item-tip')).toBe(false);
+        // An empty tip, so a tip on what holds the bar does not show over it either.
+        expect(plain.getAttribute('data-tip')).toBe('');
         expect(plain.querySelectorAll('[data-item-tip]')).toHaveLength(0);
+        hover(plain.querySelector('[data-item-bar-name]'));
+        expect(shown()).toBeNull();
         cleanup();
-        const noted = row({ kind: 'item', id: 'itx_ore', title: 'Needs a Pick nearby' });
-        expect(noted.getAttribute('data-item-note')).toBe('Needs a Pick nearby');
+        // A Token's row and a top-bar row do not repeat their names either.
+        expect(row({ kind: 'token', id: 'no_such_token', name: 'Goblin' }).getAttribute('data-tip')).toBe('');
         cleanup();
-        expect(row({ kind: 'item', id: 'itx_ore', title: null }).getAttribute('data-item-tip')).toBe('itx_ore');
+        expect(row({ name: 'Coins', icon: h('i'), countText: '5' }).getAttribute('data-tip')).toBe('');
         cleanup();
-        // A top-bar row with its own icon and no item is not an item.
-        const bar = row({ name: 'Coins', icon: h('i'), countText: '5' });
-        expect(bar.hasAttribute('data-item-tip')).toBe(false);
-        expect(bar.getAttribute('data-tip')).toBe('Coins');
+        // Inside something that has a tip of its own, the bar still shows none.
+        const { container } = render(h(React.Fragment, null,
+            h(TipLayer, { itemTip: ItemHoverTip }),
+            h('div', { 'data-tip': 'The holder' }, h(EntityRibbon, { kind: 'item', id: 'itx_ore', quantity: 3 }))));
+        hover(container.querySelector('[data-item-bar-name]'));
+        expect(shown()).toBeNull();
+        cleanup();
+        // A sentence the bar cannot show (a click's hint) is its plain line; lines join.
+        expect(row({ kind: 'item', id: 'itx_ore', title: 'Needs a Pick nearby' }).getAttribute('data-tip')).toBe('Needs a Pick nearby');
+        cleanup();
+        expect(row({ kind: 'item', id: 'itx_ore', title: ['One', null, 'Two'] }).getAttribute('data-tip')).toBe('One Two');
     });
 });

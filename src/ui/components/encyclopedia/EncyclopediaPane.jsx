@@ -34,7 +34,7 @@ const ItemPane = ({ entry, have, onClose, maxHeight }) => (
         </header>
         <ArrowScrollList step={60} compact className="flex-1 min-h-0">
             <div className="ui-text-body leading-snug">
-                <ItemInfo item={entry.def} count={have} name={false} full hover details />
+                <ItemInfo item={entry.def} count={have} name={false} hover details />
             </div>
         </ArrowScrollList>
     </PixelFrame>

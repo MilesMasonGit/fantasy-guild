@@ -470,10 +470,10 @@ function fieldCardLines(field, src) {
     if (timer) {
         out.push(timer);
     } else if (field.pickId && field.stage !== 'ripe') {
-        out.push({ icon: 'grow', label: t('tokenCard.sowing', { crop: name(field.pickId) }), text: '–', tip: t('tokenCard.sowing', { crop: name(field.pickId) }) });
+        out.push({ icon: 'grow', label: t('tokenCard.sowing', { crop: name(field.pickId) }), text: '–' });
     }
     if (field.pickId && field.cropId && field.pickId !== field.cropId) {
-        out.push({ icon: 'grow', label: t('tokenCard.sowsNext'), text: name(field.pickId), tip: t('tokenCard.sowsNextTip', { crop: name(field.pickId) }) });
+        out.push({ icon: 'grow', label: t('tokenCard.sowsNext'), text: name(field.pickId) });
     }
     const pick = field.pickId ? src.recipeOf?.(field.pickId) : null;
     const seeds = pick ? cropTermsOf(pick).seeds : [];
@@ -482,9 +482,10 @@ function fieldCardLines(field, src) {
 }
 
 /**
- * The lifecycle lines as icon + short text, each with the sentence its hover gives. Every timer
- * and stuck reason is the timer writer's (`tokenTimers.js`), worded as the idle hover words it.
- * @returns {{ icon: string, text: string, tip: string, tone?: 'warning'|'danger' }[]}
+ * The lifecycle lines as icon + short text, each with the sentence its hover gives when that adds
+ * to the line. Every timer and stuck reason is the timer writer's (`tokenTimers.js`), worded as
+ * the idle hover words it.
+ * @returns {{ icon: string, text: string, tip?: string, tone?: 'warning'|'danger' }[]}
  */
 export function cardLifecycle(instance, def, src) {
     if (!instance || !def) return [];

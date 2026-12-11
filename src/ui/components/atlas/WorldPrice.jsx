@@ -122,7 +122,7 @@ export const CellTip = ({ cell }) => {
             <div data-world-tip-terrain className="text-white/70">{cell.terrain}</div>
             {price && (
                 <TipSection kind="requires" heading={t('worldMap.requires')} column>
-                    {price.skills.map(r => <SkillNeedLine key={r.skill} skillId={r.skill} need={r.need} best={r.have} tips={false} data-world-tip-skill={r.skill} />)}
+                    {price.skills.map(r => <SkillNeedLine key={r.skill} skillId={r.skill} need={r.need} best={r.have} data-world-tip-skill={r.skill} />)}
                 </TipSection>
             )}
             {price && (

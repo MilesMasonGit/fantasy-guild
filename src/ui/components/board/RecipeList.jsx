@@ -61,9 +61,12 @@ const OutputIcon = ({ out, dim = false, off = false }) => {
     return off ? <span data-grey="off" className="inline-flex shrink-0" style={{ filter: GREY_OFF }}>{icon}</span> : icon;
 };
 
-/** An output's hover: an item's full tooltip with `note` under it, else a built Token's name and `note`. */
+/**
+ * An output's hover: an item's full tooltip with `note` under it, else a built Token's name and
+ * `note`; a Token's name alone is beside it already, so with no note it has none.
+ */
 const OutputTip = ({ out, note = null, children }) => (out.tokenId
-    ? <Tooltip title={out.name} lines={note ? [note] : undefined}>{children}</Tooltip>
+    ? <Tooltip title={out.name} lines={note ? [note] : undefined} disabled={!note}>{children}</Tooltip>
     : <span {...itemTipProps(out.itemId, note)} className="inline-flex">{children}</span>);
 
 /**

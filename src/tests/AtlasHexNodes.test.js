@@ -349,7 +349,7 @@ describe('⭐ the hover box', () => {
         const cell = frontier();
         const { container } = render(React.createElement(CellTip, { cell }));
         const tip = container.querySelector('[data-world-tip]');
-        expect(tip.querySelector('[data-tip], [data-item-tip], [title]')).toBeNull();
+        expect(tip.querySelector('[data-tip]:not([data-tip=""]), [data-item-tip], [title]')).toBeNull();
         for (const r of cell.price.items) expect(tip.textContent).not.toContain(getItem(r.itemId).name);
         for (const id of cell.outputs) expect(tip.textContent).not.toContain(getItem(id)?.name || id);
     });

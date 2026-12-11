@@ -260,7 +260,7 @@ describe('RecipeList', () => {
         expect(input.getAttribute('data-cost-enough')).toBe('false');
         expect(input.querySelector('[data-item-bar-count]').textContent).toBe('×4');
         expect(input.querySelector('[data-cost-under="bank"]').textContent).toMatch(/^In bank: [\d,.k]+$/);
-        expect(input.querySelector('[data-item-bar]').getAttribute('data-item-tip')).toBe('item_blueberry');
+        expect(input.querySelector('[data-item-bar]').hasAttribute('data-item-tip')).toBe(false);
         // The level as the shared skill line: the best hero (12) meets Pie's 10.
         const level = p.querySelector('[data-recipe-panel-requires] [data-cost-line="skill"]');
         expect(level.getAttribute('data-recipe-panel-level')).toBe('10');
@@ -313,6 +313,19 @@ describe('RecipeList', () => {
         expect(onChoose).toHaveBeenCalledWith('r_roast');
     });
 
+    it('a built Token\'s output has no hover of its name, which stands beside it', () => {
+        registerRecipePools({
+            list_build: [{ id: 'r_list_build', name: 'Producer', levelRequirement: 1, inputs: [], outputs: [{ tokenId: 'fixture_producer', minQty: 1, maxQty: 1, chance: 100 }], durationMs: 3000, xp: 1 }]
+        });
+        const builder = { id: 'list_builder', name: 'List Builder', statements: [{ id: 'stm_build', keyword: KEYWORD.STATION, payload: { skill: 'list_build' } }] };
+        GameState.state.heroes = [{ ...hero('cook', 5), skills: { list_build: { level: 5, xp: 0 } } }];
+        render(React.createElement(RecipeList, { def: builder, heroes: GameState.state.heroes, workerId: 'cook', onChoose: () => {} }));
+        const output = panel().querySelector('[data-recipe-output="fixture_producer"]');
+        expect(output.querySelector('.whitespace-normal').textContent.length).toBeGreaterThan(0);
+        fireEvent.pointerEnter(output, { pointerType: 'mouse', clientX: 5, clientY: 5 });
+        expect(document.querySelector('[data-tooltip]')).toBeNull();
+    });
+
     it('an ingredient in the panel is its own link: a click on it opens its page and chooses nothing', () => {
         const onChoose = vi.fn();
         const onLookUp = vi.fn();
@@ -321,8 +334,9 @@ describe('RecipeList', () => {
         const line = panel().querySelector('[data-recipe-input="item_blueberry"]');
         expect(line.dataset.recipeInputLink).toBe('true');
         expect(line.getAttribute('role')).toBe('link');
-        // Its hover is the item's tooltip with the look-up words under it.
-        expect(line.querySelector('[data-item-bar]').getAttribute('data-item-note')).toContain('Encyclopedia');
+        // Its hover is the look-up words alone, not the item's tooltip.
+        expect(line.querySelector('[data-item-bar]').hasAttribute('data-item-tip')).toBe(false);
+        expect(line.querySelector('[data-item-bar]').getAttribute('data-tip')).toContain('Encyclopedia');
         fireEvent.click(line.querySelector('[data-item-bar]'));
         expect(onLookUp).toHaveBeenCalledWith('item_blueberry');
         expect(onChoose).not.toHaveBeenCalled();
