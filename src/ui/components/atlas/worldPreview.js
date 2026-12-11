@@ -5,7 +5,7 @@ import { HALL_CELL, CELL_STATE } from '../../../systems/world/frontier.js';
 import { STRICT_RINGS } from '../../../config/worldTablesShape.js';
 import { worldTables } from '../../../config/registries/worldTablesRegistry.js';
 import { CELL_LOOK } from './worldMapLayout.js';
-import { standingTokens, pictureKeyOf } from './worldView.js';
+import { placeNodes, pictureKeyOf } from './worldView.js';
 
 /**
  * What `WorldMap` draws for a world no game holds yet (`worldView`'s shape): the strict rings in
@@ -18,7 +18,7 @@ import { standingTokens, pictureKeyOf } from './worldView.js';
 export function previewView(world) {
     const tables = worldTables();
     const rings = Math.min(world.rings, STRICT_RINGS);
-    const tokens = standingTokens(world, world.cells.filter(c => c.ring <= rings));
+    const nodes = placeNodes(world, world.cells.filter(c => c.ring <= rings));
     const cells = world.cells.map(cell => ({
         id: cell.id,
         q: cell.q,
@@ -33,7 +33,7 @@ export function previewView(world) {
         shown: cell.ring <= rings,
         outputs: World.outputsOf(cell),
         price: null,
-        token: tokens.get(cell.id) ?? null,
+        nodes: nodes.get(cell.id) ?? [],
         regionId: null,
         // Every place lit: the screen shows what the world holds, not what the guild can reach.
         look: CELL_LOOK.SETTLED
