@@ -158,6 +158,25 @@ describe('the Starter Camp page', () => {
         expect(useEntityStore.getState().starterCamp.tokens).toEqual([{ typeId: T2, x: 300, y: 300 }]);
         expect(fetchMock).toHaveBeenCalledWith('/api/starter-camp', expect.objectContaining({ method: 'DELETE' }));
     });
+
+    it('a layout laid out on the start ground keeps its ground through the page and Sync, and says so', async () => {
+        const pending = { ...CAMP, ground: 'meadow_265' };
+        fetchMock.mockImplementation(async (url, options = {}) => ({
+            ok: true,
+            json: async () => (options.method === 'DELETE' ? { success: true } : { camp: pending, receivedAt: '2026-12-10T14:05:00.000Z' })
+        }));
+        useEntityStore.getState().setStarterCamp({ ...CAMP, banner: 'bg_meadow' });
+        const { findByText, getByText, container } = mount();
+        expect(container.querySelector('[data-camp-ground]').textContent).toContain('Not laid out on the start ground');
+        await findByText('Use this layout');
+        await act(async () => { fireEvent.click(getByText('Use this layout')); });
+        expect(useEntityStore.getState().starterCamp).toMatchObject({ ground: 'meadow_265', banner: 'bg_meadow' });
+        expect(container.querySelector('[data-camp-ground]').textContent).toContain('Laid out on the start ground (meadow_265)');
+        const written = syncPayload()['starterCamp.json'];
+        expect(written.ground).toBe('meadow_265');
+        setStarterCampForTests(JSON.parse(JSON.stringify(written)));
+        expect(authoredStarterCamp().ground).toBe('meadow_265');
+    });
 });
 
 describe('the Landmark flag on the Token editor', () => {
@@ -209,6 +228,12 @@ describe('the CMS route the game\'s dev button posts to', () => {
         expect(typeof got.body.receivedAt).toBe('string');
         await request('DELETE', '/api/starter-camp');
         expect((await request('GET', '/api/starter-camp')).body).toEqual({ camp: null });
+    });
+
+    it('keeps the ground a layout was laid out on', async () => {
+        await request('POST', '/api/starter-camp', { body: { camp: { ...CAMP, ground: 'meadow_265' } } });
+        expect((await request('GET', '/api/starter-camp')).body.camp.ground).toBe('meadow_265');
+        await request('DELETE', '/api/starter-camp');
     });
 
     it('refuses something that is not a Starter Camp', async () => {

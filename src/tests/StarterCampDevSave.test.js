@@ -4,7 +4,9 @@ import * as BoardState from '../systems/board/BoardState.js';
 import * as SpriteLayer from '../systems/board/SpriteLayer.js';
 import * as StarterCamp from '../systems/atlas/StarterCamp.js';
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
-import { saveLiveMatToCms, DEFAULT_CMS_URL } from '../ui/dev/starterCampDev.js';
+import { saveLiveMatToCms, openStartGround, DEFAULT_CMS_URL } from '../ui/dev/starterCampDev.js';
+import { EngineBootstrap } from '../systems/core/EngineBootstrap.js';
+import { START_GROUND_ID } from '../systems/atlas/StartGround.js';
 import { devPlaceToken } from '../ui/dev/qaTools.js';
 import { placeAt } from './fixtures/mat.js';
 import './fixtures/testTokens.js';
@@ -47,6 +49,23 @@ describe('Save this mat as the Starter Camp', () => {
         expect(result.ok).toBe(true);
         expect(result.message).toContain('1 Token');
         expect(result.message).toContain('Starter Camp page');
+        // Laid out somewhere else, it says the camp will not open on the start ground.
+        expect(JSON.parse(options.body).camp).not.toHaveProperty('ground');
+        expect(result.message).toContain('This mat is not the start ground');
+    });
+
+    it('a mat on the start ground posts the ground with the camp, and says so', async () => {
+        GameState.initNew();
+        InventoryManager.init();
+        SpriteLayer.init();
+        EngineBootstrap.createDefaultGameData();
+        expect(openStartGround().ok).toBe(true);
+        placeAt('fixture_producer', 600, 600);
+        const fetchFn = vi.fn(async () => okResponse({ success: true, tokens: 1, bank: 0 }));
+        const result = await saveLiveMatToCms({ cmsUrl: DEFAULT_CMS_URL, savedAt: 'then', fetchFn });
+        expect(JSON.parse(fetchFn.mock.calls[0][1].body).camp.ground).toBe(START_GROUND_ID);
+        expect(result.message).toContain('laid out on the start ground');
+        expect(result.message).not.toContain('This mat is not the start ground');
     });
 
     it('says plainly when the CMS is not running', async () => {

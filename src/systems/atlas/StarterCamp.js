@@ -15,6 +15,8 @@ import { emptyWater, readWater, sampleWater, fieldAt, SHAPE } from './WaterShape
 import { OUTCROP, outcropAt, stoneRecordOf, readStone, sampleStone } from './StoneShapes.js';
 import { HALL_CLEARING } from './Layout.js';
 import { mulberry32 } from './seededRandom.js';
+import { START_GROUND_ID, startGroundShift, isStartGround } from './StartGround.js';
+import { GameState } from '../../state/GameState.js';
 
 /**
  * The Starter Camp is content: the owner lays it out in the game, saves it with the QA panel's
@@ -22,9 +24,14 @@ import { mulberry32 } from './seededRandom.js';
  * `data/starterCamp.json` (`starterCampRegistry.js` loads it; the shape is `starterCampShape.js`).
  * Until there is one, a new game opens on the built-in camp ({@link builtInCamp}).
  *
+ * A camp laid out on the start ground (`StartGround.js`, the QA panel's "Open the start ground")
+ * says so ({@link isOnStartGround}) and opens on it, every Token on the cell it was placed on. Any
+ * other camp opens on a ground grown round its Tokens ({@link starterCampTerrain}).
+ *
  * The layout keeps its offset from the middle of the mat it was saved on: on a mat of another size
  * the whole camp moves so the two middles meet, and anything that would then stand off the edge is
- * pulled just inside it.
+ * pulled just inside it. A camp on the start ground moves with the ground instead: across by as
+ * much as the ground moved between the two mats, never up or down.
  */
 
 export const GUILD_HALL_TYPE = 'token_guild_hall';
@@ -69,6 +76,21 @@ export function isBuiltIn() {
     return !authoredStarterCamp();
 }
 
+/** Whether a camp was laid out on the start ground, so a new game opens on it. */
+export function isOnStartGround(camp = starterCamp()) {
+    return camp?.ground === START_GROUND_ID;
+}
+
+/** How far a camp's points move on the mat as it is now: with the start ground for a camp on it, else middle to middle. */
+function offsetOf(camp) {
+    if (isOnStartGround(camp)) {
+        return { dx: camp.mat ? startGroundShift(matW()) - startGroundShift(camp.mat.w) : 0, dy: 0 };
+    }
+    const here = centreOf(matW(), matH());
+    const saved = camp?.mat ? centreOf(camp.mat.w, camp.mat.h) : here;
+    return { dx: here.x - saved.x, dy: here.y - saved.y };
+}
+
 /**
  * Where each of a camp's Tokens stands on the mat as it is now: the Guild Hall first, then the
  * Tokens in the camp's order. A Token whose type does not exist is listed all the same (the boot
@@ -77,10 +99,8 @@ export function isBuiltIn() {
  * @returns {{typeId: string, x: number, y: number}[]}
  */
 export function placementsOf(camp = starterCamp()) {
-    const here = centreOf(matW(), matH());
-    const saved = camp?.mat ? centreOf(camp.mat.w, camp.mat.h) : here;
-    const dx = here.x - saved.x;
-    const dy = here.y - saved.y;
+    const saved = camp?.mat ? centreOf(camp.mat.w, camp.mat.h) : centreOf(matW(), matH());
+    const { dx, dy } = offsetOf(camp);
     const at = (typeId, p) => ({ typeId, ...MatPlacement.clampInside(typeId, { x: p.x + dx, y: p.y + dy }) });
     return [
         at(GUILD_HALL_TYPE, camp?.hall || saved),
@@ -339,9 +359,17 @@ export function layOnLiveBoard(camp = starterCamp()) {
     return laid;
 }
 
+/** Whether the Region the guild is in stands on the start ground, on the mat as it is now. */
+export function liveMatOnStartGround() {
+    const atlas = GameState.state?.atlas;
+    const terrain = atlas?.regions?.[atlas?.activeRegionId]?.terrain;
+    return isStartGround(terrain, { w: matW(), h: matH() });
+}
+
 /**
  * The live mat as a Starter Camp, for the dev button: the Guild Hall's point, every Token the
- * player placed (in arrival order, at its point) and the Bank. Spawned Tokens are left out (the
+ * player placed (in arrival order, at its point) and the Bank; and, when the mat is the start
+ * ground, that ground's id, so the ground goes with the Tokens. Spawned Tokens are left out (the
  * camp's own spawners make them again).
  *
  * @param {{savedAt?: string|null}} [options] when it was saved, as the caller reads the clock
@@ -364,6 +392,7 @@ export function campFromLiveMat({ savedAt = null } = {}) {
     for (const [itemId, entry] of Object.entries(InventoryManager.getAllItems() || {})) {
         bank[itemId] = entry?.quantity;
     }
-    const camp = normaliseStarterCamp({ savedAt, mat: { w: matW(), h: matH() }, hall, tokens, bank });
+    const ground = liveMatOnStartGround() ? START_GROUND_ID : null;
+    const camp = normaliseStarterCamp({ savedAt, mat: { w: matW(), h: matH() }, hall, tokens, bank, ground });
     return { camp, skipped };
 }

@@ -122,7 +122,15 @@ describe('the before / after list', () => {
             { itemId: 'item_stone', before: 20, after: 0 },
         ]);
         expect(diff.hall).toBeNull();
+        expect(diff.ground).toBeNull();
         expect(starterCampDiff(null, normaliseStarterCamp(CAMP)).added).toHaveLength(3);
+    });
+
+    it('names the ground when a camp moves onto the start ground or off it', () => {
+        const on = normaliseStarterCamp({ ...CAMP, ground: 'meadow_265' });
+        expect(starterCampDiff(normaliseStarterCamp(CAMP), on).ground).toEqual({ from: null, to: 'meadow_265' });
+        expect(starterCampDiff(on, normaliseStarterCamp(CAMP)).ground).toEqual({ from: 'meadow_265', to: null });
+        expect(starterCampDiff(on, on).ground).toBeNull();
     });
 });
 

@@ -52,11 +52,11 @@ const distance2 = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
  * What changes between two camps, for a change pack's review: Tokens paired by type (a Token at
  * the same point is unchanged; the rest of a type pair nearest first and count as moved; what is
  * left over was added or removed), every Bank line whose count differs (0 for none), and the Hall,
- * mat and banner when they differ. Either camp may be null (none yet).
+ * mat, banner and ground when they differ. Either camp may be null (none yet).
  *
  * @returns {{ added: object[], removed: object[], moved: {typeId, from, to}[], unchanged: number,
  *          bank: {itemId, before, after}[], hall: {from, to}|null, mat: {from, to}|null,
- *          banner: {from, to}|null }}
+ *          banner: {from, to}|null, ground: {from, to}|null }}
  */
 export function starterCampDiff(before, after) {
     const a = normaliseStarterCamp(before) || emptyStarterCamp();
@@ -101,5 +101,6 @@ export function starterCampDiff(before, after) {
         hall: pointChange(a.hall, b.hall),
         mat: pointChange(a.mat, b.mat),
         banner: (a.banner || null) === (b.banner || null) ? null : { from: a.banner || null, to: b.banner || null },
+        ground: (a.ground || null) === (b.ground || null) ? null : { from: a.ground || null, to: b.ground || null },
     };
 }

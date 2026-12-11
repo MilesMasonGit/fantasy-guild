@@ -7,7 +7,7 @@ import { CloseX } from './base/CloseX.jsx';
 import { AnimationStudioModal } from './dev/AnimationStudioModal.jsx';
 import { PerfDevSection } from '../dev/perf/PerfDevSection.jsx';
 import { EventsDevSection } from '../dev/EventsDevSection.jsx';
-import { saveLiveMatToCms, DEFAULT_CMS_URL } from '../dev/starterCampDev.js';
+import { saveLiveMatToCms, openStartGround, DEFAULT_CMS_URL } from '../dev/starterCampDev.js';
 import { settleNextPlaceOut } from '../dev/atlasGroundScene.js';
 import {
     PICKER_ROWS, itemChoices, tokenChoices, filterByName, giveAndSay, dropAndSay, devBankEveryKind, devFillBank, giveOldKitAndSay,
@@ -281,6 +281,14 @@ export const TestDashboard = /* @__PURE__ */ React.memo(() => {
                                 </button>
                                 <button className={buttonClass} onClick={onSaveCamp} disabled={saving} data-tip="Save this mat as the Starter Camp, to review on the CMS's Starter Camp page">
                                     Save camp to CMS
+                                </button>
+                                <button
+                                    className={buttonClass}
+                                    data-qa-open-start-ground
+                                    onClick={() => say(openStartGround().message)}
+                                    data-tip="Takes the guild to a new place on the start ground, empty but for the Guild Hall, to lay the Starter Camp out on"
+                                >
+                                    Open the start ground
                                 </button>
                             </div>
                             <label className="flex items-center gap-2 text-xs text-gi-text cursor-pointer select-none" data-tip="Lets the landmarks and the Tokens the camp laid be removed from their card (every Token can be dragged)">

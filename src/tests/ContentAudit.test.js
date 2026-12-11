@@ -82,6 +82,15 @@ describe('The content-integrity audit', () => {
         expect(hit.what).not.toContain('undefined');
     });
 
+    it('catches a Starter Camp laid out on a ground the game does not have, and not one on the start ground', () => {
+        const camp = (ground) => auditContent({ starterCamp: { ...campOf(), ground } }).filter(f => f.where === 'The Starter Camp');
+        const [hit] = camp('meadow_9');
+        expect(hit.what).toContain('"meadow_9"');
+        expect(hit.what).toContain('grows a ground of its own');
+        expect(camp('meadow_265')).toEqual([]);
+        expect(camp(undefined)).toEqual([]);
+    });
+
     it('treats an empty reference as "not set", not as broken', () => {
         // An unset field is how content says "this Token opens no Map". If
         // these counted, the real findings would drown in hundreds of lines.
