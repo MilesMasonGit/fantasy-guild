@@ -352,7 +352,11 @@ points:
   from its backup is ignored. `CatchUp.slotLoaded` then re-arms the undo and publishes
   `CATCH_UP_OFFERED_AGAIN`, before the load's own catch-up, so a new time away that shows replaces
   the summary on screen and keeps the undo, as a second absence does live. Return saves at once
-  without the mark (`CatchUp.keepCatchUp`), which rolls the copy away.
+  without the mark (`CatchUp.keepCatchUp`), which rolls the copy away. The away page's X
+  (`CatchUp.leaveForLater`) puts back both the save and the backup the load found
+  (`SaveManager.loadedBackup`, read before the end save rolls it): a browser sets the backup key
+  directly; the desktop build has no backup-only write, so `SaveFiles.writeSaveAndBackup` writes
+  the old backup as the save, then the save rolling it into the backup.
 
 The summary (items, level-ups, depletions other than enemies, wounds, breaks, fights, news) is counted from engine
 events while it plays (`CatchUp.js:29-46`).

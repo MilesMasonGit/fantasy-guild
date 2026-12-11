@@ -228,7 +228,16 @@ async function pump(slot, q) {
             let result;
             try {
                 if (job.kind === 'remove' || job.removeFirst) await backend.remove(slot);
-                if (job.kind === 'write') await backend.write(slot, job.text, { rollBackup: job.rollBackup });
+                if (job.kind === 'write' && job.backup != null) {
+                    // The app writes a backup only by rolling the save over it: the backup's text
+                    // goes in as the save first, then the save itself rolls it into the backup.
+                    // ⚠️ Between the two the save file holds the backup's text and the backup what
+                    // it held before: the away page's X has the game as left there, never lost.
+                    await backend.write(slot, job.backup, { rollBackup: false });
+                    await backend.write(slot, job.text, { rollBackup: true });
+                } else if (job.kind === 'write') {
+                    await backend.write(slot, job.text, { rollBackup: job.rollBackup });
+                }
                 result = { ok: true };
             } catch (error) {
                 console.error(`[SaveFiles] Slot ${slot}: the ${job.kind} failed:`, error);
@@ -262,7 +271,10 @@ function enqueue(slot, job) {
             // the backup still keeps it (a damaged save is never rolled over the good backup it
             // was loaded from), and one that was to roll still rolls it (the game as left reaches
             // the backup, which an unanswered summary then keeps).
-            if (waiting.kind === 'write') job.rollBackup = waiting.rollBackup;
+            if (waiting.kind === 'write') {
+                job.rollBackup = waiting.rollBackup;
+                job.backup ??= waiting.backup;
+            }
         }
     }
     const result = new Promise(resolve => job.waiters.push(resolve));
@@ -279,6 +291,15 @@ function enqueue(slot, job) {
 export function writeSave(slot, text, { rollBackup = true } = {}) {
     copies.set(slot, { text, unreadable: false });
     return enqueue(slot, { kind: 'write', text, rollBackup, removeFirst: false, waiters: [] });
+}
+
+/**
+ * Write the slot's save with `backup` as its backup (both whole texts), the backup there before
+ * let go. Resolves `{ ok, error }`, never rejects.
+ */
+export function writeSaveAndBackup(slot, text, backup) {
+    copies.set(slot, { text, unreadable: false });
+    return enqueue(slot, { kind: 'write', text, backup, rollBackup: true, removeFirst: false, waiters: [] });
 }
 
 /** Remove the slot's save and its backup. Resolves `{ ok, error }`, never rejects. */

@@ -69,7 +69,9 @@ let running = false;
 let last = null;
 /**
  * The save to go back to if the player turns the last shown catch-up down: `{ slot, json, savedAt,
- * check }`, `savedAt` when that game was left (epoch ms), `check` its fingerprint once taken.
+ * check, backup }`, `savedAt` when that game was left (epoch ms), `check` its fingerprint once
+ * taken, `backup` the slot's backup as the load found it (null if none was known), which the X
+ * puts back.
  */
 let undo = null;
 /**
@@ -132,7 +134,7 @@ export function undoLast() {
 export function leaveForLater() {
     if (!restoring) {
         restoring = (undo
-            ? writeUndoBack(() => SaveManager.restoreAndReturnToTitle(undo.slot, undo.json))
+            ? writeUndoBack(() => SaveManager.restoreAndReturnToTitle(undo.slot, undo.json, { backup: undo.backup }))
             : keepAndLeave()
         ).finally(() => { restoring = null; });
     }
@@ -444,6 +446,8 @@ function enterQuiet(startMs) {
  *        it read). Without it, the game as it stands before playing, which is then written to the
  *        slot first, dated `savedAt`. Kept, and written, only for a catch-up that shows and saves,
  *        in a game with a slot.
+ * @param {string|null} [options.backupBefore]  the slot's backup as the load found it, put back by
+ *        the away page's X (`leaveForLater`)
  * @param {() => Promise<void>} [options.yieldFn]
  * @param {boolean} [options.news]  hear the news for the banners and stubs (`summary.news`); a test
  *        turns it off to show the game plays the same either way
@@ -462,6 +466,7 @@ export async function run({
     save = true,
     reset = true,
     before = null,
+    backupBefore = null,
     yieldFn = yieldToEventLoop,
     news = true,
     minAwayMs = 0
@@ -482,7 +487,7 @@ export async function run({
     const slot = SaveManager.currentSlot;
     let keep = null;
     if (save && result.show && slot !== null && slot !== undefined) {
-        keep = { slot, json: before ?? GameState.serializeJson(result.savedAt), savedAt: result.savedAt };
+        keep = { slot, json: before ?? GameState.serializeJson(result.savedAt), savedAt: result.savedAt, backup: backupBefore };
         // ⚠️ From the live game (a sleeping PC) the slot holds only the last autosave, and nothing
         // is saved until the end: written now, a window closed while this plays keeps what was done
         // since. Dated when the time away began; dated now, the next load would play none of it.
