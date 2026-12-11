@@ -108,10 +108,10 @@ export function sheetGridOf(rel) {
  * on the mat. A Token's art may be any sprite the CMS points it at — the
  * stress boards' fixture Tokens wear skill icons, two real Tokens borrow
  * playmat art — so that is everything except the UI's own chrome. Flags are
- * the one UI sprite on the mat.
+ * the one UI sprite on the mat; the coins are an item, outlined where a price is.
  */
 export function isOutlined(rel) {
-    if (/^assets\/ui\/u_flag_/i.test(rel)) return true;
+    if (/^assets\/ui\/u_(flag|coin)_/i.test(rel)) return true;
     return !/^assets\/ui\//i.test(rel);
 }
 
