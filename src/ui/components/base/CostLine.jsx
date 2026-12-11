@@ -52,13 +52,13 @@ const WordsWithNumber = ({ text, mark, number }) => {
     );
 };
 
-/** The plain line under a bar: words and a short number, the exact number in the game's tooltip. */
-const UnderLine = ({ textKey, short, exact, kind }) => {
+/** The plain line under a bar: words and a short number, the exact number in the game's tooltip unless `tip` is false. */
+const UnderLine = ({ textKey, short, exact, kind, tip = true }) => {
     const mark = '\u0001';
     return (
         <div
             data-cost-under={kind}
-            data-tip={t(textKey, { amount: exact })}
+            data-tip={tip ? t(textKey, { amount: exact }) : undefined}
             className="ui-text-small leading-tight pt-0.5 tabular-nums"
             style={{ color: COST_UNDER_WORDS, paddingLeft: UNDER_INDENT_PX }}
         >
@@ -98,9 +98,10 @@ export const ItemCostLine = ({ itemId, need, have, note, onInspect, onClick, bad
 /**
  * A skill requirement: the skill's icon and name and the level needed, outlined blue when a hero
  * meets it and greyed when not; "Best hero: 12" under it while `SHOW_BEST_HERO`. `best` is the
- * highest level among the heroes who count.
+ * highest level among the heroes who count. `tips` false drops its hovers, for a line inside a
+ * hover box.
  */
-export const SkillNeedLine = ({ skillId, need, best, ...rest }) => {
+export const SkillNeedLine = ({ skillId, need, best, tips = true, ...rest }) => {
     const met = best >= need;
     const look = met ? COST_LOOK.met : COST_LOOK.unmet;
     const name = getSkill(skillId)?.name || skillId;
@@ -112,13 +113,13 @@ export const SkillNeedLine = ({ skillId, need, best, ...rest }) => {
                 name={met ? name : <span style={{ color: look.name }}>{name}</span>}
                 icon={met ? icon : <span data-grey="off" className="inline-flex" style={{ filter: GREY_OFF }}>{icon}</span>}
                 countText={<span style={{ color: COST_NUMBER }}>{t('costLine.level', { level: need })}</span>}
-                title={name}
+                title={tips ? name : null}
                 size="sm"
                 wrap
                 style={barStyle(look)}
             />
             {SHOW_BEST_HERO && (
-                <UnderLine textKey="costLine.bestHero" kind="best" short={countShort(best)} exact={countFull(best)} />
+                <UnderLine textKey="costLine.bestHero" kind="best" short={countShort(best)} exact={countFull(best)} tip={tips} />
             )}
         </div>
     );

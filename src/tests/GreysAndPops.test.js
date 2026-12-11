@@ -10,7 +10,7 @@ import { buildFloat } from '../ui/components/board/fx/fightFloats.js';
 import { MOMENT } from '../ui/components/combat/fightWatch.js';
 import { LANDED_TONE } from '../ui/components/combat/hitLook.js';
 import { GREY_REST, GREY_OFF } from '../ui/utils/greys.js';
-import { LOOK_FILTER, CELL_LOOK } from '../ui/components/atlas/worldMapLayout.js';
+import { LOOK_FILTER, CELL_LOOK, HALF_COLOUR } from '../ui/components/atlas/worldMapLayout.js';
 import { setDrawingPaused } from '../ui/components/board/frameClock.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
 
@@ -48,9 +48,11 @@ describe('the two greys', () => {
         expect(protectedToken).not.toContain('opacity');
     });
 
-    it('a far map place wears the off grey; a ring-1 place the guild cannot pay for keeps its own darkening', () => {
+    it('a map place the guild cannot settle yet wears the off grey; one it can settle now, half colour', () => {
         expect(LOOK_FILTER[CELL_LOOK.GREY]).toBe(GREY_OFF);
-        expect(LOOK_FILTER[CELL_LOOK.DARK]).toBe('brightness(0.5)');
+        expect(LOOK_FILTER[CELL_LOOK.READY]).toBe(HALF_COLOUR);
+        expect(HALF_COLOUR).toMatch(/^saturate\(0\.\d+\)$/);
+        expect(Object.keys(LOOK_FILTER).sort()).toEqual([CELL_LOOK.GREY, CELL_LOOK.READY, CELL_LOOK.SETTLED].sort());
     });
 
     // Each place the two greys replaced: it names the shared grey and greys by nothing of its own.

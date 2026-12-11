@@ -176,12 +176,12 @@ describe('⭐ settling behind a ring star', () => {
 });
 
 describe('the world map reads a locked ring', () => {
-    it('a frontier cell behind a ring star is darkened however rich the guild, with its star named; bought, it is ready', () => {
+    it('a frontier cell behind a ring star is in the off grey however rich the guild, with its star named; bought, it is ready', () => {
         const { next } = ringTwoFrontier();
         meet(next);
         let cell = worldView().cells.find(c => c.id === next.id);
         expect(cell.price.met).toBe(true);
-        expect(cell.look).toBe(CELL_LOOK.DARK);
+        expect(cell.look).toBe(CELL_LOOK.GREY);
         expect(cell.lock).toEqual({ ring: 2, stars: [{ id: 'star_ring_2', name: 'Ring 2 Star' }] });
         expect(lockWords(cell.lock)).toBe("Light the Guild Hall's Ring 2 Star star to settle here");
 
