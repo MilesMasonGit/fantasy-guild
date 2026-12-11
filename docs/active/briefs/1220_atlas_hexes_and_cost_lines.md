@@ -71,6 +71,15 @@ day. Tickets T-948 to T-952.*
 - **Recipe card ingredients are full cost lines**, and the ingredient pills there are gone.
 - **The Best hero line** under a skill requirement is **kept**.
 
+**Owner, after the eye1210-19 build (2026-12-10, late):**
+- **Three hex states:** settled in full colour; could be settled at half colour; cannot be settled in greyscale. The flashing on could-be-settled hexes goes.
+- **Up to four node sprites** on a hex, in a 2 × 2 layout (this amends ruling 2's three).
+- **The hover box** (this amends ruling 3):
+  - **Requires** becomes **Requires Skill**, drawn with the skill-requirement bar.
+  - **Price** becomes **Settling Costs**: sprites with the amount needed at the bottom of each sprite.
+  - **Yields** comes last, each sprite with a white outline.
+- **No hover tooltips on item bars anywhere**: cost lines, loot tables and the rest. The amount must not flicker when its short and full forms are the same (T-980).
+
 ## Read first
 
 - **Project docs:** `CLAUDE.md`, `docs/reference/TESTING.md`, `docs/reference/ARCHITECTURE.md`, `docs/reference/TERMS.md`.

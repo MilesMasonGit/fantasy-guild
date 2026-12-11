@@ -26,7 +26,7 @@ here.
 - **Before closing a batch**: the merge gate in
   [`docs/reference/TESTING.md`](TESTING.md) (tests, bench, cycles).
 
-**Next free number: T-980**
+**Next free number: T-986**
 
 ---
 
@@ -353,6 +353,12 @@ The findings' full write-ups are in `docs/active/review/D1_the_mat.md` to `D4_sc
 | T-977 | P4 | open | *For: director.* **The title panel's Load view is 629.1 px tall** (director 2026-12-10), so its bottom edge lands between pixels. Snap it to a whole pixel. | director 2026-12-10 |
 | T-978 | P3 | open | *For: director.* **Settings opened from the title shows guild options** (director 2026-12-10): the Game tab still offers the guild name and Limes's lessons when no guild is loaded. Hide them there. | director 2026-12-10 |
 | T-979 | P3 | open | *For: director.* **Retire the grow-around-Tokens start ground after the owner's Sync** (director 2026-12-10, brief 1230 A2 follow-up): ground F is stored, but new games keep today's grown start until the owner's re-laid camp is Synced, because 7 of today's 17 starter Tokens would stand in water on F. After that Sync, remove `starterCampTerrain` and the old path. | director 2026-12-10 |
+| T-980 | P2 | open | *For: director.* **No tooltips on item bars, and no flicker** (owner 2026-12-10, late): no item bar anywhere shows a hover tooltip (cost lines, loot tables and so on). This amends brief 1170 O4's 'item tooltips everywhere' for bars. An amount whose short and full forms are the same must not crossfade. | owner 2026-12-10 (via director) |
+| T-981 | P3 | open | *For: director.* **Extra tooltips go** (owner 2026-12-10, late): tooltips that only repeat what is already shown go, for example the name-only tooltips in the Atlas hex inspect panel. Sweep for others. | owner 2026-12-10 (via director) |
+| T-982 | P2 | open | *For: director.* **The live title mat does not show in the desktop build** (owner 2026-12-10, late, brief 1240): the menu shows over nothing. Under diagnosis. | owner 2026-12-10 (via director) |
+| T-983 | P3 | open | *For: director.* **The away page changes** (owner 2026-12-10, late; amends brief 1190): its X returns to the main menu, so the player decides whether to come back later; the time-passed circle moves onto the load slot, off the away page; items become the middle column. | owner 2026-12-10 (via director) |
+| T-984 | P4 | open | *For: director.* **Wider Foundation entries in the Shop** (owner 2026-12-10, late): long item names must not break across two lines. | owner 2026-12-10 (via director) |
+| T-985 | P3 | open | *For: director.* **Item info gets shorter** (owner 2026-12-10, late; amends brief 1040): the long 'Used in' lists are removed, and lines like 'Carried one at a time in the drink slot' are removed. | owner 2026-12-10 (via director) |
 | T-946 | P2 | open (brief 1210) | *For: director.* **One hover at a time, and it only moves with the cursor** (owner 2026-12-09): when loot lies over a Token (or any two hoverable things overlap), only the top one shows its hover; and the hover target changes **only when the cursor moves**, so a hero idling across a hovered Token doesn't steal the hover. | owner 2026-12-09 (feedback) |
 | T-929 | P2 | open (brief 1190) | *For: director.* **While you were away: the layout**: three columns, with level-ups and fights in their own column in the centre; level-ups grouped under a subheader per hero who levelled. | owner 2026-12-09 (feedback batch) |
 | T-930 | P2 | open (brief 1190) | *For: director.* **While you were away: time away**: read '24H', not '1D 0H' (no '0H'); a ring that fills with the time accumulated. | owner 2026-12-09 (feedback batch) |
