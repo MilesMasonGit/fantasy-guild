@@ -365,16 +365,16 @@ export const SHOP_ART_PX = 128;
 const ICON_PX = 32;
 /** At most three price lines, one under another: the longest price any Token asks. */
 const MAX_PRICE_LINES = 3;
+/** One cost line on a card: its bar with the name on one row (46 px) and its In bank line under it. */
+const COST_LINE_PX = 66;
 /**
- * One cost line on a card: its bar with the name run onto a second row (54 px) and its In bank line
- * under it. A card is 204 px inside, so a name over 82 px (Oak Wood) takes two rows.
+ * Every card is exactly this size: wide enough for a cost line's name to stay on one row up to
+ * 140 px (Oak Wood, Copper Ingot, Mythril Ingot; a longer one is cut short rather than taking a
+ * second row the card has no room for); tall enough for the name, the Token, the skill icons and
+ * three cost lines.
+ * ⚠️ 278 is the widest that still shows four cards across at 1366 x 768 and all six at 1920 x 1080.
  */
-const COST_LINE_PX = 74;
-/**
- * Every card is exactly this size: wide enough for a cost line's name to break between words, not
- * inside one; tall enough for the name, the Token, the skill icons and three cost lines.
- */
-export const SHOP_CARD_W = 220;
+export const SHOP_CARD_W = 278;
 export const SHOP_CARD_H = 24 + SHOP_ART_PX + ICON_PX + (COST_LINE_PX * MAX_PRICE_LINES + 4 * (MAX_PRICE_LINES - 1)) + 3 * 4 + 16;
 /** How far an arrow press scrolls the row: two cards and their gaps. */
 const SHOP_SCROLL_STEP_PX = (SHOP_CARD_W + 8) * 2;
@@ -505,7 +505,7 @@ const PriceGrid = ({ price }) => {
     const { lines, hidden } = shownPrice(price);
     return (
         <div data-shop-price className="flex flex-col gap-1 min-h-0">
-            {lines.map(p => <ItemCostLine key={p.itemId} itemId={p.itemId} need={p.need} have={p.have} />)}
+            {lines.map(p => <ItemCostLine key={p.itemId} itemId={p.itemId} need={p.need} have={p.have} wrap={false} />)}
             {hidden.length > 0 && <MorePill lines={hidden} />}
         </div>
     );

@@ -596,10 +596,19 @@ describe('Shop layout', () => {
         expect(view.container.querySelector('[data-shop-pill]')).toBeNull();
     });
 
-    it('is sized for three cost lines under the Token: wider and taller than the old pill card', () => {
-        expect(SHOP_CARD_W).toBe(220);
-        expect(SHOP_CARD_H).toBe(442);
+    it('is wide enough for a price name on one row, and only as tall as three one-row cost lines need', () => {
+        expect(SHOP_CARD_W).toBe(278);
+        expect(SHOP_CARD_H).toBe(418);
         expect(Number.isInteger(SHOP_CARD_W) && Number.isInteger(SHOP_CARD_H)).toBe(true);
+    });
+
+    it('a price line keeps its name on one row: cut short, never run onto a second', () => {
+        const view = mountDrawer();
+        for (const line of view.container.querySelectorAll('[data-shop-price] [data-cost-line="item"]')) {
+            expect(line.querySelector('[data-item-bar-name]').className).toContain('truncate');
+            expect(line.querySelector('[data-item-bar-name]').className).not.toContain('break-words');
+        }
+        expect(view.container.querySelectorAll('[data-shop-price] [data-cost-line="item"]').length).toBeGreaterThan(0);
     });
 
     it('has arrow buttons left and right, and no visible scrollbar', () => {

@@ -70,10 +70,10 @@ const UnderLine = ({ textKey, short, kind }) => {
 /**
  * An item cost: sprite, name and the amount needed (short, exact on hover), outlined green when the
  * Bank has enough and red when not; "In bank: 1k" under it. `note` is the bar's hover sentence, for
- * what the line cannot show (a click's hint). `onInspect` and `onClick` as the bar's. Coins are an
- * item like any other here.
+ * what the line cannot show (a click's hint). `onInspect` and `onClick` as the bar's. `wrap` false
+ * cuts a long name short instead of giving it a second row. Coins are an item like any other here.
  */
-export const ItemCostLine = ({ itemId, need, have, note, onInspect, onClick, badge, ...rest }) => {
+export const ItemCostLine = ({ itemId, need, have, note, onInspect, onClick, badge, wrap = true, ...rest }) => {
     const enough = have >= need;
     const look = enough ? COST_LOOK.enough : COST_LOOK.short;
     return (
@@ -86,7 +86,7 @@ export const ItemCostLine = ({ itemId, need, have, note, onInspect, onClick, bad
                 title={note}
                 badge={badge}
                 size="sm"
-                wrap
+                wrap={wrap}
                 onInspect={onInspect}
                 onClick={onClick}
                 style={barStyle(look)}
