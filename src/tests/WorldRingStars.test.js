@@ -176,12 +176,12 @@ describe('⭐ settling behind a ring star', () => {
 });
 
 describe('the world map reads a locked ring', () => {
-    it('a frontier cell behind a ring star is in the off grey however rich the guild, with its star named; bought, it is ready', () => {
+    it('a frontier cell behind a ring star is in half colour all the same (it is in reach), with its star named; bought, the lock goes', () => {
         const { next } = ringTwoFrontier();
         meet(next);
         let cell = worldView().cells.find(c => c.id === next.id);
         expect(cell.price.met).toBe(true);
-        expect(cell.look).toBe(CELL_LOOK.GREY);
+        expect(cell.look).toBe(CELL_LOOK.REACH);
         expect(cell.lock).toEqual({ ring: 2, stars: [{ id: 'star_ring_2', name: 'Ring 2 Star' }] });
         expect(lockWords(cell.lock)).toBe("Light the Guild Hall's Ring 2 Star star to settle here");
 
@@ -189,7 +189,7 @@ describe('the world map reads a locked ring', () => {
         GuildUpgradeManager.purchase('star_ring_2');
         cell = worldView().cells.find(c => c.id === next.id);
         expect(cell.lock).toBeNull();
-        expect(cell.look).toBe(CELL_LOOK.READY);
+        expect(cell.look).toBe(CELL_LOOK.REACH);
         // A settled cell carries no lock; ring 1 never does.
         for (const c of worldView().cells.filter(x => x.ring <= 1)) expect(c.lock, c.id).toBeNull();
     });

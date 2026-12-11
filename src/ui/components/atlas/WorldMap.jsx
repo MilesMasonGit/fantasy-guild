@@ -27,7 +27,7 @@ import { panDrag } from '../../utils/panDrag.js';
  * wheel moves it around.
  *
  * Cell looks (`worldMapLayout.cellLook`), on the tile and the nodes on it alike: settled in full
- * colour, a cell the guild can settle now in half colour, any other in the off grey; the pointer
+ * colour, a cell in reach (beside the guild's land, paid for or not) in half colour, any other in the off grey; the pointer
  * over any cell shows it in full colour with a white outline.
  */
 
@@ -402,7 +402,7 @@ const HitAreas = ({ cells, onSelect, onHover, dropClick }) => (
                         data-world-cell={cell.id}
                         data-world-state={cell.state}
                         data-world-look={cell.look}
-                        data-world-ready={cell.look === CELL_LOOK.READY || undefined}
+                        data-world-reach={cell.look === CELL_LOOK.REACH || undefined}
                         points={tilePoints({ withSide: true })}
                         transform={`translate(${x} ${y})`}
                         fill="transparent"
@@ -544,12 +544,12 @@ export const WorldMap = ({ view, selectedId = null, onSelect, reserve = NO_RESER
 
 const DEMO_CELLS = [
     { id: 'demo_settled', q: 0, kit: 'woodland', look: CELL_LOOK.SETTLED, here: true, outputs: ['item_oak_wood'] },
-    { id: 'demo_ready', q: 2, kit: 'highland', look: CELL_LOOK.READY, outputs: ['item_copper_ore', 'item_stone', 'item_coal', 'item_clay'] },
+    { id: 'demo_reach', q: 2, kit: 'highland', look: CELL_LOOK.REACH, outputs: ['item_copper_ore', 'item_stone', 'item_coal', 'item_clay'] },
     { id: 'demo_grey', q: 4, kit: 'riverside', look: CELL_LOOK.GREY, outputs: ['item_iron_ore', 'item_fir_wood'] },
     { id: 'demo_hover', q: 6, kit: 'wetland', look: CELL_LOOK.GREY, outputs: ['item_iron_ore'] }
 ].map(c => ({ ...c, r: -c.q / 2, ring: 1, nodes: [], name: c.kit, terrain: c.kit, price: { items: [], skills: [], met: true } }));
 
-/** The style sheet's sample: settled and glowing, ready (half colour), the off grey, and one under the pointer. */
+/** The style sheet's sample: settled and glowing, in reach (half colour), the off grey, and one under the pointer. */
 export const WorldCellDemo = () => {
     const w = (DEMO_CELLS.length * 1.5 + 0.5) * HEX_R * ART_SCALE;
     const h = (TILE_H + 8) * ART_SCALE;

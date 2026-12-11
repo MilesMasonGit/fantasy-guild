@@ -157,7 +157,7 @@ export function worldView() {
             camps: camps.get(cell.id) ?? [],
             regionId
         };
-        shaped.look = cellLook(shaped, { ringOpen: () => !shaped.lock });
+        shaped.look = cellLook(shaped);
         return shaped;
     });
     return { seed: world.seed, world, rings, ropeRing: rope, cells, here, pictureKey: pictureKeyOf(world.seed, rings, cells, rope) };
