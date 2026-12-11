@@ -1,0 +1,94 @@
+{
+ "menu_1366": {
+  "view": "menu",
+  "width": 656,
+  "height": 705,
+  "left": 64,
+  "top": 31,
+  "bottom": 736,
+  "fits": true
+ },
+ "menu_1920": {
+  "view": "menu",
+  "width": 656,
+  "height": 705,
+  "left": 64,
+  "top": 187,
+  "bottom": 892,
+  "fits": true
+ },
+ "load_1366": {
+  "view": "load",
+  "width": 656,
+  "height": 665,
+  "left": 64,
+  "top": 51,
+  "bottom": 716,
+  "fits": true,
+  "slots": [
+   {
+    "name": "The Lantern Company",
+    "needs": 0,
+    "room": 344,
+    "cut": false
+   },
+   {
+    "name": "Brotherhood of the Ember",
+    "needs": 0,
+    "room": 344,
+    "cut": false
+   },
+   {
+    "name": "WWWWWWWWWWWWWWWWWWWWWWWW",
+    "needs": 0,
+    "room": 344,
+    "cut": true
+   }
+  ],
+  "namesNeed": {
+   "The Guild (9)": 120,
+   "Old Road Guild (14)": 194,
+   "The Lantern Company (19)": 282,
+   "Wardens of the Old Road (23)": 328,
+   "Brotherhood of the Ember (24)": 341,
+   "WWWWWWWWWWWWWWWWWWWWWWWW (24)": 422
+  }
+ },
+ "load_1920": {
+  "view": "load",
+  "width": 656,
+  "height": 665,
+  "left": 64,
+  "top": 207,
+  "bottom": 872,
+  "fits": true,
+  "slots": [
+   {
+    "name": "The Lantern Company",
+    "needs": 0,
+    "room": 344,
+    "cut": false
+   },
+   {
+    "name": "Brotherhood of the Ember",
+    "needs": 0,
+    "room": 344,
+    "cut": false
+   },
+   {
+    "name": "WWWWWWWWWWWWWWWWWWWWWWWW",
+    "needs": 0,
+    "room": 344,
+    "cut": true
+   }
+  ],
+  "namesNeed": {
+   "The Guild (9)": 120,
+   "Old Road Guild (14)": 194,
+   "The Lantern Company (19)": 282,
+   "Wardens of the Old Road (23)": 328,
+   "Brotherhood of the Ember (24)": 341,
+   "WWWWWWWWWWWWWWWWWWWWWWWW (24)": 422
+  }
+ }
+}

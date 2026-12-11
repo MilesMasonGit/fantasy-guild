@@ -10,7 +10,11 @@ import { TITLE_LOGO_SRC, fitScale } from './titleArt.js';
  * screen, and leaves the mat's middle clear.
  */
 export const LANDING_PANEL = Object.freeze({
-    widthPx: 480,
+    /**
+     * One width for the menu and the slots: a 24-letter guild name in words fits its slot row
+     * beside the away ring and the Load button (only a name of the widest letters is cut).
+     */
+    widthPx: 656,
     leftPx: 64,
     /** Room the panel keeps from the screen's top and foot; on a short screen the panel scrolls. */
     marginPx: 24,
