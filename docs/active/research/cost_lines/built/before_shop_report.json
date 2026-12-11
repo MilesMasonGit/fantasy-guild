@@ -1,0 +1,30 @@
+{
+  "1920x1080": {
+    "drawerTop": 615,
+    "drawerHeight": 465,
+    "windowHeight": 1080,
+    "coveredPct": 43.1,
+    "listWidth": 1732,
+    "cards": 6,
+    "card": {
+      "width": 184,
+      "height": 280
+    },
+    "fullyVisible": 6,
+    "problems": []
+  },
+  "1366x768": {
+    "drawerTop": 303,
+    "drawerHeight": 465,
+    "windowHeight": 768,
+    "coveredPct": 60.5,
+    "listWidth": 1178,
+    "cards": 6,
+    "card": {
+      "width": 184,
+      "height": 280
+    },
+    "fullyVisible": 6,
+    "problems": []
+  }
+}
