@@ -21,6 +21,13 @@ import { SaveFolderButton, useSaveFilesWatch } from '../components/title/SaveFol
 import { t } from '../../i18n/index.js';
 import { onPoll } from '../components/board/frameClock.js';
 
+/**
+ * A slot's name line, a whole pixel tall: `text-sm`'s own line height at the game's 18 px is
+ * 25.7 px, which left the Load panel's foot between pixels. The slot buttons' `text-xs` gets
+ * `leading-[22px]` for the same reason (21.3 px), so their frames sit on whole pixels.
+ */
+const SLOT_NAME_LINE = 'leading-[26px]';
+
 /** A save slot's row: no box (UI_STYLE "rows are never boxed"); the list draws faint lines between. */
 const ROW = 'relative flex items-center px-2 py-3 w-full';
 const HOVER_ROW = 'hover:outline-2 hover:outline-solid hover:-outline-offset-2 hover:outline-[var(--color-ui-white)]';
@@ -50,7 +57,7 @@ function useSlotMessage(active) {
 export const AWAY_REPLACES_LAST_SAVED = true;
 
 /** A slot's away ring, whole CSS pixels: as tall as the slot's two lines of words and its stats. */
-export const SLOT_RING = Object.freeze({ SIZE: 60, STROKE: 6 });
+export const SLOT_RING = Object.freeze({ SIZE: 52, STROKE: 5 });
 
 /** The panel's two views: the menu, and the three slots (Load). */
 const VIEW = Object.freeze({ MENU: 'menu', LOAD: 'load' });
@@ -167,17 +174,17 @@ export const SlotSelectionModal = ({ isOpen, onSelect, onOpenSettings }) => {
                     <div className="text-red-400 ui-text-body font-bold uppercase tracking-widest flex items-center gap-1 mr-1">
                         <AlertTriangle size={14} /> {t('titleScreen.deleteConfirm')}
                     </div>
-                    <KitButton tone={KIT_BUTTON_TONE.DANGER} onClick={() => handleDelete(index)} buttonClassName="py-1 px-3 text-xs">
+                    <KitButton tone={KIT_BUTTON_TONE.DANGER} onClick={() => handleDelete(index)} buttonClassName="py-1 px-3 text-xs leading-[22px]">
                         {t('common.confirm')}
                     </KitButton>
-                    <KitButton tone={KIT_BUTTON_TONE.PLAIN} onClick={() => setDeleteAttemptIndex(null)} className="ml-1 mr-1" buttonClassName="py-1 px-3 text-xs">
+                    <KitButton tone={KIT_BUTTON_TONE.PLAIN} onClick={() => setDeleteAttemptIndex(null)} className="ml-1 mr-1" buttonClassName="py-1 px-3 text-xs leading-[22px]">
                         {t('common.cancel')}
                     </KitButton>
                 </>
             ) : (
                 <>
                     {load && (
-                        <KitButton onClick={() => handleSelect(index)} buttonClassName="gap-2 py-1.5 px-5 tracking-widest uppercase text-xs">
+                        <KitButton onClick={() => handleSelect(index)} buttonClassName="gap-2 py-1.5 px-5 tracking-widest uppercase text-xs leading-[22px]">
                             <Play size={14} /> {t('titleScreen.load')}
                         </KitButton>
                     )}
@@ -205,10 +212,10 @@ export const SlotSelectionModal = ({ isOpen, onSelect, onOpenSettings }) => {
             return (
                 <div key={index} data-save-slot={slotNumber} data-slot-state="empty" className={cn(ROW, 'gap-3', HOVER_ROW)}>
                     <div className="flex flex-col min-w-0">
-                        <span className="text-gray-400 font-bold uppercase tracking-widest text-sm">{t('titleScreen.slotEmpty', { n: slotNumber })}</span>
+                        <span className={`text-gray-400 font-bold uppercase tracking-widest text-sm ${SLOT_NAME_LINE}`}>{t('titleScreen.slotEmpty', { n: slotNumber })}</span>
                         <span className="ui-text-body text-gray-500 uppercase tracking-widest">{t('titleScreen.noSave')}</span>
                     </div>
-                    <KitButton onClick={() => setNewGameSlot(index)} className="ml-auto mr-1 shrink-0" buttonClassName="gap-2 py-1.5 px-4 tracking-widest uppercase text-xs" data-slot-new-game>
+                    <KitButton onClick={() => setNewGameSlot(index)} className="ml-auto mr-1 shrink-0" buttonClassName="gap-2 py-1.5 px-4 tracking-widest uppercase text-xs leading-[22px]" data-slot-new-game>
                         <Plus size={16} /> {t('titleScreen.newGame')}
                     </KitButton>
                 </div>
@@ -219,7 +226,7 @@ export const SlotSelectionModal = ({ isOpen, onSelect, onOpenSettings }) => {
             return (
                 <div key={index} data-save-slot={slotNumber} data-slot-state="damaged" className={cn(ROW, 'gap-3', rowLook)}>
                     <div className="flex flex-col min-w-0">
-                        <span className="text-red-400 font-bold uppercase tracking-widest text-sm">{t('titleScreen.slotDamaged', { n: slotNumber })}</span>
+                        <span className={`text-red-400 font-bold uppercase tracking-widest text-sm ${SLOT_NAME_LINE}`}>{t('titleScreen.slotDamaged', { n: slotNumber })}</span>
                         <span className="ui-text-body text-gray-400">{t('titleScreen.damagedHint')}</span>
                     </div>
                     {slotButtons(index, isPendingDelete)}
@@ -232,7 +239,7 @@ export const SlotSelectionModal = ({ isOpen, onSelect, onOpenSettings }) => {
                 <div key={index} data-save-slot={slotNumber} data-slot-state="outdated" className={cn(ROW, 'flex-col items-stretch gap-1', rowLook)}>
                     <div className="flex items-center gap-3">
                         <div className="flex flex-col min-w-0">
-                            <span className="text-red-400 font-bold uppercase tracking-widest text-sm">{t('titleScreen.slotOutdated', { n: slotNumber })}</span>
+                            <span className={`text-red-400 font-bold uppercase tracking-widest text-sm ${SLOT_NAME_LINE}`}>{t('titleScreen.slotOutdated', { n: slotNumber })}</span>
                             <span className="ui-text-body text-gray-400">
                                 {slotInfo.guildName && <span data-slot-guild-name className="mr-2">{slotInfo.guildName}</span>}
                                 <span className="uppercase tracking-tighter text-gray-500">{t('titleScreen.version', { version: slotInfo.version })}</span>
@@ -251,7 +258,7 @@ export const SlotSelectionModal = ({ isOpen, onSelect, onOpenSettings }) => {
         const awayTip = t('titleScreen.awayTip', { ago: timeAgo, limit: awayWords(CATCH_UP.CAP_MS) });
 
         return (
-            <div key={index} data-save-slot={slotNumber} data-slot-state="filled" className={cn(ROW, 'gap-3 group', rowLook)}>
+            <div key={index} data-save-slot={slotNumber} data-slot-state="filled" className={cn(ROW, 'gap-2 group', rowLook)}>
                 {away && (
                     <AwayRing
                         away={away}
@@ -259,12 +266,13 @@ export const SlotSelectionModal = ({ isOpen, onSelect, onOpenSettings }) => {
                         stroke={SLOT_RING.STROKE}
                         label={awayTip}
                         tip={awayTip}
+                        textClassName="ui-text-small"
                     />
                 )}
                 <div className="flex-1 min-w-0 flex flex-col gap-1.5">
                     <div className="flex items-center gap-3">
                         <div className="flex-1 flex flex-col min-w-0">
-                            <span className="text-white font-bold tracking-widest text-sm group-hover:text-gi-primary transition-colors truncate">
+                            <span className={`text-white font-bold tracking-widest text-sm ${SLOT_NAME_LINE} group-hover:text-gi-primary transition-colors truncate`}>
                                 {guildName ? <span data-slot-guild-name>{guildName}</span> : t('titleScreen.slot', { n: slotNumber })}
                             </span>
                             <span className="flex flex-wrap items-center gap-x-2 gap-y-1 ui-text-body text-gray-400 uppercase tracking-tighter">

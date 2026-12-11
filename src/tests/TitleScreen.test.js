@@ -268,7 +268,10 @@ describe('each slot shows the time away it has built up, as the away summary\'s 
     it('the ring is drawn in whole pixels, and fills its share of the round', () => {
         expect(Number.isInteger(SLOT_RING.SIZE) && Number.isInteger(SLOT_RING.STROKE)).toBe(true);
         localStorage.setItem('tabletop_guild_slot_0', slotSave(1, Date.now() - 6 * HOUR));
+        localStorage.setItem('tabletop_guild_slot_1', slotSave(1, Date.now() - 3 * HOUR - 12 * MIN - 5000));
         openSlots();
+        // Hours over minutes, so a two-part time fits inside the small ring.
+        expect([...ringOf(2).querySelectorAll('[data-away-ring-time] > span')].map(p => p.textContent)).toEqual(['3h', '12m']);
         const ring = ringOf(1);
         expect(ring.style.width).toBe(`${SLOT_RING.SIZE}px`);
         expect(ring.style.height).toBe(`${SLOT_RING.SIZE}px`);

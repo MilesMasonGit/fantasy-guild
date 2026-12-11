@@ -36,8 +36,9 @@ export function AwayRing({ away, size, stroke, label, tip, className, textClassN
                     />
                 )}
             </svg>
-            <div data-away-ring-time className={cn('absolute inset-0 flex items-center justify-center font-bold text-white whitespace-nowrap', textClassName)}>
-                {away.text}
+            {/* Hours over minutes (`3h` over `12m`), so a two-part time fits inside a small ring. */}
+            <div data-away-ring-time aria-hidden="true" className={cn('absolute inset-0 flex flex-col items-center justify-center font-bold text-white whitespace-nowrap leading-none', textClassName)}>
+                {away.text.split(' ').map(part => <span key={part}>{part}</span>)}
             </div>
         </div>
     );
