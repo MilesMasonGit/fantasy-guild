@@ -4,8 +4,7 @@
 //
 //     node docs/active/research/start_area/scan.mjs <biome recipe> <first seed> <last seed> <out.json>
 //
-// The recipe is the one the shapes are made by (`groundRecipe.BIOME_RECIPES`): the meadow's for a river, the
-// forest's for ponds. Its looks are not read here: the picture draws every candidate's grass as meadow.
+// The recipe is a biome's (`groundRecipe.BIOME_RECIPES`); a Meadow place is made by the meadow's.
 import { writeFileSync } from 'node:fs';
 import { makeGround, rangesOf, CODE } from '../../../../src/systems/atlas/GroundMaker.js';
 import { BIOME_RECIPES } from '../../../../src/config/groundRecipe.js';
@@ -84,7 +83,7 @@ export function describe(biome, seed) {
         mid++;
         if (cells[i] === CODE.GRASS) midGrass++;
     }
-    // Grass in a band 10 cells deep along each side: where a Forest edge would cost little water or Stone.
+    // Grass in a band 10 cells deep along each side: how open each side is.
     const band = { W: [0, 0], E: [0, 0], N: [0, 0], S: [0, 0] };
     for (let i = 0; i < n; i++) {
         const c = i % cols;

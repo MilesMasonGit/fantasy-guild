@@ -2,13 +2,11 @@
  {
   "letter": "A",
   "file": "candidate_A.png",
-  "sha256": "3dd39e760f85f427dac6d234caabfb210e11c9525682a26b44a002368c040989",
+  "sha256": "41b8deecda58fdd10e0f6f1ee17472a8d6233098b849686c6cfb6301489263f4",
   "shares": {
-   "meadow": 63.6,
-   "forest": 15.6,
-   "water": 10.4,
-   "stone": 10.5,
-   "grassTotal": 79.1
+   "meadow": 74.7,
+   "water": 15.1,
+   "stone": 10.2
   },
   "unit": 4,
   "palette": [
@@ -17,7 +15,7 @@
    "water",
    "water:lake",
    "water:sulphur",
-   "forest_floor",
+   "margin:sand",
    "margin:mud",
    "margin:scree"
   ],
@@ -27,7 +25,7 @@
    "sea",
    "lake",
    "sulphur",
-   "forest",
+   "bar_sand",
    "mud",
    "scree"
   ],
@@ -35,60 +33,48 @@
    {
     "soft": "meadow",
     "hard": "stone",
-    "style": "band"
+    "style": "fingers"
    },
    {
-    "soft": "forest",
-    "hard": "meadow",
+    "soft": "meadow",
+    "hard": "bar_sand",
     "style": "band"
    },
    {
     "soft": "meadow",
     "hard": "mud",
-    "style": "band"
+    "style": "islands"
    },
    {
     "soft": "meadow",
     "hard": "scree",
-    "style": "fingers"
-   },
-   {
-    "soft": "forest",
-    "hard": "stone",
     "style": "islands"
-   },
-   {
-    "soft": "mud",
-    "hard": "stone",
-    "style": "fade"
    },
    {
     "soft": "scree",
     "hard": "stone",
-    "style": "islands"
+    "style": "fingers"
    },
    {
-    "soft": "forest",
-    "hard": "scree",
-    "style": "band"
+    "soft": "mud",
+    "hard": "bar_sand",
+    "style": "fade"
    },
    {
     "soft": "mud",
     "hard": "scree",
-    "style": "fingers"
+    "style": "band"
    }
   ]
  },
  {
   "letter": "B",
   "file": "candidate_B.png",
-  "sha256": "c46a0765af19e40230b9539732671f89ff62d8b2d790e547485a2ee6e926c7d8",
+  "sha256": "5aaa38af9204d7645a7c939513d6d282e27e0dc248b8ed78c3f320e96bee4d20",
   "shares": {
-   "meadow": 60.1,
-   "forest": 14,
+   "meadow": 74.1,
    "water": 13.1,
-   "stone": 12.7,
-   "grassTotal": 74.1
+   "stone": 12.7
   },
   "unit": 4,
   "palette": [
@@ -97,7 +83,6 @@
    "water",
    "water:lake",
    "water:sulphur",
-   "forest_floor",
    "margin:gravel",
    "margin:sand",
    "margin:mud",
@@ -109,7 +94,6 @@
    "sea",
    "lake",
    "sulphur",
-   "forest",
    "gravel",
    "bar_sand",
    "mud",
@@ -120,11 +104,6 @@
     "soft": "meadow",
     "hard": "stone",
     "style": "islands"
-   },
-   {
-    "soft": "forest",
-    "hard": "meadow",
-    "style": "band"
    },
    {
     "soft": "meadow",
@@ -167,6 +146,11 @@
     "style": "band"
    },
    {
+    "soft": "mud",
+    "hard": "gravel",
+    "style": "islands"
+   },
+   {
     "soft": "gravel",
     "hard": "scree",
     "style": "islands"
@@ -191,13 +175,11 @@
  {
   "letter": "C",
   "file": "candidate_C.png",
-  "sha256": "0f7c5cb171dadc051895ccfbdcab2434cf8b6c6ab068aa68ef5172d6f591cd14",
+  "sha256": "a92031a10c6484d06c9e5e3d000ac566da735939bb2b55127d61a3ed30012a27",
   "shares": {
-   "meadow": 57.2,
-   "forest": 19.6,
-   "water": 11.8,
-   "stone": 11.4,
-   "grassTotal": 76.9
+   "meadow": 73,
+   "water": 12.8,
+   "stone": 14.2
   },
   "unit": 4,
   "palette": [
@@ -206,7 +188,8 @@
    "water",
    "water:lake",
    "water:sulphur",
-   "forest_floor",
+   "margin:gravel",
+   "margin:sand",
    "margin:mud",
    "margin:scree",
    "grass:lawn"
@@ -217,7 +200,8 @@
    "sea",
    "lake",
    "sulphur",
-   "forest",
+   "gravel",
+   "bar_sand",
    "mud",
    "scree",
    "lawn"
@@ -226,60 +210,53 @@
    {
     "soft": "meadow",
     "hard": "stone",
-    "style": "fingers"
+    "style": "islands"
    },
    {
-    "soft": "forest",
-    "hard": "meadow",
-    "style": "fade"
+    "soft": "meadow",
+    "hard": "bar_sand",
+    "style": "band"
    },
    {
     "soft": "meadow",
     "hard": "mud",
-    "style": "band"
+    "style": "fingers"
    },
    {
     "soft": "meadow",
     "hard": "scree",
-    "style": "band"
+    "style": "fade"
    },
    {
-    "soft": "forest",
-    "hard": "stone",
-    "style": "band"
-   },
-   {
-    "soft": "mud",
+    "soft": "gravel",
     "hard": "stone",
     "style": "fade"
    },
    {
     "soft": "scree",
     "hard": "stone",
-    "style": "islands"
+    "style": "band"
    },
    {
-    "soft": "forest",
-    "hard": "scree",
+    "soft": "mud",
+    "hard": "bar_sand",
     "style": "lawn"
    },
    {
     "soft": "mud",
     "hard": "scree",
-    "style": "band"
+    "style": "lawn"
    }
   ]
  },
  {
   "letter": "D",
   "file": "candidate_D.png",
-  "sha256": "6b5d1d5653cb5e02e1565cbee4ffe84debd3db45e4bf2c54e9d2b67264a6a652",
+  "sha256": "2573ad0f426cb406493c94f270157f864f9f3aa81b9cdebcf44a1fb2f3cdc722",
   "shares": {
-   "meadow": 56,
-   "forest": 13,
+   "meadow": 68.9,
    "water": 18.6,
-   "stone": 12.5,
-   "grassTotal": 68.9
+   "stone": 12.5
   },
   "unit": 4,
   "palette": [
@@ -288,7 +265,6 @@
    "water",
    "water:lake",
    "water:sulphur",
-   "forest_floor",
    "margin:sand",
    "margin:mud",
    "margin:scree"
@@ -299,7 +275,6 @@
    "sea",
    "lake",
    "sulphur",
-   "forest",
    "bar_sand",
    "mud",
    "scree"
@@ -311,11 +286,6 @@
     "style": "islands"
    },
    {
-    "soft": "forest",
-    "hard": "meadow",
-    "style": "islands"
-   },
-   {
     "soft": "meadow",
     "hard": "bar_sand",
     "style": "fade"
@@ -339,16 +309,6 @@
     "soft": "scree",
     "hard": "stone",
     "style": "fingers"
-   },
-   {
-    "soft": "forest",
-    "hard": "bar_sand",
-    "style": "band"
-   },
-   {
-    "soft": "forest",
-    "hard": "mud",
-    "style": "islands"
    },
    {
     "soft": "mud",
@@ -365,13 +325,11 @@
  {
   "letter": "E",
   "file": "candidate_E.png",
-  "sha256": "37ec926ab227a225350fc7f4db4d12df3c4fda108253efd7881d1a6bbad8cad9",
+  "sha256": "17b7ea3128fbfbcf01161110f2a6fde4fc289cdd594c28063a29a05aa4293377",
   "shares": {
-   "meadow": 57.4,
-   "forest": 17.3,
-   "water": 15.1,
-   "stone": 10.2,
-   "grassTotal": 74.7
+   "meadow": 72.9,
+   "water": 14.9,
+   "stone": 12.2
   },
   "unit": 4,
   "palette": [
@@ -380,7 +338,7 @@
    "water",
    "water:lake",
    "water:sulphur",
-   "forest_floor",
+   "margin:gravel",
    "margin:sand",
    "margin:mud",
    "margin:scree"
@@ -391,7 +349,7 @@
    "sea",
    "lake",
    "sulphur",
-   "forest",
+   "gravel",
    "bar_sand",
    "mud",
    "scree"
@@ -400,22 +358,17 @@
    {
     "soft": "meadow",
     "hard": "stone",
-    "style": "fingers"
-   },
-   {
-    "soft": "forest",
-    "hard": "meadow",
-    "style": "fade"
+    "style": "islands"
    },
    {
     "soft": "meadow",
     "hard": "bar_sand",
-    "style": "band"
+    "style": "fade"
    },
    {
     "soft": "meadow",
     "hard": "mud",
-    "style": "islands"
+    "style": "fingers"
    },
    {
     "soft": "meadow",
@@ -423,42 +376,40 @@
     "style": "islands"
    },
    {
-    "soft": "scree",
+    "soft": "gravel",
     "hard": "stone",
     "style": "fingers"
    },
    {
-    "soft": "forest",
-    "hard": "bar_sand",
-    "style": "band"
+    "soft": "mud",
+    "hard": "stone",
+    "style": "fade"
    },
    {
-    "soft": "forest",
-    "hard": "mud",
+    "soft": "scree",
+    "hard": "stone",
     "style": "islands"
    },
    {
     "soft": "mud",
     "hard": "bar_sand",
-    "style": "fade"
+    "style": "band"
    },
    {
     "soft": "mud",
     "hard": "scree",
-    "style": "band"
+    "style": "fade"
    }
   ]
  },
  {
   "letter": "F",
   "file": "candidate_F.png",
-  "sha256": "27ae4d430b37e96872acff1e1223cc7efcb089931e19642159d34d4353a638e1",
+  "sha256": "aea6e1dd90e59c59f87815d000749737f1bcf2444483e08956b931587a21bcaa",
   "shares": {
-   "meadow": 57.6,
-   "forest": 20.6,
-   "water": 10.9,
-   "stone": 10.9,
-   "grassTotal": 78.2
+   "meadow": 66.1,
+   "water": 23.1,
+   "stone": 10.8
   },
   "unit": 4,
   "palette": [
@@ -467,9 +418,11 @@
    "water",
    "water:lake",
    "water:sulphur",
-   "forest_floor",
+   "margin:sand",
+   "margin:gravel",
    "margin:mud",
-   "margin:scree"
+   "margin:scree",
+   "grass:lawn"
   ],
   "looks": [
    "meadow",
@@ -477,35 +430,72 @@
    "sea",
    "lake",
    "sulphur",
-   "forest",
+   "bar_sand",
+   "gravel",
    "mud",
-   "scree"
+   "scree",
+   "lawn"
   ],
   "blendPairs": [
    {
     "soft": "meadow",
     "hard": "stone",
-    "style": "band"
+    "style": "islands"
    },
    {
-    "soft": "forest",
-    "hard": "meadow",
-    "style": "fade"
+    "soft": "meadow",
+    "hard": "bar_sand",
+    "style": "islands"
+   },
+   {
+    "soft": "meadow",
+    "hard": "gravel",
+    "style": "fingers"
    },
    {
     "soft": "meadow",
     "hard": "mud",
-    "style": "band"
+    "style": "islands"
    },
    {
     "soft": "meadow",
     "hard": "scree",
-    "style": "fade"
+    "style": "fingers"
+   },
+   {
+    "soft": "gravel",
+    "hard": "stone",
+    "style": "islands"
+   },
+   {
+    "soft": "mud",
+    "hard": "stone",
+    "style": "fingers"
    },
    {
     "soft": "scree",
     "hard": "stone",
+    "style": "band"
+   },
+   {
+    "soft": "bar_sand",
+    "hard": "gravel",
     "style": "fade"
+   },
+   {
+    "soft": "mud",
+    "hard": "bar_sand",
+    "style": "fade"
+   },
+   {
+    "soft": "bar_sand",
+    "hard": "scree",
+    "style": "fingers"
+   },
+   {
+    "soft": "mud",
+    "hard": "scree",
+    "style": "lawn"
    }
   ]
  }

@@ -1,293 +1,32 @@
 {
- "about": "Start area candidates (brief 1230 A1). Each remakes from its settings alone: storedGround({recipe, seed}) is a settled place made by shares with no Tokens (Layout.layout over GroundMaker.makeGround, the recipe's built-in ranges, the mat below); forestEdge(fine, forest) lays the Forest edge on its grass (research only); drawSeed is the Region seed the picture is drawn with, its grass drawn in the meadow look, the Forest edge as a second grass word (forest_floor) in the forest look. Shares are percent of the 32-unit cells.",
+ "about": "Start area candidates (brief 1230 A1): plain Meadow places from the normal generator, nothing added. Each remakes from its settings alone: startGround.storedGround({seed}) is what Layout.layout stores for a Meadow world place with no Tokens (GroundMaker.makeGround with the meadow recipe and its built-in ranges, the world tables authoring none, on the mat below); drawSeed is the Region seed the picture is drawn with (the grass and scatter only). Shares are percent of the 32-unit cells; checks.generatorOk is the ground maker's own judge (floor, ranges, a six-Token region of each terrain, a dry spot for the Hall).",
+ "forPhaseA2": "Owner ruling 2026-12-10: the start place stores the made ground itself (the stored terrain record, as storedGround returns it), plus the seed and settings it came from, so a later change to the generator does not change every game's start place. The fingerprints below hold for the generator at generatorCommit.",
  "generatorCommit": "",
  "floor": "Every terrain (Grass, Stone, Water) at least 10 % of the mat: groundRecipe.FLOOR, StarterCamp.CAMP_FLOOR.",
  "candidates": [
   {
    "letter": "A",
    "label": "Candidate A",
-   "description": "Forest edge on the east, two joined ponds top left, a Stone patch bottom left, and the whole middle open meadow.",
+   "description": "A lake in the top left with a stream running from it down the west side, a Stone patch on the east, and the whole middle open meadow.",
    "recommended": true,
-   "why": "The most open middle for placing Tokens, each of the four grounds in its own corner, and no stream crossing the mat that the world around it would have to line up with.",
+   "why": "The water and the Stone keep to opposite edges, so the middle is one wide open meadow for the Hall, the Forests and the other Tokens, with fishing and mining a short walk either way.",
    "mat": {
     "w": 1920,
     "h": 1040
    },
    "ground": {
-    "recipe": "forest",
-    "seed": 384
-   },
-   "drawSeed": 384,
-   "forest": {
-    "side": "E",
-    "depth": 300,
-    "wander": 110,
-    "salt": 384,
-    "cells": [
-     320,
-     110
-    ]
-   },
-   "shares": {
-    "meadow": 63.6,
-    "forest": 15.6,
-    "water": 10.4,
-    "stone": 10.5,
-    "grassTotal": 79.1
-   },
-   "made": {
-    "feature": "none",
-    "rolled": {
-     "grass": 79.5,
-     "stone": 10.3,
-     "water": 10.3
-    },
-    "ranges": {
-     "grass": [
-      65,
-      80
-     ],
-     "stone": [
-      10,
-      18
-     ],
-     "water": [
-      10,
-      15
-     ]
-    },
-    "ok": true,
-    "hall": {
-     "x": 816,
-     "y": 400
-    }
-   },
-   "fingerprints": {
-    "terrain": "392802ae266b3ab110f150a36eb55660cab40cfd7377c4d055a90b1d23061a23",
-    "forest": "d3e977f63cc41e1a52679f8f1474dfeaffcb5544ecbaed28beca80b2a39ded17",
-    "shares": "fc7f788f22bfedc5899ced7243bad7e142773c3ed2907376a4944f5236059c4e"
-   }
-  },
-  {
-   "letter": "B",
-   "label": "Candidate B",
-   "description": "Forest edge on the west, a stream from the top right winding down into a lake at the bottom, a Stone patch bottom right beside it, open meadow in the middle and the north.",
-   "mat": {
-    "w": 1920,
-    "h": 1040
-   },
-   "ground": {
-    "recipe": "meadow",
-    "seed": 628
-   },
-   "drawSeed": 628,
-   "forest": {
-    "side": "W",
-    "depth": 300,
-    "wander": 110,
-    "salt": 628,
-    "cells": [
-     320,
-     110
-    ]
-   },
-   "shares": {
-    "meadow": 60.1,
-    "forest": 14,
-    "water": 13.1,
-    "stone": 12.7,
-    "grassTotal": 74.1
-   },
-   "made": {
-    "feature": "none",
-    "rolled": {
-     "grass": 73.7,
-     "stone": 12.8,
-     "water": 13.5
-    },
-    "ranges": {
-     "grass": [
-      60,
-      75
-     ],
-     "stone": [
-      10,
-      15
-     ],
-     "water": [
-      12,
-      25
-     ]
-    },
-    "ok": true,
-    "hall": {
-     "x": 1200,
-     "y": 432
-    }
-   },
-   "fingerprints": {
-    "terrain": "e8979a0b98b2a51ba8a40632869b22be7eb0fdba930d68b8accc85271a8deb50",
-    "forest": "cee95379f43471d8a13cd8c39273aefcbe86aeb1b63334d52106a1f265aa641c",
-    "shares": "434a82cf231e511bc65e6dede23d27a345f73c2f29892fac352888d6cab3587b"
-   }
-  },
-  {
-   "letter": "C",
-   "label": "Candidate C",
-   "description": "Forest edge along the north, a big pond bottom right and a smaller one in the middle, a Stone patch bottom left, open meadow round the middle pond.",
-   "mat": {
-    "w": 1920,
-    "h": 1040
-   },
-   "ground": {
-    "recipe": "forest",
-    "seed": 77
-   },
-   "drawSeed": 77,
-   "forest": {
-    "side": "N",
-    "depth": 210,
-    "wander": 80,
-    "salt": 77,
-    "cells": [
-     320,
-     110
-    ]
-   },
-   "shares": {
-    "meadow": 57.2,
-    "forest": 19.6,
-    "water": 11.8,
-    "stone": 11.4,
-    "grassTotal": 76.9
-   },
-   "made": {
-    "feature": "none",
-    "rolled": {
-     "grass": 77.9,
-     "stone": 10.7,
-     "water": 11.4
-    },
-    "ranges": {
-     "grass": [
-      65,
-      80
-     ],
-     "stone": [
-      10,
-      18
-     ],
-     "water": [
-      10,
-      15
-     ]
-    },
-    "ok": true,
-    "hall": {
-     "x": 1104,
-     "y": 496
-    }
-   },
-   "fingerprints": {
-    "terrain": "cb03dd572c5f7fa0099d5ec83d9d5f9c873a2d4b196e5a02c4ee3536d71f55d8",
-    "forest": "ad3c47d66b27694cd0610e85a02c2753990a948793c2c51d5773d6c76e872d9f",
-    "shares": "ece1c07b23f48c6f9fcb7fe51c6e1b952bebfa1d57dd32ee75605cf30f776be0"
-   }
-  },
-  {
-   "letter": "D",
-   "label": "Candidate D",
-   "description": "Forest edge on the east, a big lake on the west with a stream running from it along the top, Stone along the bottom left, wide open middle.",
-   "mat": {
-    "w": 1920,
-    "h": 1040
-   },
-   "ground": {
-    "recipe": "meadow",
-    "seed": 156
-   },
-   "drawSeed": 156,
-   "forest": {
-    "side": "E",
-    "depth": 300,
-    "wander": 110,
-    "salt": 156,
-    "cells": [
-     320,
-     110
-    ]
-   },
-   "shares": {
-    "meadow": 56,
-    "forest": 13,
-    "water": 18.6,
-    "stone": 12.5,
-    "grassTotal": 68.9
-   },
-   "made": {
-    "feature": "none",
-    "rolled": {
-     "grass": 68.7,
-     "stone": 12.7,
-     "water": 18.6
-    },
-    "ranges": {
-     "grass": [
-      60,
-      75
-     ],
-     "stone": [
-      10,
-      15
-     ],
-     "water": [
-      12,
-      25
-     ]
-    },
-    "ok": true,
-    "hall": {
-     "x": 528,
-     "y": 432
-    }
-   },
-   "fingerprints": {
-    "terrain": "78f313236e841b8c6678b0df60571a3fb8e68caebf0efd6884ba61ecc5b1c445",
-    "forest": "ddcf879ce574ce0f1a1281b2cd287f269586e4688430e52db3d967d11b7169f4",
-    "shares": "7161481bd0b4a17ad2dd0b772f66eaeab96611fc44c7aa3cc0a4bac444bab27a"
-   }
-  },
-  {
-   "letter": "E",
-   "label": "Candidate E",
-   "description": "Forest edge along the south, a pond top left with a stream running from it down to the south, a Stone patch on the east, open middle.",
-   "mat": {
-    "w": 1920,
-    "h": 1040
-   },
-   "ground": {
-    "recipe": "meadow",
+    "biome": "meadow",
     "seed": 196
    },
    "drawSeed": 196,
-   "forest": {
-    "side": "S",
-    "depth": 210,
-    "wander": 80,
-    "salt": 196,
-    "cells": [
-     320,
-     110
-    ]
-   },
    "shares": {
-    "meadow": 57.4,
-    "forest": 17.3,
+    "meadow": 74.7,
     "water": 15.1,
-    "stone": 10.2,
-    "grassTotal": 74.7
+    "stone": 10.2
    },
-   "made": {
+   "checks": {
+    "generatorOk": true,
+    "meetsFloor": true,
     "feature": "none",
     "rolled": {
      "grass": 74.4,
@@ -308,79 +47,257 @@
       25
      ]
     },
-    "ok": true,
-    "hall": {
-     "x": 752,
-     "y": 656
-    }
+    "attempt": 0,
+    "fixups": 0
    },
    "fingerprints": {
     "terrain": "86e74e2fcb835a4ca8539cc9925ec0b71071b8760f627f23479ddc9f6860982d",
-    "forest": "14c45089be9fab539a2d21f98eaa504e98d2c49472626c0f9f22c63c3c2ad4c1",
-    "shares": "ed8f345947e2f022d066efb856cd774c340531cc51de5c0a5fa65f035a600b97"
+    "shares": "6b0b0182a449b3f0b6aac32ccef6074d432fe3c851c3ad09e7fbebf291043a3c"
    }
   },
   {
-   "letter": "F",
-   "label": "Candidate F",
-   "description": "Forest edge along the south, a pond top right with two small ones below it, a Stone patch top left, wide open middle.",
+   "letter": "B",
+   "label": "Candidate B",
+   "description": "A stream from the right edge winding into a lake at the bottom, a Stone patch bottom right beside it, and the west half all open meadow.",
    "mat": {
     "w": 1920,
     "h": 1040
    },
    "ground": {
-    "recipe": "forest",
-    "seed": 462
+    "biome": "meadow",
+    "seed": 628
    },
-   "drawSeed": 462,
-   "forest": {
-    "side": "S",
-    "depth": 210,
-    "wander": 80,
-    "salt": 462,
-    "cells": [
-     320,
-     110
-    ]
-   },
+   "drawSeed": 628,
    "shares": {
-    "meadow": 57.6,
-    "forest": 20.6,
-    "water": 10.9,
-    "stone": 10.9,
-    "grassTotal": 78.2
+    "meadow": 74.1,
+    "water": 13.1,
+    "stone": 12.7
    },
-   "made": {
+   "checks": {
+    "generatorOk": true,
+    "meetsFloor": true,
     "feature": "none",
     "rolled": {
-     "grass": 77.7,
-     "stone": 11,
-     "water": 11.3
+     "grass": 73.7,
+     "stone": 12.8,
+     "water": 13.5
     },
     "ranges": {
      "grass": [
-      65,
-      80
+      60,
+      75
      ],
      "stone": [
       10,
-      18
+      15
      ],
      "water": [
-      10,
-      15
+      12,
+      25
      ]
     },
-    "ok": true,
-    "hall": {
-     "x": 464,
-     "y": 592
-    }
+    "attempt": 0,
+    "fixups": 0
    },
    "fingerprints": {
-    "terrain": "d6517f0e0c7ae1252b18a4e09580273048b8a8dd8e535360c3e2080b1cfd742c",
-    "forest": "b9155a75ab93f08a6a143ebacf787f645746aeb35ace57a66e81711c1b4b0ff9",
-    "shares": "3810b66a0f651bbd60892880ea0fa3b8f60ebb60c1d43553afa33579b8194310"
+    "terrain": "e8979a0b98b2a51ba8a40632869b22be7eb0fdba930d68b8accc85271a8deb50",
+    "shares": "0e1cf330128bc22e34d4e5d09b9d7d4866b8f6357f62f2ab6545065d4b3b3c77"
+   }
+  },
+  {
+   "letter": "C",
+   "label": "Candidate C",
+   "description": "A stream down the east side feeding a lake at the bottom middle, Stone along the west edge, and an open middle between them.",
+   "mat": {
+    "w": 1920,
+    "h": 1040
+   },
+   "ground": {
+    "biome": "meadow",
+    "seed": 9
+   },
+   "drawSeed": 9,
+   "shares": {
+    "meadow": 73,
+    "water": 12.8,
+    "stone": 14.2
+   },
+   "checks": {
+    "generatorOk": true,
+    "meetsFloor": true,
+    "feature": "none",
+    "rolled": {
+     "grass": 72.4,
+     "stone": 14.3,
+     "water": 13.2
+    },
+    "ranges": {
+     "grass": [
+      60,
+      75
+     ],
+     "stone": [
+      10,
+      15
+     ],
+     "water": [
+      12,
+      25
+     ]
+    },
+    "attempt": 0,
+    "fixups": 0
+   },
+   "fingerprints": {
+    "terrain": "284662b548e0f01d11330a9f8e2f51c794e6af27fbb581cdb0ee17cd474477f9",
+    "shares": "43fafa125ea61f21de8d1d72a6e75f859fd7a31344e1a200cde2b86cb2f10554"
+   }
+  },
+  {
+   "letter": "D",
+   "label": "Candidate D",
+   "description": "A big lake on the west with a stream running from it along the top, a Stone patch along the bottom, and a wide open middle.",
+   "mat": {
+    "w": 1920,
+    "h": 1040
+   },
+   "ground": {
+    "biome": "meadow",
+    "seed": 156
+   },
+   "drawSeed": 156,
+   "shares": {
+    "meadow": 68.9,
+    "water": 18.6,
+    "stone": 12.5
+   },
+   "checks": {
+    "generatorOk": true,
+    "meetsFloor": true,
+    "feature": "none",
+    "rolled": {
+     "grass": 68.7,
+     "stone": 12.7,
+     "water": 18.6
+    },
+    "ranges": {
+     "grass": [
+      60,
+      75
+     ],
+     "stone": [
+      10,
+      15
+     ],
+     "water": [
+      12,
+      25
+     ]
+    },
+    "attempt": 0,
+    "fixups": 0
+   },
+   "fingerprints": {
+    "terrain": "78f313236e841b8c6678b0df60571a3fb8e68caebf0efd6884ba61ecc5b1c445",
+    "shares": "54416e107a093d9322947a496b675b3054bb180c8f5fd2620b43f9322e47aba4"
+   }
+  },
+  {
+   "letter": "E",
+   "label": "Candidate E",
+   "description": "A stream that splits in two across the top, a lake on the bottom of the east edge, Stone down the west side, and an open middle.",
+   "mat": {
+    "w": 1920,
+    "h": 1040
+   },
+   "ground": {
+    "biome": "meadow",
+    "seed": 644
+   },
+   "drawSeed": 644,
+   "shares": {
+    "meadow": 72.9,
+    "water": 14.9,
+    "stone": 12.2
+   },
+   "checks": {
+    "generatorOk": true,
+    "meetsFloor": true,
+    "feature": "none",
+    "rolled": {
+     "grass": 73.1,
+     "stone": 11.9,
+     "water": 15
+    },
+    "ranges": {
+     "grass": [
+      60,
+      75
+     ],
+     "stone": [
+      10,
+      15
+     ],
+     "water": [
+      12,
+      25
+     ]
+    },
+    "attempt": 0,
+    "fixups": 0
+   },
+   "fingerprints": {
+    "terrain": "c79806e9f49ef0927862a9b565039c8052e355425941ef05a71b3f2140c7ce76",
+    "shares": "474899307889e43f051f6078fb04c385a3d034e704d839127296066ba3a103fb"
+   }
+  },
+  {
+   "letter": "F",
+   "label": "Candidate F",
+   "description": "A big lake along the east side fed by a short stream at the top edge, a pond top left, a Stone patch bottom left, and the most open middle of all.",
+   "mat": {
+    "w": 1920,
+    "h": 1040
+   },
+   "ground": {
+    "biome": "meadow",
+    "seed": 265
+   },
+   "drawSeed": 265,
+   "shares": {
+    "meadow": 66.1,
+    "water": 23.1,
+    "stone": 10.8
+   },
+   "checks": {
+    "generatorOk": true,
+    "meetsFloor": true,
+    "feature": "none",
+    "rolled": {
+     "grass": 66.2,
+     "stone": 10.9,
+     "water": 22.9
+    },
+    "ranges": {
+     "grass": [
+      60,
+      75
+     ],
+     "stone": [
+      10,
+      15
+     ],
+     "water": [
+      12,
+      25
+     ]
+    },
+    "attempt": 0,
+    "fixups": 0
+   },
+   "fingerprints": {
+    "terrain": "faab1e383d01ac8ac39657a3f6691c3977b3d885bf3bd5709ea909927fa188e5",
+    "shares": "f8af2312464388432fe1b45d97e49d17645a22d9eda7cacebd1f2b2b62948105"
    }
   }
  ]
