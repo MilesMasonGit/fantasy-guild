@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Landing screen menu panel: pick a look</title>
+<style>
+body{background:#0b0c10;color:#e8e8ee;font:15px/1.5 system-ui,sans-serif;margin:0;padding:24px 32px;max-width:1500px}
+h1{font-size:24px}h2{margin-top:44px;border-bottom:1px solid #333;padding-bottom:6px}h3{margin:18px 0 2px;font-size:15px;color:#cbd}
+p{margin:4px 0;max-width:900px}.c{color:#9aa;font-size:13px}.rec{background:#16301f;border:1px solid #2e7a4a;padding:8px 12px;border-radius:6px;max-width:900px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,640px));gap:14px 18px;margin-top:8px}
+.grid figure{margin:0}figcaption{font-size:13px;color:#9aa;margin-bottom:3px}
+img{display:block;width:100%;image-rendering:pixelated;border:1px solid #222}
+img.small{width:auto;max-height:420px}
+</style></head><body>
+<h1>Landing screen: pick a look for the menu panel</h1>
+<p>The game opens on a living mat with heroes at work; a slim panel at the left holds the name and the choices. Three looks, each shown over the same still of the scene (a real mat from the game: a hero fighting a goblin, a wolf, a cow and a slime, a hero working a field). In the real game this scene moves; here it is a picture only. Click any picture for it at full size (1920 by 1080).</p>
+<p>Each look is shown four ways: at rest with a save (Continue shown), with no save (Continue hidden), with the pointer on Load, and the Load choice open with the three slots and Delete. A small picture at the end of each look shows Credits added, for when that screen exists.</p>
+<p><b>Stand-ins on this page:</b> the logo is not drawn yet, so the game's name is written in the title font, as the title screen does today (in look C it sits on a plate over the guild hall picture). The words Continue and Credits have no line in the game's text file yet, so they are placeholders for the writer to settle; Load, New game, Settings, Quit, Choose a save, Last played and Back are the game's own. The two guild names in the slots (Stonebridge, and the default guild name) and the times are made up for the picture. The buttons use the game's own look, whose hover is a small brightening of the word, so the pointer on Load is subtle in A and C.</p>
+<div class="rec"><b>Recommended: A.</b> The mat behind the panel is random every launch, so the panel has to read on a pale mat, a dark one or a busy one. A is the only look that does not depend on what is behind it, and it is the game's own frame, backdrop and buttons, so it matches Settings and the other side screens and is the cheapest to build and keep. Pick B instead if you would rather see the scene than a box.</div>
+<h2>Look A: The game's own framed panel</h2>
+<p>A solid dark panel in the same frame and gold-tinted backdrop as the side screens, with the game's own buttons stacked down it. Continue is the gold button; the rest are the quieter kind. Takes the most room, hides the least readable part of the scene behind a plain surface, and reads the same whatever mat is behind it.</p>
+<div class="grid">
+<figure><figcaption>At rest, with a save (Continue shown)</figcaption><a href="src/A_rest.png"><img src="src/A_rest.png" alt="Look A, At rest, with a save (Continue shown)"></a></figure>
+<figure><figcaption>No save (Continue hidden)</figcaption><a href="src/A_nosave.png"><img src="src/A_nosave.png" alt="Look A, No save (Continue hidden)"></a></figure>
+<figure><figcaption>Pointer on Load</figcaption><a href="src/A_hover.png"><img src="src/A_hover.png" alt="Look A, Pointer on Load"></a></figure>
+<figure><figcaption>Load open: three slots, with Delete</figcaption><a href="src/A_load.png"><img src="src/A_load.png" alt="Look A, Load open: three slots, with Delete"></a></figure>
+</div>
+<h3>With Credits added (for when that screen exists)</h3>
+<a href="src/A_credits.png"><img class="small" src="src/A_credits.png" alt="Look A with Credits"></a>
+<h2>Look B: See-through strip, large gold words, no frame</h2>
+<p>No box at all. A dark fade down the left edge lets the mat show through, and the choices are big gold words with an outline. The word under the pointer turns white and gets a small white square beside it. Shows the most of the scene and is the lightest look; the words sit straight on the picture, so a pale or busy mat could make them harder to read.</p>
+<div class="grid">
+<figure><figcaption>At rest, with a save (Continue shown)</figcaption><a href="src/B_rest.png"><img src="src/B_rest.png" alt="Look B, At rest, with a save (Continue shown)"></a></figure>
+<figure><figcaption>No save (Continue hidden)</figcaption><a href="src/B_nosave.png"><img src="src/B_nosave.png" alt="Look B, No save (Continue hidden)"></a></figure>
+<figure><figcaption>Pointer on Load</figcaption><a href="src/B_hover.png"><img src="src/B_hover.png" alt="Look B, Pointer on Load"></a></figure>
+<figure><figcaption>Load open: three slots, with Delete</figcaption><a href="src/B_load.png"><img src="src/B_load.png" alt="Look B, Load open: three slots, with Delete"></a></figure>
+</div>
+<h3>With Credits added (for when that screen exists)</h3>
+<a href="src/B_credits.png"><img class="small" src="src/B_credits.png" alt="Look B with Credits"></a>
+<h2>Look C: A wooden board with the guild hall picture</h2>
+<p>A framed panel in the studded frame, with the guild hall picture the title screen already uses across the top, the name on a plate, and the buttons on the oak plank board. The most like a table in a tavern and the most colourful; it is also the tallest, and the planks and picture compete a little with the scene.</p>
+<div class="grid">
+<figure><figcaption>At rest, with a save (Continue shown)</figcaption><a href="src/C_rest.png"><img src="src/C_rest.png" alt="Look C, At rest, with a save (Continue shown)"></a></figure>
+<figure><figcaption>No save (Continue hidden)</figcaption><a href="src/C_nosave.png"><img src="src/C_nosave.png" alt="Look C, No save (Continue hidden)"></a></figure>
+<figure><figcaption>Pointer on Load</figcaption><a href="src/C_hover.png"><img src="src/C_hover.png" alt="Look C, Pointer on Load"></a></figure>
+<figure><figcaption>Load open: three slots, with Delete</figcaption><a href="src/C_load.png"><img src="src/C_load.png" alt="Look C, Load open: three slots, with Delete"></a></figure>
+</div>
+<h3>With Credits added (for when that screen exists)</h3>
+<a href="src/C_credits.png"><img class="small" src="src/C_credits.png" alt="Look C with Credits"></a>
+</body></html>
