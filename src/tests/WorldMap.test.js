@@ -23,7 +23,6 @@ import { resetMatTuning } from '../config/matTuning.js';
 import { setWorldTablesForTests, resetWorldTablesForTests, worldTables } from '../config/registries/worldTablesRegistry.js';
 import worldJson from '../../data/world.json';
 import { tileArt, ropeArt, symbolArt, expectedArt, DRAWN } from '../config/worldMapArt.js';
-import { formatCompact } from '../utils/Formatters.js';
 import { t } from '../i18n/index.js';
 import { DeckDndContext } from '../ui/dnd/DndKit.jsx';
 import { pushEscapeLayer } from '../ui/utils/escapeLayers.js';
@@ -416,17 +415,16 @@ describe('⭐ the world map screen', () => {
         expect(World.activeCellId()).toBe(far);
     });
 
-    it('each tile shows its first outputs as item sprites and the Token its place holds most of', () => {
+    it('each tile shows the nodes its place holds most of, and no item row', () => {
         const { container } = screen();
-        const cell = cellOf('1,0');
-        const plate = q(container, '[data-world-contents="1,0"] [data-world-plate]');
-        const icons = [...plate.querySelectorAll('img')];
-        expect(icons.length).toBeGreaterThan(0);
-        expect(icons.length).toBeLessThanOrEqual(Math.min(3, World.outputsOf(cell).length));
+        expect(q(container, '[data-world-contents="1,0"] [data-world-plate]')).toBeNull();
+        const nodes = [...container.querySelectorAll('[data-world-contents="1,0"] [data-world-node]')];
+        expect(nodes.length).toBeGreaterThan(0);
+        expect(nodes.length).toBeLessThanOrEqual(3);
         expect(q(container, '[data-world-contents="0,0"] img')).toBeTruthy();
     });
 
-    it('⭐ the hover names the place and its land, and gives the price as have/need in the shorthand, red when short', () => {
+    it('⭐ the hover names the place and its land, and gives its requirements and price as sprites, red when short', () => {
         const cell = cellOf('1,0');
         const [first] = cell.requires.items;
         InventoryManager.addItem(first.itemId, 12345);
@@ -436,18 +434,15 @@ describe('⭐ the world map screen', () => {
         expect(box.textContent).toContain(flavourName(cell.seed >>> 0));
         const tip = box.querySelector('[data-world-tip="1,0"]');
         expect(q(tip, '[data-world-tip-terrain]').textContent).toBe(World.cellName(cell));
-        // No ring, and what it yields is the panel's, not the tip's.
+        // No ring, and no amounts: those are the panel's.
         expect(tip.textContent).not.toMatch(/Ring/);
-        expect(tip.querySelectorAll('[data-world-price-item] img').length).toBe(cell.requires.items.length);
-        const row = q(tip, `[data-world-price-item="${first.itemId}"]`);
-        const have = InventoryManager.getItemCount(first.itemId);
-        expect(row.textContent).toBe(`${formatCompact(have)}/${formatCompact(first.qty)}`);
-        expect(row.textContent).toMatch(/k\//);
+        expect(tip.textContent).not.toMatch(/\d/);
+        expect(tip.querySelectorAll('[data-world-tip-price] [data-world-tip-sprite] img').length)
+            .toBe(cell.requires.items.length + (World.priceOf(cell).coins ? 1 : 0));
+        expect(q(tip, `[data-world-tip-price] [data-world-tip-sprite="${first.itemId}"]`).getAttribute('data-world-tip-outline')).toBe('work');
         const skill = cell.requires.skills[0];
-        const skillRow = q(tip, `[data-world-price-skill="${skill.skill}"]`);
         // The new game's first hero, at level 1 in everything.
-        expect(skillRow.textContent).toBe(`1/${skill.level}`);
-        expect(q(skillRow, 'span:last-child').className).toContain('color-ui-red');
+        expect(q(tip, `[data-world-tip-requires] [data-world-tip-sprite="${skill.skill}"]`).getAttribute('data-world-tip-outline')).toBe('alert');
     });
 
     it('the pointer over a cell shows it in full colour with a white outline', () => {

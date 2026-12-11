@@ -31,11 +31,25 @@ export const TILE_H = TILE_TOP_H + TILE_LIFT;
 /** Where the top face's middle lies in the tile picture. */
 export const TILE_MID = Object.freeze({ x: HEX_R, y: 36 });
 
-/** Item art is 32 px, drawn at 1x. */
-export const ICON_PX = 32;
+/** A node on a tile: Token art at 1x, 64 screen px (a big Token at its exact half). */
+export const NODE_PX = 64;
 
-/** The most output icons a cell's plate shows; the rest are a count. */
-export const MAX_ICONS = 3;
+/**
+ * Where each node on a tile stands, the most common first, as screen px from the tile's middle
+ * (`dy` up is negative): the most common in front and lowest, the others a little behind it, the
+ * group centred. Whole pixels only, so the art stays crisp.
+ *
+ * @param {number} n how many nodes stand on the tile
+ * @returns {{dx: number, dy: number}[]}
+ */
+export function nodeSpots(n) {
+    const STEP = 34;
+    const RISE = 8;
+    if (n <= 0) return [];
+    if (n === 1) return [{ dx: 0, dy: 0 }];
+    if (n === 2) return [{ dx: -STEP / 2, dy: 0 }, { dx: STEP / 2, dy: -RISE }];
+    return [{ dx: 0, dy: 0 }, { dx: -STEP, dy: -RISE }, { dx: STEP, dy: -RISE }];
+}
 
 const SQRT3 = Math.sqrt(3);
 

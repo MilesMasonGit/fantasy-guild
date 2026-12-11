@@ -1,6 +1,5 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { t } from '../../../i18n/index.js';
-import { ItemIcon } from '../base/ItemIcon.jsx';
 import { TokenSprite, TOKEN_SURFACE } from '../base/TokenSprite.jsx';
 import { Tooltip } from '../base/Tooltip.jsx';
 import { FlagMark } from '../board/FlagMark.jsx';
@@ -10,7 +9,7 @@ import { getTokenType } from '../../../config/registries/tokenRegistry.js';
 import { worldTables } from '../../../config/registries/worldTablesRegistry.js';
 import { resolveWorldLooks } from '../../../config/biomeLook.js';
 import {
-    ART_SCALE, HEX_R, TILE_LIFT, TILE_W, TILE_H, TILE_MID, ICON_PX, MAX_ICONS, CELL_LOOK, LOOK_FILTER,
+    ART_SCALE, HEX_R, TILE_LIFT, TILE_W, TILE_H, TILE_MID, NODE_PX, nodeSpots, CELL_LOOK, LOOK_FILTER,
     cellMiddle, cellCentreArt, tilePoints, mapBounds, mapReach, clampView, viewOn
 } from './worldMapLayout.js';
 import {
@@ -22,7 +21,7 @@ import { panDrag } from '../../utils/panDrag.js';
 
 /**
  * The world map: the painted world (`worldPicture.js`) with the shown cells standing on it as
- * board tiles, each with the Token its place holds most of and a plate of what it yields, one rope
+ * board tiles, each with the nodes its place holds most of, one rope
  * along the tiles' edges round the furthest open ring, and the guild's flag on the place it is in.
  * The ground and water run on past the tiles to every edge the window can be dragged to; out there
  * no tile, Token or name stands. Drawn once per world, places shown and window size; a drag or the
@@ -342,26 +341,32 @@ const Outlines = ({ cells, hoverId, selectedId }) => {
 /** A big Token (a tree two cells wide) stands at half size, so every Token fits its tile. */
 const tokenScale = (typeId) => ((getTokenType(typeId)?.size || 1) >= 2 ? 0.5 : 1);
 
-/** What stands on each tile: its Token, and a plate of what it yields. */
+/** Where a node's sprite foot stands below the tile's middle, in screen px. */
+const NODE_FOOT_PX = 6;
+
+/**
+ * What stands on each tile: its place's most common nodes (`worldView.commonNodes`), layered at
+ * `nodeSpots`, the most common drawn last so it stands in front.
+ */
 const Contents = memo(function Contents({ cells, hoverId }) {
     return cells.map(cell => {
         const { x, y } = cellMiddle(cell);
-        const top = y - LIFT_PX;
-        const icons = cell.outputs.slice(0, MAX_ICONS);
-        const more = cell.outputs.length - icons.length;
+        const nodes = cell.nodes || [];
+        const spots = nodeSpots(nodes.length);
+        const drawn = nodes.map((typeId, rank) => ({ typeId, rank, ...spots[rank] })).reverse();
         return (
-            <div key={cell.id} data-world-contents={cell.id} className="absolute pointer-events-none" style={{ left: x, top, width: 0, height: 0, filter: lookFilter(cell, hoverId) }}>
-                {cell.token && (
-                    <div className="absolute flex items-end justify-center" style={{ left: -64, width: 128, bottom: -6 }}>
-                        <TokenSprite typeId={cell.token} surface={TOKEN_SURFACE.INSPECT} scale={tokenScale(cell.token)} alt="" />
+            <div key={cell.id} data-world-contents={cell.id} className="absolute pointer-events-none" style={{ left: x, top: y - LIFT_PX, width: 0, height: 0, filter: lookFilter(cell, hoverId) }}>
+                {drawn.map(({ typeId, rank, dx, dy }) => (
+                    <div
+                        key={typeId}
+                        data-world-node={typeId}
+                        data-world-node-rank={rank}
+                        className="absolute flex items-end justify-center"
+                        style={{ left: dx - NODE_PX / 2, top: NODE_FOOT_PX - NODE_PX + dy, width: NODE_PX, height: NODE_PX }}
+                    >
+                        <TokenSprite typeId={typeId} surface={TOKEN_SURFACE.INSPECT} scale={tokenScale(typeId)} alt="" />
                     </div>
-                )}
-                {icons.length > 0 && (
-                    <div data-world-plate className="absolute flex items-center gap-0.5 px-[3px] py-[3px]" style={{ top: 14, left: 0, transform: 'translateX(-50%)', background: 'rgba(14, 10, 6, 0.82)' }}>
-                        {icons.map(id => <ItemIcon key={id} item={id} size={ICON_PX} title={null} />)}
-                        {more > 0 && <span className="font-pixel ui-text-small text-white/90 pl-0.5 pr-1">{t('worldMap.more', { count: more })}</span>}
-                    </div>
-                )}
+                ))}
             </div>
         );
     });
@@ -537,7 +542,7 @@ const DEMO_CELLS = [
     { id: 'demo_dark', q: 4, kit: 'plains', look: CELL_LOOK.DARK, outputs: ['item_wheat'] },
     { id: 'demo_grey', q: 6, kit: 'riverside', look: CELL_LOOK.GREY, outputs: ['item_iron_ore', 'item_fir_wood'] },
     { id: 'demo_hover', q: 8, kit: 'wetland', look: CELL_LOOK.GREY, outputs: ['item_iron_ore'] }
-].map(c => ({ ...c, r: -c.q / 2, ring: 1, token: null, name: c.kit, terrain: c.kit, price: { items: [], skills: [], met: true } }));
+].map(c => ({ ...c, r: -c.q / 2, ring: 1, nodes: [], name: c.kit, terrain: c.kit, price: { items: [], skills: [], met: true } }));
 
 /** The style sheet's sample: settled with the flag, ready (pulsing), darkened, black and white, and one under the pointer. */
 export const WorldCellDemo = () => {
