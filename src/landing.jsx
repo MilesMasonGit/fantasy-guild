@@ -1,11 +1,14 @@
-// The title's live mat: a page of its own, shown in a frame behind the title (`LandingScene.jsx`).
+// The title's live mat: a page of its own, shown in a frame behind the title (`landingSceneHost.js`).
 // ⚠️ The guard must stay the first import: it refuses storage writes before any module can make one.
+// ⚠️ No JSX in this file: the build would put React's JSX import ahead of the guard, and with it
+// the whole of the game's shared code (`scripts/landingGuardFirst.mjs` fails the build if so).
 import { refusedWrites } from './landingGuard.js';
 
 import './tailwind.css';
 import './styles/main.css';
 import './styles/components.css';
 
+import { createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { SettingsManager } from './systems/core/SettingsManager.js';
 import { EngineBootstrap } from './systems/core/EngineBootstrap.js';
@@ -63,7 +66,7 @@ async function boot() {
 
     await Promise.all([artReady, fxReady]);
     const root = createRoot(document.getElementById('landing-root'));
-    root.render(<LandingMat />);
+    root.render(createElement(LandingMat));
     quiet();
     startScene();
 

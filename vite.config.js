@@ -11,6 +11,7 @@ import { stampedBuildName } from './src/config/buildName.js';
 import { spriteFxPlugin } from './scripts/spriteFx.mjs';
 // The art bench (`/art-bench/`, dev server only; never in the build).
 import { artBenchPlugin } from './scripts/artBench.mjs';
+import { landingManualChunks, landingGuardFirstPlugin } from './scripts/landingGuardFirst.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // The app version, taken from package.json at build time and injected as
@@ -120,14 +121,16 @@ export default defineConfig(({ mode }) => ({
             input: {
                 main: path.resolve(__dirname, 'index.html'),
                 landing: path.resolve(__dirname, 'landing.html')
-            }
+            },
+            // ⚠️ The live mat page's guard must run before every other module of that page (`landingGuardFirst.mjs`).
+            output: { manualChunks: landingManualChunks }
         }
     },
     define: {
         __APP_VERSION__: JSON.stringify(packageVersion),
         __BUILD_NAME__: JSON.stringify(stampedBuildName(process.env.FG_BUILD_NAME, mode))
     },
-    plugins: [react(), assetManifestPlugin(), spriteFxPlugin({ root: __dirname }), artBenchPlugin({ root: __dirname })],
+    plugins: [react(), assetManifestPlugin(), spriteFxPlugin({ root: __dirname }), artBenchPlugin({ root: __dirname }), landingGuardFirstPlugin()],
     resolve: {
         alias: {
             '@': path.resolve(__dirname, './src')
