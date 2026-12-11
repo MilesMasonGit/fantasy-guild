@@ -45,27 +45,45 @@ describe('the item-cost line', () => {
         expect(bar.querySelector('[data-item-bar-name]').textContent).toBe(getItem('item_cut_stone').name);
         expect(bar.querySelector('[data-item-bar-count]').textContent).toBe('×1.2k');
         expect(bar.querySelector('[data-item-bar-count-exact]').textContent).toBe('×1,250');
-        // Hovering the item shows its own tooltip.
-        expect(bar.getAttribute('data-item-tip')).toBe('item_cut_stone');
+        // A cost line is an item bar: no tooltip of its own, not even its item's.
+        expect(bar.hasAttribute('data-item-tip')).toBe(false);
+        expect(bar.getAttribute('data-tip')).toBe('');
     });
 
-    it('writes In bank under the bar in short form, the exact number in the game tooltip, never a browser title', () => {
+    it('writes In bank under the bar in short form, with no tooltip and never a browser title', () => {
         const c = one(h(ItemCostLine, { itemId: 'item_cut_stone', need: 1250, have: 1034 }));
         const under = c.querySelector('[data-cost-under="bank"]');
         expect(under.textContent).toBe('In bank: 1k');
-        expect(under.getAttribute('data-tip')).toBe('In bank: 1,034');
-        expect(under.hasAttribute('title')).toBe(false);
-        expect(c.querySelector('[title]')).toBeNull();
+        // An empty tip: nothing shows, and a tip on what holds the line does not reach it.
+        expect(under.getAttribute('data-tip')).toBe('');
+        expect(c.querySelector('[data-tip]:not([data-tip=""]), [data-item-tip], [title]')).toBeNull();
     });
 
     it('keeps every number white, on a red line too', () => {
-        const c = one(h(ItemCostLine, { itemId: 'item_oak_plank', need: 12, have: 3 }));
+        const c = one(h(ItemCostLine, { itemId: 'item_oak_plank', need: 1250, have: 3 }));
         expect(COST_NUMBER).toBe('var(--color-ui-white)');
         for (const sel of ['[data-item-bar-count]', '[data-item-bar-count-exact]']) {
             expect(c.querySelector(sel).className).toContain('text-[var(--color-ui-white)]');
             expect(c.querySelector(sel).className).not.toMatch(/danger|red/);
         }
         expect(c.querySelector('[data-cost-under-number]').style.color).toBe(COST_NUMBER);
+        cleanup();
+        const still = one(h(ItemCostLine, { itemId: 'item_oak_plank', need: 12, have: 3 }));
+        expect(still.querySelector('[data-item-bar-count]').className).toContain('text-[var(--color-ui-white)]');
+    });
+
+    it('an amount whose short and exact forms read the same stands still: one number, no swap on hover', () => {
+        const c = one(h(ItemCostLine, { itemId: 'item_oak_plank', need: 12, have: 3 }));
+        const counts = c.querySelectorAll('[data-item-bar-count], [data-item-bar-count-exact]');
+        expect(counts).toHaveLength(1);
+        expect(counts[0].textContent).toBe('×12');
+        expect(counts[0].className).not.toMatch(/group-hover|transition|opacity/);
+        cleanup();
+        // A long one still turns exact on hover.
+        const long = one(h(ItemCostLine, { itemId: 'item_oak_plank', need: 1250, have: 3 }));
+        expect(long.querySelector('[data-item-bar-count]').textContent).toBe('×1.2k');
+        expect(long.querySelector('[data-item-bar-count-exact]').textContent).toBe('×1,250');
+        expect(long.querySelector('[data-item-bar-count]').className).toContain('group-hover:opacity-0');
     });
 
     it('reads coins as an item like any other', () => {
@@ -107,6 +125,12 @@ describe('the skill-requirement line', () => {
         expect(under.textContent).toBe('Best hero: 12');
         expect(c.querySelector('[data-cost-under-number]').style.color).toBe(COST_NUMBER);
     });
+
+    it('has no tooltips: not its name on the bar, not the exact number under it', () => {
+        const c = one(h(SkillNeedLine, { skillId: 'mining', need: 20, best: 1234 }));
+        expect(c.querySelector('[data-item-bar]').getAttribute('data-tip')).toBe('');
+        expect(c.querySelector('[data-tip]:not([data-tip=""]), [data-item-tip], [title]')).toBeNull();
+    });
 });
 
 describe('every full cost list uses the shared lines', () => {
@@ -127,12 +151,13 @@ describe('every full cost list uses the shared lines', () => {
         expect(c.querySelector('[data-world-price-coins]').getAttribute('data-cost-item')).toBe(COIN_ITEM_ID);
     });
 
-    it('the hex hover box keeps sprites only', () => {
+    it('the hex hover box: its skills as skill lines with no hovers, its costs and yields as sprites', () => {
         const cell = { id: 'c1', state: CELL_STATE.FRONTIER, terrain: 'Meadow', outputs: ['item_copper_ore'], price };
         const c = one(h(CellTip, { cell }));
-        expect(c.querySelector('[data-cost-line]')).toBeNull();
-        expect(c.querySelector('[data-item-bar]')).toBeNull();
-        expect(c.querySelectorAll('[data-world-tip-sprite]')).toHaveLength(2 + 1 + 3);
+        expect(c.querySelector('[data-cost-line="item"]')).toBeNull();
+        expect([...c.querySelectorAll('[data-cost-line="skill"]')].map(el => el.getAttribute('data-cost-met'))).toEqual(['true', 'false']);
+        expect(c.querySelector('[data-tip]:not([data-tip=""]), [data-item-tip]')).toBeNull();
+        expect(c.querySelectorAll('[data-world-tip-sprite]')).toHaveLength(2 + 1 + 1);
     });
 
     it.each([

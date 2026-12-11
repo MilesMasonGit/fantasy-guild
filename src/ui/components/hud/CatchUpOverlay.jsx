@@ -238,7 +238,6 @@ function ItemRows({ rows, enter }) {
                 sign={netSign(row.net)}
                 countClassName={netColour(row.net)}
                 size="sm"
-                fullItemTip={false}
                 title={t('catchUp.items.tip', { name: row.name, amount: tipAmount(row.net) })}
                 className={e.className}
                 style={e.style}

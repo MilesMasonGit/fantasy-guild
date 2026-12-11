@@ -110,11 +110,11 @@ const q = (sel) => document.querySelector(sel);
 const text = (sel) => q(sel)?.textContent.replace(/\s+/g, ' ').trim();
 const escape = () => act(() => { fireEvent.keyDown(window, { key: 'Escape' }); });
 
-/** An Item Bar's name, its abbreviated count, and the exact count it shows on hover. */
+/** An Item Bar's name, its abbreviated count, and the exact count it shows on hover (a count that reads the same both ways stands still). */
 const barText = (el) => el && {
     name: el.querySelector('[data-item-bar-name]')?.textContent,
     short: el.querySelector('[data-item-bar-count]')?.textContent ?? null,
-    exact: el.querySelector('[data-item-bar-count-exact]')?.textContent ?? null
+    exact: (el.querySelector('[data-item-bar-count-exact]') || el.querySelector('[data-item-bar-count-still]'))?.textContent ?? null
 };
 const bar = (section, attr, id) => barText(q(`[data-summary-section="${section}"] [${attr}="${id}"]`));
 

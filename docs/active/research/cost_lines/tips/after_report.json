@@ -1,0 +1,53 @@
+{
+  "shop_1920x1080": {
+    "drawerTop": 477,
+    "drawerHeight": 603,
+    "windowHeight": 1080,
+    "coveredPct": 55.8,
+    "listWidth": 1732,
+    "cards": 6,
+    "card": {
+      "width": 278,
+      "height": 418
+    },
+    "fullyVisible": 6,
+    "problems": [],
+    "names": {
+      "Oak Wood": 1,
+      "Stone": 1,
+      "Coins": 1
+    },
+    "nameRoom": 140,
+    "costLineHeight": 65.5,
+    "maxLines": 3
+  },
+  "shopBarTip": null,
+  "shopUnderTip": null,
+  "shopFaceTip": "Wood FoundationBuilds: Workshop, Kitchen, Brewery, Apothecary, Windmill, Composter, Beehive, Copper Ore Minecart, Guild Workshop, Tannery, Logging Camp, Mining Camp, Farmstead, Bakehouse, Banquet Hall, Market Kitchen, Jeweller's Hall, Craftsmen's Yard, Herbalist's Hut, Alchemist's Hall, Master's Study, Physic Garden, Sawmill, Forester's Lodge, Grovekeeper's Hut, Timber Yard, Mine Head, Deep Workings, Ore Market, Barn, Greenhouse, Manor Farm, Farmers' Market, Builder's Yard, Laboratory, Hideout",
+  "info_item_limeade": "Limeade×3DrinkOn Work Start: applies Sharp Eye to the hero for the cycle.Increases Mining node loot by 20% per cycle.",
+  "info_item_copper_pickaxe": "Copper Pickaxe×2Tier 1 Mining tool22Reduces Mining cycle time by 5%.",
+  "info_item_oak_wood": "Oak Wood×1,244Wood1",
+  "lootRowTip": null,
+  "shop_1366x768": {
+    "drawerTop": 165,
+    "drawerHeight": 603,
+    "windowHeight": 768,
+    "coveredPct": 78.5,
+    "listWidth": 1138,
+    "cards": 6,
+    "card": {
+      "width": 278,
+      "height": 418
+    },
+    "fullyVisible": 4,
+    "problems": [],
+    "names": {
+      "Oak Wood": 1,
+      "Stone": 1,
+      "Coins": 1
+    },
+    "nameRoom": 140,
+    "costLineHeight": 65.5,
+    "maxLines": 3
+  }
+}

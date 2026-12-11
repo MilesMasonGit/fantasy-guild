@@ -15,7 +15,7 @@ import { STRICT_RINGS } from '../../../config/worldTablesShape.js';
 import { shownRings, cellLook, ropeRing } from './worldMapLayout.js';
 
 /** How many nodes a hex shows. */
-export const NODES_SHOWN = 3;
+export const NODES_SHOWN = 4;
 
 /**
  * The nodes a hex shows: of a mat's nodes (`cellMat().nodes`), the `NODES_SHOWN` it holds most

@@ -199,8 +199,8 @@ export const ItemDrawerBody = ({ entry, lastUse = null, onUsed = null, onClose =
                         >
                             <ItemIcon item={template} size={DRAWER_SPRITE_PX} title={null} />
                         </div>
-                        {/* 3. The item-info parts (count, what it is, Used in, effect lines) and its details. */}
-                        <ItemInfo item={template} count={count} name={false} full hover details />
+                        {/* 3. The item-info parts (count, what it is, the lines on its use, effect lines) and its details. */}
+                        <ItemInfo item={template} count={count} name={false} hover details />
                     </div>
                 </ArrowScrollList>
             </div>

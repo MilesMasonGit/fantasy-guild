@@ -202,8 +202,9 @@ describe('the blocks, top to bottom, per kind', () => {
         const need = line.querySelector('[data-item-bar]');
         expect(need.querySelector('[data-item-bar-count]').textContent).toBe('×3');
         expect(line.querySelector('[data-cost-under="bank"]').textContent).toBe('In bank: 1');
-        // A Requires row hovers with its item's full tooltip.
-        expect(need.getAttribute('data-item-tip')).toBe('fixture_oak_wood');
+        // A Requires row is an item bar: no tooltip, not even its item's.
+        expect(need.hasAttribute('data-item-tip')).toBe(false);
+        expect(need.getAttribute('data-tip')).toBe('');
         expect(line.getAttribute('data-cost-enough')).toBe('false');
         expect(need.style.borderColor).toBe('var(--color-ui-red)');
     });

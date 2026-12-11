@@ -142,9 +142,9 @@ describe('the card as drawn', () => {
         }
         expect(root.textContent).not.toContain('Peck');
         expect(root.querySelectorAll('[data-card-block="drops"] [data-item-bar]')).toHaveLength(2);
-        // Each Loot row hovers with its item's full tooltip.
-        expect([...root.querySelectorAll('[data-card-block="drops"] [data-item-bar]')].map(r => r.getAttribute('data-item-tip')))
-            .toEqual(['item_bones', 'item_copper_ore']);
+        // A Loot row is an item bar: no tooltip, not even its item's.
+        expect([...root.querySelectorAll('[data-card-block="drops"] [data-item-bar]')].map(r => [r.hasAttribute('data-item-tip'), r.getAttribute('data-tip')]))
+            .toEqual([[false, ''], [false, '']]);
     });
 
     it('⭐ its kinds are one short line of names, before one has ever been fought', () => {

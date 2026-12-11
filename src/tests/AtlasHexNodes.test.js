@@ -14,17 +14,17 @@ import { cellMat } from '../systems/world/cellMat.js';
 import { HALL_TYPE_ID } from '../systems/atlas/Layout.js';
 import { TOKENS, getTokenType } from '../config/registries/tokenRegistry.js';
 import { getItem } from '../config/registries/itemRegistry.js';
-import { SKILLS } from '../config/registries/skillRegistry.js';
 import { worldTables } from '../config/registries/worldTablesRegistry.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import { t } from '../i18n/index.js';
 import { worldView, placeNodes, commonNodes, NODES_SHOWN } from '../ui/components/atlas/worldView.js';
 import { WorldMap } from '../ui/components/atlas/WorldMap.jsx';
-import { nodeBoxes, NODE_PX } from '../ui/components/atlas/worldMapLayout.js';
+import { nodeBoxes, NODE_PX, HEX_R, ART_SCALE } from '../ui/components/atlas/worldMapLayout.js';
 import { isGroveType, ownersOf } from '../systems/board/Groves.js';
 import { FLOOR_ITEM_PX } from '../ui/utils/lootFlight.js';
 import { CellTip } from '../ui/components/atlas/WorldPrice.jsx';
 import { COIN_ITEM_ID } from '../config/registries/coinCosts.js';
+import { countShort } from '../utils/Formatters.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
     notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
@@ -35,10 +35,11 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 }));
 
 /**
- * ⭐ Each hex on the Atlas shows the three nodes its place's mat holds most copies of, layered,
- * the most common in front; the Guild Hall on ring 0. Hovering a hex shows sprites only, in the
- * order requirements, yields, price, the requirement and price sprites outlined green when the
- * guild has enough and red when not, with no names and no amounts.
+ * ⭐ Each hex on the Atlas shows the four nodes its place's mat holds most copies of, 2 x 2, the
+ * most common in front; the Guild Hall on ring 0. Hovering a hex shows, in order, the land, the
+ * skills it requires as the shared skill lines, its settling costs as sprites with the amount at
+ * their foot, outlined green when the guild has enough and red when not, and last its yields
+ * outlined white; nothing in it has a hover of its own.
  */
 
 function newGame(seed = 77) {
@@ -71,19 +72,19 @@ afterAll(() => {
 });
 
 describe('which nodes a hex shows (pure)', () => {
-    const [a, b, c, d] = loneNodes();
+    const [a, b, c, d, e] = loneNodes();
     const enemy = ofType('enemy')[0];
     const building = ofType('station')[0];
     const camp = ofType('camp')[0];
 
     it('has the token kinds the tests need', () => {
-        expect([a, b, c, d, enemy, building, camp].every(Boolean)).toBe(true);
+        expect([a, b, c, d, e, enemy, building, camp].every(Boolean)).toBe(true);
     });
 
-    it('the three with the most copies, the most first', () => {
-        const nodes = [{ typeId: a, count: 2 }, { typeId: b, count: 9 }, { typeId: c, count: 1 }, { typeId: d, count: 5 }];
-        expect(NODES_SHOWN).toBe(3);
-        expect(commonNodes(nodes)).toEqual([b, d, a]);
+    it('the four with the most copies, the most first', () => {
+        const nodes = [{ typeId: a, count: 2 }, { typeId: b, count: 9 }, { typeId: c, count: 1 }, { typeId: d, count: 5 }, { typeId: e, count: 3 }];
+        expect(NODES_SHOWN).toBe(4);
+        expect(commonNodes(nodes)).toEqual([b, d, e, a]);
     });
 
     it('leaves out enemies and buildings, however many', () => {
@@ -97,7 +98,7 @@ describe('which nodes a hex shows (pure)', () => {
     });
 
     it('a tie keeps the mat\'s own order', () => {
-        expect(commonNodes([{ typeId: a, count: 4 }, { typeId: b, count: 4 }, { typeId: c, count: 4 }, { typeId: d, count: 4 }])).toEqual([a, b, c]);
+        expect(commonNodes([{ typeId: a, count: 4 }, { typeId: b, count: 4 }, { typeId: c, count: 4 }, { typeId: d, count: 4 }, { typeId: e, count: 4 }])).toEqual([a, b, c, d]);
     });
 });
 
@@ -145,8 +146,8 @@ describe('where a hex\'s nodes stand (pure)', () => {
     const tall = { left: 0.1, top: 0.05, right: 0.9, bottom: 0.95 };
 
     it('centres the drawn art of the group on the hex\'s middle, within a pixel, on whole pixels', () => {
-        for (const n of [1, 2, 3]) {
-            for (const bounds of [[], Array(n).fill(bottomHeavy), [tall, bottomHeavy, tall].slice(0, n)]) {
+        for (const n of [1, 2, 3, 4]) {
+            for (const bounds of [[], Array(n).fill(bottomHeavy), [tall, bottomHeavy, tall, bottomHeavy].slice(0, n)]) {
                 const boxes = nodeBoxes(n, bounds);
                 expect(boxes).toHaveLength(n);
                 for (const b of boxes) expect(Number.isInteger(b.left) && Number.isInteger(b.top)).toBe(true);
@@ -158,16 +159,43 @@ describe('where a hex\'s nodes stand (pure)', () => {
         expect(nodeBoxes(0)).toEqual([]);
     });
 
-    it('keeps the most common in front and lowest, the others a little behind it', () => {
+    it('four stand 2 x 2, the two most common in the front row, the next two behind', () => {
+        const [f0, f1, b0, b1] = nodeBoxes(4, Array(4).fill(bottomHeavy));
+        expect(f0.top).toBe(f1.top);
+        expect(b0.top).toBe(b1.top);
+        expect(b0.top).toBeLessThan(f0.top);
+        expect(f0.left).toBe(b0.left);
+        expect(f1.left).toBe(b1.left);
+        expect(f0.left).toBeLessThan(f1.left);
+    });
+
+    it('three: the most common in front between the next two behind; two: side by side', () => {
         const [front, ...back] = nodeBoxes(3, Array(3).fill(bottomHeavy));
         for (const b of back) expect(b.top).toBeLessThan(front.top);
         expect(back[0].left).toBeLessThan(front.left);
         expect(back[1].left).toBeGreaterThan(front.left);
+        expect(back[0].left + back[1].left).toBe(2 * front.left);
+        const [first, second] = nodeBoxes(2, Array(2).fill(bottomHeavy));
+        expect(first.top).toBe(second.top);
+        expect(first.left).toBeLessThan(second.left);
+    });
+
+    it('the whole boxes of four stay inside the hex\'s top face, so no sprite reaches a neighbour', () => {
+        const R = HEX_R * ART_SCALE;
+        const half = (Math.sqrt(3) / 2) * R;
+        const inside = (x, y) => Math.abs(y) <= half && Math.abs(x) <= R - Math.abs(y) / Math.sqrt(3);
+        for (const n of [1, 2, 3, 4]) {
+            for (const box of nodeBoxes(n)) {
+                for (const [x, y] of [[box.left, box.top], [box.left + NODE_PX, box.top], [box.left, box.top + NODE_PX], [box.left + NODE_PX, box.top + NODE_PX]]) {
+                    expect(inside(x, y), `${n}: ${x},${y}`).toBe(true);
+                }
+            }
+        }
     });
 });
 
 describe('a hex\'s nodes in the world', () => {
-    it('every shown place\'s nodes are its mat\'s three most common nodes; ring 0 is the Guild Hall', () => {
+    it('every shown place\'s nodes are its mat\'s four most common nodes; ring 0 is the Guild Hall', () => {
         const world = World.currentWorld();
         const nodes = placeNodes(world, world.cells);
         const tables = worldTables();
@@ -183,7 +211,7 @@ describe('a hex\'s nodes in the world', () => {
                 ranked.set(id, (ranked.get(id) || 0) + n.count);
             }
             const want = [...ranked].filter(([id, count]) => count > 0 && (getTokenType(id)?.tokenType === 'resource' || isGroveType(id)))
-                .sort((x, y) => y[1] - x[1]).slice(0, 3).map(([id]) => id);
+                .sort((x, y) => y[1] - x[1]).slice(0, 4).map(([id]) => id);
             expect(nodes.get(cell.id), cell.id).toEqual(want);
             for (const id of nodes.get(cell.id)) expect(ownersOf(id), `${cell.id} shows a tree, not its grove`).toEqual([]);
         }
@@ -199,7 +227,7 @@ describe('a hex\'s nodes in the world', () => {
         expect(JSON.stringify(GameState.state)).toBe(before);
     });
 
-    it('each hex draws its nodes layered and centred, the most common in front, and no item row', () => {
+    it('each hex draws its nodes 2 x 2 and centred, the back row first and the most common last, and no item row', () => {
         const view = worldView();
         const { container } = render(React.createElement(WorldMap, { view, onSelect: () => {} }));
         expect(container.querySelector('[data-world-plate]')).toBeNull();
@@ -220,26 +248,31 @@ describe('a hex\'s nodes in the world', () => {
             const top = Math.min(...at.map(p => p.top));
             const bottom = Math.max(...at.map(p => p.top + p.w));
             expect(Math.abs(top + bottom)).toBeLessThanOrEqual(1);
-            // The front one is drawn last and stands lowest.
-            const front = at[at.length - 1];
-            for (const p of at.slice(0, -1)) expect(p.top).toBeLessThan(front.top);
+            // Drawn back row first: no sprite stands lower than one drawn after it; the most common is drawn last.
+            for (let i = 1; i < at.length; i++) expect(at[i].top).toBeGreaterThanOrEqual(at[i - 1].top);
+            expect(drawn[drawn.length - 1].getAttribute('data-world-node-rank')).toBe('0');
         }
         const hall = container.querySelector('[data-world-contents="0,0"]');
         expect([...hall.querySelectorAll('[data-world-node]')].map(el => el.getAttribute('data-world-node'))).toEqual([HALL_TYPE_ID]);
     });
 });
 
-describe('⭐ the hover box: sprites, not numbers', () => {
+describe('⭐ the hover box', () => {
     const frontier = () => worldView().cells.find(c => c.state === CELL_STATE.FRONTIER && c.price.items.length && c.price.skills.length);
+    const kindsOf = (tip) => [...tip.children].map(el => [...el.attributes].map(a => a.name).find(n => n.startsWith('data-world-tip-')));
 
-    it('requirements, yields, price, in that order; terrain first and the notes after', () => {
+    it('the land, Requires Skill, Settling Costs, the notes, and Yields last', () => {
         const cell = frontier();
         const { container } = render(React.createElement(CellTip, { cell }));
         const tip = container.querySelector(`[data-world-tip="${cell.id}"]`);
-        const order = [...tip.children].map(el => [...el.attributes].map(a => a.name).find(n => n.startsWith('data-world-tip-')));
-        expect(order.slice(0, 4)).toEqual(['data-world-tip-terrain', 'data-world-tip-requires', 'data-world-tip-yields', 'data-world-tip-price']);
-        expect([...tip.querySelectorAll('[data-world-tip-requires] [data-world-tip-sprite]')].map(el => el.getAttribute('data-world-tip-sprite')))
-            .toEqual(cell.price.skills.map(r => r.skill));
+        const order = kindsOf(tip);
+        expect(order.slice(0, 3)).toEqual(['data-world-tip-terrain', 'data-world-tip-requires', 'data-world-tip-price']);
+        expect(order[order.length - 1]).toBe('data-world-tip-yields');
+        expect(t('worldMap.requires')).toBe('Requires Skill');
+        expect(t('worldMap.price')).toBe('Settling Costs');
+        expect(tip.querySelector('[data-world-tip-requires]').firstChild.textContent).toBe('Requires Skill');
+        expect(tip.querySelector('[data-world-tip-price]').firstChild.textContent).toBe('Settling Costs');
+        expect(tip.querySelector('[data-world-tip-yields]').firstChild.textContent).toBe(t('worldMap.yields'));
         expect([...tip.querySelectorAll('[data-world-tip-yields] [data-world-tip-sprite]')].map(el => el.getAttribute('data-world-tip-sprite')))
             .toEqual(cell.outputs);
         const paid = [...cell.price.items.map(r => r.itemId), ...(cell.price.coins ? [COIN_ITEM_ID] : [])];
@@ -247,54 +280,78 @@ describe('⭐ the hover box: sprites, not numbers', () => {
             .toEqual(paid);
     });
 
-    it('item and coin sprites are as big as loot on the mat at its natural size; skill sprites match them', () => {
-        const cell = frontier();
+    it('a locked ring\'s note stands above the yields', () => {
+        const cell = { ...frontier(), lock: { ring: 2, stars: [{ id: 'star_ring_2', name: 'Ring 2 Star' }] } };
         const { container } = render(React.createElement(CellTip, { cell }));
-        expect(FLOOR_ITEM_PX).toBe(64);
-        const sprites = [...container.querySelectorAll('[data-world-tip-sprite]')];
-        expect(sprites.length).toBeGreaterThan(0);
-        for (const el of sprites) {
-            expect(el.style.width, el.getAttribute('data-world-tip-sprite')).toBe(`${FLOOR_ITEM_PX}px`);
-            expect(el.style.height).toBe(`${FLOOR_ITEM_PX}px`);
-            expect(el.querySelector('img').style.width).toBe(`${FLOOR_ITEM_PX}px`);
-        }
+        const order = kindsOf(container.querySelector('[data-world-tip]'));
+        expect(order.indexOf('data-world-tip-lock')).toBe(order.length - 2);
     });
 
-    it('no names and no amounts: only the terrain line and the section words are text', () => {
+    it('each skill required is the shared skill line: blue when a hero meets it, grey when not, the best hero under it', () => {
         const cell = frontier();
-        const { container } = render(React.createElement(CellTip, { cell }));
-        const tip = container.querySelector(`[data-world-tip="${cell.id}"]`);
-        expect(tip.textContent).not.toMatch(/\d/);
-        for (const r of cell.price.items) expect(tip.textContent).not.toContain(getItem(r.itemId).name);
-        for (const r of cell.price.skills) expect(tip.textContent).not.toContain(SKILLS[r.skill].name);
-        for (const id of cell.outputs) expect(tip.textContent).not.toContain(getItem(id)?.name || id);
-        const words = [cell.terrain, t('worldMap.requires'), t('worldMap.yields'), t('worldMap.price'), cell.lock ? null : ''].filter(w => w !== null);
-        let rest = tip.textContent;
-        for (const w of words) rest = rest.replace(w, '');
-        if (cell.lock) rest = rest.replace(tip.querySelector('[data-world-tip-lock]').textContent, '');
-        expect(rest.trim()).toBe('');
-    });
-
-    it('a requirement or price sprite is outlined green when the guild has enough and red when not; yields have none', () => {
-        const cell = frontier();
-        const [item, ...restItems] = cell.price.items;
         const [skill, ...restSkills] = cell.price.skills;
         const price = {
             ...cell.price,
+            skills: [{ ...skill, have: skill.need + 1, short: false }, ...restSkills.map(r => ({ ...r, have: 0, short: true }))]
+        };
+        const { container } = render(React.createElement(CellTip, { cell: { ...cell, price } }));
+        const lines = [...container.querySelectorAll('[data-world-tip-requires] [data-cost-line="skill"]')];
+        expect(lines.map(el => el.getAttribute('data-cost-skill'))).toEqual(price.skills.map(r => r.skill));
+        expect(lines.map(el => el.getAttribute('data-cost-met'))).toEqual(price.skills.map(r => (r.short ? 'false' : 'true')));
+        expect(lines[0].querySelector('[data-item-bar-count]').textContent).toBe(t('costLine.level', { level: skill.need }));
+        expect(lines[0].querySelector('[data-cost-under="best"]')).toBeTruthy();
+        expect(container.querySelector('[data-world-tip-requires] [data-world-tip-sprite]')).toBeNull();
+    });
+
+    it('each settling cost is a sprite as big as loot on the mat, its amount in white at its foot in short form', () => {
+        const cell = frontier();
+        const price = { ...cell.price, items: cell.price.items.map((r, i) => (i === 0 ? { ...r, need: 12500 } : r)), coins: { need: 300, have: 0, short: true } };
+        const { container } = render(React.createElement(CellTip, { cell: { ...cell, price } }));
+        expect(FLOOR_ITEM_PX).toBe(64);
+        const sprites = [...container.querySelectorAll('[data-world-tip-price] [data-world-tip-sprite]')];
+        expect(sprites).toHaveLength(price.items.length + 1);
+        const wants = [...price.items.map(r => r.need), 300];
+        sprites.forEach((el, i) => {
+            expect(el.style.width).toBe(`${FLOOR_ITEM_PX}px`);
+            expect(el.querySelector('img').style.width).toBe(`${FLOOR_ITEM_PX}px`);
+            const amount = el.querySelector('[data-world-tip-amount]');
+            expect(amount.textContent).toBe(countShort(wants[i]));
+            expect(amount.className).toContain('text-white');
+            expect(amount.className).toContain('ui-text-outline-2');
+            expect(amount.className).toMatch(/-bottom-1/);
+        });
+        expect(sprites[0].querySelector('[data-world-tip-amount]').textContent).toBe('12.5k');
+        for (const el of container.querySelectorAll('[data-world-tip-yields] [data-world-tip-sprite]')) {
+            expect(el.style.width).toBe(`${FLOOR_ITEM_PX}px`);
+            expect(el.querySelector('[data-world-tip-amount]')).toBeNull();
+        }
+    });
+
+    it('a cost is outlined green when the guild has enough and red when not; every yield white', () => {
+        const cell = frontier();
+        const [item, ...restItems] = cell.price.items;
+        const price = {
+            ...cell.price,
             items: [{ ...item, have: item.need, short: false }, ...restItems.map(r => ({ ...r, have: 0, short: true }))],
-            skills: [{ ...skill, have: skill.need + 1, short: false }, ...restSkills.map(r => ({ ...r, have: 0, short: true }))],
             coins: { need: 10, have: 3, short: true }
         };
         const { container } = render(React.createElement(CellTip, { cell: { ...cell, price } }));
         const kindOf = (sel) => container.querySelector(sel).getAttribute('data-world-tip-outline');
         expect(kindOf(`[data-world-tip-price] [data-world-tip-sprite="${item.itemId}"]`)).toBe('work');
-        expect(kindOf(`[data-world-tip-requires] [data-world-tip-sprite="${skill.skill}"]`)).toBe('work');
         expect(kindOf(`[data-world-tip-price] [data-world-tip-sprite="${COIN_ITEM_ID}"]`)).toBe('alert');
         for (const r of restItems) expect(kindOf(`[data-world-tip-price] [data-world-tip-sprite="${r.itemId}"]`)).toBe('alert');
-        for (const r of restSkills) expect(kindOf(`[data-world-tip-requires] [data-world-tip-sprite="${r.skill}"]`)).toBe('alert');
-        for (const el of container.querySelectorAll('[data-world-tip-yields] [data-world-tip-sprite]')) {
-            expect(el.getAttribute('data-world-tip-outline')).toBeNull();
-        }
+        const yields = [...container.querySelectorAll('[data-world-tip-yields] [data-world-tip-sprite]')];
+        expect(yields.length).toBeGreaterThan(0);
+        for (const el of yields) expect(el.getAttribute('data-world-tip-outline')).toBe('hover');
+    });
+
+    it('nothing in it has a hover of its own, and no item is named', () => {
+        const cell = frontier();
+        const { container } = render(React.createElement(CellTip, { cell }));
+        const tip = container.querySelector('[data-world-tip]');
+        expect(tip.querySelector('[data-tip]:not([data-tip=""]), [data-item-tip], [title]')).toBeNull();
+        for (const r of cell.price.items) expect(tip.textContent).not.toContain(getItem(r.itemId).name);
+        for (const id of cell.outputs) expect(tip.textContent).not.toContain(getItem(id)?.name || id);
     });
 
     it('a settled place shows only its yields; the beyond and ring-lock notes stay', () => {

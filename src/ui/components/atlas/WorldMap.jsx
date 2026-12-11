@@ -1,9 +1,7 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { t } from '../../../i18n/index.js';
 import { TokenSprite, TOKEN_SURFACE, tokenArtSrc } from '../base/TokenSprite.jsx';
 import { opaqueBoundsOf, preloadAlphaMask } from '../../utils/alphaHitTest.js';
 import { Tooltip } from '../base/Tooltip.jsx';
-import { FlagMark } from '../board/FlagMark.jsx';
 import { prefersReducedMotion } from '../board/fx/pixelSteps.js';
 import { tileArt, ropeArt, symbolArt, SYMBOL_LANDS } from '../../../config/worldMapArt.js';
 import { getTokenType } from '../../../config/registries/tokenRegistry.js';
@@ -23,22 +21,21 @@ import { panDrag } from '../../utils/panDrag.js';
 /**
  * The world map: the painted world (`worldPicture.js`) with the shown cells standing on it as
  * board tiles, each with the nodes its place holds most of, one rope
- * along the tiles' edges round the furthest open ring, and the guild's flag on the place it is in.
+ * along the tiles' edges round the furthest open ring, and the place the guild is in glowing gold.
  * The ground and water run on past the tiles to every edge the window can be dragged to; out there
  * no tile, Token or name stands. Drawn once per world, places shown and window size; a drag or the
  * wheel moves it around.
  *
- * Cell looks (`worldMapLayout.cellLook`): settled and settle-able in full colour, a cell the guild
- * can settle now pulsing gold, a frontier cell it cannot pay for darkened, a cell further out in
- * black and white; the pointer over any cell shows it in full colour with a white outline.
+ * Cell looks (`worldMapLayout.cellLook`), on the tile and the nodes on it alike: settled in full
+ * colour, a cell the guild can settle now in half colour, any other in the off grey; the pointer
+ * over any cell shows it in full colour with a white outline.
  */
 
 const GOLD = '#fbbf24';
 const GOLD_PALE = '#fde68a';
-const PULSE_S = 1;
+const GLOW_S = 1;
 /** How far the pointer moves before a press becomes a drag (and the click is dropped). */
 const DRAG_START_PX = 5;
-const HERE_FLAG_PX = 48;
 /** The hover's width: five of its 64 px sprites to a row. */
 const CELL_TIP_MAX_PX = 376;
 const NO_RESERVE = Object.freeze({});
@@ -304,42 +301,31 @@ const RopeArt = ({ edges }) => {
 
 /**
  * The outlines on the tiles' tops: white under the pointer, gold on the picked cell (under the
- * pointer's white), gold pulsing on a cell ready now.
+ * pointer's white), drawn inside the glow of the place the guild is in so both read.
  */
-const Outlines = ({ cells, hoverId, selectedId }) => {
-    const still = prefersReducedMotion();
-    return (
-        <svg aria-hidden="true" width="1" height="1" className="absolute left-0 top-0 overflow-visible pointer-events-none">
-            {cells.map(cell => {
-                const { x, y } = cellMiddle(cell);
-                const ready = cell.look === CELL_LOOK.READY;
-                const hovered = cell.id === hoverId;
-                const line = hovered ? '#ffffff' : (cell.id === selectedId ? GOLD : null);
-                if (!ready && !line) return null;
-                return (
-                    <g key={cell.id} transform={`translate(${x} ${y})`}>
-                        {ready && (
-                            <polygon data-world-pulse={cell.id} points={tilePoints({ inset: 6 })} fill="none" stroke={GOLD} strokeWidth={4} shapeRendering="crispEdges">
-                                {!still && <animate attributeName="stroke" values={`${GOLD};${GOLD_PALE}`} dur={`${PULSE_S}s`} calcMode="discrete" repeatCount="indefinite" />}
-                            </polygon>
-                        )}
-                        {line && (
-                            <polygon
-                                data-world-outline={cell.id}
-                                data-world-outline-kind={hovered ? 'hover' : 'select'}
-                                points={tilePoints({ inset: ready ? 9 : 5 })}
-                                fill="none"
-                                stroke={line}
-                                strokeWidth={2}
-                                shapeRendering="crispEdges"
-                            />
-                        )}
-                    </g>
-                );
-            })}
-        </svg>
-    );
-};
+const Outlines = ({ cells, hoverId, selectedId }) => (
+    <svg aria-hidden="true" width="1" height="1" className="absolute left-0 top-0 overflow-visible pointer-events-none">
+        {cells.map(cell => {
+            const hovered = cell.id === hoverId;
+            const line = hovered ? '#ffffff' : (cell.id === selectedId ? GOLD : null);
+            if (!line) return null;
+            const { x, y } = cellMiddle(cell);
+            return (
+                <polygon
+                    key={cell.id}
+                    data-world-outline={cell.id}
+                    data-world-outline-kind={hovered ? 'hover' : 'select'}
+                    transform={`translate(${x} ${y})`}
+                    points={tilePoints({ inset: cell.here ? 12 : 5 })}
+                    fill="none"
+                    stroke={line}
+                    strokeWidth={2}
+                    shapeRendering="crispEdges"
+                />
+            );
+        })}
+    </svg>
+);
 
 /** A big Token (a tree two cells wide) stands at half size, so every Token fits its tile. */
 const tokenScale = (typeId) => ((getTokenType(typeId)?.size || 1) >= 2 ? 0.5 : 1);
@@ -361,7 +347,7 @@ function useArtBounds(srcs) {
     return bounds;
 }
 
-/** One tile's nodes at `nodeBoxes`, the most common drawn last so it stands in front. */
+/** One tile's nodes at `nodeBoxes`, the back row first and the most common last, so it stands in front. */
 const NodeGroup = ({ nodes }) => {
     const bounds = useArtBounds(nodes.map(typeId => tokenArtSrc(typeId)));
     const boxes = nodeBoxes(nodes.length, bounds);
@@ -390,14 +376,16 @@ const Contents = memo(function Contents({ cells, hoverId }) {
     });
 });
 
-/** The guild's flag on the place it is in: the hero job flag, drawn large. */
-const HereFlag = ({ cell }) => {
+/** The place the guild is in: a gold line round its tile's top, stepping between two golds. */
+const HereGlow = ({ cell }) => {
     if (!cell) return null;
     const { x, y } = cellMiddle(cell);
     return (
-        <span data-world-here className="absolute pointer-events-none" style={{ left: x - HEX_R * ART_SCALE + 10, top: y - LIFT_PX - 64 - HERE_FLAG_PX / 2 }}>
-            <FlagMark size={HERE_FLAG_PX} alt={t('worldMap.here')} />
-        </span>
+        <svg aria-hidden="true" width="1" height="1" className="absolute left-0 top-0 overflow-visible pointer-events-none">
+            <polygon data-world-here={cell.id} transform={`translate(${x} ${y})`} points={tilePoints({ inset: 6 })} fill="none" stroke={GOLD} strokeWidth={4} shapeRendering="crispEdges">
+                {!prefersReducedMotion() && <animate attributeName="stroke" values={`${GOLD};${GOLD_PALE}`} dur={`${GLOW_S}s`} calcMode="discrete" repeatCount="indefinite" />}
+            </polygon>
+        </svg>
     );
 };
 
@@ -545,9 +533,9 @@ export const WorldMap = ({ view, selectedId = null, onSelect, reserve = NO_RESER
                 <Tiles cells={shown} hoverId={hoverId} />
                 <PictureCanvas canvas={picture?.rope} frame={picture?.ropeFrame} data-world-rope />
                 {picture && <RopeArt edges={picture.edges} />}
+                <HereGlow cell={hereCell} />
                 {!readOnly && <Outlines cells={shown} hoverId={hoverId} selectedId={selectedId} />}
                 <Contents cells={shown} hoverId={hoverId} />
-                <HereFlag cell={hereCell} />
                 {!readOnly && <HitAreas cells={shown} onSelect={onSelect} onHover={setHoverId} dropClick={dropClick} />}
             </div>
         </div>
@@ -557,12 +545,11 @@ export const WorldMap = ({ view, selectedId = null, onSelect, reserve = NO_RESER
 const DEMO_CELLS = [
     { id: 'demo_settled', q: 0, kit: 'woodland', look: CELL_LOOK.SETTLED, here: true, outputs: ['item_oak_wood'] },
     { id: 'demo_ready', q: 2, kit: 'highland', look: CELL_LOOK.READY, outputs: ['item_copper_ore', 'item_stone', 'item_coal', 'item_clay'] },
-    { id: 'demo_dark', q: 4, kit: 'plains', look: CELL_LOOK.DARK, outputs: ['item_wheat'] },
-    { id: 'demo_grey', q: 6, kit: 'riverside', look: CELL_LOOK.GREY, outputs: ['item_iron_ore', 'item_fir_wood'] },
-    { id: 'demo_hover', q: 8, kit: 'wetland', look: CELL_LOOK.GREY, outputs: ['item_iron_ore'] }
+    { id: 'demo_grey', q: 4, kit: 'riverside', look: CELL_LOOK.GREY, outputs: ['item_iron_ore', 'item_fir_wood'] },
+    { id: 'demo_hover', q: 6, kit: 'wetland', look: CELL_LOOK.GREY, outputs: ['item_iron_ore'] }
 ].map(c => ({ ...c, r: -c.q / 2, ring: 1, nodes: [], name: c.kit, terrain: c.kit, price: { items: [], skills: [], met: true } }));
 
-/** The style sheet's sample: settled with the flag, ready (pulsing), darkened, black and white, and one under the pointer. */
+/** The style sheet's sample: settled and glowing, ready (half colour), the off grey, and one under the pointer. */
 export const WorldCellDemo = () => {
     const w = (DEMO_CELLS.length * 1.5 + 0.5) * HEX_R * ART_SCALE;
     const h = (TILE_H + 8) * ART_SCALE;
@@ -570,9 +557,9 @@ export const WorldCellDemo = () => {
         <div data-kit-world-cells className="relative" style={{ width: w, height: h, background: FOG_CSS }}>
             <div className="absolute" style={{ left: HEX_R * ART_SCALE, top: (TILE_MID.y + TILE_LIFT + 4) * ART_SCALE }}>
                 <Tiles cells={DEMO_CELLS} hoverId="demo_hover" />
+                <HereGlow cell={DEMO_CELLS[0]} />
                 <Outlines cells={DEMO_CELLS} hoverId="demo_hover" selectedId={null} />
                 <Contents cells={DEMO_CELLS} hoverId="demo_hover" />
-                <HereFlag cell={DEMO_CELLS[0]} />
             </div>
         </div>
     );

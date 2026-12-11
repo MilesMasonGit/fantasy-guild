@@ -485,8 +485,9 @@ describe('the Shop panel', () => {
         expect(r.textContent).not.toMatch(/Need/);
         const line = r.querySelector('[data-cost-item="item_oak_wood"]');
         expect(line.getAttribute('data-cost-enough')).toBe('false');
-        // A price hovers with its item's full tooltip.
-        expect(line.querySelector('[data-item-bar]').getAttribute('data-item-tip')).toBe('item_oak_wood');
+        // A price is an item bar: no tooltip, not even its item's.
+        expect(line.querySelector('[data-item-bar]').hasAttribute('data-item-tip')).toBe(false);
+        expect(line.querySelector('[data-item-bar]').getAttribute('data-tip')).toBe('');
         expect(line.querySelector('[data-item-bar-count]').textContent).toBe('×10');
         expect(line.querySelector('[data-cost-under="bank"]').textContent).toBe('In bank: 3');
     });
@@ -571,8 +572,8 @@ describe('Shop layout', () => {
         const view = mountDrawer();
         const r = row(view, 'fixture_sp_forest');
         fireEvent.pointerEnter(r.querySelector('[data-shop-face]'), { pointerType: 'mouse', clientX: 5, clientY: 5 });
-        // Not a Foundation: its name only.
-        expect(document.querySelector('[data-tooltip]').textContent).toBe('Fixture Sp Forest');
+        // Not a Foundation: no tooltip, as its name alone is on the card already.
+        expect(document.querySelector('[data-tooltip]')).toBeNull();
         fireEvent.pointerLeave(r.querySelector('[data-shop-face]'));
         const wood = row(view, 'token_wood_foundation');
         fireEvent.pointerEnter(wood.querySelector('[data-shop-face]'), { pointerType: 'mouse', clientX: 5, clientY: 5 });
@@ -595,10 +596,19 @@ describe('Shop layout', () => {
         expect(view.container.querySelector('[data-shop-pill]')).toBeNull();
     });
 
-    it('is sized for three cost lines under the Token: wider and taller than the old pill card', () => {
-        expect(SHOP_CARD_W).toBe(220);
-        expect(SHOP_CARD_H).toBe(442);
+    it('is wide enough for a price name on one row, and only as tall as three one-row cost lines need', () => {
+        expect(SHOP_CARD_W).toBe(278);
+        expect(SHOP_CARD_H).toBe(418);
         expect(Number.isInteger(SHOP_CARD_W) && Number.isInteger(SHOP_CARD_H)).toBe(true);
+    });
+
+    it('a price line keeps its name on one row: cut short, never run onto a second', () => {
+        const view = mountDrawer();
+        for (const line of view.container.querySelectorAll('[data-shop-price] [data-cost-line="item"]')) {
+            expect(line.querySelector('[data-item-bar-name]').className).toContain('truncate');
+            expect(line.querySelector('[data-item-bar-name]').className).not.toContain('break-words');
+        }
+        expect(view.container.querySelectorAll('[data-shop-price] [data-cost-line="item"]').length).toBeGreaterThan(0);
     });
 
     it('has arrow buttons left and right, and no visible scrollbar', () => {

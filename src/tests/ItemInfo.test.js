@@ -8,7 +8,7 @@ import { registerItems } from '../config/registries/itemRegistry.js';
 import { DeckDndProvider } from '../ui/dnd/DndKit.jsx';
 import { BankDrawer } from '../ui/components/drawer/BankDrawer.jsx';
 import { resetBankInspection } from '../ui/components/drawer/bankInspection.js';
-import { ItemInfo, itemInfoFacts, typeWordOf, PLACES_ON_HOVER } from '../ui/components/drawer/ItemInfo.jsx';
+import { ItemInfo, itemInfoFacts, typeWordOf } from '../ui/components/drawer/ItemInfo.jsx';
 import { stackWorth } from '../config/registries/itemCoins.js';
 import { setHeroDrawerCover } from '../ui/components/dock/heroDrawerCover.js';
 import { DOCK_STRIP_PX } from '../ui/components/dock/dockHeroView.js';
@@ -19,7 +19,7 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 
 /**
  * ⭐ **One item-info layout, tooltip and drawer alike** (brief 1040): the name and count, what it is
- * in a word or two, where it is used, its effect lines, nothing else. No tags line, no effect title,
+ * in a word or two, the lines on its use, its effect lines, nothing else. No tags line, no effect title,
  * no explanation line, no "Click for details". The drawer leaves the name to its header and adds
  * the details, and its foot rises above an open hero's panel.
  */
@@ -50,7 +50,7 @@ afterEach(async () => {
 const usedOf = (container) => [...container.querySelectorAll('[data-item-info-used]')].map(n => [n.getAttribute('data-item-info-used'), n.textContent]);
 
 describe('the parts, in order', () => {
-    it('name, count, type word, Used in, effect lines; no tags line, no Click for details', () => {
+    it('name, count, type word, the lines on its use, effect lines; no tags line, no Click for details', () => {
         const { container } = render(h(ItemInfo, { item: { ...ITEMS.ii_pie, effects: [] }, count: 1234 }));
         const parts = ['[data-item-info-name]', '[data-item-info-count]', '[data-item-info-type]', '[data-item-info-used-in]']
             .map(sel => container.querySelector(sel));
@@ -83,54 +83,43 @@ describe('what it is, in a word or two', () => {
     });
 });
 
-describe('where it is used, by its kind', () => {
-    it('a drink: one at a time in the Drink slot', () => {
-        expect(itemInfoFacts(ITEMS.ii_drink).used).toEqual([{ kind: 'slot', text: 'Carried one at a time in the Drink slot' }]);
+describe('no Used in list and no slot line (owner 2026-12-10)', () => {
+    it('a drink, gear and a weapon say nothing about the slot they are carried in', () => {
+        expect(itemInfoFacts(ITEMS.ii_drink).used).toEqual([]);
+        expect(itemInfoFacts(ITEMS.ii_hat).used).toEqual([]);
+        expect(itemInfoFacts(ITEMS.ii_sword).used).toEqual([]);
+        const { container } = render(h(ItemInfo, { item: ITEMS.ii_drink, details: true }));
+        expect(container.textContent).not.toMatch(/slot|Carried|Equipped|Used in/);
     });
 
-    it('a food: its slot, then what it restores', () => {
+    it('a food keeps only what it restores', () => {
         const { container } = render(h(ItemInfo, { item: ITEMS.ii_pie }));
-        expect(usedOf(container)).toEqual([['slot', 'Carried in the Food slot, eaten when HP runs low'], ['restores', 'Restores 14 HP']]);
+        expect(usedOf(container)).toEqual([['restores', 'Restores 14 HP']]);
+        expect(container.textContent).not.toMatch(/slot|Carried|eaten when/);
     });
 
-    it('gear: its slot; a weapon also the skill it fights with', () => {
-        expect(itemInfoFacts(ITEMS.ii_hat).used[0].text).toBe('Equipped in the Hat slot');
-        expect(itemInfoFacts(ITEMS.ii_sword).used[0].text).toBe('Equipped in the Hand slot, for Melee');
-    });
-
-    it('a material: the skills of the recipes that consume it, the drawer naming the recipes', () => {
-        const short = itemInfoFacts({ id: 'item_copper_ore', name: 'Copper Ore', type: 'material' }).used;
-        expect(short).toEqual([{ kind: 'recipes', text: expect.stringMatching(/^Used in .*Smithing.* recipes$/) }]);
-        const full = itemInfoFacts({ id: 'item_copper_ore', name: 'Copper Ore', type: 'material' }, { full: true }).used;
-        expect(full[0].text).toMatch(/recipes: .*Copper Ingot/);
-        expect(itemInfoFacts(ITEMS.ii_stone).used).toEqual([]);
+    it('a material lists no recipes or skills it goes into', () => {
+        expect(itemInfoFacts({ id: 'item_copper_ore', name: 'Copper Ore', type: 'material' }).used).toEqual([]);
+        const { container } = render(h(ItemInfo, { item: { id: 'item_copper_ore', name: 'Copper Ore', type: 'material' }, details: true }));
+        expect(container.textContent).not.toMatch(/Used in|recipes/);
+        expect(container.querySelector('[data-item-info-used-in]')).toBeNull();
     });
 });
 
 describe('a tool reads skill and tier, then its details', () => {
     const ROD = { id: 'ii_rod', name: 'Test Rod', type: 'tool', equipSlot: 'hand', tags: ['Tool', 'Fishing'], tool: { kind: 'fishing_rod', tier: 3, baitSaving: 2 }, breakChance: 2, requirements: [{ skill: 'fishing', level: 5 }] };
 
-    it('Tier 3 Fishing tool / Used in Fishing at: … / Saves Bait / break chance / the level it needs', () => {
-        const { container } = render(h(ItemInfo, { item: ROD }));
+    it('Tier 3 Fishing tool / Saves Bait / break chance / the level it needs; no list of the places it works', () => {
+        const { container } = render(h(ItemInfo, { item: ROD, details: true }));
         expect(container.querySelector('[data-item-info-type]').textContent).toBe('Tier 3 Fishing tool');
         const used = usedOf(container);
-        expect(used.map(([kind]) => kind)).toEqual(['used-at', 'bait-saving', 'breaks']);
-        expect(used[0][1]).toMatch(/^Used in Fishing at: /);
-        expect(used[1][1]).toBe('Saves 2 Bait each catch');
-        expect(used[2][1]).toBe('2% chance to break each cycle');
+        expect(used.map(([kind]) => kind)).toEqual(['bait-saving', 'breaks']);
+        expect(used[0][1]).toBe('Saves 2 Bait each catch');
+        expect(used[1][1]).toBe('2% chance to break each cycle');
         const needs = container.querySelector('[data-item-info-needs]');
         expect(needs).not.toBeNull();
         expect(container.querySelector('[data-item-info-used="breaks"]').compareDocumentPosition(needs) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-        expect(container.textContent).not.toMatch(/Fishing Rod, tier|Works /);
-    });
-
-    it('the first few places on hover; every one in the drawer', () => {
-        const hover = itemInfoFacts(ROD).used[0].text;
-        const full = itemInfoFacts(ROD, { full: true }).used[0].text;
-        const shown = (text) => text.replace(/^Used in .* at: /, '').replace(/ and \d+ more$/, '').split(/, | and /);
-        expect(shown(hover).length).toBeLessThanOrEqual(PLACES_ON_HOVER);
-        expect(shown(full).length).toBeGreaterThanOrEqual(shown(hover).length);
-        expect(full).not.toMatch(/ more$/);
+        expect(container.textContent).not.toMatch(/Fishing Rod, tier|Works |Used in| at: /);
     });
 });
 
