@@ -114,9 +114,7 @@ export const BankTab = ({ title, onClose, closeLabel }) => {
     /** Drop on a tile: reorder within this tab, unequip hero item, or file + position from another tab. */
     const handleTileDrop = (payload, targetId) => {
         if (payload?.kind !== 'item') return;
-        if (payload.fromHeroId != null && payload.fromSlot != null) {
-            return unequipOrAnnounce(EquipmentManager, payload.fromHeroId, payload.fromSlot);
-        }
+        if (isOffHero(payload)) return unequipOrAnnounce(EquipmentManager, payload.fromHeroId, payload.fromSlot);
         if (payload.itemId === targetId || !canReorder) return;
         const ids = (tabItems[currentTabId] || []).map(x => x.id);
         const targetIndex = ids.indexOf(targetId);
@@ -130,9 +128,7 @@ export const BankTab = ({ title, onClose, closeLabel }) => {
     /** Drop between tiles or on empty space: there in this tab (by the pointer), or unequip hero item. */
     const handleListDrop = (payload, { pointer } = {}) => {
         if (payload?.kind !== 'item') return;
-        if (payload.fromHeroId != null && payload.fromSlot != null) {
-            return unequipOrAnnounce(EquipmentManager, payload.fromHeroId, payload.fromSlot);
-        }
+        if (isOffHero(payload)) return unequipOrAnnounce(EquipmentManager, payload.fromHeroId, payload.fromSlot);
         if (!canReorder) return;
         const ids = (tabItems[currentTabId] || []).map(x => x.id).filter(id => id !== payload.itemId);
         const tiles = [...(gridRef.current?.querySelectorAll('[data-bank-item]') || [])]
@@ -151,9 +147,7 @@ export const BankTab = ({ title, onClose, closeLabel }) => {
     /** Drop on a tab: file the dragged stack — or unequip hero item — there. */
     const handleTabDrop = (tabId, payload) => {
         if (payload?.kind !== 'item') return;
-        if (payload.fromHeroId != null && payload.fromSlot != null) {
-            return unequipOrAnnounce(EquipmentManager, payload.fromHeroId, payload.fromSlot);
-        }
+        if (isOffHero(payload)) return unequipOrAnnounce(EquipmentManager, payload.fromHeroId, payload.fromSlot);
         const ids = payload.selection?.length ? payload.selection : [payload.itemId];
         const refused = ids.filter(id => !InventoryManager.moveItemToGroup(id, tabId));
         if (payload.selection?.length) setSelectedIds(new Set(refused));
@@ -376,6 +370,9 @@ function announceTabFull(count) {
         text: count > 1 ? t('bank.tabFullMany', { count }) : t('bank.tabFull', { slots: BANK_TAB_SLOTS })
     });
 }
+
+/** An item dragged off a hero's slot: dropped anywhere on the Bank, it is unequipped. */
+const isOffHero = (payload) => payload.fromHeroId != null && payload.fromSlot != null;
 
 /** File one item in a tab; a full tab says so and the drop counts as a miss (`false`). */
 function moveOrAnnounce(itemId, tabId, targetIndex = -1) {
