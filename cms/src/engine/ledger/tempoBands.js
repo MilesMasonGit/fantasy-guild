@@ -3,7 +3,7 @@
  *
  * This module is **vocabulary and arithmetic only**. The game never reads a Token's tempo: the CMS
  * (`cms/src/engine/sim/tempoPass.js` and friends) offers the names and snaps tagged producers to a
- * band's middle, and `ContentRules` checks a Token that has been given one.
+ * band's middle, and `ContentRules.test.js` checks a Token that has been given one.
  *
  * ## The table
  *
@@ -19,8 +19,8 @@
  * column is the base band; every other column is that base scaled by level.
  *
  * ## Band middles
- * Every CMS sync snaps a tagged producer (tempo
- * *and* purpose) to its band's middle (`tempoPass.bandMiddleMs`): a Quick
+ * Recalculate snaps a tagged producer (tempo
+ * *and* purpose) whose time is not pinned to its band's middle (`tempoPass.bandMiddleMs`): a Quick
  * gatherer runs at 3s and a Fast recipe the simulator tunes runs at 8s.
  *
  * Both scale by exactly the same rule as the other bands — no special case.
@@ -32,7 +32,7 @@
  * formula inflates every level-1 band by 1.4% and Medium's floor becomes
  * 12,171ms rather than 12,000ms. A Token authored at a round 12s and tagged
  * Medium then reads as *outside its own band* — a false warning in the CMS and,
- * because `ContentRules` calls the same function, a red test the first time
+ * because `ContentRules.test.js` calls the same function, a red test the first time
  * anyone tags round-numbered content.
  *
  * The printed table wins at level 1: authoring a round number
@@ -87,8 +87,8 @@ export const LEVEL_SCALE_DIVISOR = 70;
  * mechanism this file exists to prevent.
  */
 export const TEMPO_BANDS = Object.freeze({
-    quick: Object.freeze({ minMs: 2000, maxMs: 4000, topIsSoft: false }),   // TL-21
-    fast: Object.freeze({ minMs: 4000, maxMs: 12000, topIsSoft: false }),   // TL-21: was 8000–12000
+    quick: Object.freeze({ minMs: 2000, maxMs: 4000, topIsSoft: false }),
+    fast: Object.freeze({ minMs: 4000, maxMs: 12000, topIsSoft: false }),
     medium: Object.freeze({ minMs: 12000, maxMs: 20000, topIsSoft: false }),
     slow: Object.freeze({ minMs: 20000, maxMs: 30000, topIsSoft: false }),
     heavy: Object.freeze({ minMs: 30000, maxMs: 120000, topIsSoft: true }),

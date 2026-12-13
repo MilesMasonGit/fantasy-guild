@@ -14,8 +14,7 @@ import { FACTOR, WORK } from './rates.js';
 import { hallTracksOf, hallGraph, freeRanks, openingPath, starRulesOf, starMovesLap, RATE_AXES } from './hall.js';
 
 /**
- * Three players the pace is read for, each a choice of boosts on every piece of work (owner,
- * 2026-10-29):
+ * Three players the pace is read for, each a choice of boosts on every piece of work:
  *
  * - **Bare**: the levels and the basic tools. Only what the work needs to run at all: the
  *   neighbour its regrowth or refill needs (a Stump regrows only beside its Forest), the camp that
@@ -34,9 +33,9 @@ import { hallTracksOf, hallGraph, freeRanks, openingPath, starRulesOf, starMoves
  * work's materials are gathered by as many heroes as it needs (`pace.js`); a drink or a potion is
  * brewed by one, and one the guild cannot make fast enough starves its work and lifts nothing.
  *
- * **The Guild Hall** (brief 320): a star's ranks are on offer to every work its rules reach (its
- * skill, its Token, a Passive Production line at the Hall), a rank only from the tier the owner gave
- * it and only once its price can be had. Bare holds none (only the ranks a new guild holds, `hall.freeRanks`).
+ * **The Guild Hall**: a star's ranks are on offer to every work its rules reach (its skill, its
+ * Token, a Passive Production line at the Hall), a rank only from its own tier and only once its
+ * price can be had. Bare holds none (only the ranks a new guild holds, `hall.freeRanks`).
  * Typical takes a rank when it pays for itself within the payback curve at the level its tier opens
  * at (`hallHorizonHours`, where a building or a tool has two hours) **at Typical**: the hours to
  * gather its price at Typical rates against the hours it saves an hour of the work (its share of the
@@ -100,8 +99,7 @@ export const BOOST_KIND_TEXT = Object.freeze({
 
 /**
  * A consumable or building that only raises rare finds is a boost kind of its own, with its own
- * strength target (owner, 2026-11-07: a rare-find potion doubles finds, a Rare Finds building adds
- * x1.5), measured on the finds alone rather than on the work's whole worth.
+ * strength target (a rare-find potion doubles finds, a Rare Finds building adds x1.5), measured on the finds alone rather than on the work's whole worth.
  */
 const RARE_FIND_KIND = Object.freeze({ [BOOST_KIND.CONSUMABLE]: BOOST_KIND.RARE_CONSUMABLE, [BOOST_KIND.SUPPORT]: BOOST_KIND.RARE_SUPPORT });
 export const RARE_FIND_KINDS = Object.freeze(new Set(Object.values(RARE_FIND_KIND)));
@@ -123,9 +121,9 @@ export function pickKindOf(pick, rate) {
 }
 
 /**
- * A hero holds one drink-type consumable at a time (owner, 2026-11-26): a drink, a work potion or an
+ * A hero holds one drink-type consumable at a time: a drink, a work potion or an
  * elixir share one place. Poisons, bait, arrows and Motes are not boosts and are not held this way.
- * ⚠️ The game itself still lets a hero hold a drink beside any number of potions.
+ * ⚠️ The game itself lets a hero hold a drink beside any number of potions.
  */
 const DOSE_SLOT = 'dose';
 const HELD_DOSES = new Set([DOSE.DRINK, DOSE.POTION, DOSE.ELIXIR]);
@@ -148,7 +146,7 @@ function allowanceOf(book, id) {
 /**
  * The nodes a camp hands one hero at a work, and the spawners standing for them, for a layout's
  * `nodes` and `spawners`: a node of a spawner's family comes only by its spawner's allowance, so a
- * site worked from one counts each spawner's whole allowance (owner, 2026-11-26); fights take no camp.
+ * site worked from one counts each spawner's whole allowance; fights take no camp.
  */
 function campNodesOf(book, ctx, { nodes, spawners }) {
     if (ctx?.family && ctx.kind !== WORK.FIGHT) return { nodes: spawners * allowanceOf(book, ctx.family), spawners };
@@ -259,7 +257,7 @@ function familySpawnerOf(book, def, spawners) {
  * @param {(key: string, cap: number) => number} options.costHours  Bare hours to get one more of a Token (a support, a camp)
  * @param {(cap: number) => number} options.horizonHours  how soon a one-off boost must pay for itself
  * @param {(cap: number, tier: number|null) => number} [options.hallHorizonHours]  how soon a Guild Hall rank of a tier
- *   must at a stage; the boosts' when absent
+ *   must pay for itself at a stage; the boosts' when absent
  * @param {(rate: object, cap: number, profile: string) => number} [options.inputScale]  the share of a rate
  *   the guild can feed at that profile (its materials in full where anything makes them, what its
  *   boosts spend by one hero on each): a boost that starves its work is worth that much less
@@ -526,8 +524,6 @@ export function buildProfiles(book, {
         if (offer.kind === BOOST_KIND.SUPPORT || offer.kind === BOOST_KIND.CAMP) return costHours(`token:${offer.id}`, cap);
         return unitHours(offer.id, cap);
     }
-
-    // ── the Guild Hall ─────────────────────────────────────────────────────────────────────────
 
     /** Whether a track's rank is on offer at a stage: its tier reached and its price had by then. */
     function rankWithin(track, rank, cap) {

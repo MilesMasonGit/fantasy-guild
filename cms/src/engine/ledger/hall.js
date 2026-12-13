@@ -9,7 +9,7 @@ import { EFFECT_TYPES } from '../../../../src/systems/effects/constants.js';
  * One list for the profiles and the pace to read the Hall from: the stars the rate book was built
  * with (`book.hall`, from the content's `hallSky`), each as
  *
- *     { id, name, maxRank, links, price(rank), coins(rank), tier(rank), star }
+ *     { id, name, maxRank, links, price(rank), coins(rank), tier(rank), star, description }
  *
  * `price(r)`, `coins(r)` (the coins it asks beside its items, 0 for none) and `tier(r)` are rank r's own (r from 1).
  *

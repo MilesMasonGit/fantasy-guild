@@ -4,7 +4,7 @@ import { coinWorthOf } from '../../../../src/config/registries/itemCoins.js';
 import { coinsOf, shopCoinsOf, enemyCoinDropOf, stealCoinsOf } from '../../../../src/config/registries/coinCosts.js';
 
 /**
- * Gold Coins in the CMS (brief 870 C3):
+ * Gold Coins in the CMS:
  *
  * - **Coin worth.** What one copy of an item sells for (`coinWorth`, read by the game's
  *   `itemCoins.coinWorthOf`) is its value in whole coins: the simulator's `value`, which Recalculate

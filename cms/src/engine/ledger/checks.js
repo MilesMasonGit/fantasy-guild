@@ -193,7 +193,7 @@ export function runChecks(ledger, content = {}, { extra = [] } = {}) {
         return names.length > max ? `${names.slice(0, max).join(', ')} and ${names.length - max} more` : names.join(', ');
     };
 
-    // ── A and B over the rules: unknown names and Planned ones ──────────────────────────────────
+    // A and B over the rules: unknown names and Planned ones.
     for (const rule of world.rules) {
         const owner = ruleOwner(rule);
         const named = [...rule.needs, ...rule.inputs.map((i) => i.key), ...rule.gives.map((g) => g.key)].filter(isEntry);
@@ -206,7 +206,6 @@ export function runChecks(ledger, content = {}, { extra = [] } = {}) {
         }
     }
 
-    // ── per entry ───────────────────────────────────────────────────────────────────────────────
     const entryKeys = [...records.keys()];
     for (const key of entryKeys) {
         const def = records.get(key);
