@@ -1,4 +1,3 @@
-// Quest Manager
 // Hears the game's events and reports progress to Limes's lessons (`LimesLessons.report`). Only the
 // reports a lesson step or moment counts are made (`lessonPlan.js`): a step that counts a new kind
 // of report adds its subscription here.
@@ -32,10 +31,10 @@ export const QuestManager = {
     setupListeners() {
         unsubs.push(
             // ⚠️ One event per player action, and only one. A lesson must hear about an action
-            // exactly once, and `Placement` publishes both a semantic event (`TOKEN_PURCHASED`,
-            // `hero_deployed`) and a board-lifecycle one (`TILE_CHANGED`, `HERO_MOVED`) for a single
-            // action. The lifecycle events exist to redraw the UI, so the semantic event is the
-            // signal. Do not add a second source back.
+            // exactly once, and one action publishes both a semantic event (`TOKEN_PURCHASED`,
+            // `HERO_DEPLOYED`) and board-lifecycle ones (`TILE_CHANGED`, `HERO_MOVED`). The lifecycle
+            // events exist to redraw the UI, so the semantic event is the signal. Do not add a second
+            // source.
             EventBus.subscribe(ENGINE_EVENTS.TOKEN_PURCHASED, (data) => {
                 this.reportProgress('token_purchased', 1, { typeId: data?.typeId });
             }),

@@ -1,8 +1,7 @@
 // Every word of the Guidebook, the help window Limes opens from the navigation bar
 //
-// The owner's approved pages (docs/active/limes_help_pages.md, draft 2, approved 2026-12-01, by
-// docs/reference/TERMS.md). Lines that depend on how nodes run out and come back are marked
-// (lifecycle) in that file and are rewritten after the node lifecycle session.
+// The pages are docs/active/limes_help_pages.md, worded by docs/reference/TERMS.md. Lines that
+// depend on how nodes run out and come back are marked (lifecycle) in that file.
 // Topics in the order the list shows them. Each page is a list of blocks:
 //   { p: '...' }                  a paragraph
 //   { list: ['...', ...] }        a bulleted list; an item may be { text: '...', sub: ['...'] }
