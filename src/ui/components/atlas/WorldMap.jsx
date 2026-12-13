@@ -16,7 +16,7 @@ import {
 } from './worldPicture.js';
 import { groundCells } from './worldView.js';
 import { CellTip } from './WorldPrice.jsx';
-import { panDrag } from '../../utils/panDrag.js';
+import { usePanDrag } from '../../utils/panDrag.js';
 
 /**
  * The world map: the painted world (`worldPicture.js`) with the shown cells standing on it as
@@ -34,8 +34,6 @@ import { panDrag } from '../../utils/panDrag.js';
 const GOLD = '#fbbf24';
 const GOLD_PALE = '#fde68a';
 const GLOW_S = 1;
-/** How far the pointer moves before a press becomes a drag (and the click is dropped). */
-const DRAG_START_PX = 5;
 /** The hover's width: five of its 64 px sprites to a row. */
 const CELL_TIP_MAX_PX = 376;
 const NO_RESERVE = Object.freeze({});
@@ -493,18 +491,10 @@ export const WorldMap = ({ view, selectedId = null, onSelect, reserve = NO_RESER
         setView(v => (v ? clampView(v, fitRef.current.sight, fitRef.current.bounds) : v));
     }, [sight.w, sight.h, bounds]);
 
-    const dropClick = useRef(false);
-    const onPointerDown = (e) => {
-        if (e.button !== 0) return;
-        dropClick.current = false;
-        const from = atRef.current;
-        panDrag(e, {
-            thresholdPx: DRAG_START_PX,
-            scale,
-            onPan: (dx, dy) => setView(clampView({ x: from.x + dx, y: from.y + dy }, fitRef.current.sight, fitRef.current.bounds)),
-            onEnd: (moved) => { if (moved) dropClick.current = true; }
-        });
-    };
+    const { dropClick, onPointerDown } = usePanDrag(atRef, {
+        scale,
+        onPan: (from, dx, dy) => setView(clampView({ x: from.x + dx, y: from.y + dy }, fitRef.current.sight, fitRef.current.bounds))
+    });
     const onWheel = (e) => {
         const dx = e.shiftKey ? e.deltaY : e.deltaX;
         const dy = e.shiftKey ? 0 : e.deltaY;

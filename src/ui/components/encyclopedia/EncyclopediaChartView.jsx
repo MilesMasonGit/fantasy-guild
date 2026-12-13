@@ -10,7 +10,7 @@ import { SkillIcon } from '../base/SkillIcon.jsx';
 import { Tooltip } from '../base/Tooltip.jsx';
 import { ItemInfo } from '../drawer/ItemInfo.jsx';
 import { lengthText, chanceText, countFull, copiesText } from '../../../utils/Formatters.js';
-import { panDrag } from '../../utils/panDrag.js';
+import { usePanDrag } from '../../utils/panDrag.js';
 import { cubicBezier, playPixelGlide, shownTranslate } from '../board/fx/pixelGlide.js';
 import { devicePixelRatioNow } from '../../utils/devicePixel.js';
 import { KIND } from './encyclopediaModel.js';
@@ -63,9 +63,6 @@ const INK_WORDS = 'ui-text-ink ui-text-body font-bold';
  * whole pixels: a pixel font half a pixel off goes soft.
  */
 const BODY_LINE = { lineHeight: 'calc(var(--font-size-xs) + 2px)' };
-
-/** How far the pointer moves before a press becomes a drag (and the click is dropped). */
-const DRAG_START_PX = 5;
 
 /** The glide to the focus: its length and curve, played as held poses on whole device pixels. */
 const GLIDE_MS = 320;
@@ -465,20 +462,12 @@ export const ChartView = ({ book, chart, metrics, rect, focusAt, glide, got, her
     }, [viewport.w, viewport.h]);
 
     // A drag pans; it listens on the window so it follows the pointer anywhere.
-    const dropClick = useRef(false);
-    const onPointerDown = (e) => {
-        if (e.button !== 0) return;
-        dropClick.current = false;
-        const from = viewRef.current;
-        panDrag(e, {
-            thresholdPx: DRAG_START_PX,
-            onPan: (dx, dy) => {
-                setGliding(false);
-                setView(clampPan({ x: from.x + dx, y: from.y + dy }, viewportRef.current, layoutRef.current.box));
-            },
-            onEnd: (moved) => { if (moved) dropClick.current = true; }
-        });
-    };
+    const { dropClick, onPointerDown } = usePanDrag(viewRef, {
+        onPan: (from, dx, dy) => {
+            setGliding(false);
+            setView(clampPan({ x: from.x + dx, y: from.y + dy }, viewportRef.current, layoutRef.current.box));
+        }
+    });
     const onClickCapture = (e) => {
         if (!dropClick.current) return;
         dropClick.current = false;
