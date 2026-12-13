@@ -35,7 +35,7 @@ export function terrainOfGround(word) {
 
 /**
  * The legend every stored map starts with. ⚠️ Stone is not in it: it joins a map's legend only
- * when the map has some, so a map without Stone is stored exactly as before.
+ * when the map has some, so a map without Stone keeps the legend maps from before Stone hold.
  */
 const BASE_LEGEND = Object.freeze([TERRAIN.GRASS, OLD_GROUND.ROCK, OLD_GROUND.SAND, TERRAIN.WATER]);
 

@@ -132,10 +132,6 @@ function saveNow() {
     if (SaveManager.getCurrentSlot() !== null) SaveManager.save(false);
 }
 
-// ---------------------------------------------------------------------------
-// Reading
-// ---------------------------------------------------------------------------
-
 /** The Region record `id` (the live one: do not hand it to the screen), or null. */
 export function getRegion(id) {
     return atlasOf()?.regions[id] || null;
@@ -214,10 +210,6 @@ export function list() {
             };
         });
 }
-
-// ---------------------------------------------------------------------------
-// Making Regions
-// ---------------------------------------------------------------------------
 
 /**
  * The Region a new game opens in: the live board, the Starter Camp. Given a camp
@@ -373,10 +365,6 @@ export function settle({ ingredients = [], seed, describe = null, cellId = null,
     return { success: true, region, preview: plan };
 }
 
-// ---------------------------------------------------------------------------
-// Dev console: placeholder map recipes, written for free
-// ---------------------------------------------------------------------------
-
 /** The dev recipes `names` pick out ('forest', 'mountain_camp', ...). */
 function devRecipes(names) {
     return (Array.isArray(names) ? names : [names]).map(name => {
@@ -411,10 +399,6 @@ export function devSettle(names = ['forest'], seed) {
     return result;
 }
 
-// ---------------------------------------------------------------------------
-// The Region list
-// ---------------------------------------------------------------------------
-
 /** Give Region `id` a new flavour name (trimmed, at most `FLAVOUR_NAME_MAX` characters). */
 export function rename(id, name) {
     const region = getRegion(id);
@@ -425,10 +409,6 @@ export function rename(id, name) {
     announce('renamed', id);
     return { success: true, name: clean };
 }
-
-// ---------------------------------------------------------------------------
-// Travel
-// ---------------------------------------------------------------------------
 
 /** The middle of the mat, where the Hall stands in a Region it has never been to, unless its ground says. */
 function matCentre() {

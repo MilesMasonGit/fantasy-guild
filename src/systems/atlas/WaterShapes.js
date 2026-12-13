@@ -5,7 +5,7 @@
  * ({@link planWater}) and stored with its terrain map (`TerrainMap.encodeTerrain`), so a loaded
  * save draws the same water. Each shape is a field over the mat, above 0 inside the water and
  * about the distance to its shore near it; the water is wherever the largest field is above 0.
- * The shapes are the owner's settled world rounds (`docs/active/research/ground_gen/`:
+ * The shapes are the world rounds' (`docs/active/research/ground_gen/`:
  * `world6.py`'s `big_lake`, `river` and `pond`, `world7.py`'s `wiggle` and uneven split, `gen.py`'s
  * `pools` and `coast2`), a prototype pixel being two mat units.
  *
@@ -158,9 +158,6 @@ const CH = Object.freeze({
     SEA: 9, SEA_FINE: 10, CLEAR: 11, WIGGLE: 12, VARIETY: 13, MEANDER: 14
 });
 
-// ---------------------------------------------------------------------------------------------
-// Noise
-
 /** A 32-bit hash of two integers and a salt (lowbias32's finaliser). */
 export function hash32(x, y, salt) {
     let h = Math.imul(x + 0x632be5ab, 0x9e3779b1) ^ Math.imul(y + 0x85157af5, 0x85ebca77) ^ salt;
@@ -262,9 +259,6 @@ export function noiseAt(x, y, cell, salt) {
     const bottom = c01 + (corner(gx + 1, gy + 1, salt) - c01) * fx;
     return top + (bottom - top) * fy;
 }
-
-// ---------------------------------------------------------------------------------------------
-// Paths
 
 /** Chaikin's corner cutting, `k` times: each segment's quarter points, the ends kept. */
 export function smoothPath(points, k) {
@@ -443,9 +437,6 @@ function nearOther(pts, other, gap, meets = []) {
     }
     return false;
 }
-
-// ---------------------------------------------------------------------------------------------
-// The field
 
 /** Every layer a record's shapes read, over the box they are worked out in. */
 function layersOf(record, box, nx) {
@@ -1081,13 +1072,10 @@ export function fieldAt(sample, x, y) {
     return top + (bottom - top) * fy;
 }
 
-// ---------------------------------------------------------------------------------------------
-// Making the shapes
-
 /** Rivers start and end this far past the mat's edge, so they run off it. */
 const OUT = 40;
 
-/** A lake's share of the mat, by the owner's rule (up to a fifth): drawn between these. */
+/** A lake's share of the mat (up to a fifth): drawn between these. */
 const LAKE_SHARE = Object.freeze([0.07, 0.17]);
 
 /**
@@ -1157,7 +1145,7 @@ export const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 
 /**
  * One Region's {@link RIVER_VARIETY}, from its water's salt: hashed, so it takes nothing from the
- * layout's generator and every other water comes out as it always did.
+ * layout's generator and moves no other water.
  *
  * @returns {{wind: number, wide: number, reach: number}}
  */

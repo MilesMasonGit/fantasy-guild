@@ -33,7 +33,7 @@ export function decodedTerrain(map) {
  * land left, `{ water, stone, land, cells }`. A Region with no stored map is all meadow: all land.
  *
  * ⚠️ The Stone counted is the `stone` ground: on a mountain or a coast that is its patches, while
- * the biome's own rock or sand counts as land, as the world map's dials have always shown it.
+ * the biome's own rock or sand counts as land, as the world map's dials show it.
  */
 export function regionGroundCounts(region) {
     const map = decodedTerrain(region?.terrain);

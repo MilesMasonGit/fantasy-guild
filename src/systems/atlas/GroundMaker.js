@@ -11,7 +11,7 @@ import {
 } from '../../config/groundRecipe.js';
 
 /**
- * The owner's settled recipe for a place's ground (`config/groundRecipe.js`), ported from the prototype that
+ * The recipe for a place's ground (`config/groundRecipe.js`), ported from the prototype that
  * settled it (`docs/active/research/ground_gen/round2.mjs`), which it matches mat for mat:
  *
  * 1. **The shares** roll from the place's own seed within the biome's ranges, and the **feature** with them; a
@@ -31,11 +31,11 @@ import {
  *    dry terrain with more samples, a tie going to the middle ground.
  * 7. **The Hall** roams: on dry ground (Grass or Stone) with dry neighbours, nearest a seeded point that leans to the
  *    middle, on a stretch of dry land roomy enough to build round; nothing is cleared.
- * 8. **The check** (rulings 2 and 6): every terrain at least 10 % and within its range (half a point either way),
+ * 8. **The check**: every terrain at least 10 % and within its range (half a point either way),
  *    one region of each taking six Tokens 128 apart, water at most 50 %, a roomy dry spot for the Hall. A missed
  *    share refits (a fix-up, up to {@link RECIPE}'s `fixups`); a terrain with no six-Token region or no Hall spot
  *    redraws the shapes (a retry, up to `retries`). Every loop here is bounded, so a mat always comes back: the last
- *    attempt, with what it missed in `fails`, when none met the rulings (its Hall then the dry spot nearest the
+ *    attempt, with what it missed in `fails`, when none met the check (its Hall then the dry spot nearest the
  *    middle).
  *
  * The samples (8 units) are kept as well as the cells: the ground is drawn from them, so style B's coves survive,
@@ -68,9 +68,6 @@ const REGION_CELLS = Math.round(REGION_TOKENS * TOKEN_GAP * TOKEN_GAP / (CELL * 
 const BIG = Math.ceil(RECIPE.big.least * REGION_CELLS);
 const cellArea = CELL * CELL;
 
-// ---------------------------------------------------------------------------------------------
-// Random draws
-
 function rng(seed) {
     const next = mulberry32(seed >>> 0);
     return {
@@ -95,9 +92,6 @@ function rng(seed) {
         }
     };
 }
-
-// ---------------------------------------------------------------------------------------------
-// Step 1: the shares and the feature, from the place's own seed.
 
 /**
  * A biome's ranges as the recipe reads them, percent of the mat: each within the floor and 100 (water within its
@@ -352,9 +346,6 @@ function buildMaker(MAT) {
         return { f: out, i0, i1, j0, j1 };
     }
 
-    // -----------------------------------------------------------------------------------------
-    // Fitting the shares
-
     /** The θ whose `count(θ)` comes nearest `target`, by bisection over θ (count falls as θ rises). */
     function bisect(count, target, lo = -900, hi = 900, steps = 44) {
         let best = lo;
@@ -477,9 +468,6 @@ function buildMaker(MAT) {
             isSea: (body) => seas.has(body)
         };
     }
-
-    // -----------------------------------------------------------------------------------------
-    // Placing regions
 
     /** A draw raised to `RECIPE.spread` (a whole power, and a half by a square root): many small, a few big. */
     function uneven(r) {
@@ -728,9 +716,6 @@ function buildMaker(MAT) {
         }
         return null;
     }
-
-    // -----------------------------------------------------------------------------------------
-    // One attempt's shapes
 
     /**
      * One attempt's shapes and fields: the water fitted to its share (`waterS`, and `wetAt` to refit it), the dry
@@ -1123,9 +1108,6 @@ function buildMaker(MAT) {
         return { r, notes, land, target, waterS, thW, wetF, riverS, middles, isle, laid, landF, wetAt, wetCount, rivers: planned };
     }
 
-    // -----------------------------------------------------------------------------------------
-    // Finishing a mat
-
     /** The sample map from the water and land samples. */
     function samplesOf(ground, land, waterS, landS) {
         const out = new Uint8Array(NS);
@@ -1395,7 +1377,7 @@ function buildMaker(MAT) {
         return { grass: n[G], stone: n[S], water: n[W] };
     }
 
-    /** Rulings 2 and 6 on a finished mat. */
+    /** The check (step 8 above) on a finished mat. */
     function judge(ranges, counts, regions, hall) {
         const fails = [];
         const pct = (t) => 100 * counts[t] / NC;
