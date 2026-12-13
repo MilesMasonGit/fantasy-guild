@@ -75,7 +75,7 @@ registerTokenTypes({
 });
 
 const drawerFor = (pane) => ({ isOpen: true, panes: [pane], filters: {}, closePane: () => {} });
-const inspect = { set: () => {}, clear: () => {}, getByPane: () => null, selection: null };
+const inspect = { set: () => {}, clear: () => {}, selection: null };
 
 beforeEach(() => {
     vi.clearAllMocks();
