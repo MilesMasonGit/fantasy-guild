@@ -2,7 +2,6 @@ import { INITIAL_STATE, GAME_VERSION } from '../../state/StateSchema.js';
 import { logger } from '../../utils/Logger.js';
 import { currentSpriteName } from '../../utils/AssetManager.js';
 import { followRenames } from './followRenames.js';
-import { RETIRED_WATER_TOKENS } from '../../config/registries/fishingSpots.js';
 import { widenToShippedMat } from '../atlas/MatWidening.js';
 
 /**
@@ -73,8 +72,6 @@ export function migrateState(state, savedVersion) {
 
     // Retired sections and fields, read by nothing, are dropped, not kept.
     migrated = withoutRetiredFields(migrated);
-    // Retired fixed waters (the fishing spots came): they leave every board quietly too.
-    migrated = withoutRetiredWaters(migrated);
     // Retired arrival fight: a held mat lets go, its enemies stay as ones tied to no camp.
     migrated = withoutHeldMats(migrated);
 
@@ -108,26 +105,6 @@ export function migrateState(state, savedVersion) {
     migrated = followRenames(migrated);
 
     return migrated;
-}
-
-/** A board with none of the retired fixed waters (`RETIRED_WATER_TOKENS`), or the same board. */
-export function boardWithoutRetiredWaters(board) {
-    const tokens = board?.tokens;
-    const isRetired = (t) => isPlainObject(t) && RETIRED_WATER_TOKENS.includes(t.typeId);
-    if (!isPlainObject(tokens) || !Object.values(tokens).some(isRetired)) return board;
-    const kept = {};
-    for (const [id, t] of Object.entries(tokens)) {
-        if (!isRetired(t)) kept[id] = t;
-    }
-    return { ...board, tokens: kept };
-}
-
-/**
- * A saved state with none of the retired fixed waters on any board. A hero's order onto one lapses
- * on the first tick, as for any Token that leaves (`Flags`): they idle where it stood.
- */
-export function withoutRetiredWaters(state) {
-    return onEveryBoard(state, boardWithoutRetiredWaters);
 }
 
 /** A board with no arrival record and no Token marked as an arrival enemy, or the same board. */
