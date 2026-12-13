@@ -3,20 +3,14 @@
  * Keep authored content and code in separate commits.
  *
  * ## What this is guarding
- * `CMS-53` makes "Sync to Game" a one-way, full-file overwrite of `data/` from
- * the CMS's own workspace, and the decision's safety condition is explicit:
- * *"`data/` is never hand-edited again once the CMS is live"*. A full overwrite
- * cannot destroy anything the CMS has no model for, **provided nothing is ever
- * authored outside the CMS**.
- *
- * That condition was violated on 2026-09-06: a Token and a Map pool entry were
- * hand-written into `data/tokens.json` and `data/maps.json` during a code
- * slice, and the owner's next sync silently wiped them. Nothing malfunctioned —
- * the CMS did exactly what it is specified to do. The mistake was upstream.
+ * "Sync to Game" is a one-way, full-file overwrite of `data/` from the CMS's
+ * own workspace. That is safe **provided nothing is ever authored outside the
+ * CMS**: content hand-written into `data/` during a code change is silently
+ * wiped by the owner's next sync, with the CMS doing exactly what it should.
  *
  * ## Why it checks the *mix* rather than banning data/ edits outright
- * Content commits are normal and good: the CMS now makes one itself after every
- * sync (see `commitSync` in `cms/vite-plugin-cms-api.js`). What is not normal is
+ * Content commits are normal and good: the CMS makes one itself after every
+ * sync (see `commitSync` in `cms/gameData.js`). What is not normal is
  * a single commit carrying both — that is the signature of code work reaching
  * into `data/`, and it also makes the two impossible to roll back separately.
  *

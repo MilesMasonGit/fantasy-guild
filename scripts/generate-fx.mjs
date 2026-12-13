@@ -1,17 +1,7 @@
 /**
- * ⚠️ REWORK FLAGGED: Hero & Enemy Sprite Animation Pipeline
- * 
- * Lessons Learned (2026-10-10):
- * Pure text-to-VFX without a base input image is not suitable for micro-pixel overlays.
- * This pipeline is slated for rework into an Image-to-Animation tool for Heroes & Enemies.
- * 
- * Planned Architecture:
- * - Input: Existing static sprite base image (e.g. hero/enemy token in neutral pose).
- * - Models: Retro Diffusion Advanced Animation models (`rd_advanced_animation__walking`,
- *           `rd_advanced_animation__idle`, `rd_advanced_animation__attack`,
- *           `rd_advanced_animation__jump`, `rd_advanced_animation__rotate`).
- * - Parameters: `input_image` (base64 PNG), `frames_duration: 8`, `return_spritesheet: true`.
- * - Output: 8-frame horizontal sprite sheet strip and animated preview GIF.
+ * ⚠️ Text-to-VFX with no base image does not suit micro-pixel overlays. Animating a hero or
+ * enemy from its own sprite (Retro Diffusion's image-to-animation models) is
+ * `scripts/animate-enemy.mjs`.
  */
 
 import fs from 'node:fs';

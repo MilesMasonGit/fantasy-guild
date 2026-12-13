@@ -57,7 +57,6 @@ const outputDir = category === 'masters'
             : path.join(__dirname, '..', 'public', 'assets', 'sprites', category);
 const outputPath = path.join(outputDir, `${cleanName}.png`);
 
-// Ensure output directory exists
 if (!fs.existsSync(outputDir)) {
     fs.mkdirSync(outputDir, { recursive: true });
 }
@@ -357,7 +356,6 @@ async function processImage() {
 
                 for (let y = 0; y < sizeArg; y++) {
                     for (let x = 0; x < sizeArg; x++) {
-                        // Analyze the block
                         const counts = {};
                         let bestColor = null;
                         let maxCount = -1;
@@ -365,10 +363,7 @@ async function processImage() {
                         const startY = y * blockSize;
                         const startX = x * blockSize;
 
-                        // Loop through pixels in block
-                        // We check the center 2x2 of the 4x4 block to avoid edge bleeds
-                        // Offset by 1, limit to 2
-                        // Actually, let's scan the whole block but give more weight? No, Mode is robust.
+                        // The whole block is scanned; its most common colour (the mode) wins.
                         for (let by = 0; by < blockSize; by++) {
                             for (let bx = 0; bx < blockSize; bx++) {
                                 const sy = startY + by;
@@ -390,7 +385,6 @@ async function processImage() {
                             }
                         }
 
-                        // Write best color
                         const destIdx = (y * sizeArg + x) * 4;
                         if (bestColor) {
                             targetData[destIdx] = bestColor.r;

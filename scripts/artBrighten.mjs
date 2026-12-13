@@ -105,10 +105,6 @@ export function brightenRgba(rgba, { brightness = 1, saturation = 1, outline = D
     return out;
 }
 
-// ---------------------------------------------------------------------------
-// Reading and writing
-// ---------------------------------------------------------------------------
-
 const toPosix = (p) => p.replace(/\\/g, '/');
 
 /** Throws if `file` is inside `<root>/public/assets` (preview mode must never write there). */
@@ -228,10 +224,6 @@ export async function writePreviews({ root = DEFAULT_ROOT, presets = [], setting
     return { files: rels.length, folders: jobs.map(j => j.folder), skipped, ms: Date.now() - t0 };
 }
 
-// ---------------------------------------------------------------------------
-// Bake mode
-// ---------------------------------------------------------------------------
-
 const localToday = () => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -324,10 +316,6 @@ export async function bake({ root = DEFAULT_ROOT, settings, backup = null, today
     log(`art-bake: brightness ${s.brightness}, saturation ${s.saturation}, outline ${s.outline}: ${changed} file(s) rewritten, ${rels.length - changed} unchanged`);
     return { changed, unchanged: rels.length - changed, ms: Date.now() - t0 };
 }
-
-// ---------------------------------------------------------------------------
-// Command line
-// ---------------------------------------------------------------------------
 
 export function parseArgs(argv) {
     const o = { presets: [], allPresets: false, brightness: null, saturation: null, outline: null, only: null, bake: false, backup: null };

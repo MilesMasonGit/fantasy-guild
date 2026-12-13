@@ -76,12 +76,10 @@ function checkAndProcess(fileName, config) {
 
   const key = `${config.inputDir}:${fileName}`;
 
-  // Clear existing timeout for this file
   if (timeouts.has(key)) {
     clearTimeout(timeouts.get(key));
   }
 
-  // Set timeout to wait for file write completion
   const timeoutId = setTimeout(() => {
     timeouts.delete(key);
     processFile(fileName, config);

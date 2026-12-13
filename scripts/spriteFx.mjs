@@ -1,5 +1,5 @@
-// Generates the sprites' hard shadows and coloured outlines
-// (Wave 5, CR3-350). See `src/config/spriteFx.js` for what and why.
+// Generates the sprites' hard shadows and coloured outlines.
+// See `src/config/spriteFx.js` for what and why.
 //
 //   node scripts/spriteFx.mjs                 generate (only what changed)
 //   node scripts/spriteFx.mjs --force         regenerate everything
@@ -70,7 +70,7 @@ const CARDINAL = [[0, -1], [-1, 0], [1, 0], [0, 1]];
  * The outline mask: every clear pixel that touches the art **edge to edge**
  * (up, down, left or right — a plus-shaped, 4-connected dilation), on the
  * art's own pixel grid. A pixel that only touches the art corner to corner is
- * never part of it (owner ruling, 2026-10-01: no "doubles").
+ * never part of it (no "doubles").
  *
  * The art's own 1-px black border counts as art: the ring grows from the full
  * alpha mask, so it sits outside that border.
@@ -159,10 +159,6 @@ export function colourRgba(mask, W, H, [cr, cg, cb]) {
     }
     return out;
 }
-
-// ---------------------------------------------------------------------------
-// Files
-// ---------------------------------------------------------------------------
 
 const toPosix = (p) => p.split(path.sep).join('/');
 
@@ -344,10 +340,6 @@ export async function generateSpriteFx({ root = DEFAULT_ROOT, force = false, log
     return result;
 }
 
-// ---------------------------------------------------------------------------
-// The dev server's redraw, in its own process
-// ---------------------------------------------------------------------------
-
 /**
  * Run the generator as a child Node process. `done` resolves with its result
  * (plus the child's `pid`), or rejects if it crashed, failed or was killed;
@@ -355,7 +347,7 @@ export async function generateSpriteFx({ root = DEFAULT_ROOT, force = false, log
  *
  * ⚠️ The dev server never draws in its own process. There, sharp's work
  * queues behind the file watcher's on Node's four shared worker threads (a
- * full redraw crawled for minutes on the main checkout), and a native fault
+ * full redraw can crawl for minutes), and a native fault
  * in the image library would end the whole server. In a child, the worst
  * case is one lost redraw.
  *
@@ -377,10 +369,6 @@ export function runSpriteFxInChild({ root = DEFAULT_ROOT, force = false, script 
     const kill = () => { if (child.exitCode === null && child.signalCode === null) child.kill(); };
     return { done, kill };
 }
-
-// ---------------------------------------------------------------------------
-// The Vite plugin
-// ---------------------------------------------------------------------------
 
 /** `file` is `dir` or inside it (both absolute). Windows paths compare without case. */
 function isUnder(file, dir) {
