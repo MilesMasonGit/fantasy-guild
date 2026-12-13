@@ -93,7 +93,7 @@ function whoIs(bearer) {
 
 /**
  * The descriptor for a hero. `roles` is what a carried statement fires with: `self` is the
- * PERSON, not a square, which is why `selfHeroId` exists.
+ * PERSON, not a Token, which is why `selfHeroId` exists.
  */
 export function heroBearer(hero) {
     return {

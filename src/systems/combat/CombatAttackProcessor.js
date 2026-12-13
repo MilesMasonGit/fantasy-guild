@@ -273,7 +273,7 @@ function enemySwing(fight, enemy, hero) {
                     // Where a move's effect on the hero lands.
                     tallies.hits.enemy += 1;
                     fightMoment(fight, SIDE.ENEMY, FIGHT_MOMENT.HIT, tallies.hits.enemy);
-                    // The hero's Thorns and armour striking back, once the hit's own rules have run.
+                    // The hero's Thorns striking back, then their Struck rules, once the hit's own rules have run.
                     if (!isDown(hero) && fight.combat.enemyHp.current > 0) {
                         prick(fight, hero, SIDE.HERO);
                         if (!isDown(hero) && fight.combat.enemyHp.current > 0) {

@@ -230,7 +230,7 @@ export function hasWorkingStatements(entry) {
  *
  * ⚠️ Statement ids are not rewritten, and that is safe: all per-statement state is stored on
  * the INSTANCE (`instance.blockUpkeep[id]`, `instance.blockCooldowns[id]`, and
- * `TriggerSystem`'s re-entry guard keyed `tile:id`), so two Tokens sharing an id hold
+ * `TriggerSystem`'s loop guard keyed `<instanceId>:<statementId>`), so two Tokens sharing an id hold
  * separate state. One bearer naming the same entry twice would collide; see `duplicateRefsOf`.
  */
 export function statementsFromEntry(entry, ref) {

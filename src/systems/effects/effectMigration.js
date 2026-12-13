@@ -6,10 +6,10 @@ import { ROLE } from '../../config/registries/roleRegistry.js';
 import { stationKindLabel } from '../../config/registries/tokenConstants.js';
 
 /**
- * Moves every inline statement into a named library entry. A shared module because it must run over two copies of the same content:
- * the game's `data/` and the CMS workspace (`cms/src/stores/useEntityStore.js`) in the
- * author's browser localStorage. If the two produced different libraries, the next
- * "Sync to Game" would silently unwind the migration.
+ * Statement migrations shared by the game's loaders ({@link admitStatements}) and the CMS workspace
+ * (`cms/src/engine/workspaceSeeds.js`): if the two differed, the next "Sync to Game" would
+ * silently unwind them. {@link migrateBearers}, the CMS's alone, moves every inline statement into a
+ * named library entry.
  *
  * ⚠️ Pure, because the CMS imports it.
  *
@@ -178,8 +178,8 @@ export function migrateBearers(bearers = {}, { existing = {}, nameOf = titleCase
  * ⚠️ On a Token rule the old flag preferred the enemy on the filtered tiles; migrated, it
  * means what the role means everywhere: the creature the hero in this moment is fighting.
  *
- * ⚠️ Called from two places like `migrateBearers`: the game registries on load
- * (`effectRegistry`, `tokenRegistry`) and the CMS store on every load path. If only the game
+ * ⚠️ Called from two places: the game registries on load (`effectRegistry`, `tokenRegistry`) and
+ * the CMS workspace on every load path (`workspaceSeeds.js`). If only the game
  * converted, the next "Sync to Game" would write the old flag back into `data/`.
  *
  * @param {object} statement

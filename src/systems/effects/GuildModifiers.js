@@ -11,7 +11,7 @@ import { ModifierAggregator } from './ModifierAggregator.js';
  * (`TileModifiers.rebuildToken`); whoever changes them rebuilds the mat.
  *
  * ⚠️ Stack additively: each installed copy must register under a DISTINCT source id
- * (`auraSourceId`, e.g. `<tileIndex>:<tokenTypeId>`, never the bare type id). Otherwise
+ * (`auraSourceId`, e.g. `hall:<starId>#<i>:<ruleId>`, never the bare type id). Otherwise
  * the second copy's `removeModifiersBySource` strips the first one's entry too.
  *
  * ⚠️ Not serialized. Whatever installs a guild-wide modifier must replay it on boot and
@@ -37,7 +37,7 @@ export function getGlobalAggregator() {
 
 /**
  * The source id one installed thing registers its aura under.
- * `ownerId` must identify the **copy** (a tile index, an upgrade rank), not the
+ * `ownerId` must identify the **copy** (a Hall star rule's place, `hall:<starId>#<i>`), not the
  * type — see the additive-stacking note above.
  */
 export function auraSourceId(ownerId, templateId) {
