@@ -39,6 +39,23 @@ function needsKeyOf(instanceId) {
     return needsAbout(instanceId).map(n => `${n.reason}:${n.tone}:${n.text}`).join('|');
 }
 
+/**
+ * One alert channel of Token `instanceId`: read now (`readNow`), then kept from `event`, which says
+ * each change. Returns the alert and its setter.
+ */
+function useAlertChannel(instanceId, event, readNow) {
+    const [value, setValue] = useState(() => (instanceId ? readNow(instanceId) : null));
+    useEffect(() => {
+        if (!instanceId) return undefined;
+        setValue(readNow(instanceId));
+        return subscribeToken(event, instanceId, (p) => {
+            setValue(p?.alert ? { alert: p.alert, needs: p.needs || [] } : null);
+        });
+        // ⚠️ `instanceId` only: each caller passes a fixed event and reader.
+    }, [instanceId]); // eslint-disable-line react-hooks/exhaustive-deps
+    return [value, setValue];
+}
+
 /** A bar in the fight layer takes the pointer as the fight's plate does (`FightBarHost`). */
 const PLATE_POINTER = 'var(--plate-pointer, auto)';
 
@@ -175,24 +192,10 @@ export const TokenBubbles = ({
     }, [instanceId, hasHero, blocked, bar]);
 
     // The engine decides when a spawner is stuck and says so on the change; nothing polls.
-    const [stuck, setStuck] = useState(() => (instanceId ? SpawnerSystem.spawnerAlertOf(instanceId) : null));
-    useEffect(() => {
-        if (!instanceId) return undefined;
-        setStuck(SpawnerSystem.spawnerAlertOf(instanceId));
-        return subscribeToken(BOARD_EVENTS.SPAWNER_ALERT_CHANGED, instanceId, (p) => {
-            setStuck(p?.alert ? { alert: p.alert, needs: p.needs || [] } : null);
-        });
-    }, [instanceId]);
+    const [stuck, setStuck] = useAlertChannel(instanceId, BOARD_EVENTS.SPAWNER_ALERT_CHANGED, SpawnerSystem.spawnerAlertOf);
 
     // A growing Token waits on its own channel: a Stump with no Forest in reach, or no seedling.
-    const [growth, setGrowth] = useState(() => (instanceId ? Growth.growthAlertOf(instanceId) : null));
-    useEffect(() => {
-        if (!instanceId) return undefined;
-        setGrowth(Growth.growthAlertOf(instanceId));
-        return subscribeToken(BOARD_EVENTS.GROWTH_ALERT_CHANGED, instanceId, (p) => {
-            setGrowth(p?.alert ? { alert: p.alert, needs: p.needs || [] } : null);
-        });
-    }, [instanceId]);
+    const [growth, setGrowth] = useAlertChannel(instanceId, BOARD_EVENTS.GROWTH_ALERT_CHANGED, Growth.growthAlertOf);
 
     // ⚠️ A catch-up plays on a quiet bus, and the engine says an alert only when it changes: a
     // change made then is never said again. Its end says `GAME_RESET`, so both are read back.
@@ -207,7 +210,8 @@ export const TokenBubbles = ({
                 setHp(kept);
             }
         });
-    }, [instanceId]);
+        // The setters are `useState`'s, stable for the component's life: only `instanceId` re-runs it.
+    }, [instanceId, setStuck, setGrowth]);
 
     // A full Token cap, once the pointer has rested on this spawner, is seen and not drawn until
     // the cap frees and fills again (`capSeen.js`).
