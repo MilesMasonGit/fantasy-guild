@@ -8,7 +8,7 @@ import { Sparkles } from 'lucide-react';
 import { ScrollingName } from './ScrollingName.jsx';
 
 /**
- * EntityRibbon: standard minimalist ribbon row for items, tokens and loot.
+ * EntityRibbon: the ribbon row for items, Tokens and loot.
  * Distinct from the square badges used in inventory (which represent owned assets): this row
  * view represents what the player *needs*, what a station *outputs*, what a Token *costs*, or
  * what a loot table *drops*.
@@ -51,7 +51,7 @@ export const EntityRibbon = ({
 
     let resolvedKind = kind;
     if (!resolvedKind) {
-        // No `gold` kind: gold is retired and `item_coins` is an ordinary item now.
+        // No `gold` kind: coins are `item_coins`, an ordinary item.
         if (rawId === 'xp') {
             resolvedKind = 'xp';
         } else if (rawId && getTokenType(rawId)) {
@@ -178,10 +178,6 @@ export const EntityRibbon = ({
             )}
             data-tip={tipText}
         >
-            {/**
-             * Sprite Box: 32px base, smoothly scales to 64px (scale-[2]) overflowing the
-             * container on hover.
-             */}
             <div
                 className={cn(
                     sizeConfig.box,

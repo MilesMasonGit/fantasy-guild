@@ -163,8 +163,8 @@ const tipKey = (el) => (el ? `${el.getAttribute(ITEM_TIP_ATTR) || ''}|${el.getAt
 
 /**
  * The one listener behind every `data-tip` and `data-item-tip`: the game's tooltip, at once, for
- * whatever plain element under the pointer carries one, so a control needs one attribute where it
- * used to need a browser `title`. Mounted once at the root. Like `Tooltip`: never for touch, hidden
+ * whatever plain element under the pointer carries one, so a control needs one attribute, not a
+ * browser `title`. Mounted once at the root. Like `Tooltip`: never for touch, hidden
  * while a button is held, and after a press it stays hidden until the pointer moves to another element.
  * `itemTip` draws an item's tooltip (`{ itemId, note }`); it is handed in from the root because the
  * item's layout sits above this file. Without it an item's tip falls back to its plain `data-tip`.

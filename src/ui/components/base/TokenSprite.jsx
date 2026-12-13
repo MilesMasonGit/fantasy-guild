@@ -25,19 +25,18 @@ import {
  */
 
 /**
- * Where a Token is being drawn, and how big it is there. Two sizes: 128px when it is in play
- * or in the player's hand, 64px when it is stored or not yet picked up. Scales are relative to
- * `ART_PX` (64). `CATALOGUE` is the one exception: a Map pool wraps up to 29 entries, and 64px
- * chips would make that listing far taller. 0.5× is an exact halving (still crisp, but it
- * discards every other pixel), so it is only for dense listings.
+ * Where a Token is being drawn, and how big it is there. Scales are relative to `ART_PX` (64):
+ * 2× in play, in the hand and loose on the floor, 1× in the Bank and the inspection header.
+ * `CATALOGUE` is the one exception: 0.5× is an exact halving (still crisp, but it discards every
+ * other pixel), so it is only for dense listings.
  */
 export const TOKEN_SURFACE = {
-    BOARD: 'board',           // on a tile, in play
+    BOARD: 'board',           // on the mat, in play
     CARRY: 'carry',           // held by the cursor mid-drag
     FLOOR: 'floor',           // loose on the board, not yet collected
     BANK: 'bank',             // the Bank's item chips
     INSPECT: 'inspect',       // the inspection panel's header
-    CATALOGUE: 'catalogue'    // dense listings — Shop pool chips only
+    CATALOGUE: 'catalogue'    // dense listings: ribbons, recipe rows, the target picker
 };
 
 /**
@@ -97,7 +96,8 @@ export const boardScaleAt = (fit = 1, ratio = devicePixelRatioNow()) => {
 };
 
 /**
- * Displayed size for a surface, accounting for 1x1 vs 2x2 large tokens. `scale` defaults to
+ * Displayed size for a surface, times the Token type's `size` (a size-2 Token draws twice as
+ * wide). `scale` defaults to
  * the surface's own entry in `TOKEN_SCALE`; the board passes `boardScaleAt(fit)` instead so
  * its sprites land on whole pixels through the mat's zoom.
  */
@@ -131,8 +131,8 @@ const spriteImgStyle = (size, extra) => ({
     height: size,
     // ⚠️ Tailwind's preflight sets `img { max-width: 100% }`, which silently SHRINKS the art
     // to fit whatever box it lands in, and a shrunk sprite is a fractionally-scaled sprite.
-    // dnd-kit sizes its DragOverlay to the source node, so a 128px carried Token was being
-    // clamped to a smaller slot. The size asked for is the size rendered, everywhere.
+    // dnd-kit sizes its DragOverlay to the source node, so a carried Token would be clamped to
+    // a smaller slot. The size asked for is the size rendered, everywhere.
     maxWidth: 'none',
     maxHeight: 'none',
     // Non-negotiable for the same reason: the browser's default smoothing would blur any

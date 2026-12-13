@@ -109,7 +109,7 @@ function boardToScreen(boardEl) {
 
 /**
  * ParticleOverlay: a Canvas layer for UI-space effects. Visualizes collected loot flying to
- * where it went (effect 5, crisp): its own item stub, or the Guild Hall when the stubs are not
+ * where it went: its own item stub, or the Guild Hall when the stubs are not
  * drawn. Loot trails solid shadows of itself in its primary colour, one to seven by the stack's
  * size (`lootTrail.js`); they catch up with the landing after the item has landed. A short trail
  * of hard 2×2 pixels behind it and a four-pixel plink where it lands draw for loot only with
@@ -122,8 +122,8 @@ function boardToScreen(boardEl) {
  * about to do anyway. A collection while drawing is paused (a hidden window) books nothing: no
  * frame would place it, so its count shows at once.
  * The canvas is only as big as the flights in the air (`ParticleSystem._fit`) and is hidden
- * while nothing flies: a window-sized one was cleared and redrawn whole on every frame of every
- * flight, and stayed a full-window layer in between.
+ * while nothing flies: a window-sized one would be cleared and redrawn whole on every frame of
+ * every flight, and stay a full-window layer in between.
  */
 export const ParticleOverlay = ({ disabled }) => {
     const canvasRef = useRef(null);
@@ -519,8 +519,7 @@ class ParticleSystem {
     /**
      * Takes the full item template, not just its id: `resolveSpritePath` needs the object's
      * own `sprite`/`spriteId` field (e.g. item id `oak_wood` has `sprite: "i_wood_oak"`), the
-     * same way `ItemIcon.jsx` resolves it. A bare id used the wrong manifest key and every
-     * particle silently fell back to the emoji icon.
+     * same way `ItemIcon.jsx` resolves it. A bare id reads the wrong manifest key.
      */
     _preloadSprite(template) {
         if (this.spriteCache.has(template.id)) return;

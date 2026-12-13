@@ -17,7 +17,7 @@ export const COST_LOOK = {
     enough: { bg: '#0e1d14', line: 'var(--color-ui-green)', name: '#f8fafc' },
     short: { bg: '#220e13', line: 'var(--color-ui-red)', name: '#f8fafc' },
     met: { bg: '#0e1730', line: '#4d7cff', name: '#f8fafc' },
-    // The met look seen through the owner's off grey, worked out once: a filter over the whole bar
+    // The met look seen through an off grey, worked out once: a filter over the whole bar
     // would grey the level too, and the level stays white.
     unmet: { bg: '#0c0f11', line: '#424e5b', name: '#898c8c' }
 };
