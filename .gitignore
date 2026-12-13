@@ -11,7 +11,6 @@ node_modules
 dist
 dist-perf
 dist-perf-prof
-dist-ssr
 *.local
 .env
 .env.*
@@ -26,9 +25,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-
-# Local Stable Diffusion installation
-sd.webui/
 
 # CMS auto-backups — the directory is scratch, but a workspace committed as a
 # durable artefact is re-included by name below. Ignore the *contents*, not the
