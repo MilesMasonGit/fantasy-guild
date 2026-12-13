@@ -338,11 +338,8 @@ const ReactRoot = () => {
                         <ErrorBoundary label="ArrivalCard" corner="bottom-center"><ArrivalCard /></ErrorBoundary>
                         </div>
                         {/**
-                         * The hero bar, under both sides of the camera: on every screen, the
-                         * Guild Hall's included. A crash in it stays local to it.
-                         */}
-                        {/**
-                         * The foot of the screen, one row: the Controls button (Demolish, Search),
+                         * The foot of the screen, under both sides of the camera (on every screen,
+                         * the Guild Hall's included), one row: the Controls button (Demolish, Search),
                          * the mat's only, then the hero bar in the rest. ⚠️ On the left it starts
                          * where the column does, at the resting orbs' edge, so the Controls can line
                          * up with the mat however near it comes; with the menu on the right it is
@@ -386,7 +383,7 @@ const ReactRoot = () => {
                     {particlesDrawn && <ParticleOverlay disabled={ui.isAnyModalOpen || isBankOpen} />}
                     {/**
                      * The Hero drawer: a hero's panel rising from behind the hero bar, opened from
-                     * the bar. A crash in it stays local.
+                     * the bar.
                      */}
                     <ErrorBoundary label="HeroDrawer" corner={drawerCorner}>
                         <HeroDrawer
@@ -401,10 +398,6 @@ const ReactRoot = () => {
                      * board column, because it has to reach across the notifications
                      * column, which the board column does not contain.
                      */}
-                    {/**
-                     * Perf HUD commit counting, dev only. A crash in the Bank drawer stays
-                     * local to it.
-                     */}
                     {drawersDrawn && <ErrorBoundary label="BankDrawer" corner={drawerCorner}>
                         <PerfProfiler id="Drawer">
                             <BankDrawer drawer={ui.drawer} menuRight={menuRight} />
@@ -418,8 +411,7 @@ const ReactRoot = () => {
                         <WorldDrawer open={isAtlasOpen} menuRight={menuRight} onClose={ui.fullscreen.close} />
                     </ErrorBoundary>}
                     {/**
-                     * The Shop, rising from the bottom beside the nav. A crash here stays local
-                     * to it too.
+                     * The Shop, rising from the bottom beside the nav.
                      */}
                     {drawersDrawn && <ErrorBoundary label="ShopPanel" corner={menuRight ? 'bottom-left' : 'bottom-right'}>
                         <ShopPanel isOpen={ui.shop.isOpen} onClose={ui.shop.close} menuRight={menuRight} />
