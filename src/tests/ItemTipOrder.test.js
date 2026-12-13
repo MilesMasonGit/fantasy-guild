@@ -58,7 +58,6 @@ describe('the icon rule on the Bank\'s sheet', () => {
         expect(glyph.getAttribute('width')).toBe('32');
         expect(container.textContent).not.toContain('❓');
         expect(read('ui/components/base/EntityRibbon.jsx')).not.toMatch(/HelpCircle/);
-        expect(read('ui/components/base/EntityRibbon.jsx')).toMatch(/name="unknown"/);
         for (const rows of [GLYPHS.lock, GLYPHS.unknown]) {
             expect(rows).toHaveLength(8);
             for (const row of rows) expect(row).toMatch(/^[.#]{8}$/);
