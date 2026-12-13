@@ -125,7 +125,7 @@ function claimCopy(itemId, viewTop, viewBottom, columnTop) {
 
 /**
  * Whether collected `itemId` flies to its stub: the column is drawn and the item has a stub (its
- * Bank change has just made or moved it). Otherwise it flies to the Guild Hall as before.
+ * Bank change has just made or moved it). Otherwise it flies to the Guild Hall.
  */
 export function fliesToStub(itemId, doc = globalThis.document) {
     if (!itemId || !doc) return false;
