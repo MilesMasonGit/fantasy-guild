@@ -218,10 +218,6 @@ function statusTarget(p, { late = false } = {}) {
     return null;
 }
 
-// ---------------------------------------------------------------------------------------------
-// The engine's events
-// ---------------------------------------------------------------------------------------------
-
 function onEngaged(p) {
     const { heroId, instanceId, typeId } = p || {};
     if (!heroId || instanceId == null) return;

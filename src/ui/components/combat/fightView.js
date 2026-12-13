@@ -304,7 +304,7 @@ function heroBuffs(hero) {
 
 /**
  * What a Berserk hero takes, for the tooltip on their resistances: one line saying hits on them
- * double, or every damage when that is the owner's choice (`BERSERK_CHOICE`). None without it.
+ * double, or every damage when `BERSERK_CHOICE` says so. None without it.
  */
 export function berserkTakenLines(hero) {
     if (CombatFormulas.berserkTakenFactor(hero) === 1) return [];
@@ -470,7 +470,7 @@ export function heroArt(sprite) {
     return { sheet: sprite ? resolveAnimationPath(sprite) : null, still: sprite ? resolveSpritePath(sprite) : null };
 }
 
-/** An enemy's animation sheet, or null for one that stands still (every enemy but the Cow today). */
+/** An enemy's animation sheet, or null for one that stands still (only the Cow has a sheet: `ENEMY_ANIMATION_MAP`). */
 export function enemySheet(typeId) {
     const def = getTokenType(typeId);
     return def?.sprite ? resolveEnemyAnimationPath(def.sprite) : null;

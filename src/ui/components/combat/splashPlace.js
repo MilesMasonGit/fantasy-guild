@@ -18,8 +18,8 @@ export function placeSplashLines(el, fit = 1, column = false) {
  * {@link placeSplashLines} for several blocks at once: every block's lines are measured before any
  * block is written, then every block is sized, then every height is read. One block is placed
  * exactly as {@link placeSplashLines} places it.
- * ⚠️ A read after a write lays the page out again: block by block, each splash of a frame paid a
- * layout of its own. Here the first read pays the frame's layout and the height reads only lay out
+ * ⚠️ A read after a write lays the page out again: block by block, each splash of a frame would pay
+ * a layout of its own. Here the first read pays the frame's layout and the height reads only lay out
  * the blocks just sized.
  * @param {Array<{ el: HTMLElement, fit?: number, column?: boolean }>} items
  * @returns {Array<{ w: number, h: number, dx: number, dy: number }>} each block's, in order

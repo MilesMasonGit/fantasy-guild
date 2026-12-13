@@ -67,8 +67,7 @@ export function landedDelayMs(m) {
 /**
  * Each tone as the fight window's CSS colour, a glyph colour, and the mat splash's colour class and
  * CSS colour (the pops' family, `.gi-pop`: a gain in the pops' green). Thorns is the kit's red on
- * either side, as a status's tick is: its thorn glyph tells it apart (a sixth colour needs the
- * owner's OK).
+ * either side, as a status's tick is: its thorn glyph tells it apart.
  */
 export const LANDED_TONE = Object.freeze({
     white: Object.freeze({ css: 'var(--color-ui-white)', glyph: GLYPH_COLOUR.white, cls: 'gi-pop-white', popCss: 'var(--color-ui-white)' }),
