@@ -130,10 +130,8 @@ export function normaliseDials(overrides = {}) {
     return Object.freeze(dials);
 }
 
-/** Gold per hour at `level`, linearly interpolated between the pins: between two neighbouring pins the value moves by an equal number of gold per level, so moving one pin moves only the two segments touching it. Flat below the first pin and above the last. */
-export function gphAt(level, dials = DEFAULT_DIALS) {
-    if (dials?.rulebook === true) return worthAnHourAt(level);
-    const pins = dials.gphPins || GPH_PINS;
+/** A pin curve's value at `level`: a straight line between neighbouring pins, so moving one pin moves only the two segments touching it; flat below the first pin and above the last. ⚠️ An empty pin set reads `undefined`: a caller that can hold one guards it first. */
+export function pinsAt(pins, level) {
     const levels = Object.keys(pins).map(Number).sort((a, b) => a - b);
     const L = Number.isFinite(level) ? level : 1;
     if (L <= levels[0]) return pins[levels[0]];
@@ -147,6 +145,12 @@ export function gphAt(level, dials = DEFAULT_DIALS) {
         }
     }
     return pins[levels[levels.length - 1]];
+}
+
+/** Gold per hour at `level`, read off the gold pins ({@link pinsAt}). */
+export function gphAt(level, dials = DEFAULT_DIALS) {
+    if (dials?.rulebook === true) return worthAnHourAt(level);
+    return pinsAt(dials.gphPins || GPH_PINS, level);
 }
 
 export function purposeGoldFactor(purpose, dials = DEFAULT_DIALS) {

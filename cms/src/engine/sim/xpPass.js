@@ -9,7 +9,7 @@
  */
 
 import { xpForLevel } from '../../../../src/utils/XPCurve.js';
-import { DEFAULT_DIALS, PURPOSE_XP_FACTORS, XPH_PINS, gphAt } from './dials.js';
+import { DEFAULT_DIALS, PURPOSE_XP_FACTORS, XPH_PINS, gphAt, pinsAt } from './dials.js';
 import { xpAnHourAt, xpTilt, optimizedBoostFactor } from '../balanceRules.js';
 import { makeRow, SEVERITY } from './rows.js';
 
@@ -22,25 +22,13 @@ const WOBBLE_FACTOR = 1.5;
 
 /**
  * Experience per hour at `level`, linearly interpolated between the pins.
- * ⚠️ Deliberately identical in shape to `gphAt` (straight lines between pins, flat below the first and above the last), so one growth number governing both curves does not read differently on each.
+ * ⚠️ Read through the same {@link pinsAt} as `gphAt`, so one growth number governing both curves does not read differently on each. An empty pin set reads 0.
  */
 export function xphAt(level, dials = DEFAULT_DIALS) {
     if (dials?.rulebook === true) return xpAnHourAt(level);
     const pins = dials.xphPins || XPH_PINS;
-    const levels = Object.keys(pins).map(Number).sort((a, b) => a - b);
-    if (levels.length === 0) return 0;
-    const L = Number.isFinite(level) ? level : 1;
-    if (L <= levels[0]) return pins[levels[0]];
-    if (L >= levels[levels.length - 1]) return pins[levels[levels.length - 1]];
-    for (let i = 0; i < levels.length - 1; i++) {
-        const lo = levels[i];
-        const hi = levels[i + 1];
-        if (L >= lo && L <= hi) {
-            const t = (L - lo) / (hi - lo);
-            return pins[lo] + t * (pins[hi] - pins[lo]);
-        }
-    }
-    return pins[levels[levels.length - 1]];
+    if (Object.keys(pins).length === 0) return 0;
+    return pinsAt(pins, level);
 }
 
 /** The Purpose tag's XP factor. An unknown or missing tag reads as 0 (it teaches nothing), and `xpPerCycle` turns that into no XP at all rather than the minimum of 1: the min-1 floor is a rounding rule for work that does teach and must never manufacture XP for work that does not. */
