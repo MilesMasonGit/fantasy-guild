@@ -479,7 +479,7 @@ runs at rest. A worked Token and its hero have no outline of their own any more 
 
 | Canvas | Redraws when | Where |
 |---|---|---|
-| Ground picture | Only when the Region's ground or the fit changes (fit after 250 ms still); never per tick or frame. Built from a plan by `terrain/TerrainSurface.js` and a screen pass. Kept in the mat's own compositing layer on purpose (`willReadFrequently`, no transform). | `TerrainCanvas.jsx` (header, `FIT_SETTLE_MS`) |
+| Ground picture | Only when the Region's ground or the fit changes (fit after 250 ms still); never per tick or frame. Built from a plan by `terrain/TerrainSurface.js` and a screen pass; the last plan is kept for the mat's return from the Guild Hall or the World Map, by the ground's content (`groundPlanCache.js`), so a return runs the screen pass alone. Kept in the mat's own compositing layer on purpose (`willReadFrequently`, no transform). | `TerrainCanvas.jsx` (header, `FIT_SETTLE_MS`) |
 | Ambient life (water, grass gusts, lava; clouds, leaves, birds) | `onDue` at 8 a second, small boxes only; off under reduced motion. | `AmbientLife.jsx` (header) |
 | Loot particles | `requestAnimationFrame` only while particles fly; sleeps after. | `ParticleOverlay.jsx` (its `loop`) |
 | World map picture | Painted in a Web Worker on a new world, a new place in sight (the view's `pictureKey`), or a window grown past the frame already painted; never on a pan. The ground covers all the window can scroll to (`worldMapLayout.mapReach`), each cell's land read ahead from the seed where no place is made yet (`worldView.groundCells`, `world/generate.js` `peekKits`), without making one. | `atlas/worldPicture.worker.js`, `WorldMap.jsx` |
