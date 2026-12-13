@@ -1,5 +1,3 @@
-// a drag that pans, followed on the window so it keeps going wherever the pointer leaves to
-
 import { useRef } from 'react';
 
 /** How far the pointer moves before a press becomes a drag (and the click is dropped). */

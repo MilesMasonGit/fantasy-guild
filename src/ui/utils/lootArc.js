@@ -36,7 +36,7 @@ export function lootHopPoses(fx, fy, unit = 1) {
 }
 
 /**
- * A dropped item hops out of its Token in an arc and lands with a one-pixel bounce (effect 4). Its
+ * A dropped item hops out of its Token in an arc and lands with a one-pixel bounce. Its
  * hard shadow stays on the ground under it, never rising with it. Two white afterimages trail it
  * through the air only with `LOOT_HOP_AFTERIMAGES` on.
  * @param {HTMLElement} element the loot sprite's own element (its box)
