@@ -24,10 +24,13 @@
 //   that refill (a `respawn` type, as shipped veins and trees are; no scenario has one); and the Guild
 //   Hall's Passive Production alone (`PassiveProduction.advance`), with no star held and with every
 //   star that pays held at its top rank.
+//
+//   Work Time (`TileModifiers.workTimeOf`, asked every tick for every worked Token): every worked
+//   Token of S2's and S3's boards, after 300 ticks of play so the heroes are at work.
 
 import '../lib/prelude.mjs';
 import { bench, describe } from 'vitest';
-import { boot } from '../lib/harness.mjs';
+import { boot, announceReady } from '../lib/harness.mjs';
 import * as fixtures from '../fixtures.mjs';
 import * as BoardState from '../../src/systems/board/BoardState.js';
 import * as MatPlacement from '../../src/systems/board/MatPlacement.js';
@@ -42,6 +45,9 @@ import * as PassiveProduction from '../../src/systems/board/PassiveProduction.js
 import { GameState } from '../../src/state/GameState.js';
 import { authoredStars } from '../../src/config/guildUpgrades.js';
 import '../../src/config/registries/hallStarRegistry.js';
+import { GameLoop } from '../../src/systems/core/GameLoop.js';
+import * as TileModifiers from '../../src/systems/board/TileModifiers.js';
+import { getTokenType } from '../../src/config/registries/tokenRegistry.js';
 import { registerTokenTypes } from '../../src/config/registries/tokenRegistry.js';
 import { setMatTuning } from '../../src/config/matTuning.js';
 import { pinMat, S2_MAT, CAP_MAT } from '../scenarios/referenceMat.mjs';
@@ -192,6 +198,35 @@ for (const held of [false, true]) {
 
         bench('one 100 ms step', () => {
             PassiveProduction.advance(hall, 100);
+        }, options);
+    });
+}
+
+/** A scenario's board after 300 ticks of play: every Token a hero works, with its authored time and skill. */
+function workedTokens(scenario) {
+    boot(1);
+    scenario.build({ fixtures, setMatTuning });
+    announceReady();
+    for (let i = 0; i < 300; i++) {
+        globalThis.__bench.clock.advance(100);
+        GameLoop.runHandlers(100);
+    }
+    const worked = [];
+    for (const t of BoardState.tokens()) {
+        const config = getTokenType(t.typeId)?.config;
+        if (BoardState.workerOf(t.id) && config) worked.push({ id: t.id, baseMs: config.cycleTimeMs, skill: config.skill });
+    }
+    if (!worked.length) throw new Error('hotpaths: nobody is at work');
+    return worked;
+}
+
+for (const [name, scenario] of [["S2's board", s2], ["S3's board", s3]]) {
+    describe(`TileModifiers.workTimeOf, every worked Token of ${name}`, () => {
+        let worked;
+        const options = { time: 1000, warmupTime: 200, setup: () => { worked = workedTokens(scenario); } };
+
+        bench('each worked Token\'s Work Time once', () => {
+            for (const w of worked) TileModifiers.workTimeOf(w.id, w.baseMs, w.skill);
         }, options);
     });
 }
