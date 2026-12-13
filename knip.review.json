@@ -6,13 +6,15 @@
     "cms/vite*.js",
     "cms/*.{js,mjs}",
     "bench/**/*.mjs",
+    "bench/micro/**/*.js",
     "scripts/*.mjs",
     "scripts/*.js",
     "tools/**/*.mjs"
   ],
   "project": ["src/**/*.{js,jsx}", "cms/src/**/*.{js,jsx}", "bench/**/*.{js,mjs}", "scripts/**/*.{js,mjs}", "tools/**/*.mjs"],
   "ignore": ["src/tests/**"],
-  "ignoreDependencies": ["@fontsource/*", "tailwindcss", "zustand", "file-saver", "@google/generative-ai", "ajv", "@tailwindcss/vite", "eslint-plugin-react-refresh"],
+  "ignoreDependencies": ["@fontsource/*", "tailwindcss", "zustand", "file-saver", "ajv", "@tailwindcss/vite", "eslint-plugin-react-refresh"],
   "ignoreBinaries": ["dot"],
+  "vitest": false,
   "ignoreExportsUsedInFile": true
 }

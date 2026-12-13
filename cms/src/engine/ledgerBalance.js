@@ -13,7 +13,7 @@ import { tierLabel } from '../../../src/systems/progression/ledger/plan.js';
  * Worker (`ledgerJobs.js`).
  */
 
-export { LEVER, BALANCE_TEXT, CANT_FIX };
+export { LEVER, BALANCE_TEXT };
 
 /** The preview of a workspace (its content and its Ledger settings), with how long it took (`ms`). */
 export function workspaceBalance(state = {}) {
@@ -23,7 +23,7 @@ export function workspaceBalance(state = {}) {
 }
 
 /** How far a proposal moves its number: the larger over the smaller, so a halving and a doubling read alike. */
-export function moveSize(p) {
+function moveSize(p) {
     const a = Math.abs(Number(p.from));
     const b = Math.abs(Number(p.to));
     if (!(a > 0) || !(b > 0)) return Infinity;

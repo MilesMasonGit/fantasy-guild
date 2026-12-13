@@ -16,7 +16,7 @@ import Ajv2020 from 'ajv/dist/2020.js';
 export const SCHEMA_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'schemas');
 
 /** The schema for each data file. */
-export const FILE_SCHEMAS = Object.freeze({
+const FILE_SCHEMAS = Object.freeze({
     'items.json': 'items',
     'tokens.json': 'tokens',
     'effects.json': 'effects',
@@ -56,7 +56,7 @@ function closed(node) {
 
 let compiled = null;
 /** The validators, compiled once: `{ open, closed }` by schema name. */
-export function validators(dir = SCHEMA_DIR) {
+function validators(dir = SCHEMA_DIR) {
     if (compiled && compiled.dir === dir) return compiled;
     const schemas = readSchemas(dir);
     const make = (list) => {

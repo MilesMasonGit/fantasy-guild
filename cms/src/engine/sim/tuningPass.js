@@ -14,7 +14,7 @@ import { makeRefusal } from './refusals.js';
 export const CORRECTION_CAP = 3;
 
 /** The lowest chance the policy will snap a primary output to. */
-export const PRIMARY_CHANCE_FLOOR = 5;
+const PRIMARY_CHANCE_FLOOR = 5;
 
 /** A cap on how far the quantity search walks, so a pathological r cannot hang it. */
 const MAX_QUANTITY_STEPS = 100000;
@@ -66,7 +66,7 @@ function withOutput(state, index, patch) {
 }
 
 /** What a source earns per hour in a given state: everything its outputs are worth, less everything its inputs cost, at the rate its cycle implies. An output or input whose item has no value contributes nothing; an entity with an unpriced input is not judged at all, because its costs would be understated. */
-export function earningsPerHour(entity, state, values) {
+function earningsPerHour(entity, state, values) {
     const cph = cyclesPerHour(state.cycleTimeMs);
     let revenue = 0;
     for (const o of state.outputs) {
@@ -86,7 +86,7 @@ export function earningsPerHour(entity, state, values) {
  * ⚠️ The game rolls integers (`min + floor(random × (max − min + 1))`), so `minQty` and `maxQty` must stay whole numbers; with the spread held fixed, a whole-number midpoint slide moves expected value by whole units.
  * ⚠️ The floor is 1, not 0, for an output whose author wrote at least 1: sliding 2–5 down to 0–3 would make a guaranteed drop sometimes yield nothing.
  */
-export function quantityCandidates(output, ratio) {
+function quantityCandidates(output, ratio) {
     const spread = output.maxQty - output.minQty;
     const floorMin = output.minQty >= 1 ? 1 : 0;
     const idealAvg = output.avgQty * ratio;
@@ -442,7 +442,7 @@ function outputsPinnedRow(entity) {
 }
 
 /** The standing Purpose-mismatch row. Two sources of one item with different Purpose tags aim at targets about 3× apart before any yield difference, the commonest reason tuning strains. The simulator does not forbid it; it names it once per item so the cause is already written down when a refusal shows up nearby. */
-export function purposeMismatchRows(candidates) {
+function purposeMismatchRows(candidates) {
     const rows = [];
     for (const itemId of [...candidates.keys()].sort()) {
         const eligible = (candidates.get(itemId) || []).filter((c) => !c.ineligible);

@@ -503,7 +503,7 @@ export function makeInputEntry(itemId) {
 }
 
 /** A recipe. `id` is stable and globally unique: a placed station saves the recipe the player picked as `selectedRecipeId`, so a recipe cannot be identified by its position in a pool. `skill` is the skill the recipe belongs to; `levelRequirement` is the worker's level in it. `requiresContext` is an array because a recipe may be gated on a combination of context tags. */
-export function makeRecipe(data = {}) {
+function makeRecipe(data = {}) {
     return {
         id: generateId('recipe'),
         name: 'New Recipe',

@@ -26,11 +26,11 @@ import { STRICT_RINGS } from '../../../src/config/worldTablesShape.js';
  * Pure: reads only the workspace it is handed.
  */
 
-export const READOUT_FORMAT = 'fantasy-guild-ledger-readout';
-export const READOUT_VERSION = 11;
+const READOUT_FORMAT = 'fantasy-guild-ledger-readout';
+const READOUT_VERSION = 11;
 
 /** The solver's players and the ledger profiles they are read at. */
-export const READOUT_PROFILES = Object.freeze({ opt: PROFILE.MAXED, typ: PROFILE.TYPICAL, bare: PROFILE.BARE });
+const READOUT_PROFILES = Object.freeze({ opt: PROFILE.MAXED, typ: PROFILE.TYPICAL, bare: PROFILE.BARE });
 
 /** The read-out's key for a ledger profile: `opt`, `typ` or `bare`. */
 const keyOfProfile = (profile) => Object.keys(READOUT_PROFILES).find((k) => READOUT_PROFILES[k] === profile) ?? null;
@@ -49,7 +49,7 @@ const ARRIVAL_PROFILES = Object.freeze({ opt: PROFILE.MAXED, typ: PROFILE.TYPICA
 /** Each player's guild time key, as the solver and L1 named them. */
 const GUILD_KEY = Object.freeze({ opt: 'guild', typ: 'guildTyp', bare: 'guildBare' });
 
-export const NOTES = Object.freeze([
+const NOTES = Object.freeze([
     'typ is the ledger\'s Typical profile (the boosts that pay back), the curve\'s player (curvePlayer; BALANCE_RULES section 8, the baseline is a possible player): the stages\' budgets, the walls, the long waits and the days to 99 against the curve are read at typ. opt is its Maxed (every boost the stage offers), the how-much-faster figure (fasterPlayer): faster is typ\'s time over opt\'s (days to 99, or a stage\'s way out), the aim up to a third faster, and the profile-bounds check warns past profileBounds.typical. bare is its Bare (no boosts). The balance rules\' optimized boost factor at a level is bare / opt there.',
     'pace[skill].vsCurve is the curve\'s player\'s days to 99 over the curve\'s (days.typ / days.curve: above 1 slower than the curve); pace[skill].faster is how much faster Maxed reaches 99 (days.typ / days.opt).',
     'Times are hero-work hours turned to minutes: heroes work around the clock. A skill\'s levels are one hero\'s climb on its chain; a stage and an arrival also wait for the guild\'s heroes to do all the work on the way (heroes, stages).',

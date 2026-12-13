@@ -96,7 +96,7 @@ const AT_TARGET = PROFILE_TEXT[TARGET];
  * The guild's coins where an item would stand: a step's `gather.item` when its coins set its time,
  * a fed rate's `short` when coins hold it back (a build paying its Foundation's coins).
  */
-export const COINS = 'coins';
+const COINS = 'coins';
 
 /** A star open already: no star to light on the way. */
 const OPEN = Object.freeze({ path: Object.freeze([]), cost: 0 });
@@ -193,7 +193,7 @@ export function ringBudgetTier(ring, ringRungs = null) {
 }
 
 /** The cells of the world map's ring `ring`, as the game's hex grid lays them (`src/systems/world/hex.js`): six to a step out. */
-export const ringCellsOf = (ring) => 6 * ring;
+const ringCellsOf = (ring) => 6 * ring;
 const list = (v) => (Array.isArray(v) ? v.filter(Boolean) : []);
 const sum = (xs) => xs.reduce((a, b) => a + b, 0);
 
@@ -3339,7 +3339,7 @@ export function roundUp(n) {
  * it makes most of, among what it makes at least once in {@link LUCK_BELOW} cycles); rare finds the
  * largest rise of what it makes rarer than that.
  */
-export function boostTotals(r0, r1) {
+function boostTotals(r0, r1) {
     const out = { speed: null, xp: null, yield: null, rare: null };
     if (!r0?.ok || !r1?.ok) return out;
     const cut = (a, b) => (a > 0 && b > 0 ? (1 - b / a) * 100 : null);
@@ -3365,7 +3365,7 @@ export function boostTotals(r0, r1) {
  * already, as a fraction (1 is twice as many). A rare-find boost's strength, read on the finds it
  * raises rather than diluted by the work's whole worth.
  */
-export function findsGainOf(r0, r1) {
+function findsGainOf(r0, r1) {
     if (!r0?.ok || !r1?.ok) return 0;
     let top = 0;
     for (const [item, n0] of Object.entries(r0.items || {})) {

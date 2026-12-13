@@ -11,9 +11,9 @@ import { timelineOf } from './ledgerTimeline.js';
  */
 
 /** An entry has moved when its first reach shifts by at least this many hours (half a minute)… */
-export const MOVE_MIN_HOURS = 0.5 / 60;
+const MOVE_MIN_HOURS = 0.5 / 60;
 /** …and by at least this fraction of its time. */
-export const MOVE_MIN_RATIO = 0.02;
+const MOVE_MIN_RATIO = 0.02;
 /** The time floor the distance is measured from, so an entry at the very start still has a distance. */
 const FLOOR_HOURS = 1 / 60;
 
@@ -53,7 +53,7 @@ export function snapshotOf(report, { at = Date.now() } = {}) {
 }
 
 /** How far apart two times are, as the log of their ratio (from a one-minute floor). */
-export function distanceOf(fromHours, toHours) {
+function distanceOf(fromHours, toHours) {
     return Math.abs(Math.log((toHours + FLOOR_HOURS) / (fromHours + FLOOR_HOURS)));
 }
 

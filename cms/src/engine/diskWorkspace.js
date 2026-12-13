@@ -95,7 +95,7 @@ const local = {
 };
 
 /** The workspace as the disk holds it: the store's persisted state without the open-entity selection, which is each tab's own. */
-export function diskContent(state) {
+function diskContent(state) {
     const out = {};
     for (const [key, value] of Object.entries(state || {})) {
         if (!UI_KEYS.includes(key) && typeof value !== 'function') out[key] = value;
@@ -104,7 +104,7 @@ export function diskContent(state) {
 }
 
 /** Whether a stored workspace holds anything worth keeping. */
-export function holdsContent(state) {
+function holdsContent(state) {
     if (!state || typeof state !== 'object') return false;
     const keyed = (v) => v && typeof v === 'object' && Object.values(v).some((x) => (Array.isArray(x) ? x.length > 0 : x != null));
     return keyed(state.items) || keyed(state.tokens) || keyed(state.effects) || keyed(state.recipePools)

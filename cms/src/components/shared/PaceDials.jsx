@@ -27,7 +27,7 @@ const ruleGold = (level) => gphAt(level, RULEBOOK);
 const ruleXp = (level) => xphAt(level, RULEBOOK);
 
 /** The rules' curves, read-only, and the two expectation dials. */
-export function RulebookDials({ dials, setDial }) {
+function RulebookDials({ dials, setDial }) {
   const actualHours = hoursToMastery(RULEBOOK);
 
   return (

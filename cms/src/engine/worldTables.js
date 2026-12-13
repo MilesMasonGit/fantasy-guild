@@ -15,7 +15,7 @@ export const WORLD_FILE = 'world.json';
 const isPlainObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
 /** Top-level parts of the record nothing reads any more, dropped wherever a record comes in. */
-export const RETIRED_WORLD_FIELDS = Object.freeze(['arrival']);
+const RETIRED_WORLD_FIELDS = Object.freeze(['arrival']);
 
 /**
  * The workspace's record from a backup, a pack or `data/world.json`'s contents, or null when there is

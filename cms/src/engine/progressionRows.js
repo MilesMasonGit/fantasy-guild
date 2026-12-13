@@ -88,7 +88,7 @@ export function groupBySkill(rows) {
 }
 
 /** Level first, then name, so two runs of the same content agree. */
-export function compareRows(a, b) {
+function compareRows(a, b) {
     if (a.level !== b.level) return a.level - b.level;
     return String(a.name).localeCompare(String(b.name));
 }

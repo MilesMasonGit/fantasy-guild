@@ -13,7 +13,7 @@ import { normaliseStarterCamp, emptyStarterCamp, isEmptyStarterCamp } from '../.
 export { normaliseStarterCamp, emptyStarterCamp, isEmptyStarterCamp };
 
 /** The route the game posts to and the page reads (`vite-plugin-cms-api.js`). */
-export const STARTER_CAMP_ROUTE = '/api/starter-camp';
+const STARTER_CAMP_ROUTE = '/api/starter-camp';
 
 /** `camp` with its Bank line for `itemId` set to `count`; zero or less removes the line. */
 export function withBankCount(camp, itemId, count) {

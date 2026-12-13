@@ -38,7 +38,7 @@ export function seedEffectLibrary(state = {}) {
  * Every statement in today's shape: the retired `target: 'enemy'` flag on `Applies` becomes the enemy role, and a retired effect type the one it was folded into (Can't Run Out is Refresh).
  * ⚠️ Runs on the same three load paths and calls the same pure function the game's registries call on load: Sync to Game writes this workspace wholesale, so a workspace still holding the old shape would write it back into `data/`. Idempotent.
  */
-export function seedStatements(state = {}) {
+function seedStatements(state = {}) {
     if (!state) return state;
     const effects = migrateStatementsIn(state.effects || {});
     const tokens = migrateStatementsIn(state.tokens || {});
@@ -50,7 +50,7 @@ export function seedStatements(state = {}) {
 }
 
 /** A workspace saved before maps were items carries the retired `maps` collection; it is dropped on load, never read. */
-export function dropRetiredCollections(state) {
+function dropRetiredCollections(state) {
     if (!state || typeof state !== 'object' || !('maps' in state)) return state;
     const rest = { ...state };
     delete rest.maps;
@@ -58,7 +58,7 @@ export function dropRetiredCollections(state) {
 }
 
 /** A stored record of renames (`engine/renames.js`) in today's shape; a workspace stored before records were kept has none, and keeps none. */
-export function seedRenames(state) {
+function seedRenames(state) {
     if (!state || typeof state !== 'object' || !('renames' in state)) return state;
     return { ...state, renames: workspaceRenamesFrom(state.renames) };
 }
@@ -67,7 +67,7 @@ export function seedRenames(state) {
  * The world tables get their biome table, seeded with the values the game used (`worldTables.js`),
  * and kits drop their retired Stone. Idempotent.
  */
-export function seedWorldBiomes(state) {
+function seedWorldBiomes(state) {
     if (!state || typeof state !== 'object' || !state.world) return state;
     const world = workspaceWorldFrom(state.world);
     return world === state.world ? state : { ...state, world };

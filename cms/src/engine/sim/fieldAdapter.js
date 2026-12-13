@@ -8,7 +8,7 @@ import { stationSkillOf, stationKindOf } from '../../../../src/systems/effects/s
 import { itemUseDropsOf, itemUseSourceId } from '../../../../src/config/registries/itemUse.js';
 
 /** The Token kinds this simulator does not model, plus passives. Such a Token can never anchor an item, but if it has a work cycle it is still seen, as a deferred-scope Info row, so a passive producer is not silently forgotten. */
-export const DEFERRED_TOKEN_TYPES = Object.freeze([
+const DEFERRED_TOKEN_TYPES = Object.freeze([
     'passive',
     'buff',
     'manager',
@@ -47,7 +47,7 @@ export function quantityRange(output) {
  * An output's authored drop chance, as a percentage. `chance` is a derived field, so once the tuning pass has turned one it holds the simulator's answer; `baseChance` is the authored intent that keeps a tuned chance re-derivable.
  * ⚠️ `writeBack.js` seeds `baseChance` the first time it tunes an output's chance and never otherwise, so untouched content keeps its original shape.
  */
-export function authoredChance(output) {
+function authoredChance(output) {
     if (Number.isFinite(output?.baseChance)) return output.baseChance;
     return Number.isFinite(output?.chance) ? output.chance : 100;
 }
@@ -133,7 +133,7 @@ function bitingPools(def) {
  * ⚠️ The catch replaces the Token's Outputs in the game, so its authored `config.outputs` are never
  * read here, and `writeBack.applyTokenResults` never writes them.
  */
-export function waterOutputs(def) {
+function waterOutputs(def) {
     const pools = retiredPricing(def) ? catchPoolsOf(def).filter(p => !p.bait) : bitingPools(def);
     const shares = new Map();
     for (const pool of pools) {
@@ -148,7 +148,7 @@ export function waterOutputs(def) {
  * Bait at the average its fish ask (`fishRules.fishBait`, weighted as they bite), the pools sharing
  * the cycles as in {@link waterOutputs}. A plain tool's: no tool's saving is counted.
  */
-export function waterInputs(def, items = {}) {
+function waterInputs(def, items = {}) {
     if (retiredPricing(def)) return [];
     const pools = bitingPools(def);
     const perBait = new Map();
@@ -225,7 +225,7 @@ export function adaptRecipe(def, id = def?.id, crop = false) {
  * times, tunes or pays it, and its `level` is null. Where a level is wanted (the anchor election, a
  * band) it is the level its item is first had at (the ANCHOR pass's `useLevels`).
  */
-export function adaptUse(def, itemId = def?.id) {
+function adaptUse(def, itemId = def?.id) {
     const drops = itemUseDropsOf(def);
     if (!drops.length || !itemId) return null;
     return Object.freeze({
@@ -266,7 +266,7 @@ function entries(collection) {
  * ⚠️ Tokens must be expanded (their rules resolved), as Recalculate hands them in: a Field's station
  * skill is one of its rules.
  */
-export function cropRecipeIds(tokens, recipes) {
+function cropRecipeIds(tokens, recipes) {
     const fields = entries(tokens).map(([, def]) => def).filter(def => fieldOf(def) && stationSkillOf(def));
     const ids = new Set();
     for (const [key, def] of entries(recipes)) {

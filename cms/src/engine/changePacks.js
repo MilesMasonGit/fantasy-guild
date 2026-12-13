@@ -29,14 +29,14 @@ import { CUT_EFFECT_TYPES, cutTypesIn } from '../../../src/systems/effects/effec
 
 export const PACK_FORMAT = 'fantasy-guild-change-pack';
 export const PACK_VERSION = 1;
-export const OPS = Object.freeze(['create', 'edit', 'delete']);
+const OPS = Object.freeze(['create', 'edit', 'delete']);
 export const KINDS = Object.freeze(['item', 'token', 'recipe', 'effect', 'starterCamp', 'skillPerks', 'hallStar', 'hallConstellation', 'world', 'event', 'masteryLadder']);
 
 /**
  * The Starter Camp is one record, not a collection: its entry's id is always this, its value the
  * Starter Camp page's shape (`src/config/starterCampShape.js`), never with an `id` of its own.
  */
-export const STARTER_CAMP_ID = 'starterCamp';
+const STARTER_CAMP_ID = 'starterCamp';
 
 /** The world tables are one record too (`worldTables.js`): their entry's id is always this. */
 export const WORLD_ID = 'world';

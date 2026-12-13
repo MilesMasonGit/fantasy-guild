@@ -11,6 +11,26 @@ const tokenIO = (token, field) => token?.config?.[field] || token?.[field] || []
 const tokenSkill = (token) => token?.config?.skill ?? token?.skill ?? token?.skillId ?? null;
 const tokenLevel = (token) => token?.config?.skillRequired ?? token?.skillRequirement ?? 1;
 
+/** The game rule's finding text as the tab prints it: a capital first letter, and a full stop for the rules whose text has none. */
+const capital = (message) => message.charAt(0).toUpperCase() + message.slice(1);
+const sentence = (message) => capital(message) + '.';
+const warningOrCritical = (f) => (f.severity === 'warning' ? 'Warning' : 'Critical');
+const infoOrCritical = (f) => (f.severity === 'warning' ? 'Info' : 'Critical');
+
+/** One Data Integrity row per finding of a game rule; `severity` is a word or read from the finding, `entityType` overrides the finding's own. */
+function pushFindings(issues, findings, { severity, text = (message) => message, entityType = null }) {
+  for (const f of findings) {
+    issues.push({
+      entityId: f.entityId,
+      entityName: f.entityName,
+      entityType: entityType ?? f.entityType,
+      issueType: 'Data Integrity',
+      severity: typeof severity === 'function' ? severity(f) : severity,
+      details: text(f.message),
+    });
+  }
+}
+
 export function auditConnectivity(entities, solverRefusals = []) {
   const { items = {}, tokens = {}, recipes = {}, enemies = {}, effects = {}, skillPerks = null, hallSky = null, events = null, world = null, masteryLadder = null } = entities;
   const issues = [];
@@ -148,114 +168,33 @@ export function auditConnectivity(entities, solverRefusals = []) {
   for (const [id, token] of Object.entries(tokens || {})) {
     expandedTokens[id] = expandBearer(token, effects);
   }
-  for (const f of auditLifecycleBlocks({ tokens: expandedTokens, items, recipes, skills: SKILLS })) {
-    issues.push({
-      entityId: f.entityId,
-      entityName: f.entityName,
-      entityType: f.entityType,
-      issueType: 'Data Integrity',
-      severity: f.severity === 'warning' ? 'Warning' : 'Critical',
-      details: f.message,
-    });
-  }
+  pushFindings(issues, auditLifecycleBlocks({ tokens: expandedTokens, items, recipes, skills: SKILLS }), { severity: warningOrCritical });
 
   // A skill or job the game does not have (a renamed or dropped one). The game's own rule (`unknownRefRule.js`), so this tab and the boot audit name the same things.
-  for (const f of findUnknownRefs({ tokens: expandedTokens, items, recipes, effects })) {
-    issues.push({
-      entityId: f.entityId,
-      entityName: f.entityName,
-      entityType: f.entityType,
-      issueType: 'Data Integrity',
-      severity: 'Critical',
-      details: f.message,
-    });
-  }
+  pushFindings(issues, findUnknownRefs({ tokens: expandedTokens, items, recipes, effects }), { severity: 'Critical' });
 
   // Gear's defence: a piece's lines the game cannot read, an off-hand item with weapon numbers, and a type the best stack of gear and perks resists 100 % or more (owner: no hero may). The game's own rule (`gearDefenceRule.js`), so this tab and the boot audit say the same thing.
-  for (const f of gearDefenceFindings({ items, effects, skillPerks })) {
-    issues.push({
-      entityId: f.entityId,
-      entityName: f.entityName,
-      entityType: f.entityType,
-      issueType: 'Data Integrity',
-      severity: 'Critical',
-      details: f.message.charAt(0).toUpperCase() + f.message.slice(1),
-    });
-  }
+  pushFindings(issues, gearDefenceFindings({ items, effects, skillPerks }), { severity: 'Critical', text: capital });
 
   // An effect a hero's best stack of gear and perks pushes to its own limit (a chance at 100 %, the speed-up floor, a cost cut at 100 %): every source adds in full (owner), so the audit names where more stops helping. The game's own rule (`effectStackRule.js`), so this tab and the boot audit say the same thing.
-  for (const f of effectStackFindings({ items, effects, skillPerks })) {
-    issues.push({
-      entityId: f.entityId,
-      entityName: f.entityName,
-      entityType: f.entityType,
-      issueType: 'Data Integrity',
-      severity: 'Warning',
-      details: f.message.charAt(0).toUpperCase() + f.message.slice(1),
-    });
-  }
+  pushFindings(issues, effectStackFindings({ items, effects, skillPerks }), { severity: 'Warning', text: capital });
 
   // A building's fight rules: a combat rule with no side (or a side no fight reads there) reaches no fight, and a side on an item, perk, mastery step or star is ignored. The game's own rule (`fightReachRule.js`), so this tab, the pack check and the boot audit say the same thing.
-  for (const f of fightReachFindings({ tokens, items, effects, skillPerks, ladder: masteryLadder, sky: hallSky })) {
-    issues.push({
-      entityId: f.entityId,
-      entityName: f.entityName,
-      entityType: f.entityType,
-      issueType: 'Data Integrity',
-      severity: f.severity === 'warning' ? 'Warning' : 'Critical',
-      details: f.message.charAt(0).toUpperCase() + f.message.slice(1),
-    });
-  }
+  pushFindings(issues, fightReachFindings({ tokens, items, effects, skillPerks, ladder: masteryLadder, sky: hallSky }), { severity: warningOrCritical, text: capital });
 
   // Thorns on an effect that is no status (it does nothing), or a Thorns status that does not stack (its sources never add up). The game's own rule (`thornsRule.js`), so this tab and the boot audit say the same thing.
-  for (const f of thornsFindings({ effects })) {
-    issues.push({
-      entityId: f.entityId,
-      entityName: f.entityName,
-      entityType: f.entityType,
-      issueType: 'Data Integrity',
-      severity: f.severity === 'warning' ? 'Warning' : 'Critical',
-      details: f.message.charAt(0).toUpperCase() + f.message.slice(1),
-    });
-  }
+  pushFindings(issues, thornsFindings({ effects }), { severity: warningOrCritical, text: capital });
 
   // Milestone perks: a table on a skill the game does not have, a perk at a level no hero reaches or naming a missing effect, a rule that does nothing on a hero. The game's own rule (`perkRule.js`), so this tab and the boot audit say the same thing.
-  for (const f of perkFindings({ skillPerks, effects })) {
-    issues.push({
-      entityId: f.entityId,
-      entityName: f.entityName,
-      entityType: f.entityType,
-      issueType: 'Data Integrity',
-      severity: 'Warning',
-      details: f.message.charAt(0).toUpperCase() + f.message.slice(1),
-    });
-  }
+  pushFindings(issues, perkFindings({ skillPerks, effects }), { severity: 'Warning', text: capital });
 
   // Science: a Mastery Ladder step no kind reaches or naming a missing effect, an old per-kind track to delete, a mastery find that never opens, a Laboratory block that cannot work. The game's own rule (`masteryRule.js`), so this tab and the boot audit say the same thing.
   const eventTypeIds = Object.values(events || {}).map((e) => e?.typeId).filter(Boolean);
-  for (const f of masteryFindings({ tokens, recipes: allRecipes, effects, ladder: masteryLadder, eventTypeIds })) {
-    issues.push({
-      entityId: f.entityId,
-      entityName: f.entityName,
-      entityType: f.entityType,
-      issueType: 'Data Integrity',
-      severity: 'Warning',
-      details: f.message.charAt(0).toUpperCase() + f.message.slice(1),
-    });
-  }
+  pushFindings(issues, masteryFindings({ tokens, recipes: allRecipes, effects, ladder: masteryLadder, eventTypeIds }), { severity: 'Warning', text: capital });
 
   // Guild Hall stars: one that cannot open, names what is gone, or carries a rule the guild cannot hold (a retired Camp Reach star, to delete). The game's own rule (`hallStarRule.js`), so this tab and the boot audit say the same thing. Only when the workspace holds a sky.
   if (hallSky) {
-    for (const f of hallStarFindings({ sky: hallSky, items, tokens })) {
-      issues.push({
-        entityId: f.entityId,
-        entityName: f.entityName,
-        entityType: f.entityType,
-        issueType: 'Data Integrity',
-        severity: 'Warning',
-        details: f.message.charAt(0).toUpperCase() + f.message.slice(1),
-      });
-    }
+    pushFindings(issues, hallStarFindings({ sky: hallSky, items, tokens }), { severity: 'Warning', text: capital });
     // The game reads Bunk Beds, Bank Tabs and the Wishing Well by id and has no stand-in, so a sky without one is Critical, as the boot audit's error.
     for (const f of hallRequiredFindings({ sky: hallSky })) {
       issues.push({
@@ -282,89 +221,26 @@ export function auditConnectivity(entities, solverRefusals = []) {
   }
 
   // Gathering tools: a tool no hero can hold, a need no tool answers, content still written as tool Tokens. The game's own rule (`toolRule.js`), so this tab and the boot audit say the same thing. Expanded Tokens, so a tool Token's Acts as is seen.
-  for (const f of toolFindings({ items, tokens: expandedTokens, recipes })) {
-    issues.push({
-      entityId: f.entityId,
-      entityName: f.entityName,
-      entityType: f.entityType,
-      issueType: 'Data Integrity',
-      severity: 'Warning',
-      details: f.message.charAt(0).toUpperCase() + f.message.slice(1) + '.',
-    });
-  }
+  pushFindings(issues, toolFindings({ items, tokens: expandedTokens, recipes }), { severity: 'Warning', text: sentence });
 
   // Fishing's catch rules: a second Bait, two Trap catches on a water, a lure that never picks its fish, two of a lure's fish on one map, a catch XP no catch can teach (`fishRule.js`, as the boot audit says it).
-  for (const f of fishFindings({ tokens, items })) {
-    issues.push({
-      entityId: f.entityId,
-      entityName: f.entityName,
-      entityType: f.entityType,
-      issueType: 'Data Integrity',
-      severity: 'Warning',
-      details: f.message.charAt(0).toUpperCase() + f.message.slice(1) + '.',
-    });
-  }
+  pushFindings(issues, fishFindings({ tokens, items }), { severity: 'Warning', text: sentence });
 
   // Summoned workers: a summon that can work nothing, names what the game lacks, works a skill that is not gathering or is never called, a recipe calling one wrongly (`summonRule.js`, as the boot audit says it). Expanded Tokens, so a Circle's Works as is seen.
-  for (const f of summonFindings({ tokens: expandedTokens, recipes, effects })) {
-    issues.push({
-      entityId: f.entityId,
-      entityName: f.entityName,
-      entityType: f.entityType,
-      issueType: 'Data Integrity',
-      severity: 'Warning',
-      details: f.message.charAt(0).toUpperCase() + f.message.slice(1) + '.',
-    });
-  }
+  pushFindings(issues, summonFindings({ tokens: expandedTokens, recipes, effects }), { severity: 'Warning', text: sentence });
 
   // Fishing spots: a retired fixed water still here, a spot kind that can never land or catches nothing, a biome the game lacks, the retired water kinds still written (`spotRule.js`, as the boot audit says it). All warnings: none stops the game.
-  for (const f of spotFindings({ tokens })) {
-    issues.push({
-      entityId: f.entityId,
-      entityName: f.entityName,
-      entityType: f.entityType,
-      issueType: 'Data Integrity',
-      severity: 'Warning',
-      details: f.message.charAt(0).toUpperCase() + f.message.slice(1) + '.',
-    });
-  }
+  pushFindings(issues, spotFindings({ tokens }), { severity: 'Warning', text: sentence });
 
   // An item's Coin worth, a Shop Token's coins or an enemy's Coin drop the game cannot read
   // (`itemCoins.js`, `coinCosts.js`), in the boot audit's words.
-  for (const f of [...coinWorthFindings({ items }), ...coinCostFindings({ tokens })]) {
-    issues.push({
-      entityId: f.entityId,
-      entityName: f.entityName,
-      entityType: f.entityType,
-      issueType: 'Data Integrity',
-      severity: 'Warning',
-      details: f.message.charAt(0).toUpperCase() + f.message.slice(1) + '.',
-    });
-  }
+  pushFindings(issues, [...coinWorthFindings({ items }), ...coinCostFindings({ tokens })], { severity: 'Warning', text: sentence });
 
   // A Treasure Chest with no table, naming no skill, an item that does not exist, or a second chest for a skill (`chestTables.js`), in the boot audit's words.
-  for (const f of chestFindings({ items, isSkill: (id) => SKILLS.some((s) => s.id === id) })) {
-    issues.push({
-      entityId: f.entityId,
-      entityName: f.entityName,
-      entityType: 'Item',
-      issueType: 'Data Integrity',
-      severity: 'Critical',
-      details: f.message.charAt(0).toUpperCase() + f.message.slice(1) + '.',
-    });
-  }
+  pushFindings(issues, chestFindings({ items, isSkill: (id) => SKILLS.some((s) => s.id === id) }), { severity: 'Critical', text: sentence, entityType: 'Item' });
 
   // The scroll and drink specials (`specialsRule.js`, as the boot audit says it): a rule giving one the game does not read yet, a loot link that cannot work; a doubtful link is Info.
-  for (const f of specialsFindings({ tokens, items, effects, recipes: allRecipes, sky: hallSky })) {
-    issues.push({
-      entityId: f.entityId,
-      entityName: f.entityName,
-      entityType: f.entityType,
-      issueType: 'Data Integrity',
-      severity: f.severity === 'warning' ? 'Info' : 'Critical',
-      details: f.message.charAt(0).toUpperCase() + f.message.slice(1) + '.',
-    });
-  }
+  pushFindings(issues, specialsFindings({ tokens, items, effects, recipes: allRecipes, sky: hallSky }), { severity: infoOrCritical, text: sentence });
 
   // An item's Use: a drop naming an item that does not exist, or a Use that gives nothing (`itemUse.js`), in the boot audit's words.
   for (const item of allItems) {
@@ -387,23 +263,14 @@ export function auditConnectivity(entities, solverRefusals = []) {
         entityType: 'Item',
         issueType: 'Data Integrity',
         severity: 'Warning',
-        details: problem.charAt(0).toUpperCase() + problem.slice(1) + '.',
+        details: sentence(problem),
       });
     }
   }
 
   // Crime: a steal table no thief can roll, a caught curve out of range, a Hideout's own drops. The game's own rule (`crimeRule.js`); the boss camps are the world tables' own.
   const bossCampIds = (Array.isArray(world?.kits) ? world.kits : []).flatMap((k) => (Array.isArray(k?.bossCamps) ? k.bossCamps : []));
-  for (const f of crimeFindings({ items, tokens: expandedTokens, recipes, bossCampIds })) {
-    issues.push({
-      entityId: f.entityId,
-      entityName: f.entityName,
-      entityType: f.entityType,
-      issueType: 'Data Integrity',
-      severity: 'Warning',
-      details: f.message.charAt(0).toUpperCase() + f.message.slice(1) + '.',
-    });
-  }
+  pushFindings(issues, crimeFindings({ items, tokens: expandedTokens, recipes, bossCampIds }), { severity: 'Warning', text: sentence });
 
   for (const recipe of allRecipes) {
     for (const input of (recipe.inputs || [])) {

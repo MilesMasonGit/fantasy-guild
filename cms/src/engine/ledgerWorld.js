@@ -18,7 +18,7 @@ import { usableTables } from './worldTables.js';
  */
 
 /** Where the base tables come from, in words for the page. */
-export const WORLD_TABLES_TEXT = Object.freeze({
+const WORLD_TABLES_TEXT = Object.freeze({
     workspace: "the workspace's world tables (Sync writes them to data/world.json)",
     placeholder: 'the placeholder world tables (the workspace holds none; a game with no data/world.json generates from the same)',
     unusable: "the placeholder world tables: the workspace's cannot be generated from (they need six lines with distinct ids)"
@@ -68,7 +68,7 @@ export function worldForSeed(context, seed) {
 }
 
 /** The seeds a sweep of `count` worlds runs: 1 to `count`, so a sweep is the same each time. */
-export function sweepSeeds(count) {
+function sweepSeeds(count) {
     const n = Math.max(1, Math.min(1000, Math.floor(Number(count)) || 100));
     return Array.from({ length: n }, (_, i) => i + 1);
 }

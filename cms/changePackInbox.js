@@ -19,7 +19,7 @@ export function packFilePath(dir, file) {
 }
 
 /** Read and check one pack file: `{ pack }` or `{ errors }` (each a readable reason). */
-export function readPackFile(full) {
+function readPackFile(full) {
     let pack;
     try {
         pack = JSON.parse(fs.readFileSync(full, 'utf8'));

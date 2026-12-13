@@ -10,7 +10,7 @@ export const ITEM_GROUPS = Object.freeze([
 ]);
 
 /** The Studio's save categories: the kind's top folder and its name prefix. */
-export const STUDIO_KINDS = Object.freeze({
+const STUDIO_KINDS = Object.freeze({
     items: Object.freeze({ dir: 'items', prefix: 'i', groups: ITEM_GROUPS }),
     enemy: Object.freeze({ dir: 'enemies', prefix: 'e', groups: null }),
     input256: Object.freeze({ dir: 'backgrounds', prefix: 'b', groups: null })

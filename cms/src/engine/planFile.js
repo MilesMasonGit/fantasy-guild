@@ -25,8 +25,8 @@ export const PLAN_DIR = 'cms/plan';
  * `cms/plan/`.
  */
 export const PLAN_SYNC_KEY = `${PLAN_DIR}/${PLAN_FILE}`;
-export const PLAN_FORMAT = 'fantasy-guild-plan';
-export const PLAN_FILE_VERSION = 1;
+const PLAN_FORMAT = 'fantasy-guild-plan';
+const PLAN_FILE_VERSION = 1;
 
 const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 const entries = (collection) => (isObject(collection) ? Object.entries(collection) : []);
@@ -56,7 +56,7 @@ export function splitPlanned({ items = {}, tokens = {}, recipePools = {} } = {})
 }
 
 /** Whether a split found any Planned stub. */
-export function hasPlanned(planned) {
+function hasPlanned(planned) {
     return !!planned && (Object.keys(planned.items || {}).length > 0
         || Object.keys(planned.tokens || {}).length > 0
         || (planned.recipes || []).length > 0);

@@ -15,8 +15,8 @@ import process from 'node:process';
  * Node only (the CMS's server plugin and its command line import it).
  */
 
-export const WORKSPACE_FORMAT = 'fantasy-guild-cms-workspace';
-export const WORKSPACE_VERSION = 1;
+const WORKSPACE_FORMAT = 'fantasy-guild-cms-workspace';
+const WORKSPACE_VERSION = 1;
 export const WORKSPACE_FILE = 'workspace.json';
 
 /** The workspace's collections, in the order the file lists them. */
@@ -27,7 +27,7 @@ export const WORKSPACE_KEYS = Object.freeze([
 const KEYED_COLLECTIONS = new Set(['items', 'tokens', 'effects', 'recipePools']);
 
 /** Which entity the page has open: a tab's own state, kept in that browser and never on disk. */
-export const UI_KEYS = Object.freeze(['activeEntityId', 'activeEntityType']);
+const UI_KEYS = Object.freeze(['activeEntityId', 'activeEntityType']);
 
 const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 
@@ -36,7 +36,7 @@ const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v)
  * `{}`, any other as null), then anything else alphabetically. The records inside keep their own
  * order, which is the sidebar's: sorting them would reorder the owner's lists.
  */
-export function orderedWorkspace(workspace = {}) {
+function orderedWorkspace(workspace = {}) {
     const out = {};
     for (const key of WORKSPACE_KEYS) {
         const value = workspace?.[key];
@@ -109,7 +109,7 @@ export function replaceWithTemp(temp, file, text) {
 }
 
 /** Write through a temporary file and a rename, so a crash mid-write never leaves half a workspace. */
-export function writeAtomically(file, text) {
+function writeAtomically(file, text) {
     replaceWithTemp(writeTemp(file, text), file, text);
 }
 

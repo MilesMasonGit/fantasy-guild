@@ -25,45 +25,9 @@
 // Type-only or side-effect-only cycles are not distinguished; JS has no type
 // imports here, so every edge found is a real runtime dependency.
 
-import { readFileSync, readdirSync, statSync, existsSync } from 'fs';
-import { resolve, dirname, join, relative } from 'path';
-import { fileURLToPath } from 'url';
-
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const SRC = join(ROOT, 'src');
-
-function allFiles(dir, out = []) {
-    for (const name of readdirSync(dir)) {
-        const p = join(dir, name);
-        const st = statSync(p);
-        if (st.isDirectory()) allFiles(p, out);
-        else if (/\.(js|jsx)$/.test(name)) out.push(p.replace(/\\/g, '/'));
-    }
-    return out;
-}
-
-const files = allFiles(SRC);
-const fileSet = new Set(files);
-
-function resolveImport(fromFile, spec) {
-    // '@/' alias → src/ (vite.config.js); other bare specifiers are npm packages.
-    if (spec.startsWith('@/')) spec = join(SRC, spec.slice(2)).replace(/\\/g, '/');
-    else if (!spec.startsWith('.')) return null;
-    const base = resolve(dirname(fromFile), spec).replace(/\\/g, '/');
-    for (const cand of [base, base + '.js', base + '.jsx', base + '/index.js', base + '/index.jsx']) {
-        if (fileSet.has(cand)) return cand;
-        if (existsSync(cand) && /\.(js|jsx)$/.test(cand)) return cand.replace(/\\/g, '/');
-    }
-    return null;
-}
-
-/** Strip block and line comments in ONE left-to-right pass, so only real code
- *  is scanned. One pass matters: a line comment that mentions a glob such as
- *  data/*.json must not open a block comment that swallows the imports below
- *  it. (FreeMatGuards.test.js's `codeOf` strips block comments first.) */
-function codeOf(text) {
-    return text.replace(/\/\*[\s\S]*?\*\/|(^|[^:\\])\/\/[^\n]*/g, (m, pre) => (pre ?? '') + ' ');
-}
+import { readFileSync } from 'fs';
+import { relative } from 'path';
+import { ROOT, files, fileSet, resolveImport, codeOf } from './lib/srcFiles.mjs';
 
 // Matches only genuine import specifiers — see accuracy note 1 above.
 // Group 1 is set when the specifier came from a DYNAMIC `import('…')`.
