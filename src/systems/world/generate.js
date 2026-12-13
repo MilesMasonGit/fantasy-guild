@@ -29,7 +29,7 @@ import { STRICT_RINGS, PRICE_FROM, SKILL_OF, lineById, kitById as kitIn } from '
  *    specialty's line takes one of that line's origins for its ring, so the specialty's new tier
  *    shows on the map with the rest.
  * 6. **Kits** by the line's lean. Then **guaranteed camps**: each camp a strict ring's `camps` lists
- *    goes to one cell of that ring (owner: every Live enemy has a guaranteed place in every world),
+ *    goes to one cell of that ring (every Live enemy has a guaranteed place in every world),
  *    one of its own `kits` where the ring has one, else one whose kit names it, else any; always the
  *    least loaded of those, so they spread over the ring.
  * 7. **Requirements.** A cell's price is gathered from one cell one ring in (the Hall's for ring 1)

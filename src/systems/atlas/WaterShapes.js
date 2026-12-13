@@ -76,7 +76,7 @@ const LAKE = Object.freeze({ warpCell: 140, warp: 140, noiseCell: 60, noise: 44,
 const RIVER = Object.freeze({ widthCell: 180, width: 0.6, fineCell: 24, fine: 6, bank: 10 });
 
 /**
- * A river's course (the owner's picks A and C), laid along its line ({@link Maker#path},
+ * A river's course, laid along its line ({@link Maker#path},
  * keeping `under` of its old wiggle): its bends one half-wave at a time, each swinging to the other
  * side, a half-wave `wave` of the river's widths long (longer where it is wider, as real rivers'
  * are; between 0.75 and 1.25 of that, and within `half`), each bend's swing the Region's `wind` of
@@ -109,7 +109,7 @@ const MEANDER = Object.freeze({
 
 /**
  * How one Region's rivers differ from another's, each drawn from the Region's seed between its two
- * numbers (the owner's additions to picks A and C, 2026-11-03), so no two maps' rivers run alike:
+ * numbers, so no two maps' rivers run alike:
  *
  * - `wind`: how far each bend swings out, as a share of its half-wave. The comparison's pick swung
  *   0.27 on a line wiggling twice as much; 0.35 here bends about as much, more winds more.

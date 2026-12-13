@@ -3,7 +3,7 @@
 import { noiseAt, directionSample } from './WaterShapes.js';
 
 /**
- * Stone terrain is a feature of a Region's ground, as water is (owner: mines and quarries stand
+ * Stone terrain is a feature of a Region's ground, as water is (mines and quarries stand
  * on it). A Region's Stone is a handful of shapes in mat units, made with its layout
  * from its seed ({@link planStone}) and stored with its terrain map (`TerrainMap.encodeTerrain`),
  * and the cells it covers are `stone` ({@link sampleStone}): a cell is Stone when at least half of

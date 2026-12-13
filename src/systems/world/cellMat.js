@@ -9,7 +9,7 @@ import { recipeOfBiome, WORK_TERRAIN } from '../../config/groundRecipe.js';
 import { ORIGIN_ROLE, EXTREME } from './generate.js';
 
 /**
- * A settled place's mat, worked out from its world cell and the world tables (owner, the world map
+ * A settled place's mat, worked out from its world cell and the world tables (the world map
  * concept's "What goes on a mat"): natural work for about four to six heroes, and room left for building.
  *
  * 1. **The kit** (`kit.work`, heroes per skill) covers most skills in its own balance. A skill's
@@ -59,12 +59,12 @@ export const ROLE_WEIGHT = Object.freeze({
 /** How many heroes' work a cell gets when its kit names none: all of it on its own origins. */
 export const DEFAULT_HEROES = 5;
 
-/** The most heroes a mat's natural work keeps busy (owner: four to six); the rest is built. */
+/** The most heroes a mat's natural work keeps busy (four to six); the rest is built. */
 export const MAX_HEROES = 6;
 
 export { KIT_BIOME, kitBiome };
 
-/** The odd layouts a wild cell may have (owner: islands, a chasm, mostly water, little building room). */
+/** The odd layouts a wild cell may have (islands, a chasm, mostly water, little building room). */
 export const WILD_LAYOUT = Object.freeze({ ISLANDS: 'islands', CHASM: 'chasm', MOSTLY_WATER: 'mostly_water', CRAMPED: 'cramped' });
 
 /**
@@ -315,7 +315,7 @@ function rolledTargets(biome, shares, seed) {
 }
 
 /**
- * Natural nodes lean with the ground (owner): the work of each skill whose nodes stand on a terrain
+ * Natural nodes lean with the ground: the work of each skill whose nodes stand on a terrain
  * (`WORK_TERRAIN`) is scaled by `1 + SHARE_LEAN × (rolled share / usual share − 1)` of its terrain, the
  * usual being the middle of the biome's range, then all of them together are scaled back to the kit's
  * total, so the heroes kept busy stay the same: a stonier place gets more veins and fewer trees. Only work

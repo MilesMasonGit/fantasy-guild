@@ -27,7 +27,7 @@ import { isSummoned } from './summoned.js';
  * library, but a rule reaches the hero and its cost is spent from the item stack.
  *
  * ⚠️ The loadout is ONE bearer, not nine. Two items referencing the same effect
- * apply it once: scales add in full, with no cap (owner: numbers kept small instead, and the
+ * apply it once: scales add in full, with no cap (numbers kept small instead, and the
  * content audit names a stack that reaches an effect's own limit). Expanding the same entry twice
  * would produce two statements with the same statement id, and per-statement state
  * (an upkeep clock, a cooldown) is keyed by that id, so it would be shared between

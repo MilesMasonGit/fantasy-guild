@@ -5,9 +5,9 @@ import { mulberry32 } from './seededRandom.js';
 
 /**
  * On a ground by the terrain shares (`GroundMaker`) a river is ordinary water in the place's samples, drawn by the
- * lakes' own path, so it meets a lake or the sea with no seam (the owner's pick from the rivers research, option C:
+ * lakes' own path, so it meets a lake or the sea with no seam (the rivers research, option C:
  * `docs/active/research/rivers/notes.md`, ported from `rivers_lab.js`). Its course is the game's own
- * (`WaterShapes.planWater`, winding as brief 370 picked); its banks wander with the lakes' kind of noise (edge
+ * (`WaterShapes.planWater`); its banks wander with the lakes' kind of noise (edge
  * style B's finest octaves) scaled to the river's width rather than a lake's, never narrower than `least` either
  * side of its middle. The course is laid only over the land: where it enters a lake or the sea it runs a little
  * way in and stops, so it never cuts across an island or a bay of that water, and it never comes out of the sea.

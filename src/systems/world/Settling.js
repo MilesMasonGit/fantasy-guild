@@ -41,7 +41,7 @@ import { logger } from '../../utils/Logger.js';
  * its mat is the guild's to work at once, and its camps run on their clock from the moment it is
  * settled. The heroes walk in from the mat's foot to stand idle by the Hall (`HeroMotion.walkIn`),
  * and `ATLAS_CHANGED` says `'arrived'`, for the screen's ceremony. Travel between settled places is
- * the Atlas's, free and instant, as before, with neither.
+ * the Atlas's, free and instant, with neither.
  */
 
 /** Player-facing refusals, kept together for translation. */
