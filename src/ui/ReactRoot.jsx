@@ -117,6 +117,7 @@ const ReactRoot = () => {
     const [debugMode, setDebugMode] = React.useState(() => SettingsManager.get('debugMode') ?? false);
     // Bubble menu side: left by default, right via the Settings toggle.
     const [menuRight, setMenuRight] = React.useState(() => SettingsManager.get('ui.bubbleMenuRight') ?? false);
+    const drawerCorner = menuRight ? 'top-left' : 'top-right';
     const [backgroundTile, setBackgroundTile] = React.useState(() => SettingsManager.get('ui.backgroundTile') ?? 'u_table_wood_spruce');
     // The wood table: drawn around the mat, and carried down with it as the camera looks up to the Hall's sky.
     const tableBackground = {
@@ -368,7 +369,7 @@ const ReactRoot = () => {
                     </div>
                     {menuRight && <BubbleMenu ui={ui} side="right" limesScreens={limesScreens} />}
                     {/* The Guild Hall's Upgrade drawer, opened by a click on a star. */}
-                    <ErrorBoundary label="HallUpgradeDrawer" corner={menuRight ? 'top-left' : 'top-right'}>
+                    <ErrorBoundary label="HallUpgradeDrawer" corner={drawerCorner}>
                         <HallUpgradeDrawer
                             upgradeDef={isGuildView && hallStarId ? getUpgradeDef(hallStarId) : null}
                             menuRight={menuRight}
@@ -387,7 +388,7 @@ const ReactRoot = () => {
                      * The Hero drawer: a hero's panel rising from behind the hero bar, opened from
                      * the bar. A crash in it stays local.
                      */}
-                    <ErrorBoundary label="HeroDrawer" corner={menuRight ? 'top-left' : 'top-right'}>
+                    <ErrorBoundary label="HeroDrawer" corner={drawerCorner}>
                         <HeroDrawer
                             menuRight={menuRight}
                             selectedHeroId={inspectHeroId}
@@ -404,7 +405,7 @@ const ReactRoot = () => {
                      * Perf HUD commit counting, dev only. A crash in the Bank drawer stays
                      * local to it.
                      */}
-                    {drawersDrawn && <ErrorBoundary label="BankDrawer" corner={menuRight ? 'top-left' : 'top-right'}>
+                    {drawersDrawn && <ErrorBoundary label="BankDrawer" corner={drawerCorner}>
                         <PerfProfiler id="Drawer">
                             <BankDrawer drawer={ui.drawer} menuRight={menuRight} />
                         </PerfProfiler>
@@ -413,7 +414,7 @@ const ReactRoot = () => {
                      * The World Map drawer: the side drawer, beside the Bank's, while the world map is
                      * open. Its screen, under the camera, hands it the chosen place.
                      */}
-                    {drawersDrawn && <ErrorBoundary label="WorldDrawer" corner={menuRight ? 'top-left' : 'top-right'}>
+                    {drawersDrawn && <ErrorBoundary label="WorldDrawer" corner={drawerCorner}>
                         <WorldDrawer open={isAtlasOpen} menuRight={menuRight} onClose={ui.fullscreen.close} />
                     </ErrorBoundary>}
                     {/**
