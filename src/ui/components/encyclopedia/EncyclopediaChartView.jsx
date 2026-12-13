@@ -24,7 +24,7 @@ import { levelNeed } from '../../../systems/core/levelNeed.js';
 /**
  * The ink the chart's lines are drawn in on the parchment: `--color-ui-ink`'s value, written out.
  * ⚠️ A literal, never `var(...)`: where the variable does not resolve, an SVG stroke falls back
- * to none and every line vanishes while the boxes stay (the owner's third look).
+ * to none and every line vanishes while the boxes stay.
  */
 const INK = '#3b2614';
 
