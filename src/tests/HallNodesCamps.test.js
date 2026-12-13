@@ -28,6 +28,7 @@ import { getTokenType, registerTokenTypes, campGroundOf } from '../config/regist
 import { resetMatTuning } from '../config/matTuning.js';
 import { hallClearOf } from '../ui/components/board/terrain/TerrainSurface.js';
 import { holdWholeWorld } from './fixtures/worldQa.js';
+import { deepFreeze } from './fixtures/deepFreeze.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
     notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
@@ -137,14 +138,6 @@ const recipesFor = (cell) => recipesOfCell(cell, { tables: worldTables(), skillO
 const summaryOf = (cell) => budget(recipesFor(cell), { cap: MatCap.matCap() });
 const strictCells = () => world().cells.filter(c => c.ring >= 1 && !c.wild);
 const hallToken = () => BoardState.tokens().find(t => t.typeId === 'token_guild_hall');
-
-/** Freezes `v` and all it holds (typed arrays cannot be frozen and are left as they are). */
-function deepFreeze(v) {
-    if (!v || typeof v !== 'object' || ArrayBuffer.isView(v) || Object.isFrozen(v)) return v;
-    Object.freeze(v);
-    for (const k of Object.keys(v)) deepFreeze(v[k]);
-    return v;
-}
 
 /**
  * Each place's layout with the default options, laid once for every test that only reads it.

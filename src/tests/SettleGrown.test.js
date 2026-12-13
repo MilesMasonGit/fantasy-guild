@@ -33,6 +33,7 @@ import { artRadiusOf } from '../config/matGeometry.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import { stockSettleCoins } from './fixtures/worldQa.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
+import { deepFreeze } from './fixtures/deepFreeze.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
     notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
@@ -282,6 +283,15 @@ describe('⭐ a new place opens grown, the first time the guild arrives', () => 
 
 describe('⭐ every Token a place is made with has room round it', () => {
     const art = (n) => artRadiusOf(n.typeId);
+    /**
+     * Each place's plan, worked out once for the two tests that only read it (the plans' own cache is per world).
+     * ⚠️ Shared across tests: every `newGame()` makes the same world from `SEED`; frozen, so a write would throw.
+     */
+    const plans = new Map();
+    const planOf = (cell) => {
+        if (!plans.has(cell.id)) plans.set(cell.id, deepFreeze(placePlan(cell.id)));
+        return plans.get(cell.id);
+    };
     /** Pairs of a layout's Tokens closer than both arts and the gap: those standing beside each other. */
     const besides = (nodes, gap) => {
         const out = [];
@@ -299,7 +309,7 @@ describe('⭐ every Token a place is made with has room round it', () => {
     it('⭐ nothing the map lays stands within the gap of anything else, and none is left out (rings 1 to 3)', () => {
         let pairs = 0;
         for (const cell of cellsOfRings(1, 2, 3)) {
-            const { layout: laid } = placePlan(cell.id);
+            const { layout: laid } = planOf(cell);
             expect(laid.unplaced, cell.id).toEqual([]);
             expect(besides(laid.nodes, MAP_GAP), cell.id).toEqual([]);
             pairs += laid.nodes.length * (laid.nodes.length - 1) / 2;
@@ -311,7 +321,7 @@ describe('⭐ every Token a place is made with has room round it', () => {
     it('the guard, neutered: laid with no room, Tokens of the same places stand directly beside each other', () => {
         let touching = 0;
         for (const cell of cellsOfRings(1, 2, 3)) {
-            const plan = placePlan(cell.id);
+            const plan = planOf(cell);
             const laying = { ...plan.summary, entries: [] };
             // The same Tokens the plan laid (its groves), laid again with no room.
             const counts = new Map();
