@@ -338,9 +338,20 @@ function activeHandlers(instance) {
     const plan = planOf(instance, def);
     const isEvent = instance.event != null;
     if (!plan.resting.length && !isEvent) return { def, active: plan.fixed };
-    const active = plan.fixed.slice();
-    for (const h of plan.resting) if (h.applies(instance, def)) active.push(h);
-    if (isEvent) for (const h of PER_INSTANCE) if (h.applies(instance, def)) active.push(h);
+    // Copied only when a live row applies: a vein at full charges runs its type's rows as they are.
+    let active = plan.fixed;
+    for (const h of plan.resting) {
+        if (!h.applies(instance, def)) continue;
+        if (active === plan.fixed) active = plan.fixed.slice();
+        active.push(h);
+    }
+    if (isEvent) {
+        for (const h of PER_INSTANCE) {
+            if (!h.applies(instance, def)) continue;
+            if (active === plan.fixed) active = plan.fixed.slice();
+            active.push(h);
+        }
+    }
     return { def, active };
 }
 

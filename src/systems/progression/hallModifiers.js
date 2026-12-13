@@ -149,3 +149,11 @@ export function hallLinesOf(stars, ranks) {
     }
     return [...byItem].map(([itemId, quantity]) => ({ itemId, quantity }));
 }
+
+/** Whether {@link hallLinesOf} gives any line: a held rank with a line (a rank's `lines` is always a list). */
+export function hallPaysAnything(stars, ranks) {
+    for (const star of stars || []) {
+        if (heldRecordOf(star, ranks?.[star?.id])?.lines?.length) return true;
+    }
+    return false;
+}
