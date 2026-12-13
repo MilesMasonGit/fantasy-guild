@@ -77,14 +77,8 @@ function migrateOutputs(outputs) {
 }
 
 /**
- * Migrate the legacy anchor flag across a whole workspace.
- *
- * Returns the same references where nothing changed, so React identity checks
- * stay meaningful and an already-migrated workspace costs nothing.
- */
-/**
  * Bring a recipe authored before the recipe and charges rework up to today's shape.
- * ⚠️ This runs BEFORE the passes, for the same reason as the anchor migration: a recipe with no `id` was flattened under a synthetic `pooled_<skill>_<index>` key, so the passes keyed their results under a name the pool entry did not carry and the write-back found none of them. Giving it a real id here means the sim and the write-back agree. The `id` is slugified from the name and kept unique across every pool, since the flattened map is global; `durationMs` is renamed from the old `cycleTimeMs`.
+ * ⚠️ This runs BEFORE the passes, for the same reason as the anchor migration: a recipe with no `id` is flattened under a synthetic `pooled_<skill>_<index>` key, so the passes would key their results under a name the pool entry does not carry and the write-back would find none of them. Giving it a real id here means the sim and the write-back agree. The `id` is slugified from the name and kept unique across every pool, since the flattened map is global; `durationMs` is renamed from the old `cycleTimeMs`.
  */
 function migrateRecipeSchema(recipe, skillId, usedIds) {
     if (!recipe || typeof recipe !== 'object') return recipe;
@@ -133,6 +127,12 @@ export function stripRetiredTokenFields(token) {
     return next;
 }
 
+/**
+ * Migrate the legacy anchor flag across a whole workspace.
+ *
+ * Returns the same references where nothing changed, so React identity checks
+ * stay meaningful and an already-migrated workspace costs nothing.
+ */
 export function migrateLegacyIntent({ tokens = {}, recipePools = {} } = {}) {
     const nextTokens = {};
     for (const [id, token] of Object.entries(tokens)) {
@@ -142,7 +142,7 @@ export function migrateLegacyIntent({ tokens = {}, recipePools = {} } = {}) {
             ? token
             : { ...token, config: { ...token.config, outputs: migrated } };
 
-        // ⚠️ `tokenType` is derived here, BEFORE the passes read it. The ANCHOR pass reads `tokenType` on the way in to decide which kinds can never anchor, so a record whose authored type disagreed with its own rules was a deferred kind on run one and an ordinary producer on run two. Deriving it here, like the `isPrimarySource` migration above, makes the first run agree with the second.
+        // ⚠️ `tokenType` is derived here, BEFORE the passes read it. The ANCHOR pass reads `tokenType` on the way in to decide which kinds can never anchor, so a record whose authored type disagrees with its own rules would be a deferred kind on run one and an ordinary producer on run two. Deriving it here, like the `isPrimarySource` migration above, makes the first run agree with the second.
         const derived = deriveTokenType(withOutputs)?.type;
         const typed = derived && derived !== withOutputs.tokenType
             ? { ...withOutputs, tokenType: derived }

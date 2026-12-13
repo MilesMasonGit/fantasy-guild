@@ -12,7 +12,7 @@ import { cyclesPerHour } from './tuningPass.js';
 import { makeRow, SEVERITY } from './rows.js';
 import { makeRefusal } from './refusals.js';
 
-/** The stride criterion 4 is stated over: ten levels of progress. */
+/** The progression guard's stride: ten levels of progress. */
 export const GUARD_STRIDE = 10;
 
 /**

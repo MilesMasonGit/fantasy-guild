@@ -1,6 +1,6 @@
 /**
  * Economic simulator: audit rows. A row is what the simulator says out loud: what, why in game terms, and ranked remedies. Severities: `critical` is unpriceable content (orphans, cycles, deferred-only items); `warning` is in-game but off-target (an unclosed integer residual); `info` is judgement the simulator exercised that you may want to see.
- * ⚠️ The audit panel has no shape of its own for a row: `recalculateEconomy` flattens each into a line of prose and sends it through the auditor's refusal channel.
+ * ⚠️ The audit panel has no shape of its own for a row: `recalculate.js` (`describeRow`) turns each into a line of prose with its severity and sends it through the auditor's refusal channel.
  */
 
 export const SEVERITY = Object.freeze({

@@ -69,7 +69,7 @@ export function chargeTerms(record, cycleMs, workspace) {
     if (!back) return { patch: null, unclear: 'no respawn: it leaves the mat when spent (or never runs out), so there are no charges to give back and no rest to write' };
     const uses = restRuleCharges(cycleMs);
     const patch = { uses };
-    // ⚠️ A refill's owner (`respawn.needsNearby`, the Apple Tree's Orchard) is a bridge.
+    // ⚠️ A refill with an owner (`respawn.needsNearby`, the Apple Tree's Orchard) rests only beside it, so its rest is not written.
     if (back.mode === 'refill' && !back.needsNearby.length) {
         patch.respawn = { ...record.respawn, afterMs: REST_RULE.restMs };
         return { patch, unclear: null };
@@ -300,7 +300,7 @@ function tokenWork(entry, row, workspace) {
 
 /**
  * A recipe's crop block with its harvests written and the retired `load` and `endChance` dropped (a
- * pack may not carry them); the count is the one the game reads today (`cropTermsOf`). No crop
+ * pack may not carry them); the count is the one the game reads (`cropTermsOf`). No crop
  * block, nothing.
  */
 function withCropHarvests(record) {
@@ -426,7 +426,7 @@ const qtyRange = (o) => {
 const isSure = (o) => (o?.chance ?? 100) >= 100;
 
 /**
- * The content session's answers (main 3c7d1657) the live writer follows, by catalogue id.
+ * The content session's answers the live writer follows, by catalogue id.
  * * `TIMED_BY_INPUT`: one catalogue row many Live recipes share, each recipe unlocked at the level
  *   of its one ingredient's row and timed as a prepare step at that level (the 14 Bait recipes,
  *   each at its own fish's level, its XP at the fish's Fishing rate). Their ingredients and counts

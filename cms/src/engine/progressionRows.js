@@ -133,7 +133,7 @@ export function recordPatch(row, current, edit = {}) {
         }
         // An empty `sim` is dropped entirely rather than left as `{}`, so a
         // record that has been untagged again is byte-identical to one that was
-        // never tagged. The drift alarm compares those.
+        // never tagged.
         patch.sim = Object.keys(sim).length > 0 ? sim : undefined;
     }
 

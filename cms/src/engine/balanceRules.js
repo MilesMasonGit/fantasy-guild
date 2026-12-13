@@ -6,9 +6,9 @@
  *
  * - **XP an hour** (section 1): work unlocked at level L pays 1,660 × 2^((L − 1) / 20) XP an hour,
  *   doubling every 20 levels (one tier), so an old task is 2x slower a tier later.
- * - **Worth an hour** (section 7, owner 2026-11-26): an hour of work at level L is worth
+ * - **Worth an hour** (section 7): an hour of work at level L is worth
  *   1,200 × 2^((L − 1) / 20) gold, the same doubling as XP: 1,200 at level 1, about 35,800 at 99.
- * - **The purpose tilt** (section 1, owner 2026-11-25, the moderate one): one total reward an hour,
+ * - **The purpose tilt** (section 1, the moderate one): one total reward an hour,
  *   leaning toward XP or toward goods. Training work pays 1.5x the XP and half the goods, balanced
  *   work both in full, earning work half the XP and 1.5x the goods.
  *
@@ -33,7 +33,7 @@ const XP_AN_HOUR_AT_LEVEL_1 = 1660;
 const WORTH_AN_HOUR_AT_LEVEL_1 = 1200;
 
 /**
- * The rest rule (section 2, owner 2026-11-26): a node gives about 15 s of work, then is back in about
+ * The rest rule (section 2): a node gives about 15 s of work, then is back in about
  * a minute, so a lone hero at one node works about a fifth of the time and a camp keeps one fully
  * busy on 4 or 5. The number pack writes it onto gathering Tokens (`numberPack.js`); the ledger
  * reads the content's own numbers and says the rule in its layout check.
