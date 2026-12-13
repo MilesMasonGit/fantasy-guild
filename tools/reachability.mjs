@@ -1,13 +1,12 @@
-// Import-graph reachability check (code review Session 6, 2026-07-17).
+// Import-graph reachability check.
 // BFS from src/main.jsx over relative imports; lists every src/ file nothing
-// reaches. Run after dead-code deletions (CR-049 and friends) to find newly
-// orphaned files:  node tools/reachability.mjs
+// reaches. Run after dead-code deletions to find newly orphaned files:
+//   node tools/reachability.mjs
 //
-// Comments are stripped before the import regex runs (CR3-505): a comment
-// like "…this import and getRandomName's other call site…" used to swallow
-// everything up to its apostrophe and hide the real import below it, and a
-// commented-out import used to count as a real one. This is still a regex, not
-// a parser. Test files show up as unreachable by design (vitest finds them
+// Comments are stripped before the import regex runs: otherwise a comment with
+// an apostrophe swallows everything up to the next quote and hides the real
+// import below it, and a commented-out import counts as a real one. This is
+// still a regex, not a parser. Test files show up as unreachable by design (vitest finds them
 // itself); ignore src/tests/ lines.
 import { readFileSync } from 'fs';
 import { join } from 'path';
