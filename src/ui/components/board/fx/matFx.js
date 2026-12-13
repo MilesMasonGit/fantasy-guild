@@ -221,7 +221,7 @@ function burstStar() {
 /**
  * A Giant Harvest's celebration over Token `instanceId`: eight gold stars burst out from its middle
  * in {@link BURST_STEPS} whole art-pixel steps (`burstReach`), twinkle once and are gone, and a gold
- * "Giant!" rises off its top. The Token's own ring echoes too (`TokenHitArt`, on the same event).
+ * "Giant!" rises off its top.
  * @returns {boolean} whether it played
  */
 export function giantHarvestCelebration(instanceId) {

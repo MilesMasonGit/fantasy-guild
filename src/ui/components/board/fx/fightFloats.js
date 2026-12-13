@@ -166,8 +166,8 @@ export function playFloat(m, now = performance.now()) {
     );
     const anim = playAt(el, x, y, keyframes, duration, delay);
     if (!anim) return null;
-    // The drops go on the layer now, hidden, so they stand just after their splash as before; they
-    // play once the splash is measured.
+    // The drops go on the layer now, hidden, so they stand just after their splash; they play once
+    // the splash is measured.
     const drops = [];
     if (m.kind !== MOMENT.MISS) {
         const css = LANDED_TONE[landedToneName(m)].popCss;

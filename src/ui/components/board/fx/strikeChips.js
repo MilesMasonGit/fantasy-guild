@@ -6,8 +6,8 @@ import { onDue } from '../frameClock.js';
 
 /**
  * Strike chips: on every strike of a worked Token, a few single pixels in a colour of what is
- * being worked pop off the side the blow lands on and fall, gone in four frames. The code-only
- * stand-in for the owner's strike art (leaves, rock chips, sparks).
+ * being worked pop off the side the blow lands on and fall, gone in four frames. A code-only
+ * stand-in for strike art (leaves, rock chips, sparks).
  * The chips are made when the work starts and taken away when it stops; between strikes they are
  * hidden and nothing plays. A strike's frames are written on the mat's shared clock
  * (`frameClock.onDue`); not an animation, for the reason in `clockPoses.js`.
