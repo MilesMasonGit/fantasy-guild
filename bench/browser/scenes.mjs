@@ -80,11 +80,30 @@ async function openHall(page) {
 }
 
 /**
+ * The world the Atlas shows, made as a new game makes it (`EngineBootstrap.createDefaultGameData`):
+ * the Starter Camp's Region, then the world. A stress board is built without either, and the
+ * Atlas then shows its "no world" page, which is not the map. On a board already laid out the
+ * Region lays nothing on the mat; it only becomes the Region the guild is in, so the map has a
+ * "you are here" cell. ⚠️ The seed is fixed rather than the new game's (the time the game was made),
+ * so every run, and both sides of an A/B, draw the same map. Only this tab's game is touched.
+ */
+const MAKE_WORLD = `(() => {
+    const G = window.__perf.game;
+    if (G.GameState.state?.world) return 'had a world';
+    G.Atlas.createStarterRegion();
+    const world = G.World.createWorld({ seed: 1 });
+    return world ? 'made the Starter Camp and world ' + world.seed + ' (' + world.cells.length + ' cells) first' : null;
+})()`;
+
+/**
  * The Atlas opened and closed over the busy mat every 1.5 s from a page timer: a click at the
- * centre of the Atlas bubble (it takes a click only inside its circle): each open and close slides
- * the book up over the mat and back down.
+ * centre of the Atlas bubble (it takes a click only inside its circle). Each open glides the
+ * camera out to the world map, the mat leaving the page, and each close glides back, the mat
+ * mounting again.
  */
 async function atlasToggle(page) {
+    const world = await page.evaluate(MAKE_WORLD);
+    if (!world) throw new Error('could not make a world for the Atlas to show');
     const ok = await page.evaluate(`(() => {
         const button = document.querySelector('#atlas-bubble-target button');
         if (!button) return false;
@@ -97,8 +116,14 @@ async function atlasToggle(page) {
         return true;
     })()`);
     if (!ok) throw new Error('no Atlas bubble to click');
-    await page.waitFor(`!!document.querySelector('[data-atlas-screen]')`, { timeoutMs: 4000, what: 'the Atlas' });
-    return 'the Atlas bubble clicked every 1.5 s from a page timer (open, close, open…)';
+    try {
+        await page.waitFor(`!!document.querySelector('[data-atlas-screen]')`, { timeoutMs: 4000, what: 'the Atlas' });
+    } catch (err) {
+        // The page the Atlas shows without a world names itself, so say which page it was.
+        const shown = await page.evaluate(`document.querySelector('[data-world-page]')?.getAttribute('data-world-page') ?? 'none in the page'`).catch(() => '?');
+        throw new Error(`${err.message} (the world page shown: ${shown})`);
+    }
+    return `${world}; the Atlas bubble clicked every 1.5 s from a page timer (open, close, open…)`;
 }
 
 /**
