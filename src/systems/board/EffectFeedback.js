@@ -7,7 +7,7 @@ import { BOARD_EVENTS } from './boardEvents.js';
  * A named effect fired, and the player should see its name.
  *
  * ⚠️ Announce only where ONE named effect discretely acted. A scalar axis is merged before use
- * (`resolveAxis` sums every contribution reaching a tile), so a proc off that number has no single
+ * (`resolveAxis` sums every contribution reaching a Token), so a proc off that number has no single
  * effect to name. The announce sites are a triggered statement firing, an item grant rolling and
  * dropping, and a status landing. A continuous `Provides` announces nothing: nothing happened.
  *

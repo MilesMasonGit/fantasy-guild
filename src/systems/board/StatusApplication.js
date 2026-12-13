@@ -35,8 +35,8 @@ import { momentSupplies } from '../../config/registries/triggerRegistry.js';
  * Two moments, matching `Grants`: untriggered (the neighbour finishing a cycle) and triggered
  * (whenever the `When` clause fires).
  *
- * ⚠️ A payload naming a retired `statusId` (the old status engine's) and no `effectId` reaches
- * nobody: statuses are library effects now, and `ContentAudit` names such a rule.
+ * ⚠️ A payload naming a `statusId` and no `effectId` (an older shape) reaches nobody: statuses are
+ * library effects, and `ContentAudit` names such a rule.
  */
 
 /**

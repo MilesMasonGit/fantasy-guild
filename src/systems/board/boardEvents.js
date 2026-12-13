@@ -11,7 +11,7 @@
  * `FreeMatGuards.test.js`.
  *
  * Truly global changes (`inventory_updated`, `game_reset`, …) keep their global names. Those
- * must never trigger per-tile stat recalculation: only the events below do that.
+ * must never trigger per-Token stat recalculation: only the events below do that.
  *
  * Always by constant, never by raw string: a raw `'board:…'` string outside this file fails
  * `BoardEventNames.test.js`, because a typo in one is a subscription that silently never fires. The
@@ -53,10 +53,9 @@ export const BOARD_EVENTS = {
      * every redraw reason a Token has (cleared, depleted, pushed). Payload: `{
      * instanceId, typeId }`
      *
-     * ⚠️ This one deliberately keeps a global name rather than the `board:` prefix: the event
-     * already existed as the bare string `'token_placed'` with publishers in `Placement.js` and
-     * subscribers across the UI. A second `board:token_placed` would mean two announcements of one
-     * action.
+     * ⚠️ Deliberately a global name, not `board:`: publishers in `Placement.js` and subscribers
+     * across the UI use `'token_placed'`, and a second `board:token_placed` would announce one
+     * action twice.
      */
     TOKEN_PLACED: 'token_placed',
 
@@ -386,7 +385,7 @@ export const BOARD_EVENTS = {
 
 /**
  * Why a staffed Token cannot work: the payload vocabulary of `ALERT_CHANGED`, and what drives a
- * tile's single alert mark.
+ * Token's single alert mark.
  *
  * Lives beside `BOARD_EVENTS` rather than in `BoardRunner` because other board systems publish it
  * too, and the enum could not live in the runner without either a cycle or a second hardcoded copy

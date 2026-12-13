@@ -32,7 +32,7 @@ import { spotOf, arrivesByItself, spotRateOf } from '../../config/registries/fis
  * waits a whole wait as a spawner does.
  *
  * ⚠️ A board with no water draws nothing and writes nothing: every meadow, every test and bench
- * board, plays exactly as before.
+ * board, plays as if spots did not exist.
  *
  * ## Raising the rate
  * A Token with a spot-rate block (`fishingSpots.spotRateOf`: `spotRate: { percent }`, any Token
@@ -40,8 +40,8 @@ import { spotOf, arrivesByItself, spotRateOf } from '../../config/registries/fis
  * reach, to a water cell's centre): each such cell weighs 1 plus every reaching raiser's percent as
  * a fraction, and every other cell 1. A kind's clock then runs at its cells' mean weight times the
  * loop's `delta`, and its landing darts pick their cell by weight ({@link raisedRateOf}). So the
- * water beyond every reach sees spots exactly as often as before, and the water in reach that much
- * more often. The kind's `most` still holds. ⚠️ With no raiser reaching a kind's water, its clock
+ * water beyond every reach sees spots at the plain rate, and the water in reach that much more
+ * often. The kind's `most` still holds. ⚠️ With no raiser reaching a kind's water, its clock
  * and its darts are the plain ones above, draw for draw.
  *
  * ## Leaving
@@ -62,10 +62,6 @@ export const LANDING_DARTS = 48;
 
 /** Why a spot left the mat (`BOARD_EVENTS.SPOT_LEFT`'s `reason`): its stay was up. */
 export const LEFT = Object.freeze({ TIME_UP: 'time_up' });
-
-// ---------------------------------------------------------------------------
-// The kinds
-// ---------------------------------------------------------------------------
 
 let kindsKept = { version: -1, arriving: [] };
 
@@ -91,10 +87,6 @@ export function stayMsOf(def) {
     return spotOf(def)?.stayMs || 0;
 }
 
-// ---------------------------------------------------------------------------
-// On the mat
-// ---------------------------------------------------------------------------
-
 /** Spots on the mat by type id, remembered while nothing arrives or leaves. */
 let counted = { tokens: null, version: -1, regVersion: -1, byType: new Map() };
 
@@ -117,10 +109,6 @@ function fitsHere(spot, biomes) {
     if (spot.biomes.length && !spot.biomes.some(b => biomes.includes(b))) return false;
     return GroundRules.waterCells().length > 0;
 }
-
-// ---------------------------------------------------------------------------
-// Raising the rate
-// ---------------------------------------------------------------------------
 
 /** The Tokens on the mat with a spot-rate block, remembered while nothing arrives or leaves. */
 let raisersKept = { tokens: null, version: -1, regVersion: -1, list: [] };
@@ -315,10 +303,6 @@ export function landNow(typeId, random = Math.random) {
     if (!at) return { success: false, reason: 'No room on the water here' };
     return { success: true, instance: land(typeId, at) };
 }
-
-// ---------------------------------------------------------------------------
-// Leaving
-// ---------------------------------------------------------------------------
 
 /**
  * Take a spot off the mat by itself, its stay up (`reason`: {@link LEFT}): no loot. An event's spot

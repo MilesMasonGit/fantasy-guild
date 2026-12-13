@@ -32,7 +32,7 @@ import { centreOf, distanceSq, reachRadius } from './nearby.js';
  * of the weapon in the hero's hands. Enemies stand still, so the hero goes to each. ⚠️ An enemy a
  * War Camp hero has taken stays theirs until it falls, wherever it now stands ({@link keepsWork}): a
  * crowded fight steps its enemy up to a mat step aside (`FightRoom`), which can carry it out of the
- * reach mid-fight, and letting go there would end the fight with the enemy whole again.
+ * reach mid-fight, and letting go there would end the fight (the enemy resting back toward whole).
  *
  * An **enemy camp** is any working spawner of enemies (the Goblin Camp, a boss's camp of one): no
  * block needed. A hero ordered onto one hunts what it spawned (the enemies tethered to it,

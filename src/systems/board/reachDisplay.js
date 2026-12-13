@@ -19,7 +19,7 @@ import * as BoardState from './BoardState.js';
 
 /**
  * Whether a Token shows the reach ring (and its dots) when hovered or dragged: a work camp, or a
- * Token that acts on or depends on what is near it. A plain resource, a Map or the Guild Hall shows
+ * Token that acts on or depends on what is near it. A plain resource or the Guild Hall shows
  * none, and nor does an enemy camp (a spawner of enemies), whatever its rules: no enemy acts on what
  * is near its camp. Nor does a Foundation: any Token can be moved anywhere, so where it stands
  * decides nothing a ring could show.

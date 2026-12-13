@@ -12,8 +12,8 @@ import { renderStatement } from '../effects/statementText.js';
  * `Cannot`: the only rule in the game that says no to a placement.
  *
  * A violation refuses: the Token flies back to its last location and a warning flashes saying why.
- * The board never sits in a violating state and nothing is destroyed. The refusal goes out through
- * the same channel as the one-Mythic-placed rule: `Placement.js` returns `{ success: false, reason
+ * The board never sits in a violating state and nothing is destroyed. The refusal goes out as
+ * every placement refusal does: `Placement.js` returns `{ success: false, reason
  * }` and every caller puts the Token back where it came from and flashes the reason. That is why
  * this file exports checks, not actions.
  *
@@ -21,7 +21,7 @@ import { renderStatement } from '../effects/statementText.js';
  * beside it breaks the existing Coast's rule, not the newcomer's. So every check considers the
  * board as it would be and asks the question of every Token in the affected neighbourhood.
  *
- * A placement that shoves other Tokens is refused as a whole: `Placement` hands the moves to {@link
+ * A placement that shoves other Tokens is refused as a whole: `MatPlacement` hands the moves to {@link
  * checkPlacement}, so the shoved Tokens are checked where they would land. An old save loading into
  * a now-illegal board has no last location to fly back to; {@link reconcile} fixes it.
  *

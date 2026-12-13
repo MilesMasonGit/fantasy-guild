@@ -87,16 +87,15 @@ export { ALERT };
  * board is unstaffed at any moment, and flagging all of it would make the mark meaningless.
  *
  * Hero effects on the board: only Access, the skill gate in rule 3. ⚠️ A skill level deliberately
- * adds no work speed: an invisible per-level bonus was removed as one more number to balance.
- * Nor does a skill level save inputs: a cycle's input cost moves only by Efficiency rules
- * (`INPUT_COST`: tile, neighbour, guild-wide and carried), resolved in `completeCycle` through
- * `InputCost`. ⚠️ A per-level saving was deferred to the hero rework: do not quietly add one.
+ * adds no work speed: it would be one more invisible number to balance. Nor does a skill level save
+ * inputs: a cycle's input cost moves only by Efficiency rules (`INPUT_COST`: the Token's own,
+ * neighbour, guild-wide and carried), resolved in `completeCycle` through `InputCost`. ⚠️ Do not
+ * quietly add a per-level saving.
  */
 
 /** Tick counter, so progress events don't fire at full rate. */
 let tickCounter = 0;
 
-/** Publish progress every N engine ticks. */
 const PROGRESS_EVERY = 3;
 
 /**
@@ -151,11 +150,8 @@ function forgetCarryOffItsBoard() {
     carry2Out.clear();
 }
 
-// Why the hero on a Token cannot work it (possession, level, then tool) lives in `WorkCheck.heroReason`,
-// shared with the flags that choose which Token to work.
-
 /**
- * Set or clear a tile's alert, publishing only on an actual change.
+ * Set or clear a Token's alert, publishing only on an actual change.
  *
  * Both sides are normalised to `null` before comparing: a Token that has just been created or
  * loaded has no `alert` field at all, and `undefined === null` is false, so the first clear-alert
@@ -297,6 +293,11 @@ function rollMultipliers(instanceId, config, failed) {
     };
 }
 
+/** The rarest drop Fortune counts toward at Token `id`, its rare table's mastery finds open by its kind's level. */
+function rarestDropAt(id, block, outputs) {
+    return Fortune.rarestDropOf(block, outputs, RareTables.openLevelAt(id, block));
+}
+
 /**
  * What a finished cycle makes, once it is paid: its outputs (`made.outputs`, already the catch on a
  * water) rolled and landed with its Double Loot and Giant Harvest (`rolls`), the rare table's find,
@@ -306,11 +307,6 @@ function rollMultipliers(instanceId, config, failed) {
  * Item output lands on the BOARD, not in the Bank: it is not banked until collected, and if the
  * Bank is full it simply waits there. A Token output stands on the mat beside the station.
  */
-/** The rarest drop Fortune counts toward at Token `id`, its rare table's mastery finds open by its kind's level. */
-function rarestDropAt(id, block, outputs) {
-    return Fortune.rarestDropOf(block, outputs, RareTables.openLevelAt(id, block));
-}
-
 function landOutputs(made, { doubled, giant }) {
     const { instance, def, io, config, outputs, produced, stolen, failed, building, sure } = made;
     const id = instance.id;
@@ -583,7 +579,7 @@ function completeCycle(instance, def, io, heroId, config, overMs, lane = LANE.FI
 
     // `Applies`: a neighbour putting a status on the hero who just worked here. The same moment and
     // the same rules as BONUS_DROP directly above: skipped on a failed cycle, and it needs a
-    // person, because a status has nowhere to live on a tile.
+    // person, because a status has nowhere to live on a Token.
     // ⚠️ Deliberately here rather than on a clock. A status is a stack applied at an instant, not a
     // field that hangs in the air: reapplying one every tick would pin every DoT at maximum and
     // never let a buff decay.
@@ -651,16 +647,13 @@ function completeCycle(instance, def, io, heroId, config, overMs, lane = LANE.FI
         failed,
         // How long before this tick's end the cycle ended: a rule's cooldown counts from then.
         overMs,
-        // Which items this completion put on the board. The coarse "a neighbour
-        // completed a cycle" trigger has always been able to say *that* one
-        // finished; this is what lets a listener care about *what* it made.
+        // Which items this completion put on the board, so a listener can care about what it made.
         produced
     };
     // A second recipe's cycle is a cycle to every rule; the mat's work bar follows the first alone.
     if (lane === LANE.SECOND) finished.lane = LANE.SECOND;
     EventBus.publish(BOARD_EVENTS.CYCLE_COMPLETE, finished);
 
-    // Cheap tally, used by the Token-type statistics surface.
     const counts = GameState.state?.collection?.cyclesByTokenType;
     if (counts) counts[instance.typeId] = (counts[instance.typeId] || 0) + 1;
     if (!failed && io.recipe?.id) noteRecipeMade(io.recipe.id);
@@ -1083,7 +1076,7 @@ export function tick(delta) {
             continue;
         }
 
-        // Enemy Tokens run on the combat engine rather than a work cycle. A tile with no hero on it
+        // Enemy Tokens run on the combat engine rather than a work cycle. A Token with no hero on it
         // does nothing here and raises no alert, for the same reason an unstaffed Forest doesn't. A
         // hero is on an enemy only because the player sent them.
         if (BoardCombat.isEnemyToken(instance)) {
@@ -1154,8 +1147,8 @@ export function tick(delta) {
 
 /** A board just came in, from a save or from another Region: rebuild what is derived from it. */
 function boardInstalled() {
-    // A station or support saved with charges, from before they stopped wearing out, reads as
-    // unlimited from here on.
+    // ⚠️ An older save can hold charges on a station or support that never wears out: read as
+    // unlimited.
     Charges.clearNeverWearingCharges();
     TileModifiers.rebuildAll();
 
@@ -1203,8 +1196,8 @@ export function init() {
 /**
  * Whether a hero has nothing to do: the yellow mark.
  *
- * Deliberately a hero fact rather than a tile fact: it lives on the person, so it costs nothing
- * against the tile's information budget. It should stand out hard, because spotting idle people is
+ * Deliberately a hero fact rather than a Token fact: it lives on the person, so it costs nothing
+ * against the Token's information budget. It should stand out hard, because spotting idle people is
  * the main thing a returning player needs to do.
  */
 export function isHeroIdle(heroId) {

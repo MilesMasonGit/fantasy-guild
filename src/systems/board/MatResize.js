@@ -29,7 +29,7 @@ import * as Flags from './Flags.js';
  *
  * ⚠️ Deliberately not the Mat Tuner's nudge reach: a resize is not a drop. Shrinking by several
  * steps strands a whole edge at once and those Tokens clamp onto nearly the same strip, so the
- * reach must be wide enough for it to spread out (two old steps), and not zero, which is a
+ * reach must be wide enough for it to spread out (two mat steps), and not zero, which is a
  * legitimate nudge-reach setting.
  */
 export const PULL_REACH = 320;

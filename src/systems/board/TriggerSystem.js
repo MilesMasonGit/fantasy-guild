@@ -27,15 +27,15 @@ import { isStatementPaid } from './BlockUpkeep.js';
 import { logger } from '../../utils/Logger.js';
 
 /**
- * The fifth Token category: things that wait and react.
+ * Triggered Tokens: things that wait and react.
  *
  * A Producer runs a cycle. A Context Token defines what a neighbour makes. A Buff Token nudges
  * numbers. A Triggered Token does none of those: it listens for something to happen and acts,
  * rate-limited by a cooldown rather than a cycle time, with no hero and no work of its own.
  *
- * Two worked examples: Masonry Wheelbarrow reacts to a neighbour's cycle completing (an Ore Vein
- * being mined) and grants an extra item; Stoneshaper Sigil has no work cycle and no hero, watches
- * for a condition (Stone existing in the Bank) and converts on a cooldown.
+ * Two shapes: one reacts to a neighbour's cycle completing (an Ore Vein being mined) and grants an
+ * extra item; another has no work cycle and no hero, watches for a condition (Stone in the Bank)
+ * and converts on a cooldown.
  *
  * Rules that shape this file:
  * - Success only: a failed cycle does not fire a listener. A chain reaction should cascade because
@@ -47,8 +47,8 @@ import { logger } from '../../utils/Logger.js';
  * - How much it burns is per statement: each statement carries its own `chargeDelta` (negative
  * spends and gates the effect, zero is free, positive restores up to the Token's starting charges).
  * The arithmetic is `Charges.applyDelta`; an unauthored delta spends 1.
- * - Scope is per Token, not a single global rule: the Sigil wants adjacency, other Tokens want the
- * whole economy.
+ * - Scope is per Token, not a single global rule: one wants its neighbours within Near, another
+ * the whole economy.
  */
 
 /** Live subscriptions, so `init` is idempotent across reloads and tests. */
@@ -100,8 +100,6 @@ export function fireLiveStatement(statement, roles) {
         if (statement.keyword === KEYWORD.HEALS) EffectActions.heal(statement, roles);
         if (statement.keyword === KEYWORD.RESTORES) EffectActions.restore(statement, roles);
         if (statement.keyword === KEYWORD.REMOVES) EffectActions.remove(statement, roles);
-        // The other half of chaining: a live effect applying another. Without this the dispatch
-        // covers only the damage-ish verbs.
         // An `Applies` aimed at a role goes to that role, not to the bearer.
         if (statement.keyword === KEYWORD.APPLIES && statement.target?.role) {
             StatusApplication.applyToRole(statement, roles);
@@ -124,10 +122,9 @@ export function resetCascadeGuard() {
 /**
  * Per-instance cooldown state, created on first use.
  *
- * ⚠️ Keyed by the statement's stable id, not by its position in the array: positional keys meant
- * reordering a Token's rules in the CMS silently remapped a live save's cooldowns onto the wrong
- * rule. Numeric leftovers from the old shape are dropped rather than remapped (see
- * `BlockUpkeep.js`).
+ * ⚠️ Keyed by the statement's stable id, not by its position in the array: a positional key would
+ * move a save's cooldowns onto the wrong rule when a Token's rules are reordered in the CMS.
+ * Numeric keys an older save may carry are dropped rather than remapped (see `BlockUpkeep.js`).
  */
 function cooldowns(instance) {
     if (!instance.blockCooldowns) instance.blockCooldowns = {};
@@ -302,7 +299,7 @@ function fireStatement(instance, statement, payload = null, { settled = false, o
 
     // Set the cooldown BEFORE running actions. An action that publishes an
     // event this same Token listens for would otherwise re-enter and fire
-    // again — a Sigil converting Stone while watching for Stone is exactly the
+    // again — a Token converting Stone while watching for Stone is exactly the
     // shape that loops forever. The guard above covers the case where the
     // author left the cooldown at zero.
     const cooldownMs = Math.max(0, (statement.when?.cooldownMs || 0) - (overMs ?? 0));
@@ -351,8 +348,6 @@ function runStatementActions(instance, statement, payload = null, { settled = fa
         DealDamage.deal(statement, roles());
     }
 
-    // The rest of the action set: same shape, same role resolution, each one a verb that does
-    // something to a participant.
     if (statement.keyword === KEYWORD.HEALS) {
         EffectActions.heal(statement, roles());
     }
@@ -396,7 +391,7 @@ function runStatementActions(instance, statement, payload = null, { settled = fa
         if (modifier.type === EFFECT_TYPES.BONUS_DROP && modifier.itemId) {
             const quantity = Math.max(1, modifier.quantity || 1);
             // An unfiltered grant is about the Token that fired, which is what
-            // an author with no filter means and what this always did.
+            // an author with no filter means.
             const targets = statement.to ? targetsOf(instance, statement) : [bearerSource(instance)];
             // ⚠️ A filter naming nothing grants nothing. "To any nearby Forge"
             // with no Forge beside it must reach nobody — falling back to the
@@ -511,7 +506,7 @@ function bearerSource(instance) {
     return point ? { centre: point } : null;
 }
 
-/** Does this adjacency-scoped trigger care about the Token that fired it? */
+/** Does this Near-scoped trigger care about the Token that fired it? */
 export function sourceMatches(when, sourceTypeId) {
     if (!when.source?.mode) return true;
     return matchesTokenTarget(when.source, getTokenType(sourceTypeId));
@@ -533,7 +528,7 @@ function producedMatches(definition, when, payload) {
 }
 
 /**
- * Handle an adjacency-scoped board event.
+ * Handle a Near-scoped board event.
  *
  * Neighbour means Near: listeners are every Token whose centre is within Near of the source's
  * centre, named by instance id, in arrival order.
@@ -652,7 +647,6 @@ export function init() {
     }
 }
 
-/** Drop every subscription. */
 export function teardown() {
     for (const unsub of unsubscribers) {
         if (typeof unsub === 'function') unsub();

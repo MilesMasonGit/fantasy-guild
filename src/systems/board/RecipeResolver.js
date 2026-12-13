@@ -13,7 +13,7 @@ import * as Laboratories from './Laboratories.js';
 import { paidTestFor } from './BlockUpkeep.js';
 
 /**
- * The player chooses what a station makes; adjacency decides whether it can.
+ * The player chooses what a station makes; the Tokens near it decide whether it can.
  *
  * A station carries `selectedRecipeId`, which the player sets (`StationRecipe.js` owns that field).
  * A new station has none and waits, saying Choose a recipe. This module validates that selection
@@ -21,7 +21,7 @@ import { paidTestFor } from './BlockUpkeep.js';
  * answer and charges are `Charges`'; `BoardRunner` asks all three in turn.) A context Token is a
  * plain recipe input, and an unmet one is a missing input like any other.
  *
- * A context Token with nothing relevant nearby is inert: it costs a tile and does nothing until
+ * A context Token with nothing relevant nearby is inert: it takes room on the mat and does nothing until
  * something it can use arrives. A context Token serves EVERY nearby station: one rack between two
  * Forges serves both, and it never wears for it: help is free (`wearRule.js`).
  * Numerical buffs remain a light layer on top, deliberately small.
@@ -265,9 +265,8 @@ export function servesStation(providedTags, instance) {
 }
 
 /**
- * Returns missing requirements for a Token with strict priority:
- * 1. Tokens priority: the selected recipe's context Tokens are missing.
- * 2. Items priority: Only once all token requirements are satisfied and recipe is resolved.
+ * A Token's missing requirements, Tokens first: the selected recipe's missing context Tokens, and
+ * only once those stand, its missing input items.
  *
  * `lane` as in {@link resolveRecipe}.
  *
@@ -292,7 +291,7 @@ export function getMissingRequirements(instanceId, instance, lane = StationRecip
         };
     }
 
-    // 2. Tokens are satisfied! Now check missing input Items
+    // 2. Then its input items.
     const io = effectiveIO(instanceId, instance, lane);
     if (io.inputs?.length) {
         const check = InputCost.checkCost(instance, io.inputs);

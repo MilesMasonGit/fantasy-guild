@@ -24,7 +24,7 @@ function nearText(typeIds) {
 
 /**
  * What the "Stands near" rule of `typeId` asks: `{ typeIds, reason }`, or null when it has none
- * (every shipped Token today, so a search asks nothing more per candidate).
+ * (then a search asks nothing more per candidate).
  */
 export function nearRulesFor(typeId) {
     const typeIds = standsNearOf(typeId);

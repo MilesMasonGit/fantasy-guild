@@ -19,8 +19,8 @@ import { stepToward } from './walking.js';
  *
  * The tether: `instance.tether` is the spawner's instance id, written by `SpawnerSystem` when it
  * spawns an enemy, and saved with the Token. It says which camp an enemy belongs to (a hero sent to
- * an enemy camp hunts its enemies, `Camps`, and a camp counts its own toward its allowance); it no
- * longer moves anything. An enemy with no `tether` (an older save) is attached once, on its first
+ * an enemy camp hunts its enemies, `Camps`, and a camp counts its own toward its allowance); it moves
+ * nothing. An enemy with no `tether` (an older save) is attached once, on its first
  * tick, to the nearest live spawner whose family (`SpawnerSystem.familyOf`) holds its type;
  * `board.enemyTethers` records that it has been done, so an enemy the player later places by hand
  * is never attached by a reload.
@@ -61,12 +61,10 @@ function bodies() {
     return map;
 }
 
-/** Whether a Token type is an enemy. */
 function isEnemyTypeId(typeId) {
     return BoardCombat.isEnemyToken({ typeId });
 }
 
-/** Whether `instance` is a working spawner on the mat */
 function isLiveSpawner(instance) {
     return !!instance && SpawnerSystem.isSpawner(getTokenType(instance.typeId));
 }
@@ -179,7 +177,6 @@ export function bodyOf(instanceId) {
     return { x: body.x, y: body.y, moving: !!body.moving, facing: body.facing || -1 };
 }
 
-/** Whether enemy `instanceId` is walking right now. */
 export function isWalking(instanceId) {
     return !!bodies()?.get(instanceId)?.moving;
 }

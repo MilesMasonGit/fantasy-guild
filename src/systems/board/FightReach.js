@@ -18,7 +18,7 @@ import { tokenAggregatorIfAny, buildingTypeOf } from './TileModifiers.js';
  * (`BoardCombat.applyEnemyCombatModifiers`), and a neighbouring enemy's must not start to.
  *
  * ⚠️ Nothing reaching, nothing done: no source is made and no modifier added, so a fight with no
- * combat building in reach sums exactly what it summed before (the bench's work check). Draws no
+ * combat building in reach sums only what it would without one (the bench's work check). Draws no
  * random number.
  */
 

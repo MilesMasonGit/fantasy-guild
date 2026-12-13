@@ -20,7 +20,7 @@ import { roundByChance } from '../../utils/RNG.js';
  * `BoardCombat` (a hero wins a fight) publish the same event with the same payload, so `actor`
  * resolves to the hero either way and this module cannot tell the difference.
  *
- * A rule's damage is untyped and lands whole (flat armour is gone), except a status that hurts in a
+ * A rule's damage is untyped and lands whole (there is no flat armour), except a status that hurts in a
  * damage type ({@link STATUS_DAMAGE_TYPES}): the bearer's resistance to that type cuts it, as it cuts
  * a hit (`CombatFormulas.typeFactor`).
  *
@@ -29,15 +29,14 @@ import { roundByChance } from '../../utils/RNG.js';
  *
  * ⚠️ Killing a hero announces; it never resolves the death itself. Dying has exactly ONE
  * implementation, `BoardCombat.resolveDefeat`; a lethal blow here publishes `hero_downed` and
- * `BoardCombat` owns the response. There must never be a second subscriber that also kills: that
- * branch was once a no-op and a poisoned hero worked on at 0 HP. This module imports `BoardCombat`
- * (for `isEnemyToken`/`getFight`); that is not a cycle as long as `BoardCombat` does not import
- * back.
+ * `BoardCombat` owns the response. There must never be a second subscriber that also kills. This
+ * module imports `BoardCombat` (for `isEnemyToken`/`getFight`); that is not a cycle as long as
+ * `BoardCombat` does not import back.
  */
 
 /** The entity a role points at, as something damage can be applied to. */
 function targetOf(role, roles, statement) {
-    // `the enemy` is found by hero, never by tile. No fight, or a moment that does not supply the
+    // `the enemy` is found by hero, never by place. No fight, or a moment that does not supply the
     // role, reaches nobody; it never falls through to the occupant rule below, which would hit the
     // hero.
     if (role === ROLE.OPPONENT) {
@@ -87,8 +86,8 @@ function heroTarget(heroId) {
             if (!hero) return 0;
 
             const cut = type ? typeFactor(0, heroTypeResistance(hero, type)) : 1;
-            // A rule's damage (a status's tick too) is no hit: Berserk doubles it only when the
-            // owner's choice says every damage taken.
+            // A rule's damage (a status's tick too) is no hit: Berserk doubles it only when
+            // `BERSERK_CHOICE` says every damage taken.
             const berserk = berserkTakenFactor(hero, DAMAGE_SOURCE.RULE);
             const dealt = roundByChance(berserk !== 1 ? amount * cut * berserk : amount * cut);
             if (dealt <= 0) return 0;

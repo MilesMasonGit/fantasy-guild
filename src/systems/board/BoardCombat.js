@@ -161,7 +161,6 @@ export function canFight(heroId) {
     return CombatFormulas.canHeroFight(HeroManager.getHero(heroId));
 }
 
-/** Whether a Token is something a hero can fight. */
 export function isEnemyToken(instance) {
     return isEnemyDef(getTokenType(instance?.typeId));
 }
@@ -385,7 +384,6 @@ export function endFightOfHero(heroId) {
     return true;
 }
 
-/** The live fight against enemy Token `instanceId`, or null. */
 export function getFight(instanceId) {
     return (instanceId && fights.get(instanceId)) || null;
 }
@@ -420,8 +418,8 @@ export function tickToken(instance, delta, heroId) {
     const owed = id ? FightRoom.takeLeftover(id) : 0;
 
     // No hero: any fight is over, and the enemy rests. Asked before the stat block is built: most
-    // enemies stand unfought and whole, and a block for each of them every tick was a measurable
-    // share of the tick (`enemyFor` is pure).
+    // enemies stand unfought and whole, and a block for each of them every tick would be a
+    // measurable share of the tick (`enemyFor` is pure).
     if (!heroId) {
         if (id && fights.has(id) && enemyFor(instance)) endFight(id);
         rest(instance, delta);
@@ -518,8 +516,8 @@ export function tickToken(instance, delta, heroId) {
     }
     fight.resumed = false;
 
-    // The ring tracks the CURRENT FIGHT: one kill is one cycle for every board system outside the
-    // combat engine, so the same ring means the same thing whether the Token is a Forest or a Bear.
+    // The work bar tracks the CURRENT FIGHT: one kill is one cycle for every board system outside the
+    // combat engine, so the same bar means the same thing whether the Token is a Forest or a Bear.
     const hp = fight.combat.enemyHp;
     if (hp) keepHp(instance, hp, heroId);
     if (hp?.max) {

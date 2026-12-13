@@ -18,7 +18,7 @@ export const ENTRY = Object.freeze({
     LOCKED: 'locked'
 });
 
-/** How many recipes past the guild's reach the list shows, locked (concept_knowledge: a step or two ahead). */
+/** How many recipes past the guild's reach the list shows, locked: a step or two ahead. */
 export const SPOILER_COUNT = 2;
 
 /** The skill whose recipes a Token chooses between: a Foundation's own, else its `Works as`. */
@@ -33,7 +33,6 @@ export function heroSkillLevel(hero, skill) {
     return Number(typeof entry === 'number' ? entry : entry.level) || 0;
 }
 
-/** Whether a hero holds the skill. */
 export function permitsSkill(hero, skill) {
     return !!hero && !!skill && hero.skills?.[skill] != null;
 }

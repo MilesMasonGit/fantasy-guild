@@ -72,8 +72,6 @@ function costedStatements(def) {
 }
 
 /**
- * Work out the summary.
- *
  * @param {object} [sources] overrides for the live readers (tests)
  * @returns {{
  *   items: Array<{ itemId, name, perMinute, incomePerMinute, netPerMinute, bank,

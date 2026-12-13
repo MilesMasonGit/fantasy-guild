@@ -30,7 +30,6 @@ import { BOARD_EVENTS, ALERT } from './boardEvents.js';
 
 const NO_STATE = Object.freeze({ litMs: 0 });
 
-/** Whether a Token type is a shrine. */
 function isShrine(def) {
     return shrineOf(def) != null;
 }
@@ -46,7 +45,6 @@ export function litMsOf(instance) {
     return Number.isFinite(ms) && ms > 0 ? ms : 0;
 }
 
-/** Whether a Token is a lit shrine. */
 export function isLit(instance) {
     return litMsOf(instance) > 0;
 }

@@ -7,7 +7,7 @@ import {
 } from '../atlas/TerrainMap.js';
 
 /**
- * Placement's fourth rule (`MatPlacement`): the cell under a Token's centre must be one its "Stands
+ * Placement's third rule (`MatPlacement`): the cell under a Token's centre must be one its "Stands
  * on" allows (`TerrainMap.allowsTerrain`). The cells are the stored terrain map of the Region the
  * guild is in (`region.terrain`, written by the layout at settle). A Region with no stored map
  * (the Starter Camp, an empty dev Region, every bench and test board) is meadow: grass, no water.
@@ -17,9 +17,9 @@ import {
  * different object, are read afresh with no event to miss, even in the middle of `Atlas.travel`
  * (the Hall lands in the new Region before `BOARD_SWAPPED` is announced).
  *
- * ⚠️ The fast path is what keeps a meadow placing exactly as before: a Token with no list on a
- * Region with no water may stand on every cell, so {@link rulesFor} returns null and a search asks
- * the ground nothing per candidate. Every bench board takes it.
+ * ⚠️ The fast path keeps a meadow cheap: a Token with no list on a Region with no water may stand
+ * on every cell, so {@link rulesFor} returns null and a search asks the ground nothing per
+ * candidate. Every bench board takes it.
  *
  * A device whose Mat Tuner made the mat bigger than the shipped one reads the edge cells past the
  * map's edge (`cellIndex` clamps) until the mat size is a fixed game value.
@@ -152,8 +152,8 @@ export function rulesForWords(standsOn) {
  * has a "Stands on" of its own (an Excavation on Stone), only the cells both allow, so choosing a
  * vein never lets an Excavation leave its Stone.
  *
- * ⚠️ A Foundation with no list of its own stands under its build's alone, exactly as before: its
- * empty list means anywhere dry, which would otherwise forbid a build that stands on water.
+ * ⚠️ A Foundation with no list of its own stands under its build's alone: its empty list means
+ * anywhere dry, which would otherwise forbid a build that stands on water.
  */
 export function siteRulesFor(typeId, siteOf) {
     if (!siteOf || siteOf === typeId) return rulesFor(typeId);
@@ -207,10 +207,6 @@ export function mayStandAt(typeId, point) {
 export function refusalFor(typeId) {
     return needsText(standsOnOf(typeId));
 }
-
-// ---------------------------------------------------------------------------
-// The water: where a fishing spot may land
-// ---------------------------------------------------------------------------
 
 const EMPTY_CELLS = Object.freeze([]);
 

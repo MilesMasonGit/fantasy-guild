@@ -114,7 +114,6 @@ export function setTarget(hideout, campId) {
 /** The Hideouts on the mat, remembered while nothing arrives or leaves. */
 let hideoutsKept = { tokens: null, version: -1, list: [] };
 
-/** Every Hideout on the mat. */
 export function hideoutsOnMat() {
     const { tokens, version } = BoardState.membershipVersion();
     if (hideoutsKept.tokens !== tokens || hideoutsKept.version !== version) {

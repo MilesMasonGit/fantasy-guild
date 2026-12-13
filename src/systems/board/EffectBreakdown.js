@@ -45,8 +45,8 @@ import { eventOf } from './EventTokens.js';
  * random draw, no game state written; the runtime caches the card already fills (a Token's
  * aggregator, its kept Grow Time, a hero's kept loadout) may be filled.
  *
- * A source's `amount` is what the total would lose without it: exact for sources in one bucket (all
- * content today), and still the honest marginal share when buckets mix. A badge's `total` is the
+ * A source's `amount` is what the total would lose without it: exact for sources in one bucket (as
+ * all content is), and still the honest marginal share when buckets mix. A badge's `total` is the
  * engine's own resolved value; only a bucket summed below nothing (`combinePercentages` stops at
  * -100 %) can leave the lines adding up to more than it.
  */
@@ -148,8 +148,6 @@ export const SOURCE_KIND = Object.freeze({
 });
 
 const EPS = 1e-9;
-
-// --- The rows ------------------------------------------------------------------------------------
 
 /**
  * How each named effect reads off one Token: `measure(ctx)` gives the engine's numbers, or null
@@ -323,8 +321,6 @@ function measureRenewingAbundance(instance, def, type) {
     return { base, resolved, final, limit: resolved < 1 - EPS ? LIMIT.AT_LEAST_ONE : null, contributions };
 }
 
-// --- One Token -----------------------------------------------------------------------------------
-
 /** What the rows read off the Token, worked out once. */
 function contextOf(instance) {
     const def = getTokenType(instance.typeId);
@@ -449,8 +445,6 @@ function badgeOf(row, { base, resolved, final, limit, contributions }, ctx, item
         sources: sourcesOf(contributions, base, toUnit, ctx)
     };
 }
-
-// --- Sources -------------------------------------------------------------------------------------
 
 /** The buckets `applyThreeBucket` takes, from contributions, leaving out one source's. */
 function bucketsOf(contributions, skipKey = null) {

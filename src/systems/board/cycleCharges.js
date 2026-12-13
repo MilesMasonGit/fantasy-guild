@@ -12,7 +12,7 @@ export const DEFAULT_STATION_CHARGE_COST = 1;
  * The charge delta a statement applies at its moment.
  *
  * ⚠️ An absent `chargeDelta` does not mean one thing: it means -1 for a rule that fires and 0 for a
- * rule that does not, because those are what the two kinds of rule have always cost (see
+ * rule that does not, because authored content is priced on those two costs (see
  * `DEFAULT_CHARGE_DELTA_BY_MOMENT`). A single default in either direction would silently re-cost
  * authored content.
  *
