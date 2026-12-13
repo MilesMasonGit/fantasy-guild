@@ -20,9 +20,7 @@ import { ShopPanel } from '../ui/components/drawer/ShopPanel.jsx';
 import { ItemStubColumn } from '../ui/components/notifications/ItemStubColumn.jsx';
 import * as ItemStubs from '../systems/notifications/itemStubs.js';
 
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ **What a drop sets off is drawn after the drop.** Buying from the Shop pays its price, which

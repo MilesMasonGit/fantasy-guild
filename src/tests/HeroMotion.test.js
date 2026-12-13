@@ -21,13 +21,8 @@ import { artRadius, artRadiusOf, matW, matH } from '../config/matGeometry.js';
 import { dockStatusLine } from '../ui/components/board/flagText.js';
 import { migrateState } from '../systems/core/SaveMigration.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ **Heroes walk** (Hero Movement slice M1, `docs/archive/hero_movement_roadmap_v1.md`).

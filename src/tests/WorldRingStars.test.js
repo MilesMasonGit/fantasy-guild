@@ -23,13 +23,8 @@ import { CELL_LOOK } from '../ui/components/atlas/worldMapLayout.js';
 import { lockWords } from '../ui/components/atlas/WorldPrice.jsx';
 import { resetMatTuning } from '../config/matTuning.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ A Guild Hall star per ring (brief 380 M4): ring 1 is open from the start; a ring star bought

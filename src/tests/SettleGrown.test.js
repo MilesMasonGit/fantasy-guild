@@ -34,13 +34,8 @@ import { resetMatTuning } from '../config/matTuning.js';
 import { stockSettleCoins } from './fixtures/worldQa.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn(), recordKill: vi.fn(), recordEnemyKill: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManagerKills.js'));
 
 // A place written takes a mat; under the whole suite's load a few dozen take many seconds.
 vi.setConfig({ testTimeout: 240000 });

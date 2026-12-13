@@ -29,13 +29,8 @@ import { watchWorkBar } from '../ui/components/board/workBar.js';
 import { TokenBubbles } from '../ui/components/board/TokenBubbles.jsx';
 import { placeAt, clearMat } from './fixtures/mat.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ Many Hands on the Token card (brief 800 P3, owner 2026-11-25): the second picker shows while the

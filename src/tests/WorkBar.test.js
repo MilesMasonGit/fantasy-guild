@@ -25,13 +25,8 @@ import { BAR, barCells, barPlace, barStripH, cycleText, nameFootOf, plateUnit, w
 import { createWorkBar, shareWorkBar } from '../ui/components/board/workBar.js';
 import { setDrawn, resetDrawSwitches } from '../ui/dev/perf/drawSwitches.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ **No plates on the mat** (brief 830 D3, concept_playmat_declutter §15): a worked Token shows a

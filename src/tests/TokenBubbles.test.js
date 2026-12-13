@@ -26,13 +26,8 @@ import { STEP_MS } from '../ui/components/board/frameClock.js';
 import { boardScaleAt } from '../ui/components/base/TokenSprite.jsx';
 import { restHover } from './fixtures/hoverRest.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ The marks on a Token (brief 830 D3, concept_playmat_declutter §3, §11, §12, §15): at rest a

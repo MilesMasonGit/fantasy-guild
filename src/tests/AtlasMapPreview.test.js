@@ -33,10 +33,7 @@ import { DeckDndContext } from '../ui/dnd/DndKit.jsx';
 import { placeAt } from './fixtures/mat.js';
 import './fixtures/testTokens.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => []), dismissAll: vi.fn(), setQuiet: vi.fn()
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemAll.js'));
 
 /**
  * ⭐ A Region's preview is a tiny real map: the ground the mat draws for the Region (the same

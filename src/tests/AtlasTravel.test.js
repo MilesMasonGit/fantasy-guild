@@ -28,10 +28,7 @@ import * as MatResize from '../systems/board/MatResize.js';
 import * as fixtures from '../../bench/fixtures.mjs';
 import { canon } from '../../bench/lib/fingerprint.mjs';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => []), dismissAll: vi.fn(), setQuiet: vi.fn()
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemAll.js'));
 
 /**
  * ⭐ Travel between Regions: the guild leaves one board frozen in the Atlas and takes up another.

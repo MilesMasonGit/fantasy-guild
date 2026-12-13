@@ -10,9 +10,7 @@ import { BankDrawer } from '../ui/components/drawer/BankDrawer.jsx';
 import { resetBankInspection } from '../ui/components/drawer/bankInspection.js';
 import { setHeroDrawerCover, restingTopOf } from '../ui/components/dock/heroDrawerCover.js';
 
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 // ⭐ A full Bank scrolls to its last item with the Hero drawer open over its foot: the list pads
 // its foot by what the drawer covers, and by nothing once the drawer closes.

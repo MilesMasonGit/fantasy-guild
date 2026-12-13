@@ -22,13 +22,8 @@ import * as MatFx from '../ui/components/board/fx/matFx.js';
 import { setDrawingPaused } from '../ui/components/board/frameClock.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => []), setQuiet: vi.fn()
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemQuiet.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * Giant Harvest on screen (brief 620 E1): the small celebration on the mat over the Token (a gold

@@ -23,13 +23,8 @@ import {
 import { escapeLayerCount } from '../ui/utils/escapeLayers.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ **The Controls strip's Search** (playmat declutter §9, brief 1060 M1): Heroes, Nodes, Buildings,

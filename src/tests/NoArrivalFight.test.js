@@ -24,13 +24,8 @@ import { resetMatTuning } from '../config/matTuning.js';
 import { workspaceWorldFrom } from '../../cms/src/engine/worldTables.js';
 import { stockSettleCoins } from './fixtures/worldQa.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn(), recordKill: vi.fn(), recordEnemyKill: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManagerKills.js'));
 
 /**
  * ⭐ A newly settled place is the guild's to work at once (owner): no arrival enemies are put down,

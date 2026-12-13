@@ -31,10 +31,7 @@ import * as RegenSystem from '../systems/hero/RegenSystem.js';
  * armour is gone.
  */
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 registerItems({
     rules_copper_sword: { id: 'rules_copper_sword', name: 'Copper Sword', type: 'weapon', equipSlot: 'hand', skillRequired: 'melee', damage: 2 },

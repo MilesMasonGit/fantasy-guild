@@ -6,10 +6,7 @@ import { registerItems } from '../config/registries/itemRegistry.js';
 import { landmarkLines, LANDMARK_TEXT } from '../ui/components/drawer/landmarkLines.js';
 import { LandmarkBlock } from '../ui/components/drawer/LandmarkBlock.jsx';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * ⭐ Inspecting a landmark (an endgame site) shows the skill, level and items its challenge needs,

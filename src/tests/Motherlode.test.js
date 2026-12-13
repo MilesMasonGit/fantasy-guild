@@ -28,13 +28,8 @@ import { effectBreakdown, EFFECT_KEY } from '../systems/board/EffectBreakdown.js
 import { EFFECT_GLYPH } from '../ui/components/board/effectBadgeText.js';
 import { t } from '../i18n/index.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ Motherlode (brief 800 P1, Mining 99): a vein worked by a hero holding it never rests. The perk

@@ -28,13 +28,8 @@ import { clearBubbles, dismissBubble, hasBubble, bubblesOf, needsAbout } from '.
 import { needsItemKey, needsItemSpec, raiseNeedsItem } from '../ui/components/board/heroNeeds.js';
 import { SPEECH_TONE } from '../ui/components/board/speechTone.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * The moments that speak: a Token run dry and resting (a popup over it), a Token that has just

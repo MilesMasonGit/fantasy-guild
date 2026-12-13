@@ -20,13 +20,8 @@ import { KEYWORD, getKeyword, makeStatement } from '../systems/effects/statement
 import { renderStatement } from '../systems/effects/statementText.js';
 import { ROLE } from '../config/registries/roleRegistry.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * **`Heals`, `Restores` and `Removes`** (Effects Grammar v2, V8).

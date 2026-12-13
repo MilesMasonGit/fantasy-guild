@@ -29,13 +29,8 @@ import { EventBus } from '../systems/core/EventBus.js';
  * station's output roll would.
  */
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 const buff = (id, payload) => ({
     id, name: id, tokenType: 'buff', rarity: 'rare', theme: 'fixture', uses: null, sprite: 's_occult',

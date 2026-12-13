@@ -29,9 +29,7 @@ import { workspaceFromDataFiles, setValue, proposedValue, validatePack, currentV
  * registries (Vitest runs a file's describes in order).
  */
 
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 const ROOT = path.resolve(__dirname, '../..');
 const readJson = (rel) => JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8'));

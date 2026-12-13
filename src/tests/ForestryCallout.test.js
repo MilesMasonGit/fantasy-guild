@@ -13,10 +13,7 @@ import { CalloutLayer } from '../ui/components/board/CalloutLayer.jsx';
 import { TokenBubbles } from '../ui/components/board/TokenBubbles.jsx';
 import { clearMat } from './fixtures/mat.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * ⭐ A Stump stopped for want of its seedling says so in its own reason bubble, at rest, gold (the

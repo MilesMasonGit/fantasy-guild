@@ -31,13 +31,8 @@ import { holdWholeWorld } from './fixtures/worldQa.js';
 import { deepFreeze } from './fixtures/deepFreeze.js';
 import { FULL_SWEEPS } from './fixtures/sweeps.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 // A mat takes about 70 ms; under the whole suite's load a test making a few dozen takes many seconds.
 vi.setConfig({ testTimeout: 180000 });

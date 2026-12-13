@@ -27,13 +27,8 @@ import { flagStatusLine } from '../ui/components/board/flagText.js';
 import { skipHint } from '../ui/components/board/boardConstants.js';
 import { highRolls } from './fixtures/rolls.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * A farmer at a Field (brief 230 S4): they harvest a ripe Field cycle by cycle until its harvests

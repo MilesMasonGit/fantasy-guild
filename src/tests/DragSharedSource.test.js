@@ -23,13 +23,8 @@ import { BottomHeroDock } from '../ui/components/dock/BottomHeroDock.jsx';
 import { setLiveMatFit } from '../ui/components/board/MatFitContext.jsx';
 import { placeAt, clearMat } from './fixtures/mat.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 vi.mock('../ui/components/drawer/HeroInspectionSheet.jsx', () => ({
     HeroInspectionSheet: () => React.createElement('div', { 'data-testid': 'hero-sheet' })
 }));

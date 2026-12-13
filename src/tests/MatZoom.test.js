@@ -13,10 +13,7 @@ import { matW, matH } from '../config/matGeometry.js';
 import { boardScaleAt, tokenSizeFor, TOKEN_SURFACE } from '../ui/components/base/TokenSprite.jsx';
 import { clearMat } from './fixtures/mat.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * ⭐ **The mat is fitted by CSS zoom, never by a transform.** Under `transform: scale(fit)` Chrome

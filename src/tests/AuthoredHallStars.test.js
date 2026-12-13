@@ -33,10 +33,7 @@ import { paceContent } from './fixtures/paceWorld.js';
 import { authoredThree, installAuthoredThree, skyWithAuthoredThree, FIXTURE_WATER_PER_RANK } from './fixtures/authoredThreeStars.js';
 import { withRequiredThree, REQUIRED_WATER_PER_RANK } from './fixtures/hallSky.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 const THREE = ['roster_size', 'bank_tabs', 'wishing_well'];
 const water = () => SpriteLayer.countOnBoard('item_water');

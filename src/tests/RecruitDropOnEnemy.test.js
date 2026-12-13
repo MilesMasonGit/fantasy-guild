@@ -18,13 +18,8 @@ import { dropOnMat } from '../ui/components/board/dropOnMat.js';
 import { DRAG_KIND, rosterFlagPayload } from '../ui/dnd/dragConstants.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 vi.mock('../systems/combat/DefeatPenalties.js', () => ({
     applyDefeatPenalties: vi.fn(() => [])
 }));

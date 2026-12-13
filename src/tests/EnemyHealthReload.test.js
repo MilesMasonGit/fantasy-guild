@@ -25,10 +25,7 @@ import * as Atlas from '../systems/atlas/Atlas.js';
 import * as CatchUp from '../systems/core/CatchUp.js';
 import * as fixtures from '../../bench/fixtures.mjs';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => []), dismissAll: vi.fn(), setQuiet: vi.fn()
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemAll.js'));
 
 /**
  * An enemy keeps its health on its Token: a reload goes on from it, so closing the game cannot

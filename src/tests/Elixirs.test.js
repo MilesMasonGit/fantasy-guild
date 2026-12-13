@@ -27,10 +27,7 @@ import * as ConsumptionSystem from '../systems/hero/ConsumptionSystem.js';
 import { ELIXIR_FIGHTS } from '../config/loopConstants.js';
 import { renderStatement } from '../systems/effects/statementText.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * Elixirs: an elixir is drunk as a fight starts and lasts ten fights; every equipped elixir type

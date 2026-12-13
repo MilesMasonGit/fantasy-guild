@@ -33,13 +33,8 @@ import { clearMat, placeAt } from './fixtures/mat.js';
  * starts ripe with its crop picked. `harvestLast` names the harvest that spends the last one.
  */
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 const SEED = 'fixture_fa_seed';
 const CARROT_SEED = 'fixture_fa_carrot_seed';

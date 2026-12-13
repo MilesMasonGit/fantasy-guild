@@ -30,10 +30,7 @@ const { resetDrawSwitches } = await import('../ui/dev/perf/drawSwitches.js');
 const fixtures = await import('../../bench/fixtures.mjs');
 await import('./fixtures/testTokens.js');
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => []), dismissAll: vi.fn(), setQuiet: vi.fn()
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemAll.js'));
 
 /**
  * ⭐ A new picture of the ground (a travel, a load) reaches the ambient life

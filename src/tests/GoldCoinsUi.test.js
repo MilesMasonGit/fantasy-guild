@@ -15,9 +15,7 @@ import { resetBankInspection } from '../ui/components/drawer/bankInspection.js';
 import { MatCoinCount } from '../ui/components/board/MatCoinCount.jsx';
 import { TOP_BAR_ICON } from '../ui/components/board/MatTopBar.jsx';
 
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ Gold Coins on screen: the coin count in the mat's top bar, with its coin icon, in the middle

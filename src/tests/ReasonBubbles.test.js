@@ -20,10 +20,7 @@ import { placeAt, clearMat } from './fixtures/mat.js';
 import * as BoardState from '../systems/board/BoardState.js';
 import en from '../i18n/en.json';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * ⭐ Brief 1160 P2 (owner 2026-12-06): a stopped Token says why in one reason bubble at rest, gold

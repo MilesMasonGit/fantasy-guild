@@ -27,10 +27,7 @@ import * as World from '../systems/world/World.js';
 import { placeAt } from './fixtures/mat.js';
 import './fixtures/testTokens.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => []), dismissAll: vi.fn(), setQuiet: vi.fn()
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemAll.js'));
 
 const catchUp = vi.hoisted(() => ({ running: false }));
 vi.mock('../systems/core/CatchUp.js', async (importOriginal) => ({

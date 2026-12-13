@@ -7,10 +7,7 @@ import { GAME_VERSION } from '../state/StateSchema.js';
 import { generateHero } from '../systems/hero/HeroGenerator.js';
 import { placeAt } from './fixtures/mat.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => []), dismissAll: vi.fn(), setQuiet: vi.fn()
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemAll.js'));
 
 /**
  * ⭐ A save whose heroes carry the fields an earlier build wrote on them (a class, a trait, a

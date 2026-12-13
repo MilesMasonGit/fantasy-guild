@@ -22,10 +22,7 @@ import { PLACEMENT } from '../config/registries/placementRegistry.js';
 import * as fixtures from '../../bench/fixtures.mjs';
 import { sourceCode, setScanTimeout } from './fixtures/sourceScan.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => []), dismissAll: vi.fn(), setQuiet: vi.fn()
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemAll.js'));
 
 setScanTimeout();
 

@@ -26,13 +26,8 @@ import { fileURLToPath } from 'url';
 const SYNCED = fs.existsSync(path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../data/world.json'));
 const PLACEHOLDER = normaliseWorldTables(PLACEHOLDER_WORLD_TABLES);
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ A new game generates its world once and keeps it whole in the save (brief 330 W1): the same

@@ -7,10 +7,7 @@ import { gameRuleFindings } from '../../cms/src/engine/ledgerReport.js';
 import itemsJson from '../../data/items.json';
 import effectsJson from '../../data/effects.json';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * Drinks are for the body, scrolls for the mind (owner 2026-12-02): a drink and a scroll never give

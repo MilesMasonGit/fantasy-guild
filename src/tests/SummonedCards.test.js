@@ -17,10 +17,7 @@ import { hasHeroSheet } from '../ui/hooks/useHeroSheetRequests.js';
 import { KEYWORD } from '../systems/effects/statements.js';
 import { resetMatTuning } from '../config/matTuning.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * What the player sees of Summoned workers (brief 810 K5): a Circle's card names its Summoned

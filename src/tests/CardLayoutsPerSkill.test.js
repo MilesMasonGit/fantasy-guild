@@ -40,13 +40,8 @@ import { BOARD_EVENTS } from '../systems/board/boardEvents.js';
 import { startTheftWatch, resetTheftWatch } from '../ui/components/board/lastTheft.js';
 import * as Thefts from '../systems/board/Thefts.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => []), dismissAll: vi.fn(), setQuiet: vi.fn()
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemAll.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * The Token card per skill (owner 2026-11-29): the scene behind the whole card and its name band,

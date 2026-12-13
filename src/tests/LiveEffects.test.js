@@ -13,10 +13,7 @@ import { STATUS_TICK_INTERVAL_MS } from '../config/FormulaRegistry.js';
 import { rolesOf } from '../config/registries/triggerRegistry.js';
 import { ROLE } from '../config/registries/roleRegistry.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * ⭐ **Effects that stay on you** (Effects Grammar v2, V6).

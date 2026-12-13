@@ -13,10 +13,7 @@ import { itemTipFacts } from '../ui/components/drawer/ItemTip.jsx';
 import { DeckDndProvider } from '../ui/dnd/DndKit.jsx';
 import { DockEquipmentGrid } from '../ui/components/dock/DockEquipmentGrid.jsx';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => []), dismissAll: vi.fn(), setQuiet: vi.fn()
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemAll.js'));
 
 /**
  * A level a piece of gear asks for is shown before the drop is refused, and gear already worn below

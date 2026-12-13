@@ -28,13 +28,8 @@ vi.mock('../ui/components/board/fx/rareTwinkle.js', async (importOriginal) => {
     const real = await importOriginal();
     return { ...real, watchRareDrops: vi.fn(real.watchRareDrops), playRareTwinkle: vi.fn() };
 });
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 import * as LootEffects from '../ui/utils/lootEffects.js';
 import { GameState } from '../state/GameState.js';

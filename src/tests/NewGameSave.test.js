@@ -5,13 +5,8 @@ import { EngineBootstrap } from '../systems/core/EngineBootstrap.js';
 import { SaveManager } from '../systems/core/SaveManager.js';
 import { GameLoop } from '../systems/core/GameLoop.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ The headless boot: `EngineBootstrap.startSlot` starts a game with no React at all, the one

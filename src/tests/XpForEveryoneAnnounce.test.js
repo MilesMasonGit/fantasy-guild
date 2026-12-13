@@ -19,13 +19,8 @@ vi.mock('../systems/core/CatchUp.js', () => ({
     undoLast: vi.fn(() => false),
     keepCatchUp: vi.fn()
 }));
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 import { GameState } from '../state/GameState.js';
 import * as SpriteLayer from '../systems/board/SpriteLayer.js';

@@ -16,13 +16,8 @@ import { nodeWaitOf } from '../ui/components/board/nodeCountdown.js';
 import { WorkBarLayer } from '../ui/components/board/WorkBarLayer.jsx';
 import { clearMat, placeAt } from './fixtures/mat.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * A shrine's lit time on the mat and its card: the card says how long it stays lit, or that it is

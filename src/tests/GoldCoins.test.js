@@ -10,9 +10,7 @@ import { coinWorthOf, stackWorth, coinWorthProblem, coinWorthFindings } from '..
 import { getCoins, addCoins, bankStackWorth, bankStacksWorth, sellBankStack, sellBankStacks } from '../systems/inventory/Coins.js';
 import { auditContent } from '../systems/core/ContentAudit.js';
 
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ Gold Coins, the basics: coins are a whole number on the guild, in the save (an older save

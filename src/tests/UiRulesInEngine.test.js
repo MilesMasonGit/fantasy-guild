@@ -12,10 +12,7 @@ import { sourceCode, setScanTimeout } from './fixtures/sourceScan.js';
 
 setScanTimeout();
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * Small rules the UI used to work out for itself now come from the engine, so a future rule

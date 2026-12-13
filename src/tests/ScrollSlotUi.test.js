@@ -17,10 +17,7 @@ import { slotDoseTip } from '../ui/components/dock/slotDoseTip.js';
 import { TipLayer } from '../ui/components/base/Tooltip.jsx';
 import { ItemHoverTip } from '../ui/components/drawer/ItemHoverTip.jsx';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => []), dismissAll: vi.fn(), setQuiet: vi.fn()
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemAll.js'));
 
 /**
  * The Scroll slot as the player sees it: the loadout grid in the hero drawer marks a scroll with

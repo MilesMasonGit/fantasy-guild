@@ -27,13 +27,8 @@ import { cardLifecycle, liveCardSources } from '../ui/components/board/tokenCard
 import { problemText } from '../ui/components/board/problemMark.js';
 import { getTokenType } from '../config/registries/tokenRegistry.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * Orchards: a fruit tree is picked, not felled. Fruiting → picked empty → Bare (it rests, drawn as

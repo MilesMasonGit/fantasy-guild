@@ -35,10 +35,7 @@ withoutShippedPerks();
  * catch-up all agree and nothing is granted twice.
  */
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 const provides = (id, payload) => ({ id, keyword: KEYWORD.PROVIDES, payload, to: { mode: 'all', value: '' }, reach: 'nearby' });
 

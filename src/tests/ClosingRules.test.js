@@ -33,13 +33,8 @@ import { BankSortButton } from '../ui/components/drawer/BankTab.jsx';
 import { placeAt, clearMat } from './fixtures/mat.js';
 import { SRC, codeOf } from './fixtures/sourceScan.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ **How every screen and floating thing closes, and what right-click does** (owner, the side

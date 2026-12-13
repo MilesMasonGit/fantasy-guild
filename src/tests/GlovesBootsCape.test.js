@@ -25,13 +25,8 @@ import { slotIconOf, SLOT_ICON_UNKNOWN } from '../ui/components/base/slotIcons.j
  * resistances, a damage cut to named styles, and rules that reach the wearer.
  */
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => []), dismissAll: vi.fn(), setQuiet: vi.fn()
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemAll.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 const provides = (type, value, category) => ({
     ...makeStatement(KEYWORD.PROVIDES), to: null,

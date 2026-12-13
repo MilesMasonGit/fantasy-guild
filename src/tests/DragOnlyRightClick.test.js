@@ -23,13 +23,8 @@ import { setMapMode, MAP_MODE } from '../ui/hooks/useMapMode.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
 import { takeRecipeListRequest } from '../ui/components/board/recipeFlip.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 // A hero's figure takes a press only on a drawn pixel; jsdom draws none.
 vi.mock('../ui/utils/alphaHitTest.js', async (importOriginal) => {
     const actual = await importOriginal();

@@ -19,13 +19,8 @@ import { resetMatTuning } from '../config/matTuning.js';
 import { clearMat } from './fixtures/mat.js';
 import { centreOf } from '../systems/board/nearby.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * Token Lifecycle slice 5.2 — **Remove** ( no refunds spawned Tokens stay a

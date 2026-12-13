@@ -16,10 +16,7 @@ import { setMatTuning, resetMatTuning } from '../config/matTuning.js';
  * `Cannot` — the only rule in the game that says **no** to a placement.
  */
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /** A Coast that will not sit beside more than two other Coasts. */
 const LIMIT_STATEMENT = {

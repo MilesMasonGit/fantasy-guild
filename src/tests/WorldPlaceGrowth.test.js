@@ -17,13 +17,8 @@ import { setWorldTablesForTests, resetWorldTablesForTests } from '../config/regi
 import { ringStarsOf } from '../systems/world/ringStars.js';
 import { authoredStars } from '../config/guildUpgrades.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ Each further place settled in a ring costs a quarter more than the one before (owner,

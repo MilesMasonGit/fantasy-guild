@@ -6,10 +6,7 @@ import * as SaveFiles from '../systems/core/SaveFiles.js';
 import * as Banners from '../systems/notifications/banners.js';
 import { fakeSaveDisk } from './fixtures/fakeSaveDisk.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(),
-    error: vi.fn(), getQueue: vi.fn(() => []), setQuiet: vi.fn()
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemQuiet.js'));
 
 vi.mock('../systems/core/SettingsManager.js', () => ({
     SettingsManager: { get: vi.fn(() => 10) }

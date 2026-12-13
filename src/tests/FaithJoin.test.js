@@ -26,10 +26,7 @@ import { roundByChance } from '../utils/RNG.js';
 import { xpForLevel } from '../utils/XPCurve.js';
 import * as fixtures from '../../bench/fixtures.mjs';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => []), dismissAll: vi.fn(), setQuiet: vi.fn()
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemAll.js'));
 // Wisdom pays a share's fraction through `roundByChance`; nothing else on these mats calls it.
 vi.mock('../utils/RNG.js', async (importOriginal) => {
     const actual = await importOriginal();

@@ -34,10 +34,7 @@ import { xpForLevel } from '../utils/XPCurve.js';
  * levels: banked skills come back, the job and cut skills are dropped.
  */
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 registerItems({
     k1_sword: { id: 'k1_sword', name: 'K1 Sword', type: 'weapon', equipSlot: 'hand', styles: ['melee'], damage: 2 },

@@ -8,10 +8,7 @@ import { GameState } from '../state/GameState.js';
 import { Board } from '../ui/components/board/Board.jsx';
 import { clearMat } from './fixtures/mat.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * ⭐ **The mat never scrolls.** The mat is fitted to its cell's whole box, padding included, so

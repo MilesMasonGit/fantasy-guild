@@ -19,13 +19,8 @@ import { LOOT_NAME_REST_MS, RING_REST_MS } from '../ui/components/board/hoverRes
 import { t } from '../i18n/index.js';
 import { SPEECH_TONE } from '../ui/components/board/speechTone.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 // The outline a pile's art is drawn with, per item name.
 const outlines = new Map();

@@ -13,10 +13,7 @@ import * as StationRecipe from '../systems/board/StationRecipe.js';
 import { resolveRecipe } from '../systems/board/RecipeResolver.js';
 import { RecipeList } from '../ui/components/board/RecipeList.jsx';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * Foundation tiers: a Foundation has a tier, a building recipe a minimum Foundation tier, and a

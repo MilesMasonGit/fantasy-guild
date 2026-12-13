@@ -28,10 +28,7 @@ const idAt = (i) => tokenAt(i)?.id ?? null;
 
 const TILE = 10;
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * A hero's loadout as a bearer — Unified Effects P4.

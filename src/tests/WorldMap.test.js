@@ -49,13 +49,8 @@ import { meetFrontierPrices, stockSettleCoins } from './fixtures/worldQa.js';
 import * as LimesLessons from '../systems/quests/LimesLessons.js';
 import { lessonSteps } from '../systems/quests/lessonPlan.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => []), dismissAll: vi.fn(), setQuiet: vi.fn()
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemAll.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ The world map: the run's hex world as board tiles over a painted world, below the mat. The

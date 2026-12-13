@@ -10,10 +10,7 @@ import * as Landmarks from '../systems/board/Landmarks.js';
 import { registerTokenTypes, isLandmarkType } from '../config/registries/tokenRegistry.js';
 import { placeAt } from './fixtures/mat.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * ⭐ A landmark (an endgame site, `landmark: true` on its type) counts toward the Token cap like any

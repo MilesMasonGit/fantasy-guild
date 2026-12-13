@@ -18,10 +18,7 @@ import { unequipOrAnnounce } from '../ui/components/dock/dockEquip.js';
 import { DeckDndProvider } from '../ui/dnd/DndKit.jsx';
 import { DockEquipmentGrid } from '../ui/components/dock/DockEquipmentGrid.jsx';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => []), dismissAll: vi.fn(), setQuiet: vi.fn()
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemAll.js'));
 
 /**
  * ⭐ A gear slot holding an item deleted in the CMS. The load keeps it (a half-finished rename must

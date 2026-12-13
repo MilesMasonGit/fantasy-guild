@@ -30,13 +30,8 @@ import { BERSERK_CHOICE, BERSERK_DOUBLES } from '../config/specialsChoices.js';
 import * as CF from '../systems/combat/CombatFormulas.js';
 import { berserkTakenLines } from '../ui/components/combat/fightView.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => []), dismissAll: vi.fn(), setQuiet: vi.fn()
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemAll.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 // The owner's other answer to Berserk's open question: every damage the hero takes doubles.
 vi.mock('../config/specialsChoices.js', async (importOriginal) => {
     const real = await importOriginal();

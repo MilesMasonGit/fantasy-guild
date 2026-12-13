@@ -16,10 +16,7 @@ import { fakeSaveDisk } from './fixtures/fakeSaveDisk.js';
  * (`fakeSaveDisk`) with the same rules; the Rust side's own tests prove the real writes.
  */
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(),
-    error: vi.fn(), getQueue: vi.fn(() => []), setQuiet: vi.fn()
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemQuiet.js'));
 
 vi.mock('../systems/core/SettingsManager.js', () => ({
     SettingsManager: { get: vi.fn(() => 10) }

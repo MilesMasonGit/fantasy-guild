@@ -17,9 +17,7 @@ import { BankDrawer } from '../ui/components/drawer/BankDrawer.jsx';
 import { resetBankInspection } from '../ui/components/drawer/bankInspection.js';
 import { clampAmount } from '../ui/components/drawer/ItemAmountControl.jsx';
 
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ Choosing how many to sell. In the Item drawer, Sell and Use read one amount control (1, 50 %,

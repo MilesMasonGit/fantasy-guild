@@ -28,13 +28,8 @@ import { getUpgradeDef } from '../config/guildUpgrades.js';
  * these, so every star here is a fixture.
  */
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 registerItems({
     gce_sword: { id: 'gce_sword', name: 'Guild Sword', type: 'weapon', equipSlot: 'hand', stackable: true, sprite: 'i_pick_copper', styles: ['melee'], damage: 4, damageType: 'slash' }

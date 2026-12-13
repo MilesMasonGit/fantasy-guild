@@ -32,10 +32,7 @@ import { WORK_POTION_CYCLES } from '../config/loopConstants.js';
 
 withoutShippedPerks();
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * A hero's loadout statements are kept per hero rather than expanded on every read (the work time

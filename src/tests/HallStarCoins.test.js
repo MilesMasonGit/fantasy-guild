@@ -12,13 +12,8 @@ import { getUpgradeDef, getUpgradeCoins } from '../config/guildUpgrades.js';
 import { hallStarFindings } from '../systems/core/hallStarRule.js';
 import { COIN_ITEM_ID } from '../config/registries/coinCosts.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ A Guild Hall star's rank may ask coins beside its items (`ranks[n].coins`): too few coins

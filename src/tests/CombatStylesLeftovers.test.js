@@ -37,13 +37,8 @@ import ItemEditor from '../../cms/src/components/editors/ItemEditor.jsx';
  * as a weapon's style; the weapon tier table is an authoring rule, not code.
  */
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => []), dismissAll: vi.fn(), setQuiet: vi.fn()
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemAll.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 registerItems({
     sl_bow: { id: 'sl_bow', name: 'Bow', type: 'weapon', equipSlot: 'hand', stackable: true, styles: ['ranged'], damage: 1 },

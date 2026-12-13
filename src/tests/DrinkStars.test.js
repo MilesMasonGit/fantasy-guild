@@ -46,10 +46,7 @@ import { withoutShippedPerks } from './fixtures/noPerks.js';
 vi.mock('../config/loopConstants.js', async (importOriginal) => ({
     ...(await importOriginal()), DRINK_CYCLES: 10, WORK_POTION_CYCLES: 1
 }));
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 // The test hero is level 60 in every skill, so it would hold the shipped milestone perks (a Double
 // Loot perk on Forestry rolls extra nests): these tests count what the stars do, so none.
 withoutShippedPerks();

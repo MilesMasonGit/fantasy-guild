@@ -10,9 +10,7 @@ import { BankDrawer } from '../ui/components/drawer/BankDrawer.jsx';
 import { resetBankInspection } from '../ui/components/drawer/bankInspection.js';
 import * as SpriteLayer from '../systems/board/SpriteLayer.js';
 
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ The Item drawer's Use, beside Sell: both read one amount control (1, 50 %, All -1 and All, a

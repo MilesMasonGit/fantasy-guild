@@ -6,10 +6,7 @@ import { SettingsManager } from '../systems/core/SettingsManager.js';
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import './fixtures/fixtureItems.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * Loot's timings are game time: during a catch-up the wall clock barely moves, so loot timed by it

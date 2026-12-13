@@ -27,10 +27,7 @@ vi.mock('../systems/atlas/Atlas.js', async (importOriginal) => {
         }
     };
 });
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => []), dismissAll: vi.fn(), setQuiet: vi.fn()
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemAll.js'));
 
 beforeAll(() => {
     vi.spyOn(console, 'log').mockImplementation(() => {});

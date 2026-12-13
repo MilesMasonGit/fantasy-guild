@@ -20,13 +20,8 @@ import { ArrivalCard } from '../ui/components/atlas/ArrivalCard.jsx';
 import { SETTLE_TITLE, SETTLE_FANFARE, SETTLE_BAND, SETTLE_BAND_FIT, settleBandFor } from '../ui/components/atlas/SettleTitle.jsx';
 import { stockSettleCoins } from './fixtures/worldQa.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => []), dismissAll: vi.fn(), setQuiet: vi.fn()
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn(), recordKill: vi.fn(), recordEnemyKill: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemAll.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManagerKills.js'));
 
 /**
  * ⭐ The title on settling a place (brief 380 M5): after the gold banner, the place's name and its

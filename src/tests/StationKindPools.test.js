@@ -20,10 +20,7 @@ import { KEYWORD, stationKindOf, stationSkillOf } from '../systems/effects/state
  * `OneBuildingPerSkill.test.js`.
  */
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 const out = (itemId) => [{ itemId, chance: 100, minQty: 1, maxQty: 1 }];
 

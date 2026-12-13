@@ -20,13 +20,8 @@ import { HOVER_REST_MS, RING_REST_MS } from '../ui/components/board/hoverRest.js
 import { placeAt, clearMat } from './fixtures/mat.js';
 import { pointerOn } from './fixtures/matHover.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 vi.mock('../ui/utils/alphaHitTest.js', async (importOriginal) => {
     const actual = await importOriginal();
     return { ...actual, isElementOpaqueAtPoint: () => true };

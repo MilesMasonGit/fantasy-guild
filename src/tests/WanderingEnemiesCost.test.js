@@ -23,13 +23,8 @@ import { placeAt, clearMat } from './fixtures/mat.js';
  * counts the work a saving removes, beside the outcome it must keep.
  */
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 // Who asks BoardState which Tokens are claimed, counted: the real functions, wrapped. Calls inside
 // BoardState itself are not counted (they never pass through the module's exports).
 vi.mock('../systems/board/BoardState.js', async (importOriginal) => {

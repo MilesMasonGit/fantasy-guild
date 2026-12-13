@@ -20,10 +20,7 @@ import { levelNeed } from '../systems/core/levelNeed.js';
  * panel beside the list with the picked recipe's specifics and its Choose button.
  */
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 const out = (itemId, extra = {}) => ({ itemId, minQty: 1, maxQty: 1, chance: 100, ...extra });
 

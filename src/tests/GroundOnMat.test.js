@@ -32,10 +32,7 @@ import * as fixtures from '../../bench/fixtures.mjs';
 import './fixtures/testTokens.js';
 import { FULL_SWEEPS, sweep } from './fixtures/sweeps.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => []), dismissAll: vi.fn(), setQuiet: vi.fn()
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemAll.js'));
 
 /**
  * ⭐ The ground on the mat (terrain roadmap T2): the active Region's ground drawn under every

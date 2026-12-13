@@ -16,9 +16,7 @@ import { SLOT_ICONS, SLOT_ICON_UNKNOWN, slotIconOf } from '../ui/components/base
 import { EventBus } from '../systems/core/EventBus.js';
 import { UI_EVENTS } from '../systems/core/engineEvents.js';
 
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ **Item tiles say what they are.** The Bank has no inspect column: a tile's hover tooltip

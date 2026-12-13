@@ -9,10 +9,7 @@ import { SettingsManager } from '../systems/core/SettingsManager.js';
 import './fixtures/fixtureItems.js';
 import './fixtures/testTokens.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * ⭐ A loot sweep tells the Bank's listeners once per item, not once per pile. Whatever they

@@ -10,10 +10,7 @@ import { setMatTuning, resetMatTuning } from '../config/matTuning.js';
 import * as fixtures from '../../bench/fixtures.mjs';
 import S4 from '../../bench/scenarios/s4-push-storm.mjs';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 // The scenario hashes the board after each stage with the bench's
 // `tokensHash`, which includes Token ids (and an id carries the wall clock and
