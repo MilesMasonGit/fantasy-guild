@@ -54,14 +54,11 @@
   --color-ui-ink: #3b2614;
 
   /* Older colour names (mapped to the GI typography colours) */
-  --color-bg-primary: var(--color-gi-base);
-  --color-bg-secondary: #141414;
   --color-bg-tertiary: #1f1f1f;
   --color-bg-panel: var(--color-gi-surface);
   --color-bg-card: var(--color-gi-surface);
   --color-bg-card-hover: var(--color-gi-surface-hover);
 
-  --color-accent-primary: var(--color-gi-primary);
   --color-accent-primary-hover: #f3f4f6;
 
   --color-success: var(--color-gi-success);
