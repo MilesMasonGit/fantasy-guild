@@ -5,8 +5,6 @@
 // one or two extra damage is a noticeable boost. Every number here is a first proposal for the
 // owner to tune in play.
 
-// --- Rounding -------------------------------------------------------------------------------
-
 /**
  * Round to the nearest whole number, halves up (2.5 → 3, 4.5 → 5): the rounding for numbers the
  * game fills (a kind's hit, a burning meal). A landed hit rolls its fraction instead
@@ -16,8 +14,6 @@
 export function roundHalfUp(x) {
     return Math.floor(x + 0.5 + 1e-9);
 }
-
-// --- Heroes ---------------------------------------------------------------------------------
 
 /** Max HP = 10 + the hero's highest combat skill: 11 for a new hero, 109 at level 99. */
 const HERO_BASE_HP = 10;
@@ -34,16 +30,12 @@ export function levelDamageBonus(combatLevel) {
 /** A bare fist: what a hero with no weapon in their hands hits with, as Melee. */
 export const UNARMED_DAMAGE = 1;
 
-// --- Swing speed ----------------------------------------------------------------------------
-
 /** The three weapon speeds. A weapon (and an enemy) names one; anything else is normal. */
 export const ATTACK_SPEED_MS = Object.freeze({ fast: 2000, normal: 3000, slow: 4000 });
 export const DEFAULT_ATTACK_SPEED = 'normal';
 export function attackSpeedMs(speed) {
     return ATTACK_SPEED_MS[speed] ?? ATTACK_SPEED_MS[DEFAULT_ATTACK_SPEED];
 }
-
-// --- Misses ---------------------------------------------------------------------------------
 
 /**
  * Miss chance, in whole percent:
@@ -66,8 +58,6 @@ export function missChance(attackerLevel, defenderLevel, dodge = 0, accuracy = 0
     const levelPart = clamp(MISS.BASE - MISS.PER_LEVEL * gap, MISS.LEVEL_MIN, MISS.LEVEL_MAX);
     return clamp(roundHalfUp(levelPart + (dodge || 0) - (accuracy || 0)), MISS.MIN, MISS.MAX);
 }
-
-// --- Crits ----------------------------------------------------------------------------------
 
 /**
  * About 1 swing in 20 crits for double, the doubling applied before the type factor. Gear adds
@@ -95,8 +85,6 @@ export function cappedCritChance(pct) {
  */
 export const BERSERK_FACTOR = 2;
 
-// --- Ammo -----------------------------------------------------------------------------------
-
 /**
  * What a hit is worth when its weapon's ammo is out but the hero fights on: a mage casting with no
  * Mote, a Kunai thrower down to the one in hand. One number for both. (A bow with no arrow does not
@@ -104,13 +92,11 @@ export const BERSERK_FACTOR = 2;
  */
 export const NO_AMMO_DAMAGE_FACTOR = 0.5;
 
-// --- The style cycle ------------------------------------------------------------------------
-
 /** A good matchup deals 25 % more, a bad one 25 % less. */
 const MATCHUP_DAMAGE_SHIFT = 0.25;
 
 /**
- * Combat matchup table, a four-way cycle (owner-locked):
+ * Combat matchup table, a four-way cycle:
  * Melee > Ranged > Magic > Stealth > Melee. Opposite pairs (Melee–Magic,
  * Ranged–Stealth) are even, so each style has one favoured and one
  * unfavoured matchup.
@@ -140,11 +126,9 @@ export function matchupMultiplier(attackerType, defenderType) {
     return 1 + rpsOutcome(attackerType, defenderType) * MATCHUP_DAMAGE_SHIFT;
 }
 
-// --- Enemies: the level table ---------------------------------------------------------------
-
 /**
- * What an enemy of a level has before the author changes anything (the CMS will fill these and
- * let any be overridden). Tuned so an even fight, a hero with their tier's
+ * What an enemy of a level has before the author changes anything (the CMS fills these and
+ * lets any be overridden). Tuned so an even fight, a hero with their tier's
  * normal-speed weapon against an enemy of their own level, lasts 10+ swings and 30 s or more:
  *   HP      = 20 + level        (10 more than a hero of that level), + 4 per 30 levels
  *   hit     = 1 + 1 per 20 levels
@@ -152,9 +136,8 @@ export function matchupMultiplier(attackerType, defenderType) {
  *   XP      = 10 × 1.065^(level − 1), rounded
  * The worked duels are in `concept_combat.md` ("The level table and weapon tiers"); the weapon tier
  * table is an authoring rule in `docs/reference/CONTENT_PHILOSOPHY.md` (Weapon tiers), not code.
- * ⚠️ The 4 HP per 30 levels stands where 1 armour per 30 levels stood before damage types: without
- * it the even fight at the start of the gold, mythril, adamantine and darkmetal tiers drops under
- * the owner's 10 swings (`CombatRules.test.js` checks every level).
+ * ⚠️ Without the 4 HP per 30 levels the even fight at the start of the gold, mythril, adamantine
+ * and darkmetal tiers drops under 10 swings (`CombatRules.test.js` checks every level).
  */
 const ENEMY_LEVEL_TABLE = Object.freeze({
     HP_BASE: 20,
@@ -181,8 +164,6 @@ export function enemyLevelStats(level) {
     };
 }
 
-// --- The Rules tick -------------------------------------------------------------------------
-
 /**
  * The one clock every lingering effect ticks on ("On Tick"), statuses included: a normal
  * swing's pace, so a Poison stack's 1 a tick reads like a third of a swing per second.
@@ -197,8 +178,6 @@ export const STATUS_STACK_LIMIT = 5;
  * four times it.
  */
 export const SWING_TIME_FACTOR_RANGE = Object.freeze({ min: 0.25, max: 4 });
-
-// --- Regen ----------------------------------------------------------------------------------
 
 /** 1 HP every 10 s, outside fights only: mid-fight only food heals. */
 export const REGEN_CONFIG = {

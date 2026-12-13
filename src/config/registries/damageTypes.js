@@ -67,9 +67,9 @@ export function damageTypeLabel(id) {
 }
 
 /**
- * The type an untyped weapon hits with, by the style it fights in, so content authored before
- * damage types keeps fighting as it did: swords were the melee weapon, a bow's shot was an arrow, a
- * dagger stabs. Magic takes Fire, the first Elemental type.
+ * The type an untyped weapon hits with, by the style it fights in: Melee slashes as a sword does, a
+ * Ranged shot stabs as an arrow does, Stealth stabs as a dagger does, and Magic takes Fire, the
+ * first Elemental type.
  */
 export const DEFAULT_DAMAGE_TYPE_BY_STYLE = Object.freeze({
     melee: 'slash',
@@ -122,8 +122,6 @@ export function arrowOf(item) {
         damageType: isDamageTypeId(block.damageType) ? block.damageType : DEFAULT_ARROW_DAMAGE_TYPE
     };
 }
-
-// --- Enemy resistances and weaknesses --------------------------------------------------------
 
 /**
  * The steps an enemy's resistance may take: resist 25, 50 or 100 %, weak 25 or 50 %, and

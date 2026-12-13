@@ -5,9 +5,8 @@
 // The model in two layers:
 //
 //  - **Categories** are what an ITEM declares via its `equipSlot` field
-//    (hand / hat / chest / gloves / boots / cape / trinket / food / drink /
-//    consumable). An item knows
-//    what kind of thing it is.
+//    (the table in `equipmentCategories.js`). An item knows what kind of
+//    thing it is.
 //  - **The grid** is what a HERO carries: nine generic slots, any item
 //    in any slot. What constrains a loadout is the per-category cap,
 //    never the slot's position.

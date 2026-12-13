@@ -33,9 +33,8 @@ import { enemyMovesOf } from './enemyMoves.js';
  *
  * ## Drops
  * Not here. A kill is a cycle, so a kill's loot is the cycle's output:
- * `BoardCombat` resolves it from the Token's `config.outputs`, which already
- * carry the `{ itemId, chance, minQty, maxQty }` shape the old inline drop
- * table used. One drop mechanism for the whole board, and the economy
+ * `BoardCombat` resolves it from the Token's `config.outputs`, in the
+ * `{ itemId, chance, minQty, maxQty }` shape. One drop mechanism for the whole board, and the economy
  * simulator can price a Bear the same way it prices a Forest.
  */
 
@@ -60,13 +59,13 @@ export function isEnemyDef(def) {
 export const ENEMY_OVERRIDE_FIELDS = Object.freeze(['hp', 'hit', 'speed', 'xp', 'dodge', 'accuracy', 'critChance']);
 
 /**
- * Numbers older content may still carry that the game no longer reads: flat armour and Pierce
- * gave way to damage types (the Armoured kind is a Slash, Crush and Stab resistance now). The audits name them.
+ * Numbers older content may still carry that the game does not read: flat armour and Pierce
+ * (damage types do their work; the Armoured kind is a Slash, Crush and Stab resistance). The audits name them.
  */
 export const RETIRED_ENEMY_FIELDS = Object.freeze(['armor', 'pierce']);
 
 /**
- * Marks older content may still carry that the game no longer reads: `boss` (a boss is what a boss
+ * Marks older content may still carry that the game does not read: `boss` (a boss is what a boss
  * camp spawns), `hostile` (an enemy fights only a hero sent at it), `budgetScale` (the level table
  * fills the numbers) and `traits` (kinds are traits). The audits name them.
  */

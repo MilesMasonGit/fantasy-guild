@@ -38,13 +38,10 @@ const NO_STAR_COINS = 'no Guild Hall star touches coins';
  * * `deterministic` — `{ type, bucket, value }`, always applies, resolved
  *   through the three-bucket formula.
  * * `proc` — resolved through the same formula to produce a **percentage**,
- *   then rolled once per cycle. `constants.js` always described these as
- *   chances ("chance for double loot", "chance for failure"); giving them their
- *   own shape stops an author building a modifier that is ambiguous about which
- *   maths path resolves it.
+ *   then rolled once per cycle. Giving chances their own shape stops an author
+ *   building a modifier that is ambiguous about which maths path resolves it.
  */
 
-/** Modifier shapes. */
 export const MODIFIER_SHAPES = {
     DETERMINISTIC: 'deterministic',
     PROC: 'proc',
@@ -106,8 +103,8 @@ export const MODIFIER_BUCKETS = ['flat', 'multiplier', 'percentage'];
  *
  * ## `categories` — what a row's optional narrowing field picks from
  *
- * `ModifierAggregator` has always matched on `mod.target.category`, and two
- * different readers pass two different vocabularies into it:
+ * `ModifierAggregator` matches on `mod.target.category`, and different
+ * readers pass different vocabularies into it:
  *
  * * `'skill'`  — `BoardRunner` passes the Token's `config.skill` on **every**
  *   `resolveAxis` call, so a rule can read *"+10% yield to Mining only"*.
@@ -227,7 +224,6 @@ export const MODIFIER_BUCKETS = ['flat', 'multiplier', 'percentage'];
  * @type {Array<{type: string, label: string, explains: string, shape: string, group: string, hint: string, inverted?: boolean, when: string, scales?: string, fightSides?: string[]}>}
  */
 export const MODIFIER_PALETTE = [
-    // --- Production ---------------------------------------------------------
     {
         type: EFFECT_TYPES.YIELD,
         label: 'Yield',
@@ -444,7 +440,6 @@ export const MODIFIER_PALETTE = [
         hint: 'How strong the effects of drinks, potions and fight elixirs are: a percentage on every number they give (+10% turns +10% Yield into +11%). Pick a kind to strengthen only drinks, potions or fight elixirs.'
     },
 
-    // --- Support ------------------------------------------------------------
     {
         type: EFFECT_TYPES.XP_BONUS,
         reads: { up: (n) => `award ${n} more XP`, down: (n) => `award ${n} less XP` },
@@ -520,7 +515,7 @@ export const MODIFIER_PALETTE = [
         explains: 'A chance one named item comes twice',
         when: 'never',
         scales: 'value',
-        // A chance is a plain number of percent; resolved from a base of 0, so any other bucket is 0.
+        // A chance (here and on every later `flat`-only chance row) is a plain number of percent; resolved from a base of 0, so any other bucket is 0.
         buckets: ['flat'],
         categories: 'item',
         shape: MODIFIER_SHAPES.PROC,
@@ -545,7 +540,6 @@ export const MODIFIER_PALETTE = [
         explains: 'A chance a cycle uses no charge; at 100% the node never depletes',
         when: 'never',
         scales: 'value',
-        // A chance is a plain number of percent; resolved from a base of 0, so any other bucket is 0.
         buckets: ['flat'],
         categories: 'skill',
         shape: MODIFIER_SHAPES.PROC,
@@ -570,7 +564,6 @@ export const MODIFIER_PALETTE = [
         explains: 'A chance nothing is consumed',
         when: 'never',
         scales: 'value',
-        // A chance is a plain number of percent; resolved from a base of 0, so any other bucket is 0.
         buckets: ['flat'],
         categories: 'skillOrCarried',
         shape: MODIFIER_SHAPES.PROC,
@@ -620,7 +613,6 @@ export const MODIFIER_PALETTE = [
         explains: 'A chance a Farming cycle gives ten times its loot',
         when: 'never',
         scales: 'value',
-        // A chance is a plain number of percent; resolved from a base of 0, so any other bucket is 0.
         buckets: ['flat'],
         categories: 'skill',
         skillsOnly: GIANT_HARVEST_SKILLS,
@@ -695,7 +687,6 @@ export const MODIFIER_PALETTE = [
         when: 'never',
         scales: 'value',
         blessing: true,
-        // A chance is a plain number of percent; resolved from a base of 0, so any other bucket is 0.
         buckets: ['flat'],
         categories: 'skill',
         shape: MODIFIER_SHAPES.PROC,
@@ -742,7 +733,6 @@ export const MODIFIER_PALETTE = [
         when: 'never',
         scales: 'value',
         blessing: true,
-        // A chance is a plain number of percent; resolved from a base of 0, so any other bucket is 0.
         buckets: ['flat'],
         shape: MODIFIER_SHAPES.PROC,
         group: 'Blessing',
@@ -901,7 +891,6 @@ export const MODIFIER_PALETTE = [
         explains: 'Loot comes one step up (Copper Ore as Iron Ore)',
         when: 'never',
         scales: 'value',
-        // A chance is a plain number of percent; resolved from a base of 0, so any other bucket is 0.
         buckets: ['flat'],
         categories: 'skill',
         heroOrGuild: true,
@@ -943,7 +932,6 @@ export const MODIFIER_PALETTE = [
         explains: 'A chance to find a Treasure Chest, opened from the Bank',
         when: 'never',
         scales: 'value',
-        // A chance is a plain number of percent; resolved from a base of 0, so any other bucket is 0.
         buckets: ['flat'],
         categories: 'skill',
         heroOrGuild: true,
@@ -1338,7 +1326,6 @@ export const MODIFIER_PALETTE = [
         explains: 'A chance to take an item from the enemy\'s loot',
         when: 'never',
         scales: 'value',
-        // A chance is a plain number of percent; resolved from a base of 0, so any other bucket is 0.
         buckets: ['flat'],
         categories: 'combatStyle',
         heroOnly: true,
@@ -1399,7 +1386,6 @@ export const MODIFIER_PALETTE = [
         hint: 'Moves how many stacks of one status can build up on the hero: -1 means at most 1 fewer (against Venom, say). Pick which status. At 0 stacks it cannot land; stacks already carried are never stripped.'
     },
 
-    // --- Grants -------------------------------------------------------------
     {
         type: EFFECT_TYPES.BONUS_DROP,
         label: 'Bonus Drop',
@@ -1423,27 +1409,6 @@ export const MODIFIER_PALETTE = [
 ];
 
 /**
- * The numeric range a modifier's value may take, decided by its **shape**.
- *
- * ## Why this is here and not in the editor
- * A blanket 0–100 clamp would make a negative value impossible to type — and
- * negatives are the normal case for half this palette.
- * `WORK_TIME` and `INPUT_COST` carry `inverted: true` precisely because a
- * *reduction* is the buff: "−5% work time" is the effect an author wants most
- * often, and the three-bucket formula handles a negative percentage perfectly
- * well.
- *
- * A `proc` is the genuine exception: it resolves to a **chance**, and a
- * negative or above-100 chance is meaningless. So the clamp survives, but as a
- * property of the shape rather than a special case typed into the form. Adding
- * effect #40 needs no editor change: declare its shape and the right bounds
- * follow.
- *
- * `null` means unbounded on that side.
- *
- * @returns {{min: number|null, max: number|null}}
- */
-/**
  * The buckets a row may be authored into.
  *
  * Most effects accept all three. A row that declares `buckets` accepts only
@@ -1454,6 +1419,25 @@ export function bucketsFor(entry) {
     return entry?.buckets || MODIFIER_BUCKETS;
 }
 
+/**
+ * The numeric range a modifier's value may take, decided by its **shape**.
+ *
+ * ## Why this is here and not in the editor
+ * A blanket 0–100 clamp would make a negative value impossible to type — and
+ * negatives are the normal case for half this palette.
+ * `WORK_TIME` and `INPUT_COST` carry `inverted: true` precisely because a
+ * *reduction* is the buff: "−5% work time" is the effect an author wants most
+ * often, and the three-bucket formula handles a negative percentage perfectly
+ * well.
+ *
+ * A `proc` is the exception: it resolves to a **chance**, and a negative or
+ * above-100 chance is meaningless. The clamp is a property of the shape, not a
+ * special case in the form, so a new effect needs no editor change.
+ *
+ * `null` means unbounded on that side.
+ *
+ * @returns {{min: number|null, max: number|null}}
+ */
 export function modifierValueRange(entry) {
     if (entry?.shape === MODIFIER_SHAPES.PROC) return { min: 0, max: 100 };
     return { min: null, max: null };

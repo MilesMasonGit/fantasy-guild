@@ -11,8 +11,8 @@
  *            odds: 0.35 }                              // how often a symbol spot holds one, 0 to 1
  *
  * Every field may be left out: a missing or malformed one is taken from the built-in look of the
- * kit (or, for a kit without one, of the kit's biome), and from the Plains past that. A biome with
- * no `map` at all draws exactly as before the field existed.
+ * kit (or, for a kit without one, of the kit's biome), and from the Plains past that, so a biome
+ * with no `map` at all draws its built-in look.
  *
  * ⚠️ Drawing only: nothing that makes or runs a world reads this field.
  */
@@ -49,7 +49,7 @@ export const MAP_SYMBOL_NAMES = Object.freeze(Object.keys(MAP_SYMBOLS));
 
 const look = (tones, side, symbol, odds, water = false) => Object.freeze({ tones: Object.freeze(tones), side, water, symbol, odds });
 
-/** The looks the painter has always drawn, by kit (the Hall's cell is `hall`). */
+/** The built-in looks, by kit (the Hall's cell is `hall`). */
 export const BUILT_IN_LOOKS = Object.freeze({
     highland: look(['#8f8778', '#7a7366', '#655f54'], '#4d463d', 'peak', 0.45),
     woodland: look(['#55803f', '#47703a', '#3a5f31'], '#4a3a24', 'tree', 0.8),
@@ -102,7 +102,7 @@ export function resolveLook(authored, base = BUILT_IN_LOOKS.plains) {
  * The look of every land the world map can paint, by land (a kit's id; the Hall's cell `hall`):
  * the built-in six, then each kit of the tables with its biome's authored look over the kit's
  * built-in one (or its biome's). A kit with neither is left out, and the painter draws it as the
- * Plains, as it always has.
+ * Plains.
  *
  * @param {object|null} tables normalised world tables (`worldTablesShape.normaliseWorldTables`)
  * @returns {Record<string, {tones: string[], side: string, water: boolean, symbol: Array, odds: number}>}

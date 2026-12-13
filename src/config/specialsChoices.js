@@ -1,4 +1,4 @@
-// the specials' choices the owner rules on (Golden Touch and Refine ruled; Berserk as recommended until ruled): the one place to change
+// the specials' design choices (Refine, Golden Touch, Berserk): the one place to change them
 
 /**
  * Refine: raw loot lands as what its recipe makes, at the recipe's own rate (2 Copper Ore as 1
@@ -35,7 +35,7 @@ export const BERSERK_DOUBLES = Object.freeze({ HITS: 'hits', ALL_TAKEN: 'all-tak
 
 /**
  * Berserk doubles hits only, both ways: the hits the hero lands and the hits landing on them.
- * Statuses, Thorns and rules hurt as before: one rule for both halves.
+ * Statuses, Thorns and rules are not doubled: one rule for both halves.
  */
 export const BERSERK_CHOICE = Object.freeze({
     doubles: BERSERK_DOUBLES.HITS,

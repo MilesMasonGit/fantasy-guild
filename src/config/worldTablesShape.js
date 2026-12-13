@@ -3,8 +3,8 @@
 import { normaliseBiomeTable } from './biomeTerrain.js';
 
 /**
- * The world map is generated from tables the CMS will hold (`data/world.json`, written by Sync;
- * until then the game runs on `worldPlaceholder.js`). One record:
+ * The world map is generated from tables the CMS holds (`data/world.json`, written by Sync; with
+ * no usable file the game runs on `worldPlaceholder.js`). One record:
  *
  * ```
  * {
@@ -55,7 +55,7 @@ import { normaliseBiomeTable } from './biomeTerrain.js';
  *
  * A settled place arrives with no enemies: an old `arrival` block left in the data is ignored.
  *
- * A world no longer hides chests: an old `extras`, `ringValue`, `valueTolerance` or
+ * A world hides no chests: an old `extras`, `ringValue`, `valueTolerance` or
  * `wild.valueGrowth` left in the data is ignored.
  *
  * A kit's old `stone` count is read only while the record has no `biomes` table (`biomeTerrain.js`).

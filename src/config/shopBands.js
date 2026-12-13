@@ -11,8 +11,8 @@ import { coinsOf } from './registries/coinCosts.js';
  * band's:
  *
  * - **The first band** (copies from 1) is the Shop block itself: `shop.price` (items), `shop.coins`
- *   and `shop.coinStep`. A Token with no other band asks this price for every copy, as it always
- *   has when `coinStep` is absent.
+ *   and `shop.coinStep`. A Token with no other band and no `coinStep` asks this price for every
+ *   copy.
  * - **Each later band** is a line of `shop.bands: [{ from, price, coins, coinStep }]`: `from` the
  *   copy it starts at (a whole number of 2 or more), `price` its items `[{ itemId, quantity }]`,
  *   `coins` what its first copy asks, `coinStep` what each further copy in it adds.

@@ -61,8 +61,6 @@ export function laboratoryOf(def) {
     return terms.value;
 }
 
-// --- The curve --------------------------------------------------------------------------------
-
 /** Whether `raw` is a usable mastery XP a study: a whole number from 1. */
 export function isXpPerStudy(raw) {
     const n = Number(raw);
@@ -137,8 +135,6 @@ export function masteryProgressAt(xp, curve) {
     const intoLevel = p - table[level];
     return { level, intoLevel, levelXp, toNext: Math.max(0, levelXp - intoLevel), progress: Math.max(0, Math.min(1, intoLevel / levelXp)) };
 }
-
-// --- The ladder ---------------------------------------------------------------------------------
 
 const NO_STEPS = Object.freeze([]);
 const ladderMemo = new WeakMap();

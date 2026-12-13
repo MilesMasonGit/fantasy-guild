@@ -5,7 +5,7 @@
  *
  * ## The problem this solves
  * A rule needs to name things it did not place: *"deal 1 damage to whoever just
- * harvested me"*. That "whoever" is not a tile and not a filter — it is a
+ * harvested me"*. That "whoever" is not a place and not a filter — it is a
  * **participant in the moment**, and it only exists because a particular kind of
  * thing just happened.
  *
@@ -50,7 +50,7 @@ export const ROLE = Object.freeze({
      * The **neighbouring entity** whose event this was — the Ore Vein that just
      * finished, not the hero who worked it.
      *
-     * Only the adjacency-scoped moments have one. A self-scoped moment's source
+     * Only the nearby-scoped moments have one. A self-scoped moment's source
      * *is* `self`, and saying so twice would be two names for one thing.
      */
     SOURCE: 'source',
@@ -61,10 +61,9 @@ export const ROLE = Object.freeze({
      * One meaning everywhere: on an item it is the monster its hero is
      * fighting, and on a monster's own rule it is that monster.
      *
-     * ⚠️ **Found by HERO, never by tile.** The hero is `actor`, or the
+     * ⚠️ **Found by HERO, never by place.** The hero is `actor`, or the
      * person carrying the rule (`selfHeroId`); the fight is whichever one names
-     * that hero. A tile lookup would break the moment a hero's recorded tile
-     * stops being the tile they fight on. Resolved lazily
+     * that hero, wherever they stand. Resolved lazily
      * inside each verb, so `resolveRoles` below stays free of board code.
      */
     OPPONENT: 'opponent'
@@ -152,7 +151,7 @@ export const AMBIENT_ROLES = Object.freeze([ROLE.SELF]);
  * nobody was around.
  *
  * ## By instance id
- * `self` and `source` are Token **instance ids**, never tiles. `selfPoint` is
+ * `self` and `source` are Token **instance ids**. `selfPoint` is
  * the bearer's mat point, for a bearer that has already left the mat (a rule on
  * its own depletion) — the only way a verb can still measure from it.
  *

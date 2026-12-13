@@ -9,7 +9,7 @@
  * editor renders whatever is declared.
  *
  * ## ⚠️ Only moments that something actually spends on
- * Two moments exist today because two readers exist today.
+ * Two moments exist because two readers exist.
  *
  * ⚠️ `CYCLE_START` has no row on purpose: it is a *firing* moment, and a rule that reacts to it already spends through `on_fire`. A row for it would be a second way to spend once per cycle.
  *
@@ -75,16 +75,14 @@ export function chargeMomentsFor(hasTrigger) {
  * `chargeDelta` either. Giving both a single default would change what shipped
  * content does:
  *
- * * A **firing** rule has always spent 1 when its `chargeDelta` was absent
- *   ("charge burns on service"). Defaulting `on_fire` to anything else
- *   would silently make every triggered Token in the game free to run.
- * * A **per-cycle** rule has never spent anything. Defaulting it to −1 would silently start wearing down every Token
- *   carrying an aura — content the owner authored on the understanding that an
- *   aura is free.
+ * * A **firing** rule with no `chargeDelta` spends 1 ("charge burns on service").
+ *   Defaulting `on_fire` to anything else would make every triggered Token free to run.
+ * * A **per-cycle** rule with no `chargeDelta` spends nothing: an aura is free.
+ *   Defaulting it to −1 would start wearing down every Token carrying an aura.
  *
  * So the default is per moment: firing costs one, everything else costs nothing.
- * An author who wants otherwise writes a number, and an explicit `0` remains
- * distinguishable from a blank exactly as it was.
+ * An author who wants otherwise writes a number, and an explicit `0` stays
+ * distinguishable from a blank.
  */
 export const DEFAULT_CHARGE_DELTA_BY_MOMENT = Object.freeze({
     [CHARGE_MOMENT.ON_FIRE]: -1,
@@ -95,8 +93,8 @@ export const DEFAULT_CHARGE_DELTA_BY_MOMENT = Object.freeze({
  * The moment a statement spends at.
  *
  * Derived from the statement's own shape when unauthored: a rule with a `When`
- * clause fires, and a rule without one does not. That inference is what lets
- * every statement without `chargeWhen` keeps its behaviour.
+ * clause fires, and a rule without one does not, so a statement needs no
+ * `chargeWhen` of its own.
  */
 export function chargeMomentOf(statement) {
     const authored = statement?.chargeWhen;

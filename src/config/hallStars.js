@@ -35,7 +35,7 @@ import { coinsOf } from './registries/coinCosts.js';
  *   (`hallStarOutline.js`). The sky draws no outline over a star.
  * - `opensRing` makes it a ring star: once its first rank is bought the guild may settle that ring of
  *   the world map (a whole number from 2; ring 1 is always open). See `systems/world/ringStars.js`.
- * - `tier` is the tier the owner gives the rank (the ledger prices by it); `price` is what the rank
+ * - `tier` is the rank's authored tier (the ledger prices by it); `price` is what the rank
  *   costs, paid from the Bank, and `coins` the coins it asks beside them (a whole number; absent
  *   is 0, `coinCosts.js`). No star's rules touch coins (Coin Find is `neverOnGuild`).
  */
@@ -76,7 +76,7 @@ export function itemLines(list) {
     return out;
 }
 
-/** A rank's tier: a whole number from 0, or null when the owner has not set one. */
+/** A rank's tier: a whole number from 0, or null when unset. */
 export function tierOf(value) {
     // `Number(null)` is 0: a tier written as null is unset, not the Starter Camp.
     if (value === null || value === undefined || value === '') return null;
@@ -86,7 +86,7 @@ export function tierOf(value) {
 
 /**
  * One rank as the game reads it. `coins` is kept only when above 0, so a sky without coins is
- * written by Sync exactly as before.
+ * written by Sync with no `coins` field.
  */
 export function normaliseRank(raw) {
     const rules = (Array.isArray(raw?.rules) ? raw.rules : []).filter(s => isPlainObject(s) && text(s.keyword));

@@ -3,7 +3,7 @@
 import { expectedOutputQuantity } from './tokenConstants.js';
 
 /**
- * Two item fields the content agent sets in the CMS: `nextTier`, the item a work cycle's line of this
+ * Two item fields set in the CMS: `nextTier`, the item a work cycle's line of this
  * item lands as on a Transmute, and `refinedBy`, the recipe whose first output it lands as under
  * Refine. An item with neither is never transmuted or refined, and draws nothing.
  */

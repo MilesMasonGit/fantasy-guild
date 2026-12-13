@@ -183,8 +183,8 @@ function recipesForStation(skillId, kind = null) {
  * A recipe's `requiresContext`, every entry as `{ tag, minTier, chargeCost }`.
  *
  * ⚠️ **The one reader of `requiresContext`.** The CMS writes a bare tag string
- * (`["anvil"]`) until the author picks a tier, and a reader that reached for
- * `.tag` / `.tag.split` on that crashed the whole game screen. A
+ * (`["anvil"]`) until the author picks a tier, and a reader reaching for
+ * `.tag` / `.tag.split` on that crashes the whole game screen. A
  * bare string is read as that tag at tier 1 costing no charges; an entry with
  * no tag at all (null, `{}`, `""`) is dropped. Every engine and UI reader goes
  * through here rather than touching the raw list.
@@ -253,7 +253,6 @@ export function registerRecipePools(pools, { takeOver = true } = {}) {
  */
 let poolsVersion = 0;
 
-/** The pools' version: see above. */
 export function recipePoolsVersion() {
     return poolsVersion;
 }

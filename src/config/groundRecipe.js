@@ -12,7 +12,7 @@
  * its rivers, and its one-feature menu with weights.
  */
 
-/** Rulings 2 and 6: every terrain at least a tenth of the mat, water at most half. */
+/** Every terrain at least a tenth of the mat, water at most half. */
 export const FLOOR = 0.10;
 export const WATER_CAP = 0.50;
 

@@ -38,29 +38,27 @@ export const TRIGGER_SCOPES = {
     SELF: 'self'
 };
 
+/** The verbs a fight moment runs (`FightMoments`); the editor offers its moments to no other. */
+const FIGHT_MOMENT_KEYWORDS = Object.freeze(['applies', 'deals', 'heals', 'removes']);
+
+/** The verbs a carried rule runs on its hero's moments (`LoadoutMoments`). */
+const CARRIED_KEYWORDS = Object.freeze(['applies', 'deals', 'heals', 'removes', 'grants']);
+
 /**
  * ## ⭐ `roles` — who a moment puts in the room
  *
  * Every row declares the **roles** its event supplies, and a target may only
- * name a role its moment has. That is the whole defence against the targeting
- * vocabulary becoming a query language: an author picking *"a neighbour runs out
- * of charges"* is never offered *"the actor"*, because nobody acted — a Token
- * ran dry. The offer is **absent** rather than present-and-broken.
+ * name a role its moment has (`roleRegistry.js` says why).
  *
  * ⚠️ **A self-scoped row has no `source`.** Its source *is* the Token carrying
  * the rule, which is `self`, and two names for one thing is how a vocabulary
  * starts lying. `ITEM_THRESHOLD` has neither: the Bank is not an entity, and no
  * hero put the item there.
  *
- * ⚠️ **Declared is not present.** A row listing `actor` promises the payload has
- * somewhere to put one, not that anybody was there — an unstaffed passive
- * generator completes cycles with a null hero. `resolveRoles` answers the
- * runtime question; this list answers the authoring one.
+ * ⚠️ **Declared is not present** (`resolveRoles`): a row listing `actor` may still fire
+ * with a null hero.
  *
- * @type {Array<{id: string, event: string, label: string, scopes: string[], roles: string[], hint: string}>}
- */
-/**
- * ⭐ **A moment is a short TAG, not a sentence.**
+ * ## ⭐ A moment is a short TAG, not a sentence
  *
  * These read "On Cycle", not "When this Token's cycle completes".
  *
@@ -72,15 +70,11 @@ export const TRIGGER_SCOPES = {
  * disagree with itself.
  *
  * ⚠️ **The meaning lives in `hint`.** The panel shows
- * both, and typing narrows on both, so the old prose is still how an author
+ * both, and typing narrows on both, so the hint's prose is how an author
  * finds a moment they cannot yet name.
+ *
+ * @type {Array<{id: string, event: string, label: string, scopes: string[], roles: string[], hint: string}>}
  */
-/** The verbs a fight moment runs (`FightMoments`); the editor offers its moments to no other. */
-const FIGHT_MOMENT_KEYWORDS = Object.freeze(['applies', 'deals', 'heals', 'removes']);
-
-/** The verbs a carried rule runs on its hero's moments (`LoadoutMoments`). */
-const CARRIED_KEYWORDS = Object.freeze(['applies', 'deals', 'heals', 'removes', 'grants']);
-
 export const TRIGGER_EVENTS = [
     {
         id: 'CYCLE_COMPLETE',
@@ -109,7 +103,7 @@ export const TRIGGER_EVENTS = [
          * only, so a Token could hear a *neighbour* run out and never itself.
          *
          * ⚠️ **The charge ledger is already closed when this fires.**
-         * `destroyToken` empties the tile before publishing, so the bearer is a
+         * `destroyToken` takes it off the mat before publishing, so the bearer is a
          * discarded instance with zero charges left. `settled` says so, and
          * `fireStatement` reads it: a statement on this moment neither pays a
          * charge nor is gated on having one. Without that, every rule here would
@@ -271,16 +265,16 @@ export const TRIGGER_EVENTS = [
          * ⭐ **The moment a live effect recurs on.**
          *
          * The mechanism behind every damage-over-time effect: an effect sitting
-         * on somebody fires this every five seconds until it expires. It is what
+         * on somebody fires this every `STATUS_TICK_INTERVAL_MS` (3 s) until it expires. It is what
          * lets Poison be an ordinary library entry rather than a special kind of
          * thing.
          *
          * ⚠️ **Supplies only `self`, and `self` is the PERSON carrying it** —
-         * not a tile, and not whoever applied it. A rule that ticks knows who it
+         * not a Token, and not whoever applied it. A rule that ticks knows who it
          * is on; it does not know who put it there, because that hero may be
          * dead, elsewhere, or never have existed.
          *
-         * ⚠️ Not offered on the adjacency scopes: an effect carried by a person
+         * ⚠️ Not offered on the reach scopes: an effect carried by a person
          * has no neighbours.
          *
          * ⚠️ **No bus event** (`event: null`): `LiveEffects` fires its statements itself.
@@ -290,9 +284,8 @@ export const TRIGGER_EVENTS = [
         event: null,
         /**
          * ⚠️ Phrased to follow the word **"When"**, because every moment's label
-         * does. "Every few seconds, while carried" read as *"When every few
-         * seconds, while carried, deals 2 damage…"* — the label was written as a
-         * standalone heading and the sentence is not a heading.
+         * does: a standalone heading ("Every few seconds, while carried") would read
+         * *"When every few seconds, while carried, deals 2 damage…"*.
          */
         label: 'On Tick',
         scopes: [TRIGGER_SCOPES.SELF],
@@ -365,11 +358,9 @@ export const TRIGGER_EVENTS = [
         /**
          * The Sigil's case: "Stone exists anywhere".
          *
-         * There is no per-item "X was produced" event, only the coarse
-         * `inventory_updated`. Rather than build item-specific board events, a
-         * globally-scoped trigger subscribes to that and evaluates its own
-         * author-specified item + threshold each time it fires. Cheap, and it
-         * needed no new engine event plumbing.
+         * The Bank has no per-item event, only the coarse `INVENTORY_UPDATED`: a
+         * globally-scoped trigger subscribes to that and checks its own
+         * author-specified item and threshold each time it fires.
          */
         id: 'ITEM_THRESHOLD',
         roles: [ROLE.SELF],

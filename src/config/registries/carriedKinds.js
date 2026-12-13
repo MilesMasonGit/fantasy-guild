@@ -8,7 +8,7 @@
  *
  * `food` and `drink` are the loadout's own categories (`equipmentCategories.js`); `potion` and
  * `elixir` the doses' (`consumableRule.DOSE`); `ammo` (an arrow a Ranged hero shoots, a Mote a mage burns, a Kunai thrown) and `bait` (what
- * a hero fishes with) are named here for the first time.
+ * a hero fishes with) are named here.
  *
  * ⚠️ These ids sit in a rule's `category` beside skill ids and item ids, so none may ever equal one.
  */

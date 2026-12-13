@@ -4,29 +4,28 @@
  * The destinations a `Spawns` rule may choose from.
  *
  * ## ⭐ Why this is a vocabulary and not a fallback rule
- * The obvious implementation is "put it on the bearer's tile; if that is taken,
+ * The obvious implementation is "put it on the bearer's spot; if that is taken,
  * find the nearest free one". That works, and it hides the most important part
  * of the behaviour from the person authoring it — *"nearest"* becomes a rule the
  * author cannot see, cannot predict and cannot change.
  *
  * Make it a **choice** from a short list. An author picks where it lands, the
- * says which, and there is no hidden fallback anywhere.
+ * sentence says which, and there is no hidden fallback.
  *
  * ## ⚠️ Locations, not entities
- * This is the one place in the grammar that names a **tile** rather than a
- * thing standing on one. Filters select entities and always will; a spawn needs
- * somewhere to put something, and an empty tile is not an entity. Keeping that
- * in its own small vocabulary is what stops "empty tile" leaking into the filter
- * system, where every existing filter would then need an answer for a tile that
- * holds nothing.
+ * This is the one place in the grammar that names a **spot** rather than a
+ * thing standing on one. Filters select entities; a spawn needs somewhere to put
+ * something, and an empty spot is not an entity. Keeping that in its own small
+ * vocabulary is what stops "empty spot" leaking into the filter system, where
+ * every filter would then need an answer for a spot that holds nothing.
  */
 
 export const PLACEMENT = Object.freeze({
-    /** Replace whatever is on the bearer's own tile. The death-drop case. */
+    /** Replace the bearer where it stands. The death-drop case. */
     HERE: 'here',
-    /** The closest tile with nothing on it. */
+    /** The closest free spot. */
     NEAREST_FREE: 'nearest_free',
-    /** Any free tile, chosen at random. */
+    /** Any free spot, chosen at random. */
     RANDOM_FREE: 'random_free'
 });
 
@@ -56,7 +55,7 @@ export function getPlacement(id) {
     return PLACEMENTS.find(p => p.id === id) || null;
 }
 
-/** The placement a statement uses. Absent means the bearer's own tile. */
+/** The placement a statement uses. Absent means the bearer's own spot. */
 export function placementOf(payload) {
     return getPlacement(payload?.placement) ? payload.placement : PLACEMENT.HERE;
 }

@@ -4,9 +4,8 @@ import { DatabaseManager } from '../DatabaseManager.js';
 import { normaliseRenames } from '../renameTable.js';
 
 /**
- * The renames the CMS has recorded, read from `data/renames.json` (shape: `renameTable.js`). The
- * file is absent until a Sync first records one: the table is then empty and a save loads with
- * the ids it holds.
+ * The renames the CMS has recorded, read from `data/renames.json` (shape: `renameTable.js`). With
+ * no file the table is empty and a save loads with the ids it holds.
  *
  * ⚠️ Never hand-edit `data/renames.json`: the CMS's Sync writes it, adding to what it holds.
  */
