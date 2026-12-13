@@ -30,6 +30,7 @@ import { primeGroundSheets, resetGroundSheets, groundSheetPaths } from '../ui/co
 import { setDrawn, resetDrawSwitches } from '../ui/dev/perf/drawSwitches.js';
 import * as fixtures from '../../bench/fixtures.mjs';
 import './fixtures/testTokens.js';
+import { FULL_SWEEPS, sweep } from './fixtures/sweeps.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
     notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
@@ -330,11 +331,12 @@ describe('⭐ never per frame', () => {
 });
 
 describe('⭐ one ground pixel is a whole number of Token pixels', () => {
-    it('⭐ the canvas holds one pixel per groundPixel() × boardScaleAt(fit) mat units, for every fit from 0.5 to 1.6', () => {
+    // Every day the fits in steps of 0.05, both ends included; every step of 0.01 with FG_FULL_SWEEPS=1.
+    it(`⭐ the canvas holds one pixel per groundPixel() × boardScaleAt(fit) mat units, for ${FULL_SWEEPS ? 'every fit' : 'fits in steps of 0.05'} from 0.5 to 1.6`, () => {
         expect(GroundScreen.groundPixel()).toBe(2);
         vi.useFakeTimers();
         const { container, setFit } = mountMat(0.5);
-        for (let i = 0; i <= 110; i++) {
+        for (let i = 0; i <= 110; i += sweep(5, 1)) {
             const fit = Math.round((0.5 + i * 0.01) * 100) / 100;
             setFit(fit);
             settle(260);
@@ -348,8 +350,8 @@ describe('⭐ one ground pixel is a whole number of Token pixels', () => {
             expect(canvas.style.imageRendering).toBe('pixelated');
         }
         expect(plans).toHaveBeenCalledTimes(1);
-    // 111 screen passes, each drawing the generated grass's details: about 3 s alone, more beside
-    // the rest of the suite.
+    // Up to 111 screen passes, each drawing the generated grass's details: about 3 s alone, more
+    // beside the rest of the suite.
     }, 20000);
 
     it('⭐ pixels outside the mat\'s rounded corners are clear in the picture put on the canvas', () => {
