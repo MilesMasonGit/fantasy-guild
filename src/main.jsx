@@ -1,16 +1,12 @@
-// Main Entry Point
-
 import './tailwind.css';
 import './styles/main.css';
 import './styles/components.css';
 
-// === Core React & Rendering ===
 import { createRoot } from 'react-dom/client';
 import ReactRoot from './ui/ReactRoot.jsx';
 import { ErrorBoundary } from './ui/components/base/ErrorBoundary.jsx';
 import { installDrawingPause } from './ui/drawingPause.js';
 
-// === System Orchestration ===
 import { EngineBootstrap } from './systems/core/EngineBootstrap.js';
 import * as EventClock from './systems/events/EventClock.js';
 import { EventBus } from './systems/core/EventBus.js';
@@ -27,9 +23,6 @@ import { ENGINE_EVENTS } from './systems/core/engineEvents.js';
  */
 const bootMark = (step) => performance.mark(`fg:boot:${step}`);
 
-/**
- * Bootstrap Lifecycle
- */
 document.addEventListener('DOMContentLoaded', async () => {
     bootMark('pageReady');
     const app = document.getElementById('app');
@@ -40,14 +33,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     logger.info('main', 'Tabletop Guild Initializing...');
 
-    // Prevent default browser context menu globally for game/desktop feel
+    // No browser context menu: the game is a desktop app. Text fields keep theirs.
     document.addEventListener('contextmenu', (e) => {
-        // Allow text input / textarea inspect if needed, otherwise prevent default
         if (e.target?.tagName === 'INPUT' || e.target?.tagName === 'TEXTAREA') return;
         e.preventDefault();
     });
 
-    // 1. Initialize Asset Pipeline
     // Art preload runs concurrently with engine setup; the React mount below
     // gates on the critical subset so first paint never shows sprite pop-in.
     const artReady = preloadGameArt();
@@ -55,7 +46,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     // (`scripts/spriteFx.mjs`). A small file; failure only means no effects.
     const fxReady = loadSpriteFxManifest();
 
-    // 2. Initialize Core Management Layers
     // SettingsManager must load stored settings BEFORE SaveManager reads the
     // autosave interval from it.
     SettingsManager.init();
@@ -64,18 +54,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     // The desktop build's save files, read before the slot screen shows them.
     const savesReady = SaveManager.loadSaveFiles();
 
-    // 3. The engine as one object, for the console (`window.Game`, dev builds). The UI imports
-    //    the engine's modules itself.
+    // The engine as one object, for the console (`window.Game`, dev builds). The UI imports
+    // the engine's modules itself.
     const engine = EngineBootstrap.getEngine();
 
-    // 4. Configure Development Environment (Debug Hooks)
     if (import.meta.env.DEV) {
         window.Game = engine;
         window.GameState = engine.GameState;
         logger.debug('main', 'DEBUG: window.Game and window.GameState exposed.');
     }
 
-    // 5. Initialize UI / Typography / Sound Preferences
     const fontPref = SettingsManager.get('ui.fontFamily') || 'silkscreen';
     document.body.dataset.font = fontPref;
     const allCapsPref = SettingsManager.get('ui.allCaps') !== false;
@@ -91,7 +79,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     });
 
-    // 6. Initialize Interaction & Registry Overlays
     EngineBootstrap.init();
     // Events land in the game; the engine leaves them off for the tests and the bench.
     EventClock.setEnabled(true);
@@ -100,15 +87,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     // A hidden or minimised window stops drawing the mat; the game keeps ticking.
     installDrawingPause();
 
-    // 7. Mount the React UI Engine (gated on critical art being warm)
     await Promise.all([artReady, fxReady, savesReady]);
     bootMark('artReady');
     const reactRootEl = document.getElementById('react-root');
     if (reactRootEl) {
         const root = createRoot(reactRootEl);
-        // The last-resort boundary. Everything that matters is
-        // already covered by its own named boundary inside ReactRoot; this
-        // one only catches whatever isn't under a named surface yet.
+        // The last-resort boundary: everything that matters has its own named boundary inside
+        // ReactRoot; this one catches whatever isn't under a named surface.
         root.render(
             <ErrorBoundary label="App">
                 <ReactRoot />
@@ -125,7 +110,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         import('./ui/dev/perf/perfHarness.js').then(m => m.installPerf());
     }
 
-    // Dismiss the boot splash now that the UI is mounted over warm art.
     const splash = document.getElementById('boot-splash');
     if (splash) {
         splash.style.opacity = '0';
