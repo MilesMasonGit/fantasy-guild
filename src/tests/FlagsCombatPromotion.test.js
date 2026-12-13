@@ -1,7 +1,6 @@
 import { describe, it, expect, beforeEach, beforeAll, afterAll, vi } from 'vitest';
 import './fixtures/testTokens.js';
 import { GameState } from '../state/GameState.js';
-import { loadSavedState } from '../systems/core/LoadedState.js';
 import * as BoardState from '../systems/board/BoardState.js';
 import * as Placement from '../systems/board/Placement.js';
 import * as Movable from '../systems/board/Movable.js';
@@ -14,7 +13,6 @@ import * as Flags from '../systems/board/Flags.js';
 import * as NotificationSystem from '../systems/core/NotificationSystem.js';
 import { applyDefeatPenalties } from '../systems/combat/DefeatPenalties.js';
 import { LootSystem } from '../systems/combat/LootSystem.js';
-import { migrateState } from '../systems/core/SaveMigration.js';
 import { EventBus } from '../systems/core/EventBus.js';
 import { BOARD_EVENTS } from '../systems/board/boardEvents.js';
 import * as Banners from '../systems/notifications/banners.js';
@@ -370,31 +368,5 @@ describe('⭐ a Promotion Token is nothing a hero works', () => {
 
         expect(workTileOf('h1')).toBeNull();
         expect(Flags.orderRefusal('h1', academy)).toEqual({ reason: Flags.ORDER_NOTHING });
-    });
-});
-
-describe('⭐ an old save’s Disallow mark is dropped on load', () => {
-    beforeEach(() => {
-        GameState.state.heroes = [logger('h1')];
-    });
-
-    it('the Token loads without it, and a hero ordered there works it', async () => {
-        put(14, 'fixture_producer');
-        put(15, 'fixture_enemy');
-        // What the retired Disallow mode wrote on a Token.
-        tokenAt(14).disallowed = true;
-        tokenAt(15).disallowed = true;
-
-        const saved = JSON.parse(JSON.stringify(GameState.serialize()));
-        expect(saved.state.board.tokens[idAt(14)].disallowed).toBe(true);
-        loadSavedState(migrateState(saved.state, saved.version));
-
-        const reloaded = tokenAt(14);
-        expect('disallowed' in reloaded).toBe(false);
-        expect('disallowed' in tokenAt(15)).toBe(false);
-        expect(Flags.orderRefusal('h1', reloaded)).toBeNull();
-        expect(Orders.orderAt('h1', C(14)).success).toBe(true);
-        run(100);
-        expect(workTileOf('h1')).toBe(14);
     });
 });
