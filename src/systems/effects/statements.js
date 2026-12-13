@@ -335,8 +335,8 @@ export function firingChanceOf(statement) {
  * Whether a statement's firing chance (`firingChanceOf`) comes up, wherever the rule runs: on a
  * Token, a fight moment, a carried item or a lingering effect.
  *
- * ⚠️ A statement that always fires draws nothing, so content without a chance consumes exactly the
- * random numbers it did before chances existed (the bench seeds and counts `Math.random`).
+ * ⚠️ A statement that always fires draws nothing, so content without a chance never shifts the
+ * random stream (the bench seeds and counts `Math.random`).
  */
 export function rolledToFire(statement, random = Math.random) {
     const chance = firingChanceOf(statement);
@@ -344,17 +344,17 @@ export function rolledToFire(statement, random = Math.random) {
 }
 
 /**
- * The palette entries a keyword offers (`hasTrigger` is currently unused). `onToken`: the rules
+ * The palette entries a keyword offers (`hasTrigger` is unused). `onToken`: the rules
  * are a Token's (or a library effect a Token names).
  */
 export function paletteForKeyword(keywordId, hasTrigger, { onToken = false } = {}) {
     if (keywordId === KEYWORD.PROVIDES) {
         // Provides changes a number; the item-carrying shapes have their own keywords (Grants,
         // Converts), so offering them here would be two ways to author one thing.
-        // A retired row (flat Armor, Pierce) still reads, but is never offered; a guild-only row (Wound
+        // A retired row (Camp Reach) still reads, but is never offered; a guild-only row (Wound
         // Time) is a Guild Hall star's, and on a Token or an item it reaches nobody; a hero-or-guild
         // row (Salvage) reaches nobody from a Token, unless a building in reach lends it (Regen). A
-        // pending row has no reader yet: offered, it would be authored and do nothing.
+        // row marked `pending` has no reader: offered, it would be authored and do nothing.
         return MODIFIER_PALETTE.filter(e => !e.retired && !e.pending && !e.guildOnly && !(onToken && e.heroOrGuild && !e.lentInReach)
             && (e.shape === 'deterministic' || e.shape === 'proc'));
     }
@@ -467,8 +467,7 @@ export function makeStatement(keywordId, data = {}) {
         /**
          * Who the statement acts on, as a role rather than a Token filter. Only the keywords
          * that act on a participant carry one; everything else aims with `to` and `reach`.
-         */
-        /**
+         *
          * ⚠️ The default target is per keyword: `Restores` and `Transforms` resolve a TOKEN from
          * the role, so defaulting to the hero would leave an unstaffed Token unable to transform
          * or repair itself.
@@ -604,8 +603,7 @@ export function getProvidedTagsWithTiers(def, isPaid = null) {
 /**
  * Whether a Token still carries the retired shape and therefore does nothing.
  *
- * Both the old container names count: `effectBlocks` was the array, and `buff`
- * was the single-block form that preceded it.
+ * Both old container names count: `effectBlocks` (an array) and `buff` (a single block).
  */
 export function hasRetiredEffectData(def) {
     if (Array.isArray(def?.effectBlocks) && def.effectBlocks.length) return true;

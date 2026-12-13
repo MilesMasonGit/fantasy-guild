@@ -121,7 +121,7 @@ function allBearers() {
 
 /**
  * A landing's strength (Strong Drink): a factor of 0 or more, or null for none (1, absent, not a
- * number). An instance stores one only when it is not null, so a save without Strong Drink is as it was.
+ * number). An instance stores one only when it is not null, so a save without Strong Drink is unchanged.
  */
 function boostOf(value) {
     const n = Number(value);
@@ -574,7 +574,7 @@ function instanceStatements(instance, entry) {
  * What a carried effect contributes continuously: modifiers with a lifetime (an elixir, a drink).
  *
  * ⚠️ The combat axes go on the aggregator; the board axes are read live by `resolveAxis`.
- * Live effects follow whichever road their axis already travels, so no reader had to learn
+ * Live effects follow whichever road their axis already travels, so no reader needs to know
  * about them. `at`: see {@link liveStatements}.
  */
 export function modifierStatements(hero, at = undefined) {
