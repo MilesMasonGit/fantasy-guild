@@ -21,7 +21,7 @@ export const TOKEN_GAP = 128;
 export const REGION_TOKENS = 6;
 
 /**
- * The terrain each gathering skill's natural nodes stand on (owner): veins and stone nodes on Stone; trees, crops
+ * The terrain each gathering skill's natural nodes stand on: veins and stone nodes on Stone; trees, crops
  * and herbs on Grass; fish in Water. A node of another skill (a Wishing Well) has none. On a ground by shares a
  * node stands on its own terrain while there is room there, else on any dry ground, and the place's shares of
  * the terrains lean how much work each skill gets (`cellMat.js`).
@@ -74,7 +74,7 @@ export const RECIPE = Object.freeze({
 });
 
 /**
- * Edge style B, ragged coves (the owner's pick), held to two cells: one set of noises for water and the dry edges
+ * Edge style B, ragged coves, held to two cells: one set of noises for water and the dry edges
  * alike, added to a region's field (positive inside, about the distance to its outline). A region's noise is
  * scaled to its size (`k`, its radius over `ref`): its strength by k (between `k`'s two numbers), its cells by k up
  * to `kCell`. `warp` pushes the whole outline about (cell, how far); each octave adds value noise (cell, strength,
@@ -88,7 +88,7 @@ export const EDGE_STYLE = Object.freeze({
 });
 
 /**
- * A river on the new ground is ordinary water (`RiverWater.js`, the owner's pick from the rivers research):
+ * A river on the new ground is ordinary water (`RiverWater.js`):
  * - `spacing`: its course as dense points this far apart.
  * - `width`: its width's wander along it, a noise of this cell taking or adding up to half the second number of its
  *   half-width.

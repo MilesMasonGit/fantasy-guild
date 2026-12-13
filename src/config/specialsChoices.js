@@ -15,7 +15,7 @@ export const REFINE_CHOICE = Object.freeze({
 export const GOLDEN_TOUCH_SELLS = Object.freeze({ SURE: 'sure', ALL_BUT_RARE: 'all-but-rare', ALL: 'all' });
 
 /**
- * Golden Touch sells every line of a cycle's loot but Rare Loot (owner): seeds and side finds turn to
+ * Golden Touch sells every line of a cycle's loot but Rare Loot: seeds and side finds turn to
  * coins too, so a Field worked under it may run out of seed; the Rare Loot find stays an item.
  */
 export const GOLDEN_TOUCH_CHOICE = Object.freeze({

@@ -47,7 +47,7 @@ import { normaliseBiomeTable } from './biomeTerrain.js';
  * a slot with `item` asks for that item. A skill slot's `skill` is a skill id, `line` (the cell's
  * line's skill) or `specialty` (the cell's specialty).
  *
- * A ring's `camps` each stand in at least one cell of that ring in every world (owner: every Live
+ * A ring's `camps` each stand in at least one cell of that ring in every world (every Live
  * enemy has a guaranteed place), in a cell of one of its `kits` where the ring has one, else of a kit
  * naming the camp; wild rings add copies through the kits.
  *
@@ -65,7 +65,7 @@ import { normaliseBiomeTable } from './biomeTerrain.js';
 
 export const WORLD_TABLES_VERSION = 1;
 
-/** Rings 1 to 3 follow the strict rules; from ring 4 outward generation is wild (owner). */
+/** Rings 1 to 3 follow the strict rules; from ring 4 outward generation is wild. */
 export const STRICT_RINGS = 3;
 
 /** One wedge per hex side. */
@@ -395,7 +395,7 @@ export const PLACE_PRICE_GROWTH_DEFAULT = DEFAULTS.placePriceGrowth;
 
 /**
  * What a ring's price is multiplied by for a place settled after `before` others of that ring: the
- * growth to that power (owner: each further place costs a quarter more). The level asked is not.
+ * growth to that power (each further place costs a quarter more). The level asked is not.
  */
 export function placePriceFactor(tables, before) {
     const growth = finite(tables?.placePriceGrowth) && tables.placePriceGrowth >= 1 ? tables.placePriceGrowth : DEFAULTS.placePriceGrowth;

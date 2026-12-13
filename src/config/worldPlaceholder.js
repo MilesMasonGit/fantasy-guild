@@ -1,9 +1,9 @@
 // The world tables until the CMS holds them: placeholder content from today's Tokens
 
 /**
- * ⚠️ PLACEHOLDER. The owner ruled that the world's content (which origins sit in which ring of each
- * wedge, the kits, the prices) comes through the ledger as a CMS pack (brief 330
- * W6). Until `data/world.json` exists the game generates from these tables, so the machinery runs
+ * ⚠️ PLACEHOLDER. The world's content (which origins sit in which ring of each
+ * wedge, the kits, the prices) comes through the ledger as a CMS pack.
+ * Until `data/world.json` exists the game generates from these tables, so the machinery runs
  * on something readable. Every number here is a stand-in; nothing here is a design decision.
  *
  * Today's Tokens fill what they can: Herbs has one herb, Arcane has nothing yet, and Waters has no
@@ -65,7 +65,7 @@ export const PLACEHOLDER_WORLD_TABLES = Object.freeze({
     keys: { 1: [], 2: ['token_iron_ore_vein', 'token_fir_tree'], 3: [] },
     // Each kit covers most skills in its own balance, four and a half heroes' work (a specialty
     // may add one), on its own ground;
-    // Highland leans to stone, Riverside to water (owner). Creatures spread by biome.
+    // Highland leans to stone, Riverside to water. Creatures spread by biome.
     kits: [
         {
             id: 'highland', name: 'Highland', biome: 'mountain',

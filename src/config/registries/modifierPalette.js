@@ -63,9 +63,6 @@ export const MODIFIER_SHAPES = {
      * Two item lists rather than one: `{ consumes: [...], produces: [...] }`.
      *
      * Only meaningful inside a triggered block — see `EFFECT_TYPES.CONVERT`.
-     * Entries carrying `triggeredOnly` are hidden from the palette until the
-     * block has a trigger, so the CMS cannot offer an action the runtime would
-     * never fire.
      */
     CONVERT: 'convert'
 };
@@ -677,7 +674,7 @@ export const MODIFIER_PALETTE = [
 
     // --- Blessings -------------------------------------------------------
     //
-    // Faith's shrines carry these (owner, 2026-11-25: effects no building gives); `blessing` lets
+    // Faith's shrines carry these (effects no building gives); `blessing` lets
     // the content audit name one on a Token that is not a shrine. A shrine may give Refresh too
     // (Nature's Blessing), which buildings also give, so it is no blessing of its own.
     {

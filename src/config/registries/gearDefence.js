@@ -27,7 +27,7 @@ import { getCategoryDef, CATEGORY_KINDS } from './equipmentCategories.js';
 /** The most a single line may say, either way; the audit names anything outside it. */
 export const GEAR_RESIST_LINE_MAX = 99;
 
-/** No hero's best stack may reach this in any type (owner: no cap, small numbers instead). */
+/** No hero's best stack may reach this in any type (no cap: small numbers instead). */
 export const GEAR_RESIST_STACK_LIMIT = 100;
 
 /** Whether an item is worn gear: anything whose category's kind is gear (`equipmentCategories.js`). */

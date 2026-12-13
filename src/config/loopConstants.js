@@ -11,8 +11,8 @@ export const TICK_INTERVAL_MS = 100;
  * `TimeManager.update()`; anything past it is caught up (`CatchUp`) rather
  * than discarded.
  *
- * **Why 1000 ms.** `BoardRunner.tick` floors every work cycle at
- * `Math.max(1000, …)` and completes **at most one** cycle per tick, so a tick
+ * **Why 1000 ms.** Every work cycle is floored at 1000 ms (`workTime.js`) and
+ * `BoardRunner.tick` completes **at most one** cycle per tick, so a tick
  * carrying more than 1000 ms of game time cannot be fully credited to the board.
  *
  * It is also 10× a normal frame, which is ample headroom for a slow machine, a
@@ -82,7 +82,7 @@ export const WORK_POTION_CYCLES = 25;
 
 /**
  * How many work cycles one scroll lasts, and how many fights one combat scroll does. One number for
- * every scroll, counted as a drink's and an elixir's are (owner 2026-12-02); the balancer may size
+ * every scroll, counted as a drink's and an elixir's are; the balancer may size
  * them apart from the drinks'.
  */
 export const SCROLL_CYCLES = DRINK_CYCLES;
@@ -91,7 +91,7 @@ export const SCROLL_FIGHTS = ELIXIR_FIGHTS;
 /**
  * The most that stacked speed-ups may cut from a time: 0.8 means a time never falls below a fifth
  * of itself (a 5 minute regrow never goes below 1 minute, a 10 s vein never below 2 s). One number
- * for every speed-up, work time and grow time alike, read by `TileModifiers.floorSpeedUp`. A
+ * for every speed-up, work time and grow time alike, read by `workTime.floorSpeedUp` (and by `supportLinks` and the stacking audit, `effectStackRule`). A
  * slow-down is never capped.
  */
 export const MAX_SPEED_UP_CUT = 0.8;

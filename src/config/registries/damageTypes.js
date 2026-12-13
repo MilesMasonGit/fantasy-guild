@@ -126,7 +126,7 @@ export function arrowOf(item) {
 // --- Enemy resistances and weaknesses --------------------------------------------------------
 
 /**
- * The steps an enemy's resistance may take (owner): resist 25, 50 or 100 %, weak 25 or 50 %, and
+ * The steps an enemy's resistance may take: resist 25, 50 or 100 %, weak 25 or 50 %, and
  * weak 100 % so a line can undo a kind's resistance and more (the Crab's Crush −100 on top of
  * Armoured's 50 is weak 50 %). Stored signed, a weakness negative: `resistances: { slash: 50, crush: -50 }`.
  */

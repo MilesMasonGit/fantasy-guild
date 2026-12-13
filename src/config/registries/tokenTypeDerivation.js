@@ -102,7 +102,7 @@ export function deriveTokenType(def) {
     if (has(KEYWORD.ACTS_AS)) return { type: 'context', why: 'it acts as a tool for its neighbours' };
 
     // An authored Market that does not actually sell anything. Preserved rather
-    // than demoted behind the owner's back, but the warning now names the fix.
+    // than demoted silently; the warning names the fix.
     if (def.tokenType === 'market') {
         return {
             type: 'market',

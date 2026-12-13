@@ -27,7 +27,7 @@ export function areaBannerLabel(id) {
 }
 
 /**
- * The banner a Region shows when nothing picked one, by its main biome (owner, 2026-10-20: one
+ * The banner a Region shows when nothing picked one, by its main biome (one
  * default per biome). A biome missing here, or a Region with none, shows the fallback.
  */
 export const DEFAULT_BANNER_BY_BIOME = Object.freeze({
