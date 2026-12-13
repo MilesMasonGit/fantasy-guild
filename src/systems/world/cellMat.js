@@ -1,6 +1,6 @@
 // what a world cell's mat holds: its kit's work, its specialty's better things, its chests and its wild oddness (pure)
 
-import { STRICT_RINGS, heroTokensOf, kitById, lineById, KIT_BIOME, DEFAULT_BIOME, kitBiome } from '../../config/worldTablesShape.js';
+import { STRICT_RINGS, heroTokensOf, kitById, lineById, KIT_BIOME, kitBiome } from '../../config/worldTablesShape.js';
 import { biomeRow, rollBiomeTerrain } from '../../config/biomeTerrain.js';
 import { mulberry32, seedFromText } from '../atlas/seededRandom.js';
 import { apportion } from '../atlas/Budget.js';
@@ -62,7 +62,7 @@ export const DEFAULT_HEROES = 5;
 /** The most heroes a mat's natural work keeps busy (owner: four to six); the rest is built. */
 export const MAX_HEROES = 6;
 
-export { KIT_BIOME, DEFAULT_BIOME, kitBiome };
+export { KIT_BIOME, kitBiome };
 
 /** The odd layouts a wild cell may have (owner: islands, a chasm, mostly water, little building room). */
 export const WILD_LAYOUT = Object.freeze({ ISLANDS: 'islands', CHASM: 'chasm', MOSTLY_WATER: 'mostly_water', CRAMPED: 'cramped' });

@@ -17,7 +17,7 @@ import { currentWorld } from './worldState.js';
 
 export { currentWorld };
 export {
-    settleCell, writePlace, arriveAt, settledCellIds, cellStatesNow, priceOf, ringLockOf, outputsOf, regionIdOfCell,
+    settleCell, writePlace, settledCellIds, cellStatesNow, priceOf, ringLockOf, outputsOf, regionIdOfCell,
     activeCellId, cellName, placeName, shownCellIds, growWorld, ensureCells
 } from './Settling.js';
 export { placeGround, placePlan } from './placeGround.js';

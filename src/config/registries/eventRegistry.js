@@ -26,7 +26,6 @@ function loadAuthored() {
 const AUTHORED = loadAuthored();
 const fromFile = normaliseEventTable(AUTHORED);
 let override = null;
-let version = 0;
 
 /** The table as authored (`{ id: row }`), what the audits read. */
 export function authoredEvents() {
@@ -48,17 +47,11 @@ export function getEvent(id) {
     return eventTable()[id] || null;
 }
 
-/** Bumped whenever the table in force changes (tests), for anything that remembers an answer. */
-export function eventsVersion() {
-    return version;
-}
-
 /**
  * Use `raw` as the events table (null: back to the file's). **For test fixtures and dev checks
  * only**, like `setWorldTablesForTests`; nothing in `src/systems` or `src/ui` may call it.
  */
 export function setEventsForTests(raw) {
-    version++;
     override = raw == null ? null : { authored: raw, table: normaliseEventTable(raw) };
 }
 

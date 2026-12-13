@@ -123,11 +123,6 @@ export function stealOf(def) {
     return steal === NONE ? null : steal;
 }
 
-/** Whether an enemy Token carries a usable steal table ({@link stealOf}). */
-export function hasStealTable(def) {
-    return stealOf(def) != null;
-}
-
 /**
  * The enemy a camp is robbed of: the first enemy its spawns name (with a weight above 0) that
  * carries a steal table, as `{ typeId, def, steal }`, or null when none does (or it is no spawner).

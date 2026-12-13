@@ -1586,8 +1586,3 @@ export function statusLineOf(entry) {
         : 'lasts until the fight ends';
     return `A status: ${stacking}; ${lasting}.`;
 }
-
-/** The rules text as one string — what gets written into `description`. */
-export function rulesTextOf(def, names = {}) {
-    return rulesLinesOf(def, names).join(' ');
-}

@@ -511,11 +511,6 @@ export function sceneHeroes() {
     });
 }
 
-/** What {@link buildScene} made, or null. */
-export function sceneSummary() {
-    return sceneInfo;
-}
-
 /**
  * Play the scene at the game's own speed, one tick per {@link TICK_INTERVAL_MS}, never faster:
  * a late timer is not caught up, and nothing ticks while paused.

@@ -5,16 +5,6 @@
  * Provides consistent randomization functions for game mechanics
  */
 
-/**
- * Generate a random integer between min and max (inclusive)
- * @param {number} min - Minimum value
- * @param {number} max - Maximum value
- * @returns {number}
- */
-export function randomInt(min, max) {
-    return Math.floor(Math.random() * (max - min + 1)) + min;
-}
-
 /** How close to a whole number an amount must be to count as whole (float error, not a fraction). */
 export const WHOLE_EPSILON = 1e-9;
 

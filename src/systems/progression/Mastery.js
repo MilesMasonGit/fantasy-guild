@@ -19,7 +19,7 @@ import { setKindModifiers, setAgainstKindModifiers } from '../effects/GuildModif
 import * as TileModifiers from '../board/TileModifiers.js';
 import { xpStore, xpOf, masteryLevelOf } from './masteryLevels.js';
 
-export { xpOf, masteryLevelOf, masteryLevelOfToken } from './masteryLevels.js';
+export { xpOf, masteryLevelOf } from './masteryLevels.js';
 
 /**
  * **Mastery belongs to one kind, guild-wide.** A Laboratory's study gives its kind mastery XP
