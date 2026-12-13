@@ -7,10 +7,12 @@
     "bench/micro/**/*.{js,mjs}",
     "scripts/*.mjs",
     "scripts/*.js",
-    "tools/*.mjs"
+    "tools/*.mjs",
+    "bench/calibration/{engine,worker}.mjs",
+    "bench/catchup/{time,page,harness}.mjs",
+    "tools/asset-rename/*.mjs"
   ],
   "project": ["src/**/*.{js,jsx}", "bench/**/*.{js,mjs}", "scripts/**/*.{js,mjs}", "tools/**/*.mjs"],
-  "ignore": ["cms/**"],
   "ignoreDependencies": ["@fontsource/*", "tailwindcss"],
   "ignoreExportsUsedInFile": true
 }
