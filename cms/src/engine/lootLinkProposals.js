@@ -5,8 +5,8 @@ import { fishLevel } from '../../../src/config/registries/fishRules.js';
 import { refineProblemOf } from '../../../src/config/registries/lootLinks.js';
 
 /**
- * Neither link is derived by the game: the content agent sets each in the CMS (design note §3, measured
- * over the data: no rule gets every item right). The editor offers one suggestion for each, which the
+ * Neither link is derived by the game: the content agent sets each in the CMS (measured over the
+ * data, no rule gets every item right). The editor offers one suggestion for each, which the
  * author confirms or ignores:
  *
  * - **Next tier**: among the items gathered in the same skill (a node's sure lines, a water's catches,
@@ -15,7 +15,7 @@ import { refineProblemOf } from '../../../src/config/registries/lootLinks.js';
  * - **Refined by**: the lowest-level recipe whose first input is the item and that can refine it
  *   (`lootLinks.refineProblemOf`: not a build, crop or offering; it consumes the item; its first output
  *   an item made every time), never one making a fishing Bait. Marked when it takes other items too:
- *   Refine skips them (the owner's ruling), so a dish or a potion is rarely meant.
+ *   Refine skips them, so a dish or a potion is rarely meant.
  *
  * Pure: the caller hands in the workspace's collections (recipes as the store's skill-keyed pools).
  */

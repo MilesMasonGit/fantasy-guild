@@ -2,7 +2,7 @@
  * Seed the simulator's authoring intent onto outputs that predate it: every output on a Token or a pooled recipe gains `baseQty := { min: minQty, max: maxQty }` and `variable := chance < 100`.
  * ⚠️ This is preservation, not calibration: nothing here rounds, clamps or improves a number, or it would be a balance pass hiding inside a migration. `anchor` is deliberately not seeded, because no authored number implies it and guessing would put a wrong price on an item.
  * Idempotent: an output that already has a `baseQty` is left alone, including its `variable`, so a designer's later edit is never overwritten by a reload.
- * ⚠️ It must run on BOTH load paths: localStorage rehydration (hooked on the persist config's `merge`, not `migrate`, because zustand only calls `migrate` when the stored version is a number and older workspaces have no version key) and `hydrate()` (workspace imports and backup restores, which bypass the persist middleware entirely). `useEntityStore.js` calls this from both.
+ * ⚠️ It must run on BOTH load paths: localStorage rehydration (hooked on the persist config's `merge`, not `migrate`, because zustand only calls `migrate` when the stored version is a number and older workspaces have no version key) and `hydrate()` (workspace imports and backup restores, which bypass the persist middleware entirely). `engine/workspaceSeeds.js` runs it for both.
  */
 
 /** Has this output already been given an intent? */

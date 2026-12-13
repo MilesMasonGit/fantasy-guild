@@ -1,8 +1,8 @@
 /**
  * The workspace's autosave to disk: every few minutes, if anything changed, the whole workspace
  * goes to `cms/backups/autosave_<time>.json` through the server's backup route, which keeps the
- * last five. The workspace otherwise lives only in this browser, and agents writing change packs
- * read this copy to see the owner's unsynced work (`cms/incoming/README.md`).
+ * last five. Agents writing change packs fall back to the newest one where there is no workspace
+ * on disk (`cms/incoming/README.md`).
  */
 
 const AUTOSAVE_EVERY_MS = 3 * 60 * 1000;

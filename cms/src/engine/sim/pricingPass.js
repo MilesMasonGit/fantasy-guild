@@ -1,6 +1,6 @@
 /**
  * Economic simulator, pass 3 of 5: PRICE. Walks the chain bottom-up: anchors set item values and crafted items price as inputs plus purpose profit.
- * ⚠️ Each item's value is set exactly once, reading only values already set. There is no feedback loop and nothing iterates toward a fixed point: a genuine recipe cycle is refused rather than iterated, and anchor election is value-independent. A repeat-until-stable loop is the design this one replaced.
+ * ⚠️ Each item's value is set exactly once, reading only values already set. There is no feedback loop and nothing iterates toward a fixed point: a genuine recipe cycle is refused rather than iterated, and anchor election is value-independent.
  * This pass writes nothing: a caller gets a Map, and `sim/writeBack.js` lands the numbers.
  */
 
@@ -138,7 +138,7 @@ export function runPricingPass(entities, { timing = new Map(), elections = new M
 
 /**
  * Is every output this entity does NOT anchor already settled?
- * ⚠️ A co-output is a dependency edge, exactly like an input: `priceEntity` subtracts the value of the outputs it does not anchor from its target, and reading one before it is priced silently counts it as zero. Without this the walk was order-dependent on entity id.
+ * ⚠️ A co-output is a dependency edge, exactly like an input: `priceEntity` subtracts the value of the outputs it does not anchor from its target, and reading one before it is priced silently counts it as zero. Without it the walk would depend on entity id order.
  */
 function coOutputsSettled(entity, anchoredItemIds, values, remainingSet, anchoredBy) {
     if (!entity) return true;

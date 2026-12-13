@@ -27,7 +27,7 @@ export function liveCharges(def) {
 
 /**
  * An output's expected quantity per successful roll.
- * ⚠️ Must agree with the runtime's `expectedOutputQuantity` in `tokenRegistry.js`, `(min + max) / 2` over `outputRange`, or every band the simulator computes is quietly wrong; `EconSimTime.test.js` pins the agreement. Authored intent lives in `baseQty {min,max}` while `minQty`/`maxQty` are derived, so intent is preferred when present.
+ * ⚠️ Must agree with the runtime's `expectedOutputQuantity` in `tokenConstants.js`, `(min + max) / 2` over `outputRange`, or every band the simulator computes is quietly wrong; `EconSimTime.test.js` pins the agreement. Authored intent lives in `baseQty {min,max}` while `minQty`/`maxQty` are derived, so intent is preferred when present.
  */
 export function expectedQuantity(output) {
     const range = quantityRange(output);
@@ -144,7 +144,7 @@ function waterOutputs(def) {
 }
 
 /**
- * A water Token's Bait as Inputs, so a fish's price includes the Bait it spent (owner): each pool's
+ * A water Token's Bait as Inputs, so a fish's price includes the Bait it spent: each pool's
  * Bait at the average its fish ask (`fishRules.fishBait`, weighted as they bite), the pools sharing
  * the cycles as in {@link waterOutputs}. A plain tool's: no tool's saving is counted.
  */
@@ -301,7 +301,7 @@ export function isInert(entity) {
     return !entity.outputs.some(o => o.itemId);
 }
 
-/** Is this a Token kind the v1 simulator does not model? (Never anchors.) */
+/** Is this a Token kind the simulator does not model? (Never anchors.) */
 export function isDeferredKind(entity) {
     return entity?.kind === 'token' && DEFERRED_TOKEN_TYPES.includes(entity.tokenType);
 }

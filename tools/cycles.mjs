@@ -1,4 +1,4 @@
-// Import-cycle detector for src/ (code review round 2, 2026-08-18).
+// Import-cycle detector for src/.
 // Finds circular import chains among game modules and prints each cycle once:
 //     node tools/cycles.mjs        (or: npm run cycles)
 //
@@ -6,16 +6,15 @@
 // tangled structure. A depends on B depends on C depends on A means none of the
 // three can be understood, tested, or moved on its own.
 //
-// ── Accuracy notes, inherited from tools/reachability.mjs and from the
-//    "three ways this tool lies" section of code_review_v2_findings.md ──
+// Accuracy notes (shared with tools/reachability.mjs):
 //
 // 1. We match REAL import specifiers only — an actual `from '…'`, `import '…'`,
-//    or `import('…')`. We never search for a bare filename. An earlier pass in
-//    this project matched any quoted string containing a module's stem,
-//    including doc comments, and confidently reported the wrong answer.
-// 2. Comments are stripped before matching (CR3-505), so a commented-out
-//    import is not an edge, and a comment with an apostrophe can no longer
-//    swallow the real import after it. There is still no JS parser here: every
+//    or `import('…')`. We never search for a bare filename: matching any quoted
+//    string containing a module's stem also matches doc comments, and reports
+//    the wrong answer confidently.
+// 2. Comments are stripped before matching, so a commented-out import is not
+//    an edge, and a comment with an apostrophe cannot swallow the real import
+//    after it. There is still no JS parser here: every
 //    cycle printed below names its files and the specifier line, so a human can
 //    confirm in seconds. Treat output as a lead, not a verdict.
 // 3. Scope is `src/` only. `cms/src` imports a handful of game modules directly;

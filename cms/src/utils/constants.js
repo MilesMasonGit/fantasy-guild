@@ -67,7 +67,6 @@ export {
   migrateStatementsIn,
   provisionalName,
 } from '../../../src/systems/effects/effectMigration.js';
-// A renamed library effect (the Poison status is Venom): the same pure functions the game's loaders call.
 
 // When a rule spends its Token's charges. Adding a moment in the game puts it in the editor's picker with no CMS change.
 export {
@@ -82,8 +81,6 @@ export {
   STATION_KINDS, stationKindLabel, recipeStationKinds, stationKindOffers,
   isRetiredStationKind, retiredStationKindsOf, stationKindsOfSkill,
 } from '../../../src/config/registries/tokenConstants.js';
-
-// A turning Token rolls a chance once per cycle, both ways. The defaults a new Turns block starts with are the game's.
 
 // A Token that comes back after it runs out: refill in place or regrow from another Token. The modes, the default rest and its floor, and its charges, are the game's.
 export { RESPAWN_MODES, RESPAWN_DEFAULTS, RESPAWN_MIN_MS, chargesOf } from '../../../src/config/registries/tokenConstants.js';
@@ -245,7 +242,7 @@ export { STANDS_ON_CHOICES, OLD_STANDS_ON, standsOnWords } from '../../../src/sy
 export { CAMP_GROUND_CHOICES, campGroundWords } from '../../../src/systems/atlas/TerrainMap.js';
 
 // The simulator's dial defaults. They live beside the passes that read them, so
-// there is one definition of "the §14 dials" rather than a copy here.
+// there is one definition of the dials rather than a copy here.
 import { DEFAULT_DIALS } from '../engine/sim/dials.js';
 
 // The game defines SKILLS as an object keyed by id; every CMS consumer expects an array of `{ id, name }`, so it is transformed here. `combat` is deliberately absent: it is a game category, not a skill, so it can never be picked in a skill dropdown.
@@ -334,7 +331,7 @@ export const DEFAULT_GLOBALS = {
   mapBurstSellRatio: 0.50,
   combatRewardMultiplier: 1.05,
 
-  // ⚠️ Combat- and progression-era dials, kept only so the existing Settings screen renders controlled inputs rather than throwing React warnings.
+  // ⚠️ Combat- and progression-era dials: of these, only `heroProfiles` (the global store) and `sellModifiers` (the Settings screen) are read.
   combatXpMultiplier: 1.0,
   energyPerSwing: 1,
   xpThresholdBase: 100,

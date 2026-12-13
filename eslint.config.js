@@ -4,7 +4,7 @@
 // Philosophy: this linter exists to surface *real problems* — dead bindings,
 // unreachable code, undefined references, React hook mistakes. It deliberately
 // enables NO stylistic rules (quotes, semicolons, indentation, spacing).
-// The codebase is ~233 files of pre-existing, internally consistent style;
+// The codebase has a pre-existing, internally consistent style;
 // a report full of formatting complaints would bury the findings that matter.
 //
 // Run with:  npm run lint
@@ -44,7 +44,7 @@ export default [
             sourceType: 'module',
             globals: {
                 ...globals.browser,
-                // Injected by Vite's `define` from package.json (CR2-145).
+                // Injected by Vite's `define` from package.json.
                 __APP_VERSION__: 'readonly',
                 __BUILD_NAME__: 'readonly',
             },
@@ -59,9 +59,8 @@ export default [
             // ESLint's recommended set must be spread *inside* `rules`, not at
             // the top level of the config object. A top-level spread of
             // `js.configs.recommended` puts its rules on a `rules` key that this
-            // object's own `rules` key then replaces wholesale — which is what
-            // used to happen here, silently leaving ~6 rules on instead of ~40
-            // (no-undef among the ones that went missing).
+            // object's own `rules` key then replaces wholesale, silently leaving
+            // most of the set (no-undef among them) off.
             ...js.configs.recommended.rules,
 
             // --- Rules that catch real bugs (kept on, at error) ---
@@ -100,11 +99,10 @@ export default [
             // Empty blocks appear in defensive try/catch throughout; low signal.
             'no-empty': ['error', { allowEmptyCatch: true }],
 
-            // NOTE: no stylistic rules on purpose — see header comment.
         },
     },
 
-    // ---- No browser tooltips in the game's UI (the owner's rule): the game's own
+    // ---- No browser tooltips in the game's UI: the game's own
     // tooltip says it (`Tooltip`, or `data-tip` on a plain element), or nothing does.
     // Caught: a `title` attribute on a DOM element, or on a component that passes it straight
     // to one; an SVG `<title>` (browsers show it as a tooltip too: `aria-label` names a
@@ -139,7 +137,7 @@ export default [
     },
 
     // ---- Tests: vitest globals, plus Node's — tests read fixtures with
-    // fs / __dirname / process, which vitest provides at runtime (CR3-025).
+    // fs / __dirname / process, which vitest provides at runtime.
     {
         files: ['src/tests/**/*.{js,jsx}'],
         languageOptions: {
@@ -153,7 +151,7 @@ export default [
 
     // ---- Node-side scripts, tools, the bench and config files ----
     // ⚠ These are .mjs/.cjs, which the game-source block above (**/*.{js,jsx})
-    // does not match — so until now they were linted with NO rules at all.
+    // does not match — so they need rules of their own.
     {
         files: [
             'tools/**/*.mjs',

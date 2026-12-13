@@ -140,7 +140,7 @@ export function runAnchorPass(entities, { skipped = new Map(), items = {}, token
                     why: 'Nothing produces it, so nothing derives its value and it stays unpriced.',
                 }, { itemId }));
             } else if (all.every(c => c.ineligible === 'untagged')) {
-                // Every source skipped as untagged is an Info row during the transition, not the Critical an orphan gets.
+                // Every source skipped as untagged is an Info row, not the Critical an orphan gets.
                 rows.push(makeRow(
                     SEVERITY.INFO,
                     'untagged-only-item',

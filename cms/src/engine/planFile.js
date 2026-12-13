@@ -3,9 +3,9 @@
  * holds the vocabulary).
  *
  * The plan lives in the CMS workspace: a record's `plan` block, and Planned stubs that sit in the
- * collections beside authored content. Sync to Game keeps both out of `data/` (owner ruling: Planned
- * stubs never reach `data/`) and writes them into `cms/plan/plan.json`, committed with `data/` by the
- * same Sync; Restore from Game and the change-pack tool read it back, so the plan survives a restore.
+ * collections beside authored content. Sync to Game keeps both out of `data/` and writes them into
+ * `cms/plan/plan.json`, committed with `data/` by the same Sync; Restore from Game and the
+ * change-pack tool read it back, so the plan survives a restore.
  *
  * ⚠️ Planned stubs must never reach `data/`: `splitPlanned` is the one place they are taken out, and
  * the economy line (Recalculate) and Sync both run on what it leaves.

@@ -48,8 +48,8 @@ function heroesOf(mat, tables) {
 }
 
 /**
- * The World plan (brief 330 W5): the world a seed generates, drawn as the game's hex map by wedge
- * and ring, each cell's contents a click away and the checks F laid over it; then many worlds at
+ * The World plan: the world a seed generates, drawn as the game's hex map by wedge
+ * and ring, each cell's contents a click away and the world checks laid over it; then many worlds at
  * once for how often each rule fails, the per-skill bands and the price spreads.
  * ⚠️ Worked out from the workspace as it stands: an origin's wedge and ring set on the Entries page
  * shows here at once. A sweep is kept until it is run again.

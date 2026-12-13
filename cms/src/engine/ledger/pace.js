@@ -22,13 +22,12 @@ import { shopCoinsOf, enemyCoinDropOf } from '../../../../src/config/registries/
 
 /**
  * How the game is paced for the target player, worked out statically from the content at the three
- * profiles (`profiles.js`), every step shown (owner, 2026-10-29: "pathing and a rate calculator",
- * no pretend player):
+ * profiles (`profiles.js`), every step shown (pathing and a rate calculator, no pretend player):
  *
  * - **Supply**: how fast the guild gets each item at a stage: the best source reachable by then,
  *   one hero on it, its materials gathered by as many heroes on the best source of each as it needs
- *   (a smith fed by two smelters, each fed by three miners: the gatherers a crafter needs, T-338
- *   part 2), counted down the chain ({@link heroesOf}); the drinks and potions its boosts spend
+ *   (a smith fed by two smelters, each fed by three miners: the gatherers a crafter needs),
+ *   counted down the chain ({@link heroesOf}); the drinks and potions its boosts spend
  *   brewed by one hero on theirs, as the profile weighed them (a boost the guild cannot brew fast
  *   enough starves its work). A loop (seeds that make seeds) takes its own input as in stock. An
  *   input nothing makes by then holds a work back.
@@ -47,14 +46,14 @@ import { shopCoinsOf, enemyCoinDropOf } from '../../../../src/config/registries/
  *   engine shows, a step starts once everything it needs is had and its level gates are reached
  *   (skills level side by side, each by its own hero: one job per hero), then takes its own time
  *   (gathering what it spends, a build, a cycle, a chance at average luck).
- * - **Coins** (brief 870 C3): the guild's coin supply at a stage, the best one hero earns
+ * - **Coins**: the guild's coin supply at a stage, the best one hero earns
  *   ({@link COINS}: selling what a work makes at its coin worth less what it spends, a kill's Coin
  *   drop, a Hideout's thefts); a price that asks coins (a Shop Token, a Guild Hall rank, settling a
  *   place) gathers them beside its items, so its step waits for them; a coin cost proposed from its
  *   coin curve, everyday or big by kind of purchase (`coinPrices`). A place asks its ring's coins
  *   grown by its order in the ring, the order the guild first reaches the ring's places in
  *   (`placeOrder`); a ring's proposal is its first place's price.
- * - **The curve's player is Typical** ({@link TARGET}, owner 2026-11-28, BALANCE_RULES section 8,
+ * - **The curve's player is Typical** ({@link TARGET}, BALANCE_RULES section 8,
  *   the baseline is a possible player: the curve describes the hero who buys the boosts that pay
  *   back): walls, long waits, the stages and the ring stars are read at Typical; Maxed is the
  *   how-much-faster figure, held to its bound against Typical, and Bare to its bound against the curve.
@@ -66,9 +65,8 @@ import { shopCoinsOf, enemyCoinDropOf } from '../../../../src/config/registries/
  *   potion's batch paying back under its factor, and a Hall rank off the payback curve over all the
  *   work it boosts.
  * - **The Guild Hall**: every rank's payback at Typical (the hours to gather its price against the
- *   hours it saves an hour on the work it pays best on, at the tier the owner gave it), and a
- *   proposed price for it (a preview: brief 290's rule, until the calculator is seen to agree with
- *   real play). A ring star adds no rate: it is priced so its ring opens when the stage before the
+ *   hours it saves an hour on the work it pays best on, at its own tier), and a proposed price for
+ *   it (a preview, until the calculator is seen to agree with real play). A ring star adds no rate: it is priced so its ring opens when the stage before the
  *   ring ends ({@link ringBudgetTier}), and a ring that opens well before then is a finding.
  *
  * Average luck only. Hours are hero-work hours: heroes keep working through the player's check-ins
@@ -242,7 +240,6 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
     const effTier = (key) => planOf(plans.get(key)).tier ?? tierOfKey(key);
     const statusOf = (key) => planOf(plans.get(key)).status;
 
-    // ── the work ───────────────────────────────────────────────────────────────────────────────
     const works = [];
     const byKey = new Map();
     for (const target of rates.workTargets()) {
@@ -275,7 +272,7 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
     const lastStage = Math.max(0, ...settings.stages.map(s => s.tier));
     const maxTier = Math.max(tiers.size ? Math.max(...tiers) : 0, Math.min(lastStage, Math.max(0, ...named)));
 
-    // ── supply: Bare first (it prices every boost), then the profiles that buy them ─────────────
+    // Supply: Bare first (it prices every boost), then the profiles that buy them.
     // Kept in maps by profile, stage and item (a fed rate by work, profile, stage and level), the stage
     // and level as text, as one joined key spelled them: asked millions of times, nearly always kept.
     const supplyMemo = new Map();
@@ -523,7 +520,7 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
      * gatherers its materials need, each with the gatherers their own work needs, down the chain (the
      * solver's guild time). The brewers of what boosts spend (`brewers`) are left out: at Maxed every
      * brewer drinks the potions it brews for, so their count has no end while a work potion lasts one
-     * cycle (T-338 part 1). A work met again down its own chain, or past twelve steps, counts its one
+     * cycle. A work met again down its own chain, or past twelve steps, counts its one
      * hero (a loop's input is in stock).
      */
     const heroMemo = new Map();
@@ -604,7 +601,6 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
         return best;
     };
 
-    // ── coins ──────────────────────────────────────────────────────────────────────────────────
     /** One copy's coin worth, as Recalculate writes it (`coins.js`). */
     const worthOf = (itemId) => ledgerCoinWorth(rates.items[itemId]);
 
@@ -769,7 +765,6 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
     /** The band a level falls in: the last milestone perk of the skill at or below it, 0 below the first. */
     const bandOf = (skill, level) => Math.max(0, ...perkLevels(skill).filter(l => l <= level));
 
-    // ── level tracks ───────────────────────────────────────────────────────────────────────────
     const askedAt = new Map();
     for (const [key, at] of reach) {
         if (!Number.isInteger(at.tier) || at.planned || !isEntry(key)) continue;
@@ -921,7 +916,6 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
         return level;
     }
 
-    // ── the order a ring's places are settled in ────────────────────────────────────────────────
     // The nth place a guild settles in a ring asks the ring's coins x the growth^(n - 1), as the game
     // prices it (`worldTablesShape.placePriceFactor`). The ledger's places are not cells and the game
     // keeps no order for them, so the reference guild settles each as soon as it can: a ring's places
@@ -993,7 +987,6 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
         });
     }
 
-    // ── path time ──────────────────────────────────────────────────────────────────────────────
     const gatherHours = (inputs, profile, cap, coins = 0, from = undefined) => {
         // One hero on each item, and one earning its coins: the slowest sets the time.
         let worst = 0;
@@ -1188,7 +1181,6 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
         return steps;
     }
 
-    // ── the guild's time, spent once ─────────────────────────────────────────────────────────────
     const NO_WORK = Object.freeze({ levels: Object.freeze({}), steps: Object.freeze(new Set()) });
     const workMemo = new Map();
     /**
@@ -1396,7 +1388,6 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
         return out;
     }
 
-    // ── the rings ──────────────────────────────────────────────────────────────────────────────
     const ringLines = ledger.world.worldTables?.lines || [];
     const ringMemo = new Map();
     /**
@@ -1434,7 +1425,6 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
         return stage ? stage.budgetMinutes / 60 : null;
     };
 
-    // ── stages ─────────────────────────────────────────────────────────────────────────────────
     const entryKeys = [...plans.keys()].filter(k => /^(item|token|recipe):/.test(k));
     const counted = (key) => {
         const status = statusOf(key);
@@ -1458,7 +1448,6 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
         return out;
     }
 
-    // ── the way out of a stage ─────────────────────────────────────────────────────────────────
     /** The world's places by the tier they are of (a settle rule's rung): `Map<tier, key[]>`. */
     const placesByTier = new Map();
     for (const [key, at] of reach) {
@@ -1735,8 +1724,7 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
 
     const stageTiers = [...new Set(settings.stages.map(s => s.tier))].sort((a, b) => a - b);
     /**
-     * A way out's order in its ring on the direct route (owner, 2026-11-28: opening every place is meant
-     * to be costly, and the player chooses what to open first): the guild settles each stage's way out
+     * A way out's order in its ring on the direct route (opening every place is meant to be costly, and the player chooses what to open first): the guild settles each stage's way out
      * and nothing else of the ring before it, so the place is one after the earlier stages' way outs in
      * its ring.
      */
@@ -1752,8 +1740,7 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
     const gateMemo = new Map();
     /**
      * The way out of a stage at a profile, the curve's player by default, and a share sold, the Ledger
-     * setting's by default (BALANCE_RULES section 8, owner 2026-11-26:
-     * leaving a stage means settling the next place): the soonest of the next stage's places
+     * setting's by default (BALANCE_RULES section 8: leaving a stage means settling the next place): the soonest of the next stage's places
      * ({@link placeWayOut}), each priced on the direct route, with the stage's heroes, a fully timed one before any floor.
      * `{ tier, next, why, profile, heroes, place, name, ring, asks: [{ skill, level, hours }], coins, ringCoins, order,
      * pricedAs, openOrder, levelHours, priceHours, coinHours, pathHours, levelHeroHours, coinHeroHours, heroHours, workHours, hours, byWork, complete,
@@ -1833,7 +1820,6 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
         return out;
     }
 
-    // ── findings ───────────────────────────────────────────────────────────────────────────────
     const nameOf = (key) => ledger.world.names.get(key) ?? parseKey(key).id;
     /** A count of heroes in words, to a tenth: "3.2 heroes". */
     const heroCount = (n) => PACE_TEXT.heroes(n >= 10 ? Math.round(n) : Math.round(n * 10) / 10);
@@ -1975,7 +1961,7 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
             add('unlock-wall', key, `Its own step (${stepWords(r)}) takes ${PACE_TEXT.hours(r.own)} at ${AT_TARGET} once it can start (${PACE_TEXT.hours(r.start)} in), ${PACE_TEXT.times(ratio)} the ${formatMinutes(expected)} the pace allows a wait there (a level at ${level} on the curve, at least a check-in).`);
         }
 
-        // A stage's way out against its budget (owner, 2026-11-26: leaving a stage means settling the next place);
+        // A stage's way out against its budget (leaving a stage means settling the next place);
         // its full content beside it, information only.
         for (const stage of settings.stages) {
             const s = stageOf(stage.tier);
@@ -2273,7 +2259,7 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
      * the price on the path, {@link coinHoursFrom}) times its curve's minutes at its stage
      * (`settings.coinMinutesAt`), rounded down to two figures. Further out costs more twice over:
      * later on a hero earns more an hour, and the curve asks more minutes.
-     * - A Shop Token (a Foundation is one), on the everyday curve: at its stage (the owner's tier,
+     * - A Shop Token (a Foundation is one), on the everyday curve: at its stage (its plan tier,
      *   else when first reached), paid when its step may start at Typical (as its stage begins when no
      *   path times it).
      * - A Guild Hall rank, on no curve: a rank is a small step priced by what it saves, so its coins are
@@ -2427,7 +2413,6 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
         return names.length > max ? `${names.slice(0, max).join(', ')} and ${names.length - max} more` : names.join(', ');
     };
 
-    // ── the Guild Hall ─────────────────────────────────────────────────────────────────────────
     const priceWords = (price, coins = 0) => {
         const parts = price.map(p => `${p.quantity} ${nameOf(itemKey(p.itemId))}`);
         if (coins > 0) parts.push(PACE_TEXT.coins(coins));
@@ -2560,7 +2545,7 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
     const withinCurve = (payback, curve) => payback / curve - 1 <= settings.tolerancePct / 100 + 1e-9;
 
     /**
-     * A star's proposed prices never fall from one rank to the next (the director, 2026-10-30): a
+     * A star's proposed prices never fall from one rank to the next: a
      * rank's proposal is raised to the one before it, in hours to gather and, in the same material,
      * in quantity, rounded up. A raised proposal says so (`raised`) and may then pay back slower
      * than the payback curve allows (`pays: false`).
@@ -2641,7 +2626,7 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
 
     const materialMemo = new Map();
     /**
-     * The material a rank of a tier is priced in: an item first had at that tier (the owner's tier
+     * The material a rank of a tier is priced in: an item first had at that tier (its plan tier
      * for it, else when it is first reached), gathered rather than made at a station, the most of it
      * an hour at Typical before the Hall, of the star's own skill where one is; else the tier before.
      * A skill that is the best gatherer of nothing by then (Smithing, Cooking, Crafting) is
@@ -2749,7 +2734,7 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
     const ringProposals = new Map();
     /**
      * The price the ledger proposes for a ring star: its tier's material (as a Hall rank's,
-     * {@link materialFor}), as much as one hero gathers at the curve's player (Maxed) between when it can start (the
+     * {@link materialFor}), as much as one hero gathers at the curve's player (Typical) between when it can start (the
      * material had and a star it is linked to lit) and the end of the stage its ring opens after,
      * rounded down to two figures, so the ring opens when that stage ends. A wild ring, whose stage
      * has no budget, takes the tables' wild price growth (`wild.priceGrowth`, as its cells' prices do)
@@ -2798,7 +2783,6 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
         };
     }
 
-    // ── boosts by kind ─────────────────────────────────────────────────────────────────────────
     const kindGain = (work, profile, cap, kind, level = null) => {
         const { chosen, context, rate } = profiles.profileOf(work.target, profile, cap, level);
         const bare = profiles.bareSetup(context, cap, level);
@@ -2860,7 +2844,7 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
         return rows;
     }
 
-    // ── three checks the balance rules promise (sections 1 and 5) ─────────────────────────────
+    // Three checks the balance rules promise (sections 1 and 5).
     const isStation = (work) => rates.workKindOf(work.target).kind === WORK.STATION;
     /** A work's rate at its authored numbers: Bare, its milestone perks left out. */
     const authoredRate = (work, cap) => rates.numbersOf(work.target, { ...profiles.bareSetup(profiles.contextOf(work.target), cap), perks: false });
@@ -3024,7 +3008,6 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
         return hallGuildMemo;
     }
 
-    // ── the boost budget ───────────────────────────────────────────────────────────────────────
     /** A level held within a tier's span on the ladder: from the level the tier opens at to before the next tier's. */
     const levelInTier = (tier, level) => {
         const from = tierLevelAt(settings.tierLevels, tier);
@@ -3032,7 +3015,7 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
         return Math.max(from, next ? Math.min(level, next.level - 1) : level);
     };
     /**
-     * Boosts the budget does not size (the balancer, 2026-11-26): a world event's Token and a factor that
+     * Boosts the budget does not size: a world event's Token and a factor that
      * moves only bonus drops. A profile's rate is read again with them switched off, unless Bare holds
      * them too (the work's own). Mastery tracks are not rated at all (`rates.js` reads none).
      */
@@ -3118,7 +3101,6 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
         return out;
     }
 
-    // ── the per-skill breakdown ────────────────────────────────────────────────────────────────
     /**
      * For each skill and each stage it is levelled in: the best XP source at Typical and at Maxed,
      * its Bare XP an hour, and how much each kind of boost adds to it.

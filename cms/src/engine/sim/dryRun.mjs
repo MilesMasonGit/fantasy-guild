@@ -41,7 +41,6 @@ console.log('  ECONOMIC SIMULATOR — DRY RUN (passes 1–4: time, anchors, pric
 console.log('  Reads data/. Writes nothing. Not wired to the CMS.');
 line('═');
 
-// ── Pass 1: time ─────────────────────────────────────────────────────────────
 console.log('\nCYCLE TIMES (middle of the tempo band at the required level)\n');
 console.log(`  ${pad('entity', 26)}${pad('kind', 8)}${pad('lvl', 5)}${pad('tempo', 8)}${pad('purpose', 9)}${pad('cycle', 8)}units/hr`);
 line();
@@ -64,7 +63,6 @@ if (taggedButInert.length > 0) {
     console.log(`  tagged but inert (silent, no row): ${taggedButInert.map(e => e.id).join(', ')}`);
 }
 
-// ── Pass 2 + 3: elections and values ─────────────────────────────────────────
 console.log('\n\nITEMS — ELECTED ANCHOR AND DERIVED VALUE\n');
 console.log(`  ${pad('item', 24)}${pad('value', 8)}${pad('ideal', 9)}${pad('anchor', 24)}reason`);
 line();
@@ -84,7 +82,6 @@ if (result.downcycles.size > 0) {
     }
 }
 
-// ── Pass 4: the lever policy ─────────────────────────────────────────────────
 console.log('\n\nTUNING — WHAT THE LEVER POLICY DID (one lever per source, or none)\n');
 console.log(`  ${pad('source', 26)}${pad('earns/h', 11)}${pad('target/h', 11)}${pad('band', 7)}${pad('lever', 10)}diff / verdict`);
 line();
@@ -96,7 +93,6 @@ for (const t of [...result.tunings.values()].sort((a, b) => (a.entityId < b.enti
     console.log(`  ${pad(t.entityId, 26)}${pad(earns.toFixed(0), 11)}${pad(t.targetPerHour.toFixed(0), 11)}${pad(`±${(t.band * 100).toFixed(0)}%`, 7)}${pad(t.lever, 10)}${verdict}`);
 }
 
-// ── Pass 5's XP half ─────────────────────────────────────────────────────────
 console.log('\n\nXP — DERIVED PER CYCLE (curve × purpose factor × cycle hours, min 1)\n');
 console.log(`  ${pad('source', 26)}${pad('lvl', 5)}${pad('purpose', 9)}${pad('cycle', 8)}${pad('xp/cycle', 10)}${pad('xp/hour', 10)}target/hour`);
 line();
@@ -110,9 +106,6 @@ for (const entity of result.entities) {
 }
 console.log(`\n  one focused skill climbs 1→99 in ${result.masteryHours.toFixed(1)} board-hours (plan §13.2 says 50–60).`);
 
-// ── The churn report ─────────────────────────────────────────────────────────
-// Run twice: the first run has nothing to diff against, the second shows what a
-// second Recalculate in the same session would report.
 const churn = buildChurnReport(result, { itemsBefore: items, previous: null, ranAt: 0 });
 console.log('\n\nCHURN REPORT (this run against the values currently in data/)\n');
 console.log(`  values changed: ${churn.valuesChanged}   ·   items priced: ${churn.itemsPriced}   ·   refusals: ${churn.refusals.total}`);
@@ -123,7 +116,6 @@ for (const m of churn.largestMovers) {
     console.log(`      ${pad(m.itemId, 24)}${m.from ?? '—'}g → ${m.to ?? '—'}g`);
 }
 
-// ── Rows ─────────────────────────────────────────────────────────────────────
 console.log('\n\nROWS RAISED\n');
 for (const severity of ['critical', 'warning', 'info']) {
     const rows = result.rows.filter(r => r.severity === severity);

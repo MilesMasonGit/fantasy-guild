@@ -94,7 +94,7 @@ function assetManifestPlugin() {
 }
 
 // ⚠️ The main checkout holds every other session's git worktree under
-// `.claude/worktrees/`. Watching them cost its dev server ~210,000 file
+// `.claude/worktrees/`. Watching them costs its dev server ~210,000 file
 // handles, 2 GB of memory and minutes of scanning at every start, starving
 // everything else the server does. A worktree's own server has none inside it.
 const NESTED_WORKTREES = path.resolve(__dirname, '.claude', 'worktrees');

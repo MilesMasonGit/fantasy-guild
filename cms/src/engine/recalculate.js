@@ -12,7 +12,7 @@ import { coinsInPlay } from './ledger/coins.js';
 
 /**
  * Recalculate, as a function: the economic simulator's whole line (TIME → ANCHOR → PRICE → TUNE →
- * MAP + XP) run on a workspace, its results written back into the fields the game reads
+ * XP → CHECK) run on a workspace, its results written back into the fields the game reads
  * (`sim/writeBack.js`), and every Token's type and description derived. The CMS's Recalculate
  * button (the store's `recalculateEconomy`) and the command line (`npm run cms -- recalc`, `sync`)
  * both run it, so they write the same workspace.
@@ -34,7 +34,7 @@ function byId(collection) {
 
 /**
  * One simulator row, as an audit-panel row.
- * ⚠️ It keeps the row's severity rather than flattening every row to a string badged Warning, which made a Critical (an item nothing produces) read exactly like an Info note.
+ * ⚠️ It keeps the row's severity rather than flattening every row to a string badged Warning, which would make a Critical (an item nothing produces) read exactly like an Info note.
  */
 function describeRow(row) {
     const remedies = (row.remedies || []).length > 0 ? `  → ${row.remedies.join('  → ')}` : '';

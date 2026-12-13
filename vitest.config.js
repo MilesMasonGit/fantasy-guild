@@ -8,15 +8,15 @@ const rootModule = (name) =>
 export default defineConfig({
     // Compile JSX the same way the real build does (the app's Vite config uses
     // @vitejs/plugin-react, which defaults to the automatic runtime). Without
-    // this, tests fell back to the classic transform and any component that did
-    // not happen to import React by name threw "React is not defined" the
-    // moment a test tried to render it.
+    // this, tests fall back to the classic transform and any component that does
+    // not happen to import React by name throws "React is not defined" the
+    // moment a test tries to render it.
     esbuild: { jsx: 'automatic' },
 
     // The CMS is a second Vite app with its own `node_modules`, so a component
     // under `cms/src` resolves `react` to `cms/node_modules/react` while the
     // test's `react-dom` comes from the root. Two React copies means two hook
-    // dispatchers, and every CMS component threw "Cannot read properties of
+    // dispatchers, and every CMS component throws "Cannot read properties of
     // null (reading 'useCallback')" on render. Deduping pins both apps to one
     // React for the duration of a test run.
     resolve: {
@@ -39,7 +39,7 @@ export default defineConfig({
         // Node by default; files that need the DOM opt in with a // @vitest-environment jsdom docblock
         environment: 'node',
         // Seeded Math.random goes first, before anything loads game modules.
-        // Heroes arrive instantly in tests unless a test says otherwise (Hero Movement M1).
+        // Heroes arrive instantly in tests unless a test says otherwise.
         setupFiles: ['./src/tests/setup/seededRandom.js', './src/tests/setup/instantArrival.js', './src/tests/setup/eventBusErrors.js', './src/tests/setup/tetherCensusCheck.js', './src/tests/setup/quietLogger.js'],
 
         // `zustand` lives only in `cms/node_modules`, and an externalised
@@ -48,16 +48,14 @@ export default defineConfig({
         // routes it through Vite so it shares the one React.
         server: { deps: { inline: [/zustand/, /lucide-react/] } },
 
-        // Test file patterns
         include: ['src/**/*.{test,spec}.{js,mjs}'],
 
         // Console output prints only for failing tests.
         silent: 'passed-only',
 
-        // Global test setup
+        // describe / it / expect without imports.
         globals: true,
 
-        // Coverage configuration (optional)
         coverage: {
             provider: 'v8',
             reporter: ['text', 'json', 'html'],

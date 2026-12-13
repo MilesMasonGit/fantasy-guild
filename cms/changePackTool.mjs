@@ -6,8 +6,9 @@
  *       Says whether the CMS will accept the pack, and why not.
  *   node cms/changePackTool.mjs stamp <pack.json> [--from <workspace.json>]
  *       Fills in the "fingerprint" of every edit and delete from the workspace the pack is made
- *       against: by default the newest CMS autosave (cms/backups/autosave_*.json) while it is newer
- *       than data/, else data/ with the plan (cms/packWorkspace.mjs). Every command prints which.
+ *       against: by default the CMS workspace on disk, else the newest CMS autosave
+ *       (cms/backups/autosave_*.json) while it is newer than data/, else data/ with the plan
+ *       (cms/packWorkspace.mjs). Every command prints which.
  *       Overwrites the fingerprints already there, so stamp right after reading the values.
  *   node cms/changePackTool.mjs gate <pack.json> [--from <workspace.json>] [--write]
  *       The agent gate (src/engine/packGate.js): applies the pack to the same workspace in memory,

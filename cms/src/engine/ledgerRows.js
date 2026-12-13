@@ -2,7 +2,7 @@ import { planOf, cleanPlan, PLAN_STATUS } from '../../../src/systems/progression
 import { itemKey, tokenKey, recipeKey } from '../../../src/systems/progression/ledger/engine.js';
 
 /**
- * The Ledger tab's list: one row per item, map, Token (enemies apart) and recipe in the workspace,
+ * The Ledger tab's list: one row per item, Token (enemies apart) and recipe in the workspace,
  * with its plan. Pure; the tab reads the store and writes back through `planPatch`.
  */
 

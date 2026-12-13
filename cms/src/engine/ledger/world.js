@@ -13,7 +13,7 @@ import { normaliseStarterCamp } from '../../../../src/config/starterCampShape.js
 import { stationSkillOf } from '../../../../src/systems/effects/statements.js';
 
 /**
- * The world map's side of the ledger (brief 330 W5).
+ * The world map's side of the ledger.
  *
  * - **Wedge and ring on origins.** An origin's plan block may place it (`plan.wedge`, `plan.ring`);
  *   {@link plannedTables} lays those places on the world tables the game generates from, so the
@@ -34,7 +34,7 @@ import { stationSkillOf } from '../../../../src/systems/effects/statements.js';
  *   across worlds, per-skill bands (cells offering a skill's new work, heroes it keeps busy) and
  *   price spreads per ring (items and hero time).
  *
- * - **Levels by rung** (T-294): a cell is of the rung its main origin's material is planned for (the
+ * - **Levels by rung**: a cell is of the rung its main origin's material is planned for (the
  *   engine's `rungs`), never before its ring's first rung: it is settled at that tier, a later rung
  *   than its ring asking that rung's opening level in its line's skill where the template asks less,
  *   and its price's goods must be had before its rung (no iron to reach iron, read by rung). An
@@ -60,7 +60,7 @@ export const WORLD_F = Object.freeze({
     RULE: 'world-rule'
 });
 
-/** The checks F: the owner's, and the ring stars; a world passes when none of them finds anything. */
+/** Every `WORLD_F` check but `RULE` (another rule of the world); a world passes when none of them finds anything. */
 export const F_CHECKS = Object.freeze([WORLD_F.PRICE_RING, WORLD_F.KEY_REACH, WORLD_F.COVERAGE, WORLD_F.NO_WEDGE, WORLD_F.RING_STAR]);
 
 /** The world's own checks that are checks F; any other is "another rule of the world". */
@@ -277,11 +277,6 @@ function placedTokens(mat) {
 const ruleOf = (rule) => ({ needs: [], tool: null, gives: [], floor: 0, gates: [], cycleMs: null, inputs: [], passive: false, oneOff: false, ...rule });
 
 /**
- * Reach over the content with the world's inner cells as its places: each inner cell settled at its
- * ring placing what its mat holds. A one-off find only cells place is kept on the side, as the
- * engine does.
- */
-/**
  * A strict cell's rung: its main origins' (the engine's `rungs`), never before its ring's first rung
  * (`ringRungs`), the ring itself where the plan sets none.
  */
@@ -303,6 +298,11 @@ function gatesOfCell(ctx, cell, rung) {
     return gates;
 }
 
+/**
+ * Reach over the content with the world's inner cells as its places: each inner cell settled at its
+ * ring placing what its mat holds. A one-off find only cells place is kept on the side, as the
+ * engine does.
+ */
 function worldReach(ctx, world, mats) {
     const lw = ctx.base.world;
     const rules = ctx.keptRules.map(r => ({ ...r, oneOff: false }));

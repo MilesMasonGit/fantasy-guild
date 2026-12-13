@@ -5,7 +5,7 @@ import { derivedCoinWorth, isCoinWorthPinned, coinsInPlay } from './ledger/coins
 import { grownPrice, PLACE_PRICE_GROWTH_DEFAULT } from '../../../src/config/worldTablesShape.js';
 
 /**
- * The ledger's coins over the CMS workspace (brief 870 C3), for the content agent's coin pack
+ * The ledger's coins over the CMS workspace, for the content agent's coin pack
  * (`node cms/changePackTool.mjs coins`): what one hero earns by each stage at each profile and a
  * worker's selling alone, every price that may ask coins with what it asks and what the coin curve
  * proposes on that selling, each enemy's Coin drop beside what its loot sells for and the kills an

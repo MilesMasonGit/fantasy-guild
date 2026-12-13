@@ -1000,7 +1000,7 @@ const STEP_WORDS = { 100: 'Resist 100% (immune)', 50: 'Resist 50%', 25: 'Resist 
 const resistWords = (n) => (n > 0 ? `Resist ${n}%` : n < 0 ? `Weak ${-n}%` : 'None');
 
 /**
- * What the enemy resists and is weak to, by damage type, in the owner's fixed steps: resist 25, 50
+ * What the enemy resists and is weak to, by damage type, in fixed steps: resist 25, 50
  * or 100 %, weak 25, 50 or 100 %. Written as `resistances: { slash: 50, crush: -50 }`; Set all fills a
  * group's three types, and a line still on a group (ignored by the game) shows with a Split button.
  * Its kinds add their lines to these in a fight, so a type one touches shows what the fight adds up

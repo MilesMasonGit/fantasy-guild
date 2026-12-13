@@ -85,7 +85,7 @@ export function RangeBoxes({ range, min, max, step, label, onChange, disabled, t
 /**
  * The biome table's odd-layout half: each biome's inland water shapes, its sea's share and its Stone
  * patches, the ranges a wild place's odd layout (islands, a chasm, mostly water, cramped) rolls within
- * (`src/config/biomeTerrain.js`), as every place was made before the terrain shares. Grass is what is
+ * (`src/config/biomeTerrain.js`); a place made by the terrain shares reads none of them. Grass is what is
  * left. Edits land in the workspace's world tables and reach the game with Sync.
  */
 export default function BiomeTable() {

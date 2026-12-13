@@ -119,8 +119,8 @@ const carriedOptions = (ctx) => [
 /**
  * A `Provides` payload rebuilt for a newly chosen axis.
  *
- * ⚠️ Changing the effect REBUILDS the payload: swapping only the type left the old bucket and
- * value behind (Yield at 25% switched to Double Loot read "a 0.25% chance"). A chance-shaped
+ * ⚠️ Changing the effect REBUILDS the payload: swapping only the type would leave the old bucket
+ * and value behind (Yield at 25% switched to Double Loot would read "a 0.25% chance"). A chance-shaped
  * axis wants `flat`, anything else `percentage`.
  */
 function payloadForAxis(type) {
@@ -266,7 +266,7 @@ function lifetimeSlots(payload, onFightMoment, onWorkMoment = false, onFightStar
                 return { payload: v ? { ...rest, forCycle: true } : rest };
             }
         }] : []),
-        // A time kept from before timed effects were retired: read by nothing, and offered only so
+        // ⚠️ An old rule may still carry a `durationMs`: nothing reads it, and it is offered only so
         // it can be cleared (ContentAudit names it).
         ...(Number(payload.durationMs) > 0 ? [{
             id: 'durationMs', kind: SLOT_KIND.FLAG, label: 'old timer (retired)',
@@ -372,7 +372,7 @@ function payloadSlots(statement, ctx) {
                         ...(entry?.pending ? [option(entry.type, `${entry.label} (not in the game yet)`, entry.hint)] : []),
                         // Kept on a Token that already holds one, so the value still shows (the content check names it).
                         ...(entry?.heroOrGuild && !entry.lentInReach && !entry.pending && ctx.onToken ? [option(entry.type, entry.label, entry.hint)] : []),
-                        // A number the game no longer has (flat Armor, gone with damage types) still shows, so it can be seen and deleted.
+                        // A number the game does not have (an old flat Armor, say) still shows, so it can be seen and deleted.
                         ...(!entry && payload.type ? [option(payload.type, `${payload.type} (does nothing)`, 'The game has no such number: delete the rule.')] : [])
                     ],
                     patch: v => ({ payload: payloadForAxis(v) })
@@ -391,7 +391,7 @@ function payloadSlots(statement, ctx) {
                 {
                     /**
                      * ⚠️ A percentage is typed as 5 and stored as 0.05, clamped through `clampModifierValue`;
-                     * storing the typed value rendered "500% more yield".
+                     * storing the typed value would render "500% more yield".
                      */
                     id: 'value', kind: SLOT_KIND.NUMBER, label: 'amount',
                     value: (payload.bucket === 'percentage' && entry?.shape !== 'proc')
@@ -567,7 +567,7 @@ function payloadSlots(statement, ctx) {
                 },
                 {
                     // `creates` tells the editor it may offer "Create …" when the
-                    // search finds nothing — the retired item picker could.
+                    // search finds nothing.
                     id: 'itemId', kind: SLOT_KIND.VOCABULARY, label: 'which item', creates: 'item',
                     value: payload.itemId || '',
                     options: Object.values(ctx?.items || {}).map(i => option(i.id, i.name || i.id)),
@@ -582,8 +582,8 @@ function payloadSlots(statement, ctx) {
 
         /**
          * `Works as`: which skill's recipes a station runs, and optionally which kind of station
-         * (narrowing that skill to the recipes naming the kind). ⚠️ `stationSkillOf` is the sole
-         * input to `deriveTokenType`, so this slot is the only way to author a station.
+         * (narrowing that skill to the recipes naming the kind). ⚠️ A `Works as` rule is what makes
+         * `deriveTokenType` call a Token a station (a Foundation aside), so this slot is how one is authored.
          */
         case KEYWORD.STATION:
             return [{
@@ -1066,7 +1066,6 @@ export function costSlots(statement) {
             id: 'upkeepEvery', kind: SLOT_KIND.NUMBER, label: 'seconds between payments', min: 1,
             value: Math.round((upkeep.cadenceMs ?? 30000) / 100) / 10,
             hint: 'Its own clock, independent of any production cycle. When the Bank cannot pay, this rule switches off until stock returns — nothing is destroyed and no debt accrues.',
-            // Floor of one second.
             patch: v => ({ upkeep: { ...upkeep, cadenceMs: Math.max(1000, Math.round((Number(v) || 0) * 1000)) } })
         });
     }

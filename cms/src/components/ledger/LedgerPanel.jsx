@@ -36,7 +36,7 @@ function workOutReport() {
  * editors' Plan section writes; the problems the checks find beside the hubs; the timeline (a lane
  * per skill against the pace curve); the pace (stage times, where each skill's rate comes from, the
  * Hall's paybacks); the balancing preview (numbers proposed, never applied); the World plan (a
- * seed's world, checks F, many worlds); a page per entry; and the Ledger settings. Planned stubs are added here; Sync keeps them out of `data/`.
+ * seed's world, its checks, many worlds); a page per entry; and the Ledger settings. Planned stubs are added here; Sync keeps them out of `data/`.
  * ⚠️ First reach, the pace and the problems are worked out when the tab opens and on Refresh, not
  * on every edit: it is the whole reach engine, the rate calculator at three profiles and every check.
  */
@@ -381,7 +381,7 @@ function ProblemCount({ findings, onOpen, name }) {
   );
 }
 
-/** Muted when there is nothing to compare; the warning colour when reach and the owner's tier disagree. */
+/** Muted when there is nothing to compare; the warning colour when reach and the planned tier disagree. */
 function reachColor(row, reach) {
   if (!reach || reach.planned || row.tier === null) return 'var(--color-text-muted)';
   if (reach.tier === null || reach.tier !== row.tier) return 'var(--color-warning)';

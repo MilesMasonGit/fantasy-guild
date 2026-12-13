@@ -15,12 +15,7 @@ function formatQty(entry) {
   return `${entry.quantity ?? entry.minQty ?? 1}`;
 }
 
-/**
- * Gets an item's display name from the items dictionary.
- * @param {string} itemId
- * @param {Record<string, object>} items
- * @returns {string}
- */
+/** An item's display name from the items dictionary. */
 function getItemName(itemId, items = {}) {
   if (!itemId) return 'items';
   return items[itemId]?.name || itemId.replace(/^item_/, '').replace(/_/g, ' ');
@@ -51,7 +46,7 @@ function formatItemList(list = [], items = {}) {
  * Generates the production or gathering clause for a Token.
  * @param {object} token
  * @param {Record<string, object>} items
- * @param {Record<string, Array>} recipePools - unused; kept so the two callers keep one signature
+ * @param {Record<string, Array>} recipePools - unused
  * @returns {string|null}
  */
 function getProductionClause(token, items = {}, recipePools = {}) {
@@ -104,12 +99,7 @@ function getNeedsToolClause(token, items = {}) {
   return `Needs ${/^[aeiou]/i.test(phrase) ? 'an' : 'a'} ${phrase} in hand.`;
 }
 
-/**
- * Generates combat loot clauses for enemies.
- * @param {object} token
- * @param {Record<string, object>} items
- * @returns {string|null}
- */
+/** An enemy's combat loot clause, or null. */
 function getCombatLootClause(token, items = {}) {
   if (!token || derivedTokenType(token) !== 'enemy') return null;
   // ⚠️ Enemy drops live at `config.outputs`; neither `token.drops` nor a top-level `token.outputs` exists.
@@ -120,11 +110,7 @@ function getCombatLootClause(token, items = {}) {
   return `Drops ${dropListStr} when defeated in combat.`;
 }
 
-/**
- * Generates special trait clauses (Manager, Passive, etc.).
- * @param {object} token
- * @returns {Array<string>}
- */
+/** A Token's trait clauses (Passive, etc.). */
 function getTraitClauses(token) {
   if (!token) return [];
   const clauses = [];

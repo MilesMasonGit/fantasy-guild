@@ -46,7 +46,7 @@ const sharesShown = (setting) => [...new Set([...SHARES_SHOWN, setting])].sort((
 /** The players an entry's arrival is read at. */
 const ARRIVAL_PROFILES = Object.freeze({ opt: PROFILE.MAXED, typ: PROFILE.TYPICAL });
 
-/** Each player's guild time key, as the solver and L1 named them. */
+/** Each player's guild time key (`guild` is the solver's name). */
 const GUILD_KEY = Object.freeze({ opt: 'guild', typ: 'guildTyp', bare: 'guildBare' });
 
 const NOTES = Object.freeze([

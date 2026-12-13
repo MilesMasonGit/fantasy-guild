@@ -127,7 +127,7 @@ export function isRefusal(code) {
  *                        catalogue's remedy builder reads (`purpose`, `tooFast`)
  *
  * The row's one-line `message` is `what` and `why` joined, because the audit
- * panel's refusal channel is one line per row (`useEntityStore.describeRow`).
+ * panel's refusal channel is one line per row (`recalculate.describeRow`).
  * Surfaces with room read `what` and `why` separately.
  */
 export function makeRefusal(code, { what, why }, extra = {}) {

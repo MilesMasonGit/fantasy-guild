@@ -11,8 +11,7 @@
  * The files: the calculator, the game code it imports (the buckets, the floors, the reach and
  * filter rules, the dose rules), and the engine code it follows without importing (how a board
  * reads its rules, runs a cycle, rests, regrows, fishes, grows a Field, spawns and pays Passive
- * Production), with the calibration's own setups. Fights are coarse until brief 280 and are not
- * calibrated, so combat code is left out.
+ * Production), with the calibration's own setups. Fights are coarse and are not calibrated, so combat code is left out.
  *
  * Pure: hashing takes the texts it is handed (Node reads the files, the CMS bundles them).
  */

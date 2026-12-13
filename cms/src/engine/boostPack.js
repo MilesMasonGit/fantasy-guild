@@ -1,7 +1,7 @@
 /**
  * The boosts pack writer (`npm run cms -- pack boosts`): every effect statement that changes work
  * time, XP, yield or doubles, rare finds or regrowth, sized by the rule for its source (BALANCE_RULES
- * section 5, the owner's budget of 2026-11-26) and written as a change pack. Only the number moves:
+ * section 5) and written as a change pack. Only the number moves:
  * each statement keeps its name, its axis, what it reaches and how.
  *
  * The sources, read from what carries the statement:
@@ -44,10 +44,10 @@ export const BOOST_RULE = Object.freeze({
     building: Object.freeze({ speed: 5, xp: 2.5, yield: 50, rare: 12.5, regrow: 10, coin: 10 }),
     stationStep: 5,
     perkShare: 0.25,
-    // A yield perk is a speed perk's slice at five times the size (the owner, 2026-11-26).
+    // A yield perk is a speed perk's slice at five times the size.
     perkYieldPerSpeed: 5,
     hallStar: 10,
-    // Yield and rare finds by plan tier (the balancer, 2026-11-26): copper (tiers 0 and 1) to darkmetal; rare +200 % from adamantine (owner, 2026-11-07).
+    // Yield and rare finds by plan tier: copper (tiers 0 and 1) to darkmetal; rare +200 % from adamantine.
     consumable: Object.freeze({
         speedShare: 0.25, xpShare: 1,
         yieldByTier: Object.freeze([10, 10, 15, 20, 25, 30, 40, 50]),
@@ -61,14 +61,14 @@ const consumableYieldAt = (tier) => {
     return table[Math.min(Math.max(0, tier), table.length - 1)];
 };
 
-/** What the budget leaves unsized and out of its check (the balancer, 2026-11-26): skipped, not unclear. */
+/** What the budget leaves unsized and out of its check: skipped, not unclear. */
 const UNSIZED = Object.freeze({
     event: 'a world event\'s Token: left unsized, and out of the boost budget check',
     bonus: 'a bonus drop of named items: left unsized, and out of the boost budget check',
     mastery: 'a mastery step: left unsized (the ledger rates no mastery, which is outside the boost budget)',
 });
 
-/** What has no share of the work budget and needs an effect of its own (the owner, 2026-11-26): for the content session. */
+/** What has no share of the work budget and needs an effect of its own: for the content session. */
 const NEEDS = Object.freeze({
     tool: 'a tool has no share of the work budget: it keeps its gating, and this work boost needs another effect',
     gear: 'worn gear has no share of the work budget: this work boost becomes an effect of its own',
@@ -344,8 +344,7 @@ export function writeBoostPack(workspace, { id, createdAt = new Date().toISOStri
         }
     }
 
-    // ── Skill perks ─────────────────────────────────────────────────────────────────────────────
-    // Speed: a quarter of the tier's speed total; yield the same slice five times over (+25 % where speed is 5 %).
+    // Skill perks. Speed: a quarter of the tier's speed total; yield the same slice five times over (+25 % where speed is 5 %).
     const PERK_SLICE = Object.freeze({ speed: 1, yield: BOOST_RULE.perkYieldPerSpeed });
     const perkTarget = (kind, level) => PERK_SLICE[kind] * BOOST_RULE.perkShare * rowAt(tierAtLevel(level)).speed.maxed;
     for (const [skill, table] of Object.entries(workspace?.skillPerks || {})) {
@@ -385,7 +384,6 @@ export function writeBoostPack(workspace, { id, createdAt = new Date().toISOStri
         }
     }
 
-    // ── Guild Hall stars ────────────────────────────────────────────────────────────────────────
     for (const [starId, star] of Object.entries(workspace?.hallStars || {})) {
         const ranks = list(star?.ranks);
         const bearer = `${star?.name || starId} (hallStar ${starId})`;
@@ -405,7 +403,6 @@ export function writeBoostPack(workspace, { id, createdAt = new Date().toISOStri
         settle(rows, bearer, 'hall', (kind, row) => (kind === 'coin' ? { unclear: 'a star cannot carry coin find' } : BOOST_RULE.hallStar * row.step));
     }
 
-    // ── Settle each statement over its bearers ──────────────────────────────────────────────────
     const filled = [];
     const unclear = [];
     const skipped = [];

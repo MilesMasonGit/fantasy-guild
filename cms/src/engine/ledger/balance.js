@@ -26,12 +26,12 @@ import { SKILLS, SKILL_LAYERS } from '../../../../src/config/registries/skillReg
  *   levels (BALANCE_RULES section 1); the levels it then leaves slow are reported as `gaps`.
  * - **Costs and times**: a one-off step far longer than the pace allows (a Shop price, a build's
  *   inputs or time, a growth) is cut to the wait the pace allows there.
- * - **Coins** (brief 870 C3): a price that asks coins (a Shop Token's `shop.coins`, a ring's
+ * - **Coins**: a price that asks coins (a Shop Token's `shop.coins`, a ring's
  *   `prices[ring].coins`) beyond the tolerance from the coin curve's number (`pace.coinPrices`) is
  *   set to it. Which prices ask coins is the author's: one asking none is never given a coin cost.
  *   A Guild Hall rank's coins are never set here: the payback check judges them with its items.
  *
- * **A stage is its way out** (`pace.gateOf`, owner 2026-11-26): its budget times settling the next
+ * **A stage is its way out** (`pace.gateOf`): its budget times settling the next
  * place, never its full content, so no lever fits a stage's content into its budget. A way out off
  * its budget is the world tables' to move, and is reported as a suggestion
  * ({@link wayOutSuggestion}): the place's settle level, or its ring's coins, that would bring it to
@@ -105,8 +105,6 @@ const AT_TARGET = PROFILE_TEXT[TARGET];
 const isCombatStyle = (skill) => skill === COMBAT || SKILLS[skill]?.layer === SKILL_LAYERS.COMBAT;
 const HOUR_MS = 3_600_000;
 
-// ── content access ──────────────────────────────────────────────────────────────────────────────
-
 function findIn(collection, id) {
     if (Array.isArray(collection)) return collection.find(d => isObject(d) && d.id === id) || null;
     if (isObject(collection)) return isObject(collection[id]) ? collection[id] : Object.values(collection).find(d => isObject(d) && d.id === id) || null;
@@ -157,8 +155,6 @@ export function applyProposals(content, proposals) {
     }
     return out;
 }
-
-// ── the pace and its summary ─────────────────────────────────────────────────────────────────────
 
 function evaluate(content, settings) {
     const ledger = buildLedger(content, { steadyPerDay: settings.steadyFindsPerDay, tierLevels: settings.tierLevels });
@@ -212,15 +208,13 @@ function balanceSummary({ pace, ledger }) {
     return { stages, walls, unlockWalls, boosts };
 }
 
-// ── the proposer ─────────────────────────────────────────────────────────────────────────────────
-
 /**
  * The balancing preview of some content.
  *
  * @param {object} content  as the ledger takes it (`{ items, tokens, recipes | recipePools, effects, … }`); never changed
  * @param {object} [rawSettings]  the Ledger settings (`settings.js`)
  * @param {{ rounds?: number }} [options]
- * @returns {{ before, after, proposals, cantFix, rounds }} `before`/`after` from {@link balanceSummary};
+ * @returns {{ before, after, proposals, cantFix, gaps, rounds }} `before`/`after` from {@link balanceSummary};
  *   `proposals` `[{ key, kind, id, name, field, label, lever, from, to, why }]`, each field once;
  *   `cantFix` `[{ kind: 'wall'|'stage'|'unlock'|'boost', key, skill?, name, cause, message }]`
  *   `gaps` `[{ skill, fromLevel, toLevel, key, name, xp, wanted, why }]`: levels an XP raise would follow only by
@@ -322,8 +316,6 @@ function fieldLabel(field, lever) {
     return BALANCE_TEXT.lever[lever] || field;
 }
 
-// ── coins ───────────────────────────────────────────────────────────────────────────────────────
-
 /** The field a coin price row is written in: its record's kind, id and path. */
 function coinField(row) {
     if (row.kind === 'shop') return { kind: 'token', id: row.id, field: 'shop.coins' };
@@ -345,8 +337,6 @@ function coinPass(state) {
     }
     return changed;
 }
-
-// ── boost strengths ─────────────────────────────────────────────────────────────────────────────
 
 /**
  * The numbers a boost's strength is made of: every rate-axis value on the bearer's own statements
@@ -437,8 +427,6 @@ function boostPass(state) {
     }
     return changed;
 }
-
-// ── XP a cycle ──────────────────────────────────────────────────────────────────────────────────
 
 /** Where a work's XP a cycle is written: a recipe's `xp`, else its Token's `config.xp`. */
 function xpFieldOf(content, work) {
@@ -590,8 +578,6 @@ function xpPass(state) {
     return changed;
 }
 
-// ── costs and times ─────────────────────────────────────────────────────────────────────────────
-
 /**
  * Cut a one-off step to `targetHours` of its own time: a Shop price's or a build's quantities (each
  * input to what its supply gathers in the time), a build's time, a growth's time. False when the
@@ -653,8 +639,6 @@ function costPass(state) {
     }
     return changed;
 }
-
-// ── what numbers cannot fix ─────────────────────────────────────────────────────────────────────
 
 function explain(state, after) {
     const { pace } = state.eval;

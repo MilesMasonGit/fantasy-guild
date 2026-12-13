@@ -173,10 +173,10 @@ export function auditConnectivity(entities, solverRefusals = []) {
   // A skill or job the game does not have (a renamed or dropped one). The game's own rule (`unknownRefRule.js`), so this tab and the boot audit name the same things.
   pushFindings(issues, findUnknownRefs({ tokens: expandedTokens, items, recipes, effects }), { severity: 'Critical' });
 
-  // Gear's defence: a piece's lines the game cannot read, an off-hand item with weapon numbers, and a type the best stack of gear and perks resists 100 % or more (owner: no hero may). The game's own rule (`gearDefenceRule.js`), so this tab and the boot audit say the same thing.
+  // Gear's defence: a piece's lines the game cannot read, an off-hand item with weapon numbers, and a type the best stack of gear and perks resists 100 % or more (no hero may). The game's own rule (`gearDefenceRule.js`), so this tab and the boot audit say the same thing.
   pushFindings(issues, gearDefenceFindings({ items, effects, skillPerks }), { severity: 'Critical', text: capital });
 
-  // An effect a hero's best stack of gear and perks pushes to its own limit (a chance at 100 %, the speed-up floor, a cost cut at 100 %): every source adds in full (owner), so the audit names where more stops helping. The game's own rule (`effectStackRule.js`), so this tab and the boot audit say the same thing.
+  // An effect a hero's best stack of gear and perks pushes to its own limit (a chance at 100 %, the speed-up floor, a cost cut at 100 %): every source adds in full, so the audit names where more stops helping. The game's own rule (`effectStackRule.js`), so this tab and the boot audit say the same thing.
   pushFindings(issues, effectStackFindings({ items, effects, skillPerks }), { severity: 'Warning', text: capital });
 
   // A building's fight rules: a combat rule with no side (or a side no fight reads there) reaches no fight, and a side on an item, perk, mastery step or star is ignored. The game's own rule (`fightReachRule.js`), so this tab, the pack check and the boot audit say the same thing.
@@ -303,11 +303,11 @@ export function auditConnectivity(entities, solverRefusals = []) {
 
   /*
    * Record simulator refusals as audit rows.
-   * ⚠️ A refusal may be a string (meaning Warning) or an object carrying its own severity, entity and text; forcing every row to Warning hid real Criticals among Info notes (see `describeRow` in `useEntityStore`).
+   * ⚠️ A refusal may be a string (meaning Warning) or an object carrying its own severity, entity and text; forcing every row to Warning would hide real Criticals among Info notes (see `describeRow` in `recalculate.js`).
    */
   /*
    * Items the simulator has already reported as having no source at all.
-   * ⚠️ The Unreachable Item and Orphaned Input checks below say the same thing in vaguer words, so they are suppressed only for items the simulator has already named; where it says nothing, both behave as before.
+   * ⚠️ The Unreachable Item and Orphaned Input checks below say the same thing in vaguer words, so they are suppressed only for items the simulator has already named; where it says nothing, both still report.
    */
   const simReportedOrphans = new Set(
     solverRefusals

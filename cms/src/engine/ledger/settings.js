@@ -32,10 +32,10 @@ import { PLAN_TIER_LEVELS, tierOrNull, tierLevelsOf, tierLevelAt } from '../../.
  *       rulesVersion: 'classless-one-job'            // which roster rules the pace follows
  *     }
  *
- * Times are in minutes so the file reads plainly; later phases convert with the helpers below.
+ * Times are in minutes so the file reads plainly; the helpers below convert them.
  * The ledger's pace (`pace.js`) reads these; nothing in the game does. **The stages** (`stages:
  * [{ tier, budgetMinutes, endsAt }]`) are not set by hand: each stage's budget is the pace rule's time
- * from a new game to the level the next tier opens at, the last tier's to 99 (brief 880 L3).
+ * from a new game to the level the next tier opens at, the last tier's to 99.
  *
  * ⚠️ The CMS, its server and its Node tools import this file, so it stays free of game state.
  */
@@ -52,16 +52,16 @@ export const RULES_VERSIONS = Object.freeze([
 const TOP_LEVEL = 99;
 
 /**
- * The owner's pace rule (BALANCE_RULES section 1, 2026-11-25): 3 minutes at level 1, each level
- * 6.25 % longer, the step kept within the owner's range of 6 to 6.5 %.
+ * The pace rule (BALANCE_RULES section 1): 3 minutes at level 1, each level 6.25 % longer, the
+ * step kept within a range of 6 to 6.5 %.
  */
 const DEFAULT_PACE_RULE = Object.freeze({ startMinutes: 3, stepPct: 6.25, minPct: 6, maxPct: 6.5 });
 
 /**
- * The curve's player is Typical (owner, 2026-11-28): Maxed, the how-much-faster figure, at most 1.5x
+ * The curve's player is Typical: Maxed, the how-much-faster figure, at most 1.5x
  * faster than Typical (a typical player at most 1.5x behind a maxed one, about 1.4 late in the game);
  * one with no boosts at most 3x slower than the curve, and Maxed never more than 3x faster than it.
- * ⚠️ `typical` keeps its name from when it bounded Typical against a Maxed curve: the same ratio.
+ * ⚠️ Despite its name, `typical` bounds Maxed against Typical, not Typical against the curve.
  */
 const DEFAULT_PROFILE_BOUNDS = Object.freeze({ typical: 1.5, bare: 3, maxed: 3 });
 
@@ -75,10 +75,10 @@ export const BOOST_BUDGET_KINDS = Object.freeze([
 const BUDGET_KINDS = BOOST_BUDGET_KINDS.map((k) => k.id);
 
 /**
- * The boost budget (BALANCE_RULES section 5, owner 2026-11-07): what Typical and Maxed hold at the
- * opening of each tier, in percent, by kind: speed (the cut in work or growth time), XP, yield (more
- * of the work's main output a cycle) and rare finds. Copper's row serves tiers 0 and 1. The yield
- * column is the balancer's of 2026-11-26, Typical three quarters of it.
+ * The boost budget (BALANCE_RULES section 5): what Typical and Maxed hold at the opening of each
+ * tier, in percent, by kind: speed (the cut in work or growth time), XP, yield (more of the work's
+ * main output a cycle) and rare finds. Copper's row serves tiers 0 and 1. Typical holds three
+ * quarters of Maxed in every column but rare finds.
  */
 const DEFAULT_BOOST_BUDGET = Object.freeze([
     [0, [15, 20], [7.5, 10], [7.5, 10], [0, 100]],
@@ -104,10 +104,9 @@ export const BOOST_TARGET_KINDS = Object.freeze([
 ]);
 
 /**
- * The owner's examples (2026-10-29): buildings up to +30 %, consumables +20 %, the Hall up to +100 %
- * late. The Hall's climb by plane is a placeholder; tools and gear have no target until set.
- * Rare-find boosts are measured on the finds alone (`pace.js`), by the owner's rule (2026-11-07): a
- * rare-find potion doubles finds, rising to x3 for late potions, and a Rare Finds building adds x1.5.
+ * Buildings up to +30 %, consumables +20 %, the Hall up to +100 % late. The Hall's climb by plane
+ * is a placeholder; tools and gear have no target until set.
+ * Rare-find boosts are measured on the finds alone (`pace.js`): a rare-find potion doubles finds, rising to x3 for late potions, and a Rare Finds building adds x1.5.
  * Late is plan tier 6, adamantine, where BALANCE_RULES puts the x3.
  */
 const DEFAULT_BOOST_TARGETS = {
@@ -149,7 +148,7 @@ const DEFAULT_HEROES_BY_TIER = Object.freeze([[0, 1], [1, 1], [2, 2], [3, 3], [4
  * The layouts a work site is timed at (BALANCE_RULES sections 2 and 8): how many nodes a camp works.
  * By the rest rule (15 s of work, back in a minute) a hero alone at a node works about a fifth of
  * the time, so dense is the rule's camp, five nodes keeping one hero fully busy, and the pace times
- * it for Typical and Maxed (the balancer, 2026-11-26); sparse, a thin camp of two, is the comparison
+ * it for Typical and Maxed; sparse, a thin camp of two, is the comparison
  * beside it. Bare has no camp: one node.
  */
 export const LAYOUTS = Object.freeze(['sparse', 'dense']);
@@ -157,7 +156,7 @@ const DEFAULT_LAYOUTS = Object.freeze({ sparse: 2, dense: 5 });
 
 /**
  * A site worked from a spawner (a Forest, an Orchard, a Quarry) counts the spawner's whole allowance
- * as its nodes, since its nodes come only by the allowance (owner, 2026-11-26): one spawner in both
+ * as its nodes, since its nodes come only by the allowance: one spawner in both
  * layouts (a Forest and its four trees), so the layout moves only the sites of plain nodes.
  */
 const DEFAULT_LAYOUT_SPAWNERS = Object.freeze({ sparse: 1, dense: 1 });
@@ -179,10 +178,10 @@ export const DEFAULT_LEDGER_SETTINGS = Object.freeze({
     profileBounds: DEFAULT_PROFILE_BOUNDS,
     boostTargets: DEFAULT_BOOST_TARGETS,
     boostBudget: DEFAULT_BOOST_BUDGET,
-    // The owner (2026-11-07): at most a 65 % cut at Maxed, inside the game's 80 % cap.
+    // At most a 65 % cut at Maxed, inside the game's 80 % cap.
     speedCapPct: 65,
     heroesByTier: DEFAULT_HEROES_BY_TIER,
-    // The reference guild (BALANCE_RULES section 8, owner 2026-11-25): a chain is one maker and about 2 gatherers at every tier, 2.2 at Typical.
+    // The reference guild (BALANCE_RULES section 8): a chain is one maker and about 2 gatherers at every tier, 2.2 at Typical.
     gatherersPerMaker: 2.2,
     layouts: DEFAULT_LAYOUTS,
     layoutSpawners: DEFAULT_LAYOUT_SPAWNERS,
@@ -193,9 +192,9 @@ export const DEFAULT_LEDGER_SETTINGS = Object.freeze({
     batchPayback: 4,
     // BALANCE_RULES section 8: a typical player keeps a drink that saves at least 2 times its making; 4 stays the design aim above.
     typicalBatchPayback: 2,
-    // The balancer (2026-11-26): a chain's XP an hour of its gathering warns beyond twice or half the median of the chains at about its level; within, information.
+    // A chain's XP an hour of its gathering warns beyond twice or half the median of the chains at about its level; within, information.
     chainXpWarnFactor: 2,
-    // The owner (2026-11-07): a low rate on repeatable work is still steady. ⚠️ Matches the engine's STEADY_FINDS_PER_DAY (pinned by a test).
+    // A low rate on repeatable work is still steady. ⚠️ Matches the engine's STEADY_FINDS_PER_DAY (pinned by a test).
     steadyFindsPerDay: 1,
     coinCurve: DEFAULT_COIN_CURVE,
     bigCoinCurve: DEFAULT_BIG_COIN_CURVE,
@@ -220,9 +219,9 @@ const shareOf = (v, fallback) => {
 /**
  * Settings with every field present and sane: anything missing or unreadable falls back to its
  * default, and the stages follow from the pace rule and the tier levels ({@link stagesOf}). Fields
- * this file does not know are kept, for later phases; the hand budgets and curve points of before
- * (`stages`, `paceCurve`) are dropped, as the rule now sets them, and so are the camp's copies of
- * before (`campMembers`), which the layouts replace, and the Guild Hall's own payback hours of before
+ * this file does not know are kept. ⚠️ Older saved settings may still carry fields that are dropped
+ * here: hand budgets and curve points (`stages`, `paceCurve`), which the rule sets; the camp's
+ * copies (`campMembers`), which the layouts replace; the Guild Hall's own payback hours
  * (`hallPaybackHours`), which the payback curve replaces.
  */
 export function settingsOf(raw) {
@@ -335,7 +334,7 @@ function profileBoundsOf(raw) {
 
 /**
  * The boost budget: rows one per tier in tier order, each cell `{ typical, maxed }` percents from 0
- * (Maxed never under Typical); the owner's table when none is readable.
+ * (Maxed never under Typical); the default table when none is readable.
  */
 function boostBudgetOf(raw) {
     const byTier = new Map();
@@ -358,7 +357,7 @@ function boostBudgetOf(raw) {
 /**
  * The boost budget's cell for work at `level`: the row of the tier the level falls in (the tier
  * levels'), speed and XP climbing level by level to the next row's at its tier's opening level, yield
- * and rare finds stepping (owner, 2026-11-25). `{ speed, xp, yield, rare }`, each `{ typical, maxed }`.
+ * and rare finds stepping. `{ speed, xp, yield, rare }`, each `{ typical, maxed }`.
  */
 export function boostBudgetAt(settings, level) {
     const s = settings?.boostBudget && settings?.tierLevels ? settings : settingsOf(settings);

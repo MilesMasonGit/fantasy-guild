@@ -10,6 +10,12 @@ import {
 /** The levels the pace curve card shows its rule at. */
 const CURVE_LEVELS = [1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 99];
 
+/** The two coin curves the Coin costs card edits, each under its own setting. */
+const COIN_CURVES = [
+  { field: 'coinCurve', kind: 'everyday', label: 'Everyday', article: 'an' },
+  { field: 'bigCoinCurve', kind: 'big', label: 'Big', article: 'a' },
+];
+
 /**
  * The Ledger settings (`ledger/settings.js`): the stages the pace rule sets, the tolerance, the
  * tiers' opening levels, the target player, the pace rule, the profiles (their bounds, the payback a
@@ -18,12 +24,6 @@ const CURVE_LEVELS = [1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 99];
  * in the workspace and written with the plan into `cms/plan/plan.json` by Sync; Restore from Game
  * reads them back.
  */
-/** The two coin curves the Coin costs card edits, each under its own setting. */
-const COIN_CURVES = [
-  { field: 'coinCurve', kind: 'everyday', label: 'Everyday', article: 'an' },
-  { field: 'bigCoinCurve', kind: 'big', label: 'Big', article: 'a' },
-];
-
 export default function LedgerSettings() {
   const stored = useEntityStore((s) => s.planSettings);
   const setPlanSettings = useEntityStore((s) => s.setPlanSettings);

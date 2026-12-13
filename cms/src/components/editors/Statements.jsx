@@ -34,8 +34,8 @@ const KEYWORD_ICON = {
   [KEYWORD.PROMOTES]: GraduationCap,
 };
 
-/** The statement rows for one library entry, bearer-agnostic. */
 /**
+ * The statement rows for one library entry, bearer-agnostic.
  * @param {object} [cursor] / [onCursor]  a cursor held by the caller, so several lists on one screen share ONE panel; omitted, the list keeps its own. `onCursor` takes a value or a function of this list's cursor.
  * @param {'always'|'focused'} [panel]  `focused` shows the panel only while this list holds the cursor.
  * @param {boolean} [canAdd]  offer Add rule
