@@ -23,9 +23,7 @@ export const fileSet = new Set(files);
 
 /** The src/ file an import specifier names, or null for an npm package. */
 export function resolveImport(fromFile, spec) {
-    // '@/' alias → src/ (vite.config.js); other bare specifiers are npm packages.
-    if (spec.startsWith('@/')) spec = join(SRC, spec.slice(2)).replace(/\\/g, '/');
-    else if (!spec.startsWith('.')) return null;
+    if (!spec.startsWith('.')) return null;
     const base = resolve(dirname(fromFile), spec).replace(/\\/g, '/');
     for (const cand of [base, base + '.js', base + '.jsx', base + '/index.js', base + '/index.jsx']) {
         if (fileSet.has(cand)) return cand;

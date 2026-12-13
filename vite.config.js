@@ -131,11 +131,6 @@ export default defineConfig(({ mode }) => ({
         __BUILD_NAME__: JSON.stringify(stampedBuildName(process.env.FG_BUILD_NAME, mode))
     },
     plugins: [react(), assetManifestPlugin(), spriteFxPlugin({ root: __dirname }), artBenchPlugin({ root: __dirname }), landingGuardFirstPlugin()],
-    resolve: {
-        alias: {
-            '@': path.resolve(__dirname, './src')
-        }
-    },
     esbuild: {
         loader: "jsx",
         include: /src\/.*\.jsx?$/,
