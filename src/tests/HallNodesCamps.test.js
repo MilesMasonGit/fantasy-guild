@@ -433,34 +433,34 @@ describe('⭐ camps stand in their fitting ground, with no outer band; any dry g
     it('a camp that fits Stone, Grass or the Shore stands there on every place of the sample', () => {
         newGame();
         // 40 places: on 14 one camp more or less off its ground moves the rate past the bar (Stone 0.93 at 12 steps, 0.89 at 13).
-        const cells = strictCells().slice(0, 40);
-        for (const ground of [TERRAIN.STONE, TERRAIN.GRASS, 'shore']) {
-            let camps = 0;
-            let on = 0;
-            for (const cell of cells) {
+        // Each place is laid for every pass in a row, so its mat is made once (the mats' memo keeps only the last few).
+        const passes = [TERRAIN.STONE, TERRAIN.GRASS, 'shore'];
+        const tally = new Map(passes.map(ground => [ground, { camps: 0, on: 0 }]));
+        // Neutered: a camp that names no ground stands on Stone only about as often as the mat is Stone.
+        const neutered = { camps: 0, onStone: 0 };
+        for (const cell of strictCells().slice(0, 40)) {
+            for (const ground of passes) {
                 const summary = summaryOf(cell);
                 const laid = layout(summary, { ...layoutOptions(summary, cell.seed >>> 0), campGround: () => [ground] });
                 expect(laid.unplaced, cell.id).toEqual([]);
                 const under = wordUnder(laid);
                 const shore = shoreAt(laid);
+                const t = tally.get(ground);
                 for (const c of laid.nodes.filter(n => n.role === 'camp')) {
-                    camps++;
-                    if (ground === 'shore' ? shore(c) : under(c) === ground) on++;
+                    t.camps++;
+                    if (ground === 'shore' ? shore(c) : under(c) === ground) t.on++;
                 }
             }
-            expect(camps, ground).toBeGreaterThan(10);
-            expect(on / camps, ground).toBeGreaterThan(0.9);
-        }
-        // Neutered: a camp that names no ground stands on Stone only about as often as the mat is Stone.
-        let camps = 0;
-        let onStone = 0;
-        for (const cell of cells) {
             const summary = summaryOf(cell);
             const laid = layout(summary, { ...layoutOptions(summary, cell.seed >>> 0), campGround: () => [] });
             const under = wordUnder(laid);
-            for (const c of laid.nodes.filter(n => n.role === 'camp')) { camps++; if (under(c) === TERRAIN.STONE) onStone++; }
+            for (const c of laid.nodes.filter(n => n.role === 'camp')) { neutered.camps++; if (under(c) === TERRAIN.STONE) neutered.onStone++; }
         }
-        expect(onStone / camps).toBeLessThan(0.75);
+        for (const [ground, { camps, on }] of tally) {
+            expect(camps, ground).toBeGreaterThan(10);
+            expect(on / camps, ground).toBeGreaterThan(0.9);
+        }
+        expect(neutered.onStone / neutered.camps).toBeLessThan(0.75);
     });
 
     it('no outer band: with any dry ground, camps stand where the band would have kept them out, but never in the Hall\'s ring', () => {
