@@ -1,4 +1,4 @@
-// a station whose card picks one Token in its reach: a Hideout's camp, a Laboratory's node
+// a station whose card picks from what is in its reach: a Hideout's camp, a Laboratory's kind
 
 import { EventBus } from '../core/EventBus.js';
 import { BOARD_EVENTS } from './boardEvents.js';
@@ -8,8 +8,9 @@ import { centreOf, distanceSq, isWithin } from './nearby.js';
 
 /**
  * The shape a Hideout (`Hideouts.js`) and a Laboratory (`Laboratories.js`) share: the player picks,
- * on the station's card, one Token in its reach, kept on the station by instance id (`stealFrom`,
- * `studies`) and refused out of reach. Which Tokens each may pick is its own module's rule.
+ * on the station's card, from what stands in its reach (a Hideout a camp, kept by instance id in
+ * `stealFrom`; a Laboratory a kind, kept in `studyKind`), refused out of reach. What each may pick
+ * is its own module's rule.
  */
 
 /** Whether `token` stands in `station`'s reach: the one standard reach, centre to centre, inclusive. */
@@ -27,8 +28,7 @@ export function tokensInReach(station) {
 }
 
 /**
- * Write a station's pick, `station[field] = tokenId`, once its own module has checked the Token may
- * be picked. A new pick starts the station's cycle from zero and says so (`TILE_CHANGED`), as a
+ * Write a station's pick into `station[field]`, once its own module has checked it may be picked. A new pick starts the station's cycle from zero and says so (`TILE_CHANGED`), as a
  * station's new recipe does; the same pick again changes nothing.
  * @returns {true}
  */

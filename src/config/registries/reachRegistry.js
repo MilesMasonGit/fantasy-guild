@@ -22,7 +22,7 @@
  * ## ⚠️ A row ships with its reader or not at all
  * The same discipline as `TRIGGER_EVENTS` and `CHARGE_MOMENTS`, for the same
  * reason: an authorable option nothing reads is the "authored but inert" failure
- * this whole line of work exists to remove. All four rows below have readers in
+ * this vocabulary exists to prevent. All four rows below have readers in
  * `TileModifiers` (inbound) and `TileModifiers.filterTargets` (outbound).
  *
  * ## ⚠️ No shapes and no direction
@@ -88,12 +88,11 @@ export const REACHES = Object.freeze([
          * ⚠️ **Uncapped, knowingly.**
          *
          * Duplicates stack uncapped everywhere else, justified because
-         * adjacency effects are deliberately small. A board-wide effect is not
+         * reach effects are deliberately small. A board-wide effect is not
          * small by that argument, and **two board-reach Tokens of one type
-         * genuinely double up with no audit warning**. The owner accepted that
-         * rather than adding a cap, on the same "keep the values small" footing
-         * as every other modifier. Recorded so a later balance surprise is read
-         * as a decision, not as a bug.
+         * genuinely double up with no audit warning**. That is accepted rather
+         * than capped, on the same "keep the values small" footing as every
+         * other modifier: a decision, not a bug.
          */
         id: REACH.BOARD,
         label: 'Every Token on the board',
@@ -110,10 +109,9 @@ export function getReach(id) {
 }
 
 /**
- * The old reach ids ("adjacent" was renamed "nearby").
- * The CMS keeps its own copy of the content and
- * sync the old ids back into `data/`; without this, `self_and_adjacent` would
- * fall through to plain `nearby` and quietly lose its "self" half.
+ * ⚠️ The old reach ids ("adjacent" for "nearby") can still arrive in `data/` from the CMS's
+ * own copy of the content; without this, `self_and_adjacent` would fall through to plain
+ * `nearby` and quietly lose its "self" half.
  */
 const LEGACY_REACH = Object.freeze({
     adjacent: REACH.NEARBY,
@@ -133,7 +131,7 @@ export function reachOf(statement) {
 }
 
 /**
- * How a source Token stands in relation to a tile it might reach.
+ * How a source Token stands in relation to a Token it might reach.
  *
  * Three values, because those are the three a reach row can distinguish. Kept as
  * strings rather than booleans so a reader's `switch` reads like the sentence.
@@ -147,9 +145,8 @@ export const RELATION = Object.freeze({
 /**
  * Whether a statement at `reachId` carries as far as `relation`.
  *
- * The single place the vocabulary turns into a yes or no. Both readers — the
- * inbound one in `applicableStatements` and the outbound one in
- * `filterTargets` — go through here, so they cannot drift.
+ * The single place the vocabulary turns a relation into a yes or no
+ * (`TileModifiers.applicableStatements`, `supportLinks`).
  */
 export function reachCovers(reachId, relation) {
     switch (reachId) {

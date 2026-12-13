@@ -8,7 +8,7 @@ import { WATER_KIND, SMALL_WATER } from './WaterShapes.js';
 /**
  * The node budget: what a Region written from recipes holds, and what a layout then places.
  * A pure function of the ingredients and the Token cap. It takes no seed, so a new seed
- * for `Layout.js`) can never change it, and slot order does not matter.
+ * (for `Layout.js`) can never change it, and slot order does not matter.
  *
  * ## The recipe shape (internal)
  *

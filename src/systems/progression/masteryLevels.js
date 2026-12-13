@@ -10,8 +10,7 @@ import { masteryLevelAt, kindOfToken } from '../../config/registries/mastery.js'
  * roll can ask a Token's level without an import cycle through the modifier caches.
  *
  * The guild's mastery XP is the save's own record, `progress.mastery = { [kind]: xp }`, kept across
- * every Region. A save from before levels holds study points there, one a study: they read as XP,
- * one a study, as a study gives now.
+ * every Region. ⚠️ An older save may hold study points there, one a study: they are read as XP.
  */
 
 /** The guild's XP by kind: the save's own record, made on first write. */

@@ -17,7 +17,7 @@ import { recipeOfBiome, WATER_FORM } from '../../config/groundRecipe.js';
  * keeps it), and makes the terrain grid the Tokens stand on (`TerrainMap.js`). A pure function of
  * the budget, the seed and the geometry it is handed: a new seed, and moves only coordinates and ground.
  *
- * The placement follows the owner's settled placement rounds (`place1.py`, `place2.py` in
+ * The placement follows the placement rounds (`place1.py`, `place2.py` in
  * `docs/active/research/ground_gen/`):
  *
  * - **The ground by shares** ({@link shareGround}): a budget whose ground names a `recipe` (a world
@@ -30,8 +30,7 @@ import { recipeOfBiome, WATER_FORM } from '../../config/groundRecipe.js';
  *   ground. Camps have no band: each takes its nook on its fitting ground (`campGround`), else any
  *   dry ground. "Further out" (a rare species' edge) is measured from the Hall. All water is water
  *   there: a sea biome's groves line any water and berry bushes keep to any water. The rest of this
- *   list is the ground of every other budget (dev maps, a wild place's odd layout), as places were
- *   made before.
+ *   list is the ground of every other budget (dev maps, a wild place's odd layout).
  * - **Water** first, as shapes (`WaterShapes`): maps that bring a sea (`summary.ground.water`)
  *   get one along an edge, and the main biome its inland water (`summary.ground.inland`, one
  *   variety picked by the seed). A cell is water when the water covers half of it; the shapes are
@@ -214,7 +213,7 @@ const EPS = 1e-6;
 const CAMP_DRAWS = 8;
 const GROVE_DRAWS = 10;
 
-/** Growing a grove the old way (a member that found no spot in its bell): rounds of draws, each round reaching further. */
+/** Growing a grove by rounds (a member that found no spot in its bell): rounds of draws, each round reaching further. */
 const GROW_ROUNDS = 4;
 const GROW_DRAWS = 20;
 
@@ -238,7 +237,7 @@ const SCAN_STEP = 8;
  * - `GAP`: the gap round each Token's art, a spawner's own spots on its ring still kept clear;
  * - `BARE`: the gap round each Token's art, a spawner's ring given way (a spawner only);
  * - `TOUCHING`: the game's own gap, edges touching, rather than leaving a Token out.
- * Without `room` the layout keeps its two steps of before: the comfortable gap, then the game's own.
+ * Without `room` the layout has two steps: the comfortable gap, then the game's own.
  */
 const TIER = Object.freeze({ ROOM: 0, GAP: 1, BARE: 2, TOUCHING: 3 });
 
@@ -278,8 +277,8 @@ export function campBand(point, art, mat, from = null) {
  *
  * ⚠️ These are the first draws a layout takes from its generator, in this order, and {@link layout}
  * starts with this very function: so {@link groundCounts} reads, from a seed alone, the cells a
- * layout with that seed writes. Nothing is drawn for Stone when the budget asks for none, so a
- * layout without Stone is as it always was.
+ * layout with that seed writes. Nothing is drawn for Stone when the budget asks for none, so
+ * Stone moves nothing in a layout without it.
  *
  * @param {object} ground  {@link groundOf}'s
  * @returns {{cells: {cols: number, rows: number}, dryReach: number, keepDry: (i: number) => boolean,
@@ -495,8 +494,8 @@ export function layout(summary, {
     const waterCells = water.reduce((n, v) => n + v, 0);
     const shore = waterCells > 0 ? shoreDistance(cells, water) : null;
     // By shares all water is water: the groves of a biome that brings the sea line any water, and
-    // berry bushes keep to any water. Every other ground keeps its old rule (the sea, not a pond, for
-    // the groves; a lake, a river or a pond, not the sea, for the bushes), so it is laid as before.
+    // berry bushes keep to any water. Every other ground keeps its own rule (the sea, not a pond, for
+    // the groves; a lake, a river or a pond, not the sea, for the bushes).
     const seaShore = byShares ? (sampled?.sea.some(Boolean) ? shore : null)
         : sampled?.sea.some(Boolean) ? shoreDistance(cells, sampled.sea) : null;
     const inland = byShares ? null : sampled ? water.map((v, i) => (v && !sampled.sea[i] ? 1 : 0)) : null;
@@ -534,7 +533,7 @@ export function layout(summary, {
     const minGap = (a, b) => (a.hit + b.hit) * factor;
     const prefGap = (a, aRole, b, bRole) => Math.max(minGap(a, b),
         spacing * (a.art + b.art) / (2 * STANDARD_ART) * (aRole === ROLE_CAMP || bRole === ROLE_CAMP ? CAMP_ROOM : 1));
-    /** The gap two bodies keep at a {@link TIER}, `pref` being the comfortable one of before. */
+    /** The gap two bodies keep at a {@link TIER}, `pref` being the comfortable one. */
     const tierGap = (a, b, tier, pref) => {
         if (tier === TIER.TOUCHING || (roomGap === null && tier !== TIER.ROOM)) return minGap(a, b);
         if (roomGap === null) return pref;
@@ -1050,7 +1049,7 @@ export function layout(summary, {
         return null;
     };
 
-    /** Today's way to a grove's middle when no spot is clear enough: the roomiest, on its own terrain while one is. */
+    /** A grove's middle when no spot is clear enough: the roomiest, on its own terrain while one is. */
     const roomiestFor = (s) => {
         const fits = (p) => outsideRing(p.x, p.y, s.body.room) && groundFits(s.items[0], p)
             && (!s.onShore || seaShore[cellAt(p.x, p.y)] <= SHORE_CELLS);
@@ -1218,7 +1217,7 @@ export const SHARE_GROUND_VERSION = JOINED_VERSION;
  * water like any lake), `bars`, where sand or gravel lies in the rivers' bends (`FineGround.encodeMask`,
  * drawing only, absent with none), `hall`, where the Hall stands, and `recipe`, what made it: the biome, the
  * seed and the biome's ranges it rolled from (percent), its rolled shares (percent, to a tenth) and
- * feature, the attempt and fix-ups it took, and whether it met every ruling: so the same ground can
+ * feature, the attempt and fix-ups it took, and whether it met every check: so the same ground can
  * be made again from the record alone.
  */
 function shareTerrain(cells, terrains, first, biome) {

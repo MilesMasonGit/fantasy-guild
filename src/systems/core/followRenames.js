@@ -1,5 +1,3 @@
-// A loaded save follows the CMS's renames
-
 import { getItem } from '../../config/registries/itemRegistry.js';
 import { getTokenType, tokenStartingUses } from '../../config/registries/tokenRegistry.js';
 import { getEffect } from '../../config/registries/effectRegistry.js';
@@ -196,10 +194,6 @@ function joinStacks(kept, moved) {
     if (!isPlainObject(kept) || !isPlainObject(moved)) return isPlainObject(kept) ? kept : moved;
     return { ...kept, quantity: (Number(kept.quantity) || 0) + (Number(moved.quantity) || 0) };
 }
-
-// ---------------------------------------------------------------------------
-// Where ids live
-// ---------------------------------------------------------------------------
 
 function inventoryFollowing(inv, { item }) {
     if (!isPlainObject(inv)) return inv;

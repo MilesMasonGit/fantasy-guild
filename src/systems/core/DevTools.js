@@ -21,12 +21,11 @@ export function listGivableItemIds() {
 /**
  * Put `amount` of `itemId` into the Bank through `InventoryManager.addItem`,
  * the one real add path. Whatever the Bank cannot hold follows that path's
- * normal overflow (it becomes a sprite on the mat), so nothing is lost.
+ * normal overflow (it becomes a sprite on the mat), so nothing is lost. Coins are the guild's
+ * whole number, not a Bank stack: giving them calls `addCoins`.
  *
- * @param {string} itemId
  * @param {number} amount - whole number, at least 1
  * @param {object} [deps] - injection seam for tests
- * Coins are the guild's whole number, not a Bank stack: giving them calls `addCoins`.
  * @returns {{ ok: boolean, added: number, overflow: number, coins?: boolean, error?: string }}
  *   `overflow` is the part that did not fit in the Bank and went to the mat.
  */

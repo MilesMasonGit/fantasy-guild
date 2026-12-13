@@ -4,8 +4,8 @@ import { DatabaseManager } from '../DatabaseManager.js';
 import { normaliseEventTable } from '../eventTable.js';
 
 /**
- * The events that may land on the mat, read from `data/events.json` (shape: `eventTable.js`). The
- * file is absent until the CMS first syncs one: the table is then empty and no event ever lands.
+ * The events that may land on the mat, read from `data/events.json` (shape: `eventTable.js`). With
+ * no file the table is empty and no event ever lands.
  *
  * ⚠️ Never hand-edit `data/events.json`: the CMS writes it wholesale.
  */

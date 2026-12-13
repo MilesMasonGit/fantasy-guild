@@ -24,11 +24,11 @@ class TimeManagerClass {
     }
 
     /**
-     * Update time tracking - called at start of each tick.
+     * Called at the start of each tick.
      *
      * Reads `performance.now()`, not `Date.now()`: the OS can step the wall clock
-     * (manual change, NTP, DST), which made working Tokens' `cycleElapsedMs` go
-     * negative so `BoardRunner` replayed `CYCLE_START` every tick. The wall clock
+     * (manual change, NTP, DST), which would hand a tick a wrong or negative
+     * delta. The wall clock
      * stays for *time away* (`SaveManager`'s `savedAt`, the catch-up on load),
      * which only it can answer.
      *
@@ -65,5 +65,4 @@ class TimeManagerClass {
     }
 }
 
-// Export singleton instance
 export const TimeManager = new TimeManagerClass();

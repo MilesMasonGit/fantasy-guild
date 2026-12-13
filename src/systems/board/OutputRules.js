@@ -94,7 +94,7 @@ export function widenYield(instanceId, skill, rolled) {
  * FIRST, then widened by Yield (so a 1-5 output buffs a lucky cycle more than an unlucky one), then
  * `times` over (the cycle's Double Loot and Giant Harvest), then Double Item. The rules resolve at
  * Token `instanceId`, where the sprite lands, and `note` hears it.
- * A line naming no item lands nothing (its Yield and rounding still draw, as they always have).
+ * A line naming no item lands nothing (its Yield and rounding still draw: the bench pins the stream).
  *
  * `settle`, a work cycle's under its hero's loot specials (`LootSpecials`), is handed the item and
  * quantity once Double Item is done and says what lands as an item, `{ itemId, quantity }` (refined,

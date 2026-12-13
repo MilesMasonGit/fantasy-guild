@@ -4,10 +4,7 @@ import { currentSpriteName } from '../../utils/AssetManager.js';
 import { followRenames } from './followRenames.js';
 import { widenToShippedMat } from '../atlas/MatWidening.js';
 
-/**
- * Thrown when a save was created under an incompatible schema version. Reworks
- * intentionally break save compatibility: older saves are refused, not migrated.
- */
+/** Thrown for a save of another schema version: such saves are refused, not migrated. */
 export class IncompatibleSaveError extends Error {
     constructor(savedVersion) {
         super(`Save version ${savedVersion} is incompatible with game version ${GAME_VERSION}`);
@@ -17,18 +14,15 @@ export class IncompatibleSaveError extends Error {
 }
 
 /**
- * Migrate state to fill in missing properties from INITIAL_STATE
- * @param {Object} state - The loaded state
- * @param {string} savedVersion - The version of the loaded state
- * @returns {Object} Migrated state
- * @throws {IncompatibleSaveError} If the save predates the current schema version
+ * A loaded state with its missing fields filled from INITIAL_STATE and old names and shapes
+ * followed.
+ * @throws {IncompatibleSaveError} if `savedVersion` is not GAME_VERSION
  */
 export function migrateState(state, savedVersion) {
-    // Saves from any other version (e.g. the pre-rework '1.0.0' schema) use
-    // structures the current code no longer reads — refuse to load them
-    // rather than attempting a structural merge over stale nested shapes.
-    // So a field no build has written since GAME_VERSION was set can be in no
-    // save that loads, and needs no step below.
+    // A save of any other version uses structures the code does not read:
+    // refused rather than merged over stale nested shapes. So a field no build
+    // has written since GAME_VERSION was set can be in no save that loads, and
+    // needs no step below.
     if (savedVersion !== GAME_VERSION) {
         throw new IncompatibleSaveError(savedVersion);
     }

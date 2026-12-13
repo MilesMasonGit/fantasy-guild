@@ -1,24 +1,12 @@
 // Item Registry
 
 /**
- * ItemRegistry - Defines all item templates loaded dynamically from data/
- *
- * Item Types:
- * - material: Basic resources (wood, stone, etc.)
- * - ingredient: Cooking / crafting ingredients
- * - tool: Equipment that boosts skills
- * - weapon: Equipment for combat
- * - armor: Equipment for defence
- * - food: Restores HP
- * - drink: a work buff from its own slot; never heals (its `restoreAmount` is ignored)
- * - potion: Buff consumables
- * - currency: Special tracking items
- * - drop: Monster parts/loot
+ * Item templates, loaded from `data/items.json`. An item's `type` is one of {@link ITEM_TYPES}.
+ * A drink is a work buff from its own slot and never heals (its `restoreAmount` is ignored).
  */
 
 import { DatabaseManager } from '../DatabaseManager.js';
 
-// === Item Type Constants ===
 export const DEFAULT_MAX_STACK = 1e12;
 
 export const ITEM_TYPES = {
@@ -35,13 +23,11 @@ export const ITEM_TYPES = {
     DROP: 'drop'
 };
 
-// === Dynamic Item Loader ===
 const jsonItemFilesSingle = DatabaseManager.itemFilesSingle;
 
 function loadJsonItems() {
     const dynamicItems = {};
 
-    // Process items.json if it exists
     for (const [path, module] of Object.entries(jsonItemFilesSingle || {})) {
         try {
             const itemsData = module.default || module;
@@ -82,21 +68,11 @@ export function registerItems(definitions) {
     Object.assign(ITEMS, definitions || {});
 }
 
-// === Helper Functions ===
-
-/**
- * Get an item template by ID
- * @param {string} itemId 
- * @returns {Object|null}
- */
+/** An item template by id, or null. */
 export function getItem(itemId) {
     return ITEMS[itemId] || null;
 }
 
-/**
- * Get all item templates
- * @returns {Object}
- */
 export function getAllItems() {
     return ITEMS;
 }

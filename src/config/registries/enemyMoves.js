@@ -6,7 +6,7 @@
 import { isDamageTypeId, isDamageGroupId, damageTypeLabel, PLAIN_ENEMY_HIT_TYPE } from './damageTypes.js';
 
 /**
- * An enemy may list a few moves (the owner's chicken: Peck, Stab; Scratch, Slash; Flutter,
+ * An enemy may list a few moves (a chicken's: Peck, Stab; Scratch, Slash; Flutter,
  * +50 % Slash, Crush and Stab resistance for one attack). Each swing makes one, picked at random by weight. An
  * enemy with none swings a plain Crush hit, like a fist.
  *
@@ -79,8 +79,8 @@ export function enemyMovesOf(enemy) {
  * The move a swing makes: by weight among `moves`, null with none.
  *
  * ⚠️ One `Math.random()` only when there is a choice (two moves or more), none for one move or none
- * at all: an enemy without moves draws exactly what it drew before moves existed, and the bench's
- * identical-work gate and a catch-up's replay depend on that.
+ * at all, so an enemy without moves draws nothing extra: the bench's identical-work gate and a
+ * catch-up's replay depend on that.
  */
 export function pickMove(moves, random = Math.random) {
     if (!Array.isArray(moves) || moves.length === 0) return null;

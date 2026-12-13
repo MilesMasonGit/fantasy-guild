@@ -2,7 +2,7 @@
 //
 // ⚠️ THE CMS IMPORTS THIS FILE ACROSS THE PROJECT BOUNDARY.
 // `cms/src/utils/constants.js` takes `TOKEN_TYPES` and `TOKEN_RARITIES`, and
-// `cms/src/components/layout/SupplyChainColumn.jsx` takes `OUTPUT_CURRENCIES`,
+// `cms/src/components/shared/IOEntryList.jsx` takes `OUTPUT_CURRENCIES`,
 // by relative path. The CMS is a separate app: `npm run build` does not
 // compile it, it has no test suite of its own, and the reachability tool does
 // not know it exists — so an export here can look dead to every tool in the
@@ -20,8 +20,7 @@ import { isCombatSkill } from './skillRegistry.js';
  *
  * ## Why this exists
  * `tokenType` and `rarity` are closed vocabularies. The CMS must read its vocabulary **from the game**,
- * never keep a second copy — a second copy is how the old CMS ended up offering skills (`industry`,
- * `culinary`, `nautical`) that the game had never heard of.
+ * never keep a second copy: a second copy drifts and offers values the game has never heard of.
  *
  * ## Extending it
  * Adding a value here makes it immediately available in the CMS's Token editor
@@ -43,25 +42,23 @@ export const TOKEN_TYPES = Object.freeze([
     'station',    // transforms, so it costs
     'passive',    // Passive Generator — unstaffed, strictly worse
     'context',    // defines what a nearby station makes, or gates it
-    'buff',       // adjacency modifiers, deliberately tiny
-    'manager',    // restocks its neighbours, never depletes
+    'buff',       // modifiers to Tokens in reach, deliberately tiny
+    'manager',    // ⚠️ nothing derives it; only older content carries it
     'market',     // output is currency
     'enemy',      // runs the combat engine; still just a Token
     'promotion',  // ⚠️ an older Token with a retired Promotes rule; jobs are gone, no hero works it
-    'spawner',    // puts other Tokens on the mat on a clock (Token lifecycle §3.1)
+    'spawner',    // puts other Tokens on the mat on a clock
     'camp',       // heroes sent to it work the Tokens of its skill in its reach
     'summon',     // a Summoned worker's kind: a Summoning Circle's recipe calls it; never on the mat itself
 ]);
 
 /**
  * How valuable a Token is meant to feel — **real, but essentially cosmetic**.
- * It signals a more valuable drop to the player, and is
- * *not* necessarily connected to drop chance.
  *
- * ⚠️ Rarity is **not** drop frequency: nothing connects rarity to drop chance. What it does is gate the
- * one-Mythic-placed-at-a-time rule in `Placement.js`.
+ * ⚠️ Rarity is **not** drop frequency: nothing connects rarity to drop chance. The engine does not
+ * read it; the Starter Camp audit names a second copy of one Mythic type (`ContentAudit`).
  *
- * Rarity is still not a power tier: a Common producer may well outproduce a
+ * Rarity is not a power tier: a Common producer may well outproduce a
  * Rare one, and charges are an independent axis.
  *
  * ⚠️ **The array order IS the tier order** — common → mythic, cheapest to most valuable.
@@ -77,14 +74,11 @@ export const TOKEN_RARITIES = Object.freeze([
 /**
  * What a production output may pay out **instead of an item**.
  *
- * ⚠️ Gold is retired: `BoardRunner` now pays nothing for an output carrying
- * `currency`. The
- * list stays because the CMS Outputs column, the content audit and the
- * `market` type derivation still read it.
+ * ⚠️ `BoardRunner` pays nothing for an output carrying `currency`. The list stays because the CMS
+ * Outputs column, the content audit and the `market` type derivation read it.
  *
- * Gold is the only entry.
- * Adding a currency
- * later is one row here plus a starting balance in `StateSchema`.
+ * Gold is the only entry. Adding a currency later is one row here plus a starting balance in
+ * `StateSchema`.
  *
  * @type {ReadonlyArray<{id: string, label: string}>}
  */
@@ -97,7 +91,6 @@ export function isOutputCurrency(value) {
     return OUTPUT_CURRENCIES.some(c => c.id === value);
 }
 
-/** Whether a value is a known Token type. */
 /**
  * Whether a Token is a node (TERMS.md: a piece heroes gather from) rather than a building: the
  * `resource` type. The mat's Find and the Encyclopedia's filters split Tokens by this one rule.
@@ -244,8 +237,8 @@ export function stationKindOffers(kind, recipe) {
  * minimum, the rule `requiresContext.minTier` applies to tools, so a higher tier builds everything a
  * lower one can.
  *
- * ⚠️ Absent or nonsense reads as 1 on both sides: content that sets no tier must keep building
- * exactly what it built before tiers existed. The content audit reports the nonsense.
+ * ⚠️ Absent or nonsense reads as 1 on both sides, so content that sets no tier builds what a tier-1
+ * Foundation builds. The content audit reports the nonsense.
  */
 const tierValue = (value) => (Number.isInteger(value) && value >= 1 ? value : 1);
 
@@ -273,7 +266,7 @@ export function foundationTierMeets(def, recipe) {
  * * `regrow` — at 0 charges it becomes `into` (a felled Oak Tree becomes an Oak Stump), and
  *   `into`'s own `grows` block brings it back, so the regrow time is set on `into`.
  *
- * A Token type without the block leaves the mat at 0, as it always has. The engine reads the
+ * A Token type without the block leaves the mat at 0. The engine reads the
  * block only through {@link respawnOf}; the CMS's new-block factory and the content audit read
  * these defaults (the CMS across the boundary, see the header note).
  */
@@ -601,9 +594,7 @@ export const PASSIVE_LAP_BASE_MS = 10 * 60 * 1000;
  * the degenerate range `{ min: q, max: q }`.
  *
  * ⚠️ Per-entry `chance` is a **separate** axis and already independent — each
- * output rolls its own chance, so one cycle can yield several different items
- * This is deliberately not the legacy "pick exactly one" cluster
- * behaviour, which stays orphaned.
+ * output rolls its own chance, so one cycle can yield several different items.
  */
 export function outputRange(output) {
     const fallback = output?.quantity ?? 1;
@@ -614,8 +605,7 @@ export function outputRange(output) {
 }
 
 /**
- * A uniform roll within an output's range — what the runtime actually yields
- * before adjacency modifiers are applied.
+ * A uniform roll within an output's range — what the runtime yields before modifiers apply.
  */
 export function rollOutputQuantity(output, random = Math.random) {
     const { min, max } = outputRange(output);

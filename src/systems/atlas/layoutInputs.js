@@ -139,7 +139,7 @@ function firstSpawnOf(def) {
 /**
  * ⭐ The ground kept between two Tokens a place is made with, art edge to art edge, in mat units
  * (Tokens are not placed directly next to each other): two standard Tokens stand at least one mat step
- * apart, as the old tiles did.
+ * apart.
  */
 export const MAP_GAP = MAT_STEP_U - 2 * artRadius(1);
 

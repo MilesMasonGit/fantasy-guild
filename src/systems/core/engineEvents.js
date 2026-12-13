@@ -1,5 +1,3 @@
-// Global EventBus event names, declared once.
-
 /** The `source` of a `HERO_LEVELED` a Guild Hall gift (XP for Everyone) caused. */
 export const XP_FOR_EVERYONE_SOURCE = 'xpForEveryone';
 

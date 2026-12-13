@@ -1,4 +1,3 @@
-// Combat Formulas
 // The numbers live in FormulaRegistry.js; this file reads them off heroes, their gear and enemies.
 
 import {
@@ -231,7 +230,7 @@ export const SURE_CRIT_CHANCE = 100;
 
 /**
  * Whether a fighter's aggregator may hold `type`: asked first, so a fighter without it is never
- * queried for it (`ModifierAggregator.hasType`, kept until the aggregator changes).
+ * queried for it (`ModifierAggregator.hasType`).
  */
 function mayHold(entity, type) {
     const aggregator = entity?.aggregator;
@@ -257,8 +256,8 @@ export function berserkDealtFactor(hero) {
 
 /**
  * The factor on damage from `source` landing on a hero: with Berserk an enemy's hit always doubles;
- * Thorns and a rule's damage (a status's tick is a rule's) only when the owner's choice says every
- * damage taken (`specialsChoices.BERSERK_CHOICE`). 1 without Berserk.
+ * Thorns and a rule's damage (a status's tick is a rule's) only when
+ * `specialsChoices.BERSERK_CHOICE` says every damage taken. 1 without Berserk.
  */
 export function berserkTakenFactor(hero, source = DAMAGE_SOURCE.HIT, choice = BERSERK_CHOICE) {
     if (source !== DAMAGE_SOURCE.HIT && choice?.doubles !== BERSERK_DOUBLES.ALL_TAKEN) return 1;
@@ -347,13 +346,11 @@ export function enemyAttackSpeedMs(enemy) {
 /**
  * Whether a swing of `speedMs` may land more than once in one engine step: only one faster than the
  * largest step (a catch-up's), so it swings as often while the player is away as it does live. One
- * of a second or more lands at most once a step, as it always has.
+ * of a second or more lands at most once a step.
  */
 export function swingRepeatsInStep(speedMs) {
     return speedMs > 0 && speedMs < MAX_TICK_DELTA_MS;
 }
-
-// --- The swing -------------------------------------------------------------------------------
 
 /**
  * Roll one swing: miss, then (only on a hit) crit.
@@ -376,12 +373,10 @@ export function rollLands(missPct) {
     return !(Math.random() * 100 < missPct);
 }
 
-/** The hero's miss chance against this enemy. */
 export function heroMissChance(hero, enemy) {
     return missChance(getHeroCombatLevel(hero), enemy?.level || 1, enemyDodge(enemy), heroAccuracy(hero));
 }
 
-/** The enemy's miss chance against this hero. */
 export function enemyMissChance(enemy, hero) {
     return missChance(enemy?.level || 1, getHeroCombatLevel(hero), heroDodge(hero), enemyAccuracy(enemy));
 }
@@ -404,8 +399,6 @@ export function damageMultiplierOf(entity) {
 export function heroDamageMultiplier(hero, style = getHeroCombatStyle(hero)) {
     return heroPercentBucket(hero, EFFECT_TYPES.DAMAGE, style);
 }
-
-// --- Damage types ------------------------------------------------------------------------------
 
 /** The type a hero's own blow hits with: their weapon's (`damageTypes.weaponDamageTypeOf`), Crush barehanded. */
 export function heroDamageType(hero) {
@@ -481,8 +474,6 @@ export function typeFactor(boostPct, resistPct) {
 function boostFactor(boostPct) {
     return Math.max(0, 1 + (boostPct || 0) / 100);
 }
-
-// --- The blow ---------------------------------------------------------------------------------
 
 /**
  * What a hero's hit deals before the matchup, buffs, crit and the type factor: the weapon's damage

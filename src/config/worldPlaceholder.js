@@ -1,9 +1,9 @@
-// The world tables until the CMS holds them: placeholder content from today's Tokens
+// The world tables the game falls back on without a usable data/world.json: placeholder content
 
 /**
  * ⚠️ PLACEHOLDER. The world's content (which origins sit in which ring of each
  * wedge, the kits, the prices) comes through the ledger as a CMS pack.
- * Until `data/world.json` exists the game generates from these tables, so the machinery runs
+ * Without a usable `data/world.json` the game generates from these tables, so the machinery runs
  * on something readable. Every number here is a stand-in; nothing here is a design decision.
  *
  * Today's Tokens fill what they can: Herbs has one herb, Arcane has nothing yet, and Waters has no

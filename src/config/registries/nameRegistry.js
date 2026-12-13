@@ -1,15 +1,6 @@
 // Name Registry
 
-/**
- * NameRegistry - Name pools for hero generation
- * 
- * Names are divided into pools that can be mixed for variety.
- * All names are gender-neutral for simplicity.
- */
-
-/**
- * Fantasy-style first names
- */
+/** The first names a new hero is given. */
 export const FIRST_NAMES = [
     // Classic fantasy
     'Aldric', 'Brynn', 'Cedric', 'Dara', 'Elric', 'Fiona', 'Gareth', 'Helena',

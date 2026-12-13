@@ -1,5 +1,3 @@
-// the content rules for Science: the shared mastery ladder, mastery finds and Laboratories, shared by the boot audit and the CMS audit
-
 import { laboratoryOf, LABORATORY_KIND, isMasteryLevel, isMasteryKindDef, isMasteryCrop, isXpPerStudy, MAX_MASTERY_LEVEL, MASTERY_XP_PER_STUDY } from '../../config/registries/mastery.js';
 import { getPaletteEntry } from '../../config/registries/modifierPalette.js';
 import { statementsOf, stationKindOf, stationSkillOf, KEYWORD } from '../effects/statements.js';
@@ -19,6 +17,8 @@ export const LADDER_ENTITY = Object.freeze({ type: 'Mastery Ladder', id: 'master
  *
  * A step with no effect is a blank row, not a finding; no ladder at all is unfinished content, never
  * named. It only reports: the game skips what cannot work (`masteryLadderOf`).
+ *
+ * Shared by the boot audit and the CMS audit.
  *
  * Pure: the caller hands in the Tokens, recipes, effects and the ladder file, keyed by id (recipes
  * may be a list), and the event Token types (`eventTypeIds`), which hold no mastery.

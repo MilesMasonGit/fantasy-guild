@@ -37,12 +37,8 @@ function announce(itemId, quantity, { added = 0, removed = 0 }) {
     EventBus.publish(ENGINE_EVENTS.INVENTORY_UPDATED, { itemId, amount: quantity, ...(added ? { added } : { removed }) });
 }
 
-/**
- * InventoryManager - Transaction Hub for player inventory.
- * Focuses on atomic additions and removals.
- */
+/** InventoryManager: the Bank's adds, removes and moves, each announced. */
 export const InventoryManager = {
-    /** Initialize via Store rehydration */
     init() {
         InventoryStore.init();
         InventoryFormatter.invalidate();
@@ -138,13 +134,7 @@ export const InventoryManager = {
         return moved;
     },
 
-    /**
-     * Add item(s) to inventory.
-     * @param {string} itemId
-     * @param {number} amount
-     * @returns {number} Amount actually added
-     */
-
+    /** @returns {number} what the Bank took; the rest overflows to the board (below) */
     addItem(itemId, amount) {
         if (amount <= 0) return 0;
         const template = getItem(itemId);
@@ -167,8 +157,7 @@ export const InventoryManager = {
         }
 
         let addedCount = amount;
-        // `dur` is inert: a retired durability field, always null, kept so
-        // existing saves keep their shape. Nothing reads it.
+        // `dur` is inert, always null, kept so saves keep their shape. Nothing reads it.
         let entry = InventoryStore.getEntry(itemId);
         if (!entry) {
             this._fileNewKind(itemId);
@@ -198,10 +187,7 @@ export const InventoryManager = {
         return addedCount;
     },
 
-    /**
-     * Remove item(s).
-     * @returns {boolean} Success
-     */
+    /** @returns {boolean} false, and nothing removed, when the Bank holds fewer than `amount` */
     removeItem(itemId, amount) {
         if (amount <= 0) return false;
         const entry = InventoryStore.getEntry(itemId);
@@ -316,23 +302,14 @@ export const InventoryManager = {
         }
     },
 
-    /**
-     * Requirement Utility
-     */
     hasItem(itemId, amount = 1) {
         return (InventoryStore.getEntry(itemId)?.quantity || 0) >= amount;
     },
 
-    /**
-     * Quantity Utility
-     */
     getItemCount(itemId) {
         return InventoryStore.getEntry(itemId)?.quantity || 0;
     },
 
-    /**
-     * Public getters (delegated)
-     */
     getAllItems() {
         return InventoryStore.getItems();
     },
@@ -385,17 +362,14 @@ export const InventoryManager = {
         // makes an index, and the end, mean what the player sees.
         const shown = (bankTabLayout(inv, slottedKinds())[groupId] || []).filter(id => id !== itemId);
 
-        // 1. Remove from any existing specific group order
         for (const gId in defs) {
             const list = defs[gId].orderedItems;
             const idx = list ? list.indexOf(itemId) : -1;
             if (idx !== -1) list.splice(idx, 1);
         }
 
-        // 2. Set new mapping
         overrides[itemId] = groupId;
 
-        // 3. Insert into new group order
         const def = defs[groupId];
         if (def) {
             const targetList = mergeTabOrder(def.orderedItems, shown);

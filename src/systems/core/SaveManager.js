@@ -77,14 +77,11 @@ function announceGearLost(lost) {
 // at init. The real default is 10 minutes (SettingsManager's defaults).
 let AUTO_SAVE_INTERVAL = 60000;
 
-/**
- * SaveManager - Handles multi-slot persistence of game state
- */
 export const SaveManager = {
     autoSaveTimer: null,
     isResetting: false,
-    currentSlot: null, // Track which slot is active (0, 1, or 2)
-    _beforeUnloadBound: false, // Track if beforeunload listener is registered
+    currentSlot: null, // 0, 1 or 2; null until a slot opens
+    _beforeUnloadBound: false,
     _settingsUnsubscribe: null,
     /** While true (a catch-up), nothing is written: the slot keeps the save it had. */
     savingSuspended: false,
@@ -201,14 +198,12 @@ export const SaveManager = {
     init() {
         logger.info('SaveManager', 'Initializing...');
 
-        // 1. Sync with SettingsManager
         this.syncSettings();
         this._settingsUnsubscribe = EventBus.subscribe(ENGINE_EVENTS.SETTINGS_UPDATED, () => this.syncSettings());
 
-        // 2. The desktop build saves when its window closes.
         this.installCloseSave();
 
-        // 3. Check for reset signal from previous session
+        // `reset` reloads the page with this tag set.
         if (sessionStorage.getItem('resetting')) {
             logger.info('SaveManager', 'Reset detected from session tag.');
             sessionStorage.removeItem('resetting');
@@ -216,7 +211,6 @@ export const SaveManager = {
             return false;
         }
 
-        // Don't auto-load - let the UI show slot selection
         return false;
     },
 
@@ -264,29 +258,22 @@ export const SaveManager = {
         SaveFiles.claimCloseSave();
     },
 
-    /**
-     * Synchronize auto-save settings from SettingsManager
-     */
     syncSettings() {
         const intervalMins = SettingsManager.get('gameplay.autoSaveIntervalMinutes');
         
-        // Convert to ms. 0 = off.
+        // 0 means off.
         const newInterval = intervalMins > 0 ? intervalMins * 60000 : 0;
         
         if (newInterval !== AUTO_SAVE_INTERVAL) {
             logger.info('SaveManager', `Auto-save interval updated: ${intervalMins} min(s)`);
             AUTO_SAVE_INTERVAL = newInterval;
             
-            // Re-start timer if active
             if (this.currentSlot !== null) {
                 this.startAutoSave();
             }
         }
     },
 
-    /**
-     * Start auto-save loop for current slot
-     */
     startAutoSave() {
         if (this.autoSaveTimer) clearInterval(this.autoSaveTimer);
         this.autoSaveTimer = null;
@@ -297,7 +284,7 @@ export const SaveManager = {
         if (AUTO_SAVE_INTERVAL <= 0) return;
 
         this.autoSaveTimer = setInterval(() => {
-            this.save(false); // Silent save
+            this.save(false);
         }, AUTO_SAVE_INTERVAL);
     },
 
@@ -317,8 +304,7 @@ export const SaveManager = {
     },
 
     /**
-     * Save current game state to current slot
-     * @param {boolean} showNotification - Whether to show notification
+     * @param {boolean} showNotification - whether to log the save (no banner either way)
      * @param {{ json?: string }} [options] `json`: the save text to write, already taken (the
      *        catch-up's, dated when the time away began); the game as it stands when left out
      */
@@ -442,11 +428,7 @@ export const SaveManager = {
         }
     },
 
-    /**
-     * Load game state from a specific slot
-     * @param {number} slotIndex 
-     * @returns {boolean} Success
-     */
+    /** @returns {Promise<boolean>} whether the slot loaded */
     async loadSlot(slotIndex, { fromBackup = false, catchUp = true } = {}) {
         const which = `Slot ${slotIndex}${fromBackup ? ' backup' : ''}`;
         try {
@@ -479,7 +461,6 @@ export const SaveManager = {
             let state = data.state || data;
             const savedVersion = data.version || state.meta?.version || '0.9.0';
 
-            // Migrate to fill in missing properties and handle logic changes
             state = this.migrateState(state, savedVersion);
 
             // Structural check before anything touches the state.
@@ -718,7 +699,6 @@ export const SaveManager = {
     newGame(slotIndex) {
         logger.info('SaveManager', `Starting new game in Slot ${slotIndex + 1}`);
 
-        // Initialize fresh state
         GameState.initNew();
         clearRateTrackers();
         this.currentSlot = slotIndex;
@@ -735,11 +715,6 @@ export const SaveManager = {
         NotificationSystem.notify(`New game started in Slot ${slotIndex + 1}`, 'success');
     },
 
-    /**
-     * Delete a save slot
-     * @param {number} slotIndex 
-     * @returns {boolean}
-     */
     deleteSlot(slotIndex) {
         try {
             if (SaveFiles.isActive()) {
@@ -753,7 +728,6 @@ export const SaveManager = {
             logger.info('SaveManager', `Deleted Slot ${slotIndex + 1}`);
 
             if (this.unanswered?.slot === slotIndex) this.unanswered = null;
-            // If we deleted the current slot, clear it
             if (this.currentSlot === slotIndex) {
                 this.currentSlot = null;
                 if (this.autoSaveTimer) {
@@ -793,10 +767,6 @@ export const SaveManager = {
         location.reload();
     },
 
-    /**
-     * Get current active slot index
-     * @returns {number|null}
-     */
     getCurrentSlot() {
         return this.currentSlot;
     }

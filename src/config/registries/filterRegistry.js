@@ -10,8 +10,7 @@
  * sentence and is what this file is; the second wants AND/OR/NOT trees and has
  * no sentence anyone would trust, and it is refused.
  *
- * That distinction is the whole line between a vocabulary and a rules engine,
- * and it is the line the owner drew.
+ * That distinction is the whole line between a vocabulary and a rules engine.
  *
  * ## Composable, AND-only
  * A selector stacks any number of these and every one must pass. There is no OR
@@ -86,10 +85,7 @@ export const FILTER_KINDS = Object.freeze([
             return left < (Number(value) || 0);
         },
         phrase: (value) => `with fewer than ${Number(value) || 0} charges`,
-        // ⚠️ Said as its positive opposite rather than as "not with fewer
-        // than", which is not English. Every filter owns both readings, because
-        // negating a phrase mechanically is what produces sentences nobody
-        // would write.
+        // ⚠️ Said as its positive opposite, not "not with fewer than" (see `filterPhrase`).
         negative: (value) => `with ${Number(value) || 0} or more charges`
     },
     {
@@ -212,7 +208,7 @@ export function filterPhrase(entry, names = {}) {
  * ## ⚠️ Why these are modifiers and not a relative clause
  * A relative clause ("that is …") forces a number agreement the
  * renderer cannot win: the frame in front may be singular (*"every nearby
- * Token"*, *"this Token"*) or plural (*"nearby Coast Tokens"*), so it produced
+ * Token"*, *"this Token"*) or plural (*"nearby Coast Tokens"*), so it would produce
  * "Tokens that is being worked". Phrases that attach directly — *"nearby Coast
  * Tokens tagged Wet"*, *"every nearby Token being worked"* — read correctly
  * after either, and need no agreement at all.

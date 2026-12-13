@@ -29,7 +29,7 @@ function isEnemy(def) {
  * - Else the art of the enemy its block names (`summon.of`), `borrowed`, wearing {@link BORROWED_LOOK}:
  *   `sprite` is then the generated copy's path (`_gen/sprite-fx/summon-…/assets/…`), which
  *   `resolveSpritePath` hands back as it is, so every place that draws a summon draws the look.
- * - Else `sprite` null: nothing to draw, as before (the content audit names an `of` that is no enemy).
+ * - Else `sprite` null: nothing to draw (the content audit names an `of` that is no enemy).
  *
  * `tokenOf(typeId)` looks a Token type up, so this module needs no registry. Null for a Token that
  * is no summon.

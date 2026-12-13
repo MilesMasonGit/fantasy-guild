@@ -263,8 +263,8 @@ function scatterFrom(sourcePos, area, existingTarget = null) {
     }
 
     const angle = Math.random() * Math.PI * 2;
-    // ⚠️ Every landing draws two numbers, as it did when the distance was random too: the seeded
-    // runs (tests, the bench's work check) keep every later roll where it was.
+    // ⚠️ Every landing draws two numbers, the second unused: the seeded runs (tests, the bench's
+    // work check) depend on every later roll staying where it is.
     Math.random();
 
     return {
@@ -358,7 +358,6 @@ export function addSprite(kind, refId, quantity = 1, source = null) {
     const area = landingAreaAt(from);
     const mergeReach = mergeReachOf(sourcePos, area);
 
-    // Find primary stacks of the same item
     let targetExisting = null;
     const candidates = list.filter(s =>
         s.kind === 'item' && s.refId === refId && !s.targetStackId
@@ -454,8 +453,8 @@ function announceCollected(sprite, destination = null, extra = {}) {
  * leave the sprite where it is.
  *
  * ⚠️ A refusal announces nothing. Every path that changes the floor sets `changed`; the ones that
- * leave it alone do not. The two announcing publishes are collapsed into `announceSpriteChange` so
- * a sweep can hold them to one round.
+ * leave it alone do not. The announcement goes through `announceSpriteChange` so a sweep can hold
+ * it to one round.
  * @returns {boolean} whether it was taken off the board
  */
 export function collectSprite(id) {
@@ -469,7 +468,7 @@ export function collectSprite(id) {
             if (COIN_REFS.has(sprite.refId) || sprite.kind === 'gold' || sprite.kind === 'currency') {
                 // A coin pile pays the guild's coins, never the Bank: coins are a number on the
                 // guild (`inventory/Coins.js`), so a pile is always swept, whatever the Bank holds.
-                // A pile from before gold left pays the same.
+                // ⚠️ A `gold` or `currency` pile an older save may hold pays the same.
                 takeSprite(id);
                 addCoins(sprite.quantity || 1);
                 announceCollected(sprite, 'bank');

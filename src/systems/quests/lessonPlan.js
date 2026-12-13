@@ -17,7 +17,7 @@ export const LESSON_TARGETS = Object.freeze({
     berryBush: 'token_redberry_bush',
     /** Lesson 3: the scrap heap a hero searches for rusty tools. */
     scrapHeap: 'token_scrap_heap',
-    /** Lesson 3: the woodaxe outlined in the Bank (any woodaxe equipped counts). Today the starter Copper Woodaxe. */
+    /** Lesson 3: the woodaxe outlined in the Bank (any woodaxe equipped counts): the starter Copper Woodaxe. */
     woodaxe: 'item_copper_woodaxe',
     /** Lesson 4: the tree outlined. */
     tree: 'token_oak_tree',
@@ -69,7 +69,6 @@ export const GOAL_STEP = step({ id: 'settle', lesson: 9, targetType: 'place_sett
 
 /**
  * Limes's big moments after (or beside) the lessons: a line said once, when the report first comes.
- * Only the first settle for now.
  */
 export const LIMES_MOMENTS = Object.freeze({
     first_settle: Object.freeze({ targetType: 'place_settled', match: null })

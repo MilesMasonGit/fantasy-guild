@@ -1,5 +1,3 @@
-// the content rules for Summoned workers: shared by the boot audit and the CMS audit
-
 import { summonOf, isSummonType, SUMMONING_SKILL } from '../../config/registries/summonRules.js';
 import { isEnemyDef } from '../../config/registries/enemyProfile.js';
 import { getSkill, isSkillId, isGatheringSkill, SKILL_TRADES } from '../../config/registries/skillRegistry.js';
@@ -12,6 +10,8 @@ import { stationSkillOf } from '../effects/statements.js';
  * lacks or one that is not gathering, a level out of range, a trait or copied enemy that does not exist, a
  * summon no Summoning recipe calls, a recipe calling one outside Summoning or making something
  * besides, and a Circle setting on a Token that does not work as Summoning.
+ *
+ * Shared by the boot audit and the CMS audit.
  *
  * Pure: the caller hands in the catalogues. Tokens must be expanded (their statements present), or a
  * Circle's `Works as` cannot be seen.

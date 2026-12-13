@@ -29,16 +29,12 @@ export function cutRulesOf(effectId) {
 /**
  * The named effect library — every rule in the game, once, with a name.
  *
- * Bearers (Tokens today, items from P4) store references; this holds the
+ * Bearers (Tokens and items) store references; this holds the
  * entries they point at. `tokenRegistry` resolves the two together at load, so
  * nothing downstream of it knows the library exists.
  *
- * ## ⚠️ `data/effects.json` has been this name before
- * An old card-era file of this name (56 entries keyed `"0"`–`"55"`, each a name and a `targetEntityTypes` list) was orphaned and deleted. Do not restore it.
- *
- * The old library failed because **the names had no mechanism behind them.**
  * An entry here is a name wrapping real statements, which generate their own sentence and are consumed by the
- * same board systems that have always consumed them — and `ContentAudit`
+ * same board systems as inline statements — and `ContentAudit`
  * enforces that a named effect cannot exist without a statement that
  * works.
  *

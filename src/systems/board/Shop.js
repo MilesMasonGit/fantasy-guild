@@ -30,7 +30,7 @@ import { BOARD_EVENTS } from './boardEvents.js';
  * coins?, coinStep?, bands?, section?: '<skill id>' | 'general', group?: '<label>', skills?: ['<skill id>'], order?: n }`.
  * The price is by copy: `price`, `coins` and `coinStep` are the first band, `bands` the later ones
  * (`config/shopBands.js`), and the copy asked is the next one in the current place ({@link copiesHere}).
- * The Shop itself no longer reads `section`; the Token Summary still sorts by it ({@link sectionName}).
+ * The Shop itself does not read `section`; the Token Summary sorts by it ({@link sectionName}).
  * `skills` are the skill icons the Shop shows on the Token, authored rather than worked out from
  * its recipes (several buildings have no skill of their own); `order` is its place in the list,
  * lowest first, with unordered Tokens after the ordered ones.
@@ -265,8 +265,8 @@ export function canRefund(instanceId) {
 
 /**
  * Take an unbuilt Foundation off the mat and give back what it was bought for, its coins too ({@link canRefund}
- * says which): the price it paid as kept on it (its copy's band, a Build Discount then counted), or
- * for one bought before that was kept, its first band as authored. A build in progress is simply stopped: a cycle takes
+ * says which): the price it paid as kept on it (its copy's band, a Build Discount then counted), or,
+ * for one with no price kept on it (an older save), its first band as authored. A build in progress is simply stopped: a cycle takes
  * its inputs only when it completes, so nothing of the build was ever paid. The Token leaves the
  * mat by the one removal path (`Placement.removePlacedToken`), so a hero working it lets go as when
  * any Token leaves.

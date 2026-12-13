@@ -24,7 +24,7 @@ import { destroyEquipped } from './EquipmentManager.js';
  * ⚠️ The roll is the one `Math.random` draw, made after everything else that cycle drew, so live
  * play and a catch-up's steps break the same item on the same cycle. ⚠️ An item with no chance
  * draws nothing: content without the field leaves the random stream (and the bench's work check)
- * exactly as it was.
+ * untouched.
  */
 
 export const USE = Object.freeze({ WORK: 'work', FIGHT: 'fight' });

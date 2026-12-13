@@ -1,16 +1,10 @@
-// Logger Utility
-// Centralized logging with dev/production modes
-
-/**
- * Logger - centralized debug logging with levels and module prefixes.
- * Everything except `error` is a no-op in production.
- */
+/** Logging with levels and module prefixes. Everything except `error` is a no-op in production. */
 
 class Logger {
     constructor() {
         this.isDevelopment = import.meta.env?.DEV ?? true;
 
-        // Log levels (lower number = more important)
+        // Lower number = less important.
         this.levels = {
             debug: 0,
             info: 1,
@@ -18,17 +12,12 @@ class Logger {
             error: 3
         };
 
-        // Current minimum level to log (debug shows all)
         this.minLevel = this.levels.debug;
 
-        // Module filter (empty = log all, set to limit to specific modules)
-        this.moduleFilter = new Set(); // e.g., ['TaskSystem', 'InventoryManager']
+        // Empty logs every module.
+        this.moduleFilter = new Set();
     }
 
-    /**
-     * Check if logging is enabled for this level and module
-     * @private
-     */
     _shouldLog(level, module) {
         if (!this.isDevelopment) return false;
 
@@ -41,85 +30,49 @@ class Logger {
         return true;
     }
 
-    /**
-     * Format log message with module prefix
-     * @private
-     */
     _format(module, ...args) {
         return [`[${module}]`, ...args];
     }
 
-    /**
-     * Debug level logging (most verbose)
-     * @param {string} module - Module name (e.g., 'TaskSystem', 'InventoryManager')
-     * @param {...any} args - Arguments to log
-     */
     debug(module, ...args) {
         if (this._shouldLog('debug', module)) {
             console.log(...this._format(module, ...args));
         }
     }
 
-    /**
-     * Info level logging (general information)
-     * @param {string} module - Module name
-     * @param {...any} args - Arguments to log
-     */
     info(module, ...args) {
         if (this._shouldLog('info', module)) {
             console.info(...this._format(module, ...args));
         }
     }
 
-    /**
-     * Warning level logging
-     * @param {string} module - Module name
-     * @param {...any} args - Arguments to log
-     */
     warn(module, ...args) {
         if (this._shouldLog('warn', module)) {
             console.warn(...this._format(module, ...args));
         }
     }
 
-    /**
-     * Error level logging (always logged, even in production)
-     * @param {string} module - Module name
-     * @param {...any} args - Arguments to log
-     */
+    /** Always logged, even in production. */
     error(module, ...args) {
         console.error(...this._format(module, ...args));
     }
 
-    /**
-     * Set minimum log level
-     * @param {string} level - 'debug', 'info', 'warn', or 'error'
-     */
+    /** @param {string} level - 'debug', 'info', 'warn' or 'error' */
     setLevel(level) {
         if (this.levels[level] !== undefined) {
             this.minLevel = this.levels[level];
         }
     }
 
-    /**
-     * Enable logging only for specific modules
-     * @param {string[]} modules - Array of module names
-     */
+    /** Log only these modules. */
     filterModules(...modules) {
         this.moduleFilter = new Set(modules);
     }
 
-    /**
-     * Clear module filter (log all modules)
-     */
     clearFilter() {
         this.moduleFilter.clear();
     }
 
-    /**
-     * Check if in development mode
-     * @returns {boolean}
-     */
     isDev() {
         return this.isDevelopment;
     }

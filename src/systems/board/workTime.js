@@ -12,7 +12,7 @@ import { PASSIVE_LAP_BASE_MS } from '../../config/registries/tokenConstants.js';
 /**
  * The standard floor for speed-ups: a time sped up by any stack of rules never falls below
  * `1 - MAX_SPEED_UP_CUT` of its authored length. A slow-down passes untouched. Every speed-up
- * reader floors through this one function (work time in `BoardRunner.tick`, grow time in
+ * reader floors through this one function (work time in `TileModifiers.workTimeOf`, grow time in
  * `TileModifiers.growTimeOf`), so the number is one number.
  *
  * Written `base - base × cut` rather than `base × (1 - cut)`: `1 - 0.8` is 0.19999999999999996 in

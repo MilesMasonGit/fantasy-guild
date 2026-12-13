@@ -64,9 +64,9 @@ export function rehydrateHero(hero) {
     hero.level = calculateHeroLevel(hero.skills);
     updateHeroMaxHp(hero);
 
-    // The old status engine's list. Statuses now ride on `effects` and end with their fight, so
-    // whatever an older save holds here (a Poison that outlasted its fight) is dropped. The empty
-    // list stays so a hero record reads as it always has (the bench fingerprints it).
+    // ⚠️ Statuses ride on `effects` and end with their fight, so whatever an older save holds here
+    // (a Poison that outlasted its fight) is dropped. The empty list stays so a hero record keeps
+    // its shape (the bench fingerprints it).
     hero.statuses = [];
 
     // Normalise the loadout grid to exactly GRID_SLOT_COUNT slots.
@@ -87,8 +87,8 @@ export function rehydrateHero(hero) {
     }
     hero.equipment = equipment;
     normaliseHeldCopies(hero);
-    // Heroes no longer have energy, a class, a trait, a recruitment stamp or a wound deadline (a
-    // wound counts down `woundedRemainingMs`); older saves still carry the fields.
+    // ⚠️ An older save may carry energy, a class, a trait, a recruitment stamp or a wound deadline
+    // (a wound counts down `woundedRemainingMs`): none is read, so they go.
     delete hero.energy;
     delete hero.classId;
     delete hero.traitId;
@@ -101,10 +101,6 @@ export function rehydrateHero(hero) {
     return hero;
 }
 
-/**
- * A Summoned worker's skills, read again from its kind (`summonRules.summonSkillSheet`), so a level
- * the CMS changes reaches the ones already called. Kept as saved when its kind is gone from the data.
- */
 /** A Summoned worker's figure and icon: its kind's art ({@link summonLook}), or none (the default fills it). */
 function summonArtFromContent(hero) {
     if (!isSummoned(hero)) return;
@@ -115,6 +111,10 @@ function summonArtFromContent(hero) {
     hero.icon = art;
 }
 
+/**
+ * A Summoned worker's skills, read again from its kind (`summonRules.summonSkillSheet`), so a level
+ * the CMS changes reaches the ones already called. Kept as saved when its kind is gone from the data.
+ */
 function summonSheetFromContent(hero) {
     if (!isSummoned(hero)) return;
     const def = getTokenType(hero.summon.typeId);

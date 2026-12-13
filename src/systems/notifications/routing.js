@@ -23,7 +23,7 @@ import { InventoryManager } from '../inventory/InventoryManager.js';
 import { COIN_ITEM_ID } from '../../config/registries/coinCosts.js';
 
 /**
- * Where every game event goes (the owner's audit): items to the stubs, what must not be missed to
+ * Where every game event goes: items to the stubs, what must not be missed to
  * a banner. Level-ups stay on the hero (the level-up moment, the hero bar's bubble and the banners
  * of what each unlocked, `heroBarBubbles.js`), refusals are callouts on the mat, and the rest says
  * nothing; none of those is wired here.
@@ -78,8 +78,6 @@ function ensureFadeTimer() {
         if (!ItemStubs.hasUnpinned()) stopFadeTimer();
     }, 1000);
 }
-
-// --- The routes ------------------------------------------------------------------------------
 
 /**
  * One row per event the notifications hear: what it is, where it goes, and the handler. The table
@@ -352,8 +350,6 @@ function startFresh() {
     stackOf = GameState.state;
     Banners.restore(kept);
 }
-
-// --- After time away -------------------------------------------------------------------------
 
 /** News from catch-ups whose summary is still open. A load forgets it; "Load as I left it" reloads the page. */
 let heldNews = [];

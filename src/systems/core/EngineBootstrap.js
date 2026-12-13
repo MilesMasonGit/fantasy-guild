@@ -9,7 +9,6 @@ import * as SaveFiles from './SaveFiles.js';
 import { GameState } from '../../state/GameState.js';
 import './NotificationSubscriptions.js';
 
-// === Logic Systems ===
 import { LootSystem } from '../combat/LootSystem.js';
 import { DiscoveryManager } from './DiscoveryManager.js';
 import { AudioSystem } from './AudioSystem.js';
@@ -35,24 +34,19 @@ import * as Flags from '../board/Flags.js';
 import * as Summons from '../board/Summons.js';
 import * as Orders from '../board/Orders.js';
 import * as Camps from '../board/Camps.js';
-// Marking Tokens for demolition from the console (`Game.Demolition.mark(id)`).
 import * as Demolition from '../board/Demolition.js';
 import { QuestManager } from '../quests/QuestManager.js';
 import * as LimesGuide from '../quests/LimesGuide.js';
 import * as LimesLessons from '../quests/LimesLessons.js';
-// Events landing on the mat (`Game.EventClock`).
 import * as EventClock from '../events/EventClock.js';
-// Enemies' tethers and their step to open space before a crowded fight (`Game.EnemyMotion`).
 import * as EnemyMotion from '../board/EnemyMotion.js';
 import * as SpawnerSystem from '../board/SpawnerSystem.js';
 import * as RoomWait from '../board/RoomWait.js';
 import * as TimedChanges from '../board/TimedChanges.js';
 import * as Studies from '../board/Studies.js';
 import * as Mastery from '../progression/Mastery.js';
-// The guild's Regions and travel (`Game.Atlas`).
 import * as Atlas from '../atlas/Atlas.js';
 import * as StarterCamp from '../atlas/StarterCamp.js';
-// The run's world map, generated at a new game (`Game.World`).
 import * as World from '../world/World.js';
 import { reportContentIntegrity, reportSaveContent } from './ContentAudit.js';
 import { ENGINE_EVENTS } from './engineEvents.js';
@@ -73,7 +67,6 @@ export function openingMat() {
     return StarterCamp.placementsOf();
 }
 
-/** EngineBootstrap - Orchestrates game lifecycle and system registration. */
 export const EngineBootstrap = {
     /** Every core system on one object: the console's `window.Game` in a dev build. */
     getEngine() {
@@ -111,23 +104,19 @@ export const EngineBootstrap = {
         };
     },
 
-    /**
-     * Entry point for game-ready initialization
-     */
     init() {
         logger.info('Engine', 'Initializing Game Systems...');
         
-        // 1. System Subscriptions
         LootSystem.init();
-        CatchUp.init();             // gaps the live loop could not deliver
-        GuildUpgradeManager.init(); // Guild Hall upgrade tree
+        CatchUp.init();
+        GuildUpgradeManager.init();
 
         // Loot sprites. ⚠️ Must init BEFORE anything can produce: it carries the
         // guarantee that nothing is lost to a full Bank, and that guarantee is
         // exactly one subscription deep.
         SpriteLayer.init();
         // A hero arriving changes which Tokens a `being worked` filter reaches,
-        // so the tile caches follow hero movement as well as board changes.
+        // so the per-Token caches follow hero movement as well as board changes.
         TileModifiers.init();
         // The mat can be resized while the game runs; shrinking pulls back what no longer fits, and this is what listens.
         MatResize.init();
@@ -151,7 +140,6 @@ export const EngineBootstrap = {
         Studies.init();
         Mastery.init();
 
-        // 2. Register Game Loop Intervals
         this._registerTickHandlers();
 
         reportContentIntegrity({ starterCamp: StarterCamp.starterCamp() });
@@ -273,7 +261,7 @@ export const EngineBootstrap = {
         // The run's world around the Hall's cell, which is the Starter Camp.
         World.createWorld({ seed: setup.worldSeed });
         this.createFirstHero(setup.hero);
-        // What a loaded save gets on `game_loaded`: the tile caches built for
+        // What a loaded save gets on `game_loaded`: the per-Token caches built for
         // the Tokens already standing on the mat.
         TileModifiers.rebuildAll();
 
@@ -348,12 +336,10 @@ export const EngineBootstrap = {
     async onSlotSelected(slotIndex, isNewGame, setup) {
         logger.info('Engine', `Slot ${slotIndex + 1} finalized (New: ${isNewGame})`);
 
-        // 1. Critical System Startups
         DiscoveryManager.init();
         AudioSystem.init();
         InventoryManager.init();
 
-        // 2. Data Initialization
         if (isNewGame) {
             this.createDefaultGameData(setup);
             // ⚠️ A new game's one save, the finished opening: `SaveManager.newGame`
@@ -365,15 +351,13 @@ export const EngineBootstrap = {
             grantStarterTools();
         }
 
-        // 3. State Sync
         // ⚠️ Whatever is added here must be exercised from a fresh new game, not just
         // a loaded save: a path only a loaded save had been through once left a new
         // game booting to an empty screen unnoticed.
 
-        // 4. Start the Engine
         GameLoop.start();
 
-        // 5. Trigger Initial UI Sync. GAME_RESET is the one "everything may
+        // GAME_RESET is the one "everything may
         // have changed" event.
         EventBus.publish(ENGINE_EVENTS.GAME_RESET, { reason: isNewGame ? 'new_game' : 'load' });
         EventBus.publish(ENGINE_EVENTS.HEROES_UPDATED);

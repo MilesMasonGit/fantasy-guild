@@ -59,7 +59,6 @@ export function landed(key) {
     toldQuietly.delete(key);
 }
 
-/** Whether `key`'s wait has been told. */
 export function isTold(key) {
     return told.has(key);
 }

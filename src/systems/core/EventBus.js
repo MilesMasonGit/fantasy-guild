@@ -1,8 +1,6 @@
 /**
- * EventBus - Central pub/sub system for game events.
- *
- * Systems publish events after state changes. Engine listeners always run (some drive rules);
- * `UI_LISTENER` ones are skipped while the bus is quiet (a catch-up).
+ * Pub/sub for game events. Engine listeners always run (some drive rules); `UI_LISTENER` ones are
+ * skipped while the bus is quiet (a catch-up).
  */
 
 /**
@@ -26,11 +24,8 @@ class EventBusClass {
     }
 
     /**
-     * Subscribe to an event
-     * @param {string} eventName - Name of the event
-     * @param {Function} callback - Function to call when event fires
      * @param {{ui?: boolean}} [options] - `UI_LISTENER` for a listener a quiet bus skips
-     * @returns {Function} Unsubscribe function
+     * @returns {Function} unsubscribe
      */
     subscribe(eventName, callback, { ui = false } = {}) {
         if (!this.subscribers.has(eventName)) {
@@ -47,11 +42,6 @@ class EventBusClass {
         return () => this.unsubscribe(eventName, callback);
     }
 
-    /**
-     * Unsubscribe from an event
-     * @param {string} eventName - Name of the event
-     * @param {Function} callback - The callback to remove
-     */
     unsubscribe(eventName, callback) {
         const subs = this.subscribers.get(eventName);
         if (subs) {
@@ -76,11 +66,7 @@ class EventBusClass {
         return this.quiet;
     }
 
-    /**
-     * Publish an event to all subscribers
-     * @param {string} eventName - Name of the event
-     * @param {Object} payload - Event data (optional)
-     */
+    /** A listener that throws is logged and the rest still run. */
     publish(eventName, payload = {}) {
         if (this.logEnabled) {
             this.eventLog.push({
@@ -107,29 +93,17 @@ class EventBusClass {
         }
     }
 
-    /**
-     * Check if an event has subscribers
-     * @param {string} eventName - Name of the event
-     * @returns {boolean}
-     */
     hasSubscribers(eventName) {
         const subs = this.subscribers.get(eventName);
         return subs ? subs.size > 0 : false;
     }
 
-    /**
-     * Get subscriber count for an event
-     * @param {string} eventName - Name of the event
-     * @returns {number}
-     */
     getSubscriberCount(eventName) {
         const subs = this.subscribers.get(eventName);
         return subs ? subs.size : 0;
     }
 
-    /**
-     * Clear all subscribers (useful for testing)
-     */
+    /** For tests. */
     clear() {
         this.subscribers.clear();
         this.engineSubscribers.clear();
@@ -137,12 +111,11 @@ class EventBusClass {
     }
 
     /**
-     * Enable/disable event logging (for debugging)
+     * Keep the last 100 events published, for debugging.
      *
      * ⚠️ No code calls this, and that is deliberate: it is a console affordance.
      * `main.jsx` puts the engine on `window.Game`, so `Game.EventBus.setLogging(true)`
-     * then `Game.EventBus.getEventLog()` shows what actually fired. `hasSubscribers()`
-     * is kept for the same reason. Do not delete these as dead code.
+     * then `Game.EventBus.getEventLog()` shows what actually fired. Do not delete these as dead code.
      *
      * @param {boolean} enabled
      */
@@ -153,15 +126,9 @@ class EventBusClass {
         }
     }
 
-    /**
-     * Get recent event log (for debugging)
-     * @param {number} count - Max events to return
-     * @returns {Array}
-     */
     getEventLog(count = 50) {
         return this.eventLog.slice(-count);
     }
 }
 
-// Export singleton instance
 export const EventBus = new EventBusClass();

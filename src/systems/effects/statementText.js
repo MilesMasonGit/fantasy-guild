@@ -1466,8 +1466,8 @@ function bodySegments(statement, names) {
              * "for the swing" until the swing being made is over, "for the cycle" until the work
              * cycle starting is over, "for N attacks" (a poison's) that many of its hero's attacks;
              * without any it fires immediately (chaining). A status's own lifetime is its effect's,
-             * and the editor offers none for one. ⚠️ A time left on a rule from before timed effects
-             * were retired is not said: nothing reads it (`ContentAudit` names it).
+             * and the editor offers none for one. ⚠️ A time an older rule still carries is not said:
+             * nothing reads it (`ContentAudit` names it).
              */
             if (payload.effectId) {
                 const title = names.effect ? names.effect(payload.effectId) : payload.effectId;
@@ -1485,8 +1485,7 @@ function bodySegments(statement, names) {
             }
 
             /**
-             * ⚠️ No effect named: half-authored, or a retired `statusId` from the old status engine,
-             * which reaches nobody. It clicks through to the effect picker.
+             * ⚠️ No effect named: half-authored, or an older rule's `statusId`, which reaches nobody. It clicks through to the effect picker.
              */
             return segs(d('Applies', K), ' ', d('…', 'effectId'), ' to ', who());
         }
@@ -1540,7 +1539,6 @@ export function effectTypesIn(statement, names = {}) {
 
 /**
  * One statement, as one sentence: the joined text of `renderSegments`.
- *
  *
  * @param {object} statement
  * @param {{token?: (id: string) => string, item?: (id: string) => string}} [names]

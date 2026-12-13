@@ -74,9 +74,6 @@ class AudioSystemClass {
         this.silenced = !!on;
     }
 
-    /**
-     * Initialize the system and subscribe to events
-     */
     init() {
         if (this.initialized) return;
 
@@ -103,9 +100,7 @@ class AudioSystemClass {
         this.playNextTrack();
     }
 
-    /**
-     * Unlock audio playback on first user gesture
-     */
+    /** Browsers refuse to play sound before the first user gesture. */
     _setupAutoplayUnlock() {
         if (typeof window === 'undefined') return;
 
@@ -129,25 +124,19 @@ class AudioSystemClass {
         window.addEventListener('click', unlock, { once: true });
     }
 
-    /**
-     * Refill and shuffle the BGM playlist queue
-     */
     _replenishQueue() {
         const pool = [...BGM_PLAYLIST];
         for (let i = pool.length - 1; i > 0; i--) {
             const j = Math.floor(Math.random() * (i + 1));
             [pool[i], pool[j]] = [pool[j], pool[i]];
         }
-        // If the first track of the new pool is the one that just played, swap it to avoid back-to-back repeats
+        // No track twice in a row across a refill.
         if (this.currentTrack && pool.length > 1 && pool[0].id === this.currentTrack.id) {
             [pool[0], pool[pool.length - 1]] = [pool[pool.length - 1], pool[0]];
         }
         this.playlistQueue = pool;
     }
 
-    /**
-     * Advance to the next random track in the soundtrack playlist
-     */
     playNextTrack() {
         if (typeof Audio === 'undefined') return;
 
@@ -199,23 +188,14 @@ class AudioSystemClass {
         EventBus.publish(ENGINE_EVENTS.BGM_TRACK_CHANGED, { track: nextTrack });
     }
 
-    /**
-     * Get the currently playing track
-     */
     getCurrentTrack() {
         return this.currentTrack;
     }
 
-    /**
-     * Get the entire playlist
-     */
     getPlaylist() {
         return [...BGM_PLAYLIST];
     }
 
-    /**
-     * Update volumes based on SettingsManager
-     */
     updateVolumes() {
         const master = (SettingsManager.get('audio.masterVolume') ?? 0) / 100;
         const music = (SettingsManager.get('audio.musicVolume') ?? 50) / 100;
@@ -305,17 +285,11 @@ class AudioSystemClass {
         });
     }
 
-    /**
-     * Plays SFX for an in-world event
-     * @param {string} clipName
-     */
     playContextualSfx(clipName) {
         this.playSfx(clipName);
     }
 
     /**
-     * Resolve clip name to file path (supporting randomized variation pools)
-     * @param {string} clip
      * @param {number} [variant] a pool's file by number, wrapping; without it, a random one
      * @returns {string|null}
      */

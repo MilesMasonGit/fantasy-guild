@@ -1,11 +1,7 @@
 import { GameState } from '../../../state/GameState.js';
 import { rehydrateHero } from './HeroRehydration.js';
 
-/**
- * Get a hero by ID (O(N) across the roster)
- * @param {string} heroId
- * @returns {Object|null}
- */
+/** A hero by id, or null (O(N) across the roster). */
 export function getHero(heroId) {
     if (!GameState.heroes) return null;
 

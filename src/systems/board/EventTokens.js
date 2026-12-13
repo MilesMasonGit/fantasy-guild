@@ -56,17 +56,14 @@ export function eventOf(instance) {
     return event && typeof event === 'object' && event.id ? event : null;
 }
 
-/** Whether a Token landed as an event. */
 export function isEventToken(instance) {
     return eventOf(instance) !== null;
 }
 
-/** Whether a Token is an event buff. */
 export function isEventBuff(instance) {
     return eventOf(instance)?.kind === EVENT_KIND.BUFF;
 }
 
-/** Whether a Token is an event's rich node. */
 export function isEventNode(instance) {
     return eventOf(instance)?.kind === EVENT_KIND.NODE;
 }

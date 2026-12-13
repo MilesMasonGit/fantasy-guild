@@ -207,7 +207,6 @@ export function studyXpOf(kind, fallback = 0) {
 /** The Laboratories on the mat, remembered while nothing arrives or leaves. */
 let labsKept = { tokens: null, version: -1, list: [] };
 
-/** Every Laboratory on the mat. */
 export function laboratoriesOnMat() {
     const { tokens, version } = BoardState.membershipVersion();
     if (labsKept.tokens !== tokens || labsKept.version !== version) {

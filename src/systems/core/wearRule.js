@@ -62,8 +62,7 @@ function helpsByStanding(statement) {
 }
 
 /**
- * Why a Token type never wears out (`NEVER_WEARS.STATION` or `.SUPPORT`), or null when its charges
- * count.
+ * Why a Token type never wears out (a `NEVER_WEARS` value), or null when its charges count.
  *
  * @param {object} def a Token definition, expanded
  * @returns {string|null}

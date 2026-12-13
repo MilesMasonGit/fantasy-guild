@@ -20,7 +20,7 @@ export { MAT_STEP_U, MAT_STEPS, MAT_ASPECT };
 /**
  * ## The mat's own size — live
  *
- * The mat is `matSteps()` of today's 160 u steps wide, and `matAspect()` of that tall.
+ * The mat is `matSteps()` of 160 u steps wide, and `matAspect()` of that tall.
  * The game values, `MAT_STEPS` and `MAT_ASPECT` (`matSize.js`), make 13 steps wide and 6.5 tall:
  * **2080 × 1040 u**; its top-left is always (0, 0). In a dev build `matTuning`'s `matSteps`
  * may set the width between 6 and 20 steps, and its `matAspect` the aspect between 0.4
@@ -104,10 +104,10 @@ export function artRadius(size = 1) {
 /**
  * ## One Token size
  *
- * Every Token is drawn and spaced by its footprint alone (`size`: 1 = 1×1, 2 = 2×2). The half-size
- * "small" Token is retired: a Token type still carrying the old `artSize` field reads as standard,
- * and the boot audit names it (`ContentAudit`) until a change pack removes it. A picture authored
- * at 32 px is drawn at the standard size, so at twice its old size, until 64 px art replaces it.
+ * Every Token is drawn and spaced by its footprint alone (`size`: 1 = 1×1, 2 = 2×2). There is no
+ * half-size Token: a Token type still carrying an `artSize` field reads as standard, and the boot
+ * audit names it (`ContentAudit`). A picture authored at 32 px is drawn at the standard size, twice
+ * its own.
  */
 
 /**
@@ -115,7 +115,7 @@ export function artRadius(size = 1) {
  * body goes through this: `Flags.pointOnToken` / `tokenAtPoint` (hover, click,
  * flag pins), `MatPlacement` (hitbox, `minGap`, the mat edge,
  * `findSpot` and so every drop, nudge, spawn and `MatResize` clamp),
- * `HeroMotion.standingSpot`, `EnemyMotion`'s potter ring, `EffectActions`'
+ * `HeroMotion.standingSpot`, `FightRoom`, `EffectActions`'
  * spawn-beside, the pinned flag's point, and `MatToken`'s box.
  */
 export function artRadiusOf(typeId) {

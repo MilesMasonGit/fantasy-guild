@@ -1,5 +1,3 @@
-// The best stack of gear and perks a hero could carry on one effect, and where it reaches the effect's own limit.
-
 import { MODIFIER_PALETTE, MODIFIER_SHAPES } from '../../config/registries/modifierPalette.js';
 import { getSkill } from '../../config/registries/skillRegistry.js';
 import { isWornGear } from '../../config/registries/gearDefence.js';

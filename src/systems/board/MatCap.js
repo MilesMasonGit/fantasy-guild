@@ -18,7 +18,6 @@ import * as BoardState from './BoardState.js';
  * until the count drops below.
  */
 
-/** The cap: fixed (the Guild Hall's Token Cap star is retired). */
 export const BASE_TOKEN_CAP = 128;
 
 /** Whether an instance is the Guild Hall. */

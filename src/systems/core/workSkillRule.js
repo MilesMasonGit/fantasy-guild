@@ -1,5 +1,3 @@
-// A hero-worked Token must name a skill.
-
 import { isEnemyDef } from '../../config/registries/enemyProfile.js';
 import { deriveTokenType } from '../../config/registries/tokenTypeDerivation.js';
 

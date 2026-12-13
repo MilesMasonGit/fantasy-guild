@@ -94,7 +94,6 @@ export function canDemolish(instance) {
     return !laidOut || Landmarks.isLayoutEditing();
 }
 
-/** Whether this Token is marked for demolition. */
 export function isMarked(instance) {
     return instance?.demolish === true;
 }

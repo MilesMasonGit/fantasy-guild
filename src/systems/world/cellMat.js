@@ -35,7 +35,7 @@ import { ORIGIN_ROLE, EXTREME } from './generate.js';
  * 5. **Terrain**: its biome's row in the world tables (`biomeTerrain.js`): its shares of Grass,
  *    Stone and Water, which the layout rolls from the cell's own seed (`GroundMaker.js`); a wild
  *    place's odd layout instead the inland water shapes it may roll, its sea's share and its Stone
- *    patches, each range rolled once, as every place was made before the shares.
+ *    patches, each range rolled once.
  *
  * The camps, the rare node and the terrain are picked by the cell's own seed, so a cell always
  * writes the same. ⚠️ The terrain rolls on a stream of its own: drawing from the mat's stream would
@@ -116,7 +116,6 @@ function rarestOf(tables, skill, tier, skillOf) {
     return best?.id || null;
 }
 
-/** Add `n` of `typeId` to a node map. */
 const addTo = (map, typeId, n) => {
     if (n > 0) map.set(typeId, (map.get(typeId) || 0) + n);
 };

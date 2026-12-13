@@ -24,8 +24,7 @@ import { currentWorld } from './worldState.js';
  * - **A wild place's odd layout, and a place settled before the terrain shares**, count cells: once
  *   settled the ones its Region stored (`regionGround`), before that the ground its layout would
  *   start with (`Layout.groundCounts`). The Stone counted there is the `stone` ground: on such a
- *   mountain or coast its patches, the biome's own rock or sand counting as land, as these dials
- *   have always shown it. ⚠️ Settling writes such a place with the first of a few seeds whose layout
+ *   mountain or coast its patches, the biome's own rock or sand counting as land. ⚠️ Settling writes such a place with the first of a few seeds whose layout
  *   fits every Token (`Settling.seedFor`), and this reads the first: a place whose first layout
  *   leaves a Token out settles with somewhat different ground.
  */

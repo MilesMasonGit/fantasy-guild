@@ -8,8 +8,6 @@
  * ## Definitions live in `data/`, not here
  * Definitions load from `data/tokens.json`; this file is a loader plus accessors.
  *
- * ⚠️ Design commentary on authoring and retuning Tokens lives in `docs/archive/token_content_notes.md`.
- *
  * The rule that most needs restating here, because a test depends on it:
  * ⚠️ **every material a tool is made from must have a source that needs no tool**,
  * so a lost tool can always be made again. `ContentRules.test.js` asserts it
@@ -87,13 +85,13 @@ export const TOKENS = loadJsonTokens();
  * them never leaks into the content validation suite.
  *
  * ⚠️ **Nothing in `src/systems` or `src/ui` may call this.** It is a seam for
- * tests, not an extension point — content belongs in this file, where the
+ * tests, not an extension point — content belongs in `data/` (the CMS), where the
  * validation rules can see it.
  */
 export function registerTokenTypes(definitions) {
     // Expanded on the way in, exactly as the JSON loader expands shipped
     // content, so a fixture may author its rules either way: inline
-    // `statements` (which most do, and which still work untouched) or an
+    // `statements` (which most do) or an
     // `effects` reference into a fixture library registered beforehand.
     for (const [typeId, def] of Object.entries(definitions || {})) {
         TOKENS[typeId] = expandBearer(admitStatements(def), EFFECTS);
@@ -103,16 +101,14 @@ export function registerTokenTypes(definitions) {
 
 /**
  * ## The registry version
- * Bumped on every `registerTokenTypes` call — today only a CMS re-sync (which
- * reloads the page) or a test re-registering a type mid-file. Nothing in the
- * shipped game changes content at runtime. A reader that memoises something
+ * Bumped on every `registerTokenTypes` call: a test, or the dev stress page,
+ * registering fixtures. Nothing in the shipped game changes content at runtime. A reader that memoises something
  * derived from a Token *type* (not an instance) — `SpawnerSystem.familyOf`'s
  * cache — keys on this too, so a test that re-registers a type cannot see a
  * stale answer.
  */
 let tokenRegistryVersion = 0;
 
-/** The registry's own version — see above. */
 export function registryVersion() {
     return tokenRegistryVersion;
 }
@@ -301,13 +297,8 @@ export function hasAdjacencyEffect(def) {
 }
 
 /**
- * Which statements make a Token *ambient support* — something that serves its
- * neighbours simply by sitting beside them, and therefore wears one charge per
- * cycle served.
- *
- * A triggered statement is excluded:
- * it wears when it **fires**, and counting it here too would wear it
- * twice for one event.
+ * Which statements make a Token *ambient support* ({@link hasAdjacencyEffect}): a triggered
+ * statement is excluded, since it wears when it fires.
  */
 function isAmbientSupport(statement) {
     if (statement?.when?.event) return false;
@@ -319,7 +310,7 @@ function isAmbientSupport(statement) {
  * The capabilities a Token hands its neighbours, as `{ [tag]: highestTier }`.
  * Lives in `statements.js` (a pure reader, so the lifecycle audit — which the
  * CMS also loads — can use it without pulling in this registry) and is
- * re-exported here so existing imports keep working.
+ * re-exported here for the board modules that import the registry.
  */
 export { getProvidedTagsWithTiers } from '../../systems/effects/statements.js';
 

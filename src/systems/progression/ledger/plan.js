@@ -1,5 +1,3 @@
-// the progression ledger's plan block: an entry's status, its owner-set tier and its note
-
 /**
  * Every item, Token (enemies included) and recipe can carry a plan block, the owner's plan for it:
  *
@@ -8,8 +6,8 @@
  * - **Planned**: a stub (a name, a tier, a note) for content not made yet. It never reaches `data/`:
  *   the CMS's Sync leaves it out of the game's files and keeps it in `cms/plan/plan.json`.
  * - **Draft**: authored, not finished. Synced like Live.
- * - **Live**: in the game. A record with no plan block, or no status, is Live: everything the game
- *   has today was authored before the ledger existed.
+ * - **Live**: in the game. A record with no plan block, or no status, is Live, so content authored
+ *   without one stays in the game.
  * - **Parked**: kept on purpose though unused or unreachable; the ledger's checks leave it alone.
  *
  * `tier` is the stage the owner says the entry belongs to: 0 is the Starter Camp, 1 plane 1, 2
@@ -19,10 +17,10 @@
  *
  * An origin (a wild node's Token) may also say where it sits on the world map: `wedge`, a line of
  * the world tables (`ores`, `trees`…), and `ring`, one of the strict rings. The ledger's World plan
- * generates from the tables with these places laid on (`ledger/world.js`); the game does not read
- * them until the world tables are synced.
+ * generates from the tables with these places laid on (`cms/src/engine/ledger/world.js`); the game
+ * does not read them.
  *
- * Later phases add fields of their own to the block (targets, waivers); everything here keeps them.
+ * Other fields may ride in the block (targets, waivers); everything here keeps them.
  *
  * ⚠️ The CMS, its server and its Node tools import this file, so it stays free of game state and imports nothing.
  */

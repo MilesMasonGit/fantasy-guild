@@ -1,5 +1,3 @@
-// drinks and scrolls never give the same effect, and XP is a scroll's alone
-
 import { KEYWORD, statementsOf } from '../effects/statements.js';
 import { expandBearer } from '../effects/effectLibrary.js';
 import { EFFECT_TYPES } from '../effects/constants.js';
@@ -18,8 +16,8 @@ import { joinWords } from '../../utils/Formatters.js';
  *
  * Pure: the caller hands in the items and the effect library keyed by id. Output as the other rule
  * modules': `[{ entityType, entityId, entityName, field, message, rule }]`, `rule` one of
- * {@link SCROLL_RULE}. The boot audit lets an XP drink through (the content pack moving XP to the
- * scrolls lands after the slot); the pack check and the ledger refuse both.
+ * {@link SCROLL_RULE}. The boot audit only warns on an XP drink (the shipped drinks give XP); the
+ * pack check and the ledger refuse both.
  */
 
 /** Which rule a finding breaks. */

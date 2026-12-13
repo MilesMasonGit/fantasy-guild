@@ -16,7 +16,7 @@ import { BIOME_RECIPES } from './groundRecipe.js';
  *       stone: [1, 3] }                               // and [least, most] Stone patches (outcrops) on its mat
  *
  * A place made by the terrain-share recipe reads only `shares`; a wild place with an odd layout (islands, a chasm,
- * mostly water, cramped) is made as places were before it, from `water`, `sea` and `stone`, rolled once from its
+ * mostly water, cramped) is made from `water`, `sea` and `stone` instead, rolled once from its
  * own seed (`rollBiomeTerrain`). A row without `shares` takes its biome's in {@link BIOME_TERRAIN_DEFAULTS}.
  * A row may also hold `map`, the biome's look on the world map (`biomeLook.js`), and `looks`, the
  * look each of its three terrains is drawn in on a playmat (`{ grass, stone, water }`, ids of
@@ -81,7 +81,7 @@ export const GROUND_LOOKS = Object.freeze({
 const looks = (grass, stone, water) => Object.freeze({ grass, stone, water });
 
 /**
- * Each biome's built-in looks: what the playmat has always drawn. The mountain's and the volcano's
+ * Each biome's built-in looks. The mountain's and the volcano's
  * rocky ground and the coast's sand are their Stone; their Grass is the meadow's, where none has
  * grown before.
  */

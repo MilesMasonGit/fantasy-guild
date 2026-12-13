@@ -8,12 +8,12 @@ import * as BoardState from './BoardState.js';
 /**
  * `nearby()`: reach as a distance, measured centre to centre.
  *
- * There are no Tiles. Every Token on the mat has a centre (`instance.x`, `instance.y`), and every
+ * Every Token on the mat has a centre (`instance.x`, `instance.y`), and every
  * question here is asked of an instance id or a mat point and answers with instance ids. Near is
  * the one standard reach ({@link reachRadius}), which camps read too.
  *
  * Where an ordering is needed, ids come back in arrival order (`placedAt` ascending). `nearby` is
- * the stored reach id and means Near; `self_and_nearby` likewise; `self` and `board` are unchanged.
+ * the stored reach id and means Near; `self_and_nearby` likewise.
  *
  * Tokens not (or no longer) on the mat (a Manager restocking a spot, a neighbour trigger whose
  * source has just left, a `Cannot` check on a layout that has not happened yet) measure from a
@@ -40,7 +40,6 @@ export function distanceSq(a, b) {
     return dx * dx + dy * dy;
 }
 
-/** Whether two mat points are within `radius` of each other (inclusive). */
 function within(a, b, radius) {
     return distanceSq(a, b) <= radius * radius;
 }

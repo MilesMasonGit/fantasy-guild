@@ -321,7 +321,7 @@ function expandTrait(hero, library) {
  * The statements a hero's milestone perks contribute, stamped `perk: true`.
  *
  * ⚠️ Kept apart from the items' merge: an item and a perk naming one effect each give their own
- * statements (two Provides add up), so an item's cost, worn rule and dose behave exactly as before.
+ * statements (two Provides add up), so an item's cost, worn rule and dose behave as without the perk.
  * A perk has nothing to spend: its rules are free whatever cost the effect carries, and it names
  * no item (`sourceItemIds` empty), so no dose ever stands in for it.
  */

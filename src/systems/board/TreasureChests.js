@@ -11,7 +11,7 @@ import * as RareDrops from './RareDrops.js';
  * (`chestChanceOf`), one of `skill`'s chest (`chestTables.chestItemFor`). `{ itemId, chance }` on a
  * hit, else null. One draw, only for a chance between 0 and 100 and a skill that has a chest.
  *
- * ⚠️ The bench's work check pins the `Math.random` stream: with no chance (every hero today) or no
+ * ⚠️ The bench's work check pins the `Math.random` stream: with no chance or no
  * chest for the skill, nothing is drawn and nothing is looked up past the chance.
  */
 export function rollChestDrop(instanceId, heroId, skill, random = Math.random) {

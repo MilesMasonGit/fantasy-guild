@@ -53,7 +53,6 @@ export const SHEET_PX = 64;
  */
 export const SHEETS = Object.freeze(['grass', 'grass_dark', 'dirt', 'gravel', 'sand', 'stone', 'water', 'water_bright']);
 
-/** Where a ground sheet lives. */
 export function sheetPath(sheetId) {
     return `/assets/playmat/terrain/g_${sheetId}.png`;
 }
@@ -73,7 +72,6 @@ export const PROP_SHEETS = Object.freeze([
     'p_bush', 'p_bush_dark', 'p_coast', 'p_flowers', 'p_mushroom', 'p_rock', 'p_rock_sand'
 ]);
 
-/** Where a prop sheet lives. */
 export function propSheetPath(sheetId) {
     return `/assets/playmat/props/${sheetId}.png`;
 }
@@ -364,7 +362,7 @@ export const LOOKS = deepFreeze({
         // Mud, not footfall: more bare ground than the forest, in bigger clumps.
         wear: { sheet: 'dirt', coverage: 0.14, rim: true },
         // No settled spec: a first pass from the forest's and Yellowstone's rules, darker and
-        // more olive than the forest, tall reeds, low moss and mud. Retuned at the eye-check.
+        // more olive than the forest, tall reeds, low moss and mud.
         generated: {
             grass: [0.22, 0.30, 0.42], earth: [0.07, 0.22, 0.30], earthShare: 0.26, tint: 0.12,
             zones: { cell: 60, sliders: true },

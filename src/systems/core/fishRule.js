@@ -1,5 +1,3 @@
-// the content rules for fish, lures and Bait: shared by the boot audit and the CMS audit
-
 import { catchPoolsOf, poolFits, BAIT_FREE_TOOL } from '../../config/registries/catchPools.js';
 import { spotOf, arrivesByItself, RETIRED_WATER_TOKENS } from '../../config/registries/fishingSpots.js';
 import { lureOf, badFishXp } from '../../config/registries/fishRules.js';
@@ -18,6 +16,8 @@ import { BIOMES } from '../../config/biomeTerrain.js';
  *   themselves there could give two of one lure's fish, so the lure would not mean one fish.
  *   (A kind landed only by an event, the Fish Shoal, is not counted: it can come anywhere.)
  * - **A catch's XP**: a fish's `xp` written as anything but a whole number of 0 or more.
+ *
+ * Shared by the boot audit and the CMS audit.
  *
  * Pure: the caller hands in the Tokens and the items.
  *

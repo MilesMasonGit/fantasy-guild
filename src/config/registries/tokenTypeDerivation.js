@@ -10,7 +10,7 @@ import { isSummonType } from './summonRules.js';
  *
  * ## Why the picker went
  * A classification you choose can disagree with the thing it classifies. A classification you
- * *read off* the rules cannot. Managers are retired: no rule derives that type any more.
+ * *read off* the rules cannot. No rule derives `manager`.
  *
  * ## But the field still gets written into the file
  * Deleting it would break three real things that are not the engine: the
@@ -20,7 +20,7 @@ import { isSummonType } from './summonRules.js';
  * it; everything downstream keeps working.
  *
  * ## `market` — readable off the Token
- * Gold is retired, so today the label is all a currency output still produces. The Outputs
+ * A currency output pays nothing, so the label is all it produces. The Outputs
  * column writes `output.currency` (`OUTPUT_CURRENCIES` in `tokenConstants.js`), so
  * "consumes goods, produces currency" is a real signal and the rung derives like
  * every other one.
@@ -41,15 +41,13 @@ import { isSummonType } from './summonRules.js';
  * ## `enemy` — the one rung that is *told*, not read
  * ⚠️ Every other rung above reads a rule the Token already carries. This one
  * reads `def.enemy.level`, a field whose only job is to say "this is an enemy"
- * — the shape of thing the `station` rung was deliberately fixed to stop doing. It is here
+ * — the shape of thing the other rungs avoid. It is here
  * because the Token editor has a dedicated Enemy section rather than a `Fights as` statement.
  *
- * The disagreement the other rungs prevent is therefore still possible here in
+ * The disagreement the other rungs prevent is therefore possible here in
  * principle: a Token could carry `enemy` and behave like something else. In
- * practice it cannot today — `enemy.level` is the sole input to the stat block
- * as well as to this rung, so a Token that claims to be an enemy is one. If
- * enemies ever grow rules of their own, converting this to a statement is the
- * move, and `enemyProfile.js` is the only other file that would change.
+ * practice the same `enemy` block makes its stat block (`enemyProfile.js`), so a
+ * Token that claims to be an enemy fights as one.
  *
  * It sits **first**. An enemy's drops live in `config.outputs`, so
  * without this rung every enemy would file itself as a `resource`.

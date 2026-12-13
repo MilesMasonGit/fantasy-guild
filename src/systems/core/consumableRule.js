@@ -146,7 +146,8 @@ export function doseLengthSpan(exact) {
 }
 
 /**
- * How an item of `categoryId` carrying `statements` is used: an elixir, a drink, a work potion.
+ * How an item of `categoryId` carrying `statements` is used: an elixir or poison, a drink, a work
+ * potion, a scroll.
  * Several when a Consumable waits on both a fight and a work cycle; none for food, gear, or a
  * Consumable with no moment rule (bait).
  *

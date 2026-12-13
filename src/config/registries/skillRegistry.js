@@ -206,7 +206,7 @@ export const SKILL_CATEGORIES = {
 };
 
 /**
- * Skills cut from the game (heroes became classless; Taming left). ⚠️ Not skills any more: an older save's levels in them
+ * Skills cut from the game. ⚠️ Not skills: an older save's levels in them
  * are dropped on load (`HeroRehydration.settleSkillSheet`), and content still naming one is listed
  * by the boot audit and the CMS Economy Audit as a skill that does not exist.
  */

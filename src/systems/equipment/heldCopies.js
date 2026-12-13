@@ -12,7 +12,7 @@ import { InventoryStore } from '../inventory/InventoryStore.js';
  * ⚠️ The mark, not the item's category, says whether a slot holds a copy. A slot of gear without the
  * mark is an older save's link to the Bank (or a test writing the grid straight), and the load
  * settles it (`EquipmentManager.reconcileHeldCopies`); until then it counts only while the Bank
- * holds one, as every link always did. An item whose category changes in the CMS while a hero holds
+ * holds one. An item whose category changes in the CMS while a hero holds
  * it is settled the same way, so a copy is never minted or lost by an edit.
  */
 

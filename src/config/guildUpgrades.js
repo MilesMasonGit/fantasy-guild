@@ -99,14 +99,6 @@ export const UPGRADE_SPRITES = {
  */
 export const HALL_NODE = 'hall';
 
-/**
- * Guild Hall upgrades are paid in items, never gold.
- *
- * Each upgrade carries `prices`: one entry per rank, where `prices[n - 1]` is
- * what rank n costs, as a list of `{ itemId, quantity }`. An empty list is
- * free. A star carries a price per rank (`hallStars.js`).
- */
-
 /** The three stars the game knows by id: the sky must hold each, and the boot audit refuses one that is missing. */
 export const REQUIRED_STAR_IDS = Object.freeze([BANK_TABS_STAR, ROSTER_STAR, WISHING_WELL_STAR]);
 
@@ -215,7 +207,6 @@ export function rankEffectOf(def, rank) {
     return rankOf(def.star, rank);
 }
 
-/** Look up an upgrade definition by id. */
 export function getUpgradeDef(id) {
     return GUILD_UPGRADES.find(u => u.id === id) || null;
 }
@@ -224,8 +215,8 @@ export function getUpgradeDef(id) {
 setHallSky(null);
 
 /**
- * Item price of the NEXT rank (`rank` = ranks already owned), as a fresh list
- * of `{ itemId, quantity }`. `[]` means free; `null` means there is no next
+ * Item price of the NEXT rank (`rank` = ranks already owned; `prices[n - 1]` is what rank n
+ * costs), as a fresh list of `{ itemId, quantity }`. `[]` means free; `null` means there is no next
  * rank (maxed, or no such upgrade).
  */
 export function getUpgradePrice(def, rank) {

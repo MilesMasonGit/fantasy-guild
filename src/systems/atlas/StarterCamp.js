@@ -108,7 +108,7 @@ export function placementsOf(camp = starterCamp()) {
     ];
 }
 
-/** Every terrain's least share of the Starter Camp, as of every other place (concept R12). */
+/** Every terrain's least share of the Starter Camp, as of every other place. */
 export const CAMP_FLOOR = 0.1;
 
 /** The share the pond and the Stone patch grow to: a little over the floor, so a tuned mat still meets it. */

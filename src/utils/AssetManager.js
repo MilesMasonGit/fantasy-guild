@@ -3,11 +3,7 @@ import { LEGACY_SPRITE_NAMES } from '../config/registries/legacySpriteNames.js';
 import { summonLookSource } from '../config/spriteFx.js';
 
 /**
- * Asset Manager
- * Universal utility for resolving visual assets (Sprites vs Emojis)
- * with consistent scaling and framing.
- *
- * A sprite name is its file's name (`docs/reference/ASSET_NAMING.md`). Names from before the art
+ * Sprite names and ids to asset paths. A sprite name is its file's name (`docs/reference/ASSET_NAMING.md`). Names from before the art
  * was renamed still resolve through `LEGACY_SPRITE_NAMES`, because content and saves may hold them.
  */
 

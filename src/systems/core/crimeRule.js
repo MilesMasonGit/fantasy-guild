@@ -1,5 +1,3 @@
-// the content rules for Crime: steal tables and Hideouts, shared by the boot audit and the CMS audit
-
 import { HIDEOUT_KIND, CAUGHT_DEFAULTS } from '../../config/registries/crime.js';
 import { stationKindOf } from '../effects/statements.js';
 
@@ -10,6 +8,8 @@ import { stationKindOf } from '../effects/statements.js';
  * that is not a number the game reads; a caught curve on a Token that is no Hideout, or one out of
  * range; and a Hideout carrying its own outputs, rare table or Crime recipes, which never run (a
  * Hideout drops only what it steals).
+ *
+ * Shared by the boot audit and the CMS audit.
  *
  * Pure: the caller hands in the catalogues. Tokens must be expanded (their statements present), or
  * a Hideout's `Works as` cannot be seen. `bossCampIds`: the camps the world tables name as a kit's

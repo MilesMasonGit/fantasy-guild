@@ -176,8 +176,8 @@ function vacate(heroId, hero, slot, { returnCopy = true } = {}) {
 }
 
 /**
- * Equip an item to a hero. The slot is derived from the item's category —
- * callers don't choose it (see resolveTargetSlot).
+ * Equip an item to a hero: in `preferredSlot` (where it was dropped) unless a hand rival or the
+ * category's cap picks the slot; with no `preferredSlot`, as `resolveTargetSlot` picks.
  *
  * A copy item comes out of the Bank, or, when `from` names another hero's slot holding it, out of
  * that hero's hands (a hand-over; a shared item leaves that hero's loadout too). What it displaces
@@ -324,8 +324,8 @@ export function unequipItem(heroId, slot) {
 }
 
 /**
- * Break the item in a slot (a lost fight): a copy the hero holds is gone with it; an older save's
- * link to the Bank costs the Bank one, as it always did.
+ * Break the item in a slot (a lost fight, a tool or weapon breaking): a copy the hero holds is gone
+ * with it; an older save's link to the Bank costs the Bank one.
  */
 export function destroyEquipped(heroId, slot) {
     const hero = HeroManager.getHero(heroId);
@@ -342,7 +342,7 @@ export function destroyEquipped(heroId, slot) {
  * Settle a loaded roster to one copy per hero. Heroes are taken in roster order and their slots in
  * grid order: a slot of gear that is still an older save's link takes a copy out of the Bank, or is
  * emptied when the Bank has none left. A held copy of an item that is no longer gear goes back to
- * the Bank. A save from after the change has nothing to settle.
+ * the Bank. A save whose gear slots all hold copies has nothing to settle.
  *
  * @returns {Array<{heroId: string, heroName: string, itemId: string, itemName: string}>} the slots
  *          emptied, for the one notice that says so
@@ -373,8 +373,8 @@ export function reconcileHeldCopies(heroes = HeroManager.getAllHeroes() || []) {
 }
 
 /**
- * Wipe the `equip:*` modifiers older saves still hold on their heroes'
- * aggregators, then register the loadout's combat contributions.
+ * Drop every `equip:*` modifier on the hero (its own last ones, and any an older save still holds),
+ * then register the loadout's combat contributions.
  */
 export function recalculateEquipmentModifiers(hero) {
     if (!hero?.aggregator) return;

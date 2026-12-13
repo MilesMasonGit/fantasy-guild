@@ -50,10 +50,6 @@ export function recipeOf(item) {
         + '(a recipe is { id, kind: "base", ... }, see Budget.js)');
 }
 
-// ---------------------------------------------------------------------------
-// The preview
-// ---------------------------------------------------------------------------
-
 /** Where the guild seed starts when the game has no creation stamp (a hand-built state). */
 const FIRST_SEED_TEXT = 'guild';
 
@@ -147,10 +143,6 @@ export function preview(ingredients, { seed } = {}) {
     const summary = budget(recipes, { cap: matCap() });
     return planOf(recipes, summary, Number.isFinite(seed) ? seed >>> 0 : previewSeed());
 }
-
-// ---------------------------------------------------------------------------
-// What a settled Region is made of
-// ---------------------------------------------------------------------------
 
 /** A settled node's instance id: named after its Region, so no two Regions share one. */
 function fixtureId(regionId, index) {

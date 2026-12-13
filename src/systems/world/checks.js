@@ -5,7 +5,7 @@ import { STRICT_RINGS } from '../../config/worldTablesShape.js';
 import { priceTemplateOf, wholeRingsOf } from './generate.js';
 
 /**
- * Every rule the owner set for a world, read off a finished world and the tables it was generated
+ * Every rule a world must keep, read off a finished world and the tables it was generated
  * from, without trusting how the generator got there. The tests sweep thousands of seeds through
  * it; the ledger's World plan lists its findings as checks.
  *

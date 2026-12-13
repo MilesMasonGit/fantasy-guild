@@ -1,14 +1,6 @@
-// Formatters
-
 /**
- * Formatting utilities for display values.
- */
-
-/**
- * Format a large number with suffixes (K, M, B, T)
- * @param {number} num - Number to format
- * @param {number} precision - Decimal precision (default: 1)
- * @returns {string} Formatted number (e.g., "1.5M", "234K")
+ * A large number with a lower-case suffix, rounded down to `precision` decimals and trailing zeros
+ * dropped: `1.5m`, `234k`. Under 1000 it is the plain number.
  */
 export function formatCompact(num, precision = 1) {
     if (!isFinite(num)) return '0';
@@ -36,7 +28,6 @@ export function formatCompact(num, precision = 1) {
 
     for (const { value, suffix } of suffixes) {
         if (absNum >= value) {
-            // Round down to 'precision' decimal places
             const factor = Math.pow(10, precision);
             const truncated = Math.floor((absNum / value) * factor) / factor;
 
@@ -77,11 +68,7 @@ export function haveNeedText(have, need, short = false) {
     return `${f(have)}/${f(need)}`;
 }
 
-/**
- * Format a timestamp as relative time ago
- * @param {number} timestamp - Unix timestamp in milliseconds
- * @returns {string} Relative time (e.g., "5 minutes ago", "2 hours ago")
- */
+/** An epoch-ms timestamp as time ago: `Just now`, `5 minutes ago`, then the date from a week on. */
 export function formatTimeAgo(timestamp) {
     if (!timestamp) return 'Unknown';
 
@@ -97,7 +84,6 @@ export function formatTimeAgo(timestamp) {
     if (diffHour < 24) return `${diffHour} hour${diffHour !== 1 ? 's' : ''} ago`;
     if (diffDay < 7) return `${diffDay} day${diffDay !== 1 ? 's' : ''} ago`;
 
-    // Format as date for older saves
     const date = new Date(timestamp);
     return date.toLocaleDateString();
 }

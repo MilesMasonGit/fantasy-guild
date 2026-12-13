@@ -17,23 +17,12 @@ function makeKey(heroId, skillId) {
 }
 
 export const XpRateTracker = {
-    /**
-     * Record a skill XP gain event
-     * @param {string} heroId
-     * @param {string} skillId
-     * @param {number} amount
-     */
     recordGain(heroId, skillId, amount) {
         if (!heroId || !skillId || !amount || amount <= 0) return;
         rate.record(makeKey(heroId, skillId), amount);
     },
 
-    /**
-     * Calculate and return estimated XP per hour (XP/hr)
-     * @param {string} heroId
-     * @param {string} skillId
-     * @returns {number}
-     */
+    /** Estimated XP per hour. */
     getRate(heroId, skillId) {
         return rate.perHour(makeKey(heroId, skillId));
     },
@@ -41,10 +30,6 @@ export const XpRateTracker = {
     /**
      * Estimated time in seconds to gain `xpRemaining` at current XP/hr rate.
      * Returns 0 if xpRemaining <= 0, and null if the rate is 0.
-     * @param {string} heroId
-     * @param {string} skillId
-     * @param {number} xpRemaining
-     * @returns {number|null}
      */
     getTimeToNextLevelSeconds(heroId, skillId, xpRemaining) {
         if (xpRemaining <= 0) return 0;

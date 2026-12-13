@@ -1,10 +1,3 @@
-// RNG Utilities
-
-/**
- * Random Number Generator utilities
- * Provides consistent randomization functions for game mechanics
- */
-
 /** How close to a whole number an amount must be to count as whole (float error, not a fraction). */
 export const WHOLE_EPSILON = 1e-9;
 

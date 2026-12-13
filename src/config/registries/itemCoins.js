@@ -5,7 +5,7 @@
 
 /**
  * `coinWorth` on an item: the whole number of coins one copy sells for (`systems/inventory/Coins.js`).
- * Absent, it sells for 0: selling it only clears the Bank, as Discard did.
+ * Absent, it sells for 0: selling it only clears the Bank.
  */
 
 /** A written `coinWorth` as a whole number of 0 or more, or null when it is not one. */

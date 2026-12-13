@@ -1108,7 +1108,7 @@ export function statusOf(heroId) {
     const claim = BoardState.claimOfHero(heroId);
     // ⚠️ A claim whose Token left the mat this tick (an enemy beaten, a Token used up) is let go
     // on the next pass, which chooses again at once: the hero is between jobs, not idle. Read as
-    // idle, every kill at an enemy camp or War Camp raised a one-tick idle line and mark.
+    // idle, every kill at an enemy camp or War Camp would raise a one-tick idle line and mark.
     if (claim) {
         return {
             state: 'walking', instanceId: claim.instanceId,

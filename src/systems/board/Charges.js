@@ -26,7 +26,7 @@ import { paidTestFor } from './BlockUpkeep.js';
  * it and `canAfford` answers true for any amount. Every function here checks `== null` first.
  *
  * Nothing partial: a caller plans the whole set of debits, verifies it, and only then commits it
- * (`planCycle` → `commitPlan`). A plan that cannot be paid in full deducts nothing, from any tile;
+ * (`planCycle` → `commitPlan`). A plan that cannot be paid in full deducts nothing, from any Token;
  * that is why planning and committing are two functions.
  *
  * A Token that comes back (a vein, a tree) counts its charges like any other: each cycle spends one,
@@ -100,7 +100,7 @@ export function canFireStatement(instance, statement) {
  * Remove a depleted Token from the board, unless its type respawns: then it rests where it stands
  * (`Respawn.js`).
  *
- * Token depletion is the only wear mechanic. The tile empties; the hero is not touched here, only
+ * Token depletion is the only wear mechanic. Its spot empties; the hero is not touched here, only
  * re-announced, and their flag chooses again on its next pass. Every event names the Token by
  * `instanceId` and, because it has just left the mat, by the point `x`, `y` it stood on.
  */
@@ -245,8 +245,8 @@ export function planContextCharges(instanceId, requirements) {
 }
 
 /**
- * Everything one craft cycle would spend out of charge pools: the station's own operational cost
- * and its recipe's context-token costs. Two separate axes that both apply.
+ * Everything one craft cycle would spend out of charge pools: the station's own operational cost.
+ * Its recipe's context Tokens are checked for presence only and never pay ({@link planContextCharges}).
  *
  * Nothing is deducted here. `commitPlan` does that, and only ever on a plan whose `ok` is true.
  *
@@ -267,7 +267,7 @@ export function planCycle(instanceId, instance, io) {
      * being on.
      *
      * Summed into ONE debit rather than pushed as a second, because both come out of the same pool
-     * on the same tile: two debits would publish two charge-changed events for one cycle and could
+     * on the same Token: two debits would publish two charge-changed events for one cycle and could
      * half-pay if the pool ran out between them. It also means the atomic requirement check covers
      * the rules for free: a Token that cannot afford its own aura this cycle does not run a cycle
      * at all and deducts nothing.

@@ -175,7 +175,7 @@ export function migrateBearers(bearers = {}, { existing = {}, nameOf = titleCase
  * - A statement that already names a role keeps it; only the flag goes.
  * - Idempotent, and returns the SAME object when there is nothing to change.
  *
- * ⚠️ On a Token rule the old flag preferred the enemy on the filtered tiles; migrated, it
+ * ⚠️ On a Token rule the old flag preferred the enemy on the filtered Tokens; migrated, it
  * means what the role means everywhere: the creature the hero in this moment is fighting.
  *
  * ⚠️ Called from two places: the game registries on load (`effectRegistry`, `tokenRegistry`) and

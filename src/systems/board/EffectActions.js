@@ -20,17 +20,17 @@ import { getTokenType, tokenStartingUses } from '../../config/registries/tokenRe
 import { PLACEMENT, RANDOM_FREE_DARTS, placementOf } from '../../config/registries/placementRegistry.js';
 
 /**
- * `Heals`, `Restores` and `Removes`, the rest of the action set. Each ships with a reader that
- * already exists, as `modifierPalette.js` states in its own header:
+ * `Heals`, `Restores`, `Removes`, `Spawns` and `Transforms`. The first three go through the same
+ * readers the rest of the game uses:
  * - `Heals`: `HeroManager.modifyHeroHp`, the same one damage uses
  * - `Restores`: `Charges.applyDelta`
  * - `Removes`: `LiveEffects.removeFromHero`
  *
- * ⚠️ `Moves`/displace is deliberately not here: where to, and what if that spot is taken, have no
- * answers yet, and a verb with undecided targeting is how one slice becomes three.
+ * ⚠️ There is deliberately no `Moves`/displace verb: where to, and what if that spot is taken, are
+ * undecided.
  *
  * The roles `self` and `source` are Token instance ids; `selfPoint` is where the bearer stands (or
- * stood, if it has already left the mat). There are no tiles.
+ * stood, if it has already left the mat).
  *
  * ⚠️ Magnitudes resolve the same way they do for damage: a heal may be 20% of the target's max HP
  * exactly as a thorn may be. Resolution goes through `magnitudeRegistry` rather than being
@@ -402,7 +402,7 @@ export function transform(statement, roles) {
  * @param {string} typeId what it becomes
  * @param {object} [options]
  * @param {boolean} [options.fixPlaced] placed Tokens may not be pushed out of the way. Default
- * false: a `Transforms` statement pushes as it always has, except fixed Tokens
+ * false: a `Transforms` statement pushes any Token except fixed ones
  * (`FixedTokens.holdsItsGround`), which nothing pushes.
  * @param {object} [options.extra] fields to set on the new instance (`clocks`)
  * @param {string} [options.cause] why it happens, for `TOKEN_TRANSFORMED`: `grow`, `regrow`,

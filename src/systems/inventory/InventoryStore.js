@@ -3,16 +3,15 @@ import { logger } from '../../utils/Logger.js';
 import { BANK_STARTING_SLOTS } from '../../config/guildUpgrades.js';
 
 /**
- * InventoryStore - Raw State Management for the Inventory System.
- * Forces normalization of item data into the { quantity, dur } format.
+ * InventoryStore: the Bank's raw state, every item kept as `{ quantity, dur }`.
  *
- * ⚠️ `dur` is an inert saved field (always null), kept and normalized on purpose
- * so saves written before durability was cut keep their shape and load.
+ * ⚠️ `dur` is an inert saved field (always null), kept and normalized on purpose so saves keep
+ * their shape and load.
  */
 export const InventoryStore = {
     /**
-     * Initialize/Rehydrate the inventory state.
-     * Enforces the standard object-based format and prunes legacy numbers.
+     * Fill in a missing inventory and normalise every item to `{ quantity, dur }`: a bare number or
+     * a `qty` field is converted, anything else dropped.
      */
     init() {
         if (!GameState.state || !GameState.state.inventory) {
@@ -46,11 +45,9 @@ export const InventoryStore = {
         const items = inv.items;
         if (items) {
             for (const [key, val] of Object.entries(items)) {
-                // FORCE NORMALIZATION: Strict object-only format
                 if (typeof val === 'number') {
                     items[key] = { quantity: isNaN(val) ? 0 : val, dur: null };
                 } else if (val && typeof val === 'object') {
-                    // Normalize quantity/qty
                     if (val.qty !== undefined) {
                         val.quantity = val.qty;
                         delete val.qty;
@@ -60,7 +57,6 @@ export const InventoryStore = {
                     }
                     if (val.dur === undefined) val.dur = null;
                 } else {
-                    // Invalid/Corrupt data
                     delete items[key];
                 }
             }
@@ -69,27 +65,16 @@ export const InventoryStore = {
         logger.info('InventoryStore', 'Normalized inventory state rehydrated successfully.');
     },
 
-    /**
-     * Internal accessor for item dictionary.
-     */
     getItems() {
         return GameState.inventory.items;
     },
 
-    /**
-     * Fetch a raw storage entry.
-     * @param {string} itemId 
-     * @returns {Object|null} { quantity: number, dur: number|null }
-     */
+    /** A raw entry, `{ quantity, dur }`, or null. */
     getEntry(itemId) {
         return GameState.inventory.items[itemId] || null;
     },
 
-    /**
-     * Update/Set a storage entry.
-     * @param {string} itemId 
-     * @param {Object} entry { quantity, dur }
-     */
+    /** Write an entry; a quantity of 0 or less deletes it. */
     setEntry(itemId, entry) {
         if (entry.quantity <= 0) {
             delete GameState.inventory.items[itemId];
@@ -98,10 +83,6 @@ export const InventoryStore = {
         }
     },
 
-    /**
-     * Delete an entry.
-     * @param {string} itemId 
-     */
     deleteEntry(itemId) {
         delete GameState.inventory.items[itemId];
     }

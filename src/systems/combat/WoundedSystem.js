@@ -1,5 +1,3 @@
-// Wounded System
-
 import { EventBus } from '../core/EventBus.js';
 import * as HeroManager from '../hero/HeroManager.js';
 import { logger } from '../../utils/Logger.js';
@@ -34,10 +32,6 @@ const WoundedSystem = {
         logger.info('WoundedSystem', 'Wounded system initialized');
     },
 
-    /**
-     * Main tick function - called by the engine each tick
-     * @param {number} deltaMs - Game time in milliseconds
-     */
     tick(deltaMs) {
         const woundedHeroes = this.getWoundedHeroes();
 
@@ -51,8 +45,6 @@ const WoundedSystem = {
      *
      * Recovery counts game time (the tick delta), not wall-clock time, so a
      * catch-up of time away reaches heroes like live play.
-     * @param {Object} hero - Wounded hero object
-     * @param {number} deltaMs - Game time in milliseconds
      */
     processWoundedTick(hero, deltaMs) {
         const total = woundTimeMs();
@@ -61,8 +53,8 @@ const WoundedSystem = {
             hero.woundedRemainingMs = Math.max(0, total);
             logger.debug('WoundedSystem', `Set recovery timer for ${hero.name}: ${hero.woundedRemainingMs}ms`);
         } else if (typeof hero.woundedTotalMs === 'number' && hero.woundedTotalMs > 0 && hero.woundedTotalMs !== total) {
-            // The share left stays the same when the wound's length changes mid-wait. A wound saved
-            // before the total was kept has no `woundedTotalMs` and simply adopts the current one.
+            // The share left stays the same when the wound's length changes mid-wait.
+            // ⚠️ A wound in an older save has no `woundedTotalMs` and simply adopts the current one.
             hero.woundedRemainingMs = Math.round(hero.woundedRemainingMs * total / hero.woundedTotalMs);
         }
         hero.woundedTotalMs = total;
@@ -73,10 +65,6 @@ const WoundedSystem = {
         }
     },
 
-    /**
-     * Recover a hero from wounded state
-     * @param {string} heroId 
-     */
     recoverHero(heroId) {
         const hero = HeroManager.getHero(heroId);
         if (!hero) {
@@ -103,10 +91,6 @@ const WoundedSystem = {
         EventBus.publish(ENGINE_EVENTS.HEROES_UPDATED, { source: 'wounded_recovery' });
     },
 
-    /**
-     * Get all wounded heroes
-     * @returns {Array}
-     */
     getWoundedHeroes() {
         return HeroManager.getHeroesByStatus('wounded');
     }

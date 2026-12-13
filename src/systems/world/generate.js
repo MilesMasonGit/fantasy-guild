@@ -247,8 +247,6 @@ function contextOf({ runSeed, tables, wedges, cells, materialsOf, problems }) {
     };
 }
 
-// ── the steps, one ring at a time ───────────────────────────────────────────────────────────────
-
 /** 2. Main origins. */
 function dealMains(ctx, n) {
     const { tables, problems } = ctx;
@@ -493,8 +491,6 @@ function wildRingOrigins(ctx, n) {
     if (ctx.tables.specialties.length) dealSpecialties(ctx, n, null);
     addSpecialtyOrigins(ctx, n);
 }
-
-// ── whole worlds and far cells ──────────────────────────────────────────────────────────────────
 
 /** The rings a world holds whole: every ring, unless it was made with fewer (`wholeRings`). */
 export function wholeRingsOf(world) {

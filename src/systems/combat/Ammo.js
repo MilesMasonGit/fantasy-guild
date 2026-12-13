@@ -35,7 +35,6 @@ import { getHeroWeapon } from './CombatFormulas.js';
  * here. Catch-up plays the same ticks, so time away spends exactly what live play does.
  */
 
-/** The kinds of ammo. */
 export const AMMO = Object.freeze({ ARROW: 'arrow', MOTE: 'mote', KUNAI: 'kunai' });
 
 /** The hero record itself, or read straight from state for a hero named by id. */

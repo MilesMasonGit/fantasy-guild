@@ -39,7 +39,7 @@ function grownIntoIds() {
 /**
  * Whether a Token was planted: spawned by a growing place (a Forest's Sapling, a Field's Sprout)
  * and either still growing (its type has `grows`) or grown (its type is some type's `grows.into`).
- * Read from data, so a save from before this rule needs nothing.
+ * Read from data, so a save needs nothing.
  *
  * ⚠️ `spawned` is what separates a planted Oak from one placed by hand or written by a map (a
  * map's node is fixed anyway, as a fixture). A Token a `Transforms` statement turns into a type

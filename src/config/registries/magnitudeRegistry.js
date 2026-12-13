@@ -6,9 +6,9 @@ import { ROLE } from './roleRegistry.js';
  * A magnitude that is **computed** rather than typed.
  *
  * ## Why this is a closed list and not arithmetic
- * The owner asked for scaling effects — *"damage equal to 10% of the target's
- * max HP"*, *"+1% per nearby Coast Token"* — and explicitly declined a formula
- * box. The difference matters: a closed list still **renders as one honest
+ * Scaling effects — *"damage equal to 10% of the target's max HP"*, *"+1% per
+ * nearby Coast Token"* — come from a closed list, never a formula box. The
+ * difference matters: a closed list still **renders as one honest
  * sentence** and still audits, where an expression tree does neither. So a
  * magnitude is one of exactly three shapes, and adding a fourth is a row here
  * with a reader, never a parser.

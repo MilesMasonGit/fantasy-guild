@@ -5,7 +5,7 @@ import { getTokenType } from '../../config/registries/tokenRegistry.js';
 /**
  * Shared by `TimedChanges` and `SpawnerSystem`.
  *
- * ⚠️ Kept as a leaf module: SpawnerSystem importing TimedChanges for it formed an import cycle. The
+ * ⚠️ Kept as a leaf module: SpawnerSystem importing TimedChanges for it would form an import cycle. The
  * random draws it makes (none for a single choice, one otherwise) are part of the bench's
  * identical-work gate.
  */

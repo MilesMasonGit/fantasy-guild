@@ -14,7 +14,6 @@ function sortKey(entry) {
  * InventoryFormatter - UI Display Logic and Caching for Inventory HUD.
  */
 export const InventoryFormatter = {
-    /** Cache for the final sorted display list */
     _displayCache: null,
     /** Cache for individual stable reference objects to prevent React re-renders */
     _itemReferenceMap: {},

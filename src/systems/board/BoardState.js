@@ -141,8 +141,7 @@ export function isCampFixture(instance) {
  * A fresh Token instance. `origin` defaults to `placed`: every route that makes a Token except a
  * spawn is the player's, so only a spawn passes `spawned`. `id` is drawn fresh unless given: a
  * settled Region names its Tokens itself, so writing one draws no random number.
- * ⚠️ The third place is empty: it held a terrain nothing reads, and callers still pass `null` there
- * before an origin.
+ * ⚠️ The third place is unused: callers pass `null` there before an origin.
  */
 export function createTokenInstance(typeId, uses = null, _unused = null, origin = ORIGIN.PLACED, id = null) {
     return {
@@ -313,8 +312,8 @@ function afterPointChange(b, instance) {
             claim.y = instance.y;
         }
     }
-    // Keyed, not `Object.values`: a stepping enemy moves every tick of its step, and a list of every flag for
-    // each step was garbage for nothing.
+    // Keyed, not `Object.values`: a stepping enemy moves every tick of its step, and a list of every
+    // flag per step would be garbage for nothing.
     const flags = b.flags;
     for (const heroId in flags) {
         const flag = flags[heroId];
@@ -468,7 +467,6 @@ export function getFlags() {
     return board()?.flags || {};
 }
 
-/** The flag `heroId` has planted, or null. */
 export function flagOf(heroId) {
     if (!heroId) return null;
     return board()?.flags?.[heroId] || null;
@@ -550,7 +548,6 @@ export function flagRuntime() {
     return b ? runtimeOf(b) : null;
 }
 
-/** The claim `heroId` holds, or null. */
 export function claimOfHero(heroId) {
     return flagRuntime()?.claims.get(heroId) || null;
 }
@@ -698,9 +695,9 @@ export function stepPlansVersion() {
 
 /**
  * ⚠️ **Test-only switch: heroes arrive the moment they claim.** Thousands of
- * tests plant a flag and expect the hero to be working at once, as they were
- * before walking existed. `src/tests/setup/instantArrival.js` turns this on for
- * every test file; the walking tests turn it off. The game never sets it.
+ * tests plant a flag and expect the hero to be working at once.
+ * `src/tests/setup/instantArrival.js` turns this on for every test file; the
+ * walking tests turn it off. The game never sets it.
  */
 let instantArrival = globalThis.__FG_INSTANT_ARRIVAL__ === true;
 

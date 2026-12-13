@@ -14,7 +14,7 @@ import * as Laboratories from './Laboratories.js';
  * Which recipe a station is set to: the one place `selectedRecipeId` is read or written.
  *
  * The selection is the station's and the board only gates it: the player picks the recipe and
- * adjacency decides whether the pick can run right now.
+ * the Tokens near it decide whether the pick can run right now.
  *
  * It is the recipe's stable `id`, never a pool position, which renumbers when a recipe is inserted
  * in the CMS and would silently repoint every saved station.
@@ -210,22 +210,6 @@ export function validateSelection(instance, def = null, lane = LANE.FIRST) {
     return selectedRecipe(instance, defOf(instance, def), lane);
 }
 
-/**
- * The work config a hero is checked against on this Token: its own `config` with the selected
- * recipe's level folded into `skillRequired`, or, for a Foundation, one built from its
- * `foundation` block. A Foundation authors no `config`; the skill is
- * `foundation.skill` (Construction, or Farming for farmland) and the level is the selected recipe's
- * `levelRequirement`. With nothing selected the level is 0: the Foundation is stopped by Choose
- * what to build, not by a level.
- *
- * Returns null for a Token with neither, which is inert.
- *
- * A Token marked for demolition is demolition work whatever it is (`Demolition.DEMOLITION_CONFIG`).
- * ⚠️ So every caller deciding who works a Token, or how, must pass the instance: the type alone
- * cannot know the mark.
- *
- * `lane` names the recipe whose level counts: the second lane's asks its own recipe's level.
- */
 const labConfigs = new WeakMap();
 
 /** A Laboratory's config with its chosen kind's level and XP, kept per config and kind. */
@@ -244,6 +228,22 @@ function laboratoryConfigOf(def, instance) {
     return config;
 }
 
+/**
+ * The work config a hero is checked against on this Token: its own `config` with the selected
+ * recipe's level folded into `skillRequired`, or, for a Foundation, one built from its
+ * `foundation` block. A Foundation authors no `config`; the skill is
+ * `foundation.skill` (Construction, or Farming for farmland) and the level is the selected recipe's
+ * `levelRequirement`. With nothing selected the level is 0: the Foundation is stopped by Choose
+ * what to build, not by a level.
+ *
+ * Returns null for a Token with neither, which is inert.
+ *
+ * A Token marked for demolition is demolition work whatever it is (`Demolition.DEMOLITION_CONFIG`).
+ * ⚠️ So every caller deciding who works a Token, or how, must pass the instance: the type alone
+ * cannot know the mark.
+ *
+ * `lane` names the recipe whose level counts: the second lane's asks its own recipe's level.
+ */
 export function workConfigOf(def, instance = null, lane = LANE.FIRST) {
     if (Demolition.isMarked(instance)) return Demolition.DEMOLITION_CONFIG;
     if (!def?.foundation) {

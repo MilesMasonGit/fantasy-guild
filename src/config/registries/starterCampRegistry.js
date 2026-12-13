@@ -4,7 +4,7 @@ import { DatabaseManager } from '../DatabaseManager.js';
 import { normaliseStarterCamp, isEmptyStarterCamp } from '../starterCampShape.js';
 
 /**
- * The Starter Camp the owner laid out: `data/starterCamp.json`, written only by the CMS's Sync to
+ * The authored Starter Camp: `data/starterCamp.json`, written only by the CMS's Sync to
  * Game. The shape is `starterCampShape.js`'s.
  *
  * ⚠️ Never hand-edit `data/starterCamp.json`: the CMS writes it wholesale.
