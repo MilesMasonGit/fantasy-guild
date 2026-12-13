@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { buildEncyclopedia, encyclopedia } from '../ui/components/encyclopedia/encyclopediaModel.js';
-import { waysIn, wayInRequirement, chartOf, layoutChart } from '../ui/components/encyclopedia/encyclopediaChart.js';
+import { waysIn, wayInRequirement, chartOf } from '../ui/components/encyclopedia/encyclopediaChart.js';
+import { layoutChart } from '../ui/components/encyclopedia/encyclopediaLayout.js';
 import { HOW, tokenKey } from '../systems/progression/ledger/engine.js';
 import { ledgerContent } from './fixtures/ledgerWorld.js';
 import { t } from '../i18n/index.js';

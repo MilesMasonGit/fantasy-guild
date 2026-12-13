@@ -14,10 +14,8 @@ import { usePanDrag } from '../../utils/panDrag.js';
 import { cubicBezier, playPixelGlide, shownTranslate } from '../board/fx/pixelGlide.js';
 import { devicePixelRatioNow } from '../../utils/devicePixel.js';
 import { KIND } from './encyclopediaModel.js';
-import {
-    layoutChart, grownBox, keepInSight, centreOn, clampPan, needText, entryOfKey, oneOffWays, farSideOf,
-    litLinks, yieldText, ranksText, ROOT, STATIONS
-} from './encyclopediaChart.js';
+import { needText, entryOfKey, oneOffWays, farSideOf, yieldText, ranksText, ROOT, STATIONS } from './encyclopediaChart.js';
+import { layoutChart, grownBox, keepInSight, centreOn, clampPan, litLinks } from './encyclopediaLayout.js';
 import { EntrySprite, Tick, heroHas, isCollected, unscroll, SPRITE_PX } from './encyclopediaParts.jsx';
 import { levelNeed } from '../../../systems/core/levelNeed.js';
 
