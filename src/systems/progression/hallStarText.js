@@ -18,7 +18,7 @@ import { rankOf } from '../../config/hallStars.js';
 import { getPaletteEntry } from '../../config/registries/modifierPalette.js';
 import { getSkill, COMBAT_SKILL_IDS } from '../../config/registries/skillRegistry.js';
 import { damageTypeLabel } from '../../config/registries/damageTypes.js';
-import { lengthText } from '../../utils/Formatters.js';
+import { lengthText, joinWords } from '../../utils/Formatters.js';
 
 const ALL_TOKENS = Object.freeze({ mode: 'all', value: '' });
 
@@ -129,12 +129,6 @@ function singular(phrase) {
     return words.join(' ');
 }
 
-/** "a", "a and b", "a, b and c". */
-function andList(list) {
-    if (list.length <= 1) return list[0] || '';
-    return `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`;
-}
-
 /** Whether a rule is on a combat axis a hero reads from the guild (`fromGuild`): a star gives it fighters. */
 function isFighterRule(statement) {
     return !!getPaletteEntry(statement?.payload?.type)?.fromGuild;
@@ -204,9 +198,9 @@ function ruleSubject(statement, names) {
 function subjectsText(subjects) {
     const tokens = subjects.filter(s => s.endsWith(' Token'));
     if (tokens.length === subjects.length && tokens.length > 1) {
-        return `${andList(tokens.map(s => s.slice(0, -' Token'.length)))} Token`;
+        return `${joinWords(tokens.map(s => s.slice(0, -' Token'.length)))} Token`;
     }
-    return andList(subjects);
+    return joinWords(subjects);
 }
 
 /**
@@ -305,7 +299,7 @@ export function starSentence(def, names = hallNames()) {
     const parts = effectGroups(first, names).map(g => g.sentence || `Every ${subjectsText(g.subjects)} ${singular(g.phrase)}.`);
     if (own) parts.unshift(own);
     if (first.lines.length) {
-        parts.push(`The Guild Hall draws ${andList(first.lines.map(l => names.item(l.itemId)))} every lap, no hero needed.`);
+        parts.push(`The Guild Hall draws ${joinWords(first.lines.map(l => names.item(l.itemId)))} every lap, no hero needed.`);
     }
     if (def.star.opensRing) parts.push(RING_STAR_TEXT.sentence);
     return parts.join(' ') || def.description || '';

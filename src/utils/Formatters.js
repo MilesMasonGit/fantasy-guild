@@ -222,6 +222,14 @@ export function chanceText(percent) {
     return `${chanceFigure(percent)}%`;
 }
 
+/**
+ * Words as a sentence's list: "a", "a and b", "a, b and c" (or "a, b or c" with `conj` 'or'). An
+ * empty list, or a lone entry that is falsy, reads ''.
+ */
+export function joinWords(list, conj = 'and') {
+    return list.length < 2 ? list[0] || '' : `${list.slice(0, -1).join(', ')} ${conj} ${list[list.length - 1]}`;
+}
+
 /** A factor as a multiplier: `×1.2`, `×1.15`, `×2`; two decimals at most, trailing zeros dropped. */
 export function timesText(factor) {
     return `×${Math.round((Number(factor) || 0) * 100) / 100}`;
