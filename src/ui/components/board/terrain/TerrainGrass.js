@@ -4,7 +4,7 @@ import { PLAN_PIXEL_U, distanceFields } from './TerrainLattice.js';
 import { spreadSamples, CALIBRATION_SAMPLES } from './TerrainPatches.js';
 import { generatedOf, DEFAULT_LOOK } from '../../../../config/registries/terrainRegistry.js';
 import { STYLE, STYLE_TERRAIN, hash32 } from '../../../../systems/atlas/WaterShapes.js';
-import { tuning, tuningDefault, CLEAN_LOOKS, cleanKeys } from './playmatTuning.js';
+import { tuning, CLEAN_LOOKS, cleanKeys } from './playmatTuning.js';
 
 /**
  * The owner's settled ground rules (`docs/active/research/ground_gen/gen.py`: `ground`, `mixed`,
@@ -178,9 +178,6 @@ const smooth = (t) => t * t * (3 - 2 * t);
 const cornerOf = (gx, gy, salt) => (hash32(gx, gy, salt) >>> 8) / 16777216;
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
-
-/** How far a slider has been moved from where it ships: a look's own value moves by as much. */
-const offset = (key) => tuning(key) - tuningDefault(key);
 
 /**
  * Smooth value noise at a pixel, in [0, 1), on cells `cellX` wide and `cellY` tall: the corners of
@@ -433,6 +430,12 @@ const KIND_DEFAULTS = Object.freeze({
 /** Where a kind's strokes gather when its rules do not say: the meadow's patches. */
 const PATCH_DEFAULT = Object.freeze({ cell: GRASS_RULES.patchCell, cut: 0.55, floor: 0.6 });
 
+/** How far grass reaches into the earth from its edge, when a look's rules do not say. */
+const ENCROACH_DEFAULT = 0.85;
+
+/** How close a kind's darker clumps are to its lighter ones (0 full contrast, 1 one tone), when its look's rules do not say. */
+const SOFT_DEFAULT = 0.55;
+
 const rulesBySpec = new WeakMap();
 
 /**
@@ -458,8 +461,8 @@ export function rulesOf(spec) {
             grass: spec.grass,
             earth: spec.earth || spec.grass,
             earthShare: spec.earthShare || 0,
-            encroach: spec.encroach ?? tuningDefault('grassEncroach'),
-            soft: spec.soft ?? tuningDefault('grassBodySoft'),
+            encroach: spec.encroach ?? ENCROACH_DEFAULT,
+            soft: spec.soft ?? SOFT_DEFAULT,
             tint: spec.tint ?? SLIDER_TINT,
             zones: Object.freeze({ cell: z.cell, stretch: z.stretch || [1, 1], sliders: Boolean(z.sliders), cuts, order, gap: z.gap || null }),
             kinds,
@@ -492,8 +495,9 @@ export function shadeRatio(lookId) {
  *
  * @param {object} spec  `generatedOf(look)`
  * @param {{soft?: number, strength?: number, look?: string}} [options]  the body's softness (how far
- *   its darker tone moves toward its lighter one) and the strength, each else from its slider; the
- *   look whose Clean colours and quietening apply (none without it: the rules' own colours)
+ *   its darker tone moves toward its lighter one), else the look's own, and the strength, else
+ *   `groundStrength`; the look whose Clean colours and quietening apply (none without it: the
+ *   rules' own colours)
  */
 export function grassColours(spec, { soft, strength, look } = {}) {
     const rules = rulesOf(spec);
@@ -513,7 +517,7 @@ export function grassColours(spec, { soft, strength, look } = {}) {
         if (w.depths) table.push(lighten(sea[0], w.depths.deep), meanOf(sea[0], sea[1]).map(Math.round));
         middle = sea[2];
     } else {
-        const s = soft ?? clamp01(rules.soft + offset('grassBodySoft'));
+        const s = soft ?? clamp01(rules.soft);
         const earth = ramp(...rules.earth, 5, 0.02, 0.06);
         const sand = rules.shore ? ramp(...rules.shore.sand, 5, 0.02, 0.06) : earth;
         const rings = rules.pools ? rules.pools.rings.map(([, rgb]) => [...rgb]) : [];
@@ -625,9 +629,9 @@ function bandOf(cuts, v) {
     return b;
 }
 
-/** A kind's patch cut and the share of its strokes kept outside the patches, with the sliders. */
-const patchCut = (kind) => clamp01(kind.patch.cut + offset('grassPatch'));
-const patchFloor = (kind) => clamp01(kind.patch.floor + offset('grassPatchFloor'));
+/** A kind's patch cut and the share of its strokes kept outside the patches. */
+const patchCut = (kind) => clamp01(kind.patch.cut);
+const patchFloor = (kind) => clamp01(kind.patch.floor);
 
 /**
  * The reference for one land pixel of {@link buildGrassPlan}, worked out the slow way from
@@ -645,7 +649,7 @@ export function grassShapeAt(px, py, seed, lookId, levels) {
     const cells = grassCells(lookId);
     const earthAt = levels.earth;
     const n = (cell, ch) => grassNoise(px, py, seed, cell, ch);
-    const encroach = rules.encroach + offset('grassEncroach');
+    const encroach = rules.encroach;
     let bits = 0;
     let earth = false;
     const clump = n(cells.clump, CH.CLUMP);
@@ -1231,7 +1235,7 @@ export function buildGrassPlan(pixels, seed, looks, { clear = null } = {}) {
             cuts: Float64Array.from(r.zones.cuts || []),
             order: Int8Array.from(r.zones.order),
             levels: calibrate(width, height, shared, zoneN, r, r.earthShare * tuning('grassEarth')),
-            encroach: r.encroach + offset('grassEncroach'),
+            encroach: r.encroach,
             gapN: r.zones.gap ? walker(r.zones.gap.cell, CH.GAP) : null,
             overlayN: ov ? [walker(ov.cell, CH.OVERLAY), walker(ov.fineCell, CH.OVERLAY_FINE), walker(ov.jagCell, CH.OVERLAY_JAG)] : null,
             kindShape: r.kinds.map((kind, k) => ({
