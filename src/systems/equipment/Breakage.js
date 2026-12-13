@@ -1,6 +1,6 @@
 // tools and weapons that break: one roll as a cycle completes, for the one item that cycle used
 
-import { GameState } from '../../state/GameState.js';
+import { heroRecord } from '../hero/heroRecord.js';
 import { EventBus } from '../core/EventBus.js';
 import { BOARD_EVENTS } from '../board/boardEvents.js';
 import { getItem } from '../../config/registries/itemRegistry.js';
@@ -28,12 +28,6 @@ import { destroyEquipped } from './EquipmentManager.js';
  */
 
 export const USE = Object.freeze({ WORK: 'work', FIGHT: 'fight' });
-
-/** The hero record, straight from state: `HeroManager.getHero` rebuilds a hero as a side effect. */
-function heroRecord(heroId) {
-    if (!heroId) return null;
-    return (GameState.state?.heroes || []).find(h => h?.id === heroId) || null;
-}
 
 /**
  * Roll for the item in `slot` of `heroId`'s hands. Breaks it and announces `GEAR_BROKE` on a hit.

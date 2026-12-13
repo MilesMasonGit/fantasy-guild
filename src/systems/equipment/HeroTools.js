@@ -1,11 +1,11 @@
 // the gathering tools a hero holds
 
-import { GameState } from '../../state/GameState.js';
 import { getItem } from '../../config/registries/itemRegistry.js';
 import { getGrid } from '../../config/registries/equipmentConstants.js';
 import { toolOf, toolMeets, HAND_CATEGORY } from '../../config/registries/toolKinds.js';
 import { slotBacked } from './heldCopies.js';
 import { isSummoned } from '../hero/summoned.js';
+import { heroRecord } from '../hero/heroRecord.js';
 
 /**
  * A tool counts while it is held in the hands (its item's category is Hand) and backed: a copy the
@@ -15,14 +15,9 @@ import { isSummoned } from '../hero/summoned.js';
  * ({@link holdsToolFor}). At water it fishes the first kind the water names, with nothing of a
  * tool's own ({@link catchToolOf}).
  *
- * ⚠️ Reads the hero record straight from state, not through `HeroManager.getHero`, which rehydrates
- * as a side effect: this is asked by the flag chooser and the board runner every tick.
+ * ⚠️ Reads the hero record straight from state (`heroRecord`), not through `HeroManager.getHero`,
+ * which rehydrates as a side effect: this is asked by the flag chooser and the board runner every tick.
  */
-
-function heroRecord(heroId) {
-    if (!heroId) return null;
-    return (GameState.state?.heroes || []).find(h => h?.id === heroId) || null;
-}
 
 /** The tool an equipped item is, when it is held in a hand; else null. */
 function heldTool(itemId) {

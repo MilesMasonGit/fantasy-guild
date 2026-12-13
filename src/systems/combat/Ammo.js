@@ -5,7 +5,7 @@ import { getGrid, categoryOfItem, isConsumableCategory } from '../../config/regi
 import { arrowOf } from '../../config/registries/damageTypes.js';
 import { weaponStyleOf, weaponMoteOf, isThrownWeapon, meetsGearRequirements } from '../../config/registries/weaponStyles.js';
 import { CARRIED_KIND } from '../../config/registries/carriedKinds.js';
-import { GameState } from '../../state/GameState.js';
+import { heroRecord } from '../hero/heroRecord.js';
 import { InventoryManager } from '../inventory/InventoryManager.js';
 import { EventBus } from '../core/EventBus.js';
 import { BOARD_EVENTS } from '../board/boardEvents.js';
@@ -38,11 +38,9 @@ import { getHeroWeapon } from './CombatFormulas.js';
 /** The kinds of ammo. */
 export const AMMO = Object.freeze({ ARROW: 'arrow', MOTE: 'mote', KUNAI: 'kunai' });
 
-/** The hero record, read straight from state (as `Flags` and `Fishing` do), for a hero named by id. */
+/** The hero record itself, or read straight from state for a hero named by id. */
 function heroOf(heroOrId) {
-    if (heroOrId && typeof heroOrId === 'object') return heroOrId;
-    if (!heroOrId) return null;
-    return (GameState.state?.heroes || []).find(h => h?.id === heroOrId) || null;
+    return heroOrId && typeof heroOrId === 'object' ? heroOrId : heroRecord(heroOrId);
 }
 
 /**

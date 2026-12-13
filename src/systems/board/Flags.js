@@ -5,7 +5,6 @@ import { BOARD_EVENTS, ALERT } from './boardEvents.js';
 import { getTokenType } from '../../config/registries/tokenRegistry.js';
 import { neededToolOf } from '../../config/registries/toolKinds.js';
 import { artRadiusOf } from '../../config/matGeometry.js';
-import { GameState } from '../../state/GameState.js';
 import * as CombatFormulas from '../combat/CombatFormulas.js';
 import * as BoardState from './BoardState.js';
 import * as HeroMotion from './HeroMotion.js';
@@ -25,6 +24,7 @@ import { KEYWORD, statementsWith } from '../effects/statements.js';
 import * as LiveEffects from '../effects/LiveEffects.js';
 import * as Ammo from '../combat/Ammo.js';
 import { isSummoned } from '../hero/summoned.js';
+import { heroRecord } from '../hero/heroRecord.js';
 import * as Hideouts from './Hideouts.js';
 
 /**
@@ -98,17 +98,6 @@ export const SKIP = Object.freeze({
 export const FIXABLE = WorkCheck.FIXABLE;
 
 const rt = () => BoardState.flagRuntime();
-
-/**
- * The hero record, read straight from state.
- *
- * ⚠️ Not through `HeroManager.getHero`: that rehydrates the hero as a side effect, and the
- * chooser's hot path must not rebuild a hero's modifiers (or crash on a half-made hero record).
- */
-export function heroRecord(heroId) {
-    if (!heroId) return null;
-    return (GameState.state?.heroes || []).find(h => h?.id === heroId) || null;
-}
 
 /** Whether the hero can fight at all (every hero can, a Summoned worker never: `CombatFormulas.canHeroFight`). */
 export function canFight(heroId) {

@@ -1,6 +1,7 @@
 // each hero's lasting flag colour
 
 import { GameState } from '../../state/GameState.js';
+import { heroRecord } from '../hero/heroRecord.js';
 
 /**
  * A hero keeps one flag colour, saved as `hero.flagColour` (survives a recall, a defeat and a
@@ -64,11 +65,6 @@ export const FLAG_COLOUR_LABELS = Object.freeze({
 /** Whether a value is one of the eight flag colours. */
 export function isFlagColour(value) {
     return typeof value === 'string' && FLAG_COLOURS.includes(value);
-}
-
-function heroRecord(heroId) {
-    if (!heroId) return null;
-    return (GameState.state?.heroes || []).find(h => h?.id === heroId) || null;
 }
 
 /** A hero's flag colour, or null if they have none yet. */
