@@ -257,10 +257,6 @@ function setDownBuildings() {
     return placed;
 }
 
-// ---------------------------------------------------------------------------
-// The autopilot
-// ---------------------------------------------------------------------------
-
 /**
  * Whether a Token is work a hero does with nothing from the Bank and can start now: a node standing
  * ready (not resting, not a Stump growing back), or a camp of nodes. Stations wait for a recipe and
@@ -423,7 +419,7 @@ const WARM_UP_SLICE = 25;
  * its other work through between them ({@link buildSceneInSteps}); {@link buildScene} runs it at once.
  *
  * @param {{random?: () => number, warmUpMs?: number}} [options] `random` for the scene's own
- *        choices (a test seeds it); the engine's rules draw `Math.random` as ever
+ *        choices (a test seeds it); the engine's rules draw `Math.random`
  * @returns {Generator<void, object>} what was made, for the page's report, once done
  */
 function* sceneSteps({ random: rnd = Math.random, warmUpMs = SCENE.WARM_UP_MS } = {}) {
@@ -524,7 +520,6 @@ export function startScene() {
     }, TICK_INTERVAL_MS);
 }
 
-/** Stop the scene's clock. */
 export function stopScene() {
     if (timer) clearInterval(timer);
     timer = null;
