@@ -177,70 +177,8 @@ export function tagPlacement(box, starPx) {
     return { left: mid, top: mid + starPx / 2 + 2, width: 0, justifyContent: 'center' };
 }
 
-/**
- * GuildHallBoard: the Guild Hall upgrades as a night sky.
- *
- * Every upgrade is a pixel star whose sprite and size say its state, with its title under it; its
- * rank shows only under the pointer. Nothing outlines a star at rest. The Hall
- * is the pole star in the middle that every constellation starts from. Lines are faint until both
- * ends are lit. The sky behind is `HallSky` and the Upgrade drawer slides over one side of it, both
- * in `ReactRoot`; the web runs on under the panel and the nav.
- * A click on a star opens it in the Upgrade drawer (`onSelectUpgrade`); hovering only shows its rank.
- * The Hall star shows the Hall's Effects ({@link GuildHallEffectsPopover}): while hovered, or
- * pinned open by a click. A second click on the star, Escape, or a click anywhere else closes a
- * pinned one.
- * A sky too big for the space at {@link MIN_SKY_SCALE} is dragged to see the rest: press on the
- * dark between the stars and move. It moves by transform, so nothing here scrolls.
- */
-export const GuildHallBoard = ({
-    selectedUpgradeId,
-    onSelectUpgrade
-}) => {
-    const ranks = useGameState(
-        state => state.progress?.guildUpgrades || {},
-        [ENGINE_EVENTS.GUILD_UPGRADES_UPDATED, ENGINE_EVENTS.GAME_RESET]
-    );
-    // The authored sky can change under the screen (a QA scene); its version is read so it redraws.
-    const skyVer = useGameState(() => skyVersion(), [ENGINE_EVENTS.GUILD_UPGRADES_UPDATED, ENGINE_EVENTS.GAME_RESET]);
-    // Which upgrades the Bank can pay for right now (Hall upgrades cost items). A flat id list
-    // as a string, per the useGameState selector contract.
-    const affordableSignature = useGameState(
-        () => GUILD_UPGRADES.filter(u => GuildUpgradeManager.canAfford(u.id)).map(u => u.id).join(','),
-        [ENGINE_EVENTS.INVENTORY_UPDATED, ENGINE_EVENTS.GUILD_UPGRADES_UPDATED, ENGINE_EVENTS.GAME_RESET]
-    );
-    const affordable = new Set((affordableSignature || '').split(',').filter(Boolean));
-
-    const finished = new Set(finishedConstellations(ranks));
-
-    // The upgrade ceremony plays for a purchase heard while this sky is mounted (the Hall open),
-    // once. A load, a catch-up (the quiet bus skips UI listeners) or a dev write names no star,
-    // and a rank bought while the Hall is closed is never heard here.
-    const [ceremony, setCeremony] = useState(null);
-    const [glowing, setGlowing] = useState([]);
-    const ceremonySeq = useRef(0);
-    useEffect(() => EventBus.subscribe(ENGINE_EVENTS.GUILD_UPGRADES_UPDATED, (data) => {
-        const c = ceremonyFor(data?.upgradeId, data?.rank, GuildUpgradeManager.getRanks(), data?.fromRank);
-        if (!c) return;
-        ceremonySeq.current += 1;
-        setCeremony({ ...c, seq: ceremonySeq.current });
-        if (c.finished.length) setGlowing(g => [...g.filter(id => !c.finished.includes(id)), ...c.finished]);
-        // No pitch spread: it would draw from the game's shared random stream.
-        EventBus.publish(ENGINE_EVENTS.AUDIO_PLAY, {
-            clip: c.finished.length ? CONSTELLATION_CHIME : STAR_CHIME,
-            options: { pitchVariance: 0 }
-        });
-    }, UI_LISTENER), []);
-
-    const size = webSize();
-    const fit = useBoardScale(size.w, size.h);
-    const scale = Math.max(fit.scale, MIN_SKY_SCALE);
-    const boardW = Math.round(size.w * scale);
-    const boardH = Math.round(size.h * scale);
-    const placed = (nodeId) => {
-        const p = webPoint(nodeId, size);
-        return { x: Math.round(p.x * scale), y: Math.round(p.y * scale) };
-    };
-
+/** Each star title measured once drawn, and the nudges that keep titles apart; `at` is where a node is drawn. */
+function useStarTitleNudges(ranks, skyVer, placed) {
     // Star titles never overlap: each title is measured once drawn, and stars whose titles would
     // touch are moved down for drawing (`staggerStars`); the authored places stay as they are.
     const titleRefs = useRef(new Map());
@@ -267,7 +205,11 @@ export const GuildHallBoard = ({
         const dy = nudges.get(nodeId) || 0;
         return dy ? { x: p.x, y: p.y + dy } : p;
     };
+    return { titleRefs, nudges, at };
+}
 
+/** The sky's pan: dragged by the pointer, centred on a picked star, glided to. */
+function useSkyPan(fit, boardW, boardH, selectedUpgradeId, at) {
     // Dragging the sky: only when it is bigger than its space.
     const viewRef = useRef(null);
     const fitRef = fit.ref;
@@ -332,6 +274,76 @@ export const GuildHallBoard = ({
         glideAnim.current = playPixelGlide(el, from, shown, { ms: HALL_GLIDE_MS, ease: EASE_OUT, ratio: devicePixelRatioNow() });
     }, [shown.x, shown.y, glide]); // eslint-disable-line react-hooks/exhaustive-deps
     useEffect(() => () => glideAnim.current?.cancel(), []);
+    return { setViewRef, boardRef, shown, pannable, onPanDown, onPanMove, onPanUp };
+}
+
+/**
+ * GuildHallBoard: the Guild Hall upgrades as a night sky.
+ *
+ * Every upgrade is a pixel star whose sprite and size say its state, with its title under it; its
+ * rank shows only under the pointer. Nothing outlines a star at rest. The Hall
+ * is the pole star in the middle that every constellation starts from. Lines are faint until both
+ * ends are lit. The sky behind is `HallSky` and the Upgrade drawer slides over one side of it, both
+ * in `ReactRoot`; the web runs on under the panel and the nav.
+ * A click on a star opens it in the Upgrade drawer (`onSelectUpgrade`); hovering only shows its rank.
+ * The Hall star shows the Hall's Effects ({@link GuildHallEffectsPopover}): while hovered, or
+ * pinned open by a click. A second click on the star, Escape, or a click anywhere else closes a
+ * pinned one.
+ * A sky too big for the space at {@link MIN_SKY_SCALE} is dragged to see the rest: press on the
+ * dark between the stars and move. It moves by transform, so nothing here scrolls.
+ */
+export const GuildHallBoard = ({
+    selectedUpgradeId,
+    onSelectUpgrade
+}) => {
+    const ranks = useGameState(
+        state => state.progress?.guildUpgrades || {},
+        [ENGINE_EVENTS.GUILD_UPGRADES_UPDATED, ENGINE_EVENTS.GAME_RESET]
+    );
+    // The authored sky can change under the screen (a QA scene); its version is read so it redraws.
+    const skyVer = useGameState(() => skyVersion(), [ENGINE_EVENTS.GUILD_UPGRADES_UPDATED, ENGINE_EVENTS.GAME_RESET]);
+    // Which upgrades the Bank can pay for right now (Hall upgrades cost items). A flat id list
+    // as a string, per the useGameState selector contract.
+    const affordableSignature = useGameState(
+        () => GUILD_UPGRADES.filter(u => GuildUpgradeManager.canAfford(u.id)).map(u => u.id).join(','),
+        [ENGINE_EVENTS.INVENTORY_UPDATED, ENGINE_EVENTS.GUILD_UPGRADES_UPDATED, ENGINE_EVENTS.GAME_RESET]
+    );
+    const affordable = new Set((affordableSignature || '').split(',').filter(Boolean));
+
+    const finished = new Set(finishedConstellations(ranks));
+
+    // The upgrade ceremony plays for a purchase heard while this sky is mounted (the Hall open),
+    // once. A load, a catch-up (the quiet bus skips UI listeners) or a dev write names no star,
+    // and a rank bought while the Hall is closed is never heard here.
+    const [ceremony, setCeremony] = useState(null);
+    const [glowing, setGlowing] = useState([]);
+    const ceremonySeq = useRef(0);
+    useEffect(() => EventBus.subscribe(ENGINE_EVENTS.GUILD_UPGRADES_UPDATED, (data) => {
+        const c = ceremonyFor(data?.upgradeId, data?.rank, GuildUpgradeManager.getRanks(), data?.fromRank);
+        if (!c) return;
+        ceremonySeq.current += 1;
+        setCeremony({ ...c, seq: ceremonySeq.current });
+        if (c.finished.length) setGlowing(g => [...g.filter(id => !c.finished.includes(id)), ...c.finished]);
+        // No pitch spread: it would draw from the game's shared random stream.
+        EventBus.publish(ENGINE_EVENTS.AUDIO_PLAY, {
+            clip: c.finished.length ? CONSTELLATION_CHIME : STAR_CHIME,
+            options: { pitchVariance: 0 }
+        });
+    }, UI_LISTENER), []);
+
+    const size = webSize();
+    const fit = useBoardScale(size.w, size.h);
+    const scale = Math.max(fit.scale, MIN_SKY_SCALE);
+    const boardW = Math.round(size.w * scale);
+    const boardH = Math.round(size.h * scale);
+    const placed = (nodeId) => {
+        const p = webPoint(nodeId, size);
+        return { x: Math.round(p.x * scale), y: Math.round(p.y * scale) };
+    };
+
+    const { titleRefs, nudges, at } = useStarTitleNudges(ranks, skyVer, placed);
+
+    const { setViewRef, boardRef, shown, pannable, onPanDown, onPanMove, onPanUp } = useSkyPan(fit, boardW, boardH, selectedUpgradeId, at);
     const links = getUpgradeWebLinks();
     const hall = at(HALL_NODE);
     const hallPx = STAR_ART_PX * HALL_STAR_SCALE;
