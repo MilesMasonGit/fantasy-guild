@@ -15,6 +15,10 @@
 //   with no room to stand, through the push solver `MatPlacement.forceSpot`): S7's board (the engine
 //   bench's waiting Foundation), and a Foundation in a full lattice on the cap mat; each with the
 //   board unchanged between asks, and with a Token re-set before each ask.
+//
+//   Spawner alerts (`SpawnerSystem.syncAlerts`, run once at the end of every tick's timed changes):
+//   S2's board (every spawner at its cap), S3's (one Quarry with no room) and C240's (the mat at its
+//   Token cap), each after its spawners are filled, with nothing changing between syncs.
 
 import '../lib/prelude.mjs';
 import { bench, describe } from 'vitest';
@@ -24,6 +28,10 @@ import * as BoardState from '../../src/systems/board/BoardState.js';
 import * as MatPlacement from '../../src/systems/board/MatPlacement.js';
 import * as Foundations from '../../src/systems/board/Foundations.js';
 import s7 from '../scenarios/s7-waiting-room.mjs';
+import s2 from '../scenarios/s2-realistic.mjs';
+import s3 from '../scenarios/s3-torture.mjs';
+import { cap240 } from '../scenarios/cap.mjs';
+import * as SpawnerSystem from '../../src/systems/board/SpawnerSystem.js';
 import { registerTokenTypes } from '../../src/config/registries/tokenRegistry.js';
 import { setMatTuning } from '../../src/config/matTuning.js';
 import { pinMat, S2_MAT, CAP_MAT } from '../scenarios/referenceMat.mjs';
@@ -111,6 +119,23 @@ for (const [name, build] of [["S7's board", s7Board], ['a full cap mat', capBoar
         bench('a 2×2 build with no room, a Token re-set before each ask', () => {
             BoardState.setTokenPoint(board.mover.id, board.mover.x, board.mover.y);
             Foundations.hasRoomToBuild(board.foundation, 'bench_big_station');
+        }, options);
+    });
+}
+
+/** A scenario's board as the engine bench builds it, its alerts brought up to date once. */
+function scenarioBoard(scenario) {
+    boot(1);
+    scenario.build({ fixtures, setMatTuning });
+    SpawnerSystem.syncAlerts();
+}
+
+for (const [name, scenario] of [["S2's board", s2], ["S3's board", s3], ["C240's board", cap240]]) {
+    describe(`SpawnerSystem.syncAlerts, ${name}`, () => {
+        const options = { time: 1000, warmupTime: 200, setup: () => scenarioBoard(scenario) };
+
+        bench('every spawner\'s alert, nothing changed since the last sync', () => {
+            SpawnerSystem.syncAlerts();
         }, options);
     });
 }
