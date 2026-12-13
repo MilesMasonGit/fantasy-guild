@@ -1,9 +1,8 @@
 import { createRollingRate } from '../core/rollingRate.js';
 
 /**
- * ItemRateTracker
- * Specialized logic for calculating harvest/production throughput, over a sliding 5-minute window
- * of item gains and spending (spending as negative gains; `rollingRate.js`).
+ * Each item's per hour over a sliding 5-minute window of gains and spending (spending as negative
+ * gains; `rollingRate.js`).
  */
 
 const rate = createRollingRate({
@@ -13,29 +12,15 @@ const rate = createRollingRate({
 });
 
 export const ItemRateTracker = {
-    /**
-     * Record a new item gain event
-     * @param {string} itemId 
-     * @param {number} amount 
-     */
     recordGain(itemId, amount) {
         rate.record(itemId, amount);
     },
 
-    /**
-     * Record a new item loss event (as negative gain)
-     * @param {string} itemId 
-     * @param {number} amount 
-     */
     recordLoss(itemId, amount) {
         this.recordGain(itemId, -amount);
     },
 
-    /**
-     * Calculate and return the estimated Items Per Hour (IPH)
-     * @param {string} itemId 
-     * @returns {number}
-     */
+    /** The item's net per hour over the window. */
     getRate(itemId) {
         return rate.perHour(itemId);
     },
@@ -56,9 +41,7 @@ export const ItemRateTracker = {
         return { gained, spent, perHour: this.getRate(itemId) };
     },
 
-    /**
-     * Wipe all history caches (useful for game reset/load)
-     */
+    /** Forget every item's history (another game loaded or started). */
     clearAll() {
         rate.clear();
     }
