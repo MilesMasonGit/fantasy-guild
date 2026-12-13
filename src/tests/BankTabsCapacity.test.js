@@ -141,12 +141,12 @@ describe('a Bank tab holds 64 kinds', () => {
     });
 });
 
-describe('a save with Bank Slots ranks', () => {
-    /** A save from before brief 310: Bank Slots rank 3 (160 slots), `tabs` tabs, `kinds` kinds all in the first tab. */
+describe('a save with more kinds in a tab than it holds', () => {
+    /** A save holding 160 slots, `tabs` tabs, `kinds` kinds all in the first tab. */
     function oldSave(kinds, tabRanks) {
         GameState.initNew();
         const state = GameState.serialize().state;
-        state.progress.guildUpgrades = { bank_slots: 3, bank_tabs: tabRanks, roster_size: 1 };
+        state.progress.guildUpgrades = { bank_tabs: tabRanks, roster_size: 1 };
         state.inventory.maxSlots = 64 + 3 * 32;
         state.inventory.maxTabs = 1 + tabRanks;
         state.inventory.groupOrder = ['default-loot'];
@@ -170,7 +170,7 @@ describe('a save with Bank Slots ranks', () => {
         GuildUpgradeManager.recompute();
     }
 
-    it('drops the Bank Slots ranks silently and keeps the rest', async () => {
+    it('keeps the ranks and holds the slots its Bank Tabs ranks give', async () => {
         await load(oldSave(10, 1));
         expect(GameState.state.progress.guildUpgrades).toEqual({ bank_tabs: 1, roster_size: 1 });
         expect(inv().maxSlots).toBe(128);

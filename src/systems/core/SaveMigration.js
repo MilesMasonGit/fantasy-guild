@@ -75,14 +75,6 @@ export function migrateState(state, savedVersion) {
     // Retired arrival fight: a held mat lets go, its enemies stay as ones tied to no camp.
     migrated = withoutHeldMats(migrated);
 
-    const ranks = migrated.progress?.guildUpgrades;
-    if (isPlainObject(ranks) && RETIRED_UPGRADES.some(id => id in ranks)) {
-        const kept = { ...ranks };
-        for (const id of RETIRED_UPGRADES) delete kept[id];
-        migrated.progress = { ...migrated.progress, guildUpgrades: kept };
-    }
-    migrated = withRenamedUpgrades(migrated);
-
     // Renamed art: a hero's portrait (`spriteId`) and dock icon (`icon`) are sprite names, and an
     // older save holds the names from before the rename.
     if (Array.isArray(migrated.heroes) && migrated.heroes.some(hasOldSpriteName)) {
@@ -186,37 +178,6 @@ function withoutRetiredClock(hero) {
 /** A hero whose portrait or icon is a sprite name from before the art was renamed. */
 function hasOldSpriteName(hero) {
     return isPlainObject(hero) && (currentSpriteName(hero.spriteId) !== hero.spriteId || currentSpriteName(hero.icon) !== hero.icon);
-}
-
-/**
- * Retired Guild Hall upgrade tracks, whose bought ranks an older save drops silently (no refund):
- * Scouting Flags (`flag_radius`), which widened
- * the area flags that orders and camps replaced, Bank Slots (`bank_slots`), now that each Bank
- * tab holds 64 kinds (the items stay in their tabs; `InventoryManager.spillOverfullTabs`), and the
- * Compass's three: the Token Cap (the cap is fixed at 128; Tokens over it stay, and adding waits),
- * the Cartography Table (4 slots) and the Notice Board (2 bounties).
- */
-export const RETIRED_UPGRADES = Object.freeze([
-    'flag_radius', 'bank_slots', 'token_cap', 'cartography_slots', 'notice_board'
-]);
-
-/**
- * Guild Hall stars an older save holds under an old id, by the id the sky knows them by: the Wishing
- * Well was the Guildmaster's Banner. A rank under the new id, when the save holds both, wins.
- */
-export const RENAMED_UPGRADES = Object.freeze({ guildmasters_banner: 'wishing_well' });
-
-/** A state whose Guild Hall ranks are under the ids the sky knows ({@link RENAMED_UPGRADES}). */
-export function withRenamedUpgrades(state) {
-    const ranks = state?.progress?.guildUpgrades;
-    if (!isPlainObject(ranks) || !Object.keys(RENAMED_UPGRADES).some(id => id in ranks)) return state;
-    const kept = { ...ranks };
-    for (const [old, id] of Object.entries(RENAMED_UPGRADES)) {
-        if (!(old in kept)) continue;
-        kept[id] = kept[id] ?? kept[old];
-        delete kept[old];
-    }
-    return { ...state, progress: { ...state.progress, guildUpgrades: kept } };
 }
 
 /**

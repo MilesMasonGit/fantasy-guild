@@ -26,8 +26,6 @@ import { EventBus } from '../systems/core/EventBus.js';
 import { ENGINE_EVENTS } from '../systems/core/engineEvents.js';
 import { EFFECT_TYPES } from '../systems/effects/constants.js';
 import { paletteForKeyword, KEYWORD } from '../systems/effects/statements.js';
-import { migrateState } from '../systems/core/SaveMigration.js';
-import { GAME_VERSION } from '../state/StateSchema.js';
 import { registerTokenTypes, tokenStartingUses } from '../config/registries/tokenRegistry.js';
 import { registerItems, ITEMS } from '../config/registries/itemRegistry.js';
 import { TOKENS } from '../config/registries/tokenRegistry.js';
@@ -516,11 +514,8 @@ describe('the rules are the save\'s ranks, put back whenever the game may have c
     });
 });
 
-describe('the retired Compass: an old save drops its ranks and loads', () => {
-    it('drops Token Cap, Cartography Table and Notice Board ranks, and keeps the rest', () => {
-        const old = { progress: { guildUpgrades: { roster_size: 2, token_cap: 4, cartography_slots: 2, notice_board: 3, bank_tabs: 1 } } };
-        const loaded = migrateState(old, GAME_VERSION);
-        expect(loaded.progress.guildUpgrades).toEqual({ roster_size: 2, bank_tabs: 1 });
+describe('the retired Compass', () => {
+    it('is no constellation, and none of its stars is required', () => {
         expect(REQUIRED_STAR_IDS).toEqual(['bank_tabs', 'roster_size', 'wishing_well']);
         expect(CONSTELLATIONS.map(c => c.id)).not.toContain('compass');
     });

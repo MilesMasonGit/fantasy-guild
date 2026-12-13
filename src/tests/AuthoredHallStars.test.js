@@ -1,7 +1,7 @@
 // Bunk Beds, Bank Tabs and the Wishing Well as authored stars: the data may carry them and the game
 // keeps only what each does by id (a hero a rank, a Bank tab a rank; the Well's Water is a line).
-// The game has no stand-in for them: a sky without one is a boot audit error. An old save keeps their
-// ranks, the Well's old id included. Fixtures only: nothing here reads the three from `data/`.
+// The game has no stand-in for them: a sky without one is a boot audit error. A save keeps their
+// ranks. Fixtures only: nothing here reads the three from `data/`.
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { GameState } from '../state/GameState.js';
 import * as BoardState from '../systems/board/BoardState.js';
@@ -12,7 +12,7 @@ import * as TileModifiers from '../systems/board/TileModifiers.js';
 import * as PassiveProduction from '../systems/board/PassiveProduction.js';
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import { GuildUpgradeManager } from '../systems/progression/GuildUpgradeManager.js';
-import { migrateState, withRenamedUpgrades } from '../systems/core/SaveMigration.js';
+import { migrateState } from '../systems/core/SaveMigration.js';
 import { hallStarFindings, hallRequiredFindings } from '../systems/core/hallStarRule.js';
 import { auditContent } from '../systems/core/ContentAudit.js';
 import { starSentence, starAmount } from '../systems/progression/hallStarText.js';
@@ -76,9 +76,9 @@ afterEach(() => {
     GuildUpgradeManager.recompute();
 });
 
-describe('an old save keeps its Bunk Beds, Bank Tabs and Wishing Well ranks under the authored stars', () => {
-    it('loads the ranks by id, the Well\'s old id included, and gives what each rank does', () => {
-        GameState.state.progress.guildUpgrades = { roster_size: 3, bank_tabs: 2, guildmasters_banner: 2, star_forestry_speed: 1 };
+describe('a save keeps its Bunk Beds, Bank Tabs and Wishing Well ranks under the authored stars', () => {
+    it('loads the ranks by id and gives what each rank does', () => {
+        GameState.state.progress.guildUpgrades = { roster_size: 3, bank_tabs: 2, wishing_well: 2, star_forestry_speed: 1 };
         const saved = JSON.parse(JSON.stringify(GameState.serialize()));
         GameState.state = migrateState(saved.state, saved.version);
         InventoryManager.init();
@@ -93,12 +93,6 @@ describe('an old save keeps its Bunk Beds, Bank Tabs and Wishing Well ranks unde
         expect(PassiveProduction.linesOf(hall).find(l => l.itemId === 'item_water')).toEqual({
             itemId: 'item_water', quantity: 2 * FIXTURE_WATER_PER_RANK, source: 'hall_star'
         });
-    });
-
-    it('keeps a rank under the new id when the save holds both', () => {
-        const state = { progress: { guildUpgrades: { wishing_well: 4, guildmasters_banner: 1 } } };
-        expect(withRenamedUpgrades(state).progress.guildUpgrades).toEqual({ wishing_well: 4 });
-        expect(withRenamedUpgrades({ progress: { guildUpgrades: { bank_tabs: 1 } } }).progress.guildUpgrades).toEqual({ bank_tabs: 1 });
     });
 });
 
