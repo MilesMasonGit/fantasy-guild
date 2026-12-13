@@ -511,8 +511,8 @@ export function spawnerAlertOf(instanceId) {
 const sameList = (a = [], b = []) => a.length === b.length && a.every((v, i) => v === b[i]);
 
 const NO_ALERT = Object.freeze({ alert: null, needs: NO_ITEMS });
-const MAT_FULL_ALERT = Object.freeze({ alert: ALERT.SPAWN_MAT_FULL, needs: NO_ITEMS });
-const NO_ROOM_ALERT = Object.freeze({ alert: ALERT.SPAWN_NO_ROOM, needs: NO_ITEMS });
+const MAT_FULL_ALERT = Object.freeze({ alert: ALERT_FOR_STATE[SPAWNER_STATE.MAT_FULL], needs: NO_ITEMS });
+const NO_ROOM_ALERT = Object.freeze({ alert: ALERT_FOR_STATE[SPAWNER_STATE.NO_ROOM], needs: NO_ITEMS });
 
 /**
  * The alert {@link spawnerStatus} raises for a spawner (`ALERT_FOR_STATE`), with what it needs,
@@ -528,7 +528,7 @@ function alertOf(instanceId) {
     if (count >= allowanceOf(def)) return NO_ALERT;
     if (!MatCap.canPlaceMore(1)) return MAT_FULL_ALERT;
     const needs = missingUpkeep(def);
-    if (needs.length) return { alert: ALERT.SPAWN_NEEDS_ITEM, needs };
+    if (needs.length) return { alert: ALERT_FOR_STATE[SPAWNER_STATE.NEEDS_ITEM], needs };
     return noRoom.has(instanceId) ? NO_ROOM_ALERT : NO_ALERT;
 }
 
