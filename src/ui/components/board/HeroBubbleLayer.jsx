@@ -223,7 +223,7 @@ export const HeroBubbleLayer = ({ heroes }) => {
 
     // Measure what was drawn, so the next pass spaces real sizes, not guesses. Only when what
     // the stacks SAY changes: a stack's size is its lines, and this layer re-renders on every
-    // walking step, where measuring forced a layout inside each commit.
+    // walking step, where measuring would force a layout inside each commit.
     // While the drag hints show over the heroes (`dragHints.js`) the speech steps aside, hidden
     // straight on the element (no redraw), and comes back as they go. Hidden still measures.
     useEffect(() => subscribeHints(() => {
@@ -269,7 +269,7 @@ export const HeroBubbleLayer = ({ heroes }) => {
                         // Moved by `transform`, as its hero is; the second translate keeps the
                         // stack centred over the point, tail down.
                         // ⚠️ `will-change: contents`, as its hero's box: on the compositor the
-                        // walking stack was drawn resampled.
+                        // walking stack would be drawn resampled.
                         style={{
                             left: 0,
                             top: 0,

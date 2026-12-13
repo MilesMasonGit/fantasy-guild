@@ -1,4 +1,4 @@
-// A circle drawn as whole art pixels: a camp's reach ring.
+// A circle drawn as whole art pixels: a camp's reach ring, a job area, the level-up flash's rings.
 
 /**
  * The cells of a one-pixel ring of radius `r` art pixels, by the midpoint circle algorithm: every

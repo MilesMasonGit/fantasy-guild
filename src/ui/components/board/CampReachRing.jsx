@@ -9,7 +9,7 @@ import { REACH_DOT_PATHS, REACH_DOT_COLOUR, REACH_DOT_MIDDLE, REACH_DOT_PULSE, R
 import { useGrowRing } from './growRing.js';
 import { playPoses, prefersReducedMotion } from './fx/pixelSteps.js';
 
-/** The ring: one art pixel of gold over a solid black copy one art pixel down-right (the old flag ring's look). */
+/** The ring: one art pixel of gold over a solid black copy one art pixel down-right. */
 const RING_GOLD = 'var(--color-gi-gold)';
 const RING_SHADOW = '#000';
 

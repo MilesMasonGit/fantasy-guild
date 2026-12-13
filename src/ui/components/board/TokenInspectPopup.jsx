@@ -10,8 +10,8 @@ import { tailPlacement } from './cardTail.js';
 /**
  * The Token card, floating beside the Token it is about. One at a time: clicking another Token
  * moves it there, clicking bare mat or pressing Escape closes it.
- * It follows the Token, not a remembered rectangle. On the mat a Token moves: it is pushed by
- * a 2×2 cascade, or dragged somewhere else, and the popup has to come along or it ends up
+ * It follows the Token, not a remembered rectangle. On the mat a Token moves: it is pushed
+ * aside by a placement, or dragged somewhere else, and the popup has to come along or it ends up
  * pointing at bare mat. So the anchor is looked up live by **instance id**
  * (`[data-token-id]`), and re-measured whenever something happens to that Token: once straight
  * away, and once more after the CSS move has finished, because a Token slides to its new point

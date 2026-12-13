@@ -13,7 +13,7 @@ export const STAR_CHIME = 'hall_star_chime';
 export const CONSTELLATION_CHIME = 'hall_constellation_chime';
 
 /**
- * Where the owner's picture of a finished constellation is looked for, drawn at 2× its own size
+ * Where the picture of a finished constellation is looked for, drawn at 2× its own size
  * centred on its stars. Missing (no art yet) draws nothing.
  */
 export const constellationPictureSrc = (id) => `/assets/playmat/screens/constellation_${id}.png`;

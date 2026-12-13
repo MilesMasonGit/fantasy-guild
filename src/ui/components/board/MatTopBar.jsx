@@ -22,7 +22,7 @@ export const TOP_BAR_BOARD_PX = MAT_TOP_BAR_PX - 4;
 export const TOP_BAR_INNER_PX = TOP_BAR_BOARD_PX - 2 * FRAME_BAND_PX;
 
 /**
- * Whether the bar's middle shows the Token cap and Upkeep while no map mode is on. Off for now
+ * Whether the bar's middle shows the Token cap and Upkeep while no map mode is on. Off
  * (not used enough); the badges' code stays for their return.
  */
 export const SHOW_MAT_COUNTS = false;

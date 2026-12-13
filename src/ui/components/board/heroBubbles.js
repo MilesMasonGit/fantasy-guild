@@ -2,10 +2,9 @@ import { ALERT } from '../../../systems/board/boardEvents.js';
 import { withArticle } from '../../../systems/effects/toolNames.js';
 
 /**
- * A hero's sentence for a Token they cannot work. Heroes no longer speak a Token's problems (its
- * problem mark says them, and a refused order says its reason over the Token: `Orders.js`); the
- * sentences stay in {@link blockedText} as the record of the retired lines
- * (`docs/reference/speech_bubble_lines.md`).
+ * A hero's sentence for a Token they cannot work. ⚠️ No hero says these in the game: a Token's
+ * problem mark says its problems, and a refused order says its reason over the Token (`Orders.js`).
+ * Only tests call {@link blockedText}; the lines are listed in `docs/reference/speech_bubble_lines.md`.
  */
 
 /** "A", "A and B", "A, B and C". */

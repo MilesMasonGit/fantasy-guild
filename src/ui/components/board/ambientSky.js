@@ -6,9 +6,9 @@
  * its Tokens and the switches in, a list of sprites out, each with a stable `key` so the view
  * moves the same element from step to step. Positions are mat units; sizes are counted in art
  * pixels (`artU` mat units each, `boardScaleAt`) or ground pixels (`unitU`), so every sprite lands
- * on whole screen pixels. Pace and shapes after the prototype's round V9
+ * on whole screen pixels. Pace and shapes after the prototype
  * (`docs/active/research/ground_gen/style7.py`: `clouds9`, `birds9`, `perches`, `particles`),
- * slowed where the owner asked.
+ * slowed down.
  *
  * ⚠️ Ambience only: it reads the Tokens' places and nothing else, and draws its randomness from
  * its own generator, never `Math.random`.
@@ -31,7 +31,7 @@ export function shapeOf(rows) {
 }
 
 /**
- * The small birds (the V8 butterflies): three pixels wide, two tall, one light colour. Flying
+ * The small birds: three pixels wide, two tall, one light colour. Flying
  * they flap every two frames; sitting they fold, and now and then turn their head.
  */
 export const BIRD_SHAPES = Object.freeze({

@@ -43,7 +43,7 @@ const carriesHero = (payload) => !!payload?.heroId && payload.kind === DRAG_KIND
  * Nothing is mounted at rest; while carried, one `<svg>` whose two paths are rewritten once per
  * animation frame (`frameClock.onFrame`, paused with the drawing), and the ghost moved, never
  * through React: only the bubble and marks are React's, redrawn as the Token under the pointer
- * changes (`orderAim.js`). A hero with no figure on the mat (none today: every hero stands on it)
+ * changes (`orderAim.js`). A hero with no figure on the mat (none: every hero stands on it)
  * draws no line. Under reduced motion the dashes stand still.
  */
 export const OrderDragLine = memo(function OrderDragLine({ matRef }) {

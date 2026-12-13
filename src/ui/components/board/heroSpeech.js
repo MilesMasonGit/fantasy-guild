@@ -102,7 +102,7 @@ export const momentText = {
 /**
  * Which moments a hero actually says: bubbles are for unusual events, not the everyday. The full
  * list of every line is `docs/reference/speech_bubble_lines.md`; keep the two in step.
- * * `arrived`: dropped (routine: arriving at a job happens every few seconds on a busy mat); the
+ * * `arrived`: off (routine: arriving at a job happens every few seconds on a busy mat); the
  * wording stays so it can be turned back on here.
  * * `statusLands`: a status landing on a fighting hero ("Venom!"), over their health bar.
  * Going idle says nothing: a hero with no task wears the Idle bubble at rest. A level-up is not a

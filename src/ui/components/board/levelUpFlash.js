@@ -6,9 +6,8 @@ import { prefersReducedMotion } from './fx/pixelSteps.js';
 /**
  * The level-up flash: glowing rings spread out from the hero one after another, fading as they
  * grow, and a shower of pixel sparkles, as the level-up float appears (`levelUpFloats.js`). Every
- * level gained gets the same big flash. Picked from the screenshot page
- * (`docs/active/research/levelup_flash/`, tile D), whose table these numbers are, its times
- * stretched to 1.75 times.
+ * level gained gets the same big flash. The numbers are the screenshot page's table
+ * (`docs/active/research/levelup_flash/`), its times stretched to 1.75 times.
  * One-shot and UI memory only: a flash is held here from its level-up until it has played, drawn by
  * `LevelUpFlashLayer.jsx`. None while drawing is paused (a minimised window) or the player asked for
  * less motion, and none for the level-ups of time away: the catch-up summary tells those.
@@ -138,7 +137,7 @@ export function flashFrame(size, t, seed = 0) {
 }
 
 const ringCache = new Map();
-/** The cells of 720's pixel ring of radius `r`, kept: a flash draws the same few radii every time. */
+/** The cells of the pixel ring (`pixelRing.js`) of radius `r`, kept: a flash draws the same few radii every time. */
 export function ringCells(r) {
     let cells = ringCache.get(r);
     if (!cells) {
@@ -173,8 +172,6 @@ export function drawFlashFrame(g, frame, cx, cy) {
         g.fillRect(cx + c.x, cy + c.y, 1, 1);
     }
 }
-
-/* ---------- the flashes playing ---------- */
 
 let flashes = Object.freeze([]);
 let seeds = 0;

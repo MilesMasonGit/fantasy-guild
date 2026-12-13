@@ -129,7 +129,7 @@ const AT_REST_STYLE = Object.freeze({ willChange: 'contents' });
 /**
  * The opaque part of `src` (`opaqueBoundsOf`) while `wanted`, loading its mask if it is not cached.
  * ⚠️ The mask is otherwise first read when the pointer is tested against the art, so a waiting
- * "Pick ..." bubble placed by the art's whole box at rest dropped onto its drawn top on hover.
+ * "Pick ..." bubble placed by the art's whole box at rest would drop onto its drawn top on hover.
  */
 function useOpaqueBounds(src, wanted) {
     const [, loaded] = React.useReducer(n => n + 1, 0);
@@ -309,7 +309,7 @@ export const MatToken = React.memo(function MatToken({
     // mid-life would slide in from the mat's corner.
     // ⚠️ Never add `will-change: transform` to these boxes (3x slower). A walker's boxes carry
     // `will-change: contents`, so its glide and its knockback run on the main thread: on the
-    // compositor either redrew every Token in front of it soft (tailwind.css, at `.gi-token-land`).
+    // compositor either redraws every Token in front of it soft (tailwind.css, at `.gi-token-land`).
     // So its walk glides in whole screen pixels (`walkerGlide`), or the main thread repaints on
     // every frame of every step.
     const [walker] = React.useState(() => !!def?.enemy);
@@ -493,7 +493,7 @@ export const MatToken = React.memo(function MatToken({
 
     // The art, kept as the same element while nothing it draws from changes: a Token redraws
     // on every change to its charges, alert or hero, and its art (hit loop, sprite, its layers)
-    // drew again each time for nothing.
+    // would draw again each time for nothing.
     const strikes = strikesLive(heroId, alert);
     const art = React.useMemo(() => {
         const spriteClass = cn('absolute inset-0 m-auto', landing && 'gi-token-land');
@@ -676,7 +676,7 @@ function guildHallMiss(id) {
  * that Token.
  * ⚠️ One for all on purpose: dnd-kit re-renders every holder of a drag hook at each drag start,
  * end and change of target (several times per pickup and per drop), and on a busy mat a hook
- * per Token was a hundred components, three hundred on the torture board. This draws nothing.
+ * per Token would be a hundred components, three hundred on the torture board. This draws nothing.
  * The payload reads the pressed Token when dnd-kit asks for it; the drag provider keeps a copy
  * of it at the drag's start (`DeckDndProvider`).
  * No keyboard sensor exists, so dnd-kit's tabIndex, role and press-space text are not handed

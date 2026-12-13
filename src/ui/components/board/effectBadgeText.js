@@ -12,7 +12,7 @@ import {
  * lines, from `effectBreakdown`'s badges. Pure: every sum is the breakdown's, never worked out here.
  */
 
-/** Each named effect's placeholder icon (`PixelGlyph`), until the owner's drawings swap in. */
+/** Each named effect's placeholder icon (`PixelGlyph`), until drawn art swaps in. */
 export const EFFECT_GLYPH = Object.freeze({
     [EFFECT_KEY.SPEED]: 'clock',
     [EFFECT_KEY.YIELD]: 'plus',

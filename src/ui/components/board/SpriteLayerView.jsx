@@ -43,9 +43,9 @@ export const LOOT_TITLE_CLS = 'ui-text-body block whitespace-nowrap font-bold te
  * | :-- | :-- |
  * | Hover an item | White outline; its plain title above it once the pointer rests; "Bank full" in red when the Bank would refuse it |
  * | Move off it | Collected on the way out: banked, and flies to the **Guild Hall** (a pile the Bank refuses stays) |
+ * | Click it | Collected at once |
  * The hover itself is the mat's to pick (`MatBoard`, `hoverPick.js`): one thing at a time, the top
  * one, re-picked only as the pointer moves.
- * | Click it | Collected at once |
  * Items only: a Token a recipe makes stands on the mat beside its station.
  */
 export const SpriteLayerView = () => {
@@ -101,9 +101,7 @@ function selectFloorLoot(state) {
  * ⚠️ This is the guard that stops a loaded board re-throwing its entire floor. Sprites
  * persist, `fromX`/`fromY` with them, and every one of them mounts fresh on load, so without a
  * check on age, opening a save would fling every piece of loot across the mat at once.
- * `bornAt` already existed for the auto-collect clock; this reuses it rather than inventing
- * new state.
- * The same reasoning as the tile landing, which keys off the placement event.
+ * It reads `bornAt`, the stamp the loot already carries, rather than a state of its own.
  */
 const THROW_WINDOW_MS = 1000;
 const justThrown = (bornAt) => Date.now() - (bornAt ?? 0) < THROW_WINDOW_MS;

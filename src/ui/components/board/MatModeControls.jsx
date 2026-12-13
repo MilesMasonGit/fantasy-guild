@@ -28,7 +28,7 @@ export const MODE_ON_CLS = {
 };
 
 /**
- * What the mode's banner says while it is on (concept_map_tools.md, the owner's wording). The
+ * What the mode's banner says while it is on (concept_map_tools.md). The
  * Demolish banner is the one warning that nothing comes back: it shows on entering, and the clicks
  * after it mark and unmark without asking, because a mark can be cancelled until the hero
  * finishes.

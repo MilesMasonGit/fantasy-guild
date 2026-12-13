@@ -23,7 +23,7 @@ function sideOfWorker(id) {
 /**
  * This Token's own details as a flat projection (see `useGameState`'s selector contract), or
  * null when it is not on the mat. ⚠️ Never anything `board:progress` changes: that fires every
- * tick for every working Token, and the ring row draws it imperatively instead.
+ * tick for every working Token, and the work bar draws it imperatively instead (`workBar.js`).
  */
 export function tokenDetailOf(id, def) {
     const instance = BoardState.getTokenById(id);
@@ -37,8 +37,8 @@ export function tokenDetailOf(id, def) {
         usesRemaining: instance.usesRemaining ?? null,
         alert: instance.alert || null,
         heroId: BoardState.workerOf(id),
-        // The side the working hero stands on (-1 left, 1 right), for the ring row. `workerOf`
-        // is null until they arrive.
+        // The side the working hero stands on (-1 left, 1 right). `workerOf` is null until they
+        // arrive.
         heroSide: sideOfWorker(id),
         stationSkill,
         // A Field's pick is its next sowing (a wild one's starting crop until the player picks).

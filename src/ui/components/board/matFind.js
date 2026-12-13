@@ -80,7 +80,7 @@ export function foundOnMat(find, { tokens = [], heroes = [], loot = [] } = {}, r
 }
 
 /**
- * How one thing on the mat draws under a find: `'match'` (a white outline), `'dim'` (faded a
+ * How one thing on the mat draws under a find: `'match'` (as it is, no outline), `'dim'` (faded a
  * little) or null (no find: as always).
  * @param {ReturnType<typeof foundOnMat>} found
  * @param {'tokens'|'heroes'|'loot'} kind

@@ -235,9 +235,9 @@ const FlagBody = memo(function FlagBody({
                     gone && 'invisible'
                 )}
                 // ⚠️ `will-change: contents`: the fade (the hover ending, the 30 % in the hand) runs
-                // on the main thread. Flags sort in among the Tokens, and on the compositor it put
+                // on the main thread. Flags sort in among the Tokens, and on the compositor it would put
                 // every Token drawn after the flag on a layer of its own, soft and a pixel off until
-                // it ended (`tailwind.css`, at `.gi-token-land`).
+                // it ends (`tailwind.css`, at `.gi-token-land`).
                 style={{
                     left: box.left,
                     top: box.top,

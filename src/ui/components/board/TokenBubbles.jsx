@@ -113,7 +113,7 @@ export const TokenBubbles = ({
     liveRef.current = { hasHero, blocked };
 
     const [bar] = useState(() => createWorkBar());
-    // The plate draws it: shared from the commit on, before the plate attaches its fill.
+    // The work bar layer draws it: shared from the commit on, before the layer attaches its fill.
     useLayoutEffect(() => (instanceId ? shareWorkBar(instanceId, bar) : undefined), [instanceId, bar]);
 
     useEffect(() => {

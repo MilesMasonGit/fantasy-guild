@@ -753,7 +753,7 @@ export const MoreBlock = ({ typeId }) => {
     );
 };
 
-/** What a tool or support Token serves; nothing at all for one nothing uses any more. */
+/** What a tool or support Token serves; nothing at all for one nothing uses. */
 const DrivesLine = ({ def }) => {
     const driven = drivenBy(def);
     if (!driven.length) return null;
@@ -876,13 +876,6 @@ const CardBody = ({ art, header, panel }) => (
 const STAT_BLOCKS = new Set([CARD_BLOCK.HP, CARD_BLOCK.COMBAT, CARD_BLOCK.WORK, CARD_BLOCK.CYCLE]);
 
 /**
- * The Token card: the card a click on a Token opens. A header with the name, then one panel of
- * sections following `tokenCardModel`: the stat block with its effect badges, the recipe picked,
- * Requires, Loot and a section per bonus drop source, Rare finds or a water's fish and catches, Events, Boosts, an
- * enemy's fight, Drops. A section with nothing
- * to say is left out. Every icon and number explains itself on hover.
- */
-/**
  * The warning a Summoning Circle's card gives before a pick that dismisses its Summoned worker
  * (`Summons.dismissWarning`): its name and charges, Change to go ahead, Keep to stay as it is.
  */
@@ -912,6 +905,13 @@ const SummonDismissConfirm = ({ warning, onConfirm, onKeep }) => (
     </div>
 );
 
+/**
+ * The Token card: the card a click on a Token opens. A header with the name, then one panel of
+ * sections following `tokenCardModel`: the stat block with its effect badges, the recipe picked,
+ * Requires, Loot and a section per bonus drop source, Rare finds or a water's fish and catches, Events, Boosts, an
+ * enemy's fight, Drops. A section with nothing
+ * to say is left out. Every icon and number explains itself on hover.
+ */
 export const TokenCard = ({ typeId, instanceId = null, onClose = null, onViewChange = null }) => {
     const def = getTokenType(typeId);
     const model = tokenCardModel(typeId, instanceId);
