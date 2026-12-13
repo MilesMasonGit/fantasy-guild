@@ -5,7 +5,8 @@
  * may stand. Each is read by name where it is used: `tuning('rimWidth')`.
  *
  * ⚠️ Tests draw with other numbers through {@link setTuning}, so a number is read where it is used,
- * never captured into a module constant. The game never sets one.
+ * never captured into a module constant. The game never sets one, and nothing already drawn redraws
+ * for one: a test sets its numbers before it builds or mounts the ground.
  */
 
 /**
@@ -116,7 +117,6 @@ const SHIPPED = Object.freeze({
 });
 
 let values = SHIPPED;
-const listeners = new Set();
 
 /** One of the look's numbers. */
 export function tuning(key) {
@@ -129,19 +129,10 @@ export function tuning(key) {
  */
 export function setTuning(key, value) {
     if (!Object.prototype.hasOwnProperty.call(SHIPPED, key)) throw new RangeError(`no look number ${key}`);
-    if (values[key] === value) return;
     values = { ...values, [key]: value };
-    for (const fn of [...listeners]) fn(key);
 }
 
 /** **Test seam.** Every number back to how it ships. */
 export function resetTuning() {
     values = SHIPPED;
-    for (const fn of [...listeners]) fn(null);
-}
-
-/** Called after a test sets a number, so a mounted ground redraws for it. Returns an unsubscribe. */
-export function onTuningChanged(fn) {
-    listeners.add(fn);
-    return () => listeners.delete(fn);
 }

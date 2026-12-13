@@ -39,8 +39,8 @@ vi.mock('../systems/core/NotificationSystem.js', () => ({
 /**
  * ⭐ The ground on the mat (terrain roadmap T2): the active Region's ground drawn under every
  * Token, one CPU canvas built in two stages, never per frame. The plan is built when the Region
- * changes (travel, load) or a tuning slider moves; the screen pass when the fit changes, 250 ms
- * after it stops. Nothing in a tick.
+ * changes (travel, load); the screen pass when the fit changes, 250 ms after it stops. Nothing in a
+ * tick.
  *
  * jsdom has no canvas: the 2D context is a stand-in that keeps what was put into it, and the
  * sheets are primed with flat colours (jsdom loads no images).
@@ -102,7 +102,7 @@ function settledRegion(names, seed) {
     return Atlas.createRegion({ seed, ground: summary.ground, terrain: result.terrain }).region;
 }
 
-/** Wait out the fit's settling time and any tuning coalescing. */
+/** Wait out the fit's settling time. */
 const settle = (ms = 300) => act(() => { vi.advanceTimersByTime(ms); });
 
 beforeAll(() => {
@@ -279,21 +279,6 @@ describe('⭐ never per frame', () => {
         expect(groundCanvas(container).height).toBe(grid.rows);
     });
 
-    it('a tuning slider rebuilds the plan and the picture once for a burst of moves', () => {
-        vi.useFakeTimers();
-        mountMat();
-        plans.mockClear();
-        screens.mockClear();
-        act(() => {
-            setTuning('beachWidth', 20);
-            setTuning('beachWidth', 22);
-            setTuning('wearClump', 30);
-        });
-        settle(200);
-        expect(plans).toHaveBeenCalledTimes(1);
-        expect(screens).toHaveBeenCalledTimes(1);
-    });
-
     it('draws nothing until the sheets have loaded, then once', () => {
         resetGroundSheets();
         const { container } = mountMat();
@@ -305,7 +290,7 @@ describe('⭐ never per frame', () => {
         expect(screens).toHaveBeenCalledTimes(1);
     });
 
-    it('mutes each sheet once: not again for a travel or a fit change, again when a Colour slider moves', async () => {
+    it('mutes each sheet once: not again for a travel or a fit change', async () => {
         vi.useFakeTimers();
         const mutes = vi.spyOn(TerrainSurface, 'muteTexels');
         try {
@@ -320,9 +305,6 @@ describe('⭐ never per frame', () => {
             const afterTravel = mutes.mock.calls.length;
             // The mountain's sheets are new to this picture; nothing already muted is muted again.
             expect(afterTravel).toBeLessThanOrEqual(groundSheetPaths().length);
-            act(() => { setTuning('muteBrightness', 0.9); });
-            settle(200);
-            expect(mutes.mock.calls.length).toBeGreaterThan(afterTravel);
         } finally {
             mutes.mockRestore();
         }
@@ -369,11 +351,12 @@ describe('⭐ one ground pixel is a whole number of Token pixels', () => {
         }
     });
 
-    it('⭐ follows the Ground pixel size slider: one Token pixel a ground pixel at 1, three at 3', () => {
+    it('⭐ follows the ground pixel size: one Token pixel a ground pixel at 1, three at 3', () => {
         vi.useFakeTimers();
-        const { container } = mountMat(1);
         for (const pixel of [1, 3, 2]) {
-            act(() => { setTuning('groundPixel', pixel); });
+            setTuning('groundPixel', pixel);
+            cleanup();
+            const { container } = mountMat(1);
             settle(200);
             const grid = GroundScreen.screenGrid(MAT(), pixel * boardScaleAt(1));
             expect(groundCanvas(container).width, `pixel ${pixel}`).toBe(grid.cols);

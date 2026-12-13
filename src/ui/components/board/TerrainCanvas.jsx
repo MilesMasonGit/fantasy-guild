@@ -7,7 +7,6 @@ import { groundSheetsReady, loadGroundSheets, onGroundSheetsReady, mutedSheet, d
 import { timedBuild } from './groundBuilds.js';
 import { buildGroundPlan } from './terrain/TerrainSurface.js';
 import { sheetPath, propSheetPath } from '../../../config/registries/terrainRegistry.js';
-import { onTuningChanged } from './terrain/playmatTuning.js';
 import { groundLife } from './ambientGround.js';
 
 /**
@@ -37,9 +36,6 @@ import { groundLife } from './ambientGround.js';
 /** How long the fit must hold still before the picture is redrawn for it (a window being dragged). */
 export const FIT_SETTLE_MS = 250;
 
-/** How long a burst of a test's `setTuning` calls is gathered into one rebuild. */
-export const TUNING_SETTLE_MS = 50;
-
 /** Whether every sheet has decoded; starts the decoding on first use. */
 function useSheetsReady() {
     const [ready, setReady] = useState(groundSheetsReady);
@@ -50,29 +46,6 @@ function useSheetsReady() {
         return off;
     }, []);
     return ready;
-}
-
-/**
- * A count that moves once per burst of look numbers a test sets (`setTuning`); the game never sets
- * one, so in play it stays 0.
- */
-function useTuningRevision() {
-    const [revision, setRevision] = useState(0);
-    useEffect(() => {
-        let timer = null;
-        const off = onTuningChanged(() => {
-            if (timer) return;
-            timer = setTimeout(() => {
-                timer = null;
-                setRevision(n => n + 1);
-            }, TUNING_SETTLE_MS);
-        });
-        return () => {
-            off();
-            clearTimeout(timer);
-        };
-    }, []);
-    return revision;
 }
 
 /**
@@ -104,18 +77,12 @@ const propSheet = (id, asDrawn) => (asDrawn ? drawnSheet(propSheetPath(id)) : mu
 export const TerrainCanvas = React.memo(function TerrainCanvas({ ground, onPicture = null }) {
     const fit = useMatFit() || 1;
     const ready = useSheetsReady();
-    const tuningRevision = useTuningRevision();
     const [hasPicture, setHasPicture] = useState(false);
     const drawFit = useSettledFit(fit, hasPicture);
 
-    // ⚠️ `tuningRevision` is a dependency on purpose: the plan reads the look numbers, which no
-    // prop carries.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    const plan = useMemo(() => (ready ? timedBuild('plan', () => buildGroundPlan(ground)) : null), [ready, ground, tuningRevision]);
+    const plan = useMemo(() => (ready ? timedBuild('plan', () => buildGroundPlan(ground)) : null), [ready, ground]);
 
-    // ⚠️ `tuningRevision` again: the ground pixel's size is a look number, and changes the grid.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    const pixel = useMemo(() => groundPixel(), [tuningRevision]);
+    const pixel = groundPixel();
     const unit = pixel * boardScaleAt(drawFit);
     const { w, h } = ground.mat;
     const grid = useMemo(() => screenGrid({ w, h }, unit), [w, h, unit]);
