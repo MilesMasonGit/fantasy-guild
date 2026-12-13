@@ -28,6 +28,7 @@ import { xpForLevel } from '../utils/XPCurve.js';
 import * as fixtures from '../../bench/fixtures.mjs';
 import { enemyCampType } from './fixtures/enemyCamp.js';
 import { registerStatusFixtures, providesPct, providesFlat, VENOM, BURN } from './fixtures/statusEffects.js';
+import { countedRandom } from './fixtures/countedRandom.js';
 
 /**
  * Statuses and boss moves during a catch-up: a venomous move's Venom, a burning attacker's Burn
@@ -96,16 +97,7 @@ registerTokenTypes({
     ])
 });
 
-/** A seeded `Math.random` (mulberry32) that counts its draws, as the bench's prelude does. */
-const stream = { state: 1, draws: 0 };
-function seeded() {
-    stream.draws++;
-    stream.state = (stream.state + 0x6D2B79F5) | 0;
-    let t = stream.state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-}
+const { stream, seeded } = countedRandom();
 const realRandom = Math.random;
 
 /** Three fed Melee 30 heroes with a sword, each pinned to one enemy: Venomous, the burner, the boss. */

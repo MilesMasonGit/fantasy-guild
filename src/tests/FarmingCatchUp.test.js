@@ -25,6 +25,7 @@ import { registerItems } from '../config/registries/itemRegistry.js';
 import { registerRecipePools } from '../config/registries/recipePoolRegistry.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import * as fixtures from '../../bench/fixtures.mjs';
+import { countedRandom } from './fixtures/countedRandom.js';
 
 /**
  * Time away beside a Field (brief 230 S4): a farmer is pinned to a Field sown with wheat (sown
@@ -90,16 +91,7 @@ registerTokenTypes({
     fcu_beehive: support('fcu_beehive', 'FCU Beehive', provides('fcu_beehive', EFFECT_TYPES.DOUBLE_DROP, 'flat', 25, { category: WHEAT_ITEM }))
 });
 
-/** A seeded `Math.random` (mulberry32) that counts its draws, as the bench's prelude does. */
-const stream = { state: 1, draws: 0 };
-function seeded() {
-    stream.draws++;
-    stream.state = (stream.state + 0x6D2B79F5) | 0;
-    let t = stream.state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-}
+const { stream, seeded } = countedRandom();
 const realRandom = Math.random;
 /** The heroes' and enemies' footsteps get a stream of their own (they draw per tick). */
 const motion = { state: 7 };

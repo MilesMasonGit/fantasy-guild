@@ -22,6 +22,7 @@ import { DRINK_CYCLES, WORK_POTION_CYCLES } from '../config/loopConstants.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import * as fixtures from '../../bench/fixtures.mjs';
 import { withoutShippedPerks } from './fixtures/noPerks.js';
+import { countedRandom } from './fixtures/countedRandom.js';
 
 // Its heroes stand at perk levels: the shipped perks are content, not what this tests.
 withoutShippedPerks();
@@ -81,16 +82,7 @@ registerTokenTypes({
     }
 });
 
-/** A seeded `Math.random` (mulberry32) that counts its draws, as the bench's prelude does. */
-const stream = { state: 1, draws: 0 };
-function seeded() {
-    stream.draws++;
-    stream.state = (stream.state + 0x6D2B79F5) | 0;
-    let t = stream.state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-}
+const { stream, seeded } = countedRandom();
 const realRandom = Math.random;
 
 /** One forester pinned to one tree, carrying a Birdwatcher and a Coffee: 2 potions, 2 Coffees. */

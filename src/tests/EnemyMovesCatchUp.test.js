@@ -24,6 +24,7 @@ import { resetMatTuning } from '../config/matTuning.js';
 import { xpForLevel } from '../utils/XPCurve.js';
 import { registerStatusFixtures, VENOM } from './fixtures/statusEffects.js';
 import * as fixtures from '../../bench/fixtures.mjs';
+import { countedRandom } from './fixtures/countedRandom.js';
 
 /**
  * Enemy moves during time away end exactly where the same time played live ends: the owner's chicken
@@ -76,16 +77,7 @@ registerTokenTypes({
     emc_goblin: enemy('emc_goblin', {})
 });
 
-/** A seeded `Math.random` (mulberry32) that counts its draws, as the bench's prelude does. */
-const stream = { state: 1, draws: 0 };
-function seeded() {
-    stream.draws++;
-    stream.state = (stream.state + 0x6D2B79F5) | 0;
-    let t = stream.state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-}
+const { stream, seeded } = countedRandom();
 const realRandom = Math.random;
 
 const NAMES = ['knight', 'biten', 'smashed', 'plain'];
