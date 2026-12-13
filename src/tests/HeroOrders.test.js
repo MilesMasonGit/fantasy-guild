@@ -5,7 +5,7 @@ import { EngineBootstrap } from '../systems/core/EngineBootstrap.js';
 import { GameLoop } from '../systems/core/GameLoop.js';
 import { SaveManager } from '../systems/core/SaveManager.js';
 import { GameState } from '../state/GameState.js';
-import { GAME_VERSION, createEmptyBoard } from '../state/StateSchema.js';
+import { createEmptyBoard } from '../state/StateSchema.js';
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import * as TileModifiers from '../systems/board/TileModifiers.js';
 import * as BoardState from '../systems/board/BoardState.js';
@@ -21,7 +21,6 @@ import { AudioSystem } from '../systems/core/AudioSystem.js';
 import { EventBus } from '../systems/core/EventBus.js';
 import { ENGINE_EVENTS } from '../systems/core/engineEvents.js';
 import { BOARD_EVENTS, ALERT } from '../systems/board/boardEvents.js';
-import { migrateState, migrateBoardToOrders, ORDERS_VERSION } from '../systems/core/SaveMigration.js';
 import { registerTokenTypes } from '../config/registries/tokenRegistry.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import * as fixtures from '../../bench/fixtures.mjs';
@@ -379,56 +378,9 @@ describe('⭐ heroes with no order wait by the Hall (walking on)', () => {
     });
 });
 
-describe('⭐ old saves: flags and rules become orders', () => {
-    it('a pinned flag stays an order on its Token; an area flag becomes a spot where it stood; rules dropped', () => {
-        const legacyBoard = {
-            ...createEmptyBoard(),
-            tokens: { tok_a: { id: 'tok_a', typeId: 'fixture_producer', x: 400, y: 300, placedAt: 1 } },
-            flags: {
-                hero_p: { x: 400, y: 300, plantedAt: 1, pinnedTo: 'tok_a' },
-                hero_a: { x: 900, y: 700, plantedAt: 2 }
-            },
-            workClaims: { hero_a: { instanceId: 'tok_a', side: 1 } }
-        };
-        delete legacyBoard.orders;
-        const legacy = {
-            board: legacyBoard,
-            heroes: [{ id: 'hero_p', flagRules: { forestry: { allowed: false, priority: 1 } } }, { id: 'hero_a' }],
-            atlas: { activeRegionId: 'region_1', nextRegionNumber: 3, regions: { region_2: { id: 'region_2', board: { tokens: {}, flags: { hero_p: { x: 10, y: 20, plantedAt: 0 } } } } } }
-        };
-        const out = migrateState(legacy, GAME_VERSION);
-        expect(out.board.orders).toBe(ORDERS_VERSION);
-        expect(out.board.flags.hero_p).toEqual({ x: 400, y: 300, plantedAt: 1, pinnedTo: 'tok_a' });
-        expect(out.board.flags.hero_a).toEqual({ x: 900, y: 700, plantedAt: 2, spot: true });
-        expect(out.board.workClaims.hero_a).toBeUndefined();
-        expect('flagRules' in out.heroes[0]).toBe(false);
-        expect(out.atlas.regions.region_2.board.flags.hero_p).toEqual({ x: 10, y: 20, plantedAt: 0, spot: true });
-        expect(out.atlas.regions.region_2.board.orders).toBe(ORDERS_VERSION);
-    });
-
-    it('a board made for orders is left as it is, and a new board is made for orders', () => {
-        const board = createEmptyBoard();
-        expect(board.orders).toBe(ORDERS_VERSION);
-        expect(migrateBoardToOrders(board)).toBe(board);
-    });
-
-    it('⭐ loaded through the save: the pinned hero works their Token, the area hero idles where it stood', async () => {
-        const [p, a] = newBoard({ heroes: 2 });
-        const t = fixtures.placeAt('fixture_producer', 400, 300);
-        // An old save: a pinned flag, an area flag beside a Token, no `orders`, rules on a hero.
-        GameState.state.board.flags[p.id] = { x: t.x, y: t.y, plantedAt: 0, pinnedTo: t.id };
-        GameState.state.board.flags[a.id] = { x: 700, y: 300, plantedAt: 1 };
-        fixtures.placeAt('fixture_producer', 700, 300);
-        delete GameState.state.board.orders;
-        GameState.state.heroes[0].flagRules = { combat: { allowed: false, priority: 3 } };
-        SaveManager.currentSlot = 1;
-        expect(SaveManager.save(false)).toBeTruthy();
-        expect(await SaveManager.loadSlot(1, { catchUp: false })).toBe(true);
-        run(2000);
-        expect(BoardState.workTokenOf(p.id)).toBe(t.id);
-        expect(BoardState.flagOf(a.id)).toMatchObject({ x: 700, y: 300, spot: true });
-        expect(BoardState.workTokenOf(a.id)).toBe(null);
-        expect(GameState.state.heroes.some(h => 'flagRules' in h)).toBe(false);
+describe('a board is made stamped for orders', () => {
+    it('a new board carries orders: 1, as every saved board does', () => {
+        expect(createEmptyBoard().orders).toBe(1);
     });
 });
 

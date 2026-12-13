@@ -138,7 +138,7 @@ export function pinnedTokenOf(heroId) {
 
 /**
  * Whether a flag record is a spot order: go there and idle, work nothing. Every record not pinned
- * to a Token is one (an old save's area flag loads as a spot: `SaveMigration.migrateStateToOrders`).
+ * to a Token is one.
  */
 export function isSpot(flag) {
     return !!flag && typeof flag.pinnedTo !== 'string';
