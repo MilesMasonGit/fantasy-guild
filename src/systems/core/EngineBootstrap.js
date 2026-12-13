@@ -180,7 +180,7 @@ export const EngineBootstrap = {
             }
         }, 10);
 
-        // 20: live effect instances — statuses, regenerations, anything with a
+        // 20: live effect instances — carried effects and statuses, anything with a
         // clock on it. Fires on the 3 s Rules tick.
         GameLoop.onTick('live_effects', (delta) => {
             if (GameState.getIsInitialized()) {

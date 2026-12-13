@@ -3,7 +3,7 @@ import { glideShift } from './stubGlide.js';
 import { GAP_PX, HEADER_PX, PITCH_PX, SPRITE_INSET_PX, STUB_PX } from './stubGeometry.js';
 
 /**
- * Where collected loot lands: on its own item's stub (owner, third look), instead of the Guild
+ * Where collected loot lands: on its own item's stub, instead of the Guild
  * Hall. The Bank has the loot already; the stub's count holds it back until the flight lands
  * (`itemStubs.holdForFlight`), so the count ticks up as each item arrives.
  *

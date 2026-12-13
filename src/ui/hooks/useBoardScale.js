@@ -24,7 +24,7 @@ export const MIN_BOARD_SCALE = 0.1;
  * Two boards, two natural sizes: the Guild Hall upgrade web is a different size from the
  * playmat, so every caller passes its own natural size (the mat its live size via
  * `useMatSize`, the web its `WEB_W × WEB_H`). There is no default.
- * ⚠️ The mat's natural size is not fixed (the Mat Tuner can change it while the game runs), so
+ * ⚠️ The mat's natural size is not fixed (`matTuning` can change it while the game runs), so
  * this hook re-measures when `naturalPx` changes. How big the mat is in mat units and how much
  * it is shrunk on screen are two separate questions.
  * @param {number} [naturalPx] The board's untransformed size in pixels.

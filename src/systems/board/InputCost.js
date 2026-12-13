@@ -11,7 +11,7 @@ import { inputFactorAt } from './BuildPrices.js';
  * quantity widened by the Token's neighbours, the guild's stars and its hero. A build on a
  * Foundation comes down by the guild's Build Discount too (Master Builder, `BuildPrices`).
  *
- * A fractional cost is made whole by chance as the cycle pays (owner, 2026-11-11): 10 Coal at −12 %
+ * A fractional cost is made whole by chance as the cycle pays: 10 Coal at −12 %
  * is 8.8, so 9 Coal four times in five and 8 one time in five; an increase rounds the same way.
  * There is no minimum of 1: a 1-Coal input at −20 % takes nothing one time in five.
  *
@@ -52,7 +52,7 @@ export function costedInputs(instanceId, inputs, skill, heroId = undefined) {
 
 /**
  * Whether the Bank (and the floor) can pay the most a cycle of Token `instance` can take: the
- * check before a cycle starts and the work plate's "missing" list, asked as `completeCycle` asks
+ * check before a cycle starts (`RecipeResolver`, `WorkCheck`) and its "missing" list, asked as `completeCycle` asks
  * it. The skill is the Token's work skill (a Foundation's build skill). Draws nothing.
  * @returns {{ok: boolean, missing: Array<{itemId, needed, available}>}}
  */

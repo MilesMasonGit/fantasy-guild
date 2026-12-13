@@ -145,7 +145,7 @@ class SettingsManagerClass {
     }
 
     /**
-     * Get a setting value using dot notation (e.g., 'notifications.masterToggle')
+     * Get a setting value using dot notation (e.g., 'audio.masterVolume')
      * @param {string} path - The object path to the setting
      * @returns {*} The setting value or undefined if not found
      */

@@ -125,7 +125,7 @@ const FightWindow = memo(function FightWindow({ win, z }) {
 });
 
 /**
- * The fight windows over the playmat, one per hero, several at once (owner, 2026-11-05): opened
+ * The fight windows over the playmat, one per hero, several at once: opened
  * by a fight's button, closed by their X or Escape (the top one first), minimized to a tab
  * (`FightTabStrip`). They stay open between fights, showing the last result. Always mounted, so
  * the fight watch keeps every fight's log from the start whether or not a window is open.

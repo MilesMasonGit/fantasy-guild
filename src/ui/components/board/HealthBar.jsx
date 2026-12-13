@@ -5,8 +5,8 @@ import { SPEECH_FILL } from './speechTone.js';
 const stepped = (s) => `polygon(${s}px 0, calc(100% - ${s}px) 0, calc(100% - ${s}px) ${s}px, 100% ${s}px, 100% calc(100% - ${s}px), calc(100% - ${s}px) calc(100% - ${s}px), calc(100% - ${s}px) 100%, ${s}px 100%, ${s}px calc(100% - ${s}px), 0 calc(100% - ${s}px), 0 ${s}px, ${s}px ${s}px)`;
 
 /**
- * HealthBar: a fighter's health on the mat, a small edition of the hero bar's `VitalBar` (owner's
- * pick, 2026-11-05): the fill green, amber or red by health like the hero bar's (`hpToneName`), on a stepped black edge, `19/24` written on
+ * HealthBar: a fighter's health on the mat, a small edition of the hero bar's `VitalBar`:
+ * the fill green, amber or red by health like the hero bar's (`hpToneName`), on a stepped black edge, `19/24` written on
  * it. The fill steps in whole art pixels and never animates, so a bar redraws only when its number
  * moves. `style` places the bar (`left`/`top`/`width`) inside whatever it hangs from; `u` is mat
  * units a plate pixel (`matMarks.plateUnit`). `outward` is the side the number may grow to when

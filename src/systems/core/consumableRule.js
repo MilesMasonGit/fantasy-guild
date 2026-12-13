@@ -9,7 +9,7 @@ import { roundByChance, WHOLE_EPSILON } from '../../utils/RNG.js';
  * (`HeroEffects`, `ConsumptionSystem`, `LoadoutMoments`), the CMS Item editor and the statement
  * editor, so all of them say the same thing.
  *
- * Owner rulings (2026-10-24, brief 230 S6b):
+ * The rules:
  * * **An elixir** (a Consumable with a rule on the fight-start moment) is drunk as a fight starts and
  *   lasts `ELIXIR_FIGHTS` fights.
  * * **A drink** (the Drink category, with a rule on a work moment) is drunk as a work cycle starts and
@@ -18,14 +18,14 @@ import { roundByChance, WHOLE_EPSILON } from '../../utils/RNG.js';
  *   own skill starts and lasts `WORK_POTION_CYCLES` cycles of that skill.
  * * **Nothing acts by sitting in the Bank**: an always-on rule (no moment) on a food, drink or
  *   potion does nothing. A shared item acts only through its moment and its dose.
- * * **A poison** (owner 2026-11-21, brief 750 S3: a Consumable whose fight-start rule applies its
+ * * **A poison** (a Consumable whose fight-start rule applies its
  *   effect "for N attacks") is taken like an elixir as a fight starts, but only by a hero holding a
  *   Stealth weapon, and lasts N of its hero's attacks, hit or miss; what is left carries into later
  *   fights, and a fresh one is taken only as a fight starts.
- * * **One drink at a time** (owner 2026-11-26): drinks, work potions and elixirs are all drinks, and
+ * * **One drink at a time**: drinks, work potions and elixirs are all drinks, and
  *   a hero carries one of them ({@link isDrinkLike}, checked as an item is equipped). Poisons, bait,
  *   arrows and Motes give no buff and are not limited.
- * * **One scroll at a time** (owner 2026-12-02): a scroll (the Scroll category) is read from the
+ * * **One scroll at a time**: a scroll (the Scroll category) is read from the
  *   Bank's stack as a work cycle starts and lasts `SCROLL_CYCLES` work cycles, counted as a drink's
  *   are; a combat scroll (a rule on the fight-start moment) is read as a fight starts and lasts
  *   `SCROLL_FIGHTS` fights, counted as an elixir's are. A scroll is never a drink.
@@ -169,7 +169,7 @@ export function doseKindsOf(categoryId, statements) {
 }
 
 /**
- * Whether an item counts as its hero's one drink (owner, 2026-11-26): anything in the Drink
+ * Whether an item counts as its hero's one drink: anything in the Drink
  * category, and a Consumable drunk as a work potion or a fight elixir, whatever its category reads.
  * A poison, bait, an arrow or a Mote gives no buff and is not one.
  *

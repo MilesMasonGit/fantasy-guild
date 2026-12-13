@@ -16,7 +16,7 @@ import * as SiteRules from './SiteRules.js';
  * is the whole answer to may a Token of this type stand at this point, and if not, where is the
  * nearest place it may?
  *
- * The four rules a spot has to pass, in the order they are asked:
+ * The five rules a spot has to pass, in the order they are asked:
  * 1. It fits on the mat: the room's circle ({@link roomRadiusOf}), not the hitbox, stays fully
  * inside. A Token half off the edge would be half unclickable, and the art is what the player sees.
  * 2. It is not crowding anything: centre to centre, against the invisible hitbox. See {@link
@@ -24,9 +24,10 @@ import * as SiteRules from './SiteRules.js';
  * 3. The ground under its centre is one its "Stands on" allows; with no list, anywhere dry
  * (`GroundRules`). Tokens already standing where a later rule forbids are left there; the rule
  * applies from their next move.
- * 4. It breaks no `Cannot` rule.
+ * 4. It stands within Near of what its "Stands near" asks for, if anything (`SiteRules`).
+ * 5. It breaks no `Cannot` rule.
  *
- * A spot that breaks rule 3 or 4 is simply not a spot, so the search carries on past it rather
+ * A spot that breaks rule 3, 4 or 5 is simply not a spot, so the search carries on past it rather
  * than refusing the drop.
  *
  * ⚠️ This file decides, it does not act. Nothing here moves a Token, publishes an event or
@@ -325,7 +326,7 @@ function neighboursAround(ctx, cx, cy) {
 
 /**
  * Whether a Token of `typeId` may stand at `point`: on the mat, clear of its neighbours, on ground
- * it may stand on, and breaking no `Cannot` rule.
+ * it may stand on, near what it must stand near, and breaking no `Cannot` rule.
  *
  * @param {object} [options]
  * @param {string} [options.excludeId] a Token to ignore — itself, when moving
@@ -430,7 +431,7 @@ export function findSpot(typeId, point, options = {}) {
     }
 
     // `candidatesAround`'s walk, inlined: the same candidates in the same order, each put through
-    // the same four tests `legalIn` makes, on bare coordinates (`legalAt`). `whyRefused` still walks
+    // the same five tests `legalIn` makes, on bare coordinates (`legalAt`). `whyRefused` still walks
     // the generator.
     const at = legalAt(typeId, ctx);
 
@@ -447,7 +448,8 @@ export function findSpot(typeId, point, options = {}) {
 }
 
 /**
- * The four tests `legalIn` makes (mat edge, crowding, the ground, then `Cannot`), on bare
+ * The five tests `legalIn` makes (mat edge, crowding, the ground, what it must stand near, then
+ * `Cannot`), on bare
  * coordinates, so a search that fails allocates nothing per candidate. A point object is made only
  * for a candidate that gets as far as `Cannot`.
  */
@@ -493,7 +495,7 @@ const ANYWHERE_STEP = 8;
  *
  * The scan is a coarse grid sorted nearest first, rather than {@link candidatesAround} out to the
  * mat's diagonal, which would be far more candidates; each is checked by the same {@link legalIn}
- * (mat edge, crowding, the ground, `Cannot`), so a spot it returns is exactly as legal as a nudge.
+ * (mat edge, crowding, the ground, what it must stand near, `Cannot`), so a spot it returns is exactly as legal as a nudge.
  * Nothing is pushed.
  * @param {object} [options] as {@link findSpot} (`excludeId`, `plan`)
  * @returns {{x: number, y: number, nudge: number}|null}
@@ -745,7 +747,7 @@ function pushApartFrom(bodies, i, newcomer, factor, chain) {
  * clamped back onto the mat. Positions are not rounded (see the loop).
  *
  * Only the newcomer and what it pushes, in a chain, take part: a pair neither of which this push
- * has touched is left as it is, however it overlaps (an enemy strolling over a tree, a pair a mat
+ * has touched is left as it is, however it overlaps (a pair a mat
  * shrink left crowded).
  */
 function relax(typeId, at, excludeId, fixedIds) {
@@ -837,7 +839,7 @@ function relax(typeId, at, excludeId, fixedIds) {
     // One check on the board as it would be — the newcomer down and every
     // pushed Token at its new point — so a push that carries a Token next to
     // something it Cannot be near is caught wherever that happens. A push is
-    // rare (bursts and spawns), so the projected board is affordable here.
+    // rare (spawns, transforms and builds), so the projected board is affordable here.
     const plan = { move: moved };
     if (excludeId) plan.id = excludeId;
     if (!Restrictions.checkPlacement(at, typeId, plan).ok) return null;

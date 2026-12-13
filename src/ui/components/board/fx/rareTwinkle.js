@@ -5,7 +5,7 @@ import { spriteOf, makeCopy } from './spriteCopy.js';
 import { playIn } from './tokenFx.js';
 
 /**
- * A rare find (effect 10): once the item has landed, it flashes gold for two frames and a
+ * A rare find: once the item has landed, it flashes gold for two frames and a
  * plus-shaped star, five art pixels across, flickers twice on its corner.
  * The drop is announced as the engine lands it, before the floor has drawn it
  * (`BOARD_EVENTS.RARE_DROP`), so it is remembered here and the floor's sprite asks once, as it

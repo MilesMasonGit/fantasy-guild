@@ -184,7 +184,7 @@ export const SaveManager = {
         this.savingSuspended = false;
     },
 
-    // Proxy SlotHelper methods for backward compatibility
+    // Slot helpers, re-exported for callers that hold SaveManager.
     getSlotKey: SlotHelper.getSlotKey,
     hasSlot: SlotHelper.hasSlot,
     getSlotInfo: SlotHelper.getSlotInfo,
@@ -194,8 +194,9 @@ export const SaveManager = {
     migrateState,
 
     /**
-     * Initialize the Save Manager
-     * @returns {boolean} True if a save was loaded
+     * Read settings, hook the window-close save, and clear a reset tag. Loads nothing: the slot
+     * screen does.
+     * @returns {boolean} always false
      */
     init() {
         logger.info('SaveManager', 'Initializing...');

@@ -10,7 +10,7 @@ import { poolForTool, poolBites, catchToolKinds } from '../../config/registries/
  * never asked for.
  *
  * ⚠️ Not a rate: a Field's crop, a spawner's family and a drop table are not read here. The ledger
- * (brief 330 W5) is the place for the full picture; this is what a price may name.
+ * is the place for the full picture; this is what a price may name.
  *
  * Pure: the CMS can hand it its own Token store.
  */

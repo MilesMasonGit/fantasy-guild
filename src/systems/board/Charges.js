@@ -220,7 +220,7 @@ export function contextProvidersAround(instanceId) {
  * Whether the Tokens near a Token offer every context tag a recipe asks for, at its tier: the
  * context half of a cycle's plan, as `{ ok, debits, missing }`.
  *
- * ⚠️ No context Token ever pays for a recipe: help is free (owner, 2026-10-24). A support never
+ * ⚠️ No context Token ever pays for a recipe: help is free. A support never
  * wears out (`wearRule.js`), and a gathering node that also offers a tag spends its charges only on
  * its own gathering. So `debits` is always empty and a requirement's authored `chargeCost` is not
  * read; only an absent tag is `missing`.

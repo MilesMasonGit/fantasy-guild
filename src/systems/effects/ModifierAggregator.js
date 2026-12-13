@@ -309,8 +309,7 @@ export class ModifierAggregator {
      * top-level, so a modifier targeting `mining` targets Mining and nothing else; to cover several
      * skills it must name them.
      *
-     * Categories are compared case-insensitively (modifier targets are often
-     * uppercased).
+     * The parent check is case-insensitive; the exact match in `_forEachMatching` is not.
      */
     _isParentOf(parent, child) {
         const parentId = String(parent).toLowerCase();

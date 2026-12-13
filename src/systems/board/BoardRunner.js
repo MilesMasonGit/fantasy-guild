@@ -77,12 +77,12 @@ export { ALERT };
  *
  * A Token runs when four things are true:
  * 1. It has a config: Context, Buff and Structure Tokens are inert by design; they work by
- * adjacency, not by running.
+ * reach, not by running.
  * 2. It has a hero, unless it is a Passive Generator.
  * 3. That hero meets its skill requirement (Access) and holds the tool its work needs.
  * 4. Its inputs are available. No partial cycles: full speed or waiting.
  *
- * Fail 2 and the tile is quietly idle. Fail 3 or 4 with a hero present and it raises a red alert
+ * Fail 2 and the Token is quietly idle. Fail 3 or 4 with a hero present and it raises a red alert
  * mark, because that is a problem the player can act on. Fail 2 alone raises nothing: most of the
  * board is unstaffed at any moment, and flagging all of it would make the mark meaningless.
  *
@@ -176,7 +176,7 @@ function setAlert(instance, reason) {
 /**
  * A station's second recipe's problem (an `ALERT` reason), or none: kept on the instance as
  * `secondAlert` for its card alone, which names it. Never the mat's mark, never news: the red mark
- * is the first recipe's (owner, 2026-11-25).
+ * is the first recipe's.
  */
 function setSecondAlert(instance, reason) {
     const next = reason || null;
@@ -622,7 +622,7 @@ function completeCycle(instance, def, io, heroId, config = def.config, overMs = 
     // Pay the plan built at the top of this function: the Token's own operational cost. Anything
     // that hits 0 is destroyed by `commitPlan`, which is also where `null`-means-unlimited is
     // honoured: `null` is the opposite of 0, not a large version of it.
-    // ⚠️ Nothing near the Token pays for this cycle: help is free (owner, 2026-10-24). A support or
+    // ⚠️ Nothing near the Token pays for this cycle: help is free. A support or
     // a context Token never wears out, and a gathering node that helps its neighbours spends its
     // charges only on its own gathering (`Charges.planContextCharges`, `wearRule.js`).
     // Refresh: one roll for a cycle that would spend something, failed or not; on a hit nothing is
@@ -947,7 +947,7 @@ function tickFirstLane(instance, def, config, heroId, delta, publishProgress) {
         }
     } else if (publishProgress) {
         // Ref-based UI updates only: this bypasses React entirely, because re-rendering every
-        // tile several times a second would be a cascade.
+        // Token several times a second would be a cascade.
         EventBus.publish(BOARD_EVENTS.PROGRESS, {
             instanceId: id,
             percent: Math.min(100, (instance.cycleElapsedMs / cycleTime) * 100),
@@ -1055,7 +1055,7 @@ export function tick(delta) {
         // (any carried-over leftover included) resumes where it stopped once it is put down.
         // ⚠️ A fought enemy is not paused but let go: a paused fight would leave the hero's statuses
         // (Venom, Burn) ticking on their own clock with no swing to eat or win. Lifting it ends the
-        // fight as walking away does, so the drop starts a fresh one against a whole enemy. The
+        // fight as walking away does, so the drop starts a fresh one against the enemy as hurt as it was (`fightHp`). The
         // player cannot lift one (`Movable`); this holds for anything else that would.
         if (Hand.isInHand(id)) {
             if (BoardCombat.getFight(id)) BoardCombat.endFight(id);
@@ -1081,8 +1081,7 @@ export function tick(delta) {
             setAlert(instance,null);
 
             // Called unconditionally: `tickToken` also owns ENDING a fight when the hero has gone.
-            // Guarding on `heroId` here would leave the old fight, and its damaged enemy, alive
-            // forever, so a player could chip a boss down across free retreats.
+            // Guarding on `heroId` here would leave the old fight alive forever.
             BoardCombat.tickToken(instance, delta, heroId);
             continue;
         }
@@ -1169,7 +1168,7 @@ function boardInstalled() {
 }
 
 export function init() {
-    // Tile aggregators are runtime-only and rebuilt from board state, so they must be refreshed
+    // Per-Token aggregators are runtime-only and rebuilt from board state, so they must be refreshed
     // whenever the neighbourhood changes (placement, removal, depletion) and replayed wholesale
     // after a load. A silently empty aggregator after a reload is the classic failure this guards
     // against (`ModifierScopes.test.js` pins the rule).

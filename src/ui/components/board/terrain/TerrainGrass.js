@@ -63,7 +63,7 @@ export const GRASS_RULES = Object.freeze({
     frame: Object.freeze({ w: 320, h: 200 }),
     // At a ground pixel `s` Token pixels across, a cluster of blades or a tuft comes `s ^ marksAt`
     // times as often per ground pixel as the prototype's per Token pixel. ⚠️ Measured, not derived:
-    // 0.5 matches the owner's pick (`style4.py`'s 2x pictures) in how many neighbouring ground
+    // 0.5 matches `style4.py`'s 2x pictures in how many neighbouring ground
     // pixels differ, each biome within 0.03 (2.37 against 2.32 summed over the eight), and in how
     // much of the meadow and the forest is yellow dry grass or litter; 2 (as many to the mat) came
     // out 40 % busier, 0 (as many to a ground pixel) calmer with the flower drifts thin.
@@ -123,12 +123,12 @@ export const BANK_SLOTS = Object.freeze({ lake: 0, sulphur: 5 });
 const BAR_COLOUR = Object.freeze({ LIGHT: 2, MID: 3, DARK: 4 });
 
 /**
- * A wide bank (a lake look's `bank.width` past its last step; brief 370, the owner's pick C): the
+ * A wide bank (a lake look's `bank.width` past its last step): the
  * bank ragged out to that width where a noise of `wideCell` pixels is high, and on the inside of a
  * river's bends a bar of sand `bar[0] + bar[1] × noise` times the extra width out, broken by its
  * darker specks (`speck`) and lighter patches (above `light`); on the outside of a bend the wet
  * bank reaches `outer` times the extra width further. Prototype pixels, after `terrain_round`'s
- * `bankCode`. A width no wider than the last step draws the thin bank alone (pick A).
+ * `bankCode`. A width no wider than the last step draws the thin bank alone.
  */
 const WIDE_BANK = Object.freeze({ cell: 9, wideCell: 22, bar: Object.freeze([2.1, 3.3]), outer: 0.35, speck: 0.16, light: 0.52, mud: 0.45 });
 
@@ -1928,7 +1928,7 @@ function bodyUnderPieces(colour, pieceAt, under, body, total) {
  * - a length in Token pixels (a blade, a tuft's blade, a wave, the gap between waves, the earth's
  *   sunken edge) becomes the nearest whole number of ground pixels, never none (`size`);
  * - a cluster of blades or a tuft in the earth comes `s ^ marksAt` times as often per ground pixel
- *   (`many`, {@link GRASS_RULES}: calmer than as many to the mat, as the owner's pick was); a
+ *   (`many`, {@link GRASS_RULES}: calmer than as many to the mat); a
  *   cluster spreads over a footprint the same size in Token pixels (`reach` ground pixels square,
  *   `back` of them left and up of its centre) with as many blades to its area (`clusterOf`), and
  *   where that is under one blade the cluster comes that much rarer instead;

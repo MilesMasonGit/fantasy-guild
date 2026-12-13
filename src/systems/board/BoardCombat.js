@@ -29,9 +29,8 @@ import { GameState } from '../../state/GameState.js';
 import * as GameClock from '../core/GameClock.js';
 
 /**
- * Combat on the board: an adapter, not an engine. The combat numbers, status effects, damage
- * resolution, the Wounded state and passive regen carry over unchanged; only the trigger differs: a
- * hero is dropped onto an enemy Token.
+ * Combat on the board: an adapter over the combat engine (`CombatProcessor`); a hero's order on an
+ * enemy Token starts a fight.
  *
  * `CombatProcessor.processCombat(fight, trait, delta)` operates on a rich fight object
  * (`fight.combat`, `fight.status`). A Token instance is deliberately light (typeId,
@@ -40,8 +39,9 @@ import * as GameClock from '../core/GameClock.js';
  * instance id. At most a handful exist at once.
  *
  * An enemy that steps aside keeps its fight: a fight is keyed by the enemy Token's instance id, and a
- * move keeps the id. One the player lifts does not: the board runner ends its fight, as the hero
- * walking away would (`BoardRunner`, the in-hand branch).
+ * move keeps the id. A fought enemy cannot be lifted (`Movable`); should anything else put it in
+ * hand, the board runner ends its fight, as the hero walking away would (`BoardRunner`, the in-hand
+ * branch).
  *
  * Every enemy is one use: its kill takes it off the mat, and only its camp's clock brings another.
  *
@@ -170,7 +170,7 @@ export function isEnemyToken(instance) {
  * The creature a Token *is*.
  *
  * Built fresh from the Token each call rather than cached: it is cheap, wanted once per tick per
- * fighting tile, and an enemy re-authored in the CMS is correct on the next tick with nothing to
+ * fought Token, and an enemy re-authored in the CMS is correct on the next tick with nothing to
  * invalidate. Its kinds go on the fight's aggregator once, as the fight starts (`createFight`).
  */
 function enemyFor(instance) {
@@ -178,14 +178,14 @@ function enemyFor(instance) {
 }
 
 /**
- * The card-shaped object the ported engine works on: only the fields `CombatProcessor`,
+ * The fight object `CombatProcessor` works on: only the fields `CombatProcessor`,
  * `CombatAttackProcessor` and `CombatResolutionProcessor` actually read. A kill's loot comes from the
  * Token's outputs (`LootSystem`).
  *
  * `enemy` is carried, not looked up: the fight holds the stat block built from the Token. Its drops
  * are not: `LootSystem` reads them off the Token at the kill.
  *
- * `enemyId` is the Token's id. It is what the Bestiary, the kill counts and the discovery
+ * `enemyId` is the Token's type id. It is what the Bestiary, the kill counts and the discovery
  * notifications key on.
  */
 function createFight(instanceId, heroId, enemy) {
@@ -573,7 +573,7 @@ function resolveVictory(instance, fight, enemy, heroId) {
         });
     }
 
-    // ⚠️ Nothing beside the enemy pays for the kill: help is free (owner, 2026-10-24). Supports
+    // ⚠️ Nothing beside the enemy pays for the kill: help is free. Supports
     // never wear out, and a gathering node that helps spends its charges only on its own gathering.
 
     EventBus.publish(BOARD_EVENTS.CYCLE_COMPLETE, {
@@ -629,8 +629,8 @@ function resolveDefeat(instance, heroId) {
     LiveEffects.endHeroFightEffects(heroId);
     const lost = fled ? [] : (applyDefeatPenalties(heroId) || []);
 
-    // Off the board. Recovery is tracked on the HERO (`woundedRemainingMs`), never on the tile, so
-    // the tile is immediately free for someone else and simply idles until re-staffed. A defeated
+    // Off the board. Recovery is tracked on the HERO (`woundedRemainingMs`), never on the Token, so
+    // the Token is immediately free for someone else and simply idles until re-staffed. A defeated
     // hero genuinely LEAVES, unlike one whose Token merely ran dry: they are carried home, and
     // their flag comes down with them.
     // `Flags.init` subscribes to the defeat event and furls the hero's flag; `EventBus.publish` is

@@ -27,7 +27,7 @@ import { onPoll } from './frameClock.js';
  * (`Charges`), an enemy killed (`BoardCombat`). The
  * rest are belt and braces: `TOKEN_PLACED` and `TOKEN_DEPLETED` for the player's own actions,
  * `game_reset` and `game_loaded` for a load or a new game. The cap is the Token Cap upgrade's
- * (`GUILD_UPGRADES_UPDATED`), or a Mat Tuner override heard through `onMatTuningChanged`.
+ * (`GUILD_UPGRADES_UPDATED`), or a `matTuning` override heard through `onMatTuningChanged`.
  */
 export const CAP_EVENTS = Object.freeze([
     BOARD_EVENTS.TILE_CHANGED,
@@ -52,7 +52,7 @@ const PANEL_WIDTH = 300;
 const PANEL_REFRESH_MS = 1000;
 
 /**
- * Re-render whenever any of `events` fires (and the Mat Tuner changes), while `on`. With
+ * Re-render whenever any of `events` fires (and `matTuning` changes), while `on`. With
  * `signatureOf`, only when that signature of what is drawn has changed: a bare event would
  * re-render the badge every time whether or not anything it shows had moved.
  */

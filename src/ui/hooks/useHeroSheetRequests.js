@@ -34,7 +34,7 @@ export function useHeroSheetOpener(open) {
 export function useHeroSheetRequests(open) {
     useEffect(() => {
         const unsubEquip = EventBus.subscribe(ENGINE_EVENTS.HERO_EQUIPMENT_CHANGED, (data) => {
-            // An item handed from one hero to another keeps the panel on the hero it shows (owner, 2026-11-10).
+            // An item handed from one hero to another keeps the panel on the hero it shows.
             if (data?.action === 'equip' && data?.heroId && !isHandingOver()) startTransition(() => open(data.heroId));
         }, UI_LISTENER);
         const unsubInspect = EventBus.subscribe(UI_EVENTS.INSPECT_HERO, (data) => {

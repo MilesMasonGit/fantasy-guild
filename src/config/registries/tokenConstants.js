@@ -39,17 +39,17 @@ import { isCombatSkill } from './skillRegistry.js';
  * `data/tokens.json` against.
  */
 export const TOKEN_TYPES = Object.freeze([
-    'resource',   // creates from nothing (D-51)
-    'station',    // transforms, so it costs (D-97)
-    'passive',    // Passive Generator — unstaffed, strictly worse (D-116)
-    'context',    // defines what a nearby station makes (D-18), or gates it (D-213)
-    'buff',       // adjacency modifiers, deliberately tiny (D-119/D-120)
-    'manager',    // restocks its neighbours, never depletes (D-140)
-    'market',     // output is currency (D-141)
-    'enemy',      // runs the combat engine; still just a Token (D-104)
+    'resource',   // creates from nothing
+    'station',    // transforms, so it costs
+    'passive',    // Passive Generator — unstaffed, strictly worse
+    'context',    // defines what a nearby station makes, or gates it
+    'buff',       // adjacency modifiers, deliberately tiny
+    'manager',    // restocks its neighbours, never depletes
+    'market',     // output is currency
+    'enemy',      // runs the combat engine; still just a Token
     'promotion',  // ⚠️ an older Token with a retired Promotes rule; jobs are gone, no hero works it
     'spawner',    // puts other Tokens on the mat on a clock (Token lifecycle §3.1)
-    'camp',       // heroes sent to it work the Tokens of its skill in its reach (brief 260)
+    'camp',       // heroes sent to it work the Tokens of its skill in its reach
     'summon',     // a Summoned worker's kind: a Summoning Circle's recipe calls it; never on the mat itself
 ]);
 
@@ -408,7 +408,7 @@ export function growthCostOf(def, tie, typeId = def?.id) {
 }
 
 /**
- * ⭐ **A camp** (brief 260 O2): `camp: { skill }` on a Token built like a station. A hero sent to it
+ * ⭐ **A camp**: `camp: { skill }` on a Token built like a station. A hero sent to it
  * works the Tokens of `skill` within the one standard reach of its centre, centre to centre
  * (`systems/board/Camps.js`, `reachRegistry.STANDARD_REACH_U`).
  *
@@ -441,7 +441,7 @@ export function isWarCamp(def) {
 }
 
 /**
- * ⭐ **A Field grows its own crop** (brief 230 S4). `field: { emptySprite?, growingSprite?,
+ * ⭐ **A Field grows its own crop**. `field: { emptySprite?, growingSprite?,
  * startsWith? }` on a Token that works as a station (Farming, kind `field` or `herb_garden`): its
  * recipes are the crops it can sow (`cropTermsOf`), the player picks one on the Field, and the Field
  * goes empty → growing → ripe by itself (`Fields.js`).
@@ -531,7 +531,7 @@ const cropTermsMemo = new WeakMap();
 const DEFAULT_CROP_TERMS = Object.freeze({ ...CROP_DEFAULTS, ripeSprite: null, seeds: Object.freeze([]) });
 
 /**
- * ⭐ **A shrine** (brief 810 K3): `shrine: { maxLitMs }` on a Token that works as a station (Faith,
+ * ⭐ **A shrine**: `shrine: { maxLitMs }` on a Token that works as a station (Faith,
  * kind `shrine`). Its rules, its blessing, hold only while it is lit; a hero working it spends an
  * offering each cycle (its recipe's inputs) and each keeps it lit longer (`offeringTermsOf`), up to
  * `maxLitMs`. Lit or out, it burns down on game time (`systems/board/Shrines.js`).

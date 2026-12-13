@@ -148,7 +148,7 @@ export function isBossCampIn(tables, typeId) {
 
 /**
  * The Crime level of the camp an enemy guards: its steal table's `crimeLevel` where written, else
- * the enemy's own level (owner 2026-11-25), else 1.
+ * the enemy's own level, else 1.
  */
 export function crimeLevelOf(def) {
     const written = stealOf(def)?.crimeLevel;

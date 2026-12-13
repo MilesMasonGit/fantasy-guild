@@ -197,7 +197,7 @@ export function placeArrivalNear(instance, aim) {
  * lands by the same rules as any drop (spacing, its ground, what it must stand near, `Cannot`).
  *
  * A moved Token keeps its progress and carries its hero. The hero's claim is keyed by the Token
- * instance, so it follows on its own, even outside their flag's radius; this only has to stop the
+ * instance, so it follows on its own; this only has to stop the
  * forfeit and say that the hero moved. A camp's hero lets go of one moved out of the camp's reach
  * (`Flags`).
  */
@@ -267,9 +267,10 @@ export function placeProduct(stationId, typeId) {
  * names an instance that no longer exists, so `Flags` releases it on its next assignment. Only
  * placed Tokens; the Guild Hall never leaves the mat.
  *
- * ⚠️ The player's route is demolition (`Demolition.mark`, a hero's work). Two callers only: the dev
- * layout tool's Remove button (`LeaveMatControl`), so the owner can lift a misplaced landmark, and
- * `Shop.refund`, which sends an unbuilt Foundation back to the Shop.
+ * ⚠️ The player's route is demolition (`Demolition.mark`, a hero's work). Three callers: the dev
+ * layout tool's Remove button (`LeaveMatControl`), so the owner can lift a misplaced landmark,
+ * `Shop.refund`, which sends an unbuilt Foundation back to the Shop, and `LandingScene`, taking
+ * back a camp with no work in reach.
  *
  * @returns {{success: boolean, reason?: string, idledHeroId?: string|null}}
  */

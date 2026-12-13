@@ -22,7 +22,7 @@ const RANK_SCROLL_STEP_PX = 72;
 
 /**
  * After a buy the same button, in the same place, buys the next rank: an Upgrade click this soon
- * after a successful buy is the second half of a double-click and is ignored (owner, 2026-11-17).
+ * after a successful buy is the second half of a double-click and is ignored.
  */
 export const UPGRADE_REPEAT_GUARD_MS = 500;
 

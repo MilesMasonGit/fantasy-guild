@@ -9,7 +9,7 @@ import { EFFECT_TYPES } from '../effects/constants.js';
 import { roundByChance } from '../../utils/RNG.js';
 
 /**
- * Wisdom (owner 2026-11-25, the Shrine of Wisdom): when a hero earns XP at a Token a Wisdom rule
+ * Wisdom (the Shrine of Wisdom): when a hero earns XP at a Token a Wisdom rule
  * reaches, every **other** hero working or fighting a Token **the same rule** reaches (the same
  * shrine's reach) gets the rule's share of it, in the skill it was earned in. Two shrines add up:
  * a hero both reach gets both shares, one only one of them reaches gets that one's.

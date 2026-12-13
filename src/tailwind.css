@@ -90,7 +90,7 @@
   /* Words on the book's parchment (the Encyclopedia's chart): dark ink, the page's text colour. */
   --color-ui-ink: #3b2614;
 
-  /* Legacy Colors (Mapped to new GI Typography truth) */
+  /* Older colour names (mapped to the GI typography colours) */
   --color-bg-primary: var(--color-gi-base);
   --color-bg-secondary: #141414;
   --color-bg-tertiary: #1f1f1f;
@@ -115,7 +115,7 @@
   --color-wait-bar: #8a5fd6;
   --color-wait-bar-hi: #b99bf0;
   --color-wait-bar-lo: #5a3a9c;
-  /* The see-through dark strip behind a name, the work bar and round a reach dot (look A). */
+  /* The see-through dark strip behind a name, the work bar and round a reach dot. */
   --color-mat-backing: rgba(10, 8, 6, 0.58);
 
   /* Fonts */
@@ -261,23 +261,20 @@
   .ui-pixel-edge:is(:hover, :focus-within):not(:disabled, [aria-disabled="true"]) { border-color: var(--color-ui-white); }
 }
 
-/* A Token landing on a tile (D-230).
+/* A Token landing on the mat.
  *
- * D-143 asks that "placement lands" — a Token set down should feel like it has
- * weight. This is that beat: it drops the last stretch, hits, overshoots, and
+ * A Token set down should feel like it has weight. This is that beat: it drops the last stretch, hits, overshoots, and
  * settles in two diminishing rebounds.
  *
  * ⚠️ **Vertical translation and shadow only. Never scale.** Squash-and-stretch is
  * the usual way to sell an impact, and it is unavailable here: squashing scales
  * the sprite by a non-whole number, which resamples the pixel grid and produces
- * the staggered edges D-216 exists to eliminate. Every offset below is a whole
+ * staggered edges. Every offset below is a whole
  * number of pixels.
  *
- * The shadow used to do the work the squash would have (wide and soft in the
- * air, tight at impact). ⭐ Wave 5 (owner rulings Z §11): a Token on the board
- * has no shadow, so the bounce is movement only — and no filter, which also
- * means the animation's `fill-mode: both` no longer holds a live filter on
- * every Token that ever landed.
+ * ⭐ A Token on the board has no shadow, so the bounce is movement only — and no
+ * filter, so the animation's `fill-mode: both` holds no live filter on every
+ * Token that ever landed.
  */
 @keyframes gi-token-land {
   0%   { transform: translateY(-20px); }
@@ -303,7 +300,7 @@
  * INTERPOLATES between them, so the sprite spends most of the animation at
  * fractional offsets (measured: -2.505px, +2.815px, -0.846px…). A composited
  * pixel-art layer translated by a fraction of a pixel gets resampled by the
- * compositor — the same softening D-216 exists to prevent, just transient.
+ * compositor — the same softening, just transient.
  *
  * Stepping holds each whole-pixel position for ~27ms (about two frames at 60fps)
  * and jumps to the next, so the Token is NEVER drawn off the pixel grid. This is
@@ -425,7 +422,7 @@
 }
 
 /* The shine on a main-action button: one solid, hard-edged diagonal band steps across the whole
-   button once per hover, over its text and icons (owner: the glint covers the art too).
+   button once per hover, over its text and icons (the glint covers the art too).
    `overflow: hidden` keeps it on the face. No blur, no scaling. */
 .ui-shine {
   position: relative;
@@ -659,13 +656,13 @@
   pointer-events: none;
 }
 
-/* A name on the mat (`TokenNameBadge`) on the see-through dark strip, hard-cornered (look A). */
+/* A name on the mat (`TokenNameBadge`) on the see-through dark strip, hard-cornered. */
 .gi-name-backing {
   background: var(--color-mat-backing);
   padding: 2px 6px 3px;
 }
 
-/* The rainbow across a name's letters (look F, made subtle: owner 2026-11-23), drawn while
+/* The rainbow across a name's letters (made subtle), drawn while
    `NAME_SHIMMER` is on (`TokenBadges.jsx`): a copy of the name over it (`data-text`), its fill
    seven hard bands, red first, each hue mixed 35 % into white so the letters stay mostly white,
    moving right 2px a step, 84px a loop in 5.6 s. The black outline stays underneath. */

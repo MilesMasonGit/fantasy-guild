@@ -173,8 +173,8 @@
 
 /* Layered so Tailwind utilities (@layer utilities) can override it — an
    unlayered universal reset beats ALL layered rules regardless of
-   specificity, which silently zeroed every padding/margin utility app-wide
-   (found 2026-07-11 during UI-overhaul Phase 1). Resets belong in base. */
+   specificity, which silently zeroes every padding/margin utility app-wide.
+   Resets belong in base. */
 @layer base {
     *,
     *::before,
@@ -249,9 +249,8 @@ ol {
 
 /* Reset button styles. Layered for the same reason as the box-sizing reset
    above — an unlayered rule beats ALL layered rules (incl. Tailwind's
-   @layer utilities) regardless of specificity, which was silently zeroing
-   out every bg- and border- utility applied directly to a <button> app-wide
-   (found 2026-08-02 auditing the Hero Dock).
+   @layer utilities) regardless of specificity, which would silently zero
+   out every bg- and border- utility applied directly to a <button> app-wide.
    NB: those utility prefixes are written without their trailing wildcards on
    purpose. A wildcard followed by a slash terminates a CSS comment, so
    writing them in full closed this comment early and spilled the rest of the

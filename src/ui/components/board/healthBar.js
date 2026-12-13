@@ -131,7 +131,7 @@ export function fightButtonPlace({ heroX, enemyX, heroArtTop, enemyBoxTop, u = 1
 /**
  * How far over the top of a fighter's art its fight reaches, in mat units (`u` a plate pixel): the
  * bar with its numbers on it, and the fight button between the bars, whose middle is on the bar's.
- * Speech, callouts and "used" bubbles over a fighter go above this (owner, 2026-10-25: nothing
+ * Speech, callouts and "used" bubbles over a fighter go above this (nothing
  * covers the number).
  */
 export function fightReach(u = 1) {

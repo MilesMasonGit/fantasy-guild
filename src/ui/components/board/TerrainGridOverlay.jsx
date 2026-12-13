@@ -10,7 +10,7 @@ import * as GroundRules from '../../../systems/board/GroundRules.js';
  * red tint, so a Sailboat's player sees where it cannot go before letting go. The cells it may
  * stand on stay clear: most of the mat is allowed, and lighting it all washed the whole mat over.
  *
- * Shown only when that Token cannot stand everywhere here (TD-5 A): it has a "Stands on", or the
+ * Shown only when that Token cannot stand everywhere here: it has a "Stands on", or the
  * Region has water. That is exactly when placement's ground rule is in play (`GroundRules.rulesFor`
  * is not null), and the cells are that rule's own mask, so the picture can never disagree with
  * where a drop lands.

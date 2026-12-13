@@ -26,7 +26,7 @@ import { TARGET_CATEGORIES } from '../effects/constants.js';
  * field is "not set", never a finding.
  *
  * ## Input
- * A pure function over `{ tokens, items, recipes }` (keyed by id, or lists).
+ * A pure function over `{ tokens, items, recipes, effects }` (keyed by id, or lists).
  * Tokens must be **expanded** (effect references resolved into statements):
  * a Promotes rule or a station's `Works as` lives in the effect library.
  *

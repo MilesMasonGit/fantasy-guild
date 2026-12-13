@@ -14,7 +14,7 @@ import { stepToward } from './walking.js';
 /**
  * Enemies stand still. An enemy stays where it was spawned, placed or dropped: it never strolls,
  * never walks back to its camp, and stays put when its camp is moved. It moves only to step to open
- * space before a crowded fight starts (`FightRoom`), at Enemy walk speed (Mat Tuner), and then stays
+ * space before a crowded fight starts (`FightRoom`), at Enemy walk speed (`matTuning`), and then stays
  * where it stepped. While it steps nothing pushes it (`MatPlacement`).
  *
  * The tether: `instance.tether` is the spawner's instance id, written by `SpawnerSystem` when it
@@ -38,7 +38,7 @@ import { stepToward } from './walking.js';
 /** A step walks at most this much game time, however long the tick. */
 export const MAX_STEP_MS = 1000;
 
-/** Walking speed, mat units a second (Mat Tuner "Enemy walk speed"). */
+/** Walking speed, mat units a second (`matTuning` `enemyWalkSpeed`). */
 export function enemyWalkSpeed() {
     return matTuning('enemyWalkSpeed');
 }

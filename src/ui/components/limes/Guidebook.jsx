@@ -10,7 +10,7 @@ import { LIMES_TEXT } from '../../../systems/quests/limesText.js';
 import { useGuidebook, closeGuidebook, showGuidebookTopic } from './guidebookStore.js';
 import { LIMES_SRC } from './limesTips.js';
 
-/** The book's wood and gold (the owner's pick, look A of the screenshot page). */
+/** The book's wood and gold. */
 const EDGE = 'border-[#c8952a]';
 /** An arrow press scrolls about two lines of topics or of the page. */
 const GUIDE_STEP_PX = 120;

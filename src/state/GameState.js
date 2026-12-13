@@ -8,8 +8,9 @@ import { logger } from '../utils/Logger.js';
  *
  * ⚠️ Every entry must be something `rehydrateHero` rebuilds unconditionally on
  * load; a field stripped but not rebuilt is silent data loss. `hp`, `equipment`,
- * `statuses`, `spriteId` and `icon` are NOT here: rehydration only fills those
- * in when missing, so the saved value is the real one.
+ * `spriteId` and `icon` are NOT here: rehydration only fills those in when
+ * missing, so the saved value is the real one. `statuses` is saved but always
+ * emptied on load.
  */
 const HERO_PROPS_TO_STRIP = ['aggregator', 'className', 'traitName', 'level', '_rev'];
 

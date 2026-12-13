@@ -211,7 +211,7 @@ export function fixableReason(instanceId, instance, heroId = undefined, lane = u
  *
  * A Many Hands station is work while either of its recipes can run for this hero: its first waiting
  * for something the player can fix, a second the hero holds Second Recipe for and can run carries
- * on (owner, 2026-11-25), so the hero takes it and the first keeps its mark.
+ * on, so the hero takes it and the first keeps its mark.
  */
 export function whyCannotRun(instanceId, instance, heroId, config) {
     const hero = heroReason(heroId, config, instance) || baitReason(heroId, instance);

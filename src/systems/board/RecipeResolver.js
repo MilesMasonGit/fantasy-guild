@@ -23,7 +23,7 @@ import { paidTestFor } from './BlockUpkeep.js';
  *
  * A context Token with nothing relevant nearby is inert: it costs a tile and does nothing until
  * something it can use arrives. A context Token serves EVERY nearby station: one rack between two
- * Forges serves both, and it never wears for it: help is free (owner, 2026-10-24; `wearRule.js`).
+ * Forges serves both, and it never wears for it: help is free (`wearRule.js`).
  * Numerical buffs remain a light layer on top, deliberately small.
  *
  * Beside means Near. Every nearby question here (the context around a station and which stations
@@ -155,8 +155,8 @@ function checkContext(instanceId, recipe) {
  *
  * Cycle time and XP come from the recipe when it defines them (its own `durationMs`); a Token
  * running no recipe falls back to the flat `config.cycleTimeMs` on its own definition. The returned
- * key stays `cycleTimeMs` because `BoardRunner` and `TileProgressBar` read it by that name for both
- * kinds of Token.
+ * key stays `cycleTimeMs` because `BoardRunner` and the UI (the work bar, the Token card) read it by
+ * that name for both kinds of Token.
  *
  * `lane` as in {@link resolveRecipe}: a station's second recipe runs with its own inputs, outputs,
  * time and XP.

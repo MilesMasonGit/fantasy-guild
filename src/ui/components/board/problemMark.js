@@ -37,7 +37,7 @@ export const PROBLEM_SEVERITY = Object.freeze({
     [ALERT.INPUTS]: SEVERITY.WAITING,
     [ALERT.NO_RECIPE]: SEVERITY.CANT,
     [ALERT.CHARGES]: SEVERITY.CANT,
-    // A choice waiting is said by the Token's "Pick ..." bubble, gold (brief 1060), not as a reason.
+    // A choice waiting is said by the Token's "Pick ..." bubble, gold, not as a reason.
     [ALERT.CHOOSE_RECIPE]: SEVERITY.WAITING,
     [ALERT.CHOOSE_BUILD]: SEVERITY.WAITING,
     [ALERT.CHOOSE_CAMP]: SEVERITY.WAITING,

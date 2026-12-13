@@ -166,7 +166,7 @@ export function ditherKeeps(x, y, share) {
  * hostile copy: **spectral blue**. Every art pixel is turned toward `hue` at its own lightness (its
  * saturation kept, never below `minSat`) and mixed in at `strength`; the art's near-black outline
  * (lightness under `keepDarkBelow`) stays as it is. At rest it wears no outline, like any sprite.
- * The numbers are the ones the owner picked from `docs/active/research/summon_look/` (look A).
+ * The numbers are the ones the owner picked from `docs/active/research/summon_look/`.
  */
 export const SUMMON_LOOK = Object.freeze({
     name: 'spectral',

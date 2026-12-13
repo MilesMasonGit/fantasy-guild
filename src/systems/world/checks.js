@@ -7,7 +7,7 @@ import { priceTemplateOf, wholeRingsOf } from './generate.js';
 /**
  * Every rule the owner set for a world, read off a finished world and the tables it was generated
  * from, without trusting how the generator got there. The tests sweep thousands of seeds through
- * it; the ledger's World plan (brief 330 W5) lists its findings as checks.
+ * it; the ledger's World plan lists its findings as checks.
  *
  * Each finding: `{ check, cellId?, ring?, origin?, itemId?, message }` (`origin` the origin a coverage or
  * key finding is about, `itemId` the material a price finding is). None means the world keeps every rule.

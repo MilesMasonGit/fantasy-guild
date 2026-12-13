@@ -17,7 +17,7 @@ import { tokenSizeFor, TOKEN_SURFACE, TOKEN_SCALE } from '../base/TokenSprite.js
  * previews), the ground alone. One picture, built once per plan, never per frame.
  *
  * It is drawn on the mat as it is now, as the travel lands it: a Region is laid out on the shipped
- * mat (`layoutInputs.shippedMat`), and a Mat Tuner that grew the mat shows the same Tokens on more
+ * mat (`layoutInputs.shippedMat`), and a `matTuning` override that grew the mat shows the same Tokens on more
  * ground with the Hall at the new middle, here as there.
  *
  * A preview pixel is `step` Token pixels across (`unit` = 2 × `step` mat units), drawn at

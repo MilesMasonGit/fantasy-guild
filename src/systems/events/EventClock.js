@@ -15,7 +15,7 @@ import { EVENT_WAIT_MIN_MS, EVENT_WAIT_MAX_MS, EVENT_RETRY_MS } from '../../conf
 import { artRadiusOf, matW, matH } from '../../config/matGeometry.js';
 
 /**
- * **Events** (brief 640): now and then a special Token lands on the active Region's mat, a rich
+ * **Events**: now and then a special Token lands on the active Region's mat, a rich
  * node or a buff Token (`EventTokens.js` says what one is and how it leaves; the table is
  * `eventTable.js`, authored in the CMS).
  *

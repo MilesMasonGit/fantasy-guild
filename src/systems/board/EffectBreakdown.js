@@ -35,7 +35,7 @@ import { nearby } from './nearby.js';
 import { eventOf } from './EventTokens.js';
 
 /**
- * The effect breakdown behind the Token card's badges (brief 600): for one Token on the mat, each
+ * The effect breakdown behind the Token card's badges: for one Token on the mat, each
  * named effect (UI_STYLE "Effect names", in that list's order) with its total and every source.
  *
  * ⚠️ Read only, and never a second copy of the maths. Every number comes from the engine's own

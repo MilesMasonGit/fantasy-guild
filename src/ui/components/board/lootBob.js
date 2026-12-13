@@ -12,7 +12,7 @@ import { onDue } from './frameClock.js';
  * short (it pinched).
  * ⚠️ Written on the shared sprite clock, never a CSS animation. A keyframed transform gets a
  * composited layer per pile, and everything drawn after it (the next pile, its quantity badge, the
- * work plates) another for overlap: 39 piles were 98 more layers, which every frame pays for
+ * work bars) another for overlap: 39 piles were 98 more layers, which every frame pays for
  * whatever else is moving. Written here, a pile is plain paint, and only in the frames where its
  * stop changes.
  */

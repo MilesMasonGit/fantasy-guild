@@ -20,7 +20,7 @@ const GOLD = 'var(--color-ui-gold)';
 const campTarget = (camp) => ({ ...camp, sub: camp.crimeLevel != null ? t('hideoutCard.crimeLevel', { level: camp.crimeLevel }) : null });
 
 /**
- * The one line under the camp (owner 2026-11-30): the chance to be caught, the hero's on it, or
+ * The one line under the camp: the chance to be caught, the hero's on it, or
  * with nobody on it the curve's even chance; the hover says how it was reached. A guard on the camp
  * is the Hideout's '!' and the list's Guarded; the last theft is its bubble on the mat.
  */

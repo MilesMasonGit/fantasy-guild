@@ -1031,7 +1031,7 @@ export const rungWedgeKey = (line, ring, rung) => `${wedgeKey(line, ring)}:${run
  * The world map's rules (see the file's head): a settle rule per wedge and strict ring, then what
  * every world places there, then what only some worlds do (`maybe`).
  *
- * **Levels by rung** (the ladder, T-294): a ring may hold several rungs (ring 3 mythril to darkmetal).
+ * **Levels by rung** (the ladder): a ring may hold several rungs (ring 3 mythril to darkmetal).
  * A ring's place is settled at its first rung (the earliest rung any of its origins is of, never
  * before the ring) and its template; an origin of a later rung stands on a place of its own
  * ({@link rungWedgeKey}), settled at that rung, asking the template or the rung's opening level in

@@ -7,7 +7,7 @@ import { getPaletteEntry } from '../../config/registries/modifierPalette.js';
 import { isDrinkLike, isScroll } from './consumableRule.js';
 
 /**
- * Drinks are for the body, scrolls for the mind (owner 2026-12-02): a hero carries one of each, and
+ * Drinks are for the body, scrolls for the mind: a hero carries one of each, and
  * the two never give the same effect. XP is a scroll's alone.
  *
  * "The same effect" is the same kind of number: the modifier type an item's rules provide, read

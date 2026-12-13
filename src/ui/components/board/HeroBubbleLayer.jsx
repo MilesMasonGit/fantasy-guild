@@ -76,7 +76,7 @@ export const HeroBubbleLayer = ({ heroes }) => {
     const fit = useMatFit();
     const artUnit = boardScaleAt(fit);
     const artPx = tokenSizeFor(TOKEN_SURFACE.BOARD, 1, artUnit);
-    // The frames' unit: one screen pixel in mat units, as the work plate's.
+    // The frames' unit: one screen pixel in mat units (`plateUnit`).
     const u = plateUnit(fit || 1);
     const inset = tailInset(u);
 

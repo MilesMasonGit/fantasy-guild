@@ -27,7 +27,7 @@ function useViewport() {
  * The live mat behind the title, drawn by the game's own `Board` and filling the screen edge to
  * edge. `Board` fits the mat inside its box, so the box is made the size the mat covers the
  * screen at, centred and cropped. Nothing here answers the pointer: the frame it is shown in
- * takes none (`LandingScene.jsx`).
+ * takes none (`LandingSceneLayer.jsx`).
  */
 export function LandingMat() {
     const view = useViewport();

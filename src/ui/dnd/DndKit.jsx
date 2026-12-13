@@ -507,7 +507,7 @@ export const DeckDndProvider = ({ children }) => {
     const regionsRef = useRef([]);
     const startPayloadRef = useRef(null);
     const [drags] = useState(createEntityDrags);
-    // The ghost on the cursor from its first frame, its picture flying there from its source (T-154).
+    // The ghost on the cursor from its first frame, its picture flying there from its source.
     const [pickup] = useState(createPickupFlight);
     const overlayModifiers = React.useMemo(() => [pickup.modifier], [pickup]);
 

@@ -9,7 +9,7 @@ import * as TimedChanges from './TimedChanges.js';
 import * as FishingSpots from './FishingSpots.js';
 
 /**
- * ⭐ A place the map makes opens already grown (owner): the first time the guild arrives, before
+ * ⭐ A place the map makes opens already grown: the first time the guild arrives, before
  * anyone sees it, the place is given {@link OPENING_MS} on its own clocks, so whatever it spawns is
  * there as it would be had the guild waited that long: each Forest's and Orchard's trees, each enemy
  * camp's enemies, the fishing spots on its water, anything that grows. `Atlas.travel` calls it once,

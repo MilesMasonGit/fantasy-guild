@@ -124,9 +124,9 @@ export function clearAll() {
 let unsubscribers = [];
 
 /**
- * ⚠️ A hero arriving changes what the buffs on this tile are.
+ * ⚠️ A hero arriving changes what the buffs on this Token are.
  *
- * A tile's aggregator is a cache, rebuilt when the board changes. That was enough while every
+ * A Token's aggregator is a cache, rebuilt when the board changes. That was enough while every
  * filter asked about definitions; the `being worked` filter does not: the same Token matches or not
  * depending on whether anybody is standing there, and hero movement is the game's most frequent
  * action. Without this, a rule reading to every nearby Token being worked would be evaluated once,
@@ -177,9 +177,10 @@ export function init() {
         rebuildAround([left, now]);
     }));
 
-    // ⚠️ A new reach changes what every tile reaches. Nothing on the board moves when the Mat
-    // Tuner's dev override of it does, so no board event would ever refresh the aggregators.
-    // Rebuilding all of them is one pass over the Tokens, once per slider change, never per frame.
+    // ⚠️ A new reach changes what every Token reaches. Nothing on the board moves when
+    // `matTuning`'s override of it changes (a stress board, a test), so no board event would ever
+    // refresh the aggregators. Rebuilding all of them is one pass over the Tokens, once per change,
+    // never per frame.
     unsubscribers.push(onMatTuningChanged((key) => {
         if (key == null || key === 'reach') rebuildAll();
     }));
@@ -213,7 +214,7 @@ export function teardown() {
 const sourceIdFor = (instanceId, typeId) => `token:${instanceId}:${typeId}`;
 
 /**
- * Does a targeted buff apply to the Token on the tile being rebuilt?
+ * Does a targeted buff apply to the Token being rebuilt?
  *
  * A buff with no `targetToken` is untargeted and applies to everything nearby: those effects are
  * deliberately tiny precisely because they touch everything nearby. A buff with one is narrow:
@@ -295,17 +296,6 @@ export function filterTargets(sourceId, statement, fallbackPoint = null) {
     return targets;
 }
 
-/**
- * Rebuild one tile's inbound modifiers from the Tokens within reach of it. Called whenever the
- * neighbourhood changes; only the Tokens within Near of the change are rebuilt
- * (`nearby.tokensAround`).
- *
- * Two rules land here: a Buff Token affects every nearby Token (the same scarce Sawmill nudges each
- * Forge beside it), and duplicates stack, uncapped: eight Sawmills genuinely give eight times a
- * very small number, which is safe because effects are small. Individual Tokens may still opt out
- * with `noStackDuplicates`.
- */
-
 /** Whether a statement applies continuously: an ambient keyword and no `When`. */
 const isAmbient = (statement) => !statement?.when?.event && AMBIENT_KEYWORDS.has(statement?.keyword);
 
@@ -316,8 +306,7 @@ const isAmbient = (statement) => !statement?.when?.event && AMBIENT_KEYWORDS.has
  *
  * Keyed on the membership counter (a move cannot change which Tokens are on the mat or their order)
  * and the Token registry's version (a content reload can make a type a source). {@link rebuildAll}
- * also drops it, so a definition edited in place and followed by a full rebuild (what
- * `GuildUpgradeManager.recompute` does to the Guild Hall) is re-read too.
+ * also drops it (a Hall star's aimed rules changing calls it, `HallRules.apply`).
  *
  * Statements, reach, upkeep and filters are still evaluated live per rebuild; the index only
  * decides which Tokens are worth asking.
@@ -416,7 +405,7 @@ function reachDependsOnPlace(typeId) {
 }
 
 /**
- * Generator yielding every statement reaching this tile.
+ * Generator yielding every statement reaching this Token.
  *
  * Handles:
  * - many statements per Token, each considered independently
@@ -514,7 +503,14 @@ function* applicableStatements(selfId) {
     }
 }
 
-/** Rebuild Token `instanceId`'s inbound modifiers. A Token not on the mat loses its aggregator. */
+/**
+ * Rebuild Token `instanceId`'s inbound modifiers. A Token not on the mat loses its aggregator.
+ *
+ * A Buff Token affects every nearby Token (the same scarce Sawmill nudges each Forge beside it),
+ * and duplicates stack, uncapped: eight Sawmills genuinely give eight times a very small number,
+ * which is safe because effects are small. Individual Tokens may still opt out with
+ * `noStackDuplicates`.
+ */
 export function rebuildToken(instanceId) {
     if (!BoardState.getTokenById(instanceId)) {
         aggregators.delete(instanceId);
@@ -572,11 +568,11 @@ export function kindMayHaveChanged(instanceId) {
 }
 
 /**
- * Statements that put a status on whoever is working this tile.
+ * Statements that put a status on whoever is working this Token.
  *
  * The mirror of `collectItemGrants`, deliberately the same shape: both are things that happen to
- * this tile when it finishes a cycle, sent by a neighbour that named it. The filter has already
- * been matched against this tile's Token by `applicableStatements`, so the caller only has to find
+ * this Token when it finishes a cycle, sent by a neighbour that named it. The filter has already
+ * been matched against this Token by `applicableStatements`, so the caller only has to find
  * the person standing here.
  */
 export function collectStatusApplications(instanceId) {
@@ -598,7 +594,7 @@ export function collectStatusApplications(instanceId) {
  * What the hero standing here contributes of one keyword, as payloads.
  *
  * The loadout comes in through the same door as the neighbours: a hero's items and a Token's
- * neighbours are different sources of the same kind of thing, something reaching this tile at the
+ * neighbours are different sources of the same kind of thing, something reaching this Token at the
  * moment it finishes a cycle. Feeding them into the collectors the board already calls means
  * `BoardRunner` needs no new loop, and the failed-cycle rule and the needs-a-person rule apply
  * unchanged.
@@ -622,7 +618,7 @@ function loadoutPayloads(instanceId, keyword) {
     if (!hero) return [];
 
     const carried = [...HeroEffects.loadoutStatementsWith(hero, keyword), ...usedToolStatements(hero, instanceId, keyword)]
-        // A role-aimed rule reaches its role, never this tile's occupant.
+        // A role-aimed rule reaches its role, never this Token.
         .filter(statement => !statement?.target?.role && !statement?.when?.event)
         .map(statement => ({
         ...statement.payload,
@@ -654,7 +650,7 @@ export function inboundSupports(instanceId) {
     return out;
 }
 
-/** Item-granting statements reaching this tile, as raw payloads. */
+/** Item-granting statements reaching this Token, as raw payloads. */
 export function collectItemGrants(instanceId, effectType) {
     const grants = [];
     for (const { statement, neighbour } of applicableStatements(instanceId)) {
@@ -664,13 +660,13 @@ export function collectItemGrants(instanceId, effectType) {
             grants.push({ ...payload, effectTitle: statement.effectTitle, fromTokenId: neighbour });
         }
     }
-    // The hero's own items grant at this tile too.
+    // The hero's own items grant at this Token too.
     grants.push(...heroItemGrants(instanceId, effectType));
     return grants;
 }
 
 /**
- * The item grants the hero working this tile brings with them (their gear, a potion carried for
+ * The item grants the hero working this Token brings with them (their gear, a potion carried for
  * the cycle), as raw payloads: the part of {@link collectItemGrants} the card lists as bonus drops.
  * A gear grant carries `sourceItemIds`; a carried one only its `effectTitle`.
  */
@@ -864,21 +860,21 @@ export function rebuildTokens(ids) {
  * other side holding a stale buff. `null` entries are ignored, so a caller can pass `[oldPoint,
  * newPoint]` without checking either.
  *
- * Follows the live radius, not a fixed ring, so raising Near in the Mat Tuner cannot leave stale
+ * Follows the live radius, not a fixed ring, so raising Near through `matTuning` cannot leave stale
  * buffs outside the old reach.
  *
  * @param {Array<{x:number,y:number}|null>} points
  */
 export function rebuildAround(points) {
-    // ⚠️ A tile number here would be silently ignored as no point and leave buffs stale, so a
-    // caller still holding a tile fails loudly instead.
+    // ⚠️ A number here is a caller bug: it would be silently ignored as no point and leave buffs
+    // stale, so it fails loudly instead.
     if (typeof points === 'number') {
         throw new TypeError('TileModifiers.rebuildAround takes mat points, not a tile');
     }
     rebuildTokens(tokensAround(Array.isArray(points) ? points : [points]));
 }
 
-/** Rebuild every Token on the mat — on boot and after a save load. */
+/** Rebuild every Token on the mat: a board installed, Near retuned, or a guild rule aimed at Tokens changing. */
 export function rebuildAll() {
     clearAll(); // also forgets lastWorkOf and lastRebuild
     dropSourceIndex();
@@ -980,7 +976,7 @@ export function resolveHeroAxis(instanceId, effectType, base, category = TARGET_
 
 /**
  * One axis at a Token exactly as {@link resolveAxis} resolves it, with where every part came from:
- * read only, for the effect breakdown (brief 600's badges).
+ * read only, for the effect breakdown (`EffectBreakdown`).
  *
  * `contributions` lists each counted rule once per bucket it adds to (a bare entry twice), as
  * `{ scope, bucket, value }` plus, for the Token's and the guild's scopes, the `modifier` (its
@@ -995,7 +991,7 @@ export function explainAxis(instanceId, effectType, base, category = TARGET_CATE
     return { resolved, contributions };
 }
 
-// The floors live in a pure module the progression ledger's rate calculator shares; kept exported here for every older reader.
+// The floors live in a pure module the progression ledger's rate calculator shares; re-exported for `SpeedUpFloor.test.js`.
 export { floorSpeedUp, MIN_WORK_CYCLE_MS };
 
 /**
@@ -1040,9 +1036,10 @@ function growSkillOf(typeId) {
 }
 
 /**
- * How long a Token's `grows` change or its refill after a rest takes, given the authored time:
+ * How long a Token's `grows` change, its refill after a rest or a Field's crop takes, given the authored time:
  * the Grow Time its neighbours and the guild-wide rules give it, floored by {@link floorSpeedUp}.
- * `TimedChanges` (growth) and `Respawn.restMsOf` (a refill) are the two readers.
+ * Readers: `TimedChanges` (growth), `Respawn.restMsOf` (a refill) and `Fields.growMsOf` (a crop
+ * ripening).
  *
  * No hero scope, unlike {@link resolveAxis}: nobody works a Token while it grows or rests, and a
  * hero's items reach only the Token their hero works.
@@ -1129,17 +1126,17 @@ export function explainGrowTime(instance, baseMs) {
 }
 
 /**
- * What the hero working this tile contributes, out of the items they carry.
+ * What the hero working this Token contributes, out of the items they carry.
  *
- * ⚠️ Read on every resolution, not cached into the tile's aggregator, and that is deliberate. A
- * tile's aggregator is rebuilt when the board changes. A loadout is not the board: a hero can be
- * re-equipped, walk to another tile, or run their potions dry without a single Token moving, and
+ * ⚠️ Read on every resolution, not cached into the Token's aggregator, and that is deliberate. A
+ * Token's aggregator is rebuilt when the board changes. A loadout is not the board: a hero can be
+ * re-equipped, walk to another Token, or run their potions dry without a single Token moving, and
  * every one of those would leave a cached contribution stale. The loadout's statements are kept per
  * hero by `HeroEffects.loadoutStatements`, which checks them against what they were built from on
  * every read, so this is a pass over a kept list.
  *
  * Why an item's `Provides` needs no filter: a Token's buff has to say which neighbours it reaches.
- * An item has exactly one hero and that hero is standing on exactly one tile, so there is only one
+ * An item has exactly one hero and that hero is working exactly one Token, so there is only one
  * thing a number could be about: the work being done here. Any filter authored on it is ignored
  * rather than obeyed, because there is nothing for it to choose between.
  */

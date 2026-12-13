@@ -15,11 +15,11 @@ import { deriveTokenType } from '../../config/registries/tokenTypeDerivation.js'
  * (`requiresHero` is not `false`), and has a blank or missing `config.skill`.
  *
  * ## Who is exempt
- * * **Enemies** — they are fought by combat flags, not worked with a skill.
+ * * **Enemies** — they are fought, not worked with a skill.
  * * **Older Promotion Tokens** — their Promotes rule is retired, so no hero
  *   works them.
- * * **Tokens with no work cycle** (maps, buffs, pickaxes, stations drawing a
- *   recipe pool) — there is nothing for a hero to work, so there is no skill to
+ * * **Tokens with no work cycle** (buffs, supports, stations drawing a recipe
+ *   pool) — there is nothing for a hero to work, so there is no skill to
  *   name.
  *
  * ⚠️ The definition must be **expanded** (its effect references resolved into

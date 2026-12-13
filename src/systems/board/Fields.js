@@ -13,7 +13,7 @@ import * as SupportLinks from './supportLinks.js';
 import { sureOrRolled } from './CycleSavings.js';
 
 /**
- * A Field is one Token that grows itself (brief 230 S4): a station (Works as Farming, kind `field`
+ * A Field is one Token that grows itself: a station (Works as Farming, kind `field`
  * or `herb_garden`) with a `field` block (`tokenConstants.fieldOf`). Its recipes are the crops it can
  * sow (`tokenConstants.cropTermsOf`); the player picks one on the Field with the station's recipe
  * picker, and the pick sticks for every sowing after.
@@ -330,7 +330,7 @@ export function clockFired(instance, def) {
  * moment the cycle ended (`overMs` of the tick after it), or stops the Field without a seed. A
  * `refreshed` harvest (Refresh hit) spends nothing and stays ripe; the seed it paid is still paid.
  * A `preserved` harvest (Preservation hit) paid nothing, and a seed it owed is never paid for this
- * crop (owner, 2026-11-11): the next crop owes its own as usual.
+ * crop: the next crop owes its own as usual.
  * Free Replant (Evergreen) reaching the harvest that ends it, for `heroId`, sows the crop just
  * harvested again with no seed, if it is still the pick ({@link replantsFree}).
  */

@@ -50,7 +50,7 @@ export const TargetName = ({ target, art = true }) => (
  * The one choice face every card's choice uses, a recipe's or a target's: the heading, then the
  * choice's own picture drawn large (what it makes, builds, calls, robs or studies; apart from the
  * Loot below) with, beside it, the pick (`pick`) or the gold `noneText`, the Change button
- * (`changeLabel`) under the name (owner 2026-11-30), and the station's own lines (`children`).
+ * (`changeLabel`) under the name, and the station's own lines (`children`).
  */
 export const ChoiceFace = ({ mark, block, heading, picture, pick, noneText, noneAttr, changeLabel, onChange, children, ...rest }) => (
     <Section data-card-block={block} data-choice-face={mark} {...rest}>

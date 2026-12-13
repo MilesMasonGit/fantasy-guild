@@ -119,7 +119,7 @@ export function TokenHitArt({ instanceId, skill, heroId = null, active = false, 
         if (flashOnMount && isDrawn('tokenFx')) ringBlink(ref.current, 'hover', { frames: TRANSFORM_FLASH_FRAMES });
     }, []);   // eslint-disable-line react-hooks/exhaustive-deps
 
-    // The mat's one-off effects, asked for by name (the QA panel, the Region settle).
+    // The mat's one-off effects, asked for by name (a knockout, the Region settle).
     useTokenEvent(UI_EVENTS.UI_TOKEN_FX, instanceId, (p) => {
         playTokenFx(ref.current, p, { unit: unitRef.current, anim });
     });

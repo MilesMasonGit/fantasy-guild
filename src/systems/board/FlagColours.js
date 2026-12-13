@@ -29,7 +29,7 @@ export const FLAG_BASE = 'base';
  * Each colour's fill, taken from the cloth of its old flag sprite and checked against every mat
  * ground (grass, dark grass, dirt, sand, gravel, stone, water): the near-black edge carries the
  * shape, the fill only has to read as itself.
- * ⚠️ `greendark` is drawn pink (owner, 2026-10-29): a green flag all but vanished on grass. The
+ * ⚠️ `greendark` is drawn pink: a green flag all but vanished on grass. The
  * saved name stays, so saves keep their colour.
  */
 export const FLAG_FILLS = Object.freeze({

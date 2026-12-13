@@ -99,7 +99,7 @@ export const MatBoard = React.memo(function MatBoard({
     const barsDrawn = useDrawn('workPlate');
     const rootRef = useRef(null);
 
-    // Read through the hook so the whole board redraws when the Mat Tuner resizes it.
+    // Read through the hook so the whole board redraws when `matTuning` resizes it.
     const mat = useMatSize();
 
     const [hoveredId, setHoveredId] = useState(null);

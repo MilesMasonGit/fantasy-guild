@@ -117,7 +117,7 @@ function engaged(hero) {
 /**
  * The fight elixirs a hero has working: equipped elixirs whose effect is on them for this fight,
  * or that have fights left. `left` is how many more fights each lasts after the one under way;
- * `count` is what the screen shows, the fight under way counted too (owner, 2026-10-25): a fresh
+ * `count` is what the screen shows, the fight under way counted too: a fresh
  * dose shows 10, its last fight 1, and between fights the fights still to come.
  * @returns {{itemId: string, name: string, left: number, count: number}[]}
  */

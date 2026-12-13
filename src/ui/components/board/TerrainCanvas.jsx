@@ -24,7 +24,7 @@ import { groundLife } from './ambientGround.js';
  *
  * ⚠️ **It must stay in the mat's own layer** (`MatPixelLayers.test.js`, `bench:profile`). An
  * accelerated canvas is a composited layer, and every Token drawn after it would be pushed onto a
- * layer by overlap: soft, a pixel off, and more Layerize every frame (T-145). So the context is
+ * layer by overlap: soft, a pixel off, and more Layerize every frame. So the context is
  * asked for with `willReadFrequently: true` (CPU-backed, painted into its parent's layer), and the
  * canvas carries no `will-change`, filter, transform or opacity. The mute is in the sheets' bytes
  * (`groundSheets.js`); the corners, the light edge and the inset shadow are in the picture.

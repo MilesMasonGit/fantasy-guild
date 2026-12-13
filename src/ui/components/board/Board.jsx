@@ -46,7 +46,7 @@ export const MAT_FIT_BOX_STYLE = Object.freeze({
 });
 
 export const Board = ({ onInspectToken, onClearInspect, inspectedHeroId = null, inspectedTokenId = null }) => {
-    // How big the mat is (the Mat Tuner can change it live), and how much it is then shrunk to
+    // How big the mat is (`matTuning` can change it live), and how much it is then shrunk to
     // fit this window.
     const mat = useMatSize();
     const fit = useBoardScale(mat.w, mat.h);

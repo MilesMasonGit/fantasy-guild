@@ -98,7 +98,8 @@ export const EFFECT_TYPES = {
     // a Field ripe with more harvests), a whole count; a brand-new node starts at its plain count —
     // TileModifiers.withAbundance, read by Respawn.fullChargesOf and Fields.harvestsAtRipening.
     CROP_LOAD: 'CROP_LOAD',
-    // How far a camp hands out work, as a percentage on its authored reach — Camps.reachOf.
+    // Retired: every camp works the one standard reach, so nothing reads it (`modifierPalette` marks
+    // it `retired`).
     CAMP_REACH: 'CAMP_REACH',
     // How long a wounded hero takes to recover, as a percentage: negative is faster. Guild-wide
     // only (a Guild Hall star) — WoundedSystem.
@@ -138,7 +139,7 @@ export const EFFECT_TYPES = {
     // SecondRecipe.runsSecond.
     SECOND_RECIPE: 'SECOND_RECIPE',
 
-    // Faith's blessings, the effects no building gives (owner, 2026-11-25), carried by a shrine.
+    // Faith's blessings, the effects no building gives, carried by a shrine.
     // Echo: a chance a finished work cycle repeats at once, for free (its outputs and XP again, no
     // inputs, charges, load or tool wear); narrowed to the Token's skill — BoardRunner.completeCycle.
     ECHO: 'ECHO',
@@ -156,7 +157,7 @@ export const EFFECT_TYPES = {
     // guild's or a hero's; narrowed to the skill the XP was earned in — Wisdom.js.
     WISDOM: 'WISDOM',
 
-    // The scroll and drink specials, each `pending` in the palette until its reader is built.
+    // The scroll and drink specials.
     // Overreach: levels a hero works above their own, a flat count narrowed to the work's skill.
     OVERREACH: 'OVERREACH',
     // Transmute: a chance a work cycle's linked loot lands as its next tier (an item's `nextTier`).

@@ -4,7 +4,7 @@ import { DIAL_ART, DIAL_SCALE, dialRuns, dialProgress } from './masteryDial.js';
 const SIZE = DIAL_ART * DIAL_SCALE;
 
 /**
- * A kind's mastery dial (the owner's pick A): the level written in the middle, a ring of gold
+ * A kind's mastery dial: the level written in the middle, a ring of gold
  * filling clockwise from the top as the next level nears, all gold and the level gold once mastered.
  * Hard pixels: each art pixel a 2 px square.
  * @param {{ level: number, intoLevel: number, levelXp: number, mastered: boolean }} mastery

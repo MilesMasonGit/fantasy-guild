@@ -23,15 +23,13 @@ export {
 export { placeGround, placePlan } from './placeGround.js';
 
 /**
- * Each run has one world (brief 330): a hex grid of cells around the Guild Hall, generated from the
+ * Each run has one world: a hex grid of cells around the Guild Hall, generated from the
  * run seed and the world tables and kept in the save as `state.world`, so a later change to the
  * tables never reshapes a place the world holds. A new game (`EngineBootstrap.createDefaultGameData`)
  * makes the strict rings whole; past them a place is made, as the whole world would hold it, only
- * once it comes into sight (`Settling.growWorld`). A save from before holds every ring, as it was
- * made. Nothing reads it per tick.
+ * once it comes into sight (`Settling.growWorld`). Nothing reads it per tick.
  *
- * A save made before the world existed has `state.world` null: old saves are abandoned (owner,
- * 2026-10-30), so nothing is generated for them.
+ * A save without a world has `state.world` null; nothing is generated for it.
  *
  * The Atlas's World page draws it; settling a place is `Settling.js`'s.
  */

@@ -12,7 +12,7 @@ import { EFFECT_TYPES, TARGET_CATEGORIES } from '../effects/constants.js';
 import { bestPieces } from './gearDefenceRule.js';
 
 /**
- * The same effect from several sources adds in full (owner: no cap, small numbers instead), so the
+ * The same effect from several sources adds in full (no cap: small numbers instead), so the
  * audits name an effect a hero's best stack pushes to the effect's own limit, where more stops
  * helping: a chance at 100 %, a speed-up at the speed-up floor, a cost cut at 100 %, Salvage at the
  * whole price, Build Discount at its cap. Shared by the boot audit (`ContentAudit`) and the CMS

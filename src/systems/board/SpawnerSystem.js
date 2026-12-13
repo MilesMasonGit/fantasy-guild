@@ -32,7 +32,7 @@ import { ENGINE_EVENTS } from '../core/engineEvents.js';
  *
  * A turn is over after a spawn, and after a spawn missed for want of room: a spawner with nowhere to
  * land tries once when its clock comes round and then waits one whole interval for the next try,
- * whatever leaves the mat meanwhile (owner: a missed bus waits for the next one). Only its cap, the
+ * whatever leaves the mat meanwhile (a missed bus waits for the next one). Only its cap, the
  * mat's Token cap and its upkeep hold the clock full, since those are cheap to ask every tick.
  *
  * One attempt, in order:

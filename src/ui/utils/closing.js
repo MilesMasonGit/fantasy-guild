@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useEscapeLayer } from './escapeLayers.js';
 
 /**
- * How every screen and floating thing closes, in one place (owner ruling, the side screens):
+ * How every screen and floating thing closes, in one place (the side screens):
  * - **Every one** closes on its X and on Escape. Escape closes the topmost open thing first
  *   (`escapeLayers.js`).
  * - **Small floating things** (a Token card, the hero panel, an item's drawer opened on its own,

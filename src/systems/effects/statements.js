@@ -61,7 +61,7 @@ export const WHEN = Object.freeze({
  * It is omitted on purpose for: `Requires` and `Works as` (about this Token), `Acts as`
  * (no filter, and reach alone would be half a targeting vocabulary and a real
  * balance change), `Converts` (already names one destination) and `Cannot` (a placement
- * restriction read once by `Placement.js`).
+ * restriction read by `Restrictions.js`).
  */
 export const KEYWORDS = Object.freeze([
     {
@@ -113,8 +113,8 @@ export const KEYWORDS = Object.freeze([
         /**
          * ⚠️ The filter picks ONE destination, not a set: a conversion is an exchange with a fixed
          * input, so producing onto several Kilns would multiply the output while the Bank paid
-         * once. `TriggerSystem` takes the lowest-indexed match. An absent filter means the firing
-         * tile.
+         * once. `TriggerSystem` picks the nearest match, then the earliest placed; no filter, or
+         * `all`, means the firing Token.
          */
         id: KEYWORD.CONVERTS,
         label: 'Converts',
@@ -168,7 +168,7 @@ export const KEYWORDS = Object.freeze([
          * ⚠️ A moment is REQUIRED: damage happens at an instant. The default is
          * `SELF_CYCLE_COMPLETE` (the Thorns case: a hero harvesting the bush).
          *
-         * ⚠️ It targets a ROLE, not a tile, so it declares no `filter` and no `reach`.
+         * ⚠️ It targets a ROLE, not a Token, so it declares no `filter` and no `reach`.
          */
         id: KEYWORD.DEALS,
         label: 'Deals',
@@ -202,7 +202,7 @@ export const KEYWORDS = Object.freeze([
     },
     {
         /**
-         * Gives a Token charges back. ⚠️ Targets a tile, not a person: charges belong to a Token.
+         * Gives a Token charges back. ⚠️ Targets a Token, not a person: charges belong to a Token.
          * An unlimited Token ignores it, and `Charges.applyDelta` ceilings it at the authored
          * maximum.
          */
@@ -265,7 +265,7 @@ export const KEYWORDS = Object.freeze([
         blurb: 'This Token becomes a different Token, where it stands.',
         filter: false,
         targetsRole: true,
-        // Never the enemy: a transform acts on a Token's square.
+        // Never the enemy: a transform acts on a Token.
         roles: [ROLE.SELF, ROLE.ACTOR, ROLE.SOURCE],
         when: WHEN.REQUIRED,
         upkeep: true
@@ -371,7 +371,7 @@ export function paletteForKeyword(keywordId, hasTrigger, { onToken = false } = {
 /**
  * What a triggered statement spends when it does not author a `chargeDelta`.
  *
- * -1. `Charges` imports the constant from here rather than declaring its own: the CMS
+ * -1. `cycleCharges` imports the constant from here rather than declaring its own: the CMS
  * authoring control needs the same number and reads this file without the board runtime.
  *
  * ⚠️ The absence of the field is NOT `chargeDelta: 0`. An author who wants a free effect
@@ -465,11 +465,11 @@ export function makeStatement(keywordId, data = {}) {
          */
         reach: keyword?.reach ? DEFAULT_REACH : null,
         /**
-         * Who the statement acts on, as a role rather than a tile filter. Only the keywords
+         * Who the statement acts on, as a role rather than a Token filter. Only the keywords
          * that act on a participant carry one; everything else aims with `to` and `reach`.
          */
         /**
-         * ⚠️ The default target is per keyword: `Restores` and `Transforms` resolve a TILE from
+         * ⚠️ The default target is per keyword: `Restores` and `Transforms` resolve a TOKEN from
          * the role, so defaulting to the hero would leave an unstaffed Token unable to transform
          * or repair itself.
          */

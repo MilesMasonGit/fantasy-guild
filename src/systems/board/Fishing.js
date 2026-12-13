@@ -32,7 +32,8 @@ import { overreachOf } from '../hero/doseSpecials.js';
  *   order, that the Bank still holds and that names a fish the pool holds picks that fish, at that
  *   fish's own catch time. Above the hero's Fishing level, they do not fish ({@link levelNeededOf}).
  *   It may break each catch it picks (one used up from the Bank). A lure naming no fish here is not
- *   spent: the hero fishes as with none, and says so (`BOARD_EVENTS.LURE_FISH_ABSENT`).
+ *   spent: the hero fishes as with none (`BOARD_EVENTS.LURE_FISH_ABSENT` is published; nothing
+ *   listens to it).
  * - **No lure** (and every harpoon and Trap): a weighted roll among the pool's fish the hero's level
  *   allows, the catch taking the longest catch time of those ({@link cycleMsOf}).
  * - **Bait**: a pool naming a bait spends it each catch, the fish's amount less the tool's saving

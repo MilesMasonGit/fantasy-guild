@@ -264,8 +264,8 @@ function resetProgress(instance) {
 
 /**
  * Let go of `heroId`'s claim, resetting the Token they leave, and ending their fight at once if it
- * was an enemy, so the enemy is whole the next time anyone engages it, including this hero
- * ordered back onto it. What the hero carried "for the cycle" ends with the cycle they leave.
+ * was an enemy, so a hero ordered back onto it starts a new fight (the enemy keeps its wounds,
+ * `BoardCombat`). What the hero carried "for the cycle" ends with the cycle they leave.
  */
 function release(heroId) {
     const claim = BoardState.claimOfHero(heroId);
@@ -1150,8 +1150,8 @@ export function reset() {
  * stands back beside it, on the same side, and works on: the Token's cycle progress is saved with
  * the Token, so the bar continues from where it was. A note that no longer fits (no flag, the Token
  * gone, another hero on it, the hero healing) is dropped and that hero chooses afresh. Everyone else starts beside
- * their flag. A fight in progress still restarts: the hero is back at the enemy, which is whole
- * again.
+ * their flag. A fight in progress goes on from the enemy's saved health; its swing timers and
+ * statuses start again.
  *
  * Runs on `game_loaded`, right after `reset()` has cleared the runtime.
  */
