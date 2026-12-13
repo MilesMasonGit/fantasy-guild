@@ -23,12 +23,12 @@ export const BLEND = Object.freeze({
     BAND: 'band', ISLANDS: 'islands', FINGERS: 'fingers', LAWN: 'lawn', FADE: 'fade'
 });
 
-/** The order the Blend style slider counts them in; 0 on the slider leaves the pick to the seed. */
+/** The order `blendStyle` counts them in; 0 leaves the pick to the seed. */
 export const BLEND_ORDER = Object.freeze([BLEND.BAND, BLEND.ISLANDS, BLEND.FINGERS, BLEND.LAWN, BLEND.FADE]);
 
 /**
  * The prototype's rules in plan pixels (a prototype pixel is a plan pixel), each style's reach a
- * share of the band's half-width `H` (half the Blend width slider). Every style first lets the
+ * share of the band's half-width `H` (half `blendWidth`). Every style first lets the
  * border wander by up to `wander` of `H` on a noise of `wanderCell`, as the prototype's border did:
  * measured from the cells' border alone, the pieces' edges ran in the straight lines of its steps.
  * - **band** (`world2.py` B, mixed band): clumps of `bandCell`; a pixel `s` across the border takes
@@ -106,8 +106,8 @@ function pairHash(a, b) {
 
 /**
  * The style a pair of looks takes in a Region: one of {@link blendStylesFor}, picked by the
- * Region's seed and the pair, so a Region keeps it and another Region may differ. The Blend style
- * slider can name one for the eye-check; a pair it does not suit keeps its own pick.
+ * Region's seed and the pair, so a Region keeps it and another Region may differ. `blendStyle`
+ * can name one; a pair it does not suit keeps its own pick.
  */
 export function blendStyleOf(seed, a, b) {
     const styles = blendStylesFor(a, b);

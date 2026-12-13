@@ -40,8 +40,9 @@ export function drawsMargins(ground) {
 }
 
 /**
- * A shoreline width slider's value for a ground: on one that draws the transition ground the
- * beach and the shallows take the new ground's own sliders, wider; every other ground its own.
+ * A shoreline width for a ground: on one that draws the transition ground the beach and the
+ * shallows take the new ground's own numbers (`marginBeach`, `marginShallows`), wider; every other
+ * ground its own.
  */
 export function shoreWidth(ground, key) {
     if (drawsMargins(ground)) {

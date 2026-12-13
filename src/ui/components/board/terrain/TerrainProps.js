@@ -49,7 +49,7 @@ const GROUP_FLATTEN = 0.75;
 /** How often a member is the group's own prop rather than another from the same row of its sheet. */
 const SAME_KIND = 0.6;
 
-/** The smallest and largest group the "Group size" slider allows: half its value up to its value. */
+/** The smallest and largest group `propGroupSize` allows: half its value up to its value. */
 export function groupSizes() {
     const most = Math.max(1, Math.round(tuning('propGroupSize')));
     return { least: Math.ceil(most / 2), most };

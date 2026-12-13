@@ -36,7 +36,7 @@ vi.mock('../systems/core/NotificationSystem.js', () => ({
 }));
 
 /**
- * ⭐ A new picture of the ground (a travel, a load, a Ground tuner slider) reaches the ambient life
+ * ⭐ A new picture of the ground (a travel, a load) reaches the ambient life
  * without React's development build listing it. The picture holds the ground's plan, whose arrays
  * run to hundreds of thousands of entries; handed on as a prop, React's development build lists
  * every entry of them in its performance-timeline record of the render, old and new, and the dev

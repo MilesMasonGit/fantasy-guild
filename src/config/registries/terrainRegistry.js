@@ -101,7 +101,7 @@ const FLOWERS = { blades: 0.06, cluster: 4, heights: [1, 2], tips: 0.25, shadow:
  *   (calibrated, `TerrainPatches`); with `rim`, each clump gets a darker rim and the ground round
  *   it a lighter fringe (`TerrainShade`), so it reads as worn into the ground.
  * - `band`: how the look shades its own edge where `against` (any other ground when absent)
- *   touches it: a `tint` mixed in by `amount`, as wide as the `widthTuning` slider (mat units).
+ *   touches it: a `tint` mixed in by `amount`, as wide as the look number `widthTuning` names (mat units).
  * - `fringe`: a different terrain written onto the neighbours, `widthTuning` wide: the beach the
  *   sea cuts into whatever land it meets, except the terrains in `except`.
  * - `margin`: the transition ground (`terrain`, {@link MUD_TERRAIN} or {@link SCREE_TERRAIN})
@@ -121,9 +121,9 @@ const FLOWERS = { blades: 0.06, cluster: 4, heights: [1, 2], tips: 0.25, shadow:
  * `grass` the body (each kind may have its own), `earth` the bare ground (null for none).
  * `earthShare` is how much wears bare before the grass reaches back in (about 58 % of it stays
  * bare at the meadow's `encroach`); `soft` how close the body's darker clumps come to its lighter
- * ones; `tint` the prototype's shade-pattern strength (the meadow's 0.06 is the slider's own).
+ * ones; `tint` the prototype's shade-pattern strength (the meadow's 0.06 is `patternStrength` itself).
  * `zones` lay its `kinds` along a noise of `cell` Token pixels, `stretch`ed along x and y: with
- * `sliders` the Tall and Dry sliders share three kinds out; else band `b` of the noise, cut at the
+ * `sliders` the look numbers `grassTall` and `grassDry` share three kinds out; else band `b` of the noise, cut at the
  * raw `cuts` (evenly, one band per `order` entry, when absent), is kind `order[b]`, and a `gap`
  * hands band `band` to kind `to` where a second noise of `cell` is under `cut` (a seam broken into
  * pieces). Each kind: how many stroke centres (`blades`, a chance per pixel) of `cluster` strokes,
@@ -151,8 +151,8 @@ const FLOWERS = { blades: 0.06, cluster: 4, heights: [1, 2], tips: 0.25, shadow:
  * (less within `taper` of the shore); `light` and `glintShare` the shallows' dithers (glints where the
  * noise is over `glint`), `deep` how much darker the deepest band is than the water's darkest tone.
  *
- * ⚠️ First values, retuned at the eye-check with the Playmat Tuner. The shoreline widths (the
- * tuning sliders) carry over from the 8-pixel ground set, where an art pixel was 4 units; the
+ * ⚠️ First values. The shoreline widths (`beachWidth`, `shallowsWidth`, `wetSandWidth`) carry
+ * over from the 8-pixel ground set, where an art pixel was 4 units; the
  * gravel share and the scatter are guesses.
  */
 export const LOOKS = deepFreeze({

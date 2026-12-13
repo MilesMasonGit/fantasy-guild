@@ -42,7 +42,7 @@ const R2_Y = 0.5698402909980532;
 /** Smoothstep, so noise cells blend into each other instead of meeting in creases. */
 const smooth = (t) => t * t * (3 - 2 * t);
 
-/** The clump size in plan pixels, from the slider's mat units. */
+/** The clump size in plan pixels, from `wearClump`'s mat units. */
 const clumpPx = () => Math.max(2, Math.round(tuning('wearClump') / PLAN_PIXEL_U));
 
 /**
@@ -185,7 +185,7 @@ export function spreadSamples(width, height, count, fn) {
 }
 
 /**
- * How much more (or less) a pixel wears than the average, from the "Wear in the middle" slider:
+ * How much more (or less) a pixel wears than the average, from `wearMiddle`:
  * 1 everywhere at 0; at 1, twice the average in the middle of the mat, none in its corners. Its
  * mean over the plan stays about 1, so a coverage still means that share of the ground.
  * `along[x]` and `down[y]` add up to the pixel's squared distance from the middle, as a share.
@@ -228,7 +228,7 @@ function thresholdFrom(quantiles, coverage) {
  * @returns {{mask: Uint8Array|null, worn: number[], thresholds: number[], cell: number}} `mask`
  *   is 1 where the pixel's look wears through (null when no look here wears), `worn` the same
  *   pixels as a list; `thresholds` the noise level below which each palette entry wears (before
- *   the "Wear in the middle" slider moves it per pixel); `cell` the coarse noise cell in pixels.
+ *   `wearMiddle` moves it per pixel); `cell` the coarse noise cell in pixels.
  */
 export function buildWearMask(pixels, ground, skip = null) {
     const { width, height, palette, at, present } = pixels;

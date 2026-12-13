@@ -9,8 +9,8 @@ import { logger } from '../../../utils/Logger.js';
 
 /**
  * The screen pass reads sheet pixels as numbers, so each sheet is decoded to RGBA bytes once, here,
- * and kept; its muted copy (about `brightness(0.85) saturate(0.7)`, the Playmat Tuner's Colour
- * sliders) is made once per pair of Colour values. ⚠️ The mute is baked into the bytes, never a CSS
+ * and kept; its muted copy (about `brightness(0.85) saturate(0.7)`: `muteBrightness`,
+ * `muteSaturation`) is made once per pair of those values. ⚠️ The mute is baked into the bytes, never a CSS
  * filter: a filter would make the ground a composited layer of its own (`MatPixelLayers.test.js`).
  *
  * Every sheet is loaded together (eight ground sheets and seven prop sheets, about 60 KB): the
@@ -90,7 +90,7 @@ export function loadGroundSheets() {
 }
 
 /**
- * A sheet's muted RGBA bytes, with the mute the Colour sliders say now. Null while it is not
+ * A sheet's muted RGBA bytes, with the mute the look numbers give now (a test may set them). Null while it is not
  * decoded, or if it would not load.
  *
  * @param {string} path  `sheetPath(id)` or `propSheetPath(id)`

@@ -12,7 +12,7 @@ import { tuning } from './terrain/playmatTuning.js';
  * the decoded sheets in; RGBA bytes out, one per ground pixel, for one `putImageData`.
  *
  * ⭐ **One ground pixel is a whole number of Token pixels on screen**: `pixel` of them across (the
- * Ground pixel size slider, {@link groundPixel}; 2 ships). The mat is scaled to the window by CSS
+ * look number `groundPixel`, {@link groundPixel}; 2 ships). The mat is scaled to the window by CSS
  * zoom, and Token art steps to a whole number of screen pixels per art pixel through it
  * (`boardScaleAt`, `TokenSprite.jsx`). The caller passes `unit = pixel × boardScaleAt(fit)`: a
  * ground pixel is that many mat units, so the zoom lands it on exactly
@@ -26,14 +26,14 @@ import { tuning } from './terrain/playmatTuning.js';
  * surface stops drawing them while the ground is drawn.
  */
 
-/** Token pixels across one ground pixel, from its slider: a whole number from 1 to 3. */
+/** Token pixels across one ground pixel: a whole number from 1 to 3. */
 export function groundPixel() {
     return Math.min(3, Math.max(1, Math.round(tuning('groundPixel')) || 1));
 }
 
 /**
  * The mat's darker rim (`docs/active/research/ground_gen/style5.py`, `rim`), as shares of its
- * width (the Rim width slider): the mat's own ground `1 - dark` as bright in a step `edge` of the
+ * width (`rimWidth`): the mat's own ground `1 - dark` as bright in a step `edge` of the
  * width deep, then `1 - dark × band` as bright to the full width, the line between ragged by up to
  * `rag` of the width either way on a noise of `cell` of it. The prototype's picture: 4 and 11 Token
  * pixels, 0.62 and 0.80 as bright, ragged by 3 on a noise of 14 / 3.
@@ -402,7 +402,7 @@ export function rimShade(mat, seed, { width, dark }) {
     return { at, reach };
 }
 
-/** The rim for this pass from its sliders, or null where it is off. */
+/** The rim for this pass from its look numbers, or null where it is off. */
 function rimOf(plan, grid, mat) {
     if (!(tuning('rimOn') > 0)) return null;
     const { at, reach } = rimShade(mat, plan.seed, { width: tuning('rimWidth'), dark: tuning('rimDark') });

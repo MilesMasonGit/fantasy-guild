@@ -40,7 +40,7 @@ import { tuning, CLEAN_LOOKS, cleanKeys } from './playmatTuning.js';
  * each pass took a half to twice as long again.
  */
 
-/** The rules every look shares and no slider moves, in the prototype's pixels. */
+/** The rules every look shares and no look number moves, in the prototype's pixels. */
 export const GRASS_RULES = Object.freeze({
     earthCell: 40, earthFineCell: 10, earthFine: 0.2,
     encroachCell: 9, encroachDepth: 2.2,
@@ -132,7 +132,7 @@ const BAR_COLOUR = Object.freeze({ LIGHT: 2, MID: 3, DARK: 4 });
  */
 const WIDE_BANK = Object.freeze({ cell: 9, wideCell: 22, bar: Object.freeze([2.1, 3.3]), outer: 0.35, speck: 0.16, light: 0.52, mud: 0.45 });
 
-/** The share of the prototype's tint the shade pattern's slider stands for: the meadow's. */
+/** The share of the prototype's tint `patternStrength` stands for: the meadow's. */
 const SLIDER_TINT = 0.06;
 
 /** The colours that keep out of the shade pattern: drawn flat in the prototype. */
@@ -374,7 +374,7 @@ export function cleanColour([r, g, b], [strength, hue, bright]) {
     return rgb.map(v => Math.round(clampByte(clampByte(grey + (v - grey) * strength) * bright)));
 }
 
-/** A look's Clean colours from its sliders, or null where they are off or it has none. */
+/** A look's Clean colours from its look numbers, or null where they are off or it has none. */
 export function cleanOf(lookId) {
     if (!(tuning('cleanOn') > 0) || !Object.prototype.hasOwnProperty.call(CLEAN_LOOKS, lookId)) return null;
     const keys = cleanKeys(lookId);
@@ -479,7 +479,7 @@ export function rulesOf(spec) {
 export const lookRules = (lookId) => rulesOf(generatedOf(lookId));
 
 /**
- * How strongly the shade pattern lights and darkens a look, against the slider: the meadow 1, the
+ * How strongly the shade pattern lights and darkens a look, against `patternStrength`: the meadow 1, the
  * forest 2 (the prototype's 0.12 against 0.06), the sea none.
  */
 export function shadeRatio(lookId) {
@@ -488,10 +488,10 @@ export function shadeRatio(lookId) {
 }
 
 /**
- * A look's colour table, indexed by {@link COLOUR}: `[r, g, b]` bytes, with the Ground strength
- * slider applied (every colour pulled toward the grey of the look's middle tone). Given the look's
+ * A look's colour table, indexed by {@link COLOUR}: `[r, g, b]` bytes, with `groundStrength`
+ * applied (every colour pulled toward the grey of the look's middle tone). Given the look's
  * id, its decorations quietened ({@link quietDecorations}) and its Clean colours ({@link cleanOf})
- * first, each by its sliders: the colours the screen draws.
+ * first, each by its look numbers: the colours the screen draws.
  *
  * @param {object} spec  `generatedOf(look)`
  * @param {{soft?: number, strength?: number, look?: string}} [options]  the body's softness (how far
@@ -587,8 +587,8 @@ export function drawsGenerated(lookId) {
 }
 
 /**
- * A look's noise cells in plan pixels (the prototype's pixels): the clumps from their slider's mat
- * units, the zones from the look's own cell times their slider (`zoneX` and `zoneY` stretched),
+ * A look's noise cells in plan pixels (the prototype's pixels): the clumps from `grassClump`'s mat
+ * units, the zones from the look's own cell times `grassZoneScale` (`zoneX` and `zoneY` stretched),
  * the mounds per kind.
  */
 export function grassCells(lookId) {
@@ -686,7 +686,7 @@ export function grassShapeAt(px, py, seed, lookId, levels) {
 }
 
 /**
- * Where the earth starts and, for a look whose zones follow the sliders, where they change,
+ * Where the earth starts and, for a look whose zones follow `grassTall` and `grassDry`, where they change,
  * calibrated on this Region's own noise: a share means that share of the ground (blended noise
  * piles up round the middle, so a fixed level would not). Other looks cut their zones where their
  * rules say, as the prototype did.
@@ -1052,8 +1052,8 @@ function shoreRow(ctx, look, py) {
 const POOL_TRIES = 4;
 
 /**
- * A look's lakes: `perFrame` of them in every prototype-sized piece of the plan (times the Sulphur
- * lakes slider), each somewhere on the mat away from its edge, a radius between the two given,
+ * A look's lakes: `perFrame` of them in every prototype-sized piece of the plan (times
+ * `groundLakes`), each somewhere on the mat away from its edge, a radius between the two given,
  * and none reaching into the `clear` circle (the Guild Hall's ring): a lake that finds no place
  * clear of it in a few tries is left out.
  *

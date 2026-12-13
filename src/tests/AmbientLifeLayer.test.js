@@ -25,7 +25,7 @@ const { AmbientLife, createGroundPictures } = await import('../ui/components/boa
  * ⭐ The ambient life's layers on the mat: a canvas per ground effect under every Token, the sky's
  * small sprites over them, each kept in the mat's own layer (T-145) and stepped on the shared
  * sprite clock, which stops while the window is hidden or minimised. Off under reduced motion,
- * and per effect by its Ground tuner switch and its drawing switch.
+ * and per effect by its drawing switch.
  */
 
 const h = React.createElement;

@@ -1,8 +1,8 @@
 // how long the ground's builds took: the perf build marks each
 
 /**
- * The ground is built in two stages (the plan, the screen pass), each a one-off on a travel, a load,
- * a tuning slider or a resize, never in a frame. Each is timed here: dev and perf builds leave a `performance.measure` per build
+ * The ground is built in two stages (the plan, the screen pass), each a one-off on a travel, a load
+ * or a resize, never in a frame. Each is timed here: dev and perf builds leave a `performance.measure` per build
  * (`fg-perf:ground-plan`, `fg-perf:ground-screen`) for the bench to read against the build bars
  * (terrain roadmap B3).
  */

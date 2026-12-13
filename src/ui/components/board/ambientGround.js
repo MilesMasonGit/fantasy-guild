@@ -65,7 +65,7 @@ export const SHIMMER = Object.freeze({
  * The gust (`gust9`): a band `width` mat units wide crossing the mat west to east at `speed` a
  * frame, its front ragged by `rag` either way on a noise of `cell`; every swaying grass piece in it
  * stands one ground pixel downwind, the colour under it showing where it stood, and springs back
- * as the band passes. Once in a while: the Ground tuner's Seconds between gusts.
+ * as the band passes. Once in a while: `ambientGustGap` seconds apart, about.
  */
 export const GUST = Object.freeze({ width: 104, rag: 60, cell: 60, speed: 20 });
 
