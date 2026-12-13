@@ -1,46 +1,16 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { prefersReducedMotion } from './fx/pixelSteps.js';
+import { phaseAfter, useCameraGlide, useCameraPhase } from '../../hooks/useCameraGlide.js';
 
 /** Where the camera is: on the mat, gliding up to the Hall's sky, on the sky, or gliding back down. */
 export const CAMERA = Object.freeze({ MAT: 'mat', TO_SKY: 'to-sky', SKY: 'sky', TO_MAT: 'to-mat' });
-
-/** One whole glide, mat to sky or back; turning back mid-glide takes the share of it left. */
-export const GLIDE_MS = 560;
-const GLIDE_EASING = 'cubic-bezier(0.65, 0, 0.35, 1)';
-/**
- * A fresh glide waits for frames to flow after the side just laid down: at least this many
- * frames, then one that follows the one before within the gap; at most this long.
- */
-export const SETTLE = Object.freeze({ frames: 4, gapMs: 50, maxMs: 1000 });
-/**
- * ⚠️ A hidden window draws no frames, so its glide never starts or reports done: a timer lands it
- * this long after a glide that has not started was asked for, or this much after the end of one
- * that has.
- */
-export const FIRST_FRAME_WAIT_MS = 2000;
-const GLIDE_SPARE_MS = 250;
-
-const isGliding = (phase) => phase === CAMERA.TO_SKY || phase === CAMERA.TO_MAT;
+const PLACES = Object.freeze({ near: CAMERA.MAT, toFar: CAMERA.TO_SKY, far: CAMERA.SKY, toNear: CAMERA.TO_MAT });
 
 /** Where the camera heads when the Hall opens (`open`) or closes; `still` is reduced motion. */
-export function cameraAfter(phase, open, still) {
-    if (open) {
-        if (phase === CAMERA.SKY || phase === CAMERA.TO_SKY) return still ? CAMERA.SKY : phase;
-        return still ? CAMERA.SKY : CAMERA.TO_SKY;
-    }
-    if (phase === CAMERA.MAT || phase === CAMERA.TO_MAT) return still ? CAMERA.MAT : phase;
-    return still ? CAMERA.MAT : CAMERA.TO_MAT;
-}
+export const cameraAfter = (phase, open, still) => phaseAfter(PLACES, phase, open, still);
 
-/** The vertical move in a computed `transform`, in px (0 for none). */
-export function translateYOf(transform) {
-    const m = /^matrix(3d)?\(([^)]+)\)$/.exec((transform || '').trim());
-    if (!m) return 0;
-    const v = m[2].split(',').map(Number);
-    const y = m[1] ? v[13] : v[5];
-    return Number.isFinite(y) ? y : 0;
-}
+/** The sky lies one column height above the mat. */
+const columnHeight = (camera) => camera.offsetHeight;
 
 /**
  * The camera over the mat's column: the Guild Hall's night sky lies above the wood table, one
@@ -69,112 +39,11 @@ export function translateYOf(transform) {
 export const HallCamera = ({ open, away = false, sky, hall, table, tableAnchor, children }) => {
     const cameraRef = useRef(null);
     const tableRef = useRef(null);
-    const glideRef = useRef(null);
-    const [phase, setPhase] = useState(open ? CAMERA.SKY : CAMERA.MAT);
-    const [seen, setSeen] = useState({ open, away });
-    if (seen.open !== open || seen.away !== away) {
-        setSeen({ open, away });
-        setPhase(p => (away && !open ? CAMERA.MAT : cameraAfter(p, open, prefersReducedMotion())));
-    }
+    const [phase, setPhase] = useCameraPhase(PLACES, open, away);
+    const { gliding, finish } = useCameraGlide({
+        places: PLACES, phase, setPhase, cameraRef, layerRef: tableRef, farBelow: false, lengthOf: columnHeight
+    });
 
-    const stopGlide = useCallback(() => {
-        const glide = glideRef.current;
-        if (!glide) return;
-        glideRef.current = null;
-        clearTimeout(glide.timer);
-        cancelAnimationFrame(glide.frame);
-        for (const anim of glide.anims) {
-            anim.onfinish = null;
-            anim.cancel();
-        }
-    }, []);
-
-    /** The glide in progress has arrived, or was skipped: rest where it was heading. */
-    const arrive = useCallback((glide) => {
-        if (glide && glideRef.current !== glide) return;
-        setPhase(p => (p === CAMERA.TO_SKY ? CAMERA.SKY : p === CAMERA.TO_MAT ? CAMERA.MAT : p));
-    }, []);
-
-    const finish = useCallback(() => {
-        if (glideRef.current) arrive(glideRef.current);
-    }, [arrive]);
-
-    useLayoutEffect(() => {
-        const el = cameraRef.current;
-        // At rest the rest style is committed already, so cancelling shows no in-between frame.
-        if (!el || !isGliding(phase)) {
-            stopGlide();
-            return;
-        }
-        const height = el.offsetHeight;
-        // Turning back: from where the camera is. A glide still waiting for its first frame has
-        // not moved it, so it turns back where it started, which is where the new glide ends.
-        const prior = glideRef.current;
-        const moving = !!prior?.anims.length;
-        const from = prior
-            ? (moving ? translateYOf(getComputedStyle(el).transform) : prior.from)
-            : (phase === CAMERA.TO_SKY ? 0 : height);
-        stopGlide();
-        const to = phase === CAMERA.TO_SKY ? height : 0;
-        const ms = height > 0 ? Math.round(GLIDE_MS * Math.min(1, Math.abs(to - from) / height)) : 0;
-        if (typeof el.animate !== 'function' || ms <= 0) {
-            arrive(null);
-            return;
-        }
-        const glide = { from, anims: [], timer: null, frame: 0 };
-        glideRef.current = glide;
-        const landBy = (wait) => {
-            clearTimeout(glide.timer);
-            glide.timer = setTimeout(() => arrive(glide), wait);
-        };
-        const start = () => {
-            if (glideRef.current !== glide) return;
-            // Started in the same frame, the two run from the same start time.
-            const keyframes = [{ transform: `translateY(${from}px)` }, { transform: `translateY(${to}px)` }];
-            const timing = { duration: ms, easing: GLIDE_EASING, fill: 'forwards' };
-            glide.anims = [el, tableRef.current].filter(Boolean).map(node => node.animate(keyframes, timing));
-            glide.anims[0].onfinish = () => arrive(glide);
-            landBy(ms + GLIDE_SPARE_MS);
-        };
-        if (moving) {
-            start();
-            return;
-        }
-        // ⚠️ A fresh glide starts once the side just laid down has been drawn and frames flow
-        // again. The frames after a mount can stall (on a session's first open of the Hall the
-        // browser readies the sky's new layers, ~0.3 s), and a glide started before that stall had
-        // run most of its course when the first frame after it showed. Until it starts, the camera
-        // holds where the glide starts.
-        landBy(FIRST_FRAME_WAIT_MS);
-        const asked = performance.now();
-        let seen = 0;
-        let last = null;
-        const settle = (t) => {
-            if (glideRef.current !== glide) return;
-            seen++;
-            const steady = last != null && t - last <= SETTLE.gapMs;
-            last = t;
-            if ((seen >= SETTLE.frames && steady) || t - asked >= SETTLE.maxMs) start();
-            else glide.frame = requestAnimationFrame(settle);
-        };
-        glide.frame = requestAnimationFrame(settle);
-    }, [phase, stopGlide, arrive]);
-
-    useEffect(() => stopGlide, [stopGlide]);
-
-    // A key finishes the glide; Escape on the way up is left to the Hall, which closes and turns
-    // the camera back from where it is.
-    useEffect(() => {
-        if (!isGliding(phase)) return undefined;
-        const onKey = (e) => {
-            if (e.key === 'Escape' && phase === CAMERA.TO_SKY) return;
-            finish();
-        };
-        window.addEventListener('keydown', onKey, true);
-        return () => window.removeEventListener('keydown', onKey, true);
-    }, [phase, finish]);
-
-    const gliding = isGliding(phase);
     const skySide = phase !== CAMERA.MAT;
     const matSide = phase !== CAMERA.SKY;
     // Mid-glide the camera and the backdrop hold where the glide starts until the animation takes

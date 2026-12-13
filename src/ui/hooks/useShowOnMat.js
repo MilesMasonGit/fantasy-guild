@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { EventBus, UI_LISTENER } from '../../systems/core/EventBus.js';
 import { UI_EVENTS } from '../../systems/core/engineEvents.js';
-import { GLIDE_MS } from '../components/board/HallCamera.jsx';
+import { GLIDE_MS } from './useCameraGlide.js';
 import { pulseSubjects } from '../components/notifications/bannerHighlight.js';
 
 /**

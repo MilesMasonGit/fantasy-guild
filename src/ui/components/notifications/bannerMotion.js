@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { prefersReducedMotion } from '../board/fx/pixelSteps.js';
-import { SETTLE } from '../board/HallCamera.jsx';
+import { SETTLE } from '../../hooks/useCameraGlide.js';
 import { animateFx, whenOver } from '../board/fx/oneShot.js';
 
 /**

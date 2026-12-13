@@ -554,8 +554,9 @@ Web Animations already running, and ParticleOverlay and camera glides (own rAF).
 What reads `isDrawingPaused()`: **`fx/oneShot.js` `animateFx`**, through which every one-shot Web
 Animation starts (effects, loot hops and slides, spawns, settles, the Hall's dip, the pickup
 flight), makes none while paused and returns null, which each caller takes as "draw nothing"
-(a test, `HiddenPageFx.test.js`, refuses `.animate(` anywhere else under `src/ui` but the two camera
-glides, which start only from a drawn frame and land by their own timer). ⚠️ Chrome holds every
+(a test, `HiddenPageFx.test.js`, refuses `.animate(` anywhere else under `src/ui` but the glide the
+two cameras share, `hooks/useCameraGlide.js`, which starts only from a drawn frame and lands by its
+own timer). ⚠️ Chrome holds every
 animation started in a hidden page, and the element it plays on, until the page draws again, even
 once the element is taken away and the animation cancelled (a layout read does not let them go
 either; measured in headless Chrome 156): a `bench:soak` heap snapshot after 20 minutes hidden held about

@@ -33,7 +33,7 @@ import { useShowOnMat } from '../ui/hooks/useShowOnMat.js';
 import { BannerStack } from '../ui/components/notifications/BannerStack.jsx';
 import { slidesBetween } from '../ui/components/notifications/bannerMotion.js';
 import { MAT_TOP_BAR_PX } from '../ui/components/board/MatTopBar.jsx';
-import { SETTLE } from '../ui/components/board/HallCamera.jsx';
+import { SETTLE } from '../ui/hooks/useCameraGlide.js';
 import * as fixtures from '../../bench/fixtures.mjs';
 
 /**

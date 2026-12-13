@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
 import { DeckDndProvider } from '../../dnd/DndKit.jsx';
 import { Board } from '../board/Board.jsx';
 import { useMatSize } from '../../hooks/useMatSize.js';
+import { useViewport } from '../../hooks/useViewport.js';
 
 /**
  * The zoom that makes a `natW` × `natH` mat cover a `vw` × `vh` screen, in the steps the mat zooms
@@ -10,17 +10,6 @@ import { useMatSize } from '../../hooks/useMatSize.js';
 export function coverZoom(vw, vh, natW, natH) {
     if (!vw || !vh || !natW || !natH) return 1;
     return Math.ceil(Math.max(vw / natW, vh / natH) * 100) / 100;
-}
-
-function useViewport() {
-    const read = () => ({ width: window.innerWidth || 0, height: window.innerHeight || 0 });
-    const [size, setSize] = useState(read);
-    useEffect(() => {
-        const onResize = () => setSize(read());
-        window.addEventListener('resize', onResize);
-        return () => window.removeEventListener('resize', onResize);
-    }, []);
-    return size;
 }
 
 /**

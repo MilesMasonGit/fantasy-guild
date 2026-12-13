@@ -18,6 +18,7 @@ import { SPRITE_INSET_PX, SPRITE_PX, STUB_PX } from '../notifications/stubGeomet
 import { POP_FONT, POP_MS, POP_TRAVEL_PX, popAt, popPictures, popText } from '../../utils/lootPop.js';
 import { FRAME_BAND_PX } from './PixelFrame.jsx';
 import { isDrawingPaused } from '../board/frameClock.js';
+import { prefersReducedMotion } from '../board/fx/pixelSteps.js';
 
 /** Gap between staggered particles from one collection burst. */
 const STAGGER_MS = 60;
@@ -361,8 +362,7 @@ class ParticleSystem {
         // ⚠️ No frames while drawing is paused: a booking would hold its stub's count back until the
         // window came back, and then every one would land at once.
         if (isDrawingPaused()) return;
-        if (typeof window !== 'undefined' &&
-            window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
+        if (prefersReducedMotion()) return;
         if (!refId) return;
 
         if (kind === 'token') return;

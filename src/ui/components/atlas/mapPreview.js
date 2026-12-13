@@ -8,6 +8,7 @@ import { sheetPath, propSheetPath } from '../../../config/registries/terrainRegi
 import { buildScreenPass, screenGrid } from '../board/groundScreen.js';
 import { mutedSheet, drawnSheet, groundSheetsReady, loadGroundSheets } from '../board/groundSheets.js';
 import { tokenSizeFor, TOKEN_SURFACE, TOKEN_SCALE } from '../base/TokenSprite.jsx';
+import { decodePixels } from '../../utils/decodePixels.js';
 
 /**
  * A tiny real map: the ground exactly as the mat will draw it once the plan is settled (the
@@ -155,33 +156,11 @@ const arts = new Map();
 const pending = new Map();
 const shrunk = new Map();
 
-function decode(path) {
-    return new Promise((resolve) => {
-        if (typeof Image === 'undefined' || typeof document === 'undefined') { resolve(null); return; }
-        const img = new Image();
-        img.onload = () => {
-            try {
-                const canvas = document.createElement('canvas');
-                canvas.width = img.naturalWidth;
-                canvas.height = img.naturalHeight;
-                const ctx = canvas.getContext('2d', { willReadFrequently: true });
-                ctx.drawImage(img, 0, 0);
-                const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
-                resolve({ width: canvas.width, height: canvas.height, data });
-            } catch {
-                resolve(null);
-            }
-        };
-        img.onerror = () => resolve(null);
-        img.src = path;
-    });
-}
-
 /** Decode a Token's art, once; resolves when it has settled. */
 export function loadArt(path) {
     if (!path || arts.has(path)) return Promise.resolve();
     if (!pending.has(path)) {
-        pending.set(path, decode(path).then((art) => {
+        pending.set(path, decodePixels(path).then((art) => {
             arts.set(path, art);
             pending.delete(path);
         }));

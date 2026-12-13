@@ -5,6 +5,7 @@ import { noiseWalker, drawsGenerated, grassColours, kindColour, COLOUR } from '.
 import { generatedOf, getLook, DEFAULT_LOOK, LAWN_TERRAIN } from '../../../../config/registries/terrainRegistry.js';
 import { TERRAIN } from '../../../../systems/atlas/TerrainMap.js';
 import { tuning } from './playmatTuning.js';
+import { seedOf } from '../fx/fxRandom.js';
 
 /**
  * Where two biomes' grounds meet (a forest's grass and a mountain's rock), the drawing blends them
@@ -98,10 +99,7 @@ export function blendStylesFor(a, b) {
 /** A pair's own number, the same whichever way round it is named. */
 function pairHash(a, b) {
     const [x, y] = pairOf(a, b);
-    let h = 0x811c9dc5;
-    const text = `${x}|${y}`;
-    for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
-    return h >>> 0;
+    return seedOf(`${x}|${y}`);
 }
 
 /**

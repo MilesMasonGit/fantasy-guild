@@ -1,13 +1,10 @@
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { prefersReducedMotion } from '../board/fx/pixelSteps.js';
-import { GLIDE_MS, SETTLE, FIRST_FRAME_WAIT_MS, translateYOf } from '../board/HallCamera.jsx';
+import { phaseAfter, useCameraGlide, useCameraPhase } from '../../hooks/useCameraGlide.js';
 
 /** Where the camera is: on the mat, panning down to the world map, on the map, or back up. */
 export const WORLD_CAMERA = Object.freeze({ MAT: 'mat', TO_WORLD: 'to-world', WORLD: 'world', TO_MAT: 'to-mat' });
-
-const GLIDE_EASING = 'cubic-bezier(0.65, 0, 0.35, 1)';
-const GLIDE_SPARE_MS = 250;
+const PLACES = Object.freeze({ near: WORLD_CAMERA.MAT, toFar: WORLD_CAMERA.TO_WORLD, far: WORLD_CAMERA.WORLD, toNear: WORLD_CAMERA.TO_MAT });
 
 /**
  * Whether the camera rests on the world map (true off any camera, as in a test): heavy drawing on
@@ -38,17 +35,8 @@ export function insetsOf(room, screen) {
     };
 }
 
-const isGliding = (phase) => phase === WORLD_CAMERA.TO_WORLD || phase === WORLD_CAMERA.TO_MAT;
-
 /** Where the camera heads when the map opens (`open`) or closes; `still` is reduced motion. */
-export function worldCameraAfter(phase, open, still) {
-    if (open) {
-        if (phase === WORLD_CAMERA.WORLD || phase === WORLD_CAMERA.TO_WORLD) return still ? WORLD_CAMERA.WORLD : phase;
-        return still ? WORLD_CAMERA.WORLD : WORLD_CAMERA.TO_WORLD;
-    }
-    if (phase === WORLD_CAMERA.MAT || phase === WORLD_CAMERA.TO_MAT) return still ? WORLD_CAMERA.MAT : phase;
-    return still ? WORLD_CAMERA.MAT : WORLD_CAMERA.TO_MAT;
-}
+export const worldCameraAfter = (phase, open, still) => phaseAfter(PLACES, phase, open, still);
 
 /**
  * The camera over the mat's room that pans down to the world map: the map lies below the mat, one
@@ -84,18 +72,11 @@ export const WorldCamera = ({ open, away = false, world, table, tableAnchor, chi
     const roomRef = useRef(null);
     const cameraRef = useRef(null);
     const layerRef = useRef(null);
-    const glideRef = useRef(null);
-    const [phase, setPhase] = useState(open ? WORLD_CAMERA.WORLD : WORLD_CAMERA.MAT);
-    const [seen, setSeen] = useState({ open, away });
-    if (seen.open !== open || seen.away !== away) {
-        setSeen({ open, away });
-        setPhase(p => (away && !open ? WORLD_CAMERA.MAT : worldCameraAfter(p, open, prefersReducedMotion())));
-    }
+    const [phase, setPhase] = useCameraPhase(PLACES, open, away);
     // Where the wood lies under the camera, so the moving copy lines up with the still one.
     const [woodAt, setWoodAt] = useState('0px 0px');
     const [insets, setInsets] = useState(NO_WORLD_INSETS);
 
-    const gliding = isGliding(phase);
     const worldSide = phase !== WORLD_CAMERA.MAT;
     const matSide = phase !== WORLD_CAMERA.WORLD;
     const back = phase === WORLD_CAMERA.TO_MAT;
@@ -123,107 +104,20 @@ export const WorldCamera = ({ open, away = false, world, table, tableAnchor, chi
         };
     });
 
-    const stopGlide = useCallback(() => {
-        const glide = glideRef.current;
-        if (!glide) return;
-        glideRef.current = null;
-        clearTimeout(glide.timer);
-        cancelAnimationFrame(glide.frame);
-        for (const anim of glide.anims) {
-            anim.onfinish = null;
-            anim.cancel();
-        }
-    }, []);
-
-    const arrive = useCallback((glide) => {
-        if (glide && glideRef.current !== glide) return;
-        setPhase(p => (p === WORLD_CAMERA.TO_WORLD ? WORLD_CAMERA.WORLD : p === WORLD_CAMERA.TO_MAT ? WORLD_CAMERA.MAT : p));
-    }, []);
-
-    const finish = useCallback(() => {
-        if (glideRef.current) arrive(glideRef.current);
-    }, [arrive]);
-
-    useLayoutEffect(() => {
-        const el = cameraRef.current;
-        if (!el || !isGliding(phase)) {
-            stopGlide();
-            return;
-        }
+    // A screen height while the map lies under the screen: the mat leaves the room wholly as the
+    // map arrives, and the two layers move as one. The moving wood is lined up first.
+    const glideLength = useCallback((camera) => {
         const anchor = tableAnchor?.current;
         if (anchor) {
             const a = anchor.getBoundingClientRect();
-            const b = el.parentElement.getBoundingClientRect();
+            const b = camera.parentElement.getBoundingClientRect();
             setWoodAt(`${Math.round(a.left - b.left)}px ${Math.round(a.top - b.top)}px`);
         }
-        // A screen height while the map lies under the screen: the mat leaves the room wholly as
-        // the map arrives, and the two layers move as one.
-        const layer = layerRef.current;
-        const height = layer && anchor ? anchor.offsetHeight : el.offsetHeight;
-        // Turning back: from where the camera is. A glide still waiting for its first frame has
-        // not moved it, so it turns back where it started.
-        const prior = glideRef.current;
-        const moving = !!prior?.anims.length;
-        const from = prior
-            ? (moving ? translateYOf(getComputedStyle(el).transform) : prior.from)
-            : (phase === WORLD_CAMERA.TO_WORLD ? 0 : -height);
-        stopGlide();
-        const to = phase === WORLD_CAMERA.TO_WORLD ? -height : 0;
-        const ms = height > 0 ? Math.round(GLIDE_MS * Math.min(1, Math.abs(to - from) / height)) : 0;
-        if (typeof el.animate !== 'function' || ms <= 0) {
-            arrive(null);
-            return;
-        }
-        const glide = { from, anims: [], timer: null, frame: 0 };
-        glideRef.current = glide;
-        const landBy = (wait) => {
-            clearTimeout(glide.timer);
-            glide.timer = setTimeout(() => arrive(glide), wait);
-        };
-        const start = () => {
-            if (glideRef.current !== glide) return;
-            // Started in the same frame, the two run from the same start time.
-            const keyframes = [{ transform: `translateY(${from}px)` }, { transform: `translateY(${to}px)` }];
-            const timing = { duration: ms, easing: GLIDE_EASING, fill: 'forwards' };
-            glide.anims = [el, layerRef.current].filter(Boolean).map(node => node.animate(keyframes, timing));
-            glide.anims[0].onfinish = () => arrive(glide);
-            landBy(ms + GLIDE_SPARE_MS);
-        };
-        if (moving) {
-            start();
-            return;
-        }
-        // ⚠️ As the Hall's glide: a fresh glide starts once the side just laid down has been
-        // drawn and frames flow again (the map's first picture takes a moment to build), so it
-        // does not run most of its course before the first frame shows.
-        landBy(FIRST_FRAME_WAIT_MS);
-        const asked = performance.now();
-        let count = 0;
-        let last = null;
-        const settle = (time) => {
-            if (glideRef.current !== glide) return;
-            count++;
-            const steady = last != null && time - last <= SETTLE.gapMs;
-            last = time;
-            if ((count >= SETTLE.frames && steady) || time - asked >= SETTLE.maxMs) start();
-            else glide.frame = requestAnimationFrame(settle);
-        };
-        glide.frame = requestAnimationFrame(settle);
-    }, [phase, stopGlide, arrive, tableAnchor]);
-
-    useEffect(() => stopGlide, [stopGlide]);
-
-    // A key finishes the glide; Escape on the way down is left to the map, which closes and turns
-    // the camera back from where it is.
-    useEffect(() => {
-        if (!isGliding(phase)) return undefined;
-        const onKey = (e) => {
-            if (e.key === 'Escape' && phase === WORLD_CAMERA.TO_WORLD) return;
-            finish();
-        };
-        window.addEventListener('keydown', onKey, true);
-        return () => window.removeEventListener('keydown', onKey, true);
-    }, [phase, finish]);
+        return layerRef.current && anchor ? anchor.offsetHeight : camera.offsetHeight;
+    }, [tableAnchor]);
+    const { gliding, finish } = useCameraGlide({
+        places: PLACES, phase, setPhase, cameraRef, layerRef, farBelow: true, lengthOf: glideLength
+    });
 
     const worldScreen = (
         <ArrivedContext.Provider value={phase === WORLD_CAMERA.WORLD}>

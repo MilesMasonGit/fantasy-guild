@@ -254,11 +254,11 @@ describe('nothing is made while drawing is paused', () => {
 
 describe('⚠️ every one-shot animation in the game starts through animateFx', () => {
     /**
-     * The only `.animate(` calls allowed under `src/ui`: `animateFx` itself, and the two camera
-     * glides, which start only from a drawn frame (or turning back a glide already running) and are
-     * landed by a timer of their own.
+     * The only `.animate(` calls allowed under `src/ui`: `animateFx` itself, and the glide the two
+     * cameras share, which starts only from a drawn frame (or turning back a glide already running)
+     * and is landed by a timer of its own.
      */
-    const ALLOWED = [/fx[\\/]oneShot\.js$/, /board[\\/]HallCamera\.jsx$/, /atlas[\\/]WorldCamera\.jsx$/];
+    const ALLOWED = [/fx[\\/]oneShot\.js$/, /hooks[\\/]useCameraGlide\.js$/];
     const files = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap(d => {
         const p = path.join(dir, d.name);
         return d.isDirectory() ? files(p) : (/\.(jsx?|tsx?)$/.test(d.name) ? [p] : []);

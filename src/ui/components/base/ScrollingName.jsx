@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { cn } from '../../utils/cn.js';
 import { animateFx } from '../board/fx/oneShot.js';
+import { prefersReducedMotion } from '../board/fx/pixelSteps.js';
 
 /**
  * One line of text that may be cut short: at rest it is cut with an ellipsis; while hovered, and
@@ -51,14 +52,6 @@ export function scrollPlan(overPx) {
     };
 }
 
-const lessMotion = () => {
-    try {
-        return !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-    } catch {
-        return false;
-    }
-};
-
 /** How far past its room the text runs, px (0 when it fits). */
 const overflowOf = (el) => Math.max(0, (el.scrollWidth || 0) - (el.clientWidth || 0));
 
@@ -91,7 +84,7 @@ function useScrollOnHover(ref, hoverOn) {
             // The ellipsis would ride along with the text; a transform needs a box to move.
             el.style.textOverflow = 'clip';
             text.style.display = 'inline-block';
-            anim = lessMotion() ? null : animateFx(text, plan.keyframes, { duration: plan.duration, iterations: Infinity });
+            anim = prefersReducedMotion() ? null : animateFx(text, plan.keyframes, { duration: plan.duration, iterations: Infinity });
             if (anim) {
                 el.dataset.scrollName = 'moving';
                 return;

@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
 import { useOptionalImage } from '../../hooks/useOptionalImage.js';
+import { useViewport } from '../../hooks/useViewport.js';
 import { PixelFrame, FRAME_KIND } from '../base/PixelFrame.jsx';
 import { cn } from '../../utils/cn.js';
 import { t } from '../../../i18n/index.js';
@@ -7,17 +7,6 @@ import {
     TITLE_LOGO_SRC, TITLE_PAINTING_SRC, TITLE_BANNER_SIZE, titleBannerSrc,
     TITLE_LOOK, DEFAULT_TITLE_LOOK, coverScale, fitScale
 } from './titleArt.js';
-
-function useViewport() {
-    const read = () => ({ width: window.innerWidth || 0, height: window.innerHeight || 0 });
-    const [size, setSize] = useState(read);
-    useEffect(() => {
-        const onResize = () => setSize(read());
-        window.addEventListener('resize', onResize);
-        return () => window.removeEventListener('resize', onResize);
-    }, []);
-    return size;
-}
 
 /** `art` drawn to cover a `box` at {@link coverScale}, centred across and at `focusY` down, cropped. */
 const CoverPicture = ({ art, box, focusY = 0.5, minScale = 1, className, style }) => {

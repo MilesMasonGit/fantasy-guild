@@ -2,7 +2,7 @@
 
 import { PLAN_PIXEL_U, distanceFields } from './TerrainLattice.js';
 import { spreadSamples, CALIBRATION_SAMPLES } from './TerrainPatches.js';
-import { generatedOf, DEFAULT_LOOK } from '../../../../config/registries/terrainRegistry.js';
+import { generatedOf, DEFAULT_LOOK, hlsToRgb, rgbToHls } from '../../../../config/registries/terrainRegistry.js';
 import { STYLE, STYLE_TERRAIN, hash32 } from '../../../../systems/atlas/WaterShapes.js';
 import { tuning, CLEAN_LOOKS, cleanKeys } from './playmatTuning.js';
 
@@ -264,36 +264,6 @@ export function noiseWalker(width, height, seed, cellX, cellY, channel) {
 
 // ---------------------------------------------------------------------------------------------
 // Colour
-
-/** `colorsys.hls_to_rgb`, so a ramp comes out as the prototype's does. */
-function hlsToRgb(h, l, s) {
-    if (s === 0) return [l, l, l];
-    const m2 = l <= 0.5 ? l * (1 + s) : l + s - l * s;
-    const m1 = 2 * l - m2;
-    const v = (hue) => {
-        const t = ((hue % 1) + 1) % 1;
-        if (t < 1 / 6) return m1 + (m2 - m1) * t * 6;
-        if (t < 0.5) return m2;
-        if (t < 2 / 3) return m1 + (m2 - m1) * (2 / 3 - t) * 6;
-        return m1;
-    };
-    return [v(h + 1 / 3), v(h), v(h - 1 / 3)];
-}
-
-/** `colorsys.rgb_to_hls`. */
-function rgbToHls(r, g, b) {
-    const max = Math.max(r, g, b);
-    const min = Math.min(r, g, b);
-    const l = (max + min) / 2;
-    if (max === min) return [0, l, 0];
-    const range = max - min;
-    const s = l <= 0.5 ? range / (max + min) : range / (2 - max - min);
-    const rc = (max - r) / range;
-    const gc = (max - g) / range;
-    const bc = (max - b) / range;
-    const h = r === max ? bc - gc : g === max ? 2 + rc - bc : 4 + gc - rc;
-    return [(((h / 6) % 1) + 1) % 1, l, s];
-}
 
 /** A channel as a byte, as the prototype's `int(v * 255)` and PIL's clamp make it. */
 const byte = (v) => Math.min(255, Math.max(0, Math.floor(v * 255)));
