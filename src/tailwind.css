@@ -1,42 +1,5 @@
 @import "tailwindcss";
 
-/* SilkPixel Composite Font (Pixelify Sans letters + Silkscreen numbers)
-   Self-hosted from /public/fonts — see the FONTS block in src/styles/main.css.
-   Do not reintroduce fonts.gstatic.com URLs here.
-
-   NOTE: this is a duplicate of the SilkPixel declaration in main.css, and the
-   two disagree on size-adjust (88% here, 110% there). main.css currently wins
-   the cascade, so 88% is dead in practice; it is kept verbatim only to avoid a
-   silent visual change. The duplication should be resolved separately. */
-@font-face {
-  font-family: 'SilkPixel';
-  font-style: normal;
-  font-weight: 400;
-  src: url(/fonts/pixelify-sans-latin-400-normal.woff2) format('woff2');
-}
-@font-face {
-  font-family: 'SilkPixel';
-  font-style: normal;
-  font-weight: 700;
-  src: url(/fonts/pixelify-sans-latin-700-normal.woff2) format('woff2');
-}
-@font-face {
-  font-family: 'SilkPixel';
-  font-style: normal;
-  font-weight: 400;
-  src: url(/fonts/silkscreen-latin-400-normal.woff2) format('woff2');
-  unicode-range: U+0030-0039; /* digits 0-9 */
-  size-adjust: 88%;           /* scales down Silkscreen digits to match Pixelify cap-heights */
-}
-@font-face {
-  font-family: 'SilkPixel';
-  font-style: normal;
-  font-weight: 700;
-  src: url(/fonts/silkscreen-latin-400-normal.woff2) format('woff2');
-  unicode-range: U+0030-0039; /* digits 0-9 */
-  size-adjust: 88%;
-}
-
 @theme {
   /* Colors - Base Hierarchy */
   --color-gi-base: #0a0a0a;
@@ -91,14 +54,11 @@
   --color-ui-ink: #3b2614;
 
   /* Older colour names (mapped to the GI typography colours) */
-  --color-bg-primary: var(--color-gi-base);
-  --color-bg-secondary: #141414;
   --color-bg-tertiary: #1f1f1f;
   --color-bg-panel: var(--color-gi-surface);
   --color-bg-card: var(--color-gi-surface);
   --color-bg-card-hover: var(--color-gi-surface-hover);
 
-  --color-accent-primary: var(--color-gi-primary);
   --color-accent-primary-hover: #f3f4f6;
 
   --color-success: var(--color-gi-success);
@@ -194,39 +154,6 @@
   --z-dev-tools: 9999;        /* the QA panel, tuners, FPS counter */
   --z-dev-modal: 99999;       /* dev windows: the Animation Studio */
   --z-tooltip: 100000;        /* the shared Tooltip: over everything */
-}
-
-/* Custom Global Layer */
-@layer base {
-  body {
-    @apply bg-gi-base text-gi-text font-base;
-    /* No font-size here: main.css's unlayered body rule sets it (--font-size-base) and wins. */
-    -webkit-font-smoothing: none;
-    -moz-osx-font-smoothing: none;
-    font-smooth: never;
-    text-rendering: optimizeSpeed;
-  }
-
-  /* Support for player-chosen font overrides */
-  body[data-font="silkpixel"] {
-    font-family: var(--font-silkpixel);
-  }
-
-  body[data-font="pixel"] {
-    font-family: var(--font-pixel);
-  }
-
-  body[data-font="mono"] {
-    font-family: var(--font-mono);
-  }
-
-  body[data-font="sans"] {
-    font-family: var(--font-inter);
-  }
-
-  body[data-font="silkscreen"] {
-    font-family: var(--font-silkscreen);
-  }
 }
 
 /* Glassmorphism Classes */
@@ -463,9 +390,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ui-shine:hover:not(:disabled)::before { animation: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
   .ui-shine-once::before { animation: none; }
 }
 
