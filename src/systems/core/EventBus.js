@@ -1,8 +1,8 @@
 /**
  * EventBus - Central pub/sub system for game events.
  *
- * Events are for NOTIFICATIONS and SIDE EFFECTS, not core game logic.
- * Systems publish events after state changes; UI subscribes to update.
+ * Systems publish events after state changes. Engine listeners always run (some drive rules);
+ * `UI_LISTENER` ones are skipped while the bus is quiet (a catch-up).
  */
 
 /**

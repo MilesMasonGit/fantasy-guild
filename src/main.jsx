@@ -51,13 +51,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Art preload runs concurrently with engine setup; the React mount below
     // gates on the critical subset so first paint never shows sprite pop-in.
     const artReady = preloadGameArt();
-    // Wave 5: which sprites have a generated hard shadow and outlines
+    // Which sprites have a generated hard shadow and outlines
     // (`scripts/spriteFx.mjs`). A small file; failure only means no effects.
     const fxReady = loadSpriteFxManifest();
 
     // 2. Initialize Core Management Layers
     // SettingsManager must load stored settings BEFORE SaveManager reads the
-    // autosave interval from it (CR-004).
+    // autosave interval from it.
     SettingsManager.init();
     bootMark('settings');
     SaveManager.init();
@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         logger.info('main', 'React UI Engine online.');
     }
 
-    // Perf harness (round-3 review, P3): `window.__perf`, the Perf HUD and
+    // Perf harness: `window.__perf`, the Perf HUD and
     // `?stress=<name>`. Dev and perf builds only — a normal production build drops this line
     // and the whole of src/ui/dev/perf with it.
     if (import.meta.env.DEV || import.meta.env.MODE === 'perf') {

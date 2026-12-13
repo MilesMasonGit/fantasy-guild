@@ -7,8 +7,8 @@ import { MAX_SKILL_LEVEL } from '../../utils/XPCurve.js';
 import { stationSkillOf } from '../effects/statements.js';
 
 /**
- * Where Summoned worker content is written in a way that cannot work, or against the owner's
- * rulings for summons (gathering only, one trait each): a summon with no skill, a skill the game
+ * Where Summoned worker content is written in a way that cannot work, or against the
+ * rules for summons (gathering only, one trait each): a summon with no skill, a skill the game
  * lacks or one that is not gathering, a level out of range, a trait or copied enemy that does not exist, a
  * summon no Summoning recipe calls, a recipe calling one outside Summoning or making something
  * besides, and a Circle setting on a Token that does not work as Summoning.

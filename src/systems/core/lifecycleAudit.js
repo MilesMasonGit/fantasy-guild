@@ -506,7 +506,7 @@ export function auditLifecycleBlocks({ tokens: tokenInput, items: itemInput, rec
             }
         }
 
-        // ── a blessing on a Token that is not a shrine: Faith's are effects no building gives (owner, 2026-11-25) ──
+        // ── a blessing on a Token that is not a shrine: Faith's are effects no building gives ──
         if (def.shrine === undefined || def.shrine === null) {
             const blessings = [...new Set(statementsOf(def)
                 .map((st) => getPaletteEntry(st?.payload?.type))

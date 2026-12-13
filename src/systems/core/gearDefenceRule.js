@@ -16,7 +16,7 @@ import { EFFECT_TYPES, TARGET_CATEGORIES } from '../effects/constants.js';
  *
  * ⚠️ Kept free of the registries: the CMS imports it and hands in its own workspace.
  *
- * **The best stack** (owner: no resistance cap, small numbers instead): for each damage type, the
+ * **The best stack** (no resistance cap: small numbers instead): for each damage type, the
  * most a hero could resist wearing the best piece the content has in every place gear
  * goes (a hat, a chest, two trinkets, one weapon and one off-hand item or tool, or a two-handed
  * weapon) plus every milestone perk (a hero at 99 holds them all). A piece counts its own lines and

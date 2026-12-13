@@ -9,7 +9,7 @@ import { hasCatchPools } from '../../config/registries/catchPools.js';
  * `Charges.isUnlimited`), the content audit (`lifecycleAudit`) and the CMS Token editor, so all of
  * them name the same Tokens.
  *
- * Owner rulings (2026-10-24): stations never wear out, like gear; supports never wear out either:
+ * Stations never wear out, like gear; supports never wear out either:
  * build once, help forever. So a Token of either kind is unlimited whatever charges its type
  * authors or a saved copy holds.
  *
@@ -23,12 +23,12 @@ import { hasCatchPools } from '../../config/registries/catchPools.js';
  * * **A gathering node**, aura or not: a Token whose own work cycle makes something from nothing
  *   (a vein, a tree, a bush). Its charges are what is gathered, not wear (the Blackberry Bush's
  *   bonus drops to its neighbours do not make its berries endless), and only its own gathering
- *   spends them: help is free (owner, 2026-10-24), so nothing beside it wears it.
+ *   spends them: help is free, so nothing beside it wears it.
  * * **An enemy**: one use whatever it authors ({@link ENEMY_USES}): its kill clears it.
  * * A Token whose rules reach only itself, or fire on a moment (a triggered rule's charge cost is
  *   an authored price, not wear), and everything else with no help rule.
  *
- * ## Water never runs out (owner, 2026-10-24, brief 230 S5)
+ * ## Water never runs out
  * A Token with catch pools (`catchPools.js`) is fished, not used up: unlimited like a station.
  *
  * ⚠️ The definition must be **expanded** (its effect references resolved into statements): a

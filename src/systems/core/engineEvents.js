@@ -76,7 +76,7 @@ export const ENGINE_EVENTS = Object.freeze({
     HERO_LEVELED: 'hero_leveled',
     /** A hero arrived at a Token to work it. Payload: `{ heroId, instanceId, typeId }` (`instanceId` null when none). */
     HERO_DEPLOYED: 'hero_deployed',
-    /** A hero's HP reached zero. Payload: `{ heroId, cause }` ('effect' | 'status' | …). */
+    /** A hero's HP reached zero. Payload: `{ heroId, cause: 'effect' }`. */
     HERO_DOWNED: 'hero_downed',
     /** Payload: `{ heroId, heroName, recoveredHp }`. */
     HERO_RECOVERED: 'hero_recovered',
@@ -89,7 +89,7 @@ export const ENGINE_EVENTS = Object.freeze({
     INVENTORY_UPDATED: 'inventory_updated',
     /** The guild's coins changed. Payload: `{ coins, added }` (`added` below 0 for a spend). */
     COINS_UPDATED: 'coins_updated',
-    /** Items did not fit in the Bank. Payload: `{ itemId, amount }`. */
+    /** Items did not fit in the Bank. Payload: `{ itemId, amount, reason: 'slots' | 'stack' }`. */
     INVENTORY_OVERFLOW: 'inventory_overflow',
     /**
      * The Bank has no room for an item, so it waits on the mat. Payload: `{ itemId }`. Said once

@@ -11,9 +11,7 @@ import { MAT_STEPS } from '../config/matSize.js';
  * changed, so it only moves when saves genuinely break.
  *
  * A save of an older schema version is refused, never migrated: the slot screen marks it
- * (`SaveSlotHelper.getSlotInfo`'s `outdated`). The last bump: Tokens stand
- * edges touching, 128 u apart at the closest, and an older board holds them
- * closer.
+ * (`SaveSlotHelper.getSlotInfo`'s `outdated`).
  */
 export const GAME_VERSION = '0.8.2';
 

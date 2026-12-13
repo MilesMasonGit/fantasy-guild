@@ -6,8 +6,9 @@ import { logger } from '../../utils/Logger.js';
  */
 
 /**
- * Art that must be ready before the game shows itself: the playmat, tokens,
- * hero portraits and UI icons (the first screens the player sees).
+ * Art that must be ready before the game shows itself: the playmat, tokens and
+ * hero portraits (the first screens the player sees). No `assets/icon/` folder
+ * exists, so UI icons (`assets/ui/`) are not gated.
  */
 const CRITICAL_RE = /^assets\/(playmat|tokens|heroes|icon)\//;
 

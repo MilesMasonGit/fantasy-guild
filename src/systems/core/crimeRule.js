@@ -4,7 +4,7 @@ import { HIDEOUT_KIND, CAUGHT_DEFAULTS } from '../../config/registries/crime.js'
 import { stationKindOf } from '../effects/statements.js';
 
 /**
- * Where Crime content is written in a way that cannot work (brief 810 K4): a steal table on a Token
+ * Where Crime content is written in a way that cannot work: a steal table on a Token
  * that is no enemy, or on an enemy only a boss camp spawns (bosses are never robbed); a steal line
  * naming no item or one the game lacks, or a Token (a theft never makes one); a Crime level or XP
  * that is not a number the game reads; a caught curve on a Token that is no Hideout, or one out of

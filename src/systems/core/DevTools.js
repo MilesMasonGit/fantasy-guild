@@ -1,4 +1,4 @@
-// Developer tools: engine-side helpers behind the QA panel (`ui/components/TestDashboard.jsx`),
+// Developer tools: engine-side helpers behind the QA panel's tools (`ui/dev/qaTools.js`),
 // kept out of the component so they can be unit-tested and called from the console.
 
 import { InventoryManager } from '../inventory/InventoryManager.js';
@@ -8,9 +8,8 @@ import { addCoins } from '../inventory/Coins.js';
 import { COIN_ITEM_ID } from '../../config/registries/coinCosts.js';
 
 /**
- * Every live item id, sorted. Only `item_*` ids: the registry also holds
- * legacy ids without the prefix, which mask data bugs and are not what a test
- * should use.
+ * Every live item id, sorted. Only `item_*` ids: test fixtures register other
+ * ids, and the QA panel offers only real items.
  * @returns {string[]}
  */
 export function listGivableItemIds() {
@@ -50,9 +49,9 @@ export function giveItem(itemId, amount, { inventory = InventoryManager } = {}) 
 }
 
 /**
- * Live Spawner counts for the QA panel, as `[{ id, kind, count, cap }]`: one row per spawner on the
- * mat (`id` its instance id, `kind` its name and whether it counts its reach or its own). Empty
- * when there are no spawners, and the panel shows "No spawners yet".
+ * Live Spawner counts, as `[{ id, kind, count, cap }]`: one row per spawner on the mat (`id` its
+ * instance id, `kind` its name and whether it counts its reach or its own). Empty when there are no
+ * spawners. Only tests read it.
  * @returns {Array<{ id: string, kind: string, count: number, cap: number }>}
  */
 export function getSpawnerKindCounts() {

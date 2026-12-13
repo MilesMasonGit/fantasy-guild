@@ -229,7 +229,7 @@ class AudioSystemClass {
     }
 
     /**
-     * Plays a global SFX regardless of hover state
+     * Play one sound effect, a pool's variant picked by number or at random.
      * @param {string} clipName 
      * @param {object} [options]
      */

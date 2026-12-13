@@ -172,9 +172,9 @@ function auditTokens(out) {
             checkRef(out, where, 'item', input?.itemId, 'An ingredient it consumes');
         }
         for (const output of def.config?.outputs || []) {
-            // An output pays in an item OR in currency — never both,
-            // never neither. A row with neither is an authoring slip that reads
-            // as a real payout and quietly produces nothing.
+            // An output names an item (a currency row is retired: nothing pays it).
+            // A row with neither is an authoring slip that reads as a real payout
+            // and quietly produces nothing.
             if (!output?.itemId && !output?.currency) {
                 out.push(finding(where, 'has an output row that names neither an item nor a currency, so it produces nothing'));
                 continue;
