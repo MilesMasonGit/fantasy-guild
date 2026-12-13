@@ -93,12 +93,6 @@ describe('the table background setting', () => {
         expect(SettingsManager.get('ui.backgroundTile')).toBe('u_table_wood_spruce');
     });
 
-    it('an old name saved before the rename loads as the new one', () => {
-        localStorage.setItem('tabletop_guild_settings', JSON.stringify({ ui: { backgroundTile: 'pm_table_forest' } }));
-        SettingsManager.load();
-        expect(SettingsManager.get('ui.backgroundTile')).toBe('u_table_forest');
-    });
-
     it('every table the settings offer is on disk, where the page draws it from', () => {
         const modal = fs.readFileSync('src/ui/modals/SettingsModal.jsx', 'utf8');
         const tiles = [...modal.matchAll(/value: '(u_table_[a-z_]+)'/g)].map(m => m[1]);

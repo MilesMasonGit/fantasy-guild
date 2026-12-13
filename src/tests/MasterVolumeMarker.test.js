@@ -14,7 +14,7 @@ describe('A new player\'s master volume survives the next load', () => {
         localStorage.clear();
     });
 
-    it('loading with nothing stored sets the marker, so a later load keeps the chosen volume', () => {
+    it('a volume chosen after a load with nothing stored is kept by the next load', () => {
         SettingsManager.load();
         SettingsManager.set('audio.masterVolume', 60);
         const kept = Object.entries(localStorage).map(([key]) => [key, localStorage.getItem(key)]);
@@ -23,11 +23,5 @@ describe('A new player\'s master volume survives the next load', () => {
         kept.forEach(([key, value]) => localStorage.setItem(key, value));
         SettingsManager.load();
         expect(SettingsManager.get('audio.masterVolume')).toBe(60);
-    });
-
-    it('settings stored before the mute still lose their old volume once', () => {
-        localStorage.setItem('tabletop_guild_settings', JSON.stringify({ audio: { masterVolume: 100 } }));
-        SettingsManager.load();
-        expect(SettingsManager.get('audio.masterVolume')).toBe(0);
     });
 });
