@@ -178,6 +178,7 @@ export const EntityRibbon = ({
             )}
             data-tip={tipText}
         >
+            {/** The sprite box: 32 px, doubled on hover (`group-hover:scale-[2]`) over the row. */}
             <div
                 className={cn(
                     sizeConfig.box,

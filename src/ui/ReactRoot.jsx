@@ -338,8 +338,11 @@ const ReactRoot = () => {
                         <ErrorBoundary label="ArrivalCard" corner="bottom-center"><ArrivalCard /></ErrorBoundary>
                         </div>
                         {/**
-                         * The foot of the screen, under both sides of the camera (on every screen,
-                         * the Guild Hall's included), one row: the Controls button (Demolish, Search),
+                         * The hero bar, under both sides of the camera: on every screen, the
+                         * Guild Hall's included.
+                         */}
+                        {/**
+                         * The foot of the screen, one row: the Controls button (Demolish, Search),
                          * the mat's only, then the hero bar in the rest. ⚠️ On the left it starts
                          * where the column does, at the resting orbs' edge, so the Controls can line
                          * up with the mat however near it comes; with the menu on the right it is
@@ -398,6 +401,7 @@ const ReactRoot = () => {
                      * board column, because it has to reach across the notifications
                      * column, which the board column does not contain.
                      */}
+                    {/** Perf HUD commit counting, dev only. */}
                     {drawersDrawn && <ErrorBoundary label="BankDrawer" corner={drawerCorner}>
                         <PerfProfiler id="Drawer">
                             <BankDrawer drawer={ui.drawer} menuRight={menuRight} />

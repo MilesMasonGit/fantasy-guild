@@ -49,6 +49,7 @@ export const BubbleMenu = ({ ui, side = 'left', limesScreens }) => {
             }}
         >
             <Bubble id="guild-bubble-target" icon={Castle} label="Guild Hall" color="purple" side={side} active={nav.isActive('guild')} onClick={() => nav.toggle('guild')} />
+            {/** No Heroes bubble: the Hero Dock is always on screen. */}
             <Bubble id="bank-bubble-target" icon={Landmark} label="Item Bank" color="yellow" side={side} active={nav.isActive('bank')} onClick={() => nav.toggle('bank')} />
             {/**
              * The Shop: the one menu that is deliberately off-board. The design's rule is not

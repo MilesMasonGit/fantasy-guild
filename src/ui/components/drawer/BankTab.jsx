@@ -276,6 +276,10 @@ export const BankTab = ({ title, onClose, closeLabel }) => {
                 onSold={sellSelected}
             />
 
+            {/**
+             * No Upkeep toggle: the Upkeep Summary lives on the mat's top bar, so the Bank
+             * shows its items only.
+             */}
             {/* Compact reorderable list — the list is the "append here" target;
                 tiles are reorder targets nested inside it. */}
             {/* The game's arrows, not a scrollbar; a tile scrolled out of the list is no drop target (`DndKit`). */}
