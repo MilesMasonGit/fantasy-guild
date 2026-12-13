@@ -378,7 +378,7 @@ export const KIT_BIOME = Object.freeze({
     riverside: 'coast'
 });
 
-export const DEFAULT_BIOME = 'meadow';
+const DEFAULT_BIOME = 'meadow';
 
 /** The ground a kit stands on: a cell's mat's biome (`cellMat.js`), and the ledger's for its wedges. */
 export function kitBiome(tables, kitId) {

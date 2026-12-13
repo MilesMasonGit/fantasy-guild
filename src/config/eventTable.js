@@ -73,7 +73,7 @@ function words(list) {
 }
 
 /** One row as the game reads it, from whatever the file holds under `id`; null when unusable. */
-export function normaliseEvent(id, raw) {
+function normaliseEvent(id, raw) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
     const key = String(raw.id || id || '').trim();
     if (!key) return null;

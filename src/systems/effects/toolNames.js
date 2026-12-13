@@ -11,7 +11,7 @@ import { foundationTierOf } from '../../config/registries/tokenConstants.js';
  */
 
 /** `fishing_net` → `fishing net`. */
-export const tagWords = (tag) => String(tag || '').replace(/_/g, ' ').trim();
+const tagWords = (tag) => String(tag || '').replace(/_/g, ' ').trim();
 
 /** "a" or "an", for the phrase that follows it. */
 export const articleOf = (phrase) => (/^[aeiou]/i.test(String(phrase || '')) ? 'an' : 'a');

@@ -87,7 +87,7 @@ export function spawnerOf(instanceId) {
  * The nearest live spawner whose family holds `typeId`, measured from `point`,
  * or null. Ties go to the earlier arrival.
  */
-export function nearestFamilySpawner(typeId, point) {
+function nearestFamilySpawner(typeId, point) {
     let best = null;
     let bestD = Infinity;
     for (const s of BoardState.tokens()) {

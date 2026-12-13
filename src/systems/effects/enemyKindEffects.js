@@ -21,7 +21,7 @@ import { enemyNumbers } from '../combat/CombatFormulas.js';
  */
 
 /** The aggregator source an enemy's kinds are registered under: one per fight, replaced whole. */
-export const KINDS_SOURCE = 'enemy:kinds';
+const KINDS_SOURCE = 'enemy:kinds';
 
 /** Every statement an enemy's kind effects carry, stamped with the effect each comes from. */
 export function kindStatements(effectIds, library = EFFECTS) {

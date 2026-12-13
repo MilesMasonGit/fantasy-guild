@@ -16,7 +16,7 @@ import { reachRadius } from './nearby.js';
  */
 
 /** The sentence a spot with none of `typeIds` in reach is refused with: "Needs a Leyline or an Altar nearby." */
-export function nearText(typeIds) {
+function nearText(typeIds) {
     const names = typeIds.map(id => withArticle(tokenName(id)));
     const list = names.length < 2 ? names[0] || 'a Token' : `${names.slice(0, -1).join(', ')} or ${names[names.length - 1]}`;
     return `Needs ${list} nearby.`;

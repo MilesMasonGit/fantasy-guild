@@ -98,7 +98,7 @@ export function stretchesOf(c, bodyAt, into) {
  * @returns {{f: Float32Array, seg: Int32Array, which: Int16Array, hw: Float32Array}} `seg` and `which` the nearest
  *   segment and course of each sample in reach (−1 elsewhere), `hw` its half-width there
  */
-export function courseField(lattice, mat, courses, dial, salt) {
+function courseField(lattice, mat, courses, dial, salt) {
     const { nx, ny, step } = lattice;
     const n = nx * ny;
     const f = new Float32Array(n).fill(OUT);
@@ -189,7 +189,7 @@ function normalsOf(c) {
 }
 
 /** Each point's turn: the cross product of the headings `reach` along before and after it; its sign is the bend's inside. */
-export function turnsOf(c, reach) {
+function turnsOf(c, reach) {
     const m = c.length;
     const heading = (k, dir) => {
         let j = k;

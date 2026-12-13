@@ -40,7 +40,7 @@ export function discounted(quantity, discount) {
 }
 
 /** The share of `quantity` Salvage at `share` percent gives back, rounded down to whole. */
-export function salvaged(quantity, share) {
+function salvaged(quantity, share) {
     const q = Math.max(0, Number(quantity) || 0);
     return Math.floor(q * salvageShareOf(share) / 100 + EPSILON);
 }

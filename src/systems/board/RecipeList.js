@@ -52,7 +52,7 @@ export function permittedHeroes(heroes, skill, workerId = null) {
 }
 
 /** The display names a search matches: every input's and every output's (an item, or a built Token). */
-export function searchNamesOf(recipe, names = defaultNames) {
+function searchNamesOf(recipe, names = defaultNames) {
     const out = [];
     for (const i of recipe?.inputs || []) if (i?.itemId) out.push(names.item(i.itemId));
     for (const o of recipe?.outputs || []) {

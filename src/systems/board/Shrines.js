@@ -31,12 +31,12 @@ import { BOARD_EVENTS, ALERT } from './boardEvents.js';
 const NO_STATE = Object.freeze({ litMs: 0 });
 
 /** Whether a Token type is a shrine. */
-export function isShrine(def) {
+function isShrine(def) {
     return shrineOf(def) != null;
 }
 
 /** A shrine's most lit time, or 0 for a Token that is not one. */
-export function maxLitMsOf(def) {
+function maxLitMsOf(def) {
     return shrineOf(def)?.maxLitMs ?? 0;
 }
 

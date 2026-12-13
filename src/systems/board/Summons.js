@@ -49,7 +49,7 @@ import { selectedRecipe } from './StationRecipe.js';
 const STAND_GAP = 72;
 
 /** Every Summoned worker on the roster, in roster order. */
-export function summonedWorkers() {
+function summonedWorkers() {
     return (GameState.state?.heroes || []).filter(isSummoned);
 }
 
@@ -71,7 +71,7 @@ export function isSummonOutput(output) {
 }
 
 /** The summon Token type a recipe calls (its first output naming one), or null. */
-export function summonTypeOfRecipe(recipe) {
+function summonTypeOfRecipe(recipe) {
     for (const output of recipe?.outputs || []) {
         if (isSummonOutput(output)) return output.tokenId;
     }

@@ -201,7 +201,7 @@ export function overreachOf(heroId, skill, at = undefined) {
 }
 
 /** The slowest Swift Feet may make a walk, so a drawback never stops a hero where they stand. */
-export const MIN_WALK_FACTOR = 0.1;
+const MIN_WALK_FACTOR = 0.1;
 
 /**
  * What hero `heroId`'s plain walk is multiplied by (Swift Feet): 1 + its points / 100, so 200 walks

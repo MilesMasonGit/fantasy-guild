@@ -176,7 +176,7 @@ export function isPoison(itemId) {
 }
 
 /** Whether an item is a combat scroll: a scroll carrying a rule on the fight-start moment. */
-export function isFightScroll(itemId) {
+function isFightScroll(itemId) {
     const item = getItem(itemId);
     if (!item || !isScrollCategory(item.equipSlot)) return false;
     return HeroEffects.itemStatements(itemId).some(s => s?.when?.event === FIGHT_START);

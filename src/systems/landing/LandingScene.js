@@ -99,7 +99,7 @@ const between = ({ min, max }) => min + random() * (max - min);
 const defOf = (t) => getTokenType(t?.typeId);
 
 /** Hero portraits that have an animation sheet, one per sheet, so the heroes look apart. */
-export function animatedPortraits() {
+function animatedPortraits() {
     const bySheet = new Map();
     for (const id of HERO_PORTRAITS) {
         const sheet = resolveAnimationPath(id);
@@ -127,7 +127,7 @@ function travelToRandomCell() {
 }
 
 /** The level the heroes hold every skill at, for the mat they are on (see {@link SCENE.SKILL_FLOOR}). */
-export function sceneSkillLevel() {
+function sceneSkillLevel() {
     let asked = 0;
     for (const t of BoardState.tokens()) asked = Math.max(asked, defOf(t)?.config?.skillRequired || 0);
     return Math.min(MAX_LEVEL, Math.max(SCENE.SKILL_FLOOR, asked + SCENE.SKILL_MARGIN));
@@ -321,7 +321,7 @@ function jobs(heroId) {
  * Send `heroId` to a job of `kind` (`'fight'` or `'work'`), the other kind when none of that is
  * free; never to the job they hold. @returns {string|null} the Token's type id, or null
  */
-export function sendHero(heroId, kind = random() < 0.5 ? 'fight' : 'work') {
+function sendHero(heroId, kind = random() < 0.5 ? 'fight' : 'work') {
     const current = BoardState.flagOf(heroId)?.pinnedTo || null;
     const { fights, work } = jobs(heroId);
     const order = kind === 'fight' ? [fights, work] : [work, fights];
@@ -426,7 +426,7 @@ const WARM_UP_SLICE = 25;
  *        choices (a test seeds it); the engine's rules draw `Math.random` as ever
  * @returns {Generator<void, object>} what was made, for the page's report, once done
  */
-export function* sceneSteps({ random: rnd = Math.random, warmUpMs = SCENE.WARM_UP_MS } = {}) {
+function* sceneSteps({ random: rnd = Math.random, warmUpMs = SCENE.WARM_UP_MS } = {}) {
     random = rnd;
     clock = 0;
     idleSince.clear();

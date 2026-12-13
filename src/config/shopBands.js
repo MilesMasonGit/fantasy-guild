@@ -60,7 +60,7 @@ export function shopBandsOf(def) {
 }
 
 /** The band copy `copy` (1 for the first) falls in, or null when the block has none. */
-export function bandForCopy(shop, copy) {
+function bandForCopy(shop, copy) {
     const bands = bandsOfShop(shop);
     const n = Math.max(1, Math.floor(Number(copy) || 1));
     let found = bands[0] || null;

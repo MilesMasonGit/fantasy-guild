@@ -101,7 +101,7 @@ export const LIMP_FACTOR = 0.5;
 export const STROLL_FACTOR = 0.5;
 
 /** An idle hero pauses between strolls for this long, in game ms. */
-export const POTTER_PAUSE_MS = Object.freeze({ min: 2000, max: 6000 });
+const POTTER_PAUSE_MS = Object.freeze({ min: 2000, max: 6000 });
 
 /**
  * How far from the idle spot a hero may stroll, in mat units (`matTuning` `potterRadius`; 0 = stand
@@ -126,10 +126,10 @@ export function guildHallPoint() {
 }
 
 /** Heroes at home stand this far apart in their row, in mat units. */
-export const HOME_GAP = 56;
+const HOME_GAP = 56;
 
 /** How far below the Hall's art the row stands, in mat units: their heads level with its foot. */
-export const HOME_DROP = 40;
+const HOME_DROP = 40;
 
 /** How far a hero at home strolls from their place in the row, in mat units. */
 export const HOME_POTTER = 24;

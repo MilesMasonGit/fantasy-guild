@@ -1382,7 +1382,7 @@ export function oneOffFindOf(reach, key) {
  *
  * @returns {{key, name, how, via, tier, chance, maybe, gates}[]}
  */
-export function reachPath(reach, key) {
+function reachPath(reach, key) {
     const steps = [];
     const seen = new Set();
     let at = reach.get(key);

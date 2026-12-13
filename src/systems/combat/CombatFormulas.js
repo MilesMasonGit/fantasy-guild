@@ -101,7 +101,7 @@ export function canHeroFight(hero) {
  * keeps their health.
  * @param {Object} skills - hero.skills map
  */
-export function highestCombatLevel(skills) {
+function highestCombatLevel(skills) {
     let best = 0;
     for (const id of COMBAT_SKILL_IDS) best = Math.max(best, skillLevelOf({ skills }, id));
     return best;
@@ -120,7 +120,7 @@ export function heroMaxHpFromSkills(skills) {
  * enemy): a factor on the swing's time, kept within `SWING_TIME_FACTOR_RANGE`. 1 when nothing
  * provides it.
  */
-export function swingTimeFactor(entity) {
+function swingTimeFactor(entity) {
     const aggregator = entity?.aggregator;
     if (!aggregator?.getPercentageBucket) return 1;
     return keptSwingFactor(aggregator.getPercentageBucket(EFFECT_TYPES.SWING_TIME));

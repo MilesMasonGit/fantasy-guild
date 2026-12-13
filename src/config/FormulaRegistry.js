@@ -20,13 +20,13 @@ export function roundHalfUp(x) {
 // --- Heroes ---------------------------------------------------------------------------------
 
 /** Max HP = 10 + the hero's highest combat skill: 11 for a new hero, 109 at level 99. */
-export const HERO_BASE_HP = 10;
+const HERO_BASE_HP = 10;
 export function heroMaxHp(combatLevel) {
     return HERO_BASE_HP + Math.max(0, Math.floor(combatLevel || 0));
 }
 
 /** The level's share of damage: +1 per 20 combat levels (0 below 20, 4 at 80-99). */
-export const LEVELS_PER_DAMAGE_STEP = 20;
+const LEVELS_PER_DAMAGE_STEP = 20;
 export function levelDamageBonus(combatLevel) {
     return Math.floor(Math.max(0, combatLevel || 0) / LEVELS_PER_DAMAGE_STEP);
 }
@@ -107,7 +107,7 @@ export const NO_AMMO_DAMAGE_FACTOR = 0.5;
 // --- The style cycle ------------------------------------------------------------------------
 
 /** A good matchup deals 25 % more, a bad one 25 % less. */
-export const MATCHUP_DAMAGE_SHIFT = 0.25;
+const MATCHUP_DAMAGE_SHIFT = 0.25;
 
 /**
  * Combat matchup table, a four-way cycle (owner-locked):
@@ -156,7 +156,7 @@ export function matchupMultiplier(attackerType, defenderType) {
  * it the even fight at the start of the gold, mythril, adamantine and darkmetal tiers drops under
  * the owner's 10 swings (`CombatRules.test.js` checks every level).
  */
-export const ENEMY_LEVEL_TABLE = Object.freeze({
+const ENEMY_LEVEL_TABLE = Object.freeze({
     HP_BASE: 20,
     HP_LEVELS_PER_STEP: 30,
     HP_PER_STEP: 4,

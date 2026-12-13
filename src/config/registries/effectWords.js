@@ -15,7 +15,7 @@ import { chanceFigure, chanceText, timesText, lengthText } from '../../utils/For
  * red on the player's side.
  */
 
-export const MINUS = '−';
+const MINUS = '−';
 
 /** A number by the chance rule, unsigned (never "-0"). */
 const figure = (n) => String(Math.abs(chanceFigure(n)));

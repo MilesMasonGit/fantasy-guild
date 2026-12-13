@@ -26,7 +26,7 @@ import { joinWords } from '../../utils/Formatters.js';
 export const SCROLL_RULE = Object.freeze({ SHARED: 'shared', XP_DRINK: 'xp-drink' });
 
 /** The kinds of number that are XP: a scroll's alone. */
-export const XP_KINDS = Object.freeze([EFFECT_TYPES.XP_BONUS]);
+const XP_KINDS = Object.freeze([EFFECT_TYPES.XP_BONUS]);
 
 /**
  * The modifier types `statements` give: each Provides' type, and the types of every effect an

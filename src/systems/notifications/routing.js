@@ -416,7 +416,7 @@ function markFinds(finds) {
  * the game rather than from the summary's rows (a pile on the mat the Bank refuses now), and the
  * first finds' stubs, which mark items in the Bank rather than tell news.
  */
-export function deliverAfterSummary(newsList = []) {
+function deliverAfterSummary(newsList = []) {
     for (const news of newsList) if (hasNews(news)) markFinds(news.finds);
     raiseOpenProblems();
 }

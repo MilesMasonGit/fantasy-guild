@@ -58,7 +58,7 @@ export function previewWorld(seed) {
 export const ROLL_CHECKS = Object.freeze([WORLD_CHECK.PRICE_RING, WORLD_CHECK.KEY_REACH, WORLD_CHECK.COVERAGE]);
 
 /** How many seeds a roll tries for a world with none of {@link ROLL_CHECKS}. */
-export const ROLL_TRIES = 20;
+const ROLL_TRIES = 20;
 
 /** A first seed for the new-game screen, from the moment it is asked for (the screen's clock: no game runs yet). */
 export function freshWorldSeed(now) {

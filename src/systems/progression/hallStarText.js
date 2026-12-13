@@ -23,7 +23,7 @@ import { lengthText, joinWords } from '../../utils/Formatters.js';
 const ALL_TOKENS = Object.freeze({ mode: 'all', value: '' });
 
 /** The registries' names, as the sentence renderer takes them. */
-export function hallNames() {
+function hallNames() {
     return {
         token: id => tokenName(id) || id,
         item: id => getItem(id)?.name || id,
@@ -63,12 +63,12 @@ export function hallRuleSentence(statement, names = hallNames()) {
  * One Passive Production line, in words: "10 Copper Ore a lap". The lap's length is said once, by
  * the Hall's effects, since a star can change it.
  */
-export function hallLineText(line, names = hallNames()) {
+function hallLineText(line, names = hallNames()) {
     return `${line.quantity} ${names.item(line.itemId)} a lap`;
 }
 
 /** The lap one Lap Time rule gives on its own, from the base lap. */
-export function lapOfRule(statement) {
+function lapOfRule(statement) {
     const agg = new ModifierAggregator('hall:lap');
     agg.addModifier({ ...statement.payload, value: Number(statement.payload?.value) || 0, source: 'lap' });
     return passiveLapMs(agg.resolveAxis(EFFECT_TYPES.PASSIVE_LAP, PASSIVE_LAP_BASE_MS));

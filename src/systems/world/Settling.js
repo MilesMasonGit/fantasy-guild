@@ -267,7 +267,7 @@ export function writePlace(cell, { cellId = null, save = true } = {}) {
  *
  * @returns {{travel: object, walkIn: string[]}}
  */
-export function arriveAt(region, { save = true } = {}) {
+function arriveAt(region, { save = true } = {}) {
     // One save, after the walk-in is written, not travel's own part-way.
     const travel = Atlas.travel(region.id, { save: false });
     if (!travel.success) return { travel, walkIn: [] };

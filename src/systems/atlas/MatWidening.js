@@ -115,7 +115,7 @@ function shiftEach(byId, dx) {
 }
 
 /** A board's points moved right: its Tokens, its heroes' orders and the loot on its floor. */
-export function shiftBoard(board, dx) {
+function shiftBoard(board, dx) {
     const out = { ...board };
     if (isPlainObject(board.tokens)) out.tokens = shiftEach(board.tokens, dx);
     if (isPlainObject(board.flags)) out.flags = shiftEach(board.flags, dx);

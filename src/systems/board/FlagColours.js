@@ -24,7 +24,7 @@ export const FLAG_COLOURS = Object.freeze([
 ]);
 
 /** The plain flag, drawn for a hero with no (valid) colour. */
-export const FLAG_BASE = 'base';
+const FLAG_BASE = 'base';
 
 /**
  * Each colour's fill, taken from the cloth of its old flag sprite and checked against every mat
@@ -77,7 +77,7 @@ export function flagColourOf(heroId) {
  * The colour a new hero would be given: the first no other hero uses, else
  * reuse in order by how many heroes already hold one.
  */
-export function nextFlagColour(exceptHeroId = null) {
+function nextFlagColour(exceptHeroId = null) {
     const others = (GameState.state?.heroes || [])
         .filter(h => h && h.id !== exceptHeroId && isFlagColour(h.flagColour));
     const used = new Set(others.map(h => h.flagColour));

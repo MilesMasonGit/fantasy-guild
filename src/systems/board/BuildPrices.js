@@ -110,7 +110,7 @@ export function paidAfterBuild(foundation, materials) {
 }
 
 /** The demolisher `heroId`'s Salvage, in percent: 0 to `MAX_SALVAGE`. */
-export function salvageShare(heroId) {
+function salvageShare(heroId) {
     if (!heroId) return 0;
     const hero = HeroManager.getHero(heroId);
     return hero ? salvageShareOf(heroPercent(hero, EFFECT_TYPES.SALVAGE)) : 0;

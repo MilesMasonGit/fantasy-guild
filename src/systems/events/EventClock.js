@@ -70,7 +70,7 @@ export function isEnabled() {
 // ---------------------------------------------------------------------------
 
 /** The saved event state, made whole. Null before a game exists. */
-export function eventState() {
+function eventState() {
     const state = GameState.state;
     if (!state) return null;
     if (!state.events || typeof state.events !== 'object') state.events = { clockMs: 0 };

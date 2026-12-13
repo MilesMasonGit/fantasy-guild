@@ -132,7 +132,7 @@ export function arrowOf(item) {
  */
 export const RESISTANCE_STEPS = Object.freeze([100, 50, 25, -25, -50, -100]);
 
-export const isResistanceStep = (n) => RESISTANCE_STEPS.includes(n);
+const isResistanceStep = (n) => RESISTANCE_STEPS.includes(n);
 
 /**
  * An enemy's resistances as the engine reads them: known types only, each at an allowed step.

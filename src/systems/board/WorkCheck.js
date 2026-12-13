@@ -116,7 +116,7 @@ export function baitReason(heroId, instance, def = getTokenType(instance?.typeId
  * `ALERT.NO_AMMO` when `heroId`'s bow has no arrow to shoot (`Ammo.leavesWithout`), else null. A
  * Mote or a Kunai never stops a fight: the hero fights on at half.
  */
-export function ammoReason(heroId) {
+function ammoReason(heroId) {
     return heroId && Ammo.leavesWithout(heroId) ? ALERT.NO_AMMO : null;
 }
 
