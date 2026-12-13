@@ -435,8 +435,8 @@ item held.
   It shows the item last clicked in the Bank this session, else the open tab's first item, else a
   calm empty line; the tile it shows has the white selection line. Top to bottom: the **name** (title
   size, gold) with the **book** in the top corner; the **sprite at 4×** on its kind's tile surface;
-  the **count**; the **tags as pills**, each explaining itself on hover (one line a tag, in the
-  strings file's `itemTags` section; an item with no tags shows its kind); **what it does** (tool,
+  the **count**; **what it is** in a word or two ("Sword", "Ore", "Drink"; items have no tags);
+  **what it does** (tool,
   break chance, weapon stats, arrow, resists and cuts, what it restores, the description); then the
   **actions** and, its last line, **Lifetime Collected** small at the foot. The mat stays put while the Bank and
   the drawer lie over it. *New, unapproved.*
