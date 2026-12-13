@@ -44,11 +44,19 @@ function fixedIdsFor(instance) {
 export function hasRoomToBuild(instance, typeId) {
     const from = centreOf(instance);
     if (!typeId || !from) return false;
-    return !!MatPlacement.forceSpot(typeId, from, {
+    // A finished build with no room asks this every tick until room appears. Its answer reads only
+    // what the room stamp covers (the fixed set follows from each Token's origin and type), so a
+    // failure is remembered as a search's is, unless a `Cannot` anywhere could have been consulted.
+    const failed = MatPlacement.failedBuilds();
+    const key = `${typeId}|${instance.id}|${from.x}|${from.y}`;
+    if (failed.has(key)) return false;
+    const room = !!MatPlacement.forceSpot(typeId, from, {
         excludeId: instance.id,
         fixedIds: fixedIdsFor(instance),
         inPlace: true
     });
+    if (!room && !MatPlacement.cannotOnMat(typeId)) failed.add(key);
+    return room;
 }
 
 /**

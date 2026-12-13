@@ -239,6 +239,7 @@ describe('no room to stand', () => {
         const f = put('fixture_bip_stone_foundation');
         StationRecipe.setSelectedRecipe(f, 'fixture_bip_build_furnace');
         Orders.orderAt('h1', AT);
+        const leaving = put('fixture_bip_crop', { x: 1200, y: 300 });
 
         const spy = vi.spyOn(MatPlacement, 'forceSpot').mockReturnValue(null);
         run(5000);
@@ -248,6 +249,9 @@ describe('no room to stand', () => {
         expect(InventoryManager.getItemCount('item_coal')).toBe(10);
 
         spy.mockRestore();
+        // In the game room appears only by a change on the mat, which is what makes a remembered
+        // "no room" be asked again (MatPlacement.failedBuilds).
+        BoardState.removeToken(leaving.id);
         run(200);
         expect(BoardState.getTokenById(f.id)).toBeNull();
         expect(onMat('fixture_bip_furnace')).toHaveLength(1);
