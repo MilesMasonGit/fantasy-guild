@@ -13,7 +13,7 @@ import { tuning } from './playmatTuning.js';
 
 /**
  * Built in two stages, never per frame: this plan (which ground, wear, band and scatter at every
- * 2-unit pixel, independent of the window) when the Region changes or a tuning slider moves; then
+ * 2-unit pixel, independent of the window) when the Region changes; then
  * a screen pass that resamples it onto the screen's ground pixels and samples the sheets.
  *
  * ⚠️ One answer per pixel rather than one drawing pass per feature: the features all answer the

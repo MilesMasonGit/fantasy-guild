@@ -7,7 +7,7 @@ import { groundWith, flat } from './fixtures/ground.js';
 
 /**
  * The waterline: the beach rim written onto the land beside the sea, the shallows on the sea's
- * edge, the wet sand on the beach's. Widths are in mat units (the tuning sliders), measured on
+ * edge, the wet sand on the beach's. Widths are in mat units (the look numbers), measured on
  * the drawn coastline.
  */
 

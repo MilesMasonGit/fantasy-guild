@@ -6,7 +6,6 @@ import { buildGroundPlan } from '../ui/components/board/terrain/TerrainSurface.j
 import { buildScreenPass } from '../ui/components/board/groundScreen.js';
 import { groundLife } from '../ui/components/board/ambientGround.js';
 import { MAT_Z, STACK_PLACES, placeZ } from '../ui/components/board/matLayers.js';
-import { setTuning, resetTuning } from '../ui/components/board/terrain/playmatTuning.js';
 import { setDrawn, resetDrawSwitches } from '../ui/dev/perf/drawSwitches.js';
 import { groundWith } from './fixtures/ground.js';
 
@@ -26,7 +25,7 @@ const { AmbientLife, createGroundPictures } = await import('../ui/components/boa
  * ⭐ The ambient life's layers on the mat: a canvas per ground effect under every Token, the sky's
  * small sprites over them, each kept in the mat's own layer (T-145) and stepped on the shared
  * sprite clock, which stops while the window is hidden or minimised. Off under reduced motion,
- * and per effect by its Ground tuner switch and its drawing switch.
+ * and per effect by its drawing switch.
  */
 
 const h = React.createElement;
@@ -52,7 +51,6 @@ beforeEach(() => {
 afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
-    resetTuning();
     resetDrawSwitches();
 });
 
@@ -145,14 +143,14 @@ describe('⭐ the ambient life on the mat', () => {
         expect(clock.steps).toHaveLength(0);
     });
 
-    it('⭐ takes each effect away by its Ground tuner switch, and by its drawing switch', () => {
+    it('⭐ takes each effect away by its drawing switch', () => {
         const { container } = mount();
-        act(() => { setTuning('ambientWater', 0); });
+        act(() => { setDrawn('ambientWater', false); });
         expect(container.querySelector('canvas[data-ambient="water"]')).toBeNull();
         expect(container.querySelector('canvas[data-ambient="gust"]')).not.toBeNull();
         act(() => { setDrawn('ambientGust', false); });
         expect(container.querySelector('canvas[data-ambient="gust"]')).toBeNull();
-        act(() => { setTuning('ambientBirds', 0); setTuning('ambientClouds', 0); setTuning('ambientParticles', 0); });
+        act(() => { setDrawn('ambientBirds', false); setDrawn('ambientClouds', false); setDrawn('ambientParticles', false); });
         expect(container.querySelector('[data-ambient-sky]')).toBeNull();
         expect(clock.steps).toHaveLength(0);
     });

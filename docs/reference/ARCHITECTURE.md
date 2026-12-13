@@ -75,7 +75,7 @@ top folders by import count from `npm run depcruise` (JSON output, 604 modules, 
 | `src/systems/events/` | 1 / ~300 | Events (brief 640): the guild clock that lands a rich node or a buff Token on the mat every 45 to 75 minutes of play (a random wait drawn as each starts and saved, `state.events.waitMs`, so a reload, a catch-up or travel keeps it), drawn from `data/events.json` (`config/eventTable.js`, `registries/eventRegistry.js`). An event Token's way out lives in `board/EventTokens.js` and two `TimedChanges` rows. Off until `main.jsx` turns it on (`EventClock.setEnabled`): the tests and the bench play without events. What the player sees is UI only: the arrival (`ui/components/board/fx/eventArrival.js`, on `EVENT_LANDED`), the `event` banner (`notifications/routing.js`) whose click asks `UI_EVENTS.SHOW_ON_MAT` (`ui/hooks/useShowOnMat.js`). | `EventClock.js` | config, board, state |
 | `src/systems/notifications/` | 6 / 1,015 | Banners and item stubs as small module stores; `routing.js` decides where each engine event goes. | `routing.js` (wired by `core/NotificationSubscriptions.js`) | config, core, state |
 | `src/ui/ReactRoot.jsx` + root files | 3 / 528 | Root component; `drawingPause.js`. | `ReactRoot.jsx` | ui/components (32), hooks |
-| `src/ui/components/board/` | 133 / 23,102 | The mat as drawn: `MatBoard.jsx`, `MatToken.jsx`, `MatHero.jsx`, `TerrainCanvas.jsx`, `AmbientLife.jsx`, the frame clocks, flags, bubbles, fx; the ground-picture painters and their dev tuner (`terrain/`, §5.3); also the Guild Hall sky (`GuildHallBoard.jsx`, `HallSky.jsx`). | `Board.jsx`, `MatBoard.jsx` | systems/board, config |
+| `src/ui/components/board/` | 133 / 23,102 | The mat as drawn: `MatBoard.jsx`, `MatToken.jsx`, `MatHero.jsx`, `TerrainCanvas.jsx`, `AmbientLife.jsx`, the frame clocks, flags, bubbles, fx; the ground-picture painters and their look numbers (`terrain/`, §5.3); also the Guild Hall sky (`GuildHallBoard.jsx`, `HallSky.jsx`). | `Board.jsx`, `MatBoard.jsx` | systems/board, config |
 | `src/ui/components/` (other) | 105 / 18,194 | `atlas/` (Atlas and world map, 3,054), `base/` (shared widgets, 2,615), `combat/` (2,410), `encyclopedia/` (2,485), `drawer/` (Bank, 2,373), `dock/` (hero bar, 1,955), `notifications/` (923), `limes/` (Limes the guide: `NavLimes.jsx`, the one Limes, in the navigation bar, with the open screen's tip on hover (`limesTips.js`) and his bubble; the gold outline; and `LimesLessonSpeaker.jsx`, which speaks the lesson step from him in the open screen's words), `hud/`, `nav/`, `title/`, `dev/` (the Sprite Animation Studio, 666), `TestDashboard.jsx` (the QA panel, 285). | — | config (201 edges), systems/board (170), systems/core (92) |
 | `src/ui/dev/` | 10 / 1,580 | The QA panel's actions (`qaTools.js`: give items, the heroes buttons, place a Token or enemy, clear the board) and its Starter Camp tools (`starterCampDev.js`: open the start ground, save the mat), the Perf HUD and stress boards (`perf/`). The panel renders in dev and test builds (`QA_TOOLS`, `src/config/buildFlags.js`; off in a ship build); the perf harness only in dev or perf builds (`src/main.jsx:121-123`). | `perf/perfHarness.js` | systems/board, config, core |
 | `src/ui/hooks/`, `dnd/`, `modals/`, `utils/` | 13/865, 4/944, 4/816, 8/843 | Store hooks (`useGameState.js`, `structuralShare.js`), dnd-kit wiring (`DndKit.jsx`), slot/settings/hero modals, hit-testing and loot flight helpers. | `hooks/useGameState.js`, `dnd/DndKit.jsx` | systems/core, ui/components |
@@ -372,7 +372,7 @@ events while it plays (`CatchUp.js:29-46`).
 | the lesson step Limes is on, from `guide.progress.done` | `LimesLessons.currentStep` |
 | Per-Token modifier caches ("tile aggregators") | `TileModifiers.rebuildAll` on `GAME_LOADED` and `BOARD_SWAPPED` (`BoardRunner.js:744-781`) |
 | Which Token a hero's flag is working (only `workClaims` is saved) | `StateSchema.js:59-74,273-277` |
-| Settings, dev tuners | localStorage, per device (§4.1, `src/ui/components/board/terrain/playmatTuning.js:494`, `src/config/matTuning.js:12`) |
+| Settings, the dev mat-size tuner | localStorage, per device (§4.1, `src/config/matTuning.js:12`) |
 
 Everything else in `GameState.state` is stored as is, including each inactive Region's whole
 board.
@@ -459,16 +459,16 @@ runs at rest. A worked Token and its hero have no outline of their own any more 
 
 | Canvas | Redraws when | Where |
 |---|---|---|
-| Ground picture | Only when the Region's ground, a tuning slider or the fit changes (fit after 250 ms still); never per tick or frame. Built from a plan by `terrain/TerrainSurface.js` and a screen pass. Kept in the mat's own compositing layer on purpose (`willReadFrequently`, no transform). | `TerrainCanvas.jsx:13-40` |
+| Ground picture | Only when the Region's ground or the fit changes (fit after 250 ms still); never per tick or frame. Built from a plan by `terrain/TerrainSurface.js` and a screen pass. Kept in the mat's own compositing layer on purpose (`willReadFrequently`, no transform). | `TerrainCanvas.jsx:12-34` |
 | Ambient life (water, grass gusts, lava; clouds, leaves, birds) | `onDue` at 8 a second, small boxes only; off under reduced motion. | `AmbientLife.jsx:15-29,304` |
 | Loot particles | `requestAnimationFrame` only while particles fly; sleeps after. | `ParticleOverlay.jsx:150-193` |
 | World map picture | Painted in a Web Worker on a new world, a new place in sight (the view's `pictureKey`), or a window grown past the frame already painted; never on a pan. The ground covers all the window can scroll to (`worldMapLayout.mapReach`), each cell's land read ahead from the seed where no place is made yet (`worldView.groundCells`, `world/generate.js` `peekKits`), without making one. | `atlas/worldPicture.worker.js`, `WorldMap.jsx:153-199` |
 | Map previews, star outlines, hit-testing | On demand. | `atlas/mapPreview.js`, `StarOutline.jsx`, `ui/utils/alphaHitTest.js` |
 
-The ground-picture pipeline lives in **`src/ui/components/board/terrain/`** (9 files, ~4,400 lines:
+The ground-picture pipeline lives in **`src/ui/components/board/terrain/`** (9 files, ~4,300 lines:
 `TerrainGrass`, `TerrainLattice`, `TerrainBlend`, `TerrainMargins`, `TerrainPatches`, `TerrainShade`,
-`TerrainProps`, `TerrainBands`, `TerrainSurface`, with their dev tuner `playmatTuning.js`): pure
-picture-making with no game state. Its entry, `TerrainSurface.js`, is imported by three UI files
+`TerrainProps`, `TerrainBands`, `TerrainSurface`, with their look numbers in `playmatTuning.js`, a
+frozen table read by name that only tests override): pure picture-making with no game state. Its entry, `TerrainSurface.js`, is imported by three UI files
 (`TerrainCanvas.jsx`, `groundSheets.js`, `atlas/mapPreview.js`), and `TerrainGrass.js` by two
 more; it reads `config/registries/terrainRegistry.js` and three Region-shape helpers in
 `systems/atlas`.
@@ -515,8 +515,9 @@ reeds (`margin:mud`) on the grass beside water whose look has `margin` (the lake
 read from the fine map alone; not the sea or a spring), scree (`margin:scree`) on the grass beside
 rock (the Stone and Mountain looks; not sand or basalt). The looks are `terrainRegistry.MARGIN_LOOKS`
 (code-made stand-ins, not offered to biomes). The beach
-and shallows on such a ground take their own wider sliders (`TerrainMargins.shoreWidth`). Nothing
-stored or read by a rule changes; the switch is the tuner's Transition ground.
+and shallows on such a ground take their own wider widths (`marginBeach`, `marginShallows`;
+`TerrainMargins.shoreWidth`). Nothing stored or read by a rule changes; the switch is the look
+number `marginsOn`.
 
 ### 5.4 drawingPause: what stops when minimised
 

@@ -26,7 +26,7 @@ const CHANNEL_SHADE_FINE = 0x5ad2;
 /** The share of the ground drawn darker, and the share drawn lighter; the rest is as drawn. */
 export const PATTERN_SHARES = Object.freeze({ dark: 0.3, light: 0.3 });
 
-/** The pattern's noise cell in plan pixels, from the slider's mat units. */
+/** The pattern's noise cell in plan pixels, from `patternScale`'s mat units. */
 const patternCell = () => Math.max(4, Math.round(tuning('patternScale') / PLAN_PIXEL_U));
 
 /** The pattern's noise at a pixel: the reference the fast path in {@link buildShadePattern} must match. */

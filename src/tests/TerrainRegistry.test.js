@@ -6,7 +6,7 @@ import {
     sheetPath, propSheetPath, getLook, bandOf, fringeOf, wearOf, propsOf
 } from '../config/registries/terrainRegistry.js';
 import { TERRAIN, OLD_GROUND, terrainOfGround } from '../systems/atlas/TerrainMap.js';
-import { TUNABLES } from '../ui/components/board/terrain/playmatTuning.js';
+import { tuning } from '../ui/components/board/terrain/playmatTuning.js';
 
 /**
  * The ground's vocabulary: five looks over the owner's eight ground sheets and seven prop sheets.
@@ -95,17 +95,16 @@ describe('The looks', () => {
         }
     });
 
-    it('take their band and beach widths from a tuning slider, and name real terrains', () => {
-        const keys = TUNABLES.map(t => t.key);
+    it('take their band and beach widths from a look number, and name real terrains', () => {
         for (const id of Object.keys(LOOKS)) {
             const band = bandOf(id);
             if (band) {
-                expect(keys, id).toContain(band.widthTuning);
+                expect(typeof tuning(band.widthTuning), id).toBe('number');
                 for (const t of band.against || []) expect(Object.values(TERRAIN)).toContain(t);
             }
             const fringe = fringeOf(id);
             if (fringe) {
-                expect(keys, id).toContain(fringe.widthTuning);
+                expect(typeof tuning(fringe.widthTuning), id).toBe('number');
                 // The beach is written as the coast's own ground word, sand: a ground of Stone.
                 expect(terrainOfGround(fringe.terrain)).toBe(TERRAIN.STONE);
             }

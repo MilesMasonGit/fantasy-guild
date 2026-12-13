@@ -6,7 +6,7 @@ import { regionGround } from '../systems/atlas/regionGround.js';
 import { buildGroundPlan } from '../ui/components/board/terrain/TerrainSurface.js';
 import { patchNoise } from '../ui/components/board/terrain/TerrainPatches.js';
 import { grassShapeAt, KIND_MASK } from '../ui/components/board/terrain/TerrainGrass.js';
-import { PLAN_PIXEL_U, CELL_PX, edgeAmplitude } from '../ui/components/board/terrain/TerrainLattice.js';
+import { PLAN_PIXEL_U, CELL_PX, RAGGED } from '../ui/components/board/terrain/TerrainLattice.js';
 import { LOOKS } from '../config/registries/terrainRegistry.js';
 import { tuning, setTuning, resetTuning } from '../ui/components/board/terrain/playmatTuning.js';
 import { createRegionRecord } from '../state/StateSchema.js';
@@ -31,6 +31,18 @@ function settled(names, seed) {
 }
 
 const planOf = (region) => buildGroundPlan(regionGround(region, MAT));
+
+/**
+ * How far a ragged border between two grounds reaches past a cell line, in plan pixels: from there
+ * on the nearer cell's share outscores the further one's by more than the noise can make up
+ * (`RAGGED.amp`).
+ */
+function raggedReach() {
+    const smooth = (t) => t * t * (3 - 2 * t);
+    let k = 0;
+    while (2 * smooth((k + 0.5) / CELL_PX + 0.5) - 1 < RAGGED.amp) k++;
+    return k;
+}
 
 /** Whether two typed arrays hold the same values: one loop, not one assertion per pixel. */
 function same(a, b) {
@@ -57,7 +69,7 @@ describe('⭐ The plan of a stored map', () => {
         expect(reseeded.props).not.toEqual(a.props);
     });
 
-    it('keeps every cell\'s pixels its terrain except near a boundary: the edge swing, or the beach (a map saved without water shapes)', () => {
+    it('keeps every cell\'s pixels its terrain except near a boundary: the ragged border, or the beach (a map saved without water shapes)', () => {
         // The blends reach further, by their own rule (`TerrainBlend.test.js`).
         setTuning('blendOn', 0);
         const stored = settled(['forest', 'coast'], 103);
@@ -66,7 +78,7 @@ describe('⭐ The plan of a stored map', () => {
         const ground = regionGround(region, MAT);
         expect(ground.water).toBeNull();
         const plan = buildGroundPlan(ground);
-        const reach = edgeAmplitude() + tuning('beachWidth') / PLAN_PIXEL_U;
+        const reach = raggedReach() + tuning('beachWidth') / PLAN_PIXEL_U;
         const cellTerrain = (c, r) => ground.terrains[ground.cells[r * ground.cols + c]];
         let moved = 0;
         for (let i = 0; i < plan.terrainAt.length; i++) {

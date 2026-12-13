@@ -61,8 +61,7 @@ export function buildBandMasks(pixels, ground) {
 }
 
 /**
- * How a look's band is coloured, with the strength slider applied: the slider changes the tint,
- * never the mask.
+ * How a look's band is coloured, with `bandStrength` applied: it changes the tint, never the mask.
  *
  * @returns {{tint: string, amount: number}|null} Null when the look has no band, or when the
  *   strength has been turned down to nothing.

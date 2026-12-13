@@ -191,8 +191,6 @@ describe('⭐ Shapes in the plan', () => {
         setTuning('grassClump', 20);
         setTuning('grassZoneScale', 0.6);
         setTuning('grassTall', 0.4);
-        setTuning('grassEncroach', 0.5);
-        setTuning('grassPatch', 0.3);
         setTuning('grassEarth', 2);
         for (const id of LAND_LOOKS) expect(check(id), id).toBe(0);
     });
@@ -243,17 +241,13 @@ describe('⭐ The earth, and the grass reaching into it', () => {
     }
 
     it('⭐ wears the earth share of the grass, and the grass takes back about two fifths of it', () => {
-        setTuning('grassEncroach', 0);
-        const bare = earthOf(meadow(21, 40, 24));
-        const share = bare.filter(p => p.earth).length / bare.length;
+        // The earth before the grass reaches back in: the noise above its level.
+        const points = earthOf(meadow(21, 40, 24));
+        const worn = points.filter(p => p.depth > 0).length;
+        const share = worn / points.length;
         expect(share).toBeGreaterThan(LOOKS.meadow.generated.earthShare - 0.01);
         expect(share).toBeLessThan(LOOKS.meadow.generated.earthShare + 0.01);
-        // With no encroachment the earth is exactly the noise above its level.
-        expect(bare.filter(p => p.earth !== (p.depth > 0)).length).toBe(0);
-
-        resetTuning();
-        const reached = earthOf(meadow(21, 40, 24));
-        const kept = reached.filter(p => p.earth).length / bare.length / share;
+        const kept = points.filter(p => p.earth).length / worn;
         expect(kept).toBeGreaterThan(0.45);
         expect(kept).toBeLessThan(0.75);
     });
@@ -339,10 +333,10 @@ describe('⭐ The earth, and the grass reaching into it', () => {
     });
 
     it('wears each look\'s own share: the forest a little more than the meadow, the mountain\'s gravel less, the sand none', () => {
-        setTuning('grassEncroach', 0);
+        // Before the grass reaches back in: the noise above the look's level.
         for (const id of ['meadow', 'forest', 'mountain', 'yellowstone', 'coast', 'volcano', 'cherry_grove']) {
-            const { bits } = buildGroundPlan(lookGround(id, 24, 40, 24)).grass;
-            const share = bits.reduce((n, b) => n + (b & BIT.EARTH), 0) / bits.length;
+            const points = earthOf(lookGround(id, 24, 40, 24));
+            const share = points.filter(p => p.depth > 0).length / points.length;
             expect(share, id).toBeCloseTo(LOOKS[id].generated.earthShare, 2);
         }
         expect(LOOKS.forest.generated.earthShare).toBeGreaterThan(LOOKS.meadow.generated.earthShare);
@@ -497,18 +491,13 @@ describe('⭐ Details per ground pixel', () => {
         }
     });
 
-    it('follows the stroke density and the patches', () => {
+    it('follows the stroke density', () => {
         const strokes = () => detailsOf(buildGroundPlan(meadow(46))).colour.filter(anyStroke).length;
         const shipped = strokes();
         expect(shipped).toBeGreaterThan(0);
         setTuning('grassStrokes', 2);
         expect(strokes()).toBeGreaterThan(shipped * 1.5);
         setTuning('grassStrokes', 0);
-        expect(strokes()).toBe(0);
-        resetTuning();
-        // Every pixel outside a patch, and nothing kept outside: no strokes.
-        setTuning('grassPatch', 1);
-        setTuning('grassPatchFloor', 0);
         expect(strokes()).toBe(0);
     });
 
