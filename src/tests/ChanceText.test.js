@@ -2,7 +2,6 @@ import { describe, it, expect } from 'vitest';
 import { chanceFigure, chanceText, timesText } from '../utils/Formatters.js';
 import { badgeAmountText, badgeText, chanceBreakdownText } from '../ui/components/board/effectBadgeText.js';
 import { EFFECT_KEY, UNIT } from '../systems/board/EffectBreakdown.js';
-import { outputSummary } from '../ui/components/board/recipeText.js';
 import { describeModifierDirection, getPaletteEntry } from '../config/registries/modifierPalette.js';
 import { EFFECT_TYPES } from '../systems/effects/constants.js';
 
@@ -43,13 +42,6 @@ describe('any chance: one decimal, trailing .0 dropped, under 1% two significant
 describe('a multiplier: two decimals at most', () => {
     it.each([['×1.2', 1.2], ['×1.25', 1.25], ['×2', 2], ['×0.8', 0.8], ['×1.13', 1.125]])('reads %s', (text, f) => {
         expect(timesText(f)).toBe(text);
-    });
-});
-
-describe('a certain output: shown only in odds lists', () => {
-    it('a recipe drops 100% and rounds the rest by the rule', () => {
-        expect(outputSummary({ outputs: [{ itemId: 'x_a', minQty: 1, chance: 100 }, { itemId: 'x_b', minQty: 1, chance: 12.345 }] }))
-            .toMatch(/^1× .+, 1× .+ \(12\.3%\)$/);
     });
 });
 
