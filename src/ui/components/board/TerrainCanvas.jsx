@@ -7,7 +7,7 @@ import { groundSheetsReady, loadGroundSheets, onGroundSheetsReady, mutedSheet, d
 import { timedBuild } from './groundBuilds.js';
 import { buildGroundPlan } from './terrain/TerrainSurface.js';
 import { sheetPath, propSheetPath } from '../../../config/registries/terrainRegistry.js';
-import { onTuningChanged, isAmbientKey, tuning } from './terrain/playmatTuning.js';
+import { onTuningChanged } from './terrain/playmatTuning.js';
 import { groundLife } from './ambientGround.js';
 
 /**
@@ -15,8 +15,7 @@ import { groundLife } from './ambientGround.js';
  *
  * Built in two stages, never in a tick or a frame (terrain roadmap decision 7):
  * - **the plan** (`buildGroundPlan`: which ground, band, wear and scatter at every 2-unit pixel),
- *   when the Region's ground changes (a travel, a load), a tuning slider moves, or the sheets first
- *   arrive;
+ *   when the Region's ground changes (a travel, a load) or the sheets first arrive;
  * - **the screen pass** (`groundScreen.js`: the plan resampled onto ground pixels of
  *   `groundPixel() × boardScaleAt(fit)` mat units, so one ground pixel is a whole number of Token
  *   pixels on screen, two as it ships), when the plan changes or the fit does,
@@ -38,7 +37,7 @@ import { groundLife } from './ambientGround.js';
 /** How long the fit must hold still before the picture is redrawn for it (a window being dragged). */
 export const FIT_SETTLE_MS = 250;
 
-/** How long a burst of tuning-slider moves is gathered into one rebuild. */
+/** How long a burst of a test's `setTuning` calls is gathered into one rebuild. */
 export const TUNING_SETTLE_MS = 50;
 
 /** Whether every sheet has decoded; starts the decoding on first use. */
@@ -54,15 +53,14 @@ function useSheetsReady() {
 }
 
 /**
- * A count that moves once per burst of tuning-slider moves. The ambient life's sliders draw no
- * ground, except the gusts' switch: the picture finds the grass pieces only while gusts are on.
+ * A count that moves once per burst of look numbers a test sets (`setTuning`); the game never sets
+ * one, so in play it stays 0.
  */
 function useTuningRevision() {
     const [revision, setRevision] = useState(0);
     useEffect(() => {
         let timer = null;
-        const off = onTuningChanged((key) => {
-            if (isAmbientKey(key) && key !== 'ambientGust') return;
+        const off = onTuningChanged(() => {
             if (timer) return;
             timer = setTimeout(() => {
                 timer = null;
@@ -110,12 +108,12 @@ export const TerrainCanvas = React.memo(function TerrainCanvas({ ground, onPictu
     const [hasPicture, setHasPicture] = useState(false);
     const drawFit = useSettledFit(fit, hasPicture);
 
-    // ⚠️ `tuningRevision` is a dependency on purpose: the plan reads the tuning sliders, which no
+    // ⚠️ `tuningRevision` is a dependency on purpose: the plan reads the look numbers, which no
     // prop carries.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     const plan = useMemo(() => (ready ? timedBuild('plan', () => buildGroundPlan(ground)) : null), [ready, ground, tuningRevision]);
 
-    // ⚠️ `tuningRevision` again: the Ground pixel size slider changes the grid.
+    // ⚠️ `tuningRevision` again: the ground pixel's size is a look number, and changes the grid.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     const pixel = useMemo(() => groundPixel(), [tuningRevision]);
     const unit = pixel * boardScaleAt(drawFit);
@@ -140,7 +138,7 @@ export const TerrainCanvas = React.memo(function TerrainCanvas({ ground, onPictu
         }
         const pass = timedBuild('screen', () => buildScreenPass(plan, {
             mat: { w, h }, unit: grid.unit, pixel, sheet: groundSheet, prop: propSheet, out: image.data,
-            pieces: tuning('ambientGust') > 0
+            pieces: true
         }));
         ctx.putImageData(image, 0, 0);
         setHasPicture(true);

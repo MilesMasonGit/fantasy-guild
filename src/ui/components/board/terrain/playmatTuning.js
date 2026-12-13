@@ -87,14 +87,10 @@ const SHIPPED = Object.freeze({
     // The generated ground: clumps, mounds, blades, kinds of ground in zones, earth, the sea's foam and waves.
     grassOn: 1,             // off, the old sheets
     grassStrokes: 1,        // multiplies every kind's blade strokes
-    grassPatch: 0.55,       // moves every kind's own patch cut by as much
-    grassPatchFloor: 0.6,   // moves every kind's own share of strokes kept outside its patches by as much
     grassZoneScale: 1,      // multiplies how big the zones of each kind of grass are
     grassTall: 0.23,        // the meadow's tall grass, or the forest's ferns, as a share of the grass
     grassDry: 0.27,         // the meadow's dry grass, or the forest's leaf litter
     grassEarth: 1,          // multiplies each look's bare earth
-    grassEncroach: 0.85,    // how far grass reaches into the earth from its edge; moves each look's own by as much
-    grassBodySoft: 0.55,    // how close the darker clumps are to the lighter ones; moves each look's own by as much
     grassClump: 32,
     grassMounds: 1,         // how often a mound shows its lit top and shadowed bottom edge
     groundLakes: 1,         // multiplies Yellowstone's sulphur lakes
@@ -107,18 +103,12 @@ const SHIPPED = Object.freeze({
     // The sheets and their scatter, baked into their bytes (the generated ground is drawn as it is).
     muteBrightness: 0.85,
     muteSaturation: 0.7,
-    // The ambient life (`AmbientLife.jsx`): a switch per effect and how much of each.
-    ambientWater: 1,
+    // How much of each effect of the ambient life (`AmbientLife.jsx`).
     ambientSparkles: 40,    // sparkles at once on a mat all water; a pond gets its share
-    ambientGust: 1,
     ambientGustGap: 45,     // about how many seconds between gusts
-    ambientLava: 1,
-    ambientParticles: 1,
     ambientParticleRate: 1,
-    ambientBirds: 1,
     ambientBirdGap: 30,     // about how many seconds between birds
     ambientBirdPixel: 2,    // Token pixels across one pixel of a bird
-    ambientClouds: 1,
     ambientCloudCount: 3,
     ambientCloudSize: 1,
     ambientCloudShade: 0.15, // what a cloud covers drawn 85 % as bright
@@ -127,9 +117,6 @@ const SHIPPED = Object.freeze({
         return [[keys.strength, strength], [keys.hue, hue], [keys.bright, bright]];
     }))
 });
-
-/** Whether a key is one of the ambient life's, which change no picture of the ground. */
-export const isAmbientKey = (key) => typeof key === 'string' && key.startsWith('ambient');
 
 let values = SHIPPED;
 const listeners = new Set();

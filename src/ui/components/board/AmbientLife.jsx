@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import React, { useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { MAT_Z } from './matLayers.js';
 import { MAT_EDGE } from './groundScreen.js';
 import { onDue } from './frameClock.js';
@@ -8,8 +8,7 @@ import { AMBIENT_EFFECTS, ambientSettings } from './ambientSettings.js';
 import { boardScaleAt, tokenSizeFor, TOKEN_SURFACE } from '../base/TokenSprite.jsx';
 import { preloadAlphaMask } from '../../utils/alphaHitTest.js';
 import { tokenSpritePath, getTokenType } from '../../../config/registries/tokenRegistry.js';
-import { onTuningChanged, isAmbientKey } from './terrain/playmatTuning.js';
-import { useDrawn, isDrawn } from '../../dev/perf/drawSwitches.js';
+import { useDrawn } from '../../dev/perf/drawSwitches.js';
 
 /**
  * The mat's ambient life: slow, lazy and subtle, long quiet stretches and now and
@@ -21,8 +20,8 @@ import { useDrawn, isDrawn } from '../../dev/perf/drawSwitches.js';
  * - **In the sky** (`MAT_Z.AMBIENT_SKY`, over every Token): each cloud shadow, leaf, petal, ember and
  * bird its own tiny canvas, moved by a 2D `translate` (`ambientSky.js`), so a step repaints only the
  * few small boxes that moved.
- * Each effect has its switch in the Ground tuner (Ambient life) and a drawing switch of its own
- * (`?off=ambientBirds`, the perf bench); all of it is off under reduced motion. Every step is on the
+ * Each effect has a drawing switch of its own (`?off=ambientBirds`, the perf bench); all of it is
+ * off under reduced motion. Every step is on the
  * shared sprite clock (`frameClock.onDue`, 8 a second), which stops while the window is hidden or
  * minimised; the life picks up where it was.
  * ⚠️ Every canvas here keeps to the mat's own layer, as the ground's does
@@ -37,7 +36,7 @@ import { useDrawn, isDrawn } from '../../dev/perf/drawSwitches.js';
  * ⚠️ Never hand a picture to a component as a prop: it holds the ground's plan, arrays of hundreds
  * of thousands of entries, and React's development build lists every entry of a changed prop in
  * its performance-timeline record of the render: seconds frozen in the dev game on every new plan
- * (a travel, a load, a Ground tuner slider). `GroundPictureDevCost.test.js` guards it.
+ * (a travel, a load). `GroundPictureDevCost.test.js` guards it.
  */
 export function createGroundPictures() {
     let picture = null;
@@ -71,12 +70,8 @@ export function usePrefersReducedMotion() {
     return useSyncExternalStore(subscribeReduced, reducedNow, () => false);
 }
 
-/** Each effect's switch: its Ground tuner toggle and its drawing switch both on. */
+/** Each effect's drawing switch. */
 function useSwitches() {
-    const [revision, setRevision] = useState(0);
-    useEffect(() => onTuningChanged((key) => {
-        if (key === null || isAmbientKey(key)) setRevision(n => n + 1);
-    }), []);
     // One hook per switch, so each re-renders this when it flips.
     const water = useDrawn(AMBIENT_EFFECTS.water);
     const gust = useDrawn(AMBIENT_EFFECTS.gust);
@@ -84,10 +79,7 @@ function useSwitches() {
     const particles = useDrawn(AMBIENT_EFFECTS.particles);
     const birds = useDrawn(AMBIENT_EFFECTS.birds);
     const clouds = useDrawn(AMBIENT_EFFECTS.clouds);
-    return useMemo(() => {
-        const s = ambientSettings(isDrawn);
-        return { water: s.water, gust: s.gust, lava: s.lava, particles: s.particles, birds: s.birds, clouds: s.clouds };
-    }, [revision, water, gust, lava, particles, birds, clouds]);   // eslint-disable-line react-hooks/exhaustive-deps
+    return useMemo(() => ({ water, gust, lava, particles, birds, clouds }), [water, gust, lava, particles, birds, clouds]);
 }
 
 /** Each sprite's perch, by its art: read from the art's alpha once it has loaded. */
@@ -281,7 +273,7 @@ export const AmbientLife = React.memo(function AmbientLife({ pictures = null, to
 
         const step = (now) => {
             const f = ++frame.current;
-            // The amounts live, the switches as rendered (each one mounts or drops a canvas).
+            // The amounts, and the switches as rendered (each one mounts or drops a canvas).
             const settings = { ...ambientSettings(), birds: on.birds, clouds: on.clouds, particles: on.particles };
             if (shimmer) water.put(shimmer.step(f, { sparkles: settings.sparkles * life.waterShare }));
             if (gust) {

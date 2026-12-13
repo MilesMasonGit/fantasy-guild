@@ -1,4 +1,4 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { buildGroundPlan } from '../ui/components/board/terrain/TerrainSurface.js';
 import { drawGrass, grassNoise, lookRules, COLOUR, SLOT_SHIFT } from '../ui/components/board/terrain/TerrainGrass.js';
 import { buildScreenPass } from '../ui/components/board/groundScreen.js';
@@ -11,10 +11,7 @@ import {
 } from '../ui/components/board/ambientSky.js';
 import { ambientSettings } from '../ui/components/board/ambientSettings.js';
 import { LOOKS } from '../config/registries/terrainRegistry.js';
-import { setTuning, resetTuning } from '../ui/components/board/terrain/playmatTuning.js';
 import { groundWith } from './fixtures/ground.js';
-
-afterEach(() => resetTuning());
 
 /**
  * The mat's ambient life (brief 190 P3): slow, lazy and subtle. The ground's effects are drawn on
@@ -528,11 +525,10 @@ describe('the particles', () => {
 });
 
 describe('⭐ a switch per effect', () => {
-    it('reads each effect\'s Ground tuner switch and its drawing switch', () => {
+    it('reads each effect\'s drawing switch', () => {
         expect(ambientSettings()).toMatchObject({ water: true, gust: true, lava: true, particles: true, birds: true, clouds: true });
-        setTuning('ambientBirds', 0);
-        expect(ambientSettings().birds).toBe(false);
-        expect(ambientSettings(name => name !== 'ambientClouds').clouds).toBe(false);
+        expect(ambientSettings(name => name !== 'ambientBirds')).toMatchObject({ birds: false, clouds: true });
+        expect(ambientSettings(name => name !== 'ambientClouds')).toMatchObject({ birds: true, clouds: false });
     });
 
     it('takes every sprite of an effect away when it is switched off', () => {
