@@ -7,7 +7,7 @@ import * as StationRecipe from '../systems/board/StationRecipe.js';
 import * as RecipeResolver from '../systems/board/RecipeResolver.js';
 import * as Charges from '../systems/board/Charges.js';
 import { showsNearRing } from '../systems/board/reachDisplay.js';
-import { contextSummary } from '../ui/components/board/recipeText.js';
+import { recipeRowOf } from '../ui/components/board/recipeRows.js';
 import { registerRecipePools, contextRequirementsOf, contextTagsOf } from '../config/registries/recipePoolRegistry.js';
 import { registerTokenTypes, tokenStartingUses, productionRoutes } from '../config/registries/tokenRegistry.js';
 import { KEYWORD } from '../systems/effects/statements.js';
@@ -118,8 +118,8 @@ describe('A station whose recipe names its context as a bare string', () => {
     });
 
     it('the recipe picker, the inspection drawer and the reach ring read it too', () => {
-        expect(contextSummary(StationRecipe.selectedRecipe(place(STATION, 'fx_bare_station'))))
-            .toBe('a ctx fixture a');
+        expect(recipeRowOf(StationRecipe.selectedRecipe(place(STATION, 'fx_bare_station')), 1).requirements.map(r => r.name))
+            .toEqual(['ctx fixture a']);
         expect(productionRoutes('fx_bare_station').map((r) => r.requiresContext)).toEqual([['ctx_fixture_a']]);
         expect(showsNearRing('fx_bare_station')).toBe(true);
     });

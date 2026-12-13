@@ -6,7 +6,7 @@ import { renderStatement } from '../systems/effects/statementText.js';
 import { KEYWORD, makeStatement } from '../systems/effects/statements.js';
 import { toolNamer, foundationPhrase } from '../systems/effects/toolNames.js';
 import { registerTokenTypes } from '../config/registries/tokenRegistry.js';
-import { contextSummary } from '../ui/components/board/recipeText.js';
+import { recipeRowOf } from '../ui/components/board/recipeRows.js';
 
 /**
  * ⭐ The game never says "tier" to the player: a tool or Foundation ladder is learnt from the
@@ -162,7 +162,7 @@ describe('tool and Foundation requirements name the first rung that meets them',
 
     it('the recipe picker names the Foundation and the tool', () => {
         registerTokenTypes(tokens);
-        expect(contextSummary({ requiresContext: [{ tag: 'pickaxe', minTier: 3 }, { tag: 'anvil', minTier: 1 }] }))
-            .toBe('a Mythril Pickaxe or better, an anvil');
+        expect(recipeRowOf({ requiresContext: [{ tag: 'pickaxe', minTier: 3 }, { tag: 'anvil', minTier: 1 }] }, 1).requirements.map(r => r.name))
+            .toEqual(['Mythril Pickaxe or better', 'anvil']);
     });
 });
