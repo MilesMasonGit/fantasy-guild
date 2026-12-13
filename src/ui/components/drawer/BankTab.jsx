@@ -133,7 +133,7 @@ export const BankTab = ({ title, onClose, closeLabel }) => {
         const ids = (tabItems[currentTabId] || []).map(x => x.id).filter(id => id !== payload.itemId);
         const tiles = [...(gridRef.current?.querySelectorAll('[data-bank-item]') || [])]
             .filter(el => el.getAttribute('data-bank-item') !== payload.itemId);
-        // The tiles drawn are the tab's order; a mismatch (a redraw in flight) appends, as before.
+        // The tiles drawn are the tab's order; a mismatch (a redraw in flight) appends.
         const at = tiles.length === ids.length
             ? dropIndexAt(tiles.map(el => el.getBoundingClientRect()), pointer)
             : ids.length;
@@ -276,10 +276,6 @@ export const BankTab = ({ title, onClose, closeLabel }) => {
                 onSold={sellSelected}
             />
 
-            {/**
-             * No Upkeep toggle: the Upkeep Summary lives on the mat's top bar, so the Bank
-             * shows its items only.
-             */}
             {/* Compact reorderable list — the list is the "append here" target;
                 tiles are reorder targets nested inside it. */}
             {/* The game's arrows, not a scrollbar; a tile scrolled out of the list is no drop target (`DndKit`). */}
