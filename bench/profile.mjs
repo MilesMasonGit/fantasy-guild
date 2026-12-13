@@ -526,6 +526,7 @@ async function main() {
         fs.writeFileSync(path.join(outDir, `${stamp}.trace.json`), JSON.stringify({ traceEvents: t.events }));
         fs.writeFileSync(path.join(outDir, `${stamp}.cpuprofile`), JSON.stringify(prof));
         fs.writeFileSync(path.join(outDir, `${stamp}.summary.json`), JSON.stringify(result, null, 2));
+        if (scene.stop) await scene.stop(page).catch(() => {});
         await page.close();
 
         if (args.cpu !== 1) {

@@ -168,6 +168,128 @@ async function titleAtRest(page) {
     return `the title with no save open, its live mat shown by ${at.ms} ms after the load (its scene built in ${at.built ?? '?'} ms)`;
 }
 
+// --- The pointer sweeping the mat (`hoversweep`) -------------------------------------------------
+
+/**
+ * The sweep's path: a Lissajous figure over a box, its two sides on co-prime periods so the path
+ * crosses the whole box and does not retrace itself within a window. A point is a function of the
+ * time since the sweep started, so a page that answers moves slowly gets fewer of them along the
+ * same path, never a different path.
+ */
+export const SWEEP = Object.freeze({ periodXMs: 3100, periodYMs: 2300, phaseY: Math.PI / 3, stepMs: 16, insetX: 0.15, insetY: 0.18 });
+
+/** Where the pointer is `tMs` into the sweep, in CSS px. */
+export function sweepPoint(box, tMs) {
+    const x = box.x + box.w * (0.5 + 0.5 * Math.sin((2 * Math.PI * tMs) / SWEEP.periodXMs));
+    const y = box.y + box.h * (0.5 + 0.5 * Math.sin((2 * Math.PI * tMs) / SWEEP.periodYMs + SWEEP.phaseY));
+    return { x: Math.round(x), y: Math.round(y) };
+}
+
+/** The part of the mat on screen, inset from its edges, as the box the sweep stays inside; null with no mat in view. */
+export function sweepBox(rect, view) {
+    const left = Math.max(rect.left, 0);
+    const top = Math.max(rect.top, 0);
+    const w = Math.min(rect.right, view.w) - left;
+    const h = Math.min(rect.bottom, view.h) - top;
+    if (!(w >= 100 && h >= 100)) return null;
+    return { x: left + SWEEP.insetX * w, y: top + SWEEP.insetY * h, w: (1 - 2 * SWEEP.insetX) * w, h: (1 - 2 * SWEEP.insetY) * h };
+}
+
+/** The sweeps running, by page: the scene's stop and its after-window note find theirs here. */
+const sweeps = new WeakMap();
+
+/**
+ * Move the pointer along the sweep with real input (`Input.dispatchMouseEvent`, no button held)
+ * from Node, about every `SWEEP.stepMs`, until it is stopped or the page goes. Each move waits for
+ * the browser to take it, as a mouse does not, so a busy page gets fewer moves, never a queue.
+ */
+function startSweep(page, box) {
+    const state = { box, sent: 0, atWindow: 0, windowAt: 0, stopped: false, error: null };
+    const t0 = Date.now();
+    state.done = (async () => {
+        while (!state.stopped) {
+            const t = Date.now() - t0;
+            const p = sweepPoint(box, t);
+            try {
+                await page.mouse('mouseMoved', p.x, p.y);
+            } catch (err) {
+                state.error = err.message;
+                break;
+            }
+            state.sent++;
+            const wait = SWEEP.stepMs - (Date.now() - t0 - t);
+            if (wait > 0) await sleep(wait);
+        }
+    })();
+    sweeps.set(page, state);
+    return state;
+}
+
+/**
+ * `hoversweep`: the pointer sweeping across the busy mat without pressing, as a player looking
+ * over their board: every move runs the mat's pointer handling, and the Tokens, heroes and loot
+ * it passes over take their hover as for a player (a loot pile, for one, is collected as the
+ * pointer moves off it: `SpriteLayerView.jsx`).
+ */
+async function hoverSweep(page) {
+    const box = await page.evaluate(`(() => {
+        const mat = document.querySelector('[data-board-origin]');
+        if (!mat) return null;
+        const r = mat.getBoundingClientRect();
+        return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, w: innerWidth, h: innerHeight };
+    })()`);
+    const inside = box && sweepBox(box, { w: box.w, h: box.h });
+    if (!inside) throw new Error('no mat in view to sweep the pointer across');
+    // How much of the path lands on the mat rather than on something drawn over it (the dock, a
+    // bubble, the Perf HUD): read once, before the pointer moves.
+    const samples = Array.from({ length: 64 }, (_, i) => sweepPoint(inside, (i * 20000) / 64));
+    const onMat = await page.evaluate(`(${JSON.stringify(samples)}).filter(p => document.elementFromPoint(p.x, p.y)?.closest('[data-mat-board]')).length`);
+    if (onMat < samples.length / 2) throw new Error(`only ${onMat} of ${samples.length} points of the sweep are on the mat: something covers it`);
+    // One listener that goes with the first move: proof the moves reach the mat, at no cost after.
+    await page.evaluate(`(() => {
+        window.__benchSweepSeen = false;
+        document.querySelector('[data-mat-board]').addEventListener('pointermove', () => { window.__benchSweepSeen = true; }, { once: true, passive: true });
+        return true;
+    })()`);
+    const state = startSweep(page, inside);
+    try {
+        await page.waitFor('window.__benchSweepSeen === true', { timeoutMs: 5000, what: 'a pointer move on the mat' });
+    } catch (err) {
+        state.stopped = true;
+        throw new Error(`${err.message}${state.error ? ` (the sweep stopped: ${state.error})` : ''}`, { cause: err });
+    }
+    return `the pointer sweeping a ${Math.round(inside.w)} × ${Math.round(inside.h)} px box over the mat (real input, no button, a move about every ${SWEEP.stepMs} ms along a ${SWEEP.periodXMs} × ${SWEEP.periodYMs} ms Lissajous path; ${Math.round((100 * onMat) / samples.length)} % of it on the mat)`;
+}
+
+/** The window starts: count the moves from here. */
+function sweepWindowStart(page) {
+    const state = sweeps.get(page);
+    if (!state) return;
+    state.atWindow = state.sent;
+    state.windowAt = Date.now();
+}
+
+/** The moves the window saw, as a line's tail and as numbers of the run. */
+function sweepAfter(page) {
+    const state = sweeps.get(page);
+    if (!state) return null;
+    const moves = state.sent - state.atWindow;
+    const seconds = (Date.now() - state.windowAt) / 1000;
+    const perS = seconds > 0 ? Math.round((10 * moves) / seconds) / 10 : null;
+    return {
+        note: `${moves} pointer moves in the window (${perS}/s)${state.error ? `; the sweep stopped: ${state.error}` : ''}`,
+        values: { pointerMoves: moves, pointerMovesPerS: perS }
+    };
+}
+
+async function stopSweep(page) {
+    const state = sweeps.get(page);
+    if (!state) return;
+    state.stopped = true;
+    await state.done;
+    sweeps.delete(page);
+}
+
 /** 20 notifications every 4 s (each lives 5 s, so the column stays full and keeps changing). */
 async function notifyBurst(page) {
     const n = await page.evaluate(`(() => {
@@ -242,7 +364,13 @@ export const SCENES = {
     hallglide: { id: 'hallglide', name: 'S2 + Guild Hall open/close every 1.5 s', stress: 'realistic', ui: hallToggle },
     // No stress board: the page as a player first sees it (`--only=title`). Its line also says
     // what ground the page built since it loaded, behind the title.
-    title: { id: 'title', name: 'Title at rest (no save open)', stress: null, stressId: 'live', ui: titleAtRest, groundSinceLoad: true }
+    title: { id: 'title', name: 'Title at rest (no save open)', stress: null, stressId: 'live', ui: titleAtRest, groundSinceLoad: true },
+    // `--only=hoversweep`. `windowStart`, `after` and `stop` are the bench's hooks around the
+    // window (`bench/draw.mjs`): the sweep runs in Node, so it is counted and stopped from there.
+    hoversweep: {
+        id: 'hoversweep', name: 'cap128 + pointer sweeping the mat', stress: 'cap128', ui: hoverSweep,
+        windowStart: sweepWindowStart, after: sweepAfter, stop: stopSweep
+    }
 };
 
 const STRESS_IDS = { quiet: 'S1', realistic: 'S2', torture: 'S3', cap128: 'C128', camp128: 'K128', cap256: 'C256' };

@@ -19,10 +19,11 @@ export const SCENE_IDS = ['S1', 'S2', 'S3', 'bank', 'shop', 'notify', 'loot', 'i
 /**
  * Scenes run only when `--only` names them: S2's mix filled to a Token cap (brief 60), S2 with
  * the Guild Hall open, where the tutorial's beacons show, S2 with the Atlas opened and closed
- * over and over (the Atlas pop-up's cost), and S2 with the Guild Hall opened and closed over and
- * over (the camera glide's cost), and the title at rest with no save open (no stress board).
+ * over and over (the Atlas's cost), S2 with the Guild Hall opened and closed over and over (the
+ * camera glide's cost), the title at rest with no save open (no stress board), and cap128 with
+ * the pointer sweeping the mat.
  */
-export const EXTRA_SCENE_IDS = ['cap128', 'camp128', 'cap256', 'hall', 'atlas', 'hallglide', 'title'];
+export const EXTRA_SCENE_IDS = ['cap128', 'camp128', 'cap256', 'hall', 'atlas', 'hallglide', 'title', 'hoversweep'];
 /** The Performance Envelope's scenes, any number (`bench/browser/scenes.mjs`, `sceneFor`). */
 export const ENVELOPE_SCENE = /^((cap|heroes|enemies|fights|floor|floorstill)\d+|notify\d+(i\d+)?)$/;
 export const ENVELOPE_SCENE_NAMES = "the envelope's cap<N>, heroes<N>, enemies<N>, fights<N>, floor<N>, floorstill<N>, notify<N>";
@@ -259,7 +260,8 @@ export const NUMERIC_KEYS = [
     'workP95', 'workMax', 'in16Pct', 'intervalP999', 'intervalMax',
     'loafCount', 'loafMaxMs', 'tickP50', 'tickP99', 'ticksPerS', 'matOwnPerS', 'matSubtreePerS',
     'dockPerS', 'drawerPerS', 'domNodes', 'heapMb', 'tokens',
-    'groundPlans', 'groundPlanMs', 'groundPlanMaxMs', 'groundScreens', 'groundScreenMs', 'groundPlansLoad', 'groundPlanLoadMs'
+    'groundPlans', 'groundPlanMs', 'groundPlanMaxMs', 'groundScreens', 'groundScreenMs', 'groundPlansLoad', 'groundPlanLoadMs',
+    'pointerMoves', 'pointerMovesPerS'
 ];
 
 /** Median of each number across repeats, plus the min–max spread of the headline ones. */
