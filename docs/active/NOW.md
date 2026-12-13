@@ -1,30 +1,30 @@
 # NOW — start here
 
-*Updated 2026-11-28, evening. One screen: what is next and where the project
-stands. A director resumes from [HANDOFF.md](HANDOFF.md); the living table and
-summaries are [STATUS.md](STATUS.md); the queue is the order table in
+*Updated 2026-12-13. One screen: what is next and where the project stands. A
+director resumes from [HANDOFF.md](HANDOFF.md); the living table and summaries
+are [STATUS.md](STATUS.md); the queue is the order table in
 [briefs/README.md](briefs/README.md); finished work lives in git, the
 changelog and `docs/archive/`.*
 
 ## Where the project is
 
-- **Version** 0.8.x on `main`. **Tests:** about 10,990 in 868 files, green.
-- **Mechanics week is done**: the briefs queue was built empty, chests are
-  out, coins and ring prices are in, the ledger's checks are tightened. One
-  eye-check build waits for the owner (`_builds/2026-11-28-mechanics-week/`).
-
-## The road ahead (owner, 2026-11-28)
-
-1. **Feature review**: done 2026-11-28 ([feature_review.md](feature_review.md));
-   building what it found: queue rows 101 to 105 (920 Science mastery, 930
-   stations and boosts, 940 Foundation prices by copies, 950 combat
-   leftovers, 960 the new opening) and T-766 to T-788.
-2. **Auditor pass** for consistency.
-3. **UI pass** to clean everything up.
-4. **Supply chains and gameplay content**, then **balancing**.
+- **Version** 0.8.x. `main` holds the game as of the 10 Dec merge.
+- **The newest work is not on `main`**: 127 commits on `eye/features-1128`
+  (tag `eye1210-25`; 981 test files, 12,563 tests, green) wait for the owner's
+  look in `_builds/2026-12-12-grey-rings/Tabletop Guild.exe`: the quieter mat,
+  the away summary, the Atlas ground and hex states, the live title mat and
+  menu, cost lines, Shop cards, start ground F and the owner's feedback since.
 
 ## Next
 
-- **Director**: propose the first feature-review batch (rows 101 to 105,
-  T-766 to T-788) as multiple choice.
-- **Owner**: play the mechanics-week eye-check build and click verdicts.
+- **Clean-up and optimisation pass** (owner, 13 Dec): a fresh session started
+  with [kickoff_cleanup_pass.md](kickoff_cleanup_pass.md), on a branch cut
+  from `eye1210-25`. Same game, less and clearer code, at least as fast.
+- **Owner**: the four open tabs on the Guild Eye-checks page; the start camp
+  on ground F after the content agent's list (T-954); T-993 with the planning
+  agent.
+- **Director, after the look**: verdicts, fixes, merge the eye-check branch to
+  `main`, archive the tabs, clean the worktrees, then merge the clean-up
+  branch.
+- **Waiting on others**: the opening pack (T-785) before 960 O2; the
+  balancer's rulings before the held read-out branches.

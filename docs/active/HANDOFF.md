@@ -1,60 +1,72 @@
 # HANDOFF: what a fresh director resumes from
 
-*Replaced whole each time. Written Sun 29 Nov 2026, morning, by the director of batch 17, with the session still open and its own queue empty. Read `CLAUDE.md`, this file and `STATUS.md` (the "Director, batch 17" section and "Questions for the owner"), then verify with `git worktree list` and `git log --oneline -5`.*
-
-## ⚠️ Newer than this file: read STATUS.md first
-
-This handoff was written Sun 29 Nov. The session ran on to Wed 2 Dec and paused at a usage limit. **The top summaries of `STATUS.md` ("Director, batch 17") hold the current state**: the whole polish pass 970, briefs 980 and 990 T1 to T5, the rivers pick (option C, not yet built) and the eye-check branch `eye/features-1128` at tag eye1129-14 with a gate whose result was not yet read. Everything below is older.
+*Replaced whole each time. Written Sun 13 Dec 2026 by the director of batch 17, at the owner's word: tie up, and hand over to a code clean-up and optimisation pass. Read `CLAUDE.md`, this file and the top summaries of `STATUS.md` ("Director, batch 17"). The kickoff prompt for the clean-up pass is [`kickoff_cleanup_pass.md`](kickoff_cleanup_pass.md).*
 
 ## Where things stand
 
-The owner said (28 Nov night): keep building; the eye-checks come once the queue is clear. The director's own queue is now empty. Everything left waits on someone else:
+- **`main` is far behind what the owner is looking at.** Code on `main` is the eye-check branch as of tag `eye1210-01`; everything since (127 commits, 248 code files) sits on **`eye/features-1128`** (worktree `b16`, tag **`eye1210-25`**, c05aad37d) and waits for the owner's look.
+- **Nothing is building. No agents, servers or background commands are running.**
+- **The owner's next step for this branch:** look at the four open tabs on the Guild Eye-checks page in `_builds/2026-12-12-grey-rings/Tabletop Guild.exe`. No verdicts have come in on any of the four.
+- **The owner's new direction (13 Dec):** a code clean-up and optimisation pass, started as soon as possible, in a fresh session. It works on a branch cut from `eye1210-25`, never from `main` (see the kickoff file for why).
 
-1. **The owner**: the eye-check tab `features-1129` (24 checks) and the older `mechanics-week` tab (19 checks, no verdicts yet); three picks from screenshot pages (hover moment, summon look, the new biomes' map looks); the parked calls in STATUS.
-2. **The balancer**: three method rulings (RO-9, RO-10, RO-15 in STATUS) before four built read-out tickets merge; then T-791 and T-759.
-3. **The content agent**: the opening pack (T-785, with two additions in STATUS), T-776 stations and gear, T-780 price bands, T-766 mastery ladder, rod speeds (T-771), deleting the Shrimp Market (T-781).
+## The eye-check branch: `eye/features-1128` in `b16`, tag eye1210-25
 
-## On `main` (pushed, gate green: 887 files, 11,204 tests, cycles 0, same work)
+Gate on the joined code (identical tree to the gated `fix/grey-behind-locked-ring`): 981 files / 12,563 tests green, cycles 0, depcruise clean, lint 0 errors, cms and game builds ok. Engine work check on eye1210-24: **same work, no timing regression**, with a control run of `main` reading the same. `bench:draw --compare` on eye1210-24 in the 13:00 window of 11 Dec: **no drawing regression**. eye1210-25 adds UI and test changes only and was not benched again.
 
-Merged this session, each on its own green gate and work check:
-- 940 P1 Foundation prices by copies, P2 coins first in the away summary, P3 thefts and coins in the Encyclopedia.
-- 930 N1 recipes name their station (the Brewery no longer offers Shrimp and Roast Meat), N2 gloves, boots and cape, N3 a fight potion is used up.
-- 920 M1 Science mastery as levels, M2 the Laboratory by kind.
-- 950 F1 enemy moves as percentages, F2 defeat takes the drink-like item.
-- Read-out T-793 (Typical is the curve's player) and T-792 (share sold, goods counted).
-- T-771 the best rod fishes (code), T-772 a carried shrine keeps its light, T-768 a sprite-less summon drawn as its enemy (fallback), T-787 the world map reads a look per biome (code), T-781 making leftovers (code), T-754 Recalculate never offers a deadlocking source, T-758 a world camp takes its stage from its enemies, T-789 the GDD line.
-- 217 old worktrees removed.
+It holds, on top of `main`: the quieter mat, the away summary and Save/Main menu/Quit, hero banners, the Redberry sway; the Atlas ground, hex sprites and hover box; the live title mat and the menu panel; cost and skill lines everywhere; larger Shop cards; start ground F behind a QA button; the three hex states with the glow on the current place; the away page's X; item bars without tooltips; sliding cut names; the wider title panel; the backup kept after the X; grey behind an unbought ring star; the four small fixes.
 
-**Merged on tests, not seen in the running game by the director** (the dev server hung under load): coins in the away summary, the Encyclopedia's thefts and coins, enemy move percentages, the Brewery split. They are checks 10 to 13 on the eye-check tab.
+**Open eye-check tabs** (artifact https://claude.ai/artifact/7BxeTfaxXYvH9fiX2jZZDJ, slug `321e9009-0e63-4aad-8f4a-246070797e89`), all pointing at the build above: `quiet-1210` (v6), `atlas-1210` (v5), `picks-1210` (v3), `feedback-1211` (v3, 12 checks). Older tabs still open with no verdicts: `features-1129`, `mechanics-week`, `limes-lessons`.
 
-**The owner's next CMS Sync rewrites every item and Token record, fields only** (T-781 and 930 N1 retire `stackable`, `restoreType`, `regen`, `acceptedTokens`, `stationChargeCost`): a large diff, no ids change. Id-diff it as usual, then run the full suite.
+**After the look:** read `verdicts/`, fix on the branch, run the gate and the work check on the result, merge to `main`, push, set the tabs to done, copy checks and verdicts to `docs/archive/eyecheck/`, delete the temporary Atlas QA scene (`atlasGroundScene.js`, its TestDashboard section, `AtlasGroundScene.test.js`), then clean the worktrees below.
+
+**Not proven on this branch:**
+- The director never launched a desktop build this session. The title mat in the desktop app was proven by the engineer in a separate copy; the away page's X and its backup restore were tested in a browser and against a stand-in for the desktop save files.
+- Settings from the title (T-978) and the grey rule (T-994) are proven by tests only.
+- Draw cost with the Atlas open and with the title open: the draw bench's `atlas` scene times out waiting for the Atlas on this branch (a bench fault), and there is no title scene.
 
 ## Branches and worktrees
 
 Verify each with `git -C .claude/worktrees/<name> status --short` and `git log --oneline main..<branch>`.
 
-**Waiting for the owner's eye-check: `eye/features-1128` in `b16`** (tag eye1129-06, 602f4682; gate green 893 files, 11,277 tests, same work). It joins, in order: `feat/mastery-seeing-it` (920 M3, dial A), `feat/fight-window-badges` (950 F3), `feat/every-token-moves` (970 P1), `feat/loot-rare-loot` (970 P4), `feat/sell-quantities` (970 P7), `feat/crime-at-the-camp` (T-767). Build: `_builds/2026-11-29-features/Tabletop Guild.exe`, made from that tag (never started by the director: the owner's mechanics-week build was open). After the look: fixes on the branch, merge main in, gate, fast-forward main, set the batch to done, archive to `docs/archive/eyecheck/2026-11-29_features.md`, close T-770, T-783, T-802, T-803, T-804, T-806, T-767. **The drag bench is owed on this branch** (P1 changed drag code): Monday 01:00 window.
+| Worktree | Branch | State |
+|---|---|---|
+| `b16` | `eye/features-1128` | eye1210-25, clean. Keep. |
+| `sf2` | `fix/grey-behind-locked-ring` | joined at -25, clean; can go after the merge to `main` |
+| `sf1` | `fix/slow-tests-and-title-settings` | joined at -25, clean; can go |
+| `mp1` | `gate/reach-scroll-load` | joined at -24, clean; can go |
+| `wd2` | `feat/load-panel-and-backup` | joined at -24, clean; can go |
+| `ls1` | `feat/landing-menu-panel` | joined, clean; can go |
+| `sg1` | `fix/title-mat-desktop` | joined; holds an untracked `_testbuild/` folder: look before removing, never stage it |
+| `ag1` | detached at an old `main` | used for a control bench; can go |
+| `no1` | `feat/no-free-tools` | **held** (960 O1, two commits): waits for the opening pack's Sync and O2; one red test on purpose |
+| `ro2` | `feat/readout-setups` on `feat/readout-fed-pace` | **held** for the balancer's rulings (RO-9, RO-10, RO-15 in STATUS) |
+| `pp`, `pw` and the other agents' own | `planning`, `writing`, ... | not the director's; leave |
 
-**Held, built and gate green:**
-- `feat/readout-fed-pace` (T-795, T-794) and on top of it `feat/readout-setups` (T-797, T-796), both in worktree `ro2` (checked out: `feat/readout-setups`). CMS and tests only. Held because T-795 was built as a full-price detour for boosts while its engineer recommends otherwise, and every stage's way out then reads far over budget. Merge both once the balancer rules RO-9, RO-10, RO-15 (a small follow-up change if the ruling differs from what is built). Main has moved since (T-758 changed `ledger/engine.js` and many ledger figures): merge main in and rerun the read-out before merging.
-- `feat/no-free-tools` in `no1` (960 O1, two commits). Waits for the opening pack's Sync and O2; commit 2 has one red test on purpose until then.
-- `feat/hover-moment` in `hv1`: only the pick page (already on main). The build starts from the owner's pick; the build plan is in STATUS.
+There are 114 worktrees on disk; most are old and merged. Clean-up follows the junction procedure in the director skill. Never `rm -rf` through a junction.
 
-**Merged, worktrees can go** (junction procedure in the director skill): `pc1`, `st1`, `sm1`, `gs1`, `fp1`, `lb1`, `as1`, `en1`, `ro1`, `cl1`, `rd1`, `sh1` (branch `merge/tickets-1129`), `su1`, `wm1`, `ml1`, `rc1`, `wc1`, `gd1`. Their feature branches are all ancestors of main. The six joined on the eye branch (`sm3`, `fw1`, `tm1`, `lo1`, `sq1`, `cr1`) stay until the look.
+## Owner to-dos and open calls
 
-**Left from before, untouched:** the agents' own worktrees (`pp`, `pco`, `pba`, `psk`, `pcm`, `au`, `rw`); three old unmerged branches (`b1` feat/badge-look, `cf` fix/catchup-spawner-fidelity, `eye` eye/mat-look); 13 merged old worktrees holding a stray untracked file (b12 b15 b2 b9c d2 fx mz pre6 rt ss sv5 t1 t2): look before removing.
+- Look at the four tabs (above).
+- The start camp: after the content agent's list (T-954), QA "Open the start ground", place the Tokens, "Save camp to CMS", CMS "Use this layout", Sync on `main`. Then T-979 (retire the old grown start).
+- T-993, with the planning agent: three facts now shown nowhere (tool in hand or nearby, the best hero's Fishing level on a fish row, the coin sentence).
+- T-973: keep or drop the unused title painting.
+- **Ruled 13 Dec:** a Shop price over three lines keeps two lines and +N as today (T-976 a closes with no change).
+- Parked questions QM-1 to QM-20 in STATUS.
+
+## Director tickets still open
+
+T-992 (one-step backup write, needs a Rust change), T-979 (after the owner's Sync), 960 O2 (after the opening pack), the draw bench's `atlas` scene and a title scene (ticket candidates in STATUS).
 
 ## Bench
 
-Baselines of 27 Nov still hold (every merge read same work). Owed in a window (weekdays 13:00 to 17:00, 01:00 to 07:00 Vancouver): the drag bench on `eye/features-1128`; T-675 (the catch-up fidelity margin).
+Engine and draw baselines hold (5 Dec draw baseline e831c8607; every work check this session read same work). Windows: weekdays 13:00 to 17:00 and 01:00 to 07:00 Vancouver; the PC clock is Mountain, one hour ahead.
 
 ## Lessons this session
 
-- **A new field on a record the bench hashes is a work change even when play is the same.** Crime at the camp put `siteId` on every hero's walking body; the engineer predicted same work; the director's work check caught it. Keep a new field off ordinary records, never accept the fingerprint to hide it.
-- **Check that what was built is what the report recommends.** The read-out's T-795 built one reading and recommended another; holding it kept misleading stage figures off main. Briefs now say "build what you recommend; if you find yourself building one reading while recommending another, stop and report".
-- **Count the running code agents before starting one.** The director twice started a third against the owner's two-at-a-time rule and had to stop it.
-- **Subagents share the browser pane's tabs**: one took over the director's tab mid-check. Tell agents to make their own tab or use headless Chrome (the pick-page scripts in `docs/active/research/*/capture_game.mjs` do this well).
-- **The dev server can hang on its package step while two builders run.** An in-game check by the director needs a quiet machine.
-- **The PC clock is Mountain time**; bench windows are Vancouver time.
-- `New-Item -ItemType Junction` in PowerShell makes the worktree links reliably; `cmd mklink` through bash did not.
-- An interrupted `git worktree add` leaves the worktree locked with a stale `index.lock`: unlock, remove the lock, `git reset --hard` in the new empty worktree.
+- **Timing verdicts under load lie; a control run of `main` settles it.** Four gates read a x1.2 "regression" on a busy PC; in the quiet window both the branch and `main` read none.
+- **Combine finished branches on a `gate/...` branch and gate once.** Two builders' branches joined there, one suite, then one merge into the eye branch with an identical tree.
+- **A ruling relayed by the planning agent is checked in the brief or ticket before building.** It was written down each time; one of them overruled the director's own call a day later (T-989 then T-994).
+- **Six tests time out at 5 s under load and pass alone**; they now carry their own 20 s limit (T-974), so a timeout in a full run is news again.
+- **A background command that ends in a `grep` finding nothing exits 1** though the build before it was fine: read the log, not the exit code.
+- **Bash refuses `\\$1` in a path**: write Windows paths for `cmd` in single quotes, one per worktree.
+- Carried over: a new field on a record the bench hashes is a work change even when play is the same; check that what was built is what the report recommends; count the running code agents before starting one; subagents use headless Chrome, not the director's browser tab; a running `Tabletop Guild.exe` is the owner's.
