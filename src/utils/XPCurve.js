@@ -1,5 +1,3 @@
-// XP Curve
-
 /** The top level of every skill: the sheet writes levels out of it ("25/99"). */
 export const MAX_SKILL_LEVEL = 99;
 
@@ -22,11 +20,7 @@ function xpToNext(level) {
     return Math.round(XP_HOUR_AT_1 * 2 ** ((level - 1) / 20) * minutes / 60);
 }
 
-/**
- * Calculate the total XP required to reach a given level
- * @param {number} level - Target level (1-99)
- * @returns {number} Total XP required
- */
+/** Total XP to reach `level`; levels past the top read as the top. */
 export function xpForLevel(level) {
     if (level <= 1) return 0;
     if (level > MAX_SKILL_LEVEL) level = MAX_SKILL_LEVEL;
@@ -36,11 +30,6 @@ export function xpForLevel(level) {
     return total;
 }
 
-/**
- * Calculate the current level from total XP
- * @param {number} xp - Total XP
- * @returns {number} Current level (1-99)
- */
 export function levelFromXp(xp) {
     if (xp <= 0) return 1;
 
@@ -55,21 +44,21 @@ export function levelFromXp(xp) {
 }
 
 /**
- * Calculate XP progress towards next level
- * @param {number} xp - Current total XP
+ * `currentXp` is the XP into the level and `nextLevelXp` the level's whole span; `progress` is 0-1,
+ * and 1 at the top level.
  * @returns {{level: number, currentXp: number, nextLevelXp: number, progress: number}}
  */
 export function getXpProgress(xp) {
     const level = levelFromXp(xp);
     const currentLevelXp = XP_TABLE[level];
-    const nextLevelXp = XP_TABLE[level + 1]; // Note: XP_TABLE[100] equals XP_TABLE[99]
+    const nextLevelXp = XP_TABLE[level + 1]; // XP_TABLE[100] equals XP_TABLE[99]
 
     const xpIntoLevel = xp - currentLevelXp;
-    const xpForThisLevel = nextLevelXp - currentLevelXp; // This is the denominator
+    const xpForThisLevel = nextLevelXp - currentLevelXp;
 
     let progress;
     if (level >= 99 || xpForThisLevel <= 0) {
-        progress = 1; // Max level reached or no XP range for this level
+        progress = 1;
     } else {
         progress = xpIntoLevel / xpForThisLevel;
     }
