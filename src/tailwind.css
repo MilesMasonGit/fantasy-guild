@@ -196,39 +196,6 @@
   --z-tooltip: 100000;        /* the shared Tooltip: over everything */
 }
 
-/* Custom Global Layer */
-@layer base {
-  body {
-    @apply bg-gi-base text-gi-text font-base;
-    /* No font-size here: main.css's unlayered body rule sets it (--font-size-base) and wins. */
-    -webkit-font-smoothing: none;
-    -moz-osx-font-smoothing: none;
-    font-smooth: never;
-    text-rendering: optimizeSpeed;
-  }
-
-  /* Support for player-chosen font overrides */
-  body[data-font="silkpixel"] {
-    font-family: var(--font-silkpixel);
-  }
-
-  body[data-font="pixel"] {
-    font-family: var(--font-pixel);
-  }
-
-  body[data-font="mono"] {
-    font-family: var(--font-mono);
-  }
-
-  body[data-font="sans"] {
-    font-family: var(--font-inter);
-  }
-
-  body[data-font="silkscreen"] {
-    font-family: var(--font-silkscreen);
-  }
-}
-
 /* Glassmorphism Classes */
 @layer components {
 
