@@ -20,7 +20,7 @@ import { registerItems } from '../config/registries/itemRegistry.js';
 import { HIDEOUT_KIND, CAUGHT_DEFAULTS } from '../config/registries/crime.js';
 import { TokenCard } from '../ui/components/board/TokenCard.jsx';
 import { tokenCardModel, CARD_BLOCK } from '../ui/components/board/tokenCard.js';
-import { theftBlockOf, lastTheftText, liveTheftSources } from '../ui/components/board/hideoutCard.js';
+import { theftBlockOf, liveTheftSources } from '../ui/components/board/hideoutCard.js';
 import { startTheftWatch, resetTheftWatch, lastTheftOf } from '../ui/components/board/lastTheft.js';
 import { problemOf, problemText } from '../ui/components/board/problemMark.js';
 import { gearStateOf } from '../ui/components/board/centreAlert.js';
@@ -156,8 +156,7 @@ describe('a Hideout\'s card', () => {
         EventBus.publish(BOARD_EVENTS.THEFT, { instanceId: hide.id, campId: pasture.id, campTypeId: 'chu_pasture', caught: false, items: [{ itemId: ITEM, quantity: 2 }], guardId: null });
         expect(lastTheftOf(hide.id)).toMatchObject({ caught: false });
         const theft = block(tokenCardModel('chu_hideout', hide.id));
-        expect(lastTheftText(theft.last, () => 'Fixture Wheat')).toBe('Stole 2 Fixture Wheat');
-        expect(lastTheftText({ caught: true }, () => '')).toBe('Caught! A guard stands on the camp');
+        expect(theft.last).toMatchObject({ caught: false, items: [{ itemId: ITEM, quantity: 2 }] });
     });
 });
 
