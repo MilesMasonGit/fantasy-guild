@@ -234,3 +234,24 @@ survey's own check unless it says so.
   and `Atlas.js:41`, `TerrainMap.js:243` ("Stone art to come"),
   `statementText.js:940` (a parked design note),
   `InventoryManager.js:344-347`, `StarterTools.js:21-30`.
+
+## Added by the screen-side comment pass
+
+- ⚠️ Needs a look in the game: `bubbleLayout.js` leaves a fixed 6 units
+  for a speech bubble's tail (`BUBBLE_TAIL_PX`), but the drawn tail hangs
+  10 units (`SpeechFrame.jsx`, `speechTailDrop`), so a bubble may sit on
+  its own tail.
+- `useTokenDetail.js:42` works out `heroSide` for every routed Token
+  event; nothing reads it.
+- `tokenFxPlay.js`: the `flash`, `hit`, `transform` and `hide` cases have
+  no publisher outside tests (left from the old QA buttons).
+- `stubGeometry.js`: `BANNER_CORNER_TOP_PX` names a banner corner that no
+  longer exists.
+- `useUIModals`' `openDrawerTab` / `drawer.open` may have no caller left;
+  `BubbleMenu.jsx:18-20` still describes one.
+- `catchUpSummary.js`: `awayFraction` has no reader.
+- Comments left because they could not be checked:
+  `AnimatedEnemySprite.jsx:29`, `MatToken.jsx:310` and `MatHero.jsx:346`
+  ("3x slower", a measurement), `TokenInspectPopup.jsx:18` ("220ms"),
+  `tokenCard.js:109`, `dockHeroView.js:20`, `BankDrawer.jsx:26`,
+  `lootSparkles.js:152`.
