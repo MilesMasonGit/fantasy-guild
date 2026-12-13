@@ -28,7 +28,7 @@ const NEAR_RING_ATTRS = Object.freeze({ 'data-near-ring': 'true' });
  * The ring of a camp lit through its hero is `CampReachRing`'s.
  */
 
-/** The live standard reach, following a dev build's Mat Tuner override of it. */
+/** The live standard reach, following a dev build's `matTuning` override of it. */
 function useReachRadius() {
     const [radius, setRadius] = React.useState(() => reachRadius());
     React.useEffect(() => onMatTuningChanged(() => setRadius(reachRadius())), []);

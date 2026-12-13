@@ -52,7 +52,7 @@ const limesFillStyle = (art) => ({
 });
 
 /**
- * One line of speech in the pixel family, beside the work plate: the chamfer frame with its hard
+ * One line of speech in the pixel family: the chamfer frame with its hard
  * shadow, in its bronze, or gold (`ATTENTION`) or red (`CANT`), or Limes's green on its lime
  * gradient with dark words (`LIMES`, Limes's bubbles only), and with `tail` a stepped pixel
  * point under it at `tailLeft` (a CSS length from the frame's left). `u` is one screen pixel in

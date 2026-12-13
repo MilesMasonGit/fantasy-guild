@@ -22,8 +22,8 @@ export const SETTLE_BAND = Object.freeze({ top: '17%', height: 'min(22%, 200px)'
 export const SETTLE_BAND_FIT = Object.freeze({ top: 0.17, height: 0.22, maxPx: 200, gapPx: 12, leastTop: 0.04, rowBelow: 0.85 });
 
 /**
- * Where the band lies, in pixels from the top of its box `boxH` high, round a Hall whose art spans `hallTop` to
- * `hallBottom` there (the Hall roams on a new place's ground, so it is not always at the middle): at its usual
+ * Where the band lies, in pixels from the top of its box `boxH` high, round a Hall whose art spans `hall.top` to
+ * `hall.bottom` there (the Hall roams on a new place's ground, so it is not always at the middle): at its usual
  * place when that is above the Hall; else just above the Hall when there is room; else just below the row the
  * heroes walk in to in front of it. {@link SETTLE_BAND} as it is when the Hall's art is unknown.
  */

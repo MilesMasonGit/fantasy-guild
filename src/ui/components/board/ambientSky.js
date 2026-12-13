@@ -1,7 +1,7 @@
 // ambient life above the Tokens: cloud shadows, small birds that land on idle Tokens, drifting leaves, petals and embers
 
 /**
- * Slow, lazy and subtle (owner, brief 190 P3): a few small things, each drawn as a tiny sprite of
+ * Slow, lazy and subtle: a few small things, each drawn as a tiny sprite of
  * its own over the Tokens (`AmbientLife.jsx`), stepped on the shared sprite clock. Pure: the mat,
  * its Tokens and the switches in, a list of sprites out, each with a stable `key` so the view
  * moves the same element from step to step. Positions are mat units; sizes are counted in art
@@ -433,7 +433,7 @@ export function createSky({ random }) {
             if (settings.particles) stepParticles(frame, ctx);
             else particles = [];
         },
-        /** A visit now (the dev panel's button). */
+        /** A visit now (tests). */
         visitNow(frame) { nextVisit = frame; },
         /**
          * What to draw now: each sprite's `key`, its `layer` (`cloud` under `life`), its top-left in

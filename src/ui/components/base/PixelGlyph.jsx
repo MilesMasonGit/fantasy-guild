@@ -147,7 +147,7 @@ export const GLYPHS = Object.freeze({
         '........',
         '...#....'
     ],
-    // The effect badges' placeholders (owner's look A, brief 600), beside clock, grow, regrow, charges.
+    // The effect badges' placeholders, beside clock, grow, regrow, charges.
     plus: [
         '...##...',
         '...##...',

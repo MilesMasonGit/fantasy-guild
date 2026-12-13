@@ -59,7 +59,7 @@ export const CARD_WIDTH_PX = 320;
 
 /**
  * The widest the card grows so its two titles (the name, the choice's name) stay on one line
- * (owner 2026-11-30): with its frame and tail it still stands beside a Token on a 1280 px window.
+ * with its frame and tail it still stands beside a Token on a 1280 px window.
  * Past it a title is cut with an ellipsis, and slides to its end while hovered (`ScrollingName`).
  */
 export const CARD_MAX_WIDTH_PX = 440;
@@ -139,7 +139,7 @@ const LookUpButton = ({ onClick }) => (
 /**
  * The header: the Token's name on its band, on one line; on a card opened from the mat, Demolish,
  * the book and the X at its right. Over a scene the band is a see-through dark strip, so the scene
- * runs behind it (owner 2026-11-29); the name keeps the words' hard black outline.
+ * runs behind it; the name keeps the words' hard black outline.
  */
 const NameBlock = ({ name, onClose, onLookUp, instanceId, overArt, enemy = false, className }) => (
     <header
@@ -317,7 +317,7 @@ const SecondProgress = ({ instanceId, elapsedMs, cycleMs }) => {
 };
 
 /**
- * A Many Hands station's second recipe (owner, 2026-11-25): what it is, its time and its cycle, its
+ * A Many Hands station's second recipe: what it is, its time and its cycle, its
  * own problem in the mark's colour (the mat's mark is the first recipe's), and the button that
  * changes it. Its Requires and Loot follow it.
  */

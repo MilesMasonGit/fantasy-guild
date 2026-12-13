@@ -10,7 +10,7 @@ import { Bubble, BUBBLE_TUCK_CLS } from './Bubble.jsx';
 export { BUBBLE_TUCK_CLS };
 
 /**
- * BubbleMenu: the vertical column of glassmorphic bubble buttons used for navigation.
+ * BubbleMenu: the vertical column of bubble buttons used for navigation.
  * Default-docked on the left; a Settings toggle (`ui.bubbleMenuRight`) swaps it to the right
  * edge (side is decided in ReactRoot and passed down).
  * Six bubbles: Guild Hall, the Item Bank, the Shop (its own drawer), the Atlas and the Encyclopedia

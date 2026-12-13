@@ -8,7 +8,7 @@ import {
 } from '../../../config/registries/effectWords.js';
 
 /**
- * How the Token card writes an effect badge (brief 600): its icon, its number and its hover's
+ * How the Token card writes an effect badge: its icon, its number and its hover's
  * lines, from `effectBreakdown`'s badges. Pure: every sum is the breakdown's, never worked out here.
  */
 

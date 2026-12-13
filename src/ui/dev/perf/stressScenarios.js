@@ -61,7 +61,7 @@ const ALIASES = {
 };
 
 /**
- * The Performance Envelope's boards (`bench/scenarios/envelope.mjs`, brief 90), by a name with a
+ * The Performance Envelope's boards (`bench/scenarios/envelope.mjs`), by a name with a
  * number: `cap160`, `heroes16`, `enemies40`, `fights8`. Their ids are a letter and the number
  * (`C160`, `H16`, `E40`, `F8`).
  */

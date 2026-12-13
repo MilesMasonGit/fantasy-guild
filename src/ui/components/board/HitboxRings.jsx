@@ -15,7 +15,7 @@ import * as BoardState from '../../../systems/board/BoardState.js';
 import { hitRadiusOf, minGap } from '../../../systems/board/MatPlacement.js';
 
 /**
- * The hitbox arcs of a Token drag (the owner's look C, as arcs): where the carried Token's hitbox
+ * The hitbox arcs of a Token drag: where the carried Token's hitbox
  * (`hitRadiusOf`) and a neighbour's nearly touch, a short pale blue arc, two art pixels wide, on
  * each of the two circles, brightest where they are closest and fading out along the circle. Only
  * the stretch of each circle within `RING_LOOK.reach` of the other hitbox is drawn, so two Tokens

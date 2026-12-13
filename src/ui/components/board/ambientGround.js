@@ -4,7 +4,7 @@ import { mulberry32 } from '../../../systems/atlas/seededRandom.js';
 import { grassNoise, lookRules, SLOT_SHIFT, COLOUR } from './terrain/TerrainGrass.js';
 
 /**
- * Slow, lazy and subtle (owner, brief 190 P3): long quiet stretches and occasional events, each
+ * Slow, lazy and subtle: long quiet stretches and occasional events, each
  * effect drawn on a thin canvas of its own over the ground (`AmbientLife.jsx`), never a redraw of
  * the ground. Pure: one screen pass in (`groundScreen.buildScreenPass`), RGBA words out, written
  * into a canvas-sized buffer with the box that changed, so a step puts back only that box. The look
@@ -350,7 +350,7 @@ export function createGust(gust, { cols, matW, out, random }) {
             }
             return box.take();
         },
-        /** Start a gust now (the dev panel's button). */
+        /** Start a gust now (tests). */
         now(frame) { if (front === null) due = frame; },
         get crossing() { return front !== null; },
         get leaning() { return front === null ? 0 : hi - lo; },

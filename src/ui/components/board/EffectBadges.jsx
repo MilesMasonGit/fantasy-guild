@@ -9,7 +9,7 @@ import {
 } from './effectBadgeText.js';
 
 /**
- * The Token card's effect badges (brief 600, the owner's look A): chips of an icon and a total,
+ * The Token card's effect badges: chips of an icon and a total,
  * laid out as a stat block three to a row, each hoverable for its sources. Everything shown comes
  * from `effectBreakdown`.
  */

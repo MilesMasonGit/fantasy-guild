@@ -40,7 +40,7 @@ const BOOK_ART = TOME_ART;
 const SETTLE_EASE = [0.34, 1.32, 0.64, 1];
 
 /**
- * The small panel describing the focus, off for now (owner, 1 November: everything goes on the
+ * The small panel describing the focus, off for now (everything goes on the
  * entry). ⚠️ Kept so it can come back: true shows it in the right page's corner again.
  */
 const SHOW_PANEL = false;

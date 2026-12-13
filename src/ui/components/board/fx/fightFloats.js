@@ -14,7 +14,7 @@ import {
 import { t } from '../../../../i18n/index.js';
 
 /**
- * A fight's numbers on the mat (owner's pick, 2026-11-05, "fewer floats"): every hit both ways, a
+ * A fight's numbers on the mat: every hit both ways, a
  * gold "Crit!" over a big number, "Miss", green heals, the red poison and burn ticks with their
  * drop or flame, and Thorns with its thorn on the striker it pricked. Each splashes over the middle of the fighter it lands on and stays still, with the
  * fight window's colours, icons and timing (`hitLook.js`): white on the enemy, red on the hero. A

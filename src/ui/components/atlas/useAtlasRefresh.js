@@ -6,7 +6,7 @@ import { onMatTuningChanged } from '../../../config/matTuning.js';
 /**
  * What the Atlas screen redraws on: the Regions (`ATLAS_CHANGED`), what the world map's prices are
  * read against (the Bank, the guild's coins, a hero recruited or a level reached), a ring star bought and the Token cap
- * (`GUILD_UPGRADES_UPDATED`, and the Mat Tuner's cap override), and a travel or a load.
+ * (`GUILD_UPGRADES_UPDATED`, and `matTuning`'s cap override), and a travel or a load.
  */
 export const ATLAS_SCREEN_EVENTS = Object.freeze([
     ENGINE_EVENTS.ATLAS_CHANGED,

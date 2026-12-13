@@ -36,8 +36,8 @@ function useLeaveView(instanceId) {
 }
 
 /**
- * Demolish as an icon in the card's name band (owner 2026-11-29): a pixel bomb (owner 2026-11-30;
- * an X read as Close). A click marks the Token (a Construction hero takes it down) or, marked, cancels it, as the
+ * Demolish as an icon in the card's name band: a pixel bomb
+ * (an X read as Close). A click marks the Token (a Construction hero takes it down) or, marked, cancels it, as the
  * card's old Demolish button did, with no confirm; on a marked Token it stands on a gold square.
  * A Token `Demolition.canMark` refuses shows it greyed, its reason on hover.
  */

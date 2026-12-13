@@ -18,7 +18,7 @@ const GOLD = 'var(--color-ui-gold)';
 const kindTarget = (node, skillName) => ({ ...node, sub: node.level != null ? t('laboratoryCard.kindLevel', { skill: skillName, level: node.level }) : null });
 
 /**
- * A kind's mastery (the owner's pick A): the dial, its level in the middle and a ring of gold to the
+ * A kind's mastery: the dial, its level in the middle and a ring of gold to the
  * next level, beside it the kind's name, the XP into the level and the next step of the ladder with
  * its buff (its rules on hover), or that the kind is fully mastered. The steps held on hover over
  * the dial and the name. `title`: the section's heading.

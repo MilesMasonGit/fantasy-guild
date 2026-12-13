@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 
 /**
- * One Escape, one layer (owner ruling, T-029): Escape closes only the top-most open thing.
+ * One Escape, one layer: Escape closes only the top-most open thing.
  * Every surface Escape can close registers a layer while it is open; the one registered last is
  * on top. A single capturing listener on the window hears Escape before anything else and hands
  * it to that layer alone, so nothing underneath also closes.

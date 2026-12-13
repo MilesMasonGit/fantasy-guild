@@ -12,7 +12,7 @@ import { onTuningChanged, isAmbientKey } from './terrain/playmatTuning.js';
 import { useDrawn, isDrawn } from '../../dev/perf/drawSwitches.js';
 
 /**
- * The mat's ambient life (brief 190 P3): slow, lazy and subtle, long quiet stretches and now and
+ * The mat's ambient life: slow, lazy and subtle, long quiet stretches and now and
  * then something happening.
  * - **On the ground** (`MAT_Z.GROUND_FX`, under every Token): a canvas per effect over the ground's
  * picture, its own grid, holding only what moves: the water's swell and sparkles, a gust leaning
@@ -25,8 +25,8 @@ import { useDrawn, isDrawn } from '../../dev/perf/drawSwitches.js';
  * (`?off=ambientBirds`, the perf bench); all of it is off under reduced motion. Every step is on the
  * shared sprite clock (`frameClock.onDue`, 8 a second), which stops while the window is hidden or
  * minimised; the life picks up where it was.
- * ⚠️ Every canvas here keeps to the mat's own layer, as the ground's does (T-145,
- * `MatPixelLayers.test.js`): a CPU-backed 2D context (`willReadFrequently`), and no `will-change`,
+ * ⚠️ Every canvas here keeps to the mat's own layer, as the ground's does
+ * (`MatPixelLayers.test.js`): a CPU-backed 2D context (`willReadFrequently`), and no `will-change`,
  * filter or opacity. Ambience only: it reads where the Tokens stand and who works them, never
  * writes the game, and rolls its own dice (`ambientRandom`).
  */

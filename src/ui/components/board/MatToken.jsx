@@ -417,7 +417,7 @@ export const MatToken = React.memo(function MatToken({
     // was raised under this (new) id before it was drawn (`TokenGlows`); read once, at mount.
     const [flashOnMount] = React.useState(() => !!TokenGlows.glowOf(id));
 
-    // The Hall dips a pixel as each flying item lands on it (effect 5): a transform written to its
+    // The Hall dips a pixel as each flying item lands on it: a transform written to its
     // art, no filter and no React render.
     const innerRef = React.useRef(null);
     const isHall = isGuildHallToken || !!def?.isGuildHall;

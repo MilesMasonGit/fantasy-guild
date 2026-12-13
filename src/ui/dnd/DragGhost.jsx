@@ -15,8 +15,8 @@ import { MARKER_ART_PX, MARKER_FOOT } from '../components/board/flagGeometry.js'
  * DragGhost: the floating representation of whatever is being dragged.
  * `bold` is true while the cursor is over the board, false over a drawer; only the Guild Hall's
  * ghost reads it.
- * Bloom is retired for Tokens: a carried Token never changes size or shows a card frame. It is
- * 128px from pick-up to release, and being held is expressed by the shadow instead, the hard
+ * A carried Token never changes size or shows a card frame. It keeps one size
+ * (`tokenSizeFor` at `boardArtSteps` of the live fit) from pick-up to release, and being held is expressed by the shadow instead, the hard
  * pixel shadow of `PixelArt`'s lifted state.
  * `ItemGhost` always draws a single 64px icon, lifted like the others.
  */
@@ -111,7 +111,7 @@ const TokenGhost = ({ payload }) => {
     const size = tokenSizeFor(TOKEN_SURFACE.CARRY, payload.typeId, artScale);
     return (
         // ⚠️ The explicit box is load-bearing, not tidiness. dnd-kit sizes its DragOverlay to
-        // the node the drag STARTED from (a 128px tile, a drawer slot), so without a box of
+        // the node the drag STARTED from (a Token on the mat, a drawer slot), so without a box of
         // its own the ghost inherits whatever that was and the carried Token changes size
         // depending on where it was picked up. Which is bloom, reintroduced by accident.
         <div className="flex items-center justify-center" style={{ width: size, height: size }}>

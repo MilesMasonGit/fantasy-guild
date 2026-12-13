@@ -1,6 +1,6 @@
 import { pixelIconSrc, pixelIconSize } from '../base/pixelIcon.js';
 
-/** The Token card's Demolish icon: a pixel bomb until the owner draws one (owner 2026-11-30). */
+/** The Token card's Demolish icon: a pixel bomb until the owner draws one. */
 
 /** `s` spark, `f` fuse, `b` body, `h` the body's shine; `.` clear. */
 const ROWS = [

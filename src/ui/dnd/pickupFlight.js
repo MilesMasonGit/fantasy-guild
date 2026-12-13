@@ -3,7 +3,7 @@ import { heldPoses, prefersReducedMotion } from '../components/board/fx/pixelSte
 import { animateFx } from '../components/board/fx/oneShot.js';
 
 /**
- * Picking something up flies it to the cursor (T-154): the carried ghost is centred on the
+ * Picking something up flies it to the cursor: the carried ghost is centred on the
  * cursor, as before, but its picture starts where its source stood and steps there over
  * {@link PICKUP_MS} instead of jumping.
  * dnd-kit's own snap (`snapCenterToCursor`) waits for the ghost to be measured, a frame or two in,

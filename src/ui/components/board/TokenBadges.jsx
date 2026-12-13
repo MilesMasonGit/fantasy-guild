@@ -17,7 +17,7 @@ import { publishTokenSpeech } from './speechColumns.js';
  */
 
 /**
- * ⚠️ The one switch for the soft rainbow sweeping across every name's letters (look F, made subtle,
+ * ⚠️ The one switch for the soft rainbow sweeping across every name's letters (made subtle,
  * docs/active/research/mat_marks): on, each name gets `.gi-name-shimmer` (tailwind.css) and its
  * text again in `data-text` for the sweep's copy. Off, names are plain white on their backing.
  */

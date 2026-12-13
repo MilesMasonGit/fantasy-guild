@@ -7,8 +7,8 @@ import { animateFx } from './oneShot.js';
 const BLINK = Object.freeze(['visible', 'hidden', 'visible', 'hidden', 'visible', 'hidden']);
 
 /**
- * The mat's one-off Token effects by name, for `UI_EVENTS.UI_TOKEN_FX` (the QA panel's effect
- * buttons, the Region settle, a knockout). Each plays exactly what the game's own trigger plays.
+ * The mat's one-off Token effects by name, for `UI_EVENTS.UI_TOKEN_FX` (the Region
+ * settle, a knockout). Each plays exactly what the game's own trigger plays.
  * @param {HTMLElement} wrapper the Token's hit wrapper (`TokenHitArt`)
  * @param {{fx: string, tint?: string, dir?: number, ms?: number, frames?: number}} payload
  * @param {{unit: number}} options mat units per art pixel

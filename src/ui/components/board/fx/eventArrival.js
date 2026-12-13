@@ -8,7 +8,7 @@ import { animateFx } from './oneShot.js';
 import { streak, starBurst, puff } from './matFx.js';
 
 /**
- * An event's arrival on the mat (brief 640), by kind, from the mat's existing pieces:
+ * An event's arrival on the mat, by kind, from the mat's existing pieces:
  * - a **rich node** streaks down from up and to the right, leaving a short tail of sparks
  *   (`matFx.streak`), and lands with the Giant Harvest's star burst and a puff of dust;
  * - a **buff Token** drifts in from the left and fades up in four steps.

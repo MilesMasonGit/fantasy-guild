@@ -77,7 +77,7 @@ export const CARD_BLOCK = Object.freeze({
 
 /**
  * Each skill's card scene until the owner draws its own: an existing picture that roughly fits
- * (owner 2026-11-28). A drawing saved as `assets/backgrounds/skills/b_<skill>.png` replaces it with
+ * A drawing saved as `assets/backgrounds/skills/b_<skill>.png` replaces it with
  * no change here. The combat styles are an enemy's and an enemy camp's.
  */
 export const CARD_SCENES = Object.freeze({
@@ -625,8 +625,8 @@ export function tokenCardModel(typeId, instanceId = null, src = liveCardSources(
         const kept = Number(instance?.fightHp?.current);
         const cur = hp ? hp.current : (kept > 0 && kept < enemy.hp ? kept : enemy.hp);
         blocks.push({ id: CARD_BLOCK.HP, cur, max: hp ? hp.max : enemy.hp });
-        // Its combat numbers (hit, moves, resistances, speed) are the fight window's, not the card's
-        // (owner 2026-11-29): the card keeps its style, level, XP and its kinds' names.
+        // Its combat numbers (hit, moves, resistances, speed) are the fight window's, not the card's:
+        // the card keeps its style, level, XP and its kinds' names.
         const kinds = enemyKindsOnCard(enemy);
         blocks.push({ id: CARD_BLOCK.COMBAT, skillId: enemy.combatType, level: enemy.level, xp: enemy.xpAwarded, kinds: kinds.map(k => k.name) });
         const drops = dropsOf(def.config?.outputs);
@@ -725,7 +725,7 @@ export const SECOND_CLOSED = 'second_closed';
 
 /**
  * A Many Hands station's second recipe (`SecondRecipe.js`): shown while the hero working it holds
- * Second Recipe, or once a second recipe is set (owner, 2026-11-25), else null. What it needs and
+ * Second Recipe, or once a second recipe is set, else null. What it needs and
  * makes, its time here, how far its cycle is, its own problem (the mat's mark is the first's), and
  * its Change button. `open`: it runs while its hero is there; not open, its problem says so.
  */

@@ -2,7 +2,7 @@ import { pixelIconSrc, pixelIconSize } from './pixelIcon.js';
 
 /**
  * The Encyclopedia button's open book, drawn in code as pixel art in the bomb's style until the
- * owner draws one (owner 2026-11-30).
+ * owner draws one.
  */
 
 /** `p` page, `l` a line of text, `g` the gutter, `c` the cover; `.` clear. */

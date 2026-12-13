@@ -48,7 +48,7 @@ import { DOCK_STRIP_PX, dockArtPx, dockLabelOverhangPx } from '../dock/dockHeroV
  * whose price rises with its copies says on hover which copy it is for ({@link cardTipLines}).
  * - **A card that cannot be bought** keeps its look but for a dimmed Token; the short counts are
  * red, and it cannot be picked up. A full Token cap says so on the card, since no price shows it.
- * Cards re-read on every Bank or cap change, and on a Mat Tuner cap change.
+ * Cards re-read on every Bank or cap change, and on a `matTuning` cap change.
  *
  * ⚠️ `data-shop-drawer`, `data-shop-drawer-state`, `data-shop-row`, `data-shop-affordable` and a
  * held card's `opacity-30` are read by the benches (`bench/browser/scenes.mjs`, `dragKit.mjs`):
@@ -187,7 +187,7 @@ function useShopRefresh(active) {
             const next = Shop.capStatus().count;
             if (next !== count) { count = next; refresh(); }
         }, UI_LISTENER));
-        // The cap is a Mat Tuner setting, which publishes no game event.
+        // The cap's `matTuning` override publishes no game event.
         unsubs.push(onMatTuningChanged(refresh));
         return () => unsubs.forEach(u => u?.());
     }, [active]);

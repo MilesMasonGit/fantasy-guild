@@ -6,7 +6,7 @@ import { heldPoses, prefersReducedMotion } from './pixelSteps.js';
 import { animateFx } from './oneShot.js';
 
 /**
- * Region settle (effect 18): arriving in a Region, the Guild Hall lands first, then the Region's
+ * Region settle: arriving in a Region, the Guild Hall lands first, then the Region's
  * Tokens drop in one after another, rippling out from the Hall, each with the landing hop.
  * Planned once, on `BOARD_SWAPPED`: each Token's wait grows with its distance from the Hall, and
  * the whole ripple is capped ({@link SETTLE_SPREAD_MS}), so a full mat settles as fast as a small one.

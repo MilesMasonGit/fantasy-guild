@@ -7,15 +7,15 @@ import { marginOf, barOn, DEFAULT_LOOK, MUD_TERRAIN, SCREE_TERRAIN } from '../..
 import { tuning } from './playmatTuning.js';
 
 /**
- * The owner's pick from the ground prototype's third round, treatment C, broken margins
+ * The ground prototype's third round, treatment C, broken margins
  * (`docs/active/research/ground_gen/round3.mjs` `laid`, `round3_dials.mjs` `TREATMENTS.C`): on a
  * place by the terrain shares (a ground with a fine map), each look with a `margin`
  * (`terrainRegistry`) lays its transition ground on the grass beside it, up to the Margin width from
  * the edge, broken by a noise into patches that thin out away from it; the sea's beach and shallows
  * are wider. A river is the fine map's water like any lake, so it gets them too.
  *
- * First, where the ground stores bars in its rivers' bends (`ground.fine.bars`, the owner's pick
- * from the rivers research), sand on grass and on sand, gravel on rock (`terrainRegistry.barOn`):
+ * First, where the ground stores bars in its rivers' bends (`ground.fine.bars`),
+ * sand on grass and on sand, gravel on rock (`terrainRegistry.barOn`):
  * real ground, so the wet-sand band and the blends shape it like any other, and no mud or reeds on it.
  *
  * Laid on the fine map's 8-unit cells before they are drawn (`resolveArtPixels`), as the prototype

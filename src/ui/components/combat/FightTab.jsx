@@ -15,8 +15,8 @@ import {
 import { t } from '../../../i18n/index.js';
 
 /**
- * A minimized fight window, the minimized pane (owner's pick D, "faces and bars", 2026-11-05;
- * movable with maximize and close, 2026-11-30): a title bar with both names, maximize and close;
+ * A minimized fight window, the minimized pane
+ * (movable with maximize and close): a title bar with both names, maximize and close;
  * the hero's face, both health bars with their numbers, the enemy's face, each face with what
  * lands on it splashed over it; how the last fight ended over the whole pane between fights.
  * Dragged anywhere over the mat, where it stays; clicked, or maximized, it opens the window again

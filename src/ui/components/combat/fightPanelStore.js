@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 /**
- * The fight windows (owner, 2026-11-05): one window per hero, several open at once. A window
+ * The fight windows: one window per hero, several open at once. A window
  * belongs to its hero, not to one fight: it shows whatever they fight next, and the last result
  * between fights, until it is closed. A window is open (drawn over the mat, where it was put or
  * dragged) or minimized (only then a tab in the strip above the hero bar). UI state only.

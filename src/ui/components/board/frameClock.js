@@ -2,10 +2,12 @@
 /**
  * The mat's shared clocks: one loop for many subscribers, instead of one loop each.
  * - {@link onFrame}: every animation frame.
- * - {@link onStep}: {@link STEP_MS} apart, every subscriber in the same frame. The cycle rings
- * (`TokenBubbles`) step here.
+ * - {@link onStep}: {@link STEP_MS} apart, every subscriber in the same frame. The work bars
+ * (`workBar.js`) step here.
  * - {@link onDue}: each subscriber at times of its own, every one due by a frame called in that
  * frame. The hero and enemy sprites step here.
+ * - {@link onPoll}: every `everyMs`, on one timer for all pollers and no animation frame: the
+ * readouts that re-read the game.
  * Each runs only while something is subscribed: the last unsubscribe cancels what is pending,
  * and the next subscribe starts it again. While drawing is paused ({@link setDrawingPaused}: a
  * hidden or minimised window) none of them asks for a frame, and the poll clock sets no timer.

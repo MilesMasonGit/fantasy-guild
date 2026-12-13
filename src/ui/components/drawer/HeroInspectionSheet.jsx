@@ -212,7 +212,7 @@ const ViewTab = ({ id, glyph, label, view, onShow }) => {
     );
 };
 
-// The name in the display size: the owner asked for it larger than a panel title (2026-11-10).
+// The name in the display size: the owner asked for it larger than a panel title.
 /** The hero block's narrowest, in screen px: room for a short name on one line at the display size. */
 const SUMMARY_MIN_PX = 176;
 

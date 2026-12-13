@@ -1,10 +1,10 @@
 // The in-reach dot: the mark on each Token inside a reach ring.
 
 /**
- * The owner's pick (look A, 2026-11-10): a small cream dot, seven art pixels across, with a dark
+ * A small cream dot, seven art pixels across, with a dark
  * one-pixel edge and a white highlight pixel, over a black copy one art pixel down-right (the
  * hard shadow the problem mark and the ring use). `X` edge, `o` fill, `w` highlight. Round it, two
- * art pixels of the see-through dark backing the names wear (look A, 2026-11-23), so it reads on
+ * art pixels of the see-through dark backing the names wear, so it reads on
  * busy ground.
  */
 export const REACH_DOT = Object.freeze([

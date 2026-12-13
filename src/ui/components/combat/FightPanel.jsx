@@ -24,7 +24,7 @@ import { lengthText, chanceText, copiesText } from '../../../utils/Formatters.js
 import { t } from '../../../i18n/index.js';
 
 /**
- * The fight window (owner's pick B, "the slim card", 2026-11-05): one narrow column. A title bar
+ * The fight window: one narrow column. A title bar
  * ("Kira vs Goblin", minimize, close) that drags the window; the battle, the owner's battlefield
  * with both fighters at twice their art, the hero on the left facing right, a health bar with its
  * numbers over each and what just landed (the number, Crit!, Miss, Weak! or Resisted with the
@@ -234,7 +234,7 @@ const ResistValue = ({ side, who }) => (
 );
 
 /**
- * The stat block (owner's pick B, "the slim card"): one row per stat, its icon in a shared middle
+ * The stat block: one row per stat, its icon in a shared middle
  * column between the hero's value and the enemy's. Each side shows its own combat style's icon by
  * its level, so both styles read even when they differ.
  */
