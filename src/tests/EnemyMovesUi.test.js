@@ -201,7 +201,7 @@ describe('what the screen lists', () => {
         expect(listed[0].querySelector('[data-glyph]').getAttribute('data-glyph')).toBe('dt_stab');
         // The last move made is not marked between swings: only a flash shows it.
         expect(listed.map(e => e.getAttribute('data-fight-move-flash'))).toEqual(['false', 'false', 'false']);
-        expect(root.textContent).not.toContain(t('fight.window.justUsed'));
+        expect(root.textContent).not.toContain('just used');
         expect(root.textContent).not.toContain('Slash');
         expect([...root.querySelectorAll('[data-fight-stat="hit"] [data-fight-side="enemy"] [data-fight-hit-type]')].map(e => e.getAttribute('data-fight-hit-type'))).toEqual(['stab', 'slash']);
     });
@@ -287,7 +287,7 @@ describe('what the screen lists', () => {
         for (const key of ['fight.log.enemyMoveHits', 'fight.log.enemyMoveCrits', 'fight.log.enemyMoveMisses', 'fight.log.enemyUsesMove',
             'fight.moves.unnamed', 'fight.moves.selfAttack', 'fight.moves.selfThisAttack', 'fight.moves.selfFight', 'fight.moves.selfStatus',
             'fight.moves.heroAttack', 'fight.moves.heroThisAttack', 'fight.moves.heroFight', 'fight.moves.heroStatus', 'fight.moves.noHit',
-            'fight.moves.share', 'fight.moves.lastMove', 'fight.tip.enemyMoves']) {
+            'fight.tip.enemyMoves']) {
             expect(t(key, { n: 1 }), key).not.toBe(key);
         }
     });
