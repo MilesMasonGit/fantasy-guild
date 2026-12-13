@@ -8,7 +8,7 @@ import { FIRST_STAR_RING, opensRingOf } from '../../config/hallStars.js';
  * the ring, bought to its first rank (`hallStars.js`). One star per ring, the strict rings and each
  * wild ring alike.
  *
- * ⚠️ A ring no star opens is left open, as before ring stars existed: a sky that lost or never had
+ * ⚠️ A ring no star opens is left open: a sky that lost or never had
  * its star must not shut the guild in. The ledger's checks F say when a ring has none.
  *
  * Pure: the stars and the ranks are handed in. The CMS's ledger reads it too.

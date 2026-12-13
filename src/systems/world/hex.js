@@ -5,8 +5,8 @@
  * `(q, r)`. Ring `n` is every cell `n` steps from the centre: 1 cell at ring 0, then `6 n`.
  *
  * Each ring is walked from its six corners: corner `k` is `DIRECTIONS[k] × n`, and side `k` is that
- * corner and the `n − 1` cells after it towards corner `k + 1`. A side across rings 1 to 3 is the
- * wedge the owner asked for: equal widths, 1 + 2 + 3 cells, rising outward.
+ * corner and the `n − 1` cells after it towards corner `k + 1`. A side across rings 1 to 3 is a
+ * wedge: equal widths, 1 + 2 + 3 cells, rising outward.
  *
  * Pure and import-free: the CMS and the ledger read it too.
  */

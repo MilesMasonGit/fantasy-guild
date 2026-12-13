@@ -63,7 +63,6 @@ const refuse = (reason, extra = {}) => ({ success: false, reason, ...extra });
 
 const materialsOf = materialsFromTokens(getTokenType);
 
-/** Every Region the Atlas holds. */
 function allRegions() {
     return Atlas.list().map(r => Atlas.getRegion(r.id)).filter(Boolean);
 }
@@ -228,7 +227,6 @@ function saveNow() {
     if (SaveManager.getCurrentSlot() !== null) SaveManager.save(false);
 }
 
-/** A Token type's work skill, or null. */
 const skillOf = (typeId) => getTokenType(typeId)?.config?.skill || null;
 
 /**
