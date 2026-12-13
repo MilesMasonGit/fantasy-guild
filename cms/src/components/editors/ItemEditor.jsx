@@ -21,7 +21,7 @@ import PlanFields from '../shared/PlanFields';
 import { coinWorthFromValue, isCoinWorthPinned } from '../../engine/ledger/coins.js';
 import { resolveSpritePath } from '../../../../src/utils/AssetManager.js';
 
-/** The Item editor: simplified field set. Value is derived by the balance engine and cannot be typed; inputs and recipes match on exact item IDs, so there are no tags. */
+/** The Item editor. Value is derived by the simulator and cannot be typed; inputs and recipes match on exact item IDs, so there are no tags. */
 
 // Only food heals; drinks and potions are buffs.
 const RESTORING_CATEGORIES = new Set(['food']);
@@ -60,7 +60,7 @@ function WeaponFields({ item, items, onChange }) {
     onChange({
       type: 'weapon',
       styles: [id],
-      // The style lives in `styles` now; an older item's one-style field would only shadow it.
+      // The style lives in `styles`; an older item's one-style field would only shadow it.
       ...(COMBAT_SKILL_IDS.includes(item.skillRequired) ? { skillRequired: undefined } : {}),
       // What a weapon spends belongs to its style: a Mote to Magic, a throw to Stealth.
       ...(id !== 'magic' ? { mote: undefined } : {}),

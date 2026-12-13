@@ -610,7 +610,7 @@ function OfferingRow({ recipe, shrines, onChange }) {
   );
 }
 
-/** A crop's mastery track (brief 810 K6): Add, edit, Remove, as a Token's Mastery block. */
+/** A crop's old mastery track, edited or removed as a Token's Mastery block; its caller shows it only while one is there. */
 function CropMasteryRow({ recipe, onChange }) {
   const effects = useEntityStore((s) => s.effects);
   const present = recipe.mastery && typeof recipe.mastery === 'object';

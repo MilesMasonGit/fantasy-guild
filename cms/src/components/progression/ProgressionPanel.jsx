@@ -363,10 +363,6 @@ function SkillGroup({ label, rows, noSkill, onOpen, onEdit, staleOf, selected, o
     );
 }
 
-/**
- * Set one field across every ticked row.
- * ⚠️ One field per action, deliberately: a form setting level, Tempo and Purpose together could not express set Purpose on these twenty without also stating a level, and the single-step undo would cover three changes. Each control resets itself after firing, because the ticked rows may hold different values.
- */
 /** The "untagged" choice, kept distinct from "nothing picked yet". */
 const CLEAR = '__clear';
 
@@ -376,6 +372,10 @@ function pick(value, apply) {
     apply(value === CLEAR ? '' : value);
 }
 
+/**
+ * Set one field across every ticked row.
+ * ⚠️ One field per action, deliberately: a form setting level, Tempo and Purpose together could not express set Purpose on these twenty without also stating a level, and the single-step undo would cover three changes. Each control resets itself after firing, because the ticked rows may hold different values.
+ */
 function BulkBar({ count, onSet, onClear }) {
     const [level, setLevel] = useState('');
 

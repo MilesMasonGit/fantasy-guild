@@ -19,8 +19,7 @@ function shownPlaces(ring) {
 
 /**
  * The settle prices of the strict rings, place by place: each further place settled in a ring asks
- * the ring's coins and item quantities times the growth once more, the level unchanged (owner,
- * 2026-11-27). The growth is the world tables' `placePriceGrowth`, edited here and Synced.
+ * the ring's coins and item quantities times the growth once more, the level unchanged. The growth is the world tables' `placePriceGrowth`, edited here and Synced.
  */
 export default function PlacePrices() {
   const worldRecord = useEntityStore((s) => s.world);

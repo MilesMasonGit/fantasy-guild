@@ -14,7 +14,7 @@ import { hallRows, hallRowsOf, hoursText } from '../../engine/ledgerPace';
  * The Guild Hall page: the authored sky (constellations and their stars), as Sync writes it to
  * `data/hallStars.json`. A star's name, description, constellation, place and tag sit here; its
  * ranks (price, rules, Passive Production lines) show as the game reads them and come in by change
- * pack. Each rank's **tier** is the owner's, set here; the ledger then says what the rank pays back
+ * pack. Each rank's **tier** is the designer's, set here; the ledger then says what the rank pays back
  * in at Typical over all the work it boosts, on the payback curve, and proposes a price for it (a
  * preview: nothing is applied). Bunk Beds, Bank Tabs
  * and the Wishing Well are stars like the rest (the game gives a hero and a Bank tab a rank by id),

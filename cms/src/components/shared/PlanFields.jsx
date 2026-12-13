@@ -5,8 +5,8 @@ import {
 } from '../../../../src/systems/progression/ledger/plan.js';
 
 /**
- * The plan for one record (`src/systems/progression/ledger/plan.js`): its status, the tier the
- * owner says it belongs to, and a note. `onChange` gets the whole new block (any other field in it
+ * The plan for one record (`src/systems/progression/ledger/plan.js`): its status, the tier it is
+ * planned for, and a note. `onChange` gets the whole new block (any other field in it
  * kept), or undefined once it is empty, for the editor to write as `{ plan }`.
  */
 export default function PlanFields({ record, onChange }) {

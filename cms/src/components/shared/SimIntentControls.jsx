@@ -80,8 +80,6 @@ export default function SimIntentControls({ sim, onChange, cycleMs, level = 1, c
   );
 }
 
-/** The Simulator panel's icon. The title itself is in `simVocabulary.js`. */
-
 function describeBand(tempo, level) {
   const b = bandFor(tempo, level);
   if (!b) return '';

@@ -15,7 +15,7 @@ import { MasteryTrack, LaboratoryBlock } from './MasteryBlock';
 import { resolveSpritePath } from '../../../../src/utils/AssetManager.js';
 
 /**
- * The Token Lifecycle blocks: spawner, grows, foundation, shop, trickle, respawn, field, camp and shrine, each added or removed as a whole.
+ * The Token Lifecycle blocks (`TOKEN_LIFECYCLE_BLOCKS`), each added or removed as a whole.
  * ⚠️ Removing a block writes `undefined`, which JSON.stringify omits, so an absent block stays absent in the file.
  */
 
@@ -732,12 +732,12 @@ function CampBlock({ block, selfId, tokens, effects, onChange }) {
   );
 }
 
+const litTime = (ms) => (ms < 60000 ? seconds(ms) : minutes(ms));
+
 /**
  * A shrine: the most it can be lit at once. Its offerings are the recipes its Works as station offers (Faith, kind
  * Shrine), each keeping it lit for its own time (set on the recipe); its rules are its blessing, off while it is out.
  */
-const litTime = (ms) => (ms < 60000 ? seconds(ms) : minutes(ms));
-
 function ShrineBlock({ block, token, effects, recipePools, items, onChange }) {
   const terms = shrineOf({ shrine: block });
   const { skill, kind, crops: offerings } = cropsOfToken(token, effects, recipePools);

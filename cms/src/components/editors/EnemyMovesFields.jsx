@@ -14,7 +14,7 @@ function withField(move, key, value) {
 
 /**
  * An enemy's moves (`enemyMoves.js`): a few attacks, one made each attack, picked at random by weight
- * (owner's chicken: Peck, Stab; Scratch, Slash; Flutter, a resistance for one attack). Each row: a
+ * (a chicken: Peck, Stab; Scratch, Slash; Flutter, a resistance for one attack). Each row: a
  * name, whether it hits and in which type (Crush when none is picked), an effect it lands from the
  * library, on itself or the hero, and for how long, and its weight. No moves, the key goes: the
  * enemy makes a plain Crush Strike. Each problem the audit would name shows under its row.
