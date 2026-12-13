@@ -9,6 +9,12 @@ Nothing merges to `main` until all of these hold:
    so anything red is new. It runs in a worktree too, once
    `node_modules` **and** `cms/node_modules` are linked (Worktrees, below). The suite takes ~2–3 minutes; read its result with
    `npx vitest run --reporter=dot 2>&1 | tail -30` rather than the full output.
+   The everyday run checks a smaller sample of five long sweeps (the Hall guard
+   in HallNodesCamps, the impossible ranges in ShareGround, the strict worlds in
+   WorldGeneration, cap 256 in AtlasLayout, the fits in GroundOnMat).
+   `FG_FULL_SWEEPS=1 npx vitest run src/tests/HallNodesCamps.test.js src/tests/ShareGround.test.js src/tests/WorldGeneration.test.js src/tests/AtlasLayout.test.js src/tests/GroundOnMat.test.js`
+   runs them whole (PowerShell: `$env:FG_FULL_SWEEPS='1'` first); the director
+   runs that once before a merge to `main`.
 2. **Bench**: `npm run bench -- --compare` exits **0**. **The director runs
    it, never a subagent, and only in the owner's downtime**: weekdays
    13:00–17:00 and 01:00–07:00 Vancouver time, one bench at a time (a second
