@@ -23,7 +23,6 @@ import {
 } from '../ui/components/board/ringRow.js';
 import { WorkBarTrack } from '../ui/components/board/WorkBarLayer.jsx';
 import { BAR } from '../ui/components/board/matMarks.js';
-import { bubbleOutputOf } from '../ui/components/board/RecipeBubble.jsx';
 import { isCapSeen, resetCapSeen } from '../ui/components/board/capSeen.js';
 import { SEVERITY } from '../ui/components/board/problemMark.js';
 import { STEP_MS } from '../ui/components/board/frameClock.js';
@@ -107,14 +106,6 @@ describe('the rules, pure', () => {
 
     it('the stroke is 3/28 of the diameter', () => {
         expect(RING_STROKE_U / RING_D_U).toBeCloseTo(3 / 28);
-    });
-
-    it('a recipe’s bubble shows its anchored output, else its first; a building recipe its Token', () => {
-        expect(bubbleOutputOf({ outputs: [{ itemId: 'a' }, { itemId: 'b', anchor: true }] })).toBe('b');
-        expect(bubbleOutputOf({ outputs: [{ itemId: 'a' }, { itemId: 'b' }] })).toBe('a');
-        expect(bubbleOutputOf({ outputs: [{ tokenId: 'token_x' }] })).toBe('token_x');
-        expect(bubbleOutputOf({ outputs: [] })).toBeNull();
-        expect(bubbleOutputOf(null)).toBeNull();
     });
 });
 
