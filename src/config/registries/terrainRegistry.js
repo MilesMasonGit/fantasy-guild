@@ -412,8 +412,8 @@ export const LOOKS = deepFreeze({
     }
 });
 
-/** `colorsys.hls_to_rgb`, channels in [0, 1]. */
-function hlsToRgb(h, l, s) {
+/** `colorsys.hls_to_rgb`, channels in [0, 1], so a ramp comes out as the prototype's does. */
+export function hlsToRgb(h, l, s) {
     if (s === 0) return [l, l, l];
     const m2 = l <= 0.5 ? l * (1 + s) : l + s - l * s;
     const m1 = 2 * l - m2;
@@ -428,7 +428,7 @@ function hlsToRgb(h, l, s) {
 }
 
 /** `colorsys.rgb_to_hls`. */
-function rgbToHls(r, g, b) {
+export function rgbToHls(r, g, b) {
     const max = Math.max(r, g, b);
     const min = Math.min(r, g, b);
     const l = (max + min) / 2;
