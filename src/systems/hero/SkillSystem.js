@@ -23,11 +23,8 @@ import { ENGINE_EVENTS, XP_FOR_EVERYONE_SOURCE } from '../core/engineEvents.js';
  * Whether a hero holds a skill at all — the possession half of the gate.
  *
  * Separate from `getSkillLevel` on purpose: a level of `null` and a level of 0
- * mean different things, and collapsing them produced the `skillRequired: 0` hole.
- *
- * @param {string} heroId
- * @param {string} skillId
- * @returns {boolean}
+ * mean different things, and collapsing them would let a `skillRequired: 0` pass a hero
+ * without the skill.
  */
 export function heroHasSkill(heroId, skillId) {
     const hero = HeroManager.getHero(heroId);
@@ -177,8 +174,8 @@ export function giveXpInEverySkill(heroId, amount) {
 /**
  * Why a hero cannot satisfy a skill requirement, or `null` if they can.
  *
- * `POSSESSION`: this hero can never do this work (fix: a different hero, or a
- * a skill the game no longer has).
+ * `POSSESSION`: this hero does not hold the skill (fix: a different hero, or a skill
+ * the game does not have).
  * `LEVEL`: not good enough yet (fix: time).
  *
  * @param {string} heroId

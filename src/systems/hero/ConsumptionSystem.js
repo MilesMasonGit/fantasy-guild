@@ -259,10 +259,10 @@ export function doseStrength(dose) {
  * nothing: an elixir is counted once per enemy. The count left cannot say it, since a dose that
  * has just run out and one that sat out both read 0.
  *
- * @param {{resumed?: boolean}} [options]
  * A combat scroll is counted the same way, its own `SCROLL_FIGHTS`, said as a dose (`HERO_CONSUMED`
  * with `dose`), never as an elixir.
  *
+ * @param {{resumed?: boolean}} [options]
  * @returns {string[]} the elixir and combat scroll item ids working in this fight, in grid order
  */
 export function startFightElixirs(heroId, instanceId = null, { resumed = false } = {}) {
@@ -447,8 +447,8 @@ export function startWorkDoses(heroId, skill, instanceId = null) {
             });
             logger.debug('ConsumptionSystem', `${hero.name} drank ${entry.itemId}`);
         }
-        // ⚠️ A potion of one cycle keeps no count, as it never has: the save stays as it was
-        // until a potion lasts longer, and from then on its count runs down to 0 like a drink's.
+        // ⚠️ A potion of one cycle keeps no count, so the save is unchanged until a potion lasts
+        // longer, and from then on its count runs down to 0 like a drink's.
         if (kind !== DOSE.POTION || left > 1 || counted) {
             if (!hero.drinkCycles) hero.drinkCycles = {};
             hero.drinkCycles[entry.itemId] = left - 1;

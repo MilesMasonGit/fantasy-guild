@@ -29,8 +29,7 @@ const mealWait = new Map();
 const owed = new Map();
 
 /**
- * ⚠️ With no Regen a hero heals exactly `chunks` (whole HP, nothing owed), the ticks they always
- * did: the epsilon only stops 0.1 × 10 summing to 0.9999… from losing a point.
+ * ⚠️ With no Regen a hero heals exactly `chunks` (whole HP, nothing owed): the epsilon only stops 0.1 × 10 summing to 0.9999… from losing a point.
  */
 function heal(hero, chunks) {
     const total = (owed.get(hero.id) || 0) + regenPerInterval(hero) * chunks;
@@ -43,15 +42,10 @@ function heal(hero, chunks) {
     return true;
 }
 
-/**
- * Process regeneration for all regenerating heroes
- * Called every tick by GameLoop
- * @param {number} delta - Time since last tick in MILLISECONDS
- */
+/** @param {number} delta ms since the last tick */
 export function tick(delta) {
     const heroes = HeroManager.getAllHeroes();
 
-    // Convert delta (ms) to seconds for config compatibility
     const deltaSec = delta / 1000;
 
     hpTimer += deltaSec;
