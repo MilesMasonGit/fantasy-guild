@@ -74,8 +74,6 @@ export function landOf(cell, looks = DEFAULT_LOOKS) {
     return looks[cell.kit] ? cell.kit : 'plains';
 }
 
-// ------------------------------------------------------------------ noise
-
 function hash(x, y, s = 0) {
     let h = (x * 374761393 + y * 668265263 + s * 2147483647) | 0;
     h = Math.imul(h ^ (h >>> 13), 1274126177);
@@ -95,8 +93,6 @@ function vnoise(x, y, s) {
     return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
 }
 const fbm = (x, y, s) => vnoise(x, y, s) * 0.6 + vnoise(x * 2.1, y * 2.1, s + 7) * 0.3 + vnoise(x * 4.3, y * 4.3, s + 13) * 0.1;
-
-// ------------------------------------------------------------------ hexes
 
 /** The axial cell holding art point `(x, y)` from the Hall's middle, written to {@link HEX}. */
 const HEX = { q: 0, r: 0 };
@@ -175,8 +171,6 @@ export function frameRings({ width, height, originX, originY }) {
     return Math.ceil(out + 1 + 2 * WARP / HEX_R);
 }
 
-// ------------------------------------------------------------------ the painted world
-
 /**
  * A slow smooth field sampled every `step` art px (a power of two) and read back between, so the
  * noise is not worked out for every pixel. Read by the picture's pixel; worked out at points of the
@@ -236,7 +230,7 @@ const put = (data, i, c) => {
  * @param {{width: number, height: number, originX: number, originY: number}} [args.frame] the picture's
  *   frame ({@link frameOf}); {@link pictureFrame} of `rings` when left out
  * @param {Record<string, {width: number, height: number, data: ArrayLike<number>}>} [args.symbols]
- *   the owner's 8 x 8 symbol per land, drawn in place of the code's
+ *   a drawn 8 x 8 symbol per land, used in place of the code's
  * @param {Record<string, object>} [args.looks] each land's look (`biomeLook.resolveWorldLooks`); the
  *   built-in six when left out
  * @returns {{width: number, height: number, originX: number, originY: number, data: Uint8ClampedArray}}
@@ -372,8 +366,6 @@ export function paintWorld({ cells, rings = 0, frame = pictureFrame(rings), symb
     return { ...frame, data };
 }
 
-// ------------------------------------------------------------------ the ring lines
-
 const AXIAL = Object.freeze([[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]]);
 
 /** An edge's angle as the rope's pieces name it: flat, rising (/) or falling (\). */
@@ -419,7 +411,7 @@ const KNOT_RGB = { k: ROPE_EDGE, l: ROPE_LIGHT, d: ROPE_DARK };
 /**
  * The rope along the ring lines, lifted to the tiles' tops, on a clear picture the size of the
  * world's ({@link pictureFrame}). Edges of the kinds in `skip` and, with `skipKnots`, the knots are
- * left out: the owner's pieces are drawn there instead.
+ * left out: the drawn rope pieces go there instead.
  */
 export function paintRope({ edges, corners }, frame, { skip = [], skipKnots = false } = {}) {
     const { width, height, originX, originY } = frame;
@@ -461,8 +453,6 @@ export function paintRope({ edges, corners }, frame, { skip = [], skipKnots = fa
     return { ...frame, data };
 }
 
-// ------------------------------------------------------------------ the tile stand-ins
-
 /** A land's tile noise seed: a built-in land's place in the first list, any other land's from its name. */
 function landSeed(name) {
     const at = BUILT_IN_LANDS.indexOf(name);
@@ -481,7 +471,7 @@ function onTop(x, y) {
 }
 
 /**
- * A code-drawn board tile for `land` until the owner's (`worldMapArt.js`): the top face in the
+ * A code-drawn board tile for a `land` with no drawn tile (`worldMapArt.js`): the top face in the
  * land's colours with a few of its symbols, lit along its top-left edge, outlined; the side under
  * it in the land's earth, darker to the right.
  *

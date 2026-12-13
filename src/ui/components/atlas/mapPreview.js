@@ -77,7 +77,7 @@ export function previewTokens(layout, mat, unit) {
 /**
  * Pixel art shrunk by a whole `factor`: each `factor` × `factor` block becomes one pixel, opaque
  * when at least half of it is, its colour the block's average weighted by alpha (a block's most
- * common colour lost the outlines and turned a berry bush black). Partial blocks at the right and
+ * common colour loses the outlines and turns a berry bush black). Partial blocks at the right and
  * bottom count their own area.
  *
  * @param {{width: number, height: number, data: Uint8ClampedArray}} art  RGBA
@@ -147,10 +147,6 @@ export function paintTokens(data, cols, rows, draws) {
     }
 }
 
-// ---------------------------------------------------------------------------
-// Token art, decoded once
-// ---------------------------------------------------------------------------
-
 /** Decoded Token art by path (`null` for one that would not load), and their shrunk copies. */
 const arts = new Map();
 const pending = new Map();
@@ -204,10 +200,6 @@ export function previewReady(plan) {
     const ground = groundSheetsReady() ? Promise.resolve() : loadGroundSheets();
     return Promise.all([ground, ...previewArtPaths(plan).map(loadArt)]);
 }
-
-// ---------------------------------------------------------------------------
-// The picture
-// ---------------------------------------------------------------------------
 
 /** A plan drawn as its map only: its ground and water, no Token and no Guild Hall. */
 export function mapOnly(plan) {
