@@ -187,6 +187,12 @@ export function auditLifecycleBlocks({ tokens: tokenInput, items: itemInput, rec
     const checkPositive = (report, field, what, value) => {
         if (!isPositiveInteger(value)) report(field, `${what} is ${show(value)}; it must be a whole number of 1 or more.`);
     };
+    /** One `{ itemId, quantity }` line at `path`: a live item, and a whole quantity of 1 or more. */
+    const checkItemLine = (report, path, what, entry) => {
+        checkItemRef(report, `${path}.itemId`, `${what} names`, entry?.itemId);
+        checkPositive(report, `${path}.quantity`, `${what} quantity of ${show(entry?.itemId ?? '?')}`, entry?.quantity);
+    };
+    const checkItemLines = (report, path, what, list) => list.forEach((entry, i) => checkItemLine(report, `${path}[${i}]`, what, entry));
     const checkTime = (report, field, what, value) => {
         if (!isTime(value)) report(field, `${what} is ${show(value)}; it must be at least ${MIN_MS} ms.`);
     };
@@ -204,6 +210,11 @@ export function auditLifecycleBlocks({ tokens: tokenInput, items: itemInput, rec
         }
         return list;
     };
+    /** A recipe a station runs: any that does not build on a Foundation. */
+    const isStationRecipe = (r) => r && !(Array.isArray(r.foundationKinds) && r.foundationKinds.length > 0);
+    /** The recipes a `skill` station of `kind` offers: a Field's crops, a shrine's offerings. */
+    const stationRecipesOf = (skill, kind) =>
+        recipes.filter((r) => r?.skill === skill && isStationRecipe(r) && stationKindOffers(kind, r));
 
     for (const [id, def] of Object.entries(tokens)) {
         if (!def || typeof def !== 'object') continue;
@@ -259,10 +270,7 @@ export function auditLifecycleBlocks({ tokens: tokenInput, items: itemInput, rec
             checkTime(err, 'spawner.intervalMs', 'spawner interval', s.intervalMs);
 
             const upkeep = Array.isArray(s.upkeep) ? s.upkeep : [];
-            upkeep.forEach((entry, i) => {
-                checkItemRef(err, `spawner.upkeep[${i}].itemId`, 'spawner upkeep names', entry?.itemId);
-                checkPositive(err, `spawner.upkeep[${i}].quantity`, `spawner upkeep quantity of ${show(entry?.itemId ?? '?')}`, entry?.quantity);
-            });
+            checkItemLines(err, 'spawner.upkeep', 'spawner upkeep', upkeep);
             // A Forest or an Orchard plants for free by rule, whatever its upkeep says.
             if (upkeep.length === 0 && !groves.isGrove(id)) {
                 warn('spawner.upkeep', 'spawner has no upkeep, so it spawns for free (allowed; SP-70 is decided per Token).');
@@ -289,10 +297,7 @@ export function auditLifecycleBlocks({ tokens: tokenInput, items: itemInput, rec
                 if (!Array.isArray(g.cost)) {
                     err('grows.cost', `grow cost is ${show(g.cost)}; it must be a list of items.`);
                 } else {
-                    g.cost.forEach((entry, i) => {
-                        checkItemRef(err, `grows.cost[${i}].itemId`, 'grow cost names', entry?.itemId);
-                        checkPositive(err, `grows.cost[${i}].quantity`, `grow cost quantity of ${show(entry?.itemId ?? '?')}`, entry?.quantity);
-                    });
+                    checkItemLines(err, 'grows.cost', 'grow cost', g.cost);
                 }
             }
         }
@@ -315,19 +320,11 @@ export function auditLifecycleBlocks({ tokens: tokenInput, items: itemInput, rec
 
         // ── shop ──
         if (def.shop) {
-            const price = checkList(err, 'shop.price', 'shop price', def.shop.price);
-            price.forEach((entry, i) => {
-                checkItemRef(err, `shop.price[${i}].itemId`, 'shop price names', entry?.itemId);
-                checkPositive(err, `shop.price[${i}].quantity`, `shop price quantity of ${show(entry?.itemId ?? '?')}`, entry?.quantity);
-            });
+            checkItemLines(err, 'shop.price', 'shop price', checkList(err, 'shop.price', 'shop price', def.shop.price));
             for (const finding of shopBandFindings(def.shop)) err(`shop.${finding.path}`, `${finding.message}.`);
             if (Array.isArray(def.shop.bands)) {
                 def.shop.bands.forEach((band, b) => {
-                    if (!Array.isArray(band?.price)) return;
-                    band.price.forEach((entry, i) => {
-                        checkItemRef(err, `shop.bands[${b}].price[${i}].itemId`, `price band ${b + 1} names`, entry?.itemId);
-                        checkPositive(err, `shop.bands[${b}].price[${i}].quantity`, `price band ${b + 1} quantity of ${show(entry?.itemId ?? '?')}`, entry?.quantity);
-                    });
+                    if (Array.isArray(band?.price)) checkItemLines(err, `shop.bands[${b}].price`, `price band ${b + 1}`, band.price);
                 });
             }
             if (def.shop.skills !== undefined) {
@@ -375,8 +372,7 @@ export function auditLifecycleBlocks({ tokens: tokenInput, items: itemInput, rec
         if (def.trickle !== undefined) {
             const lines = Array.isArray(def.trickle) ? def.trickle : [];
             lines.forEach((entry, i) => {
-                checkItemRef(err, `trickle[${i}].itemId`, 'Passive Production names', entry?.itemId);
-                checkPositive(err, `trickle[${i}].quantity`, `Passive Production quantity of ${show(entry?.itemId ?? '?')}`, entry?.quantity);
+                checkItemLine(err, `trickle[${i}]`, 'Passive Production', entry);
                 if (entry?.everyMs !== undefined) {
                     warn(`trickle[${i}].everyMs`, `has a Passive Production line for ${show(entry?.itemId ?? '?')} with a time of its own; every line is paid once a lap and the time is ignored.`);
                 }
@@ -430,7 +426,7 @@ export function auditLifecycleBlocks({ tokens: tokenInput, items: itemInput, rec
             if (neverWears && RESPAWN_MODES.includes(r?.mode)) {
                 warn('respawn', 'respawns but never wears out, so it never rests and the block does nothing (allowed).');
             }
-            if (def.shop && respawnOf(def) && !def.enemy && !def.spawner && !def.foundation) {
+            if (def.shop && comesBack) {
                 warn('shop', 'respawns and is still sold at the Shop; a place that comes back is laid by a map, not bought, so take it out of the Shop.');
             }
         }
@@ -445,8 +441,7 @@ export function auditLifecycleBlocks({ tokens: tokenInput, items: itemInput, rec
                 err('field', 'is a Field but works as no station; give it a Works as rule (Farming, kind Field or Herb Garden): its crops are that station’s recipes.');
             } else {
                 const kind = stationKindOf(def);
-                const crops = recipes.filter((r) => r?.skill === skill
-                    && !(Array.isArray(r.foundationKinds) && r.foundationKinds.length > 0) && stationKindOffers(kind, r));
+                const crops = stationRecipesOf(skill, kind);
                 if (crops.length === 0) {
                     warn('field', `is a Field but no ${show(skill)} recipe${kind ? ` made at a ${kind}` : ''} gives it a crop yet (allowed while it is being authored).`);
                 }
@@ -491,8 +486,7 @@ export function auditLifecycleBlocks({ tokens: tokenInput, items: itemInput, rec
             } else {
                 if (hasValue(s.maxLitMs)) checkTime(err, 'shrine.maxLitMs', 'most lit time', s.maxLitMs);
                 const kind = stationKindOf(def);
-                const offerings = recipes.filter((r) => r?.skill === skill
-                    && !(Array.isArray(r.foundationKinds) && r.foundationKinds.length > 0) && stationKindOffers(kind, r));
+                const offerings = stationRecipesOf(skill, kind);
                 if (!offerings.some((r) => r.offering)) {
                     warn('shrine', `is a shrine but no ${show(skill)} recipe${kind ? ` made at a ${stationKindLabel(kind)}` : ''} is an offering yet (allowed while it is being authored; each would keep it lit for the default time).`);
                 }
@@ -635,7 +629,6 @@ export function auditLifecycleBlocks({ tokens: tokenInput, items: itemInput, rec
     const kindsOf = (skill) => stationKindsOfSkill(skill).map(stationKindLabel).join(' or ');
     /** "can be a Smelter or a Blacksmith", or, for a skill with one station, "names no station kind". */
     const kindChoice = (skill) => (kindsOf(skill) ? `can be ${kindsOf(skill)}` : 'names no station kind');
-    const isStationRecipe = (r) => r && !(Array.isArray(r.foundationKinds) && r.foundationKinds.length > 0);
     const stations = Object.entries(tokens)
         .filter(([, def]) => stationSkillOf(def) && !def?.foundation)
         .map(([id, def]) => ({ id, def, skill: stationSkillOf(def), kind: stationKindOf(def) }));
