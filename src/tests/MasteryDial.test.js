@@ -17,10 +17,7 @@ import { tokenCardModel, CARD_BLOCK } from '../ui/components/board/tokenCard.js'
 import { dialRuns, dialProgress, litPixels, DIAL_ART, DIAL_COLOUR } from '../ui/components/board/masteryDial.js';
 import { clearMat } from './fixtures/mat.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * The mastery dial on a Token's card (the owner's pick A): the level in the middle of a pixel ring

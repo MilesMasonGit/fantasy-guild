@@ -30,10 +30,7 @@ import { KIND } from '../ui/components/encyclopedia/encyclopediaModel.js';
 import { getTokenType } from '../config/registries/tokenRegistry.js';
 import * as fixtures from '../../bench/fixtures.mjs';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => []), dismissAll: vi.fn(), setQuiet: vi.fn()
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemAll.js'));
 
 /**
  * What the player sees of Science: the Laboratory's card picks a kind in reach with the gear and a

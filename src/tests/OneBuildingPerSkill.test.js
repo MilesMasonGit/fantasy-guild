@@ -24,13 +24,8 @@ import { buildWorld, HOW, tokenKey } from '../systems/progression/ledger/engine.
 import { ledgerContent } from './fixtures/ledgerWorld.js';
 import { LIMES_TEXT } from '../systems/quests/limesText.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * One station per skill: a skill's building works as that skill and names no station kind, so it

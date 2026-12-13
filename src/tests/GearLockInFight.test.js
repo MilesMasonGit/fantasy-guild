@@ -29,10 +29,7 @@ import { activeElixirsOf } from '../ui/components/combat/fightView.js';
 import { equipOrAnnounce, unequipOrAnnounce } from '../ui/components/dock/dockEquip.js';
 import { equipBubbleOf, clearEquipBubbles } from '../ui/components/dock/equipBubbles.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * No loadout changes while a hero trades blows: from the moment an enemy steps up until it falls

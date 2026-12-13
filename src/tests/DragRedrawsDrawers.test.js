@@ -32,9 +32,7 @@ vi.mock('../config/registries/equipmentConstants.js', async (orig) => {
     const real = await orig();
     return { ...real, getCategoryInfo: (...a) => { drawCalls.slot++; return real.getCategoryInfo(...a); } };
 });
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ **A drag elsewhere redraws nothing in the drawers and sidebars.** Each holder of a drag or

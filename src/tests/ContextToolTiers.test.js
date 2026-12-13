@@ -12,10 +12,7 @@ import { KEYWORD } from '../systems/effects/statements.js';
  * Hierarchical tool tiers (concept §2.4).
  */
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * The station and the tool beside it, 160 u apart — inside the live Near radius

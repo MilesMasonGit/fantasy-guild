@@ -12,6 +12,7 @@ import { syncFiles } from '../../cms/src/engine/recipeSync';
 import { auditConnectivity } from '../../cms/src/engine/connectivityAuditor.js';
 import TokenEditor from '../../cms/src/components/editors/TokenEditor.jsx';
 import { SummoningCircleFields } from '../../cms/src/components/editors/SummonBlocks.jsx';
+import { workspaceFromFiles } from './fixtures/cmsWorkspace.js';
 
 /**
  * ⭐ Summoned workers in the CMS (brief 810 K5): the Token editor's Summoned worker section writes a
@@ -27,11 +28,6 @@ const FILES = ['items.json', 'tokens.json', 'tokenRecipes.json', 'effects.json']
 const read = (file) => fs.readFileSync(path.join(DATA, file), 'utf8').replace(/\r\n/g, '\n');
 const raw = Object.fromEntries(FILES.map((f) => [f, asLoaded(f, read(f))]));
 
-function workspaceFromFiles(files) {
-    const recipePools = {};
-    for (const recipe of files['tokenRecipes.json']) (recipePools[recipe.skill || 'general'] ||= []).push(recipe);
-    return { items: files['items.json'], tokens: files['tokens.json'], effects: files['effects.json'], recipePools };
-}
 const loadShipped = () => useEntityStore.getState().hydrate(workspaceFromFiles(Object.fromEntries(FILES.map((f) => [f, JSON.parse(raw[f])]))));
 const syncPayload = () => JSON.parse(JSON.stringify(syncFiles(useEntityStore.getState().recalculateEconomy({}))));
 

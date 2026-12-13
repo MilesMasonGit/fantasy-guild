@@ -24,13 +24,8 @@ import { levelNeed } from '../systems/core/levelNeed.js';
 import { tokenCardModel, cardArtOf, activityOf, sceneSkillOf, skillScenePath, CARD_SCENES, CARD_BLOCK, cardLifecycle, drivenBy } from '../ui/components/board/tokenCard.js';
 import { getAllSkillIds } from '../config/registries/skillRegistry.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /** The Token card: its blocks in order per kind, the enemy card, one card at a time, its art. */
 

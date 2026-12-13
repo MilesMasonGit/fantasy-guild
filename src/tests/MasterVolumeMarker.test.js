@@ -2,10 +2,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { SettingsManager } from '../systems/core/SettingsManager.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(),
-    error: vi.fn(), getQueue: vi.fn(() => []), setQuiet: vi.fn()
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemQuiet.js'));
 
 describe('A new player\'s master volume survives the next load', () => {
     beforeEach(() => {

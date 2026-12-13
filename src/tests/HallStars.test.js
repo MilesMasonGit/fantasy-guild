@@ -33,7 +33,7 @@ import { registerHallSky } from '../config/registries/hallStarRegistry.js';
 import { withRequiredThree, REQUIRED_THREE_IDS } from './fixtures/hallSky.js';
 import { generateHero } from '../systems/hero/HeroGenerator.js';
 import { rehydrateHero } from '../systems/hero/logic/HeroRehydration.js';
-import { getAllSkillIds } from '../config/registries/skillRegistry.js';
+import { allSkillsHero as makeHero } from './fixtures/allSkillsHero.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import { STANDARD_REACH_U } from '../config/registries/reachRegistry.js';
 import {
@@ -50,13 +50,8 @@ import { qaHallSky } from './fixtures/qaHallSky.js';
  * Production; the Hearth's Infirmary and loadout slots reach every hero.
  */
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 const VEIN = 'h1_vein';
 const OTHER_VEIN = 'h1_other_vein';
@@ -164,12 +159,6 @@ function testSky() {
             ] }
         }
     });
-}
-
-function makeHero(id) {
-    const skills = {};
-    for (const s of getAllSkillIds()) skills[s] = { level: 50, xp: 0 };
-    return { id, name: id, status: 'idle', level: 50, skills, hp: { current: 100, max: 100 } };
 }
 
 function place(point, typeId, heroId = null) {

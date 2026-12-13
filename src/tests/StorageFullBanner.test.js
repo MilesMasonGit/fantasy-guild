@@ -5,10 +5,7 @@ import { SaveManager } from '../systems/core/SaveManager.js';
 import * as SaveFiles from '../systems/core/SaveFiles.js';
 import * as Banners from '../systems/notifications/banners.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(),
-    error: vi.fn(), getQueue: vi.fn(() => []), setQuiet: vi.fn()
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemQuiet.js'));
 
 describe('The storage-full banner says what the player can do', () => {
     it('names deleting a slot and no longer mentions export', () => {

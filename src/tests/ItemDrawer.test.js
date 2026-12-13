@@ -22,9 +22,7 @@ import { escapeLayerCount } from '../ui/utils/escapeLayers.js';
 import { EventBus } from '../systems/core/EventBus.js';
 import { UI_EVENTS } from '../systems/core/engineEvents.js';
 
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ **The Item drawer opens and closes with the Bank**, on the screen's far side from the nav, the

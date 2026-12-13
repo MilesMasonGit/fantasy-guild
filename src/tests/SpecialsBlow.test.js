@@ -36,13 +36,8 @@ import { BERSERK_CHOICE, BERSERK_DOUBLES } from '../config/specialsChoices.js';
 import * as CF from '../systems/combat/CombatFormulas.js';
 import { heroSide, berserkTakenLines } from '../ui/components/combat/fightView.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => []), dismissAll: vi.fn(), setQuiet: vi.fn()
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemAll.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * The two specials read in the blow (brief 1130 S3.1): **Berserk** doubles the hero's hits and the

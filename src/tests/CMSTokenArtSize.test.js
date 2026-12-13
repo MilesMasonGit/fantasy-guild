@@ -11,6 +11,7 @@ import { useSimulationStore } from '../../cms/src/stores/useSimulationStore';
 import { syncFiles } from '../../cms/src/engine/recipeSync';
 import TokenEditor from '../../cms/src/components/editors/TokenEditor.jsx';
 import { auditContent } from '../systems/core/ContentAudit.js';
+import { workspaceFromFiles } from './fixtures/cmsWorkspace.js';
 
 /**
  * ⭐ One Token size (owner 2026-11-26): the Token editor has no Token Size control and writes no
@@ -25,20 +26,6 @@ const read = (file) => fs.readFileSync(path.join(DATA, file), 'utf8').replace(/\
 // ⚠️ As the CMS holds the files once loaded: it renames retired skill ids, so until the
 // owner's next Sync writes them, a sync differs from data/ by that rename and nothing else.
 const raw = Object.fromEntries(FILES.map((f) => [f, asLoaded(f, read(f))]));
-
-/** The workspace `/api/load-game-data` builds from `data/` (vite-plugin-cms-api.js). */
-function workspaceFromFiles(files) {
-    const recipePools = {};
-    for (const recipe of files['tokenRecipes.json']) {
-        (recipePools[recipe.skill || 'general'] ||= []).push(recipe);
-    }
-    return {
-        items: files['items.json'],
-        tokens: files['tokens.json'],
-        effects: files['effects.json'],
-        recipePools,
-    };
-}
 
 function load(files) {
     useEntityStore.getState().hydrate(workspaceFromFiles(files));

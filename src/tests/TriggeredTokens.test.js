@@ -12,25 +12,14 @@ import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import { EventBus } from '../systems/core/EventBus.js';
 import { BOARD_EVENTS } from '../systems/board/boardEvents.js';
 import { tokenStartingUses } from '../config/registries/tokenRegistry.js';
-import { getAllSkillIds } from '../config/registries/skillRegistry.js';
+import { allSkillsHero as makeHero } from './fixtures/allSkillsHero.js';
 
 /**
  * Triggered Tokens — the fifth category.
  */
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
-
-function makeHero(id, level = 50) {
-    const skills = {};
-    for (const s of getAllSkillIds()) skills[s] = { level, xp: 0 };
-    return { id, name: id, status: 'idle', level, skills, hp: { current: 100, max: 100 } };
-}
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ **Test layout only** (Free Playmat slice 1.6d-2). The game has no tiles;

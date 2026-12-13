@@ -16,13 +16,8 @@ import { placeAt, clearMat } from './fixtures/mat.js';
 import { useEntityDrag, DeckDndProvider } from '../ui/dnd/DndKit.jsx';
 import { sourceCode, SCAN_TIMEOUT } from './fixtures/sourceScan.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ owner rulings (R7-Q2 = A for mat Tokens; 2026-11-07, option b, for every drag source): no

@@ -9,10 +9,7 @@ import { SaveManager } from '../systems/core/SaveManager.js';
  * not already bound by another test.
  */
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(),
-    error: vi.fn(), getQueue: vi.fn(() => []), setQuiet: vi.fn()
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemQuiet.js'));
 
 const interval = { minutes: 0 };
 vi.mock('../systems/core/SettingsManager.js', () => ({

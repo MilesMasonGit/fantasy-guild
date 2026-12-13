@@ -25,10 +25,7 @@ import { equipOrAnnounce, unequipOrAnnounce } from '../ui/components/dock/dockEq
 import { devFillBank } from '../ui/dev/qaTools.js';
 import { getGrid } from '../config/registries/equipmentConstants.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => []), dismissAll: vi.fn(), setQuiet: vi.fn()
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemAll.js'));
 
 /**
  * ⭐ One item, one hero: equipping gear, a weapon or a tool moves that copy out of the Bank into the

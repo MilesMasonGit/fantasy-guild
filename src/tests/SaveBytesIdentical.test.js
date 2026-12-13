@@ -12,10 +12,7 @@ import * as fixtures from '../../bench/fixtures.mjs';
 import S2 from '../../bench/scenarios/s2-realistic.mjs';
 import S3 from '../../bench/scenarios/s3-torture.mjs';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * the save is written without deep-copying the state first, and its bytes are

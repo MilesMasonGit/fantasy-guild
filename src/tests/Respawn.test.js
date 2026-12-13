@@ -36,13 +36,8 @@ import { clearMat } from './fixtures/mat.js';
  * (`endChance: 100`), so each cycle or charge spent rests them and a refill gives back their one life.
  */
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 const mining = {
     skill: 'mining', skillRequired: 1, cycleTimeMs: 2000, xp: 1,

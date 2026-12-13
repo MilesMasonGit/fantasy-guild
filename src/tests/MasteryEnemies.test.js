@@ -26,13 +26,8 @@ import { registerMasteryLadder, resetMasteryLadder, masteryCurve } from '../conf
 import { xpForMasteryLevel } from '../config/registries/mastery.js';
 import { fightPanelView } from '../ui/components/combat/fightView.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * Mastery of an enemy kind, through real fights: Speed is the hero's swing time against that kind

@@ -3,7 +3,7 @@ import { describe, it, expect, beforeAll, afterEach, afterAll, vi } from 'vitest
 import { SettingsManager } from '../systems/core/SettingsManager.js';
 import { EngineBootstrap } from '../systems/core/EngineBootstrap.js';
 import { GameLoop } from '../systems/core/GameLoop.js';
-import { SaveManager } from '../systems/core/SaveManager.js';
+import { stopSaveLoop } from './fixtures/saveLoop.js';
 import { GameState } from '../state/GameState.js';
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import * as TileModifiers from '../systems/board/TileModifiers.js';
@@ -20,6 +20,7 @@ import { registerTokenTypes } from '../config/registries/tokenRegistry.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import * as fixtures from '../../bench/fixtures.mjs';
 import { withoutShippedPerks } from './fixtures/noPerks.js';
+import { countedRandom } from './fixtures/countedRandom.js';
 
 // The miner is Mining 10: a shipped perk would change the cycle this test sets.
 withoutShippedPerks();
@@ -69,16 +70,7 @@ registerTokenTypes({
     }
 });
 
-/** A seeded `Math.random` (mulberry32) that counts its draws, as the bench's prelude does. */
-const stream = { state: 1, draws: 0 };
-function seeded() {
-    stream.draws++;
-    stream.state = (stream.state + 0x6D2B79F5) | 0;
-    let t = stream.state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-}
+const { stream, seeded } = countedRandom();
 const realRandom = Math.random;
 /**
  * The heroes' and enemies' footsteps get a stream of their own: they draw per tick, so ten 100 ms
@@ -157,13 +149,7 @@ beforeAll(() => {
     GameLoop.stop();
 });
 
-afterEach(() => {
-    SaveManager.currentSlot = null;
-    if (SaveManager.autoSaveTimer) clearInterval(SaveManager.autoSaveTimer);
-    SaveManager.autoSaveTimer = null;
-    GameLoop.stop();
-    localStorage.clear();
-});
+afterEach(stopSaveLoop);
 
 afterAll(() => {
     Math.random = realRandom;

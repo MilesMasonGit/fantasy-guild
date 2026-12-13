@@ -44,14 +44,9 @@ const idAt = (i) => tokenAt(i)?.id ?? null;
  * the failure the whole redesign exists to remove.
  */
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 registerEffects({
     fx_cookout: { id: 'fx_cookout', name: 'Cookout', statements: [providesPct('stm_fx_cookout', EFFECT_TYPES.YIELD, 0.1)] },

@@ -12,10 +12,7 @@ import { BottomHeroDock } from '../ui/components/dock/BottomHeroDock.jsx';
 import { HeroDrawer } from '../ui/components/dock/HeroDrawer.jsx';
 import { DOCK_SLOT_PX, DOCK_NAME_TEXT_CLASS } from '../ui/components/dock/dockHeroView.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * Dragging a hero off the mat, from the bar (on every screen) or their sheet, is the mat's own

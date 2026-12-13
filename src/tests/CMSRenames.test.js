@@ -16,10 +16,7 @@ import { migrateState } from '../systems/core/SaveMigration.js';
 import { setRenamesForTests, resetRenamesForTests } from '../config/registries/renameRegistry.js';
 import { createInitialState, GAME_VERSION } from '../state/StateSchema.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * The CMS keeps what was renamed since the last Sync, and Sync carries it into `data/renames.json`,

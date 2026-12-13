@@ -14,6 +14,7 @@ import { BOARD_EVENTS, ALERT } from '../systems/board/boardEvents.js';
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import { getTokenType, tokenStartingUses } from '../config/registries/tokenRegistry.js';
 import { pickRecipe } from './fixtures/stations.js';
+import { skillHero } from './fixtures/heroes.js';
 
 /**
  * ⭐ **Test layout only** (Free Playmat slice 1.6d-2). The game has no tiles;
@@ -26,13 +27,8 @@ const C = (i) => ({ x: 400 + (i % 6) * 160, y: 200 + Math.floor(i / 6) * 160 });
 const tokenAt = (i) => BoardState.tokensAtPoint(C(i).x, C(i).y)[0] ?? null;
 const idAt = (i) => tokenAt(i)?.id ?? null;
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ One "can this run?" for choosing and for running (Free Playmat 1.4b).
@@ -40,11 +36,7 @@ vi.mock('../systems/progression/RegistryManager.js', () => ({
 
 const TILE = 14;
 
-function hero(id, skills) {
-    const out = {};
-    for (const [s, level] of Object.entries(skills)) out[s] = { level, xp: 0 };
-    return { id, name: id, status: 'idle', level: 50, skills: out, hp: { current: 100, max: 100 } };
-}
+const hero = (id, skills) => skillHero(id, skills);
 
 function put(tile, typeId, uses = undefined) {
     const instance = BoardState.createTokenInstance(typeId, uses === undefined ? tokenStartingUses(typeId) : uses);

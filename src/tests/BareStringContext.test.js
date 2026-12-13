@@ -17,10 +17,7 @@ import { pickRecipe } from './fixtures/stations.js';
  * Slice 7.5a — a bare-string `requiresContext` must never crash the game.
  */
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 registerTokenTypes({
     fx_bare_station: {

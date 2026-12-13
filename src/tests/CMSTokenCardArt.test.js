@@ -12,6 +12,7 @@ import { syncFiles } from '../../cms/src/engine/recipeSync';
 import TokenEditor from '../../cms/src/components/editors/TokenEditor.jsx';
 import { cardArtOf } from '../ui/components/board/tokenCard.js';
 import { resolveSpritePath } from '../utils/AssetManager.js';
+import { workspaceFromFiles } from './fixtures/cmsWorkspace.js';
 
 /**
  * The Token editor's Card art field: the picture behind a Token's card in the game. Written only
@@ -25,20 +26,6 @@ const read = (file) => fs.readFileSync(path.join(DATA, file), 'utf8').replace(/\
 // ⚠️ As the CMS holds the files once loaded: it renames retired skill ids, so until the
 // owner's next Sync writes them, a sync differs from data/ by that rename and nothing else.
 const raw = Object.fromEntries(FILES.map((f) => [f, asLoaded(f, read(f))]));
-
-/** The workspace `/api/load-game-data` builds from `data/` (vite-plugin-cms-api.js). */
-function workspaceFromFiles(files) {
-    const recipePools = {};
-    for (const recipe of files['tokenRecipes.json']) {
-        (recipePools[recipe.skill || 'general'] ||= []).push(recipe);
-    }
-    return {
-        items: files['items.json'],
-        tokens: files['tokens.json'],
-        effects: files['effects.json'],
-        recipePools,
-    };
-}
 
 function load(files) {
     useEntityStore.getState().hydrate(workspaceFromFiles(files));

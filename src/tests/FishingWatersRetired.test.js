@@ -11,10 +11,7 @@ import { RETIRED_WATER_TOKENS } from '../config/registries/fishingSpots.js';
 import { worldTables } from '../config/registries/worldTablesRegistry.js';
 import { regionBoard } from '../systems/atlas/Cartography.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => []), dismissAll: vi.fn(), setQuiet: vi.fn()
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemAll.js'));
 
 /**
  * ⭐ The fixed waters retire (brief 850 F1, plan points 8 and 16): water is ground and fish come

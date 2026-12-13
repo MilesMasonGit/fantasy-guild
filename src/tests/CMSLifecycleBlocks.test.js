@@ -16,6 +16,7 @@ import { syncFiles } from '../../cms/src/engine/recipeSync';
 import { FOUNDATION_KINDS } from '../../cms/src/utils/constants';
 import { FOUNDATION_KINDS as GAME_FOUNDATION_KINDS } from '../config/registries/tokenConstants.js';
 import TokenEditor from '../../cms/src/components/editors/TokenEditor.jsx';
+import { workspaceFromFiles } from './fixtures/cmsWorkspace.js';
 
 /**
  * Token Lifecycle slice 4.1 — the CMS carries the six new Token blocks
@@ -36,20 +37,6 @@ const read = (file) => fs.readFileSync(path.join(DATA, file), 'utf8').replace(/\
 // ⚠️ As the CMS holds the files once loaded: it renames retired skill ids, so until the
 // owner's next Sync writes them, a sync differs from data/ by that rename and nothing else.
 const raw = Object.fromEntries(FILES.map((f) => [f, asLoaded(f, read(f))]));
-
-/** The workspace `/api/load-game-data` builds from `data/` (vite-plugin-cms-api.js). */
-function workspaceFromFiles(files) {
-    const recipePools = {};
-    for (const recipe of files['tokenRecipes.json']) {
-        (recipePools[recipe.skill || 'general'] ||= []).push(recipe);
-    }
-    return {
-        items: files['items.json'],
-        tokens: files['tokens.json'],
-        effects: files['effects.json'],
-        recipePools,
-    };
-}
 
 function loadShipped() {
     const parsed = Object.fromEntries(FILES.map((f) => [f, JSON.parse(raw[f])]));

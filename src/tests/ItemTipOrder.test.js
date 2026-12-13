@@ -12,9 +12,7 @@ import { BankTab } from '../ui/components/drawer/BankTab.jsx';
 import { ItemIcon } from '../ui/components/base/ItemIcon.jsx';
 import { GLYPHS } from '../ui/components/base/PixelGlyph.jsx';
 
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ The Bank's sheet keeps the icon rule: a pixel lock, a pixel "?" for an unknown item, no

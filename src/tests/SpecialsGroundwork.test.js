@@ -28,10 +28,7 @@ import effectsJson from '../../data/effects.json';
 import recipesJson from '../../data/tokenRecipes.json';
 import hallStarsJson from '../../data/hallStars.json';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * The specials' groundwork: eleven new effect rows, each `pending` until its reader is built, so

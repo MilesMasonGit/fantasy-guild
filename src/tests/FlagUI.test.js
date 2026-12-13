@@ -14,14 +14,10 @@ import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import { tokenStartingUses, registerTokenTypes } from '../config/registries/tokenRegistry.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import { SKIP_HINT, skipHint } from '../ui/components/board/boardConstants.js';
+import { skillHero } from './fixtures/heroes.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ Free Playmat slice 1.5 — the engine hooks and plain helpers the flag UI
@@ -59,11 +55,7 @@ function workTileOf(heroId) {
     return row * 6 + col;
 }
 
-function hero(id, skills = { forestry: 50 }) {
-    const out = {};
-    for (const [s, level] of Object.entries(skills)) out[s] = { level, xp: 0 };
-    return { id, name: id, status: 'idle', level: 50, skills: out, hp: { current: 100, max: 100 } };
-}
+const hero = (id, skills = { forestry: 50 }) => skillHero(id, skills);
 
 function put(tile, typeId) {
     const instance = BoardState.createTokenInstance(typeId, tokenStartingUses(typeId));

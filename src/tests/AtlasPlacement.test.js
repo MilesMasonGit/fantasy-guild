@@ -8,10 +8,7 @@ import { TERRAIN, cellIndex, decodeTerrain, shoreDistance } from '../systems/atl
 import { affinityRule, kindOf } from '../systems/atlas/layoutInputs.js';
 import { registerTokenTypes } from '../config/registries/tokenRegistry.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * The placement rounds (`place1.py`, `place2.py` in `docs/active/research/ground_gen/`):

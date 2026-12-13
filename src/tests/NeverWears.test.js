@@ -22,7 +22,7 @@ import { chargesOf } from '../config/registries/tokenConstants.js';
 import { EFFECT_TYPES } from '../systems/effects/constants.js';
 import { neverWearsReason, neverWearsOut, NEVER_WEARS } from '../systems/core/wearRule.js';
 import { getTokenType, registerTokenTypes, tokenStartingUses, neverWearsOutType } from '../config/registries/tokenRegistry.js';
-import { getAllSkillIds } from '../config/registries/skillRegistry.js';
+import { allSkillsHero as makeHero } from './fixtures/allSkillsHero.js';
 import { pickRecipe } from './fixtures/stations.js';
 import { clearMat } from './fixtures/mat.js';
 
@@ -34,13 +34,8 @@ import { clearMat } from './fixtures/mat.js';
  * gathering spends them: help is free (owner, 2026-10-24). An enemy keeps the kills that clear it.
  */
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 const gather = { skill: 'mining', skillRequired: 1, cycleTimeMs: 3000, xp: 1, inputs: [], outputs: [{ itemId: 'fixture_copper_ore', quantity: 1, chance: 100 }] };
 const process = { ...gather, inputs: [{ itemId: 'item_coal', quantity: 1 }] };
@@ -135,12 +130,6 @@ registerTokenTypes({
             payload: { type: EFFECT_TYPES.BONUS_DROP, itemId: 'item_bones', chance: 10, quantity: 1 } }]
     }
 });
-
-function makeHero(id, level = 50) {
-    const skills = {};
-    for (const s of getAllSkillIds()) skills[s] = { level, xp: 0 };
-    return { id, name: id, status: 'idle', level, skills, hp: { current: 100, max: 100 } };
-}
 
 const C = (i) => ({ x: 400 + (i % 6) * 160, y: 200 + Math.floor(i / 6) * 160 });
 function place(tile, typeId, heroId = null, uses = undefined) {

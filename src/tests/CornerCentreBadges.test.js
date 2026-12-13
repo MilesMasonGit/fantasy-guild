@@ -32,13 +32,8 @@ import { matW, matH } from '../config/matGeometry.js';
 import { restHover } from './fixtures/hoverRest.js';
 import { PROBLEM_MARK_ART_PX } from '../ui/components/board/problemMark.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ Token Lifecycle feedback, slice **Q2 — corner and centre badges**.

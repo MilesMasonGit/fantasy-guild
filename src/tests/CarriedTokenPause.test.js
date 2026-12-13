@@ -24,13 +24,8 @@ import { registerTokenTypes, tokenStartingUses } from '../config/registries/toke
  * fought enemy is the exception: lifting it ends its fight, as the hero walking away does.
  */
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /** A hero-less station on its last charge: its next completed cycle removes it. */
 registerTokenTypes({

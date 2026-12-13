@@ -24,13 +24,8 @@ import { effectAmountText, badgeAmountText, badgeText, limitNote, badgeTip, EFFE
 import { GLYPHS } from '../ui/components/base/PixelGlyph.jsx';
 import { clearMat, placeAt } from './fixtures/mat.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => []), setQuiet: vi.fn()
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemQuiet.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * Brief 600 B3: the Token card's effect badges. A row under the stats line in the Effect names

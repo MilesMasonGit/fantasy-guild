@@ -13,6 +13,7 @@ import { auditConnectivity } from '../../cms/src/engine/connectivityAuditor';
 import { neverWearsReason as CMS_NEVER_WEARS_REASON } from '../../cms/src/utils/constants';
 import { neverWearsReason } from '../systems/core/wearRule.js';
 import TokenEditor from '../../cms/src/components/editors/TokenEditor.jsx';
+import { workspaceFromFiles } from './fixtures/cmsWorkspace.js';
 
 /**
  * Brief 230 S1a in the CMS Token editor: the "Stays where it stands" box (`staysPut`), carried
@@ -27,11 +28,6 @@ const FILES = ['items.json', 'tokens.json', 'tokenRecipes.json', 'effects.json']
 const read = (file) => fs.readFileSync(path.join(DATA, file), 'utf8').replace(/\r\n/g, '\n');
 const raw = Object.fromEntries(FILES.map((f) => [f, asLoaded(f, read(f))]));
 
-function workspaceFromFiles(files) {
-    const recipePools = {};
-    for (const recipe of files['tokenRecipes.json']) (recipePools[recipe.skill || 'general'] ||= []).push(recipe);
-    return { items: files['items.json'], tokens: files['tokens.json'], effects: files['effects.json'], recipePools };
-}
 const loadShipped = () => useEntityStore.getState().hydrate(workspaceFromFiles(
     Object.fromEntries(FILES.map((f) => [f, JSON.parse(raw[f])]))
 ));

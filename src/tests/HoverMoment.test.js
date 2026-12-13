@@ -34,13 +34,8 @@ import { placeAt, clearMat } from './fixtures/mat.js';
 import { flagStatusLine } from '../ui/components/board/flagText.js';
 import { pointerOn, pointerOff, matOf } from './fixtures/matHover.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 /**
  * Sprite masks that load only when asked for (`preloadAlphaMask`), as a sprite's does in the game
  * until the pointer is first tested against it. jsdom loads no images.

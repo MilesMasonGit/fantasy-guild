@@ -27,13 +27,8 @@ import {
     effectYields, worldTokens, arrivingSpots, planeWorld, wellItems, poolsOnPlanes, planeNeedOf, rareFindsOf
 } from './fixtures/planeReach.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ A new game opens in the Starter Camp: the Region the owner laid out in the game and synced from

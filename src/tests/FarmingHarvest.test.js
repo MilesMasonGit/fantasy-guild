@@ -26,14 +26,10 @@ import { resetMatTuning } from '../config/matTuning.js';
 import { flagStatusLine } from '../ui/components/board/flagText.js';
 import { skipHint } from '../ui/components/board/boardConstants.js';
 import { highRolls } from './fixtures/rolls.js';
+import { skillHero } from './fixtures/heroes.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * A farmer at a Field (brief 230 S4): they harvest a ripe Field cycle by cycle until its harvests
@@ -92,11 +88,7 @@ registerTokenTypes({
     }
 });
 
-function hero(id, skills) {
-    const out = {};
-    for (const [s, level] of Object.entries(skills)) out[s] = { level, xp: 0 };
-    return { id, name: id, status: 'idle', level: 10, skills: out, hp: { current: 100, max: 100 } };
-}
+const hero = (id, skills) => skillHero(id, skills, { level: 10 });
 
 function put(typeId, x, y) {
     const instance = BoardState.createTokenInstance(typeId, tokenStartingUses(typeId));

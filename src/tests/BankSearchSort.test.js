@@ -11,9 +11,7 @@ import { DeckDndProvider } from '../ui/dnd/DndKit.jsx';
 import { BankTab } from '../ui/components/drawer/BankTab.jsx';
 import { bankSearchMatches, sortForBank } from '../ui/components/drawer/bankSort.js';
 
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 // Brief 310 B2: the Bank's search matches name, tag, type and the hands label; Sort orders a
 // tab, or every tab in place, by type, then tier, then name.

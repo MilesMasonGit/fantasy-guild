@@ -30,13 +30,8 @@ import { EFFECT_TYPES } from '../systems/effects/constants.js';
 import { processCombat } from '../systems/combat/CombatProcessor.js';
 import { ENGINE_EVENTS } from '../systems/core/engineEvents.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * Rule shapes the CMS can author and no shipped Token uses yet: each test authors the shape on a

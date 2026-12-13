@@ -34,10 +34,7 @@ import { hallStarFindings } from '../systems/core/hallStarRule.js';
 import { HALL_NODE } from '../config/guildUpgrades.js';
 import { validateSaveData } from '../state/StateSchema.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * The Scroll slot (owner 2026-12-02): one slot holding a stack, beside the one drink. A scroll is

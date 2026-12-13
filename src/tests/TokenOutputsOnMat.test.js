@@ -13,21 +13,16 @@ import { registerTokenTypes, tokenStartingUses } from '../config/registries/toke
 import { registerRecipePools } from '../config/registries/recipePoolRegistry.js';
 import { setMatTuning, resetMatTuning } from '../config/matTuning.js';
 import { KEYWORD } from '../systems/effects/statements.js';
-import { getAllSkillIds } from '../config/registries/skillRegistry.js';
+import { allSkillsHero as makeHero } from './fixtures/allSkillsHero.js';
 
 /**
  * It is `placed`, carries its starting charges, counts toward the mat cap,
  * and if there is no room the cycle waits. No Token loot, no Vault.
  */
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ **Test layout only** (Free Playmat slice 1.6d-2). The game has no tiles;
@@ -109,12 +104,6 @@ registerRecipePools({
         }
     ]
 });
-
-function makeHero(id) {
-    const skills = {};
-    for (const s of getAllSkillIds()) skills[s] = { level: 50, xp: 0 };
-    return { id, name: id, status: 'idle', level: 50, skills, hp: { current: 100, max: 100 } };
-}
 
 /** Place the bench and set it to `recipeId`. */
 function bench(recipeId) {

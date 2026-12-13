@@ -7,10 +7,7 @@ import { ENGINE_EVENTS } from '../systems/core/engineEvents.js';
 import { SettingsManager } from '../systems/core/SettingsManager.js';
 import './fixtures/fixtureItems.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * a sprite sweep used to publish about eight events per sprite.

@@ -18,14 +18,10 @@ import { registerTokenTypes, tokenStartingUses } from '../config/registries/toke
 import { EFFECT_TYPES } from '../systems/effects/constants.js';
 import { placeAt, clearMat, SPACING } from './fixtures/mat.js';
 import { pickRecipe } from './fixtures/stations.js';
+import { skillHero } from './fixtures/heroes.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ **Free Playmat slice 1.6b part 1 — the engine readers by instance id and
@@ -65,11 +61,7 @@ const at = (typeIdOrInstance, point) => pickRecipe(placeAt(typeIdOrInstance, poi
 const yieldOf = (instance) => TileModifiers.resolveAxis(instance.id, EFFECT_TYPES.YIELD, 100);
 const sortedIds = (ids) => [...ids].sort();
 
-function hero(id, skills = { forestry: 50 }) {
-    const out = {};
-    for (const [s, level] of Object.entries(skills)) out[s] = { level, xp: 0 };
-    return { id, name: id, status: 'idle', level: 50, skills: out, hp: { current: 100, max: 100 } };
-}
+const hero = (id, skills = { forestry: 50 }) => skillHero(id, skills);
 
 beforeEach(() => {
     vi.clearAllMocks();

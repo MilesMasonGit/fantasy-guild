@@ -30,13 +30,8 @@ withoutShippedPerks();
  * makes heroes in its reach eat below 30 %, two below 35 %; with none it is 25 % exactly.
  */
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 const eatRule = (id, value) => ({ id, keyword: 'provides', to: { mode: 'all' }, payload: { type: 'EAT_THRESHOLD', bucket: 'flat', value } });
 

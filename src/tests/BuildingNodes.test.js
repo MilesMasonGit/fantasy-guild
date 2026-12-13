@@ -27,14 +27,10 @@ import { createRegionRecord } from '../state/StateSchema.js';
 import { recipeRowOf } from '../ui/components/board/recipeRows.js';
 import { problemOf, problemText } from '../ui/components/board/problemMark.js';
 import { placeAt } from './fixtures/mat.js';
+import { skillHero } from './fixtures/heroes.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => []), dismissAll: vi.fn(), setQuiet: vi.fn()
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemAll.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ **Building nodes anywhere** (brief 330 W4; the owner's per-skill table in
@@ -119,11 +115,7 @@ function standOn(map) {
     GameState.state.atlas = { activeRegionId: region.id, nextRegionNumber: 8, regions: { [region.id]: region }, seed: null };
 }
 
-function hero(id, skills) {
-    const out = {};
-    for (const [s, level] of Object.entries(skills)) out[s] = { level, xp: 0 };
-    return { id, name: id, status: 'idle', level: 50, skills: out, hp: { current: 100, max: 100 } };
-}
+const hero = (id, skills) => skillHero(id, skills);
 
 function put(typeId, point) {
     const instance = BoardState.createTokenInstance(typeId, tokenStartingUses(typeId));

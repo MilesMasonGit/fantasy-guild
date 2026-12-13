@@ -22,13 +22,8 @@ import { tokenCardModel, CARD_BLOCK, enemyKindsOnCard } from '../ui/components/b
 import { fightWindows, resetFightPanels, enemyInspectKey } from '../ui/components/combat/fightPanelStore.js';
 import { FightPanelPopup } from '../ui/components/combat/FightPanelPopup.jsx';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * An enemy's Token card (owner 2026-11-29): level, style, health, XP, Loot and Rare Loot, its kinds'

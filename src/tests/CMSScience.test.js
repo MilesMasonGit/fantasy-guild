@@ -21,6 +21,7 @@ import { registerTokenTypes } from '../config/registries/tokenRegistry.js';
 import { registerEffects } from '../config/registries/effectRegistry.js';
 import RecipeEditor from '../../cms/src/components/editors/RecipeEditor.jsx';
 import TokenEditor from '../../cms/src/components/editors/TokenEditor.jsx';
+import { workspaceFromFiles } from './fixtures/cmsWorkspace.js';
 
 /**
  * Science in the CMS: a Laboratory block (the highest node level it studies); the one Mastery Ladder
@@ -37,11 +38,6 @@ const FILES = ['items.json', 'tokens.json', 'tokenRecipes.json', 'effects.json']
 const read = (file) => fs.readFileSync(path.join(DATA, file), 'utf8').replace(/\r\n/g, '\n');
 const raw = Object.fromEntries(FILES.map((f) => [f, asLoaded(f, read(f))]));
 
-function workspaceFromFiles(files) {
-    const recipePools = {};
-    for (const recipe of files['tokenRecipes.json']) (recipePools[recipe.skill || 'general'] ||= []).push(recipe);
-    return { items: files['items.json'], tokens: files['tokens.json'], effects: files['effects.json'], recipePools };
-}
 const loadShipped = () => useEntityStore.getState().hydrate(workspaceFromFiles(
     Object.fromEntries(FILES.map((f) => [f, JSON.parse(raw[f])]))
 ));

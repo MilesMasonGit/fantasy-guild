@@ -5,10 +5,7 @@ import { render, cleanup, fireEvent } from '@testing-library/react';
 import { SettingsModal } from '../ui/modals/SettingsModal.jsx';
 import { SettingsManager } from '../systems/core/SettingsManager.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * ⭐ The mat's size is a game value, not Mat Tuner numbers, and a shipped

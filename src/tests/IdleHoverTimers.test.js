@@ -19,13 +19,8 @@ import { MatBoard } from '../ui/components/board/MatBoard.jsx';
 import { cardLifecycle, liveCardSources } from '../ui/components/board/tokenCard.js';
 import { restHover } from './fixtures/hoverRest.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * The idle hover's plate is gone: resting on an unworked Token shows no timer cells on the mat; a

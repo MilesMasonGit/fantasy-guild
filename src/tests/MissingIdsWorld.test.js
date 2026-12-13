@@ -18,13 +18,8 @@ import { getItem } from '../config/registries/itemRegistry.js';
 import { PriceRows } from '../ui/components/atlas/WorldPrice.jsx';
 import { stockSettleCoins } from './fixtures/worldQa.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn(), recordKill: vi.fn(), recordEnemyKill: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManagerKills.js'));
 
 /**
  * ⭐ A save meets content deleted (or renamed) in the CMS since it was made: the world's cells were

@@ -21,6 +21,7 @@ import { xpForLevel } from '../utils/XPCurve.js';
 import { setMatTuning, resetMatTuning } from '../config/matTuning.js';
 import * as fixtures from '../../bench/fixtures.mjs';
 import { buildRealistic } from '../../bench/scenarios/realistic.mjs';
+import { stopSaveLoop } from './fixtures/saveLoop.js';
 
 /**
  * The catch-up driver: plays the time away through the real tick handlers, in 1000 ms steps,
@@ -75,13 +76,7 @@ beforeEach(() => {
     NotificationSystem.dismissAll();
 });
 
-afterEach(() => {
-    SaveManager.currentSlot = null;
-    if (SaveManager.autoSaveTimer) clearInterval(SaveManager.autoSaveTimer);
-    SaveManager.autoSaveTimer = null;
-    GameLoop.stop();
-    localStorage.clear();
-});
+afterEach(stopSaveLoop);
 
 afterAll(() => {
     vi.unstubAllGlobals();

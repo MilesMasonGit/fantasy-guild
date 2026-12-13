@@ -15,9 +15,7 @@ import { BankTab } from '../ui/components/drawer/BankTab.jsx';
 import { Guidebook } from '../ui/components/limes/Guidebook.jsx';
 import { openGuidebook, resetGuidebook } from '../ui/components/limes/guidebookStore.js';
 
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ **One kit on every side screen** (the owner's pick, kit C, with one change): the gold spaced

@@ -22,13 +22,8 @@ import { TokenBubbles } from '../ui/components/board/TokenBubbles.jsx';
 import { placeAt, clearMat } from './fixtures/mat.js';
 import { subscribeEvery } from '../ui/components/board/tokenEvents.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ A Token's "!" after a catch-up (a PC sleep): the catch-up plays on a quiet bus, so the

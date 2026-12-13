@@ -19,13 +19,8 @@ import { getPaletteEntry } from '../config/registries/modifierPalette.js';
 import { hallRulesOf, NEVER_ON_GUILD } from '../systems/progression/hallModifiers.js';
 import { COIN_ITEM_ID } from '../config/registries/coinCosts.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ Enemies drop coins: an enemy's Coin drop lands as a pile of coins where it stood, collected like

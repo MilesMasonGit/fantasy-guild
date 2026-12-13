@@ -10,10 +10,7 @@ import { markArtSteps, markMatPx, MARK_ART_PX } from '../ui/components/board/Dra
 import { plateUnit } from '../ui/components/board/matMarks.js';
 import { snapToDevice, devicePixelsBetween, walkerPlace } from '../ui/utils/devicePixel.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * ⭐ **The art on the mat is a whole number of DEVICE pixels a texel** (brief 1080, T-850). Sizes

@@ -14,13 +14,8 @@ import * as SpriteLayer from '../systems/board/SpriteLayer.js';
 import * as Atlas from '../systems/atlas/Atlas.js';
 import { resetMatTuning } from '../config/matTuning.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => []), dismissAll: vi.fn(), setQuiet: vi.fn()
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemAll.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ A place's playtime (brief 570 D4; owner, 2026-11-10: time away counts too): every tick adds

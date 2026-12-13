@@ -13,10 +13,7 @@ import * as BoardState from '../systems/board/BoardState.js';
 import { getTokenType } from '../config/registries/tokenRegistry.js';
 import { placeAt } from './fixtures/mat.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => []), dismissAll: vi.fn(), setQuiet: vi.fn()
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemAll.js'));
 
 /**
  * ⭐ Bounties are cut. None arrives beside the Hall however long the guild plays, and the bounty

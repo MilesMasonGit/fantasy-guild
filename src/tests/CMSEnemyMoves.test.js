@@ -14,6 +14,7 @@ import TokenEditor from '../../cms/src/components/editors/TokenEditor.jsx';
 import { enemyProfileOf } from '../config/registries/enemyProfile.js';
 import { makeStatement, KEYWORD } from '../systems/effects/statements.js';
 import { EFFECT_TYPES } from '../systems/effects/constants.js';
+import { workspaceFromFiles } from './fixtures/cmsWorkspace.js';
 
 /**
  * ⭐ Enemy moves in the CMS (brief 280 V3): the Token editor's Moves block writes `enemy.moves` (a
@@ -29,11 +30,6 @@ const FILES = ['items.json', 'tokens.json', 'tokenRecipes.json', 'effects.json']
 const read = (file) => fs.readFileSync(path.join(DATA, file), 'utf8').replace(/\r\n/g, '\n');
 const raw = Object.fromEntries(FILES.map((f) => [f, asLoaded(f, read(f))]));
 
-function workspaceFromFiles(files) {
-    const recipePools = {};
-    for (const recipe of files['tokenRecipes.json']) (recipePools[recipe.skill || 'general'] ||= []).push(recipe);
-    return { items: files['items.json'], tokens: files['tokens.json'], effects: files['effects.json'], recipePools };
-}
 const load = (files) => useEntityStore.getState().hydrate(workspaceFromFiles(files));
 const shipped = () => Object.fromEntries(FILES.map((f) => [f, JSON.parse(raw[f])]));
 const syncPayload = () => JSON.parse(JSON.stringify(syncFiles(useEntityStore.getState().recalculateEconomy({}))));

@@ -19,13 +19,8 @@ import { FIXTURE_WORLD_TABLES, FIXTURE_LOOKUPS } from './fixtures/worldTables.js
 import { meetFrontierPrices } from './fixtures/worldQa.js';
 import { worldView } from '../ui/components/atlas/worldView.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 // A place written takes a mat; under the whole suite's load a few of them take many seconds.
 vi.setConfig({ testTimeout: 180000 });

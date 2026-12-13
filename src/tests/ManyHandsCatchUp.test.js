@@ -24,6 +24,8 @@ import { registerEffects } from '../config/registries/effectRegistry.js';
 import { registerSkillPerks } from '../config/registries/perkRegistry.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import * as fixtures from '../../bench/fixtures.mjs';
+import { countedRandom } from './fixtures/countedRandom.js';
+import { stopSaveLoop } from './fixtures/saveLoop.js';
 
 /**
  * ⭐ Many Hands while the player is away, and across a save (brief 800 P3): a master crafter at a
@@ -77,16 +79,7 @@ registerEffects({
     }
 });
 
-/** A seeded `Math.random` (mulberry32) that counts its draws, as the bench's prelude does. */
-const stream = { state: 1, draws: 0 };
-function seeded() {
-    stream.draws++;
-    stream.state = (stream.state + 0x6D2B79F5) | 0;
-    let t = stream.state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-}
+const { stream, seeded } = countedRandom();
 const realRandom = Math.random;
 
 const BENCH = { x: 700, y: 500 };
@@ -153,13 +146,7 @@ beforeAll(() => {
     GameLoop.stop();
 });
 
-afterEach(() => {
-    SaveManager.currentSlot = null;
-    if (SaveManager.autoSaveTimer) clearInterval(SaveManager.autoSaveTimer);
-    SaveManager.autoSaveTimer = null;
-    GameLoop.stop();
-    localStorage.clear();
-});
+afterEach(stopSaveLoop);
 
 afterAll(() => {
     registerSkillPerks({ crafting: { perks: [] } });

@@ -17,13 +17,8 @@ import { MatBoard } from '../ui/components/board/MatBoard.jsx';
 import { placeAt, clearMat } from './fixtures/mat.js';
 import { pointerOn, pointerOff } from './fixtures/matHover.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ owner ruling (R7-Q3 = A, Z §11): no hover during a drag. The drag ghost

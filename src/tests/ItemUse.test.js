@@ -12,9 +12,7 @@ import { ENGINE_EVENTS } from '../systems/core/engineEvents.js';
 import { auditContent } from '../systems/core/ContentAudit.js';
 import { sameRolls } from './fixtures/rolls.js';
 
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ Using items (brief 400 B4): an item's Use, authored in the CMS as drops, pays them at once into

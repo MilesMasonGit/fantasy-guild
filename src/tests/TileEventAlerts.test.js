@@ -31,9 +31,7 @@ const sendTo = (heroId, i) => Orders.orderAt(heroId, C(i));
 
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(), getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 import { getAllSkillIds } from '../config/registries/skillRegistry.js';
 import { pickRecipe } from './fixtures/stations.js';

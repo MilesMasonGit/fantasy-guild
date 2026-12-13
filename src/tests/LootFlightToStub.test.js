@@ -20,10 +20,7 @@ import { getItem, registerItems } from '../config/registries/itemRegistry.js';
 import { COIN_ITEM_ID } from '../config/registries/coinCosts.js';
 import { getCoins, sellFromBank } from '../systems/inventory/Coins.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * ⭐ **Collected loot flies to its own stub** (owner, third look), the whole way through: a sprite

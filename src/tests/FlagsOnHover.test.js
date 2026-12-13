@@ -26,13 +26,8 @@ import { placeAt, clearMat } from './fixtures/mat.js';
 import { manualFrames } from './fixtures/manualFrames.js';
 import { drawnPoint } from './fixtures/drawnPoint.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ Flags in the middle, on hover (brief 720 R2): a hero's flag shows only while that hero is

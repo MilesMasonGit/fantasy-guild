@@ -30,10 +30,7 @@ import { setMatTuning, resetMatTuning } from '../config/matTuning.js';
 import { heldOf, overreachOf, walkFactorOf } from '../systems/hero/doseSpecials.js';
 import { SCROLL_CYCLES, DRINK_CYCLES } from '../config/loopConstants.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * ⭐ The standing work specials (brief 1130 S2): Overreach and Swift Feet are read between cycles,

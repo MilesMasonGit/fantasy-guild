@@ -23,18 +23,13 @@ import { registerRecipePools } from '../config/registries/recipePoolRegistry.js'
 import { setEventsForTests, resetEventsForTests } from '../config/registries/eventRegistry.js';
 import { setMatTuning, resetMatTuning } from '../config/matTuning.js';
 import { matW, matH } from '../config/matGeometry.js';
-import { getAllSkillIds } from '../config/registries/skillRegistry.js';
+import { allSkillsHero as makeHero } from './fixtures/allSkillsHero.js';
 import { KEYWORD } from '../systems/effects/statements.js';
 import { ALERT, BOARD_EVENTS } from '../systems/board/boardEvents.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn(), recordKill: vi.fn(), recordEnemyKill: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManagerKills.js'));
 
 /**
  * ⭐ One rule for no room: nothing is paid or lost until a Token lands; it waits and retries; the
@@ -117,12 +112,6 @@ function listenTold() {
 function saveAndLoad() {
     const data = JSON.parse(GameState.serializeJson());
     loadSavedState(migrateState(data.state, data.version));
-}
-
-function makeHero(id) {
-    const skills = {};
-    for (const s of getAllSkillIds()) skills[s] = { level: 50, xp: 0 };
-    return { id, name: id, status: 'idle', level: 50, skills, hp: { current: 100, max: 100 } };
 }
 
 let told;

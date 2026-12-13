@@ -14,10 +14,7 @@ import { registerSkillPerks } from '../config/registries/perkRegistry.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import { buildRateBook } from '../../cms/src/engine/ledger/rates.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * ⭐ Master Builder (Build Discount) beside Summoned workers and the coin ledger:

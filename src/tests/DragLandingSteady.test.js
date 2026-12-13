@@ -7,10 +7,7 @@ import { landingFor, dropPointFor, forgetLanding, KEEP_MARGIN } from '../ui/comp
 import { DRAG_KIND } from '../ui/dnd/dragConstants.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * The landing holds still beside a crowd: a nudged spot already shown is kept while it is about as

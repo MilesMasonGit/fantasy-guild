@@ -39,13 +39,8 @@ const idAt = (i) => tokenAt(i)?.id ?? null;
 const put = (i, instance) => Placement.placeTokenAt(instance, C(i));
 const sendTo = (heroId, i) => Orders.orderAt(heroId, C(i));
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * * **An enemy is an effect bearer** (Effects Grammar v2, V7b).

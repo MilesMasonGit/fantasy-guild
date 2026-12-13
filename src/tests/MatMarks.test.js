@@ -27,13 +27,8 @@ import { manualFrames } from './fixtures/manualFrames.js';
 import { restHover } from './fixtures/hoverRest.js';
 import { SRC, readSource, codeOf, setScanTimeout } from './fixtures/sourceScan.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ Marks on the mat (brief 830 D3, concept_playmat_declutter §11, §14): names and reach dots sit

@@ -19,13 +19,8 @@ import { MAT_Z, STACK_PLACES, placeZ, matStackOrder, createMatStack, heroZ } fro
 import { placeAt, clearMat } from './fixtures/mat.js';
 import { setRosterHover } from '../ui/components/board/orderLit.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ Token Lifecycle feedback, slice **Q3 — layering**.

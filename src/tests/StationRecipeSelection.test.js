@@ -24,10 +24,7 @@ const idAt = (i) => tokenAt(i)?.id ?? null;
  * Station recipe selection (Recipe & Charges rework, P2).
  */
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * A second cooking pool entry that is LOWER level than the fixtures' own, and

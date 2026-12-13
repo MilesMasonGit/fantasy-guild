@@ -13,9 +13,7 @@ import { stackWorth } from '../config/registries/itemCoins.js';
 import { setHeroDrawerCover } from '../ui/components/dock/heroDrawerCover.js';
 import { DOCK_STRIP_PX } from '../ui/components/dock/dockHeroView.js';
 
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ **One item-info layout, tooltip and drawer alike** (brief 1040): the name and count, what it is

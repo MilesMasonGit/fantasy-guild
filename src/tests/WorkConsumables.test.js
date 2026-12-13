@@ -30,10 +30,7 @@ import { renderStatement } from '../systems/effects/statementText.js';
 import { usedBubbleText } from '../ui/components/board/fx/matFx.js';
 import { auditContent } from '../systems/core/ContentAudit.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * Brief 230 S6b: work consumables.

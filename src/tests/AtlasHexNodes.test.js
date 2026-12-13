@@ -26,13 +26,8 @@ import { CellTip } from '../ui/components/atlas/WorldPrice.jsx';
 import { COIN_ITEM_ID } from '../config/registries/coinCosts.js';
 import { countShort } from '../utils/Formatters.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => []), dismissAll: vi.fn(), setQuiet: vi.fn()
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemAll.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ Each hex on the Atlas shows the four nodes its place's mat holds most copies of, 2 x 2, the

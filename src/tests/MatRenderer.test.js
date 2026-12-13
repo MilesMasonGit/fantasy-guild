@@ -26,14 +26,10 @@ import * as HeroMotion from '../systems/board/HeroMotion.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
 import { drawnPoint } from './fixtures/drawnPoint.js';
 import { restRing } from './fixtures/hoverRest.js';
+import { skillHero } from './fixtures/heroes.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ **Free Playmat slice 1.6c-2 — the mat renderer.**
@@ -68,11 +64,7 @@ const artOf = (container, id) => container.querySelector(`[data-token-id="${id}"
 const overlayOf = (container, id) => container.querySelector(`[data-token-overlay="${id}"]`);
 const zOf = (container, id) => Number(artOf(container, id).style.zIndex);
 
-function hero(id, skills) {
-    const out = {};
-    for (const [s, level] of Object.entries(skills)) out[s] = { level, xp: 0 };
-    return { id, name: id, status: 'idle', level: 50, skills: out, hp: { current: 100, max: 100 } };
-}
+const hero = (id, skills) => skillHero(id, skills);
 
 beforeAll(() => Flags.init());
 afterAll(() => Flags.teardown());

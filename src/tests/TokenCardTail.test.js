@@ -12,10 +12,7 @@ import { TokenCard } from '../ui/components/board/TokenCard.jsx';
 import { TokenInspectPopup } from '../ui/components/board/TokenInspectPopup.jsx';
 import { tailPicture, tailPlacement, TAIL_POINT, TAIL_ART_PX, TAIL_INSET_PX } from '../ui/components/board/cardTail.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * The Token card's tail (a speech bubble's point on the card's edge, aimed at its Token) and

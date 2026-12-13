@@ -36,10 +36,7 @@ import { PLACEHOLDER_WORLD_TABLES } from '../config/worldPlaceholder.js';
 import { resetMatTuning, setMatTuning } from '../config/matTuning.js';
 import * as fixtures from '../../bench/fixtures.mjs';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => []), dismissAll: vi.fn(), setQuiet: vi.fn()
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemAll.js'));
 
 /**
  * Crime (brief 810 K4): a Hideout, Crime's station kind, robs one enemy camp in its reach, the one

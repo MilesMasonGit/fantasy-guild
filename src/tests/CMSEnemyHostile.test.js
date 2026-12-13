@@ -13,6 +13,7 @@ import TokenEditor from '../../cms/src/components/editors/TokenEditor.jsx';
 import { enemyFightNumbers } from '../systems/effects/enemyKindEffects.js';
 import { COMBAT_SKILL_IDS } from '../config/registries/skillRegistry.js';
 import { DAMAGE_TYPES, damageTypeLabel } from '../config/registries/damageTypes.js';
+import { workspaceFromFiles } from './fixtures/cmsWorkspace.js';
 
 /** The preview's resistances as the editor writes them: by type, a weakness said so. */
 const resistText = (map) => {
@@ -38,20 +39,6 @@ const read = (file) => fs.readFileSync(path.join(DATA, file), 'utf8').replace(/\
 // ⚠️ As the CMS holds the files once loaded: it renames retired skill ids, so until the
 // owner's next Sync writes them, a sync differs from data/ by that rename and nothing else.
 const raw = Object.fromEntries(FILES.map((f) => [f, asLoaded(f, read(f))]));
-
-/** The workspace `/api/load-game-data` builds from `data/` (vite-plugin-cms-api.js). */
-function workspaceFromFiles(files) {
-    const recipePools = {};
-    for (const recipe of files['tokenRecipes.json']) {
-        (recipePools[recipe.skill || 'general'] ||= []).push(recipe);
-    }
-    return {
-        items: files['items.json'],
-        tokens: files['tokens.json'],
-        effects: files['effects.json'],
-        recipePools,
-    };
-}
 
 function load(files) {
     useEntityStore.getState().hydrate(workspaceFromFiles(files));

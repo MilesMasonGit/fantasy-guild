@@ -30,10 +30,7 @@ import { blockedText } from '../ui/components/board/heroBubbles.js';
 import { startFightWatch, resetFightWatch, fightsOf } from '../ui/components/combat/fightWatch.js';
 import * as fixtures from '../../bench/fixtures.mjs';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * What the player sees of a Hideout (brief 810 K4): its card names the camp it robs (Change camp

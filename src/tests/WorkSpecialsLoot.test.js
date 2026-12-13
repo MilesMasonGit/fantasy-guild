@@ -28,13 +28,8 @@ import { ModifierAggregator } from '../systems/effects/ModifierAggregator.js';
 import { coinWorthOf } from '../config/registries/itemCoins.js';
 import { getItem } from '../config/registries/itemRegistry.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ The loot specials (brief 1130 S2): Transmute, Refine and Golden Touch act on a work cycle's loot

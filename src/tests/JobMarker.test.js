@@ -25,13 +25,8 @@ import { setRosterHover } from '../ui/components/board/orderLit.js';
 import { dropOnMat } from '../ui/components/board/dropOnMat.js';
 import { rosterFlagPayload } from '../ui/dnd/dragConstants.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ The hero's job flag (the owner's pick, 2026-10-29): Lucide's FlagTriangleRight, 12 art

@@ -41,10 +41,7 @@ import * as fixtures from '../../bench/fixtures.mjs';
 
 const h = React.createElement;
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => []), dismissAll: vi.fn(), setQuiet: vi.fn()
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemAll.js'));
 
 /**
  * One target selector with auto-pick: a Hideout's camp and a Laboratory's kind are picked on one

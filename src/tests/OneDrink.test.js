@@ -14,10 +14,7 @@ import { isDrinkLike, doseKindsOf, DOSE } from '../systems/core/consumableRule.j
 import { hallStarFindings } from '../systems/core/hallStarRule.js';
 import { HALL_NODE } from '../config/guildUpgrades.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * One drink at a time (owner, 2026-11-26): drinks, work potions and elixirs are all drinks, and a

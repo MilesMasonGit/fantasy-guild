@@ -16,10 +16,7 @@ import { STUB_PX, HEADER_PX, SPRITE_INSET_PX } from '../ui/components/notificati
 import './fixtures/fixtureItems.js';
 import { setDrawingPaused } from '../ui/components/board/frameClock.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * ⭐ **Auto-collect reads no box inside the engine's tick.** A sweep used to read the mat's box for

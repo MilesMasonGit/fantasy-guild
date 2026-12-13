@@ -23,13 +23,8 @@ import { registerTokenTypes, tokenStartingUses, getTokenType } from '../config/r
 import { resetMatTuning } from '../config/matTuning.js';
 import { useTokenDetail } from '../ui/components/board/useTokenDetail.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ **one test per `MatToken` detail field, each driven by the real engine

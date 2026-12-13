@@ -24,13 +24,8 @@ import { placeAt, clearMat } from './fixtures/mat.js';
 import { pointerOn, matOf } from './fixtures/matHover.js';
 import { setAlphaMaskForTests } from '../ui/utils/alphaHitTest.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ **One hover at a time** (owner 2026-12-10): where hoverable things overlap (loot lying on a

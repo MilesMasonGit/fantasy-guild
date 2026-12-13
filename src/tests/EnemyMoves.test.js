@@ -36,13 +36,8 @@ import { registerStatusFixtures, VENOM } from './fixtures/statusEffects.js';
  * moves swings a plain Crush hit and draws exactly what it drew before.
  */
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => []), dismissAll: vi.fn(), setQuiet: vi.fn()
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemAll.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 const provides = (id, type, value, category, bucket = 'flat') => ({
     ...makeStatement(KEYWORD.PROVIDES), id, to: null,

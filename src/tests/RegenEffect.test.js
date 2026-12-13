@@ -34,10 +34,7 @@ withoutShippedPerks();
  * +50% heals 1, 2, 1, 2... and with no Regen the ticks are exactly as before.
  */
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 let seq = 0;
 const regenRule = (value) => ({

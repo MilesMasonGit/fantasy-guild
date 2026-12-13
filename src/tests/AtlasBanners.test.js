@@ -27,10 +27,7 @@ import { MatRegionName } from '../ui/components/board/MatRegionName.jsx';
 import { placeAt } from './fixtures/mat.js';
 import './fixtures/testTokens.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => []), dismissAll: vi.fn(), setQuiet: vi.fn()
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemAll.js'));
 
 /**
  * ⭐ Area banners: each Region shows one, its Base Map's pick (a Region written from maps before

@@ -28,13 +28,8 @@ import { tokenOutline, heroOutline, flagOutline } from '../ui/components/board/s
 import { MAT_Z } from '../ui/components/board/matLayers.js';
 import { setSpriteFxManifest, assetKey, loadSpriteFxManifest } from '../ui/utils/spriteFx.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * ⭐ Wave 5 (owner rulings Z §11) — the hard pixel shadow and the coloured

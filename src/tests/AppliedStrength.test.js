@@ -29,10 +29,7 @@ import { ROLE } from '../config/registries/roleRegistry.js';
 import { EFFECT_TYPES } from '../systems/effects/constants.js';
 import { registerStatusFixtures, SUNDER } from './fixtures/statusEffects.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * A strength on an "Applies" effect: the bearer's strength sets the applied effect's strength (an

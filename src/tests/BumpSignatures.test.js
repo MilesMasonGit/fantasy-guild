@@ -17,10 +17,7 @@ import { CancelAllMarksButton } from '../ui/components/board/MatModeControls.jsx
 import { MatRegionName } from '../ui/components/board/MatRegionName.jsx';
 import { placeAt, clearMat } from './fixtures/mat.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * the "bump" subscribers re-render only when what they draw has changed. R5

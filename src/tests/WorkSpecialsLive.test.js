@@ -7,10 +7,7 @@ import { specialsFindings, SPECIALS_RULE } from '../systems/core/specialsRule.js
 import { validatePack } from '../../cms/src/engine/changePacks.js';
 import { buildRateBook } from '../../cms/src/engine/ledger/rates.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * ⭐ The work specials are live (brief 1130 S2): their readers are built, so the six rows lose

@@ -27,14 +27,10 @@ import { buildRateBook } from '../../cms/src/engine/ledger/rates.js';
 import { tokenCardModel, CARD_BLOCK, cardLifecycle, liveCardSources } from '../ui/components/board/tokenCard.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
 import { migrateState } from '../systems/core/SaveMigration.js';
+import { skillHero } from './fixtures/heroes.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * A ripe Field's harvests are its charges: it ripens holding its crop's `harvests` (a Composter in
@@ -88,11 +84,7 @@ registerTokenTypes({
     }
 });
 
-function hero(id, skills) {
-    const out = {};
-    for (const [s, level] of Object.entries(skills)) out[s] = { level, xp: 0 };
-    return { id, name: id, status: 'idle', level: 10, skills: out, hp: { current: 100, max: 100 } };
-}
+const hero = (id, skills) => skillHero(id, skills, { level: 10 });
 
 const AT = { x: 800, y: 500 };
 const def = () => getTokenType('fhv_field');

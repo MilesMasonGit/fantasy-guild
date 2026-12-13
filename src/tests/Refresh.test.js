@@ -32,16 +32,12 @@ import { resetMatTuning } from '../config/matTuning.js';
 import { effectTagText } from '../ui/components/board/effectBadgeText.js';
 import { renderStatement } from '../systems/effects/statementText.js';
 import { withoutShippedPerks } from './fixtures/noPerks.js';
+import { skillHero } from './fixtures/heroes.js';
 
 withoutShippedPerks();
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /**
  * Refresh (brief 590 P2; one effect with Can't Run Out since brief 1140 L2.5): a chance a cycle that
@@ -131,11 +127,7 @@ function holdStar(value, { to = null, category } = {}) {
     GuildUpgradeManager.recompute();
 }
 
-function hero(id, skills) {
-    const out = {};
-    for (const [s, level] of Object.entries(skills)) out[s] = { level, xp: 0 };
-    return { id, name: id, status: 'idle', level: 10, skills: out, hp: { current: 100, max: 100 } };
-}
+const hero = (id, skills) => skillHero(id, skills, { level: 10 });
 
 function put(typeId, at) {
     const instance = BoardState.createTokenInstance(typeId, tokenStartingUses(typeId));

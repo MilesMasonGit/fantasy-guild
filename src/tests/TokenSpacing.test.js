@@ -14,10 +14,7 @@ import { shippedMat, shippedCrowding } from '../systems/atlas/layoutInputs.js';
 import { mulberry32, seedFromText } from '../systems/atlas/seededRandom.js';
 import { clearMat, placeAt } from './fixtures/mat.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * ⭐ The shipped spacing (owner 2026-11-26): Tokens never overlap. The closest two may stand is

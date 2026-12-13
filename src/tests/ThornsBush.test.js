@@ -39,13 +39,8 @@ import { composeTokenDescription } from '../../cms/src/engine/descriptionDiction
  * counted exactly.
  */
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 /** On Cycle: deals 1 damage to the hero, `chance` of the time, spending `charge`. */
 const thorns = (id, { chance, charge }) => ({
     id, name: 'Thorns',

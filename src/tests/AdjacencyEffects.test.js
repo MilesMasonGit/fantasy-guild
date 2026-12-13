@@ -16,7 +16,7 @@ import { EventBus } from '../systems/core/EventBus.js';
 import { BOARD_EVENTS } from '../systems/board/boardEvents.js';
 import { getGlobalAggregator } from '../systems/effects/GuildModifiers.js';
 import { tokenStartingUses } from '../config/registries/tokenRegistry.js';
-import { getAllSkillIds } from '../config/registries/skillRegistry.js';
+import { allSkillsHero as makeHero } from './fixtures/allSkillsHero.js';
 import { setMatTuning, resetMatTuning } from '../config/matTuning.js';
 import { pickRecipe } from './fixtures/stations.js';
 import { withoutShippedPerks } from './fixtures/noPerks.js';
@@ -32,19 +32,8 @@ withoutShippedPerks();
  * actually change a neighbour's yield or input cost.
  */
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
-vi.mock('../systems/progression/RegistryManager.js', () => ({
-    RegistryManager: { recordItemGain: vi.fn() }
-}));
-
-function makeHero(id, level = 50) {
-    const skills = {};
-    for (const s of getAllSkillIds()) skills[s] = { level, xp: 0 };
-    return { id, name: id, status: 'idle', level, skills, hp: { current: 100, max: 100 } };
-}
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
+vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
 
 /** Place a Token at a mat point, rebuilding the modifier scope as the engine does. */
 function place(point, typeId, heroId = null, uses = undefined) {

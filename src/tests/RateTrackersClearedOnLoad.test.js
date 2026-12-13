@@ -4,10 +4,7 @@ import { SaveManager } from '../systems/core/SaveManager.js';
 import { ItemRateTracker } from '../systems/inventory/ItemRateTracker.js';
 import { XpRateTracker } from '../systems/hero/XpRateTracker.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * The production and XP rates are a window over the game being played. Loading another save (or

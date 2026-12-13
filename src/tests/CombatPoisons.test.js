@@ -33,10 +33,7 @@ import { slotsOf } from '../../cms/src/engine/ledger/statementSlots.js';
 import { startFightWatch, resetFightWatch, fightsOf } from '../ui/components/combat/fightWatch.js';
 import { usedBubbleText } from '../ui/components/board/fx/matFx.js';
 
-vi.mock('../systems/core/NotificationSystem.js', () => ({
-    notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
-    getQueue: vi.fn(() => [])
-}));
+vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 
 /**
  * Poisons for Stealth weapons (brief 750 S3, owner 2026-11-21): a Consumable whose fight-start rule
