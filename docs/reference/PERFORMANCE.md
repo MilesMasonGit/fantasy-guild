@@ -1,8 +1,9 @@
 # Performance — baseline and how to measure
 
-**Baseline recorded 2026-10-07** on the owner's PC, before the crunch's UI
-rework. This is the "before" every UI change is measured against
-("measure, don't fix"). Re-record it only on a quiet machine, and say why.
+**Baseline first recorded 2026-10-07** on the owner's PC, before the crunch's UI
+rework; the engine and drawing baseline files were last re-taken 2026-12-05
+(`e831c8607`), and `--compare` measures against them ("measure, don't fix").
+Re-record it only on a quiet machine, and say why.
 
 How to keep it fast while building: "Keeping it fast", below the measuring
 table. The Performance Envelope (design limits) goes in the GDD §14; its
@@ -68,9 +69,10 @@ the code after brief 60.)
 2. **One set of clocks, `frameClock.js`** (`src/ui/components/board/`). Never
    start a `requestAnimationFrame` loop or `setInterval` of your own:
    - `onFrame(fn)`: every frame (only for something that truly moves every
-     frame, like a beacon following a moving target);
+     frame, like a ring growing or the order line following the pointer:
+     `growRing.js`, `OrderDragLine.jsx`);
    - `onStep(fn)`: ten steps a second, every subscriber in the same frame (the
-     cycle rings, the tutorial beacon's look-up);
+     work bars, `workBar.js`);
    - `onDue(fn, dueAt)`: each subscriber at its own times, all due ones in one
      frame (hero and enemy sprite frames, a worked Token's loop and chips, floor
      loot's bob).
@@ -78,13 +80,13 @@ the code after brief 60.)
    while the window is hidden or the desktop app is minimised**
    (`setDrawingPaused`, from `src/ui/drawingPause.js`). The game's tick does
    not pause.
-3. **Clocks don't go through React.** A sprite frame, a ring's sweep or a
+3. **Clocks don't go through React.** A sprite frame, a work bar's fill or a
    countdown is written straight to its element (a ref and `element.style`, as
    `AnimatedHeroSprite.jsx` does), never through React state. React state is
    for what the player's choices change.
 4. **Write to the page only when pixels change.** A painter remembers what it
    last wrote and skips a write that moves nothing (the stack writer,
-   `stackWriter.js`; the rings step ten times a second, not every frame).
+   `stackWriter.js`; the work bars step ten times a second, not every frame).
 
 ### Moving things and layers
 
@@ -127,8 +129,8 @@ the code after brief 60.)
    and the ambient life are CPU-backed 2D canvases with no `will-change`,
    filter, transform or opacity: an accelerated canvas would push every Token
    drawn after it onto layers of its own (`MatPixelLayers.test.js` guards it).
-   Big pictures are built **once per Region** (on arrival, a load or a tuning
-   change), never in a tick or a frame.
+   Big pictures are built **once per Region** (on arrival or a load, and again
+   when the mat's fit changes), never in a tick or a frame.
 10. **The mat's stacking order is sparse.** Every Token and flag holds its own
     place (`stackPlaces.js`, `createMatStack` in `matLayers.js`); a hover or a
     move rewrites only the boxes that moved. New mat layers go above the Token
@@ -178,7 +180,7 @@ the code after brief 60.)
     a control run of `main` agrees ([`bench/README.md`](../../bench/README.md),
     "Reading a timing run on a busy machine").
 18. **Anything drawn once per Token is measured at the cap boards**
-    (`cap128`, `cap256`) and on S3 (~310 Tokens) before it merges; its cost must
+    (`cap128`, `cap256`) and on S3 (~300 Tokens) before it merges; its cost must
     grow no faster than the Token count.
 19. **A new drawn system gets a draw switch** (`src/ui/dev/perf/drawSwitches.js`)
     so `bench:draw -- --switches` and `?off=<name>` can price it.
@@ -190,20 +192,46 @@ the code after brief 60.)
 
 ## Engine baseline (`bench/baseline.json`)
 
+Taken 2026-12-05 at `e831c8607` on this PC (medians of the timing runs). Tokens are those on the
+mat at the end of the run.
+
 | Scenario | Tokens | tick p50 | tick p99 |
 |---|---|---|---|
-| S1 quiet hall | 9 | 0.034 ms | 0.105 ms |
-| S2 realistic late game | 109 | 0.297 ms | 0.593 ms |
-| S3 torture | 313 | 0.750 ms | 1.787 ms |
-| S5 rebuild storm | 109 | 0.317 ms | 0.825 ms |
-| S6 long idle | 109 | 0.287 ms | 0.525 ms |
-| S7 waiting for room | 189 | 1.909 ms | 2.495 ms |
+| S1 quiet hall | 6 | 0.037 ms | 0.128 ms |
+| S2 realistic late game | 100 | 0.312 ms | 0.832 ms |
+| S3 torture | 302 | 0.764 ms | 2.484 ms |
+| S5 rebuild storm | 102 | 0.322 ms | 0.828 ms |
+| S6 long idle | 100 | 0.299 ms | 0.680 ms |
+| S7 waiting for room | 38 | 0.221 ms | 0.517 ms |
+| C240 cap 240, mat about full | 241 | 0.555 ms | 0.907 ms |
+| C256 cap 256, mat full first | 250 | 0.586 ms | 1.616 ms |
+| FS fishing spots | 9 | 0.126 ms | 0.375 ms |
 
-The engine is far inside its 1.5 ms target; drawing is where the cost is.
+Not tick timings: S4 (push storm) worst arrival 8.26 ms, landing drop 0.209 ms (p50), worst
+refused drop 0.81 ms, the shrink 26.9 ms; S8 (catch-up hour) plays its 3,600 steps in 1,937 ms.
+S8L and S8F hold only a work fingerprint.
+
+Every median is far inside the 1.5 ms target; two p99s pass it (S3 at ~300 Tokens, C256 at the
+full mat). Drawing is where the cost is.
 
 ## Drawing baseline (`bench/draw-baseline.json`)
 
-FPS (range of 3 runs) and frame work p50 / p99. "In budget" = frames done
+The table below is the first baseline, taken 2026-10-07. The file now holds one taken
+2026-12-05 at `e831c8607` (perf build, 1600 × 1000, 1× and 4×, the 4× asked of Chrome as 3.2×), medians
+of 3 runs, "in budget" again within 6.06 ms:
+
+| Scene | 1×: FPS | 1×: work p50 / p99 | 4×: FPS | 4×: work p50 / p99 | 4×: in budget |
+|---|---|---|---|---|---|
+| S1 quiet | 165.1 | 0.41 / 2.31 ms | 164.9 | 1.1 / 5.8 ms | 99.3 % |
+| S2 realistic | 149.9 | 1.11 / 8.31 ms | 133.9 | 4.91 / 37.31 ms | 59.2 % |
+| S3 torture (304 Tokens) | 153.7 | 1.61 / 9.81 ms | 104.6 | 7.1 / 47.71 ms | 46.0 % |
+| S2 + Bank open | 149.1 | 1.21 / 8.41 ms | 125.5 | 5.21 / 39.7 ms | 56.8 % |
+| S2 + Shop open | 150 | 1.21 / 8.5 ms | 132.1 | 4.71 / 45.71 ms | 60.4 % |
+| S2 + notification burst | 150.6 | 1.11 / 8.2 ms | 137.7 | 4.2 / 33.8 ms | 62.6 % |
+| S2 + loot burst | 148.1 | 1.71 / 10.4 ms | 107.5 | 7.9 / 53.01 ms | 39.4 % |
+| S2 + hero sheet open | 151.1 | 1.1 / 8.11 ms | 128.4 | 5.01 / 40.51 ms | 57.2 % |
+
+The 2026-10-07 baseline: FPS (range of 3 runs) and frame work p50 / p99. "In budget" = frames done
 within 6.06 ms.
 
 | Scene | 1×: FPS | 1×: work | 4×: FPS | 4×: work | 4×: in budget |
