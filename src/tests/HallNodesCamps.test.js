@@ -138,6 +138,28 @@ const summaryOf = (cell) => budget(recipesFor(cell), { cap: MatCap.matCap() });
 const strictCells = () => world().cells.filter(c => c.ring >= 1 && !c.wild);
 const hallToken = () => BoardState.tokens().find(t => t.typeId === 'token_guild_hall');
 
+/** Freezes `v` and all it holds (typed arrays cannot be frozen and are left as they are). */
+function deepFreeze(v) {
+    if (!v || typeof v !== 'object' || ArrayBuffer.isView(v) || Object.isFrozen(v)) return v;
+    Object.freeze(v);
+    for (const k of Object.keys(v)) deepFreeze(v[k]);
+    return v;
+}
+
+/**
+ * Each place's layout with the default options, laid once for every test that only reads it.
+ * ⚠️ Shared across tests: every `newGame()` makes the same world from `SEED`, so a cell id lays the same
+ * place in each; frozen, so a test that wrote to one would throw rather than change what later tests read.
+ */
+const defaultLaid = new Map();
+function defaultLayoutOf(cell) {
+    if (!defaultLaid.has(cell.id)) {
+        const summary = summaryOf(cell);
+        defaultLaid.set(cell.id, deepFreeze(layout(summary, layoutOptions(summary, cell.seed >>> 0))));
+    }
+    return defaultLaid.get(cell.id);
+}
+
 // ---------------------------------------------------------------------------
 // The Hall roams
 // ---------------------------------------------------------------------------
@@ -199,7 +221,7 @@ describe('⭐ the Guild Hall roams: on Grass or Stone, leaning to the middle, ne
         newGame();
         for (const cell of strictCells().slice(0, 6)) {
             const summary = summaryOf(cell);
-            const laid = layout(summary, layoutOptions(summary, cell.seed >>> 0));
+            const laid = defaultLayoutOf(cell);
             const made = makeGround(BIOME_RECIPES[summary.ground.recipe.biome], rangesOf(summary.ground.recipe.shares, BIOME_RECIPES[summary.ground.recipe.biome].shares), summary.ground.recipe.seed, MAT);
             const map = decodeTerrain(laid.terrain);
             const word = ['grass', 'stone', 'water'];
@@ -274,8 +296,7 @@ describe('⭐ what was measured from the middle is measured from where the Hall 
         newGame();
         let rare = 0;
         for (const cell of strictCells().slice(0, 16)) {
-            const summary = summaryOf(cell);
-            const laid = layout(summary, layoutOptions(summary, cell.seed >>> 0));
+            const laid = defaultLayoutOf(cell);
             const hall = laid.terrain.hall;
             const counts = new Map();
             for (const n of laid.nodes) counts.set(n.typeId, (counts.get(n.typeId) || 0) + 1);
@@ -324,8 +345,7 @@ describe('⭐ each natural node on its own terrain, any dry ground when it is sq
         newGame();
         const tally = {};
         for (const cell of strictCells().slice(0, 30)) {
-            const summary = summaryOf(cell);
-            const laid = layout(summary, layoutOptions(summary, cell.seed >>> 0));
+            const laid = defaultLayoutOf(cell);
             expect(laid.unplaced, cell.id).toEqual([]);
             const under = wordUnder(laid);
             for (const n of laid.nodes) {
@@ -354,7 +374,7 @@ describe('⭐ each natural node on its own terrain, any dry ground when it is sq
         for (const cell of strictCells().slice(0, 40)) {
             const summary = summaryOf(cell);
             for (const [key, extra] of [['rule', {}], ['none', { nodeTerrain: () => null }]]) {
-                const laid = layout(summary, { ...layoutOptions(summary, cell.seed >>> 0), ...extra });
+                const laid = key === 'rule' ? defaultLayoutOf(cell) : layout(summary, { ...layoutOptions(summary, cell.seed >>> 0), ...extra });
                 const under = wordUnder(laid);
                 for (const v of laid.nodes) {
                     if (WORK_TERRAIN[skillOf(v.typeId)] !== TERRAIN.STONE) continue;
@@ -468,8 +488,7 @@ describe('⭐ camps stand in their fitting ground, with no outer band; any dry g
         let inside = 0;
         let camps = 0;
         for (const cell of strictCells().slice(0, 20)) {
-            const summary = summaryOf(cell);
-            const laid = layout(summary, layoutOptions(summary, cell.seed >>> 0));
+            const laid = defaultLayoutOf(cell);
             const hall = laid.terrain.hall;
             for (const c of laid.nodes.filter(n => n.role === 'camp')) {
                 camps++;
