@@ -22,12 +22,12 @@ export { MAT_STEP_U, MAT_STEPS, MAT_ASPECT };
  *
  * The mat is `matSteps()` of today's 160 u steps wide, and `matAspect()` of that tall.
  * The game values, `MAT_STEPS` and `MAT_ASPECT` (`matSize.js`), make 13 steps wide and 6.5 tall:
- * **2080 × 1040 u**; its top-left is always (0, 0). In a dev build the Mat Tuner's **Mat size**
- * row moves the width between 6 and 20 steps, and its **Mat shape** row the aspect between 0.4
+ * **2080 × 1040 u**; its top-left is always (0, 0). In a dev build `matTuning`'s `matSteps`
+ * may set the width between 6 and 20 steps, and its `matAspect` the aspect between 0.4
  * and 0.8, while the game runs.
  *
  * ## ⚠️ Functions, not constants — and nothing may cache them
- * A constant would be captured at import and go on measuring a mat that no longer exists once the Mat Tuner slider moves.
+ * A constant would be captured at import and go on measuring a mat that no longer exists once `matTuning` changes it.
  * So: **call `matW()` / `matH()` at the point of use, every time.** Never
  * lift one into a module constant, a default argument, a frozen object or a
  * `useMemo` with no dependency on the size.
