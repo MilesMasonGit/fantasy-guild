@@ -27,6 +27,9 @@
 //
 //   Work Time (`TileModifiers.workTimeOf`, asked every tick for every worked Token): every worked
 //   Token of S2's and S3's boards, after 300 ticks of play so the heroes are at work.
+//
+//   The runner's per-Token checks on S3's board after 300 ticks: every Token's statement upkeep
+//   (`BlockUpkeep.tickUpkeep`) and every Token's skip badges (`Flags.hasFixableSkip`, `hasToolSkip`).
 
 import '../lib/prelude.mjs';
 import { bench, describe } from 'vitest';
@@ -48,6 +51,8 @@ import '../../src/config/registries/hallStarRegistry.js';
 import { GameLoop } from '../../src/systems/core/GameLoop.js';
 import * as TileModifiers from '../../src/systems/board/TileModifiers.js';
 import { getTokenType } from '../../src/config/registries/tokenRegistry.js';
+import * as BlockUpkeep from '../../src/systems/board/BlockUpkeep.js';
+import * as Flags from '../../src/systems/board/Flags.js';
 import { registerTokenTypes } from '../../src/config/registries/tokenRegistry.js';
 import { setMatTuning } from '../../src/config/matTuning.js';
 import { pinMat, S2_MAT, CAP_MAT } from '../scenarios/referenceMat.mjs';
@@ -230,3 +235,25 @@ for (const [name, scenario] of [["S2's board", s2], ["S3's board", s3]]) {
         }, options);
     });
 }
+
+describe("The runner's per-Token checks, every Token of S3's board", () => {
+    let board;
+    const options = {
+        time: 1000, warmupTime: 200,
+        setup: () => {
+            workedTokens(s3);
+            board = BoardState.tokens().map(t => ({ instance: t, def: getTokenType(t.typeId) }));
+        }
+    };
+
+    bench('statement upkeep, a 100 ms step each', () => {
+        for (const { instance, def } of board) BlockUpkeep.tickUpkeep(instance, def, 100);
+    }, options);
+
+    bench('the two skip badges each', () => {
+        for (const { instance } of board) {
+            Flags.hasFixableSkip(instance);
+            Flags.hasToolSkip(instance);
+        }
+    }, options);
+});
