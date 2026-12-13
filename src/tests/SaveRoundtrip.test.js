@@ -118,6 +118,15 @@ describe('Save serialize/migrate roundtrip (CR-053)', () => {
         expect(GameState.state.board.tokens.tok_e).toBeTruthy();
     });
 
+    it('a save this build writes comes through the load steps exactly as it went in', () => {
+        GameState.state.heroes = [generateHero({ name: 'Ada' })];
+        GameState.state.board.tokens = {
+            tok_a: { id: 'tok_a', typeId: 'token_forest', x: 400, y: 300, placedAt: 0, usesRemaining: 4200, cycleElapsedMs: 0 }
+        };
+        const revived = JSON.parse(GameState.serializeJson(Date.now()));
+        expect(migrateState(revived.state, revived.version)).toStrictEqual(revived.state);
+    });
+
     it('refuses saves from a different schema version (locked no-migration rule)', () => {
         const data = GameState.serialize();
         expect(() => migrateState(data.state, '1.0.0')).toThrow(IncompatibleSaveError);
