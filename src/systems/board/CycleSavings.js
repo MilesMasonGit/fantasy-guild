@@ -119,7 +119,7 @@ export function spentKindOf(itemId) {
 
 /**
  * PRESERVATION on an item that spends itself as its rule fires (a carried rule's charge,
- * `HeroEffects.payLoadoutCost`, owner 2026-11-11): the rule has fired, and the item that would pay
+ * `HeroEffects.payLoadoutCost`): the rule has fired, and the item that would pay
  * is kept instead on a hit. Read at Token `instanceId` (the one the hero works, or the enemy they
  * fight), narrowed to the item or its kind. One roll when an item would be used up and a rule offers
  * the chance; a free rule, or no rule, draws nothing.

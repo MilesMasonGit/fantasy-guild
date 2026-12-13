@@ -15,8 +15,8 @@ import { noteTokenHad } from '../progression/collectionLog.js';
  * only what is true of this copy right now: `typeId` (the definition, NEVER copied onto the
  * instance), `usesRemaining` (null means unlimited) and `cycleElapsedMs` (runtime; reset by any
  * interruption). A station also carries `selectedRecipeId`, the recipe the player set it to. It is
- * optional and absent on everything that is not a station; `StationRecipe.js` is the only thing
- * that reads or writes it, and its absence on a station means not chosen yet: the station waits,
+ * optional and absent on everything that is not a station; `StationRecipe.js` owns setting it (a
+ * Field also seeds it when planted, `Fields.js`), and its absence on a station means not chosen yet: the station waits,
  * and nobody works it until the player picks.
  *
  * Where a Token is: `board.tokens[id]` holds every Token on the mat, keyed by its instance id, and
@@ -66,11 +66,8 @@ function board() {
 let whole = { board: null, tokens: null, flags: null, workClaims: null };
 
 /**
- * A fresh Token instance of `typeId`. `uses` of null means unlimited.
- *
- * `terrain` is the Map's stamp: the terrain of whichever Map burst this Token into existence. It is
- * set only when there is one, so the field is absent on the great majority of Tokens rather than
- * being null on all of them. Nothing reads the stamp today.
+ * A fresh, unique Token instance id: a counted prefix inside {@link namingTokens}, else clock and
+ * random.
  */
 function newTokenId() {
     if (naming) return `${naming.prefix}${naming.next++}`;
@@ -157,7 +154,7 @@ export function createTokenInstance(typeId, uses = null, terrain = null, origin 
     return instance;
 }
 
-/** The ids of every `placed` Token on the mat: what a spawn may not push. */
+/** The ids of every `placed` Token on the mat (tests; the push guard is `FixedTokens.unpushableIds`). */
 export function placedTokenIds() {
     return tokens().filter(t => originOf(t) === ORIGIN.PLACED).map(t => t.id);
 }
@@ -192,7 +189,7 @@ export function detachedBoard(placements = []) {
  * The membership version: a counter bumped only when a Token is added to or removed from the mat
  * (`addToken`, `removeToken`), never by `setTokenPoint`, whose moves cannot change which Tokens are
  * on the mat or their arrival order. Kept per `tokens` object, so a load or a hand-built test board
- * starts a new count. Moves are left out because walking enemies move almost every tick: counting
+ * starts a new count. Moves are left out because a stepping enemy moves every tick of its step: counting
  * them would rebuild a membership-keyed cache on nearly every tick.
  *
  * `tokens()` below keys its cache on this; `SpawnerSystem`'s census keys its own on the same
@@ -254,7 +251,7 @@ export function walkTethered(tether, typeIds) {
  * here, kept per `tokens` object like the counters above. A reader that caches something about who
  * is near whom (`nearby.neighbourIds`) replays the moves it has not seen ({@link eachMoveSince})
  * and drops only the entries a move can have changed, instead of the whole cache on every step a
- * walking enemy takes. Adds and removes are not journalled: they bump {@link membershipVersion},
+ * stepping enemy takes. Adds and removes are not journalled: they bump {@link membershipVersion},
  * which drops such a cache outright.
  *
  * It is a journal the reader pulls rather than a callback, because this file cannot import
@@ -316,7 +313,7 @@ function afterPointChange(b, instance) {
             claim.y = instance.y;
         }
     }
-    // Keyed, not `Object.values`: a walking enemy steps every tick, and a list of every flag for
+    // Keyed, not `Object.values`: a stepping enemy moves every tick of its step, and a list of every flag for
     // each step was garbage for nothing.
     const flags = b.flags;
     for (const heroId in flags) {
@@ -339,7 +336,7 @@ function afterPointChange(b, instance) {
 export function addToken(instance, x, y) {
     const b = board();
     if (!b || !instance?.typeId || !Number.isFinite(x) || !Number.isFinite(y)) return null;
-    // ⚠️ Claims are keyed by instance id (Free Playmat 1.4b), so every Token
+    // ⚠️ Claims are keyed by instance id, so every Token
     // on the mat must have one.
     if (!instance.id) instance.id = newTokenId();
     const current = b.tokens[instance.id];
@@ -518,7 +515,8 @@ export function heroesOnBoard() {
  * - `claims`: heroId → `{ instanceId, typeId, x, y }`, keyed by Token instance id, so a Token that
  * moves carries its hero. `x`, `y` is the Token's last-known point, refreshed whenever it moves, so
  * a hero whose Token has left can still find the spot it stood on.
- * - the rest (`skips`, retry times, notices, cycle ends, clock) belong to `Flags.js`.
+ * - `skips`, `skipsByHero`, `nextTryAt`, `clock` and `dirty` belong to `Flags.js`; `bodies` to
+ * `HeroMotion.js`; `claimIndex` is this file's cache of claims by Token.
  *
  * ⚠️ Kept per board object, not per module: a new game or a load replaces `GameState.state`, and
  * with it the board, so nothing claimed on one board can leak onto another, including the

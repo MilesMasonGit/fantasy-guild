@@ -11,7 +11,7 @@ import { inputFactorAt } from './BuildPrices.js';
  * quantity widened by the Token's neighbours, the guild's stars and its hero. A build on a
  * Foundation comes down by the guild's Build Discount too (Master Builder, `BuildPrices`).
  *
- * A fractional cost is made whole by chance as the cycle pays (owner, 2026-11-11): 10 Coal at −12 %
+ * A fractional cost is made whole by chance as the cycle pays: 10 Coal at −12 %
  * is 8.8, so 9 Coal four times in five and 8 one time in five; an increase rounds the same way.
  * There is no minimum of 1: a 1-Coal input at −20 % takes nothing one time in five.
  *

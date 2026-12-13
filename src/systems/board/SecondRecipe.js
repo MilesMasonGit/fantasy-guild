@@ -8,7 +8,7 @@ import { takesSecondRecipe, workConfigOf } from './StationRecipe.js';
 /**
  * Many Hands (Crafting 99) is the Second Recipe effect, on or off: a making station worked by a hero
  * holding it runs a second recipe beside the first (`StationRecipe.setSecondRecipe`), each with its
- * own cycle and materials (`BoardRunner`'s second lane). Owner rulings, 2026-11-25:
+ * own cycle and materials (`BoardRunner`'s second lane). The rules:
  *
  * - It runs only while the hero working that station holds it: their gear, perks, what lingers on
  *   them, a Summoned worker's trait, or a Guild Hall star (`TileModifiers.resolveHeroAxis`). Another

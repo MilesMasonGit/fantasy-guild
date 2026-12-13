@@ -140,7 +140,7 @@ const clampY = (v) => Math.max(TOKEN_PX * 0.25, Math.min(matH() - TOKEN_PX * 0.2
 
 /**
  * Max distance (in mat units) between a drop's source and an existing stack of its item for the two
- * to merge (~2 tiles). A wide job's own edge can reach past it: see `mergeReachOf`.
+ * to merge (2¼ mat steps, 360 u). A wide job's own edge can reach past it: see `mergeReachOf`.
  */
 const MAX_STACK_MERGE_DISTANCE_PX = 2.25 * MAT_STEP_U;
 
@@ -326,7 +326,7 @@ function scheduleAbsorption(spriteId, delayMs) {
 /**
  * Drop a sprite onto the board.
  *
- * Same-type sprites within about two tiles merge into nearby stacks after lingering, sliding in
+ * Same-type sprites within about two mat steps merge into nearby stacks after lingering, sliding in
  * smoothly. Sprites further away establish their own separate stacks.
  *
  * @param {'item'} kind only `'item'`: any other kind is refused

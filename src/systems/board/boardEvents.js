@@ -115,7 +115,7 @@ export const BOARD_EVENTS = {
     /**
      * A hero fishing with a lure whose fish the spot lacks fished as with no lure, the lure not
      * spent (`Fishing.catchOf`). Payload: `{ instanceId, heroId, lureId, fish }`, `fish` the lure's
-     * fish. The hero says "No Salmon here" once (`heroNeeds.js`).
+     * fish. Nothing listens to it.
      */
     LURE_FISH_ABSENT: 'board:lure_fish_absent',
 
@@ -362,7 +362,8 @@ export const BOARD_EVENTS = {
     /**
      * A shrine lit, or went out (`Shrines.js`): `{ instanceId, lit, litMs, maxLitMs }`, said when an
      * offering lands (lit, its lit time now) and when its lit time runs out (`lit: false`). Between
-     * the two its lit time runs down at game speed, so the mat's lit bar runs on from the last one.
+     * the two its lit time runs down at game speed. Nothing listens to it: the Token's lit line
+     * reads the shrine's state itself (`tokenTimers.js`, `Shrines.shrineState`).
      */
     SHRINE_LIT: 'board:shrine_lit',
 

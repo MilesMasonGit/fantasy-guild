@@ -53,8 +53,7 @@ import { walkFactorOf } from '../hero/doseSpecials.js';
  * from the Hall, as any hero sent out. Only a settle does this: travel and a load stand them at
  * home at once.
  *
- * Offline catch-up: one very long tick covers the whole walk in one step: the hero simply arrives,
- * rather than walking in fast-forward.
+ * Offline catch-up plays 1 s ticks, so a hero walks there at their own speed, as live.
  */
 
 export { STAND_GAP, standingSpot };
@@ -89,7 +88,7 @@ function onMatIdle(point) {
     return clampToMat(point, artRadius(1));
 }
 
-/** Walking speed in mat units a second (Mat Tuner Walk speed). */
+/** Walking speed in mat units a second (`matTuning` `walkSpeed`). */
 export function walkSpeed() {
     return matTuning('walkSpeed');
 }
@@ -104,7 +103,7 @@ export const STROLL_FACTOR = 0.5;
 export const POTTER_PAUSE_MS = Object.freeze({ min: 2000, max: 6000 });
 
 /**
- * How far from the idle spot a hero may stroll, in mat units (Mat Tuner Idle wander; 0 = stand
+ * How far from the idle spot a hero may stroll, in mat units (`matTuning` `potterRadius`; 0 = stand
  * still).
  */
 export function potterRadius() {
@@ -575,8 +574,9 @@ export function enter(heroId) {
 }
 
 /**
- * Their flag is down: recalled, or defeated (`limp`). Their figure walks back into the Guild Hall
- * and disappears there. With no Hall on the mat, or instant arrival (tests), they are simply gone.
+ * Their flag is down: recalled, or defeated (`limp`). Their figure walks (or limps) back to their
+ * place in the row by the Guild Hall. With no Hall on the mat, or instant arrival (tests), they are
+ * simply gone.
  */
 export function sendHome(heroId, { limp = false } = {}) {
     const body = BoardState.heroBodyOf(heroId);

@@ -5,7 +5,7 @@ import { EFFECT_TYPES } from '../effects/constants.js';
 import { rareTableOf, rarestEntry } from '../../config/registries/rareTables.js';
 
 /**
- * Fortune (owner 2026-11-25, the Shrine of Fortune): each finished work cycle of a Token it reaches
+ * Fortune (the Shrine of Fortune): each finished work cycle of a Token it reaches
  * counts the rule's number, in percent, toward a sure find; the cycle that fills the count to 100
  * gives the Token's **rarest drop** for certain, and the count starts again with what was over
  * (25 is every fourth cycle). Blessings add up: two shrines of 25 count 50 a cycle. Lucky raises the

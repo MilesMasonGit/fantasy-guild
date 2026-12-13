@@ -172,7 +172,7 @@ function ownerGone(instance, owners) {
  * * `once` — true when the clock is done once it acts (a refill), rather than
  *   starting another lap;
  * * `resting` — true for the rows whose `applies` moves with the Token's
- *   charges (they come last in the table); every other row's `applies` reads
+ *   charges (they come after the fixed rows; only the per-instance rows follow); every other row's `applies` reads
  *   only the type, so it is asked once per type
  *   ({@link activeHandlers});
  * * `applies(instance, def)` — whether this Token runs it;
@@ -285,9 +285,7 @@ export const HANDLERS = [
 
 /**
  * ⭐ Whether a fishing spot's stay stands at zero: only for a spot landed as an event, whose event's
- * own time rules it. A spot a hero works or a Laboratory studies leaves at its time like every spot;
- * to let a studied spot stay while studied instead, hold it here while
- * `Laboratories.isStudied(instance)` too.
+ * own time rules it. A spot a hero works or a Laboratory studies leaves at its time like every spot.
  */
 function spotStayHeld(instance) {
     return EventTokens.isEventToken(instance);
@@ -305,7 +303,7 @@ const PER_INSTANCE = HANDLERS.filter(h => h.perInstance);
  * the Token's charges (a refill, a regrow) and is asked live.
  *
  * ⚠️ Every timed Token asks this on every tick, and a day's catch-up is 86,400 ticks: filtering the
- * whole table each time (six `applies`, a new array) cost more than the work it chose.
+ * whole table each time (every row's `applies`, a new array) cost more than the work it chose.
  */
 let plans = { version: -1, byType: new Map() };
 
