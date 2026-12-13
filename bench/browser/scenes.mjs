@@ -121,7 +121,7 @@ async function atlasToggle(page) {
     } catch (err) {
         // The page the Atlas shows without a world names itself, so say which page it was.
         const shown = await page.evaluate(`document.querySelector('[data-world-page]')?.getAttribute('data-world-page') ?? 'none in the page'`).catch(() => '?');
-        throw new Error(`${err.message} (the world page shown: ${shown})`);
+        throw new Error(`${err.message} (the world page shown: ${shown})`, { cause: err });
     }
     return `${world}; the Atlas bubble clicked every 1.5 s from a page timer (open, close, open…)`;
 }
@@ -283,6 +283,24 @@ export const ENVELOPE_PROBE = `(() => {
     const minutes = (now - from) / 60000;
     out.flowsPerMin = Math.round((window.__envFlows || []).filter(t => t >= from).length / minutes);
     out.bannersPerMin = Math.round((window.__envBanners || []).filter(t => t >= from).length / minutes);
+    return out;
+})()`;
+
+/**
+ * The mat's ground builds the page has timed (`groundBuilds.js`: a `performance.measure` per
+ * build in the dev and perf builds), in the window and since the page loaded, per stage: the plan
+ * and the screen pass. A build that does not mark them reads as none. Only this page's own: a
+ * frame's page (the title's live mat) keeps its own timeline.
+ */
+export const GROUND_PROBE = `(() => {
+    const from = window.__envWindowStart || 0;
+    const sum = (list) => list.reduce((a, e) => a + e.duration, 0);
+    const out = {};
+    for (const stage of ['plan', 'screen']) {
+        const all = performance.getEntriesByName('fg-perf:ground-' + stage, 'measure');
+        const win = all.filter(e => e.startTime >= from);
+        out[stage] = { load: all.length, loadMs: sum(all), window: win.length, windowMs: sum(win), windowMaxMs: Math.max(0, ...win.map(e => e.duration)) };
+    }
     return out;
 })()`;
 

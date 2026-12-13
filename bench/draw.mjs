@@ -27,10 +27,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launchChrome, sleep, runCleanups } from './browser/cdp.mjs';
 import { startDevServer, startPerfServer, buildPerf, perfBuildInfo } from './browser/servers.mjs';
-import { SCENES, sceneFor, sceneUrl, openBoard, deliveredSlowdown, envelopeNote } from './browser/scenes.mjs';
+import { SCENES, sceneFor, sceneUrl, openBoard, deliveredSlowdown, envelopeNote, GROUND_PROBE } from './browser/scenes.mjs';
 import {
     parseArgs, cpuPlan, askedRates, SCENE_IDS, DRAW_SWITCHES, metricsOf, rejectReason, aggregate, costTable, compareToBaseline,
-    baselineEntry, abOrder, conditionKey, sceneTable, costTableText, table, EXIT, TOLERANCE, settingsMismatch, bootNote
+    baselineEntry, abOrder, conditionKey, sceneTable, costTableText, table, EXIT, TOLERANCE, settingsMismatch, bootNote,
+    groundOf, groundNote
 } from './browser/drawLib.mjs';
 import { slowdownReject, slowdownNote } from './browser/slowdown.mjs';
 
@@ -66,8 +67,9 @@ async function measure(chrome, baseUrl, scene, cpu, args, off = []) {
         await sleep(args.windowS * 1000);
         const report = await page.evaluate('window.__perf.report()');
         const envelope = scene.probe ? await page.evaluate(scene.probe) : null;
+        const ground = await page.evaluate(GROUND_PROBE).catch(() => null);
         const slowdownAfter = await deliveredSlowdown(page, asked);
-        const m = metricsOf(report);
+        const m = { ...metricsOf(report), ...groundOf(ground) };
         m.slowdown = [slowdownBefore, slowdownAfter];
         if (envelope) m.envelope = envelope;
         m.reject = rejectReason(m) || slowdownReject(m.slowdown, target);
@@ -198,7 +200,7 @@ async function main() {
                             for (const side of abOrder(1)) {
                                 process.stdout.write(`  ${scene.name} ${side}…`);
                                 const m = await measureWithRetry(chrome, side === 'A' ? baseUrl : args.ab, scene, cpu, args);
-                                console.log(` ${m.fps} fps, work p50 ${m.workP50} ms${slowdownNote(m.slowdown, cpuPlan(cpu, args).target)}${envelopeNote(m)}${m.reject ? ` ✗ ${m.reject}` : ''}`);
+                                console.log(` ${m.fps} fps, work p50 ${m.workP50} ms${slowdownNote(m.slowdown, cpuPlan(cpu, args).target)}${envelopeNote(m)}${groundNote(m, { sinceLoad: scene.groundSinceLoad })}${m.reject ? ` ✗ ${m.reject}` : ''}`);
                                 if (m.reject) failed = true;
                                 pair[side].push(m);
                             }
@@ -210,7 +212,7 @@ async function main() {
                     for (let r = 0; r < args.repeats; r++) {
                         process.stdout.write(`  ${scene.name}${args.repeats > 1 ? ` ${r + 1}/${args.repeats}` : ''}…`);
                         const m = await measureWithRetry(chrome, baseUrl, scene, cpu, args);
-                        console.log(` ${m.fps} fps, work p50 ${m.workP50} ms${slowdownNote(m.slowdown, cpuPlan(cpu, args).target)}${envelopeNote(m)}${m.reject ? ` ✗ ${m.reject}` : ''}${bootNote(m)}${m.how ? ` · ${m.how}` : ''}`);
+                        console.log(` ${m.fps} fps, work p50 ${m.workP50} ms${slowdownNote(m.slowdown, cpuPlan(cpu, args).target)}${envelopeNote(m)}${groundNote(m, { sinceLoad: scene.groundSinceLoad })}${m.reject ? ` ✗ ${m.reject}` : ''}${bootNote(m)}${m.how ? ` · ${m.how}` : ''}`);
                         if (m.reject) failed = true;
                         runs.push(m);
                     }
@@ -252,6 +254,7 @@ async function main() {
     for (const [cond, scenesAb] of Object.entries(ab)) {
         abSummary[cond] = {};
         const lines = [];
+        const groundLines = [];
         for (const [id, pair] of Object.entries(scenesAb)) {
             const A = aggregate(pair.A.filter(r => !r.reject));
             const B = aggregate(pair.B.filter(r => !r.reject));
@@ -260,9 +263,16 @@ async function main() {
             lines.push([sceneFor(id).name, A.fps?.toFixed(1) ?? '—', B.fps?.toFixed(1) ?? '—', pct(B.fps, A.fps),
                 A.workP50?.toFixed(2) ?? '—', B.workP50?.toFixed(2) ?? '—', pct(B.workP50, A.workP50),
                 A.workP99?.toFixed(2) ?? '—', B.workP99?.toFixed(2) ?? '—']);
+            const scene = sceneFor(id);
+            if (A.groundPlans > 0 || B.groundPlans > 0 || scene.groundSinceLoad) {
+                const n = (v) => (Number.isFinite(v) ? String(Math.round(v * 10) / 10) : '—');
+                const side = (s) => `${n(s.groundPlans)} plans in the window (${n(s.groundPlanMs)} ms, worst ${n(s.groundPlanMaxMs)}), ${n(s.groundPlansLoad)} since load (${n(s.groundPlanLoadMs)} ms)`;
+                groundLines.push(`  ${scene.name}: A ${side(A)} · B ${side(B)}`);
+            }
         }
         console.log(`\nA/B ${cond}: A = this checkout (${meta.commit}), B = ${args.ab}; medians of A,B,B,A\n${table(
             ['scene', 'A fps', 'B fps', 'B vs A', 'A work p50', 'B work p50', 'B vs A', 'A work p99', 'B work p99'], lines)}`);
+        if (groundLines.length) console.log(`Ground plans built (medians):\n${groundLines.join('\n')}`);
     }
 
     let comparison = null;

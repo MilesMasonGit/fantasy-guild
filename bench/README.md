@@ -523,6 +523,28 @@ fade starts), in milliseconds since the navigation started. The Perf HUD's repor
 (`runs[…].boot`). Each window opens a fresh page, so a run's first window is the cold boot and the
 later ones are warm (the HTTP cache and Chrome's code cache are filled).
 
+**Ground builds.** The mat's ground is built in two stages, the plan and the screen pass
+(`TerrainCanvas.jsx`), each timed by `groundBuilds.js` as a `performance.measure`
+(`fg-perf:ground-plan`, `fg-perf:ground-screen`) in the dev and perf builds. After each window the
+bench reads them (`GROUND_PROBE`, `bench/browser/scenes.mjs`): how many of each in the window and
+their time (and the worst plan), and how many since the page loaded. A mat at rest builds none in
+the window, so the line says nothing; a window that saw builds says so
+(`· ground built in the window: 6 plans (312 ms, worst 61), 6 screen passes (95 ms)`). With `--ab`
+the summary adds a line per scene that built any (`Ground plans built (medians): … A 6 plans in the
+window (…) · B 0 plans …`). The results JSON keeps them per window (`groundPlans`, `groundPlanMs`,
+`groundPlanMaxMs`, `groundScreens`, `groundScreenMs`, `groundPlansLoad`, `groundPlanLoadMs`, …) and
+their medians; `--compare` never judges them and the baseline does not record them. ⚠️ A build from
+before the ground builds were timed reads as none, and a frame's page (the title's live mat) keeps
+its own timeline, which this does not read.
+
+**The return to the mat** (the Guild Hall's and the Atlas's glide back, when the mat mounts again)
+is measured by `hallglide` and `atlas`: each toggles every 1.5 s, so the mat comes back about every
+3 s, six or seven times in a 20 s window. The number to read is the ground plans built in the
+window (about one per return while the mat rebuilds its ground on every return; none once it keeps
+it; read in the code, not yet seen in a run)
+and their worst time, beside the LoAF max and frame work p99/max of the table:
+`npm run bench:draw -- --only=hallglide,atlas --ab=<B's url>`.
+
 Results go to `bench/results/draw/` (git-ignored) as JSON, tagged with the
 commit, which of `src/` `data/` `bench/` `public/` had uncommitted changes, the
 machine, CPU, Chrome version and the GPU / ANGLE backend Chrome reports.
