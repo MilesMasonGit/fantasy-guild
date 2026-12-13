@@ -5,11 +5,6 @@ import { SKILLS, stationSkillOf, expandBearer } from '../utils/constants';
  * ⚠️ The level is not one field: a Token keeps it at `config.skillRequired`, a recipe at `levelRequirement`; likewise cycle length is `config.cycleTimeMs` on a Token and `durationMs` on a recipe. The reconciliation happens here, once, so every consumer sees one row. Tempo and Purpose are on `sim` for both. Each row also carries where to write back to: `kind` picks the store action, and a recipe adds the `poolSkill` and `index` that `updateRecipe(skillId, index, patch)` addresses it by.
  */
 
-/** The level a record gates on, whichever field it keeps it in. */
-export function levelOf(row) {
-    return row.level;
-}
-
 /**
  * Every Token and recipe that has a work cycle, as rows.
  * ⚠️ Has a work cycle means has a config, not has inputs or outputs: a pooled station carries no I/O of its own but still has the skill and level this screen edits.

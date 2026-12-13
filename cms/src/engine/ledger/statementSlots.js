@@ -8,7 +8,7 @@ import {
 import { TRIGGER_EVENTS, getTriggerEvent, rolesOf, isFightMoment, everyOf, healthBelowOf, momentWords } from '../../../../src/config/registries/triggerRegistry.js';
 import { isWorkMoment, FIGHT_START } from '../../../../src/systems/core/consumableRule.js';
 import { ROLES, getRole } from '../../../../src/config/registries/roleRegistry.js';
-import { REACHES, reachOf, getReach } from '../../../../src/config/registries/reachRegistry.js';
+import { REACHES, reachOf } from '../../../../src/config/registries/reachRegistry.js';
 import {
     TARGET_MODES, getPaletteEntry, bucketsFor, describeModifierDirection, clampModifierValue, readsOnSide
 } from '../../../../src/config/registries/modifierPalette.js';
@@ -1073,8 +1073,3 @@ export function costSlots(statement) {
 
     return slots;
 }
-
-/** Named exports the CMS leans on, re-checked here so a rename breaks loudly. */
-export const SLOT_VOCABULARIES = Object.freeze({
-    getRole, getReach, getTriggerEvent
-});

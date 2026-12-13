@@ -35,26 +35,6 @@ export function exportWorkspace() {
   saveAs(blob, `cms-workspace-${new Date().toISOString().slice(0, 10)}.json`);
 }
 
-/**
- * Read a workspace JSON file and replace the current workspace with it.
- * ⚠️ Replaces rather than merges: `hydrate` overwrites every collection, so loading a backup discards unsaved work.
- */
-export async function importWorkspace(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      try {
-        useEntityStore.getState().hydrate(JSON.parse(e.target.result));
-        resolve();
-      } catch {
-        reject(new Error('Failed to parse backup file. Invalid JSON.'));
-      }
-    };
-    reader.onerror = () => reject(new Error('Failed to read file.'));
-    reader.readAsText(file);
-  });
-}
-
 /** Replace the workspace with what the game's `data/` files hold (Backups → Restore from Game). */
 export async function restoreFromGame() {
   const res = await fetch('/api/load-game-data');

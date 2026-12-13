@@ -206,10 +206,3 @@ export function balancedForSync(workspace, report) {
         planSettings: workspace.planSettings ?? null,
     };
 }
-
-/** The audit's rows counted by severity, and the rows themselves: what the command line prints after a Recalculate. */
-export function auditSummary(auditIssues = []) {
-    const counts = { Critical: 0, Warning: 0, Info: 0 };
-    for (const issue of auditIssues) counts[issue.severity] = (counts[issue.severity] || 0) + 1;
-    return counts;
-}

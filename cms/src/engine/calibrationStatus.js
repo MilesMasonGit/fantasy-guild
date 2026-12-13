@@ -1,4 +1,4 @@
-import { CALIBRATED_FILES, fileHashes, calibrationState, calibrationFinding } from './ledger/calibration.js';
+import { fileHashes, calibrationState, calibrationFinding } from './ledger/calibration.js';
 
 /**
  * Whether the rate calculator's calibration (`bench/calibration/stamp.json`, written by
@@ -74,4 +74,3 @@ export function calibrationFindings() {
   return f ? [f] : [];
 }
 
-export { CALIBRATED_FILES };

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 
 import {
-  PROFILES, PROFILE_TEXT, BOOST_KIND_TEXT, FACTOR_KIND_TEXT, worksOf, rateRow, itemsText, rateText, hoursText,
+  PROFILES, PROFILE_TEXT, FACTOR_KIND_TEXT, worksOf, rateRow, itemsText, rateText, hoursText,
   switchedSetup, switchableFactors, choiceText, pathRows, keyName, formatMinutes, itemKey,
 } from '../../engine/ledgerPace';
 import { parseKey } from '../../../../src/systems/progression/ledger/engine.js';
@@ -207,4 +207,3 @@ function LedgerSupply({ pace, ledger, itemId, onOpen }) {
   );
 }
 
-export { BOOST_KIND_TEXT };
