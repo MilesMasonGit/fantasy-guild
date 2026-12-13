@@ -28,6 +28,8 @@ import { getTokenType, registerTokenTypes, campGroundOf } from '../config/regist
 import { resetMatTuning } from '../config/matTuning.js';
 import { hallClearOf } from '../ui/components/board/terrain/TerrainSurface.js';
 import { holdWholeWorld } from './fixtures/worldQa.js';
+import { deepFreeze } from './fixtures/deepFreeze.js';
+import { FULL_SWEEPS } from './fixtures/sweeps.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
     notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
@@ -56,6 +58,10 @@ const SEED = 4242;
 /** Places per biome the Hall's sample makes: a few in the suite, 200 with FG_HALL_SAMPLES=200. */
 const PER_BIOME = Number(process.env.FG_HALL_SAMPLES) || 16;
 const LIVE_BIOMES = ['meadow', 'forest', 'mountain', 'bog', 'coast'];
+/** The places of the guard's whole sweep where the unguarded rule lands on a small island today. */
+const GUARD_TRIPPED = Object.freeze([
+    ['meadow', 73103010], ['meadow', 3799295512], ['bog', 20163471], ['bog', 3300223698], ['bog', 930301160]
+]);
 
 const rangesFor = (biome) => rangesOf(BIOME_TERRAIN_DEFAULTS[biome]?.shares || BIOME_RECIPES[biome].shares, BIOME_RECIPES[biome].shares);
 const groundOf = (biome, seed) => makeGround(BIOME_RECIPES[biome], rangesFor(biome), seed, MAT);
@@ -138,6 +144,20 @@ const summaryOf = (cell) => budget(recipesFor(cell), { cap: MatCap.matCap() });
 const strictCells = () => world().cells.filter(c => c.ring >= 1 && !c.wild);
 const hallToken = () => BoardState.tokens().find(t => t.typeId === 'token_guild_hall');
 
+/**
+ * Each place's layout with the default options, laid once for every test that only reads it.
+ * ⚠️ Shared across tests: every `newGame()` makes the same world from `SEED`, so a cell id lays the same
+ * place in each; frozen, so a test that wrote to one would throw rather than change what later tests read.
+ */
+const defaultLaid = new Map();
+function defaultLayoutOf(cell) {
+    if (!defaultLaid.has(cell.id)) {
+        const summary = summaryOf(cell);
+        defaultLaid.set(cell.id, deepFreeze(layout(summary, layoutOptions(summary, cell.seed >>> 0))));
+    }
+    return defaultLaid.get(cell.id);
+}
+
 // ---------------------------------------------------------------------------
 // The Hall roams
 // ---------------------------------------------------------------------------
@@ -179,17 +199,19 @@ describe('⭐ the Guild Hall roams: on Grass or Stone, leaning to the middle, ne
 
     it('⭐ the guard, neutered: the aim\'s nearest dry cell alone would put the Hall on an island too small for six Tokens', () => {
         // Seeds the measurement found (200 places a biome): the unguarded rule lands on a small island there.
+        // The everyday run makes only the places of the whole sweep (120 a biome, FG_FULL_SWEEPS=1) where it does today.
+        const places = FULL_SWEEPS
+            ? ['meadow', 'bog'].flatMap(biome => seedsOf(120, 0xabc + biome.length).map(seed => [biome, seed]))
+            : GUARD_TRIPPED;
         let caught = 0;
-        for (const biome of ['meadow', 'bog']) {
-            for (const seed of seedsOf(120, 0xabc + biome.length)) {
-                const g = groundOf(biome, seed);
-                const roomy = roomyOf(g.cells);
-                const unguarded = nearestDry(g.cells, g.hall.aim[0], g.hall.aim[1]);
-                if (unguarded !== null && !roomy(unguarded)) {
-                    caught++;
-                    expect(roomy(cellOfPoint(g.hall))).toBe(true);
-                    expect(cellOfPoint(g.hall)).not.toBe(unguarded);
-                }
+        for (const [biome, seed] of places) {
+            const g = groundOf(biome, seed);
+            const roomy = roomyOf(g.cells);
+            const unguarded = nearestDry(g.cells, g.hall.aim[0], g.hall.aim[1]);
+            if (unguarded !== null && !roomy(unguarded)) {
+                caught++;
+                expect(roomy(cellOfPoint(g.hall))).toBe(true);
+                expect(cellOfPoint(g.hall)).not.toBe(unguarded);
             }
         }
         expect(caught).toBeGreaterThan(0);
@@ -199,7 +221,7 @@ describe('⭐ the Guild Hall roams: on Grass or Stone, leaning to the middle, ne
         newGame();
         for (const cell of strictCells().slice(0, 6)) {
             const summary = summaryOf(cell);
-            const laid = layout(summary, layoutOptions(summary, cell.seed >>> 0));
+            const laid = defaultLayoutOf(cell);
             const made = makeGround(BIOME_RECIPES[summary.ground.recipe.biome], rangesOf(summary.ground.recipe.shares, BIOME_RECIPES[summary.ground.recipe.biome].shares), summary.ground.recipe.seed, MAT);
             const map = decodeTerrain(laid.terrain);
             const word = ['grass', 'stone', 'water'];
@@ -274,8 +296,7 @@ describe('⭐ what was measured from the middle is measured from where the Hall 
         newGame();
         let rare = 0;
         for (const cell of strictCells().slice(0, 16)) {
-            const summary = summaryOf(cell);
-            const laid = layout(summary, layoutOptions(summary, cell.seed >>> 0));
+            const laid = defaultLayoutOf(cell);
             const hall = laid.terrain.hall;
             const counts = new Map();
             for (const n of laid.nodes) counts.set(n.typeId, (counts.get(n.typeId) || 0) + 1);
@@ -324,8 +345,7 @@ describe('⭐ each natural node on its own terrain, any dry ground when it is sq
         newGame();
         const tally = {};
         for (const cell of strictCells().slice(0, 30)) {
-            const summary = summaryOf(cell);
-            const laid = layout(summary, layoutOptions(summary, cell.seed >>> 0));
+            const laid = defaultLayoutOf(cell);
             expect(laid.unplaced, cell.id).toEqual([]);
             const under = wordUnder(laid);
             for (const n of laid.nodes) {
@@ -354,7 +374,7 @@ describe('⭐ each natural node on its own terrain, any dry ground when it is sq
         for (const cell of strictCells().slice(0, 40)) {
             const summary = summaryOf(cell);
             for (const [key, extra] of [['rule', {}], ['none', { nodeTerrain: () => null }]]) {
-                const laid = layout(summary, { ...layoutOptions(summary, cell.seed >>> 0), ...extra });
+                const laid = key === 'rule' ? defaultLayoutOf(cell) : layout(summary, { ...layoutOptions(summary, cell.seed >>> 0), ...extra });
                 const under = wordUnder(laid);
                 for (const v of laid.nodes) {
                     if (WORK_TERRAIN[skillOf(v.typeId)] !== TERRAIN.STONE) continue;
@@ -433,34 +453,34 @@ describe('⭐ camps stand in their fitting ground, with no outer band; any dry g
     it('a camp that fits Stone, Grass or the Shore stands there on every place of the sample', () => {
         newGame();
         // 40 places: on 14 one camp more or less off its ground moves the rate past the bar (Stone 0.93 at 12 steps, 0.89 at 13).
-        const cells = strictCells().slice(0, 40);
-        for (const ground of [TERRAIN.STONE, TERRAIN.GRASS, 'shore']) {
-            let camps = 0;
-            let on = 0;
-            for (const cell of cells) {
+        // Each place is laid for every pass in a row, so its mat is made once (the mats' memo keeps only the last few).
+        const passes = [TERRAIN.STONE, TERRAIN.GRASS, 'shore'];
+        const tally = new Map(passes.map(ground => [ground, { camps: 0, on: 0 }]));
+        // Neutered: a camp that names no ground stands on Stone only about as often as the mat is Stone.
+        const neutered = { camps: 0, onStone: 0 };
+        for (const cell of strictCells().slice(0, 40)) {
+            for (const ground of passes) {
                 const summary = summaryOf(cell);
                 const laid = layout(summary, { ...layoutOptions(summary, cell.seed >>> 0), campGround: () => [ground] });
                 expect(laid.unplaced, cell.id).toEqual([]);
                 const under = wordUnder(laid);
                 const shore = shoreAt(laid);
+                const t = tally.get(ground);
                 for (const c of laid.nodes.filter(n => n.role === 'camp')) {
-                    camps++;
-                    if (ground === 'shore' ? shore(c) : under(c) === ground) on++;
+                    t.camps++;
+                    if (ground === 'shore' ? shore(c) : under(c) === ground) t.on++;
                 }
             }
-            expect(camps, ground).toBeGreaterThan(10);
-            expect(on / camps, ground).toBeGreaterThan(0.9);
-        }
-        // Neutered: a camp that names no ground stands on Stone only about as often as the mat is Stone.
-        let camps = 0;
-        let onStone = 0;
-        for (const cell of cells) {
             const summary = summaryOf(cell);
             const laid = layout(summary, { ...layoutOptions(summary, cell.seed >>> 0), campGround: () => [] });
             const under = wordUnder(laid);
-            for (const c of laid.nodes.filter(n => n.role === 'camp')) { camps++; if (under(c) === TERRAIN.STONE) onStone++; }
+            for (const c of laid.nodes.filter(n => n.role === 'camp')) { neutered.camps++; if (under(c) === TERRAIN.STONE) neutered.onStone++; }
         }
-        expect(onStone / camps).toBeLessThan(0.75);
+        for (const [ground, { camps, on }] of tally) {
+            expect(camps, ground).toBeGreaterThan(10);
+            expect(on / camps, ground).toBeGreaterThan(0.9);
+        }
+        expect(neutered.onStone / neutered.camps).toBeLessThan(0.75);
     });
 
     it('no outer band: with any dry ground, camps stand where the band would have kept them out, but never in the Hall\'s ring', () => {
@@ -468,8 +488,7 @@ describe('⭐ camps stand in their fitting ground, with no outer band; any dry g
         let inside = 0;
         let camps = 0;
         for (const cell of strictCells().slice(0, 20)) {
-            const summary = summaryOf(cell);
-            const laid = layout(summary, layoutOptions(summary, cell.seed >>> 0));
+            const laid = defaultLayoutOf(cell);
             const hall = laid.terrain.hall;
             for (const c of laid.nodes.filter(n => n.role === 'camp')) {
                 camps++;

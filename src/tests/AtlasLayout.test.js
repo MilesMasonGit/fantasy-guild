@@ -18,6 +18,7 @@ import { SRC, codeOf } from './fixtures/sourceScan.js';
 import { FOREST, MOUNTAIN, COAST, OVERGROWN_FOREST, withGoblinCamp } from './fixtures/atlasMaps.js';
 import { terrainAt } from '../systems/atlas/TerrainMap.js';
 import { createRegionRecord } from '../state/StateSchema.js';
+import { sweep } from './fixtures/sweeps.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
     notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
@@ -351,7 +352,8 @@ describe('the game\'s side of the layout (layoutInputs)', () => {
                     camps: [{ typeId: 'atlas_t_camp', count: 2 }]
                 })
             ], { cap });
-            for (const seed of SEEDS.slice(0, 4)) {
+            // At 256, 2 seeds every day and 4 with FG_FULL_SWEEPS=1.
+            for (const seed of SEEDS.slice(0, cap > 128 ? sweep(2, 4) : 4)) {
                 clearMat();
                 const result = layout(summary, layoutOptions(summary, seed));
                 // ⚠️ Edges touching (128 u apart), the shipped mat holds about 90 Tokens laid at

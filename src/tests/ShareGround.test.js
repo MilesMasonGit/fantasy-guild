@@ -38,6 +38,7 @@ import { resetMatTuning } from '../config/matTuning.js';
 import { buildGroundPlan } from '../ui/components/board/terrain/TerrainSurface.js';
 import { resolveArtPixels } from '../ui/components/board/terrain/TerrainLattice.js';
 import { holdWholeWorld } from './fixtures/worldQa.js';
+import { sweep } from './fixtures/sweeps.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
     notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
@@ -403,7 +404,8 @@ describe('a ground that cannot meet the rulings still ends', () => {
             [{ grass: [0.1, 0.1], stone: [0.1, 0.1], water: [0.5, 0.5] }, { w: 96, h: 64 }],
             [{ grass: [0.4, 0.5], stone: [0.2, 0.3], water: [0.2, 0.3] }, { w: 2560, h: 1638 }]
         ];
-        for (const biome of ['meadow', 'coast', 'mountain', 'unknown_biome']) {
+        // Every day a known recipe and the unknown one; the coast and mountain recipes too with FG_FULL_SWEEPS=1.
+        for (const biome of sweep(['meadow', 'unknown_biome'], ['meadow', 'coast', 'mountain', 'unknown_biome'])) {
             for (const [shares, mat] of cases) {
                 const r = recipeOfBiome(biome, null);
                 const ranges = rangesOf(shares, r.shares);
