@@ -27,9 +27,9 @@ import { WorldScreen } from './components/atlas/WorldScreen.jsx';
 import { WorldDrawer } from './components/atlas/WorldDrawer.jsx';
 import { WorldCamera } from './components/atlas/WorldCamera.jsx';
 import { ArrivalCard } from './components/atlas/ArrivalCard.jsx';
-import EncyclopediaScreen from './components/encyclopedia/EncyclopediaScreen.jsx';
+import { EncyclopediaScreen } from './components/encyclopedia/EncyclopediaScreen.jsx';
 
-import BubbleMenu from './components/nav/BubbleMenu.jsx';
+import { BubbleMenu } from './components/nav/BubbleMenu.jsx';
 import { MAT_COLUMN_REACH_CLS } from './components/nav/Bubble.jsx';
 import { BottomHeroDock } from './components/dock/BottomHeroDock.jsx';
 import { HeroDrawer } from './components/dock/HeroDrawer.jsx';
@@ -53,8 +53,8 @@ import { ItemStubColumn } from './components/notifications/ItemStubColumn.jsx';
 import { BannerStack } from './components/notifications/BannerStack.jsx';
 import { HeroBannerLayer } from './components/notifications/HeroBannerLayer.jsx';
 import { ScreenCalloutLayer } from './components/notifications/ScreenCalloutLayer.jsx';
-import TestDashboard from './components/TestDashboard.jsx';
-import CatchUpOverlay from './components/hud/CatchUpOverlay.jsx';
+import { TestDashboard } from './components/TestDashboard.jsx';
+import { CatchUpOverlay } from './components/hud/CatchUpOverlay.jsx';
 import { MatTopBar, MatLogo, SHOW_MAT_COUNTS } from './components/board/MatTopBar.jsx';
 import { MatControls } from './components/board/MatControls.jsx';
 import { LimesTargetMark } from './components/limes/LimesTargetMark.jsx';
@@ -68,10 +68,10 @@ import { MapModeBanner } from './components/board/MatModeControls.jsx';
 import { PerfProfiler, usePerfHudShowing } from './dev/perf/PerfProfiler.jsx';
 import { useDrawn } from './dev/perf/drawSwitches.js';
 
-import SettingsModal from './modals/SettingsModal.jsx';
-import SlotSelectionModal from './modals/SlotSelectionModal.jsx';
+import { SettingsModal } from './modals/SettingsModal.jsx';
+import { SlotSelectionModal } from './modals/SlotSelectionModal.jsx';
 import { stopLandingScene } from './components/title/landingSceneHost.js';
-import HeroEditModal from './modals/HeroEditModal.jsx';
+import { HeroEditModal } from './modals/HeroEditModal.jsx';
 import { ENGINE_EVENTS, UI_EVENTS } from '../systems/core/engineEvents.js';
 
 /**

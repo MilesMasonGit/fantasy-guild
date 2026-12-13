@@ -548,5 +548,3 @@ export const EncyclopediaScreen = ({ onClose }) => {
         </div>
     );
 };
-
-export default EncyclopediaScreen;

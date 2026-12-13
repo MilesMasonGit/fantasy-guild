@@ -608,5 +608,3 @@ function Summary({ result, asking, restoring, undoFailed, leaveFailed, onLeave, 
         </PixelFrame>
     );
 }
-
-export default CatchUpOverlay;

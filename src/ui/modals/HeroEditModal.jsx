@@ -180,5 +180,3 @@ export const HeroEditModal = ({ heroId, isOpen, onClose }) => {
         </GIModal>
     );
 };
-
-export default HeroEditModal;

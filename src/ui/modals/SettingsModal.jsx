@@ -322,5 +322,3 @@ const SettingSelect = ({ label, value, options, onChange, settingKey }) => (
         </select>
     </div>
 );
-
-export default SettingsModal;

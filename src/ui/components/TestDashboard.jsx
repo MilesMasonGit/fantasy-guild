@@ -305,5 +305,3 @@ export const TestDashboard = /* @__PURE__ */ React.memo(() => {
         </>
     );
 });
-
-export default TestDashboard;
