@@ -35,17 +35,6 @@ export function isToolItem(itemId) {
     return !!toolOf(getItem(itemId));
 }
 
-/** The tools a hero record holds, as `[{ itemId, kind, tier, backed }]` in grid order. */
-export function toolsOfHero(hero) {
-    const out = [];
-    getGrid(hero).forEach((itemId, slot) => {
-        if (!itemId) return;
-        const tool = heldTool(itemId);
-        if (tool) out.push({ itemId, kind: tool.kind, tier: tool.tier, backed: slotBacked(hero, slot) });
-    });
-    return out;
-}
-
 /**
  * The tool hero `heroId` fishes with at a water whose pools take `kinds`, as `{ itemId, kind, tier }`,
  * or null: {@link fittingToolSlotOf}'s. A rod in the first hand and a net in the second fish with

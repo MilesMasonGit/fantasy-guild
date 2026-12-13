@@ -187,11 +187,6 @@ export function matTuning(key) {
     return values[key] ?? DEFAULTS[key];
 }
 
-/** Whether this build takes tuned numbers at all (dev and perf builds). */
-export function isTunable() {
-    return TUNABLE;
-}
-
 /** A game value, or in a tunable build the tuning's row `key` (which starts at it). */
 export function tunedOr(key, gameValue) {
     return TUNABLE ? matTuning(key) : gameValue;

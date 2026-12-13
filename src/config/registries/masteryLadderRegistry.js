@@ -26,7 +26,6 @@ function loadAuthored() {
 const AUTHORED = loadAuthored();
 
 let current = normaliseMasteryLadder(AUTHORED);
-let version = 0;
 
 /** The ladder file as authored, or null when there is none. */
 export function authoredMasteryLadder() {
@@ -48,11 +47,6 @@ export function masteryXpPerStudy() {
     return current.curve.xpPerStudy;
 }
 
-/** Moves whenever the ladder is replaced, so a reader may keep what it worked out from it. */
-export function masteryLadderVersion() {
-    return version;
-}
-
 /**
  * Replace the ladder and curve at run time (`{ curve, ladder }`). **For test fixtures and the dev QA
  * scenes only**: nothing in `src/systems` may call it. The caller re-applies mastery
@@ -60,11 +54,9 @@ export function masteryLadderVersion() {
  */
 export function registerMasteryLadder(raw) {
     current = normaliseMasteryLadder(raw);
-    version++;
 }
 
 /** Back to the authored ladder, after {@link registerMasteryLadder}. */
 export function resetMasteryLadder() {
     current = normaliseMasteryLadder(AUTHORED);
-    version++;
 }

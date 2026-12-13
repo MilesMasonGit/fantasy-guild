@@ -93,7 +93,6 @@ export const BOOST_KIND = Object.freeze({
     RARE_CONSUMABLE: 'rareConsumable',
     RARE_SUPPORT: 'rareSupport'
 });
-export const BOOST_KINDS = Object.freeze(Object.values(BOOST_KIND));
 export const BOOST_KIND_TEXT = Object.freeze({
     support: 'Buildings', camp: 'Camps', consumable: 'Consumables', tool: 'Tools', gear: 'Gear', perk: 'Perks', hall: 'Guild Hall',
     rareConsumable: 'Rare-find potions', rareSupport: 'Rare Finds buildings'

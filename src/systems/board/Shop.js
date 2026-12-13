@@ -19,7 +19,7 @@ import * as BuildPrices from './BuildPrices.js';
 import { InventoryManager } from '../inventory/InventoryManager.js';
 import { getCoins, addCoins, spendCoins } from '../inventory/Coins.js';
 import { COIN_ITEM_ID } from '../../config/registries/coinCosts.js';
-import { bandsOfShop, shopPriceAtCopy, priceRisesWithCopies } from '../../config/shopBands.js';
+import { shopPriceAtCopy, priceRisesWithCopies } from '../../config/shopBands.js';
 import { logger } from '../../utils/Logger.js';
 import { matW, matH } from '../../config/matGeometry.js';
 import { ENGINE_EVENTS } from '../core/engineEvents.js';
@@ -100,11 +100,6 @@ export function listPriceOf(typeId) {
 /** The coins a Token's first band asks beside its items as authored (0: none). */
 export function listCoinsOf(typeId) {
     return listAt(typeId).coins;
-}
-
-/** A Token's bands as authored (`shopBands.bandsOfShop`), empty when it is not sold. */
-export function bandsOf(typeId) {
-    return bandsOfShop(shopBlockOf(typeId));
 }
 
 /**

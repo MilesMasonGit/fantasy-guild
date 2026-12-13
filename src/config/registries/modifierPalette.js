@@ -1,9 +1,8 @@
 // The authorable modifier palette
 //
-// ⚠️ THE CMS IMPORTS THIS FILE ACROSS THE PROJECT BOUNDARY. `cms/src/utils/constants.js`
-// re-exports ten names from here by relative path. The CMS is a separate app that `npm run
-// build` does not compile, so some exports (`MODIFIER_BUCKETS`, `isAuthorableModifier`) have no
-// reader in the running game and must not be deleted as dead code. `src/tests/CMSBoundary.test.js`
+// ⚠️ THE CMS IMPORTS THIS FILE ACROSS THE PROJECT BOUNDARY, by relative path. The CMS is a
+// separate app that `npm run build` does not compile, so an export with no reader in the running
+// game may still have a CMS reader and must not be deleted as dead code. `src/tests/CMSBoundary.test.js`
 // scans the CMS for these imports and fails if a named export goes missing.
 
 import { EFFECT_TYPES, TARGET_CATEGORIES, GIANT_HARVEST_SKILLS, FIGHT_SIDE } from '../../systems/effects/constants.js';
@@ -1528,11 +1527,6 @@ export function isCombatStyleScope(category) {
 export function isDoseKindScope(category) {
     if (!category || category === TARGET_CATEGORIES.ALL) return true;
     return DOSE_KIND_IDS.includes(category);
-}
-
-/** Whether an effect type may be authored at all. */
-export function isAuthorableModifier(type) {
-    return MODIFIER_PALETTE.some(e => e.type === type);
 }
 
 /**

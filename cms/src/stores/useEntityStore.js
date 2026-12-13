@@ -436,14 +436,6 @@ export function makeTokenConfig(data = {}) {
     };
 }
 
-/** A number effect's payload, in the shape its palette entry declares. A statement carries exactly one, not a list: a rule with three effects in it was three sentences pretending to be one, so no honest description could be generated. */
-export function makeModifier(type, shape) {
-    if (shape === 'convert') return { type, consumes: [], produces: [], chance: 100 };
-    if (shape === 'item') return { type, itemId: '', chance: 100, quantity: 1 };
-    if (shape === 'proc') return { type, bucket: 'flat', value: 0 };
-    return { type, bucket: 'percentage', value: 0 };
-}
-
 export function makeOutputEntry(itemId) {
     return { itemId, chance: 100, minQty: 1, maxQty: 1 };
 }

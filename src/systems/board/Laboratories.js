@@ -215,15 +215,3 @@ export function laboratoriesOnMat() {
     }
     return labsKept.list;
 }
-
-/**
- * Whether a hero is studying `node` from a Laboratory now: one worked, set to its kind, studies it.
- * A studied Fishing Spot still leaves when its stay is up, like every spot (`TimedChanges`).
- */
-export function isStudied(node) {
-    if (!node?.id) return false;
-    for (const lab of laboratoriesOnMat()) {
-        if (typeof lab.studyKind === 'string' && BoardState.workerOf(lab.id) && targetOf(lab)?.id === node.id) return true;
-    }
-    return false;
-}

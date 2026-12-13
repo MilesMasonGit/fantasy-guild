@@ -135,30 +135,9 @@ export function resolveMagnitude(payload, entities = {}, matches = 0) {
 }
 
 /**
- * "10% of the target's max HP" — the magnitude in words, or null for a flat one.
- *
- * Returns null rather than a number so the caller keeps its own formatting for
- * the ordinary case: a flat magnitude is rendered by whichever phrase already
- * knows whether it is a percentage, a multiplier or a count of damage.
- */
-export function magnitudePhrase(payload, countedPhrase = '') {
-    switch (payload?.magnitude) {
-        case MAGNITUDE_KIND.STAT: {
-            const { amount, stat } = magnitudeParts(payload);
-            return `${amount} of ${stat}`;
-        }
-        case MAGNITUDE_KIND.COUNT:
-            return countedPhrase ? `per ${countedPhrase}` : 'per …';
-        default:
-            return null;
-    }
-}
-
-/**
  * "10%" and "the hero's max HP" — a stat magnitude's two decisions, apart.
  *
- * ⚠️ The ONE definition of how a stat magnitude reads. `magnitudePhrase` joins
- * these for the string, and the renderer's segment form keeps
+ * ⚠️ The ONE definition of how a stat magnitude reads. The renderer's segment form keeps
  * them apart so the number and the stat can be clicked separately. Two copies
  * of "N% of X" would be free to drift, and the drift would be invisible until a
  * sentence and its clickable words disagreed.

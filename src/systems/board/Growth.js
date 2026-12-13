@@ -1,7 +1,7 @@
 // what a growth needs before it happens, and what it says while it waits
 
 import { getTokenType, registryVersion } from '../../config/registries/tokenRegistry.js';
-import { growsTermsOf, growthCostOf } from '../../config/registries/tokenConstants.js';
+import { growthCostOf } from '../../config/registries/tokenConstants.js';
 import { EventBus } from '../core/EventBus.js';
 import { ENGINE_EVENTS } from '../core/engineEvents.js';
 import { BOARD_EVENTS, ALERT } from './boardEvents.js';
@@ -30,8 +30,6 @@ import { ownGateMet, ownersOf, needsGrove, groveTie } from './Groves.js';
  *
  * ⚠️ A leaf for `TimedChanges` and `Flags` both: it must not import either.
  */
-
-export { growsTermsOf };
 
 const NONE = Object.freeze([]);
 

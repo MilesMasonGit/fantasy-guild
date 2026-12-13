@@ -189,29 +189,11 @@ export function detachedBoard(placements = []) {
 }
 
 /**
- * The layout version: a counter bumped whenever any Token is put on the mat, moved, or taken off,
- * kept per `tokens` object (so a load or a hand-built test board starts a new count). Readers that
- * cache something about where Tokens are, like the neighbour-id cache in `nearby.js`, key their
- * cache on it, so a cached answer can never outlive a change to the layout.
- */
-const layoutVersions = new WeakMap();
-
-function bumpLayout(b) {
-    layoutVersions.set(b.tokens, (layoutVersions.get(b.tokens) || 0) + 1);
-}
-
-/** `{ tokens, version }` — changes identity or number whenever the layout does. */
-export function layoutVersion() {
-    const tokensObj = board()?.tokens || null;
-    return { tokens: tokensObj, version: tokensObj ? (layoutVersions.get(tokensObj) || 0) : 0 };
-}
-
-/**
  * The membership version: a counter bumped only when a Token is added to or removed from the mat
  * (`addToken`, `removeToken`), never by `setTokenPoint`, whose moves cannot change which Tokens are
- * on the mat or their arrival order. Kept per `tokens` object, like {@link layoutVersion}, which
- * also counts moves and so would rebuild a membership-keyed cache on nearly every tick (walking
- * enemies bump it almost every tick).
+ * on the mat or their arrival order. Kept per `tokens` object, so a load or a hand-built test board
+ * starts a new count. Moves are left out because walking enemies move almost every tick: counting
+ * them would rebuild a membership-keyed cache on nearly every tick.
  *
  * `tokens()` below keys its cache on this; `SpawnerSystem`'s census keys its own on the same
  * counter.
@@ -327,7 +309,6 @@ export function eachMoveSince(since, fn) {
  * hero walks after the Token and, should it be used up, the flag is left standing at its last spot.
  */
 function afterPointChange(b, instance) {
-    bumpLayout(b);
     const id = instance.id;
     for (const claim of runtimeOf(b).claims.values()) {
         if (claim.instanceId === id) {
@@ -388,7 +369,6 @@ export function removeToken(id) {
     const instance = id ? b?.tokens?.[id] : null;
     if (!instance) return null;
     delete b.tokens[id];
-    bumpLayout(b);
     bumpMembership(b);
     return instance;
 }
@@ -489,11 +469,6 @@ export function tokensAtPoint(x, y) {
  */
 export function getFlags() {
     return board()?.flags || {};
-}
-
-/** How many heroes have a flag on `someBoard`: any Region's board, the live one or a frozen copy. */
-export function flagCountOn(someBoard) {
-    return Object.keys(someBoard?.flags || {}).length;
 }
 
 /** The flag `heroId` has planted, or null. */

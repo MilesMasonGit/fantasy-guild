@@ -123,11 +123,6 @@ export function hideoutsOnMat() {
     return hideoutsKept.list;
 }
 
-/** Whether a Token on the mat is a guard a catch set on a camp. */
-export function isGuard(instance) {
-    return typeof instance?.guardOf === 'string';
-}
-
 /** The guard standing on `camp`, or null: while one stands, nobody robs it. */
 export function guardOf(camp) {
     if (!camp?.id) return null;

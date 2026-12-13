@@ -1,7 +1,5 @@
 import React from 'react';
 import { Trash2, Image } from 'lucide-react';
-import { slugify } from '../../utils/idGenerator';
-import { useEntityStore } from '../../stores/useEntityStore';
 import { resolveSpritePath } from '../../../../src/utils/AssetManager.js';
 
 export function Header({ name, id, onDelete, deleteLabel = "DELETE", sprite, isBackground, isEnemy, size }) {
@@ -133,61 +131,5 @@ export function Empty({ text }) {
       </div>
       <p className="text-sm">{text}</p>
     </div>
-  );
-}
-
-export function Metric({ label, value, suffix = '', color = 'text-gray-400' }) {
-  const formatted = typeof value === 'number' ? Math.round(value) : (value || '—');
-  return (
-    <div className="flex flex-col">
-      <span className="text-[8px] font-black text-gray-600 uppercase tracking-widest select-none">{label}</span>
-      <span className={`text-xs font-mono font-black truncate ${color}`}>
-        {formatted}{formatted !== '—' && suffix}
-      </span>
-    </div>
-  );
-}
-
-export function IdSyncField({ entity, entityType, onUpdate }) {
-  const handleRename = (newId) => {
-    useEntityStore.getState().renameEntityId(entity.id, newId, entityType);
-  };
-
-  return (
-    <>
-      <Field label="Entity ID">
-        <input
-          type="text"
-          value={entity.id}
-          disabled={entity.autoSyncId ?? true}
-          onChange={(e) => handleRename(e.target.value)}
-          className={`w-full font-mono text-xs ${(entity.autoSyncId ?? true) ? 'bg-black/20 border-white/5 text-gray-500 cursor-not-allowed' : 'bg-black/40 border-white/10 text-white'}`}
-          placeholder={`${entityType}_id`}
-        />
-      </Field>
-      <div className="flex items-center gap-2.5 p-3 rounded-lg bg-emerald-500/5 border border-emerald-500/10">
-        <input 
-          type="checkbox" 
-          id={`autoSyncId_${entity.id}`}
-          checked={entity.autoSyncId ?? true} 
-          onChange={(e) => {
-            const checked = e.target.checked;
-            onUpdate('autoSyncId', checked);
-            if (checked) {
-              const desiredId = slugify(entity.name, entityType);
-              if (desiredId && desiredId !== entity.id) {
-                handleRename(desiredId);
-              }
-            }
-          }}
-          className="rounded border-white/10 text-emerald-500 focus:ring-emerald-500/50 cursor-pointer"
-        />
-        <div className="flex flex-col">
-          <label htmlFor={`autoSyncId_${entity.id}`} className="text-xs font-bold text-white select-none cursor-pointer">
-            Auto-Sync ID with Name
-          </label>
-        </div>
-      </div>
-    </>
   );
 }

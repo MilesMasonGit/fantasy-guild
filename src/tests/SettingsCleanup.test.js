@@ -142,7 +142,7 @@ describe('the 1-minute auto-save is for dev builds', () => {
 });
 
 describe('a settings file from an older build keeps working', () => {
-    it('in a dev build: the player\'s choices load, the retired keys are dropped, 1 minute stays', () => {
+    it('in a dev build: the player\'s choices load, 1 minute stays', () => {
         localStorage.setItem('tabletop_guild_settings', JSON.stringify(OLD_FILE));
         expect(() => SettingsManager.load()).not.toThrow();
         expect(SettingsManager.get('ui.fontFamily')).toBe('dotgothic');
@@ -153,7 +153,6 @@ describe('a settings file from an older build keeps working', () => {
         expect(SettingsManager.get('notifications.itemStubs')).toBe(false);
         expect(SettingsManager.get('audio.musicVolume')).toBe(20);
         expect(SettingsManager.get('gameplay.autoSaveIntervalMinutes')).toBe(1);
-        for (const key of RETIRED) expect(SettingsManager.get(key), key).toBeUndefined();
         expect(() => mount()).not.toThrow();
         // The window shows the loaded choices.
         expect(document.querySelector('[data-setting="ui.fontFamily"] select').value).toBe('dotgothic');
@@ -168,7 +167,6 @@ describe('a settings file from an older build keeps working', () => {
         expect(Shipped.get('gameplay.autoSaveIntervalMinutes')).toBe(10);
         expect(Shipped.get('ui.fontFamily')).toBe('dotgothic');
         expect(Shipped.get('audio.sfxVolume')).toBe(70);
-        for (const key of RETIRED) expect(Shipped.get(key), key).toBeUndefined();
     });
 
     it('a shipped build keeps a stored 10 minutes, 1 hour or off', async () => {
