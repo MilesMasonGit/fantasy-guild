@@ -26,7 +26,7 @@ import { WHOLE_EPSILON } from '../../utils/RNG.js';
  * ⚠️ The draw order is part of the game's work. A chance draws through `sureOrRolled`: nothing with no
  * rule, nothing at 100 or more, one draw between, and each is asked only where it can act (a blow
  * that would defeat, a dodge with no sure crit waiting, an attack both sides stand after), so a hero
- * with no trick draws exactly what they drew before.
+ * with no trick draws nothing for them.
  */
 
 /** The tricks, as `COMBAT_TRICK` names them. */

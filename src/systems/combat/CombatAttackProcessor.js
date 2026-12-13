@@ -34,13 +34,13 @@ import { pickMove } from '../../config/registries/enemyMoves.js';
  * does not hit rolls nothing when its effect is on itself (`effectOnly`), and only its accuracy when
  * aimed at the hero (one draw: a miss reads as a miss, a landing as `effectOnly`); the event names it
  * (`move`). The move's effect lands through the fight moments: on the hero only if the attack hits.
- * An enemy without moves draws and says exactly what it did before moves.
+ * An enemy without moves makes a plain swing: no move draw.
  *
  * The hero's combat tricks act here (`CombatTricks.js`): Twin Strike after the attack's own rules,
  * Last Stand on an enemy's landed blow before it can defeat, Crit After Dodge on an enemy's miss and
  * the hero's next landed hit, Vampiric just after a landed hit's event, Pickpocket after the hit's
  * On Hit rules and before the enemy's Thorns. Each draws only where it can act, so a hero with none
- * draws as before.
+ * draws nothing for them.
  */
 
 /** Whether a hero is out of the fight: knocked out, or at 0 HP. */
@@ -100,7 +100,7 @@ function prick(fight, hero, struck) {
         EventBus.publish(ENGINE_EVENTS.COMBAT_THORNS, { cardId: fight.id, instanceId: fight.instanceId, heroId: hero.id, enemyId: fight.enemyId, by: struck, damage: thorns, on: SIDE.ENEMY, enemyHpRemaining: hp.current });
         return;
     }
-    // Thorns are no hit: Berserk doubles them only when the owner's choice says every damage taken.
+    // Thorns are no hit: Berserk doubles them only when `BERSERK_CHOICE` says every damage taken.
     thorns *= CombatFormulas.berserkTakenFactor(hero, CombatFormulas.DAMAGE_SOURCE.THORNS);
     const said = { cardId: fight.id, instanceId: fight.instanceId, heroId: hero.id, enemyId: fight.enemyId, by: struck, damage: thorns };
     HeroManager.modifyHeroHp(hero.id, -thorns);
@@ -114,7 +114,7 @@ function prick(fight, hero, struck) {
  * When Struck.
  * `shot` is what the attack spent (`Ammo.spendAmmo`); a second strike (`twin`, Twin Strike) lands
  * the same parts and spends nothing, so its event names the arrow but no ammo. A sure crit waiting
- * from a dodge (`CombatTricks`) makes a hit a crit; the roll draws as it always does.
+ * from a dodge (`CombatTricks`) makes a hit a crit; the roll still draws.
  */
 function strike(fight, hero, enemy, shot, { twin = false } = {}) {
     const tallies = talliesOf(fight);
@@ -162,7 +162,6 @@ function strike(fight, hero, enemy, shot, { twin = false } = {}) {
     }
 }
 
-/** Whether both sides still stand. */
 const bothStand = (fight, hero) => !isDown(hero) && fight.combat.enemyHp.current > 0;
 
 /**

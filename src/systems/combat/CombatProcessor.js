@@ -43,7 +43,6 @@ export function processCombat(fight, trait, deltaTime) {
     // ...and either side's health may have fallen past an "On Health Below" rule.
     if (standing(first)) checkHealth(fight, first);
 
-    // 1. Hero Attacks
     for (const heroId of assignedHeroIds) {
         const hero = HeroManager.getHero(heroId);
         if (!standing(hero)) continue;
@@ -69,10 +68,9 @@ export function processCombat(fight, trait, deltaTime) {
         }
     }
 
-    // 2. Enemy Attacks
     processEnemyAttack(fight, enemy, assignedHeroIds, deltaTime);
 
-    // 3. A rule fired by the enemy's swing (the hero's On Health Below, say) may have finished the
+    // A rule fired by the enemy's swing (the hero's On Health Below, say) may have finished the
     // enemy: a victory like any other.
     if (combat.enemyHp.current <= 0 && fight.status !== 'victory') {
         const firstHero = HeroManager.getHero(assignedHeroIds[0]);

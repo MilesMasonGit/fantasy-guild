@@ -1,5 +1,3 @@
-// Defeat penalties
-
 import * as HeroManager from '../hero/HeroManager.js';
 import { InventoryManager } from '../inventory/InventoryManager.js';
 import * as EquipmentManager from '../equipment/EquipmentManager.js';
