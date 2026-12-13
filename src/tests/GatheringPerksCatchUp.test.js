@@ -3,7 +3,7 @@ import { describe, it, expect, beforeAll, afterEach, afterAll, vi } from 'vitest
 import { SettingsManager } from '../systems/core/SettingsManager.js';
 import { EngineBootstrap } from '../systems/core/EngineBootstrap.js';
 import { GameLoop } from '../systems/core/GameLoop.js';
-import { SaveManager } from '../systems/core/SaveManager.js';
+import { stopSaveLoop } from './fixtures/saveLoop.js';
 import { GameState } from '../state/GameState.js';
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import * as TileModifiers from '../systems/board/TileModifiers.js';
@@ -204,13 +204,7 @@ beforeAll(() => {
     GameLoop.stop();
 });
 
-afterEach(() => {
-    SaveManager.currentSlot = null;
-    if (SaveManager.autoSaveTimer) clearInterval(SaveManager.autoSaveTimer);
-    SaveManager.autoSaveTimer = null;
-    GameLoop.stop();
-    localStorage.clear();
-});
+afterEach(stopSaveLoop);
 
 afterAll(() => {
     holdPerks(false);

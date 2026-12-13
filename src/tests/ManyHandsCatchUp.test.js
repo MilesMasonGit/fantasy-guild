@@ -25,6 +25,7 @@ import { registerSkillPerks } from '../config/registries/perkRegistry.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import * as fixtures from '../../bench/fixtures.mjs';
 import { countedRandom } from './fixtures/countedRandom.js';
+import { stopSaveLoop } from './fixtures/saveLoop.js';
 
 /**
  * ⭐ Many Hands while the player is away, and across a save (brief 800 P3): a master crafter at a
@@ -145,13 +146,7 @@ beforeAll(() => {
     GameLoop.stop();
 });
 
-afterEach(() => {
-    SaveManager.currentSlot = null;
-    if (SaveManager.autoSaveTimer) clearInterval(SaveManager.autoSaveTimer);
-    SaveManager.autoSaveTimer = null;
-    GameLoop.stop();
-    localStorage.clear();
-});
+afterEach(stopSaveLoop);
 
 afterAll(() => {
     registerSkillPerks({ crafting: { perks: [] } });

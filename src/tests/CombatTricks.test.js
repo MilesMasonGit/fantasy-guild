@@ -3,7 +3,7 @@ import { describe, it, expect, beforeAll, beforeEach, afterEach, afterAll, vi } 
 import { SettingsManager } from '../systems/core/SettingsManager.js';
 import { EngineBootstrap } from '../systems/core/EngineBootstrap.js';
 import { GameLoop } from '../systems/core/GameLoop.js';
-import { SaveManager } from '../systems/core/SaveManager.js';
+import { stopSaveLoop } from './fixtures/saveLoop.js';
 import { GameState } from '../state/GameState.js';
 import { loadSavedState } from '../systems/core/LoadedState.js';
 import { migrateState } from '../systems/core/SaveMigration.js';
@@ -188,13 +188,7 @@ beforeEach(() => {
     fresh();
     nextX = 300;
 });
-afterEach(() => {
-    SaveManager.currentSlot = null;
-    if (SaveManager.autoSaveTimer) clearInterval(SaveManager.autoSaveTimer);
-    SaveManager.autoSaveTimer = null;
-    GameLoop.stop();
-    localStorage.clear();
-});
+afterEach(stopSaveLoop);
 afterAll(() => {
     registerSkillPerks(NO_PERKS);
     Math.random = realRandom;

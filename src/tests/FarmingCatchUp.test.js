@@ -26,6 +26,7 @@ import { registerRecipePools } from '../config/registries/recipePoolRegistry.js'
 import { resetMatTuning } from '../config/matTuning.js';
 import * as fixtures from '../../bench/fixtures.mjs';
 import { countedRandom } from './fixtures/countedRandom.js';
+import { stopSaveLoop } from './fixtures/saveLoop.js';
 
 /**
  * Time away beside a Field (brief 230 S4): a farmer is pinned to a Field sown with wheat (sown
@@ -185,13 +186,7 @@ beforeAll(() => {
     GameLoop.stop();
 });
 
-afterEach(() => {
-    SaveManager.currentSlot = null;
-    if (SaveManager.autoSaveTimer) clearInterval(SaveManager.autoSaveTimer);
-    SaveManager.autoSaveTimer = null;
-    GameLoop.stop();
-    localStorage.clear();
-});
+afterEach(stopSaveLoop);
 
 afterAll(() => {
     Math.random = realRandom;
