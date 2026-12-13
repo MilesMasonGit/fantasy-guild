@@ -287,5 +287,3 @@ export const MatTopBar = ({ left = null, middle = null, right = null, width }) =
         </div>
     );
 };
-
-export default MatTopBar;

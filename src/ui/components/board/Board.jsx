@@ -187,5 +187,3 @@ export const Board = ({ onInspectToken, onClearInspect, inspectedHeroId = null, 
         </div>
     );
 };
-
-export default Board;

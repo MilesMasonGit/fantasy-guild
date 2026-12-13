@@ -95,5 +95,3 @@ export const MatRegionName = ({ onOpenAtlas, readName = liveRegionName, readBann
     if (!region?.name) return null;
     return <RegionWindow region={region} banner={banner} onOpenAtlas={onOpenAtlas} />;
 };
-
-export default MatRegionName;
