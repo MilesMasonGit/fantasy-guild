@@ -15,6 +15,7 @@ import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import { registerTokenTypes, tokenStartingUses } from '../config/registries/tokenRegistry.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import { flagStatusLine } from '../ui/components/board/flagText.js';
+import { skillHero } from './fixtures/heroes.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
@@ -45,11 +46,7 @@ registerTokenTypes({
     fw_logging: plain('fw_logging', 'Test Logging Camp', { tokenType: 'camp', requiresHero: false, config: null, camp: { skill: 'forestry', reach: 300 } })
 });
 
-function hero(id, skills) {
-    const out = {};
-    for (const [s, level] of Object.entries(skills)) out[s] = { level, xp: 0 };
-    return { id, name: id, status: 'idle', level: 10, skills: out, hp: { current: 100, max: 100 } };
-}
+const hero = (id, skills) => skillHero(id, skills, { level: 10 });
 
 function put(typeId, x, y) {
     const instance = BoardState.createTokenInstance(typeId, tokenStartingUses(typeId));

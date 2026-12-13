@@ -20,6 +20,7 @@ import { MatBoard } from '../ui/components/board/MatBoard.jsx';
 import { FlagLayer } from '../ui/components/board/FlagLayer.jsx';
 import { dockStatusLine } from '../ui/components/board/flagText.js';
 import { drawnPoint } from './fixtures/drawnPoint.js';
+import { skillHero } from './fixtures/heroes.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
@@ -40,11 +41,7 @@ const BARE = { x: 1200, y: 800 };
 
 const h = React.createElement;
 
-function hero(id, skills) {
-    const out = {};
-    for (const [s, level] of Object.entries(skills)) out[s] = { level, xp: 0 };
-    return { id, name: id, status: 'idle', level: 50, skills: out, hp: { current: 100, max: 100 } };
-}
+const hero = (id, skills) => skillHero(id, skills);
 
 function put(point, typeId) {
     const instance = BoardState.createTokenInstance(typeId, tokenStartingUses(typeId));

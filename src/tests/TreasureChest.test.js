@@ -29,6 +29,7 @@ import { ledgerContent } from './fixtures/ledgerWorld.js';
 import { buildEncyclopedia } from '../ui/components/encyclopedia/encyclopediaModel.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import { withoutShippedPerks } from './fixtures/noPerks.js';
+import { skillHero } from './fixtures/heroes.js';
 
 withoutShippedPerks();
 
@@ -86,11 +87,7 @@ registerTokenTypes({
     tc_fishless: vein('tc_fishless', 'fishing')
 });
 
-function hero(id, skills) {
-    const out = {};
-    for (const [s, level] of Object.entries(skills)) out[s] = { level, xp: 0 };
-    return { id, name: id, status: 'idle', level: 10, skills: out, hp: { current: 100, max: 100 } };
-}
+const hero = (id, skills) => skillHero(id, skills, { level: 10 });
 
 const VEIN = { x: 800, y: 500 };
 const run = (ms) => { for (let t = 0; t < ms; t += 100) BoardRunner.tick(100); };

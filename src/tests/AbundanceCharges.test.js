@@ -26,6 +26,7 @@ import { explainOf } from '../ui/components/base/effectExplain.js';
 import { buildRateBook, LIFECYCLE } from '../../cms/src/engine/ledger/rates.js';
 import { tokenCardModel, CARD_BLOCK } from '../ui/components/board/tokenCard.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
+import { skillHero } from './fixtures/heroes.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
@@ -74,11 +75,7 @@ registerTokenTypes({
     ab_blight: building('ab_blight', [abundance(-10)])
 });
 
-function hero(id, skills) {
-    const out = {};
-    for (const [s, level] of Object.entries(skills)) out[s] = { level, xp: 0 };
-    return { id, name: id, status: 'idle', level: 10, skills: out, hp: { current: 100, max: 100 } };
-}
+const hero = (id, skills) => skillHero(id, skills, { level: 10 });
 
 const AT = { x: 800, y: 500 };
 const BESIDE = { x: 940, y: 500 };

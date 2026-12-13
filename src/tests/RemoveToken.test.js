@@ -18,6 +18,7 @@ import { tokenStartingUses } from '../config/registries/tokenRegistry.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import { clearMat } from './fixtures/mat.js';
 import { centreOf } from '../systems/board/nearby.js';
+import { skillHero } from './fixtures/heroes.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
@@ -35,11 +36,7 @@ const EAST = { x: 560, y: 300 };
 const WEST = { x: 240, y: 300 };
 const HALL = { x: 900, y: 700 };
 
-function hero(id, skills) {
-    const out = {};
-    for (const [s, level] of Object.entries(skills)) out[s] = { level, xp: 0 };
-    return { id, name: id, status: 'idle', level: 50, skills: out, hp: { current: 100, max: 100 } };
-}
+const hero = (id, skills) => skillHero(id, skills);
 
 function put(point, typeId, origin = BoardState.ORIGIN.PLACED) {
     const instance = BoardState.createTokenInstance(typeId, tokenStartingUses(typeId), null, origin);

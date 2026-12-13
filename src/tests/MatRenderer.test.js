@@ -26,6 +26,7 @@ import * as HeroMotion from '../systems/board/HeroMotion.js';
 import { placeAt, clearMat } from './fixtures/mat.js';
 import { drawnPoint } from './fixtures/drawnPoint.js';
 import { restRing } from './fixtures/hoverRest.js';
+import { skillHero } from './fixtures/heroes.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystem.js'));
 vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mocks/registryManager.js'));
@@ -63,11 +64,7 @@ const artOf = (container, id) => container.querySelector(`[data-token-id="${id}"
 const overlayOf = (container, id) => container.querySelector(`[data-token-overlay="${id}"]`);
 const zOf = (container, id) => Number(artOf(container, id).style.zIndex);
 
-function hero(id, skills) {
-    const out = {};
-    for (const [s, level] of Object.entries(skills)) out[s] = { level, xp: 0 };
-    return { id, name: id, status: 'idle', level: 50, skills: out, hp: { current: 100, max: 100 } };
-}
+const hero = (id, skills) => skillHero(id, skills);
 
 beforeAll(() => Flags.init());
 afterAll(() => Flags.teardown());

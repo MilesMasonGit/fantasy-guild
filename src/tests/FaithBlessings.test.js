@@ -28,6 +28,7 @@ import { getPaletteEntry, MODIFIER_SHAPES } from '../config/registries/modifierP
 import { effectTag } from '../config/registries/effectWords.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import { withoutShippedPerks } from './fixtures/noPerks.js';
+import { skillHero } from './fixtures/heroes.js';
 
 withoutShippedPerks();
 
@@ -116,11 +117,7 @@ registerTokenTypes({
     }
 });
 
-function hero(id, skills) {
-    const out = {};
-    for (const [s, level] of Object.entries(skills)) out[s] = { level, xp: 0 };
-    return { id, name: id, status: 'idle', level: 10, skills: out, hp: { current: 100, max: 100 } };
-}
+const hero = (id, skills) => skillHero(id, skills, { level: 10 });
 
 function put(typeId, at) {
     const instance = BoardState.createTokenInstance(typeId, tokenStartingUses(typeId));
