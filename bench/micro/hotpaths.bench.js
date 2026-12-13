@@ -19,6 +19,11 @@
 //   Spawner alerts (`SpawnerSystem.syncAlerts`, run once at the end of every tick's timed changes):
 //   S2's board (every spawner at its cap), S3's (one Quarry with no room) and C240's (the mat at its
 //   Token cap), each after its spawners are filled, with nothing changing between syncs.
+//
+//   Timed changes (`TimedChanges.tick`, every Token every tick): S3's board; a board of 200 veins
+//   that refill (a `respawn` type, as shipped veins and trees are; no scenario has one); and the Guild
+//   Hall's Passive Production alone (`PassiveProduction.advance`), with no star held and with every
+//   star that pays held at its top rank.
 
 import '../lib/prelude.mjs';
 import { bench, describe } from 'vitest';
@@ -32,6 +37,11 @@ import s2 from '../scenarios/s2-realistic.mjs';
 import s3 from '../scenarios/s3-torture.mjs';
 import { cap240 } from '../scenarios/cap.mjs';
 import * as SpawnerSystem from '../../src/systems/board/SpawnerSystem.js';
+import * as TimedChanges from '../../src/systems/board/TimedChanges.js';
+import * as PassiveProduction from '../../src/systems/board/PassiveProduction.js';
+import { GameState } from '../../src/state/GameState.js';
+import { authoredStars } from '../../src/config/guildUpgrades.js';
+import '../../src/config/registries/hallStarRegistry.js';
 import { registerTokenTypes } from '../../src/config/registries/tokenRegistry.js';
 import { setMatTuning } from '../../src/config/matTuning.js';
 import { pinMat, S2_MAT, CAP_MAT } from '../scenarios/referenceMat.mjs';
@@ -42,6 +52,12 @@ registerTokenTypes({
     micro_big_product: {
         id: 'micro_big_product', name: 'Micro Big Product', tokenType: 'passive', rarity: 'common',
         theme: 'fixture', uses: null, size: 2, sprite: 's_industry', requiresHero: false, config: null
+    },
+    /** A vein that rests and refills when it runs out: its timed rows are asked live, every tick. */
+    micro_vein: {
+        id: 'micro_vein', name: 'Micro Vein', tokenType: 'resource', rarity: 'common', theme: 'fixture',
+        uses: 5, size: 1, sprite: 's_industry', requiresHero: true, respawn: { mode: 'refill', afterMs: 60000 },
+        config: { skill: 'mining', skillRequired: 1, cycleTimeMs: 3000, xp: 1, inputs: [], outputs: [] }
     }
 });
 
@@ -136,6 +152,46 @@ for (const [name, scenario] of [["S2's board", s2], ["S3's board", s3], ["C240's
 
         bench('every spawner\'s alert, nothing changed since the last sync', () => {
             SpawnerSystem.syncAlerts();
+        }, options);
+    });
+}
+
+/** 200 veins on a 160 u lattice of S2's mat. */
+function veinBoard() {
+    boot(1);
+    const { w, h } = pinMat(setMatTuning, S2_MAT.steps, S2_MAT.aspect);
+    setMatTuning('tokenCap', 2000);
+    fixtures.lattice(w, h, 160, 80).slice(0, 200).forEach(p => fixtures.placeAt('micro_vein', p.x, p.y));
+}
+
+for (const [name, build] of [["S3's board", () => s3.build({ fixtures, setMatTuning })], ['200 veins that refill', veinBoard]]) {
+    describe(`TimedChanges.tick, ${name}`, () => {
+        const options = { time: 1000, warmupTime: 200, setup: () => { boot(1); build(); } };
+
+        bench('one 100 ms tick of every Token\'s clocks', () => {
+            TimedChanges.tick(100, Math.random);
+        }, options);
+    });
+}
+
+/** The Guild Hall alone on S2's mat; `held`: every star whose ranks pay a line, held at its top rank. */
+function hallBoard(held) {
+    boot(1);
+    pinMat(setMatTuning, S2_MAT.steps, S2_MAT.aspect);
+    const hall = fixtures.placeAt('bench_hall', 400, 400);
+    const ranks = {};
+    if (held) for (const star of authoredStars()) if (star.ranks?.some(r => r.lines?.length)) ranks[star.id] = star.ranks.length;
+    GameState.state.progress.guildUpgrades = ranks;
+    return hall;
+}
+
+for (const held of [false, true]) {
+    describe(`PassiveProduction.advance, the Guild Hall, ${held ? 'every paying star held' : 'no star held'} (${authoredStars().length} stars in the sky)`, () => {
+        let hall;
+        const options = { time: 1000, warmupTime: 200, setup: () => { hall = hallBoard(held); } };
+
+        bench('one 100 ms step', () => {
+            PassiveProduction.advance(hall, 100);
         }, options);
     });
 }
