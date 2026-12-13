@@ -249,7 +249,7 @@ describe('the step to open space for a crowded fight', () => {
 
         const counts = {};
         const unsubs = [BOARD_EVENTS.ENEMIES_WALKED, BOARD_EVENTS.TILE_CHANGED, BOARD_EVENTS.ADJACENCY_DIRTY,
-            BOARD_EVENTS.HERO_MOVED, 'state_changed']
+            BOARD_EVENTS.HERO_MOVED]
             .map(e => EventBus.subscribe(e, () => { counts[e] = (counts[e] || 0) + 1; }));
         try {
             tick(2000);                                     // 20 ticks, both walking all the way
@@ -260,7 +260,6 @@ describe('the step to open space for a crowded fight', () => {
         expect(counts[BOARD_EVENTS.TILE_CHANGED] || 0).toBe(0);
         expect(counts[BOARD_EVENTS.ADJACENCY_DIRTY] || 0).toBe(0);
         expect(counts[BOARD_EVENTS.HERO_MOVED] || 0).toBe(0);
-        expect(counts.state_changed || 0).toBe(0);
     });
 
     it('rebuilds the neighbourhood once when a step ends, naming both ends', () => {

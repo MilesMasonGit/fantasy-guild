@@ -184,10 +184,9 @@ notifications fade timer (`src/systems/notifications/routing.js:54`), and the UI
   (`EventBus.js:13`, enforced by `UiListenersTagged.test.js`); `setQuiet(true)` delivers only to
   untagged engine listeners, except `HEARD_WHILE_QUIET` = `catch_up_started`,
   `catch_up_progress` (`EventBus.js:69-98`, `engineEvents.js:193`).
-- **The "everything changed" event** is `GAME_RESET` (`engineEvents.js:44-53`), published after
+- **The "everything changed" event** is `GAME_RESET` (`engineEvents.js:37-46`), published after
   a new game or load (`EngineBootstrap.js:351`), a catch-up (`src/systems/core/CatchUp.js:385`),
-  travel, and dev tools. `STATE_CHANGED` is retired but still published once by travel
-  (`engineEvents.js:36-42`).
+  travel, and dev tools.
 
 ### 3.4 How engine state reaches React
 
@@ -769,8 +768,7 @@ For the doc audit; nothing below was edited.
    folder that does not exist.
 5. `cms/README.md` and `docs/reference/GDD.md` §11 say Sync writes `maps.json` ("maps included");
    the game reads no maps.
-6. `src/systems/core/engineEvents.js`: `STATE_CHANGED` retired but still published by travel;
-   six `ORPHAN_EVENTS` are subscribed with no publisher, four of them by `AudioSystem`.
+6. `src/systems/core/engineEvents.js`: six `ORPHAN_EVENTS` are subscribed with no publisher, four of them by `AudioSystem`.
 7. `docs/reference/GDD.md` header: "Last checked against code: 2026-10-06".
 8. `package.json` `depcruise:graph` needs `dot` (not installed).
 11. Commits per tick (§3.4) were last measured 2026-10-13; `PERFORMANCE.md` itself was flagged

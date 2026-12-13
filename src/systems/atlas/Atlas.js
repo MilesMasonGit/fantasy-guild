@@ -537,7 +537,6 @@ export function travel(id, { save = true } = {}) {
     }
     announce('travelled', to.id);
     EventBus.publish(ENGINE_EVENTS.GAME_RESET, { reason: 'travel' });
-    EventBus.publish(ENGINE_EVENTS.STATE_CHANGED);
     EventBus.publish(ENGINE_EVENTS.HEROES_UPDATED);
     if (save) saveNow();
     logger.info('Atlas', `The guild travelled from ${from.id} to ${to.id}`);

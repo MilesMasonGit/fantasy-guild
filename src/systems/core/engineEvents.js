@@ -35,14 +35,6 @@ export const XP_FOR_EVERYONE_SOURCE = 'xpForEveryone';
  */
 export const ENGINE_EVENTS = Object.freeze({
     /**
-     * ⚠️ **Retired.** The old "something changed, everyone re-check". Nothing listens to it: every
-     * change has its own event, and `GAME_RESET` covers "everything may have changed". Its one
-     * remaining publisher is the guild's travel in `atlas/Atlas.js`, which already publishes
-     * `GAME_RESET` too. Never subscribe to it; delete it once that publish goes.
-     */
-    STATE_CHANGED: 'state_changed',
-
-    /**
      * ⭐ **The one "everything may have changed" event**:
      * a new game or a load has finished booting, a stress scenario was built,
      * or a dev tool rewrote the board. Payload: `{ reason }` — `'new_game'`,
@@ -270,7 +262,6 @@ export const UI_EVENTS = Object.freeze({
  * (`Game.EventBus.setLogging(true)`) can hook without touching the engine.
  */
 export const NO_LISTENER = Object.freeze({
-    [ENGINE_EVENTS.STATE_CHANGED]: 'retired: every surface listens to a specific event and GAME_RESET; one Atlas publish remains',
     [ENGINE_EVENTS.ENEMY_DISCOVERED]: 'first-seen moment, for a future bestiary notice',
     [ENGINE_EVENTS.BGM_TRACK_CHANGED]: 'console affordance for the music system',
     [ENGINE_EVENTS.HERO_RECOVERED]: 'a hero back from a wound says nothing on the mat; kept for a banner or sound',
