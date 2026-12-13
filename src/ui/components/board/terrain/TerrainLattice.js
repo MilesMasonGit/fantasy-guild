@@ -3,7 +3,6 @@
 import { TERRAIN, TERRAIN_CELL } from '../../../../systems/atlas/TerrainMap.js';
 import { rasterise, STYLE_TERRAIN, hash32 } from '../../../../systems/atlas/WaterShapes.js';
 import { fringeOf } from '../../../../config/registries/terrainRegistry.js';
-import { tuning } from './playmatTuning.js';
 import { drawsMargins, layMargins, shoreWidth } from './TerrainMargins.js';
 
 /**
@@ -43,117 +42,6 @@ export function hash01(...values) {
 }
 
 /**
- * The two dials that decide how a coastline reads, both as a share of a cell, so the shape stays
- * the same whatever the pixel size and only how finely it is cut changes.
- *
- * `edgeSwing` is how far the frontier travels from the cell line, the scale of the bays and
- * headlands. `edgeRoughness` is how spiky it is between its pinned ends.
- *
- * ⚠️ The shipped values (0.3125 / 0.070) are the owner's middle ground between too jagged
- * (0.3125 / 0.1125) and too calm (0.25 / 0.055); not a simple average.
- */
-const edgeSwing = () => tuning('edgeSwing');
-const edgeRoughness = () => tuning('edgeRoughness');
-
-/**
- * How far, in pixels, a terrain may push across a cell boundary.
- *
- * ⚠️ Held under half a cell whatever the slider says: a frontier is drawn relative to one
- * boundary and knows nothing about the cell's opposite side, so two boundaries each displaced by
- * more than half could cross; and `resolveArtPixels` looks for edges only in the cells beside a
- * different cell, which is exact only while a strip stops short of a cell's middle.
- */
-// ⚠️ The drawing no longer uses the strips: its borders are `raggedBorders`. The swing and
-// roughness sliders move only `edgeProfile` and `edgeStrips` below.
-export function edgeAmplitude(cellPx = CELL_PX) {
-    return Math.max(1, Math.min(Math.ceil(cellPx / 2) - 1, Math.round(cellPx * edgeSwing())));
-}
-
-/**
- * Where two neighbouring cells actually divide, rather than where the grid says they do.
- *
- * Returns one signed displacement per pixel along the boundary. Positive pushes the first cell's
- * terrain into the second; negative pulls the second into the first.
- *
- * ⚠️ Why the ends are pinned, and to what: a coastline crossing from one boundary segment into the
- * next steps if each segment wandered off on its own. So a segment's endpoints are properties of
- * the junction, not of the segment: both boundaries meeting at a junction read the same hash of
- * that junction's coordinates and agree without knowing about each other. The depth varies per
- * junction, or the coast reads as a scalloped fringe.
- *
- * @param {number} cx Column of the first cell.
- * @param {number} cy Row of the first cell.
- * @param {'v'|'h'} axis 'v' for the boundary with the cell to the right, 'h' with the cell below.
- * @param {number} seed The Region's seed.
- * @returns {number[]} One signed displacement per pixel, in pixels.
- */
-export function edgeProfile(cx, cy, axis, seed, cellPx = CELL_PX) {
-    const endJunction = axis === 'v' ? [cx, cy + 1] : [cx + 1, cy];
-    const amplitude = edgeAmplitude(cellPx);
-    const wobble = cellPx * edgeRoughness();
-
-    const depthAt = ([jx, jy]) =>
-        Math.round((hash01(jx, jy, axis === 'v' ? 0x11 : 0x22, seed) * 2 - 1) * amplitude);
-
-    const from = depthAt([cx, cy]);
-    const to = depthAt(endJunction);
-
-    const out = new Array(cellPx);
-    for (let i = 0; i < cellPx; i++) {
-        // ⚠️ `i / (N - 1)`, not `(i + 0.5) / N`: the first and last samples land exactly on the two
-        // junction depths, which makes the seam guarantee structural rather than a rounding hope.
-        const t = i / (cellPx - 1);
-        const base = from + (to - from) * t;
-        // A little wander so the run between two junctions is not a straight ramp, tapered to
-        // nothing at both ends so neighbouring segments still meet exactly.
-        const taper = Math.sin(Math.PI * t);
-        const wander = (hash01(cx, cy, i, seed) * 2 - 1) * wobble * taper;
-        const value = Math.max(-amplitude, Math.min(amplitude, Math.round(base + wander)));
-        // `Math.round(-0.4)` is `-0`; normalised so "no displacement" is one value.
-        out[i] = value === 0 ? 0 : value;
-    }
-    return out;
-}
-
-/**
- * The strips of one terrain that spill across a boundary into its neighbour: the edge geometry,
- * as data so it can be tested. Each strip says where it is (`x`, `y`, `w`, `h`, in plan pixels),
- * which terrain it carries and which cell it is painted into (`intoCx`, `intoCy`).
- *
- * @returns {Array<{x:number,y:number,w:number,h:number,terrainId:string,intoCx:number,intoCy:number}>}
- */
-export function edgeStrips(cx, cy, axis, here, there, seed = 0, cellPx = CELL_PX) {
-    if (!here || !there || here === there) return [];
-
-    const profile = edgeProfile(cx, cy, axis, seed, cellPx);
-    const vertical = axis === 'v';
-    const nextCx = vertical ? cx + 1 : cx;
-    const nextCy = vertical ? cy : cy + 1;
-    const boundary = (vertical ? cx + 1 : cy + 1) * cellPx;
-
-    const out = [];
-    for (let i = 0; i < cellPx; i++) {
-        const push = profile[i];
-        if (push === 0) continue;
-        // Positive: `here` spills forward into `there`'s cell. Negative: `there` reaches back
-        // into `here`'s. Either way the strip is painted into the loser.
-        const forward = push > 0;
-        const depth = Math.abs(push);
-        const from = forward ? boundary : boundary - depth;
-        out.push({
-            x: vertical ? from : cx * cellPx + i,
-            y: vertical ? cy * cellPx + i : from,
-            w: vertical ? depth : 1,
-            h: vertical ? 1 : depth,
-            terrainId: forward ? here : there,
-            intoCx: forward ? nextCx : cx,
-            intoCy: forward ? nextCy : cy
-        });
-    }
-    return out;
-}
-
-/**
  * The ragged border between two grounds: `amp` how far the noise may outscore
  * a cell's own share, `octaves` the noise's cells in plan pixels and their weights.
  *
@@ -184,7 +72,7 @@ function valueNoise(x, y, cell, salt) {
 /**
  * The borders drawn ragged: every pixel of a cell beside a different one takes whichever ground of
  * the four nearest cells scores most, each cell's score easing from 1 at its middle to 0 at the next
- * one's, plus that ground's own noise. Replaces the straight strips (`edgeStrips`) for the drawing.
+ * one's, plus that ground's own noise.
  * Mutates `at`; reads `cells` (one palette index per cell).
  */
 export function raggedBorders(at, width, height, cells, cols, rows, cellPx, border, seed) {

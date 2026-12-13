@@ -55,9 +55,6 @@ const SHIPPED = Object.freeze({
     rimOn: 1,               // the mat's own ground two hard steps darker in a ragged band round its edge; off, the soft inset shadow
     rimWidth: 22,           // how far in the rim reaches; its darker outer step a little over a third of it
     rimDark: 0.38,          // how much darker the outer step is; the inner about half as dark
-    // The old straight edge strips (TerrainLattice's edgeProfile), as a share of a cell.
-    edgeSwing: 0.3125,
-    edgeRoughness: 0.070,
     // Biome borders: where two biomes' ground meet.
     blendOn: 1,
     blendWidth: 44,         // the band across a border; islands and fingers reach half as far again

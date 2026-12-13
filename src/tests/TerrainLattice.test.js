@@ -1,10 +1,9 @@
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import {
-    PLAN_PIXEL_U, CELL_PX, planSize, hash01, edgeAmplitude, edgeProfile, edgeStrips,
+    PLAN_PIXEL_U, CELL_PX, planSize, hash01,
     resolveArtPixels, distanceFromSeeds, distanceFields
 } from '../ui/components/board/terrain/TerrainLattice.js';
 import { TERRAIN_CELL, terrainGrid } from '../systems/atlas/TerrainMap.js';
-import { resetTuning, setTuning } from '../ui/components/board/terrain/playmatTuning.js';
 import { regionGround } from '../systems/atlas/regionGround.js';
 import { groundWith, regionWith, flat } from './fixtures/ground.js';
 
@@ -13,8 +12,6 @@ import { groundWith, regionWith, flat } from './fixtures/ground.js';
  * boundaries wiggled, the beach cut where water meets land (the beach itself is pinned in
  * `TerrainBands.test.js`).
  */
-
-afterEach(() => resetTuning());
 
 const SHIPPED = Object.freeze({ w: 1760, h: 1126 });
 const { cols: COLS, rows: ROWS } = terrainGrid(SHIPPED);
@@ -47,113 +44,6 @@ describe('Stable noise', () => {
             expect(v).toBeLessThan(1);
             expect(hash01(i, i * 7, 99)).toBe(v);
         }
-    });
-});
-
-describe('Edge frontiers', () => {
-    it('gives one displacement per pixel along a cell side, all within the amplitude', () => {
-        for (const axis of ['v', 'h']) {
-            const profile = edgeProfile(3, 4, axis, 99);
-            expect(profile).toHaveLength(CELL_PX);
-            for (const value of profile) expect(Math.abs(value)).toBeLessThanOrEqual(edgeAmplitude());
-        }
-    });
-
-    it('keeps the swing under half a cell, so two boundaries of one cell never cross', () => {
-        expect(edgeAmplitude()).toBeLessThan(CELL_PX / 2);
-    });
-
-    it('⭐ has no step at a junction: two neighbouring boundaries meet at one depth', () => {
-        // The junction contract, re-based from the 29 × 29 lattice onto the Region's 55 × 36 cells.
-        // Both segments meeting at a junction read the same hash of it, so they agree exactly; a
-        // tolerance here would hide a visible 1-pixel step in the coastline.
-        const steps = [];
-        let junctions = 0;
-        for (const seed of [0, 1, 7, 12345, 99999]) {
-            for (let cy = 0; cy < ROWS - 1; cy++) {
-                for (let cx = 0; cx < COLS - 1; cx++) {
-                    const down = edgeProfile(cx, cy, 'v', seed);
-                    const nextDown = edgeProfile(cx, cy + 1, 'v', seed);
-                    if (down[CELL_PX - 1] !== nextDown[0]) steps.push(`v ${cx},${cy} seed ${seed}`);
-                    const across = edgeProfile(cx, cy, 'h', seed);
-                    const nextAcross = edgeProfile(cx + 1, cy, 'h', seed);
-                    if (across[CELL_PX - 1] !== nextAcross[0]) steps.push(`h ${cx},${cy} seed ${seed}`);
-                    junctions += 2;
-                }
-            }
-        }
-        expect(junctions).toBe(5 * 2 * (COLS - 1) * (ROWS - 1));
-        expect(steps.slice(0, 5), `${steps.length} junctions step`).toEqual([]);
-    });
-
-    it('⭐ uses the whole amplitude, so the coast really wanders', () => {
-        const seen = new Set();
-        for (let cy = 0; cy < ROWS - 1; cy++) {
-            for (const v of edgeProfile(5, cy, 'v', 4242)) seen.add(v);
-            for (const v of edgeProfile(cy, 5, 'h', 4242)) seen.add(v);
-        }
-        expect(Math.min(...seen)).toBe(-edgeAmplitude());
-        expect(Math.max(...seen)).toBe(edgeAmplitude());
-        expect(seen.size).toBeGreaterThanOrEqual(edgeAmplitude() + 2);
-    });
-
-    it('does not give every boundary the same frontier', () => {
-        const shapes = new Set();
-        for (let cy = 0; cy < ROWS - 1; cy++) shapes.add(edgeProfile(5, cy, 'v', 4242).join(','));
-        expect(shapes.size).toBeGreaterThan(ROWS / 2);
-    });
-
-    it('is stable, differs between seeds, and keeps the two axes independent', () => {
-        expect(edgeProfile(3, 4, 'v', 77)).toEqual(edgeProfile(3, 4, 'v', 77));
-        expect(edgeProfile(3, 4, 'v', 77)).not.toEqual(edgeProfile(3, 4, 'v', 78));
-        expect(edgeProfile(3, 4, 'v', 77)).not.toEqual(edgeProfile(3, 4, 'h', 77));
-    });
-});
-
-describe('⚠️ Edge strips', () => {
-    const strips = (axis) => edgeStrips(3, 4, axis, 'grass', 'sand', 4242);
-
-    it('come only where two terrains meet', () => {
-        expect(strips('v').length).toBeGreaterThan(0);
-        expect(edgeStrips(3, 4, 'v', 'grass', 'grass', 4242)).toEqual([]);
-    });
-
-    it('⭐ every strip lies inside the cell it is painted into', () => {
-        const outside = [];
-        let strips = 0;
-        for (const axis of ['v', 'h']) {
-            for (let cy = 0; cy < ROWS - 1; cy++) {
-                for (let cx = 0; cx < COLS - 1; cx++) {
-                    for (const s of edgeStrips(cx, cy, axis, 'grass', 'sand', 7)) {
-                        strips++;
-                        const left = s.intoCx * CELL_PX;
-                        const top = s.intoCy * CELL_PX;
-                        if (s.x < left || s.y < top || s.x + s.w > left + CELL_PX || s.y + s.h > top + CELL_PX) {
-                            outside.push(`${cx},${cy}${axis}`);
-                        }
-                    }
-                }
-            }
-        }
-        expect(strips).toBeGreaterThan(10000);
-        expect(outside.slice(0, 5), `${outside.length} strips outside their cell`).toEqual([]);
-    });
-
-    it('paints into the neighbour it takes ground from, never into its own cell', () => {
-        for (const axis of ['v', 'h']) {
-            for (const s of strips(axis)) {
-                const ownCell = s.terrainId === 'grass' ? [3, 4] : (axis === 'v' ? [4, 4] : [3, 5]);
-                expect([s.intoCx, s.intoCy]).not.toEqual(ownCell);
-            }
-        }
-    });
-
-    it('lets each terrain take ground from the other along one boundary', () => {
-        const seen = new Set();
-        for (let cy = 0; cy < ROWS - 1; cy++) {
-            for (const s of edgeStrips(3, cy, 'v', 'grass', 'sand', 99)) seen.add(s.terrainId);
-        }
-        expect([...seen].sort()).toEqual(['grass', 'sand']);
     });
 });
 
@@ -233,9 +123,8 @@ describe('⭐ The pixel map', () => {
     });
 
     it('⭐ rounds a lone cell\'s corners: the ground round it takes them, its middle stays', () => {
-        // The straight strips drew a lone cell as a square with its corners on; the ragged border
-        // eases each cell's share from its middle to its neighbours', so a corner, where the lone
-        // cell has the least share, goes to the ground round it.
+        // The ragged border eases each cell's share from its middle to its neighbours', so a
+        // corner, where the lone cell has the least share, goes to the ground round it.
         const lone = (c, r) => (c % 3 === 1 && r % 3 === 1 ? 'rock' : 'grass');
         let corners = 0;
         let taken = 0;
@@ -263,7 +152,7 @@ describe('⭐ The pixel map', () => {
     });
 });
 
-/** The terrains of the cells round a corner a strip may share with another boundary's strip. */
+/** The terrains of a cell and the eight round it: every ground a ragged border may give its pixels. */
 function cornerTerrains(fill, cx, cy, cols, rows) {
     const out = [];
     for (let dy = -1; dy <= 1; dy++) {
@@ -323,11 +212,10 @@ describe('Distances', () => {
     });
 
     it('⭐ measures exactly, finding edges only in the cells beside a different cell', () => {
-        // The plan's fields look for edges between terrains only in border cells (a strip stops
-        // short of a cell's middle) and walk out from them. Checked against the full two-pass
-        // transform, for every terrain and its complement, at the widest swing the slider allows.
-        // The last two grounds have their beach cut, which rewrites the map under the fields.
-        setTuning('edgeSwing', 0.45);
+        // The plan's fields look for edges between terrains only in border cells (a ragged border
+        // never leaves the cells beside a different one) and walk out from them. Checked against
+        // the full two-pass transform, for every terrain and its complement. The last two grounds
+        // have their beach cut, which rewrites the map under the fields.
         const limit = 30;
         const grounds = [1, 2, 3].map(seed => resolveArtPixels(groundWith(20, 12, patchwork(seed), { seed }), false));
         for (const seed of [4, 5]) {
