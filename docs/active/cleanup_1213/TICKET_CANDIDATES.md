@@ -155,3 +155,82 @@ survey's own check unless it says so.
 - T-316 is done by removal (edge strips); T-391 (two tuner stores) is moot.
 - `docs/active/research/terrain_art_list.md:398` cites removed functions;
   a research harness that sets a removed look number now gets an error.
+
+## Added while building (slice 12, styles, docs and the comment passes)
+
+### Would change what the player sees or reads
+
+- The boot loader's "critical art" pattern names an `icon` folder that
+  matches nothing, so UI icons never hold back the loading screen
+  (`AssetPreloader`, `CRITICAL_RE`).
+- The content audit warns that only one Mythic may be on the mat, and
+  `tokenConstants.js` said rarity gates it; nothing in the engine enforces
+  such a rule. Decide: build the rule or drop the warning.
+- The content audit's "not a currency a Token may mint" message is stale
+  (currency outputs pay nothing), and two finding strings still say
+  "(allowed until the content pack lands)".
+- Ticket ids inside strings a person can read: `SpriteLayer.js:662`
+  ("D-138", a log line) and `lifecycleAudit.js` near 268 ("SP-70").
+- `quests/guidebookText.js` is player text: the writer's file by nature,
+  though it is not on the writer's list.
+
+### Engine and code slips (harmless today)
+
+- `SaveManager.reset` in the browser leaves the slot's backup; no caller.
+- `SettingsManager.get` compares against the string 'undefined'.
+- `DevTools.giveItem` passes an argument `addItem` ignores.
+- `statements.js:418` `blankPayload(APPLIES)` writes the retired
+  `target: 'hero'`.
+- `BoardRunner`'s `cyclesByTokenType` tally is written and never read.
+- `tokenConstants.js:80-87`: the advice on adding a currency is stale.
+
+### Styles
+
+- Ten old colour names in `tailwind.css`'s theme (`--color-bg-tertiary`,
+  `bg-panel`, `bg-card`, `bg-card-hover`, `accent-primary-hover`,
+  `success`, `warning`, `error`, `hp`, `xp`) have no reader in the built
+  stylesheet; removing them removes a root variable, so it was left.
+- The four theme radii (`--radius-sm` to `-xl`) are shadowed by
+  `main.css`; removing them makes Tailwind write its own defaults into the
+  theme layer (the used values stay 4/6/8/12 px). Left.
+- The shared gold filter is written twice, in two files.
+
+### Tests and tooling
+
+- ⚠️ `preview_start` with `dev` from a worktree serves the MAIN checkout,
+  not the worktree (seen 13 Dec: the server returned a file that only
+  `main` has). `TESTING.md`'s "Running the game for verification" should
+  say so; to look at a worktree's game, build it and run
+  `npx vite preview --port <free port> --strictPort` inside the worktree.
+- `DragDropAftermath.test.js:54` calls `dismissAll?.()` on a mock that has
+  it; the `?.` only hides a missing export.
+- Of the 23 catch-up equivalence tests on the counted random stream, one
+  fails when the generator's constant changes; none pins the bench's exact
+  numbers.
+- 14 test files keep an inline alert or registry mock (odd export lists);
+  GrowTime and BuildInPlace can take the shared one-liner once the
+  speed-up branches join.
+- `.dependency-cruiser.cjs`: `CONFIG_KERNEL` lists `skillIdMigration`,
+  which is gone; no rule covers `src/utils` importing `src/i18n`.
+- `OUTPUT_CURRENCIES` still lists gold.
+- knip: 10 unused exports and `esbuild` unlisted; `textSizes.js` is used
+  by tests only; `atlasGroundScene` is imported by the test dashboard.
+- `perfHarness`'s header is stale; Graphviz is not installed, so the
+  dependency graph picture cannot be drawn.
+- The register functions say the UI never calls them; the dev stress page
+  does (`src/ui/dev/perf/stressScenarios.js`).
+
+### Docs out of date
+
+- `TESTING.md` says the CMS imports "about 60 game modules"; it is 92.
+- `GDD.md:2297` and `UI_STYLE.md` near 426 and 445 (item tag mentions).
+- `PERFORMANCE.md`'s walking-enemy cost figures predate the current
+  baseline.
+
+### Comments left because they could not be checked
+
+- `GameClock.js:5` ("~22 s per 24 h"), `Respawn.js:73` (the bridge
+  warning), `Charges.js:51`, "the Dock" in `Flags.js:867`, `BoardState`
+  and `Atlas.js:41`, `TerrainMap.js:243` ("Stone art to come"),
+  `statementText.js:940` (a parked design note),
+  `InventoryManager.js:344-347`, `StarterTools.js:21-30`.
