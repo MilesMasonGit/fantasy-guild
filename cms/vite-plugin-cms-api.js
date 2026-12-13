@@ -14,6 +14,18 @@ import { loadGameData, writeSync } from './gameData.js';
 /** Whether a request comes from a page on this machine (the game's dev server, on any port). */
 const LOCAL_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/;
 
+/** The picture types served from the game's folders by extension; anything else goes as plain bytes. */
+const IMAGE_TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
+
+/** Stream a file on disk as the response; false when there is no such file, so the request carries on. */
+function serveFile(res, filePath, cacheControl) {
+  if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) return false;
+  res.setHeader('Content-Type', IMAGE_TYPES[path.extname(filePath).toLowerCase()] || 'application/octet-stream');
+  res.setHeader('Cache-Control', cacheControl);
+  fs.createReadStream(filePath).pipe(res);
+  return true;
+}
+
 /** Read a request's whole body as JSON. */
 function readJson(req, onBody, onError) {
   let body = '';
@@ -242,42 +254,10 @@ export default function cmsFileApi({ inboxDir, paletteInboxDir, palettesDir, dat
         }
 
         // Serve static assets from project root public/assets folder if requested in CMS
-        if (url.startsWith('/assets/')) {
-          const filePath = path.join(projectRoot, 'public', url);
-          if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
-            const ext = path.extname(filePath).toLowerCase();
-            let contentType = 'application/octet-stream';
-            if (ext === '.png') contentType = 'image/png';
-            else if (ext === '.jpg' || ext === '.jpeg') contentType = 'image/jpeg';
-            else if (ext === '.gif') contentType = 'image/gif';
-            else if (ext === '.svg') contentType = 'image/svg+xml';
-            else if (ext === '.webp') contentType = 'image/webp';
-            
-            res.setHeader('Content-Type', contentType);
-            res.setHeader('Cache-Control', 'public, max-age=3600');
-            fs.createReadStream(filePath).pipe(res);
-            return;
-          }
-        }
+        if (url.startsWith('/assets/') && serveFile(res, path.join(projectRoot, 'public', url), 'public, max-age=3600')) return;
 
         // Serve raw_assets from project root raw_assets folder if requested in CMS
-        if (url.startsWith('/raw_assets/')) {
-          const filePath = path.join(projectRoot, url);
-          if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
-            const ext = path.extname(filePath).toLowerCase();
-            let contentType = 'application/octet-stream';
-            if (ext === '.png') contentType = 'image/png';
-            else if (ext === '.jpg' || ext === '.jpeg') contentType = 'image/jpeg';
-            else if (ext === '.gif') contentType = 'image/gif';
-            else if (ext === '.svg') contentType = 'image/svg+xml';
-            else if (ext === '.webp') contentType = 'image/webp';
-            
-            res.setHeader('Content-Type', contentType);
-            res.setHeader('Cache-Control', 'no-cache');
-            fs.createReadStream(filePath).pipe(res);
-            return;
-          }
-        }
+        if (url.startsWith('/raw_assets/') && serveFile(res, path.join(projectRoot, url), 'no-cache')) return;
 
         // GET /api/animation-runs (List all candidate and staging animation runs)
         if (req.method === 'GET' && url === '/api/animation-runs') {
