@@ -150,11 +150,11 @@ describe('a save with more kinds in a tab than it holds', () => {
         state.inventory.maxSlots = 64 + 3 * 32;
         state.inventory.maxTabs = 1 + tabRanks;
         state.inventory.groupOrder = ['default-loot'];
-        state.inventory.groupDefs = { 'default-loot': { id: 'default-loot', title: 'Loot', isCustom: false, orderedItems: [] } };
+        state.inventory.groupDefs = { 'default-loot': { id: 'default-loot', title: 'Loot', orderedItems: [] } };
         for (let t = 2; t <= 1 + tabRanks; t++) {
             const id = `bank-tab-${t}`;
             state.inventory.groupOrder.push(id);
-            state.inventory.groupDefs[id] = { id, title: `Tab ${t}`, isCustom: false, orderedItems: [] };
+            state.inventory.groupDefs[id] = { id, title: `Tab ${t}`, orderedItems: [] };
         }
         state.inventory.items = {};
         for (let i = 0; i < kinds; i++) state.inventory.items[kind(i)] = { quantity: i + 1, dur: null };

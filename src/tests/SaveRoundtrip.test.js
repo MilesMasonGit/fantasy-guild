@@ -9,7 +9,7 @@ import { registerItems } from '../config/registries/itemRegistry.js';
 import { registerEffects } from '../config/registries/effectRegistry.js';
 import { makeStatement, KEYWORD } from '../systems/effects/statements.js';
 import { EFFECT_TYPES } from '../systems/effects/constants.js';
-import { migrateState, IncompatibleSaveError, RETIRED_SECTIONS, RETIRED_FIELDS } from '../systems/core/SaveMigration.js';
+import { migrateState, IncompatibleSaveError } from '../systems/core/SaveMigration.js';
 import { GAME_VERSION, validateSaveData } from '../state/StateSchema.js';
 
 // CR-053: serialization integrity net (review objective 4). Session 7
@@ -142,9 +142,9 @@ describe('Save serialize/migrate roundtrip (CR-053)', () => {
 });
 
 /**
- * ⭐ A save an earlier build of this version wrote still loads: the sections and fields read by
- * nothing are dropped, the ranks of retired upgrade tracks too, and the Tokens on the mat and every
- * other rank are kept.
+ * ⭐ A save an earlier build of this version wrote still loads: the cycles under their old name, a
+ * held mat from the retired arrival fight, a Region with its board, and the Tokens on the mat and
+ * every rank kept.
  */
 describe('A save an earlier build of this version wrote still loads', () => {
     /** The earlier shape, built by hand the way such a save sits in storage. */
@@ -155,22 +155,14 @@ describe('A save an earlier build of this version wrote still loads', () => {
         s.board.tokens = {
             tok_a: { id: 'tok_a', typeId: 'token_oak_forest', x: 400, y: 300, placedAt: 0, usesRemaining: 10, cycleElapsedMs: 0 }
         };
-        s.recruitment = { candidates: [] };
-        s.cards = { idCounter: 1 };
-        s.inventory.slots = { max: 20, used: 0 };
-        s.inventory.maxStack = 1e12;
-        s.inventory.maxStackBonus = 0;
-        s.inventory.groupDefs['default-loot'].isCustom = false;
-        s.progress.unlockedRarities = ['common', 'uncommon'];
-        s.progress.discoveredTasksByBiome = {};
-        s.quests = { active: [], nextQuestAt: null, clockMs: 0 };
-        s.collection.provenance = { token_oak_forest: { item_oak_wood: true } };
-        s.ui.newDiscoveries = { item_oak_wood: true };
+        s.board.arrival = { ids: [], cleared: true, waiting: [] };
+        delete s.collection.cyclesByTokenType;
+        s.collection.cardUseCounts = { token_oak_forest: 3 };
         s.atlas.regions = {
-            region_1: { id: 'region_1', kind: 'starter', settledAt: 0, ingredients: [], board: null },
+            region_1: { id: 'region_1', kind: 'starter', ingredients: [], board: null },
             region_2: {
-                id: 'region_2', kind: 'settled', rules: [{ id: 'old_rule' }], archived: true, biome: { forest: 1 }, ingredients: [],
-                board: { tokens: { tok_a: { id: 'tok_a', typeId: 'token_oak_forest', biome: 'forest' } } }
+                id: 'region_2', kind: 'settled', biome: { forest: 1 }, ingredients: [],
+                board: { tokens: { tok_a: { id: 'tok_a', typeId: 'token_oak_forest' } } }
             }
         };
         s.progress.guildUpgrades = { roster_size: 2 };
@@ -181,26 +173,10 @@ describe('A save an earlier build of this version wrote still loads', () => {
         const data = oldSave();
         const migrated = migrateState(data.state, data.version);
         expect(validateSaveData({ version: GAME_VERSION, state: migrated }).errors).toEqual([]);
-        const { cards: _cards, ...withoutCards } = migrated;
-        expect(validateSaveData({ version: GAME_VERSION, state: withoutCards }).errors).toEqual([]);
-    });
-
-    it('drops every retired section and field', () => {
-        const data = oldSave();
-        const migrated = migrateState(data.state, data.version);
-        for (const key of RETIRED_SECTIONS) expect(migrated).not.toHaveProperty(key);
-        for (const [key, fields] of Object.entries(RETIRED_FIELDS)) {
-            for (const f of fields) expect(migrated[key], `${key}.${f}`).not.toHaveProperty(f);
-        }
-        expect(migrated.inventory.groupDefs['default-loot']).not.toHaveProperty('isCustom');
-        expect(migrated.atlas.regions.region_1).not.toHaveProperty('settledAt');
-        expect(migrated.atlas.regions.region_1.ingredients).toEqual([]);
-        const settled = migrated.atlas.regions.region_2;
-        expect(settled).not.toHaveProperty('rules');
-        expect(settled).not.toHaveProperty('archived');
-        expect(settled.biome).toEqual({ forest: 1 });
-        expect(settled.board.tokens.tok_a).not.toHaveProperty('biome');
-        expect(settled.board.tokens.tok_a.typeId).toBe('token_oak_forest');
+        expect(migrated).not.toHaveProperty('cards');
+        expect(migrated.progress.guildUpgrades).toEqual({ roster_size: 2 });
+        expect(migrated.atlas.regions.region_2.biome).toEqual({ forest: 1 });
+        expect(migrated.atlas.regions.region_2.board.tokens.tok_a.typeId).toBe('token_oak_forest');
     });
 
     it('keeps the Tokens on the mat exactly as they were', () => {
@@ -209,31 +185,21 @@ describe('A save an earlier build of this version wrote still loads', () => {
         expect(migrated.board.tokens.tok_a).toEqual(data.state.board.tokens.tok_a);
     });
 
-    it('⭐ drops the retired Scouting Flags radius bonus silently (brief 260 O2)', async () => {
-        const data = oldSave();
-        data.state.progress.flagRadiusBonus = 120;
-        const migrated = migrateState(data.state, data.version);
-        expect(migrated.progress).not.toHaveProperty('flagRadiusBonus');
-        expect(validateSaveData({ version: GAME_VERSION, state: migrated }).errors).toEqual([]);
-        // And loaded, nothing brings it back.
-        loadSavedState(migrated);
-        expect(GameState.state.progress).not.toHaveProperty('flagRadiusBonus');
-    });
-
     it('does not mutate the save handed to it', () => {
         const data = oldSave();
         const before = JSON.stringify(data.state);
-        migrateState(data.state, data.version);
+        const migrated = migrateState(data.state, data.version);
+        expect(migrated.collection.cyclesByTokenType).toEqual({ token_oak_forest: 3 });
+        expect(migrated.board).not.toHaveProperty('arrival');
         expect(JSON.stringify(data.state)).toBe(before);
     });
 
-    it('loads into a live game, and nothing brings the retired fields back', async () => {
+    it('loads into a live game', async () => {
         const data = oldSave();
         loadSavedState(migrateState(data.state, data.version));
         expect(GameState.state.board.tokens.tok_a.typeId).toBe('token_oak_forest');
         expect(GameState.state).not.toHaveProperty('cards');
-        expect(GameState.state).not.toHaveProperty('quests');
-        expect(GameState.serialize().state.inventory).not.toHaveProperty('maxStackBonus');
+        expect(GameState.serialize().state.collection).not.toHaveProperty('cardUseCounts');
     });
 });
 

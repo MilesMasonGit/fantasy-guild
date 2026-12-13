@@ -53,9 +53,6 @@ export function createEmptyBoard() {
         // 1 once `Groves.attachUntethered` has run on this board: an older save's
         // trees have joined the Forest in their reach. 0 reads as not yet.
         groveTethers: 0,
-        // `migrateState` drops an older save's `tokenBank`, `tray`, `nextTrayZ`,
-        // `tokenBankSlots`, `tokenTabsUnlocked` and `tokenGroups`: Tokens live
-        // on the mat.
 
         // No ground on the board: a Region's ground is its stored cell map
         // (`region.terrain`), drawn by `TerrainCanvas`.
@@ -177,9 +174,7 @@ export const INITIAL_STATE = {
 
 
     // === Collection ===
-    // Discovery and statistics. An older save may still carry the retired
-    // card-ownership fields (binders, playsets, packs…); `migrateState` only
-    // back-fills missing keys, so they ride along unread.
+    // Discovery and statistics.
     collection: {
         discoveredItems: {},     // { [itemId]: true }
         discoveredEnemies: {},   // { [enemyId]: true }

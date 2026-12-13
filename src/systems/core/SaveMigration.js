@@ -70,8 +70,6 @@ export function migrateState(state, savedVersion) {
         migrated[key] = section;
     }
 
-    // Retired sections and fields, read by nothing, are dropped, not kept.
-    migrated = withoutRetiredFields(migrated);
     // Retired arrival fight: a held mat lets go, its enemies stay as ones tied to no camp.
     migrated = withoutHeldMats(migrated);
 
@@ -203,80 +201,6 @@ export function withRenamedFields(state) {
         out = { ...out, [key]: kept };
     }
     return out;
-}
-
-/**
- * Retired top-level sections a save of this version may still carry: hero recruitment, cards, and
- * the bounties' clock.
- */
-export const RETIRED_SECTIONS = Object.freeze(['recruitment', 'cards', 'quests']);
-
-/**
- * Retired fields a save of this version may still carry, by section: the inert Bank slot count and
- * stack caps, the Scouting Flags radius bonus, rarities and per-biome tasks, which Token or enemy
- * produced an item, and the item ids marked New!.
- */
-export const RETIRED_FIELDS = Object.freeze({
-    inventory: Object.freeze(['slots', 'maxStack', 'maxStackBonus']),
-    progress: Object.freeze(['flagRadiusBonus', 'unlockedRarities', 'discoveredTasksByBiome']),
-    collection: Object.freeze(['provenance']),
-    ui: Object.freeze(['newDiscoveries'])
-});
-
-/**
- * A saved state without the retired sections and fields, a Bank tab's `isCustom`, a Region's
- * `settledAt`, `rules` and `archived`, or a Token's `biome`. Returns the same object when nothing
- * needed changing.
- */
-export function withoutRetiredFields(state) {
-    let out = state;
-    const edit = () => (out === state ? (out = { ...state }) : out);
-    for (const key of RETIRED_SECTIONS) {
-        if (key in out) delete edit()[key];
-    }
-    for (const [key, fields] of Object.entries(RETIRED_FIELDS)) {
-        const section = out[key];
-        if (!isPlainObject(section) || !fields.some(f => f in section)) continue;
-        const kept = { ...section };
-        for (const f of fields) delete kept[f];
-        edit()[key] = kept;
-    }
-    const defs = out.inventory?.groupDefs;
-    if (isPlainObject(defs) && Object.values(defs).some(d => isPlainObject(d) && 'isCustom' in d)) {
-        const next = {};
-        for (const [id, d] of Object.entries(defs)) next[id] = withoutKey(d, 'isCustom');
-        edit().inventory = { ...out.inventory, groupDefs: next };
-    }
-    const regions = out.atlas?.regions;
-    const staleRegion = (r) => isPlainObject(r) && (RETIRED_REGION_FIELDS.some(f => f in r) || hasTokenBiome(r.board));
-    if (isPlainObject(regions) && Object.values(regions).some(staleRegion)) {
-        const next = {};
-        for (const [id, r] of Object.entries(regions)) {
-            if (!isPlainObject(r)) { next[id] = r; continue; }
-            let kept = r;
-            for (const f of RETIRED_REGION_FIELDS) kept = withoutKey(kept, f);
-            next[id] = isPlainObject(kept.board) ? { ...kept, board: boardWithoutTokenBiome(kept.board) } : kept;
-        }
-        edit().atlas = { ...out.atlas, regions: next };
-    }
-    if (hasTokenBiome(out.board)) edit().board = boardWithoutTokenBiome(out.board);
-    return out;
-}
-
-/** A Region's own retired fields (its Token biome weights, `biome`, stay: the event clock reads them). */
-const RETIRED_REGION_FIELDS = Object.freeze(['settledAt', 'rules', 'archived']);
-
-function hasTokenBiome(board) {
-    const tokens = board?.tokens;
-    return isPlainObject(tokens) && Object.values(tokens).some(t => isPlainObject(t) && 'biome' in t);
-}
-
-/** A board whose Tokens carry no `biome`, or the same board when none does. */
-function boardWithoutTokenBiome(board) {
-    if (!hasTokenBiome(board)) return board;
-    const tokens = {};
-    for (const [id, t] of Object.entries(board.tokens)) tokens[id] = withoutKey(t, 'biome');
-    return { ...board, tokens };
 }
 
 /** `obj` without `key`, or the same object when it has none. */

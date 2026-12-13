@@ -106,10 +106,8 @@ describe('the save', () => {
         expect(migrated.collection.discoveredItems).toEqual({ item_coal: true });
     });
 
-    it('an older save drops the retired provenance and New! maps, keeping the rest', () => {
+    it('a save keeps what it found and its pinned stubs; no provenance or New! map comes back', () => {
         const old = JSON.parse(JSON.stringify(INITIAL_STATE));
-        old.collection.provenance = { token_goblin: { item_coal: true } };
-        old.ui.newDiscoveries = { item_coal: true };
         old.collection.discoveredItems = { item_coal: true };
         old.ui.pinnedStubs = [{ itemId: 'item_coal', added: 1, removed: 0 }];
         const migrated = migrateState(old, GAME_VERSION);
