@@ -253,6 +253,7 @@ export default function cmsFileApi({ inboxDir, paletteInboxDir, palettesDir, dat
           return;
         }
 
+        // Serve static assets from project root public/assets folder if requested in CMS
         if (url.startsWith('/assets/') && serveFile(res, path.join(projectRoot, 'public', url), 'public, max-age=3600')) return;
 
         if (url.startsWith('/raw_assets/') && serveFile(res, path.join(projectRoot, url), 'no-cache')) return;
