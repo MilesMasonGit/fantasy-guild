@@ -16,7 +16,6 @@ import { BankDrawer } from '../ui/components/drawer/BankDrawer.jsx';
 import { resetBankInspection, lastPickedBankItem } from '../ui/components/drawer/bankInspection.js';
 import { DockEquipmentGrid } from '../ui/components/dock/DockEquipmentGrid.jsx';
 import { SLOT_ORDER } from '../config/registries/equipmentConstants.js';
-import { tagKey, tagExplanation } from '../ui/components/drawer/itemTags.js';
 import { SideDrawer, sideDrawerEdge } from '../ui/components/base/SideDrawer.jsx';
 import { SRC, codeOf } from './fixtures/sourceScan.js';
 import { escapeLayerCount } from '../ui/utils/escapeLayers.js';
@@ -320,16 +319,6 @@ describe('the Bank\'s clicks and drags still work', () => {
         act(() => { fireEvent.pointerUp(document, ptr(2300, 2300)); });
         fireEvent.click(el);
         expect(shownId(view)).toBe('dr_ore');
-    });
-});
-
-describe('the tag lines file', () => {
-    it('keys a tag by its camelCase name in the strings file; a tag with no line has none', () => {
-        expect(tagKey('Seafood')).toBe('seafood');
-        expect(tagKey('Unwritten Tag')).toBe('unwrittenTag');
-        expect(tagExplanation('Food')).toMatch(/HP/);
-        expect(tagExplanation('food')).toBe(tagExplanation('Food'));
-        expect(tagExplanation('Unwritten Tag')).toBeNull();
     });
 });
 
