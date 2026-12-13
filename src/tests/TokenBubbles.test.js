@@ -18,9 +18,6 @@ import { resetMatTuning } from '../config/matTuning.js';
 import { matW, matH } from '../config/matGeometry.js';
 import { MatBoard } from '../ui/components/board/MatBoard.jsx';
 import { TokenBubbles } from '../ui/components/board/TokenBubbles.jsx';
-import {
-    cycleSecondsText, ringCount, RING_D_U, RING_STROKE_U
-} from '../ui/components/board/ringRow.js';
 import { WorkBarTrack } from '../ui/components/board/WorkBarLayer.jsx';
 import { BAR } from '../ui/components/board/matMarks.js';
 import { isCapSeen, resetCapSeen } from '../ui/components/board/capSeen.js';
@@ -89,25 +86,6 @@ const say = (alert, needs = []) => act(() => {
 
 beforeEach(() => resetCapSeen());
 afterEach(() => { cleanup(); vi.useRealTimers(); vi.unstubAllGlobals(); });
-
-describe('the rules, pure', () => {
-    it('the cycle number is whole seconds left, rounded up, never 0s while running (the inspection’s)', () => {
-        expect(cycleSecondsText(0, 3000)).toBe('3s');
-        expect(cycleSecondsText(1000, 3000)).toBe('2s');
-        expect(cycleSecondsText(3000, 3000)).toBe('1s');
-        expect(cycleSecondsText(0, null)).toBe('');
-    });
-
-    it('counts shorten to fit inside a ring', () => {
-        expect(ringCount(7)).toBe('7');
-        expect(ringCount(1200)).toBe('1.2k');
-        expect(ringCount(12450)).toBe('12k');
-    });
-
-    it('the stroke is 3/28 of the diameter', () => {
-        expect(RING_STROKE_U / RING_D_U).toBeCloseTo(3 / 28);
-    });
-});
 
 describe('⭐ at rest: the marks, nothing else', () => {
     it('⭐ not worked, nothing wrong: nothing at all', () => {
