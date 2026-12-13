@@ -17,7 +17,7 @@ import { cellMat } from '../systems/world/cellMat.js';
 import { budget } from '../systems/atlas/Budget.js';
 import { layout, SHARE_GROUND_VERSION } from '../systems/atlas/Layout.js';
 import { shippedMat } from '../systems/atlas/layoutInputs.js';
-import { makeGround, rangesOf, squaredDistanceOn, CODE } from '../systems/atlas/GroundMaker.js';
+import { makeGround, rollGround, rangesOf, squaredDistanceOn, CODE } from '../systems/atlas/GroundMaker.js';
 import { coursesOf, stretchesOf, layRivers, barsOf } from '../systems/atlas/RiverWater.js';
 import { decodeFine, fineWaterField, encodeMask, decodeMask, FINE, JOINED_VERSION } from '../systems/atlas/FineGround.js';
 import { decodeTerrain } from '../systems/atlas/TerrainMap.js';
@@ -71,8 +71,18 @@ const seedsOf = (n, salt) => {
     const next = mulberry32(salt);
     return Array.from({ length: n }, () => Math.floor(next() * 4294967296) >>> 0);
 };
-/** Seeds whose place of `biome` has a river. */
-const riverSeeds = (biome, n, salt) => seedsOf(n * 8, salt).filter(s => groundOf(biome, s).rivers).slice(0, n);
+/** The first `n` places of `biome` with a river among `n * 8` seeds, each with its mat, so none is made twice. */
+function riverPlaces(biome, n, salt) {
+    const out = [];
+    for (const seed of seedsOf(n * 8, salt)) {
+        if (out.length === n) break;
+        const g = groundOf(biome, seed);
+        if (g.rivers) out.push({ seed, g });
+    }
+    return out;
+}
+/** Seeds whose coast place rolls a river: the feature is rolled from the seed alone, before any mat is made. */
+const coastRiverSeeds = (n, salt) => seedsOf(n, salt).filter(s => rollGround(BIOME_RECIPES.coast, rangesFor('coast'), s).feature === FEATURE.RIVER);
 const isWet = (code) => code === FINE.SEA || code === FINE.LAKE || code === FINE.SULPHUR;
 
 function feed(h, v) {
@@ -153,8 +163,7 @@ describe('⭐ a river is ordinary water in the place\'s samples and its fine map
     it('its banks wander like a lake\'s at the river\'s own width, never narrower than the least either side', () => {
         // Across the river at each point of its course well inside the land: the width varies along it, and never
         // drops under twice the least (less a sample either side for the lattice).
-        for (const seed of riverSeeds('mountain', 3, 41)) {
-            const g = groundOf('mountain', seed);
+        for (const { seed, g } of riverPlaces('mountain', 3, 41)) {
             const read = readWater(g.rivers);
             const widths = [];
             for (const c of coursesOf(read, RIVER_WATER.spacing)) {
@@ -224,7 +233,7 @@ describe('⭐ stopped where it enters the sea or a lake', () => {
     });
 
     it('on a Coast a river is cut only where it lay in the sea: what the whole course would add (outside its own islands and banks) lies under the sea', () => {
-        const seeds = seedsOf(160, 77).filter(s => groundOf('coast', s).feature === FEATURE.RIVER).slice(0, 4);
+        const seeds = coastRiverSeeds(160, 77).slice(0, 4);
         expect(seeds.length).toBe(4);
         expect(BIOME_RECIPES.coast.form).toBe(WATER_FORM.SEA);
         for (const seed of seeds) {
@@ -329,8 +338,7 @@ describe('⭐ a river\'s character: mouths, a delta at the sea, pools and narrow
         let pools = 0;
         let islands = 0;
         let parted = 0;
-        for (const [biome, seed] of [...riverSeeds('mountain', 4, 3).map(s => ['mountain', s]), ...riverSeeds('meadow', 4, 5).map(s => ['meadow', s])]) {
-            const g = groundOf(biome, seed);
+        for (const { g } of [...riverPlaces('mountain', 4, 3), ...riverPlaces('meadow', 4, 5)]) {
             const read = readWater(g.rivers);
             const widths = [];
             for (const c of coursesOf(read, RIVER_WATER.spacing)) {
@@ -375,7 +383,7 @@ describe('⭐ a river\'s character: mouths, a delta at the sea, pools and narrow
     it('the character is laid before the water\'s last fit: places whose rivers widen into the sea keep their water share', () => {
         const ranges = rangesFor('coast');
         let n = 0;
-        for (const seed of seedsOf(240, 91).filter(s => groundOf('coast', s).feature === FEATURE.RIVER).slice(0, 10)) {
+        for (const seed of coastRiverSeeds(240, 91).slice(0, 10)) {
             const g = groundOf('coast', seed);
             const water = 100 * g.counts.water / (g.cols * g.rows);
             expect(water, `coast ${seed}`).toBeGreaterThanOrEqual(ranges.water[0] - 0.5);
@@ -408,7 +416,7 @@ describe('⭐ the water\'s field is measured to the nearest land: no shore runs 
     });
 
     it('a new place\'s ground is drawn with the joined field', () => {
-        const region = sharePlace('coast', seedsOf(160, 77).find(s => groundOf('coast', s).feature === FEATURE.RIVER));
+        const region = sharePlace('coast', coastRiverSeeds(160, 77)[0]);
         const ground = regionGround(region, MAT, { biomes: builtIn });
         const fine = decodeFine(region.terrain.fine);
         expect(Array.from(ground.fine.field.f)).toEqual(Array.from(fineWaterField(fine, { joined: true }).f));
