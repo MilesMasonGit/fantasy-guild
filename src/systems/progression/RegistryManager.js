@@ -4,15 +4,9 @@ import { logger } from '../../utils/Logger.js';
 import { getItem } from '../../config/registries/itemRegistry.js';
 import { ENGINE_EVENTS } from '../core/engineEvents.js';
 
-/**
- * RegistryManager - discoveries and lifetime item counts.
- */
+/** RegistryManager: discoveries and lifetime item counts. */
 export const RegistryManager = {
-    /**
-     * Records that an item has been gained and updates discovery/lifetime stats.
-     * @param {string} itemId 
-     * @param {number} amount 
-     */
+    /** Note an item gained: its discovery and its lifetime count. */
     recordItemGain(itemId, amount = 1) {
         if (!itemId || !GameState.state) return;
         

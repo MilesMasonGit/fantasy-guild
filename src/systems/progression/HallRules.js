@@ -1,4 +1,4 @@
-// the Guild Hall's stars: their rules held guild-wide while their ranks are
+// the Guild Hall's stars: their rules held guild-wide while their ranks are held
 
 import { GameState } from '../../state/GameState.js';
 import { EventBus } from '../core/EventBus.js';

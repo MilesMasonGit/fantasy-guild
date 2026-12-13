@@ -1,5 +1,3 @@
-// the progression ledger's engines: when each entry is first reachable (reach) and what a made item costs to its origins (tree)
-
 import { isPlanned, planOf, tierLabel, tierLevelsOf, tierLevelAt } from './plan.js';
 import { materialsOfToken } from '../../world/materials.js';
 import { chanceText } from '../../../utils/Formatters.js';
@@ -192,8 +190,6 @@ export const LEDGER_ENGINE_TEXT = Object.freeze({
     rungWedge: (line, ring, tier) => `${line} ring ${ring}, ${tier}`
 });
 
-// ── keys ────────────────────────────────────────────────────────────────────────────────────────
-
 export const itemKey = (id) => `item:${id}`;
 export const tokenKey = (id) => `token:${id}`;
 export const recipeKey = (id) => `recipe:${id}`;
@@ -217,13 +213,11 @@ export function parseKey(key) {
     return { kind: key.slice(0, at), id: key.slice(at + 1) };
 }
 
-// ── the world ───────────────────────────────────────────────────────────────────────────────────
-
 const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 const list = (v) => (Array.isArray(v) ? v.filter(Boolean) : []);
 const finite = (n, fallback) => (Number.isFinite(n) ? n : fallback);
 const text = (v) => (typeof v === 'string' && v ? v : null);
-/** A price's coins on its rule, `{ coins }`, only when it asks some: a rule asking none is as it always was. */
+/** A price's coins on its rule, `{ coins }`, only when it asks some: a rule asking none has no `coins` field. */
 const coinsField = (coins) => (coins > 0 ? { coins } : {});
 
 /** A collection (a list or an object) as an object keyed by each record's id, or its list place / key. */
@@ -304,8 +298,8 @@ export function isOneOff(def) {
  * floor, gates: [{ skill, level }], cycleMs, rollMs, inputs: [{ key, quantity }], passive, oneOff, repeatable }`,
  * a catch's `pool: { tool, bait }`, a theft's `hideout` (the Hideout's key; `via` is the camp), `lastResort`
  * on a way reach takes only for what nothing else reaches ({@link computeReach}), and `coins` on a price that asks coins beside its items (a Shop
- * Token's, a Guild Hall star's first rank, settling a ring: absent when it asks none, so a rule
- * without coins is exactly as it was). A give's `min` and `max` are its amount as the card shows it (where
+ * Token's, a Guild Hall star's first rank, settling a ring; absent when it asks none). A give's
+ * `min` and `max` are its amount as the card shows it (where
  * known), `rare` marks a rare drop table's entry; the engines read neither.
  * `oneOff` marks the work of a one-off find (a chest the world places); `repeatable` work that keeps
  * rolling (not a one-off find, nor the work of a Token that wears out for good); `rollMs` the time
@@ -756,9 +750,9 @@ export function buildWorld(content = {}, { tierLevels = null } = {}) {
         const gives = [...toolNeeds].filter(([, need]) => toolMeets(tool, need)).map(([key]) => ({ key, chance: 1 }));
         if (gives.length) add({ id: `hold:${id}`, how: HOW.HOLD, via: itemKey(id), needs: [itemKey(id)], gives });
     }
-    // A one-off find: a Token that wears out for good, which only a map or a modifier places, or only
-    // some worlds hold. Its work is there once, by chance, so reach keeps it on the side
-    // rather than as a way in. One every world places for sure is had, however soon it wears out.
+    // A one-off find: a Token that wears out for good and that only some worlds place, by luck. Its
+    // work is there once, by chance, so reach keeps it on the side rather than as a way in. One every
+    // world places for sure is had, however soon it wears out.
     const placedBy = new Map();
     for (const rule of rules) {
         for (const give of rule.gives) {
@@ -783,8 +777,6 @@ export function buildWorld(content = {}, { tierLevels = null } = {}) {
 
     return { items, tokens, recipes, rules, names, planned, worldTables: tables, ringStars, spots, rungs, ringRungs, tierLevels: levels, groves };
 }
-
-// ── fishing spots ───────────────────────────────────────────────────────────────────────────────
 
 /** A spot pool's place in words, for its key's name: "Fishing Spot, coast". */
 function spotPoolName(name, pool) {
@@ -1039,7 +1031,7 @@ export const rungWedgeKey = (line, ring, rung) => `${wedgeKey(line, ring)}:${run
  * which the World plan reads by rung. A camp of a later rung than its ring (iron-age enemies in ring
  * 1) stands on the ring's own place, floored at its rung, since a camp falls in any cell of its kit
  * and its cell is settled as its main origin says. With no rungs known (the game's data) every ring
- * is one rung, exactly as before.
+ * is one rung.
  *
  * ⚠️ Which wedge a seed puts a key origin, a camp or an extra in is the seed's: it is
  * placed through every wedge that may hold it, those whose tables list work by that ring first, then
@@ -1155,8 +1147,6 @@ function worldRules(tables, { add, names, placeable, ringNeeds = () => [], rungs
         }
     }
 }
-
-// ── reach ───────────────────────────────────────────────────────────────────────────────────────
 
 /** Reach values compare tier first, then steady before rare before luck, then the lower level gate, then the shorter path. */
 function better(a, b) {
@@ -1376,8 +1366,8 @@ export function oneOffFindOf(reach, key) {
 /**
  * The chain that first reaches a key, from it back to an origin: each step the thing reached, how,
  * and the gates and chance of the rule that reached it. Follows each rule's `via` (the Token that
- * works or drops it, the recipe that makes it, the station or Foundation a recipe runs on, the map
- * that writes it), or its `pathVia` where it has one (a fishing spot's catch: the spot standing
+ * works or drops it, the recipe that makes it, the station or Foundation a recipe runs on, the world
+ * place that holds it), or its `pathVia` where it has one (a fishing spot's catch: the spot standing
  * where that pool is fished, whose place says where it came).
  *
  * @returns {{key, name, how, via, tier, chance, maybe, gates}[]}
@@ -1428,8 +1418,6 @@ export function describePath(reach, key, { luckBelow = LUCK_BELOW } = {}) {
     const start = last && !last.via ? `${LEDGER_ENGINE_TEXT.how[last.how]}${stepDetail(last, luckBelow)}` : null;
     return start ? `${parts.join(' ← ')} ← ${start}` : parts.join(' ← ');
 }
-
-// ── trees ───────────────────────────────────────────────────────────────────────────────────────
 
 /** The rules a tree may follow: ones that make an item over a cycle. */
 const PRODUCING = new Set([HOW.WORK, HOW.CATCH, HOW.DROP, HOW.CRAFT, HOW.TRICKLE, HOW.UPGRADE, HOW.USE]);
