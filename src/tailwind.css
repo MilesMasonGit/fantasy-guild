@@ -54,30 +54,14 @@
   /* Orange-tinted red for Health */
   --color-gi-warning: #ffb300;
   /* Yellow-orange for Warnings */
-  --color-gi-info: #3b9eff;
-  /* Blue for "idle / nothing wrong" — the fourth Hero Dock status pip.
-     The intent palette has blues, but those name CARD TYPES; a hero's
-     status is a different vocabulary and must not drift with them. */
   --color-gi-gold: #fbbf24;
   /* Warm fantasy gold/amber for Gold, Currency, Valuables & Purchases */
   --color-gi-gold-pale: #fde68a;
   /* The second gold of the gear alert's two-step outline */
 
-  /* Colors - Intent Palette (Muted) */
-  --color-gi-intent-combat: #8b3535;
-  --color-gi-intent-task: #355a8b;
-  --color-gi-intent-project: #6b5a45;
-  --color-gi-intent-blueprint: #7fa8b5;
-  --color-gi-intent-artifact: #6b358b;
-  --color-gi-intent-area: #b59a35;
-  --color-gi-intent-item: #737373;
-  --color-gi-intent-enemy: #ff2d55;
-
   /* Colors - Brand Interactive (Monochrome Matte) */
   --color-gi-primary: #ffffff;
   /* Pure white for primary actions */
-  --color-gi-primary-text: #000000;
-  /* Black text for white buttons */
   --color-gi-accent: #a3a3a3;
   /* Neutral grey for secondary accents */
 
@@ -103,10 +87,8 @@
   /* The pixel frames' one line colour (the drawn pixels of u_frame_chamfer.png and u_frame_studs.png),
      for the kit's small pieces drawn in CSS: tile edges, toggles, boxes for typing. */
   --color-ui-frame: #977316;
-  /* Words on the book's parchment (the Encyclopedia's chart): dark ink, and the red meaning in a
-     deeper red that reads on paper. Not new meanings: the same red, the page's text colour. */
+  /* Words on the book's parchment (the Encyclopedia's chart): dark ink, the page's text colour. */
   --color-ui-ink: #3b2614;
-  --color-ui-ink-red: #c8102e;
 
   /* Legacy Colors (Mapped to new GI Typography truth) */
   --color-bg-primary: var(--color-gi-base);
@@ -136,26 +118,6 @@
   /* The see-through dark strip behind a name, the work bar and round a reach dot (look A). */
   --color-mat-backing: rgba(10, 8, 6, 0.58);
 
-  --color-task: #6090c0;
-  --color-recipe: #50a060;
-  --color-explore: #c09040;
-  --color-combat: #c05050;
-  --color-recruit: #9060b0;
-  --color-area: #509090;
-
-  /* Skill Colors */
-  --color-industry: #fb923c;
-  --color-nature: #4ade80;
-  --color-nautical: #60a5fa;
-  --color-crafting: #f472b6;
-  --color-culinary: #4ade80;
-  --color-crime: #c084fc;
-  --color-occult: #c084fc;
-  --color-science: #60a5fa;
-
-  --color-glass-dark: rgba(20, 25, 35, 0.4);
-  --color-glass-light: rgba(245, 240, 220, 0.85);
-
   /* Fonts */
   --font-silkscreen: "Silkscreen", cursive;
   --font-silkpixel: "SilkPixel", "Pixelify Sans", monospace;
@@ -169,15 +131,8 @@
      size setting overrides them on <html>; a copy here would lose to both. */
 
   /* Size-Based Text Outlines (User Specified) */
-  --shadow-outline-1: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
   --shadow-outline-2: 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000,
     2px 0px 0 #000, -2px 0px 0 #000, 0px 2px 0 #000, 0px -2px 0 #000;
-  --shadow-outline-3: 3px 3px 0 #000, -3px -3px 0 #000, 3px -3px 0 #000, -3px 3px 0 #000,
-    3px 0px 0 #000, -3px 0px 0 #000, 0px 3px 0 #000, 0px -3px 0 #000,
-    2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000;
-  --shadow-outline-4: 4px 4px 0 #000, -4px -4px 0 #000, 4px -4px 0 #000, -4px 4px 0 #000,
-    4px 0px 0 #000, -4px 0px 0 #000, 0px 4px 0 #000, 0px -4px 0 #000,
-    3px 3px 0 #000, -3px -3px 0 #000, 3px -3px 0 #000, -3px 3px 0 #000;
 
   /* Radius */
   --radius-sm: 4px;
@@ -306,54 +261,6 @@
   .ui-pixel-edge:is(:hover, :focus-within):not(:disabled, [aria-disabled="true"]) { border-color: var(--color-ui-white); }
 }
 
-/* Loot flying out (D-40, D-235, UI §5 "loot has mass").
- *
- * A Map burst is the game's headline reward beat (D-142) but yields only 3–6
- * things (D-167), so **the spectacle rests on presentation rather than volume**.
- * This curve is the first lever if a burst reads as flat — not the drop count.
- *
- * ## What changed, and why the old version was wrong twice
- * This used to animate the sprite **in place**: it grew from 20% to full size
- * with a bounce, at its destination. Two problems.
- *
- * 1. **There was no travel.** `SpriteLayer.scatterFrom()` computed the landing
- *    point 1–2 tiles from the source and threw the origin away, so loot
- *    materialised where it was going. The arc the docs described never existed.
- * 2. **The scale resampled the art.** 0.2 → 1.18 → 0.92 → 1 are all fractional
- *    multiples of a pixel-art sprite, which is the softening D-216 exists to
- *    prevent. Loot was the last place in the game still doing it.
- *
- * **The sprite is now exactly the same size in flight as it is at rest** — no
- * scale at any point. `--gi-fx` / `--gi-fy` carry the offset from the landing
- * point back to where it came from; the midpoint lifts it clear of the ground so
- * the path reads as a throw rather than a slide.
- */
-
-/* Items hover, Tokens rest (D-221).
- *
- * This replaces the ring that used to mark a floor sprite as a draggable Token.
- * It is not a convention the player has to learn — it is what each thing IS.
- * UI §6 already calls items "floating sprites above the grid" that "occupy no
- * tile" (D-40): an item hovers because it is never going to be part of the
- * board, and a Token rests on its contact shadow because resting on the board is
- * the whole point of a Token.
- *
- * A replacement cue was REQUIRED rather than optional: D-158 gives the two kinds
- * different gestures, and D-217 draws both at 64px, so size cannot tell them
- * apart.
- *
- * Applied to the sprite's IMAGE, never its button. `lootBob.js` writes it on the
- * sprite clock. ⚠️ Not a CSS animation: that is a composited layer per pile, and
- * more for what is drawn after it.
- *
- * ⚠️ Reduced motion must NOT flatten the two kinds back together, or the item
- * vs Token distinction disappears for anyone who sets it. The bob stops; the
- * RAISED OFFSET AND THE HARD SHADOW STAY (only floating loot has a shadow, so the
- * shadow alone already says "floating"). `lootBob.js` holds it raised, in whole
- * art pixels at the mat's live fit: no rule here, whose fixed px would be a
- * fraction of an art pixel at most fits and draw the item resampled.
- */
-
 /* A Token landing on a tile (D-230).
  *
  * D-143 asks that "placement lands" — a Token set down should feel like it has
@@ -432,14 +339,6 @@
 [data-map-mode] [data-token-protected] [data-token-hit] {
   cursor: not-allowed;
 }
-
-/* Working, said in colour (D-267) — ⭐ now a sharp green OUTLINE, not a glow
- * (Wave 5, owner rulings Z §11, CR3-350). The breathing `gi-glow-active`
- * drop-shadow filter that lived here was the busy mat's biggest graphics cost;
- * the outline is a picture generated from the art (`scripts/spriteFx.mjs`),
- * drawn under the sprite by `PixelArt` and the sheet animators: green working,
- * white hovered or selected, red alert (`spriteOutline.js`). Reduced motion
- * needs nothing special — the outline never moved. */
 
 /* The level-up float over a hero (`LevelUpFloat.jsx`): the old level flashes a one-art-pixel gold
    outline, rolls up to the new one in stepped jumps, and fades at the end of its time. `--lvl-u` is
@@ -835,31 +734,19 @@
 }
 
 /* Connect Tailwind font-size utilities to custom CSS variables for fluid layout control */
-.text-\[6px\], .text-\[7px\], .text-\[8px\], .text-xxs {
-  font-size: var(--font-size-xxs) !important;
-}
-
-.text-\[9px\], .text-\[10px\], .text-xs {
+.text-xs {
   font-size: var(--font-size-xs) !important;
 }
 
-.text-\[11px\], .text-\[12px\], .text-\[13px\], .text-sm {
+.text-\[12px\], .text-sm {
   font-size: var(--font-size-sm) !important;
 }
 
-.text-\[14px\], .text-\[15px\], .text-\[16px\], .text-base {
-  font-size: var(--font-size-base) !important;
-}
-
-.text-\[17px\], .text-\[18px\], .text-\[19px\], .text-lg {
+.text-lg {
   font-size: var(--font-size-lg) !important;
 }
 
-.text-\[20px\], .text-\[21px\], .text-\[22px\], .text-\[23px\], .text-\[24px\], .text-\[25px\], .text-xl {
-  font-size: var(--font-size-xl) !important;
-}
-
-.text-\[32px\], .text-2xl {
+.text-2xl {
   font-size: var(--font-size-2xl) !important;
 }
 
@@ -1155,7 +1042,7 @@ body[data-paused] .gi-name-shimmer::after {
   display: inline;
 }
 
-/* The Guild Hall's own frames: the kit's studs and chamfer shapes drawn in purple (the owner's pick F). */
+/* The Guild Hall's own frames: the kit's studs and chamfer shapes drawn in purple. */
 .ui-frame-studs-purple { border-image-source: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='7' height='7' shape-rendering='crispEdges'><path fill='%237c3aed' d='M0 0h7v1h-7zM0 1h1v1h-1zM2 1h1v1h-1zM4 1h1v1h-1zM6 1h1v1h-1zM0 2h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM6 3h1v1h-1zM0 4h2v1h-2zM5 4h2v1h-2zM0 5h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM0 6h7v1h-7z'/><path fill='%23ddd6fe' d='M1 1h1v1h-1zM5 1h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1z'/><path fill='%230d0a08' d='M3 1h1v1h-1zM2 2h3v1h-3zM1 3h5v1h-5zM2 4h3v1h-3zM3 5h1v1h-1z'/></svg>"); }
 .ui-frame-chamfer-purple { border-image-source: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='7' height='7' shape-rendering='crispEdges'><path fill='%237c3aed' d='M2 0h3v1h-3zM1 1h1v1h-1zM5 1h1v1h-1zM0 2h1v3h-1zM6 2h1v3h-1zM1 5h1v1h-1zM5 5h1v1h-1zM2 6h3v1h-3z'/><path fill='%230d0a08' d='M2 1h3v1h-3zM1 2h5v3h-5zM2 5h3v1h-3z'/></svg>"); }
 

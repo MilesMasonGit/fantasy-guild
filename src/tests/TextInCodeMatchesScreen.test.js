@@ -4,7 +4,8 @@ import { SRC, listFiles, readSource, setScanTimeout } from './fixtures/sourceSca
 
 /**
  * The sizes and fonts written in code are the ones that render. The global rule in
- * `tailwind.css` snaps every `text-[Npx]` from 6 to 13 px onto a Text size step, a remapped size
+ * `tailwind.css` snaps the size classes code uses onto a Text size step, so a small `text-[Npx]`
+ * belongs on a step instead, a remapped size
  * class makes any `md:text-*` beside it dead, and the player's Font Preference
  * (`body[data-font] *`, `main.css`) overrides every font class. So code says the step instead.
  */
