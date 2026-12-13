@@ -1,5 +1,3 @@
-// what a loadout slot says on hover about the dose its hero has under way
-
 import { t } from '../../../i18n/index.js';
 
 /**
