@@ -170,7 +170,7 @@ export function hash32(x, y, salt) {
 }
 
 const corner = (gx, gy, salt) => (hash32(gx, gy, salt) >>> 8) / 16777216;
-const smooth = (t) => t * t * (3 - 2 * t);
+export const smooth = (t) => t * t * (3 - 2 * t);
 
 /** A layer's salt from a record's. */
 const layerSalt = (salt, channel) => hash32(salt | 0, channel, 0x3c6ef372);
@@ -267,7 +267,7 @@ export function noiseAt(x, y, cell, salt) {
 // Paths
 
 /** Chaikin's corner cutting, `k` times: each segment's quarter points, the ends kept. */
-function smoothPath(points, k) {
+export function smoothPath(points, k) {
     let pts = points;
     for (let n = 0; n < k; n++) {
         const q = [pts[0]];
@@ -282,7 +282,7 @@ function smoothPath(points, k) {
     return pts;
 }
 
-const dist = (ax, ay, bx, by) => Math.sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by));
+export const dist = (ax, ay, bx, by) => Math.sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by));
 
 /**
  * `wiggle`: the path smoothed, then each point pushed along the path's normal by a noise read
@@ -1153,7 +1153,7 @@ function seaShape(random, mat, share) {
 
 const round = (v) => Math.round(v);
 const flat = (pts) => pts.flatMap(([x, y]) => [round(x), round(y)]);
-const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
+export const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 
 /**
  * One Region's {@link RIVER_VARIETY}, from its water's salt: hashed, so it takes nothing from the
@@ -1850,8 +1850,8 @@ export function directionSample(random) {
     return [1, 0, 1];
 }
 
-/** A direction from `random`, without trigonometry. */
-function directionOf(random) {
+/** A unit direction from `random`, without trigonometry: `[1, 0]` after 32 misses. */
+export function directionOf(random) {
     const [x, y, l] = directionSample(random);
     return [x / l, y / l];
 }

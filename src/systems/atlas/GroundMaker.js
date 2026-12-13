@@ -1,6 +1,8 @@
 // a place's Grass, Stone and Water from its biome's shares and a seed: big regions in from the edges, wandering edges, water in its named form
 
-import { noiseLayer, hash32, planWater, readWater } from './WaterShapes.js';
+import {
+    noiseLayer, hash32, planWater, readWater, clamp, dist, smooth, smoothPath, directionOf
+} from './WaterShapes.js';
 import { mulberry32 } from './seededRandom.js';
 import { TERRAIN_CELL } from './TerrainMap.js';
 import { coursesOf, layRivers, middlesOf, barsOf } from './RiverWater.js';
@@ -65,9 +67,6 @@ const NO_CLEAR = Object.freeze({ x: -100000, y: -100000, r: 0 });
 const REGION_CELLS = Math.round(REGION_TOKENS * TOKEN_GAP * TOKEN_GAP / (CELL * CELL));
 const BIG = Math.ceil(RECIPE.big.least * REGION_CELLS);
 const cellArea = CELL * CELL;
-const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
-const dist = (ax, ay, bx, by) => Math.sqrt((ax - bx) * (ax - bx) + (ay - by) * (ay - by));
-const smooth = (t) => t * t * (3 - 2 * t);
 
 // ---------------------------------------------------------------------------------------------
 // Random draws
@@ -79,19 +78,7 @@ function rng(seed) {
         between: (lo, hi) => lo + (hi - lo) * next(),
         int: (lo, hi) => lo + Math.min(hi - lo, Math.floor(next() * (hi - lo + 1))),
         pick: (list) => list[Math.min(list.length - 1, Math.floor(next() * list.length))],
-        /** A unit direction by rejection, as `WaterShapes.directionSample`. */
-        dir: () => {
-            for (let k = 0; k < 32; k++) {
-                const x = next() * 2 - 1;
-                const y = next() * 2 - 1;
-                const d = x * x + y * y;
-                if (d > 0.04 && d <= 1) {
-                    const l = Math.sqrt(d);
-                    return [x / l, y / l];
-                }
-            }
-            return [1, 0];
-        },
+        dir: () => directionOf(next),
         weighted: (table) => {
             const entries = Object.entries(table).filter(([, w]) => w > 0);
             if (!entries.length) {
@@ -316,22 +303,6 @@ function buildMaker(MAT) {
                 return [x0 - wide - pad, y0 - wide - pad, x1 + wide + pad, y1 + wide + pad];
             }
         };
-    }
-
-    /** Chaikin's corner cutting, as `WaterShapes.smoothPath`. */
-    function chaikin(points, k) {
-        let pts = points;
-        for (let n = 0; n < k; n++) {
-            const q = [pts[0]];
-            for (let i = 0; i + 1 < pts.length; i++) {
-                const [x1, y1] = pts[i];
-                const [x2, y2] = pts[i + 1];
-                q.push([x1 * 0.75 + x2 * 0.25, y1 * 0.75 + y2 * 0.25], [x1 * 0.25 + x2 * 0.75, y1 * 0.25 + y2 * 0.75]);
-            }
-            q.push(pts[pts.length - 1]);
-            pts = q;
-        }
-        return pts;
     }
 
     // -----------------------------------------------------------------------------------------
@@ -1093,7 +1064,7 @@ function buildMaker(MAT) {
                     ctrl.push(longWay ? [-60 + t * (MAT.w + 120), MAT.h * (0.5 + off) + wob + (t - 0.5) * r.between(-200, 200)]
                         : [MAT.w * (0.5 + off) + wob + (t - 0.5) * r.between(-260, 260), -60 + t * (MAT.h + 120)]);
                 }
-                const line = chaikin(ctrl, 4);
+                const line = smoothPath(ctrl, 4);
                 let wetN = 0;
                 for (const [x, y] of line) if (x >= 0 && y >= 0 && x < MAT.w && y < MAT.h && !isDry(x, y)) wetN++;
                 if (wetN < wettest) {

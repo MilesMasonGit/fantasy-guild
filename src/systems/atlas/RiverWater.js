@@ -1,6 +1,6 @@
 // a river laid into a place's ground as ordinary water: its course, its ragged banks, its mouths, pools and islands
 
-import { noiseLayer, hash32 } from './WaterShapes.js';
+import { noiseLayer, hash32, clamp } from './WaterShapes.js';
 import { mulberry32 } from './seededRandom.js';
 
 /**
@@ -19,7 +19,6 @@ import { mulberry32 } from './seededRandom.js';
  */
 
 const OUT = -1e9;
-const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 
 /**
  * Each river of a read record (`WaterShapes.readWater`) as dense points `{x, y, h, s}` every `spacing` units: `h`
