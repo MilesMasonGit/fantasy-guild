@@ -6,6 +6,7 @@ import {
 import { muteTexels } from './terrain/TerrainSurface.js';
 import { tuning } from './terrain/playmatTuning.js';
 import { logger } from '../../../utils/Logger.js';
+import { decodePixels } from '../../utils/decodePixels.js';
 
 /**
  * The screen pass reads sheet pixels as numbers, so each sheet is decoded to RGBA bytes once, here,
@@ -47,27 +48,6 @@ export function onGroundSheetsReady(fn) {
     return () => listeners.delete(fn);
 }
 
-function decode(path) {
-    return new Promise((resolve) => {
-        if (typeof Image === 'undefined' || typeof document === 'undefined') { resolve(null); return; }
-        const img = new Image();
-        img.onload = () => {
-            try {
-                const canvas = document.createElement('canvas');
-                canvas.width = img.naturalWidth;
-                canvas.height = img.naturalHeight;
-                const ctx = canvas.getContext('2d', { willReadFrequently: true });
-                ctx.drawImage(img, 0, 0);
-                resolve(ctx.getImageData(0, 0, canvas.width, canvas.height).data);
-            } catch {
-                resolve(null);
-            }
-        };
-        img.onerror = () => resolve(null);
-        img.src = path;
-    });
-}
-
 /**
  * Start decoding every sheet, once. Resolves when all have settled; a sheet that will not load
  * draws nothing (and says so once).
@@ -75,7 +55,8 @@ function decode(path) {
 export function loadGroundSheets() {
     if (groundSheetsReady()) return Promise.resolve();
     if (!loading) {
-        loading = Promise.all(groundSheetPaths().map(path => decode(path).then((data) => {
+        loading = Promise.all(groundSheetPaths().map(path => decodePixels(path).then((art) => {
+            const data = art ? art.data : null;
             if (!data && !warned.has(path)) {
                 warned.add(path);
                 logger.warn('Ground', `Could not load ${path}: that ground draws nothing`);
