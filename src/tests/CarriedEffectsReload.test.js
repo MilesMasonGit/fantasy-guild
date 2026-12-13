@@ -5,7 +5,6 @@ import { GAME_VERSION } from '../state/StateSchema.js';
 import * as HeroManager from '../systems/hero/HeroManager.js';
 import * as LiveEffects from '../systems/effects/LiveEffects.js';
 import * as TriggerSystem from '../systems/board/TriggerSystem.js';
-import * as NotificationSystem from '../systems/core/NotificationSystem.js';
 import { migrateState } from '../systems/core/SaveMigration.js';
 import { loadSavedState } from '../systems/core/LoadedState.js';
 import { generateHero } from '../systems/hero/HeroGenerator.js';
@@ -21,8 +20,7 @@ vi.mock('../systems/core/NotificationSystem.js', () => ({
 
 /**
  * An effect a hero carries lasts for the fight, the swing or the work cycle, never for a stretch of
- * game time: timed effects are retired. A carried effect's numbers count again after a load, and an
- * older save still holding a timed one loads with it gone, quietly.
+ * game time: timed effects are retired. A carried effect's numbers count again after a load.
  */
 
 const NOW = 1_800_000_000_000;
@@ -106,55 +104,14 @@ describe('a carried effect on a hero, after a load', () => {
     });
 });
 
-describe('⭐ an older save holding a timed effect loads with it dropped, quietly', () => {
+describe('a save holding carried effects', () => {
     const oldSave = (...instances) => {
         const h = generateHero({ name: 'Old' });
         h.effects = instances;
         return { ...structuredClone(GameState.state), heroes: [h], meta: { ...GameState.state.meta, lastSavedAt: NOW - HOUR } };
     };
-    const effectsAfter = (...instances) => migrateState(oldSave(...instances), GAME_VERSION).heroes[0].effects;
 
-    it('drops one holding the game time it had left', () => {
-        expect(effectsAfter(
-            { effectId: 'tr_nimble', scale: 1, remainingMs: 45_000, sourceId: null },
-            { effectId: 'tr_sturdy', scale: 1, sourceId: null, forCycle: true }
-        )).toEqual([{ effectId: 'tr_sturdy', scale: 1, sourceId: null, forCycle: true }]);
-    });
-
-    it('drops one from before that, holding a wall-clock end', () => {
-        expect(effectsAfter({ effectId: 'tr_nimble', scale: 1, expiresAt: NOW - HOUR + 45_000, sourceId: null })).toEqual([]);
-    });
-
-    it('keeps one carried for the fight as well, losing only its while', () => {
-        expect(effectsAfter(
-            { effectId: 'tr_nimble', scale: 1, expiresAt: Number.MAX_SAFE_INTEGER, sourceId: null, forFight: true, whileLeftMs: 30_000 },
-            { effectId: 'tr_sturdy', scale: 1, expiresAt: Number.MAX_SAFE_INTEGER, sourceId: null, forFight: true, whileUntil: NOW - HOUR + 30_000 }
-        )).toEqual([
-            { effectId: 'tr_nimble', scale: 1, sourceId: null, forFight: true },
-            { effectId: 'tr_sturdy', scale: 1, sourceId: null, forFight: true }
-        ]);
-    });
-
-    it('keeps the never-by-time mark off what lasts for its fight, its cycle or as a status', () => {
-        expect(effectsAfter(
-            { effectId: 'tr_nimble', scale: 1, expiresAt: Number.MAX_SAFE_INTEGER, sourceId: null, forCycle: 'tok_1' },
-            { effectId: 'tr_sturdy', scale: 1, stacks: 2, ticksLeft: 3, expiresAt: Number.MAX_SAFE_INTEGER, forFight: true, sourceId: null }
-        )).toEqual([
-            { effectId: 'tr_nimble', scale: 1, sourceId: null, forCycle: 'tok_1' },
-            { effectId: 'tr_sturdy', scale: 1, stacks: 2, ticksLeft: 3, forFight: true, sourceId: null }
-        ]);
-    });
-
-    it('loads and plays without it, and says nothing about it', () => {
-        loadSavedState(migrateState(oldSave({ effectId: 'tr_nimble', scale: 1, remainingMs: 45_000, sourceId: null }), GAME_VERSION));
-        expect(carried()).toEqual([]);
-        expect(dodge()).toBe(0);
-        ticks(3);
-        expect(carried()).toEqual([]);
-        for (const say of ['notify', 'warning', 'info', 'success', 'error']) expect(NotificationSystem[say]).not.toHaveBeenCalled();
-    });
-
-    it('leaves a save with nothing timed exactly as it was', () => {
+    it('loads with its heroes exactly as they were', () => {
         const state = oldSave({ effectId: 'tr_sturdy', scale: 1, sourceId: null, forCycle: true });
         const heroes = state.heroes;
         expect(migrateState(state, GAME_VERSION).heroes).toBe(heroes);

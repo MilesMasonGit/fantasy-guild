@@ -417,12 +417,10 @@ describe('⭐ the lessons survive a save, a catch-up, a reload and travel', () =
 });
 
 describe('an older save', () => {
-    it('loads with no lessons to give, and without the retired quest sections', () => {
+    it('without the guide section, loads with no lessons to give', () => {
         const old = structuredClone(INITIAL_STATE);
         delete old.guide;
-        old.quests = { completedTutorials: ['cart_tool', 'cart_flag'], tutorialStep: 2, clockMs: 500 };
         const migrated = migrateState(old, GAME_VERSION);
-        expect(migrated.quests).toBeUndefined();
         expect(migrated.guide.progress).toBeNull();
     });
 

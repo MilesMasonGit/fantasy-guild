@@ -141,20 +141,20 @@ describe('a Bank tab holds 64 kinds', () => {
     });
 });
 
-describe('a save with Bank Slots ranks', () => {
-    /** A save from before brief 310: Bank Slots rank 3 (160 slots), `tabs` tabs, `kinds` kinds all in the first tab. */
+describe('a save with more kinds in a tab than it holds', () => {
+    /** A save holding 160 slots, `tabs` tabs, `kinds` kinds all in the first tab. */
     function oldSave(kinds, tabRanks) {
         GameState.initNew();
         const state = GameState.serialize().state;
-        state.progress.guildUpgrades = { bank_slots: 3, bank_tabs: tabRanks, roster_size: 1 };
+        state.progress.guildUpgrades = { bank_tabs: tabRanks, roster_size: 1 };
         state.inventory.maxSlots = 64 + 3 * 32;
         state.inventory.maxTabs = 1 + tabRanks;
         state.inventory.groupOrder = ['default-loot'];
-        state.inventory.groupDefs = { 'default-loot': { id: 'default-loot', title: 'Loot', isCustom: false, orderedItems: [] } };
+        state.inventory.groupDefs = { 'default-loot': { id: 'default-loot', title: 'Loot', orderedItems: [] } };
         for (let t = 2; t <= 1 + tabRanks; t++) {
             const id = `bank-tab-${t}`;
             state.inventory.groupOrder.push(id);
-            state.inventory.groupDefs[id] = { id, title: `Tab ${t}`, isCustom: false, orderedItems: [] };
+            state.inventory.groupDefs[id] = { id, title: `Tab ${t}`, orderedItems: [] };
         }
         state.inventory.items = {};
         for (let i = 0; i < kinds; i++) state.inventory.items[kind(i)] = { quantity: i + 1, dur: null };
@@ -170,7 +170,7 @@ describe('a save with Bank Slots ranks', () => {
         GuildUpgradeManager.recompute();
     }
 
-    it('drops the Bank Slots ranks silently and keeps the rest', async () => {
+    it('keeps the ranks and holds the slots its Bank Tabs ranks give', async () => {
         await load(oldSave(10, 1));
         expect(GameState.state.progress.guildUpgrades).toEqual({ bank_tabs: 1, roster_size: 1 });
         expect(inv().maxSlots).toBe(128);

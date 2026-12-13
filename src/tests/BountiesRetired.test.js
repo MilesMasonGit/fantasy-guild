@@ -1,10 +1,7 @@
 // @vitest-environment jsdom
-import { describe, it, expect, beforeEach, afterEach, afterAll, vi } from 'vitest';
+import { describe, it, expect, afterEach, afterAll, vi } from 'vitest';
 import './fixtures/testTokens.js';
-import { SaveManager } from '../systems/core/SaveManager.js';
-import { migrateState, RETIRED_QUEST_TOKEN } from '../systems/core/SaveMigration.js';
 import { GameState } from '../state/GameState.js';
-import { GAME_VERSION, INITIAL_STATE } from '../state/StateSchema.js';
 import { EngineBootstrap } from '../systems/core/EngineBootstrap.js';
 import { GameLoop } from '../systems/core/GameLoop.js';
 import { EventBus } from '../systems/core/EventBus.js';
@@ -22,91 +19,14 @@ vi.mock('../systems/core/NotificationSystem.js', () => ({
 }));
 
 /**
- * ⭐ Bounties are cut. None arrives beside the Hall however long the guild plays, and an older save
- * with bounty Tokens on its mats loads without them, quietly: nothing is paid, and a half-done
- * bounty's progress is simply gone. Limes's lessons keep every report they count, and no report is
- * made that nothing counts.
+ * ⭐ Bounties are cut. None arrives beside the Hall however long the guild plays, and the bounty
+ * Token type is gone. Limes's lessons keep every report they count, and no report is made that
+ * nothing counts.
  */
 
-const SLOT = 0;
-const slotKey = () => SaveManager.getSlotKey(SLOT);
-
-/** A bounty Token as an older build saved it: a half-done hunt, and a collection already done. */
-function oldBounty(id, x, y, quest) {
-    return {
-        id, typeId: RETIRED_QUEST_TOKEN, x, y, placedAt: 90, usesRemaining: null, cycleElapsedMs: 0,
-        origin: 'spawned', quest: { id: `quest_1_${id}`, tutorial: false, rewardItems: [{ itemId: 'item_oak_wood', quantity: 10 }], ...quest }
-    };
-}
-
-const HALF_DONE_HUNT = { title: 'Defeat 4 Goblins', type: 'hunt', targetType: 'enemy_hunted', enemyId: 'token_goblin', requiredCount: 4, currentCount: 2, done: false };
-const DONE_COLLECTION = { title: 'Collect 10 Oak Wood', type: 'collection', targetType: 'item_collected', itemId: 'item_oak_wood', requiredCount: 10, currentCount: 10, done: true };
-
-const questTokensIn = (board) => Object.values(board?.tokens || {}).filter(t => t?.typeId === RETIRED_QUEST_TOKEN);
-
-beforeEach(() => localStorage.clear());
-
-afterEach(() => {
-    if (SaveManager.autoSaveTimer) clearInterval(SaveManager.autoSaveTimer);
-    SaveManager.autoSaveTimer = null;
-    SaveManager.currentSlot = null;
-    localStorage.clear();
-});
-
-describe('⭐ an older save with bounties on the mat', () => {
-    it('loads from its slot without them: nothing paid, the Bank and the floor as they were', async () => {
-        SaveManager.newGame(SLOT);
-        const forest = placeAt('token_oak_forest', 700, 400);
-        GameState.state.inventory.items.item_oak_wood = { quantity: 12 };
-        SaveManager.save(false);
-
-        const data = JSON.parse(localStorage.getItem(slotKey()));
-        const s = data.state;
-        s.board.tokens.q_hunt = oldBounty('q_hunt', 1000, 600, HALF_DONE_HUNT);
-        s.board.tokens.q_col = oldBounty('q_col', 1100, 600, DONE_COLLECTION);
-        s.quests = { clockMs: 120000 };
-        const floorBefore = structuredClone(s.board.sprites);
-        localStorage.setItem(slotKey(), JSON.stringify(data));
-
-        expect(await SaveManager.loadSlot(SLOT, { catchUp: false })).toBe(true);
-        expect(questTokensIn(GameState.state.board)).toEqual([]);
-        expect(GameState.state.board.tokens[forest.id].typeId).toBe('token_oak_forest');
-        const counts = Object.fromEntries(Object.entries(GameState.state.inventory.items).map(([id, e]) => [id, e.quantity]));
-        expect(counts).toEqual({ item_oak_wood: 12 });
-        expect(GameState.state.board.sprites).toEqual(floorBefore);
-        expect('quests' in GameState.state).toBe(false);
-
-        expect(SaveManager.save(false)).toBe(true);
-        const resaved = JSON.parse(localStorage.getItem(slotKey())).state;
-        expect(questTokensIn(resaved.board)).toEqual([]);
-        expect('quests' in resaved).toBe(false);
-    });
-
-    it('every Region\'s frozen board loses its bounties too, and nothing else', () => {
-        const old = structuredClone(INITIAL_STATE);
-        old.board.tokens.q_live = oldBounty('q_live', 900, 500, HALF_DONE_HUNT);
-        old.board.tokens.tree = { id: 'tree', typeId: 'token_oak_tree', x: 300, y: 300, placedAt: 1 };
-        old.atlas = {
-            ...old.atlas,
-            regions: {
-                r_away: { id: 'r_away', board: { tokens: {
-                    q_away: oldBounty('q_away', 800, 500, DONE_COLLECTION),
-                    rock: { id: 'rock', typeId: 'token_copper_ore_vein', x: 200, y: 200, placedAt: 2 }
-                } } }
-            }
-        };
-        old.quests = { clockMs: 500 };
-
-        const migrated = migrateState(old, GAME_VERSION);
-        expect(Object.keys(migrated.board.tokens)).toEqual(['tree']);
-        expect(Object.keys(migrated.atlas.regions.r_away.board.tokens)).toEqual(['rock']);
-        expect(migrated.quests).toBeUndefined();
-        // The save handed in is left as it was.
-        expect(Object.keys(old.board.tokens)).toEqual(['q_live', 'tree']);
-    });
-
+describe('⭐ the bounty Token', () => {
     it('the bounty Token type is gone from the game', () => {
-        expect(getTokenType(RETIRED_QUEST_TOKEN)).toBeNull();
+        expect(getTokenType('token_quest')).toBeNull();
     });
 });
 

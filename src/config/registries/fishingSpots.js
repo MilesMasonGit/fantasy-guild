@@ -30,9 +30,8 @@
  */
 
 /**
- * The fixed water Tokens retired by the fishing spots. The Token registry never loads them, and a
- * loaded save drops them from every board (`SaveMigration.withoutRetiredWaters`), whatever `data/`
- * still holds until the content pack deletes them.
+ * The fixed water Tokens retired by the fishing spots. Nothing loads or places one, whatever `data/`
+ * or a world's cell names: the Token registry, the world tables and the map writer leave them out.
  */
 export const RETIRED_WATER_TOKENS = Object.freeze(['token_coast', 'token_river', 'token_lake', 'token_bog_pool']);
 

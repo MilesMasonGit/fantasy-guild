@@ -2,18 +2,12 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import './fixtures/testTokens.js';
 import { SaveManager } from '../systems/core/SaveManager.js';
-import { migrateState } from '../systems/core/SaveMigration.js';
 import { GameState } from '../state/GameState.js';
-import { GAME_VERSION, INITIAL_STATE } from '../state/StateSchema.js';
 import * as BoardState from '../systems/board/BoardState.js';
-import * as BoardRunner from '../systems/board/BoardRunner.js';
-import * as Flags from '../systems/board/Flags.js';
 import * as StarterCamp from '../systems/atlas/StarterCamp.js';
-import { generateHero } from '../systems/hero/HeroGenerator.js';
 import { DatabaseManager } from '../config/DatabaseManager.js';
 import { getTokenType, getAllTokenTypes } from '../config/registries/tokenRegistry.js';
 import { RETIRED_WATER_TOKENS } from '../config/registries/fishingSpots.js';
-import { placeAt } from './fixtures/mat.js';
 import { worldTables } from '../config/registries/worldTablesRegistry.js';
 import { regionBoard } from '../systems/atlas/Cartography.js';
 
@@ -25,17 +19,13 @@ vi.mock('../systems/core/NotificationSystem.js', () => ({
 /**
  * ⭐ The fixed waters retire (brief 850 F1, plan points 8 and 16): water is ground and fish come
  * from spots that come and go, so the Coast, River, Lake and Bog Pool Tokens are gone from the
- * game, whatever `data/` still holds until the content pack deletes them. Nothing places one (a new
- * game, a settled place, the QA panel all read the registry), and an older save loads without
- * them, quietly, on every board: a hero ordered onto one is left idle where it stood, as for any
- * Token that leaves.
+ * game, whatever `data/` still holds. Nothing places one (a new game, a settled place, the QA panel
+ * all read the registry).
  */
 
 const SLOT = 0;
-const slotKey = () => SaveManager.getSlotKey(SLOT);
 const OLD_WATERS = ['token_coast', 'token_river', 'token_lake', 'token_bog_pool'];
 
-const oldWater = (id, typeId, x, y) => ({ id, typeId, x, y, placedAt: 5, usesRemaining: null, cycleElapsedMs: 3000, origin: 'placed' });
 const watersIn = (board) => Object.values(board?.tokens || {}).filter(t => OLD_WATERS.includes(t?.typeId));
 
 beforeEach(() => localStorage.clear());
@@ -97,56 +87,5 @@ describe('⭐ no world puts one on a map', () => {
         const all = Object.values(board.tokens);
         expect(all.map(t => t.id)).toEqual(['tok_region_9_1']);
         expect('tether' in all[0]).toBe(false);
-    });
-});
-
-describe('⭐ an older save holding them', () => {
-    it('every board loses them and nothing else, the save handed in left as it was', () => {
-        const old = structuredClone(INITIAL_STATE);
-        old.board.tokens.coast = oldWater('coast', 'token_coast', 900, 300);
-        old.board.tokens.tree = { id: 'tree', typeId: 'token_oak_tree', x: 300, y: 300, placedAt: 1 };
-        old.atlas = {
-            ...old.atlas,
-            regions: {
-                r_away: { id: 'r_away', board: { tokens: {
-                    river: oldWater('river', 'token_river', 800, 500),
-                    lake: oldWater('lake', 'token_lake', 600, 500),
-                    bog: oldWater('bog', 'token_bog_pool', 400, 500),
-                    rock: { id: 'rock', typeId: 'token_copper_ore_vein', x: 200, y: 200, placedAt: 2 }
-                } } }
-            }
-        };
-
-        const migrated = migrateState(old, GAME_VERSION);
-        expect(Object.keys(migrated.board.tokens)).toEqual(['tree']);
-        expect(Object.keys(migrated.atlas.regions.r_away.board.tokens)).toEqual(['rock']);
-        expect(Object.keys(old.board.tokens)).toEqual(['coast', 'tree']);
-    });
-
-    it('loads from its slot without them; a hero ordered onto one is left idle where it stood', async () => {
-        SaveManager.newGame(SLOT);
-        const tree = placeAt('fixture_producer', 700, 400);
-        const fisher = generateHero({ name: 'Fisher' });
-        GameState.state.heroes.push(fisher);
-        SaveManager.save(false);
-
-        const data = JSON.parse(localStorage.getItem(slotKey()));
-        const s = data.state;
-        s.board.tokens.old_coast = oldWater('old_coast', 'token_coast', 1300, 300);
-        const heroId = fisher.id;
-        s.board.flags[heroId] = { x: 1300, y: 300, pinnedTo: 'old_coast', plantedAt: 1 };
-        localStorage.setItem(slotKey(), JSON.stringify(data));
-
-        expect(await SaveManager.loadSlot(SLOT, { catchUp: false })).toBe(true);
-        expect(watersIn(GameState.state.board)).toEqual([]);
-        expect(GameState.state.board.tokens[tree.id]).toBeTruthy();
-
-        Flags.init();
-        BoardRunner.tick(100);
-        const flag = BoardState.flagOf(heroId);
-        expect(flag.pinnedTo).toBeUndefined();
-        expect(flag.needsJob).toBe(true);
-        expect({ x: flag.x, y: flag.y }).toEqual({ x: 1300, y: 300 });
-        Flags.teardown();
     });
 });

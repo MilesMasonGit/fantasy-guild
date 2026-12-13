@@ -35,8 +35,8 @@ export function createEmptyBoard() {
         // record waits at the Guild Hall. Which Token a flag works is runtime,
         // except the note below of work a hero had reached (`workClaims`).
         flags: {},
-        // 1: this board's flags are orders. A board from an older save has none
-        // and is brought over as it loads (`SaveMigration.migrateStateToOrders`).
+        // ⚠️ Read by nothing, and kept: every saved board carries it, so dropping
+        // it changes every save and the engine bench's stored-state check.
         orders: 1,
         // Counter behind each flag's `plantedAt` — the order flags choose in.
         nextFlagOrder: 0,
@@ -53,9 +53,6 @@ export function createEmptyBoard() {
         // 1 once `Groves.attachUntethered` has run on this board: an older save's
         // trees have joined the Forest in their reach. 0 reads as not yet.
         groveTethers: 0,
-        // `migrateState` drops an older save's `tokenBank`, `tray`, `nextTrayZ`,
-        // `tokenBankSlots`, `tokenTabsUnlocked` and `tokenGroups`: Tokens live
-        // on the mat.
 
         // No ground on the board: a Region's ground is its stored cell map
         // (`region.terrain`), drawn by `TerrainCanvas`.
@@ -177,9 +174,7 @@ export const INITIAL_STATE = {
 
 
     // === Collection ===
-    // Discovery and statistics. An older save may still carry the retired
-    // card-ownership fields (binders, playsets, packs…); `migrateState` only
-    // back-fills missing keys, so they ride along unread.
+    // Discovery and statistics.
     collection: {
         discoveredItems: {},     // { [itemId]: true }
         discoveredEnemies: {},   // { [enemyId]: true }
@@ -216,7 +211,7 @@ export const INITIAL_STATE = {
     //   flags       { [heroId]: { x, y, plantedAt, pinnedTo?, spot?, needsJob?, returnTo? } }  each hero's order: pinnedTo = the Token instance id it
     //                 works; spot = a point to idle at (any record not pinned is one); needsJob = the ordered Token is gone for good;
     //                 returnTo = a caught thief's Hideout, gone back to once the guard they were sent at is beaten (`Flags.goForGuard`)
-    //   orders      1                       the flags are orders (an older save's board is migrated as it loads, `SaveMigration.migrateStateToOrders`)
+    //   orders      1                       read by nothing (see `createEmptyBoard`)
     //   nextFlagOrder number                the next flag's plantedAt
     //   sprites     [ ... ]                 item loot on the floor; never a Token
     //

@@ -31,14 +31,10 @@ const NOT_CONTENT_IDS = {
     token_built: 'lesson report name',
     token_exhausted: 'board event name',
     token_refunded: 'engine event name',
-    token_quest: 'retired bounty Token type (SaveMigration drops it from old saves)',
-    token_cap: 'retired Guild Hall upgrade id (SaveMigration drops it from old saves)',
-    token_bank_slots: 'retired Guild Hall upgrade ids (SaveMigration drops them from old saves)',
-    token_bank_tabs: 'retired Guild Hall upgrade ids (SaveMigration drops them from old saves)',
-    token_coast: 'retired fixed water (fishingSpots.RETIRED_WATER_TOKENS: SaveMigration drops it from old saves)',
-    token_river: 'retired fixed water (fishingSpots.RETIRED_WATER_TOKENS: SaveMigration drops it from old saves)',
-    token_lake: 'retired fixed water (fishingSpots.RETIRED_WATER_TOKENS: SaveMigration drops it from old saves)',
-    token_bog_pool: 'retired fixed water (fishingSpots.RETIRED_WATER_TOKENS: SaveMigration drops it from old saves)',
+    token_coast: 'retired fixed water (fishingSpots.RETIRED_WATER_TOKENS: never loaded or placed)',
+    token_river: 'retired fixed water (fishingSpots.RETIRED_WATER_TOKENS: never loaded or placed)',
+    token_lake: 'retired fixed water (fishingSpots.RETIRED_WATER_TOKENS: never loaded or placed)',
+    token_bog_pool: 'retired fixed water (fishingSpots.RETIRED_WATER_TOKENS: never loaded or placed)',
     item_coin: 'SpriteLayer legacy alias next to item_coins, kept as a harmless match'
 };
 
