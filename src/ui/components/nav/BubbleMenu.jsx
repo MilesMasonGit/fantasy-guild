@@ -10,7 +10,7 @@ import { Bubble, BUBBLE_TUCK_CLS } from './Bubble.jsx';
 export { BUBBLE_TUCK_CLS };
 
 /**
- * BubbleMenu: the vertical column of bubble buttons used for navigation.
+ * The vertical column of bubble buttons used for navigation.
  * Default-docked on the left; a Settings toggle (`ui.bubbleMenuRight`) swaps it to the right
  * edge (side is decided in ReactRoot and passed down).
  * Six bubbles: Guild Hall, the Item Bank, the Shop (its own drawer), the Atlas and the Encyclopedia
@@ -49,10 +49,7 @@ export const BubbleMenu = ({ ui, side = 'left', limesScreens }) => {
             }}
         >
             <Bubble id="guild-bubble-target" icon={Castle} label="Guild Hall" color="purple" side={side} active={nav.isActive('guild')} onClick={() => nav.toggle('guild')} />
-            {/**
-             * No Heroes bubble: the Hero Dock is always on screen, so there is nothing to
-             * toggle.
-             */}
+            {/** No Heroes bubble: the Hero Dock is always on screen. */}
             <Bubble id="bank-bubble-target" icon={Landmark} label="Item Bank" color="yellow" side={side} active={nav.isActive('bank')} onClick={() => nav.toggle('bank')} />
             {/**
              * The Shop: the one menu that is deliberately off-board. The design's rule is not

@@ -1,5 +1,5 @@
-// Loot's extra effects, each behind one switch. All off: they looked wrong and cost frames, and
-// they are kept (not deleted) so a better look can be built on them later. The hop itself, its
+// Loot's extra effects, each behind one switch. All off: they look wrong and cost frames; they
+// are kept so a better look can be built on them later. The hop itself, its
 // ground shadow, the slide onto a pile and the flight to the Bank are not here: those always play.
 
 /** White afterimages trailing loot as it hops out of its Token (`lootArc.playLootArc`). */
@@ -16,6 +16,6 @@ export const LOOT_PILE_PULSE = false;
 
 /**
  * Collected loot's flight: the 2 px trail behind the item and the four-pixel plink where it lands
- * (`ParticleOverlay`). A recalled hero keeps its trail.
+ * (`ParticleOverlay`).
  */
 export const LOOT_FLIGHT_SPARKLES = false;

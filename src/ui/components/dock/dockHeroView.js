@@ -16,8 +16,8 @@ export const DOCK_STRIP_PX = 64;
 
 /**
  * A hero's slot at full width, and the narrowest it shrinks to on a small window. This is the
- * bar's spacing: change it here to spread the heroes. Sized so eight heroes (the owner's planned
- * roster cap) fit the bar at the usual window width (at most 175), each with room for a level-up
+ * bar's spacing: change it here to spread the heroes. Sized so eight heroes (the planned roster
+ * cap) fit the bar at the usual window width (at most 175), each with room for a level-up
  * bubble that never reaches a neighbour.
  * ⚠️ Spacing is the slot's width, not a gap between slots: every pixel of the row stays a hero
  * to drop on, so a reorder never lands in a dead strip.
@@ -51,9 +51,8 @@ export function dockLabelOverhangPx(artPx) {
  * hero standing on the mat.
  */
 export function dockArtPx(fit = 1, ratio = devicePixelRatioNow()) {
-    // Never below two whole steps (128 px): at a small mat fit the heroes shrank to 64 px and
-    // only a 32 px sliver of each head showed above the strip's edge. Heroes are shown full
-    // size. Whole device pixels a texel, so at 125 % too.
+    // Never below two whole steps (128 px): at 64 px only a 32 px sliver of each head would show
+    // above the strip's edge. Whole device pixels a texel, so at 125 % too.
     return (ART_PX * Math.max(2, boardDeviceSteps(fit, ratio))) / ratio;
 }
 

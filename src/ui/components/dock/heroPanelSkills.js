@@ -88,7 +88,7 @@ export function skillDetail(xp, ratePerHour = 0) {
 
 /**
  * What a skill is for and what it feeds, one line from the strings file (`skillPurpose` in
- * `src/i18n/en.json`, where the owner edits them), or null for a skill with no line yet.
+ * `src/i18n/en.json`), or null for a skill with no line yet.
  */
 export function skillPurposeText(skillId) {
     const key = `skillPurpose.${skillId}`;

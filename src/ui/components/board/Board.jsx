@@ -31,7 +31,7 @@ export { matAccepts };
  * its art pixels is drawn a pixel thin or thick (and its outline slips against it). Zoomed, the mat
  * is laid out at screen size and rounded in screen pixels, so every sprite `boardScaleAt` sizes is
  * exactly its whole multiple of the art. `getBoundingClientRect()` answers in screen pixels and
- * `offsetWidth` in mat units, as they did under the transform.
+ * `offsetWidth` in mat units.
  * ⚠️ `isolation`: the mat must stay a stacking context (`matLayers.js`: its z-values run to tens of
  * millions); a transform made one, zoom does not.
  */
@@ -62,8 +62,8 @@ export const Board = ({ onInspectToken, onClearInspect, inspectedHeroId = null, 
     // Where the mat is drawn on screen, for what lines up with its edges outside it. Centred in
     // its column, it moves without changing size when the column narrows or widens.
     const footprintRef = useRef(null);
-    // ⚠️ The mat's corner on a whole device pixel: centred in its column, it stood on a half whenever
-    // the space round it was odd, and every sprite's place on it carried that half.
+    // ⚠️ The mat's corner on a whole device pixel: centred in its column, it would stand on a half whenever
+    // the space round it is odd, and every sprite's place on it would carry that half.
     const nudged = useRef({ x: 0, y: 0 });
     useLayoutEffect(() => {
         const el = footprintRef.current;
@@ -84,7 +84,7 @@ export const Board = ({ onInspectToken, onClearInspect, inspectedHeroId = null, 
     }, [fit.size, fit.height, ratio]);
 
     /**
-     * The whole mat is one drop target. There are no tiles to aim at, so a drop is a
+     * The whole mat is one drop target. The mat has no cells to aim at, so a drop is a
      * **point**: where the player let go, in mat units.
      */
     const matDrop = useEntityDrop({
@@ -155,8 +155,8 @@ export const Board = ({ onInspectToken, onClearInspect, inspectedHeroId = null, 
         // has, and the measurement below would always say "everything fits".
         // ⚠️ `overflow-clip`, not `overflow-hidden`: the mat is fitted to this box with its
         // padding, so it can overhang the padding a little, and a hidden box is still a scroll
-        // container. Focus handed back to a flag or hero partly in the overhang scrolled it, and
-        // the whole mat jumped up under the top bar.
+        // container. Focus handed back to a flag or hero partly in the overhang would scroll it, and
+        // the whole mat jump up under the top bar.
         // ⚠️ Narrower than the column by the column's reach under the bubble menu, and centred in
         // it (`MAT_COLUMN_REACH_CLS`): the reach moves the mat over, the fit is the column's without it.
         <div

@@ -8,7 +8,7 @@ import { grassNoise, lookRules, SLOT_SHIFT, COLOUR } from './terrain/TerrainGras
  * effect drawn on a thin canvas of its own over the ground (`AmbientLife.jsx`), never a redraw of
  * the ground. Pure: one screen pass in (`groundScreen.buildScreenPass`), RGBA words out, written
  * into a canvas-sized buffer with the box that changed, so a step puts back only that box. The look
- * and pace are the prototype's round V9 (`docs/active/research/ground_gen/style7.py`: `shimmer9`,
+ * and pace are the prototype's (`docs/active/research/ground_gen/style7.py`: `shimmer9`,
  * `gust9`, `lava_glow`), its art pixel (2 mat units at a fit of 1) read as mat units, so a pattern
  * stays the same on the mat at every window size.
  *

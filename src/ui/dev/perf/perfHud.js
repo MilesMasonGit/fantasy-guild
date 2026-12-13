@@ -1,5 +1,5 @@
 // The Perf HUD overlay.
-// ⚠️ DEV BUILDS ONLY (reached only through perfHarness.js).
+// ⚠️ DEV AND PERF BUILDS ONLY (reached only through perfHarness.js).
 // Not React, on purpose: the HUD must not become what it measures. It is a handful of plain
 // DOM nodes appended to <body>, outside the React tree, so it adds no React commits to the
 // numbers it shows. The harness calls `render()` at most twice a second and each call writes

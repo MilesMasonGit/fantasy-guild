@@ -8,7 +8,7 @@ import * as GroundRules from '../../../systems/board/GroundRules.js';
 /**
  * The grid while placing: with a Token in the hand, the ground cells it may not stand on take a soft
  * red tint, so a Sailboat's player sees where it cannot go before letting go. The cells it may
- * stand on stay clear: most of the mat is allowed, and lighting it all washed the whole mat over.
+ * stand on stay clear: most of the mat is allowed, and lighting it all would wash the whole mat over.
  *
  * Shown only when that Token cannot stand everywhere here: it has a "Stands on", or the
  * Region has water. That is exactly when placement's ground rule is in play (`GroundRules.rulesFor`

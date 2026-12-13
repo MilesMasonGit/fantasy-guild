@@ -332,8 +332,8 @@ const AUTO_SCROLL = {
  * on this box and flies from it to the cursor.
  * ⚠️ Not dnd-kit's default, which takes the source's own transform off (it expects a source
  * to be moved by the drag itself; here only the overlay moves). Enemies and heroes on the mat are
- * placed by a transform from the mat's corner, so that box was the mat's corner, and their ghosts
- * flew in from there.
+ * placed by a transform from the mat's corner, so that box would be the mat's corner, and their
+ * ghosts would fly in from there.
  */
 export function measureDragSource(node) {
     return getClientRect(node);
@@ -447,7 +447,7 @@ export class AlphaPointerSensor extends PointerSensor {
  * and the holder of the one in the hand at every pointer move. A source holds no dnd-kit hook: a
  * press says which source it is and points this draggable at the source's own element, and the
  * source redraws only when it is itself picked up or put down. What a drag carries, which
- * element dnd-kit measures and where a missed drop springs back to are the source's, as before.
+ * element dnd-kit measures and where a missed drop springs back to are the source's.
  */
 export const ENTITY_DRAG_ID = 'entity-drag';
 const SOURCE_ID = Symbol('drag source id');

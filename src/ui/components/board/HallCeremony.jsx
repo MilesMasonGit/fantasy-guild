@@ -163,7 +163,7 @@ export const HallCeremony = ({ ceremony, at, radius, onDone }) => {
 };
 
 /**
- * The owner's picture of a finished constellation, in the slot it will fill: drawn at 2× its own
+ * The picture of a finished constellation, in the slot it will fill: drawn at 2× its own
  * size, centred on the constellation's stars, under the lines. It arrives in two hard steps when
  * the constellation is finished while the sky is open (`flash`) and stays. Until the art exists
  * (`constellationPictureSrc`) nothing is drawn.

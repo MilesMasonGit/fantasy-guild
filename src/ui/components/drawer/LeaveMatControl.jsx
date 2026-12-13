@@ -37,8 +37,8 @@ function useLeaveView(instanceId) {
 
 /**
  * Demolish as an icon in the card's name band: a pixel bomb
- * (an X read as Close). A click marks the Token (a Construction hero takes it down) or, marked, cancels it, as the
- * card's old Demolish button did, with no confirm; on a marked Token it stands on a gold square.
+ * (an X would read as Close). A click marks the Token (a Construction hero takes it down) or, marked,
+ * cancels it, with no confirm; on a marked Token it stands on a gold square.
  * A Token `Demolition.canMark` refuses shows it greyed, its reason on hover.
  */
 export const DemolishButton = ({ instanceId }) => {

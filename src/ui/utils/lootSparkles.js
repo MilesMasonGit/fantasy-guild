@@ -154,7 +154,7 @@ export function sparkleColours(rgb) {
 export const SPARKLE_COLOUR_SOURCE = 'item';
 
 /**
- * The stack colours (concept §2), per step: grey, blue, green, gold, then red for 10,000 and more.
+ * The stack colours, per step: grey, blue, green, gold, then red for 10,000 and more.
  * Worked out once, here.
  */
 export const STACK_SPARKLE_COLOURS = Object.freeze(

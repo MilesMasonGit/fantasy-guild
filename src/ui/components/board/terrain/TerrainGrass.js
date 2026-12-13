@@ -7,7 +7,7 @@ import { STYLE, STYLE_TERRAIN, hash32 } from '../../../../systems/atlas/WaterSha
 import { tuning, CLEAN_LOOKS, cleanKeys } from './playmatTuning.js';
 
 /**
- * The owner's settled ground rules (`docs/active/research/ground_gen/gen.py`: `ground`, `mixed`,
+ * The ground prototype's rules (`docs/active/research/ground_gen/gen.py`: `ground`, `mixed`,
  * `banded`, `coast2` and `pools`, with each look's spec named in its `generated` entry in
  * `terrainRegistry`) as the game draws them: hue-shifted 5-colour ramps; a body of two soft tones
  * in clumps; mounds with a lit top and a shadowed bottom edge; blade strokes and tufts lit from the
@@ -162,9 +162,6 @@ const SALT = Object.freeze({
     POOL_PLACE: 0x66, SETTLE: 0x67, SETTLE_TONE: 0x68, SETTLE_REACH: 0x69, SETTLE_OUT: 0x6a, DEPTH: 0x70
 });
 
-// ---------------------------------------------------------------------------------------------
-// Hashing and noise
-
 /** A Region's salt for one kind of choice. */
 const saltOf = (seed, which) => hash32(seed | 0, which, 0x2545f491);
 
@@ -261,9 +258,6 @@ export function noiseWalker(width, height, seed, cellX, cellY, channel) {
     };
     return w;
 }
-
-// ---------------------------------------------------------------------------------------------
-// Colour
 
 /** A channel as a byte, as the prototype's `int(v * 255)` and PIL's clamp make it. */
 const byte = (v) => Math.min(255, Math.max(0, Math.floor(v * 255)));
@@ -386,9 +380,6 @@ export function quietDecorations(table, rules, amount, contrast) {
     });
     return table;
 }
-
-// ---------------------------------------------------------------------------------------------
-// A look's rules
 
 /** A kind's numbers its rule set leaves out: the prototype's `ground` defaults. */
 const KIND_DEFAULTS = Object.freeze({
@@ -547,9 +538,6 @@ export function grassTable(lookId) {
     if (!rules.water) for (const i of UNSHADED) { unshaded[i] = 1; unshaded[COLOUR.DIM + i] = 1; }
     return { colours, unshaded };
 }
-
-// ---------------------------------------------------------------------------------------------
-// Shapes, per plan pixel
 
 /** Whether a look draws generated ground now: it has rules and the switch is on. */
 export function drawsGenerated(lookId) {
@@ -1317,9 +1305,6 @@ export function buildGrassPlan(pixels, seed, looks, { clear = null } = {}) {
     };
 }
 
-// ---------------------------------------------------------------------------------------------
-// Details, per ground pixel
-
 /**
  * A ground pixel's shape byte: the plan's {@link BIT} flags with `ON` set where land is generated,
  * so one read says grass, earth or neither (water reads as neither: it has its own pass).
@@ -1906,7 +1891,7 @@ function bodyUnderPieces(colour, pieceAt, under, body, total) {
  *   cluster spreads over a footprint the same size in Token pixels (`reach` ground pixels square,
  *   `back` of them left and up of its centre) with as many blades to its area (`clusterOf`), and
  *   where that is under one blade the cluster comes that much rarer instead;
- * - a wave comes as often to a piece of the sea (`count`): the owner set how few there are;
+ * - a wave comes as often to a piece of the sea (`count`), so the sea keeps as few as its rules set;
  * - a mark one pixel big (a pebble) keeps the share of the ground it covers, so it comes rarer as it
  *   grows; the pebble's second pixel and the hanging tuft's second pixel go, being one Token pixel;
  * - a line one pixel thick (a mound's lit top and its shadows) keeps its share of the ground too:

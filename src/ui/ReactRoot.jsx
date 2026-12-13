@@ -339,7 +339,7 @@ const ReactRoot = () => {
                         </div>
                         {/**
                          * The hero bar, under both sides of the camera: on every screen, the
-                         * Guild Hall's included. A crash in it stays local to it.
+                         * Guild Hall's included.
                          */}
                         {/**
                          * The foot of the screen, one row: the Controls button (Demolish, Search),
@@ -386,7 +386,7 @@ const ReactRoot = () => {
                     {particlesDrawn && <ParticleOverlay disabled={ui.isAnyModalOpen || isBankOpen} />}
                     {/**
                      * The Hero drawer: a hero's panel rising from behind the hero bar, opened from
-                     * the bar. A crash in it stays local.
+                     * the bar.
                      */}
                     <ErrorBoundary label="HeroDrawer" corner={drawerCorner}>
                         <HeroDrawer
@@ -401,10 +401,7 @@ const ReactRoot = () => {
                      * board column, because it has to reach across the notifications
                      * column, which the board column does not contain.
                      */}
-                    {/**
-                     * Perf HUD commit counting, dev only. A crash in the Bank drawer stays
-                     * local to it.
-                     */}
+                    {/** Perf HUD commit counting, dev only. */}
                     {drawersDrawn && <ErrorBoundary label="BankDrawer" corner={drawerCorner}>
                         <PerfProfiler id="Drawer">
                             <BankDrawer drawer={ui.drawer} menuRight={menuRight} />
@@ -418,8 +415,7 @@ const ReactRoot = () => {
                         <WorldDrawer open={isAtlasOpen} menuRight={menuRight} onClose={ui.fullscreen.close} />
                     </ErrorBoundary>}
                     {/**
-                     * The Shop, rising from the bottom beside the nav. A crash here stays local
-                     * to it too.
+                     * The Shop, rising from the bottom beside the nav.
                      */}
                     {drawersDrawn && <ErrorBoundary label="ShopPanel" corner={menuRight ? 'bottom-left' : 'bottom-right'}>
                         <ShopPanel isOpen={ui.shop.isOpen} onClose={ui.shop.close} menuRight={menuRight} />

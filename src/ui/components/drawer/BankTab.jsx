@@ -133,7 +133,7 @@ export const BankTab = ({ title, onClose, closeLabel }) => {
         const ids = (tabItems[currentTabId] || []).map(x => x.id).filter(id => id !== payload.itemId);
         const tiles = [...(gridRef.current?.querySelectorAll('[data-bank-item]') || [])]
             .filter(el => el.getAttribute('data-bank-item') !== payload.itemId);
-        // The tiles drawn are the tab's order; a mismatch (a redraw in flight) appends, as before.
+        // The tiles drawn are the tab's order; a mismatch (a redraw in flight) appends.
         const at = tiles.length === ids.length
             ? dropIndexAt(tiles.map(el => el.getBoundingClientRect()), pointer)
             : ids.length;

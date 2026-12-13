@@ -66,7 +66,7 @@ export function useSlides(boxRef) {
                 whenOver(slide, SETTLE.maxMs + SLIDE_MS, () => {});
                 slides.push(slide);
             } catch {
-                // A browser without composite animations jumps, as before.
+                // A browser without composite animations jumps instead.
             }
         }
         if (slides.length) whenFramesFlow(() => { for (const s of slides) s.play(); });

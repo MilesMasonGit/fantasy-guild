@@ -39,8 +39,6 @@ const CELL_TIP_MAX_PX = 376;
 const NO_RESERVE = Object.freeze({});
 const LIFT_PX = TILE_LIFT * ART_SCALE;
 
-// ------------------------------------------------------------------ pictures, kept once built
-
 /** The art pictures in `worldMapArt.DRAWN`, loaded once. */
 const artImages = new Map();
 function loadArt(path) {
@@ -250,8 +248,6 @@ const ArtAt = ({ src, x, y, ...rest }) => {
     );
 };
 
-// ------------------------------------------------------------------ the layers
-
 const lookFilter = (cell, hoverId) => (cell.id === hoverId ? 'none' : LOOK_FILTER[cell.look]);
 
 /** The tiles, back row first, so a nearer tile's top stands over the side of the one behind. */
@@ -283,7 +279,7 @@ const Tiles = memo(function Tiles({ cells, hoverId }) {
     });
 });
 
-/** The owner's rope pieces, where drawn: one per edge of the rope's ring at its angle, a knot on each corner. */
+/** The drawn rope pieces, where there are any: one per edge of the rope's ring at its angle, a knot on each corner. */
 const RopeArt = ({ edges }) => {
     const knot = ropeArt('knot');
     return (
@@ -420,8 +416,6 @@ const HitAreas = ({ cells, onSelect, onHover, dropClick }) => (
         })}
     </svg>
 );
-
-// ------------------------------------------------------------------ the map
 
 /**
  * @param {object} props

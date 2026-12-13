@@ -12,9 +12,6 @@ const ROW_INDEX = { attack: 0, walk: 1, idle: 2 };
 
 /**
  * Renders a 64x64 hero sprite sheet with 3 rows (Attack, Walk, Idle) and 8 frames per row.
- * Row 1 (index 0): Attack/Work
- * Row 2 (index 1): Walk
- * Row 3 (index 2): Idle
  * **The frame is written to the element, not kept in React state.** Each step sets the sheet's
  * `transform` and the two `data-hero-*` attributes directly, so heroes stepping 8 times a
  * second cost no React commits. React renders this only when its props change; none of the
@@ -26,7 +23,7 @@ const ROW_INDEX = { attack: 0, walk: 1, idle: 2 };
  * the tree (an empty layer when off); the step moves it only while it is on, and it takes the
  * frame showing the moment it comes on.
  * ⚠️ The outline sits outside the box that crops the art to one frame: it reaches one art pixel
- * past the frame, and inside that box a bow's tip or a foot at the frame's edge lost its ring.
+ * past the frame, and inside that box a bow's tip or a foot at the frame's edge would lose its ring.
  */
 export const AnimatedHeroSprite = ({
     src,

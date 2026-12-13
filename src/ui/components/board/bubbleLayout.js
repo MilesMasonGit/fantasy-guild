@@ -1,9 +1,5 @@
 
-/**
- * How far the little tail hangs below the bottom of a bubble, in mat units:
- * an 8 px square turned 45° and centred on the bubble's bottom edge
- * (`HeroBubbleLayer`), so its tip is half a diagonal (~5.7) down.
- */
+/** How far the little tail hangs below the bottom of a bubble, in mat units. */
 export const BUBBLE_TAIL_PX = 6;
 
 /** Clear air between the tail's tip and the top of the hero's head. */

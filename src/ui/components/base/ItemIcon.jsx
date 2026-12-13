@@ -7,9 +7,8 @@ import { PixelGlyph } from './PixelGlyph.jsx';
 import { itemTipProps } from './Tooltip.jsx';
 
 /**
- * ItemIcon Component
- * Optimized renderer for Item Sprites; an undiscovered item is the pixel "?".
- * 
+ * An item's sprite; an undiscovered item is the pixel "?".
+ *
  * @param {Object} props
  * @param {string|Object} props.item - Item ID or Item object
  * @param {number} props.size - Pixel size (default 32)
@@ -50,7 +49,6 @@ export const ItemIcon = ({ item, size = 32, isDiscovered = true, className, titl
 
     const spritePath = resolveSpritePath(resolvedItem);
 
-    // Constrain size to standards: 16, 32, 64, 128. Fast fallback to 32.
     const validSize = [16, 32, 64, 128].includes(Number(size)) ? Number(size) : 32;
     const sizeClass = `gi-icon-${validSize}`;
 

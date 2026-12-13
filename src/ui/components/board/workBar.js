@@ -8,8 +8,7 @@ import { onStep, STEP_MS } from './frameClock.js';
  * ⚠️ A running bar is written on the shared step clock (`frameClock.onStep`: ten steps a second,
  * every bar in the same frame) and only when its filled length changes by an art pixel; an engine
  * event only moves the model. Bars written on frames of their own (a CSS animation per bar runs
- * out of phase with every other) would put a repaint in nearly every frame of play, the cost the
- * cycle ring was moved onto this clock to stop. The model writes `--work-bar-fill` on the element
+ * out of phase with every other) would put a repaint in nearly every frame of play. The model writes `--work-bar-fill` on the element
  * it is given, and the track's `::after` fill is scaled by it (`.gi-work-bar`, tailwind.css).
  */
 

@@ -60,7 +60,7 @@ function useCarriedBadge(heroId, itemId) {
 export const EQUIP_SHINE_MS = 400;
 
 /**
- * DockEquipmentGrid: the pinned card's loadout grid: NINE flexible slots in 3 rows of 3, as
+ * DockEquipmentGrid: the hero sheet's loadout grid: NINE flexible slots in 3 rows of 3, as
  * 64px item sprites. Gear and consumables share the grid, and any item may sit in any slot.
  * Supports drag-to-equip directly onto any slot; drag to another slot (moves or swaps), another
  * hero or the Bank; dragged off the panel and let go where nothing takes it, the item comes off

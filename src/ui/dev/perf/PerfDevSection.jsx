@@ -1,6 +1,6 @@
 // The QA panel's Performance section.
-// ⚠️ DEV BUILDS ONLY. TestDashboard renders this behind `import.meta.env.DEV && …`, so a
-// production build drops it, and with it the section. Nothing is measured or wrapped until a
+// ⚠️ DEV AND PERF BUILDS ONLY. TestDashboard renders this behind `import.meta.env.DEV ||
+// import.meta.env.MODE === 'perf'`, so a normal production build drops it, and with it the section. Nothing is measured or wrapped until a
 // button is pressed, and the bench fixtures are only loaded (and registered) when a scenario
 // starts.
 

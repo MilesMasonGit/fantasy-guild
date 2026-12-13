@@ -43,7 +43,7 @@ import { DOCK_STRIP_PX, dockArtPx, dockLabelOverhangPx } from '../dock/dockHeroV
  * - **An unbuilt Foundation picked up off the mat lowers the Shop the same way**, open or not:
  * let go over its edge or the risen panel, it goes back to the Shop for its price
  * (`dropOnShop`, `Shop.refund`). Any other Token from the mat let go over the open Shop lands
- * on the mat under it, as before.
+ * on the mat under it.
  * - **A price by copy**: the pills show the next copy's price here (`Shop.priceLines`), and a card
  * whose price rises with its copies says on hover which copy it is for ({@link cardTipLines}).
  * - **A card that cannot be bought** keeps its look but for a dimmed Token; the short counts are
@@ -264,7 +264,7 @@ export const ShopPanel = ({ isOpen, onClose, menuRight = false }) => {
     // A Foundation from the mat let go over the Shop goes back to it. Taken before any drop target
     // is asked: the mat would otherwise move it to that spot under the Shop. Only a refund drag
     // (one that lowered the Shop): any other Token let go over the Shop lands on the mat under
-    // it, as it always has (GDD, "Drops over a drawer").
+    // it (GDD, "Drops over a drawer").
     useEffect(() => interceptDrops((payload, { pointer } = {}) => {
         if (!isMatTokenPayload(payload)) return null;
         const hover = hoverRef.current;

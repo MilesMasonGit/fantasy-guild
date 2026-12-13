@@ -18,9 +18,9 @@ export const STUB_PX = SPRITE_PX + FRAME_BAND_PX * 2;
 export const GAP_PX = 4;
 /** One stub's height plus the gap below it. */
 export const PITCH_PX = STUB_PX + GAP_PX;
-/** From the mat's top bar to the banner corner's icon, and to the item stubs' column without it. */
+/** From the mat's top bar to the top-centre banner stack's top. */
 export const BANNER_CORNER_TOP_PX = 8;
-/** Where the item stubs' column starts: under the banner corner's icon, as tall as a stub. */
+/** Where the item stubs' column starts, from the mat's top bar. */
 export const STUB_COLUMN_TOP_PX = BANNER_CORNER_TOP_PX + STUB_PX + GAP_PX;
 /** The Clear all row's height. */
 export const HEADER_PX = 24;

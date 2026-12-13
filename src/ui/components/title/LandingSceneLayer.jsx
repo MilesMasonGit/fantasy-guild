@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { startLandingScene, stopLandingScene } from './landingSceneHost.js';
 
 /**
- * Behind the title: the live mat (`landingSceneHost.js`), over the dark the title had before, and
+ * Behind the title: the live mat (`landingSceneHost.js`), over the title's dark, and
  * dimmed a little so the title's windows stay the thing to read. Until the mat is drawn, and if it
  * never is, only the dark shows. Mounted by the slot screen beneath its title, so it stays put
  * while the new-game screen comes and goes.

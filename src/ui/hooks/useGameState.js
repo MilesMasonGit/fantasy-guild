@@ -25,9 +25,9 @@ import { areCommitsHeld, whenCommitsReleased } from './commitHold.js';
  *        state => state.heroes.find(h => h.id === id)                  WRONG
  * It appears to work until the only thing that changes is nested (vitals, xp, equipped items).
  * Also part of the contract:
- * * ⚠️ **`events` and `options` are read once, at mount.** A caller that passes a different
- * `events` list later is silently still subscribed to the first one. (The selector and the
- * filter function are re-read every render.)
+ * * ⚠️ **`events` is read once, at mount.** A caller that passes a different `events` list
+ * later is silently still subscribed to the first one. (The selector, the filter function and
+ * `options.deps` are re-read every render.)
  * * **Name the specific events**, and `GAME_RESET` beside them for a new game, a load or a
  * travel. With none named it hears only `GAME_RESET`.
  * * Several events in one task run the selector once (a microtask), and the result is compared
@@ -45,7 +45,8 @@ import { areCommitsHeld, whenCommitsReleased } from './commitHold.js';
  * re-evaluation
  * @param {Function|null} [eventFilter=null] - Optional filter `(payload, event) => boolean`;
  * return false to skip
- * @param {Object} [options] - { deps }
+ * @param {Object} [options] - `{ deps }`: re-read the slice when these change (a prop such as
+ * `heroId`), without waiting for an event
  * @returns {any} The selected slice
  */
 export const useGameState = (selector = (state) => state, events = [ENGINE_EVENTS.GAME_RESET], eventFilter = null, options = {}) => {
@@ -59,7 +60,6 @@ export const useGameState = (selector = (state) => state, events = [ENGINE_EVENT
         eventFilterRef.current = eventFilter;
     });
 
-    // Clone only if it's an object/array, otherwise return as-is.
     const safeClone = useCallback((val) => {
         if (val === null || typeof val !== 'object') return val;
         return Array.isArray(val) ? [...val] : Object.assign(Object.create(Object.getPrototypeOf(val)), val);
@@ -123,8 +123,6 @@ export const useGameState = (selector = (state) => state, events = [ENGINE_EVENT
         };
     }, [settle]);
 
-    // Prop-driven sync: runs when props like 'heroId' change, so we don't wait for a game
-    // event.
     useEffect(() => {
         const prev = lastRef.current;
         const next = settle(prev, selectorRef.current(GameState));

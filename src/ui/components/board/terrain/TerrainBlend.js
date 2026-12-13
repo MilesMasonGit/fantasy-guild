@@ -1,4 +1,4 @@
-// the borders between two biomes' ground drawn as one of the owner's blends
+// the borders between two biomes' ground drawn as one of the blend styles
 
 import { hash01, PLAN_PIXEL_U } from './TerrainLattice.js';
 import { noiseWalker, drawsGenerated, grassColours, kindColour, COLOUR } from './TerrainGrass.js';
@@ -9,8 +9,8 @@ import { seedOf } from '../fx/fxRandom.js';
 
 /**
  * Where two biomes' grounds meet (a forest's grass and a mountain's rock), the drawing blends them
- * across a band either side of the border the cells give, in one of the styles the owner chose in
- * the world rounds (`docs/active/research/ground_gen/world2.py` to `world4.py`). Each pair of
+ * across a band either side of the border the cells give, in one of the styles of the ground
+ * prototype's world rounds (`docs/active/research/ground_gen/world2.py` to `world4.py`). Each pair of
  * grounds in a Region takes one style, picked by the Region's seed among those that suit the pair.
  *
  * ⚠️ Drawing only. The cells, and so placement and "Stands on", stay as stored: this rewrites the

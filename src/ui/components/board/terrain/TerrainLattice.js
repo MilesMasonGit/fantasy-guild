@@ -349,7 +349,7 @@ const INF = 0x3fff;
  *
  * ⚠️ Starting from edge seeds only is exact: the last seed on any shortest path has a non-seed
  * side neighbour, or a side neighbour that is itself a seed one step nearer (a diagonal step
- * costs more than a side one). Walking from every seed was most of a coast's build: the
+ * costs more than a side one). Walking from every seed would be most of a coast's build: the
  * shallows' seeds are all the land.
  */
 function walk(at, members, want, dist, start, width, height, limit) {

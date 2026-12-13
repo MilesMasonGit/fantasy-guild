@@ -57,7 +57,7 @@ let stepRaf = null;
  * Wait for the next step, then draw it in the frame after. Steps fall on one grid of
  * {@link STEP_MS} (`performance.now()`), so a step drawn late does not push the next one back.
  * ⚠️ A timer, not a frame loop: between steps nothing is scheduled, so a page that is otherwise
- * still draws no frame for the rings.
+ * still draws no frame for the work bars.
  */
 function scheduleStep() {
     if (paused || stepTimer !== null || stepRaf !== null || !stepSubs.size) return;
@@ -77,7 +77,7 @@ function runStep() {
             if (stepSubs.has(fn)) fn(now);
         }
     } finally {
-        // One subscriber that throws must not stop every ring.
+        // One subscriber that throws must not stop the steps.
         scheduleStep();
     }
 }

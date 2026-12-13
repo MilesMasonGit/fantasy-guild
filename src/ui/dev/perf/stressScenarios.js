@@ -1,6 +1,6 @@
 // Stress scenarios in the running game.
-// ⚠️ DEV BUILDS ONLY: reached only through `perfHarness.js`, which is itself only ever
-// imported behind `import.meta.env.DEV`.
+// ⚠️ DEV AND PERF BUILDS ONLY: reached only through `perfHarness.js`, which is itself only ever
+// imported behind `import.meta.env.DEV || import.meta.env.MODE === 'perf'`.
 // One copy of each scenario: the boards are the headless benchmark's (`bench/scenarios/`),
 // imported as-is. Their builders only need `{ fixtures, setMatTuning }`, and
 // `bench/fixtures.mjs` only imports game modules, so Vite serves both to the browser
@@ -11,7 +11,7 @@
 // * **Saves are never touched.** If a slot is loaded, it is saved once (the save autosave
 // would have made), then the page is detached from it: no slot, no autosave, no save on
 // unload. The stress board lives only in this tab.
-// * **Settings and Mat Tuner values are not kept.** The Mat Tuner is reset to its shipped
+// * **Settings and `matTuning` values are not kept.** `matTuning` is reset to its shipped
 // defaults (as the bench runs), the bench turns loot auto-collect on, and S3/S4 resize the
 // mat; all of those write to `localStorage`. The keys are put back byte-for-byte after the
 // build, so the change lasts for this page only. Reload to get your own back.
@@ -156,7 +156,7 @@ export async function buildStress(name) {
 
     const ctx = { fixtures, setMatTuning, now: () => performance.now() };
     let custom = null;
-    // The bench runs every Mat Tuner value at its shipped default, and so must this: a tuned
+    // The bench runs every `matTuning` value at its shipped default, and so must this: a tuned
     // walk speed or mat size on this device would make a different board. Reset for this page
     // only (the stored values are put back below), which also undoes a previous scenario's mat
     // resize.
@@ -188,7 +188,7 @@ export async function buildStress(name) {
         label: entry.label,
         buildMs: Math.round(buildMs),
         census,
-        // True when this device's Mat Tuner differed from the defaults (it was
+        // True when this device's `matTuning` differed from the defaults (it was
         // reset to defaults for this page only).
         matTuningWasCustom,
         // S4 only: the timed single operations, measured in this browser.

@@ -1,7 +1,7 @@
 // asking a Token's card to open on its recipe list
 
 /**
- * Something outside the card (the mat's recipe gear) can ask for a Token's card to show its
+ * Something outside the card (a Token's Pick bubble, the Encyclopedia's way back) can ask for a Token's card to show its
  * recipe list. The card may not be open yet, so the ask waits here until that Token's card mounts
  * and takes it; a card already open hears it at once.
  */

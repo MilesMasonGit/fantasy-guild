@@ -2,7 +2,7 @@
  * Where a quick popup over a Token goes so the mat's edge does not cut it off: a callout, or the
  * carried hero's red reason bubble. Mat units throughout.
  * ⚠️ The mat's box clips: on a window fitted by its height the mat reaches the very top of that
- * box, so a popup over a Token in the top row was drawn wholly or partly outside it.
+ * box, so a popup over a Token in the top row would be drawn wholly or partly outside it.
  */
 
 /** How far a callout's pop drifts up while it can still be read (`callout-pop`, components.css). */

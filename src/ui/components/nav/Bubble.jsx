@@ -21,13 +21,13 @@ export const BUBBLE_TUCK_CLS = Object.freeze({
  * past the menu's padding (`px-3`) and the resting orbs' tuck ({@link BUBBLE_TUCK_CLS}, and the
  * picture's 2 see-through art pixels) to the orbs' drawn edge: 24 px and 4 art pixels, 32 / 40 / 36 px
  * as `--px` is 2 / 4 / 3. The mat, centred in its column, then leaves as much wood beside the resting
- * orbs as at the screen's other edge, where the banner corner and the item stubs stand on it and a
- * little onto the mat, as the orbs do when they pop out.
+ * orbs as at the screen's other edge, where the item stubs stand on it and a little onto the mat, as
+ * the orbs do when they pop out.
  * ⚠️ The reach past the padding moves the mat over and never grows it: the column names it
  * (`--mat-reach`) and `Board` fits the mat to its column less that much, so the fit, and with it every
  * Token's drawn size, is what it would be without the reach.
- * With the menu on the right the corner and the stubs share its edge, so the column reaches only under
- * its padding there.
+ * With the menu on the right the stubs share its edge, so the column reaches only under its padding
+ * there.
  */
 export const MAT_COLUMN_REACH_CLS = Object.freeze({
     left: '[--mat-reach:20px] md:[--mat-reach:28px] md:[@media(max-height:900px)]:[--mat-reach:24px] ml-[calc(-12px-var(--mat-reach))]',
@@ -119,7 +119,7 @@ export const ORB_POP_CLS = Object.freeze({
 /**
  * A strip behind the sliding orb, back to its box, counted as the bubble's for hovering.
  * ⚠️ Where the mat is far from the bubbles the orb slides clear of its box; without the strip the
- * pointer following it crossed a gap that was neither, the orb tucked back and fled it.
+ * pointer following it would cross a gap that is neither, and the orb would tuck back and flee it.
  */
 const ORB_BRIDGE_CLS = {
     left: 'after:content-[""] after:absolute after:inset-y-0 after:right-full after:w-(--orb-bridge)',

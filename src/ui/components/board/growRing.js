@@ -49,7 +49,7 @@ export function useGrowRing(target, artScale) {
     useLayoutEffect(() => {
         const s = live.current;
         const restart = key !== null && s.lastKey !== null && key !== s.lastKey && s.px > 0;
-        // A settled ring that only changes size (the mat's fit, a tuner) is not a grow.
+        // A settled ring that only changes size (the mat's fit) is not a grow.
         const resize = !restart && goal > 0 && s.goal > 0 && s.px === s.goal;
         if (key !== null) s.lastKey = key;
         s.goal = goal;

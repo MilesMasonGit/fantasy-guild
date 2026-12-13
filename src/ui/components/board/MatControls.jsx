@@ -112,7 +112,7 @@ const FindSearch = () => {
     );
 };
 
-/** The panel, opened upward from the button: Demolish, then Find's four rows and the search box. */
+/** The panel, opened upward from the button: Demolish, then Find's rows and the search box. */
 const ControlsPanel = () => {
     const find = useMatFind();
     return (
@@ -135,8 +135,8 @@ const ControlsPanel = () => {
 
 /**
  * The Controls button, under the mat's left end: the first thing in the hero bar's row, stepped in
- * to start where the mat does (`controlsShiftPx`), the heroes starting after it. A kit button (`KitButton`). A click opens the panel upward over the
- * mat's corner: Demolish (the map mode), Search's Heroes, Nodes, Buildings, Enemies and Items (each
+ * to start where the mat does (`controlsShiftPx`), the heroes starting after it. A click opens the panel upward over the
+ * mat's corner: Demolish (the map mode), Find's Heroes, Nodes, Buildings, Enemies and Items (each
  * lights every match while hovered) and the search box (lights what it names while it has text;
  * `matFind.js` says what matches). A second click, Esc or a click outside closes it, and closing
  * ends any find. Demolish stays on with the panel closed: the button then wears the mode's red.

@@ -95,7 +95,7 @@ export function clampPan(pan, limit) {
     };
 }
 
-/** The owner's star sprites, 32 art pixels square, one per look ({@link starLook}). */
+/** The star sprites, 32 art pixels square, one per look ({@link starLook}). */
 export const STAR_ART_PX = 32;
 export const STAR_SPRITES = {
     grey: '/assets/playmat/screens/ui_star_grey.png',
@@ -374,8 +374,8 @@ export const GuildHallBoard = ({
                     data-sky-scale={scale}
                     className="relative shrink-0"
                     // ⚠️ `will-change: contents`: the glide's poses are painted on the main thread.
-                    // On the compositor the sky's layer stood where flex centred it, often on half
-                    // a pixel, and was drawn resampled for the length of the glide.
+                    // On the compositor the sky's layer would stand where flex centred it, often on half
+                    // a pixel, and be drawn resampled for the length of the glide.
                     style={{ width: boardW, height: boardH, transform: shown.x || shown.y ? `translate(${shown.x}px, ${shown.y}px)` : undefined, willChange: 'contents' }}
                 >
                     {/* Lines first, so the stars sit on top of them. */}
@@ -417,7 +417,7 @@ export const GuildHallBoard = ({
                         ))}
                     </svg>
 
-                    {/* The owner's picture of each finished constellation, under the stars (none drawn yet). */}
+                    {/* The picture of each finished constellation, under the stars (none drawn yet). */}
                     {[...finished].map(cid => (
                         <ConstellationPicture
                             key={`picture-${cid}`}

@@ -1,4 +1,4 @@
-// The time away a save slot has built up, as the away summary's ring showed it.
+// The time away a save slot has built up, for its ring in the slot list (`AwayRing`).
 
 import { awayText } from '../../../utils/Formatters.js';
 import { CATCH_UP } from '../../../config/loopConstants.js';

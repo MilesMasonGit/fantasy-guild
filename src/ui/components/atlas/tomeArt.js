@@ -1,7 +1,7 @@
 // the Atlas book's pictures and where their parchment lies: the one place to point at new art
 
 /**
- * The owner's two pages, drawn side by side spine to spine: the left picture's spine is its right
+ * The two page pictures, drawn side by side spine to spine: the left picture's spine is its right
  * edge, the right picture's its left edge. The ribbon drawn on the right page is decoration.
  */
 export const TOME_ART = Object.freeze({

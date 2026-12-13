@@ -7,8 +7,8 @@ import { CloseX, PANEL_TITLE_CLASS, PANEL_STRIP_CLASS } from './CloseX.jsx';
 import { PixelFrame, FRAME_KIND } from './PixelFrame.jsx';
 
 /**
- * GIModal: A standardized, accessible overlay component built on Headless UI Dialog.
- * Handles focus trapping and smooth enter/exit animations.
+ * GIModal: a window over the screen, on Headless UI's Dialog (focus trapping, enter and exit
+ * animations).
  * ⚠️ A window closes on its X, its own buttons and Escape, never on a click outside it (only
  * light pop-ups do that). So Headless UI's own close is switched off and Escape comes from the
  * shared layers (`escapeLayers.js`), one layer per press.

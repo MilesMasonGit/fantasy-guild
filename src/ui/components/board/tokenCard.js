@@ -76,7 +76,7 @@ export const CARD_BLOCK = Object.freeze({
 });
 
 /**
- * Each skill's card scene until the owner draws its own: an existing picture that roughly fits
+ * Each skill's card scene until the owner draws its own: an existing picture that roughly fits.
  * A drawing saved as `assets/backgrounds/skills/b_<skill>.png` replaces it with
  * no change here. The combat styles are an enemy's and an enemy camp's.
  */

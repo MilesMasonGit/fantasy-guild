@@ -25,7 +25,7 @@ import { t } from '../../../i18n/index.js';
 
 /**
  * The fight window: one narrow column. A title bar
- * ("Kira vs Goblin", minimize, close) that drags the window; the battle, the owner's battlefield
+ * ("Kira vs Goblin", minimize, close) that drags the window; the battle, the battlefield picture
  * with both fighters at twice their art, the hero on the left facing right, a health bar with its
  * numbers over each and what just landed (the number, Crit!, Miss, Weak! or Resisted with the
  * hit's types; an enemy's move in a speech bubble over its bar); the stat block, one row a stat with
@@ -64,10 +64,6 @@ const TONE_GLYPH = Object.freeze({
     [TONE.MISS]: GLYPH_COLOUR.muted, [TONE.NOTE]: GLYPH_COLOUR.text
 });
 
-// ---------------------------------------------------------------------------------------------
-// The battle
-// ---------------------------------------------------------------------------------------------
-
 /** When this hero's last real swing began, as the mat's figure plays it (`MatHero`). */
 function useLastSwingAt(heroId, live) {
     const [at, setAt] = useState(null);
@@ -82,11 +78,11 @@ function useLastSwingAt(heroId, live) {
 }
 
 /**
- * The battle: the owner's battlefield picture at 2×, the hero at the left facing right and the
+ * The battle: the battlefield picture at 2×, the hero at the left facing right and the
  * enemy at the right facing left, both at twice their art (an enemy drawn twice as large again at
  * 1×), each with its health bar and numbers over its head. The hero idles and swings once per
  * real swing; an enemy with an animation sheet plays its fight cycle as on the mat, one without
- * stands still (every enemy but the Cow today).
+ * stands still (only the Cow has a sheet: `ENEMY_ANIMATION_MAP`).
  */
 export const FightArena = ({ view }) => {
     const { hero, enemy, live } = view;
@@ -153,10 +149,6 @@ export const FightArena = ({ view }) => {
         </div>
     );
 };
-
-// ---------------------------------------------------------------------------------------------
-// The stat block
-// ---------------------------------------------------------------------------------------------
 
 /** An enemy's hit: as a hit's parts for one type; for moves in several types, the hit and each type's glyph. */
 const EnemyHit = ({ enemy }) => {
@@ -284,10 +276,6 @@ export const FightStats = ({ view }) => {
         </div>
     );
 };
-
-// ---------------------------------------------------------------------------------------------
-// The enemy's attacks, the effects, the elixirs
-// ---------------------------------------------------------------------------------------------
 
 /** How long a used attack's row flashes, in ms. */
 export const MOVE_FLASH_MS = 700;
@@ -499,10 +487,6 @@ export const Elixirs = ({ elixirs, poisons = [] }) => (elixirs.length === 0 && p
         </span>
     ));
 
-// ---------------------------------------------------------------------------------------------
-// The log
-// ---------------------------------------------------------------------------------------------
-
 const LogLine = ({ line }) => (
     <div className="flex items-center gap-1.5" data-fight-log-line={line.key}>
         <CombatGlyph name={line.icon} colour={line.icon === 'star' ? GLYPH_COLOUR.gold : TONE_GLYPH[line.tone]} />
@@ -572,10 +556,6 @@ export const FightLog = ({ fights, open, tab, onTab }) => (
         )}
     </div>
 );
-
-// ---------------------------------------------------------------------------------------------
-// The window
-// ---------------------------------------------------------------------------------------------
 
 /** The minimize button, the close X's size: a gold bar at its foot, drawn in code. */
 export const MinimizeButton = ({ onClick, label = t('fight.window.minimize'), ...rest }) => (

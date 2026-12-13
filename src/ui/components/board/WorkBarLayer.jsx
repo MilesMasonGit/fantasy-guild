@@ -230,7 +230,7 @@ const WaitBar = memo(function WaitBar({ tokenId, x, y, typeId, fit, matH }) {
 
 /**
  * The bars on the mat, in one layer over the floor loot (`MAT_Z.WORK_BAR`): in a Token's own box
- * the loot lying at its feet covered it. `bars` are `{ tokenId, heroId, typeId, x, y, wait? }`: a
+ * the loot lying at its feet would cover it. `bars` are `{ tokenId, heroId, typeId, x, y, wait? }`: a
  * work bar for each hero at work (not in a fight), and the wait bar of the Token the pointer rests
  * on (`wait`), which stands in its work bar's place for the hover. The layer takes no pointer: a
  * press goes to whatever is under the bar.

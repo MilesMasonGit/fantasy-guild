@@ -76,7 +76,6 @@ export const AnimationStudioModal = ({ isOpen, onClose }) => {
         if (!isOpen) return;
 
         const handleKeyDown = (e) => {
-            // Ignore if typing in an input
             if (e.target.tagName === 'INPUT') return;
 
             if (e.code === 'Space') {

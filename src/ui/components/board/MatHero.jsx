@@ -341,7 +341,7 @@ const MatHeroBody = memo(function MatHeroBody({
             // from the mat corner. On whole device pixels: see `utils/devicePixel.js`.
             // ⚠️ `will-change: contents`, as an enemy's boxes: the glide and everything in the box
             // (the limp filter's fade, a flash) run on the main thread. On the compositor the
-            // walking hero was drawn resampled, and everything drawn over it on layers of their
+            // walking hero is drawn resampled, and everything drawn over it on layers of their
             // own. So it glides in whole device pixels (`walkerGlideAxes`), or the main thread
             // repaints on every frame of every step. Never `will-change: transform`: that measured
             // 3× slower.
