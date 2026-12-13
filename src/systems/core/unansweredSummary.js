@@ -17,6 +17,8 @@
  * belongs to.
  */
 
+import { fnv1a } from '../atlas/seededRandom.js';
+
 /** The envelope's field. */
 export const MARK_KEY = 'unanswered';
 
@@ -27,12 +29,7 @@ export const MARK_KEY = 'unanswered';
  * @returns {string}
  */
 export function fingerprint(text) {
-    let hash = 0x811c9dc5;
-    for (let i = 0; i < text.length; i++) {
-        hash ^= text.charCodeAt(i);
-        hash = Math.imul(hash, 0x01000193);
-    }
-    return `${text.length}:${(hash >>> 0).toString(16)}`;
+    return `${text.length}:${fnv1a(text).toString(16)}`;
 }
 
 /**

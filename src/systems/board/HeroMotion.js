@@ -11,6 +11,7 @@ import { ARRIVE_EPS, stepToward, randomOffset, randomPauseMs } from './walking.j
 import { STAND_GAP, standingSpot } from './standing.js';
 import * as FightRoom from './FightRoom.js';
 import { walkFactorOf } from '../hero/doseSpecials.js';
+import { fnv1a } from '../atlas/seededRandom.js';
 
 /**
  * Heroes live on the mat. `Flags.js` decides what a hero works; this file decides where the hero
@@ -193,7 +194,7 @@ function stepOnto(heroId) {
     if (!at || !onRoster(heroId)) return false;
     BoardState.setHeroBody(heroId, {
         x: at.x, y: at.y, targetId: null, side: -1, atWork: null, moving: true, facing: 1,
-        homeward: true, seed: seedOf(heroId), ...(isWounded(heroId) ? { limp: true } : {})
+        homeward: true, seed: fnv1a(heroId), ...(isWounded(heroId) ? { limp: true } : {})
     });
     return true;
 }
@@ -227,13 +228,7 @@ function onRoster(heroId) {
     return (GameState.state?.heroes || []).some(h => h?.id === heroId);
 }
 
-/** A hero's own stream for pottering at home: seeded from their id, one number per draw. */
-function seedOf(heroId) {
-    let h = 2166136261;
-    for (let i = 0; i < heroId.length; i++) h = Math.imul(h ^ heroId.charCodeAt(i), 16777619);
-    return h >>> 0;
-}
-
+/** A hero's own stream for pottering at home: seeded from their id (`fnv1a`), one number per draw. */
 function homeRandom(body) {
     let t = (body.seed = (body.seed + 0x6D2B79F5) >>> 0);
     t = Math.imul(t ^ (t >>> 15), t | 1);
@@ -517,7 +512,7 @@ function ensureHomeBody(heroId) {
     if (!at) return null;
     const body = {
         x: at.x, y: at.y, targetId: null, side: -1, atWork: null, moving: false, facing: 1,
-        home: true, seed: seedOf(heroId), ...(isWounded(heroId) ? { limp: true } : {})
+        home: true, seed: fnv1a(heroId), ...(isWounded(heroId) ? { limp: true } : {})
     };
     BoardState.setHeroBody(heroId, body);
     return body;
@@ -587,7 +582,7 @@ export function sendHome(heroId, { limp = false } = {}) {
     }
     stopPottering(body);
     delete body.home;
-    if (body.seed == null) body.seed = seedOf(heroId);
+    if (body.seed == null) body.seed = fnv1a(heroId);
     body.homeward = true;
     body.limp = !!limp;
     body.targetId = null;
