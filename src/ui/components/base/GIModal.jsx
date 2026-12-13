@@ -115,5 +115,3 @@ export const GIModal = ({
         </Transition>
     );
 };
-
-export default GIModal;

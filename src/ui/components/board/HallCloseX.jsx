@@ -30,5 +30,3 @@ export const HallCloseX = ({ menuRight = false, drawerOpen = false, onClose }) =
         </div>
     );
 };
-
-export default HallCloseX;

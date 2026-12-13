@@ -94,5 +94,3 @@ export const SkillIcon = ({
         />
     );
 };
-
-export default SkillIcon;

@@ -32,11 +32,6 @@ export const useUIModals = () => {
 
     const [editHeroId, setEditHeroId] = useState(null);
 
-    const [inspectByPane, setInspectByPane] = useState({
-        bank: null,
-        shop: null,
-        guild: null
-    });
     const [inspectSelection, setInspectSelection] = useState(null);
 
     const [fullscreenView, setFullscreenView] = useState(null);
@@ -118,15 +113,12 @@ export const useUIModals = () => {
         });
     }, [isNavActive, isSettingsOpen]);
 
-    const fullscreenOpen = useCallback((view) => setFullscreenView(view), []);
     const fullscreenClose = useCallback(() => setFullscreenView(null), []);
     const fullscreen = useMemo(() => ({
         view: fullscreenView,
-        open: fullscreenOpen,
         close: fullscreenClose
-    }), [fullscreenView, fullscreenOpen, fullscreenClose]);
+    }), [fullscreenView, fullscreenClose]);
 
-    const inspectGetByPane = useCallback((pane) => inspectByPane[pane] || null, [inspectByPane]);
     const inspectSet = useCallback((type, id, source = null, pane = null) => {
         const effectivePane = pane || (
             type === 'guild_upgrade' ? 'guild' :
@@ -141,29 +133,13 @@ export const useUIModals = () => {
                 ? prev
                 : nextSelection
         ));
-
-        if (effectivePane) {
-            setInspectByPane(prev => (
-                prev[effectivePane] && prev[effectivePane].type === type && prev[effectivePane].id === id
-                    ? prev
-                    : { ...prev, [effectivePane]: nextSelection }
-            ));
-        }
     }, []);
-    const inspectClear = useCallback((pane = null) => {
-        if (pane) {
-            setInspectByPane(prev => ({ ...prev, [pane]: null }));
-            setInspectSelection(prev => (prev?.pane === pane ? null : prev));
-        } else {
-            setInspectSelection(null);
-        }
-    }, []);
+    const inspectClear = useCallback(() => setInspectSelection(null), []);
     const inspect = useMemo(() => ({
         selection: inspectSelection,
-        getByPane: inspectGetByPane,
         set: inspectSet,
         clear: inspectClear
-    }), [inspectSelection, inspectGetByPane, inspectSet, inspectClear]);
+    }), [inspectSelection, inspectSet, inspectClear]);
 
     const controls = {
         settings: {

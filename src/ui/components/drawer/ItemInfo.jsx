@@ -151,5 +151,3 @@ const DetailPart = ({ tip }) => {
         </div>
     );
 };
-
-export default ItemInfo;

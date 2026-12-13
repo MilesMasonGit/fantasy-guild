@@ -238,5 +238,3 @@ export const HallCamera = ({ open, away = false, sky, hall, table, tableAnchor, 
         </>
     );
 };
-
-export default HallCamera;

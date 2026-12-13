@@ -6,7 +6,7 @@ import { ENGINE_EVENTS } from '../../../systems/core/engineEvents.js';
 import { BannerArt } from '../base/BannerArt.jsx';
 import { PixelFrame } from '../base/PixelFrame.jsx';
 import { bannerForRegion } from './regionBanner.js';
-import { prefersReducedMotion } from './AtlasTome.jsx';
+import { prefersReducedMotion } from '../board/fx/pixelSteps.js';
 import { SettleTitle, SETTLE_TITLE, playFanfare } from './SettleTitle.jsx';
 
 /** How long the card stays, and how long it takes to come and go (in held frames). */
@@ -114,5 +114,3 @@ export const ArrivalCard = ({ durationMs = ARRIVAL_MS, title = SETTLE_TITLE }) =
         </div>
     );
 };
-
-export default ArrivalCard;

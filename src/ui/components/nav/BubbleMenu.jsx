@@ -69,5 +69,3 @@ export const BubbleMenu = ({ ui, side = 'left', limesScreens }) => {
         </nav>
     );
 };
-
-export default BubbleMenu;

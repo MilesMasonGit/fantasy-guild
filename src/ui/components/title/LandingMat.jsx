@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { DeckDndProvider } from '../../dnd/DndKit.jsx';
-import Board from '../board/Board.jsx';
+import { Board } from '../board/Board.jsx';
 import { useMatSize } from '../../hooks/useMatSize.js';
 
 /**

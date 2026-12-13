@@ -286,5 +286,3 @@ export const WorldCamera = ({ open, away = false, world, table, tableAnchor, chi
         </div>
     );
 };
-
-export default WorldCamera;

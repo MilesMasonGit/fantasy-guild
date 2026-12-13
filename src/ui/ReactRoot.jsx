@@ -20,23 +20,23 @@ import { useOneBottomDrawer } from './hooks/useOneBottomDrawer.js';
 import { WorldMapRequests } from './hooks/useWorldMapRequests.js';
 import { useShowOnMat } from './hooks/useShowOnMat.js';
 
-import Board from './components/board/Board.jsx';
-import BankDrawer from './components/drawer/BankDrawer.jsx';
-import ShopPanel from './components/drawer/ShopPanel.jsx';
-import WorldScreen from './components/atlas/WorldScreen.jsx';
-import WorldDrawer from './components/atlas/WorldDrawer.jsx';
-import WorldCamera from './components/atlas/WorldCamera.jsx';
-import ArrivalCard from './components/atlas/ArrivalCard.jsx';
-import EncyclopediaScreen from './components/encyclopedia/EncyclopediaScreen.jsx';
+import { Board } from './components/board/Board.jsx';
+import { BankDrawer } from './components/drawer/BankDrawer.jsx';
+import { ShopPanel } from './components/drawer/ShopPanel.jsx';
+import { WorldScreen } from './components/atlas/WorldScreen.jsx';
+import { WorldDrawer } from './components/atlas/WorldDrawer.jsx';
+import { WorldCamera } from './components/atlas/WorldCamera.jsx';
+import { ArrivalCard } from './components/atlas/ArrivalCard.jsx';
+import { EncyclopediaScreen } from './components/encyclopedia/EncyclopediaScreen.jsx';
 
-import BubbleMenu from './components/nav/BubbleMenu.jsx';
+import { BubbleMenu } from './components/nav/BubbleMenu.jsx';
 import { MAT_COLUMN_REACH_CLS } from './components/nav/Bubble.jsx';
-import BottomHeroDock from './components/dock/BottomHeroDock.jsx';
-import HeroDrawer from './components/dock/HeroDrawer.jsx';
-import GuildHallBoard from './components/board/GuildHallBoard.jsx';
-import HallSky from './components/board/HallSky.jsx';
-import HallCloseX from './components/board/HallCloseX.jsx';
-import HallCamera from './components/board/HallCamera.jsx';
+import { BottomHeroDock } from './components/dock/BottomHeroDock.jsx';
+import { HeroDrawer } from './components/dock/HeroDrawer.jsx';
+import { GuildHallBoard } from './components/board/GuildHallBoard.jsx';
+import { HallSky } from './components/board/HallSky.jsx';
+import { HallCloseX } from './components/board/HallCloseX.jsx';
+import { HallCamera } from './components/board/HallCamera.jsx';
 import { HallUpgradeDrawer, HERO_BAR_CLEAR_PX } from './components/drawer/HallUpgradeDrawer.jsx';
 import { getUpgradeDef } from '../config/guildUpgrades.js';
 import { QA_TOOLS } from '../config/buildFlags.js';
@@ -53,25 +53,25 @@ import { ItemStubColumn } from './components/notifications/ItemStubColumn.jsx';
 import { BannerStack } from './components/notifications/BannerStack.jsx';
 import { HeroBannerLayer } from './components/notifications/HeroBannerLayer.jsx';
 import { ScreenCalloutLayer } from './components/notifications/ScreenCalloutLayer.jsx';
-import TestDashboard from './components/TestDashboard.jsx';
-import CatchUpOverlay from './components/hud/CatchUpOverlay.jsx';
-import MatTopBar, { MatLogo, SHOW_MAT_COUNTS } from './components/board/MatTopBar.jsx';
-import MatControls from './components/board/MatControls.jsx';
+import { TestDashboard } from './components/TestDashboard.jsx';
+import { CatchUpOverlay } from './components/hud/CatchUpOverlay.jsx';
+import { MatTopBar, MatLogo, SHOW_MAT_COUNTS } from './components/board/MatTopBar.jsx';
+import { MatControls } from './components/board/MatControls.jsx';
 import { LimesTargetMark } from './components/limes/LimesTargetMark.jsx';
 import { LimesLessonSpeaker } from './components/limes/LimesLessonSpeaker.jsx';
 import { Guidebook } from './components/limes/Guidebook.jsx';
-import MatRegionName from './components/board/MatRegionName.jsx';
-import MatCapBadge from './components/board/MatCapBadge.jsx';
-import MatUpkeepBadge from './components/board/MatUpkeepBadge.jsx';
-import MatCoinCount from './components/board/MatCoinCount.jsx';
+import { MatRegionName } from './components/board/MatRegionName.jsx';
+import { MatCapBadge } from './components/board/MatCapBadge.jsx';
+import { MatUpkeepBadge } from './components/board/MatUpkeepBadge.jsx';
+import { MatCoinCount } from './components/board/MatCoinCount.jsx';
 import { MapModeBanner } from './components/board/MatModeControls.jsx';
 import { PerfProfiler, usePerfHudShowing } from './dev/perf/PerfProfiler.jsx';
 import { useDrawn } from './dev/perf/drawSwitches.js';
 
-import SettingsModal from './modals/SettingsModal.jsx';
-import SlotSelectionModal from './modals/SlotSelectionModal.jsx';
+import { SettingsModal } from './modals/SettingsModal.jsx';
+import { SlotSelectionModal } from './modals/SlotSelectionModal.jsx';
 import { stopLandingScene } from './components/title/landingSceneHost.js';
-import HeroEditModal from './modals/HeroEditModal.jsx';
+import { HeroEditModal } from './modals/HeroEditModal.jsx';
 import { ENGINE_EVENTS, UI_EVENTS } from '../systems/core/engineEvents.js';
 
 /**
@@ -117,6 +117,7 @@ const ReactRoot = () => {
     const [debugMode, setDebugMode] = React.useState(() => SettingsManager.get('debugMode') ?? false);
     // Bubble menu side: left by default, right via the Settings toggle.
     const [menuRight, setMenuRight] = React.useState(() => SettingsManager.get('ui.bubbleMenuRight') ?? false);
+    const drawerCorner = menuRight ? 'top-left' : 'top-right';
     const [backgroundTile, setBackgroundTile] = React.useState(() => SettingsManager.get('ui.backgroundTile') ?? 'u_table_wood_spruce');
     // The wood table: drawn around the mat, and carried down with it as the camera looks up to the Hall's sky.
     const tableBackground = {
@@ -368,7 +369,7 @@ const ReactRoot = () => {
                     </div>
                     {menuRight && <BubbleMenu ui={ui} side="right" limesScreens={limesScreens} />}
                     {/* The Guild Hall's Upgrade drawer, opened by a click on a star. */}
-                    <ErrorBoundary label="HallUpgradeDrawer" corner={menuRight ? 'top-left' : 'top-right'}>
+                    <ErrorBoundary label="HallUpgradeDrawer" corner={drawerCorner}>
                         <HallUpgradeDrawer
                             upgradeDef={isGuildView && hallStarId ? getUpgradeDef(hallStarId) : null}
                             menuRight={menuRight}
@@ -387,7 +388,7 @@ const ReactRoot = () => {
                      * The Hero drawer: a hero's panel rising from behind the hero bar, opened from
                      * the bar. A crash in it stays local.
                      */}
-                    <ErrorBoundary label="HeroDrawer" corner={menuRight ? 'top-left' : 'top-right'}>
+                    <ErrorBoundary label="HeroDrawer" corner={drawerCorner}>
                         <HeroDrawer
                             menuRight={menuRight}
                             selectedHeroId={inspectHeroId}
@@ -404,7 +405,7 @@ const ReactRoot = () => {
                      * Perf HUD commit counting, dev only. A crash in the Bank drawer stays
                      * local to it.
                      */}
-                    {drawersDrawn && <ErrorBoundary label="BankDrawer" corner={menuRight ? 'top-left' : 'top-right'}>
+                    {drawersDrawn && <ErrorBoundary label="BankDrawer" corner={drawerCorner}>
                         <PerfProfiler id="Drawer">
                             <BankDrawer drawer={ui.drawer} menuRight={menuRight} />
                         </PerfProfiler>
@@ -413,7 +414,7 @@ const ReactRoot = () => {
                      * The World Map drawer: the side drawer, beside the Bank's, while the world map is
                      * open. Its screen, under the camera, hands it the chosen place.
                      */}
-                    {drawersDrawn && <ErrorBoundary label="WorldDrawer" corner={menuRight ? 'top-left' : 'top-right'}>
+                    {drawersDrawn && <ErrorBoundary label="WorldDrawer" corner={drawerCorner}>
                         <WorldDrawer open={isAtlasOpen} menuRight={menuRight} onClose={ui.fullscreen.close} />
                     </ErrorBoundary>}
                     {/**

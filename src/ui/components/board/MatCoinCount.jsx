@@ -56,5 +56,3 @@ export const MatCoinCount = () => {
         </span>
     );
 };
-
-export default MatCoinCount;

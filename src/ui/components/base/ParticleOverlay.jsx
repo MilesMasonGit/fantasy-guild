@@ -379,7 +379,7 @@ class ParticleSystem {
         const booking = toStub ? bookFlight(template.id, quantity) : null;
         if (toStub && !booking) return;
 
-        this._preloadSprite(template, true);
+        this._preloadSprite(template);
         this.booked.push({
             template,
             booking,
@@ -522,7 +522,7 @@ class ParticleSystem {
      * same way `ItemIcon.jsx` resolves it. A bare id used the wrong manifest key and every
      * particle silently fell back to the emoji icon.
      */
-    _preloadSprite(template, withTrail = false) {
+    _preloadSprite(template) {
         if (this.spriteCache.has(template.id)) return;
         const img = new Image();
         // `_src` is set for Tokens, whose art lives in the Token registry rather
@@ -534,7 +534,7 @@ class ParticleSystem {
             if (!data) return;
             data.loaded = true;
             // The trail's colours and silhouettes, once per item, never per frame.
-            if (withTrail) data.trail = trailArt(img);
+            data.trail = trailArt(img);
         };
     }
 

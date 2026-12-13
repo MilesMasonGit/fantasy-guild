@@ -30,5 +30,3 @@ export const KitTab = forwardRef(function KitTab({ on = false, current = false, 
         </button>
     );
 });
-
-export default KitTab;

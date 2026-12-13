@@ -124,5 +124,3 @@ export const WorldScreen = ({ onClose, menuRight = false }) => {
         </section>
     );
 };
-
-export default WorldScreen;

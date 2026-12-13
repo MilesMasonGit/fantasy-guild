@@ -23,5 +23,3 @@ export const ItemHoverTip = ({ itemId, note = null }) => {
         </div>
     );
 };
-
-export default ItemHoverTip;

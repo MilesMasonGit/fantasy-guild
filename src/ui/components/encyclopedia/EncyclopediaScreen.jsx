@@ -12,7 +12,7 @@ import { ArrowScrollList } from '../base/ArrowScrollList.jsx';
 import { ProgressBar } from '../base/ProgressBar.jsx';
 import { Tooltip } from '../base/Tooltip.jsx';
 import { TOME_ART, TOME_SCALE, COVER_ART, spreadSize, pageRects } from '../atlas/tomeArt.js';
-import { POP_UP_S, prefersReducedMotion } from '../atlas/AtlasTome.jsx';
+import { prefersReducedMotion } from '../board/fx/pixelSteps.js';
 import { SkillIcon } from '../base/SkillIcon.jsx';
 import { MasteryDial } from '../board/MasteryDial.jsx';
 import { getSkill } from '../../../config/registries/skillRegistry.js';
@@ -36,8 +36,10 @@ import { availableOf } from '../../../systems/board/InputAllocator.js';
  */
 const BOOK_ART = TOME_ART;
 
-/** A small overshoot at the top as the book rises, as the Atlas's. */
+/** A small overshoot at the top as the book rises. */
 const SETTLE_EASE = [0.34, 1.32, 0.64, 1];
+/** How long the book takes to rise, in seconds. */
+const POP_UP_S = 0.3;
 
 /**
  * The small panel describing the focus, off for now (everything goes on the
@@ -548,5 +550,3 @@ export const EncyclopediaScreen = ({ onClose }) => {
         </div>
     );
 };
-
-export default EncyclopediaScreen;

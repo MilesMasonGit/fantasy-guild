@@ -72,5 +72,3 @@ export const EntryPane = ({ entry, have = null, onClose, onWidth, style }) => {
         </div>
     );
 };
-
-export default EntryPane;

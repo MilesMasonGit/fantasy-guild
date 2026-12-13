@@ -211,5 +211,3 @@ export const MatControls = ({ away = false }) => {
         </div>
     );
 };
-
-export default MatControls;

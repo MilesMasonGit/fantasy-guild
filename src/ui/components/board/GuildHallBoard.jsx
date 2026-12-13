@@ -582,5 +582,3 @@ function drawnStarPx(state) {
 function starRadius(id, bought) {
     return Math.round(drawnStarPx(bought ? 'bought' : 'buyable') / 2);
 }
-
-export default GuildHallBoard;

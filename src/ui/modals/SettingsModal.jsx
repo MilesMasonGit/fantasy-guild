@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import GIModal from '../components/base/GIModal.jsx';
+import { GIModal } from '../components/base/GIModal.jsx';
 import { SettingsManager, isDevBuild, autoSaveChoices } from '../../systems/core/SettingsManager.js';
 // Static: SaveManager is already in the main chunk (main.jsx and the slot screen import it),
 // so a dynamic import here would split nothing.
@@ -322,5 +322,3 @@ const SettingSelect = ({ label, value, options, onChange, settingKey }) => (
         </select>
     </div>
 );
-
-export default SettingsModal;

@@ -347,5 +347,3 @@ export const WorldDrawer = ({ open, menuRight = false, onClose }) => {
         </SideDrawer>
     );
 };
-
-export default WorldDrawer;

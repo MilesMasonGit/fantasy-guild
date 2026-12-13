@@ -26,5 +26,3 @@ export const SkillIconText = ({ text, icons = null, size = 16 }) => {
     if (from < text.length) out.push(text.slice(from));
     return <>{out}</>;
 };
-
-export default SkillIconText;

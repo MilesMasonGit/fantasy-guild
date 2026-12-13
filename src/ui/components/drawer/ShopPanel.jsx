@@ -537,5 +537,3 @@ const MorePill = ({ lines }) => {
         </Tooltip>
     );
 };
-
-export default ShopPanel;

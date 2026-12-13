@@ -9,7 +9,7 @@ import { PixelFrame, FRAME_KIND } from '../base/PixelFrame.jsx';
 import { KitButton, KIT_BUTTON_TONE } from '../base/KitButton.jsx';
 import { CloseX, PANEL_TITLE_CLASS } from '../base/CloseX.jsx';
 import { ArrowScrollList } from '../base/ArrowScrollList.jsx';
-import SkillIcon from '../base/SkillIcon.jsx';
+import { SkillIcon } from '../base/SkillIcon.jsx';
 import { CombatGlyph } from '../combat/CombatGlyph.jsx';
 import { GLYPH_COLOUR } from '../combat/combatGlyphs.js';
 import { t } from '../../../i18n/index.js';
@@ -608,5 +608,3 @@ function Summary({ result, asking, restoring, undoFailed, leaveFailed, onLeave, 
         </PixelFrame>
     );
 }
-
-export default CatchUpOverlay;

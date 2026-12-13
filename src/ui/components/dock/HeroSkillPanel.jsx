@@ -173,5 +173,3 @@ const SkillPerkList = ({ perks, maxPx }) => {
         </ArrowScrollList>
     );
 };
-
-export default HeroSkillPanel;

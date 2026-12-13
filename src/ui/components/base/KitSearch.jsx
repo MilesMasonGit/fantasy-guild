@@ -43,5 +43,3 @@ export const KitSearch = ({ value, onChange, onEnter, placeholder, clearLabel, f
         </div>
     );
 };
-
-export default KitSearch;

@@ -106,5 +106,3 @@ export const MatUpkeepBadge = ({ readTotal = liveUpkeepTotal }) => {
         </>
     );
 };
-
-export default MatUpkeepBadge;

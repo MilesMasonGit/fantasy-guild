@@ -61,5 +61,3 @@ export function HallSky() {
         </div>
     );
 }
-
-export default HallSky;

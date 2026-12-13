@@ -89,5 +89,3 @@ const SellSelectedBody = ({ entries, onClose, onSold }) => {
         </div>
     );
 };
-
-export default SellSelectedPopup;

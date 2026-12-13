@@ -18,14 +18,18 @@ describe('useUIModals keeps fullscreen and inspect stable (CR3-302)', () => {
         expect(result.current.inspect).toBe(inspect);
     });
 
-    it('their own state still gets through', () => {
+    it('their own state still gets through', async () => {
         const { result } = renderHook(() => useUIModals(null));
         const before = result.current.inspect;
-        act(() => { result.current.fullscreen.open('guild'); });
+        const screenBefore = result.current.fullscreen;
+        await act(async () => {
+            result.current.nav.toggle('guild');
+            await new Promise(resolve => requestAnimationFrame(resolve));
+        });
         expect(result.current.fullscreen.view).toBe('guild');
+        expect(result.current.fullscreen).not.toBe(screenBefore);
         act(() => { result.current.inspect.set('token', 'tok_1', { instanceId: 'tok_1' }); });
         expect(result.current.inspect).not.toBe(before);
         expect(result.current.inspect.selection).toMatchObject({ type: 'token', id: 'tok_1', pane: 'shop' });
-        expect(result.current.inspect.getByPane('shop')).toMatchObject({ id: 'tok_1' });
     });
 });

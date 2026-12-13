@@ -273,5 +273,3 @@ export const MatCapBadge = ({ readSummary = liveMatSummary }) => {
         </>
     );
 };
-
-export default MatCapBadge;

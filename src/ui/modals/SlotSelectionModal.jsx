@@ -352,5 +352,3 @@ export const SlotSelectionModal = ({ isOpen, onSelect, onOpenSettings }) => {
         </>
     );
 };
-
-export default SlotSelectionModal;
