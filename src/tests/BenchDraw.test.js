@@ -9,7 +9,7 @@ import {
     parseArgs, metricsOf, rejectReason, aggregate, costTable, judge, compareToBaseline, settingsMismatch, cpuPlan, askedRates,
     toleranceFor, abOrder, DRAW_SWITCHES, TOLERANCE, baselineEntry, SCENE_IDS, EXTRA_SCENE_IDS, groundOf, groundNote
 } from '../../bench/browser/drawLib.mjs';
-import { GROUND_PROBE } from '../../bench/browser/scenes.mjs';
+import { GROUND_PROBE, sceneFor, sceneUrl } from '../../bench/browser/scenes.mjs';
 import { capPlaced, spawnRoom } from '../../bench/scenarios/cap.mjs';
 import { REALISTIC_PLACED } from '../../bench/scenarios/realistic.mjs';
 
@@ -67,14 +67,27 @@ describe('drawing bench options', () => {
         expect(() => parseArgs(['--save-baseline', '--switches'])).toThrow();
     });
 
-    it('the cap boards, the Guild Hall and the Atlas and Hall open/close run only when --only names them', () => {
+    it('the cap boards, the Guild Hall and the Atlas and Hall open/close, and the title run only when --only names them', () => {
         expect(SCENE_IDS).not.toContain('cap128');
         expect(SCENE_IDS).not.toContain('atlas');
         expect(SCENE_IDS).not.toContain('hallglide');
-        expect(EXTRA_SCENE_IDS).toEqual(['cap128', 'camp128', 'cap256', 'hall', 'atlas', 'hallglide']);
+        expect(SCENE_IDS).not.toContain('title');
+        expect(EXTRA_SCENE_IDS).toEqual(['cap128', 'camp128', 'cap256', 'hall', 'atlas', 'hallglide', 'title']);
         expect(parseArgs(['--only=S2,hallglide']).only).toEqual(['S2', 'hallglide']);
         expect(parseArgs(['--only=S2,CAP128,cap256']).only).toEqual(['S2', 'cap128', 'cap256']);
         expect(parseArgs(['--only=S2,atlas']).only).toEqual(['S2', 'atlas']);
+        expect(parseArgs(['--only=Title']).only).toEqual(['title']);
+    });
+
+    it('every scene the options take is one the scene list knows', () => {
+        for (const id of [...SCENE_IDS, ...EXTRA_SCENE_IDS]) expect(sceneFor(id)?.id).toBe(id);
+    });
+
+    it('a stress scene loads its board; the title loads the game as it opens, measuring', () => {
+        expect(sceneUrl('http://x', sceneFor('atlas'))).toBe('http://x/?stress=realistic');
+        expect(sceneUrl('http://x', sceneFor('title'))).toBe('http://x/?perf=1');
+        expect(sceneUrl('http://x', sceneFor('title'), ['terrain'])).toBe('http://x/?perf=1&off=terrain');
+        expect(sceneFor('title').stressId).toBe('live');
     });
 });
 

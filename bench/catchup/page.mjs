@@ -37,7 +37,7 @@ const modes = String(args.modes || 'ui,muted,ui,muted,ui,muted').split(',');
 // Any plain board (`--scene=cap128`, an envelope board such as `cap256`), and a CPU slowdown with
 // the slowdown Chrome delivered printed beside each run (bench/README.md, "Chrome's CPU throttle").
 const scene = sceneFor(args.scene || 'S2');
-if (!scene || (scene.ui && !scene.stressId)) throw new Error(`--scene: a plain board (S2, cap128, cap256…), not ${args.scene}`);
+if (!scene || !scene.stress || (scene.ui && !scene.stressId)) throw new Error(`--scene: a plain board (S2, cap128, cap256…), not ${args.scene}`);
 const cpu = Number(args.cpu) || 1;
 const slowdownTarget = args['slowdown-target'] ? parseSlowdownTarget(args['slowdown-target']) : cpu;
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));

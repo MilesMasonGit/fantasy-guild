@@ -20,9 +20,9 @@ export const SCENE_IDS = ['S1', 'S2', 'S3', 'bank', 'shop', 'notify', 'loot', 'i
  * Scenes run only when `--only` names them: S2's mix filled to a Token cap (brief 60), S2 with
  * the Guild Hall open, where the tutorial's beacons show, S2 with the Atlas opened and closed
  * over and over (the Atlas pop-up's cost), and S2 with the Guild Hall opened and closed over and
- * over (the camera glide's cost).
+ * over (the camera glide's cost), and the title at rest with no save open (no stress board).
  */
-export const EXTRA_SCENE_IDS = ['cap128', 'camp128', 'cap256', 'hall', 'atlas', 'hallglide'];
+export const EXTRA_SCENE_IDS = ['cap128', 'camp128', 'cap256', 'hall', 'atlas', 'hallglide', 'title'];
 /** The Performance Envelope's scenes, any number (`bench/browser/scenes.mjs`, `sceneFor`). */
 export const ENVELOPE_SCENE = /^((cap|heroes|enemies|fights|floor|floorstill)\d+|notify\d+(i\d+)?)$/;
 export const ENVELOPE_SCENE_NAMES = "the envelope's cap<N>, heroes<N>, enemies<N>, fights<N>, floor<N>, floorstill<N>, notify<N>";

@@ -149,6 +149,25 @@ async function hallToggle(page) {
     return 'the Guild Hall bubble clicked every 1.5 s from a page timer (open, close, open…)';
 }
 
+/**
+ * The title at rest: the game loaded with no save open (no `?stress`), its live mat playing in a
+ * frame behind the title's menu. Ready when that frame is shown: `landingSceneHost.js` fades it in
+ * once the frame's page says its mat is drawn. The frame is a page of its own on the same thread,
+ * so its work shows in this page's frames; the main page's own mat sits hidden beneath.
+ */
+async function titleAtRest(page) {
+    await page.waitFor(`document.querySelector('[data-landing-frame]')?.style.opacity === '1'`,
+        { timeoutMs: 120000, intervalMs: 250, what: 'the title\'s live mat (its frame shown)' });
+    const at = await page.evaluate(`(() => {
+        const frame = document.querySelector('[data-landing-frame]');
+        let built = null;
+        try { built = frame.contentWindow.__landingScene?.buildMs ?? null; } catch { built = null; }
+        return { ms: Math.round(performance.now()), built, menu: !!document.querySelector('[data-landing-panel]') };
+    })()`);
+    if (!at.menu) throw new Error('the live mat is shown but the title menu is not');
+    return `the title with no save open, its live mat shown by ${at.ms} ms after the load (its scene built in ${at.built ?? '?'} ms)`;
+}
+
 /** 20 notifications every 4 s (each lives 5 s, so the column stays full and keeps changing). */
 async function notifyBurst(page) {
     const n = await page.evaluate(`(() => {
@@ -220,7 +239,10 @@ export const SCENES = {
     // Not in the default run either (`--only=hall`, `--only=atlas`, `--only=hallglide`).
     hall: { id: 'hall', name: 'S2 + Guild Hall (beacons)', stress: 'realistic', ui: openHall },
     atlas: { id: 'atlas', name: 'S2 + Atlas open/close every 1.5 s', stress: 'realistic', ui: atlasToggle },
-    hallglide: { id: 'hallglide', name: 'S2 + Guild Hall open/close every 1.5 s', stress: 'realistic', ui: hallToggle }
+    hallglide: { id: 'hallglide', name: 'S2 + Guild Hall open/close every 1.5 s', stress: 'realistic', ui: hallToggle },
+    // No stress board: the page as a player first sees it (`--only=title`). Its line also says
+    // what ground the page built since it loaded, behind the title.
+    title: { id: 'title', name: 'Title at rest (no save open)', stress: null, stressId: 'live', ui: titleAtRest, groundSinceLoad: true }
 };
 
 const STRESS_IDS = { quiet: 'S1', realistic: 'S2', torture: 'S3', cap128: 'C128', camp128: 'K128', cap256: 'C256' };
@@ -418,8 +440,9 @@ export function sceneFor(id) {
 }
 
 
+/** The page a scene loads: its stress board, or with none (the title) the game as it opens, measuring. */
 export function sceneUrl(base, scene, offSwitches = []) {
-    const q = new URLSearchParams({ stress: scene.stress });
+    const q = new URLSearchParams(scene.stress ? { stress: scene.stress } : { perf: '1' });
     if (offSwitches.length) q.set('off', offSwitches.join(','));
     return `${base}/?${q.toString()}`;
 }
@@ -435,7 +458,7 @@ export async function openBoard(chrome, url, { cpu = 1, stress = 'realistic', st
         await page.navigate(url);
         const id = stressId || STRESS_IDS[stress] || 'S2';
         await page.waitFor(`window.__perf?.running === true && window.__perf.report().scenario?.id === ${JSON.stringify(id)}`,
-            { timeoutMs, intervalMs: 500, what: `the ${id} board` });
+            { timeoutMs, intervalMs: 500, what: stress ? `the ${id} board` : 'the Perf HUD measuring the page as it opened' });
         return page;
     } catch (err) {
         await page.close();
