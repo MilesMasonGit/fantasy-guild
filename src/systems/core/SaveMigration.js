@@ -85,12 +85,6 @@ export function migrateState(state, savedVersion) {
         });
     }
 
-    // Retired timed effects: an older save's leave its heroes quietly, and what lasts for a fight or
-    // a cycle loses the clock fields it carried beside that.
-    if (Array.isArray(migrated.heroes) && migrated.heroes.some(hasRetiredClock)) {
-        migrated.heroes = migrated.heroes.map(h => (hasRetiredClock(h) ? withoutRetiredClock(h) : h));
-    }
-
     // Content renamed in the CMS since the save was written: the old ids it holds take the new ones.
     migrated = followRenames(migrated);
 
@@ -140,37 +134,6 @@ function onEveryBoard(state, edit) {
         if (changed) out = { ...out, atlas: { ...state.atlas, regions: next } };
     }
     return out;
-}
-
-/**
- * What the retired effect clock wrote on an instance: the game time a timed one had left, the while
- * one carried for the fight also had, the wall-clock ends before those, and the never-by-time mark.
- */
-const RETIRED_CLOCK_FIELDS = Object.freeze(['remainingMs', 'whileLeftMs', 'whileUntil', 'expiresAt']);
-
-/** An instance whose only lifetime was the clock: it lasts for no fight and no cycle. */
-function isTimedOnly(instance) {
-    return isPlainObject(instance) && !instance.forFight && !instance.forCycle;
-}
-
-function hasClockFields(instance) {
-    return isPlainObject(instance) && RETIRED_CLOCK_FIELDS.some(field => field in instance);
-}
-
-function hasRetiredClock(hero) {
-    return isPlainObject(hero) && Array.isArray(hero.effects)
-        && hero.effects.some(e => isTimedOnly(e) || hasClockFields(e));
-}
-
-/** A hero with its timed effects dropped and the clock's fields off the rest. Nothing is said. */
-function withoutRetiredClock(hero) {
-    const effects = hero.effects.filter(e => !isTimedOnly(e)).map((e) => {
-        if (!hasClockFields(e)) return e;
-        const kept = { ...e };
-        for (const field of RETIRED_CLOCK_FIELDS) delete kept[field];
-        return kept;
-    });
-    return { ...hero, effects };
 }
 
 /** A hero whose portrait or icon is a sprite name from before the art was renamed. */
