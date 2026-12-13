@@ -7,7 +7,7 @@ import { registerItems } from '../config/registries/itemRegistry.js';
 import { EventBus } from '../systems/core/EventBus.js';
 import { ENGINE_EVENTS } from '../systems/core/engineEvents.js';
 import { coinWorthOf, stackWorth, coinWorthProblem, coinWorthFindings } from '../config/registries/itemCoins.js';
-import { getCoins, addCoins, bankStackWorth, bankStacksWorth, sellBankStack, sellBankStacks } from '../systems/inventory/Coins.js';
+import { getCoins, addCoins, bankSaleWorth, sellFromBank } from '../systems/inventory/Coins.js';
 import { auditContent } from '../systems/core/ContentAudit.js';
 
 vi.mock('../systems/progression/RegistryManager.js', () => ({
@@ -103,23 +103,26 @@ describe('coins on the guild', () => {
 });
 
 describe('selling from the Bank', () => {
+    /** Whole stacks, as the sell button asks: every copy the Bank holds of each. */
+    const wholeStacks = (ids) => ids.map(itemId => ({ itemId, count: InventoryManager.getItemCount(itemId) }));
+
     it('one stack pays its worth and leaves the Bank', () => {
         InventoryManager.addItem('gc_ore', 7);
-        expect(bankStackWorth('gc_ore')).toEqual({ count: 7, coins: 21 });
-        expect(sellBankStack('gc_ore')).toBe(21);
+        expect(bankSaleWorth(wholeStacks(['gc_ore']))).toEqual({ stacks: 1, count: 7, coins: 21 });
+        expect(sellFromBank(wholeStacks(['gc_ore']))).toEqual({ sold: [{ itemId: 'gc_ore', count: 7 }], coins: 21 });
         expect(InventoryManager.getItemCount('gc_ore')).toBe(0);
         expect(getCoins()).toBe(21);
     });
 
     it('an item with no worth sells for 0: the Bank clears and the count stays', () => {
         InventoryManager.addItem('gc_dust', 4);
-        expect(sellBankStack('gc_dust')).toBe(0);
+        expect(sellFromBank(wholeStacks(['gc_dust']))).toEqual({ sold: [{ itemId: 'gc_dust', count: 4 }], coins: 0 });
         expect(InventoryManager.getItemCount('gc_dust')).toBe(0);
         expect(getCoins()).toBe(0);
     });
 
     it('a stack the Bank does not hold sells nothing', () => {
-        expect(sellBankStack('gc_ore')).toBeNull();
+        expect(sellFromBank(wholeStacks(['gc_ore']))).toEqual({ sold: [], coins: 0 });
         expect(getCoins()).toBe(0);
     });
 
@@ -127,10 +130,14 @@ describe('selling from the Bank', () => {
         InventoryManager.addItem('gc_ore', 2);
         InventoryManager.addItem('gc_gem', 3);
         InventoryManager.addItem('gc_dust', 9);
-        expect(bankStacksWorth(['gc_ore', 'gc_gem', 'gc_dust', 'gc_missing'])).toEqual({ stacks: 3, count: 14, coins: 126 });
+        const lines = wholeStacks(['gc_ore', 'gc_gem', 'gc_dust', 'gc_missing']);
+        expect(bankSaleWorth(lines)).toEqual({ stacks: 3, count: 14, coins: 126 });
         const heard = [];
         const off = EventBus.subscribe(ENGINE_EVENTS.COINS_UPDATED, p => heard.push(p));
-        expect(sellBankStacks(['gc_ore', 'gc_gem', 'gc_dust', 'gc_missing'])).toEqual({ sold: ['gc_ore', 'gc_gem', 'gc_dust'], coins: 126 });
+        expect(sellFromBank(lines)).toEqual({
+            sold: [{ itemId: 'gc_ore', count: 2 }, { itemId: 'gc_gem', count: 3 }, { itemId: 'gc_dust', count: 9 }],
+            coins: 126
+        });
         off();
         expect(heard).toEqual([{ coins: 126, added: 126 }]);
         for (const id of ['gc_ore', 'gc_gem', 'gc_dust']) expect(InventoryManager.getItemCount(id)).toBe(0);

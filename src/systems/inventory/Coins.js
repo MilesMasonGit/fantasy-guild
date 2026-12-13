@@ -46,25 +46,6 @@ export function spendCoins(amount) {
     return true;
 }
 
-/** What the Bank's stack of `itemId` would sell for: `{ count, coins }`. */
-export function bankStackWorth(itemId) {
-    const count = InventoryManager.getItemCount(itemId);
-    return { count, coins: stackWorth(getItem(itemId), count) };
-}
-
-/** What the Bank's stacks of `itemIds` would sell for together: `{ stacks, count, coins }`. */
-export function bankStacksWorth(itemIds) {
-    let stacks = 0, count = 0, coins = 0;
-    for (const id of new Set(itemIds || [])) {
-        const worth = bankStackWorth(id);
-        if (worth.count <= 0) continue;
-        stacks++;
-        count += worth.count;
-        coins += worth.coins;
-    }
-    return { stacks, count, coins };
-}
-
 /**
  * The sale lines `[{ itemId, count }]` as the Bank can fill them: one line an item (a repeat adds
  * to its line), each count a whole number from 1 up to what the Bank holds; lines that come to
@@ -120,17 +101,4 @@ export function sellFromBank(lines) {
     });
     addCoins(coins);
     return { sold, coins };
-}
-
-/** Sell the Bank's whole stack of `itemId`: the coins it paid, or null when the Bank holds none. */
-export function sellBankStack(itemId) {
-    const { sold, coins } = sellFromBank([{ itemId, count: InventoryManager.getItemCount(itemId) }]);
-    return sold.length ? coins : null;
-}
-
-/** Sell the Bank's whole stacks of `itemIds`, announced once: `{ sold: itemId[], coins }`. */
-export function sellBankStacks(itemIds) {
-    const lines = [...new Set(itemIds || [])].map(itemId => ({ itemId, count: InventoryManager.getItemCount(itemId) }));
-    const { sold, coins } = sellFromBank(lines);
-    return { sold: sold.map(line => line.itemId), coins };
 }
