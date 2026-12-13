@@ -10,6 +10,11 @@
 //       on a quiet mat);
 //     - the same, with one Token re-set where it stands before each ask, so nothing a search reads
 //       is as it was (a waiting station on a busy mat: a step, a spawn or a move every tick).
+//
+//   A Foundation's room to build (`Foundations.hasRoomToBuild`, asked every tick by a finished build
+//   with no room to stand, through the push solver `MatPlacement.forceSpot`): S7's board (the engine
+//   bench's waiting Foundation), and a Foundation in a full lattice on the cap mat; each with the
+//   board unchanged between asks, and with a Token re-set before each ask.
 
 import '../lib/prelude.mjs';
 import { bench, describe } from 'vitest';
@@ -17,6 +22,8 @@ import { boot } from '../lib/harness.mjs';
 import * as fixtures from '../fixtures.mjs';
 import * as BoardState from '../../src/systems/board/BoardState.js';
 import * as MatPlacement from '../../src/systems/board/MatPlacement.js';
+import * as Foundations from '../../src/systems/board/Foundations.js';
+import s7 from '../scenarios/s7-waiting-room.mjs';
 import { registerTokenTypes } from '../../src/config/registries/tokenRegistry.js';
 import { setMatTuning } from '../../src/config/matTuning.js';
 import { pinMat, S2_MAT, CAP_MAT } from '../scenarios/referenceMat.mjs';
@@ -65,6 +72,45 @@ for (const mat of MATS) {
         bench('2×2 with no room, a Token re-set before each ask', () => {
             BoardState.setTokenPoint(board.mover.id, board.mover.x, board.mover.y);
             MatPlacement.findSpotAnywhere('micro_big_product', board.station);
+        }, options);
+    });
+}
+
+/** S7's board, as the engine bench builds it: the Foundation set to build a 2×2 with no room. */
+function s7Board() {
+    boot(1);
+    s7.build({ fixtures, setMatTuning });
+    const foundation = BoardState.tokens().find(t => t.typeId === 'bench_foundation');
+    const mover = BoardState.tokens().find(t => t.typeId === 'fixture_passive');
+    if (Foundations.hasRoomToBuild(foundation, 'bench_big_station')) throw new Error('hotpaths: S7 has room to build');
+    return { foundation, mover };
+}
+
+/** A full 160 u lattice of 1×1 passives on the cap mat, one of them a Foundation. */
+function capBoard() {
+    boot(1);
+    const { w, h } = pinMat(setMatTuning, CAP_MAT.steps, CAP_MAT.aspect);
+    setMatTuning('tokenCap', 2000);
+    const points = fixtures.lattice(w, h, 160, 80);
+    const middle = Math.floor(points.length / 2);
+    const placed = points.map((p, i) => fixtures.placeAt(i === middle ? 'bench_foundation' : 'fixture_passive', p.x, p.y));
+    const foundation = placed[middle];
+    if (Foundations.hasRoomToBuild(foundation, 'bench_big_station')) throw new Error('hotpaths: the cap mat has room to build');
+    return { foundation, mover: placed[placed.length - 1] };
+}
+
+for (const [name, build] of [["S7's board", s7Board], ['a full cap mat', capBoard]]) {
+    describe(`Foundations.hasRoomToBuild, ${name}`, () => {
+        let board;
+        const options = { time: 1000, warmupTime: 200, setup: () => { board = build(); } };
+
+        bench('a 2×2 build with no room, board unchanged between asks', () => {
+            Foundations.hasRoomToBuild(board.foundation, 'bench_big_station');
+        }, options);
+
+        bench('a 2×2 build with no room, a Token re-set before each ask', () => {
+            BoardState.setTokenPoint(board.mover.id, board.mover.x, board.mover.y);
+            Foundations.hasRoomToBuild(board.foundation, 'bench_big_station');
         }, options);
     });
 }
