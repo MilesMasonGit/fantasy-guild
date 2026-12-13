@@ -2,7 +2,8 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import React from 'react';
 import { render, fireEvent, act, cleanup } from '@testing-library/react';
-import { HallCamera, CAMERA, GLIDE_MS, SETTLE, FIRST_FRAME_WAIT_MS, cameraAfter, translateYOf } from '../ui/components/board/HallCamera.jsx';
+import { HallCamera, CAMERA, cameraAfter } from '../ui/components/board/HallCamera.jsx';
+import { GLIDE_MS, SETTLE, FIRST_FRAME_WAIT_MS, translateYOf } from '../ui/hooks/useCameraGlide.js';
 import { hallCameraSides } from './fixtures/hallCameraSides.js';
 
 /**

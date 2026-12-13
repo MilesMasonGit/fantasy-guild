@@ -3,7 +3,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import React from 'react';
 import { render, fireEvent, act, cleanup } from '@testing-library/react';
 import { WorldCamera, WORLD_CAMERA, worldCameraAfter, useWorldInsets, insetsOf } from '../ui/components/atlas/WorldCamera.jsx';
-import { HallCamera, CAMERA, GLIDE_MS, SETTLE } from '../ui/components/board/HallCamera.jsx';
+import { HallCamera, CAMERA } from '../ui/components/board/HallCamera.jsx';
+import { GLIDE_MS, SETTLE } from '../ui/hooks/useCameraGlide.js';
 import { hallCameraSides } from './fixtures/hallCameraSides.js';
 
 /**
