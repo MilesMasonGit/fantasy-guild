@@ -2,7 +2,6 @@ import { useState, useCallback, useMemo } from 'react';
 import { getGuidebook, closeGuidebook } from '../components/limes/guidebookStore.js';
 
 /**
- * useUIModals
  * Modal state for the React layer. It subscribes to nothing and publishes nothing.
  */
 

@@ -12,27 +12,6 @@ import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 export const MIN_BOARD_SCALE = 0.1;
 
 /**
- * How much the board scales to fit the space it has been given.
- * The board is drawn at its natural size and then scaled to fit (the playmat by CSS zoom,
- * `Board.matZoomStyle`), rather than recomputing Token sizes: sprite sizes are a whole multiple
- * of `ART_PX`, and recomputing from the available space would break that ratio and blur every
- * sprite. Scaling leaves every layout decision, constant and stored coordinate in the natural
- * space untouched.
- * Drop targeting comes along for free, mostly: `getBoundingClientRect()` reports the
- * scaled box and dnd-kit measures its droppables that way. Code converting a screen
- * pointer position back into board coordinates must divide by `scale`.
- * Two boards, two natural sizes: the Guild Hall upgrade web is a different size from the
- * playmat, so every caller passes its own natural size (the mat its live size via
- * `useMatSize`, the web its `WEB_W × WEB_H`). There is no default.
- * ⚠️ The mat's natural size is not fixed (`matTuning` can change it while the game runs), so
- * this hook re-measures when `naturalPx` changes. How big the mat is in mat units and how much
- * it is shrunk on screen are two separate questions.
- * @param {number} [naturalPx] The board's untransformed size in pixels.
- * @returns {{ ref: Function, scale: number, size: number }} `ref` goes on the element whose
- * space the board should fit inside; `scale` is the factor to transform by; `size` is the
- * footprint to reserve, so surrounding layout sees the board's real on-screen size.
- */
-/**
  * How much a `natW × natH` board must shrink (or grow) to fit `w × h` of space.
  * Two-axis: the free playmat is 2080 × 1040, so the height is as likely to be the binding
  * constraint as the width. Rounded to whole percent so a one-pixel resize does not re-render
@@ -57,6 +36,28 @@ export function fitScale(w, h, natW, natH = natW) {
     return Math.max(MIN_BOARD_SCALE, stepped);
 }
 
+/**
+ * How much the board scales to fit the space it has been given.
+ * The board is drawn at its natural size and then scaled to fit (the playmat by CSS zoom,
+ * `Board.matZoomStyle`), rather than recomputing Token sizes: sprite sizes are a whole multiple
+ * of `ART_PX`, and recomputing from the available space would break that ratio and blur every
+ * sprite. Scaling leaves every layout decision, constant and stored coordinate in the natural
+ * space untouched.
+ * Drop targeting comes along for free, mostly: `getBoundingClientRect()` reports the
+ * scaled box and dnd-kit measures its droppables that way. Code converting a screen
+ * pointer position back into board coordinates must divide by `scale`.
+ * Two boards, two natural sizes: the Guild Hall upgrade web is a different size from the
+ * playmat, so every caller passes its own natural size (the mat its live size via
+ * `useMatSize`, the web its `WEB_W × WEB_H`). There is no default.
+ * ⚠️ The mat's natural size is not fixed (`matTuning` can change it while the game runs: a
+ * stress board or a test), so
+ * this hook re-measures when `naturalPx` changes. How big the mat is in mat units and how much
+ * it is shrunk on screen are two separate questions.
+ * @param {number} [naturalPx] The board's untransformed size in pixels.
+ * @returns {{ ref: Function, scale: number, size: number }} `ref` goes on the element whose
+ * space the board should fit inside; `scale` is the factor to transform by; `size` is the
+ * footprint to reserve, so surrounding layout sees the board's real on-screen size.
+ */
 export function useBoardScale(naturalPx, naturalH = naturalPx) {
     const [scale, setScale] = useState(1);
     const nodeRef = useRef(null);

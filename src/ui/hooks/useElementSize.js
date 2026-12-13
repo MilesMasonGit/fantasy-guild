@@ -1,5 +1,3 @@
-// the client size of an element, kept current: on mount, on window resize and on the element's own resize
-
 import { useLayoutEffect, useState } from 'react';
 
 /**
