@@ -390,9 +390,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ui-shine:hover:not(:disabled)::before { animation: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
   .ui-shine-once::before { animation: none; }
 }
 

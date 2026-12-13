@@ -69,7 +69,7 @@ describe('the equip shine', () => {
 
     it('is the button shine, stepped, and still under reduced motion', () => {
         expect(CSS).toMatch(/\.ui-shine-once::before\s*\{\s*animation: ui-shine-sweep 280ms steps\(7, end\) 1 both;/);
-        expect(CSS).toMatch(/prefers-reduced-motion: reduce\)\s*\{\s*\.ui-shine-once::before \{ animation: none; \}/);
+        expect(CSS).toMatch(/prefers-reduced-motion: reduce\)\s*\{(?:\s*[^{}]+\{[^{}]*\})*\s*\.ui-shine-once::before \{ animation: none; \}/);
         expect(CSS).not.toMatch(/gi-item-equipped-bob/);
     });
 
