@@ -39,6 +39,9 @@ vi.mock('../systems/core/NotificationSystem.js', () => ({
     getQueue: vi.fn(() => []), dismissAll: vi.fn(), setQuiet: vi.fn()
 }));
 
+// Whole ground plans, several to a test: seconds each when the full suite shares the machine.
+vi.setConfig({ testTimeout: 120000 });
+
 /**
  * The mat unmounts while the Guild Hall or the World Map is shown (`HallCamera`, `WorldCamera`:
  * `{matSide && children}`), and the ground's plan is kept for its return (`groundPlanCache.js`).
