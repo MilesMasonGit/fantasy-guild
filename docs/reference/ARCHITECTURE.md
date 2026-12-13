@@ -268,17 +268,19 @@ point** (`board.tokens`, `:56`), heroes' orders in `board.flags` (`:63`), floor 
 
 1. Read the slot (file or localStorage), parse; unreadable or invalid → one retry from the
    backup (`loadDamaged`, `:406-423`).
-2. `migrateState` (`:353` → `src/systems/core/SaveMigration.js:24-123`). **Any save whose
-   version is not exactly `GAME_VERSION` = `'0.8.2'` is refused** (`SaveMigration.js:28-30`,
+2. `migrateState` (`:353` → `src/systems/core/SaveMigration.js:26-92`). **Any save whose
+   version is not exactly `GAME_VERSION` = `'0.8.2'` is refused** (`SaveMigration.js:32-34`,
    `StateSchema.js:40`); reworks break saves on purpose (`StateSchema.js:8-39`). The slot screen
    shows such a save as an older version, with no Load (`SaveSlotHelper.getSlotInfo`'s `outdated`). For a current
    save it first widens one made on the 12-step mat (no `meta.matSteps`) once, before the back-fill
    would stamp it: every point (Tokens, orders, floor loot, the Hall's spots, Limes's) moves 64 u right
    and each Region's stored ground grows by whole cells on both sides, its water and Stone records
    saying how far they moved (`dx`) (`src/systems/atlas/MatWidening.js`). Then it moves a field an older save holds under an old name to its new one
-   (`RENAMED_FIELDS`: `collection.cardUseCounts` is now `cyclesByTokenType`), then back-fills missing keys two levels deep from `INITIAL_STATE` (`:35-63`), converts
-   old flags to orders, and drops retired fields (`currency`, `cartographer`, Vault/Tray board
-   fields, retired upgrade ranks, old sprite names) (`:65-121`). Last, it follows the CMS's
+   (`RENAMED_FIELDS`: `collection.cardUseCounts` is now `cyclesByTokenType`), then back-fills missing keys two levels deep from `INITIAL_STATE` (`:52-71`),
+   lets go of a held mat from the retired arrival fight (`withoutHeldMats`), and renames a hero's
+   portrait and icon from an old sprite name (a Summoned worker's come from content) (`:73-87`).
+   A field no build has written since `GAME_VERSION` was set gets no step: no save that loads can
+   hold it. Last, it follows the CMS's
    renames (`data/renames.json`, `src/systems/core/followRenames.js`): an item, Token or effect id
    the data no longer defines, renamed to one it does, is rewritten everywhere a save holds it.
 3. `validateSaveData` (`:359` → `StateSchema.js:345-399`).
@@ -712,10 +714,10 @@ names or comments only.
 | **Exploration** | No system. Only a retired skill id "Explore" in a comment (`src/systems/core/unknownRefRule.js:20`) and the word "exploring" in a `QuestManager.js` comment. |
 | **Themes** | No theme system. `gameplay.themeMode` is a retired setting dropped on load (`SettingsManager.js:24`); a Token `theme` field is written by test fixtures (`src/tests/fixtures/`) and one data entry; no `.theme` read was found in `src/` or `cms/src` (grep). |
 | **Biomes** | **Live, not gone**: a Region records biome weights from the map kits it was written from (`StateSchema.js:107-109`, `src/systems/atlas/Budget.js:40-43`), world cells carry a kit biome (`src/systems/world/cellMat.js:107,306`). Residue only: `progress.discoveredTasksByBiome` is declared and never read (`StateSchema.js:219`). |
-| **`quests.json`, bounties** | No such file and no loader. Bounties are cut: no quest Token, no bounty clock; an older save's bounty Tokens and `quests` section are dropped as it loads (`SaveMigration.withoutQuestTokens`, `RETIRED_SECTIONS`). Limes's lessons are code (`lessonPlan.js`, `limesText.js`), counted from `QuestManager`'s reports. The cartographer's tutorial chain (`tutorialQuests.js`, `tutorialText.js`) is gone. |
-| **`data/maps.json`, Map bursts, the Cartographer** | `maps.json` is `{}` and read by nothing; Map bursts and purchase are retired, their save fields dropped (`SaveMigration.js:68-78`). |
-| **Gold and currency** | Retired: no currency in the save (`StateSchema.js:204-207`, dropped in `SaveMigration.js:66`); collected coin sprites credit nothing (`SpriteLayer.js:397-401`). Residue: `OUTPUT_CURRENCIES` still lists `gold` and `ContentAudit` still validates `output.currency` (`config/registries/tokenConstants.js:88-95`, `ContentAudit.js:152-161`); no shipped data uses it (0 hits in `data/`). |
-| **Token Vault, Tray** | Gone (no files); save fields dropped (`SaveMigration.js:85-98`, `StateSchema.js:80-83`). Residue in 13 files. |
+| **`quests.json`, bounties** | No such file and no loader. Bounties are cut: no quest Token, no bounty clock; no save of this version holds a bounty Token or a `quests` section. Limes's lessons are code (`lessonPlan.js`, `limesText.js`), counted from `QuestManager`'s reports. The cartographer's tutorial chain (`tutorialQuests.js`, `tutorialText.js`) is gone. |
+| **`data/maps.json`, Map bursts, the Cartographer** | `maps.json` is `{}` and read by nothing; Map bursts and purchase are retired; no save of this version holds their fields. |
+| **Gold and currency** | Retired: no currency in the save (`StateSchema.js:204-207`); collected coin sprites credit nothing (`SpriteLayer.js:397-401`). Residue: `OUTPUT_CURRENCIES` still lists `gold` and `ContentAudit` still validates `output.currency` (`config/registries/tokenConstants.js:88-95`, `ContentAudit.js:152-161`); no shipped data uses it (0 hits in `data/`). |
+| **Token Vault, Tray** | Gone (no files); no save of this version holds their fields. Residue in 13 files. |
 | **Projects** | Retired, replaced by the Guild Hall upgrades (`StateSchema.js:210-214`). |
 | **Areas, `areaStates`** | Gone (`StateSchema.js:18-21,389`). `config/areaBanners.js` is unrelated: Region banner pictures. |
 | **The hero bench** | Gone since 0.4.0 (`StateSchema.js:14-17,153`). |

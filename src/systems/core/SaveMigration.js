@@ -27,8 +27,8 @@ export function migrateState(state, savedVersion) {
     // Saves from any other version (e.g. the pre-rework '1.0.0' schema) use
     // structures the current code no longer reads — refuse to load them
     // rather than attempting a structural merge over stale nested shapes.
-    // So a field removed before GAME_VERSION was set can be in no save that
-    // loads, and needs no step below.
+    // So a field no build has written since GAME_VERSION was set can be in no
+    // save that loads, and needs no step below.
     if (savedVersion !== GAME_VERSION) {
         throw new IncompatibleSaveError(savedVersion);
     }
@@ -73,8 +73,9 @@ export function migrateState(state, savedVersion) {
     // Retired arrival fight: a held mat lets go, its enemies stay as ones tied to no camp.
     migrated = withoutHeldMats(migrated);
 
-    // Renamed art: a hero's portrait (`spriteId`) and dock icon (`icon`) are sprite names, and an
-    // older save holds the names from before the rename.
+    // Renamed art: a hero's portrait (`spriteId`) and dock icon (`icon`) are sprite names. A
+    // Summoned worker's are its kind's art name from content (`summonLook`), which may still be a
+    // name from before the art was renamed.
     if (Array.isArray(migrated.heroes) && migrated.heroes.some(hasOldSpriteName)) {
         migrated.heroes = migrated.heroes.map(h => {
             if (!hasOldSpriteName(h)) return h;
