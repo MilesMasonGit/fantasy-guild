@@ -255,3 +255,27 @@ survey's own check unless it says so.
   ("3x slower", a measurement), `TokenInspectPopup.jsx:18` ("220ms"),
   `tokenCard.js:109`, `dockHeroView.js:20`, `BankDrawer.jsx:26`,
   `lootSparkles.js:152`.
+
+## Added by the CMS and tools comment pass
+
+- ⚠️ Trap for anyone deleting CMS comments: Tailwind reads class names
+  out of any text under `cms/`, comments included. Removing one comment in
+  `cms/vite-plugin-cms-api.js` that holds the word "static" drops
+  `.static` from the CMS stylesheet (unused, but the build changes).
+- `scripts/process_art.cjs`: `if (args.smart)` is always false (`args` is
+  an array), so the whole smart-sampling branch never runs.
+- `scripts/generate-fx.mjs`: the usage text says `--frames` defaults to 6;
+  the code's default is 8.
+- `eslint.config.js` ignores `scripts/**` globally, so its Node block for
+  scripts never applies and `scripts/` is never linted.
+- `cms/src/utils/constants.js` `DEFAULT_GLOBALS`: about 30 dials have no
+  reader (only `heroProfiles` and `sellModifiers` are read).
+- `cms/src/engine/sim/dryRun.mjs` prints stale text ("passes 1-4", "Not
+  wired to the CMS", "plan 13.2").
+- `descriptionDictionary.js` `getProductionClause` takes a `recipePools`
+  parameter it never reads.
+- `RecipeEditor.jsx` `CropMasteryRow`: its Add branch is reachable only
+  when `recipe.mastery` is truthy but not an object.
+- The CMS's own lint (not part of the gate) reports about 155 errors.
+- `workspaceSeeds.js:15` names `cms/cli.mjs`; the calls are in
+  `cliCommands.mjs`.
