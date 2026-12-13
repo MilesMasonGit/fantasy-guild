@@ -23,10 +23,10 @@ import { useShowOnMat } from './hooks/useShowOnMat.js';
 import Board from './components/board/Board.jsx';
 import BankDrawer from './components/drawer/BankDrawer.jsx';
 import ShopPanel from './components/drawer/ShopPanel.jsx';
-import WorldScreen from './components/atlas/WorldScreen.jsx';
-import WorldDrawer from './components/atlas/WorldDrawer.jsx';
-import WorldCamera from './components/atlas/WorldCamera.jsx';
-import ArrivalCard from './components/atlas/ArrivalCard.jsx';
+import { WorldScreen } from './components/atlas/WorldScreen.jsx';
+import { WorldDrawer } from './components/atlas/WorldDrawer.jsx';
+import { WorldCamera } from './components/atlas/WorldCamera.jsx';
+import { ArrivalCard } from './components/atlas/ArrivalCard.jsx';
 import EncyclopediaScreen from './components/encyclopedia/EncyclopediaScreen.jsx';
 
 import BubbleMenu from './components/nav/BubbleMenu.jsx';

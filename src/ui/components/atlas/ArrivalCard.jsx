@@ -114,5 +114,3 @@ export const ArrivalCard = ({ durationMs = ARRIVAL_MS, title = SETTLE_TITLE }) =
         </div>
     );
 };
-
-export default ArrivalCard;
