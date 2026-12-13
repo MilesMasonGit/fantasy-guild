@@ -14,7 +14,6 @@ import { generateHero } from '../../systems/hero/HeroGenerator.js';
 import { WoundedSystem } from '../../systems/combat/WoundedSystem.js';
 import * as BoardState from '../../systems/board/BoardState.js';
 import * as BoardCombat from '../../systems/board/BoardCombat.js';
-import * as SpriteLayer from '../../systems/board/SpriteLayer.js';
 import * as Placement from '../../systems/board/Placement.js';
 import * as FishingSpots from '../../systems/board/FishingSpots.js';
 import { takesCopy } from '../../systems/equipment/heldCopies.js';
@@ -24,8 +23,6 @@ import { isEnemyDef } from '../../config/registries/enemyProfile.js';
 import { isSummonType } from '../../config/registries/summonRules.js';
 import { guildHeroes } from '../../systems/hero/summoned.js';
 import { xpForLevel } from '../../utils/XPCurve.js';
-import { getGlobalAggregator } from '../../systems/effects/GuildModifiers.js';
-import { EFFECT_TYPES } from '../../systems/effects/constants.js';
 
 /** Rows a picker shows at once; the rest are reached by typing. */
 export const PICKER_ROWS = 40;
@@ -80,15 +77,6 @@ export const OLD_STARTING_KIT = Object.freeze({
 /** The old starting kit into the Bank through `giveItem`, said in words. */
 export function giveOldKitAndSay() {
     return Object.entries(OLD_STARTING_KIT).map(([id, n]) => giveAndSay(id, n)).join('; ');
-}
-
-/** The amount of an item as one pile on the mat, at a random spot, to collect and watch it fly. */
-export function dropAndSay(itemId, amount) {
-    const n = Math.floor(Number(amount));
-    const name = getItem(itemId)?.name;
-    if (!name) return `Unknown item id: ${itemId}`;
-    if (!Number.isFinite(n) || n < 1) return 'Amount must be a whole number of at least 1.';
-    return SpriteLayer.addSprite('item', itemId, n, null) ? `Dropped ${n} ${name} on the mat` : 'Could not drop it on the mat';
 }
 
 /**
@@ -203,30 +191,6 @@ export function knockOutAHero() {
     HeroManager.getHero(hero.id).hp.current = 0;
     BoardCombat.resolveStatusDefeat(hero.id);
     return { ok: true, name: hero.name };
-}
-
-/** The QA Regen star's aggregator source. */
-const QA_REGEN_SOURCE = 'qa:regen_star';
-
-/**
- * ⚠️ For the Regen eye-check only (brief 735 V1); delete it, its button and its test once that
- * eye-check is accepted. Switches a +50% Regen for every hero on or off, as a Guild Hall star would
- * give it, named "QA Regen star" on the health hover; switched on, every hero not wounded drops to
- * half health so the healing shows. Runtime only: a reload drops it.
- * @returns {boolean} whether it is on now
- */
-export function toggleQaRegenStar() {
-    const guild = getGlobalAggregator();
-    if (guild.modifiers.has(QA_REGEN_SOURCE)) {
-        guild.removeModifiersBySource(QA_REGEN_SOURCE);
-    } else {
-        guild.addModifier({ type: EFFECT_TYPES.HP_REGEN, bucket: 'percentage', value: 0.5, source: QA_REGEN_SOURCE, label: 'QA Regen star' });
-        for (const h of GameState.state?.heroes || []) {
-            if (h.hp && h.status !== 'wounded') h.hp.current = Math.max(1, Math.floor(h.hp.max / 2));
-        }
-    }
-    EventBus.publish(ENGINE_EVENTS.HEROES_UPDATED, { source: 'dev_regen' });
-    return guild.modifiers.has(QA_REGEN_SOURCE);
 }
 
 /**

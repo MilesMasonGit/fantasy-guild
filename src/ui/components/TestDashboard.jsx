@@ -6,12 +6,11 @@ import { TokenSprite, TOKEN_SURFACE } from './base/TokenSprite.jsx';
 import { CloseX } from './base/CloseX.jsx';
 import { AnimationStudioModal } from './dev/AnimationStudioModal.jsx';
 import { PerfDevSection } from '../dev/perf/PerfDevSection.jsx';
-import { EventsDevSection } from '../dev/EventsDevSection.jsx';
 import { saveLiveMatToCms, openStartGround, DEFAULT_CMS_URL } from '../dev/starterCampDev.js';
 import { settleNextPlaceOut } from '../dev/atlasGroundScene.js';
 import {
-    PICKER_ROWS, itemChoices, tokenChoices, filterByName, giveAndSay, dropAndSay, devBankEveryKind, devFillBank, giveOldKitAndSay,
-    hireHero, spawnParty, levelAllHeroes, healEveryone, knockOutAHero, devPlaceToken, clearBoard, toggleQaRegenStar
+    PICKER_ROWS, itemChoices, tokenChoices, filterByName, giveAndSay, devBankEveryKind, devFillBank, giveOldKitAndSay,
+    hireHero, spawnParty, levelAllHeroes, healEveryone, knockOutAHero, devPlaceToken, clearBoard
 } from '../dev/qaTools.js';
 import * as Landmarks from '../../systems/board/Landmarks.js';
 
@@ -26,12 +25,6 @@ const labelClass = 'ui-text-title font-bold uppercase tracking-wider text-gi-mut
 const inputClass = 'min-w-0 px-2 py-1 rounded bg-gi-base border border-gi-border text-xs text-gi-text focus:outline-none focus:border-gi-primary/50';
 const buttonClass = 'px-2 py-1 rounded bg-gi-primary/10 hover:bg-gi-primary/20 border border-gi-primary/40 text-xs font-bold transition-colors';
 const sectionClass = 'mb-2 pb-2 border-b border-gi-border space-y-1';
-
-/** Remembered on this device by the Starter Camp tool: where the CMS runs. */
-const CMS_URL_KEY = 'tabletop_guild_dev_cms_url';
-function storedCmsUrl() {
-    try { return localStorage.getItem(CMS_URL_KEY) || DEFAULT_CMS_URL; } catch { return DEFAULT_CMS_URL; }
-}
 
 /**
  * A search box over a list of `{id, name}`: typing narrows the list by name, a row is clicked.
@@ -116,11 +109,6 @@ export const TestDashboard = /* @__PURE__ */ React.memo(() => {
         say(giveAndSay(item.id, amount));
     };
 
-    const onDrop = () => {
-        if (!item) { say('Pick an item first'); return; }
-        say(dropAndSay(item.id, amount));
-    };
-
     const onPlace = (choice) => {
         const res = devPlaceToken(choice.id);
         say(res?.success ? `Placed ${choice.name}` : (res?.reason || `Could not place ${choice.name}`));
@@ -134,7 +122,7 @@ export const TestDashboard = /* @__PURE__ */ React.memo(() => {
     const onSaveCamp = async () => {
         setSaving(true);
         say('Saving…');
-        const result = await saveLiveMatToCms({ cmsUrl: storedCmsUrl(), savedAt: new Date().toISOString() });
+        const result = await saveLiveMatToCms({ cmsUrl: DEFAULT_CMS_URL, savedAt: new Date().toISOString() });
         setSaving(false);
         say(result.message);
     };
@@ -150,8 +138,7 @@ export const TestDashboard = /* @__PURE__ */ React.memo(() => {
         ['Level all +1', () => say(`Raised ${levelAllHeroes(1)} heroes one level`)],
         ['Level all +10', () => say(`Raised ${levelAllHeroes(10)} heroes ten levels`)],
         ['Heal everyone', () => say(`Healed ${healEveryone()} heroes`)],
-        ['Knock out a hero', onKnockOut],
-        ['Regen star +50%', () => say(toggleQaRegenStar() ? 'Regen +50% for every hero, at half health' : 'Regen star off')]
+        ['Knock out a hero', onKnockOut]
     ];
 
     return (
@@ -200,7 +187,6 @@ export const TestDashboard = /* @__PURE__ */ React.memo(() => {
                                     className={cn(inputClass, 'w-16')}
                                 />
                                 <button onClick={onGive} className={cn(buttonClass, 'shrink-0')}>Give</button>
-                                <button onClick={onDrop} className={cn(buttonClass, 'shrink-0')} data-tip="Drop the amount as one pile on the mat">Drop</button>
                             </div>
                             <div className="grid grid-cols-2 gap-1">
                                 <button
@@ -253,8 +239,6 @@ export const TestDashboard = /* @__PURE__ */ React.memo(() => {
                                 Clear the board
                             </button>
                         </div>
-
-                        <EventsDevSection />
 
                         {/* ⚠️ Temporary: the Atlas ground's eye-check scene, deleted with its test once the look is accepted. */}
                         <div className={sectionClass} data-testid="qa-atlas-ground-scene">
