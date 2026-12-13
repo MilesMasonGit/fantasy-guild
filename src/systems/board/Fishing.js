@@ -1,6 +1,5 @@
 // what bites at a water: the hero's tool, their lure, their level, and the Bait a catch spends
 
-import { GameState } from '../../state/GameState.js';
 import { EventBus } from '../core/EventBus.js';
 import { BOARD_EVENTS } from './boardEvents.js';
 import { getGrid, categoryOfItem, isConsumableCategory } from '../../config/registries/equipmentConstants.js';
@@ -17,6 +16,7 @@ import * as GroundRules from './GroundRules.js';
 import { EFFECT_TYPES } from '../effects/constants.js';
 import { CARRIED_KIND } from '../../config/registries/carriedKinds.js';
 import { isSummoned } from '../hero/summoned.js';
+import { heroRecord } from '../hero/heroRecord.js';
 import { overreachOf } from '../hero/doseSpecials.js';
 
 /**
@@ -58,12 +58,6 @@ export { hasCatchPools as isWater };
 
 /** Why a hero holding a tool the water takes does not fish it ({@link assess}). */
 const WHY = Object.freeze({ NO_POOL: 'no_pool', LEVEL: 'level', NO_BAIT: 'no_bait' });
-
-/** The hero record, read straight from state (as `HeroTools` does): asked once per catch. */
-function heroRecord(heroId) {
-    if (!heroId) return null;
-    return (GameState.state?.heroes || []).find(h => h?.id === heroId) || null;
-}
 
 /**
  * Where water Token `instance` stands, as its catch pools read it (`GroundRules.placeHere`): the

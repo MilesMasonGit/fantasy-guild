@@ -4,7 +4,7 @@ import { EventBus } from '../core/EventBus.js';
 import { ENGINE_EVENTS } from '../core/engineEvents.js';
 import { GameState } from '../../state/GameState.js';
 import { t } from '../../i18n/index.js';
-import { countdownText } from '../../utils/Formatters.js';
+import { countdownText, joinWords } from '../../utils/Formatters.js';
 import { clampToMat } from '../../config/matGeometry.js';
 import { getTokenType } from '../../config/registries/tokenRegistry.js';
 import { getSkill } from '../../config/registries/skillRegistry.js';
@@ -82,8 +82,7 @@ function summonedRefusal(hero, instance, reason) {
     if (isEnemyDef(getTokenType(instance?.typeId)) || Camps.isEnemyCamp(instance) || Camps.isWarCamp(instance)) {
         return t('orders.summonNeverFights');
     }
-    const names = Object.keys(hero.skills || {}).map(id => getSkill(id)?.name || id);
-    const skills = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : (names[0] || '');
+    const skills = joinWords(Object.keys(hero.skills || {}).map(id => getSkill(id)?.name || id));
     return t('orders.summonWorksOnly', { skills });
 }
 

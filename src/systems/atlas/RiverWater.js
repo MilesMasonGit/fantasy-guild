@@ -1,6 +1,6 @@
 // a river laid into a place's ground as ordinary water: its course, its ragged banks, its mouths, pools and islands
 
-import { noiseLayer, hash32 } from './WaterShapes.js';
+import { noiseLayer, hash32, clamp } from './WaterShapes.js';
 import { mulberry32 } from './seededRandom.js';
 
 /**
@@ -19,7 +19,6 @@ import { mulberry32 } from './seededRandom.js';
  */
 
 const OUT = -1e9;
-const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 
 /**
  * Each river of a read record (`WaterShapes.readWater`) as dense points `{x, y, h, s}` every `spacing` units: `h`
@@ -99,7 +98,7 @@ export function stretchesOf(c, bodyAt, into) {
  * @returns {{f: Float32Array, seg: Int32Array, which: Int16Array, hw: Float32Array}} `seg` and `which` the nearest
  *   segment and course of each sample in reach (−1 elsewhere), `hw` its half-width there
  */
-export function courseField(lattice, mat, courses, dial, salt) {
+function courseField(lattice, mat, courses, dial, salt) {
     const { nx, ny, step } = lattice;
     const n = nx * ny;
     const f = new Float32Array(n).fill(OUT);
@@ -190,7 +189,7 @@ function normalsOf(c) {
 }
 
 /** Each point's turn: the cross product of the headings `reach` along before and after it; its sign is the bend's inside. */
-export function turnsOf(c, reach) {
+function turnsOf(c, reach) {
     const m = c.length;
     const heading = (k, dir) => {
         let j = k;

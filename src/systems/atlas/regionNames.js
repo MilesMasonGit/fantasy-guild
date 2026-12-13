@@ -1,6 +1,7 @@
 // Region names and the Atlas's words, all in one place
 
 import { mulberry32 } from './seededRandom.js';
+import { joinWords } from '../../utils/Formatters.js';
 
 /**
  * Everything the player reads about Regions lives here, so translating the Atlas means translating
@@ -34,13 +35,7 @@ export function practicalName(parts = []) {
     const words = [...new Set(parts
         .filter(p => p && typeof p.word === 'string' && p.word.trim())
         .map(p => p.word.trim()))];
-    return words.length ? joinAnd(words) : TEXT.BLANK_REGION;
-}
-
-/** "a", "a and b", "a, b and c". */
-function joinAnd(list) {
-    if (list.length <= 1) return list[0] || '';
-    return `${list.slice(0, -1).join(', ')} ${TEXT.AND} ${list[list.length - 1]}`;
+    return words.length ? joinWords(words, TEXT.AND) : TEXT.BLANK_REGION;
 }
 
 /** Storybook place names: a first word, then a place ("Mossy Hollow") or an ending ("Fernmere"). */

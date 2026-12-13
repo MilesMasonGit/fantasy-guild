@@ -18,12 +18,12 @@ import { rankOf } from '../../config/hallStars.js';
 import { getPaletteEntry } from '../../config/registries/modifierPalette.js';
 import { getSkill, COMBAT_SKILL_IDS } from '../../config/registries/skillRegistry.js';
 import { damageTypeLabel } from '../../config/registries/damageTypes.js';
-import { lengthText } from '../../utils/Formatters.js';
+import { lengthText, joinWords } from '../../utils/Formatters.js';
 
 const ALL_TOKENS = Object.freeze({ mode: 'all', value: '' });
 
 /** The registries' names, as the sentence renderer takes them. */
-export function hallNames() {
+function hallNames() {
     return {
         token: id => tokenName(id) || id,
         item: id => getItem(id)?.name || id,
@@ -63,12 +63,12 @@ export function hallRuleSentence(statement, names = hallNames()) {
  * One Passive Production line, in words: "10 Copper Ore a lap". The lap's length is said once, by
  * the Hall's effects, since a star can change it.
  */
-export function hallLineText(line, names = hallNames()) {
+function hallLineText(line, names = hallNames()) {
     return `${line.quantity} ${names.item(line.itemId)} a lap`;
 }
 
 /** The lap one Lap Time rule gives on its own, from the base lap. */
-export function lapOfRule(statement) {
+function lapOfRule(statement) {
     const agg = new ModifierAggregator('hall:lap');
     agg.addModifier({ ...statement.payload, value: Number(statement.payload?.value) || 0, source: 'lap' });
     return passiveLapMs(agg.resolveAxis(EFFECT_TYPES.PASSIVE_LAP, PASSIVE_LAP_BASE_MS));
@@ -127,12 +127,6 @@ function singular(phrase) {
     if (words[0]) words[0] = verbS(words[0]);
     if (words[1] === 'and' && words[2]) words[2] = verbS(words[2]);
     return words.join(' ');
-}
-
-/** "a", "a and b", "a, b and c". */
-function andList(list) {
-    if (list.length <= 1) return list[0] || '';
-    return `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`;
 }
 
 /** Whether a rule is on a combat axis a hero reads from the guild (`fromGuild`): a star gives it fighters. */
@@ -204,9 +198,9 @@ function ruleSubject(statement, names) {
 function subjectsText(subjects) {
     const tokens = subjects.filter(s => s.endsWith(' Token'));
     if (tokens.length === subjects.length && tokens.length > 1) {
-        return `${andList(tokens.map(s => s.slice(0, -' Token'.length)))} Token`;
+        return `${joinWords(tokens.map(s => s.slice(0, -' Token'.length)))} Token`;
     }
-    return andList(subjects);
+    return joinWords(subjects);
 }
 
 /**
@@ -305,7 +299,7 @@ export function starSentence(def, names = hallNames()) {
     const parts = effectGroups(first, names).map(g => g.sentence || `Every ${subjectsText(g.subjects)} ${singular(g.phrase)}.`);
     if (own) parts.unshift(own);
     if (first.lines.length) {
-        parts.push(`The Guild Hall draws ${andList(first.lines.map(l => names.item(l.itemId)))} every lap, no hero needed.`);
+        parts.push(`The Guild Hall draws ${joinWords(first.lines.map(l => names.item(l.itemId)))} every lap, no hero needed.`);
     }
     if (def.star.opensRing) parts.push(RING_STAR_TEXT.sentence);
     return parts.join(' ') || def.description || '';

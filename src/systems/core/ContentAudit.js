@@ -22,7 +22,7 @@ import { START_GROUND_ID } from '../atlas/StartGround.js';
 import { listPooledSkillIds, runsNoRecipe } from '../../config/registries/recipePoolRegistry.js';
 import { SPRITE_MANIFEST } from '../../config/registries/sprite-manifest.js';
 import { currentSpriteName } from '../../utils/AssetManager.js';
-import { lengthText } from '../../utils/Formatters.js';
+import { lengthText, joinWords } from '../../utils/Formatters.js';
 import { warnMissingContent } from '../../utils/missingContent.js';
 import { isWorkedWithoutSkill, WORK_SKILL_WHY } from './workSkillRule.js';
 import { auditLifecycleBlocks } from './lifecycleAudit.js';
@@ -223,8 +223,7 @@ function groundLabel(word) {
 
 /** "Water", "Shore or Stone", "Water, Shore, Grass or Stone". */
 function groundLabels(words) {
-    const labels = words.map(groundLabel);
-    return labels.length <= 1 ? (labels[0] || '') : `${labels.slice(0, -1).join(', ')} or ${labels[labels.length - 1]}`;
+    return joinWords(words.map(groundLabel), 'or');
 }
 
 /**
@@ -1131,12 +1130,6 @@ export function auditSaveContent(state) {
     return [...ghosts.values()].map(g => ({ kind: g.kind, id: g.id, places: [...g.places] }));
 }
 
-/** "a", "a and b", "a, b and c" — so the line reads as a sentence. */
-function joinPlaces(places) {
-    if (places.length <= 1) return places[0] || '';
-    return `${places.slice(0, -1).join(', ')} and ${places[places.length - 1]}`;
-}
-
 /**
  * Run the save pass and say what it found. Called once per load, from the
  * `game_loaded` subscription in `EngineBootstrap`.
@@ -1160,7 +1153,7 @@ export function reportSaveContent(state) {
 
     for (const ghost of ghosts) {
         warnMissingContent('Saved game', ghost.kind, ghost.id,
-            `your saved game still holds it ${joinPlaces(ghost.places)}, and it can no longer be used`,
+            `your saved game still holds it ${joinWords(ghost.places)}, and it can no longer be used`,
             'Nothing has been removed from your saved game. Renames made in the CMS are ' +
             'followed when a save loads, so this one was deleted, or renamed before the CMS ' +
             'kept a record of renames. It works again if content with this exact id comes back.');

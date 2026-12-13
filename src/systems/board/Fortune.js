@@ -28,7 +28,7 @@ import { rareTableOf, rarestEntry } from '../../config/registries/rareTables.js'
  */
 
 /** The count a sure find takes. */
-export const FULL = 100;
+const FULL = 100;
 
 const EPSILON = 1e-9;
 

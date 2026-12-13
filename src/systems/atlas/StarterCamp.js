@@ -43,7 +43,7 @@ const BUILT_IN_OFFSET = 320;
  * The built-in camp's Bank: a few Oak Seeds (its Forest plants for free), a little Oak Wood
  * towards the first Shop purchase, and two Wheat Seeds for the first Farmland.
  */
-export const BUILT_IN_BANK = Object.freeze({ item_oak_seedling: 3, item_oak_wood: 10, item_wheat_seed: 2 });
+const BUILT_IN_BANK = Object.freeze({ item_oak_seedling: 3, item_oak_wood: 10, item_wheat_seed: 2 });
 
 const centreOf = (w, h) => ({ x: Math.round(w / 2), y: Math.round(h / 2) });
 
@@ -142,7 +142,7 @@ const STONE_REACH = Object.freeze([460, 540, 620]);
 const STONE_MARGIN = 140;
 
 /** The Stone patch's shape: an outcrop this much wider than tall, grown from `from` by `step` to `to` (its height). */
-export const CAMP_STONE = Object.freeze({ aspect: 1.4, from: 60, step: 8, to: 340 });
+const CAMP_STONE = Object.freeze({ aspect: 1.4, from: 60, step: 8, to: 340 });
 
 /** The patch's own random stream, apart from the pond's. */
 const STONE_SALT = 0x53544f4e;

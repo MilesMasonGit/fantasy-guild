@@ -54,10 +54,10 @@ import { standingSpot } from './standing.js';
 export const STEP_REACH = 160;
 
 /** The spacing of the spots tried, in mat units. */
-export const STEP_GRID = 8;
+const STEP_GRID = 8;
 
 /** The least room between two boxes for them to read apart, in mat units (`FightBars.test.js`'s 8). */
-export const CLEAR_GAP = 8;
+const CLEAR_GAP = 8;
 
 /**
  * The fight as `healthBar.js` draws it at a fit of 1, one plate pixel a mat unit (`MAT_BAR`,

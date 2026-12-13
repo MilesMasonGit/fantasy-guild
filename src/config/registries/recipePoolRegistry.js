@@ -174,7 +174,7 @@ export function runsNoRecipe(kind) {
  * A station's pool: the ordinary recipes of its skill that its kind offers (`stationKindOffers`).
  * A null kind offers the recipes naming no station; a kind that {@link runsNoRecipe} has none.
  */
-export function recipesForStation(skillId, kind = null) {
+function recipesForStation(skillId, kind = null) {
     if (runsNoRecipe(kind)) return [];
     return getSkillRecipePool(skillId).filter(r => stationKindOffers(kind, r));
 }

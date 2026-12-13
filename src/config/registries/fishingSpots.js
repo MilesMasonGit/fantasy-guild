@@ -36,7 +36,7 @@
 export const RETIRED_WATER_TOKENS = Object.freeze(['token_coast', 'token_river', 'token_lake', 'token_bog_pool']);
 
 /** The shortest wait between arrivals the engine honours: a second. */
-export const MIN_EVERY_MS = 1000;
+const MIN_EVERY_MS = 1000;
 
 const MINUTE_MS = 60000;
 const cache = new WeakMap();

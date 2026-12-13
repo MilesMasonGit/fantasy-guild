@@ -1,6 +1,7 @@
 // each hero's lasting flag colour
 
 import { GameState } from '../../state/GameState.js';
+import { heroRecord } from '../hero/heroRecord.js';
 
 /**
  * A hero keeps one flag colour, saved as `hero.flagColour` (survives a recall, a defeat and a
@@ -23,7 +24,7 @@ export const FLAG_COLOURS = Object.freeze([
 ]);
 
 /** The plain flag, drawn for a hero with no (valid) colour. */
-export const FLAG_BASE = 'base';
+const FLAG_BASE = 'base';
 
 /**
  * Each colour's fill, taken from the cloth of its old flag sprite and checked against every mat
@@ -66,11 +67,6 @@ export function isFlagColour(value) {
     return typeof value === 'string' && FLAG_COLOURS.includes(value);
 }
 
-function heroRecord(heroId) {
-    if (!heroId) return null;
-    return (GameState.state?.heroes || []).find(h => h?.id === heroId) || null;
-}
-
 /** A hero's flag colour, or null if they have none yet. */
 export function flagColourOf(heroId) {
     const colour = heroRecord(heroId)?.flagColour;
@@ -81,7 +77,7 @@ export function flagColourOf(heroId) {
  * The colour a new hero would be given: the first no other hero uses, else
  * reuse in order by how many heroes already hold one.
  */
-export function nextFlagColour(exceptHeroId = null) {
+function nextFlagColour(exceptHeroId = null) {
     const others = (GameState.state?.heroes || [])
         .filter(h => h && h.id !== exceptHeroId && isFlagColour(h.flagColour));
     const used = new Set(others.map(h => h.flagColour));

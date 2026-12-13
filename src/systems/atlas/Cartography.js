@@ -64,7 +64,7 @@ const isSeed = (n) => Number.isInteger(n) && n >= 0 && n <= 0xFFFFFFFF;
  * starts from the game's creation stamp, so two guilds see different layouts while a run of
  * previews replays exactly.
  */
-export function previewSeed() {
+function previewSeed() {
     const state = GameState.state;
     const atlas = isPlainObject(state?.atlas) ? state.atlas : null;
     if (!atlas) return nextSeed(seedFromText(FIRST_SEED_TEXT));
@@ -153,7 +153,7 @@ export function preview(ingredients, { seed } = {}) {
 // ---------------------------------------------------------------------------
 
 /** A settled node's instance id: named after its Region, so no two Regions share one. */
-export function fixtureId(regionId, index) {
+function fixtureId(regionId, index) {
     return `tok_${regionId}_${index}`;
 }
 

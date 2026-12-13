@@ -68,7 +68,7 @@ export function cannotCheck(typeIds) {
  * could have put it: a Sailboat on the water, a Dock on the shore, anything with no list anywhere
  * dry. Each type's list is read once per layout.
  */
-export function terrainRule() {
+function terrainRule() {
     const lists = new Map();
     return (typeId, terrain, shore) => {
         let standsOn = lists.get(typeId);
@@ -85,7 +85,7 @@ export function terrainRule() {
  * word in its id or its sprite's name: ore and stone by rock, berry bushes by water, trees on grass.
  * A preference, never a rule: "Stands on" is the rule.
  */
-export const KIND_WORDS = Object.freeze({
+const KIND_WORDS = Object.freeze({
     ore: AFFINITY.ROCK, vein: AFFINITY.ROCK, outcrop: AFFINITY.ROCK, deposit: AFFINITY.ROCK,
     bush: AFFINITY.WATER,
     tree: AFFINITY.GRASS, forest: AFFINITY.GRASS, sapling: AFFINITY.GRASS
@@ -149,7 +149,7 @@ export const MAP_GAP = MAT_STEP_U - 2 * artRadius(1);
  * are that far out, each as wide as its spawn's art; one per spawn its allowance lets stand. The
  * widest of its spawns counts. Null for a Token that spawns nothing. Read once per type per layout.
  */
-export function ringRule(crowding = shippedCrowding()) {
+function ringRule(crowding = shippedCrowding()) {
     const rings = new Map();
     const hit = (typeId) => Math.round(artRadiusOf(typeId) * crowding.hitboxPct / 100);
     const factor = 1 - crowding.overlapPct / 100;

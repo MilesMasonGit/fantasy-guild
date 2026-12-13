@@ -34,7 +34,7 @@ export const WORLD_CHECK = Object.freeze({
 });
 
 /** Author-facing words, kept together for translation. */
-export const WORLD_CHECK_TEXT = Object.freeze({
+const WORLD_CHECK_TEXT = Object.freeze({
     ringSize: (ring, has, wants) => `Ring ${ring} has ${has} cells, not ${wants}`,
     wedges: 'The six lines do not each take one side',
     wedgeWidth: (line, ring, has) => `The ${line} wedge has ${has} cells in ring ${ring}, not ${ring}`,

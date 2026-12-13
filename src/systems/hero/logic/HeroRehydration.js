@@ -126,7 +126,7 @@ function summonSheetFromContent(hero) {
  * Raising max keeps current HP as-is (level-ups grant headroom, not a heal);
  * lowering max clamps current down to it.
  */
-export function updateHeroMaxHp(hero) {
+function updateHeroMaxHp(hero) {
     if (!hero || !hero.skills) return;
     const maxHp = heroMaxHpFromSkills(hero.skills);
     if (!hero.hp) hero.hp = { current: maxHp, max: maxHp };

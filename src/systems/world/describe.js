@@ -11,7 +11,7 @@ import { STRICT_RINGS } from '../../config/worldTablesShape.js';
  */
 
 /** Words, kept together for translation. */
-export const WORLD_TEXT = Object.freeze({
+const WORLD_TEXT = Object.freeze({
     headline: (seed, cells, rings) => `World ${seed} · ${cells} cells · rings 0–${rings} (strict 1–${Math.min(rings, STRICT_RINGS)}${rings > STRICT_RINGS ? `, wild ${STRICT_RINGS + 1}–${rings}` : ''})`,
     placeholder: 'Generated from the placeholder tables (no data/world.json yet)',
     wedges: 'Wedges by side',
@@ -35,7 +35,7 @@ export const WORLD_TEXT = Object.freeze({
 const same = (id) => id;
 
 /** The hex picture: each cell's line as two letters at its place, the Hall as `@@`. */
-export function hexPicture(world, { lineName = same } = {}) {
+function hexPicture(world, { lineName = same } = {}) {
     const R = world.rings;
     const rows = [];
     for (let r = -R; r <= R; r++) {

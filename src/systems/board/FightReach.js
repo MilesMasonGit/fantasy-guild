@@ -23,7 +23,7 @@ import { tokenAggregatorIfAny, buildingTypeOf } from './TileModifiers.js';
  */
 
 /** The source a fight's borrowed building rules are registered under, on the hero's and the fight's aggregators. */
-export const reachSource = (instanceId) => `reach:${instanceId}`;
+const reachSource = (instanceId) => `reach:${instanceId}`;
 
 /**
  * What each live fight last copied from: the enemy Token's aggregator and its version, and the

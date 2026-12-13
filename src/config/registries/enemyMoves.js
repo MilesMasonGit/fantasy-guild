@@ -31,11 +31,11 @@ import { isDamageTypeId, isDamageGroupId, damageTypeLabel, PLAIN_ENEMY_HIT_TYPE 
  */
 
 export const MOVE_TARGETS = Object.freeze(['self', 'hero']);
-export const MOVE_LASTS = Object.freeze(['attack', 'swing', 'fight']);
+const MOVE_LASTS = Object.freeze(['attack', 'swing', 'fight']);
 
-export const DEFAULT_MOVE_TARGET = 'hero';
-export const DEFAULT_MOVE_LASTS = 'fight';
-export const DEFAULT_MOVE_WEIGHT = 1;
+const DEFAULT_MOVE_TARGET = 'hero';
+const DEFAULT_MOVE_LASTS = 'fight';
+const DEFAULT_MOVE_WEIGHT = 1;
 
 /** The lifetimes worth offering for an effect on `target`: one landed on the hero "for this attack" is over before it can matter. */
 export function moveLastsFor(target) {
@@ -50,7 +50,7 @@ const hasText = (v) => typeof v === 'string' && v.trim() !== '';
  * the hero, an unknown lifetime the fight, a weight that is not above 0 is 1. The audits name each.
  * @returns {{name: string, hits: boolean, type: string|null, effectId: string|null, target: string, lasts: string, weight: number}}
  */
-export function normaliseMove(raw) {
+function normaliseMove(raw) {
     const hits = raw.hits !== false;
     const weight = Number(raw.weight);
     return {

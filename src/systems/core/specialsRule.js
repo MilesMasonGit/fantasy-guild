@@ -11,6 +11,7 @@ import { expandBearer } from '../effects/effectLibrary.js';
 import { EFFECT_TYPES, TARGET_CATEGORIES } from '../effects/constants.js';
 import { givenKindsOf } from './scrollRule.js';
 import { isDrinkLike, workSkillOf } from './consumableRule.js';
+import { joinWords } from '../../utils/Formatters.js';
 
 /**
  * One rule shared by the boot audit, the CMS's data integrity tab and its pack check (the change
@@ -56,7 +57,6 @@ const isEnemy = (def) => def?.enemy?.level != null;
 
 const asList = (collection) => (Array.isArray(collection) ? collection : Object.values(collection || {}));
 const nameOf = (def, id) => def?.name || id;
-const listText = (names) => (names.length < 2 ? names[0] || '' : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`);
 const skillName = (id) => getSkill(id)?.name || id || 'no skill\'s';
 
 /** The pending palette rows `statements` give, each once, followed through the effects they apply. */
@@ -67,7 +67,7 @@ export function pendingRowsIn(statements, effects = {}) {
 /** What is wrong with giving the pending `rows`, in a sentence. */
 export function pendingMessage(rows) {
     const labels = rows.map(entry => entry.label);
-    return `gives ${listText(labels)}, which the game does not read yet: the rule does nothing. Leave ${labels.length === 1 ? 'it' : 'them'} out until the special is in the game`;
+    return `gives ${joinWords(labels)}, which the game does not read yet: the rule does nothing. Leave ${labels.length === 1 ? 'it' : 'them'} out until the special is in the game`;
 }
 
 /** A combat style a category names (`melee`, `combat`), or null for anything else. */
@@ -173,7 +173,7 @@ function linkFindings(id, def, { items, recipesById, sources, push }) {
             const nextName = nameOf(target, next);
             if (!shared.length) {
                 push(SPECIALS_RULE.NEXT_TIER_STEP, LOOT_LINK_FIELDS.NEXT_TIER,
-                    `has the next tier ${nextName}, which comes from ${listText([...new Set(theirs.map(s => skillName(s.skill)))])} work, not ${listText([...ownSkills].map(skillName))}. Pick an item of the same work, or clear the link`, WARNING);
+                    `has the next tier ${nextName}, which comes from ${joinWords([...new Set(theirs.map(s => skillName(s.skill)))])} work, not ${joinWords([...ownSkills].map(skillName))}. Pick an item of the same work, or clear the link`, WARNING);
             } else {
                 const sharedSkills = new Set(shared.map(s => s.skill));
                 const ownLevel = lowestLevel(own.filter(s => sharedSkills.has(s.skill)));

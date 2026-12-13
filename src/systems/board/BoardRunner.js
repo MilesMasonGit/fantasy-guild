@@ -456,7 +456,7 @@ function giveCycleXp({ instance, io, config, caught, failed }, heroId) {
  * recipe finishes on its own clock, with its own problem, and says so on `CYCLE_COMPLETE`
  * (`lane: 2`); everything else a cycle does, it does.
  */
-function completeCycle(instance, def, io, heroId, config = def.config, overMs = 0, lane = LANE.FIRST) {
+function completeCycle(instance, def, io, heroId, config, overMs, lane = LANE.FIRST) {
     const id = instance.id;
 
     // Building in place: a Foundation's cycle ends with it BECOMING the Token its recipe outputs.
@@ -794,6 +794,21 @@ function tickSecondLane(instance, def, heroId, delta, publishProgress) {
 }
 
 /**
+ * A Foundation or a station with nothing picked: flags do not claim one, so a hero meets it only
+ * when the pick was cleared under them. Likewise a Foundation whose build may not stand where it is
+ * (moved off its Stone), a Hideout whose camp has left its reach or has a guard on it (its thief
+ * stays by it), and a Laboratory whose node has left its reach or whose kind is fully mastered. It
+ * waits, saying so.
+ */
+const WAITS_SAYING_SO = new Set([
+    ALERT.CHOOSE_BUILD, ALERT.CHOOSE_RECIPE, ALERT.BUILD_SITE, ALERT.CHOOSE_CAMP, ALERT.GUARDED,
+    ALERT.CHOOSE_NODE, ALERT.NODE_MASTERED
+]);
+
+/** The name an alert gives a Token. */
+const nameOf = (def, instance) => def?.name || tokenName(instance.typeId) || instance.typeId;
+
+/**
  * A station's first recipe, for one tick, once every guard on the Token itself has passed: whether
  * the board lets it run (`WorkCheck.fixableReason`), then its cycle's start, progress and end. The
  * Token's red mark is this lane's alone.
@@ -822,7 +837,7 @@ function tickFirstLane(instance, def, config, heroId, delta, publishProgress) {
         const reqs = RecipeResolver.getMissingRequirements(id, instance);
         const missingNames = reqs.items?.length > 0
             ? reqs.items.join(', ')
-            : (def?.name || tokenName(instance.typeId) || instance.typeId);
+            : nameOf(def, instance);
 
         if (setAlert(instance, ALERT.NO_RECIPE)) EventBus.publish(BOARD_EVENTS.TILE_EVENT_ALERT, {
             instanceId: id,
@@ -835,14 +850,7 @@ function tickFirstLane(instance, def, config, heroId, delta, publishProgress) {
         return;
     }
 
-    if (check.reason === ALERT.CHOOSE_BUILD || check.reason === ALERT.CHOOSE_RECIPE || check.reason === ALERT.BUILD_SITE
-        || check.reason === ALERT.CHOOSE_CAMP || check.reason === ALERT.GUARDED
-        || check.reason === ALERT.CHOOSE_NODE || check.reason === ALERT.NODE_MASTERED) {
-        // A Foundation or a station with nothing picked. Flags do not claim one, so this is
-        // only reached by a hero already on it when the pick was cleared. It waits, saying so.
-        // Likewise a Foundation whose build may not stand where it is (moved off its Stone),
-        // a Hideout whose camp has left its reach or has a guard on it (its thief stays by it),
-        // and a Laboratory whose node has left its reach or whose kind is fully mastered.
+    if (WAITS_SAYING_SO.has(check.reason)) {
         setAlert(instance, check.reason);
         return;
     }
@@ -870,13 +878,16 @@ function tickFirstLane(instance, def, config, heroId, delta, publishProgress) {
     // full cycle waits and says so, rather than counting down to a completion it will have to
     // abandon. Nothing is deducted by the check.
     if (check.reason === ALERT.CHARGES) {
-        if (setAlert(instance, ALERT.CHARGES)) EventBus.publish(BOARD_EVENTS.TILE_EVENT_ALERT, {
-            instanceId: id,
-            severity: 'yellow',
-            type: 'out_of_charges',
-            name: def?.name || tokenName(instance.typeId) || instance.typeId,
-            message: `Out of charges: ${def?.name || tokenName(instance.typeId) || instance.typeId}`
-        });
+        if (setAlert(instance, ALERT.CHARGES)) {
+            const name = nameOf(def, instance);
+            EventBus.publish(BOARD_EVENTS.TILE_EVENT_ALERT, {
+                instanceId: id,
+                severity: 'yellow',
+                type: 'out_of_charges',
+                name,
+                message: `Out of charges: ${name}`
+            });
+        }
         return;
     }
 

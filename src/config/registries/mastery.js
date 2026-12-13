@@ -20,7 +20,7 @@ export const MAX_MASTERY_LEVEL = 99;
  * The major mastery levels: only a step reached at one of these is told by the gold banner and in the
  * time-away news. Every other step is told by the study's popup alone.
  */
-export const MAJOR_MASTERY_LEVELS = Object.freeze([25, 50, 75, MAX_MASTERY_LEVEL]);
+const MAJOR_MASTERY_LEVELS = Object.freeze([25, 50, 75, MAX_MASTERY_LEVEL]);
 
 /** Whether `level` is a major mastery level ({@link MAJOR_MASTERY_LEVELS}). */
 export function isMajorMasteryLevel(level) {

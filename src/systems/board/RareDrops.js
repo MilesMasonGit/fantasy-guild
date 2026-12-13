@@ -10,7 +10,7 @@ import { BOARD_EVENTS } from './boardEvents.js';
 export const RARE_DROP_CHANCE = 10;
 
 /** Whether a line with `chance` (%) is a rare one. A line with no chance always lands. */
-export function isRareChance(chance) {
+function isRareChance(chance) {
     const c = Number(chance);
     return Number.isFinite(c) && c > 0 && c <= RARE_DROP_CHANCE;
 }

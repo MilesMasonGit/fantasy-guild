@@ -51,7 +51,7 @@ export const GENERAL_SECTION = 'general';
 const refuse = (reason) => ({ success: false, reason });
 
 /** A Token type's shop block, or null when it is not sold. */
-export function shopBlockOf(typeId) {
+function shopBlockOf(typeId) {
     const shop = getTokenType(typeId)?.shop;
     return shop && Array.isArray(shop.price) ? shop : null;
 }
@@ -93,7 +93,7 @@ function listAt(typeId, copy = 1) {
 }
 
 /** A Token's first band's items as authored, merged per item: `[{ itemId, quantity }]`. */
-export function listPriceOf(typeId) {
+function listPriceOf(typeId) {
     return listAt(typeId).items;
 }
 

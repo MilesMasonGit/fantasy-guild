@@ -121,7 +121,7 @@ export function pickedKindOf(lab) {
  * Whether a Token cannot be studied now, so a study waits for another: in the player's hand, resting
  * until it comes back, a stage with no work of its own (a Stump growing back), a Field with nothing ripe.
  */
-export function isNodeAway(token) {
+function isNodeAway(token) {
     if (!token) return true;
     if (Hand.isInHand(token.id)) return true;
     const def = getTokenType(token.typeId);

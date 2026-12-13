@@ -50,7 +50,7 @@ import { STRICT_RINGS, PRICE_FROM, SKILL_OF, lineById, kitById as kitIn } from '
  * Pure: reads only what it is handed. The game passes the registry's Tokens; the ledger its own.
  */
 
-export const WORLD_VERSION = 3;
+const WORLD_VERSION = 3;
 
 /** How an origin came to be in a cell. */
 export const ORIGIN_ROLE = Object.freeze({ HALL: 'hall', MAIN: 'main', BLEND: 'blend', KEY: 'key', SPECIALTY: 'specialty' });
@@ -68,7 +68,7 @@ export const PROBLEM = Object.freeze({
 });
 
 /** Author-facing words, kept together for translation. */
-export const WORLD_GEN_TEXT = Object.freeze({
+const WORLD_GEN_TEXT = Object.freeze({
     emptyTable: (line, ring) => `The ${line} line has no origins for ring ${ring}: its cells there have no main origin`,
     keyUnplaced: (key, ring) => `The key origin ${key} could not be put within reach of every ring ${ring - 1} cell`,
     noSpecialties: 'The tables list no specialties: no cell has one',

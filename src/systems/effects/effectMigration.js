@@ -228,7 +228,7 @@ export function migrateRetiredType(statement) {
 export const CUT_EFFECT_TYPES = Object.freeze({ GROVE_FELLING: 'Grove Felling' });
 
 /** Whether `type` is an effect type cut from the game ({@link CUT_EFFECT_TYPES}). */
-export function isCutType(type) {
+function isCutType(type) {
     return typeof type === 'string' && Object.prototype.hasOwnProperty.call(CUT_EFFECT_TYPES, type);
 }
 
@@ -239,7 +239,7 @@ export function cutTypesIn(def) {
 }
 
 /** `def` without the statements carrying a cut type; the same object when none does. */
-export function withoutCutStatements(def) {
+function withoutCutStatements(def) {
     const statements = statementsOf(def);
     const kept = statements.filter(statement => !isCutType(statement?.payload?.type));
     return kept.length === statements.length ? def : { ...def, statements: kept };

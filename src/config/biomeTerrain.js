@@ -61,7 +61,7 @@ export const BIOME_TERRAIN_DEFAULTS = Object.freeze({
 });
 
 /** A biome nothing is known about: the meadow's shares; for an odd layout no inland water, no sea, no Stone. */
-export const EMPTY_BIOME_ROW = row([], 0, 0);
+const EMPTY_BIOME_ROW = row([], 0, 0);
 
 /** The three terrains a biome names a look for, in the CMS's order. */
 export const GROUND_LOOK_TERRAINS = Object.freeze(['grass', 'stone', 'water']);
@@ -103,7 +103,7 @@ const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v)
  * An authored `looks` with only its well-formed fields (each a look of its own terrain), or null
  * when it has none: the rest is the biome's built-in look ({@link groundLooksOf}).
  */
-export function authoredGroundLooks(raw) {
+function authoredGroundLooks(raw) {
     if (!isObject(raw)) return null;
     const out = {};
     for (const terrain of GROUND_LOOK_TERRAINS) {

@@ -73,7 +73,7 @@ export function clearNeverWearingCharges() {
  * instance's current value as the ceiling rather than guessing, so a positive delta is a no-op
  * instead of an unbounded grant.
  */
-export function maxChargesOf(instance) {
+function maxChargesOf(instance) {
     return instance?.typeId ? Respawn.fullChargesOf(instance) : null;
 }
 

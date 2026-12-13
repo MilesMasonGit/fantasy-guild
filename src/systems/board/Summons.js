@@ -10,6 +10,7 @@ import { isSummonType, summonSkillSheet, circleChargesAt, SUMMONING_SKILL } from
 import { createEmptyEquipment } from '../../config/registries/equipmentConstants.js';
 import { artRadiusOf, clampToMat } from '../../config/matGeometry.js';
 import { isSummoned } from '../hero/summoned.js';
+import { heroRecord } from '../hero/heroRecord.js';
 import { rehydrateHero } from '../hero/HeroManager.js';
 import { ensureFlagColour } from './FlagColours.js';
 import * as BoardState from './BoardState.js';
@@ -47,14 +48,8 @@ import { selectedRecipe } from './StationRecipe.js';
 /** How far below its Circle's art a new Summoned worker's spot order stands, in mat units. */
 const STAND_GAP = 72;
 
-/** The roster record `heroId`, read straight from state (never rehydrated). */
-function recordOf(heroId) {
-    if (!heroId) return null;
-    return (GameState.state?.heroes || []).find(h => h?.id === heroId) || null;
-}
-
 /** Every Summoned worker on the roster, in roster order. */
-export function summonedWorkers() {
+function summonedWorkers() {
     return (GameState.state?.heroes || []).filter(isSummoned);
 }
 
@@ -66,7 +61,7 @@ export function summonOfCircle(circleId) {
 
 /** The charges Summoned worker `heroId` has left, or null for anyone else. */
 export function chargesOf(heroId) {
-    const record = recordOf(heroId);
+    const record = heroRecord(heroId);
     return isSummoned(record) ? Math.max(0, Number(record.summon.charges) || 0) : null;
 }
 
@@ -76,7 +71,7 @@ export function isSummonOutput(output) {
 }
 
 /** The summon Token type a recipe calls (its first output naming one), or null. */
-export function summonTypeOfRecipe(recipe) {
+function summonTypeOfRecipe(recipe) {
     for (const output of recipe?.outputs || []) {
         if (isSummonOutput(output)) return output.tokenId;
     }
@@ -126,7 +121,7 @@ function call(circle, typeId, def) {
 
 /** `heroId`'s level in `skillId`, 0 when they hold none. */
 function levelOf(heroId, skillId) {
-    return Number(recordOf(heroId)?.skills?.[skillId]?.level) || 0;
+    return Number(heroRecord(heroId)?.skills?.[skillId]?.level) || 0;
 }
 
 /**
@@ -157,7 +152,7 @@ export function chargeFromCircle(circle, typeId, heroId, skillId = SUMMONING_SKI
  * charge, and at none leaves. Anyone else: nothing.
  */
 export function afterWorkCycle(heroId) {
-    const record = recordOf(heroId);
+    const record = heroRecord(heroId);
     if (!isSummoned(record)) return;
     record.summon.charges = Math.max(0, (Number(record.summon.charges) || 0) - 1);
     announce(record, 'spent');
@@ -171,7 +166,7 @@ export function afterWorkCycle(heroId) {
  * @returns {boolean} whether there was one to dismiss
  */
 export function dismiss(heroId, reason = 'replaced') {
-    const record = recordOf(heroId);
+    const record = heroRecord(heroId);
     if (!isSummoned(record)) return false;
     const body = BoardState.heroBodyOf(heroId);
     const stood = body ? { x: body.x, y: body.y } : null;

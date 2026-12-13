@@ -5,6 +5,7 @@ import { expandBearer } from '../effects/effectLibrary.js';
 import { EFFECT_TYPES } from '../effects/constants.js';
 import { getPaletteEntry } from '../../config/registries/modifierPalette.js';
 import { isDrinkLike, isScroll } from './consumableRule.js';
+import { joinWords } from '../../utils/Formatters.js';
 
 /**
  * Drinks are for the body, scrolls for the mind: a hero carries one of each, and
@@ -25,7 +26,7 @@ import { isDrinkLike, isScroll } from './consumableRule.js';
 export const SCROLL_RULE = Object.freeze({ SHARED: 'shared', XP_DRINK: 'xp-drink' });
 
 /** The kinds of number that are XP: a scroll's alone. */
-export const XP_KINDS = Object.freeze([EFFECT_TYPES.XP_BONUS]);
+const XP_KINDS = Object.freeze([EFFECT_TYPES.XP_BONUS]);
 
 /**
  * The modifier types `statements` give: each Provides' type, and the types of every effect an
@@ -46,7 +47,6 @@ export function givenKindsOf(statements, effects = {}, seen = new Set()) {
 
 const kindLabel = (kind) => getPaletteEntry(kind)?.label || kind;
 const nameOf = (def, id) => def?.name || id;
-const listText = (names) => (names.length < 2 ? names[0] || '' : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`);
 
 /** The drinks and scrolls among `items`, each with the kinds it gives. */
 function carriers(items, effects) {
@@ -78,7 +78,7 @@ export function drinkScrollFindings({ items = {}, effects = {} } = {}) {
             if (!sharing.length) continue;
             out.push({
                 entityType: 'Item', entityId: scroll.id, entityName: nameOf(scroll.def, scroll.id), field: 'effects', rule: SCROLL_RULE.SHARED,
-                message: `is a scroll giving ${kindLabel(kind)}, as the drink${sharing.length === 1 ? '' : 's'} ${listText(sharing)} ${sharing.length === 1 ? 'does' : 'do'}. Drinks and scrolls never give the same effect: give one of them another effect.`
+                message: `is a scroll giving ${kindLabel(kind)}, as the drink${sharing.length === 1 ? '' : 's'} ${joinWords(sharing)} ${sharing.length === 1 ? 'does' : 'do'}. Drinks and scrolls never give the same effect: give one of them another effect.`
             });
         }
     }

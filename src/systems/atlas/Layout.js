@@ -99,7 +99,7 @@ export const COMFORT_GAP = 112;
  * The most of the free mat a layout fills when it spaces nodes out, so a dense budget packs its
  * nodes tighter rather than spreading them over the room left for building.
  */
-export const NODE_AREA_SHARE = 0.5;
+const NODE_AREA_SHARE = 0.5;
 
 /**
  * Camps stand at least this far out from the centre towards the mat's edge (0 = the centre, 1 = a
@@ -118,20 +118,20 @@ export const SHORE_CELLS = 3;
 export const AFFINITY = Object.freeze({ ROCK: 'rock', WATER: 'water', GRASS: 'grass' });
 
 /** The grove sizes a species' nodes are split into, one drawn per grove, so groves come uneven. */
-export const GROVE_SIZES = Object.freeze([3, 4, 6, 8, 10, 12]);
+const GROVE_SIZES = Object.freeze([3, 4, 6, 8, 10, 12]);
 
 /** Ore and stone on a Region with Stone grow in small groves, an outcrop's worth, so they spread over the outcrops. */
-export const STONE_GROVE_SIZES = Object.freeze([3, 4]);
+const STONE_GROVE_SIZES = Object.freeze([3, 4]);
 
 /** About one node in eight of a species of more than {@link STRAY_MIN} stands alone between the groves. */
-export const STRAY_SHARE = 0.12;
+const STRAY_SHARE = 0.12;
 const STRAY_MIN = 4;
 
 /** A species the budget gives at most this many of, while it gives another more, grows at the mat's edge. */
-export const RARE_COUNT = 2;
+const RARE_COUNT = 2;
 
 /** How far out (as {@link campBand}) a rare species' grove starts, and its members keep. */
-export const RARE_BAND = 0.85;
+const RARE_BAND = 0.85;
 export const RARE_KEEP = 0.78;
 
 /** A water kind's grove starts one to this many cells from inland water, and its members keep within it. */

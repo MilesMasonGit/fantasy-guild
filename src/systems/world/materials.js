@@ -16,10 +16,10 @@ import { poolForTool, poolBites, catchToolKinds } from '../../config/registries/
  */
 
 /** An output this likely (percent) is one a price may ask for. */
-export const MAIN_OUTPUT_CHANCE = 50;
+const MAIN_OUTPUT_CHANCE = 50;
 
 /** A catch this large a share of its pool is one a price may ask for. */
-export const MAIN_CATCH_SHARE = 0.5;
+const MAIN_CATCH_SHARE = 0.5;
 
 /** The items one Token definition yields as a matter of course, each once. */
 export function materialsOfToken(def) {

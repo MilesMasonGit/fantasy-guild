@@ -76,7 +76,7 @@ export function robbedEnemyOfType(campTypeId) {
  * Whether a Token on the mat is a camp a Hideout may rob, wherever it stands: a spawner of enemies
  * whose enemy carries a steal table, not a boss camp, not marked for demolition.
  */
-export function isRobbable(camp) {
+function isRobbable(camp) {
     if (!camp?.typeId || Demolition.isMarked(camp)) return false;
     if (isBossCampType(camp.typeId)) return false;
     return robbedEnemyOfType(camp.typeId) != null;

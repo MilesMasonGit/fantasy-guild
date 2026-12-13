@@ -347,7 +347,7 @@ function smallWaterOf(terrains, main) {
 }
 
 /** Player-facing words of the Node Summary, kept together for translation. */
-export const SUMMARY_TEXT = Object.freeze({
+const SUMMARY_TEXT = Object.freeze({
     line: (count, name) => `${count} × ${name}`,
     headline: (total) => `${total} Tokens`,
     trimmed: (total, wanted) => `${total} Tokens (trimmed from ${wanted} to fit the Token cap)`

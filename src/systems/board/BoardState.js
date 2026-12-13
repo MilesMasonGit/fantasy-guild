@@ -139,19 +139,19 @@ export function isCampFixture(instance) {
 
 /**
  * A fresh Token instance. `origin` defaults to `placed`: every route that makes a Token except a
- * spawn is the player's, so only `EffectActions.spawn` passes `spawned`. `id` is drawn fresh unless
- * given: a settled Region names its Tokens itself, so writing one draws no random number.
+ * spawn is the player's, so only a spawn passes `spawned`. `id` is drawn fresh unless given: a
+ * settled Region names its Tokens itself, so writing one draws no random number.
+ * ⚠️ The third place is empty: it held a terrain nothing reads, and callers still pass `null` there
+ * before an origin.
  */
-export function createTokenInstance(typeId, uses = null, terrain = null, origin = ORIGIN.PLACED, id = null) {
-    const instance = {
+export function createTokenInstance(typeId, uses = null, _unused = null, origin = ORIGIN.PLACED, id = null) {
+    return {
         id: id || newTokenId(),
         typeId,
         usesRemaining: uses,
         cycleElapsedMs: 0,
         origin: origin === ORIGIN.SPAWNED ? ORIGIN.SPAWNED : ORIGIN.PLACED
     };
-    if (terrain) instance.terrain = terrain;
-    return instance;
 }
 
 /** The ids of every `placed` Token on the mat (tests; the push guard is `FixedTokens.unpushableIds`). */

@@ -48,7 +48,7 @@ import { ORIGIN_ROLE, EXTREME } from './generate.js';
 export const COMBAT = 'combat';
 
 /** How heavily each kind of origin takes its skill's work: the cell's line and specialty first. */
-export const ROLE_WEIGHT = Object.freeze({
+const ROLE_WEIGHT = Object.freeze({
     [ORIGIN_ROLE.MAIN]: 3,
     [ORIGIN_ROLE.KEY]: 3,
     [ORIGIN_ROLE.SPECIALTY]: 3,
@@ -57,7 +57,7 @@ export const ROLE_WEIGHT = Object.freeze({
 });
 
 /** How many heroes' work a cell gets when its kit names none: all of it on its own origins. */
-export const DEFAULT_HEROES = 5;
+const DEFAULT_HEROES = 5;
 
 /** The most heroes a mat's natural work keeps busy (four to six); the rest is built. */
 export const MAX_HEROES = 6;
@@ -378,13 +378,13 @@ function leanedWork(heroes, rolled, shares, { tables, specialty, leans }) {
  * than usual gets about a tenth more mining before the total is held), 0 none. ⚠️ First value, for the
  * balancer.
  */
-export const SHARE_LEAN = 1;
+const SHARE_LEAN = 1;
 
 /**
  * The most the heroes a place's leaned nodes keep busy may differ from what the kit's own would, in heroes:
  * a quarter, under one Token's worth of farming (a third) or fishing (a half), so the lean is not rounded away.
  */
-export const WORK_HOLD = 0.25;
+const WORK_HOLD = 0.25;
 
 /** The heroes nodes and camps keep busy: each skill's Tokens over what one hero keeps busy. */
 function busyOf(nodes, skillOfNode, camps, tables) {

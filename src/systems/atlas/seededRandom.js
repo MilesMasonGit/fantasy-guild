@@ -26,6 +26,16 @@ export function nextSeed(seed) {
     return Math.floor(mulberry32(seed)() * 4294967296) >>> 0;
 }
 
+/**
+ * 32-bit FNV-1a over a string's UTF-16 code units.
+ * ⚠️ Not {@link seedFromText}, which hashes code points: the two differ on text past the BMP.
+ */
+export function fnv1a(text) {
+    let hash = 0x811c9dc5;
+    for (let i = 0; i < text.length; i++) hash = Math.imul(hash ^ text.charCodeAt(i), 0x01000193);
+    return hash >>> 0;
+}
+
 /** A 32-bit seed from text (FNV-1a), for a seed that should follow from a name or an id. */
 export function seedFromText(text) {
     let hash = 0x811C9DC5;

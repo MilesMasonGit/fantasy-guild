@@ -99,7 +99,7 @@ export function stayMsOf(def) {
 let counted = { tokens: null, version: -1, regVersion: -1, byType: new Map() };
 
 /** How many of spot kind `typeId` stand on the mat. */
-export function countOnMat(typeId) {
+function countOnMat(typeId) {
     const { tokens, version } = BoardState.membershipVersion();
     const regVersion = registryVersion();
     if (counted.tokens !== tokens || counted.version !== version || counted.regVersion !== regVersion) {

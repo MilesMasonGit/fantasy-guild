@@ -18,7 +18,7 @@
  * - `world_symbol_<land>.png` (8 x 8 art px): the painted world's small symbol for that land.
  */
 
-export const WORLD_ART_DIR = '/assets/ui/world';
+const WORLD_ART_DIR = '/assets/ui/world';
 
 /** The pictures the owner has drawn so far, by file name without `.png`. */
 export const DRAWN = Object.freeze([
@@ -26,10 +26,10 @@ export const DRAWN = Object.freeze([
 ]);
 
 /** The kinds of land with a tile; the Hall's cell is `hall`. */
-export const TILE_LANDS = Object.freeze(['highland', 'woodland', 'plains', 'wetland', 'riverside', 'hall']);
+const TILE_LANDS = Object.freeze(['highland', 'woodland', 'plains', 'wetland', 'riverside', 'hall']);
 
 /** The rope's pieces: an edge at each of the hex's three angles, and the knot. */
-export const ROPE_PIECES = Object.freeze(['flat', 'rise', 'fall', 'knot']);
+const ROPE_PIECES = Object.freeze(['flat', 'rise', 'fall', 'knot']);
 
 /** The lands with a painted symbol. */
 export const SYMBOL_LANDS = Object.freeze(['highland', 'woodland', 'plains', 'wetland', 'riverside']);
