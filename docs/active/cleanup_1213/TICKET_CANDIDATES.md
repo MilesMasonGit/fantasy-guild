@@ -88,3 +88,70 @@ survey's own check unless it says so.
 - **The title screen's unreachable looks** can go once the landing
   eye-check is accepted. (A_ui_dead)
 - **T-195's remaining leftovers.** (I_leftovers)
+
+## Added while building (slices 5 to 11 and the speed-up branches)
+
+### Small trade-offs that are the owner's call (recommended: leave as is)
+
+- **World Map hover areas re-render on every pan move.** Skipping that work
+  would let an open tip re-clamp one pointer move late after a window resize.
+- **Limes's mark watches every change on the page.** Narrowing it could land
+  the mark a frame earlier or later in rare cases.
+
+### Drawing and engine cost, not fixed
+
+- The Atlas "you are here" glow animates while the window is minimised; a
+  pause that restores its phase looks possible.
+- The title screen draws a hidden meadow; whether it shows during a load's
+  catch-up needs a look on a desktop build before anything changes.
+- The mat's box is read on every pointer move; a cache needs scroll, zoom
+  and resize invalidation.
+- The World Map camera measures after every render.
+- A whole-mat or push search that misses its memo still costs milliseconds
+  on a busy mat (4 to 20 ms); spatial pruning would help.
+- `registerRecipePools({ takeOver })` can change a Foundation's recipes
+  without changing the recipe count that two memos key on (test and dev
+  paths only today); `recipePoolsVersion()` should be the key.
+- The hero loadout freshness check is about a third of a Work Time read.
+- The skip badges cost 55 to 78 µs a tick on a 300-Token mat.
+- The ground painters' on/off switches can never be off in the game, but
+  live tests use the off position as a reference: keep or delete with tests.
+
+### Copies that differ, so were not folded (wording or behaviour decisions)
+
+- List joiners: `TerrainMap.needsText`, `fishRule.listOf`, `SiteRules`
+  ('a Token'), `toolKinds` (`labels[0]`) read differently from the shared
+  `joinWords`.
+- Hero lookups: `Orders.heroOf`, `routing.heroOf`, `HeroMotion.isWounded`,
+  `CatchUp.heroName` (throws on a null roster entry).
+- Hashes: `fxRandom.seedOf` and `seedFromText` disagree on null and on
+  characters outside the BMP; `levelUpFlash.hash` differs from a mulberry
+  step on NaN, negative fractions and Infinity.
+- `WorldScreen.useViewportWidth` tracks width only and skips equal widths.
+- Reduced-motion reads still inline: `lootBob.js:42`, `stubGlide.js:13`,
+  `OrderDragLine.jsx:31`, `EncyclopediaChartView.jsx:73`.
+
+### Tests and tooling
+
+- `heroBubbles.blockedText` is kept as "the record" of retired hero lines
+  (`speech_bubble_lines.md:88`); decide where that record lives.
+- `HallCamera.test.js:483` pins ReactRoot's source text exactly.
+- RiversAsWater's banks test passes with the least-width clamp removed and
+  with the bank noise off; a loop over no river places would pass empty.
+- No test pins the "node fully mastered" wait in the tick runner.
+- Nothing fails now if a ground look number stops being read.
+- About 25 test titles and two identifiers still say "slider".
+- `src/config/matTuning.js:9-11` and `:163` still describe the ground
+  numbers as a tuner.
+- `vite.config.js` runs plain `.js` files through the jsx loader; removing
+  that block changes the build, so it is live: find out why it is needed.
+- `src/tests/fixtures/sourceScan.js:112` still resolves the retired `@/`.
+- The strict dead-code check with tests excluded now lists about 183
+  test-only exports, `textSizes.js` and 3 dev dependencies: needs triage.
+- The CMS's own lint shows old errors in `vite-plugin-cms-api.js`,
+  `descriptionDictionary.js`, `pace.js:2949`, `LedgerTree.jsx`.
+- `createTokenInstance` keeps an empty third argument because the bench,
+  the QA panel and about 60 tests pass an origin after it.
+- T-316 is done by removal (edge strips); T-391 (two tuner stores) is moot.
+- `docs/active/research/terrain_art_list.md:398` cites removed functions;
+  a research harness that sets a removed look number now gets an error.
