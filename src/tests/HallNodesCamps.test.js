@@ -29,6 +29,7 @@ import { resetMatTuning } from '../config/matTuning.js';
 import { hallClearOf } from '../ui/components/board/terrain/TerrainSurface.js';
 import { holdWholeWorld } from './fixtures/worldQa.js';
 import { deepFreeze } from './fixtures/deepFreeze.js';
+import { FULL_SWEEPS } from './fixtures/sweeps.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
     notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
@@ -57,6 +58,10 @@ const SEED = 4242;
 /** Places per biome the Hall's sample makes: a few in the suite, 200 with FG_HALL_SAMPLES=200. */
 const PER_BIOME = Number(process.env.FG_HALL_SAMPLES) || 16;
 const LIVE_BIOMES = ['meadow', 'forest', 'mountain', 'bog', 'coast'];
+/** The places of the guard's whole sweep where the unguarded rule lands on a small island today. */
+const GUARD_TRIPPED = Object.freeze([
+    ['meadow', 73103010], ['meadow', 3799295512], ['bog', 20163471], ['bog', 3300223698], ['bog', 930301160]
+]);
 
 const rangesFor = (biome) => rangesOf(BIOME_TERRAIN_DEFAULTS[biome]?.shares || BIOME_RECIPES[biome].shares, BIOME_RECIPES[biome].shares);
 const groundOf = (biome, seed) => makeGround(BIOME_RECIPES[biome], rangesFor(biome), seed, MAT);
@@ -194,17 +199,19 @@ describe('⭐ the Guild Hall roams: on Grass or Stone, leaning to the middle, ne
 
     it('⭐ the guard, neutered: the aim\'s nearest dry cell alone would put the Hall on an island too small for six Tokens', () => {
         // Seeds the measurement found (200 places a biome): the unguarded rule lands on a small island there.
+        // The everyday run makes only the places of the whole sweep (120 a biome, FG_FULL_SWEEPS=1) where it does today.
+        const places = FULL_SWEEPS
+            ? ['meadow', 'bog'].flatMap(biome => seedsOf(120, 0xabc + biome.length).map(seed => [biome, seed]))
+            : GUARD_TRIPPED;
         let caught = 0;
-        for (const biome of ['meadow', 'bog']) {
-            for (const seed of seedsOf(120, 0xabc + biome.length)) {
-                const g = groundOf(biome, seed);
-                const roomy = roomyOf(g.cells);
-                const unguarded = nearestDry(g.cells, g.hall.aim[0], g.hall.aim[1]);
-                if (unguarded !== null && !roomy(unguarded)) {
-                    caught++;
-                    expect(roomy(cellOfPoint(g.hall))).toBe(true);
-                    expect(cellOfPoint(g.hall)).not.toBe(unguarded);
-                }
+        for (const [biome, seed] of places) {
+            const g = groundOf(biome, seed);
+            const roomy = roomyOf(g.cells);
+            const unguarded = nearestDry(g.cells, g.hall.aim[0], g.hall.aim[1]);
+            if (unguarded !== null && !roomy(unguarded)) {
+                caught++;
+                expect(roomy(cellOfPoint(g.hall))).toBe(true);
+                expect(cellOfPoint(g.hall)).not.toBe(unguarded);
             }
         }
         expect(caught).toBeGreaterThan(0);
