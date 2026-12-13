@@ -52,7 +52,7 @@ export function costedInputs(instanceId, inputs, skill, heroId = undefined) {
 
 /**
  * Whether the Bank (and the floor) can pay the most a cycle of Token `instance` can take: the
- * check before a cycle starts and the work plate's "missing" list, asked as `completeCycle` asks
+ * check before a cycle starts (`RecipeResolver`, `WorkCheck`) and its "missing" list, asked as `completeCycle` asks
  * it. The skill is the Token's work skill (a Foundation's build skill). Draws nothing.
  * @returns {{ok: boolean, missing: Array<{itemId, needed, available}>}}
  */
