@@ -18,8 +18,6 @@ import { MAT_TOP_BAR_PX } from '../board/MatTopBar.jsx';
 import { useLeaving, useSlides } from './bannerMotion.js';
 import { HERO_BANNER_WIDTH_PX } from './heroBannerPlace.js';
 
-export { SLIDE_MS, slidesBetween } from './bannerMotion.js';
-
 /**
  * The banners at the top centre, under where the mat's top bar sits: the guild's moments and
  * events (a place settled, a Hall star bought, an event arriving or leaving) and its problems.

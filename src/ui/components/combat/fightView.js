@@ -386,11 +386,6 @@ function enemyNumbers(subject) {
     };
 }
 
-/** An enemy Token type's hit, resistances and attack time before any fight: its own numbers and its kinds'. */
-export function enemyRestNumbers(profile) {
-    return profile ? enemyNumbers(enemyAtRest(profile)) : null;
-}
-
 /** An enemy's side of the versus card: live from its fight, or its type's numbers with its kinds. */
 export function enemySide(typeId, fight = null) {
     const profile = fight?.enemy || getEnemyProfile(typeId);

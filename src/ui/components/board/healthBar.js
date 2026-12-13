@@ -44,11 +44,6 @@ export function healthFraction(cur, max) {
     return Math.max(0, Math.min(1, cur / max));
 }
 
-/** The fill and edge rows for a bar at `cur` of `max`. */
-export function hpToneOf(cur, max) {
-    return HP_TONES[hpToneName(healthFraction(cur, max))];
-}
-
 /** The fill's width in plate pixels: the fraction cut to whole art pixels. */
 export function healthFillPx(cur, max, w = HP_BAR.W) {
     return Math.round(healthFraction(cur, max) * (w / HP_BAR.STEP)) * HP_BAR.STEP;

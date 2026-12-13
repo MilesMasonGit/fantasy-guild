@@ -8,15 +8,6 @@
  */
 
 /**
- * The height of the columns flanking the playmat.
- * ⚠️ A layout number, not a board measurement: it is stated plainly rather than derived from
- * the mat, which is 1040 u tall and would silently change every column's height. Each of these
- * columns is also capped to `maxHeight: 100%`, so on a short window they shrink with the mat
- * rather than hanging off the bottom.
- */
-export const SIDE_COLUMN_PX = 928;
-
-/**
  * The flanking columns give way before the mat does.
  * Each column's width is a `clamp()`: its full width on a wide window, shrinking with the
  * viewport, and stopping at a floor set by what is actually inside it. The mat is their flex
