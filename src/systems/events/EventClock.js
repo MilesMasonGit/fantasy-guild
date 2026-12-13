@@ -65,10 +65,6 @@ export function isEnabled() {
     return enabled;
 }
 
-// ---------------------------------------------------------------------------
-// State
-// ---------------------------------------------------------------------------
-
 /** The saved event state, made whole. Null before a game exists. */
 function eventState() {
     const state = GameState.state;
@@ -122,10 +118,6 @@ export function eventTokenOnMat() {
     }
     return onMat.id ? BoardState.getTokenById(onMat.id) : null;
 }
-
-// ---------------------------------------------------------------------------
-// Where an event may land
-// ---------------------------------------------------------------------------
 
 /** The biomes of the Region the guild is in: those its maps gave any weight (`GroundRules`). */
 export const regionBiomes = GroundRules.regionBiomes;
@@ -208,10 +200,6 @@ export function landingSpot(event, random = Math.random) {
     return null;
 }
 
-// ---------------------------------------------------------------------------
-// Landing
-// ---------------------------------------------------------------------------
-
 /** A weighted draw among events (each fits, so each has a weight above zero). One rolls nothing. */
 function pickByWeight(events, random) {
     if (events.length === 1) return events[0];
@@ -283,10 +271,6 @@ export function landNow(eventId, random = Math.random) {
     return { success: true, instance };
 }
 
-// ---------------------------------------------------------------------------
-// The tick
-// ---------------------------------------------------------------------------
-
 /**
  * **One tick** (`event_clock`, with the loop's `delta`). Nothing while events are off. While an
  * event Token stands on the mat the clock holds; otherwise it advances, and once due an
@@ -313,10 +297,6 @@ export function tick(delta, random = Math.random) {
         if (fittingEvents().length) RoomWait.tell(RoomWait.EVENT_KEY, { source: RoomWait.SOURCE.EVENT });
     }
 }
-
-// ---------------------------------------------------------------------------
-// How an event ended
-// ---------------------------------------------------------------------------
 
 let unsubscribers = [];
 
