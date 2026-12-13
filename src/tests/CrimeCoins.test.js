@@ -21,7 +21,7 @@ import { registerItems } from '../config/registries/itemRegistry.js';
 import { HIDEOUT_KIND, stealOf } from '../config/registries/crime.js';
 import { COIN_ITEM_ID, stealCoinsOf, coinCostFindings } from '../config/registries/coinCosts.js';
 import { tokenCardModel, CARD_BLOCK } from '../ui/components/board/tokenCard.js';
-import { lastTheftText, stolenWords } from '../ui/components/board/hideoutCard.js';
+import { coinsText } from '../ui/components/base/coinsText.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import * as fixtures from '../../bench/fixtures.mjs';
 
@@ -310,10 +310,8 @@ describe('the Hideout\'s card and its words', () => {
         ]);
     });
 
-    it('the last theft and the bubble over the Hideout name its coins in words', () => {
-        const last = { caught: false, items: [{ itemId: LOOT, quantity: 1 }, { itemId: COIN_ITEM_ID, quantity: 1, coins: true }] };
-        expect(lastTheftText(last, () => 'Fixture Loot')).toBe('Stole 1 Fixture Loot, 1 coin');
-        expect(lastTheftText({ caught: false, items: [{ itemId: COIN_ITEM_ID, quantity: 12, coins: true }] }, () => 'Coins')).toBe('Stole 12 coins');
-        expect(stolenWords(last.items, () => 'Fixture Loot')).toEqual(['1 Fixture Loot', '1 coin']);
+    it('coins are named in words, one coin and many', () => {
+        expect(coinsText(1)).toBe('1 coin');
+        expect(coinsText(12)).toBe('12 coins');
     });
 });

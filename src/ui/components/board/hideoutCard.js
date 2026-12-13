@@ -12,7 +12,6 @@ import * as CoinDrops from '../../../systems/board/CoinDrops.js';
 import * as SkillSystem from '../../../systems/hero/SkillSystem.js';
 import { COIN_ITEM_ID } from '../../../config/registries/coinCosts.js';
 import { GameState } from '../../../state/GameState.js';
-import { coinsText } from '../base/coinsText.js';
 import { lastTheftOf } from './lastTheft.js';
 
 /**
@@ -123,20 +122,4 @@ export function theftBlockOf(instance, def, src = liveTheftSources()) {
         options: src.campsInReach(instance).map(c => campRow(c, src)),
         change: { label: camp ? 'Change Target' : 'Choose Target', chosen: !!camp }
     };
-}
-
-/** What a theft took, a phrase a line: `2 Wheat`, and its coins in words (`12 coins`). */
-export function stolenWords(items, itemName) {
-    return (items || [])
-        .filter(i => i?.itemId && i.quantity > 0)
-        .map(i => (i.coins ? coinsText(i.quantity) : `${i.quantity} ${itemName(i.itemId)}`));
-}
-
-/** The words for the last theft: "Stole 2 Wheat, 1 Milk", "Stole nothing", "Caught!". */
-export function lastTheftText(last, itemName) {
-    if (!last) return '';
-    if (last.caught) return 'Caught! A guard stands on the camp';
-    const words = stolenWords(last.items, itemName);
-    if (!words.length) return 'Stole nothing';
-    return `Stole ${words.join(', ')}`;
 }

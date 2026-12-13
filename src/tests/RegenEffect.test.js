@@ -24,7 +24,6 @@ import { renderStatement } from '../systems/effects/statementText.js';
 import { getPaletteEntry } from '../config/registries/modifierPalette.js';
 import { slotsOf } from '../../cms/src/engine/ledger/statementSlots.js';
 import { healthTipView } from '../ui/components/drawer/healthTip.js';
-import { toggleQaRegenStar } from '../ui/dev/qaTools.js';
 import { withoutShippedPerks } from './fixtures/noPerks.js';
 
 withoutShippedPerks();
@@ -249,17 +248,5 @@ describe('the health hover lists Regen and its sources', () => {
             'Mending Amulet: +50%',
             'Hall star Rest House I: +25%'
         ]);
-    });
-});
-
-describe('the QA panel Regen star, for the eye-check', () => {
-    it('switches +50% on, at half health, named on the hover; and off again', () => {
-        const h = hero('Ana');
-        h.hp = { current: 100, max: 100 };
-        expect(toggleQaRegenStar()).toBe(true);
-        expect(h.hp.current).toBe(50);
-        expect(healthTipView(h).lines).toEqual(['Out of a fight: heals 1.5 every 10 s', 'Regen +50%', 'QA Regen star: +50%']);
-        expect(toggleQaRegenStar()).toBe(false);
-        expect(regenPerInterval(h)).toBe(1);
     });
 });

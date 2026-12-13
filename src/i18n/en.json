@@ -275,15 +275,6 @@
         "copy": "Number {copy} in this place: the price rises with each one here",
         "more": "{count} more"
     },
-    "workPlate": {
-        "skill": "{hero}: {skill} {level}",
-        "skillXp": "{hero}: {skill} {level}, {xp} XP a cycle",
-        "makes": "Makes {qty} {item} every {time}",
-        "makesFrom": "Makes {qty} {item} every {time}, from {inputs}",
-        "needs": "Needs {need} {item}, you have {have}",
-        "next": "Next {item} in {time}",
-        "nextCycle": "Next cycle in {time}"
-    },
     "itemTip": {
         "count": "×{count}",
         "restores": "Restores {amount} HP",
@@ -323,64 +314,6 @@
     "itemInfo": {
         "toolType": "Tier {tier} {skill} tool",
         "and": "{list} and {last}"
-    },
-    "itemTags": {
-        "ore": "Dug up by Mining; smelt it into ingots.",
-        "metal": "Metalwork: smelted and smithed into bars, tools and weapons.",
-        "ingot": "A smelted bar; Smithing turns it into tools, weapons and parts.",
-        "wood": "Cut from trees; used for building and crafting.",
-        "fuel": "Burned to keep a furnace or a fire going.",
-        "food": "Heroes eat this to restore HP when their health runs low.",
-        "drink": "A hero carries one drink at a time, potions and elixirs included; drunk as work starts, one lasts {cycles} work cycles. Drinks never heal.",
-        "scroll": "A hero carries one scroll at a time; read as a task or a fight starts, one lasts {scrollCycles} cycles or {scrollFights} fights.",
-        "seafood": "Comes from the water.",
-        "fish": "Caught by Fishing.",
-        "raw": "Uncooked: Cooking makes it into a meal.",
-        "cooked": "Made by Cooking.",
-        "meat": "From animals; cook it before eating.",
-        "grain": "A crop grown on Fields, for baking.",
-        "baking": "Used in baking.",
-        "baked": "Made in an oven.",
-        "fruit": "Picked from trees and bushes; eaten or pressed into drinks.",
-        "berry": "A small fruit picked from bushes.",
-        "citrus": "A sour fruit.",
-        "juice": "Pressed from fruit; a drink.",
-        "alcohol": "A brewed drink.",
-        "potion": "Brewed by Alchemy; counts as the hero's one drink and is drunk when its moment comes.",
-        "elixir": "Drunk as a fight starts; one lasts {fights} fights. Counts as the hero's one drink.",
-        "poison": "Taken as a fight starts by a hero holding a Stealth weapon; it lasts the attacks it names, hit or miss, carried into later fights.",
-        "herb": "A plant used in Alchemy.",
-        "ingredient": "Used in cooking or brewing.",
-        "bee": "Comes from bees.",
-        "material": "Used to make other things or to pay for building.",
-        "gem": "A rare stone found while mining.",
-        "stone": "Quarried stone, used in building.",
-        "construction": "Used to build stations and buildings.",
-        "light": "Gives light.",
-        "currency": "Money.",
-        "seed": "Planted to grow a crop or a tree; it is spent when sown.",
-        "tree": "Grows into a tree.",
-        "tool": "Held in a hand so a hero can work a Token that needs it.",
-        "mining": "A tool for Mining.",
-        "woodcutting": "A tool for Forestry.",
-        "fishing": "A tool for Fishing.",
-        "farming": "A tool for Farming.",
-        "trap": "Set to catch things while the hero works.",
-        "bait": "Carried in a consumable slot; one is spent per catch, and it changes what bites.",
-        "weapon": "Held in a hand for fighting; the weapon decides the combat skill used.",
-        "sword": "A kind of weapon.",
-        "dagger": "A kind of weapon.",
-        "cleaver": "A kind of weapon.",
-        "greatsword": "A kind of weapon.",
-        "bow": "Shoots arrows, carried as a consumable.",
-        "wand": "A kind of weapon.",
-        "arrow": "Shot from a bow; one is spent per shot.",
-        "ammo": "Spent by a weapon as it fires.",
-        "armour": "Worn for protection: it resists some kinds of damage.",
-        "hat": "Worn on the head.",
-        "helmet": "Worn on the head.",
-        "chestplate": "Worn on the body.",
-        "shield": "Held in the off hand beside a weapon, never swung."
     },
     "encyclopedia": {
         "title": "Encyclopedia",
@@ -463,7 +396,6 @@
             "spawns": "spawns",
             "grows": "grows",
             "leaves": "leaves",
-            "turns": "turns",
             "use": "use",
             "stolen": "stolen",
             "finds": "finds",
@@ -484,7 +416,6 @@
             "spawns": "{from} spawns {to}",
             "grows": "{from} grows into {to}",
             "leaves": "Worked out, {from} leaves {to}",
-            "turns": "{from} turns into {to}",
             "use": "Using {from} from the Bank gives {to}",
             "stolen": "{to} is stolen from {from} by a thief",
             "stolenAt": "A thief at a {hideout} steals {to} from {from}",
@@ -601,9 +532,7 @@
             "heroThisAttack": "{effect} on the hero, for this attack",
             "heroFight": "{effect} on the hero, for the fight",
             "heroStatus": "{effect} on the hero",
-            "noHit": "No hit",
-            "share": "{n}% of its attacks",
-            "lastMove": "Its last move"
+            "noHit": "No hit"
         },
         "types": {
             "slash": "Slash",
@@ -622,7 +551,6 @@
         "panel": {
             "title": "{hero} vs {enemy}",
             "versus": "vs",
-            "noStyle": "No style",
             "thisFight": "This fight",
             "lastFight": "Last fight",
             "noFight": "No fight now: the next one starts here",
@@ -637,7 +565,6 @@
             "maximize": "Maximize",
             "restore": "Open the window",
             "attacks": "{enemy}'s attacks",
-            "justUsed": "just used",
             "on": "On {name}",
             "none": "None",
             "fightsLeft": "fights left",
@@ -658,7 +585,6 @@
         },
         "tip": {
             "level": "{name}: {style} {level}",
-            "enemyStyle": "{name} fights {style}",
             "hp": "{name}: {cur} of {max} health",
             "heroHit": "Hits for {hit} before the matchup and the enemy's resistances",
             "enemyHit": "Hits for {hit} before the matchup and your resistances",
@@ -815,8 +741,6 @@
         "campIdle": "Nothing to work near {camp}",
         "warCampIdle": "Nothing to fight near {camp}",
         "idle": "Idle",
-        "hurt": "Hurt",
-        "busy": "Busy",
         "summonNeverFights": "Summoned workers never fight",
         "summonWorksOnly": "Works only at {skills}"
     },
@@ -825,8 +749,7 @@
         "dismissWarning": "{name} will be dismissed ({charges} left).",
         "dismissConfirm": "Change",
         "dismissKeep": "Keep",
-        "ofCircle": "{name}: {charges} left",
-        "leftSpent": "Out of charges"
+        "ofCircle": "{name}: {charges} left"
     },
     "levelUp": {
         "count": {
@@ -850,9 +773,6 @@
             "regen": "Regen {amount}",
             "source": "{source}: {amount}"
         },
-        "perks": "Perks",
-        "nextPerk": "Next perk: {perk}",
-        "perkAt": "{level} {perk}",
         "close": "Close",
         "edit": "Edit hero",
         "inventory": "Inventory",
@@ -888,7 +808,6 @@
             "resists": "Resists",
             "cuts": "Style cuts",
             "cutsTip": "What worn gear cuts from the hero's damage in each style",
-            "cut": "{style}: −{n}%",
             "effects": "Gear effects",
             "effectsTip": "What the hero's loadout lends them",
             "doseCycles": {
@@ -900,8 +819,7 @@
                 "other": "One lasts {count} fights, with Long-lasting Brews."
             },
             "doseStronger": "{effect}, {n}% stronger with Strong Drink: {rule}",
-            "doseWeaker": "{effect}, {n}% weaker with Strong Drink: {rule}",
-            "none": "None"
+            "doseWeaker": "{effect}, {n}% weaker with Strong Drink: {rule}"
         }
     },
     "skillPurpose": {
@@ -1023,15 +941,12 @@
         "banner": {
             "title": "Special event! {event}!",
             "buffLine": "for {time}",
-            "nodeLine": "leaves in {time} if unworked",
             "minutes": "{n} min",
             "hours": "{n} h"
         },
         "ended": {
             "expired": "Expired",
-            "demolished": "Demolished",
-            "expiredCount": "{n} expired",
-            "demolishedCount": "{n} demolished"
+            "demolished": "Demolished"
         },
         "gone": {
             "title": "{word}: {event}",

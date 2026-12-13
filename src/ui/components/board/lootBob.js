@@ -1,9 +1,11 @@
 import { onDue } from './frameClock.js';
 
 /**
- * Floor loot's bob: items hover, Tokens rest (`tailwind.css`, "Items hover"). The art rises and
+ * Floor loot's bob: items hover, Tokens rest. The art rises and
  * sinks through fourteen stops, each pile on its own phase from when it landed; its hard shadow
  * stays on the ground (`TokenSprite`'s layered art), so only the art moves.
+ * ⚠️ Reduced motion stops the bob but keeps the pile raised ({@link BOB_HOLD}) over its shadow:
+ * flattened, an item would read as a Token.
  * ⚠️ Every stop is a whole ART pixel at the mat's live fit (`unit` mat units each, the board's
  * `boardScaleAt(fit)`), so it moves the art a whole number of screen pixels. A whole mat unit is
  * a fraction of a screen pixel: art moved by one is resampled, and some stops drew it a row
