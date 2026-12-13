@@ -73,8 +73,6 @@ export function migrateState(state, savedVersion) {
 
     // Retired sections and fields, read by nothing, are dropped, not kept.
     migrated = withoutRetiredFields(migrated);
-    // Retired bounties: their Tokens leave every board quietly, unpaid, progress and all.
-    migrated = withoutQuestTokens(migrated);
     // Retired fixed waters (the fishing spots came): they leave every board quietly too.
     migrated = withoutRetiredWaters(migrated);
     // Retired arrival fight: a held mat lets go, its enemies stay as ones tied to no camp.
@@ -110,26 +108,6 @@ export function migrateState(state, savedVersion) {
     migrated = followRenames(migrated);
 
     return migrated;
-}
-
-/** The retired bounty Token's type id. */
-export const RETIRED_QUEST_TOKEN = 'token_quest';
-
-/** A board with no bounty Token on it, or the same board when it holds none. */
-export function boardWithoutQuestTokens(board) {
-    const tokens = board?.tokens;
-    const isQuest = (t) => isPlainObject(t) && t.typeId === RETIRED_QUEST_TOKEN;
-    if (!isPlainObject(tokens) || !Object.values(tokens).some(isQuest)) return board;
-    const kept = {};
-    for (const [id, t] of Object.entries(tokens)) {
-        if (!isQuest(t)) kept[id] = t;
-    }
-    return { ...board, tokens: kept };
-}
-
-/** A saved state with no bounty Token on any board: the live board and every Region's. */
-export function withoutQuestTokens(state) {
-    return onEveryBoard(state, boardWithoutQuestTokens);
 }
 
 /** A board with none of the retired fixed waters (`RETIRED_WATER_TOKENS`), or the same board. */

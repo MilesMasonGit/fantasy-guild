@@ -31,7 +31,6 @@ const NOT_CONTENT_IDS = {
     token_built: 'lesson report name',
     token_exhausted: 'board event name',
     token_refunded: 'engine event name',
-    token_quest: 'retired bounty Token type (SaveMigration drops it from old saves)',
     token_cap: 'retired Guild Hall upgrade id (SaveMigration drops it from old saves)',
     token_bank_slots: 'retired Guild Hall upgrade ids (SaveMigration drops them from old saves)',
     token_bank_tabs: 'retired Guild Hall upgrade ids (SaveMigration drops them from old saves)',
