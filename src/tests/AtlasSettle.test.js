@@ -422,11 +422,13 @@ describe('a board built off the mat', () => {
             instance: BoardState.createTokenInstance(typeId, tokenStartingUses(typeId), null, BoardState.ORIGIN.PLACED, `tok_off_${i}`),
             x, y
         }));
-        const version = BoardState.layoutVersion();
+        const membership = BoardState.membershipVersion();
+        const moves = BoardState.moveCount();
         const live = canon(GameState.state.board);
         const detached = BoardState.detachedBoard(make());
         expect(canon(GameState.state.board)).toBe(live);
-        expect(BoardState.layoutVersion()).toEqual(version);
+        expect(BoardState.membershipVersion()).toEqual(membership);
+        expect(BoardState.moveCount()).toBe(moves);
 
         GameState.state.board = createEmptyBoard();
         for (const { instance, x, y } of make()) BoardState.addToken(instance, x, y);
