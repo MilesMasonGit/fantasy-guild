@@ -25,7 +25,7 @@ import { useUIModals } from '../ui/hooks/useUIModals.js';
 // The Bank drawer's panes are stood in: this checks which panes the drawer
 // lays out, not what the Bank draws inside them.
 vi.mock('../ui/components/drawer/BankTab.jsx', () => ({
-    default: () => React.createElement('div', { 'data-testid': 'bank-pane' })
+    BankTab: () => React.createElement('div', { 'data-testid': 'bank-pane' })
 }));
 vi.mock('../systems/core/NotificationSystem.js', () => ({
     notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),

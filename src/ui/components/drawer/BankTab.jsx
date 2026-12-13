@@ -578,5 +578,3 @@ export const BankSortButton = ({ onSortTab, onSortAll }) => {
         </div>
     );
 };
-
-export default BankTab;

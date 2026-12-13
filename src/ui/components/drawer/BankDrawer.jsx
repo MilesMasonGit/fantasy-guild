@@ -1,6 +1,6 @@
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '../../utils/cn.js';
-import BankTab from './BankTab.jsx';
+import { BankTab } from './BankTab.jsx';
 import { columnWidthCss, NOTIFICATION_COLUMN } from '../board/boardConstants.js';
 import { PixelFrame, FRAME_KIND } from '../base/PixelFrame.jsx';
 import { prefersReducedMotion } from '../board/fx/pixelSteps.js';
@@ -76,5 +76,3 @@ export const BankDrawer = ({ drawer, menuRight = false }) => {
         </>
     );
 };
-
-export default BankDrawer;

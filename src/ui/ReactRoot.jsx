@@ -21,8 +21,8 @@ import { WorldMapRequests } from './hooks/useWorldMapRequests.js';
 import { useShowOnMat } from './hooks/useShowOnMat.js';
 
 import { Board } from './components/board/Board.jsx';
-import BankDrawer from './components/drawer/BankDrawer.jsx';
-import ShopPanel from './components/drawer/ShopPanel.jsx';
+import { BankDrawer } from './components/drawer/BankDrawer.jsx';
+import { ShopPanel } from './components/drawer/ShopPanel.jsx';
 import { WorldScreen } from './components/atlas/WorldScreen.jsx';
 import { WorldDrawer } from './components/atlas/WorldDrawer.jsx';
 import { WorldCamera } from './components/atlas/WorldCamera.jsx';
@@ -31,8 +31,8 @@ import EncyclopediaScreen from './components/encyclopedia/EncyclopediaScreen.jsx
 
 import BubbleMenu from './components/nav/BubbleMenu.jsx';
 import { MAT_COLUMN_REACH_CLS } from './components/nav/Bubble.jsx';
-import BottomHeroDock from './components/dock/BottomHeroDock.jsx';
-import HeroDrawer from './components/dock/HeroDrawer.jsx';
+import { BottomHeroDock } from './components/dock/BottomHeroDock.jsx';
+import { HeroDrawer } from './components/dock/HeroDrawer.jsx';
 import { GuildHallBoard } from './components/board/GuildHallBoard.jsx';
 import { HallSky } from './components/board/HallSky.jsx';
 import { HallCloseX } from './components/board/HallCloseX.jsx';

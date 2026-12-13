@@ -12,7 +12,7 @@ import { DeckDndProvider } from '../ui/dnd/DndKit.jsx';
 
 // What the Bank draws inside its pane is not the point here: the drawer's own box is.
 vi.mock('../ui/components/drawer/BankTab.jsx', () => ({
-    default: () => React.createElement('div', { 'data-testid': 'bank-pane' })
+    BankTab: () => React.createElement('div', { 'data-testid': 'bank-pane' })
 }));
 
 import { BankDrawer } from '../ui/components/drawer/BankDrawer.jsx';

@@ -85,5 +85,3 @@ const DockStrip = ({ artPx, children }) => (
         {children}
     </aside>
 );
-
-export default BottomHeroDock;

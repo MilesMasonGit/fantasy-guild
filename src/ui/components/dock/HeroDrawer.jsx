@@ -196,5 +196,3 @@ export const HeroDrawer = ({
         </motion.aside>
     );
 };
-
-export default HeroDrawer;
