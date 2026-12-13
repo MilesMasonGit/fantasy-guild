@@ -12,7 +12,7 @@ import { flagColourOf } from '../../systems/board/FlagColours.js';
 import { MARKER_ART_PX, MARKER_FOOT } from '../components/board/flagGeometry.js';
 
 /**
- * DragGhost: the floating representation of whatever is being dragged.
+ * The floating representation of whatever is being dragged.
  * `bold` is true while the cursor is over the board, false over a drawer; only the Guild Hall's
  * ghost reads it.
  * A carried Token never changes size or shows a card frame. It keeps one size
@@ -113,7 +113,7 @@ const TokenGhost = ({ payload }) => {
         // ⚠️ The explicit box is load-bearing, not tidiness. dnd-kit sizes its DragOverlay to
         // the node the drag STARTED from (a Token on the mat, a drawer slot), so without a box of
         // its own the ghost inherits whatever that was and the carried Token changes size
-        // depending on where it was picked up. Which is bloom, reintroduced by accident.
+        // depending on where it was picked up.
         <div className="flex items-center justify-center" style={{ width: size, height: size }}>
             {/* An unbuilt Foundation floats in the hand as on the mat, its bob in the ghost's own art pixels. */}
             <TokenSprite

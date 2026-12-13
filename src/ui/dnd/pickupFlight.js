@@ -4,7 +4,7 @@ import { animateFx } from '../components/board/fx/oneShot.js';
 
 /**
  * Picking something up flies it to the cursor: the carried ghost is centred on the
- * cursor, as before, but its picture starts where its source stood and steps there over
+ * cursor, but its picture starts where its source stood and steps there over
  * {@link PICKUP_MS} instead of jumping.
  * dnd-kit's own snap (`snapCenterToCursor`) waits for the ghost to be measured, a frame or two in,
  * and then jumped; this snap uses the box the drag started from, which the ghost is placed on and
