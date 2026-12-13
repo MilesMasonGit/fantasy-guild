@@ -118,5 +118,3 @@ export const ScrollingName = ({ as: Tag = 'span', hoverOn, className, textProps,
         </Tag>
     );
 };
-
-export default ScrollingName;

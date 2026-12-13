@@ -70,5 +70,3 @@ export const SideDrawer = ({ open, menuRight = false, backdrop, label, frameClas
         </AnimatePresence>
     );
 };
-
-export default SideDrawer;

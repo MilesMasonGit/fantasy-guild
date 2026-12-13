@@ -272,5 +272,3 @@ export const Bubble = React.forwardRef(({ icon: Icon, art, buttonProps, label, c
         </div>
     );
 });
-
-export default Bubble;

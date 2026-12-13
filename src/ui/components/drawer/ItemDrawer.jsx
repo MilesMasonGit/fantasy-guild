@@ -299,5 +299,3 @@ const ItemDrawerEmpty = () => (
         <span className="ui-text-small text-gi-muted/70">{t('bank.drawer.emptyHint')}</span>
     </div>
 );
-
-export default ItemDrawer;

@@ -116,5 +116,3 @@ const Row = ({ stat, label, tip, lines, children }) => (
         </Tooltip>
     </div>
 );
-
-export default HeroCombatView;

@@ -91,5 +91,3 @@ export const GroundDials = ({ shares }) => (
         {GROUND_DIALS.map(({ id, colour }) => <GroundDial key={id} id={id} colour={colour} percent={shares?.[id] ?? 0} />)}
     </div>
 );
-
-export default GroundDials;
