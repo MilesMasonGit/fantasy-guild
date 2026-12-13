@@ -16,7 +16,6 @@ export function autoSaveChoices(devBuild = isDevBuild()) {
     return devBuild ? [AUTO_SAVE_DEV_MINUTES, 10, 60, 0] : [10, 60, 0];
 }
 
-// Default settings configuration
 const defaultSettings = {
     notifications: {
         // The item stubs at the top right of the mat. Banners have no switch: they are what
@@ -51,17 +50,14 @@ const defaultSettings = {
     },
     gameplay: {
         autoSaveIntervalMinutes: 10,
-        // Loot sprites. Collection confers NO mechanical advantage — manual and
-        // automatic pickup are identical in outcome — so this is purely about feel.
-        // ⚠️ OFF by default: hovering is the verb that collects loot, and a 2.5s
-        // sweep beat the player to it. The stack cap in `SpriteLayer.tick` still
-        // trims at `maxItemStacks` regardless — a rendering guard, not a
-        // convenience — so an unattended board cannot bury itself.
+        // Loot sprites. Manual and automatic pickup are identical in outcome, so
+        // this is purely about feel. ⚠️ OFF by default: hovering is the verb that
+        // collects loot, and a 2.5s sweep beat the player to it. The stack cap
+        // (`maxItemStacks`, `SpriteLayer.tick`) trims either way.
         autoCollectLoot: false,
         autoCollectDelayMs: 2500,
-        // Max visible item stacks. Above this the game auto-collects the
-        // oldest first. **0 disables the visual mechanic entirely**, sending
-        // everything straight to storage.
+        // Above this many visible stacks the oldest are collected first; 0 sends
+        // everything straight to the Bank.
         maxItemStacks: 40
     },
     dev: {
@@ -75,9 +71,6 @@ class SettingsManagerClass {
         this.initialized = false;
     }
 
-    /**
-     * Initialize SettingsManager by loading from localStorage
-     */
     init() {
         if (this.initialized) return;
 
@@ -87,16 +80,13 @@ class SettingsManagerClass {
         logger.info('SettingsManager', 'Initialized');
     }
 
-    /**
-     * Load settings from localStorage
-     */
     load() {
         try {
             const stored = localStorage.getItem(SETTINGS_STORAGE_KEY);
             if (stored) {
                 const parsed = JSON.parse(stored);
 
-                // Deep merge to ensure new default settings are added to existing saves
+                // Merged over the defaults, so a setting added since the file was written has its default.
                 this.settings = this._deepMerge(this.settings, parsed);
                 this._tidyLoaded();
                 logger.debug('SettingsManager', 'Settings loaded from storage');
@@ -118,9 +108,7 @@ class SettingsManagerClass {
         }
     }
 
-    /**
-     * Apply active font sizes directly to the document element root
-     */
+    /** Font sizes are CSS variables on the document root. */
     applyFontSizes(fontSizes = this.settings.ui?.fontSizes) {
         if (!fontSizes || typeof document === 'undefined') return;
         Object.entries(fontSizes).forEach(([key, val]) => {
@@ -130,9 +118,6 @@ class SettingsManagerClass {
         });
     }
 
-    /**
-     * Save current settings to localStorage
-     */
     save() {
         try {
             localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(this.settings));
@@ -144,20 +129,12 @@ class SettingsManagerClass {
         }
     }
 
-    /**
-     * Get a setting value using dot notation (e.g., 'audio.masterVolume')
-     * @param {string} path - The object path to the setting
-     * @returns {*} The setting value or undefined if not found
-     */
+    /** A setting by dot path (`'audio.masterVolume'`), or undefined. */
     get(path) {
         return path.split('.').reduce((obj, key) => (obj && obj[key] !== 'undefined') ? obj[key] : undefined, this.settings);
     }
 
-    /**
-     * Set a setting value using dot notation and automatically save
-     * @param {string} path - The object path to the setting
-     * @param {*} value - The new value
-     */
+    /** Set a setting by dot path; saves (and announces `SETTINGS_UPDATED`) only when it changed. */
     set(path, value) {
         const keys = path.split('.');
         let current = this.settings;
@@ -167,33 +144,23 @@ class SettingsManagerClass {
             current = current[keys[i]];
         }
 
-        // Only trigger update if value actually changed
         if (current[keys[keys.length - 1]] !== value) {
             current[keys[keys.length - 1]] = value;
             this.save();
         }
     }
 
-    /**
-     * Get the entire settings object
-     * @returns {Object} A deep copy of the settings object
-     */
+    /** A deep copy of every setting. */
     getAll() {
         return JSON.parse(JSON.stringify(this.settings));
     }
 
-    /**
-     * Reset settings to default
-     */
     resetOptions() {
         this.settings = JSON.parse(JSON.stringify(defaultSettings));
         this.save();
         logger.info('SettingsManager', 'Settings reset to default');
     }
 
-    /**
-     * Helper for deep merging objects
-     */
     _deepMerge(target, source) {
         let output = Object.assign({}, target);
         if (this._isObject(target) && this._isObject(source)) {
@@ -217,5 +184,4 @@ class SettingsManagerClass {
     }
 }
 
-// Export singleton
 export const SettingsManager = new SettingsManagerClass();

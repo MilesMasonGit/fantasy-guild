@@ -1,5 +1,3 @@
-// Content audit for the Token Lifecycle blocks.
-
 import {
     FOUNDATION_KINDS, RESPAWN_MODES, respawnOf, foundationTierOf, foundationMinTierOf, foundationTierMeets,
     STATION_KINDS, stationKindOffers, isRetiredStationKind, retiredStationKindsOf, stationKindLabel,
@@ -19,9 +17,6 @@ import { shopBandFindings } from '../../config/shopBands.js';
  * `foundation`, `shop`, `trickle` (Passive Production), `respawn`, `field`, `camp`, `shrine`) and the recipe
  * fields `foundationKinds`, `foundationMinTier`, `crop` and `offering`, shared by the game's boot audit (`ContentAudit`) and the
  * CMS's Economy Audit (`connectivityAuditor`), so the two can never disagree.
- *
- * The rules are the "Validation" list of `docs/archive/token_lifecycle_roadmap_v1.md`
- * §3.1, one message per problem.
  *
  * ⚠️ **It only reports.** Nothing here changes how the game runs.
  *
@@ -544,7 +539,7 @@ export function auditLifecycleBlocks({ tokens: tokenInput, items: itemInput, rec
                 recipeError(recipe, 'foundationKinds', `names the Foundation kind ${show(kind)}; it must be one of ${FOUNDATION_KINDS.join(', ')}.`);
                 continue;
             }
-            // Only once a Foundation of the kind exists: a kind with none says nothing here, as before.
+            // Only once a Foundation of the kind exists: a kind with none says nothing here.
             const ofKind = Object.values(tokens).filter((t) => t?.foundation?.kind === kind);
             if (ofKind.length > 0 && !ofKind.some((t) => foundationTierMeets(t, recipe))) {
                 recipeWarning(recipe, 'foundationMinTier',

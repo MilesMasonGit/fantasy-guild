@@ -4,10 +4,7 @@ import { logger } from '../../utils/Logger.js';
 import { TICK_INTERVAL_MS } from '../../config/loopConstants.js';
 import { ENGINE_EVENTS } from './engineEvents.js';
 
-/**
- * GameLoop - Main game tick loop. Calls registered tick handlers in order each tick.
- */
-
+/** Calls the registered tick handlers in priority order, every tick. */
 class GameLoopClass {
     constructor() {
         this.tickInterval = TICK_INTERVAL_MS;
@@ -19,9 +16,6 @@ class GameLoopClass {
         this.tickHandlers = [];
     }
 
-    /**
-     * Start the game loop
-     */
     start() {
         if (this.isRunning) {
             console.warn('GameLoop: Already running');
@@ -36,9 +30,6 @@ class GameLoopClass {
         logger.info('GameLoop', `Started (${1000 / this.tickInterval} ticks/second)`);
     }
 
-    /**
-     * Stop the game loop
-     */
     stop() {
         if (!this.isRunning) return;
 
@@ -51,13 +42,10 @@ class GameLoopClass {
         logger.info('GameLoop', 'Stopped');
     }
 
-    /**
-     * Perform one game tick
-     */
     tick() {
         if (!this.isRunning) return;
 
-        // Update time tracking. `delta` is clamped to MAX_TICK_DELTA_MS.
+        // Clamped to MAX_TICK_DELTA_MS.
         const delta = TimeManager.update();
 
         // Time the clamp refused to deliver is caught up (`CatchUp`) rather than
@@ -83,10 +71,9 @@ class GameLoopClass {
     runHandlers(delta) {
         this.tickCount++;
 
-        // Note: delta is in MILLISECONDS for consistency across all systems
         for (const { name, handler } of this.tickHandlers) {
             try {
-                handler(delta, this.tickCount);  // Pass delta in milliseconds
+                handler(delta, this.tickCount);
             } catch (error) {
                 console.error(`GameLoop: Error in tick handler "${name}"`, error);
             }
@@ -94,40 +81,25 @@ class GameLoopClass {
     }
 
     /**
-     * Register a tick handler
-     * @param {string} name - Handler name (for debugging)
-     * @param {Function} handler - Function to call each tick (delta, tickCount)
-     * @param {number} priority - Lower = earlier (default 100)
+     * @param {Function} handler - `(deltaMs, tickCount)`
+     * @param {number} priority - lower runs earlier
      */
     onTick(name, handler, priority = 100) {
         this.tickHandlers.push({ name, handler, priority });
         this.tickHandlers.sort((a, b) => a.priority - b.priority);
     }
 
-    /**
-     * Remove a tick handler by name
-     * @param {string} name - Handler name
-     */
     offTick(name) {
         this.tickHandlers = this.tickHandlers.filter(h => h.name !== name);
     }
 
-    /**
-     * Get current tick count
-     * @returns {number}
-     */
     getTickCount() {
         return this.tickCount;
     }
 
-    /**
-     * Check if loop is running
-     * @returns {boolean}
-     */
     getIsRunning() {
         return this.isRunning;
     }
 }
 
-// Export singleton instance
 export const GameLoop = new GameLoopClass();

@@ -1,5 +1,3 @@
-// the content rules for gathering tools: shared by the boot audit and the CMS audit
-
 import {
     isToolKind, toolOf, neededToolOf, toolKindLabel, RETIRED_TOOL_TAGS, HAND_CATEGORY
 } from '../../config/registries/toolKinds.js';

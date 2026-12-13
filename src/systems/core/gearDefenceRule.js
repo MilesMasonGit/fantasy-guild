@@ -1,5 +1,3 @@
-// Gear's defence in the content: a piece's own lines that the game cannot read, and the best stack a hero could wear.
-
 import { DAMAGE_TYPES, isDamageTypeId, isDamageGroupId, damageTypeLabel, groupLineAdvice } from '../../config/registries/damageTypes.js';
 import { COMBAT_SKILL_IDS, getSkill } from '../../config/registries/skillRegistry.js';
 import { getCategoryCap } from '../../config/registries/equipmentCategories.js';

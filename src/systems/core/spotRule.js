@@ -1,5 +1,3 @@
-// the content rules for fishing spots: shared by the boot audit and the CMS audit
-
 import { spotOf, RETIRED_WATER_TOKENS, RETIRED_SPOT_FIELDS } from '../../config/registries/fishingSpots.js';
 import { BIOMES } from '../../config/biomeTerrain.js';
 
@@ -11,6 +9,8 @@ import { BIOMES } from '../../config/biomeTerrain.js';
  * 'warning'`: the game reads the list and ignores it, so the content works as it stands until the
  * list goes. So is a spot's retired chance to move on (not read) and unworked time (read as its stay
  * until one is set).
+ *
+ * Shared by the boot audit and the CMS audit.
  *
  * Pure: the caller hands in the Tokens (as authored: a retired water is seen only in the CMS's own
  * data, since the game's registry never loads one).

@@ -1,5 +1,3 @@
-// Boot-time content-integrity audit: warns about content references that do not resolve.
-
 import { TOKENS, getTokenType } from '../../config/registries/tokenRegistry.js';
 import { statementsOf, hasRetiredEffectData, stationSkillOf, stationKindOf, KEYWORD, getKeyword, keywordAllowsRole } from '../effects/statements.js';
 import { getTriggerEvent, momentSupplies, everyOf } from '../../config/registries/triggerRegistry.js';
@@ -163,7 +161,6 @@ function auditTokens(out) {
         // A Hideout robs a camp and a Laboratory studies a node: neither runs a recipe, so its skill needs no pool.
         if (!runsNoRecipe(stationKindOf(def))) checkRef(out, where, 'recipe pool', stationSkillOf(def), 'The skill it works as');
 
-        // A hero-worked Token must name a skill. Reported only.
         if (isWorkedWithoutSkill(def)) {
             out.push(finding(where, `is worked by a hero but names no skill. ${WORK_SKILL_WHY}`));
         }
@@ -207,7 +204,7 @@ function auditTokens(out) {
 }
 
 /**
- * The retired Token Size (`artSize`): every Token is one size now, so the game reads a Token still
+ * The retired Token Size (`artSize`): every Token is one size, so the game reads a Token still
  * carrying it as standard. Harmless, so named here rather than among the CMS's blocking findings;
  * the CMS has no control for it, so a change pack removes it.
  */
@@ -504,7 +501,7 @@ function auditStatements(out, where, def) {
             checkRef(out, where, 'item', entry?.itemId, 'An item one of its rules costs to run');
         }
         checkRef(out, where, 'item', statement?.when?.watchItemId, 'The item one of its rules watches for');
-        // The old status engine's ids are gone: statuses are library effects now.
+        // A bare `statusId` names nothing: statuses are library effects.
         if (payload.statusId && !payload.effectId) {
             out.push(finding(where,
                 `one of its rules applies the retired status "${payload.statusId}", so it does nothing. ` +
@@ -906,8 +903,8 @@ function auditThorns(out) {
 
 /**
  * A drink and a scroll giving the same effect, and a drink giving XP (`scrollRule.js`, shared with
- * the CMS's pack check and ledger). ⚠️ A drink giving XP is allowed here until the content pack
- * moving XP to the scrolls lands: the shipped drinks give it.
+ * the CMS's pack check and ledger). ⚠️ A drink giving XP is only a warning here: the shipped drinks
+ * give it.
  */
 function auditDrinksAndScrolls(out) {
     for (const f of drinkScrollFindings({ items: ITEMS, effects: EFFECTS })) {
@@ -988,7 +985,7 @@ export function reportContentIntegrity(options) {
     try {
         findings = auditContent(options);
     } catch (error) {
-        // Belt and braces. The audit must never be the reason a boot fails.
+        // The audit must never be the reason a boot fails.
         console.warn('[Content check] Could not run:', error);
         return [];
     }
@@ -1022,12 +1019,8 @@ export function reportContentIntegrity(options) {
     return findings;
 }
 
-// ---------------------------------------------------------------------------
-// The same pass, over a loaded SAVE rather than the authored content set
-// ---------------------------------------------------------------------------
-
 /**
- * A save can hold ids of content that was later deleted, and loading it is
+ * The same pass over a loaded SAVE. A save can hold ids of content that was later deleted, and loading it is
  * otherwise silent. (A rename the CMS recorded is followed before this runs,
  * `followRenames.js`, so what is left here was deleted or renamed unrecorded.)
  *
@@ -1145,8 +1138,7 @@ export function reportSaveContent(state) {
     try {
         ghosts = auditSaveContent(state);
     } catch (error) {
-        // Belt and braces, exactly as above: this must never be the reason a
-        // load fails.
+        // This must never be the reason a load fails.
         console.warn('[Saved game check] Could not run:', error);
         return [];
     }

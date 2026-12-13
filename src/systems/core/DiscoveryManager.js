@@ -1,5 +1,3 @@
-// Discovery Manager: records enemies as encountered, in `collection.discoveredEnemies`.
-
 import { GameState } from '../../state/GameState.js';
 import { EventBus } from '../core/EventBus.js';
 import { logger } from '../../utils/Logger.js';
@@ -7,23 +5,15 @@ import { getTokenType } from '../../config/registries/tokenRegistry.js';
 import { ENGINE_EVENTS } from './engineEvents.js';
 
 /**
- * DiscoveryManager - Centralized discovery tracking
- * 
- * Responsibilities — **enemies only**:
- * - Listen for combat attacks and record the enemy as encountered
- * - Update `GameState.collection.discoveredEnemies`
- * - Publish `ENEMY_DISCOVERED` (nothing listens yet)
+ * Records an enemy as encountered (`collection.discoveredEnemies`) at its fight's first swing, either
+ * side's, and announces `ENEMY_DISCOVERED` (nothing listens). Enemies only.
  */
 export const DiscoveryManager = {
     initialized: false,
 
-    /**
-     * Initialize listeners
-     */
     init() {
         if (this.initialized) return;
 
-        // Discover enemies when active combat starts/ticks
         EventBus.subscribe(ENGINE_EVENTS.COMBAT_HERO_ATTACK, (data) => {
             if (data.enemyId) {
                 this.discoverEnemy(data.enemyId);
@@ -41,10 +31,6 @@ export const DiscoveryManager = {
     },
 
 
-    /**
-     * Flag an enemy as discovered
-     * @param {string} enemyId 
-     */
     discoverEnemy(enemyId) {
         if (!GameState.state) return;
 
