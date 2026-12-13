@@ -11,7 +11,7 @@ import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import { EventBus } from '../systems/core/EventBus.js';
 import { BOARD_EVENTS } from '../systems/board/boardEvents.js';
 import { tokenStartingUses } from '../config/registries/tokenRegistry.js';
-import { getAllSkillIds } from '../config/registries/skillRegistry.js';
+import { allSkillsHero as makeHero } from './fixtures/allSkillsHero.js';
 import {
     TRIGGER_EVENTS, TRIGGER_SCOPES, rolesOf, momentSupplies
 } from '../config/registries/triggerRegistry.js';
@@ -35,12 +35,6 @@ vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mo
  */
 
 const TILE = 15;
-
-function makeHero(id) {
-    const skills = {};
-    for (const s of getAllSkillIds()) skills[s] = { level: 50, xp: 0 };
-    return { id, name: id, status: 'idle', level: 50, skills, hp: { current: 100, max: 100 } };
-}
 
 function place(tile, typeId, heroId = null) {
     const instance = BoardState.createTokenInstance(typeId, tokenStartingUses(typeId));

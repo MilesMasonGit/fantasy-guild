@@ -10,7 +10,7 @@ import * as TriggerSystem from '../systems/board/TriggerSystem.js';
 import * as SpriteLayer from '../systems/board/SpriteLayer.js';
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import { registerTokenTypes, tokenStartingUses } from '../config/registries/tokenRegistry.js';
-import { getAllSkillIds } from '../config/registries/skillRegistry.js';
+import { allSkillsHero as makeHero } from './fixtures/allSkillsHero.js';
 import { KEYWORD, getKeyword, makeStatement } from '../systems/effects/statements.js';
 import { rulesLinesOf } from '../systems/effects/statementText.js';
 import { setMatTuning, resetMatTuning } from '../config/matTuning.js';
@@ -59,12 +59,6 @@ function addressedTiles(spy, itemId) {
         .map(([, , , source]) => (typeof source === 'string'
             ? spotOf(source)
             : (source?.centre ? spotOfPoint(source.centre) : source)));
-}
-
-function makeHero(id) {
-    const skills = {};
-    for (const s of getAllSkillIds()) skills[s] = { level: 50, xp: 0 };
-    return { id, name: id, status: 'idle', level: 50, skills, hp: { current: 100, max: 100 } };
 }
 
 function place(tile, typeId, heroId = null) {

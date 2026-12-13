@@ -9,7 +9,7 @@ import * as TileModifiers from '../systems/board/TileModifiers.js';
 import * as SpriteLayer from '../systems/board/SpriteLayer.js';
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import { registerTokenTypes, tokenStartingUses } from '../config/registries/tokenRegistry.js';
-import { getAllSkillIds } from '../config/registries/skillRegistry.js';
+import { allSkillsHero as makeHero } from './fixtures/allSkillsHero.js';
 import { EFFECT_TYPES } from '../systems/effects/constants.js';
 import { KEYWORD, makeStatement } from '../systems/effects/statements.js';
 import { renderStatement } from '../systems/effects/statementText.js';
@@ -31,12 +31,6 @@ vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mo
 const A = { x: 400, y: 300 };
 const NEIGHBOUR = { x: 560, y: 300 };
 const THIRD = { x: 720, y: 300 };
-
-function makeHero(id) {
-    const skills = {};
-    for (const s of getAllSkillIds()) skills[s] = { level: 50, xp: 0 };
-    return { id, name: id, status: 'idle', level: 50, skills, hp: { current: 100, max: 100 } };
-}
 
 function place(point, typeId, heroId = null, uses = undefined) {
     const instance = BoardState.createTokenInstance(

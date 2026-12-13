@@ -22,7 +22,7 @@ import { chargesOf } from '../config/registries/tokenConstants.js';
 import { EFFECT_TYPES } from '../systems/effects/constants.js';
 import { neverWearsReason, neverWearsOut, NEVER_WEARS } from '../systems/core/wearRule.js';
 import { getTokenType, registerTokenTypes, tokenStartingUses, neverWearsOutType } from '../config/registries/tokenRegistry.js';
-import { getAllSkillIds } from '../config/registries/skillRegistry.js';
+import { allSkillsHero as makeHero } from './fixtures/allSkillsHero.js';
 import { pickRecipe } from './fixtures/stations.js';
 import { clearMat } from './fixtures/mat.js';
 
@@ -130,12 +130,6 @@ registerTokenTypes({
             payload: { type: EFFECT_TYPES.BONUS_DROP, itemId: 'item_bones', chance: 10, quantity: 1 } }]
     }
 });
-
-function makeHero(id, level = 50) {
-    const skills = {};
-    for (const s of getAllSkillIds()) skills[s] = { level, xp: 0 };
-    return { id, name: id, status: 'idle', level, skills, hp: { current: 100, max: 100 } };
-}
 
 const C = (i) => ({ x: 400 + (i % 6) * 160, y: 200 + Math.floor(i / 6) * 160 });
 function place(tile, typeId, heroId = null, uses = undefined) {

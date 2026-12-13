@@ -33,7 +33,7 @@ import { registerHallSky } from '../config/registries/hallStarRegistry.js';
 import { withRequiredThree, REQUIRED_THREE_IDS } from './fixtures/hallSky.js';
 import { generateHero } from '../systems/hero/HeroGenerator.js';
 import { rehydrateHero } from '../systems/hero/logic/HeroRehydration.js';
-import { getAllSkillIds } from '../config/registries/skillRegistry.js';
+import { allSkillsHero as makeHero } from './fixtures/allSkillsHero.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import { STANDARD_REACH_U } from '../config/registries/reachRegistry.js';
 import {
@@ -159,12 +159,6 @@ function testSky() {
             ] }
         }
     });
-}
-
-function makeHero(id) {
-    const skills = {};
-    for (const s of getAllSkillIds()) skills[s] = { level: 50, xp: 0 };
-    return { id, name: id, status: 'idle', level: 50, skills, hp: { current: 100, max: 100 } };
 }
 
 function place(point, typeId, heroId = null) {
