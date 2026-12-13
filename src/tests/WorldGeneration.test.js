@@ -5,6 +5,7 @@ import { cellId, distance, neighbours, ringCells } from '../systems/world/hex.js
 import { normaliseWorldTables, STRICT_RINGS } from '../config/worldTablesShape.js';
 import { mulberry32 } from '../systems/atlas/seededRandom.js';
 import { FIXTURE_WORLD_RAW, FIXTURE_WORLD_TABLES, FIXTURE_LOOKUPS } from './fixtures/worldTables.js';
+import { sweep } from './fixtures/sweeps.js';
 
 /**
  * ⭐ The world's generation (brief 330 W1): a seeded hex world of origins around the Hall, its six
@@ -107,10 +108,13 @@ describe('World generation: the shape', () => {
     });
 });
 
+/** Strict worlds the sweep makes: 1000 every day, 3000 with FG_FULL_SWEEPS=1. */
+const STRICT_SEEDS = sweep(1000, 3000);
+
 describe('World generation: the guarantees hold over thousands of seeds', () => {
-    it('3000 seeds, strict rings: every check passes and nothing is left unmet', () => {
+    it(`${STRICT_SEEDS} seeds, strict rings: every check passes and nothing is left unmet`, () => {
         const failed = [];
-        for (let seed = 1; seed <= 3000; seed++) {
+        for (let seed = 1; seed <= STRICT_SEEDS; seed++) {
             const world = make(seed, STRICT_ONLY);
             const found = findings(world, STRICT_ONLY);
             if (found.length || world.problems.length) failed.push({ seed, found: found.slice(0, 3), problems: world.problems.slice(0, 3) });
