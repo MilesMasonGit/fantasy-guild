@@ -59,7 +59,11 @@ export const PROBES = {
     'src/systems/board/MatPlacement.js': [
         { fn: 'relax', name: 'MatPlacement.relax', timed: true },
         { fn: 'findSpot', name: 'MatPlacement.findSpot', timed: true },
-        { fn: 'forceSpot', name: 'MatPlacement.forceSpot', timed: true }
+        { fn: 'forceSpot', name: 'MatPlacement.forceSpot', timed: true },
+        { fn: 'findSpotAnywhere', name: 'MatPlacement.findSpotAnywhere', timed: true }
+    ],
+    'src/systems/board/Placement.js': [
+        { fn: 'hasRoomForProduct', name: 'Placement.hasRoomForProduct', timed: true }
     ],
     'src/systems/board/SpawnerSystem.js': [
         { fn: 'tryToSpawn', name: 'SpawnerSystem.tryToSpawn', timed: true }
