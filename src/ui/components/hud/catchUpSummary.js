@@ -143,10 +143,10 @@ function fightGroups(fightsWon, knockouts) {
 
 /**
  * The "While you were away" panel's content, from a catch-up's result (`CatchUp.run`), in three
- * columns. Left: the time away (`awayText`, `awayFraction` of the limit, `droppedText`) and the
- * items (`items`, `finds`, `bankFull`, `stackFull`). Centre: `levelUps` (one group per hero who
- * levelled), `fights` (one group per hero, `fightGroups`), then `broken`, `recipes`, `mastery`.
- * Right: `ongoingEvents`, `pastEvents`, `depleted`. Every list is empty when there is nothing to
+ * columns. Left: `levelUps` (one group per hero who levelled), `fights` (one group per hero,
+ * `fightGroups`), then `broken`, `recipes`, `mastery`. Centre: the items (`items`, `finds`,
+ * `bankFull`, `stackFull`). Right: `ongoingEvents`, `pastEvents`, `depleted`. Under the title,
+ * `droppedText`; `awayText` only marks the panel (`data-summary-away`). Every list is empty when there is nothing to
  * say, so the panel can leave that section out. The news the banners and stubs also get once it
  * closes (`summary.news`) are the knock-outs, `bankFull`, `stackFull`, `recipes`, `finds` and `mastery`.
  */
@@ -167,9 +167,9 @@ export function summaryView(result, live = LIVE_EVENTS) {
     const caughtUpMs = Math.min(awayMs, CATCH_UP.CAP_MS);
     const events = eventRows(summary.events || [], live);
     return {
-        /** The time caught up, the ring's middle: never more than the limit. */
+        /** The time caught up: never more than the limit. */
         awayText: awayText(caughtUpMs),
-        /** How full the ring is: the time caught up over the limit. */
+        /** The time caught up over the limit (no panel draws it). */
         awayFraction: caughtUpMs / CATCH_UP.CAP_MS,
         droppedText: result?.droppedMs >= MINUTE
             ? `${awayText(result.droppedMs)} past the ${awayText(CATCH_UP.CAP_MS)} limit was skipped.`
