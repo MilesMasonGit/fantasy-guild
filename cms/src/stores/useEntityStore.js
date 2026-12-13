@@ -104,10 +104,6 @@ function renameInTokenConfig(token, oldId, newId) {
 }
 
 /**
- * Rewrite item references inside the shared recipe pools.
- * ⚠️ Pooled recipes live in their own collection, not on the Token, so a rename that only walked Tokens would leave every pooled recipe pointing at a dead id.
- */
-/**
  * Rewrite references inside the named effect library.
  * ⚠️ A Token's rules live here, so a rename that only walked Tokens would leave every rule pointing at a dead id. Item ids are covered by `remapItemIdsDeep`; token ids (a filter aimed at one exact Token, `payload.tokenIds` in a Requires rule) are named explicitly, because neither field name says token.
  */
@@ -151,7 +147,7 @@ function renameInEffects(effects, oldId, newId, entityType) {
     return touched ? next : effects;
 }
 
-/** Repoint the Token ids inside one Token's lifecycle blocks: a spawner's `spawns[].typeId`, `grows.into`, a refill's `needsNearby` list (a bridge), `turns.into[].typeId` and a regrow's `respawn.into`. Those field names are not shared with an item slot, so they are named explicitly rather than walked; a growth's retired `needsNearby` is not read, so it is left as it is. */
+/** Repoint the Token ids inside one Token's lifecycle blocks: a spawner's `spawns[].typeId`, `grows.into`, a refill's `needsNearby` list (a bridge), `turns.into[].typeId` and a regrow's `respawn.into`. Those field names are not shared with an item slot, so they are named explicitly rather than walked; a growth's `needsNearby` is not read, so it is left as it is. */
 function renameTokenInLifecycleBlocks(token, oldId, newId) {
     let touched = false;
     const next = { ...token };
@@ -229,6 +225,10 @@ function renameTokenInOutputs(token, oldId, newId) {
     return touched ? next : token;
 }
 
+/**
+ * Rewrite item references inside the shared recipe pools.
+ * ⚠️ Pooled recipes live in their own collection, not on the Token, so a rename that only walked Tokens would leave every pooled recipe pointing at a dead id.
+ */
 function renameInRecipePools(pools, oldId, newId) {
     let touched = false;
     const mark = () => { touched = true; };
@@ -374,7 +374,7 @@ function uniqueId(collection, desired, currentId = null) {
     return candidate;
 }
 
-// Entity factories: a field a later phase adds is absent rather than stubbed, so an empty field never lies about being authorable yet.
+// Entity factories: a field nothing authors yet is absent rather than stubbed, so an empty field never lies about being authorable.
 
 /** No `value`: values are derived, never typed. */
 function makeItem(data = {}) {
@@ -386,7 +386,7 @@ function makeItem(data = {}) {
         restoreAmount: 0,
         equipSlot: '',
         // Derived by the economic simulator. Null means "not yet
-        // computed", which is what an unreachable item stays as — and what the
+        // computed", which is what an unreachable item stays as, and what the
         // audit panel raises as Critical.
         value: null,
         // Which Token or recipe the value came from. Also what makes
@@ -613,7 +613,7 @@ export const useEntityStore = create(
 
             /**
              * The named effect library.
-             * ⚠️ A collection called `effects` once held the card-era placeholder effects, deleted because they were names with no mechanism; this is not that. An entry holds real statements, generates its own sentence, and `ContentAudit` enforces that it is never a name alone. A Token carries `effects: [{ effectId, scale }]` and the entries live here.
+             * An entry holds real statements, generates its own sentence, and `ContentAudit` enforces that it is never a name alone. A Token carries `effects: [{ effectId, scale }]` and the entries live here.
              */
             effects: {},
 
@@ -884,7 +884,7 @@ export const useEntityStore = create(
 
             /**
              * Replace the whole workspace, used by backup/workspace loading.
-             * ⚠️ This path bypasses the persist `migrate` hook entirely: an imported workspace never touches localStorage on the way in, so `seedSimIntent` runs here as well as on the persist config's `merge`; the two together are the whole coverage.
+             * ⚠️ This path bypasses the persist `migrate` hook entirely: an imported workspace never touches localStorage on the way in, so the seeding (`workspaceFromImport`) runs here as well as on the persist config's `merge`; the two together are the whole coverage.
              */
             hydrate: (data = {}) => {
                 set({
@@ -965,7 +965,7 @@ export const useEntityStore = create(
                 }),
         }),
         {
-            // ⚠️ Renamed from `fantasy-guild-cms-entities`: the old key holds a retired collection shape, and rehydrating it into this store would silently repopulate deleted entity types.
+            // ⚠️ Not `fantasy-guild-cms-entities`: that older key holds a retired collection shape, and rehydrating it into this store would silently repopulate deleted entity types.
             name: 'fantasy-guild-cms-v2',
             /** The workspace on disk, with this browser's localStorage as its cache (`engine/diskWorkspace.js`); plain localStorage until the page connects to the disk. */
             storage: workspaceStorage,
@@ -974,7 +974,7 @@ export const useEntityStore = create(
              * ⚠️ Do not simplify this by deleting `merge`.
              */
             version: 1,
-            /** The default merge plus the seeding. The spread order is zustand's own default (persisted wins over the fresh store, so actions survive and data is replaced); only `seedSimIntent` is added. */
+            /** The default merge plus the seeding. The spread order is zustand's own default (persisted wins over the fresh store, so actions survive and data is replaced); only the seeding (`seedStoredWorkspace`) is added. */
             merge: (persistedState, currentState) => ({
                 ...currentState,
                 ...seedStoredWorkspace(persistedState),
@@ -983,7 +983,7 @@ export const useEntityStore = create(
             migrate: (persistedState) => seedStoredWorkspace(persistedState),
             /**
              * What survives a reload.
-             * ⚠️ `activeEntityId` is in here deliberately: without it, anything that re-created this module (registering a sprite writes `sprite-manifest.js`, which the editors import, so Vite reloaded them) dropped the selection and closed the editor.
+             * ⚠️ `activeEntityId` is in here deliberately: without it, anything that re-creates this module (registering a sprite writes `sprite-manifest.js`, which the editors import, so Vite reloads them) drops the selection and closes the editor.
              */
             partialize: (state) => ({
                 items: state.items,

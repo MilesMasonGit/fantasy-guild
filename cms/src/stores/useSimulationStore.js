@@ -42,7 +42,7 @@ export const useSimulationStore = create((set) => ({
       enemyUpdates: enemyUpdates || {},
       lastRunTimestamp: Date.now(),
     }),
-  /** Land the simulator's own output. Kept separate from `setAuditResults` so its legacy signature does not have to grow again. */
+  /** Land the simulator's own output. Kept separate from `setAuditResults`, whose positional signature is long enough already. */
   setSimResults: ({ simAnswers, churnReport, simRows, simChains }) => set({
     simAnswers: simAnswers || {},
     churnReport: churnReport || null,
