@@ -47,8 +47,8 @@ function diskWorkspacePath(root) {
 
 /**
  * { file, kind: 'from' | 'disk' | 'autosave' | 'data', reason }. The workspace on disk wins whenever
- * it exists: the CMS writes it a second after every edit. Without it (a checkout whose CMS never
- * started since the move to disk), the newest autosave or data/. ⚠️ An autosave older than data/ is
+ * it exists: the CMS writes it a second after every edit. Without it (a checkout whose CMS has not
+ * written one yet), the newest autosave or data/. ⚠️ An autosave older than data/ is
  * stale: the owner has Synced since, so judging a pack against it reports content it cannot see.
  */
 export function chooseWorkspace(root, from) {

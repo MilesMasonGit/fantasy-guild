@@ -60,9 +60,9 @@ export function loadGameData({ dataRoot, planRoot }) {
  * Commit what a sync just wrote, as its own commit.
  *
  * ## Why the CMS commits at all
- * Sync is a one-way full-file overwrite, so before this the only record that a sync had happened
- * was an anonymous diff in the working tree: a coding session found `data/` dirty with no way to
- * tell live authoring from an abandoned experiment, and the next code commit swept the content in
+ * Sync is a one-way full-file overwrite, so without a commit the only record that a sync happened
+ * is an anonymous diff in the working tree: a coding session finds `data/` dirty with no way to
+ * tell live authoring from an abandoned experiment, and the next code commit sweeps the content in
  * with it. Committing here keeps content and code in separate commits and makes every sync a
  * rollback point.
  *
@@ -122,7 +122,7 @@ function readBranch(projectRoot) {
     });
 }
 
-/** The one branch content is synced on (the owner's rule): content commits on other branches ride into code merges. */
+/** The one branch content is synced on: content commits on other branches ride into code merges. */
 const SYNC_BRANCH = 'main';
 
 /** What went in, by kind, so the commit message says what changed rather than just "sync". */
@@ -254,7 +254,7 @@ export async function writeSync({
         return { status: 500, body: { error: `data/${RENAMES_FILE} cannot be read, so the renames it holds would be lost. Nothing was written: ${err.message}` } };
     }
 
-    // A stale browser workspace once synced over newer content and silently dropped it, so a Sync that would
+    // A stale browser workspace can sync over newer content and silently drop it, so a Sync that would
     // remove anything the game has writes nothing until the author confirms.
     if (confirmRemovals !== true) {
         const current = {};

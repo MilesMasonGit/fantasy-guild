@@ -156,7 +156,7 @@ export function saveWorkspaceFile(file, workspace, { baseRevision, simDials, sav
 
 /**
  * `PUT /api/workspace` from the CMS page, as `{ status, body }`.
- * - `{ seed: true, workspace, simDials }`: the first start after the move to disk. Writes a
+ * - `{ seed: true, workspace, simDials }`: the page's own copy, on a first start with no file. Writes a
  *   `migrated_<time>` backup first, then the file as revision 1; refused (409) if a file is already
  *   there (another tab moved first).
  * - `{ baseRevision, workspace, simDials, clientId }`: a save. Refused (409) unless the disk is at

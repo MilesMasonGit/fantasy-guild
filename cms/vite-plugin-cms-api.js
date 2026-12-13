@@ -203,7 +203,7 @@ export default function cmsFileApi({ inboxDir, paletteInboxDir, palettesDir, dat
   const dataRoot = dataDir || path.resolve(projectRoot, 'data');
   const planRoot = planDir || path.resolve(projectRoot, ...PLAN_DIR.split('/'));
   const incoming = incomingDir || inSandbox('incoming') || path.resolve(projectRoot, 'cms', 'incoming');
-  // ⚠️ From the project root, like every other folder here: it once followed the server's working folder, so a server started from the repo root kept its backups in a second `backups/` there.
+  // ⚠️ From the project root, like every other folder here, never the server's working folder: a server started from the repo root would keep its backups in a second `backups/` there.
   const backupsDir = backupsDirOption || inSandbox('backups') || path.resolve(projectRoot, 'cms', 'backups');
   const workspaceFile = path.join(workspaceDir || inSandbox('workspace') || path.resolve(projectRoot, 'cms', 'workspace'), WORKSPACE_FILE);
   const library = libraryFiles(palettesRoot);
@@ -253,10 +253,8 @@ export default function cmsFileApi({ inboxDir, paletteInboxDir, palettesDir, dat
           return;
         }
 
-        // Serve static assets from project root public/assets folder if requested in CMS
         if (url.startsWith('/assets/') && serveFile(res, path.join(projectRoot, 'public', url), 'public, max-age=3600')) return;
 
-        // Serve raw_assets from project root raw_assets folder if requested in CMS
         if (url.startsWith('/raw_assets/') && serveFile(res, path.join(projectRoot, url), 'no-cache')) return;
 
         // GET /api/animation-runs (List all candidate and staging animation runs)
@@ -287,7 +285,6 @@ export default function cmsFileApi({ inboxDir, paletteInboxDir, palettesDir, dat
                     });
                   }
 
-                  // Check runs/
                   const runsFolder = path.join(enemyPath, 'runs');
                   if (fs.existsSync(runsFolder)) {
                     const runList = fs.readdirSync(runsFolder);
@@ -393,7 +390,6 @@ export default function cmsFileApi({ inboxDir, paletteInboxDir, palettesDir, dat
                   // Names carry the time too: two saves in one clock tick must still drop the older.
                   .sort((a, b) => b.time - a.time || b.name.localeCompare(a.name));
 
-                // Delete any autosaves beyond the 5th
                 if (autoSaves.length > 5) {
                   for (let i = 5; i < autoSaves.length; i++) {
                     fs.unlinkSync(path.join(backupsDir, autoSaves[i].name));
@@ -633,7 +629,7 @@ export default function cmsFileApi({ inboxDir, paletteInboxDir, palettesDir, dat
 
               // 3. Helper to resolve sprite path from entity
               function resolvePath(entity, type) {
-                // Priority: spriteId > sprite > backgroundImage > areaArt
+                // spriteId first, then sprite; an area then areaArt and backgroundImage, a task its background.
                 let ref = entity.spriteId || entity.sprite;
                 if (type === 'area') {
                   ref = entity.spriteId || entity.sprite || entity.areaArt || entity.backgroundImage;
@@ -671,7 +667,6 @@ export default function cmsFileApi({ inboxDir, paletteInboxDir, palettesDir, dat
                   return;
                 }
 
-                // Verify file exists
                 const fullPath = path.join(publicDir, spritePath);
                 if (!fs.existsSync(fullPath)) {
                   missingList.push({ ...entityInfo, reason: `File not found on disk: "${spritePath}"` });
@@ -739,7 +734,6 @@ export default function cmsFileApi({ inboxDir, paletteInboxDir, palettesDir, dat
 
               let content = fs.readFileSync(manifestFile, 'utf8');
 
-              // Check if already registered
               if (content.includes(`'${spriteId}':`) || content.includes(`"${spriteId}":`)) {
                 res.setHeader('Content-Type', 'application/json');
                 res.end(JSON.stringify({ success: true, message: 'Already registered' }));
