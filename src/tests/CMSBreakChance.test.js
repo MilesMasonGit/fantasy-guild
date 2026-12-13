@@ -14,6 +14,7 @@ import { breakChanceOf as cmsBreakChanceOf } from '../../cms/src/utils/constants
 import { breakChanceOf } from '../config/registries/itemBreak.js';
 import { toolFindings } from '../systems/core/toolRule.js';
 import ItemEditor from '../../cms/src/components/editors/ItemEditor.jsx';
+import { workspaceFromFiles } from './fixtures/cmsWorkspace.js';
 
 /**
  * ⭐ Brief 480 L1 in the CMS: a tool's or weapon's Break chance, written as `breakChance` only when
@@ -29,11 +30,6 @@ const FILES = ['items.json', 'tokens.json', 'tokenRecipes.json', 'effects.json']
 const read = (file) => fs.readFileSync(path.join(DATA, file), 'utf8').replace(/\r\n/g, '\n');
 const raw = Object.fromEntries(FILES.map((f) => [f, asLoaded(f, read(f))]));
 
-function workspaceFromFiles(files) {
-    const recipePools = {};
-    for (const recipe of files['tokenRecipes.json']) (recipePools[recipe.skill || 'general'] ||= []).push(recipe);
-    return { items: files['items.json'], tokens: files['tokens.json'], effects: files['effects.json'], recipePools };
-}
 const loadShipped = () => useEntityStore.getState().hydrate(workspaceFromFiles(Object.fromEntries(FILES.map((f) => [f, JSON.parse(raw[f])]))));
 const syncPayload = () => JSON.parse(JSON.stringify(syncFiles(useEntityStore.getState().recalculateEconomy({}))));
 

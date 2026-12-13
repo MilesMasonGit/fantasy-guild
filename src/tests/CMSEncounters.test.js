@@ -13,6 +13,7 @@ import { auditLifecycleBlocks } from '../systems/core/lifecycleAudit.js';
 import { slotsOf } from '../../cms/src/engine/ledger/statementSlots.js';
 import { KEYWORD, makeStatement } from '../systems/effects/statements.js';
 import TokenEditor from '../../cms/src/components/editors/TokenEditor.jsx';
+import { workspaceFromFiles } from './fixtures/cmsWorkspace.js';
 
 /**
  * The CMS side of the encounters: an enemy's Boss mark, carried through Recalculate and Sync exactly
@@ -31,15 +32,6 @@ const raw = Object.fromEntries(FILES.map((f) => [f, asLoaded(f, read(f))]));
 
 const NOOP = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 const WORKSPACE_KEY = 'fantasy-guild-cms-v2';
-
-function workspaceFromFiles(files) {
-    const recipePools = {};
-    for (const recipe of files['tokenRecipes.json']) (recipePools[recipe.skill || 'general'] ||= []).push(recipe);
-    return {
-        items: files['items.json'], tokens: files['tokens.json'],
-        effects: files['effects.json'], recipePools,
-    };
-}
 
 const load = (files) => useEntityStore.getState().hydrate(workspaceFromFiles(files));
 const shipped = () => Object.fromEntries(FILES.map((f) => [f, JSON.parse(raw[f])]));

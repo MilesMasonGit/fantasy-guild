@@ -13,6 +13,7 @@ import { auditConnectivity } from '../../cms/src/engine/connectivityAuditor.js';
 import { coinWorthOf as cmsCoinWorthOf } from '../../cms/src/utils/constants';
 import { coinWorthOf } from '../config/registries/itemCoins.js';
 import ItemEditor from '../../cms/src/components/editors/ItemEditor.jsx';
+import { workspaceFromFiles } from './fixtures/cmsWorkspace.js';
 
 /**
  * ⭐ Gold Coins in the CMS: every item's Coin worth, written as `coinWorth` (a whole number of 0
@@ -28,11 +29,6 @@ const FILES = ['items.json', 'tokens.json', 'tokenRecipes.json', 'effects.json']
 const read = (file) => fs.readFileSync(path.join(DATA, file), 'utf8').replace(/\r\n/g, '\n');
 const raw = Object.fromEntries(FILES.map((f) => [f, asLoaded(f, read(f))]));
 
-function workspaceFromFiles(files) {
-    const recipePools = {};
-    for (const recipe of files['tokenRecipes.json']) (recipePools[recipe.skill || 'general'] ||= []).push(recipe);
-    return { items: files['items.json'], tokens: files['tokens.json'], effects: files['effects.json'], recipePools };
-}
 const shippedFiles = () => Object.fromEntries(FILES.map((f) => [f, JSON.parse(raw[f])]));
 const loadShipped = () => useEntityStore.getState().hydrate(workspaceFromFiles(shippedFiles()));
 

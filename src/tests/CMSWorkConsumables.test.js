@@ -15,6 +15,7 @@ import ItemEditor from '../../cms/src/components/editors/ItemEditor.jsx';
 import { slotsOf, slotsWithoutWords } from '../../cms/src/engine/ledger/statementSlots.js';
 import { renderSegments } from '../systems/effects/statementText.js';
 import { makeStatement, KEYWORD } from '../systems/effects/statements.js';
+import { workspaceFromFiles } from './fixtures/cmsWorkspace.js';
 
 /**
  * Brief 230 S6b in the CMS: the skill on On Work Start, "for the cycle", and the Item editor saying
@@ -29,12 +30,6 @@ const DATA = path.resolve(__dirname, '../../data');
 const FILES = ['items.json', 'tokens.json', 'tokenRecipes.json', 'effects.json'];
 const read = (file) => fs.readFileSync(path.join(DATA, file), 'utf8').replace(/\r\n/g, '\n');
 const raw = Object.fromEntries(FILES.map((f) => [f, asLoaded(f, read(f))]));
-
-function workspaceFromFiles(files) {
-    const recipePools = {};
-    for (const recipe of files['tokenRecipes.json']) (recipePools[recipe.skill || 'general'] ||= []).push(recipe);
-    return { items: files['items.json'], tokens: files['tokens.json'], effects: files['effects.json'], recipePools };
-}
 
 const workStart = (effectId, skill) => ({
     ...makeStatement(KEYWORD.APPLIES),

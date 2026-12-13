@@ -13,6 +13,7 @@ import { auditConnectivity } from '../../cms/src/engine/connectivityAuditor';
 import ItemEditor from '../../cms/src/components/editors/ItemEditor.jsx';
 import { gearResistancesOf, gearDamageCutOf } from '../config/registries/gearDefence.js';
 import { isOffHand, isWeapon } from '../config/registries/weaponStyles.js';
+import { workspaceFromFiles } from './fixtures/cmsWorkspace.js';
 
 /**
  * ⭐ Gear's defence in the CMS (brief 280 V2): a hand item that is not a tool is held as a weapon or
@@ -28,11 +29,6 @@ const FILES = ['items.json', 'tokens.json', 'tokenRecipes.json', 'effects.json']
 const read = (file) => fs.readFileSync(path.join(DATA, file), 'utf8').replace(/\r\n/g, '\n');
 const raw = Object.fromEntries(FILES.map((f) => [f, asLoaded(f, read(f))]));
 
-function workspaceFromFiles(files) {
-    const recipePools = {};
-    for (const recipe of files['tokenRecipes.json']) (recipePools[recipe.skill || 'general'] ||= []).push(recipe);
-    return { items: files['items.json'], tokens: files['tokens.json'], effects: files['effects.json'], recipePools };
-}
 const load = (files) => useEntityStore.getState().hydrate(workspaceFromFiles(files));
 const shipped = () => Object.fromEntries(FILES.map((f) => [f, JSON.parse(raw[f])]));
 const syncPayload = () => JSON.parse(JSON.stringify(syncFiles(useEntityStore.getState().recalculateEconomy({}))));

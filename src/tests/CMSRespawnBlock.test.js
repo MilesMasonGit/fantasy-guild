@@ -12,6 +12,7 @@ import { syncFiles } from '../../cms/src/engine/recipeSync';
 import { RESPAWN_DEFAULTS as CMS_RESPAWN_DEFAULTS, RESPAWN_MODES as CMS_RESPAWN_MODES } from '../../cms/src/utils/constants';
 import { RESPAWN_DEFAULTS, RESPAWN_MODES } from '../config/registries/tokenConstants.js';
 import TokenEditor from '../../cms/src/components/editors/TokenEditor.jsx';
+import { workspaceFromFiles } from './fixtures/cmsWorkspace.js';
 
 /**
  * The CMS's Respawns block: a Token's way back after it runs out (refill in place after a time,
@@ -29,15 +30,6 @@ const raw = Object.fromEntries(FILES.map((f) => [f, asLoaded(f, read(f))]));
 
 const NOOP = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
 const WORKSPACE_KEY = 'fantasy-guild-cms-v2';
-
-function workspaceFromFiles(files) {
-    const recipePools = {};
-    for (const recipe of files['tokenRecipes.json']) (recipePools[recipe.skill || 'general'] ||= []).push(recipe);
-    return {
-        items: files['items.json'], tokens: files['tokens.json'],
-        effects: files['effects.json'], recipePools,
-    };
-}
 
 const loadShipped = () => useEntityStore.getState().hydrate(workspaceFromFiles(
     Object.fromEntries(FILES.map((f) => [f, JSON.parse(raw[f])]))

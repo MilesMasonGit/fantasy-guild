@@ -14,6 +14,7 @@ import { spotFindings as CMS_SPOT_FINDINGS } from '../../cms/src/utils/constants
 import { spotFindings } from '../systems/core/spotRule.js';
 import { spotOf, spotRateOf } from '../config/registries/fishingSpots.js';
 import TokenEditor from '../../cms/src/components/editors/TokenEditor.jsx';
+import { workspaceFromFiles } from './fixtures/cmsWorkspace.js';
 
 /**
  * Brief 850 F1 in the CMS: the Token editor's Fishing spot block (`spot`) makes a Token a spot kind
@@ -30,11 +31,6 @@ const FILES = ['items.json', 'tokens.json', 'tokenRecipes.json', 'effects.json']
 const read = (file) => fs.readFileSync(path.join(DATA, file), 'utf8').replace(/\r\n/g, '\n');
 const raw = Object.fromEntries(FILES.map((f) => [f, asLoaded(f, read(f))]));
 
-function workspaceFromFiles(files) {
-    const recipePools = {};
-    for (const recipe of files['tokenRecipes.json']) (recipePools[recipe.skill || 'general'] ||= []).push(recipe);
-    return { items: files['items.json'], tokens: files['tokens.json'], effects: files['effects.json'], recipePools };
-}
 const loadShipped = () => useEntityStore.getState().hydrate(workspaceFromFiles(
     Object.fromEntries(FILES.map((f) => [f, JSON.parse(raw[f])]))
 ));

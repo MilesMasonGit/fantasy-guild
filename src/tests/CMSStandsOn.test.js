@@ -12,6 +12,7 @@ import { syncFiles } from '../../cms/src/engine/recipeSync';
 import { STANDS_ON_CHOICES } from '../../cms/src/utils/constants';
 import { STANDS_ON_CHOICES as GAME_STANDS_ON_CHOICES } from '../systems/atlas/TerrainMap.js';
 import TokenEditor from '../../cms/src/components/editors/TokenEditor.jsx';
+import { workspaceFromFiles } from './fixtures/cmsWorkspace.js';
 
 /**
  * ⭐ **"Stands on" in the CMS** (terrain roadmap T4, TD-1 A): the Token editor's Lifecycle section
@@ -26,14 +27,6 @@ const DATA = path.resolve(__dirname, '../../data');
 const FILES = ['items.json', 'tokens.json', 'tokenRecipes.json', 'effects.json'];
 const read = (file) => fs.readFileSync(path.join(DATA, file), 'utf8').replace(/\r\n/g, '\n');
 const raw = Object.fromEntries(FILES.map((f) => [f, asLoaded(f, read(f))]));
-
-function workspaceFromFiles(files) {
-    const recipePools = {};
-    for (const recipe of files['tokenRecipes.json']) {
-        (recipePools[recipe.skill || 'general'] ||= []).push(recipe);
-    }
-    return { items: files['items.json'], tokens: files['tokens.json'], effects: files['effects.json'], recipePools };
-}
 
 const hydrate = (files) => useEntityStore.getState().hydrate(workspaceFromFiles(files));
 const loadShipped = () => hydrate(Object.fromEntries(FILES.map((f) => [f, JSON.parse(raw[f])])));
