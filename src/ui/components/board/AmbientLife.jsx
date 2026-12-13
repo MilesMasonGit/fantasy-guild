@@ -2,7 +2,6 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncEx
 import { MAT_Z } from './matLayers.js';
 import { MAT_EDGE } from './groundScreen.js';
 import { onDue } from './frameClock.js';
-import { onAmbientCue } from './ambientCues.js';
 import { FRAME_MS, ambientRandom, createShimmer, createGust, createLava } from './ambientGround.js';
 import { createSky, skyWorld, perchProfile } from './ambientSky.js';
 import { AMBIENT_EFFECTS, ambientSettings } from './ambientSettings.js';
@@ -240,8 +239,6 @@ export const AmbientLife = React.memo(function AmbientLife({ pictures = null, to
     const skyLife = useRef(null);
     /** The Region the sky's life belongs to (its seed): another Region starts it afresh. */
     const skyRegion = useRef(null);
-    const cues = useRef({ gust: false, birds: false });
-    useEffect(() => onAmbientCue((what) => { if (what in cues.current) cues.current[what] = true; }), []);
 
     const world = useMemo(() => (picture
         ? skyWorld({ plan: picture.plan, life, unitU: picture.unit, artU: boardScaleAt(picture.fit) }, random.current)
@@ -288,13 +285,11 @@ export const AmbientLife = React.memo(function AmbientLife({ pictures = null, to
             const settings = { ...ambientSettings(), birds: on.birds, clouds: on.clouds, particles: on.particles };
             if (shimmer) water.put(shimmer.step(f, { sparkles: settings.sparkles * life.waterShare }));
             if (gust) {
-                if (cues.current.gust) { cues.current.gust = false; gust.now(f); }
                 leaning.put(gust.step(f, { gapFrames: settings.gustGapFrames }));
             }
             if (lava) glowing.put(lava.step(f));
             if (view) {
                 const sim = skyLife.current;
-                if (cues.current.birds) { cues.current.birds = false; sim.visitNow(f); }
                 const b = board.current;
                 sim.step(f, { world, mat: picture.mat, tokens: b.map, worked: b.workedBy, carried: b.carriedId, art, settings });
                 view.draw(sim.sprites(settings.cloudShade));

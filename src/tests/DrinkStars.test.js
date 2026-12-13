@@ -37,7 +37,6 @@ import { CARRIED_KIND } from '../config/registries/carriedKinds.js';
 import { renderStatement } from '../systems/effects/statementText.js';
 import { hallRuleSentence, starAmount, starSentence } from '../systems/progression/hallStarText.js';
 import { hallStarFindings } from '../systems/core/hallStarRule.js';
-import { tagExplanation } from '../ui/components/drawer/itemTags.js';
 import { gearEffects } from '../ui/components/dock/heroCombatStats.js';
 import { withoutShippedPerks } from './fixtures/noPerks.js';
 
@@ -385,8 +384,6 @@ describe('⭐ Long-lasting Brews: a fresh dose lasts longer', () => {
         // A star on every kind: a potion's one cycle at +5 % is 1.05.
         expect(ConsumptionSystem.doseLengthText(DOSE.POTION)).toBe('1–2');
         expect(ConsumptionSystem.workDoseOf('ds_beer')).toBeCloseTo(10.5, 9);
-        expect(tagExplanation('Drink')).toContain('one lasts 10–11 work cycles');
-        expect(tagExplanation('Elixir')).toContain('one lasts 10–11 fights');
         const lines = gearEffects(hero).find(e => e.id === 'ds_fx_beer_drink').lines;
         expect(lines).toContain('One lasts 10–11 work cycles, with Long-lasting Brews.');
         const calls = spy.mock.calls.length;
@@ -588,14 +585,6 @@ describe('⭐ the words say the longer and stronger numbers', () => {
         registerHallSky(sky([[strong(0.05, { category: 'drink' })]]));
         expect(starSentence(getUpgradeDef('ds_star'))).toBe('The effects of every hero\'s drinks are stronger.');
         expect(starAmount(getUpgradeDef('ds_star'), 1)).toBe('Strong Drink +5%');
-    });
-
-    it('the Drink and Elixir tags say how long one lasts now', () => {
-        expect(tagExplanation('Drink')).toContain('one lasts 10 work cycles');
-        expect(tagExplanation('Elixir')).toContain('one lasts 10 fights');
-        holdStar([brews(1, { category: 'drink' })]);
-        expect(tagExplanation('Drink')).toContain('one lasts 20 work cycles');
-        expect(tagExplanation('Elixir')).toContain('one lasts 10 fights');
     });
 
     it('the hero\'s Gear effects tooltip shows the longer dose and the stronger numbers, and nothing extra without a star', () => {

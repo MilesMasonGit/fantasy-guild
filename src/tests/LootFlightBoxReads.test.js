@@ -6,7 +6,6 @@ import * as SpriteLayer from '../systems/board/SpriteLayer.js';
 import { GameState } from '../state/GameState.js';
 import { EventBus } from '../systems/core/EventBus.js';
 import { UI_EVENTS } from '../systems/core/engineEvents.js';
-import { BOARD_EVENTS } from '../systems/board/boardEvents.js';
 import { SettingsManager } from '../systems/core/SettingsManager.js';
 import { wireNotifications, unwireNotifications } from '../systems/notifications/routing.js';
 import * as ItemStubs from '../systems/notifications/itemStubs.js';
@@ -38,7 +37,6 @@ const box = (left, top, width, height) => ({ left, top, width, height, right: le
 
 const COLUMN = { left: 1400, top: 40, width: 200, height: 900 };
 const HALL = box(600, 400, 128, 128);
-const DOCK_HERO = box(40, 700, 60, 80);
 const FIT = 0.5;
 
 let matBox;
@@ -54,7 +52,6 @@ function fakeRect() {
     }
     if (this.matches?.('[data-item-stubs]')) return box(COLUMN.left, COLUMN.top, COLUMN.width, COLUMN.height);
     if (this.matches?.('[data-guild-hall="true"]')) return HALL;
-    if (this.matches?.('[data-dock-hero-id]')) return DOCK_HERO;
     if (this.matches?.('[data-item-stub]')) {
         const group = this.closest('[data-item-stubs]');
         const i = [...group.querySelectorAll('[data-item-stub]')].indexOf(this);
@@ -97,7 +94,6 @@ function mountGame() {
     return render(h('div', null,
         h('div', { 'data-board-origin': true, 'data-natural-width': String(matBox.width / FIT) },
             h('div', { 'data-token-art': 'true', 'data-guild-hall': 'true' })),
-        h('div', { 'data-dock-hero-id': 'hero_1' }),
         h(ParticleOverlay, { disabled: false }),
         h('div', { style: { position: 'relative' } }, h(ItemStubColumn))
     ));
@@ -223,15 +219,6 @@ describe('⭐ a collection reads no box inside the tick', () => {
         reads = 0;
         frame();
         expect(reads).toBeGreaterThan(0);
-    });
-
-    it('a hero called back to the dock: no box read until the frame', async () => {
-        GameState.state.heroes = [{ id: 'hero_1', spriteId: 'recruit' }];
-        mountGame();
-        const publish = () => EventBus.publish(BOARD_EVENTS.SPRITE_COLLECTED, {
-            kind: 'hero', refId: 'hero_1', heroId: 'hero_1', quantity: 1, x: 300, y: 600, destination: 'dock'
-        });
-        expect(await boxesReadBy(publish)).toBe(0);
     });
 });
 

@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { GameState } from '../../state/GameState.js';
-import isEqual from 'fast-deep-equal/es6';
 import { ENGINE_EVENTS } from '../../systems/core/engineEvents.js';
 import { EventBus, UI_LISTENER } from '../../systems/core/EventBus.js';
 import { shareEqual } from './structuralShare.js';
@@ -9,8 +8,8 @@ import { areCommitsHeld, whenCommitsReleased } from './commitHold.js';
 /**
  * Subscribe to GameState via the EventBus.
  * THE SELECTOR CONTRACT (read this before writing a selector)
- * The engine mutates state IN PLACE (`hero.hp.current -= 5`). The default clone mode is
- * shallow, so a selector that returns a live object shares its nested references with the
+ * The engine mutates state IN PLACE (`hero.hp.current -= 5`). The hook copies only a slice's
+ * top level, so a selector that returns a live object shares its nested references with the
  * store: the previous and next values are then literally the same nested object, the equality
  * check says unchanged, and **your component silently stops updating**.
  * Therefore selectors MUST do one of the following:
@@ -18,16 +17,13 @@ import { areCommitsHeld, whenCommitsReleased } from './commitHold.js';
  *        state => state.heroes.find(h => h.id === id)?.hp.current      OK
  *        state => ({ hp: h.hp.current, name: h.name })                 OK
  *      Flat projections are rebuilt each evaluation, so the equality check compares VALUES and re-renders exactly when a value changed.
- *   2. Pass `{ deepClone: true }` when you genuinely need a whole subtree. Costs a structuredClone per evaluation: fine for small slices, not for per-tick data.
- *   3. Return a derived SIGNATURE string for 'did this list change' checks:
+ *   2. Return a derived SIGNATURE string for 'did this list change' checks:
  *        state => deckSlots.map(s => s.templateId).join(',')           OK
  * THE CANONICAL EXAMPLE is `DockHeroFigure`'s hero: a flat projection of exactly the fields it
  * draws, `hp` rebuilt from primitives.
  * ANTI-PATTERN: returning a live object and reading nested fields off it:
  *        state => state.heroes.find(h => h.id === id)                  WRONG
  * It appears to work until the only thing that changes is nested (vitals, xp, equipped items).
- * `{ bypassClone: true }` hands back the raw reference (O(1)) and never re-renders on
- * mutation; use only with an explicit `_rev`-style trigger.
  * Also part of the contract:
  * * ⚠️ **`events` and `options` are read once, at mount.** A caller that passes a different
  * `events` list later is silently still subscribed to the first one. (The selector and the
@@ -49,7 +45,7 @@ import { areCommitsHeld, whenCommitsReleased } from './commitHold.js';
  * re-evaluation
  * @param {Function|null} [eventFilter=null] - Optional filter `(payload, event) => boolean`;
  * return false to skip
- * @param {Object} [options] - { shallow, deepClone, bypassClone, deps }
+ * @param {Object} [options] - { deps }
  * @returns {any} The selected slice
  */
 export const useGameState = (selector = (state) => state, events = [ENGINE_EVENTS.GAME_RESET], eventFilter = null, options = {}) => {
@@ -63,30 +59,11 @@ export const useGameState = (selector = (state) => state, events = [ENGINE_EVENT
         eventFilterRef.current = eventFilter;
     });
 
-    const { shallow, deepClone, bypassClone } = options;
-
-    // Clone only if it's an object/array, otherwise return as-is. bypassClone returns the raw
-    // reference (O(1)); use only if you trust the UI not to mutate!
+    // Clone only if it's an object/array, otherwise return as-is.
     const safeClone = useCallback((val) => {
         if (val === null || typeof val !== 'object') return val;
-
-        if (bypassClone) return val;
-
-        if (shallow) {
-            if (Array.isArray(val)) return [...val];
-            return Object.assign(Object.create(Object.getPrototypeOf(val)), val);
-        }
-
-        if (deepClone) {
-            try {
-                return structuredClone(val);
-            } catch (e) {
-                return Array.isArray(val) ? [...val] : Object.assign(Object.create(Object.getPrototypeOf(val)), val);
-            }
-        }
-
         return Array.isArray(val) ? [...val] : Object.assign(Object.create(Object.getPrototypeOf(val)), val);
-    }, [shallow, deepClone, bypassClone]);
+    }, []);
 
     // The value to hand React for a fresh read: `prev` itself when nothing changed, else the
     // new slice with its unchanged parts taken from `prev`. Never the selector's own top-level
@@ -94,12 +71,10 @@ export const useGameState = (selector = (state) => state, events = [ENGINE_EVENT
     const settle = useCallback((prev, slice) => {
         if (prev === slice) return prev;
         if (slice === null || typeof slice !== 'object') return slice;
-        if (bypassClone) return isEqual(prev, slice) ? prev : slice;
         const shared = shareEqual(prev, slice);
         if (shared === prev) return prev;
-        if (deepClone) return shareEqual(prev, safeClone(slice));
         return shared === slice ? safeClone(slice) : shared;
-    }, [bypassClone, deepClone, safeClone]);
+    }, [safeClone]);
 
     const [state, setState] = useState(() => {
         const initialSlice = selector(GameState);

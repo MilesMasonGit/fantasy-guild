@@ -8,7 +8,7 @@ import { getTokenType } from '../../../config/registries/tokenRegistry.js';
 import { worldTables } from '../../../config/registries/worldTablesRegistry.js';
 import { resolveWorldLooks } from '../../../config/biomeLook.js';
 import {
-    ART_SCALE, HEX_R, TILE_LIFT, TILE_W, TILE_H, TILE_MID, NODE_PX, nodeBoxes, CELL_LOOK, LOOK_FILTER,
+    ART_SCALE, TILE_LIFT, TILE_W, TILE_H, TILE_MID, NODE_PX, nodeBoxes, CELL_LOOK, LOOK_FILTER,
     cellMiddle, cellCentreArt, tilePoints, mapBounds, mapReach, clampView, viewOn
 } from './worldMapLayout.js';
 import {
@@ -537,29 +537,6 @@ export const WorldMap = ({ view, selectedId = null, onSelect, reserve = NO_RESER
                 {!readOnly && <Outlines cells={shown} hoverId={hoverId} selectedId={selectedId} />}
                 <Contents cells={shown} hoverId={hoverId} />
                 {!readOnly && <HitAreas cells={shown} onSelect={onSelect} onHover={setHoverId} dropClick={dropClick} />}
-            </div>
-        </div>
-    );
-};
-
-const DEMO_CELLS = [
-    { id: 'demo_settled', q: 0, kit: 'woodland', look: CELL_LOOK.SETTLED, here: true, outputs: ['item_oak_wood'] },
-    { id: 'demo_reach', q: 2, kit: 'highland', look: CELL_LOOK.REACH, outputs: ['item_copper_ore', 'item_stone', 'item_coal', 'item_clay'] },
-    { id: 'demo_grey', q: 4, kit: 'riverside', look: CELL_LOOK.GREY, outputs: ['item_iron_ore', 'item_fir_wood'] },
-    { id: 'demo_hover', q: 6, kit: 'wetland', look: CELL_LOOK.GREY, outputs: ['item_iron_ore'] }
-].map(c => ({ ...c, r: -c.q / 2, ring: 1, nodes: [], name: c.kit, terrain: c.kit, price: { items: [], skills: [], met: true } }));
-
-/** The style sheet's sample: settled and glowing, in reach (half colour), the off grey, and one under the pointer. */
-export const WorldCellDemo = () => {
-    const w = (DEMO_CELLS.length * 1.5 + 0.5) * HEX_R * ART_SCALE;
-    const h = (TILE_H + 8) * ART_SCALE;
-    return (
-        <div data-kit-world-cells className="relative" style={{ width: w, height: h, background: FOG_CSS }}>
-            <div className="absolute" style={{ left: HEX_R * ART_SCALE, top: (TILE_MID.y + TILE_LIFT + 4) * ART_SCALE }}>
-                <Tiles cells={DEMO_CELLS} hoverId="demo_hover" />
-                <HereGlow cell={DEMO_CELLS[0]} />
-                <Outlines cells={DEMO_CELLS} hoverId="demo_hover" selectedId={null} />
-                <Contents cells={DEMO_CELLS} hoverId="demo_hover" />
             </div>
         </div>
     );

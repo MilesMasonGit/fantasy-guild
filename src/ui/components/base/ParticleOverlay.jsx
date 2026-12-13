@@ -4,7 +4,6 @@ import { getItem } from '../../../config/registries/itemRegistry.js';
 import { resolveSpritePath } from '../../../utils/AssetManager.js';
 import { SettingsManager } from '../../../systems/core/SettingsManager.js';
 import { BOARD_EVENTS } from '../../../systems/board/boardEvents.js';
-import { GameState } from '../../../state/GameState.js';
 import { lootFlightTarget, lootSpriteScreenPx } from '../../utils/lootFlight.js';
 import { UI_EVENTS } from '../../../systems/core/engineEvents.js';
 import { isDrawn } from '../../dev/perf/drawSwitches.js';
@@ -113,7 +112,7 @@ function boardToScreen(boardEl) {
  * drawn. Loot trails solid shadows of itself in its primary colour, one to seven by the stack's
  * size (`lootTrail.js`); they catch up with the landing after the item has landed. A short trail
  * of hard 2×2 pixels behind it and a four-pixel plink where it lands draw for loot only with
- * `LOOT_FLIGHT_SPARKLES` on; a recalled hero keeps its trail.
+ * `LOOT_FLIGHT_SPARKLES` on.
  * Nothing random: every flight with the same path draws the same pixels.
  * ⚠️ A collection reads no box. Auto-collect runs inside the engine's tick, where one box read lays
  * the page out in the middle of the tick and again for the frame. A flight is booked when it is
@@ -357,37 +356,22 @@ class ParticleSystem {
      * still collected, it just stops drawing after a point, because forty simultaneous arcs is
      * noise rather than spectacle. A refused one holds nothing back: its count shows at once.
      */
-    spawnCollected({ kind, refId, heroId, quantity, x, y, fromScreenX, fromScreenY, toScreenX, toScreenY, destination, instanceId }) {
+    spawnCollected({ kind, refId, quantity, x, y, fromScreenX, fromScreenY, toScreenX, toScreenY, destination, instanceId }) {
         if (!SettingsManager.get('ui.itemParticles')) return;
         // ⚠️ No frames while drawing is paused: a booking would hold its stub's count back until the
         // window came back, and then every one would land at once.
         if (isDrawingPaused()) return;
         if (typeof window !== 'undefined' &&
             window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
-        const actualRefId = refId || heroId;
-        if (!actualRefId) return;
+        if (!refId) return;
 
         if (kind === 'token') return;
-        const isHero = kind === 'hero' || destination === 'dock';
 
-        // Items resolve through the item registry; Heroes have their own
-        let template;
-        if (isHero) {
-            const hero = (GameState.heroes || []).find(h => h.id === actualRefId);
-            const heroSpriteRef = hero?.spriteId || hero?.heroSprite || hero?.icon || actualRefId;
-            template = {
-                id: actualRefId,
-                icon: '🧙',
-                color: '#c084fc',
-                _src: resolveSpritePath(heroSpriteRef)
-            };
-        } else {
-            template = getItem(actualRefId);
-        }
+        const template = getItem(refId);
         if (!template) return;
 
         const to = toScreenX != null && toScreenY != null ? { x: toScreenX, y: toScreenY } : null;
-        const toStub = !to && !isHero && destination === 'bank' && fliesToStub(actualRefId);
+        const toStub = !to && destination === 'bank' && fliesToStub(refId);
 
         const slot = this._nextSlot();
         if (slot == null) return;
@@ -395,19 +379,18 @@ class ParticleSystem {
         const booking = toStub ? bookFlight(template.id, quantity) : null;
         if (toStub && !booking) return;
 
-        this._preloadSprite(template, !isHero);
+        this._preloadSprite(template, true);
         this.booked.push({
             template,
             booking,
             quantity,
-            heroId: isHero ? actualRefId : null,
             destination,
             instanceId,
             from: fromScreenX != null && fromScreenY != null ? { x: fromScreenX, y: fromScreenY } : null,
             boardPoint: { x, y },
             to,
-            // An item keeps its floor size in flight; a hero keeps 32.
-            size: isHero ? 32 : this._floorItemPx(),
+            // An item keeps its floor size in flight.
+            size: this._floorItemPx(),
             startTime: performance.now() + slot * STAGGER_MS
         });
     }
@@ -457,7 +440,7 @@ class ParticleSystem {
         let end = b.to || b.booking?.spot || null;
         let landsOn = b.booking?.spot ? 'stub' : null;
         if (!end) {
-            const landing = b.heroId ? { rect: this._dockRect(b.heroId) } : hallLanding();
+            const landing = hallLanding();
             const r = landing?.rect;
             end = r ? { x: r.left + (r.width ? r.width / 2 : 0), y: r.top + (r.height ? r.height / 2 : 0) } : null;
             landsOn = landing?.target ?? null;
@@ -490,11 +473,11 @@ class ParticleSystem {
             duration: flightDurationMs(dist),
             path: { startX: from.x, startY: from.y, endX: end.x, endY: end.y, cpX, cpY },
             color: b.template.color || TRAIL_COLOUR,
-            trail: !!b.heroId || LOOT_FLIGHT_SPARKLES,
-            // Loot's shadows: as many as the stack is big (`lootTrail.js`); a hero has none.
-            shadows: b.heroId ? 0 : trailShadowCount(b.quantity),
+            trail: LOOT_FLIGHT_SPARKLES,
+            // Loot's shadows: as many as the stack is big (`lootTrail.js`).
+            shadows: trailShadowCount(b.quantity),
             // The shower spills from an item notice only (`lootSparkles.js`), as long as the shadows are many.
-            showerStep: !b.heroId && landsOn === 'stub' ? trailShadowCount(b.quantity) : 0,
+            showerStep: landsOn === 'stub' ? trailShadowCount(b.quantity) : 0,
             // The notice's left edge, read once on the frame after the landing (`_readNotice`).
             noticeLeft: null,
             noticeRight: null,
@@ -520,14 +503,6 @@ class ParticleSystem {
         this._lastSpawnAt = now;
         if (this._slot >= MAX_CONCURRENT) return null;
         return this._slot++;
-    }
-
-    /** The box of a hero in the dock, or of the dock. */
-    _dockRect(heroId) {
-        const heroCard = document.querySelector(`[data-dock-hero-id="${heroId}"]`);
-        if (heroCard) return heroCard.getBoundingClientRect();
-        const dockEl = document.querySelector('[data-vertical-dock]') || document.getElementById('vertical-dock-recall');
-        return dockEl ? dockEl.getBoundingClientRect() : null;
     }
 
     /** An item's on-screen floor size, from the mat's live fit (`data-board-scale`). */
@@ -622,7 +597,7 @@ class ParticleSystem {
 
     /**
      * How long a landed flight stays: while its shadows catch up, its last flight sparkles fade, and
-     * its shower spills and fades. A hero's stays no longer.
+     * its shower spills and fades.
      */
     _lingerOf(p) {
         if (!p.shadows) return 0;

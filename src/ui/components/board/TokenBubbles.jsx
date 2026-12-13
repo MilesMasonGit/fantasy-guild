@@ -20,7 +20,6 @@ import { needsAbout, subscribeBubbles } from './speechBubbles.js';
 import { EventBus, UI_LISTENER } from '../../../systems/core/EventBus.js';
 import { isGearOnlyAlert } from './centreAlert.js';
 import { createWorkBar, shareWorkBar } from './workBar.js';
-import { shareCycle } from './cycleShare.js';
 import { plateUnit } from './matMarks.js';
 import { useMatFit } from './MatFitContext.jsx';
 import * as BoardState from '../../../systems/board/BoardState.js';
@@ -153,10 +152,7 @@ export const TokenBubbles = ({
         const unsubs = [
             subscribeToken(BOARD_EVENTS.PROGRESS, instanceId, apply),
             subscribeToken(BOARD_EVENTS.CYCLE_COMPLETE, instanceId, onCycleComplete),
-            subscribeToken(BOARD_EVENTS.TILE_CHANGED, instanceId, () => bar.freeze()),
-            shareCycle(instanceId, (now) => (
-                liveRef.current.hasHero && !combatRef.current ? bar.read(now) : null
-            ))
+            subscribeToken(BOARD_EVENTS.TILE_CHANGED, instanceId, () => bar.freeze())
         ];
 
         return () => {

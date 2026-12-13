@@ -13,11 +13,9 @@ import { DockEquipmentGrid } from '../ui/components/dock/DockEquipmentGrid.jsx';
 import { SLOT_ICONS } from '../ui/components/base/slotIcons.js';
 import { itemInfoFacts } from '../ui/components/drawer/ItemInfo.jsx';
 import { itemTypeLabel } from '../ui/components/drawer/ItemTip.jsx';
-import { tagExplanation } from '../ui/components/drawer/itemTags.js';
 import { slotDoseTip } from '../ui/components/dock/slotDoseTip.js';
 import { TipLayer } from '../ui/components/base/Tooltip.jsx';
 import { ItemHoverTip } from '../ui/components/drawer/ItemHoverTip.jsx';
-import { SCROLL_CYCLES, SCROLL_FIGHTS } from '../config/loopConstants.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => ({
     notify: vi.fn(), warning: vi.fn(), info: vi.fn(), success: vi.fn(), error: vi.fn(),
@@ -104,6 +102,5 @@ describe('the words', () => {
         expect(itemTypeLabel(scroll)).toBe('Scroll');
         const facts = itemInfoFacts(scroll);
         expect(facts.used).toEqual([]);
-        expect(tagExplanation('Scroll')).toBe(`A hero carries one scroll at a time; read as a task or a fight starts, one lasts ${SCROLL_CYCLES} cycles or ${SCROLL_FIGHTS} fights.`);
     });
 });

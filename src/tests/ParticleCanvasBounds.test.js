@@ -265,21 +265,6 @@ describe('⭐ everything a flight draws lands inside the canvas', () => {
     it('the landing sparkles thrown as far as they can: up and left', () => {
         expect(run(() => 0, [[[[500, 600], [800, 400]]]])).toBeGreaterThan(20);
     });
-
-    it('a recalled hero, flying home with its trail', () => {
-        vi.spyOn(Math, 'random').mockImplementation(cycling([0.99, 0, NEAR_ONE, 0, NEAR_ONE, 0]));
-        const { container } = render(React.createElement(ParticleOverlay, { disabled: false }));
-        const canvas = canvasOf(container);
-        act(() => {
-            EventBus.publish(BOARD_EVENTS.SPRITE_COLLECTED, {
-                kind: 'hero', heroId: 'h1', destination: 'dock',
-                fromScreenX: 800, fromScreenY: 900, toScreenX: 760, toScreenY: 600
-            });
-        });
-        runUntilAsleep(canvas);
-        expect(landed).toHaveLength(1);
-        expect(expectAllInside()).toBeGreaterThan(20);
-    });
 });
 
 describe('⭐ crisp flight (effect 5): hard pixels, no glow, nothing random', () => {

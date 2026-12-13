@@ -3,9 +3,8 @@ import { getItem } from '../../../config/registries/itemRegistry.js';
 import { getTokenType, tokenName } from '../../../config/registries/tokenRegistry.js';
 import { ItemIcon } from './ItemIcon.jsx';
 import { TokenSprite, TOKEN_SURFACE } from './TokenSprite.jsx';
-import { countShort, countFull, copiesText, haveNeedText, chanceText } from '../../../utils/Formatters.js';
+import { countShort, countFull, copiesText, chanceText } from '../../../utils/Formatters.js';
 import { Sparkles } from 'lucide-react';
-import { PixelGlyph } from './PixelGlyph.jsx';
 import { ScrollingName } from './ScrollingName.jsx';
 
 /**
@@ -28,19 +27,12 @@ import { ScrollingName } from './ScrollingName.jsx';
 export const EntityRibbon = ({
     kind,
     id,
-    refId,
-    itemId,
-    typeId,
     name,
     quantity,
     minQty,
     maxQty,
     chance,
-    interval,
     subtitle,
-    have,
-    required,
-    isDiscovered = true,
     title,
     size = 'md',
     onClick,
@@ -55,7 +47,7 @@ export const EntityRibbon = ({
     className,
     ...rest
 }) => {
-    const rawId = id || refId || itemId || typeId;
+    const rawId = id;
 
     let resolvedKind = kind;
     if (!resolvedKind) {
@@ -76,9 +68,7 @@ export const EntityRibbon = ({
 
     let displayName = name;
     if (!displayName) {
-        if (!isDiscovered) {
-            displayName = '???';
-        } else if (resolvedKind === 'xp') {
+        if (resolvedKind === 'xp') {
             displayName = 'Experience';
         } else if (resolvedKind === 'token') {
             displayName = tokenDef ? tokenName(rawId) : rawId;
@@ -89,9 +79,7 @@ export const EntityRibbon = ({
     }
 
     let qtyDisplay = null;
-    if (have !== undefined && required !== undefined) {
-        qtyDisplay = haveNeedText(have, required);
-    } else if (minQty !== undefined && maxQty !== undefined) {
+    if (minQty !== undefined && maxQty !== undefined) {
         qtyDisplay = minQty === maxQty ? `×${minQty}` : `×${minQty}–${maxQty}`;
     } else if (quantity !== undefined && quantity !== null) {
         if (typeof quantity === 'number') {
@@ -103,10 +91,7 @@ export const EntityRibbon = ({
         }
     }
 
-    const subLabel = interval || subtitle || (!isDiscovered ? 'Undiscovered' : null);
-
-    const isRequirement = have !== undefined && required !== undefined;
-    const isShort = isRequirement && have < required;
+    const subLabel = subtitle || null;
 
     const handleClick = (e) => {
         if (onInspect) {
@@ -176,7 +161,7 @@ export const EntityRibbon = ({
         sizeConfig.text,
         'font-bold leading-tight transition-colors group-hover:text-white',
         wrap && 'break-words',
-        !isDiscovered ? 'text-gi-muted/60 italic' : 'text-gi-text'
+        'text-gi-text'
     );
 
     return (
@@ -187,9 +172,7 @@ export const EntityRibbon = ({
             className={cn(
                 'group relative flex items-center rounded-lg border transition-all select-none overflow-visible hover:z-30',
                 sizeConfig.pad,
-                isShort
-                    ? 'bg-[#221316] border-gi-danger/40'
-                    : 'bg-[#181412] border-white/10 hover:border-white/25',
+                'bg-[#181412] border-white/10 hover:border-white/25',
                 isInteractive && 'cursor-pointer hover:bg-[#201b18] active:scale-[0.99]',
                 className
             )}
@@ -206,9 +189,7 @@ export const EntityRibbon = ({
                 )}
             >
                 <div data-item-bar-sprite className={cn(sizeConfig.box, 'relative flex items-center justify-center transition-transform duration-200 ease-out group-hover:scale-[2] group-hover:z-50 pointer-events-none origin-center')}>
-                    {icon ?? (!isDiscovered ? (
-                        <PixelGlyph name="unknown" data-item-unknown className="text-gi-muted/60" />
-                    ) : resolvedKind === 'xp' ? (
+                    {icon ?? (resolvedKind === 'xp' ? (
                         <Sparkles size={20} className="text-amber-400" />
                     ) : resolvedKind === 'token' ? (
                         <TokenSprite
@@ -220,7 +201,6 @@ export const EntityRibbon = ({
                         <ItemIcon
                             item={itemDef || rawId}
                             size={sizeConfig.iconSize}
-                            isDiscovered={isDiscovered}
                             title={null}
                         />
                     ))}
@@ -279,7 +259,7 @@ export const EntityRibbon = ({
                             className={cn(
                                 sizeConfig.text,
                                 'font-bold tracking-tight transition-all duration-200 group-hover:opacity-0 group-hover:-translate-y-1',
-                                isShort ? 'text-gi-danger font-semibold' : 'text-gi-text'
+                                'text-gi-text'
                             )}
                         >
                             {qtyDisplay}
@@ -301,7 +281,7 @@ export const EntityRibbon = ({
                                 className={cn(
                                     sizeConfig.text,
                                     'font-bold tracking-tight',
-                                    isShort ? 'text-gi-danger font-semibold' : 'text-gi-text'
+                                    'text-gi-text'
                                 )}
                             >
                                 {qtyDisplay}

@@ -30,7 +30,8 @@ import {
 import { pulseSubjects, PULSE_MS } from '../ui/components/notifications/bannerHighlight.js';
 import { tokenLookOf, clearLookHere } from '../ui/components/board/lookHere.js';
 import { useShowOnMat } from '../ui/hooks/useShowOnMat.js';
-import { BannerStack, slidesBetween } from '../ui/components/notifications/BannerStack.jsx';
+import { BannerStack } from '../ui/components/notifications/BannerStack.jsx';
+import { slidesBetween } from '../ui/components/notifications/bannerMotion.js';
 import { MAT_TOP_BAR_PX } from '../ui/components/board/MatTopBar.jsx';
 import { SETTLE } from '../ui/components/board/HallCamera.jsx';
 import * as fixtures from '../../bench/fixtures.mjs';
