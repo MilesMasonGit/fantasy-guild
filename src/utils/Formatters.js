@@ -5,58 +5,6 @@
  */
 
 /**
- * Parse a shorthand notation string into a number
- * @param {string|number} value - String to parse (e.g., "8k", "1.5m")
- * @returns {number} Parsed number
- */
-export function parseNotation(value) {
-    if (typeof value === 'number') return value;
-    if (!value) return 0;
-
-    const str = value.toString().toLowerCase().trim();
-    // Two-letter suffixes must be tried before single letters, or "qa" would
-    // match as "q" and fail. Kept in step with formatCompact's ladder so the
-    // two round-trip.
-    const regex = /^([\d.]+)(qa|qi|sx|sp|oc|no|dc|[kmbt])?$/;
-    const match = str.match(regex);
-
-    if (!match) return parseFloat(str) || 0;
-
-    const num = parseFloat(match[1]);
-    const suffix = match[2];
-
-    const multipliers = {
-        'k': 1e3,
-        'm': 1e6,
-        'b': 1e9,
-        't': 1e12,
-        'qa': 1e15,
-        'qi': 1e18,
-        'sx': 1e21,
-        'sp': 1e24,
-        'oc': 1e27,
-        'no': 1e30,
-        'dc': 1e33
-    };
-
-    return suffix ? Math.floor(num * (multipliers[suffix] || 1)) : num;
-}
-
-/**
- * Where JavaScript stops counting exactly: 2^53 − 1 ≈ 9.007×10^15.
- *
- * Past this, integers lose precision silently — `x + 1 === x` becomes true and
- * totals drift with no error thrown. `isBeyondExactRange` lets display and
- * diagnostics flag it if content ever crosses it.
- */
-export const MAX_EXACT_INTEGER = Number.MAX_SAFE_INTEGER;
-
-/** True when a value has left the range JavaScript can represent exactly. */
-export function isBeyondExactRange(num) {
-    return Number.isFinite(num) && Math.abs(num) > MAX_EXACT_INTEGER;
-}
-
-/**
  * Format a large number with suffixes (K, M, B, T)
  * @param {number} num - Number to format
  * @param {number} precision - Decimal precision (default: 1)
