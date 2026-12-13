@@ -1,5 +1,3 @@
-// Game State
-
 import { createInitialState, GAME_VERSION } from './StateSchema.js';
 import { logger } from '../utils/Logger.js';
 
@@ -14,9 +12,6 @@ import { logger } from '../utils/Logger.js';
  */
 const HERO_PROPS_TO_STRIP = ['aggregator', 'className', 'traitName', 'level', '_rev'];
 
-/**
- * GameState - Central store for game data.
- */
 class GameStateClass {
     constructor() {
         this.state = null;
@@ -35,17 +30,9 @@ class GameStateClass {
         this.isInitialized = true;
     }
 
-    /**
-     * Check if state is initialized
-     * @returns {boolean}
-     */
     getIsInitialized() {
         return this.isInitialized;
     }
-
-    // ========================================
-    // === Core Accessors ===
-    // ========================================
 
     get meta() { return this.state?.meta || {}; }
     get heroes() { return this.state?.heroes || []; }
@@ -63,22 +50,11 @@ class GameStateClass {
     // slice needs a getter here to be reachable from the UI.
     get board() { return this.state?.board || {}; }
 
-    // ========================================
-    // === Write Mutators ===
-    // ========================================
-
     updateTime(updates) {
         Object.assign(this.state.time, updates);
     }
 
 
-    // ========================================
-    // === Persistence Flow ===
-    // ========================================
-
-    /**
-     * Serialize state for saving.
-     */
     serialize() {
         const saveState = structuredClone(this.state);
 

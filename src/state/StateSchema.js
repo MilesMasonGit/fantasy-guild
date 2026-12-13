@@ -106,7 +106,6 @@ export function createRegionRecord(id = null) {
  * Initial game state for new games: the complete structure, every section present.
  */
 export const INITIAL_STATE = {
-    // === Meta ===
     meta: {
         version: GAME_VERSION,
         createdAt: null,       // Set on new game
@@ -122,7 +121,6 @@ export const INITIAL_STATE = {
     // No `settings` section: player settings are device-local, owned by
     // SettingsManager (localStorage).
 
-    // === Heroes ===
     // The roster is the whole roster: there is no bench.
     // `progress.rosterLimit` caps it, and recruiting is refused at the cap.
     // ⚠️ A hero's own shape is NOT declared here — it is owned by
@@ -130,9 +128,8 @@ export const INITIAL_STATE = {
     // appear on some heroes are saved with them, notably
     // `woundedRemainingMs` (WoundedSystem's recovery countdown; null once
     // recovered, absent on a hero who has never been wounded).
-    heroes: [],    // Array of hero objects
+    heroes: [],
 
-    // === Inventory ===
     inventory: {
         // Bank capacity, both rank-derived: GuildUpgradeManager.recompute()
         // rewrites them on every load (1 + bank_tabs, 64 per tab).
@@ -151,7 +148,6 @@ export const INITIAL_STATE = {
         itemOverrides: {} // itemId -> groupId: { 'item_apple': 'bank-tab-2' }
     },
 
-    // === Progress ===
     progress: {
         rosterLimit: 0, // Active roster capacity (matches roster_size rank: 1 once a new game has made its first hero, max 8 — ROSTER_MAX)
         // Guild Hall upgrade ranks: { upgradeId: rank }. Owned by
@@ -165,14 +161,11 @@ export const INITIAL_STATE = {
         mastery: {}
     },
 
-    // === Time ===
     time: {
         gameTimeMs: 0
     },
 
 
-    // === Collection ===
-    // Discovery and statistics.
     collection: {
         discoveredItems: {},     // { [itemId]: true }
         discoveredEnemies: {},   // { [enemyId]: true }
@@ -185,13 +178,12 @@ export const INITIAL_STATE = {
         tokensBuilt: {}          // { [typeId]: number } — Tokens of the type built on a Foundation
     },
 
-    // === UI State (Transient Focus) ===
     ui: {
         pinnedStubs: [],                 // [{ itemId, added, removed }] - pinned item stubs, counting since pinned
         banners: []                      // [{ kind, parts, sprite, subjects }] - unclicked kept banners (knock-outs, Bank full), oldest first (`banners.serializeKept`)
     },
 
-    // === The Board (the playmat) ===
+    // The board (the playmat):
     //   tokens      { [id]: { id, typeId, x, y, placedAt, usesRemaining, cycleElapsedMs, selectedRecipeId? } }
     //               + origin 'placed'|'spawned' (absent reads as placed), clocks? { growMs, spawnMs, ... },
     //                 fixture? true on a node a map wrote, fixture? 'camp' on a Token the Starter Camp laid (`BoardState.isFixture`),
@@ -220,8 +212,7 @@ export const INITIAL_STATE = {
     // is in the Dock; the Dock is still not a data structure.
     board: createEmptyBoard(),
 
-    // === Events (`events/EventClock.js`) ===
-    // The guild's event clock in game ms: advanced by the tick's `delta` while no event Token
+    // Events (`events/EventClock.js`): the guild's event clock in game ms: advanced by the tick's `delta` while no event Token
     // stands on the active mat, held at 0 while one does. `waitMs` is the wait it counts to, drawn
     // when it starts (45 to 75 min) and kept until the next landing; null until the first tick.
     // The events themselves are Tokens (`instance.event`).
@@ -230,7 +221,6 @@ export const INITIAL_STATE = {
         waitMs: null
     },
 
-    // === The Atlas (Regions) ===
     // `board` above is always the active Region's board; every other Region is a record here
     // (`createRegionRecord`) holding its own frozen board. Owned by `Atlas.js`.
     atlas: {
@@ -244,8 +234,7 @@ export const INITIAL_STATE = {
         seed: null
     },
 
-    // === Limes, the guide (`quests/LimesGuide.js`, `quests/LimesLessons.js`) ===
-    // Not a Token: nothing works it and the board never reads it.
+    // Limes, the guide (`quests/LimesGuide.js`, `quests/LimesLessons.js`). Not a Token: nothing works it and the board never reads it.
     guide: {
         limesSpot: null,   // { x, y } Limes's middle on the Starter Camp's mat, mat units; null = its corner
         lessons: true,     // the new-game screen's lessons switch: whether Limes speaks of them
@@ -256,11 +245,10 @@ export const INITIAL_STATE = {
         progress: null
     },
 
-    // === The world ===
     // The run's hex world around the Hall: its strict rings generated at a new game, each place
     // past them once it comes into sight, every cell kept as it was made (`world/World.js`; the
-    // shape is `world/generate.js`'s). Null in a save made before the world
-    // existed: old saves are abandoned, so none is generated for them. ⚠️ Not in REQUIRED_KEYS:
+    // shape is `world/generate.js`'s). Null in a save without one: none is generated on load.
+    // ⚠️ Not in REQUIRED_KEYS:
     // a required section may not be null.
     world: null,
 };
@@ -279,14 +267,11 @@ const REQUIRED_KEYS = [
 ];
 
 /**
- * Validate save data structure
- * @param {Object} saveData - The save data to validate
  * @returns {{ valid: boolean, errors: string[] }}
  */
 export function validateSaveData(saveData) {
     const errors = [];
 
-    // Check top-level structure
     if (!saveData) {
         errors.push('Save data is null or undefined');
         return { valid: false, errors };
@@ -311,12 +296,10 @@ export function validateSaveData(saveData) {
         }
     }
 
-    // Validate heroes array
     if (saveData.state.heroes && !Array.isArray(saveData.state.heroes)) {
         errors.push('state.heroes must be an array');
     }
 
-    // Validate inventory structure
     if (saveData.state.inventory) {
         if (typeof saveData.state.inventory.items !== 'object') {
             errors.push('state.inventory.items must be an object');
@@ -326,7 +309,7 @@ export function validateSaveData(saveData) {
         }
     }
 
-    // Deliberately no deep board check: `migrateState` now backfills a
+    // Deliberately no deep board check: `migrateState` backfills a
     // section's missing fields before this runs, so a shape check here could
     // never fire.
 
@@ -336,10 +319,6 @@ export function validateSaveData(saveData) {
     };
 }
 
-/**
- * Create a fresh initial state with current timestamp
- * @returns {Object} New game state
- */
 export function createInitialState() {
     const state = structuredClone(INITIAL_STATE);
     state.meta.createdAt = Date.now();
