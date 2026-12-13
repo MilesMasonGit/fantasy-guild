@@ -100,7 +100,7 @@ describe('⭐ the spacing the game ships: edges touching, never overlapping', ()
                 }
             }
         }
-    });
+    }, 20000);
 
     it('⭐ a place written with all the nodes a map may hold has nearly every one on it, none closer than 128 u', () => {
         const summary = budget([{

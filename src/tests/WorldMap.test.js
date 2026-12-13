@@ -139,7 +139,7 @@ describe('the map\'s geometry and looks (pure)', () => {
         expect(ropeRing(0, openTo(1), 0)).toBe(0);
     });
 
-    it('⭐ three looks: settled in full colour, in reach (on the frontier, paid for or not, its ring open or not) in half colour, any other in the off grey', () => {
+    it('⭐ three looks: settled in full colour, in reach (on the frontier in an open ring, paid for or not) in half colour, a frontier place behind an unbought ring star and any other in the off grey', () => {
         const met = { met: true };
         const short = { met: false };
         expect(Object.values(CELL_LOOK).sort()).toEqual(['grey', 'reach', 'settled']);
@@ -147,8 +147,9 @@ describe('the map\'s geometry and looks (pure)', () => {
         expect(cellLook({ state: CELL_STATE.FRONTIER, price: met })).toBe(CELL_LOOK.REACH);
         // Half colour means in reach, not affordable: the price does not grey a place beside the guild's land.
         expect(cellLook({ state: CELL_STATE.FRONTIER, price: short })).toBe(CELL_LOOK.REACH);
-        // Nor does a ring the guild may not settle yet (the Hall's ring stars): the hover says what is missing.
-        expect(cellLook({ state: CELL_STATE.FRONTIER, price: short, lock: { ring: 2, stars: [] } })).toBe(CELL_LOOK.REACH);
+        expect(cellLook({ state: CELL_STATE.FRONTIER, price: short, lock: null })).toBe(CELL_LOOK.REACH);
+        // A ring the guild may not settle yet (the Hall's ring stars) stays grey until the star is bought.
+        expect(cellLook({ state: CELL_STATE.FRONTIER, price: met, lock: { ring: 2, stars: [] } })).toBe(CELL_LOOK.GREY);
         expect(cellLook({ state: CELL_STATE.BEYOND, price: met })).toBe(CELL_LOOK.GREY);
         expect(LOOK_FILTER[CELL_LOOK.SETTLED]).toBe('none');
         expect(LOOK_FILTER[CELL_LOOK.REACH]).toBe(HALF_COLOUR);

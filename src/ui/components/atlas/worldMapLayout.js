@@ -90,14 +90,15 @@ export const LOOK_FILTER = Object.freeze({
 
 /**
  * How a cell looks. Settled: full colour. On the frontier (beside a settled cell): in reach, in half
- * colour, whether or not the guild can pay its price or may settle its ring yet; the hover says what
- * is missing. Anything else: the off grey.
+ * colour, whether or not the guild can pay its price yet; the hover says what is missing. A frontier
+ * place whose ring still waits for a Guild Hall ring star (`cell.lock`, the same signal the hover
+ * note reads) stays grey until the star is bought. Anything else: the off grey.
  *
- * @param {{ state: string }} cell
+ * @param {{ state: string, lock?: object | null }} cell
  */
 export function cellLook(cell) {
     if (cell.state === CELL_STATE.SETTLED) return CELL_LOOK.SETTLED;
-    if (cell.state === CELL_STATE.FRONTIER) return CELL_LOOK.REACH;
+    if (cell.state === CELL_STATE.FRONTIER) return cell.lock ? CELL_LOOK.GREY : CELL_LOOK.REACH;
     return CELL_LOOK.GREY;
 }
 

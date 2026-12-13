@@ -507,7 +507,9 @@ const ShopCardBody = memo(function ShopCardBody({ item, chosen, ok, onPick, held
 const PriceGrid = ({ price }) => {
     const { lines, hidden } = shownPrice(price);
     return (
-        <div data-shop-price className="flex flex-col gap-1 min-h-0">
+        // A hovered sprite doubles about its centre, 16 px out each side, but sits 15 px in from the
+        // card's clipping edge (card padding 8, bar edge 1, bar padding 6): growing from 15 px keeps it whole.
+        <div data-shop-price className="flex flex-col gap-1 min-h-0 [&_[data-item-bar-sprite]]:origin-[15px_50%]">
             {lines.map(p => <ItemCostLine key={p.itemId} itemId={p.itemId} need={p.need} have={p.have} wrap={false} />)}
             {hidden.length > 0 && <MorePill lines={hidden} />}
         </div>

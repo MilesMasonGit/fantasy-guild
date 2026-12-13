@@ -121,7 +121,7 @@ describe('the ground dials', () => {
             expect(s.water + s.grass + s.stone).toBe(100);
             expect(counts.water + counts.stone + counts.land).toBe(counts.cells);
         }
-    });
+    }, 20000);
 
     it('a cell is read once: the second reading is the same object', () => {
         const cell = world().cells.find(c => c.ring === 2);

@@ -614,6 +614,13 @@ describe('Shop layout', () => {
         expect(view.container.querySelectorAll('[data-shop-price] [data-cost-line="item"]').length).toBeGreaterThan(0);
     });
 
+    it('a hovered price sprite grows from 15 px in, so the card\'s clipping edge never cuts it', () => {
+        const view = mountDrawer();
+        const price = view.container.querySelector('[data-shop-price]');
+        expect(price.className).toContain('[&_[data-item-bar-sprite]]:origin-[15px_50%]');
+        expect(price.querySelector('[data-item-bar-sprite]')).not.toBeNull();
+    });
+
     it('has arrow buttons left and right, and no visible scrollbar', () => {
         const view = mountDrawer();
         overflowList(view);
