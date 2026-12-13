@@ -71,7 +71,7 @@ const AS_F = Object.freeze({
 });
 
 /** Author-facing words, kept together for translation. */
-export const WORLD_PLAN_TEXT = Object.freeze({
+const WORLD_PLAN_TEXT = Object.freeze({
     noWedge: (materials) => `Looks like a wild origin (its work yields ${materials}), but no wedge places it and nothing makes it: give it a wedge and a ring, a way to be built, or Park it.`,
     unknownWedge: (wedge) => `Its plan puts it in the wedge "${wedge}", which the world tables do not have.`,
     priceRing: (cell, name, ring, at) => `Cell ${cell} (ring ${ring}) asks for ${name}, first had at ring ${at}: not an earlier ring.`,
@@ -539,7 +539,7 @@ export function worldChecks(plan) {
 }
 
 /** `{ min, median, max }` of numbers (the lower middle for an even count); zeros with none. */
-export function spread(values) {
+function spread(values) {
     if (!values.length) return { min: 0, median: 0, max: 0 };
     const sorted = [...values].sort((a, b) => a - b);
     return { min: sorted[0], median: sorted[Math.floor((sorted.length - 1) / 2)], max: sorted[sorted.length - 1] };

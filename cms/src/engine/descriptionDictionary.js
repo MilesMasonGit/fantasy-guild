@@ -54,7 +54,7 @@ function formatItemList(list = [], items = {}) {
  * @param {Record<string, Array>} recipePools - unused; kept so the two callers keep one signature
  * @returns {string|null}
  */
-export function getProductionClause(token, items = {}, recipePools = {}) {
+function getProductionClause(token, items = {}, recipePools = {}) {
   if (!token) return null;
 
   // ⚠️ A station gets no clause here, deliberately: station-ness is a `Works as` statement and the rules clause below already renders every statement, so a branch here would say the same thing twice. `stationSkillOf` marks the case.
@@ -79,7 +79,7 @@ export function getProductionClause(token, items = {}, recipePools = {}) {
 }
 
 /** A Token's rules, as sentences. ⚠️ There is exactly one renderer, in the game's `statementText.js`, shared by the editor row, the rules panel here and the in-game tooltip, so a description cannot disagree with an effect. */
-export function getEffectBlockClauses(token, items = {}, tool = toolNamer(), tokens = {}) {
+function getEffectBlockClauses(token, items = {}, tool = toolNamer(), tokens = {}) {
   if (!token) return [];
   return statementsOf(token).map((statement) =>
     renderStatement(statement, {
@@ -97,7 +97,7 @@ export function getEffectBlockClauses(token, items = {}, tool = toolNamer(), tok
  * @param {Record<string, object>} items
  * @returns {string|null}
  */
-export function getNeedsToolClause(token, items = {}) {
+function getNeedsToolClause(token, items = {}) {
   const need = neededToolOf(token);
   if (!need) return null;
   const phrase = toolNeedPhrase(need, items);
@@ -110,7 +110,7 @@ export function getNeedsToolClause(token, items = {}) {
  * @param {Record<string, object>} items
  * @returns {string|null}
  */
-export function getCombatLootClause(token, items = {}) {
+function getCombatLootClause(token, items = {}) {
   if (!token || derivedTokenType(token) !== 'enemy') return null;
   // ⚠️ Enemy drops live at `config.outputs`; neither `token.drops` nor a top-level `token.outputs` exists.
   const drops = token.config?.outputs || [];
@@ -125,7 +125,7 @@ export function getCombatLootClause(token, items = {}) {
  * @param {object} token
  * @returns {Array<string>}
  */
-export function getTraitClauses(token) {
+function getTraitClauses(token) {
   if (!token) return [];
   const clauses = [];
 
@@ -140,7 +140,7 @@ export function getTraitClauses(token) {
 }
 
 /** A camp's clause: what the heroes sent to it work, and how far it reaches (the one standard reach). Empty for a Token that is not a camp. */
-export function getCampClause(token) {
+function getCampClause(token) {
   const camp = campOf(token);
   if (!camp) return '';
   if (isWarCampBlock(camp)) return `A War Camp: heroes sent here fight every enemy within ${STANDARD_REACH_U} u, one at a time, each in their own style.`;
@@ -149,7 +149,7 @@ export function getCampClause(token) {
 }
 
 /** A shrine's clause: its rules hold only while offerings keep it lit. Empty for a Token that is not a shrine. */
-export function getShrineClause(token) {
+function getShrineClause(token) {
   if (!shrineOf(token)) return '';
   return 'A shrine: its blessing holds only while it is lit, and each offering a Faith hero makes keeps it lit longer.';
 }

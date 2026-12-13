@@ -7,7 +7,7 @@
  * Pure; `changePacks.js` checks the block with the rest of the pack.
  */
 
-export const STAGE_MOVES = Object.freeze(['faster', 'slower']);
+const STAGE_MOVES = Object.freeze(['faster', 'slower']);
 
 const isPlainObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 

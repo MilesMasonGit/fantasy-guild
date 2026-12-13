@@ -58,7 +58,7 @@ export function xpPerCycle(level, purpose, cycleTimeMs, dials = DEFAULT_DIALS) {
  * What XP a cycle is divided by: with the rulebook on, the optimized boost factor at `level` (BALANCE_RULES section 1: the curve is the boosted player's), from the plan's Ledger settings that Recalculate hands in as `ledgerSettings`; 1 with it off.
  * ⚠️ The rulebook pays the plain rate at the required level otherwise: no midpoint to the skill's next unlock, no trimming of the cycle to whole XP (the balancer's solver does those, and a balancing pack pins its numbers).
  */
-export function boostFactorOf(level, dials = DEFAULT_DIALS) {
+function boostFactorOf(level, dials = DEFAULT_DIALS) {
     if (dials?.rulebook !== true) return 1;
     const factor = optimizedBoostFactor(level, dials.ledgerSettings || undefined);
     return Number.isFinite(factor) && factor > 0 ? factor : 1;

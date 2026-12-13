@@ -255,7 +255,7 @@ export const SKILLS = Object.values(GAME_SKILLS).map(({ id, name, layer }) => ({
  * The skill layers, in the order the game declares them, with the words a designer sees. `SKILLS` is already in this order, so nothing is re-sorted; these are the group headings that make the order visible.
  * ⚠️ Derived from the game's layer list: `skillsByLayer` drops any layer without a heading, so a hand-typed list emptied every picker the moment the game renamed its layers.
  */
-export const SKILL_LAYER_LABELS = Object.freeze(
+const SKILL_LAYER_LABELS = Object.freeze(
   Object.values(GAME_SKILL_CATEGORIES).map(({ id, name, hint }) => [id, hint ? `${name} — ${hint}` : name]),
 );
 

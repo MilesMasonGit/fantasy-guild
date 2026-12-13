@@ -247,7 +247,7 @@ function countPhrase(lists) {
 }
 
 /** `renamed Oak Wood to Oak Logs, renamed ...`, or '' when nothing was renamed. */
-export function renamedPhrase(diff) {
+function renamedPhrase(diff) {
   const pairs = Object.values(diff?.renamed || {}).flat();
   return pairs.map((r) => `renamed ${r.name} to ${r.toName}`).join(', ');
 }

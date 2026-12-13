@@ -21,7 +21,7 @@ const DROP_FILE = /^[A-Za-z0-9][A-Za-z0-9 _.-]*\.(json|hex)$/i;
  * The absolute path of `file` inside `dir`, or null when `file` is not a plain drop-file name
  * (a path, a `..`, another extension). ⚠️ The only gate between a request and the disk.
  */
-export function dropFilePath(dir, file) {
+function dropFilePath(dir, file) {
   if (typeof file !== 'string' || !DROP_FILE.test(file) || file.includes('..')) return null;
   const root = path.resolve(dir);
   const full = path.resolve(root, file);
@@ -41,7 +41,7 @@ function normaliseColors(list) {
 }
 
 /** Parse one drop file's text into `{ name, colors, group }`, or `{ error }`. */
-export function parseDropFile(file, text) {
+function parseDropFile(file, text) {
   if (/\.hex$/i.test(file)) {
     const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
     const colors = normaliseColors(lines);

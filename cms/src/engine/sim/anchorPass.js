@@ -6,7 +6,7 @@ import { makeRow, SEVERITY } from './rows.js';
 import { makeRefusal } from './refusals.js';
 
 /** Where a rarity sits on the ladder; lower is commoner. `TOKEN_RARITIES` is imported from the game because the array order is the tier order. A source with no rarity (every Recipe) ranks as common, so a Recipe loses to a Token only through the Token-before-Recipe tie-break. */
-export function rarityRank(entity) {
+function rarityRank(entity) {
     const index = TOKEN_RARITIES.indexOf(entity?.rarity);
     return index === -1 ? 0 : index;
 }
@@ -25,7 +25,7 @@ function candidateLevel(candidate) {
 }
 
 /** The election comparator: level, rarity, kind, then id. The id comparison makes indistinguishable candidates elect the same one, so re-runs are byte-identical. */
-export function compareCandidates(a, b) {
+function compareCandidates(a, b) {
     const level = candidateLevel(a) - candidateLevel(b);
     if (level !== 0 && !Number.isNaN(level)) return level;
     const rarity = rarityRank(a.entity) - rarityRank(b.entity);

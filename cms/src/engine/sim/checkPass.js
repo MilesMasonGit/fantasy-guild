@@ -24,7 +24,7 @@ export function guardStride(dials = DEFAULT_DIALS) {
 }
 
 /** The top of the skill range the guard walks. */
-export const GUARD_MAX_LEVEL = 99;
+const GUARD_MAX_LEVEL = 99;
 
 /**
  * Where the earn curve stops compounding and flattens.

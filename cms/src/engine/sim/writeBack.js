@@ -43,8 +43,8 @@ export const RETIRED_TOKEN_FIELDS = Object.freeze(['xp', 'charges', 'recipePool'
  * * `water`: the water kinds a spot landed on and a pool held for; all water is water now, and the
  *   game reads the list and ignores it (`fishingSpots.js`, `catchPools.js`).
  */
-export const RETIRED_SPOT_FIELDS = Object.freeze(['water']);
-export const RETIRED_POOL_FIELDS = Object.freeze(['water']);
+const RETIRED_SPOT_FIELDS = Object.freeze(['water']);
+const RETIRED_POOL_FIELDS = Object.freeze(['water']);
 
 /** A copy of `record` without `fields`; the original when it had none of them. */
 function without(record, fields) {

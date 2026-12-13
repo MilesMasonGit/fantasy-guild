@@ -17,7 +17,7 @@ import { RENAME_KINDS, RENAMES_FILE, emptyRenames, normaliseRenames, renameCount
  * Pure.
  */
 
-export { RENAME_KINDS, RENAMES_FILE, emptyRenames, renameCount };
+export { RENAMES_FILE, emptyRenames, renameCount };
 
 /** The key the record rides under among the files a Sync builds; the server merges it into {@link RENAMES_FILE}. */
 export const RENAMES_SYNC_KEY = '__renames__';

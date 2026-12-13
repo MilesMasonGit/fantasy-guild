@@ -19,7 +19,7 @@ const readJson = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 const readIf = (file, fallback) => (fs.existsSync(file) ? readJson(file) : fallback);
 
 /** The plan file, or null when there is none. */
-export function readPlanFile(planRoot) {
+function readPlanFile(planRoot) {
     const file = path.join(planRoot, PLAN_FILE);
     return fs.existsSync(file) ? readJson(file) : null;
 }
@@ -75,7 +75,7 @@ export function loadGameData({ dataRoot, planRoot }) {
  * The files are already written by the time this runs. A missing git, a detached HEAD, a hook that
  * rejects the commit: every failure path resolves, and the caller reports what happened.
  */
-export function commitSync(projectRoot, counts, paths) {
+function commitSync(projectRoot, counts, paths) {
     const run = (args) =>
         new Promise((resolve) => {
             execFile('git', args, { cwd: projectRoot }, (err, stdout, stderr) =>
@@ -114,7 +114,7 @@ export function commitSync(projectRoot, counts, paths) {
 }
 
 /** The branch checked out in `projectRoot` (`HEAD` when detached), or null when git cannot say. */
-export function readBranch(projectRoot) {
+function readBranch(projectRoot) {
     return new Promise((resolve) => {
         execFile('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { cwd: projectRoot }, (err, stdout) =>
             resolve(err ? null : (stdout || '').trim() || null)
@@ -123,7 +123,7 @@ export function readBranch(projectRoot) {
 }
 
 /** The one branch content is synced on (the owner's rule): content commits on other branches ride into code merges. */
-export const SYNC_BRANCH = 'main';
+const SYNC_BRANCH = 'main';
 
 /** What went in, by kind, so the commit message says what changed rather than just "sync". */
 export function syncCounts(files, plan) {

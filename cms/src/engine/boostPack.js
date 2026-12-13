@@ -88,8 +88,8 @@ const AXIS = Object.freeze({
     BONUS_DROP: { kind: 'finds', bucket: null, sign: 1, label: 'bonus drop' },
 });
 
-export const KIND_TEXT = Object.freeze({ speed: 'speed', regrow: 'regrowth', xp: 'XP', yield: 'yield', rare: 'rare finds', coin: 'coins', finds: 'bonus drops' });
-export const SOURCE_TEXT = Object.freeze({ building: 'a placed building', camp: 'a camp variant', station: 'a station\'s own upgrade', perk: 'a skill perk', hall: 'a Guild Hall star', consumable: 'the one consumable' });
+const KIND_TEXT = Object.freeze({ speed: 'speed', regrow: 'regrowth', xp: 'XP', yield: 'yield', rare: 'rare finds', coin: 'coins', finds: 'bonus drops' });
+const SOURCE_TEXT = Object.freeze({ building: 'a placed building', camp: 'a camp variant', station: 'a station\'s own upgrade', perk: 'a skill perk', hall: 'a Guild Hall star', consumable: 'the one consumable' });
 
 const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 const list = (v) => (Array.isArray(v) ? v.filter(Boolean) : []);

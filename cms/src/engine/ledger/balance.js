@@ -86,7 +86,7 @@ const MAX_SETTLE_LEVEL = 99;
 /** A ring's coins suggested for a way out rise at most this many times. */
 const MAX_COIN_FACTOR = 100;
 /** An XP proposal moves a source at most this many times either way from its authored number. */
-export const MAX_XP_FACTOR = 20;
+const MAX_XP_FACTOR = 20;
 /** A time is never cut below a second. */
 const MIN_TIME_MS = 1000;
 /** Rounds of the passes: each re-reads the pace the last left. */
@@ -171,7 +171,7 @@ function evaluate(content, settings) {
  * information (`content`), the walls at the curve's player, the long waits for one unlock, and the boosts over
  * their targets. Plain data.
  */
-export function balanceSummary({ pace, ledger }) {
+function balanceSummary({ pace, ledger }) {
     const settings = pace.settings;
     const name = (key) => ledger.world.names.get(key) ?? parseKey(key).id;
     const tol = settings.tolerancePct;

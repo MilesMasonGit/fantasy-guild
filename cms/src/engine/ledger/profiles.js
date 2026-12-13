@@ -107,7 +107,7 @@ const RARE_FIND_KIND = Object.freeze({ [BOOST_KIND.CONSUMABLE]: BOOST_KIND.RARE_
 export const RARE_FIND_KINDS = Object.freeze(new Set(Object.values(RARE_FIND_KIND)));
 
 /** Whether a rate's factor (`rates.js`) moves rare finds and nothing else: Lucky alone. */
-export function isRareFindFactor(factor) {
+function isRareFindFactor(factor) {
     const axes = list(factor?.axes);
     return axes.length > 0 && axes.every(a => a === EFFECT_TYPES.LUCKY);
 }
@@ -150,7 +150,7 @@ function allowanceOf(book, id) {
  * `nodes` and `spawners`: a node of a spawner's family comes only by its spawner's allowance, so a
  * site worked from one counts each spawner's whole allowance (owner, 2026-11-26); fights take no camp.
  */
-export function campNodesOf(book, ctx, { nodes, spawners }) {
+function campNodesOf(book, ctx, { nodes, spawners }) {
     if (ctx?.family && ctx.kind !== WORK.FIGHT) return { nodes: spawners * allowanceOf(book, ctx.family), spawners };
     return { nodes, spawners: 0 };
 }
@@ -195,7 +195,7 @@ const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v)
 const list = (v) => (Array.isArray(v) ? v.filter(Boolean) : []);
 
 /** A boost's factor id, as `rates.js` names it (`support:token_copper_mine`). */
-export function factorId(kind, id) {
+function factorId(kind, id) {
     const prefix = kind === BOOST_KIND.SUPPORT ? FACTOR.SUPPORT : kind === BOOST_KIND.CONSUMABLE ? FACTOR.CONSUMABLE
         : kind === BOOST_KIND.TOOL ? FACTOR.TOOL : kind === BOOST_KIND.GEAR ? FACTOR.GEAR : kind;
     return `${prefix}:${id}`;

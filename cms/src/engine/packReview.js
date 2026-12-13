@@ -18,7 +18,7 @@ export function emptySession() {
     return { entries: {} };
 }
 
-export function entryState(session, index) {
+function entryState(session, index) {
     return { decision: 'pending', appliedEarly: false, before: null, forced: false, ...(session?.entries?.[index] || {}) };
 }
 

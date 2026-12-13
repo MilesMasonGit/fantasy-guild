@@ -18,7 +18,7 @@ export function workspaceSnapshot(workspace) {
 }
 
 /** Each skill's days to 99 at the layout the workspace's pace does not time: a second pace, so a job. */
-export function workspaceOtherLayoutDays(workspace) {
+function workspaceOtherLayoutDays(workspace) {
     return workspacePace(workspace).otherLayoutPace().layoutDays();
 }
 

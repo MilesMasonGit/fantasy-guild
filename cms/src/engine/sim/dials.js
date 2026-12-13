@@ -7,10 +7,10 @@
 import { worthAnHourAt, goodsTilt } from '../balanceRules.js';
 
 /** The dials the rulebook owns: with `rulebook` on, `normaliseDials` drops them, so a dial set stored before cannot bring the old curves back. */
-export const RULEBOOK_CURVE_DIALS = Object.freeze(['gphPins', 'xphPins', 'purposeGoldFactors', 'purposeXpFactors']);
+const RULEBOOK_CURVE_DIALS = Object.freeze(['gphPins', 'xphPins', 'purposeGoldFactors', 'purposeXpFactors']);
 
 /** Gold per hour, as pinned points: the developer edits ten pins, not 99 cells. A flat 7.5%/level compounding to level 70, then 2%/level to 99. It is what a worker earns on content at its required level; a skill level adds no work speed. */
-export const GPH_PINS = Object.freeze({
+const GPH_PINS = Object.freeze({
     1: 1200,
     10: 2300,
     20: 4750,
@@ -42,14 +42,14 @@ export const XPH_PINS = Object.freeze({
 });
 
 /** What the Purpose tag is worth in gold. This factor is the only thing that makes the Purpose tag economically real: under value-absorbs-yield, an IPH firehose and a GPH treasure would earn identically if their targets matched. */
-export const PURPOSE_GOLD_FACTORS = Object.freeze({
+const PURPOSE_GOLD_FACTORS = Object.freeze({
     gph: 1.0,
     iph: 0.35,
     xph: 0.10,
 });
 
 /** Tolerance around the target, bracketed by the anchor's level. Integer gold forces the band wide where values are small. */
-export const TOLERANCE_BRACKETS = Object.freeze([
+const TOLERANCE_BRACKETS = Object.freeze([
     Object.freeze({ maxLevel: 10, band: 0.25 }),
     Object.freeze({ maxLevel: 30, band: 0.15 }),
     Object.freeze({ maxLevel: Infinity, band: 0.10 }),

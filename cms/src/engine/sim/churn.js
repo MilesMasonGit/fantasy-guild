@@ -10,7 +10,7 @@ import { isRefusal } from './refusals.js';
 const MOVER_LIMIT = 5;
 
 /** A refusal's identity across runs: the same complaint about the same thing. */
-export function refusalKey(row) {
+function refusalKey(row) {
     return `${row.code}|${row.entityId ?? ''}|${row.itemId ?? ''}`;
 }
 

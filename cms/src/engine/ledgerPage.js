@@ -9,7 +9,7 @@ import { planOf } from '../../../src/systems/progression/ledger/plan.js';
  */
 
 /** Words for how a thing spends an entry, by the rule that spends it. */
-export const USE_TEXT = Object.freeze({
+const USE_TEXT = Object.freeze({
     [HOW.CRAFT]: 'an ingredient of',
     [HOW.STATION]: 'an ingredient of',
     [HOW.BUILD]: 'built into',
@@ -26,7 +26,7 @@ export const USE_TEXT = Object.freeze({
 const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /** A record from the workspace by its entry key, or null. */
-export function recordOf(state, key) {
+function recordOf(state, key) {
     const { kind, id } = parseKey(key);
     if (kind === 'item') return state.items?.[id] ?? null;
     if (kind === 'token') return state.tokens?.[id] ?? null;

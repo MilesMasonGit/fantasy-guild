@@ -27,10 +27,10 @@ import { boostBudgetAt, DEFAULT_LEDGER_SETTINGS } from './ledger/settings.js';
 export const LEVELS_TO_DOUBLE = 20;
 
 /** XP an hour at level 1: level 1's 83 XP in 3 minutes. */
-export const XP_AN_HOUR_AT_LEVEL_1 = 1660;
+const XP_AN_HOUR_AT_LEVEL_1 = 1660;
 
 /** Gold an hour at level 1. */
-export const WORTH_AN_HOUR_AT_LEVEL_1 = 1200;
+const WORTH_AN_HOUR_AT_LEVEL_1 = 1200;
 
 /**
  * The rest rule (section 2, owner 2026-11-26): a node gives about 15 s of work, then is back in about
@@ -51,8 +51,8 @@ export function restRuleBusyShare() {
 }
 
 /** The levels the curves run over; outside them a curve holds its end value. */
-export const FIRST_LEVEL = 1;
-export const TOP_LEVEL = 99;
+const FIRST_LEVEL = 1;
+const TOP_LEVEL = 99;
 
 /**
  * The purpose tilt, by the simulator's Purpose tag: `xph` is training work, `iph` balanced, `gph`
@@ -71,7 +71,7 @@ function curveLevel(level) {
 }
 
 /** How many times level L's rate is level 1's: 2 every {@link LEVELS_TO_DOUBLE} levels. */
-export function doublingFactor(level) {
+function doublingFactor(level) {
     return 2 ** ((curveLevel(level) - FIRST_LEVEL) / LEVELS_TO_DOUBLE);
 }
 

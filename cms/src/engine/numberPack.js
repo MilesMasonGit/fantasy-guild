@@ -39,7 +39,7 @@ const pinOutputs = (sim) => ({ ...(sim || {}), outputsPinned: true });
 const wroteOutputs = (got, outputs, current) => Boolean(got.outputs) || outputs.length !== (Array.isArray(current) ? current.length : 0);
 
 /** A work potion's batch (BALANCE_RULES section 5): a drink or a work potion lasts 25 work cycles and a craft makes 5. */
-export const WORK_POTIONS_A_CRAFT = 5;
+const WORK_POTIONS_A_CRAFT = 5;
 
 /**
  * What one craft makes, by the owner's counts (BALANCE_RULES section 3): the solver's `makes`
@@ -122,7 +122,7 @@ function splitOutputs(split, workspace) {
 const splitOf = (record) => (Array.isArray(record?.plan?.split) && record.plan.split.length ? record.plan.split : null);
 
 /** Every Planned item, Token and recipe of the workspace, as `{ kind, id, record }`. */
-export function plannedEntries(workspace) {
+function plannedEntries(workspace) {
     const out = [];
     for (const [id, record] of Object.entries(workspace?.items || {})) if (isPlanned(record)) out.push({ kind: 'item', id, record });
     for (const [id, record] of Object.entries(workspace?.tokens || {})) if (isPlanned(record)) out.push({ kind: 'token', id, record });
@@ -404,7 +404,7 @@ export function writeNumberPack(workspace, rows, { id, createdAt = new Date().to
  * `toCms` every catalogue id to its CMS id, staged or live (an ingredient's id is its id either way),
  * and `toCatalogue` each Live CMS id to the catalogue ids that map to it.
  */
-export function liveIdMap(idMap) {
+function liveIdMap(idMap) {
     const ids = idMap?.ids;
     if (!ids || typeof ids !== 'object') throw new Error('The id map holds no ids: expected { "ids": { <catalogue id>: { "cms": ..., "how": ... } } }.');
     const toCms = new Map();
@@ -434,8 +434,8 @@ const isSure = (o) => (o?.chance ?? 100) >= 100;
  * * `NUMBERED_AS_THEY_ARE`: Live recipes whose ingredients differ from the catalogue's on purpose
  *   (the two fishing rods): their level, time and XP are written, their ingredients left alone.
  */
-export const TIMED_BY_INPUT = Object.freeze(['bait']);
-export const NUMBERED_AS_THEY_ARE = Object.freeze(['fishing_rod', 'fine_fishing_rod']);
+const TIMED_BY_INPUT = Object.freeze(['bait']);
+const NUMBERED_AS_THEY_ARE = Object.freeze(['fishing_rod', 'fine_fishing_rod']);
 
 /**
  * A Live record's things against the catalogue's (`want`, CMS ids): every thing the catalogue says

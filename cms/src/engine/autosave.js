@@ -5,7 +5,7 @@
  * read this copy to see the owner's unsynced work (`cms/incoming/README.md`).
  */
 
-export const AUTOSAVE_EVERY_MS = 3 * 60 * 1000;
+const AUTOSAVE_EVERY_MS = 3 * 60 * 1000;
 const COLLECTIONS = ['items', 'tokens', 'effects', 'recipePools', 'starterCamp', 'skillPerks', 'hallConstellations', 'hallStars', 'world', 'events', 'masteryLadder'];
 
 /** `autosave_2026-10-20T15-04-05-123Z`: sorts by time, and the server's name filter keeps it intact. */

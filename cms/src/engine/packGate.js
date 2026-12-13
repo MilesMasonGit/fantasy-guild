@@ -125,7 +125,7 @@ export function runGate(workspace, pack, snapshot, { at = new Date().toISOString
 }
 
 /** The gate in a few plain words, for the top of the review and the CLI. */
-export function summaryOf(judged, diff) {
+function summaryOf(judged, diff) {
     const parts = [];
     const moved = diff.moved.filter((m) => m.change === 'earlier' || m.change === 'later').length;
     const fresh = diff.moved.filter((m) => m.change === 'new').length;

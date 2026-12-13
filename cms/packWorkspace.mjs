@@ -41,7 +41,7 @@ function newestDataFile(root) {
 const when = (t) => new Date(t).toLocaleString('en-CA', { hour12: false });
 
 /** The CMS workspace on disk (`cms/workspace/workspace.json`), the owner's authoritative copy. */
-export function diskWorkspacePath(root) {
+function diskWorkspacePath(root) {
     return path.join(root, 'cms', 'workspace', WORKSPACE_FILE);
 }
 
