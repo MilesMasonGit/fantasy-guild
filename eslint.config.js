@@ -20,15 +20,13 @@ const NATIVE_TITLE_ALLOWED = [];
 
 export default [
     {
-        // Build output, dependencies, the separate CMS app (own config),
-        // and archived code that is kept for reference only.
+        // Build output, dependencies, the separate CMS app (own config) and folders that hold no game code.
         ignores: [
             'dist/**',
             'dist-perf/**',
             'dist-perf-prof/**',
             'node_modules/**',
             'cms/**',
-            'archive/**',
             'src-tauri/**',
             'public/**',
             'scripts/**',
