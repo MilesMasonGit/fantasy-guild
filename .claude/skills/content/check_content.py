@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """Reads the content catalogue and reports questions, not errors.
 
-Run from the worktree root: python .claude/skills/content/check_content.py [marks.json]
+Run from the worktree root: python .claude/skills/content/check_content.py [marks.json] [verdicts.json]
 - ids used twice, and ingredients or outputs that point at no entry
 - levels used twice in one skill's recipes
 - ingredients with no source (not made, not given, no 'from')
 - materials no recipe uses
 - entries with no art code
-With a marks file (an ArtifactData list of the board's 'marks' saved as JSON), it also
-lists locked entries, and marks whose entry no longer exists.
+With the board's collections saved as JSON (an ArtifactData list of 'marks' and of 'verdicts'),
+it also lists the locked entries (Looks right, or a lock from the old board), the Change and Cut
+notes waiting, and marks or verdicts whose entry no longer exists. The board keys them by CMS id
+(older marks by catalogue id); content_cms_ids.json turns one into the other.
 Open levels and unfinished chains are expected.
 """
-import collections, json, os, sys
+import collections, json, os, subprocess, sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 import catalogue as cat
@@ -66,15 +68,48 @@ def main():
         print()
 
     if len(sys.argv) > 1:
-        marks = json.load(open(sys.argv[1], encoding='utf-8'))
-        docs = marks.get('documents', marks) if isinstance(marks, dict) else marks
-        rows = {d.get('id') or d.get('doc_id'): d.get('data', d) for d in docs}
-        locked = sorted(by_id[i]['name'] for i, m in rows.items() if m.get('locked') and i in by_id)
-        lost = sorted(i for i in rows if i not in by_id)
-        print('Locked entries (ask the owner before changing these):')
-        print('\n'.join('  ' + n for n in locked) or '  none')
-        print('\nMarks whose entry is gone (renamed id?):')
-        print('\n'.join('  ' + n for n in lost) or '  none')
+        # The page reads an old mark by catalogue id and a verdict by CMS id: fold both onto the CMS id,
+        # and let a verdict doc win over an old lock, as the page does.
+        to_cms, to_cat = {}, {}
+        ids_path = os.path.join('docs', 'active', 'content_cms_ids.json')
+        if os.path.exists(ids_path):
+            for cid, v in json.load(open(ids_path, encoding='utf-8'))['ids'].items():
+                if v.get('cms'):
+                    to_cms[cid] = v['cms']
+                    to_cat.setdefault(v['cms'], cid)
+        rows = {}
+        for path in sys.argv[1:]:
+            got = json.load(open(path, encoding='utf-8'))
+            docs = got.get('documents', got) if isinstance(got, dict) else got
+            for d in docs:
+                key = d.get('id') or d.get('doc_id')
+                row = rows.setdefault(to_cms.get(key, key), {})
+                data = dict(d.get('data', d))
+                if 'verdict' not in data and 'verdict' in row:
+                    data.pop('locked', None)
+                row.update(data)
+        cms_ids = set()
+        common = subprocess.run(['git', 'rev-parse', '--git-common-dir'], capture_output=True, text=True).stdout.strip()
+        main_dir = os.path.dirname(os.path.abspath(common)) if common else ''
+        for f in ('items.json', 'tokens.json', 'events.json'):
+            if os.path.exists(os.path.join(main_dir, 'data', f)):
+                cms_ids |= set(json.load(open(os.path.join(main_dir, 'data', f), encoding='utf-8')))
+        plan_path = os.path.join(main_dir, 'cms', 'plan', 'plan.json')
+        if os.path.exists(plan_path):
+            for coll in json.load(open(plan_path, encoding='utf-8')).get('planned', {}).values():
+                cms_ids |= set(coll) if isinstance(coll, dict) else {r.get('id') for r in coll}
+        name = lambda k: by_id[to_cat[k]]['name'] if to_cat.get(k) in by_id else by_id[k]['name'] if k in by_id else k
+        verdict = lambda r: r.get('verdict') if 'verdict' in r else ('ok' if r.get('locked') else '')
+        waiting = lambda r, v: r.get('verdict') == v and not r.get('handled')
+        locked = sorted(name(k) for k, r in rows.items() if verdict(r) == 'ok')
+        notes = lambda v: sorted(f"{name(k)} ({k}): {r.get('note') or 'no note'}" for k, r in rows.items() if waiting(r, v))
+        lost = sorted(k for k in rows if k not in cms_ids and k not in by_id) if cms_ids else []
+        for title, items in (('Locked entries (ask the owner before changing these)', locked),
+                             ('Change it notes waiting', notes('change')), ('Cut notes waiting', notes('cut')),
+                             ('Marks or verdicts whose entry is gone (renamed id?)', lost)):
+            print(title + ':')
+            print('\n'.join('  ' + n for n in items) or '  none')
+            print()
     return 0
 
 

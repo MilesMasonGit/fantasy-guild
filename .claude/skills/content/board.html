@@ -31,6 +31,7 @@
   --check-a: #222938; --check-b: #2a3243; --darkmetal: #8a83b0; color-scheme: dark }
 
 * { box-sizing: border-box }
+[hidden] { display: none !important }
 body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 14px; line-height: 1.45;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 48px }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg) }
@@ -121,8 +122,9 @@ section.shelf { padding-top: 22px }
 .alist { display: flex; flex-direction: column; gap: 6px }
 .arow { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; cursor: pointer }
 .arow:hover { border-color: var(--muted) }
-.arow .thumb { grid-row: span 3 }
-.arow .acts { grid-row: span 3; display: flex; gap: 8px; align-items: center }
+.arow > .thumb { grid-column: 1; grid-row: 1 / span 3 }
+.arow > .name, .arow > .line2 { grid-column: 2 }
+.arow .acts { grid-column: 3; grid-row: 1 / span 3; display: flex; gap: 8px; align-items: center }
 .arow.done { opacity: .55 }
 .arow .fieldlook { display: inline-flex; gap: 4px; align-items: center }
 .arow .fieldlook .thumb { width: 28px; height: 28px; grid-row: auto } .arow .fieldlook .thumb img { width: 24px; height: 24px } .arow .fieldlook .thumb.blank::after { content: "" }
@@ -136,6 +138,7 @@ table.prog { border-collapse: collapse; width: 100%; margin-top: 16px; font-size
 .prog tfoot td { font-weight: 700 }
 .bar { display: inline-block; width: 120px; height: 8px; background: var(--sunk); border-radius: 4px; overflow: hidden; vertical-align: middle; margin-right: 8px }
 .bar span { display: block; height: 100%; background: var(--ok) }
+.prog td.rv { text-align: left } .prog td.rv b { display: inline-block; min-width: 9ch; text-align: right; font-weight: inherit }
 .prog .c-change { color: var(--change); font-weight: 600 } .prog .c-cut { color: var(--cut); font-weight: 600 }
 
 aside.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(460px, 100%); background: var(--surface); border-left: 1px solid var(--line); z-index: 20;
@@ -163,7 +166,7 @@ dd { margin: 0; min-width: 0; overflow-wrap: anywhere }
 .inl { font: inherit; font-size: 13px; border: 0; background: none; color: var(--locked); padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px }
 .note { font-size: 12px; color: var(--muted); margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px }
 .proto { font-size: 12px; color: var(--muted); border: 1px dashed var(--line); border-radius: 6px; padding: 8px 12px; margin-top: 16px; max-width: 90ch }
-@media (max-width: 520px) { .tally button { min-width: calc(50% - 4px) } .grid { grid-template-columns: 1fr } h1 { font-size: 24px } .arow { grid-template-columns: 56px minmax(0, 1fr) } .arow .acts { grid-column: 1 / -1; grid-row: auto } }
+@media (max-width: 520px) { .rail { position: static } .tally button { min-width: calc(50% - 4px) } .grid { grid-template-columns: 1fr } h1 { font-size: 24px } .arow { grid-template-columns: 56px minmax(0, 1fr) } .arow .acts { grid-column: 2; grid-row: auto } }
 @media (prefers-reduced-motion: no-preference) { .card, .arow { transition: border-color .12s } }
 </style>
 
@@ -413,7 +416,7 @@ function renderArt() {
   const inGame = list.filter(e => e.inGame), plan = list.filter(e => !e.inGame);
   const head = (k, t, rows) => `<section class="shelf" data-art="${k}"><h2>${t}</h2><p class="meta">${artMeta(rows)}</p><div class="alist"></div></section>`;
   const rows = [];
-  if (inGame.length) rows.push({ head: head("in", "Already in the game, with a stand-in", inGame) }, ...inGame);
+  if (inGame.length) rows.push({ head: head("in", "Already in the game", inGame) }, ...inGame);
   if (plan.length) rows.push({ head: head("plan", "Planned", plan) }, ...plan);
   lazy(main, rows, artRow);
 }
@@ -432,7 +435,7 @@ function counts(list) {
 function renderProgress() {
   const rows = state.skills.map(s => [s, counts(state.data.filter(e => e.skill === s.id))]).filter(([, c]) => c.n);
   const tot = counts(state.data);
-  const tr = (label, c, attr) => `<tr ${attr}><td>${label}</td><td>${c.n}</td><td><span class="bar"><span style="width:${c.n ? c.done / c.n * 100 : 0}%"></span></span>${c.done} / ${c.n}</td>
+  const tr = (label, c, attr) => `<tr ${attr}><td>${label}</td><td>${c.n}</td><td class="rv"><span class="bar"><span style="width:${c.n ? c.done / c.n * 100 : 0}%"></span></span><b>${c.done} / ${c.n}</b></td>
     <td>${c.ok}</td><td class="${c.change ? "c-change" : ""}">${c.change}</td><td class="${c.cut ? "c-cut" : ""}">${c.cut}</td><td>${c.n - c.done}</td><td>${c.art}</td><td>${c.planned}</td></tr>`;
   $("main").innerHTML = `<table class="prog"><thead><tr><th>Skill</th><th>Entries</th><th>Reviewed</th><th>Looks right</th><th>Change it waiting</th><th>Cut waiting</th><th>Not reviewed</th><th>Needs art</th><th>Planned</th></tr></thead>
     <tbody>${rows.map(([s, c]) => tr(esc(s.name), c, `data-skill="${esc(s.id)}" tabindex="0"`)).join("")}</tbody>

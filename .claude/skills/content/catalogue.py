@@ -2,10 +2,11 @@
 
 The catalogue is the one copy of every planned item, Token, building and event
 (owner, 2026-11-18). Chain pages keep the rulings; the Guild Art Board is built
-from this file by build_board.py. One entry per line, so a diff shows what moved.
+from the CMS data on main and takes only the art codes from here, through
+content_cms_ids.json. One entry per line, so a diff shows what moved.
 
 Entry fields (only id, name, category, skill and level are always there):
-  id        stable key; never change it, even on a rename (the board's locks hang on it)
+  id        stable key; never change it, even on a rename (content_cms_ids.json and old board locks hang on it)
   name      what the player sees
   category  item | token | building | event
   type      the kind in the page's words (Melee weapon, food, Token, ...)
