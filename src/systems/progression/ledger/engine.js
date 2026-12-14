@@ -274,6 +274,11 @@ const weightOf = (entry) => (Number(entry?.weight) > 0 ? Number(entry.weight) : 
 /** An output's amount as the card reads it (`outputRange`): `{ min, max }`. */
 const amountOf = (entry) => outputRange(entry);
 
+const inputsOf = (entries) => list(entries)
+    .filter(e => text(e.itemId))
+    .map(e => ({ key: itemKey(e.itemId), quantity: Math.max(0, finite(Number(e.quantity), 1)) }));
+const needKeys = (inputs) => inputs.map(i => i.key);
+
 /**
  * A Token's rare drop table as gives, read as chance lines: each entry at its own chance (the
  * table's, before Lucky, times its share of the table's weight). None without a table.
@@ -324,91 +329,13 @@ export function isOneOff(def) {
  *   `groves` who owns which tree (`tokenConstants.groveTieOf`)
  */
 export function buildWorld(content = {}, { tierLevels = null } = {}) {
-    const library = isObject(content.effects) ? content.effects : {};
-    const allItems = keyed(content.items);
-    const allTokens = keyed(content.tokens);
-    const allRecipes = recipeList(content);
+    const ctx = ruleContext(content);
+    const {
+        library, allItems, allTokens, names, planned, items, tokens, recipes, rules, add, coinKey, coinGives, toolNeeds, noteNeed, heroToolOf
+    } = ctx;
 
-    const names = new Map();
-    const planned = new Set();
-    const items = {};
-    const tokens = {};
-    const recipes = {};
-    for (const [id, def] of Object.entries(allItems)) {
-        names.set(itemKey(id), def.name || id);
-        if (isPlanned(def)) planned.add(itemKey(id));
-        else items[id] = def;
-    }
-    for (const [id, def] of Object.entries(allTokens)) {
-        names.set(tokenKey(id), def.name || id);
-        if (isPlanned(def)) planned.add(tokenKey(id));
-        else tokens[id] = expandBearer(def, library);
-    }
-    for (const recipe of allRecipes) {
-        if (!recipe.id) continue;
-        names.set(recipeKey(recipe.id), recipe.name || recipe.id);
-        if (isPlanned(recipe)) planned.add(recipeKey(recipe.id));
-        else recipes[recipe.id] = recipe;
-    }
-
-    const rules = [];
-    const add = (rule) => rules.push({
-        needs: [], tool: null, gives: [], floor: 0, gates: [], cycleMs: null, rollMs: null, inputs: [], passive: false, oneOff: false, ...rule
-    });
-    const inputsOf = (entries) => list(entries)
-        .filter(e => text(e.itemId))
-        .map(e => ({ key: itemKey(e.itemId), quantity: Math.max(0, finite(Number(e.quantity), 1)) }));
-    const needKeys = (inputs) => inputs.map(i => i.key);
-    // Coins are a number on the guild, never banked; the coin item (its art and name) stands for them
-    // as a give, so a source of coins is a way in to it. Content without the item gives no coins.
-    const coinKey = items[COIN_ITEM_ID] ? itemKey(COIN_ITEM_ID) : null;
-    const coinGives = (coins, keep = 1) => (coinKey && coins > 0 ? [{ key: coinKey, chance: 1, perCycle: coins * keep, min: coins, max: coins }] : []);
-
-    // Tools: a need is met by holding any tool item that answers it.
-    const toolNeeds = new Map();
-    const noteNeed = (need) => {
-        const key = toolKey(need);
-        toolNeeds.set(key, need);
-        return key;
-    };
-    // ⚠️ The game asks for a tool only of a hero working a Token that names a skill: with no skill,
-    // any hero works it, tool or none (`WorkCheck.heroReason`).
-    const heroToolOf = (def) => {
-        if (!text(def?.config?.skill)) return null;
-        const need = neededToolOf(def);
-        return need ? noteNeed(need) : null;
-    };
-
-    // The Starter Camp: its Tokens, its Bank and the starter tools, and the Guild Hall that always stands.
     const camp = normaliseStarterCamp(content.starterCamp);
-    const campTokens = [...new Set((camp?.tokens || []).map(t => t.typeId))];
-    if (campTokens.length) {
-        add({ id: 'starter-camp', how: HOW.STARTER_CAMP, via: null, gives: campTokens.map(id => ({ key: tokenKey(id), chance: 1 })) });
-    }
-    const bank = Object.keys(camp?.bank || {});
-    if (bank.length) {
-        add({ id: 'starter-bank', how: HOW.STARTER_BANK, via: null, gives: bank.map(id => ({ key: itemKey(id), chance: 1 })) });
-    }
-    const starterTools = starterToolIds(items);
-    if (starterTools.length) {
-        add({ id: 'starter-tools', how: HOW.STARTER_TOOL, via: null, gives: starterTools.map(id => ({ key: itemKey(id), chance: 1 })) });
-    }
-    const hall = tokenKey(GUILD_HALL);
-    if (tokens[GUILD_HALL]) {
-        add({ id: 'guild-hall', how: HOW.HALL, via: null, gives: [{ key: hall, chance: 1 }] });
-        // The Wishing Well adds its lines (Water) to the Hall's Passive Production from its first rank.
-        // ⚠️ The one star whose Passive Production reach follows: the others' lines are not modelled.
-        const well = wishingWellOf(content.hallSky);
-        const first = well?.ranks?.[0];
-        const lines = list(first?.lines).filter(l => items[l.itemId]);
-        if (lines.length) {
-            const price = inputsOf(first.price);
-            add({
-                id: `upgrade:${well.id}`, how: HOW.UPGRADE, via: hall, needs: [hall, ...needKeys(price)], passive: true,
-                cycleMs: PASSIVE_LAP_BASE_MS, gives: lines.map(l => ({ key: itemKey(l.itemId), chance: 1, perCycle: l.quantity }))
-            });
-        }
-    }
+    starterRules(ctx, camp, content.hallSky);
 
     // A fishing spot's catches are added after the loop, the kinds that arrive by themselves first:
     // where two kinds give a fish at the same tier, the one that drifts in every few minutes is the
@@ -776,6 +703,97 @@ export function buildWorld(content = {}, { tierLevels = null } = {}) {
     for (const [key, need] of toolNeeds) names.set(key, need.kinds ? need.kinds.join(' or ') : `${need.kind} ${need.minTier}+`);
 
     return { items, tokens, recipes, rules, names, planned, worldTables: tables, ringStars, spots, rungs, ringRungs, tierLevels: levels, groves };
+}
+
+/**
+ * What every rule family of {@link buildWorld} shares: the records by key (a Planned one by name
+ * only), the rules so far and `add`, the coin give, and the tool needs the rules note.
+ */
+function ruleContext(content) {
+    const library = isObject(content.effects) ? content.effects : {};
+    const allItems = keyed(content.items);
+    const allTokens = keyed(content.tokens);
+    const allRecipes = recipeList(content);
+
+    const names = new Map();
+    const planned = new Set();
+    const items = {};
+    const tokens = {};
+    const recipes = {};
+    for (const [id, def] of Object.entries(allItems)) {
+        names.set(itemKey(id), def.name || id);
+        if (isPlanned(def)) planned.add(itemKey(id));
+        else items[id] = def;
+    }
+    for (const [id, def] of Object.entries(allTokens)) {
+        names.set(tokenKey(id), def.name || id);
+        if (isPlanned(def)) planned.add(tokenKey(id));
+        else tokens[id] = expandBearer(def, library);
+    }
+    for (const recipe of allRecipes) {
+        if (!recipe.id) continue;
+        names.set(recipeKey(recipe.id), recipe.name || recipe.id);
+        if (isPlanned(recipe)) planned.add(recipeKey(recipe.id));
+        else recipes[recipe.id] = recipe;
+    }
+
+    const rules = [];
+    const add = (rule) => rules.push({
+        needs: [], tool: null, gives: [], floor: 0, gates: [], cycleMs: null, rollMs: null, inputs: [], passive: false, oneOff: false, ...rule
+    });
+    // Coins are a number on the guild, never banked; the coin item (its art and name) stands for them
+    // as a give, so a source of coins is a way in to it. Content without the item gives no coins.
+    const coinKey = items[COIN_ITEM_ID] ? itemKey(COIN_ITEM_ID) : null;
+    const coinGives = (coins, keep = 1) => (coinKey && coins > 0 ? [{ key: coinKey, chance: 1, perCycle: coins * keep, min: coins, max: coins }] : []);
+
+    // Tools: a need is met by holding any tool item that answers it.
+    const toolNeeds = new Map();
+    const noteNeed = (need) => {
+        const key = toolKey(need);
+        toolNeeds.set(key, need);
+        return key;
+    };
+    // ⚠️ The game asks for a tool only of a hero working a Token that names a skill: with no skill,
+    // any hero works it, tool or none (`WorkCheck.heroReason`).
+    const heroToolOf = (def) => {
+        if (!text(def?.config?.skill)) return null;
+        const need = neededToolOf(def);
+        return need ? noteNeed(need) : null;
+    };
+
+    return { library, allItems, allTokens, names, planned, items, tokens, recipes, rules, add, coinKey, coinGives, toolNeeds, noteNeed, heroToolOf };
+}
+
+/** The Starter Camp: its Tokens, its Bank and the starter tools, and the Guild Hall that always stands. */
+function starterRules({ items, tokens, add }, camp, hallSky) {
+    const campTokens = [...new Set((camp?.tokens || []).map(t => t.typeId))];
+    if (campTokens.length) {
+        add({ id: 'starter-camp', how: HOW.STARTER_CAMP, via: null, gives: campTokens.map(id => ({ key: tokenKey(id), chance: 1 })) });
+    }
+    const bank = Object.keys(camp?.bank || {});
+    if (bank.length) {
+        add({ id: 'starter-bank', how: HOW.STARTER_BANK, via: null, gives: bank.map(id => ({ key: itemKey(id), chance: 1 })) });
+    }
+    const starterTools = starterToolIds(items);
+    if (starterTools.length) {
+        add({ id: 'starter-tools', how: HOW.STARTER_TOOL, via: null, gives: starterTools.map(id => ({ key: itemKey(id), chance: 1 })) });
+    }
+    const hall = tokenKey(GUILD_HALL);
+    if (tokens[GUILD_HALL]) {
+        add({ id: 'guild-hall', how: HOW.HALL, via: null, gives: [{ key: hall, chance: 1 }] });
+        // The Wishing Well adds its lines (Water) to the Hall's Passive Production from its first rank.
+        // ⚠️ The one star whose Passive Production reach follows: the others' lines are not modelled.
+        const well = wishingWellOf(hallSky);
+        const first = well?.ranks?.[0];
+        const lines = list(first?.lines).filter(l => items[l.itemId]);
+        if (lines.length) {
+            const price = inputsOf(first.price);
+            add({
+                id: `upgrade:${well.id}`, how: HOW.UPGRADE, via: hall, needs: [hall, ...needKeys(price)], passive: true,
+                cycleMs: PASSIVE_LAP_BASE_MS, gives: lines.map(l => ({ key: itemKey(l.itemId), chance: 1, perCycle: l.quantity }))
+            });
+        }
+    }
 }
 
 /** A spot pool's place in words, for its key's name: "Fishing Spot, coast". */
