@@ -112,13 +112,6 @@ export const BOARD_EVENTS = {
     CATCH_NEEDS_LEVEL: 'board:catch_needs_level',
 
     /**
-     * A hero fishing with a lure whose fish the spot lacks fished as with no lure, the lure not
-     * spent (`Fishing.catchOf`). Payload: `{ instanceId, heroId, lureId, fish }`, `fish` the lure's
-     * fish. Nothing listens to it.
-     */
-    LURE_FISH_ABSENT: 'board:lure_fish_absent',
-
-    /**
      * A Foundation finished its build and became the Token it built, in place (Farmland planted by
      * Farming included). Payload: `{ instanceId, typeId, fromTypeId, heroId }`: the new Token, what
      * it was built as, the Foundation's type, and the hero who built it.

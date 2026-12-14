@@ -1,7 +1,5 @@
 // what bites at a water: the hero's tool, their lure, their level, and the Bait a catch spends
 
-import { EventBus } from '../core/EventBus.js';
-import { BOARD_EVENTS } from './boardEvents.js';
 import { getGrid, categoryOfItem, isConsumableCategory } from '../../config/registries/equipmentConstants.js';
 import { hasCatchPools, poolForTool, poolBites, pickCatchIndex, poolsAt } from '../../config/registries/catchPools.js';
 import { neededToolOf, takesLure } from '../../config/registries/toolKinds.js';
@@ -32,8 +30,7 @@ import { overreachOf } from '../hero/doseSpecials.js';
  *   order, that the Bank still holds and that names a fish the pool holds picks that fish, at that
  *   fish's own catch time. Above the hero's Fishing level, they do not fish ({@link levelNeededOf}).
  *   It may break each catch it picks (one used up from the Bank). A lure naming no fish here is not
- *   spent: the hero fishes as with none (`BOARD_EVENTS.LURE_FISH_ABSENT` is published; nothing
- *   listens to it).
+ *   spent: the hero fishes as with none.
  * - **No lure** (and every harpoon and Trap): a weighted roll among the pool's fish the hero's level
  *   allows, the catch taking the longest catch time of those ({@link cycleMsOf}).
  * - **Bait**: a pool naming a bait spends it each catch, the fish's amount less the tool's saving
@@ -113,15 +110,15 @@ function catchTerms(c, def) {
 
 /**
  * Everything about how hero `heroId` would fish water `def` (standing as `instance`) right now,
- * drawing nothing and spending nothing: `{ tool, pool, bait, lure, catches, cycleMs, baitNeeded,
- * absent, why, level }`. `why` is null when they fish; else one of {@link WHY}, `level` the Fishing
+ * drawing nothing and spending nothing: `{ tool, pool, bait, lure, catches, cycleMs, baitNeeded, why,
+ * level }`. `why` is null when they fish; else one of {@link WHY}, `level` the Fishing
  * level they need for `WHY.LEVEL`. Null when they hold no tool it takes.
  */
 function assess(def, heroId, instance) {
     if (!hasCatchPools(def)) return null;
     const tool = toolAt(def, heroId);
     if (!tool) return null;
-    const out = { tool, pool: null, bait: null, lure: null, catches: [], cycleMs: null, baitNeeded: 0, absent: null, why: null, level: null };
+    const out = { tool, pool: null, bait: null, lure: null, catches: [], cycleMs: null, baitNeeded: 0, why: null, level: null };
     const pool = poolForTool(def, tool.kind, placeOf(instance));
     if (!poolBites(pool)) return { ...out, why: WHY.NO_POOL };
     out.pool = pool;
@@ -139,7 +136,6 @@ function assess(def, heroId, instance) {
         for (const { itemId, lure } of carriedLures(hero)) {
             const c = lure.fish.map(f => pool.catches.find(x => x.itemId === f)).find(Boolean);
             if (c) { lured = c; out.lure = itemId; break; }
-            if (!out.absent) out.absent = { lureId: itemId, fish: lure.fish };
         }
     }
     if (lured) {
@@ -298,8 +294,6 @@ export function catchOf(instanceId, def, heroId, random = Math.random) {
             InventoryManager.removeItem(a.lure, 1);
             lureBroke = true;
         }
-    } else if (a.absent) {
-        EventBus.publish(BOARD_EVENTS.LURE_FISH_ABSENT, { instanceId, heroId, lureId: a.absent.lureId, fish: [...a.absent.fish] });
     }
     return { itemId: caught.itemId, tool: a.tool.kind, bait: a.bait, baitSpent: spent, baitKept, lure: a.lure, lureBroke, xp: fishXp(getItem(caught.itemId), null) };
 }
