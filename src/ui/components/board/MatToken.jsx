@@ -147,6 +147,82 @@ const SLIDE_MS = 220;
 const SLIDE_EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
 
 /**
+ * Whether the `left`/`top` slide is switched off.
+ * A Token the player moved simply IS where they let it go. The `left`/`top` slide exists
+ * for moves the game makes (a push); on a drop it would make the Token visibly bounce over
+ * from its old spot. It is switched off from the moment a drag starts until just after it
+ * ends, which covers the drop's own re-render.
+ */
+function useSlideSkip(dragging) {
+    const [skipSlide, setSkipSlide] = React.useState(false);
+    React.useEffect(() => {
+        if (dragging) {
+            setSkipSlide(true);
+            return undefined;
+        }
+        const timer = setTimeout(() => setSkipSlide(false), SLIDE_MS + 80);
+        return () => clearTimeout(timer);
+    }, [dragging]);
+    return skipSlide;
+}
+
+/** Whether the landing hop (`gi-token-land`) is playing: for a moment after the Token lands. */
+function useLandingHop(id) {
+    const [landing, setLanding] = React.useState(false);
+    const landingTimer = React.useRef(null);
+    const land = () => {
+        setLanding(true);
+        clearTimeout(landingTimer.current);
+        landingTimer.current = setTimeout(() => setLanding(false), 400);
+    };
+    useTokenEvent(BOARD_EVENTS.TILE_CHANGED, id, (p) => {
+        if (p?.typeId) land();
+    });
+    // A refilled Token hops as it comes back, as a Token does when it lands.
+    useTokenEvent(BOARD_EVENTS.TOKEN_RESPAWNED, id, land);
+    React.useEffect(() => () => clearTimeout(landingTimer.current), []);
+    return landing;
+}
+
+/**
+ * What a Token plays on both its boxes as it comes onto the mat: a Region's arrival, a spawn's
+ * pop-out, an event's arrival. Each is read once, so a Token already on the mat never replays it.
+ */
+function useMountFx(id, artRef, overlayRef, px, py, artScale) {
+    // Arriving in a Region: out of sight until its turn, then it drops in (`fx/regionSettle.js`). A
+    // Token drawn before the arrival (the Hall) is told; one drawn after asks as it mounts.
+    const settle = () => {
+        const wait = takeSettle(id);
+        if (wait != null && isDrawn('tokenFx')) playSettle([artRef.current, overlayRef.current], wait);
+    };
+    useTokenEvent(UI_EVENTS.UI_TOKEN_FX, id, (p) => {
+        if (p?.fx === 'settle') settle();
+    });
+    React.useLayoutEffect(settle, []);   // eslint-disable-line react-hooks/exhaustive-deps
+
+    // Just spawned: pops out of its spawner and slides to its spot, on both boxes alike. Read once,
+    // at mount, so a Token already on the mat never replays it.
+    React.useLayoutEffect(() => {
+        const from = takeSpawn(id);
+        if (!from || !isDrawn('spawnMotion')) return;
+        const dx = from.x - px;
+        const dy = from.y - py;
+        if (!Number.isFinite(dx) || !Number.isFinite(dy)) return;
+        // Over the top of the spawner's picture: half its drawn size above its point.
+        const over = from.typeId ? tokenSizeFor(TOKEN_SURFACE.BOARD, from.typeId, artScale) / 2 : 0;
+        playSpawn(artRef.current, dx, dy, { unit: artScale, over });
+        playSpawn(overlayRef.current, dx, dy, { unit: artScale, over });
+    }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+
+    // An event just landed here: its arrival by kind (`fx/eventArrival.js`), read once, at mount.
+    React.useLayoutEffect(() => {
+        const kind = takeArrival(id);
+        if (!kind || !isDrawn('tokenFx')) return;
+        playEventArrival([artRef.current, overlayRef.current], kind, { unit: artScale, instanceId: id });
+    }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+/**
  * One Token on the free playmat: a circle of art at a point, drawn by its instance id.
  * - **A box at `(x - r, y - r)`, `2r` across**, where `r` is the art radius for its size
  * (`matGeometry`). A move the game makes (a push) is a CSS `left`/`top` slide; a move the
@@ -260,35 +336,8 @@ export const MatToken = React.memo(function MatToken({
         return () => Hand.setInHand(id, false);
     }, [dragging, id]);
 
-    // A Token the player moved simply IS where they let it go. The `left`/`top` slide exists
-    // for moves the game makes (a push); on a drop it would make the Token visibly bounce over
-    // from its old spot. It is switched off from the moment a drag starts until just after it
-    // ends, which covers the drop's own re-render.
-    const [skipSlide, setSkipSlide] = React.useState(false);
-    React.useEffect(() => {
-        if (dragging) {
-            setSkipSlide(true);
-            return undefined;
-        }
-        const timer = setTimeout(() => setSkipSlide(false), SLIDE_MS + 80);
-        return () => clearTimeout(timer);
-    }, [dragging]);
-
-    const still = skipSlide;
-
-    const [landing, setLanding] = React.useState(false);
-    const landingTimer = React.useRef(null);
-    const land = () => {
-        setLanding(true);
-        clearTimeout(landingTimer.current);
-        landingTimer.current = setTimeout(() => setLanding(false), 400);
-    };
-    useTokenEvent(BOARD_EVENTS.TILE_CHANGED, id, (p) => {
-        if (p?.typeId) land();
-    });
-    // A refilled Token hops as it comes back, as a Token does when it lands.
-    useTokenEvent(BOARD_EVENTS.TOKEN_RESPAWNED, id, land);
-    React.useEffect(() => () => clearTimeout(landingTimer.current), []);
+    const still = useSlideSkip(dragging);
+    const landing = useLandingHop(id);
 
     // The Token stays exactly where it is: its hero walks up and stands beside it
     // (`HeroMotion.standingSpot`). An enemy walking by its spawner steps once a tick, so it
@@ -373,37 +422,7 @@ export const MatToken = React.memo(function MatToken({
         stack?.attach(id, 'badges', el);
     }, [stack, id]);
 
-    // Arriving in a Region: out of sight until its turn, then it drops in (`fx/regionSettle.js`). A
-    // Token drawn before the arrival (the Hall) is told; one drawn after asks as it mounts.
-    const settle = () => {
-        const wait = takeSettle(id);
-        if (wait != null && isDrawn('tokenFx')) playSettle([artRef.current, overlayRef.current], wait);
-    };
-    useTokenEvent(UI_EVENTS.UI_TOKEN_FX, id, (p) => {
-        if (p?.fx === 'settle') settle();
-    });
-    React.useLayoutEffect(settle, []);   // eslint-disable-line react-hooks/exhaustive-deps
-
-    // Just spawned: pops out of its spawner and slides to its spot, on both boxes alike. Read once,
-    // at mount, so a Token already on the mat never replays it.
-    React.useLayoutEffect(() => {
-        const from = takeSpawn(id);
-        if (!from || !isDrawn('spawnMotion')) return;
-        const dx = from.x - px;
-        const dy = from.y - py;
-        if (!Number.isFinite(dx) || !Number.isFinite(dy)) return;
-        // Over the top of the spawner's picture: half its drawn size above its point.
-        const over = from.typeId ? tokenSizeFor(TOKEN_SURFACE.BOARD, from.typeId, artScale) / 2 : 0;
-        playSpawn(artRef.current, dx, dy, { unit: artScale, over });
-        playSpawn(overlayRef.current, dx, dy, { unit: artScale, over });
-    }, []);   // eslint-disable-line react-hooks/exhaustive-deps
-
-    // An event just landed here: its arrival by kind (`fx/eventArrival.js`), read once, at mount.
-    React.useLayoutEffect(() => {
-        const kind = takeArrival(id);
-        if (!kind || !isDrawn('tokenFx')) return;
-        playEventArrival([artRef.current, overlayRef.current], kind, { unit: artScale, instanceId: id });
-    }, []);   // eslint-disable-line react-hooks/exhaustive-deps
+    useMountFx(id, artRef, overlayRef, px, py, artScale);
 
     const token = React.useMemo(
         () => ({ typeId, instanceId: id, heroId, alert, usesRemaining }),
