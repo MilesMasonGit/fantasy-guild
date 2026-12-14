@@ -248,7 +248,7 @@ describe('a shrine gives its blessing only while it is lit', () => {
         expect(Shrines.litMsOf(shrine)).toBe(0);
         expect(veinTime(vein)).toBe(4000);
         off();
-        expect(heard).toEqual([{ instanceId: shrine.id, lit: false, litMs: 0, maxLitMs: MAX_LIT_MS }]);
+        expect(heard).toEqual([{ instanceId: shrine.id, lit: false, litMs: 0, maxLitMs: MAX_LIT_MS, kindled: false }]);
         // With no offering in the Bank, the hero's shrine says it needs one.
         expect(WorkCheck.fixableReason(shrine.id, shrine, heroId).reason).toBe(ALERT.INPUTS);
     });
@@ -286,6 +286,18 @@ describe('a shrine gives its blessing only while it is lit', () => {
         expect(heard).toHaveLength(1);
         expect(heard[0]).toMatchObject({ instanceId: shrine.id, lit: true, maxLitMs: MAX_LIT_MS });
         expect(heard[0].litMs).toBeGreaterThan(CANDLE_LIT_MS - 200);
+    });
+
+    it('only the offering that lights it from out says it kindled it; a top-up and going out do not', () => {
+        const { shrine } = build({ offerings: 2 });
+        const heard = [];
+        const off = EventBus.subscribe(BOARD_EVENTS.SHRINE_LIT, (p) => heard.push(p));
+        step(2 * OFFERING_MS);
+        step(2 * CANDLE_LIT_MS);
+        expect(Shrines.isLit(shrine)).toBe(false);
+        Shrines.light(shrine, getTokenType(SHRINE), { offering: { litMs: CANDLE_LIT_MS } });
+        off();
+        expect(heard.map(p => [p.lit, p.kindled])).toEqual([[true, true], [true, false], [false, false], [true, true]]);
     });
 
     it('nobody spends an offering on a shrine too full to take a whole one; the hero waits and tends it once it has burned down', () => {

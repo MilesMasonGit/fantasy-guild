@@ -57,9 +57,10 @@ export function isOut(instance, def = getTokenType(instance?.typeId)) {
     return !!def?.shrine && isShrine(def) && !isLit(instance);
 }
 
-function announce(instance, def) {
+/** `kindled`: this offering lit a shrine that was out, so its blessing starts reaching its neighbours now. */
+function announce(instance, def, kindled = false) {
     EventBus.publish(BOARD_EVENTS.SHRINE_LIT, {
-        instanceId: instance.id, lit: isLit(instance), litMs: litMsOf(instance), maxLitMs: maxLitMsOf(def)
+        instanceId: instance.id, lit: isLit(instance), litMs: litMsOf(instance), maxLitMs: maxLitMsOf(def), kindled
     });
 }
 
@@ -86,7 +87,7 @@ export function light(instance, def, recipe) {
     if (!isShrine(def)) return false;
     const was = litMsOf(instance);
     instance.shrine = { litMs: Math.min(maxLitMsOf(def), was + offeringTermsOf(recipe).litMs) };
-    announce(instance, def);
+    announce(instance, def, was <= 0);
     return was <= 0;
 }
 

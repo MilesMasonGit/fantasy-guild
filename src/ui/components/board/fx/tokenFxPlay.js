@@ -1,5 +1,5 @@
 import { HIT_ANIMATIONS, buildHitKeyframes } from '../hitAnimations.js';
-import { flashTint, afterimages, ringBlink } from './tokenFx.js';
+import { flashTint, afterimages, ringBlink, blessGlow } from './tokenFx.js';
 import { FX_FRAME_MS, heldPoses } from './pixelSteps.js';
 import { animateFx } from './oneShot.js';
 
@@ -7,8 +7,9 @@ import { animateFx } from './oneShot.js';
 const BLINK = Object.freeze(['visible', 'hidden', 'visible', 'hidden', 'visible', 'hidden']);
 
 /**
- * The mat's one-off Token effects by name, for `UI_EVENTS.UI_TOKEN_FX`. The game publishes only a
- * knockout's `blink` (`matFx.js`); the Region settle's `settle` on the same event is `MatToken`'s.
+ * The mat's one-off Token effects by name, for `UI_EVENTS.UI_TOKEN_FX`. The game publishes a
+ * knockout's `blink` (`matFx.js`) and a shrine ring's `blessed` (`ShrineRingLayer`); the Region
+ * settle's `settle` on the same event is `MatToken`'s.
  * @param {HTMLElement} wrapper the Token's hit wrapper (`TokenHitArt`)
  * @param {{fx: string, tint?: string, dir?: number, ms?: number, frames?: number}} payload
  * @param {{unit: number}} options mat units per art pixel
@@ -30,6 +31,9 @@ export function playTokenFx(wrapper, payload, { unit = 1 } = {}) {
         }
         case 'transform':
             ringBlink(wrapper, 'hover', { frames: 3 });
+            break;
+        case 'blessed':
+            blessGlow(wrapper);
             break;
         case 'blink': {
             const { keyframes, duration } = heldPoses(BLINK.map(v => ({ ms: FX_FRAME_MS, visibility: v })), { rest: { visibility: 'visible' } });

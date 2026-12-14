@@ -359,10 +359,11 @@ export const BOARD_EVENTS = {
     GEAR_BROKE: 'board:gear_broke',
 
     /**
-     * A shrine lit, or went out (`Shrines.js`): `{ instanceId, lit, litMs, maxLitMs }`, said when an
-     * offering lands (lit, its lit time now) and when its lit time runs out (`lit: false`). Between
-     * the two its lit time runs down at game speed. Nothing listens to it: the Token's lit line
-     * reads the shrine's state itself (`tokenTimers.js`, `Shrines.shrineState`).
+     * A shrine lit, or went out (`Shrines.js`): `{ instanceId, lit, litMs, maxLitMs, kindled }`, said
+     * when an offering lands (lit, its lit time now; `kindled` when that offering lit it from out) and
+     * when its lit time runs out (`lit: false`). Between the two its lit time runs down at game speed.
+     * The mat's shrine ring plays on a kindling (`shrineRing.js`); the Token's lit line reads the
+     * shrine's state itself (`tokenTimers.js`, `Shrines.shrineState`).
      */
     SHRINE_LIT: 'board:shrine_lit',
 

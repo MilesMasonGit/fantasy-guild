@@ -18,6 +18,7 @@ import { SupportLinkLayer } from './SupportLinkLayer.jsx';
 import { CalloutLayer } from './CalloutLayer.jsx';
 import { HeroBubbleLayer } from './HeroBubbleLayer.jsx';
 import { LevelUpFlashLayer } from './LevelUpFlashLayer.jsx';
+import { ShrineRingLayer } from './ShrineRingLayer.jsx';
 import { heroAnimationState } from './hitAnimations.js';
 import { FlagLayer } from './FlagLayer.jsx';
 import { OrderDragLine } from './OrderDragLine.jsx';
@@ -618,6 +619,8 @@ export const MatBoard = React.memo(function MatBoard({
             {ringsDrawn && <CampReachRing ring={campRingShown} />}
             {/* `MAT_Z.RINGS`: a hero levelling up bursts with rings and sparkles. */}
             {matFxDrawn && <LevelUpFlashLayer heroes={heroes} />}
+            {/* `MAT_Z.RINGS`: a shrine kindled sends a slow ring out to its reach, lighting what it blesses. */}
+            {matFxDrawn && <ShrineRingLayer />}
 
             {/* `MAT_Z.GROUND_GRID`: with a Token in the hand, the cells it may stand on, under every Token. */}
             <TerrainGridOverlay mat={mat} />

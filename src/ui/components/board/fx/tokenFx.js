@@ -137,3 +137,35 @@ export function ringBlink(wrapper, colour, { frames = 1 } = {}) {
     if (!el) return null;
     return playIn(wrapper, el, SHOWN, { duration: frames * FX_FRAME_MS });
 }
+
+/**
+ * A Token lit by a shrine's ring as it passes (`shrineRing.js`): a gold wash over the art and its
+ * gold outline, each `[effect frames, opacity]` a step, fading out and gone.
+ */
+export const BLESS_GLOW = Object.freeze({
+    wash: Object.freeze([[2, 0.55], [2, 0.4], [2, 0.25], [2, 0.12]]),
+    rim: Object.freeze([[4, 1], [2, 0.75], [2, 0.5], [2, 0.25]])
+});
+
+/** Held opacity steps as keyframes, hidden before and after. */
+function fadeSteps(steps) {
+    return heldPoses(steps.map(([frames, opacity]) => ({ ms: frames * FX_FRAME_MS, visibility: 'visible', opacity })),
+        { rest: { visibility: 'hidden', opacity: 0 } });
+}
+
+/**
+ * The shrine's light on one Token ({@link BLESS_GLOW}): only opacity changes, on copies made for it
+ * and taken away at the end. An animated sheet has no outline picture, so it gets the wash alone.
+ * @returns {Animation[]}
+ */
+export function blessGlow(wrapper) {
+    const sprite = spriteOf(wrapper);
+    const out = [];
+    for (const [el, steps] of [[makeCopy(sprite, { tint: 'gold' }), BLESS_GLOW.wash], [makeRingCopy(sprite, 'select'), BLESS_GLOW.rim]]) {
+        if (!el) continue;
+        const { keyframes, duration } = fadeSteps(steps);
+        const anim = playIn(wrapper, el, keyframes, { duration });
+        if (anim) out.push(anim);
+    }
+    return out;
+}
