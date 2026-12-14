@@ -149,7 +149,8 @@ export function sparkleColours(rgb) {
 
 /**
  * Which colour the sparkles take: `'item'`, the item's primary colour lightened (the default), or
- * `'stack'`, the stack's colour from {@link STACK_SPARKLE_COLOURS} (the comparison page's look).
+ * `'stack'`, the stack's colour from {@link STACK_SPARKLE_COLOURS} (also the fallback while an
+ * item's sprite has not loaded, `ParticleOverlay`).
  */
 export const SPARKLE_COLOUR_SOURCE = 'item';
 

@@ -12,6 +12,7 @@ import { STAND_GAP, standingSpot } from './standing.js';
 import * as FightRoom from './FightRoom.js';
 import { walkFactorOf } from '../hero/doseSpecials.js';
 import { fnv1a } from '../atlas/seededRandom.js';
+import { heroRecord } from '../hero/heroRecord.js';
 
 /**
  * Heroes live on the mat. `Flags.js` decides what a hero works; this file decides where the hero
@@ -219,8 +220,7 @@ export function homeSpot(heroId) {
 
 /** Whether a hero is healing from a defeat (read straight from state, never rehydrated). */
 function isWounded(heroId) {
-    const hero = (GameState.state?.heroes || []).find(h => h?.id === heroId);
-    return !!hero && hero.status === 'wounded';
+    return heroRecord(heroId)?.status === 'wounded';
 }
 
 /** Whether `heroId` is on the roster. */

@@ -41,7 +41,7 @@
 /* "Look here" (`OUTLINE_KINDS.look`) on a Limes step's target off the mat (`limesMark.js`): a nav
    bubble, a Bank tile, a Hall star. On the mat a Token wears it as its own outline. */
 [data-limes-mark] {
-    filter: drop-shadow(2px 0 0 var(--color-ui-gold)) drop-shadow(-2px 0 0 var(--color-ui-gold)) drop-shadow(0 2px 0 var(--color-ui-gold)) drop-shadow(0 -2px 0 var(--color-ui-gold));
+    filter: var(--outline-look);
 }
 
 /* A clicked banner's pulse on the mat (`bannerHighlight.js`): the "look here" outline swaps with a

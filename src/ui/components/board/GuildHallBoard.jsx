@@ -15,6 +15,7 @@ import { ceremonyFor, constellationStars, STAR_CHIME, CONSTELLATION_CHIME } from
 import { staggerStars } from './hallStarStagger.js';
 import { EASE_OUT, playPixelGlide, shownTranslate } from './fx/pixelGlide.js';
 import { devicePixelRatioNow } from '../../utils/devicePixel.js';
+import { DRAG_START_PX } from '../../utils/panDrag.js';
 
 /** How long the sky takes to centre on a picked star. */
 export const HALL_GLIDE_MS = 300;
@@ -48,9 +49,6 @@ const NAME_PAD = { x: 120, y: 40 };
  * which keep their size. A sky that would need less is drawn at this and dragged to see the rest.
  */
 export const MIN_SKY_SCALE = 0.75;
-
-/** A drag shorter than this is a click, not a pan. */
-const PAN_SLOP_PX = 4;
 
 /**
  * The web's natural size for the sky as it stands: at least `WEB_W x WEB_H`, and wide and tall
@@ -233,7 +231,7 @@ function useSkyPan(fit, boardW, boardH, selectedUpgradeId, at) {
         if (!d || d.id !== e.pointerId) return;
         const dx = e.clientX - d.x;
         const dy = e.clientY - d.y;
-        if (!d.moved && Math.hypot(dx, dy) < PAN_SLOP_PX) return;
+        if (!d.moved && Math.hypot(dx, dy) < DRAG_START_PX) return;
         if (!d.moved) {
             d.moved = true;
             e.currentTarget.setPointerCapture?.(e.pointerId);

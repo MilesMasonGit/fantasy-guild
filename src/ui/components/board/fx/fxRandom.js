@@ -5,15 +5,11 @@
  * number here is a hash of what the effect is about, so the same strike scatters the same way.
  */
 
-/** A string's 32-bit hash (FNV-1a). */
+import { fnv1a } from '../../../../systems/atlas/seededRandom.js';
+
+/** A string's 32-bit hash (FNV-1a); null and undefined hash as ''. */
 export function seedOf(text) {
-    let h = 0x811c9dc5;
-    const s = String(text ?? '');
-    for (let i = 0; i < s.length; i++) {
-        h ^= s.charCodeAt(i);
-        h = Math.imul(h, 0x01000193);
-    }
-    return h >>> 0;
+    return fnv1a(String(text ?? ''));
 }
 
 /** A number in [0, 1) fixed by `seed` and `n`: the n-th draw of that seed. */

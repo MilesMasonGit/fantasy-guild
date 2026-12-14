@@ -1,4 +1,5 @@
 import { onDue } from './frameClock.js';
+import { prefersReducedMotion } from './fx/pixelSteps.js';
 
 /**
  * Floor loot's bob: items hover, Tokens rest. The art rises and
@@ -39,8 +40,6 @@ export function bobAt(elapsedMs) {
 /** The transform raising the art `artPx` art pixels, at `unit` mat units an art pixel. */
 export const bobTransform = (artPx, unit) => `translateY(${-artPx * unit}px)`;
 
-const reducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 /**
  * Bob `el` from now on. With reduced motion it is held {@link BOB_HOLD} art pixels up instead, and
  * nothing more is written.
@@ -55,7 +54,7 @@ export function startBob(el, unit) {
     // Read back, as the browser serialises it, so the stop recognises its own value.
     const write = (transform) => { el.style.transform = transform; written = el.style.transform; };
     const settle = () => { if (el.style.transform === written) el.style.transform = ''; };
-    if (reducedMotion()) {
+    if (prefersReducedMotion()) {
         write(bobTransform(BOB_HOLD, unit));
         return settle;
     }

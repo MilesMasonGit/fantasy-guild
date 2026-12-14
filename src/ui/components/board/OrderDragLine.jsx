@@ -22,13 +22,11 @@ import { NeedWords, markMatPx } from './DragMarks.jsx';
 import { opaqueBoundsOf } from '../../utils/alphaHitTest.js';
 import { onFrame } from './frameClock.js';
 import { createGhostSnap, snapShift } from './ghostSnap.js';
+import { prefersReducedMotion } from './fx/pixelSteps.js';
 
 /** The line: one art pixel of gold over a black copy one art pixel down-right, as the camp ring. */
 const LINE_GOLD = 'var(--color-gi-gold)';
 const LINE_SHADOW = '#000';
-
-const reducedMotion = () => typeof window !== 'undefined'
-    && !!window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
 
 /** Whether a drag carries a hero (their flag, picked up by itself, their figure or their roster tab). */
 const carriesHero = (payload) => !!payload?.heroId && payload.kind === DRAG_KIND.FLAG;
@@ -70,7 +68,7 @@ function MarchingLine({ heroId, session, matRef }) {
         const regions = snapshotDndRegions();
         let aimed = null;
         const aim = createOrderAim(heroId);
-        const still = reducedMotion();
+        const still = prefersReducedMotion();
         const t0 = typeof performance !== 'undefined' ? performance.now() : Date.now();
         const stop = () => { stopFrames?.(); stopFrames = null; };
         const onMove = (e) => {

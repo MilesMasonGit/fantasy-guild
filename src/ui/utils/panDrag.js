@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 
 /** How far the pointer moves before a press becomes a drag (and the click is dropped). */
-const DRAG_START_PX = 5;
+export const DRAG_START_PX = 5;
 
 /**
  * A view panned by dragging with the left button: `onPointerDown` goes on the view, and the press

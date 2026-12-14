@@ -106,7 +106,7 @@ export const CARD_SCENES = Object.freeze({
 /** Where the owner's own scene for a skill goes. */
 export const skillScenePath = (skill) => `assets/backgrounds/skills/b_${skill}.png`;
 
-/** Its work runs at its own time whatever is near it (`BoardRunner.tick`). */
+/** Its work is Passive Production, on the guild's lap whatever is near it (`PassiveProduction.lapMs`). */
 const GUILD_HALL = 'token_guild_hall';
 
 /** How far a spawner's activity is looked for through what it spawns and what that grows into. */

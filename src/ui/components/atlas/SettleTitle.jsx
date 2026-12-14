@@ -79,7 +79,7 @@ export const SettleTitle = ({ title, closing = false, still = false, onSkip, ban
         if (!band) setFitted(bandOnScreen(root.current?.offsetParent || root.current?.parentElement));
     }, [band]);
     return (
-        <div ref={root} className="absolute inset-x-0 z-[105] pointer-events-none" style={band || fitted}>
+        <div ref={root} className="absolute inset-x-0 z-(--z-atlas) pointer-events-none" style={band || fitted}>
             <motion.div
                 role="status"
                 data-arrival-card={title.id}

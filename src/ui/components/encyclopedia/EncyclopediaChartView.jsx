@@ -8,6 +8,7 @@ import { getSkill } from '../../../config/registries/skillRegistry.js';
 import { PixelGlyph } from '../base/PixelGlyph.jsx';
 import { SkillIcon } from '../base/SkillIcon.jsx';
 import { Tooltip } from '../base/Tooltip.jsx';
+import { prefersReducedMotion } from '../board/fx/pixelSteps.js';
 import { ItemInfo } from '../drawer/ItemInfo.jsx';
 import { lengthText, chanceText, countFull, copiesText } from '../../../utils/Formatters.js';
 import { usePanDrag } from '../../utils/panDrag.js';
@@ -65,10 +66,6 @@ const BODY_LINE = { lineHeight: 'calc(var(--font-size-xs) + 2px)' };
 /** The glide to the focus: its length and curve, played as held poses on whole device pixels. */
 const GLIDE_MS = 320;
 const GLIDE_EASE = cubicBezier(0.2, 0.8, 0.2, 1);
-
-const reducedMotion = () =>
-    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-    && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** A count as the chart says it: whole numbers as they are, others to one decimal. */
 export function amountText(q) {
@@ -405,7 +402,7 @@ export const ChartView = ({ book, chart, metrics, rect, focusAt, glide, got, her
         const next = glide.kind === 'centre'
             ? centreClear(viewportRef.current, vp, focus)
             : keepInPart(viewRef.current, vp, grownBox(lay, glide.at) || focus, focus);
-        setGliding(!reducedMotion());
+        setGliding(!prefersReducedMotion());
         setView(clampPan(next, viewportRef.current, lay.box));
     }, [glide]);
 
@@ -418,7 +415,7 @@ export const ChartView = ({ book, chart, metrics, rect, focusAt, glide, got, her
         const lay = layoutRef.current;
         const vp = sightRef.current;
         const focus = boxOf(lay, focusRef.current) || boxOf(lay, ROOT);
-        setGliding(!reducedMotion());
+        setGliding(!prefersReducedMotion());
         setView(clampPan(keepInPart(viewRef.current, vp, focus), viewportRef.current, lay.box));
     }, [shift]);
 

@@ -240,7 +240,7 @@ export function encodeTerrain(grid, terrains, water = null, stone = null) {
     const map = { cell: TERRAIN_CELL, cols: grid.cols, rows: grid.rows, legend, cells: terrains.map(t => index.get(t)).join('') };
     // The water's shapes (`WaterShapes`), so the drawing follows them rather than the cells.
     if (water) map.water = water;
-    // The Stone's shapes, kept for the drawing and the Stone art to come; the cells say where it is.
+    // The Stone's shapes, kept with the map though nothing draws from them yet; the cells say where it is.
     if (stone) map.stone = stone;
     return map;
 }

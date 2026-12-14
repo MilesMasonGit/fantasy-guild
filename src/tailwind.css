@@ -53,19 +53,6 @@
   /* Words on the book's parchment (the Encyclopedia's chart): dark ink, the page's text colour. */
   --color-ui-ink: #3b2614;
 
-  /* Older colour names (mapped to the GI typography colours) */
-  --color-bg-tertiary: #1f1f1f;
-  --color-bg-panel: var(--color-gi-surface);
-  --color-bg-card: var(--color-gi-surface);
-  --color-bg-card-hover: var(--color-gi-surface-hover);
-
-  --color-accent-primary-hover: #f3f4f6;
-
-  --color-success: var(--color-gi-success);
-  --color-warning: var(--color-gi-warning);
-  --color-error: var(--color-gi-danger);
-  --color-hp: var(--color-gi-hp);
-  --color-xp: #9f7aea;
   /* A worked Token's bar held by a problem: grey, a lighter top row and a darker foot row. */
   --color-work-bar-blocked: #8a8a8a;
   --color-work-bar-blocked-hi: #c4c4c4;
@@ -93,12 +80,6 @@
   /* Size-Based Text Outlines (User Specified) */
   --shadow-outline-2: 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000,
     2px 0px 0 #000, -2px 0px 0 #000, 0px 2px 0 #000, 0px -2px 0 #000;
-
-  /* Radius */
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 12px;
 }
 
 :root {
@@ -124,6 +105,12 @@
   --grey-rest: grayscale(0.8) sepia(0.35) brightness(0.9);
   --grey-off: grayscale(1) sepia(0.6) hue-rotate(170deg) saturate(1.4) brightness(0.55);
 }
+
+/* "Look here" (`OUTLINE_KINDS.look`) off the mat: a 2 px gold outline, worn by a Limes step's
+   target (`[data-limes-mark]`, components.css) and a hovered banner's hero (`[data-banner-outline]`). */
+:root {
+  --outline-look: drop-shadow(2px 0 0 var(--color-ui-gold)) drop-shadow(-2px 0 0 var(--color-ui-gold)) drop-shadow(0 2px 0 var(--color-ui-gold)) drop-shadow(0 -2px 0 var(--color-ui-gold));
+}
 .gi-grey-rest { filter: var(--grey-rest); }
 .gi-grey-off { filter: var(--grey-off); }
 
@@ -145,7 +132,7 @@
   --z-mat-tip: 90;            /* the mat's hover pop-ups: flags, the cap and upkeep badges */
   --z-hero-panel: 100;        /* the hero panel */
   --z-hero-bar: 105;          /* the hero bar: over the side drawers and the hero panel, under the nav */
-  --z-atlas: 100;             /* the Atlas over the mat (AtlasScreen; its arrival card is 105) */
+  --z-atlas: 105;             /* the Atlas's arrival card and settle title, level with the hero bar */
   --z-nav: 110;               /* the bubble menu: over the drawers */
   --z-modal: 300;             /* GIModal dialogs: Settings, the slot screen, Edit Hero */
   --z-modal-inner: 320;       /* a window opened from inside a modal (Typography, from Settings) */
@@ -859,7 +846,7 @@ body.gi-dnd-active :is([data-item-stubs], [data-banners]) .pointer-events-auto {
    (`OUTLINE_KINDS.look`); on the mat the hero and its Tokens wear it as their own outline. Set
    only while the banner is hovered (bannerHighlight.js), so it costs nothing otherwise. */
 [data-banner-outline="gold"] {
-  filter: drop-shadow(2px 0 0 var(--color-ui-gold)) drop-shadow(-2px 0 0 var(--color-ui-gold)) drop-shadow(0 2px 0 var(--color-ui-gold)) drop-shadow(0 -2px 0 var(--color-ui-gold));
+  filter: var(--outline-look);
 }
 /* A clicked banner pulses its hero's picture in the dock: the gold outline swaps with a darker
    gold three times, held, never moving or resizing (bannerHighlight.js, `PULSE_MS`). Only while
@@ -963,9 +950,8 @@ body[data-paused] .gi-name-shimmer::after {
   display: inline;
 }
 
-/* The Guild Hall's own frames: the kit's studs and chamfer shapes drawn in purple. */
+/* The Guild Hall's own frame: the kit's studs shape drawn in purple. */
 .ui-frame-studs-purple { border-image-source: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='7' height='7' shape-rendering='crispEdges'><path fill='%237c3aed' d='M0 0h7v1h-7zM0 1h1v1h-1zM2 1h1v1h-1zM4 1h1v1h-1zM6 1h1v1h-1zM0 2h2v1h-2zM5 2h2v1h-2zM0 3h1v1h-1zM6 3h1v1h-1zM0 4h2v1h-2zM5 4h2v1h-2zM0 5h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM0 6h7v1h-7z'/><path fill='%23ddd6fe' d='M1 1h1v1h-1zM5 1h1v1h-1zM1 5h1v1h-1zM5 5h1v1h-1z'/><path fill='%230d0a08' d='M3 1h1v1h-1zM2 2h3v1h-3zM1 3h5v1h-5zM2 4h3v1h-3zM3 5h1v1h-1z'/></svg>"); }
-.ui-frame-chamfer-purple { border-image-source: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='7' height='7' shape-rendering='crispEdges'><path fill='%237c3aed' d='M2 0h3v1h-3zM1 1h1v1h-1zM5 1h1v1h-1zM0 2h1v3h-1zM6 2h1v3h-1zM1 5h1v1h-1zM5 5h1v1h-1zM2 6h3v1h-3z'/><path fill='%230d0a08' d='M2 1h3v1h-3zM1 2h5v3h-5zM2 5h3v1h-3z'/></svg>"); }
 
 /* A constellation just finished: its picture flashes bright in two steps, then settles. */
 @keyframes gi-constellation-glow {
