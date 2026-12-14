@@ -7,10 +7,6 @@
 // modules capture `Math.random` when they load (`let random = Math.random` in
 // HeroMotion), so the seeded generator must already be in place.
 
-// ---------------------------------------------------------------------------
-// Seeded randomness (CR3-044)
-// ---------------------------------------------------------------------------
-//
 // The game calls `Math.random()` directly in ~60 places. Two runs of one
 // scenario must do the same work, so `Math.random` becomes a seeded generator
 // (mulberry32). The function object never changes — modules that captured it
@@ -19,7 +15,7 @@
 
 let rngState = 1;
 // How many numbers have been drawn since the last reseed — part of a run's
-// work fingerprint (CR3-550). A change that consumes randomness in a different
+// work fingerprint. A change that consumes randomness in a different
 // order changes this even when the end state happens to match.
 let draws = 0;
 
@@ -42,10 +38,6 @@ globalThis.__bench = {
     clock: null
 };
 
-// ---------------------------------------------------------------------------
-// A virtual wall clock
-// ---------------------------------------------------------------------------
-//
 // In the running game a tick happens every 100 ms of real time, so `Date.now()`
 // advances 100 ms per tick. The bench runs thousands of ticks a second, so a real
 // `Date.now()` would barely move and anything timed by the wall clock (loot
@@ -67,10 +59,6 @@ const clock = {
 };
 Date.now = () => (clock.enabled ? clock.nowMs : realDateNow());
 globalThis.__bench.clock = clock;
-
-// ---------------------------------------------------------------------------
-// Browser stand-ins, only as far as boot needs
-// ---------------------------------------------------------------------------
 
 /** An in-memory Storage. Starts empty, so every setting is its default. */
 function memoryStorage() {

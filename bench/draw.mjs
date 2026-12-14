@@ -237,7 +237,6 @@ async function main() {
         for (const s of Object.values(servers)) await s.close();
     }
 
-    // ---- Report ----
     const medians = {};
     for (const [cond, scenesRuns] of Object.entries(all)) {
         medians[cond] = {};

@@ -1,4 +1,4 @@
-// bench:crisp inside the desktop app (brief 1080): the same moving cases, run in the app's own
+// bench:crisp inside the desktop app: the same moving cases, run in the app's own
 // window (WebView2), which headless Chrome is not. It attaches to the app's debugging port, says
 // what the window is (its size, its device pixel ratio, the browser, the graphics card), checks
 // that a dragged view is drawn as the same picture moved (`shift`, with the real looks), and runs

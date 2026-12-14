@@ -5,11 +5,11 @@
 // Tokens, so the output shows a growth curve rather than one number:
 // linear growth is ~×3.75 then ×2 between the columns, quadratic ~×14 then ×4.
 //
-//   BoardState.tokens()               — the copy/filter/sort list (CR3-001)
-//   nearby.tokensWithin               — "what is near this point" (CR3-003)
-//   MatPlacement.forceSpot            — the push solver, via its public API (CR3-003)
-//   Flags choosing                    — a new order, which releases and chooses again (CR3-002)
-//   TileModifiers.rebuildAll          — with and without a board-reach aura (CR3-004)
+//   BoardState.tokens()               — the copy/filter/sort list
+//   nearby.tokensWithin               — "what is near this point"
+//   MatPlacement.forceSpot            — the push solver, via its public API
+//   Flags choosing                    — a new order, which releases and chooses again
+//   TileModifiers.rebuildAll          — with and without a board-reach aura
 
 import '../lib/prelude.mjs';
 import { bench, describe } from 'vitest';

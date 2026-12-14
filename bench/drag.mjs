@@ -254,7 +254,6 @@ async function main() {
         if (server) await server.close();
     }
 
-    // ---- Report ----
     const summaries = {};
     const ms = (v) => (Number.isFinite(v) ? v.toFixed(0) : '—');
     for (const [pass, byKind] of Object.entries(results)) {

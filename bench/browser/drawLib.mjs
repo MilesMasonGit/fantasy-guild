@@ -17,7 +17,7 @@ export const DRAW_SWITCHES = [
 export const SCENE_IDS = ['S1', 'S2', 'S3', 'bank', 'shop', 'notify', 'loot', 'inspect'];
 
 /**
- * Scenes run only when `--only` names them: S2's mix filled to a Token cap (brief 60), S2 with
+ * Scenes run only when `--only` names them: S2's mix filled to a Token cap, S2 with
  * the Guild Hall open, where the tutorial's beacons show, S2 with the Atlas opened and closed
  * over and over (the Atlas's cost), S2 with the Guild Hall opened and closed over and over (the
  * camera glide's cost), the title at rest with no save open (no stress board), and cap128 with
@@ -373,10 +373,6 @@ export function round(v, places = 3) {
     const f = 10 ** places;
     return Math.round(v * f) / f;
 }
-
-// ---------------------------------------------------------------------------
-// Tables
-// ---------------------------------------------------------------------------
 
 const fmt = (v, d = 1) => (Number.isFinite(v) ? v.toFixed(d) : '—');
 

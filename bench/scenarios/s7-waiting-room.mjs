@@ -1,7 +1,7 @@
-// S7 — Waiting for room (CR3-201, round 3 review R3). Z §4 Wave 3 step 4.
+// S7 — Waiting for room.
 //
 // Everything that has to wait for room on the mat re-runs its placement
-// search until room appears (R3 CR3-201). No other scenario but the cap boards
+// search until room appears. No other scenario but the cap boards
 // has anything waiting, so none of them can see that cost. This board has two:
 //
 //   * a Forest under its family cap with nowhere for a tree to land: once each
@@ -13,7 +13,7 @@
 //     to stand: `Foundations.hasRoomToBuild` → `forceSpot` every tick.
 //
 // The mat is the 8-step one, packed with placed passives on a 120 u lattice
-// (placed Tokens cannot be pushed by a spawn or a build, SP-68), with the
+// (placed Tokens cannot be pushed by a spawn or a build), with the
 // holes filled until not even a tree fits anywhere. The passives keep the rest
 // of the engine ticking (cycles, loot, the Bank) as background.
 //

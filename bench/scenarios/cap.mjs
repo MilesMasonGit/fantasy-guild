@@ -1,6 +1,6 @@
 // The cap boards: S2's mix of Tokens with the Token cap set to a number and the mat filled up
-// to it, for "how does the realistic mat draw at the cap?" (brief 60; the owner's cap,
-// Atlas roadmap D-9: 128 to start, +16 a rank up to 256).
+// to it, for "how does the realistic mat draw at the cap?": the base cap, 128
+// (`MatCap.BASE_TOKEN_CAP`), and the planned top cap, 256, which nothing in the game reaches yet.
 //
 // S2 counts ~105 Tokens toward the cap (39 placed, 60 spawned trees and rocks, 6 goblins; the
 // Hall never counts). A cap board keeps S2's share of placed Tokens (39 of 105)
@@ -14,7 +14,7 @@
 //
 // * `cap128`: the base cap, on S2's mat.
 // * `camp128`: the Starter Camp at the base cap. Its 25 full-size endgame sites stand on the mat
-//   without counting (Atlas D-1 B), so it draws 128 + 25 = 153 Tokens besides the Hall.
+//   without counting, so it draws 128 + 25 = 153 Tokens besides the Hall.
 //   Drawn here as S2's mix at 153; what the sites are matters less to the drawing than that they
 //   are there. On the cap mat.
 // * `cap240`: on the cap mat, which holds about 250 of this mix: it reaches its cap and stays there.
@@ -33,7 +33,7 @@ const PLACED_SHARE = REALISTIC_PLACED.length / 105;
 /** S2's list, repeated: the same mix of producers, stations, spawners and camps at any size. */
 const PLACED_POOL = [...REALISTIC_PLACED, ...REALISTIC_PLACED, ...REALISTIC_PLACED];
 
-/** The base cap (Atlas D-9). */
+/** The base cap (`MatCap.BASE_TOKEN_CAP`). */
 export const BASE_CAP = 128;
 
 /** The mat a cap board of cap `n` stands on: S2's up to the base cap, the cap mat above it. */
@@ -72,11 +72,11 @@ function capScenario(id, name, n) {
     };
 }
 
-/** The base cap (Atlas D-9). */
+/** The base cap. */
 export const cap128 = capScenario('C128', 'Realistic at cap 128', BASE_CAP);
-/** The Starter Camp at the base cap: 25 uncounted sites besides the 128 (Atlas D-1 B). */
+/** The Starter Camp at the base cap: 25 uncounted sites besides the 128. */
 export const camp128 = capScenario('K128', 'Starter Camp at cap 128 (153 Tokens)', 153);
 /** About what the cap mat holds of this mix: it reaches its cap. */
 export const cap240 = capScenario('C240', 'Realistic at cap 240', 240);
-/** The top cap (Atlas D-9). */
+/** The planned top cap. */
 export const cap256 = capScenario('C256', 'Realistic at cap 256', 256);

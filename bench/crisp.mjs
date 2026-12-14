@@ -20,14 +20,14 @@
 //                                        given in CSS px (1536x864 is a 1920x1080 screen at 125 %);
 //                                        every judgement is in device pixels. At a dpr other than 1
 //                                        only the art-pixel check and the moving cases run
-//   --moving-only, --no-moving           only the moving cases (brief 1080), or none of them;
+//   --moving-only, --no-moving           only the moving cases, or none of them;
 //   --moving=walk,pan-atlas              only these moving cases (rest, spots, walk, drag, wiggle,
 //                                        pan-hall with sky and glide-hall, pan-atlas, pan-codex with
 //                                        glide-codex)
 //   --off=ambientBirds,ambientClouds     drawing switches off on the stress board (`?off=`), to
 //                                        tell a case's change from the mat's own life passing by
 //
-// The moving cases (`browser/movingCases.mjs`, brief 1080) run last, on a new guild made by real
+// The moving cases (`browser/movingCases.mjs`) run last, on a new guild made by real
 // clicks (the shipped mat): every picture at rest, the hero on 48 sub-pixel spots, the hero
 // walking, a Token carried a device pixel a step, a worked Redberry Bush wiggling, the Hall's star map, the Atlas and the
 // Encyclopedia chart dragged a device pixel a step, the Hall's drifting sky and the two glides.
@@ -118,10 +118,6 @@ function parseArgs(argv) {
     return a;
 }
 
-// ---------------------------------------------------------------------------
-// The cases: the game's own animations, where the game plays them
-// ---------------------------------------------------------------------------
-
 // The back-most Token's two boxes (art and badges): every other Token is drawn after them. It is
 // at rest (a worked Token is drawn in front of every resting one).
 const BACK = `(() => {
@@ -182,8 +178,7 @@ const CASES = [
         stop: `(() => { document.getElementById('crisp-case')?.remove(); const el = document.querySelector('[data-crisp-case]'); el.classList.remove('gi-transform-flash'); el.style.animationDuration = ''; delete el.dataset.crispCase; return true; })()`
     },
     {
-        // The recipe gear's pulse is gone (the hover moment, brief 1060 H1). What plays on a resting
-        // Token now is its hover float: the art raised through the loot bob's stops, whole art
+        // What plays on a resting Token is its hover float: the art raised through the loot bob's stops, whole art
         // pixels, written to the art's box on a timer as `lootBob.startBob` writes them.
         id: 'float',
         what: 'the hover float on the back-most Token (its art stepped through the bob\'s heights, as lootBob writes them)',
@@ -228,10 +223,6 @@ const LOOT_CASE = {
     start: `(() => { const G = window.__perf.game; const item = Object.values(G.getAllItems()).find(i => i && i.id && !i.equipSlot); const { art } = ${BACK}; const mat = document.querySelector('[data-board-origin]'); const s = Number(mat.dataset.boardScale); const r = art.getBoundingClientRect(), m = mat.getBoundingClientRect(); G.SpriteLayer.addSprite('item', item.id, 2, { centre: { x: (r.left + r.width / 2 - m.left) / s, y: (r.bottom - m.top) / s + 60 } }); return true; })()`,
     stop: 'true'
 };
-
-// ---------------------------------------------------------------------------
-// Pixels
-// ---------------------------------------------------------------------------
 
 async function screenshot(page, keepAs) {
     const { data } = await page.send('Page.captureScreenshot', { format: 'png' });
@@ -334,10 +325,6 @@ function exactShareAt(shot, r, pic) {
 }
 const EXACT = 0.98;
 
-// ---------------------------------------------------------------------------
-// The walking hero itself
-// ---------------------------------------------------------------------------
-
 /** The still portrait the judged hero is given: one picture to judge it by, whatever its frame. */
 const HERO_STILL_SPRITE = 'hm_cleric_por';
 
@@ -396,10 +383,7 @@ function heroCrisp(shot, hero, pic, dxMax = 0) {
     return { crisp: core.length ? inPalette / core.length : 0, exact: at.share, at: [at.x, at.y], pixels: core.length };
 }
 
-// ---------------------------------------------------------------------------
-// Floor loot's bob: one shape, whole art pixels, its shadow still on the ground
-// ---------------------------------------------------------------------------
-
+// Floor loot's bob: one shape, whole art pixels, its shadow still on the ground.
 /**
  * Throw one item on the floor for the bob checks: quantity 1 (no count badge over its shadow), one
  * the sprite generator made a hard shadow for and none of which lies on the floor (so it does not
@@ -650,8 +634,6 @@ function judgeLoot(seen, { art, hold = null }) {
     return { fails, line };
 }
 
-// ---------------------------------------------------------------------------
-
 /**
  * Every Token's art pixels at rest: each must be drawn the same whole number of screen pixels
  * (`browser/artPixels.mjs`). The pictures are swapped and the rest of the mat hidden only while
@@ -705,7 +687,7 @@ async function main() {
     }
 }
 
-/** The moving cases (brief 1080), as a table: exit 1 when any case has a fault. */
+/** The moving cases, as a table: exit 1 when any case has a fault. */
 async function movingTable(chrome, server, args) {
     console.log('');
     const rows = await runMovingCases(chrome, server.url, { dpr: args.dpr, sharp: require('sharp'), verbose: args.verbose, keep: args.keep, only: args.movingCases });
@@ -733,7 +715,7 @@ async function boardCases(chrome, server, args) {
         let layers = 0;
         page.on('LayerTree.layerTreeDidChange', (p) => { layers = (p.layers || []).filter(l => l.drawsContent).length; });
 
-        // Every will-change on the mat back to auto (the per-animation guard, and P2-5's on the hit loops).
+        // Every will-change on the mat back to auto (the per-animation guard, and the hit loops').
         if (args.neuter.includes('anims')) await page.evaluate(`(() => { const s = document.createElement('style'); s.textContent = '[data-board-origin], [data-board-origin] * { will-change: auto !important; }'; document.head.appendChild(s); return true; })()`);
         await sleep(args.settleS * 1000);
         // Labels made later (a spawn) keep their own visibility; the board is frozen below.
@@ -742,7 +724,7 @@ async function boardCases(chrome, server, args) {
         await page.evaluate('(window.__perf.game.GameLoop.stop(), clearInterval(window.__benchTimer), clearInterval(window.__envSampler), true)');
         await sleep(4500);   // a floater lasts 3 s; slides, hops and flashes less
 
-        // The mat scaled by a transform again, as it was before CSS zoom: the art pixel check fails.
+        // The mat scaled by a transform instead of CSS zoom: the art pixel check fails.
         if (args.neuter.includes('zoom')) {
             await page.evaluate(`(() => { const m = document.querySelector('[data-board-origin]'); m.style.zoom = ''; m.style.transform = 'scale(' + m.dataset.boardScale + ')'; m.style.transformOrigin = 'top left'; return true; })()`);
             await sleep(1500);

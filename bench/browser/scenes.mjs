@@ -168,7 +168,7 @@ async function titleAtRest(page) {
     return `the title with no save open, its live mat shown by ${at.ms} ms after the load (its scene built in ${at.built ?? '?'} ms)`;
 }
 
-// --- The pointer sweeping the mat (`hoversweep`) -------------------------------------------------
+// The pointer sweeping the mat (`hoversweep`).
 
 /**
  * The sweep's path: a Lissajous figure over a box, its two sides on co-prime periods so the path
@@ -375,7 +375,7 @@ export const SCENES = {
 
 const STRESS_IDS = { quiet: 'S1', realistic: 'S2', torture: 'S3', cap128: 'C128', camp128: 'K128', cap256: 'C256' };
 
-// --- The Performance Envelope's scenes (brief 90) ------------------------------------------------
+// The Performance Envelope's scenes.
 //
 // Named with a number, any number, so a limit can be swept (`--only=cap96,cap128,cap160`):
 //   cap<N> heroes<N> enemies<N> fights<N>   the boards of `bench/scenarios/envelope.mjs`

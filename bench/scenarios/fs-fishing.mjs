@@ -1,4 +1,4 @@
-// FS — Fishing spots (brief 850 F1). The first scenario that fishes.
+// FS — Fishing spots. The first scenario that fishes.
 //
 // Water is ground: the Region (a coast) stands on a stored terrain map with a sea along its foot and
 // a lake up on its left (`src/tests/fixtures/fishingWater.js`, the map the spot tests use), and

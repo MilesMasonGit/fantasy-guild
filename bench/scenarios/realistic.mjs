@@ -10,13 +10,13 @@
 //   * 8 heroes with flags, walking between their Tokens; two sent at the goblin camps, hunting
 //     their goblins (S2's fights: a kill every 15 s or so, as each camp respawns one every 30 s);
 //   * one hero PINNED to a smelter that runs dry after two cycles: the
-//     "stalled station with a hero standing on it" case (CR3-005);
+//     "stalled station with a hero standing on it" case;
 //   * loot dropping from every cycle, with auto-collect ON so the Bank moves.
 //
-// ⚠️ Auto-collect is off by default in the shipped settings (D-233) — the player
+// ⚠️ Auto-collect is off by default in the shipped settings — the player
 // collects by hovering. A late-game player collects, so the bench turns the
 // 2.5 s sweep on to stand in for them; without it the Bank barely changes and
-// every Bank-driven path (CR3-002, CR3-029) would be idle.
+// every Bank-driven path would be idle.
 
 import { pinMat, S2_MAT } from './referenceMat.mjs';
 

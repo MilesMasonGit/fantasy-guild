@@ -1,5 +1,5 @@
-// S6 — Long idle. Plan §4.1: S2 run for 8 hours of game time (288,000 ticks);
-// heap after GC must be flat and every runtime structure bounded (plan §4.4:
+// S6 — Long idle: S2 run for 8 hours of game time (288,000 ticks);
+// heap after GC must be flat and every runtime structure bounded (target:
 // heap within ±5 % of the 1-hour mark).
 //
 // The full 8 hours takes several minutes, so it runs only with `--long`. The
