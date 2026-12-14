@@ -30,6 +30,7 @@ import { standsOnWords, campGroundWords } from '../../systems/atlas/TerrainMap.j
 import { neverWearsOut, ENEMY_USES } from '../../systems/core/wearRule.js';
 import { RETIRED_WATER_TOKENS } from './fishingSpots.js';
 import { chargesOf } from './tokenConstants.js';
+import { isEnemyDef } from './isEnemyDef.js';
 
 /**
  * Read `tokens.json` into one keyed object. An entry missing an `id` takes its
@@ -204,8 +205,7 @@ export function tokenName(typeId) {
 export function tokenStartingUses(typeId) {
     const def = getTokenType(typeId);
     if (!def) return null;
-    // Mirrors `enemyProfile.isEnemyDef`, which reads this registry.
-    if (def.enemy?.level != null) return ENEMY_USES;
+    if (isEnemyDef(def)) return ENEMY_USES;
     if (neverWearsOutType(typeId)) return null;
     return chargesOf(def) ?? def.uses ?? null;
 }

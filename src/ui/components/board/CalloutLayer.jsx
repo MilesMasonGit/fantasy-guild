@@ -22,6 +22,7 @@ import { plateUnit, barPlace } from './matMarks.js';
 import { useMatSize } from '../../hooks/useMatSize.js';
 import { isDrawingPaused } from './frameClock.js';
 import { coinsText } from '../base/coinsText.js';
+import { isEnemyDef } from '../../../config/registries/isEnemyDef.js';
 
 /** Clear air between the top of a Token's art and the bottom of its callout's tail, in mat units. */
 const GAP_PX = 6;
@@ -39,7 +40,7 @@ export function calloutTopOf({ x, y, typeId, anchorId = null }, { fit, matH, u }
         const barTop = barPlace({ x, y, typeId, fit, matH }).top;
         if (barTop < y) top = Math.min(top, barTop - GAP_PX);
         // An enemy in a fight: above its health bar and the fight button, never on them.
-        if (getTokenType(typeId)?.enemy) {
+        if (isEnemyDef(getTokenType(typeId))) {
             const art = tokenSizeFor(TOKEN_SURFACE.BOARD, typeId, boardScaleAt(fit));
             const boxTop = y - Math.max(artRadiusOf(typeId) * 2, art) / 2;
             top = clearOfFight(top, boxTop, u, speechTailDrop(u) + 2 * u);

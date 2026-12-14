@@ -5,6 +5,7 @@
 // reader, as pure.
 
 import { coinsOf } from './coinCosts.js';
+import { isEnemyDef } from './isEnemyDef.js';
 
 /** The station kind a Hideout works as: Crime's one building, which robs a camp instead of running recipes. */
 export const HIDEOUT_KIND = 'hideout';
@@ -133,7 +134,7 @@ export function robbedEnemyOf(campDef, defOf) {
     if (!Array.isArray(spawns)) return null;
     for (const entry of spawns) {
         const def = entry?.typeId && Number(entry.weight) > 0 ? defOf(entry.typeId) : null;
-        if (def?.enemy?.level == null) continue;
+        if (!isEnemyDef(def)) continue;
         const steal = stealOf(def);
         if (steal) return { typeId: entry.typeId, def, steal };
     }

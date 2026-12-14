@@ -27,6 +27,7 @@ import { isSpentCategory, isAlwaysOn, isWorkMoment, workSkillMatches, doseKindsO
 import { keyed, MEAN_EVENT_WAIT_MS } from '../../../../src/systems/progression/ledger/engine.js';
 import { enemyCoinDropOf, shopCoinsOf } from '../../../../src/config/registries/coinCosts.js';
 import { isPlanned } from '../../../../src/systems/progression/ledger/plan.js';
+import { isEnemyDef } from '../../../../src/config/registries/isEnemyDef.js';
 
 /**
  * What one hero earns working one Token (or one recipe at a station) at the content's own numbers,
@@ -1285,7 +1286,7 @@ export function poolKey(pool) {
  * calculator cannot read rather than no work at all.
  */
 function workKindOf(def, recipe) {
-    if (isObject(def.enemy)) return isObject(def.config) && Number(def.config.cycleTimeMs) > 0
+    if (isEnemyDef(def)) return isObject(def.config) && Number(def.config.cycleTimeMs) > 0
         ? { kind: WORK.FIGHT } : { why: 'a fight with no fight time', unmodelled: true };
     if (isObject(def.foundation)) {
         if (!recipe) return { why: 'a Foundation: name a build recipe' };

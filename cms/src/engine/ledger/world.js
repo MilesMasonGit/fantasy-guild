@@ -11,6 +11,7 @@ import { materialsFromTokens, hallOriginsOf } from '../../../../src/systems/worl
 import { STRICT_RINGS, heroTokensOf, kitById, lineById } from '../../../../src/config/worldTablesShape.js';
 import { normaliseStarterCamp } from '../../../../src/config/starterCampShape.js';
 import { stationSkillOf } from '../../../../src/systems/effects/statements.js';
+import { isEnemyDef } from '../../../../src/config/registries/isEnemyDef.js';
 
 /**
  * The world map's side of the ledger.
@@ -184,7 +185,7 @@ function wildOriginIds(ledgerWorld, materialsOf) {
     }
     const out = [];
     for (const [id, def] of Object.entries(ledgerWorld.tokens)) {
-        if (isObject(def.enemy) || isObject(def.spawner) || isObject(def.foundation) || stationSkillOf(def)) continue;
+        if (isEnemyDef(def) || isObject(def.spawner) || isObject(def.foundation) || stationSkillOf(def)) continue;
         if (made.has(tokenKey(id)) || !materialsOf(id).length) continue;
         out.push(id);
     }

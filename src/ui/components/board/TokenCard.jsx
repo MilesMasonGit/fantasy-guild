@@ -50,6 +50,7 @@ import { TheftSection, StealsSection, CampList } from './HideoutCard.jsx';
 import * as Hideouts from '../../../systems/board/Hideouts.js';
 import { StudySection, MasterySection, NodeList } from './LaboratoryCard.jsx';
 import * as Laboratories from '../../../systems/board/Laboratories.js';
+import { isEnemyDef } from '../../../config/registries/isEnemyDef.js';
 
 /** The activity scenes are 256 px square; they only ever draw at whole multiples of it. */
 export const CARD_ART_PX = 256;
@@ -926,7 +927,7 @@ export const TokenCard = ({ typeId, instanceId = null, onClose = null, onViewCha
     const [view, setView] = useCardView(instanceId, onViewChange, choice ? !choice.chosen : (!!reachPick && !reachPick.change.chosen));
     // Charges, a picked recipe, a hero arriving: re-read on this Token's own events.
     useTokenDetail(instanceId, def);
-    useCardClock(instanceId, !!def?.enemy);
+    useCardClock(instanceId, isEnemyDef(def));
 
     // A Summoning Circle's pick that would dismiss its Summoned worker, held until the player says.
     const [dismissing, setDismissing] = useState(null);

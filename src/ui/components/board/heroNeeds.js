@@ -20,6 +20,7 @@ import { availableOf } from '../../../systems/board/InputAllocator.js';
 import { raiseBubble } from './speechBubbles.js';
 import { t } from '../../../i18n/index.js';
 import { SPEECH_TONE } from './speechTone.js';
+import { isEnemyDef } from '../../../config/registries/isEnemyDef.js';
 
 function heroRecord(heroId) {
     return (GameState.state?.heroes || []).find(h => h?.id === heroId) || null;
@@ -59,7 +60,7 @@ function carries(hero, itemId) {
  * to a water, a seed a Field let go for, else an input.
  */
 function itemReasonOf(about, { carried, leftFrom }) {
-    if (getTokenType(BoardState.getTokenById(about)?.typeId)?.enemy) return ALERT.NO_AMMO;
+    if (isEnemyDef(getTokenType(BoardState.getTokenById(about)?.typeId))) return ALERT.NO_AMMO;
     if (carried) return ALERT.NO_BAIT;
     if (leftFrom) return ALERT.GROW_NEEDS_ITEM;
     return ALERT.INPUTS;

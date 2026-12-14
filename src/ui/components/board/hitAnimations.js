@@ -2,6 +2,7 @@
 import { stationSkillOf } from '../../../systems/effects/statements.js';
 import { isCombatSkill } from '../../../config/registries/skillRegistry.js';
 import { heldPoses, devicePixelPoses } from './fx/pixelSteps.js';
+import { isEnemyDef } from '../../../config/registries/isEnemyDef.js';
 
 /**
  * The Token reacts each time its hero strikes it, one animation per skill.
@@ -110,7 +111,7 @@ const isCombatKey = (key) => key === COMBAT || isCombatSkill(key);
  */
 export function hitSkillOf(def) {
     if (!def) return null;
-    if (def.enemy) return COMBAT;
+    if (isEnemyDef(def)) return COMBAT;
     return def.foundation?.skill || def.config?.skill || stationSkillOf(def) || null;
 }
 

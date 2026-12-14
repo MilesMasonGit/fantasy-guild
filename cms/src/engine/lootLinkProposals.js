@@ -3,6 +3,7 @@
 import { catchItemIds, baitItemIds } from '../../../src/config/registries/catchPools.js';
 import { fishLevel } from '../../../src/config/registries/fishRules.js';
 import { refineProblemOf } from '../../../src/config/registries/lootLinks.js';
+import { isEnemyDef } from '../../../src/config/registries/isEnemyDef.js';
 
 /**
  * Neither link is derived by the game: the content agent sets each in the CMS (measured over the
@@ -21,7 +22,6 @@ import { refineProblemOf } from '../../../src/config/registries/lootLinks.js';
  */
 
 const asList = (collection) => (Array.isArray(collection) ? collection : Object.values(collection || {}));
-const isEnemy = (def) => def?.enemy?.level != null;
 const sameTags = (a, b) => {
     const x = new Set(Array.isArray(a) ? a : []);
     const y = new Set(Array.isArray(b) ? b : []);
@@ -47,7 +47,7 @@ function gatheredLevels(tokens, items, recipes) {
         if (!(bySkill.get(skill) <= level)) bySkill.set(skill, level);
     };
     for (const def of asList(tokens)) {
-        if (!def || isEnemy(def)) continue;
+        if (!def || isEnemyDef(def)) continue;
         const skill = def.config?.skill;
         const level = Math.max(1, Number(def.config?.skillRequired) || 1);
         for (const line of asList(def.config?.outputs)) if ((line?.chance ?? 100) >= 100) add(line?.itemId, skill, level);

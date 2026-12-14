@@ -22,6 +22,7 @@ import { getAllSkills, getSkill, COMBAT_SKILL_IDS } from '../../../../src/config
 import { CARRIED_KINDS } from '../../../../src/config/registries/carriedKinds.js';
 import { DAMAGE_TYPES, damageTypeLabel } from '../../../../src/config/registries/damageTypes.js';
 import { stationKindLabel, stationKindsOfSkill, isRetiredStationKind } from '../../../../src/config/registries/tokenConstants.js';
+import { isEnemyDef } from '../../../../src/config/registries/isEnemyDef.js';
 
 /**
  * A statement, described as the ordered slots an author fills in: the model behind the
@@ -450,7 +451,7 @@ function payloadSlots(statement, ctx) {
                     // Never an enemy: enemies come only from camps and Summoning Circles, so no Token
                     // ambushes (the game refuses one, and the audit names a rule that still asks).
                     options: Object.values(ctx?.tokens || {})
-                        .filter(t => t?.enemy?.level == null)
+                        .filter(t => !isEnemyDef(t))
                         .map(t => option(t.id, t.name || t.id)),
                     patch: v => ({ payload: { ...payload, typeId: v } })
                 },

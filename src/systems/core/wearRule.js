@@ -3,6 +3,7 @@
 import { KEYWORD, statementsOf, stationSkillOf, getProvidedTagsWithTiers } from '../effects/statements.js';
 import { REACH, reachOf } from '../../config/registries/reachRegistry.js';
 import { hasCatchPools } from '../../config/registries/catchPools.js';
+import { isEnemyDef } from '../../config/registries/isEnemyDef.js';
 
 /**
  * The one rule behind "this Token never wears out", shared by the engine (`tokenStartingUses`,
@@ -69,8 +70,7 @@ function helpsByStanding(statement) {
  */
 export function neverWearsReason(def) {
     if (!def || typeof def !== 'object') return null;
-    // Mirrors `enemyProfile.isEnemyDef`, read here directly (see the note above).
-    if (def.enemy?.level != null) return null;
+    if (isEnemyDef(def)) return null;
     if (stationSkillOf(def)) return NEVER_WEARS.STATION;
     if (hasCatchPools(def)) return NEVER_WEARS.WATER;
     if (isGatheringNode(def)) return null;

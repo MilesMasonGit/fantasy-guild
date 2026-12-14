@@ -1,7 +1,7 @@
 // What a Token *is*, read off what it has
 
 import { KEYWORD, statementsOf } from '../../systems/effects/statements.js';
-import { isEnemyDef } from './enemyProfile.js';
+import { isEnemyDef } from './isEnemyDef.js';
 import { hasCatchPools } from './catchPools.js';
 import { isSummonType } from './summonRules.js';
 

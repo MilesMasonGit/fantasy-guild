@@ -11,6 +11,7 @@ import * as BoardState from './BoardState.js';
 import * as Hideouts from './Hideouts.js';
 import * as Laboratories from './Laboratories.js';
 import { paidTestFor } from './BlockUpkeep.js';
+import { isEnemyDef } from '../../config/registries/isEnemyDef.js';
 
 /**
  * The player chooses what a station makes; the Tokens near it decide whether it can.
@@ -251,7 +252,7 @@ export function servesFrom(contextId) {
  */
 function runsBeside(instance) {
     const def = getTokenType(instance?.typeId);
-    return !!def?.config || def?.tokenType === 'enemy';
+    return !!def?.config || isEnemyDef(def);
 }
 
 /**

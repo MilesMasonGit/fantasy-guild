@@ -49,6 +49,7 @@ import {
     liveTimerSources, demolitionLine, leaveLine, spawnLine, growthLine, fieldTimerLine, respawnLine, produceLine, litLine
 } from './tokenTimers.js';
 import { statusStrips } from './statusStrip.js';
+import { isEnemyDef } from '../../../config/registries/isEnemyDef.js';
 
 /**
  * The Token card's content as plain data: which blocks it shows, top to bottom, and what each
@@ -118,7 +119,7 @@ const ACTIVITY_DEPTH = 3;
  * none: its fights have no scene.
  */
 export function activityOf(def, typeOf = getTokenType, depth = 0) {
-    if (!def || def.enemy?.level != null) return null;
+    if (!def || isEnemyDef(def)) return null;
     const own = def.config?.skill || def.foundation?.skill || stationSkillOf(def);
     if (own) return own;
     if (depth >= ACTIVITY_DEPTH) return null;

@@ -24,6 +24,7 @@ import { plateUnit } from './matMarks.js';
 import { useMatFit } from './MatFitContext.jsx';
 import * as BoardState from '../../../systems/board/BoardState.js';
 import * as BoardCombat from '../../../systems/board/BoardCombat.js';
+import { isEnemyDef } from '../../../config/registries/isEnemyDef.js';
 
 /** The gap in a row, in mat units. */
 const ROW_GAP_U = 4;
@@ -120,7 +121,7 @@ export const TokenBubbles = ({
 
     // A fight shows HP, not a work bar. Guessed from the Token (an enemy) until the engine's
     // first progress says otherwise.
-    const [combat, setCombat] = useState(() => !!getTokenType(typeId)?.enemy);
+    const [combat, setCombat] = useState(() => isEnemyDef(getTokenType(typeId)));
     const [hp, setHp] = useState(() => keptHealth(instanceId));
     const combatRef = useRef(combat);
     const hpRef = useRef(hp);

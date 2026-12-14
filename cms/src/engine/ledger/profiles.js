@@ -12,6 +12,7 @@ import { getCategoryDef } from '../../../../src/config/registries/equipmentCateg
 import { isSpentCategory, isWorkMoment, workSkillMatches, doseKindsOf, DOSE } from '../../../../src/systems/core/consumableRule.js';
 import { FACTOR, WORK } from './rates.js';
 import { hallTracksOf, hallGraph, freeRanks, openingPath, starRulesOf, starMovesLap, RATE_AXES } from './hall.js';
+import { isEnemyDef } from '../../../../src/config/registries/isEnemyDef.js';
 
 /**
  * Three players the pace is read for, each a choice of boosts on every piece of work:
@@ -282,13 +283,13 @@ export function buildProfiles(book, {
     const tokenIds = book.tokenIds();
     const supports = tokenIds.filter(id => {
         const def = book.token(id);
-        return !isObject(def.enemy) && !isObject(def.foundation) && statementsOf(def).some(s => AMBIENT.has(s?.keyword) && !s?.when?.event);
+        return !isEnemyDef(def) && !isObject(def.foundation) && statementsOf(def).some(s => AMBIENT.has(s?.keyword) && !s?.when?.event);
     });
     const camps = tokenIds.filter(id => campOf(book.token(id)));
     // A Token that brings fishing spots more often in its reach (a Chum Station): a support of the spots that arrive by themselves.
     const raisers = tokenIds.filter(id => {
         const def = book.token(id);
-        return !isObject(def.enemy) && !isObject(def.foundation) && spotRateOf(def) > 0;
+        return !isEnemyDef(def) && !isObject(def.foundation) && spotRateOf(def) > 0;
     });
     const spawners = tokenIds.filter(id => isObject(book.token(id).spawner));
     const items = Object.values(book.items).filter(isObject);

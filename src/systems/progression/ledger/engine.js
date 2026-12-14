@@ -26,6 +26,7 @@ import { HIDEOUT_KIND, robbedEnemyOf, isBossCampIn, crimeLevelOf, caughtCurveOf 
 import { shopBandsOf } from '../../../config/shopBands.js';
 import { itemUseDropsOf, usedItemOfSource } from '../../../config/registries/itemUse.js';
 import { chestOf, chestEntryShares } from '../../../config/registries/chestTables.js';
+import { isEnemyDef } from '../../../config/registries/isEnemyDef.js';
 
 /**
  * Two engines over one picture of the content (`buildWorld`), shared by the CMS's ledger views and
@@ -293,7 +294,7 @@ function rareGivesOf(def) {
 
 /** Whether a Token wears out for good: it has Charges and nothing brings it back (a chest). */
 export function isOneOff(def) {
-    return isObject(def) && def.uses !== undefined && def.uses !== null && !respawnOf(def) && !isObject(def.enemy);
+    return isObject(def) && def.uses !== undefined && def.uses !== null && !respawnOf(def) && !isEnemyDef(def);
 }
 
 /**
@@ -474,7 +475,7 @@ function tokenRules(ctx, groves) {
         trickleRules(ctx, id, def);
         // A rare drop table rolls on every cycle or kill of the Token, beside its own lines.
         const rare = isObject(def.foundation) ? [] : rareGivesOf(def);
-        if (isObject(def.enemy)) dropRules(ctx, id, def, rare);
+        if (isEnemyDef(def)) dropRules(ctx, id, def, rare);
         else if (hasCatchPools(def)) catchRules(ctx, id, def, rare, spotCatches);
         else workRules(ctx, id, def, rare);
     }
@@ -542,7 +543,7 @@ function growRules({ add }, id, def, groves) {
 function regrowRules({ add, heroToolOf }, id, def) {
     const self = tokenKey(id);
     const respawn = respawnOf(def);
-    if (respawn?.mode === 'regrow' && !isObject(def.enemy) && !isObject(def.spawner) && !isObject(def.foundation)) {
+    if (respawn?.mode === 'regrow' && !isEnemyDef(def) && !isObject(def.spawner) && !isObject(def.foundation)) {
         add({ id: `regrow:${id}`, how: HOW.REGROW, via: self, needs: [self], tool: heroToolOf(def), gates: gate(def.config?.skill, def.config?.skillRequired), gives: [{ key: tokenKey(respawn.into), chance: 1 }] });
     }
 }
@@ -1101,7 +1102,7 @@ function campRungOf(def, tokensById = {}) {
     const tiers = list(def?.spawner?.spawns)
         .filter(s => text(s.typeId) && weightOf(s) > 0)
         .map(s => tokensById[s.typeId])
-        .filter(enemy => isObject(enemy?.enemy) && !isPlanned(enemy))
+        .filter(enemy => isEnemyDef(enemy) && !isPlanned(enemy))
         .map(enemy => planOf(enemy).tier)
         .filter(Number.isInteger);
     return tiers.length ? Math.max(...tiers) : null;

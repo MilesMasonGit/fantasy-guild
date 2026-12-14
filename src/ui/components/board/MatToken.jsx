@@ -39,6 +39,7 @@ import { useSupportLit } from './supportLit.js';
 import { useOrderLit } from './orderLit.js';
 import { walkerGlideAxes } from './walkerGlide.js';
 import { devicePixelRatioNow, snapToDevice, walkerPlace } from '../../utils/devicePixel.js';
+import { isEnemyDef } from '../../../config/registries/isEnemyDef.js';
 
 /**
  * A walker's box corner as its boxes are drawn, for point `(x, y)`: on whole device pixels
@@ -305,7 +306,7 @@ export const MatToken = React.memo(function MatToken({
 
     // A Token with a registered sheet animates on the board only; everything else, and every
     // other surface, keeps the plain static sprite.
-    const enemyAnimSrc = def?.enemy ? resolveEnemyAnimationPath(def.sprite) : null;
+    const enemyAnimSrc = isEnemyDef(def) ? resolveEnemyAnimationPath(def.sprite) : null;
 
     // This Token's own details, by id, refreshed only on the events that can change them
     // (routed to this Token alone).
@@ -361,7 +362,7 @@ export const MatToken = React.memo(function MatToken({
     // compositor either redraws every Token in front of it soft (tailwind.css, at `.gi-token-land`).
     // So its walk glides in whole screen pixels (`walkerGlide`), or the main thread repaints on
     // every frame of every step.
-    const [walker] = React.useState(() => !!def?.enemy);
+    const [walker] = React.useState(() => isEnemyDef(def));
     const artRef = React.useRef(null);
     const overlayRef = React.useRef(null);
     const pxPerUnit = fit * devicePixelRatioNow();

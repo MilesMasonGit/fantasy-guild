@@ -8,6 +8,7 @@ import { COMBAT_SKILL_IDS } from './skillRegistry.js';
 import { enemyKindsOf } from './enemyKinds.js';
 import { normaliseResistances } from './damageTypes.js';
 import { enemyMovesOf } from './enemyMoves.js';
+import { isEnemyDef } from './isEnemyDef.js';
 
 /**
  * The combat stat block for an enemy Token.
@@ -50,10 +51,7 @@ import { enemyMovesOf } from './enemyMoves.js';
  */
 export const ENEMY_STYLES = Object.freeze([...COMBAT_SKILL_IDS]);
 
-/** Whether a Token def describes something a hero can fight. */
-export function isEnemyDef(def) {
-    return def?.enemy?.level != null;
-}
+export { isEnemyDef };
 
 /** The numbers an author may type on an enemy to replace what the level fills. */
 export const ENEMY_OVERRIDE_FIELDS = Object.freeze(['hp', 'hit', 'speed', 'xp', 'dodge', 'accuracy', 'critChance']);

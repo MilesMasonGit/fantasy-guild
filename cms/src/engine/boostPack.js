@@ -38,6 +38,7 @@ import { reachOf, REACH } from '../../../src/config/registries/reachRegistry.js'
 import { respawnOf, fieldOf, campOf } from '../../../src/config/registries/tokenConstants.js';
 import { targetModeMatches } from '../../../src/config/registries/filterRegistry.js';
 import { isWorkMoment } from '../../../src/systems/core/consumableRule.js';
+import { isEnemyDef } from '../../../src/config/registries/isEnemyDef.js';
 
 /** The rule's numbers, in percent (BALANCE_RULES section 5). */
 export const BOOST_RULE = Object.freeze({
@@ -137,7 +138,7 @@ function growthKindOf(statement, bearer, workspace) {
     const category = statement?.payload?.category || null;
     const reached = reachOf(statement) === REACH.SELF
         ? [bearer]
-        : Object.values(tokens).filter((def) => isObject(def) && !isObject(def.enemy) && def !== bearer
+        : Object.values(tokens).filter((def) => isObject(def) && !isEnemyDef(def) && def !== bearer
             && targetModeMatches(statement?.to, def) && (!category || growSkillOf(def, tokens) === category));
     const kinds = new Set();
     for (const def of reached) {
@@ -242,7 +243,7 @@ export function writeBoostPack(workspace, { id, createdAt = new Date().toISOStri
             for (const { statement, index, axis } of countedOf(ref.effectId)) {
                 const claim = effectClaim(ref.effectId, index);
                 if (parked) { claim.outcomes.push({ bearer, skip: 'its bearer is Parked' }); continue; }
-                if (isObject(def.enemy)) { claim.outcomes.push({ bearer, skip: 'an enemy\'s rule (combat numbers are not this pack\'s)' }); continue; }
+                if (isEnemyDef(def)) { claim.outcomes.push({ bearer, skip: 'an enemy\'s rule (combat numbers are not this pack\'s)' }); continue; }
                 if (eventTokens.has(tokenId) || list(def.tags).includes('Event')) { claim.outcomes.push({ bearer, skip: UNSIZED.event }); continue; }
                 const reach = reachOf(statement);
                 const kind = kindOf(statement, axis, def, workspace);

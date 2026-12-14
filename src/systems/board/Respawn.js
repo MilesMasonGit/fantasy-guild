@@ -7,6 +7,7 @@ import { respawnOf as respawnBlockOf, RESPAWN_MIN_MS, chargesOf } from '../../co
 import * as BoardState from './BoardState.js';
 import { growTimeOf, withAbundance } from './TileModifiers.js';
 import { ownGateMet } from './Groves.js';
+import { isEnemyDef } from '../../config/registries/isEnemyDef.js';
 
 /**
  * A Token type with a `respawn` block does not leave the mat when its charges run out: it rests.
@@ -47,7 +48,7 @@ export const CLOCK = 'respawnMs';
  * reports those as errors.
  */
 export function respawnOf(def) {
-    if (!def?.respawn || def.enemy || def.spawner || def.foundation) return null;
+    if (!def?.respawn || isEnemyDef(def) || def.spawner || def.foundation) return null;
     return respawnBlockOf(def);
 }
 

@@ -18,6 +18,7 @@ import { EFFECT_TYPES } from '../effects/constants.js';
 import { setKindModifiers, setAgainstKindModifiers } from '../effects/GuildModifiers.js';
 import * as TileModifiers from '../board/TileModifiers.js';
 import { xpStore, xpOf, masteryLevelOf } from './masteryLevels.js';
+import { isEnemyDef } from '../../config/registries/isEnemyDef.js';
 
 export { xpOf, masteryLevelOf } from './masteryLevels.js';
 
@@ -89,7 +90,7 @@ export function isMasteryKind(kind) {
 
 /** Whether a kind is an enemy's: its Speed is the hero's swing time against it. */
 function isEnemyKind(kind) {
-    return getTokenType(kind)?.enemy?.level != null;
+    return isEnemyDef(getTokenType(kind));
 }
 
 /** The kind's name: its Token's, or its crop's. */

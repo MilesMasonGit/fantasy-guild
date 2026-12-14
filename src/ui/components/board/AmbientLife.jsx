@@ -9,6 +9,7 @@ import { boardScaleAt, tokenSizeFor, TOKEN_SURFACE } from '../base/TokenSprite.j
 import { preloadAlphaMask } from '../../utils/alphaHitTest.js';
 import { tokenSpritePath, getTokenType } from '../../../config/registries/tokenRegistry.js';
 import { useDrawn } from '../../dev/perf/drawSwitches.js';
+import { isEnemyDef } from '../../../config/registries/isEnemyDef.js';
 
 /**
  * The mat's ambient life: slow, lazy and subtle, long quiet stretches and now and
@@ -100,7 +101,7 @@ function boardOf(tokens) {
     const map = new Map();
     for (const t of tokens || []) {
         const walking = t.walkFacing != null || t.x == null;
-        map.set(t.id, { id: t.id, typeId: t.typeId, x: t.x, y: t.y, walking, enemy: !!getTokenType(t.typeId)?.enemy });
+        map.set(t.id, { id: t.id, typeId: t.typeId, x: t.x, y: t.y, walking, enemy: isEnemyDef(getTokenType(t.typeId)) });
     }
     return map;
 }
