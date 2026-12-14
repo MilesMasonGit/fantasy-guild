@@ -3,8 +3,9 @@ import { logger } from '../../utils/Logger.js';
 import { currentSpriteName } from '../../utils/AssetManager.js';
 import { followRenames } from './followRenames.js';
 import { widenToShippedMat } from '../atlas/MatWidening.js';
+import { REFUSE_OTHER_VERSIONS, SAVE_STEPS } from './SaveSteps.js';
 
-/** Thrown for a save of another schema version: such saves are refused, not migrated. */
+/** Thrown for a save this game will not open: another version while the switch is on, or one no steps reach. */
 export class IncompatibleSaveError extends Error {
     constructor(savedVersion) {
         super(`Save version ${savedVersion} is incompatible with game version ${GAME_VERSION}`);
@@ -14,20 +15,88 @@ export class IncompatibleSaveError extends Error {
 }
 
 /**
- * A loaded state with its missing fields filled from INITIAL_STATE and old names and shapes
- * followed.
- * @throws {IncompatibleSaveError} if `savedVersion` is not GAME_VERSION
+ * The version steps that take a save of `version` to GAME_VERSION, in the order they run: empty for
+ * this version, null when they do not reach it (a version no step starts from, or one newer than
+ * the game).
  */
-export function migrateState(state, savedVersion) {
-    // A save of any other version uses structures the code does not read:
-    // refused rather than merged over stale nested shapes. So a field no build
-    // has written since GAME_VERSION was set can be in no save that loads, and
-    // needs no step below.
-    if (savedVersion !== GAME_VERSION) {
+export function stepsFrom(version, { steps = SAVE_STEPS } = {}) {
+    const chain = [];
+    let at = version;
+    while (at !== GAME_VERSION) {
+        const next = steps.find(s => s.from === at);
+        if (!next || chain.includes(next)) return null;
+        chain.push(next);
+        at = next.to;
+    }
+    return chain;
+}
+
+/**
+ * Whether a save of `version` loads: one of this version always; another only with the owner's
+ * switch off (`SaveSteps.js`) and steps that reach this version. The slot screen asks the same.
+ */
+export function opensVersion(version, { refuse = REFUSE_OTHER_VERSIONS, steps = SAVE_STEPS } = {}) {
+    if (version === GAME_VERSION) return true;
+    return !refuse && stepsFrom(version, { steps }) !== null;
+}
+
+/**
+ * A saved state of `version` carried through the version steps to this version's shape, each step
+ * stamping its version on `meta.version`. The same object for a save of this version: no step runs.
+ * @throws {IncompatibleSaveError} when the steps do not reach this version
+ */
+export function carryForward(state, version, { steps = SAVE_STEPS } = {}) {
+    const chain = stepsFrom(version, { steps });
+    if (!chain) throw new IncompatibleSaveError(version);
+    if (!chain.length) return state;
+    // Each step may change what it is handed; the state parsed from the slot is left as it was read.
+    let out = structuredClone(state);
+    for (const step of chain) {
+        out = step.carry(out) ?? out;
+        if (isPlainObject(out?.meta)) out.meta = { ...out.meta, version: step.to };
+    }
+    return out;
+}
+
+/**
+ * What is wrong with a list of version steps, in words; empty when they are sound: every step
+ * reaches GAME_VERSION, no version has two steps, and none starts at GAME_VERSION (a step added
+ * without moving GAME_VERSION to its `to`).
+ */
+export function stepProblems(steps = SAVE_STEPS) {
+    const problems = [];
+    const seen = new Set();
+    for (const step of steps) {
+        const name = `the step from ${step?.from} to ${step?.to}`;
+        if (typeof step?.from !== 'string' || typeof step?.to !== 'string' || typeof step?.carry !== 'function') {
+            problems.push(`${name} needs a from and a to version and a carry function`);
+            continue;
+        }
+        if (seen.has(step.from)) problems.push(`two steps start at ${step.from}`);
+        seen.add(step.from);
+        if (step.from === GAME_VERSION) problems.push(`${name} starts at this game's version: move GAME_VERSION to ${step.to}`);
+        else if (stepsFrom(step.from, { steps }) === null) problems.push(`${name} does not lead on to this game's version, ${GAME_VERSION}`);
+    }
+    return problems;
+}
+
+/**
+ * A loaded state with its missing fields filled from INITIAL_STATE and old names and shapes
+ * followed; a save of an older version is first carried to this version by the version steps.
+ * @param {{ refuse?: boolean, steps?: Array }} [rig] the owner's switch and the steps; a test's own,
+ *        else the game's (`SaveSteps.js`)
+ * @throws {IncompatibleSaveError} for a save of another version while the switch is on, or one the
+ *         steps do not reach
+ */
+export function migrateState(state, savedVersion, { refuse = REFUSE_OTHER_VERSIONS, steps = SAVE_STEPS } = {}) {
+    // Everything below reads this version's shape only: a save of another version is refused, or
+    // with the switch off carried to it by the steps first. So a field no build has written since
+    // GAME_VERSION was set can be in no save that reaches here, and needs no clean-up below.
+    if (!opensVersion(savedVersion, { refuse, steps })) {
         throw new IncompatibleSaveError(savedVersion);
     }
 
-    let migrated = { ...state };
+    let migrated = { ...carryForward(state, savedVersion, { steps }) };
     // ⚠️ Before the backfill, which would otherwise stamp a save made on the narrower mat as made on
     // this one, and it would never be widened.
     migrated = widenToShippedMat(migrated);

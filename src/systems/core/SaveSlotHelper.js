@@ -1,7 +1,7 @@
 import { cleanGuildName } from './GuildName.js';
 import * as SaveFiles from './SaveFiles.js';
 import { guildHeroes } from '../hero/summoned.js';
-import { GAME_VERSION } from '../../state/StateSchema.js';
+import { opensVersion } from './SaveMigration.js';
 
 const SLOT_KEY_PREFIX = 'tabletop_guild_slot_';
 const LAST_SLOT_KEY = 'tabletop_guild_last_slot';
@@ -31,8 +31,9 @@ export function hasSlot(slotIndex) {
  * A slot as the slot screen shows it: null for an empty slot, and
  * `{ slotIndex, damaged: true }` for one whose save can't be read at all, so the
  * slot screen shows it as damaged rather than empty (it can still be deleted).
- * `outdated` is true for a save of any other version than this game's: loading it is refused
- * (`SaveMigration`), so the slot screen offers no Load for it, only Delete.
+ * `outdated` is true for a save this game refuses to load (`SaveMigration.opensVersion`: another
+ * version while the owner's switch is on, or one the version steps do not reach), so the slot
+ * screen offers no Load for it, only Delete.
  */
 export function getSlotInfo(slotIndex) {
     try {
@@ -50,7 +51,7 @@ export function getSlotInfo(slotIndex) {
             playtime: state.meta?.totalPlaytime || 0,
             lastSavedAt: data.savedAt || state.meta?.lastSavedAt || null,
             version,
-            outdated: version !== GAME_VERSION,
+            outdated: !opensVersion(version),
             isLastActive: parseInt(localStorage.getItem(LAST_SLOT_KEY)) === slotIndex
         };
     } catch (e) {

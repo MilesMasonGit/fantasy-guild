@@ -290,10 +290,22 @@ point** (`board.tokens`), heroes' orders in `board.flags`, floor loot in
 
 1. Read the slot (file or localStorage), parse; unreadable or invalid → one retry from the
    backup (`loadDamaged`).
-2. `migrateState` (`src/systems/core/SaveMigration.js`). **Any save whose
-   version is not exactly `GAME_VERSION` = `'0.8.2'` is refused** (`IncompatibleSaveError`,
-   `StateSchema.js:16`); reworks break saves on purpose (`StateSchema.js:8-15`). The slot screen
-   shows such a save as an older version, with no Load (`SaveSlotHelper.getSlotInfo`'s `outdated`). For a current
+2. `migrateState` (`src/systems/core/SaveMigration.js`). **While the owner's switch is on, any save
+   whose version is not exactly `GAME_VERSION` = `'0.8.2'` is refused** (`IncompatibleSaveError`,
+   `StateSchema.js:16`): before the first public version reworks break saves on purpose. The switch is
+   one constant, `REFUSE_OTHER_VERSIONS` in `src/systems/core/SaveSteps.js`, on until the owner turns it
+   off at the first public version. **The carry-over rig** is built and waits behind it: the version
+   steps, `SAVE_STEPS` in the same file (none yet), each taking a saved state of version `from` to the
+   shape of version `to`. With the switch off, a save of an older version is carried by the chain of
+   steps from its version to `GAME_VERSION` (`stepsFrom`), run in order on a copy, each stamping its
+   version on `meta.version` (`carryForward`), before anything below; a version no chain reaches (an
+   unknown one, or one newer than the game) is still refused. An update that reshapes the save moves
+   `GAME_VERSION` and adds one step; `stepProblems` names a list that does not lead to `GAME_VERSION`.
+   A save of this version runs no step: the same object goes on. The slot screen asks the same rule
+   (`opensVersion`) and shows a save it refuses as an older version, with no Load
+   (`SaveSlotHelper.getSlotInfo`'s `outdated`). Tests run the rig with the switch off
+   (`SaveSteps.test.js`, `SaveCarryOver.test.js`), and real saves of each version are banked and
+   loaded on every run (`SaveBank.test.js`; TESTING.md, "The save bank"). For a current
    save it first widens one made on the 12-step mat (no `meta.matSteps`) once, before the back-fill
    would stamp it: every point (Tokens, orders, floor loot, the Hall's spots, Limes's) moves 64 u right
    and each Region's stored ground grows by whole cells on both sides, its water and Stone records
@@ -301,8 +313,8 @@ point** (`board.tokens`), heroes' orders in `board.flags`, floor loot in
    (`RENAMED_FIELDS`: `collection.cardUseCounts` is now `cyclesByTokenType`), then back-fills missing keys two levels deep from `INITIAL_STATE`,
    lets go of a held mat from the retired arrival fight (`withoutHeldMats`), and renames a hero's
    portrait and icon from an old sprite name (a Summoned worker's come from content).
-   A field no build has written since `GAME_VERSION` was set gets no step: no save that loads can
-   hold it. Last, it follows the CMS's
+   A field no build has written since `GAME_VERSION` was set gets no clean-up here: no save that
+   reaches it can hold one. Last, it follows the CMS's
    renames (`data/renames.json`, `src/systems/core/followRenames.js`): an item, Token or effect id
    the data no longer defines, renamed to one it does, is rewritten everywhere a save holds it.
 3. `validateSaveData` (`StateSchema.js:286`).
@@ -759,7 +771,7 @@ names or comments only.
 | **`registries/index.js` barrel** | Does not exist (`ls src/config/registries`). |
 | **`inventory.slots.max/used`** | Gone from the save; the Bank's caps are `inventory.maxSlots` and `maxTabs`. |
 | **`STATE_CHANGED`** | Retired event, deleted with its last publish; `GAME_RESET` is the one "everything changed" event (§3.3). |
-| **Old-save load steps** | Deleted on the clean-up pass: the drops and renames of retired Hall ranks, retired sections and fields, and timed hero effects. No save of `GAME_VERSION` holds them (§4.3). |
+| **Old-save load steps** | Deleted on the clean-up pass: the drops and renames of retired Hall ranks, retired sections and fields, and timed hero effects. No save of `GAME_VERSION` holds them (§4.3). The version steps of §4.3 are another thing, and number none yet. |
 | **The ground-look tuner and the Mat Tuner** | No panel. `playmatTuning.js` is a frozen table whose `setTuning` only tests call; `matTuning.js` is set only by tests and stress boards (`setMatTuning`). |
 | **The Atlas book** (`AtlasTome.jsx`) | Retired; the World Map replaced it. |
 | **Unread helpers** (`cycleShare.js` the cycle share map, `ambientCues.js` the ambient now cues, `TopBarTip.jsx`, `drawer/itemTags.js` the item tag explanations) | Deleted: nothing read or sent them. Items keep their tags as data (the type word, the Bank search) but show no tag pills. |
