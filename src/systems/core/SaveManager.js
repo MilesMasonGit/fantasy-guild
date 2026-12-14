@@ -745,7 +745,8 @@ export const SaveManager = {
     },
 
     /**
-     * Reset current game (clear current slot and reload)
+     * Reset the game being played: clear its slot, the backup with it, and reload. Clears nothing
+     * when no slot is being played.
      */
     reset() {
         logger.info('SaveManager', 'Resetting game...');
@@ -759,6 +760,7 @@ export const SaveManager = {
         if (this.currentSlot !== null) {
             try {
                 localStorage.removeItem(this.getSlotKey(this.currentSlot));
+                localStorage.removeItem(SlotHelper.getBackupKey(this.currentSlot));
             } catch (e) {
                 console.error('[SaveManager] Failed to clear save:', e);
             }
