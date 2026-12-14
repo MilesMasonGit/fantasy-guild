@@ -332,7 +332,7 @@ export function isOneOff(def) {
 export function buildWorld(content = {}, { tierLevels = null } = {}) {
     const ctx = ruleContext(content);
     const {
-        library, allItems, allTokens, names, planned, items, tokens, recipes, rules, add, coinKey, coinGives, toolNeeds, noteNeed, heroToolOf
+        library, allItems, allTokens, names, planned, items, tokens, recipes, rules, add, toolNeeds, heroToolOf
     } = ctx;
 
     const camp = normaliseStarterCamp(content.starterCamp);
@@ -341,127 +341,10 @@ export function buildWorld(content = {}, { tierLevels = null } = {}) {
     // Who owns which tree, worked out from the spawners (a Planned Forest owns nothing yet).
     const groves = groveTieOf(Object.keys(tokens), typeId => tokens[typeId] || null);
     tokenRules(ctx, groves);
-
-    // Recipes: offered by a working station of their skill and kind, or built on a Foundation of their kind.
-    // ⚠️ A station is gated by its own skill, level and tool; the recipe's level gates only picking it.
-    const stations = Object.entries(tokens)
-        .map(([id, def]) => ({ id, def, skill: stationSkillOf(def), kind: stationKindOf(def) }))
-        .filter(s => s.skill && isObject(s.def.config) && !isObject(s.def.foundation));
-    const foundations = Object.entries(tokens).filter(([, def]) => isObject(def.foundation) && text(def.foundation.kind));
-    for (const recipe of Object.values(recipes)) {
-        const self = recipeKey(recipe.id);
-        const building = Array.isArray(recipe.foundationKinds) && recipe.foundationKinds.length > 0;
-        const crop = isObject(recipe.crop);
-        const recipeGate = gate(recipe.skill, recipe.levelRequirement);
-        const terms = crop ? cropTermsOf(recipe) : null;
-        // A crop's seed is paid once a sowing, which then gives its `harvests`.
-        const inputs = crop
-            ? terms.seeds.map(s => ({ key: itemKey(s.itemId), quantity: s.quantity / terms.harvests }))
-            : inputsOf(recipe.inputs);
-
-        if (building) {
-            for (const [fid, fdef] of foundations) {
-                const skill = text(fdef.foundation.skill) || recipe.skill;
-                if (recipe.skill !== skill || !recipe.foundationKinds.includes(fdef.foundation.kind) || !foundationTierMeets(fdef, recipe)) continue;
-                const level = Math.max(finite(Number(fdef.config?.skillRequired), 1), finite(Number(recipe.levelRequirement), 1));
-                const need = neededToolOf(fdef);
-                add({
-                    id: `build:${recipe.id}:${fid}`, how: HOW.BUILD, via: tokenKey(fid), needs: [tokenKey(fid), ...needKeys(inputs)], inputs,
-                    tool: need ? noteNeed(need) : null, gates: gate(skill, level), gives: [{ key: self, chance: 1 }]
-                });
-            }
-        } else {
-            for (const s of stations) {
-                if (s.skill !== recipe.skill || !stationKindOffers(s.kind, recipe)) continue;
-                const gates = [...gate(s.def.config.skill, s.def.config.skillRequired), ...recipeGate];
-                add({
-                    id: `station:${recipe.id}:${s.id}`, how: HOW.STATION, via: tokenKey(s.id), needs: [tokenKey(s.id), ...needKeys(inputs)], inputs,
-                    tool: heroToolOf(s.def), gates, gives: [{ key: self, chance: 1 }]
-                });
-                // A station's rare table rolls on each cycle of whatever recipe it works.
-                const rare = rareGivesOf(s.def);
-                if (rare.length) {
-                    add({
-                        id: `rare:${recipe.id}:${s.id}`, how: HOW.WORK, via: tokenKey(s.id), needs: [tokenKey(s.id), self],
-                        tool: heroToolOf(s.def), gates, cycleMs: finite(Number(recipe.durationMs), null), gives: rare
-                    });
-                }
-                // A Field that starts ripe with this crop (a wild wheat patch) needs no seed for its first harvests.
-                if (crop && fieldOf(s.def)?.startsWith === recipe.id) {
-                    add({
-                        id: `station:${recipe.id}:${s.id}:ripe`, how: HOW.STATION, via: tokenKey(s.id), needs: [tokenKey(s.id)],
-                        tool: heroToolOf(s.def), gates, gives: [{ key: self, chance: 1 }]
-                    });
-                }
-            }
-        }
-
-        const outputs = list(recipe.outputs).filter(o => outputKey(o));
-        if (outputs.length) {
-            add({
-                id: `craft:${recipe.id}`, how: HOW.CRAFT, via: self, needs: [self], inputs,
-                cycleMs: finite(Number(recipe.durationMs), null),
-                gives: outputs.map(o => ({ key: outputKey(o), chance: chanceOf(o), perCycle: quantityOf(o) * chanceOf(o), ...amountOf(o) }))
-            });
-        }
-    }
-
-    // A theft: a Hideout's hero robs an enemy camp of its enemy's steal table (`crime.js`), once both
-    // stand. Its gate is the camp's Crime level, where a thief is caught at the curve's even chance,
-    // and what a cycle brings home is counted net of that catch; a give's chance is the table's own.
-    // It is a last resort for reach (`computeReach`): the pace cannot time Crime, so a theft never
-    // takes the path from a way the pace times.
-    // ⚠️ The game asks the camp to be in the Hideout's reach; the ledger takes it as placed there.
-    const hideouts = Object.entries(tokens).filter(([, def]) => stationKindOf(def) === HIDEOUT_KIND && !isObject(def.foundation));
-    if (hideouts.length) {
-        for (const [campId, campDef] of Object.entries(tokens)) {
-            if (!isObject(campDef.spawner) || isBossCampIn(content.worldTables, campId)) continue;
-            const robbed = robbedEnemyOf(campDef, typeId => tokens[typeId]);
-            if (!robbed) continue;
-            const { steal } = robbed;
-            for (const [hid, hdef] of hideouts) {
-                const keep = 1 - caughtCurveOf(hdef).evenChance / 100;
-                const skill = text(hdef.config?.skill) || 'crime';
-                const level = Math.max(finite(Number(hdef.config?.skillRequired), 1), crimeLevelOf(robbed.def));
-                add({
-                    id: `theft:${campId}:${hid}`, how: HOW.THEFT, via: tokenKey(campId), hideout: tokenKey(hid), lastResort: true,
-                    needs: [tokenKey(campId), tokenKey(hid)], tool: heroToolOf(hdef), gates: gate(skill, level),
-                    cycleMs: finite(Number(hdef.config?.cycleTimeMs), null),
-                    gives: [
-                        ...steal.outputs.map(o => ({ key: itemKey(o.itemId), chance: chanceOf(o), perCycle: quantityOf(o) * chanceOf(o) * keep, ...amountOf(o) })),
-                        ...rareGivesOf(steal.block).map(g => ({ ...g, perCycle: g.perCycle * keep })),
-                        ...coinGives(steal.coins, keep)
-                    ]
-                });
-            }
-        }
-    }
-
-    // Selling: the Bank's stack of an item worth coins pays them, no hero needed (`Coins.js`). It
-    // needs the item, never spends it as an input: selling is no use the checks count for it.
-    if (coinKey) {
-        for (const [id, def] of Object.entries(items)) {
-            const worth = id === COIN_ITEM_ID ? 0 : coinWorthOf(def);
-            if (worth <= 0) continue;
-            add({ id: `sell:${id}`, how: HOW.SELL, via: itemKey(id), needs: [itemKey(id)], cycleMs: 0, gives: coinGives(worth) });
-        }
-    }
-
-    // An item's Use: one copy spent from the Bank pays its drops at once, with no hero, station or
-    // time (`ItemUse.applyItemUse`). Its cycle is 0, so a tree charges it no hero time beyond the item's own.
-    // A Treasure Chest's Use opens it for one entry of its table, each at its share of the openings.
-    for (const [id, def] of Object.entries(items)) {
-        const chest = chestOf(def);
-        const drops = chest ? [] : itemUseDropsOf(def);
-        if (!chest && !drops.length) continue;
-        const self = itemKey(id);
-        add({
-            id: `use:${id}`, how: HOW.USE, via: self, needs: [self], inputs: [{ key: self, quantity: 1 }], cycleMs: 0,
-            gives: chest
-                ? chestEntryShares(chest).map(({ entry, share }) => ({ key: itemKey(entry.itemId), chance: share, perCycle: share * (entry.minQty + entry.maxQty) / 2, min: entry.minQty, max: entry.maxQty }))
-                : drops.map(o => ({ key: itemKey(o.itemId), chance: chanceOf(o), perCycle: quantityOf(o) * chanceOf(o), ...amountOf(o) }))
-        });
-    }
+    recipeRules(ctx);
+    theftRules(ctx, content.worldTables);
+    sellRules(ctx);
+    itemUseRules(ctx);
 
     const ringStars = hallStarRules(content.hallSky, { add, names, inputsOf });
     const tables = isObject(content.worldTables) && Array.isArray(content.worldTables.lines) ? content.worldTables : null;
@@ -828,6 +711,143 @@ function workRules({ add, heroToolOf }, id, def, rare) {
             id: `work:${id}`, how: HOW.WORK, via: self, needs: [self, ...needKeys(inputs)], inputs, tool: heroToolOf(def),
             gates: gate(def.config?.skill, def.config?.skillRequired), cycleMs: finite(Number(def.config?.cycleTimeMs), null),
             gives: [...outputs.map(o => outputGive(outputKey(o), o)), ...rare]
+        });
+    }
+}
+
+/**
+ * Recipes: offered by a working station of their skill and kind, or built on a Foundation of their kind.
+ * ⚠️ A station is gated by its own skill, level and tool; the recipe's level gates only picking it.
+ */
+function recipeRules({ tokens, recipes, add, noteNeed, heroToolOf }) {
+    const stations = Object.entries(tokens)
+        .map(([id, def]) => ({ id, def, skill: stationSkillOf(def), kind: stationKindOf(def) }))
+        .filter(s => s.skill && isObject(s.def.config) && !isObject(s.def.foundation));
+    const foundations = Object.entries(tokens).filter(([, def]) => isObject(def.foundation) && text(def.foundation.kind));
+    for (const recipe of Object.values(recipes)) {
+        const self = recipeKey(recipe.id);
+        const building = Array.isArray(recipe.foundationKinds) && recipe.foundationKinds.length > 0;
+        const crop = isObject(recipe.crop);
+        const recipeGate = gate(recipe.skill, recipe.levelRequirement);
+        const terms = crop ? cropTermsOf(recipe) : null;
+        // A crop's seed is paid once a sowing, which then gives its `harvests`.
+        const inputs = crop
+            ? terms.seeds.map(s => ({ key: itemKey(s.itemId), quantity: s.quantity / terms.harvests }))
+            : inputsOf(recipe.inputs);
+
+        if (building) {
+            for (const [fid, fdef] of foundations) {
+                const skill = text(fdef.foundation.skill) || recipe.skill;
+                if (recipe.skill !== skill || !recipe.foundationKinds.includes(fdef.foundation.kind) || !foundationTierMeets(fdef, recipe)) continue;
+                const level = Math.max(finite(Number(fdef.config?.skillRequired), 1), finite(Number(recipe.levelRequirement), 1));
+                const need = neededToolOf(fdef);
+                add({
+                    id: `build:${recipe.id}:${fid}`, how: HOW.BUILD, via: tokenKey(fid), needs: [tokenKey(fid), ...needKeys(inputs)], inputs,
+                    tool: need ? noteNeed(need) : null, gates: gate(skill, level), gives: [{ key: self, chance: 1 }]
+                });
+            }
+        } else {
+            for (const s of stations) {
+                if (s.skill !== recipe.skill || !stationKindOffers(s.kind, recipe)) continue;
+                const gates = [...gate(s.def.config.skill, s.def.config.skillRequired), ...recipeGate];
+                add({
+                    id: `station:${recipe.id}:${s.id}`, how: HOW.STATION, via: tokenKey(s.id), needs: [tokenKey(s.id), ...needKeys(inputs)], inputs,
+                    tool: heroToolOf(s.def), gates, gives: [{ key: self, chance: 1 }]
+                });
+                // A station's rare table rolls on each cycle of whatever recipe it works.
+                const rare = rareGivesOf(s.def);
+                if (rare.length) {
+                    add({
+                        id: `rare:${recipe.id}:${s.id}`, how: HOW.WORK, via: tokenKey(s.id), needs: [tokenKey(s.id), self],
+                        tool: heroToolOf(s.def), gates, cycleMs: finite(Number(recipe.durationMs), null), gives: rare
+                    });
+                }
+                // A Field that starts ripe with this crop (a wild wheat patch) needs no seed for its first harvests.
+                if (crop && fieldOf(s.def)?.startsWith === recipe.id) {
+                    add({
+                        id: `station:${recipe.id}:${s.id}:ripe`, how: HOW.STATION, via: tokenKey(s.id), needs: [tokenKey(s.id)],
+                        tool: heroToolOf(s.def), gates, gives: [{ key: self, chance: 1 }]
+                    });
+                }
+            }
+        }
+
+        const outputs = list(recipe.outputs).filter(o => outputKey(o));
+        if (outputs.length) {
+            add({
+                id: `craft:${recipe.id}`, how: HOW.CRAFT, via: self, needs: [self], inputs,
+                cycleMs: finite(Number(recipe.durationMs), null),
+                gives: outputs.map(o => outputGive(outputKey(o), o))
+            });
+        }
+    }
+}
+
+/**
+ * A theft: a Hideout's hero robs an enemy camp of its enemy's steal table (`crime.js`), once both
+ * stand. Its gate is the camp's Crime level, where a thief is caught at the curve's even chance,
+ * and what a cycle brings home is counted net of that catch; a give's chance is the table's own.
+ * It is a last resort for reach (`computeReach`): the pace cannot time Crime, so a theft never
+ * takes the path from a way the pace times.
+ * ⚠️ The game asks the camp to be in the Hideout's reach; the ledger takes it as placed there.
+ */
+function theftRules({ tokens, add, heroToolOf, coinGives }, worldTables) {
+    const hideouts = Object.entries(tokens).filter(([, def]) => stationKindOf(def) === HIDEOUT_KIND && !isObject(def.foundation));
+    if (hideouts.length) {
+        for (const [campId, campDef] of Object.entries(tokens)) {
+            if (!isObject(campDef.spawner) || isBossCampIn(worldTables, campId)) continue;
+            const robbed = robbedEnemyOf(campDef, typeId => tokens[typeId]);
+            if (!robbed) continue;
+            const { steal } = robbed;
+            for (const [hid, hdef] of hideouts) {
+                const keep = 1 - caughtCurveOf(hdef).evenChance / 100;
+                const skill = text(hdef.config?.skill) || 'crime';
+                const level = Math.max(finite(Number(hdef.config?.skillRequired), 1), crimeLevelOf(robbed.def));
+                add({
+                    id: `theft:${campId}:${hid}`, how: HOW.THEFT, via: tokenKey(campId), hideout: tokenKey(hid), lastResort: true,
+                    needs: [tokenKey(campId), tokenKey(hid)], tool: heroToolOf(hdef), gates: gate(skill, level),
+                    cycleMs: finite(Number(hdef.config?.cycleTimeMs), null),
+                    gives: [
+                        ...steal.outputs.map(o => ({ key: itemKey(o.itemId), chance: chanceOf(o), perCycle: quantityOf(o) * chanceOf(o) * keep, ...amountOf(o) })),
+                        ...rareGivesOf(steal.block).map(g => ({ ...g, perCycle: g.perCycle * keep })),
+                        ...coinGives(steal.coins, keep)
+                    ]
+                });
+            }
+        }
+    }
+}
+
+/**
+ * Selling: the Bank's stack of an item worth coins pays them, no hero needed (`Coins.js`). It
+ * needs the item, never spends it as an input: selling is no use the checks count for it.
+ */
+function sellRules({ items, add, coinKey, coinGives }) {
+    if (coinKey) {
+        for (const [id, def] of Object.entries(items)) {
+            const worth = id === COIN_ITEM_ID ? 0 : coinWorthOf(def);
+            if (worth <= 0) continue;
+            add({ id: `sell:${id}`, how: HOW.SELL, via: itemKey(id), needs: [itemKey(id)], cycleMs: 0, gives: coinGives(worth) });
+        }
+    }
+}
+
+/**
+ * An item's Use: one copy spent from the Bank pays its drops at once, with no hero, station or
+ * time (`ItemUse.applyItemUse`). Its cycle is 0, so a tree charges it no hero time beyond the item's own.
+ * A Treasure Chest's Use opens it for one entry of its table, each at its share of the openings.
+ */
+function itemUseRules({ items, add }) {
+    for (const [id, def] of Object.entries(items)) {
+        const chest = chestOf(def);
+        const drops = chest ? [] : itemUseDropsOf(def);
+        if (!chest && !drops.length) continue;
+        const self = itemKey(id);
+        add({
+            id: `use:${id}`, how: HOW.USE, via: self, needs: [self], inputs: [{ key: self, quantity: 1 }], cycleMs: 0,
+            gives: chest
+                ? chestEntryShares(chest).map(({ entry, share }) => ({ key: itemKey(entry.itemId), chance: share, perCycle: share * (entry.minQty + entry.maxQty) / 2, min: entry.minQty, max: entry.maxQty }))
+                : drops.map(o => outputGive(itemKey(o.itemId), o))
         });
     }
 }
