@@ -45,6 +45,12 @@ registerTokenTypes({
         id: 'fixture_ec_pile', name: 'Fixture Ec Pile', tokenType: 'resource',
         rarity: 'common', theme: 'fixture', uses: null, sprite: 's_nature',
         spawner: { spawns: [{ typeId: 'fixture_passive', weight: 1 }], allowance: 1, intervalMs: 1000, upkeep: [] }
+    },
+    /** Grows into a den: a camp that arrives in the middle of a tick, in the timed changes. */
+    fixture_ec_sprout: {
+        id: 'fixture_ec_sprout', name: 'Fixture Ec Sprout', tokenType: 'resource',
+        rarity: 'common', theme: 'fixture', uses: null, sprite: 's_nature',
+        grows: { into: 'fixture_ec_den', afterMs: 1000 }
     }
 });
 
@@ -246,6 +252,20 @@ describe('⭐ a camp that leaves the mat: its enemies wait for the next camp of 
         run(100);
         expect(own(next)).toHaveLength(2);
         expect(kids.every(t => t.tether === next.id)).toBe(true);
+    });
+
+    it('⭐ a den that grows in the middle of a tick has adopted them by that tick\'s end, so a save made then holds them as its own', () => {
+        const kids = goneDen();
+        placeAt('fixture_ec_sprout', 500, 500);
+        let den = null;
+        for (let i = 0; i < 50 && !den; i++) {
+            BoardRunner.tick(100);
+            den = BoardState.tokens().find(t => t.typeId === 'fixture_ec_den') || null;
+        }
+        expect(den).not.toBe(null);
+        // No tick after the one it grew in: a load's first pass only records the camps standing there.
+        expect(own(den).map(t => t.id).sort()).toEqual(kids.map(t => t.id).sort());
+        for (const t of kids) expect(t.orphaned).toBeUndefined();
     });
 
     it('a camp of another kind does not adopt them', () => {
