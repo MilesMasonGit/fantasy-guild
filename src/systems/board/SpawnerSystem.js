@@ -72,6 +72,9 @@ export const SPAWNER_STATE = Object.freeze({
  */
 const noRoom = new Set();
 
+/** No upkeep, or none missing: shared, so it is only ever read for its length, never handed out. */
+const NO_ITEMS = Object.freeze([]);
+
 /** How one attempt ended (see {@link tryToSpawn}). */
 const SPAWNED = 'spawned';
 const MISSED = 'missed';
@@ -81,7 +84,8 @@ const HELD = 'held';
 function spawnerBlock(def) {
     const block = def?.spawner;
     if (!block || !Array.isArray(block.spawns)) return null;
-    return block.spawns.some(e => e?.typeId && getTokenType(e.typeId) && Number(e.weight) > 0) ? block : null;
+    for (const e of block.spawns) if (e?.typeId && getTokenType(e.typeId) && Number(e.weight) > 0) return block;
+    return null;
 }
 
 /** Whether a Token type is a working spawner. */
@@ -283,9 +287,11 @@ function familyLabel(family) {
  * pays none, whatever is authored: its seeds were paid once, to build it.
  */
 function upkeepOf(def) {
+    const lines = def?.spawner?.upkeep;
+    if (!Array.isArray(lines) || !lines.length) return NO_ITEMS;
     const total = new Map();
-    if (def?.id && isGroveSpawnerType(def.id)) return [];
-    for (const line of Array.isArray(def?.spawner?.upkeep) ? def.spawner.upkeep : []) {
+    if (def?.id && isGroveSpawnerType(def.id)) return NO_ITEMS;
+    for (const line of lines) {
         const q = Math.floor(Number(line?.quantity));
         if (!line?.itemId || !(q > 0)) continue;
         total.set(line.itemId, (total.get(line.itemId) || 0) + q);
@@ -299,7 +305,9 @@ function upkeepOf(def) {
  * say needs Oak Seed while seeds that would be paid lie on the floor.
  */
 function missingUpkeep(def) {
-    return upkeepOf(def)
+    const upkeep = upkeepOf(def);
+    if (!upkeep.length) return NO_ITEMS;
+    return upkeep
         .filter(({ itemId, quantity }) => InputAllocator.availableOf(itemId) < quantity)
         .map(({ itemId }) => itemId);
 }
@@ -502,6 +510,28 @@ export function spawnerAlertOf(instanceId) {
 
 const sameList = (a = [], b = []) => a.length === b.length && a.every((v, i) => v === b[i]);
 
+const NO_ALERT = Object.freeze({ alert: null, needs: NO_ITEMS });
+const MAT_FULL_ALERT = Object.freeze({ alert: ALERT_FOR_STATE[SPAWNER_STATE.MAT_FULL], needs: NO_ITEMS });
+const NO_ROOM_ALERT = Object.freeze({ alert: ALERT_FOR_STATE[SPAWNER_STATE.NO_ROOM], needs: NO_ITEMS });
+
+/**
+ * The alert {@link spawnerStatus} raises for a spawner (`ALERT_FOR_STATE`), with what it needs,
+ * without the rest of the status: what {@link syncAlerts} asks of every spawner every tick.
+ * ⚠️ The same checks in the same order as {@link spawnerStatus}; change both together
+ * (`SpawnerAlertSync.test.js` holds them to each other).
+ */
+function alertOf(instanceId) {
+    const instance = BoardState.getTokenById(instanceId);
+    const def = instance ? getTokenType(instance.typeId) : null;
+    if (!instance || !isSpawner(def)) return NO_ALERT;
+    const count = countsOwn(instance.typeId) ? countOwn(instance) : countNear(instance);
+    if (count >= allowanceOf(def)) return NO_ALERT;
+    if (!MatCap.canPlaceMore(1)) return MAT_FULL_ALERT;
+    const needs = missingUpkeep(def);
+    if (needs.length) return { alert: ALERT_FOR_STATE[SPAWNER_STATE.NEEDS_ITEM], needs };
+    return noRoom.has(instanceId) ? NO_ROOM_ALERT : NO_ALERT;
+}
+
 /**
  * Whether the "no room" notes are still to be worked out again: true until the first
  * {@link syncAlerts} after a load or a travel, as a spawner's last miss is not saved.
@@ -541,22 +571,24 @@ export function syncAlerts() {
         if (Demolition.isMarked(s)) continue;
         live.add(s.id);
         if (recheck) markIfNoRoom(s);
-        const status = spawnerStatus(s.id);
-        const alert = (status && ALERT_FOR_STATE[status.state]) || null;
-        const needs = alert === ALERT.SPAWN_NEEDS_ITEM ? (status.needs || []) : [];
+        const now = alertOf(s.id);
+        const alert = now.alert;
         const prev = alerts.get(s.id);
-        if ((prev?.alert || null) === alert && sameList(prev?.needs, needs)) continue;
+        if ((prev?.alert || null) === alert && sameList(prev?.needs, now.needs)) continue;
+        const needs = alert === ALERT.SPAWN_NEEDS_ITEM ? now.needs : [];
         if (alert) alerts.set(s.id, { alert, needs });
         else alerts.delete(s.id);
         EventBus.publish(BOARD_EVENTS.SPAWNER_ALERT_CHANGED, { instanceId: s.id, alert, needs });
     }
     // A spawner that left the mat, or became something else, drops its alert.
-    for (const id of [...alerts.keys()]) {
-        if (live.has(id)) continue;
-        alerts.delete(id);
-        EventBus.publish(BOARD_EVENTS.SPAWNER_ALERT_CHANGED, { instanceId: id, alert: null, needs: [] });
+    if (alerts.size) {
+        for (const id of [...alerts.keys()]) {
+            if (live.has(id)) continue;
+            alerts.delete(id);
+            EventBus.publish(BOARD_EVENTS.SPAWNER_ALERT_CHANGED, { instanceId: id, alert: null, needs: [] });
+        }
     }
-    for (const id of [...noRoom]) if (!live.has(id)) noRoom.delete(id);
+    if (noRoom.size) for (const id of [...noRoom]) if (!live.has(id)) noRoom.delete(id);
 }
 
 /** Forget every alert and "no room" note (a new game, a load, tests). */

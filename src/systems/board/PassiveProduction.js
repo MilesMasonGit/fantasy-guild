@@ -3,7 +3,7 @@
 import { getTokenType } from '../../config/registries/tokenRegistry.js';
 import { PASSIVE_LAP_BASE_MS } from '../../config/registries/tokenConstants.js';
 import { authoredStars } from '../../config/guildUpgrades.js';
-import { hallLinesOf } from '../progression/hallModifiers.js';
+import { hallLinesOf, hallPaysAnything } from '../progression/hallModifiers.js';
 import { getGlobalAggregator } from '../effects/GuildModifiers.js';
 import { EFFECT_TYPES } from '../effects/constants.js';
 import { GameState } from '../../state/GameState.js';
@@ -78,6 +78,18 @@ export function linesOf(instance, def = getTokenType(instance?.typeId), ranks = 
     return [...byItem.values()];
 }
 
+/**
+ * Whether {@link linesOf} gives any line, without building them: what {@link advance} asks every tick.
+ * ⚠️ The same conditions as {@link linesOf}'s; change both together (`PassiveHallLap.test.js` holds
+ * them to each other).
+ */
+function paysAnything(instance, def, ranks = GameState.state?.progress?.guildUpgrades) {
+    for (const line of Array.isArray(def?.trickle) ? def.trickle : []) {
+        if (line?.itemId && qty(line?.quantity)) return true;
+    }
+    return isGuildHall(instance) && hallPaysAnything(authoredStars(), ranks || {});
+}
+
 /** Whether a Token pays anything on the timer (only those get its clock and tooltip). */
 export function hasPassiveProduction(instance) {
     return !!instance && linesOf(instance).length > 0;
@@ -113,10 +125,11 @@ export function nextInMs(instance) {
 export function advance(instance, delta) {
     if (!(delta > 0) || !instance) return 0;
     const def = getTokenType(instance.typeId);
-    // The cheap test first: every Token on the mat passes through here every tick.
-    if (!(Array.isArray(def?.trickle) && def.trickle.length) && !isGuildHall(instance)) return 0;
-    const lines = linesOf(instance, def);
-    if (!lines.length) return 0;
+    // The cheap test first: every Token on the mat passes through here every tick. (`isGuildHall`
+    // with the type already in hand.)
+    const hall = instance.typeId === 'token_guild_hall' || !!def?.isGuildHall;
+    if (!(Array.isArray(def?.trickle) && def.trickle.length) && !hall) return 0;
+    if (!paysAnything(instance, def)) return 0;
 
     const clocks = instance.clocks && typeof instance.clocks === 'object' ? instance.clocks : (instance.clocks = {});
     const lap = lapMs();
@@ -126,6 +139,8 @@ export function advance(instance, delta) {
     clocks.passiveMs = clock - laps * lap;
     if (laps <= 0) return 0;
 
+    // Built only on the tick a lap ends: nothing above changes what they read.
+    const lines = linesOf(instance, def);
     let paid = 0;
     for (const line of lines) {
         SpriteLayer.addSprite('item', line.itemId, laps * line.quantity, instance.id);

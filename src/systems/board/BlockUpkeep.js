@@ -19,9 +19,14 @@ import * as Shrines from './Shrines.js';
  * guess would silently misprice an aura.
  */
 
+/** Whether a statement costs something to sustain. */
+function isCosted(s) {
+    return s?.upkeep?.items?.length && s.upkeep.cadenceMs > 0;
+}
+
 /** Statements that cost something to sustain. */
 function costedStatements(def) {
-    return statementsOf(def).filter(s => s?.upkeep?.items?.length && s.upkeep.cadenceMs > 0);
+    return statementsOf(def).filter(isCosted);
 }
 
 /**
@@ -75,8 +80,9 @@ export function paidTestFor(instance) {
  * modifiers: an aura switching off must actually stop applying.
  */
 export function tickUpkeep(instance, def, delta) {
+    // Every Token asks every tick, and almost none has upkeep: answered without building a list.
+    if (!Array.isArray(def?.statements) || !def.statements.some(isCosted)) return false;
     const statements = costedStatements(def);
-    if (!statements.length) return false;
 
     const state = upkeepState(instance);
     let changed = false;

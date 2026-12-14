@@ -371,7 +371,7 @@ function legalIn(typeId, point, ctx) {
  */
 let tuningGeneration = 0;
 let tuningWatched = false;
-let failedSearches = { tokens: null, stamp: '', keys: new Set() };
+let failedSearches = { tokens: null, stamp: '', keys: new Set(), wholeMat: new Set(), builds: new Set() };
 
 /**
  * Everything a search for room reads, as it is now: `{ tokens, stamp }`, the same while no Token has
@@ -388,13 +388,35 @@ export function roomVersion() {
     return { tokens, stamp: `${version}|${BoardState.moveCount()}|${tuningGeneration}|${registryVersion()}|${listRecipes().length}|${GroundRules.groundVersion()}|${BoardState.stepPlansVersion()}` };
 }
 
-/** The failure memo for the board as it is now, emptied if anything changed. */
+/**
+ * The failure memo for the board as it is now, emptied if anything changed: `keys` for
+ * {@link findSpot}, `wholeMat` for {@link findSpotAnywhere}'s scan, `builds` for {@link failedBuilds}.
+ */
 function failureMemo() {
     const { tokens, stamp } = roomVersion();
     if (failedSearches.tokens !== tokens || failedSearches.stamp !== stamp) {
-        failedSearches = { tokens, stamp, keys: new Set() };
+        failedSearches = { tokens, stamp, keys: new Set(), wholeMat: new Set(), builds: new Set() };
     }
-    return failedSearches.keys;
+    return failedSearches;
+}
+
+/**
+ * Builds that found no room to stand (`Foundations.hasRoomToBuild`), in the failure memo: its push
+ * solver reads what {@link roomVersion} stamps and which Tokens no push may move, which follows from
+ * each Token's origin (fixed for its life) and type. ⚠️ A failure may be kept only when
+ * {@link cannotOnMat} is false: the push ends in `Restrictions.checkPlacement` whatever is in range.
+ */
+export function failedBuilds() {
+    return failureMemo().builds;
+}
+
+/** Whether `typeId` or any Token on the mat carries a `Cannot` rule. */
+export function cannotOnMat(typeId) {
+    if (hasCannot(typeId)) return true;
+    for (const t of BoardState.tokens()) {
+        if (hasCannot(t.typeId)) return true;
+    }
+    return false;
 }
 
 /**
@@ -417,7 +439,7 @@ export function findSpot(typeId, point, options = {}) {
     // Refusing it here would turn a renamed CMS id from a Token that sits there doing nothing into
     // a Token that cannot be put down at all, a harder failure to recognise and not this file's
     // call to make.
-    const memo = options.plan ? null : failureMemo();
+    const memo = options.plan ? null : failureMemo().keys;
     const key = memo ? `${typeId}|${point.x}|${point.y}|${options.excludeId ?? ''}|${options.reach ?? ''}|${options.siteOf ?? ''}` : null;
     if (memo?.has(key)) return null;
 
@@ -510,6 +532,14 @@ export function findSpotAnywhere(typeId, point, options = {}) {
     // cell at all to stand on, the whole-mat scan below (some 30,000 candidates) cannot succeed.
     if (GroundRules.siteRulesFor(typeId, options.siteOf)?.allowed === 0) return null;
 
+    // The scan's own failure goes in the failure memo by the same rules as `findSpot`'s (none with a
+    // `plan`, none once a `Cannot` was in range): a station whose Token has nowhere to go asks this
+    // every tick, and the scan is the dearest search there is. `options.reach` stays out of the key:
+    // only `findSpot` above reads it, and it is asked afresh every time.
+    const memo = options.plan ? null : failureMemo().wholeMat;
+    const key = memo ? `${typeId}|${point.x}|${point.y}|${options.excludeId ?? ''}|${options.siteOf ?? ''}` : null;
+    if (memo?.has(key)) return null;
+
     const r = roomRadiusOf(typeId);
     const w = matW();
     const h = matH();
@@ -539,6 +569,7 @@ export function findSpotAnywhere(typeId, point, options = {}) {
     for (const c of candidates) {
         if (legalIn(typeId, c, ctx)) return { x: c.x, y: c.y, nudge: Math.sqrt(c.d2) };
     }
+    if (memo && !ctx.cannotMatters) memo.add(key);
     return null;
 }
 
