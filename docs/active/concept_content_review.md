@@ -1,4 +1,4 @@
-Status: approved 2026-12-14 (for the content agent, T-945)
+Status: built 2026-12-14 (T-945)
 
 # The content review page
 
