@@ -16,9 +16,9 @@ export const DOCK_STRIP_PX = 64;
 
 /**
  * A hero's slot at full width, and the narrowest it shrinks to on a small window. This is the
- * bar's spacing: change it here to spread the heroes. Sized so eight heroes (the planned roster
- * cap) fit the bar at the usual window width (at most 175), each with room for a level-up
- * bubble that never reaches a neighbour.
+ * bar's spacing: change it here to spread the heroes. Sized so eight heroes (the roster cap,
+ * `ROSTER_MAX`) fit the bar at the usual window width (a slot of at most 175 px), each with room
+ * for a level-up bubble that never reaches a neighbour.
  * ⚠️ Spacing is the slot's width, not a gap between slots: every pixel of the row stays a hero
  * to drop on, so a reorder never lands in a dead strip.
  */

@@ -23,8 +23,7 @@ const PANES = [
 ];
 
 export const BankDrawer = ({ drawer, menuRight = false }) => {
-    // Canonical order regardless of the order panes were opened in. `panes` never holds more
-    // than one, so this is a lookup rather than a filter.
+    // The Bank is the one pane, and `panes` holds it or nothing (`useUIModals`).
     const shownPanes = PANES.filter(p => drawer.panes.includes(p.key));
     const slideOffset = menuRight ? '100%' : '-100%';
 

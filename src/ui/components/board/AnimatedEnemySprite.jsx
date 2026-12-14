@@ -24,8 +24,8 @@ import { RingCopies } from '../base/RingCopies.jsx';
  * risk of missing a silent end-of-fight (`BoardCombat.endFight` publishes nothing to key off).
  * Facing: the sheet's native, unflipped pose faces **left**, the opposite of a hero's sheet.
  * While fought, the enemy turns to face the working hero's own side (`HeroMotion`'s `side`).
- * Otherwise it turns on its own now and then, after a fixed 12–24s pause.
- * ⚠️ This is ONE element with a CSS `background-image`, not an absolutely-positioned `<img>`
+ * Otherwise it turns on its own now and then, after a random 12–24 s pause.
+ * ⚠️ The art is ONE element with a CSS `background-image`, not an absolutely-positioned `<img>`
  * cropped by a clipped, transformed ancestor: that nested approach makes the sprite vanish
  * while flipped in some browsers. `background-position` picking the frame and
  * `background-size` fixing the sheet's scale, both on the flipped element itself, leaves no

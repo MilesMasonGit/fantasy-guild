@@ -337,7 +337,7 @@ export const InventoryManager = {
 
     /**
      * Move an item to a specific group at a specific index. Refused (false) when
-     * the Bank holds the item and that tab has no free slot.
+     * the Bank holds the item in another tab and that tab has no free slot.
      */
     moveItemToGroup(itemId, groupId, targetIndex = -1) {
         if (InventoryStore.getEntry(itemId) && homeTabOf(GameState.inventory, itemId) !== groupId

@@ -864,9 +864,9 @@ export function isHeroWorkable(instance) {
 }
 
 /**
- * Take `heroId`'s flag down: a recall, or a defeat. The hero goes to the Dock and the Token they
- * worked loses its progress. A fight ends in this call: `BoardCombat.fightOfHero` is null by the
- * time it returns.
+ * Take `heroId`'s flag down: a recall, or a defeat. The hero walks home (`HeroMotion.sendHome`)
+ * and the Token they worked loses its progress. A fight ends in this call:
+ * `BoardCombat.fightOfHero` is null by the time it returns.
  *
  * @returns {boolean} whether there was a flag to take down
  */
