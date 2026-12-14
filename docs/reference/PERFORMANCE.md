@@ -206,13 +206,18 @@ mat at the end of the run.
 | C240 cap 240, mat about full | 241 | 0.555 ms | 0.907 ms |
 | C256 cap 256, mat full first | 250 | 0.586 ms | 1.616 ms |
 | FS fishing spots | 9 | 0.126 ms | 0.375 ms |
+| SR station waiting for room | 148 | 11.296 ms | 17.475 ms |
+
+SR was recorded on its own at `ab20db0e2` (`meta.workChanges` in the file). Its numbers are a
+station's whole-mat search for room every tick, before any memo of that search (`bench/README.md`,
+"Reading SR").
 
 Not tick timings: S4 (push storm) worst arrival 8.26 ms, landing drop 0.209 ms (p50), worst
 refused drop 0.81 ms, the shrink 26.9 ms; S8 (catch-up hour) plays its 3,600 steps in 1,937 ms.
 S8L and S8F hold only a work fingerprint.
 
-Every median is far inside the 1.5 ms target; two p99s pass it (S3 at ~300 Tokens, C256 at the
-full mat). Drawing is where the cost is.
+Every median but SR's is far inside the 1.5 ms target; two p99s pass it (S3 at ~300 Tokens, C256
+at the full mat), and SR passes it on both. Drawing is where the cost is.
 
 ## Drawing baseline (`bench/draw-baseline.json`)
 
@@ -499,8 +504,7 @@ to 18–36 ms.
 ## Deep optimization (brief 60): ranking and plan, 2026-10-09
 
 **Owner rulings (2026-10-09):** the must board is the **128-Token board**
-(the Starter Camp and 256 are reported, not gated); the **top cap of 256 is
-decided after the P2 fixes**; the cycle ring uses the **cheap version now**,
+(the Starter Camp and 256 are reported, not gated); the cycle ring uses the **cheap version now**,
 and bubble styles get a later design pass for a polished look at a stable
 framerate. The owner also expects terrain (brief 80) to be static, not
 animated, so it stays cheap, and hopes static Tokens can yield more gains.
@@ -511,8 +515,9 @@ and the P2 plan. Branch `crunch/optimize`: measured at `b5c313a6` (brief 50 on t
 of the old `main`) in the morning and at `0a304871` (current `main` merged in:
 briefs 40 and 50, T-120, T-129, A9) in the afternoon. **The merge did not change
 what a frame costs**: an interleaved A/B at 1× on the 128 board (A,B,B,A twice)
-read 3.46 ms frame work p50 on both builds (156 / 151 fps). Planned for the
-owner's cap (Atlas roadmap D-9): **128 Tokens to start, +16 a rank, up to 256**.
+read 3.46 ms frame work p50 on both builds (156 / 151 fps). **The Token cap is
+128 and does not grow** (`MatCap.BASE_TOKEN_CAP`, `src/systems/board/MatCap.js`);
+the 256 board is a stress board, measured for the record.
 
 New tools for it (bench/README.md): the cap boards `cap128`, `camp128` and
 `cap256` (`?stress=` in game, `--only=` in `bench:draw`, `--board=` in
@@ -535,9 +540,9 @@ within 25 % of 4× (see "Chrome's throttle", below):
    pass): the median drag's longest frame ≤ 33.4 ms at pickup and at drop, for
    every kind.
 
-The **must** is the realistic board at the base cap, **`cap128`** (130 on the mat
+The **must** is the realistic board at the cap, **`cap128`** (130 on the mat
 with the Hall and a quest). The Starter Camp at that cap (`camp128`, 155 on the
-mat) and the top cap (`cap256`, 258) are measured against the same lines and
+mat) and the 256 stress board (`cap256`, 258) are measured against the same lines and
 reported, not gated (owner questions below).
 
 Why these lines:
@@ -734,12 +739,15 @@ second, every ring in the same frame). An engine progress event only moves the
 ring's model, so a time-skip draws once, where its last progress put it. Blocked
 rings freeze, `CYCLE_COMPLETE` restarts, and a ring that remounts mid-cycle
 (after a drag) is drawn at once. The inspection's Time and XP rings read the mat
-ring's cycle (`cycleShare.js`) and step with it; they used to jump every 300 ms on
+ring's cycle and stepped with it; they used to jump every 300 ms on
 the engine's progress while the mat ring swept. The look is the same ring: a still
 of the same Token mid-cycle differs in 3 of 2,025 pixels (the arc's end, 0.511
 against 0.512); the motion is ten steps a second (a 12 s cycle moves under a pixel
-a step at play size, a 3 s cycle about 3 px). Guards: `CycleRingSteps.test.js`
-(each guard fails when its part is neutered), `FrameClock.test.js`.
+a step at play size, a 3 s cycle about 3 px).
+
+The cycle rings, their shared cycle map and their guard test are gone. The work
+bars took their place on the same step clock (`workBar.js`; guards
+`WorkBarSteps.test.js`, `FrameClock.test.js`).
 
 **Measured** (`bench:draw --only=cap128 --ab`, the build before served from its own
 worktree, A,B,B,A twice, quiet PC; before → after):
@@ -1236,8 +1244,9 @@ chips, copies and the knockout among the resting Tokens).
    - B: the Starter Camp at the base cap must pass too.
    - C: every cap up to 256 must pass. At 4× the 256 board is at 25 % within
      16.7 ms today; it likely needs the canvas mat (T-071), a design change.
-2. **The top cap, 256**: at 4× it doubles the 128 board's frame cost, and the
-   stack order runs out of ranks there (below).
+2. **The top cap, 256** (settled since: the cap is 128 and does not grow): at 4×
+   it doubles the 128 board's frame cost, and the stack order runs out of ranks
+   there (below).
    - **A (recommended)**: keep 256; brief 90 (Envelope) states how it runs on a
      slow laptop, with brief 60's numbers.
    - B: lower the top cap to what passes once P2 is done.
@@ -1309,7 +1318,7 @@ line. Drags (the third test) were measured on the 128 board only (below).
 
 ### The limits at a glance
 
-The reference is the 128 board (`cap128`: S2's mix at the base cap, 8 heroes, 130 on the mat): at
+The reference is the 128 board (`cap128`: S2's mix at the cap, 8 heroes, 130 on the mat): at
 ~3.8× **92.6 %** of frames within 16.7 ms, p99.9 36.3 ms; at 4.0×, 87.7 %, 42.4 ms. **It is just
 under smooth.** So every limit below is where that board, with one thing turned up, falls further;
 and the only way found to reach the line on a busy mat is fewer heroes.
@@ -1322,7 +1331,7 @@ and the only way found to reach the line on a busy mat is fewer heroes.
 | Fights at once | none measured: 0–1 is the reference | 1 (89.4 %) | 2 (85.3 %), 4 (78.0 %), 7 (68.6 %) | 1–1.5 ms (~30 Tokens), with its enemy |
 | Loot piles on the floor | none measured: 2–3 is the reference | 8 (88.9 %) | 18 (84.6 %), **38 = the shipped pile cap** (72.2 %), 78 (47.1 %) | 0.11–0.18 ms (~4 Tokens) |
 | Notifications a minute | any rate: 60 → 1,200 a minute costs ~1 ms | ~5 stub rows | ~26 stub rows (80–86 % at any rate) | a stub row ~0.1 ms (~3 Tokens); the rate ~nothing |
-| 24 h offline catch-up (target: under 30 s on the owner's PC) | 19.1 s (cap128) | | **38.3 s at 256 Tokens, 35.6 s with ~70 enemies**; 122 s for cap128 at 4× | the engine's tick: Tokens and wandering enemies |
+| 24 h offline catch-up (target: under 30 s on the owner's PC) | 19.1 s (cap128) | | **38.3 s at 256 Tokens, 35.6 s with ~70 enemies**; 122 s for cap128 at 4× | the engine's tick: Tokens, and enemies as they wandered then (not re-measured since enemies stand still) |
 
 The refinement run (asked 3.4×, delivered 3.7–4.9×, median 4.0×; `--only=cap96,cap112,cap128,heroes6`)
 read every board lower: cap96 93.2 % (92.7–93.3), cap112 91.0 % (90.3–92.5), cap128 87.7 %
@@ -1340,7 +1349,7 @@ What one more of each costs in median frame work on the 128 board at ~4×, and i
 | Token | ~0.04 ms (0.09 ms past 192) | 1 | the mat's DOM, style and layers; the engine tick |
 | loot pile on the floor | 0.11–0.18 ms | ~4 | **its hover animation**: with it stopped, 38 piles cost nothing measurable (measured, `floorstill40`) |
 | stub row | ~0.1 ms | ~3 | the column's rows, redrawn on each change (at most 4 a second); 300 flows and 30 banners a minute over 4 items cost nothing measurable (measured, `notify300i4`) |
-| enemy | 0.15–0.4 ms | ~4–10 | its walk and frames on the mat, and its pottering in the engine tick |
+| enemy | 0.15–0.4 ms | ~4–10 | its frames on the mat, and (measured while enemies wandered) its walk and its pottering in the engine tick; enemies now stand still, not re-measured |
 | hero | 0.6–0.9 ms | ~20 | work bubbles, sprite frames, the hero bar, the worked Token's strike chips, walking (cost table below) |
 | fight | 1–1.5 ms | ~30 | **its bubbles** (the bubbles and health bars over the fighters): 5.2 of 15.7 ms with 7 fights; then the heroes' frames (1.8 ms); the blows' effects (`tokenFx`, `matFx`) inside the noise (measured, cost table below); includes its enemy |
 
@@ -1368,8 +1377,8 @@ S2's mix (placed share, spawners filled to the cap), 8 heroes, the shipped 11-st
   board at the edge. The ≤ 16.7 ms share is the steadier of the two lines.
 - **Below ~100 Tokens the count hardly matters**: 66 and 98 Tokens cost the same (5.5–5.7 ms p50),
   and S1 with one hero is at 2.1 ms. The floor of a busy mat is its heroes (below).
-- From 98 to 194 Tokens the median frame grows ~0.04 ms a Token at ~4× (~0.6 ms per Hall rank of
-  16) and the in-budget share drops ~1.5–2.5 points a rank; from 194 to 258 it doubles to ~0.09 ms
+- From 98 to 194 Tokens the median frame grows ~0.04 ms a Token at ~4× (~0.6 ms per 16 more
+  Tokens) and the in-budget share drops ~1.5–2.5 points every 16; from 194 to 258 it doubles to ~0.09 ms
   a Token. The 256 board is every cell built and more Forests and Quarries, so (reasoned, not
   measured) more of its Tokens are spawned, pushed and arriving at once. The engine tick grows with it (p50 1.4 ms at 128, 2.4 ms at 258, p99
   4–5 → 10–13 ms at ~4×).
@@ -1377,9 +1386,9 @@ S2's mix (placed share, spawners filled to the cap), 8 heroes, the shipped 11-st
   at 256 one to three, up to 103 ms.
 
 **Limit**: with 8 heroes the mat reaches the line at **~100 Tokens** only at a delivered ~3.8×
-(cap96 95.0 %); at a true 4× nothing with 8 heroes does (cap96 93.2 %). The base cap of 128 is
-just under (92.6 % at ~3.8×, 87.7 % at 4.0×; the 1-in-1,000 frame six or seven refreshes). Each
-Hall rank of 16 costs ~1.5–2.5 points up to 192 (84.6 %), then faster: 224 at 77.8 % (the board
+(cap96 95.0 %); at a true 4× nothing with 8 heroes does (cap96 93.2 %). The cap of 128 is
+just under (92.6 % at ~3.8×, 87.7 % at 4.0×; the 1-in-1,000 frame six or seven refreshes). Every
+16 more Tokens cost ~1.5–2.5 points up to 192 (84.6 %), then faster: 224 at 77.8 % (the board
 fell short of its cap, 218), 256 at 61.9 % with a 1-in-1,000 frame of 55–67 ms.
 
 ### Heroes
@@ -1406,6 +1415,13 @@ roster's top of 8; past 8 it falls off fast (12: 79 %).
 goblins get the room under the cap; no hero stands by the new camps, so they wander (and the ones
 that wander into a hero's flag fight). The sampled count is what was really there.
 
+⚠️ **Enemies no longer wander.** These figures were taken while enemies pottered about their camps
+on the tick. Now an enemy stands where it is and moves only to step to open space before a
+crowded fight (`src/systems/board/EnemyMotion.js`, header and `tick`). The engine bench's profile
+pass of the current baseline reads `EnemyMotion.tick` at 1.4–3.2 µs a tick in every scenario. The engine column
+below, and the enemy figures in the catch-up and full-speed tables further down, are **not
+re-measured** since; the drawing cost of a standing enemy is not measured either.
+
 | Enemies on the mat (sampled) | On the mat | fps | Frame work p50 / p95 / p99 | ≤ 16.7 ms | Interval p99.9 | Engine tick p99 | Delivered |
 |---|---|---|---|---|---|---|---|
 | ~3–6 (cap128) | 130 | 127.8 | 6.6 / 18.3 / 27.7 ms | 92.6 % | 36.3 ms | 3.7–5.2 ms | 3.4–4.1× |
@@ -1418,7 +1434,7 @@ that wander into a hero's flag fight). The sampled count is what was really ther
 ten above the board's own the dearest, though turning Forests into camps also changes what the
 heroes walk to), and,
 unlike a Token, it costs the **engine** too: the tick's p99 goes from ~4–5 ms to 11 ms with 13
-enemies and 17–23 ms with 68 (enemies potter about their camps on the tick, `EnemyMotion`), and
+enemies and 17–23 ms with 68 (they pottered about their camps on the tick then), and
 long animation frames of 85–137 ms appear.
 
 ### Simultaneous fights
@@ -1524,12 +1540,12 @@ in the perf build, after the 20 s settle.
 | ~70 goblins on the 128 board (`enemies80`, 116 on the mat) | 1× | **35.6 s** | 0.41 ms | |
 
 The target (concept_offline_progress.md: "a full 24 h catches up in under 30 seconds on the owner's
-PC") holds on the 128 board with 36 % to spare, and **fails at the top cap (38.3 s) and with ~70
+PC") holds on the 128 board with 36 % to spare, and **fails on the 256 stress board (38.3 s) and with ~70
 enemies (35.6 s)**: the catch-up is the engine's tick, and the tick grows with Tokens and with
-wandering enemies. One run each. On a 4× slower machine the same catch-up takes
+enemies as they wandered then (the enemy figure is not re-measured since enemies stand still). One run each. On a 4× slower machine the same catch-up takes
 two minutes: 6.4 times the full-speed time, more than the 4× (the slices' yields and the bar's
 frames are stretched too). The catch-up's 24 h cap (`CATCH_UP.CAP_MS`) bounds it. The engine bench's
-S8 (one game-hour of the same catch-up on S2, headless) reads 1.99 s in today's baseline.
+S8 (one game-hour of the same catch-up on S2, headless) reads 1.94 s in the current baseline (`bench/baseline.json`).
 
 ### At full speed (the owner's PC, 1×)
 
@@ -1549,7 +1565,7 @@ owner's screen line is 6.06 ms:
 At full speed every board stays near the screen's ceiling; none reaches the certification's 99 %
 within 6.06 ms in a single window today (brief 60 read cap128 at 99.5 % on 2026-10-09; one window is
 not enough to call that a change). The enemies are the one thing that bites even here: ~70 goblins
-wandering put 14 % of frames over 6.06 ms and the engine tick's p99 at 6.3 ms.
+wandering (as they did then; not re-measured) put 14 % of frames over 6.06 ms and the engine tick's p99 at 6.3 ms.
 
 ### Drags (smooth's third test), the 128 board at ~4×
 
@@ -1566,10 +1582,10 @@ before anything is turned up.
 A canvas mat draws Tokens into one picture instead of one page element each (R6, CR3-355; the
 hybrid keeps everything interactive as elements). What it can save is the Tokens' own share of the
 frame, and on the realistic mat that share is small: from 98 to 194 Tokens the median frame grows
-3.9 ms at ~4× (~0.04 ms a Token), from 194 to 258 another 5.6 ms. So at the base cap a canvas mat
+3.9 ms at ~4× (~0.04 ms a Token), from 194 to 258 another 5.6 ms. So at the cap a canvas mat
 would save at most the ~1 ms between cap96 and cap128 (an upper bound: drawing a canvas is not free),
 which does not reach the line while 8 heroes cost ~5 ms and one fight, eight loot piles or twenty
-stub rows each cost 2 ms. It would matter for the top cap (256 at 62 %), or for S3.
+stub rows each cost 2 ms. It would matter for the 256 stress board (62 %), or for S3.
 Recommendation in the report to the director.
 
 ### What was not measured today

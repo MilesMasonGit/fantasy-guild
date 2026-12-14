@@ -422,9 +422,10 @@ item held.
 
 ## The item tooltip and the Item drawer (briefs 400, 570)
 
-- **The item tooltip**: the name as its header, the count right under it, then its tool and break
-  chance and the tags. **No type line and no "Equippable" line** anywhere (brief 570): the tags say
-  what kind of item it is. Where there is no Item drawer (the Encyclopedia's card) the details
+- **The item tooltip** (`ItemInfo`): the name with the count beside it, **what it is** in a word or
+  two under them (a tool's tier and skill, else the item's first tag, else its type), its worth in
+  coins at the right, then its tool and break chance, the level it needs and its effect lines. No
+  tag pills and no "Equippable" line anywhere. Where there is no Item drawer (the Encyclopedia's card) the details
   follow; in the Bank they are the drawer's.
 - **The side drawer** (`SideDrawer`): the one drawer for inspecting the world, items and upgrades.
   Flush to the screen's edge on the side away from the nav (Menu on Right Side flips it), the full
@@ -435,14 +436,14 @@ item held.
   It shows the item last clicked in the Bank this session, else the open tab's first item, else a
   calm empty line; the tile it shows has the white selection line. Top to bottom: the **name** (title
   size, gold) with the **book** in the top corner; the **sprite at 4×** on its kind's tile surface;
-  the **count**; **what it is** in a word or two ("Sword", "Ore", "Drink"; items have no tags);
+  the **count**; **what it is** in a word or two ("Sword", "Ore", "Drink"; no tag pills);
   **what it does** (tool,
   break chance, weapon stats, arrow, resists and cuts, what it restores, the description); then the
   **actions** and, its last line, **Lifetime Collected** small at the foot. The mat stays put while the Bank and
   the drawer lie over it. *New, unapproved.*
 - **The drawer's actions** (briefs 400 B4, 870 C1, 970 P7): one row of main `KitButton`s, **Use N**
   first (an item with a Use only) and **Sell N**. Over the row, for every item, the amount: four
-  small square chips in one row, **1 · 50% · All -1 · All**, on the tag pills' dark fill with the
+  small square chips in one row, **1 · 50% · All -1 · All**, on a dark fill with the
   frames' line, muted words, white on hover, the chip matching the amount in gold (as a selected
   tab), greyed where it would mean 1 on a stack of one; under them a `ui-range` slider over the
   stack and, at its right, a small number box on the same dark fill, white bold figures (neither

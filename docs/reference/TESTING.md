@@ -72,10 +72,16 @@ port `preview_start` returns**, never a guessed one: another chat may hold
 `javascript_tool` first; a screenshot is the last resort (retry once, then
 switch method). Most past browser failures came from fighting a hidden pane.
 
+⚠️ **From a worktree, `preview_start` with `dev` serves the main checkout**, not
+the worktree's code. To look at a worktree's game, build it inside the
+worktree (`npm run build`), then run
+`npx vite preview --port <free port> --strictPort` there and open that port.
+Stop that server when done.
+
 **Builds and the QA panel.** The dev server and a plain `npm run build` (and so
 `npm run tauri:build`, the owner's desktop test builds) carry the QA panel
 (`QA_TOOLS` in `src/config/buildFlags.js`): give items, the heroes buttons, place
-a Token or enemy, and the owner's two tools. `npm run build:ship` and
+a Token or enemy, and the owner's Starter Camp tools. `npm run build:ship` and
 `npm run tauri:build:ship` leave it out: **a release is always made with
 `tauri:build:ship`**. `npm run build:perf` keeps its own rule (the panel behind
 Debug Mode). An eye-check that needs a scene the panel cannot make uses a QA
@@ -99,8 +105,8 @@ synchronously: `for (let i=0;i<400;i++) window.Game.GameLoop.runHandlers(100)`.
 - **Screenshots usually time out** (the particle overlay never goes idle). Use
   text tools and say what you verified.
 - **A hidden Browser pane stops `requestAnimationFrame`** and reports a 0×0
-  viewport. Drawers won't open; layout measurements are junk; the Token cycle
-  rings never move (they draw only on animation frames). Set a size with
+  viewport. Drawers won't open; layout measurements are junk; the work bars
+  never fill (they draw only on animation frames). Set a size with
   `resize_window` before measuring, or test the function the control calls.
 - **Keys**: send `"Enter"`, not `"Return"` (arrives empty). `ctrl+a` arrives
   empty too; `triple_click` a box to replace its value.
@@ -160,7 +166,7 @@ test does against the real server).
 
 `npm run lint`, `npm run cycles`, `node tools/reachability.mjs`.
 **Reachability lies**: it walks from `main.jsx` only (test-only files look
-dead), and doesn't know the CMS imports about 60 game modules (`cms/src` reaches into `src/`). Before deleting something as dead, grep
+dead), and doesn't know the CMS imports 92 game modules (`cms/src` reaches into `src/`). Before deleting something as dead, grep
 for it three ways (import, string id, CMS).
 
 ## Worktrees (parallel code phases, spikes and measurements)

@@ -32,7 +32,7 @@ Tauri window (src-tauri/, Rust)    save files, save-on-close, "window minimised"
 | Layer | One sentence |
 |---|---|
 | **Tauri shell** | A thin Rust host: one copy at a time (the single-instance plugin: a second launch brings the open window forward), eight save-file commands, a save-before-close handshake and a minimise event for the page (`src-tauri/src/lib.rs` `run`, `src-tauri/src/saves.rs`). |
-| **Engine tick** | `GameLoop` runs registered handlers on `setInterval(…, 100)` (`src/systems/core/GameLoop.js:34`, `src/config/loopConstants.js:7`); seven handlers are registered, all in `EngineBootstrap._registerTickHandlers` (`src/systems/core/EngineBootstrap.js`). |
+| **Engine tick** | `GameLoop` runs registered handlers on `setInterval(…, 100)` (`src/systems/core/GameLoop.js:28`, `src/config/loopConstants.js:7`); seven handlers are registered, all in `EngineBootstrap._registerTickHandlers` (`src/systems/core/EngineBootstrap.js`). |
 | **State** | One mutable object, `GameState.state`, owned by a singleton facade (`src/state/GameState.js`); its shape is `INITIAL_STATE` (`src/state/StateSchema.js:108`). |
 | **Content** | `data/*.json` is bundled at build time by `import.meta.glob` (`src/config/DatabaseManager.js`) and turned into registries in `src/config/registries/`. |
 | **Event bus** | One singleton pub/sub (`src/systems/core/EventBus.js:167`) with event names declared in two catalogues (`src/systems/core/engineEvents.js`, `src/systems/board/boardEvents.js`). |
@@ -55,7 +55,7 @@ opened (`EngineBootstrap.startSlot` → `openSlot` → `onSlotSelected` → `Gam
 Sizes are non-test `.js`/`.jsx` lines on 2026-12-13. `src/` holds **133,753** such lines in 726
 files outside `src/tests/` (1,029 files, ~230k lines, live in `src/tests/`, 979 of them
 `*.test.js`). "Depends on" is the top folders by import count from `npm run depcruise` (JSON
-output, 742 modules, 4,509 edges).
+output, about 745 modules and 4,520 edges).
 
 | Folder | Files / lines | Owns | Entry file(s) | Depends on |
 |---|---|---|---|---|
@@ -80,7 +80,7 @@ output, 742 modules, 4,509 edges).
 | `src/systems/notifications/` | 6 / 1,582 | Banners and item stubs as small module stores; `routing.js` decides where each engine event goes. | `routing.js` (wired by `core/NotificationSubscriptions.js`) | config, board, core |
 | `src/ui/ReactRoot.jsx` + root files | 2 / 526 | Root component; `drawingPause.js`. | `ReactRoot.jsx` | ui/components (42), hooks |
 | `src/ui/components/board/` | 167 / 28,824 | The mat as drawn: `MatBoard.jsx`, `MatToken.jsx`, `MatHero.jsx`, `TerrainCanvas.jsx`, `AmbientLife.jsx`, the frame clocks, flags, bubbles, fx; the ground-picture painters and their look numbers (`terrain/`, §5.3); also the Guild Hall sky (`GuildHallBoard.jsx`, `HallSky.jsx`). | `Board.jsx`, `MatBoard.jsx` | systems/board, config |
-| `src/ui/components/` (other) | 158 / 24,042 | `atlas/` (the World Map and its screens, 3,198), `base/` (shared widgets, 3,651), `combat/` (3,159), `encyclopedia/` (3,117), `drawer/` (Bank, 3,448), `dock/` (hero bar, 2,374), `notifications/` (1,478), `limes/` (Limes the guide: `NavLimes.jsx`, the one Limes, in the navigation bar, with the open screen's tip on hover (`limesTips.js`) and his bubble; the gold outline; and `LimesLessonSpeaker.jsx`, which speaks the lesson step from him in the open screen's words), `hud/`, `nav/`, `title/`, `dev/` (the Sprite Animation Studio, 666), `TestDashboard.jsx` (the QA panel, 307). | — | config (136 edges), systems/core (58), i18n (54) |
+| `src/ui/components/` (other) | 157 / ~23,350 | `atlas/` (the World Map and its screens, 3,198), `base/` (shared widgets, 3,651), `combat/` (3,159), `encyclopedia/` (3,117), `drawer/` (Bank, 3,448), `dock/` (hero bar, 2,374), `notifications/` (1,478), `limes/` (Limes the guide: `NavLimes.jsx`, the one Limes, in the navigation bar, with the open screen's tip on hover (`limesTips.js`) and his bubble; the gold outline; and `LimesLessonSpeaker.jsx`, which speaks the lesson step from him in the open screen's words), `hud/`, `nav/`, `title/`, `TestDashboard.jsx` (the QA panel). | — | config (136 edges), systems/core (58), i18n (54) |
 | `src/ui/dev/` | 11 / 1,693 | The QA panel's actions (`qaTools.js`: give items, the heroes buttons, place a Token or enemy, clear the board), its Starter Camp tools (`starterCampDev.js`: open the start ground, save the mat) and the Atlas ground's eye-check scene (`atlasGroundScene.js`), the Perf HUD and stress boards (`perf/`). The panel renders in dev and test builds (`QA_TOOLS`, `src/config/buildFlags.js`; off in a ship build); the perf harness only in dev or perf builds (`src/main.jsx:124-126`). | `perf/perfHarness.js` | systems/core, systems/board, config |
 | `src/ui/hooks/`, `dnd/`, `modals/`, `utils/` | 27/1,499, 4/1,099, 4/996, 15/1,424 | Store hooks (`useGameState.js`, `structuralShare.js`), dnd-kit wiring (`DndKit.jsx`, its drop-target geometry in `dropGeometry.js`), slot/settings/hero modals, hit-testing and loot flight helpers. | `hooks/useGameState.js`, `dnd/DndKit.jsx` | systems/core, ui/components |
 | `src/styles/`, `src/tailwind.css` | 3 CSS files / 1,619 | Tailwind v4 plus hand CSS; 27 `@keyframes`. | — | — |
@@ -122,7 +122,7 @@ output, 742 modules, 4,509 edges).
   `src/config/loopConstants.js:23`); the clipped remainder is parked as overflow
   (`overflowMs`).
 - **The loop.** `GameLoop.start()` calls `setInterval(() => this.tick(), 100)`
-  (`src/systems/core/GameLoop.js:34`). Each `tick()` takes the delta, publishes `TIME_OVERFLOW`
+  (`src/systems/core/GameLoop.js:28`). Each `tick()` takes the delta, publishes `TIME_OVERFLOW`
   when there is overflow, then `runHandlers(delta)` calls every handler in
   priority order inside its own `try/catch` (`GameLoop.js` `tick`, `runHandlers`). Older notes say "TICK_INTERVAL"; it is
   `TICK_INTERVAL_MS` in code.
@@ -142,28 +142,35 @@ Order is pinned by `src/tests/TickHandlerOrder.test.js`.
 | Pri | Handler | What it does |
 |---|---|---|
 | 10 | `time_tracking` | `gameTimeMs += delta`, `meta.totalPlaytime += delta`, and the active Region's `playtimeMs` (`Atlas.addPlaytime`), so the catch-up counts time away to the place the guild was on. |
-| 20 | `live_effects` | `LiveEffects.tick`: accumulates delta and fires statuses for all bearers once every 3 s, counting down a status's ticks; nothing ends by time (an instance lasts for its fight, swing, attack or work cycle, and ends with it; timed effects are retired) (`src/systems/effects/LiveEffects.js` `tick`, `STATUS_TICK_INTERVAL_MS` at `src/config/FormulaRegistry.js:190`). |
+| 20 | `live_effects` | `LiveEffects.tick`: accumulates delta and fires statuses for all bearers once every 3 s, counting down a status's ticks; nothing ends by time (an instance lasts for its fight, swing, attack or work cycle, and ends with it; timed effects are retired) (`src/systems/effects/LiveEffects.js` `tick`, `STATUS_TICK_INTERVAL_MS` at `src/config/FormulaRegistry.js:171`). |
 | 30 | `regen_system` | Hero regeneration (`src/systems/hero/RegenSystem.js` `tick`). |
 | 40 | `board_runner` | `BoardRunner.tick` (`src/systems/board/BoardRunner.js`), below. |
 | 55 | `event_clock` | `EventClock.tick`: the event clock (held at zero while an event Token stands on the mat), and a landing when due. Does nothing while events are off (`EventClock.setEnabled`; off in the tests and the bench). |
 | 60 | `sprite_layer` | Loot sprites on the floor (`src/systems/board/SpriteLayer.js` `tick`). |
 | 70 | `wounded_system` | Wounded heroes' recovery clock (`src/systems/combat/WoundedSystem.js` `tick`). |
 
-Inside `BoardRunner.tick` (`src/systems/board/BoardRunner.js`): untethered enemies join
-camps and an older save's trees their Forest (`EnemyMotion.attachUntethered`, `Groves.attachUntethered`)
+Inside `BoardRunner.tick` (`src/systems/board/BoardRunner.js` `tick`): an older save's untethered
+enemies join their nearest camp, a gone camp's enemies the next camp of their kind, and an older
+save's trees their Forest (`EnemyMotion.attachUntethered`, `EnemyMotion.rehomeOrphans`,
+`Groves.attachUntethered`; `EnemyMotion.tick` runs the first two again)
 → `TimedChanges.tick` (growth, Fields, refills and regrowth, **spawners** — a spawner's turn is a timed
 change, the `spawner` row of `TimedChanges.HANDLERS`; an event Token's way out, a buff's time up or a
 rich node leaving after its hour, worked or not, is one more row, `event_time_up`, and a
-fishing spot leaving when its stay is up, worked or not, one more, `spot_time_up`: the only rows that take a Token off the mat)
+fishing spot leaving when its stay is up, worked or not, one more, `spot_time_up`: the only rows that take a Token off the mat;
+a Token that came during the tick starts its cycle owing the part of the tick before it came,
+`TimedChanges.arrivalsThisTick`)
 → `FishingSpots.tick` (each fishing spot kind's arrival clock, saved as `board.spotClocks`; a spot lands on water of
 its kinds, faster and more often within the reach of a Token with a spot-rate block, and a mat
 with no water does nothing) → `AutoPicks.tick` (a Hideout or Laboratory with one option in reach
 takes it) → `Flags.assign` (heroes keep, change
-or find work) → `HeroMotion.tick` → `EnemyMotion.tick` → `TileModifiers.refreshLiveFilters` → then one pass
-over every Token on the mat: effect-block upkeep, a shrine burning down, trigger cooldowns,
-enemies run `BoardCombat.tickToken`, demolition, otherwise the work cycle (start,
-progress, completion). `BOARD_EVENTS.PROGRESS` is published only every 3rd tick
-(`PROGRESS_EVERY = 3`, `BoardRunner.js:100`).
+or find work) → `HeroMotion.tick` → `EnemyMotion.tick` (enemies stand still; it moves only an
+enemy stepping to open space before a crowded fight) → `TileModifiers.refreshLiveFilters` → then
+one pass over every Token on the mat: effect-block upkeep, a shrine burning down, trigger
+cooldowns; a Token in the player's hand is paused (a fought enemy lifted ends its fight); a
+station holding a Token it made with no room to put it starts nothing; enemies run
+`BoardCombat.tickToken`; demolition; otherwise the work cycle (start, progress, completion), and a
+Many Hands station's second recipe after it (`tickSecondLane`). `BOARD_EVENTS.PROGRESS` is
+published only every 3rd tick (`PROGRESS_EVERY = 3`, `BoardRunner.js:99`).
 
 Other timers that are not the tick: the autosave `setInterval` (default 10 minutes,
 `SaveManager.startAutoSave`, `AUTO_SAVE_DEFAULT_MINUTES` in `src/systems/core/SettingsManager.js`), the
@@ -178,11 +185,11 @@ notifications fade timer (`src/systems/notifications/routing.js`), the banners' 
   is no queue and no batching on the bus itself.
 - **Names, two catalogues**: `ENGINE_EVENTS` (43 names), `UI_EVENTS` (9), `NO_LISTENER` (3
   published, never subscribed) in `src/systems/core/engineEvents.js`; every declared name has a
-  publisher; `BOARD_EVENTS` (44 names) and
+  publisher; `BOARD_EVENTS` (43 names) and
   `ALERT` (26) in `src/systems/board/boardEvents.js`. Raw-string event names are refused by
   `EngineEventNames.test.js` and `BoardEventNames.test.js`. Counts are from importing the
-  modules (2026-12-13).
-- **Who publishes**: `EventBus.publish(` appears 242 times outside tests (2026-12-13): 212 in
+  modules.
+- **Who publishes**: `EventBus.publish(` appears 241 times outside tests: 211 in
   the engine (`systems`, `state`, `config`, `utils`), 23 in `src/ui` outside `ui/dev` (UI events
   and `audio:play`), 7 in `src/ui/dev` (the QA panel's `qaTools.js` 3, the stress boards'
   `stressScenarios.js` 4). The rule "the UI never
@@ -720,8 +727,8 @@ rule was shown to fire on a scratch fixture tree before being kept, and reports 
 | `no-tests-from-src` | error | 0 |
 | `no-orphans` | info | — |
 
-Run: `npm run depcruise` → `✔ no dependency violations found (742 modules, 4509 dependencies
-cruised)` (2026-12-13)
+Run: `npm run depcruise` → `✔ no dependency violations found` (about 745 modules and 4,520
+dependencies cruised).
 
 Not encoded as a rule (a review decision, not a fact): whether production UI should import
 `ui/dev/perf/*`.
@@ -730,13 +737,13 @@ Not encoded as a rule (a review decision, not a fact): whether production UI sho
 
 ## 8. Things that do not exist
 
-Each checked by grep over non-test `src/` on 2026-12-13. "Residue" means the word survives in
+Each checked by grep over non-test `src/`. "Residue" means the word survives in
 names or comments only.
 
 | Name in comments or docs | Reality |
 |---|---|
-| **Cards, decks, the Area Deck Loop** | Gone since the 0.6.0 playmat rework (no card section in `INITIAL_STATE`). Residue: `DeckDndProvider`/`DeckDndContext` (`src/ui/dnd/DndKit.jsx:189,39`). `TokenCard.jsx` and `ArrivalCard.jsx` are UI panels, not cards. A card-era `data/effects.json` must not return (`DatabaseManager.js:12-14`). |
-| **Tiles as a grid on the mat** | No mat grid: Tokens sit at points (`createEmptyBoard`'s `tokens`, `StateSchema.js:26-28`; `MatPlacement.js` header). Residue: `TileModifiers`, `TILE_CHANGED`, `TILE_EVENT_ALERT`, "tile aggregators"; the word "tile" appears on 165 non-test lines in 50 files. `FreeMatGuards.test.js` forbids a `tile` field in engine event payloads (the header of `boardEvents.js`). |
+| **Cards, decks, the Area Deck Loop** | Gone since the 0.6.0 playmat rework (no card section in `INITIAL_STATE`). Residue: `DeckDndProvider`/`DeckDndContext` (`src/ui/dnd/DndKit.jsx:189,39`). `TokenCard.jsx` and `ArrivalCard.jsx` are UI panels, not cards. |
+| **Tiles as a grid on the mat** | No mat grid: Tokens sit at points (`createEmptyBoard`'s `tokens`, `StateSchema.js:26-28`; `MatPlacement.js` header). Residue: `TileModifiers`, `TILE_CHANGED`, `TILE_EVENT_ALERT`, "tile aggregators"; the word "tile" appears on 92 non-test lines in 29 files (case ignored, whole word). `FreeMatGuards.test.js` forbids a `tile` field in engine event payloads (the header of `boardEvents.js`). |
 | **"Tile" caveat** (`docs/archive/review_v3/code_review_v3_master_plan.md` §2.D) | Legitimate grids still exist: the **terrain cell lattice** under the ground picture (`src/ui/components/board/terrain/TerrainLattice.js`, 32 u cells; it no longer uses the word "tile" at all, 0 hits, against 122 in that review), sprite sheets (`sprite-manifest.js` has 0 "tile" hits now too), and **the hex world map** (`src/systems/world/hex.js`; "tile" is its art word, `WorldMap.jsx`, `worldPicture.js`). **§2.D is stale on the Guild Hall**: it is no longer a 7×7 board but a web of stars at unit coordinates around the Hall (`GuildHallBoard.jsx` `WEB_W`/`WEB_UNIT_PX`, `config/guildUpgrades.js`); no 7×7 Hall grid was found. |
 | **Exploration** | No system. Only a retired skill id "Explore" in a comment (`src/systems/core/unknownRefRule.js:21`) and the word "exploring" in a `QuestManager.js` comment. |
 | **Themes** | No theme system and no theme setting (`themeMode` appears nowhere in `src/`); a Token `theme` field is written by test fixtures (`src/tests/fixtures/`) and one data entry; no `.theme` read was found in `src/` or `cms/src` (grep). |
@@ -747,7 +754,7 @@ names or comments only.
 | **Token Vault, Tray** | Gone (no files); no save of this version holds their fields. No residue left in `src/`. |
 | **Projects** | Retired, replaced by the Guild Hall upgrades (no `projects` section in `INITIAL_STATE`). |
 | **Areas, `areaStates`** | Gone (0 hits in `src/`). `config/areaBanners.js` is unrelated: Region banner pictures. |
-| **The hero bench** | Gone since 0.4.0 (`StateSchema.js:126`: "there is no bench"). |
+| **The hero bench** | Gone since 0.4.0 (`StateSchema.js:124`: "there is no bench"). |
 | **`EventBatch`** | Deleted (0 hits); batching now happens per hook in a microtask (§3.4). |
 | **`registries/index.js` barrel** | Does not exist (`ls src/config/registries`). |
 | **`inventory.slots.max/used`** | Gone from the save; the Bank's caps are `inventory.maxSlots` and `maxTabs`. |
@@ -755,7 +762,7 @@ names or comments only.
 | **Old-save load steps** | Deleted on the clean-up pass: the drops and renames of retired Hall ranks, retired sections and fields, and timed hero effects. No save of `GAME_VERSION` holds them (§4.3). |
 | **The ground-look tuner and the Mat Tuner** | No panel. `playmatTuning.js` is a frozen table whose `setTuning` only tests call; `matTuning.js` is set only by tests and stress boards (`setMatTuning`). |
 | **The Atlas book** (`AtlasTome.jsx`) | Retired; the World Map replaced it. |
-| **Unread helpers** (`cycleShare.js` the cycle share map, `ambientCues.js` the ambient now cues, `TopBarTip.jsx`, `drawer/itemTags.js` the item tag explanations) | Deleted on the clean-up pass: nothing read or sent them. Items have no tags. |
+| **Unread helpers** (`cycleShare.js` the cycle share map, `ambientCues.js` the ambient now cues, `TopBarTip.jsx`, `drawer/itemTags.js` the item tag explanations) | Deleted: nothing read or sent them. Items keep their tags as data (the type word, the Bank search) but show no tag pills. |
 | **QA panel extras** (the Regen star button, the Events section `EventsDevSection.jsx`, the Drop button) | Removed on the clean-up pass with the code only they used. |
 | **The `@` import alias** | Gone from the game build, the test runner and the import tools; every import is relative. |
 
@@ -791,10 +798,10 @@ For the doc audit; nothing below was edited.
 1. `docs/archive/review_v3/code_review_v3_master_plan.md` §2.D: the Guild Hall is no longer 7×7
    (§8); `TerrainLattice.js` has 0 "tile" hits, not 122; the hex world map is a new legitimate
    grid it does not mention.
-2. `docs/reference/TESTING.md` "Code tools and their blind spots": the CMS imports "about 60
-   game modules"; it imports 92 (2026-12-13).
-3. `docs/reference/GDD.md` §11 says Sync writes `maps.json` ("maps included"); the game reads no
+2. `docs/reference/GDD.md` §11 says Sync writes `maps.json` ("maps included"); the game reads no
    maps.
-4. `docs/reference/GDD.md` header: "Last checked against code: 2026-10-06".
-5. `package.json` `depcruise:graph` needs `dot` (not installed).
-6. Commits per tick (§3.4) were last measured 2026-10-13, not re-checked here.
+3. `docs/reference/GDD.md` header: "Last checked against code: 2026-10-06".
+4. `package.json` `depcruise:graph` needs `dot` (not installed).
+5. Commits per tick (§3.4) were last measured 2026-10-13, not re-checked here.
+6. `.dependency-cruiser.cjs` `CONFIG_KERNEL` still names `effects/skillIdMigration`, a file that
+   no longer exists; no rule covers `src/utils` importing `src/i18n` (§7).
