@@ -1,14 +1,14 @@
 // Live tuning for the free playmat's rules (developer tool).
 
-import { MAT_STEP_U, MAT_STEPS, MAT_ASPECT } from './matSize.js';
+import { MAT_STEPS, MAT_ASPECT } from './matSize.js';
 
 /**
  * The numbers that decide how the mat *plays*, adjustable while the game runs in a dev or perf
  * build: the tests, the benches and the stress boards set them through {@link setMatTuning}.
  *
  * ## Not `playmatTuning.js`
- * That one tunes how the terrain *looks*. This one tunes how the mat *plays*: a value here changes
- * what a Token reaches.
+ * That one holds the ground's look numbers. This one tunes how the mat *plays*: a value here
+ * changes what a Token reaches.
  *
  * ## ⚠️ Persisted per device
  * Values live in `localStorage`, never in the save, and **change gameplay** on this device;
@@ -24,104 +24,31 @@ import { MAT_STEP_U, MAT_STEPS, MAT_ASPECT } from './matSize.js';
  * value into a module constant would freeze it at import.
  */
 
-const STEP_U = MAT_STEP_U;
-const ASPECT = MAT_ASPECT;
-
-/**
- * A 1×1 Token's art radius, repeated here because this file imports only the leaf `matSize.js`,
- * so the hints below can quote real numbers without dragging `matGeometry` (and the Token registry
- * behind it) into the config layer. Kept in step with `ART_RADIUS_BY_SIZE[1]` in `matGeometry.js`.
- */
-const ONE_ART_R = 64;
-
-/** The one standard reach, repeated here for the same reason. Kept in step with `STANDARD_REACH_U` in `reachRegistry.js` (`ShippedBuild.test.js`). */
+/** The one standard reach, repeated here so this file imports only the leaf `matSize.js`. Kept in step with `STANDARD_REACH_U` in `reachRegistry.js` (`ShippedBuild.test.js`). */
 const REACH = 240;
 
+/** Each row: its key, its range and its shipped default. Distances are in mat units, speeds in units a second. */
 export const MAT_TUNABLES = Object.freeze([
-    {
-        // ⚠️ Not `nearRadius` on purpose: a device may still store that old row's value (164), which
-        // must not stand in for the standard reach.
-        key: 'reach',
-        group: 'Reach',
-        label: 'Reach',
-        hint: `Dev override of the one standard reach (STANDARD_REACH_U, the game value: ${REACH} u): how far a "nearby" rule carries, a camp hands out work and a Forest plants, centre to centre. Against the closest spacing (128 u, edges touching) 240 holds twelve Tokens round one in a tight honeycomb; 164 was the old Near radius. A shipped build always uses the game value.`,
-        min: 100, max: 600, step: 1, def: REACH,
-        format: (v) => `${Math.round(v)} u · ${(v / STEP_U).toFixed(2)} steps`
-    },
-    {
-        key: 'walkSpeed',
-        group: 'Heroes',
-        label: 'Walk speed',
-        hint: `How fast heroes walk, in mat units a second. The mat is ${MAT_STEPS * STEP_U} u wide at ${MAT_STEPS} steps, so 120 crosses it in ${(MAT_STEPS * STEP_U / 120).toFixed(1)} s. Walking costs work time: a job starts when the hero arrives.`,
-        min: 20, max: 600, step: 1, def: 120,
-        format: (v) => `${Math.round(v)} u/s · ${(Math.round(matTuning('matSteps')) * STEP_U / v).toFixed(1)} s across`
-    },
-    {
-        key: 'potterRadius',
-        group: 'Heroes',
-        label: 'Idle wander',
-        hint: 'How far an idle hero strolls from their spot beside the flag, in mat units (Hero Movement HM-1). They pause 2-6 s between strolls and stroll at half walking speed. 0 makes idle heroes stand still.',
-        min: 0, max: 240, step: 1, def: 80,
-        format: (v) => (Math.round(v) === 0 ? 'off' : `${Math.round(v)} u`)
-    },
-    {
-        key: 'enemyWalkSpeed',
-        group: 'Enemies',
-        label: 'Enemy walk speed',
-        hint: 'How fast an enemy steps to open space before a crowded fight starts, in mat units a second. Enemies otherwise stand still. A bit slower than heroes (120) by default.',
-        min: 10, max: 600, step: 1, def: 90,
-        format: (v) => `${Math.round(v)} u/s · ${(Math.round(matTuning('matSteps')) * STEP_U / v).toFixed(1)} s across`
-    },
-    {
-        key: 'hitboxPct',
-        group: 'Crowding',
-        label: 'Token hitbox',
-        hint: 'How much of a Token’s art actually collides, as a percentage of its radius. Never drawn — a Token at rest is just its art. 100% makes a 1×1 Token’s hitbox its whole 64 u art (90%, 58 u, was the old default).',
-        min: 40, max: 100, step: 1, def: 100,
-        format: (v) => `${Math.round(v)}% · 1×1 ${Math.round(ONE_ART_R * v / 100)} u`
-    },
-    {
-        key: 'overlapPct',
-        group: 'Crowding',
-        label: 'Overlap allowed',
-        hint: 'How far two hitboxes may overlap before a drop is refused: lower spaces Tokens further apart. At 100% hitbox, 0% overlap stands two 1×1 Tokens edges touching, 128 u apart centre to centre (30% at a 90% hitbox, 81 u, was the old default). ⚠️ It applies to the next drop or spawn: Tokens already down stay put, and a new place is laid out at the shipped default, never this slider.',
-        min: 0, max: 80, step: 1, def: 0,
-        format: (v) => `${Math.round(v)}% · two 1×1 ${Math.round(2 * Math.round(ONE_ART_R * matTuning('hitboxPct') / 100) * (1 - v / 100))} u apart`
-    },
-    {
-        key: 'nudgeReach',
-        group: 'Crowding',
-        label: 'Nudge reach',
-        hint: 'How far a drop with no room may be shifted to find a legal spot before it flies back instead. 0 makes every crowded drop fly back; 160 is one old tile step.',
-        min: 0, max: 400, step: 1, def: 160,
-        format: (v) => `${Math.round(v)} u · ${(v / STEP_U).toFixed(2)} steps`
-    },
-    {
-        key: 'matSteps',
-        group: 'The mat',
-        label: 'Mat size',
-        hint: `How wide the playmat itself is, in 160 u steps; its height is the width at the Mat shape below (the game value, MAT_STEPS, is ${MAT_STEPS}; dev builds only). ⚠️ Shrinking it pulls Tokens that no longer fit back inside and spaces them apart; flags are only pulled in. Growing it moves nothing.`,
-        min: 6, max: 20, step: 1, def: MAT_STEPS,
-        format: (v) => `${Math.round(v)} steps · ${Math.round(v) * STEP_U} × ${Math.round(Math.round(v) * STEP_U * matTuning('matAspect'))} u`
-    },
-    {
-        key: 'matAspect',
-        group: 'The mat',
-        label: 'Mat shape',
-        hint: `How tall the playmat is for its width (the game value, MAT_ASPECT, is ${ASPECT.toFixed(3)}: ${Math.round(MAT_STEPS * STEP_U * ASPECT)} u, ${MAT_STEPS * ASPECT} steps, at ${MAT_STEPS} steps wide; dev builds only). Lower is wider and shorter. ⚠️ Shortening it pulls Tokens below the new edge back inside, as Mat size does.`,
-        min: 0.4, max: 0.8, step: 0.001, def: ASPECT,
-        format: (v) => `${v.toFixed(3)} · ${Math.round(Math.round(matTuning('matSteps')) * STEP_U * v)} u tall · ${(Math.round(matTuning('matSteps')) * v).toFixed(2)} steps`
-    },
-    {
-        // ⚠️ Not `matCap` on purpose: a device may still store that old row's value (40), which
-        // would otherwise outrank the game's cap.
-        key: 'tokenCap',
-        group: 'The mat',
-        label: 'Token cap override',
-        hint: 'Dev override for the most Tokens the mat may hold (MatCap.BASE_TOKEN_CAP is the game value, 128). Every Token on the mat counts, placed or spawned; the Guild Hall never does. 0 uses the game value.',
-        min: 0, max: 2000, step: 1, def: 0,
-        format: (v) => (Math.round(v) === 0 ? 'off: game value' : `${Math.round(v)} Tokens`)
-    }
+    // ⚠️ Not `nearRadius` on purpose: a device may still store that old row's value (164), which
+    // must not stand in for the standard reach.
+    { key: 'reach', min: 100, max: 600, step: 1, def: REACH },
+    { key: 'walkSpeed', min: 20, max: 600, step: 1, def: 120 },
+    // How far an idle hero strolls from their spot beside the flag; 0 stands them still.
+    { key: 'potterRadius', min: 0, max: 240, step: 1, def: 80 },
+    { key: 'enemyWalkSpeed', min: 10, max: 600, step: 1, def: 90 },
+    // The share of a Token's art radius that collides, in percent.
+    { key: 'hitboxPct', min: 40, max: 100, step: 1, def: 100 },
+    // How far two hitboxes may overlap before a drop is refused, in percent. ⚠️ It applies to the
+    // next drop or spawn only; a new place is laid out at the shipped default.
+    { key: 'overlapPct', min: 0, max: 80, step: 1, def: 0 },
+    // How far a drop with no room may be shifted to a legal spot before it flies back.
+    { key: 'nudgeReach', min: 0, max: 400, step: 1, def: 160 },
+    // The mat's width in 160 u steps, and its height for its width; read through `tunedOr`.
+    { key: 'matSteps', min: 6, max: 20, step: 1, def: MAT_STEPS },
+    { key: 'matAspect', min: 0.4, max: 0.8, step: 0.001, def: MAT_ASPECT },
+    // ⚠️ Not `matCap` on purpose: a device may still store that old row's value (40), which
+    // would otherwise outrank the game's cap. 0 uses the game's cap.
+    { key: 'tokenCap', min: 0, max: 2000, step: 1, def: 0 }
 ]);
 
 const DEFAULTS = Object.freeze(
@@ -160,7 +87,7 @@ function loadStored() {
             for (const t of MAT_TUNABLES) {
                 const v = stored[t.key];
                 if (RETIRED_DEFAULTS[t.key]?.includes(v)) continue;
-                // Clamped rather than trusted, as in playmatTuning.
+                // Clamped rather than trusted.
                 if (typeof v === 'number' && Number.isFinite(v)) {
                     values[t.key] = Math.max(t.min, Math.min(t.max, v));
                 }
