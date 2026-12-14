@@ -26,7 +26,7 @@ here.
 - **Before closing a batch**: the merge gate in
   [`docs/reference/TESTING.md`](TESTING.md) (tests, bench, cycles).
 
-**Next free number: T-1028**
+**Next free number: T-1030**
 
 ---
 
@@ -401,6 +401,8 @@ The findings' full write-ups are in `docs/active/review/D1_the_mat.md` to `D4_sc
 | T-1025 | P4 | open | *For: director.* **Small leftovers**: `tokenConstants.js` tests the enemy block by truthiness in three places (use `isEnemyDef`); `--z-dev-modal`, `--color-gi-surface-hover` and `--color-gi-hp` are unread; `FightTab.jsx` starts a drag at 4 px (match the rest); `UI_STYLE.md:70` still names the dropped purple chamfer. | director 2026-12-14 |
 | T-1026 | P3 | open | *For: writer.* **The crash log's words**: the keys under `crashLog` in `en.json` (brief 1250 R2) are placeholders; write the note shown after a crash, in the tone guide. | director 2026-12-14 |
 | T-1027 | P3 | open | *For: content agent.* **Stone and Marble Vein name the wrong sprite** in the CMS data (`t_vein_stone`; Cut Stone too), from the owner's verdicts on the content review page. Fix in a change pack. | owner verdicts 2026-12-14 |
+| T-1028 | P2 | open (brief 1250 R5, before the first outside playtest) | *For: director.* **Crash reports and play statistics, with consent**: one first-launch question and two Settings switches; Sentry for crashes (one report per kind per session), Aptabase for four kinds of event only (session start and end, lessons finished, places and rings reached, skill levels at each 10); a Report a problem button; sending only in playtest and release builds. Needs the owner's two accounts. | owner 2026-12-14 |
+| T-1029 | P2 | open (brief 1250 R6) | *For: writer.* **The privacy notice and the consent question's words** (brief 1250 ruling 7), for the owner's OK on the Guild Wording Review page. | owner 2026-12-14 |
 | T-946 | P2 | open (brief 1210) | *For: director.* **One hover at a time, and it only moves with the cursor** (owner 2026-12-09): when loot lies over a Token (or any two hoverable things overlap), only the top one shows its hover; and the hover target changes **only when the cursor moves**, so a hero idling across a hovered Token doesn't steal the hover. | owner 2026-12-09 (feedback) |
 | T-929 | P2 | open (brief 1190) | *For: director.* **While you were away: the layout**: three columns, with level-ups and fights in their own column in the centre; level-ups grouped under a subheader per hero who levelled. | owner 2026-12-09 (feedback batch) |
 | T-930 | P2 | open (brief 1190) | *For: director.* **While you were away: time away**: read '24H', not '1D 0H' (no '0H'); a ring that fills with the time accumulated. | owner 2026-12-09 (feedback batch) |
