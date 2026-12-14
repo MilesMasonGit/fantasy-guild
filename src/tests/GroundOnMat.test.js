@@ -27,6 +27,7 @@ import { MatBoard } from '../ui/components/board/MatBoard.jsx';
 import { boardScaleAt } from '../ui/components/base/TokenSprite.jsx';
 import * as GroundScreen from '../ui/components/board/groundScreen.js';
 import { primeGroundSheets, resetGroundSheets, groundSheetPaths } from '../ui/components/board/groundSheets.js';
+import { forgetGroundPlan } from '../ui/components/board/groundPlanCache.js';
 import { setDrawn, resetDrawSwitches } from '../ui/dev/perf/drawSwitches.js';
 import * as fixtures from '../../bench/fixtures.mjs';
 import './fixtures/testTokens.js';
@@ -128,6 +129,8 @@ beforeEach(() => {
     });
     resetGroundSheets();
     primeGroundSheets(flatSheet);
+    // Each test starts as a fresh page: no plan kept from the last one's mat.
+    forgetGroundPlan();
     plans = vi.spyOn(TerrainSurface, 'buildGroundPlan');
     screens = vi.spyOn(GroundScreen, 'buildScreenPass');
 });

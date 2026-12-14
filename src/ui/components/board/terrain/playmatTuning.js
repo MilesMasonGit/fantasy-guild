@@ -124,6 +124,14 @@ export function tuning(key) {
 }
 
 /**
+ * Every number in force, as one table: a new table whenever one is set, so something built from
+ * them can be kept by it (`groundPlanCache.js`).
+ */
+export function tuningTable() {
+    return values;
+}
+
+/**
  * **Test seam.** Draws with `key` at `value` until {@link resetTuning}; the game never calls it.
  * Refuses a key the table does not have, so a test cannot set a number nothing reads.
  */

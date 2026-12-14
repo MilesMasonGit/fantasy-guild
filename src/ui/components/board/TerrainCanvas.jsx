@@ -5,6 +5,7 @@ import { MAT_Z } from './matLayers.js';
 import { buildScreenPass, screenGrid, groundPixel } from './groundScreen.js';
 import { groundSheetsReady, loadGroundSheets, onGroundSheetsReady, mutedSheet, drawnSheet } from './groundSheets.js';
 import { timedBuild } from './groundBuilds.js';
+import { groundPlanFor } from './groundPlanCache.js';
 import { buildGroundPlan } from './terrain/TerrainSurface.js';
 import { sheetPath, propSheetPath } from '../../../config/registries/terrainRegistry.js';
 import { groundLife } from './ambientGround.js';
@@ -14,7 +15,8 @@ import { groundLife } from './ambientGround.js';
  *
  * Built in two stages, never in a tick or a frame (terrain roadmap decision 7):
  * - **the plan** (`buildGroundPlan`: which ground, band, wear and scatter at every 2-unit pixel),
- *   when the Region's ground changes (a travel, a load) or the sheets first arrive;
+ *   when the Region's ground changes (a travel, a load) or the sheets first arrive; the last one
+ *   is kept for the mat's next mount (`groundPlanCache.js`);
  * - **the screen pass** (`groundScreen.js`: the plan resampled onto ground pixels of
  *   `groundPixel() × boardScaleAt(fit)` mat units, so one ground pixel is a whole number of Token
  *   pixels on screen, two as it ships), when the plan changes or the fit does,
@@ -80,7 +82,16 @@ export const TerrainCanvas = React.memo(function TerrainCanvas({ ground, onPictu
     const [hasPicture, setHasPicture] = useState(false);
     const drawFit = useSettledFit(fit, hasPicture);
 
-    const plan = useMemo(() => (ready ? timedBuild('plan', () => buildGroundPlan(ground)) : null), [ready, ground]);
+    // Only this canvas's first plan may be the kept one (a return from the Guild Hall or the World
+    // Map): a later ground while it stays mounted builds afresh, as it always has, so a new picture
+    // and the ambient life's restart come exactly when they did.
+    const firstPlan = useRef(true);
+    const plan = useMemo(() => {
+        if (!ready) return null;
+        const reuse = firstPlan.current;
+        firstPlan.current = false;
+        return groundPlanFor(ground, (g) => timedBuild('plan', () => buildGroundPlan(g)), reuse);
+    }, [ready, ground]);
 
     const pixel = groundPixel();
     const unit = pixel * boardScaleAt(drawFit);
