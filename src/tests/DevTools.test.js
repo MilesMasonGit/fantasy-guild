@@ -43,7 +43,7 @@ describe('giveItem', () => {
         const spy = vi.spyOn(InventoryManager, 'addItem');
         const r = giveItem('item_oak_log', 5);
 
-        expect(spy).toHaveBeenCalledWith('item_oak_log', 5, 'dev_give_item');
+        expect(spy).toHaveBeenCalledWith('item_oak_log', 5);
         expect(r).toEqual({ ok: true, added: 5, overflow: 0 });
         expect(GameState.state.inventory.items.item_oak_log.quantity).toBe(5);
         spy.mockRestore();

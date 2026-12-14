@@ -696,7 +696,7 @@ function campWorkNames(skill, selfId, tokens, effects) {
   const names = [];
   for (const t of Object.values(tokens || {})) {
     if (!t || t.id === selfId || t.config?.skill !== skill || t.requiresHero === false) continue;
-    if (t.enemy || t.spawner || t.foundation || t.camp) continue;
+    if (isEnemyDef(t) || t.spawner || t.foundation || t.camp) continue;
     const expanded = expandBearer(t, effects);
     if (stationSkillOf(expanded) && !fieldOf(t)) continue;
     names.push(t.name || t.id);

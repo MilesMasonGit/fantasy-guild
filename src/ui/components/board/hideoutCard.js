@@ -12,14 +12,13 @@ import * as CoinDrops from '../../../systems/board/CoinDrops.js';
 import * as SkillSystem from '../../../systems/hero/SkillSystem.js';
 import { COIN_ITEM_ID } from '../../../config/registries/coinCosts.js';
 import { GameState } from '../../../state/GameState.js';
-import { lastTheftOf } from './lastTheft.js';
 
 /**
  * What a Hideout's card says, as plain data (`tokenCard.js` calls it for the `theft` block): the
  * camp it is set to rob and its Crime level, a guard standing on it, what a theft there takes (each
  * line at its chance, its coins with Coin Find at the Hideout counted, and the rare finds with Lucky
- * counted), the odds the hero on it is caught, the last theft, and the camps in reach to pick from
- * (the card's list face, `CampList`).
+ * counted), the odds the hero on it is caught, and the camps in reach to pick from (the card's list
+ * face, `CampList`).
  * Every engine read goes through `src`, so a test can pin it without a mat.
  */
 
@@ -38,8 +37,7 @@ export function liveTheftSources() {
         robbedEnemyOf: Hideouts.robbedEnemyOfType,
         caughtChanceAt: Hideouts.caughtChanceAt,
         luckyChance: RareTables.luckyChance,
-        stolenCoins: CoinDrops.stolenCoins,
-        lastTheft: lastTheftOf
+        stolenCoins: CoinDrops.stolenCoins
     };
 }
 
@@ -92,7 +90,7 @@ export function theftBlockOf(instance, def, src = liveTheftSources()) {
     const skill = def?.config?.skill || 'crime';
     const skillName = getSkill(skill)?.name || 'Crime';
     const curve = caughtCurveOf(def);
-    if (!instance) return { camp: null, lost: false, guard: null, steals: [], rare: null, caught: null, curve, skillName, last: null, options: [], change: null };
+    if (!instance) return { camp: null, lost: false, guard: null, steals: [], rare: null, caught: null, curve, skillName, options: [], change: null };
 
     const camp = src.targetOf(instance);
     const robbed = camp ? src.robbedEnemyOf(camp.typeId) : null;
@@ -107,7 +105,6 @@ export function theftBlockOf(instance, def, src = liveTheftSources()) {
             campLevel
         }
         : null;
-    const last = src.lastTheft?.(instance.id) || null;
     return {
         camp: camp ? { ...campRow(camp, src) } : null,
         // A camp was picked but is not one it may rob now (gone, out of reach).
@@ -118,7 +115,6 @@ export function theftBlockOf(instance, def, src = liveTheftSources()) {
         caught,
         curve,
         skillName,
-        last: last && last.campId === camp?.id ? last : null,
         options: src.campsInReach(instance).map(c => campRow(c, src)),
         change: { label: camp ? 'Change Target' : 'Choose Target', chosen: !!camp }
     };

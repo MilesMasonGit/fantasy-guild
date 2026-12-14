@@ -9,7 +9,7 @@ import { t } from '../../../i18n/index.js';
 
 /**
  * A Hideout's card (`hideoutCard.js` says what): the camp it robs with Change Target, a guard on it,
- * the odds the hero on it is caught, its last theft, and what a theft takes; and the list of camps
+ * the odds the hero on it is caught, and what a theft takes; and the list of camps
  * in reach the card flips to. The pick and the list are the shared target selector
  * (`TargetSelector.jsx`), as a Laboratory's.
  */
@@ -22,7 +22,7 @@ const campTarget = (camp) => ({ ...camp, sub: camp.crimeLevel != null ? t('hideo
 /**
  * The one line under the camp: the chance to be caught, the hero's on it, or
  * with nobody on it the curve's even chance; the hover says how it was reached. A guard on the camp
- * is the Hideout's '!' and the list's Guarded; the last theft is its bubble on the mat.
+ * is the Hideout's '!' and the list's Guarded.
  */
 const CaughtLine = ({ block }) => {
     if (!block.camp) return null;

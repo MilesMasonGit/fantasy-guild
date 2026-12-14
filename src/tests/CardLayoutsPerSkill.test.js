@@ -37,7 +37,6 @@ import { mapModeIconSrc } from '../ui/components/board/mapModeCursor.js';
 import { MAP_MODE } from '../ui/hooks/useMapMode.js';
 import { EventBus } from '../systems/core/EventBus.js';
 import { BOARD_EVENTS } from '../systems/board/boardEvents.js';
-import { startTheftWatch, resetTheftWatch } from '../ui/components/board/lastTheft.js';
 import * as Thefts from '../systems/board/Thefts.js';
 
 vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/notificationSystemAll.js'));
@@ -318,17 +317,12 @@ describe('⭐ the owner’s look of 2026-11-30', () => {
         SpawnerSystem.attemptSpawn(camp, getTokenType('clp_camp'), Math.random);
         Hideouts.setTarget(hide, camp.id);
         Thefts.setGuard(camp, 'clp_enemy');
-        startTheftWatch();
         EventBus.publish(BOARD_EVENTS.THEFT, { instanceId: hide.id, campId: camp.id, campTypeId: 'clp_camp', caught: true, items: [], guardId: null });
-        try {
-            const face = mount('clp_hideout', hide.id).querySelector('[data-choice-face="camp"] [data-choice-words]');
-            const lines = [...face.children].filter(e => !e.hasAttribute('data-target-chosen') && !e.hasAttribute('data-card-change-camp'));
-            expect(lines).toHaveLength(1);
-            expect(lines[0].textContent).toMatch(/^Caught \d+(\.\d+)?%$/);
-            expect(face.querySelector('[data-card-theft-guard], [data-card-theft-last]')).toBeNull();
-        } finally {
-            resetTheftWatch();
-        }
+        const face = mount('clp_hideout', hide.id).querySelector('[data-choice-face="camp"] [data-choice-words]');
+        const lines = [...face.children].filter(e => !e.hasAttribute('data-target-chosen') && !e.hasAttribute('data-card-change-camp'));
+        expect(lines).toHaveLength(1);
+        expect(lines[0].textContent).toMatch(/^Caught \d+(\.\d+)?%$/);
+        expect(face.querySelector('[data-card-theft-guard], [data-card-theft-last]')).toBeNull();
     });
 });
 

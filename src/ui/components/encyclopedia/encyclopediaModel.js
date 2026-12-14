@@ -19,6 +19,7 @@ import { linesOf } from '../../../systems/board/PassiveProduction.js';
 import '../../../config/registries/hallStarRegistry.js';
 import { wordStartsMatch } from '../drawer/bankSort.js';
 import { COIN_ITEM_ID } from '../../../config/registries/coinCosts.js';
+import { isEnemyDef } from '../../../config/registries/isEnemyDef.js';
 
 /**
  * The encyclopedia reads the progression ledger's world (`ledger/engine.js`) over the game's own
@@ -70,7 +71,6 @@ function ownSkillsOf(entry) {
 /** Ways in whose levels are the price of a place on the world map, not work a skill does. */
 const PLACE_WAYS = new Set([HOW.WORLD, HOW.SETTLE]);
 
-const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /**
  * What each Guild Hall track pays the Hall at each of its ranks, worked out by the game's own Passive
@@ -177,7 +177,7 @@ export function buildEncyclopedia(content = gameContent()) {
     const entries = new Map();
     const add = (kind, key, id, def) => entries.set(key, { key, kind, id, name: world.names.get(key) ?? id, def });
     for (const [id, def] of Object.entries(world.items)) add(KIND.ITEM, itemKey(id), id, def);
-    for (const [id, def] of Object.entries(world.tokens)) add(isObject(def.enemy) ? KIND.ENEMY : KIND.TOKEN, tokenKey(id), id, def);
+    for (const [id, def] of Object.entries(world.tokens)) add(isEnemyDef(def) ? KIND.ENEMY : KIND.TOKEN, tokenKey(id), id, def);
     for (const [id, def] of Object.entries(world.recipes)) add(KIND.RECIPE, recipeKey(id), id, def);
 
     const byKind = Object.fromEntries(KINDS.map(k => [k, []]));

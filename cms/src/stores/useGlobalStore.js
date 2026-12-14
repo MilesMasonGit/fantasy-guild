@@ -15,14 +15,6 @@ export const useGlobalStore = create(
           sellModifiers: { ...s.sellModifiers, [type]: value },
         })),
 
-      setHeroProfile: (tier, patch) =>
-        set((s) => ({
-          heroProfiles: {
-            ...s.heroProfiles,
-            [tier]: { ...s.heroProfiles[tier], ...patch },
-          },
-        })),
-
       resetGlobals: () => set(DEFAULT_GLOBALS),
     }),
     {

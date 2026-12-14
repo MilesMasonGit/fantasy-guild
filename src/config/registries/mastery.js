@@ -6,6 +6,7 @@
 
 import { normaliseScale } from '../../systems/effects/effectLibrary.js';
 import { fieldOf } from './tokenConstants.js';
+import { isEnemyDef } from './isEnemyDef.js';
 
 /** The station kind a Laboratory works as: Science's building, which studies a kind of node or enemy instead of running recipes. */
 export const LABORATORY_KIND = 'laboratory';
@@ -243,7 +244,7 @@ export function kindOfToken(instance, def, lookup) {
  */
 export function isMasteryKindDef(def, id, lookup) {
     if (!def || !id) return false;
-    if (def.enemy?.level != null) return true;
+    if (isEnemyDef(def)) return true;
     if (def.tokenType !== 'resource' || !text(def.config?.skill) || fieldOf(def)) return false;
     return kindOfType(id, lookup) === id;
 }

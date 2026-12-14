@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { Sparkles, Gauge, X, Plus } from 'lucide-react';
 import { Section, Field } from '../shared/EditorLayout';
-import { SKILLS, isGatheringSkill, summonOf, circleChargeSetting, circleChargesAt, DEFAULT_CIRCLE_CHARGES, SUMMONING_SKILL } from '../../utils/constants';
+import { SKILLS, isGatheringSkill, summonOf, circleChargeSetting, circleChargesAt, DEFAULT_CIRCLE_CHARGES, SUMMONING_SKILL, isEnemyDef } from '../../utils/constants';
 
 /**
  * The Token editor's Summoning fields: a Summoned worker's kind (`summon`), and a Summoning
@@ -20,7 +20,7 @@ export function SummonedWorkerSection({ token, tokens = {}, effects = {}, onChan
   const block = token?.summon && typeof token.summon === 'object' ? token.summon : null;
   const read = summonOf(token);
   const enemies = useMemo(
-    () => Object.values(tokens || {}).filter((t) => t?.id && t.enemy?.level != null).sort(byName),
+    () => Object.values(tokens || {}).filter((t) => t?.id && isEnemyDef(t)).sort(byName),
     [tokens]
   );
   const effectList = useMemo(() => Object.values(effects || {}).filter((e) => e?.id).sort(byName), [effects]);

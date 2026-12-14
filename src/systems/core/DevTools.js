@@ -43,7 +43,7 @@ export function giveItem(itemId, amount, { inventory = InventoryManager } = {}) 
         return { ok: true, added: n, overflow: 0, coins: true };
     }
 
-    const added = inventory.addItem(id, n, 'dev_give_item');
+    const added = inventory.addItem(id, n);
     return { ok: true, added, overflow: n - added };
 }
 

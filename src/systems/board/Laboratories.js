@@ -12,6 +12,7 @@ import * as Fields from './Fields.js';
 import * as Hand from './Hand.js';
 import * as Mastery from '../progression/Mastery.js';
 import { tokensInReach, writePick } from './reachPick.js';
+import { isEnemyDef } from '../../config/registries/isEnemyDef.js';
 
 /**
  * Science's one building. A **Laboratory** is a station that works as Science with the station kind
@@ -196,7 +197,7 @@ export function studyXpOf(kind, fallback = 0) {
     if (!holder) return fallback;
     let xp = xpMemo.get(holder);
     if (xp === undefined) {
-        const raw = def ? (def.enemy ? getEnemyProfile(kind)?.xpAwarded : def.config?.xp) : holder.xp;
+        const raw = def ? (isEnemyDef(def) ? getEnemyProfile(kind)?.xpAwarded : def.config?.xp) : holder.xp;
         const n = Number(raw);
         xp = raw != null && raw !== '' && Number.isFinite(n) ? Math.max(1, Math.round(n)) : null;
         xpMemo.set(holder, xp);

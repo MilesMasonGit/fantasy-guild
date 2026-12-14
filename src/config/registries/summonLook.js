@@ -3,6 +3,7 @@
 import { resolveSpritePath } from '../../utils/AssetManager.js';
 import { isSummonType, summonOf } from './summonRules.js';
 import { SUMMON_LOOK, summonLookPath } from '../spriteFx.js';
+import { isEnemyDef } from './isEnemyDef.js';
 
 /**
  * The look a borrowed enemy sprite wears, so a summon reads as the guild's and not a hostile copy:
@@ -14,11 +15,6 @@ export const BORROWED_LOOK = SUMMON_LOOK.name;
 /** A Token's own art name, as `tokenSpritePath` reads it: its `sprite`, else its id. */
 function ownArtOf(def) {
     return def?.sprite || def?.id || null;
-}
-
-/** `isEnemyDef`'s test, repeated: `enemyProfile.js` imports the Token registry, which imports this. */
-function isEnemy(def) {
-    return def?.enemy?.level != null;
 }
 
 /**
@@ -40,7 +36,7 @@ export function summonLook(def, tokenOf) {
     if (own && resolveSpritePath(own)) return { sprite: own, borrowed: false, look: null };
     const of = summonOf(def).of;
     const enemy = of && typeof tokenOf === 'function' ? tokenOf(of) : null;
-    const enemyArt = isEnemy(enemy) ? ownArtOf(enemy) : null;
+    const enemyArt = isEnemyDef(enemy) ? ownArtOf(enemy) : null;
     const enemyPath = enemyArt ? resolveSpritePath(enemyArt) : null;
     if (enemyPath) {
         // Art the generator makes no copy of (a sheet, art outside the enemies' folder) is drawn as it is.

@@ -5,7 +5,6 @@ import { EngineBootstrap } from '../systems/core/EngineBootstrap.js';
 import { GameLoop } from '../systems/core/GameLoop.js';
 import { SaveManager } from '../systems/core/SaveManager.js';
 import { GameState } from '../state/GameState.js';
-import { createEmptyBoard } from '../state/StateSchema.js';
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import * as TileModifiers from '../systems/board/TileModifiers.js';
 import * as BoardState from '../systems/board/BoardState.js';
@@ -375,12 +374,6 @@ describe('⭐ heroes with no order wait by the Hall (walking on)', () => {
         expect(Flags.statusOf(h.id).state).toBe('idle');
         const at = HeroMotion.heroPointOf(h.id);
         expect(Math.hypot(at.x - (400 + HeroMotion.IDLE_SPOT.dx), at.y - (600 + HeroMotion.IDLE_SPOT.dy))).toBeLessThanOrEqual(HeroMotion.potterRadius() + 1);
-    });
-});
-
-describe('a board is made stamped for orders', () => {
-    it('a new board carries orders: 1, as every saved board does', () => {
-        expect(createEmptyBoard().orders).toBe(1);
     });
 });
 

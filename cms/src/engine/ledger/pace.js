@@ -19,6 +19,7 @@ import { STRICT_RINGS, grownPrice, placePriceFactor } from '../../../../src/conf
 import { stationKindOf } from '../../../../src/systems/effects/statements.js';
 import { HIDEOUT_KIND, stealOf, crimeLevelOf, caughtCurveOf, caughtChance } from '../../../../src/config/registries/crime.js';
 import { shopCoinsOf, enemyCoinDropOf } from '../../../../src/config/registries/coinCosts.js';
+import { isEnemyDef } from '../../../../src/config/registries/isEnemyDef.js';
 
 /**
  * How the game is paced for the target player, worked out statically from the content at the three
@@ -653,7 +654,7 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
             const robbed = [];
             for (const [campId, def] of Object.entries(ledger.world.tokens)) {
                 if (!isObject(def.spawner) || bossCamps.has(campId) || !tierWithin(tokenKey(campId), cap)) continue;
-                const enemyId = list(def.spawner.spawns).map(sp => sp.typeId).find(id => isObject(rates.token(id)?.enemy) && stealOf(rates.token(id)));
+                const enemyId = list(def.spawner.spawns).map(sp => sp.typeId).find(id => isEnemyDef(rates.token(id)) && stealOf(rates.token(id)));
                 const enemy = enemyId ? rates.token(enemyId) : null;
                 const coins = enemy ? stealOf(enemy).coins : 0;
                 if (coins > 0 && tierWithin(tokenKey(enemyId), cap)) robbed.push({ camp: campId, enemy: enemyId, def: enemy, coins });
@@ -2336,7 +2337,7 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
         const rows = [];
         for (const work of works) {
             const def = rates.token(work.target.token);
-            if (!isObject(def?.enemy) || work.target.recipe || !counted(work.entry)) continue;
+            if (!isEnemyDef(def) || work.target.recipe || !counted(work.entry)) continue;
             const cap = work.tier ?? maxTier;
             const { rate } = profiles.profileOf(work.target, PROFILE.BARE, cap);
             let sells = 0;

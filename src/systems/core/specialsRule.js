@@ -12,6 +12,7 @@ import { EFFECT_TYPES, TARGET_CATEGORIES } from '../effects/constants.js';
 import { givenKindsOf } from './scrollRule.js';
 import { isDrinkLike, workSkillOf } from './consumableRule.js';
 import { joinWords } from '../../utils/Formatters.js';
+import { isEnemyDef } from '../../config/registries/isEnemyDef.js';
 
 /**
  * One rule shared by the boot audit, the CMS's data integrity tab and its pack check (the change
@@ -51,9 +52,6 @@ const WORK_SPECIALS = new Set([
 
 const WARNING = 'warning';
 
-// ⚠️ Not `enemyProfile.isEnemyDef`: that module loads the registries, and the change pack check
-// (`cms/changePackTool.mjs`) imports this file in plain Node, where they cannot load.
-const isEnemy = (def) => def?.enemy?.level != null;
 
 const asList = (collection) => (Array.isArray(collection) ? collection : Object.values(collection || {}));
 const nameOf = (def, id) => def?.name || id;
@@ -107,7 +105,7 @@ function workSourcesOf(tokens, items, recipes) {
         sources.get(itemId).push({ skill: skill || null, level, sure });
     };
     for (const def of asList(tokens)) {
-        if (!def || isEnemy(def)) continue;
+        if (!def || isEnemyDef(def)) continue;
         const skill = def.config?.skill;
         const level = Math.max(1, Number(def.config?.skillRequired) || 1);
         for (const line of asList(def.config?.outputs)) add(line?.itemId, skill, level, (line?.chance ?? 100) >= 100);

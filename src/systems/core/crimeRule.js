@@ -1,5 +1,6 @@
 import { HIDEOUT_KIND, CAUGHT_DEFAULTS } from '../../config/registries/crime.js';
 import { stationKindOf } from '../effects/statements.js';
+import { isEnemyDef } from '../../config/registries/isEnemyDef.js';
 
 /**
  * Where Crime content is written in a way that cannot work: a steal table on a Token
@@ -21,7 +22,6 @@ import { stationKindOf } from '../effects/statements.js';
 export function crimeFindings({ tokens = {}, items = {}, recipes = [], bossCampIds = [] } = {}) {
     const out = [];
     const push = (entityType, entityId, def, message) => out.push({ entityType, entityId, entityName: def?.name || entityId, message });
-    const isEnemy = (def) => def?.enemy?.level != null;
     const bosses = new Set(bossCampIds || []);
     const all = Object.entries(tokens || {});
 
@@ -41,7 +41,7 @@ export function crimeFindings({ tokens = {}, items = {}, recipes = [], bossCampI
         if (steal != null) {
             if (typeof steal !== 'object' || Array.isArray(steal)) {
                 push('Token', id, def, 'its steal table is not a table the game reads, so no thief takes anything from it');
-            } else if (!isEnemy(def)) {
+            } else if (!isEnemyDef(def)) {
                 push('Token', id, def, 'carries a steal table but is no enemy: only an enemy\'s camp is robbed, so it does nothing');
             } else {
                 const camps = campsOf.get(id) || [];

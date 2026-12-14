@@ -1,5 +1,6 @@
 import { planOf, cleanPlan, PLAN_STATUS } from '../../../src/systems/progression/ledger/plan.js';
 import { itemKey, tokenKey, recipeKey } from '../../../src/systems/progression/ledger/engine.js';
+import { isEnemyDef } from '../../../src/config/registries/isEnemyDef.js';
 
 /**
  * The Ledger tab's list: one row per item, Token (enemies apart) and recipe in the workspace,
@@ -32,7 +33,7 @@ export function ledgerRows({ items = {}, tokens = {}, recipePools = {} } = {}) {
     }
     for (const [id, def] of Object.entries(tokens || {})) {
         if (!isObject(def)) continue;
-        push({ rowKey: `tokens:${id}`, kind: isObject(def.enemy) ? 'enemy' : 'token', id, collection: 'tokens', ledgerKey: tokenKey(def.id ?? id) }, def);
+        push({ rowKey: `tokens:${id}`, kind: isEnemyDef(def) ? 'enemy' : 'token', id, collection: 'tokens', ledgerKey: tokenKey(def.id ?? id) }, def);
     }
     for (const [skill, pool] of Object.entries(recipePools || {})) {
         (Array.isArray(pool) ? pool : []).forEach((recipe, index) => {

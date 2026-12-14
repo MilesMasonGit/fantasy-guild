@@ -320,6 +320,7 @@ describe('save and load', () => {
     it('keeps the tether and the point, and stands on after the load', async () => {
         const { camp, enemy } = campWithEnemy();
         BoardState.setTokenPoint(camp.id, 1300, 500);
+        EnemyMotion.attachUntethered();             // the board's one-off attach, as `BoardRunner.tick` runs it
         tick(1500);
 
         const saved = JSON.parse(JSON.stringify(GameState.serialize()));

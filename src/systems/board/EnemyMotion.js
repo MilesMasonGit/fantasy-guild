@@ -250,7 +250,9 @@ function stepAside(instance, body, aside, delta, speed) {
 export function tick(delta = 0) {
     const map = bodies();
     if (!map) return;
-    attachUntethered();
+    // ⚠️ Again after the timed changes (`BoardRunner.tick` runs it first): a camp that grew or came
+    // this tick adopts its kind's waiting enemies before the tick ends, so a save made now holds them
+    // as its own; a load's first pass only records the camps standing (`EnemyCampCounts.test.js`).
     rehomeOrphans();
     FightRoom.pruneSteps();
 

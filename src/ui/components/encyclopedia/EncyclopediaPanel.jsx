@@ -9,6 +9,7 @@ import { statementsOf } from '../../../systems/effects/statements.js';
 import { KIND } from './encyclopediaModel.js';
 import { requirementOf } from './encyclopediaChart.js';
 import { EntrySprite, EntryRow, RequirementLine, Tick, isCollected } from './encyclopediaParts.jsx';
+import { isEnemyDef } from '../../../config/registries/isEnemyDef.js';
 
 
 const Clock = ({ ms }) => (
@@ -26,7 +27,7 @@ const TokenFacts = ({ book, entry, heroes }) => {
     const def = entry.def;
     const config = def?.config || {};
     const gate = requirementOf(book, entry.key);
-    const cycle = !def?.enemy && Number(config.cycleTimeMs) > 0 ? Number(config.cycleTimeMs) : null;
+    const cycle = !isEnemyDef(def) && Number(config.cycleTimeMs) > 0 ? Number(config.cycleTimeMs) : null;
     const explains = explainLinesOf(effectTypesOfStatements(statementsOf(def)));
     return (
         <div data-codex-facts="token" className="flex flex-col gap-1 ui-text-body">

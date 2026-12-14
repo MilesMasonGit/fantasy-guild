@@ -292,18 +292,8 @@ export const DEFAULT_GLOBALS = {
   /** The economic simulator's dials, in one key: nested rather than spread across the globals above so they are one thing to reset, migrate and hand to `runSim`. The flat dials around it belong to the retired balance engine. See `sim/dials.js` for which dials a pass reads. */
   simDials: DEFAULT_DIALS,
 
-  gpt: 3.0,
-  energyGpValue: 0.25,
-  healthGpValue: 0.50,
-  xpToGoldRatio: 0.1,
-  skillMultiplierRate: 0.035,
-  levelReqBaseValue: 100,
-  defaultItemDurability: 100,
-  laborScalingType: 'exponential',
-  defaultTargetEV: 1.05,
-  profitMarkupPerUniqueInput: 0.02,
+  // ⚠️ The flat dials below are shown on the Settings screen; nothing else reads them.
   rawCommodityBaseValue: 1.0,
-  rawCommodityScalingRate: 0.05,
 
   gphTargets: {
     1: 1200,
@@ -318,10 +308,6 @@ export const DEFAULT_GLOBALS = {
     71: 440000,
   },
 
-  profitSplitRatio: 0.5,
-  restorationMarkup: 0.2,
-  laborRatePerLevel: 0.002,
-
   mapTargetROI: 20.0,
   passiveVelocityRatio: 0.25,
   craftMarkupBase: 0.05,
@@ -329,25 +315,7 @@ export const DEFAULT_GLOBALS = {
   velocityTolerance: 0.05,
   unlimitedLifetimeHours: 16.0,
   mapBurstSellRatio: 0.50,
-  combatRewardMultiplier: 1.05,
 
-  // ⚠️ Combat- and progression-era dials: of these, only `heroProfiles` (the global store) and `sellModifiers` (the Settings screen) are read.
-  combatXpMultiplier: 1.0,
-  energyPerSwing: 1,
-  xpThresholdBase: 100,
-  xpThresholdMultiplier: 1.15,
-  xpTaxBracketSize: 10,
-  xpTaxDecayRate: 0.1,
-  guildProgressionSpeedFactor: 1.0,
-  ttlTargets: { 1: 2, 11: 15, 31: 60, 61: 240, 91: 720 },
-  heroProfiles: {
-    1: { combatStat: 5, derivedHp: 5 },
-    2: { combatStat: 15, derivedHp: 15 },
-    3: { combatStat: 30, derivedHp: 30 },
-    4: { combatStat: 50, derivedHp: 50 },
-    5: { combatStat: 80, derivedHp: 80 },
-    6: { combatStat: 120, derivedHp: 120 },
-  },
   sellModifiers: {
     Material: -0.30,
     Ingredient: -0.30,

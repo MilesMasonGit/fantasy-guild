@@ -2,6 +2,7 @@ import { LIMES_TEXT } from '../../../systems/quests/limesText.js';
 import { getTokenType } from '../../../config/registries/tokenRegistry.js';
 import { skillOfType } from '../../../systems/board/supportLinks.js';
 import { tailInset, speechTailDrop } from '../board/SpeechFrame.jsx';
+import { isEnemyDef } from '../../../config/registries/isEnemyDef.js';
 
 /** Limes's art: `e_slurm.png`, 32 px. */
 export const LIMES_SRC = '/assets/enemies/slime/e_slurm.png';
@@ -29,7 +30,7 @@ const TIP_SCREENS = [
 /** A card's skill for its tip: its work skill, or `'enemy'` for any enemy (they share one tip). */
 function cardSkill(def) {
     if (!def) return null;
-    if (def.tokenType === 'enemy') return 'enemy';
+    if (isEnemyDef(def)) return 'enemy';
     return skillOfType(def) ?? null;
 }
 

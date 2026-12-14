@@ -38,6 +38,9 @@ import { reachOf, REACH } from '../../../src/config/registries/reachRegistry.js'
 import { respawnOf, fieldOf, campOf } from '../../../src/config/registries/tokenConstants.js';
 import { targetModeMatches } from '../../../src/config/registries/filterRegistry.js';
 import { isWorkMoment } from '../../../src/systems/core/consumableRule.js';
+import { isEnemyDef } from '../../../src/config/registries/isEnemyDef.js';
+import { growSkillOf } from '../../../src/systems/board/growSkill.js';
+import { TARGET_CATEGORIES } from '../../../src/systems/effects/constants.js';
 
 /** The rule's numbers, in percent (BALANCE_RULES section 5). */
 export const BOOST_RULE = Object.freeze({
@@ -120,12 +123,10 @@ function shown(axis, value) {
     return `${n > 0 ? '+' : ''}${n} %`;
 }
 
-/** The skill a Token's growth is narrowed by: its own work skill, else what it regrows into's. */
-function growSkillOf(def, tokens) {
-    const own = def?.config?.skill || def?.camp?.skill;
-    if (own) return own;
-    const back = respawnOf(def);
-    return back?.mode === 'regrow' ? tokens?.[back.into]?.config?.skill || null : null;
+/** Whether a Grow Time rule narrowed to `category` reaches `def`, as the game decides it (`growSkill.js`). */
+function growthReaches(category, def, tokens) {
+    if (!category || category === TARGET_CATEGORIES.ALL) return true;
+    return growSkillOf(def, (id) => tokens[id] || null) === category;
 }
 
 /**
@@ -137,8 +138,8 @@ function growthKindOf(statement, bearer, workspace) {
     const category = statement?.payload?.category || null;
     const reached = reachOf(statement) === REACH.SELF
         ? [bearer]
-        : Object.values(tokens).filter((def) => isObject(def) && !isObject(def.enemy) && def !== bearer
-            && targetModeMatches(statement?.to, def) && (!category || growSkillOf(def, tokens) === category));
+        : Object.values(tokens).filter((def) => isObject(def) && !isEnemyDef(def) && def !== bearer
+            && targetModeMatches(statement?.to, def) && growthReaches(category, def, tokens));
     const kinds = new Set();
     for (const def of reached) {
         if (fieldOf(def)) kinds.add('speed');
@@ -242,7 +243,7 @@ export function writeBoostPack(workspace, { id, createdAt = new Date().toISOStri
             for (const { statement, index, axis } of countedOf(ref.effectId)) {
                 const claim = effectClaim(ref.effectId, index);
                 if (parked) { claim.outcomes.push({ bearer, skip: 'its bearer is Parked' }); continue; }
-                if (isObject(def.enemy)) { claim.outcomes.push({ bearer, skip: 'an enemy\'s rule (combat numbers are not this pack\'s)' }); continue; }
+                if (isEnemyDef(def)) { claim.outcomes.push({ bearer, skip: 'an enemy\'s rule (combat numbers are not this pack\'s)' }); continue; }
                 if (eventTokens.has(tokenId) || list(def.tags).includes('Event')) { claim.outcomes.push({ bearer, skip: UNSIZED.event }); continue; }
                 const reach = reachOf(statement);
                 const kind = kindOf(statement, axis, def, workspace);

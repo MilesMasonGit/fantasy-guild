@@ -11,6 +11,7 @@ import { stationSkillOf, stationKindOf, getProvidedTagsWithTiers, statementsOf, 
 import { neverWearsReason, NEVER_WEARS_WHY } from './wearRule.js';
 import { standsOnWords, groundsMeet, needsText } from '../atlas/TerrainMap.js';
 import { shopBandFindings } from '../../config/shopBands.js';
+import { isEnemyDef } from '../../config/registries/isEnemyDef.js';
 
 /**
  * The one checker for the nine Token Lifecycle blocks (`spawner`, `grows`,
@@ -62,8 +63,6 @@ function skillIdSet(skills) {
     return ids;
 }
 
-/** `enemyProfile.isEnemyDef`, repeated so this file pulls no registry into the CMS. */
-const isEnemyDef = (def) => def?.enemy?.level != null;
 const isPositiveInteger = (v) => Number.isInteger(v) && v > 0;
 const isTime = (v) => typeof v === 'number' && Number.isFinite(v) && v >= MIN_MS;
 const hasValue = (v) => v !== undefined && v !== null && v !== '';
@@ -230,7 +229,7 @@ export function auditLifecycleBlocks({ tokens: tokenInput, items: itemInput, rec
         }
 
         // ── the retired chance to run out: read only as a count while no Charges are set (`tokenConstants.chargesOf`) ──
-        const comesBack = !!respawnOf(def) && !def.enemy && !def.spawner && !def.foundation;
+        const comesBack = !!respawnOf(def) && !isEnemyDef(def) && !def.spawner && !def.foundation;
         if (def.endChance !== undefined && def.endChance !== null) {
             checkEndChance(err, 'endChance', 'chance to run out', def.endChance);
             if (neverWears) {
@@ -381,7 +380,7 @@ export function auditLifecycleBlocks({ tokens: tokenInput, items: itemInput, rec
         if (def.respawn !== undefined && def.respawn !== null) {
             const r = def.respawn;
             // The engine ignores the block on these (`Respawn.respawnOf`), so it would do nothing.
-            if (def.enemy) {
+            if (isEnemyDef(def)) {
                 err('respawn', 'is an enemy and respawns; an enemy never respawns (its spawner replaces it), so the block does nothing.');
             } else if (def.spawner) {
                 err('respawn', 'is a spawner and respawns; a spawner never respawns, so the block does nothing.');
