@@ -153,7 +153,7 @@ pub fn delete_slot(dir: &Path, slot: u32) -> io::Result<()> {
   Ok(())
 }
 
-fn saves_dir<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, String> {
+pub(crate) fn saves_dir<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, String> {
   app
     .path()
     .app_data_dir()

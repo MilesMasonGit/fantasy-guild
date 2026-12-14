@@ -226,4 +226,16 @@ describe('only the essentials', () => {
         expect(isStartGround(Atlas.activeRegion().terrain, { w: matW(), h: matH() })).toBe(true);
         expect(BoardState.tokens().map(t => t.typeId)).toEqual(['token_guild_hall']);
     });
+    it('Force a page error throws an error no code catches; the app panic is offered only in the desktop build', () => {
+        vi.useFakeTimers();
+        try {
+            const view = openPanel();
+            expect(view.container.querySelector('[data-qa-force-shell-panic]')).toBeNull();
+            fireEvent.click(view.container.querySelector('[data-qa-force-page-error]'));
+            expect(view.getByRole('status').textContent).toMatch(/^Forced a page error/);
+            expect(() => vi.runAllTimers()).toThrow('A test crash, forced from the QA panel');
+        } finally {
+            vi.useRealTimers();
+        }
+    });
 });

@@ -12,6 +12,7 @@ import {
     hireHero, spawnParty, levelAllHeroes, healEveryone, knockOutAHero, devPlaceToken, clearBoard
 } from '../dev/qaTools.js';
 import * as Landmarks from '../../systems/board/Landmarks.js';
+import { forcePageError, forceShellPanic, canPanicShell } from '../dev/crashTest.js';
 
 /**
  * The open QA panel never grows past the window: it is capped at the viewport height less its
@@ -259,6 +260,27 @@ export const TestDashboard = /* @__PURE__ */ React.memo(() => {
                                 >
                                     Open the start ground
                                 </button>
+                                <button
+                                    className={buttonClass}
+                                    data-qa-force-page-error
+                                    onClick={() => { forcePageError(); say('Forced a page error: a crash report is written'); }}
+                                    data-tip="Throws an error no code catches, to check the crash report and its note"
+                                >
+                                    Force a page error
+                                </button>
+                                {canPanicShell() && (
+                                    <button
+                                        className={buttonClass}
+                                        data-qa-force-shell-panic
+                                        onClick={() => {
+                                            forceShellPanic().catch(() => {});
+                                            say('Forced an app panic: a crash report is written');
+                                        }}
+                                        data-tip="Makes the desktop app itself panic, to check its crash report"
+                                    >
+                                        Force an app panic
+                                    </button>
+                                )}
                             </div>
                             <label className="flex items-center gap-2 text-xs text-gi-text cursor-pointer select-none" data-tip="Lets the landmarks and the Tokens the camp laid be removed from their card (every Token can be dragged)">
                                 <input type="checkbox" checked={layoutEditing} onChange={(e) => onLayoutEditing(e.target.checked)} />

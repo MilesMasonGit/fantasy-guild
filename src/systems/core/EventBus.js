@@ -10,6 +10,9 @@
  */
 export const UI_LISTENER = Object.freeze({ ui: true });
 
+/** How many of the latest event names the crash ring holds (a power of two: the index wraps by mask). */
+export const CRASH_RING_SIZE = 128;
+
 class EventBusClass {
     constructor() {
         /** @type {Map<string, Set<Function>>} every listener, in subscription order */
@@ -21,6 +24,11 @@ class EventBusClass {
         this.quietExcept = new Set();
         this.eventLog = [];
         this.logEnabled = false;
+        /** The crash ring: null while off (the tests and the bench), else the latest event names. */
+        this.ringNames = null;
+        /** `performance.now()` of each name in `ringNames`, at the same index. */
+        this.ringTimes = null;
+        this.ringAt = 0;
     }
 
     /**
@@ -68,6 +76,15 @@ class EventBusClass {
 
     /** A listener that throws is logged and the rest still run. */
     publish(eventName, payload = {}) {
+        // ⚠️ Every event pays for this: keep it to two stores in preallocated arrays, no payload
+        // and no allocation (the payload may hold the player's own words).
+        const ring = this.ringNames;
+        if (ring !== null) {
+            const at = this.ringAt;
+            ring[at] = eventName;
+            this.ringTimes[at] = performance.now();
+            this.ringAt = (at + 1) & (CRASH_RING_SIZE - 1);
+        }
         if (this.logEnabled) {
             this.eventLog.push({
                 time: Date.now(),
@@ -128,6 +145,34 @@ class EventBusClass {
 
     getEventLog(count = 50) {
         return this.eventLog.slice(-count);
+    }
+
+    /**
+     * Keep the names and times of the latest `CRASH_RING_SIZE` events, for a crash file
+     * (`CrashLog.js`). Off unless the game turns it on (`main.jsx`).
+     * @param {boolean} on
+     */
+    setCrashRing(on) {
+        this.ringNames = on ? new Array(CRASH_RING_SIZE).fill(null) : null;
+        this.ringTimes = on ? new Float64Array(CRASH_RING_SIZE) : null;
+        this.ringAt = 0;
+    }
+
+    /**
+     * The crash ring's events, oldest first, with how long before `now` each was published.
+     * @param {number} [now] a `performance.now()` reading
+     * @returns {{ name: string, msAgo: number }[]}
+     */
+    recentEvents(now = performance.now()) {
+        const names = this.ringNames;
+        if (names === null) return [];
+        const out = [];
+        for (let i = 0; i < CRASH_RING_SIZE; i++) {
+            const at = (this.ringAt + i) & (CRASH_RING_SIZE - 1);
+            if (names[at] === null) continue;
+            out.push({ name: names[at], msAgo: Math.round(now - this.ringTimes[at]) });
+        }
+        return out;
     }
 }
 
