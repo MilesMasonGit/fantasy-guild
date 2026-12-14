@@ -21,7 +21,6 @@ import { HIDEOUT_KIND, CAUGHT_DEFAULTS } from '../config/registries/crime.js';
 import { TokenCard } from '../ui/components/board/TokenCard.jsx';
 import { tokenCardModel, CARD_BLOCK } from '../ui/components/board/tokenCard.js';
 import { theftBlockOf, liveTheftSources } from '../ui/components/board/hideoutCard.js';
-import { startTheftWatch, resetTheftWatch, lastTheftOf } from '../ui/components/board/lastTheft.js';
 import { problemOf, problemText } from '../ui/components/board/problemMark.js';
 import { gearStateOf } from '../ui/components/board/centreAlert.js';
 import { tokenDetailOf } from '../ui/components/board/useTokenDetail.js';
@@ -34,9 +33,9 @@ vi.mock('../systems/core/NotificationSystem.js', () => import('./fixtures/mocks/
 
 /**
  * What the player sees of a Hideout (brief 810 K4): its card names the camp it robs (Change camp
- * flips to the camps in reach), the guard on it, the hero's caught odds, the last theft and what a
- * theft takes; the mat's '!' asks for a camp or says the camp is guarded; a theft is said in a bubble
- * over the Hideout; a guard's fight opens its log naming the camp. No plates.
+ * flips to the camps in reach), the guard on it, the hero's caught odds and what a theft takes; the
+ * mat's '!' asks for a camp or says the camp is guarded; a theft is said in a bubble over the
+ * Hideout; a guard's fight opens its log naming the camp. No plates.
  */
 
 const ITEM = 'fixture_chu_wheat';
@@ -81,7 +80,7 @@ function scene({ thief = false, chosen = true } = {}) {
 
 beforeAll(() => Flags.init());
 afterAll(() => Flags.teardown());
-afterEach(() => { cleanup(); resetTheftWatch(); resetFightWatch(); });
+afterEach(() => { cleanup(); resetFightWatch(); });
 beforeEach(() => {
     GameState.initNew();
     InventoryManager.init();
@@ -145,15 +144,6 @@ describe('a Hideout\'s card', () => {
         expect(view.container.querySelector('[data-card-theft-guard]')).toBeNull();
         act(() => { fireEvent.click(view.container.querySelector('[data-card-change-camp]')); });
         expect(view.container.querySelector(`[data-camp-option="${pasture.id}"] [data-camp-guarded]`)).not.toBeNull();
-    });
-
-    it('names its last theft, as heard', () => {
-        const { hide, pasture } = scene();
-        startTheftWatch();
-        EventBus.publish(BOARD_EVENTS.THEFT, { instanceId: hide.id, campId: pasture.id, campTypeId: 'chu_pasture', caught: false, items: [{ itemId: ITEM, quantity: 2 }], guardId: null });
-        expect(lastTheftOf(hide.id)).toMatchObject({ caught: false });
-        const theft = block(tokenCardModel('chu_hideout', hide.id));
-        expect(theft.last).toMatchObject({ caught: false, items: [{ itemId: ITEM, quantity: 2 }] });
     });
 });
 

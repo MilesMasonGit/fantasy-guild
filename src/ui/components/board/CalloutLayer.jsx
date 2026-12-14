@@ -21,7 +21,6 @@ import { SPEECH_TONE } from './speechTone.js';
 import { plateUnit, barPlace } from './matMarks.js';
 import { useMatSize } from '../../hooks/useMatSize.js';
 import { isDrawingPaused } from './frameClock.js';
-import { startTheftWatch } from './lastTheft.js';
 import { coinsText } from '../base/coinsText.js';
 
 /** Clear air between the top of a Token's art and the bottom of its callout's tail, in mat units. */
@@ -162,8 +161,6 @@ export const CalloutLayer = memo(function CalloutLayer() {
             }, UI_LISTENER)
         ];
         const stopWatch = startFightWatch();
-        // The Hideout card's last theft is heard from here, the one layer always on the mat.
-        startTheftWatch();
         return () => {
             unsubs.forEach(u => u());
             stopWatch();
