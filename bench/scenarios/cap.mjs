@@ -1,6 +1,6 @@
 // The cap boards: S2's mix of Tokens with the Token cap set to a number and the mat filled up
-// to it, for "how does the realistic mat draw at the cap?": the base cap, 128
-// (`MatCap.BASE_TOKEN_CAP`), and the planned top cap, 256, which nothing in the game reaches yet.
+// to it, for "how does the realistic mat draw at the cap?": the game's cap, 128
+// (`MatCap.BASE_TOKEN_CAP`), and stress boards above it (240, 256) that the game never reaches.
 //
 // S2 counts ~105 Tokens toward the cap (39 placed, 60 spawned trees and rocks, 6 goblins; the
 // Hall never counts). A cap board keeps S2's share of placed Tokens (39 of 105)
@@ -18,7 +18,7 @@
 //   Drawn here as S2's mix at 153; what the sites are matters less to the drawing than that they
 //   are there. On the cap mat.
 // * `cap240`: on the cap mat, which holds about 250 of this mix: it reaches its cap and stays there.
-// * `cap256`: the top cap, on the same mat: the mat fills before the cap does, so the spawners the
+// * `cap256`: a stress cap of 256, on the same mat: the mat fills before the cap does, so the spawners the
 //   mat has no clearing for stand among the producers and miss every try for want of room.
 //
 // The drawing bench draws `cap128`, `camp128` and `cap256` (`?stress=cap128` …); the engine bench
@@ -78,5 +78,5 @@ export const cap128 = capScenario('C128', 'Realistic at cap 128', BASE_CAP);
 export const camp128 = capScenario('K128', 'Starter Camp at cap 128 (153 Tokens)', 153);
 /** About what the cap mat holds of this mix: it reaches its cap. */
 export const cap240 = capScenario('C240', 'Realistic at cap 240', 240);
-/** The planned top cap. */
+/** A stress cap above what the cap mat holds: the mat fills first. */
 export const cap256 = capScenario('C256', 'Realistic at cap 256', 256);
