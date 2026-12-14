@@ -279,3 +279,51 @@ survey's own check unless it says so.
 - The CMS's own lint (not part of the gate) reports about 155 errors.
 - `workspaceSeeds.js:15` names `cms/cli.mjs`; the calls are in
   `cliCommands.mjs`.
+
+## Added 14 Dec: structure slices, speed-up measurements, held-file comments
+
+Measurements (quiet PC, owner away; logs were in the session scratchpad):
+
+- Kept, each measured alone: whole-mat no-room memo (bench scenario SR,
+  10.8 ms to 0.6 ms a tick), Foundation no-room memo (S7 p50 -13 %),
+  lean spawner alert sync (micro bench +8 to +20 % calls a second), Hall
+  passive lines only on a lap's end and timed changes without a copy
+  (S3, S6, C240 p50 about -5 %), upkeep fast path (micro bench 2.3x),
+  ground plan kept for the return from the Guild Hall or World Map (6
+  whole ground builds in the draw bench window became 0).
+- Not joined, no measurable gain: one walk of each aggregator per axis
+  (J5; three alternating with/without runs of S2, S3, S5 read the same),
+  mat hover pass once (K3a), flag cloth lookup without a copy (K3b), hero
+  banner layer quiet read (K6). They remain on branches
+  `cleanup/1213-j1` and `cleanup/1213-k` in case a profile later says
+  otherwise.
+- Draw bench `--ab`: side A (this checkout's build) reads about 10 %
+  slower than side B (the served build) on `hoversweep` at 4x even when
+  both are the same commit (three control runs: A 101 to 104 fps, B 108
+  to 115). Until that bias is found, a hoversweep A/B gain under about
+  15 % proves nothing. For: director (bench).
+- `bench:draw` same-code control on S2 at 1x read work p50 0.66 vs 0.80
+  ms: sub-millisecond p50s at 1x are too small to compare.
+
+From the ledger rules split:
+
+- No test and no content exercises three branches of the ledger's
+  `buildWorld`: a recipe with no id, a station's rare-table rule, and a
+  theft's rare-table gives. A small fixture test for each would close
+  the gap. For: director (tests).
+- `CMSChangePackStarterCamp` test: whether its first ledger build runs
+  before or after the pack applies depends on timing; it never fails,
+  but it is not deterministic about what it builds first.
+
+From the held-file and bench comment pass:
+
+- `src/config/matTuning.js` `MAT_TUNABLES`: each row's `label`, `group`,
+  `hint` and `format` have no reader (no panel renders the rows), and the
+  hint strings carry history. The `nearRadius` and `matCap` keys and
+  `RETIRED_DEFAULTS` exist only for devices that stored old values.
+  Trim, or restore a dev panel: a design call.
+- `bench/scenarios/fs-fishing.mjs` pins the mat to 1920 x 1040; the game
+  ships 2080 x 1040. Harmless (the mat is pinned).
+- Bench cap scenarios describe a Token cap that grows by rank to 256;
+  `MatCap.matCap()` has no rank growth today (128 unless the dev override
+  is set). Comment corrected; the planned growth is not built.
