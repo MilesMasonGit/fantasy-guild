@@ -20,6 +20,7 @@ import * as HeroManager from '../hero/HeroManager.js';
 import * as HeroEffects from '../hero/HeroEffects.js';
 import * as LiveEffects from '../effects/LiveEffects.js';
 import { toolNeedOf } from './toolNeed.js';
+import { growSkillOf } from './growSkill.js';
 
 /**
  * TileModifiers: one runtime `ModifierAggregator` per Token, and the resolver that reads them.
@@ -1020,19 +1021,9 @@ export function workTimeOf(instanceId, baseMs, skill) {
     return flooredWorkTime(baseMs, resolveAxis(instanceId, EFFECT_TYPES.WORK_TIME, baseMs, skill));
 }
 
-/**
- * The skill a growing or resting Token's Grow Time narrows to: its own work skill (a resting vein's
- * Mining), or else that of the first Token down its `grows` chain with one (a Sapling's Tree, so
- * a Forestry-only rule reaches Oak Saplings), or else every skill.
- */
-function growSkillOf(typeId) {
-    let def = getTokenType(typeId);
-    for (let step = 0; step < 8 && def; step++) {
-        const skill = def.config?.skill;
-        if (typeof skill === 'string' && skill.trim()) return skill;
-        def = typeof def.grows?.into === 'string' ? getTokenType(def.grows.into) : null;
-    }
-    return TARGET_CATEGORIES.ALL;
+/** The skill a growing or resting Token's Grow Time narrows to (`growSkill.js`). */
+function growSkillOfType(typeId) {
+    return growSkillOf(getTokenType(typeId), getTokenType);
 }
 
 /**
@@ -1076,7 +1067,7 @@ export function growTimeOf(instance, baseMs) {
         const agg = getTokenAggregator(id);
         entry = {
             agg, aggVersion: agg.version, guildVersion: guild.version, regVersion,
-            ...growSums(collectAxis(id, EFFECT_TYPES.GROW_TIME, growSkillOf(instance.typeId), false, null)),
+            ...growSums(collectAxis(id, EFFECT_TYPES.GROW_TIME, growSkillOfType(instance.typeId), false, null)),
             base: null, ms: null
         };
         growTimes.set(id, entry);
@@ -1121,7 +1112,7 @@ export function explainGrowTime(instance, baseMs) {
     if (instance?.id == null || !BoardState.getTokenById(instance.id)) {
         return { resolved: base, final: growTimeOf(instance, base), contributions };
     }
-    const sums = growSums(collectAxis(instance.id, EFFECT_TYPES.GROW_TIME, growSkillOf(instance.typeId), false, contributions));
+    const sums = growSums(collectAxis(instance.id, EFFECT_TYPES.GROW_TIME, growSkillOfType(instance.typeId), false, contributions));
     return { resolved: sums.any ? growResolved(base, sums) : base, final: growTimeOf(instance, base), contributions };
 }
 

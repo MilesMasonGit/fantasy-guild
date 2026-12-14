@@ -28,6 +28,7 @@ import { keyed, MEAN_EVENT_WAIT_MS } from '../../../../src/systems/progression/l
 import { enemyCoinDropOf, shopCoinsOf } from '../../../../src/config/registries/coinCosts.js';
 import { isPlanned } from '../../../../src/systems/progression/ledger/plan.js';
 import { isEnemyDef } from '../../../../src/config/registries/isEnemyDef.js';
+import { growSkillOf } from '../../../../src/systems/board/growSkill.js';
 
 /**
  * What one hero earns working one Token (or one recipe at a station) at the content's own numbers,
@@ -846,15 +847,9 @@ function gatesOf(book, def, config, recipe, setup, pool = null) {
 
 // ── lifecycles ──────────────────────────────────────────────────────────────────────────────────
 
-/** The skill a growing or resting Token's Grow Time narrows to (`TileModifiers.growSkillOf`). */
-function growSkillOf(book, typeId) {
-    let def = book.token(typeId);
-    for (let step = 0; step < 8 && def; step++) {
-        const skill = def.config?.skill;
-        if (typeof skill === 'string' && skill.trim()) return skill;
-        def = typeof def.grows?.into === 'string' ? book.token(def.grows.into) : null;
-    }
-    return TARGET_CATEGORIES.ALL;
+/** The skill a growing or resting Token's Grow Time narrows to, as the game reads it (`growSkill.js`). */
+function growSkillOfType(book, typeId) {
+    return growSkillOf(book.token(typeId), (id) => book.token(id));
 }
 
 /**
@@ -866,7 +861,7 @@ function growTime(book, typeId, baseMs, setup, guild, notes) {
     if (!def) return { ms: baseMs, used: new Set() };
     const tile = tileOf(book, def, setup, NO_HERO, notes).scope;
     const resolve = makeResolver(tile, guild, NO_HERO);
-    const { value, used } = resolve(EFFECT_TYPES.GROW_TIME, baseMs, growSkillOf(book, typeId), { withHero: false });
+    const { value, used } = resolve(EFFECT_TYPES.GROW_TIME, baseMs, growSkillOfType(book, typeId), { withHero: false });
     return { ms: floorSpeedUp(baseMs, value), used };
 }
 
@@ -1089,7 +1084,7 @@ function fieldLifecycle(book, def, recipe, cycleMs, setup, guild, notes, skill) 
     const resolve = makeResolver(tile, guild, NO_HERO);
     const harvests = resolve(EFFECT_TYPES.CROP_LOAD, terms.harvests, skill || TARGET_CATEGORIES.ALL, { withHero: false });
     const cycles = Math.max(1, Math.round(Number(harvests.value)) || 1);
-    const grown = resolve(EFFECT_TYPES.GROW_TIME, terms.growMs, growSkillOf(book, def.id), { withHero: false });
+    const grown = resolve(EFFECT_TYPES.GROW_TIME, terms.growMs, growSkillOfType(book, def.id), { withHero: false });
     const restMs = floorSpeedUp(terms.growMs, grown.value);
     const used = new Set([...harvests.used, ...grown.used]);
     const members = setup.camp !== undefined && setup.camp !== null ? familyMembers(book, setup, skill) : 1;

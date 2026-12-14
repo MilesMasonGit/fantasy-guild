@@ -39,6 +39,8 @@ import { respawnOf, fieldOf, campOf } from '../../../src/config/registries/token
 import { targetModeMatches } from '../../../src/config/registries/filterRegistry.js';
 import { isWorkMoment } from '../../../src/systems/core/consumableRule.js';
 import { isEnemyDef } from '../../../src/config/registries/isEnemyDef.js';
+import { growSkillOf } from '../../../src/systems/board/growSkill.js';
+import { TARGET_CATEGORIES } from '../../../src/systems/effects/constants.js';
 
 /** The rule's numbers, in percent (BALANCE_RULES section 5). */
 export const BOOST_RULE = Object.freeze({
@@ -121,12 +123,10 @@ function shown(axis, value) {
     return `${n > 0 ? '+' : ''}${n} %`;
 }
 
-/** The skill a Token's growth is narrowed by: its own work skill, else what it regrows into's. */
-function growSkillOf(def, tokens) {
-    const own = def?.config?.skill || def?.camp?.skill;
-    if (own) return own;
-    const back = respawnOf(def);
-    return back?.mode === 'regrow' ? tokens?.[back.into]?.config?.skill || null : null;
+/** Whether a Grow Time rule narrowed to `category` reaches `def`, as the game decides it (`growSkill.js`). */
+function growthReaches(category, def, tokens) {
+    if (!category || category === TARGET_CATEGORIES.ALL) return true;
+    return growSkillOf(def, (id) => tokens[id] || null) === category;
 }
 
 /**
@@ -139,7 +139,7 @@ function growthKindOf(statement, bearer, workspace) {
     const reached = reachOf(statement) === REACH.SELF
         ? [bearer]
         : Object.values(tokens).filter((def) => isObject(def) && !isEnemyDef(def) && def !== bearer
-            && targetModeMatches(statement?.to, def) && (!category || growSkillOf(def, tokens) === category));
+            && targetModeMatches(statement?.to, def) && growthReaches(category, def, tokens));
     const kinds = new Set();
     for (const def of reached) {
         if (fieldOf(def)) kinds.add('speed');
