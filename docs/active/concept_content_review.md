@@ -1,4 +1,4 @@
-Status: draft 2026-12-14
+Status: approved 2026-12-14 (for the content agent, T-945)
 
 # The content review page
 
