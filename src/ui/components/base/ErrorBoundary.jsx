@@ -1,5 +1,6 @@
 import React from 'react';
 import { logger } from '../../../utils/Logger.js';
+import { recordCrash, CRASH_KIND } from '../../../systems/core/CrashLog.js';
 
 /**
  * A render exception on the mat, in the dock or in a drawer would otherwise unmount the WHOLE
@@ -43,6 +44,8 @@ export class ErrorBoundary extends React.Component {
             error,
             info?.componentStack
         );
+        // React keeps a render error it caught from the page's error event: recorded here.
+        recordCrash(CRASH_KIND.RENDER_ERROR, error, { where: this.props.label || 'A surface' });
     }
 
     handleReload = () => {

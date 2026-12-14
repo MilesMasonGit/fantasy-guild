@@ -124,6 +124,15 @@
         "openSavesFolder": "Open saves folder",
         "savesFolderTip": "Each save is a file here: {path}"
     },
+    "crashLog": {
+        "crashed": "Something went wrong, and a crash report was written.",
+        "save": "Save now",
+        "saved": "Saved",
+        "notSaved": "Could not save",
+        "lastLaunchFolder": "The game crashed last time, and its crash report is in the saves folder.",
+        "lastLaunchBrowser": "The game crashed last time, and its crash report is kept in this browser.",
+        "dismiss": "OK"
+    },
     "newGame": {
         "title": "A new guild — slot {n}",
         "back": "Back",

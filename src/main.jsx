@@ -16,6 +16,13 @@ import { preloadGameArt } from './systems/core/AssetPreloader.js';
 import { loadSpriteFxManifest } from './ui/utils/spriteFx.js';
 import { logger } from './utils/Logger.js';
 import { ENGINE_EVENTS } from './systems/core/engineEvents.js';
+import { installCrashLog } from './systems/core/CrashLog.js';
+import { CrashNotice } from './ui/components/CrashNotice.jsx';
+
+// As the page loads, so a crash while booting is caught too.
+installCrashLog();
+// The crash file's latest engine events (`EventBus.recentEvents`). Off in the tests and the bench.
+EventBus.setCrashRing(true);
 
 /**
  * Boot timings for the perf harness (`__perf.report().boot`): `performance.mark`s named
@@ -95,9 +102,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         // The last-resort boundary: everything that matters has its own named boundary inside
         // ReactRoot; this one catches whatever isn't under a named surface.
         root.render(
-            <ErrorBoundary label="App">
-                <ReactRoot />
-            </ErrorBoundary>
+            <>
+                <ErrorBoundary label="App">
+                    <ReactRoot />
+                </ErrorBoundary>
+                <CrashNotice />
+            </>
         );
         bootMark('reactMounted');
         logger.info('main', 'React UI Engine online.');

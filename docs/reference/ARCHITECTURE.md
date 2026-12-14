@@ -399,6 +399,24 @@ events while it plays (`CatchUp.js` `startSummary`, described in the file's head
 Everything else in `GameState.state` is stored as is, including each inactive Region's whole
 board.
 
+### 4.6 The crash log
+
+An uncaught error or unhandled rejection in the page, a render error a surface's `ErrorBoundary`
+caught, or a panic in the desktop shell leaves a crash record: kind, message, stack, where,
+`gameVersion`, time and the latest engine event names with how long before the crash each fired
+(`src/systems/core/CrashLog.js`, installed at the top of `main.jsx`). The desktop build writes
+`crash-<yyyymmdd-hhmmss-ms>-<kind>.json` beside the saves and keeps the newest 10
+(`src-tauri/src/crashes.rs`, which adds `appVersion`; its panic hook writes a shell panic's file
+itself, then tells the page, which adds its events with `crash_attach_events`). The browser and
+dev builds keep the newest 5 under the localStorage key `tabletop_guild_crashes`. At most three
+records a launch, one per message. The events come from a 128-slot ring inside
+`EventBus.publish` (names and `performance.now()` only, never payloads), off unless `main.jsx`
+turns it on, so the tests and the bench never pay for it. `CrashNotice` (beside the root
+boundary) offers to save after a crash, through `saveAndConfirm` and only when the game passes
+`validateSaveData` (`crashSave.js`), and at the next launch says once that a crash was recorded
+and where, with the saves folder button. Home folders are cut out of every path; nothing is
+sent anywhere.
+
 ---
 
 ## 5. Drawing

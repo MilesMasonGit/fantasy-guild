@@ -137,6 +137,7 @@
   --z-modal: 300;             /* GIModal dialogs: Settings, the slot screen, Edit Hero */
   --z-modal-inner: 320;       /* a window opened from inside a modal (Typography, from Settings) */
   --z-catch-up: 350;          /* the while-you-were-away summary */
+  --z-crash-notice: 400;      /* the crash log's note: over the slot screen and every modal */
   --z-screen-callouts: 9999;  /* callouts pinned to the screen */
   --z-dev-tools: 9999;        /* the QA panel, tuners, FPS counter */
   --z-dev-modal: 99999;       /* dev windows: the Animation Studio */

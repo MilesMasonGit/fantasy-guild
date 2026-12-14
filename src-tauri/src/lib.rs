@@ -1,6 +1,7 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{Manager, WindowEvent};
 
+mod crashes;
 mod saves;
 
 /// Whether the page was last told the window is minimised.
@@ -29,6 +30,7 @@ pub fn run() {
             .build(),
         )?;
       }
+      crashes::install(app.handle());
       Ok(())
     })
     .invoke_handler(tauri::generate_handler![
@@ -39,7 +41,11 @@ pub fn run() {
       saves::open_saves_folder,
       saves::claim_close_save,
       saves::close_after_save,
-      saves::cancel_close
+      saves::cancel_close,
+      crashes::crash_write,
+      crashes::crash_attach_events,
+      crashes::crash_list,
+      crashes::crash_test_panic
     ])
     // ⚠️ WebView2 is never told its window is minimised: the page stays visible and keeps
     // drawing at full rate. Minimise and restore both arrive as a resize, so the page is told
