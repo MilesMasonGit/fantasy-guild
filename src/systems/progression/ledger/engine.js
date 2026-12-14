@@ -278,6 +278,7 @@ const inputsOf = (entries) => list(entries)
     .filter(e => text(e.itemId))
     .map(e => ({ key: itemKey(e.itemId), quantity: Math.max(0, finite(Number(e.quantity), 1)) }));
 const needKeys = (inputs) => inputs.map(i => i.key);
+const outputGive = (key, o) => ({ key, chance: chanceOf(o), perCycle: quantityOf(o) * chanceOf(o), ...amountOf(o) });
 
 /**
  * A Token's rare drop table as gives, read as chance lines: each entry at its own chance (the
@@ -337,153 +338,9 @@ export function buildWorld(content = {}, { tierLevels = null } = {}) {
     const camp = normaliseStarterCamp(content.starterCamp);
     starterRules(ctx, camp, content.hallSky);
 
-    // A fishing spot's catches are added after the loop, the kinds that arrive by themselves first:
-    // where two kinds give a fish at the same tier, the one that drifts in every few minutes is the
-    // path, not one an event lands now and then (reach keeps the first of equals).
-    const spotCatches = [];
     // Who owns which tree, worked out from the spawners (a Planned Forest owns nothing yet).
     const groves = groveTieOf(Object.keys(tokens), typeId => tokens[typeId] || null);
-    for (const [id, def] of Object.entries(tokens)) {
-        const self = tokenKey(id);
-        const isEnemy = isObject(def.enemy);
-        const isSpawner = isObject(def.spawner);
-        const isFoundation = isObject(def.foundation);
-
-        // The Shop sells Token types, for items and maybe coins, from the start: the first band
-        // buys the first copy. A later band's copies come after the first band's, so its rule needs
-        // the first band's items too and is never an earlier way in; it is what spends its own items.
-        if (isObject(def.shop)) {
-            const [first, ...later] = shopBandsOf(def);
-            const price = inputsOf(first.price);
-            add({ id: `shop:${id}`, how: HOW.SHOP, via: null, needs: needKeys(price), inputs: price, gives: [{ key: self, chance: 1 }], ...coinsField(first.coins) });
-            for (const band of later) {
-                const bandPrice = inputsOf(band.price);
-                add({
-                    id: `shop:${id}:copy${band.from}`, how: HOW.SHOP, via: null, copyFrom: band.from,
-                    needs: [...new Set([...needKeys(price), ...needKeys(bandPrice)])], inputs: bandPrice,
-                    gives: [{ key: self, chance: 1 }], ...coinsField(band.coins)
-                });
-            }
-        }
-
-        // A spawner's spawns, paid by its upkeep (none for a Forest or an Orchard); no hero needed.
-        if (isSpawner) {
-            const spawns = list(def.spawner.spawns).filter(s => text(s.typeId) && weightOf(s) > 0);
-            const total = spawns.reduce((sum, s) => sum + weightOf(s), 0);
-            const upkeep = inputsOf(spawnerUpkeepOf(def, groves, id));
-            if (spawns.length) {
-                add({
-                    id: `spawn:${id}`, how: HOW.SPAWN, via: self, needs: [self, ...needKeys(upkeep)], inputs: upkeep,
-                    rollMs: finite(Number(def.spawner.intervalMs), null),
-                    gives: spawns.map(s => ({ key: tokenKey(s.typeId), chance: total > 0 ? weightOf(s) / total : 1 }))
-                });
-            }
-        }
-
-        // Growth, once its owner stands (a Stump's Forest, any grove that owns it), paying its cost. A
-        // Stump of a tree no grove plants never grows back.
-        if (isObject(def.grows) && text(def.grows.into) && !(groves.needsGrove(id) && !groves.ownersOf(id).length)) {
-            const owners = groves.needsGrove(id) ? groves.ownersOf(id) : [];
-            const cost = growthCostOf(def, groves, id).map(c => ({ key: itemKey(c.itemId), quantity: c.quantity }));
-            const nearby = owners.length ? owners : [null];
-            nearby.forEach((near, i) => add({
-                id: `grow:${id}:${i}`, how: HOW.GROW, via: self, needs: [self, ...(near ? [tokenKey(near)] : []), ...needKeys(cost)],
-                inputs: cost, gives: [{ key: tokenKey(def.grows.into), chance: 1 }]
-            }));
-        }
-
-        // A regrow: worked out, it becomes another type. The game refuses one on an enemy, a spawner or a Foundation.
-        const respawn = respawnOf(def);
-        if (respawn?.mode === 'regrow' && !isEnemy && !isSpawner && !isFoundation) {
-            add({ id: `regrow:${id}`, how: HOW.REGROW, via: self, needs: [self], tool: heroToolOf(def), gates: gate(def.config?.skill, def.config?.skillRequired), gives: [{ key: tokenKey(respawn.into), chance: 1 }] });
-        }
-
-        // Passive Production: paid every lap of the shared timer, no hero needed; the first comes after a
-        // whole base lap (a new game holds no lap star), and the pace reads later laps off the rates.
-        const trickle = list(def.trickle).filter(l => text(l.itemId));
-        if (trickle.length) {
-            add({
-                id: `trickle:${id}`, how: HOW.TRICKLE, via: self, needs: [self], passive: true, cycleMs: PASSIVE_LAP_BASE_MS,
-                gives: trickle.map(l => {
-                    const q = Math.max(0, finite(Number(l.quantity), 1));
-                    return { key: itemKey(l.itemId), chance: 1, perCycle: q, min: q, max: q };
-                })
-            });
-        }
-
-        // A rare drop table rolls on every cycle or kill of the Token, beside its own lines.
-        const rare = isFoundation ? [] : rareGivesOf(def);
-
-        // An enemy's drops (items only), beaten in a fight, its rare table and its Coin drop.
-        if (isEnemy) {
-            const drops = list(def.config?.outputs).filter(o => text(o.itemId));
-            const coins = coinGives(enemyCoinDropOf(def));
-            if (drops.length || rare.length || coins.length) {
-                add({
-                    id: `drop:${id}`, how: HOW.DROP, via: self, needs: [self], gates: gate(COMBAT, def.enemy.level),
-                    // A tree does not price a fight, but its fight time still says how many kills a day bring.
-                    cycleMs: null, rollMs: finite(Number(def.config?.cycleTimeMs), null),
-                    gives: [...drops.map(o => ({ key: itemKey(o.itemId), chance: chanceOf(o), perCycle: quantityOf(o) * chanceOf(o), ...amountOf(o) })), ...rare, ...coins]
-                });
-            }
-            continue;
-        }
-
-        // Water: each pool, its tool and its Bait; one catch a cycle, by weight, as the lureless
-        // roll lands it: the Bait its fish ask on average, at the longest catch time among them.
-        // Each fish from its own level (`Fishing.catchLevelOf`): one rule per level the pool's fish
-        // ask. A fishing spot's pool is fished only where it stands on water and in a biome it holds
-        // for, so its catches need the spot standing there (`spotPoolKey`, given by
-        // `spotArrivalRules`), and its path runs back through that place.
-        if (hasCatchPools(def)) {
-            const ownMs = finite(Number(def.config?.cycleTimeMs), null);
-            const ownLevel = Math.max(1, Math.floor(finite(Number(def.config?.skillRequired), 1)));
-            const isSpot = spotOf(def) !== null;
-            const put = isSpot ? (rule) => spotCatches.push({ rule, first: arrivesByItself(spotOf(def)) }) : add;
-            catchPoolsOf(def).forEach((pool, i) => {
-                // A pool that never bites (a rod naming no Bait) lands nothing (`Fishing.fishingOf`).
-                if (!poolBites(pool)) return;
-                const total = pool.catches.reduce((sum, c) => sum + c.weight, 0);
-                const asked = total > 0 ? pool.catches.reduce((sum, c) => sum + c.weight * fishBait(items[c.itemId]), 0) / total : 1;
-                const bait = pool.bait && asked > 0 ? [{ key: itemKey(pool.bait), quantity: asked }] : [];
-                const times = pool.catches.map(c => fishCycleMs(items[c.itemId], ownMs)).filter(ms => Number.isFinite(ms));
-                const cycleMs = times.length ? Math.max(...times) : ownMs;
-                const poolKey = poolKeyOf(pool);
-                const stands = isSpot ? spotPoolKey(id, poolKey) : self;
-                if (isSpot) names.set(stands, spotPoolName(def.name || id, pool));
-                const byLevel = new Map();
-                for (const c of pool.catches) {
-                    const level = Math.max(ownLevel, fishLevel(items[c.itemId], ownLevel));
-                    if (!byLevel.has(level)) byLevel.set(level, []);
-                    byLevel.get(level).push(c);
-                }
-                [...byLevel].sort((a, b) => a[0] - b[0]).forEach(([level, catches], n) => put({
-                    id: `catch:${id}:${i}${byLevel.size > 1 ? `:${level}` : ''}`, how: HOW.CATCH, via: self,
-                    ...(isSpot ? { pathVia: stands } : {}), needs: [stands, ...needKeys(bait)], inputs: bait,
-                    tool: noteNeed({ kind: pool.tool, minTier: 1 }), gates: gate(def.config?.skill, level), cycleMs,
-                    pool: { tool: pool.tool, bait: pool.bait, key: poolKey },
-                    gives: [
-                        ...catches.map(c => ({ key: itemKey(c.itemId), chance: total > 0 ? c.weight / total : 0, perCycle: total > 0 ? c.weight / total : 0, min: 1, max: 1 })),
-                        ...(n === 0 ? rare : [])
-                    ]
-                }));
-            });
-            continue;
-        }
-
-        // Work: a Token's own cycle (a vein, a tree, a chest), with its tool and its inputs.
-        const outputs = list(def.config?.outputs).filter(o => outputKey(o));
-        if ((outputs.length || rare.length) && !stationSkillOf(def) && !isFoundation) {
-            const inputs = inputsOf(def.config?.inputs);
-            add({
-                id: `work:${id}`, how: HOW.WORK, via: self, needs: [self, ...needKeys(inputs)], inputs, tool: heroToolOf(def),
-                gates: gate(def.config?.skill, def.config?.skillRequired), cycleMs: finite(Number(def.config?.cycleTimeMs), null),
-                gives: [...outputs.map(o => ({ key: outputKey(o), chance: chanceOf(o), perCycle: quantityOf(o) * chanceOf(o), ...amountOf(o) })), ...rare]
-            });
-        }
-    }
-
-    for (const { rule } of [...spotCatches.filter(c => c.first), ...spotCatches.filter(c => !c.first)]) add(rule);
+    tokenRules(ctx, groves);
 
     // Recipes: offered by a working station of their skill and kind, or built on a Foundation of their kind.
     // ⚠️ A station is gated by its own skill, level and tool; the recipe's level gates only picking it.
@@ -793,6 +650,185 @@ function starterRules({ items, tokens, add }, camp, hallSky) {
                 cycleMs: PASSIVE_LAP_BASE_MS, gives: lines.map(l => ({ key: itemKey(l.itemId), chance: 1, perCycle: l.quantity }))
             });
         }
+    }
+}
+
+/** Each Token's own rules, Token by Token, each family in its turn. */
+function tokenRules(ctx, groves) {
+    const { tokens, add } = ctx;
+    // A fishing spot's catches are added after the loop, the kinds that arrive by themselves first:
+    // where two kinds give a fish at the same tier, the one that drifts in every few minutes is the
+    // path, not one an event lands now and then (reach keeps the first of equals).
+    const spotCatches = [];
+    for (const [id, def] of Object.entries(tokens)) {
+        shopRules(ctx, id, def);
+        spawnRules(ctx, id, def, groves);
+        growRules(ctx, id, def, groves);
+        regrowRules(ctx, id, def);
+        trickleRules(ctx, id, def);
+        // A rare drop table rolls on every cycle or kill of the Token, beside its own lines.
+        const rare = isObject(def.foundation) ? [] : rareGivesOf(def);
+        if (isObject(def.enemy)) dropRules(ctx, id, def, rare);
+        else if (hasCatchPools(def)) catchRules(ctx, id, def, rare, spotCatches);
+        else workRules(ctx, id, def, rare);
+    }
+
+    for (const { rule } of [...spotCatches.filter(c => c.first), ...spotCatches.filter(c => !c.first)]) add(rule);
+}
+
+/**
+ * The Shop sells Token types, for items and maybe coins, from the start: the first band
+ * buys the first copy. A later band's copies come after the first band's, so its rule needs
+ * the first band's items too and is never an earlier way in; it is what spends its own items.
+ */
+function shopRules({ add }, id, def) {
+    const self = tokenKey(id);
+    if (isObject(def.shop)) {
+        const [first, ...later] = shopBandsOf(def);
+        const price = inputsOf(first.price);
+        add({ id: `shop:${id}`, how: HOW.SHOP, via: null, needs: needKeys(price), inputs: price, gives: [{ key: self, chance: 1 }], ...coinsField(first.coins) });
+        for (const band of later) {
+            const bandPrice = inputsOf(band.price);
+            add({
+                id: `shop:${id}:copy${band.from}`, how: HOW.SHOP, via: null, copyFrom: band.from,
+                needs: [...new Set([...needKeys(price), ...needKeys(bandPrice)])], inputs: bandPrice,
+                gives: [{ key: self, chance: 1 }], ...coinsField(band.coins)
+            });
+        }
+    }
+}
+
+/** A spawner's spawns, paid by its upkeep (none for a Forest or an Orchard); no hero needed. */
+function spawnRules({ add }, id, def, groves) {
+    const self = tokenKey(id);
+    if (isObject(def.spawner)) {
+        const spawns = list(def.spawner.spawns).filter(s => text(s.typeId) && weightOf(s) > 0);
+        const total = spawns.reduce((sum, s) => sum + weightOf(s), 0);
+        const upkeep = inputsOf(spawnerUpkeepOf(def, groves, id));
+        if (spawns.length) {
+            add({
+                id: `spawn:${id}`, how: HOW.SPAWN, via: self, needs: [self, ...needKeys(upkeep)], inputs: upkeep,
+                rollMs: finite(Number(def.spawner.intervalMs), null),
+                gives: spawns.map(s => ({ key: tokenKey(s.typeId), chance: total > 0 ? weightOf(s) / total : 1 }))
+            });
+        }
+    }
+}
+
+/**
+ * Growth, once its owner stands (a Stump's Forest, any grove that owns it), paying its cost. A
+ * Stump of a tree no grove plants never grows back.
+ */
+function growRules({ add }, id, def, groves) {
+    const self = tokenKey(id);
+    if (isObject(def.grows) && text(def.grows.into) && !(groves.needsGrove(id) && !groves.ownersOf(id).length)) {
+        const owners = groves.needsGrove(id) ? groves.ownersOf(id) : [];
+        const cost = growthCostOf(def, groves, id).map(c => ({ key: itemKey(c.itemId), quantity: c.quantity }));
+        const nearby = owners.length ? owners : [null];
+        nearby.forEach((near, i) => add({
+            id: `grow:${id}:${i}`, how: HOW.GROW, via: self, needs: [self, ...(near ? [tokenKey(near)] : []), ...needKeys(cost)],
+            inputs: cost, gives: [{ key: tokenKey(def.grows.into), chance: 1 }]
+        }));
+    }
+}
+
+/** A regrow: worked out, it becomes another type. The game refuses one on an enemy, a spawner or a Foundation. */
+function regrowRules({ add, heroToolOf }, id, def) {
+    const self = tokenKey(id);
+    const respawn = respawnOf(def);
+    if (respawn?.mode === 'regrow' && !isObject(def.enemy) && !isObject(def.spawner) && !isObject(def.foundation)) {
+        add({ id: `regrow:${id}`, how: HOW.REGROW, via: self, needs: [self], tool: heroToolOf(def), gates: gate(def.config?.skill, def.config?.skillRequired), gives: [{ key: tokenKey(respawn.into), chance: 1 }] });
+    }
+}
+
+/**
+ * Passive Production: paid every lap of the shared timer, no hero needed; the first comes after a
+ * whole base lap (a new game holds no lap star), and the pace reads later laps off the rates.
+ */
+function trickleRules({ add }, id, def) {
+    const self = tokenKey(id);
+    const trickle = list(def.trickle).filter(l => text(l.itemId));
+    if (trickle.length) {
+        add({
+            id: `trickle:${id}`, how: HOW.TRICKLE, via: self, needs: [self], passive: true, cycleMs: PASSIVE_LAP_BASE_MS,
+            gives: trickle.map(l => {
+                const q = Math.max(0, finite(Number(l.quantity), 1));
+                return { key: itemKey(l.itemId), chance: 1, perCycle: q, min: q, max: q };
+            })
+        });
+    }
+}
+
+/** An enemy's drops (items only), beaten in a fight, its rare table and its Coin drop. */
+function dropRules({ add, coinGives }, id, def, rare) {
+    const self = tokenKey(id);
+    const drops = list(def.config?.outputs).filter(o => text(o.itemId));
+    const coins = coinGives(enemyCoinDropOf(def));
+    if (drops.length || rare.length || coins.length) {
+        add({
+            id: `drop:${id}`, how: HOW.DROP, via: self, needs: [self], gates: gate(COMBAT, def.enemy.level),
+            // A tree does not price a fight, but its fight time still says how many kills a day bring.
+            cycleMs: null, rollMs: finite(Number(def.config?.cycleTimeMs), null),
+            gives: [...drops.map(o => outputGive(itemKey(o.itemId), o)), ...rare, ...coins]
+        });
+    }
+}
+
+/**
+ * Water: each pool, its tool and its Bait; one catch a cycle, by weight, as the lureless
+ * roll lands it: the Bait its fish ask on average, at the longest catch time among them.
+ * Each fish from its own level (`Fishing.catchLevelOf`): one rule per level the pool's fish
+ * ask. A fishing spot's pool is fished only where it stands on water and in a biome it holds
+ * for, so its catches need the spot standing there (`spotPoolKey`, given by
+ * `spotArrivalRules`), and its path runs back through that place.
+ */
+function catchRules({ items, names, add, noteNeed }, id, def, rare, spotCatches) {
+    const self = tokenKey(id);
+    const ownMs = finite(Number(def.config?.cycleTimeMs), null);
+    const ownLevel = Math.max(1, Math.floor(finite(Number(def.config?.skillRequired), 1)));
+    const isSpot = spotOf(def) !== null;
+    const put = isSpot ? (rule) => spotCatches.push({ rule, first: arrivesByItself(spotOf(def)) }) : add;
+    catchPoolsOf(def).forEach((pool, i) => {
+        // A pool that never bites (a rod naming no Bait) lands nothing (`Fishing.fishingOf`).
+        if (!poolBites(pool)) return;
+        const total = pool.catches.reduce((sum, c) => sum + c.weight, 0);
+        const asked = total > 0 ? pool.catches.reduce((sum, c) => sum + c.weight * fishBait(items[c.itemId]), 0) / total : 1;
+        const bait = pool.bait && asked > 0 ? [{ key: itemKey(pool.bait), quantity: asked }] : [];
+        const times = pool.catches.map(c => fishCycleMs(items[c.itemId], ownMs)).filter(ms => Number.isFinite(ms));
+        const cycleMs = times.length ? Math.max(...times) : ownMs;
+        const poolKey = poolKeyOf(pool);
+        const stands = isSpot ? spotPoolKey(id, poolKey) : self;
+        if (isSpot) names.set(stands, spotPoolName(def.name || id, pool));
+        const byLevel = new Map();
+        for (const c of pool.catches) {
+            const level = Math.max(ownLevel, fishLevel(items[c.itemId], ownLevel));
+            if (!byLevel.has(level)) byLevel.set(level, []);
+            byLevel.get(level).push(c);
+        }
+        [...byLevel].sort((a, b) => a[0] - b[0]).forEach(([level, catches], n) => put({
+            id: `catch:${id}:${i}${byLevel.size > 1 ? `:${level}` : ''}`, how: HOW.CATCH, via: self,
+            ...(isSpot ? { pathVia: stands } : {}), needs: [stands, ...needKeys(bait)], inputs: bait,
+            tool: noteNeed({ kind: pool.tool, minTier: 1 }), gates: gate(def.config?.skill, level), cycleMs,
+            pool: { tool: pool.tool, bait: pool.bait, key: poolKey },
+            gives: [
+                ...catches.map(c => ({ key: itemKey(c.itemId), chance: total > 0 ? c.weight / total : 0, perCycle: total > 0 ? c.weight / total : 0, min: 1, max: 1 })),
+                ...(n === 0 ? rare : [])
+            ]
+        }));
+    });
+}
+
+/** Work: a Token's own cycle (a vein, a tree, a chest), with its tool and its inputs. */
+function workRules({ add, heroToolOf }, id, def, rare) {
+    const self = tokenKey(id);
+    const outputs = list(def.config?.outputs).filter(o => outputKey(o));
+    if ((outputs.length || rare.length) && !stationSkillOf(def) && !isObject(def.foundation)) {
+        const inputs = inputsOf(def.config?.inputs);
+        add({
+            id: `work:${id}`, how: HOW.WORK, via: self, needs: [self, ...needKeys(inputs)], inputs, tool: heroToolOf(def),
+            gates: gate(def.config?.skill, def.config?.skillRequired), cycleMs: finite(Number(def.config?.cycleTimeMs), null),
+            gives: [...outputs.map(o => outputGive(outputKey(o), o)), ...rare]
+        });
     }
 }
 
