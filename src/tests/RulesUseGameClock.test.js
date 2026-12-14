@@ -11,6 +11,7 @@ setScanTimeout();
  */
 const ALLOWED = {
     'systems/core/GameClock.js': [1, 'the game clock itself: live, it is the wall clock'],
+    'systems/core/CrashLog.js': [1, 'a crash file says when the crash really happened'],
     'systems/core/CatchUp.js': [2, 'the real time now: how long the game was away, or when a gap began'],
     'systems/core/SaveManager.js': [1, 'a save put back by "Load as I left it" is dated now'],
     'systems/core/EventBus.js': [1, 'the console event log'],
