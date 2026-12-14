@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { layoutStacks, bubbleAnchorY, BUBBLE_TAIL_PX } from '../ui/components/board/bubbleLayout.js';
 import { tokenSizeFor, TOKEN_SURFACE, boardScaleAt } from '../ui/components/base/TokenSprite.jsx';
+import { speechTailDrop } from '../ui/components/board/SpeechFrame.jsx';
+import { plateUnit } from '../ui/components/board/matMarks.js';
 
 const MAT = { w: 1000, h: 600 };
 const rect = (it, o) => ({ l: it.x - it.w / 2 + o.dx, r: it.x + it.w / 2 + o.dx, t: it.y - it.h + o.dy, b: it.y + o.dy });
@@ -70,15 +72,30 @@ describe('Speech bubble layout', () => {
         expect(layoutStacks(items, MAT)).toEqual(layoutStacks(items, MAT));
     });
 
-    it('puts the tail just above the head at every mat scale (FB-20)', () => {
-        for (const fit of [0.21, 0.35, 0.5, 0.75, 1, 1.5, 2]) {
+    it('puts the tail as drawn, its shadow included, just above the head at every mat scale (FB-20)', () => {
+        for (const fit of [0.21, 0.35, 0.47, 0.5, 0.71, 0.75, 0.85, 1, 1.5, 2]) {
             const artPx = tokenSizeFor(TOKEN_SURFACE.BOARD, 1, boardScaleAt(fit));
             const heroY = 400;
             const artTop = heroY - artPx / 2;          // the head reaches the top row of the art
-            const anchor = bubbleAnchorY(heroY, artPx);
-            const tailTip = anchor + BUBBLE_TAIL_PX;
+            const drop = speechTailDrop(plateUnit(fit));
+            const anchor = bubbleAnchorY(heroY, artPx, drop);
+            const tailTip = anchor + drop;
             expect(tailTip).toBeLessThanOrEqual(artTop);     // never over the head
             expect(artTop - tailTip).toBeLessThanOrEqual(4); // but only just above it
         }
+    });
+
+    it('a mat drawn small: room for a fixed tail would put the drawn tail into the head', () => {
+        // The game in a 1100 × 640 window (fit 0.47): the tail hangs 10 screen pixels, more than the room.
+        const fit = 0.47;
+        const artPx = tokenSizeFor(TOKEN_SURFACE.BOARD, 1, boardScaleAt(fit));
+        const drop = speechTailDrop(plateUnit(fit));
+        expect(drop).toBeGreaterThan(BUBBLE_TAIL_PX);
+        expect(bubbleAnchorY(400, artPx) + drop).toBeGreaterThan(400 - artPx / 2);
+        expect(bubbleAnchorY(400, artPx, drop) + drop).toBeLessThanOrEqual(400 - artPx / 2);
+    });
+
+    it('a bubble with no tail (a used bubble) keeps the plain room', () => {
+        expect(bubbleAnchorY(400, 128)).toBe(400 - 64 - BUBBLE_TAIL_PX - 2);
     });
 });

@@ -1,5 +1,8 @@
 
-/** How far the little tail hangs below the bottom of a bubble, in mat units. */
+/**
+ * The room left under a bubble with no tail of its own (a "used" bubble), in mat units. A speech
+ * bubble leaves its own tail's drop instead (`SpeechFrame.speechTailDrop`).
+ */
 export const BUBBLE_TAIL_PX = 6;
 
 /** Clear air between the tail's tip and the top of the hero's head. */
@@ -13,13 +16,16 @@ export const BUBBLE_HEAD_GAP_PX = 2;
  * screen pixels while the mat glides), so the anchor is read from the art, not from the hero's
  * fixed 64 × 128 hit box, which would put the bubble over the head, worse the smaller the mat
  * is drawn.
+ * ⚠️ A speech bubble's tail is drawn in screen pixels (`speechTailDrop(plateUnit)`), not mat units:
+ * pass its drop, or on a mat drawn small the tail's hard shadow reaches into the head.
  * @param {number} heroY  the hero's point, mat units
  * @param {number} artPx  the hero's art size, mat units (`tokenSizeFor(BOARD, 1,
  * boardScaleAt(fit))`)
+ * @param {number} [tailPx] how far the bubble's tail hangs below it, shadow included, mat units
  * @returns {number} the y the bottom of the stack sits on
  */
-export function bubbleAnchorY(heroY, artPx) {
-    return heroY - artPx / 2 - BUBBLE_TAIL_PX - BUBBLE_HEAD_GAP_PX;
+export function bubbleAnchorY(heroY, artPx, tailPx = BUBBLE_TAIL_PX) {
+    return heroY - artPx / 2 - tailPx - BUBBLE_HEAD_GAP_PX;
 }
 
 /**

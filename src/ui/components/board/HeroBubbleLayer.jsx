@@ -144,7 +144,7 @@ export const HeroBubbleLayer = ({ heroes }) => {
             const at = h.x == null ? HeroMotion.bodyView(h.heroId) : h;
             if (!at) continue;
             // Over a hero whose health bar shows (fighting, or hurt), above its number, never on it.
-            const head = bubbleAnchorY(at.y, artPx);
+            const head = bubbleAnchorY(at.y, artPx, speechTailDrop(u));
             const y = h.combat || h.hurt ? clearOfFight(head, at.y - artPx / 2, u, speechTailDrop(u) + 2 * u) : head;
             out.push({ h, stack, floats, x: at.x, y, live: h.x == null });
         }
