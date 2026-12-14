@@ -131,7 +131,7 @@ class SettingsManagerClass {
 
     /** A setting by dot path (`'audio.masterVolume'`), or undefined. */
     get(path) {
-        return path.split('.').reduce((obj, key) => (obj && obj[key] !== 'undefined') ? obj[key] : undefined, this.settings);
+        return path.split('.').reduce((obj, key) => (obj ? obj[key] : undefined), this.settings);
     }
 
     /** Set a setting by dot path; saves (and announces `SETTINGS_UPDATED`) only when it changed. */
