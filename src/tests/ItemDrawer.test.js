@@ -52,7 +52,9 @@ beforeEach(() => {
     resetBankInspection();
 });
 afterEach(async () => {
-    await new Promise(r => setTimeout(r, 30));
+    // ⚠️ dnd-kit swallows every click for 50 ms after a drag ends (a 50 ms timer). A longer timer
+    // started later always fires after it, so the next test's clicks land; 30 ms raced it.
+    await new Promise(r => setTimeout(r, 60));
     cleanup();
     document.body.classList.remove('gi-dnd-active');
 });

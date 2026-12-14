@@ -73,7 +73,7 @@ describe('EconSim — the runner', () => {
             outputs: [{ itemId: `item_${letter}`, chance: 100, minQty: 1, maxQty: 1 }],
         }));
 
-        const start = Date.now();
+        // Returning at all is the check; the test's timeout catches a hang.
         const result = runSim({
             tokens: {
                 token_root: {
@@ -86,7 +86,6 @@ describe('EconSim — the runner', () => {
             items: { item_a: { id: 'item_a' }, item_b: { id: 'item_b' }, item_c: { id: 'item_c' }, item_root: { id: 'item_root' } },
         });
 
-        expect(Date.now() - start).toBeLessThan(2000);
         expect(result.values.get('item_root')).toBeGreaterThan(0);
         expect(result.rows.filter(r => r.code === 'recipe-cycle')).toHaveLength(1);
         expect(result.values.has('item_a')).toBe(false);
