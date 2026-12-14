@@ -4,6 +4,7 @@ All notable changes to Tabletop Guild are recorded here. Version 0.3.0 is the
 project's first tagged baseline — everything before it was untagged development.
 
 ## [Unreleased]
+- **The Animation Studio leaves the game** (owner, 14 Dec; T-999). It lives in the Studio CMS now. The QA panel's Tools group loses its Animation Studio button, and Shift+A no longer opens it; a ship build never had it. Nothing a player sees changes.
 - **The Token cap stays 128** (owner, 14 Dec; T-998). The bench notes no longer call 256 a planned top cap reached by rank: the 240 and 256 cap boards are stress boards above the game's cap, which the game never reaches. Comments only; no bench scenario or game behaviour changes.
 - **The content checker's Mythic and currency lines** (owner, 14 Dec; T-997). The boot check no longer warns about a second copy of one Mythic in the Starter Camp: no rule limits Mythics on the mat. An output paying in an unknown currency now reads which is not a currency the game knows (and a currency output pays nothing), and the two lines that said allowed until the content pack lands (a cut Grove Felling rule, a drink giving XP) now say allowed. Nothing a player sees changes.
 - **A leftover fishing signal goes** (owner, 14 Dec; T-995). The engine no longer sends a signal when a hero's lure names no fish the spot holds; nothing ever listened to it, so no hero said anything. The hero still fishes as with no lure and keeps the lure, as before. The Guidebook line promising a No Salmon here bubble is the writer's to change.

@@ -4,7 +4,6 @@ import { cn } from '../utils/cn.js';
 import { ItemIcon } from './base/ItemIcon.jsx';
 import { TokenSprite, TOKEN_SURFACE } from './base/TokenSprite.jsx';
 import { CloseX } from './base/CloseX.jsx';
-import { AnimationStudioModal } from './dev/AnimationStudioModal.jsx';
 import { PerfDevSection } from '../dev/perf/PerfDevSection.jsx';
 import { saveLiveMatToCms, openStartGround, DEFAULT_CMS_URL } from '../dev/starterCampDev.js';
 import { settleNextPlaceOut } from '../dev/atlasGroundScene.js';
@@ -75,12 +74,11 @@ const TokenPickIcon = ({ id }) => <TokenSprite typeId={id} surface={TOKEN_SURFAC
 
 /**
  * The QA panel: give items, change the heroes, put Tokens and enemies on the mat, and the
- * owner's two art and authoring tools. Off in a ship build (`QA_TOOLS`, where it is rendered).
+ * owner's Starter Camp tools. Off in a ship build (`QA_TOOLS`, where it is rendered).
  */
 // ⚠️ Marked pure so a ship build, where nothing renders the panel, drops it and all it imports.
 export const TestDashboard = /* @__PURE__ */ React.memo(() => {
     const [isOpen, setIsOpen] = useState(false);
-    const [showAnimationStudio, setShowAnimationStudio] = useState(false);
     const [item, setItem] = useState(null);
     const [amount, setAmount] = useState(1);
     const [status, setStatus] = useState('');
@@ -88,16 +86,6 @@ export const TestDashboard = /* @__PURE__ */ React.memo(() => {
     const [layoutEditing, setLayoutEditing] = useState(() => Landmarks.isLayoutEditing());
     const items = useMemo(() => (isOpen ? itemChoices() : []), [isOpen]);
     const tokens = useMemo(() => (isOpen ? tokenChoices() : []), [isOpen]);
-
-    React.useEffect(() => {
-        const handleKeyDown = (e) => {
-            if (e.shiftKey && (e.key === 'A' || e.key === 'a') && !['INPUT', 'TEXTAREA'].includes(e.target.tagName)) {
-                setShowAnimationStudio(prev => !prev);
-            }
-        };
-        window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
-    }, []);
 
     const say = (msg) => {
         setStatus(msg);
@@ -260,9 +248,6 @@ export const TestDashboard = /* @__PURE__ */ React.memo(() => {
                         <div className="space-y-1" data-testid="qa-tools" data-qa-group>
                             <div className={labelClass}>Tools</div>
                             <div className="grid grid-cols-2 gap-1">
-                                <button className={buttonClass} onClick={() => setShowAnimationStudio(true)}>
-                                    Animation Studio
-                                </button>
                                 <button className={buttonClass} onClick={onSaveCamp} disabled={saving} data-tip="Save this mat as the Starter Camp, to review on the CMS's Starter Camp page">
                                     Save camp to CMS
                                 </button>
@@ -294,13 +279,6 @@ export const TestDashboard = /* @__PURE__ */ React.memo(() => {
                         )}
                     </div>
                 </div>
-            )}
-
-            {showAnimationStudio && (
-                <AnimationStudioModal
-                    isOpen={showAnimationStudio}
-                    onClose={() => setShowAnimationStudio(false)}
-                />
             )}
         </>
     );
