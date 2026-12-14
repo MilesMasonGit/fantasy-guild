@@ -19,10 +19,11 @@ export const SCENE_IDS = ['S1', 'S2', 'S3', 'bank', 'shop', 'notify', 'loot', 'i
 /**
  * Scenes run only when `--only` names them: S2's mix filled to a Token cap (brief 60), S2 with
  * the Guild Hall open, where the tutorial's beacons show, S2 with the Atlas opened and closed
- * over and over (the Atlas pop-up's cost), and S2 with the Guild Hall opened and closed over and
- * over (the camera glide's cost).
+ * over and over (the Atlas's cost), S2 with the Guild Hall opened and closed over and over (the
+ * camera glide's cost), the title at rest with no save open (no stress board), and cap128 with
+ * the pointer sweeping the mat.
  */
-export const EXTRA_SCENE_IDS = ['cap128', 'camp128', 'cap256', 'hall', 'atlas', 'hallglide'];
+export const EXTRA_SCENE_IDS = ['cap128', 'camp128', 'cap256', 'hall', 'atlas', 'hallglide', 'title', 'hoversweep'];
 /** The Performance Envelope's scenes, any number (`bench/browser/scenes.mjs`, `sceneFor`). */
 export const ENVELOPE_SCENE = /^((cap|heroes|enemies|fights|floor|floorstill)\d+|notify\d+(i\d+)?)$/;
 export const ENVELOPE_SCENE_NAMES = "the envelope's cap<N>, heroes<N>, enemies<N>, fights<N>, floor<N>, floorstill<N>, notify<N>";
@@ -207,6 +208,44 @@ export function bootNote(m) {
     return entries.length ? ` · boot ms: ${entries.map(([k, v]) => `${k} ${Math.round(v)}`).join(', ')}` : '';
 }
 
+/**
+ * The ground builds of one window (`GROUND_PROBE` in `scenes.mjs`) as numbers of the run: plans
+ * and screen passes in the window, with their time and the worst plan, and plans since the page
+ * loaded. All null when the probe read nothing.
+ */
+export function groundOf(probe) {
+    const p = probe?.plan;
+    const s = probe?.screen;
+    return {
+        groundPlans: p ? p.window : null,
+        groundPlanMs: p ? round(p.windowMs, 1) : null,
+        groundPlanMaxMs: p ? round(p.windowMaxMs, 1) : null,
+        groundScreens: s ? s.window : null,
+        groundScreenMs: s ? round(s.windowMs, 1) : null,
+        groundPlansLoad: p ? p.load : null,
+        groundPlanLoadMs: p ? round(p.loadMs, 1) : null,
+        groundScreensLoad: s ? s.load : null,
+        groundScreenLoadMs: s ? round(s.loadMs, 1) : null
+    };
+}
+
+/**
+ * A window's ground builds as a line's tail: those in the window when there were any (a mat at rest
+ * builds none), and with `sinceLoad`, those since the page loaded too.
+ */
+export function groundNote(m, { sinceLoad = false } = {}) {
+    if (!m) return '';
+    const plural = (n, one, many) => `${fmt(n, Number.isInteger(n) ? 0 : 1)} ${n === 1 ? one : many}`;
+    const parts = [];
+    if (m.groundPlans > 0 || m.groundScreens > 0) {
+        parts.push(`ground built in the window: ${plural(m.groundPlans, 'plan', 'plans')} (${fmt(m.groundPlanMs, 0)} ms, worst ${fmt(m.groundPlanMaxMs, 0)}), ${plural(m.groundScreens, 'screen pass', 'screen passes')} (${fmt(m.groundScreenMs, 0)} ms)`);
+    }
+    if (sinceLoad && Number.isFinite(m.groundPlansLoad)) {
+        parts.push(`ground built since load: ${plural(m.groundPlansLoad, 'plan', 'plans')} (${fmt(m.groundPlanLoadMs, 0)} ms), ${plural(m.groundScreensLoad, 'screen pass', 'screen passes')} (${fmt(m.groundScreenLoadMs, 0)} ms)`);
+    }
+    return parts.map(p => ` · ${p}`).join('');
+}
+
 /** Why a measured window cannot be trusted, or null. */
 export function rejectReason(m) {
     if (!m.frames) return 'no frames were drawn';
@@ -220,7 +259,9 @@ export const NUMERIC_KEYS = [
     'fps', 'intervalP50', 'intervalP95', 'intervalP99', 'workP50', 'workP99', 'inBudgetPct',
     'workP95', 'workMax', 'in16Pct', 'intervalP999', 'intervalMax',
     'loafCount', 'loafMaxMs', 'tickP50', 'tickP99', 'ticksPerS', 'matOwnPerS', 'matSubtreePerS',
-    'dockPerS', 'drawerPerS', 'domNodes', 'heapMb', 'tokens'
+    'dockPerS', 'drawerPerS', 'domNodes', 'heapMb', 'tokens',
+    'groundPlans', 'groundPlanMs', 'groundPlanMaxMs', 'groundScreens', 'groundScreenMs', 'groundPlansLoad', 'groundPlanLoadMs',
+    'pointerMoves', 'pointerMovesPerS'
 ];
 
 /** Median of each number across repeats, plus the min–max spread of the headline ones. */

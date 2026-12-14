@@ -311,6 +311,7 @@ async function main() {
         if (meta.save) console.log(`\nSave size at the end: ${fmt(meta.save.chars / 1024, 0)} KB (${meta.save.chars} chars), GameState.serializeJson ${fmt(meta.save.serializeMs, 1)} ms (median of ${meta.save.runs}).`);
         meta.pageErrors = page.consoleErrors.slice(0, 10);
         meta.pageErrorCount = page.consoleErrors.length;
+        if (scene.stop) await scene.stop(page).catch(() => {});
         await page.close();
     } catch (err) {
         console.error(`\n✗ The soak failed: ${err?.stack || err}`);

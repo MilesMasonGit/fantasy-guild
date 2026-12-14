@@ -25,6 +25,7 @@ import s8l from '../../bench/scenarios/s8l-steps.mjs';
 import c240 from '../../bench/scenarios/c240-cap.mjs';
 import c256 from '../../bench/scenarios/c256-cap.mjs';
 import fs from '../../bench/scenarios/fs-fishing.mjs';
+import sr from '../../bench/scenarios/sr-station-room.mjs';
 
 /**
  * Every bench scenario is built through the harness's `buildScenario`, which takes the shipped skill
@@ -56,7 +57,7 @@ afterAll(() => {
     resetMatTuning();
 });
 
-const SCENARIOS = [s1, s2, s3, s4, s5, s6, s7, s8, s8f, s8l, c240, c256, fs];
+const SCENARIOS = [s1, s2, s3, s4, s5, s6, s7, s8, s8f, s8l, c240, c256, fs, sr];
 
 describe('bench scenarios are built without the shipped skill perks', () => {
     it('the shipped perks exist, so the check below can fail', () => {

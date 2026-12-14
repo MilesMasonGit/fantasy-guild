@@ -7,8 +7,9 @@ import path from 'node:path';
 import { describe, it, expect } from 'vitest';
 import {
     parseArgs, metricsOf, rejectReason, aggregate, costTable, judge, compareToBaseline, settingsMismatch, cpuPlan, askedRates,
-    toleranceFor, abOrder, DRAW_SWITCHES, TOLERANCE, baselineEntry, SCENE_IDS, EXTRA_SCENE_IDS
+    toleranceFor, abOrder, DRAW_SWITCHES, TOLERANCE, baselineEntry, SCENE_IDS, EXTRA_SCENE_IDS, groundOf, groundNote
 } from '../../bench/browser/drawLib.mjs';
+import { GROUND_PROBE, sceneFor, sceneUrl } from '../../bench/browser/scenes.mjs';
 import { capPlaced, spawnRoom } from '../../bench/scenarios/cap.mjs';
 import { REALISTIC_PLACED } from '../../bench/scenarios/realistic.mjs';
 
@@ -66,14 +67,28 @@ describe('drawing bench options', () => {
         expect(() => parseArgs(['--save-baseline', '--switches'])).toThrow();
     });
 
-    it('the cap boards, the Guild Hall and the Atlas and Hall open/close run only when --only names them', () => {
+    it('the cap boards, the Guild Hall, the Atlas and Hall open/close, the title and the pointer sweep run only when --only names them', () => {
         expect(SCENE_IDS).not.toContain('cap128');
         expect(SCENE_IDS).not.toContain('atlas');
         expect(SCENE_IDS).not.toContain('hallglide');
-        expect(EXTRA_SCENE_IDS).toEqual(['cap128', 'camp128', 'cap256', 'hall', 'atlas', 'hallglide']);
+        expect(SCENE_IDS).not.toContain('title');
+        expect(EXTRA_SCENE_IDS).toEqual(['cap128', 'camp128', 'cap256', 'hall', 'atlas', 'hallglide', 'title', 'hoversweep']);
+        expect(SCENE_IDS).not.toContain('hoversweep');
         expect(parseArgs(['--only=S2,hallglide']).only).toEqual(['S2', 'hallglide']);
         expect(parseArgs(['--only=S2,CAP128,cap256']).only).toEqual(['S2', 'cap128', 'cap256']);
         expect(parseArgs(['--only=S2,atlas']).only).toEqual(['S2', 'atlas']);
+        expect(parseArgs(['--only=Title']).only).toEqual(['title']);
+    });
+
+    it('every scene the options take is one the scene list knows', () => {
+        for (const id of [...SCENE_IDS, ...EXTRA_SCENE_IDS]) expect(sceneFor(id)?.id).toBe(id);
+    });
+
+    it('a stress scene loads its board; the title loads the game as it opens, measuring', () => {
+        expect(sceneUrl('http://x', sceneFor('atlas'))).toBe('http://x/?stress=realistic');
+        expect(sceneUrl('http://x', sceneFor('title'))).toBe('http://x/?perf=1');
+        expect(sceneUrl('http://x', sceneFor('title'), ['terrain'])).toBe('http://x/?perf=1&off=terrain');
+        expect(sceneFor('title').stressId).toBe('live');
     });
 });
 
@@ -124,6 +139,61 @@ describe('what is kept from a report', () => {
         expect(rejectReason(metricsOf(report({ frames: { count: 0 } })))).toMatch(/no frames/);
         expect(rejectReason(metricsOf(report({ window: { seconds: 20, hiddenSeconds: 3, representative: false } })))).toMatch(/representative/);
         expect(rejectReason(metricsOf(report({ react: { armed: false } })))).toMatch(/React/);
+    });
+});
+
+describe('the ground builds of a window', () => {
+    const probe = (over = {}) => ({
+        plan: { load: 7, loadMs: 380.44, window: 6, windowMs: 312.06, windowMaxMs: 61.27 },
+        screen: { load: 7, loadMs: 101.2, window: 6, windowMs: 95.4, windowMaxMs: 18.1 },
+        ...over
+    });
+
+    it('keeps the plans and screen passes in the window and since load', () => {
+        const g = groundOf(probe());
+        expect(g).toMatchObject({ groundPlans: 6, groundPlanMs: 312.1, groundPlanMaxMs: 61.3, groundScreens: 6, groundScreenMs: 95.4, groundPlansLoad: 7, groundPlanLoadMs: 380.4 });
+        expect(groundOf(null).groundPlans).toBeNull();
+    });
+
+    it('names the builds in a window only when there were some, and those since load when asked', () => {
+        const busy = groundOf(probe());
+        expect(groundNote(busy)).toBe(' · ground built in the window: 6 plans (312 ms, worst 61), 6 screen passes (95 ms)');
+        const still = groundOf(probe({ plan: { load: 1, loadMs: 52, window: 0, windowMs: 0, windowMaxMs: 0 }, screen: { load: 1, loadMs: 14, window: 0, windowMs: 0, windowMaxMs: 0 } }));
+        expect(groundNote(still)).toBe('');
+        expect(groundNote(still, { sinceLoad: true })).toBe(' · ground built since load: 1 plan (52 ms), 1 screen pass (14 ms)');
+        expect(groundNote(groundOf(null), { sinceLoad: true })).toBe('');
+    });
+
+    it('their medians are kept but never compared with the baseline', () => {
+        const agg = aggregate([groundOf(probe()), groundOf(probe())]);
+        expect(agg.groundPlans).toBe(6);
+        expect(Object.keys(baselineEntry(agg))).not.toContain('groundPlans');
+        expect(Object.keys(TOLERANCE.full)).not.toContain('groundPlans');
+    });
+
+    it('the page probe reads the measures the game writes, splitting the window from the load', () => {
+        const src = fs.readFileSync(path.resolve(__dirname, '../ui/components/board/groundBuilds.js'), 'utf8');
+        expect(src).toContain('fg-perf:ground-${stage}');
+        const canvas = fs.readFileSync(path.resolve(__dirname, '../ui/components/board/TerrainCanvas.jsx'), 'utf8');
+        expect(canvas).toContain("timedBuild('plan'");
+        expect(canvas).toContain("timedBuild('screen'");
+
+        const t0 = performance.now();
+        performance.measure('fg-perf:ground-plan', { start: t0, end: t0 + 5 });
+        globalThis.window = { __envWindowStart: t0 + 10 };
+        try {
+            performance.measure('fg-perf:ground-plan', { start: t0 + 20, end: t0 + 27 });
+            performance.measure('fg-perf:ground-screen', { start: t0 + 30, end: t0 + 32 });
+            const read = eval(GROUND_PROBE);
+            expect(read.plan.load).toBeGreaterThanOrEqual(2);
+            expect(read.plan.window).toBe(1);
+            expect(read.plan.windowMs).toBeCloseTo(7, 5);
+            expect(read.screen.window).toBe(1);
+        } finally {
+            delete globalThis.window;
+            performance.clearMeasures('fg-perf:ground-plan');
+            performance.clearMeasures('fg-perf:ground-screen');
+        }
     });
 });
 

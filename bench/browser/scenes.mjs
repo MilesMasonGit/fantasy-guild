@@ -80,11 +80,30 @@ async function openHall(page) {
 }
 
 /**
+ * The world the Atlas shows, made as a new game makes it (`EngineBootstrap.createDefaultGameData`):
+ * the Starter Camp's Region, then the world. A stress board is built without either, and the
+ * Atlas then shows its "no world" page, which is not the map. On a board already laid out the
+ * Region lays nothing on the mat; it only becomes the Region the guild is in, so the map has a
+ * "you are here" cell. ⚠️ The seed is fixed rather than the new game's (the time the game was made),
+ * so every run, and both sides of an A/B, draw the same map. Only this tab's game is touched.
+ */
+const MAKE_WORLD = `(() => {
+    const G = window.__perf.game;
+    if (G.GameState.state?.world) return 'had a world';
+    G.Atlas.createStarterRegion();
+    const world = G.World.createWorld({ seed: 1 });
+    return world ? 'made the Starter Camp and world ' + world.seed + ' (' + world.cells.length + ' cells) first' : null;
+})()`;
+
+/**
  * The Atlas opened and closed over the busy mat every 1.5 s from a page timer: a click at the
- * centre of the Atlas bubble (it takes a click only inside its circle): each open and close slides
- * the book up over the mat and back down.
+ * centre of the Atlas bubble (it takes a click only inside its circle). Each open glides the
+ * camera out to the world map, the mat leaving the page, and each close glides back, the mat
+ * mounting again.
  */
 async function atlasToggle(page) {
+    const world = await page.evaluate(MAKE_WORLD);
+    if (!world) throw new Error('could not make a world for the Atlas to show');
     const ok = await page.evaluate(`(() => {
         const button = document.querySelector('#atlas-bubble-target button');
         if (!button) return false;
@@ -97,8 +116,14 @@ async function atlasToggle(page) {
         return true;
     })()`);
     if (!ok) throw new Error('no Atlas bubble to click');
-    await page.waitFor(`!!document.querySelector('[data-atlas-screen]')`, { timeoutMs: 4000, what: 'the Atlas' });
-    return 'the Atlas bubble clicked every 1.5 s from a page timer (open, close, open…)';
+    try {
+        await page.waitFor(`!!document.querySelector('[data-atlas-screen]')`, { timeoutMs: 4000, what: 'the Atlas' });
+    } catch (err) {
+        // The page the Atlas shows without a world names itself, so say which page it was.
+        const shown = await page.evaluate(`document.querySelector('[data-world-page]')?.getAttribute('data-world-page') ?? 'none in the page'`).catch(() => '?');
+        throw new Error(`${err.message} (the world page shown: ${shown})`, { cause: err });
+    }
+    return `${world}; the Atlas bubble clicked every 1.5 s from a page timer (open, close, open…)`;
 }
 
 /**
@@ -122,6 +147,147 @@ async function hallToggle(page) {
     if (!ok) throw new Error('no Guild Hall bubble to click');
     await page.waitFor(`!!document.querySelector('[data-guild-hall-board]')`, { timeoutMs: 4000, what: 'the Guild Hall' });
     return 'the Guild Hall bubble clicked every 1.5 s from a page timer (open, close, open…)';
+}
+
+/**
+ * The title at rest: the game loaded with no save open (no `?stress`), its live mat playing in a
+ * frame behind the title's menu. Ready when that frame is shown: `landingSceneHost.js` fades it in
+ * once the frame's page says its mat is drawn. The frame is a page of its own on the same thread,
+ * so its work shows in this page's frames; the main page's own mat sits hidden beneath.
+ */
+async function titleAtRest(page) {
+    await page.waitFor(`document.querySelector('[data-landing-frame]')?.style.opacity === '1'`,
+        { timeoutMs: 120000, intervalMs: 250, what: 'the title\'s live mat (its frame shown)' });
+    const at = await page.evaluate(`(() => {
+        const frame = document.querySelector('[data-landing-frame]');
+        let built = null;
+        try { built = frame.contentWindow.__landingScene?.buildMs ?? null; } catch { built = null; }
+        return { ms: Math.round(performance.now()), built, menu: !!document.querySelector('[data-landing-panel]') };
+    })()`);
+    if (!at.menu) throw new Error('the live mat is shown but the title menu is not');
+    return `the title with no save open, its live mat shown by ${at.ms} ms after the load (its scene built in ${at.built ?? '?'} ms)`;
+}
+
+// --- The pointer sweeping the mat (`hoversweep`) -------------------------------------------------
+
+/**
+ * The sweep's path: a Lissajous figure over a box, its two sides on co-prime periods so the path
+ * crosses the whole box and does not retrace itself within a window. A point is a function of the
+ * time since the sweep started, so a page that answers moves slowly gets fewer of them along the
+ * same path, never a different path.
+ */
+export const SWEEP = Object.freeze({ periodXMs: 3100, periodYMs: 2300, phaseY: Math.PI / 3, stepMs: 16, insetX: 0.15, insetY: 0.18 });
+
+/** Where the pointer is `tMs` into the sweep, in CSS px. */
+export function sweepPoint(box, tMs) {
+    const x = box.x + box.w * (0.5 + 0.5 * Math.sin((2 * Math.PI * tMs) / SWEEP.periodXMs));
+    const y = box.y + box.h * (0.5 + 0.5 * Math.sin((2 * Math.PI * tMs) / SWEEP.periodYMs + SWEEP.phaseY));
+    return { x: Math.round(x), y: Math.round(y) };
+}
+
+/** The part of the mat on screen, inset from its edges, as the box the sweep stays inside; null with no mat in view. */
+export function sweepBox(rect, view) {
+    const left = Math.max(rect.left, 0);
+    const top = Math.max(rect.top, 0);
+    const w = Math.min(rect.right, view.w) - left;
+    const h = Math.min(rect.bottom, view.h) - top;
+    if (!(w >= 100 && h >= 100)) return null;
+    return { x: left + SWEEP.insetX * w, y: top + SWEEP.insetY * h, w: (1 - 2 * SWEEP.insetX) * w, h: (1 - 2 * SWEEP.insetY) * h };
+}
+
+/** The sweeps running, by page: the scene's stop and its after-window note find theirs here. */
+const sweeps = new WeakMap();
+
+/**
+ * Move the pointer along the sweep with real input (`Input.dispatchMouseEvent`, no button held)
+ * from Node, about every `SWEEP.stepMs`, until it is stopped or the page goes. Each move waits for
+ * the browser to take it, as a mouse does not, so a busy page gets fewer moves, never a queue.
+ */
+function startSweep(page, box) {
+    const state = { box, sent: 0, atWindow: 0, windowAt: 0, stopped: false, error: null };
+    const t0 = Date.now();
+    state.done = (async () => {
+        while (!state.stopped) {
+            const t = Date.now() - t0;
+            const p = sweepPoint(box, t);
+            try {
+                await page.mouse('mouseMoved', p.x, p.y);
+            } catch (err) {
+                state.error = err.message;
+                break;
+            }
+            state.sent++;
+            const wait = SWEEP.stepMs - (Date.now() - t0 - t);
+            if (wait > 0) await sleep(wait);
+        }
+    })();
+    sweeps.set(page, state);
+    return state;
+}
+
+/**
+ * `hoversweep`: the pointer sweeping across the busy mat without pressing, as a player looking
+ * over their board: every move runs the mat's pointer handling, and the Tokens, heroes and loot
+ * it passes over take their hover as for a player (a loot pile, for one, is collected as the
+ * pointer moves off it: `SpriteLayerView.jsx`).
+ */
+async function hoverSweep(page) {
+    const box = await page.evaluate(`(() => {
+        const mat = document.querySelector('[data-board-origin]');
+        if (!mat) return null;
+        const r = mat.getBoundingClientRect();
+        return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, w: innerWidth, h: innerHeight };
+    })()`);
+    const inside = box && sweepBox(box, { w: box.w, h: box.h });
+    if (!inside) throw new Error('no mat in view to sweep the pointer across');
+    // How much of the path lands on the mat rather than on something drawn over it (the dock, a
+    // bubble, the Perf HUD): read once, before the pointer moves.
+    const samples = Array.from({ length: 64 }, (_, i) => sweepPoint(inside, (i * 20000) / 64));
+    const onMat = await page.evaluate(`(${JSON.stringify(samples)}).filter(p => document.elementFromPoint(p.x, p.y)?.closest('[data-mat-board]')).length`);
+    if (onMat < samples.length / 2) throw new Error(`only ${onMat} of ${samples.length} points of the sweep are on the mat: something covers it`);
+    // One listener that goes with the first move: proof the moves reach the mat, at no cost after.
+    await page.evaluate(`(() => {
+        window.__benchSweepSeen = false;
+        document.querySelector('[data-mat-board]').addEventListener('pointermove', () => { window.__benchSweepSeen = true; }, { once: true, passive: true });
+        return true;
+    })()`);
+    const state = startSweep(page, inside);
+    try {
+        await page.waitFor('window.__benchSweepSeen === true', { timeoutMs: 5000, what: 'a pointer move on the mat' });
+    } catch (err) {
+        state.stopped = true;
+        throw new Error(`${err.message}${state.error ? ` (the sweep stopped: ${state.error})` : ''}`, { cause: err });
+    }
+    return `the pointer sweeping a ${Math.round(inside.w)} × ${Math.round(inside.h)} px box over the mat (real input, no button, a move about every ${SWEEP.stepMs} ms along a ${SWEEP.periodXMs} × ${SWEEP.periodYMs} ms Lissajous path; ${Math.round((100 * onMat) / samples.length)} % of it on the mat)`;
+}
+
+/** The window starts: count the moves from here. */
+function sweepWindowStart(page) {
+    const state = sweeps.get(page);
+    if (!state) return;
+    state.atWindow = state.sent;
+    state.windowAt = Date.now();
+}
+
+/** The moves the window saw, as a line's tail and as numbers of the run. */
+function sweepAfter(page) {
+    const state = sweeps.get(page);
+    if (!state) return null;
+    const moves = state.sent - state.atWindow;
+    const seconds = (Date.now() - state.windowAt) / 1000;
+    const perS = seconds > 0 ? Math.round((10 * moves) / seconds) / 10 : null;
+    return {
+        note: `${moves} pointer moves in the window (${perS}/s)${state.error ? `; the sweep stopped: ${state.error}` : ''}`,
+        values: { pointerMoves: moves, pointerMovesPerS: perS }
+    };
+}
+
+async function stopSweep(page) {
+    const state = sweeps.get(page);
+    if (!state) return;
+    state.stopped = true;
+    await state.done;
+    sweeps.delete(page);
 }
 
 /** 20 notifications every 4 s (each lives 5 s, so the column stays full and keeps changing). */
@@ -195,7 +361,16 @@ export const SCENES = {
     // Not in the default run either (`--only=hall`, `--only=atlas`, `--only=hallglide`).
     hall: { id: 'hall', name: 'S2 + Guild Hall (beacons)', stress: 'realistic', ui: openHall },
     atlas: { id: 'atlas', name: 'S2 + Atlas open/close every 1.5 s', stress: 'realistic', ui: atlasToggle },
-    hallglide: { id: 'hallglide', name: 'S2 + Guild Hall open/close every 1.5 s', stress: 'realistic', ui: hallToggle }
+    hallglide: { id: 'hallglide', name: 'S2 + Guild Hall open/close every 1.5 s', stress: 'realistic', ui: hallToggle },
+    // No stress board: the page as a player first sees it (`--only=title`). Its line also says
+    // what ground the page built since it loaded, behind the title.
+    title: { id: 'title', name: 'Title at rest (no save open)', stress: null, stressId: 'live', ui: titleAtRest, groundSinceLoad: true },
+    // `--only=hoversweep`. `windowStart`, `after` and `stop` are the bench's hooks around the
+    // window (`bench/draw.mjs`): the sweep runs in Node, so it is counted and stopped from there.
+    hoversweep: {
+        id: 'hoversweep', name: 'cap128 + pointer sweeping the mat', stress: 'cap128', ui: hoverSweep,
+        windowStart: sweepWindowStart, after: sweepAfter, stop: stopSweep
+    }
 };
 
 const STRESS_IDS = { quiet: 'S1', realistic: 'S2', torture: 'S3', cap128: 'C128', camp128: 'K128', cap256: 'C256' };
@@ -258,6 +433,24 @@ export const ENVELOPE_PROBE = `(() => {
     const minutes = (now - from) / 60000;
     out.flowsPerMin = Math.round((window.__envFlows || []).filter(t => t >= from).length / minutes);
     out.bannersPerMin = Math.round((window.__envBanners || []).filter(t => t >= from).length / minutes);
+    return out;
+})()`;
+
+/**
+ * The mat's ground builds the page has timed (`groundBuilds.js`: a `performance.measure` per
+ * build in the dev and perf builds), in the window and since the page loaded, per stage: the plan
+ * and the screen pass. A build that does not mark them reads as none. Only this page's own: a
+ * frame's page (the title's live mat) keeps its own timeline.
+ */
+export const GROUND_PROBE = `(() => {
+    const from = window.__envWindowStart || 0;
+    const sum = (list) => list.reduce((a, e) => a + e.duration, 0);
+    const out = {};
+    for (const stage of ['plan', 'screen']) {
+        const all = performance.getEntriesByName('fg-perf:ground-' + stage, 'measure');
+        const win = all.filter(e => e.startTime >= from);
+        out[stage] = { load: all.length, loadMs: sum(all), window: win.length, windowMs: sum(win), windowMaxMs: Math.max(0, ...win.map(e => e.duration)) };
+    }
     return out;
 })()`;
 
@@ -375,8 +568,9 @@ export function sceneFor(id) {
 }
 
 
+/** The page a scene loads: its stress board, or with none (the title) the game as it opens, measuring. */
 export function sceneUrl(base, scene, offSwitches = []) {
-    const q = new URLSearchParams({ stress: scene.stress });
+    const q = new URLSearchParams(scene.stress ? { stress: scene.stress } : { perf: '1' });
     if (offSwitches.length) q.set('off', offSwitches.join(','));
     return `${base}/?${q.toString()}`;
 }
@@ -392,7 +586,7 @@ export async function openBoard(chrome, url, { cpu = 1, stress = 'realistic', st
         await page.navigate(url);
         const id = stressId || STRESS_IDS[stress] || 'S2';
         await page.waitFor(`window.__perf?.running === true && window.__perf.report().scenario?.id === ${JSON.stringify(id)}`,
-            { timeoutMs, intervalMs: 500, what: `the ${id} board` });
+            { timeoutMs, intervalMs: 500, what: stress ? `the ${id} board` : 'the Perf HUD measuring the page as it opened' });
         return page;
     } catch (err) {
         await page.close();

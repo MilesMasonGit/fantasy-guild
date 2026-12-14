@@ -14,7 +14,7 @@ layout/paint cost are Tier B (the in-game Perf HUD). `npm run bench:draw` and
 
 | Command | What it does | Time |
 |---|---|---|
-| `npm run bench` | S1–S8, C240, C256 and FS, 3 timing runs each (S4 11, S6 and S8F once), profile passes for S2–S5, S7, C240, C256 and FS | ~6 min |
+| `npm run bench` | S1–S8, C240, C256, FS and SR, 3 timing runs each (S4 11, S6 and S8F once), profile passes for S2–S5, S7, C240, C256, FS and SR | ~7 min (SR about a minute of it, reckoned from its 13 ms search a tick, not yet timed) |
 | `npm run bench -- --only=S2,S3` | only some scenarios | |
 | `npm run bench -- --compare` | also compare with `bench/baseline.json`: **exits 2** (WORK CHANGED) if any scenario did different work, **exits 1** if any checked number is more than 20 % slower — see below | |
 | `npm run bench -- --accept-work-change=CR3-123` | compare, but let a deliberate, ruled change of work through: rewrites only the fingerprints in `bench/baseline.json` and records the ticket (implies `--compare`) | |
@@ -115,9 +115,31 @@ JSON records it as `acceptedWorkChange`. Commit the baseline with the change.
 A run whose repeats disagree (not deterministic) is never accepted. Don't use
 it to make a speed fix pass: a speed fix that changes the work is not identical.
 
+**A new scenario** (SR, as FS was) has no entry in `bench/baseline.json`, so `--compare` reads it
+`NO FINGERPRINT` and exits **2** until its work is recorded once; the line under it says so
+(`a scenario the baseline has never seen: record its work once, alone, with …`). Record it on its
+own, so nothing else can be let through with it:
+
+1. `npm run bench -- --compare`: every scenario the baseline knows reads `same`, and only the new
+   one `NO FINGERPRINT` (the exit is 2 for that alone).
+2. `npm run bench -- --compare --only=SR --accept-work-change=<ticket>`: writes SR's fingerprint
+   and, as it had none, this run's timings as its baseline timings (the entry is copied whole from
+   the run, `comparable(row)` in `bench/run.mjs`), and appends the ticket to `meta.workChanges`.
+   Every other scenario's entry is left as it was. Take it on a quiet machine, since its timings
+   become the baseline's.
+3. Commit `bench/baseline.json` on its own; `git diff` on it shows one new `SR` entry and one new
+   `workChanges` line, nothing else.
+
+**Reading SR.** Its tick p50/p99 are the station's whole-mat search every tick on a mat that
+mostly stands still. A memo of the search that holds while nothing on the mat changes shows as a
+drop in p50 with p99 kept by the ticks the mat changes on; the work fingerprint must stay `same`.
+The profile pass counts the calls and time of `Placement.hasRoomForProduct` and
+`MatPlacement.findSpotAnywhere` (probes: the results JSON keeps each scenario's under
+`profile.probes`, as calls and ms a tick; SR's should read about one call of each a tick).
+
 #### The timings
 
-`--compare` checks, per scenario, **p50 and p99** of the tick (S1–S3, S5–S7, C240, C256, FS),
+`--compare` checks, per scenario, **p50 and p99** of the tick (S1–S3, S5–S7, C240, C256, FS, SR),
 for S4 the **worst arrival**, the **p50 landing drop**, the **worst
 refused drop** and **the shrink**, each on its own, and for S8 the **wall time
 of the catch-up hour**. A number fails when it is
@@ -199,6 +221,7 @@ timings from one machine mean nothing on another.
 | C240 | Cap 240, at the cap | S2's mix (89 placed, S2's share and order: `scenarios/cap.mjs`, `capPlaced`) on the cap mat, 20 steps at 0.68 (3200 × 2176 u), which holds about 250 of it, with the Token cap at 240: the board reaches its cap as built and stays there, the spawners held by it (cheap). Same 8 heroes and flags as S2; at the cap a killed goblin's place goes to a tree (a Forest tries every 5 s, a camp every 30 s), so the hunters wait: no kills in the measured window. | 1,000 + 3,000 |
 | C256 | Cap 256, mat full first | As C240 at the top cap, 256 (95 placed; `cap256`, the drawing bench's board), on the same mat. The mat fills before the cap does (about 250): the four Forests and Quarries it has no clearing for stand among the producers and miss every try for want of room, all run long: the cost of a spawner with no room on a big full mat. Their clocks start together, so they all try in the same tick once each 5 s interval. Below the cap a killed goblin's place stays free for its camp: about 130 kills a game-hour in the measured window. | 1,000 + 3,000 |
 | FS | Fishing spots | The first board that fishes (brief 850 F1). The shipped 1920 × 1040 mat on a stored terrain map: a sea along its foot and a lake up on its left (`src/tests/fixtures/fishingWater.js`, the map the spot tests use), in a Coast Region. Only the two spot kinds registered in the scenario arrive (every shipped spot kind in `data/tokens.json` is held to never arriving by itself in this scenario, so a fishing content Sync never moves FS's work; T-712): a plain spot on sea and fresh water (one every 30 s or so, at most 6, 10 % to move on after a catch, gone after 3 minutes unworked; its catch by the water it sits on) and a rare one on the warm sea only (every 3 minutes or so, at most 1, a fixed catch). Two Fishing Huts (camps), one by the sea and one by the lake, with two heroes each holding a rod and carrying bait. Spots arrive, are fished, move on or drift off, and arrive again through the whole run; a hut's hero whose spot left takes the next in reach. `BenchFishing.test.js` checks the board still does all of that. Added under T-684 with `--accept-work-change` (no baseline before). | 3,000 + 3,000 |
+| SR | Station waiting for room | A **station whose Token has nowhere to stand**. S2's mat (16 steps at 0.64, 2560 × 1638 u), Token cap lifted to 2000 (151 Tokens as built, so the station's ask never stops at the cap and always reaches the search). Placed passives fill the 160 u lattice; the only holes are the Hall's (its own and four side cells, as on S2) and a goblin camp's 3 × 3 (its eight cells free for its spawns), and no gap anywhere holds a 2×2. A 1×1 station (`bench_crate_bench`, three lattice cells right of the Hall) whose one recipe makes a **2×2 Token** (`bench_big_crate`), no inputs, so room is the only thing it waits on; one hero ordered onto it. After its first cycle (about 6 s in, inside the warm-up) the cycle holds full with the "no room" mark and the station **asks for room every tick** (`BoardRunner` → `Placement.hasRoomForProduct` → `MatPlacement.findSpotAnywhere`: the near search, then the whole mat on an 8 u grid; about 13 ms an ask measured in the test suite). A second hero is **sent at the camp** and hunts its goblins, so now and then a goblin leaves the mat and the camp lands another: ticks where the mat changes under the search, so a memo of the search must let go and search again. Its own types and recipe (the `crafting` pool, taken over) are registered inside the scenario, so no other scenario's work changes. `BenchStationRoom.test.js` checks the station holds no room from its first cycle on, is asked once a tick and each ask reaches the whole-mat search, and the mat changes under it. **Not yet in `baseline.json`**: its first `--compare` reads `NO FINGERPRINT` and exits 2 (see below). | 300 + 1,000 |
 
 Every spawner is filled to its cap before the heroes arrive (`prefillSpawners`,
 through the real `SpawnerSystem.attemptSpawn`), so the warm-up warms the JIT
@@ -456,8 +479,10 @@ For each scene: a fresh tab at **1600 × 1000, DPR 1**, the CPU slowdown set
 | `camp128` | The Starter Camp at the base cap: 128 plus its 25 uncounted endgame sites (Atlas D-1 B), drawn as S2's mix at 153, on the cap mat. Only with `--only` |
 | `cap256` | S2's mix at the top cap, 256, on the cap mat, which fills first at about 250 (C256). Only with `--only` |
 | `hall` | S2 with the Guild Hall open in place of the mat (a real click on the Guild Hall bubble), its roster upgrade picked: the stress boards are still at the tutorial's recruit-hero step, so its two standing beacons show (on the roster node and the inspection's upgrade button). On every other scene they are mounted but their targets are missing. Only with `--only` |
-| `atlas` | S2 with the Atlas opened and closed every 1.5 s (a click at the Atlas bubble's centre, from a page timer): the book sliding up over the mat and back down. For the pop-up's cost line, `--only=S2,atlas` with `--ab` against `main`. Only with `--only` |
+| `atlas` | S2 with the Atlas opened and closed every 1.5 s (a click at the Atlas bubble's centre, from a page timer): each open glides the camera out to the world map (the mat leaves the page), each close glides back (the mat mounts again). A stress board has no world, so the scene first makes one the way a new game does (`Atlas.createStarterRegion`, then `World.createWorld`) in that tab only, with the seed fixed at 1 so every run draws the same map; its line says so (`made the Starter Camp and world 1 (N cells) first`). Without it the Atlas shows its "no world" page and the scene stops with `the world page shown: none`. For the Atlas's cost, `--only=S2,atlas` with `--ab` against `main`. Only with `--only` |
 | `hallglide` | S2 with the Guild Hall opened and closed every 1.5 s (a click at the Guild Hall bubble's centre, from a page timer): each open and close the camera glides between the mat and the night sky, against a build that swaps. For the glide's cost line, `--only=S2,hall,hallglide` with `--ab` against `main` (`hall` shows the Hall at rest costs what it did). Only with `--only` |
+| `title` | The title at rest, as a player first sees it: the game loaded with no stress board and no save open (`/?perf=1`), the title's menu over its live mat. The live mat is a page of its own in a frame (`landing.html`), on the same thread, so its work shows in the window's frames; the main page's own mat sits hidden beneath the title. The scene waits (up to 120 s) until the frame is shown (`[data-landing-frame]` faded in, which the game does once the frame's mat is drawn) and the menu is up (`[data-landing-panel]`). Its line names when the frame was shown and how long the frame took to build its scene, the boot marks, and the main page's ground builds since load (`· ground built since load: 1 plan (52 ms), 1 screen pass (14 ms)`): the hidden mat's ground, which a title that skips it brings to 0. For a change to the title, `--only=title --ab=<B's url>`; the A/B summary prints both sides' ground builds. No Tokens (the column reads —). Not for `bench:drag`, `bench:crisp` or the catch-up page bench (no board); `bench:profile -- --scene=title` and `bench:soak -- --scene=title` take it. Only with `--only` |
+| `hoversweep` | `cap128` with the pointer sweeping across the mat without pressing, as a player looking over a busy board (the mat's pointer handling on every move; the Tokens, heroes and loot it crosses take their hover as for a player, and a loot pile is collected as the pointer moves off it). Real input from Node (`Input.dispatchMouseEvent`, no button), a move about every 16 ms along a fixed Lissajous path (3.1 s across, 2.3 s down) inside the part of the mat on screen, inset 15 % from its sides and 18 % from its top and bottom. A point of the path depends only on the time, so a page that answers moves slowly gets fewer moves along the same path. Each move waits for the browser to take it, so the rate is what Node's timers and the page allow (about 30 to 60 a second): the line prints the moves the window saw (`· 812 pointer moves in the window (40.6/s)`) and the results JSON keeps them (`pointerMoves`, `pointerMovesPerS`); with `--ab` the summary prints both sides' counts, and a side that took markedly fewer moves did less work. The scene first checks that most of the path lands on the mat (`… 100 % of it on the mat` in its line; under half stops it: something covers the mat) and that a move reaches the mat (`[data-mat-board]`). For a change to the pointer handling, `--only=hoversweep --ab=<B's url>`, read frame work p50/p99 and LoAF; `bench:profile -- --scene=hoversweep` shows where a move's time goes. Not for `bench:crisp` (the screen never rests) or the catch-up page bench. Only with `--only` |
 
 **The Performance Envelope's scenes** (brief 90; `sceneFor` in `bench/browser/scenes.mjs`, the boards
 in `bench/scenarios/envelope.mjs`). Named with a number, any number, so one limit can be swept while
@@ -522,6 +547,28 @@ fade starts), in milliseconds since the navigation started. The Perf HUD's repor
 (`· boot ms: pageReady 41, settings 44, engineInit 310, …`) and keeps them in the results JSON
 (`runs[…].boot`). Each window opens a fresh page, so a run's first window is the cold boot and the
 later ones are warm (the HTTP cache and Chrome's code cache are filled).
+
+**Ground builds.** The mat's ground is built in two stages, the plan and the screen pass
+(`TerrainCanvas.jsx`), each timed by `groundBuilds.js` as a `performance.measure`
+(`fg-perf:ground-plan`, `fg-perf:ground-screen`) in the dev and perf builds. After each window the
+bench reads them (`GROUND_PROBE`, `bench/browser/scenes.mjs`): how many of each in the window and
+their time (and the worst plan), and how many since the page loaded. A mat at rest builds none in
+the window, so the line says nothing; a window that saw builds says so
+(`· ground built in the window: 6 plans (312 ms, worst 61), 6 screen passes (95 ms)`). With `--ab`
+the summary adds a line per scene that built any (`Per scene (medians): … A 6 plans in the
+window (…) · B 0 plans …`). The results JSON keeps them per window (`groundPlans`, `groundPlanMs`,
+`groundPlanMaxMs`, `groundScreens`, `groundScreenMs`, `groundPlansLoad`, `groundPlanLoadMs`, …) and
+their medians; `--compare` never judges them and the baseline does not record them. ⚠️ A build from
+before the ground builds were timed reads as none, and a frame's page (the title's live mat) keeps
+its own timeline, which this does not read.
+
+**The return to the mat** (the Guild Hall's and the Atlas's glide back, when the mat mounts again)
+is measured by `hallglide` and `atlas`: each toggles every 1.5 s, so the mat comes back about every
+3 s, six or seven times in a 20 s window. The number to read is the ground plans built in the
+window (about one per return while the mat rebuilds its ground on every return; none once it keeps
+it; read in the code, not yet seen in a run)
+and their worst time, beside the LoAF max and frame work p99/max of the table:
+`npm run bench:draw -- --only=hallglide,atlas --ab=<B's url>`.
 
 Results go to `bench/results/draw/` (git-ignored) as JSON, tagged with the
 commit, which of `src/` `data/` `bench/` `public/` had uncommitted changes, the

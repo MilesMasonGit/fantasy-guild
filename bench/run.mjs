@@ -69,7 +69,9 @@ const SCENARIOS = [
     { id: 'C240', file: 'c240-cap.mjs', name: 'Cap 240, mat about full', profile: true },
     { id: 'C256', file: 'c256-cap.mjs', name: 'Cap 256, mat full first', profile: true },
     // Fishing spots arriving on water, fished from two Fishing Huts, leaving and arriving again (bench/scenarios/fs-fishing.mjs).
-    { id: 'FS', file: 'fs-fishing.mjs', name: 'Fishing spots', profile: true }
+    { id: 'FS', file: 'fs-fishing.mjs', name: 'Fishing spots', profile: true },
+    // A station whose Token has nowhere to stand, asking for room every tick (bench/scenarios/sr-station-room.mjs).
+    { id: 'SR', file: 'sr-station-room.mjs', name: 'Station waiting for room', profile: true }
 ];
 
 /** A regression is > 20 % slower AND more than this many ms slower (timer noise floor). */
@@ -326,7 +328,11 @@ function printWork(checks, baseline, accepted) {
         for (const d of c.diffs) {
             console.log(`          ${d.field.padEnd(24)} ${c.verdict === 'NOT DETERMINISTIC' ? 'run 1' : 'baseline'} ${show(d.base).padEnd(20)} ${c.verdict === 'NOT DETERMINISTIC' ? 'other run' : 'now'} ${show(d.now)}`);
         }
-        if (c.verdict === 'NO FINGERPRINT') console.log('          the baseline predates the work gate: re-take it with --save-baseline');
+        if (c.verdict === 'NO FINGERPRINT' && !baseline.scenarios?.[c.id]) {
+            console.log(`          a scenario the baseline has never seen: record its work once, alone, with npm run bench -- --compare --only=${c.id} --accept-work-change=<ticket>`);
+        } else if (c.verdict === 'NO FINGERPRINT') {
+            console.log('          the baseline predates the work gate: re-take it with --save-baseline');
+        }
     }
 }
 
