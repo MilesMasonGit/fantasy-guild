@@ -163,6 +163,12 @@ test does against the real server).
 dead), and doesn't know the CMS imports about 60 game modules (`cms/src` reaches into `src/`). Before deleting something as dead, grep
 for it three ways (import, string id, CMS).
 
+**Git hooks**: `npm run hooks:install` writes the pre-commit hook that refuses a
+commit mixing `data/` with code (the check is `scripts/check-content-code-split.mjs`).
+`.git/hooks` is not tracked, so run it once after a fresh clone or when the hook
+goes missing, in the main checkout: worktrees share its hooks, and the script
+stops in a worktree (no `.git/hooks` folder there).
+
 ## Worktrees (parallel code phases, spikes and measurements)
 
 `git worktree add --detach …` (or `-b <branch>`); link `node_modules` and
