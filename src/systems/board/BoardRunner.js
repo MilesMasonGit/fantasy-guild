@@ -1114,6 +1114,12 @@ export function tick(delta) {
             // ⚠️ One exception: a Token some flag passed over for a reason the player can fix keeps
             // its red badge, re-read live so it clears the moment the problem does. Skill too low,
             // wrong skill and no skill are hover-only and never badge.
+            // Most of them no flag passed over: no badge, read once (the two asks below each read
+            // the skips again).
+            if (!Flags.skipsOf(id).length) {
+                setAlert(instance, null);
+                continue;
+            }
             const skipped = Flags.hasFixableSkip(instance)
                 ? WorkCheck.fixableReason(id, instance).reason
                 : null;

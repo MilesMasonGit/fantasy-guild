@@ -387,9 +387,14 @@ function recordSkips(r, heroId, skips) {
     r.skipsByHero.set(heroId, ids);
 }
 
-/** Every flag that skipped this Token instance, as `[{ heroId, reason }]`. */
+const NO_SKIPS = Object.freeze([]);
+
+/**
+ * Every flag that skipped this Token instance, as `[{ heroId, reason }]`. Shared and frozen when
+ * there are none: the runner asks this of every unstaffed Token on every tick.
+ */
 export function skipsOf(instanceId) {
-    return rt()?.skips.get(instanceId) || [];
+    return rt()?.skips.get(instanceId) || NO_SKIPS;
 }
 
 /**

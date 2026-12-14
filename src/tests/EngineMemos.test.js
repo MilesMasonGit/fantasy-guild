@@ -4,7 +4,10 @@ import * as BoardState from '../systems/board/BoardState.js';
 import * as Flags from '../systems/board/Flags.js';
 import * as StationRecipe from '../systems/board/StationRecipe.js';
 import { registerTokenTypes, getTokenType } from '../config/registries/tokenRegistry.js';
-import { registerRecipePools } from '../config/registries/recipePoolRegistry.js';
+import { registerRecipePools, listRecipes } from '../config/registries/recipePoolRegistry.js';
+import { artRadiusOf } from '../config/matGeometry.js';
+import * as Fields from '../systems/board/Fields.js';
+import * as MatPlacement from '../systems/board/MatPlacement.js';
 import { KEYWORD } from '../systems/effects/statements.js';
 import { ModifierAggregator } from '../systems/effects/ModifierAggregator.js';
 import { EFFECT_TYPES, TARGET_CATEGORIES } from '../systems/effects/constants.js';
@@ -105,6 +108,54 @@ describe('a station\'s recipe pool follows the recipes and the Token types', () 
         const pool = StationRecipe.poolFor(getTokenType('fixture_memo_station'));
         expect(StationRecipe.poolFor(getTokenType('fixture_memo_station'))).toBe(pool);
         expect(Object.isFrozen(pool)).toBe(true);
+    });
+});
+
+describe('a Field\'s crops and a Foundation\'s room follow the recipe pools, not the recipe count', () => {
+    // Beside the skill's own (it has none), then a takeover with no recipes: the pool empties and
+    // the recipe list keeps its length.
+    const emptyAgain = (skill, recipes) => {
+        registerRecipePools({ [skill]: recipes }, { takeOver: false });
+        return () => {
+            const count = listRecipes().length;
+            registerRecipePools({ [skill]: [] });
+            expect(listRecipes().length).toBe(count);
+        };
+    };
+
+    it('a Field no longer sows a crop its skill lost', () => {
+        registerTokenTypes({
+            fixture_memo_field: {
+                id: 'fixture_memo_field', name: 'Memo Field', tokenType: 'station', rarity: 'common', theme: 'fixture',
+                statements: [{ id: 'stm_fixture_memo_field', keyword: KEYWORD.STATION, payload: { skill: 'memo_skill_field' } }],
+                field: {}
+            }
+        });
+        const empty = emptyAgain('memo_skill_field', [{ id: 'memo_crop', name: 'memo_crop', inputs: [], outputs: [{ itemId: 'item_fixture_memo', chance: 100, minQty: 1, maxQty: 1 }], durationMs: 1000, xp: 1 }]);
+        const def = getTokenType('fixture_memo_field');
+        expect(Fields.cropById(def, 'memo_crop')?.id).toBe('memo_crop');
+        empty();
+        expect(Fields.cropById(def, 'memo_crop')).toBeNull();
+    });
+
+    it('a Foundation takes its largest build\'s room only while it can build it, and a search that found no room asks again', () => {
+        registerTokenTypes({
+            fixture_memo_hall: { id: 'fixture_memo_hall', name: 'Memo Hall', rarity: 'common', theme: 'fixture', size: 2 },
+            fixture_memo_plot: {
+                id: 'fixture_memo_plot', name: 'Memo Plot', rarity: 'common', theme: 'fixture',
+                foundation: { kind: 'memo_plot', skill: 'memo_skill_build' }
+            }
+        });
+        const empty = emptyAgain('memo_skill_build', [{
+            id: 'memo_build', name: 'memo_build', inputs: [], foundationKinds: ['memo_plot'],
+            outputs: [{ tokenId: 'fixture_memo_hall', chance: 100, minQty: 1, maxQty: 1 }], durationMs: 1000, xp: 1
+        }]);
+        expect(artRadiusOf('fixture_memo_hall')).toBeGreaterThan(artRadiusOf('fixture_memo_plot'));
+        expect(MatPlacement.roomRadiusOf('fixture_memo_plot')).toBe(artRadiusOf('fixture_memo_hall'));
+        const stamp = MatPlacement.roomVersion().stamp;
+        empty();
+        expect(MatPlacement.roomRadiusOf('fixture_memo_plot')).toBe(artRadiusOf('fixture_memo_plot'));
+        expect(MatPlacement.roomVersion().stamp).not.toBe(stamp);
     });
 });
 
