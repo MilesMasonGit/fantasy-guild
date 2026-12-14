@@ -21,8 +21,9 @@ changelog and `docs/archive/`.*
   with [kickoff_cleanup_pass.md](kickoff_cleanup_pass.md), on a branch cut
   from `eye1210-25`. Same game, less and clearer code, at least as fast.
 - **Owner**: the four open tabs on the Guild Eye-checks page; the start camp
-  on ground F after the content agent's list (T-954); T-993 with the planning
-  agent.
+  on ground F after the content agent's list (T-954); T-993 is ruled
+  (two plain card lines back; waits for the writer's words, then a small
+  build).
 - **Director, after the look**: verdicts, fixes, merge the eye-check branch to
   `main`, archive the tabs, clean the worktrees, then merge the clean-up
   branch.

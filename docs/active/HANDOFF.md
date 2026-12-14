@@ -48,7 +48,7 @@ There are 114 worktrees on disk; most are old and merged. Clean-up follows the j
 
 - Look at the four tabs (above).
 - The start camp: after the content agent's list (T-954), QA "Open the start ground", place the Tokens, "Save camp to CMS", CMS "Use this layout", Sync on `main`. Then T-979 (retire the old grown start).
-- T-993, with the planning agent: three facts now shown nowhere (tool in hand or nearby, the best hero's Fishing level on a fish row, the coin sentence).
+- **Ruled 14 Dec (T-993):** two facts come back on the Token card as plain lines, not hovers: a tool requirement says whether the hero must hold the tool or it only needs to be nearby, and a fish row shows the best hero's Fishing level. The coin sentence stays gone. Not built: the words come from the writer first, then it is a small director job on the eye-check branch (it touches the Token card, which the clean-up pass may also touch, so tell that session).
 - T-973: keep or drop the unused title painting.
 - **Ruled 13 Dec:** a Shop price over three lines keeps two lines and +N as today (T-976 a closes with no change).
 - Parked questions QM-1 to QM-20 in STATUS.
