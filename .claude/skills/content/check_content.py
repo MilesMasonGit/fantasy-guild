@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Reads the content catalogue and reports questions, not errors.
 
-Run from the worktree root: python .claude/skills/content/check_content.py [marks.json] [verdicts.json]
+Run from the worktree root: python .claude/skills/content/check_content.py [marks.json] [verdicts.json] [comments.json]
 - ids used twice, and ingredients or outputs that point at no entry
 - levels used twice in one skill's recipes
 - ingredients with no source (not made, not given, no 'from')
@@ -9,7 +9,8 @@ Run from the worktree root: python .claude/skills/content/check_content.py [mark
 - entries with no art code
 With the board's collections saved as JSON (an ArtifactData list of 'marks' and of 'verdicts'),
 it also lists the locked entries (Looks right, or a lock from the old board), the Change and Cut
-notes waiting, and marks or verdicts whose entry no longer exists. The board keys them by CMS id
+notes waiting, notes given with no verdict, the owner's open comments ('comments', docs with a
+'text'), and marks or verdicts whose entry no longer exists. The board keys them by CMS id
 (older marks by catalogue id); content_cms_ids.json turns one into the other.
 Open levels and unfinished chains are expected.
 """
@@ -77,14 +78,18 @@ def main():
                 if v.get('cms'):
                     to_cms[cid] = v['cms']
                     to_cat.setdefault(v['cms'], cid)
-        rows = {}
+        rows, comments = {}, []
         for path in sys.argv[1:]:
             got = json.load(open(path, encoding='utf-8'))
             docs = got.get('documents', got) if isinstance(got, dict) else got
             for d in docs:
                 key = d.get('id') or d.get('doc_id')
-                row = rows.setdefault(to_cms.get(key, key), {})
                 data = dict(d.get('data', d))
+                if 'text' in data and 'verdict' not in data and 'locked' not in data:
+                    if not data.get('deleted'):
+                        comments.append(data)
+                    continue
+                row = rows.setdefault(to_cms.get(key, key), {})
                 if 'verdict' not in data and 'verdict' in row:
                     data.pop('locked', None)
                 row.update(data)
@@ -103,9 +108,14 @@ def main():
         waiting = lambda r, v: r.get('verdict') == v and not r.get('handled')
         locked = sorted(name(k) for k, r in rows.items() if verdict(r) == 'ok')
         notes = lambda v: sorted(f"{name(k)} ({k}): {r.get('note') or 'no note'}" for k, r in rows.items() if waiting(r, v))
+        bare = sorted(f"{name(k)} ({k}): {r['note']}" for k, r in rows.items()
+                      if not r.get('verdict') and (r.get('note') or '').strip() and not r.get('handled'))
+        open_c = [f"[{c.get('about') or 'general'}] {c.get('at', '')[:10]}: {c['text']}"
+                  for c in sorted(comments, key=lambda c: c.get('at', '')) if not c.get('handled')]
         lost = sorted(k for k in rows if k not in cms_ids and k not in by_id) if cms_ids else []
         for title, items in (('Locked entries (ask the owner before changing these)', locked),
                              ('Change it notes waiting', notes('change')), ('Cut notes waiting', notes('cut')),
+                             ('Notes with no verdict waiting', bare), ('Comments open (oldest first)', open_c),
                              ('Marks or verdicts whose entry is gone (renamed id?)', lost)):
             print(title + ':')
             print('\n'.join('  ' + n for n in items) or '  none')
