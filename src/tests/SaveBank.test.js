@@ -247,7 +247,8 @@ describe.skipIf(WRITE)('⭐ the save bank: every banked save still opens, loads,
                 for (let i = 0; i < MINUTE_STEPS; i++) GameLoop.runHandlers(1000);
             });
             const failed = errors.filter(e => e.startsWith('GameLoop: Error in tick handler'));
-            expect(failed, `${where} loads, but the game fails as it plays it:\n  ${failed.join('\n  ')}`).toEqual([]);
+            const failures = [...new Set(failed)].map(e => `${e} (${failed.filter(f => f === e).length} of ${MINUTE_STEPS} steps)`);
+            expect(failures, `${where} loads, but the game fails as it plays it:\n  ${failures.join('\n  ')}`).toEqual([]);
             expect(SaveManager.save(false)).toBe(true);
             const played = localStorage.getItem(SaveManager.getSlotKey(SLOT));
             const again = await openSlot(played, { version: GAME_VERSION, savedAt: JSON.parse(played).savedAt });

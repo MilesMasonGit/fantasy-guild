@@ -10,8 +10,8 @@ import { MAT_STEPS } from '../config/matSize.js';
  * package.json. It names the app version at which the save *structure* last
  * changed, so it only moves when saves genuinely break.
  *
- * A save of an older schema version is refused, never migrated: the slot screen marks it
- * (`SaveSlotHelper.getSlotInfo`'s `outdated`).
+ * A save of another version is refused while the owner's switch is on, and carried by the version
+ * steps once it is off (`systems/core/SaveSteps.js`); the slot screen marks a refused one (`outdated`).
  */
 export const GAME_VERSION = '0.8.2';
 

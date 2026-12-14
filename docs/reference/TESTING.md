@@ -145,6 +145,16 @@ capture every localStorage key before probing, stop the game loop before
 restoring, verify character for character. An autosave has clobbered a slot
 mid-probe three times. Prefer an empty slot. The owner's test save is slot 3.
 
+**The save bank.** `src/tests/fixtures/saveBank/<version>/` holds real saves of each version as the
+game wrote them (a new game, an hour in, a big late guild), made through the engine by
+`src/tests/fixtures/saveBank.js` on a fixed clock with counted hero ids, so the same code and content
+make the same files. `SaveBank.test.js` opens every one on every run (an older version's through the
+version steps, ARCHITECTURE §4.3), checks it keeps what it held, plays a minute and saves again; a
+failure says what to do. `node scripts/bankSaves.mjs` banks this version's saves, then checks the
+bank: run it after moving `GAME_VERSION`. Before the first public version a deliberate save break may
+delete the old version's folder and re-bank instead of adding a step, and its report says so; a
+released version's saves are never re-banked.
+
 ## The CMS
 
 Never verify on the real CMS workspace (`cms/workspace/workspace.json`, the
