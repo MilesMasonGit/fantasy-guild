@@ -415,7 +415,7 @@ export function blankPayload(keywordId) {
         case KEYWORD.APPLIES:
             // `effectId` attaches a library effect for the fight or the cycle; with neither it fires
             // once, now (how chaining works).
-            return { effectId: '', scale: 1, chance: 100, target: 'hero' };
+            return { effectId: '', scale: 1, chance: 100 };
         case KEYWORD.STATION:
             return { skill: '' };
         case KEYWORD.PROMOTES:
