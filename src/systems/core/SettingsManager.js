@@ -99,13 +99,15 @@ class SettingsManagerClass {
 
     /**
      * A stored file from a dev build: a shipped build turns a dev-only 1-minute auto-save (or any
-     * choice it doesn't offer) into the default.
+     * choice it doesn't offer) into the default. A retired font becomes the default font.
      */
     _tidyLoaded(devBuild = isDevBuild()) {
         const gameplay = this.settings.gameplay;
         if (gameplay && !autoSaveChoices(devBuild).includes(gameplay.autoSaveIntervalMinutes)) {
             gameplay.autoSaveIntervalMinutes = AUTO_SAVE_DEFAULT_MINUTES;
         }
+        // Micro 5 left the font choices; a file that still names it would draw a font Settings cannot show.
+        if (this.settings.ui?.fontFamily === 'micro5') this.settings.ui.fontFamily = defaultSettings.ui.fontFamily;
     }
 
     /** Font sizes are CSS variables on the document root. */

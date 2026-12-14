@@ -169,6 +169,13 @@ describe('a settings file from an older build keeps working', () => {
         expect(Shipped.get('audio.sfxVolume')).toBe(70);
     });
 
+    it('a stored Micro 5, a font Settings no longer offers, loads as the default font', () => {
+        localStorage.setItem('tabletop_guild_settings', JSON.stringify({ ui: { fontFamily: 'micro5', allCaps: false } }));
+        SettingsManager.load();
+        expect(SettingsManager.get('ui.fontFamily')).toBe('silkscreen');
+        expect(SettingsManager.get('ui.allCaps')).toBe(false);
+    });
+
     it('a shipped build keeps a stored 10 minutes, 1 hour or off', async () => {
         vi.stubEnv('DEV', false);
         vi.resetModules();

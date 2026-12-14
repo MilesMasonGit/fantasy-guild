@@ -88,7 +88,7 @@ export const ArrivalCard = ({ durationMs = ARRIVAL_MS, title = SETTLE_TITLE }) =
         return <SettleTitle key={card.key} title={card} closing={card.phase === 'closing'} still={still} onSkip={skip} />;
     }
     return (
-        <div className="absolute inset-0 z-[105] flex items-center pointer-events-none">
+        <div className="absolute inset-0 z-(--z-atlas) flex items-center pointer-events-none">
             <motion.div
                 key={card.key}
                 role="status"
