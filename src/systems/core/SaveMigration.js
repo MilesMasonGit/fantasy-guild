@@ -52,7 +52,7 @@ export function carryForward(state, version, { steps = SAVE_STEPS } = {}) {
     // Each step may change what it is handed; the state parsed from the slot is left as it was read.
     let out = structuredClone(state);
     for (const step of chain) {
-        out = step.carry(out);
+        out = step.carry(out) ?? out;
         if (isPlainObject(out?.meta)) out.meta = { ...out.meta, version: step.to };
     }
     return out;
@@ -91,7 +91,7 @@ export function stepProblems(steps = SAVE_STEPS) {
 export function migrateState(state, savedVersion, { refuse = REFUSE_OTHER_VERSIONS, steps = SAVE_STEPS } = {}) {
     // Everything below reads this version's shape only: a save of another version is refused, or
     // with the switch off carried to it by the steps first. So a field no build has written since
-    // GAME_VERSION was set can be in no save that reaches here, and needs no step below.
+    // GAME_VERSION was set can be in no save that reaches here, and needs no clean-up below.
     if (!opensVersion(savedVersion, { refuse, steps })) {
         throw new IncompatibleSaveError(savedVersion);
     }

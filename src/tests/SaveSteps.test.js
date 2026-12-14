@@ -108,6 +108,12 @@ describe('⭐ the version steps', () => {
         expect(carried).toEqual({ meta: { version: GAME_VERSION, guildName: 'Midway' }, progress: { coins: 3 } });
     });
 
+    it('a step may change its copy in place and return nothing', () => {
+        const steps = [{ from: OLD, to: GAME_VERSION, carry(state) { state.progress.coins = state.progress.gold; delete state.progress.gold; } }];
+        expect(carryForward({ meta: { version: OLD }, progress: { gold: 5 } }, OLD, { steps }))
+            .toEqual({ meta: { version: GAME_VERSION }, progress: { coins: 5 } });
+    });
+
     it('leave the state read from the slot as it was: the steps work on a copy', () => {
         const state = olderState();
         const before = structuredClone(state);

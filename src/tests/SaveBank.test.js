@@ -111,7 +111,8 @@ const show = (v) => (v === undefined ? 'missing' : JSON.stringify(v)?.slice(0, 8
 
 /**
  * Every value `was` holds that `now` lost or changed, as `path: was …, now …` lines (at most 30).
- * What `now` holds beyond it is no loss: a field a newer build adds, filled in on load.
+ * What `now` holds beyond it is no loss: a field a newer build adds, filled in on load, or entries
+ * added at the end of a list (a starter tool authored since, given on load).
  */
 function changesFrom(was, now, at = '', out = []) {
     if (out.length >= 30 || DERIVED.some(derived => derived(at, was))) return out;
@@ -121,7 +122,7 @@ function changesFrom(was, now, at = '', out = []) {
     } else if (Array.isArray(was)) {
         if (!Array.isArray(now)) out.push(`${at}: was a list, now ${show(now)}`);
         else {
-            if (now.length !== was.length) out.push(`${at}: held ${was.length} entries, now ${now.length}`);
+            if (now.length < was.length) out.push(`${at}: held ${was.length} entries, now ${now.length}`);
             for (let i = 0; i < Math.min(was.length, now.length); i++) changesFrom(was[i], now[i], `${at}.${i}`, out);
         }
     } else if (!Object.is(was, now)) {
@@ -156,14 +157,15 @@ function undeclaredIn(state) {
     return out;
 }
 
-/** Every `console.error` while `fn` runs, as text, and `fn`'s result. */
+/**
+ * Every `console.error` while `fn` runs, as text, and `fn`'s result. ⚠️ Watched, not replaced: the
+ * setup's check that no event subscriber threw reads the same calls.
+ */
 async function withErrors(fn) {
-    const errors = [];
-    const spy = vi.spyOn(console, 'error').mockImplementation((...args) => {
-        errors.push(args.map(a => (a instanceof Error ? a.message : String(a))).join(' '));
-    });
+    const spy = vi.spyOn(console, 'error');
     try {
-        return { result: await fn(), errors };
+        const result = await fn();
+        return { result, errors: spy.mock.calls.map(args => args.map(a => (a instanceof Error ? a.message : String(a))).join(' ')) };
     } finally {
         spy.mockRestore();
     }
