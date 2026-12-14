@@ -331,9 +331,7 @@ export function isOneOff(def) {
  */
 export function buildWorld(content = {}, { tierLevels = null } = {}) {
     const ctx = ruleContext(content);
-    const {
-        library, allItems, allTokens, names, planned, items, tokens, recipes, rules, add, toolNeeds, heroToolOf
-    } = ctx;
+    const { allItems, allTokens, names, planned, items, tokens, recipes, rules, add, toolNeeds } = ctx;
 
     const camp = normaliseStarterCamp(content.starterCamp);
     starterRules(ctx, camp, content.hallSky);
@@ -346,7 +344,7 @@ export function buildWorld(content = {}, { tierLevels = null } = {}) {
     sellRules(ctx);
     itemUseRules(ctx);
 
-    const ringStars = hallStarRules(content.hallSky, { add, names, inputsOf });
+    const ringStars = hallStarRules(content.hallSky, ctx);
     const tables = isObject(content.worldTables) && Array.isArray(content.worldTables.lines) ? content.worldTables : null;
     const levels = tierLevelsOf(tierLevels);
     const { rungs, ringRungs } = tables ? worldRungs(tables, allTokens, allItems) : { rungs: new Map(), ringRungs: new Map() };
@@ -358,87 +356,11 @@ export function buildWorld(content = {}, { tierLevels = null } = {}) {
         });
     }
 
-    // Fishing spots drift in on each place's water: the Starter Camp's pond, and each wedge's ground.
     const spots = spotKindsOf(tokens, content.events);
-    const places = [
-        ...(camp ? [{ id: 'starter-camp', via: null, needs: [], floor: 0, ...STARTER_CAMP_GROUND, maybe: false }] : []),
-        ...(tables ? wedgeGrounds(tables) : [])
-    ];
-    for (const place of places) for (const rule of spotArrivalRules({ tokens, spots }, place)) add(rule);
-
-    // Things made on the side by rules: a bonus drop granted to the work in reach (or carried by a
-    // hero, or lent for a cycle by a status an item applies), a Token a rule spawns. ⚠️ A rule that
-    // names an enemy is counted though the game refuses it; the content audit names it.
-    const grantsOf = (statement) => {
-        const payload = isObject(statement?.payload) ? statement.payload : {};
-        if (statement?.keyword === KEYWORD.GRANTS && text(payload.itemId)) return [payload];
-        if (statement?.keyword === KEYWORD.APPLIES && text(payload.effectId)) {
-            return list(library[payload.effectId]?.statements)
-                .filter(s => s.keyword === KEYWORD.GRANTS && text(s.payload?.itemId)).map(s => s.payload);
-        }
-        return [];
-    };
-    const bearers = [
-        ...Object.entries(tokens).map(([id, def]) => [tokenKey(id), def]),
-        ...Object.entries(items).map(([id, def]) => [itemKey(id), expandBearer(def, library)])
-    ];
-    for (const [self, def] of bearers) {
-        list(def.statements).forEach((statement, i) => {
-            const target = statement.to?.mode === 'id' && text(statement.to.value) ? [tokenKey(statement.to.value)] : [];
-            grantsOf(statement).forEach((payload, j) => {
-                const chance = Math.max(0, Math.min(1, finite(Number(payload.chance), 100) / 100));
-                const quantity = Math.max(0, finite(Number(payload.quantity), 1));
-                // A bonus rolls on each cycle of the work it is granted to: known when the rule names one Token.
-                const onWork = target.length ? tokens[parseKey(target[0]).id] : null;
-                add({
-                    id: `bonus:${self}:${i}:${j}`, how: HOW.BONUS, via: self, needs: [self, ...target],
-                    rollMs: finite(Number(onWork?.config?.cycleTimeMs), null),
-                    gives: [{ key: itemKey(payload.itemId), chance, perCycle: chance * quantity, min: quantity, max: quantity }]
-                });
-            });
-            const payload = isObject(statement.payload) ? statement.payload : {};
-            if (statement.keyword === KEYWORD.SPAWNS && text(payload.typeId)) {
-                const { kind, id } = parseKey(self);
-                const chance = Math.max(0, Math.min(1, finite(Number(payload.chance), 100) / 100));
-                add({
-                    id: `effect-spawn:${self}:${i}`, how: HOW.SPAWN, via: self, needs: [self],
-                    tool: kind === 'token' ? heroToolOf(tokens[id]) : null, gives: [{ key: tokenKey(payload.typeId), chance }],
-                    // A Token's spawn on its own cycle rolls once a cycle.
-                    rollMs: kind === 'token' && statement.when?.event === 'SELF_CYCLE_COMPLETE' ? finite(Number(tokens[id]?.config?.cycleTimeMs), null) : null
-                });
-            }
-        });
-    }
-
-    // Holding a tool answers every need it meets.
-    for (const [id, def] of Object.entries(items)) {
-        const tool = toolOf(def);
-        if (!tool) continue;
-        const gives = [...toolNeeds].filter(([, need]) => toolMeets(tool, need)).map(([key]) => ({ key, chance: 1 }));
-        if (gives.length) add({ id: `hold:${id}`, how: HOW.HOLD, via: itemKey(id), needs: [itemKey(id)], gives });
-    }
-    // A one-off find: a Token that wears out for good and that only some worlds place, by luck. Its
-    // work is there once, by chance, so reach keeps it on the side rather than as a way in. One every
-    // world places for sure is had, however soon it wears out.
-    const placedBy = new Map();
-    for (const rule of rules) {
-        for (const give of rule.gives) {
-            if (!placedBy.has(give.key)) placedBy.set(give.key, []);
-            placedBy.get(give.key).push(rule.how === HOW.WORLD && give.maybe !== true ? null : rule.how);
-        }
-    }
-    for (const rule of rules) {
-        if ((rule.how !== HOW.WORK && rule.how !== HOW.CATCH) || !rule.via?.startsWith('token:')) continue;
-        const placers = placedBy.get(rule.via) || [];
-        if (isOneOff(tokens[parseKey(rule.via).id]) && placers.length && placers.every(how => how === HOW.WORLD)) {
-            rule.oneOff = true;
-        }
-    }
-    // Repeatable work keeps rolling: none of a one-off find, nor of a Token that wears out for good.
-    for (const rule of rules) {
-        const viaToken = rule.via?.startsWith('token:') ? tokens[parseKey(rule.via).id] : null;
-        rule.repeatable = !rule.oneOff && !(viaToken && isOneOff(viaToken));
-    }
+    spotRules(ctx, spots, camp, tables);
+    grantRules(ctx);
+    holdRules(ctx);
+    markOneOffFinds(ctx);
 
     for (const [key, need] of toolNeeds) names.set(key, need.kinds ? need.kinds.join(' or ') : `${need.kind} ${need.minTier}+`);
 
@@ -852,6 +774,100 @@ function itemUseRules({ items, add }) {
     }
 }
 
+/** Fishing spots drift in on each place's water: the Starter Camp's pond, and each wedge's ground. */
+function spotRules({ tokens, add }, spots, camp, tables) {
+    const places = [
+        ...(camp ? [{ id: 'starter-camp', via: null, needs: [], floor: 0, ...STARTER_CAMP_GROUND, maybe: false }] : []),
+        ...(tables ? wedgeGrounds(tables) : [])
+    ];
+    for (const place of places) for (const rule of spotArrivalRules({ tokens, spots }, place)) add(rule);
+}
+
+/**
+ * Things made on the side by rules: a bonus drop granted to the work in reach (or carried by a
+ * hero, or lent for a cycle by a status an item applies), a Token a rule spawns. ⚠️ A rule that
+ * names an enemy is counted though the game refuses it; the content audit names it.
+ */
+function grantRules({ library, items, tokens, add, heroToolOf }) {
+    const grantsOf = (statement) => {
+        const payload = isObject(statement?.payload) ? statement.payload : {};
+        if (statement?.keyword === KEYWORD.GRANTS && text(payload.itemId)) return [payload];
+        if (statement?.keyword === KEYWORD.APPLIES && text(payload.effectId)) {
+            return list(library[payload.effectId]?.statements)
+                .filter(s => s.keyword === KEYWORD.GRANTS && text(s.payload?.itemId)).map(s => s.payload);
+        }
+        return [];
+    };
+    const bearers = [
+        ...Object.entries(tokens).map(([id, def]) => [tokenKey(id), def]),
+        ...Object.entries(items).map(([id, def]) => [itemKey(id), expandBearer(def, library)])
+    ];
+    for (const [self, def] of bearers) {
+        list(def.statements).forEach((statement, i) => {
+            const target = statement.to?.mode === 'id' && text(statement.to.value) ? [tokenKey(statement.to.value)] : [];
+            grantsOf(statement).forEach((payload, j) => {
+                const chance = Math.max(0, Math.min(1, finite(Number(payload.chance), 100) / 100));
+                const quantity = Math.max(0, finite(Number(payload.quantity), 1));
+                // A bonus rolls on each cycle of the work it is granted to: known when the rule names one Token.
+                const onWork = target.length ? tokens[parseKey(target[0]).id] : null;
+                add({
+                    id: `bonus:${self}:${i}:${j}`, how: HOW.BONUS, via: self, needs: [self, ...target],
+                    rollMs: finite(Number(onWork?.config?.cycleTimeMs), null),
+                    gives: [{ key: itemKey(payload.itemId), chance, perCycle: chance * quantity, min: quantity, max: quantity }]
+                });
+            });
+            const payload = isObject(statement.payload) ? statement.payload : {};
+            if (statement.keyword === KEYWORD.SPAWNS && text(payload.typeId)) {
+                const { kind, id } = parseKey(self);
+                const chance = Math.max(0, Math.min(1, finite(Number(payload.chance), 100) / 100));
+                add({
+                    id: `effect-spawn:${self}:${i}`, how: HOW.SPAWN, via: self, needs: [self],
+                    tool: kind === 'token' ? heroToolOf(tokens[id]) : null, gives: [{ key: tokenKey(payload.typeId), chance }],
+                    // A Token's spawn on its own cycle rolls once a cycle.
+                    rollMs: kind === 'token' && statement.when?.event === 'SELF_CYCLE_COMPLETE' ? finite(Number(tokens[id]?.config?.cycleTimeMs), null) : null
+                });
+            }
+        });
+    }
+}
+
+/** Holding a tool answers every need it meets. */
+function holdRules({ items, add, toolNeeds }) {
+    for (const [id, def] of Object.entries(items)) {
+        const tool = toolOf(def);
+        if (!tool) continue;
+        const gives = [...toolNeeds].filter(([, need]) => toolMeets(tool, need)).map(([key]) => ({ key, chance: 1 }));
+        if (gives.length) add({ id: `hold:${id}`, how: HOW.HOLD, via: itemKey(id), needs: [itemKey(id)], gives });
+    }
+}
+
+/**
+ * A one-off find: a Token that wears out for good and that only some worlds place, by luck. Its
+ * work is there once, by chance, so reach keeps it on the side rather than as a way in. One every
+ * world places for sure is had, however soon it wears out.
+ */
+function markOneOffFinds({ tokens, rules }) {
+    const placedBy = new Map();
+    for (const rule of rules) {
+        for (const give of rule.gives) {
+            if (!placedBy.has(give.key)) placedBy.set(give.key, []);
+            placedBy.get(give.key).push(rule.how === HOW.WORLD && give.maybe !== true ? null : rule.how);
+        }
+    }
+    for (const rule of rules) {
+        if ((rule.how !== HOW.WORK && rule.how !== HOW.CATCH) || !rule.via?.startsWith('token:')) continue;
+        const placers = placedBy.get(rule.via) || [];
+        if (isOneOff(tokens[parseKey(rule.via).id]) && placers.length && placers.every(how => how === HOW.WORLD)) {
+            rule.oneOff = true;
+        }
+    }
+    // Repeatable work keeps rolling: none of a one-off find, nor of a Token that wears out for good.
+    for (const rule of rules) {
+        const viaToken = rule.via?.startsWith('token:') ? tokens[parseKey(rule.via).id] : null;
+        rule.repeatable = !rule.oneOff && !(viaToken && isOneOff(viaToken));
+    }
+}
+
 /** A spot pool's place in words, for its key's name: "Fishing Spot, coast". */
 function spotPoolName(name, pool) {
     const where = (pool.biomes || []).map(w => w.replace(/_/g, ' '));
@@ -987,7 +1003,7 @@ function wishingWellOf(hallSky) {
  *
  * @returns {Map<number, string[]>} each ring a star opens, with the stars that open it
  */
-function hallStarRules(hallSky, { add, names, inputsOf }) {
+function hallStarRules(hallSky, { add, names }) {
     const { stars } = normaliseHallSky(isObject(hallSky) ? hallSky : {});
     const byRing = ringStarsOf(stars);
     const out = new Map([...byRing].map(([ring, list]) => [ring, list.map(s => s.id)]));
