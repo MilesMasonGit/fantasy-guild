@@ -53,19 +53,6 @@
   /* Words on the book's parchment (the Encyclopedia's chart): dark ink, the page's text colour. */
   --color-ui-ink: #3b2614;
 
-  /* Older colour names (mapped to the GI typography colours) */
-  --color-bg-tertiary: #1f1f1f;
-  --color-bg-panel: var(--color-gi-surface);
-  --color-bg-card: var(--color-gi-surface);
-  --color-bg-card-hover: var(--color-gi-surface-hover);
-
-  --color-accent-primary-hover: #f3f4f6;
-
-  --color-success: var(--color-gi-success);
-  --color-warning: var(--color-gi-warning);
-  --color-error: var(--color-gi-danger);
-  --color-hp: var(--color-gi-hp);
-  --color-xp: #9f7aea;
   /* A worked Token's bar held by a problem: grey, a lighter top row and a darker foot row. */
   --color-work-bar-blocked: #8a8a8a;
   --color-work-bar-blocked-hi: #c4c4c4;
@@ -93,12 +80,6 @@
   /* Size-Based Text Outlines (User Specified) */
   --shadow-outline-2: 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000,
     2px 0px 0 #000, -2px 0px 0 #000, 0px 2px 0 #000, 0px -2px 0 #000;
-
-  /* Radius */
-  --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 12px;
 }
 
 :root {
@@ -123,6 +104,12 @@
 :root {
   --grey-rest: grayscale(0.8) sepia(0.35) brightness(0.9);
   --grey-off: grayscale(1) sepia(0.6) hue-rotate(170deg) saturate(1.4) brightness(0.55);
+}
+
+/* "Look here" (`OUTLINE_KINDS.look`) off the mat: a 2 px gold outline, worn by a Limes step's
+   target (`[data-limes-mark]`, components.css) and a hovered banner's hero (`[data-banner-outline]`). */
+:root {
+  --outline-look: drop-shadow(2px 0 0 var(--color-ui-gold)) drop-shadow(-2px 0 0 var(--color-ui-gold)) drop-shadow(0 2px 0 var(--color-ui-gold)) drop-shadow(0 -2px 0 var(--color-ui-gold));
 }
 .gi-grey-rest { filter: var(--grey-rest); }
 .gi-grey-off { filter: var(--grey-off); }
@@ -859,7 +846,7 @@ body.gi-dnd-active :is([data-item-stubs], [data-banners]) .pointer-events-auto {
    (`OUTLINE_KINDS.look`); on the mat the hero and its Tokens wear it as their own outline. Set
    only while the banner is hovered (bannerHighlight.js), so it costs nothing otherwise. */
 [data-banner-outline="gold"] {
-  filter: drop-shadow(2px 0 0 var(--color-ui-gold)) drop-shadow(-2px 0 0 var(--color-ui-gold)) drop-shadow(0 2px 0 var(--color-ui-gold)) drop-shadow(0 -2px 0 var(--color-ui-gold));
+  filter: var(--outline-look);
 }
 /* A clicked banner pulses its hero's picture in the dock: the gold outline swaps with a darker
    gold three times, held, never moving or resizing (bannerHighlight.js, `PULSE_MS`). Only while

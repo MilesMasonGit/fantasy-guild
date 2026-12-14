@@ -165,8 +165,9 @@ describe('⭐ each outline that means something still draws', () => {
         // of the style sheet, in the same gold; a problem banner's red is gone.
         const css = ['src/styles/components.css', 'src/tailwind.css']
             .map(f => fs.readFileSync(path.resolve(f), 'utf8')).join('\n');
-        expect(css).toMatch(/\[data-limes-mark\] \{\s*filter: drop-shadow\(2px 0 0 var\(--color-ui-gold\)\)/);
-        expect(css).toMatch(/\[data-banner-outline="gold"\] \{\s*filter: drop-shadow\(2px 0 0 var\(--color-ui-gold\)\)/);
+        expect(css).toMatch(/--outline-look: drop-shadow\(2px 0 0 var\(--color-ui-gold\)\)/);
+        expect(css).toMatch(/\[data-limes-mark\] \{\s*filter: var\(--outline-look\);/);
+        expect(css).toMatch(/\[data-banner-outline="gold"\] \{\s*filter: var\(--outline-look\);/);
         expect(css).not.toMatch(/data-summary-highlight|data-banner-outline="red"/);
     });
 
