@@ -80,8 +80,8 @@ async function assembleSheet(stagingDir, category, cleanName, cellW, cellH) {
   console.log(`[Assemble] Assembling 4x4 sheet for ${cleanName} (${cellW * 4}x${cellH * 4}px)...`);
 
   // Both approved images are 8-frame horizontal strips (8 * cellW x cellH)
-  const idleMeta = await sharp(idlePath).metadata();
-  const attackMeta = await sharp(attackPath).metadata();
+  await sharp(idlePath).metadata();
+  await sharp(attackPath).metadata();
 
   const idleFrames = [];
   for (let i = 0; i < 8; i++) {
@@ -144,7 +144,7 @@ async function assembleSheet(stagingDir, category, cleanName, cellW, cellH) {
 }
 
 async function run() {
-  const { category, cleanName, rawFileName, fullPath, stagingDir } = resolveEnemyPaths(inputPath || approveRun);
+  const { category, cleanName, fullPath, stagingDir } = resolveEnemyPaths(inputPath || approveRun);
   fs.mkdirSync(stagingDir, { recursive: true });
 
   const inputMeta = await sharp(fullPath).metadata();
@@ -235,7 +235,7 @@ async function run() {
   const taskId = accepted.task_id;
   console.log(`[RD] Task accepted (${taskId}). Polling...`);
 
-  let result = null;
+  let result;
   while (true) {
     await new Promise(r => setTimeout(r, 2000));
     const pollRes = await fetch(`${url}/tasks/${taskId}`, {
@@ -274,7 +274,6 @@ async function run() {
 
   const cols = Math.round(rawMeta.width / cellW);
   const rows = Math.round(rawMeta.height / cellH);
-  const totalFrames = cols * rows;
 
   const frameBuffers = [];
   for (let r = 0; r < rows; r++) {
