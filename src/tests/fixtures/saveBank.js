@@ -18,6 +18,10 @@ import { COIN_ITEM_ID } from '../../config/registries/coinCosts.js';
 import { giveItem } from '../../systems/core/DevTools.js';
 import * as BoardState from '../../systems/board/BoardState.js';
 import * as Flags from '../../systems/board/Flags.js';
+import * as SpriteLayer from '../../systems/board/SpriteLayer.js';
+import { equipItem } from '../../systems/equipment/EquipmentManager.js';
+import { getAllItems, getItem } from '../../config/registries/itemRegistry.js';
+import { starterToolIds, toolOf } from '../../config/registries/toolKinds.js';
 import * as Atlas from '../../systems/atlas/Atlas.js';
 import * as Settling from '../../systems/world/Settling.js';
 import { CELL_STATE } from '../../systems/world/frontier.js';
@@ -118,14 +122,61 @@ export async function makeNewGame() {
     return localStorage.getItem(SaveManager.getSlotKey(SLOT));
 }
 
-/** About an hour in: the first hero and one hired, working the Starter Camp, Limes's lessons on. */
+/** Each hero in turn takes the next of `tools` from the Bank, as the player hands them out. */
+function handOut(tools) {
+    guildHeroes(GameState.state.heroes).forEach((hero, i) => {
+        if (i < tools.length && !equipItem(hero.id, tools[i]).success) throw new Error(`${hero.name} could not take ${tools[i]}`);
+    });
+}
+
+const inBank = (id) => InventoryManager.getItemCount(id) > 0;
+
+/** The starter tools the Bank holds. */
+const starterTools = () => starterToolIds(getAllItems()).filter(inBank);
+
+/** The best tool of each kind the Bank holds. */
+function bestToolOfEachKind() {
+    const best = new Map();
+    for (const id of Object.keys(GameState.state.inventory.items).sort()) {
+        const tool = toolOf(getItem(id));
+        if (!tool || !inBank(id)) continue;
+        if (!best.has(tool.kind) || tool.tier > best.get(tool.kind).tier) best.set(tool.kind, { id, tier: tool.tier });
+    }
+    return [...best.values()].map(b => b.id);
+}
+
+/** The kinds of gear a hero wears besides a tool, as `[item type, equip slot]`. */
+const GEAR_KINDS = [['weapon', 'hand'], ['armor', 'hat'], ['armor', 'chest'], ['armor', 'trinket'], ['food', 'food'], ['drink', 'drink']];
+
+/** Each hero tries the next piece of each kind of gear the Bank holds; a piece they cannot wear is passed over. */
+function dressEveryone() {
+    const pools = GEAR_KINDS.map(([type, slot]) => Object.values(getAllItems())
+        .filter(item => item?.type === type && item.equipSlot === slot && inBank(item.id)).map(item => item.id).sort());
+    let worn = 0;
+    guildHeroes(GameState.state.heroes).forEach((hero, h) => {
+        for (const pool of pools) if (pool.length && equipItem(hero.id, pool[h % pool.length]).success) worn++;
+    });
+    if (!worn) throw new Error('no hero could wear any gear from the Bank');
+}
+
+/** Play `ms` in ten-minute stretches, the idle sent to work before each and the floor's loot picked up after. */
+function playAndTend(ms) {
+    for (let t = 0; t < ms; t += 10 * MIN) {
+        putEveryoneToWork();
+        play(Math.min(10 * MIN, ms - t));
+        SpriteLayer.collectAll();
+    }
+}
+
+/**
+ * About an hour in: the first hero and one hired, each with a starter tool, working the Starter
+ * Camp, Limes's lessons on; the loot on the floor picked up every ten minutes.
+ */
 export async function makeHourIn() {
     await newGame({ guildName: 'Hour Hands', worldSeed: 2500, lessons: true, hero: { name: 'Bram' } });
     hireHero();
-    putEveryoneToWork();
-    play(30 * MIN);
-    putEveryoneToWork();
-    play(30 * MIN);
+    handOut(starterTools());
+    playAndTend(60 * MIN);
     return savedText();
 }
 
@@ -151,8 +202,9 @@ function settleNext() {
 }
 
 /**
- * A big late guild: eight heroes, high in every skill, every Hall star held, a Bank of every kind of
- * item and a purse of coins, four places settled beyond the Starter Camp and worked, then home.
+ * A big late guild: eight heroes, high in every skill, with tools, weapons, armour, food and drink,
+ * every Hall star held, a Bank of every kind of item and a purse of coins, four places settled beyond
+ * the Starter Camp and worked, then home.
  */
 export async function makeLateGuild() {
     await newGame({ guildName: 'The Long Table', worldSeed: 5000, lessons: false, hero: { name: 'Cato' } });
@@ -165,19 +217,18 @@ export async function makeLateGuild() {
     devBankEveryKind();
     giveItem(COIN_ITEM_ID, 25_000);
     for (const id of Object.keys(GameState.state.inventory.items)) InventoryManager.addItem(id, 40);
+    handOut(bestToolOfEachKind());
+    dressEveryone();
 
-    putEveryoneToWork();
-    play(20 * MIN);
+    playAndTend(20 * MIN);
     const home = Atlas.activeRegionId();
     for (let i = 0; i < 4; i++) {
         settleNext();
-        putEveryoneToWork();
-        play(15 * MIN);
+        playAndTend(15 * MIN);
     }
     const back = Atlas.travel(home, { save: false });
     if (!back.success) throw new Error(`the guild could not travel home: ${back.reason}`);
-    putEveryoneToWork();
-    play(20 * MIN);
+    playAndTend(20 * MIN);
     return savedText();
 }
 
