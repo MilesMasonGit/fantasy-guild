@@ -13,11 +13,13 @@ import {
 import { workspaceReport } from '../../engine/ledgerReport';
 import { findingsByKey } from '../../engine/ledger/checks.js';
 import LedgerSettings from './LedgerSettings';
-import LedgerProblems, { SEVERITY_COLOR } from './LedgerProblems';
+import LedgerProblems from './LedgerProblems';
+import { SEVERITY_COLOR } from './ledgerLook';
 import LedgerItemPage from './LedgerItemPage';
 import LedgerPace from './LedgerPace';
 import LedgerTimeline from './LedgerTimeline';
-import LedgerHubs, { hubScope } from './LedgerHubs';
+import LedgerHubs from './LedgerHubs';
+import { hubScope } from './ledgerLook';
 import LedgerWorld from './LedgerWorld';
 import LedgerBalance from './LedgerBalance';
 import { openInEditor, writePlan } from './ledgerActions';

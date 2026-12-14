@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { moveText, stageMoveText } from '../../engine/ledgerCompare';
-import { SEVERITY_COLOR } from './LedgerProblems';
+import { SEVERITY_COLOR } from './ledgerLook';
 import { OTHER_LANE } from '../../engine/ledgerTimeline';
 import { PACE_TEXT } from '../../engine/ledger/pace.js';
 

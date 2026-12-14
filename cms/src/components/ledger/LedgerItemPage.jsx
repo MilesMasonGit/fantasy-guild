@@ -10,7 +10,8 @@ import { parseKey, LEDGER_ENGINE_TEXT } from '../../../../src/systems/progressio
 import { ledgerRows, LEDGER_KIND_TEXT } from '../../engine/ledgerRows';
 import { sourcesOf, usesOf, effectiveTier, effortText, firstReachText } from '../../engine/ledgerPage';
 import { SeverityChip } from './LedgerProblems';
-import LedgerTree, { tierColor } from './LedgerTree';
+import LedgerTree from './LedgerTree';
+import { tierColor } from './ledgerLook';
 import { openInEditor, writePlan } from './ledgerActions';
 import LedgerRates, { LedgerPathTime } from './LedgerRates';
 

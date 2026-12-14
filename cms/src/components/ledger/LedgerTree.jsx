@@ -1,10 +1,7 @@
 import { layoutTree, effortText, TREE_LAYOUT } from '../../engine/ledgerPage';
 import { tierLabel } from '../../../../src/systems/progression/ledger/plan.js';
 import { LEDGER_ENGINE_TEXT } from '../../../../src/systems/progression/ledger/engine.js';
-
-/** One colour per tier, the Starter Camp first; an entry with no tier is grey. */
-const TIER_COLORS = ['#4ade80', '#60a5fa', '#c084fc', '#fb923c', '#f87171', '#facc15'];
-export const tierColor = (tier) => (Number.isInteger(tier) ? TIER_COLORS[tier % TIER_COLORS.length] : '#6b7280');
+import { tierColor } from './ledgerLook';
 
 /**
  * The layered ingredient tree: the item on the left, each column one step further down towards its
