@@ -19,12 +19,38 @@ sys.path.insert(0, HERE)
 import catalogue as cat
 
 MATS = r'^(copper|iron|silver|mythril|gold|adamantine|darkmetal|oak|fir|birch|maple|cedar|mahogany|ebony|leather|linen|wool|silk)\s+'
-# Skill tabs in this order (skillRegistry's, with the combat styles as one Combat tab).
-SKILLS = [('mining', 'Mining'), ('forestry', 'Forestry'), ('fishing', 'Fishing'), ('farming', 'Farming'),
-          ('smithing', 'Smithing'), ('crafting', 'Crafting'), ('cooking', 'Cooking'), ('alchemy', 'Alchemy'),
-          ('construction', 'Construction'), ('fletching', 'Fletching'), ('tailor', 'Tailor'),
-          ('enchanting', 'Enchanting'), ('faith', 'Faith'), ('summoning', 'Summoning'), ('crime', 'Crime'),
-          ('science', 'Science'), ('commerce', 'Commerce'), ('combat', 'Combat'), ('', 'No skill')]
+SKILL_REGISTRY = ('src', 'config', 'registries', 'skillRegistry.js')
+# The group for entries whose skill the game no longer has: one group, last, so the owner can cut them.
+CUT_SKILL = 'cut'
+
+
+def live_skills(main_dir):
+    """The game's skills, read from skillRegistry.js's SKILLS on main, as skill tabs: the hero sheet's
+    order without the combat styles (gathering, then making, then the rest), then one Combat tab for
+    the styles, then No skill and Cut skill. Also returns the combat style ids and the retired ids."""
+    src = open(os.path.join(main_dir, *SKILL_REGISTRY), encoding='utf-8').read()
+    body = re.search(r'export const SKILLS = \{(.*?)\n\};', src, re.S)
+    if not body:
+        sys.exit('build_board: SKILLS not found in ' + '/'.join(SKILL_REGISTRY))
+    rows = []
+    for m in re.finditer(r'^\s{4}(\w+): \{(.*?)^\s{4}\}', body.group(1), re.S | re.M):
+        f = m.group(2)
+
+        def get(k):
+            hit = re.search(r'\b' + k + r":\s*(?:'([^']*)'|\"([^\"]*)\"|SKILL_\w+\.(\w+))", f)
+            return next((g for g in hit.groups() if g), '') if hit else ''
+        rows.append({'id': m.group(1), 'name': get('name') or m.group(1).title(),
+                     'layer': get('layer').lower(), 'trade': get('trade').lower()})
+    if not rows:
+        sys.exit('build_board: no skills parsed from ' + '/'.join(SKILL_REGISTRY))
+    retired = re.search(r'RETIRED_SKILL_IDS\s*=\s*Object\.freeze\(\[([^\]]*)\]', src)
+    retired = re.findall(r"'([^']+)'", retired.group(1)) if retired else []
+    styles = [r['id'] for r in rows if r['layer'] == 'combat']
+    rest = [r for r in rows if r['layer'] != 'combat']
+    order = ([r for r in rest if r['trade'] == 'gathering'] + [r for r in rest if r['trade'] == 'crafting']
+             + [r for r in rest if r['trade'] not in ('gathering', 'crafting')])
+    tabs = [(r['id'], r['name']) for r in order] + [('combat', 'Combat'), ('', 'No skill'), (CUT_SKILL, 'Cut skill')]
+    return tabs, styles, retired
 # Station kinds the game no longer reads (tokenConstants.RETIRED_STATION_KINDS): they narrow nothing.
 RETIRED_KINDS = {'furnace', 'smithy', 'tannery', 'workbench', 'alchemy_table', 'summoning_circle'}
 NO_RECIPE_KINDS = {'hideout', 'laboratory'}
@@ -65,6 +91,8 @@ def item_refs(rows):
 def main():
     out = sys.argv[1]
     main_dir = main_checkout()
+    SKILLS, styles, retired = live_skills(main_dir)
+    live = {k for k, _ in SKILLS}
     data = lambda f: read(main_dir, 'data', f)
     items, tokens, events = data('items.json'), data('tokens.json'), data('events.json')
     recipes, effects, hall = data('tokenRecipes.json'), data('effects.json'), data('hallStars.json')
@@ -327,6 +355,11 @@ def main():
         tid = d.get('_token', eid)
         catg = 'event' if kind == 'events' else category(eid, kind, d, status)
         skill, level = place(tid, 'tokens' if kind == 'events' else kind, d, status, catg)
+        was = None
+        if skill in styles:
+            skill = 'combat'
+        elif skill and skill not in live:
+            was, skill = skill, CUT_SKILL
         cid = (d.get('plan') or {}).get('catalogueId') if status == 'planned' else cat_of.get(eid) or cat_of.get(tid)
         catc = catalogue.get(cid or '')
         v = {'id': eid, 'name': d.get('name') or eid, 'status': status, 'cat': catg,
@@ -334,6 +367,8 @@ def main():
                      else type_words(eid, kind, d, status, catc),
              'skill': skill or '', 'level': level if isinstance(level, int) else None}
         v['rung'] = cat.rung(v['level'])
+        if was:
+            v['wasSkill'] = was.replace('_', ' ').title()
         if cid:
             v['catId'] = cid
         rs = made.get(tid, [])
@@ -445,6 +480,9 @@ def main():
     print(f"art {dict(c(v['art'] for v in view))} ({sum(v['artFrom'] == 'catalogue' for v in view)} codes from the catalogue); "
           f"needs art {sum(v['needsArt'] for v in view)} ({sum(v['needsArt'] and v['inGame'] for v in view)} in the game); "
           f"{len(shipped)} sprites; sprite files missing: {[v['name'] for v in view if v.get('spriteMissing')]}")
+    print('live skills (' + '/'.join(SKILL_REGISTRY) + '):', ', '.join(k for k, _ in SKILLS[:-3]),
+          '+ combat styles', ', '.join(styles), '| retired:', ', '.join(retired))
+    print('under Cut skill:', ', '.join(f"{v['name']} ({v['id']}, was {v['wasSkill']})" for v in view if v.get('wasSkill')) or 'none')
     many = [f"{v['name']} ({len(v['recipes'])})" for v in view if len(v.get('recipes', [])) > 1]
     print(f"recipes attached {sum(len(v.get('recipes', [])) for v in view)}; entries with several: {', '.join(many) or 'none'}")
     print('files list:', os.path.join(out, 'files.json'))

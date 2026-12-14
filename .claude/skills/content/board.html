@@ -118,6 +118,24 @@ section.shelf { padding-top: 22px }
 .cnote { grid-column: 1 / -1; font-size: 12px; color: var(--ink); background: var(--sunk); border-radius: 4px; padding: 3px 6px; overflow-wrap: anywhere }
 .cnote.redo { color: var(--locked) }
 .empty { color: var(--muted); padding: 40px 0; text-align: center }
+.pill.note { color: var(--locked); text-transform: none }
+.views .cn { font-family: var(--mono); font-size: 12px; margin-left: 6px; padding: 0 6px; border-radius: 999px; background: var(--change); color: var(--surface) }
+
+/* Comments */
+.cwrite { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-top: 16px; max-width: 760px }
+.cwrite textarea, .cmt textarea { width: 100%; min-height: 84px; resize: vertical; font: inherit; font-size: 14px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px }
+.cwrite .row, .cmt .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px }
+.btn { font: inherit; font-size: 13px; font-weight: 600; border: 1px solid var(--ink); background: var(--ink); color: var(--bg); border-radius: 6px; padding: 5px 12px; cursor: pointer }
+.btn.quiet { background: transparent; color: var(--ink); border-color: var(--line) }
+.btn.danger { background: var(--cut); border-color: var(--cut); color: var(--surface) }
+.btn:disabled { opacity: .5; cursor: default }
+.cmsg { font-size: 12px; color: var(--muted); font-family: var(--mono) }
+.clist { display: flex; flex-direction: column; gap: 8px; max-width: 760px }
+.cmt { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px }
+.cmt .ctext { white-space: pre-wrap; overflow-wrap: anywhere }
+.cmt .cmeta { font-size: 12px; color: var(--muted); margin-top: 4px }
+.cmt.handled { opacity: .55 }
+.cmt .confirm { color: var(--cut); font-weight: 600; font-size: 13px }
 
 /* Art list */
 .alist { display: flex; flex-direction: column; gap: 6px }
@@ -184,6 +202,7 @@ dd { margin: 0; min-width: 0; overflow-wrap: anywhere }
     <button role="tab" data-view="review">Review</button>
     <button role="tab" data-view="art">Art list</button>
     <button role="tab" data-view="progress">Progress</button>
+    <button role="tab" data-view="comments">Comments<span class="cn" id="cCount" hidden></span></button>
   </nav>
 
   <div class="tally" id="tally"></div>
@@ -198,7 +217,7 @@ dd { margin: 0; min-width: 0; overflow-wrap: anywhere }
       <select id="fSkill" aria-label="Skill"><option value="">All skills</option></select>
       <select id="fRung" aria-label="Rung"><option value="">All rungs</option></select>
       <select id="fKind" aria-label="Kind"><option value="">All kinds</option><option value="item">Items</option><option value="token">Tokens</option><option value="building">Buildings</option><option value="event">Events</option></select>
-      <select id="fVerdict" aria-label="Verdict"><option value="">All verdicts</option><option value="none">Not reviewed</option><option value="ok">Looks right</option><option value="change">Change it</option><option value="cut">Cut</option><option value="waiting">Change or Cut waiting</option></select>
+      <select id="fVerdict" aria-label="Verdict"><option value="">All verdicts</option><option value="none">Not reviewed</option><option value="ok">Looks right</option><option value="change">Change it</option><option value="cut">Cut</option><option value="waiting">Change or Cut waiting</option><option value="note">Has a note</option></select>
       <label class="tog"><input type="checkbox" id="fArt"> Needs art</label>
       <label class="tog" id="hideDrawnWrap" hidden><input type="checkbox" id="hideDrawn"> Hide drawn</label>
     </div>
@@ -221,7 +240,8 @@ const state = {
   view: "review", group: "skill", tab: null, tabBefore: null,
   q: "", skill: "", rung: "", kind: "", verdict: "", needsArt: false, hideDrawn: false, quick: "",
   data: [], byId: {}, names: {}, skills: [], skillName: {}, rungs: [],
-  marks: {}, verdicts: {}, db: null, local: false, open: null, pending: {}
+  marks: {}, verdicts: {}, db: null, local: false, open: null, pending: {},
+  comments: {}, cEdit: null, cDel: null, cAbout: "general"
 };
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -239,6 +259,11 @@ function verdictOf(e) {
   return markOf(e).locked ? "ok" : "";
 }
 const isWaiting = e => { const v = verdictDoc(e); return !!v && (v.verdict === "change" || v.verdict === "cut") && !v.handled };
+/** A note can stand alone: written with no verdict, it is saved with verdict "" and the entry stays not reviewed. */
+const hasNote = e => !!(verdictDoc(e)?.note || "").trim();
+const noteOnly = e => hasNote(e) && !verdictOf(e) && !verdictDoc(e).handled;
+const handledTxt = h => typeof h === "string" && !isNaN(Date.parse(h)) ? " " + new Date(h).toLocaleDateString() : "";
+const skillLine = e => e.wasSkill ? `was ${e.wasSkill}` : e.skill ? skillLabel(e.skill) : "";
 const needsArt = e => e.needsArt;
 
 // ---- filtering, grouping, ordering -------------------------------------------------------
@@ -251,7 +276,8 @@ function passes(e, skipQuick) {
   const v = verdictOf(e);
   if (state.verdict === "none" && v) return false;
   if (state.verdict === "waiting" && !isWaiting(e)) return false;
-  if (state.verdict && !["none", "waiting"].includes(state.verdict) && v !== state.verdict) return false;
+  if (state.verdict === "note" && !hasNote(e)) return false;
+  if (state.verdict && !["none", "waiting", "note"].includes(state.verdict) && v !== state.verdict) return false;
   if (!skipQuick && state.quick) {
     const k = state.quick;
     if (k === "reviewed" && !v) return false;
@@ -318,7 +344,7 @@ function verdictButtons(e, full) {
 function cardInner(e) {
   const m = markOf(e), vd = verdictDoc(e);
   const drawable = needsArt(e);
-  const line = [e.skill ? skillLabel(e.skill) : "", e.level != null ? `<span class="lv">Lv ${e.level}</span>` : "", esc(e.type || KIND_ONE[e.cat])].filter(Boolean).join(" · ");
+  const line = [esc(skillLine(e)), e.level != null ? `<span class="lv">Lv ${e.level}</span>` : "", esc(e.type || KIND_ONE[e.cat])].filter(Boolean).join(" · ");
   const fl = fromLine(e), il = intoLine(e);
   const note = vd && vd.note ? `<div class="cnote${vd.handled ? " redo" : ""}">${vd.handled ? "Taken up: " : ""}${esc(vd.note.length > 90 ? vd.note.slice(0, 88) + "…" : vd.note)}</div>` : "";
   return `${thumb(e)}
@@ -328,6 +354,7 @@ function cardInner(e) {
     <div class="line3">${esc(il)}</div>
     <div class="marks">
       ${e.status !== "live" ? `<span class="pill ${e.status}">${esc(e.status)}</span>` : ""}
+      ${noteOnly(e) ? `<span class="pill note" title="A note with no verdict">note</span>` : ""}
       ${drawable ? `<span class="pill ${e.art || "Q"}" title="Art: ${ART[e.art] || "?"}">${ART[e.art] || "?"} art</span>` : ""}
       ${drawable ? `<button class="mk drawn" data-act="drawn" aria-pressed="${!!m.drawn}" ${state.db ? "" : "disabled"}>${m.drawn ? "Drawn" : "Drawn?"}</button>` : ""}
     </div>
@@ -396,7 +423,7 @@ function renderReview() {
 }
 function artRow(e) {
   const m = markOf(e);
-  const line = [e.skill ? skillLabel(e.skill) : "", lvTxt(e), e.type || KIND_ONE[e.cat], e.inGame ? "in the game" : e.status].filter(Boolean).map(esc).join(" · ");
+  const line = [skillLine(e), lvTxt(e), e.type || KIND_ONE[e.cat], e.inGame ? "in the game" : e.status].filter(Boolean).map(esc).join(" · ");
   const field = e.field && (e.field.art === "N" || e.field.art === "A")
     ? `<span class="fieldlook">${e.field.sprite ? `<span class="thumb"><img loading="lazy" src="${esc(e.field.sprite)}" alt=""></span>` : `<span class="thumb blank"></span>`}<span class="line2">field look: ${ART[e.field.art]}</span></span>` : "";
   const ownArt = e.art === "N" || e.art === "A" || !e.sprite;
@@ -422,26 +449,124 @@ function renderArt() {
   lazy(main, rows, artRow);
 }
 function counts(list) {
-  const c = { n: list.length, done: 0, ok: 0, change: 0, cut: 0, art: 0, planned: 0 };
+  const c = { n: list.length, done: 0, ok: 0, change: 0, cut: 0, note: 0, art: 0, planned: 0 };
   for (const e of list) {
     const v = verdictOf(e);
     if (v) c.done++;
     if (v === "ok") c.ok++;
     if (isWaiting(e)) c[verdictDoc(e).verdict]++;
+    if (noteOnly(e)) c.note++;
     if (needsArt(e)) c.art++;
     if (e.status === "planned") c.planned++;
   }
   return c;
 }
 function renderProgress() {
-  const rows = state.skills.map(s => [s, counts(state.data.filter(e => e.skill === s.id))]).filter(([, c]) => c.n);
+  const open = openComments();
+  const rows = state.skills.map(s => [s, counts(state.data.filter(e => e.skill === s.id))]).filter(([s, c]) => c.n || open.some(x => x.about === s.id));
   const tot = counts(state.data);
-  const tr = (label, c, attr) => `<tr ${attr}><td>${label}</td><td>${c.n}</td><td class="rv"><span class="bar"><span style="width:${c.n ? c.done / c.n * 100 : 0}%"></span></span><b>${c.done} / ${c.n}</b></td>
-    <td>${c.ok}</td><td class="${c.change ? "c-change" : ""}">${c.change}</td><td class="${c.cut ? "c-cut" : ""}">${c.cut}</td><td>${c.n - c.done}</td><td>${c.art}</td><td>${c.planned}</td></tr>`;
-  $("main").innerHTML = `<table class="prog"><thead><tr><th>Skill</th><th>Entries</th><th>Reviewed</th><th>Looks right</th><th>Change it waiting</th><th>Cut waiting</th><th>Not reviewed</th><th>Needs art</th><th>Planned</th></tr></thead>
-    <tbody>${rows.map(([s, c]) => tr(esc(s.name), c, `data-skill="${esc(s.id)}" tabindex="0"`)).join("")}</tbody>
-    <tfoot>${tr("All skills", tot, "")}</tfoot></table>
-    <p class="sub">Click a skill to review it. Waiting notes are the Change and Cut verdicts the content agent hasn't taken up yet.</p>`;
+  const general = open.filter(x => !state.skillName[x.about] || x.about === "").length;
+  const tr = (label, c, attr, nc) => `<tr ${attr}><td>${label}</td><td>${c.n}</td><td class="rv"><span class="bar"><span style="width:${c.n ? c.done / c.n * 100 : 0}%"></span></span><b>${c.done} / ${c.n}</b></td>
+    <td>${c.ok}</td><td class="${c.change ? "c-change" : ""}">${c.change}</td><td class="${c.cut ? "c-cut" : ""}">${c.cut}</td><td>${c.note}</td><td>${c.n - c.done}</td><td>${c.art}</td><td>${c.planned}</td><td class="${nc ? "c-change" : ""}">${nc}</td></tr>`;
+  $("main").innerHTML = `<table class="prog"><thead><tr><th>Skill</th><th>Entries</th><th>Reviewed</th><th>Looks right</th><th>Change it waiting</th><th>Cut waiting</th><th>Notes, no verdict</th><th>Not reviewed</th><th>Needs art</th><th>Planned</th><th>Comments open</th></tr></thead>
+    <tbody>${rows.map(([s, c]) => tr(esc(s.name), c, `data-skill="${esc(s.id)}" tabindex="0"`, open.filter(x => x.about === s.id).length)).join("")}</tbody>
+    <tfoot>${tr("All skills", tot, "", open.length)}</tfoot></table>
+    <p class="sub">Click a skill to review it. Waiting notes are the Change and Cut verdicts the content agent hasn't taken up yet. <b>${open.length}</b> comment${open.length === 1 ? "" : "s"} open (${general} general): see the Comments tab.</p>`;
+}
+
+// ---- comments: free notes for the content agent, kept apart from the entries --------------
+const openComments = () => Object.entries(state.comments).filter(([, c]) => !c.handled).map(([id, c]) => ({ id, ...c }));
+const aboutLabel = a => !a || a === "general" ? "General" : skillLabel(a);
+function aboutOptions(sel) {
+  const opts = [["general", "General"], ...state.skills.filter(s => s.id && s.id !== "cut").map(s => [s.id, s.name])];
+  return opts.map(([k, l]) => `<option value="${esc(k)}" ${k === sel ? "selected" : ""}>${esc(l)}</option>`).join("");
+}
+function commentHtml(c) {
+  const ro = !state.db;
+  if (state.cEdit === c.id) return `<div class="cmt" data-cid="${esc(c.id)}">
+      <textarea id="cEditText" aria-label="Edit comment">${esc(c.text)}</textarea>
+      <div class="row"><label class="tog">About <select id="cEditAbout">${aboutOptions(c.about || "general")}</select></label>
+        <button class="btn" data-cact="update" ${ro ? "disabled" : ""}>Save</button><button class="btn quiet" data-cact="cancel">Cancel</button></div></div>`;
+  const when = c.at ? new Date(c.at).toLocaleString() : "";
+  const acts = state.cDel === c.id
+    ? `<span class="confirm">Delete this comment? It can't be brought back.</span><button class="btn danger" data-cact="delete" ${ro ? "disabled" : ""}>Delete</button><button class="btn quiet" data-cact="keep">Keep it</button>`
+    : `<button class="btn quiet" data-cact="edit" ${ro ? "disabled" : ""}>Edit</button><button class="btn quiet" data-cact="askdel" ${ro ? "disabled" : ""}>Delete</button>`;
+  return `<div class="cmt${c.handled ? " handled" : ""}" data-cid="${esc(c.id)}">
+      <div class="ctext">${esc(c.text)}</div>
+      <div class="cmeta">About: ${esc(aboutLabel(c.about))}${when ? " · " + esc(when) : ""}${c.handled ? " · taken up by the content agent" + esc(handledTxt(c.handled)) : ""}</div>
+      <div class="row">${acts}</div></div>`;
+}
+function renderCommentList() {
+  const host = $("clist"); if (!host) return;
+  const edit = $("cEditText"), editAbout = $("cEditAbout");
+  const kept = edit ? [edit.value, editAbout.value, document.activeElement === edit] : null;
+  const all = Object.entries(state.comments).map(([id, c]) => ({ id, ...c })).sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
+  const open = all.filter(c => !c.handled), done = all.filter(c => c.handled);
+  host.innerHTML = `<section class="shelf"><h2>Open</h2><p class="meta">${open.length} comment${open.length === 1 ? "" : "s"}, newest first</p>
+      <div class="clist">${open.map(commentHtml).join("") || `<p class="sub">No open comments.</p>`}</div></section>
+    ${done.length ? `<section class="shelf"><h2>Taken up</h2><p class="meta">${done.length} the content agent has acted on</p><div class="clist">${done.map(commentHtml).join("")}</div></section>` : ""}`;
+  if (kept && $("cEditText")) { $("cEditText").value = kept[0]; $("cEditAbout").value = kept[1]; if (kept[2]) $("cEditText").focus() }
+}
+function renderComments() {
+  const ro = !state.db;
+  $("main").innerHTML = `<div class="cwrite">
+      <h2 style="font-family:var(--display);font-weight:500;font-size:20px;margin:0 0 4px">Write a comment</h2>
+      <p class="sub" style="margin:0 0 8px">Anything for the content agent that isn't about one entry: an idea, a pattern you noticed, a change across a skill. It reads these at the start of each session. For one entry, use the note in its drawer instead.</p>
+      <textarea id="cText" aria-label="New comment" placeholder="Write a comment for the content agent" ${ro ? "disabled" : ""}></textarea>
+      <div class="row"><label class="tog">About <select id="cAbout">${aboutOptions(state.cAbout)}</select></label>
+        <button class="btn" data-cact="add" ${ro ? "disabled" : ""}>Save comment</button><span class="cmsg" id="cMsg">${ro ? "Comments can't be saved here (read only)" : ""}</span></div>
+    </div><div id="clist"></div>`;
+  renderCommentList();
+}
+function paintCommentCount() {
+  const n = openComments().length, el = $("cCount");
+  el.textContent = n; el.hidden = !n; el.title = `${n} open comment${n === 1 ? "" : "s"}`;
+}
+const newCommentId = () => "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+async function writeComment(id, next, okMsg) {
+  if (!state.db) return false;
+  const cur = state.comments[id];
+  state.comments[id] = next; repaint();
+  try { await state.db.collection("comments").doc(id).set(next); if ($("cMsg")) $("cMsg").textContent = okMsg; return true }
+  catch (err) {
+    if (cur) state.comments[id] = cur; else delete state.comments[id];
+    repaint(); say("That comment wasn't saved: " + (err?.message || "try again"), "off");
+    if ($("cMsg")) $("cMsg").textContent = "Not saved: " + (err?.message || "try again");
+    return false;
+  }
+}
+async function deleteComment(id) {
+  if (!state.db) return;
+  const cur = state.comments[id];
+  delete state.comments[id]; state.cDel = null; repaint();
+  try {
+    const ref = state.db.collection("comments").doc(id);
+    // A runtime without delete keeps the doc, marked deleted: the page and the content agent skip it.
+    if (typeof ref.delete === "function") await ref.delete();
+    else await ref.set({ ...cur, deleted: true, at: new Date().toISOString() });
+  } catch (err) { if (cur) state.comments[id] = cur; repaint(); say("That comment wasn't deleted: " + (err?.message || "try again"), "off") }
+}
+async function commentAction(act, id) {
+  if (act === "add") {
+    const ta = $("cText"), text = ta.value.trim();
+    if (!text) { $("cMsg").textContent = "Write something first."; ta.focus(); return }
+    state.cAbout = $("cAbout").value;
+    if (await writeComment(newCommentId(), { text, about: state.cAbout, at: new Date().toISOString() }, "Saved")) ta.value = "";
+    return;
+  }
+  if (act === "edit") { state.cEdit = id; state.cDel = null; renderCommentList(); $("cEditText")?.focus(); return }
+  if (act === "cancel") { state.cEdit = null; renderCommentList(); return }
+  if (act === "askdel") { state.cDel = id; state.cEdit = null; renderCommentList(); return }
+  if (act === "keep") { state.cDel = null; renderCommentList(); return }
+  if (act === "delete") { deleteComment(id); return }
+  if (act === "update") {
+    const text = $("cEditText").value.trim();
+    if (!text) { $("cEditText").focus(); return }
+    const about = $("cEditAbout").value;
+    state.cEdit = null;
+    // An edit is the owner's new word: it clears "taken up", as a new verdict does.
+    await writeComment(id, { text, about, at: new Date().toISOString() }, "Saved");
+  }
 }
 function renderTabs() {
   const t = $("tabs");
@@ -484,18 +609,20 @@ function renderChrome() {
   document.querySelectorAll("#group button").forEach(b => b.setAttribute("aria-pressed", b.dataset.group === state.group));
   $("group").parentElement.querySelector("#groupLbl").hidden = $("group").hidden = state.view !== "review";
   $("hideDrawnWrap").hidden = state.view !== "art";
-  $("rail").hidden = state.view === "progress";
+  $("rail").hidden = state.view === "progress" || state.view === "comments";
+  paintCommentCount();
 }
 function render() {
   renderChrome(); renderTally(); renderTabs();
   if (state.view === "review") renderReview();
   else if (state.view === "art") renderArt();
+  else if (state.view === "comments") renderComments();
   else renderProgress();
   renderDrawer();
 }
 /** After a save or a snapshot: repaint what is on screen without rebuilding the lists. */
 function repaint() {
-  renderTally(); renderTabs();
+  renderTally(); renderTabs(); paintCommentCount();
   document.querySelectorAll("article.card").forEach(el => {
     const e = state.byId[el.dataset.id]; if (!e) return;
     const cls = cardClass(e), inner = cardInner(e);
@@ -520,6 +647,11 @@ function repaint() {
     });
   }
   if (state.view === "progress") renderProgress();
+  if (state.view === "comments") {
+    renderCommentList();
+    const ro = !state.db, add = document.querySelector('[data-cact="add"]');
+    if ($("cText") && $("cText").disabled !== ro) { $("cText").disabled = add.disabled = ro; $("cMsg").textContent = ro ? "Comments can't be saved here (read only)" : "" }
+  }
   paintDrawerState();
 }
 
@@ -559,7 +691,7 @@ function renderDrawer() {
   const e = state.byId[state.open];
   if (!e) { d.hidden = true; return }
   const m = markOf(e);
-  const where = [e.skill ? skillLabel(e.skill) : "no skill", KIND_ONE[e.cat] + (e.type ? ": " + e.type : ""), lvTxt(e), e.rung, e.inGame ? (e.status === "live" ? "in the game" : e.status) : "planned"].filter(Boolean).map(esc).join(" · ");
+  const where = [skillLine(e) || "no skill", KIND_ONE[e.cat] + (e.type ? ": " + e.type : ""), lvTxt(e), e.rung, e.inGame ? (e.status === "live" ? "in the game" : e.status) : "planned"].filter(Boolean).map(esc).join(" · ");
   const fieldLook = e.field ? `<div class="line2" style="margin-top:6px;display:flex;gap:6px;align-items:center">${e.field.sprite ? `<span class="thumb" style="width:32px;height:32px"><img src="${esc(e.field.sprite)}" alt="" style="width:28px;height:28px"></span>` : ""}${esc(e.field.name)}: ${ART[e.field.art] || ""} art</div>` : "";
   const works = e.works ? `${esc(skillLabel(e.works[0]) || "")}${e.works[1] ? " (" + esc(e.works[1].replace(/_/g, " ")) + ")" : ""}` : "";
   d.innerHTML = `<button class="close" data-close>Close</button>
@@ -577,7 +709,7 @@ function renderDrawer() {
     </div></div>
     <div class="vbox" id="vbox">
       ${verdictButtons(e, true)}
-      <textarea id="note" data-id="${esc(e.id)}" placeholder="Note: what to change (needed for Change it, optional otherwise)" ${state.db ? "" : "disabled"}>${esc(verdictDoc(e)?.note || "")}</textarea>
+      <textarea id="note" data-id="${esc(e.id)}" placeholder="Note: what to change (needed for Change it). A note alone, with no verdict, saves too." ${state.db ? "" : "disabled"}>${esc(verdictDoc(e)?.note || "")}</textarea>
       <div class="saved" id="saved"></div>
       <div class="line2" style="margin-top:4px">Looks right locks its name and look: the content agent asks before changing it.</div>
     </div>
@@ -585,6 +717,7 @@ function renderDrawer() {
       ${(e.recipes || []).length ? `<dt>${e.cat === "item" ? "Made by" : "Built by"}</dt><dd>${e.recipes.map(r => recipeHtml(r, e)).join("")}</dd>` : ""}
       ${(e.from || []).length ? `<dt>Comes from</dt><dd>${e.from.slice(0, 30).map(sourceHtml).join("")}${e.from.length > 30 ? `<div class="src how">+${e.from.length - 30} more</div>` : ""}</dd>` : ""}
       ${!(e.recipes || []).length && !(e.from || []).length ? `<dt>Comes from</dt><dd><span class="raw">nothing in the CMS yet</span></dd>` : ""}
+      ${e.wasSkill ? `<dt>Skill</dt><dd>${esc(e.wasSkill)}: cut from the game, no longer a skill</dd>` : ""}
       ${works ? `<dt>Works as</dt><dd>${works}</dd>` : ""}
       ${(e.makes || []).length ? `<dt>${e.works && e.works[1] === "foundation" ? "Builds" : "Makes"}</dt><dd>${linkList(e.makes)}</dd>` : ""}
       ${(e.gives || []).length ? `<dt>Gives</dt><dd>${linkList(e.gives)}</dd>` : ""}
@@ -609,7 +742,7 @@ function paintDrawerState() {
   if (b) { b.setAttribute("aria-pressed", !!m.drawn); b.textContent = m.drawn ? "Drawn" : "Drawn?"; b.disabled = !state.db }
   const s = $("saved");
   if (s && !s.dataset.busy) {
-    s.textContent = vd?.at ? `${VERDICTS[vd.verdict] || "No verdict"} · given ${new Date(vd.at).toLocaleString()}${vd.handled ? ` · taken up by the content agent ${new Date(vd.handled).toLocaleDateString()}: look again` : ""}`
+    s.textContent = vd?.at ? `${VERDICTS[vd.verdict] || (vd.note ? "Note, no verdict" : "No verdict")} · saved ${new Date(vd.at).toLocaleString()}${vd.handled ? ` · taken up by the content agent${handledTxt(vd.handled)}: look again` : ""}`
       : !vd && m.locked ? "Locked on the old board: reads as Looks right" : "";
   }
 }
@@ -656,12 +789,13 @@ async function toggleDrawn(id) {
 document.addEventListener("click", ev => {
   const t = ev.target.closest("button, article.card, .arow, tr[data-skill]");
   if (!t) return;
+  if (t.dataset.cact) { commentAction(t.dataset.cact, t.closest("[data-cid]")?.dataset.cid); return }
   if (t.dataset.view) { state.view = t.dataset.view; render(); return }
   if (t.dataset.group) { state.group = t.dataset.group; state.tab = defaultTab(); render(); return }
   if (t.dataset.tab !== undefined) { state.tab = t.dataset.tab; state.tabBefore = null; render(); toTop(); return }
   if (t.dataset.quick !== undefined && t.closest("#tally")) {
     state.quick = state.quick === t.dataset.quick || !t.dataset.quick ? "" : t.dataset.quick;
-    if (state.view === "progress") state.view = "review";
+    if (state.view === "progress" || state.view === "comments") state.view = "review";
     render(); toTop(); return
   }
   if (t.dataset.verdict) { ev.stopPropagation(); setVerdict(t.closest("[data-id]").dataset.id, t.dataset.verdict); return }
@@ -708,16 +842,16 @@ function defaultTab() {
 
 /** LOCAL PREVIEW ONLY. Off claude.ai (a page served from this computer, where the artifact runtime is
  * absent) the page keeps verdicts and marks in this tab's memory: the same calls as the runtime's db
- * (collection(name).onSnapshot, collection(name).doc(id).set), nothing sent anywhere, all lost on reload. */
+ * (collection(name).onSnapshot, collection(name).doc(id).set and .delete), nothing sent anywhere, all lost on reload. */
 function localDb() {
-  const store = { marks: {}, verdicts: {} }, subs = {};
+  const store = { marks: {}, verdicts: {}, comments: {} }, subs = {};
   const snap = name => ({ docs: Object.entries(store[name] || {}).map(([id, v]) => ({ id, data: () => ({ ...v }) })) });
   const tell = name => (subs[name] || []).forEach(cb => setTimeout(() => cb(snap(name))));
   return {
     collection(name) {
       return {
         onSnapshot(cb) { (subs[name] ||= []).push(cb); setTimeout(() => cb(snap(name))); return () => {} },
-        doc(id) { return { async set(v) { (store[name] ||= {})[id] = { ...v }; tell(name) } } }
+        doc(id) { return { async set(v) { (store[name] ||= {})[id] = { ...v }; tell(name) }, async delete() { delete (store[name] ||= {})[id]; tell(name) } } }
       };
     }
   };
@@ -750,7 +884,7 @@ async function boot() {
   }
   if (!db) { say("Verdicts can't be saved here (read only)", "off"); return }
   const status = () => {
-    if (state.local) return say("LOCAL PREVIEW: no artifact runtime, so verdicts and marks live in this tab only and are lost on reload.", "local");
+    if (state.local) return say("LOCAL PREVIEW: no artifact runtime, so verdicts, marks and comments live in this tab only and are lost on reload.", "local");
     const n = Object.values(state.verdicts).filter(v => v.verdict).length;
     say(`Verdicts saved for everyone · ${n} given`);
   };
@@ -769,6 +903,13 @@ async function boot() {
     state.verdicts = next;
     status(); repaint();
   }, err => say("Verdicts couldn't load: " + (err?.message || "reload"), "off"));
+  db.collection("comments").onSnapshot(snap => {
+    state.db = db;
+    const next = {};
+    for (const d of snap.docs) { const c = d.data() || {}; if (!c.deleted) next[d.id] = c }
+    state.comments = next;
+    status(); repaint();
+  }, err => say("Comments couldn't load: " + (err?.message || "reload"), "off"));
 }
 boot();
 </script>
