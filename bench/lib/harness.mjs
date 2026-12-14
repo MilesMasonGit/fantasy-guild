@@ -3,7 +3,7 @@
 // Boots the real engine the way `EngineBootstrap` + `onSlotSelected` do (minus
 // React, the art preloader, autosave and the wall-clock loop), lets a scenario
 // build a board from runtime fixtures, and drives ticks synchronously through
-// `GameLoop.runHandlers(100)` — the entry point `DevTools.advanceTime` uses.
+// `GameLoop.runHandlers(100)` — the entry point the live loop and `CatchUp` use.
 
 import { EngineBootstrap } from '../../src/systems/core/EngineBootstrap.js';
 import { GameLoop } from '../../src/systems/core/GameLoop.js';

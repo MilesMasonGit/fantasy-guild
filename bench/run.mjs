@@ -3,7 +3,7 @@
 // Runs each scenario in a fresh Node process (bench/worker.mjs), a few times,
 // takes the median, prints a table and writes JSON to bench/results/.
 //
-//   npm run bench                       S1–S8 and C240, C256, default lengths
+//   npm run bench                       S1–S8, C240, C256, FS and SR, default lengths
 //   npm run bench -- --only=S2,S3       some scenarios
 //   npm run bench -- --compare          also compare with bench/baseline.json:
 //                                       the work first (fingerprints), then
@@ -64,7 +64,7 @@ const SCENARIOS = [
     { id: 'S8', file: 's8-catchup.mjs', name: 'Catch-up hour', profile: false, catchUp: true, timed: true },
     { id: 'S8L', file: 's8l-steps.mjs', name: 'Same hour, plain 1000 ms steps', profile: false, catchUp: true },
     { id: 'S8F', file: 's8f-ticks.mjs', name: 'Same hour, 100 ms ticks', profile: false, catchUp: true, repeats: 1 },
-    // S2's mix filled to the Token cap on the shipped mat (bench/scenarios/cap.mjs). C256's mat
+    // S2's mix filled to the Token cap on the cap mat (bench/scenarios/cap.mjs). C256's mat
     // fills before its cap, so its Forests and Quarries wait for room all run long; C240 sits at the edge.
     { id: 'C240', file: 'c240-cap.mjs', name: 'Cap 240, mat about full', profile: true },
     { id: 'C256', file: 'c256-cap.mjs', name: 'Cap 256, mat full first', profile: true },
@@ -324,7 +324,7 @@ function printWork(checks, baseline, accepted) {
  * Two checks between the S8 rows of this run, independent of the baseline:
  *  - identity: the catch-up (S8) ends exactly as the same 1000 ms steps through plain
  *    `runHandlers` (S8L): every fingerprint field, random draws included;
- *  - fidelity: what that hour produced (S8L) is within FIDELITY_TOLERANCE of today's 100 ms
+ *  - fidelity: what that hour produced (S8L) is within FIDELITY_TOLERANCE of the game's 100 ms
  *    ticks (S8F).
  * Either failing is WORK CHANGED (exit 2), and `--accept-work-change` never lets it through.
  * A check whose rows did not run (`--only`) is not checked.

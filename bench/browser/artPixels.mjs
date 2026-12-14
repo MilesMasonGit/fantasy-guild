@@ -1,6 +1,6 @@
 // bench:crisp's art-pixel check: does every art pixel of every Token on the mat get the same whole
-// number of screen pixels? (A sprite box rounded to whole mat units before the mat's scale came out
-// a pixel narrow or wide, so one row of its art pixels was drawn a pixel thin or thick.)
+// number of screen pixels? (A sprite box rounded to whole mat units before the mat's scale comes out
+// a pixel narrow or wide, so one row of its art pixels is drawn a pixel thin or thick.)
 //
 // How: each Token's picture is swapped, in place, for a 64 × 64 test picture in which every pixel
 // says where it is (red = 4·column + 2, green = 4·row + 2) and the blue says which Token it is.

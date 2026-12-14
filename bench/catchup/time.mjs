@@ -6,7 +6,7 @@
 // totals, so two step sizes can be compared for speed AND for what the board produced.
 //
 //   node --expose-gc bench/catchup/time.mjs                      24 h at 1000 ms steps
-//   node --expose-gc bench/catchup/time.mjs --step=100           today's tick
+//   node --expose-gc bench/catchup/time.mjs --step=100           the game's tick
 //   node --expose-gc bench/catchup/time.mjs --hours=1,6,24 --step=500 --out=run.json
 //   node --expose-gc --cpu-prof --cpu-prof-dir=prof bench/catchup/time.mjs --hours=6
 //   node bench/catchup/time.mjs --listeners                     the engine's listeners per event

@@ -34,7 +34,7 @@ const STEP = 120;
 const MARGIN = 64;
 
 registerTokenTypes({
-    /** A Foundation (Token Lifecycle 6.1) that builds the 2×2 station below. */
+    /** A Foundation that builds the 2×2 station below. */
     bench_foundation: {
         id: 'bench_foundation', name: 'Bench Foundation', rarity: 'common', theme: 'fixture', uses: 1,
         sprite: 's_industry', foundation: { kind: 'bench_stone', skill: 'construction' }
@@ -65,8 +65,8 @@ export default {
     build({ fixtures, setMatTuning }) {
         const { placeAt, lattice, makeHeroes, orderAt } = fixtures;
         const { w, h } = pinMat(setMatTuning, MAT_STEPS);
-        // ⚠️ The packed mat is over the game's Token cap (80); lifted, or the spawner would wait on
-        // the cap and never run the no-room search this scenario measures.
+        // ⚠️ The Token cap is lifted, or the spawner could wait on the cap and never run the no-room
+        // search this scenario measures.
         setMatTuning('tokenCap', 2000);
 
         placeAt('bench_hall', 80 + 160 * 3, 80 + 160 * 2);

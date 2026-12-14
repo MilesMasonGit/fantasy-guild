@@ -5,8 +5,8 @@
 // work, and the drawing bench's stress boards (the same builders) stay the boards the cost log was
 // measured on.
 //
-// ⚠️ Since Tokens stand at least 128 u apart (edges touching), a mat holds far fewer than it did at
-// 81 u: the shipped 1920 × 1040 u mat holds about 130 even packed as a honeycomb. The S2 family and
+// ⚠️ Tokens stand at least 128 u apart (edges touching), so the shipped 2080 × 1040 u mat
+// (`MAT_STEPS`, `MAT_ASPECT`) holds about 130 even packed as a honeycomb. The S2 family and
 // the cap boards therefore stand on bigger mats than the game ships, each the size that holds its
 // board with every spawner's room (`realistic.mjs`, `layoutSlots`).
 

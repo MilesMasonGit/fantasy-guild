@@ -6,7 +6,7 @@
 //        still through it, as the real one nearly does.
 //   S8L  the same hour as 3,600 plain `GameLoop.runHandlers(1000)`, the virtual clock moving with
 //        each step, as live play's would.
-//   S8F  the same hour at today's 100 ms ticks: the reference for the fidelity check.
+//   S8F  the same hour at the game's 100 ms ticks: the reference for the fidelity check.
 //
 // `run.mjs` fails with WORK CHANGED unless S8 and S8L end identically (the catch-up mode itself
 // changes nothing), and unless S8L's production is within 1 % of S8F's (1000 ms steps play like

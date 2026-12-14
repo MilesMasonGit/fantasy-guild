@@ -46,7 +46,7 @@ export function processTable() {
 /**
  * Kill what still runs on a profile. ⚠️ On Windows the Chrome process that was launched exits on
  * Browser.close while other Chrome processes carry on for ten seconds or more, outside its tree and
- * holding the profile, so a clean run left its profile behind. Only a process naming this profile on
+ * holding the profile, so even a clean run can leave its profile behind. Only a process naming this profile on
  * its command line is touched, so the owner's Chrome and another bench's are safe.
  * @returns {number[]} the pids killed
  */

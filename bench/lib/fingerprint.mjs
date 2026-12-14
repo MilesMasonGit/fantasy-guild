@@ -115,7 +115,7 @@ export function fingerprint({ stableIds = false } = {}) {
         for (const sk of Object.values(hero.skills || {})) xp += Number(sk?.xp) || 0;
     }
     return {
-        // Readable totals (the original fingerprint).
+        // Readable totals.
         tokens: BoardState.tokens().length,
         uses,
         bankItems: items,

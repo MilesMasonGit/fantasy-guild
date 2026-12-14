@@ -1,5 +1,5 @@
 // The sprite crispness check (`npm run bench:crisp`): does anything animating on the
-// mat change how the Tokens that stand still are drawn? (Tokens twitched and went soft.)
+// mat change how the Tokens that stand still are drawn? (A Token twitching or going soft.)
 //
 //   npm run bench:crisp                  perf build, S2, every case
 //   npm run bench:crisp -- --dev         the dev build (no build step)
