@@ -254,25 +254,19 @@ mods via the CMS after release.
   were done 2026-11-11/12 (briefs 600, 620, 630, 640); only **Limes on the journey** is left.
 
 - **Standing projects for spare agent time** (owner, 2026-12-14, relayed from
-  a side session): the owner has more token quota than the work uses. Rule
-  agreed: the owner's attention is the scarce thing, so every project checks
-  itself (merge gate, script, simulation) or ends in a quick verdict, never a
-  pile to review. Approved in principle ("1 thru 4 sounds good to me"); order,
-  which agent runs each, and cadence are open. Preparing the next game was
-  dropped by the owner.
-  1. **A robot play-tester** that plays fast by simple strategies and reports
-     pace; the balancer runs it, adjusts within the dials, reports. ⚠️ the
-     owner ruled on 2026-10-29 against a pretend player (pathing and a rate
-     calculator instead, `concept_progression_ledger.md`); the ledger today
-     works by sums, not play. Needs the owner's call before sizing.
-  2. **Content drafted ahead of the gaps** (`balance_gaps.md`), paced to the
-     owner's review and drawing speed.
-  3. **Code health in the background**: tests, misleading comments,
-     ARCHITECTURE.md against the code, speed. Overlaps the reviewer and the
-     clean-up pass (cleanup/1213).
-  4. **Release readiness**: old saves surviving updates, crash handling, the
-     first hour, store page drafts. `concept_release.md` (D9) is approved but
-     not yet briefed; reconcile with it.
+  a side session): moved on 2026-12-14. Rule: the owner's attention is the
+  scarce thing, so each project checks itself or ends in a quick verdict.
+  Robot last; the rest ordered by the planning agent and the director.
+  Preparing the next game was dropped by the owner.
+  1. **Robot play-tester** → small engines run in the real game, checked
+     against the rate calculator; the 2026-10-29 ruling against a whole-game
+     pretend player stands. [concept_robot_tester.md](concept_robot_tester.md)
+     (draft), T-1015, built last.
+  2. **Content ahead of the gaps** → T-1014, one pack waiting at a time
+     (content skill).
+  3. **Code health** → T-1013, the director when its queue is empty.
+  4. **Release readiness** → brief 1250 (T-1009 to T-1012): save carry-over
+     rig, crash log, first hour after 1230/1240, store page drafts.
 
 - **The detail pass** (UI and UX, section by section): [concept_detail_pass.md](concept_detail_pass.md).
 - **The content roadmap** (every item, skill, recipe and enemy, so art is known in advance):

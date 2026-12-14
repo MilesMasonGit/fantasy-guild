@@ -1,4 +1,4 @@
-Status: approved 2026-10-09 (brief after the crunch)
+Status: approved 2026-10-09; safety pieces briefed 2026-12-14 (brief 1250)
 
 # The release package
 
