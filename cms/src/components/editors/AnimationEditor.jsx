@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Play, Pause, ChevronLeft, ChevronRight, Upload, Trash2, Grid, Move, Sparkles, RotateCcw, Check } from 'lucide-react';
+import { Play, Pause, ChevronLeft, ChevronRight, Upload, Trash2, Grid, Move, Sparkles, RotateCcw } from 'lucide-react';
 
 const HERO_PRESETS = [
   { name: 'hn_recruit_sheet', path: '/assets/heroes/hn_recruit_sheet.png', label: 'Recruit', type: 'hero' },
@@ -1100,7 +1100,7 @@ export default function AnimationEditor() {
                 Array.from({ length: cols }).map((__, cIdx) => {
                   const isCurrent = currentCoords.row === rIdx && currentCoords.col === cIdx;
                   
-                  let cellLabel = '';
+                  let cellLabel;
                   if (archetype === 'strip') {
                     cellLabel = `Frame ${cIdx}`;
                   } else if (archetype === 'enemy') {

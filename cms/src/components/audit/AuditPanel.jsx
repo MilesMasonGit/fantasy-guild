@@ -106,7 +106,6 @@ export default function AuditPanel() {
           issueTypes={issueTypes}
           sorted={sorted}
           sortField={sortField}
-          sortAsc={sortAsc}
           filterType={filterType}
           setFilterType={setFilterType}
           toggleSort={toggleSort}
@@ -168,7 +167,6 @@ function AuditListView({
   issueTypes,
   sorted,
   sortField,
-  sortAsc,
   filterType,
   setFilterType,
   toggleSort,
