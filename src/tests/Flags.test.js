@@ -266,6 +266,38 @@ describe('fixable problems (FP-69, FPP-1, FPP-2, FPP-5)', () => {
     });
 });
 
+describe('⭐ an unstaffed Token keeps a red badge only for what a flag passed it over for', () => {
+    it('passed over by no flag: no badge, and one it still wore comes off on the next tick', () => {
+        const hungry = put(14, 'ft_hungry');               // no coal: it could not run
+        run(200);
+        expect(Flags.skipsOf(hungry.id)).toEqual([]);
+        expect(hungry.alert ?? null).toBeNull();
+        hungry.alert = ALERT.INPUTS;                       // left from a hero who has gone
+        run(100);
+        expect(hungry.alert ?? null).toBeNull();
+    });
+
+    it('passed over for a reason the player can fix: the badge, re-read live, gone once fixed', () => {
+        const hungry = put(14, 'ft_hungry');
+        run(100);
+        // A hero with no flag of their own is never looked at again, so the skip stays as written.
+        BoardState.flagRuntime().skips.set(hungry.id, [{ heroId: 'h3', reason: ALERT.INPUTS }]);
+        run(100);
+        expect(Flags.hasFixableSkip(hungry)).toBe(true);
+        expect(hungry.alert).toBe(ALERT.INPUTS);
+        InventoryManager.addItem('item_coal', 10);
+        run(100);
+        expect(Flags.hasFixableSkip(hungry)).toBe(true);
+        expect(hungry.alert ?? null).toBeNull();
+    });
+
+    it('none is a shared empty list that cannot be changed', () => {
+        const hungry = put(14, 'ft_hungry');
+        expect(Flags.skipsOf(hungry.id)).toBe(Flags.skipsOf('no_such_token'));
+        expect(Object.isFrozen(Flags.skipsOf(hungry.id))).toBe(true);
+    });
+});
+
 describe('⭐ a hero whose Token is gone for good needs a job (SP-55, 9.2)', () => {
     it('takes no other work, and is idle with the "needs a job" mark', () => {
         const first = put(14, 'fixture_producer', 1);
