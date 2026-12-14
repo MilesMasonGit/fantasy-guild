@@ -4,6 +4,7 @@ import { lureOf, badFishXp } from '../../config/registries/fishRules.js';
 import { takesLure, toolKindLabel } from '../../config/registries/toolKinds.js';
 import { isConsumableCategory } from '../../config/registries/equipmentConstants.js';
 import { BIOMES } from '../../config/biomeTerrain.js';
+import { joinWords } from '../../utils/Formatters.js';
 
 /**
  * Where fishing's catch rules are written in a way that cannot work as the plan says
@@ -27,7 +28,7 @@ import { BIOMES } from '../../config/biomeTerrain.js';
 export function fishFindings({ tokens = {}, items = {} } = {}) {
     const out = [];
     const nameOf = (id) => items?.[id]?.name || id;
-    const listOf = (ids) => (ids.length < 2 ? ids.map(nameOf).join('') : `${ids.slice(0, -1).map(nameOf).join(', ')} and ${nameOf(ids[ids.length - 1])}`);
+    const listOf = (ids) => joinWords(ids.map(nameOf));
     // A retired fixed water is the spot audit's to name, and the game never loads it.
     const tokenList = Object.entries(tokens || {}).map(([key, def]) => ({ id: def?.id || key, def }))
         .filter(t => !RETIRED_WATER_TOKENS.includes(t.id));

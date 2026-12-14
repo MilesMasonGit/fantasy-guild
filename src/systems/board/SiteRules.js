@@ -4,6 +4,7 @@ import { getTokenType, standsNearOf, standsOnOf, tokenName } from '../../config/
 import { STANDS_ON_CHOICES, needsText } from '../atlas/TerrainMap.js';
 import { recipesForFoundation } from '../../config/registries/recipePoolRegistry.js';
 import { withArticle } from '../effects/toolNames.js';
+import { joinWords } from '../../utils/Formatters.js';
 import * as BoardState from './BoardState.js';
 import * as GroundRules from './GroundRules.js';
 import { reachRadius } from './nearby.js';
@@ -18,8 +19,7 @@ import { reachRadius } from './nearby.js';
 /** The sentence a spot with none of `typeIds` in reach is refused with: "Needs a Leyline or an Altar nearby." */
 function nearText(typeIds) {
     const names = typeIds.map(id => withArticle(tokenName(id)));
-    const list = names.length < 2 ? names[0] || 'a Token' : `${names.slice(0, -1).join(', ')} or ${names[names.length - 1]}`;
-    return `Needs ${list} nearby.`;
+    return `Needs ${joinWords(names, 'or') || 'a Token'} nearby.`;
 }
 
 /**

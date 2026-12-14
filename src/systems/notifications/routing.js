@@ -2,6 +2,7 @@ import { EventBus, UI_LISTENER } from '../core/EventBus.js';
 import { ENGINE_EVENTS, UI_EVENTS } from '../core/engineEvents.js';
 import { BOARD_EVENTS } from '../board/boardEvents.js';
 import { GameState } from '../../state/GameState.js';
+import { heroRecord } from '../hero/heroRecord.js';
 import { getItem } from '../../config/registries/itemRegistry.js';
 import { getTokenType } from '../../config/registries/tokenRegistry.js';
 import { isMajorMasteryLevel } from '../../config/registries/mastery.js';
@@ -36,10 +37,9 @@ import { COIN_ITEM_ID } from '../../config/registries/coinCosts.js';
 
 const itemName = (itemId) => getItem(itemId)?.name || itemId;
 const itemSprite = (itemId) => (itemId ? { kind: 'item', id: itemId } : null);
-const heroOf = (heroId) => (GameState.heroes || []).find(h => h?.id === heroId) || null;
 
 function heroSprite(heroId) {
-    const path = resolveSpritePath(heroOf(heroId)?.spriteId);
+    const path = resolveSpritePath(heroRecord(heroId)?.spriteId);
     return path ? { kind: 'src', src: path.startsWith('/') ? path : `/${path}` } : null;
 }
 
@@ -114,7 +114,7 @@ export const ROUTES = [
         event: ENGINE_EVENTS.HERO_RECRUITED, to: 'banner:hero',
         handle: ({ heroId, name } = {}) => Banners.push({
             kind: 'hero',
-            parts: { heroes: [name || heroOf(heroId)?.name || 'A hero'] },
+            parts: { heroes: [name || heroRecord(heroId)?.name || 'A hero'] },
             sprite: heroSprite(heroId),
             subjects: heroId ? [{ type: 'hero', id: heroId }] : []
         })
@@ -145,7 +145,7 @@ export const ROUTES = [
         event: BOARD_EVENTS.HERO_DEFEATED, to: 'banner:knockout',
         // A hero who fled under Valiant lost nothing: their own banner says Fled.
         handle: ({ heroId, heroName, lost = [], fled = false } = {}) => {
-            const heroes = [heroName || heroOf(heroId)?.name || 'Your hero'];
+            const heroes = [heroName || heroRecord(heroId)?.name || 'Your hero'];
             Banners.push({
                 kind: fled ? 'fled' : 'knockout',
                 parts: fled ? { heroes } : { heroes, lost: Array.isArray(lost) ? lost : [] },

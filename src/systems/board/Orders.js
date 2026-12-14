@@ -2,7 +2,6 @@
 
 import { EventBus } from '../core/EventBus.js';
 import { ENGINE_EVENTS } from '../core/engineEvents.js';
-import { GameState } from '../../state/GameState.js';
 import { t } from '../../i18n/index.js';
 import { countdownText, joinWords } from '../../utils/Formatters.js';
 import { clampToMat } from '../../config/matGeometry.js';
@@ -19,6 +18,7 @@ import { workConfigOf } from './StationRecipe.js';
 import { levelNeed, heroLevel } from '../core/levelNeed.js';
 import { isEnemyDef } from '../../config/registries/enemyProfile.js';
 import { isSummoned } from '../hero/summoned.js';
+import { heroRecord } from '../hero/heroRecord.js';
 
 /**
  * A hero dropped on the mat (`dropOnMat`, from the figure, the flag or the roster tab) gets an
@@ -37,12 +37,9 @@ import { isSummoned } from '../hero/summoned.js';
  * said over), so `dropOnMat.announce` can say it where it was aimed.
  */
 
-/** A hero's record, or null. Read straight from state, never rehydrated. */
-const heroOf = (heroId) => (GameState.state?.heroes || []).find(h => h?.id === heroId) || null;
-
 /** A healing hero's record, or null. */
 function woundedHero(heroId) {
-    const hero = heroOf(heroId);
+    const hero = heroRecord(heroId);
     return hero && hero.status === 'wounded' ? hero : null;
 }
 
@@ -52,7 +49,7 @@ function woundedHero(heroId) {
  * reach (`Flags.orderToken`'s `refusedOn`), or the camp's own skill.
  */
 export function refusalWords(heroId, instance, reason) {
-    const summoned = summonedRefusal(heroOf(heroId), instance, reason);
+    const summoned = summonedRefusal(heroRecord(heroId), instance, reason);
     if (summoned) return { text: summoned, icons: [] };
     const def = getTokenType(instance?.typeId);
     const skillId = def ? (Camps.campOf(def)?.skill || workConfigOf(def, instance)?.skill) : null;
@@ -65,7 +62,7 @@ export function refusalWords(heroId, instance, reason) {
         }
         case ALERT.ACCESS: {
             const level = workConfigOf(def, instance)?.skillRequired || 1;
-            return skillId ? levelNeed(skillId, level, heroLevel(heroOf(heroId), skillId)) : plain(t('orders.nothing'));
+            return skillId ? levelNeed(skillId, level, heroLevel(heroRecord(heroId), skillId)) : plain(t('orders.nothing'));
         }
         case ALERT.UNSKILLED: return plain(skill ? t('orders.needs', { what: skill }) : t('orders.nothing'));
         default: return plain(t('orders.nothing'));

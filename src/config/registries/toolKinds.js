@@ -5,6 +5,7 @@
 // Pure: its one import (`catchPools.js`) is pure too, so both sides can load it.
 
 import { hasCatchPools, catchToolKinds } from './catchPools.js';
+import { joinWords } from '../../utils/Formatters.js';
 
 /**
  * A gathering tool is an item a hero carries in one hand: `tool: { kind, tier, starter? }` on the
@@ -150,8 +151,7 @@ export function toolNeedPhrase(need, items = {}) {
     if (!need) return '';
     // Water: any of its kinds, by name ("Fishing Rod or Fishing Net").
     if (Array.isArray(need.kinds) && need.kinds.length) {
-        const labels = need.kinds.map(toolKindLabel);
-        return labels.length < 2 ? labels[0] : `${labels.slice(0, -1).join(', ')} or ${labels[labels.length - 1]}`;
+        return joinWords(need.kinds.map(toolKindLabel), 'or');
     }
     const label = toolKindLabel(need.kind);
     if (!(need.minTier > 1)) return label;
