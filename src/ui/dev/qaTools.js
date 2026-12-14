@@ -164,7 +164,7 @@ export function spawnParty() {
 
 /** Every hero's skills up by `n` levels. @returns {number} heroes raised */
 export function levelAllHeroes(n) {
-    const heroes = guildHeroes(HeroManager.getAllHeroes()).filter(h => !h.isVillager);
+    const heroes = guildHeroes(HeroManager.getAllHeroes());
     for (const hero of heroes) raiseSkills(hero, n);
     return heroes.length;
 }

@@ -29,7 +29,7 @@ import { roundByChance, WHOLE_EPSILON } from '../../utils/RNG.js';
 import { MAX_TICK_DELTA_MS } from '../../config/loopConstants.js';
 import { isSummoned } from '../hero/summoned.js';
 
-/** A hero's level in one skill, as saved; 0 when they hold none of it (a villager). */
+/** A hero's level in one skill, as saved; 0 when they hold none of it. */
 function skillLevelOf(hero, skillId) {
     const s = hero?.skills?.[skillId];
     if (!s) return 0;

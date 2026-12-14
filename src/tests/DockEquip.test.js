@@ -52,8 +52,8 @@ describe('equip bubbles: the words', () => {
     it('any other refusal keeps the engine\'s reason, ending in a full stop', () => {
         expect(equipRefusalText('tool_iron_woodaxe', 'No free slot in the loadout', world))
             .toBe("Can't equip Iron Woodaxe. No free slot in the loadout.");
-        expect(equipRefusalText('tool_iron_woodaxe', 'Villagers cannot equip items.', world))
-            .toBe("Can't equip Iron Woodaxe. Villagers cannot equip items.");
+        expect(equipRefusalText('tool_iron_woodaxe', 'Summoned workers wear nothing.', world))
+            .toBe("Can't equip Iron Woodaxe. Summoned workers wear nothing.");
     });
 
     it('the skill icon goes where the level writer put it in the reason, never in an item named after it', () => {

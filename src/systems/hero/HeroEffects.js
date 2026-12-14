@@ -184,7 +184,7 @@ export function loadoutStatements(hero) {
  * back only while everything it was built from still reads the same, checked on every call
  * ({@link stillStands}): each slot's item, that item's definition and whether the slot lends
  * (`slotBacked`: a copy held, or a Bank holding one), the levels the perks and the items'
- * requirements read, the perk tables, every library entry expanded, and the villager mark. So it is
+ * requirements read, the perk tables and every library entry expanded. So it is
  * exactly as fresh as expanding every time, whoever made the change (the equip rules, a level-up, a
  * load, a dev button or a test writing the state straight), and nothing has to remember to say so.
  * The Bank is read as `slotBacked` reads it, for the slots alone, so loot coming in keeps the answer.
@@ -227,7 +227,6 @@ function keepLoadout(hero) {
     Object.freeze(statements);
 
     return {
-        villager: hero.isVillager,
         summonDef: summonDefOf(hero),
         slots, defs, backed,
         skillIds, skillRecords, skillLevels: skillRecords.map(levelField),
@@ -239,7 +238,6 @@ function keepLoadout(hero) {
 
 /** Whether everything a kept loadout was built from still reads the same. */
 function stillStands(entry, hero) {
-    if (hero.isVillager !== entry.villager) return false;
     if (summonDefOf(hero) !== entry.summonDef) return false;
 
     const grid = getGrid(hero);

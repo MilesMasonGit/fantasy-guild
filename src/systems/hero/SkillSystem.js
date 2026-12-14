@@ -64,7 +64,7 @@ export function addXP(heroId, skillId, amount) {
         return { success: false, error: 'HERO_NOT_FOUND' };
     }
 
-    // A villager's or a Summoned worker's skills are fixed.
+    // A Summoned worker's skills are fixed.
     if (hasFixedSkills(hero)) {
         return { success: false, error: 'FIXED_SKILLS' };
     }
@@ -155,7 +155,7 @@ function announceLevelUps(hero, skillId, oldLevel, newLevel, extra = null) {
  * @param {string} heroId
  * @param {number} amount whole XP
  * @returns {Array<{ skillId: string, skillName: string, oldLevel: number, newLevel: number }>|null}
- *   the skills that gained a level, or null when the hero gained nothing (no such hero, a villager, a
+ *   the skills that gained a level, or null when the hero gained nothing (no such hero, a
  *   Summoned worker)
  */
 export function giveXpInEverySkill(heroId, amount) {

@@ -24,7 +24,7 @@ import { roundByChance } from '../../utils/RNG.js';
  *   through here. It takes no XP bonus of its own: the share is of what the earner was given.
  * * **Whole XP**: a share's fraction is paid by chance (`roundByChance`), so 20 % of 3 XP pays 1
  *   three times in five; a whole share draws nothing.
- * * **Summoned workers** gain no XP (`hasFixedSkills`, a villager's too): one earns none to share,
+ * * **Summoned workers** gain no XP (`hasFixedSkills`): one earns none to share,
  *   and is given no share, its draw not made.
  *
  * Read off the Tokens' own rules (`TileModifiers`' per-Token aggregators: a shrine's reach), never

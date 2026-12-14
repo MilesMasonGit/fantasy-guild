@@ -165,14 +165,6 @@ describe('a rank bought gives every hero on the roster XP in every skill, once',
         expect(hero.hp.max).toBe(10 + levelFromXp(TOTALS[2]));
         expect(hero.hp.current).toBe(5);
     });
-
-    it('leaves a villager alone', () => {
-        const villager = GameState.heroes[2];
-        villager.isVillager = true;
-        const before = sheet()[villager.id];
-        expect(GuildUpgradeManager.purchase('xp_all').success).toBe(true);
-        expect(sheet()[villager.id]).toEqual(before);
-    });
 });
 
 describe('several ranks at once give what as many single buys give', () => {

@@ -16,9 +16,6 @@ export function canHeroEquip(heroId, itemId) {
     const hero = HeroManager.getHero(heroId);
     if (!hero) return { canEquip: false, reason: t('equipment.notFound') };
 
-    if (hero.isVillager) {
-        return { canEquip: false, reason: t('equipment.villager') };
-    }
     if (isSummoned(hero)) {
         return { canEquip: false, reason: t('equipment.summoned') };
     }

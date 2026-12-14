@@ -260,7 +260,7 @@ describe('levels: a perk or a gear requirement reached shows on the next read', 
         expect(ids(HeroEffects.loadoutStatements(hero))).toEqual(['lk_fx_rush']);
     });
 
-    it('a level written straight, and a villager, who holds no perk', () => {
+    it('a level written straight', () => {
         hero.skills.forestry.level = 9;
         expect(ids(HeroEffects.loadoutStatements(hero))).toEqual([]);
         hero.skills.forestry.level = 10;
@@ -269,8 +269,6 @@ describe('levels: a perk or a gear requirement reached shows on the next read', 
         expect(ids(HeroEffects.loadoutStatements(hero))).toEqual([]);
         hero.skills = { ...hero.skills, forestry: { level: 12, xp: 0 } };
         expect(ids(HeroEffects.loadoutStatements(hero))).toEqual(['lk_fx_rush']);
-        hero.isVillager = true;
-        expect(ids(HeroEffects.loadoutStatements(hero))).toEqual([]);
     });
 
     it('gear lends from the level its wearer meets it', () => {
@@ -321,7 +319,7 @@ describe('the kept answer is always the answer read afresh', () => {
         for (const id of items) InventoryManager.addItem(id, 3);
         const roll = (n) => Math.floor(Math.random() * n);
         for (let i = 0; i < 400; i++) {
-            const kind = roll(7);
+            const kind = roll(6);
             const id = items[roll(items.length)];
             if (kind === 0) EquipmentManager.equipItem(hero.id, id);
             else if (kind === 1) EquipmentManager.unequipItem(hero.id, roll(9));
@@ -329,7 +327,6 @@ describe('the kept answer is always the answer read afresh', () => {
             else if (kind === 3) InventoryManager.removeItem(id, Math.min(InventoryManager.getItemCount(id), 1 + roll(2)));
             else if (kind === 4) hero.skills[roll(2) ? 'forestry' : 'melee'].level = 1 + roll(30);
             else if (kind === 5) hero.equipment[roll(9)] = roll(3) ? id : null;
-            else if (kind === 6) hero.isVillager = roll(4) === 0;
             expect(HeroEffects.loadoutStatements(hero)).toEqual(fresh(hero));
         }
     });

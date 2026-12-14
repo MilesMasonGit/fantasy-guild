@@ -13,11 +13,11 @@ export function isSummoned(hero) {
 }
 
 /**
- * Whether a record's skills never move: a Summoned worker, or a villager (an older record kind).
+ * Whether a record's skills never move: a Summoned worker.
  * Such a record gains no XP, holds no perks and keeps the skill sheet it has.
  */
 export function hasFixedSkills(hero) {
-    return !!hero && (!!hero.isVillager || isSummoned(hero));
+    return isSummoned(hero);
 }
 
 /** The guild's heroes among `records`: every one that is not a Summoned worker. */

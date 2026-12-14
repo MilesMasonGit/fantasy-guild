@@ -59,7 +59,7 @@ function newGame() {
 /** A hero at every level the price of `cell` asks, its items in the Bank and its coins in the purse. */
 function meet(cell) {
     GameState.state.progress.rosterLimit = 4;
-    const hero = HeroManager.getAllHeroes().find(h => !h.isVillager) || HeroManager.addHero(generateHero());
+    const hero = HeroManager.getAllHeroes()[0] || HeroManager.addHero(generateHero());
     for (const { skill, level } of cell.requires.skills) {
         const xp = hero.skills[skill]?.xp || 0;
         if (xp < xpForLevel(level)) addXP(hero.id, skill, xpForLevel(level) - xp);
