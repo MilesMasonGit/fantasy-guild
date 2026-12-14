@@ -25,10 +25,7 @@ export function findChrome() {
     return found;
 }
 
-// ---------------------------------------------------------------------------
-// Cleanup: one registry, run once, on every way out of the process
-// ---------------------------------------------------------------------------
-
+// Cleanup: one registry, run once, on every way out of the process.
 const cleanups = new Set();
 let exiting = false;
 
@@ -90,10 +87,6 @@ The process that started this bench (${gone.name}, ${gone.pid}) has ended: stopp
         process.exit(3);
     });
 }
-
-// ---------------------------------------------------------------------------
-// The protocol connection
-// ---------------------------------------------------------------------------
 
 export class Cdp {
     constructor(ws) {
@@ -162,10 +155,6 @@ export class Cdp {
         try { this.ws.close(); } catch { /* already closed */ }
     }
 }
-
-// ---------------------------------------------------------------------------
-// A page (one tab, attached with a flat session)
-// ---------------------------------------------------------------------------
 
 export class Page {
     constructor(cdp, targetId, sessionId) {
@@ -261,13 +250,9 @@ export class Page {
     }
 }
 
-// ---------------------------------------------------------------------------
-// The browser
-// ---------------------------------------------------------------------------
-
 /**
- * Launch headless Chrome. GPU stays ON: round 3 measured with the real GPU, and the graphics
- * process was the S2 bottleneck, so a software-rendered number would measure something else.
+ * Launch headless Chrome. GPU stays ON: the baselines are measured with the real GPU, and the
+ * graphics process is S2's bottleneck, so a software-rendered number would measure something else.
  * `dpr`: device pixels a CSS pixel in every page (1.25 is Windows' 125 %): the window is `width`
  * × `height` CSS px, so `dpr` times that in device pixels, and screenshots come in device pixels.
  * @returns {Promise<{ cdp: Cdp, newPage: () => Promise<Page>, info: object, close: () => Promise<object> }>}

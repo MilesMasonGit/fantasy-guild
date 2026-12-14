@@ -83,7 +83,7 @@ const SHIPPED = Object.freeze({
     wearFringe: 0.12,
     wearMiddle: 0,          // more wear toward the mat's middle and less at its edges, the total the same
     // The generated ground: clumps, mounds, blades, kinds of ground in zones, earth, the sea's foam and waves.
-    grassOn: 1,             // off, the old sheets
+    grassOn: 1,             // off, the sheet looks
     grassStrokes: 1,        // multiplies every kind's blade strokes
     grassZoneScale: 1,      // multiplies how big the zones of each kind of grass are
     grassTall: 0.23,        // the meadow's tall grass, or the forest's ferns, as a share of the grass

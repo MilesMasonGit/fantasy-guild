@@ -17,7 +17,7 @@ export const DRAW_SWITCHES = [
 export const SCENE_IDS = ['S1', 'S2', 'S3', 'bank', 'shop', 'notify', 'loot', 'inspect'];
 
 /**
- * Scenes run only when `--only` names them: S2's mix filled to a Token cap (brief 60), S2 with
+ * Scenes run only when `--only` names them: S2's mix filled to a Token cap, S2 with
  * the Guild Hall open, where the tutorial's beacons show, S2 with the Atlas opened and closed
  * over and over (the Atlas's cost), S2 with the Guild Hall opened and closed over and over (the
  * camera glide's cost), the title at rest with no save open (no stress board), and cap128 with
@@ -114,7 +114,7 @@ export function parseArgs(argv) {
         if (bad.length) throw new Error(`unknown scene ${bad.join(', ')}; known: ${ids.join(', ')}, and ${ENVELOPE_SCENE_NAMES}`);
         args.only = args.only.map(s => ids.find(id => id.toLowerCase() === s.toLowerCase()) || s.toLowerCase());
     }
-    // The cost table is one condition: the plan's "perf build, 1×" unless --cpu says otherwise.
+    // The cost table is one condition: the perf build at 1×, unless --cpu says otherwise.
     if (args.switches && !args.cpuGiven) args.cpus = [1];
     if (args.quick && !args.only) args.only = ['S2'];
     // One window per scene is fine for reading; a baseline and a gate want medians.
@@ -141,7 +141,7 @@ export const ASK_SHARE = 0.8;
 
 /**
  * The slowdown asked of Chrome and the one the delivered slowdown is judged against, for one
- * `--cpu` entry. With `--slowdown-target` the entry is the rate asked (as before); otherwise it is
+ * `--cpu` entry. With `--slowdown-target` the entry is the rate asked; otherwise it is
  * the target and the rate asked is `--ask`, or target × 0.8. 1× is never throttled.
  */
 export function cpuPlan(cpu, args) {
@@ -373,10 +373,6 @@ export function round(v, places = 3) {
     const f = 10 ** places;
     return Math.round(v * f) / f;
 }
-
-// ---------------------------------------------------------------------------
-// Tables
-// ---------------------------------------------------------------------------
 
 const fmt = (v, d = 1) => (Number.isFinite(v) ? v.toFixed(d) : '—');
 

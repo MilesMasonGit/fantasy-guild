@@ -9,7 +9,7 @@ export function installDragKit() {
     const kit = {};
     window.__dragKit = kit;
 
-    // ---- Frame timing: every frame's interval (rAF to rAF), kept for the last ~25 s ----
+    // Frame timing: every frame's interval (rAF to rAF), kept for the last ~25 s.
     // A stall anywhere on the main thread (a React commit, a forced layout) delays the next
     // animation frame, so it shows here as one long interval: what the player sees as a hitch.
     const RING = 4096;
@@ -46,7 +46,7 @@ export function installDragKit() {
     // How long after the release counts as the drop: the drop's commits and the landing.
     const DROP_TAIL_MS = 300;
 
-    // ---- Pickup probe: press time, the move that crossed the 8 px threshold, drag start ----
+    // Pickup probe: press time, the move that crossed the 8 px threshold, drag start.
     const probe = { downAt: null, downPt: null, downOn: null, activateAt: null, startAt: null, upAt: null, carryEndAt: null, notes: [], sounds: [] };
     kit.probe = probe;
     window.addEventListener('pointerdown', (e) => {
@@ -133,7 +133,7 @@ export function installDragKit() {
         return 'something unidentified';
     };
 
-    // ---- Naming what is under the pointer ----
+    // Naming what is under the pointer.
     const IDENT = ['data-token-id', 'data-board-hero', 'data-flag', 'data-flag-gear', 'data-dock-hero', 'data-shop-row',
         'data-ring-row', 'data-ring', 'data-callouts', 'data-callout', 'data-hero-bubbles',
         'data-banner', 'data-hero-banners', 'data-hero-banner-layer', 'data-banners',
@@ -214,7 +214,6 @@ export function installDragKit() {
             return `${el.getAttribute('data-dnd-droppable-id')}${seen ? '' : ' (invisible)'}`;
         });
 
-    // ---- Geometry ----
     const matEl = () => document.querySelector('[data-board-origin]');
     kit.matToScreen = (p) => {
         const el = matEl();
@@ -254,7 +253,7 @@ export function installDragKit() {
      * Whether the mat, or something on it, is what the browser hits all over where a flag planted
      * at `sp` stands, and nothing of the screen's own furniture over it: the hero bar's level-up
      * bubbles reach up over the mat's bottom edge and stay until clicked. What stands on the mat
-     * (a Token, a hero) is the flag kind's own press rules' to judge, as it always was.
+     * (a Token, a hero) is the flag kind's own press rules' to judge.
      */
     const matOnTopForAFlag = (sp) => {
         const mat = matEl();
@@ -270,15 +269,15 @@ export function installDragKit() {
      * of every open drawer (a drop over a drawer is a cancel by design) and off every Token's body.
      * ⚠️ Off the body as the drop reads it (`Flags.tokenAtPoint` at the whole pixel the release
      * lands on), not by clearance alone: clearance counts from Token centres, and S2's Guild Hall
-     * is a 2×2 whose art circle lies inside the empty ring around it, so the best-cleared point was
+     * is a 2×2 whose art circle lies inside the empty ring around it, so the best-cleared point is
      * often on the Hall, where a hero let go is sent home instead of given a spot.
      * ⚠️ The mat on top where the flag will stand (`matOnTopForAFlag`): the flag kind drags the one
      * flag it can press (every other has faded once its hero arrived), so a flag let go under the
-     * hero bar's bubbles left it none, and every later flag drag of the pass was skipped.
+     * hero bar's bubbles would leave it none, and every later flag drag of the pass would be skipped.
      * `fits(screenPoint)`: for a drop that puts a Token down, whether the game has room for it there
      * ({@link landsNear}); a point it turns down is passed over. Clearance alone cannot say: it counts
-     * from Token centres, and how much room a Token needs is the game's (every Token 128 u apart
-     * since T-722, a Foundation as much as its largest build).
+     * from Token centres, and how much room a Token needs is the game's (every Token 128 u apart, a
+     * Foundation as much as its largest build).
      */
     kit.freeSpot = (fits = null) => {
         const el = matEl();
@@ -340,8 +339,8 @@ export function installDragKit() {
      * A Token kind's drop passes when it lands within `LAND_WITHIN` of the aim (`kit.check`). An aim
      * is taken only where the game has room for the Token that close, with a margin for the whole
      * pixel the release lands on: a drop at an aim with no room is refused, or lands at the drag's
-     * last legal spot, by design (FP-46, brief 1020 H1), which says nothing about dragging. A build
-     * that cannot be asked (`roomAt` null) is aimed as before.
+     * last legal spot, by design, which says nothing about dragging. A build that cannot be asked
+     * (`roomAt` null) is aimed without it.
      */
     const LAND_WITHIN = 150;
     const landsNear = (room) => room == null || (room.fits && room.nudge <= LAND_WITHIN - 10);
@@ -355,7 +354,6 @@ export function installDragKit() {
     const pickRandom = (list) => list[Math.floor(Math.random() * list.length)];
     const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
-    // ---- Set-up ----
     kit.ensureShopFunds = () => {
         const rows = G.Shop.catalogue?.() || [];
         const typeIds = [];
@@ -401,7 +399,7 @@ export function installDragKit() {
         (hero?.equipment || []).forEach((item, slot) => { if (item) G.EquipmentManager.unequipItem(heroId, slot); });
     };
 
-    // ---- Pickers: a source to press, a target to drop on, and what should be true after ----
+    // Pickers: a source to press, a target to drop on, and what should be true after.
     // A fixed Token (a fixture, a landmark, a planted Sapling and what it grows into, a Stays where
     // it stands type) is passed over. Since every Token moves it could be dragged, but builds before
     // that refused it, so an A/B against one picks the same drags only if neither side picks it. A
@@ -414,7 +412,7 @@ export function installDragKit() {
         return el && !el.hasAttribute('data-guild-hall') && !t.quest?.tutorial && !G.BoardPlacement.isPermanentToken(t.typeId, t)
             && !isFixed(t, el) && !G.BoardCombat?.getFight?.(t.id);
     });
-    // ---- Where the game gives a press: the bench's own copy of the rules, read from the page ----
+    // Where the game gives a press: the bench's own copy of the rules, read from the page.
     // A flag's cloth inside its drawn box, as shares of its size (`MARKER_CLOTH`, `flagGeometry.js`).
     const CLOTH = { left: 2 / 12, top: 2 / 12, right: 10 / 12, bottom: 10 / 12 };
     const zOf = (el) => Number(el?.style?.zIndex) || 0;
@@ -496,7 +494,7 @@ export function installDragKit() {
      * Where each walking hero's figure will pass: its box now, slid along to where it is going (its
      * flag's point, or the Token its flag is on). ⚠️ Every flag drag sends a hero walking across the
      * mat, and the next drag presses another hero's flag while it walks: a press point clear of the
-     * figure at the pick was taken by it at the press (2 of 38 on 2026-11-23).
+     * figure at the pick can be taken by it at the press.
      */
     const walkingSweeps = () => {
         const out = [];
@@ -560,7 +558,7 @@ export function installDragKit() {
         }
         return { x: Math.round(c.x), y: Math.round(c.y), bare: false };
     };
-    // ---- What decides a press on a flag, read at a point: for telling a game fault from a scene ----
+    // What decides a press on a flag, read at a point: for telling a game fault from a scene.
     // that changed between the pick and the press (a hero walking in, a Token arriving).
     const sheetAlpha = new Map();
     const alphaOf = (img) => {
@@ -785,7 +783,7 @@ export function installDragKit() {
         }
     };
 
-    // ---- Checks: did the game state change as intended? ----
+    // Checks: did the game state change as intended?
     kit.check = (e) => {
         switch (e.kind) {
             case 'flag': {
@@ -804,8 +802,7 @@ export function installDragKit() {
                 const ok = moved && d <= LAND_WITHIN;
                 // ⚠️ Set-up for the next drags: the Token goes back where it was. A spawner counts
                 // its family within its reach, so a tree or rock moved away is replaced, and the
-                // mat filled up over the run (103 Tokens to 159 on 2026-11-23): no room left for
-                // the Shop's drops, which the game refused.
+                // mat would fill up over the run, leaving no room for the Shop's drops.
                 if (moved) G.BoardPlacement.moveTokenTo(e.id, e.before);
                 return { ok, detail: ok ? `landed ${Math.round(d)} u from the aim` : moved ? `landed ${Math.round(d)} u from the aim` : 'the Token did not move' };
             }
@@ -833,7 +830,7 @@ export function installDragKit() {
         }
     };
 
-    // ---- The overlay pass: speech bubbles over every hero, again and again ----
+    // The overlay pass: speech bubbles over every hero, again and again.
     const heroBannersUp = () => document.querySelectorAll('[data-hero-banners] button[data-banner]').length;
     kit.startOverlays = () => {
         kit.stopOverlays();
@@ -846,8 +843,8 @@ export function installDragKit() {
             // ⚠️ Set-up, as a player clicking them away: the banners these level-ups raised over the
             // mat go at once. A level-up's unlocks rise as banners above their hero and take presses
             // until they sink, by design, and each burst raises them again: eight heroes' columns
-            // stood over 60 % of the mat for the whole pass, and the flag and Token kinds skipped
-            // most drags (2026-12-10). The level-up over every hero and the hero bar's bubbles stay.
+            // would stand over most of the mat for the whole pass, and the flag and Token kinds would
+            // skip most drags. The level-up over every hero and the hero bar's bubbles stay.
             // A banner the burst did not raise or raise again (a fight lost, a real level-up) stays.
             for (const b of G.Banners?.getAll?.() || []) {
                 if (b.heroId != null && !before.has(b)) G.Banners.dismiss(b.id);

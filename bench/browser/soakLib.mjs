@@ -5,10 +5,6 @@
 import { median } from '../lib/stats.mjs';
 import { SCENE_IDS, EXTRA_SCENE_IDS, ENVELOPE_SCENE, ENVELOPE_SCENE_NAMES, EXIT } from './drawLib.mjs';
 
-// ---------------------------------------------------------------------------
-// The thresholds
-// ---------------------------------------------------------------------------
-
 /**
  * What a soak judges, and where it fails. Slopes are per minute, fitted by least squares over the
  * visible samples after the warm-up (the hidden phase's samples are left out of the fit, but a
@@ -102,10 +98,6 @@ export const CDP_METRICS = [
 
 export { EXIT };
 
-// ---------------------------------------------------------------------------
-// Options
-// ---------------------------------------------------------------------------
-
 export const DEFAULTS = { scene: 'cap128', minutes: 30, every: 60, hidden: 5, settle: 60 };
 
 /** The warm-up left out of the fit, in minutes: a tenth of the run, at most 5. */
@@ -159,10 +151,6 @@ export function sceneId(value) {
     throw new Error(`unknown scene ${value}; known: ${ids.join(', ')}, and ${ENVELOPE_SCENE_NAMES}`);
 }
 
-// ---------------------------------------------------------------------------
-// The timeline
-// ---------------------------------------------------------------------------
-
 /**
  * The run as a list of steps, in seconds from the first sample: a sample every `every` seconds and
  * at the end, the page hidden in the middle for `hidden` minutes (snapped to the sample grid, with
@@ -208,10 +196,6 @@ export function soakPlan({ minutes, every, hidden = 0, warmup = 0 }) {
     if (lastHidden) lastHidden.snapshot = 'hidden';
     return { totalS, hiddenStartS: hs, hiddenEndS: he, warmupS: warmup * 60, steps };
 }
-
-// ---------------------------------------------------------------------------
-// The fit and the verdicts
-// ---------------------------------------------------------------------------
 
 /**
  * Least-squares line through `points` ({x, y}, x in minutes): slope (y per minute), intercept,
@@ -300,10 +284,6 @@ export function analyse(samples, cfg = CONFIG) {
     }
     return out;
 }
-
-// ---------------------------------------------------------------------------
-// Intervals and the hidden phase
-// ---------------------------------------------------------------------------
 
 const delta = (a, b, k) => (Number.isFinite(a?.cdp?.[k]) && Number.isFinite(b?.cdp?.[k]) ? b.cdp[k] - a.cdp[k] : null);
 
@@ -415,10 +395,6 @@ export function hiddenCheck(samples, intervals, cfg = CONFIG) {
 
 const share = (a, b) => (Number.isFinite(a) && Number.isFinite(b) && b > 0 ? a / b : null);
 
-// ---------------------------------------------------------------------------
-// Baseline
-// ---------------------------------------------------------------------------
-
 /** What `--save-baseline` keeps: the settings, and per judged metric its slope and level. */
 export function baselineOf(analysis, args, meta = {}, rates = null) {
     const metrics = {};
@@ -491,10 +467,6 @@ export function compareToBaseline(analysis, args, baseline, cfg = CONFIG, rates 
     }
     return { comparable: true, notes, checks, regressed: checks.some((c) => c.verdict === 'REGRESSED') };
 }
-
-// ---------------------------------------------------------------------------
-// Text
-// ---------------------------------------------------------------------------
 
 export function round(v, places = 3) {
     if (v === null || v === undefined || !Number.isFinite(v)) return null;

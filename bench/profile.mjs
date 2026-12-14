@@ -1,5 +1,5 @@
 // The drawing profile (`npm run bench:profile`): WHERE a scene's frame time goes, for
-// ranking causes (brief 60). `bench:draw` says how much a frame costs; this says what in it.
+// ranking causes. `bench:draw` says how much a frame costs; this says what in it.
 //
 //   npm run bench:profile -- --scene=S2 --cpu=4       one scene, settled, then a trace and a CPU profile
 //   npm run bench:profile -- --scene=S3 --off=bubbles a draw switch off (as bench:draw --switches)
@@ -65,10 +65,7 @@ function parseArgs(argv) {
     return a;
 }
 
-// ---------------------------------------------------------------------------
-// Source maps (a minimal VLQ decoder: no packages)
-// ---------------------------------------------------------------------------
-
+// Source maps: a minimal VLQ decoder, so the bench needs no packages.
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 const B64I = new Int16Array(128).fill(-1);
 for (let i = 0; i < B64.length; i++) B64I[B64.charCodeAt(i)] = i;
@@ -134,10 +131,6 @@ function lookup(maps, url, line0, col0) {
     const s = segs[Math.max(0, best)];
     return { file: m.sources[s[1]], line: s[2] + 1 };
 }
-
-// ---------------------------------------------------------------------------
-// The trace
-// ---------------------------------------------------------------------------
 
 const TRACE_CATEGORIES = [
     '-*', 'devtools.timeline', 'disabled-by-default-devtools.timeline', 'disabled-by-default-devtools.timeline.frame',
@@ -394,10 +387,6 @@ function analyseTrace(events, maps, seconds) {
     };
 }
 
-// ---------------------------------------------------------------------------
-// Composited layers
-// ---------------------------------------------------------------------------
-
 /**
  * The page's composited layers right now, and why each exists (`LayerTree.compositingReasons`),
  * grouped by reason and by the element that owns the layer. More layers make every frame's
@@ -438,10 +427,6 @@ async function layerCensus(page) {
     const top = (m) => [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, 15).map(([what, n]) => ({ what, n }));
     return { count: layers.length, drawsContent: layers.filter(l => l.drawsContent).length, byReason: top(byReason), byElement: top(byElement) };
 }
-
-// ---------------------------------------------------------------------------
-// The CPU profile
-// ---------------------------------------------------------------------------
 
 async function cpuProfile(page, seconds) {
     await page.send('Profiler.enable');
@@ -485,8 +470,6 @@ function analyseProfile(profile, maps, top) {
         files: rows(byFile)
     };
 }
-
-// ---------------------------------------------------------------------------
 
 const f2 = (v) => (Number.isFinite(v) ? v.toFixed(2) : '—');
 const f1 = (v) => (Number.isFinite(v) ? v.toFixed(1) : '—');

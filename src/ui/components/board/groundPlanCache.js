@@ -3,10 +3,10 @@
 import { tuningTable } from './terrain/playmatTuning.js';
 
 /**
- * The mat unmounts while the Guild Hall or the World Map is shown, and the ground's plan went with
- * it: every return built it again, a long task in the frame the glide lands. One plan is kept here,
- * the last one built, and a ground plan asked for again on a mount takes it when the ground is the
- * same.
+ * The mat unmounts while the Guild Hall or the World Map is shown, and its ground plan with it;
+ * building it again on every return is a long task in the frame the glide lands. So one plan is kept
+ * here, the last one built, and a ground plan asked for again on a mount takes it when the ground is
+ * the same.
  *
  * ⚠️ "The same" is by content, never by object: `buildGroundPlan` reads its one argument and,
  * besides, only frozen registries, pure helpers and the look numbers (`playmatTuning`, whose table

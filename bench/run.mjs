@@ -3,7 +3,7 @@
 // Runs each scenario in a fresh Node process (bench/worker.mjs), a few times,
 // takes the median, prints a table and writes JSON to bench/results/.
 //
-//   npm run bench                       S1–S8 and C240, C256, default lengths
+//   npm run bench                       S1–S8, C240, C256, FS and SR, default lengths
 //   npm run bench -- --only=S2,S3       some scenarios
 //   npm run bench -- --compare          also compare with bench/baseline.json:
 //                                       the work first (fingerprints), then
@@ -64,7 +64,7 @@ const SCENARIOS = [
     { id: 'S8', file: 's8-catchup.mjs', name: 'Catch-up hour', profile: false, catchUp: true, timed: true },
     { id: 'S8L', file: 's8l-steps.mjs', name: 'Same hour, plain 1000 ms steps', profile: false, catchUp: true },
     { id: 'S8F', file: 's8f-ticks.mjs', name: 'Same hour, 100 ms ticks', profile: false, catchUp: true, repeats: 1 },
-    // S2's mix filled to the Token cap on the shipped mat (bench/scenarios/cap.mjs). C256's mat
+    // S2's mix filled to the Token cap on the cap mat (bench/scenarios/cap.mjs). C256's mat
     // fills before its cap, so its Forests and Quarries wait for room all run long; C240 sits at the edge.
     { id: 'C240', file: 'c240-cap.mjs', name: 'Cap 240, mat about full', profile: true },
     { id: 'C256', file: 'c256-cap.mjs', name: 'Cap 256, mat full first', profile: true },
@@ -87,10 +87,6 @@ const FIDELITY_FIELDS = ['bankItems', 'heroXp', 'cycles', 'depleted'];
 
 const EXIT = { OK: 0, SLOWER: 1, WORK_CHANGED: 2, BENCH_FAILED: 3 };
 
-// ---------------------------------------------------------------------------
-// Arguments
-// ---------------------------------------------------------------------------
-
 function parseArgs(argv) {
     const args = { repeats: 3, profile: true, compare: false, saveBaseline: false, long: false, cpuProf: false, injectSlowMs: 0, only: null, seed: 1, acceptWorkChange: null, events: false };
     for (const a of argv) {
@@ -106,7 +102,7 @@ function parseArgs(argv) {
             case 'cpu-prof': args.cpuProf = true; break;
             case 'inject-slow': args.injectSlowMs = Number(value) || 0; break;
             case 'seed': args.seed = Number(value) || 1; break;
-            // Let events land in the scenarios' play (brief 640). Off by default, so the
+            // Let events land in the scenarios' play. Off by default, so the
             // work the gate compares never moves with the events table.
             case 'events': args.events = true; break;
             case 'accept-work-change':
@@ -121,10 +117,6 @@ function parseArgs(argv) {
     }
     return args;
 }
-
-// ---------------------------------------------------------------------------
-// Running workers
-// ---------------------------------------------------------------------------
 
 function runWorker(scenario, mode, args, index) {
     fs.mkdirSync(resultsDir, { recursive: true });
@@ -161,7 +153,7 @@ function aggregateTicks(runs) {
     return tick;
 }
 
-/** S4: each kind of operation on its own (CR3-156), never one mixed "worst". */
+/** S4: each kind of operation on its own, never one mixed "worst". */
 function aggregateCustom(runs) {
     const c0 = runs[0].custom;
     return {
@@ -198,10 +190,6 @@ function sameWork(runs) {
     const prints = runs.map(r => JSON.stringify(r.fingerprint));
     return prints.every(p => p === prints[0]);
 }
-
-// ---------------------------------------------------------------------------
-// Output
-// ---------------------------------------------------------------------------
 
 const f = (v, d = 3) => (Number.isFinite(v) ? v.toFixed(d) : '—');
 
@@ -254,10 +242,6 @@ function printTable(rows) {
         if (r.errors?.length) console.log(`\n⚠ ${r.id} logged errors:\n  ${r.errors.join('\n  ')}`);
     }
 }
-
-// ---------------------------------------------------------------------------
-// Compare, part 1: the work (CR3-550)
-// ---------------------------------------------------------------------------
 
 /**
  * The options a scenario's work depends on. The seed changes every scenario's
@@ -336,15 +320,11 @@ function printWork(checks, baseline, accepted) {
     }
 }
 
-// ---------------------------------------------------------------------------
-// The catch-up gates (offline progress)
-// ---------------------------------------------------------------------------
-
 /**
  * Two checks between the S8 rows of this run, independent of the baseline:
  *  - identity: the catch-up (S8) ends exactly as the same 1000 ms steps through plain
  *    `runHandlers` (S8L): every fingerprint field, random draws included;
- *  - fidelity: what that hour produced (S8L) is within FIDELITY_TOLERANCE of today's 100 ms
+ *  - fidelity: what that hour produced (S8L) is within FIDELITY_TOLERANCE of the game's 100 ms
  *    ticks (S8F).
  * Either failing is WORK CHANGED (exit 2), and `--accept-work-change` never lets it through.
  * A check whose rows did not run (`--only`) is not checked.
@@ -405,10 +385,6 @@ function printCatchUpGates(gates) {
     }
 }
 
-// ---------------------------------------------------------------------------
-// Compare, part 2: the timings
-// ---------------------------------------------------------------------------
-
 /**
  * The numbers --compare checks, per scenario.
  *
@@ -451,10 +427,6 @@ function compareTiming(rows, baseline) {
     }
     return out;
 }
-
-// ---------------------------------------------------------------------------
-// Main
-// ---------------------------------------------------------------------------
 
 function gitInfo() {
     try {

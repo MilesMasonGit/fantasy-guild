@@ -1,4 +1,4 @@
-// bench:crisp's pixel kit for pictures that move or sit anywhere (brief 1080): is a picture drawn
+// bench:crisp's pixel kit for pictures that move or sit anywhere: is a picture drawn
 // pixel for texel, every texel the same whole number of DEVICE pixels, wherever it stands?
 //
 // Each picture judged is swapped, in place, for a coded picture of its own natural size: every

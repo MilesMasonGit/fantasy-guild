@@ -1,4 +1,4 @@
-// The ground's screen pass (terrain roadmap B3).
+// The ground's screen pass.
 //
 // Vitest `bench` in the node environment (bench/micro/vitest.config.mjs). Run alone with
 //   npx vitest bench --config bench/micro/vitest.config.mjs --run bench/micro/groundScreen.bench.js
@@ -6,7 +6,7 @@
 // The Forest + Coast dev Region's plan, resampled onto the screen's ground pixels at the fits that
 // matter: 0.74 (art step 1, the most pixels: about 1.09 M), 0.8 (about the bench's 1600 × 1000
 // window) and 1 (the plan's own grid). Sheets are flat stand-ins of the real size; the pass reads
-// them the same way. Its bar: 15 ms at 1×. Not the browser (T2 marks it there).
+// them the same way. Its bar: 15 ms at 1×. Not the browser (the page marks it there, `groundBuilds.js`).
 
 import { bench, describe } from 'vitest';
 import { budget } from '../../src/systems/atlas/Budget.js';

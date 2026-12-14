@@ -6,7 +6,7 @@
 //
 // Each setup says how to build its board (`build`, run inside the engine through Vite), what the
 // calculator is asked (`works`, for `chainRates`), and which items and skills to compare. `hall`
-// holds Guild Hall stars: a fixture sky (shipped content has none yet) and the ranks bought.
+// holds Guild Hall stars: a fixture sky and the ranks bought.
 
 const STEP = 160;
 

@@ -1,4 +1,4 @@
-// How long a long catch-up takes (offline progress, brief 40 O1).
+// How long a long catch-up takes (offline progress).
 //
 // Builds S2 (bench/scenarios/realistic.mjs) and drives the real engine through
 // `GameLoop.runHandlers(step)` for N game-hours, headless, with the bench's seeded randomness
@@ -6,13 +6,13 @@
 // totals, so two step sizes can be compared for speed AND for what the board produced.
 //
 //   node --expose-gc bench/catchup/time.mjs                      24 h at 1000 ms steps
-//   node --expose-gc bench/catchup/time.mjs --step=100           today's tick
+//   node --expose-gc bench/catchup/time.mjs --step=100           the game's tick
 //   node --expose-gc bench/catchup/time.mjs --hours=1,6,24 --step=500 --out=run.json
 //   node --expose-gc --cpu-prof --cpu-prof-dir=prof bench/catchup/time.mjs --hours=6
 //   node bench/catchup/time.mjs --listeners                     the engine's listeners per event
 //
 // ⚠️ Node runs the engine through Vite's SSR loader, about twice as slow as the shipped build in
-// a page (measured 2026-10-08): use `page.mjs` for "is it under 30 s", this for comparisons.
+// a page: use `page.mjs` for "is it under 30 s", this for comparisons.
 // ⚠️ For --cpu-prof, leave --cpu-prof-name unset: Node 24 profiles the module-loader thread too,
 // and a fixed name lets that idle profile overwrite the main thread's. Read the `.0.` file.
 

@@ -76,7 +76,7 @@ export function applyThreeBucket(base, { flat = [], multipliers = [], percentage
  * it puts nothing there.
  *
  * ⚠️ A bare entry (no `bucket`) counts in the flat bucket AND the percentage bucket: `query` reads it
- * as a flat, `collectPercentages` as a fraction. That is how the engine has always summed, so a
+ * as a flat, `collectPercentages` as a fraction. That is how the engine sums, so a
  * breakdown must count it twice too.
  */
 function flatShareOf(mod) {

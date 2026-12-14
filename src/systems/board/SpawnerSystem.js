@@ -24,7 +24,7 @@ import { ENGINE_EVENTS } from '../core/engineEvents.js';
  * Spawners.
  *
  * How it runs: it rides `TimedChanges.tick`, which `BoardRunner.tick(delta)` calls, advanced by the
- * tick's `delta` only, so a catch-up and the dev Advance fast-forward it with everything else.
+ * tick's `delta` only, so a catch-up fast-forwards it with everything else.
  * The spawner is one row of `TimedChanges.HANDLERS` (clock `spawnMs`, due at `intervalMs`). Its
  * `fire` is {@link spawnerTurn}, which returns the SAME instance when the turn is over (the clock
  * starts its next lap, and a big tick can take several turns) or null when held (the clock is held
@@ -453,7 +453,7 @@ export function spawnerStatus(instanceId) {
  * Whether `instance` is an **enemy camp at its cap** ({@link isEnemyCampType}), holding all it may
  * of its own. Its clock then stands at zero (`TimedChanges`' spawner row), so an enemy beaten in a
  * full camp comes back one whole interval later, never at once from time the camp spent full.
- * Forests, mines and every other spawner keep counting while full, as they always have.
+ * Forests, mines and every other spawner keep counting while full.
  */
 export function isFullEnemyCamp(instance, def) {
     if (!spawnerBlock(def) || !isEnemyCampType(instance.typeId)) return false;

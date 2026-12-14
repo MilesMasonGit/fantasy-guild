@@ -1,4 +1,4 @@
-// bench:crisp's moving cases (brief 1080): pictures judged texel by texel, in device pixels, while
+// bench:crisp's moving cases: pictures judged texel by texel, in device pixels, while
 // they move. They run on a new guild made by real clicks (the shipped mat, at the window's own fit),
 // in a tab of their own:
 //   rest        every picture on the mat at rest (Tokens, heroes, the ground and life canvases)
@@ -13,7 +13,7 @@
 //   pan-atlas   the Atlas dragged one device pixel a step
 //   pan-codex   the Encyclopedia's chart dragged one device pixel a step; `glide-codex` its glide
 //               onto a picked box
-// Each gives a count of faults the later phases of brief 1080 drive to zero: a picture drawn with a
+// Each gives a count of faults: a picture drawn with a
 // texel thin or thick (`uneven`: always a fault; a size that is not a whole number of device pixels
 // cannot be anything else) or resampled (`blended`: a fault where the same picture was drawn exact at
 // rest, since a translucent layer over a picture reads as a blend too).
@@ -158,7 +158,7 @@ export async function runMovingCases(chrome, url, { dpr = 1, sharp, verbose = fa
         // (the half included) on each axis, from four places, once with an animation sheet and once
         // with a still portrait. ⚠️ The sheet is what goes uneven: its frame is moved inside the box
         // by a transform of its own, and a box on a half device px puts the texel edges on the
-        // pixel centres (2026-12-03: rows of 1 and 3 px). The new guild's first hero is a portrait.
+        // pixel centres (rows of 1 and 3 px). The new guild's first hero is a portrait.
         if (want('spots')) {
             const spotRow = await spotsCase(page, sharp, dpr, fit, { judgeAll, log, verbose, keep, app: !!app });
             rows.push(spotRow);
@@ -320,7 +320,7 @@ export async function runMovingCases(chrome, url, { dpr = 1, sharp, verbose = fa
 }
 
 /**
- * The wiggle case (brief 1210 Q5): the first hero ordered onto a Redberry Bush (its farming sway,
+ * The wiggle case: the first hero ordered onto a Redberry Bush (its farming sway,
  * the finest art that wiggles) through the engine and the game run until the bush's hit loop is
  * live; in the app, whichever Token a hero already works. Its picture is coded and shot as fast as
  * shots come for 4 s, the game running (the hero swinging, chips flying): a shot is a fault when the

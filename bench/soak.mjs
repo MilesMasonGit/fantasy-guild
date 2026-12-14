@@ -58,10 +58,6 @@ function gitInfo() {
     }
 }
 
-// ---------------------------------------------------------------------------
-// The page's own counts
-// ---------------------------------------------------------------------------
-
 // Read in the page at every sample, before the forced GC (so what it allocates is collected).
 // The Perf HUD's window is reset here, so its frames and ticks are the interval's since the last
 // sample. ⚠️ An envelope scene's sampler keeps every 500 ms reading in page arrays; they are
@@ -121,10 +117,7 @@ const SAVE_PROBE = `(() => {
     } catch { return null; }
 })()`;
 
-// ---------------------------------------------------------------------------
-// Process memory (Windows): the page's renderer and the GPU process
-// ---------------------------------------------------------------------------
-
+// Process memory (Windows): the page's renderer and the GPU process.
 async function processIds(cdp) {
     try {
         const { processInfo } = await cdp.send('SystemInfo.getProcessInfo', {}, undefined, 15000);
@@ -175,8 +168,6 @@ function procSample(procs) {
     };
     return { renderer: sum(procs.renderer), gpu: sum(procs.gpu) };
 }
-
-// ---------------------------------------------------------------------------
 
 async function collectGarbage(page) {
     // Twice: the first collection's finalisers (Blink's DOM objects among them) let go of more,
@@ -325,7 +316,6 @@ async function main() {
         if (server) await server.close();
     }
 
-    // ---- Report ----
     const analysis = analyse(samples);
     const intervals = intervalsOf(samples);
     const hidden = hiddenCheck(samples, intervals);

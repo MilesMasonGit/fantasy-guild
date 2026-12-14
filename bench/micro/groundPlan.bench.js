@@ -1,4 +1,4 @@
-// The ground plan's build time (terrain roadmap B3).
+// The ground plan's build time.
 //
 // Vitest `bench` in the node environment (bench/micro/vitest.config.mjs). Run alone with
 //   npx vitest bench --config bench/micro/vitest.config.mjs --run bench/micro/groundPlan.bench.js
@@ -6,7 +6,8 @@
 // The plan of the Forest + Coast dev Region (the costliest of the three hybrids) on the shipped
 // mat, laid out the way settle lays it out (`layoutOptions`, the dev recipes, a Token cap of 128).
 // Its bar: 60 ms at 1×. The first build of a cold module is printed too: a travel builds once.
-// Not the browser, and not the screen pass (T2 measures both with performance marks).
+// Not the browser, and not the screen pass (the page measures both with performance marks,
+// `groundBuilds.js`).
 
 import { bench, describe } from 'vitest';
 import { budget } from '../../src/systems/atlas/Budget.js';

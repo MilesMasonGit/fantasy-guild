@@ -1,4 +1,4 @@
-// The Performance Envelope's boards (brief 90): the realistic mat at the base cap (`cap128`), with
+// The Performance Envelope's boards: the realistic mat at the base cap (`cap128`), with
 // one thing turned up at a time, so each design limit is measured on its own.
 //
 //   cap<N>      S2's mix filled to a Token cap of N (as `cap.mjs`, any N: cap64, cap160, cap192…;

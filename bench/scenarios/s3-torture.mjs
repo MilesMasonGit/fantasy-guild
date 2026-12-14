@@ -1,5 +1,5 @@
-// S3 — Torture. Plan §4.1: 8 heroes, 200 placed + 100 spawned, 20 enemies,
-// one board-reach aura. Target (plan §4.4): p99 ≤ 4 ms — degrade, don't cliff.
+// S3 — Torture: 8 heroes, 200 placed + 100 spawned, 20 enemies,
+// one board-reach aura. Target: p99 ≤ 4 ms — degrade, don't cliff.
 //
 // On the largest mat the Mat Tuner allows (20 steps at 0.8, 3200 × 2560 u): 200 placed
 // Tokens including the Hall and ONE board-reach aura, 5 Forests + 5 Quarries

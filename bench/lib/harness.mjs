@@ -3,7 +3,7 @@
 // Boots the real engine the way `EngineBootstrap` + `onSlotSelected` do (minus
 // React, the art preloader, autosave and the wall-clock loop), lets a scenario
 // build a board from runtime fixtures, and drives ticks synchronously through
-// `GameLoop.runHandlers(100)` — the entry point `DevTools.advanceTime` uses.
+// `GameLoop.runHandlers(100)` — the entry point the live loop and `CatchUp` use.
 
 import { EngineBootstrap } from '../../src/systems/core/EngineBootstrap.js';
 import { GameLoop } from '../../src/systems/core/GameLoop.js';
@@ -27,15 +27,11 @@ import { fingerprint } from './fingerprint.mjs';
 const now = () => performance.now();
 const TICK_MS = 100;
 
-// ---------------------------------------------------------------------------
-// Console and logger
-// ---------------------------------------------------------------------------
-
 /**
  * The shipped game is a production build, where `Logger` prints nothing
  * (`isDevelopment` is false). Under Vite's dev transform it would print every
  * debug line, which is not what a player's machine does — so the bench runs
- * the logger as production does, and counts the calls instead (CR3-030).
+ * the logger as production does, and counts the calls instead.
  *
  * `console.*` from engine code is swallowed (the content audit prints pages at
  * boot) and counted; the first few errors are kept for the report, because a
@@ -63,17 +59,13 @@ function productionLogger() {
     }
 }
 
-// ---------------------------------------------------------------------------
-// Boot
-// ---------------------------------------------------------------------------
-
 let engineReady = false;
 
 /**
  * Boot the engine once per process, then start a new game. Exported for the
  * micro-benchmarks, which boot the same way and start a new game per board.
  *
- * Events (brief 640) stay off, as the engine leaves them, unless `events` is
+ * Events stay off, as the engine leaves them, unless `events` is
  * true (`npm run bench -- --events`): content added to the events table must
  * never change the work the gate compares.
  */
@@ -111,10 +103,6 @@ export function announceReady() {
     EventBus.publish('inventory_updated');
 }
 
-// ---------------------------------------------------------------------------
-// Ticking
-// ---------------------------------------------------------------------------
-
 /** One engine tick of `TICK_MS` game time; the virtual wall clock moves with it. */
 function tickOnce() {
     globalThis.__bench.clock.advance(TICK_MS);
@@ -145,10 +133,6 @@ function injectSlow(ms) {
     }, 1000);
 }
 
-// ---------------------------------------------------------------------------
-// Heap
-// ---------------------------------------------------------------------------
-
 function heapMb() {
     if (typeof globalThis.gc === 'function') {
         globalThis.gc();
@@ -156,10 +140,6 @@ function heapMb() {
     }
     return process.memoryUsage().heapUsed / 1048576;
 }
-
-// ---------------------------------------------------------------------------
-// Profile pass: handlers, stages, events, probes
-// ---------------------------------------------------------------------------
 
 function makeProfiler() {
     const handlerMs = new Map();
@@ -230,10 +210,6 @@ function makeProfiler() {
     };
 }
 
-// ---------------------------------------------------------------------------
-// The work fingerprint lives in ./fingerprint.mjs (CR3-550)
-// ---------------------------------------------------------------------------
-
 /** Sizes of the runtime structures S6 watches for unbounded growth. */
 function structureSizes() {
     let listeners = 0;
@@ -248,10 +224,6 @@ function structureSizes() {
         stateJsonKb: Math.round(JSON.stringify(s).length / 1024)
     };
 }
-
-// ---------------------------------------------------------------------------
-// The entry point
-// ---------------------------------------------------------------------------
 
 /**
  * Every scenario's board is built here, so none of its heroes ever holds a shipped skill perk.
@@ -334,7 +306,7 @@ export async function run(opts) {
         result.tick = summarise(samples);
         result.heap = { beforeMb: heapBefore, afterMb: heapAfter, deltaMb: heapAfter - heapBefore, gcExposed: typeof globalThis.gc === 'function' };
         result.endCensus = fixtures.census();
-        // Logger calls during the measured ticks (CR3-030). The shipped build
+        // Logger calls during the measured ticks. The shipped build
         // prints none of them, but each call still builds its arguments.
         result.loggerPerTick = Object.fromEntries(Object.keys(loggerCounts)
             .map(k => [k, (loggerCounts[k] - loggerAt[k]) / plan.measure]));

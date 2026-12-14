@@ -1,7 +1,7 @@
-// S7 — Waiting for room (CR3-201, round 3 review R3). Z §4 Wave 3 step 4.
+// S7 — Waiting for room.
 //
 // Everything that has to wait for room on the mat re-runs its placement
-// search until room appears (R3 CR3-201). No other scenario but the cap boards
+// search until room appears. No other scenario but the cap boards
 // has anything waiting, so none of them can see that cost. This board has two:
 //
 //   * a Forest under its family cap with nowhere for a tree to land: once each
@@ -13,7 +13,7 @@
 //     to stand: `Foundations.hasRoomToBuild` → `forceSpot` every tick.
 //
 // The mat is the 8-step one, packed with placed passives on a 120 u lattice
-// (placed Tokens cannot be pushed by a spawn or a build, SP-68), with the
+// (placed Tokens cannot be pushed by a spawn or a build), with the
 // holes filled until not even a tree fits anywhere. The passives keep the rest
 // of the engine ticking (cycles, loot, the Bank) as background.
 //
@@ -34,7 +34,7 @@ const STEP = 120;
 const MARGIN = 64;
 
 registerTokenTypes({
-    /** A Foundation (Token Lifecycle 6.1) that builds the 2×2 station below. */
+    /** A Foundation that builds the 2×2 station below. */
     bench_foundation: {
         id: 'bench_foundation', name: 'Bench Foundation', rarity: 'common', theme: 'fixture', uses: 1,
         sprite: 's_industry', foundation: { kind: 'bench_stone', skill: 'construction' }
@@ -65,8 +65,8 @@ export default {
     build({ fixtures, setMatTuning }) {
         const { placeAt, lattice, makeHeroes, orderAt } = fixtures;
         const { w, h } = pinMat(setMatTuning, MAT_STEPS);
-        // ⚠️ The packed mat is over the game's Token cap (80); lifted, or the spawner would wait on
-        // the cap and never run the no-room search this scenario measures.
+        // ⚠️ The Token cap is lifted, or the spawner could wait on the cap and never run the no-room
+        // search this scenario measures.
         setMatTuning('tokenCap', 2000);
 
         placeAt('bench_hall', 80 + 160 * 3, 80 + 160 * 2);

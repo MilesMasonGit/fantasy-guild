@@ -126,8 +126,8 @@ let unsubscribers = [];
 /**
  * ⚠️ A hero arriving changes what the buffs on this Token are.
  *
- * A Token's aggregator is a cache, rebuilt when the board changes. That was enough while every
- * filter asked about definitions; the `being worked` filter does not: the same Token matches or not
+ * A Token's aggregator is a cache, rebuilt when the board changes. The `being worked` filter asks
+ * about more than definitions: the same Token matches or not
  * depending on whether anybody is standing there, and hero movement is the game's most frequent
  * action. Without this, a rule reading to every nearby Token being worked would be evaluated once,
  * at placement, and never again.
@@ -438,8 +438,8 @@ function* applicableStatements(selfId) {
     const radius = reachRadius();
     const radiusSq = radius * radius;
 
-    // Only the Tokens that can be ambient sources, in arrival order. Every other Token was
-    // `continue`d past below without touching `seenTypes`, so skipping them is exact.
+    // Only the Tokens that can be ambient sources, in arrival order. Every other Token would be
+    // passed over below without touching `seenTypes`, so skipping them is exact.
     for (const instance of ambientSourceIndex().sources) {
         // Where this source stands relative to the Token being rebuilt. Computed once per source
         // rather than per statement, because it is a fact about the board and every statement on

@@ -64,7 +64,7 @@ export const BENCH_TOKENS = {
         }
     },
 
-    /** Spawners (Token Lifecycle 3.3): `allowance` each, counted within its reach (a camp counts what it spawned). */
+    /** Spawners: `allowance` each, counted within its reach (a camp counts what it spawned). */
     bench_forest: {
         id: 'bench_forest', name: 'Bench Forest', tokenType: 'resource',
         rarity: 'common', theme: 'fixture', uses: null, sprite: 's_nature',
@@ -117,7 +117,7 @@ export const BENCH_TOKENS = {
     /**
      * A station nothing on the mat can feed (coal): the "stalled station". With
      * a couple of coal in the Bank a hero claims it, runs a cycle, and is then
-     * left standing on a Token that cannot run — the case CR3-005 is about.
+     * left standing on a Token that cannot run.
      */
     bench_smelter: {
         id: 'bench_smelter', name: 'Bench Smelter', tokenType: 'resource',
@@ -129,7 +129,7 @@ export const BENCH_TOKENS = {
         }
     },
 
-    /** One rule with BOARD reach: +5 % yield to every Token on the mat (CR3-004). */
+    /** One rule with BOARD reach: +5 % yield to every Token on the mat. */
     bench_board_aura: {
         id: 'bench_board_aura', name: 'Bench Board Aura', tokenType: 'buff',
         rarity: 'rare', theme: 'fixture', uses: null, sprite: 's_occult',
@@ -147,10 +147,6 @@ export const HERO_SKILLS = {
     forestry: 30, mining: 30, alchemy: 30, smithing: 30,
     melee: 25
 };
-
-// ---------------------------------------------------------------------------
-// Helpers
-// ---------------------------------------------------------------------------
 
 /** Put a Token on the mat at `(x, y)`, no rules (as `src/tests/fixtures/mat.js` does). */
 export function placeAt(typeId, x, y, origin = BoardState.ORIGIN.PLACED) {

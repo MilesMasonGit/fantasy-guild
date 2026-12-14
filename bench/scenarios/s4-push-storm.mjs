@@ -1,5 +1,5 @@
-// S4 — Push storm. Plan §4.1: 50 Tokens dropped into one crowded region, then
-// the mat shrunk from 20 steps to 6. Target (plan §4.4): any single drop or
+// S4 — Push storm: 50 Tokens dropped into one crowded region, then
+// the mat shrunk from 20 steps to 6. Target: any single drop or
 // shrink ≤ 8 ms.
 //
 // Not a tick benchmark: each operation is timed on its own.
@@ -9,13 +9,13 @@
 //   2. ARRIVALS: 50 trees spawned from that Forest through the real
 //      `EffectActions.spawn` (`nearest_free`) — the path a spawner, a Map burst
 //      or a quest uses. Once the free spots are gone each one PUSHES
-//      (`MatPlacement.forceSpot` → the relaxation solver, CR3-003).
-//   3. REFUSED DROPS (by design, FP-46): 50 trees dropped by "hand" a little
+//      (`MatPlacement.forceSpot` → the relaxation solver).
+//   3. REFUSED DROPS (by design): 50 trees dropped by "hand" a little
 //      off the Forest through `Placement.placeTokenAt` — nudge search, never
 //      a push. The nearest free spot is beyond nudge reach, so every one is
 //      refused (flies back). That is the game working as designed; this times
 //      the refusal, the costliest failing search.
-//   3b. LANDING DROPS (CR3-156): 50 more player drops aimed round the
+//   3b. LANDING DROPS: 50 more player drops aimed round the
 //      cluster's rim — the radius is measured after the arrivals (the farthest
 //      tree), at angles i × 2π/50 — where the nudge search works hardest and
 //      still finds room. Each is recorded as placed / nudged / refused, with
@@ -93,7 +93,7 @@ export default {
         const collect = () => globalThis.gc?.({ type: 'minor' });
 
         collect();
-        // --- 1. Arrivals: spawned from the Forest; they push once it's full.
+        // 1. Arrivals: spawned from the Forest; they push once it's full.
         const arrivals = [];
         let arrivalsLanded = 0;
         for (let i = 0; i < 50; i++) {
@@ -108,7 +108,7 @@ export default {
         }
         const positionsAfterArrivals = tokensHash();
 
-        // --- 2. Refused drops (by design, FP-46). Aimed a little off the
+        // 2. Refused drops (by design). Aimed a little off the
         // Forest, in the middle of the packed cluster: the nearest free spot is
         // beyond nudge reach, and a player's drop never pushes, so every one
         // flies back. This times the refusal — the full search that fails.
@@ -124,7 +124,7 @@ export default {
             if (res?.success) refusedDropsLanded++;
         }
 
-        // --- 3. Landing drops (CR3-156): aimed round the cluster's rim, where
+        // 3. Landing drops: aimed round the cluster's rim, where
         // the nudge search works hardest and still finds room. The radius is
         // measured, not assumed: the farthest tree's centre from the Forest.
         const rimRadius = clusterRim();
@@ -156,11 +156,11 @@ export default {
         const positionsAfterDrops = tokensHash();
 
         // Take the landed drops off again, so the shrink below starts from the
-        // same board as before this set existed (a drop never pushes, FP-46, so
+        // same board as before this set existed (a drop never pushes, so
         // nothing else moved) and stays comparable. Not timed.
         for (const id of dropped) Placement.removePlacedToken(id);
 
-        // --- 4. Shrink the mat 20 → 6.
+        // 4. Shrink the mat 20 → 6.
         const beforeShrink = fixtures.census();
         collect();
         const t0 = now();

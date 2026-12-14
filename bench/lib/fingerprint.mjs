@@ -1,4 +1,4 @@
-// The work fingerprint (CR3-550). Loaded THROUGH Vite, so
+// The work fingerprint. Loaded THROUGH Vite, so
 // it reads the same engine modules the scenario ran.
 //
 // A run's fingerprint says WHAT the engine did, never how fast. Two runs of one
@@ -60,7 +60,7 @@ function heroHash(s, hash = fnv1a) {
     const lines = heroes.map(h => canon({
         id: h.id,
         status: h.status,
-        // Heroes no longer carry `woundedUntil` (it was always null); kept so the baseline compares unchanged.
+        // Heroes carry no `woundedUntil`: a constant null keeps the hash comparable with the baseline.
         woundedUntil: null,
         hp: h.hp?.current,
         energy: h.energy?.current,
@@ -115,7 +115,7 @@ export function fingerprint({ stableIds = false } = {}) {
         for (const sk of Object.values(hero.skills || {})) xp += Number(sk?.xp) || 0;
     }
     return {
-        // Readable totals (the original fingerprint).
+        // Readable totals.
         tokens: BoardState.tokens().length,
         uses,
         bankItems: items,
