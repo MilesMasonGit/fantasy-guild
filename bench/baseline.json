@@ -22,7 +22,20 @@
       "acceptWorkChange": null,
       "events": false
     },
-    "note": "Medians of the timing runs, and each scenario's work fingerprint. Re-take on a quiet machine: npm run bench -- --save-baseline"
+    "note": "Medians of the timing runs, and each scenario's work fingerprint. Re-take on a quiet machine: npm run bench -- --save-baseline",
+    "workChanges": [
+      {
+        "ticket": "cleanup1213-SR",
+        "commit": "ab20db0e2",
+        "branch": "cleanup/1213",
+        "dirty": false,
+        "date": "2026-12-14T08:46:58.003Z",
+        "node": "v24.11.1",
+        "scenarios": {
+          "SR": []
+        }
+      }
+    ]
   },
   "scenarios": {
     "S1": {
@@ -311,6 +324,27 @@
         "spriteHash": "1fb618a2",
         "binHash": "811c9dc5",
         "randomDraws": 1950
+      },
+      "fingerprintOptions": {
+        "seed": 1
+      }
+    },
+    "SR": {
+      "p50": 11.296200000000681,
+      "p99": 17.47490000000016,
+      "fingerprint": {
+        "tokens": 148,
+        "uses": 129920,
+        "bankItems": 546,
+        "heroXp": 137980,
+        "sprites": 40,
+        "gameTimeMs": 130000,
+        "tokensHash": "4c1a5d42",
+        "bankHash": "95c3746e",
+        "heroHash": "d9f53103",
+        "spriteHash": "518ef374",
+        "binHash": "811c9dc5",
+        "randomDraws": 2616
       },
       "fingerprintOptions": {
         "seed": 1
