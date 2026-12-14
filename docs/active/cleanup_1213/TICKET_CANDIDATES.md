@@ -327,3 +327,19 @@ From the held-file and bench comment pass:
 - Bench cap scenarios describe a Token cap that grows by rank to 256;
   `MatCap.matCap()` has no rank growth today (128 unless the dev override
   is set). Comment corrected; the planned growth is not built.
+
+## Ledger calibration: not retaken, one line is outside tolerance (pre-existing)
+
+- `npm run bench:calibrate -- --hours=24` on this branch reads every
+  setup within tolerance except the Field's worms: the engine gives 1.5
+  an hour, the calculator says 1.2 (-17.9 %, tolerance 15 %; all three
+  seeds agree). The same run on the starting point `eye1210-25` reads
+  the same numbers to the digit, so the clean-up did not cause it; the
+  stamp of 26 Nov read -9.7 % on other content. The stamp
+  (`bench/calibration/stamp.json`) was therefore left as it was: stale,
+  as it already was before this pass. Someone who owns the calculator
+  should look at the worm rate (a chance drop on the Wild Wheat Patch),
+  then retake the stamp at 24 game-hours. For: balancer, then director.
+- The default of `bench:calibrate` is 8 game-hours, but the committed
+  stamp is taken at 24 (8 leaves the Field to luck). The default or the
+  README should say so.
