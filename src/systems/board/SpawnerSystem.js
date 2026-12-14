@@ -453,7 +453,7 @@ export function spawnerStatus(instanceId) {
  * Whether `instance` is an **enemy camp at its cap** ({@link isEnemyCampType}), holding all it may
  * of its own. Its clock then stands at zero (`TimedChanges`' spawner row), so an enemy beaten in a
  * full camp comes back one whole interval later, never at once from time the camp spent full.
- * Forests, mines and every other spawner keep counting while full, as they always have.
+ * Forests, mines and every other spawner keep counting while full.
  */
 export function isFullEnemyCamp(instance, def) {
     if (!spawnerBlock(def) || !isEnemyCampType(instance.typeId)) return false;

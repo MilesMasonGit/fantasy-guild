@@ -13,7 +13,7 @@ import { groundLife } from './ambientGround.js';
 /**
  * The playmat's ground: the active Region's, drawn under every Token as one picture.
  *
- * Built in two stages, never in a tick or a frame (terrain roadmap decision 7):
+ * Built in two stages, never in a tick or a frame:
  * - **the plan** (`buildGroundPlan`: which ground, band, wear and scatter at every 2-unit pixel),
  *   when the Region's ground changes (a travel, a load) or the sheets first arrive; the last one
  *   is kept for the mat's next mount (`groundPlanCache.js`);
@@ -83,8 +83,8 @@ export const TerrainCanvas = React.memo(function TerrainCanvas({ ground, onPictu
     const drawFit = useSettledFit(fit, hasPicture);
 
     // Only this canvas's first plan may be the kept one (a return from the Guild Hall or the World
-    // Map): a later ground while it stays mounted builds afresh, as it always has, so a new picture
-    // and the ambient life's restart come exactly when they did.
+    // Map): a later ground while it stays mounted builds afresh, so a new picture and the ambient
+    // life's restart come with the new ground.
     const firstPlan = useRef(true);
     const plan = useMemo(() => {
         if (!ready) return null;

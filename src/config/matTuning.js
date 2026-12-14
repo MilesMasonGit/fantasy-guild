@@ -39,8 +39,8 @@ const REACH = 240;
 
 export const MAT_TUNABLES = Object.freeze([
     {
-        // ⚠️ A new key on purpose: the old Near radius row (`nearRadius`, 164) is still stored on
-        // devices that ever opened this panel, and must not stand in for the standard reach.
+        // ⚠️ Not `nearRadius` on purpose: a device may still store that old row's value (164), which
+        // must not stand in for the standard reach.
         key: 'reach',
         group: 'Reach',
         label: 'Reach',
@@ -113,8 +113,8 @@ export const MAT_TUNABLES = Object.freeze([
         format: (v) => `${v.toFixed(3)} · ${Math.round(Math.round(matTuning('matSteps')) * STEP_U * v)} u tall · ${(Math.round(matTuning('matSteps')) * v).toFixed(2)} steps`
     },
     {
-        // ⚠️ A new key on purpose: the old `matCap` row's value (40) is still stored on devices
-        // that ever touched this panel, and would otherwise outrank the game's cap.
+        // ⚠️ Not `matCap` on purpose: a device may still store that old row's value (40), which
+        // would otherwise outrank the game's cap.
         key: 'tokenCap',
         group: 'The mat',
         label: 'Token cap override',
@@ -131,9 +131,9 @@ const DEFAULTS = Object.freeze(
 const STORAGE_KEY = 'tabletop_guild_mat_tuning';
 
 /**
- * ⚠️ The panel stores every value, touched or not, so a device that ever opened it holds the old
- * default of each row and would keep it after the default moves. A stored value equal to a
- * default listed here is read as that untouched old default, not a choice, and the new one wins.
+ * ⚠️ Every value is stored, touched or not (`persist`), so a device that ever set one holds the
+ * then default of each other row and would keep it after the default moves. A stored value equal to
+ * a default listed here is read as that untouched old default, not a choice, and the new one wins.
  * Add a row's old default here whenever its `def` changes.
  */
 const RETIRED_DEFAULTS = Object.freeze({
@@ -146,7 +146,7 @@ const RETIRED_DEFAULTS = Object.freeze({
 /**
  * Whether this build takes tuned numbers: a dev or perf build. A test build (a plain `vite build`)
  * and a ship build always use the game's values.
- * ⚠️ Keep the `?.`: the benches import this file in plain Node, where there is no env.
+ * ⚠️ Keep the `?.`: loaded outside Vite, in plain Node, there is no `import.meta.env`.
  */
 const TUNABLE = !!(import.meta.env?.DEV || import.meta.env?.MODE === 'perf');
 
