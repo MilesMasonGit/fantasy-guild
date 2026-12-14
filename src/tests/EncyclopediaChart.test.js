@@ -1,11 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import { buildEncyclopedia, encyclopedia, KIND } from '../ui/components/encyclopedia/encyclopediaModel.js';
 import {
-    waysIn, waysOut, madeBy, chartOf, nodesOf, findNode, needText, layoutChart, grownBox, keepInSight, centreOn, clampPan,
-    requirementOf, wayInRequirement, wayOutRequirement, entryOfKey, isGrowingStage, oneOffWays, within, CHART_METRICS,
-    pathIds, litLinks, litLabels, litWords, tabWidth, wayInWord, wayOutWord, wordWidth, markWidth,
-    chartMetrics, SHOWN_AT_FIRST, ROOT, STATIONS
+    waysIn, waysOut, madeBy, chartOf, nodesOf, findNode, needText,
+    requirementOf, wayInRequirement, wayOutRequirement, entryOfKey, isGrowingStage, oneOffWays, within,
+    wayInWord, wayOutWord, SHOWN_AT_FIRST, ROOT, STATIONS
 } from '../ui/components/encyclopedia/encyclopediaChart.js';
+import {
+    layoutChart, grownBox, keepInSight, centreOn, clampPan, CHART_METRICS,
+    pathIds, litLinks, litLabels, litWords, tabWidth, wordWidth, markWidth, chartMetrics
+} from '../ui/components/encyclopedia/encyclopediaLayout.js';
 import { lengthText } from '../utils/Formatters.js';
 import { HOW, COMBAT, itemKey, tokenKey, recipeKey } from '../systems/progression/ledger/engine.js';
 import { ledgerContent, withIronCache } from './fixtures/ledgerWorld.js';
