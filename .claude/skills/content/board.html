@@ -1,13 +1,16 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
 <title>Guild Art Board</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
-/* Layout: a sticky filter rail over rung shelves; each shelf is a grid of sprite cards. A side drawer holds one entry's links. */
+/* Layout: three views (review cards, art list, progress) under a sticky rail of filters and group tabs. A side drawer holds one entry: its recipe, links, art and verdict. */
 :root {
   --bg: #eceff3; --surface: #ffffff; --sunk: #e2e6ec; --ink: #1c2230; --muted: #5a6476; --line: #d3d9e2;
   --accent: #c0531b; --accent-ink: #ffffff;
   --new: #c0531b; --adapt: #a87a12; --have: #2f7d4f; --locked: #2c5fb8; --drawn: #2f7d4f;
+  --ok: #2f7d4f; --change: #b8740f; --cut: #b8322a;
   --check-a: #e9ecf1; --check-b: #f6f7f9;
   --display: "Pixelify Sans", "Inter", system-ui, sans-serif;
   --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -18,11 +21,13 @@
   --bg: #141820; --surface: #1d2330; --sunk: #252c3a; --ink: #e8ecf3; --muted: #9aa4b6; --line: #313a4b;
   --accent: #e8733a; --accent-ink: #1a0f08;
   --new: #ee8550; --adapt: #d9ab3c; --have: #5cc187; --locked: #79a6f2; --drawn: #5cc187;
+  --ok: #5cc187; --change: #e2a640; --cut: #ee7066;
   --check-a: #222938; --check-b: #2a3243; --darkmetal: #8a83b0; color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #141820; --surface: #1d2330; --sunk: #252c3a; --ink: #e8ecf3; --muted: #9aa4b6; --line: #313a4b;
   --accent: #e8733a; --accent-ink: #1a0f08;
   --new: #ee8550; --adapt: #d9ab3c; --have: #5cc187; --locked: #79a6f2; --drawn: #5cc187;
+  --ok: #5cc187; --change: #e2a640; --cut: #ee7066;
   --check-a: #222938; --check-b: #2a3243; --darkmetal: #8a83b0; color-scheme: dark }
 
 * { box-sizing: border-box }
@@ -32,24 +37,39 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .wrap { max-width: 1280px; margin: 0 auto }
 header.top { padding-block: 24px 12px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: end; justify-content: space-between }
 h1 { font-family: var(--display); font-weight: 700; font-size: 30px; margin: 0; letter-spacing: .5px; text-wrap: balance }
-.sub { color: var(--muted); margin: 4px 0 0; max-width: 62ch }
-.save { font-size: 12px; color: var(--muted); font-family: var(--mono) }
+.sub { color: var(--muted); margin: 4px 0 0; max-width: 70ch }
+.save { font-size: 12px; color: var(--muted); font-family: var(--mono); max-width: 46ch; text-align: right }
 .save.off { color: var(--new) }
+.save.local { color: var(--cut); font-weight: 600 }
 
-.tally { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 8px 4px }
+.views { display: flex; gap: 4px; padding-block: 4px 8px }
+.views button { font: inherit; font-family: var(--display); font-size: 16px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 6px 6px 0 0; padding: 6px 14px; cursor: pointer }
+.views button[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink) }
+
+.tally { display: flex; flex-wrap: wrap; gap: 8px; padding-block: 4px }
 .tally button { font: inherit; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 6px; padding: 8px 12px;
   display: flex; flex-direction: column; align-items: flex-start; min-width: 112px; cursor: pointer; text-align: left }
 .tally button[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink) }
 .tally b { font-family: var(--display); font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1 }
 .tally span { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted) }
-.tally .t-new b { color: var(--new) } .tally .t-adapt b { color: var(--adapt) } .tally .t-have b { color: var(--have) } .tally .t-locked b { color: var(--locked) }
+.tally .t-ok b { color: var(--ok) } .tally .t-change b { color: var(--change) } .tally .t-cut b { color: var(--cut) } .tally .t-art b { color: var(--new) } .tally .t-planned b { color: var(--locked) }
 
-.rail { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 10px; border-bottom: 1px solid var(--line);
-  display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
-.rungs { display: flex; flex-wrap: wrap; gap: 4px }
-.chip { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 4px 10px 4px 8px;
+.rail { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 10px 8px; border-bottom: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 8px }
+.rail .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden }
+.seg button { font: inherit; font-size: 13px; border: 0; border-right: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 5px 10px; cursor: pointer }
+.seg button:last-child { border-right: 0 }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg) }
+.lbl { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px }
+.chip { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 3px 10px 3px 8px;
   cursor: pointer; display: inline-flex; gap: 6px; align-items: center }
 .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink) }
+.chip .n { font-family: var(--mono); font-size: 11px; opacity: .75 }
+.chip .w { font-family: var(--mono); font-size: 11px; color: var(--change); font-weight: 600 }
+.chip .wc { font-family: var(--mono); font-size: 11px; color: var(--cut); font-weight: 600 }
+.chip[aria-pressed="true"] .w, .chip[aria-pressed="true"] .wc { color: inherit }
 .sw { width: 10px; height: 10px; border-radius: 2px; display: inline-block; flex: none }
 select, input[type="search"] { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 6px; padding: 5px 8px }
 input[type="search"] { min-width: 0; flex: 1 1 160px; max-width: 260px }
@@ -60,13 +80,17 @@ section.shelf { padding-top: 22px }
 .shelf h2 { font-family: var(--display); font-weight: 500; font-size: 20px; margin: 0 0 4px; display: flex; gap: 10px; align-items: center }
 .shelf h2 .sw { width: 14px; height: 14px }
 .shelf .meta { color: var(--muted); font-size: 12px; margin: 0 0 10px; font-family: var(--mono) }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(178px, 1fr)); gap: 10px }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(214px, 1fr)); gap: 10px }
+.more { height: 1px }
 
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px; display: grid; grid-template-columns: 56px 1fr; gap: 4px 10px;
-  position: relative; cursor: pointer; min-width: 0 }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px; display: grid; grid-template-columns: 56px 1fr; gap: 3px 10px;
+  position: relative; cursor: pointer; min-width: 0; align-content: start }
 .card:hover { border-color: var(--muted) }
-.card.is-locked { border-color: var(--locked); box-shadow: inset 3px 0 0 var(--locked) }
-.thumb { width: 56px; height: 56px; border-radius: 4px; grid-row: span 3; display: grid; place-items: center; position: relative;
+.card.v-ok { border-color: var(--ok); box-shadow: inset 3px 0 0 var(--ok) }
+.card.v-change { border-color: var(--change); box-shadow: inset 3px 0 0 var(--change) }
+.card.v-cut { border-color: var(--cut); box-shadow: inset 3px 0 0 var(--cut) }
+.card.v-cut .name { text-decoration: line-through; text-decoration-color: var(--cut) }
+.thumb { width: 56px; height: 56px; border-radius: 4px; grid-row: span 4; display: grid; place-items: center; position: relative;
   background: repeating-conic-gradient(var(--check-a) 0 25%, var(--check-b) 0 50%) 0 0 / 8px 8px; overflow: hidden }
 .thumb img { width: 48px; height: 48px; image-rendering: pixelated; object-fit: contain }
 .thumb.ghost img { opacity: .38; filter: grayscale(.6) }
@@ -75,235 +99,672 @@ section.shelf { padding-top: 22px }
 .thumb .tag { position: absolute; bottom: 0; left: 0; right: 0; font-size: 9px; text-align: center; background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--ink); font-weight: 600; letter-spacing: .04em }
 .name { font-weight: 600; line-height: 1.25; min-width: 0; overflow-wrap: anywhere }
 .line2 { font-size: 12px; color: var(--muted); min-width: 0; overflow-wrap: anywhere }
+.line3 { font-size: 12px; color: var(--ink); min-width: 0; overflow-wrap: anywhere; opacity: .85 }
 .lv { font-family: var(--mono); font-variant-numeric: tabular-nums }
 .marks { grid-column: 1 / -1; display: flex; gap: 6px; align-items: center; margin-top: 6px; flex-wrap: wrap }
 .pill { font-size: 11px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; padding: 2px 7px; border-radius: 4px; border: 1px solid currentColor }
 .pill.N { color: var(--new) } .pill.A { color: var(--adapt) } .pill.H { color: var(--have) } .pill.Q { color: var(--muted) }
+.pill.planned { color: var(--locked) } .pill.parked { color: var(--muted) }
 .mk { font: inherit; font-size: 12px; border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 4px; padding: 2px 8px; cursor: pointer; margin-left: auto }
-.mk + .mk { margin-left: 0 }
-.mk[aria-pressed="true"].lock { background: var(--locked); border-color: var(--locked); color: var(--surface) }
 .mk[aria-pressed="true"].drawn { background: var(--drawn); border-color: var(--drawn); color: var(--surface) }
-.mk:disabled { opacity: .5; cursor: default }
+.mk:disabled, .vb:disabled { opacity: .5; cursor: default }
+.verdict { grid-column: 1 / -1; display: flex; gap: 4px; margin-top: 4px }
+.vb { flex: 1 1 auto; font: inherit; font-size: 12px; font-weight: 600; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 4px; padding: 3px 6px; cursor: pointer; white-space: nowrap }
+.vb.ok[aria-pressed="true"] { background: var(--ok); border-color: var(--ok); color: var(--surface) }
+.vb.change[aria-pressed="true"] { background: var(--change); border-color: var(--change); color: var(--surface) }
+.vb.cut[aria-pressed="true"] { background: var(--cut); border-color: var(--cut); color: var(--surface) }
+.cnote { grid-column: 1 / -1; font-size: 12px; color: var(--ink); background: var(--sunk); border-radius: 4px; padding: 3px 6px; overflow-wrap: anywhere }
+.cnote.redo { color: var(--locked) }
 .empty { color: var(--muted); padding: 40px 0; text-align: center }
 
-aside.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(420px, 100%); background: var(--surface); border-left: 1px solid var(--line); z-index: 20;
+/* Art list */
+.alist { display: flex; flex-direction: column; gap: 6px }
+.arow { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; cursor: pointer }
+.arow:hover { border-color: var(--muted) }
+.arow .thumb { grid-row: span 3 }
+.arow .acts { grid-row: span 3; display: flex; gap: 8px; align-items: center }
+.arow.done { opacity: .55 }
+.arow .fieldlook { display: inline-flex; gap: 4px; align-items: center }
+.arow .fieldlook .thumb { width: 28px; height: 28px; grid-row: auto } .arow .fieldlook .thumb img { width: 24px; height: 24px } .arow .fieldlook .thumb.blank::after { content: "" }
+
+/* Progress */
+table.prog { border-collapse: collapse; width: 100%; margin-top: 16px; font-size: 13px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden }
+.prog th, .prog td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap }
+.prog th:first-child, .prog td:first-child { text-align: left }
+.prog th { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; background: var(--sunk) }
+.prog tbody tr { cursor: pointer } .prog tbody tr:hover { background: var(--sunk) }
+.prog tfoot td { font-weight: 700 }
+.bar { display: inline-block; width: 120px; height: 8px; background: var(--sunk); border-radius: 4px; overflow: hidden; vertical-align: middle; margin-right: 8px }
+.bar span { display: block; height: 100%; background: var(--ok) }
+.prog .c-change { color: var(--change); font-weight: 600 } .prog .c-cut { color: var(--cut); font-weight: 600 }
+
+aside.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(460px, 100%); background: var(--surface); border-left: 1px solid var(--line); z-index: 20;
   padding: calc(20px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) 20px; overflow-y: auto;
   box-shadow: -12px 0 32px rgba(0,0,0,.18) }
-.drawer h3 { font-family: var(--display); font-size: 24px; font-weight: 700; margin: 0 0 4px; text-wrap: balance }
+.drawer h3 { font-family: var(--display); font-size: 24px; font-weight: 700; margin: 0 0 4px; text-wrap: balance; padding-right: 64px }
 .drawer .close { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); font: inherit; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 6px; padding: 4px 10px; cursor: pointer }
 .big { display: flex; gap: 12px; align-items: center; margin: 14px 0 }
-.big .thumb { width: 112px; height: 112px } .big .thumb img { width: 96px; height: 96px }
-dl { display: grid; grid-template-columns: 96px 1fr; gap: 6px 12px; margin: 0 }
+.big .thumb { width: 112px; height: 112px; grid-row: auto } .big .thumb img { width: 96px; height: 96px }
+.vbox { border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin: 0 0 14px; background: var(--bg) }
+.vbox .verdict { margin: 0 0 8px }
+.vbox .vb { font-size: 13px; padding: 5px 8px }
+.vbox textarea { width: 100%; min-height: 64px; resize: vertical; font: inherit; font-size: 13px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px }
+.vbox .saved { font-size: 11px; color: var(--muted); min-height: 1em; margin-top: 4px; font-family: var(--mono) }
+dl { display: grid; grid-template-columns: 96px 1fr; gap: 8px 12px; margin: 0 }
 dt { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; padding-top: 2px }
 dd { margin: 0; min-width: 0; overflow-wrap: anywhere }
+.recipe { border-left: 3px solid var(--line); padding: 2px 0 2px 8px; margin-bottom: 6px }
+.recipe .how { font-size: 12px; color: var(--muted) }
 .links { display: flex; flex-wrap: wrap; gap: 4px }
 .links button { font: inherit; font-size: 12px; border: 1px solid var(--line); background: var(--sunk); color: var(--ink); border-radius: 4px; padding: 2px 7px; cursor: pointer }
 .links span.raw { font-size: 12px; padding: 2px 7px; border: 1px dashed var(--line); border-radius: 4px; color: var(--muted) }
+.src { font-size: 13px; margin-bottom: 3px }
+.src .how { color: var(--muted); font-size: 12px }
+.inl { font: inherit; font-size: 13px; border: 0; background: none; color: var(--locked); padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px }
 .note { font-size: 12px; color: var(--muted); margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px }
-.proto { font-size: 12px; color: var(--muted); border: 1px dashed var(--line); border-radius: 6px; padding: 8px 12px; margin-top: 8px; max-width: 80ch }
-@media (max-width: 520px) { .tally button { min-width: calc(50% - 4px) } .grid { grid-template-columns: 1fr } h1 { font-size: 24px } }
-@media (prefers-reduced-motion: no-preference) { .card { transition: border-color .12s } }
+.proto { font-size: 12px; color: var(--muted); border: 1px dashed var(--line); border-radius: 6px; padding: 8px 12px; margin-top: 16px; max-width: 90ch }
+@media (max-width: 520px) { .tally button { min-width: calc(50% - 4px) } .grid { grid-template-columns: 1fr } h1 { font-size: 24px } .arow { grid-template-columns: 56px minmax(0, 1fr) } .arow .acts { grid-column: 1 / -1; grid-row: auto } }
+@media (prefers-reduced-motion: no-preference) { .card, .arow { transition: border-color .12s } }
 </style>
 
 <div class="wrap">
   <header class="top">
     <div>
       <h1>Guild Art Board</h1>
-      <p class="sub">Every planned item, Token, building and event in the content catalogue, by rung. Lock an entry when its design is settled; mark it drawn when the sprite is done.</p>
+      <p class="sub">The content review: every item, Token, building and event in the game and in the plan, built from the CMS on <span class="lv">main</span>. For each one, judge its name, its art and its place in the chains: <b>Looks right</b> locks it, <b>Change it</b> says what to change, <b>Cut</b> takes it out. Everything saves as you go; the content agent reads your answers.</p>
     </div>
     <div class="save" id="save">Connecting…</div>
   </header>
 
+  <nav class="views" role="tablist" aria-label="Views" id="views">
+    <button role="tab" data-view="review">Review</button>
+    <button role="tab" data-view="art">Art list</button>
+    <button role="tab" data-view="progress">Progress</button>
+  </nav>
+
   <div class="tally" id="tally"></div>
 
-  <div class="rail" role="toolbar" aria-label="Filters">
-    <div class="rungs" id="rungs"></div>
-    <select id="skill" aria-label="Skill"><option value="">All skills</option></select>
-    <input type="search" id="q" placeholder="Search names" aria-label="Search names">
-    <label class="tog"><input type="checkbox" id="hideDone"> Hide drawn</label>
+  <div class="rail" role="toolbar" aria-label="Filters" id="rail">
+    <div class="row">
+      <span class="lbl" id="groupLbl">Group by</span>
+      <div class="seg" id="group" role="group" aria-labelledby="groupLbl">
+        <button data-group="skill">Skill</button><button data-group="rung">Rung</button><button data-group="kind">Kind</button><button data-group="verdict">Verdict</button>
+      </div>
+      <input type="search" id="q" placeholder="Search names" aria-label="Search names">
+      <select id="fSkill" aria-label="Skill"><option value="">All skills</option></select>
+      <select id="fRung" aria-label="Rung"><option value="">All rungs</option></select>
+      <select id="fKind" aria-label="Kind"><option value="">All kinds</option><option value="item">Items</option><option value="token">Tokens</option><option value="building">Buildings</option><option value="event">Events</option></select>
+      <select id="fVerdict" aria-label="Verdict"><option value="">All verdicts</option><option value="none">Not reviewed</option><option value="ok">Looks right</option><option value="change">Change it</option><option value="cut">Cut</option><option value="waiting">Change or Cut waiting</option></select>
+      <label class="tog"><input type="checkbox" id="fArt"> Needs art</label>
+      <label class="tog" id="hideDrawnWrap" hidden><input type="checkbox" id="hideDrawn"> Hide drawn</label>
+    </div>
+    <div class="row tabs" id="tabs" role="tablist" aria-label="Groups"></div>
   </div>
 
-  <main id="shelves"></main>
-  <p class="proto">Built from <span class="lv">docs/active/content_catalogue.json</span> by the content agent; ask it to change an entry. Sprites tagged “guess” were matched by file name, and “adapt from” is a guess at the nearest drawn sprite. Cooking's levels still use the old bands.</p>
+  <main id="main"></main>
+  <p class="proto" id="proto"></p>
 </div>
 
 <aside class="drawer" id="drawer" hidden aria-label="Entry details"></aside>
 
 <script>
-const RUNGS = ["Copper","Iron","Silver","Mythril","Gold","Adamantine","Darkmetal","Unplaced"];
-const ART = { N: "New", A: "Adapt", H: "Have", "": "No art code" };
-const state = { rung: "", skill: "", q: "", art: "", hideDone: false, marks: {}, data: [], byName: {}, db: null, open: null };
+const VERDICTS = { ok: "Looks right", change: "Change it", cut: "Cut" };
+const ART = { N: "New", A: "Adapt", H: "Have" };
+const KINDS = { item: "Items", token: "Tokens", building: "Buildings", event: "Events" };
+const KIND_ONE = { item: "Item", token: "Token", building: "Building", event: "Event" };
+const CHUNK = 72;
+const state = {
+  view: "review", group: "skill", tab: null, tabBefore: null,
+  q: "", skill: "", rung: "", kind: "", verdict: "", needsArt: false, hideDrawn: false, quick: "",
+  data: [], byId: {}, names: {}, skills: [], skillName: {}, rungs: [],
+  marks: {}, verdicts: {}, db: null, local: false, open: null, pending: {}
+};
 const $ = id => document.getElementById(id);
-const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const norm = s => s.toLowerCase().replace(/s$/, "");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const nameOf = id => state.byId[id]?.name || state.names[id] || id;
+const skillLabel = k => state.skillName[k] ?? k;
+const lvTxt = e => e.level != null ? `Lv ${e.level}` : "";
 
-function mark(id) { return state.marks[id] || {} }
+// ---- marks (drawn, and the old board's lock) and verdicts --------------------------------
+function markOf(e) { return state.marks[e.id] || (e.catId && state.marks[e.catId]) || {} }
+function verdictDoc(e) { return state.verdicts[e.id] }
+/** The verdict an entry shows: its own, a lock from the old board as Looks right, and a Change or Cut the content agent has taken up reads as not reviewed (look again). */
+function verdictOf(e) {
+  const v = verdictDoc(e);
+  if (v) return v.handled && v.verdict !== "ok" ? "" : (v.verdict || "");
+  return markOf(e).locked ? "ok" : "";
+}
+const isWaiting = e => { const v = verdictDoc(e); return !!v && (v.verdict === "change" || v.verdict === "cut") && !v.handled };
+const needsArt = e => e.needsArt;
 
-function thumb(e, big) {
-  if (e.sprite) return `<div class="thumb${big ? "" : ""}"><img loading="lazy" src="${esc(e.sprite)}" alt="">${e.spriteGuess ? '<span class="tag">guess</span>' : ""}</div>`;
+// ---- filtering, grouping, ordering -------------------------------------------------------
+function passes(e, skipQuick) {
+  if (state.q && !e._q.includes(state.q)) return false;
+  if (state.skill && e.skill !== state.skill) return false;
+  if (state.rung && e.rung !== state.rung) return false;
+  if (state.kind && e.cat !== state.kind) return false;
+  if (state.needsArt && !needsArt(e)) return false;
+  const v = verdictOf(e);
+  if (state.verdict === "none" && v) return false;
+  if (state.verdict === "waiting" && !isWaiting(e)) return false;
+  if (state.verdict && !["none", "waiting"].includes(state.verdict) && v !== state.verdict) return false;
+  if (!skipQuick && state.quick) {
+    const k = state.quick;
+    if (k === "reviewed" && !v) return false;
+    if (k === "change" && !(isWaiting(e) && verdictDoc(e).verdict === "change")) return false;
+    if (k === "cut" && !(isWaiting(e) && verdictDoc(e).verdict === "cut")) return false;
+    if (k === "planned" && e.status !== "planned") return false;
+    if (k === "art" && !needsArt(e)) return false;
+  }
+  return true;
+}
+const GROUPS = {
+  skill: { key: e => e.skill, list: () => state.skills.map(s => s.id), label: k => skillLabel(k) },
+  rung: { key: e => e.rung, list: () => state.rungs, label: k => k, swatch: true },
+  kind: { key: e => e.cat, list: () => Object.keys(KINDS), label: k => KINDS[k] },
+  verdict: { key: e => verdictOf(e) || "none", list: () => ["none", "change", "cut", "ok"], label: k => k === "none" ? "Not reviewed" : VERDICTS[k] }
+};
+const byLevel = (a, b) => (a.level ?? 999) - (b.level ?? 999);
+const bySkill = (a, b) => a._skillIx - b._skillIx;
+const byName = (a, b) => a.name.localeCompare(b.name);
+const ORDER = {
+  skill: (a, b) => byLevel(a, b) || a._catIx - b._catIx || byName(a, b),
+  rung: (a, b) => byLevel(a, b) || bySkill(a, b) || byName(a, b),
+  kind: (a, b) => bySkill(a, b) || byLevel(a, b) || byName(a, b),
+  verdict: (a, b) => bySkill(a, b) || byLevel(a, b) || byName(a, b)
+};
+
+// ---- pieces ------------------------------------------------------------------------------
+function thumb(e) {
+  if (e.sprite) {
+    const tag = e.spriteGuess ? "guess" : e.inGame && (e.art === "N" || e.art === "A") ? "stand-in" : "";
+    return `<div class="thumb"><img loading="lazy" src="${esc(e.sprite)}" alt="">${tag ? `<span class="tag">${tag}</span>` : ""}</div>`;
+  }
   if (e.adaptSprite) return `<div class="thumb ghost"><img loading="lazy" src="${esc(e.adaptSprite)}" alt=""><span class="tag">adapt</span></div>`;
   return `<div class="thumb blank"></div>`;
 }
+function stationText(r) {
+  const st = r.stations || [];
+  if (!st.length) return "";
+  const first = nameOf(st[0]) + (st.length > 1 ? ` +${st.length - 1}` : "");
+  return { build: "on ", crop: "at ", offering: "at ", make: "at " }[r.kind] + first;
+}
+const qty = (id, n) => (n && n !== 1 ? n + " " : "") + nameOf(id);
+function fromLine(e) {
+  const r = (e.recipes || [])[0];
+  if (r) {
+    const ins = r.inputs.slice(0, 3).map(([id, n]) => qty(id, n)).join(", ") + (r.inputs.length > 3 ? ` +${r.inputs.length - 3}` : "");
+    return "← " + [ins || (r.planned ? "planned" : ""), stationText(r)].filter(Boolean).join(" · ") + (e.recipes.length > 1 ? ` (${e.recipes.length} recipes)` : "");
+  }
+  const s = (e.from || []).find(x => x.from) || (e.from || [])[0];
+  if (s) return "← " + (s.how === "shop" ? "bought at the Shop" : nameOf(s.from));
+  return "";
+}
+function intoLine(e) {
+  const list = (e.uses && e.uses.length ? e.uses : e.makes && e.makes.length ? e.makes : e.gives || []);
+  if (!list.length) return e.usesOther ? "→ " + esc(e.usesOther[0]) : "";
+  const names = list.slice(0, 2).map(nameOf).join(", ");
+  return "→ " + names + (list.length > 2 ? ` +${list.length - 2}` : "");
+}
+function verdictButtons(e, full) {
+  const v = verdictOf(e), ro = !state.db;
+  return `<div class="verdict" data-id="${esc(e.id)}">${Object.entries(VERDICTS).map(([k, l]) =>
+    `<button class="vb ${k}" data-verdict="${k}" aria-pressed="${v === k}" ${ro ? "disabled" : ""}>${full || k !== "change" ? l : "Change"}</button>`).join("")}</div>`;
+}
+function cardInner(e) {
+  const m = markOf(e), vd = verdictDoc(e);
+  const drawable = needsArt(e);
+  const line = [e.skill ? skillLabel(e.skill) : "", e.level != null ? `<span class="lv">Lv ${e.level}</span>` : "", esc(e.type || KIND_ONE[e.cat])].filter(Boolean).join(" · ");
+  const fl = fromLine(e), il = intoLine(e);
+  const note = vd && vd.note ? `<div class="cnote${vd.handled ? " redo" : ""}">${vd.handled ? "Taken up: " : ""}${esc(vd.note.length > 90 ? vd.note.slice(0, 88) + "…" : vd.note)}</div>` : "";
+  return `${thumb(e)}
+    <div class="name">${esc(e.name)}</div>
+    <div class="line2">${line}</div>
+    <div class="line3">${esc(fl)}</div>
+    <div class="line3">${esc(il)}</div>
+    <div class="marks">
+      ${e.status !== "live" ? `<span class="pill ${e.status}">${esc(e.status)}</span>` : ""}
+      ${drawable ? `<span class="pill ${e.art || "Q"}" title="Art: ${ART[e.art] || "?"}">${ART[e.art] || "?"} art</span>` : ""}
+      ${drawable ? `<button class="mk drawn" data-act="drawn" aria-pressed="${!!m.drawn}" ${state.db ? "" : "disabled"}>${m.drawn ? "Drawn" : "Drawn?"}</button>` : ""}
+    </div>
+    ${verdictButtons(e)}
+    ${note}`;
+}
+const cardClass = e => { const v = verdictOf(e); return "card" + (v ? " v-" + v : "") };
+const card = e => `<article class="${cardClass(e)}" data-id="${esc(e.id)}" tabindex="0">${cardInner(e)}</article>`;
 
-function visible() {
-  const q = state.q.trim().toLowerCase();
-  return state.data.filter(e => {
-    if (state.rung && e.rung !== state.rung) return false;
-    if (state.skill && e.skill !== state.skill) return false;
-    if (q && !e.name.toLowerCase().includes(q)) return false;
-    const m = mark(e.id);
-    if (state.art === "locked" && !m.locked) return false;
-    if (state.art && state.art !== "locked" && e.art !== state.art) return false;
-    if (state.hideDone && m.drawn) return false;
-    return true;
-  });
+// ---- lazy lists: blocks of cards appear as you scroll ---------------------------------------
+let io = null, lazyGen = 0;
+function lazy(container, rows, paint) {
+  if (io) io.disconnect();
+  const gen = ++lazyGen;
+  let i = 0, host = null;
+  const more = document.createElement("div"); more.className = "more";
+  const step = () => {
+    if (gen !== lazyGen) return;
+    const end = Math.min(rows.length, i + CHUNK);
+    let html = "";
+    const flush = () => { if (html && host) { host.insertAdjacentHTML("beforeend", html); html = "" } };
+    for (; i < end; i++) {
+      const r = rows[i];
+      if (r.head) { flush(); container.insertAdjacentHTML("beforeend", r.head); host = container.lastElementChild.querySelector(".grid, .alist") }
+      else html += paint(r);
+    }
+    flush();
+    container.appendChild(more);
+    if (i >= rows.length) { more.remove(); obs.disconnect(); return }
+    // Still near the screen after a short block (a shelf boundary): keep going without waiting for a scroll.
+    if (more.getBoundingClientRect().top < innerHeight + 800) requestAnimationFrame(step);
+  };
+  const obs = io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) step() }, { rootMargin: "800px" });
+  step();
+  if (i < rows.length) obs.observe(more);
 }
 
-function renderTally() {
-  const base = state.data.filter(e => (!state.rung || e.rung === state.rung) && (!state.skill || e.skill === state.skill));
-  const n = k => base.filter(e => e.art === k).length;
-  const toDraw = base.filter(e => e.art === "N" && !mark(e.id).drawn).length;
-  const toAdapt = base.filter(e => e.art === "A" && !mark(e.id).drawn).length;
-  const locked = base.filter(e => mark(e.id).locked).length;
-  const items = [
-    ["", "all", base.length, "Entries"],
-    ["N", "new", toDraw, `To draw · ${n("N")} new`],
-    ["A", "adapt", toAdapt, `To adapt · ${n("A")} in all`],
-    ["H", "have", n("H"), "Already drawn"],
-    ["locked", "locked", locked, "Locked"],
-  ];
-  $("tally").innerHTML = items.map(([k, c, v, l]) =>
-    `<button class="t-${c}" data-art="${k}" aria-pressed="${state.art === k}"><b>${v}</b><span>${l}</span></button>`).join("");
+// ---- views -------------------------------------------------------------------------------
+function groupsOf(list) {
+  const G = GROUPS[state.group];
+  const out = new Map(G.list().map(k => [k, []]));
+  for (const e of list) { const k = G.key(e); if (!out.has(k)) out.set(k, []); out.get(k).push(e) }
+  return out;
 }
-
-function card(e) {
-  const m = mark(e.id);
-  const ro = !state.db;
-  const line = [e.skill, e.level != null ? `<span class="lv">Lv ${e.level}</span>` : "", esc(e.kind)].filter(Boolean).join(" · ");
-  const drawable = e.art === "N" || e.art === "A";
-  return `<article class="card${m.locked ? " is-locked" : ""}" data-id="${esc(e.id)}" tabindex="0">
+const shelfMeta = rows => `${rows.length} shown · ${rows.filter(e => verdictOf(e)).length} reviewed · ${rows.filter(needsArt).length} need art`;
+const artMeta = rows => `${rows.length} · ${rows.filter(e => e.art === "N").length} new · ${rows.filter(e => e.art === "A").length} adapt · ${rows.filter(e => markOf(e).drawn).length} marked drawn`;
+function shelfHead(k, rows) {
+  const G = GROUPS[state.group];
+  const sw = G.swatch ? `<span class="sw" style="background:var(--${String(k).toLowerCase()})"></span>` : "";
+  return `<section class="shelf" data-k="${esc(k)}"><h2>${sw}${esc(G.label(k))}</h2><p class="meta">${shelfMeta(rows)}</p><div class="grid"></div></section>`;
+}
+function renderReview() {
+  const all = state.data.filter(e => passes(e));
+  const groups = groupsOf(all);
+  const main = $("main");
+  main.innerHTML = "";
+  const keys = state.tab != null && state.tab !== "*" ? [state.tab] : [...groups.keys()];
+  const rows = [];
+  for (const k of keys) {
+    const list = (groups.get(k) || []).sort(ORDER[state.group]);
+    if (!list.length) continue;
+    rows.push({ head: shelfHead(k, list) }, ...list);
+  }
+  if (!rows.length) { main.innerHTML = `<p class="empty">Nothing here matches these filters.</p>`; return }
+  lazy(main, rows, card);
+}
+function artRow(e) {
+  const m = markOf(e);
+  const line = [e.skill ? skillLabel(e.skill) : "", lvTxt(e), e.type || KIND_ONE[e.cat], e.inGame ? "in the game" : e.status].filter(Boolean).map(esc).join(" · ");
+  const field = e.field && (e.field.art === "N" || e.field.art === "A")
+    ? `<span class="fieldlook">${e.field.sprite ? `<span class="thumb"><img loading="lazy" src="${esc(e.field.sprite)}" alt=""></span>` : `<span class="thumb blank"></span>`}<span class="line2">field look: ${ART[e.field.art]}</span></span>` : "";
+  const ownArt = e.art === "N" || e.art === "A" || !e.sprite;
+  return `<div class="arow${m.drawn ? " done" : ""}" data-id="${esc(e.id)}" tabindex="0">
     ${thumb(e)}
     <div class="name">${esc(e.name)}</div>
     <div class="line2">${line}</div>
-    <div class="line2">${e.usedBy.length ? "→ " + esc(e.usedBy.slice(0, 2).join(", ")) + (e.usedBy.length > 2 ? ` +${e.usedBy.length - 2}` : "") : e.gives.length ? "gives " + esc(e.gives.slice(0, 2).join(", ")) : ""}</div>
-    <div class="marks">
-      <span class="pill ${e.art || "Q"}">${ART[e.art] || "?"}</span>
-      <button class="mk lock" data-act="locked" aria-pressed="${!!m.locked}" ${ro ? "disabled" : ""} title="Design settled: safe to draw">${m.locked ? "Locked" : "Lock"}</button>
-      ${drawable ? `<button class="mk drawn" data-act="drawn" aria-pressed="${!!m.drawn}" ${ro ? "disabled" : ""}>${m.drawn ? "Drawn" : "Drawn?"}</button>` : ""}
-    </div>
-  </article>`;
+    <div class="line2">${ownArt ? `<span class="pill ${e.art}">${ART[e.art] || "?"}</span> ` : ""}${e.adaptFrom ? "adapt from " + esc(e.adaptFrom) + " · " : ""}${esc(e.artNote || "")} ${field}</div>
+    <div class="acts marks" data-id="${esc(e.id)}"><button class="mk drawn" data-act="drawn" aria-pressed="${!!m.drawn}" ${state.db ? "" : "disabled"}>${m.drawn ? "Drawn" : "Drawn?"}</button></div>
+  </div>`;
+}
+function renderArt() {
+  const list = state.data.filter(e => needsArt(e) && passes(e) && !(state.hideDrawn && markOf(e).drawn))
+    .sort((a, b) => (b.inGame - a.inGame) || bySkill(a, b) || byLevel(a, b) || byName(a, b));
+  const main = $("main");
+  main.innerHTML = "";
+  if (!list.length) { main.innerHTML = `<p class="empty">No art waits under these filters.</p>`; return }
+  const inGame = list.filter(e => e.inGame), plan = list.filter(e => !e.inGame);
+  const head = (k, t, rows) => `<section class="shelf" data-art="${k}"><h2>${t}</h2><p class="meta">${artMeta(rows)}</p><div class="alist"></div></section>`;
+  const rows = [];
+  if (inGame.length) rows.push({ head: head("in", "Already in the game, with a stand-in", inGame) }, ...inGame);
+  if (plan.length) rows.push({ head: head("plan", "Planned", plan) }, ...plan);
+  lazy(main, rows, artRow);
+}
+function counts(list) {
+  const c = { n: list.length, done: 0, ok: 0, change: 0, cut: 0, art: 0, planned: 0 };
+  for (const e of list) {
+    const v = verdictOf(e);
+    if (v) c.done++;
+    if (v === "ok") c.ok++;
+    if (isWaiting(e)) c[verdictDoc(e).verdict]++;
+    if (needsArt(e)) c.art++;
+    if (e.status === "planned") c.planned++;
+  }
+  return c;
+}
+function renderProgress() {
+  const rows = state.skills.map(s => [s, counts(state.data.filter(e => e.skill === s.id))]).filter(([, c]) => c.n);
+  const tot = counts(state.data);
+  const tr = (label, c, attr) => `<tr ${attr}><td>${label}</td><td>${c.n}</td><td><span class="bar"><span style="width:${c.n ? c.done / c.n * 100 : 0}%"></span></span>${c.done} / ${c.n}</td>
+    <td>${c.ok}</td><td class="${c.change ? "c-change" : ""}">${c.change}</td><td class="${c.cut ? "c-cut" : ""}">${c.cut}</td><td>${c.n - c.done}</td><td>${c.art}</td><td>${c.planned}</td></tr>`;
+  $("main").innerHTML = `<table class="prog"><thead><tr><th>Skill</th><th>Entries</th><th>Reviewed</th><th>Looks right</th><th>Change it waiting</th><th>Cut waiting</th><th>Not reviewed</th><th>Needs art</th><th>Planned</th></tr></thead>
+    <tbody>${rows.map(([s, c]) => tr(esc(s.name), c, `data-skill="${esc(s.id)}" tabindex="0"`)).join("")}</tbody>
+    <tfoot>${tr("All skills", tot, "")}</tfoot></table>
+    <p class="sub">Click a skill to review it. Waiting notes are the Change and Cut verdicts the content agent hasn't taken up yet.</p>`;
+}
+function renderTabs() {
+  const t = $("tabs");
+  if (state.view !== "review") { t.innerHTML = ""; t.hidden = true; return }
+  t.hidden = false;
+  const G = GROUPS[state.group];
+  const base = state.data.filter(e => passes(e));
+  const groups = groupsOf(base);
+  const filtered = state.q || state.skill || state.rung || state.kind || state.verdict || state.needsArt || state.quick;
+  const chips = [`<button class="chip" data-tab="*" aria-pressed="${state.tab === "*"}">All <span class="n">${base.length}</span></button>`];
+  for (const [k, list] of groups) {
+    if (!list.length && (filtered || !state.data.some(e => G.key(e) === k))) continue;
+    const sw = G.swatch ? `<span class="sw" style="background:var(--${String(k).toLowerCase()})"></span>` : "";
+    let extra = `<span class="n">${list.length}</span>`;
+    if (state.group === "skill") {
+      const c = counts(state.data.filter(e => e.skill === k));
+      extra = `<span class="n" title="reviewed of all">${c.done}/${c.n}</span>${c.change ? `<span class="w" title="Change notes waiting">${c.change}✎</span>` : ""}${c.cut ? `<span class="wc" title="Cut notes waiting">${c.cut}✕</span>` : ""}`;
+      if (filtered) extra = `<span class="n">${list.length} shown</span> ` + extra;
+    }
+    chips.push(`<button class="chip" data-tab="${esc(k)}" aria-pressed="${state.tab === k}">${sw}${esc(G.label(k))} ${extra}</button>`);
+  }
+  t.innerHTML = chips.join("");
+}
+function renderTally() {
+  const base = state.data.filter(e => passes(e, true));
+  const c = counts(base);
+  const items = [
+    ["", "all", c.n, "Entries"],
+    ["reviewed", "ok", c.done, `Reviewed · ${c.ok} look right`],
+    ["change", "change", c.change, "Change it waiting"],
+    ["cut", "cut", c.cut, "Cut waiting"],
+    ["planned", "planned", c.planned, "Planned"],
+    ["art", "art", base.filter(e => needsArt(e) && !markOf(e).drawn).length, `Need art · ${c.art} in all`]
+  ];
+  $("tally").innerHTML = items.map(([k, cl, v, l]) =>
+    `<button class="t-${cl}" data-quick="${k}" aria-pressed="${state.quick === k}"><b>${v}</b><span>${l}</span></button>`).join("");
+}
+function renderChrome() {
+  document.querySelectorAll("#views button").forEach(b => b.setAttribute("aria-selected", b.dataset.view === state.view));
+  document.querySelectorAll("#group button").forEach(b => b.setAttribute("aria-pressed", b.dataset.group === state.group));
+  $("group").parentElement.querySelector("#groupLbl").hidden = $("group").hidden = state.view !== "review";
+  $("hideDrawnWrap").hidden = state.view !== "art";
+  $("rail").hidden = state.view === "progress";
+}
+function render() {
+  renderChrome(); renderTally(); renderTabs();
+  if (state.view === "review") renderReview();
+  else if (state.view === "art") renderArt();
+  else renderProgress();
+  renderDrawer();
+}
+/** After a save or a snapshot: repaint what is on screen without rebuilding the lists. */
+function repaint() {
+  renderTally(); renderTabs();
+  document.querySelectorAll("article.card").forEach(el => {
+    const e = state.byId[el.dataset.id]; if (!e) return;
+    const cls = cardClass(e), inner = cardInner(e);
+    if (el.className !== cls) el.className = cls;
+    if (el._sig !== inner) { el.innerHTML = inner; el._sig = inner }
+  });
+  document.querySelectorAll(".arow").forEach(el => {
+    const e = state.byId[el.dataset.id]; if (!e) return;
+    const m = markOf(e), b = el.querySelector(".mk.drawn");
+    el.classList.toggle("done", !!m.drawn);
+    if (b) { b.setAttribute("aria-pressed", !!m.drawn); b.textContent = m.drawn ? "Drawn" : "Drawn?" }
+  });
+  if (state.view === "review") {
+    const G = GROUPS[state.group];
+    document.querySelectorAll("section.shelf[data-k]").forEach(sec => {
+      sec.querySelector(".meta").textContent = shelfMeta(state.data.filter(e => passes(e) && String(G.key(e)) === sec.dataset.k));
+    });
+  }
+  if (state.view === "art") {
+    document.querySelectorAll("section.shelf[data-art]").forEach(sec => {
+      sec.querySelector(".meta").textContent = artMeta(state.data.filter(e => needsArt(e) && passes(e) && e.inGame === (sec.dataset.art === "in")));
+    });
+  }
+  if (state.view === "progress") renderProgress();
+  paintDrawerState();
 }
 
-function renderShelves() {
-  const list = visible();
-  if (!list.length) { $("shelves").innerHTML = `<p class="empty">Nothing matches these filters.</p>`; return; }
-  $("shelves").innerHTML = RUNGS.map(r => {
-    const rows = list.filter(e => e.rung === r).sort((a, b) => (a.level ?? 999) - (b.level ?? 999) || a.skill.localeCompare(b.skill));
-    if (!rows.length) return "";
-    const nNew = rows.filter(e => e.art === "N").length, nA = rows.filter(e => e.art === "A").length;
-    return `<section class="shelf"><h2><span class="sw" style="background:var(--${r.toLowerCase()})"></span>${r}</h2>
-      <p class="meta">${rows.length} shown · ${nNew} new · ${nA} adapt</p>
-      <div class="grid">${rows.map(card).join("")}</div></section>`;
-  }).join("");
+// ---- the drawer --------------------------------------------------------------------------
+const linkBtn = id => state.byId[id] ? `<button data-go="${esc(id)}">${esc(nameOf(id))}</button>` : `<span class="raw">${esc(nameOf(id))}</span>`;
+function linkList(ids, cap = 40) {
+  if (!ids || !ids.length) return '<span class="raw">none</span>';
+  const shown = ids.slice(0, cap).map(linkBtn).join("");
+  return `<div class="links">${shown}${ids.length > cap ? `<span class="raw">+${ids.length - cap} more</span>` : ""}</div>`;
 }
-
-function linkList(names) {
-  if (!names.length) return '<span class="raw">none listed</span>';
-  return `<div class="links">${names.map(n => {
-    const t = state.byName[norm(n)];
-    return t ? `<button data-go="${esc(t.id)}">${esc(n)}</button>` : `<span class="raw" title="Not a row on any chain page">${esc(n)}</span>`;
-  }).join("")}</div>`;
+const inlineLink = id => state.byId[id] ? `<button class="inl" data-go="${esc(id)}">${esc(nameOf(id))}</button>` : esc(nameOf(id));
+function msTxt(ms) {
+  if (ms == null) return "";
+  const s = ms / 1000;
+  if (s < 90) return (Math.round(s * 10) / 10) + " s";
+  const m = s / 60;
+  return m < 90 ? Math.round(m) + " min" : (Math.round(m / 6) / 10) + " h";
 }
-
+function recipeHtml(r, e) {
+  const ins = r.inputs.length ? r.inputs.map(([id, n]) => (n ? n + " × " : "") + inlineLink(id)).join(" + ") : (r.planned ? "inputs not set yet" : "nothing");
+  const out = r.out && (r.out[0] !== 1 || r.out[1] !== 1) ? ` → ${r.out[0] === r.out[1] ? r.out[0] : r.out[0] + "–" + r.out[1]}` : "";
+  const how = { build: "built on", crop: "grown at", offering: "offered at", make: "made at" }[r.kind] || "made at";
+  const st = (r.stations || []).length ? `${how} ${r.stations.map(inlineLink).join(", ")}` : r.planned ? "station not set yet" : "";
+  const bits = [r.skill ? skillLabel(r.skill) + (r.level != null ? " " + r.level : "") : "", msTxt(r.ms), r.context && r.context.filter(Boolean).length ? "needs nearby: " + r.context.filter(Boolean).join(", ") : "", r.planned ? "planned" : ""].filter(Boolean).join(" · ");
+  return `<div class="recipe"><div>${ins}${out}</div><div class="how">${st}${st && bits ? " · " : ""}${esc(bits)}</div>${r.note ? `<div class="how">${esc(r.note)}</div>` : ""}</div>`;
+}
+const HOW = { gather: "Gathered at", drop: "Dropped by", rare: "Rare find at", catch: "Caught at", steal: "Stolen from", trickle: "Given by",
+  spawn: "Spawned by", grow: "Grows from", regrow: "Left when worked out:", byproduct: "By-product of", planned: "Planned: given by", shop: "Bought at the Shop" };
+function sourceHtml(s) {
+  const lv = s.skill ? ` <span class="how">(${esc(skillLabel(s.skill))}${s.level != null ? " " + s.level : ""}${s.chance != null && s.chance < 100 ? ", " + s.chance + " %" : ""})</span>` : s.chance != null && s.chance < 100 ? ` <span class="how">(${s.chance} %)</span>` : "";
+  if (s.how === "shop") return `<div class="src">${HOW.shop}${s.price && s.price.length ? ": " + s.price.map(([id, n]) => n + " × " + inlineLink(id)).join(" + ") : ""}${s.coins ? ` + ${s.coins} coins` : ""}</div>`;
+  if (s.how === "byproduct") return `<div class="src">${HOW.byproduct} ${esc(s.recipe)} → ${inlineLink(s.from)}${lv}</div>`;
+  return `<div class="src">${HOW[s.how] || s.how} ${inlineLink(s.from)}${lv}</div>`;
+}
 function renderDrawer() {
   const d = $("drawer");
-  const e = state.data.find(x => x.id === state.open);
-  if (!e) { d.hidden = true; return; }
-  const m = mark(e.id);
+  const e = state.byId[state.open];
+  if (!e) { d.hidden = true; return }
+  const m = markOf(e);
+  const where = [e.skill ? skillLabel(e.skill) : "no skill", KIND_ONE[e.cat] + (e.type ? ": " + e.type : ""), lvTxt(e), e.rung, e.inGame ? (e.status === "live" ? "in the game" : e.status) : "planned"].filter(Boolean).map(esc).join(" · ");
+  const fieldLook = e.field ? `<div class="line2" style="margin-top:6px;display:flex;gap:6px;align-items:center">${e.field.sprite ? `<span class="thumb" style="width:32px;height:32px"><img src="${esc(e.field.sprite)}" alt="" style="width:28px;height:28px"></span>` : ""}${esc(e.field.name)}: ${ART[e.field.art] || ""} art</div>` : "";
+  const works = e.works ? `${esc(skillLabel(e.works[0]) || "")}${e.works[1] ? " (" + esc(e.works[1].replace(/_/g, " ")) + ")" : ""}` : "";
   d.innerHTML = `<button class="close" data-close>Close</button>
     <h3>${esc(e.name)}</h3>
-    <div class="line2">${esc(e.skill)} · ${esc(e.kind)}${e.level != null ? ` · <span class="lv">Lv ${e.level}</span>` : ""} · ${esc(e.rung)}</div>
-    <div class="big">${thumb(e, true)}<div>
-      <span class="pill ${e.art || "Q"}">${ART[e.art] || "?"}</span>
-      ${e.adaptFrom ? `<div class="line2" style="margin-top:6px">Adapt from: ${esc(e.adaptFrom)}</div>` : ""}
+    <div class="line2">${where}</div>
+    <div class="big">${thumb(e)}<div>
+      <span class="pill ${e.art || "Q"}">${ART[e.art] || "?"} art</span>
+      ${e.sprite && e.inGame && (e.art === "N" || e.art === "A") ? `<div class="line2" style="margin-top:6px">The game shows a stand-in until the new art is drawn.</div>` : ""}
+      ${e.spriteGuess ? `<div class="line2" style="margin-top:6px">Sprite matched by file name (a guess).</div>` : ""}
+      ${e.adaptFrom ? `<div class="line2" style="margin-top:6px">Adapt from: ${esc(e.adaptFrom)} (a guess)</div>` : ""}
       ${e.artNote ? `<div class="line2" style="margin-top:6px">${esc(e.artNote)}</div>` : ""}
-      <div class="marks" style="margin-top:8px" data-id="${esc(e.id)}">
-        <button class="mk lock" data-act="locked" aria-pressed="${!!m.locked}" ${state.db ? "" : "disabled"} style="margin-left:0">${m.locked ? "Locked" : "Lock"}</button>
-        ${e.art === "N" || e.art === "A" ? `<button class="mk drawn" data-act="drawn" aria-pressed="${!!m.drawn}" ${state.db ? "" : "disabled"}>${m.drawn ? "Drawn" : "Drawn?"}</button>` : ""}
-      </div></div></div>
+      ${e.spriteMissing ? `<div class="line2" style="margin-top:6px">Its sprite <span class="lv">${esc(e.spriteMissing)}</span> has no file.</div>` : ""}
+      ${fieldLook}
+      ${needsArt(e) ? `<div class="marks" style="margin-top:8px" data-id="${esc(e.id)}"><button class="mk drawn" data-act="drawn" aria-pressed="${!!m.drawn}" ${state.db ? "" : "disabled"} style="margin-left:0">${m.drawn ? "Drawn" : "Drawn?"}</button></div>` : ""}
+    </div></div>
+    <div class="vbox" id="vbox">
+      ${verdictButtons(e, true)}
+      <textarea id="note" data-id="${esc(e.id)}" placeholder="Note: what to change (needed for Change it, optional otherwise)" ${state.db ? "" : "disabled"}>${esc(verdictDoc(e)?.note || "")}</textarea>
+      <div class="saved" id="saved"></div>
+      <div class="line2" style="margin-top:4px">Looks right locks its name and look: the content agent asks before changing it.</div>
+    </div>
     <dl>
-      ${e.madeWith.length ? `<dt>Made with</dt><dd>${linkList(e.madeWith)}</dd>` : ""}
-      ${e.gives.length ? `<dt>Gives</dt><dd>${linkList(e.gives)}</dd>` : ""}
-      ${e.givenBy.length ? `<dt>Given by</dt><dd>${linkList(e.givenBy)}</dd>` : ""}
-      ${e.from ? `<dt>Comes from</dt><dd>${esc(e.from)}</dd>` : ""}
-      ${!e.madeWith.length && !e.givenBy.length && !e.from && e.category === "item" ? `<dt>Comes from</dt><dd><span class="raw">not listed</span></dd>` : ""}
-      <dt>Used by</dt><dd>${linkList(e.usedBy)}</dd>
-      ${Object.entries(e.notes || {}).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}
-      <dt>In game</dt><dd>${e.inGame ? "Yes, live today" : "Not yet"}</dd>
-      <dt>Page</dt><dd><span class="lv">${esc(e.page)}</span>${e.section ? ` · ${esc(e.section)}` : ""}${e.alsoOn ? `<br><span class="line2">also on ${esc(e.alsoOn)}</span>` : ""}</dd>
-    </dl>
-    ${m.at ? `<p class="note">Last marked ${new Date(m.at).toLocaleString()}</p>` : ""}`;
+      ${(e.recipes || []).length ? `<dt>${e.cat === "item" ? "Made by" : "Built by"}</dt><dd>${e.recipes.map(r => recipeHtml(r, e)).join("")}</dd>` : ""}
+      ${(e.from || []).length ? `<dt>Comes from</dt><dd>${e.from.slice(0, 30).map(sourceHtml).join("")}${e.from.length > 30 ? `<div class="src how">+${e.from.length - 30} more</div>` : ""}</dd>` : ""}
+      ${!(e.recipes || []).length && !(e.from || []).length ? `<dt>Comes from</dt><dd><span class="raw">nothing in the CMS yet</span></dd>` : ""}
+      ${works ? `<dt>Works as</dt><dd>${works}</dd>` : ""}
+      ${(e.makes || []).length ? `<dt>${e.works && e.works[1] === "foundation" ? "Builds" : "Makes"}</dt><dd>${linkList(e.makes)}</dd>` : ""}
+      ${(e.gives || []).length ? `<dt>Gives</dt><dd>${linkList(e.gives)}</dd>` : ""}
+      ${e.cat === "item" || (e.uses || []).length ? `<dt>Used by</dt><dd>${linkList(e.uses || [])}${(e.usesOther || []).length ? `<div class="links" style="margin-top:4px">${e.usesOther.map(t => `<span class="raw">${esc(t)}</span>`).join("")}</div>` : ""}</dd>` : ""}
+      ${e.eventOf ? `<dt>Its Token</dt><dd><span class="lv">${esc(e.eventOf)}</span></dd>` : ""}
+      ${(e.sameSprite || []).length ? `<dt>Same sprite</dt><dd>${linkList(e.sameSprite, 12)}</dd>` : ""}
+      ${e.planNote ? `<dt>Plan note</dt><dd class="line2">${esc(e.planNote)}</dd>` : ""}
+      <dt>Id</dt><dd><span class="lv">${esc(e.id)}</span></dd>
+    </dl>`;
   d.hidden = false;
+  paintDrawerState();
+}
+function paintDrawerState() {
+  const e = state.byId[state.open];
+  if (!e || $("drawer").hidden || !$("vbox")) return;
+  const v = verdictOf(e), vd = verdictDoc(e), m = markOf(e);
+  $("vbox").querySelectorAll(".vb").forEach(b => { b.setAttribute("aria-pressed", b.dataset.verdict === v); b.disabled = !state.db });
+  const ta = $("note");
+  ta.disabled = !state.db;
+  if (document.activeElement !== ta && !state.pending[e.id]) ta.value = vd?.note || "";
+  const b = $("drawer").querySelector(".mk.drawn");
+  if (b) { b.setAttribute("aria-pressed", !!m.drawn); b.textContent = m.drawn ? "Drawn" : "Drawn?"; b.disabled = !state.db }
+  const s = $("saved");
+  if (s && !s.dataset.busy) {
+    s.textContent = vd?.at ? `${VERDICTS[vd.verdict] || "No verdict"} · given ${new Date(vd.at).toLocaleString()}${vd.handled ? ` · taken up by the content agent ${new Date(vd.handled).toLocaleDateString()}: look again` : ""}`
+      : !vd && m.locked ? "Locked on the old board: reads as Looks right" : "";
+  }
 }
 
-function render() { renderTally(); renderShelves(); renderDrawer() }
-
-async function toggle(id, field) {
+// ---- saving ------------------------------------------------------------------------------
+function say(text, cls) { const s = $("save"); s.textContent = text; s.className = "save" + (cls ? " " + cls : "") }
+async function saveVerdict(id, patch) {
   if (!state.db) return;
-  const cur = mark(id);
-  const next = { locked: !!cur.locked, drawn: !!cur.drawn, [field]: !cur[field], at: Date.now() };
-  state.marks[id] = next; render();
+  const cur = state.verdicts[id];
+  const next = { verdict: cur?.verdict || "", note: cur?.note || "", ...patch, at: new Date().toISOString() };
+  state.verdicts[id] = next;
+  repaint();
+  const s = state.open === id ? $("saved") : null;
+  if (s) { s.dataset.busy = "1"; s.textContent = "Saving…" }
+  try { await state.db.collection("verdicts").doc(id).set(next); if (s) { delete s.dataset.busy; paintDrawerState() } }
+  catch (err) {
+    if (cur) state.verdicts[id] = cur; else delete state.verdicts[id];
+    if (s) { delete s.dataset.busy; s.textContent = "Not saved: " + (err?.message || "try again") }
+    say("That verdict wasn't saved: " + (err?.message || "try again"), "off"); repaint();
+  }
+}
+function setVerdict(id, k) {
+  const e = state.byId[id];
+  const cur = verdictOf(e);
+  const verdict = cur === k ? "" : k;
+  const ta = state.open === id ? $("note") : null;
+  saveVerdict(id, { verdict, ...(ta ? { note: ta.value } : {}) });
+  if (verdict === "change" || verdict === "cut") {
+    if (state.open !== id) { state.open = id; renderDrawer() }
+    $("note").focus();
+  }
+}
+async function toggleDrawn(id) {
+  if (!state.db) return;
+  const e = state.byId[id];
+  const cur = markOf(e);
+  const next = { locked: !!cur.locked, drawn: !cur.drawn, at: Date.now() };
+  state.marks[id] = next; repaint();
   try { await state.db.collection("marks").doc(id).set(next); }
-  catch (err) { state.marks[id] = cur; render(); $("save").textContent = "That mark wasn't saved: " + (err?.message || "try again"); $("save").className = "save off"; }
+  catch (err) { state.marks[id] = cur; repaint(); say("That mark wasn't saved: " + (err?.message || "try again"), "off"); }
 }
 
+// ---- events ------------------------------------------------------------------------------
 document.addEventListener("click", ev => {
-  const t = ev.target.closest("button, article.card");
-  if (!t) { return; }
-  if (t.dataset.art !== undefined && t.closest("#tally")) { state.art = state.art === t.dataset.art ? "" : t.dataset.art; render(); return; }
-  if (t.dataset.rung !== undefined) { state.rung = state.rung === t.dataset.rung ? "" : t.dataset.rung; renderRungs(); render(); return; }
-  if (t.dataset.act) { const host = t.closest("[data-id]"); toggle(host.dataset.id, t.dataset.act); ev.stopPropagation(); return; }
-  if (t.dataset.close !== undefined) { state.open = null; renderDrawer(); return; }
-  if (t.dataset.go) { state.open = t.dataset.go; renderDrawer(); return; }
-  if (t.matches("article.card")) { state.open = t.dataset.id; renderDrawer(); }
+  const t = ev.target.closest("button, article.card, .arow, tr[data-skill]");
+  if (!t) return;
+  if (t.dataset.view) { state.view = t.dataset.view; render(); return }
+  if (t.dataset.group) { state.group = t.dataset.group; state.tab = defaultTab(); render(); return }
+  if (t.dataset.tab !== undefined) { state.tab = t.dataset.tab; state.tabBefore = null; render(); toTop(); return }
+  if (t.dataset.quick !== undefined && t.closest("#tally")) {
+    state.quick = state.quick === t.dataset.quick || !t.dataset.quick ? "" : t.dataset.quick;
+    if (state.view === "progress") state.view = "review";
+    render(); toTop(); return
+  }
+  if (t.dataset.verdict) { ev.stopPropagation(); setVerdict(t.closest("[data-id]").dataset.id, t.dataset.verdict); return }
+  if (t.dataset.act === "drawn") { ev.stopPropagation(); toggleDrawn(t.closest("[data-id]").dataset.id); return }
+  if (t.dataset.close !== undefined) { state.open = null; renderDrawer(); return }
+  if (t.dataset.go) { state.open = t.dataset.go; renderDrawer(); $("drawer").scrollTop = 0; return }
+  if (t.dataset.skill) { state.view = "review"; state.group = "skill"; state.tab = t.dataset.skill; render(); return }
+  if (t.matches("article.card, .arow")) { state.open = t.dataset.id; renderDrawer(); $("drawer").scrollTop = 0 }
 });
 document.addEventListener("keydown", ev => {
-  if (ev.key === "Escape" && state.open) { state.open = null; renderDrawer(); }
-  if (ev.key === "Enter" && ev.target.matches("article.card")) { state.open = ev.target.dataset.id; renderDrawer(); }
+  if (ev.key === "Escape" && state.open) { state.open = null; renderDrawer() }
+  if (ev.key === "Enter" && ev.target.matches("article.card, .arow")) { state.open = ev.target.dataset.id; renderDrawer() }
+  if (ev.key === "Enter" && ev.target.matches("tr[data-skill]")) ev.target.click();
 });
-$("skill").addEventListener("change", e => { state.skill = e.target.value; render(); });
-$("q").addEventListener("input", e => { state.q = e.target.value; renderShelves(); });
-$("hideDone").addEventListener("change", e => { state.hideDone = e.target.checked; renderShelves(); });
+document.addEventListener("input", ev => {
+  if (ev.target.id !== "note") return;
+  const id = ev.target.dataset.id;
+  clearTimeout(state.pending[id]);
+  state.pending[id] = setTimeout(() => { delete state.pending[id]; saveVerdict(id, { note: ev.target.value }) }, 700);
+});
+let qTimer = null;
+$("q").addEventListener("input", ev => {
+  clearTimeout(qTimer);
+  qTimer = setTimeout(() => {
+    const q = ev.target.value.trim().toLowerCase();
+    if (q && !state.q) { state.tabBefore = state.tab; state.tab = "*" }
+    if (!q && state.q && state.tabBefore) { state.tab = state.tabBefore; state.tabBefore = null }
+    state.q = q; render();
+  }, 150);
+});
+for (const [id, key] of [["fSkill", "skill"], ["fRung", "rung"], ["fKind", "kind"], ["fVerdict", "verdict"]])
+  $(id).addEventListener("change", ev => { state[key] = ev.target.value; render() });
+$("fArt").addEventListener("change", ev => { state.needsArt = ev.target.checked; render() });
+$("hideDrawn").addEventListener("change", ev => { state.hideDrawn = ev.target.checked; render() });
 
-function renderRungs() {
-  $("rungs").innerHTML = RUNGS.map(r => `<button class="chip" data-rung="${r}" aria-pressed="${state.rung === r}"><span class="sw" style="background:var(--${r.toLowerCase()})"></span>${r}</button>`).join("");
+/** Back to the top of the list when it changes under a scrolled page. */
+function toTop() { const y = $("tally").getBoundingClientRect().bottom + scrollY; if (scrollY > y) window.scrollTo({ top: y }) }
+function defaultTab() {
+  const G = GROUPS[state.group];
+  if (state.group === "skill") return G.list().find(k => state.data.some(e => e.skill === k)) ?? "*";
+  if (state.group === "rung") return "Copper";
+  return "*";
 }
 
+/** LOCAL PREVIEW ONLY. Off claude.ai (a page served from this computer, where the artifact runtime is
+ * absent) the page keeps verdicts and marks in this tab's memory: the same calls as the runtime's db
+ * (collection(name).onSnapshot, collection(name).doc(id).set), nothing sent anywhere, all lost on reload. */
+function localDb() {
+  const store = { marks: {}, verdicts: {} }, subs = {};
+  const snap = name => ({ docs: Object.entries(store[name] || {}).map(([id, v]) => ({ id, data: () => ({ ...v }) })) });
+  const tell = name => (subs[name] || []).forEach(cb => setTimeout(() => cb(snap(name))));
+  return {
+    collection(name) {
+      return {
+        onSnapshot(cb) { (subs[name] ||= []).push(cb); setTimeout(() => cb(snap(name))); return () => {} },
+        doc(id) { return { async set(v) { (store[name] ||= {})[id] = { ...v }; tell(name) } } }
+      };
+    }
+  };
+}
+const isLocalPage = () => location.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+
 async function boot() {
-  renderRungs();
-  try {
-    const res = await fetch("board.json");
-    state.data = await res.json();
-  } catch { $("shelves").innerHTML = `<p class="empty">The catalogue didn't load. Reload the page.</p>`; return; }
-  for (const e of state.data) state.byName[norm(e.name)] = e;
-  const skills = [...new Set(state.data.map(e => e.skill))].sort();
-  $("skill").insertAdjacentHTML("beforeend", skills.map(s => `<option>${esc(s)}</option>`).join(""));
-  state.rung = "Copper"; renderRungs();
+  let board;
+  try { board = await (await fetch("board.json")).json() }
+  catch { $("main").innerHTML = `<p class="empty">The board didn't load. Reload the page.</p>`; return }
+  state.skills = board.skills; state.rungs = board.rungs; state.names = board.names || {};
+  for (const s of board.skills) state.skillName[s.id] = s.name;
+  const skillIx = Object.fromEntries(board.skills.map((s, i) => [s.id, i]));
+  const catIx = { item: 0, token: 1, building: 2, event: 3 };
+  state.data = board.entries;
+  for (const e of state.data) { e._q = (e.name + " " + e.id).toLowerCase(); e._skillIx = skillIx[e.skill] ?? 99; e._catIx = catIx[e.cat] ?? 9; state.byId[e.id] = e }
+  const used = new Set(state.data.map(e => e.skill));
+  $("fSkill").insertAdjacentHTML("beforeend", board.skills.filter(s => used.has(s.id)).map(s => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join(""));
+  $("fRung").insertAdjacentHTML("beforeend", board.rungs.map(r => `<option>${esc(r)}</option>`).join(""));
+  $("proto").innerHTML = `Built by the content agent from the CMS data on <span class="lv">main</span> (<span class="lv">data/</span> and the plan file's Planned entries); ask it to change an entry. Art codes come from its catalogue. “stand-in” is the art the game shows until the new art is drawn; “guess” sprites were matched by file name; “adapt” is a guess at the nearest drawn sprite. Descriptions are judged on the Wording Review page, not here.`;
+  state.tab = defaultTab();
   render();
 
-  const timer = setTimeout(() => { if (!state.db) { $("save").textContent = "Marks can't be saved here (read only)"; $("save").className = "save off"; } }, 10000);
-  const db = await (window.claude?.use ? window.claude.use("db") : null);
-  if (!db) { clearTimeout(timer); $("save").textContent = "Marks can't be saved here (read only)"; $("save").className = "save off"; return; }
-  db.collection("marks").onSnapshot(snap => {
+  let db = null;
+  if (!window.claude?.use && isLocalPage()) { db = localDb(); state.local = true }
+  else {
+    const timer = setTimeout(() => { if (!state.db) say("Verdicts can't be saved here (read only)", "off") }, 10000);
+    try { db = await (window.claude?.use ? window.claude.use("db") : null) } catch { db = null }
     clearTimeout(timer);
+  }
+  if (!db) { say("Verdicts can't be saved here (read only)", "off"); return }
+  const status = () => {
+    if (state.local) return say("LOCAL PREVIEW: no artifact runtime, so verdicts and marks live in this tab only and are lost on reload.", "local");
+    const n = Object.values(state.verdicts).filter(v => v.verdict).length;
+    say(`Verdicts saved for everyone · ${n} given`);
+  };
+  db.collection("marks").onSnapshot(snap => {
     state.db = db;
     const marks = {};
     for (const d of snap.docs) marks[d.id] = d.data();
     state.marks = marks;
-    $("save").textContent = `Marks saved for everyone · ${Object.values(marks).filter(m => m.locked).length} locked`;
-    $("save").className = "save";
-    render();
-  }, err => { clearTimeout(timer); $("save").textContent = "Marks couldn't load: " + (err?.message || "reload"); $("save").className = "save off"; });
+    status(); repaint();
+  }, err => say("Marks couldn't load: " + (err?.message || "reload"), "off"));
+  db.collection("verdicts").onSnapshot(snap => {
+    state.db = db;
+    const next = {};
+    for (const d of snap.docs) next[d.id] = d.data() || {};
+    for (const id of Object.keys(state.pending)) if (state.verdicts[id]) next[id] = state.verdicts[id];
+    state.verdicts = next;
+    status(); repaint();
+  }, err => say("Verdicts couldn't load: " + (err?.message || "reload"), "off"));
 }
 boot();
 </script>

@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
-"""Builds the Guild Art Board's files from the content catalogue.
+"""Builds the Guild Art Board, the content review page (concept_content_review.md), from the CMS data.
 
 Run from the worktree root: python .claude/skills/content/build_board.py <out dir>
-Writes <out dir>/guild_art_board.html, board.json, sprites/, and files.json (the list to
-pass as the Artifact tool's `files`, with `root` = <out dir>). Then republish to the
-board's URL (SKILL.md). Sprites and live items are read from the main checkout, where
-the owner's new art lands.
+Writes <out dir>/guild_art_board.html, board.json, sprites/, and files.json (the list to pass
+as the Artifact tool's `files`, with `root` = <out dir>). Then republish to the board's URL
+(SKILL.md).
+
+Reads, never writes, the MAIN checkout (the game as it is on main, where the owner Syncs and
+drops new art): data/*.json, cms/plan/plan.json (the Planned stubs and plan blocks a Sync keeps
+out of data/) and public/assets/. The CMS holds no art plan, so each entry's art code (have,
+adapt, new) still comes from the content catalogue, through content_cms_ids.json; entries the
+catalogue doesn't list read as "have" when their sprite file exists and "new" when it doesn't.
 """
 import collections, glob, json, os, re, shutil, subprocess, sys
 
@@ -14,6 +19,25 @@ sys.path.insert(0, HERE)
 import catalogue as cat
 
 MATS = r'^(copper|iron|silver|mythril|gold|adamantine|darkmetal|oak|fir|birch|maple|cedar|mahogany|ebony|leather|linen|wool|silk)\s+'
+# Skill tabs in this order (skillRegistry's, with the combat styles as one Combat tab).
+SKILLS = [('mining', 'Mining'), ('forestry', 'Forestry'), ('fishing', 'Fishing'), ('farming', 'Farming'),
+          ('smithing', 'Smithing'), ('crafting', 'Crafting'), ('cooking', 'Cooking'), ('alchemy', 'Alchemy'),
+          ('construction', 'Construction'), ('fletching', 'Fletching'), ('tailor', 'Tailor'),
+          ('enchanting', 'Enchanting'), ('faith', 'Faith'), ('summoning', 'Summoning'), ('crime', 'Crime'),
+          ('science', 'Science'), ('commerce', 'Commerce'), ('combat', 'Combat'), ('', 'No skill')]
+# Station kinds the game no longer reads (tokenConstants.RETIRED_STATION_KINDS): they narrow nothing.
+RETIRED_KINDS = {'furnace', 'smithy', 'tannery', 'workbench', 'alchemy_table', 'summoning_circle'}
+NO_RECIPE_KINDS = {'hideout', 'laboratory'}
+# Foundations a building stands on; Farmland, Excavation and the Battlefield grow Tokens instead.
+BUILDING_PLOTS = {'wood', 'stone', 'dock'}
+BUILDING_TYPES = {'camp', 'market', 'promotion'}
+KIND_OVERRIDE = {'token_guild_hall': 'building'}
+# How an entry arrives, main ways first: the card shows the first.
+HOW_ORDER = {'gather': 0, 'catch': 0, 'spawn': 1, 'grow': 1, 'regrow': 1, 'trickle': 2, 'byproduct': 2, 'rare': 3,
+             'drop': 4, 'steal': 5, 'shop': 6, 'planned': 7}
+TOKEN_TYPE_WORDS = {'resource': 'Resource', 'spawner': 'Spawner', 'enemy': 'Enemy', 'buff': 'Boost',
+                    'station': 'Station', 'camp': 'Camp', 'market': 'Market', 'promotion': 'Promotion',
+                    'context': 'Tool stand'}
 
 
 def main_checkout():
@@ -21,27 +45,202 @@ def main_checkout():
     return os.path.dirname(os.path.abspath(common))
 
 
+def read(*parts):
+    with open(os.path.join(*parts), encoding='utf-8') as f:
+        return json.load(f)
+
+
 def words(s):
     return [re.sub(r's$', '', w) for w in re.findall(r'[a-z]+', s.lower()) if w not in ('of', 'the', 'and')]
+
+
+def lst(v):
+    return v if isinstance(v, list) else []
+
+
+def item_refs(rows):
+    return [r['itemId'] for r in lst(rows) if isinstance(r, dict) and r.get('itemId')]
 
 
 def main():
     out = sys.argv[1]
     main_dir = main_checkout()
-    entries = cat.load()
-    by_id = {e['id']: e for e in entries}
-    uses, gives = cat.users(entries), cat.givers(entries)
+    data = lambda f: read(main_dir, 'data', f)
+    items, tokens, events = data('items.json'), data('tokens.json'), data('events.json')
+    recipes, effects, hall = data('tokenRecipes.json'), data('effects.json'), data('hallStars.json')
+    plan = read(main_dir, 'cms', 'plan', 'plan.json')
+    blocks, planned = plan.get('entries', {}), plan.get('planned', {})
 
-    live = {}
-    for f in ('items.json', 'tokens.json'):
-        for v in json.load(open(os.path.join(main_dir, 'data', f), encoding='utf-8')).values():
-            if v.get('name') and v.get('sprite'):
-                live.setdefault(v['name'].lower(), v['sprite'])
+    # The catalogue only lends its art codes: the CMS has no art plan.
+    def doc(name):
+        p = os.path.join('docs', 'active', name)
+        return p if os.path.exists(p) else os.path.join(main_dir, 'docs', 'active', name)
+    catalogue = {e['id']: e for e in cat.load(doc('content_catalogue.json'))}
+    cat_of = {}
+    for cid, v in read(doc('content_cms_ids.json'))['ids'].items():
+        if v.get('cms') and cid in catalogue:
+            cat_of.setdefault(v['cms'], cid)
+
+    # -- the records: live ones from data/, Planned stubs from the plan file -------------------
+    recs = {}      # id -> (category hint, def, status)
+    for kind, coll in (('items', items), ('tokens', tokens)):
+        for rid, d in coll.items():
+            recs[rid] = (kind, d, (blocks.get(kind, {}).get(rid) or {}).get('status') or 'live')
+        for rid, d in planned.get(kind, {}).items():
+            if rid not in coll:
+                recs[rid] = (kind, d, 'planned')
+    live_recipe_ids = {r['id'] for r in recipes}
+    all_recipes = [dict(r, _status=(blocks.get('recipes', {}).get(r['id']) or {}).get('status') or 'live') for r in recipes]
+    all_recipes += [dict(r, _status='planned') for r in planned.get('recipes', []) if r.get('id') not in live_recipe_ids]
+    event_token = {e['typeId']: eid for eid, e in events.items() if e.get('typeId')}
+
+    # -- stations: which Tokens make which recipes (recipePoolRegistry.recipesForToken) ----------
+    def station_of(d):
+        for ref in lst(d.get('effects')):
+            for s in lst((effects.get(ref.get('effectId')) or {}).get('statements')):
+                if s.get('keyword') == 'station' and (s.get('payload') or {}).get('skill'):
+                    kind = s['payload'].get('stationKind') or None
+                    return s['payload']['skill'], (None if kind in RETIRED_KINDS else kind)
+        if d.get('tokenType') == 'station' and (d.get('config') or {}).get('skill'):
+            return d['config']['skill'], None
+        return None
+    # As the ledger reads them: a working station has a config and is no Foundation.
+    stations = {tid: station_of(d) for tid, d in tokens.items()
+                if station_of(d) and isinstance(d.get('config'), dict) and not isinstance(d.get('foundation'), dict)}
+    foundations = {tid: d['foundation'] for tid, d in tokens.items() if isinstance(d.get('foundation'), dict)}
+
+    def stations_for(r):
+        fk = lst(r.get('foundationKinds'))
+        if fk:
+            return [t for t, f in foundations.items() if f.get('kind') in fk and f.get('skill') == r.get('skill')]
+        kinds = [k for k in lst(r.get('stationKinds')) if k not in RETIRED_KINDS]
+        return [t for t, (sk, k) in stations.items() if sk == r.get('skill') and k not in NO_RECIPE_KINDS
+                and (not kinds or k in kinds)]
+
+    # -- every link, both ways ---------------------------------------------------------------
+    made = collections.defaultdict(list)        # entry -> recipes whose main output it is
+    sources = collections.defaultdict(list)     # entry -> other ways it arrives
+    uses = collections.defaultdict(list)        # entry -> what takes it
+    gives = collections.defaultdict(list)       # Token -> what it gives
+    makes = collections.defaultdict(list)       # station -> what its recipes make
+    built_by = {}                               # Token -> its build recipe's plot kinds
+
+    def ref_of(rid):
+        return event_token.get(rid, rid)
+
+    def link(lst_, v):
+        if v not in lst_:
+            lst_.append(v)
+
+    def sk_of(tid):
+        d = tokens.get(tid) or {}
+        cfg = d.get('config') or {}
+        if d.get('tokenType') == 'enemy':
+            return 'combat', (d.get('enemy') or {}).get('level')
+        return cfg.get('skill') or '', cfg.get('skillRequired')
+
+    for r in all_recipes:
+        outs = [o for o in lst(r.get('outputs')) if o.get('itemId') or o.get('tokenId')]
+        if r['_status'] == 'planned':
+            outs = [{'itemId': i} for i in lst((r.get('plan') or {}).get('gives'))]
+        st = stations_for(r)
+        lvl = r.get('levelRequirement') if r['_status'] != 'planned' else (r.get('plan') or {}).get('level')
+        rec = {'id': r['id'], 'name': r.get('name', ''), 'skill': r.get('skill', ''), 'level': lvl,
+               'ms': r.get('durationMs'), 'inputs': [[i['itemId'], i.get('quantity', 1)] for i in lst(r.get('inputs')) if i.get('itemId')],
+               'stations': st, 'context': [c if isinstance(c, str) else c.get('tag', '') for c in lst(r.get('requiresContext'))],
+               'kind': 'build' if lst(r.get('foundationKinds')) else 'crop' if r.get('crop') else 'offering' if r.get('offering') else 'make'}
+        if r['_status'] == 'planned':
+            rec['planned'] = True
+            rec['note'] = (r.get('plan') or {}).get('note', '')
+        for n, o in enumerate(outs):
+            oid = o.get('itemId') or o.get('tokenId')
+            q = [o.get('minQty', 1), o.get('maxQty', 1)]
+            if n == 0:
+                made[oid].append(dict(rec, out=q))
+                if o.get('tokenId'):
+                    built_by[oid] = lst(r.get('foundationKinds'))
+                for s in st:
+                    link(makes[s], oid)
+            else:
+                sources[oid].append({'how': 'byproduct', 'from': outs[0].get('itemId') or outs[0].get('tokenId'),
+                                     'skill': rec['skill'], 'level': lvl, 'chance': o.get('chance'), 'recipe': rec['name']})
+        target = (outs[0].get('itemId') or outs[0].get('tokenId')) if outs else None
+        for iid, _ in rec['inputs']:
+            if target:
+                link(uses[iid], target)
+            for s in (st if rec['kind'] == 'offering' else []):
+                link(uses[iid], s)
+
+    for tid, d in tokens.items():
+        me = tid
+        cfg = d.get('config') or {}
+        skill, level = sk_of(tid)
+        enemy = d.get('tokenType') == 'enemy'
+        for o in lst(cfg.get('outputs')):
+            if o.get('itemId'):
+                sources[o['itemId']].append({'how': 'drop' if enemy else 'gather', 'from': me, 'skill': skill,
+                                             'level': level, 'chance': o.get('chance')})
+                link(gives[me], o['itemId'])
+        for e in lst((d.get('rareTable') or {}).get('entries')):
+            if e.get('itemId'):
+                sources[e['itemId']].append({'how': 'rare', 'from': me, 'skill': skill, 'level': level})
+                link(gives[me], e['itemId'])
+        for pool in lst(d.get('catchPools')):
+            for c in lst(pool.get('catches')):
+                if c.get('itemId'):
+                    lv = (items.get(c['itemId'], {}).get('fish') or {}).get('level', level)
+                    if not any(s['how'] == 'catch' and s['from'] == me for s in sources[c['itemId']]):
+                        sources[c['itemId']].append({'how': 'catch', 'from': me, 'skill': skill or 'fishing', 'level': lv})
+                    link(gives[me], c['itemId'])
+            if pool.get('bait'):
+                link(uses[pool['bait']], me)
+        for o in lst((d.get('steal') or {}).get('outputs')):
+            if o.get('itemId'):
+                sources[o['itemId']].append({'how': 'steal', 'from': me, 'skill': 'crime', 'level': None})
+        for o in lst(d.get('trickle')):
+            if o.get('itemId'):
+                sources[o['itemId']].append({'how': 'trickle', 'from': me, 'skill': '', 'level': None})
+                link(gives[me], o['itemId'])
+        for s in lst((d.get('spawner') or {}).get('spawns')):
+            if s.get('typeId'):
+                sources[s['typeId']].append({'how': 'spawn', 'from': me, 'skill': '', 'level': None})
+                link(gives[me], s['typeId'])
+        for into, how in (((d.get('grows') or {}).get('into'), 'grow'), ((d.get('respawn') or {}).get('into'), 'regrow')):
+            if into:
+                sources[into].append({'how': how, 'from': me, 'skill': '', 'level': None})
+                link(gives[me], into)
+        shop = d.get('shop') if isinstance(d.get('shop'), dict) else None
+        if shop:
+            sources[tid].append({'how': 'shop', 'from': None, 'skill': '', 'level': None, 'coins': shop.get('coins'),
+                                 'price': [[i['itemId'], i.get('quantity', 1)] for i in lst(shop.get('price')) if i.get('itemId')]})
+        for iid in (item_refs(cfg.get('inputs')) + item_refs((d.get('spawner') or {}).get('upkeep'))
+                    + item_refs((d.get('grows') or {}).get('cost')) + item_refs((d.get('shop') or {}).get('price'))):
+            link(uses[iid], me)
+
+    other_uses = collections.defaultdict(list)  # item -> plain words (things that aren't entries)
+    for star in lst(hall.get('stars')) if isinstance(hall.get('stars'), list) else (hall.get('stars') or {}).values():
+        for rank in lst(star.get('ranks')):
+            for iid in item_refs(rank.get('price')):
+                link(other_uses[iid], 'Guild Hall star: ' + star.get('name', star.get('id', '')))
+
+    # Planned stubs say their links in their plan block.
+    for rid, (kind, d, status) in recs.items():
+        if status != 'planned':
+            continue
+        p = d.get('plan') or {}
+        for iid in lst(p.get('madeWith')):
+            link(uses[iid], rid)
+        for uid in lst(p.get('usedBy')):
+            link(uses[rid], uid)
+        for gid in lst(p.get('gives')):
+            link(gives[rid], gid)
+            sources[gid].append({'how': 'planned', 'from': rid, 'skill': p.get('skill', ''), 'level': p.get('level')})
+
+    # -- sprites ---------------------------------------------------------------------------
     files = {}
-    for p in glob.glob(os.path.join(main_dir, 'public', 'assets', '**', '*.png'), recursive=True):
+    for p in sorted(glob.glob(os.path.join(main_dir, 'public', 'assets', '**', '*.png'), recursive=True), key=len):
         if re.search(r'/(items|tokens|enemies)/', p.replace('\\', '/')):
             files.setdefault(os.path.splitext(os.path.basename(p))[0], p)
-
     if os.path.isdir(os.path.join(out, 'sprites')):
         shutil.rmtree(os.path.join(out, 'sprites'))
     os.makedirs(os.path.join(out, 'sprites'))
@@ -61,45 +260,193 @@ def main():
                 best = sid
         return best
 
-    name = lambda i: by_id[i]['name'] if i in by_id else i
-    view = []
-    drawn_by_base = collections.defaultdict(list)
-    for e in entries:
-        v = {'id': e['id'], 'name': e['name'], 'category': e['category'], 'kind': e.get('type', ''),
-             'skill': e.get('skill', ''), 'level': e.get('level'), 'rung': cat.rung(e.get('level')),
-             'madeWith': [name(i) for i in e.get('madeWith', [])], 'gives': [name(i) for i in e.get('gives', [])],
-             'usedBy': sorted(name(i) for i in uses.get(e['id'], [])),
-             'givenBy': sorted(name(i) for i in gives.get(e['id'], [])),
-             'from': e.get('from', ''), 'art': e.get('art', ''), 'artNote': e.get('artNote', ''),
-             'page': e.get('page', ''), 'section': e.get('section', ''), 'notes': e.get('notes', {})}
-        sid = live.get(e['name'].lower())
-        v['inGame'] = bool(sid)
-        if not (sid and sid in files) and v['art'] in ('H', 'A', ''):
-            sid = by_file(words(e['name']))
-            v['spriteGuess'] = bool(sid)
+    # -- one entry per item, Token, building and event -------------------------------------
+    def best(rows):
+        rows = [r for r in rows if r.get('level') is not None or r.get('skill')]
+        return min(rows, key=lambda r: (r.get('level') is None, r.get('level') or 0)) if rows else None
+
+    def place(eid, kind, d, status, catg):
+        """The skill and level an entry is judged at: what makes, gathers or builds it. A building
+        sits at the skill and level that build it, a node or an enemy at the work it gives."""
+        if status == 'planned':
+            p = d.get('plan') or {}
+            return p.get('skill') or '', p.get('level')
+        if kind == 'tokens':
+            t = tokens.get(eid) or {}
+            r = best(made.get(eid, []))
+            if r and catg == 'building':
+                return r['skill'], r['level']
+            if t.get('tokenType') == 'enemy' or (t.get('config') or {}).get('skill'):
+                return sk_of(eid)
+            if r:
+                return r['skill'], r['level']
+            spawned = best([dict(zip(('skill', 'level'), sk_of(s))) for s in gives.get(eid, []) if s in tokens])
+            if spawned:
+                return spawned['skill'], spawned['level']
+            camp = (t.get('camp') or {}).get('skill')
+            return (camp or (stations.get(eid) or ('', None))[0] or ''), None
+        r = best(made.get(eid, []))
+        if r:
+            return r['skill'], r['level']
+        main = best([s for s in sources.get(eid, []) if s['how'] in ('gather', 'catch') and (s.get('chance') in (None, 100))])
+        r = main or best([s for s in sources.get(eid, []) if s['how'] != 'trickle'])
+        return (r['skill'], r['level']) if r else ('', None)
+
+    def category(eid, kind, d, status):
+        if kind == 'items':
+            return 'item'
+        if eid in KIND_OVERRIDE:
+            return KIND_OVERRIDE[eid]
+        if status == 'planned':
+            c = catalogue.get((d.get('plan') or {}).get('catalogueId') or '', {}).get('category')
+            return c if c in ('token', 'building') else 'building' if (d.get('plan') or {}).get('skill') == 'construction' else 'token'
+        if isinstance(d.get('foundation'), dict) or d.get('tokenType') in BUILDING_TYPES:
+            return 'building'
+        if set(built_by.get(eid, [])) & BUILDING_PLOTS:
+            return 'building'
+        if d.get('tokenType') == 'station' and eid not in built_by and not eid.startswith('token_wild'):
+            return 'building'
+        return 'token'
+
+    def type_words(eid, kind, d, status, catc):
+        if kind == 'items':
+            slot = d.get('equipSlot') or ''
+            return d.get('type', '') + (f', {slot}' if slot and slot not in (d.get('type'), 'food', 'drink') else '')
+        if status == 'planned':
+            return (catc or {}).get('type', '')
+        if isinstance(d.get('foundation'), dict):
+            return 'Foundation'
+        return TOKEN_TYPE_WORDS.get(d.get('tokenType'), d.get('tokenType') or '')
+
+    view, by_id = [], {}
+    order = [(rid, *recs[rid]) for rid in recs if not (recs[rid][0] == 'tokens' and rid in event_token)]
+    for eid, ev in events.items():
+        t = tokens.get(ev.get('typeId')) or {}
+        order.append((eid, 'events', dict(t, name=ev.get('name') or t.get('name', eid), _event=ev, _token=ev.get('typeId')), 'live'))
+    for eid, kind, d, status in order:
+        tid = d.get('_token', eid)
+        catg = 'event' if kind == 'events' else category(eid, kind, d, status)
+        skill, level = place(tid, 'tokens' if kind == 'events' else kind, d, status, catg)
+        cid = (d.get('plan') or {}).get('catalogueId') if status == 'planned' else cat_of.get(eid) or cat_of.get(tid)
+        catc = catalogue.get(cid or '')
+        v = {'id': eid, 'name': d.get('name') or eid, 'status': status, 'cat': catg,
+             'type': ('Event: ' + ('node' if d['_event'].get('kind') == 'node' else 'boost')) if kind == 'events'
+                     else type_words(eid, kind, d, status, catc),
+             'skill': skill or '', 'level': level if isinstance(level, int) else None}
+        v['rung'] = cat.rung(v['level'])
+        if cid:
+            v['catId'] = cid
+        rs = made.get(tid, [])
+        if rs:
+            v['recipes'] = rs
+        if status == 'planned' and not rs and (d.get('plan') or {}).get('madeWith'):
+            p = d['plan']
+            v['recipes'] = [{'id': '', 'name': '', 'skill': p.get('skill', ''), 'level': p.get('level'), 'planned': True,
+                             'inputs': [[i, None] for i in p['madeWith']], 'stations': [], 'context': [], 'kind': 'make'}]
+        src = sorted((dict(s, **{'from': ref_of(s['from'])}) if s.get('from') else s for s in sources.get(tid, []) if s.get('from') != tid),
+                     key=lambda s: (HOW_ORDER.get(s['how'], 9), s.get('chance') not in (None, 100), s.get('level') is None, s.get('level') or 0))
+        if src:
+            v['from'] = src
+        for key, table in (('uses', uses), ('gives', gives), ('makes', makes)):
+            vals = [ref_of(x) for x in table.get(tid, [])]
+            if vals:
+                v[key] = vals
+        if other_uses.get(tid):
+            v['usesOther'] = other_uses[tid]
+        st = stations.get(tid)
+        if st:
+            v['works'] = [st[0], st[1]]
+        elif (d.get('camp') or {}).get('skill'):
+            v['works'] = [d['camp']['skill'], 'camp']
+        elif isinstance(d.get('foundation'), dict):
+            v['works'] = [d['foundation'].get('skill', ''), 'foundation']
+        note = (d.get('plan') or {}).get('note') or (blocks.get(kind, {}).get(eid) or {}).get('note')
+        if note:
+            v['planNote'] = note
+        if d.get('_event'):
+            v['eventOf'] = tid
+        sid = d.get('sprite')
+        v['inGame'] = status != 'planned'
+        v['art'] = (catc or {}).get('art') or ('H' if sid in files else 'N')
+        v['artFrom'] = 'catalogue' if catc and catc.get('art') else 'files'
+        if catc and catc.get('artNote'):
+            v['artNote'] = catc['artNote']
         if sid and sid in files:
             v['sprite'] = ship(sid)
-            if v['art'] in ('H', ''):
-                drawn_by_base[re.sub(MATS, '', e['name'].lower())].append(v)
+        else:
+            if sid:
+                v['spriteMissing'] = sid
+            guess = by_file(words(v['name'])) if v['art'] in ('H', 'A') else None
+            if guess:
+                v['sprite'], v['spriteGuess'] = ship(guess), True
+        v['needsArt'] = v['art'] in ('N', 'A') or not v.get('sprite')
+        for r in rs:
+            crop = next((x for x in recipes if x['id'] == r['id'] and x.get('crop')), None)
+            ccat = catalogue.get(cat_of.get(r['id'], ''), {})
+            if crop:
+                rip = crop['crop'].get('ripeSprite')
+                v['field'] = {'sprite': ship(rip) if rip in files else None, 'art': ccat.get('art', 'H' if rip in files else 'N'),
+                              'name': ccat.get('name', r['name'] + ' field')}
+                if v['field']['art'] in ('N', 'A'):
+                    v['needsArt'] = True
         view.append(v)
-    for v in view:
-        if v['art'] == 'A' and not v.get('sprite'):
-            base = re.sub(MATS, '', v['name'].lower())
-            src = drawn_by_base.get(base)
-            if src:
-                v['adaptFrom'], v['adaptSprite'] = src[0]['name'], src[0]['sprite']
-            else:
-                sid = by_file(words(base))
-                if sid:
-                    v['adaptFrom'], v['adaptSprite'] = sid, ship(sid)
+        by_id[eid] = v
 
-    json.dump(view, open(os.path.join(out, 'board.json'), 'w', encoding='utf-8'), ensure_ascii=False)
+    # Stand-ins for what is to be adapted and has no sprite yet: the drawn entry of its own sort
+    # (item or Token) sharing its last word and most of its other words, else a file by that word.
+    drawn = [v for v in view if v.get('sprite') and v['art'] == 'H' and not v.get('spriteGuess')]
+    shares = collections.defaultdict(list)
+    for v in view:
+        if v.get('sprite'):
+            shares[v['sprite']].append(v['id'])
+    for v in view:
+        if len(shares.get(v.get('sprite'), [])) > 1:
+            v['sameSprite'] = [i for i in shares[v['sprite']] if i != v['id']]
+        ws = words(v['name'])
+        if v.get('sprite') or v['art'] != 'A' or not ws:
+            continue
+        near = None
+        for d in drawn:
+            dw = set(words(d['name']))
+            if d['id'] == v['id'] or (d['cat'] == 'item') != (v['cat'] == 'item') or ws[-1] not in dw:
+                continue
+            key = (len(set(ws) & dw), -len(d['name']))
+            if near is None or key > near[0]:
+                near = (key, d)
+        if near:
+            v['adaptFrom'], v['adaptSprite'] = near[1]['name'], near[1]['sprite']
+        else:
+            sid = by_file(ws[-1:])
+            if sid:
+                v['adaptFrom'], v['adaptSprite'] = sid, ship(sid)
+
+    names = {v['id']: v['name'] for v in view}
+    for tid, d in tokens.items():
+        names.setdefault(tid, d.get('name', tid))
+    for iid, d in items.items():
+        names.setdefault(iid, d.get('name', iid))
+    board = {'format': 'guild-content-review', 'version': 1,
+             'skills': [{'id': k, 'name': n} for k, n in SKILLS],
+             'rungs': [n for _, n in reversed(cat.RUNGS)] + ['Unplaced'],
+             'names': {k: n for k, n in names.items() if k not in by_id},
+             'entries': view}
+    with open(os.path.join(out, 'board.json'), 'w', encoding='utf-8') as f:
+        json.dump(board, f, ensure_ascii=False, separators=(',', ':'))
     shutil.copy(os.path.join(HERE, 'board.html'), os.path.join(out, 'guild_art_board.html'))
     listed = ['board.json'] + ['sprites/' + s + '.png' for s in sorted(shipped)]
-    json.dump(listed, open(os.path.join(out, 'files.json'), 'w'))
-    c = collections.Counter(v['art'] or '?' for v in view)
-    print(f"{len(view)} entries, art {dict(c)}, {len(shipped)} sprites; "
-          f"have-art with no file: {sum(1 for v in view if v['art'] == 'H' and not v.get('sprite'))}")
+    with open(os.path.join(out, 'files.json'), 'w') as f:
+        json.dump(listed, f)
+
+    # The summary a session reads before republishing.
+    c = collections.Counter
+    print(f"{len(view)} entries from {main_dir}: {dict(c(v['cat'] for v in view))}; "
+          f"{sum(v['status'] == 'planned' for v in view)} Planned, {dict(c(v['status'] for v in view))}")
+    print('by skill:', ', '.join(f"{n} {sum(v['skill'] == k for v in view)}" for k, n in SKILLS))
+    print(f"art {dict(c(v['art'] for v in view))} ({sum(v['artFrom'] == 'catalogue' for v in view)} codes from the catalogue); "
+          f"needs art {sum(v['needsArt'] for v in view)} ({sum(v['needsArt'] and v['inGame'] for v in view)} in the game); "
+          f"{len(shipped)} sprites; sprite files missing: {[v['name'] for v in view if v.get('spriteMissing')]}")
+    many = [f"{v['name']} ({len(v['recipes'])})" for v in view if len(v.get('recipes', [])) > 1]
+    print(f"recipes attached {sum(len(v.get('recipes', [])) for v in view)}; entries with several: {', '.join(many) or 'none'}")
     print('files list:', os.path.join(out, 'files.json'))
 
 
