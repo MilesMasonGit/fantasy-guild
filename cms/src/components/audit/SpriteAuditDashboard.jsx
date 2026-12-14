@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useEntityStore } from '../../stores/useEntityStore';
-import { AlertCircle, HelpCircle, Image, RefreshCw, Layers, Copy, Check } from 'lucide-react';
+import { AlertCircle, Image, RefreshCw, Layers, Copy, Check } from 'lucide-react';
 import SpriteRenamesCard from './SpriteRenamesCard';
 
 export default function SpriteAuditDashboard() {
@@ -12,7 +12,7 @@ export default function SpriteAuditDashboard() {
 
   const [auditData, setAuditData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [, setError] = useState('');
   const [copiedId, setCopiedId] = useState(null);
 
   const runAudit = async () => {
@@ -40,9 +40,8 @@ export default function SpriteAuditDashboard() {
 
   const copyPromptText = (entityName, type) => {
     const is32px = type === 'item';
-    const cleanTypeName = type.charAt(0).toUpperCase() + type.slice(1);
     
-    let outlineStr = "solid black";
+    let outlineStr;
     if (is32px) {
       const isOrganic = ['food', 'potion', 'material'].includes(type) || entityName.toLowerCase().includes('shrimp') || entityName.toLowerCase().includes('fruit') || entityName.toLowerCase().includes('vegetable');
       outlineStr = isOrganic ? "dark colored" : "solid black";

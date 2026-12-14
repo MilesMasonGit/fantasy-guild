@@ -1,4 +1,3 @@
-import React from 'react';
 import { Trash2, Image } from 'lucide-react';
 import { resolveSpritePath } from '../../../../src/utils/AssetManager.js';
 

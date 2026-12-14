@@ -46,10 +46,9 @@ function formatItemList(list = [], items = {}) {
  * Generates the production or gathering clause for a Token.
  * @param {object} token
  * @param {Record<string, object>} items
- * @param {Record<string, Array>} recipePools - unused
  * @returns {string|null}
  */
-function getProductionClause(token, items = {}, recipePools = {}) {
+function getProductionClause(token, items = {}) {
   if (!token) return null;
 
   // ⚠️ A station gets no clause here, deliberately: station-ness is a `Works as` statement and the rules clause below already renders every statement, so a branch here would say the same thing twice. `stationSkillOf` marks the case.
@@ -144,11 +143,11 @@ function getShrineClause(token) {
  * Composes a full, polished description for a Token from its mechanics.
  * @param {object} token - Token entity
  * @param {Record<string, object>} items - Items catalog
- * @param {Record<string, Array>} recipePools - Recipe pools catalog
+ * @param {Record<string, Array>} _recipePools - unread; holds the place so `tokens` stays fourth
  * @param {Record<string, object>} tokens - every Token, expanded, so a tool requirement can name the tool
  * @returns {string} Composed description
  */
-export function composeTokenDescription(token, items = {}, recipePools = {}, tokens = {}) {
+export function composeTokenDescription(token, items = {}, _recipePools = {}, tokens = {}) {
   if (!token) return '';
 
   // ⚠️ There is no manual override: an override is how a description drifts from the effect it describes.
@@ -160,7 +159,7 @@ export function composeTokenDescription(token, items = {}, recipePools = {}, tok
   const toolClause = getNeedsToolClause(token, items);
   if (toolClause) clauses.push(toolClause);
 
-  const prodClause = getProductionClause(token, items, recipePools);
+  const prodClause = getProductionClause(token, items);
   if (prodClause) clauses.push(prodClause);
 
   const lootClause = getCombatLootClause(token, items);

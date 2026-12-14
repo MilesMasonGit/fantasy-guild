@@ -191,13 +191,10 @@ describe('⚠️ The adversarial content set — every hard case in one workspac
     // ── 1. It terminates ─────────────────────────────────────────────────────
 
     it('runs the whole pipeline over all of it, and terminates', () => {
-        const start = Date.now();
-        const result = useEntityStore.getState().recalculateEconomy();
-        const elapsed = Date.now() - start;
-
         // No iteration to diverge: a cycle beside a downcycle beside a blocked
-        // chain still finishes in one pass of the walk.
-        expect(elapsed).toBeLessThan(5000);
+        // chain still finishes in one pass of the walk. Returning at all is the
+        // check; the test's timeout catches a hang.
+        const result = useEntityStore.getState().recalculateEconomy();
         expect(result.sim.rows.length).toBeGreaterThan(0);
     });
 

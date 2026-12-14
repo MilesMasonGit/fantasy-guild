@@ -2930,7 +2930,7 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
         if (rows.length >= CHAIN_MEDIAN_MIN) {
             for (const row of rows) {
                 let reach = CHAIN_LEVEL_BAND;
-                let group = [];
+                let group;
                 for (;;) {
                     group = rows.filter(r => Math.abs(r.level - row.level) <= reach);
                     if (group.length >= CHAIN_MEDIAN_MIN) break;

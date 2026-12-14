@@ -54,7 +54,6 @@ fs.mkdirSync(outDir, { recursive: true });
 
 async function generate() {
   const url = 'https://api.retrodiffusion.ai/v2/inferences';
-  const idempotencyKey = crypto.randomUUID();
 
   console.log(`[RD] Generating effect: "${name}"`);
   console.log(`[RD] Prompt: ${prompt}`);

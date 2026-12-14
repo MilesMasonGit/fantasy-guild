@@ -17,5 +17,19 @@ export default defineConfig([
       globals: globals.browser,
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
+    rules: {
+      // The game's own setting: a leading underscore marks a deliberate throwaway.
+      'no-unused-vars': ['error', {
+        args: 'after-used', argsIgnorePattern: '^_', varsIgnorePattern: '^_',
+        caughtErrors: 'none', ignoreRestSiblings: true,
+      }],
+    },
+  },
+  {
+    // The dev server's plugin and the files beside it run in Node.
+    files: ['*.js'],
+    languageOptions: {
+      globals: { ...globals.browser, ...globals.node },
+    },
   },
 ])

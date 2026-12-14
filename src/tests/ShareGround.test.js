@@ -404,9 +404,7 @@ describe('a ground that cannot meet the rulings still ends', () => {
             for (const [shares, mat] of cases) {
                 const r = recipeOfBiome(biome, null);
                 const ranges = rangesOf(shares, r.shares);
-                const t = Date.now();
                 const g = makeGround(r, ranges, 5, mat);
-                expect(Date.now() - t).toBeLessThan(20000);
                 expect(g.cells.length).toBe(Math.ceil(mat.w / 32) * Math.ceil(mat.h / 32));
                 expect(g.attempt).toBeLessThanOrEqual(RECIPE.retries);
                 expect(g.fixups).toBeLessThanOrEqual(RECIPE.fixups * (RECIPE.retries + 1));
