@@ -17,6 +17,7 @@ import {
 import { groundCells } from './worldView.js';
 import { CellTip } from './WorldPrice.jsx';
 import { usePanDrag } from '../../utils/panDrag.js';
+import { stepStroke } from './hereGlow.js';
 
 /**
  * The world map: the painted world (`worldPicture.js`) with the shown cells standing on it as
@@ -34,6 +35,7 @@ import { usePanDrag } from '../../utils/panDrag.js';
 const GOLD = '#fbbf24';
 const GOLD_PALE = '#fde68a';
 const GLOW_S = 1;
+const GLOW_COLOURS = Object.freeze([GOLD, GOLD_PALE]);
 /** The hover's width: five of its 64 px sprites to a row. */
 const CELL_TIP_MAX_PX = 376;
 const NO_RESERVE = Object.freeze({});
@@ -370,15 +372,29 @@ const Contents = memo(function Contents({ cells, hoverId }) {
     });
 });
 
-/** The place the guild is in: a gold line round its tile's top, stepping between two golds. */
+/**
+ * The place the guild is in: a gold line round its tile's top, stepping between two golds, each for
+ * half of `GLOW_S`, from the moment the line is drawn (`hereGlow.stepStroke`).
+ */
 const HereGlow = ({ cell }) => {
+    const lineRef = useRef(null);
+    const startRef = useRef(null);
+    const shown = !!cell;
+    const still = prefersReducedMotion();
+    useLayoutEffect(() => {
+        if (!shown) {
+            startRef.current = null;
+            return undefined;
+        }
+        startRef.current ??= performance.now();
+        if (still || !lineRef.current) return undefined;
+        return stepStroke(lineRef.current, GLOW_COLOURS, (GLOW_S * 1000) / GLOW_COLOURS.length, startRef.current);
+    }, [shown, still]);
     if (!cell) return null;
     const { x, y } = cellMiddle(cell);
     return (
         <svg aria-hidden="true" width="1" height="1" className="absolute left-0 top-0 overflow-visible pointer-events-none">
-            <polygon data-world-here={cell.id} transform={`translate(${x} ${y})`} points={tilePoints({ inset: 6 })} fill="none" stroke={GOLD} strokeWidth={4} shapeRendering="crispEdges">
-                {!prefersReducedMotion() && <animate attributeName="stroke" values={`${GOLD};${GOLD_PALE}`} dur={`${GLOW_S}s`} calcMode="discrete" repeatCount="indefinite" />}
-            </polygon>
+            <polygon ref={lineRef} data-world-here={cell.id} transform={`translate(${x} ${y})`} points={tilePoints({ inset: 6 })} fill="none" stroke={GOLD} strokeWidth={4} shapeRendering="crispEdges" />
         </svg>
     );
 };

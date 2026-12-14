@@ -154,8 +154,10 @@ describe('the map\'s geometry and looks (pure)', () => {
     it('⭐ a place the guild could settle no longer pulses, and the map draws no flag', () => {
         const src = readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../ui/components/atlas/WorldMap.jsx'), 'utf8');
         expect(src).not.toMatch(/data-world-pulse|FlagMark|HereFlag|setInterval|requestAnimationFrame/);
-        // The one animation left is the glow on the place the guild is in.
-        expect(src.match(/<animate /g)).toHaveLength(1);
+        // The one thing that moves is the glow on the place the guild is in, stepped on the shared
+        // sprite clock (`hereGlow.js`), not an SVG animation.
+        expect(src).not.toMatch(/<animate/);
+        expect(src.match(/stepStroke\(/g)).toHaveLength(1);
     });
 
     it('puts flat-topped neighbours side by side on whole art pixels, drawn at 2x', () => {
@@ -464,11 +466,9 @@ describe('⭐ the world map screen', () => {
         const glowOf = (container) => {
             const glows = [...container.querySelectorAll('[data-world-here]')];
             expect(glows).toHaveLength(1);
-            expect(container.querySelectorAll('animate')).toHaveLength(1);
-            const animate = q(glows[0], 'animate');
-            expect(animate.getAttribute('values')).toBe('#fbbf24;#fde68a');
-            expect(animate.getAttribute('dur')).toBe('1s');
-            expect(animate.getAttribute('calcMode')).toBe('discrete');
+            // Its steps between the two golds are `AtlasHereGlow.test.js`'s.
+            expect(container.querySelectorAll('animate')).toHaveLength(0);
+            expect(glows[0].getAttribute('stroke')).toBe('#fbbf24');
             expect(glows[0].getAttribute('stroke-width')).toBe('4');
             expect(container.querySelector('[data-flag-mark]')).toBeNull();
             return glows[0].getAttribute('data-world-here');
@@ -615,7 +615,7 @@ describe('⭐ the world map screen', () => {
         expect(q(container, '[data-world-cell="1,0"]').getAttribute('data-world-reach')).toBe('true');
         expect(q(container, '[data-world-tile="1,0"]').style.filter).toBe(HALF_COLOUR);
         expect(q(container, '[data-world-contents="1,0"]').style.filter).toBe(HALF_COLOUR);
-        expect(container.querySelectorAll('[data-world-map] animate')).toHaveLength(1);
+        expect(container.querySelectorAll('[data-world-map] animate')).toHaveLength(0);
         expect(q(container, '[data-world-here]').getAttribute('data-world-here')).toBe('0,0');
         // Settling asks first: Cancel leaves everything as it was, Confirm settles.
         act(() => { fireEvent.click(settle()); });
