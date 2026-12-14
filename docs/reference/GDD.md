@@ -1149,11 +1149,12 @@ less micromanagement than area flags).
   (none last), then name; the dragged order holds until Sort is pressed.
   *(`bankSort.js`)*
 - **Looking at an item in the Bank** (briefs 400, 570): hovering a tile gives the
-  tooltip (name, count, tool, tags; no type or Equippable line). **The Item drawer** opens and
+  tooltip (name, count, what it is in a word or two, tool; no Equippable line). **The Item drawer** opens and
   closes with the Bank, on the screen's side away from the nav, the full height: it shows the item
   last clicked this session (else the open tab's first item, else a calm empty line): its name and
-  a book to its Encyclopedia page, the sprite at 4×, the count, its tags as pills that explain
-  themselves on hover, everything it does (a weapon's stats, resists, what it restores, the
+  a book to its Encyclopedia page, the sprite at 4×, the count, what it is in a word or two
+  ("Sword", "Ore", "Drink": a tool's tier and skill, else the item's first tag, else its type),
+  everything it does (a weapon's stats, resists, what it restores, the
   description, and **the effects it gives**, in the effect wording, before it is worn: a dagger's
   crit, a drink's buff; the tooltip lists them too, owner 2026-11-21, T-639), the actions, and how
   many were collected this run. A press that moves 8 px is a drag instead, and the click that ends
@@ -1912,8 +1913,7 @@ Tokens carry **named effects** from a shared library (`data/effects.json`,
   move: a grant (Birdwatcher's nest), a heal, damage, an immunity and a status's stack limit stay
   as they are. Strong Drink draws no random number; Long-lasting Brews draws one only as a dose
   of fractional length starts, and what the game shows never draws (a fractional length reads
-  "10–11"). The Drink and Elixir tags say how long one lasts
-  now, and the Hero drawer's Gear effects say "One lasts 11 work cycles, with Long-lasting Brews."
+  "10–11"). The Hero drawer's Gear effects say "One lasts 11 work cycles, with Long-lasting Brews."
   and "Merry, 50% stronger with Strong Drink: Gives the hero 15% more XP." while a star moves
   them (nothing extra without one); the Token card's Hero Effects badge shows the stronger
   numbers. The rule reads "Makes every hero's drinks last 10% longer." and "Makes the effects of
@@ -2304,9 +2304,8 @@ drawers**. The menu can be flipped to the right.
   (owner's picks, 2026-11-12: the essentials only) gives any item (Bank first, the
   rest on the mat), one of every item or a full Bank; hires a hero or a party of
   four, levels every skill, heals everyone or knocks a hero out; puts any Token or
-  enemy on the mat or clears it; and holds the owner's two tools, the Sprite
-  Animation Studio (also Shift+A) and the **Starter Camp** save (move and remove
-  landmarks, save the mat to the CMS). FPS counter. Dev build only: the
+  enemy on the mat or clears it; and holds the owner's **Starter Camp** tools
+  (open the start ground, move and remove landmarks, save the mat to the CMS). FPS counter. Dev build only: the
   **Perf HUD** and stress boards (`?stress=realistic`). The mat's tuning numbers
   (`matTuning.js`: mat size, Token cap, quest cap, radii, speeds) are set only by
   tests, the benches and the stress boards, in a dev or perf build.
