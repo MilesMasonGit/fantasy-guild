@@ -63,8 +63,8 @@ export function rehydrateHero(hero) {
     hero.statuses = [];
 
     // The loadout grid at exactly GRID_SLOT_COUNT slots, padded or cut in place so each item keeps
-    // its index (re-packing it to the front would move a saved loadout on every load). A hero with
-    // no loadout (a Summoned worker's record) gets an empty grid.
+    // its index (re-packing it to the front would move a saved loadout on every load). Anything but a
+    // grid (none is written) becomes an empty one.
     const equipment = createEmptyEquipment();
     if (Array.isArray(hero.equipment)) {
         hero.equipment.slice(0, equipment.length)
