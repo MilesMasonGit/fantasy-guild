@@ -1,7 +1,7 @@
 // where a Token may stand on the free playmat
 
 import { getTokenType, registryVersion, isLandmarkType } from '../../config/registries/tokenRegistry.js';
-import { recipesForFoundation, listRecipes } from '../../config/registries/recipePoolRegistry.js';
+import { recipesForFoundation, recipePoolsVersion } from '../../config/registries/recipePoolRegistry.js';
 import { artRadiusOf, matW, matH, clampToMat, LARGEST_ART_RADIUS } from '../../config/matGeometry.js';
 import { matTuning, onMatTuningChanged } from '../../config/matTuning.js';
 import { KEYWORD, statementsWith } from '../effects/statements.js';
@@ -82,7 +82,11 @@ function cycleFormsOf(typeId) {
     return forms;
 }
 
-/** {@link roomRadiusOf} per type, kept while the Token registry and the recipe list are as they were. */
+/**
+ * {@link roomRadiusOf} per type, kept while the Token registry and the recipe pools are as they were
+ * (`recipePoolsVersion`: a fixture taking a skill over can change a Foundation's builds and not the
+ * recipe count).
+ */
 let roomMemo = { tokens: -1, recipes: -1, radii: new Map() };
 
 /**
@@ -94,7 +98,7 @@ let roomMemo = { tokens: -1, recipes: -1, radii: new Map() };
  */
 export function roomRadiusOf(typeId) {
     const tokens = registryVersion();
-    const recipes = listRecipes().length;
+    const recipes = recipePoolsVersion();
     if (roomMemo.tokens !== tokens || roomMemo.recipes !== recipes) {
         roomMemo = { tokens, recipes, radii: new Map() };
     }
@@ -358,8 +362,8 @@ function legalIn(typeId, point, ctx) {
  * nowhere to go all ask the same failing question every tick until room appears. A search reads
  * only the board (which Tokens, where: `BoardState`'s membership counter and move journal; and the
  * spots enemies are stepping to, `BoardState.stepPlansVersion`), the Mat Tuner (any change bumps
- * `tuningGeneration`), the Token registry (`registryVersion`), the recipe list (a Foundation's room
- * is its largest build) and the ground (`GroundRules.groundVersion`). While all of them are exactly
+ * `tuningGeneration`), the Token registry (`registryVersion`), the recipe pools (a Foundation's room
+ * is its largest build: `recipePoolsVersion`) and the ground (`GroundRules.groundVersion`). While all of them are exactly
  * as they were, the same question has the same answer, so a remembered failure is returned without
  * searching again.
  *
@@ -376,7 +380,7 @@ let failedSearches = { tokens: null, stamp: '', keys: new Set(), wholeMat: new S
 /**
  * Everything a search for room reads, as it is now: `{ tokens, stamp }`, the same while no Token has
  * arrived, left or moved, no enemy has started or ended a step, and the Mat Tuner (the mat's size
- * included), the Token registry, the recipe list and the ground are as they were. A search that
+ * included), the Token registry, the recipe pools and the ground are as they were. A search that
  * found no room finds none again until it changes: the failure memo below.
  */
 export function roomVersion() {
@@ -385,7 +389,7 @@ export function roomVersion() {
         onMatTuningChanged(() => { tuningGeneration++; });
     }
     const { tokens, version } = BoardState.membershipVersion();
-    return { tokens, stamp: `${version}|${BoardState.moveCount()}|${tuningGeneration}|${registryVersion()}|${listRecipes().length}|${GroundRules.groundVersion()}|${BoardState.stepPlansVersion()}` };
+    return { tokens, stamp: `${version}|${BoardState.moveCount()}|${tuningGeneration}|${registryVersion()}|${recipePoolsVersion()}|${GroundRules.groundVersion()}|${BoardState.stepPlansVersion()}` };
 }
 
 /**

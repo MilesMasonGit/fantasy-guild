@@ -2,7 +2,7 @@
 
 import { getTokenType, registryVersion } from '../../config/registries/tokenRegistry.js';
 import { fieldOf, cropTermsOf } from '../../config/registries/tokenConstants.js';
-import { recipesForToken, listRecipes } from '../../config/registries/recipePoolRegistry.js';
+import { recipesForToken, recipePoolsVersion } from '../../config/registries/recipePoolRegistry.js';
 import { EFFECT_TYPES, TARGET_CATEGORIES } from '../effects/constants.js';
 import { EventBus } from '../core/EventBus.js';
 import { BOARD_EVENTS, ALERT } from './boardEvents.js';
@@ -61,16 +61,17 @@ export function isField(def) {
 }
 
 /**
- * Each Field type's crops by recipe id, for the Token registry's version and the recipe count.
+ * Each Field type's crops by recipe id, for the Token registry's version and the recipe pools'
+ * (`recipePoolsVersion`: a fixture taking a skill over can change its crops and not the recipe count).
  * ⚠️ A station's pool is a filter over every recipe, and a Field asks for its crop on every tick, so
  * it is looked up once per type, not per ask.
  */
-let crops = { version: -1, count: -1, byDef: new WeakMap() };
+let crops = { version: -1, pools: -1, byDef: new WeakMap() };
 
 function cropsOf(def) {
     const version = registryVersion();
-    const count = listRecipes().length;
-    if (crops.version !== version || crops.count !== count) crops = { version, count, byDef: new WeakMap() };
+    const pools = recipePoolsVersion();
+    if (crops.version !== version || crops.pools !== pools) crops = { version, pools, byDef: new WeakMap() };
     let byId = crops.byDef.get(def);
     if (!byId) {
         byId = new Map(recipesForToken(def).map(r => [r.id, r]));
