@@ -206,9 +206,9 @@ export const SKILL_CATEGORIES = {
 };
 
 /**
- * Skills cut from the game. ⚠️ Not skills: an older save's levels in them
- * are dropped on load (`HeroRehydration.settleSkillSheet`), and content still naming one is listed
- * by the boot audit and the CMS Economy Audit as a skill that does not exist.
+ * Skills cut from the game. ⚠️ Not skills: content still naming one is listed by the boot audit and
+ * the CMS Economy Audit as a skill that does not exist. No save that loads holds a level in one: they
+ * were cut before the save version (`GAME_VERSION`), and a hero gains XP only in a skill it holds.
  */
 export const RETIRED_SKILL_IDS = Object.freeze(['leadership', 'commerce', 'trapping', 'armory', 'shadowcraft', 'taming']);
 

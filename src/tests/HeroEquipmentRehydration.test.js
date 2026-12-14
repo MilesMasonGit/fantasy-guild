@@ -121,27 +121,10 @@ describe('CR2-040: hero loadout survives rehydration at its own indices', () => 
         ]);
     });
 
-    // --- The legacy migration this collapse actually exists for ---
-
-    it('still collapses a legacy named-slot OBJECT into grid order', () => {
-        // The pre- shape: named slots, some empty. Collapsing is correct
-        // here — the names carry no index, so order is all there is.
-        const hero = savedHero({
-            hand1: 'item_water',
-            hand2: null,
-            hat: 'item_shrimp',
-            chest: null,
-            trinket1: 'item_blueberry',
-            trinket2: null
-        });
-
+    it('a hero with no loadout gets an empty grid', () => {
+        const hero = savedHero(undefined);
         rehydrateHero(hero);
-
-        expect(hero.equipment).toHaveLength(GRID_SLOT_COUNT);
-        expect(hero.equipment).toEqual([
-            'item_water', 'item_shrimp', 'item_blueberry',
-            null, null, null, null, null, null
-        ]);
+        expect(hero.equipment).toEqual(Array(GRID_SLOT_COUNT).fill(null));
     });
 });
 
@@ -156,12 +139,5 @@ describe('a hero carries no class title', () => {
         hero.className = 'Recruit';
         rehydrateHero(hero);
         expect(hero).not.toHaveProperty('className');
-    });
-
-    it('a villager still reads Villager', () => {
-        const hero = generateHero();
-        hero.isVillager = true;
-        rehydrateHero(hero);
-        expect(hero.className).toBe('Villager');
     });
 });

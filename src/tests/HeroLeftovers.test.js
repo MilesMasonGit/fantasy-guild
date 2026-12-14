@@ -18,11 +18,11 @@ describe('the Hall recruit\'s portrait', () => {
 });
 
 describe('a wound deadline', () => {
-    it('is not on a new hero, and an old save\'s is dropped on load', () => {
+    it('is not on a new hero, nor on one loaded (no save that loads holds one: OlderBuildSaveLoads)', () => {
         expect('woundedUntil' in generateHero({ name: 'Fresh' })).toBe(false);
-        const old = { ...generateHero({ name: 'Old' }), woundedUntil: 12345 };
-        rehydrateHero(old);
-        expect('woundedUntil' in old).toBe(false);
+        const loaded = generateHero({ name: 'Loaded' });
+        rehydrateHero(loaded);
+        expect('woundedUntil' in loaded).toBe(false);
     });
 });
 

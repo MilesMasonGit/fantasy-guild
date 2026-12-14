@@ -216,9 +216,8 @@ function heroFollowing(hero, { item, effect, token }) {
     let out = hero;
     // A Summoned worker names its kind, a Token type.
     out = mapField(out, 'summon', block => mapField(block, 'typeId', token));
-    // A loadout is a grid of item ids; an older save's is an object of named slots.
+    // A loadout is a grid of item ids.
     if (Array.isArray(hero.equipment)) out = mapField(out, 'equipment', list => mapList(list, item));
-    else if (isPlainObject(hero.equipment)) out = mapField(out, 'equipment', slots => mapValues(slots, item));
     out = mapField(out, 'drinkCycles', counts => renameKeys(counts, item, keepFirst));
     out = mapField(out, 'elixirFights', counts => renameKeys(counts, item, keepFirst));
     out = mapField(out, 'poisonAttacks', counts => renameKeys(counts, item, keepFirst));

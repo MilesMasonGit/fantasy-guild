@@ -222,21 +222,19 @@ describe('gear asks a level in its style', () => {
     });
 });
 
-describe('an older save keeps every level', () => {
-    /** A Knight as the class rework saved one: a job, class skills, a cut skill. */
+describe('a saved hero keeps every level', () => {
+    /** A hero holding some skills, as a save made before a skill was added holds them. */
     const knight = () => ({
-        id: 'hero_old_knight', name: 'Sir Old', jobId: 'knight', className: 'Recruit',
+        id: 'hero_old_knight', name: 'Sir Old', className: 'Recruit',
         hp: { current: 35, max: 35 }, status: 'idle', equipment: [],
         skills: {
             ...Object.fromEntries(STARTING_SKILL_IDS.map(id => [id, { level: 12, xp: xpForLevel(12) }])),
             melee: { level: 25, xp: xpForLevel(25) },
-            fletching: { level: 18, xp: xpForLevel(18) + 7 },
-            leadership: { level: 30, xp: xpForLevel(30) },
-            armory: { level: 9, xp: xpForLevel(9) }
+            fletching: { level: 18, xp: xpForLevel(18) + 7 }
         }
     });
 
-    it('keeps held levels, drops the job and the cut skills', () => {
+    it('keeps held levels and gives the rest at level 1', () => {
         const h = knight();
         const result = settleSkillSheet(h);
         expect(Object.keys(h.skills).sort()).toEqual([...HERO_SKILL_IDS].sort());
@@ -245,8 +243,8 @@ describe('an older save keeps every level', () => {
         expect(h.skills.magic).toEqual({ level: 1, xp: 0 });
         expect(h.skills.mining.level).toBe(12);
         expect(h.skills.ranged).toEqual({ level: 1, xp: 0 });
-        expect(h).not.toHaveProperty('jobId');
-        expect(result.dropped.sort()).toEqual(['armory', 'leadership']);
+        expect(result.added).toContain('magic');
+        expect(result.added).not.toContain('melee');
     });
 
     it('on load: no title, and HP from the best combat skill', () => {
@@ -261,15 +259,14 @@ describe('an older save keeps every level', () => {
         const h = knight();
         settleSkillSheet(h);
         const once = JSON.stringify(h.skills);
-        expect(settleSkillSheet(h)).toEqual({ dropped: [], added: [] });
+        expect(settleSkillSheet(h)).toEqual({ added: [] });
         expect(JSON.stringify(h.skills)).toBe(once);
     });
 
-    it('drops only the cut skills: a skill it does not know (a test fixture’s) stays', () => {
-        const h = { id: 'h', skills: { fixture_skill: { level: 4, xp: 0 }, trapping: { level: 2, xp: 0 } } };
+    it('keeps a skill it does not know (a test fixture’s)', () => {
+        const h = { id: 'h', skills: { fixture_skill: { level: 4, xp: 0 } } };
         settleSkillSheet(h);
         expect(h.skills.fixture_skill).toEqual({ level: 4, xp: 0 });
-        expect(h.skills).not.toHaveProperty('trapping');
     });
 
     it('leaves a villager alone', () => {

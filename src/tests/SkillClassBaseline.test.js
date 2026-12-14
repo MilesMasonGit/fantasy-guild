@@ -257,20 +257,10 @@ describe('Every hero holds every skill', () => {
         expect(Object.keys(hero.skills).sort()).toEqual([...HERO_SKILL_IDS].sort());
 
         const bare = makeRecruit('hero_2', 1);
-        bare.skills[CUT] = { level: 5, xp: 0 };
         GameState.state.heroes.push(bare);
         const read = HeroManager.getHero('hero_2');
         expect(Object.keys(read.skills).sort()).toEqual([...HERO_SKILL_IDS].sort());
-        expect(read.skills[CUT]).toBeUndefined();
-    });
-
-    it('a save holding Taming XP loads, the XP dropped quietly', () => {
-        const old = makeRecruit('hero_3', 1);
-        old.skills.taming = { level: 12, xp: 900 };
-        GameState.state.heroes = [old];
-        const read = HeroManager.getHero('hero_3');
-        expect(read.skills.taming).toBeUndefined();
-        expect(Object.keys(read.skills).sort()).toEqual([...HERO_SKILL_IDS].sort());
+        for (const cut of RETIRED_SKILL_IDS) expect(read.skills[cut], cut).toBeUndefined();
         expect(HERO_SKILL_IDS).not.toContain('taming');
     });
 

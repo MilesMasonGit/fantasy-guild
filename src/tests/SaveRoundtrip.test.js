@@ -248,10 +248,9 @@ describe('a hero round-trips through a save (CR3-266)', () => {
         GameState.initNew();
     });
 
-    it('keeps the wound timer and the flag colour; drops the old status engine statuses and the retired hero fields', async () => {
+    it('keeps the wound timer and the flag colour; drops the old status engine statuses', async () => {
         const a = hero('hero_rt_a');
         a.statuses = [{ id: 'poison', stacks: 2, remaining: 3 }, { id: 'well_fed', stacks: 1 }];
-        Object.assign(a, { classId: null, traitId: null, createdAt: 0 });
         a.flagColour = FLAG_COLOURS[3];
         const b = hero('hero_rt_b');
         b.status = 'wounded';
@@ -263,7 +262,6 @@ describe('a hero round-trips through a save (CR3-266)', () => {
 
         // Statuses ride on `effects` now and end with their fight; an older save's outlasted it.
         expect(la.statuses).toEqual([]);
-        for (const field of ['classId', 'traitId', 'createdAt']) expect(la).not.toHaveProperty(field);
         expect(la.flagColour).toBe(FLAG_COLOURS[3]);
         expect(lb.status).toBe('wounded');
         expect(lb.woundedRemainingMs).toBe(12345);
