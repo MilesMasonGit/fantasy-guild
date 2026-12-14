@@ -170,7 +170,7 @@ describe('a library effect still carrying it loads cleanly and gives nothing', (
         const findings = auditContent();
         for (const [id, entry] of Object.entries(authoredEffects)) {
             if (!cutTypesIn(entry).length) continue;
-            expect(findings.some(f => f.where === `Effect "${entry.name}"` && f.what.startsWith('(allowed until the content pack lands)') && f.what.includes(id))).toBe(true);
+            expect(findings.some(f => f.where === `Effect "${entry.name}"` && f.what.startsWith('(allowed)') && f.what.includes(id))).toBe(true);
         }
     });
 });
@@ -178,14 +178,14 @@ describe('a library effect still carrying it loads cleanly and gives nothing', (
 describe('the boot audit', () => {
     const about = (name) => auditContent().filter(f => f.where === `Effect "${name}"`);
 
-    it('names it as allowed until the content pack lands, with the effect\'s id, and not again as an empty name', () => {
+    it('names it as allowed, with the effect\'s id, and not again as an empty name', () => {
         const lines = about('GC Grove Feller');
         expect(lines).toHaveLength(1);
-        expect(lines[0].what).toMatch(/^\(allowed until the content pack lands\) "gc_grove_feller" carries a Grove Felling rule, an effect cut from the game/);
+        expect(lines[0].what).toMatch(/^\(allowed\) "gc_grove_feller" carries a Grove Felling rule, an effect cut from the game/);
     });
 
     it('names the cut rule on an effect that keeps a live one', () => {
-        expect(about('GC Mixed').some(f => /^\(allowed until the content pack lands\) "gc_mixed" carries a Grove Felling rule/.test(f.what))).toBe(true);
+        expect(about('GC Mixed').some(f => /^\(allowed\) "gc_mixed" carries a Grove Felling rule/.test(f.what))).toBe(true);
         expect(about('GC Live').some(f => /cut from the game/.test(f.what))).toBe(false);
     });
 });

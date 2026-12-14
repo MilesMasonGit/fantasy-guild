@@ -209,7 +209,7 @@ describe('only the essentials', () => {
         const labels = [...body.querySelectorAll('[data-qa-group] > .ui-text-title')].map(l => l.textContent);
         expect(labels).toEqual(['Give items', 'Heroes', 'Place a Token or enemy', 'Tools']);
         expect([...body.querySelectorAll('[data-qa-group]')].map(g => g.textContent).join(' ')).not.toMatch(/dev only/i);
-        expect(view.getByText('Animation Studio')).toBeTruthy();
+        expect(view.queryByText('Animation Studio')).toBeNull();
         expect(view.getByText('Save camp to CMS')).toBeTruthy();
     });
 

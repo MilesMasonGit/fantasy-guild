@@ -55,8 +55,8 @@ export const TOKEN_TYPES = Object.freeze([
 /**
  * How valuable a Token is meant to feel — **real, but essentially cosmetic**.
  *
- * ⚠️ Rarity is **not** drop frequency: nothing connects rarity to drop chance. The engine does not
- * read it; the Starter Camp audit names a second copy of one Mythic type (`ContentAudit`).
+ * ⚠️ Rarity is **not** drop frequency: nothing connects rarity to drop chance, and nothing limits how
+ * many of one rarity stand on the mat. The engine does not read it.
  *
  * Rarity is not a power tier: a Common producer may well outproduce a
  * Rare one, and charges are an independent axis.

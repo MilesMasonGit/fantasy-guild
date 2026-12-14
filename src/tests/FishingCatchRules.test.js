@@ -310,19 +310,15 @@ describe('a lure picks the fish', () => {
         expect(new Set(landed.slice(3))).toEqual(new Set(['rc_trout', 'rc_tuna']));
     });
 
-    it('a lure for a fish this spot lacks: the lureless roll, the lure kept, and the hero says so', () => {
+    it('a lure for a fish this spot lacks: the lureless roll, the lure kept', () => {
         const lake = put('rc_lake');
         setHeroes(hero('fisher', ['rc_rod', 'rc_bait', 'rc_cod_lure']));
         InventoryManager.addItem('rc_bait', 500);
         InventoryManager.addItem('rc_cod_lure', 2);
         Orders.orderAt('fisher', AT);
-        const said = [];
-        const off = EventBus.subscribe(BOARD_EVENTS.LURE_FISH_ABSENT, (p) => said.push(p));
-        let landed;
-        try { landed = catchesOf(lake, () => run(20_000)); } finally { off(); }
+        const landed = catchesOf(lake, () => run(20_000));
         expect(new Set(landed)).toEqual(new Set(['rc_trout', 'rc_tuna']));
         expect(InventoryManager.getItemCount('rc_cod_lure')).toBe(2);
-        expect(said[0]).toEqual({ instanceId: lake.id, heroId: 'fisher', lureId: 'rc_cod_lure', fish: ['rc_cod'] });
     });
 
     it('a lure for a fish above the hero\'s level: they do not fish there, and need that level', () => {
