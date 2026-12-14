@@ -655,19 +655,6 @@ export default function RecolorEditor() {
     setSaveConfirmName(null);
   };
 
-  const deleteLibraryPalette = (name) => {
-    console.log("deleteLibraryPalette called for:", name);
-    if (!window.confirm(`Are you sure you want to delete "${name}" from your Material Library?`)) {
-      console.log("deleteLibraryPalette cancelled by user");
-      return;
-    }
-    const nextPalettes = { ...customPalettes };
-    delete nextPalettes[name];
-    console.log("Updated palettes state to save:", nextPalettes);
-    setCustomPalettes(nextPalettes);
-    savePalettes(nextPalettes);
-  };
-
   const addLibraryPaletteToActive = (name, colors) => {
     setActiveParts(prev => ({
       ...prev,

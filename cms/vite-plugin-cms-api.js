@@ -296,7 +296,7 @@ export default function cmsFileApi({ inboxDir, paletteInboxDir, palettesDir, dat
                         let meta = {};
                         const metaPath = path.join(runFolder, 'meta.json');
                         if (fs.existsSync(metaPath)) {
-                          try { meta = JSON.parse(fs.readFileSync(metaPath, 'utf8')); } catch (_) {}
+                          try { meta = JSON.parse(fs.readFileSync(metaPath, 'utf8')); } catch { /* an unreadable meta file lists the run without it */ }
                         }
                         runs.push({
                           id: run,
@@ -462,7 +462,7 @@ export default function cmsFileApi({ inboxDir, paletteInboxDir, palettesDir, dat
               fs.mkdirSync(path.dirname(filePath), { recursive: true });
 
               // Remove base64 prefix
-              const matches = base64Image.match(/^data:([A-Za-z-+\/]+);base64,(.+)$/);
+              const matches = base64Image.match(/^data:([A-Za-z-+/]+);base64,(.+)$/);
               if (!matches || matches.length !== 3) {
                 res.statusCode = 400;
                 res.end(JSON.stringify({ error: 'Invalid base64 image data' }));
