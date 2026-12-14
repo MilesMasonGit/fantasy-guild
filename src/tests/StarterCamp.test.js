@@ -168,7 +168,7 @@ describe('the boot audit reads the Starter Camp', () => {
         ]);
     });
 
-    it('names a Token that cannot be placed: a second of a Mythic, one off its mat', () => {
+    it('names a Token off its mat, and nothing about two of one Mythic', () => {
         const found = campFindings({
             mat: { w: 1760, h: 1126 },
             tokens: [
@@ -177,9 +177,8 @@ describe('the boot audit reads the Starter Camp', () => {
                 { typeId: 'fixture_producer', x: 1900, y: 300 }
             ]
         }).map(f => f.what);
-        expect(found).toHaveLength(2);
-        expect(found[0]).toContain('only one Fixture Mythic');
-        expect(found[1]).toContain('off the mat');
+        expect(found).toHaveLength(1);
+        expect(found[0]).toContain('off the mat');
     });
 
     it('says nothing about the camp the game actually opens on, but a retired fixed water it still names', () => {

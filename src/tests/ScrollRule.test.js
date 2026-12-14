@@ -71,10 +71,10 @@ describe('a drink and a scroll never give the same effect', () => {
 });
 
 describe('the boot audit', () => {
-    it('allows the shipped drinks that still give XP until the content pack lands, and finds no clash', () => {
+    it('allows the shipped drinks that still give XP, and finds no clash', () => {
         const lines = auditContent().filter(f => /XP is a scroll|never give the same effect/.test(f.what));
         expect(lines.length).toBeGreaterThan(0);
-        expect(lines.every(f => f.what.startsWith('(allowed until the content pack lands)'))).toBe(true);
+        expect(lines.every(f => f.what.startsWith('(allowed)'))).toBe(true);
         expect(lines.some(f => f.where === 'Item "item_beer"')).toBe(true);
     });
 

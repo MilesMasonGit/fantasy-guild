@@ -178,7 +178,7 @@ function auditTokens(out) {
             }
             if (output.currency && !isOutputCurrency(output.currency)) {
                 out.push(finding(where,
-                    `pays out in "${output.currency}", which is not a currency a Token may mint`));
+                    `pays out in "${output.currency}", which is not a currency the game knows (and a currency output pays nothing)`));
             }
             checkRef(out, where, 'item', output?.itemId, 'Something it produces');
         }
@@ -366,7 +366,7 @@ function auditEffects(out) {
 
         const cut = cutRulesOf(effectId);
         if (cut.length) {
-            out.push(finding(where, `(allowed until the content pack lands) "${effectId}" carries ` +
+            out.push(finding(where, `(allowed) "${effectId}" carries ` +
                 `${cut.map(type => `a ${CUT_EFFECT_TYPES[type]} rule`).join(' and ')}, an effect cut from the game: ` +
                 'the rule gives nothing and is dropped as the game loads. Delete it in the CMS.'));
             // Its only rules were cut: said once, above, not again as an empty name.
@@ -707,7 +707,6 @@ function auditStarterCamp(out, camp) {
     if (!camp || typeof camp !== 'object') return;
     const where = 'The Starter Camp';
     const tokens = Array.isArray(camp.tokens) ? camp.tokens : [];
-    const mythics = new Set();
     checkRef(out, where, 'Token', 'token_guild_hall', 'Its Guild Hall');
     tokens.forEach((t, i) => {
         const role = `Token ${i + 1} of ${tokens.length}, at (${t?.x}, ${t?.y}),`;
@@ -717,12 +716,6 @@ function auditStarterCamp(out, camp) {
             return;
         }
         const name = def.name || t.typeId;
-        if (def.rarity === 'mythic') {
-            if (mythics.has(t.typeId)) {
-                out.push(finding(where, `${role} is a second ${name}, but only one ${name} can be on the mat`));
-            }
-            mythics.add(t.typeId);
-        }
         const w = camp.mat?.w;
         const h = camp.mat?.h;
         if (w && h && (t.x < 0 || t.y < 0 || t.x > w || t.y > h)) {
@@ -908,7 +901,7 @@ function auditThorns(out) {
  */
 function auditDrinksAndScrolls(out) {
     for (const f of drinkScrollFindings({ items: ITEMS, effects: EFFECTS })) {
-        const allowed = f.rule === SCROLL_RULE.XP_DRINK ? '(allowed until the content pack lands) ' : '';
+        const allowed = f.rule === SCROLL_RULE.XP_DRINK ? '(allowed) ' : '';
         out.push(finding(`${f.entityType} "${f.entityId}"`, `${allowed}${f.message}`));
     }
 }
