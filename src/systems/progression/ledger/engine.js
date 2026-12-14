@@ -333,6 +333,8 @@ export function buildWorld(content = {}, { tierLevels = null } = {}) {
     const ctx = ruleContext(content);
     const { allItems, allTokens, names, planned, items, tokens, recipes, rules, add, toolNeeds } = ctx;
 
+    // ⚠️ Each family adds its rules in turn, and reach keeps the first of equals: reordering the calls
+    // here, or the families in tokenRules, can change a path.
     const camp = normaliseStarterCamp(content.starterCamp);
     starterRules(ctx, camp, content.hallSky);
 
@@ -458,7 +460,6 @@ function starterRules({ items, tokens, add }, camp, hallSky) {
     }
 }
 
-/** Each Token's own rules, Token by Token, each family in its turn. */
 function tokenRules(ctx, groves) {
     const { tokens, add } = ctx;
     // A fishing spot's catches are added after the loop, the kinds that arrive by themselves first:
