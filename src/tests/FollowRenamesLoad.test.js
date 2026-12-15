@@ -12,7 +12,9 @@ import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import { holdsCopy, slotBacked } from '../systems/equipment/heldCopies.js';
 import { generateHero } from '../systems/hero/HeroGenerator.js';
 import * as World from '../systems/world/World.js';
-import { registerItems, getItem } from '../config/registries/itemRegistry.js';
+import { registerItems, getItem, getAllItems } from '../config/registries/itemRegistry.js';
+import { registerTokenTypes, getTokenType } from '../config/registries/tokenRegistry.js';
+import { starterToolIds } from '../config/registries/toolKinds.js';
 import { setRenamesForTests, resetRenamesForTests } from '../config/registries/renameRegistry.js';
 import { DeckDndProvider } from '../ui/dnd/DndKit.jsx';
 import { BankTab } from '../ui/components/drawer/BankTab.jsx';
@@ -29,6 +31,10 @@ const OLD_LOGS = 'fixture_r2l_oak_wood';
 const NEW_LOGS = 'fixture_r2l_oak_logs';
 const OLD_SHIELD = 'fixture_r2l_tin_shield';
 const NEW_SHIELD = 'fixture_r2l_copper_shield';
+const OLD_SICKLE = 'fixture_r2l_tin_sickle';
+const NEW_SICKLE = 'fixture_r2l_copper_sickle';
+const OLD_EDDY = 'fixture_r2l_eddy';
+const NEW_EDDY = 'fixture_r2l_whirlpool';
 const SLOT = 0;
 const NOW = 1_800_000_000_000;
 const h = React.createElement;
@@ -37,6 +43,10 @@ registerItems({
     [NEW_LOGS]: { id: NEW_LOGS, name: 'R2 Oak Logs', type: 'material', stackable: true, tags: [], sprite: 'wood_oak', value: 1 },
     [NEW_SHIELD]: { id: NEW_SHIELD, name: 'R2 Copper Shield', type: 'armor', equipSlot: 'hand', offHand: true, stackable: true, tags: ['Armour', 'Shield'], sprite: 'wood_oak', value: 1 }
 });
+registerTokenTypes({ [NEW_EDDY]: { id: NEW_EDDY, name: 'R2 Whirlpool', tokenType: 'resource', theme: 'fixture', rarity: 'common', sprite: 's_nature', uses: null } });
+
+/** The renamed sickle, a starter tool, in the content only while a test needs it. */
+const STARTER_SICKLE = { [NEW_SICKLE]: { id: NEW_SICKLE, name: 'R2 Copper Sickle', type: 'tool', equipSlot: 'hand', stackable: true, tags: [], sprite: 'wood_oak', value: 1, tool: { kind: 'sickle', tier: 1, starter: true } } };
 
 class SilentAudio {
     constructor(src = '') { this.src = src; this.paused = true; }
@@ -99,6 +109,7 @@ afterEach(() => {
     localStorage.clear();
     sessionStorage.clear();
     resetRenamesForTests();
+    delete getAllItems()[NEW_SICKLE];
     vi.mocked(Date.now).mockRestore();
     vi.mocked(logger.warn).mockRestore();
     vi.mocked(logger.error).mockRestore();
@@ -162,5 +173,65 @@ describe('a save loaded after its items were renamed in the CMS', () => {
         localStorage.setItem(SaveManager.getSlotKey(SLOT), JSON.stringify(again));
         await loadAndPlay(5);
         expect(InventoryManager.getItemCount(NEW_LOGS)).toBe(500);
+    });
+});
+
+describe('a save loaded after a starter tool and a fishing spot kind were renamed in the CMS', () => {
+    /**
+     * Slot 0 holds a game given every starter tool, the sickle under its old name, and none of them
+     * kept (lost or sold since); its mat keeps the old spot kind's arrival clock.
+     */
+    function writeStarterSlot() {
+        resetMatTuning();
+        GameState.initNew();
+        InventoryManager.init();
+        const state = GameState.state;
+        state.progress.starterTools = [...starterToolIds(getAllItems()).filter(id => id !== NEW_SICKLE), OLD_SICKLE];
+        state.board.spotClocks = { [OLD_EDDY]: { ms: 1500, waitMs: 90000 } };
+        const save = JSON.parse(GameState.serializeJson());
+        save.savedAt = NOW;
+        localStorage.setItem(SaveManager.getSlotKey(SLOT), JSON.stringify(save));
+        return save;
+    }
+
+    const RENAMES = { items: { [OLD_SICKLE]: NEW_SICKLE }, tokens: { [OLD_EDDY]: NEW_EDDY } };
+
+    it('the old ids are gone from the content, the new ones are there', () => {
+        registerItems(STARTER_SICKLE);
+        expect(getItem(OLD_SICKLE)).toBeNull();
+        expect(getTokenType(OLD_EDDY)).toBeNull();
+        expect(starterToolIds(getAllItems())).toContain(NEW_SICKLE);
+        expect(getTokenType(NEW_EDDY)).not.toBeNull();
+    });
+
+    it('without the table the sickle is handed out, as a starter never given (the record names only the old id)', async () => {
+        registerItems(STARTER_SICKLE);
+        writeStarterSlot();
+        await loadAndPlay();
+        expect(InventoryManager.getItemCount(NEW_SICKLE)).toBe(1);
+    });
+
+    it('with the table: the sickle is not handed out a second time, and the spot kind keeps its clock under its new name', async () => {
+        registerItems(STARTER_SICKLE);
+        writeStarterSlot();
+        setRenamesForTests(RENAMES);
+        await loadAndPlay();
+        expect(InventoryManager.getItemCount(NEW_SICKLE)).toBe(0);
+        expect(GameState.state.progress.starterTools).toContain(NEW_SICKLE);
+        expect(GameState.state.progress.starterTools).not.toContain(OLD_SICKLE);
+        expect(GameState.state.board.spotClocks).toEqual({ [NEW_EDDY]: { ms: 1500, waitMs: 90000 } });
+    });
+
+    it('a save with neither field loads with the table, and is given every starter tool', async () => {
+        registerItems(STARTER_SICKLE);
+        const save = writeStarterSlot();
+        delete save.state.progress.starterTools;
+        delete save.state.board.spotClocks;
+        localStorage.setItem(SaveManager.getSlotKey(SLOT), JSON.stringify(save));
+        setRenamesForTests(RENAMES);
+        await loadAndPlay();
+        expect(GameState.state.progress.starterTools).toEqual(starterToolIds(getAllItems()));
+        expect(InventoryManager.getItemCount(NEW_SICKLE)).toBe(1);
+        expect(GameState.state.board.spotClocks).toEqual({});
     });
 });

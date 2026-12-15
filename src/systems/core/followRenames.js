@@ -11,14 +11,17 @@ import { logger } from '../../utils/Logger.js';
  * a save loading later is rewritten here, everywhere such an id lives:
  * - the Bank: its stacks, each tab's order and the tab an item is filed in;
  * - each hero: the loadout, the drink and elixir counters, the live effects; a Summoned worker's kind;
- * - the live mat and every other Region's mat: each Token's type and the loot on the floor;
+ * - the live mat and every other Region's mat: each Token's type, the loot on the floor and each
+ *   fishing spot kind's arrival clock;
  * - the world map's places: origins, camps, chests, a wild place's focus, the price asked;
- * - the collection's discoveries and counts, and the pinned item stubs.
+ * - the collection's discoveries and counts, and the pinned item stubs;
+ * - the starter tools the guild has been given.
  *
  * Only an id the data no longer defines is followed, and only to an id it does: a name used again
  * belongs to what has it now, and a rename whose new id is gone too (deleted since) leaves the save
  * as it was. Where an old and a new id meet (the guild went on playing under the new name before
- * this load), the two are joined: stacks and counts add up, a list keeps the first.
+ * this load), the two are joined: stacks and counts add up, a list keeps the first, and a setting or
+ * clock (the tab an item is filed in, a spot kind's clock) keeps the one under the new id.
  *
  * Station picks and a Field's crop are recipe ids, which keep their id through a rename in the
  * CMS, so nothing here touches them.
@@ -111,6 +114,7 @@ export function followRenames(state, { table = renameTable(), defined = DEFINED,
     put('atlas', atlasFollowing(state.atlas, ids));
     put('world', worldFollowing(state.world, ids));
     put('collection', collectionFollowing(state.collection, ids));
+    put('progress', progressFollowing(state.progress, ids));
     put('ui', uiFollowing(state.ui, ids));
 
     if (followed.size) {
@@ -249,6 +253,8 @@ function boardFollowing(board, ids) {
     let out = mapField(board, 'tokens', tokens => mapValues(tokens, t => tokenFollowing(t, ids)));
     // Only items drop as loot (`SpriteLayer.addSprite`).
     out = mapField(out, 'sprites', list => mapList(list, s => (s?.kind === 'item' ? mapField(s, 'refId', ids.item) : s)));
+    // A clock left under an old id would never run again, and the kind would start a fresh wait.
+    out = mapField(out, 'spotClocks', clocks => renameKeys(clocks, ids.token, keepFirst));
     return out;
 }
 
@@ -281,6 +287,11 @@ function collectionFollowing(collection, { item, token }) {
     for (const key of ITEM_KEYED) out = mapField(out, key, map => renameKeys(map, item, joinCounts));
     for (const key of TOKEN_KEYED) out = mapField(out, key, map => renameKeys(map, token, joinCounts));
     return out;
+}
+
+/** ⚠️ `starterTools` may be `true` (a save given its starters before the list): left as it is. */
+function progressFollowing(progress, { item }) {
+    return mapField(progress, 'starterTools', list => idList(list, item));
 }
 
 function uiFollowing(ui, { item }) {
