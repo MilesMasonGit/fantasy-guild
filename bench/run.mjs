@@ -3,7 +3,7 @@
 // Runs each scenario in a fresh Node process (bench/worker.mjs), a few times,
 // takes the median, prints a table and writes JSON to bench/results/.
 //
-//   npm run bench                       S1–S8, C240, C256, FS and SR, default lengths
+//   npm run bench                       S1–S8, C240, C256, FS, SR and RH, default lengths
 //   npm run bench -- --only=S2,S3       some scenarios
 //   npm run bench -- --compare          also compare with bench/baseline.json:
 //                                       the work first (fingerprints), then
@@ -71,7 +71,9 @@ const SCENARIOS = [
     // Fishing spots arriving on water, fished from two Fishing Huts, leaving and arriving again (bench/scenarios/fs-fishing.mjs).
     { id: 'FS', file: 'fs-fishing.mjs', name: 'Fishing spots', profile: true },
     // A station whose Token has nowhere to stand, asking for room every tick (bench/scenarios/sr-station-room.mjs).
-    { id: 'SR', file: 'sr-station-room.mjs', name: 'Station waiting for room', profile: true }
+    { id: 'SR', file: 'sr-station-room.mjs', name: 'Station waiting for room', profile: true },
+    // Veins that rest and refill, Oaks that fall to Stumps and grow back, and a Guild Hall whose ranked stars pay lines (bench/scenarios/rh-respawn-hall.mjs).
+    { id: 'RH', file: 'rh-respawn-hall.mjs', name: 'Respawns and Hall stars', profile: true }
 ];
 
 /** A regression is > 20 % slower AND more than this many ms slower (timer noise floor). */

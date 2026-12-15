@@ -207,10 +207,13 @@ mat at the end of the run.
 | C256 cap 256, mat full first | 250 | 0.586 ms | 1.616 ms |
 | FS fishing spots | 9 | 0.126 ms | 0.375 ms |
 | SR station waiting for room | 148 | 11.296 ms | 17.475 ms |
+| RH respawns and Hall stars | 11 | baseline not yet recorded | baseline not yet recorded |
 
 SR was recorded on its own at `ab20db0e2` (`meta.workChanges` in the file). Its numbers are a
 station's whole-mat search for room every tick, before any memo of that search (`bench/README.md`,
-"Reading SR").
+"Reading SR"). RH (veins that rest and refill, Oaks that fall to their Stump and grow
+back, a Guild Hall whose ranked stars pay lines) has no entry yet: it is recorded on its own once,
+on a quiet machine (`bench/README.md`, "A new scenario" and "Reading RH").
 
 Not tick timings: S4 (push storm) worst arrival 8.26 ms, landing drop 0.209 ms (p50), worst
 refused drop 0.81 ms, the shrink 26.9 ms; S8 (catch-up hour) plays its 3,600 steps in 1,937 ms.

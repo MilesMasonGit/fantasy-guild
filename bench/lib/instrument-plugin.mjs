@@ -67,6 +67,14 @@ export const PROBES = {
     ],
     'src/systems/board/SpawnerSystem.js': [
         { fn: 'tryToSpawn', name: 'SpawnerSystem.tryToSpawn', timed: true }
+    ],
+    'src/systems/board/Respawn.js': [
+        { fn: 'restInstead', name: 'Respawn.restInstead' },
+        { fn: 'refill', name: 'Respawn.refill' },
+        { fn: 'regrown', name: 'Respawn.regrown' }
+    ],
+    'src/systems/board/PassiveProduction.js': [
+        { fn: 'linesOf', name: 'PassiveProduction.linesOf', timed: true }
     ]
 };
 

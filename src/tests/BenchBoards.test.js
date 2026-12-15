@@ -17,12 +17,16 @@ import * as fixtures from '../../bench/fixtures.mjs';
 import S2 from '../../bench/scenarios/s2-realistic.mjs';
 import S3 from '../../bench/scenarios/s3-torture.mjs';
 import { cap128, camp128, cap240, cap256 } from '../../bench/scenarios/cap.mjs';
+import RH, { VEIN, OAK, LAP_MS } from '../../bench/scenarios/rh-respawn-hall.mjs';
+import * as PassiveProduction from '../systems/board/PassiveProduction.js';
+import { registerHallSky } from '../config/registries/hallStarRegistry.js';
+import { tokenStartingUses } from '../config/registries/tokenRegistry.js';
 
 /**
  * The bench boards hold what their names and `bench/README.md` say, at the game's spacing: S2 about
  * 106 Tokens with every spawner at its own cap, S3 about 305, the cap boards at their caps, C256 a
- * full mat below its cap with spawners that find no room. Checked as built (the spawners filled),
- * before a tick.
+ * full mat below its cap with spawners that find no room, RH its veins, grove and paying Hall.
+ * Checked as built (the spawners filled), before a tick.
  */
 
 class SilentAudio {
@@ -43,6 +47,7 @@ beforeAll(() => {
 });
 
 afterAll(() => {
+    registerHallSky(null);
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     resetMatTuning();
@@ -101,6 +106,23 @@ describe('the bench boards at 128 u apart', () => {
         expect(counted).toBeGreaterThanOrEqual(240);
         expect(counted).toBeLessThan(256);
         expect(spawners.filter(s => s.state === 'no_room').length).toBeGreaterThanOrEqual(3);
+        expect(crowded(tokens)).toBe(0);
+    });
+
+    it('RH: four full veins by the Mining Camp, the grove at its allowance with its three Oaks, the Hall paying on a 2-minute lap', () => {
+        const { tokens, spawners } = build(RH);
+        const veins = tokens.filter(t => t.typeId === VEIN);
+        expect(veins).toHaveLength(4);
+        expect(veins.every(t => t.usesRemaining === tokenStartingUses(VEIN))).toBe(true);
+        expect(tokens.filter(t => t.typeId === OAK)).toHaveLength(3);
+        expect(spawners).toHaveLength(1);
+        expect(spawners[0].state).toBe('at_cap');
+        expect(PassiveProduction.lapMs()).toBe(LAP_MS);
+        const hall = tokens.find(t => t.typeId === 'bench_hall');
+        expect(PassiveProduction.linesOf(hall)).toEqual([
+            { itemId: 'fixture_glowcap', quantity: 2, source: 'hall_star' },
+            { itemId: 'fixture_spider_silk', quantity: 1, source: 'hall_star' }
+        ]);
         expect(crowded(tokens)).toBe(0);
     });
 });

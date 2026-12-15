@@ -13,7 +13,10 @@
 //   npm run bench:draw -- --compare       compare with bench/draw-baseline.json
 //   npm run bench:draw -- --save-baseline write this run as bench/draw-baseline.json
 //   npm run bench:draw -- --ab=<url>      interleave A (this checkout) and B (a server someone
-//                                         else started) per scene: A, B, B, A
+//                                         else started) per scene: A, B, B, A, after one
+//                                         unmeasured window of each (--no-ab-warmup skips it)
+//   npm run bench:draw -- --ab-control    the same with B = this checkout's build again, served
+//                                         by a second server: the A/B's own bias, if any
 //   npm run bench:draw -- --no-build      reuse dist-perf/ as it is
 //   npm run bench:draw -- --settle=10 --window=20   seconds
 //
@@ -26,7 +29,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launchChrome, sleep, runCleanups } from './browser/cdp.mjs';
-import { startDevServer, startPerfServer, buildPerf, perfBuildInfo } from './browser/servers.mjs';
+import { startDevServer, startPerfServer, startPerfServerProcess, buildPerf, perfBuildInfo } from './browser/servers.mjs';
 import { SCENES, sceneFor, sceneUrl, openBoard, deliveredSlowdown, envelopeNote, GROUND_PROBE } from './browser/scenes.mjs';
 import {
     parseArgs, cpuPlan, askedRates, SCENE_IDS, DRAW_SWITCHES, metricsOf, rejectReason, aggregate, costTable, compareToBaseline,
@@ -110,12 +113,21 @@ async function measureWithRetry(...a) {
 
 const SLOWDOWN_RETRIES = 2;
 
+/**
+ * An A/B run's unmeasured window per side and scene, before its first measured one. ⚠️ The run's
+ * first window is the browser's first page and the first read of a fresh build's files: in
+ * A, B, B, A only A has it, and with two windows a side the median is their mean, so half of any
+ * extra cost that window carries lands on A.
+ */
+const AB_WARMUP = { settleS: 2, windowS: 3 };
+
 function label(scene, m) {
     return `${scene.name}${m?.reject ? ' ✗' : ''}`;
 }
 
 async function main() {
     const args = parseArgs(process.argv.slice(2));
+    const abMode = !!(args.ab || args.abControl);
     const started = Date.now();
     const meta = {
         ...gitInfo(),
@@ -135,6 +147,9 @@ async function main() {
     console.log(`Tabletop Guild drawing bench — ${meta.commit} on ${meta.branch}${meta.dirty && Object.values(meta.dirty).some(Boolean) ? ` (uncommitted: ${Object.entries(meta.dirty).filter(([, v]) => v).map(([k]) => k).join(', ')})` : ''} · ${meta.machine} · ${meta.cpu}`);
 
     const servers = {};
+    let bUrl = args.ab;
+    let abLabel = args.ab;
+    const warmed = new Set();
     let chrome = null;
     let failed = false;
     const all = {};          // conditionKey → sceneId → [metrics]
@@ -150,11 +165,18 @@ async function main() {
                     meta.perfBuiltAt = perfBuildInfo()?.builtAt ?? null;
                     console.log(`--no-build: using dist-perf/ built ${meta.perfBuiltAt?.toISOString?.() ?? '(missing)'}`);
                 }
-                servers.perf = await startPerfServer({ port: args.port });
+                // An A/B serves both sides alike: each from a process of its own, by one command.
+                servers.perf = abMode ? await startPerfServerProcess({ port: args.port }) : await startPerfServer({ port: args.port });
             } else {
                 servers.dev = await startDevServer({ port: args.port && args.port + 1 });
             }
         }
+        if (args.abControl) {
+            servers.control = await startPerfServerProcess({ port: args.port && args.port + 2 });
+            bUrl = servers.control.url;
+            abLabel = `this checkout again (${bUrl}, the control)`;
+        }
+        if (abMode) meta.abB = bUrl;
         chrome = await launchChrome({ width: 1600, height: 1000 });
         meta.chrome = { product: chrome.info.product, userAgent: chrome.info.userAgent, gpu: chrome.info.gpu };
         console.log(`Chrome ${chrome.info.product} headless · GPU ${chrome.info.gpu?.device ?? '?'} · ${chrome.info.gpu?.angle ?? 'ANGLE ?'}`);
@@ -173,7 +195,7 @@ async function main() {
             for (const cpu of args.cpus) {
                 const cond = conditionKey(build, cpu);
                 all[cond] = {};
-                console.log(`\n${cond}${args.ab ? ` — A/B against ${args.ab}` : ''}`);
+                console.log(`\n${cond}${abMode ? ` — A/B against ${abLabel}` : ''}`);
 
                 if (args.switches) {
                     // All-on at the start, the middle and the end: the spread is the noise, and
@@ -199,12 +221,21 @@ async function main() {
                 }
 
                 for (const scene of scenes) {
-                    if (args.ab) {
+                    if (abMode) {
+                        if (args.abWarmup && !warmed.has(`${build}:${scene.id}`)) {
+                            warmed.add(`${build}:${scene.id}`);
+                            process.stdout.write(`  ${scene.name} warming A and B, not measured…`);
+                            for (const [side, url] of [['A', baseUrl], ['B', bUrl]]) {
+                                await measure(chrome, url, scene, cpu, { ...args, ...AB_WARMUP })
+                                    .catch((err) => process.stdout.write(` ⚠ ${side}: ${err.message}`));
+                            }
+                            console.log(' done');
+                        }
                         const pair = { A: [], B: [] };
                         for (let r = 0; r < args.repeats; r++) {
                             for (const side of abOrder(1)) {
                                 process.stdout.write(`  ${scene.name} ${side}…`);
-                                const m = await measureWithRetry(chrome, side === 'A' ? baseUrl : args.ab, scene, cpu, args);
+                                const m = await measureWithRetry(chrome, side === 'A' ? baseUrl : bUrl, scene, cpu, args);
                                 console.log(` ${m.fps} fps, work p50 ${m.workP50} ms${slowdownNote(m.slowdown, cpuPlan(cpu, args).target)}${envelopeNote(m)}${groundNote(m, { sinceLoad: scene.groundSinceLoad })}${m.sceneNote ? ` · ${m.sceneNote}` : ''}${m.reject ? ` ✗ ${m.reject}` : ''}`);
                                 if (m.reject) failed = true;
                                 pair[side].push(m);
@@ -277,7 +308,7 @@ async function main() {
                 sceneLines.push(`  ${scene.name}: pointer moves in the window A ${A.pointerMoves} (${A.pointerMovesPerS}/s) · B ${B.pointerMoves} (${B.pointerMovesPerS}/s)`);
             }
         }
-        console.log(`\nA/B ${cond}: A = this checkout (${meta.commit}), B = ${args.ab}; medians of A,B,B,A\n${table(
+        console.log(`\nA/B ${cond}: A = this checkout (${meta.commit}), B = ${abLabel}; medians of A,B,B,A${args.abWarmup ? ', after one unmeasured window of each' : ', no warm-up'}\n${table(
             ['scene', 'A fps', 'B fps', 'B vs A', 'A work p50', 'B work p50', 'B vs A', 'A work p99', 'B work p99'], lines)}`);
         if (sceneLines.length) console.log(`Per scene (medians):\n${sceneLines.join('\n')}`);
     }
