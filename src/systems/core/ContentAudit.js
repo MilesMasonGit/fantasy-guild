@@ -17,7 +17,7 @@ import { itemUseDropsOf, itemUseProblem } from '../../config/registries/itemUse.
 import { coinCostFindings } from '../../config/registries/coinCosts.js';
 import { STANDS_ON_CHOICES, OLD_STANDS_ON, isStandsOnWord, standsOnWord } from '../atlas/TerrainMap.js';
 import { START_GROUND_ID } from '../atlas/StartGround.js';
-import { listPooledSkillIds, runsNoRecipe } from '../../config/registries/recipePoolRegistry.js';
+import { listPooledSkillIds, runsNoRecipe, getRecipe } from '../../config/registries/recipePoolRegistry.js';
 import { SPRITE_MANIFEST } from '../../config/registries/sprite-manifest.js';
 import { currentSpriteName } from '../../utils/AssetManager.js';
 import { lengthText, joinWords } from '../../utils/Formatters.js';
@@ -77,7 +77,8 @@ const RESOLVERS = {
     sprite: id => !!SPRITE_MANIFEST[currentSpriteName(id)],
     // A status is a library effect carrying a `status` block.
     status: id => !!statusBlockOf(getEffect(id)),
-    'recipe pool': id => listPooledSkillIds().includes(id)
+    'recipe pool': id => listPooledSkillIds().includes(id),
+    recipe: id => !!getRecipe(id)
 };
 
 /**
@@ -1055,6 +1056,30 @@ function collectSaveRefs(state, note) {
             note('item', itemId, `equipped by ${hero?.name || 'a hero'}`);
         }
         if (hero?.summon) note('Token', hero.summon.typeId, `as the kind of the Summoned worker ${hero?.name || ''}`.trim());
+    }
+
+    noteCollection(state?.collection, note);
+}
+
+/**
+ * The collection's maps, keyed by content id, and the place each is said as. Every Encyclopedia
+ * record is one place, so an id kept in several of them is still one place in one line. Enemies
+ * are said as Tokens (an enemy is one), so a deleted enemy standing on a mat is one line too.
+ */
+const COLLECTION_RECORDS = [
+    ['discoveredItems', 'item'], ['itemLifetimeCounts', 'item'],
+    ['discoveredEnemies', 'Token'], ['enemyKillCounts', 'Token'], ['tokensHad', 'Token'], ['tokensBuilt', 'Token'],
+    ['cyclesByTokenType', 'Token', 'in the count of cycles each kind of Token has worked'],
+    ['recipesMade', 'recipe']
+];
+
+/** What the guild has found, made and beaten: history, kept for content that comes back with its id. */
+function noteCollection(collection, note) {
+    if (!collection || typeof collection !== 'object') return;
+    for (const [key, kind, place = 'in the Encyclopedia\'s records'] of COLLECTION_RECORDS) {
+        const record = collection[key];
+        if (!record || typeof record !== 'object' || Array.isArray(record)) continue;
+        for (const id of Object.keys(record)) note(kind, id, place);
     }
 }
 
