@@ -26,7 +26,7 @@ here.
 - **Before closing a batch**: the merge gate in
   [`docs/reference/TESTING.md`](TESTING.md) (tests, bench, cycles).
 
-**Next free number: T-1038**
+**Next free number: T-1041**
 
 ---
 
@@ -411,6 +411,9 @@ The findings' full write-ups are in `docs/active/review/D1_the_mat.md` to `D4_sc
 | T-1035 | P4 | open | *For: content agent.* **CMS Studio palette files repeat colours** (Fire has 71 entries, 68 distinct), which logs duplicate-key errors. Remove the repeats through the CMS. | director 2026-12-14 |
 | T-1036 | P3 | open (brief 1250, before release) | *For: director.* **The QA shell-panic command (`crash_test_panic`) is registered in ship builds too**: reachable only from the QA panel a ship build drops, but hide it at build level before release. | director 2026-12-14 |
 | T-1037 | P4 | open | *For: director.* **Bump `rust-version` in `src-tauri/Cargo.toml` to 1.81**: the crash log's panic hook type needs it, while the file declares 1.77.2 (it builds on the installed toolchain). | director 2026-12-14 |
+| T-1038 | P2 | open | *For: director.* **A busy mat still works the main thread while minimised**: 4 to 34 main-thread frames a second with 0 animation frames, so something other than the clocks drives it. Find it and stop it while hidden. Predates 2026-12-14. | director 2026-12-14 |
+| T-1039 | P3 | open | *For: director.* **The save audit misses two fields**: `ContentAudit.auditSaveContent` scans neither `progress.starterTools` nor `board.spotClocks` for ids the data no longer has; a deleted (not renamed) fishing spot kind leaves an orphan clock. Pairs with T-1033. | director 2026-12-14 |
+| T-1040 | P3 | open (brief 1250, at the first ship build) | *For: director.* **Confirm the ship build's feature reaches cargo**: in the first real ship build, check the cargo line in the build log shows `tauri.ship.conf.json`'s `features: [ship]` (T-1036 depends on it). | director 2026-12-14 |
 | T-946 | P2 | open (brief 1210) | *For: director.* **One hover at a time, and it only moves with the cursor** (owner 2026-12-09): when loot lies over a Token (or any two hoverable things overlap), only the top one shows its hover; and the hover target changes **only when the cursor moves**, so a hero idling across a hovered Token doesn't steal the hover. | owner 2026-12-09 (feedback) |
 | T-929 | P2 | open (brief 1190) | *For: director.* **While you were away: the layout**: three columns, with level-ups and fights in their own column in the centre; level-ups grouped under a subheader per hero who levelled. | owner 2026-12-09 (feedback batch) |
 | T-930 | P2 | open (brief 1190) | *For: director.* **While you were away: time away**: read '24H', not '1D 0H' (no '0H'); a ring that fills with the time accumulated. | owner 2026-12-09 (feedback batch) |
