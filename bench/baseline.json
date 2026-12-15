@@ -34,6 +34,17 @@
         "scenarios": {
           "SR": []
         }
+      },
+      {
+        "ticket": "T-1024",
+        "commit": "5ba8a71e7",
+        "branch": "batch/1214",
+        "dirty": false,
+        "date": "2026-12-15T09:05:19.123Z",
+        "node": "v24.11.1",
+        "scenarios": {
+          "RH": []
+        }
       }
     ]
   },
@@ -345,6 +356,27 @@
         "spriteHash": "518ef374",
         "binHash": "811c9dc5",
         "randomDraws": 2616
+      },
+      "fingerprintOptions": {
+        "seed": 1
+      }
+    },
+    "RH": {
+      "p50": 0.0907999999999447,
+      "p99": 0.3243000000002212,
+      "fingerprint": {
+        "tokens": 11,
+        "uses": 13,
+        "bankItems": 0,
+        "heroXp": 99733,
+        "sprites": 7,
+        "gameTimeMs": 480000,
+        "tokensHash": "9c88ef20",
+        "bankHash": "811c9dc5",
+        "heroHash": "12561940",
+        "spriteHash": "7e39da25",
+        "binHash": "811c9dc5",
+        "randomDraws": 2302
       },
       "fingerprintOptions": {
         "seed": 1
