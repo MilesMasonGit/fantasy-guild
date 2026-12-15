@@ -17,6 +17,7 @@ import { useStubGlide, glideShift } from './stubGlide.js';
 import { getCopies, getCopiesVersion, subscribeCopies } from './stubLanding.js';
 import { GAP_PX, HEADER_PX, PAD_LEFT_PX, PAD_RIGHT_PX, PITCH_PX, ROW_GAP_PX, SPRITE_PX, STUB_COLUMN_TOP_PX, STUB_PX } from './stubGeometry.js';
 import { onPoll } from '../board/frameClock.js';
+import { heldSubscribe, isCatchingUp } from '../../hooks/commitHold.js';
 
 /**
  * The item stubs: a column flush against the right edge of the mat, under the top bar, like tabs
@@ -96,6 +97,13 @@ function StubRow({ stub, net, children, rowRef }) {
     );
 }
 
+/**
+ * The stubs and their copies, heard only while the window is shown: minimised, the column draws
+ * nothing, and the restored window's one commit draws the stubs as they are by then.
+ */
+const subscribeStubs = heldSubscribe(ItemStubs.subscribe);
+const subscribeStubCopies = heldSubscribe(subscribeCopies);
+
 const frameClass = (stub, shine = true) => cn(
     'gi-stub-frame h-full w-full overflow-hidden font-pixel ui-text-body text-amber-100',
     stub.isNew && 'ui-frame-chamfer-gold',
@@ -107,6 +115,9 @@ const frameClass = (stub, shine = true) => cn(
  * `openRate` (the per-hour rate to show) it is drawn open: a pinned stub always is.
  */
 export const Stub = memo(function Stub({ stub, onHover, onLeave, onCleared, interactive = true, openRate }) {
+    // ⚠️ Read once, as the stub is first drawn: a stub that came while minimised is simply there
+    // on restore, no slide-in and no shine, and a later draw must not start them.
+    const settled = useRef(isCatchingUp()).current;
     const open = openRate !== undefined;
     const net = ItemStubs.shownNetOf(stub);
     return (
@@ -117,14 +128,14 @@ export const Stub = memo(function Stub({ stub, onHover, onLeave, onCleared, inte
             data-stub-pinned={stub.pinned ? 'true' : undefined}
             data-stub-fading={stub.fading ? 'true' : undefined}
             data-stub-leaving={stub.leaving ? 'true' : undefined}
-            data-stub-arriving={ItemStubs.isFresh(stub) ? 'true' : undefined}
+            data-stub-arriving={!settled && ItemStubs.isFresh(stub) ? 'true' : undefined}
             className={cn('gi-stub shrink-0', interactive && 'pointer-events-auto cursor-pointer')}
             style={{ height: STUB_PX, marginBottom: GAP_PX }}
             onMouseEnter={onHover ? (e) => { if (e.buttons === 0) onHover(stub.itemId, e.currentTarget); } : undefined}
             onMouseLeave={onLeave}
             {...(interactive ? pressHandlers(stub.itemId, onCleared) : null)}
         >
-            <PixelFrame kind={FRAME_KIND.CHAMFER} className="h-full" frameClassName={frameClass(stub)}>
+            <PixelFrame kind={FRAME_KIND.CHAMFER} className="h-full" frameClassName={frameClass(stub, !settled)}>
                 <StubRow stub={stub} net={net}>{open && <OpenTail itemId={stub.itemId} perHour={openRate} />}</StubRow>
             </PixelFrame>
         </div>
@@ -226,8 +237,8 @@ export function stubsThatFit(columnPx, pinnedCount) {
 export const ItemStubColumn = memo(function ItemStubColumn() {
     const on = useSetting('notifications.itemStubs') !== false;
     const drawn = useDrawn('notifications');
-    useSyncExternalStore(ItemStubs.subscribe, ItemStubs.getVersion);
-    useSyncExternalStore(subscribeCopies, getCopiesVersion);
+    useSyncExternalStore(subscribeStubs, ItemStubs.getVersion);
+    useSyncExternalStore(subscribeStubCopies, getCopiesVersion);
     const boxRef = useRef(null);
     const [boxH, setBoxH] = useState(0);
     const [hover, setHover] = useState(null);

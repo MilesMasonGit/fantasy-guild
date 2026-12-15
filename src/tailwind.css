@@ -820,6 +820,10 @@ body.gi-dnd-active :is([data-item-stubs], [data-banners]) .pointer-events-auto {
   background: linear-gradient(110deg, transparent 0 40%, rgba(255, 255, 255, 0.35) 40% 60%, transparent 60% 100%);
   animation: ui-shine-sweep 560ms steps(9, end) 420ms 1 both;
 }
+/* A banner first drawn by the restored window's catch-up (`commitHold.js`) is simply up. */
+.gi-banner[data-banner-settled]:not([data-banner-leaving]),
+.gi-hero-banner[data-banner-settled]:not([data-banner-leaving]) { animation: none; }
+[data-banner-settled] .gi-banner-shine::before { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .gi-banner, .gi-banner[data-banner-leaving="true"] { animation: none; }
   .gi-hero-banner, .gi-hero-banner[data-banner-leaving="true"] { animation: none; }

@@ -597,8 +597,13 @@ body, where a rule in `tailwind.css` pauses every looping CSS animation (`Minimi
 refuses a looping animation without its paused twin) and holds the names' sweep where it stands
 (`nameSweep.js` watches the attribute), and holds the stores' commits
 (`src/ui/hooks/commitHold.js`): `useGameState` and `useTokenState` read nothing on their events
-while held, and each store that heard one reads once on restore, all in one React commit. Stores on
-`useSyncExternalStore` (fight panel, item stubs, bubbles, speech columns) and components that
+while held, and on restore each store that heard one reads at once and React draws them all in one
+commit inside the restore itself (`flushSync`), so the first restored frame is current. That commit
+is the catch-up (`isCatchingUp()`): what it draws is drawn settled. The item stubs, the top banners
+and the heroes' banners subscribe through `heldSubscribe` and so draw nothing while minimised; a stub
+or banner first drawn in the catch-up has no slide-in, drop or shine, a stub that moved does not
+glide, and a banner that went meanwhile is not drawn lifting away (`MinimisedNotifications.test.js`).
+Other stores on `useSyncExternalStore` (fight panel, bubbles, speech columns) and components that
 `setState` from their own `EventBus` listeners are not held. The walk followers (`MatHero`'s
 `useHeroFollow`, `MatToken`'s `useWalkerFollow`), which write a walker's place and glide straight
 into its box on each step, write nothing while held (a glide is a CSS transition, drawn every frame)
