@@ -1,72 +1,75 @@
 # HANDOFF: what a fresh director resumes from
 
-*Replaced whole each time. Written Sun 13 Dec 2026 by the director of batch 17, at the owner's word: tie up, and hand over to a code clean-up and optimisation pass. Read `CLAUDE.md`, this file and the top summaries of `STATUS.md` ("Director, batch 17"). The kickoff prompt for the clean-up pass is [`kickoff_cleanup_pass.md`](kickoff_cleanup_pass.md).*
+*Replaced whole each time. Written Tue 15 Dec 2026, about 01:00 PC time, by the director of the 14 Dec batch, at the owner's word: finish everything and leave a clean state for next week. Read `CLAUDE.md`, this file and the top summaries of `STATUS.md` ("Director, batch 17").*
 
 ## Where things stand
 
-- **`main` is far behind what the owner is looking at.** Code on `main` is the eye-check branch as of tag `eye1210-01`; everything since (127 commits, 248 code files) sits on **`eye/features-1128`** (worktree `b16`, tag **`eye1210-25`**, c05aad37d) and waits for the owner's look.
-- **Nothing is building. No agents, servers or background commands are running.**
-- **The owner's next step for this branch:** look at the four open tabs on the Guild Eye-checks page in `_builds/2026-12-12-grey-rings/Tabletop Guild.exe`. No verdicts have come in on any of the four.
-- **The owner's new direction (13 Dec):** a code clean-up and optimisation pass, started as soon as possible, in a fresh session. It works on a branch cut from `eye1210-25`, never from `main` (see the kickoff file for why).
+- **`main` holds everything.** The owner said on 15 Dec: merge to `main` tonight, without the look. `main` at the merge is `5ba8a71e7` (tag `batch1214-06`), pushed; the planning agent has added ticket commits on top. It contains the whole eye-check branch (briefs 1210 to 1240, everything since 10 Dec), the code clean-up pass (`cleanup/1213`) and the 14 Dec batch.
+- **Gate on the merged tree:** 1,010 test files, 12,820 passed, 2 skipped; cycles 0; depcruise clean; lint 0 errors (4 old warnings); CMS lint 0 errors; game and CMS builds pass; `cargo check` with and without the `ship` feature (at batch1214-04; `src-tauri` unchanged since); engine work check: every recorded scene the same work as the baseline. Two CMS number-pack tests that were red on `main` after the balancer's solver change were updated to the new numbers; the balancer confirmed them.
+- **Nothing is building. No agents are running.** One timer script may still be running or finished: see "Bench" below.
+- **Test build of `main`:** `_builds/2026-12-15-main/Tabletop Guild.exe` (from batch1214-06). The director did not open this build. The crash log was driven by script in the build of batch1214-02 (`_builds/2026-12-14-cleanup-batch-2`) and passed; the crash code is unchanged since.
 
-## The eye-check branch: `eye/features-1128` in `b16`, tag eye1210-25
+## Eye-checks: five tabs open, verdicts become fixes
 
-Gate on the joined code (identical tree to the gated `fix/grey-behind-locked-ring`): 981 files / 12,563 tests green, cycles 0, depcruise clean, lint 0 errors, cms and game builds ok. Engine work check on eye1210-24: **same work, no timing regression**, with a control run of `main` reading the same. `bench:draw --compare` on eye1210-24 in the 13:00 window of 11 Dec: **no drawing regression**. eye1210-25 adds UI and test changes only and was not benched again.
+Artifact https://claude.ai/artifact/7BxeTfaxXYvH9fiX2jZZDJ (slug `321e9009-0e63-4aad-8f4a-246070797e89`). All point at the build above. Versions: `batches/quiet-1210` v11, `atlas-1210` v10, `picks-1210` v8, `feedback-1211` v8, `cleanup-1214` v5 (checks 01 to 05: shrine ring, bubble clears the hero, plays as before, the crash note, coming back from minimised). No verdicts have come in on any of them. Because the code is already on `main`, a "Change it" is a fix on a new branch, not a hold. After the look: set the tabs to done, copy checks and verdicts to `docs/archive/eyecheck/`, delete the temporary Atlas QA scene (`atlasGroundScene.js`, its QA button and tests).
 
-It holds, on top of `main`: the quieter mat, the away summary and Save/Main menu/Quit, hero banners, the Redberry sway; the Atlas ground, hex sprites and hover box; the live title mat and the menu panel; cost and skill lines everywhere; larger Shop cards; start ground F behind a QA button; the three hex states with the glow on the current place; the away page's X; item bars without tooltips; sliding cut names; the wider title panel; the backup kept after the X; grey behind an unbought ring star; the four small fixes.
+**Not proven in the real desktop window:** the minimised work (walkers, stubs, banners, bars placed in the first restored frame; `flushSync` in `commitHold.js`) was measured in headless Chrome with the minimise emulated, never in WebView2. Check 05 covers it. Also unproven: a real ship build (T-1040: `tauri.ship.conf.json` `features: ["ship"]` must reach cargo; read the cargo line in that build's log).
 
-**Open eye-check tabs** (artifact https://claude.ai/artifact/7BxeTfaxXYvH9fiX2jZZDJ, slug `321e9009-0e63-4aad-8f4a-246070797e89`), all pointing at the build above: `quiet-1210` (v6), `atlas-1210` (v5), `picks-1210` (v3), `feedback-1211` (v3, 12 checks). Older tabs still open with no verdicts: `features-1129`, `mechanics-week`, `limes-lessons`.
+## What the 14 Dec batch built (all on `main`)
 
-**After the look:** read `verdicts/`, fix on the branch, run the gate and the work check on the result, merge to `main`, push, set the tabs to done, copy checks and verdicts to `docs/archive/eyecheck/`, delete the temporary Atlas QA scene (`atlasGroundScene.js`, its TestDashboard section, `AtlasGroundScene.test.js`), then clean the worktrees below.
+- Clean-up tickets T-995 to T-1007; the content review page (Guild Art Board, T-945; slug `75649a55-6d26-49cd-b072-ead3d559a297`, builder `.claude/skills/content/build_board.py`).
+- Brief 1250 R1: saves carry over between updates (`SaveSteps.js`; the owner's switch `REFUSE_OTHER_VERSIONS` stays true until the first public version; the save bank under `src/tests/fixtures/saveBank/0.8.2/`, remade by `node scripts/bankSaves.mjs`). R2: the crash log (`CrashLog.js`, `src-tauri/src/crashes.rs`; nothing is sent anywhere; placeholder words under `crashLog` in `en.json` for the writer, T-1026).
+- Drawing and idle cost, all look-preserving: the Atlas glow and the name sweep on the frame clock; work bars on a two-timer helper (sprites stay on one timer: **owner ruled 15 Dec, leave it**); nothing is drawn for walkers, stubs, banners or speech while minimised, and the restore is one synchronous commit.
+- Code health: T-1018, T-1022, T-1023, T-1024, T-1025, T-1030, T-1033, T-1034, T-1036, T-1037, T-1038, T-1039, T-1041, T-1042, T-1043. T-1019 closed with no change.
 
-**Not proven on this branch:**
-- The director never launched a desktop build this session. The title mat in the desktop app was proven by the engineer in a separate copy; the away page's X and its backup restore were tested in a browser and against a stand-in for the desktop save files.
-- Settings from the title (T-978) and the grey rule (T-994) are proven by tests only.
-- Draw cost with the Atlas open and with the title open: the draw bench's `atlas` scene times out waiting for the Atlas on this branch (a bench fault), and there is no title scene.
+## Next work for the director
+
+1. **T-1044** (owner ruled): a level-up while minimised is held and played on restore, each hero once at their newest level, staggered. Look change: eye-check.
+2. **T-1020** (owner ruled): the camp's own ground shows under the load cover. Look change.
+3. **T-1021** (owner ruled): a screenshot pick page, today's grey beside the cheaper one; the owner picks, then only that one is built.
+4. **T-1016, T-1017** (the balancer's read-out work on `feat/readout-fed-pace` / `feat/readout-setups`, worktree `ro2`), **T-1008** (calibration's worm row). The balancer owes nothing more on them.
+5. T-1045, T-1046, T-1047, T-1031 (small code health; never ahead of a brief).
+6. **Brief 1250 R5** (T-1028, sending crash reports and play statistics by consent): the owner has both accounts. Sentry's agent handoff was skipped by agreement: the owner copies the DSN from the Sentry project's settings when R5 starts. The Aptabase app key is with the owner (it ships inside the game; do not write it into docs). R5 still needs the writer's words (R6, T-1029). R3 waits for the start area and the landing eye-check; R4 is the writer's.
+7. The start area still waits on the content agent's Token list (T-954), then the owner places Tokens and Syncs, then T-979.
 
 ## Branches and worktrees
 
-Verify each with `git -C .claude/worktrees/<name> status --short` and `git log --oneline main..<branch>`.
+104 merged worktrees were removed on 15 Dec (junctions unlinked first; the real `node_modules` checked intact). What is left:
 
 | Worktree | Branch | State |
 |---|---|---|
-| `b16` | `eye/features-1128` | eye1210-25, clean. Keep. |
-| `sf2` | `fix/grey-behind-locked-ring` | joined at -25, clean; can go after the merge to `main` |
-| `sf1` | `fix/slow-tests-and-title-settings` | joined at -25, clean; can go |
-| `mp1` | `gate/reach-scroll-load` | joined at -24, clean; can go |
-| `wd2` | `feat/load-panel-and-backup` | joined at -24, clean; can go |
-| `ls1` | `feat/landing-menu-panel` | joined, clean; can go |
-| `sg1` | `fix/title-mat-desktop` | joined; holds an untracked `_testbuild/` folder: look before removing, never stage it |
-| `ag1` | detached at an old `main` | used for a control bench; can go |
-| `no1` | `feat/no-free-tools` | **held** (960 O1, two commits): waits for the opening pack's Sync and O2; one red test on purpose |
-| `ro2` | `feat/readout-setups` on `feat/readout-fed-pace` | **held** for the balancer's rulings (RO-9, RO-10, RO-15 in STATUS) |
-| `pp`, `pw` and the other agents' own | `planning`, `writing`, ... | not the director's; leave |
+| `q6` | `batch/1214` | equals `main` at batch1214-06; holds the bench logs (`_night*.log`, `_gate*.log`, untracked). Remove after reading them. |
+| `b16` | detached at batch1214-06 | the build worktree; keep for test builds |
+| `ro2` | `feat/readout-setups` | held work for T-1016; not in `main` |
+| `no1` | `feat/no-free-tools` | held (960 O1): waits for the opening pack's Sync; one red test on purpose |
+| `b1`, `cc1`, `cf`, `eye`, `gd1` | old branches not in `main` | untouched; look before removing |
+| `b9c`, `d2`, `mz`, `ss`, `sv5`, `pre6` | old | hold uncommitted tracked changes; untouched; look before removing |
+| `k2` | none | git no longer lists it; a leftover folder the remove could not delete (locked). Delete with PowerShell `Remove-Item -LiteralPath` after a reparse-point scan is empty. |
+| `pp`, `pw`, `pba`, `pcm`, `pco`, `psk`, `au`, `rw`, `planning-biomes-a6f4d8` | the other agents' own | leave |
 
-There are 114 worktrees on disk; most are old and merged. Clean-up follows the junction procedure in the director skill. Never `rm -rf` through a junction.
+Branches not in `main` and without a worktree: `cleanup/1213-j1`, `cleanup/1213-k` (unjoined clean-up experiments), `docs/node-lifecycle-note`, `eyecheck/fights-rivers`, `feat/readout-fed-pace`, `feat/top-bar-looks`, `research/rivers`, `scratch/r2-rename-check`.
 
-## Owner to-dos and open calls
-
-- Look at the four tabs (above).
-- The start camp: after the content agent's list (T-954), QA "Open the start ground", place the Tokens, "Save camp to CMS", CMS "Use this layout", Sync on `main`. Then T-979 (retire the old grown start).
-- **Ruled 14 Dec (T-993):** two facts come back on the Token card as plain lines, not hovers: a tool requirement says whether the hero must hold the tool or it only needs to be nearby, and a fish row shows the best hero's Fishing level. The coin sentence stays gone. Not built: the words come from the writer first, then it is a small director job on the eye-check branch (it touches the Token card, which the clean-up pass may also touch, so tell that session).
-- T-973: keep or drop the unused title painting.
-- **Ruled 13 Dec:** a Shop price over three lines keeps two lines and +N as today (T-976 a closes with no change).
-- Parked questions QM-1 to QM-20 in STATUS.
-
-## Director tickets still open
-
-T-992 (one-step backup write, needs a Rust change), T-979 (after the owner's Sync), 960 O2 (after the opening pack), the draw bench's `atlas` scene and a title scene (ticket candidates in STATUS).
+The owner's main folder is on `main` with one uncommitted file of theirs, `.claude/launch.json`. `src-tauri/Cargo.toml` showed as modified but was byte-identical to the committed file (a line-ending flag); it was reset to let the merge through.
 
 ## Bench
 
-Engine and draw baselines hold (5 Dec draw baseline e831c8607; every work check this session read same work). Windows: weekdays 13:00 to 17:00 and 01:00 to 07:00 Vancouver; the PC clock is Mountain, one hour ahead.
+- Baselines: engine `bench/baseline.json` and draw `bench/draw-baseline.json` (5 Dec, e831c8607). `bench:draw --compare` read no regression twice on 14 Dec (batch1214-01 and -02).
+- **A timer script was left waiting in `q6` for the 01:00 Vancouver window (02:05 PC time) of 15 Dec.** In order it runs: RH's first recording (`npm run bench -- --compare --only=RH --accept-work-change=T-1024`: a new scene's first fingerprint, no existing baseline retaken), `--compare`, the draw A/B control with and without warm-up (`--only=hoversweep --cpu=4 --ab-control --repeats=3`, then with `--no-ab-warmup`), and `bench:draw --compare`. Results: `q6/_night.log` (exit codes), `_night_rh.log`, `_night_compare.log`, `_night_ab1.log`, `_night_ab2.log`, `_night_draw.log`. **If it ran: check RH's fingerprint is `tokensHash 9c88ef20, randomDraws 2302`, commit `bench/baseline.json` on its own onto `main` with the date, and write the A/B finding into `bench/README.md`. If the session ended first, the script died with it: run the same commands in a window.**
+- Windows: weekdays 13:00 to 17:00 and 01:00 to 07:00 Vancouver; the PC clock is Mountain, one hour ahead.
+
+## Owner to-dos and open calls
+
+- Look at the five tabs when convenient.
+- Parked in STATUS: QD-2 (the tagged 28 Aug CMS workspace backup: keep or delete), QD-3 (the Guild Art Board's title and its `handled` field), QM-1 to QM-20 (older).
+- T-973: keep or drop the unused title painting.
 
 ## Lessons this session
 
-- **Timing verdicts under load lie; a control run of `main` settles it.** Four gates read a x1.2 "regression" on a busy PC; in the quiet window both the branch and `main` read none.
-- **Combine finished branches on a `gate/...` branch and gate once.** Two builders' branches joined there, one suite, then one merge into the eye branch with an identical tree.
-- **A ruling relayed by the planning agent is checked in the brief or ticket before building.** It was written down each time; one of them overruled the director's own call a day later (T-989 then T-994).
-- **Six tests time out at 5 s under load and pass alone**; they now carry their own 20 s limit (T-974), so a timeout in a full run is news again.
-- **A background command that ends in a `grep` finding nothing exits 1** though the build before it was fine: read the log, not the exit code.
-- **Bash refuses `\\$1` in a path**: write Windows paths for `cmd` in single quotes, one per worktree.
-- Carried over: a new field on a record the bench hashes is a work change even when play is the same; check that what was built is what the report recommends; count the running code agents before starting one; subagents use headless Chrome, not the director's browser tab; a running `Tabletop Guild.exe` is the owner's.
+- **A usage limit kills every running subagent at once; their work so far is saved.** Resume each with a message to the same agent instead of starting a new one; say what it had committed and what was uncommitted.
+- **Resume the agent that found a problem for its fix.** The same engineer diagnosed and then fixed the name sweep, the late timers and the minimised drawing in one context, and corrected its own earlier report on the way.
+- **A probe's own pointer can be the finding.** The Atlas's "165 frames a second" was the measuring script resting on a nav orb.
+- **Agents report what they did not check when the brief asks for numbers and a "stop if the bar is not met" rule.** Two stopped rather than ship a near-miss; both near-misses became better fixes.
+- **A WebView2 desktop build can be driven by script**: launch the exe with `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=NNNN` and speak the devtools protocol over `ws`. Back up the saves folder first (the build uses the owner's real saves), use an empty slot, delete the test files after, and stop only the processes you started.
+- **`main` can go red from another agent's commit** (the balancer's solver change broke two pinned tests). Run the failing tests on `main` itself before blaming the branch.
+- **A file git shows as modified may be byte-identical** (line-ending flag). Compare checksums with `\r` stripped before touching an owner's uncommitted file.
+- Carried over: timing verdicts under load lie and the work check decides; verify every report; `preview_start dev` from a worktree serves the main checkout; never `rm -rf` through a junction.
