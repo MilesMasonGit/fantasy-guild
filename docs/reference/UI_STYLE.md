@@ -67,8 +67,8 @@ clunky labels like "LVL 03" where "3/99" says it better.
   carried Token's. The demo's chamfer and stud pictures are the shipping art,
   not placeholders (owner). The drawn line stays 1 pixel (no thick borders).
   **One exception**: the Guild Hall's Upgrade drawer wears the studs **drawn in purple**
-  (`ui-frame-studs-purple`; `ui-frame-chamfer-purple` stays for a small Hall pop-up; owner's
-  pick F, 2026-11-06), so the night sky's screen reads as its own place.
+  (`ui-frame-studs-purple`; owner's pick F, 2026-11-06), so the night sky's screen reads as its
+  own place.
 
 ```
 +--------------------------+
