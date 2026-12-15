@@ -2,6 +2,12 @@ import { useEffect, useState } from 'react';
 import { Sun } from 'lucide-react';
 import { ART_BAKE, planBrighten } from '../../../paletteBrighten.js';
 
+async function fetchPlan() {
+  const res = await fetch('/api/custom-palettes');
+  if (!res.ok) throw new Error('could not read the Material Library');
+  return planBrighten(await res.json());
+}
+
 /**
  * The Recolor tab's one-off action: brighten every palette in the Material Library with the
  * setting baked into the sprite art, so new recolours match it. It counts what would change,
@@ -15,15 +21,13 @@ export default function PaletteBrighten({ library, onApplied }) {
   const [busy, setBusy] = useState(false);
 
   const loadPlan = async () => {
-    const res = await fetch('/api/custom-palettes');
-    if (!res.ok) throw new Error('could not read the Material Library');
-    const next = planBrighten(await res.json());
+    const next = await fetchPlan();
     setPlan(next);
     return next;
   };
 
   useEffect(() => {
-    loadPlan().catch((err) => setStatus(err.message));
+    fetchPlan().then(setPlan).catch((err) => setStatus(err.message));
   }, [library]);
 
   const apply = async () => {
