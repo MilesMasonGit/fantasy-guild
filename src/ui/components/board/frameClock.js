@@ -145,8 +145,8 @@ let dueRaf = null;
  * ⚠️ One timer even for a wait over {@link PRECISE_WAIT_MS}, unlike the other clocks: a timer the
  * system's tick holds back gathers every sprite due by then into its frame. Timed to the
  * millisecond, sprites a few ms apart drew in frames of their own: measured on S2, 29.5 frames a
- * second on a still mat where there were 21.3, and about 30 on the World Map where there were 21,
- * for steps at most 9 ms late instead of up to 22.
+ * second on a still mat where there were 21.2, and 31.6 on the World Map where there were 23.8,
+ * for steps at most 10 ms late instead of up to 24.
  */
 function scheduleDue() {
     if (paused || dueRaf !== null) return;
