@@ -200,3 +200,29 @@ describe('a save given its starter tools before the record named them', () => {
         expect(InventoryManager.getItemCount('fx_load_trap')).toBe(0);
     });
 });
+
+describe('a starter tool given that the content no longer has (deleted, not renamed)', () => {
+    it('neither breaks the load\'s hand-out nor stops the others, and stays in the record', async () => {
+        registerItems(STARTERS);
+        resetMatTuning();
+        GameState.initNew();
+        InventoryManager.init();
+        GameState.state.progress.starterTools = ['fx_load_gone', 'fx_load_pick'];
+        const save = JSON.parse(GameState.serializeJson());
+        save.savedAt = NOW - 1000;
+        localStorage.setItem(SaveManager.getSlotKey(0), JSON.stringify(save));
+        await load();
+        expect(bank()).toEqual(['fx_load_axe']);
+        expect(GameState.state.progress.starterTools).toEqual(['fx_load_gone', 'fx_load_pick', 'fx_load_axe']);
+    });
+
+    it('in the Bank or in a hero\'s hands of a save from before the list, it is no tool of any kind', () => {
+        registerItems(STARTERS);
+        GameState.initNew();
+        InventoryManager.init();
+        GameState.state.progress.starterTools = true;
+        GameState.state.inventory.items.fx_load_gone = { quantity: 1 };
+        GameState.state.heroes = [{ id: 'fx_hero', equipment: ['fx_load_gone'], heldCopies: [true] }];
+        expect(grantStarterTools()).toEqual(['fx_load_pick', 'fx_load_axe']);
+    });
+});
