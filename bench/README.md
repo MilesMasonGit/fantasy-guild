@@ -14,7 +14,7 @@ layout/paint cost are Tier B (the in-game Perf HUD). `npm run bench:draw` and
 
 | Command | What it does | Time |
 |---|---|---|
-| `npm run bench` | S1–S8, C240, C256, FS and SR, 3 timing runs each (S4 11, S6 and S8F once), profile passes for S2–S5, S7, C240, C256, FS and SR | ~7 min (SR about a minute of it, reckoned from its 13 ms search a tick, not yet timed) |
+| `npm run bench` | S1–S8, C240, C256, FS, SR and RH, 3 timing runs each (S4 11, S6 and S8F once), profile passes for S2–S5, S7, C240, C256, FS, SR and RH | ~7 min (RH about 20 s of it, reckoned from its 4,800 ticks on an 11-Token board, not yet timed) |
 | `npm run bench -- --only=S2,S3` | only some scenarios | |
 | `npm run bench -- --compare` | also compare with `bench/baseline.json`: **exits 2** (WORK CHANGED) if any scenario did different work, **exits 1** if any checked number is more than 20 % slower — see below | |
 | `npm run bench -- --accept-work-change=CR3-123` | compare, but let a deliberate, ruled change of work through: rewrites only the fingerprints in `bench/baseline.json` and records the ticket (implies `--compare`) | |
@@ -115,19 +115,19 @@ JSON records it as `acceptedWorkChange`. Commit the baseline with the change.
 A run whose repeats disagree (not deterministic) is never accepted. Don't use
 it to make a speed fix pass: a speed fix that changes the work is not identical.
 
-**A new scenario** (SR, as FS was) has no entry in `bench/baseline.json`, so `--compare` reads it
+**A new scenario** (RH, as SR and FS were) has no entry in `bench/baseline.json`, so `--compare` reads it
 `NO FINGERPRINT` and exits **2** until its work is recorded once; the line under it says so
 (`a scenario the baseline has never seen: record its work once, alone, with …`). Record it on its
 own, so nothing else can be let through with it:
 
 1. `npm run bench -- --compare`: every scenario the baseline knows reads `same`, and only the new
    one `NO FINGERPRINT` (the exit is 2 for that alone).
-2. `npm run bench -- --compare --only=SR --accept-work-change=<ticket>`: writes SR's fingerprint
+2. `npm run bench -- --compare --only=RH --accept-work-change=<ticket>`: writes RH's fingerprint
    and, as it had none, this run's timings as its baseline timings (the entry is copied whole from
    the run, `comparable(row)` in `bench/run.mjs`), and appends the ticket to `meta.workChanges`.
    Every other scenario's entry is left as it was. Take it on a quiet machine, since its timings
    become the baseline's.
-3. Commit `bench/baseline.json` on its own; `git diff` on it shows one new `SR` entry and one new
+3. Commit `bench/baseline.json` on its own; `git diff` on it shows one new `RH` entry and one new
    `workChanges` line, nothing else.
 
 **Reading SR.** Its tick p50/p99 are the station's whole-mat search every tick on a mat that
@@ -137,9 +137,18 @@ The profile pass counts the calls and time of `Placement.hasRoomForProduct` and
 `MatPlacement.findSpotAnywhere` (probes: the results JSON keeps each scenario's under
 `profile.probes`, as calls and ms a tick; SR's should read about one call of each a tick).
 
+**Reading RH.** Its tick p50 is a small board's ordinary tick plus what a Token that comes back and a
+Guild Hall holding stars cost every tick (the resting rows of `TimedChanges`, the Hall's lap clock and
+its Lap Time read); its p99 holds the ticks a vein rests or refills, an Oak falls or grows back, and the
+three in the measured window when the Hall pays its lines. The profile pass counts the way back:
+`Respawn.restInstead`, `Respawn.refill`, `Respawn.regrown` (calls) and `PassiveProduction.linesOf`
+(calls and ms, once a lap), under `profile.probes` in the results JSON. Counted on 2026-12-14 with
+the probes on and nothing timed (the scenario's ticks played as a worker plays them): over the measured
+3,600 ticks 87 rests, 54 refills, 33 Oaks fallen to their Stump and 3 payouts.
+
 #### The timings
 
-`--compare` checks, per scenario, **p50 and p99** of the tick (S1–S3, S5–S7, C240, C256, FS, SR),
+`--compare` checks, per scenario, **p50 and p99** of the tick (S1–S3, S5–S7, C240, C256, FS, SR, RH),
 for S4 the **worst arrival**, the **p50 landing drop**, the **worst
 refused drop** and **the shrink**, each on its own, and for S8 the **wall time
 of the catch-up hour**. A number fails when it is
@@ -221,7 +230,8 @@ timings from one machine mean nothing on another.
 | C240 | Cap 240, at the cap | S2's mix (89 placed, S2's share and order: `scenarios/cap.mjs`, `capPlaced`) on the cap mat, 20 steps at 0.68 (3200 × 2176 u), which holds about 250 of it, with the Token cap at 240: the board reaches its cap as built and stays there, the spawners held by it (cheap). Same 8 heroes and flags as S2; at the cap a killed goblin's place goes to a tree (a Forest tries every 5 s, a camp every 30 s), so the hunters wait: no kills in the measured window. | 1,000 + 3,000 |
 | C256 | Cap 256, mat full first | As C240 at a stress cap of 256 (95 placed; `cap256`, the drawing bench's board), on the same mat. The mat fills before the cap does (about 250): the four Forests and Quarries it has no clearing for stand among the producers and miss every try for want of room, all run long: the cost of a spawner with no room on a big full mat. Their clocks start together, so they all try in the same tick once each 5 s interval. Below the cap a killed goblin's place stays free for its camp: about 130 kills a game-hour in the measured window. | 1,000 + 3,000 |
 | FS | Fishing spots | The first board that fishes (brief 850 F1). The shipped 1920 × 1040 mat on a stored terrain map: a sea along its foot and a lake up on its left (`src/tests/fixtures/fishingWater.js`, the map the spot tests use), in a Coast Region. Only the two spot kinds registered in the scenario arrive (every shipped spot kind in `data/tokens.json` is held to never arriving by itself in this scenario, so a fishing content Sync never moves FS's work; T-712): a plain spot on sea and fresh water (one every 30 s or so, at most 6, 10 % to move on after a catch, gone after 3 minutes unworked; its catch by the water it sits on) and a rare one on the warm sea only (every 3 minutes or so, at most 1, a fixed catch). Two Fishing Huts (camps), one by the sea and one by the lake, with two heroes each holding a rod and carrying bait. Spots arrive, are fished, move on or drift off, and arrive again through the whole run; a hut's hero whose spot left takes the next in reach. `BenchFishing.test.js` checks the board still does all of that. Added under T-684 with `--accept-work-change` (no baseline before). | 3,000 + 3,000 |
-| SR | Station waiting for room | A **station whose Token has nowhere to stand**. S2's mat (16 steps at 0.64, 2560 × 1638 u), Token cap lifted to 2000 (151 Tokens as built, so the station's ask never stops at the cap and always reaches the search). Placed passives fill the 160 u lattice; the only holes are the Hall's (its own and four side cells, as on S2) and a goblin camp's 3 × 3 (its eight cells free for its spawns), and no gap anywhere holds a 2×2. A 1×1 station (`bench_crate_bench`, three lattice cells right of the Hall) whose one recipe makes a **2×2 Token** (`bench_big_crate`), no inputs, so room is the only thing it waits on; one hero ordered onto it. After its first cycle (about 6 s in, inside the warm-up) the cycle holds full with the "no room" mark and the station **asks for room every tick** (`BoardRunner` → `Placement.hasRoomForProduct` → `MatPlacement.findSpotAnywhere`: the near search, then the whole mat on an 8 u grid; about 13 ms an ask measured in the test suite). A second hero is **sent at the camp** and hunts its goblins, so now and then a goblin leaves the mat and the camp lands another: ticks where the mat changes under the search, so a memo of the search must let go and search again. Its own types and recipe (the `crafting` pool, taken over) are registered inside the scenario, so no other scenario's work changes. `BenchStationRoom.test.js` checks the station holds no room from its first cycle on, is asked once a tick and each ask reaches the whole-mat search, and the mat changes under it. **Not yet in `baseline.json`**: its first `--compare` reads `NO FINGERPRINT` and exits 2 (see below). | 300 + 1,000 |
+| SR | Station waiting for room | A **station whose Token has nowhere to stand**. S2's mat (16 steps at 0.64, 2560 × 1638 u), Token cap lifted to 2000 (151 Tokens as built, so the station's ask never stops at the cap and always reaches the search). Placed passives fill the 160 u lattice; the only holes are the Hall's (its own and four side cells, as on S2) and a goblin camp's 3 × 3 (its eight cells free for its spawns), and no gap anywhere holds a 2×2. A 1×1 station (`bench_crate_bench`, three lattice cells right of the Hall) whose one recipe makes a **2×2 Token** (`bench_big_crate`), no inputs, so room is the only thing it waits on; one hero ordered onto it. After its first cycle (about 6 s in, inside the warm-up) the cycle holds full with the "no room" mark and the station **asks for room every tick** (`BoardRunner` → `Placement.hasRoomForProduct` → `MatPlacement.findSpotAnywhere`: the near search, then the whole mat on an 8 u grid; about 13 ms an ask measured in the test suite). A second hero is **sent at the camp** and hunts its goblins, so now and then a goblin leaves the mat and the camp lands another: ticks where the mat changes under the search, so a memo of the search must let go and search again. Its own types and recipe (the `crafting` pool, taken over) are registered inside the scenario, so no other scenario's work changes. `BenchStationRoom.test.js` checks the station holds no room from its first cycle on, is asked once a tick and each ask reaches the whole-mat search, and the mat changes under it. Recorded on its own under `cleanup1213-SR` (`meta.workChanges`). | 300 + 1,000 |
+| RH | Respawns and Hall stars | **Tokens that come back and a Guild Hall holding ranked stars**, which no other board has. S1's mat (11 steps at 0.64). A Mining Camp with four **veins** in its reach (`bench_rh_vein`: 4 charges, then a **refill** rest of 20 s), two miners sent to it; a **grove** (`bench_rh_grove`, a spawner) with three **Oaks** of its own (`bench_rh_oak`: 3 charges, then a **regrow** into `bench_rh_stump`, which grows back in 20 s while its grove stands), planted 160 u from a Logging Camp and tied to the grove as its planting ties them, two foresters sent to the camp. A vein that runs out rests where it stands and its hero works the next one (`Charges` → `Respawn.restInstead`, `Flags`, `WorkCheck` `resting`); the way back is `TimedChanges`' `refill`, `regrow` and `grows` rows. The **Guild Hall's sky is the scenario's own** (`registerHallSky`, as the calibration setups do; never `data/hallStars.json`): a star paying two lines each Passive Production lap (held at rank 2 of 3: 2 Glowcap and 1 Spider Silk), a Lap Time star at its floor (rank 2 of 2: the 10-minute lap cut 80 % to 2 minutes, so it pays on the warm-up's last tick and three times measured), a Grow Time star aimed at the veins (−50 %: each rest 10 s) and a Mining XP star (rank 1 of 2), put in force as a load does (`HallRules.apply`). In the measured window about 87 rests, 54 refills, 33 Oaks fallen and 3 payouts. Its types and sky are registered inside the scenario, so no other scenario's work changes. `BenchRespawnHall.test.js` checks every vein rests and refills at least five times, each rest 10 s, every Oak falls and grows back, and the Hall pays at ticks 1,200, 2,400, 3,600 and 4,800; `BenchBoards.test.js` the board as built. **Not yet in `baseline.json`**: its first `--compare` reads `NO FINGERPRINT` and exits 2 (see below). | 1,200 + 3,600 |
 
 Every spawner is filled to its cap before the heroes arrive (`prefillSpawners`,
 through the real `SpawnerSystem.attemptSpawn`), so the warm-up warms the JIT
