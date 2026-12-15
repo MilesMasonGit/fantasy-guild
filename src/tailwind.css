@@ -4,7 +4,6 @@
   /* Colors - Base Hierarchy */
   --color-gi-base: #0a0a0a;
   --color-gi-surface: #1a1d24;
-  --color-gi-surface-hover: #262a33;
   --color-gi-border: rgba(255, 255, 255, 0.15);
   /* New standardized border */
   /* Fallback for solid surfaces */
@@ -13,8 +12,6 @@
   --color-gi-success: #09b554;
   --color-gi-danger: #ff2d55;
   /* Pink-tinted vibrant red for Error */
-  --color-gi-hp: #ff5e3a;
-  /* Orange-tinted red for Health */
   --color-gi-warning: #ffb300;
   /* Yellow-orange for Warnings */
   --color-gi-gold: #fbbf24;
@@ -140,7 +137,6 @@
   --z-crash-notice: 400;      /* the crash log's note: over the slot screen and every modal */
   --z-screen-callouts: 9999;  /* callouts pinned to the screen */
   --z-dev-tools: 9999;        /* the QA panel, tuners, FPS counter */
-  --z-dev-modal: 99999;       /* dev windows: the Animation Studio */
   --z-tooltip: 100000;        /* the shared Tooltip: over everything */
 }
 

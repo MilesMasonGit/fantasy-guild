@@ -78,7 +78,7 @@ export function meetFrontierPrices() {
         }
     }
     if (coins > getCoins()) addCoins(coins - getCoins());
-    const hero = (HeroManager.getAllHeroes() || []).find(h => !h.isVillager);
+    const hero = (HeroManager.getAllHeroes() || [])[0];
     let raised = 0;
     if (skills.size && !hero) return { success: false, reason: 'Recruit a hero first: the price asks for skill levels', cells: frontier.length, items: added };
     for (const [skill, level] of skills) {

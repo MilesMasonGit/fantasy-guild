@@ -144,4 +144,24 @@ describe('nothing asks another way', () => {
                 .map(({ file, line }) => `${file}:${line}`));
         expect(found).toEqual([]);
     });
+
+    // The enemy block tested for being there at all: the Token vocabulary asks `isEnemyDef` instead.
+    const TRUTHY = /\??\.enemy\b(?!\s*\??\.|\s*\[)/;
+
+    it('the truthiness scan finds the block asked for being there', () => {
+        for (const line of ['if (!def || def.enemy || def.spawner) return null;', 'return !!def && !def.enemy;', 'if (!def?.spawner || def?.enemy) continue;']) {
+            expect(TRUTHY.test(line), line).toBe(true);
+        }
+        expect(TRUTHY.test('const level = def.enemy.level;')).toBe(false);
+        expect(TRUTHY.test('isEnemyDef(def)')).toBe(false);
+    });
+
+    it('the Token vocabulary asks the rule, never the block\'s truthiness', () => {
+        const file = 'config/registries/tokenConstants.js';
+        const { code } = sources().find(s => s.file === file);
+        const found = code.split('\n').map((text, i) => ({ text, line: i + 1 }))
+            .filter(({ text }) => TRUTHY.test(text)).map(({ line }) => `${file}:${line}`);
+        expect(found).toEqual([]);
+        expect(code).toMatch(/isEnemyDef\(/);
+    });
 });

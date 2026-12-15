@@ -126,11 +126,6 @@ describe('what a level-up unlocks, by the rules the game runs', () => {
         expect(u).toEqual({ recipes: [], tokens: [], gear: [] });
     });
 
-    it('lists no gear for a villager, who cannot wear any', () => {
-        const u = unlocksBetween({ skillId: SKILL, fromLevel: 15, toLevel: 25, hero: hero('x', 25, { isVillager: true }) }, lists);
-        expect(u.gear).toEqual([]);
-    });
-
     it('says it short', () => {
         const u = levelUpUnlocks('h1', SKILL, 24, 25);
         expect(u).toEqual({ perks: ['Clean Felling'], recipes: ['Birch Plank'], tokens: ['Birch Grove'], gear: ['Birch Axe'] });

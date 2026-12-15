@@ -42,15 +42,13 @@ export function unlocksBetween({ skillId, fromLevel, toLevel, hero = null }, { r
     });
 
     const gear = [];
-    if (!hero?.isVillager) {
-        // The hero as they stand at the new level, whenever the level-up is read.
-        const at = { ...(hero || {}), skills: { ...(hero?.skills || {}), [skillId]: { level: to } } };
-        Object.values(items || {}).forEach((item, order) => {
-            if (!isEquipCategory(item?.equipSlot)) return;
-            const req = gearRequirements(item).find(r => r.skill === skillId && crosses(r.level));
-            if (req && meetsGearRequirements(item, at)) gear.push({ row: item, level: req.level, order });
-        });
-    }
+    // The hero as they stand at the new level, whenever the level-up is read.
+    const at = { ...(hero || {}), skills: { ...(hero?.skills || {}), [skillId]: { level: to } } };
+    Object.values(items || {}).forEach((item, order) => {
+        if (!isEquipCategory(item?.equipSlot)) return;
+        const req = gearRequirements(item).find(r => r.skill === skillId && crosses(r.level));
+        if (req && meetsGearRequirements(item, at)) gear.push({ row: item, level: req.level, order });
+    });
 
     return {
         recipes: recipesUnlockedBy(recipes, { skillId, oldLevel: from, newLevel: to }),

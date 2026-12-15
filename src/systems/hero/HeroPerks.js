@@ -19,7 +19,7 @@ function levelOf(hero, skillId) {
 
 /**
  * Every perk the hero holds, as `{ skillId, level, effectId, scale }`, skill by skill in the perk
- * tables' order, each skill's in level order. Villagers and Summoned workers hold none: a Summoned
+ * tables' order, each skill's in level order. Summoned workers hold none: a Summoned
  * worker's one trait is its kind's (`HeroEffects`), whatever its level.
  */
 export function earnedPerks(hero) {

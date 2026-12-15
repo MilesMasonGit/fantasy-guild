@@ -29,8 +29,6 @@ export default [
             'cms/**',
             'src-tauri/**',
             'public/**',
-            // Left over and on its way out; the rest of scripts/ is linted.
-            'scripts/process_art.cjs',
             '.claude/**',
             '_art_leftovers/**',
             'docs/**',

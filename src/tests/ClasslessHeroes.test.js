@@ -268,13 +268,6 @@ describe('a saved hero keeps every level', () => {
         settleSkillSheet(h);
         expect(h.skills.fixture_skill).toEqual({ level: 4, xp: 0 });
     });
-
-    it('leaves a villager alone', () => {
-        const v = { id: 'v', isVillager: true, skills: { leadership: { level: 3 } }, jobId: 'recruit' };
-        settleSkillSheet(v);
-        expect(v.skills).toEqual({ leadership: { level: 3 } });
-        expect(v.jobId).toBe('recruit');
-    });
 });
 
 describe('the audits name what K1 retired', () => {

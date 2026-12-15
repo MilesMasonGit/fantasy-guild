@@ -160,7 +160,7 @@ describe('Place a Token or enemy', () => {
 });
 
 describe('Heroes', () => {
-    const heroes = () => GameState.state.heroes.filter(h => !h.isVillager);
+    const heroes = () => GameState.state.heroes.slice();
 
     it('Spawn a party adds four heroes at level 50 and full health', () => {
         const view = openPanel();

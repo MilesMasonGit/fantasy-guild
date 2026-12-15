@@ -773,12 +773,12 @@ describe('saves', () => {
 });
 
 /**
- * A save written as one from before one item, one hero: every hero (villagers aside) carries
+ * A save written as one from before one item, one hero: every hero carries
  * `toolId` as a link to the Bank rather than a copy of their own, and the Bank holds one.
  * @returns {number} the heroes carrying the shared tool
  */
 function shareOneToolOldStyle(data, toolId) {
-    const heroes = (data?.state?.heroes || []).filter(h => h && !h.isVillager);
+    const heroes = (data?.state?.heroes || []).filter(Boolean);
     let sharing = 0;
     for (const hero of heroes) {
         const grid = getGrid(hero);

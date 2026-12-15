@@ -6,7 +6,7 @@ import { hasFixedSkills } from './summoned.js';
  * Add `amount` XP to every skill a hero holds, each skill's level kept in step with its XP: the
  * Guild Hall's XP for Everyone, given at a purchase (`SkillSystem.giveXpInEverySkill`) or brought by
  * a hero who joins (`HeroLifecycle`). Touches only the hero's sheet: no event, no XP-an-hour reading
- * (the gift was not earned working), no derived stat. A villager or a Summoned worker gains nothing.
+ * (the gift was not earned working), no derived stat. A Summoned worker gains nothing.
  *
  * ⚠️ Imports nothing that reaches `HeroManager`: `HeroLifecycle` calls it, and `HeroManager` imports
  * `HeroLifecycle`.

@@ -157,12 +157,6 @@ describe('a hero holds a perk from its level on', () => {
             .toEqual(['forestry 10', 'forestry 25', 'melee 10']);
     });
 
-    it('holds nothing as a villager', () => {
-        const v = hero({ forestry: 50 });
-        v.isVillager = true;
-        expect(earnedPerks(v)).toEqual([]);
-    });
-
     it('adds the scales of two perks naming one effect in full, past 5, into one reference', () => {
         registerSkillPerks({ mining: { perks: [
             { level: 10, effectId: 'k4_strong_arm', scale: 3 }, { level: 20, effectId: 'k4_strong_arm', scale: 4 }

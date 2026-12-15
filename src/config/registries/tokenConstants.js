@@ -14,6 +14,7 @@
 // exists to explain that failure to whoever hits it.
 
 import { isCombatSkill } from './skillRegistry.js';
+import { isEnemyDef } from './isEnemyDef.js';
 
 /**
  * The canonical sets a Token's classification fields may draw from.
@@ -339,7 +340,7 @@ export function respawnOf(def) {
  * at all (a station never does) is the caller's: the registry's `tokenStartingUses`, `wearRule`.
  */
 export function chargesOf(def) {
-    if (!def || typeof def !== 'object' || def.enemy || def.spawner || def.foundation || !respawnOf(def)) return null;
+    if (!def || typeof def !== 'object' || isEnemyDef(def) || def.spawner || def.foundation || !respawnOf(def)) return null;
     const uses = Math.floor(Number(def.uses));
     if (uses >= 1) return uses;
     const chance = Number(def.endChance);
@@ -625,7 +626,7 @@ export function expectedOutputQuantity(output) {
 
 /** Whether a type's way back is a regrow the engine runs: never on an enemy, a spawner or a Foundation (`Respawn.respawnOf`). */
 function regrows(def) {
-    return !!def && !def.enemy && !def.spawner && !def.foundation && respawnOf(def)?.mode === 'regrow';
+    return !!def && !isEnemyDef(def) && !def.spawner && !def.foundation && respawnOf(def)?.mode === 'regrow';
 }
 
 /**
@@ -690,7 +691,7 @@ export function groveTieOf(ids, lookup) {
         const def = lookup(id);
         if (regrows(def) && lookup(respawnOf(def).into)) leftBehind.add(respawnOf(def).into);
         for (const owner of gateOf(def)) own(id, owner);
-        if (!def?.spawner || def.enemy) continue;
+        if (!def?.spawner || isEnemyDef(def)) continue;
         for (const spawnId of spawnIdsOf(def)) {
             const chain = chainFrom(spawnId);
             if (!chain.some(at => regrows(lookup(at)) || gateOf(lookup(at)).includes(id))) continue;
