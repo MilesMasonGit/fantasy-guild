@@ -17,6 +17,22 @@
 
 let paused = false;
 
+/**
+ * The longest wait the frame clocks leave to one timer, ms. ⚠️ On Windows the browser times a wait
+ * of 32 ms or more only to the system's tick, so it fires up to 16 ms late (measured: half of them
+ * over 5 ms late), a frame or two past the one it was for; a shorter wait it times to the
+ * millisecond. A longer wait is a first timer to this far out, then a second.
+ */
+export const PRECISE_WAIT_MS = 30;
+
+/**
+ * What to set a timer for, to wake `wait` ms from now (`wait` > 0): all of it when the browser times
+ * that to the millisecond, else to {@link PRECISE_WAIT_MS} short of it. Rounded up, as a timeout is
+ * whole milliseconds. ⚠️ Whoever wakes reads the time again and sets another timer if it is not
+ * there yet, so a timer that fires early (or is the first of two) asks for no frame.
+ */
+const timerDelay = (wait) => Math.ceil(wait <= PRECISE_WAIT_MS ? wait : wait - PRECISE_WAIT_MS);
+
 const subs = new Set();
 let raf = null;
 
@@ -54,20 +70,30 @@ export const STEP_MS = 100;
 const stepSubs = new Set();
 let stepTimer = null;
 let stepRaf = null;
+/** The step the pending timer or frame is for (`performance.now()` ms, on the grid). */
+let stepAt = Infinity;
+
+/** The first step on the grid after `now`. */
+const nextStep = (now) => (Math.floor(now / STEP_MS) + 1) * STEP_MS;
 
 /**
- * Wait for the next step, then draw it in the frame after. Steps fall on one grid of
- * {@link STEP_MS} (`performance.now()`), so a step drawn late does not push the next one back.
+ * Wait for step `at`, then draw it in the frame after. Steps fall on one grid of {@link STEP_MS}
+ * (`performance.now()`), so a step drawn late does not push the next one back.
  * ⚠️ A timer, not a frame loop: between steps nothing is scheduled, so a page that is otherwise
  * still draws no frame for the work bars.
  */
-function scheduleStep() {
+function scheduleStep(at = nextStep(performance.now())) {
     if (paused || stepTimer !== null || stepRaf !== null || !stepSubs.size) return;
-    const wait = STEP_MS - (performance.now() % STEP_MS);
-    stepTimer = setTimeout(() => {
-        stepTimer = null;
-        stepRaf = requestAnimationFrame(runStep);
-    }, wait);
+    stepAt = at;
+    const wait = at - performance.now();
+    if (wait <= 0) stepRaf = requestAnimationFrame(runStep);
+    else stepTimer = setTimeout(wakeStep, timerDelay(wait));
+}
+
+function wakeStep() {
+    stepTimer = null;
+    // The same step, not the next on the grid: a first timer that wakes past it draws it at once.
+    scheduleStep(stepAt);
 }
 
 function runStep() {
@@ -112,7 +138,7 @@ let dueTimerAt = Infinity;
 let dueRaf = null;
 
 /**
- * One timer, for the soonest due time; when it fires, one animation frame for everyone due by
+ * One timer, for the soonest due time; once it has passed, one animation frame for everyone due by
  * then. ⚠️ While that frame is pending nothing else is scheduled: a hidden tab, which runs no
  * frames, holds one callback, not a queue of them.
  */
@@ -124,17 +150,22 @@ function scheduleDue() {
         if (dueTimerAt === at) return;
         clearTimeout(dueTimer);
         dueTimer = null;
+        dueTimerAt = Infinity;
+    }
+    if (at === Infinity) return;
+    const wait = at - performance.now();
+    if (wait <= 0) {
+        dueRaf = requestAnimationFrame(runDue);
+        return;
     }
     dueTimerAt = at;
-    if (at === Infinity) return;
-    // Rounded up: a timeout is whole milliseconds, and one that fired early would find nobody due.
-    dueTimer = setTimeout(wakeDue, Math.max(0, Math.ceil(at - performance.now())));
+    dueTimer = setTimeout(wakeDue, timerDelay(wait));
 }
 
 function wakeDue() {
     dueTimer = null;
     dueTimerAt = Infinity;
-    dueRaf = requestAnimationFrame(runDue);
+    scheduleDue();
 }
 
 function runDue() {
@@ -188,14 +219,6 @@ export function onDue(fn, dueAt) {
  */
 export const FRAME_AT_LEAD_MS = 6;
 
-/**
- * The longest wait {@link onFrameAt} leaves to one timer, ms. ⚠️ On Windows the browser times a
- * wait of 32 ms or more only to the system's tick, so it fires up to 16 ms late (measured: half of
- * them over 5 ms late), past the frame it was for; a shorter wait it times to the millisecond.
- * A longer wait is a first timer to this far out, then a second.
- */
-export const FRAME_AT_PRECISE_WAIT_MS = 30;
-
 /** Subscriber → the frame time it waits for (`Infinity`: waiting for nothing). */
 const atSubs = new Map();
 let atTimer = null;
@@ -226,7 +249,7 @@ function scheduleAt() {
         return;
     }
     atTimerAt = wake;
-    atTimer = setTimeout(wakeAt, Math.ceil(wait <= FRAME_AT_PRECISE_WAIT_MS ? wait : wait - FRAME_AT_PRECISE_WAIT_MS));
+    atTimer = setTimeout(wakeAt, timerDelay(wait));
 }
 
 function wakeAt() {
