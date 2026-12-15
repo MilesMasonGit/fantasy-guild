@@ -5,7 +5,7 @@ import {
   CHECKS, CHECK_GROUP_TEXT, SEVERITIES, SEVERITY_TEXT, filterFindings,
 } from '../../engine/ledger/checks.js';
 
-export const SEVERITY_COLOR = { block: 'var(--color-error)', warn: 'var(--color-warning)', info: 'var(--color-text-muted)' };
+import { SEVERITY_COLOR } from './ledgerLook';
 
 /** A severity as a small coloured chip. */
 export function SeverityChip({ severity }) {

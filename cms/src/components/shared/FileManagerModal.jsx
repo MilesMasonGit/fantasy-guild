@@ -5,7 +5,19 @@ import { restoreFromGame, snapshot } from '../../engine/fileUtils';
 import { saveWorkspaceNow } from '../../engine/diskWorkspace';
 import { WorkspaceStatus } from '../layout/WorkspaceStatus';
 
+async function requestBackups() {
+  const res = await fetch('/api/backups');
+  if (!res.ok) throw new Error('Failed to fetch backups');
+  return res.json();
+}
+
 export default function FileManagerModal({ isOpen, onClose }) {
+  if (!isOpen) return null;
+  // Mounted fresh on each opening, so the save name, error and confirm step start clean.
+  return <FileManager onClose={onClose} />;
+}
+
+function FileManager({ onClose }) {
   const [backups, setBackups] = useState([]);
   const [loading, setLoading] = useState(true);
   const [newSaveName, setNewSaveName] = useState('');
@@ -15,10 +27,7 @@ export default function FileManagerModal({ isOpen, onClose }) {
   const fetchBackups = async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/backups');
-      if (!res.ok) throw new Error('Failed to fetch backups');
-      const data = await res.json();
-      setBackups(data);
+      setBackups(await requestBackups());
     } catch (err) {
       setError(err.message);
     } finally {
@@ -27,13 +36,10 @@ export default function FileManagerModal({ isOpen, onClose }) {
   };
 
   useEffect(() => {
-    if (isOpen) {
-      fetchBackups();
-      setNewSaveName('');
-      setError('');
-      setConfirmState(null);
-    }
-  }, [isOpen]);
+    requestBackups()
+      .then(setBackups, (err) => setError(err.message))
+      .finally(() => setLoading(false));
+  }, []);
 
   const handleSave = async (e) => {
     e?.preventDefault();
@@ -128,8 +134,6 @@ export default function FileManagerModal({ isOpen, onClose }) {
     if (mb < 1) return `${Math.round(bytes / 1024)} KB`;
     return `${mb.toFixed(2)} MB`;
   };
-
-  if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center" style={{ background: 'rgba(0,0,0,0.7)' }}>

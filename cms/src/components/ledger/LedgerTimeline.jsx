@@ -6,7 +6,7 @@ import { timelineOf, timeTicks, OTHER_LANE, CROWD_MIN, EMPTY_LEVELS } from '../.
 import { effectiveTier } from '../../engine/ledgerPage';
 import { hoursText } from '../../engine/ledgerPace';
 import { tierLabel } from '../../../../src/systems/progression/ledger/plan.js';
-import { tierColor } from './LedgerTree';
+import { tierColor } from './ledgerLook';
 import { useLedgerWatchStore } from '../../stores/useLedgerWatchStore';
 import { compareSnapshots, moveText } from '../../engine/ledgerCompare';
 import LedgerChanges, { EARLIER, LATER, GONE, NEW } from './LedgerChanges';
@@ -233,12 +233,12 @@ function TimelineChart({ timeline, onOpen, onOpenSkill, diff = null }) {
 
   const AXIS = 18 + Math.max(1, timeline.stages.length) * 13;
   let y = AXIS;
-  const lanes = timeline.lanes.map((lane) => {
+  const lanes = [];
+  for (const lane of timeline.lanes) {
     const plot = lane.id === OTHER_LANE ? OTHER_ROWS * 9 + 8 : PLOT;
-    const top = y;
+    lanes.push({ lane, top: y, plot });
     y += plot + lane.walls.length * LABEL_ROW + LANE_GAP;
-    return { lane, top, plot };
-  });
+  }
   const height = y + 22;
   const stageBits = timeline.stages.map((s, i) => ({ ...s, color: tierColor(s.tier), row: i }));
 

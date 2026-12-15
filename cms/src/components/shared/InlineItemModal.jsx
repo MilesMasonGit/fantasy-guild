@@ -5,6 +5,12 @@ import { ITEM_TYPES } from '../../utils/constants';
 
 /** Create an Item without leaving the Token you are authoring, so backward chaining does not stall on a missing ingredient. Deliberately smaller than the Item editor: name and type only, and no value field because values are derived. */
 export default function InlineItemModal({ isOpen, initialName = '', onClose, onCreated }) {
+    if (!isOpen) return null;
+    // Mounted fresh on each opening, and again if the suggested name changes, so the form starts clean.
+    return <InlineItemForm key={initialName} initialName={initialName} onClose={onClose} onCreated={onCreated} />;
+}
+
+function InlineItemForm({ initialName, onClose, onCreated }) {
     const addItem = useEntityStore((s) => s.addItem);
     const items = useEntityStore((s) => s.items);
     const [name, setName] = useState(initialName);
@@ -12,16 +18,10 @@ export default function InlineItemModal({ isOpen, initialName = '', onClose, onC
     const inputRef = useRef(null);
 
     useEffect(() => {
-        if (isOpen) {
-            setName(initialName);
-            setType('material');
-            // Focus after paint so the author can just keep typing.
-            const t = setTimeout(() => inputRef.current?.focus(), 30);
-            return () => clearTimeout(t);
-        }
-    }, [isOpen, initialName]);
-
-    if (!isOpen) return null;
+        // Focus after paint so the author can just keep typing.
+        const t = setTimeout(() => inputRef.current?.focus(), 30);
+        return () => clearTimeout(t);
+    }, []);
 
     const trimmed = name.trim();
     const clash = Object.values(items).find(

@@ -4,7 +4,7 @@ import { useEntityStore } from '../../stores/useEntityStore';
 import { effectiveTier } from '../../engine/ledgerPage';
 import { itemKey } from '../../../../src/systems/progression/ledger/engine.js';
 import { tierLabel } from '../../../../src/systems/progression/ledger/plan.js';
-import { tierColor } from './LedgerTree';
+import { tierColor } from './ledgerLook';
 
 const sectionHead = 'text-[10px] font-black uppercase tracking-wider text-gray-400';
 const SHOWN = 20;
@@ -65,9 +65,4 @@ export default function LedgerHubs({ report, onOpen, selected, onSelect }) {
       )}
     </section>
   );
-}
-
-/** What a hub narrows the problems list to: the item and every entry that spends it. */
-export function hubScope(hub) {
-  return { key: hub.key, name: hub.name, keys: new Set([hub.key, ...hub.consumers]) };
 }
