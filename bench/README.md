@@ -544,7 +544,8 @@ and dock subtrees), **Tokens** on the mat, **DOM** nodes and JS **heap**.
 | `npm run bench:draw -- --repeats=3` | windows per scene; the median is reported with its min–max spread | |
 | `npm run bench:draw -- --compare` | compare with `bench/draw-baseline.json` (2 windows per scene unless `--repeats`) | about twice the default |
 | `npm run bench:draw -- --save-baseline` | write the medians as `bench/draw-baseline.json` (3 windows per scene unless `--repeats`) | about three times the default |
-| `npm run bench:draw -- --ab=http://localhost:5391` | interleaved A/B per scene: A (this checkout's build) and B (a server someone else started), in the order A, B, B, A | |
+| `npm run bench:draw -- --ab=http://localhost:5391` | interleaved A/B per scene: A (this checkout's build) and B (a server someone else started), in the order A, B, B, A, after one unmeasured window of each | |
+| `npm run bench:draw -- --ab-control --only=hoversweep --cpu=4` | the same A/B with B = this checkout's own build on a second server: what the A/B reads when nothing differs (it should read about 0) | |
 | `npm run bench:draw -- --no-build` | reuse `dist-perf/` as it is | saves ~20 s |
 | `--settle=20 --window=20` | seconds | |
 | `npm run bench:draw -- --cpu=3.2 --slowdown-target=4` | the old spelling of the default, still working (`--cpu` is then the rate asked, the condition is named by it; not with `--ask`): ask Chrome for one slowdown, judge the delivered one against another: a window is kept when Chrome delivered within 25 % of the target. On the owner's PC on 2026-10-21, 4× asked delivered 4.1–5.2× and 3.2× asked 3.0–4.9×, so the Envelope asked 3.2× and kept windows delivered at 3–5× | |
@@ -616,6 +617,26 @@ baseline (`settings.asked`) and the results; `--compare` refuses a baseline aske
 **A/B** (`--ab=<url>`): for comparing two branches. The director starts the
 second branch's server (its own worktree, port and Vite `cacheDir`); this
 checkout's build is A. Only the A/B difference within one run means anything.
+
+Both sides are served alike: B by `npm run build:perf` then `npm run preview:perf -- --port N` in
+its worktree, A by the same `vite preview` command, from a process of its own
+(`startPerfServerProcess` in `bench/browser/servers.mjs`; a run without `--ab` serves inside the
+bench process as before). Before a scene's first measured window, each side gets **one unmeasured
+window** (`AB_WARMUP` in `bench/draw.mjs`: 2 s settle, 3 s window, at the run's first CPU rate),
+A then B.
+
+Why (T-1024): the `hoversweep` A/B read A about 10 % slower with the same code on both sides.
+Read from the code (not yet measured): A, B, B, A gives only A the run's **first window**, the
+browser's first page and, after a fresh build, the first read of thousands of new files; with two
+windows a side the median is their mean, so half of that window's extra cost landed on A. And A was
+served **inside the bench process**, on one event loop with the devtools connection and the
+pointer the sweep drives, while B had a process of its own.
+
+**The control** (`--ab-control`): B is this checkout's build again, on a second server started the
+same way; nothing differs but the port and the order. Its `B vs A` columns are the A/B's own bias
+and noise: within a few per cent is a fair A/B. `--no-ab-warmup` drops the unmeasured windows, to
+see what they change; it is for that check only. `--ab-control` takes no `--ab`, no dev build and
+no `--save-baseline`.
 
 #### Noise and the tolerance
 

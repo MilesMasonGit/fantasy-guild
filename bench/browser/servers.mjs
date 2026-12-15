@@ -1,8 +1,9 @@
 // Servers for the drawing and drag benches: a Vite dev server, or the perf build
 // (`vite build --mode perf` → dist-perf/) served by Vite's preview, each on a port of its own.
-// Both run inside the bench process, so they cannot outlive it.
+// Both run inside the bench process, so they cannot outlive it; the A/B mode's perf servers run
+// in processes of their own, stopped with the bench (`startPerfServerProcess`).
 
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import net from 'node:net';
@@ -124,5 +125,52 @@ export async function startPerfServer({ port, outDir = 'dist-perf' } = {}) {
             unregister();
             await new Promise((r) => { try { httpServer.closeAllConnections?.(); httpServer.close(() => r()); } catch { r(); } });
         }
+    };
+}
+
+/**
+ * `vite preview`'s arguments for serving a build folder: `npm run preview:perf`'s, on `port`.
+ * `--strictPort`, so a port taken since {@link freePort} fails here instead of serving elsewhere.
+ */
+export function perfPreviewArgs({ outDir = 'dist-perf', port }) {
+    return ['preview', '--mode', 'perf', '--outDir', outDir, '--port', String(port), '--strictPort'];
+}
+
+/**
+ * Serve a build folder from a process of its own, as `npm run preview:perf` does: the A/B mode's
+ * servers. ⚠️ An A/B side served inside the bench process ({@link startPerfServer}) shares one event
+ * loop with the devtools connection and the pointer the bench drives, while the other side's server
+ * (`--ab=<url>`) is a process of its own: the two sides would not be served alike.
+ */
+export async function startPerfServerProcess({ port, outDir = 'dist-perf' } = {}) {
+    if (!perfBuildInfo(outDir)) throw new Error(`${outDir}/ is missing: run without --no-build (or npm run build:perf)`);
+    port = port || await freePort();
+    const child = spawn(process.execPath, [path.join(root, 'node_modules', 'vite', 'bin', 'vite.js'), ...perfPreviewArgs({ outDir, port })], {
+        cwd: root, stdio: ['ignore', 'ignore', 'inherit'], windowsHide: true
+    });
+    const exited = new Promise((r) => child.once('exit', r));
+    const kill = () => { if (child.exitCode === null && child.signalCode === null) child.kill(); };
+    const unregister = onCleanup(kill);
+    const url = `http://localhost:${port}`;
+    let answered = false;
+    const stoppedEarly = exited.then((code) => {
+        if (!answered) throw new Error(`vite preview on port ${port} stopped (exit ${code}) before it answered`);
+    });
+    // Handled by the race below; without this its rejection after the race would be unhandled.
+    stoppedEarly.catch(() => {});
+    try {
+        await Promise.race([waitForHttp(url), stoppedEarly]);
+    } catch (err) {
+        unregister();
+        kill();
+        throw err;
+    } finally {
+        answered = true;
+    }
+    return {
+        url,
+        build: 'perf',
+        pid: child.pid,
+        close: async () => { unregister(); kill(); await exited; }
     };
 }

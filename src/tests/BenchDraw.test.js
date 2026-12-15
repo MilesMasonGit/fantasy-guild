@@ -10,6 +10,7 @@ import {
     toleranceFor, abOrder, DRAW_SWITCHES, TOLERANCE, baselineEntry, SCENE_IDS, EXTRA_SCENE_IDS, groundOf, groundNote
 } from '../../bench/browser/drawLib.mjs';
 import { GROUND_PROBE, sceneFor, sceneUrl } from '../../bench/browser/scenes.mjs';
+import { perfPreviewArgs } from '../../bench/browser/servers.mjs';
 import { capPlaced, spawnRoom } from '../../bench/scenarios/cap.mjs';
 import { REALISTIC_PLACED } from '../../bench/scenarios/realistic.mjs';
 
@@ -65,6 +66,30 @@ describe('drawing bench options', () => {
         expect(() => parseArgs(['--frobnicate'])).toThrow(/unknown option/);
         expect(() => parseArgs(['--ab=localhost:5391'])).toThrow(/URL/);
         expect(() => parseArgs(['--save-baseline', '--switches'])).toThrow();
+    });
+
+    it('an A/B run warms both sides unless told not to; --ab-control serves B itself and takes no URL, dev build or baseline', () => {
+        expect(parseArgs([]).abControl).toBe(false);
+        expect(parseArgs(['--ab=http://localhost:5391']).abWarmup).toBe(true);
+        expect(parseArgs(['--ab=http://localhost:5391', '--no-ab-warmup']).abWarmup).toBe(false);
+        const c = parseArgs(['--ab-control', '--only=hoversweep']);
+        expect(c.abControl).toBe(true);
+        expect(c.ab).toBe(null);
+        expect(c.abWarmup).toBe(true);
+        expect(() => parseArgs(['--ab-control', '--ab=http://localhost:5391'])).toThrow(/--ab-control/);
+        expect(() => parseArgs(['--ab-control', '--dev'])).toThrow(/perf build/);
+        expect(() => parseArgs(['--ab-control', '--dev-only'])).toThrow(/perf build/);
+        expect(() => parseArgs(['--ab-control', '--save-baseline'])).toThrow();
+        expect(() => parseArgs(['--ab-control', '--switches'])).toThrow(/--switches/);
+        expect(() => parseArgs(['--no-ab-warmup'])).toThrow(/A\/B/);
+    });
+
+    it('A/B serves this checkout by the very command B is served by (npm run preview:perf), in a process of its own', () => {
+        const script = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'package.json'), 'utf8')).scripts['preview:perf'].split(/\s+/);
+        expect(script[0]).toBe('vite');
+        const withoutPort = (argv) => argv.filter((a, i) => a !== '--port' && argv[i - 1] !== '--port' && a !== '--strictPort');
+        expect(withoutPort(perfPreviewArgs({ outDir: 'dist-perf', port: 4321 }))).toEqual(withoutPort(script.slice(1)));
+        expect(perfPreviewArgs({ outDir: 'dist-perf', port: 4321 }).slice(-3)).toEqual(['--port', '4321', '--strictPort']);
     });
 
     it('the cap boards, the Guild Hall, the Atlas and Hall open/close, the title and the pointer sweep run only when --only names them', () => {

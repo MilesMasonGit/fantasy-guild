@@ -64,7 +64,7 @@ export const EXIT = { OK: 0, REGRESSED: 1, BENCH_FAILED: 3 };
 export function parseArgs(argv) {
     const args = {
         builds: ['perf'], cpus: [1, 4], quick: false, only: null, switches: false,
-        repeats: 1, compare: false, saveBaseline: false, ab: null, build: true,
+        repeats: 1, compare: false, saveBaseline: false, ab: null, abControl: false, abWarmup: true, build: true,
         settleS: null, windowS: null, port: null, cpuGiven: false, repeatsGiven: false, slowdownTarget: null, switchOnly: null, ask: null
     };
     for (const a of argv) {
@@ -83,6 +83,8 @@ export function parseArgs(argv) {
                 if (!/^https?:\/\//.test(value)) throw new Error('--ab needs the second server\'s URL, e.g. --ab=http://localhost:5391');
                 args.ab = value.replace(/\/+$/, '');
                 break;
+            case 'ab-control': args.abControl = true; break;
+            case 'no-ab-warmup': args.abWarmup = false; break;
             case 'no-build': args.build = false; break;
             case 'cpu': {
                 const cpus = value.split(',').map(Number).filter(n => Number.isFinite(n) && n >= 1);
@@ -123,7 +125,11 @@ export function parseArgs(argv) {
     args.settleS ??= args.quick ? DEFAULTS.quickSettleS : DEFAULTS.settleS;
     args.windowS ??= args.quick ? DEFAULTS.quickWindowS : DEFAULTS.windowS;
     if (args.ask && args.slowdownTarget) throw new Error('--ask and --slowdown-target both set the rate asked: use one (--cpu=3.2 --slowdown-target=4 asks 3.2 for a 4 target)');
-    if (args.saveBaseline && (args.ab || args.switches)) throw new Error('--save-baseline cannot be combined with --ab or --switches');
+    if (args.saveBaseline && (args.ab || args.abControl || args.switches)) throw new Error('--save-baseline cannot be combined with --ab, --ab-control or --switches');
+    if (args.abControl && args.ab) throw new Error('--ab-control serves B itself (this checkout\'s build again): drop --ab');
+    if (args.abControl && args.builds.includes('dev')) throw new Error('--ab-control compares the perf build with itself: drop --dev and --dev-only');
+    if (args.abControl && args.switches) throw new Error('--ab-control is an A/B run: it cannot be combined with --switches');
+    if (!args.abWarmup && !args.ab && !args.abControl) throw new Error('--no-ab-warmup is for an A/B run (--ab or --ab-control)');
     if (args.switches && args.only && args.only.length !== 1) throw new Error('--switches runs on one board: --only names at most one scene');
     return args;
 }
@@ -361,7 +367,10 @@ export function baselineEntry(agg) {
     };
 }
 
-/** A/B order for one scene: A, B, B, A (repeated), so drift over time hits both sides equally. */
+/**
+ * A/B order for one scene: A, B, B, A (repeated), so drift over time hits both sides equally. It
+ * cannot even out the run's first window, which only A gets: the bench warms both sides first.
+ */
 export function abOrder(rounds = 1) {
     const out = [];
     for (let i = 0; i < rounds; i++) out.push('A', 'B', 'B', 'A');
