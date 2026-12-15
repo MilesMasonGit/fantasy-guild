@@ -45,6 +45,7 @@ pub fn run() {
       crashes::crash_write,
       crashes::crash_attach_events,
       crashes::crash_list,
+      #[cfg(not(feature = "ship"))]
       crashes::crash_test_panic
     ])
     // ⚠️ WebView2 is never told its window is minimised: the page stays visible and keeps

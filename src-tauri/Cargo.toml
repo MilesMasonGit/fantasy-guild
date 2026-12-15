@@ -8,13 +8,18 @@ authors = ["Miles Mason"]
 license = ""
 repository = ""
 edition = "2021"
-rust-version = "1.77.2"
+rust-version = "1.81"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [lib]
 name = "app_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
+
+[features]
+# Turned on by `tauri.ship.conf.json` (`npm run tauri:build:ship`), the same switch that builds the
+# page in ship mode without the QA panel: a ship build leaves out the QA-only commands too.
+ship = []
 
 [build-dependencies]
 tauri-build = { version = "2.6.3", features = [] }
