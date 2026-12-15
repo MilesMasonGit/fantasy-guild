@@ -6,7 +6,7 @@
 
 - **`main` holds everything.** The owner said on 15 Dec: merge to `main` tonight, without the look. `main` at the merge is `5ba8a71e7` (tag `batch1214-06`), pushed; the planning agent has added ticket commits on top. It contains the whole eye-check branch (briefs 1210 to 1240, everything since 10 Dec), the code clean-up pass (`cleanup/1213`) and the 14 Dec batch.
 - **Gate on the merged tree:** 1,010 test files, 12,820 passed, 2 skipped; cycles 0; depcruise clean; lint 0 errors (4 old warnings); CMS lint 0 errors; game and CMS builds pass; `cargo check` with and without the `ship` feature (at batch1214-04; `src-tauri` unchanged since); engine work check: every recorded scene the same work as the baseline. Two CMS number-pack tests that were red on `main` after the balancer's solver change were updated to the new numbers; the balancer confirmed them.
-- **Nothing is building. No agents are running.** One timer script may still be running or finished: see "Bench" below.
+- **Nothing is building. No agents or background commands are running.**
 - **Test build of `main`:** `_builds/2026-12-15-main/Tabletop Guild.exe` (from batch1214-06). The director did not open this build. The crash log was driven by script in the build of batch1214-02 (`_builds/2026-12-14-cleanup-batch-2`) and passed; the crash code is unchanged since.
 
 ## Eye-checks: five tabs open, verdicts become fixes
@@ -54,7 +54,7 @@ The owner's main folder is on `main` with one uncommitted file of theirs, `.clau
 ## Bench
 
 - Baselines: engine `bench/baseline.json` and draw `bench/draw-baseline.json` (5 Dec, e831c8607). `bench:draw --compare` read no regression twice on 14 Dec (batch1214-01 and -02).
-- **A timer script was left waiting in `q6` for the 01:00 Vancouver window (02:05 PC time) of 15 Dec.** In order it runs: RH's first recording (`npm run bench -- --compare --only=RH --accept-work-change=T-1024`: a new scene's first fingerprint, no existing baseline retaken), `--compare`, the draw A/B control with and without warm-up (`--only=hoversweep --cpu=4 --ab-control --repeats=3`, then with `--no-ab-warmup`), and `bench:draw --compare`. Results: `q6/_night.log` (exit codes), `_night_rh.log`, `_night_compare.log`, `_night_ab1.log`, `_night_ab2.log`, `_night_draw.log`. **If it ran: check RH's fingerprint is `tokensHash 9c88ef20, randomDraws 2302`, commit `bench/baseline.json` on its own onto `main` with the date, and write the A/B finding into `bench/README.md`. If the session ended first, the script died with it: run the same commands in a window.**
+- **The 15 Dec 01:00 window ran (the owner's game was open, so timings are noisy):** scene RH's first fingerprint is recorded and committed (`tokensHash 9c88ef20`, 2,302 random draws, as expected); `--compare` reads every scene including RH the same work, no timing regression; `bench:draw --compare` reads no drawing regression on `main`. **The A/B control** (the same code on both sides, hoversweep at 4x, three repeats): with warm-up B read 6.8 % more frames and 4.4 % less work than A; without warm-up 5.1 % and 2.4 %. So the draw A/B's own noise is about 5 to 7 % in frames, in B's favour both times, and warm-up does not remove it: a draw A/B difference under about 10 % is not a finding. Not yet written into `bench/README.md`. Logs: `q6/_night*.log`.
 - Windows: weekdays 13:00 to 17:00 and 01:00 to 07:00 Vancouver; the PC clock is Mountain, one hour ahead.
 
 ## Owner to-dos and open calls
