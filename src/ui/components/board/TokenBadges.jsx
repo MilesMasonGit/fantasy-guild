@@ -6,6 +6,7 @@ import { skillLevel } from '../../../systems/core/levelNeed.js';
 import { SpeechFrame, speechTailDrop } from './SpeechFrame.jsx';
 import { SPEECH_TONE } from './speechTone.js';
 import { publishTokenSpeech } from './speechColumns.js';
+import { startNameSweep } from './nameSweep.js';
 
 /**
  * The small things drawn on a Token: its name under its art with its skill and level, the speech
@@ -29,18 +30,27 @@ const SKILL_LINE_ICON_PX = 16;
 /** A name tag's look, without the shimmer (which adds no width). */
 export const NAME_TAG_CLS = 'ui-text-name gi-name-backing w-max max-w-[240px] shrink-0 font-bold text-white leading-tight tracking-tight';
 
-/** A name as the mat writes it: bold white on the see-through dark strip, with the shimmer. */
-export const NameTag = ({ name, className }) => (
-    <span
-        data-text={NAME_SHIMMER ? name : undefined}
-        className={cn(
-            NAME_TAG_CLS,
-            NAME_SHIMMER && "gi-name-shimmer",
-            className
-        )}>
-        {name}
-    </span>
-);
+/**
+ * A name as the mat writes it: bold white on the see-through dark strip, with the shimmer, swept on
+ * the frame clock from the moment it is drawn (`nameSweep.js`). A layout effect, so the sweep's
+ * twin starts in the same task the name is added in, as the CSS animation it replaced did.
+ */
+export const NameTag = ({ name, className }) => {
+    const ref = useRef(null);
+    useLayoutEffect(() => (NAME_SHIMMER ? startNameSweep(ref.current) : undefined), []);
+    return (
+        <span
+            ref={ref}
+            data-text={NAME_SHIMMER ? name : undefined}
+            className={cn(
+                NAME_TAG_CLS,
+                NAME_SHIMMER && "gi-name-shimmer",
+                className
+            )}>
+            {name}
+        </span>
+    );
+};
 
 /**
  * TokenNameBadge: a Token's or hero's name once the pointer rests on it (`shown`), centred, on a

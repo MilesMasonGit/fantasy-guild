@@ -573,7 +573,9 @@
 /* The rainbow across a name's letters (made subtle), drawn while
    `NAME_SHIMMER` is on (`TokenBadges.jsx`): a copy of the name over it (`data-text`), its fill
    seven hard bands, red first, each hue mixed 35 % into white so the letters stay mostly white,
-   moving right 2px a step, 84px a loop in 5.6 s. The black outline stays underneath. */
+   moving right 2px a step, 84px a loop in 5.6 s: `--name-sweep`, written on the frame clock
+   (`nameSweep.js`). ⚠️ Not an animation: a running one is a style pass in every frame a name shows.
+   The black outline stays underneath. */
 .gi-name-shimmer {
   position: relative;
 }
@@ -589,17 +591,12 @@
   background-size: 84px 100%;
   -webkit-background-clip: text;
   background-clip: text;
-  animation: gi-name-sweep 5.6s steps(42) infinite;
+  background-position: var(--name-sweep, 0px) 0;
   pointer-events: none;
 }
 
-@keyframes gi-name-sweep {
-  from { background-position: 0 0; }
-  to { background-position: 84px 0; }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .gi-name-shimmer::after { animation: none; }
+  .gi-name-shimmer::after { background-position: 0 0; }
 }
 
 @layer utilities {
@@ -912,11 +909,6 @@ body *:not(input):not(textarea):not(code) {
 body[data-paused] .gi-sky-drift-stars,
 body[data-paused] .gi-sky-drift-clouds,
 body[data-paused] .catch-up-sheen {
-  animation-play-state: paused;
-}
-
-/* Its own rule: in the list above, its pseudo-element voided the whole list in the tests' CSS parser. */
-body[data-paused] .gi-name-shimmer::after {
   animation-play-state: paused;
 }
 

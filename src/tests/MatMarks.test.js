@@ -19,6 +19,7 @@ import { matW, matH } from '../config/matGeometry.js';
 import { MatBoard } from '../ui/components/board/MatBoard.jsx';
 import { ReachRing } from '../ui/components/board/CampReachRing.jsx';
 import { TokenNameBadge, NAME_SHIMMER } from '../ui/components/board/TokenBadges.jsx';
+import { NAME_SWEEP_STEPS, NAME_SWEEP_STEP_PX, NAME_SWEEP_LOOP_MS, NAME_SWEEP_PROPERTY } from '../ui/components/board/nameSweep.js';
 import { ProblemLine } from '../ui/components/board/TokenCard.jsx';
 import { REACH_DOT, REACH_DOT_PATHS, REACH_DOT_COLOUR, REACH_DOT_BACKING_PX } from '../ui/components/board/reachDot.js';
 import { RING_GROW_MS } from '../ui/components/board/growRing.js';
@@ -109,16 +110,25 @@ describe('⭐ the name label', () => {
         expect(bands).toEqual(hues.map(tint));
         // Mostly white: no channel of any band below 186 (of 255).
         for (const b of bands) for (const c of b.match(/../g)) expect(parseInt(c, 16)).toBeGreaterThanOrEqual(186);
-        expect(rule).toMatch(/animation: gi-name-sweep 5\.6s steps\(42\) infinite;/);
-        expect(css).toMatch(/@keyframes gi-name-sweep \{\s*from \{ background-position: 0 0; \}\s*to \{ background-position: 84px 0; \}/);
+        // 84px a loop, 2px a step, 42 steps in 5.6 s: the sweep's numbers, written on the frame clock.
+        expect(rule).toMatch(/background-size: 84px 100%;/);
+        expect(NAME_SWEEP_STEPS * NAME_SWEEP_STEP_PX).toBe(84);
+        expect(NAME_SWEEP_LOOP_MS).toBe(5600);
     });
 
-    it('the backing and the rainbow are written once, in the style sheet, the rainbow paused while minimised', () => {
+    it('the backing and the rainbow are written once, in the style sheet; the sweep moves them by --name-sweep, not an animation', () => {
         const css = fs.readFileSync(path.resolve(SRC, 'tailwind.css'), 'utf8');
         expect(css).toMatch(/--color-mat-backing: rgba\(10, 8, 6, 0\.58\);/);
         expect(css).toMatch(/\.gi-name-backing \{\s*background: var\(--color-mat-backing\);/);
-        expect(css).toMatch(/\.gi-name-shimmer::after \{[^}]*content: attr\(data-text\);[^}]*#ffc1c1[^}]*steps\(42\)/);
-        expect(css).toMatch(/body\[data-paused\] \.gi-name-shimmer::after \{\s*animation-play-state: paused;/);
+        const rule = /\.gi-name-shimmer::after \{([^}]*)\}/.exec(css)[1];
+        expect(rule).toMatch(/content: attr\(data-text\);[^]*#ffc1c1/);
+        expect(rule).toMatch(/background-position: var\(--name-sweep, 0px\) 0;/);
+        expect(NAME_SWEEP_PROPERTY).toBe('--name-sweep');
+        // ⚠️ A running CSS animation here is a style pass in every frame a name shows.
+        expect(rule).not.toMatch(/animation/);
+        expect(css).not.toMatch(/@keyframes gi-name-sweep/);
+        // Reduced motion holds the bands still, as the animation it replaced did.
+        expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.gi-name-shimmer::after \{ background-position: 0 0; \}/);
     });
 });
 
