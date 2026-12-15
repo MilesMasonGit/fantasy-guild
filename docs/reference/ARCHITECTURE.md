@@ -502,14 +502,17 @@ runs at rest. A worked Token and its hero have no outline of their own any more 
 - **Frame clocks** (`src/ui/components/board/frameClock.js`): `onStep` (every 100 ms, all
   subscribers in one frame; its one user is the work bars, `workBar.js`), `onDue` (each subscriber at its own
   next time: hero and enemy sprite frames, ambient life at 8/s, loot bob, token fx, clock poses,
-  strike chips, pose pulses).
+  strike chips, pose pulses), `onFrameAt` (each subscriber in the first frame whose own time
+  reaches its due time, asking for frames from 6 ms before: the names' rainbow sweep,
+  `nameSweep.js`, which steps in the very frames the CSS animation it replaced did, its start and
+  its edge frames kept by a Web Animation with no target).
   `onFrame` (every frame, unsubscribed once nothing moves): while a ring grows or shrinks (`growRing.js`'s reach ring,
   `TaskRings`), a pop placed in the next frame (`fx/popPlace.js`), the level-up flash
   (`LevelUpFlashLayer.jsx`) and the order drag line (`OrderDragLine.jsx`).
 - **One-shot animations** use the Web Animations API, each started through
   `fx/oneShot.js` `animateFx` (hit knocks, fx, loot arcs, spawns, settles; §5.4), or framer-motion
   (8 files).
-- **CSS infinite animations**: the sliding names (`gi-name-sweep`), the Hall sky's star and
+- **CSS infinite animations**: the Hall sky's star and
   cloud drift (600 s, 300 s, `gi-sky-drift-stars`, `gi-sky-drift-clouds`), all in `src/tailwind.css`, and
   the catch-up sheen (`catch-up-sheen`, `src/styles/components.css`).
 
@@ -582,12 +585,13 @@ number `marginsOn`.
 `installDrawingPause` (`src/ui/drawingPause.js`) pauses on `document.hidden` or the
 desktop app's `fg-window-minimised` event (sent from `src-tauri/src/lib.rs:56`, because
 WebView2 is never told it is minimised). It calls `setDrawingPaused`
-(`frameClock.js`), which stops the three frame clocks (`onFrame`, `onStep`, `onDue`) and the
+(`frameClock.js`), which stops the four frame clocks (`onFrame`, `onStep`, `onDue`, `onFrameAt`) and the
 poll clock (`onPoll`). On resume each frame clock draws one frame, not the missed ones, and every
 poller runs once at once, so the readouts are current.
 Under the minimise event only (not a hidden tab), `drawingPause.js` also puts `data-paused` on the
 body, where a rule in `tailwind.css` pauses every looping CSS animation (`MinimisedQuiet.test.js`
-refuses a looping animation without its paused twin), and holds the stores' commits
+refuses a looping animation without its paused twin) and holds the names' sweep where it stands
+(`nameSweep.js` watches the attribute), and holds the stores' commits
 (`src/ui/hooks/commitHold.js`): `useGameState` and `useTokenState` read nothing on their events
 while held, and each store that heard one reads once on restore, all in one React commit. Stores on
 `useSyncExternalStore` (fight panel, item stubs, bubbles, speech columns) and components that

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { onFrame, onStep, onDue, STEP_MS } from '../ui/components/board/frameClock.js';
+import { onFrame, onStep, onDue, onFrameAt, FRAME_AT_LEAD_MS, FRAME_AT_PRECISE_WAIT_MS, setDrawingPaused, STEP_MS } from '../ui/components/board/frameClock.js';
 
 /**
  * ⭐ **One loop for many subscribers** (R6 rule 2): `onFrame` is one animation-frame loop,
@@ -17,13 +17,17 @@ let subs;
 const frameSub = (fn) => { const off = onFrame(fn); subs.push(off); return off; };
 const stepSub = (fn) => { const off = onStep(fn); subs.push(off); return off; };
 const dueSub = (fn, at) => { const off = onDue(fn, at); subs.push(off); return off; };
-/** One frame: time passes, due timers fire, then the frame's callbacks. */
-function frame(ms = 6) {
+const atSub = (fn, at) => { const off = onFrameAt(fn, at); subs.push(off); return off; };
+/**
+ * One frame: time passes, due timers fire, then the frame's callbacks. `begun` ms ago the frame
+ * began: its callbacks get that time, as `requestAnimationFrame` hands a frame's start.
+ */
+function frame(ms = 6, begun = 0) {
     clock += ms;
     vi.advanceTimersByTime(ms);
     const due = queue;
     queue = [];
-    for (const { cb } of due) cb(clock);
+    for (const { cb } of due) cb(clock - begun);
 }
 
 beforeEach(() => {
@@ -211,6 +215,130 @@ describe('⭐ onDue: each subscriber at its own times, everyone due by a frame i
         dueSub(() => { throw new Error('bad sprite'); }, clock + 10);
         dueSub((now) => { log.push(now); return now + 100; }, clock + 10);
         expect(() => { for (let i = 0; i < 5; i++) frame(); }).toThrow('bad sprite');
+        for (let i = 0; i < 100; i++) frame();
+        expect(log.length).toBeGreaterThanOrEqual(5);
+    });
+});
+
+describe('⭐ onFrameAt: in the first frame whose own time reaches the due time, to the frame', () => {
+    it('a timer for the lead before it is due, then frame by frame: called in the first frame at or after it', () => {
+        const log = [];
+        expect(FRAME_AT_LEAD_MS).toBe(6);
+        atSub((t) => { log.push(t); return Infinity; }, 1100);
+        expect(vi.getTimerCount()).toBe(1);
+        while (clock < 1093) {                         // the timer is for 1094: no frame asked for yet
+            frame();
+            expect(queue.length).toBe(0);
+        }
+        frame();                                       // 1099: asked for by the timer, not yet due
+        expect(log).toEqual([]);
+        expect(queue.length).toBe(1);
+        frame();                                       // 1105
+        expect(log).toEqual([1105]);
+        expect(queue.length + vi.getTimerCount()).toBe(0);
+    });
+
+    it('a long wait is two timers, the last under 32 ms: Windows times a longer one only to its 16 ms tick', () => {
+        const delays = [];
+        const fakeSetTimeout = globalThis.setTimeout;
+        vi.stubGlobal('setTimeout', (fn, ms) => { delays.push(ms); return fakeSetTimeout(fn, ms); });
+        const log = [];
+        atSub((t) => { log.push(t); return Infinity; }, 1003 + 133);
+        while (!log.length) frame(1);                  // a frame a millisecond: each timer reads its own time
+        expect(FRAME_AT_PRECISE_WAIT_MS).toBeLessThan(32);
+        expect(delays).toEqual([133 - FRAME_AT_LEAD_MS - FRAME_AT_PRECISE_WAIT_MS, FRAME_AT_PRECISE_WAIT_MS]);
+        expect(log).toEqual([1136]);
+    });
+
+    it('decides on the frame’s own time, not the clock’s: a frame begun before the due time waits', () => {
+        const log = [];
+        atSub((t) => { log.push(t); return Infinity; }, 1100);
+        while (clock < 1093) frame();
+        frame(8, 2.5);                                 // the clock reads 1101, but the frame began at 1098.5
+        expect(log).toEqual([]);
+        expect(queue.length).toBe(1);
+        frame(6);                                      // 1107
+        expect(log).toEqual([1107]);
+    });
+
+    it('a frame begun exactly at the due time is called', () => {
+        const log = [];
+        atSub((t) => { log.push(t); return Infinity; }, 1105);
+        while (clock < 1093) frame();
+        frame();                                       // 1099: the timer for 1099 fired, not yet due
+        expect(log).toEqual([]);
+        frame();                                       // 1105
+        expect(log).toEqual([1105]);
+    });
+
+    it('7.5 steps a second cost about one frame a step at 165 Hz, not every frame', () => {
+        const step = 5600 / 42;
+        let n = 0;
+        let asked = 0;
+        atSub((t) => { n += 1; return 1003 + Math.floor((t - 1003) / step + 1) * step; }, 1003 + step);
+        for (let i = 0; i < 1650; i++) {               // 10 s at 165 Hz
+            if (queue.length) asked += 1;
+            frame(400 / 66);
+        }
+        expect(n).toBeGreaterThanOrEqual(74);
+        expect(n).toBeLessThanOrEqual(76);
+        expect(asked).toBeLessThanOrEqual(n * 3);
+    });
+
+    it('due time near the frame in hand: the next frame is asked for at once', () => {
+        const log = [];
+        atSub((t) => { log.push(t); return t + 3; }, 1000);
+        frame();                                       // 1009: called, due again at 1012
+        expect(log).toEqual([1009]);
+        expect(queue.length).toBe(1);
+        frame();
+        expect(log).toEqual([1009, 1015]);
+    });
+
+    it('paused it asks for nothing; resumed, one call in the first frame', () => {
+        const log = [];
+        atSub((t) => { log.push(t); return t + 20; }, 1020);
+        while (clock < 1040) frame();
+        const before = log.length;
+        setDrawingPaused(true);
+        expect(queue.length + vi.getTimerCount()).toBe(0);
+        for (let i = 0; i < 300; i++) frame();
+        expect(log.length).toBe(before);
+        setDrawingPaused(false);
+        expect(queue.length).toBe(1);
+        frame();
+        expect(log.length).toBe(before + 1);
+    });
+
+    it('a subscriber that joins while paused waits for the window to come back', () => {
+        setDrawingPaused(true);
+        const log = [];
+        atSub((t) => { log.push(t); return Infinity; }, clock);
+        atSub(() => Infinity, clock + 500);
+        expect(queue.length + vi.getTimerCount()).toBe(0);
+        for (let i = 0; i < 100; i++) frame();
+        expect(log).toEqual([]);
+        setDrawingPaused(false);
+        frame();
+        expect(log).toEqual([clock]);
+    });
+
+    it('stops (timer and frame cancelled) when the last subscriber leaves', () => {
+        const a = atSub((t) => t + 50, 1050);
+        const b = atSub((t) => t + 50, 1020);
+        while (clock < 1015) frame();                 // 1015: b's timer fired, its frame asked for
+        expect(queue.length).toBe(1);
+        b();
+        expect(queue.length + vi.getTimerCount()).toBe(1);
+        a();
+        expect(queue.length + vi.getTimerCount()).toBe(0);
+    });
+
+    it('a subscriber that throws waits for nothing; the others carry on', () => {
+        const log = [];
+        atSub(() => { throw new Error('bad sweep'); }, 1010);
+        atSub((t) => { log.push(t); return t + 100; }, 1010);
+        expect(() => { for (let i = 0; i < 5; i++) frame(); }).toThrow('bad sweep');
         for (let i = 0; i < 100; i++) frame();
         expect(log.length).toBeGreaterThanOrEqual(5);
     });

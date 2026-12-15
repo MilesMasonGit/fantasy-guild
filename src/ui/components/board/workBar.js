@@ -18,7 +18,7 @@ export const WORK_BAR_ART_W = 40;
 /** How far the work bar's shimmer moves before it repeats, in art pixels: seven bands of six. */
 export const SHIMMER_LOOP = 42;
 
-/** One shimmer loop, as long as the names' sweep (`gi-name-sweep`, tailwind.css). */
+/** One shimmer loop, as long as the names' sweep (`nameSweep.js`). */
 export const SHIMMER_LOOP_MS = 5600;
 
 /**

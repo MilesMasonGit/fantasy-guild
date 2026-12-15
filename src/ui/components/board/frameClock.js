@@ -6,6 +6,8 @@
  * (`workBar.js`) step here.
  * - {@link onDue}: each subscriber at times of its own, every one due by a frame called in that
  * frame. The hero and enemy sprites step here.
+ * - {@link onFrameAt}: each subscriber in the first frame whose own time reaches its due time, to
+ * the frame. The names' rainbow sweep steps here (`nameSweep.js`).
  * - {@link onPoll}: every `everyMs`, on one timer for all pollers and no animation frame: the
  * readouts that re-read the game.
  * Each runs only while something is subscribed: the last unsubscribe cancels what is pending,
@@ -180,6 +182,107 @@ export function onDue(fn, dueAt) {
 }
 
 
+/**
+ * How long before a {@link onFrameAt} subscriber is due its clock starts asking for frames, ms: a
+ * timer that fires a little late still asks before the frame it must land in has begun.
+ */
+export const FRAME_AT_LEAD_MS = 6;
+
+/**
+ * The longest wait {@link onFrameAt} leaves to one timer, ms. ⚠️ On Windows the browser times a
+ * wait of 32 ms or more only to the system's tick, so it fires up to 16 ms late (measured: half of
+ * them over 5 ms late), past the frame it was for; a shorter wait it times to the millisecond.
+ * A longer wait is a first timer to this far out, then a second.
+ */
+export const FRAME_AT_PRECISE_WAIT_MS = 30;
+
+/** Subscriber → the frame time it waits for (`Infinity`: waiting for nothing). */
+const atSubs = new Map();
+let atTimer = null;
+let atTimerAt = Infinity;
+let atRaf = null;
+
+/**
+ * A timer for {@link FRAME_AT_LEAD_MS} before the soonest subscriber is due, then frame after frame
+ * until it is. ⚠️ Frame by frame, not one frame after the timer: the frame a subscriber must land in
+ * is the first whose own time reaches its due time, and only a request made before that frame
+ * begins is sure to be in it.
+ */
+function scheduleAt() {
+    if (paused || atRaf !== null) return;
+    let at = Infinity;
+    for (const t of atSubs.values()) if (t < at) at = t;
+    const wake = at - FRAME_AT_LEAD_MS;
+    if (atTimer !== null) {
+        if (atTimerAt === wake) return;
+        clearTimeout(atTimer);
+        atTimer = null;
+        atTimerAt = Infinity;
+    }
+    if (at === Infinity) return;
+    const wait = wake - performance.now();
+    if (wait <= 0) {
+        atRaf = requestAnimationFrame(runAt);
+        return;
+    }
+    atTimerAt = wake;
+    atTimer = setTimeout(wakeAt, Math.ceil(wait <= FRAME_AT_PRECISE_WAIT_MS ? wait : wait - FRAME_AT_PRECISE_WAIT_MS));
+}
+
+function wakeAt() {
+    atTimer = null;
+    atTimerAt = Infinity;
+    scheduleAt();
+}
+
+function runAt(frameTime) {
+    atRaf = null;
+    try {
+        for (const fn of [...atSubs.keys()]) {
+            const at = atSubs.get(fn);
+            if (at === undefined || at > frameTime) continue;
+            // Parked first, so a subscriber that throws waits for nothing instead of every frame.
+            atSubs.set(fn, Infinity);
+            const next = fn(frameTime);
+            if (atSubs.get(fn) === Infinity && typeof next === 'number' && !Number.isNaN(next)) atSubs.set(fn, next);
+        }
+    } finally {
+        scheduleAt();
+    }
+}
+
+/**
+ * Call `fn(frameTime)` in the first animation frame whose own time (`frameTime`, the time
+ * `requestAnimationFrame` hands its callbacks, which is also `document.timeline`'s time in that
+ * frame) is at or after `at`; `fn` returns the next such time (`Infinity` for none), and is called
+ * again then. For what must change in exactly the frame a CSS animation would change it in:
+ * {@link onDue} wakes on `performance.now()`, which can be a frame either side. The clock asks
+ * for frames from {@link FRAME_AT_LEAD_MS} before the soonest subscriber is due, so a subscriber
+ * costs a frame or two a call. Paused ({@link setDrawingPaused}) it asks for nothing; resumed,
+ * every subscriber whose time has passed is called in the first frame. Subscribing the same
+ * function twice is one subscription (the later `at` wins).
+ * @param {(frameTime: number) => number} fn
+ * @param {number} at the frame time (ms, `performance.now()`'s clock) to call `fn` at or after
+ * @returns {() => void} unsubscribe
+ */
+export function onFrameAt(fn, at) {
+    atSubs.set(fn, at);
+    scheduleAt();
+    return () => {
+        if (!atSubs.delete(fn)) return;
+        if (atSubs.size) {
+            scheduleAt();
+            return;
+        }
+        if (atTimer !== null) clearTimeout(atTimer);
+        if (atRaf !== null) cancelAnimationFrame(atRaf);
+        atTimer = null;
+        atTimerAt = Infinity;
+        atRaf = null;
+    };
+}
+
+
 /** Subscriber → `{ every, next }`: its period, and when it is next due (`Date.now()` ms). */
 const pollSubs = new Map();
 let pollTimer = null;
@@ -267,8 +370,8 @@ function resumePolls() {
  * Stop every clock asking for frames (`true`), or start them again (`false`). Paused, whatever
  * is pending is cancelled and nothing is scheduled; subscribing and unsubscribing still work.
  * Resumed, each clock asks for one frame: {@link onFrame}'s subscribers run in it, a step falls
- * on the next {@link STEP_MS} as usual, and every {@link onDue} subscriber due by then is called
- * once in it, so the window coming back draws one frame, not the ones it missed; every
+ * on the next {@link STEP_MS} as usual, and every {@link onDue} and {@link onFrameAt} subscriber due
+ * by then is called once in it, so the window coming back draws one frame, not the ones it missed; every
  * {@link onPoll} subscriber is called once at once, so the readouts are current.
  * ⚠️ Only drawing: the game's tick (`GameLoop`) is a timer of its own and keeps running.
  * @param {boolean} on
@@ -283,14 +386,17 @@ export function setDrawingPaused(on) {
         if (stepRaf !== null) cancelAnimationFrame(stepRaf);
         if (dueTimer !== null) clearTimeout(dueTimer);
         if (dueRaf !== null) cancelAnimationFrame(dueRaf);
+        if (atTimer !== null) clearTimeout(atTimer);
+        if (atRaf !== null) cancelAnimationFrame(atRaf);
         if (pollTimer !== null) clearTimeout(pollTimer);
-        raf = stepTimer = stepRaf = dueTimer = dueRaf = pollTimer = null;
-        dueTimerAt = pollTimerAt = Infinity;
+        raf = stepTimer = stepRaf = dueTimer = dueRaf = atTimer = atRaf = pollTimer = null;
+        dueTimerAt = atTimerAt = pollTimerAt = Infinity;
         return;
     }
     if (subs.size && raf === null) raf = requestAnimationFrame(run);
     scheduleStep();
     scheduleDue();
+    scheduleAt();
     resumePolls();
 }
 

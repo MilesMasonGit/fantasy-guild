@@ -100,8 +100,8 @@ describe('⭐ every looping CSS animation pauses under data-paused', () => {
         .filter(([, , body]) => /animation(-iteration-count)?\s*:[^;]*\binfinite\b/.test(body));
 
     it('the game has looping animations, and a paused rule', () => {
-        expect(looping.length).toBeGreaterThanOrEqual(4);
-        expect(paused.length).toBeGreaterThanOrEqual(4);
+        expect(looping.length).toBeGreaterThanOrEqual(3);
+        expect(paused.length).toBeGreaterThanOrEqual(3);
     });
 
     it('each looping animation\'s selector has its paused twin', () => {
