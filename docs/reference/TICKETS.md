@@ -26,7 +26,7 @@ here.
 - **Before closing a batch**: the merge gate in
   [`docs/reference/TESTING.md`](TESTING.md) (tests, bench, cycles).
 
-**Next free number: T-1033**
+**Next free number: T-1038**
 
 ---
 
@@ -406,6 +406,11 @@ The findings' full write-ups are in `docs/active/review/D1_the_mat.md` to `D4_sc
 | T-1030 | P3 | open | *For: director.* **A hovered name's rainbow sweep costs a style pass every screen refresh** (`gi-name-sweep` on `.gi-name-shimmer::after`, `src/tailwind.css`; `NameTag` in `TokenBadges.jsx`): about 165 a second whenever any name shows (a hovered Token, a nav orb, an Atlas place). Move it onto the sprite clock like the work bar's `--bar-shimmer`, in the exact-frame version (all 42 steps pixel-identical, 1 to 2 extra frames a step), so the look is kept and it merges on the gate. | director 2026-12-14 |
 | T-1031 | P3 | open | *For: director.* **At a 1000 px tall window the Settings nav orb sits partly off screen** and its name entirely below it. Keep the nav orbs and their names inside the window at every supported height. | director 2026-12-14 |
 | T-1032 | P4 | open | *For: writer.* **`equipment.villager` in `en.json` is unread** since the villager reads were removed (T-1023): remove it. | director 2026-12-14 |
+| T-1033 | P2 | open | *For: director.* **A CMS rename misses two save fields**: `followRenames.js` rewrites neither `progress.starterTools` (item ids) nor the keys of `board.spotClocks` (Token ids). A renamed starter tool could be handed out a second time; a renamed fishing spot kind leaves an orphan clock. Add both, with a test. Predates 2026-12-14. | director 2026-12-14 |
+| T-1034 | P4 | open | *For: director.* **On Windows, frame-clock timers of 32 ms or more fire up to 16 ms late** (`frameClock` `onDue` / `onStep`, measured). The name sweep works around it with split timers (T-1030); other animations do not. Smoothness only: fix it once in the clock rather than per animation. | director 2026-12-14 |
+| T-1035 | P4 | open | *For: content agent.* **CMS Studio palette files repeat colours** (Fire has 71 entries, 68 distinct), which logs duplicate-key errors. Remove the repeats through the CMS. | director 2026-12-14 |
+| T-1036 | P3 | open (brief 1250, before release) | *For: director.* **The QA shell-panic command (`crash_test_panic`) is registered in ship builds too**: reachable only from the QA panel a ship build drops, but hide it at build level before release. | director 2026-12-14 |
+| T-1037 | P4 | open | *For: director.* **Bump `rust-version` in `src-tauri/Cargo.toml` to 1.81**: the crash log's panic hook type needs it, while the file declares 1.77.2 (it builds on the installed toolchain). | director 2026-12-14 |
 | T-946 | P2 | open (brief 1210) | *For: director.* **One hover at a time, and it only moves with the cursor** (owner 2026-12-09): when loot lies over a Token (or any two hoverable things overlap), only the top one shows its hover; and the hover target changes **only when the cursor moves**, so a hero idling across a hovered Token doesn't steal the hover. | owner 2026-12-09 (feedback) |
 | T-929 | P2 | open (brief 1190) | *For: director.* **While you were away: the layout**: three columns, with level-ups and fights in their own column in the centre; level-ups grouped under a subheader per hero who levelled. | owner 2026-12-09 (feedback batch) |
 | T-930 | P2 | open (brief 1190) | *For: director.* **While you were away: time away**: read '24H', not '1D 0H' (no '0H'); a ring that fills with the time accumulated. | owner 2026-12-09 (feedback batch) |
