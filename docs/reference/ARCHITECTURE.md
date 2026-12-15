@@ -599,7 +599,10 @@ refuses a looping animation without its paused twin) and holds the names' sweep 
 (`src/ui/hooks/commitHold.js`): `useGameState` and `useTokenState` read nothing on their events
 while held, and each store that heard one reads once on restore, all in one React commit. Stores on
 `useSyncExternalStore` (fight panel, item stubs, bubbles, speech columns) and components that
-`setState` from their own `EventBus` listeners are not held.
+`setState` from their own `EventBus` listeners are not held. The walk followers (`MatHero`'s
+`useHeroFollow`, `MatToken`'s `useWalkerFollow`), which write a walker's place and glide straight
+into its box on each step, write nothing while held (a glide is a CSS transition, drawn every frame)
+and, on restore, write the place once without a glide (`MinimisedWalkers.test.js`).
 
 **The poll clock** (`onPoll(fn, everyMs)`): one `setTimeout` for whichever poller is due soonest,
 no animation frame; due times fall on a grid of each period (`Date.now()`), so pollers of one
