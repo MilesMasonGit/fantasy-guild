@@ -43,23 +43,35 @@ export default function PackGate({ file, pack, onOpenEntry = null }) {
   const setGate = useReviewStore((s) => s.setGate);
   const alive = useRef(true);
 
-  const run = useCallback(async () => {
-    setState({ running: true, result: null, error: null });
-    try {
-      const result = await runLedgerJob('gate', { workspace: workspaceContent(useEntityStore.getState()), pack });
+  // The job is started and settled apart so the mount can start it without first setting state;
+  // a throw while starting it lands in the catch, as it did inside the old try.
+  const gateJob = useCallback(() => new Promise((resolve) => resolve(runLedgerJob('gate', { workspace: workspaceContent(useEntityStore.getState()), pack })))
+    .then((result) => {
       if (!alive.current) return;
       setState({ running: false, result, error: null });
       setGate(file, { verdict: result.verdict, summary: result.summary, workspaceFingerprint: result.workspaceFingerprint });
-    } catch (err) {
+    })
+    .catch((err) => {
       if (alive.current) setState({ running: false, result: null, error: err.message });
-    }
-  }, [file, pack, setGate]);
+    }), [file, pack, setGate]);
+
+  // A new pack starts over as running, as the first one did.
+  const [gatedFor, setGatedFor] = useState({ file, pack });
+  if (gatedFor.file !== file || gatedFor.pack !== pack) {
+    setGatedFor({ file, pack });
+    setState({ running: true, result: null, error: null });
+  }
+
+  const run = () => {
+    setState({ running: true, result: null, error: null });
+    gateJob();
+  };
 
   useEffect(() => {
     alive.current = true;
-    run();
+    gateJob();
     return () => { alive.current = false; };
-  }, [run]);
+  }, [gateJob]);
 
   const { running, result, error } = state;
   const look = result ? LOOK[result.verdict] : LOOK.none;
