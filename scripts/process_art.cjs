@@ -26,7 +26,6 @@ const sharpenArg = args.includes('--sharpen');
 const hardenArg = args.includes('--harden');
 const thresholdArg = args.find(a => a.startsWith('--threshold')) ? Number(args[args.indexOf('--threshold') + 1]) : null;
 const quantizeArg = args.find(a => a.startsWith('--quantize')) ? Number(args[args.indexOf('--quantize') + 1]) : null;
-const prequantArg = args.includes('--prequant');
 const postfillArg = args.includes('--postfill');
 const medianArg = args.find(a => a.startsWith('--median')) ? Number(args[args.indexOf('--median') + 1]) : null;
 const snapArg = args.find(a => a.startsWith('--snap')) ? args[args.indexOf('--snap') + 1] : null;
@@ -459,7 +458,6 @@ async function processImage() {
 
             // 2. Flood Fill at 64px
             const visited = new Uint8Array(imgWidth * imgHeight);
-            const SEED_OFFSET = 1; // Small seed for small image
             const queue = [
                 [0, 0],
                 [imgWidth - 1, 0],
