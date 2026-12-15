@@ -48,12 +48,6 @@ const DERIVED = [
     (at, was) => /^heroes\.\d+\.status$/.test(at) && was === 'combat'
 ];
 
-/**
- * Fields the game writes that `StateSchema.js` does not declare: each is read only where it is
- * written, and a save without it loads as one that has never needed it. Not renames.
- */
-const WRITTEN_UNDECLARED = ['progress.starterTools', 'board.spotClocks'];
-
 class SilentAudio {
     constructor(src = '') { this.src = src; this.paused = true; }
     play() { return Promise.resolve(); }
@@ -145,7 +139,7 @@ function undeclaredIn(state) {
         if (!isObject(declared) || !isObject(value)) continue;
         for (const field of Object.keys(value)) {
             const at = `${section}.${field}`;
-            if (!field.startsWith('_') && !(field in declared) && !WRITTEN_UNDECLARED.includes(at)) out.push(at);
+            if (!field.startsWith('_') && !(field in declared)) out.push(at);
         }
     }
     const record = createRegionRecord();

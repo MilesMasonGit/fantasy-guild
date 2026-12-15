@@ -33,7 +33,7 @@ Tauri window (src-tauri/, Rust)    save files, save-on-close, "window minimised"
 |---|---|
 | **Tauri shell** | A thin Rust host: one copy at a time (the single-instance plugin: a second launch brings the open window forward), eight save-file commands, a save-before-close handshake and a minimise event for the page (`src-tauri/src/lib.rs` `run`, `src-tauri/src/saves.rs`). |
 | **Engine tick** | `GameLoop` runs registered handlers on `setInterval(…, 100)` (`src/systems/core/GameLoop.js:28`, `src/config/loopConstants.js:7`); seven handlers are registered, all in `EngineBootstrap._registerTickHandlers` (`src/systems/core/EngineBootstrap.js`). |
-| **State** | One mutable object, `GameState.state`, owned by a singleton facade (`src/state/GameState.js`); its shape is `INITIAL_STATE` (`src/state/StateSchema.js:108`). |
+| **State** | One mutable object, `GameState.state`, owned by a singleton facade (`src/state/GameState.js`); its shape is `INITIAL_STATE` (`src/state/StateSchema.js:109`). |
 | **Content** | `data/*.json` is bundled at build time by `import.meta.glob` (`src/config/DatabaseManager.js`) and turned into registries in `src/config/registries/`. |
 | **Event bus** | One singleton pub/sub (`src/systems/core/EventBus.js:167`) with event names declared in two catalogues (`src/systems/core/engineEvents.js`, `src/systems/board/boardEvents.js`). |
 | **React UI** | Mounted once after art preload (`src/main.jsx:104-117`); root component `src/ui/ReactRoot.jsx`. |
@@ -249,18 +249,19 @@ these numbers: **unverified**, re-run in a bench window.
 
 ### 4.1 The shape
 
-`INITIAL_STATE` (`src/state/StateSchema.js:108`) has these top-level sections: `meta`,
+`INITIAL_STATE` (`src/state/StateSchema.js:109`) has these top-level sections: `meta`,
 `heroes` (hero shape owned by `HeroGenerator`/`HeroRehydration`; a record carrying a `summon` block is a Summoned worker, ordered like a hero and refused by each hero-only path through `hero/summoned.js`), `inventory` (the Bank), `progress` (roster limit, Hall upgrade
-ranks, the guild's coins, Science's mastery XP), `time` (`gameTimeMs`), `collection` (discoveries and counters), `ui` (pinned
+ranks, the guild's coins, Science's mastery XP, the starter tools already given), `time` (`gameTimeMs`), `collection` (discoveries and counters), `ui` (pinned
 stubs, unclicked knock-out and Bank Full banners), `board` (the active Region's mat, `createEmptyBoard`, `:24`), `events` (the
 event clock, `{ clockMs, waitMs }`; the events themselves are Tokens carrying `instance.event`), `atlas`
-(every Region; inactive ones hold a frozen board, `createRegionRecord`, `:64`), `guide` (Limes the
+(every Region; inactive ones hold a frozen board, `createRegionRecord`, `:65`), `guide` (Limes the
 guide: his spot, the lessons switch, the lessons' progress), `world` (the
 hex world, null before a world exists: the cells generated so far, rings 0 to 3 always and
 past them those that came into sight; `wholeRings` 3 in a world made since, absent in an older one
 that holds every ring). A board stores Tokens **by instance id at a mat
 point** (`board.tokens`), heroes' orders in `board.flags`, floor loot in
-`board.sprites`. Player settings are **not** in the save: they live in localStorage under
+`board.sprites`, each fishing spot kind's arrival clock in `board.spotClocks` (absent on an older
+save's frozen Region board, which the load's back-fill does not reach, and read as empty). Player settings are **not** in the save: they live in localStorage under
 `tabletop_guild_settings` (`src/systems/core/SettingsManager.js:7`).
 
 ### 4.2 Slots and storage
@@ -317,7 +318,7 @@ point** (`board.tokens`), heroes' orders in `board.flags`, floor loot in
    reaches it can hold one. Last, it follows the CMS's
    renames (`data/renames.json`, `src/systems/core/followRenames.js`): an item, Token or effect id
    the data no longer defines, renamed to one it does, is rewritten everywhere a save holds it.
-3. `validateSaveData` (`StateSchema.js:286`).
+3. `validateSaveData` (`StateSchema.js:275`).
 4. `loadSavedState` (`src/systems/core/LoadedState.js`): `GameState.initFromSave` only
    stores the save; the helper then rehydrates each hero, their equipment modifiers and their carried effects' fight numbers (`LiveEffects.syncAggregator`), assigns
    flag colours, by static imports.
@@ -777,14 +778,14 @@ names or comments only.
 | **"Tile" caveat** (`docs/archive/review_v3/code_review_v3_master_plan.md` §2.D) | Legitimate grids still exist: the **terrain cell lattice** under the ground picture (`src/ui/components/board/terrain/TerrainLattice.js`, 32 u cells; it no longer uses the word "tile" at all, 0 hits, against 122 in that review), sprite sheets (`sprite-manifest.js` has 0 "tile" hits now too), and **the hex world map** (`src/systems/world/hex.js`; "tile" is its art word, `WorldMap.jsx`, `worldPicture.js`). **§2.D is stale on the Guild Hall**: it is no longer a 7×7 board but a web of stars at unit coordinates around the Hall (`GuildHallBoard.jsx` `WEB_W`/`WEB_UNIT_PX`, `config/guildUpgrades.js`); no 7×7 Hall grid was found. |
 | **Exploration** | No system. Only a retired skill id "Explore" in a comment (`src/systems/core/unknownRefRule.js:21`) and the word "exploring" in a `QuestManager.js` comment. |
 | **Themes** | No theme system and no theme setting (`themeMode` appears nowhere in `src/`); a Token `theme` field is written by test fixtures (`src/tests/fixtures/`) and one data entry; no `.theme` read was found in `src/` or `cms/src` (grep). |
-| **Biomes** | **Live, not gone**: a Region records biome weights from the map kits it was written from (`createRegionRecord`'s `biome`, `StateSchema.js:77-79`; `src/systems/atlas/Budget.js` header), world cells carry a kit biome (`src/systems/world/cellMat.js` `kitBiome`). |
+| **Biomes** | **Live, not gone**: a Region records biome weights from the map kits it was written from (`createRegionRecord`'s `biome`, `StateSchema.js:78-80`; `src/systems/atlas/Budget.js` header), world cells carry a kit biome (`src/systems/world/cellMat.js` `kitBiome`). |
 | **`quests.json`, bounties** | No such file and no loader. Bounties are cut: no quest Token, no bounty clock; no save of this version holds a bounty Token or a `quests` section. Limes's lessons are code (`lessonPlan.js`, `limesText.js`), counted from `QuestManager`'s reports. The cartographer's tutorial chain (`tutorialQuests.js`, `tutorialText.js`) is gone. |
 | **`data/maps.json`, Map bursts, the Cartographer** | `maps.json` is `{}` and read by nothing; Map bursts and purchase are retired; no save of this version holds their fields. |
 | **Gold, a Token's output currency** | Gold is retired. The guild's money is **coins**, live: `progress.coins` (`inventory/Coins.js`), paid by a collected coin pile (`SpriteLayer.js` `COIN_REFS`). Residue: `OUTPUT_CURRENCIES` still lists `gold` and `ContentAudit` still reads `output.currency` (`config/registries/tokenConstants.js:91`, `ContentAudit.js`); no shipped data uses it (0 hits in `data/`). |
 | **Token Vault, Tray** | Gone (no files); no save of this version holds their fields. No residue left in `src/`. |
 | **Projects** | Retired, replaced by the Guild Hall upgrades (no `projects` section in `INITIAL_STATE`). |
 | **Areas, `areaStates`** | Gone (0 hits in `src/`). `config/areaBanners.js` is unrelated: Region banner pictures. |
-| **The hero bench** | Gone since 0.4.0 (`StateSchema.js:124`: "there is no bench"). |
+| **The hero bench** | Gone since 0.4.0 (`StateSchema.js:125`: "there is no bench"). |
 | **`EventBatch`** | Deleted (0 hits); batching now happens per hook in a microtask (§3.4). |
 | **`registries/index.js` barrel** | Does not exist (`ls src/config/registries`). |
 | **`inventory.slots.max/used`** | Gone from the save; the Bank's caps are `inventory.maxSlots` and `maxTabs`. |

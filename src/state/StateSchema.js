@@ -48,6 +48,10 @@ export function createEmptyBoard() {
         // 1 once `Groves.attachUntethered` has run on this board: an older save's
         // trees have joined the Forest in their reach. 0 reads as not yet.
         groveTethers: 0,
+        // Each fishing spot kind's arrival clock, `{ [typeId]: { ms, waitMs } }` (`FishingSpots.tick`);
+        // a kind that cannot arrive now has none. ⚠️ May be absent on a Region's frozen board (an
+        // older save's, which the load does not fill in): read it as empty.
+        spotClocks: {},
 
         // No ground on the board: a Region's ground is its stored cell map
         // (`region.terrain`), drawn by `TerrainCanvas`.
@@ -155,7 +159,10 @@ export const INITIAL_STATE = {
         coins: 0,
         // Science's mastery XP by kind, guild-wide: { kindId: xp }; a kind's level is read off it
         // (`progression/masteryLevels.js`).
-        mastery: {}
+        mastery: {},
+        // The starter tools already given or passed over, by item id, so each is given once
+        // (`equipment/StarterTools.js`). ⚠️ `true` in a save given its starters before the list.
+        starterTools: []
     },
 
     time: {

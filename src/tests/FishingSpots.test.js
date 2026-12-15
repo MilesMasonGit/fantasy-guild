@@ -259,6 +259,23 @@ describe('spots arrive on their own', () => {
         expect(Object.keys(GameState.state.board.spotClocks).filter(k => k.startsWith('fs_'))).toEqual(['fs_spot', 'fs_bed', 'fs_old']);
         expect(JSON.parse(JSON.stringify(GameState.state.board)).spotClocks).toEqual(GameState.state.board.spotClocks);
     });
+
+    it('a board without the clocks (an older save\'s frozen Region board) plays draw for draw as one with none yet', () => {
+        expect(GameState.state.board.spotClocks).toEqual({});
+        const play = (board) => {
+            clearMat();
+            if (board === 'without') delete GameState.state.board.spotClocks;
+            else GameState.state.board.spotClocks = {};
+            const random = seeded(7);
+            let draws = 0;
+            const counted = () => { draws++; return random(); };
+            for (let t = 0; t < 10 * 60000; t += 1000) FishingSpots.tick(1000, counted);
+            return { draws, spots: BoardState.tokens().map(t => [t.typeId, t.x, t.y]), clocks: GameState.state.board.spotClocks };
+        };
+        const declared = play('declared');
+        expect(declared.spots.length).toBeGreaterThan(0);
+        expect(play('without')).toEqual(declared);
+    });
 });
 
 describe('a spot\'s catch: the Region\'s biome, whatever water it sits on', () => {
