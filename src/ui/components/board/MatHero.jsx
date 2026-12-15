@@ -36,6 +36,7 @@ import { speechTailDrop } from './SpeechFrame.jsx';
 import { HeroDragMarks, markMatPx } from './DragMarks.jsx';
 import { flagStatusLine } from './flagText.js';
 import { onPoll } from './frameClock.js';
+import { areCommitsHeld, whenCommitsReleased } from '../../hooks/commitHold.js';
 
 /**
  * A hero's health bar, just over their figure's head, the number above it. Reads the hero's HP
@@ -181,7 +182,18 @@ function useHeroFollow({ on, heroId, pxPerUnit, still, boxRef, left, top }) {
     // step taken between the render and now.
     useLayoutEffect(() => {
         if (!on) return undefined;
+        let stopWaiting = null;
         const follow = () => {
+            // ⚠️ Minimised (`commitHold.js`), a glide is a CSS transition the page draws in every frame
+            // for nobody: nothing is written until the window is back, then the place, without a glide.
+            if (areCommitsHeld()) {
+                stopWaiting ??= whenCommitsReleased(() => {
+                    stopWaiting = null;
+                    sentTo.current = null;
+                    follow();
+                });
+                return;
+            }
             const unit = live.current.pxPerUnit;
             const at = drawnBox(heroBoxAt(HeroMotion.bodyView(heroId)), unit);
             const el = boxRef.current;
@@ -200,6 +212,7 @@ function useHeroFollow({ on, heroId, pxPerUnit, still, boxRef, left, top }) {
         const unsubscribe = EventBus.subscribe(BOARD_EVENTS.HEROES_WALKED, follow, UI_LISTENER);
         return () => {
             unsubscribe();
+            stopWaiting?.();
             glide.current = null;
         };
     }, [on, heroId, boxRef]);

@@ -38,6 +38,7 @@ import { takeArrival, playEventArrival } from './fx/eventArrival.js';
 import { useSupportLit } from './supportLit.js';
 import { useOrderLit } from './orderLit.js';
 import { walkerGlideAxes } from './walkerGlide.js';
+import { areCommitsHeld, whenCommitsReleased } from '../../hooks/commitHold.js';
 import { devicePixelRatioNow, snapToDevice, walkerPlace } from '../../utils/devicePixel.js';
 import { isEnemyDef } from '../../../config/registries/isEnemyDef.js';
 
@@ -69,7 +70,18 @@ function useWalkerFollow({ on, id, boxHalf, pxPerUnit, still, px, py, artRef, ov
     // taken between the render and now.
     React.useLayoutEffect(() => {
         if (!on) return undefined;
+        let stopWaiting = null;
         const follow = () => {
+            // ⚠️ Minimised (`commitHold.js`), a glide is a CSS transition the page draws in every frame
+            // for nobody: nothing is written until the window is back, then the place, without a glide.
+            if (areCommitsHeld()) {
+                stopWaiting ??= whenCommitsReleased(() => {
+                    stopWaiting = null;
+                    sentTo.current = null;
+                    follow();
+                });
+                return;
+            }
             const t = BoardState.getTokenById(id);
             if (!t) return;
             const from = sentTo.current;
@@ -98,6 +110,7 @@ function useWalkerFollow({ on, id, boxHalf, pxPerUnit, still, px, py, artRef, ov
         const unsubscribe = EventBus.subscribe(BOARD_EVENTS.ENEMIES_WALKED, follow, UI_LISTENER);
         return () => {
             unsubscribe();
+            stopWaiting?.();
             glide.current = null;
         };
     }, [on, id, artRef, overlayRef]);
