@@ -428,7 +428,9 @@ turns it on, so the tests and the bench never pay for it. `CrashNotice` (beside 
 boundary) offers to save after a crash, through `saveAndConfirm` and only when the game passes
 `validateSaveData` (`crashSave.js`), and at the next launch says once that a crash was recorded
 and where, with the saves folder button. Home folders are cut out of every path; nothing is
-sent anywhere.
+sent anywhere. The QA panel's shell panic (`crash_test_panic`) is in dev and test builds only: the ship
+config (`tauri.ship.conf.json`) that builds the page without the QA panel also turns on the
+shell's `ship` Cargo feature, which leaves the command and its registration out (`ShipShellCommands.test.js`).
 
 ---
 

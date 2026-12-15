@@ -293,7 +293,8 @@ pub fn crash_list<R: Runtime>(app: AppHandle<R>) -> Result<Vec<String>, String> 
 }
 
 /// For the QA panel of a test build: a panic on a thread of its own, so the window lives on and
-/// the page can offer to save.
+/// the page can offer to save. ⚠️ Not in a ship build (the `ship` feature), which has no QA panel.
+#[cfg(not(feature = "ship"))]
 #[tauri::command]
 pub fn crash_test_panic() {
   let _ = std::thread::Builder::new()
