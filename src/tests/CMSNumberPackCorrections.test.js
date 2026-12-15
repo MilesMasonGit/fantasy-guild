@@ -289,11 +289,11 @@ describe('live mode: the content session\'s answers', () => {
 
     it('times each Bait recipe as a prepare step at its fish\'s level, its fish and its Bait a craft as they are', () => {
         const bait = byId.recipe_bait_from_carp.value;
-        // 8 s x 1.15^(5/20), 8.3 s, trimmed for whole XP at the Carp's Fishing rate: 4 XP in 9 s.
+        // 8 s x 1.15^(5/20), 8.3 s, trimmed for whole XP at the Carp's Fishing rate: 4 XP in 8.2 s (XP is sized for the typical hero).
         const step = solver.timeStep(RULES, 'prepare', 5, 10);
         expect(step.ruleSeconds).toBeCloseTo(8.28, 2);
-        expect(step).toMatchObject({ seconds: 9, xp: 4 });
-        expect(bait).toMatchObject({ levelRequirement: 5, durationMs: 9000, xp: 4 });
+        expect(step).toMatchObject({ seconds: 8.2, xp: 4 });
+        expect(bait).toMatchObject({ levelRequirement: 5, durationMs: 8200, xp: 4 });
         expect(bait.inputs).toEqual([{ itemId: 'item_carp', quantity: 1 }]);
         expect(bait.outputs).toEqual([out1('item_bait', 4)]);
         expect(byId.recipe_bait_from_carp.note).toMatch(/a prepare step at its Carp's level/);

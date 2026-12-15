@@ -191,8 +191,8 @@ describe('pack numbers --live', () => {
     });
 
     it('times a Bait recipe as a prepare step at its fish\'s level, by the solver\'s own rule', () => {
-        // 8 s x 1.15^(5/20), 8.3 s, trimmed for whole XP at the Carp's rate (its xpLevel 10): 4 XP in 9 s.
-        expect(byId.recipe_bait_from_carp.value).toMatchObject({ levelRequirement: 5, durationMs: 9000, xp: 4, outputs: [out1('item_bait', 4)] });
+        // 8 s x 1.15^(5/20), 8.3 s, trimmed for whole XP at the Carp's rate (its xpLevel 10): 4 XP in 8.2 s (XP is sized for the typical hero).
+        expect(byId.recipe_bait_from_carp.value).toMatchObject({ levelRequirement: 5, durationMs: 8200, xp: 4, outputs: [out1('item_bait', 4)] });
         expect(byId.recipe_bait_from_carp.value.sim).toEqual({ xpPinned: true, timePinned: true });
         expect(run.out).toMatch(/Bait recipes are timed as a prepare step by the solver's rule/);
     });
