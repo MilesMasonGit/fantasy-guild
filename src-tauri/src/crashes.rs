@@ -212,7 +212,8 @@ pub fn install(app: &AppHandle<Wry>) {
   }
   let _ = APP.set(app.clone());
   let previous = std::panic::take_hook();
-  std::panic::set_hook(Box::new(move |info| {
+  // `PanicHookInfo` is Rust 1.81's, hence the crate's `rust-version`.
+  std::panic::set_hook(Box::new(move |info: &std::panic::PanicHookInfo<'_>| {
     // ⚠️ Nothing in here may panic again: a panic inside the hook aborts at once.
     let payload = info.payload();
     let message = payload
