@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { onFrame, onStep, onDue, onFrameAt, FRAME_AT_LEAD_MS, FRAME_AT_PRECISE_WAIT_MS, setDrawingPaused, STEP_MS } from '../ui/components/board/frameClock.js';
+import { onFrame, onStep, onDue, onFrameAt, FRAME_AT_LEAD_MS, PRECISE_WAIT_MS, setDrawingPaused, STEP_MS } from '../ui/components/board/frameClock.js';
 
 /**
  * ⭐ **One loop for many subscribers** (R6 rule 2): `onFrame` is one animation-frame loop,
@@ -220,6 +220,91 @@ describe('⭐ onDue: each subscriber at its own times, everyone due by a frame i
     });
 });
 
+describe('⭐ the timers: the step clock times a wait under 32 ms, since Windows times a longer one only to its 16 ms tick; never early', () => {
+    /** Every `setTimeout` delay asked for, and every frame asked for. */
+    function spy({ early = 0 } = {}) {
+        const seen = { delays: [], frames: 0 };
+        const fakeSetTimeout = globalThis.setTimeout;
+        const fakeRaf = globalThis.requestAnimationFrame;
+        // `early`: each timer fires that much before its time (at least a millisecond after it was set).
+        vi.stubGlobal('setTimeout', (fn, ms) => { seen.delays.push(ms); return fakeSetTimeout(fn, Math.max(1, ms - early)); });
+        vi.stubGlobal('requestAnimationFrame', (cb) => { seen.frames += 1; return fakeRaf(cb); });
+        return seen;
+    }
+
+    it('a step 97 ms away is two timers, the last of PRECISE_WAIT_MS, and one frame, at the step', () => {
+        const seen = spy();
+        const log = [];
+        stepSub((now) => log.push(now));
+        for (let i = 0; i < 1000 && !log.length; i++) frame(1);                  // a frame a millisecond: each timer reads its own time
+        expect(PRECISE_WAIT_MS).toBeLessThan(32);
+        // Then the next step's first timer.
+        expect(seen.delays).toEqual([97 - PRECISE_WAIT_MS, PRECISE_WAIT_MS, STEP_MS - PRECISE_WAIT_MS]);
+        expect(seen.frames).toBe(1);
+        expect(log).toEqual([1100]);
+    });
+
+    it('a step PRECISE_WAIT_MS or less away is one timer', () => {
+        const seen = spy();
+        clock = 1100 - PRECISE_WAIT_MS;
+        stepSub(() => {});
+        expect(seen.delays).toEqual([PRECISE_WAIT_MS]);
+    });
+
+    it('the sprite clock keeps one timer for a long wait: the tick that holds it back gathers sprites into one frame', () => {
+        const seen = spy();
+        const log = [];
+        dueSub((now) => { log.push(now); return Infinity; }, 1003 + 133);
+        for (let i = 0; i < 1000 && !log.length; i++) frame(1);
+        expect(seen.delays).toEqual([133]);
+        expect(seen.frames).toBe(1);
+        expect(log).toEqual([1136]);
+    });
+
+    it('timers that fire early draw no step early, and ask for no frame before the step', () => {
+        const seen = spy({ early: 2 });
+        const steps = [];
+        stepSub((now) => steps.push(now));
+        for (let i = 0; i < 1000; i++) frame(1);     // 1 s
+        expect(steps).toHaveLength(10);
+        steps.forEach((now, k) => expect(now).toBe(1100 + k * STEP_MS));
+        expect(seen.frames).toBe(10);
+    });
+
+    it('a timer that fires early calls no sprite before it is due', () => {
+        spy({ early: 2 });
+        const due = [];
+        dueSub((now) => { due.push(now); return now + 125; }, 1003 + 125);
+        for (let i = 0; i < 1000; i++) frame(1);
+        expect(due).toHaveLength(8);
+        due.forEach((now, k) => expect(now).toBe(1003 + (k + 1) * 125));
+    });
+
+    it('a first timer that wakes past its step draws that step at once, not the next one', () => {
+        const log = [];
+        stepSub((now) => log.push(now));
+        clock = 1110;                                  // its first timer, for 1070, fires 40 ms late
+        vi.advanceTimersByTime(97 - PRECISE_WAIT_MS);
+        frame(1);
+        expect(log).toEqual([1111]);
+    });
+
+    it('paused between the two timers: no timer, no frame; resumed, the next step on the grid', () => {
+        const seen = spy();
+        const log = [];
+        stepSub((now) => log.push(now));
+        while (clock < 1080) frame(1);                 // the second timer, for 1100, is set
+        setDrawingPaused(true);
+        expect(vi.getTimerCount() + queue.length).toBe(0);
+        for (let i = 0; i < 300; i++) frame(1);
+        expect(log).toEqual([]);
+        setDrawingPaused(false);
+        for (let i = 0; i < 1000 && !log.length; i++) frame(1);
+        expect(log).toEqual([1400]);
+        expect(seen.frames).toBe(1);
+    });
+});
+
 describe('⭐ onFrameAt: in the first frame whose own time reaches the due time, to the frame', () => {
     it('a timer for the lead before it is due, then frame by frame: called in the first frame at or after it', () => {
         const log = [];
@@ -244,9 +329,9 @@ describe('⭐ onFrameAt: in the first frame whose own time reaches the due time,
         vi.stubGlobal('setTimeout', (fn, ms) => { delays.push(ms); return fakeSetTimeout(fn, ms); });
         const log = [];
         atSub((t) => { log.push(t); return Infinity; }, 1003 + 133);
-        while (!log.length) frame(1);                  // a frame a millisecond: each timer reads its own time
-        expect(FRAME_AT_PRECISE_WAIT_MS).toBeLessThan(32);
-        expect(delays).toEqual([133 - FRAME_AT_LEAD_MS - FRAME_AT_PRECISE_WAIT_MS, FRAME_AT_PRECISE_WAIT_MS]);
+        for (let i = 0; i < 1000 && !log.length; i++) frame(1);                  // a frame a millisecond: each timer reads its own time
+        expect(PRECISE_WAIT_MS).toBeLessThan(32);
+        expect(delays).toEqual([133 - FRAME_AT_LEAD_MS - PRECISE_WAIT_MS, PRECISE_WAIT_MS]);
         expect(log).toEqual([1136]);
     });
 
