@@ -33,6 +33,49 @@ function oklabDistance(lab1, lab2) {
   return Math.sqrt(dL * dL + (da * da + db * db) * 8.0);
 }
 
+/** Merges colours closer than the tolerance into one centroid; pinned colours never merge. */
+function simplifyColors(uniqueColors, tolerance, pinnedColors) {
+  const labs = uniqueColors.map(hex => {
+    const rgb = hexToRgb(hex);
+    return { hex, lab: rgbToOklab(rgb.r, rgb.g, rgb.b) };
+  });
+
+  const mapped = {};
+  const centroids = [];
+
+  // Pre-seed pinned colors as immovable centroids
+  for (const item of labs) {
+    if (pinnedColors.has(item.hex)) {
+      centroids.push(item);
+      mapped[item.hex] = item.hex;
+    }
+  }
+
+  for (const item of labs) {
+    if (pinnedColors.has(item.hex)) continue;
+
+    let matchedCentroid = null;
+    let minDistance = Infinity;
+
+    for (const center of centroids) {
+      const dist = oklabDistance(item.lab, center.lab);
+      if (dist < minDistance && dist < tolerance / 100) {
+        minDistance = dist;
+        matchedCentroid = center;
+      }
+    }
+
+    if (matchedCentroid) {
+      mapped[item.hex] = matchedCentroid.hex;
+    } else {
+      centroids.push(item);
+      mapped[item.hex] = item.hex;
+    }
+  }
+
+  return { mapped, simplified: centroids.map(c => c.hex) };
+}
+
 function hexToRgb(hex) {
   const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
   return result ? {
@@ -94,15 +137,13 @@ export default function RecolorEditor() {
   const originalCanvas32Ref = useRef(null);
   const fileInputRef = useRef(null);
 
+  // One offscreen canvas each for the life of the editor, made the first time it is needed.
   const offscreenOriginalRef = useRef(null);
   const offscreenModifiedRef = useRef(null);
-
-  if (!offscreenOriginalRef.current && typeof document !== 'undefined') {
-    offscreenOriginalRef.current = document.createElement('canvas');
-  }
-  if (!offscreenModifiedRef.current && typeof document !== 'undefined') {
-    offscreenModifiedRef.current = document.createElement('canvas');
-  }
+  const offscreenCanvas = (ref) => {
+    if (!ref.current) ref.current = document.createElement('canvas');
+    return ref.current;
+  };
 
   const isDraggingRef = useRef(false);
   const dragModeRef = useRef(null);
@@ -134,7 +175,7 @@ export default function RecolorEditor() {
     }
     ctx.putImageData(imgData, 0, 0);
 
-    const offscreen = offscreenOriginalRef.current;
+    const offscreen = offscreenCanvas(offscreenOriginalRef);
     offscreen.width = originalPixels.width;
     offscreen.height = originalPixels.height;
     const oCtx = offscreen.getContext('2d');
@@ -304,50 +345,15 @@ export default function RecolorEditor() {
     reader.readAsDataURL(file);
   };
 
-  useEffect(() => {
-    if (uniqueColors.length === 0) return;
-
-    const labs = uniqueColors.map(hex => {
-      const rgb = hexToRgb(hex);
-      return { hex, lab: rgbToOklab(rgb.r, rgb.g, rgb.b) };
-    });
-
-    const mapped = {};
-    const centroids = [];
-
-    // Pre-seed pinned colors as immovable centroids
-    for (const item of labs) {
-      if (pinnedColors.has(item.hex)) {
-        centroids.push(item);
-        mapped[item.hex] = item.hex;
-      }
-    }
-
-    for (const item of labs) {
-      if (pinnedColors.has(item.hex)) continue;
-
-      let matchedCentroid = null;
-      let minDistance = Infinity;
-
-      for (const center of centroids) {
-        const dist = oklabDistance(item.lab, center.lab);
-        if (dist < minDistance && dist < tolerance / 100) {
-          minDistance = dist;
-          matchedCentroid = center;
-        }
-      }
-
-      if (matchedCentroid) {
-        mapped[item.hex] = matchedCentroid.hex;
-      } else {
-        centroids.push(item);
-        mapped[item.hex] = item.hex;
-      }
-    }
-
+  // Recomputed while rendering rather than in an effect; an empty colour list keeps the last result.
+  const [simplifiedFrom, setSimplifiedFrom] = useState({ uniqueColors, tolerance, pinnedColors });
+  if (uniqueColors.length > 0 && (simplifiedFrom.uniqueColors !== uniqueColors
+    || simplifiedFrom.tolerance !== tolerance || simplifiedFrom.pinnedColors !== pinnedColors)) {
+    setSimplifiedFrom({ uniqueColors, tolerance, pinnedColors });
+    const { mapped, simplified } = simplifyColors(uniqueColors, tolerance, pinnedColors);
     setColorMap(mapped);
-    setSimplifiedColors(centroids.map(c => c.hex));
-  }, [uniqueColors, tolerance, pinnedColors]);
+    setSimplifiedColors(simplified);
+  }
 
   useEffect(() => {
     if (!originalPixels || !imageSrc || !canvasRef.current) return;
@@ -413,7 +419,7 @@ export default function RecolorEditor() {
 
     ctx.putImageData(newImgData, 0, 0);
 
-    const offscreen = offscreenModifiedRef.current;
+    const offscreen = offscreenCanvas(offscreenModifiedRef);
     offscreen.width = originalPixels.width;
     offscreen.height = originalPixels.height;
     const oCtx = offscreen.getContext('2d');
@@ -851,10 +857,10 @@ export default function RecolorEditor() {
                 <canvas
                   ref={originalCanvasRef}
                   onMouseMove={(e) => {
-                    handleZoom(originalCanvasRef.current, canvasRef.current, offscreenModifiedRef.current, e.clientX, e.clientY);
+                    handleZoom(originalCanvasRef.current, canvasRef.current, offscreenCanvas(offscreenModifiedRef), e.clientX, e.clientY);
                   }}
                   onMouseLeave={() => {
-                    resetZoom(canvasRef.current, offscreenModifiedRef.current);
+                    resetZoom(canvasRef.current, offscreenCanvas(offscreenModifiedRef));
                   }}
                   className="w-[512px] h-[512px] object-contain border rounded-lg image-render-pixelated shadow-lg"
                   style={{
@@ -874,12 +880,12 @@ export default function RecolorEditor() {
                   onMouseDown={handleCanvasMouseDown}
                   onMouseMove={(e) => {
                     handleCanvasMouseMove(e);
-                    handleZoom(canvasRef.current, originalCanvasRef.current, offscreenOriginalRef.current, e.clientX, e.clientY);
+                    handleZoom(canvasRef.current, originalCanvasRef.current, offscreenCanvas(offscreenOriginalRef), e.clientX, e.clientY);
                   }}
                   onMouseUp={handleCanvasMouseUpOrLeave}
                   onMouseLeave={(e) => {
                     handleCanvasMouseUpOrLeave(e);
-                    resetZoom(originalCanvasRef.current, offscreenOriginalRef.current);
+                    resetZoom(originalCanvasRef.current, offscreenCanvas(offscreenOriginalRef));
                   }}
                   onContextMenu={(e) => e.preventDefault()}
                   className="w-[512px] h-[512px] object-contain border cursor-crosshair rounded-lg image-render-pixelated shadow-lg"
