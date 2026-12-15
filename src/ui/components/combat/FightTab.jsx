@@ -13,6 +13,7 @@ import {
     restoreFightPanel, closeFightPanel, moveFightTab, useFightWindows, fightTabs, tabPlaced
 } from './fightPanelStore.js';
 import { t } from '../../../i18n/index.js';
+import { DRAG_START_PX } from '../../utils/panDrag.js';
 
 /**
  * A minimized fight window, the minimized pane
@@ -29,8 +30,6 @@ import { t } from '../../../i18n/index.js';
 const FACE_PX = 44;
 const TAB_BAR_W = 70;
 const TAB_BAR_H = 14;
-/** How far the pointer goes before a press on the pane is a drag, not a click. */
-const DRAG_START_PX = 4;
 
 /** What a tab shows of a hero's fights, as one string: equal strings, nothing to draw. */
 export function tabKey(fights) {
