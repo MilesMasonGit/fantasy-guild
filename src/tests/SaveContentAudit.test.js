@@ -166,20 +166,25 @@ describe('Saying it out loud', () => {
 
 describe('It reports. It never repairs.', () => {
     it('leaves the save byte-for-byte identical', () => {
+        // A deleted fishing spot kind's clock is kept, as a Token of a deleted type is: if the
+        // content comes back with its id, the clock goes on where it stood.
         const save = saveWith({
             tokens: {
                 tok_a: { id: 'tok_a', typeId: 'token_sawmill', x: 544, y: 64, usesRemaining: 12 },
                 tok_b: { id: 'tok_b', typeId: 'token_forest', x: 700, y: 64, usesRemaining: 100 }
-            }
+            },
+            spotClocks: { token_ghost_spot: { ms: 10, waitMs: 20 } }
         }, {
             inventory: { items: { ghost_item: { quantity: 4 } } },
-            heroes: [{ name: 'Brannor', equipment: ['ghost_blade'] }]
+            heroes: [{ name: 'Brannor', equipment: ['ghost_blade'] }],
+            progress: { starterTools: ['ghost_sickle'] }
         });
         const before = JSON.stringify(save);
 
-        reportSaveContent(save);
+        const reported = reportSaveContent(save);
 
         expect(JSON.stringify(save)).toBe(before);
+        expect(reported.map(g => g.id)).toEqual(expect.arrayContaining(['ghost_sickle', 'token_ghost_spot']));
     });
 
     it('never throws, whatever it is handed', () => {
@@ -187,7 +192,8 @@ describe('It reports. It never repairs.', () => {
         // game in order to report on it.
         const warnConsole = vi.spyOn(console, 'warn').mockImplementation(() => {});
         for (const junk of [undefined, null, {}, { board: null }, { board: { tray: 'nope' } },
-            { heroes: 'nope' }, { inventory: { items: null } }]) {
+            { heroes: 'nope' }, { inventory: { items: null } },
+            { board: { spotClocks: null } }, { board: { spotClocks: 'nope' } }, { progress: null }, { progress: { starterTools: 'nope' } }]) {
             expect(() => reportSaveContent(junk)).not.toThrow();
         }
         warnConsole.mockRestore();
@@ -243,6 +249,39 @@ describe('every place a save holds content, not only the mat the guild is on', (
         // A settled place, and the Hall's own, are history: what they held is on a Region's mat now.
         expect(byId.token_ghost_settled).toBeUndefined();
         expect(byId.token_ghost_hall_origin).toBeUndefined();
+    });
+
+    it('names a fishing spot kind\'s arrival clock left by a kind that no longer exists, on the playmat and on a Region\'s mat', () => {
+        const clock = { ms: 10, waitMs: 20 };
+        const ghosts = auditSaveContent(saveWith({ spotClocks: { token_ghost_spot: clock, token_guild_hall: clock } }, {
+            atlas: {
+                regions: {
+                    region_2: { id: 'region_2', flavourName: 'Mossy Hollow', board: { tokens: {}, spotClocks: { token_ghost_spot: clock } } },
+                    region_3: { id: 'region_3', board: { tokens: {} } }
+                }
+            }
+        }));
+        expect(ghosts).toEqual([{
+            kind: 'Token', id: 'token_ghost_spot',
+            places: ['as a fishing spot\'s arrival clock on the playmat', 'as a fishing spot\'s arrival clock on the mat of Mossy Hollow']
+        }]);
+    });
+
+    it('names a starter tool the guild was given that no longer exists; a record from before the list is no list of ids', () => {
+        const ghosts = auditSaveContent(saveWith({}, { progress: { starterTools: ['ghost_sickle', 'fixture_control_item'] } }));
+        expect(ghosts).toEqual([{ kind: 'item', id: 'ghost_sickle', places: ['in the list of starter tools already given'] }]);
+        expect(auditSaveContent(saveWith({}, { progress: { starterTools: true } }))).toEqual([]);
+    });
+
+    it('says so in the same sentence as every other place', () => {
+        reportSaveContent(saveWith({ spotClocks: { token_ghost_spot: { ms: 10, waitMs: 20 } } }, { progress: { starterTools: ['ghost_sickle'] } }));
+        const texts = ghostWarnings().map(([, text]) => text);
+        expect(texts).toHaveLength(2);
+        expect(texts.find(t => t.includes('"token_ghost_spot"'))).toContain(
+            'The Token "token_ghost_spot" does not exist, so your saved game still holds it as a fishing spot\'s arrival clock on the playmat, and it can no longer be used');
+        expect(texts.find(t => t.includes('"ghost_sickle"'))).toContain(
+            'The item "ghost_sickle" does not exist, so your saved game still holds it in the list of starter tools already given, and it can no longer be used');
+        for (const text of texts) expect(text).toContain('Nothing has been removed from your saved game');
     });
 
     it('no longer promises that a renamed id starts working again by itself', () => {

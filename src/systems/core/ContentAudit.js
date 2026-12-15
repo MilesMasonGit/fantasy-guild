@@ -1045,6 +1045,11 @@ function collectSaveRefs(state, note) {
     for (const itemId of Object.keys(state?.inventory?.items || {})) {
         note('item', itemId, 'in the Bank');
     }
+    // `true` (starters given before the list) names no item.
+    const given = state?.progress?.starterTools;
+    for (const itemId of Array.isArray(given) ? given : []) {
+        note('item', itemId, 'in the list of starter tools already given');
+    }
     for (const hero of state?.heroes || []) {
         for (const itemId of hero?.equipment || []) {
             note('item', itemId, `equipped by ${hero?.name || 'a hero'}`);
@@ -1053,13 +1058,18 @@ function collectSaveRefs(state, note) {
     }
 }
 
-/** A mat's Tokens and the loot lying on it. */
+/** A mat's Tokens, the loot lying on it and its fishing spot kinds' arrival clocks. */
 function noteBoard(board, note, mat) {
     for (const token of Object.values(board?.tokens || {})) {
         note('Token', token?.typeId, `on ${mat}`);
     }
     for (const sprite of Array.isArray(board?.sprites) ? board.sprites : []) {
         if (sprite?.kind === 'item') note('item', sprite.refId, `lying on ${mat}`);
+    }
+    // Kept like a Token of a deleted type: content that comes back with its id finds its clock.
+    const clocks = board?.spotClocks;
+    if (clocks && typeof clocks === 'object' && !Array.isArray(clocks)) {
+        for (const typeId of Object.keys(clocks)) note('Token', typeId, `as a fishing spot's arrival clock on ${mat}`);
     }
 }
 
