@@ -2,6 +2,16 @@ import { useState, useEffect, useMemo } from 'react';
 import { useEntityStore } from '../../stores/useEntityStore';
 import { Search, X, Loader2, Check, Folder, File } from 'lucide-react';
 
+async function requestSpriteAudit(entities) {
+  const res = await fetch('/api/sprite-audit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(entities)
+  });
+  if (!res.ok) throw new Error('Failed to load sprite index');
+  return res.json();
+}
+
 export default function SpritePickerModal({ isOpen, onClose, onSelect }) {
   const items = useEntityStore((s) => s.items);
   const tasks = useEntityStore((s) => s.tasks);
@@ -17,30 +27,22 @@ export default function SpritePickerModal({ isOpen, onClose, onSelect }) {
   const [selectedPath, setSelectedPath] = useState(null);
   const [registering, setRegistering] = useState(false);
 
-  const loadData = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch('/api/sprite-audit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items, tasks, enemies, areas })
-      });
-      if (!res.ok) throw new Error('Failed to load sprite index');
-      const data = await res.json();
-      setAuditData(data);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
+  // Each opening starts with no sprite picked and every folder shown; the search and tab are kept.
+  const [shownOpen, setShownOpen] = useState(false);
+  if (isOpen !== shownOpen) {
+    setShownOpen(isOpen);
     if (isOpen) {
-      loadData();
+      setLoading(true);
       setSelectedPath(null);
       setSelectedFolder('ALL');
     }
+  }
+
+  useEffect(() => {
+    if (!isOpen) return;
+    requestSpriteAudit({ items, tasks, enemies, areas })
+      .then(setAuditData, (err) => setError(err.message))
+      .finally(() => setLoading(false));
   }, [isOpen]);
 
   const baseSpriteList = useMemo(() => {
