@@ -53,6 +53,8 @@ tooltip. Nothing about enemies, recipes or the Encyclopedia is hidden.
    Crit!, Rare!, Giant!; one green for a gain). Fights keep their splash, work
    keeps its rise.
 
+**Amended (owner 2026-12-10, late; T-980, T-981):** item bars (cost lines, loot tables and the rest) show no hover tooltip. Tooltips that only repeat what is shown, such as name-only ones, go.
+
 ## Read first
 
 `CLAUDE.md`, `docs/reference/TESTING.md`, `docs/reference/ARCHITECTURE.md`,

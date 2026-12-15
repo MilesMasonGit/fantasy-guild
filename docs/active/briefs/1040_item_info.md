@@ -56,6 +56,8 @@ shown** anywhere except the sell confirm's stack total
 4. **The sweep**: the Auditor's consistency group (group 9) walks every item
    against this layout afterwards.
 
+**Amended (owner 2026-12-10, late; T-985):** the long 'Used in' lists are removed, and so are lines like 'Carried one at a time in the drink slot'.
+
 ## Read first
 
 `CLAUDE.md`, `docs/reference/TESTING.md`, `docs/reference/ARCHITECTURE.md`,

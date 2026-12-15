@@ -25,6 +25,8 @@ to the main menu and quit.
 5. **Settings: Save, Main menu, Quit** (T-933): **Save** saves now and says
    "Saved". **Main menu** and **Quit** save first, then go, with no question.
 
+**Amended (owner 2026-12-10, late; T-983):** the away page's X returns to the main menu, so the player decides whether to come back later. The time-passed circle moves onto the load slot, off the away page. Items become the middle column.
+
 ## Read first
 
 `CLAUDE.md`, `docs/reference/TESTING.md`, `docs/reference/ARCHITECTURE.md`,

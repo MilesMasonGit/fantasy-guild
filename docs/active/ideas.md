@@ -253,6 +253,21 @@ mods via the CMS after release.
   [star_ideas_review.md](star_ideas_review.md). Stars vs Buildings, effect icons and Events
   were done 2026-11-11/12 (briefs 600, 620, 630, 640); only **Limes on the journey** is left.
 
+- **Standing projects for spare agent time** (owner, 2026-12-14, relayed from
+  a side session): moved on 2026-12-14. Rule: the owner's attention is the
+  scarce thing, so each project checks itself or ends in a quick verdict.
+  Robot last; the rest ordered by the planning agent and the director.
+  Preparing the next game was dropped by the owner.
+  1. **Robot play-tester** → small engines run in the real game, checked
+     against the rate calculator; the 2026-10-29 ruling against a whole-game
+     pretend player stands. [concept_robot_tester.md](concept_robot_tester.md)
+     (draft), T-1015, built last.
+  2. **Content ahead of the gaps** → T-1014, one pack waiting at a time
+     (content skill).
+  3. **Code health** → T-1013, the director when its queue is empty.
+  4. **Release readiness** → brief 1250 (T-1009 to T-1012): save carry-over
+     rig, crash log, first hour after 1230/1240, store page drafts.
+
 - **The detail pass** (UI and UX, section by section): [concept_detail_pass.md](concept_detail_pass.md).
 - **The content roadmap** (every item, skill, recipe and enemy, so art is known in advance):
   [concept_content_roadmap.md](concept_content_roadmap.md).

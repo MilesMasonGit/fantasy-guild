@@ -52,6 +52,8 @@ book for everything else.
     its `{placeholders}` and plural forms exactly);
   - `src/systems/quests/limesText.js` (Limes's lines and lessons; change only
     the quoted text, never the structure, ids or functions).
+  - `src/systems/quests/guidebookText.js` (the Guidebook's pages; the same
+    rule: quoted text only).
 - **CMS description packs**: descriptions and flavour text of items, Tokens
   and Hall stars, as a change pack (brief 200's format). Stage it in your
   scratchpad, check it with the CMS pack check, copy it to `cms/incoming/`

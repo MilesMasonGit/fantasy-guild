@@ -9,26 +9,35 @@ the date and what filled it. The balancer removes struck gaps on its next run on
 ## Open
 
 *A gap is a stretch that lasts **more than a day of typical play** with nothing new (owner, 2026-11-25).
-None is a wall: the slowest level in any of them is 1.3x the curve. Times are for one hero, at the
-6.25 % pace.*
+None is a wall: the slowest level in any of them is 1.3x the curve. Times are for one typical hero, the
+curve's player since 2026-11-28, at the 6.25 % pace (re-run 2026-12-14); a maxed hero takes about 0.7 of each.*
 
 | Skill | Levels | What's missing | Suggestion | Added |
 |---|---|---|---|---|
-| Alchemy | 81-89 | 3.1 days optimized, 6.0 typical on Elixir of Legends | One strong late potion around 85 | 2026-11-25 |
-| Alchemy | 91-98 | 4.9 days optimized, 9.3 typical on Master's Draught | A capstone at 95 or later, as Smithing has at 98 and 99 | 2026-11-25 |
-| Crafting | 87-98 | 6.6 days optimized, 12.7 typical on Dragonscale Chest | One or two capstones from 90 up | 2026-11-25 |
-| Farming | 81-86 | 45 hours optimized, 3.6 days typical on Starflower | A late crop around 84 | 2026-11-25 |
-| Farming | 88-98 | 6.2 days optimized, 11.9 typical on Voidcap | One or two late crops from 90 up | 2026-11-25 |
-| Fishing | 64-82 | 3.1 days optimized, 5.7 typical on Swordfish | A catch or a creative water around 70 to 75 | 2026-11-25 |
-| Fishing | 90-98 | 5.3 days optimized, 10.2 typical on Anglerfish | A capstone catch at 95 or later | 2026-11-25 |
-| Fletching | 69-79 | 44 hours optimized, 3.4 days typical on Adamantine Crossbow | One item around 74 | 2026-11-25 |
-| Fletching | 86-98 | 7.0 days optimized, 13.4 typical on Darkmetal Crossbow | One or two capstones from 90 up | 2026-11-25 |
-| Forestry | 61-79 | 2.6 days optimized, 4.6 typical on Mahogany | A creative Token around 70 | 2026-11-25 |
-| Forestry | 81-98 | 8.9 days optimized, 16.9 typical on Ebony: the longest in the game | Two creative Tokens, around 87 and 94 | 2026-11-25 |
-| Mining | 61-69 | 21 hours optimized, 36 typical on Adamantine | A creative Token around 65 | 2026-11-25 |
-| Mining | 71-79 | 39 hours optimized, 3.0 days typical on the Fallen Star | A creative Token around 75 | 2026-11-25 |
-| Mining | 91-98 | 4.9 days optimized, 9.3 typical on the Fossil Bed | A capstone Token at 95 or later | 2026-11-25 |
-| Tailor | 92-98 | 4.4 days optimized, 8.3 typical on Void Cape | A capstone at 96 or later | 2026-11-25 |
+| Alchemy | 81-89 | 3.1 days on Elixir of Legends | One strong late potion around 85 | 2026-11-25 |
+| Alchemy | 91-98 | 4.9 days on Master's Draught | A capstone at 95 or later, as Smithing has at 98 and 99 | 2026-11-25 |
+| Crafting | 87-98 | 6.6 days on Dragonscale Chest | One or two capstones from 90 up | 2026-11-25 |
+| Farming | 81-86 | 1.9 days on Starflower | A late crop around 84 | 2026-11-25 |
+| Farming | 88-98 | 6.2 days on Voidcap | One or two late crops from 90 up | 2026-11-25 |
+| Fishing | 64-82 | 3.3 days on Swordfish | A catch or a creative water around 70 to 75 | 2026-11-25 |
+| Fishing | 90-98 | 5.3 days on Anglerfish | A capstone catch at 95 or later | 2026-11-25 |
+| Fletching | 69-79 | 1.9 days on Adamantine Crossbow | One item around 74 | 2026-11-25 |
+| Fletching | 86-98 | 7.1 days on Darkmetal Crossbow | One or two capstones from 90 up | 2026-11-25 |
+| Forestry | 61-79 | 2.7 days on Mahogany | A creative Token around 70 | 2026-11-25 |
+| Forestry | 81-98 | 8.9 days on Ebony: the longest in the game | Two creative Tokens, around 87 and 94 | 2026-11-25 |
+| Mining | 71-79 | 1.7 days on the Fallen Star | A creative Token around 75 | 2026-11-25 |
+| Mining | 91-98 | 4.8 days on the Fossil Bed | A capstone Token at 95 or later | 2026-11-25 |
+| Tailor | 92-98 | 4.4 days on Void Cape | A capstone at 96 or later | 2026-11-25 |
+
+## From the game's own read-out (2026-12-14)
+
+*What the CMS read-out shows on the content that is live, beside the plan above. For: content agent.*
+
+- **Faith has nothing past level 5**: its only work is offering Oak Wood and Charcoal at the Nature Shrine, 38 days to 99 for a typical hero (three times the curve), and that offering needs 5.7 gatherers for one hero. Its offerings (candles, incense, garlands) are planned; until they are in, Faith's pace is not judged.
+- **25 drinks still give XP**, which is a scroll's alone since 2026-12-02 (the read-out blocks each one): they move to body effects with the scrolls content (T-888). The balancer re-checks Cooking's and Alchemy's pace after that pack.
+- **Copper Wand and Iron Wand name no Mote**, so they cast free at full damage (blocked by the read-out).
+- **Never reachable**: Shark-Infested Waters (nothing places it, so no Shark, Cooked Shark or its Bait), Stingray, and the Wild Wheat Patch in the Starter Camp.
+- **Mining 61-69 left the list**: 0.9 days for a typical hero, under the day that makes a gap.
 
 ## The rings spread out: places to re-place (2026-11-27)
 
@@ -61,6 +70,8 @@ and the next station close it. Raising any early recipe to cover it makes that r
 
 - **Construction** 61-79 and 86-98 (4.6 and 13.4 days typical): its eight building parts aren't its
   training; the repeatable work between builds is being planned (T-656). Checked again once that lands.
+
+- **Summoning** 61-79 and 81-98 (2.7 and 8.9 days typical): the plan holds one summon every 20 levels (Small Slime 1, Water Elemental 20, Fire Elemental 40, Thorn Elemental 60, Greater Slime 80). Whether summoning them is the skill's training, or something else is, is the content page's to say; a gap only if it is (2026-12-14).
 
 ## Checked, no gaps
 

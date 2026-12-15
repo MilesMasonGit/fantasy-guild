@@ -20,6 +20,7 @@
     gapFlag: 6,               // levels with nothing new before a stretch is flagged
     extraPerBar: 0.5,         // a make step takes this much longer for each main ingredient past the first
     boostSmooth: 1,           // 0: the boost budget steps up at each tier's opening level; 1: it climbs level by level between them
+    curveTypical: 1,          // 1: XP is sized so the typical hero meets the curve (owner, 2026-11-28); 0: the optimized hero does
   };
   const XP_HOUR_AT_1 = 1660;  // level 1's 83 XP in 3 minutes; keeps today's start
   const TIERS = [['Copper', 1], ['Iron', 20], ['Silver', 30], ['Mythril', 40], ['Gold', 50], ['Adamantine', 60], ['Darkmetal', 80]];
@@ -58,7 +59,8 @@
     };
     const boost = (L, share) => 1 / (1 - share * held(OPT_SPEED_CUT, L) / 100) * (1 + share * held(OPT_XP, L) / 100);
     const opt = L => boost(L, 1), typ = L => boost(L, d.typicalShare);
-    return { d, minutes, xpHour, xpToNext, cycle, count, opt, typ };
+    const base = d.curveTypical ? typ : opt;  // the boost factor of the hero the curve describes
+    return { d, minutes, xpHour, xpToNext, cycle, count, opt, typ, base };
   }
 
   // One action's time and XP by the rules: its kind's time at its level (a make step longer for
@@ -67,7 +69,7 @@
   // time (section 1: seconds that give whole XP early on). `R` is `make(dials)`.
   function timeStep(R, work, level, xpLevel, bars = 1) {
     const ruleSeconds = R.cycle(work, level) * (work === 'make' ? 1 + R.d.extraPerBar * (bars - 1) : 1);
-    const perSecond = R.xpHour(xpLevel) / 3600 / R.opt(level);
+    const perSecond = R.xpHour(xpLevel) / 3600 / R.base(level);
     const xp = Math.max(1, Math.round(perSecond * ruleSeconds));
     const seconds = Math.round(Math.min(ruleSeconds * 1.15, Math.max(ruleSeconds * 0.85, xp / perSecond)) * 10) / 10;
     return { seconds, ruleSeconds, xp };
@@ -193,18 +195,19 @@
         const curve = R.minutes(L);
         if (!open.length) {
           // Nothing to train yet: counted at the curve's time so arrivals stay finite, and flagged below.
-          const typMin = curve * R.opt(L) / R.typ(L);
-          tOpt += curve; tTyp += typMin; tGuild += curve;
-          levels.push({ L, curve, opt: curve, typ: typMin, guild: curve, best: null, none: true, reach: { opt: tOpt, typ: tTyp, guild: tGuild } });
+          const optMin = curve * R.base(L) / R.opt(L), typMin = curve * R.base(L) / R.typ(L);
+          tOpt += optMin; tTyp += typMin; tGuild += curve;
+          levels.push({ L, curve, opt: optMin, typ: typMin, cur: curve, guild: curve, best: null, none: true, reach: { opt: tOpt, typ: tTyp, guild: tGuild } });
           continue;
         }
         const best = open.reduce((a, b) => (b.xp / b.seconds > a.xp / a.seconds ? b : a));
         const rate = best.xp * 3600 / best.seconds;  // bare XP an hour
         const optMin = R.xpToNext(L) / (rate * R.opt(L)) * 60;
         const typMin = R.xpToNext(L) / (rate * R.typ(L)) * 60;
-        const guildMin = optMin * (best.guildSeconds / best.seconds);
+        const curMin = d.curveTypical ? typMin : optMin;  // the curve's hero
+        const guildMin = curMin * (best.guildSeconds / best.seconds);
         tOpt += optMin; tTyp += typMin; tGuild += guildMin;
-        levels.push({ L, curve, opt: optMin, typ: typMin, guild: guildMin, best: best.name, reach: { opt: tOpt, typ: tTyp, guild: tGuild } });
+        levels.push({ L, curve, opt: optMin, typ: typMin, cur: curMin, guild: guildMin, best: best.name, reach: { opt: tOpt, typ: tTyp, guild: tGuild } });
       }
       // Empty stretches: a gap over the flag between unlocks, with its slowest level against the curve.
       const stretches = [];
@@ -213,9 +216,10 @@
       for (let i = 0; i < ls.length; i++) {
         const a = ls[i], b = i + 1 < ls.length ? ls[i + 1] : 99;
         if (b - a > d.gapFlag) {
-          const span = levels.filter(x => x.L > a && x.L < b && x.opt);
-          const worst = span.reduce((m, x) => Math.max(m, x.opt / x.curve), 0);
-          stretches.push({ from: a + 1, to: b - 1, length: b - a - 1, worst, after: list[i].name, before: list[i + 1] ? list[i + 1].name : null });
+          const span = levels.filter(x => x.L > a && x.L < b && x.cur);
+          const worst = span.reduce((m, x) => Math.max(m, x.cur / x.curve), 0);
+          const sum = k => span.reduce((m, x) => m + x[k], 0);
+          stretches.push({ from: a + 1, to: b - 1, length: b - a - 1, worst, optMinutes: sum('opt'), typMinutes: sum('typ'), after: list[i].name, before: list[i + 1] ? list[i + 1].name : null });
         }
       }
       const curveTotal = levels.reduce((s, x) => s + x.curve, 0);
@@ -262,8 +266,8 @@
     const R = s.rules;
     console.log('XP table: level | minutes | XP an hour | XP to next');
     for (const L of [1, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 98]) console.log(L, R.minutes(L).toFixed(1), Math.round(R.xpHour(L)), R.xpToNext(L));
-    console.log('\nSkill | days to 99 optimized | typical | curve | empty stretches');
-    for (const [k, p] of Object.entries(s.pace).sort()) console.log(k, p.days.opt.toFixed(1), p.days.typ.toFixed(1), p.days.curve.toFixed(1), p.stretches.map(x => `${x.from}-${x.to}`).join(' '));
+    console.log('\nSkill | days to 99 optimized | typical | curve | empty stretches (typical days)');
+    for (const [k, p] of Object.entries(s.pace).sort()) console.log(k, p.days.opt.toFixed(1), p.days.typ.toFixed(1), p.days.curve.toFixed(1), p.stretches.map(x => `${x.from}-${x.to}` + (x.typMinutes ? ` (${(x.typMinutes / 1440).toFixed(1)})` : '')).join(' '));
     console.log('\nMoved:', s.moved.map(t => `${t.name} ${t.planned}->${t.level}`).join(', ') || 'none');
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this);

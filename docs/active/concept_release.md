@@ -1,4 +1,4 @@
-Status: approved 2026-10-09 (brief after the crunch)
+Status: approved 2026-10-09; safety pieces, crash reports and play data briefed 2026-12-14 (brief 1250)
 
 # The release package
 
@@ -16,7 +16,7 @@ Status: approved 2026-10-09 (brief after the crunch)
   the desktop app) before outside players, and **carry over across updates
   from the first public version** (today other versions are refused until
   1.0). Steam Cloud can come with Steam.
-- **Updates through Steam. Crashes report themselves automatically** to a
+- **Updates through Steam. Crashes report themselves automatically** (Sentry, with Aptabase for play statistics, both by consent: brief 1250 ruling 7, 2026-12-14) to a
   service, with the player's consent and a privacy notice.
 - **Translation**: T-119 makes text translatable; **which languages, and who
   translates, is decided near release**.
@@ -29,6 +29,8 @@ Status: approved 2026-10-09 (brief after the crunch)
 - **Sound**: added after the crunch, before release (D1).
 
 ## The title screen's live diorama (parked)
+
+*Taken up 2026-12-10: now [concept_landing_screen.md](concept_landing_screen.md), brief 1240 (no dragon set piece; any node or enemy).*
 
 *Owner interview, 2026-10-13 (refinement pass §6); parked until the title,
 new-game and load menus are built.*

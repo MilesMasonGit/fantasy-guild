@@ -260,6 +260,7 @@ swapping a picture in for one is a small code change.
 | Stealth skill icon | 16 x 16 | NEW | a combat skill with no sprite; the shared placeholder until then. On the hero sheet the icon alone identifies a skill (brief 340) |
 | Tailor skill icon | 16 x 16 | NEW | a making skill (cloth and leather work) added 2026-11-22; the shared placeholder until then. Drop it in as `assets/skills/s_tailor.png` and the director points the skill at it |
 | Specialist skill icons | 16 x 16 | NEW, later | with the specialist skill sessions; a shared plain placeholder until then |
+| Faith skill icon | 16 x 16 | NEW (director, 2026-12-10) | Faith has no icon of its own yet; the shared placeholder until then |
 
 ## 10. Sounds (brief 380 M5)
 
@@ -303,6 +304,7 @@ transparent ground unless noted, so the game can tint them.
 | Nav: Settings (cog) | Nav bubble on the red orb | 24 / 36 / 48 px | 12 × 12 | **NEW** |
 | Settings tabs: Display (screen), Game (floppy disk), Audio (speaker), Dev tools (wrench) | Settings, beside each tab's word (dark on the gold open tab) | 16 px | 8 × 8 each | **NEW** |
 | XP sparkles | A reward row that gives XP, in the Atlas drawer and the Guild Hall's effects list | 20 px | 10 × 10 | **NEW**, low priority (gold) |
+| Magnifying glass | The level-up bubble (brief 1210) | 16 px | 8 × 8 | **NEW** (director, 2026-12-10) |
 
 Also line icons, but on the mat rather than the side screens (for when you get to
 them): the mat's Find button and its five kinds (magnifier 18 px; heroes, trees,
