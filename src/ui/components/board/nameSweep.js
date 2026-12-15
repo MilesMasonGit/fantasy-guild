@@ -15,17 +15,21 @@ import { PAUSED_ATTRIBUTE } from '../../drawingPause.js';
  * (`frameClock.onFrameAt`), and a twin keeps the sweep's time as the engine kept the animation's:
  * a Web Animation with the same timing and no target, played (or paused) when the name appears,
  * paused when the body takes `data-paused` and played when it loses it, so its start time is the
- * one the CSS animation had. In a frame within {@link NAME_SWEEP_EDGE_MS} of a step's edge the twin
- * is read, so the engine's own sums decide the edge as they decided it for the CSS (at 165 Hz a
- * frame lands on an edge every 400 ms). Read, the twin runs for that frame only, then is let go,
- * so it asks for no frames of its own.
+ * one the CSS animation had. In a frame on a step's edge (within {@link NAME_SWEEP_EDGE_MS}) the twin
+ * is read, so the engine's own sums decide the edge as they decided it for the CSS: frame times come
+ * in tenths of a millisecond, so at 165 Hz a frame lands exactly on an edge every 400 ms, and there
+ * the plain sum here and the engine's differ by rounding about half the time. Read, the twin runs
+ * for that frame only, then is let go, so it asks for no frames of its own; each read costs a frame.
  */
 
 export const NAME_SWEEP_STEPS = 42;
 export const NAME_SWEEP_LOOP_MS = 5600;
 export const NAME_SWEEP_STEP_PX = 2;
-/** Within this of a step's edge (ms) the twin decides: more than the page's clocks are rounded by. */
-export const NAME_SWEEP_EDGE_MS = 0.25;
+/**
+ * Within this of a step's edge (ms) the twin decides. Measured in the browser: the plain sum and
+ * the engine's disagree only within 1e-11 ms of an edge (rounding), never 0.01 ms or more from one.
+ */
+export const NAME_SWEEP_EDGE_MS = 0.001;
 export const NAME_SWEEP_PROPERTY = '--name-sweep';
 
 const STEP_MS = NAME_SWEEP_LOOP_MS / NAME_SWEEP_STEPS;
