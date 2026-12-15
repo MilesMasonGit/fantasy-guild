@@ -293,8 +293,6 @@ export const DEFAULT_GLOBALS = {
   simDials: DEFAULT_DIALS,
 
   // ⚠️ The flat dials below are shown on the Settings screen; nothing else reads them.
-  rawCommodityBaseValue: 1.0,
-
   gphTargets: {
     1: 1200,
     11: 1400,
@@ -307,14 +305,6 @@ export const DEFAULT_GLOBALS = {
     41: 25000,
     71: 440000,
   },
-
-  mapTargetROI: 20.0,
-  passiveVelocityRatio: 0.25,
-  craftMarkupBase: 0.05,
-  craftMarkupTierRate: 0.01,
-  velocityTolerance: 0.05,
-  unlimitedLifetimeHours: 16.0,
-  mapBurstSellRatio: 0.50,
 
   sellModifiers: {
     Material: -0.30,

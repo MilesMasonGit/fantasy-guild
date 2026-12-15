@@ -321,5 +321,17 @@ describe('The dial store', () => {
             const blob = { mapTargetROI: 12 };
             expect(options.migrate(blob, 1)).toBe(blob);
         });
+
+        it('loads a stored blob still holding the flat dials the Settings screen no longer shows', () => {
+            const RETIRED = ['rawCommodityBaseValue', 'mapTargetROI', 'passiveVelocityRatio', 'craftMarkupBase',
+                'craftMarkupTierRate', 'velocityTolerance', 'unlimitedLifetimeHours', 'mapBurstSellRatio'];
+            for (const key of RETIRED) expect(key in useGlobalStore.getState()).toBe(false);
+            const stored = Object.fromEntries(RETIRED.map(key => [key, 3]));
+            stored.gphTargets = { 1: 999 };
+            const merged = options.merge(options.migrate(stored, 1), useGlobalStore.getState());
+            expect(merged.simDials).toEqual(DEFAULT_DIALS);
+            expect(merged.gphTargets).toEqual({ 1: 999 });
+            expect(() => useEntityStore.getState().recalculateEconomy(merged)).not.toThrow();
+        });
     });
 });
