@@ -26,7 +26,7 @@ here.
 - **Before closing a batch**: the merge gate in
   [`docs/reference/TESTING.md`](TESTING.md) (tests, bench, cycles).
 
-**Next free number: T-1041**
+**Next free number: T-1044**
 
 ---
 
@@ -414,6 +414,9 @@ The findings' full write-ups are in `docs/active/review/D1_the_mat.md` to `D4_sc
 | T-1038 | P2 | open | *For: director.* **A busy mat still works the main thread while minimised**: 4 to 34 main-thread frames a second with 0 animation frames, so something other than the clocks drives it. Find it and stop it while hidden. Predates 2026-12-14. | director 2026-12-14 |
 | T-1039 | P3 | open | *For: director.* **The save audit misses two fields**: `ContentAudit.auditSaveContent` scans neither `progress.starterTools` nor `board.spotClocks` for ids the data no longer has; a deleted (not renamed) fishing spot kind leaves an orphan clock. Pairs with T-1033. | director 2026-12-14 |
 | T-1040 | P3 | open (brief 1250, at the first ship build) | *For: director.* **Confirm the ship build's feature reaches cargo**: in the first real ship build, check the cargo line in the build log shows `tauri.ship.conf.json`'s `features: [ship]` (T-1036 depends on it). | director 2026-12-14 |
+| T-1041 | P3 | open | *For: director.* **Notification stubs still animate while minimised** (`gi-stub-in`, `ui-shine-sweep`), about 20 frames a second each. Pause them with the rest of the drawing. | director 2026-12-14 |
+| T-1042 | P4 | open | *For: director.* **The work bars show a 1 px catch-up sliver on restore** from minimise (predates 2026-12-14). Set the fill at once on restore. | director 2026-12-14 |
+| T-1043 | P3 | open | *For: director.* **The save check misses the collection's maps** keyed by item or Token id (discoveries, counts, Tokens had or built) for ids that no longer exist. Pairs with T-1039. | director 2026-12-14 |
 | T-946 | P2 | open (brief 1210) | *For: director.* **One hover at a time, and it only moves with the cursor** (owner 2026-12-09): when loot lies over a Token (or any two hoverable things overlap), only the top one shows its hover; and the hover target changes **only when the cursor moves**, so a hero idling across a hovered Token doesn't steal the hover. | owner 2026-12-09 (feedback) |
 | T-929 | P2 | open (brief 1190) | *For: director.* **While you were away: the layout**: three columns, with level-ups and fights in their own column in the centre; level-ups grouped under a subheader per hero who levelled. | owner 2026-12-09 (feedback batch) |
 | T-930 | P2 | open (brief 1190) | *For: director.* **While you were away: time away**: read '24H', not '1D 0H' (no '0H'); a ring that fills with the time accumulated. | owner 2026-12-09 (feedback batch) |
