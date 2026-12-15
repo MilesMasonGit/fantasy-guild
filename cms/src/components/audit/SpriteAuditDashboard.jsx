@@ -3,6 +3,16 @@ import { useEntityStore } from '../../stores/useEntityStore';
 import { AlertCircle, Image, RefreshCw, Layers, Copy, Check } from 'lucide-react';
 import SpriteRenamesCard from './SpriteRenamesCard';
 
+async function requestSpriteAudit(entities) {
+  const res = await fetch('/api/sprite-audit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(entities)
+  });
+  if (!res.ok) throw new Error('Failed to fetch sprite audit results');
+  return res.json();
+}
+
 export default function SpriteAuditDashboard() {
   const items = useEntityStore((s) => s.items);
   const tasks = useEntityStore((s) => s.tasks);
@@ -15,27 +25,18 @@ export default function SpriteAuditDashboard() {
   const [, setError] = useState('');
   const [copiedId, setCopiedId] = useState(null);
 
-  const runAudit = async () => {
+  // An edit to any audited list marks the audit as loading again while rendering; the effect runs it.
+  const [auditedFor, setAuditedFor] = useState({ items, tasks, enemies, areas });
+  if (auditedFor.items !== items || auditedFor.tasks !== tasks || auditedFor.enemies !== enemies || auditedFor.areas !== areas) {
+    setAuditedFor({ items, tasks, enemies, areas });
     setLoading(true);
     setError('');
-    try {
-      const res = await fetch('/api/sprite-audit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items, tasks, enemies, areas })
-      });
-      if (!res.ok) throw new Error('Failed to fetch sprite audit results');
-      const data = await res.json();
-      setAuditData(data);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  };
+  }
 
   useEffect(() => {
-    runAudit();
+    requestSpriteAudit({ items, tasks, enemies, areas })
+      .then(setAuditData, (err) => setError(err.message))
+      .finally(() => setLoading(false));
   }, [items, tasks, enemies, areas]);
 
   const copyPromptText = (entityName, type) => {
