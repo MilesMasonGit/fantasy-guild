@@ -15,23 +15,33 @@ import { registerEffects, getEffect } from '../config/registries/effectRegistry.
  * never move with the shipped data.
  */
 
-const OLD = { item: 'fixture_r2_oak_wood', token: 'fixture_r2_wolf', effect: 'fixture_r2_slow', den: 'fixture_r2_den' };
-const NEW = { item: 'fixture_r2_oak_logs', token: 'fixture_r2_grey_wolf', effect: 'fixture_r2_haste', den: 'fixture_r2_wolf_den' };
+const OLD = {
+    item: 'fixture_r2_oak_wood', token: 'fixture_r2_wolf', effect: 'fixture_r2_slow', den: 'fixture_r2_den',
+    tool: 'fixture_r2_tin_sickle', spot: 'fixture_r2_eddy'
+};
+const NEW = {
+    item: 'fixture_r2_oak_logs', token: 'fixture_r2_grey_wolf', effect: 'fixture_r2_haste', den: 'fixture_r2_wolf_den',
+    tool: 'fixture_r2_copper_sickle', spot: 'fixture_r2_whirlpool'
+};
 const OTHER_ITEM = 'fixture_r2_copper';
+/** A spot kind's clock under an id with no rename: left where it is. */
+const STILL_SPOT = 'fixture_r2_still_pool';
 
 registerItems({
     [NEW.item]: { id: NEW.item, name: 'R2 Oak Logs', type: 'material', stackable: true, tags: [] },
-    [OTHER_ITEM]: { id: OTHER_ITEM, name: 'R2 Copper', type: 'material', stackable: true, tags: [] }
+    [OTHER_ITEM]: { id: OTHER_ITEM, name: 'R2 Copper', type: 'material', stackable: true, tags: [] },
+    [NEW.tool]: { id: NEW.tool, name: 'R2 Copper Sickle', type: 'tool', equipSlot: 'hand', stackable: true, tags: [], tool: { kind: 'sickle', tier: 1, starter: true } }
 });
 registerTokenTypes({
     [NEW.token]: { id: NEW.token, name: 'R2 Grey Wolf', tokenType: 'enemy', uses: null, enemy: { level: 1, style: 'melee' } },
-    [NEW.den]: { id: NEW.den, name: 'R2 Wolf Den', tokenType: 'spawner', uses: null }
+    [NEW.den]: { id: NEW.den, name: 'R2 Wolf Den', tokenType: 'spawner', uses: null },
+    [NEW.spot]: { id: NEW.spot, name: 'R2 Whirlpool', tokenType: 'resource', uses: null }
 });
 registerEffects({ [NEW.effect]: { id: NEW.effect, name: 'R2 Haste', statements: [] } });
 
 const TABLE = {
-    items: { [OLD.item]: NEW.item },
-    tokens: { [OLD.token]: NEW.token, [OLD.den]: NEW.den },
+    items: { [OLD.item]: NEW.item, [OLD.tool]: NEW.tool },
+    tokens: { [OLD.token]: NEW.token, [OLD.den]: NEW.den, [OLD.spot]: NEW.spot },
     effects: { [OLD.effect]: NEW.effect }
 };
 
@@ -66,13 +76,16 @@ function oldSave() {
         { id: 'sprite_1', kind: 'item', refId: OLD.item, quantity: 7, x: 1, y: 2 },
         { id: 'sprite_2', kind: 'gold', refId: OLD.item, quantity: 1, x: 3, y: 4 }
     ];
+    state.board.spotClocks = { [OLD.spot]: { ms: 1500, waitMs: 9000 }, [STILL_SPOT]: { ms: 10, waitMs: 20 } };
+    state.progress.starterTools = [OTHER_ITEM, OLD.tool];
     state.atlas.regions = {
         region_1: { id: 'region_1', kind: 'starter', board: null },
         region_2: {
             id: 'region_2', kind: 'settled', cellId: '1,0',
             board: {
                 tokens: { tok_9: { id: 'tok_9', typeId: OLD.token, x: 5, y: 5, placedAt: 0 } },
-                sprites: [{ id: 'sprite_9', kind: 'item', refId: OLD.item, quantity: 2 }]
+                sprites: [{ id: 'sprite_9', kind: 'item', refId: OLD.item, quantity: 2 }],
+                spotClocks: { [OLD.spot]: { ms: 200, waitMs: 4000 } }
             }
         }
     };
@@ -106,12 +119,14 @@ afterEach(() => resetRenamesForTests());
 
 describe('the fixture means what it says', () => {
     it('the old ids are gone from the data and the new ones are there', () => {
-        for (const id of [OLD.item]) expect(getItem(id)).toBeNull();
-        for (const id of [OLD.token, OLD.den]) expect(getTokenType(id)).toBeNull();
+        for (const id of [OLD.item, OLD.tool]) expect(getItem(id)).toBeNull();
+        for (const id of [OLD.token, OLD.den, OLD.spot, STILL_SPOT]) expect(getTokenType(id)).toBeNull();
         expect(getEffect(OLD.effect)).toBeNull();
         expect(getItem(NEW.item)).not.toBeNull();
+        expect(getItem(NEW.tool)).not.toBeNull();
         expect(getTokenType(NEW.token)).not.toBeNull();
         expect(getTokenType(NEW.den)).not.toBeNull();
+        expect(getTokenType(NEW.spot)).not.toBeNull();
         expect(getEffect(NEW.effect)).not.toBeNull();
     });
 });
@@ -153,6 +168,16 @@ describe('a renamed id is followed everywhere a save holds it', () => {
         expect(board.tokens.tok_9.typeId).toBe(NEW.token);
         expect(board.sprites[0].refId).toBe(NEW.item);
         expect(s.atlas.regions.region_1.board).toBeNull();
+    });
+
+    it('a fishing spot kind\'s clock, on the live mat and on every other Region\'s, in its place, with no clock left under the old id', () => {
+        expect(s.board.spotClocks).toEqual({ [NEW.spot]: { ms: 1500, waitMs: 9000 }, [STILL_SPOT]: { ms: 10, waitMs: 20 } });
+        expect(Object.keys(s.board.spotClocks)).toEqual([NEW.spot, STILL_SPOT]);
+        expect(s.atlas.regions.region_2.board.spotClocks).toEqual({ [NEW.spot]: { ms: 200, waitMs: 4000 } });
+    });
+
+    it('the starter tools the guild was given', () => {
+        expect(s.progress.starterTools).toEqual([OTHER_ITEM, NEW.tool]);
     });
 
     it('the world map\'s places: origins, camps, a wild focus and the price', () => {
@@ -210,6 +235,39 @@ describe('where an old and a new id meet, the two are joined', () => {
         expect(s.collection.itemLifetimeCounts).toEqual({ [NEW.item]: 920 });
         expect(s.collection.discoveredItems).toEqual({ [NEW.item]: true });
         expect(s.ui.pinnedStubs).toEqual([{ itemId: NEW.item, added: 7, removed: 1 }]);
+    });
+
+    it('a starter tool given under both names is listed once; a spot kind\'s clock under the new name wins, as the tab it is filed in does', () => {
+        const save = oldSave();
+        save.progress.starterTools = [NEW.tool, OTHER_ITEM, OLD.tool];
+        save.board.spotClocks = { [OLD.spot]: { ms: 1500, waitMs: 9000 }, [NEW.spot]: { ms: 40, waitMs: 7000 } };
+        save.atlas.regions.region_2.board.spotClocks = { [NEW.spot]: { ms: 5, waitMs: 6000 }, [OLD.spot]: { ms: 200, waitMs: 4000 } };
+        const s = migrateState(save, GAME_VERSION);
+        expect(s.progress.starterTools).toEqual([NEW.tool, OTHER_ITEM]);
+        expect(s.board.spotClocks).toEqual({ [NEW.spot]: { ms: 40, waitMs: 7000 } });
+        expect(s.atlas.regions.region_2.board.spotClocks).toEqual({ [NEW.spot]: { ms: 5, waitMs: 6000 } });
+    });
+});
+
+describe('the two fields a save may lack, or hold in an older shape', () => {
+    it('starter tools given before the list was kept (`true`) stay so', () => {
+        const save = oldSave();
+        save.progress.starterTools = true;
+        expect(migrateState(save, GAME_VERSION).progress.starterTools).toBe(true);
+    });
+
+    it('a save with neither: the load fills them in empty, and a Region\'s board without clocks is left without', () => {
+        const save = oldSave();
+        delete save.progress.starterTools;
+        delete save.board.spotClocks;
+        delete save.atlas.regions.region_2.board.spotClocks;
+        const s = migrateState(save, GAME_VERSION);
+        expect(s.progress.starterTools).toEqual([]);
+        expect(s.board.spotClocks).toEqual({});
+        expect(s.atlas.regions.region_2.board).not.toHaveProperty('spotClocks');
+        expect(s.atlas.regions.region_2.board.tokens.tok_9.typeId).toBe(NEW.token);
+        // Followed alone, with no section to hold them at all.
+        expect(() => followRenames({ progress: null, board: { tokens: {} }, atlas: { regions: { r: { board: { tokens: {} } } } } })).not.toThrow();
     });
 });
 
