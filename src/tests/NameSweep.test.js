@@ -216,6 +216,38 @@ describe('⭐ minimised: held where it stood, nothing asked for, and on from the
         stop();
     });
 
+    it('a twin whose start does not come back after a restore is let go; the sweep goes on from where it stood', async () => {
+        const stuck = () => {
+            const tw = engineTwin();
+            const pause = tw.pause;
+            tw.pause = (s) => { pause(s); tw.play = () => {}; };
+            return tw;
+        };
+        const el = document.createElement('span');
+        sweep(el, { twin: stuck, motion: motionQuery() });
+        frame();
+        const S = clock;
+        runFor(1000);
+        window.dispatchEvent(new CustomEvent(WINDOW_MINIMISED_EVENT, { detail: true }));
+        await flush();
+        const away = clock;
+        const held = shown(el);
+        runFor(3000);
+        window.dispatchEvent(new CustomEvent(WINDOW_MINIMISED_EVENT, { detail: false }));
+        await flush();
+        frame();
+        const firstBack = clock;                       // the sweep goes on from this frame
+        for (let i = 0; i < 5; i++) frame();
+        expect(engines[0].cancelled).toBe(true);
+        expect(held).not.toBe('');
+        let wrong = 0;
+        for (let i = 0; i < 500; i++) {
+            frame();
+            if (!px(cssStep(clock - firstBack + (away - S), 0)).includes(shown(el))) wrong += 1;
+        }
+        expect(wrong).toBe(0);
+    });
+
     it('a hidden browser tab pauses the clock only: back, it steps on from the same start, as CSS does', () => {
         const el = document.createElement('span');
         const stop = sweep(el, { twin: engineTwin, motion: motionQuery() });

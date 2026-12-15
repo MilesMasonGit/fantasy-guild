@@ -94,7 +94,7 @@ export function startNameSweep(el, {
     let start = null;
     let firstFrame = null;
     let waited = 0;
-    // Without a twin: how far into the sweep it was held when minimised.
+    // How far into the sweep it was held when minimised: the start after a restore without a twin.
     let held = 0;
     let shown = 0;
     let quiet = body.hasAttribute(PAUSED_ATTRIBUTE);
@@ -167,8 +167,9 @@ export function startNameSweep(el, {
         quiet = q;
         if (!running) return;
         if (q) {
-            if (twin) twin.pause(start);
-            else if (start !== null) held = performance.now() - start;
+            // Kept with a twin too, should its start not come back after the restore.
+            if (start !== null) held = performance.now() - start;
+            twin?.pause(start);
             restartReads();
             return;
         }
