@@ -18,10 +18,11 @@
 let paused = false;
 
 /**
- * The longest wait the frame clocks leave to one timer, ms. ⚠️ On Windows the browser times a wait
- * of 32 ms or more only to the system's tick, so it fires up to 16 ms late (measured: half of them
- * over 5 ms late), a frame or two past the one it was for; a shorter wait it times to the
- * millisecond. A longer wait is a first timer to this far out, then a second.
+ * The longest wait {@link onStep} and {@link onFrameAt} leave to one timer, ms. ⚠️ On Windows the
+ * browser times a wait of 32 ms or more only to the system's tick, so it fires up to 16 ms late
+ * (measured: half of them over 5 ms late), a frame or two past the one it was for; a shorter wait
+ * it times to the millisecond. A longer wait is a first timer to this far out, then a second.
+ * {@link onDue} keeps one timer (see `scheduleDue`).
  */
 export const PRECISE_WAIT_MS = 30;
 
@@ -141,6 +142,11 @@ let dueRaf = null;
  * One timer, for the soonest due time; once it has passed, one animation frame for everyone due by
  * then. ⚠️ While that frame is pending nothing else is scheduled: a hidden tab, which runs no
  * frames, holds one callback, not a queue of them.
+ * ⚠️ One timer even for a wait over {@link PRECISE_WAIT_MS}, unlike the other clocks: a timer the
+ * system's tick holds back gathers every sprite due by then into its frame. Timed to the
+ * millisecond, sprites a few ms apart drew in frames of their own: measured on S2, 29.5 frames a
+ * second on a still mat where there were 21.3, and about 30 on the World Map where there were 21,
+ * for steps at most 9 ms late instead of up to 22.
  */
 function scheduleDue() {
     if (paused || dueRaf !== null) return;
@@ -159,7 +165,7 @@ function scheduleDue() {
         return;
     }
     dueTimerAt = at;
-    dueTimer = setTimeout(wakeDue, timerDelay(wait));
+    dueTimer = setTimeout(wakeDue, Math.ceil(wait));
 }
 
 function wakeDue() {
