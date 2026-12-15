@@ -94,22 +94,26 @@ export const useGameState = (selector = (state) => state, events = [ENGINE_EVENT
             stopWaiting ??= whenCommitsReleased(onRelease);
             return true;
         };
+        const readNow = () => {
+            const prevState = lastRef.current;
+            const next = settle(prevState, selectorRef.current(GameState));
+            if (next === prevState) return;
+            lastRef.current = next;
+            setState(next);
+        };
         const read = () => {
             if (updateQueued || heldBack()) return;
             updateQueued = true;
             queueMicrotask(() => {
                 updateQueued = false;
                 if (heldBack()) return;
-                const prevState = lastRef.current;
-                const next = settle(prevState, selectorRef.current(GameState));
-                if (next === prevState) return;
-                lastRef.current = next;
-                setState(next);
+                readNow();
             });
         };
+        // Inside the restore's catch-up commit (`commitHold.js`): read now, not in a microtask.
         const onRelease = () => {
             stopWaiting = null;
-            read();
+            readNow();
         };
         const handleStateChange = (eventData, event) => {
             if (eventFilterRef.current && !eventFilterRef.current(eventData, event)) return;

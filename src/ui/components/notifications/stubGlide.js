@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import { prefersReducedMotion } from '../board/fx/pixelSteps.js';
+import { isCatchingUp } from '../../hooks/commitHold.js';
 
 /**
  * Stubs glide to a new place instead of jumping (one above leaves, a pin or unpin, the column
@@ -8,7 +9,8 @@ import { prefersReducedMotion } from '../board/fx/pixelSteps.js';
  *
  * Per column render (at most once per store emit): one batch of reads, then writes only for the
  * stubs that moved, one forced style flush, and the browser runs the transition. Nothing is
- * touched at rest. With reduced motion the stubs just move.
+ * touched at rest. With reduced motion, or in the restored window's catch-up commit, the stubs
+ * just move.
  */
 
 /** The translate a gliding stub is at right now, in px down (0 when it is not gliding). */
@@ -57,7 +59,7 @@ export function useStubGlide(boxRef) {
             if (Math.abs(expected - top) > 0.5 && Math.abs(dy) > 0.5) moves.push([el, dy]);
         }
         last.current = { tops, scrolled, scrollTop };
-        if (!moves.length || prefersReducedMotion()) return;
+        if (!moves.length || prefersReducedMotion() || isCatchingUp()) return;
         for (const [el, dy] of moves) {
             el.dataset.stubSnap = 'true';
             el.style.translate = `0 ${dy}px`;

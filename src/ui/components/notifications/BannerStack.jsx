@@ -17,6 +17,7 @@ import { BANNER_CORNER_TOP_PX as STACK_TOP_PX } from './stubGeometry.js';
 import { MAT_TOP_BAR_PX } from '../board/MatTopBar.jsx';
 import { useLeaving, useSlides } from './bannerMotion.js';
 import { HERO_BANNER_WIDTH_PX } from './heroBannerPlace.js';
+import { heldSubscribe, isCatchingUp } from '../../hooks/commitHold.js';
 
 /**
  * The banners at the top centre, under where the mat's top bar sits: the guild's moments and
@@ -38,6 +39,12 @@ import { HERO_BANNER_WIDTH_PX } from './heroBannerPlace.js';
  */
 
 export const BANNER_WIDTH_PX = 480;
+
+/**
+ * The banners, heard only while the window is shown: minimised, nothing comes, goes or slides, and
+ * the restored window's one commit draws the banners up by then.
+ */
+export const subscribeBanners = heldSubscribe(Banners.subscribe);
 /** The sprite box: item art (32 px) at 2x, hero faces and upgrade icons (64 px) at 1x. */
 const SPRITE_PX = 64;
 /** How long a banner takes to leave once it is out of the list (`gi-banner-lift`, `gi-hero-banner-sink`). */
@@ -86,6 +93,9 @@ const BannerSprite = ({ sprite }) => {
  */
 export const Banner = memo(function Banner({ banner, variant = 'top', leaving = false, waiting = false }) {
     const hovered = useRef(false);
+    // ⚠️ Read once, as the banner is first drawn: one that came while minimised is simply up on
+    // restore, no drop and no shine, and a later draw must not start them.
+    const settled = useRef(isCatchingUp()).current;
     const problem = banner.tone === TONE.PROBLEM;
     const hero = variant === 'hero';
     useEffect(() => () => {
@@ -116,6 +126,7 @@ export const Banner = memo(function Banner({ banner, variant = 'top', leaving = 
             data-banner-hero={banner.heroId ?? undefined}
             data-banner-leaving={leaving ? 'true' : undefined}
             data-banner-waiting={waiting ? 'true' : undefined}
+            data-banner-settled={settled ? 'true' : undefined}
             className={cn(
                 hero ? 'gi-hero-banner' : 'gi-banner',
                 'block text-left cursor-pointer shrink-0',
@@ -204,7 +215,7 @@ function useWholeBanners(clipRef, boxRef, outerRef, n) {
 /** The top-centre stack. */
 export const BannerStack = memo(function BannerStack() {
     const drawn = useDrawn('notifications');
-    useSyncExternalStore(Banners.subscribe, Banners.getVersion);
+    useSyncExternalStore(subscribeBanners, Banners.getVersion);
     const outerRef = useRef(null);
     const boxRef = useRef(null);
     const clipRef = useRef(null);

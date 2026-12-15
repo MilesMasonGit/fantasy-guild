@@ -289,7 +289,7 @@ describe('⭐ the timers: the step clock times a wait under 32 ms, since Windows
         expect(log).toEqual([1111]);
     });
 
-    it('paused between the two timers: no timer, no frame; resumed, the next step on the grid', () => {
+    it('paused between the two timers: no timer, no frame; resumed, a step in the first frame, then on the grid', () => {
         const seen = spy();
         const log = [];
         stepSub((now) => log.push(now));
@@ -299,9 +299,11 @@ describe('⭐ the timers: the step clock times a wait under 32 ms, since Windows
         for (let i = 0; i < 300; i++) frame(1);
         expect(log).toEqual([]);
         setDrawingPaused(false);
-        for (let i = 0; i < 1000 && !log.length; i++) frame(1);
-        expect(log).toEqual([1400]);
-        expect(seen.frames).toBe(1);
+        frame(1);
+        expect(log).toEqual([1381]);
+        for (let i = 0; i < 1000 && log.length < 2; i++) frame(1);
+        expect(log).toEqual([1381, 1400]);
+        expect(seen.frames).toBe(2);
     });
 });
 

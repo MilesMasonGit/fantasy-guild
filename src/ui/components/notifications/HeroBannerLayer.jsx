@@ -2,10 +2,13 @@ import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExt
 import * as Banners from '../../../systems/notifications/banners.js';
 import { useDrawn } from '../../dev/perf/drawSwitches.js';
 import { t } from '../../../i18n/index.js';
-import { Banner, LEAVE_MS } from './BannerStack.jsx';
+import { Banner, LEAVE_MS, subscribeBanners } from './BannerStack.jsx';
 import { useLeaving, useSlides } from './bannerMotion.js';
 import { placeHeroColumns, samePlaces, HERO_BANNER_WIDTH_PX, HERO_BANNER_GAP_PX } from './heroBannerPlace.js';
 import { subscribeHeroBarBubbles, heroBarBubblesVersion } from '../dock/heroBarBubbles.js';
+import { heldSubscribe } from '../../hooks/commitHold.js';
+
+const subscribeBubbles = heldSubscribe(subscribeHeroBarBubbles);
 
 /**
  * The banners about a hero, over the mat: each rises from under that hero's figure in the hero bar
@@ -84,9 +87,9 @@ const HeroColumn = ({ heroId, items, place }) => {
 
 export const HeroBannerLayer = memo(function HeroBannerLayer() {
     const drawn = useDrawn('notifications');
-    useSyncExternalStore(Banners.subscribe, Banners.getVersion);
+    useSyncExternalStore(subscribeBanners, Banners.getVersion);
     // A bubble on the bar coming or going moves where a hero's things end.
-    useSyncExternalStore(subscribeHeroBarBubbles, heroBarBubblesVersion);
+    useSyncExternalStore(subscribeBubbles, heroBarBubblesVersion);
     const { heroes } = Banners.getView();
     const list = useMemo(() => columnsOf(heroes), [heroes]);
     const items = useLeaving(list, LEAVE_MS);

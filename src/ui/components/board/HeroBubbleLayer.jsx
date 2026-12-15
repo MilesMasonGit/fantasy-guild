@@ -22,6 +22,7 @@ import { SPEECH_TONE } from './speechTone.js';
 import { plateUnit } from './matMarks.js';
 import { subscribeHints, hintsShowing } from './dragHints.js';
 import { onPoll } from './frameClock.js';
+import { areCommitsHeld, isCatchingUp, whenCommitsReleased } from '../../hooks/commitHold.js';
 import { t as tr } from '../../../i18n/index.js';
 
 /** How often lines are re-read and expired ones cleared. */
@@ -179,7 +180,17 @@ export const HeroBubbleLayer = ({ heroes }) => {
     const following = anchored.some(a => a.live);
     useLayoutEffect(() => {
         if (!following) return undefined;
-        return EventBus.subscribe(BOARD_EVENTS.HEROES_WALKED, () => setNow(Date.now()), UI_LISTENER);
+        let stopWaiting = null;
+        const off = EventBus.subscribe(BOARD_EVENTS.HEROES_WALKED, () => {
+            // ⚠️ Minimised, no step is drawn (each step's glide is a transition, drawn every
+            // frame); on restore the stack stands over its hero at once (`commitHold.js`).
+            if (areCommitsHeld()) {
+                stopWaiting ??= whenCommitsReleased(() => { stopWaiting = null; setNow(Date.now()); });
+                return;
+            }
+            setNow(Date.now());
+        }, UI_LISTENER);
+        return () => { off(); stopWaiting?.(); };
     }, [following]);
     const offsets = layoutStacks(
         anchored.map(a => ({ id: a.h.heroId, x: a.x, y: a.y, ...(sizesRef.current.get(a.h.heroId) || guessSize(a.stack, a.floats, artUnit)) })),
@@ -192,7 +203,8 @@ export const HeroBubbleLayer = ({ heroes }) => {
     const drawnAtRef = useRef(new Map());   // heroId → { x, y, glide } as last drawn
     const pxPerUnit = (fit || 1) * (globalThis.devicePixelRatio || 1);
     const glideOf = (h, x, y) => {
-        if (!h.moving) return 'none';
+        // Minimised, or drawn by the restore: placed, not glided (a glide is drawn every frame).
+        if (!h.moving || areCommitsHeld() || isCatchingUp()) return 'none';
         const was = drawnAtRef.current.get(h.heroId);
         if (!was) return 'none';
         if (was.x === x && was.y === y) return was.glide;

@@ -149,12 +149,19 @@ export function useTokenState(id, selector, routesOf) {
     const queued = useRef(false);
     const stopWaiting = useRef(null);
     const refresh = useCallback(() => {
-        // Minimised: read nothing now, once on restore (`commitHold.js`).
+        const readNow = () => {
+            // Unchanged parts keep their identity (`shareEqual`), as `useGameState`'s do.
+            const next = shareEqual(lastRef.current, live.current());
+            if (next === lastRef.current) return;
+            lastRef.current = next;
+            setState(next);
+        };
+        // Minimised: read nothing now; on restore, at once, inside the catch-up commit (`commitHold.js`).
         const heldBack = () => {
             if (!areCommitsHeld()) return false;
             stopWaiting.current ??= whenCommitsReleased(() => {
                 stopWaiting.current = null;
-                refresh();
+                readNow();
             });
             return true;
         };
@@ -163,11 +170,7 @@ export function useTokenState(id, selector, routesOf) {
         queueMicrotask(() => {
             queued.current = false;
             if (heldBack()) return;
-            // Unchanged parts keep their identity (`shareEqual`), as `useGameState`'s do.
-            const next = shareEqual(lastRef.current, live.current());
-            if (next === lastRef.current) return;
-            lastRef.current = next;
-            setState(next);
+            readNow();
         });
     }, []);
 

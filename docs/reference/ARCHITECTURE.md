@@ -590,19 +590,30 @@ number `marginsOn`.
 desktop app's `fg-window-minimised` event (sent from `src-tauri/src/lib.rs:56`, because
 WebView2 is never told it is minimised). It calls `setDrawingPaused`
 (`frameClock.js`), which stops the four frame clocks (`onFrame`, `onStep`, `onDue`, `onFrameAt`) and the
-poll clock (`onPoll`). On resume each frame clock draws one frame, not the missed ones, and every
-poller runs once at once, so the readouts are current.
+poll clock (`onPoll`). On resume each frame clock draws one frame, not the missed ones (the step
+clock's in the first frame, then on its grid), and every poller runs once at once, so the readouts
+are current.
 Under the minimise event only (not a hidden tab), `drawingPause.js` also puts `data-paused` on the
 body, where a rule in `tailwind.css` pauses every looping CSS animation (`MinimisedQuiet.test.js`
 refuses a looping animation without its paused twin) and holds the names' sweep where it stands
 (`nameSweep.js` watches the attribute), and holds the stores' commits
 (`src/ui/hooks/commitHold.js`): `useGameState` and `useTokenState` read nothing on their events
-while held, and each store that heard one reads once on restore, all in one React commit. Stores on
-`useSyncExternalStore` (fight panel, item stubs, bubbles, speech columns) and components that
+while held, and on restore each store that heard one reads at once and React draws them all in one
+commit inside the restore itself (`flushSync`), so the first restored frame is current. That commit
+is the catch-up (`isCatchingUp()`): what it draws is drawn settled. The item stubs, the top banners
+and the heroes' banners subscribe through `heldSubscribe` and so draw nothing while minimised; a stub
+or banner first drawn in the catch-up has no slide-in, drop or shine, a stub that moved does not
+glide, and a banner that went meanwhile is not drawn lifting away (`MinimisedNotifications.test.js`).
+A hero's health bar (`VitalBar`) is drawn at its value in the catch-up, not eased there, and the step
+clock draws a step in the first resumed frame, so the work bars are current in it
+(`RestoredBars.test.js`). Other stores on `useSyncExternalStore` (fight panel, bubbles, speech columns) and components that
 `setState` from their own `EventBus` listeners are not held. The walk followers (`MatHero`'s
 `useHeroFollow`, `MatToken`'s `useWalkerFollow`), which write a walker's place and glide straight
 into its box on each step, write nothing while held (a glide is a CSS transition, drawn every frame)
-and, on restore, write the place once without a glide (`MinimisedWalkers.test.js`).
+and, on restore, write the place once without a glide (`MinimisedWalkers.test.js`). So does the
+speech over a walking hero (`HeroBubbleLayer`): it draws no step while held, is placed without a
+glide if drawn for anything else, and stands over its hero in the catch-up
+(`MinimisedSpeechStack.test.js`).
 
 **The poll clock** (`onPoll(fn, everyMs)`): one `setTimeout` for whichever poller is due soonest,
 no animation frame; due times fall on a grid of each period (`Date.now()`), so pollers of one

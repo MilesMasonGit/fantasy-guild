@@ -2,11 +2,14 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { prefersReducedMotion } from '../board/fx/pixelSteps.js';
 import { SETTLE } from '../../hooks/useCameraGlide.js';
 import { animateFx, whenOver } from '../board/fx/oneShot.js';
+import { isCatchingUp } from '../../hooks/commitHold.js';
 
 /**
  * How the banners move, for the top-centre stack and the hero columns alike: a banner that left
  * the list is still drawn while it leaves ({@link useLeaving}), and the banners that stay slide to
- * their new places ({@link useSlides}) instead of jumping.
+ * their new places ({@link useSlides}) instead of jumping. In the restored window's catch-up commit
+ * (`commitHold.js`) neither: what left while minimised is simply gone, and a slide is not drawn while
+ * drawing is still paused (`animateFx`).
  */
 
 /** How long a banner takes to slide to its new place in a stack. */
@@ -118,7 +121,7 @@ export function useLeaving(list, ms) {
         const before = last.current;
         last.current = list;
         const next = new Map([...ghosts].filter(([id]) => !ids.has(id)));
-        if (!prefersReducedMotion()) {
+        if (!prefersReducedMotion() && !isCatchingUp()) {
             before.forEach((b, index) => {
                 if (ids.has(b.id) || next.has(b.id)) return;
                 next.set(b.id, { banner: b, index });
