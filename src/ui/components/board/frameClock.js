@@ -139,7 +139,7 @@ let dueTimerAt = Infinity;
 let dueRaf = null;
 
 /**
- * One timer, for the soonest due time; once it has passed, one animation frame for everyone due by
+ * One timer, for the soonest due time; when it fires, one animation frame for everyone due by
  * then. ⚠️ While that frame is pending nothing else is scheduled: a hidden tab, which runs no
  * frames, holds one callback, not a queue of them.
  * ⚠️ One timer even for a wait over {@link PRECISE_WAIT_MS}, unlike the other clocks: a timer the
@@ -156,22 +156,17 @@ function scheduleDue() {
         if (dueTimerAt === at) return;
         clearTimeout(dueTimer);
         dueTimer = null;
-        dueTimerAt = Infinity;
-    }
-    if (at === Infinity) return;
-    const wait = at - performance.now();
-    if (wait <= 0) {
-        dueRaf = requestAnimationFrame(runDue);
-        return;
     }
     dueTimerAt = at;
-    dueTimer = setTimeout(wakeDue, Math.ceil(wait));
+    if (at === Infinity) return;
+    // Rounded up: a timeout is whole milliseconds, and one that fired early would find nobody due.
+    dueTimer = setTimeout(wakeDue, Math.max(0, Math.ceil(at - performance.now())));
 }
 
 function wakeDue() {
     dueTimer = null;
     dueTimerAt = Infinity;
-    scheduleDue();
+    dueRaf = requestAnimationFrame(runDue);
 }
 
 function runDue() {

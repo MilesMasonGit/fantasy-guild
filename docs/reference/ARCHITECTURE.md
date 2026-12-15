@@ -505,7 +505,9 @@ runs at rest. A worked Token and its hero have no outline of their own any more 
   strike chips, pose pulses), `onFrameAt` (each subscriber in the first frame whose own time
   reaches its due time, asking for frames from 6 ms before: the names' rainbow sweep,
   `nameSweep.js`, which steps in the very frames the CSS animation it replaced did, its start and
-  its edge frames kept by a Web Animation with no target).
+  its edge frames kept by a Web Animation with no target). `onStep` and `onFrameAt` set a wait
+  over 30 ms as two timers, as Windows times a longer one only to its 16 ms tick; `onDue` keeps
+  one, whose late tick gathers sprites a few ms apart into one frame.
   `onFrame` (every frame, unsubscribed once nothing moves): while a ring grows or shrinks (`growRing.js`'s reach ring,
   `TaskRings`), a pop placed in the next frame (`fx/popPlace.js`), the level-up flash
   (`LevelUpFlashLayer.jsx`) and the order drag line (`OrderDragLine.jsx`).
