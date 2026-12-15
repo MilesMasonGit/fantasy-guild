@@ -271,6 +271,7 @@ export function tick(delta, random = Math.random) {
     const board = GameState.state?.board;
     if (!board || !GroundRules.groundHere().hasWater) return;
     const biomes = GroundRules.regionBiomes();
+    // ⚠️ An older save's Region board comes back as it was frozen, possibly without the clocks.
     let clocks = board.spotClocks && typeof board.spotClocks === 'object' ? board.spotClocks : null;
     const raisers = raisersNow();
     for (const { typeId, spot } of arriving) {

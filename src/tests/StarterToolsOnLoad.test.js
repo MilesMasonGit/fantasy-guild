@@ -126,7 +126,8 @@ describe('a save from before tools were gear', () => {
     it('loaded before the content has starter tools, it is not marked, so it gets them once they exist', async () => {
         writeOldSlot();
         await load();
-        expect(GameState.state.progress.starterTools).toBeUndefined();
+        // The empty list a load fills in names no starter, as a save without one did.
+        expect(GameState.state.progress.starterTools).toEqual([]);
         SaveManager.save(false);
 
         registerItems(STARTERS);

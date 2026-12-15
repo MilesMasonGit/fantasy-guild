@@ -9,6 +9,7 @@ import * as BoardState from '../systems/board/BoardState.js';
 import * as BoardCombat from '../systems/board/BoardCombat.js';
 import * as SpawnerSystem from '../systems/board/SpawnerSystem.js';
 import * as Groves from '../systems/board/Groves.js';
+import * as GroundRules from '../systems/board/GroundRules.js';
 import { openPlace, openingIdPrefix, OPENING_MS } from '../systems/board/FirstOpening.js';
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import { getCoins } from '../systems/inventory/Coins.js';
@@ -88,6 +89,13 @@ const cellsOfRings = (...rings) => world().cells.filter(c => rings.includes(c.ri
 const defOf = (t) => getTokenType(t.typeId);
 const spawnersHere = () => BoardState.tokens().filter(t => SpawnerSystem.isSpawner(defOf(t)));
 
+/** Whether the Fishing Spot arrives on this mat by itself: it has water, in a biome the spot lists (any when none). */
+function fishingSpotArrivesHere() {
+    const { biomes } = spotOf(getTokenType('token_fishing_spot'));
+    const here = GroundRules.regionBiomes();
+    return GroundRules.waterCells().length > 0 && (!biomes.length || biomes.some(b => here.includes(b)));
+}
+
 /** Write cell `id`'s place for free (as the QA panel's scenes do); the guild stays home. */
 function write(id) {
     const cell = world().cells.find(c => c.id === id);
@@ -147,7 +155,7 @@ describe('⭐ a new place opens grown, the first time the guild arrives', () => 
                 expect(SpawnerSystem.familyOf(owner.typeId)).toContain(t.typeId);
                 if (!isEnemyDef(def)) expect(Groves.isGroveType(owner.typeId), t.typeId).toBe(true);
             }
-            if (GameState.state.board.spotClocks) {
+            if (fishingSpotArrivesHere()) {
                 const spots = BoardState.tokens().filter(t => t.typeId === 'token_fishing_spot');
                 expect(spots.length, cell.id).toBe(spotOf(getTokenType('token_fishing_spot')).most);
                 spotsChecked++;
