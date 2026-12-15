@@ -393,8 +393,8 @@ function resumePolls() {
 /**
  * Stop every clock asking for frames (`true`), or start them again (`false`). Paused, whatever
  * is pending is cancelled and nothing is scheduled; subscribing and unsubscribing still work.
- * Resumed, each clock asks for one frame: {@link onFrame}'s subscribers run in it, a step falls
- * on the next {@link STEP_MS} as usual, and every {@link onDue} and {@link onFrameAt} subscriber due
+ * Resumed, each clock asks for one frame: {@link onFrame}'s subscribers run in it, a step is drawn
+ * in it (then on the grid of {@link STEP_MS} as usual), and every {@link onDue} and {@link onFrameAt} subscriber due
  * by then is called once in it, so the window coming back draws one frame, not the ones it missed; every
  * {@link onPoll} subscriber is called once at once, so the readouts are current.
  * ⚠️ Only drawing: the game's tick (`GameLoop`) is a timer of its own and keeps running.
@@ -418,7 +418,9 @@ export function setDrawingPaused(on) {
         return;
     }
     if (subs.size && raf === null) raf = requestAnimationFrame(run);
-    scheduleStep();
+    // ⚠️ Now, not the next step on the grid: the work bars filled on while nothing was drawn, and
+    // the restored window's first frame must show where they are.
+    scheduleStep(performance.now());
     scheduleDue();
     scheduleAt();
     resumePolls();

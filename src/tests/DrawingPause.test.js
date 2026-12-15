@@ -135,7 +135,7 @@ describe('⭐ onFrame stops while hidden and resumes without a burst', () => {
 });
 
 describe('⭐ onStep stops while hidden and resumes with one step', () => {
-    it('no step for 2 s hidden; the first step after is one call, not the twenty missed', () => {
+    it('no step for 2 s hidden; shown, one step in the first frame, not the twenty missed, then on the grid', () => {
         const calls = [];
         stepSub((now) => calls.push(now));
         frames(1000);
@@ -148,10 +148,13 @@ describe('⭐ onStep stops while hidden and resumes with one step', () => {
         expect(calls.length).toBe(before);
 
         setHidden(false);
-        frames(100);
+        frame();
         expect(calls.length).toBe(before + 1);
+        expect(calls.at(-1)).toBe(clock);
+        frames(100);
+        expect(calls.length).toBe(before + 2);
         frames(1000);
-        expect(calls.length).toBeLessThanOrEqual(before + 11);
+        expect(calls.length).toBeLessThanOrEqual(before + 12);
     });
 });
 
