@@ -610,7 +610,10 @@ clock draws a step in the first resumed frame, so the work bars are current in i
 `setState` from their own `EventBus` listeners are not held. The walk followers (`MatHero`'s
 `useHeroFollow`, `MatToken`'s `useWalkerFollow`), which write a walker's place and glide straight
 into its box on each step, write nothing while held (a glide is a CSS transition, drawn every frame)
-and, on restore, write the place once without a glide (`MinimisedWalkers.test.js`).
+and, on restore, write the place once without a glide (`MinimisedWalkers.test.js`). So does the
+speech over a walking hero (`HeroBubbleLayer`): it draws no step while held, is placed without a
+glide if drawn for anything else, and stands over its hero in the catch-up
+(`MinimisedSpeechStack.test.js`).
 
 **The poll clock** (`onPoll(fn, everyMs)`): one `setTimeout` for whichever poller is due soonest,
 no animation frame; due times fall on a grid of each period (`Date.now()`), so pollers of one
