@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { auditSaveContent, reportSaveContent } from '../systems/core/ContentAudit.js';
 import { logger } from '../utils/Logger.js';
 import { resetMissingContentWarnings } from '../utils/missingContent.js';
+import { listRecipes } from '../config/registries/recipePoolRegistry.js';
 
 // A control item that resolves, so the tests below can prove the audit stays
 // quiet about content it recognises. `fixtures/testTokens.js` is deliberately
@@ -177,14 +178,19 @@ describe('It reports. It never repairs.', () => {
         }, {
             inventory: { items: { ghost_item: { quantity: 4 } } },
             heroes: [{ name: 'Brannor', equipment: ['ghost_blade'] }],
-            progress: { starterTools: ['ghost_sickle'] }
+            progress: { starterTools: ['ghost_sickle'] },
+            collection: {
+                discoveredItems: { ghost_found: true }, itemLifetimeCounts: { ghost_found: 9 },
+                enemyKillCounts: { token_ghost_beaten: 3 }, recipesMade: { recipe_ghost_made: true }
+            }
         });
         const before = JSON.stringify(save);
 
         const reported = reportSaveContent(save);
 
         expect(JSON.stringify(save)).toBe(before);
-        expect(reported.map(g => g.id)).toEqual(expect.arrayContaining(['ghost_sickle', 'token_ghost_spot']));
+        expect(reported.map(g => g.id)).toEqual(expect.arrayContaining(
+            ['ghost_sickle', 'token_ghost_spot', 'ghost_found', 'token_ghost_beaten', 'recipe_ghost_made']));
     });
 
     it('never throws, whatever it is handed', () => {
@@ -193,7 +199,9 @@ describe('It reports. It never repairs.', () => {
         const warnConsole = vi.spyOn(console, 'warn').mockImplementation(() => {});
         for (const junk of [undefined, null, {}, { board: null }, { board: { tray: 'nope' } },
             { heroes: 'nope' }, { inventory: { items: null } },
-            { board: { spotClocks: null } }, { board: { spotClocks: 'nope' } }, { progress: null }, { progress: { starterTools: 'nope' } }]) {
+            { board: { spotClocks: null } }, { board: { spotClocks: 'nope' } }, { progress: null }, { progress: { starterTools: 'nope' } },
+            { collection: null }, { collection: 'nope' }, { collection: [] },
+            { collection: { discoveredItems: null, tokensHad: 'nope', enemyKillCounts: ['token_x'], recipesMade: 7, cyclesByTokenType: true } }]) {
             expect(() => reportSaveContent(junk)).not.toThrow();
         }
         warnConsole.mockRestore();
@@ -290,5 +298,66 @@ describe('every place a save holds content, not only the mat the guild is on', (
         expect(text).not.toContain('start working again');
         expect(text).not.toContain('the moment the new name matches');
         expect(text).toContain('Renames made in the CMS are followed when a save loads');
+    });
+});
+
+describe('what the guild has found, made and beaten: the collection\'s records', () => {
+    const RECORDS = 'in the Encyclopedia\'s records';
+    const CYCLES = 'in the count of cycles each kind of Token has worked';
+    const realRecipe = () => listRecipes()[0].id;
+
+    it('names an item, a Token and a recipe the records still hold that no longer exist, and nothing that does', () => {
+        const ghosts = auditSaveContent(saveWith({}, {
+            collection: {
+                discoveredItems: { ghost_found: true, fixture_control_item: true },
+                itemLifetimeCounts: { ghost_found: 12, fixture_control_item: 4 },
+                discoveredEnemies: { token_ghost_enemy: true },
+                enemyKillCounts: { token_ghost_enemy: 2, token_guild_hall: 1 },
+                cyclesByTokenType: { token_ghost_node: 40 },
+                tokensHad: { token_ghost_node: true, token_guild_hall: true },
+                tokensBuilt: { token_ghost_house: 1 },
+                recipesMade: { recipe_ghost: true, [realRecipe()]: true }
+            }
+        }));
+        expect(ghosts).toEqual([
+            { kind: 'item', id: 'ghost_found', places: [RECORDS] },
+            { kind: 'Token', id: 'token_ghost_enemy', places: [RECORDS] },
+            { kind: 'Token', id: 'token_ghost_node', places: [RECORDS, CYCLES] },
+            { kind: 'Token', id: 'token_ghost_house', places: [RECORDS] },
+            { kind: 'recipe', id: 'recipe_ghost', places: [RECORDS] }
+        ]);
+    });
+
+    it('says one line for each id, however many records and places name it', () => {
+        const everywhere = Object.fromEntries(
+            ['discoveredEnemies', 'enemyKillCounts', 'cyclesByTokenType', 'tokensHad', 'tokensBuilt'].map(map => [map, { token_forest: 1 }]));
+        reportSaveContent(saveWith(mat('token_forest'), { collection: everywhere }));
+
+        const texts = ghostWarnings().map(([, text]) => text);
+        expect(texts).toHaveLength(1);
+        expect(texts[0]).toContain(
+            `The Token "token_forest" does not exist, so your saved game still holds it on the playmat, ${RECORDS} and ${CYCLES}, and it can no longer be used`);
+    });
+
+    it('a guild that found many things since deleted gets one line for each, never one for each record', () => {
+        const ids = Array.from({ length: 40 }, (_, i) => `ghost_item_${i}`);
+        const record = (value) => Object.fromEntries(ids.map(id => [id, value]));
+        reportSaveContent(saveWith({}, { collection: { discoveredItems: record(true), itemLifetimeCounts: record(5) } }));
+        expect(ghostWarnings()).toHaveLength(ids.length);
+    });
+
+    it('says a recipe in the same sentence as every other kind', () => {
+        reportSaveContent(saveWith({}, { collection: { recipesMade: { recipe_ghost: true } } }));
+        const texts = ghostWarnings().map(([, text]) => text);
+        expect(texts).toHaveLength(1);
+        expect(texts[0]).toContain(
+            `The recipe "recipe_ghost" does not exist, so your saved game still holds it ${RECORDS}, and it can no longer be used`);
+        expect(texts[0]).toContain('Nothing has been removed from your saved game');
+    });
+
+    it('reads a record only when it is a map of ids', () => {
+        expect(auditSaveContent(saveWith({}, {
+            collection: { discoveredItems: ['ghost_found'], tokensHad: 'token_forest', enemyKillCounts: null, recipesMade: 3 }
+        }))).toEqual([]);
     });
 });
