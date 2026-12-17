@@ -127,7 +127,7 @@ export function pickKindOf(pick, rate) {
  * ⚠️ The game itself lets a hero hold a drink beside any number of potions.
  */
 const DOSE_SLOT = 'dose';
-const HELD_DOSES = new Set([DOSE.DRINK, DOSE.POTION, DOSE.ELIXIR]);
+const HELD_DOSES = new Set([DOSE.DRINK, DOSE.FIGHT_DRINK, DOSE.POTION, DOSE.ELIXIR]);
 
 /** The nodes a camp hands one hero by default: the sparse layout's (`settings.layouts`). */
 const DEFAULT_CAMP_NODES = 2;

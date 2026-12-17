@@ -1,7 +1,7 @@
 import * as HeroManager from '../../../systems/hero/HeroManager.js';
 import * as BoardCombat from '../../../systems/board/BoardCombat.js';
 import * as LiveEffects from '../../../systems/effects/LiveEffects.js';
-import { isFightElixir, isPoison } from '../../../systems/hero/ConsumptionSystem.js';
+import { isFightElixir, isFightDrink, isPoison } from '../../../systems/hero/ConsumptionSystem.js';
 import { TRICK, lastStandSpent, sureCritWaits } from '../../../systems/combat/CombatTricks.js';
 import { EFFECT_TYPES } from '../../../systems/effects/constants.js';
 import { MAX_SKILL_LEVEL } from '../../../utils/XPCurve.js';
@@ -115,7 +115,7 @@ function engaged(hero) {
 }
 
 /**
- * The fight elixirs a hero has working: equipped elixirs whose effect is on them for this fight,
+ * The fight elixirs a hero has working, a drink for fights among them: equipped ones whose effect is on them for this fight,
  * or that have fights left. `left` is how many more fights each lasts after the one under way;
  * `count` is what the screen shows, the fight under way counted too: a fresh
  * dose shows 10, its last fight 1, and between fights the fights still to come.
@@ -128,7 +128,7 @@ export function activeElixirsOf(hero) {
     const inFight = engaged(hero);
     const sources = new Set((hero.effects || []).filter(e => e?.forFight && e.sourceId).map(e => e.sourceId));
     for (const { itemId, category } of getEquippedEntries(hero)) {
-        if (seen.has(itemId) || !isConsumableCategory(category) || !isFightElixir(itemId)) continue;
+        if (seen.has(itemId) || !(isConsumableCategory(category) ? isFightElixir(itemId) : category === 'drink' && isFightDrink(itemId))) continue;
         seen.add(itemId);
         const left = Math.max(0, Number(hero.elixirFights?.[itemId]) || 0);
         const item = getItem(itemId);

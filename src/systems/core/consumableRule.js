@@ -14,6 +14,10 @@ import { roundByChance, WHOLE_EPSILON } from '../../utils/RNG.js';
  *   lasts `ELIXIR_FIGHTS` fights.
  * * **A drink** (the Drink category, with a rule on a work moment) is drunk as a work cycle starts and
  *   lasts `DRINK_CYCLES` work cycles.
+ * * **A fight drink** (the Drink category, with a rule on the fight-start moment) is drunk as a fight
+ *   starts and lasts `ELIXIR_FIGHTS` fights, counted as an elixir's are; the drink stars move it as a
+ *   drink. A drink with both rules is both, each dose drunk and counted on its own moment, as a
+ *   Consumable with both is an elixir and a work potion.
  * * **A work potion** (a Consumable with a rule on a work moment) is drunk only when a cycle of its
  *   own skill starts and lasts `WORK_POTION_CYCLES` cycles of that skill.
  * * **Nothing acts by sitting in the Bank**: an always-on rule (no moment) on a food, drink or
@@ -77,18 +81,33 @@ export function workSkillMatches(when, skill) {
 
 /** How a spent item is used. */
 export const DOSE = Object.freeze({
-    ELIXIR: 'elixir', DRINK: 'drink', POTION: 'potion', POISON: 'poison', SCROLL: 'scroll', FIGHT_SCROLL: 'fight_scroll'
+    ELIXIR: 'elixir', DRINK: 'drink', FIGHT_DRINK: 'fight_drink', POTION: 'potion', POISON: 'poison',
+    SCROLL: 'scroll', FIGHT_SCROLL: 'fight_scroll'
 });
 
 /**
- * The doses the guild's drink stars (Long-lasting Brews, Strong Drink) may move: a drink's, a work
- * potion's, an elixir's. A scroll is no drink, so its length and strength stay its own.
+ * The kinds of dose the guild's drink stars (Long-lasting Brews, Strong Drink) may name: a drink's, a
+ * work potion's, an elixir's. A scroll is no drink, so its length and strength stay its own.
  */
 export const BREW_DOSES = Object.freeze([DOSE.DRINK, DOSE.POTION, DOSE.ELIXIR]);
 
+/**
+ * The kind a drink star reads dose `dose` as ({@link BREW_DOSES}), or null when no star moves it. A
+ * fight drink is a drink there: a star on drinks moves it, one on elixirs does not.
+ */
+export function brewKindOf(dose) {
+    if (dose === DOSE.FIGHT_DRINK) return DOSE.DRINK;
+    return BREW_DOSES.includes(dose) ? dose : null;
+}
+
 /** Whether the guild's drink stars may move a dose of this kind. */
 export function isBrewDose(dose) {
-    return BREW_DOSES.includes(dose);
+    return brewKindOf(dose) !== null;
+}
+
+/** Whether a dose is counted in fights (an elixir's, a fight drink's, a combat scroll's), not work cycles. */
+export function isFightDose(dose) {
+    return dose === DOSE.ELIXIR || dose === DOSE.FIGHT_DRINK || dose === DOSE.FIGHT_SCROLL;
 }
 
 /**
@@ -109,6 +128,7 @@ export function poisonAttacksOf(statements) {
 export const DOSE_LENGTH = Object.freeze({
     [DOSE.ELIXIR]: ELIXIR_FIGHTS,
     [DOSE.DRINK]: DRINK_CYCLES,
+    [DOSE.FIGHT_DRINK]: ELIXIR_FIGHTS,
     [DOSE.POTION]: WORK_POTION_CYCLES,
     [DOSE.SCROLL]: SCROLL_CYCLES,
     [DOSE.FIGHT_SCROLL]: SCROLL_FIGHTS
@@ -146,10 +166,10 @@ export function doseLengthSpan(exact) {
 }
 
 /**
- * How an item of `categoryId` carrying `statements` is used: an elixir or poison, a drink, a work
- * potion, a scroll.
- * Several when a Consumable waits on both a fight and a work cycle; none for food, gear, or a
- * Consumable with no moment rule (bait).
+ * How an item of `categoryId` carrying `statements` is used: an elixir or poison, a drink or fight
+ * drink, a work potion, a scroll.
+ * Several when a Consumable or a Drink waits on both a fight and a work cycle; none for food, gear,
+ * or a Consumable with no moment rule (bait).
  *
  * @param {string} categoryId the item's `equipSlot`
  * @param {object[]} statements the item's statements, expanded from its effect references
@@ -163,6 +183,7 @@ export function doseKindsOf(categoryId, statements) {
     const kinds = [];
     if (kind === CATEGORY_KINDS.CONSUMABLE && onFight) kinds.push(poisonAttacksOf(list) > 0 ? DOSE.POISON : DOSE.ELIXIR);
     if (categoryId === 'drink' && onWork) kinds.push(DOSE.DRINK);
+    if (categoryId === 'drink' && onFight) kinds.push(DOSE.FIGHT_DRINK);
     if (kind === CATEGORY_KINDS.CONSUMABLE && onWork) kinds.push(DOSE.POTION);
     if (kind === CATEGORY_KINDS.SCROLL && onWork) kinds.push(DOSE.SCROLL);
     if (kind === CATEGORY_KINDS.SCROLL && onFight) kinds.push(DOSE.FIGHT_SCROLL);
@@ -179,7 +200,7 @@ export function doseKindsOf(categoryId, statements) {
  */
 export function isDrinkLike(categoryId, statements) {
     if (categoryId === 'drink') return true;
-    return doseKindsOf(categoryId, statements).some(k => k === DOSE.DRINK || k === DOSE.POTION || k === DOSE.ELIXIR);
+    return doseKindsOf(categoryId, statements).some(k => isBrewDose(k));
 }
 
 /** Whether an item of `categoryId` is a scroll: the one a hero carries in the Scroll slot. */
@@ -196,7 +217,8 @@ export const ONE_DRINK_WHY = 'Counts as the hero\'s one drink: a hero carries on
 /** What the CMS says about each way of being used. */
 export const DOSE_WHY = Object.freeze({
     [DOSE.ELIXIR]: `An elixir: one is drunk from the Bank as a fight starts and lasts ${ELIXIR_FIGHTS} fights (one number for every elixir). Its fight-start rules work from that dose.`,
-    [DOSE.DRINK]: `A drink: one is drunk from the Bank as a work cycle starts and lasts ${DRINK_CYCLES} work cycles (one number for every drink). Its On Work Start rules work from that dose; a rule naming a skill counts only that skill's cycles.`,
+    [DOSE.DRINK]: `A drink: one is drunk from the Bank as a work cycle starts and lasts ${DRINK_CYCLES} work cycles (one number for every drink). Its On Work Start rules work from that dose; a rule naming a skill counts only that skill's cycles. A fight never drinks it.`,
+    [DOSE.FIGHT_DRINK]: `A drink for fights: one is drunk from the Bank as a fight starts and lasts ${ELIXIR_FIGHTS} fights, as an elixir does. Its fight-start rules work from that dose, and the drink stars move it as a drink. Work never drinks it.`,
     [DOSE.POTION]: `A work potion: one is drunk from the Bank as a work cycle of its skill starts and lasts ${WORK_POTION_CYCLES} cycles of that skill (one number for every work potion). The hero keeps it while doing other work.`,
     [DOSE.POISON]: 'A poison: one is taken from the Bank as a fight starts, only by a hero holding a Stealth weapon, and lasts the attacks its rule names (for N attacks), hit or miss. What is left carries into later fights; a fresh one is taken only as a fight starts.',
     [DOSE.SCROLL]: `A scroll: one is read from the Bank as a work cycle starts and lasts ${SCROLL_CYCLES} work cycles (one number for every scroll). Its On Work Start rules work from it; a rule naming a skill counts only that skill's cycles. The drink stars (Long-lasting Brews, Strong Drink) do not touch it.`,
@@ -206,7 +228,7 @@ export const DOSE_WHY = Object.freeze({
 /** What the CMS says about a food, drink or Consumable that no moment drinks. */
 export function noDoseWhy(categoryId) {
     if (categoryId === 'food') return 'Food: eaten from the Bank when its hero drops below a quarter of their health. Its rules work only on a moment.';
-    if (categoryId === 'drink') return 'A drink with no On Work Start rule does nothing: give it one ("On Work Start: applies Coffee to the hero for the cycle").';
+    if (categoryId === 'drink') return 'A drink with no On Work Start or fight-start rule does nothing: give it one ("On Work Start: applies Coffee to the hero for the cycle", or "When this hero\'s fight starts: applies Melee Draught to the hero for the fight").';
     if (isScroll(categoryId)) return 'A scroll with no On Work Start or fight-start rule is never read: give it one ("On Work Start: applies Studious to the hero for the cycle").';
     return 'A Consumable with no fight-start or On Work Start rule is never drunk: bait for fishing, an arrow for a bow, or not finished yet.';
 }
