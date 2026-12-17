@@ -6,6 +6,37 @@ Status: approved 2026-11-04 (Planned entries staged 2026-11-26 in the `2026-11-2
 owner to edit. Names, ingredients and rough levels are decided here; quantities, times, heals and prices are the ledger's.
 Built around the art in `public/assets/items/`: [the labelled sheet](research/food_art/food_art_sheet.png). Most names are suggestions.*
 
+## Start here: the theming pass (owner, 2026-12-16)
+
+The owner reviewed all of Cooking and cut most of it: **"they're not very interesting, or break our rules. Generally they seem too complicated, or created just because we have another item that needs a recipe (such as making Peach into Peach Juice)."** Cooking **"is going to need another pass from a content agent to refine the theming of our cooked items."** Nothing goes into a CMS pack until that pass is done.
+
+**What stands (46 entries).** Each one is a food or drink anybody knows by name:
+
+- **Drinks**: Water, Apple Juice, Redberry Tea, Beer, Grape Juice, Lemonade, Chamomile Tea, Orange Juice, Wine, Banana Smoothie, Coconut Milk, Watermelon Cooler, Mead.
+- **Baking and dairy**: Dough, Bread, Garlic Bread, Banana Bread, Pizza, Pineapple Cake, the Blackberry, Apple, Blueberry and Cherry Pies, Butter, Cheese.
+- **Meat and eggs**: Raw Chicken, Egg, Roast Meat, Steak, Roast Chicken, Honey Chicken, Chicken Soup, Omelette. Also the Baked Potato.
+- **Fish**: Shrimp, Trout, Crab, Anchovy, Salmon, Tuna, Lobster, Shark.
+- **Guildmaster's Feast** (99).
+- **To rework**: Carrot Soup (**"Too boring"**), Braised Beef (marked Change, no note), Spiced Wine (**"Make this Root Beer instead, add a Sarsaparilla Root"**).
+
+**What went (65, three of them this review's own proposals)**, and what that says. The first two points are the owner's words; the rest are the agent's reading of the cuts, to be confirmed:
+
+- **No food made only to give a crop a use.** If a crop has no good dish, question the crop.
+- **Not too complicated.**
+- Every dish named as one thing and another went (Steak and Onions, Trout and Leek), and so did almost every soup, stew, cordial, punch and flavoured milk.
+- **Every Emberroot and Voidcap dish went.** ⚠️ That goes against the 2026-11-04 ruling that late food turns fantastical, so ask before drawing up anything above level 80.
+
+**What the pass has to settle:**
+
+- **56 levels have no Cooking recipe**, 18 of them from 79 up. The 2026-11-04 rulings of one recipe per level and a drink for every skill no longer hold as written: ask whether Cooking should have fewer, better dishes instead.
+- **Crops with no dish left**: Strawberry, Leek, Corn, Emberroot. Cut them or give them a real reason.
+- **Guildmaster's Feast** names the Stuffed Voidcap, which is cut.
+- **Fish**: Tropical Fish and Anglerfish are **magic ingredients, not food** (owner), so they lose the word Raw; their uses come with the magic skills. Cooked Stingray and Cooked Swordfish are cut: the Stingray still goes into Deadly Poison, the Swordfish is left with only Bait.
+- **Potions made with a cut drink**: Elixir of Fury (Stout), Elixir of Dragonfire and Transmuter's Draught (Dark Mead). Master's Draught follows Spiced Wine into Root Beer.
+- **Sarsaparilla Root**: level and source.
+
+## The earlier passes
+
 **The owner's pass over Cooking, 2026-12-16**: "I like your proposed renames/reworks." The list below is agreed, except where these rulings change it:
 
 - **Mirepoix and Sofrito are cut**, and **"generally the stews should be made into unique dishes"**: the Beef and Carrot Stew is a Pot Roast, the Potato Leek Stew a Potato Leek Soup, the Garden Stew a Mushroom Toast (not the Mushroom Stew below). Plain Stew is the one stew left.
