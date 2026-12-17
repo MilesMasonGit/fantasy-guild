@@ -4,6 +4,15 @@ Status: approved 2026-11-04, **amended 2026-11-24 by the owner's review** ([brie
 
 *Part of session 2 of [concept_content_roadmap.md](concept_content_roadmap.md). Planning agent's list from the owner's answers, 2026-11-04. Names and rough levels are decided here; times and loads are the ledger's. A script takes each level from [the Cooking list](content_food_and_drink.md).*
 
+**Up for review, 2026-12-16** (content review, every Farming entry on the Art Board; none of this is approved yet):
+
+- **Seeds**: 17 seeds share one brown pile. Proposed: the three-seed drawing recoloured for 15 of them, Potato keeps the pile, and Voidcap Seed becomes Voidcap Spores with its own picture.
+- **Looks** for Mint, Mandrake, Moonpetal, Starflower, Emberroot, Voidcap, Flax and the Beeswax Comb, which wear another item's picture or none.
+- **Redberry becomes Redcurrant** (fruit, bush, tea): the drawing already fits.
+- **Places**: the Herb Garden wears the Greenhouse's picture and the Field wears Farmland's. Banana, Coconut and Cherry Trees rest as an Oak Tree.
+- **Cuts**: Ripe Wheat and Wheat Sprout (nothing places them) and the Berry Thicket event (ruling 7 of 2026-11-24).
+- **For later reviews**: Turnip and Cabbage each go only into Garden Stew (Cooking). Only the Apple has an Orchard, though ruling 4 wants one per fruit tree; the levels from 81 hold only Voidcap (a later pass).
+
 ## The owner's rulings (2026-11-04)
 
 - **A crop's Farming level matches its first Cooking recipe**, as with fish. **"Try and keep one unlock per level."** Where two would share a level, one comes a level or two sooner.
