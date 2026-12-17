@@ -57,6 +57,16 @@ For other reviews: the Adept staffs (Enchanting 24 to 28) need Birch Wood, which
 - **Stumps**: the owner's 64 px stumps replace the 32 px ones (T-1048); Cedar has no 64 px stump yet.
 - **Cedar Forest** needs a 64 px picture; today's is one tree at 128 px. The Cedar Tree already shows its 64 px file.
 
+**Settled after that, 2026-12-16** (pack `2026-12-16-mining-forestry-review`, in the CMS inbox for the owner):
+
+- **Looks right**: the Oak, Fir, Birch, Maple, Mahogany and Ebony Forests, the Cedar Tree, the new stumps. **Needs art**: Cedar Forest, Driftwood Logjam, Old Boot.
+- **Driftwood** has its picture already (`i_wood_drift`).
+- **No Tangled Net**: "Should be a different kind of junk, I don't want it to seem useful as a net." Proposed instead: a Cracked Pot, ground down for Clay.
+- **Quarries name their stone**: "needs to specify the kind of Quarry. Either Stone Quarry, or Marble Quarry etc. These will be the equivalent of Stone Outcrops, that the player can build." Proposed: Stone Quarry (today's), Marble Quarry (Construction 46) and Basalt Quarry (Construction 86).
+- **Not in the pack, no answer yet**: the Silver Arrow, Cheese, Boiled Egg and Adept Wand recipes, the three cut blocks' pictures, the spare Adamantine Ore Vein, Bones and Red Scale.
+- A Bird Nest can give Feathers only once Feathers are live, since a live item can't give a planned one.
+- For the balancer: the Fossil Bed's new Lizard and Blue Scales copy the Red Scale's 30 %.
+
 ## What this changes
 
 - **Metals and woods move to the 20-level tiers**: today's veins and trees ask for 15, 30, 45, 60, 75 and 90 (world tables and CMS, T-294).
