@@ -27,6 +27,11 @@ import * as StationRecipe from '../../../systems/board/StationRecipe.js';
 import * as Summons from '../../../systems/board/Summons.js';
 import { GameState } from '../../../state/GameState.js';
 import { RecipeList, RECIPE_LIST_MIN_PX, RECIPE_PANEL_PX } from './RecipeList.jsx';
+import { PlantingList } from './PlantingList.jsx';
+import * as Planting from '../../../systems/board/Planting.js';
+import * as Demolition from '../../../systems/board/Demolition.js';
+import { takeClearAsk, onClearAsk } from './clearAsk.js';
+import { getItem } from '../../../config/registries/itemRegistry.js';
 import { takeRecipeListRequest, onRecipeListRequest } from './recipeFlip.js';
 import { CloseX } from '../base/CloseX.jsx';
 import { StatCell } from '../base/StatCell.jsx';
@@ -142,7 +147,7 @@ const LookUpButton = ({ onClick }) => (
  * the book and the X at its right. Over a scene the band is a see-through dark strip, so the scene
  * runs behind it; the name keeps the words' hard black outline.
  */
-const NameBlock = ({ name, onClose, onLookUp, instanceId, overArt, enemy = false, className }) => (
+const NameBlock = ({ name, onClose, onLookUp, instanceId, overArt, enemy = false, onAskClear = null, className }) => (
     <header
         data-card-block="name"
         data-card-band={overArt ? 'scene' : 'plain'}
@@ -151,7 +156,7 @@ const NameBlock = ({ name, onClose, onLookUp, instanceId, overArt, enemy = false
         <ScrollingName as="h3" data-card-title textProps={CARD_TITLE_TEXT} className="flex-1 ui-text-title font-bold text-white leading-tight select-text">
             {name}
         </ScrollingName>
-        {onClose && instanceId != null && !enemy && <DemolishButton instanceId={instanceId} />}
+        {onClose && instanceId != null && !enemy && <DemolishButton instanceId={instanceId} onAsk={onAskClear} />}
         {onLookUp && <LookUpButton onClick={onLookUp} />}
         {onClose && (
             <CloseX data-card-close onClick={(e) => { e.stopPropagation(); onClose(); }} />
@@ -877,33 +882,64 @@ const CardBody = ({ art, header, panel }) => (
 const STAT_BLOCKS = new Set([CARD_BLOCK.HP, CARD_BLOCK.COMBAT, CARD_BLOCK.WORK, CARD_BLOCK.CYCLE]);
 
 /**
+ * The card's question before a step that loses something: the sentence, Keep to stay as it is and
+ * the step's own word to go ahead. `attrs`: the box's and the two buttons' data attributes.
+ */
+const CardConfirm = ({ text, keepLabel, confirmLabel, onConfirm, onKeep, attrs = {} }) => (
+    <div {...attrs.box} className="mb-1.5 bg-black/75 border border-gi-gold/60 px-2 py-1.5 flex flex-col gap-1.5">
+        <span className="ui-text-body text-white leading-tight">{text}</span>
+        <div className="flex gap-1.5 justify-end">
+            <button
+                type="button"
+                {...attrs.keep}
+                onClick={(e) => { e.stopPropagation(); onKeep(); }}
+                className="bg-black/65 px-2 py-0.5 ui-text-body text-gi-muted hover:text-white cursor-pointer"
+            >
+                {keepLabel}
+            </button>
+            <button
+                type="button"
+                {...attrs.confirm}
+                onClick={(e) => { e.stopPropagation(); onConfirm(); }}
+                className="bg-gi-gold/20 px-2 py-0.5 ui-text-body font-bold text-gi-gold hover:text-white cursor-pointer"
+            >
+                {confirmLabel}
+            </button>
+        </div>
+    </div>
+);
+
+/**
  * The warning a Summoning Circle's card gives before a pick that dismisses its Summoned worker
  * (`Summons.dismissWarning`): its name and charges, Change to go ahead, Keep to stay as it is.
  */
 const SummonDismissConfirm = ({ warning, onConfirm, onKeep }) => (
-    <div data-summon-dismiss={warning.heroId} className="mb-1.5 bg-black/75 border border-gi-gold/60 px-2 py-1.5 flex flex-col gap-1.5">
-        <span className="ui-text-body text-white leading-tight">
-            {t('summon.dismissWarning', { name: warning.name, charges: t('summon.charges', { count: warning.charges }) })}
-        </span>
-        <div className="flex gap-1.5 justify-end">
-            <button
-                type="button"
-                data-summon-dismiss-keep
-                onClick={(e) => { e.stopPropagation(); onKeep(); }}
-                className="bg-black/65 px-2 py-0.5 ui-text-body text-gi-muted hover:text-white cursor-pointer"
-            >
-                {t('summon.dismissKeep')}
-            </button>
-            <button
-                type="button"
-                data-summon-dismiss-confirm
-                onClick={(e) => { e.stopPropagation(); onConfirm(); }}
-                className="bg-gi-gold/20 px-2 py-0.5 ui-text-body font-bold text-gi-gold hover:text-white cursor-pointer"
-            >
-                {t('summon.dismissConfirm')}
-            </button>
-        </div>
-    </div>
+    <CardConfirm
+        text={t('summon.dismissWarning', { name: warning.name, charges: t('summon.charges', { count: warning.charges }) })}
+        keepLabel={t('summon.dismissKeep')}
+        confirmLabel={t('summon.dismissConfirm')}
+        onConfirm={onConfirm}
+        onKeep={onKeep}
+        attrs={{ box: { 'data-summon-dismiss': warning.heroId }, keep: { 'data-summon-dismiss-keep': '' }, confirm: { 'data-summon-dismiss-confirm': '' } }}
+    />
+);
+
+/** "2 Wheat Seed", "2 Wheat Seed and 1 Acorn". */
+const seedsText = (seeds) => seeds.map(s => `${s.quantity} ${getItem(s.itemId)?.name || s.itemId}`).join(t('tokenTimers.and'));
+
+/**
+ * The question before demolishing growing Farmland (`Planting.clearLoses`): the seeds planted in it
+ * are lost. Demolish marks it; Keep leaves it growing.
+ */
+const ClearConfirm = ({ name, seeds, onConfirm, onKeep }) => (
+    <CardConfirm
+        text={t('planting.clearAsk', { name, seeds: seedsText(seeds) })}
+        keepLabel={t('planting.clearKeep')}
+        confirmLabel={t('planting.clearConfirm')}
+        onConfirm={onConfirm}
+        onKeep={onKeep}
+        attrs={{ box: { 'data-clear-ask': seeds.map(s => s.itemId).join(' ') }, keep: { 'data-clear-keep': '' }, confirm: { 'data-clear-confirm': '' } }}
+    />
 );
 
 /**
@@ -917,7 +953,10 @@ export const TokenCard = ({ typeId, instanceId = null, onClose = null, onViewCha
     const def = getTokenType(typeId);
     const model = tokenCardModel(typeId, instanceId);
     const instance = instanceId != null ? BoardState.getTokenById(instanceId) : null;
-    const choice = instance ? model?.blocks.find(b => b.id === CARD_BLOCK.RECIPE && b.change)?.change : null;
+    const choiceBlock = instance ? model?.blocks.find(b => b.id === CARD_BLOCK.RECIPE && b.change) : null;
+    const choice = choiceBlock?.change || null;
+    // Farmland's list is its plantings (`PlantingList`), not a recipe list.
+    const planting = !!choiceBlock?.planting;
     // A Hideout's choice is the camp it robs, a Laboratory's the kind it studies: the list face of
     // each is what stands in its reach.
     const theft = instance ? model?.blocks.find(b => b.id === CARD_BLOCK.THEFT && b.change) : null;
@@ -931,6 +970,21 @@ export const TokenCard = ({ typeId, instanceId = null, onClose = null, onViewCha
 
     // A Summoning Circle's pick that would dismiss its Summoned worker, held until the player says.
     const [dismissing, setDismissing] = useState(null);
+    // A demolition that would lose growing Farmland's seeds, held until the player says: asked by
+    // the name band's Demolish, or by Demolish mode opening this card (`clearAsk.js`).
+    const [clearing, setClearing] = useState(null);
+    useEffect(() => {
+        const ask = () => {
+            const seeds = Planting.clearLoses(BoardState.getTokenById(instanceId));
+            setClearing(seeds.length ? seeds : null);
+            if (seeds.length) setView('card');
+        };
+        if (takeClearAsk(instanceId)) ask();
+        else setClearing(null);
+        return onClearAsk((id) => {
+            if (id === instanceId && takeClearAsk(id)) ask();
+        });
+    }, [instanceId, setView]);
 
     const listing = view === 'recipes' && canList;
     // A Many Hands station's second picker: the recipe list again, for its second recipe.
@@ -971,6 +1025,14 @@ export const TokenCard = ({ typeId, instanceId = null, onClose = null, onViewCha
         const warning = Summons.dismissWarning(BoardState.getTokenById(instanceId), recipeId);
         if (warning) setDismissing({ recipeId, ...warning });
         else pick(recipeId);
+    };
+    // `Planting.plant` is the only way in: it refuses a pick it cannot take, and takes the seeds at once.
+    const plantPick = (recipeId) => {
+        if (Planting.plant(BoardState.getTokenById(instanceId), recipeId).success) setView('card');
+    };
+    const confirmClear = () => {
+        setClearing(null);
+        Demolition.mark(instanceId);
     };
     // `setSecondRecipe` is the only writer of a second recipe, and refuses the first's or one outside the pool.
     const chooseSecond = (recipeId) => {
@@ -1034,7 +1096,7 @@ export const TokenCard = ({ typeId, instanceId = null, onClose = null, onViewCha
     if (instanceId != null) keyed.push(at(K.PROBLEM, <ProblemLine key="problem" instanceId={instanceId} />));
     const sections = inLayoutOrder(keyed, layoutOf(def, activityOf(def))).map(s => s.node);
 
-    const header = <NameBlock name={model.name} onClose={onClose} onLookUp={onClose ? () => lookUpToken(typeId) : null} instanceId={instanceId} overArt={!!art} enemy={!!model.enemy} />;
+    const header = <NameBlock name={model.name} onClose={onClose} onLookUp={onClose ? () => lookUpToken(typeId) : null} instanceId={instanceId} overArt={!!art} enemy={!!model.enemy} onAskClear={setClearing} />;
     const panel = secondListing ? (
         <div className="p-1.5">
             {/* The first recipe is not offered: the two are always different. */}
@@ -1061,6 +1123,17 @@ export const TokenCard = ({ typeId, instanceId = null, onClose = null, onViewCha
         <div className="p-1.5">
             <NodeList key={instanceId} block={study} onChoose={chooseNode} onBack={() => setView('card')} />
         </div>
+    ) : listing && planting ? (
+        <div className="p-1.5">
+            <PlantingList
+                key={instanceId}
+                def={def}
+                instanceId={instanceId}
+                onChoose={plantPick}
+                onBack={() => setView('card')}
+                onLookUp={onClose ? (itemId) => lookUpItem(itemId, { back: { recipesOf: instanceId } }) : undefined}
+            />
+        </div>
     ) : listing ? (
         <div className="p-1.5">
             {dismissing && (
@@ -1085,6 +1158,11 @@ export const TokenCard = ({ typeId, instanceId = null, onClose = null, onViewCha
         </div>
     ) : (
         <>
+            {clearing && (
+                <div className="p-1.5 pb-0">
+                    <ClearConfirm name={model.name} seeds={clearing} onConfirm={confirmClear} onKeep={() => setClearing(null)} />
+                </div>
+            )}
             {sections}
             {instanceId != null && <LeaveMatControl instanceId={instanceId} />}
         </>

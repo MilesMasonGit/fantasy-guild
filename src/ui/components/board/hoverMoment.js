@@ -26,6 +26,7 @@ export function tokenSkillOf(def) {
  */
 export function pickWordsOf(gear, skill = null) {
     if (!gear) return null;
+    if (gear.isPlanting) return t('planting.pick');
     if (gear.isFoundation) return t('hoverMoment.pick.building');
     if (gear.isField) return t('hoverMoment.pick.crop');
     if (gear.isLaboratory) return t('hoverMoment.pick.research');

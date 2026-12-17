@@ -42,9 +42,9 @@ const FACE_PX = 32;
 export const RECIPE_LIST_MIN_PX = 220;
 export const RECIPE_PANEL_PX = 300;
 /** How tall the list column may grow before it scrolls by its arrows. */
-const LIST_MAX_HEIGHT = 'min(420px, 50vh)';
+export const LIST_MAX_HEIGHT = 'min(420px, 50vh)';
 /** One press of the list's arrows: about three rows. */
-const LIST_STEP_PX = 108;
+export const LIST_STEP_PX = 108;
 
 const qtyText = (min, max) => (min === max ? `${min}` : `${min}–${max}`);
 
@@ -53,7 +53,7 @@ const faceOf = (hero) => {
     return path ? (path.startsWith('/') ? path : `/${path}`) : null;
 };
 
-const OutputIcon = ({ out, dim = false, off = false }) => {
+export const OutputIcon = ({ out, dim = false, off = false }) => {
     const cls = dim ? 'opacity-60' : undefined;
     const icon = out.tokenId
         ? <TokenSprite typeId={out.tokenId} surface={TOKEN_SURFACE.CATALOGUE} alt="" className={cls} />
@@ -65,7 +65,7 @@ const OutputIcon = ({ out, dim = false, off = false }) => {
  * An output's hover: an item's full tooltip with `note` under it, else a built Token's name and
  * `note`; a Token's name alone is beside it already, so with no note it has none.
  */
-const OutputTip = ({ out, note = null, children }) => (out.tokenId
+export const OutputTip = ({ out, note = null, children }) => (out.tokenId
     ? <Tooltip title={out.name} lines={note ? [note] : undefined} disabled={!note}>{children}</Tooltip>
     : <span {...itemTipProps(out.itemId, note)} className="inline-flex">{children}</span>);
 
@@ -73,7 +73,7 @@ const OutputTip = ({ out, note = null, children }) => (out.tokenId
  * An input as the shared item-cost line. With `onLookUp` it is a link of its own inside the panel:
  * a click opens its page without choosing the recipe.
  */
-const InputLine = ({ input, onLookUp }) => (
+export const InputLine = ({ input, onLookUp }) => (
     <ItemCostLine
         itemId={input.itemId}
         need={input.need}
@@ -213,7 +213,7 @@ const RecipeRow = ({ recipe, level, skill, picked, current = false, locked = fal
 };
 
 /** A small caption over a part of the panel. */
-const PanelCaption = ({ children }) => (
+export const PanelCaption = ({ children }) => (
     <span className="ui-text-small text-gi-muted uppercase tracking-wide">{children}</span>
 );
 
@@ -278,7 +278,7 @@ const RecipePanel = ({ pickedEntry, row, skill, bestLevel, crop, current, locked
 };
 
 /** A row's level column, its hover the level writer's words: "Needs [icon] Smithing 15". */
-const RecipeLevel = ({ level, skill, children }) => {
+export const RecipeLevel = ({ level, skill, children }) => {
     const words = skill ? levelNeed(skill, level) : null;
     return (
         <Tooltip content={words ? <SkillIconText text={words.text} icons={words.icons} /> : null}>

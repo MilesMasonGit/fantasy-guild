@@ -61,6 +61,10 @@ import { useDrawn } from '../../dev/perf/drawSwitches.js';
 import { watchSpawns } from './spawnMotion.js';
 import { watchRegionSettle } from './fx/regionSettle.js';
 import { watchEventArrivals } from './fx/eventArrival.js';
+import { watchGrown } from './fx/grownPop.js';
+import { requestClearAsk } from './clearAsk.js';
+import * as Planting from '../../../systems/board/Planting.js';
+import * as Demolition from '../../../systems/board/Demolition.js';
 import { MatFxLayer } from './fx/MatFxLayer.jsx';
 import { ENGINE_EVENTS, UI_EVENTS } from '../../../systems/core/engineEvents.js';
 import { EventBus, UI_LISTENER } from '../../../systems/core/EventBus.js';
@@ -336,6 +340,7 @@ export const MatBoard = React.memo(function MatBoard({
     useEffect(() => watchSpawns(), []);
     useEffect(() => watchRegionSettle(), []);
     useEffect(() => watchEventArrivals(), []);
+    useEffect(() => watchGrown(), []);
 
     // A hero hovered on the mat or on their roster tab: outlined, and their job lights. An open
     // sheet outlines its hero in gold but lights nothing: white is only what the pointer is on.
@@ -351,6 +356,14 @@ export const MatBoard = React.memo(function MatBoard({
     // Token.
     const handleModeClick = useCallback((instanceId) => {
         if (getMapMode() !== MAP_MODE.DEMOLISH) return;
+        // Marking one that would lose something (growing Farmland's seeds) asks first, on its card.
+        const growing = BoardState.getTokenById(instanceId);
+        if (growing && !Demolition.isMarked(growing) && Planting.clearLoses(growing).length) {
+            requestClearAsk(instanceId);
+            const rect = document.querySelector(`[data-token-id="${instanceId}"]`)?.getBoundingClientRect() || null;
+            onInspectToken?.(growing.typeId, rect, instanceId);
+            return;
+        }
         const result = flipDemolishMark(instanceId);
         if (result.success || !result.reason) return;
         const instance = BoardState.getTokenById(instanceId);
@@ -363,7 +376,7 @@ export const MatBoard = React.memo(function MatBoard({
             rulesText: null,
             message: result.reason
         });
-    }, []);
+    }, [onInspectToken]);
 
 
 

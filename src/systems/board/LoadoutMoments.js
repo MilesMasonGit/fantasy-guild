@@ -15,7 +15,7 @@ import * as LiveEffects from '../effects/LiveEffects.js';
 import { workConfigOf } from './StationRecipe.js';
 import { toolNeedOf } from './toolNeed.js';
 import { getTokenType } from '../../config/registries/tokenRegistry.js';
-import { categoryOfItem, isConsumableCategory, isScrollCategory } from '../../config/registries/equipmentConstants.js';
+import { categoryOfItem } from '../../config/registries/equipmentConstants.js';
 import { WORK_START, workSkillMatches, DOSE } from '../core/consumableRule.js';
 import { KEYWORD, rolledToFire } from '../effects/statements.js';
 import { EventBus } from '../core/EventBus.js';
@@ -100,7 +100,7 @@ export function fire(instanceId, heroId, eventId, { resumed = false } = {}) {
 
     let fired = 0;
 
-    // A fight starting counts a fight on every elixir and drinks those that ran out. An elixir's
+    // A fight starting counts a fight on every elixir and drink for fights, and drinks those that ran out. An elixir's
     // rules work from its dose, not from the Bank: they are fired below without a cost, and kept
     // out of the ordinary pass, which would charge one per fight. A work cycle starting does the
     // same for drinks and work potions.
@@ -114,7 +114,8 @@ export function fire(instanceId, heroId, eventId, { resumed = false } = {}) {
     const poisons = fightStart ? ConsumptionSystem.startFightPoisons(heroId, instanceId, { resumed }) : [];
     const doses = fightStart ? [...elixirs, ...poisons]
         : workStart ? ConsumptionSystem.startWorkDoses(heroId, skill, instanceId) : [];
-    const isDoseItem = fightStart ? (id) => isConsumableCategory(categoryOfItem(id)) || isScrollCategory(categoryOfItem(id))
+    // ⚠️ A Drink's fight-start rule left in the ordinary pass would fire free on every fight beside its dose.
+    const isDoseItem = fightStart ? (id) => ConsumptionSystem.isFightDoseCategory(categoryOfItem(id))
         : workStart ? ConsumptionSystem.isWorkDose : null;
     // ⚠️ A perk names no item, and `[].every` is true: without the length check a perk's own
     // On Work Start rule would be taken for a dose's and never fire.
@@ -125,7 +126,7 @@ export function fire(instanceId, heroId, eventId, { resumed = false } = {}) {
         ...HeroEffects.loadoutStatements(hero).filter(s => !fromDosesOnly(s)),
         // The tool used here, and only here (`HeroEffects.workToolStatements`).
         ...HeroEffects.workToolStatements(hero, toolNeedOf(BoardState.getTokenById(instanceId))),
-        // A combat scroll is counted with the elixirs, and fires as its own kind of dose.
+        // A drink for fights and a combat scroll are counted with the elixirs, each firing as its own kind of dose.
         ...elixirs.flatMap(id => dosedStatements(id, ConsumptionSystem.fightDoseKindOf(id))),
         ...poisons.flatMap(id => dosedStatements(id, DOSE.POISON)),
         ...(workStart ? doses.flatMap(id => dosedStatements(id, ConsumptionSystem.workDoseKindOf(id))) : [])

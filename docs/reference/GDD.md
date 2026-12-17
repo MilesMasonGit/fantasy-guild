@@ -326,7 +326,7 @@ T-816).
 | A Forest for every other wood (birch, maple, mahogany, ebony, cedar; T-597, with the Forestry pack) | its Tree | content | content | 1 of its seedling |
 | Apple Orchard | Apple Tree | 2 | 45 s | 1 Apple Seed |
 | Quarry | Stone Outcrop | 3 | 30 s | — |
-| 9 enemy camps (Goblin Camp, Wolf Den, Crab Rocks, Wild Hive, Ember Vents, Sulphur Rocks, Frog Pond; Cow Pasture and Thorn Thicket every 60 s) | their enemy | 3 | 30 s | — |
+| 15 enemy camps (Goblin Camp, Wolf Den, Wild Hive, Ember Vents, Sulphur Rocks, Frog Pond, Drake Roost, Treant Grove, Troll Bridge, Phoenix Nest, Void Rift; Cow Pasture, Sheep Pasture, Slime Puddle and Thorn Thicket every 60 s) | their enemy | 3 | 30 s | — |
 | 9 boss camps (Chief's Tent, Alpha's Den, Slime Pit, Tide Pool, Wind Stones, Queen's Hive, Smoking Crater, Basking Stone, Toxic Pool) | their boss | 1 | 5 min | — |
 
 Mines don't spawn veins: a vein refills where it stands (Transforms, Mining).
@@ -473,6 +473,22 @@ and Fighter's Academy are retired (T-633).
 | Excavation | 15 Oak Wood (no Stone: the first Quarry is what gets you Stone) | Mining | Copper Mine, Coal Mine, Quarry |
 | Battlefield | 15 Oak Wood | Melee, Ranged, Magic | The 18 enemy spawners built from a banner (Goblin Camp, Wolf Den, Slime Pit and the rest) |
 
+**Farmland's card** (brief 1260 F2, once plantings are authored). Empty Farmland
+that has plantings waits for a pick with a Farming bubble ("Pick What to Plant")
+and its card opens on the planting list: Fields, Bushes, Orchards and Forests, a
+group shown only when it has a row, each row with its level, its seeds (short ones
+in red) and its growing time; a row that cannot be planted says why (the seeds it
+is short of, or the skill and level it needs). Plant takes the seeds at once; no
+hero, no Construction. While it grows the Farmland shows the growing picture, the
+card says "Growing into a …" with a bar and countdown, and hovering it on the mat
+shows the countdown as a resting node does. When it grows it hops as a ripe Field
+does (not for time away). A Field grown there says on its card that it turns back
+into Farmland after its last harvest. Demolish wording follows what clearing does:
+growing Farmland empties and loses its seeds (the bomb asks first, naming them), a
+Token grown on Farmland turns back into it. Farmland without plantings, and every
+other Foundation, keeps its build list as before. *(`PlantingList.jsx`,
+`plantingList.js`, `tokenCard.js`, `tokenTimers.js`)*
+
 ### Fishing — Built (brief 230 S5)
 Owner rulings 2026-10-24 and 2026-11-20. **Water** is a Token with **catch pools**
 (`catchPools: [{ tool, bait, catches: [{ itemId, weight }] }]`, the CMS Token
@@ -502,7 +518,7 @@ per water type is content.
   (§7): +900 % on a Dolphin weighted 10 beside 50 and 40 makes it 100 of 190.
 - **Bait** is carried in a Consumable cell: the first, in grid order, that a pool
   for the hero's tool takes and the Bank holds is used, and **one is spent per
-  catch**. **None left: the hero leaves and says "Needs Worm Bait"**, as with no
+  catch**. **None left: the hero leaves and says "Needs Bait"**, as with no
   arrows (§6) or no seed (Farming): one rule for a missing input, always "Needs"
   and the item (owner 2026-11-21). Bait in the Bank alone does not do: it must be
   carried. The Trap's Raw Shrimp needs none. A failed cycle catches
@@ -589,7 +605,7 @@ Field's charges; 10 by default) and its **ripe picture**.
   Field type whose Field block **starts ripe with** a crop, which is also its
   pick; it sows again from the Bank like any Field.
 - **Old saves**: a Wheat Field saved as a spawner loads as an empty Field with
-  nothing picked. The Wheat Sprout retires (T-600).
+  nothing picked.
 - **Content**: the Farming plan ([content_farming.md](../active/content_farming.md),
   38 unlocks, no sickle, T-625) ships the crops by level.
 - A Field never wears out (it is a station): its harvests are kept on its
@@ -1056,7 +1072,7 @@ less micromanagement than area flags).
   becomes another** (a Foundation built, a Token grown or changed) keeps its
   hero if the new Token is work they can do (T-608). **A missing input the hero
   carries** (bait, arrows, a seed for their Field) sends them off with the
-  words for it, always "Needs" and the item ("Needs Copper Arrow", "Needs Worm
+  words for it, always "Needs" and the item ("Needs Copper Arrow", "Needs
   Bait", "Needs Wheat Seed"; owner 2026-11-21): one rule (T-573, T-623,
   T-629). **A Token gone for good** (used up, removed, demolished, or become
   work they can't do) leaves the hero where it stood with no task: a gold
@@ -1124,8 +1140,9 @@ less micromanagement than area flags).
 ## 5. Economy and items
 
 - **Items are the only currency** *(`GoldRetired.test.js`)*. Every price is a
-  list of items. Nothing can be sold. The Shrimp Market Token runs but pays
-  nothing; markets are cut for now (§16, T-127).
+  list of items. Nothing can be sold. The Fish, Ore and Farmers' Markets are
+  camps that speed or enrich the work beside them, not shops; markets that buy
+  are cut for now (§16, T-127).
 - **Item sinks**: surplus and high-tier items are meant to be spent on
   **upgrades and construction** (Hall upgrades, stations, recipes), not sold
   (owner 2026-10-06).
@@ -1329,7 +1346,6 @@ no camp.
 | Thorn Elemental | 1 | melee | — | |
 | Cow | 1 | melee | — | |
 | Small Slime | 1 | melee | — | |
-| Crab | 3 | melee | Armoured | |
 | Wolf | 4 | melee | Swift | |
 | Goblin | 5 | melee | — | |
 | Bee | 6 | stealth | Nimble | |

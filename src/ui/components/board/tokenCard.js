@@ -20,6 +20,7 @@ import * as NodeLife from '../../../systems/board/NodeLife.js';
 import * as Fishing from '../../../systems/board/Fishing.js';
 import * as Demolition from '../../../systems/board/Demolition.js';
 import * as RareTables from '../../../systems/board/RareTables.js';
+import * as Planting from '../../../systems/board/Planting.js';
 import { effectBreakdown } from '../../../systems/board/EffectBreakdown.js';
 import { exactInputQuantity } from '../../../systems/board/InputCost.js';
 import { mostByChance } from '../../../utils/RNG.js';
@@ -216,6 +217,8 @@ export function liveCardSources() {
         workTime: workTimeOf,
         available: availableOf,
         selectedRecipe: StationRecipe.selectedRecipe,
+        plantsOn: Planting.plantsOn,
+        growingRecipe: Planting.growingRecipe,
         poolFor: StationRecipe.poolFor,
         fieldCrop: Fields.cropOf,
         charges: NodeLife.chargesOf,
@@ -570,8 +573,8 @@ function spawnCardLine(def, status, src) {
 
 /**
  * A Token's work as its card reads it (not an enemy's): whether it is marked for demolition, a
- * station or a Field, the recipe chosen, the work config, its skill and the level that work asks
- * (null for a station with nothing chosen).
+ * station, a Field or Farmland that plants, the recipe chosen, the work config, its skill and the
+ * level that work asks (null for a station with nothing chosen).
  */
 function workOf(def, instance, src) {
     const marked = instance?.demolish === true;
@@ -579,17 +582,19 @@ function workOf(def, instance, src) {
     const isStation = !!stationSkill && !marked && src.poolFor(def).length > 0;
     // A Field shows its crop: the one in the ground, else the one it sows next.
     const isField = !!fieldOf(def);
+    // Farmland shows what grows in it: no hero works it, so it has no skill, level, XP or time.
+    const planting = !!def.foundation && !!src.plantsOn?.(def);
     const recipe = instance && isStation
-        ? (isField ? (src.fieldCrop?.(instance, def) ?? null) : src.selectedRecipe(instance, def))
+        ? (planting ? (src.growingRecipe?.(instance, def) ?? null) : isField ? (src.fieldCrop?.(instance, def) ?? null) : src.selectedRecipe(instance, def))
         : null;
     // A Laboratory's level is its chosen node's, as a station's is its recipe's.
     const work = marked ? src.demolitionConfig : (instance && isLaboratory(def) && src.workConfig ? src.workConfig(def, instance) : def.config);
-    const skillId = marked ? work?.skill : (def.config?.skill || def.foundation?.skill || null);
+    const skillId = marked ? work?.skill : planting ? null : (def.config?.skill || def.foundation?.skill || null);
     // A station with nothing chosen has no work yet: its type's own config is only the engine's
     // fallback, and no recipe runs at that time, level or XP.
     const unchosen = isStation && !recipe;
     const level = !skillId || unchosen ? null : Math.max(1, Number(work?.skillRequired) || 0, marked ? 0 : StationRecipe.recipeLevel(recipe));
-    return { marked, isStation, isField, recipe, work, skillId, unchosen, level };
+    return { marked, isStation, isField, planting, recipe, work, skillId, unchosen, level };
 }
 
 /**
@@ -640,14 +645,14 @@ export function tokenCardModel(typeId, instanceId = null, src = liveCardSources(
     }
 
     const io = instance ? src.effectiveIO(instance.id, instance) : null;
-    const { marked, isStation, isField, recipe, work, skillId, unchosen, level } = workOf(def, instance, src);
+    const { marked, isStation, isField, planting, recipe, work, skillId, unchosen, level } = workOf(def, instance, src);
     if (skillId) {
         // Demolishing pays nothing, whatever the Token's own work would.
         const xp = unchosen ? 0 : Number(marked ? work?.xp : (io?.xp ?? recipe?.xp ?? work?.xp)) || 0;
         blocks.push({ id: CARD_BLOCK.WORK, skillId, level, xp });
     }
 
-    const baseMs = unchosen ? 0 : Number(marked ? src.demolishMs : (io?.cycleTimeMs ?? recipe?.durationMs ?? def.config?.cycleTimeMs)) || 0;
+    const baseMs = unchosen || (planting && !marked) ? 0 : Number(marked ? src.demolishMs : (io?.cycleTimeMs ?? recipe?.durationMs ?? def.config?.cycleTimeMs)) || 0;
     // The time the work really takes on the mat, sped up by what is in reach and the hero on it.
     const cycleMs = baseMs > 0 && instance && !marked && typeId !== GUILD_HALL && src.workTime
         ? Number(src.workTime(instance.id, baseMs, skillId)) || baseMs
@@ -659,9 +664,13 @@ export function tokenCardModel(typeId, instanceId = null, src = liveCardSources(
     const uses = held ? (charges ? charges.left : null) : instance ? (instance.usesRemaining ?? null) : (def.uses ?? null);
     const full = charges ? charges.full : null;
     // A station with nothing chosen keeps its Charges cell: only the time goes.
-    if (cycleMs > 0 || uses != null || unchosen) blocks.push({ id: CARD_BLOCK.CYCLE, cycleMs, baseMs, uses, full });
+    if (cycleMs > 0 || uses != null || (unchosen && !planting)) blocks.push({ id: CARD_BLOCK.CYCLE, cycleMs, baseMs, uses, full });
 
-    if (!marked) {
+    if (!marked && planting) {
+        // Its seeds were taken at the pick, so it needs and makes nothing: only what grows, or the pick.
+        const block = plantingBlockOf(recipe, instance);
+        if (block) blocks.push(block);
+    } else if (!marked) {
         // A crop's inputs are its seed, paid once per sowing (its lifecycle line says so), not per harvest.
         const inputs = isField ? [] : isStation ? (recipe?.inputs || []) : (def.config?.inputs || []);
         // Water makes no Outputs: what bites depends on the tool and bait (`catches`).
@@ -719,6 +728,20 @@ export function tokenCardModel(typeId, instanceId = null, src = liveCardSources(
     };
     if (more.landmark || more.buff || more.drives) blocks.push({ id: CARD_BLOCK.MORE, ...more });
     return { enemy: false, name, art, blocks, effects: effectsOf(instance, src) };
+}
+
+/**
+ * Farmland's choice: what grows in it (its picture and name), or on the mat while empty the button
+ * to its planting list. Growing, it has no button: clearing is the only way to change it.
+ */
+function plantingBlockOf(recipe, instance) {
+    if (!recipe && !instance) return null;
+    return {
+        id: CARD_BLOCK.RECIPE, planting: true, heading: t('planting.heading'),
+        recipeName: recipe?.name || null, recipeId: recipe?.id || null, out: recipe ? mainOutputOf(recipe.outputs) : null, sub: null,
+        needs: [], tools: [], makes: [], bonus: [], rare: null, catches: null, fish: null,
+        change: recipe ? null : { label: t('planting.choose'), chosen: false, empty: t('planting.nothing') }
+    };
 }
 
 /** The second recipe's problem when no hero holding Second Recipe works the station. */

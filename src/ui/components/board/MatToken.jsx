@@ -35,10 +35,11 @@ import { takeSpawn, playSpawn } from './spawnMotion.js';
 import { FX_FRAME_MS, playPoses } from './fx/pixelSteps.js';
 import { takeSettle, playSettle } from './fx/regionSettle.js';
 import { takeArrival, playEventArrival } from './fx/eventArrival.js';
+import { takeGrown } from './fx/grownPop.js';
 import { useSupportLit } from './supportLit.js';
 import { useOrderLit } from './orderLit.js';
 import { walkerGlideAxes } from './walkerGlide.js';
-import { areCommitsHeld, whenCommitsReleased } from '../../hooks/commitHold.js';
+import { areCommitsHeld, whenCommitsReleased, isCatchingUp } from '../../hooks/commitHold.js';
 import { devicePixelRatioNow, snapToDevice, walkerPlace } from '../../utils/devicePixel.js';
 import { isEnemyDef } from '../../../config/registries/isEnemyDef.js';
 
@@ -180,15 +181,24 @@ function useSlideSkip(dragging) {
     return skipSlide;
 }
 
+/** The skill a Farmland's pick shows: every planting is Farming's but a Forest's. */
+const PLANTING_SKILL = 'farming';
+
 /** Whether the landing hop (`gi-token-land`) is playing: for a moment after the Token lands. */
 function useLandingHop(id) {
-    const [landing, setLanding] = React.useState(false);
+    // Grown out of Farmland just now: it hops as it appears, read once, at mount. Not in the
+    // restored window's catch-up commit: nothing plays for what changed while minimised.
+    const [grown] = React.useState(() => takeGrown(id) && !isCatchingUp());
+    const [landing, setLanding] = React.useState(grown);
     const landingTimer = React.useRef(null);
     const land = () => {
         setLanding(true);
         clearTimeout(landingTimer.current);
         landingTimer.current = setTimeout(() => setLanding(false), 400);
     };
+    React.useEffect(() => {
+        if (grown) landingTimer.current = setTimeout(() => setLanding(false), 400);
+    }, []);   // eslint-disable-line react-hooks/exhaustive-deps
     useTokenEvent(BOARD_EVENTS.TILE_CHANGED, id, (p) => {
         if (p?.typeId) land();
     });
@@ -304,7 +314,6 @@ export const MatToken = React.memo(function MatToken({
     const boxHalf = boxPx / 2;
 
     const def = getTokenType(typeId);
-    const tokenSkill = tokenSkillOf(def);
     // An unbuilt Foundation floats as floor loot does: it can still be moved. Building on it makes a
     // new Token of another type, which rests.
     const floats = !!def?.foundation;
@@ -330,6 +339,8 @@ export const MatToken = React.memo(function MatToken({
     // Drawn by its state: a Field empty, growing or ripe, or a resting Token that names a resting
     // sprite. A resting Token with none is its own art greyed (`gi-token-resting`).
     const stateSprite = detail?.stateSprite ?? null;
+    // Farmland's pick is a Farming one, never Construction's: no hero builds what is planted.
+    const tokenSkill = detail?.isPlanting ? PLANTING_SKILL : tokenSkillOf(def);
     const alert = detail?.alert ?? null;
     const heroId = detail?.heroId ?? null;
     const staffed = hasHero || !!heroId;
@@ -487,6 +498,7 @@ export const MatToken = React.memo(function MatToken({
             pulsing: gearState.pulsing,
             recipe: detail?.recipe,
             isFoundation: !!detail?.isFoundation,
+            isPlanting: !!detail?.isPlanting,
             isField: !!detail?.isField,
             isHideout: !!detail?.isHideout,
             isLaboratory: !!detail?.isLaboratory,
@@ -495,7 +507,7 @@ export const MatToken = React.memo(function MatToken({
             // A right-click opens the card, as on the Token; in a map mode it does nothing, as there.
             onMenu: mapMode ? null : () => onOpenRecipes?.(id)
         } : null),
-        [gearState.show, gearState.pulsing, detail?.recipe, detail?.isFoundation, detail?.isField, detail?.isHideout, detail?.isLaboratory, mapMode, onModeClick, onOpenRecipes, id]
+        [gearState.show, gearState.pulsing, detail?.recipe, detail?.isFoundation, detail?.isPlanting, detail?.isField, detail?.isHideout, detail?.isLaboratory, mapMode, onModeClick, onOpenRecipes, id]
     );
 
     // The hover moment: the art floats as floor loot does (only a Token the player may move:

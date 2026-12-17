@@ -4,9 +4,11 @@ import { useGameState } from '../../hooks/useGameState.js';
 import * as BoardState from '../../../systems/board/BoardState.js';
 import { BOARD_EVENTS } from '../../../systems/board/boardEvents.js';
 import * as Demolition from '../../../systems/board/Demolition.js';
+import * as Planting from '../../../systems/board/Planting.js';
 import * as Landmarks from '../../../systems/board/Landmarks.js';
 import * as Placement from '../../../systems/board/Placement.js';
 import { ENGINE_EVENTS } from '../../../systems/core/engineEvents.js';
+import { tokenName } from '../../../config/registries/tokenRegistry.js';
 import { t } from '../../../i18n/index.js';
 import { Tooltip } from '../base/Tooltip.jsx';
 import { bombIconSrc, BOMB_ICON_PX } from './bombIcon.js';
@@ -21,8 +23,12 @@ function useLeaveView(instanceId) {
             const instance = BoardState.getTokenById(instanceId);
             if (!instance) return null;
             const check = Demolition.canMark(instance);
+            const into = Planting.foundationUnder(instance);
             return {
                 id: instance.id,
+                // What demolishing it does: empties growing Farmland, or gives back the Farmland it grew on.
+                does: Planting.clearingOf(instance),
+                into: into ? tokenName(into) : null,
                 marked: Demolition.isMarked(instance),
                 refusal: check.success ? null : check.reason,
                 devRemove: layoutEditing && Demolition.canDemolish(instance)
@@ -35,17 +41,26 @@ function useLeaveView(instanceId) {
     );
 }
 
+/** The hover of a Token that may be marked: what demolishing it does, where it does more than take it away. */
+function markTip(view) {
+    if (view.does === 'empty') return t('planting.demolishEmpty');
+    if (view.does === 'foundation' && view.into) return t('planting.demolishBack', { into: view.into });
+    return t('demolish.mark');
+}
+
 /**
  * Demolish as an icon in the card's name band: a pixel bomb
  * (an X would read as Close). A click marks the Token (a Construction hero takes it down) or, marked,
- * cancels it, with no confirm; on a marked Token it stands on a gold square.
+ * cancels it; on a marked Token it stands on a gold square. Marking one that would lose something
+ * (growing Farmland's seeds, `Planting.clearLoses`) asks first through `onAsk(seeds)` instead; with
+ * no `onAsk` it marks at once.
  * A Token `Demolition.canMark` refuses shows it greyed, its reason on hover.
  */
-export const DemolishButton = ({ instanceId }) => {
+export const DemolishButton = ({ instanceId, onAsk = null }) => {
     const view = useLeaveView(instanceId);
     if (!view) return null;
     const px = BOMB_ICON_PX;
-    const tip = view.refusal || t(view.marked ? 'demolish.cancel' : 'demolish.mark');
+    const tip = view.refusal || (view.marked ? t('demolish.cancel') : markTip(view));
     return (
         <Tooltip title={tip}>
             <button
@@ -57,7 +72,12 @@ export const DemolishButton = ({ instanceId }) => {
                 onClick={(e) => {
                     e.stopPropagation();
                     if (view.refusal) return;
-                    if (view.marked) Demolition.unmark(view.id);
+                    if (view.marked) {
+                        Demolition.unmark(view.id);
+                        return;
+                    }
+                    const loses = onAsk ? Planting.clearLoses(BoardState.getTokenById(view.id)) : [];
+                    if (loses.length) onAsk(loses);
                     else Demolition.mark(view.id);
                 }}
                 className={cn(

@@ -5,6 +5,7 @@ import * as Respawn from '../../../systems/board/Respawn.js';
 import { getMissingRequirements } from '../../../systems/board/RecipeResolver.js';
 import { siteTypeOf, buildRefusal } from '../../../systems/board/SiteRules.js';
 import { workConfigOf } from '../../../systems/board/StationRecipe.js';
+import { plantsOn } from '../../../systems/board/plantingState.js';
 import * as Hideouts from '../../../systems/board/Hideouts.js';
 import * as Laboratories from '../../../systems/board/Laboratories.js';
 import * as Mastery from '../../../systems/progression/Mastery.js';
@@ -212,7 +213,8 @@ export function problemText(problem, instanceId, lane = undefined) {
         case ALERT.CHOOSE_RECIPE:
             return t('problemMark.chooseRecipe');
         case ALERT.CHOOSE_BUILD:
-            return t('problemMark.chooseBuild');
+            // Farmland waits for something to plant, not to build.
+            return plantsOn(getTokenType(instance?.typeId)) ? t('planting.choose') : t('problemMark.chooseBuild');
         case ALERT.CHOOSE_CAMP:
             return t('problemMark.chooseCamp');
         case ALERT.GUARDED: {

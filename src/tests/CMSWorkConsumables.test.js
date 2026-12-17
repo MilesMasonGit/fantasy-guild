@@ -47,13 +47,18 @@ function withS6b(files) {
         effect_cms_birdwatcher: { id: 'effect_cms_birdwatcher', name: 'Birdwatcher', statements: [{ ...makeStatement(KEYWORD.GRANTS), id: 'stm_cms_nest', payload: { type: 'BONUS_DROP', itemId: 'item_water', quantity: 1, chance: 25 } }] },
         effect_cms_birdwatcher_potion: { id: 'effect_cms_birdwatcher_potion', name: 'Birdwatcher Potion', statements: [workStart('effect_cms_birdwatcher', 'forestry')] },
         effect_cms_coffee: { id: 'effect_cms_coffee', name: 'Coffee', statements: [standing('stm_cms_coffee')] },
-        effect_cms_coffee_drink: { id: 'effect_cms_coffee_drink', name: 'Coffee Drink', statements: [workStart('effect_cms_coffee')] }
+        effect_cms_coffee_drink: { id: 'effect_cms_coffee_drink', name: 'Coffee Drink', statements: [workStart('effect_cms_coffee')] },
+        effect_cms_milk_drink: {
+            id: 'effect_cms_milk_drink', name: 'Milk Drink',
+            statements: [{ ...workStart('effect_cms_coffee'), id: 'stm_cms_milk', when: { event: 'COMBAT_ENGAGED', scope: 'nearby' }, payload: { effectId: 'effect_cms_coffee', scale: 1, durationMs: 0, forFight: true, chance: 100 } }]
+        }
     });
     Object.assign(out['items.json'], {
         item_cms_birdwatcher: { id: 'item_cms_birdwatcher', name: 'Birdwatcher', type: 'potion', equipSlot: 'consumable', stackable: true, sprite: 'i_potion_shrimp_pink', effects: [{ effectId: 'effect_cms_birdwatcher_potion', scale: 1 }] },
         item_cms_coffee: { id: 'item_cms_coffee', name: 'Coffee', type: 'drink', equipSlot: 'drink', stackable: true, sprite: 'i_potion_shrimp_pink', effects: [{ effectId: 'effect_cms_coffee_drink', scale: 1 }] },
         item_cms_haste: { id: 'item_cms_haste', name: 'Haste Potion', type: 'potion', equipSlot: 'consumable', stackable: true, sprite: 'i_potion_shrimp_pink', effects: [{ effectId: 'effect_cms_coffee', scale: 1 }] },
         item_cms_charm: { id: 'item_cms_charm', name: 'Haste Charm', type: 'armor', equipSlot: 'trinket', stackable: true, sprite: 'i_potion_shrimp_pink', effects: [{ effectId: 'effect_cms_coffee', scale: 1 }] },
+        item_cms_milk: { id: 'item_cms_milk', name: 'Milk', type: 'drink', equipSlot: 'drink', stackable: true, sprite: 'i_potion_shrimp_pink', effects: [{ effectId: 'effect_cms_milk_drink', scale: 1 }] },
         // A drink with no rule: the shipped Water now carries one.
         item_cms_plain_water: { id: 'item_cms_plain_water', name: 'Plain Water', type: 'drink', equipSlot: 'drink', stackable: true, sprite: 'i_potion_shrimp_pink' }
     });
@@ -142,6 +147,13 @@ describe('⭐ the Item editor says how a food, drink or potion is used', () => {
     it('an elixir lasts ten fights', () => {
         const container = openItem('item_elixir_of_valor');
         expect(q(container, '[data-dose="elixir"]').textContent).toContain('lasts 10 fights');
+    });
+
+    it('a drink with a fight-start rule lasts ten fights, and is still the one drink', () => {
+        const container = openItem('item_cms_milk');
+        expect(q(container, '[data-dose="fight_drink"]').textContent).toContain('lasts 10 fights');
+        expect(q(container, '[data-dose="drink"]')).toBeNull();
+        expect(q(container, '[data-dose="one-drink"]')).not.toBeNull();
     });
 
     it('a drink with no work rule says it does nothing; gear says nothing', () => {

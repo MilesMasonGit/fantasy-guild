@@ -12,6 +12,7 @@ import * as Demolition from '../../../systems/board/Demolition.js';
 import * as EventTokens from '../../../systems/board/EventTokens.js';
 import * as NodeLife from '../../../systems/board/NodeLife.js';
 import * as Shrines from '../../../systems/board/Shrines.js';
+import * as Planting from '../../../systems/board/Planting.js';
 import { t } from '../../../i18n/index.js';
 import { countdownText, countdownWords, lengthText, lengthWords } from '../../../utils/Formatters.js';
 import { withArticle } from '../../../systems/effects/toolNames.js';
@@ -47,7 +48,8 @@ export const TIMER_KIND = Object.freeze({
     FIELD: 'field',
     REFRESH: 'refresh',
     PRODUCE: 'produce',
-    LIT: 'lit'
+    LIT: 'lit',
+    PLANT: 'plant'
 });
 
 /** Where a line stands, as the status strip shows it. */
@@ -85,6 +87,8 @@ export function liveTimerSources() {
         nextGrowth: TimedChanges.nextGrowth,
         field: Fields.fieldState,
         respawn: Respawn.respawnState,
+        planting: Planting.nextGrowing,
+        clearing: (instance) => ({ does: Planting.clearingOf(instance), into: Planting.foundationUnder(instance) }),
         passive: (instance) => ({ lines: PassiveProduction.linesOf(instance), nextInMs: PassiveProduction.nextInMs(instance), lapMs: PassiveProduction.lapMs() }),
         shrine: Shrines.shrineState
     };
@@ -126,13 +130,26 @@ export function leftByRegrow(typeId, allTypes) {
     return left.has(typeId);
 }
 
-/** A marked Token's line: its countdown once a hero is on it, else what it waits for. */
+/**
+ * A marked Token's line: its countdown once a hero is on it, else what it waits for. Its hover says
+ * what the demolition does (`Planting.clearingOf`): growing Farmland is emptied and its seeds lost,
+ * a Token grown on Farmland turns back into it, anything else is gone.
+ */
 export function demolitionLine(instance, src) {
     const worked = !!src.workerOf?.(instance.id);
     const left = (Number(src.demolishMs) || 0) - (Number(instance.cycleElapsedMs) || 0);
+    const clearing = src.clearing?.(instance) || null;
+    const does = clearing?.does === 'empty' || clearing?.does === 'foundation' ? clearing.does : 'remove';
+    const into = clearing?.into ? src.tokenName(clearing.into) : '';
+    const workedTip = does === 'empty'
+        ? t('planting.clearEmptyIn', { time: timeIn(left) })
+        : does === 'foundation' ? t('planting.clearBackIn', { into, time: timeIn(left) }) : t('tokenTimers.demolishingTip', { time: timeIn(left) });
+    const waitingTip = does === 'empty'
+        ? t('planting.clearEmptyMarked')
+        : does === 'foundation' ? t('planting.clearBackMarked', { into }) : t('tokenTimers.markedTip');
     return worked
-        ? { kind: TIMER_KIND.DEMOLITION, icon: 'clock', label: t('tokenTimers.demolishing'), text: countdownText(left), tip: t('tokenTimers.demolishingTip', { time: timeIn(left) }), tone: 'warning', state: LINE_STATE.RUNNING, progress: progressOf(left, src.demolishMs) }
-        : { kind: TIMER_KIND.DEMOLITION, icon: 'clock', label: t('tokenTimers.marked'), text: '–', tip: t('tokenTimers.markedTip'), held: t('tokenTimers.heldHero'), tone: HELD_TONE.WAITING, state: LINE_STATE.WAITING, progress: null };
+        ? { kind: TIMER_KIND.DEMOLITION, icon: 'clock', label: t('tokenTimers.demolishing'), text: countdownText(left), tip: workedTip, tone: 'warning', state: LINE_STATE.RUNNING, progress: progressOf(left, src.demolishMs) }
+        : { kind: TIMER_KIND.DEMOLITION, icon: 'clock', label: t('tokenTimers.marked'), text: '–', tip: waitingTip, held: t('tokenTimers.heldHero'), tone: HELD_TONE.WAITING, state: LINE_STATE.WAITING, progress: null };
 }
 
 /** A timed node's time until it leaves the mat, worked or not: an event's time, a fishing spot's stay. */
@@ -234,6 +251,20 @@ export function fieldTimerLine(field, src) {
 }
 
 /**
+ * Farmland growing what was planted in it (`Planting.nextGrowing`): what it grows into and when,
+ * and the seeds clearing it would lose.
+ */
+export function plantLine(growing, src) {
+    const into = src.tokenName(growing.typeId);
+    const seeds = itemsSpoken(growing.seeds || [], src);
+    return {
+        kind: TIMER_KIND.PLANT, icon: 'grow', label: t('tokenTimers.growingInto', { into: withArticle(into) }), text: countdownText(growing.inMs),
+        tip: seeds ? t('planting.growingTipSeeds', { into: withArticle(into), time: timeIn(growing.inMs), seeds }) : t('planting.growingTip', { into: withArticle(into), time: timeIn(growing.inMs) }),
+        state: LINE_STATE.RUNNING, progress: progressOf(growing.inMs, growing.totalMs)
+    };
+}
+
+/**
  * A Token that respawns: while it is exhausted, when it comes back (or what it waits for); before
  * that, how it will. `live` is false for the lines that only describe it (no clock is running).
  */
@@ -252,6 +283,10 @@ export function respawnLine(instance, r, src) {
         return { ...base, label: t('tokenTimers.rechargesAfter'), text: lengthText(r.afterMs), tip: t('tokenTimers.rechargesAfterTip', { time: lengthIn(r.afterMs) }), live: false };
     }
     const into = src.tokenName(r.into);
+    // A Field standing on its Farmland: its last harvest turns it back into that Farmland, empty.
+    if (r.mode === Respawn.RETURN) {
+        return { ...base, label: t('planting.turnsBackInto'), text: into, tip: t('planting.turnsBackTip', { into }), live: false };
+    }
     return r.resting
         ? { ...base, label: t('tokenTimers.leavesBehind'), text: into, tip: t('tokenTimers.leavesRestingTip', { into: withArticle(into) }), live: false }
         : { ...base, label: t('tokenTimers.leavesBehind'), text: into, tip: t('tokenTimers.leavesTip', { into: withArticle(into) }), live: false };
@@ -302,6 +337,8 @@ export function timerLines(instance, src = liveTimerSources()) {
     const field = src.field?.(instance);
     const fieldLine = field ? fieldTimerLine(field, src) : null;
     if (fieldLine) out.push(fieldLine);
+    const growing = src.planting?.(instance);
+    if (growing) out.push(plantLine(growing, src));
     const r = src.respawn?.(instance);
     const rest = r ? respawnLine(instance, r, src) : null;
     if (rest && rest.live !== false) out.push(rest);
