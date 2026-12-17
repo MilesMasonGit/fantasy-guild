@@ -1047,9 +1047,11 @@ function growSkillOfType(typeId) {
  *
  * @param {object} instance the Token
  * @param {number} baseMs the authored time (`grows.afterMs`, the respawn's rest)
+ * @param {string|null} [skill] the skill the rules narrow to, when the Token's type does not say
+ * (Farmland growing a planting recipe: that recipe's skill); else its own (`growSkill.js`)
  * @returns {number} ms
  */
-export function growTimeOf(instance, baseMs) {
+export function growTimeOf(instance, baseMs, skill = null) {
     const base = Number(baseMs) || 0;
     const id = instance?.id;
     if (id == null) return base;
@@ -1061,13 +1063,15 @@ export function growTimeOf(instance, baseMs) {
     const regVersion = registryVersion();
     let entry = growTimes.get(id);
     if (!entry || entry.agg.version !== entry.aggVersion
-        || entry.guildVersion !== guild.version || entry.regVersion !== regVersion) {
+        || entry.guildVersion !== guild.version || entry.regVersion !== regVersion
+        || (skill !== null && entry.skill !== skill)) {
         // Read afresh. Only a Token on the mat has neighbours (and an aggregator to make).
         if (!BoardState.getTokenById(id)) return base;
         const agg = getTokenAggregator(id);
+        const narrow = skill ?? growSkillOfType(instance.typeId);
         entry = {
-            agg, aggVersion: agg.version, guildVersion: guild.version, regVersion,
-            ...growSums(collectAxis(id, EFFECT_TYPES.GROW_TIME, growSkillOfType(instance.typeId), false, null)),
+            agg, aggVersion: agg.version, guildVersion: guild.version, regVersion, skill: narrow,
+            ...growSums(collectAxis(id, EFFECT_TYPES.GROW_TIME, narrow, false, null)),
             base: null, ms: null
         };
         growTimes.set(id, entry);

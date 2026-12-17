@@ -524,6 +524,60 @@ export function cropTermsOf(recipe) {
 const cropTermsMemo = new WeakMap();
 const DEFAULT_CROP_TERMS = Object.freeze({ ...CROP_DEFAULTS, ripeSprite: null, seeds: Object.freeze([]) });
 
+/** The shortest growth on Farmland the engine honours. */
+export const PLANT_MIN_GROW_MS = 1000;
+
+/**
+ * ⭐ **A planting recipe**: a recipe that names a Foundation kind (`foundationKinds`) and carries
+ * `plant: { growMs }`. No hero works it: picked on the Foundation, its `inputs` (the seeds) are taken
+ * at once and the Foundation grows for `growMs`, then becomes the recipe's `tokenId` output where it
+ * stands (`systems/board/Planting.js`). Any skill; it is offered on every Foundation of a kind it
+ * names, whatever the Foundation's own skill (`recipePoolRegistry.recipesForFoundation`).
+ *
+ * Its terms as `{ growMs, tokenId, seeds }`: `growMs` floored at {@link PLANT_MIN_GROW_MS} (a missing
+ * or nonsense one reads as the floor), `tokenId` its first Token output (null when it names none),
+ * `seeds` its `inputs` summed by item. Null for a recipe that is not one. Kept per recipe object.
+ */
+export function plantTermsOf(recipe) {
+    if (!recipe || typeof recipe !== 'object') return null;
+    const block = recipe.plant;
+    if (!block || typeof block !== 'object' || Array.isArray(block)) return null;
+    if (!Array.isArray(recipe.foundationKinds) || !recipe.foundationKinds.length) return null;
+    let terms = plantTermsMemo.get(recipe);
+    if (terms) return terms;
+    const grow = Number(block.growMs);
+    const total = new Map();
+    for (const line of Array.isArray(recipe.inputs) ? recipe.inputs : []) {
+        const q = Math.floor(Number(line?.quantity ?? 1));
+        if (typeof line?.itemId !== 'string' || !line.itemId || !(q > 0)) continue;
+        total.set(line.itemId, (total.get(line.itemId) || 0) + q);
+    }
+    const tokenId = (Array.isArray(recipe.outputs) ? recipe.outputs : []).find(o => typeof o?.tokenId === 'string' && o.tokenId)?.tokenId || null;
+    terms = Object.freeze({
+        growMs: Number.isFinite(grow) && grow > PLANT_MIN_GROW_MS ? grow : PLANT_MIN_GROW_MS,
+        tokenId,
+        seeds: Object.freeze([...total].map(([itemId, quantity]) => Object.freeze({ itemId, quantity })))
+    });
+    plantTermsMemo.set(recipe, terms);
+    return terms;
+}
+const plantTermsMemo = new WeakMap();
+
+/** Whether a recipe is a planting recipe ({@link plantTermsOf}). */
+export function isPlantingRecipe(recipe) {
+    return plantTermsOf(recipe) != null;
+}
+
+/**
+ * ⭐ **A Field ends as its Farmland**: `returnsToFoundation: true` on a Token type. Standing on a
+ * Foundation (`instance.builtOn`), the cycle that spends its last charge turns it back into that
+ * Foundation, empty, instead of resting or leaving; anywhere else its `respawn` block (or none) rules
+ * as for any Token (`systems/board/Planting.js`).
+ */
+export function returnsToFoundation(def) {
+    return def?.returnsToFoundation === true;
+}
+
 /**
  * ⭐ **A shrine**: `shrine: { maxLitMs }` on a Token that works as a station (Faith,
  * kind `shrine`). Its rules, its blessing, hold only while it is lit; a hero working it spends an

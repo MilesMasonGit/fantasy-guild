@@ -44,6 +44,7 @@ import * as InputCost from './InputCost.js';
 import * as Fishing from './Fishing.js';
 import * as FishingSpots from './FishingSpots.js';
 import * as Fields from './Fields.js';
+import * as Planting from './Planting.js';
 import * as Shrines from './Shrines.js';
 import * as Studies from './Studies.js';
 import * as SupportLinks from './supportLinks.js';
@@ -630,6 +631,8 @@ function completeCycle(instance, def, io, heroId, config, overMs, lane = LANE.FI
     if (!refreshed) Charges.commitPlan(chargePlan, { heroId });
     // Used up just now: its rest began when this cycle ended, `overMs` before the tick's end.
     Respawn.restBeganEarlier(instance, overMs);
+    // A Field on its Farmland whose last harvest this was: Evergreen may give its seeds back.
+    if (!refreshed && instance.planted != null) Planting.lastHarvest(instance, def, heroId);
 
     // A Field spends one of its harvests; the last sows its crop again, growing from the moment
     // this cycle ended (`overMs` into the tick), or stops it without a seed (`Fields.js`).
@@ -683,7 +686,8 @@ function completeCycle(instance, def, io, heroId, config, overMs, lane = LANE.FI
 
 /**
  * A Token marked for demolition, for one tick: its hero's Construction work, a fixed time with no
- * recipe, inputs or charges, after which `Demolition.finish` takes it off the mat.
+ * recipe, inputs or charges, after which `Demolition.finish` takes it off the mat, or, for Farmland
+ * and what grew on it, `Planting.finishClearing` leaves the Farmland.
  *
  * ⚠️ No `CYCLE_START` or `CYCLE_COMPLETE`, no output, and a flat {@link Demolition.DEMOLISH_XP} only when it finishes: demolishing is not production, and a
  * rule or lesson counting cycles must not count it.
@@ -703,7 +707,8 @@ function tickDemolition(instance, def, delta, heroId, publishProgress) {
 
     instance.cycleElapsedMs = (instance.cycleElapsedMs > 0 ? instance.cycleElapsedMs : 0) + delta;
     if (instance.cycleElapsedMs >= config.cycleTimeMs) {
-        if (Demolition.finish(instance, { heroId })) {
+        // Growing Farmland is emptied, and a Token grown on Farmland leaves it behind (`Planting.js`).
+        if (Planting.finishClearing(instance, { heroId }) || Demolition.finish(instance, { heroId })) {
             SkillSystem.addXP(heroId, config.skill, Demolition.DEMOLISH_XP);
         }
     } else if (publishProgress) {

@@ -189,11 +189,11 @@ Each one starts with its `uses` plus the Abundance (Crop Load) in reach, such as
 
 ```json
 {
-  "id": "token_redberry_bush", "name": "Redberry Bush", "tokenType": "resource", "sprite": "t_redberry_bush",
+  "id": "token_redberry_bush", "name": "Redberry Bush", "tokenType": "resource", "sprite": "t_bush_redberry",
   "uses": 5, "requiresHero": true, "staysPut": true,
-  "config": { "skill": "farming", "skillRequired": 1, "cycleTimeMs": 4000, "xp": 2, "inputs": [],
-    "outputs": [{ "itemId": "item_redberry", "chance": 100, "minQty": 1, "maxQty": 2 }] },
-  "respawn": { "mode": "refill", "afterMs": 60000, "restingSprite": "t_redberry_bush_bare" }
+  "config": { "skill": "farming", "skillRequired": 1, "cycleTimeMs": 6000, "xp": 3, "inputs": [],
+    "outputs": [{ "itemId": "item_redberry", "chance": 100, "minQty": 1, "maxQty": 4 }] },
+  "respawn": { "mode": "refill", "afterMs": 60000, "restingSprite": "t_garden" }
 }
 ```
 

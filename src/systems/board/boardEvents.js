@@ -116,7 +116,8 @@ export const BOARD_EVENTS = {
      * Farming included). Payload: `{ instanceId, typeId, fromTypeId, heroId }`: the new Token, what
      * it was built as, the Foundation's type, and the hero who built it.
      *
-     * Published once by `BoardRunner`, after the transform has succeeded. `TILE_CHANGED` fires for
+     * Published once by `BoardRunner`, after the transform has succeeded, or by `Planting` as Farmland
+     * becomes what grew in it (`heroId` null). `TILE_CHANGED` fires for
      * the same transform, but also for grows, turns and every redraw, so it cannot say something
      * was built.
      */

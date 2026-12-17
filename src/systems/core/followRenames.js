@@ -23,8 +23,8 @@ import { logger } from '../../utils/Logger.js';
  * this load), the two are joined: stacks and counts add up, a list keeps the first, and a setting or
  * clock (the tab an item is filed in, a spot kind's clock) keeps the one under the new id.
  *
- * Station picks and a Field's crop are recipe ids, which keep their id through a rename in the
- * CMS, so nothing here touches them.
+ * Station picks, a Field's crop and what a Farmland grows are recipe ids, which keep their id
+ * through a rename in the CMS, so nothing here touches them.
  *
  * Pure apart from the registries it reads and one log line; returns the same object when nothing
  * needed changing.
@@ -235,6 +235,9 @@ function tokenFollowing(instance, ids) {
     let out = instance;
     out = mapField(out, 'typeId', ids.token);
     if (tree && out.typeId === tree) out = grownWhole(out, ids.startingUses(tree));
+    // The Foundation it stands on, which it turns back into, and the seeds a growing one holds.
+    out = mapField(out, 'builtOn', ids.token);
+    out = mapField(out, 'growing', block => mapField(block, 'seeds', list => mapList(list, s => mapField(s, 'itemId', ids.item))));
     return out;
 }
 

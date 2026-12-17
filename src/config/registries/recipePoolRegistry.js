@@ -64,7 +64,7 @@
 
 import { DatabaseManager } from '../DatabaseManager.js';
 import { stationSkillOf, stationKindOf } from '../../systems/effects/statements.js';
-import { foundationTierMeets, stationKindOffers } from './tokenConstants.js';
+import { foundationTierMeets, stationKindOffers, isPlantingRecipe } from './tokenConstants.js';
 import { HIDEOUT_KIND } from './crime.js';
 import { LABORATORY_KIND } from './mastery.js';
 
@@ -128,8 +128,9 @@ export function buildsOnFoundation(recipe) {
 
 /**
  * A Foundation's recipe pool: the recipes of its `foundation.skill` whose `foundationKinds` include
- * its `foundation.kind` and whose `foundationMinTier` its tier reaches. A Token without a
- * `foundation` block has none.
+ * its `foundation.kind` and whose `foundationMinTier` its tier reaches, then the planting recipes of
+ * every skill naming its kind (`tokenConstants.plantTermsOf`: Farming's Fields, Forestry's Forests),
+ * which no hero works. A Token without a `foundation` block has none.
  *
  * The tier is gated here, in the pool, so the picker never offers a recipe above the Foundation's
  * tier and `StationRecipe` refuses or drops one (an old save's choice) the same way it does a
@@ -138,8 +139,15 @@ export function buildsOnFoundation(recipe) {
 export function recipesForFoundation(def) {
     const { kind, skill } = def?.foundation || {};
     if (!kind || !skill) return [];
-    return skillRecipes(skill).filter(r =>
-        buildsOnFoundation(r) && r.foundationKinds.includes(kind) && foundationTierMeets(def, r));
+    const fits = (r) => buildsOnFoundation(r) && r.foundationKinds.includes(kind) && foundationTierMeets(def, r);
+    const built = skillRecipes(skill).filter(r => fits(r) && !isPlantingRecipe(r));
+    const planted = RECIPES.filter(r => isPlantingRecipe(r) && fits(r) && takenOverKeeps(r));
+    return planted.length ? [...built, ...planted] : built;
+}
+
+/** Whether a fixture's takeover of a recipe's skill keeps it ({@link registerRecipePools}). */
+function takenOverKeeps(recipe) {
+    return !FIXTURE_SKILLS.has(recipe.skill) || FIXTURE_RECIPE_IDS.has(recipe.id);
 }
 
 /** Every skill that has at least one recipe. */

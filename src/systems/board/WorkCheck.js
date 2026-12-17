@@ -7,6 +7,7 @@ import * as InputCost from './InputCost.js';
 import * as Charges from './Charges.js';
 import * as Respawn from './Respawn.js';
 import * as Fields from './Fields.js';
+import { isGrowing } from './plantingState.js';
 import * as Fishing from './Fishing.js';
 import * as Shrines from './Shrines.js';
 import * as Laboratories from './Laboratories.js';
@@ -55,6 +56,7 @@ export const AWAY = new Set([ALERT.RESTING, ALERT.GROWING, ALERT.GROW_NEEDS_ITEM
  */
 export function isAway(instance, def = getTokenType(instance?.typeId)) {
     return Respawn.isResting(instance, def) || Fields.workReason(instance, def) != null
+        || (instance?.growing != null && isGrowing(instance, def))
         || (!!def?.shrine && Shrines.isFull(instance, def)) || Laboratories.isWaiting(instance, def);
 }
 
@@ -164,6 +166,8 @@ export function fixableReason(instanceId, instance, heroId = undefined, lane = u
     // want of a seed. Neither is fixed by a hero standing there.
     const field = Fields.workReason(instance);
     if (field) return { reason: field, io: null };
+    // Farmland with a crop in the ground: nothing to build on it until it has grown.
+    if (instance?.growing != null && isGrowing(instance)) return { reason: ALERT.GROWING, io: null };
 
     const io = RecipeResolver.effectiveIO(instanceId, instance, lane);
 

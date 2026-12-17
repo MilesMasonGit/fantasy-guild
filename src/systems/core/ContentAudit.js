@@ -1087,6 +1087,8 @@ function noteCollection(collection, note) {
 function noteBoard(board, note, mat) {
     for (const token of Object.values(board?.tokens || {})) {
         note('Token', token?.typeId, `on ${mat}`);
+        if (token?.builtOn) note('Token', token.builtOn, `as the Foundation a Token stands on, on ${mat}`);
+        if (token?.growing?.recipeId) note('recipe', token.growing.recipeId, `growing in Farmland on ${mat}`);
     }
     for (const sprite of Array.isArray(board?.sprites) ? board.sprites : []) {
         if (sprite?.kind === 'item') note('item', sprite.refId, `lying on ${mat}`);

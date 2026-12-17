@@ -2,13 +2,14 @@
 
 import { getTokenType, registryVersion } from '../../config/registries/tokenRegistry.js';
 import { recipesForToken, recipePoolsVersion } from '../../config/registries/recipePoolRegistry.js';
-import { fieldOf, shrineOf } from '../../config/registries/tokenConstants.js';
+import { fieldOf, shrineOf, isPlantingRecipe } from '../../config/registries/tokenConstants.js';
 import { hasCatchPools } from '../../config/registries/catchPools.js';
 import { SUMMONING_SKILL } from '../../config/registries/summonRules.js';
 import { EventBus } from '../core/EventBus.js';
 import { BOARD_EVENTS } from './boardEvents.js';
 import * as Demolition from './Demolition.js';
 import * as Laboratories from './Laboratories.js';
+import { isGrowing } from './plantingState.js';
 
 /**
  * Which recipe a station is set to: the one place `selectedRecipeId` is read or written.
@@ -76,16 +77,19 @@ function defOf(instance, def) {
  *
  * Resolved **within the station's own pool** rather than through the global
  * registry, so a selection can never name a recipe this station has no business
- * running — a Kitchen cannot be set to a Smithing recipe by id.
+ * running — a Kitchen cannot be set to a Smithing recipe by id. A planting recipe is never a
+ * selection: Farmland is planted (`Planting.plant`), not worked.
  */
 export function selectedRecipe(instance, def = null, lane = LANE.FIRST) {
     const id = lane === LANE.SECOND ? instance?.secondRecipeId : instance?.selectedRecipeId;
     if (!id) return null;
-    return poolFor(defOf(instance, def)).find(r => r.id === id) || null;
+    const recipe = poolFor(defOf(instance, def)).find(r => r.id === id) || null;
+    return recipe && !isPlantingRecipe(recipe) ? recipe : null;
 }
 
 /**
- * Set a station's recipe. Refused unless the id is in that station's pool.
+ * Set a station's recipe. Refused unless the id is in that station's pool, and for a planting
+ * recipe or a Foundation with a crop growing in it (`Planting.js` plants).
  *
  * Deliberately the only writer: assigning `selectedRecipeId` by hand can set a station to a recipe
  * it cannot run, which the engine would read as no recipe forever.
@@ -101,8 +105,9 @@ export function selectedRecipe(instance, def = null, lane = LANE.FIRST) {
  */
 export function setSelectedRecipe(instance, recipeId, def = null) {
     if (!instance) return false;
-    const inPool = poolFor(defOf(instance, def)).some(r => r.id === recipeId);
-    if (!inPool) return false;
+    const recipe = poolFor(defOf(instance, def)).find(r => r.id === recipeId);
+    if (!recipe || isPlantingRecipe(recipe)) return false;
+    if (instance.growing != null && isGrowing(instance, defOf(instance, def))) return false;
     if (instance.selectedRecipeId === recipeId) return true;
     instance.selectedRecipeId = recipeId;
     if (instance.secondRecipeId === recipeId) dropSecond(instance);

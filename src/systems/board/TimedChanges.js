@@ -12,6 +12,9 @@ import * as Growth from './Growth.js';
 import * as Fields from './Fields.js';
 import * as EventTokens from './EventTokens.js';
 import * as FishingSpots from './FishingSpots.js';
+import * as Planting from './Planting.js';
+import * as PlantingState from './plantingState.js';
+import { returnsToFoundation } from '../../config/registries/tokenConstants.js';
 import { growTimeOf } from './TileModifiers.js';
 import { ownGateMet } from './Groves.js';
 import { ALERT } from './boardEvents.js';
@@ -25,7 +28,8 @@ import { logger } from '../../utils/Logger.js';
  * other may pay a cost when it happens (stopped at its finish until it can): `Growth.js`.
  * Spawner intervals are one more row of the {@link HANDLERS} table; the attempt itself lives in
  * `SpawnerSystem.js`. So is a resting Token's way back (`respawn`, refill or regrow), whose rules
- * live in `Respawn.js`, and a Field's crop sowing and ripening (`Fields.js`). Passive Production pays several lines on its own clock, so {@link tick} runs
+ * live in `Respawn.js`, a Field's crop sowing and ripening (`Fields.js`), and Farmland growing what was planted
+ * in it and a Field going back to its Farmland (`Planting.js`). Passive Production pays several lines on its own clock, so {@link tick} runs
  * it beside the table (`PassiveProduction.advance`). An event Token's time up is one more row, and a
  * fishing spot's stay running out one more (`EventTokens.js`, `FishingSpots.js`): the only rows that
  * take a Token off the mat.
@@ -163,8 +167,8 @@ function ownerGone(instance, owners) {
  *   takes it off the mat, so it waits while the Token is in the player's hand
  *   ({@link Hand.setInHand});
  * * `perInstance` — true for the rows whose `applies` reads the instance (an
- *   event Token's `instance.event`); they come after the resting rows and are
- *   asked live, only of a Token that landed as an event;
+ *   event Token's `instance.event`, Farmland's `instance.growing`); they come after the resting
+ *   rows and are asked live, only of a Token holding one of those;
  * * `idleWhile(instance, def)` — optional: while true the clock is held at zero
  *   (a full enemy camp);
  * * `pausedWhile(instance, def)` — optional: while true the clock stands still
@@ -271,6 +275,17 @@ export const HANDLERS = [
         }
     },
     {
+        // A Field standing on its Farmland whose last harvest is done becomes that Farmland again,
+        // empty, on the next tick (`Planting.js`).
+        id: 'return',
+        clock: Respawn.CLOCK,
+        replaces: true,
+        resting: true,
+        applies: (instance, def) => Respawn.restingMode(instance, def) === Respawn.RETURN,
+        dueMs: () => 0,
+        fire: (instance) => Planting.returnHome(instance)
+    },
+    {
         // An event Token's time on the mat (`EventTokens.js`), a buff's or a rich node's: it leaves
         // when its time is up, worked or not.
         id: 'event_time_up',
@@ -280,6 +295,17 @@ export const HANDLERS = [
         applies: (instance) => EventTokens.isEventToken(instance),
         dueMs: (instance) => EventTokens.lastsMsOf(instance),
         fire: (instance) => (EventTokens.leave(instance, EventTokens.ENDED.TIME_UP) ? REMOVED : null)
+    },
+    {
+        // Farmland growing what was planted in it (`Planting.js`): it becomes that Token in place.
+        // Asked live, only of a Token holding a planting.
+        id: 'planting',
+        clock: PlantingState.CLOCK,
+        replaces: true,
+        perInstance: true,
+        applies: (instance, def) => PlantingState.isGrowing(instance, def),
+        dueMs: (instance, def) => PlantingState.growMsOf(instance, def),
+        fire: (instance, def) => Planting.grownUp(instance, def)
     }
 ];
 
@@ -294,7 +320,7 @@ function spotStayHeld(instance) {
 /** What a handler's `fire` returns when the Token left the mat: nothing stands there now. */
 export const REMOVED = Object.freeze({ removed: true });
 
-/** The rows asked of an event Token only, live ({@link HANDLERS}' `perInstance`). */
+/** The rows asked live of an event Token and of Farmland holding a planting ({@link HANDLERS}' `perInstance`). */
 const PER_INSTANCE = HANDLERS.filter(h => h.perInstance);
 
 /**
@@ -318,7 +344,7 @@ function planOf(instance, def) {
         for (const h of HANDLERS) {
             if (h.perInstance) continue;
             if (h.resting) {
-                if (def?.respawn) resting.push(h);
+                if (def?.respawn || returnsToFoundation(def)) resting.push(h);
             } else if (h.applies(instance, def)) {
                 fixed.push(h);
             }
@@ -336,8 +362,8 @@ function planOf(instance, def) {
 function activeHandlers(instance) {
     const def = getTokenType(instance.typeId);
     const plan = planOf(instance, def);
-    const isEvent = instance.event != null;
-    if (!plan.resting.length && !isEvent) return { def, active: plan.fixed };
+    const live = instance.event != null || instance.growing != null;
+    if (!plan.resting.length && !live) return { def, active: plan.fixed };
     // Copied only when a live row applies: a vein at full charges runs its type's rows as they are.
     let active = plan.fixed;
     for (const h of plan.resting) {
@@ -345,7 +371,7 @@ function activeHandlers(instance) {
         if (active === plan.fixed) active = plan.fixed.slice();
         active.push(h);
     }
-    if (isEvent) {
+    if (live) {
         for (const h of PER_INSTANCE) {
             if (!h.applies(instance, def)) continue;
             if (active === plan.fixed) active = plan.fixed.slice();

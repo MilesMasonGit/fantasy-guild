@@ -3,10 +3,11 @@
 import { EventBus } from '../core/EventBus.js';
 import { BOARD_EVENTS } from './boardEvents.js';
 import { getTokenType, tokenStartingUses } from '../../config/registries/tokenRegistry.js';
-import { respawnOf as respawnBlockOf, RESPAWN_MIN_MS, chargesOf } from '../../config/registries/tokenConstants.js';
+import { respawnOf as respawnBlockOf, RESPAWN_MIN_MS, chargesOf, returnsToFoundation } from '../../config/registries/tokenConstants.js';
 import * as BoardState from './BoardState.js';
 import { growTimeOf, withAbundance } from './TileModifiers.js';
 import { ownGateMet } from './Groves.js';
+import { returnsHome, foundationUnder } from './plantingState.js';
 import { isEnemyDef } from '../../config/registries/isEnemyDef.js';
 
 /**
@@ -94,21 +95,34 @@ export function gateMet(instance, def = getTokenType(instance?.typeId)) {
  * back, so a hero has nothing to wait for. False for a Token that is not resting.
  */
 export function isComingBack(instance, def = getTokenType(instance?.typeId)) {
-    if (!isResting(instance, def)) return false;
-    return respawnOf(def).mode === 'regrow' || gateMet(instance, def);
+    const mode = restingMode(instance, def);
+    if (!mode) return false;
+    return mode !== 'refill' || gateMet(instance, def);
 }
 
-/** Whether this Token is resting: out of charges, of a type that comes back. */
+/**
+ * Whether this Token is resting: out of charges, of a type that comes back, or a Field standing on
+ * its Farmland about to become it again (`plantingState.returnsHome`).
+ */
 export function isResting(instance, def) {
     const left = instance?.usesRemaining;
     if (left == null || left > 0) return false;
-    return respawnOf(def ?? getTokenType(instance.typeId)) != null;
+    const type = def ?? getTokenType(instance.typeId);
+    return respawnOf(type) != null || returnsHome(instance, type);
 }
 
-/** How a resting Token comes back (`'refill'` or `'regrow'`), or null when it is not resting. */
+/**
+ * How a resting Token comes back (`'refill'` or `'regrow'`), or `'return'` for a Field going back to
+ * its Farmland on the next tick (`TimedChanges`' `return` row); null when it is not resting.
+ */
 export function restingMode(instance, def) {
-    return isResting(instance, def) ? respawnOf(def ?? getTokenType(instance.typeId)).mode : null;
+    if (!isResting(instance, def)) return null;
+    const type = def ?? getTokenType(instance.typeId);
+    return returnsHome(instance, type) ? RETURN : respawnOf(type).mode;
 }
+
+/** The resting mode of a Field about to become its Farmland again. */
+export const RETURN = 'return';
 
 /**
  * The picture a resting Token is drawn as, or null to draw its own art greyed: a refill's
@@ -117,7 +131,7 @@ export function restingMode(instance, def) {
  * none: it becomes another Token with its own art.
  */
 export function restingSpriteOf(instance, def = getTokenType(instance?.typeId)) {
-    if (!isResting(instance, def) || respawnOf(def)?.mode !== 'refill') return null;
+    if (restingMode(instance, def) !== 'refill') return null;
     const sprite = def.respawn.restingSprite;
     return typeof sprite === 'string' && sprite.trim() ? sprite.trim() : null;
 }
@@ -129,15 +143,17 @@ export function restingSpriteOf(instance, def = getTokenType(instance?.typeId)) 
  */
 export function restInstead(instance, { heroId = null, exhaustedBy = heroId } = {}) {
     if (!instance?.id || !instance.typeId) return false;
-    const respawn = respawnOf(getTokenType(instance.typeId));
-    if (!respawn) return false;
+    const def = getTokenType(instance.typeId);
+    const respawn = respawnOf(def);
+    const home = returnsHome(instance, def);
+    if (!respawn && !home) return false;
     const token = BoardState.getTokenById(instance.id);
     if (!token) return false;
     // Every rest starts its clock from nothing: a charge given back mid-rest ends a
     // rest without the clock finishing.
     if (token.clocks && CLOCK in token.clocks) delete token.clocks[CLOCK];
     EventBus.publish(BOARD_EVENTS.TOKEN_RESTING, {
-        instanceId: token.id, typeId: token.typeId, mode: respawn.mode,
+        instanceId: token.id, typeId: token.typeId, mode: home ? RETURN : respawn.mode,
         x: token.x, y: token.y, heroId, exhaustedBy
     });
     return true;
@@ -163,7 +179,7 @@ export function restBeganEarlier(instance, overMs) {
  */
 export function fullChargesOf(instance, def = getTokenType(instance?.typeId)) {
     const base = tokenStartingUses(instance?.typeId);
-    if (!instance?.id || !(base > 0) || chargesOf(def) == null) return base;
+    if (!instance?.id || !(base > 0) || (chargesOf(def) == null && !returnsToFoundation(def))) return base;
     return withAbundance(instance.id, base, def);
 }
 
@@ -219,7 +235,9 @@ export function respawnState(instance) {
 export function nextRespawn(instance) {
     if (!instance) return null;
     const def = getTokenType(instance.typeId);
-    if (!isResting(instance, def)) return null;
+    const mode = restingMode(instance, def);
+    if (!mode) return null;
+    if (mode === RETURN) return { mode, inMs: 0, totalMs: 0, into: foundationUnder(instance), paused: false, owners: NO_OWNERS };
     const respawn = respawnOf(def);
     if (respawn.mode === 'regrow') return { mode: 'regrow', inMs: 0, totalMs: 0, into: respawn.into, paused: false, owners: NO_OWNERS };
     const totalMs = restMsOf(instance, def);

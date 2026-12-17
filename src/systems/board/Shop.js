@@ -16,6 +16,7 @@ import * as Placement from './Placement.js';
 import * as Foundations from './Foundations.js';
 import * as Landmarks from './Landmarks.js';
 import * as BuildPrices from './BuildPrices.js';
+import { isGrowing } from './plantingState.js';
 import { InventoryManager } from '../inventory/InventoryManager.js';
 import { getCoins, addCoins, spendCoins } from '../inventory/Coins.js';
 import { COIN_ITEM_ID } from '../../config/registries/coinCosts.js';
@@ -260,6 +261,8 @@ export function canRefund(instanceId) {
     if (BoardState.originOf(instance) !== BoardState.ORIGIN.PLACED) return no(`${name} was not bought at the Shop`);
     if (BoardState.isFixture(instance) || Landmarks.isLandmark(instance)) return no(`${name} came with the land, not from the Shop`);
     if (!shopBlockOf(instance.typeId)) return no(`${name} is not sold at the Shop`);
+    // Its seeds would go with it: the player clears the crop first.
+    if (isGrowing(instance)) return no(`${name} has something growing in it`);
     return { ok: true };
 }
 
