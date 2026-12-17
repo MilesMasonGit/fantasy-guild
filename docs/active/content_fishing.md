@@ -14,6 +14,14 @@ Status: approved 2026-11-04, amended 2026-11-21, **amended and approved 2026-11-
 
 Left for other reviews: the fishing buildings all share one market stall, and the Dock shows the Wood Foundation (Construction); cooked fish mostly show the raw fish (Cooking). Levels 5 to 25 and 63 to 83 have no new fish: a later pass.
 
+**The owner's pass over Fishing, 2026-12-16** (all 22 entries):
+
+- **Looks right**: Raw Shrimp, Bait, Trout, Salmon, Tropical Fish, Lobster, Swordfish, Shark.
+- **Agreed, needs art**: Anchovy, Tuna, Stingray, Anglerfish, Oyster, Pearl, Seaweed, the Fishing Spot, Oyster Bed, Coral Reef, Shark-Infested Waters, Shipwreck, Fish Shoal. That agrees the recipes they go into, the junk at Fishing Spots and the Shipwreck's goods.
+- **The Sturgeon is cut**, so Swordfish in Sofrito stays as it was. The Sturgeon was the Spinner Lure's fish in the Forest, Mountain and Bog; proposed: the Anchovy takes its place there.
+- **"We need the cooked versions of these fish as well."** Proposed: Cooked Anchovy (25), Cooked Tuna (45), Cooked Stingray (54) and Cooked Anglerfish (89), each at its catch level and sharing it with another dish. ⚠️ Ends "the new fish are caught for Bait only" below. The Oyster has its Oyster Stew.
+- Still to answer: the gear and the cooked fish.
+
 ## The owner's rulings (2026-11-04)
 
 - **Better tools gate fish.** *Amended 2026-11-21 (owner): better waters ask a rod tier; bait picks the fish within a water (below).* ⚠️ Amends "a tool's tier never gates" ([GDD](../reference/GDD.md), brief 230 S5; `concept_skill_loops.md`).
