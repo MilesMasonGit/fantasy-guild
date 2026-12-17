@@ -4,16 +4,31 @@ Status: approved 2026-11-04, amended 2026-11-21 (Planned entries staged 2026-11-
 
 *Part of session 3 of [concept_content_roadmap.md](concept_content_roadmap.md). Names and rough levels are decided here; quantities, times, damage and prices are the ledger's. Checked by a script: each pick before the metal it mines, each main metal's base set at the same offset, the cut items gone.*
 
-## Up for review, 2026-12-16 (the content review, after Cooking)
+## The content review, 2026-12-16 (after Cooking)
 
-All 81 entries are on the [Guild Art Board](https://claude.ai/artifact/FVnAmmtaiwuoNZCuHpt2za); the proposals are in `content_drafts.json`. Nothing here is ruled yet.
+**The 81 entries are reviewed** on the [Guild Art Board](https://claude.ai/artifact/FVnAmmtaiwuoNZCuHpt2za): the owner agreed all of them but two, the **Master Hammer and the Masterwork Blade, which are cut**. The agreed changes are in `content_drafts.json` and go in one pack with the special weapons below.
 
-- **No names change and nothing is added or cut.** The base set stands.
-- **Looks**: 12 new drawings (dagger, shield, arrowheads, nails, harpoon, kunai, cleaver, mace, gears, ring band, Master Hammer, Masterwork Blade) and 36 recolours. Silver blades get a gold hilt, so they don't read as iron. The iron helmet, gloves and boots take the steel pictures already drawn.
-- **Effects proposed**: silver blades hurt undead more (needs an Undead kind, Wraith and Lich, and a rule: a director ticket once agreed); the Master Hammer sometimes makes a second item; the Masterwork Blade has more accuracy and critical hits.
+- **Looks**: new drawings for the dagger, shield, arrowheads, nails, harpoon, kunai, cleaver, mace, gears and ring band; the rest are recolours. Silver blades get a gold hilt, so they don't read as iron. The iron helmet, gloves and boots take the steel pictures already drawn.
+- **Silver blades hurt undead more**: needs an Undead kind (Wraith, Lich) and a rule; a director ticket comes with the pack.
 - **Levels**: Iron Gears 45 to 39, Silver Ring Band 39 to 45, since level 40 buildings need Gears.
-- **Copper and Iron Bows and Wands** stay until Fletching and Enchanting replace them, as ruled; nothing to draw.
-- **Open**: after Iron, a Melee hero has only the Sword until level 99, and Kunai stop at 25. Whether the later metals each get a special weapon of their own is the owner's.
+- **Copper and Iron Bows and Wands** stay until Fletching and Enchanting replace them; nothing to draw.
+
+### Special weapons, up for review
+
+The owner: "Yes, I like the idea of having "Special Weapons" for each tier. Iron Cleaver, Copper Kunai, Mythril Scimitar, etc, etc. Perhaps we could have two or even three per tier."
+
+| Tier | Special weapons (Smithing level; new ones in bold) |
+|---|---|
+| Copper | Copper Kunai (10), **Copper Battleaxe** (14) |
+| Iron | Iron Kunai (25), Iron Cleaver (35), Iron Mace (37) |
+| Silver | Silver Dagger (36), Silver Sword (38) |
+| Mythril | **Scimitar** (55), **Shuriken** (57), **Rapier** (58) |
+| Adamantine | **Warhammer** (70), **Claws** (74) |
+| Darkmetal | **Chakram** (85), **Scythe** (90), **Katana** (99) |
+
+- **The content agent's calls**: each has one job that the plain Sword or Dagger lacks, from bonuses the game has (Twin Strike, Vampiric, Crit After Dodge, Sunder, attack speed). All are one-handed, so the two-handed rule still waits. Numbers are the balancer's.
+- **The Copper Battleaxe** uses the picture already drawn; `battleaxe_iron` is free once the Cleaver has its own.
+- **Gold has none**: "silver and gold don't get weapon sets". Gold goes into the Rapier's and Katana's hilts.
 - **Elsewhere**: the Foundry, Master Smithy, Grand Forge and Smiths' Row are reviewed with Construction.
 
 ## The owner's rulings (2026-11-04)
