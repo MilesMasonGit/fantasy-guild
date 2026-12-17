@@ -1,4 +1,4 @@
-Status: draft
+Status: briefed (approved 2026-12-16; [brief 1260](briefs/1260_farmland_lifecycle.md))
 
 # Farmland: what grows on it, and for how long
 
@@ -31,7 +31,7 @@ Status: draft
 - **Orchards**: Apple, Cherry, Lemon, Peach, Lime, Orange, Banana, Coconut.
 - **Forests**: the seven woods, as now.
 
-## Calls the owner has not ruled on (content agent; say if any is wrong)
+## Details (content agent's calls, approved with the rest 2026-12-16)
 
 - **Clearing a Patch, Grove or Bush** gives the Farmland back too, as for Orchards.
 - **The recipe is a Farming one** at the plant's own level, Forests at their wood's Forestry level. Construction loses these builds and their XP.

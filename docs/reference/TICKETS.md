@@ -26,7 +26,7 @@ here.
 - **Before closing a batch**: the merge gate in
   [`docs/reference/TESTING.md`](TESTING.md) (tests, bench, cycles).
 
-**Next free number: T-1051**
+**Next free number: T-1055**
 
 ---
 
@@ -424,6 +424,10 @@ The findings' full write-ups are in `docs/active/review/D1_the_mat.md` to `D4_sc
 | T-1048 | P3 | open | *For: director.* **The tree stumps get their 64 px pictures**: the owner drew new stumps (`public/assets/tokens/forest/stump64/`, uncommitted in the main folder) for Oak, Fir, Birch, Maple, Mahogany and Ebony, with the same names as the 32 px ones in `tokens/forest/`. Replace the old files with them, so no two pictures share a name, and check a stump's size on the mat beside its tree. Cedar has no 64 px stump yet. | owner, content review 2026-12-16 |
 | T-1049 | P3 | open (the owner Synced 2026-12-16, `45cc8b9e9`) | *For: director.* **The tests after the Mining and Forestry pack**: pack `2026-12-16-mining-forestry-review` deletes `token_fallen_maple`, `event_fallen_maple` and `token_shrimp_market` (closes T-781's last part) and gives the Fossil Bed two more scales. `src/tests/fixtures/renderGolden.json` names both Tokens, so regenerate it, and run the gate. | content review 2026-12-16 |
 | T-1050 | P3 | open (after the owner's Sync) | *For: director.* **The tests after the Fishing pack**: pack `2026-12-16-fishing-review` deletes `token_fish_shoal`, `event_fish_shoal`, `item_sturgeon`, `recipe_bait_from_sturgeon` and `token_adamantine_ore_vein`, renames ten fish Raw (ids stay), Shrimp to Cooked Shrimp and Quarry to Stone Quarry. `EncyclopediaSources.test.js` and `HallNodesCamps.test.js` use the Fish Shoal: give them a fixture or another Token. Regenerate `renderGolden.json` with T-1049, take the Fish Shoal out of GDD.md, and run the gate. | content review 2026-12-16 |
+| T-1051 | P2 | open | *For: director.* **Farmland grows what you pick: the engine** (phase F1): brief [1260](../active/briefs/1260_farmland_lifecycle.md). | content review 2026-12-16 |
+| T-1052 | P2 | open | *For: director.* **Picking, growing and clearing on Farmland, as the player sees it** (phase F2): brief [1260](../active/briefs/1260_farmland_lifecycle.md). | content review 2026-12-16 |
+| T-1053 | P2 | open | *For: director.* **The CMS and the Ledger know the three kinds Farmland grows** (phase F3): brief [1260](../active/briefs/1260_farmland_lifecycle.md). | content review 2026-12-16 |
+| T-1054 | P3 | open | *For: writer.* **Limes's Field line and the Guidebook's Fields topic say a Field sows itself again** (phase F4, after T-1052): brief [1260](../active/briefs/1260_farmland_lifecycle.md). | content review 2026-12-16 |
 | T-946 | P2 | open (brief 1210) | *For: director.* **One hover at a time, and it only moves with the cursor** (owner 2026-12-09): when loot lies over a Token (or any two hoverable things overlap), only the top one shows its hover; and the hover target changes **only when the cursor moves**, so a hero idling across a hovered Token doesn't steal the hover. | owner 2026-12-09 (feedback) |
 | T-929 | P2 | open (brief 1190) | *For: director.* **While you were away: the layout**: three columns, with level-ups and fights in their own column in the centre; level-ups grouped under a subheader per hero who levelled. | owner 2026-12-09 (feedback batch) |
 | T-930 | P2 | open (brief 1190) | *For: director.* **While you were away: time away**: read '24H', not '1D 0H' (no '0H'); a ring that fills with the time accumulated. | owner 2026-12-09 (feedback batch) |
