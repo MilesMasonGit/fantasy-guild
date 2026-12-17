@@ -26,17 +26,6 @@
     "ground": [],
     "biomes": []
   },
-  "event_fish_shoal": {
-    "id": "event_fish_shoal",
-    "name": "Fish Shoal",
-    "typeId": "token_fish_shoal",
-    "kind": "node",
-    "weight": 10,
-    "ground": [
-      "water"
-    ],
-    "biomes": []
-  },
   "event_berry_thicket": {
     "id": "event_berry_thicket",
     "name": "Berry Thicket",

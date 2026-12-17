@@ -1632,10 +1632,6 @@
         "status": "live",
         "tier": 3
       },
-      "item_sturgeon": {
-        "status": "live",
-        "tier": 3
-      },
       "item_shark": {
         "status": "live",
         "tier": 3
@@ -1953,11 +1949,6 @@
       "token_adamantium_ore": {
         "status": "live",
         "tier": 3
-      },
-      "token_adamantine_ore_vein": {
-        "status": "parked",
-        "tier": 3,
-        "note": "Parked (brief 330 W6): A second Adamantine vein with no work skill: the Adamantium Ore is the one the world places."
       },
       "token_darkmetal_ore_vein": {
         "status": "live",
@@ -2279,10 +2270,6 @@
         "tier": 0
       },
       "token_battlefield": {
-        "status": "live",
-        "tier": 0
-      },
-      "token_fish_shoal": {
         "status": "live",
         "tier": 0
       },
@@ -4010,10 +3997,6 @@
         "status": "live",
         "tier": 3
       },
-      "recipe_bait_from_sturgeon": {
-        "status": "live",
-        "tier": 3
-      },
       "recipe_bait_from_swordfish": {
         "status": "live",
         "tier": 3
@@ -4075,7 +4058,7 @@
         "plan": {
           "status": "planned",
           "tier": 2,
-          "note": "Caught at the Coast from Fishing 15 with any tool; for Alchemy's Angler's Luck and Green Thumb. Planned until the waters pack after G2.",
+          "note": "A rare find at Fishing Spots from Fishing 15; for Alchemy's Angler's Luck and Green Thumb. Planned until the waters pack after G2.",
           "catalogueId": "seaweed",
           "skill": "fishing",
           "level": 15
@@ -5518,13 +5501,13 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Enchanting 20 (Magic weapon, no type of its own); made with Fir Wood, Birch Wood, Water Mote; Copper and Iron Wands retire for these. (content_enchanting.md, The recipes)",
+          "note": "Enchanting 20 (Magic weapon, no type of its own); made with Fir Wood, Quartz, Water Mote; Copper and Iron Wands retire for these. (content_enchanting.md, The recipes)",
           "catalogueId": "adept_wand",
           "skill": "enchanting",
           "level": 20,
           "madeWith": [
             "item_fir_wood",
-            "item_birch_wood",
+            "item_quartz",
             "item_water_mote"
           ]
         },
@@ -6499,12 +6482,12 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Fletching 31 (ammo, Stab); made with Fir Wood, Feather, Silver Arrowheads. (content_fletching.md, The list)",
+          "note": "Fletching 31 (ammo, Stab); made with Bamboo, Feather, Silver Arrowheads. (content_fletching.md, The list)",
           "catalogueId": "silver_arrow",
           "skill": "fletching",
           "level": 31,
           "madeWith": [
-            "item_fir_wood",
+            "item_bamboo",
             "item_feather",
             "item_silver_arrowheads"
           ]
@@ -7241,13 +7224,13 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Alchemy 70 (poison); made with Nightshade, Moonpetal, Wine; effect: The strongest Poison; weird item: enemy drop. (content_alchemy.md, Potions)",
+          "note": "Alchemy 70 (poison); made with Nightshade, Raw Stingray, Wine; effect: The strongest Poison; weird item: enemy drop. (content_alchemy.md, Potions)",
           "catalogueId": "deadly_poison",
           "skill": "alchemy",
           "level": 70,
           "madeWith": [
             "item_nightshade",
-            "item_moonpetal",
+            "item_stingray",
             "item_wine"
           ]
         },
@@ -7612,12 +7595,13 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Cooking 41 (food); made with Egg. (content_food_and_drink.md, Mythril (levels 40 to 49))",
+          "note": "Cooking 41 (food); made with Egg, Salt. (content_food_and_drink.md, Mythril (levels 40 to 49))",
           "catalogueId": "boiled_egg",
           "skill": "cooking",
           "level": 41,
           "madeWith": [
-            "item_egg"
+            "item_egg",
+            "item_salt"
           ]
         },
         "autoSyncId": true,
@@ -7738,13 +7722,13 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Cooking 96 (food); made with Lobster, Salmon, Shark. (content_food_and_drink.md, Darkmetal (levels 80 to 99))",
+          "note": "Cooking 96 (food); made with Raw Lobster, Raw Anglerfish, Raw Shark. (content_food_and_drink.md, Darkmetal (levels 80 to 99))",
           "catalogueId": "seafood_platter",
           "skill": "cooking",
           "level": 96,
           "madeWith": [
             "item_lobster",
-            "item_salmon",
+            "item_anglerfish",
             "item_shark"
           ]
         },
@@ -7912,7 +7896,7 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Forestry 25 (Material); from Driftwood Logjam; burns into Charcoal. Its picture is drawn. (content_mining_forestry.md)",
+          "note": "Forestry 25 (Material); from the Driftwood Logjam, and a rare find at Fishing Spots; burns into Charcoal. Its picture is drawn. (content_mining_forestry.md)",
           "level": 25,
           "skill": "forestry"
         },
@@ -7926,12 +7910,89 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Forestry 25 (Material, fishing junk); from Driftwood Logjam; cut up for Leather. (content_mining_forestry.md)",
+          "note": "Forestry 25 (Material, fishing junk); from the Driftwood Logjam and the Shipwreck, and a rare find at Fishing Spots; cut up for Leather. (content_mining_forestry.md)",
           "level": 25,
           "skill": "forestry"
         },
         "autoSyncId": true,
         "id": "item_old_boot"
+      },
+      "item_cooked_anchovy": {
+        "name": "Cooked Anchovy",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Cooking 25 (food); made with Raw Anchovy. Opens at the level the fish is caught. (content_fishing.md)",
+          "skill": "cooking",
+          "level": 25,
+          "madeWith": [
+            "item_anchovy"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_cooked_anchovy",
+        "type": "food"
+      },
+      "item_cooked_tuna": {
+        "name": "Cooked Tuna",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Cooking 45 (food); made with Raw Tuna. Opens at the level the fish is caught. (content_fishing.md)",
+          "skill": "cooking",
+          "level": 45,
+          "madeWith": [
+            "item_tuna"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_cooked_tuna",
+        "type": "food"
+      },
+      "item_cooked_stingray": {
+        "name": "Cooked Stingray",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Cooking 54 (food); made with Raw Stingray. Opens at the level the fish is caught. (content_fishing.md)",
+          "skill": "cooking",
+          "level": 54,
+          "madeWith": [
+            "item_stingray"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_cooked_stingray",
+        "type": "food"
+      },
+      "item_cooked_anglerfish": {
+        "name": "Cooked Anglerfish",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Cooking 89 (food); made with Raw Anglerfish. Opens at the level the fish is caught. (content_fishing.md)",
+          "skill": "cooking",
+          "level": 89,
+          "madeWith": [
+            "item_anglerfish"
+          ]
+        },
+        "autoSyncId": true,
+        "id": "item_cooked_anglerfish",
+        "type": "food"
+      },
+      "item_cracked_pot": {
+        "name": "Cracked Pot",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Fishing 25 (Material, fishing junk); from the Driftwood Logjam, Fishing Spots and the Shipwreck; broken up for Clay. (content_fishing.md)",
+          "skill": "fishing",
+          "level": 25
+        },
+        "autoSyncId": true,
+        "id": "item_cracked_pot",
+        "type": "material"
       }
     },
     "tokens": {
@@ -8050,10 +8111,21 @@
         "plan": {
           "status": "planned",
           "tier": 2,
-          "note": "A rare spot kind with the Shipwreck's goods as its fixed catch (owner 2026-11-24); waits for its goods (a Fishing rare table, T-553).",
+          "note": "A rare spot kind with the Shipwreck's goods as its fixed catch (owner 2026-11-24): Pearls and uncut gems, with Old Boots and Cracked Pots among them. (content_fishing.md)",
           "catalogueId": "shipwreck",
           "skill": "fishing",
-          "level": 45
+          "level": 45,
+          "gives": [
+            "item_pearl",
+            "item_uncut_amethyst",
+            "item_uncut_diamond",
+            "item_uncut_emerald",
+            "item_uncut_ruby",
+            "item_uncut_sapphire",
+            "item_uncut_topaz",
+            "item_old_boot",
+            "item_cracked_pot"
+          ]
         },
         "autoSyncId": true,
         "id": "token_shipwreck"
@@ -8171,13 +8243,14 @@
         "plan": {
           "status": "planned",
           "tier": 3,
-          "note": "Forestry 25 (Token); its job: fishing junk at the water's edge; what's different: stands on water; a few uses, drifts back later. Gives Driftwood, with an Old Boot about one time in four, the ledger's number. (content_mining_forestry.md, Forestry)",
+          "note": "Forestry 25 (Token); its job: fishing junk at the water's edge; what's different: stands on water; a few uses, drifts back later. Gives Driftwood, with an Old Boot or a Cracked Pot about one time in four between them, the ledger's number. (content_mining_forestry.md, Forestry)",
           "catalogueId": "driftwood_logjam",
           "skill": "forestry",
           "level": 25,
           "gives": [
             "item_driftwood",
-            "item_old_boot"
+            "item_old_boot",
+            "item_cracked_pot"
           ],
           "split": [
             {
@@ -8186,7 +8259,11 @@
             },
             {
               "itemId": "item_old_boot",
-              "share": 0.25
+              "share": 0.125
+            },
+            {
+              "itemId": "item_cracked_pot",
+              "share": 0.125
             }
           ]
         },
@@ -8650,6 +8727,30 @@
         },
         "autoSyncId": true,
         "id": "token_salt_deposit"
+      },
+      "token_marble_quarry": {
+        "name": "Marble Quarry",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Construction 46 (building); brings up Marble Veins, as the Stone Quarry does Stone Outcrops. (content_mining_forestry.md)",
+          "skill": "construction",
+          "level": 46
+        },
+        "autoSyncId": true,
+        "id": "token_marble_quarry"
+      },
+      "token_basalt_quarry": {
+        "name": "Basalt Quarry",
+        "plan": {
+          "status": "planned",
+          "tier": 3,
+          "note": "Construction 86 (building); brings up Basalt Veins, as the Stone Quarry does Stone Outcrops. (content_mining_forestry.md)",
+          "skill": "construction",
+          "level": 86
+        },
+        "autoSyncId": true,
+        "id": "token_basalt_quarry"
       }
     },
     "recipes": [

@@ -109,7 +109,7 @@
     }
   },
   "item_shrimp": {
-    "name": "Shrimp",
+    "name": "Cooked Shrimp",
     "description": "",
     "type": "food",
     "sprite": "i_shrimp",
@@ -689,15 +689,15 @@
     "sprite": "i_ore_addy",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 143,
-    "valueSource": "token_adamantine_ore_vein",
+    "value": 16,
+    "valueSource": "token_adamantium_ore",
     "autoSyncId": true,
     "id": "item_adamantine_ore",
     "tags": [
       "Ore",
       "Metal"
     ],
-    "coinWorth": 143
+    "coinWorth": 16
   },
   "item_darkmetal_ore": {
     "name": "Darkmetal Ore",
@@ -791,7 +791,7 @@
     "sprite": "i_ingot_adamantium",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 994,
+    "value": 133,
     "valueSource": "recipe_mtp8qjj4",
     "autoSyncId": true,
     "id": "item_adamantine_ingot",
@@ -799,7 +799,7 @@
       "Ingot",
       "Metal"
     ],
-    "coinWorth": 994
+    "coinWorth": 133
   },
   "item_darkmetal_ingot": {
     "name": "Darkmetal Ingot",
@@ -1262,7 +1262,7 @@
     "sprite": "i_pick_addy",
     "restoreAmount": 0,
     "equipSlot": "hand",
-    "value": 2295,
+    "value": 357,
     "valueSource": "recipe_adamantium_pickaxe",
     "autoSyncId": true,
     "id": "item_adamantium_pickaxe",
@@ -1280,7 +1280,7 @@
         "scale": 4
       }
     ],
-    "coinWorth": 2295
+    "coinWorth": 357
   },
   "item_darkmetal_pickaxe": {
     "name": "Darkmetal Pickaxe",
@@ -1790,7 +1790,7 @@
     "coinWorth": 4
   },
   "item_trout": {
-    "name": "Trout",
+    "name": "Raw Trout",
     "description": "",
     "type": "material",
     "sprite": "i_trout_raw",
@@ -1812,7 +1812,7 @@
     }
   },
   "item_salmon": {
-    "name": "Salmon",
+    "name": "Raw Salmon",
     "description": "",
     "type": "material",
     "sprite": "i_salmon_raw",
@@ -1834,7 +1834,7 @@
     }
   },
   "item_tropical_fish": {
-    "name": "Tropical Fish",
+    "name": "Raw Tropical Fish",
     "description": "",
     "type": "material",
     "sprite": "i_tropical_fish_raw",
@@ -1856,7 +1856,7 @@
     }
   },
   "item_lobster": {
-    "name": "Lobster",
+    "name": "Raw Lobster",
     "description": "",
     "type": "material",
     "sprite": "i_lobster_raw",
@@ -1877,7 +1877,7 @@
     }
   },
   "item_swordfish": {
-    "name": "Swordfish",
+    "name": "Raw Swordfish",
     "description": "",
     "type": "material",
     "sprite": "i_swordfish",
@@ -2921,7 +2921,7 @@
     "sprite": "i_woodaxe_addy",
     "restoreAmount": 0,
     "equipSlot": "hand",
-    "value": 2292,
+    "value": 345,
     "valueSource": "recipe_adamantine_woodaxe",
     "autoSyncId": true,
     "tool": {
@@ -2939,7 +2939,7 @@
         "scale": 4
       }
     ],
-    "coinWorth": 2292
+    "coinWorth": 345
   },
   "item_darkmetal_woodaxe": {
     "name": "Darkmetal Woodaxe",
@@ -3142,7 +3142,7 @@
     "sprite": "i_longsword_iron",
     "restoreAmount": 0,
     "equipSlot": "hand",
-    "value": 1152,
+    "value": 192,
     "valueSource": "recipe_adamantine_dagger",
     "autoSyncId": true,
     "id": "item_adamantine_dagger",
@@ -3164,7 +3164,7 @@
       "Dagger"
     ],
     "levelRequired": 60,
-    "coinWorth": 1152
+    "coinWorth": 192
   },
   "item_adamantine_sword": {
     "name": "Adamantine Sword",
@@ -3173,7 +3173,7 @@
     "sprite": "i_longsword_iron",
     "restoreAmount": 0,
     "equipSlot": "hand",
-    "value": 2295,
+    "value": 364,
     "valueSource": "recipe_adamantine_sword",
     "autoSyncId": true,
     "id": "item_adamantine_sword",
@@ -3194,7 +3194,7 @@
         "scale": 1
       }
     ],
-    "coinWorth": 2295
+    "coinWorth": 364
   },
   "item_adamantine_helmet": {
     "name": "Adamantine Helmet",
@@ -3203,7 +3203,7 @@
     "sprite": "i_armor_plate_adamantium",
     "restoreAmount": 0,
     "equipSlot": "hat",
-    "value": 3429,
+    "value": 524,
     "valueSource": "recipe_adamantine_helmet",
     "autoSyncId": true,
     "id": "item_adamantine_helmet",
@@ -3220,7 +3220,7 @@
       "magic": 30,
       "stealth": 20
     },
-    "coinWorth": 3429
+    "coinWorth": 524
   },
   "item_adamantine_shield": {
     "name": "Adamantine Shield",
@@ -3229,7 +3229,7 @@
     "sprite": "i_armor_plate_adamantium",
     "restoreAmount": 0,
     "equipSlot": "hand",
-    "value": 3438,
+    "value": 562,
     "valueSource": "recipe_adamantine_shield",
     "autoSyncId": true,
     "id": "item_adamantine_shield",
@@ -3247,7 +3247,7 @@
       "magic": 25,
       "stealth": 25
     },
-    "coinWorth": 3438
+    "coinWorth": 562
   },
   "item_adamantine_chestplate": {
     "name": "Adamantine Chestplate",
@@ -3256,7 +3256,7 @@
     "sprite": "i_armor_plate_adamantium",
     "restoreAmount": 0,
     "equipSlot": "chest",
-    "value": 5715,
+    "value": 939,
     "valueSource": "recipe_adamantine_chestplate",
     "autoSyncId": true,
     "id": "item_adamantine_chestplate",
@@ -3273,7 +3273,7 @@
       "magic": 50,
       "stealth": 25
     },
-    "coinWorth": 5715
+    "coinWorth": 939
   },
   "item_darkmetal_dagger": {
     "name": "Darkmetal Dagger",
@@ -3516,7 +3516,7 @@
     "sprite": "i_longsword_iron",
     "restoreAmount": 0,
     "equipSlot": "hand",
-    "value": 1619,
+    "value": 758,
     "valueSource": "recipe_masterwork_blade",
     "autoSyncId": true,
     "id": "item_masterwork_blade",
@@ -3537,7 +3537,7 @@
         "scale": 1
       }
     ],
-    "coinWorth": 1619
+    "coinWorth": 758
   },
   "item_potato": {
     "name": "Potato",
@@ -6813,7 +6813,7 @@
     "name": "Cut Stone",
     "description": "",
     "type": "material",
-    "sprite": "t_vein_stone",
+    "sprite": "i_stone_brick",
     "restoreAmount": 0,
     "equipSlot": "",
     "value": 5,
@@ -6877,7 +6877,7 @@
     "name": "Marble Block",
     "description": "",
     "type": "material",
-    "sprite": "i_stone_marble",
+    "sprite": "i_stone_brick_marble",
     "restoreAmount": 0,
     "equipSlot": "",
     "value": 45,
@@ -6925,7 +6925,7 @@
     "name": "Basalt Block",
     "description": "",
     "type": "material",
-    "sprite": "i_stone_basalt",
+    "sprite": "i_stone_brick_basalt",
     "restoreAmount": 0,
     "equipSlot": "",
     "value": 310,
@@ -6989,7 +6989,7 @@
   },
   "item_oyster": {
     "name": "Oyster",
-    "type": "material",
+    "type": "food",
     "autoSyncId": true,
     "id": "item_oyster",
     "fish": {
@@ -7000,16 +7000,17 @@
     },
     "valueSource": null,
     "sprite": "i_shrimp_raw",
-    "equipSlot": "",
+    "equipSlot": "food",
     "value": null,
-    "restoreAmount": 0,
+    "restoreAmount": 5,
     "tags": [
+      "Food",
       "Fish",
       "Seafood"
     ]
   },
   "item_anchovy": {
-    "name": "Anchovy",
+    "name": "Raw Anchovy",
     "description": "",
     "type": "material",
     "sprite": "i_trout_raw",
@@ -7031,7 +7032,7 @@
     }
   },
   "item_tuna": {
-    "name": "Tuna",
+    "name": "Raw Tuna",
     "description": "",
     "type": "material",
     "sprite": "i_salmon_raw",
@@ -7053,7 +7054,7 @@
     }
   },
   "item_stingray": {
-    "name": "Stingray",
+    "name": "Raw Stingray",
     "description": "",
     "type": "material",
     "sprite": "i_swordfish",
@@ -7074,30 +7075,8 @@
       "xp": 45
     }
   },
-  "item_sturgeon": {
-    "name": "Sturgeon",
-    "description": "",
-    "type": "material",
-    "sprite": "i_salmon_raw",
-    "restoreAmount": 0,
-    "equipSlot": "",
-    "value": null,
-    "valueSource": null,
-    "autoSyncId": true,
-    "id": "item_sturgeon",
-    "tags": [
-      "Fish",
-      "Seafood"
-    ],
-    "fish": {
-      "level": 60,
-      "cycleMs": 15000,
-      "bait": 3,
-      "xp": 55
-    }
-  },
   "item_shark": {
-    "name": "Shark",
+    "name": "Raw Shark",
     "description": "",
     "type": "material",
     "sprite": "i_shark_raw",
@@ -7119,7 +7098,7 @@
     }
   },
   "item_anglerfish": {
-    "name": "Anglerfish",
+    "name": "Raw Anglerfish",
     "description": "",
     "type": "material",
     "sprite": "i_trout_raw",
@@ -7210,8 +7189,7 @@
     ],
     "lure": {
       "fish": [
-        "item_anchovy",
-        "item_sturgeon"
+        "item_anchovy"
       ],
       "breakChance": 5
     },
@@ -7268,7 +7246,7 @@
     "sprite": "i_rod_wood",
     "restoreAmount": 0,
     "equipSlot": "hand",
-    "value": 2377,
+    "value": 426,
     "valueSource": "recipe_adamantine_harpoon",
     "autoSyncId": true,
     "id": "item_adamantine_harpoon",
@@ -7280,7 +7258,7 @@
       "tier": 2,
       "baitSaving": 1
     },
-    "coinWorth": 2377
+    "coinWorth": 426
   },
   "item_darkmetal_harpoon": {
     "name": "Darkmetal Harpoon",

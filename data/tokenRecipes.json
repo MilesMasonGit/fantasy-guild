@@ -2402,7 +2402,7 @@
     "id": "recipe_dough"
   },
   {
-    "name": "Shrimp",
+    "name": "Cooked Shrimp",
     "requiresContext": [],
     "inputs": [
       {
@@ -4224,7 +4224,7 @@
     "requiresContext": [],
     "inputs": [
       {
-        "itemId": "item_tropical_fish",
+        "itemId": "item_tuna",
         "quantity": 2
       },
       {
@@ -9923,7 +9923,7 @@
   },
   {
     "id": "recipe_build_quarry",
-    "name": "Build Quarry",
+    "name": "Build Stone Quarry",
     "skill": "construction",
     "levelRequirement": 1,
     "requiresContext": [],
@@ -14268,40 +14268,6 @@
       "timePinned": true
     },
     "id": "recipe_bait_from_lobster"
-  },
-  {
-    "name": "Bait from Sturgeon",
-    "skill": "fishing",
-    "levelRequirement": 60,
-    "requiresContext": [],
-    "inputs": [
-      {
-        "itemId": "item_sturgeon",
-        "quantity": 1
-      }
-    ],
-    "outputs": [
-      {
-        "itemId": "item_bait",
-        "chance": 100,
-        "minQty": 8,
-        "maxQty": 8,
-        "baseQty": {
-          "min": 8,
-          "max": 8
-        },
-        "variable": false
-      }
-    ],
-    "durationMs": 12100,
-    "xp": 19,
-    "sim": {
-      "tempo": "quick",
-      "purpose": "iph",
-      "xpPinned": true,
-      "timePinned": true
-    },
-    "id": "recipe_bait_from_sturgeon"
   },
   {
     "name": "Bait from Swordfish",
