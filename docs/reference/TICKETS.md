@@ -26,7 +26,7 @@ here.
 - **Before closing a batch**: the merge gate in
   [`docs/reference/TESTING.md`](TESTING.md) (tests, bench, cycles).
 
-**Next free number: T-1066**
+**Next free number: T-1067**
 
 ---
 
@@ -439,6 +439,7 @@ The findings' full write-ups are in `docs/active/review/D1_the_mat.md` to `D4_sc
 | T-1063 | P3 | open | *For: director.* **Two stale places in `GDD.md`**: the enemy count says 19 ship (about line 1340) and `data/tokens.json` has 24; and a line about the Trap names a Token that is not in the data (the director's find; its line not noted). | director 2026-12-17 |
 | T-1064 | P3 | open | *For: balancer.* **Two choices about Farmland's numbers** (after T-1053). The Ledger assumes a Field is replanted the moment it is empty: keep that, or add a dial for the wait. The balance tool proposes seed counts for a planting but never a growing time: keep growing time authored, or let it propose. The director recommends keeping both as built. | director 2026-12-17 |
 | T-1065 | P3 | open | *For: director.* **The Encyclopedia shows a planted Token's seeds but not that it is planted on Farmland.** | director 2026-12-17 |
+| T-1066 | P1 | open | *For: director.* **The check refuses a Farmland that only grows things.** `lifecycleAudit.js` (about line 396) wants a Construction recipe for every Foundation sold at the Shop, and does not count planting recipes (`plant`), so the Farmland pack is blocked with that one reason (`foundation.kind` on `token_farmland`). Count a planting recipe of any skill. Also look at: the world's herbs line says Alchemy, while its Token, the Lavender Garden, becomes Farming work with that pack (`cellMat.js:161` sets heroes by the line's skill). | content agent 2026-12-17 |
 | T-946 | P2 | open (brief 1210) | *For: director.* **One hover at a time, and it only moves with the cursor** (owner 2026-12-09): when loot lies over a Token (or any two hoverable things overlap), only the top one shows its hover; and the hover target changes **only when the cursor moves**, so a hero idling across a hovered Token doesn't steal the hover. | owner 2026-12-09 (feedback) |
 | T-929 | P2 | open (brief 1190) | *For: director.* **While you were away: the layout**: three columns, with level-ups and fights in their own column in the centre; level-ups grouped under a subheader per hero who levelled. | owner 2026-12-09 (feedback batch) |
 | T-930 | P2 | open (brief 1190) | *For: director.* **While you were away: time away**: read '24H', not '1D 0H' (no '0H'); a ring that fills with the time accumulated. | owner 2026-12-09 (feedback batch) |
