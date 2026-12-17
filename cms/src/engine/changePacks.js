@@ -223,7 +223,7 @@ function retiredCropFieldErrors(value, label) {
 
 /**
  * The pack's own drinks and scrolls that break the one-of-each rule (`scrollRule.js`), by item id:
- * a scroll giving what a drink gives, a drink giving XP. Read from the items and effects the pack
+ * a scroll giving what a drink gives, a scroll giving XP. Read from the items and effects the pack
  * itself carries; the agent gate holds them against the whole workspace (the ledger's game rules).
  */
 function packDrinkScrollErrors(entries) {
