@@ -141,7 +141,7 @@ function growthPaused(instance, def) {
  * is not standing. The same alert as a growth's, so the Token says what it needs the same way.
  */
 function refillPaused(instance, def) {
-    const owners = Respawn.ownersOfRefill(def);
+    const owners = Respawn.refillOwnersOf(instance, def);
     return owners.length > 0 && ownerGone(instance, owners);
 }
 

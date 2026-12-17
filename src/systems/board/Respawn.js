@@ -6,7 +6,7 @@ import { getTokenType, tokenStartingUses } from '../../config/registries/tokenRe
 import { respawnOf as respawnBlockOf, RESPAWN_MIN_MS, chargesOf, returnsToFoundation } from '../../config/registries/tokenConstants.js';
 import * as BoardState from './BoardState.js';
 import { growTimeOf, withAbundance } from './TileModifiers.js';
-import { ownGateMet } from './Groves.js';
+import { ownGateMet, untied } from './Groves.js';
 import { returnsHome, foundationUnder } from './plantingState.js';
 import { isEnemyDef } from '../../config/registries/isEnemyDef.js';
 
@@ -15,8 +15,8 @@ import { isEnemyDef } from '../../config/registries/isEnemyDef.js';
  * - **refill**: it stays where it stands at 0 charges, nobody can work it, and after its rest
  *   ({@link restMsOf}) it refills to all its charges at once, the Abundance in reach among them
  *   ({@link fullChargesOf}). A refill may need its owner
- *   ({@link ownersOfRefill}, {@link gateMet}): without it its rest stands still (a Bare apple tree
- *   whose Orchard is gone stays Bare).
+ *   ({@link refillOwnersOf}, {@link gateMet}): without it its rest stands still (a Bare apple tree
+ *   whose Orchard is gone stays Bare). A tree its mat laid before its kind had an Orchard needs none.
  * - **regrow**: at 0 it becomes its `into` Token (an Oak Tree becomes an Oak Stump), whose own
  *   `grows` block brings it back.
  *
@@ -81,12 +81,22 @@ export function ownersOfRefill(def) {
 }
 
 /**
- * Whether a refill's rest may run: it needs no owner ({@link ownersOfRefill}), or its own one stands
+ * The owner types this Token's refill waits for: its type's ({@link ownersOfRefill}), or none for a
+ * tree its mat laid that no grove ever tied (`Groves.untied`): it stood there before its kind had an
+ * Orchard, and comes back by itself as it always did.
+ */
+export function refillOwnersOf(instance, def = getTokenType(instance?.typeId)) {
+    const owners = ownersOfRefill(def);
+    return owners.length && untied(instance) ? NO_OWNERS : owners;
+}
+
+/**
+ * Whether a refill's rest may run: it needs no owner ({@link refillOwnersOf}), or its own one stands
  * (an apple tree's Orchard, `Groves.ownGateMet`). Always true for a regrow, and for a Token whose
  * type does not respawn.
  */
 export function gateMet(instance, def = getTokenType(instance?.typeId)) {
-    return ownGateMet(instance, ownersOfRefill(def));
+    return ownGateMet(instance, refillOwnersOf(instance, def));
 }
 
 /**
@@ -210,7 +220,7 @@ export function regrown(from, into) {
  * totalMs, restingSprite, paused, owners }`, its type's way back and, while it rests, how long a
  * refill has left of how long (`inMs` and `totalMs`, null otherwise), the picture it is drawn as
  * ({@link restingSpriteOf}) and whether its rest stands still for want of its owner
- * ({@link ownersOfRefill}). A Field standing on its Farmland says it goes back to it instead
+ * ({@link refillOwnersOf}). A Field standing on its Farmland says it goes back to it instead
  * (`mode` {@link RETURN}, `into` the Farmland's type), whatever its type's own way back. Null for a
  * Token whose type never respawns.
  */
@@ -230,7 +240,7 @@ export function respawnState(instance) {
         mode: respawn.mode, into: respawn.into, afterMs: restMsOf(instance, def),
         resting: !!next, inMs: next ? next.inMs : null, totalMs: next ? next.totalMs : null,
         restingSprite: restingSpriteOf(instance, def),
-        paused: !!next?.paused, owners: ownersOfRefill(def)
+        paused: !!next?.paused, owners: refillOwnersOf(instance, def)
     };
 }
 
@@ -238,7 +248,7 @@ export function respawnState(instance) {
  * A resting Token's way back, for the countdown bubble and the inspection lines: `{ mode, inMs,
  * totalMs, into, paused, owners }`. A refill counts down its rest; a regrow happens on the next tick
  * (`inMs` 0), or on the drop while it is in the player's hand. `paused`: a refill that needs its own
- * one of `owners` ({@link ownersOfRefill}) and has none standing, so its clock stands still. Null
+ * one of `owners` ({@link refillOwnersOf}) and has none standing, so its clock stands still. Null
  * for a Token that is not resting.
  */
 export function nextRespawn(instance) {
@@ -253,6 +263,6 @@ export function nextRespawn(instance) {
     const clockMs = Number(instance.clocks?.[CLOCK]) || 0;
     return {
         mode: 'refill', inMs: Math.max(0, totalMs - clockMs), totalMs, into: null,
-        paused: !gateMet(instance, def), owners: ownersOfRefill(def)
+        paused: !gateMet(instance, def), owners: refillOwnersOf(instance, def)
     };
 }

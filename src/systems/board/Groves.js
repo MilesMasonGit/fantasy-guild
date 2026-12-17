@@ -2,7 +2,7 @@
 
 import { GameState } from '../../state/GameState.js';
 import { getTokenType, getAllTokenTypes, registryVersion } from '../../config/registries/tokenRegistry.js';
-import { groveTieOf } from '../../config/registries/tokenConstants.js';
+import { groveTieOf, respawnOf } from '../../config/registries/tokenConstants.js';
 import * as BoardState from './BoardState.js';
 import { neighbourIds, distanceSq, centreOf } from './nearby.js';
 
@@ -16,8 +16,17 @@ import { neighbourIds, distanceSq, centreOf } from './nearby.js';
  * another Forest of its species. A demolished Forest's trees keep a tether to nothing, so their
  * Stumps never regrow.
  *
+ * A tree its mat laid that no grove ever tied holds no `tether` at all ({@link untied}): a map lays
+ * a grove's trees only by laying the grove (`Cartography.withGroves`), so such a tree was laid
+ * before its kind had one, and a fruit tree of them comes back by itself (`Respawn.refillOwnersOf`).
+ *
  * ⚠️ A leaf for `Growth`, `Respawn`, `TimedChanges` and `SpawnerSystem`: it must not import them.
  */
+
+/** Whether a Token is one its mat laid (a map's or the Starter Camp's) that no grove has ever tied. */
+export function untied(instance) {
+    return BoardState.isFixture(instance) && !('tether' in instance);
+}
 
 /** Whether `instance`'s owner is one of `typeIds`, standing on the mat; true when it needs none. */
 export function ownGateMet(instance, typeIds) {
@@ -59,6 +68,8 @@ export function isGroveType(typeId) {
  * each one with no `tether` that a grove owns ({@link ownersOf}) takes the nearest Token of those types in
  * its reach (Near), as it would have regrown beside it, and one with none in reach belongs to none
  * (`tether: null`). The Starter Camp's trees join its Forest the same way on a new game's first tick.
+ * A fruit tree its mat laid with no grove of its kind anywhere on that mat stays {@link untied}: it
+ * was laid before its kind had one (a Region settled then and entered only now).
  *
  * @returns {number} how many joined one (tests)
  */
@@ -66,6 +77,7 @@ export function attachUntethered() {
     const board = GameState.state?.board;
     if (!board || board.groveTethers === 1) return 0;
     let attached = 0;
+    let standing = null;
     for (const t of BoardState.tokens()) {
         if ('tether' in t) continue;
         const types = ownersOf(t.typeId);
@@ -78,6 +90,10 @@ export function attachUntethered() {
             if (!other || !types.includes(other.typeId)) continue;
             const d = distanceSq(here, centreOf(other));
             if (d < bestD) { best = other; bestD = d; }
+        }
+        if (!best && BoardState.isFixture(t) && respawnOf(getTokenType(t.typeId))?.mode === 'refill') {
+            standing ??= new Set(BoardState.tokens().map(o => o.typeId));
+            if (!types.some(type => standing.has(type))) continue;
         }
         BoardState.setTether(t, best ? best.id : null);
         if (best) attached++;
