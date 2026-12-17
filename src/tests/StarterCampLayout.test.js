@@ -9,6 +9,7 @@ import * as FishingSpots from '../systems/board/FishingSpots.js';
 import * as GroundRules from '../systems/board/GroundRules.js';
 import { cellIndex } from '../systems/atlas/TerrainMap.js';
 import { reachRadius } from '../systems/board/nearby.js';
+import { plantsOn } from '../systems/board/plantingState.js';
 import * as StarterCamp from '../systems/atlas/StarterCamp.js';
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import { LESSON_TARGETS } from '../systems/quests/lessonPlan.js';
@@ -34,8 +35,11 @@ vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mo
 const CLUMPS = Object.freeze({
     mining: Object.freeze(['token_copper_ore_vein', 'token_stone_outcrop']),
     forestry: Object.freeze(['token_oak_tree']),
-    farming: Object.freeze(['token_redberry_bush', 'token_wheat_field'])
+    farming: Object.freeze(['token_redberry_bush'])
 });
+/** The camp's Field: one that grows its own crop, in the Farming clump; once Farmland plants, Farmland beside it. */
+const FIELD = 'token_wheat_field';
+const FARMLAND = 'token_farmland';
 const FOREST = 'token_oak_forest';
 const FISHING_SPOT = 'token_fishing_spot';
 const FOUNDATION = 'token_wood_foundation';
@@ -138,6 +142,12 @@ describe('⭐ the Starter Camp a new game opens on', () => {
             const clumps = clumpsOf(nodes[skill] || []);
             expect(clumps, skill).toHaveLength(1);
             for (const typeId of typeIds) expect(clumps[0].map(t => t.typeId), skill).toContain(typeId);
+        }
+        const farming = clumpsOf(nodes.farming || [])[0];
+        if (plantsOn(getTokenType(FARMLAND))) {
+            expect(ofType(FARMLAND).some(land => farming.some(n => dist(n, land) <= reachRadius())), 'Farmland beside the bushes').toBe(true);
+        } else {
+            expect(farming.map(t => t.typeId), 'farming').toContain(FIELD);
         }
         // The trees belong to their Forest: a felled tree's Stump regrows only beside it.
         const forests = ofType(FOREST);

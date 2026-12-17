@@ -34,7 +34,8 @@ registerTokenTypes({
     fixture_farmland_foundation: {
         id: 'fixture_farmland_foundation', name: 'Fixture Farmland',
         rarity: 'common', theme: 'fixture', uses: 1,
-        foundation: { kind: 'farmland', skill: 'farming' },
+        // A kind of its own: the content's plantings, any skill's, grow on every Farmland.
+        foundation: { kind: 'fixture_plot', skill: 'farming' },
     },
     // An ORDINARY Construction station: it draws the construction pool the
     // ordinary way, so it is the sharpest check that a building recipe stays
@@ -74,7 +75,7 @@ registerRecipePools({
             id: 'fixture_recipe_plant_patch',
             name: 'Plant Patch',
             levelRequirement: 1,
-            foundationKinds: ['farmland'],
+            foundationKinds: ['fixture_plot'],
             inputs: [],
             outputs: [{ tokenId: 'fixture_furnace_built', chance: 100, minQty: 1, maxQty: 1 }],
             durationMs: 10000,

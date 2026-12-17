@@ -175,8 +175,12 @@ describe('⭐ Charges on a station or a support', () => {
     });
 
     it('the bridge: a node with only its retired chance shows the count the game reads, and a count typed replaces the chance', () => {
-        const shippedChance = JSON.parse(raw['tokens.json']).token_blackberry_bush.endChance;
-        expect(Number.isFinite(shippedChance)).toBe(true);
+        // Only its retired chance, as the shipped bush had before the numbers pack wrote its Charges.
+        const shippedChance = 41.3;
+        useEntityStore.setState((s) => {
+            const { uses: _uses, ...bush } = s.tokens.token_blackberry_bush;
+            return { tokens: { ...s.tokens, token_blackberry_bush: { ...bush, endChance: shippedChance } } };
+        });
         const container = openEditor('token_blackberry_bush');
         const input = container.querySelector('[data-field="charges"]');
         expect(input.value).toBe(String(Math.max(1, Math.round(100 / shippedChance))));

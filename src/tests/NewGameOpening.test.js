@@ -303,7 +303,8 @@ describe('the §6 circularity check: every chain is reachable from the Starter C
         Forestry: ['token_oak_forest', 'token_oak_tree'],
         Mining: ['token_copper_mine', 'token_coal_mine', 'token_quarry', 'token_copper_ore_vein', 'token_coal_vein', 'token_stone_outcrop'],
         Fishing: ['token_fishing_spot', 'token_dock'],
-        Farming: ['token_farmland', 'token_wheat_field', 'token_herb_garden', 'token_windmill', 'token_apple_orchard', 'token_apple_tree'],
+        // The Herb Garden only while the content builds one: the Farmland pack plants herbs instead.
+        Farming: ['token_farmland', 'token_wheat_field', ...(getTokenType('token_herb_garden') ? ['token_herb_garden'] : []), 'token_windmill', 'token_apple_orchard', 'token_apple_tree'],
         Construction: ['token_wood_foundation', 'token_stone_foundation', 'token_well'],
         Crafting: ['token_workbench'],
         Smithing: ['token_furnace'],

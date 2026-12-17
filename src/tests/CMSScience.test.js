@@ -127,17 +127,25 @@ describe('⭐ the old per-kind tracks: shown only to be removed', () => {
     });
 
     it('a crop shows no Mastery row; a recipe still holding a track shows it retired, with Remove', () => {
-        useEntityStore.getState().focusRecipe('recipe_wheat');
+        // A fixture crop, as a Field's crop is written, whether or not the content still has a Field.
+        useEntityStore.getState().addRecipe('farming', {
+            name: 'Fixture Crop', stationKinds: ['field'], inputs: [{ itemId: 'item_wheat_seed', quantity: 1 }],
+            outputs: [{ itemId: 'item_wheat', chance: 100, minQty: 1, maxQty: 1 }], crop: { growMs: 3600000, harvests: 4 }
+        });
+        const pool = useEntityStore.getState().recipePools.farming;
+        const id = pool[pool.length - 1].id;
+        useEntityStore.getState().focusRecipe(id);
         let view = render(React.createElement(RecipeEditor));
+        expect(view.container.querySelector('[data-testid="crop-row"]')).not.toBeNull();
         expect(view.container.querySelector('[data-testid="crop-mastery-row"]')).toBeNull();
         cleanup();
-        useEntityStore.setState((s) => ({ recipePools: { ...s.recipePools, farming: s.recipePools.farming.map((r) => (r.id === 'recipe_wheat' ? { ...r, mastery: { ranks: [] } } : r)) } }));
-        useEntityStore.getState().focusRecipe('recipe_wheat');
+        useEntityStore.setState((s) => ({ recipePools: { ...s.recipePools, farming: s.recipePools.farming.map((r) => (r.id === id ? { ...r, mastery: { ranks: [] } } : r)) } }));
+        useEntityStore.getState().focusRecipe(id);
         view = render(React.createElement(RecipeEditor));
         const row = view.container.querySelector('[data-testid="crop-mastery-row"]');
         expect(row.querySelector('[data-mastery-retired]')).toBeTruthy();
         fireEvent.click(within(row).getByText('Remove'));
-        expect(useEntityStore.getState().recipePools.farming.find((r) => r.id === 'recipe_wheat').mastery).toBeUndefined();
+        expect(useEntityStore.getState().recipePools.farming.find((r) => r.id === id).mastery).toBeUndefined();
     });
 });
 

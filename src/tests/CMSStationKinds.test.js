@@ -195,7 +195,7 @@ describe('a station\'s kind on its Works as rule', () => {
     });
 
     it('a Farming station offers Farming\'s kinds; a Smithing one the Smelter and the Blacksmith, and its old kind as retired', () => {
-        useEntityStore.getState().setActiveEntity('token_wheat_field', 'token');
+        useEntityStore.getState().setActiveEntity('token_windmill', 'token');
         const farming = render(React.createElement(TokenEditor));
         const offered = (select) => within(select).getAllByRole('option').map((o) => o.textContent);
         const ANY_SMITHING = 'Any station (the Smithing recipes marked for no station)';

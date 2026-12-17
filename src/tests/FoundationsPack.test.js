@@ -51,13 +51,14 @@ const shippedWorkspace = () => workspaceFromDataFiles({
 // Fields a later pack has moved since, by entry: the fishing buildings went to the Dock (and with them
 // Fishing off the Wood Foundation's Shop skills), Farmland stands on grass and an Excavation on stone,
 // and the mines went onto the Stone Foundation, the Coal Mine asking for a Coal Prospecting Map; the
-// coin pack put coins on every Shop price; the Fishing review renamed the Quarry the Stone Quarry. And
+// coin pack put coins on every Shop price; the Fishing review renamed the Quarry the Stone Quarry; the
+// Farmland pack tags Farmland a Field, as what it grows is. And
 // entries a later pack deleted: the Coast (the fishing spots pack retired the fixed waters) and the
 // Crab Rocks (the Cooking review cut everything crab).
 const LATER = {
     token_wood_foundation: ['shop'],
     token_stone_foundation: ['shop'],
-    token_farmland: ['standsOn', 'shop'],
+    token_farmland: ['standsOn', 'shop', 'tags'],
     token_excavation: ['standsOn', 'shop'],
     token_battlefield: ['shop'],
     recipe_build_copper_mine: ['foundationKinds'],

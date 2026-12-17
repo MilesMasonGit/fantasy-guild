@@ -11,7 +11,9 @@ import * as SpawnerSystem from '../systems/board/SpawnerSystem.js';
 import * as StationRecipe from '../systems/board/StationRecipe.js';
 import * as Fields from '../systems/board/Fields.js';
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
-import { getTokenType, getAllTokenTypes } from '../config/registries/tokenRegistry.js';
+import { getTokenType, getAllTokenTypes, registerTokenTypes } from '../config/registries/tokenRegistry.js';
+import { registerRecipePools } from '../config/registries/recipePoolRegistry.js';
+import { KEYWORD } from '../systems/effects/statements.js';
 import { enemyProfileOf } from '../config/registries/enemyProfile.js';
 import { campOf } from '../config/registries/tokenConstants.js';
 import { resetMatTuning } from '../config/matTuning.js';
@@ -39,6 +41,26 @@ vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mo
  */
 
 const out = (itemId, chance, extra = {}) => ({ itemId, chance, minQty: 1, maxQty: 1, ...extra });
+
+// A Field that grows its own crop: the content's while it has one, else this fixture beside the
+// shipped Farming recipes (once Farmland plants, the content has no Field).
+if (!Object.values(getAllTokenTypes()).some(d => Fields.isField(d))) {
+    registerTokenTypes({
+        fixture_db_field: {
+            id: 'fixture_db_field', name: 'Fixture Field', tokenType: 'station', rarity: 'common', theme: 'fixture',
+            uses: null, size: 1, sprite: 't_farmland', requiresHero: true, field: { emptySprite: 't_farmland' },
+            config: { skill: 'farming', skillRequired: 1, cycleTimeMs: 3000, xp: 1, inputs: [], outputs: [] },
+            statements: [{ id: 'stm_fixture_db_field_works', keyword: KEYWORD.STATION, payload: { skill: 'farming', stationKind: 'field' } }]
+        }
+    });
+    registerRecipePools({
+        farming: [{
+            id: 'fixture_db_recipe_crop', name: 'Fixture Crop', levelRequirement: 1, durationMs: 3000, xp: 1, stationKinds: ['field'],
+            inputs: [{ itemId: 'item_wheat_seed', quantity: 1 }], outputs: [out('item_wheat', 100, { maxQty: 2 }), out('item_wheat_seed', 40)],
+            crop: { growMs: 60000, harvests: 3 }
+        }]
+    }, { takeOver: false });
+}
 
 describe('the rule, pure', () => {
     it('⭐ most likely is the chance; a tie goes to the anchored output, then the authored order', () => {

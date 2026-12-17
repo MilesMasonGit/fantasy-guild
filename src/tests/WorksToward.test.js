@@ -14,6 +14,7 @@ import * as Laboratories from '../systems/board/Laboratories.js';
 import * as BoardState from '../systems/board/BoardState.js';
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import { getTokenType, getAllTokenTypes } from '../config/registries/tokenRegistry.js';
+import { isPlantingRecipe } from '../config/registries/tokenConstants.js';
 import { resetMatTuning } from '../config/matTuning.js';
 import { matW, matH } from '../config/matGeometry.js';
 import { DeckDndProvider } from '../ui/dnd/DndKit.jsx';
@@ -55,6 +56,11 @@ describe('the rule, pure', () => {
     it('⭐ a Foundation: the building it is set to build', () => {
         const recipe = { skill: 'construction', outputs: [{ tokenId: 'token_workbench', chance: 100 }] };
         expect(worksTowardOf('f', 'foundation', chosen({ isFoundation: true, recipe }), readersWith({ instanceOf: () => ({ id: 'f' }) }))).toEqual(['token_workbench']);
+    });
+
+    it('⭐ Farmland: what grows in it, as the Token it grows into', () => {
+        const recipe = { skill: 'farming', foundationKinds: ['farmland'], plant: { growMs: 60000 }, outputs: [{ tokenId: 'token_wheat_patch', chance: 100 }] };
+        expect(worksTowardOf('f', 'farmland', chosen({ isFoundation: true, isPlanting: true, recipe }), readersWith({ instanceOf: () => ({ id: 'f' }) }))).toEqual(['token_wheat_patch']);
     });
 
     it('⭐ a shrine: its prayer, as what it offers (a prayer makes nothing)', () => {
@@ -141,11 +147,11 @@ describe('⭐ on the mat, rested on: the bubble shows what each works toward', (
         expect(kind).toBeTruthy();
         expect(Laboratories.setStudyKind(lab, kind)).toBe(true);
 
-        // A Foundation with its building chosen.
-        const foundationDef = all.find(d => d.foundation && StationRecipe.poolFor(d).length);
+        // A Foundation with its building chosen (not Farmland: what it grows is planted, not picked).
+        const foundationDef = all.find(d => d.foundation && StationRecipe.poolFor(d).some(r => !isPlantingRecipe(r)));
         expect(foundationDef).toBeTruthy();
         const foundation = placeAt(foundationDef.id, 300, 800);
-        const build = StationRecipe.poolFor(foundationDef)[0];
+        const build = StationRecipe.poolFor(foundationDef).find(r => !isPlantingRecipe(r));
         StationRecipe.setSelectedRecipe(foundation, build.id, foundationDef);
 
         // A shrine with its prayer chosen.

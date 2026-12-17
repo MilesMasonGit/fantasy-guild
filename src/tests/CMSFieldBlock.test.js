@@ -189,12 +189,15 @@ describe('⭐ the Crop row on a recipe a Field offers', () => {
         expect(row()).toBeNull();
     });
 
-    it('shipped recipes are written with exactly the crop blocks they carry (Wheat, Lavender and the rest)', () => {
+    it('shipped recipes are written with exactly the crop and planting blocks they carry (Wheat, Lavender and the rest)', () => {
         const shipped = Object.fromEntries(JSON.parse(raw['tokenRecipes.json']).map((r) => [r.id, r]));
         const written = syncPayload()['tokenRecipes.json'];
-        const cropped = Object.values(shipped).filter((r) => 'crop' in r).map((r) => r.id).sort();
-        expect(cropped).toEqual(expect.arrayContaining(['recipe_lavender', 'recipe_wheat']));
-        expect(written.filter((r) => 'crop' in r).map((r) => r.id).sort()).toEqual(cropped);
-        for (const r of written) expect(r.crop, r.id).toEqual(shipped[r.id].crop);
+        // Wheat and Lavender grow in a Field (a crop block) or are planted on Farmland (a plant block), as the content has them.
+        for (const id of ['recipe_lavender', 'recipe_wheat']) expect('crop' in shipped[id] || 'plant' in shipped[id], id).toBe(true);
+        for (const block of ['crop', 'plant']) {
+            const carried = Object.values(shipped).filter((r) => block in r).map((r) => r.id).sort();
+            expect(written.filter((r) => block in r).map((r) => r.id).sort(), block).toEqual(carried);
+            for (const r of written) expect(r[block], `${r.id} ${block}`).toEqual(shipped[r.id][block]);
+        }
     });
 });

@@ -32,6 +32,9 @@ vi.mock('../systems/progression/RegistryManager.js', () => import('./fixtures/mo
  * Field exactly as before Farmland's planting screens: a Foundation's card asks what to build, the
  * Field keeps its crop and its recharge, and every card is what the card reads without the planting
  * readers at all.
+ *
+ * ⚠️ Only while the content plants nothing: once a Sync makes Farmland plant, this has nothing left to
+ * hold and is skipped (delete it then); `FarmlandScreens.test.js` holds the planting screens.
  */
 
 const FARMLAND = 'token_farmland';
@@ -72,7 +75,9 @@ beforeEach(() => {
     }];
 });
 
-describe('shipped content plants nothing yet', () => {
+const plantsNothing = !recipesForToken(getTokenType(FARMLAND)).some(isPlantingRecipe);
+
+describe.runIf(plantsNothing)('shipped content plants nothing yet', () => {
     it('Farmland offers no planting recipe, so it is no planting Foundation', () => {
         const def = getTokenType(FARMLAND);
         expect(def?.foundation).toBeTruthy();

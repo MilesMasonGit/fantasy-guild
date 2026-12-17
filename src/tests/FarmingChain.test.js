@@ -9,11 +9,15 @@ import { recipesForToken } from '../config/registries/recipePoolRegistry.js';
 import { expandBearer } from '../systems/effects/effectLibrary.js';
 import { stationSkillOf } from '../systems/effects/statements.js';
 import { restRuleCharges } from '../../cms/src/engine/balanceRules.js';
-import { chargesOf, cropTermsOf } from '../config/registries/tokenConstants.js';
+import { chargesOf, cropTermsOf, isPlantingRecipe, plantTermsOf, returnsToFoundation } from '../config/registries/tokenConstants.js';
 
 /**
  * Token Lifecycle slice 7.4 — the Farming chain, pinned from the SHIPPED data
  * (authored through the CMS, never by hand).
+ *
+ * ⚠️ Two chains, by what the content holds: while a Field grows its own crop, Farmland builds the
+ * Field and its neighbours; once Farmland plants (the Farmland pack), it grows each of them from
+ * its seed. Each half runs only on its own content: after that pack's Sync, delete the Field's.
  */
 
 const DATA = path.resolve(__dirname, '../../data');
@@ -35,6 +39,9 @@ const hall = tokens.token_guild_hall;
 
 const byItem = (def) => Object.fromEntries(def.config.outputs.map((o) => [o.itemId, o]));
 const building = (name) => recipes.find((r) => r.name === name);
+const recipe = (id) => recipes.find((r) => r.id === id);
+/** Whether Farmland plants, as the Farmland pack makes it. */
+const plants = recipesForToken(getTokenType('token_farmland')).some(isPlantingRecipe);
 
 describe('The Farming chain in shipped data (7.4)', () => {
     it('Wheat Seed and Apple Seed are live items', () => {
@@ -62,7 +69,7 @@ describe('The Farming chain in shipped data (7.4)', () => {
             });
         });
 
-        it('offers exactly the eleven building recipes', () => {
+        it.skipIf(plants)('offers exactly the eleven building recipes', () => {
             const pool = recipesForToken(getTokenType('token_farmland'));
             expect(pool.map((r) => r.name).sort()).toEqual([
                 'Build Apple Orchard', 'Build Birch Forest', 'Build Cedar Forest', 'Build Ebony Forest', 'Build Field', 'Build Fir Forest',
@@ -77,7 +84,7 @@ describe('The Farming chain in shipped data (7.4)', () => {
         ['Build Herb Garden', 5, [{ itemId: 'item_oak_wood', quantity: 5 }, { itemId: 'item_stone', quantity: 2 }], 'token_herb_garden'],
         ['Build Oak Forest', 1, [{ itemId: 'item_oak_seedling', quantity: 3 }], 'token_oak_forest'],
     ]) {
-        it(`${name} is a level-${level} Construction recipe on Farmland: 30 s, builds one Token`, () => {
+        it.skipIf(plants)(`${name} is a level-${level} Construction recipe on Farmland: 30 s, builds one Token`, () => {
             const r = building(name);
             expect(r).toBeTruthy();
             expect(r.skill).toBe('construction');
@@ -98,7 +105,7 @@ describe('The Farming chain in shipped data (7.4)', () => {
     }
 
     describe('Wheat', () => {
-        it('the Field is a Farming station of kind field, worked with no tool in hand, and is not sold (it is built)', () => {
+        it.skipIf(plants)('the Field is a Farming station of kind field, worked with no tool in hand, and is not sold (it is built)', () => {
             expect(field.name).toBe('Field');
             expect(stationSkillOf(expanded.token_wheat_field)).toBe('farming');
             expect(field.needsTool).toBeUndefined();
@@ -107,12 +114,12 @@ describe('The Farming chain in shipped data (7.4)', () => {
             expect(field.shop).toBeUndefined();
         });
 
-        it('the Herb Garden is a Farming station too, worked with no tool in hand', () => {
+        it.skipIf(plants)('the Herb Garden is a Farming station too, worked with no tool in hand', () => {
             expect(stationSkillOf(expanded.token_herb_garden)).toBe('farming');
             expect(herbGarden.needsTool).toBeUndefined();
         });
 
-        it('the Field offers the Wheat crop at Farming 4: 1 Wheat Seed, grows 48 minutes, harvested eight times for Wheat and a 43% Wheat Seed', () => {
+        it.skipIf(plants)('the Field offers the Wheat crop at Farming 4: 1 Wheat Seed, grows 48 minutes, harvested eight times for Wheat and a 43% Wheat Seed', () => {
             const pool = recipesForToken(getTokenType('token_wheat_field'));
             expect(pool.map((r) => r.id)).toContain('recipe_wheat');
             const wheat = recipes.find((r) => r.id === 'recipe_wheat');
@@ -127,6 +134,41 @@ describe('The Farming chain in shipped data (7.4)', () => {
             const out = Object.fromEntries(wheat.outputs.map((o) => [o.itemId, o]));
             expect(out.item_wheat).toMatchObject({ chance: 100, minQty: 1, maxQty: 2 });
             expect(out.item_wheat_seed).toMatchObject({ chance: 43, minQty: 1, maxQty: 1 });
+        });
+    });
+
+    describe.runIf(plants)('once Farmland plants', () => {
+        it('Farmland offers plantings only: Wheat, Lavender, an Apple Orchard and an Oak Forest among them, nothing to build', () => {
+            const pool = recipesForToken(getTokenType('token_farmland'));
+            expect(pool.filter((r) => !isPlantingRecipe(r)).map((r) => r.id)).toEqual([]);
+            expect(pool.map((r) => r.id)).toEqual(expect.arrayContaining(['recipe_wheat', 'recipe_lavender', 'recipe_plant_apple_orchard', 'recipe_plant_oak_forest']));
+            expect(herbGarden).toBeUndefined();
+        });
+
+        it('Wheat is planted on Farmland at Farming 4: 1 Wheat Seed, grows 48 minutes into the Wheat Field', () => {
+            const wheat = recipe('recipe_wheat');
+            expect(wheat).toMatchObject({ skill: 'farming', levelRequirement: 4, foundationKinds: ['farmland'] });
+            expect(wheat.inputs).toEqual([{ itemId: 'item_wheat_seed', quantity: 1 }]);
+            expect(plantTermsOf(wheat)).toMatchObject({ growMs: 2880000, tokenId: 'token_wheat_field' });
+        });
+
+        it('the Wheat Field is Farming work with no tool in hand, harvested eight times for Wheat and a 43% Wheat Seed, then Farmland again; never sold', () => {
+            expect(field.config.skill).toBe('farming');
+            expect(field.requiresHero).toBe(true);
+            expect(field.needsTool).toBeUndefined();
+            expect(field.shop).toBeUndefined();
+            expect(chargesOf(field)).toBe(8);
+            expect(returnsToFoundation(field)).toBe(true);
+            const out = byItem(field);
+            expect(out.item_wheat).toMatchObject({ chance: 100, minQty: 1, maxQty: 2 });
+            expect(out.item_wheat_seed).toMatchObject({ chance: 43, minQty: 1, maxQty: 1 });
+        });
+
+        it('an Apple Orchard is planted from 3 Apple Seeds, an Oak Forest from 3 Oak Seedlings by Forestry', () => {
+            expect(recipe('recipe_plant_apple_orchard')).toMatchObject({ skill: 'farming', inputs: [{ itemId: 'item_apple_seed', quantity: 3 }] });
+            expect(plantTermsOf(recipe('recipe_plant_apple_orchard')).tokenId).toBe('token_apple_orchard');
+            expect(recipe('recipe_plant_oak_forest')).toMatchObject({ skill: 'forestry', inputs: [{ itemId: 'item_oak_seedling', quantity: 3 }] });
+            expect(plantTermsOf(recipe('recipe_plant_oak_forest')).tokenId).toBe('token_oak_forest');
         });
     });
 
@@ -164,7 +206,8 @@ describe('The Farming chain in shipped data (7.4)', () => {
     });
 
     it('no Token in the chain needs a tool nearby (TL-2)', () => {
-        for (const def of [farmland, field, herbGarden, orchard, appleTree]) {
+        // The Herb Garden only while the content still has one.
+        for (const def of [farmland, field, herbGarden, orchard, appleTree].filter(Boolean)) {
             expect(def.acceptedTokens || []).toEqual([]);
         }
     });

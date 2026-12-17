@@ -4,6 +4,7 @@ import recipes from '../../data/tokenRecipes.json';
 import legacyEV from './fixtures/legacyRecipeEV.json';
 import items from '../../data/items.json';
 import { getAllSkillIds } from '../config/registries/skillRegistry.js';
+import { isPlantingRecipe } from '../config/registries/tokenConstants.js';
 
 /**
  * The merged recipe schema (rework phase P0).
@@ -61,9 +62,11 @@ describe('Recipe schema — P0', () => {
         }
     });
 
-    it('gives every recipe a positive duration, a level gate and an xp award', () => {
+    it('gives every recipe a positive duration, a level gate and an xp award; a planting grows for a positive time instead', () => {
         for (const r of recipes) {
-            expect(r.durationMs, `${r.id} durationMs`).toBeGreaterThan(0);
+            // Nobody works a planting, so its duration is never read: it grows for its own time.
+            if (isPlantingRecipe(r)) expect(r.plant.growMs, `${r.id} plant.growMs`).toBeGreaterThan(0);
+            else expect(r.durationMs, `${r.id} durationMs`).toBeGreaterThan(0);
             expect(r.levelRequirement, `${r.id} levelRequirement`).toBeGreaterThanOrEqual(1);
             expect(r.xp, `${r.id} xp`).toBeGreaterThanOrEqual(0);
         }
