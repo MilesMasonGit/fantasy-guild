@@ -294,7 +294,55 @@ describe('Lifecycle audit — errors: shape rules', () => {
 
     it('a sold Foundation kind with no recipe', () => {
         expectOne((w) => { delete w.recipes.recipe_build_furnace; },
-            { id: 'token_stone_foundation', field: 'foundation.kind', includes: ['stone Foundation sold at the Shop', 'no construction recipe'] });
+            { id: 'token_stone_foundation', field: 'foundation.kind', includes: ['stone Foundation sold at the Shop', 'nothing is built or planted', 'no construction recipe', 'no planting recipe'] });
+    });
+
+    describe('a sold Foundation that only grows things', () => {
+        /** The stone Foundation with its build taken out and a Farming planting in its place. */
+        const plantedOnly = (w, planting = {}) => {
+            delete w.recipes.recipe_build_furnace;
+            w.tokens.token_herb_patch = { id: 'token_herb_patch', name: 'Herb Patch' };
+            w.recipes.recipe_plant_herbs = {
+                id: 'recipe_plant_herbs', name: 'Herb Patch', skill: 'farming', foundationKinds: ['stone'],
+                plant: { growMs: 60000 }, inputs: [{ itemId: 'item_oak_seed', quantity: 1 }],
+                outputs: [{ tokenId: 'token_herb_patch', chance: 100 }], ...planting
+            };
+            return w;
+        };
+
+        it('counts a planting of any skill as something to do there', () => {
+            expect(auditLifecycleBlocks(plantedOnly(clean()))).toEqual([]);
+        });
+
+        it('does not count a recipe of another skill that is not a planting', () => {
+            const w = plantedOnly(clean());
+            delete w.recipes.recipe_plant_herbs.plant;
+            const found = auditLifecycleBlocks(w).filter(f => f.entityId === 'token_stone_foundation');
+            expect(found).toEqual([expect.objectContaining({
+                severity: 'error', field: 'foundation.kind', message: expect.stringContaining('nothing is built or planted on stone Foundations')
+            })]);
+        });
+
+        it('still asks a planting to name the Foundation kind', () => {
+            expectOne((w) => { plantedOnly(w, { foundationKinds: ['wood'] }); },
+                { id: 'token_stone_foundation', field: 'foundation.kind', includes: 'nothing is built or planted' });
+        });
+
+        it('holds a planting to the Foundation tier, as a build is held', () => {
+            const found = auditLifecycleBlocks(plantedOnly(clean(), { foundationMinTier: 2 }));
+            expect(found).toEqual(expect.arrayContaining([
+                expect.objectContaining({
+                    severity: 'error', entityId: 'token_stone_foundation', field: 'foundation.tier',
+                    message: expect.stringContaining('every recipe that builds or plants on stone Foundations needs a higher tier')
+                })
+            ]));
+        });
+
+        it('a planting within its tier covers a build above it', () => {
+            const w = plantedOnly(clean());
+            w.recipes.recipe_build_furnace = { ...clean().recipes.recipe_build_furnace, foundationMinTier: 2 };
+            expect(auditLifecycleBlocks(w).filter(f => f.entityId === 'token_stone_foundation')).toEqual([]);
+        });
     });
 
     it('an unsold Foundation kind needs no recipe', () => {

@@ -389,17 +389,18 @@ export function auditLifecycleBlocks({ tokens: tokenInput, items: itemInput, rec
                 err('shop.order', `shop place in the list is ${show(def.shop.order)}; it must be a whole number of 1 or more.`);
             }
 
-            // A sold Foundation kind needs something to build on it. Skipped
+            // A sold Foundation kind needs something to build or plant on it: a build of its own
+            // skill, or a planting of any skill, as `recipesForFoundation` offers them. Skipped
             // when the kind or skill is itself broken: that is already reported.
             if (kindOk && skillOk) {
                 const ofKind = recipes.filter((r) =>
-                    Array.isArray(r?.foundationKinds) && r.foundationKinds.includes(f.kind) && r.skill === f.skill);
+                    Array.isArray(r?.foundationKinds) && r.foundationKinds.includes(f.kind) && (r.skill === f.skill || isPlantingRecipe(r)));
                 if (ofKind.length === 0) {
                     err('foundation.kind',
-                        `is a ${f.kind} Foundation sold at the Shop, but no ${show(f.skill ?? '?')} recipe builds on ${f.kind} Foundations.`);
+                        `is a ${f.kind} Foundation sold at the Shop, but nothing is built or planted on ${f.kind} Foundations: no ${show(f.skill ?? '?')} recipe builds there and no planting recipe grows there.`);
                 } else if (!ofKind.some((r) => foundationTierMeets(def, r))) {
                     err('foundation.tier',
-                        `is a tier ${foundationTierOf(def)} ${f.kind} Foundation sold at the Shop, but every ${show(f.skill)} recipe that builds on ${f.kind} Foundations needs a higher tier.`);
+                        `is a tier ${foundationTierOf(def)} ${f.kind} Foundation sold at the Shop, but every recipe that builds or plants on ${f.kind} Foundations needs a higher tier.`);
                 }
             }
 
