@@ -10,7 +10,22 @@ Built around the art in `public/assets/items/`: [the labelled sheet](research/fo
 
 The owner reviewed all of Cooking and cut most of it: **"they're not very interesting, or break our rules. Generally they seem too complicated, or created just because we have another item that needs a recipe (such as making Peach into Peach Juice)."** Cooking **"is going to need another pass from a content agent to refine the theming of our cooked items."** Nothing goes into a CMS pack until that pass is done.
 
-**What stands (46 entries).** Each one is a food or drink anybody knows by name:
+**The owner's answers, 2026-12-16** (these replace the 2026-11-04 rulings of one recipe per level and of late food turning fantastical):
+
+- **About 55 foods and drinks, and empty levels are fine.** The drinks may take it past that.
+- **Late food is grand real dishes**: showpieces anyone knows, not magical versions.
+- **"One drink per skill, gives a basic XP boost (maybe 5%). Good for when the player doesn't have any specific goal for the drinks slot."** The exact figure is the balancer's. Beer's old 10 % for every skill goes, or it would beat them all.
+- **Strawberry and Emberroot stay; Leek and Corn are cut.**
+
+**The draft, up for review on the Art Board** (60 entries; nothing below is approved yet):
+
+- **Drinks**: Milk for Melee (drunk as it comes), Apple Juice Farming, Redberry Tea Forestry, Beer Mining, Grape Juice Fishing, Eggnog Cooking, Coffee Science, Cider Crafting, Root Beer Smithing, Strawberry Milkshake Tailor, Lemonade Construction, Hot Chocolate Alchemy, Chamomile Tea Faith, Orange Juice Fletching, Wine Enchanting, Banana Smoothie Ranged, Coconut Milk Summoning, Watermelon Cooler Crime, Mead Magic, Piña Colada Stealth. Water keeps its own small effect.
+- **New food**: Pancakes 35, Strawberry Cake 58, Hamburger 61, Cheese Fondue 66, Chocolate Cake 74, Hog Roast 80, Beef Wellington 88, Wedding Cake 94. Carrot Soup becomes Carrot Cake, Braised Beef becomes Roast Beef, and the Guildmaster's Feast is Hog Roast, Wedding Cake and Wine.
+- **New crops**: Coffee Bush 28, Sarsaparilla Garden 34, Cocoa Grove 44. They join the Farmland pack (brief 1260).
+- **Potions**: Elixir of Fury takes Beer, Elixir of Dragonfire takes Emberroot (its one job now), Transmuter's Draught takes Mead.
+- **Still open**: the Swordfish, whose only use is Bait. Crime and Science have drinks here but no items of their own yet.
+
+**What stood after the review (46 entries).** Each one is a food or drink anybody knows by name:
 
 - **Drinks**: Water, Apple Juice, Redberry Tea, Beer, Grape Juice, Lemonade, Chamomile Tea, Orange Juice, Wine, Banana Smoothie, Coconut Milk, Watermelon Cooler, Mead.
 - **Baking and dairy**: Dough, Bread, Garlic Bread, Banana Bread, Pizza, Pineapple Cake, the Blackberry, Apple, Blueberry and Cherry Pies, Butter, Cheese.
@@ -26,7 +41,7 @@ The owner reviewed all of Cooking and cut most of it: **"they're not very intere
 - Every dish named as one thing and another went (Steak and Onions, Trout and Leek), and so did almost every soup, stew, cordial, punch and flavoured milk.
 - **Every Emberroot and Voidcap dish went.** ⚠️ That goes against the 2026-11-04 ruling that late food turns fantastical, so ask before drawing up anything above level 80.
 
-**What the pass has to settle:**
+**What the pass had to settle** (answered above, except the Swordfish):
 
 - **56 levels have no Cooking recipe**, 18 of them from 79 up. The 2026-11-04 rulings of one recipe per level and a drink for every skill no longer hold as written: ask whether Cooking should have fewer, better dishes instead.
 - **Crops with no dish left**: Strawberry, Leek, Corn, Emberroot. Cut them or give them a real reason.
