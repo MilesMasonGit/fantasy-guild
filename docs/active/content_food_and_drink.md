@@ -20,7 +20,9 @@ The owner reviewed all of Cooking and cut most of it: **"they're not very intere
 **Approved 2026-12-16** (the owner's third look, 56 foods and drinks). Two packs:
 
 - **`2026-12-17-cooking-review`**, staged and waiting for the owner: every cut, new name, simpler recipe and picture, the crab, Honey at 10 % from the Beehive (a first guess for the balancer), and the new dishes as Planned. Carrot Cake, Chamomile Tea and Root Beer are Planned until Egg, Chamomile and Sarsaparilla Root are in the game. Master's Draught takes Mead, not Root Beer, so it can still be made.
-- **The drink pack**, after T-1056 (built 2026-12-17, not merged: hold the pack until the director says it is on `main`): the CMS refuses a drink that gives XP, by the scroll ruling of 2026-12-02, which the owner has now turned round. In it: 5 % for every skill drink (the `effect_*_draught` effects, new ones for Mining and Fletching), each live drink pointed at its skill as listed below, Milk as a drink, Cherry Juice's name, Mead's yellow bottle, and the old bonuses Merry, Orchard Hands and Zest deleted.
+- **`2026-12-17-skill-drinks`**, staged 2026-12-17 and waiting for the owner: 5 % for every skill drink (the `effect_*_draught` effects, new ones for Mining and Fletching), each of the 13 drinks in the game pointed at its skill as listed below, Milk as a drink, Cherry Juice's name, Mead's yellow bottle, and the old bonuses Merry, Orchard Hands and Zest deleted. A drink names its skill, so other work never uses it up (agent's call). The seven Planned drinks get their effect when they go into the game.
+- ⚠️ **The fighting drinks wait for T-1058**: today a drink works only on jobs, so Milk, Banana Smoothie, Mead and Piña Colada do nothing until the game lets a drink work in a fight. Their data is already written for it.
+- **Milk shows the Water's picture** and needs its own: a glass bottle of milk.
 - **For the balancer**: Lavender Tea moved from 59 to 18 with stand-in XP and time; Watermelon Cooler pays far over its neighbours with one fruit; plane 3 comes 18 % sooner with the long stew chains gone.
 
 **The rulings behind the list**:

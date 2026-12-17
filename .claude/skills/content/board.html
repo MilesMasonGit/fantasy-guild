@@ -103,6 +103,7 @@ section.shelf { padding-top: 22px }
 .tile .vb.change:hover { color: var(--change); border-color: var(--change) } .tile .vb.cut:hover { color: var(--cut); border-color: var(--cut) }
 .tile .vb[aria-pressed="true"], .tile .vb[aria-pressed="true"]:hover { color: var(--surface) }
 .tile .vb.art[aria-pressed="true"] { background: var(--new); border-color: var(--new) }
+.tile .pr { font-size: 10px; font-weight: 600 } .tile .p-new { color: var(--ok) } .tile .p-change { color: var(--change) } .tile .p-cut { color: var(--cut) }
 .tile .hasnote { position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--locked) }
 .tile .tn { font-size: 12px; line-height: 1.2; overflow-wrap: anywhere; width: 100% }
 .tile .lv { font-size: 11px; color: var(--muted) }
@@ -488,6 +489,8 @@ const VICON = {
   change: '<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M13.500 7.500l3 3"/>',
   cut: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.500 11v5M13.500 11v5"/>'
 };
+/** A tile says a proposal waits on it, until the owner has judged it; a look alone is no news. */
+const showsProposal = e => !!e.draft && !verdictOf(e) && (e.draft.op !== "change" || e.draft.changes.some(c => c[0] !== "Look"));
 function tileVerdicts(e) {
   const v = verdictOf(e), ro = !state.db;
   return `<div class="verdict" data-id="${esc(e.id)}">${Object.entries(VERDICTS).map(([k, l]) => {
@@ -495,7 +498,7 @@ function tileVerdicts(e) {
     return `<button class="vb ${k}" data-verdict="${k}" aria-pressed="${v === k}" aria-label="${t}: ${esc(e.name)}" title="${t}" ${ro ? "disabled" : ""}><svg viewBox="0 0 24 24" aria-hidden="true">${VICON[k]}</svg></button>`;
   }).join("")}</div>`;
 }
-const tile = e => `<article class="${tileClass(e)}" data-id="${esc(e.id)}" tabindex="0" aria-label="${esc(e.name)}">${hasNote(e) ? `<span class="hasnote" title="Has a note"></span>` : ""}${thumb(e)}<span class="tn">${esc(e.name)}</span><span class="lv">${esc(lvTxt(e) || "no level")}</span>${tileVerdicts(e)}</article>`;
+const tile = e => `<article class="${tileClass(e)}" data-id="${esc(e.id)}" tabindex="0" aria-label="${esc(e.name)}">${hasNote(e) ? `<span class="hasnote" title="Has a note"></span>` : ""}${thumb(e)}<span class="tn">${esc(e.name)}</span><span class="lv">${esc(lvTxt(e) || "no level")}</span>${showsProposal(e) ? `<span class="pr p-${e.draft.op}">${PROPOSED[e.draft.op]}</span>` : ""}${tileVerdicts(e)}</article>`;
 /** The broad look: every entry that passes the filters, skill by skill, as small tiles. */
 function renderOverview() {
   const main = $("main"), by = new Map(state.skills.map(s => [s.id, []]));
@@ -751,6 +754,7 @@ function repaint() {
     el.querySelectorAll(".vb").forEach(b => { b.setAttribute("aria-pressed", b.dataset.verdict === v); b.disabled = !state.db });
     if (hasNote(e) && !dot) el.insertAdjacentHTML("afterbegin", `<span class="hasnote" title="Has a note"></span>`);
     if (!hasNote(e) && dot) dot.remove();
+    const pr = el.querySelector(".pr"); if (pr) pr.hidden = !showsProposal(e);
   });
   document.querySelectorAll("article.card").forEach(el => {
     const e = state.byId[el.dataset.id]; if (!e) return;
