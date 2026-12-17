@@ -6,7 +6,15 @@ Status: approved 2026-11-04 (Planned entries staged 2026-11-26 in the `2026-11-2
 owner to edit. Names, ingredients and rough levels are decided here; quantities, times, heals and prices are the ledger's.
 Built around the art in `public/assets/items/`: [the labelled sheet](research/food_art/food_art_sheet.png). Most names are suggestions.*
 
-**Up for review, 2026-12-16** (content review, 124 entries on the Art Board; none of this is approved yet):
+**The owner's pass over Cooking, 2026-12-16**: "I like your proposed renames/reworks." The list below is agreed, except where these rulings change it:
+
+- **Mirepoix and Sofrito are cut**, and **"generally the stews should be made into unique dishes"**: the Beef and Carrot Stew is a Pot Roast, the Potato Leek Stew a Potato Leek Soup, the Garden Stew a Mushroom Toast (not the Mushroom Stew below). Plain Stew is the one stew left.
+- **"Fish are meant to be cooked and consumed as-is"**: eleven fish dishes go (Oyster Stew, Trout and Leek, Lemon Fish, Lavender Salmon, Buttered Lobster, Lobster Bisque, Coconut Swordfish, Swordfish in Sofrito, Ember Shark, Shark Soup, Seafood Platter).
+- **Up for review**: five new dishes on the freed levels where an ingredient wanted one (Hunter's Skewer 16, Leek Quiche 27, Garlic Bread 51, Pizza 52, Meatballs 57), and the new recipes of what used Mirepoix, Sofrito or Shark.
+- **Leek stays at Farming 27** after all: without Mirepoix nothing needs it sooner.
+- ⚠️ **Six levels have nothing new** (67, 74, 79, 84, 92, 96), which amends the "99 recipes, one for every level" ruling until the second pass fills them.
+
+**The first list, 2026-12-16**:
 
 - **Six crops go**: Celery, Turnip, Cabbage, Peach, Raspberry, Lime, with their seeds, trees and bush, the Peach Pie and the Raspberry Tart. **Blueberry stays** after all: its pie, bush and seed are drawn, and its pie was parked only for want of a recipe it now has.
 - **Leek moves from Farming 27 to 16**, so Mirepoix (16) can use it in Celery's place. ⚠️ The earlier idea of Garlic and Tomato in the Garden Stew (43) was wrong: they open at 51 and 52. It becomes the Mushroom Stew.
