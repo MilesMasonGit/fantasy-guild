@@ -44,6 +44,21 @@ function withoutKey(id, key) {
     });
 }
 
+/** Fixture: a growth no tree leaves behind; the shipped content has none of its own. */
+const SPROUT = 'token_fixture_sprout';
+function addSprout() {
+    useEntityStore.setState((s) => ({
+        tokens: {
+            ...s.tokens,
+            [SPROUT]: {
+                id: SPROUT, name: 'Fixture Sprout', description: '', sprite: 't_garden', tokenType: 'resource',
+                rarity: 'common', tier: 1, tags: [], size: 1, uses: null, requiresHero: false, config: null,
+                grows: { into: 'token_redberry_bush', afterMs: 30000 }
+            }
+        }
+    }));
+}
+
 function openEditor(id) {
     useEntityStore.getState().setActiveEntity(id, 'token');
     const { container } = render(React.createElement(TokenEditor));
@@ -89,7 +104,8 @@ describe('⭐ the Grows block: the Forest worked out from what plants the tree, 
     });
 
     it('a growth no tree leaves behind grows wherever it stands; a Stump whose tree no Forest plants never grows back', () => {
-        const { block, container } = openEditor('token_wheat_sprout');
+        addSprout();
+        const { block, container } = openEditor(SPROUT);
         expect(block('grows').querySelector('[data-field="grove-tie"]').textContent).toContain('Grows wherever it stands.');
         cleanup();
         // No Forest plants the Oak any more: what it leaves behind has no owner.
@@ -100,17 +116,18 @@ describe('⭐ the Grows block: the Forest worked out from what plants the tree, 
     });
 
     it('a cost is listed by name; removing its last line drops the key; on a growth that pays it, says so', () => {
-        useEntityStore.getState().updateToken('token_wheat_sprout', {
-            grows: { into: 'token_ripe_wheat', afterMs: 30000, cost: [{ itemId: 'item_oak_seedling', quantity: 1 }] }
+        addSprout();
+        useEntityStore.getState().updateToken(SPROUT, {
+            grows: { into: 'token_redberry_bush', afterMs: 30000, cost: [{ itemId: 'item_oak_seedling', quantity: 1 }] }
         });
-        const { block } = openEditor('token_wheat_sprout');
+        const { block } = openEditor(SPROUT);
         const cost = () => block('grows').querySelector('[data-field="grow-cost"]');
         expect(cost().textContent).toContain('Oak Seedling');
         expect(block('grows').textContent).toContain('with none in the Bank it stops and says what it needs');
         fireEvent.change(cost().querySelector('input[type="number"]'), { target: { value: '2' } });
-        expect(token('token_wheat_sprout').grows.cost).toEqual([{ itemId: 'item_oak_seedling', quantity: 2 }]);
+        expect(token(SPROUT).grows.cost).toEqual([{ itemId: 'item_oak_seedling', quantity: 2 }]);
         fireEvent.click(cost().querySelector('button.text-gray-600'));
-        expect(token('token_wheat_sprout').grows).toEqual({ into: 'token_ripe_wheat', afterMs: 30000 });
+        expect(token(SPROUT).grows).toEqual({ into: 'token_redberry_bush', afterMs: 30000 });
     });
 
     it('on a Stump its Forest regrows, a cost is ignored and says so', () => {

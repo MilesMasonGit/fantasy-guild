@@ -45,7 +45,7 @@ import { gearDefenceFindings } from './gearDefenceRule.js';
 import { effectStackFindings } from './effectStackRule.js';
 import { fightReachFindings } from './fightReachRule.js';
 import { thornsFindings } from './thornsRule.js';
-import { drinkScrollFindings, SCROLL_RULE } from './scrollRule.js';
+import { drinkScrollFindings } from './scrollRule.js';
 import { auditChests } from './chestAudit.js';
 import { specialsFindings } from './specialsRule.js';
 import { authoredEvents } from '../../config/registries/eventRegistry.js';
@@ -895,16 +895,9 @@ function auditThorns(out) {
     for (const f of thornsFindings({ effects: EFFECTS })) out.push(finding(`Effect "${f.entityName}"`, f.message));
 }
 
-/**
- * A drink and a scroll giving the same effect, and a drink giving XP (`scrollRule.js`, shared with
- * the CMS's pack check and ledger). ⚠️ A drink giving XP is only a warning here: the shipped drinks
- * give it.
- */
+/** A drink and a scroll giving the same effect, and a scroll giving XP (`scrollRule.js`, shared with the CMS's pack check and ledger). */
 function auditDrinksAndScrolls(out) {
-    for (const f of drinkScrollFindings({ items: ITEMS, effects: EFFECTS })) {
-        const allowed = f.rule === SCROLL_RULE.XP_DRINK ? '(allowed) ' : '';
-        out.push(finding(`${f.entityType} "${f.entityId}"`, `${allowed}${f.message}`));
-    }
+    for (const f of drinkScrollFindings({ items: ITEMS, effects: EFFECTS })) out.push(finding(`${f.entityType} "${f.entityId}"`, f.message));
 }
 
 /**

@@ -37,9 +37,9 @@ export const PLACEHOLDER_WORLD_TABLES = Object.freeze({
         {
             id: 'crops', name: 'Crops', skill: 'farming', kits: { plains: 3, woodland: 1 },
             origins: {
-                1: [w('token_apple_tree', 2), w('token_redberry_bush'), w('token_blackberry_bush'), w('token_wild_wheat_patch')],
+                1: [w('token_apple_tree', 2), w('token_redberry_bush'), w('token_blackberry_bush')],
                 2: [w('token_grapevine'), w('token_cherry_tree'), w('token_strawberry_bush'), w('token_blueberry_bush')],
-                3: [w('token_peach_tree')]
+                3: [w('token_lemon_tree')]
             }
         },
         {
@@ -90,7 +90,7 @@ export const PLACEHOLDER_WORLD_TABLES = Object.freeze({
         {
             id: 'riverside', name: 'Riverside', biome: 'coast',
             work: { fishing: 2, farming: 1, forestry: 0.5, mining: 0.5, combat: 0.5 },
-            camps: ['token_crab_rocks'], bossCamps: ['token_tide_pool']
+            camps: ['token_frog_pond'], bossCamps: ['token_tide_pool']
         }
     ],
     // The study's "one hero working without waiting": five veins, four trees, two waters, one camp.

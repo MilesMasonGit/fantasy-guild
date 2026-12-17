@@ -55,10 +55,12 @@ describe('a line on a damage group in the shipped content', () => {
         }
     });
 
-    it('the Crab keeps its Crush weakness through Armoured\'s Slash, Crush and Stab', () => {
-        // Its own Crush −100 and Armoured's 50 add up in a fight.
-        const crab = list(content.tokens).find((t) => t.id === 'token_crab');
-        expect(crab.enemy).toMatchObject({ kinds: ['effect_armoured'], resistances: { crush: -100 } });
-        expect(enemyFightNumbers(crab).resistances).toMatchObject({ slash: 50, crush: -50, stab: 50 });
+    it('an Armoured enemy keeps its own Crush weakness through Armoured\'s Slash, Crush and Stab', () => {
+        // Fixture: the shipped Water Elemental given its own Crush −100; that and Armoured's 50 add up in a fight.
+        const shipped = list(content.tokens).find((t) => t.id === 'token_water_elemental');
+        expect(shipped.enemy.kinds).toEqual(['effect_armoured']);
+        expect(enemyFightNumbers(shipped).resistances).toMatchObject({ slash: 50, crush: 50, stab: 50 });
+        const weak = { ...shipped, enemy: { ...shipped.enemy, resistances: { ...shipped.enemy.resistances, crush: -100 } } };
+        expect(enemyFightNumbers(weak).resistances).toMatchObject({ slash: 50, crush: -50, stab: 50 });
     });
 });

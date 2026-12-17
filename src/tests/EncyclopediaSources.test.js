@@ -238,6 +238,19 @@ describe('an event is the source of the Token it lands', () => {
     });
 });
 
+/** Fixture: the Oak Tree gives Oak Wood ×2 at 50 %. */
+const halfOfTwo = () => {
+    const ws = ledgerContent();
+    ws.tokens.token_oak_tree.config.outputs[0] = { itemId: 'item_oak_wood', chance: 50, minQty: 2, maxQty: 2 };
+    return buildEncyclopedia(ws);
+};
+
+describe('an amount at odds', () => {
+    it('Oak Wood from an Oak Tree that gives ×2 at 50 %', () => {
+        expect(waysIn(halfOfTwo(), I('item_oak_wood')).filter(w => w.from === T('token_oak_tree')).map(w => [yieldText(w.yields), w.chance])).toEqual([['×2', 0.5]]);
+    });
+});
+
 describe('the shipped content', () => {
     const book = encyclopedia();
     const from = (key, via) => waysIn(book, key).filter(w => w.from === via);
@@ -261,15 +274,11 @@ describe('the shipped content', () => {
         expect(waysIn(book, T('token_copper_comet')).map(w => w.how)).toEqual([EVENT_WAY]);
     });
 
-    it('Trout from the Fish Shoal: a catch, at its share of the pool a rod fishes on the Starter Camp\'s pond', () => {
+    it('Trout from the Fishing Spot: a catch, at its share of the pool a rod fishes on the Starter Camp\'s pond', () => {
         // Every catch pool of a water is a way in (the fixture world's Coast, above); a catch lands one fish, so no amount.
-        const pond = poolForTool(getTokenType('token_fish_shoal'), 'fishing_rod', { water: 'fresh', biomes: ['meadow'] });
+        const pond = poolForTool(getTokenType('token_fishing_spot'), 'fishing_rod', { water: 'fresh', biomes: ['meadow'] });
         const share = pond.catches.find(c => c.itemId === 'item_trout').weight / pond.catches.reduce((n, c) => n + c.weight, 0);
-        expect(from(I('item_trout'), T('token_fish_shoal')).map(w => [yieldText(w.yields), w.chance, w.how])).toEqual([[null, share, HOW.CATCH]]);
-    });
-
-    it('Blackberries from the Berry Thicket, ×2 at 50 %', () => {
-        expect(from(I('item_blackberry'), T('token_berry_thicket')).map(w => [yieldText(w.yields), w.chance])).toEqual([['×2', 0.5]]);
+        expect(from(I('item_trout'), T('token_fishing_spot')).map(w => [yieldText(w.yields), w.chance, w.how])).toEqual([[null, share, HOW.CATCH]]);
     });
 
     it('every new word and hover sentence is in the strings file', () => {
@@ -288,11 +297,10 @@ describe('on the page', () => {
     const box = (c, key) => c.querySelector(`[data-codex-key="${key}"][data-codex-side="in"]`);
 
     it('a source box reads its amount, then its odds: "×2 ·" "50% base"', () => {
-        const book = encyclopedia();
-        const { container } = view(book, I('item_blackberry'));
-        const thicket = box(container, T('token_berry_thicket'));
-        expect(thicket.querySelector('[data-codex-gives]').textContent).toBe('×2 ·');
-        expect(thicket.querySelector('[data-codex-chance]').textContent).toBe('50% base');
+        const { container } = view(halfOfTwo(), I('item_oak_wood'));
+        const tree = box(container, T('token_oak_tree'));
+        expect(tree.querySelector('[data-codex-gives]').textContent).toBe('×2 ·');
+        expect(tree.querySelector('[data-codex-chance]').textContent).toBe('50% base');
     });
 
     it('a sure way reads its amount alone; the Guild Hall its star\'s ranks', () => {

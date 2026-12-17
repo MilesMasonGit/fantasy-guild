@@ -342,8 +342,6 @@ const NOT_YET_PLACED = Object.freeze({
     item_adamantine_ingot: 'a later plane: smelted from Adamantine Ore (furnace, level 75)',
     item_darkmetal_ore: 'a later plane: only the Darkmetal Ore Vein makes it, and no map places one',
     item_darkmetal_ingot: 'a later plane: smelted from Darkmetal Ore (furnace, level 90)',
-    // The brewery offers limeade (level 25), but no map places the Lime Tree.
-    item_lime: 'only the Lime Tree makes it, and no map places one (the brewery asks for it at level 25)',
     // Ring 3 of the world (brief 330 W6): Farmland plants their forests and the smithy forges the
     // pickaxes past iron, but their trees and metals stand only in ring 3.
     item_mahogany_seedling: 'ring 3: only the Mahogany Tree drops it (Farmland plants a Mahogany Forest from it)',

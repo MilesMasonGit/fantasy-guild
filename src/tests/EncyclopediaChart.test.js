@@ -893,7 +893,7 @@ describe('a word on every line that is not used up (the owner\'s pick C, 6 Novem
                     if (typeof en.encyclopedia.via[c.words] !== 'string') raw.push(`${key}: encyclopedia.via.${c.words}`);
                 }
             }
-            expect(count).toBeGreaterThan(100);
+            expect(count).toBeGreaterThan(90);
             expect(raw).toEqual([]);
         }, 30000);
 

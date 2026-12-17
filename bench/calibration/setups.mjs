@@ -190,16 +190,18 @@ export const SETUPS = [
     },
     {
         id: 'field',
-        name: 'A Field: one farmer on a Wild Wheat Patch, harvesting its load and waiting out each regrowth',
-        // An hour and a half in, the patch is part-way through a regrowth, as it is at any time after.
+        name: 'A Field: one farmer sowing Wheat, harvesting its load and waiting out each regrowth',
+        // An hour and a half in, the Field is part-way through a regrowth, as it is at any time after.
+        // ⚠️ It starts empty and sows from the Bank's seeds (a Field that starts ripe is no longer shipped).
         warmupMs: 90 * 60_000,
-        compare: { items: ['item_wheat', 'item_wheat_seed', 'item_worm'], skills: ['farming'] },
-        works: [{ target: { token: 'token_wild_wheat_patch', recipe: 'recipe_wheat' }, setup: { level: 10 } }],
+        compare: { items: ['item_wheat', 'item_wheat_seed'], skills: ['farming'] },
+        works: [{ target: { token: 'token_wheat_field', recipe: 'recipe_wheat' }, setup: { level: 10 } }],
         bank: { item_wheat_seed: 100 },
-        build({ place, hero, order }) {
-            const patch = place('token_wild_wheat_patch', 800, 560);
+        build({ place, hero, order, selectRecipe }) {
+            const field = place('token_wheat_field', 800, 560);
+            selectRecipe(field, 'recipe_wheat');
             const farmer = hero('Farmer', { farming: 10 }, []);
-            order(farmer, patch);
+            order(farmer, field);
         }
     }
 ];

@@ -188,7 +188,7 @@ export function isScroll(categoryId) {
 }
 
 /** What the CMS says about a scroll. */
-export const ONE_SCROLL_WHY = 'A scroll: a hero carries one scroll at a time beside their one drink, and a second is refused until the first comes off. Drinks and scrolls never give the same effect, and XP is a scroll\'s alone.';
+export const ONE_SCROLL_WHY = 'A scroll: a hero carries one scroll at a time beside their one drink, and a second is refused until the first comes off. Drinks and scrolls never give the same effect, and a scroll never gives XP.';
 
 /** What the CMS says about an item that counts as the one drink a hero carries. */
 export const ONE_DRINK_WHY = 'Counts as the hero\'s one drink: a hero carries one drink, work potion or elixir at a time, and a second is refused until the first comes off.';

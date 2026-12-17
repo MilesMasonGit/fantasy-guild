@@ -50,7 +50,7 @@ const BASE_MAPS = Object.freeze({
     }),
     cherry_grove: Object.freeze({
         id: 'dev_map_cherry_grove', name: 'Cherry Grove Map', kind: 'base', biome: 'cherry_grove', points: 20,
-        nodes: [{ typeId: 'token_cherry_tree', weight: 4 }, { typeId: 'token_peach_tree', weight: 1 }]
+        nodes: [{ typeId: 'token_cherry_tree', weight: 4 }, { typeId: 'token_apple_tree', weight: 1 }]
     }),
     bog: Object.freeze({
         id: 'dev_map_bog', name: 'Bog Map', kind: 'base', biome: 'bog', points: 24,

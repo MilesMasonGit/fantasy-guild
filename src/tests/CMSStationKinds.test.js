@@ -177,19 +177,21 @@ describe('a station\'s kind on its Works as rule', () => {
     const kindSelect = (container) => within(container.querySelector('[data-testid="station-kind"]')).getByLabelText('Station kind');
 
     it('the Token editor\'s Station kind writes the kind beside the skill, sharing no entry with another station', () => {
-        useEntityStore.getState().setActiveEntity('token_wheat_field', 'token');
+        // The Cooking Pot shares its Kitchen entry with the Bakehouse.
+        useEntityStore.getState().setActiveEntity('token_cooking_pot', 'token');
         const { container } = render(React.createElement(TokenEditor));
         const select = kindSelect(container);
-        fireEvent.change(select, { target: { value: 'herb_garden' } });
+        fireEvent.change(select, { target: { value: 'brewery' } });
 
-        expect(stationSkillOf(expanded('token_wheat_field'))).toBe('farming');
-        expect(stationKindOf(expanded('token_wheat_field'))).toBe('herb_garden');
-        // The shared Field entry is untouched: the Wild Wheat Patch is still a Field.
-        expect(stationKindOf(expanded('token_wild_wheat_patch'))).toBe('field');
+        expect(stationSkillOf(expanded('token_cooking_pot'))).toBe('cooking');
+        expect(stationKindOf(expanded('token_cooking_pot'))).toBe('brewery');
+        // The shared Kitchen entry is untouched: the Bakehouse is still a Kitchen.
+        expect(stationKindOf(expanded('token_bakehouse'))).toBe('kitchen');
 
         fireEvent.change(select, { target: { value: '' } });
-        expect(stationKindOf(expanded('token_wheat_field'))).toBeNull();
-        expect(stationSkillOf(expanded('token_wheat_field'))).toBe('farming');
+        expect(stationKindOf(expanded('token_cooking_pot'))).toBeNull();
+        expect(stationSkillOf(expanded('token_cooking_pot'))).toBe('cooking');
+        expect(stationKindOf(expanded('token_bakehouse'))).toBe('kitchen');
     });
 
     it('a Farming station offers Farming\'s kinds; a Smithing one the Smelter and the Blacksmith, and its old kind as retired', () => {

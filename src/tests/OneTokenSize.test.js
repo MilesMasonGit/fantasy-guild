@@ -12,7 +12,7 @@ import * as Flags from '../systems/board/Flags.js';
 import * as HeroMotion from '../systems/board/HeroMotion.js';
 import * as SpriteLayer from '../systems/board/SpriteLayer.js';
 import { InventoryManager } from '../systems/inventory/InventoryManager.js';
-import { registerTokenTypes, tokenStartingUses } from '../config/registries/tokenRegistry.js';
+import { registerTokenTypes, tokenStartingUses, getTokenType } from '../config/registries/tokenRegistry.js';
 import * as MatGeometry from '../config/matGeometry.js';
 import { artRadiusOf, matW } from '../config/matGeometry.js';
 import { resetMatTuning } from '../config/matTuning.js';
@@ -102,7 +102,8 @@ describe('⭐ one size: the game reads a leftover artSize as the standard', () =
     });
 
     it('⭐ the former small Tokens in the shipped content draw at the standard size: a 32 px stump at twice its old 64 u', () => {
-        for (const id of ['token_oak_stump', 'token_wolf', 'token_wheat_sprout']) {
+        for (const id of ['token_oak_stump', 'token_wolf']) {
+            expect(getTokenType(id), id).toBeTruthy();
             expect(artRadiusOf(id), id).toBe(64);
             expect(tokenSizeFor(TOKEN_SURFACE.BOARD, id), id).toBe(128);
         }
