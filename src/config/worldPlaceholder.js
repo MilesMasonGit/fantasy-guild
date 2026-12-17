@@ -90,7 +90,7 @@ export const PLACEHOLDER_WORLD_TABLES = Object.freeze({
         {
             id: 'riverside', name: 'Riverside', biome: 'coast',
             work: { fishing: 2, farming: 1, forestry: 0.5, mining: 0.5, combat: 0.5 },
-            camps: [], bossCamps: ['token_tide_pool']
+            camps: ['token_frog_pond'], bossCamps: ['token_tide_pool']
         }
     ],
     // The study's "one hero working without waiting": five veins, four trees, two waters, one camp.
