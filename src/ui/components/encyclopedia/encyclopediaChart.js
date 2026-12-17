@@ -62,9 +62,12 @@ const FOLD_DEPTH = 4;
 const finite = (n, fallback) => (Number.isFinite(n) ? n : fallback);
 const capital = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : '');
 
+/** The rows that say where a recipe is run: at a station, built on a Foundation, planted on one. */
+const RUN_AT = new Set([HOW.STATION, HOW.BUILD, HOW.PLANT]);
+
 /** Where a recipe is run, the first-reached station first, then by name: the station or Foundation rows. */
 function stationsOf(book, key) {
-    const rows = book.sourcesOf(key).filter(r => (r.how === HOW.STATION || r.how === HOW.BUILD) && book.entryOf(r.via));
+    const rows = book.sourcesOf(key).filter(r => RUN_AT.has(r.how) && book.entryOf(r.via));
     const first = book.reachOf(key)?.via;
     return [...rows].sort((a, b) => (a.via === first ? 0 : 1) - (b.via === first ? 0 : 1) || book.nameOf(a.via).localeCompare(book.nameOf(b.via)));
 }
@@ -94,12 +97,15 @@ function stationOfRecipe(book, key) {
     const s = store(book);
     if (s.stationOf.has(key)) return s.stationOf.get(key);
     const def = book.entryOf(key)?.def;
-    const members = def?.skill ? [...new Set(stationsOf(book, key).map(r => r.via))] : [];
+    const rows = def?.skill ? stationsOf(book, key) : [];
+    const members = [...new Set(rows.map(r => r.via))];
     let station = null;
     if (members.length === 1) station = { key: members[0], single: true };
     else if (members.length > 1) {
         const id = `station:${def.skill}:${members.map(k => parseKey(k).id).sort().join('+')}`;
-        station = { key: id, kind: STATIONS, id, name: stationTypeName(def.skill), def: { skill: def.skill }, members };
+        // A planting is any skill's, so Foundations of its kind are "Foundation", not its skill's stations.
+        const name = rows.every(r => r.how === HOW.PLANT) ? t('encyclopedia.foundation') : stationTypeName(def.skill);
+        station = { key: id, kind: STATIONS, id, name, def: { skill: def.skill }, members };
     }
     s.stationOf.set(key, station);
     return station;
@@ -396,7 +402,7 @@ export function waysOut(book, key) {
         if (entry.kind === STATIONS) {
             for (const member of entry.members) {
                 for (const g of book.givesOf(member)) {
-                    if (g.how === HOW.STATION || g.how === HOW.BUILD) out.push({ ...blankWay(), how: g.how, recipe: g.key, to: madeBy(book, g.key), gives: true });
+                    if (RUN_AT.has(g.how)) out.push({ ...blankWay(), how: g.how, recipe: g.key, to: madeBy(book, g.key), gives: true });
                 }
             }
         }
@@ -413,7 +419,7 @@ export function waysOut(book, key) {
         }
         for (const g of book.givesOf(key)) {
             const way = { ...blankWay(), how: g.how, chance: g.chance, gives: true, ...rowFacts(book, g) };
-            if (g.how === HOW.STATION || g.how === HOW.BUILD) {
+            if (RUN_AT.has(g.how)) {
                 way.recipe = g.key;
                 way.to = madeBy(book, g.key);
             } else {
@@ -528,6 +534,9 @@ const lineWord = (word, tip = word, args = null) => ({ word, tip, args });
 /** Whether a recipe is built on a Foundation rather than made at a station. */
 const isBuilt = (book, recipe) => stationsOf(book, recipe).some(r => r.how === HOW.BUILD);
 
+/** Whether a recipe is planted on a Foundation. */
+const isPlanted = (book, recipe) => stationsOf(book, recipe).some(r => r.how === HOW.PLANT);
+
 /**
  * The word for what comes out of a box (`key`) along a way: a vein gives, an enemy
  * drops, a rare find is found, an item used gives its drops; a catch's hover names its tool and
@@ -560,7 +569,10 @@ function givesWord(book, key, how, way = null) {
 /** The word on a way in's line from its box (`way.from`): "made at" a station, "drops" from an enemy; null without a box. */
 export function wayInWord(book, way) {
     if (!way?.from) return null;
-    if (way.how === HOW.CRAFT) return isBuilt(book, way.recipe) ? lineWord('builtOn') : lineWord('madeAt');
+    if (way.how === HOW.CRAFT) {
+        if (isPlanted(book, way.recipe)) return lineWord('plantedOn');
+        return isBuilt(book, way.recipe) ? lineWord('builtOn') : lineWord('madeAt');
+    }
     if (way.how === MEMBER) return lineWord('oneOf');
     return givesWord(book, way.from, way.how, way);
 }
@@ -578,6 +590,7 @@ export function wayOutWord(book, key, way) {
     }
     if (way.how === HOW.STATION) return lineWord('makes', 'madeAt');
     if (way.how === HOW.BUILD) return lineWord('builds', 'builtOn');
+    if (way.how === HOW.PLANT) return lineWord('plants', 'plantedOn');
     if (way.how === HOW.CRAFT) return lineWord('makes', 'recipeMakes');
     return givesWord(book, key, way.how, way);
 }

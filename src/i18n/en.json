@@ -395,6 +395,8 @@
             "builtOn": "built on",
             "makes": "makes",
             "builds": "builds",
+            "plantedOn": "planted on",
+            "plants": "plants",
             "oneOf": "one of",
             "toolFor": "tool for",
             "beside": "beside",
@@ -413,6 +415,7 @@
         "lineTip": {
             "madeAt": "{to} is made at {from}",
             "builtOn": "{to} is built on {from}",
+            "plantedOn": "{to} is planted on {from}",
             "recipeMakes": "{from} makes {to}",
             "oneOf": "{from} is one kind of {to}",
             "toolFor": "A hero holds {from} to work {to}; it is never used up",

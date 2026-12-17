@@ -63,6 +63,60 @@ function withForest() {
     return ws;
 }
 
+/**
+ * ...with Farmland that grows a Wheat Patch from a Wheat Seed: a planting, any skill's, on every
+ * Foundation of its kind (`Planting.js`). `twoPlots` adds a second Foundation of the kind.
+ */
+function withFarmland({ twoPlots = false } = {}) {
+    const ws = threeWaysToIronOre();
+    const plot = (id, name) => ({ id, name, foundation: { kind: 'farmland', skill: 'construction' }, shop: { price: [{ itemId: 'item_oak_wood', quantity: 10 }], section: 'farming' } });
+    ws.tokens.token_farmland = plot('token_farmland', 'Farmland');
+    if (twoPlots) ws.tokens.token_rich_farmland = plot('token_rich_farmland', 'Rich Farmland');
+    ws.tokens.token_wheat_patch = {
+        id: 'token_wheat_patch', name: 'Wheat Patch', uses: 4, returnsToFoundation: true,
+        config: { skill: 'farming', skillRequired: 1, cycleTimeMs: 5000, xp: 1, inputs: [], outputs: [{ itemId: 'item_wheat', chance: 100, minQty: 1, maxQty: 2 }] }
+    };
+    ws.recipePools.farming.push({
+        id: 'recipe_plant_wheat_patch', name: 'Wheat Patch', skill: 'farming', levelRequirement: 1, durationMs: 0, xp: 0,
+        foundationKinds: ['farmland'], plant: { growMs: 60000 },
+        inputs: [{ itemId: 'item_wheat_seed', quantity: 1 }], outputs: [{ tokenId: 'token_wheat_patch', chance: 100, minQty: 1, maxQty: 1 }]
+    });
+    return ws;
+}
+
+describe('⭐ a planting: what grows on Farmland is planted on it', () => {
+    const word = (w) => (w ? [w.word, w.tip] : null);
+
+    it('the grown Token and its planting come in from the Farmland, planted on it', () => {
+        const book = buildEncyclopedia(withFarmland());
+        const way = waysIn(book, T('token_wheat_patch')).find(w => w.recipe === R('recipe_plant_wheat_patch'));
+        expect(way).toMatchObject({ from: T('token_farmland') });
+        expect(way.inputs.map(i => i.key)).toEqual([I('item_wheat_seed')]);
+        expect(word(wayInWord(book, way))).toEqual(['plantedOn', 'plantedOn']);
+        expect(waysIn(book, R('recipe_plant_wheat_patch'))[0].from).toBe(T('token_farmland'));
+    });
+
+    it('the Farmland goes into what it plants, which it plants', () => {
+        const book = buildEncyclopedia(withFarmland());
+        const out = waysOut(book, T('token_farmland')).find(w => w.to === T('token_wheat_patch'));
+        expect(out).toMatchObject({ recipe: R('recipe_plant_wheat_patch'), gives: true });
+        expect(word(wayOutWord(book, T('token_farmland'), out))).toEqual(['plants', 'plantedOn']);
+    });
+
+    it('planted on several Foundations: a "Foundation" type of just those, whatever the planting\'s skill', () => {
+        const book = buildEncyclopedia(withFarmland({ twoPlots: true }));
+        const type = entryOfKey(book, waysIn(book, T('token_wheat_patch'))[0].from);
+        expect(type).toMatchObject({ kind: STATIONS, name: 'Foundation' });
+        expect([...type.members].sort()).toEqual([T('token_farmland'), T('token_rich_farmland')]);
+        expect(waysOut(book, type.key).map(w => w.to)).toContain(T('token_wheat_patch'));
+    });
+
+    it('its words are in the strings file', () => {
+        for (const key of ['plantedOn', 'plants']) expect(typeof en.encyclopedia.line[key], key).toBe('string');
+        expect(typeof en.encyclopedia.lineTip.plantedOn).toBe('string');
+    });
+});
+
 describe('ways in: one per recipe, stacked "or" branches, the most usual first', () => {
     const book = buildEncyclopedia(threeWaysToIronOre());
 
