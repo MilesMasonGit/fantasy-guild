@@ -99,7 +99,7 @@ def item_refs(rows):
 def apply_drafts(doc_, view, by_id, files, ship):
     """Puts the proposals on the board: a new entry joins the view, a change or a cut marks its entry.
     A new entry's id is the CMS id it will get, so the owner's verdict stays with it."""
-    review, added = doc_.get('review') or {}, {}
+    review, added, based = doc_.get('review') or {}, {}, []
     for d in lst(doc_.get('drafts')):
         op, eid = d['op'], d['id']
         if op not in ('new', 'change', 'cut'):
@@ -125,9 +125,7 @@ def apply_drafts(doc_, view, by_id, files, ship):
         # The picture a look starts from: another entry's, or none ("").
         if 'basedOn' in d:
             v.pop('adaptSprite', None)
-            base = by_id[d['basedOn']].get('sprite') if d['basedOn'] else None
-            if base and not v.get('sprite'):
-                v['adaptSprite'] = base
+            based.append((v, d['basedOn']))
         if d.get('needsRule'):
             v['draft']['needsRule'] = d['needsRule']
         if d.get('sprite'):
@@ -144,6 +142,11 @@ def apply_drafts(doc_, view, by_id, files, ship):
         v['needsArt'] = not free and (v['art'] in ('N', 'A') or not v.get('sprite'))
     view.extend(added.values())
     by_id.update(added)
+    # Only now, since a look may start from another proposal.
+    for v, ref in based:
+        base = by_id[ref].get('sprite') if ref else None
+        if base and not v.get('sprite'):
+            v['adaptSprite'] = base
     for eid in lst(review.get('ids')):
         if eid not in by_id:
             sys.exit(f'build_board: the review group names {eid}, which is not on the board')

@@ -36,6 +36,8 @@ Every item and Token of every skill, levels 1 to 99, is decided over the next fe
 - **Special weapons for each tier** (owner, 2026-12-16): "Iron Cleaver, Copper Kunai, Mythril Scimitar, etc, etc. Perhaps we could have two or even three per tier." Beside the base set's Sword and Dagger, each main metal gets two or three of its own, each with a job the plain ones lack.
 - **Special bows and arrows** (owner, 2026-12-16): Fletching gets two or three special bows a tier, like the blades, and special arrows with their own recipes, each kind once and never once per metal.
 - **Shrines hold several blessings** (owner, 2026-12-16): "Each shrine will have access to a set of blessings, which provide their own unique effect." The player picks one at a time, like a recipe at a station, and new ones open with Faith levels; eight to ten shrines, three blessings each. Offerings "can come from a wide variety of sources. Fish, bread, ores, really anything."
+- **Dragonscale comes in colours** (owner, 2026-12-17): Green, Blue, Red and Black, each a tier of its own, spread out, each best against its own element. Leather armour gets special pieces per tier, as weapons do.
+- **Planks are Forestry's** (owner, 2026-12-17), made at the Sawmill from Construction 20; nothing before that asks for one.
 - **Summons grow with the enemies** (owner, 2026-12-16): "More gatherers. Our list will also expand as we flesh out our list of enemies."
 - **New rules wait for the owner**: "Dream freely, but these will need to be reviewed by me before they are pushed to the director."
 - **Formula over novelty.** A skill's items share a simple, explainable recipe: an Arrow is wood, feathers and arrowheads; a potion is one or two herbs, a weird item, and water or juice.
@@ -79,7 +81,7 @@ The levels follow the metals' amended ladder (copper 1, iron 20 and on, as in [S
 | Fletching | Bows, Crossbows, Arrows | Fletcher's Lodge |
 | Enchanting | Wands, Staves, Tomes; enchants jewellery and gear; special weapons | Enchanter's Tower |
 | Tailor | Stealth and Magic armour, Capes, String, fabrics, cloth for buildings | Tailor's Shop |
-| Crafting | Ranged armour, jewellery, cut gems, Planks, Parchment, Books, Rods, Traps, Charcoal, Faith's offerings (candles, incense, garlands; owner 2026-11-25) | Workshop |
+| Crafting | Ranged armour, jewellery, cut gems, Parchment, Books, Rods, Traps, Charcoal, Faith's offerings (candles, incense, garlands; owner 2026-11-25) | Workshop |
 | Cooking | Food (heals in fights), drinks (work buffs only; never heal) | Kitchen |
 | Alchemy | Work potions, elixirs, poisons | Apothecary |
 | Construction | Every building and Token that's built, on a Foundation; building parts (owner 2026-11-21) | Builder's Yard |
@@ -96,7 +98,7 @@ Faith, Summoning, Science and Crime are designed in `concept_skill_identities.md
 | Mining | Stone tiers | Construction |
 | Mining | Uncut gems | Crafting, then Enchanting |
 | Mining | Clay, Quartz | Alchemy; Clay also Construction's Roof Tiles |
-| Forestry | Wood | Smithing's handles, Fletching, Enchanting, Crafting's Planks |
+| Forestry | Wood, Planks | Smithing's handles, Fletching, Enchanting, Construction's Frames |
 | Forestry | Feathers | Fletching, Alchemy |
 | Forestry | Bird Nests | Alchemy's Birdwatcher |
 | Forestry | Bamboo | Crafting's Fine Rod |
@@ -116,7 +118,6 @@ Faith, Summoning, Science and Crime are designed in `concept_skill_identities.md
 | Tailor | Canvas, Sack, Sail, Drapes | Construction |
 | Crafting | Blank Book | Enchanting's Tomes |
 | Crafting | Jewellery | Enchanting |
-| Crafting | Planks | Construction's Frames |
 | Enchanting | Motes (Leylines) | Enchanting, Tailor's top tiers, Alchemy's elixirs |
 | Cooking | Juices | Alchemy's strong potions |
 | Alchemy | Poisons | Stealth, taken like an elixir (2026-11-21, T-587); Fletching's poison arrows, later |
