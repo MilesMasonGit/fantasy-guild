@@ -17,13 +17,14 @@ The owner reviewed all of Cooking and cut most of it: **"they're not very intere
 - **"One drink per skill, gives a basic XP boost (maybe 5%). Good for when the player doesn't have any specific goal for the drinks slot."** The exact figure is the balancer's. Beer's old 10 % for every skill goes, or it would beat them all.
 - **Strawberry and Emberroot stay; Leek and Corn are cut.**
 
-**The draft, up for review on the Art Board** (60 entries; nothing below is approved yet):
+**The draft, up for review on the Art Board** (62 entries, the whole list with every change in; the owner will do **another round of cuts and reworks** on it, so no CMS pack before that):
 
 - **Drinks**: Milk for Melee (drunk as it comes), Apple Juice Farming, Redberry Tea Forestry, Beer Mining, Grape Juice Fishing, Eggnog Cooking, Coffee Science, Cider Crafting, Root Beer Smithing, Strawberry Milkshake Tailor, Lemonade Construction, Hot Chocolate Alchemy, Chamomile Tea Faith, Orange Juice Fletching, Wine Enchanting, Banana Smoothie Ranged, Coconut Milk Summoning, Watermelon Cooler Crime, Mead Magic, Piña Colada Stealth. Water keeps its own small effect.
-- **New food**: Pancakes 35, Strawberry Cake 58, Hamburger 61, Cheese Fondue 66, Chocolate Cake 74, Hog Roast 80, Beef Wellington 88, Wedding Cake 94. Carrot Soup becomes Carrot Cake, Braised Beef becomes Roast Beef, and the Guildmaster's Feast is Hog Roast, Wedding Cake and Wine.
+- **New food**: Pancakes 35, Strawberry Cake 58, Hamburger 61, Cheese Fondue 66, Chocolate Cake 73, Hog Roast 80, Beef Wellington 88, Wedding Cake 94. Carrot Soup becomes Carrot Cake, Braised Beef becomes Roast Beef, and the Guildmaster's Feast is Hog Roast, Wedding Cake and Wine.
 - **New crops**: Coffee Bush 28, Sarsaparilla Garden 34, Cocoa Grove 44. They join the Farmland pack (brief 1260).
 - **Potions**: Elixir of Fury takes Beer, Elixir of Dragonfire takes Emberroot (its one job now), Transmuter's Draught takes Mead.
-- **Still open**: the Swordfish, whose only use is Bait. Crime and Science have drinks here but no items of their own yet.
+- **Swordfish stays** (owner), raw and cooked. **Lobster Bisque (74) stays** too: the owner pressed Keep it, which an earlier note here miscounted as a cut.
+- Crime and Science have drinks here but no items of their own yet.
 
 **What stood after the review (46 entries).** Each one is a food or drink anybody knows by name:
 
@@ -34,19 +35,19 @@ The owner reviewed all of Cooking and cut most of it: **"they're not very intere
 - **Guildmaster's Feast** (99).
 - **To rework**: Carrot Soup (**"Too boring"**), Braised Beef (marked Change, no note), Spiced Wine (**"Make this Root Beer instead, add a Sarsaparilla Root"**).
 
-**What went (65, three of them this review's own proposals)**, and what that says. The first two points are the owner's words; the rest are the agent's reading of the cuts, to be confirmed:
+**What went (63, three of them this review's own proposals)**, and what that says. The first two points are the owner's words; the rest are the agent's reading of the cuts, to be confirmed:
 
 - **No food made only to give a crop a use.** If a crop has no good dish, question the crop.
 - **Not too complicated.**
 - Every dish named as one thing and another went (Steak and Onions, Trout and Leek), and so did almost every soup, stew, cordial, punch and flavoured milk.
 - **Every Emberroot and Voidcap dish went.** ⚠️ That goes against the 2026-11-04 ruling that late food turns fantastical, so ask before drawing up anything above level 80.
 
-**What the pass had to settle** (answered above, except the Swordfish):
+**What the pass had to settle** (answered above):
 
 - **56 levels have no Cooking recipe**, 18 of them from 79 up. The 2026-11-04 rulings of one recipe per level and a drink for every skill no longer hold as written: ask whether Cooking should have fewer, better dishes instead.
 - **Crops with no dish left**: Strawberry, Leek, Corn, Emberroot. Cut them or give them a real reason.
 - **Guildmaster's Feast** names the Stuffed Voidcap, which is cut.
-- **Fish**: Tropical Fish and Anglerfish are **magic ingredients, not food** (owner), so they lose the word Raw; their uses come with the magic skills. Cooked Stingray and Cooked Swordfish are cut: the Stingray still goes into Deadly Poison, the Swordfish is left with only Bait.
+- **Fish**: Tropical Fish and Anglerfish are **magic ingredients, not food** (owner), so they lose the word Raw; their uses come with the magic skills. Cooked Stingray is cut, and the Stingray still goes into Deadly Poison.
 - **Potions made with a cut drink**: Elixir of Fury (Stout), Elixir of Dragonfire and Transmuter's Draught (Dark Mead). Master's Draught follows Spiced Wine into Root Beer.
 - **Sarsaparilla Root**: level and source.
 

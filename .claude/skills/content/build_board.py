@@ -138,10 +138,44 @@ def apply_drafts(doc_, view, by_id, files, ship):
         if eid not in by_id:
             sys.exit(f'build_board: the review group names {eid}, which is not on the board')
         by_id[eid]['review'] = True
+    show_as_proposed(by_id)
     for v in added.values():
         for ref in lst(v.get('uses')) + lst(v.get('gives')) + [s['from'] for s in v['from']]:
             if ref not in by_id:
                 sys.exit(f"build_board: draft {v['id']} links to {ref}, which is not on the board")
+
+
+def show_as_proposed(by_id):
+    """Cards read as they would be after the proposals: the new name, the new ingredients, and no link to
+    an entry proposed as a cut. The card's change lines still say what the game has now."""
+    wanted = lambda v, what: next((c[2] for c in v['draft']['changes'] if c[0] == what), None) if v.get('draft') else None
+    cut = {i for i, v in by_id.items() if (v.get('draft') or {}).get('op') == 'cut'}
+    for v in by_id.values():
+        v['name'] = wanted(v, 'Name') or v['name']
+    by_name = {v['name']: i for i, v in by_id.items() if v['cat'] == 'item' and i not in cut}
+    for i, v in by_id.items():
+        made = wanted(v, 'Made with')
+        if not made or i in cut:
+            continue
+        ids = [by_name.get(n.strip()) for n in made.split(',')]
+        if None in ids:
+            print(f"made with: {v['name']} names something not on the board ({made})")
+            continue
+        rs = v.setdefault('recipes', [])
+        if not rs:
+            rs.append({'id': '', 'name': '', 'skill': v['skill'], 'level': v.get('level'), 'planned': True,
+                       'inputs': [], 'stations': [], 'context': [], 'kind': 'make'})
+        before = {x[0]: x[1] for x in rs[0]['inputs']}
+        rs[0].update(inputs=[[x, before.get(x)] for x in ids], level=v.get('level'))
+        for x in before.keys() - set(ids):
+            if x in by_id:
+                by_id[x]['uses'] = [u for u in lst(by_id[x].get('uses')) if u != i]
+        for x in ids:
+            if i not in lst(by_id[x].get('uses')):
+                by_id[x]['uses'] = lst(by_id[x].get('uses')) + [i]
+    for i, v in by_id.items():
+        if v.get('uses') and i not in cut:
+            v['uses'] = [u for u in v['uses'] if u not in cut]
 
 
 def main():

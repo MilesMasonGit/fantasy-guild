@@ -24,7 +24,7 @@ Every item and Token of every skill, levels 1 to 99, is decided over the next fe
 ## Rules for items
 
 - **Raw, then just the name** (owner, 2026-12-16, amended the same day): a fish that is cooked is named Raw before and plainly after (Raw Shrimp, Shrimp), never "Cooked". Something eaten as it is or only used as an ingredient, such as the Oyster, takes no Raw.
-- **Fish are cooked and eaten as they are** (owner, 2026-12-16): each fish has its raw and its cooked form, and no recipe dresses it up (no Lavender Salmon, no Shark Soup).
+- **Fish are cooked and eaten as they are** (owner, 2026-12-16): each fish has its raw and its cooked form, and no recipe dresses it up (no Lavender Salmon, no Shark Soup). The owner kept the Lobster Bisque as the one exception.
 - **No stew after stew** (owner, 2026-12-16): a dish is its own thing with its own look, not another bowl. No half-made mixes either (Mirepoix and Sofrito are cut).
 - **Nothing exists just to use something up** (owner, 2026-12-16): an item isn't "created just because we have another item that needs a recipe (such as making Peach into Peach Juice)". If a material has no interesting use, question the material. Keep dishes simple too.
 - **No clutter.** "We have very limited space in our recipe list, so I don't want you to clutter it with items that have no practical purpose." Every item has a concrete job in play. An item with no user is flagged, and goes unless one is found. Something waiting on an unfinished system isn't clutter: "Kunai and Silver are not fully integrated yet, but I will want them to be" (2026-11-05).
