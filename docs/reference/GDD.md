@@ -512,8 +512,8 @@ per water type is content.
   spot stays its kind's set time from landing (`spot.stayMinutes`), worked or not,
   then leaves; no charges and no chance to leave. Its card's status strip and the
   mat under it count that time down ("Leaves the mat", `NodeLife.leaveOf`,
-  `TimedChanges` row `spot_time_up`). The Fish Shoal, an event, leaves the same
-  way (§3 Events).
+  `TimedChanges` row `spot_time_up`). A rich node event leaves the same way
+  (§3 Events).
 - **A Dock in reach speeds fishing**: content, a `Provides Work Time −X %` to the
   water, stacking to the standard floor (§7).
 - Every pick draws one number from the game's random stream in a fixed place of
@@ -634,7 +634,7 @@ Events are treats: nothing bad happens and nothing is lost by being away.
   may land (**ground** words, the Token editor's "Stands on" words, and Region
   **biomes**; none of either is anywhere), for a buff its **minutes** on the
   mat, and its **goodbye line** (below). **Biome leans on which events come**
-  (owner 2026-11-20, T-614): a Fish Shoal at the coast, a Fallen Maple in forest. The event's Token is an ordinary Token made on the Token editor. No table
+  (owner 2026-11-20, T-614): a row that names biomes lands only in them. The event's Token is an ordinary Token made on the Token editor. No table
   (before the first Sync of one): no events.
 - **The clock** counts game time while no event stands on the mat and is held at
   zero while one does, so the next event comes **45 to 75 minutes after the last
@@ -651,9 +651,6 @@ Events are treats: nothing bad happens and nothing is lost by being away.
   (owner 2026-12-02): it lands with no charges and leaves after its row's
   **minutes** on the mat (an hour until the balancer sets them,
   `eventTable.DEFAULT_NODE_MINUTES`), however much it was worked.
-  The **Fish Shoal** is such a rich node (T-604): catch pools like any water,
-  rod and bait picking the catch, its catches better than plain water's; it
-  leaves when its time is up.
 - **A buff Token** can be dragged anywhere and gives its rule in the standard
   reach, adding to the boosts of buildings and stars of the same kind inside the
   same limits (no speed stack cuts more than 80 %). It leaves when its time is
@@ -663,7 +660,7 @@ Events are treats: nothing bad happens and nothing is lost by being away.
   section names each one that landed or left while away, one line per kind:
   **Expired** (it went by itself: time ran out, never worked, worked out),
   **Demolished** (the player's act) or **still here** (T-503; "left unworked"
-  retires, 2026-11-21): `Fish Shoal ×3 · 2 expired · 1 still here`.
+  retires, 2026-11-21): `Copper Comet ×3 · 2 expired · 1 still here`.
 - The QA panel's **Events** section lands an event now (any, by weight, or a
   named one; it ignores the clock, never the ground; one at a time).
 - **The arrival** (E2), by kind and from the mat's existing pieces: a rich node

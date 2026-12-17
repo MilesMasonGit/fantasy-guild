@@ -13,6 +13,7 @@ import { followRenames } from '../systems/core/followRenames.js';
 import * as CatchUp from '../systems/core/CatchUp.js';
 import * as NotificationSystem from '../systems/core/NotificationSystem.js';
 import { resetMatTuning } from '../config/matTuning.js';
+import { InventoryManager } from '../systems/inventory/InventoryManager.js';
 import { BANKED_NAMES, bankedSaves, hasThisVersion, makeBank, writeBank } from './fixtures/saveBank.js';
 
 // Hero ids are random in the game (nanoid draws from the system, not the seeded `Math.random`):
@@ -47,6 +48,31 @@ const DERIVED = [
     // A fight is started again after a load, from its enemy's kept health: until then the hero is idle.
     (at, was) => /^heroes\.\d+\.status$/.test(at) && was === 'combat'
 ];
+
+/** The Bank's reason to refuse an item, by the problem banner that says it (`routing.js`). */
+const REFUSED_BY_BANNER = Object.freeze({ bankFull: 'slots', stackFull: 'stack' });
+
+/**
+ * The save's kept banners as the loaded game reads them again: a Bank-full or stack-full banner
+ * keeps only the items the Bank still refuses, and goes once none is left, as the game settles them
+ * on load. ⚠️ Content deleted since the save no longer takes a Bank slot, so a Bank banked full can
+ * have room after a load; any other banner must come back as it was.
+ */
+function settledBanners(state) {
+    const banners = state?.ui?.banners;
+    if (!Array.isArray(banners)) return state;
+    state.ui.banners = banners.flatMap((b) => {
+        const reason = REFUSED_BY_BANNER[b?.kind];
+        const ids = b?.parts?.itemIds;
+        if (!reason || !Array.isArray(ids)) return [b];
+        const keep = ids.map((id) => InventoryManager.refusalOf(id) === reason);
+        if (keep.every(Boolean)) return [b];
+        if (!keep.some(Boolean)) return [];
+        const items = Array.isArray(b.parts.items) ? b.parts.items.filter((_, i) => keep[i]) : b.parts.items;
+        return [{ ...b, parts: { ...b.parts, items, itemIds: ids.filter((_, i) => keep[i]) } }];
+    });
+    return state;
+}
 
 class SilentAudio {
     constructor(src = '') { this.src = src; this.paused = true; }
@@ -223,11 +249,12 @@ describe.skipIf(WRITE)('⭐ the save bank: every banked save still opens, loads,
             expect(first.opened, `${where} no longer loads:\n  ${first.errors.join('\n  ')}\n${whatToDo()}`).toBe(true);
 
             // Holds what it held: saved again at once, nothing it held is lost or changed, apart from
-            // what the steps carry and what the CMS has renamed since; and nothing it holds has
+            // what the steps carry, what the CMS has renamed since and the problem banners the load
+            // settles; and nothing it holds has
             // become a field this game no longer declares.
             expect(SaveManager.save(false)).toBe(true);
             const resaved = localStorage.getItem(SaveManager.getSlotKey(SLOT));
-            const expected = followRenames(carryForward(structuredClone(banked.state), version));
+            const expected = settledBanners(followRenames(carryForward(structuredClone(banked.state), version)));
             const lost = changesFrom(expected, JSON.parse(resaved).state);
             expect(lost, `${where} loads, but loading and saving it again lost or changed what it held:\n  ${lost.join('\n  ')}\n${whatToDo()}`).toEqual([]);
             const undeclared = undeclaredIn(expected);
