@@ -107,12 +107,12 @@ const PRODUCING = new Set([HOW.WORK, HOW.CATCH, HOW.DROP, HOW.CRAFT, HOW.TRICKLE
 const isObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
 
 /**
- * The entry a rule belongs to, which a finding about the rule is filed under: the recipe a station
- * or build rule runs, the Token a Shop sells, the Starter Camp for what
+ * The entry a rule belongs to, which a finding about the rule is filed under: the recipe a station,
+ * build or planting rule runs, the Token a Shop sells, the Starter Camp for what
  * it places, else the record doing the work.
  */
 export function ruleOwner(rule) {
-    if (rule.how === HOW.STATION || rule.how === HOW.BUILD) return rule.gives[0]?.key ?? rule.via;
+    if (rule.how === HOW.STATION || rule.how === HOW.BUILD || rule.how === HOW.PLANT) return rule.gives[0]?.key ?? rule.via;
     if (rule.how === HOW.STARTER_CAMP || rule.how === HOW.STARTER_BANK || rule.how === HOW.STARTER_TOOL) return STARTER_CAMP_KEY;
     if (rule.via) return rule.via;
     return rule.gives[0]?.key ?? STARTER_CAMP_KEY;
@@ -297,7 +297,7 @@ export function runChecks(ledger, content = {}, { extra = [] } = {}) {
                 if (!Number.isInteger(reach.get(rule.tool)?.tier)) add('tool-missing', key, `Its work needs a tool (${nameOf(rule.tool)}) that nothing gives.`, { related: [rule.tool] });
             }
         }
-        if (kind === 'recipe' && !world.rules.some((r) => (r.how === HOW.STATION || r.how === HOW.BUILD) && r.gives[0]?.key === key)) {
+        if (kind === 'recipe' && !world.rules.some((r) => (r.how === HOW.STATION || r.how === HOW.BUILD || r.how === HOW.PLANT) && r.gives[0]?.key === key)) {
             const kinds = Array.isArray(def.foundationKinds) && def.foundationKinds.length
                 ? `a Foundation of kind ${def.foundationKinds.join(' or ')}`
                 : `a ${def.skill || 'skill-less'} station${recipeStationKinds(def).length ? ` of kind ${recipeStationKinds(def).map(stationKindLabel).join(' or ')}` : ''}`;

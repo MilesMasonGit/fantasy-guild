@@ -7,6 +7,7 @@ import { LIFECYCLE } from './rates.js';
 import { settingsOf, formatMinutes } from './settings.js';
 import { tierLabel } from '../../../../src/systems/progression/ledger/plan.js';
 import { EFFECT_TYPES } from '../../../../src/systems/effects/constants.js';
+import { plantTermsOf } from '../../../../src/config/registries/tokenConstants.js';
 import { SKILLS, SKILL_LAYERS } from '../../../../src/config/registries/skillRegistry.js';
 
 /**
@@ -611,8 +612,10 @@ function shrinkStep(state, key, targetHours, problem) {
         const recipeId = parseKey(rule.via).id;
         const recipe = recordOf(state.content, 'recipe', recipeId);
         if (!recipe || !list(recipe.foundationKinds).length) return false;
-        const buildHours = (Number(recipe.durationMs) || 0) / HOUR_MS;
-        if (buildHours > targetHours / 2) {
+        // A planting's step is its growing, and it has no build time to cut: only its seeds are proposed.
+        const planting = plantTermsOf(recipe);
+        const buildHours = (planting ? planting.growMs : Number(recipe.durationMs) || 0) / HOUR_MS;
+        if (!planting && buildHours > targetHours / 2) {
             const to = Math.max(MIN_TIME_MS, Math.round(targetHours / 2 * HOUR_MS / 1000) * 1000);
             if (to < recipe.durationMs) changed = propose(state, { kind: 'recipe', id: recipeId, field: 'durationMs', to, lever: LEVER.TIME, problem, result }) || changed;
         }

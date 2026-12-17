@@ -8,7 +8,7 @@ import { reachOf, reachCovers, RELATION } from '../../../../src/config/registrie
 import { FILTER_NEEDS, matchesFilters, filtersOf, getFilterKind, targetModeMatches } from '../../../../src/config/registries/filterRegistry.js';
 import {
     outputRange, respawnOf, growthCostOf, groveTieOf, RESPAWN_MIN_MS, stationKindOffers, fieldOf, cropTermsOf,
-    PASSIVE_LAP_BASE_MS, foundationTierMeets, campOf, chargesOf
+    PASSIVE_LAP_BASE_MS, foundationTierMeets, campOf, chargesOf, isPlantingRecipe, plantTermsOf, returnsToFoundation
 } from '../../../../src/config/registries/tokenConstants.js';
 import { neededToolOf, toolOf, toolMeets, toolItemFor, takesLure } from '../../../../src/config/registries/toolKinds.js';
 import { hasCatchPools, catchPoolsOf, poolKeyOf, poolBites } from '../../../../src/config/registries/catchPools.js';
@@ -97,16 +97,20 @@ export const FACTOR = Object.freeze({
     HALL: 'hall'
 });
 
-/** How a Token's work comes back after it runs out. */
+/** How a Token's work comes back after it runs out: `planted`, a Field that turns back into Farmland to be planted again. */
 export const LIFECYCLE = Object.freeze({
     UNLIMITED: 'unlimited',
     REFILL: 'refill',
     REGROW: 'regrow',
+    PLANTED: 'planted',
     ONE_OFF: 'one-off'
 });
 
-/** What limits a worked rate: the hero's own pace, what the Token can offer between rests, or a clock no hero works. */
-export const LIMIT = Object.freeze({ HERO: 'hero', SUPPLY: 'supply', CLOCK: 'clock' });
+/**
+ * What limits a worked rate: the hero's own pace, what the Token can offer between rests, a clock no
+ * hero works, or a planted Field's growing (the harvests one planting gives against its growing time).
+ */
+export const LIMIT = Object.freeze({ HERO: 'hero', SUPPLY: 'supply', CLOCK: 'clock', GROWING: 'growing' });
 
 /** The kinds of work the calculator rates. */
 export const WORK = Object.freeze({
@@ -292,6 +296,7 @@ export function buildRateBook(content = {}) {
         numbersOf: (target, setup) => rateOf(book, target, setup, true),
         stationsFor: (recipeId) => stationsFor(book, recipeId),
         buildsOn: (recipeId) => buildsOn(book, recipeId),
+        plantedOn: (recipeId) => plantedOn(book, recipeId),
         workTargets: () => workTargets(book),
         catchesOf: (target) => catchesOf(book, target),
         workKindOf: (target) => {
@@ -854,14 +859,15 @@ function growSkillOfType(book, typeId) {
 
 /**
  * A grow or rest time with the Grow Time the supports and the guild-wide rules give a Token of this
- * type (`TileModifiers.growTimeOf`: no hero scope), floored.
+ * type (`TileModifiers.growTimeOf`: no hero scope), floored. `skill` narrows it where the type does not
+ * say (Farmland growing a planting: the planting's skill), as the game's own `skill` argument does.
  */
-function growTime(book, typeId, baseMs, setup, guild, notes) {
+function growTime(book, typeId, baseMs, setup, guild, notes, skill = null) {
     const def = book.token(typeId);
     if (!def) return { ms: baseMs, used: new Set() };
     const tile = tileOf(book, def, setup, NO_HERO, notes).scope;
     const resolve = makeResolver(tile, guild, NO_HERO);
-    const { value, used } = resolve(EFFECT_TYPES.GROW_TIME, baseMs, growSkillOfType(book, typeId), { withHero: false });
+    const { value, used } = resolve(EFFECT_TYPES.GROW_TIME, baseMs, skill ?? growSkillOfType(book, typeId), { withHero: false });
     return { ms: floorSpeedUp(baseMs, value), used };
 }
 
@@ -929,7 +935,8 @@ function familyMembers(book, setup, skill) {
  * factors that gave it), spent a cycle's cost at a time. One that never comes back keeps its plain
  * charges, as a brand-new node holds.
  */
-function lifecycleOf(book, def, recipe, cycleMs, setup, guild, notes, kind, skill) {
+function lifecycleOf(book, def, recipe, cycleMs, setup, guild, notes, kind, skill, planting = null) {
+    if (planting) return plantedLifecycle(book, def, planting, cycleMs, setup, guild, notes, skill);
     if (kind === WORK.FIELD) return fieldLifecycle(book, def, recipe, cycleMs, setup, guild, notes, skill);
     if (kind === WORK.FIGHT) return fightLifecycle(book, def, setup);
     if (kind === WORK.WATER && spotOf(def)) return spotLifecycle(book, def, cycleMs, setup, notes);
@@ -1096,6 +1103,41 @@ function fieldLifecycle(book, def, recipe, cycleMs, setup, guild, notes, skill) 
 }
 
 /**
+ * A Token planted on Farmland that turns back into it after its last harvest (a Field, `Planting.js`):
+ * it grows its planting's growing time (Grow Time reaching the Farmland, narrowed to the planting's
+ * skill, floored: `plantingState.growMsOf`), comes up holding its charges with the Abundance in reach
+ * (`Respawn.fullChargesOf`), is harvested that many cycles, then is empty Farmland again and needs
+ * its seeds and its growing once more: one planting's harvests a planting, never an endless source.
+ * Its seeds are paid once a life. Its own Respawns block is not read here: that is how it comes back
+ * in the wild.
+ * ⚠️ The Farmland is planted again the moment it is empty, with no wait for the player: an attentive
+ * player, as every step that waits on the player in the pace (`pace.js`). No hero time is spent
+ * planting.
+ */
+function plantedLifecycle(book, def, planting, cycleMs, setup, guild, notes, skill) {
+    const uses = neverWearsOut(def) ? null : (chargesOf(def) ?? def.uses ?? null);
+    const cost = ownCycleCost(def);
+    if (uses == null || !(cost > 0)) return { kind: LIFECYCLE.UNLIMITED, supplyPerHour: Infinity, used: new Set() };
+    const terms = plantTermsOf(planting);
+    const [farmland] = plantedOn(book, planting.id);
+    const grown = farmland
+        ? growTime(book, farmland, terms.growMs, setup, guild, notes, text(planting.skill))
+        : { ms: terms.growMs, used: new Set() };
+    const members = setup.camp !== undefined && setup.camp !== null ? familyMembers(book, setup, skill) : 1;
+    const full = fullCharges(book, def, uses, setup, guild);
+    const lives = Math.floor(full.charges / cost);
+    notes.assumptions.push({
+        source: planting.id, what: 'replanting',
+        why: 'planted again the moment its Farmland is empty, with no wait for the player and no hero time; each planting pays its seeds'
+    });
+    return {
+        kind: LIFECYCLE.PLANTED, cycles: lives, restMs: grown.ms, members, charged: full.used, planting: planting.id,
+        costs: terms.seeds.map(s => ({ itemId: s.itemId, perLife: s.quantity })),
+        supplyPerHour: members * HOUR_MS * lives / (lives * cycleMs + grown.ms), used: grown.used
+    };
+}
+
+/**
  * A coarse fight: one kill a fight cycle; the enemy comes back as fast as its camp spawns it (the
  * setup's `family.spawner`), else it is there once, for its charges.
  */
@@ -1145,8 +1187,13 @@ function prepare(book, target, setup, light = false) {
     const refuse = (reason, unmodelled = []) => ({ refused: { ok: false, reason, target, unmodelled, assumptions: [] } });
     const def = book.token(target.token);
     if (!def) return refuse('no such Token');
-    const recipe = text(target.recipe) ? book.recipes[target.recipe] ?? null : null;
-    if (text(target.recipe) && !recipe) return refuse('no such recipe');
+    const named = text(target.recipe) ? book.recipes[target.recipe] ?? null : null;
+    if (text(target.recipe) && !named) return refuse('no such recipe');
+    // A planting named beside the Token it grows: that Token's own work, between plantings of its Farmland.
+    const planting = named && isPlantingRecipe(named) && !isObject(def.foundation) ? named : null;
+    if (planting && plantTermsOf(planting).tokenId !== def.id) return refuse('the planting does not grow it');
+    if (planting && !returnsToFoundation(def)) return refuse('planted once, then worked as it is found: rate the Token alone');
+    const recipe = planting ? null : named;
 
     const kind = workKindOf(def, recipe);
     if (kind.why) return refuse(kind.why, kind.unmodelled ? [{ source: def.id, what: 'work', why: kind.why }] : []);
@@ -1202,7 +1249,7 @@ function prepare(book, target, setup, light = false) {
     const reaching = tileOf(book, def, setup, hero, notes);
     const guild = guildOf(book, setup);
     const resolve = makeResolver(reaching.scope, guild, hero);
-    return { def, recipe, kind: kind.kind, pool, fishing, io, baseCycleMs, gates, hero, tileGrants: reaching.grants, guild, resolve, notes };
+    return { def, recipe, planting, kind: kind.kind, pool, fishing, io, baseCycleMs, gates, hero, tileGrants: reaching.grants, guild, resolve, notes };
 }
 
 /**
@@ -1285,6 +1332,7 @@ function workKindOf(def, recipe) {
         ? { kind: WORK.FIGHT } : { why: 'a fight with no fight time', unmodelled: true };
     if (isObject(def.foundation)) {
         if (!recipe) return { why: 'a Foundation: name a build recipe' };
+        if (isPlantingRecipe(recipe)) return { why: 'a planting: rate the Token it grows' };
         const kinds = list(recipe.foundationKinds);
         const skill = text(def.foundation.skill) || recipe.skill;
         if (!kinds.includes(def.foundation.kind) || recipe.skill !== skill || !foundationTierMeets(def, recipe)) {
@@ -1397,7 +1445,7 @@ function rateOf(book, target = {}, setup = {}, light = false) {
     }
     const prepared = prepare(book, target, setup, light);
     if (prepared.refused) return prepared.refused;
-    const { def, recipe, kind, pool, fishing, baseCycleMs, gates, hero, tileGrants, guild, resolve, notes } = prepared;
+    const { def, recipe, planting, kind, pool, fishing, baseCycleMs, gates, hero, tileGrants, guild, resolve, notes } = prepared;
     const io = { ...prepared.io };
     const skill = gates.skill;
     const category = skill || TARGET_CATEGORIES.ALL;
@@ -1519,7 +1567,7 @@ function rateOf(book, target = {}, setup = {}, light = false) {
     if (fishing?.bait && baitPerCatch > 0) inputsPerCycle[fishing.bait.itemId] = (inputsPerCycle[fishing.bait.itemId] || 0) + (1 - pFail) * baitPerCatch;
     if (fishing?.lure?.breakChance > 0) inputsPerCycle[fishing.lure.itemId] = (inputsPerCycle[fishing.lure.itemId] || 0) + (1 - pFail) * fishing.lure.breakChance / 100;
 
-    const life = lifecycleOf(book, def, recipe, cycleMs, setup, guild, notes, kind, skill);
+    const life = lifecycleOf(book, def, recipe, cycleMs, setup, guild, notes, kind, skill, planting);
     note(EFFECT_TYPES.GROW_TIME, life.used);
     note('spotRate', life.raisedBy || []);
     note(EFFECT_TYPES.CROP_LOAD, life.kind === LIFECYCLE.REFILL && kind === WORK.FIELD ? life.used : (life.charged || []));
@@ -1529,7 +1577,7 @@ function rateOf(book, target = {}, setup = {}, light = false) {
     const heroPerHour = gates.ok ? heroes * HOUR_MS / cycleMs : 0;
     const supplyPerHour = gates.ok ? life.supplyPerHour : 0;
     const cyclesPerHour = Math.min(heroPerHour, supplyPerHour);
-    const limitedBy = heroPerHour <= supplyPerHour ? LIMIT.HERO : LIMIT.SUPPLY;
+    const limitedBy = heroPerHour <= supplyPerHour ? LIMIT.HERO : planting ? LIMIT.GROWING : LIMIT.SUPPLY;
 
     const perHour = (map) => {
         const out = {};
@@ -1564,13 +1612,13 @@ function rateOf(book, target = {}, setup = {}, light = false) {
         ok: gates.ok,
         reason: gates.reason,
         kind,
-        target: { token: def.id, recipe: recipe?.id ?? null, ...(pool ? { pool: poolKey(pool) } : {}) },
+        target: { token: def.id, recipe: (planting ?? recipe)?.id ?? null, ...(pool ? { pool: poolKey(pool) } : {}) },
         skill,
         gates: { level: gates.level, needed: gates.needed, tool: gates.toolItem, need: gates.need },
         baseCycleMs,
         cycleMs,
         failChance: pFail,
-        lifecycle: { kind: life.kind, cycles: life.cycles ?? null, restMs: life.restMs ?? null, growMs: life.growMs ?? null, steps: life.steps ?? null, members: life.members ?? null, why: life.why ?? null },
+        lifecycle: { kind: life.kind, cycles: life.cycles ?? null, restMs: life.restMs ?? null, growMs: life.growMs ?? null, steps: life.steps ?? null, members: life.members ?? null, why: life.why ?? null, ...(life.planting ? { planting: life.planting } : {}) },
         heroCyclesPerHour: heroPerHour,
         supplyCyclesPerHour: supplyPerHour,
         cyclesPerHour,
@@ -1623,7 +1671,10 @@ function dedupe(rows) {
 /**
  * Every piece of work the calculator rates, as targets: each Token's own work (a vein, a tree, a
  * bush, a fight, Passive Production), each pool that bites of each water, each recipe at each station that
- * offers it (crops at their Fields) and each build on each Foundation that takes it.
+ * offers it (crops at their Fields), each build on each Foundation that takes it, and each Token planted
+ * on Farmland that turns back into it, with its planting (`{ token, recipe }`, the work its own). A
+ * planting whose Token stays once grown (a Bush, an Orchard) adds nothing: that Token's own work is
+ * rated as it is in the wild.
  */
 function workTargets(book) {
     const out = [];
@@ -1639,6 +1690,12 @@ function workTargets(book) {
     }
     for (const recipeId of Object.keys(book.recipes)) {
         const recipe = book.recipes[recipeId];
+        if (isPlantingRecipe(recipe)) {
+            const grows = plantTermsOf(recipe).tokenId;
+            const def = grows ? book.token(grows) : null;
+            if (def && returnsToFoundation(def) && !isObject(def.foundation) && plantedOn(book, recipeId).length) out.push({ token: grows, recipe: recipeId });
+            continue;
+        }
         if (list(recipe.foundationKinds).length) {
             for (const foundation of buildsOn(book, recipeId)) out.push({ token: foundation, recipe: recipeId });
             continue;
@@ -1646,6 +1703,19 @@ function workTargets(book) {
         for (const station of stationsFor(book, recipeId)) out.push({ token: station, recipe: recipeId });
     }
     return out;
+}
+
+/**
+ * The Foundations a planting stands on, by id (`recipePoolRegistry.recipesForFoundation`): every one of
+ * a kind it names whose tier meets it, whatever skill builds the Foundation.
+ */
+function plantedOn(book, recipeId) {
+    const recipe = book.recipes[recipeId];
+    if (!isPlantingRecipe(recipe)) return [];
+    return book.tokenIds().filter(id => {
+        const def = book.token(id);
+        return isObject(def.foundation) && text(def.foundation.skill) && recipe.foundationKinds.includes(def.foundation.kind) && foundationTierMeets(def, recipe);
+    }).sort();
 }
 
 /** The Foundations a build recipe can stand on, by id. */

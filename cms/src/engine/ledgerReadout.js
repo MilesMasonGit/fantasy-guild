@@ -3,7 +3,9 @@ import { ledgerRows } from './ledgerRows.js';
 import { liftPlanned } from './ledgerWithPlanned.js';
 import { PROFILE, PACE_TEXT, TARGET, FASTER } from './ledger/pace.js';
 import { minutesPerLevelAt, boostBudgetAt, chainHeroesAt } from './ledger/settings.js';
-import { COMBAT, parseKey } from '../../../src/systems/progression/ledger/engine.js';
+import { COMBAT, parseKey, tokenKey } from '../../../src/systems/progression/ledger/engine.js';
+import { LIFECYCLE, LIMIT } from './ledger/rates.js';
+import { isPlantingRecipe } from '../../../src/config/registries/tokenConstants.js';
 import { PLAN_STATUS, tierLabel } from '../../../src/systems/progression/ledger/plan.js';
 import { MAX_SKILL_LEVEL } from '../../../src/utils/XPCurve.js';
 import { STRICT_RINGS } from '../../../src/config/worldTablesShape.js';
@@ -68,6 +70,9 @@ const NOTES = Object.freeze([
     'ruleChecks holds the three checks the balance rules promise, with the rows behind their findings: chainXp, each chain\'s total XP an hour of the gathering behind it (every link at its authored XP, Bare and no perks, over rawMinutes, the minutes its raw inputs take to gather, each at its Bare source\'s rate, a rare drop at its find rate; a chain ends at an item no station spends) against the median of the chains whose last link asks within 10 levels of its own, itself among them (level, its last link\'s; band, the levels compared, widened by 10 until it holds three chains; count, the chains in it; null with fewer than three chains in all), off past the tolerance and warn beyond chainXpWarnFactor times or under it (the chain-xp check, BALANCE_RULES section 1); batches, each drink and work potion\'s batch payback on the repeatable work it pays back best on at Typical (the work it saves an hour over the hours an hour its doses take to make, ingredients included, at the game\'s dose length: doseCycles), judged on the setup Typical holds on that work once its choices are made, short under factor (the batch-payback check, section 5); hallGuild, each Guild Hall rank\'s payback counting every boosted work the reference guild\'s heroes can work at once, against the payback curve (1 hour x 24^(L / 80) at the level its tier opens at), off past the tolerance either way (the hall-guild-payback check, section 5); unreachable where its price cannot be gathered by its stage (the hall-price-unreachable check), never off.',
     'coins holds the two coin curves (BALANCE_RULES section 7, Ledger settings, minutes of one hero\'s selling from a stage on: everyday for a Shop Token or a Foundation, one level\'s time; big for settling a place or a Guild Hall star, half the payback curve) and every price that asks coins with its curve, its minutes there, the income it is earned at (perHour) and the coins the curve proposes; off marks one beyond the tolerance from it.',
 ]);
+
+/** The note a read-out with a Field planted on Farmland adds; one without any keeps its notes as they are. */
+const PLANTED_NOTE = 'planted (per row whose work is a Token planted on Farmland that turns back into it after its last harvest, a Field): one planting at Bare, its seeds put in and grown with no hero time (growMinutes, Grow Time reaching the Farmland taken), then harvested its charges (harvests, Abundance in reach taken) in harvestMinutes of the hero\'s work, then Farmland again needing seeds and growing: never an endless source. limit is what holds it back, the hero harvesting or the growing; plantingsPerHour is how many plantings an hour that runs at. The Farmland is taken as planted again the moment it is empty (an attentive player: every step waiting on the player is taken so). Such a Token\'s row shows its planted work; worked where it is found in the wild it is its own work, from its other ways in only. A planting whose Token stays once grown (a Bush, an Orchard) is paid once, as a build is, and its Token is worked as it is in the wild.';
 
 /** The note `--with-planned` adds, in place of none: the plain read-out's notes are left as they are. */
 const WITH_PLANNED_NOTE = 'withPlanned: Planned work is timed as if it were live (ledger --with-planned), in this read-out only. Each Planned row keeps planned: true and its Planned status and has its arrival; the pace, the stages, the boost budget and the checks read the Planned entries as live, so a Planned work may set the pace of a level. counts.plannedTimed is how many Planned entries were reached; the rest read never reached.';
@@ -254,6 +259,22 @@ function gateOf(at) {
     return out;
 }
 
+/**
+ * A planted Field's one planting at Bare (`rates.plantedLifecycle`): its harvests, the hero's minutes
+ * harvesting them, its growing minutes, and which of the two holds it back. Null for other work.
+ */
+function plantedOf(rate) {
+    const life = rate?.lifecycle;
+    if (!rate?.ok || life?.kind !== LIFECYCLE.PLANTED) return null;
+    const lives = life.cycles || 0;
+    return {
+        planting: life.planting, harvests: lives, members: life.members ?? 1,
+        harvestMinutes: round(lives * rate.cycleMs / 60000, 3), growMinutes: round(life.restMs / 60000, 3),
+        limit: rate.limitedBy === LIMIT.GROWING ? 'growing' : 'harvesting',
+        plantingsPerHour: lives > 0 ? round(rate.cyclesPerHour / lives, 3) : 0,
+    };
+}
+
 /** A work's numbers for one action at Bare: XP, seconds, what it spends and makes. */
 function workNumbers(pace, report, work) {
     const f = pace.rateAt(work.target, PROFILE.BARE, work.tier);
@@ -261,7 +282,9 @@ function workNumbers(pace, report, work) {
     if (!rate) return null;
     const name = (id) => report.ledger.world.names.get(`item:${id}`) ?? id;
     const per = rate.cyclesPerHour > 0 ? (m) => Object.entries(m || {}).map(([id, n]) => ({ id, name: name(id), count: round(n / rate.cyclesPerHour, 3) })) : () => [];
+    const planted = plantedOf(rate);
     return {
+        ...(planted ? { planted } : {}),
         work: pace.workName(work),
         skill: rate.skill || null,
         level: rate.gates?.needed ?? null,
@@ -339,9 +362,14 @@ export function ledgerReadout(state = {}, { report = null, layouts = true, withP
     const r = report || workspaceReport(state);
     const { pace, ledger, findings } = r;
     const worksByEntry = new Map();
+    const file = (entry, w) => {
+        if (!worksByEntry.has(entry)) worksByEntry.set(entry, []);
+        worksByEntry.get(entry).push(w);
+    };
     for (const w of pace.works) {
-        if (!worksByEntry.has(w.entry)) worksByEntry.set(w.entry, []);
-        worksByEntry.get(w.entry).push(w);
+        file(w.entry, w);
+        // A planted Field's work is its planting's, and its own Token's too.
+        if (w.target.recipe && isPlantingRecipe(pace.book.recipes[w.target.recipe])) file(tokenKey(w.target.token), w);
     }
 
     const skills = {};
@@ -371,6 +399,7 @@ export function ledgerReadout(state = {}, { report = null, layouts = true, withP
             skill: numbers?.skill ?? gate.skill, level: numbers?.level ?? gate.level,
             work: numbers?.work ?? null, xp: numbers?.xp ?? null, seconds: numbers?.seconds ?? null,
             inputs: numbers?.inputs ?? [], makes: numbers?.makes ?? [],
+            ...(numbers?.planted ? { planted: numbers.planted } : {}),
             ...(numbers && !numbers.ok ? { workWhy: numbers.why ?? 'its work cannot run' } : {}),
             via: at?.via ?? at?.rule?.via ?? null, how: at?.how ?? at?.rule?.how ?? null,
             arriveOpt: arrive.opt, arriveTyp: arrive.typ, pathOpt: path.opt, pathTyp: path.typ,
@@ -422,7 +451,7 @@ export function ledgerReadout(state = {}, { report = null, layouts = true, withP
         curvePlayer: CURVE_KEY, fasterPlayer: FASTER_KEY,
         profileBounds: { ...pace.settings.profileBounds },
         units: { levelTimes: 'minutes', days: 'days (24 hero-hours)', arrive: 'minutes', seconds: 'seconds an action', xp: 'XP an action', heroMinutes: 'minutes of one hero\'s work' },
-        notes: [...NOTES, ...(lifted ? [WITH_PLANNED_NOTE] : [])],
+        notes: [...NOTES, ...(rows.some((x) => x.planted) ? [PLANTED_NOTE] : []), ...(lifted ? [WITH_PLANNED_NOTE] : [])],
         guild: {
             heroes: heroesOf(pace), gatherersPerMaker: pace.settings.gatherersPerMaker, layout: pace.settings.layout, layoutNodes: { ...pace.settings.layouts },
             layoutSpawners: { ...pace.settings.layoutSpawners }, sitePlaces: { ...pace.settings.sitePlaces },
@@ -515,6 +544,14 @@ export function readoutText(out) {
         const slow = rc.hallGuild.filter((h) => h.off && !(h.offPct < 0)).length;
         const quick = rc.hallGuild.filter((h) => h.off && h.offPct < 0).length;
         lines.push('', `Rule checks (±${rc.tolerancePct} %): ${rc.chainXp.length} chains, ${chainsOff} off the median XP an hour of gathering of the chains at about their level (${chainsWarn} beyond ${rc.chainXpWarnFactor}x); ${rc.batches.rows.length} drink and potion batches, ${short} under ${rc.batches.factor}x their making (Typical keeps one from ${rc.batches.typicalFactor}x); ${rc.hallGuild.length} Guild Hall ranks over all their work, ${slow} slower and ${quick} quicker than the payback curve.`);
+    }
+    const planted = (out.rows || []).filter((r) => r.planted && r.kind === 'token');
+    if (planted.length) {
+        lines.push('', 'Planted Fields, one planting at Bare: harvests, the hero\'s minutes harvesting them against the growing minutes, what holds it back, plantings an hour:');
+        for (const r of planted) {
+            const p = r.planted;
+            lines.push(`${r.name}: ${p.harvests} harvest${p.harvests === 1 ? '' : 's'} in ${p.harvestMinutes} min against ${p.growMinutes} min growing, held back by the ${p.limit}, ${p.plantingsPerHour} plantings an hour`);
+        }
     }
     const sev = Object.entries(out.counts.bySeverity).map(([k, n]) => `${n} ${k}`).join(', ') || 'none';
     lines.push('', `${out.counts.rows} entries (${out.counts.planned} Planned, marked), ${out.counts.checks} checks: ${sev}.`);

@@ -177,7 +177,7 @@ function WorkRates({ pace, ledger, work }) {
   );
 }
 
-const LIMIT_TEXT = { hero: 'the hero', supply: 'what the Token offers', clock: 'its clock', inputs: 'its inputs' };
+const LIMIT_TEXT = { hero: 'the hero', supply: 'what the Token offers', clock: 'its clock', inputs: 'its inputs', growing: 'its growing time between plantings' };
 
 function LedgerSupply({ pace, itemId, onOpen }) {
   const rows = useMemo(() => PROFILES.map((p) => ({ profile: p, ...pace.supplyOf(itemId, p) })), [pace, itemId]);

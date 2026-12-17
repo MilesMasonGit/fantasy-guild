@@ -20,6 +20,8 @@ import { stationKindOf } from '../../../../src/systems/effects/statements.js';
 import { HIDEOUT_KIND, stealOf, crimeLevelOf, caughtCurveOf, caughtChance } from '../../../../src/config/registries/crime.js';
 import { shopCoinsOf, enemyCoinDropOf } from '../../../../src/config/registries/coinCosts.js';
 import { isEnemyDef } from '../../../../src/config/registries/isEnemyDef.js';
+import { isPlantingRecipe, plantTermsOf, returnsToFoundation } from '../../../../src/config/registries/tokenConstants.js';
+import { ruleIndex, ruleTier } from './checks.js';
 
 /**
  * How the game is paced for the target player, worked out statically from the content at the three
@@ -241,11 +243,32 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
     const effTier = (key) => planOf(plans.get(key)).tier ?? tierOfKey(key);
     const statusOf = (key) => planOf(plans.get(key)).status;
 
+    // A Token planted on Farmland that turns back into it (a Field): its planting is a way in only to the
+    // planted work, one planting's harvests a planting. Worked as it is found (an endless refill), it
+    // stands at its other ways in alone, never at its planting's.
+    const plantings = new Set(Object.values(rates.recipes).filter(r => isPlantingRecipe(r)).map(r => recipeKey(r.id)));
+    let givers = null;
+    const wildTierOf = (key) => {
+        const at = reach.get(key);
+        const rule = at?.rule;
+        if (!rule || !(rule.how === HOW.CRAFT && plantings.has(rule.via)) || !returnsToFoundation(rates.token(parseKey(key).id))) return tierOfKey(key);
+        givers ??= ruleIndex(ledger.world);
+        const tiers = givers.givers(key).filter(r => !(r.how === HOW.CRAFT && plantings.has(r.via))).map(r => ruleTier(reach, r)).filter(Number.isInteger);
+        return tiers.length ? Math.min(...tiers) : null;
+    };
+    /** The work a Token is first worked as: planted, where its planting is its way in and it turns back into Farmland; else its own. */
+    const ownWorkOf = (id) => {
+        const rule = reach.get(tokenKey(id))?.rule;
+        return rule?.how === HOW.CRAFT && plantings.has(rule.via) && returnsToFoundation(rates.token(id))
+            ? { token: id, recipe: parseKey(rule.via).id }
+            : { token: id };
+    };
     const works = [];
     const byKey = new Map();
     for (const target of rates.workTargets()) {
         const entry = target.recipe ? recipeKey(target.recipe) : tokenKey(target.token);
-        const parts = [tierOfKey(entry), tierOfKey(tokenKey(target.token))];
+        const own = target.recipe ? tierOfKey(tokenKey(target.token)) : wildTierOf(tokenKey(target.token));
+        const parts = [target.recipe ? tierOfKey(entry) : own, own];
         if (target.pool) {
             const bait = target.pool.split('|')[1];
             if (bait) parts.push(tierOfKey(itemKey(bait)));
@@ -484,10 +507,12 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
         if (rule.how === HOW.CRAFT) {
             const recipe = rates.recipes[parseKey(rule.via).id];
             const build = reach.get(rule.via)?.rule;
-            const foundation = build?.how === HOW.BUILD ? reach.get(build.via)?.rule : null;
+            // A planting stands on its Farmland as a build does, and takes no hero time.
+            const foundation = build?.how === HOW.BUILD || build?.how === HOW.PLANT ? reach.get(build.via)?.rule : null;
             const price = foundation?.how === HOW.SHOP ? foundation.inputs : [];
             const coins = foundation?.how === HOW.SHOP ? coinCostHours(foundation.coins, PROFILE.BARE, cap) : 0;
-            return sum([...rule.inputs, ...price].map(i => i.quantity * unitHours(parseKey(i.key).id, cap))) + (Number(recipe?.durationMs) || 0) / HOUR_MS + coins;
+            const heroMs = isPlantingRecipe(recipe) ? 0 : Number(recipe?.durationMs) || 0;
+            return sum([...rule.inputs, ...price].map(i => i.quantity * unitHours(parseKey(i.key).id, cap))) + heroMs / HOUR_MS + coins;
         }
         return Infinity;
     };
@@ -1033,7 +1058,7 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
         case HOW.DROP: {
             const def = rates.token(parseKey(rule.via).id);
             if (!def) return done(Infinity, 'no such Token');
-            const f = ratedBy({ token: def.id });
+            const f = ratedBy(ownWorkOf(def.id));
             return firstOf(f, give.key);
         }
         case HOW.CATCH: {
@@ -1055,6 +1080,11 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
         case HOW.CRAFT: {
             const recipeId = parseKey(rule.via).id;
             const recipe = rates.recipes[recipeId];
+            if (isPlantingRecipe(recipe)) {
+                // A planting: gather its seeds, then it grows by itself, no hero on it.
+                const g = gatherHours(rule.inputs, profile, cap);
+                return done(g.hours + plantTermsOf(recipe).growMs / HOUR_MS, Number.isFinite(g.hours) ? null : 'an input is never made', { gather: g });
+            }
             if (list(recipe?.foundationKinds).length) {
                 // A build is paid once: gather its inputs, then build.
                 const g = gatherHours(rule.inputs, profile, cap);
@@ -1107,7 +1137,7 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
         }
         case HOW.BONUS: {
             const target = rule.needs.find(n => n !== rule.via && n.startsWith('token:'));
-            const f = target ? ratedBy({ token: parseKey(target).id }) : null;
+            const f = target ? ratedBy(ownWorkOf(parseKey(target).id)) : null;
             const cph = f?.rate?.ok ? f.rate.cyclesPerHour * f.scale : 0;
             return cph > 0 && give.chance > 0 ? done(1 / (cph * give.chance)) : done(Infinity, 'a bonus on work not timed');
         }
@@ -1245,9 +1275,12 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
                 break;
             case HOW.CRAFT: {
                 const recipe = rates.recipes[parseKey(rule.via).id];
-                out = list(recipe?.foundationKinds).length
-                    ? { ...base, goods: rule.inputs || [], fixed: (Number(recipe.durationMs) || 0) / HOUR_MS }
-                    : { ...base, own: own(), gives };
+                // A planting's growing is a clock no hero works, as a growth's is.
+                out = isPlantingRecipe(recipe)
+                    ? { ...base, goods: rule.inputs || [] }
+                    : list(recipe?.foundationKinds).length
+                        ? { ...base, goods: rule.inputs || [], fixed: (Number(recipe.durationMs) || 0) / HOUR_MS }
+                        : { ...base, own: own(), gives };
                 break;
             }
             case HOW.SPAWN:
@@ -1843,7 +1876,9 @@ export function buildPace(content, ledger, rawSettings = null, { book = null, re
         if (!work) return '—';
         const t = work.target;
         const water = t.pool && spotOf(rates.token(t.token)) ? spotPoolKey(t.token, t.pool) : tokenKey(t.token);
-        const base = t.recipe ? `${nameOf(recipeKey(t.recipe))} at ${nameOf(tokenKey(t.token))}` : nameOf(water);
+        const base = t.recipe && plantings.has(recipeKey(t.recipe))
+            ? `${nameOf(tokenKey(t.token))} planted (${nameOf(recipeKey(t.recipe))})`
+            : t.recipe ? `${nameOf(recipeKey(t.recipe))} at ${nameOf(tokenKey(t.token))}` : nameOf(water);
         return t.pool && t.pool.split('|')[1] ? `${base} (${nameOf(itemKey(t.pool.split('|')[1]))})` : base;
     };
 

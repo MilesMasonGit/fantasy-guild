@@ -219,8 +219,13 @@ function mayReach(supportDef, targetDefs) {
         && targetDefs.some(def => targetModeMatches(s.to, def)));
 }
 
-/** The Token types a worked Token passes through as it comes back (a tree's stump and sapling). */
-function chainOf(book, def) {
+/**
+ * The Token types a worked Token passes through as it comes back (a tree's stump and sapling); for a
+ * Field planted on Farmland, the Farmland it grows on, where Grow Time must reach it.
+ */
+function chainOf(book, def, target = null) {
+    const planted = target?.recipe ? book.plantedOn?.(target.recipe) ?? [] : [];
+    if (planted.length) return [def, ...planted.map(id => book.token(id))];
     const out = [def];
     const respawn = respawnOf(def);
     let at = respawn?.mode === 'regrow' ? respawn.into : null;
@@ -332,7 +337,8 @@ export function buildProfiles(book, {
         const probe = book.rateOf(target, {});
         ctx.skill = probe.skill ?? null;
         ctx.gate = probe.gates?.needed ?? 1;
-        const chain = chainOf(book, def);
+        const chain = chainOf(book, def, target);
+        const planted = chain.length > 1 && isObject(chain[1].foundation);
         const made = new Set([...Object.keys(probe.perCycle || {}), ...Object.keys(probe.items || {})]);
         ctx.hall = tracks.filter(t => starReaches(t.star, ctx.skill, chain, made));
         if (kind === WORK.FIGHT) {
@@ -341,12 +347,13 @@ export function buildProfiles(book, {
         }
 
         // What it needs to come back at all: the owner of its refill (a bridge), or of any step of its
-        // regrowth (a Stump's Forest, worked out from the spawners).
-        const respawn = respawnOf(def);
+        // regrowth (a Stump's Forest, worked out from the spawners). A planted Field comes back by its
+        // planting, needing nobody.
+        const respawn = planted ? null : respawnOf(def);
         const groves = book.groves();
         const needs = [
             ...(respawn?.mode === 'refill' ? respawn.needsNearby : []),
-            ...chain.slice(1).flatMap(step => (step.id && groves.needsGrove(step.id) ? groves.ownersOf(step.id) : []))
+            ...(planted ? [] : chain.slice(1).flatMap(step => (step.id && groves.needsGrove(step.id) ? groves.ownersOf(step.id) : [])))
         ];
         ctx.family = familySpawnerOf(book, def, spawners);
         for (const id of new Set(needs)) if (book.token(id)) ctx.required.push(id);
@@ -355,7 +362,7 @@ export function buildProfiles(book, {
             ctx.required.push(ctx.family);
         }
 
-        const comesBack = respawn?.mode === 'refill' || respawn?.mode === 'regrow' || kind === WORK.FIELD;
+        const comesBack = planted || respawn?.mode === 'refill' || respawn?.mode === 'regrow' || kind === WORK.FIELD;
         if (ctx.skill && (kind === WORK.GATHER || kind === WORK.WATER || kind === WORK.FIELD) && (comesBack || kind === WORK.WATER)) {
             ctx.camps = camps.filter(id => campOf(book.token(id)).skill === ctx.skill && (kind !== WORK.FIELD || !!fieldOf(def)));
         }
@@ -384,7 +391,7 @@ export function buildProfiles(book, {
         const key = `${ctx.key}|${id}`;
         if (kindsMemo.has(key)) return kindsMemo.get(key);
         const def = book.token(id);
-        const targets = chainOf(book, ctx.def);
+        const targets = chainOf(book, ctx.def, ctx.target);
         const kinds = new Set();
         for (const s of statementsOf(def)) {
             if (!AMBIENT.has(s?.keyword) || s?.when?.event || !AXIS_KIND[s.payload?.type]) continue;

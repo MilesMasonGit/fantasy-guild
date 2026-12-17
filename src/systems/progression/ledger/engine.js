@@ -8,7 +8,8 @@ import { ringStarsOf, ringOfStar } from '../../world/ringStars.js';
 import { expandBearer } from '../../effects/effectLibrary.js';
 import { stationSkillOf, stationKindOf, KEYWORD } from '../../effects/statements.js';
 import {
-    stationKindOffers, foundationTierMeets, growthCostOf, groveTieOf, respawnOf, spawnerUpkeepOf, cropTermsOf, fieldOf, outputRange, PASSIVE_LAP_BASE_MS
+    stationKindOffers, foundationTierMeets, growthCostOf, groveTieOf, respawnOf, spawnerUpkeepOf, cropTermsOf, fieldOf, outputRange, PASSIVE_LAP_BASE_MS,
+    isPlantingRecipe, plantTermsOf, returnsToFoundation
 } from '../../../config/registries/tokenConstants.js';
 import { catchPoolsOf, hasCatchPools, poolForTool, poolKeyOf, catchToolKinds, poolBites } from '../../../config/registries/catchPools.js';
 import { fishBait, fishCycleMs, fishLevel } from '../../../config/registries/fishRules.js';
@@ -131,6 +132,7 @@ export const HOW = Object.freeze({
     DROP: 'drop',
     STATION: 'station',
     BUILD: 'build',
+    PLANT: 'plant',
     CRAFT: 'craft',
     TRICKLE: 'trickle',
     BONUS: 'bonus',
@@ -162,6 +164,7 @@ export const LEDGER_ENGINE_TEXT = Object.freeze({
         drop: 'dropped',
         station: 'made at',
         build: 'built on',
+        plant: 'planted on',
         craft: 'made',
         trickle: 'Passive Production',
         bonus: 'a bonus drop',
@@ -640,8 +643,12 @@ function workRules({ add, heroToolOf }, id, def, rare) {
 }
 
 /**
- * Recipes: offered by a working station of their skill and kind, or built on a Foundation of their kind.
+ * Recipes: offered by a working station of their skill and kind, built on a Foundation of their kind,
+ * or planted on one (`Planting.js`).
  * ⚠️ A station is gated by its own skill, level and tool; the recipe's level gates only picking it.
+ * ⚠️ A planting is any skill's, on every Foundation of its kind: no hero works it, so its only gate is
+ * the guild's level in the recipe's skill, and it needs no tool. Its rule carries `replants` when the
+ * Token it grows turns back into the Farmland after its last harvest (a Field), so it is no one-off build.
  */
 function recipeRules({ tokens, recipes, add, noteNeed, heroToolOf }) {
     const stations = Object.entries(tokens)
@@ -659,7 +666,16 @@ function recipeRules({ tokens, recipes, add, noteNeed, heroToolOf }) {
             ? terms.seeds.map(s => ({ key: itemKey(s.itemId), quantity: s.quantity / terms.harvests }))
             : inputsOf(recipe.inputs);
 
-        if (building) {
+        if (building && isPlantingRecipe(recipe)) {
+            const into = tokens[plantTermsOf(recipe).tokenId];
+            for (const [fid, fdef] of foundations) {
+                if (!text(fdef.foundation.skill) || !recipe.foundationKinds.includes(fdef.foundation.kind) || !foundationTierMeets(fdef, recipe)) continue;
+                add({
+                    id: `plant:${recipe.id}:${fid}`, how: HOW.PLANT, via: tokenKey(fid), needs: [tokenKey(fid), ...needKeys(inputs)], inputs,
+                    tool: null, gates: recipeGate, gives: [{ key: self, chance: 1 }], replants: returnsToFoundation(into)
+                });
+            }
+        } else if (building) {
             for (const [fid, fdef] of foundations) {
                 const skill = text(fdef.foundation.skill) || recipe.skill;
                 if (recipe.skill !== skill || !recipe.foundationKinds.includes(fdef.foundation.kind) || !foundationTierMeets(fdef, recipe)) continue;
@@ -1633,8 +1649,8 @@ export function treeSummary(tree, reach = null) {
     return { effortMs: tree.effortMs, skills: [...skills].sort(), depth, origins: [...origins.values()], complete };
 }
 
-/** The rules whose inputs make an item a hub: what a cycle, a build, a growth, an upkeep or a purchase spends. */
-const SPENDING = new Set([HOW.CRAFT, HOW.BUILD, HOW.WORK, HOW.CATCH, HOW.SPAWN, HOW.GROW, HOW.SHOP]);
+/** The rules whose inputs make an item a hub: what a cycle, a build, a planting, a growth, an upkeep or a purchase spends. */
+const SPENDING = new Set([HOW.CRAFT, HOW.BUILD, HOW.PLANT, HOW.WORK, HOW.CATCH, HOW.SPAWN, HOW.GROW, HOW.SHOP]);
 
 /**
  * Items ranked by how many things spend them (where balance hinges): `[{ id, name, uses, consumers }]`,
@@ -1646,7 +1662,7 @@ export function hubsOf(world) {
     for (const rule of world.rules) {
         if (!SPENDING.has(rule.how)) continue;
         // A recipe's station rule and its craft rule spend the same inputs: both name the recipe.
-        const consumer = rule.how === HOW.BUILD ? rule.gives[0]?.key : rule.how === HOW.SHOP ? rule.gives[0]?.key : rule.via;
+        const consumer = rule.how === HOW.BUILD || rule.how === HOW.PLANT || rule.how === HOW.SHOP ? rule.gives[0]?.key : rule.via;
         for (const input of rule.inputs) {
             if (!input.key.startsWith('item:') || input.key === consumer) continue;
             if (!consumers.has(input.key)) consumers.set(input.key, new Set());

@@ -3,7 +3,7 @@
 import { catchPoolsOf, hasCatchPools, poolBites } from '../../../../src/config/registries/catchPools.js';
 import { fishBait } from '../../../../src/config/registries/fishRules.js';
 import { RETIRED_WATER_TOKENS } from '../../../../src/config/registries/fishingSpots.js';
-import { cropTermsOf, fieldOf, stationKindOffers, chargesOf } from '../../../../src/config/registries/tokenConstants.js';
+import { cropTermsOf, fieldOf, stationKindOffers, chargesOf, isPlantingRecipe, plantTermsOf, returnsToFoundation } from '../../../../src/config/registries/tokenConstants.js';
 import { stationSkillOf, stationKindOf } from '../../../../src/systems/effects/statements.js';
 import { itemUseDropsOf, itemUseSourceId } from '../../../../src/config/registries/itemUse.js';
 
@@ -161,9 +161,26 @@ function waterInputs(def, items = {}) {
     return [...perBait].filter(([, quantity]) => quantity > 0).map(([itemId, quantity]) => ({ itemId, quantity: Math.round(quantity * 1e6) / 1e6 }));
 }
 
-/** `items`: the item catalogue, by id, that a water's fish and Bait are read from. */
-export function adaptToken(def, id = def?.id, items = {}) {
+/**
+ * The seeds one harvest of a Field planted on Farmland pays (`Planting.js`): its planting's seeds over
+ * its charges, as one planting gives that many harvests before it is Farmland again. Null for a Token
+ * that does not turn back into its Farmland: one that stays once grown is planted once and priced as found.
+ * ⚠️ As a crop's: the growing is waiting, which the simulator does not value, and Abundance in reach is not counted.
+ */
+function plantedInputs(def, seeds) {
+    const charges = liveCharges(def);
+    if (!seeds || !returnsToFoundation(def) || !(charges > 0)) return null;
+    return seeds.map(s => ({ itemId: s.itemId, quantity: s.quantity / charges }));
+}
+
+/**
+ * `items`: the item catalogue, by id, that a water's fish and Bait are read from. `seeds`: the seeds of
+ * the planting that grows this Token on Farmland, if one does (`plantedSeedsOf`).
+ */
+export function adaptToken(def, id = def?.id, items = {}, seeds = null) {
     const water = hasCatchPools(def);
+    const own = water ? [...(def?.config?.inputs || []), ...waterInputs(def, items)] : def?.config?.inputs;
+    const planted = plantedInputs(def, seeds);
     return adaptCommon({
         id,
         name: def?.name,
@@ -172,7 +189,7 @@ export function adaptToken(def, id = def?.id, items = {}) {
         level: def?.config?.skillRequired,
         cycleTimeMs: def?.config?.cycleTimeMs,
         xp: def?.config?.xp,
-        inputs: water ? [...(def?.config?.inputs || []), ...waterInputs(def, items)] : def?.config?.inputs,
+        inputs: planted ? [...(own || []), ...planted] : own,
         outputs: water ? waterOutputs(def) : def?.config?.outputs,
         sim: def?.sim,
         // Tokens have no downcycle concept today; the field is read anyway so
@@ -279,11 +296,27 @@ function cropRecipeIds(tokens, recipes) {
     return ids;
 }
 
+/**
+ * The seeds each Token a planting grows is planted with, by Token id: the first planting by id that
+ * grows it, when several do. A planting itself makes no item, so it is inert to the passes.
+ */
+function plantedSeedsOf(recipes) {
+    const out = new Map();
+    const plantings = entries(recipes).map(([key, def]) => [def?.id ?? key, def]).filter(([, def]) => isPlantingRecipe(def))
+        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+    for (const [, def] of plantings) {
+        const { tokenId, seeds } = plantTermsOf(def);
+        if (tokenId && seeds.length && !out.has(tokenId)) out.set(tokenId, seeds);
+    }
+    return out;
+}
+
 /** Adapt a whole corpus. Returns entities sorted by id: every later pass iterates this array, and a stable order is what makes two runs byte-identical. */
 export function adaptCorpus({ tokens, recipes, items = {} } = {}) {
     const crops = cropRecipeIds(tokens, recipes);
+    const planted = plantedSeedsOf(recipes);
     const adapted = [
-        ...entries(tokens).map(([id, def]) => adaptToken(def, def?.id ?? id, items)),
+        ...entries(tokens).map(([id, def]) => adaptToken(def, def?.id ?? id, items, planted.get(def?.id ?? id) ?? null)),
         ...entries(recipes).map(([id, def]) => adaptRecipe(def, def?.id ?? id, crops.has(def?.id ?? id))),
         ...entries(items).map(([id, def]) => adaptUse(def, def?.id ?? id)).filter(Boolean),
     ];

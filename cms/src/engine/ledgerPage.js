@@ -13,6 +13,7 @@ const USE_TEXT = Object.freeze({
     [HOW.CRAFT]: 'an ingredient of',
     [HOW.STATION]: 'an ingredient of',
     [HOW.BUILD]: 'built into',
+    [HOW.PLANT]: 'planted as',
     [HOW.WORK]: 'spent working',
     [HOW.CATCH]: 'bait at',
     [HOW.SPAWN]: 'upkeep of',

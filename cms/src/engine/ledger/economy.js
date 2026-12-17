@@ -65,7 +65,8 @@ export function economyFindings(ledger, content = {}, { book = null } = {}) {
         const names = [...new Set(keys.map(name))];
         return names.length > max ? `${names.slice(0, max).join(', ')} and ${names.length - max} more` : names.join(', ');
     };
-    const isBuild = (recipeKey) => index.givers(recipeKey).some(r => r.how === HOW.BUILD);
+    // A planting is paid once, like a build, unless what it grows turns back into Farmland to be planted again (a Field).
+    const isBuild = (recipeKey) => index.givers(recipeKey).some(r => r.how === HOW.BUILD || (r.how === HOW.PLANT && !r.replants));
     const sourceWords = (key) => (parseKey(key).kind === 'recipe' ? `the ${name(key)} recipe` : name(key));
     const producersOf = (key) => index.givers(key).filter(r => PRODUCING.has(r.how) && reached(r)
         && r.gives.some(g => g.key === key && ledger.findClass(r, g) === FIND.STEADY));
@@ -93,9 +94,9 @@ export function economyFindings(ledger, content = {}, { book = null } = {}) {
         if (!makers.length) continue;
         const sinks = index.takers(key).filter(r => r.inputs.some(i => i.key === key) && !r.gives.some(g => g.key === key));
         if (!sinks.length) continue;
-        const repeating = sinks.filter(r => REPEATING.has(r.how) && !(r.how === HOW.CRAFT && isBuild(r.via)) && !(r.how === HOW.STATION && isBuild(r.gives[0]?.key)));
+        const repeating = sinks.filter(r => (REPEATING.has(r.how) || (r.how === HOW.PLANT && r.replants)) && !(r.how === HOW.CRAFT && isBuild(r.via)) && !(r.how === HOW.STATION && isBuild(r.gives[0]?.key)));
         if (repeating.length) continue;
-        const once = [...new Set(sinks.map(r => (r.how === HOW.SHOP || r.how === HOW.BUILD || r.how === HOW.STATION ? r.gives[0]?.key : r.via) || r.gives[0]?.key).filter(Boolean))];
+        const once = [...new Set(sinks.map(r => (r.how === HOW.SHOP || r.how === HOW.BUILD || r.how === HOW.PLANT || r.how === HOW.STATION ? r.gives[0]?.key : r.via) || r.gives[0]?.key).filter(Boolean))];
         out.push({
             check: 'no-sink', key,
             message: `Made over and over (by ${[...new Set(makers.map(r => r.via).filter(Boolean))].slice(0, 3).map(sourceWords).join(', ')}), but only ever paid once at a time: ${listNames(once, 4)}. Once those are paid it piles up with nothing to spend it on.`,
