@@ -132,14 +132,13 @@
     "sprite": "i_wheat",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 1,
+    "value": null,
     "autoSyncId": true,
     "id": "item_wheat",
-    "valueSource": "token_ripe_wheat",
+    "valueSource": null,
     "tags": [
       "Grain"
-    ],
-    "coinWorth": 1
+    ]
   },
   "item_flour": {
     "name": "Flour",
@@ -148,15 +147,14 @@
     "sprite": "i_flour",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 8,
+    "value": null,
     "autoSyncId": true,
     "id": "item_flour",
-    "valueSource": "recipe_flour",
+    "valueSource": null,
     "tags": [
       "Baking",
       "Grain"
-    ],
-    "coinWorth": 8
+    ]
   },
   "item_blueberry": {
     "name": "Blueberry",
@@ -198,14 +196,13 @@
     "sprite": "i_dough",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 13,
+    "value": null,
     "autoSyncId": true,
     "id": "item_dough",
-    "valueSource": "recipe_dough",
+    "valueSource": null,
     "tags": [
       "Baking"
-    ],
-    "coinWorth": 13
+    ]
   },
   "item_redberry": {
     "name": "Redberry",
@@ -892,8 +889,8 @@
     "sprite": "i_beer",
     "restoreAmount": 0,
     "equipSlot": "drink",
-    "value": 2,
-    "valueSource": "recipe_mtp8qjj9",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_beer",
     "effects": [
@@ -905,8 +902,7 @@
     "tags": [
       "Drink",
       "Alcohol"
-    ],
-    "coinWorth": 2
+    ]
   },
   "item_raw_beef": {
     "name": "Raw Beef",
@@ -997,14 +993,13 @@
     "sprite": "i_seed_wheat",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 1,
-    "valueSource": "token_ripe_wheat",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_wheat_seed",
     "tags": [
       "Seed"
-    ],
-    "coinWorth": 1
+    ]
   },
   "item_apple_seed": {
     "name": "Apple Seed",
@@ -1532,8 +1527,8 @@
     "sprite": "i_potion_sun_red",
     "restoreAmount": 0,
     "equipSlot": "consumable",
-    "value": 20,
-    "valueSource": "recipe_elixir_of_valor",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "effects": [
       {
@@ -1545,8 +1540,7 @@
     "tags": [
       "Potion",
       "Elixir"
-    ],
-    "coinWorth": 20
+    ]
   },
   "item_elixir_of_ironskin": {
     "name": "Elixir of Ironskin",
@@ -1555,8 +1549,8 @@
     "sprite": "i_potion_hammer_grey",
     "restoreAmount": 0,
     "equipSlot": "consumable",
-    "value": 10,
-    "valueSource": "recipe_elixir_of_ironskin",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "effects": [
       {
@@ -1568,8 +1562,7 @@
     "tags": [
       "Potion",
       "Elixir"
-    ],
-    "coinWorth": 10
+    ]
   },
   "item_birdwatcher": {
     "name": "Birdwatcher",
@@ -1578,8 +1571,8 @@
     "sprite": "i_potion_donut_green",
     "restoreAmount": 0,
     "equipSlot": "consumable",
-    "value": 6,
-    "valueSource": "recipe_birdwatcher",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "effects": [
       {
@@ -1590,8 +1583,7 @@
     "id": "item_birdwatcher",
     "tags": [
       "Potion"
-    ],
-    "coinWorth": 6
+    ]
   },
   "item_bird_nest": {
     "name": "Bird Nest",
@@ -1763,14 +1755,13 @@
     "sprite": "i_lavender",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 1,
-    "valueSource": "recipe_lavender",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_lavender",
     "tags": [
       "Herb"
-    ],
-    "coinWorth": 1
+    ]
   },
   "item_lavender_seed": {
     "name": "Lavender Seed",
@@ -1779,15 +1770,14 @@
     "sprite": "i_seed_pile",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 4,
-    "valueSource": "use:item_bird_nest",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_lavender_seed",
     "tags": [
       "Seed",
       "Herb"
-    ],
-    "coinWorth": 4
+    ]
   },
   "item_trout": {
     "name": "Raw Trout",
@@ -1897,22 +1887,6 @@
       "bait": 4,
       "xp": 70
     }
-  },
-  "item_worm": {
-    "name": "Worm",
-    "description": "",
-    "type": "material",
-    "sprite": "i_fish_bait",
-    "restoreAmount": 0,
-    "equipSlot": "",
-    "value": 2,
-    "valueSource": "recipe_potato",
-    "autoSyncId": true,
-    "id": "item_worm",
-    "tags": [
-      "Bait"
-    ],
-    "coinWorth": 2
   },
   "item_trap": {
     "name": "Trap",
@@ -2037,15 +2011,14 @@
     "sprite": "i_bread",
     "restoreAmount": 12,
     "equipSlot": "food",
-    "value": 20,
-    "valueSource": "recipe_honey_bread",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_honey_bread",
     "tags": [
       "Food",
       "Baked"
-    ],
-    "coinWorth": 20
+    ]
   },
   "item_copper_helmet": {
     "name": "Copper Helmet",
@@ -3546,14 +3519,13 @@
     "sprite": "i_potato",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 1,
-    "valueSource": "recipe_potato",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_potato",
     "tags": [
       "Vegetable"
-    ],
-    "coinWorth": 1
+    ]
   },
   "item_potato_seed": {
     "name": "Potato Seed",
@@ -3562,14 +3534,13 @@
     "sprite": "i_seed_pile",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 1,
+    "value": null,
     "autoSyncId": true,
     "id": "item_potato_seed",
     "tags": [
       "Seed"
     ],
-    "valueSource": "use:item_bird_nest",
-    "coinWorth": 1
+    "valueSource": null
   },
   "item_carrot": {
     "name": "Carrot",
@@ -3578,14 +3549,13 @@
     "sprite": "i_carrot",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 1,
-    "valueSource": "recipe_carrot",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_carrot",
     "tags": [
       "Vegetable"
-    ],
-    "coinWorth": 1
+    ]
   },
   "item_carrot_seed": {
     "name": "Carrot Seed",
@@ -3594,14 +3564,13 @@
     "sprite": "i_seed_carrot",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 4,
+    "value": null,
     "autoSyncId": true,
     "id": "item_carrot_seed",
     "tags": [
       "Seed"
     ],
-    "valueSource": "use:item_bird_nest",
-    "coinWorth": 4
+    "valueSource": null
   },
   "item_onion": {
     "name": "Onion",
@@ -3610,14 +3579,13 @@
     "sprite": "i_onion",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 1,
-    "valueSource": "recipe_onion",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_onion",
     "tags": [
       "Vegetable"
-    ],
-    "coinWorth": 1
+    ]
   },
   "item_onion_seed": {
     "name": "Onion Seed",
@@ -3626,14 +3594,13 @@
     "sprite": "i_seed_pile",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 4,
+    "value": null,
     "autoSyncId": true,
     "id": "item_onion_seed",
     "tags": [
       "Seed"
     ],
-    "valueSource": "use:item_bird_nest",
-    "coinWorth": 4
+    "valueSource": null
   },
   "item_celery": {
     "name": "Celery",
@@ -3642,14 +3609,13 @@
     "sprite": "i_celery",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 2,
-    "valueSource": "recipe_celery",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_celery",
     "tags": [
       "Vegetable"
-    ],
-    "coinWorth": 2
+    ]
   },
   "item_celery_seed": {
     "name": "Celery Seed",
@@ -3658,14 +3624,13 @@
     "sprite": "i_seed_pile",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 4,
+    "value": null,
     "autoSyncId": true,
     "id": "item_celery_seed",
     "tags": [
       "Seed"
     ],
-    "valueSource": "use:item_bird_nest",
-    "coinWorth": 4
+    "valueSource": null
   },
   "item_leek": {
     "name": "Leek",
@@ -3674,14 +3639,13 @@
     "sprite": "i_leek",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 3,
-    "valueSource": "recipe_leek",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_leek",
     "tags": [
       "Vegetable"
-    ],
-    "coinWorth": 3
+    ]
   },
   "item_leek_seed": {
     "name": "Leek Seed",
@@ -3690,14 +3654,13 @@
     "sprite": "i_seed_pile",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 4,
+    "value": null,
     "autoSyncId": true,
     "id": "item_leek_seed",
     "tags": [
       "Seed"
     ],
-    "valueSource": "use:item_bird_nest",
-    "coinWorth": 4
+    "valueSource": null
   },
   "item_turnip": {
     "name": "Turnip",
@@ -3706,14 +3669,13 @@
     "sprite": "i_turnip",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 5,
-    "valueSource": "recipe_turnip",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_turnip",
     "tags": [
       "Vegetable"
-    ],
-    "coinWorth": 5
+    ]
   },
   "item_turnip_seed": {
     "name": "Turnip Seed",
@@ -3722,14 +3684,13 @@
     "sprite": "i_seed_pile",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 11,
+    "value": null,
     "autoSyncId": true,
     "id": "item_turnip_seed",
     "tags": [
       "Seed"
     ],
-    "valueSource": "use:item_bird_nest",
-    "coinWorth": 11
+    "valueSource": null
   },
   "item_cabbage": {
     "name": "Cabbage",
@@ -3738,14 +3699,13 @@
     "sprite": "i_cabbage",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 5,
-    "valueSource": "recipe_cabbage",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_cabbage",
     "tags": [
       "Vegetable"
-    ],
-    "coinWorth": 5
+    ]
   },
   "item_cabbage_seed": {
     "name": "Cabbage Seed",
@@ -3754,14 +3714,13 @@
     "sprite": "i_seed_pile",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 11,
+    "value": null,
     "autoSyncId": true,
     "id": "item_cabbage_seed",
     "tags": [
       "Seed"
     ],
-    "valueSource": "use:item_bird_nest",
-    "coinWorth": 11
+    "valueSource": null
   },
   "item_garlic": {
     "name": "Garlic",
@@ -3770,14 +3729,13 @@
     "sprite": "i_garlic",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 8,
-    "valueSource": "recipe_garlic",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_garlic",
     "tags": [
       "Vegetable"
-    ],
-    "coinWorth": 8
+    ]
   },
   "item_garlic_seed": {
     "name": "Garlic Seed",
@@ -3786,14 +3744,13 @@
     "sprite": "i_seed_pile",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 11,
+    "value": null,
     "autoSyncId": true,
     "id": "item_garlic_seed",
     "tags": [
       "Seed"
     ],
-    "valueSource": "use:item_bird_nest",
-    "coinWorth": 11
+    "valueSource": null
   },
   "item_tomato": {
     "name": "Tomato",
@@ -3802,14 +3759,13 @@
     "sprite": "i_tomato",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 9,
-    "valueSource": "recipe_tomato",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_tomato",
     "tags": [
       "Vegetable"
-    ],
-    "coinWorth": 9
+    ]
   },
   "item_tomato_seed": {
     "name": "Tomato Seed",
@@ -3818,14 +3774,13 @@
     "sprite": "i_seed_pile",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 11,
+    "value": null,
     "autoSyncId": true,
     "id": "item_tomato_seed",
     "tags": [
       "Seed"
     ],
-    "valueSource": "use:item_bird_nest",
-    "coinWorth": 11
+    "valueSource": null
   },
   "item_corn": {
     "name": "Corn",
@@ -3834,14 +3789,13 @@
     "sprite": "i_corn",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 17,
-    "valueSource": "recipe_corn",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_corn",
     "tags": [
       "Vegetable"
-    ],
-    "coinWorth": 17
+    ]
   },
   "item_corn_seed": {
     "name": "Corn Seed",
@@ -3850,14 +3804,13 @@
     "sprite": "i_seed_pile",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 11,
+    "value": null,
     "autoSyncId": true,
     "id": "item_corn_seed",
     "tags": [
       "Seed"
     ],
-    "valueSource": "use:item_bird_nest",
-    "coinWorth": 11
+    "valueSource": null
   },
   "item_emberroot": {
     "name": "Emberroot",
@@ -3866,14 +3819,13 @@
     "sprite": "i_turnip",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 28,
-    "valueSource": "recipe_emberroot",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_emberroot",
     "tags": [
       "Vegetable"
-    ],
-    "coinWorth": 28
+    ]
   },
   "item_emberroot_seed": {
     "name": "Emberroot Seed",
@@ -3882,14 +3834,13 @@
     "sprite": "i_seed_pile",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 11,
+    "value": null,
     "autoSyncId": true,
     "id": "item_emberroot_seed",
     "tags": [
       "Seed"
     ],
-    "valueSource": "use:item_bird_nest",
-    "coinWorth": 11
+    "valueSource": null
   },
   "item_voidcap": {
     "name": "Voidcap",
@@ -3898,30 +3849,28 @@
     "sprite": "i_turnip",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 46,
-    "valueSource": "recipe_voidcap",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_voidcap",
     "tags": [
       "Vegetable"
-    ],
-    "coinWorth": 46
+    ]
   },
   "item_voidcap_seed": {
-    "name": "Voidcap Seed",
+    "name": "Voidcap Spores",
     "description": "",
     "type": "material",
     "sprite": "i_seed_pile",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 11,
+    "value": null,
     "autoSyncId": true,
     "id": "item_voidcap_seed",
     "tags": [
       "Seed"
     ],
-    "valueSource": "use:item_bird_nest",
-    "coinWorth": 11
+    "valueSource": null
   },
   "item_milk": {
     "name": "Milk",
@@ -3945,15 +3894,14 @@
     "sprite": "i_potato_baked",
     "restoreAmount": 6,
     "equipSlot": "food",
-    "value": 5,
-    "valueSource": "recipe_baked_potato",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_baked_potato",
     "tags": [
       "Food",
       "Cooked"
-    ],
-    "coinWorth": 5
+    ]
   },
   "item_bread": {
     "name": "Bread",
@@ -3962,15 +3910,14 @@
     "sprite": "i_bread",
     "restoreAmount": 9,
     "equipSlot": "food",
-    "value": 18,
-    "valueSource": "recipe_bread",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_bread",
     "tags": [
       "Food",
       "Cooked"
-    ],
-    "coinWorth": 18
+    ]
   },
   "item_carrot_soup": {
     "name": "Carrot Soup",
@@ -3979,15 +3926,14 @@
     "sprite": "i_stew_iron",
     "restoreAmount": 10,
     "equipSlot": "food",
-    "value": 8,
-    "valueSource": "recipe_carrot_soup",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_carrot_soup",
     "tags": [
       "Food",
       "Cooked"
-    ],
-    "coinWorth": 8
+    ]
   },
   "item_redberry_tea": {
     "name": "Redberry Tea",
@@ -4017,15 +3963,14 @@
     "sprite": "i_stew_iron",
     "restoreAmount": 12,
     "equipSlot": "food",
-    "value": 10,
-    "valueSource": "recipe_plain_stew",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_plain_stew",
     "tags": [
       "Food",
       "Cooked"
-    ],
-    "coinWorth": 10
+    ]
   },
   "item_blackberry_pie": {
     "name": "Blackberry Pie",
@@ -4050,15 +3995,14 @@
     "sprite": "i_pie_cherry",
     "restoreAmount": 14,
     "equipSlot": "food",
-    "value": 22,
-    "valueSource": "recipe_apple_pie",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_apple_pie",
     "tags": [
       "Food",
       "Cooked"
-    ],
-    "coinWorth": 22
+    ]
   },
   "item_mirepoix": {
     "name": "Mirepoix",
@@ -4067,14 +4011,13 @@
     "sprite": "i_mirepoix",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 9,
-    "valueSource": "recipe_mirepoix",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_mirepoix",
     "tags": [
       "Cooking"
-    ],
-    "coinWorth": 9
+    ]
   },
   "item_onion_soup": {
     "name": "Onion Soup",
@@ -4083,15 +4026,14 @@
     "sprite": "i_stew_iron",
     "restoreAmount": 16,
     "equipSlot": "food",
-    "value": 11,
-    "valueSource": "recipe_onion_soup",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_onion_soup",
     "tags": [
       "Food",
       "Cooked"
-    ],
-    "coinWorth": 11
+    ]
   },
   "item_butter": {
     "name": "Butter",
@@ -4273,15 +4215,14 @@
     "sprite": "i_stew_iron",
     "restoreAmount": 25,
     "equipSlot": "food",
-    "value": 29,
-    "valueSource": "recipe_potato_leek_stew",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_potato_leek_stew",
     "tags": [
       "Food",
       "Cooked"
-    ],
-    "coinWorth": 29
+    ]
   },
   "item_stout": {
     "name": "Stout",
@@ -4290,8 +4231,8 @@
     "sprite": "i_beer",
     "restoreAmount": 0,
     "equipSlot": "drink",
-    "value": 4,
-    "valueSource": "recipe_stout",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_stout",
     "tags": [
@@ -4302,8 +4243,7 @@
         "effectId": "effect_stout_drink",
         "scale": 1
       }
-    ],
-    "coinWorth": 4
+    ]
   },
   "item_strawberry_tart": {
     "name": "Strawberry Tart",
@@ -4402,15 +4342,14 @@
     "sprite": "i_stew_iron",
     "restoreAmount": 31,
     "equipSlot": "food",
-    "value": 42,
-    "valueSource": "recipe_garden_stew",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_garden_stew",
     "tags": [
       "Food",
       "Cooked"
-    ],
-    "coinWorth": 42
+    ]
   },
   "item_peach_nectar": {
     "name": "Peach Nectar",
@@ -4509,14 +4448,13 @@
     "sprite": "i_sofrito",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 58,
-    "valueSource": "recipe_sofrito",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_sofrito",
     "tags": [
       "Cooking"
-    ],
-    "coinWorth": 58
+    ]
   },
   "item_tomato_soup": {
     "name": "Tomato Soup",
@@ -4525,15 +4463,14 @@
     "sprite": "i_stew_iron",
     "restoreAmount": 37,
     "equipSlot": "food",
-    "value": 65,
-    "valueSource": "recipe_tomato_soup",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_tomato_soup",
     "tags": [
       "Food",
       "Cooked"
-    ],
-    "coinWorth": 65
+    ]
   },
   "item_orange_juice": {
     "name": "Orange Juice",
@@ -4579,8 +4516,8 @@
     "sprite": "i_apple_juice",
     "restoreAmount": 0,
     "equipSlot": "drink",
-    "value": 11,
-    "valueSource": "recipe_lavender_tea",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_lavender_tea",
     "tags": [
@@ -4591,8 +4528,7 @@
         "effectId": "effect_lavender_tea_drink",
         "scale": 1
       }
-    ],
-    "coinWorth": 11
+    ]
   },
   "item_hearty_beef_stew": {
     "name": "Hearty Beef Stew",
@@ -4617,15 +4553,14 @@
     "sprite": "i_stew_iron",
     "restoreAmount": 42,
     "equipSlot": "food",
-    "value": 113,
-    "valueSource": "recipe_hearty_potato_stew",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_hearty_potato_stew",
     "tags": [
       "Food",
       "Cooked"
-    ],
-    "coinWorth": 113
+    ]
   },
   "item_wine": {
     "name": "Wine",
@@ -4709,15 +4644,14 @@
     "sprite": "i_stew_iron",
     "restoreAmount": 46,
     "equipSlot": "food",
-    "value": 150,
-    "valueSource": "recipe_golden_stew",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_golden_stew",
     "tags": [
       "Food",
       "Cooked"
-    ],
-    "coinWorth": 150
+    ]
   },
   "item_banana_smoothie": {
     "name": "Banana Smoothie",
@@ -4848,15 +4782,14 @@
     "sprite": "i_stew_iron",
     "restoreAmount": 51,
     "equipSlot": "food",
-    "value": 205,
-    "valueSource": "recipe_emberroot_soup",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_emberroot_soup",
     "tags": [
       "Food",
       "Cooked"
-    ],
-    "coinWorth": 205
+    ]
   },
   "item_watermelon_cooler": {
     "name": "Watermelon Cooler",
@@ -4956,8 +4889,8 @@
     "sprite": "i_beer",
     "restoreAmount": 0,
     "equipSlot": "drink",
-    "value": 47,
-    "valueSource": "recipe_ember_ale",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_ember_ale",
     "tags": [
@@ -4968,8 +4901,7 @@
         "effectId": "effect_ember_ale_drink",
         "scale": 1
       }
-    ],
-    "coinWorth": 47
+    ]
   },
   "item_swordfish_in_sofrito": {
     "name": "Swordfish in Sofrito",
@@ -4994,8 +4926,8 @@
     "sprite": "i_beer",
     "restoreAmount": 0,
     "equipSlot": "drink",
-    "value": 34,
-    "valueSource": "recipe_spiced_wine",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_spiced_wine",
     "tags": [
@@ -5006,8 +4938,7 @@
         "effectId": "effect_spiced_wine_drink",
         "scale": 1
       }
-    ],
-    "coinWorth": 34
+    ]
   },
   "item_ember_stew": {
     "name": "Ember Stew",
@@ -5032,15 +4963,14 @@
     "sprite": "i_stew_iron",
     "restoreAmount": 57,
     "equipSlot": "food",
-    "value": 377,
-    "valueSource": "recipe_voidcap_soup",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_voidcap_soup",
     "tags": [
       "Food",
       "Cooked"
-    ],
-    "coinWorth": 377
+    ]
   },
   "item_voidcap_tea": {
     "name": "Voidcap Tea",
@@ -5049,8 +4979,8 @@
     "sprite": "i_apple_juice",
     "restoreAmount": 0,
     "equipSlot": "drink",
-    "value": 78,
-    "valueSource": "recipe_voidcap_tea",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_voidcap_tea",
     "tags": [
@@ -5061,8 +4991,7 @@
         "effectId": "effect_voidcap_tea_drink",
         "scale": 1
       }
-    ],
-    "coinWorth": 78
+    ]
   },
   "item_voidcap_pie": {
     "name": "Voidcap Pie",
@@ -5087,8 +5016,8 @@
     "sprite": "i_beer",
     "restoreAmount": 0,
     "equipSlot": "drink",
-    "value": 48,
-    "valueSource": "recipe_dark_mead",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_dark_mead",
     "tags": [
@@ -5099,8 +5028,7 @@
         "effectId": "effect_dark_mead_drink",
         "scale": 1
       }
-    ],
-    "coinWorth": 48
+    ]
   },
   "item_harvest_platter": {
     "name": "Harvest Platter",
@@ -5162,8 +5090,8 @@
     "sprite": "i_beer",
     "restoreAmount": 0,
     "equipSlot": "drink",
-    "value": 63,
-    "valueSource": "recipe_elder_draught",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_elder_draught",
     "tags": [
@@ -5174,8 +5102,7 @@
         "effectId": "effect_elder_draught_drink",
         "scale": 1
       }
-    ],
-    "coinWorth": 63
+    ]
   },
   "item_hide": {
     "name": "Hide",
@@ -6433,14 +6360,13 @@
     "sprite": "i_lavender",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 1,
-    "valueSource": "recipe_mint",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_mint",
     "tags": [
       "Herb"
-    ],
-    "coinWorth": 1
+    ]
   },
   "item_mint_seed": {
     "name": "Mint Seed",
@@ -6449,15 +6375,14 @@
     "sprite": "i_seed_pile",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 4,
+    "value": null,
     "autoSyncId": true,
     "id": "item_mint_seed",
     "tags": [
       "Seed",
       "Herb"
     ],
-    "valueSource": "use:item_bird_nest",
-    "coinWorth": 4
+    "valueSource": null
   },
   "item_rose": {
     "name": "Rose",
@@ -6466,14 +6391,13 @@
     "sprite": "i_rose",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 3,
-    "valueSource": "recipe_rose",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_rose",
     "tags": [
       "Herb"
-    ],
-    "coinWorth": 3
+    ]
   },
   "item_rose_seed": {
     "name": "Rose Seed",
@@ -6482,15 +6406,14 @@
     "sprite": "i_seed_pile",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 11,
+    "value": null,
     "autoSyncId": true,
     "id": "item_rose_seed",
     "tags": [
       "Seed",
       "Herb"
     ],
-    "valueSource": "use:item_bird_nest",
-    "coinWorth": 11
+    "valueSource": null
   },
   "item_mandrake": {
     "name": "Mandrake",
@@ -6499,14 +6422,13 @@
     "sprite": "i_lavender",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 5,
-    "valueSource": "recipe_mandrake",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_mandrake",
     "tags": [
       "Herb"
-    ],
-    "coinWorth": 5
+    ]
   },
   "item_mandrake_seed": {
     "name": "Mandrake Seed",
@@ -6515,15 +6437,14 @@
     "sprite": "i_seed_pile",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 11,
+    "value": null,
     "autoSyncId": true,
     "id": "item_mandrake_seed",
     "tags": [
       "Seed",
       "Herb"
     ],
-    "valueSource": "use:item_bird_nest",
-    "coinWorth": 11
+    "valueSource": null
   },
   "item_moonpetal": {
     "name": "Moonpetal",
@@ -6532,14 +6453,13 @@
     "sprite": "i_lavender",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 15,
-    "valueSource": "recipe_moonpetal",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_moonpetal",
     "tags": [
       "Herb"
-    ],
-    "coinWorth": 15
+    ]
   },
   "item_moonpetal_seed": {
     "name": "Moonpetal Seed",
@@ -6548,15 +6468,14 @@
     "sprite": "i_seed_pile",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 11,
+    "value": null,
     "autoSyncId": true,
     "id": "item_moonpetal_seed",
     "tags": [
       "Seed",
       "Herb"
     ],
-    "valueSource": "use:item_bird_nest",
-    "coinWorth": 11
+    "valueSource": null
   },
   "item_starflower": {
     "name": "Starflower",
@@ -6565,14 +6484,13 @@
     "sprite": "i_lavender",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 34,
-    "valueSource": "recipe_starflower",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_starflower",
     "tags": [
       "Herb"
-    ],
-    "coinWorth": 34
+    ]
   },
   "item_starflower_seed": {
     "name": "Starflower Seed",
@@ -6581,15 +6499,14 @@
     "sprite": "i_seed_pile",
     "restoreAmount": 0,
     "equipSlot": "",
-    "value": 11,
+    "value": null,
     "autoSyncId": true,
     "id": "item_starflower_seed",
     "tags": [
       "Seed",
       "Herb"
     ],
-    "valueSource": "use:item_bird_nest",
-    "coinWorth": 11
+    "valueSource": null
   },
   "item_mushroom": {
     "name": "Mushroom",
@@ -6614,8 +6531,8 @@
     "sprite": "i_potion_gem_ruby",
     "restoreAmount": 0,
     "equipSlot": "consumable",
-    "value": 2,
-    "valueSource": "recipe_prospectors_draught",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_prospectors_draught",
     "tags": [
@@ -6626,8 +6543,7 @@
         "effectId": "effect_prospectors_draught_potion",
         "scale": 1
       }
-    ],
-    "coinWorth": 2
+    ]
   },
   "item_scholars_tonic": {
     "name": "Scholar's Tonic",
@@ -6636,8 +6552,8 @@
     "sprite": "i_potion_myst_purple",
     "restoreAmount": 0,
     "equipSlot": "consumable",
-    "value": 6,
-    "valueSource": "recipe_scholars_tonic",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_scholars_tonic",
     "tags": [
@@ -6648,8 +6564,7 @@
         "effectId": "effect_scholars_tonic_potion",
         "scale": 1
       }
-    ],
-    "coinWorth": 6
+    ]
   },
   "item_bountiful_draught": {
     "name": "Bountiful Draught",
@@ -6723,8 +6638,8 @@
     "sprite": "i_potion_dragon_gold",
     "restoreAmount": 0,
     "equipSlot": "consumable",
-    "value": 163,
-    "valueSource": "recipe_elixir_of_legends",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_elixir_of_legends",
     "tags": [
@@ -6736,8 +6651,7 @@
         "effectId": "effect_elixir_of_legends",
         "scale": 1
       }
-    ],
-    "coinWorth": 163
+    ]
   },
   "item_masters_draught": {
     "name": "Master's Draught",
@@ -6746,8 +6660,8 @@
     "sprite": "i_potion_lr_rainbow",
     "restoreAmount": 0,
     "equipSlot": "consumable",
-    "value": 64,
-    "valueSource": "recipe_masters_draught",
+    "value": null,
+    "valueSource": null,
     "autoSyncId": true,
     "id": "item_masters_draught",
     "tags": [
@@ -6758,8 +6672,7 @@
         "effectId": "effect_masters_draught_potion",
         "scale": 1
       }
-    ],
-    "coinWorth": 64
+    ]
   },
   "item_marble": {
     "name": "Marble",

@@ -529,11 +529,6 @@
         "status": "live",
         "tier": 3
       },
-      "item_worm": {
-        "status": "live",
-        "tier": 0,
-        "note": "Tier inferred (ledger first fill, to confirm): made at level 1 from camp materials only (oak, copper, coal, wheat, water, raw shrimp)."
-      },
       "item_trap": {
         "status": "live",
         "tier": 0,
@@ -1990,16 +1985,6 @@
         "tier": 0,
         "note": "Tier inferred (ledger first fill, to confirm): built at Construction 1 from camp materials (oak, stone, copper ingots, seeds the camp has)."
       },
-      "token_ripe_wheat": {
-        "status": "parked",
-        "tier": 0,
-        "note": "Parked (brief 330 W6): The old growing wheat: the Field grows wheat by its recipe now; nothing places it."
-      },
-      "token_wheat_sprout": {
-        "status": "parked",
-        "tier": 0,
-        "note": "Parked (brief 330 W6): The old growing wheat: the Field grows wheat by its recipe now; nothing places it."
-      },
       "token_apple_orchard": {
         "status": "live",
         "tier": 0,
@@ -2043,10 +2028,6 @@
         "status": "live",
         "tier": 2,
         "note": "Plane 2 (owner 2026-10-30, ledger fix pack): built from fir; grows Lavender."
-      },
-      "token_wild_wheat_patch": {
-        "status": "live",
-        "tier": 0
       },
       "token_well": {
         "status": "live",
@@ -3958,10 +3939,6 @@
         "tier": 3
       },
       "recipe_bait_from_raw_shrimp": {
-        "status": "live",
-        "tier": 0
-      },
-      "recipe_bait_from_worm": {
         "status": "live",
         "tier": 0
       },

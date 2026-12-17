@@ -8162,25 +8162,14 @@
           "max": 1
         },
         "variable": true
-      },
-      {
-        "itemId": "item_worm",
-        "chance": 10,
-        "minQty": 1,
-        "maxQty": 1,
-        "baseQty": {
-          "min": 1,
-          "max": 1
-        },
-        "variable": true
       }
     ],
     "durationMs": 5500,
     "xp": 3,
     "crop": {
       "growMs": 2880000,
-      "load": 8,
-      "ripeSprite": "t_field_wheat"
+      "ripeSprite": "t_field_wheat",
+      "harvests": 8
     },
     "sim": {
       "tempo": "quick",
@@ -8224,25 +8213,14 @@
           "max": 1
         },
         "variable": true
-      },
-      {
-        "itemId": "item_worm",
-        "chance": 10,
-        "minQty": 1,
-        "maxQty": 1,
-        "baseQty": {
-          "min": 1,
-          "max": 1
-        },
-        "variable": true
       }
     ],
     "durationMs": 5300,
     "xp": 2,
     "crop": {
       "growMs": 2700000,
-      "load": 4,
-      "ripeSprite": "t_field_lavender"
+      "ripeSprite": "t_field_lavender",
+      "harvests": 4
     },
     "sim": {
       "tempo": "quick",
@@ -8320,25 +8298,14 @@
           "max": 1
         },
         "variable": true
-      },
-      {
-        "itemId": "item_worm",
-        "chance": 10,
-        "minQty": 1,
-        "maxQty": 1,
-        "baseQty": {
-          "min": 1,
-          "max": 1
-        },
-        "variable": true
       }
     ],
     "durationMs": 5800,
     "xp": 2,
     "crop": {
       "growMs": 2880000,
-      "load": 8,
-      "ripeSprite": "t_field_wheat"
+      "ripeSprite": "t_field_wheat",
+      "harvests": 8
     },
     "sim": {
       "tempo": "quick",
@@ -8381,25 +8348,14 @@
           "max": 1
         },
         "variable": true
-      },
-      {
-        "itemId": "item_worm",
-        "chance": 10,
-        "minQty": 1,
-        "maxQty": 1,
-        "baseQty": {
-          "min": 1,
-          "max": 1
-        },
-        "variable": true
       }
     ],
     "durationMs": 6800,
     "xp": 3,
     "crop": {
       "growMs": 2880000,
-      "load": 8,
-      "ripeSprite": "t_field_wheat"
+      "ripeSprite": "t_field_wheat",
+      "harvests": 8
     },
     "sim": {
       "tempo": "quick",
@@ -8442,25 +8398,14 @@
           "max": 1
         },
         "variable": true
-      },
-      {
-        "itemId": "item_worm",
-        "chance": 10,
-        "minQty": 1,
-        "maxQty": 1,
-        "baseQty": {
-          "min": 1,
-          "max": 1
-        },
-        "variable": true
       }
     ],
     "durationMs": 6100,
     "xp": 4,
     "crop": {
       "growMs": 3600000,
-      "load": 10,
-      "ripeSprite": "t_field_wheat"
+      "ripeSprite": "t_field_wheat",
+      "harvests": 10
     },
     "sim": {
       "tempo": "quick",
@@ -8504,25 +8449,14 @@
         },
         "variable": true,
         "baseChance": 40
-      },
-      {
-        "itemId": "item_worm",
-        "chance": 10,
-        "minQty": 1,
-        "maxQty": 1,
-        "baseQty": {
-          "min": 1,
-          "max": 1
-        },
-        "variable": true
       }
     ],
     "durationMs": 7500,
     "xp": 4,
     "crop": {
       "growMs": 3600000,
-      "load": 10,
-      "ripeSprite": "t_field_wheat"
+      "ripeSprite": "t_field_wheat",
+      "harvests": 10
     },
     "sim": {
       "tempo": "quick",
@@ -8565,25 +8499,14 @@
           "max": 1
         },
         "variable": true
-      },
-      {
-        "itemId": "item_worm",
-        "chance": 10,
-        "minQty": 1,
-        "maxQty": 1,
-        "baseQty": {
-          "min": 1,
-          "max": 1
-        },
-        "variable": true
       }
     ],
     "durationMs": 7100,
     "xp": 7,
     "crop": {
       "growMs": 3600000,
-      "load": 10,
-      "ripeSprite": "t_field_wheat"
+      "ripeSprite": "t_field_wheat",
+      "harvests": 10
     },
     "sim": {
       "tempo": "quick",
@@ -8627,25 +8550,14 @@
         },
         "variable": true,
         "baseChance": 38
-      },
-      {
-        "itemId": "item_worm",
-        "chance": 10,
-        "minQty": 1,
-        "maxQty": 1,
-        "baseQty": {
-          "min": 1,
-          "max": 1
-        },
-        "variable": true
       }
     ],
     "durationMs": 8200,
     "xp": 11,
     "crop": {
       "growMs": 4320000,
-      "load": 12,
-      "ripeSprite": "t_field_wheat"
+      "ripeSprite": "t_field_wheat",
+      "harvests": 12
     },
     "sim": {
       "tempo": "quick",
@@ -8689,25 +8601,14 @@
         },
         "variable": true,
         "baseChance": 38
-      },
-      {
-        "itemId": "item_worm",
-        "chance": 10,
-        "minQty": 1,
-        "maxQty": 1,
-        "baseQty": {
-          "min": 1,
-          "max": 1
-        },
-        "variable": true
       }
     ],
     "durationMs": 8100,
     "xp": 13,
     "crop": {
       "growMs": 4320000,
-      "load": 12,
-      "ripeSprite": "t_field_wheat"
+      "ripeSprite": "t_field_wheat",
+      "harvests": 12
     },
     "sim": {
       "tempo": "quick",
@@ -8751,25 +8652,14 @@
         },
         "variable": true,
         "baseChance": 37
-      },
-      {
-        "itemId": "item_worm",
-        "chance": 10,
-        "minQty": 1,
-        "maxQty": 1,
-        "baseQty": {
-          "min": 1,
-          "max": 1
-        },
-        "variable": true
       }
     ],
     "durationMs": 8400,
     "xp": 15,
     "crop": {
       "growMs": 5400000,
-      "load": 15,
-      "ripeSprite": "t_field_wheat"
+      "ripeSprite": "t_field_wheat",
+      "harvests": 15
     },
     "sim": {
       "tempo": "quick",
@@ -8813,25 +8703,14 @@
         },
         "variable": true,
         "baseChance": 37
-      },
-      {
-        "itemId": "item_worm",
-        "chance": 10,
-        "minQty": 1,
-        "maxQty": 1,
-        "baseQty": {
-          "min": 1,
-          "max": 1
-        },
-        "variable": true
       }
     ],
     "durationMs": 8700,
     "xp": 19,
     "crop": {
       "growMs": 5400000,
-      "load": 15,
-      "ripeSprite": "t_field_wheat"
+      "ripeSprite": "t_field_wheat",
+      "harvests": 15
     },
     "sim": {
       "tempo": "quick",
@@ -8874,25 +8753,14 @@
           "max": 1
         },
         "variable": true
-      },
-      {
-        "itemId": "item_worm",
-        "chance": 10,
-        "minQty": 1,
-        "maxQty": 1,
-        "baseQty": {
-          "min": 1,
-          "max": 1
-        },
-        "variable": true
       }
     ],
     "durationMs": 9500,
     "xp": 30,
     "crop": {
       "growMs": 5400000,
-      "load": 15,
-      "ripeSprite": "t_field_wheat"
+      "ripeSprite": "t_field_wheat",
+      "harvests": 15
     },
     "sim": {
       "tempo": "quick",
@@ -8935,25 +8803,14 @@
           "max": 1
         },
         "variable": true
-      },
-      {
-        "itemId": "item_worm",
-        "chance": 10,
-        "minQty": 1,
-        "maxQty": 1,
-        "baseQty": {
-          "min": 1,
-          "max": 1
-        },
-        "variable": true
       }
     ],
     "durationMs": 10100,
     "xp": 40,
     "crop": {
       "growMs": 7200000,
-      "load": 20,
-      "ripeSprite": "t_field_wheat"
+      "ripeSprite": "t_field_wheat",
+      "harvests": 20
     },
     "sim": {
       "tempo": "quick",
@@ -8996,25 +8853,14 @@
           "max": 1
         },
         "variable": true
-      },
-      {
-        "itemId": "item_worm",
-        "chance": 10,
-        "minQty": 1,
-        "maxQty": 1,
-        "baseQty": {
-          "min": 1,
-          "max": 1
-        },
-        "variable": true
       }
     ],
     "durationMs": 11100,
     "xp": 42,
     "crop": {
       "growMs": 7200000,
-      "load": 20,
-      "ripeSprite": "t_field_wheat"
+      "ripeSprite": "t_field_wheat",
+      "harvests": 20
     },
     "sim": {
       "tempo": "quick",
@@ -9050,7 +8896,7 @@
       },
       {
         "itemId": "item_mint_seed",
-        "chance": 60,
+        "chance": 43,
         "minQty": 1,
         "maxQty": 1,
         "baseQty": {
@@ -9059,25 +8905,14 @@
         },
         "variable": true,
         "baseChance": 43
-      },
-      {
-        "itemId": "item_worm",
-        "chance": 10,
-        "minQty": 1,
-        "maxQty": 1,
-        "baseQty": {
-          "min": 1,
-          "max": 1
-        },
-        "variable": true
       }
     ],
     "durationMs": 6400,
     "xp": 3,
     "crop": {
       "growMs": 2700000,
-      "load": 4,
-      "ripeSprite": "t_field_lavender"
+      "ripeSprite": "t_field_lavender",
+      "harvests": 4
     },
     "sim": {
       "tempo": "quick",
@@ -9122,25 +8957,14 @@
         },
         "variable": true,
         "baseChance": 38
-      },
-      {
-        "itemId": "item_worm",
-        "chance": 10,
-        "minQty": 1,
-        "maxQty": 1,
-        "baseQty": {
-          "min": 1,
-          "max": 1
-        },
-        "variable": true
       }
     ],
     "durationMs": 6800,
     "xp": 5,
     "crop": {
       "growMs": 3360000,
-      "load": 5,
-      "ripeSprite": "t_field_lavender"
+      "ripeSprite": "t_field_lavender",
+      "harvests": 5
     },
     "sim": {
       "tempo": "quick",
@@ -9185,25 +9009,14 @@
         },
         "variable": true,
         "baseChance": 38
-      },
-      {
-        "itemId": "item_worm",
-        "chance": 10,
-        "minQty": 1,
-        "maxQty": 1,
-        "baseQty": {
-          "min": 1,
-          "max": 1
-        },
-        "variable": true
       }
     ],
     "durationMs": 7500,
     "xp": 10,
     "crop": {
       "growMs": 3360000,
-      "load": 5,
-      "ripeSprite": "t_field_lavender"
+      "ripeSprite": "t_field_lavender",
+      "harvests": 5
     },
     "sim": {
       "tempo": "quick",
@@ -9247,25 +9060,14 @@
           "max": 1
         },
         "variable": true
-      },
-      {
-        "itemId": "item_worm",
-        "chance": 10,
-        "minQty": 1,
-        "maxQty": 1,
-        "baseQty": {
-          "min": 1,
-          "max": 1
-        },
-        "variable": true
       }
     ],
     "durationMs": 9300,
     "xp": 25,
     "crop": {
       "growMs": 4080000,
-      "load": 6,
-      "ripeSprite": "t_field_lavender"
+      "ripeSprite": "t_field_lavender",
+      "harvests": 6
     },
     "sim": {
       "tempo": "quick",
@@ -9309,25 +9111,14 @@
           "max": 1
         },
         "variable": true
-      },
-      {
-        "itemId": "item_worm",
-        "chance": 10,
-        "minQty": 1,
-        "maxQty": 1,
-        "baseQty": {
-          "min": 1,
-          "max": 1
-        },
-        "variable": true
       }
     ],
     "durationMs": 10400,
     "xp": 58,
     "crop": {
       "growMs": 4740000,
-      "load": 7,
-      "ripeSprite": "t_field_lavender"
+      "ripeSprite": "t_field_lavender",
+      "harvests": 7
     },
     "sim": {
       "tempo": "quick",
@@ -13958,38 +13749,6 @@
         "baseQty": {
           "min": 3,
           "max": 3
-        },
-        "variable": false
-      }
-    ],
-    "durationMs": 3000,
-    "xp": 1,
-    "sim": {
-      "tempo": "quick",
-      "purpose": "iph"
-    }
-  },
-  {
-    "id": "recipe_bait_from_worm",
-    "name": "Bait from Worm",
-    "skill": "fishing",
-    "levelRequirement": 2,
-    "requiresContext": [],
-    "inputs": [
-      {
-        "itemId": "item_worm",
-        "quantity": 1
-      }
-    ],
-    "outputs": [
-      {
-        "itemId": "item_bait",
-        "chance": 100,
-        "minQty": 2,
-        "maxQty": 2,
-        "baseQty": {
-          "min": 2,
-          "max": 2
         },
         "variable": false
       }

@@ -26,17 +26,6 @@
     "ground": [],
     "biomes": []
   },
-  "event_berry_thicket": {
-    "id": "event_berry_thicket",
-    "name": "Berry Thicket",
-    "typeId": "token_berry_thicket",
-    "kind": "node",
-    "weight": 10,
-    "ground": [
-      "grass"
-    ],
-    "biomes": []
-  },
   "event_rainfall": {
     "id": "event_rainfall",
     "name": "Rainfall",
