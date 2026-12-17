@@ -37,6 +37,16 @@ Status: approved 2026-11-04, **Mining and Forestry amended 2026-11-24 by the own
 
 *This list (11 rows) now lives in the [content catalogue](content_catalogue.json); see it on the [Guild Art Board](https://claude.ai/artifact/FVnAmmtaiwuoNZCuHpt2za), filtered to Mining and Forestry. The rulings and reasoning stay on this page.*
 
+**Forestry up for review, 2026-12-16** (the content review, Forestry after Mining). All 37 entries and the seven Forests are on the board; proposals are in [content_drafts.json](content_drafts.json), none approved yet:
+
+- **Feather** has finished art already; the plan said it was still to draw.
+- **Bird Nest** breaks into a few Feathers (ruled 2026-11-21, never carried into the plan).
+- **Bamboo** also goes into the Silver Arrow, in place of Fir Wood, since a Fine Fishing Rod is only made once.
+- **Cedar Forest** gets a clump of cedars; today it shows one tree.
+- **Mahogany Seedling** gets a look of its own; today it nearly matches the Cedar Seedling.
+
+For other reviews: the Adept staffs (Enchanting 24 to 28) need Birch Wood, which opens at Forestry 30; the five logging buildings share one picture (Construction).
+
 ## What this changes
 
 - **Metals and woods move to the 20-level tiers**: today's veins and trees ask for 15, 30, 45, 60, 75 and 90 (world tables and CMS, T-294).
