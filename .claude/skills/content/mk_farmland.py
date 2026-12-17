@@ -39,7 +39,8 @@ t=T['token_grapevine'];plant('recipe_plant_grapevine','Grapevine','farming',t['c
 # Orchards
 for k in('cherry','lemon','orange'):
     N=k.title();t=T[f'token_{k}_tree'];lv=t['config']['skillRequired'];tier=t['plan']['tier'];seed(f'item_{k}_seed',N+' Seed','i_seed_'+k,tier,f'A wild {N} Tree')
-    v=drops(f'token_{k}_tree',f'item_{k}_seed',20);put('edit','token',f'token_{k}_tree',f'A wild one gives a {N} Seed now and then',v)
+    v=drops(f'token_{k}_tree',f'item_{k}_seed',20);v['respawn']={**v['respawn'],'needsNearby':[f'token_{k}_orchard']}
+    put('edit','token',f'token_{k}_tree',f'Gives a {N} Seed now and then, and fruits again only while its {N} Orchard stands, as the Apple Tree does',v)
     o=cp(T['token_apple_orchard']);o.update(id=f'token_{k}_orchard',name=N+' Orchard',plan={"status":"live","tier":tier});o['spawner']['spawns']=[{"typeId":f'token_{k}_tree',"weight":1}]
     put('create','token',o['id'],f'Keeps {N} Trees around it, as the Apple Orchard does. It wears the Apple Orchard until its own is drawn',o)
     plant(f'recipe_plant_{k}_orchard',N+' Orchard','farming',lv,grow(lv),(f'item_{k}_seed',3),o['id'],'Planted on Farmland from its seeds',tier)
