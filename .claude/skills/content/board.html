@@ -91,34 +91,43 @@ section.shelf { padding-top: 22px }
 .more { height: 1px }
 
 /* Overview: every entry as a small tile, its edge coloured by the verdict */
-.grid.tiles { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px }
-.tile { font: inherit; background: var(--surface); border: 1px solid var(--line); border-bottom: 3px solid var(--line); border-radius: 6px; padding: 6px 4px 4px; cursor: pointer;
+.grid.tiles { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 8px }
+.tile { position: relative; background: var(--surface); border: 1px solid var(--line); border-bottom: 3px solid var(--line); border-radius: 6px; padding: 8px 5px 5px; cursor: pointer;
   color: var(--ink); display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; text-align: center }
 .tile:hover { border-color: var(--muted) }
-.tile .thumb { width: 44px; height: 44px } .tile .thumb img { width: 40px; height: 40px }
-.tile .tn { font-size: 11px; line-height: 1.2; overflow-wrap: anywhere; width: 100% }
-.tile .lv { font-size: 10px; color: var(--muted) }
+/* One tap gives the verdict, without opening the entry. */
+.tile .verdict { width: 100%; margin-top: auto; padding-top: 4px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px }
+.tile .vb { display: grid; place-items: center; padding: 0; height: 28px; min-width: 0; color: var(--muted) }
+.tile .vb svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; pointer-events: none }
+.tile .vb.ok:hover { color: var(--ok); border-color: var(--ok) } .tile .vb.art:hover { color: var(--new); border-color: var(--new) }
+.tile .vb.change:hover { color: var(--change); border-color: var(--change) } .tile .vb.cut:hover { color: var(--cut); border-color: var(--cut) }
+.tile .vb[aria-pressed="true"], .tile .vb[aria-pressed="true"]:hover { color: var(--surface) }
+.tile .vb.art[aria-pressed="true"] { background: var(--new); border-color: var(--new) }
+.tile .hasnote { position: absolute; top: 5px; right: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--locked) }
+.tile .tn { font-size: 12px; line-height: 1.2; overflow-wrap: anywhere; width: 100% }
+.tile .lv { font-size: 11px; color: var(--muted) }
 .tile.v-ok { border-bottom-color: var(--ok) } .tile.v-art { border-bottom-color: var(--new) }
 .tile.v-change { border-bottom-color: var(--change) } .tile.v-cut { border-bottom-color: var(--cut) }
 .tile.v-cut .tn { text-decoration: line-through }
 .tile.idea { border-style: dashed; border-bottom-style: solid }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--muted); margin: 14px 0 0 }
-.legend i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 6px; vertical-align: middle }
+.legend svg { width: 15px; height: 15px; margin-right: 5px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 2.200; stroke-linecap: round; stroke-linejoin: round }
+.legend .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--locked); margin-right: 6px }
 
 /* What is hidden right now, and the way back to everything */
 .only { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; background: var(--sunk); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 13px }
 .chip.none { opacity: .55 }
 
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px; display: grid; grid-template-columns: 56px 1fr; gap: 3px 10px;
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px; display: grid; grid-template-columns: 68px 1fr; gap: 3px 10px;
   position: relative; cursor: pointer; min-width: 0; align-content: start }
 .card:hover { border-color: var(--muted) }
 .card.v-ok { border-color: var(--ok); box-shadow: inset 3px 0 0 var(--ok) }
 .card.v-change { border-color: var(--change); box-shadow: inset 3px 0 0 var(--change) }
 .card.v-cut { border-color: var(--cut); box-shadow: inset 3px 0 0 var(--cut) }
 .card.v-cut .name { text-decoration: line-through; text-decoration-color: var(--cut) }
-.thumb { width: 56px; height: 56px; border-radius: 4px; grid-row: span 4; display: grid; place-items: center; position: relative;
+.thumb { width: 68px; height: 68px; border-radius: 4px; grid-row: span 4; display: grid; place-items: center; position: relative;
   background: repeating-conic-gradient(var(--check-a) 0 25%, var(--check-b) 0 50%) 0 0 / 8px 8px; overflow: hidden }
-.thumb img { width: 48px; height: 48px; image-rendering: pixelated; object-fit: contain }
+.thumb img { width: 64px; height: 64px; image-rendering: pixelated; object-fit: contain }
 .thumb.ghost img { opacity: .38; filter: grayscale(.6) }
 .thumb.blank { background: var(--sunk); border: 1.5px dashed var(--muted) }
 .thumb.blank::after { content: "draw"; font-family: var(--display); font-size: 12px; color: var(--muted) }
@@ -138,7 +147,7 @@ section.shelf { padding-top: 22px }
 .prop .was { color: var(--muted) }
 .propbox { border: 1px solid var(--locked); border-radius: 8px; padding: 10px 12px; margin: 0 0 14px; font-size: 13px }
 .propbox p { margin: 6px 0 0 }
-.propbox .thumb { width: 48px; height: 48px; display: inline-grid; vertical-align: middle; margin-right: 8px } .propbox .thumb img { width: 40px; height: 40px }
+.propbox .thumb { width: 68px; height: 68px; display: inline-grid; vertical-align: middle; margin-right: 8px }
 .pill.planned { color: var(--locked) } .pill.parked { color: var(--muted) }
 .mk { font: inherit; font-size: 12px; border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 4px; padding: 2px 8px; cursor: pointer; margin-left: auto }
 .mk[aria-pressed="true"].drawn { background: var(--drawn); border-color: var(--drawn); color: var(--surface) }
@@ -173,7 +182,7 @@ section.shelf { padding-top: 22px }
 
 /* Art list */
 .alist { display: flex; flex-direction: column; gap: 6px }
-.arow { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; cursor: pointer }
+.arow { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; display: grid; grid-template-columns: 68px minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; cursor: pointer }
 .arow:hover { border-color: var(--muted) }
 .arow > .thumb { grid-column: 1; grid-row: 1 / span 3 }
 .arow > .name, .arow > .line2 { grid-column: 2 }
@@ -200,7 +209,7 @@ aside.drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(460px, 1
 .drawer h3 { font-family: var(--display); font-size: 24px; font-weight: 700; margin: 0 0 4px; text-wrap: balance; padding-right: 64px }
 .drawer .close { position: absolute; top: calc(12px + env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); font: inherit; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 6px; padding: 4px 10px; cursor: pointer }
 .big { display: flex; gap: 12px; align-items: center; margin: 14px 0 }
-.big .thumb { width: 112px; height: 112px; grid-row: auto } .big .thumb img { width: 96px; height: 96px }
+.big .thumb { width: 136px; height: 136px; grid-row: auto } .big .thumb img { width: 128px; height: 128px }
 .vbox { border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin: 0 0 14px; background: var(--bg) }
 .vbox .verdict { margin: 0 0 8px }
 .vbox .vb { font-size: 13px; padding: 5px 8px }
@@ -472,12 +481,26 @@ function shelfHead(k, rows) {
   return `<section class="shelf" data-k="${esc(k)}"><h2>${sw}${esc(G.label(k))}</h2><p class="meta">${shelfMeta(rows)}</p><div class="grid"></div></section>`;
 }
 const tileClass = e => { const v = verdictOf(e); return "tile" + (v ? " v-" + v : "") + (e.draft?.op === "new" ? " idea" : "") };
-const tile = e => `<button class="${tileClass(e)}" data-open="${esc(e.id)}" title="${esc(e.name)}">${thumb(e)}<span class="tn">${esc(e.name)}</span><span class="lv">${esc(lvTxt(e) || "no level")}</span></button>`;
+/** The four verdicts as icons, for the small tiles: a tick, a brush, a pencil and a bin. */
+const VICON = {
+  ok: '<path d="M4 12.5l5 5L20 6.5"/>',
+  art: '<path d="M20 4c-4 1-8 5-10 8l2.500 2.500C15.500 12 19 8 20 4z"/><path d="M9 13.500c-3 0-3 3-5 5.500 3 1 7 .5 7.500-3"/>',
+  change: '<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M13.500 7.500l3 3"/>',
+  cut: '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.500 11v5M13.500 11v5"/>'
+};
+function tileVerdicts(e) {
+  const v = verdictOf(e), ro = !state.db;
+  return `<div class="verdict" data-id="${esc(e.id)}">${Object.entries(VERDICTS).map(([k, l]) => {
+    const t = k === "ok" && e.draft?.op === "cut" ? "Keep it" : l;
+    return `<button class="vb ${k}" data-verdict="${k}" aria-pressed="${v === k}" aria-label="${t}: ${esc(e.name)}" title="${t}" ${ro ? "disabled" : ""}><svg viewBox="0 0 24 24" aria-hidden="true">${VICON[k]}</svg></button>`;
+  }).join("")}</div>`;
+}
+const tile = e => `<article class="${tileClass(e)}" data-id="${esc(e.id)}" tabindex="0" aria-label="${esc(e.name)}">${hasNote(e) ? `<span class="hasnote" title="Has a note"></span>` : ""}${thumb(e)}<span class="tn">${esc(e.name)}</span><span class="lv">${esc(lvTxt(e) || "no level")}</span>${tileVerdicts(e)}</article>`;
 /** The broad look: every entry that passes the filters, skill by skill, as small tiles. */
 function renderOverview() {
   const main = $("main"), by = new Map(state.skills.map(s => [s.id, []]));
   for (const e of state.data) if (passes(e)) { if (!by.has(e.skill)) by.set(e.skill, []); by.get(e.skill).push(e) }
-  main.innerHTML = `<p class="legend"><span><i style="background:var(--ok)"></i>Looks right</span><span><i style="background:var(--new)"></i>Agreed, needs art</span><span><i style="background:var(--change)"></i>Change it</span><span><i style="background:var(--cut)"></i>Cut</span><span><i style="background:var(--line)"></i>Not reviewed</span><span>Dashed: a proposal, not in the plan yet</span></p>`;
+  main.innerHTML = `<p class="legend">${[["ok", "--ok"], ["art", "--new"], ["change", "--change"], ["cut", "--cut"]].map(([k, c]) => `<span><svg viewBox="0 0 24 24" aria-hidden="true" style="color:var(${c})">${VICON[k]}</svg>${VERDICTS[k]}</span>`).join("")}<span>Click an icon again to undo it</span><span><b class="dot"></b>Has a note</span><span>Dashed: a proposal, not in the plan yet</span></p>`;
   const rows = [];
   for (const [k, list] of by) {
     if (!list.length || (state.tab && state.tab !== "*" && state.tab !== k)) continue;
@@ -721,7 +744,14 @@ function render() {
 /** After a save or a snapshot: repaint what is on screen without rebuilding the lists. */
 function repaint() {
   renderTally(); renderOnly(); renderTabs(); paintCommentCount();
-  document.querySelectorAll(".tile").forEach(el => { const e = state.byId[el.dataset.open]; if (e) el.className = tileClass(e) });
+  document.querySelectorAll("article.tile").forEach(el => {
+    const e = state.byId[el.dataset.id]; if (!e) return;
+    const v = verdictOf(e), dot = el.querySelector(".hasnote");
+    el.className = tileClass(e);
+    el.querySelectorAll(".vb").forEach(b => { b.setAttribute("aria-pressed", b.dataset.verdict === v); b.disabled = !state.db });
+    if (hasNote(e) && !dot) el.insertAdjacentHTML("afterbegin", `<span class="hasnote" title="Has a note"></span>`);
+    if (!hasNote(e) && dot) dot.remove();
+  });
   document.querySelectorAll("article.card").forEach(el => {
     const e = state.byId[el.dataset.id]; if (!e) return;
     const cls = cardClass(e), inner = cardInner(e);
@@ -870,7 +900,8 @@ function setVerdict(id, k) {
   const verdict = cur === k ? "" : k;
   const ta = state.open === id ? $("note") : null;
   saveVerdict(id, { verdict, ...(ta ? { note: ta.value } : {}) });
-  if (verdict === "change" || verdict === "cut") {
+  // Only a change needs words; the other three are one tap.
+  if (verdict === "change") {
     if (state.open !== id) { state.open = id; renderDrawer() }
     $("note").focus();
   }
@@ -887,11 +918,10 @@ async function toggleDrawn(id) {
 
 // ---- events ------------------------------------------------------------------------------
 document.addEventListener("click", ev => {
-  const t = ev.target.closest("button, article.card, .arow, tr[data-skill]");
+  const t = ev.target.closest("button, article.card, article.tile, .arow, tr[data-skill]");
   if (!t) return;
   if (t.dataset.cact) { commentAction(t.dataset.cact, t.closest("[data-cid]")?.dataset.cid); return }
   if (t.dataset.all) { clearFilters(); state.tab = "*"; render(); toTop(); return }
-  if (t.dataset.open) { state.open = t.dataset.open; renderDrawer(); $("drawer").scrollTop = 0; return }
   if (t.dataset.view) {
     const was = state.view; state.view = t.dataset.view;
     if (state.view === "overview" && was !== "overview") state.tab = "*";
@@ -913,11 +943,11 @@ document.addEventListener("click", ev => {
   if (t.dataset.close !== undefined) { state.open = null; renderDrawer(); return }
   if (t.dataset.go) { state.open = t.dataset.go; renderDrawer(); $("drawer").scrollTop = 0; return }
   if (t.dataset.skill) { clearFilters(); state.view = "review"; state.group = "skill"; state.tab = t.dataset.skill; render(); return }
-  if (t.matches("article.card, .arow")) { state.open = t.dataset.id; renderDrawer(); $("drawer").scrollTop = 0 }
+  if (t.matches("article.card, article.tile, .arow")) { state.open = t.dataset.id; renderDrawer(); $("drawer").scrollTop = 0 }
 });
 document.addEventListener("keydown", ev => {
   if (ev.key === "Escape" && state.open) { state.open = null; renderDrawer() }
-  if (ev.key === "Enter" && ev.target.matches("article.card, .arow")) { state.open = ev.target.dataset.id; renderDrawer() }
+  if (ev.key === "Enter" && ev.target.matches("article.card, article.tile, .arow")) { state.open = ev.target.dataset.id; renderDrawer() }
   if (ev.key === "Enter" && ev.target.matches("tr[data-skill]")) ev.target.click();
 });
 document.addEventListener("input", ev => {
