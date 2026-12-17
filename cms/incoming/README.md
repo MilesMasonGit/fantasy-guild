@@ -134,6 +134,87 @@ kind the hero's swing time against it. `curve`: level 2 takes `firstLevelXp`, ea
 anything. A **mastery find** (the 99 find) is not on the ladder: it is an entry of the kind's own
 Token's `rareTable` with `"masteryLevel": 99`, in the table only once that kind reaches 99.
 
+### Farmland: planting recipes and what grows from them
+
+The shape the game reads for Farmland (brief 1260, `src/systems/board/Planting.js`). Today's
+Construction builds on Farmland keep working beside it until they are taken out.
+
+**Farmland** stays an ordinary Foundation (`foundation: { kind: "farmland", skill: "construction" }`,
+its `shop`, `standsOn`). Nothing new on it. The Grow Time that shortens growing is whatever reaches
+the Farmland Token itself while it grows: aim the Well at it (by id, or a tag the Farmland carries).
+A rule narrowed to a skill (`payload.category`) reaches it when the planting recipe is of that skill.
+
+**A planting recipe** is a recipe that names Farmland's kind and carries a `plant` block. It is a
+Farming recipe at the plant's own level, or Forestry for a Forest, in that skill's pool; it is offered
+on every Foundation of a kind it names, whatever the Foundation's own `skill`. No hero works it: the
+player picks it, its `inputs` (the seeds) leave the Bank, then the loot on the mat, at that moment,
+and the Farmland grows for `plant.growMs` (game ms; Grow Time in reach shortens it, down to the
+standard floor). Then the Farmland becomes the recipe's one `tokenId` output where it stands. The pick
+is refused, saying what is missing, when no hero holds the skill at `levelRequirement`, or the seeds
+are short. `durationMs` and `xp` are not read (nobody works it), so leave `durationMs` 0 and `xp` 0.
+
+```json
+{
+  "id": "recipe_plant_wheat_field", "name": "Wheat Field", "skill": "farming", "levelRequirement": 4,
+  "foundationKinds": ["farmland"], "plant": { "growMs": 2880000 },
+  "inputs": [{ "itemId": "item_wheat_seed", "quantity": 2 }],
+  "outputs": [{ "tokenId": "token_wheat_field", "chance": 100, "minQty": 1, "maxQty": 1 }],
+  "durationMs": 0, "xp": 0, "requiresContext": []
+}
+```
+
+**What it becomes** is an ordinary Token of one of three kinds. The same Token serves wild and grown.
+Each one starts with its `uses` plus the Abundance (Crop Load) in reach, such as a Composter.
+
+- **A Field** (also a herb garden: "Lavender Garden") is a resource worked by Farming. It is ripe
+  from the start: its `uses` are its harvests. It carries `"returnsToFoundation": true`: standing on
+  Farmland, its last harvest turns it back into empty Farmland, which waits for the next pick.
+  Standing anywhere else (a map's wild one), its `respawn` refill brings it back where it stands, as
+  Wild Lavender does today. So a Field carries both.
+
+```json
+{
+  "id": "token_wheat_field", "name": "Wheat Field", "tokenType": "resource", "sprite": "t_field_wheat",
+  "tags": ["Field"], "size": 1, "uses": 8, "requiresHero": true, "staysPut": true,
+  "config": { "skill": "farming", "skillRequired": 4, "cycleTimeMs": 5500, "xp": 3, "inputs": [],
+    "outputs": [{ "itemId": "item_wheat", "chance": 100, "minQty": 1, "maxQty": 2 },
+                { "itemId": "item_wheat_seed", "chance": 43, "minQty": 1, "maxQty": 1 }] },
+  "respawn": { "mode": "refill", "afterMs": 2880000, "restingSprite": "t_farmland" },
+  "returnsToFoundation": true
+}
+```
+
+- **A Patch, Grove or Bush** is a resource with `uses` and a `respawn` refill and no
+  `returnsToFoundation`: it rests at 0 and refills where it stands, on Farmland or wild.
+
+```json
+{
+  "id": "token_redberry_bush", "name": "Redberry Bush", "tokenType": "resource", "sprite": "t_redberry_bush",
+  "uses": 5, "requiresHero": true, "staysPut": true,
+  "config": { "skill": "farming", "skillRequired": 1, "cycleTimeMs": 4000, "xp": 2, "inputs": [],
+    "outputs": [{ "itemId": "item_redberry", "chance": 100, "minQty": 1, "maxQty": 2 }] },
+  "respawn": { "mode": "refill", "afterMs": 60000, "restingSprite": "t_redberry_bush_bare" }
+}
+```
+
+- **An Orchard or a Forest** is a spawner of its trees, as today's Apple Orchard and Oak Forest are
+  (`spawner: { spawns, allowance, intervalMs }`); its recipe's seeds were its whole price, so it pays
+  no upkeep.
+
+```json
+{
+  "id": "token_cherry_orchard", "name": "Cherry Orchard", "tokenType": "spawner", "sprite": "t_orchard_red",
+  "requiresHero": false, "clearable": true,
+  "spawner": { "spawns": [{ "typeId": "token_cherry_tree", "weight": 1 }], "allowance": 2, "intervalMs": 45000 }
+}
+```
+
+**Clearing** (a demolition) of anything standing on a Farmland that has planting recipes gives the
+Farmland back, empty; an Orchard's or a Forest's own trees stop coming back, as today. Clearing a
+growing Farmland empties it and its seeds are lost (the game asks first). Clearing empty Farmland
+takes it away, as today. The **Evergreen** perk (Free Replant): the harvest that ends a Field on
+Farmland gives back its planting recipe's seeds, dropped where it stood.
+
 ### A skill's perks
 
 One entry per skill, `"kind": "skillPerks"`, `"id"` the skill's id (`forestry`), `create` when the
