@@ -26,7 +26,7 @@ here.
 - **Before closing a batch**: the merge gate in
   [`docs/reference/TESTING.md`](TESTING.md) (tests, bench, cycles).
 
-**Next free number: T-1055**
+**Next free number: T-1056**
 
 ---
 
@@ -428,6 +428,7 @@ The findings' full write-ups are in `docs/active/review/D1_the_mat.md` to `D4_sc
 | T-1052 | P2 | open | *For: director.* **Picking, growing and clearing on Farmland, as the player sees it** (phase F2): brief [1260](../active/briefs/1260_farmland_lifecycle.md). | content review 2026-12-16 |
 | T-1053 | P2 | open | *For: director.* **The CMS and the Ledger know the three kinds Farmland grows** (phase F3): brief [1260](../active/briefs/1260_farmland_lifecycle.md). | content review 2026-12-16 |
 | T-1054 | P3 | open | *For: writer.* **Limes's Field line and the Guidebook's Fields topic say a Field sows itself again** (phase F4, after T-1052): brief [1260](../active/briefs/1260_farmland_lifecycle.md). | content review 2026-12-16 |
+| T-1055 | P3 | open | *For: director.* **Code and tests name content the review cuts.** Already cut in the game: `item_worm`, `token_wheat_sprout`, `token_wild_wheat_patch`, `token_berry_thicket` (`src/config/worldPlaceholder.js:40` names the wild wheat patch). With the Cooking pack: `token_crab_rocks`, `token_crab`, `item_crab_banner`, `item_crab_meat`, `item_cooked_crab` (`src/config/worldPlaceholder.js:93`; tests that read the shipped Crab, such as `DamageGroupLines`, `ProcessingChain`, `LifecycleAudit`, `FoundationsPack`, `renderGolden`). Point them at a fixture or another shipped id. | content review 2026-12-16 |
 | T-946 | P2 | open (brief 1210) | *For: director.* **One hover at a time, and it only moves with the cursor** (owner 2026-12-09): when loot lies over a Token (or any two hoverable things overlap), only the top one shows its hover; and the hover target changes **only when the cursor moves**, so a hero idling across a hovered Token doesn't steal the hover. | owner 2026-12-09 (feedback) |
 | T-929 | P2 | open (brief 1190) | *For: director.* **While you were away: the layout**: three columns, with level-ups and fights in their own column in the centre; level-ups grouped under a subheader per hero who levelled. | owner 2026-12-09 (feedback batch) |
 | T-930 | P2 | open (brief 1190) | *For: director.* **While you were away: time away**: read '24H', not '1D 0H' (no '0H'); a ring that fills with the time accumulated. | owner 2026-12-09 (feedback batch) |

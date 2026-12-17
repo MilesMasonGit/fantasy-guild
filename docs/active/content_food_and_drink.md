@@ -17,13 +17,16 @@ The owner reviewed all of Cooking and cut most of it: **"they're not very intere
 - **"One drink per skill, gives a basic XP boost (maybe 5%). Good for when the player doesn't have any specific goal for the drinks slot."** The exact figure is the balancer's. Beer's old 10 % for every skill goes, or it would beat them all.
 - **Strawberry and Emberroot stay; Leek and Corn are cut.**
 
-**The draft, up for review on the Art Board** (62 entries, the whole list with every change in; the owner will do **another round of cuts and reworks** on it, so no CMS pack before that):
+**The third look, up for review on the Art Board** (56 foods and drinks; the owner reviewed the second and gave these rulings on 2026-12-16; no CMS pack until the list is settled):
 
-- **Drinks**: Milk for Melee (drunk as it comes), Apple Juice Farming, Redberry Tea Forestry, Beer Mining, Grape Juice Fishing, Eggnog Cooking, Coffee Science, Cider Crafting, Root Beer Smithing, Strawberry Milkshake Tailor, Lemonade Construction, Hot Chocolate Alchemy, Chamomile Tea Faith, Orange Juice Fletching, Wine Enchanting, Banana Smoothie Ranged, Coconut Milk Summoning, Watermelon Cooler Crime, Mead Magic, Piña Colada Stealth. Water keeps its own small effect.
-- **New food**: Pancakes 35, Strawberry Cake 58, Hamburger 61, Cheese Fondue 66, Chocolate Cake 73, Hog Roast 80, Beef Wellington 88, Wedding Cake 94. Carrot Soup becomes Carrot Cake, Braised Beef becomes Roast Beef, and the Guildmaster's Feast is Hog Roast, Wedding Cake and Wine.
-- **New crops**: Coffee Bush 28, Sarsaparilla Garden 34, Cocoa Grove 44. They join the Farmland pack (brief 1260).
-- **Potions**: Elixir of Fury takes Beer, Elixir of Dragonfire takes Emberroot (its one job now), Transmuter's Draught takes Mead.
-- **Swordfish stays** (owner), raw and cooked. **Lobster Bisque (74) stays** too: the owner pressed Keep it, which an earlier note here miscounted as a cut.
+- **"We should have the basic skill drinks be fairly simple to make, Teas from Herbs and Juices from Fruits. Honey is a rarer ingredient"**, "a special rare ingredient". Only Mead and Honey Chicken use Honey now, and the Guildmaster's Feast through the chicken.
+- **Cut**: Grape Juice ("Should just have Wine"), Eggnog ("too complicated and expensive, and doesn't fit the game's theming"), Cider, Hot Chocolate with the Cocoa ("Coffee Beans can stay for now"), Cheese Fondue, Chocolate Cake, Hog Roast, Wedding Cake, Lobster Bisque.
+- **Everything crab is cut**: Crab Meat, the cooked Crab, the Crab enemy, Crab Rocks and its map. ⚠️ Crab Rocks is the Riverside's only small camp (`world` kits and camps name it), so the shore needs another enemy: for the Combat review. The code's side is T-1055.
+- **Drinks**: Milk Melee, Apple Juice Farming, Redberry Tea Forestry, Chamomile Tea Faith (11, was 49), Mint Tea Fishing (12), Beer Mining, Lavender Tea Crafting (18), Sage Tea Alchemy (21), Cherry Juice Cooking (24), Coffee Science, Root Beer Smithing (34, the brown bottle), Strawberry Milkshake Tailor, Lemonade Construction, Orange Juice Fletching, Wine Enchanting, Banana Smoothie Ranged, Coconut Milk Summoning, Watermelon Cooler Crime, Mead Magic, Piña Colada Stealth. All but Mead are one or two ingredients. Water keeps its own small effect.
+- **Food changed**: Hamburger is a Cheeseburger; Carrot Cake takes Egg, not Honey; the Guildmaster's Feast is Beef Wellington, Honey Chicken and Wine.
+- **Potions**: Keen Eye, Numbing Poison and Shadow Draught take Grapes, not Grape Juice; Elixir of Mending takes Redberry, not Honey; Fury takes Beer, Dragonfire Emberroot, Transmuter's Draught Mead.
+- **New crops**: Coffee Bush 28, Sarsaparilla Garden 34. They join the Farmland pack (brief 1260).
+- **For the balancer**: the Beehive gives a Honey on every harvest from level 1, and Bees drop it 60 % of the time. It should give Beeswax Comb as its usual product and Honey rarely.
 - Crime and Science have drinks here but no items of their own yet.
 
 **What stood after the review (46 entries).** Each one is a food or drink anybody knows by name:
