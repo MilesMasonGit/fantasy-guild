@@ -122,6 +122,14 @@ def apply_drafts(doc_, view, by_id, files, ship):
                 v['art'], v['artFrom'] = d['art'], 'draft'
                 v.pop('artNote', None)
         v['draft'] = {'op': op, 'why': d.get('why', ''), 'changes': lst(d.get('changes')), 'at': d.get('at') or review.get('at', '')}
+        # The picture a look starts from: another entry's, or none ("").
+        if 'basedOn' in d:
+            v.pop('adaptSprite', None)
+            base = by_id[d['basedOn']].get('sprite') if d['basedOn'] else None
+            if base and not v.get('sprite'):
+                v['adaptSprite'] = base
+        if d.get('needsRule'):
+            v['draft']['needsRule'] = d['needsRule']
         if d.get('sprite'):
             if v.get('sprite') and v['sprite'] != 'sprites/' + d['sprite'] + '.png':
                 v['draft']['spriteNow'] = v['sprite']
@@ -131,7 +139,9 @@ def apply_drafts(doc_, view, by_id, files, ship):
         # What the change moves on the board itself, such as the skill and level it is filed under.
         v.update(d.get('set') or {})
         v['rung'] = cat.rung(v.get('level'))
-        v['needsArt'] = v['art'] in ('N', 'A') or not v.get('sprite')
+        # A blessing is a choice on a shrine's card, and the game turns a summon's enemy blue by itself: nothing to draw.
+        free = v['cat'] == 'blessing' or (v.get('type') == 'Summon' and v['art'] == 'H')
+        v['needsArt'] = not free and (v['art'] in ('N', 'A') or not v.get('sprite'))
     view.extend(added.values())
     by_id.update(added)
     for eid in lst(review.get('ids')):
@@ -154,7 +164,7 @@ def show_as_proposed(by_id):
         v['name'] = wanted(v, 'Name') or v['name']
     by_name = {v['name']: i for i, v in by_id.items() if v['cat'] == 'item' and i not in cut}
     for i, v in by_id.items():
-        made = wanted(v, 'Made with')
+        made = wanted(v, 'Made with') or wanted(v, 'Offerings')
         if not made or i in cut:
             continue
         ids = [by_name.get(n.strip()) for n in made.split(',')]
@@ -164,7 +174,7 @@ def show_as_proposed(by_id):
         rs = v.setdefault('recipes', [])
         if not rs:
             rs.append({'id': '', 'name': '', 'skill': v['skill'], 'level': v.get('level'), 'planned': True,
-                       'inputs': [], 'stations': [], 'context': [], 'kind': 'make'})
+                       'inputs': [], 'stations': [], 'context': [], 'kind': 'offering' if v['cat'] == 'blessing' else 'make'})
         before = {x[0]: x[1] for x in rs[0]['inputs']}
         rs[0].update(inputs=[[x, before.get(x)] for x in ids], level=v.get('level'))
         for x in before.keys() - set(ids):

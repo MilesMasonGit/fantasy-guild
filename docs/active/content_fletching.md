@@ -1,5 +1,69 @@
 Status: approved 2026-11-04, amended 2026-11-21 (Planned entries staged 2026-11-26 in the `2026-11-26-planned-*` packs, T-305; the owner reviews and Syncs)
 
+## Draft for review, 2026-12-16 (overnight)
+
+*Proposals only: nothing here is agreed until the owner judges each entry on the Guild Art Board. The drafts themselves are in the night's file for the board (21 new, 16 changed, none cut).*
+
+**The owner's answers tonight**: special bows, two or three per tier, each with its own job; special arrows so a Ranged hero picks one for the enemy; and "Each kind appears once, not once per metal, so there's no ladder of near-identical arrows." Parts for other skills were passed over, so none are proposed.
+
+### Special arrows, eight
+
+Each is wood, a Feather and one thing that gives it its trick.
+
+| Level | Arrow | The special part | Damage | Its trick |
+|---|---|---|---|---|
+| 3 | Fire Arrow | Charcoal | Fire | sets the enemy burning |
+| 13 | Piercing Arrow | Quartz | Stab | wears down resistances |
+| 32 | Lightning Arrow | Cut Topaz | Electric | almost never misses |
+| 37 | Poison Arrow | Nightshade | Poison | Venom until the fight ends |
+| 56 | Ice Arrow | Frostfern | Ice | the enemy attacks more slowly |
+| 71 | Holy Arrow | Light Mote | Light | the enemy misses more |
+| 76 | Explosive Arrow | Emberroot | Crush | hits hardest, misses more |
+| 87 | Shadow Arrow | Dark Mote | Dark | the enemy hits softer |
+
+### Special bows, thirteen
+
+| Tier | Bows (Fletching level) and their job |
+|---|---|
+| Copper | **Shortbow** (11), shoots fast, so the arrow matters most; **Hunting Bow** (16), double Hide and Game Meat |
+| Iron | **Longbow** (23), enemies miss the hero more; **Repeating Crossbow** (39), winds up faster with each hit |
+| Mythril | **Ranger's Bow** (43), saves arrows; **Frost Bow** (47), Ice, and stronger Ice; **Golden Bow** (52), extra coins |
+| Adamantine | **Moon Bow** (63), heals a little per enemy defeated; **Storm Bow** (73), Electric, with lightning bolts; **Siege Crossbow** (78), much harder on bosses |
+| Darkmetal | **Dragon Bow** (92), Fire, fierce when wounded; **Void Crossbow** (95), Dark, finishes off weak enemies; **Starfall Bow** (99), Light, special arrows' tricks twice as strong |
+
+### What this changes in the old lines
+
+- **Every metal arrow opens one level after its Arrowheads**, since it could not be made before: Copper 2 to 9, Iron 21 to 29, Silver 31 to 35, Mythril 41 to 49, Adamantine 61 to 69, Darkmetal 81 to 89. The **Fire Arrow** (3) becomes the first arrow, and needs no smith.
+- **The Silver Arrow is Bamboo**, not Fir: the newer ruling (2026-12-16, [Mining and Forestry](content_mining_forestry.md)) replaces this page's line. It also hurts undead more, like the silver blades.
+- **The Iron Bodkin Arrow becomes the plain Iron Arrow** as ruled; its resistance-cutting moves to the Piercing Arrow.
+- **Fletching makes the magical and poisoned arrows**, which settles the open links to Enchanting and Alchemy below. A Poison Arrow takes Nightshade, not one of Alchemy's poisons, which stay Stealth's.
+- **Feathers come from the Chicken** (combat 2), as the Hollow Tree is cut; the early-Feathers line below is out of date.
+- **The plain set stays**: five bows, five crossbows (slow and heavy), six arrows.
+- **The gaps**: the longest stretch with nothing new is now four levels (81 to 84). The balancer's two, 69 to 79 and 86 to 98, get five and four unlocks.
+
+### New rules, for the owner to review first
+
+1. **Harder on bosses** (Siege Crossbow). Nothing in a fight marks a boss today.
+2. **Finishing off a weak enemy** (Void Crossbow), bosses aside.
+3. **Stronger arrow tricks** (Starfall Bow).
+4. **More damage to undead** (Silver Arrow): already asked for silver blades, T-1057.
+
+Read in the code, not tried in the running game: the rest can be made in the CMS today. The chill, the dazzle and the weakening are three new lingering effects to write there, as are the Repeating Crossbow's wind-up and the Dragon Bow's temper. The Storm Bow's bolt is plain extra damage, not Electric.
+
+### Agent's calls, and what waits
+
+- **Still Planned, so these wait on them**: String and Feather (everything), all Arrowheads, Bamboo, Nightshade, Frostfern, and the Light, Dark and Wind Motes. Motes have no level of their own.
+- **The Shortbow** is close to the Scimitar (both fast); it is kept because a fast bow also spends more arrows and lands their tricks more often, which no blade does.
+- **The Piercing Arrow** shares its trick with the Adamantine Warhammer and Corrosive Poison; the game already had it on an arrow.
+- **For the balancer**: an arrow's damage is its own, so plain arrows should out-hit special ones of the same level, or nobody would shoot them.
+- **Art**: 10 new drawings (Oak Bow, Copper Crossbow, Shortbow, Longbow, Repeating Crossbow, Moon Bow, Storm Bow, Siege Crossbow, Dragon Bow, Starfall Bow), 26 recolours or small changes, 1 drawn (the arrow picture, for the Iron Arrow).
+
+### Open questions
+
+1. **Should a special arrow keep up as the hero climbs?** Each exists once, so a Fire Arrow from level 3 is weak by 60. Recommended: its damage grows with the hero's Ranged level (a new rule). Or it stays as made and only its trick keeps it useful.
+2. **The first arrow**: the Fire Arrow at 3, with Copper Arrows at 9 (recommended), or move Copper Arrowheads down in Smithing.
+3. **Which of the new rules go to the director.**
+
 # Content roadmap: Fletching
 
 *Part of session 7 of [concept_content_roadmap.md](concept_content_roadmap.md), brought forward by the owner. Planning agent's list from the owner's answers, 2026-11-04. Names and rough levels are decided here; damage, quantities, times and prices are the ledger's.*
