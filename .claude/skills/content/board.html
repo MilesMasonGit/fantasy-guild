@@ -96,7 +96,6 @@ section.shelf { padding-top: 22px }
   color: var(--ink); display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; text-align: center }
 .tile:hover { border-color: var(--muted) }
 .tile .thumb { width: 44px; height: 44px } .tile .thumb img { width: 40px; height: 40px }
-.tile .thumb.word { background: var(--sunk) } .tile .thumb.word::after { content: none }
 .tile .tn { font-size: 11px; line-height: 1.2; overflow-wrap: anywhere; width: 100% }
 .tile .lv { font-size: 10px; color: var(--muted) }
 .tile.v-ok { border-bottom-color: var(--ok) } .tile.v-art { border-bottom-color: var(--new) }
@@ -123,6 +122,9 @@ section.shelf { padding-top: 22px }
 .thumb.ghost img { opacity: .38; filter: grayscale(.6) }
 .thumb.blank { background: var(--sunk); border: 1.5px dashed var(--muted) }
 .thumb.blank::after { content: "draw"; font-family: var(--display); font-size: 12px; color: var(--muted) }
+.thumb.spirit img { filter: sepia(1) hue-rotate(170deg) saturate(2.2) brightness(1.15); opacity: .8 } .thumb.blank.spirit::after { content: "by itself"; font-size: 10px }
+.thumb.word { border-style: solid; border-color: var(--line) } .thumb.word::after { content: "blessing"; font-size: 10px }
+.ruleline { color: var(--change); font-weight: 600 }
 .thumb .tag { position: absolute; bottom: 0; left: 0; right: 0; font-size: 9px; text-align: center; background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--ink); font-weight: 600; letter-spacing: .04em }
 .name { font-weight: 600; line-height: 1.25; min-width: 0; overflow-wrap: anywhere }
 .line2 { font-size: 12px; color: var(--muted); min-width: 0; overflow-wrap: anywhere }
@@ -251,7 +253,7 @@ dd { margin: 0; min-width: 0; overflow-wrap: anywhere }
       <select id="fRung" aria-label="Rung"><option value="">All rungs</option></select>
       <select id="fKind" aria-label="Kind"><option value="">All kinds</option><option value="item">Items</option><option value="token">Tokens</option><option value="building">Buildings</option><option value="event">Events</option><option value="blessing">Blessings</option></select>
       <select id="fVerdict" aria-label="Verdict"><option value="">All verdicts</option><option value="none">Not reviewed</option><option value="ok">Looks right</option><option value="art">Needs art</option><option value="change">Change it</option><option value="cut">Cut</option><option value="waiting">Change or Cut waiting</option><option value="note">Has a note</option></select>
-      <select id="fDraft" aria-label="Proposals"><option value="">With or without proposals</option><option value="any">All proposals</option><option value="new">Proposed new</option><option value="change">Proposed changes</option><option value="cut">Proposed cuts</option></select>
+      <select id="fDraft" aria-label="Proposals"><option value="">With or without proposals</option><option value="any">All proposals</option><option value="new">Proposed new</option><option value="change">Proposed changes</option><option value="cut">Proposed cuts</option><option value="rule">Needs a new rule</option></select>
       <label class="tog"><input type="checkbox" id="fArt"> Needs art</label>
       <label class="tog" id="hideDrawnWrap" hidden><input type="checkbox" id="hideDrawn"> Hide drawn</label>
     </div>
@@ -317,7 +319,7 @@ function passes(e, skipQuick) {
   if (state.rung && e.rung !== state.rung) return false;
   if (state.kind && e.cat !== state.kind) return false;
   if (state.needsArt && !needsArt(e)) return false;
-  if (state.draft && !(e.draft && (state.draft === "any" || e.draft.op === state.draft))) return false;
+  if (state.draft && !(e.draft && (state.draft === "any" || (state.draft === "rule" ? !!e.draft.needsRule : e.draft.op === state.draft)))) return false;
   const v = verdictOf(e);
   if (state.verdict === "none" && v) return false;
   if (state.verdict === "waiting" && !isWaiting(e)) return false;
@@ -356,8 +358,10 @@ function thumb(e) {
     const tag = e.draft?.spriteNow ? "proposed" : e.spriteGuess ? "guess" : e.inGame && (e.art === "N" || e.art === "A") ? "stand-in" : "";
     return `<div class="thumb"><img loading="lazy" src="${esc(e.sprite)}" alt="">${tag ? `<span class="tag">${tag}</span>` : ""}</div>`;
   }
+  if (e.adaptSprite && e.type === "Summon" && e.art === "H") return `<div class="thumb spirit"><img loading="lazy" src="${esc(e.adaptSprite)}" alt=""><span class="tag">by itself</span></div>`;
   if (e.adaptSprite) return `<div class="thumb ghost"><img loading="lazy" src="${esc(e.adaptSprite)}" alt=""><span class="tag">adapt</span></div>`;
-  return `<div class="thumb blank"></div>`;
+  // A blessing is a choice on a shrine's card, so it has no picture to draw.
+  return `<div class="thumb blank${e.cat === "blessing" ? " word" : e.type === "Summon" && e.art === "H" ? " spirit" : ""}"></div>`;
 }
 function stationText(r) {
   const st = r.stations || [];
@@ -388,15 +392,16 @@ function verdictButtons(e, full) {
   return `<div class="verdict" data-id="${esc(e.id)}">${Object.entries(VERDICTS).map(([k, l]) =>
     `<button class="vb ${k}" data-verdict="${k}" aria-pressed="${v === k}" ${ro ? "disabled" : ""}>${label(k, l)}</button>`).join("")}</div>`;
 }
+const ruleLine = e => e.draft.needsRule ? `<div class="ruleline">Needs a new rule in the game: ${esc(e.draft.needsRule)}</div>` : "";
 const changeLine = ([what, now, to]) => `<b>${esc(what)}:</b> ${now ? `<span class="was">${esc(now)}</span> → ` : ""}${esc(to)}`;
 function proposalCard(e) {
   if (!e.draft) return "";
-  return `<div class="cnote prop">${esc(e.draft.why)}${e.draft.changes.map(c => `<div>${changeLine(c)}</div>`).join("")}</div>`;
+  return `<div class="cnote prop">${esc(e.draft.why)}${e.draft.changes.map(c => `<div>${changeLine(c)}</div>`).join("")}${ruleLine(e)}</div>`;
 }
 function proposalBox(e) {
   if (!e.draft) return "";
   const now = e.draft.spriteNow ? `<p><span class="thumb"><img src="${esc(e.draft.spriteNow)}" alt=""></span>The picture the game shows now.</p>` : "";
-  return `<div class="propbox prop"><span class="pill p-${e.draft.op}">${PROPOSED[e.draft.op]}</span><p>${esc(e.draft.why)}</p>${e.draft.changes.map(c => `<p>${changeLine(c)}</p>`).join("")}${now}<p class="was">${PROP_HELP[e.draft.op]}</p></div>`;
+  return `<div class="propbox prop"><span class="pill p-${e.draft.op}">${PROPOSED[e.draft.op]}</span><p>${esc(e.draft.why)}</p>${e.draft.changes.map(c => `<p>${changeLine(c)}</p>`).join("")}${ruleLine(e)}${now}<p class="was">${PROP_HELP[e.draft.op]}</p></div>`;
 }
 function cardInner(e) {
   const m = markOf(e), vd = verdictDoc(e);
@@ -411,6 +416,7 @@ function cardInner(e) {
     <div class="line3">${esc(il)}</div>
     <div class="marks">
       ${e.draft ? `<span class="pill p-${e.draft.op}">${PROPOSED[e.draft.op]}</span>` : ""}
+      ${e.draft?.needsRule ? `<span class="pill p-change" title="The game can't do this yet">new rule</span>` : ""}
       ${e.status !== "live" && e.status !== "draft" ? `<span class="pill ${e.status}">${esc(e.status)}</span>` : ""}
       ${noteOnly(e) ? `<span class="pill note" title="A note with no verdict">note</span>` : ""}
       ${drawable ? `<span class="pill ${e.art || "Q"}" title="Art: ${ART[e.art] || "?"}">${ART[e.art] || "?"} art</span>` : ""}
@@ -466,9 +472,7 @@ function shelfHead(k, rows) {
   return `<section class="shelf" data-k="${esc(k)}"><h2>${sw}${esc(G.label(k))}</h2><p class="meta">${shelfMeta(rows)}</p><div class="grid"></div></section>`;
 }
 const tileClass = e => { const v = verdictOf(e); return "tile" + (v ? " v-" + v : "") + (e.draft?.op === "new" ? " idea" : "") };
-/** A blessing has no picture: its tile carries no "draw" box. */
-const tileThumb = e => e.cat === "blessing" ? `<div class="thumb blank word"></div>` : thumb(e);
-const tile = e => `<button class="${tileClass(e)}" data-open="${esc(e.id)}" title="${esc(e.name)}">${tileThumb(e)}<span class="tn">${esc(e.name)}</span><span class="lv">${esc(lvTxt(e) || "no level")}</span></button>`;
+const tile = e => `<button class="${tileClass(e)}" data-open="${esc(e.id)}" title="${esc(e.name)}">${thumb(e)}<span class="tn">${esc(e.name)}</span><span class="lv">${esc(lvTxt(e) || "no level")}</span></button>`;
 /** The broad look: every entry that passes the filters, skill by skill, as small tiles. */
 function renderOverview() {
   const main = $("main"), by = new Map(state.skills.map(s => [s.id, []]));
