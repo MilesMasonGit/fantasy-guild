@@ -11,7 +11,7 @@
 :root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px) }
 body { margin: 0 } img { max-width: 100% }
 [hidden] { display: none !important }
-/* Layout: three views (review cards, art list, progress) under a sticky rail of filters and group tabs. A side drawer holds one entry: its recipe, links, art and verdict. */
+/* Layout: four views (overview of every entry as small tiles, review cards, art list, progress) under a sticky rail of filters and group tabs. A side drawer holds one entry: its recipe, links, art and verdict. */
 :root {
   --bg: #eceff3; --surface: #ffffff; --sunk: #e2e6ec; --ink: #1c2230; --muted: #5a6476; --line: #d3d9e2;
   --accent: #c0531b; --accent-ink: #ffffff;
@@ -89,6 +89,26 @@ section.shelf { padding-top: 22px }
 .shelf .meta { color: var(--muted); font-size: 12px; margin: 0 0 10px; font-family: var(--mono) }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(214px, 1fr)); gap: 10px }
 .more { height: 1px }
+
+/* Overview: every entry as a small tile, its edge coloured by the verdict */
+.grid.tiles { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px }
+.tile { font: inherit; background: var(--surface); border: 1px solid var(--line); border-bottom: 3px solid var(--line); border-radius: 6px; padding: 6px 4px 4px; cursor: pointer;
+  color: var(--ink); display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; text-align: center }
+.tile:hover { border-color: var(--muted) }
+.tile .thumb { width: 44px; height: 44px } .tile .thumb img { width: 40px; height: 40px }
+.tile .thumb.word { background: var(--sunk) } .tile .thumb.word::after { content: none }
+.tile .tn { font-size: 11px; line-height: 1.2; overflow-wrap: anywhere; width: 100% }
+.tile .lv { font-size: 10px; color: var(--muted) }
+.tile.v-ok { border-bottom-color: var(--ok) } .tile.v-art { border-bottom-color: var(--new) }
+.tile.v-change { border-bottom-color: var(--change) } .tile.v-cut { border-bottom-color: var(--cut) }
+.tile.v-cut .tn { text-decoration: line-through }
+.tile.idea { border-style: dashed; border-bottom-style: solid }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--muted); margin: 14px 0 0 }
+.legend i { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 6px; vertical-align: middle }
+
+/* What is hidden right now, and the way back to everything */
+.only { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; background: var(--sunk); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 13px }
+.chip.none { opacity: .55 }
 
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px; display: grid; grid-template-columns: 56px 1fr; gap: 3px 10px;
   position: relative; cursor: pointer; min-width: 0; align-content: start }
@@ -211,6 +231,7 @@ dd { margin: 0; min-width: 0; overflow-wrap: anywhere }
   </header>
 
   <nav class="views" role="tablist" aria-label="Views" id="views">
+    <button role="tab" data-view="overview">Everything</button>
     <button role="tab" data-view="review">Review</button>
     <button role="tab" data-view="art">Art list</button>
     <button role="tab" data-view="progress">Progress</button>
@@ -228,12 +249,13 @@ dd { margin: 0; min-width: 0; overflow-wrap: anywhere }
       <input type="search" id="q" placeholder="Search names" aria-label="Search names">
       <select id="fSkill" aria-label="Skill"><option value="">All skills</option></select>
       <select id="fRung" aria-label="Rung"><option value="">All rungs</option></select>
-      <select id="fKind" aria-label="Kind"><option value="">All kinds</option><option value="item">Items</option><option value="token">Tokens</option><option value="building">Buildings</option><option value="event">Events</option></select>
+      <select id="fKind" aria-label="Kind"><option value="">All kinds</option><option value="item">Items</option><option value="token">Tokens</option><option value="building">Buildings</option><option value="event">Events</option><option value="blessing">Blessings</option></select>
       <select id="fVerdict" aria-label="Verdict"><option value="">All verdicts</option><option value="none">Not reviewed</option><option value="ok">Looks right</option><option value="art">Needs art</option><option value="change">Change it</option><option value="cut">Cut</option><option value="waiting">Change or Cut waiting</option><option value="note">Has a note</option></select>
       <select id="fDraft" aria-label="Proposals"><option value="">With or without proposals</option><option value="any">All proposals</option><option value="new">Proposed new</option><option value="change">Proposed changes</option><option value="cut">Proposed cuts</option></select>
       <label class="tog"><input type="checkbox" id="fArt"> Needs art</label>
       <label class="tog" id="hideDrawnWrap" hidden><input type="checkbox" id="hideDrawn"> Hide drawn</label>
     </div>
+    <div class="only" id="only" hidden></div>
     <div class="row tabs" id="tabs" role="tablist" aria-label="Groups"></div>
   </div>
 
@@ -246,13 +268,13 @@ dd { margin: 0; min-width: 0; overflow-wrap: anywhere }
 <script>
 const VERDICTS = { ok: "Looks right", art: "Needs art", change: "Change it", cut: "Cut" };
 const ART = { N: "New", A: "Adapt", H: "Have" };
-const KINDS = { item: "Items", token: "Tokens", building: "Buildings", event: "Events" };
+const KINDS = { item: "Items", token: "Tokens", building: "Buildings", event: "Events", blessing: "Blessings" };
 const PROPOSED = { new: "Proposed: new", change: "Proposed: change", cut: "Proposed: cut" };
 const PROP_HELP = { new: "Looks right or Needs art adds it to the plan. Cut drops the idea.", change: "Looks right or Needs art accepts the change. To keep it as it was, choose Change it and say so.", cut: "Cut agrees to remove it. Keep it leaves it as it is." };
-const KIND_ONE = { item: "Item", token: "Token", building: "Building", event: "Event" };
+const KIND_ONE = { item: "Item", token: "Token", building: "Building", event: "Event", blessing: "Blessing" };
 const CHUNK = 72;
 const state = {
-  view: "review", group: "skill", tab: null, tabBefore: null,
+  view: "overview", group: "skill", tab: null, tabBefore: null,
   q: "", skill: "", rung: "", kind: "", verdict: "", draft: "", needsArt: false, hideDrawn: false, quick: "", review: "",
   data: [], byId: {}, names: {}, skills: [], skillName: {}, rungs: [],
   marks: {}, verdicts: {}, db: null, local: false, open: null, pending: {},
@@ -430,8 +452,8 @@ function lazy(container, rows, paint) {
 }
 
 // ---- views -------------------------------------------------------------------------------
-function groupsOf(list) {
-  const G = GROUPS[state.group];
+function groupsOf(list, group = state.group) {
+  const G = GROUPS[group];
   const out = new Map(G.list().map(k => [k, []]));
   for (const e of list) { const k = G.key(e); if (!out.has(k)) out.set(k, []); out.get(k).push(e) }
   return out;
@@ -442,6 +464,23 @@ function shelfHead(k, rows) {
   const G = GROUPS[state.group];
   const sw = G.swatch ? `<span class="sw" style="background:var(--${String(k).toLowerCase()})"></span>` : "";
   return `<section class="shelf" data-k="${esc(k)}"><h2>${sw}${esc(G.label(k))}</h2><p class="meta">${shelfMeta(rows)}</p><div class="grid"></div></section>`;
+}
+const tileClass = e => { const v = verdictOf(e); return "tile" + (v ? " v-" + v : "") + (e.draft?.op === "new" ? " idea" : "") };
+/** A blessing has no picture: its tile carries no "draw" box. */
+const tileThumb = e => e.cat === "blessing" ? `<div class="thumb blank word"></div>` : thumb(e);
+const tile = e => `<button class="${tileClass(e)}" data-open="${esc(e.id)}" title="${esc(e.name)}">${tileThumb(e)}<span class="tn">${esc(e.name)}</span><span class="lv">${esc(lvTxt(e) || "no level")}</span></button>`;
+/** The broad look: every entry that passes the filters, skill by skill, as small tiles. */
+function renderOverview() {
+  const main = $("main"), by = new Map(state.skills.map(s => [s.id, []]));
+  for (const e of state.data) if (passes(e)) { if (!by.has(e.skill)) by.set(e.skill, []); by.get(e.skill).push(e) }
+  main.innerHTML = `<p class="legend"><span><i style="background:var(--ok)"></i>Looks right</span><span><i style="background:var(--new)"></i>Agreed, needs art</span><span><i style="background:var(--change)"></i>Change it</span><span><i style="background:var(--cut)"></i>Cut</span><span><i style="background:var(--line)"></i>Not reviewed</span><span>Dashed: a proposal, not in the plan yet</span></p>`;
+  const rows = [];
+  for (const [k, list] of by) {
+    if (!list.length || (state.tab && state.tab !== "*" && state.tab !== k)) continue;
+    rows.push({ head: `<section class="shelf" data-k="${esc(k)}"><h2>${esc(skillLabel(k))}</h2><p class="meta">${shelfMeta(list)}</p><div class="grid tiles"></div></section>` }, ...list.sort(ORDER.skill));
+  }
+  if (!rows.length) { main.insertAdjacentHTML("beforeend", `<p class="empty">Nothing here matches these filters.</p>`); return }
+  lazy(main, rows, tile);
 }
 function renderReview() {
   const all = state.data.filter(e => passes(e));
@@ -607,25 +646,40 @@ async function commentAction(act, id) {
 }
 function renderTabs() {
   const t = $("tabs");
-  if (state.view !== "review") { t.innerHTML = ""; t.hidden = true; return }
+  if (state.view !== "review" && state.view !== "overview") { t.innerHTML = ""; t.hidden = true; return }
   t.hidden = false;
-  const G = GROUPS[state.group];
+  const group = state.view === "overview" ? "skill" : state.group, G = GROUPS[group];
   const base = state.data.filter(e => passes(e));
-  const groups = groupsOf(base);
+  const groups = groupsOf(base, group);
   const filtered = state.q || state.skill || state.rung || state.kind || state.verdict || state.draft || state.needsArt || state.quick;
   const chips = [`<button class="chip" data-tab="*" aria-pressed="${state.tab === "*"}">All <span class="n">${base.length}</span></button>`];
   for (const [k, list] of groups) {
-    if (!list.length && (filtered || !state.data.some(e => G.key(e) === k))) continue;
+    // A filter never takes a skill's tab away: it stays, greyed, and opens the whole skill when clicked.
+    const none = !list.length;
+    if (none && (group !== "skill" || !state.data.some(e => G.key(e) === k))) continue;
     const sw = G.swatch ? `<span class="sw" style="background:var(--${String(k).toLowerCase()})"></span>` : "";
     let extra = `<span class="n">${list.length}</span>`;
-    if (state.group === "skill") {
+    if (group === "skill") {
       const c = counts(state.data.filter(e => e.skill === k));
       extra = `<span class="n" title="reviewed of all">${c.done}/${c.n}</span>${c.change ? `<span class="w" title="Change notes waiting">${c.change}✎</span>` : ""}${c.cut ? `<span class="wc" title="Cut notes waiting">${c.cut}✕</span>` : ""}`;
-      if (filtered) extra = `<span class="n">${list.length} shown</span> ` + extra;
+      if (filtered && !none) extra = `<span class="n">${list.length} shown</span> ` + extra;
     }
-    chips.push(`<button class="chip" data-tab="${esc(k)}" aria-pressed="${state.tab === k}">${sw}${esc(G.label(k))} ${extra}</button>`);
+    chips.push(`<button class="chip${none ? " none" : ""}" data-tab="${esc(k)}" aria-pressed="${state.tab === k}">${sw}${esc(G.label(k))} ${extra}</button>`);
   }
   t.innerHTML = chips.join("");
+}
+const FILTERS = { q: "q", skill: "fSkill", rung: "fRung", kind: "fKind", verdict: "fVerdict", draft: "fDraft" };
+const isFiltered = () => !!(state.quick || state.needsArt || Object.keys(FILTERS).some(k => state[k]));
+function clearFilters() {
+  for (const [k, id] of Object.entries(FILTERS)) { state[k] = ""; $(id).value = "" }
+  state.needsArt = $("fArt").checked = false;
+  state.quick = ""; state.tabBefore = null;
+}
+/** Says when the page is showing only a part, with the way back to everything. */
+function renderOnly() {
+  const on = isFiltered(), n = on ? state.data.filter(e => passes(e)).length : 0;
+  $("only").hidden = !on;
+  if (on) $("only").innerHTML = `<span>${state.quick === "review" ? `Showing only the group in review: <b>${esc(state.review)}</b>` : "Showing only what matches your filters"} (${n} of ${state.data.length}).</span><button class="btn" data-all="1">Show everything</button>`;
 }
 function renderTally() {
   const base = state.data.filter(e => passes(e, true));
@@ -652,8 +706,9 @@ function renderChrome() {
   paintCommentCount();
 }
 function render() {
-  renderChrome(); renderTally(); renderTabs();
-  if (state.view === "review") renderReview();
+  renderChrome(); renderTally(); renderOnly(); renderTabs();
+  if (state.view === "overview") renderOverview();
+  else if (state.view === "review") renderReview();
   else if (state.view === "art") renderArt();
   else if (state.view === "comments") renderComments();
   else renderProgress();
@@ -661,7 +716,8 @@ function render() {
 }
 /** After a save or a snapshot: repaint what is on screen without rebuilding the lists. */
 function repaint() {
-  renderTally(); renderTabs(); paintCommentCount();
+  renderTally(); renderOnly(); renderTabs(); paintCommentCount();
+  document.querySelectorAll(".tile").forEach(el => { const e = state.byId[el.dataset.open]; if (e) el.className = tileClass(e) });
   document.querySelectorAll("article.card").forEach(el => {
     const e = state.byId[el.dataset.id]; if (!e) return;
     const cls = cardClass(e), inner = cardInner(e);
@@ -674,8 +730,8 @@ function repaint() {
     el.classList.toggle("done", !!m.drawn);
     if (b) { b.setAttribute("aria-pressed", !!m.drawn); b.textContent = m.drawn ? "Drawn" : "Drawn?" }
   });
-  if (state.view === "review") {
-    const G = GROUPS[state.group];
+  if (state.view === "review" || state.view === "overview") {
+    const G = GROUPS[state.view === "overview" ? "skill" : state.group];
     document.querySelectorAll("section.shelf[data-k]").forEach(sec => {
       sec.querySelector(".meta").textContent = shelfMeta(state.data.filter(e => passes(e) && String(G.key(e)) === sec.dataset.k));
     });
@@ -830,22 +886,29 @@ document.addEventListener("click", ev => {
   const t = ev.target.closest("button, article.card, .arow, tr[data-skill]");
   if (!t) return;
   if (t.dataset.cact) { commentAction(t.dataset.cact, t.closest("[data-cid]")?.dataset.cid); return }
-  if (t.dataset.view) { state.view = t.dataset.view; render(); return }
+  if (t.dataset.all) { clearFilters(); state.tab = "*"; render(); toTop(); return }
+  if (t.dataset.open) { state.open = t.dataset.open; renderDrawer(); $("drawer").scrollTop = 0; return }
+  if (t.dataset.view) {
+    const was = state.view; state.view = t.dataset.view;
+    if (state.view === "overview" && was !== "overview") state.tab = "*";
+    if (state.view === "review" && was === "overview" && state.tab === "*" && !isFiltered()) state.tab = defaultTab();
+    render(); return
+  }
   if (t.dataset.group) { state.group = t.dataset.group; state.tab = defaultTab(); render(); return }
-  if (t.dataset.tab !== undefined) { state.tab = t.dataset.tab; state.tabBefore = null; render(); toTop(); return }
+  if (t.dataset.tab !== undefined) { if (t.classList.contains("none")) clearFilters(); state.tab = t.dataset.tab; state.tabBefore = null; render(); toTop(); return }
   if (t.dataset.quick !== undefined && t.closest("#tally")) {
     const was = state.quick;
     state.quick = state.quick === t.dataset.quick || !t.dataset.quick ? "" : t.dataset.quick;
     // The group in review crosses skills: show all its tabs at once, and go back to one tab after.
     if (state.quick === "review") { state.group = "skill"; state.tab = "*" } else if (was === "review") state.tab = defaultTab();
-    if (state.view === "progress" || state.view === "comments") state.view = "review";
+    if (state.view === "progress" || state.view === "comments" || state.quick === "review") state.view = "review";
     render(); toTop(); return
   }
   if (t.dataset.verdict) { ev.stopPropagation(); setVerdict(t.closest("[data-id]").dataset.id, t.dataset.verdict); return }
   if (t.dataset.act === "drawn") { ev.stopPropagation(); toggleDrawn(t.closest("[data-id]").dataset.id); return }
   if (t.dataset.close !== undefined) { state.open = null; renderDrawer(); return }
   if (t.dataset.go) { state.open = t.dataset.go; renderDrawer(); $("drawer").scrollTop = 0; return }
-  if (t.dataset.skill) { state.view = "review"; state.group = "skill"; state.tab = t.dataset.skill; render(); return }
+  if (t.dataset.skill) { clearFilters(); state.view = "review"; state.group = "skill"; state.tab = t.dataset.skill; render(); return }
   if (t.matches("article.card, .arow")) { state.open = t.dataset.id; renderDrawer(); $("drawer").scrollTop = 0 }
 });
 document.addEventListener("keydown", ev => {
@@ -908,7 +971,7 @@ async function boot() {
   state.skills = board.skills; state.rungs = board.rungs; state.names = board.names || {};
   for (const s of board.skills) state.skillName[s.id] = s.name;
   const skillIx = Object.fromEntries(board.skills.map((s, i) => [s.id, i]));
-  const catIx = { item: 0, token: 1, building: 2, event: 3 };
+  const catIx = { item: 0, token: 1, building: 2, event: 3, blessing: 4 };
   state.data = board.entries;
   for (const e of state.data) { e._q = (e.name + " " + e.id).toLowerCase(); e._skillIx = skillIx[e.skill] ?? 99; e._catIx = catIx[e.cat] ?? 9; state.byId[e.id] = e }
   const used = new Set(state.data.map(e => e.skill));
@@ -916,8 +979,8 @@ async function boot() {
   $("fRung").insertAdjacentHTML("beforeend", board.rungs.map(r => `<option>${esc(r)}</option>`).join(""));
   $("proto").innerHTML = `Built by the content agent from the CMS data on <span class="lv">main</span> (<span class="lv">data/</span> and the plan file's Planned entries); ask it to change an entry. Art codes come from its catalogue. “stand-in” is the art the game shows until the new art is drawn; “guess” sprites were matched by file name; “adapt” is a guess at the nearest drawn sprite. Descriptions are judged on the Wording Review page, not here.`;
   state.review = board.review || "";
-  state.tab = defaultTab();
-  if (location.hash === "#in-review" && state.review) { state.quick = "review"; state.tab = "*" }
+  state.tab = "*";
+  if (location.hash === "#in-review" && state.review) { state.view = "review"; state.quick = "review" }
   render();
 
   let db = null;
